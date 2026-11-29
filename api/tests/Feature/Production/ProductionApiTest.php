@@ -330,15 +330,13 @@ class ProductionApiTest extends TestCase
             'customer_phone' => '+221771111111',
         ]);
 
-        // Selon la resolution du tenant en test, la route repond 201 (tenant
-        // resolu) ou 404 (slug non resolu) — jamais 500, et jamais un ordre
-        // de production cree.
-        $this->assertContains($response->status(), [201, 404]);
+        // Le tenant est resolu par le slug public : la route repond 201. Une
+        // assertion multi-valeurs (201 ou 404) masquerait une regression de
+        // resolution — c'est exactement ce que la garde #5585 interdit.
+        $response->assertStatus(201);
 
-        if ($response->status() === 201) {
-            $this->assertSame('received', $response->json('data.status'));
-            $this->assertSame(0, ProductionWorkOrder::query()->count());
-        }
+        $this->assertSame('received', $response->json('data.status'));
+        $this->assertSame(0, ProductionWorkOrder::query()->count());
     }
 
     public function test_public_channel_is_404_when_the_flag_is_off(): void
