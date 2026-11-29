@@ -392,6 +392,30 @@
    ]
   },
   {
+   "name": "ProductionReleased",
+   "class": "App\\Events\\ProductionReleased",
+   "owner": "BC-42 PRODUCTION",
+   "version": 1,
+   "status": "active",
+   "payload": {
+    "companyId": "string",
+    "workOrderId": "int",
+    "reference": "string",
+    "productId": "?int",
+    "productLabel": "string",
+    "quantity": "float",
+    "customerName": "?string",
+    "customerPhone": "?string",
+    "deliveryAddress": "?string",
+    "deliveryCity": "?string",
+    "deliveryType": "string",
+    "releasedAt": "?string"
+   },
+   "consumers": [
+    "App\\Modules\\Delivery\\Application\\Listeners\\CreateDeliveryForProductionReleased"
+   ]
+  },
+  {
    "name": "RetailOnlineOrderDeliveryCreated",
    "class": "App\\Events\\RetailOnlineOrderDeliveryCreated",
    "owner": "BC-26 DELIVERY",

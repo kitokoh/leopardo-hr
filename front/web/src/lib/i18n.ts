@@ -124,6 +124,8 @@ export type CopyTree = {
       absences: string; contracts: string; recruitment: string; payroll: string; training: string;
       reports: string; partner: string; billing: string; integrations: string;
       marketing: string; accounting: string; crm: string; restaurant: string;
+      /** BC-42 (#10051) — verticale Production sur commande */
+      production: string;
       restaurant_kitchen: string; edu_manager: string; travel: string; travel_portal: string; fuel: string; fleet: string; showcase: string; fundraising: string;
       /** BC-40 (#9241) — administration de la bibliothèque du tenant */
       library: string;
@@ -835,6 +837,7 @@ const copy: Record<AppLocale, CopyTree> = {
         integrations: 'Intégrations',
         marketing: 'Marketing',
         accounting: 'Comptabilité',
+        production: 'Production',
         crm: 'CRM Client',
         restaurant: 'Restaurant',
         restaurant_kitchen: 'Cuisine',
@@ -1574,6 +1577,7 @@ const copy: Record<AppLocale, CopyTree> = {
         integrations: 'التكاملات',
         marketing: 'التسويق',
         accounting: 'المحاسبة',
+        production: 'الإنتاج',
         crm: 'إدارة العملاء',
         restaurant: 'مطعم',
         restaurant_kitchen: 'المطبخ',
@@ -2309,6 +2313,7 @@ const copy: Record<AppLocale, CopyTree> = {
         integrations: 'Entegrasyonlar',
         marketing: 'Pazarlama',
         accounting: 'Muhasebe',
+        production: 'Üretim',
         crm: 'Müşteri CRM',
         restaurant: 'Restoran',
         restaurant_kitchen: 'Mutfak',
@@ -3044,6 +3049,7 @@ const copy: Record<AppLocale, CopyTree> = {
         integrations: 'Integrations',
         marketing: 'Marketing',
         accounting: 'Accounting',
+        production: 'Production',
         crm: 'Client CRM',
         restaurant: 'Restaurant',
         restaurant_kitchen: 'Kitchen',

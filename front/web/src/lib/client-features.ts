@@ -58,6 +58,7 @@ export type ClientModuleKey =
   | 'integrations'
   | 'marketing'
   | 'accounting'
+  | 'production'
   | 'crm'
   | 'restaurant'
   | 'restaurant_kitchen'
@@ -102,7 +103,7 @@ export type FeatureState = 'available' | 'trial' | 'locked';
  * (#7225 — audit 2026-09-10 : le menu listait « Restaurant » à une agence de
  * voyage car les modules métier étaient rangés dans les groupes transverses.)
  */
-export type BusinessVertical = 'restaurant' | 'travel' | 'education' | 'fuel' | 'health' | 'commerce' | 'mobility' | 'trade' | 'hospitality';
+export type BusinessVertical = 'restaurant' | 'travel' | 'education' | 'fuel' | 'health' | 'commerce' | 'mobility' | 'trade' | 'hospitality' | 'production';
 
 /**
  * Portée d'un module :

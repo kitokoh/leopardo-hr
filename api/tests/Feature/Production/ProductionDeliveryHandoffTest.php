@@ -79,6 +79,8 @@ class ProductionDeliveryHandoffTest extends TestCase
 
     /**
      * Amene un ordre jusqu'a `released` par l'API reelle, et retourne son id.
+     *
+     * @param  array<string, mixed>  $orderRequestPayload
      */
     private function releaseThroughApi(Company $company, array $orderRequestPayload): int
     {
@@ -183,6 +185,7 @@ class ProductionDeliveryHandoffTest extends TestCase
         ));
 
         $this->assertSame(1, Delivery::query()->where('source', 'production')->count());
+        $this->assertSame('Cite Keur Gorgui', Delivery::query()->where('source', 'production')->value('dropoff_address'));
     }
 
     public function test_a_production_without_address_creates_no_delivery(): void

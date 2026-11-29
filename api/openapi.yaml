@@ -80567,7 +80567,8 @@ paths:
         required: true
         schema:
           type: number
-          exclusiveMinimum: 0
+          exclusiveMinimum: true
+          minimum: 0
           maximum: 100000
       responses:
         '200':
@@ -80606,7 +80607,8 @@ paths:
                   maxLength: 190
                 quantity:
                   type: number
-                  exclusiveMinimum: 0
+                  exclusiveMinimum: true
+                  minimum: 0
                   maximum: 100000
                 customer_name:
                   type: string
@@ -80977,7 +80979,8 @@ paths:
                         maxLength: 190
                       quantity:
                         type: number
-                        exclusiveMinimum: 0
+                        exclusiveMinimum: true
+                        minimum: 0
                       unit:
                         type: string
                         maxLength: 20
@@ -81088,7 +81091,8 @@ paths:
                   maxLength: 190
                 quantity:
                   type: number
-                  exclusiveMinimum: 0
+                  exclusiveMinimum: true
+                  minimum: 0
                   maximum: 100000
                 customer_name:
                   type: string

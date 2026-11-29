@@ -136,7 +136,7 @@ class RestaurantDeliveryAddressTest extends TestCase
             'company_id' => $company->id,
             'role' => 'employee',
         ]);
-        $rider->employee_id = $riderEmployee->id;
+        $rider->employee_id = (int) $riderEmployee->id;
         $rider->save();
 
         Sanctum::actingAs($riderEmployee);
