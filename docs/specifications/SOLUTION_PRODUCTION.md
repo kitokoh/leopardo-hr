@@ -137,7 +137,12 @@ Manifest, `ModuleRegistry`, `config/feature-flags.php`, `Company::KNOWN_MODULES`
   « 0 matière » pour tout.
 - Comptabilité analytique de production et coût de revient industriel.
 - Gestion de parc machine et maintenance.
-- La livraison elle-même : elle appartient à Delivery (BC-26), qui consomme `ProductionReleased`.
+- La livraison elle-même : elle appartient à Delivery (BC-26). Production **émet**
+  `ProductionReleased` à la sortie de production, mais **aucun consommateur n'existe encore
+  côté Delivery** (`grep -rn ProductionReleased api/app/Modules/Delivery` ne renvoie rien).
+  Le branchement Delivery → Production reste donc à faire : tant qu'il n'est pas écrit, la
+  sortie de production ne crée aucune livraison, et le suivi de livraison décrit dans le
+  besoin n'est pas couvert de bout en bout.
 
 ## 6. Vérification
 
