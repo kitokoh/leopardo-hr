@@ -95,6 +95,15 @@ class RestaurantPublicSlugOrderController extends Controller
                 'order_type' => $orderType === 'pickup' ? 'takeaway' : $orderType,
                 'items' => $items,
                 'note_redacted' => $this->buildNote($validated, $itemNotes),
+                // Adresse de livraison : sans elle, le livreur recoit une
+                // course sans destination. Le formulaire public l'exige pour
+                // `delivery` (StoreRestaurantPublicSlugOrderRequest).
+                'delivery_address' => isset($validated['delivery_address']) && is_string($validated['delivery_address'])
+                    ? trim($validated['delivery_address'])
+                    : null,
+                'delivery_instructions' => isset($validated['delivery_instructions']) && is_string($validated['delivery_instructions'])
+                    ? trim($validated['delivery_instructions'])
+                    : null,
                 'idempotency_key' => $idempotencyKey,
             ]);
 
