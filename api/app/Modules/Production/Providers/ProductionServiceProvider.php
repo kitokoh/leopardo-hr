@@ -6,10 +6,8 @@ namespace App\Modules\Production\Providers;
 
 use App\Core\Solutions\SolutionCatalogue;
 use App\Modules\Production\Domain\Manifests\ProductionManifest;
-use App\Modules\Production\Domain\Support\StockAvailabilityPort;
 use App\Modules\Production\Domain\Support\TransactionRunner;
 use App\Modules\Production\Infrastructure\Services\EloquentTransactionRunner;
-use App\Shared\Contracts\Inventory\StockAvailabilityContract;
 use Illuminate\Support\ServiceProvider;
 
 /**
@@ -34,11 +32,11 @@ class ProductionServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        // Le port de Production est lie au CONTRAT PARTAGE, pas a une classe
-        // Retail : c'est Retail qui implemente le contrat et le lie a sa
-        // propre implementation (RetailServiceProvider). Production ne
-        // connait donc aucun nom de classe Retail — regle d'isolation #5584.
-        $this->app->bind(StockAvailabilityPort::class, StockAvailabilityContract::class);
+        // Le stock produit fini est lu par le CONTRAT PARTAGE
+        // (`Shared\Contracts\Inventory\StockAvailabilityContract`), dont
+        // l'implementation est liee par Retail — proprietaire de la donnee.
+        // Production ne connait donc aucun nom de classe Retail : regle
+        // d'isolation #5584. Aucun binding a poser ici.
 
         // Port de transaction : les actions applicatives ne nomment jamais
         // `DB` (garde check-layer-purity.sh #6568). L'implementation Eloquent

@@ -184,10 +184,17 @@ class ProductionWorkOrder extends Model
     /** Avancement en pourcentage entier, pour l'affichage mobile. */
     public function progressPercent(): int
     {
-        if ($this->required_tasks_total === 0) {
+        // `required_tasks_total` peut etre `null` sur une instance qui vient
+        // d'etre creee et dont les colonnes calculees n'ont pas encore ete
+        // rechargees : `null === 0` est faux, et la division levait une
+        // DivisionByZeroError (500 sur la creation d'un ordre). On caste
+        // avant de comparer.
+        $total = (int) $this->required_tasks_total;
+
+        if ($total === 0) {
             return 0;
         }
 
-        return (int) floor(($this->required_tasks_done / $this->required_tasks_total) * 100);
+        return (int) floor(((int) $this->required_tasks_done / $total) * 100);
     }
 }

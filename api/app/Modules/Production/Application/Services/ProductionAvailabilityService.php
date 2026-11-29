@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Production\Application\Services;
 
-use App\Modules\Production\Domain\Support\StockAvailabilityPort;
+use App\Shared\Contracts\Inventory\StockAvailabilityContract;
 use App\Modules\Production\Domain\ValueObjects\AvailabilityVerdict;
 
 /**
@@ -31,7 +31,7 @@ use App\Modules\Production\Domain\ValueObjects\AvailabilityVerdict;
  */
 final class ProductionAvailabilityService
 {
-    public function __construct(private readonly StockAvailabilityPort $stock) {}
+    public function __construct(private readonly StockAvailabilityContract $stock) {}
 
     /**
      * @param  list<array{material: string, required: float, available: float, shortfall: float, unit: string}>  $shortages

@@ -777,6 +777,11 @@
             <file>tests/Feature/Fundraising/MobileMoneyProviderAdaptersTest.php</file>
             <file>tests/Feature/Fundraising/PlatformFundraisingSettingsApiTest.php</file>
         </testsuite>
+        <testsuite name="Production">
+            <file>tests/Feature/Production/ProductionDomainTest.php</file>
+            <file>tests/Feature/Production/ProductionApiTest.php</file>
+            <file>tests/Feature/Production/ProductionRoutesTest.php</file>
+        </testsuite>
         <testsuite name="Geo">
             <file>tests/Feature/Geo/GeoCapabilitiesApiTest.php</file>
             <file>tests/Feature/Geo/GeoDistanceApiTest.php</file>
