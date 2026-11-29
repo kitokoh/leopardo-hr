@@ -69,7 +69,7 @@ Leopardo is a suite, not a single undifferentiated application. Each module has 
 | **Platform Administration** | Leopardo admin | Core | Platform configuration, tenant lifecycle, support and commercial operations. |
 | **Commercial CRM** | Leopardo admin only | Existing / evolving | Leopardo’s own acquisition, trials, onboarding and customer conversion pipeline. |
 | **Vertical solutions** | Tenant-activable sector packs | Pilot | Travel agencies, restaurants & delivery, fuel stations, schools, healthcare, pharmacies, retail, hospitality, VTC, farm, international trade and made-to-order production — see below. |
-| **Mobile suite** | Flutter apps and Expo apps | Core / evolving | Employee, manager, HR, marketing, platform administration, plus sector apps (restaurant, retail, pharmacy, travel, mobility, careers, hospitality, trade, cameras, accounting, public surface). |
+| **Mobile suite** | Flutter apps and Expo apps | Core / evolving | Employee, manager, HR, marketing, platform administration, plus sector apps (restaurant, retail, pharmacy, travel, mobility, careers, hospitality, trade, cameras, accounting, public surface). The Expo app also carries the **Production** producer workspace (work orders, assigned tasks, quality and material status). |
 | **Desktop clients** | Future targeted clients | Planned | Only justified desktop workflows such as intensive accounting or kiosk operation. |
 
 ### Vertical solutions — sector packs on a shared foundation
@@ -109,7 +109,7 @@ The table above describes product intent. The inventory below is measured on the
 | Expo apps (`front/mobile_expo/*`) | 2 | `ls -d front/mobile_expo/*/ \| wc -l` |
 | CI workflows (`.github/workflows/*.yml`) | 89 | `ls .github/workflows/*.yml \| wc -l` |
 | Governance and quality guards (`dev-hub/tools/*.sh`) | 148 | `ls dev-hub/tools/*.sh \| wc -l` |
-| Documentation files (`docs/**/*.md`) | 1,290 | `find docs -name '*.md' \| wc -l` |
+| Documentation files (`docs/**/*.md`) | 1,291 | `find docs -name '*.md' \| wc -l` |
 
 Measured on 2026-11-29 on branch `mission/bc42-production-commandes`. These figures move with every merge: re-run the commands rather than trusting the table.
 
@@ -118,8 +118,8 @@ Measured on 2026-11-29 on branch `mission/bc42-production-commandes`. These figu
 `api/app/Core/Feature/Domain/ModuleRegistry.php` is the single source of truth for what a tenant can activate. It declares 36 entries, each with a `kind`:
 
 - **`solution`** (tenant-activable vertical, fail-closed feature flag): `fuel_station`, `restaurant`, `restaurantmanager`, `edumanager`, `healthmanager`, `travelagency`, `pharmacy`, `fundraising`, `retail`, `hospitality`, `vtc`, `farm_os`, `trade`, `production`, plus `ai_cloud_allowed` (AI cloud egress consent).
-- **`horizontal_tool`** (lives in `metadata.modules`, no platform flag): `training`, `accounting`, `crm`, `company_showcase`, `employees`, `attendance`, `absences`, `contracts`, `payroll`, `reports`, `marketing`.
-- **`module`** (platform-level capability): `rh`, `finance`, `cameras`, `muhasebe`, `leo_ai`, `communication`, `fleet`, `delivery`, `b2b_catalog`, `geo`.
+- **`horizontal_tool`** (lives in `metadata.modules`, no platform flag): `cameras`, `training`, `accounting`, `crm`, `company_showcase`, `employees`, `attendance`, `absences`, `contracts`, `payroll`, `reports`, `marketing`.
+- **`module`** (platform-level capability): `rh`, `finance`, `muhasebe`, `leo_ai`, `communication`, `fleet`, `delivery`, `b2b_catalog`, `geo`.
 
 A module absent from this registry cannot be activated at provisioning: `SolutionActivator` is fail-closed. Adding a vertical therefore requires four registrations — the manifest, `config/feature-flags.php`, `Company::KNOWN_MODULES` and this registry — plus a `CODEOWNERS` line for its bounded context.
 
