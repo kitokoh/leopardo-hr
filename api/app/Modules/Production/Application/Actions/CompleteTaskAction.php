@@ -28,10 +28,10 @@ use App\Modules\Production\Domain\Support\TransactionRunner;
  */
 final class CompleteTaskAction
 {
-
     public function __construct(
         private readonly TransactionRunner $transactions,
     ) {}
+
     public function execute(
         ProductionTask $task,
         int $actorEmployeeId,

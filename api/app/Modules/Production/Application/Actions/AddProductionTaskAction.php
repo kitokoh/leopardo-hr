@@ -29,10 +29,10 @@ use App\Modules\Production\Domain\Support\TransactionRunner;
  */
 final class AddProductionTaskAction
 {
-
     public function __construct(
         private readonly TransactionRunner $transactions,
     ) {}
+
     public function execute(
         ProductionWorkOrder $workOrder,
         string $label,

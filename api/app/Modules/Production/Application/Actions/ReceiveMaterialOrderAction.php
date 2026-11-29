@@ -5,12 +5,10 @@ declare(strict_types=1);
 namespace App\Modules\Production\Application\Actions;
 
 use App\Modules\Production\Domain\Enums\MaterialOrderStatus;
-use App\Modules\Production\Domain\Enums\WorkOrderStatus;
-use App\Modules\Production\Domain\Exceptions\ProductionException;
 use App\Modules\Production\Domain\Models\ProductionMaterialOrder;
 use App\Modules\Production\Domain\Models\ProductionMaterialRequirement;
-use App\Modules\Production\Domain\ValueObjects\ProductionStateMachine;
 use App\Modules\Production\Domain\Support\TransactionRunner;
+use App\Modules\Production\Domain\ValueObjects\ProductionStateMachine;
 
 /**
  * Receptionne un bon de commande matiere (BC-42, issue #10055).
@@ -57,10 +55,15 @@ final class ReceiveMaterialOrderAction
                     continue;
                 }
 
-                $requirement->quantity_covered = round(
+                $covered = round(
                     (float) $requirement->quantity_covered + (float) $line->quantity,
                     3,
                 );
+
+                // `quantity_covered` est une colonne `numeric` : Eloquent la
+                // rend en chaine. On la reecrit en chaine, jamais en float —
+                // un float y perdrait la precision au-dela de 15 chiffres.
+                $requirement->quantity_covered = number_format($covered, 3, '.', '');
 
                 $requirement->refreshStatus()->save();
             }

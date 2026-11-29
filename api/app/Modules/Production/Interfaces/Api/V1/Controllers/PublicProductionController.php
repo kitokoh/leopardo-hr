@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Modules\Production\Interfaces\Api\V1\Controllers;
 
-use App\Core\Tenant\Domain\Models\Company;
 use App\Http\Controllers\Controller;
 use App\Modules\Production\Application\Actions\CreateOrderRequestAction;
 use App\Modules\Production\Domain\Enums\OrderRequestSource;

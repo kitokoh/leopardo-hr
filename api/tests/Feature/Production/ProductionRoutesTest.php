@@ -9,7 +9,8 @@ use App\Modules\Production\Interfaces\Api\V1\Controllers\OrderRequestController;
 use App\Modules\Production\Interfaces\Api\V1\Controllers\ProducerController;
 use App\Modules\Production\Interfaces\Api\V1\Controllers\PublicProductionController;
 use App\Modules\Production\Interfaces\Api\V1\Controllers\WorkOrderController;
-use Illuminate\Support\Facades\Route;
+use Illuminate\Routing\Route;
+use Illuminate\Support\Facades\Route as RouteFacade;
 use Tests\TestCase;
 
 /**
@@ -28,6 +29,21 @@ use Tests\TestCase;
  */
 final class ProductionRoutesTest extends TestCase
 {
+    /**
+     * Routes de l'application, typees pour l'analyse statique.
+     *
+     * `Route::getRoutes()` est declare `RouteCollectionInterface`, que PHPStan
+     * ne sait pas parcourir ; la collection concrete, elle, est iterable.
+     *
+     * @return iterable<Route>
+     */
+    private function routes(): iterable
+    {
+        $collection = RouteFacade::getRoutes();
+
+        return $collection instanceof \Illuminate\Routing\RouteCollection ? $collection : [];
+    }
+
     private function isProductionUri(string $uri): bool
     {
         return str_starts_with($uri, 'api/v1/production/')
@@ -41,7 +57,7 @@ final class ProductionRoutesTest extends TestCase
     {
         $uris = [];
 
-        foreach (Route::getRoutes() as $route) {
+        foreach ($this->routes() as $route) {
             $uri = $route->uri();
 
             // Prefixe exact : `marketing/ai/suggest-production-brief`
@@ -101,14 +117,14 @@ final class ProductionRoutesTest extends TestCase
 
         $checked = 0;
 
-        foreach (Route::getRoutes() as $route) {
+        foreach ($this->routes() as $route) {
             if (! $this->isProductionUri($route->uri())) {
                 continue;
             }
 
             $action = $route->getActionName();
 
-            if (! is_string($action) || ! str_contains($action, '@')) {
+            if (! str_contains($action, '@')) {
                 continue;
             }
 
@@ -128,7 +144,7 @@ final class ProductionRoutesTest extends TestCase
 
     public function test_the_private_surface_is_gated_by_the_module_flag(): void
     {
-        foreach (Route::getRoutes() as $route) {
+        foreach ($this->routes() as $route) {
             $uri = $route->uri();
 
             if (! $this->isProductionUri($uri) || str_contains($uri, 'public/production')) {
@@ -145,7 +161,7 @@ final class ProductionRoutesTest extends TestCase
 
     public function test_the_public_surface_carries_no_tenant_or_auth_middleware(): void
     {
-        foreach (Route::getRoutes() as $route) {
+        foreach ($this->routes() as $route) {
             $uri = $route->uri();
 
             if (! str_contains($uri, 'public/production')) {

@@ -19,6 +19,10 @@ final class EloquentTransactionRunner implements TransactionRunner
 {
     public function run(callable $callback): mixed
     {
-        return DB::transaction($callback);
+        // `DB::transaction()` attend une Closure qui recoit la connexion ;
+        // le port expose un `callable` sans argument. L'adaptateur fait la
+        // traduction, et c'est exactement son role : le domaine ne connait
+        // ni Closure ni Connection.
+        return DB::transaction(static fn (): mixed => $callback());
     }
 }

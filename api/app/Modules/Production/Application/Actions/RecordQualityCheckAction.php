@@ -9,8 +9,8 @@ use App\Modules\Production\Domain\Enums\WorkOrderStatus;
 use App\Modules\Production\Domain\Exceptions\ProductionException;
 use App\Modules\Production\Domain\Models\ProductionQualityCheck;
 use App\Modules\Production\Domain\Models\ProductionWorkOrder;
-use App\Modules\Production\Domain\ValueObjects\ProductionStateMachine;
 use App\Modules\Production\Domain\Support\TransactionRunner;
+use App\Modules\Production\Domain\ValueObjects\ProductionStateMachine;
 
 /**
  * Enregistre un controle qualite (BC-42, issue #10056).

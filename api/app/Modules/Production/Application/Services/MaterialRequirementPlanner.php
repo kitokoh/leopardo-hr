@@ -43,7 +43,7 @@ final class MaterialRequirementPlanner
         $requirements = [];
 
         foreach ($billOfMaterials as $line) {
-            $perUnit = (float) ($line['quantity_per_unit'] ?? 0);
+            $perUnit = (float) $line['quantity_per_unit'];
             $required = round($perUnit * $orderQuantity, 3);
 
             if ($required <= 0) {

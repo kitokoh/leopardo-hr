@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Modules\Production\Application\Services;
 
-use App\Shared\Contracts\Inventory\StockAvailabilityContract;
 use App\Modules\Production\Domain\ValueObjects\AvailabilityVerdict;
+use App\Shared\Contracts\Inventory\StockAvailabilityContract;
 
 /**
  * Decide si une ligne de commande part du stock ou ouvre une production

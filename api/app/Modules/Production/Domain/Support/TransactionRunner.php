@@ -27,6 +27,7 @@ interface TransactionRunner
 {
     /**
      * @template T
+     *
      * @param  callable(): T  $callback
      * @return T
      */

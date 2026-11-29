@@ -4,11 +4,9 @@ declare(strict_types=1);
 
 namespace App\Modules\Production\Application\Actions;
 
-use App\Modules\Production\Domain\Enums\ProductionTaskStatus;
+use App\Core\Auth\Domain\Models\Employee;
 use App\Modules\Production\Domain\Exceptions\ProductionException;
 use App\Modules\Production\Domain\Models\ProductionTask;
-use App\Modules\Production\Domain\Models\ProductionWorkOrder;
-use App\Core\Auth\Domain\Models\Employee;
 use App\Modules\Production\Domain\Support\TransactionRunner;
 
 /**
@@ -32,10 +30,10 @@ use App\Modules\Production\Domain\Support\TransactionRunner;
  */
 final class AssignTaskAction
 {
-
     public function __construct(
         private readonly TransactionRunner $transactions,
     ) {}
+
     public function execute(ProductionTask $task, int $employeeId): ProductionTask
     {
         return $this->transactions->run(function () use ($task, $employeeId): ProductionTask {

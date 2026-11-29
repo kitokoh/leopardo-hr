@@ -82,9 +82,12 @@ final class OrderRequestController extends Controller
             throw ProductionException::roleRequired('production.orders.create');
         }
 
+        /** @var array{product_id?: int|null, product_label: string, quantity: float, customer_name?: string|null, customer_phone?: string|null, customer_email?: string|null, notes?: string|null} $payload */
+        $payload = $request->validated();
+
         $orderRequest = $this->createRequest->execute(
             OrderRequestSource::STAFF,
-            $request->validated(),
+            $payload,
             $request->header('Idempotency-Key'),
             $actor->id,
         );

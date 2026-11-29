@@ -4,9 +4,8 @@ declare(strict_types=1);
 
 namespace App\Modules\Production\Application\Actions;
 
-use App\Modules\Production\Domain\Exceptions\ProductionException;
-use App\Modules\Production\Domain\Models\ProductionProducerProfile;
 use App\Core\Tenant\Domain\Models\EmployeeResourceAssignment;
+use App\Modules\Production\Domain\Models\ProductionProducerProfile;
 use App\Modules\Production\Domain\Support\TransactionRunner;
 
 /**
@@ -32,10 +31,10 @@ use App\Modules\Production\Domain\Support\TransactionRunner;
  */
 final class DeclareProducerAction
 {
-
     public function __construct(
         private readonly TransactionRunner $transactions,
     ) {}
+
     public function execute(int $employeeId, ?int $workshopId = null): ProductionProducerProfile
     {
         return $this->transactions->run(function () use ($employeeId, $workshopId): ProductionProducerProfile {
@@ -91,7 +90,7 @@ final class DeclareProducerAction
         // `company_id` est deliberement ABSENT du `$fillable` de
         // `EmployeeResourceAssignment` (#3597) : il se pose depuis le
         // contexte tenant, jamais depuis une charge utile.
-        $assignment->company_id = currentCompany()?->id;
+        $assignment->company_id = currentCompany()->id;
 
         $assignment->save();
     }

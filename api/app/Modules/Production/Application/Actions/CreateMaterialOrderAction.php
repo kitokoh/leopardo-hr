@@ -5,14 +5,12 @@ declare(strict_types=1);
 namespace App\Modules\Production\Application\Actions;
 
 use App\Modules\Production\Domain\Enums\MaterialOrderStatus;
-use App\Modules\Production\Domain\Enums\WorkOrderStatus;
 use App\Modules\Production\Domain\Exceptions\ProductionException;
 use App\Modules\Production\Domain\Models\ProductionMaterialOrder;
 use App\Modules\Production\Domain\Models\ProductionMaterialOrderLine;
 use App\Modules\Production\Domain\Models\ProductionMaterialRequirement;
 use App\Modules\Production\Domain\Models\ProductionWorkOrder;
 use App\Modules\Production\Domain\Support\ProductionReference;
-use App\Modules\Production\Domain\ValueObjects\ProductionStateMachine;
 use App\Modules\Production\Domain\Support\TransactionRunner;
 
 /**
@@ -32,10 +30,10 @@ use App\Modules\Production\Domain\Support\TransactionRunner;
  */
 final class CreateMaterialOrderAction
 {
-
     public function __construct(
         private readonly TransactionRunner $transactions,
     ) {}
+
     public function execute(
         ProductionWorkOrder $workOrder,
         ?int $supplierId = null,

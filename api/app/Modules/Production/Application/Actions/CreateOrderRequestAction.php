@@ -36,16 +36,16 @@ use App\Modules\Production\Domain\Support\TransactionRunner;
  */
 final class CreateOrderRequestAction
 {
-
     public function __construct(
         private readonly TransactionRunner $transactions,
     ) {}
+
     /**
      * @param  array{product_id?: int|null, product_label: string, quantity: float, customer_name?: string|null, customer_phone?: string|null, customer_email?: string|null, notes?: string|null}  $payload
      */
     public function execute(OrderRequestSource $source, array $payload, ?string $idempotencyKey = null, ?int $createdBy = null): ProductionOrderRequest
     {
-        $quantity = (float) ($payload['quantity'] ?? 0);
+        $quantity = (float) $payload['quantity'];
 
         if ($quantity <= 0) {
             throw ProductionException::invalidQuantity('la quantite doit etre strictement positive.');

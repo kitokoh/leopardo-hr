@@ -270,7 +270,7 @@ class ProductionApiTest extends TestCase
             'defect_reason' => 'Assemblage non conforme',
         ])->assertStatus(201);
 
-        $this->assertSame(WorkOrderStatus::IN_PROGRESS, $workOrder->fresh()->status);
+        $this->assertSame(WorkOrderStatus::IN_PROGRESS, $workOrder->fresh()?->status);
     }
 
     public function test_a_producer_only_sees_their_own_workshop(): void

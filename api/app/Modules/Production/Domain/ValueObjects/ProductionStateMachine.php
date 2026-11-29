@@ -61,7 +61,7 @@ final class ProductionStateMachine
     /** La transition est-elle autorisee par la FORME du graphe ? */
     public function canTransition(WorkOrderStatus $from, WorkOrderStatus $to): bool
     {
-        return in_array($to->value, self::TRANSITIONS[$from->value] ?? [], true);
+        return in_array($to->value, self::TRANSITIONS[$from->value], true);
     }
 
     /**
@@ -88,7 +88,7 @@ final class ProductionStateMachine
      */
     public function allowedFrom(WorkOrderStatus $from): array
     {
-        return self::TRANSITIONS[$from->value] ?? [];
+        return self::TRANSITIONS[$from->value];
     }
 
     /**
