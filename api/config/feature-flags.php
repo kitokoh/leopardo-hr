@@ -192,6 +192,22 @@ return [
             'killable' => true,
             'description' => 'Verticale Cagnottes solidaires : liens publics de collecte, contributions carte et mobile money, reversements au bénéficiaire.',
         ],
+        // BC-42 PRODUCTION (#10051) — verticale « Production sur commande » :
+        // commande grand public ou saisie collaborateur, ordre de production
+        // et tâches affectées, approvisionnement fournisseur, contrôle qualité
+        // bloquant, puis relais vers la livraison (BC-26).
+        // Déclarée ici ET dans `Company::KNOWN_MODULES` dès la création
+        // (leçon #7220/#7235 : catalogue + feature-flags + KNOWN_MODULES =
+        // les 3 points d'enregistrement obligatoires).
+        // Fail-closed : défaut false, gate serveur `module.production` sur
+        // /api/v1/production/* + garde 404 sur la surface publique.
+        'production' => [
+            'scope' => 'solution',
+            'default' => false,
+            'since' => '4.37.0',
+            'killable' => true,
+            'description' => 'Verticale Production sur commande : commandes sur mesure, ordres de production et tâches, approvisionnement matière, contrôle qualité, relais livraison.',
+        ],
         'company_showcase' => [
             'scope' => 'module',
             'default' => false,

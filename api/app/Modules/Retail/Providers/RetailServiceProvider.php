@@ -13,6 +13,8 @@ use App\Modules\Retail\Infrastructure\Payments\MockProvider;
 use App\Modules\Retail\Infrastructure\Payments\RetailPaymentProviderRegistry;
 use App\Modules\Retail\Infrastructure\Services\RetailDiscoverableProvider;
 use App\Modules\Retail\Infrastructure\Services\RetailProfileResolver;
+use App\Modules\Retail\Infrastructure\Services\RetailStockAvailabilityProvider;
+use App\Shared\Contracts\Inventory\StockAvailabilityContract;
 use App\Modules\Retail\Interfaces\Console\ReconcileRetailPaymentsCommand;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
@@ -51,6 +53,12 @@ class RetailServiceProvider extends ServiceProvider
 
             return $registry;
         });
+
+        // BC-42 PRODUCTION (#10052) — Retail est PROPRIETAIRE du stock : il
+        // implemente le contrat partage que Production consomme. Le binding
+        // vit ici, pas chez le consommateur : c'est le module qui possede la
+        // donnee qui sait comment la lire.
+        $this->app->bind(StockAvailabilityContract::class, RetailStockAvailabilityProvider::class);
     }
 
     public function boot(): void

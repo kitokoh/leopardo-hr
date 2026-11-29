@@ -42,4 +42,8 @@ enum SolutionIndustry: string
     // (registre fermé, jamais de renommage) : verticale International Trade
     // OS — commerce international (import/export) et B2B domestique.
     case InternationalTrade = 'international_trade';
+    // BC-42 PRODUCTION (#10051) — extension par nouvelle case uniquement :
+    // fabrication sur commande (menuiserie, couture, agroalimentaire,
+    // imprimerie, atelier de montage).
+    case Manufacturing = 'manufacturing';
 }

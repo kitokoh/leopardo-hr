@@ -36,6 +36,10 @@ use App\Modules\Payroll\Providers\PayrollServiceProvider;
 use App\Modules\Pharmacy\Providers\PharmacyServiceProvider;
 use App\Modules\Planning\Providers\PlanningServiceProvider;
 use App\Modules\Platform\Providers\PlatformServiceProvider;
+// BC-42 PRODUCTION (#10051) — fabrication sur commande : enregistre le
+// manifest `production` au catalogue des solutions (sans lui,
+// SolutionActivator refuse l'activation au provisioning, fail-closed).
+use App\Modules\Production\Providers\ProductionServiceProvider;
 use App\Modules\Recruitment\Providers\RecruitmentServiceProvider;
 use App\Modules\Restaurant\Providers\RestaurantServiceProvider;
 use App\Modules\RestaurantManager\Providers\RestaurantManagerServiceProvider;
@@ -127,4 +131,7 @@ return [
     // LEOPARDO LIBRARY — bibliothèque numérique publique : socle domaine
     // (migrations, modèles, policies) + routes publiques/privées.
     LibraryServiceProvider::class,
+    // BC-42 PRODUCTION (#10051) — verticale fabrication sur commande :
+    // manifest `production` + liaison du port de stock vers l'adaptateur Retail.
+    ProductionServiceProvider::class,
 ];
