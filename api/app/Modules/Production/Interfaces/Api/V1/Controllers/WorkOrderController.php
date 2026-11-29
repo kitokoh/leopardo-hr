@@ -18,6 +18,7 @@ use App\Modules\Production\Domain\Enums\WorkOrderStatus;
 use App\Modules\Production\Domain\Exceptions\ProductionException;
 use App\Modules\Production\Domain\Models\ProductionTask;
 use App\Modules\Production\Domain\Models\ProductionWorkOrder;
+use App\Modules\Production\Interfaces\Api\V1\Requests\AssignTaskRequest;
 use App\Modules\Production\Interfaces\Api\V1\Requests\StoreProductionTaskRequest;
 use App\Modules\Production\Interfaces\Api\V1\Requests\StoreQualityCheckRequest;
 use App\Modules\Production\Interfaces\Api\V1\Resources\ProductionTaskResource;
@@ -145,14 +146,12 @@ final class WorkOrderController extends Controller
     }
 
     /** Affecte une tache a un collaborateur du tenant. */
-    public function assignTask(Request $request, int $workOrderId, int $taskId): JsonResponse
+    public function assignTask(AssignTaskRequest $request, int $workOrderId, int $taskId): JsonResponse
     {
         $workOrder = $this->findOrFail($workOrderId);
         $this->assertCanManage($request, $workOrder);
 
-        $validated = $request->validate([
-            'employee_id' => ['required', 'integer', 'min:1'],
-        ]);
+        $validated = $request->validated();
 
         $task = $this->findTaskOrFail($workOrder, $taskId);
         $task = $this->assignTask->execute($task, (int) $validated['employee_id']);

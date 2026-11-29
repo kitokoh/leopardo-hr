@@ -31,7 +31,7 @@
           Fichiers : 212 — poids cumulé : 1344 méthodes.
           Équilibrage : panier le plus léger 224, le plus lourd 224.
 
-          Suivent un shard par sous-répertoire de tests/Feature (75 shards), chacun listant ses <file> récursivement.
+          Suivent un shard par sous-répertoire de tests/Feature (76 shards), chacun listant ses <file> récursivement.
         -->
         <testsuite name="FeatureRoot1">
             <file>tests/Feature/AIWorkflowTest.php</file>
@@ -777,11 +777,6 @@
             <file>tests/Feature/Fundraising/MobileMoneyProviderAdaptersTest.php</file>
             <file>tests/Feature/Fundraising/PlatformFundraisingSettingsApiTest.php</file>
         </testsuite>
-        <testsuite name="Production">
-            <file>tests/Feature/Production/ProductionDomainTest.php</file>
-            <file>tests/Feature/Production/ProductionApiTest.php</file>
-            <file>tests/Feature/Production/ProductionRoutesTest.php</file>
-        </testsuite>
         <testsuite name="Geo">
             <file>tests/Feature/Geo/GeoCapabilitiesApiTest.php</file>
             <file>tests/Feature/Geo/GeoDistanceApiTest.php</file>
@@ -1158,6 +1153,12 @@
         <testsuite name="Privacy">
             <file>tests/Feature/Privacy/PiiLifecycleTest.php</file>
         </testsuite>
+        <testsuite name="Production">
+            <file>tests/Feature/Production/ProductionApiTest.php</file>
+            <file>tests/Feature/Production/ProductionDeliveryHandoffTest.php</file>
+            <file>tests/Feature/Production/ProductionDomainTest.php</file>
+            <file>tests/Feature/Production/ProductionRoutesTest.php</file>
+        </testsuite>
         <testsuite name="Queue">
             <file>tests/Feature/Queue/ExportJobDoubleDispatchTest.php</file>
             <file>tests/Feature/Queue/QueuedListenersTest.php</file>
@@ -1178,6 +1179,7 @@
             <file>tests/Feature/Restaurant/RestaurantCatalogueCrudTest.php</file>
             <file>tests/Feature/Restaurant/RestaurantCogsTest.php</file>
             <file>tests/Feature/Restaurant/RestaurantCustomerReceiptTest.php</file>
+            <file>tests/Feature/Restaurant/RestaurantDeliveryAddressTest.php</file>
             <file>tests/Feature/Restaurant/RestaurantDeliveryAppWebhookTest.php</file>
             <file>tests/Feature/Restaurant/RestaurantDeliveryCycleTest.php</file>
             <file>tests/Feature/Restaurant/RestaurantDeliveryRiderCrudTest.php</file>
@@ -1404,6 +1406,7 @@
             <file>tests/Feature/Trade/TradeRfqApiTest.php</file>
             <file>tests/Feature/Trade/TradeSchemaTest.php</file>
             <file>tests/Feature/Trade/TradeSearchApiTest.php</file>
+            <file>tests/Feature/Trade/TradeShipmentApiTest.php</file>
         </testsuite>
         <testsuite name="Training">
             <file>tests/Feature/Training/TrainingControllerTest.php</file>
@@ -1581,7 +1584,7 @@
           et detruit le marqueur `__mvp_fixture_ready`.
 
           FeatureMvpFixture : 242 fichiers.
-          FeatureRest       : 1126 fichiers.
+          FeatureRest       : 1132 fichiers.
         -->
         <testsuite name="FeatureMvpFixture">
             <file>tests/Feature/AI/AIActionProposalHttpTest.php</file>
@@ -2585,6 +2588,10 @@
             <file>tests/Feature/Platform/SupportedCountryControllerTest.php</file>
             <file>tests/Feature/Privacy/PiiLifecycleTest.php</file>
             <file>tests/Feature/ProcessBulkPaymentJobTest.php</file>
+            <file>tests/Feature/Production/ProductionApiTest.php</file>
+            <file>tests/Feature/Production/ProductionDeliveryHandoffTest.php</file>
+            <file>tests/Feature/Production/ProductionDomainTest.php</file>
+            <file>tests/Feature/Production/ProductionRoutesTest.php</file>
             <file>tests/Feature/PublicHolidayIslamicSeederTest.php</file>
             <file>tests/Feature/Queue/ExportJobDoubleDispatchTest.php</file>
             <file>tests/Feature/Queue/QueuedListenersTest.php</file>
@@ -2602,6 +2609,7 @@
             <file>tests/Feature/Restaurant/RestaurantCatalogueCrudTest.php</file>
             <file>tests/Feature/Restaurant/RestaurantCogsTest.php</file>
             <file>tests/Feature/Restaurant/RestaurantCustomerReceiptTest.php</file>
+            <file>tests/Feature/Restaurant/RestaurantDeliveryAddressTest.php</file>
             <file>tests/Feature/Restaurant/RestaurantDeliveryAppWebhookTest.php</file>
             <file>tests/Feature/Restaurant/RestaurantDeliveryCycleTest.php</file>
             <file>tests/Feature/Restaurant/RestaurantDeliveryRiderCrudTest.php</file>
@@ -2794,6 +2802,7 @@
             <file>tests/Feature/Trade/TradeRfqApiTest.php</file>
             <file>tests/Feature/Trade/TradeSchemaTest.php</file>
             <file>tests/Feature/Trade/TradeSearchApiTest.php</file>
+            <file>tests/Feature/Trade/TradeShipmentApiTest.php</file>
             <file>tests/Feature/TranslationCatalogApiTest.php</file>
             <file>tests/Feature/Travel/ConnectionDelayResolverLoadTest.php</file>
             <file>tests/Feature/Travel/TravelAbsentSeatsTest.php</file>

@@ -8,6 +8,7 @@ use App\Core\Auth\Domain\Models\Employee;
 use App\Http\Controllers\Controller;
 use App\Modules\Production\Application\Actions\DeclareProducerAction;
 use App\Modules\Production\Domain\Models\ProductionProducerProfile;
+use App\Modules\Production\Interfaces\Api\V1\Requests\DeclareProducerRequest;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -34,14 +35,12 @@ final class ProducerController extends Controller
     /**
      * Declare l'acteur comme producteur, avec un atelier optionnel.
      */
-    public function declare(Request $request): JsonResponse
+    public function declare(DeclareProducerRequest $request): JsonResponse
     {
         /** @var Employee $actor */
         $actor = $request->user();
 
-        $validated = $request->validate([
-            'workshop_id' => ['nullable', 'integer', 'min:1'],
-        ]);
+        $validated = $request->validated();
 
         $profile = $this->declare->execute(
             (int) $actor->id,

@@ -12,11 +12,11 @@ use App\Modules\Production\Application\Services\ProductionAvailabilityService;
 use App\Modules\Production\Domain\Enums\OrderRequestSource;
 use App\Modules\Production\Domain\Exceptions\ProductionException;
 use App\Modules\Production\Domain\Models\ProductionOrderRequest;
+use App\Modules\Production\Interfaces\Api\V1\Requests\AvailabilityRequest;
 use App\Modules\Production\Interfaces\Api\V1\Requests\StoreOrderRequestRequest;
 use App\Modules\Production\Interfaces\Api\V1\Requests\StoreWorkOrderRequest;
 use App\Modules\Production\Interfaces\Api\V1\Resources\ProductionWorkOrderResource;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 
 /**
  * Commandes sur mesure (BC-42, issues #10052 et #10053).
@@ -50,12 +50,9 @@ final class OrderRequestController extends Controller
      * Le verdict porte son motif : le client affiche « a fabriquer, il
      * manque 3 m de tissu » plutot qu'un simple « indisponible ».
      */
-    public function availability(Request $request): JsonResponse
+    public function availability(AvailabilityRequest $request): JsonResponse
     {
-        $validated = $request->validate([
-            'product_id' => ['required', 'integer', 'min:1'],
-            'quantity' => ['required', 'numeric', 'gt:0', 'max:100000'],
-        ]);
+        $validated = $request->validated();
 
         $verdict = $this->availability->assess(
             (int) $validated['product_id'],

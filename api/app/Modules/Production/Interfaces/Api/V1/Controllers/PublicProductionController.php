@@ -8,9 +8,9 @@ use App\Http\Controllers\Controller;
 use App\Modules\Production\Application\Actions\CreateOrderRequestAction;
 use App\Modules\Production\Domain\Enums\OrderRequestSource;
 use App\Modules\Production\Domain\Support\ProductionFeatures;
+use App\Modules\Production\Interfaces\Api\V1\Requests\PublicOrderRequestRequest;
 use App\Shared\Services\PublicCommerce\PublicTenantResolver;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 
 /**
  * API PUBLIQUE des commandes sur mesure (BC-42, issue #10053).
@@ -55,7 +55,7 @@ final class PublicProductionController extends Controller
     /**
      * Depose une demande de commande sur mesure.
      */
-    public function store(Request $request, string $slug): JsonResponse
+    public function store(PublicOrderRequestRequest $request, string $slug): JsonResponse
     {
         $company = $this->publicTenantResolver->companyBySlug($slug, ProductionFeatures::PRODUCTION);
 
@@ -67,18 +67,8 @@ final class PublicProductionController extends Controller
             ], 201);
         }
 
-        $validated = $request->validate([
-            'product_id' => ['nullable', 'integer', 'min:1'],
-            'product_label' => ['required', 'string', 'max:190'],
-            'quantity' => ['required', 'numeric', 'gt:0', 'max:100000'],
-            'customer_name' => ['required', 'string', 'max:190'],
-            'customer_phone' => ['nullable', 'string', 'max:40'],
-            'customer_email' => ['nullable', 'email', 'max:190'],
-            'delivery_address' => ['nullable', 'string', 'max:2000'],
-            'delivery_city' => ['nullable', 'string', 'max:120'],
-            'delivery_type' => ['nullable', 'string', 'in:parcel,order,food,grocery,medication,document'],
-            'notes' => ['nullable', 'string', 'max:2000'],
-        ]);
+        /** @var array{product_id?: int|null, product_label: string, quantity: float, customer_name?: string|null, customer_phone?: string|null, customer_email?: string|null, delivery_address?: string|null, delivery_city?: string|null, delivery_type?: string|null, notes?: string|null} $validated */
+        $validated = $request->validated();
 
         $orderRequest = $this->publicTenantResolver->withinTenant(
             $company,
