@@ -14,8 +14,8 @@ use App\Modules\Retail\Infrastructure\Payments\RetailPaymentProviderRegistry;
 use App\Modules\Retail\Infrastructure\Services\RetailDiscoverableProvider;
 use App\Modules\Retail\Infrastructure\Services\RetailProfileResolver;
 use App\Modules\Retail\Infrastructure\Services\RetailStockAvailabilityProvider;
-use App\Shared\Contracts\Inventory\StockAvailabilityContract;
 use App\Modules\Retail\Interfaces\Console\ReconcileRetailPaymentsCommand;
+use App\Shared\Contracts\Inventory\StockAvailabilityContract;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
 
