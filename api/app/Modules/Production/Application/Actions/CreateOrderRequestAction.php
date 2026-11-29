@@ -41,7 +41,7 @@ final class CreateOrderRequestAction
     ) {}
 
     /**
-     * @param  array{product_id?: int|null, product_label: string, quantity: float, customer_name?: string|null, customer_phone?: string|null, customer_email?: string|null, notes?: string|null}  $payload
+     * @param  array{product_id?: int|null, product_label: string, quantity: float, customer_name?: string|null, customer_phone?: string|null, customer_email?: string|null, delivery_address?: string|null, delivery_city?: string|null, delivery_type?: string|null, notes?: string|null}  $payload
      */
     public function execute(OrderRequestSource $source, array $payload, ?string $idempotencyKey = null, ?int $createdBy = null): ProductionOrderRequest
     {
@@ -73,6 +73,9 @@ final class CreateOrderRequestAction
                 'customer_name' => $payload['customer_name'] ?? null,
                 'customer_phone' => $payload['customer_phone'] ?? null,
                 'customer_email' => $payload['customer_email'] ?? null,
+                'delivery_address' => $payload['delivery_address'] ?? null,
+                'delivery_city' => $payload['delivery_city'] ?? null,
+                'delivery_type' => $payload['delivery_type'] ?? 'order',
                 'notes' => $payload['notes'] ?? null,
                 'status' => ProductionOrderRequest::STATUS_RECEIVED,
                 'idempotency_key' => $key,

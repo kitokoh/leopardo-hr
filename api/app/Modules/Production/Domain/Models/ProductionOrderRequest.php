@@ -36,6 +36,9 @@ use Illuminate\Support\Carbon;
  * @property string|null $customer_name
  * @property string|null $customer_phone
  * @property string|null $customer_email
+ * @property string|null $delivery_address
+ * @property string|null $delivery_city
+ * @property string $delivery_type
  * @property string|null $notes
  * @property string $status
  * @property string|null $idempotency_key
@@ -71,6 +74,9 @@ class ProductionOrderRequest extends Model
         'customer_name',
         'customer_phone',
         'customer_email',
+        'delivery_address',
+        'delivery_city',
+        'delivery_type',
         'notes',
         'status',
         'idempotency_key',

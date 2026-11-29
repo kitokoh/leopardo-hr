@@ -43,6 +43,9 @@ class StoreOrderRequestRequest extends FormRequest
             'customer_name' => ['nullable', 'string', 'max:190'],
             'customer_phone' => ['nullable', 'string', 'max:40'],
             'customer_email' => ['nullable', 'email', 'max:190'],
+            'delivery_address' => ['nullable', 'string', 'max:2000'],
+            'delivery_city' => ['nullable', 'string', 'max:120'],
+            'delivery_type' => ['nullable', 'string', 'in:parcel,order,food,grocery,medication,document'],
             'notes' => ['nullable', 'string', 'max:2000'],
         ];
     }

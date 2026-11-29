@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Production\Application\Actions;
 
+use App\Events\ProductionReleased;
 use App\Modules\Production\Domain\Enums\WorkOrderStatus;
 use App\Modules\Production\Domain\Exceptions\ProductionException;
 use App\Modules\Production\Domain\Models\ProductionWorkOrder;
@@ -27,10 +28,14 @@ use App\Modules\Production\Domain\ValueObjects\ProductionStateMachine;
  *
  * ## L'evenement
  *
- * Une fois valide, l'ordre emet `ProductionReleased`. Le module Delivery
- * (BC-26) le consomme pour creer sa livraison. Production n'ecrit JAMAIS
- * dans les tables de Delivery : il publie un fait, il ne pilote pas le
- * livreur.
+ * Une fois valide, l'ordre emet `ProductionReleased` (evenement PARTAGE
+ * `App\Events`, payload scalaire). Le module Delivery (BC-26) le consomme
+ * pour creer sa livraison. Production n'ecrit JAMAIS dans les tables de
+ * Delivery : il publie un fait, il ne pilote pas le livreur.
+ *
+ * L'evenement est emis APRES le commit de la transaction : un abonne qui
+ * lirait la base avant commit ne verrait pas l'ordre `released` et
+ * creerait une livraison pour une production non validee.
  */
 final class ReleaseWorkOrderAction
 {
@@ -40,7 +45,7 @@ final class ReleaseWorkOrderAction
 
     public function execute(ProductionWorkOrder $workOrder): ProductionWorkOrder
     {
-        return $this->transactions->run(function () use ($workOrder): ProductionWorkOrder {
+        $released = $this->transactions->run(function () use ($workOrder): ProductionWorkOrder {
             $workOrder->recalculateProgress();
 
             if (! $workOrder->requiredTasksComplete()) {
@@ -54,9 +59,27 @@ final class ReleaseWorkOrderAction
             $workOrder->transitionTo(WorkOrderStatus::RELEASED, $this->machine);
             $workOrder->save();
 
-            event(new \App\Modules\Production\Domain\Events\ProductionReleased($workOrder));
-
             return $workOrder;
         });
+
+        // Hors transaction : l'abonne lit l'ordre deja committe.
+        $orderRequest = $released->orderRequest;
+
+        event(new ProductionReleased(
+            companyId: (string) $released->company_id,
+            workOrderId: (int) $released->id,
+            reference: (string) $released->reference,
+            productId: $released->product_id !== null ? (int) $released->product_id : null,
+            productLabel: (string) $released->product_label,
+            quantity: (float) $released->quantity,
+            customerName: $orderRequest?->customer_name,
+            customerPhone: $orderRequest?->customer_phone,
+            deliveryAddress: $orderRequest?->delivery_address,
+            deliveryCity: $orderRequest?->delivery_city,
+            deliveryType: $orderRequest !== null ? (string) $orderRequest->delivery_type : 'order',
+            releasedAt: $released->released_at?->toIso8601String(),
+        ));
+
+        return $released;
     }
 }

@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Modules\Delivery\Providers;
 
 use App\Core\Solutions\SolutionCatalogue;
+use App\Events\ProductionReleased;
 use App\Events\RetailOnlineOrderConfirmed;
+use App\Modules\Delivery\Application\Listeners\CreateDeliveryForProductionReleased;
 use App\Modules\Delivery\Application\Listeners\CreateDeliveryForRetailOnlineOrder;
 use App\Modules\Delivery\Console\Commands\CloseDeliveryRouteCommand;
 use App\Modules\Delivery\Console\Commands\ExportDeliveryReportCommand;
@@ -110,5 +112,11 @@ class DeliveryServiceProvider extends ServiceProvider
         // (source=retail_online, idempotente par unicité source_reference) —
         // intégration par événement, jamais d'import cross-module.
         Event::listen(RetailOnlineOrderConfirmed::class, CreateDeliveryForRetailOnlineOrder::class);
+
+        // Handoff production (#10056) : a la validation d'un ordre de
+        // production (qualite passee), creation de la livraison BC-26
+        // (source=production, idempotente par unicité source_reference).
+        // Production publie un fait, Delivery decide s'il livre.
+        Event::listen(ProductionReleased::class, CreateDeliveryForProductionReleased::class);
     }
 }
