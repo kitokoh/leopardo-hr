@@ -18,6 +18,7 @@ import { NotificationsScreen } from '../screens/main/NotificationsScreen';
 import { ProfileScreen } from '../screens/main/ProfileScreen';
 import { VerticalsScreen } from '../screens/modules/VerticalsScreen';
 import { ModuleScreen } from '../screens/modules/ModuleScreen';
+import { ProductionScreen } from '../screens/modules/ProductionScreen';
 import { ModuleActionScreen } from '../screens/modules/ModuleActionScreen';
 import { ModulesPlanScreen } from '../screens/modules/ModulesPlanScreen';
 import { MODULE_WRITES } from '../verticals/actions';
@@ -188,17 +189,24 @@ function MainNavigator() {
         options={({ route }) => ({ title: route.params.moduleKey })}
       >
         {({ route, navigation }) => (
-          <ModuleScreen
-            moduleKey={route.params.moduleKey}
-            currency={employee?.currency ?? undefined}
-            onBack={() => navigation.goBack()}
-            onOpenAction={(moduleKey, actionKey) =>
-              navigation.navigate('ModuleAction', { moduleKey, actionKey })
-            }
-            onOpenRowAction={(moduleKey, actionKey) =>
-              navigation.navigate('ModuleAction', { moduleKey, actionKey, row: true })
-            }
-          />
+          // BC-42 PRODUCTION (#10058) — le producteur AGIT sur ses ordres
+          // (terminer une tache), il ne se contente pas de les lire :
+          // l'ecran generique de lecture ne suffit pas, d'ou l'ecran dedie.
+          route.params.moduleKey === 'production' ? (
+            <ProductionScreen onBack={() => navigation.goBack()} />
+          ) : (
+            <ModuleScreen
+              moduleKey={route.params.moduleKey}
+              currency={employee?.currency ?? undefined}
+              onBack={() => navigation.goBack()}
+              onOpenAction={(moduleKey, actionKey) =>
+                navigation.navigate('ModuleAction', { moduleKey, actionKey })
+              }
+              onOpenRowAction={(moduleKey, actionKey) =>
+                navigation.navigate('ModuleAction', { moduleKey, actionKey, row: true })
+              }
+            />
+          )
         )}
       </MainStack.Screen>
       <MainStack.Screen name="ModuleAction">

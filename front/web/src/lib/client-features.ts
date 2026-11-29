@@ -28,6 +28,8 @@ import {
   School,
   Sparkles,
   Store,
+  // BC-42 PRODUCTION (#10051/#10058) — icone de la verticale fabrication.
+  Factory,
   Ticket,
   Truck,
   Users,
@@ -87,7 +89,11 @@ export type ClientModuleKey =
   // côté backend (produits, stock, ordonnances) mais n'avait AUCUNE entrée de
   // navigation : un pharmacien qui activait la solution arrivait sur un espace
   // sans porte d'entrée. #9621 ouvre la première : la visibilité publique.
-  | 'pharmacy';
+  | 'pharmacy'
+  // BC-42 PRODUCTION (#10051/#10058) — verticale fabrication sur commande.
+  // Meme cle que le mobile (`verticals/types.ts`) : la parite des cles est
+  // verifiee par la garde de parite front.
+  | 'production';
 export type FeatureState = 'available' | 'trial' | 'locked';
 
 /**
@@ -688,6 +694,23 @@ export const CLIENT_MODULES: ClientModule[] = [
     scope: 'business',
     vertical: 'health',
   },
+  // BC-42 PRODUCTION (#10051/#10058) — fabrication sur commande. `employee`
+  // figure dans `allowedRoles` : le producteur est un collaborateur, pas un
+  // manager. Le controle fin (perimetre d'atelier) est fait par les Policies
+  // serveur ; le flag tenant `production` reste la seconde barriere.
+  {
+    key: 'production',
+    href: '/production',
+    label: 'Production',
+    group: 'general',
+    icon: Factory,
+    capabilityKeys: ['production', 'can_view_production', 'can_manage_production'],
+    featureKeys: ['production'],
+    allowedRoles: ['super_admin', 'admin', 'manager', 'employee'],
+    upgradeLabel: 'Production sur commande (ordres, taches, qualite, livraison)',
+    scope: 'business',
+    vertical: 'production',
+  },
   // BC-16 EDU — EduManager (EDU-011/012/013, #5827/#5828/#5829). Navigation
   // rôle-aware, portée par la feature flag `edumanager` (activation tenant
   // #5817). #7724 — c'est une VERTICALE métier (`vertical: 'education'`),
@@ -1032,6 +1055,11 @@ const MANAGER_MODULE_ROLES: Partial<Record<ClientModuleKey, 'any' | string[]>> =
   // seconde barrière. Sans cette entrée, le refus par défaut (#7762) aurait
   // caché la seule porte d'entrée de la verticale au pharmacien qui l'exploite.
   pharmacy: 'any',
+  // BC-42 PRODUCTION (#10051/#10058) — `module.production` + Policies
+  // d'atelier, pas de filtre `manager_role` : un producteur n'est pas un
+  // manager. Sans cette entree, le refus par defaut (#7762) aurait cache la
+  // verticale au responsable d'atelier qui l'exploite au quotidien.
+  production: 'any',
   // Campagnes de collecte : `api.manager:principal,rh` — l'édition est
   // réservée au responsable, et c'est bien cette liste qui fait foi.
   fundraising: ['principal', 'rh'],
