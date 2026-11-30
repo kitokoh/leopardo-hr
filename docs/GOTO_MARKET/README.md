@@ -13,6 +13,13 @@
 **Dernière mise à jour :** 2026-12-01
 **Statut :** dossier de travail GTM — aucun statut « prêt pour lancement commercial » n'est sourcé à ce jour (voir `docs/archive/PILOTAGE.md` pour les priorités actives)
 
+> **Une seule stratégie active.** `REPOSITIONNEMENT_2026.md` v2 (2026-11-28) est la
+> stratégie de référence : groupe multi-entités 500-5 000 salariés, pilote payant
+> 12 semaines, entrée par le DAF. `STRATEGIE_ACQUISITION_2026.md` est **superseded**
+> (voir `ADR_GTM_001_STRATEGIE_UNIQUE.md`). Le plan d'exécution est
+> `docs/DISTRIBUTION/PLAN_DISTRIBUTION.md` ; la qualification des leads est
+> `QUALIFICATION_LEADS.md`.
+
 ---
 
 ## 📖 Comment utiliser ce dossier
