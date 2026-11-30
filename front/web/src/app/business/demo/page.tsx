@@ -9,6 +9,11 @@ import {
   ProductDemoVideo,
 } from '@/modules/vitrine';
 import { useVitrineLocale } from '@/modules/vitrine/lib/vitrine-locale';
+// #10066 — libellés des champs de qualification : catalogue i18n de la vitrine
+// (modules/vitrine/data/ EST le mécanisme i18n de cette surface, voir
+// dev-hub/tools/check-i18n-diff.js). Une chaîne d'interface en dur dans ce
+// composant serait signalée par la garde PA2-I18N-014 — à raison.
+import { getQualificationCopy } from '@/modules/vitrine/data/qualification-copy';
 import type { AppLocale } from '@/lib/i18n';
 // #7307 — le nombre de moteurs de paie vient de la source unique, pas d'un
 // litteral qui peut diverger d'une page (ou d'une locale) a l'autre.
@@ -66,61 +71,6 @@ const currentToolOptions = [
 
 const deadlineOptions = ['immediate', 'quarter', 'year', 'none'] as const;
 
-/**
- * #10066 — libellés des champs de qualification, dans les quatre locales du
- * site. Regroupés ici plutôt que dispersés dans les quatre blocs `demoCopy`
- * pour qu'un ajout de champ ne puisse pas être oublié dans une langue.
- */
-const qualificationCopy = {
-  fr: {
-    legalEntities: 'Entités juridiques',
-    role: 'Votre rôle',
-    sector: 'Secteur',
-    currentTool: 'Outil actuel',
-    deadline: 'Échéance du projet',
-    select: 'Sélectionnez',
-    roles: { founder: 'Dirigeant', manager: 'Manager', hr: 'RH', operations: 'Opérations', cfo: 'DAF / CFO', daf: 'DAF / CFO', other: 'Autre' },
-    sectors: { travel: 'Voyage', restaurant: 'Restauration', retail: 'Commerce', hospitality: 'Hôtellerie', trade: 'Négoce', pharmacy: 'Pharmacie', mobility: 'Mobilité', education: 'Éducation', healthcare: 'Santé', construction: 'Construction', logistics: 'Logistique', other: 'Autre' },
-    tools: { legacy_onprem: 'Outil interne / on-premise', competitor_ending: 'Concurrent (fin de contrat)', competitor: 'Concurrent', spreadsheets: 'Tableurs', none: 'Aucun' },
-    deadlines: { immediate: 'Immédiat', quarter: 'Ce trimestre', year: 'Cette année', none: 'Pas encore défini' },
-  },
-  en: {
-    legalEntities: 'Legal entities',
-    role: 'Your role',
-    sector: 'Industry',
-    currentTool: 'Current tool',
-    deadline: 'Project timeline',
-    select: 'Select',
-    roles: { founder: 'Founder', manager: 'Manager', hr: 'HR', operations: 'Operations', cfo: 'CFO', daf: 'CFO', other: 'Other' },
-    sectors: { travel: 'Travel', restaurant: 'Restaurant', retail: 'Retail', hospitality: 'Hospitality', trade: 'Trade', pharmacy: 'Pharmacy', mobility: 'Mobility', education: 'Education', healthcare: 'Healthcare', construction: 'Construction', logistics: 'Logistics', other: 'Other' },
-    tools: { legacy_onprem: 'In-house / on-premise', competitor_ending: 'Competitor (contract ending)', competitor: 'Competitor', spreadsheets: 'Spreadsheets', none: 'None' },
-    deadlines: { immediate: 'Immediate', quarter: 'This quarter', year: 'This year', none: 'Not defined yet' },
-  },
-  tr: {
-    legalEntities: 'Tüzel kişilik sayısı',
-    role: 'Rolünüz',
-    sector: 'Sektör',
-    currentTool: 'Mevcut araç',
-    deadline: 'Proje takvimi',
-    select: 'Seçin',
-    roles: { founder: 'Kurucu', manager: 'Yönetici', hr: 'İK', operations: 'Operasyon', cfo: 'CFO', daf: 'CFO', other: 'Diğer' },
-    sectors: { travel: 'Seyahat', restaurant: 'Restoran', retail: 'Perakende', hospitality: 'Konaklama', trade: 'Ticaret', pharmacy: 'Eczane', mobility: 'Mobilite', education: 'Eğitim', healthcare: 'Sağlık', construction: 'İnşaat', logistics: 'Lojistik', other: 'Diğer' },
-    tools: { legacy_onprem: 'Şirket içi / on-premise', competitor_ending: 'Rakip (sözleşme bitiyor)', competitor: 'Rakip', spreadsheets: 'Elektronik tablo', none: 'Yok' },
-    deadlines: { immediate: 'Hemen', quarter: 'Bu çeyrek', year: 'Bu yıl', none: 'Henüz belirlenmedi' },
-  },
-  ar: {
-    legalEntities: 'عدد الكيانات القانونية',
-    role: 'دورك',
-    sector: 'القطاع',
-    currentTool: 'الأداة الحالية',
-    deadline: 'موعد المشروع',
-    select: 'اختر',
-    roles: { founder: 'مؤسس', manager: 'مدير', hr: 'موارد بشرية', operations: 'العمليات', cfo: 'المدير المالي', daf: 'المدير المالي', other: 'أخرى' },
-    sectors: { travel: 'السفر', restaurant: 'المطاعم', retail: 'التجزئة', hospitality: 'الضيافة', trade: 'التجارة', pharmacy: 'الصيدلة', mobility: 'التنقل', education: 'التعليم', healthcare: 'الصحة', construction: 'البناء', logistics: 'اللوجستيك', other: 'أخرى' },
-    tools: { legacy_onprem: 'أداة داخلية', competitor_ending: 'منافس (انتهاء العقد)', competitor: 'منافس', spreadsheets: 'جداول بيانات', none: 'لا شيء' },
-    deadlines: { immediate: 'فوري', quarter: 'هذا الربع', year: 'هذه السنة', none: 'غير محدد بعد' },
-  },
-} as const;
 
 interface DemoFormData {
   name: string;
@@ -346,6 +296,7 @@ export default function DemoPage() {
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const { locale, direction } = useVitrineLocale();
   const copy = demoCopy[locale] ?? demoCopy.fr;
+  const qual = getQualificationCopy(locale);
   useScrollReveal();
 
   const [formData, setFormData] = useState<DemoFormData>({
@@ -610,7 +561,7 @@ export default function DemoPage() {
                         vers le cycle entreprise. */}
                     <div>
                       <label htmlFor="demo-legalEntities" className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
-                        {qualificationCopy[locale].legalEntities}
+                        {qual.legalEntities}
                       </label>
                       <select
                         id="demo-legalEntities"
@@ -619,7 +570,7 @@ export default function DemoPage() {
                         onChange={handleChange}
                         className={inputClass}
                       >
-                        <option value="">{qualificationCopy[locale].select}</option>
+                        <option value="">{qual.select}</option>
                         {legalEntityOptions.map((opt) => (
                           <option key={opt} value={opt}>{opt}</option>
                         ))}
@@ -628,7 +579,7 @@ export default function DemoPage() {
 
                     <div>
                       <label htmlFor="demo-role" className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
-                        {qualificationCopy[locale].role}
+                        {qual.role}
                       </label>
                       <select
                         id="demo-role"
@@ -637,16 +588,16 @@ export default function DemoPage() {
                         onChange={handleChange}
                         className={inputClass}
                       >
-                        <option value="">{qualificationCopy[locale].select}</option>
+                        <option value="">{qual.select}</option>
                         {roleOptions.map((opt) => (
-                          <option key={opt} value={opt}>{qualificationCopy[locale].roles[opt]}</option>
+                          <option key={opt} value={opt}>{qual.roles[opt]}</option>
                         ))}
                       </select>
                     </div>
 
                     <div>
                       <label htmlFor="demo-sector" className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
-                        {qualificationCopy[locale].sector}
+                        {qual.sector}
                       </label>
                       <select
                         id="demo-sector"
@@ -655,16 +606,16 @@ export default function DemoPage() {
                         onChange={handleChange}
                         className={inputClass}
                       >
-                        <option value="">{qualificationCopy[locale].select}</option>
+                        <option value="">{qual.select}</option>
                         {sectorOptions.map((opt) => (
-                          <option key={opt} value={opt}>{qualificationCopy[locale].sectors[opt]}</option>
+                          <option key={opt} value={opt}>{qual.sectors[opt]}</option>
                         ))}
                       </select>
                     </div>
 
                     <div>
                       <label htmlFor="demo-currentTool" className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
-                        {qualificationCopy[locale].currentTool}
+                        {qual.currentTool}
                       </label>
                       <select
                         id="demo-currentTool"
@@ -673,16 +624,16 @@ export default function DemoPage() {
                         onChange={handleChange}
                         className={inputClass}
                       >
-                        <option value="">{qualificationCopy[locale].select}</option>
+                        <option value="">{qual.select}</option>
                         {currentToolOptions.map((opt) => (
-                          <option key={opt} value={opt}>{qualificationCopy[locale].tools[opt]}</option>
+                          <option key={opt} value={opt}>{qual.tools[opt]}</option>
                         ))}
                       </select>
                     </div>
 
                     <div>
                       <label htmlFor="demo-deadline" className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
-                        {qualificationCopy[locale].deadline}
+                        {qual.deadline}
                       </label>
                       <select
                         id="demo-deadline"
@@ -691,9 +642,9 @@ export default function DemoPage() {
                         onChange={handleChange}
                         className={inputClass}
                       >
-                        <option value="">{qualificationCopy[locale].select}</option>
+                        <option value="">{qual.select}</option>
                         {deadlineOptions.map((opt) => (
-                          <option key={opt} value={opt}>{qualificationCopy[locale].deadlines[opt]}</option>
+                          <option key={opt} value={opt}>{qual.deadlines[opt]}</option>
                         ))}
                       </select>
                     </div>

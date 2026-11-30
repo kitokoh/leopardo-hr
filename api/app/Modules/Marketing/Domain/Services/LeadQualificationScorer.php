@@ -77,7 +77,12 @@ final class LeadQualificationScorer
      * groupe d'un abonnement d'équipe : consolider la paie de six sociétés
      * dans six pays n'est pas le même produit qu'un pointage de boutique.
      *
-     * @var array<string, int>
+     * Les clés sont des chaînes (`'1'`, `'2-5'`…) et non des entiers : PHP
+     * convertit `'1'` en `1` dans un littéral de tableau, ce que PHPStan
+     * level 8 refuse pour un `array<string, int>`. Le tableau est donc déclaré
+     * `array<int|string, int>` pour refléter la réalité du langage.
+     *
+     * @var array<int|string, int>
      */
     private const LEGAL_ENTITY_POINTS = [
         '1' => 0,
@@ -216,7 +221,7 @@ final class LeadQualificationScorer
     }
 
     /**
-     * @param  array<string, int>  $table
+     * @param  array<int|string, int>  $table
      */
     private function pointsFor(array $table, mixed $value): int
     {
