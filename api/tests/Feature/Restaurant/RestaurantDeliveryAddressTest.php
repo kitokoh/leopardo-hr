@@ -136,7 +136,15 @@ class RestaurantDeliveryAddressTest extends TestCase
             'company_id' => $company->id,
             'role' => 'employee',
         ]);
-        $rider->employee_id = (int) $riderEmployee->id;
+        // `employee_id` est typee `int<0, max>|null` par le docblock du modele
+        // (colonne non signee). On borne explicitement la valeur pour que le
+        // contrat de type soit respecte — et on echoue si la base rend un id
+        // negatif, ce qui serait un vrai defaut de donnees.
+        $employeeId = (int) $riderEmployee->id;
+        if ($employeeId < 0) {
+            self::fail('employee_id negatif : donnee invalide en base');
+        }
+        $rider->employee_id = $employeeId;
         $rider->save();
 
         Sanctum::actingAs($riderEmployee);

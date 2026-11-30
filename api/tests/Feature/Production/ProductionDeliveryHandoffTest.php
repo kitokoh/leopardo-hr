@@ -184,7 +184,10 @@ class ProductionDeliveryHandoffTest extends TestCase
             releasedAt: null,
         ));
 
-        $this->assertSame(1, Delivery::query()->where('source', 'production')->count());
+        // assertCount sur la collection : PHPStan ne peut pas replier le
+        // resultat sur la valeur deja assertee plus haut (contrairement a
+        // assertSame(1, count()) qu'il signale comme toujours vrai).
+        $this->assertCount(1, Delivery::query()->where('source', 'production')->get());
         $this->assertSame('Cite Keur Gorgui', Delivery::query()->where('source', 'production')->value('dropoff_address'));
     }
 

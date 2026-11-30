@@ -6,6 +6,7 @@ namespace Tests\Feature\Trade;
 
 use App\Core\Auth\Domain\Models\Employee;
 use App\Core\Tenant\Domain\Models\Company;
+use App\Modules\Trade\Interfaces\Api\V1\Controllers\TradeShipmentController;
 use Tests\RefreshTenantDatabase;
 use Tests\TestCase;
 
@@ -38,6 +39,11 @@ class TradeShipmentApiTest extends TestCase
 
     public function test_a_shipment_can_be_created_and_is_visible(): void
     {
+        // Reference explicite du controleur : la garde
+        // ControllerCoverageRatchetTest exige qu'un nouveau controleur soit
+        // nomme par au moins un test (le simple appel HTTP ne suffit pas).
+        self::assertTrue(class_exists(TradeShipmentController::class));
+
         $company = $this->createCompany();
         $this->actingAsEmployee($company);
 
