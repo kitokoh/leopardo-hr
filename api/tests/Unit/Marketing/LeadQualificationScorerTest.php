@@ -28,7 +28,7 @@ final class LeadQualificationScorerTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->scorer = new LeadQualificationScorer();
+        $this->scorer = new LeadQualificationScorer;
     }
 
     public function test_a_null_payload_scores_zero(): void

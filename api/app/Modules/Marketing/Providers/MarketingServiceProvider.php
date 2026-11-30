@@ -8,7 +8,6 @@ use App\Modules\Marketing\Domain\Contracts\MarketingLeadRepositoryInterface;
 use App\Modules\Marketing\Domain\Contracts\SocialAccountRepositoryInterface;
 use App\Modules\Marketing\Domain\Contracts\SocialPostRepositoryInterface;
 use App\Modules\Marketing\Domain\Services\LeadQualificationScorer;
-use App\Modules\Marketing\Interfaces\Console\Commands\CheckLeadSlaCommand;
 use App\Modules\Marketing\Infrastructure\Repositories\MarketingLeadRepository;
 use App\Modules\Marketing\Infrastructure\Repositories\SocialAccountRepository;
 use App\Modules\Marketing\Infrastructure\Repositories\SocialPostRepository;
@@ -23,6 +22,7 @@ use App\Modules\Marketing\Infrastructure\Services\Publishers\SocialPublisherReso
 use App\Modules\Marketing\Infrastructure\Services\Publishers\TwitterPublisher;
 use App\Modules\Marketing\Infrastructure\Services\Stats\AyrshareAnalyticsProvider;
 use App\Modules\Marketing\Infrastructure\Services\Stats\PlatformStatsProviderResolver;
+use App\Modules\Marketing\Interfaces\Console\Commands\CheckLeadSlaCommand;
 use Illuminate\Support\ServiceProvider;
 
 class MarketingServiceProvider extends ServiceProvider
