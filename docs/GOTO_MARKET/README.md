@@ -9,9 +9,9 @@
 
 ## Système de Pilotage de Lancement Produit
 
-**Version :** 1.1
-**Dernière mise à jour :** 2026-09-18
-**Statut :** dossier de travail GTM — aucun statut « prêt pour lancement commercial » n'est sourcé à ce jour (voir `docs/archive/GOTO_MARKET_AUDIT.md` et `PILOTAGE.md`)
+**Version :** 1.2
+**Dernière mise à jour :** 2026-12-01
+**Statut :** dossier de travail GTM — aucun statut « prêt pour lancement commercial » n'est sourcé à ce jour (voir `docs/archive/PILOTAGE.md` pour les priorités actives)
 
 ---
 
@@ -38,15 +38,18 @@ docs/GOTO_MARKET/
 ├── ASSETS_PRODUCTION/   # Specs et scripts pour assets marketing (landing, brochure, pitch deck, vidéos)
 ├── PACK_LANCEMENT/      # Contenu du pack de lancement (concept, blogs, comparatif, page de vente)
 ├── kits/                # Kits d'exécution prêts-à-coller (listings, social, cabinet comptable)
-└── REPOSITIONNEMENT_2026.md # Décision de périmètre et de lancement (2026-11-27)
+├── rapports-mensuels/   # Rapports de suivi mensuels
+├── platform-submissions/ # Soumissions aux plateformes (annuaires, marketplaces)
+├── REGISTRE_CANAUX.md   # Registre des canaux de distribution et de leur état
+├── CONVENTION_UTM.md    # Convention de nommage des UTM
+├── REPOSITIONNEMENT_2026.md # Décision de périmètre et de lancement (2026-11-28) — stratégie de référence
+└── STRATEGIE_ACQUISITION_2026.md # Stratégie self-serve antérieure — SUPERSEDED, voir REPOSITIONNEMENT_2026.md
 ```
 
-> ⚠️ Seuls `01_PRODUCT/` et `ASSETS_PRODUCTION/` existent
-> réellement dans ce dossier aujourd'hui. Les sections numérotées 02 à 14 et 99 décrites
-> dans les versions antérieures de ce README (marché, ventes, pricing, technologie,
-> concurrence, croissance, investisseurs, sécurité, executive summary, etc.) ne sont pas
-> encore créées. Voir `docs/archive/GOTO_MARKET_AUDIT.md` pour l'état réel du contenu commercial et
-> `PILOTAGE.md` (racine du repo) pour les priorités actives avant d'investir du temps à
+> Les sections numérotées 02 à 14 et 99 décrites dans les versions antérieures de ce
+> README (marché, ventes, pricing, technologie, concurrence, croissance, investisseurs,
+> sécurité, executive summary, etc.) ne sont pas encore créées. Voir
+> `docs/archive/PILOTAGE.md` pour les priorités actives avant d'investir du temps à
 > les rédiger.
 
 ---

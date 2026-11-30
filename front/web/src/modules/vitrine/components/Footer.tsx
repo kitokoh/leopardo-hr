@@ -9,7 +9,7 @@ import { t } from '@/lib/i18n/locale-catalog'
 // Pas de lien social dans le footer : le compte X @leopardo_hr est inexistant
 // (404 constaté 2026-08-15) et la page LinkedIn de #7192 aussi (404 vérifié
 // 2026-09-10). Le lien GitHub, orienté développeurs, a été retiré lors du
-// repositionnement grand public « Business OS » — la place est réinvestie en
+// repositionnement grand public « suite métier » — la place est réinvestie en
 // rappel de l'offre d'entrée : les packs métiers offerts.
 // Ne réintroduire un réseau social qu'avec un compte officiel réellement actif.
 import { CookieSettingsButton } from '@/modules/vitrine/components/CookieSettingsButton'

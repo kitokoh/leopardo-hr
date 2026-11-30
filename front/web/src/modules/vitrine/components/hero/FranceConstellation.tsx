@@ -5,7 +5,7 @@
  * plus de la constellation 3D… la France en arrière-plan de la constellation ».
  * La silhouette de l'Hexagone devient une SECONDE constellation, posée derrière
  * la scène WebGL : contour fin, villes-nœuds éclairées reliées par des liens —
- * le même langage visuel que la constellation Business OS, un plan plus loin.
+ * le même langage visuel que la constellation de la suite, un plan plus loin.
  *
  * Décoratif purement visuel : aucun texte (rien à traduire — garde
  * PA2-I18N-014), `aria-hidden`, jamais cliquable. La dérive lente et le

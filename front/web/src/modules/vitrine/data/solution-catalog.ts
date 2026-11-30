@@ -213,7 +213,7 @@ export const SOLUTIONS: readonly SolutionEntry[] = [
         name: 'International Trade OS',
         tagline: 'Import, export et marché local sur la même plateforme.',
         description:
-          'Trade est le point d’entrée du Business OS : vous déclarez votre modèle d’activité (international ou domestique), votre espace est créé et configuré selon votre métier, puis vos modules et votre équipe sont activés — sans aucune étape technique.',
+          'Trade est le point d’entrée de la suite métier : vous déclarez votre modèle d’activité (international ou domestique), votre espace est créé et configuré selon votre métier, puis vos modules et votre équipe sont activés — sans aucune étape technique.',
         users: ['Direction', 'Achats / import-export', 'Logistique', 'Comptabilité'],
         features: [
           'Parcours guidé : activité, entreprise, modules, équipe',
@@ -228,7 +228,7 @@ export const SOLUTIONS: readonly SolutionEntry[] = [
         name: 'International Trade OS',
         tagline: 'Import, export and domestic trade on one platform.',
         description:
-          'Trade is the Business OS entry point: declare your business model (international or domestic), your workspace is created and configured for your trade, then your modules and team are activated — with no technical step.',
+          'Trade is the business suite entry point: declare your business model (international or domestic), your workspace is created and configured for your trade, then your modules and team are activated — with no technical step.',
         users: ['Leadership', 'Purchasing / trade', 'Logistics', 'Accounting'],
         features: [
           'Guided path: activity, company, modules, team',
@@ -243,7 +243,7 @@ export const SOLUTIONS: readonly SolutionEntry[] = [
         name: 'Uluslararası Ticaret OS',
         tagline: 'İthalat, ihracat ve yerel pazar tek platformda.',
         description:
-          'Trade, Business OS giriş noktasıdır: iş modelinizi (uluslararası veya yerel) belirtirsiniz, çalışma alanınız mesleğinize göre kurulur ve modülleriniz ile ekibiniz etkinleşir — hiçbir teknik adım olmadan.',
+          'Trade, iş paketi giriş noktasıdır: iş modelinizi (uluslararası veya yerel) belirtirsiniz, çalışma alanınız mesleğinize göre kurulur ve modülleriniz ile ekibiniz etkinleşir — hiçbir teknik adım olmadan.',
         users: ['Yönetim', 'Satın alma / dış ticaret', 'Lojistik', 'Muhasebe'],
         features: [
           'Yönlendirilmiş akış: faaliyet, şirket, modüller, ekip',
@@ -258,7 +258,7 @@ export const SOLUTIONS: readonly SolutionEntry[] = [
         name: 'نظام التجارة الدولية',
         tagline: 'الاستيراد والتصدير والسوق المحلي على منصة واحدة.',
         description:
-          'Trade هي نقطة الدخول إلى Business OS: تحدّد نموذج نشاطك (دولي أو محلي)، ويُنشأ مساحتك وتُهيّأ وفق مهنتك، ثم تُفعَّل وحداتك وفريقك — دون أي خطوة تقنية.',
+          'Trade هي نقطة الدخول إلى نظام الأعمال: تحدّد نموذج نشاطك (دولي أو محلي)، ويُنشأ مساحتك وتُهيّأ وفق مهنتك، ثم تُفعَّل وحداتك وفريقك — دون أي خطوة تقنية.',
         users: ['الإدارة', 'المشتريات / التجارة', 'اللوجستيك', 'المحاسبة'],
         features: [
           'مسار موجَّه: النشاط، الشركة، الوحدات، الفريق',

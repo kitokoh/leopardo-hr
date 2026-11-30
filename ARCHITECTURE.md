@@ -13,9 +13,8 @@ leopardo-hr/
 │   ├── web/                # Next.js 16 — landing page + dashboard SaaS (déployé sur Vercel)
 │   ├── web-offline/        # Next.js — PWA offline-first pour le bridge Edge (http://leopardo.local)
 │   ├── admin-dashboard/    # Vue.js 3 — interface super-admin plateforme
-│   ├── marketplace/        # Next.js — marketplace publique (déployée sur Vercel, projet leopardo-marche)
-│   ├── travel-web/         # Next.js — front web TravelAgency (déployé sur Vercel, projet leopardo-travel-prod)
-│   ├── mobile_apps/        # Flutter — 8 apps + 1 package partagé (voir melos.yaml)
+│   ├── mobile_apps/        # Flutter — apps + packages partagés (21 packages, voir melos.yaml)
+│   ├── mobile_expo/        # Expo / React Native — doctrine Expo exécutable (#10038)
 │   │   ├── leopardo_core/            # Package partagé (design system, services)
 │   │   ├── leopardo_employee/        # App employé
 │   │   ├── leopardo_manager/         # App manager/RH
@@ -30,14 +29,14 @@ leopardo-hr/
 ├── shared/
 │   ├── i18n/               # Traductions partagées (fr, en, ar, tr)
 │   └── mediaForMarketing/  # Assets marketing bruts
-├── dev-hub/                # Outils/SDK/scripts pour développeurs et intégrateurs externes (inclut dev-hub/openapi/v1.yaml, miroir généré depuis api/openapi.yaml — source canonique — par dev-hub/tools/generate-openapi-sdk.mjs, vérifié en CI par openapi-ci.yml ; et dev-hub/mcp-server, serveur MCP externe — pont hybride sur le contrat d'outil A3, ADR-0019 option 3, EPIC #9739)
+├── dev-hub/                # Outils/SDK/scripts pour développeurs et intégrateurs externes (inclut dev-hub/openapi/v1.yaml, miroir généré localement depuis api/openapi.yaml — source canonique — par dev-hub/tools/generate-openapi-sdk.mjs via `make openapi-sync`, NON versionné (gitignoré depuis #7654) ; et dev-hub/mcp-server, serveur MCP externe — pont hybride sur le contrat d'outil A3, ADR-0019 option 3, EPIC #9739)
 ├── docs/                   # Documentation technique et stratégique
 ├── scripts/                # Scripts utilitaires racine (bootstrap, capture screenshots, cleanup)
 ├── postman/                # Collection Postman de l'API
 ├── examples/               # Exemples d'usage du SDK
 ├── assets/              # Visuels marketing/README en archive (Git LFS — voir assets/README.md)
 ├── site/                   # (statique GitHub Pages versionné dans main — site/gh-pages, cf. pages-deploy.yml)
-└── .github/workflows/      # 72 pipelines CI/CD (vérifié 2026-09-20 — cartographie dans .github/workflows/README.md)
+└── .github/workflows/      # 89 pipelines CI/CD (mesuré 2026-12-01 — cartographie dans .github/workflows/README.md)
 ```
 
 > Cet arbre doit rester synchronisé avec la structure réelle du repo. En cas de doute, vérifier avec `find . -maxdepth 2 -not -path '*/node_modules/*'`.
@@ -96,7 +95,7 @@ app/Shared/
     └── DomainException.php        # Exception métier de base
 ```
 
-> Les `app/Traits/`, `app/Attributes/` et `app/Enums/` résidus sont des shims de backward-compat pointant vers `Shared/`. Ne pas y écrire de nouveau code.
+> Les `app/Traits/`, `app/Attributes/` et `app/Enums/` ont été supprimés (voir la section « Migration class aliases » ci-dessous). Ne pas y écrire de nouveau code.
 
 ### Gestion des tenants (`app/Core/Tenant/`)
 
@@ -130,7 +129,7 @@ modules DDD (`App\Modules\<Nom>\...`). Tout nouveau code va directement au canon
 
 - `leopardo_core` est le package fondation partagé par toutes les apps.
 - `leopardo_employee`, `leopardo_manager` et `leopardo_hr` utilisent le pattern **Feature-first** avec `data/`, `providers/`, `screens/`.
-- Apps présentes dans le dépôt (9 dossiers, cf. `melos.yaml` et `front/mobile_apps/README.md`) : `leopardo_core` (package partagé), `leopardo_employee`, `leopardo_manager`, `leopardo_hr`, `leopardo_marketing`, `leopardo_accounting`, `leopardo_cameras`, `leopardo_platform_admin`, `leopardo_travel_agent`. Le mobile historique (`front/mobile/`) a été retiré du dépôt.
+- Apps présentes dans le dépôt : la **source unique** est `melos.yaml` (21 packages au 2026-12-01), qui déclare les apps métier (`leopardo_employee`, `leopardo_manager`, `leopardo_hr`, `leopardo_marketing`, `leopardo_accounting`, `leopardo_cameras`, `leopardo_platform_admin`, `leopardo_travel_agent`, `leopardo_pos_restaurant`, `leopardo_pos_retail`, `leopardo_public`), le moteur partagé `leopardo_surface` et les huit apps grand public dédiées par verticale (`leopardo_restaurant_app`, `leopardo_retail_app`, `leopardo_hospitality_app`, `leopardo_trade_app`, `leopardo_travel_app`, `leopardo_pharmacy_app`, `leopardo_mobility_app`, `leopardo_careers_app`), plus `leopardo_core`. Ne pas recopier ce nombre dans un document : il est mesuré depuis `melos.yaml`. Le mobile historique (`front/mobile/`) a été retiré du dépôt.
 
 ## i18n
 

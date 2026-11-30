@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * HeroScene3DPanel — la constellation « Business OS » en PLEINE SCÈNE du héros
+ * HeroScene3DPanel — la constellation de la suite en PLEINE SCÈNE du héros
  * (page d'accueil, layout `stage`).
  *
  * Passe Fondateur (#8701) — la constellation redevient la PIÈCE MAÎTRESSE 3D

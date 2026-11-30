@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * HeroBusinessOS3D — scène WebGL du héro : la « constellation Business OS ».
+ * HeroBusinessOS3D — scène WebGL du héro : la « constellation de la suite ».
  *
  * Lecture produit : un NOYAU (la plateforme — identité, tenant, audit) autour
  * duquel ORBITENT les modules métier (paie, pointage, CRM, compta…), chacun

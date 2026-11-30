@@ -289,7 +289,7 @@ export function HeroSection({
         }}
       />
 
-      {/* Fond vivant : constellation WebGL « Business OS » si possible,
+      {/* Fond vivant : constellation WebGL de la suite si possible,
           champ de particules 2D sinon (même rôle, deux niveaux d'exigence).
           Désactivable (#8389) quand la scène est placée en colonne visuelle.
           #8410 — TOUJOURS estompée en fond : le texte du héro reste lisible

@@ -4,7 +4,7 @@
 > par `dev-hub/tools/generate-architecture-status.py` (issue #9801) : ne pas les éditer à la main,
 > la CI échoue si le fichier diverge du disque. Les sections 2 et 4 restent rédigées.
 >
-> Dernière régénération : 2026-11-22 (audit vérité docs — 41 modules mesurés).
+> Dernière régénération : voir `git log -- docs/ARCHITECTURE_STATUS.md` — 42 modules mesurés, 1537 fichiers de test.
 
 <!-- BEGIN GENERATED ARCHITECTURE STATUS S1 -->
 

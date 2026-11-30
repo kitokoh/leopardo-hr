@@ -1,7 +1,7 @@
 import { getFaqItems } from '../faq';
 
 /**
- * La FAQ de la landing lève les objections classiques d'un Business OS /
+ * La FAQ de la landing lève les objections classiques d'une suite métier /
  * self-host vendu à des PME non techniques, et affiche l'intention paie
  * locale / mobile money SANS promettre ce qui n'existe pas.
  */

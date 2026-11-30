@@ -72,7 +72,7 @@ export const alternativePages: AlternativePage[] = [
     competitor: 'Odoo',
     title: 'Alternative à Odoo — Leopardo, la suite métier des entreprises de terrain',
     metaDescription:
-      "Vous cherchez une alternative à Odoo pour la RH, la paie, le pointage et les opérations terrain ? Comparez Odoo et Leopardo : Business OS auto-hébergeable, paie Afrique francophone, biométrie, mode hors ligne.",
+      "Vous cherchez une alternative à Odoo pour la RH, la paie, le pointage et les opérations terrain ? Comparez Odoo et Leopardo : suite métier auto-hébergeable, paie Afrique francophone, biométrie, mode hors ligne.",
     intro:
       "Odoo est un ERP très complet (ventes, achats, stock, comptabilité, RH…), largement déployé dans le monde et au Maghreb via un réseau d'intégrateurs. Sa force est sa couverture fonctionnelle généraliste ; sa mise en œuvre passe souvent par l'édition Enterprise payante et un projet d'intégration. Leopardo prend l'angle inverse : une suite métier prête à l'emploi pour les entreprises de terrain — RH & paie, pointage, absences, CRM, comptabilité et opérations — pensée d'abord pour l'Afrique francophone, le Maghreb et la Turquie.",
     competitorStrengths: [
@@ -156,7 +156,7 @@ export const alternativePages: AlternativePage[] = [
     competitor: 'PayFit',
     title: 'Alternative à PayFit — Leopardo, paie et équipes terrain multi-pays',
     metaDescription:
-      "Vous cherchez une alternative à PayFit hors de France ou pour des équipes terrain ? Leopardo : Business OS auto-hébergeable, paie multi-pays (Afrique, Turquie), pointage biométrique, CRM et comptabilité.",
+      "Vous cherchez une alternative à PayFit hors de France ou pour des équipes terrain ? Leopardo : suite métier auto-hébergeable, paie multi-pays (Afrique, Turquie), pointage biométrique, CRM et comptabilité.",
     intro:
       "PayFit est une référence du SaaS de paie pour les PME en France (et sur quelques marchés européens) : excellente expérience utilisateur et forte automatisation des déclarations françaises. Si votre besoin est la paie française clé en main, c'est un choix solide. Leopardo répond à un autre besoin : une suite métier complète — RH & paie, pointage, absences, CRM, comptabilité, opérations — pour des entreprises de terrain présentes en Afrique francophone, au Maghreb, en Turquie ou sur plusieurs pays à la fois.",
     competitorStrengths: [
@@ -333,7 +333,7 @@ const localizedAlternativePages: Partial<
     odoo: {
       title: 'Odoo alternative — Leopardo, the business suite for field-based companies',
       metaDescription:
-        'Looking for an Odoo alternative for HR, payroll, attendance and field operations? Compare Odoo and Leopardo: self-hostable Business OS, African payroll rules, biometric kiosks, offline mode.',
+        'Looking for an Odoo alternative for HR, payroll, attendance and field operations? Compare Odoo and Leopardo: self-hostable business suite, African payroll rules, biometric kiosks, offline mode.',
     },
     sage: {
       title: 'Sage alternative — Leopardo for SMEs in French-speaking Africa',
@@ -343,7 +343,7 @@ const localizedAlternativePages: Partial<
     payfit: {
       title: 'PayFit alternative — Leopardo, multi-country payroll and field teams',
       metaDescription:
-        'Looking for a PayFit alternative outside France or for field teams? Leopardo: Business OS, multi-country payroll (Africa, Turkey), biometric attendance, CRM and accounting.',
+        'Looking for a PayFit alternative outside France or for field teams? Leopardo: business suite, multi-country payroll (Africa, Turkey), biometric attendance, CRM and accounting.',
     },
     orangehrm: {
       title: 'OrangeHRM alternative — Leopardo, the business suite that includes payroll',
@@ -540,17 +540,17 @@ export const alternativesHubSeo: Record<AppLocale, { title: string; description:
   fr: {
     title: 'Alternatives & comparatifs — Leopardo face aux solutions du marché',
     description:
-      "Comparez Leopardo aux solutions établies (Odoo, Sage, PayFit, OrangeHRM, Connecteam, Talenteo) : Business OS auto-hébergeable, paie multi-pays, pointage terrain, mode hors ligne. Comparatifs honnêtes, essai 14 jours.",
+      "Comparez Leopardo aux solutions établies (Odoo, Sage, PayFit, OrangeHRM, Connecteam, Talenteo) : suite métier auto-hébergeable, paie multi-pays, pointage terrain, mode hors ligne. Comparatifs honnêtes, essai 14 jours.",
   },
   en: {
     title: 'Alternatives & comparisons — Leopardo vs established solutions',
     description:
-      'Compare Leopardo with established solutions (Odoo, Sage, PayFit, OrangeHRM, Connecteam, Talenteo): self-hostable Business OS, multi-country payroll, field attendance, offline mode. Honest comparisons, 14-day trial.',
+      'Compare Leopardo with established solutions (Odoo, Sage, PayFit, OrangeHRM, Connecteam, Talenteo): self-hostable business suite, multi-country payroll, field attendance, offline mode. Honest comparisons, 14-day trial.',
   },
   tr: {
     title: 'Alternatifler ve karşılaştırmalar — Leopardo ve yerleşik çözümler',
     description:
-      'Leopardo ile yerleşik çözümleri karşılaştırın (Odoo, Sage, PayFit, OrangeHRM, Connecteam): Business OS, çok ülkeli bordro, saha yoklaması, çevrimdışı mod. 14 gün deneme.',
+      'Leopardo ile yerleşik çözümleri karşılaştırın (Odoo, Sage, PayFit, OrangeHRM, Connecteam): iş paketi, çok ülkeli bordro, saha yoklaması, çevrimdışı mod. 14 gün deneme.',
   },
   ar: {
     title: 'البدائل والمقارنات — ليوباردو مقابل الحلول الراسخة',

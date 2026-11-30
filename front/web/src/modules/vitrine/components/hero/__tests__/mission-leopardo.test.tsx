@@ -303,7 +303,7 @@ describe('SOLUTIONS (catalogue de la constellation)', () => {
 });
 
 /**
- * Garde anti-sur-promesse (MISSION LEOPARDO BUSINESS OS — TRAVEL OS).
+ * Garde anti-sur-promesse (MISSION LEOPARDO BUSINESS SUITE — TRAVEL OS).
  *
  * Le module TravelAgency ne porte PAS de notion de commission par agent : le
  * modèle `Commission` appartient au programme partenaire (module Growth), relié

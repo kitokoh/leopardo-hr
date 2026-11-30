@@ -13,7 +13,7 @@ Guide pour les nouveaux contributeurs. Pour les regles agent/CI, voir `AGENTS.md
   fonctions `ST_*` du core geospatial. Une image `postgres:16` nue **ne la fournit
   pas** et la migration echoue. Utilisez l'image `postgis/postgis:16-3.5-alpine`
   (celle de `docker-compose.yml`) ou, sur un PostgreSQL hote Debian/Ubuntu :
-  `sudo apt install postgresql-15-postgis-3`.
+  `sudo apt install postgresql-16-postgis-3`.
 
 ### Session d'agent sans root (image sans PHP) — issue #7585
 

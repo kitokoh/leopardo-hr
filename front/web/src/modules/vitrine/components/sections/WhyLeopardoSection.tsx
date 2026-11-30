@@ -7,7 +7,7 @@ import type { AppLocale } from '@/lib/i18n';
 
 // Bloc « Pourquoi Leopardo » qui parle au client final — 3 arguments business :
 // vos données chez vous, pas de prix par utilisateur, zéro lock-in. Le
-// positionnement est « Business OS » : on vend la maîtrise de l'outil, pas
+// positionnement est « suite métier » : on vend la maîtrise de l'outil, pas
 // une licence ni un modèle de développement.
 
 type WhyLeopardoCopy = {
@@ -23,7 +23,7 @@ type WhyLeopardoCopy = {
 const copyByLocale: Record<AppLocale, WhyLeopardoCopy> = {
   fr: {
     badge: 'Pourquoi Leopardo',
-    title: 'Un Business OS qui vous appartient,',
+    title: 'Une suite métier qui vous appartient,',
     highlight: 'vraiment.',
     subtitle:
       'Avec Leopardo, vous choisissez le cloud ou vos propres serveurs — sans surprise sur la facture ni dépendance à un éditeur.',
@@ -46,7 +46,7 @@ const copyByLocale: Record<AppLocale, WhyLeopardoCopy> = {
   },
   en: {
     badge: 'Why Leopardo',
-    title: 'A Business OS you actually',
+    title: 'A business suite you actually',
     highlight: 'own.',
     subtitle:
       'With Leopardo, you choose the cloud or your own servers — no billing surprises and no vendor dependency.',
@@ -70,7 +70,7 @@ const copyByLocale: Record<AppLocale, WhyLeopardoCopy> = {
   tr: {
     badge: 'Neden Leopardo',
     title: 'Gerçekten size ait bir',
-    highlight: 'Business OS.',
+    highlight: 'suite métier.',
     subtitle:
       'Leopardo ile bulutu veya kendi sunucularınızı seçersiniz — fatura sürprizi yok, tedarikçi bağımlılığı yok.',
     cards: [
