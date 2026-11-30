@@ -45,6 +45,7 @@ qui a produit le tableau sous-declare.
 from __future__ import annotations
 
 import argparse
+import re
 import sys
 import tempfile
 from pathlib import Path
@@ -249,10 +250,30 @@ def apply_zone(text: str, key: str, generated: str) -> str:
     return text[:start] + generated + text[stop:]
 
 
+# Ligne d'en-tete qui annoncait un comptage de modules ecrit a la main.
+# Elle a produit la contradiction « 41 modules mesures » juste au-dessus d'un
+# tableau intitule « 42 modules actifs » : le generateur ne la reecrivait pas.
+HEADER_RE = re.compile(r"^> Derni.re r.g.n.ration :.*$", re.MULTILINE)
+
+
+def render_header(data: dict) -> str:
+    """En-tete deterministe : aucun comptage manuel, aucune date figee.
+
+    La date est celle du dernier commit qui touche le fichier (visible dans
+    `git log`), pas une valeur recopiee a la main qui derive au commit suivant.
+    """
+    return (
+        f"> Dernière régénération : voir `git log -- docs/ARCHITECTURE_STATUS.md` "
+        f"— {len(data['modules'])} modules mesurés, {data['total_tests']} fichiers de test."
+    )
+
+
 def regenerate(doc_text: str, data: dict, repo_root: Path) -> str:
     text = apply_zone(doc_text, "s1", render_s1(data))
     text = apply_zone(text, "s3", render_s3(data))
     text = apply_zone(text, "s5", render_s5(data, repo_root))
+    if HEADER_RE.search(text):
+        text = HEADER_RE.sub(render_header(data), text, count=1)
     return text
 
 

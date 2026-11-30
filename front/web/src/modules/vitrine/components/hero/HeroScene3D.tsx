@@ -3,7 +3,7 @@
 /**
  * HeroScene3D — fond animé du héro de la vitrine.
  *
- * Sert la « constellation Business OS » (`HeroBusinessOS3D`, WebGL) quand le
+ * Sert la « constellation de la suite » (`HeroBusinessOS3D`, WebGL) quand le
  * navigateur peut l'afficher, et le champ de particules 2D (`ParticleField`)
  * sinon — même rôle décoratif, deux niveaux d'exigence.
  *

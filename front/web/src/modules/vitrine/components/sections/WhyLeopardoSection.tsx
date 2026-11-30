@@ -4,121 +4,20 @@ import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { ArrowRight, Database, Package, Unlock, Users } from 'lucide-react';
 import type { AppLocale } from '@/lib/i18n';
+// #10064 — la copy vit dans modules/vitrine/data/ (le mécanisme i18n de la
+// vitrine, voir dev-hub/tools/check-i18n-diff.js) : ce composant ne garde que
+// la mise en page.
+import { getWhyLeopardoCopy } from '@/modules/vitrine/data/why-leopardo-copy';
 
 // Bloc « Pourquoi Leopardo » qui parle au client final — 3 arguments business :
 // vos données chez vous, pas de prix par utilisateur, zéro lock-in. Le
-// positionnement est « Business OS » : on vend la maîtrise de l'outil, pas
+// positionnement est « suite métier » : on vend la maîtrise de l'outil, pas
 // une licence ni un modèle de développement.
-
-type WhyLeopardoCopy = {
-  badge: string;
-  title: string;
-  highlight: string;
-  subtitle: string;
-  cards: Array<{ title: string; text: string }>;
-  ctaPrimary: { label: string; href: string };
-  ctaSecondary: { label: string; href: string };
-};
-
-const copyByLocale: Record<AppLocale, WhyLeopardoCopy> = {
-  fr: {
-    badge: 'Pourquoi Leopardo',
-    title: 'Un Business OS qui vous appartient,',
-    highlight: 'vraiment.',
-    subtitle:
-      'Avec Leopardo, vous choisissez le cloud ou vos propres serveurs — sans surprise sur la facture ni dépendance à un éditeur.',
-    cards: [
-      {
-        title: 'Vos données chez vous',
-        text: 'Hébergez la paie et les dossiers du personnel sur vos serveurs ou dans le cloud de votre choix. Vous gardez le contrôle, y compris hors ligne.',
-      },
-      {
-        title: 'Pas de prix par utilisateur',
-        text: 'Ajoutez des employés, des managers et des sites sans voir la facture grimper. Le coût ne punit pas votre croissance.',
-      },
-      {
-        title: 'Zéro lock-in',
-        text: 'Données exportables, API ouverte, hébergement au choix. Si vous partez un jour, vous partez avec tout — mais rien ne vous y oblige.',
-      },
-    ],
-    ctaPrimary: { label: 'Comparer cloud et auto-hébergement', href: '/business/pricing' },
-    ctaSecondary: { label: 'Découvrir les packs métiers', href: '/business/restaurateur' },
-  },
-  en: {
-    badge: 'Why Leopardo',
-    title: 'A Business OS you actually',
-    highlight: 'own.',
-    subtitle:
-      'With Leopardo, you choose the cloud or your own servers — no billing surprises and no vendor dependency.',
-    cards: [
-      {
-        title: 'Your data stays yours',
-        text: 'Host payroll and employee records on your servers or in the cloud you choose. You keep control, even offline.',
-      },
-      {
-        title: 'No per-user pricing',
-        text: 'Add employees, managers, and sites without watching the bill climb. Cost never punishes your growth.',
-      },
-      {
-        title: 'Zero lock-in',
-        text: 'Exportable data, open API, hosting of your choice. If you ever leave, you leave with everything — but nothing forces you to.',
-      },
-    ],
-    ctaPrimary: { label: 'Compare cloud vs self-hosting', href: '/business/pricing' },
-    ctaSecondary: { label: 'Explore the business packs', href: '/business/restaurateur' },
-  },
-  tr: {
-    badge: 'Neden Leopardo',
-    title: 'Gerçekten size ait bir',
-    highlight: 'Business OS.',
-    subtitle:
-      'Leopardo ile bulutu veya kendi sunucularınızı seçersiniz — fatura sürprizi yok, tedarikçi bağımlılığı yok.',
-    cards: [
-      {
-        title: 'Verileriniz sizde kalır',
-        text: 'Bordro ve personel dosyalarını kendi sunucularınızda veya seçtiğiniz bulutta barındırın. Kontrol sizde, çevrimdışı bile.',
-      },
-      {
-        title: 'Kullanıcı başına ücret yok',
-        text: 'Çalışan, yönetici ve şube ekledikçe fatura büyümez. Maliyet, büyümenizi cezalandırmaz.',
-      },
-      {
-        title: 'Sıfır bağımlılık',
-        text: 'Dışa aktarılabilir veri, açık API, dilediğiniz barındırma. Bir gün ayrılırsanız her şeyinizle ayrılırsınız — ama hiçbir şey sizi zorlamaz.',
-      },
-    ],
-    ctaPrimary: { label: 'Bulut ve kendi sunucunuzu karşılaştırın', href: '/business/pricing' },
-    ctaSecondary: { label: 'İş paketlerini keşfedin', href: '/business/restaurateur' },
-  },
-  ar: {
-    badge: 'لماذا ليوباردو',
-    title: 'نظام تشغيل أعمال',
-    highlight: 'تملكه فعلاً.',
-    subtitle:
-      'مع ليوباردو تختار السحابة أو خوادمك الخاصة — دون مفاجآت في الفاتورة ودون الارتباط بمورّد واحد.',
-    cards: [
-      {
-        title: 'بياناتك تبقى عندك',
-        text: 'استضف الرواتب وملفات الموظفين على خوادمك أو في السحابة التي تختارها. تحتفظ بالتحكم حتى دون اتصال.',
-      },
-      {
-        title: 'لا تسعير لكل مستخدم',
-        text: 'أضف موظفين ومديرين وفروعا دون أن ترتفع الفاتورة. التكلفة لا تعاقب نموك.',
-      },
-      {
-        title: 'صفر احتكار',
-        text: 'بيانات قابلة للتصدير، واجهة API مفتوحة، واستضافة من اختيارك. إن غادرت يوما تغادر بكل شيء — ولا شيء يجبرك على ذلك.',
-      },
-    ],
-    ctaPrimary: { label: 'قارن بين السحابة والاستضافة الذاتية', href: '/business/pricing' },
-    ctaSecondary: { label: 'اكتشف حزم الأعمال', href: '/business/restaurateur' },
-  },
-};
 
 const icons = [Database, Users, Unlock];
 
 export function WhyLeopardoSection({ locale = 'fr' }: { locale?: AppLocale }) {
-  const copy = copyByLocale[locale] ?? copyByLocale.fr;
+  const copy = getWhyLeopardoCopy(locale);
 
   return (
     <section className="relative overflow-hidden bg-slate-950 py-24 text-white">

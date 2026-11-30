@@ -722,7 +722,7 @@ const copy: Record<AppLocale, CopyTree> = {
       title: 'Connexion à Leopardo',
       subtitle: 'Accédez à votre espace d\'entreprise, suivez vos opérations et pilotez vos modules actifs.',
       clientSpace: 'Espace client',
-      heroTitle: 'Le Business OS unifié pour piloter votre entreprise, chaque équipe et chaque pays.',
+      heroTitle: 'Le business suite unifiée pour piloter votre entreprise, chaque équipe et chaque pays.',
       heroCopy: 'Votre portail client reste connecté à l’API Leopardo, avec permissions, langue et contexte tenant appliqués dès la connexion.',
       secureBadge: 'Connexion sécurisée',
       trustPoints: [
@@ -1464,7 +1464,7 @@ const copy: Record<AppLocale, CopyTree> = {
       title: 'تسجيل الدخول إلى Leopardo',
       subtitle: 'ادخل إلى مساحة شركتك، وتابع عملياتك، وأدِر وحداتك التشغيلية النشطة.',
       clientSpace: 'مساحة العميل',
-      heroTitle: 'نظام Business OS الموحّد لإدارة شركتك، وكل فرقك، في كل بلد.',
+      heroTitle: 'نظام الأعمال الموحّد لإدارة شركتك، وكل فرقك، في كل بلد.',
       heroCopy: 'تبقى بوابة العميل متصلة بنظام Leopardo، مع تطبيق الصلاحيات واللغة وسياق المؤسسة فور تسجيل الدخول.',
       secureBadge: 'تسجيل دخول آمن',
       trustPoints: [
@@ -2199,7 +2199,7 @@ const copy: Record<AppLocale, CopyTree> = {
       title: 'Leopardo girisi',
       subtitle: 'Sirket alaniniza, operasyonlariniza ve aktif tum modullerinize guvenli sekilde erisin.',
       clientSpace: 'Musteri alani',
-      heroTitle: 'Sirketinizi, tum ekipleri ve ulkeleri yoneten birlesik Business OS.',
+      heroTitle: 'Sirketinizi, tum ekipleri ve ulkeleri yoneten birlesik is paketi.',
       heroCopy: 'Leopardo portali giristen itibaren tenant, rol, dil ve izin baglaminizi uygular.',
       secureBadge: 'Guvenli giris',
       trustPoints: [
@@ -2934,7 +2934,7 @@ const copy: Record<AppLocale, CopyTree> = {
       title: 'Sign in to Leopardo',
       subtitle: 'Access your company workspace, track your operations, and manage all active business modules.',
       clientSpace: 'Client workspace',
-      heroTitle: 'The unified Business OS to run your company, every team, and every country.',
+      heroTitle: 'The unified business suite to run your company, every team, and every country.',
       heroCopy: 'Your client portal stays connected to the Leopardo API with tenant context, language, and permissions applied after sign-in.',
       secureBadge: 'Secure sign-in',
       trustPoints: [

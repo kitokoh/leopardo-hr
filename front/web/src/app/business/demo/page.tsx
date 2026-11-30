@@ -9,6 +9,11 @@ import {
   ProductDemoVideo,
 } from '@/modules/vitrine';
 import { useVitrineLocale } from '@/modules/vitrine/lib/vitrine-locale';
+// #10066 — libellés des champs de qualification : catalogue i18n de la vitrine
+// (modules/vitrine/data/ EST le mécanisme i18n de cette surface, voir
+// dev-hub/tools/check-i18n-diff.js). Une chaîne d'interface en dur dans ce
+// composant serait signalée par la garde PA2-I18N-014 — à raison.
+import { getQualificationCopy } from '@/modules/vitrine/data/qualification-copy';
 import type { AppLocale } from '@/lib/i18n';
 // #7307 — le nombre de moteurs de paie vient de la source unique, pas d'un
 // litteral qui peut diverger d'une page (ou d'une locale) a l'autre.
@@ -21,7 +26,51 @@ import { HoneypotField } from '@/modules/vitrine/components/common/HoneypotField
 // #7594 — schéma zod branché côté client : messages dans la locale du site (×4).
 import { demoFormSchema, parseZodErrors } from '@/modules/vitrine/lib/validation';
 
-const employeeOptions = ['1-10', '11-50', '51-200', '201-500', '500+'] as const;
+// #10066 — les tranches s'arrêtaient à « 500+ » : un groupe de 5 000 salariés
+// était indistinguable d'une PME de 600, donc la cible entreprise était
+// invisible dans nos propres données de qualification.
+const employeeOptions = [
+  '1-10',
+  '11-50',
+  '51-200',
+  '201-500',
+  '501-1000',
+  '1001-5000',
+  '5000+',
+] as const;
+
+const legalEntityOptions = ['1', '2-5', '6-20', '20+'] as const;
+
+// `cfo` / `daf` : la stratégie dit « on entre par le DAF, jamais par la DRH »
+// (REPOSITIONNEMENT_2026.md l. 124). Sans ces valeurs, le contact déclencheur
+// d'un achat groupe n'était pas capturable.
+const roleOptions = ['founder', 'manager', 'hr', 'operations', 'cfo', 'daf', 'other'] as const;
+
+const sectorOptions = [
+  'travel',
+  'restaurant',
+  'retail',
+  'hospitality',
+  'trade',
+  'pharmacy',
+  'mobility',
+  'education',
+  'healthcare',
+  'construction',
+  'logistics',
+  'other',
+] as const;
+
+const currentToolOptions = [
+  'legacy_onprem',
+  'competitor_ending',
+  'competitor',
+  'spreadsheets',
+  'none',
+] as const;
+
+const deadlineOptions = ['immediate', 'quarter', 'year', 'none'] as const;
+
 
 interface DemoFormData {
   name: string;
@@ -29,6 +78,12 @@ interface DemoFormData {
   company: string;
   phone: string;
   employees: (typeof employeeOptions)[number] | '';
+  // #10066 — champs de qualification (score 0-100 côté API).
+  legalEntities: (typeof legalEntityOptions)[number] | '';
+  role: (typeof roleOptions)[number] | '';
+  sector: (typeof sectorOptions)[number] | '';
+  currentTool: (typeof currentToolOptions)[number] | '';
+  deadline: (typeof deadlineOptions)[number] | '';
   preferredDate: string;
   message: string;
 }
@@ -241,6 +296,7 @@ export default function DemoPage() {
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const { locale, direction } = useVitrineLocale();
   const copy = demoCopy[locale] ?? demoCopy.fr;
+  const qual = getQualificationCopy(locale);
   useScrollReveal();
 
   const [formData, setFormData] = useState<DemoFormData>({
@@ -249,6 +305,11 @@ export default function DemoPage() {
     company: '',
     phone: '',
     employees: '',
+    legalEntities: '',
+    role: '',
+    sector: '',
+    currentTool: '',
+    deadline: '',
     preferredDate: '',
     message: '',
   });
@@ -491,6 +552,99 @@ export default function DemoPage() {
                           <option key={opt} value={opt}>
                             {opt} {copy.fields.employeeSuffix}
                           </option>
+                        ))}
+                      </select>
+                    </div>
+
+                    {/* #10066 — champs de qualification : ils alimentent le
+                        score 0-100 qui aiguille le lead vers le self-serve ou
+                        vers le cycle entreprise. */}
+                    <div>
+                      <label htmlFor="demo-legalEntities" className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
+                        {qual.legalEntities}
+                      </label>
+                      <select
+                        id="demo-legalEntities"
+                        name="legalEntities"
+                        value={formData.legalEntities}
+                        onChange={handleChange}
+                        className={inputClass}
+                      >
+                        <option value="">{qual.select}</option>
+                        {legalEntityOptions.map((opt) => (
+                          <option key={opt} value={opt}>{opt}</option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <div>
+                      <label htmlFor="demo-role" className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
+                        {qual.role}
+                      </label>
+                      <select
+                        id="demo-role"
+                        name="role"
+                        value={formData.role}
+                        onChange={handleChange}
+                        className={inputClass}
+                      >
+                        <option value="">{qual.select}</option>
+                        {roleOptions.map((opt) => (
+                          <option key={opt} value={opt}>{qual.roles[opt]}</option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <div>
+                      <label htmlFor="demo-sector" className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
+                        {qual.sector}
+                      </label>
+                      <select
+                        id="demo-sector"
+                        name="sector"
+                        value={formData.sector}
+                        onChange={handleChange}
+                        className={inputClass}
+                      >
+                        <option value="">{qual.select}</option>
+                        {sectorOptions.map((opt) => (
+                          <option key={opt} value={opt}>{qual.sectors[opt]}</option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <div>
+                      <label htmlFor="demo-currentTool" className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
+                        {qual.currentTool}
+                      </label>
+                      <select
+                        id="demo-currentTool"
+                        name="currentTool"
+                        value={formData.currentTool}
+                        onChange={handleChange}
+                        className={inputClass}
+                      >
+                        <option value="">{qual.select}</option>
+                        {currentToolOptions.map((opt) => (
+                          <option key={opt} value={opt}>{qual.tools[opt]}</option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <div>
+                      <label htmlFor="demo-deadline" className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
+                        {qual.deadline}
+                      </label>
+                      <select
+                        id="demo-deadline"
+                        name="deadline"
+                        value={formData.deadline}
+                        onChange={handleChange}
+                        className={inputClass}
+                      >
+                        <option value="">{qual.select}</option>
+                        {deadlineOptions.map((opt) => (
+                          <option key={opt} value={opt}>{qual.deadlines[opt]}</option>
                         ))}
                       </select>
                     </div>

@@ -28,6 +28,20 @@ class StoreMarketingLeadRequest extends FormRequest
             'ip' => ['sometimes', 'nullable', 'string', 'max:64'],
             'referrer' => ['sometimes', 'nullable', 'string', 'max:500'],
             'payload' => ['sometimes', 'nullable', 'array'],
+            // #10066 — champs de qualification, validés ici pour que le score
+            // ne soit jamais calculé sur une valeur hors barème. Les tranches
+            // d'effectif vont au-delà de `500+` : sans `1001-5000` et
+            // `5000+`, un groupe de 5 000 salariés était indistinguable d'une
+            // PME de 600, donc la cible entreprise était invisible.
+            'payload.employees' => ['sometimes', 'nullable', 'string', 'in:1-10,11-50,51-200,201-500,501-1000,1001-5000,5000+'],
+            'payload.legal_entities' => ['sometimes', 'nullable', 'string', 'in:1,2-5,6-20,20+'],
+            // `cfo` / `daf` : la stratégie dit « on entre par le DAF, jamais
+            // par la DRH » (REPOSITIONNEMENT_2026.md l. 124) — sans ces deux
+            // valeurs, le contact déclencheur n'était pas capturable.
+            'payload.role' => ['sometimes', 'nullable', 'string', 'in:founder,manager,hr,operations,cfo,daf,other'],
+            'payload.sector' => ['sometimes', 'nullable', 'string', 'in:travel,restaurant,retail,hospitality,trade,pharmacy,mobility,education,healthcare,construction,logistics,other'],
+            'payload.current_tool' => ['sometimes', 'nullable', 'string', 'in:legacy_onprem,competitor_ending,competitor,spreadsheets,none'],
+            'payload.deadline' => ['sometimes', 'nullable', 'string', 'in:immediate,quarter,year,none'],
             'crm_forwarded' => ['sometimes', 'boolean'],
             'email_forwarded' => ['sometimes', 'boolean'],
             'captured_at' => ['sometimes', 'nullable', 'date'],

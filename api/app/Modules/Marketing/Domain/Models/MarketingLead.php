@@ -27,6 +27,10 @@ use Illuminate\Support\Carbon;
  * @property array<string, mixed>|null $payload
  * @property string $status
  * @property string|null $note
+ * @property int|null $qualification_score
+ * @property string|null $owner_id
+ * @property string|null $disqualified_reason
+ * @property Carbon|null $sla_due_at
  * @property string|null $converted_company_id
  * @property bool $crm_forwarded
  * @property bool $email_forwarded
@@ -72,6 +76,27 @@ class MarketingLead extends Model
 
     public const STATUS_REJECTED = 'rejected';
 
+    /**
+     * #10066 — motifs de perte whitelistés.
+     *
+     * Un `rejected` sans motif ne dit rien : impossible de savoir si on perd
+     * sur le prix, le produit, le calendrier ou le silence. La liste est
+     * fermée (comme `status`) pour que les agrégats restent exploitables —
+     * une valeur libre produirait autant de catégories que de leads.
+     *
+     * @var list<string>
+     */
+    public const DISQUALIFICATION_REASONS = [
+        'price',
+        'missing_feature',
+        'no_budget',
+        'timing',
+        'competitor',
+        'no_response',
+        'out_of_scope',
+        'duplicate',
+    ];
+
     protected $fillable = [
         'external_id',
         'type',
@@ -86,6 +111,10 @@ class MarketingLead extends Model
         'payload',
         'status',
         'note',
+        'qualification_score',
+        'owner_id',
+        'disqualified_reason',
+        'sla_due_at',
         'converted_company_id',
         'crm_forwarded',
         'email_forwarded',
@@ -100,6 +129,8 @@ class MarketingLead extends Model
             'crm_forwarded' => 'boolean',
             'email_forwarded' => 'boolean',
             'captured_at' => 'datetime',
+            'qualification_score' => 'integer',
+            'sla_due_at' => 'datetime',
         ];
     }
 

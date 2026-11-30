@@ -5,7 +5,7 @@
  * Vit dans `data/` (chemin exempté par la garde PA2-I18N-014), même
  * mécanique que `restaurant-wizard.ts`. La promesse est identique à la page
  * /restaurateur : le pack métier est OFFERT — c'est l'offre d'entrée grand
- * public du Business OS.
+ * public de la suite métier.
  */
 
 import type { AppLocale } from '@/lib/i18n';
@@ -896,7 +896,7 @@ export function packDisplayName(slug: string, locale: AppLocale): string | null 
 
 // ── Bannière « Pack offert » de la page tarifs ─────────────────────────────
 // Remplace l'ancienne colonne « Self-host » (#8068) : la page tarifs pousse
-// désormais l'entrée grand public du Business OS — un pack métier OFFERT —
+// désormais l'entrée grand public de la suite métier — un pack métier OFFERT —
 // au même niveau que les plans cloud payants.
 export type PricingPackBannerCopy = {
   badge: string;
