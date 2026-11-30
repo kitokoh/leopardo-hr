@@ -84,7 +84,7 @@ export const whyLeopardoCopy: Record<AppLocale, WhyLeopardoCopy> = {
     title: 'Gerçekten size ait bir',
     // Corrigé au passage : ce libellé était resté en français (« suite
     // métier. ») dans la locale turque — un reliquat du remplacement de
-    // « Business OS » qui n'avait pas été traduit.
+    // l'ancienne catégorie de positionnement qui n'avait pas été traduit.
     highlight: 'iş paketi.',
     subtitle:
       'Leopardo ile bulutu veya kendi sunucularınızı seçersiniz — fatura sürprizi yok, tedarikçi bağımlılığı yok.',
