@@ -35,6 +35,8 @@ class MarketingLeadRepository implements MarketingLeadRepositoryInterface
             'crm_forwarded' => $dto->crmForwarded,
             'email_forwarded' => $dto->emailForwarded,
             'captured_at' => $dto->capturedAt,
+            'qualification_score' => $dto->qualificationScore,
+            'sla_due_at' => $dto->slaDueAt,
         ]));
     }
 

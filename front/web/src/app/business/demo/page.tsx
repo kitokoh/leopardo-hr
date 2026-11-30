@@ -21,7 +21,106 @@ import { HoneypotField } from '@/modules/vitrine/components/common/HoneypotField
 // #7594 — schéma zod branché côté client : messages dans la locale du site (×4).
 import { demoFormSchema, parseZodErrors } from '@/modules/vitrine/lib/validation';
 
-const employeeOptions = ['1-10', '11-50', '51-200', '201-500', '500+'] as const;
+// #10066 — les tranches s'arrêtaient à « 500+ » : un groupe de 5 000 salariés
+// était indistinguable d'une PME de 600, donc la cible entreprise était
+// invisible dans nos propres données de qualification.
+const employeeOptions = [
+  '1-10',
+  '11-50',
+  '51-200',
+  '201-500',
+  '501-1000',
+  '1001-5000',
+  '5000+',
+] as const;
+
+const legalEntityOptions = ['1', '2-5', '6-20', '20+'] as const;
+
+// `cfo` / `daf` : la stratégie dit « on entre par le DAF, jamais par la DRH »
+// (REPOSITIONNEMENT_2026.md l. 124). Sans ces valeurs, le contact déclencheur
+// d'un achat groupe n'était pas capturable.
+const roleOptions = ['founder', 'manager', 'hr', 'operations', 'cfo', 'daf', 'other'] as const;
+
+const sectorOptions = [
+  'travel',
+  'restaurant',
+  'retail',
+  'hospitality',
+  'trade',
+  'pharmacy',
+  'mobility',
+  'education',
+  'healthcare',
+  'construction',
+  'logistics',
+  'other',
+] as const;
+
+const currentToolOptions = [
+  'legacy_onprem',
+  'competitor_ending',
+  'competitor',
+  'spreadsheets',
+  'none',
+] as const;
+
+const deadlineOptions = ['immediate', 'quarter', 'year', 'none'] as const;
+
+/**
+ * #10066 — libellés des champs de qualification, dans les quatre locales du
+ * site. Regroupés ici plutôt que dispersés dans les quatre blocs `demoCopy`
+ * pour qu'un ajout de champ ne puisse pas être oublié dans une langue.
+ */
+const qualificationCopy = {
+  fr: {
+    legalEntities: 'Entités juridiques',
+    role: 'Votre rôle',
+    sector: 'Secteur',
+    currentTool: 'Outil actuel',
+    deadline: 'Échéance du projet',
+    select: 'Sélectionnez',
+    roles: { founder: 'Dirigeant', manager: 'Manager', hr: 'RH', operations: 'Opérations', cfo: 'DAF / CFO', daf: 'DAF / CFO', other: 'Autre' },
+    sectors: { travel: 'Voyage', restaurant: 'Restauration', retail: 'Commerce', hospitality: 'Hôtellerie', trade: 'Négoce', pharmacy: 'Pharmacie', mobility: 'Mobilité', education: 'Éducation', healthcare: 'Santé', construction: 'Construction', logistics: 'Logistique', other: 'Autre' },
+    tools: { legacy_onprem: 'Outil interne / on-premise', competitor_ending: 'Concurrent (fin de contrat)', competitor: 'Concurrent', spreadsheets: 'Tableurs', none: 'Aucun' },
+    deadlines: { immediate: 'Immédiat', quarter: 'Ce trimestre', year: 'Cette année', none: 'Pas encore défini' },
+  },
+  en: {
+    legalEntities: 'Legal entities',
+    role: 'Your role',
+    sector: 'Industry',
+    currentTool: 'Current tool',
+    deadline: 'Project timeline',
+    select: 'Select',
+    roles: { founder: 'Founder', manager: 'Manager', hr: 'HR', operations: 'Operations', cfo: 'CFO', daf: 'CFO', other: 'Other' },
+    sectors: { travel: 'Travel', restaurant: 'Restaurant', retail: 'Retail', hospitality: 'Hospitality', trade: 'Trade', pharmacy: 'Pharmacy', mobility: 'Mobility', education: 'Education', healthcare: 'Healthcare', construction: 'Construction', logistics: 'Logistics', other: 'Other' },
+    tools: { legacy_onprem: 'In-house / on-premise', competitor_ending: 'Competitor (contract ending)', competitor: 'Competitor', spreadsheets: 'Spreadsheets', none: 'None' },
+    deadlines: { immediate: 'Immediate', quarter: 'This quarter', year: 'This year', none: 'Not defined yet' },
+  },
+  tr: {
+    legalEntities: 'Tüzel kişilik sayısı',
+    role: 'Rolünüz',
+    sector: 'Sektör',
+    currentTool: 'Mevcut araç',
+    deadline: 'Proje takvimi',
+    select: 'Seçin',
+    roles: { founder: 'Kurucu', manager: 'Yönetici', hr: 'İK', operations: 'Operasyon', cfo: 'CFO', daf: 'CFO', other: 'Diğer' },
+    sectors: { travel: 'Seyahat', restaurant: 'Restoran', retail: 'Perakende', hospitality: 'Konaklama', trade: 'Ticaret', pharmacy: 'Eczane', mobility: 'Mobilite', education: 'Eğitim', healthcare: 'Sağlık', construction: 'İnşaat', logistics: 'Lojistik', other: 'Diğer' },
+    tools: { legacy_onprem: 'Şirket içi / on-premise', competitor_ending: 'Rakip (sözleşme bitiyor)', competitor: 'Rakip', spreadsheets: 'Elektronik tablo', none: 'Yok' },
+    deadlines: { immediate: 'Hemen', quarter: 'Bu çeyrek', year: 'Bu yıl', none: 'Henüz belirlenmedi' },
+  },
+  ar: {
+    legalEntities: 'عدد الكيانات القانونية',
+    role: 'دورك',
+    sector: 'القطاع',
+    currentTool: 'الأداة الحالية',
+    deadline: 'موعد المشروع',
+    select: 'اختر',
+    roles: { founder: 'مؤسس', manager: 'مدير', hr: 'موارد بشرية', operations: 'العمليات', cfo: 'المدير المالي', daf: 'المدير المالي', other: 'أخرى' },
+    sectors: { travel: 'السفر', restaurant: 'المطاعم', retail: 'التجزئة', hospitality: 'الضيافة', trade: 'التجارة', pharmacy: 'الصيدلة', mobility: 'التنقل', education: 'التعليم', healthcare: 'الصحة', construction: 'البناء', logistics: 'اللوجستيك', other: 'أخرى' },
+    tools: { legacy_onprem: 'أداة داخلية', competitor_ending: 'منافس (انتهاء العقد)', competitor: 'منافس', spreadsheets: 'جداول بيانات', none: 'لا شيء' },
+    deadlines: { immediate: 'فوري', quarter: 'هذا الربع', year: 'هذه السنة', none: 'غير محدد بعد' },
+  },
+} as const;
 
 interface DemoFormData {
   name: string;
@@ -29,6 +128,12 @@ interface DemoFormData {
   company: string;
   phone: string;
   employees: (typeof employeeOptions)[number] | '';
+  // #10066 — champs de qualification (score 0-100 côté API).
+  legalEntities: (typeof legalEntityOptions)[number] | '';
+  role: (typeof roleOptions)[number] | '';
+  sector: (typeof sectorOptions)[number] | '';
+  currentTool: (typeof currentToolOptions)[number] | '';
+  deadline: (typeof deadlineOptions)[number] | '';
   preferredDate: string;
   message: string;
 }
@@ -249,6 +354,11 @@ export default function DemoPage() {
     company: '',
     phone: '',
     employees: '',
+    legalEntities: '',
+    role: '',
+    sector: '',
+    currentTool: '',
+    deadline: '',
     preferredDate: '',
     message: '',
   });
@@ -491,6 +601,99 @@ export default function DemoPage() {
                           <option key={opt} value={opt}>
                             {opt} {copy.fields.employeeSuffix}
                           </option>
+                        ))}
+                      </select>
+                    </div>
+
+                    {/* #10066 — champs de qualification : ils alimentent le
+                        score 0-100 qui aiguille le lead vers le self-serve ou
+                        vers le cycle entreprise. */}
+                    <div>
+                      <label htmlFor="demo-legalEntities" className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
+                        {qualificationCopy[locale].legalEntities}
+                      </label>
+                      <select
+                        id="demo-legalEntities"
+                        name="legalEntities"
+                        value={formData.legalEntities}
+                        onChange={handleChange}
+                        className={inputClass}
+                      >
+                        <option value="">{qualificationCopy[locale].select}</option>
+                        {legalEntityOptions.map((opt) => (
+                          <option key={opt} value={opt}>{opt}</option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <div>
+                      <label htmlFor="demo-role" className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
+                        {qualificationCopy[locale].role}
+                      </label>
+                      <select
+                        id="demo-role"
+                        name="role"
+                        value={formData.role}
+                        onChange={handleChange}
+                        className={inputClass}
+                      >
+                        <option value="">{qualificationCopy[locale].select}</option>
+                        {roleOptions.map((opt) => (
+                          <option key={opt} value={opt}>{qualificationCopy[locale].roles[opt]}</option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <div>
+                      <label htmlFor="demo-sector" className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
+                        {qualificationCopy[locale].sector}
+                      </label>
+                      <select
+                        id="demo-sector"
+                        name="sector"
+                        value={formData.sector}
+                        onChange={handleChange}
+                        className={inputClass}
+                      >
+                        <option value="">{qualificationCopy[locale].select}</option>
+                        {sectorOptions.map((opt) => (
+                          <option key={opt} value={opt}>{qualificationCopy[locale].sectors[opt]}</option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <div>
+                      <label htmlFor="demo-currentTool" className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
+                        {qualificationCopy[locale].currentTool}
+                      </label>
+                      <select
+                        id="demo-currentTool"
+                        name="currentTool"
+                        value={formData.currentTool}
+                        onChange={handleChange}
+                        className={inputClass}
+                      >
+                        <option value="">{qualificationCopy[locale].select}</option>
+                        {currentToolOptions.map((opt) => (
+                          <option key={opt} value={opt}>{qualificationCopy[locale].tools[opt]}</option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <div>
+                      <label htmlFor="demo-deadline" className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
+                        {qualificationCopy[locale].deadline}
+                      </label>
+                      <select
+                        id="demo-deadline"
+                        name="deadline"
+                        value={formData.deadline}
+                        onChange={handleChange}
+                        className={inputClass}
+                      >
+                        <option value="">{qualificationCopy[locale].select}</option>
+                        {deadlineOptions.map((opt) => (
+                          <option key={opt} value={opt}>{qualificationCopy[locale].deadlines[opt]}</option>
                         ))}
                       </select>
                     </div>

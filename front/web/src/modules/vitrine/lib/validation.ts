@@ -147,9 +147,45 @@ export function demoFormSchema(locale: AppLocale) {
       .optional()
       .or(z.literal('')),
     employees: z
-      .enum(['1-10', '11-50', '51-200', '201-500', '500+'], {
+      .enum(['1-10', '11-50', '51-200', '201-500', '501-1000', '1001-5000', '5000+'], {
         message: m.employeesInvalid,
       })
+      .optional()
+      .or(z.literal('')),
+    // #10066 — champs de qualification. Sans eux, le score ne peut pas
+    // distinguer un groupe multi-sociétés d'une boutique, ni un DAF d'un
+    // autre contact : la cible entreprise restait invisible dans nos données.
+    legalEntities: z
+      .enum(['1', '2-5', '6-20', '20+'])
+      .optional()
+      .or(z.literal('')),
+    role: z
+      .enum(['founder', 'manager', 'hr', 'operations', 'cfo', 'daf', 'other'])
+      .optional()
+      .or(z.literal('')),
+    sector: z
+      .enum([
+        'travel',
+        'restaurant',
+        'retail',
+        'hospitality',
+        'trade',
+        'pharmacy',
+        'mobility',
+        'education',
+        'healthcare',
+        'construction',
+        'logistics',
+        'other',
+      ])
+      .optional()
+      .or(z.literal('')),
+    currentTool: z
+      .enum(['legacy_onprem', 'competitor_ending', 'competitor', 'spreadsheets', 'none'])
+      .optional()
+      .or(z.literal('')),
+    deadline: z
+      .enum(['immediate', 'quarter', 'year', 'none'])
       .optional()
       .or(z.literal('')),
     preferredDate: z

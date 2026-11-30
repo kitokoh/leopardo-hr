@@ -7,6 +7,8 @@ namespace App\Modules\Marketing\Providers;
 use App\Modules\Marketing\Domain\Contracts\MarketingLeadRepositoryInterface;
 use App\Modules\Marketing\Domain\Contracts\SocialAccountRepositoryInterface;
 use App\Modules\Marketing\Domain\Contracts\SocialPostRepositoryInterface;
+use App\Modules\Marketing\Domain\Services\LeadQualificationScorer;
+use App\Modules\Marketing\Interfaces\Console\Commands\CheckLeadSlaCommand;
 use App\Modules\Marketing\Infrastructure\Repositories\MarketingLeadRepository;
 use App\Modules\Marketing\Infrastructure\Repositories\SocialAccountRepository;
 use App\Modules\Marketing\Infrastructure\Repositories\SocialPostRepository;
@@ -30,6 +32,11 @@ class MarketingServiceProvider extends ServiceProvider
         $this->app->bind(SocialAccountRepositoryInterface::class, SocialAccountRepository::class);
         $this->app->bind(SocialPostRepositoryInterface::class, SocialPostRepository::class);
         $this->app->bind(MarketingLeadRepositoryInterface::class, MarketingLeadRepository::class);
+
+        // #10066 — grille de qualification des leads : service pur (aucune
+        // dependance), donc un singleton suffit et le calcul reste
+        // deterministe d'un appel a l'autre.
+        $this->app->singleton(LeadQualificationScorer::class);
 
         // Issue #1433 — publishers reseaux sociaux (LinkedIn/Meta/X), tous
         // routes via l'agregateur Ayrshare (voir AbstractAyrsharePublisher).
@@ -73,5 +80,13 @@ class MarketingServiceProvider extends ServiceProvider
     {
         // Routes chargees via require dans routes/api.php (Phase 3) :
         // routes/modules/marketing.php.
+
+        // #10066 — alerte de depassement du SLA de premier contact. La
+        // commande n'ecrit rien : elle signale, un humain appelle.
+        if ($this->app->runningInConsole()) {
+            $this->commands([
+                CheckLeadSlaCommand::class,
+            ]);
+        }
     }
 }

@@ -24,6 +24,10 @@ final class CreateMarketingLeadDTO
         public readonly bool $crmForwarded,
         public readonly bool $emailForwarded,
         public readonly ?string $capturedAt,
+        /** #10066 — score 0-100 calculé à la capture, null si non évaluable. */
+        public readonly ?int $qualificationScore = null,
+        /** #10066 — échéance de premier contact (24 h ouvrées). */
+        public readonly ?string $slaDueAt = null,
     ) {}
 
     /** @param array<string, mixed> $data */
@@ -44,6 +48,8 @@ final class CreateMarketingLeadDTO
             crmForwarded: (bool) ($data['crm_forwarded'] ?? false),
             emailForwarded: (bool) ($data['email_forwarded'] ?? false),
             capturedAt: isset($data['captured_at']) ? (string) $data['captured_at'] : null,
+            qualificationScore: isset($data['qualification_score']) ? (int) $data['qualification_score'] : null,
+            slaDueAt: isset($data['sla_due_at']) ? (string) $data['sla_due_at'] : null,
         );
     }
 }
