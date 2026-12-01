@@ -7905,7 +7905,7 @@
       "badge": "Leopardo Trade",
       "title": "Configurez votre entreprise en quelques minutes",
       "highlight": "et lancez votre premiere operation.",
-      "subtitle": "Trade est le point d'entree unique du Leopardo business suite. Choisissez votre activite, decrivez votre entreprise, activez vos modules et equipez votre equipe, sans aucune etape technique.",
+      "subtitle": "Trade est le point d'entree unique du Leopardo Business OS. Choisissez votre activite, decrivez votre entreprise, activez vos modules et equipez votre equipe, sans aucune etape technique.",
       "modesTitle": "Quel est votre modele d'activite ?",
       "internationalTitle": "International",
       "internationalDesc": "Vous importez, vous exportez, ou les deux : vos operations traversent les frontieres.",
@@ -7933,7 +7933,7 @@
       "reassurance": "Gratuit, sans carte bancaire, vos donnees restent les votres",
       "backHome": "Retour a l'accueil",
       "metaTitle": "Trade, configurez votre entreprise en quelques minutes",
-      "metaDescription": "Trade, le point d'entree du Leopardo business suite : choisissez import/export ou marche local, configurez votre entreprise, activez vos modules et lancez votre premiere operation.",
+      "metaDescription": "Trade, le point d'entree du Leopardo Business OS : choisissez import/export ou marche local, configurez votre entreprise, activez vos modules et lancez votre premiere operation.",
       "profileLabel": "Votre profil",
       "profile_importer": "Importateur",
       "profile_exporter": "Exportateur",
@@ -11401,6 +11401,173 @@
       "testPending": "Identifiants complets : lancez une synchronisation pour valider l’accès.",
       "testVerified": "Accès fournisseur vérifié.",
       "title": "Sources d’offres d’emploi"
+    }
+  },
+  "travel.seats.state.absent": "Siège absent",
+  "travel.seats.layoutNotice": "Modifier la disposition des sièges ne déplace pas les passagers déjà réservés : leurs sièges restent inchangés. Utilisez la procédure de remplacement de véhicule pour résoudre un conflit.",
+  "salon": {
+    "section": {
+      "title": "SalonManager",
+      "subtitle": "Salon de coiffure & institut de beauté : prestations, agenda, clients, équipe."
+    },
+    "common": {
+      "loadError": "Impossible de charger les données du salon.",
+      "saveError": "Enregistrement impossible.",
+      "save": "Enregistrer",
+      "delete": "Supprimer",
+      "saved": "Enregistré.",
+      "retry": "Réessayer"
+    },
+    "home": {
+      "kpiToday": "Rendez-vous du jour",
+      "kpiExpected": "Recette attendue du jour",
+      "kpiMonthRevenue": "Chiffre d’affaires du mois",
+      "kpiClients": "Clients actifs",
+      "appointmentsDesc": "Rendez-vous du jour, prise de rendez-vous, arrivées et encaissement.",
+      "clientsDesc": "Fiches clients, coordonnées, préférences et historique de visites.",
+      "servicesDesc": "Coupes, colorations, soins : durée, battement et prix.",
+      "staffDesc": "Coiffeurs, esthéticiennes, accueil et rattachement aux comptes.",
+      "hoursDesc": "Ouverture du salon et disponibilités par collaborateur.",
+      "publicationDesc": "Publier le salon et ouvrir la réservation en ligne.",
+      "kpisTitle": "Indicateurs",
+      "tilesTitle": "Espaces de gestion",
+      "monthTitle": "Activité du mois",
+      "byService": "Par prestation",
+      "byStaff": "Par collaborateur",
+      "noData": "Aucun rendez-vous terminé ce mois-ci.",
+      "service": "Prestation"
+    },
+    "appointments": {
+      "title": "Agenda",
+      "subtitle": "Rendez-vous du salon, arrivées et encaissement.",
+      "date": "Date",
+      "new": "Nouveau rendez-vous",
+      "client": "Client",
+      "service": "Prestation",
+      "staff": "Collaborateur",
+      "anyStaff": "Peu importe",
+      "slot": "Créneau",
+      "time": "Heure",
+      "status": "Statut",
+      "actions": "Actions",
+      "empty": "Aucun rendez-vous ce jour.",
+      "statusValue": {
+        "requested": "Demandé",
+        "confirmed": "Confirmé",
+        "checked_in": "Arrivé",
+        "completed": "Terminé",
+        "cancelled": "Annulé",
+        "no_show": "Absent"
+      },
+      "action": {
+        "confirmed": "Confirmer",
+        "checked_in": "Arrivée",
+        "completed": "Terminer",
+        "cancelled": "Annuler",
+        "no_show": "Absent"
+      }
+    },
+    "clients": {
+      "title": "Clients",
+      "subtitle": "Fiches clients, coordonnées et historique de visites.",
+      "search": "Rechercher un client…",
+      "new": "Nouveau client",
+      "count": "fiche(s)",
+      "fullName": "Nom complet",
+      "phone": "Téléphone",
+      "email": "E-mail",
+      "notes": "Notes",
+      "contactHint": "Un téléphone ou un e-mail est nécessaire pour joindre le client.",
+      "empty": "Aucun client enregistré.",
+      "reference": "Référence",
+      "status": "Statut",
+      "archive": "Archiver",
+      "statusValue": {
+        "active": "Actif",
+        "archived": "Archivé"
+      }
+    },
+    "services": {
+      "title": "Prestations & tarifs",
+      "subtitle": "Coupes, colorations, soins : durée, battement et prix.",
+      "new": "Nouvelle prestation",
+      "code": "Code",
+      "name": "Nom",
+      "category": "Catégorie",
+      "duration": "Durée (min)",
+      "buffer": "Battement (min)",
+      "price": "Prix",
+      "empty": "Aucune prestation. Ajoutez votre première prestation pour ouvrir l’agenda.",
+      "active": "Active",
+      "inactive": "Inactive",
+      "activate": "Activer",
+      "deactivate": "Désactiver",
+      "categoryValue": {
+        "hair": "Coiffure",
+        "beauty": "Beauté",
+        "care": "Soin",
+        "other": "Autre"
+      }
+    },
+    "staff": {
+      "title": "Équipe",
+      "subtitle": "Coiffeurs, esthéticiennes, accueil et rattachement aux comptes.",
+      "new": "Nouveau collaborateur",
+      "displayName": "Nom affiché",
+      "role": "Rôle",
+      "phone": "Téléphone",
+      "employeeId": "Compte employé (ID)",
+      "account": "Compte",
+      "employeeHint": "Rattacher un compte employé donne accès à son agenda personnel. Facultatif.",
+      "empty": "Aucun collaborateur. Ajoutez l’équipe pour ouvrir l’agenda.",
+      "roleValue": {
+        "manager": "Direction",
+        "stylist": "Coiffeur / coiffeuse",
+        "esthetician": "Esthéticien(ne)",
+        "assistant": "Accueil"
+      }
+    },
+    "hours": {
+      "title": "Horaires",
+      "subtitle": "Ouverture du salon et disponibilités par collaborateur.",
+      "scope": "Horaires de",
+      "salon": "Le salon (par défaut)",
+      "day": "Jour",
+      "status": "Ouverture",
+      "opens": "Ouvre",
+      "closes": "Ferme",
+      "closed": "Fermé",
+      "open": "Ouvert",
+      "setOpen": "Ouvrir",
+      "setClosed": "Fermer",
+      "hint": "Un jour sans horaire est un jour fermé. Une dérogation de collaborateur prime sur l’horaire du salon.",
+      "weekday": {
+        "0": "Lundi",
+        "1": "Mardi",
+        "2": "Mercredi",
+        "3": "Jeudi",
+        "4": "Vendredi",
+        "5": "Samedi",
+        "6": "Dimanche"
+      }
+    },
+    "publication": {
+      "title": "Vitrine & réservation",
+      "subtitle": "Publier le salon et ouvrir la réservation en ligne.",
+      "enabled": "Publier le salon dans l’annuaire",
+      "enabledHint": "Le salon devient visible et trouvable par les clients.",
+      "booking": "Ouvrir la réservation en ligne",
+      "bookingHint": "Les clients réservent eux-mêmes un créneau disponible.",
+      "slug": "Adresse publique (slug)",
+      "name": "Nom public",
+      "city": "Ville",
+      "phone": "Téléphone public",
+      "address": "Adresse",
+      "description": "Description",
+      "leadTime": "Préavis minimum (min)",
+      "maxDays": "Réservation jusqu’à (jours)",
+      "open": "Voir la page publique",
+      "notVisible": "Renseignez un slug et un nom public pour publier."
     }
   }
 }

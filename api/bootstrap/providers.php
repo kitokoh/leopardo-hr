@@ -44,6 +44,10 @@ use App\Modules\Recruitment\Providers\RecruitmentServiceProvider;
 use App\Modules\Restaurant\Providers\RestaurantServiceProvider;
 use App\Modules\RestaurantManager\Providers\RestaurantManagerServiceProvider;
 use App\Modules\Retail\Providers\RetailServiceProvider;
+// SALON-001 — verticale coiffure / esthétique (salons de coiffure, instituts
+// de beauté) : enregistre le manifest `salonmanager` au catalogue des
+// solutions et le provider de découverte publique `salon`.
+use App\Modules\SalonManager\Providers\SalonManagerServiceProvider;
 use App\Modules\SearchIntelligence\Providers\SearchIntelligenceServiceProvider;
 // GSI-1 (#8512) — module Growth & Search Intelligence (SEO/SEA/AEO/GEO).
 use App\Modules\Showcase\Providers\ShowcaseServiceProvider;
@@ -134,4 +138,7 @@ return [
     // BC-42 PRODUCTION (#10051) — verticale fabrication sur commande :
     // manifest `production` + liaison du port de stock vers l'adaptateur Retail.
     ProductionServiceProvider::class,
+    // SALON-001 — verticale coiffure / esthétique : manifest `salonmanager`
+    // (module requis : rh) + provider de découverte publique `salon`.
+    SalonManagerServiceProvider::class,
 ];

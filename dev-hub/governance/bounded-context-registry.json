@@ -3,7 +3,7 @@
     "title": "Bounded Context Registry — Leopardo HR",
     "description": "Registre canonique machine-readable des bounded contexts (MAT-001, issue #5859). Référence humaine : docs/architecture/BOUNDED-CONTEXT-REGISTRY-AGENT-PLAN.md (plan de gouvernance, PR agent-readiness).",
     "maintained_by": "dev-hub/tools/check-bounded-context-registry.sh (garde CI)",
-    "updated": "2026-11-29"
+    "updated": "2026-10-26"
   },
   "_shared_exceptions": [
     {
@@ -1305,6 +1305,32 @@
         "BC-03",
         "BC-17",
         "BC-26"
+      ]
+    },
+    {
+      "code": "BC-43",
+      "name": "SALON",
+      "context": "Salon",
+      "responsibility": "Verticale coiffure / esthetique (SalonManager) : salons de coiffure et instituts de beaute traites comme tenants a part entiere. Prestations et tarifs (duree + battement = creneau bloque), equipe et collaborateurs (rattachement facultatif a un compte employe), horaires du salon et derogations par collaborateur, registre clients (coordonnees chiffrees au repos, empreinte HMAC pour la recherche par contact, archivage logique), agenda et rendez-vous (machine a etats requested/confirmed/checked_in/completed/cancelled/no_show, anti-chevauchement par collaborateur), suivi d'activite (CA du mois sur rendez-vous termines, repartition par prestation et par collaborateur), vitrine publique opt-in et reservation en ligne sans compte (creneaux calcules serveur, demande en statut requested). Module requis : rh. Reutilise SolutionActivator / ModuleRegistry / EmployeeModuleGrant / PublicDiscoverableProvider — aucun systeme de roles ni de provisioning propre.",
+      "owner": "Agent BC-SALON",
+      "priority": "P1",
+      "status": "active",
+      "paths": [
+        {
+          "path": "api/app/Modules/SalonManager",
+          "status": "active"
+        }
+      ],
+      "routes": [
+        "api/routes/modules/salon_manager.php"
+      ],
+      "migrations": [
+        "api/database/migrations/tenant"
+      ],
+      "events": [],
+      "dependencies": [
+        "BC-02",
+        "BC-03"
       ]
     }
   ]

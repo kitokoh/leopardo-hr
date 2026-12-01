@@ -389,4 +389,11 @@ return [
     'BRAND_HOST_INVALID' => 'The custom domain is not usable (expected: lowercase letters, digits, hyphens and dots, 1..253 characters).',
     'SURFACE_PROFILE_DUPLICATE' => 'The "%s" vertical is already provided by another provider. Two profiles for the same vertical would make rendering non-deterministic.',
     'COMPANY_PROFILE_RESERVED_FIELDS' => 'Fields reserved for the platform: %s',
+
+    // SALON-001 — hair salon / beauty institute vertical.
+    'SALON_SOLUTION_INACTIVE' => 'The SalonManager solution is not active for this company.',
+    'SALON_APPOINTMENT_CONFLICT' => 'Another appointment for this staff member overlaps this slot.',
+    'SALON_INVALID_TRANSITION' => 'This status change is not allowed for this appointment.',
+    'SALON_SLOT_UNAVAILABLE' => 'This slot is outside opening hours or is no longer available.',
+    'SALON_RESOURCE_IN_USE' => 'Cannot delete: this resource is still in use.',
 ];

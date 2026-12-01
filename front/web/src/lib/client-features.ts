@@ -39,6 +39,7 @@ import {
   Gift,
   Globe2,
   BookOpen,
+  Scissors,
 } from 'lucide-react';
 import type { StoredAuthUser } from '@/lib/i18n';
 export type ClientModuleKey =
@@ -95,6 +96,15 @@ export type ClientModuleKey =
   // Meme cle que le mobile (`verticals/types.ts`) : la parite des cles est
   // verifiee par la garde de parite front.
   | 'production';
+  // SALON-001 — verticale coiffure / esthétique (salons de coiffure,
+  // instituts de beauté) : espace de gestion du salon.
+  | 'salon'
+  | 'salon_services'
+  | 'salon_staff'
+  | 'salon_clients'
+  | 'salon_appointments'
+  | 'salon_hours'
+  | 'salon_publication';
 export type FeatureState = 'available' | 'trial' | 'locked';
 
 /**
@@ -104,6 +114,7 @@ export type FeatureState = 'available' | 'trial' | 'locked';
  * voyage car les modules métier étaient rangés dans les groupes transverses.)
  */
 export type BusinessVertical = 'restaurant' | 'travel' | 'education' | 'fuel' | 'health' | 'commerce' | 'mobility' | 'trade' | 'hospitality' | 'production';
+export type BusinessVertical = 'restaurant' | 'travel' | 'education' | 'fuel' | 'health' | 'commerce' | 'mobility' | 'trade' | 'hospitality' | 'beauty';
 
 /**
  * Portée d'un module :
@@ -816,6 +827,107 @@ export const CLIENT_MODULES: ClientModule[] = [
     upgradeLabel: 'HealthManager — référentiel structure',
     scope: 'business',
     vertical: 'health',
+  },
+  // SALON-001 — SalonManager : salons de coiffure & instituts de beauté.
+  // Verticale métier à part entière (`vertical: 'beauty'`), portée par le
+  // feature flag tenant `salonmanager` (fail-closed). Une carte principale +
+  // sous-écrans hiérarchisés (`parentKey`), comme HealthManager.
+  {
+    key: 'salon',
+    href: '/salon',
+    label: 'Salon',
+    group: 'general',
+    icon: Scissors,
+    capabilityKeys: ['salonmanager', 'can_view_salonmanager'],
+    featureKeys: ['salonmanager'],
+    allowedRoles: ['super_admin', 'admin', 'manager', 'employee'],
+    upgradeLabel: 'SalonManager (prestations, agenda, clients, équipe)',
+    scope: 'business',
+    vertical: 'beauty',
+  },
+  {
+    key: 'salon_appointments',
+    href: '/salon/appointments',
+    label: 'Agenda',
+    group: 'general',
+    icon: CalendarClock,
+    parentKey: 'salon',
+    capabilityKeys: ['salonmanager', 'can_view_salonmanager'],
+    featureKeys: ['salonmanager'],
+    allowedRoles: ['super_admin', 'admin', 'manager', 'employee'],
+    upgradeLabel: 'SalonManager — agenda des rendez-vous',
+    scope: 'business',
+    vertical: 'beauty',
+  },
+  {
+    key: 'salon_clients',
+    href: '/salon/clients',
+    label: 'Clients',
+    group: 'general',
+    icon: Users,
+    parentKey: 'salon',
+    capabilityKeys: ['salonmanager', 'can_view_salonmanager'],
+    featureKeys: ['salonmanager'],
+    allowedRoles: ['super_admin', 'admin', 'manager', 'employee'],
+    upgradeLabel: 'SalonManager — registre clients',
+    scope: 'business',
+    vertical: 'beauty',
+  },
+  {
+    key: 'salon_services',
+    href: '/salon/services',
+    label: 'Prestations',
+    group: 'general',
+    icon: Sparkles,
+    parentKey: 'salon',
+    capabilityKeys: ['salonmanager', 'can_view_salonmanager'],
+    featureKeys: ['salonmanager'],
+    allowedRoles: ['super_admin', 'admin', 'manager'],
+    upgradeLabel: 'SalonManager — prestations & tarifs',
+    scope: 'business',
+    vertical: 'beauty',
+  },
+  {
+    key: 'salon_staff',
+    href: '/salon/staff',
+    label: 'Équipe',
+    group: 'general',
+    icon: Contact,
+    parentKey: 'salon',
+    capabilityKeys: ['salonmanager', 'can_view_salonmanager'],
+    featureKeys: ['salonmanager'],
+    allowedRoles: ['super_admin', 'admin', 'manager'],
+    upgradeLabel: 'SalonManager — collaborateurs',
+    scope: 'business',
+    vertical: 'beauty',
+  },
+  {
+    key: 'salon_hours',
+    href: '/salon/hours',
+    label: 'Horaires',
+    group: 'general',
+    icon: Clock,
+    parentKey: 'salon',
+    capabilityKeys: ['salonmanager', 'can_view_salonmanager'],
+    featureKeys: ['salonmanager'],
+    allowedRoles: ['super_admin', 'admin', 'manager'],
+    upgradeLabel: 'SalonManager — horaires & disponibilités',
+    scope: 'business',
+    vertical: 'beauty',
+  },
+  {
+    key: 'salon_publication',
+    href: '/salon/publication',
+    label: 'Vitrine & réservation',
+    group: 'general',
+    icon: Globe2,
+    parentKey: 'salon',
+    capabilityKeys: ['salonmanager', 'can_view_salonmanager'],
+    featureKeys: ['salonmanager'],
+    allowedRoles: ['super_admin', 'admin', 'manager'],
+    upgradeLabel: 'SalonManager — vitrine publique et réservation en ligne',
+    scope: 'business',
+    vertical: 'beauty',
   },
 ];
 

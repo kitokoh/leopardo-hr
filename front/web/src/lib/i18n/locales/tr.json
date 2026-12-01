@@ -9586,5 +9586,170 @@
       "error": "Hata",
       "revoked": "İptal edildi"
     }
+  },
+  "salon": {
+    "section": {
+      "title": "SalonManager",
+      "subtitle": "Kuaför ve güzellik salonu: hizmetler, randevu defteri, müşteriler, ekip."
+    },
+    "common": {
+      "loadError": "Salon verileri yüklenemedi.",
+      "saveError": "Kaydedilemedi.",
+      "save": "Kaydet",
+      "delete": "Sil",
+      "saved": "Kaydedildi.",
+      "retry": "Yeniden dene"
+    },
+    "home": {
+      "kpiToday": "Bugünkü randevular",
+      "kpiExpected": "Bugünkü beklenen ciro",
+      "kpiMonthRevenue": "Bu ayın cirosu",
+      "kpiClients": "Aktif müşteriler",
+      "appointmentsDesc": "Günün randevuları, randevu alma, gelişler ve tahsilat.",
+      "clientsDesc": "Müşteri kartları, iletişim bilgileri, tercihler ve ziyaret geçmişi.",
+      "servicesDesc": "Kesim, boya, bakım: süre, ara süre ve fiyat.",
+      "staffDesc": "Kuaförler, güzellik uzmanları, resepsiyon ve hesap bağlantısı.",
+      "hoursDesc": "Salonun açılış saatleri ve çalışan bazlı müsaitlik.",
+      "publicationDesc": "Salonu yayınla ve online randevuyu aç.",
+      "kpisTitle": "Göstergeler",
+      "tilesTitle": "Yönetim alanları",
+      "monthTitle": "Ayın faaliyeti",
+      "byService": "Hizmete göre",
+      "byStaff": "Çalışana göre",
+      "noData": "Bu ay tamamlanmış randevu yok.",
+      "service": "Hizmet"
+    },
+    "appointments": {
+      "title": "Randevu defteri",
+      "subtitle": "Salon randevuları, gelişler ve tahsilat.",
+      "date": "Tarih",
+      "new": "Yeni randevu",
+      "client": "Müşteri",
+      "service": "Hizmet",
+      "staff": "Çalışan",
+      "anyStaff": "Fark etmez",
+      "slot": "Saat",
+      "time": "Saat",
+      "status": "Durum",
+      "actions": "İşlemler",
+      "empty": "Bu gün randevu yok.",
+      "statusValue": {
+        "requested": "Talep edildi",
+        "confirmed": "Onaylandı",
+        "checked_in": "Geldi",
+        "completed": "Tamamlandı",
+        "cancelled": "İptal",
+        "no_show": "Gelmedi"
+      },
+      "action": {
+        "confirmed": "Onayla",
+        "checked_in": "Geliş",
+        "completed": "Tamamla",
+        "cancelled": "İptal et",
+        "no_show": "Gelmedi"
+      }
+    },
+    "clients": {
+      "title": "Müşteriler",
+      "subtitle": "Müşteri kartları, iletişim bilgileri ve ziyaret geçmişi.",
+      "search": "Müşteri ara…",
+      "new": "Yeni müşteri",
+      "count": "kayıt",
+      "fullName": "Ad soyad",
+      "phone": "Telefon",
+      "email": "E-posta",
+      "notes": "Notlar",
+      "contactHint": "Müşteriye ulaşmak için telefon veya e-posta gerekir.",
+      "empty": "Kayıtlı müşteri yok.",
+      "reference": "Referans",
+      "status": "Durum",
+      "archive": "Arşivle",
+      "statusValue": {
+        "active": "Aktif",
+        "archived": "Arşivlendi"
+      }
+    },
+    "services": {
+      "title": "Hizmetler ve fiyatlar",
+      "subtitle": "Kesim, boya, bakım: süre, ara süre ve fiyat.",
+      "new": "Yeni hizmet",
+      "code": "Kod",
+      "name": "Ad",
+      "category": "Kategori",
+      "duration": "Süre (dk)",
+      "buffer": "Ara süre (dk)",
+      "price": "Fiyat",
+      "empty": "Hizmet yok. Randevu defterini açmak için ilk hizmeti ekleyin.",
+      "active": "Aktif",
+      "inactive": "Pasif",
+      "activate": "Etkinleştir",
+      "deactivate": "Devre dışı bırak",
+      "categoryValue": {
+        "hair": "Saç",
+        "beauty": "Güzellik",
+        "care": "Bakım",
+        "other": "Diğer"
+      }
+    },
+    "staff": {
+      "title": "Ekip",
+      "subtitle": "Kuaförler, güzellik uzmanları, resepsiyon ve hesap bağlantısı.",
+      "new": "Yeni çalışan",
+      "displayName": "Görünen ad",
+      "role": "Rol",
+      "phone": "Telefon",
+      "employeeId": "Çalışan hesabı (ID)",
+      "account": "Hesap",
+      "employeeHint": "Çalışan hesabı bağlamak kendi randevu defterine erişim verir. İsteğe bağlı.",
+      "empty": "Çalışan yok. Randevu defterini açmak için ekibi ekleyin.",
+      "roleValue": {
+        "manager": "Yönetim",
+        "stylist": "Kuaför",
+        "esthetician": "Güzellik uzmanı",
+        "assistant": "Resepsiyon"
+      }
+    },
+    "hours": {
+      "title": "Çalışma saatleri",
+      "subtitle": "Salonun açılış saatleri ve çalışan bazlı müsaitlik.",
+      "scope": "Saatler:",
+      "salon": "Salon (varsayılan)",
+      "day": "Gün",
+      "status": "Açılış",
+      "opens": "Açılış",
+      "closes": "Kapanış",
+      "closed": "Kapalı",
+      "open": "Açık",
+      "setOpen": "Aç",
+      "setClosed": "Kapat",
+      "hint": "Saat tanımlanmayan gün kapalıdır. Çalışan istisnası salon saatinden önce gelir.",
+      "weekday": {
+        "0": "Pazartesi",
+        "1": "Salı",
+        "2": "Çarşamba",
+        "3": "Perşembe",
+        "4": "Cuma",
+        "5": "Cumartesi",
+        "6": "Pazar"
+      }
+    },
+    "publication": {
+      "title": "Vitrin ve randevu",
+      "subtitle": "Salonu yayınla ve online randevuyu aç.",
+      "enabled": "Salonu dizinde yayınla",
+      "enabledHint": "Salon müşteriler tarafından görülebilir ve bulunabilir olur.",
+      "booking": "Online randevuyu aç",
+      "bookingHint": "Müşteriler müsait bir saati kendileri seçer.",
+      "slug": "Genel adres (slug)",
+      "name": "Genel ad",
+      "city": "Şehir",
+      "phone": "Genel telefon",
+      "address": "Adres",
+      "description": "Açıklama",
+      "leadTime": "Asgari ön süre (dk)",
+      "maxDays": "En fazla kaç gün sonrası (gün)",
+      "open": "Genel sayfayı gör",
+      "notVisible": "Yayınlamak için slug ve genel ad girin."
+    }
   }
 }

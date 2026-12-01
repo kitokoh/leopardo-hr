@@ -668,6 +668,12 @@ Route::prefix('v1')->group(function (): void {
     // BC-36 TRADE — verticale International Trade OS (TRADE-001/#8476), feature flag `trade` posé par SolutionActivator.
     require __DIR__.'/modules/trade.php';
 
+    // SALON-001 — verticale coiffure / esthétique (salons de coiffure,
+    // instituts de beauté) : routes tenant derrière le feature flag
+    // `salonmanager` (fail-closed) + surface publique `/public/salons/{slug}`
+    // (réservation en ligne, groupe isolé sans auth).
+    require __DIR__.'/modules/salon_manager.php';
+
     // BC-38 PAIEMENTS (#8680) — socle de paiement interne : API service-a-service,
     // webhooks entrants (routage par token) et surface Tenant. La surface
     // Superadmin est enregistrée dans le groupe `platform` ci-dessous.

@@ -152,6 +152,13 @@ class Company extends Model
         // Code du PharmacyManifest — flag posé par SolutionActivator ;
         // fail-closed conservé (défaut false, `rh` seul actif par défaut).
         'pharmacy',
+        // SALON-001 — verticale SalonManager (salons de coiffure & instituts de
+        // beauté). Code du SalonManagerManifest, flag posé par SolutionActivator
+        // et gate des routes `/api/v1/salon-manager/*`. Enregistré ici DÈS la
+        // création (leçon #7220/#7235 : catalogue + feature-flags +
+        // KNOWN_MODULES = les 3 points obligatoires, sinon l'admin plateforme
+        // ne peut jamais activer la verticale). Fail-closed (défaut false).
+        'salonmanager',
         // #7235 (audit 2026-09-12) : la comptabilité est un module HORIZONTAL
         // (transverse à tous les secteurs) et le module serveur existe
         // (`app/Modules/Accounting`, routes `/api/v1/accounting/*`) — mais il

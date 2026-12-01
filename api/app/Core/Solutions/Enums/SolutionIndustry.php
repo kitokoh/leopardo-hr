@@ -46,4 +46,8 @@ enum SolutionIndustry: string
     // fabrication sur commande (menuiserie, couture, agroalimentaire,
     // imprimerie, atelier de montage).
     case Manufacturing = 'manufacturing';
+    // BC-38 SALON (SALON-001) — extension par nouvelle case uniquement
+    // (registre fermé, jamais de renommage) : verticale coiffure, esthétique
+    // et soins de beauté (salons de coiffure, instituts, barbiers).
+    case Beauty = 'beauty';
 }

@@ -5,7 +5,7 @@
     "policy": "deny-by-default",
     "registry": "dev-hub/governance/bounded-context-registry.json",
     "guard": "dev-hub/tools/check-bounded-context-dependencies.sh",
-    "updated": "2026-11-29"
+    "updated": "2026-12-01"
   },
   "edges": [
     {
@@ -939,27 +939,21 @@
     },
     {
       "from": "BC-42",
-      "to": "BC-17",
+      "to": "BC-01",
       "baseline": false,
-      "note": "PRODUCTION -> RETAIL — le module Production lit le stock produit fini par le port StockAvailabilityPort, dont l'unique implementation (RetailStockAvailabilityAdapter) interroge RetailStockLevel. Aucune ecriture, aucune lecture d'un autre modele Retail : le port est volontairement etroit (une quantite)."
-    },
-    {
-      "from": "BC-42",
-      "to": "BC-03",
-      "baseline": false,
-      "note": "PRODUCTION -> IDENTITY — les policies ProductionWorkOrderPolicy / ProductionOrderRequestPolicy s'appuient sur l'Employe comme acteur RBAC (hasManagerRole) et sur EmployeeResourceAssignment pour le perimetre d'atelier. Aucune donnee d'identite n'est exposee : la policy ne lit que le role et l'assignation."
+      "note": "SALON → PLATFORM — ChecksSalonSolution lit le feature flag `salonmanager` (FeatureFlag) pour le gate fail-closed des routes /api/v1/salon-manager/* : une solution inactive répond 403 SALON_SOLUTION_INACTIVE. Aucune donnée de plateforme n'est exposée. Arête identique à BC-40 → BC-01 et BC-39 → BC-01."
     },
     {
       "from": "BC-42",
       "to": "BC-02",
       "baseline": false,
-      "note": "PRODUCTION -> TENANT — le module est tenant-scoped (BelongsToCompany) et son gate lit le feature flag de la company courante ; le manifest est enregistre au catalogue des solutions."
+      "note": "SALON → TENANT — SalonDiscoverableProvider et SalonPublicController résolvent le tenant par slug public (Company, PublicTenantResolver) pour la vitrine et la réservation en ligne sans compte. Le scope tenant est posé avant toute lecture ; aucune donnée d'un autre tenant n'est atteignable. Arête identique à BC-41 → BC-02."
     },
     {
       "from": "BC-42",
-      "to": "BC-26",
+      "to": "BC-03",
       "baseline": false,
-      "note": "PRODUCTION -> DELIVERY — Production publie l'evenement ProductionReleased ; Delivery le consomme pour creer sa livraison. Production n'ecrit jamais dans les tables deliveries : l'arete est un contrat d'evenement, pas un acces de donnees."
+      "note": "SALON → IDENTITY — les 6 policies du module (SalonService/Staff/Client/Appointment/OpeningHour/PublicProfile) s'appuient sur l'Employé comme acteur RBAC (rôle manager, rattachement salon_staff.employee_id) pour autoriser la gestion du salon et restreindre un collaborateur à son propre agenda. Aucune donnée d'identité n'est exposée : la policy ne lit que le rôle et l'identifiant. Arête identique à BC-40 → BC-03."
     }
   ]
 }

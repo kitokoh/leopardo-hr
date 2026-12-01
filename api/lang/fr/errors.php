@@ -387,4 +387,11 @@ return [
     'BRAND_HOST_INVALID' => 'Le domaine personnalisé est inexploitable (attendu : minuscules, chiffres, tirets et points, 1 à 253 caractères).',
     'SURFACE_PROFILE_DUPLICATE' => 'La verticale « %s » est déjà fournie par un autre provider. Deux profils pour une même verticale rendraient le rendu non déterministe.',
     'COMPANY_PROFILE_RESERVED_FIELDS' => 'Champs réservés à la plateforme : %s',
+
+    // SALON-001 — verticale coiffure / esthétique.
+    'SALON_SOLUTION_INACTIVE' => 'La solution SalonManager n’est pas active pour cette entreprise.',
+    'SALON_APPOINTMENT_CONFLICT' => 'Un autre rendez-vous de ce collaborateur chevauche ce créneau.',
+    'SALON_INVALID_TRANSITION' => 'Ce changement de statut n’est pas autorisé pour ce rendez-vous.',
+    'SALON_SLOT_UNAVAILABLE' => 'Ce créneau est en dehors des horaires d’ouverture ou n’est plus disponible.',
+    'SALON_RESOURCE_IN_USE' => 'Suppression impossible : cette ressource est encore utilisée.',
 ];

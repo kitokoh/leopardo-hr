@@ -312,6 +312,26 @@ final class ModuleRegistry
             'known_order' => 13,
             'description' => 'Solution PharmaManager (référentiel produits, stock par lots, achats, ventes comptoir, ordonnancier).',
         ],
+        // SALON-001 — verticale coiffure / esthétique (spec
+        // docs/specifications/SALONMANAGER_SOLUTION.md). Un salon est un tenant
+        // à part entière : prestations et tarifs, collaborateurs, horaires,
+        // clients, agenda des rendez-vous, vitrine publique avec réservation
+        // en ligne. Fail-closed : `default => false`, activé par
+        // SolutionActivator (ou la console plateforme).
+        'salonmanager' => [
+            'kind' => 'solution',
+            'scope' => 'solution',
+            'default' => false,
+            'since' => '4.35.0',
+            'killable' => true,
+            'platform_flag' => true,
+            'exposed_in_flags' => true,
+            'platform_exposable' => true,
+            'metadata_mirror' => null,
+            'horizontal_order' => null,
+            'known_order' => 26,
+            'description' => 'Solution SalonManager (salons de coiffure et instituts de beauté : prestations et tarifs, collaborateurs, horaires, clients, agenda des rendez-vous, réservation en ligne).',
+        ],
         // #8379 — verticale « Cagnottes solidaires » (spec
         // docs/specifications/SOLUTION_FUNDRAISING.md) : lien public de
         // collecte, contributions carte + mobile money, reversements au

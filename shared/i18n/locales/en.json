@@ -9586,5 +9586,170 @@
       "error": "Error",
       "revoked": "Revoked"
     }
+  },
+  "salon": {
+    "section": {
+      "title": "SalonManager",
+      "subtitle": "Hair salon & beauty institute: services, calendar, clients, team."
+    },
+    "common": {
+      "loadError": "Could not load the salon data.",
+      "saveError": "Could not save.",
+      "save": "Save",
+      "delete": "Delete",
+      "saved": "Saved.",
+      "retry": "Retry"
+    },
+    "home": {
+      "kpiToday": "Appointments today",
+      "kpiExpected": "Expected revenue today",
+      "kpiMonthRevenue": "Revenue this month",
+      "kpiClients": "Active clients",
+      "appointmentsDesc": "Today's appointments, booking, check-ins and payment.",
+      "clientsDesc": "Client records, contact details, preferences and visit history.",
+      "servicesDesc": "Cuts, colour, treatments: duration, buffer and price.",
+      "staffDesc": "Stylists, beauticians, reception and account linking.",
+      "hoursDesc": "Salon opening hours and per-staff availability.",
+      "publicationDesc": "Publish the salon and open online booking.",
+      "kpisTitle": "Key figures",
+      "tilesTitle": "Management areas",
+      "monthTitle": "This month's activity",
+      "byService": "By service",
+      "byStaff": "By staff member",
+      "noData": "No completed appointment this month.",
+      "service": "Service"
+    },
+    "appointments": {
+      "title": "Calendar",
+      "subtitle": "Salon appointments, check-ins and payment.",
+      "date": "Date",
+      "new": "New appointment",
+      "client": "Client",
+      "service": "Service",
+      "staff": "Staff member",
+      "anyStaff": "Any",
+      "slot": "Slot",
+      "time": "Time",
+      "status": "Status",
+      "actions": "Actions",
+      "empty": "No appointment on this day.",
+      "statusValue": {
+        "requested": "Requested",
+        "confirmed": "Confirmed",
+        "checked_in": "Checked in",
+        "completed": "Completed",
+        "cancelled": "Cancelled",
+        "no_show": "No-show"
+      },
+      "action": {
+        "confirmed": "Confirm",
+        "checked_in": "Check in",
+        "completed": "Complete",
+        "cancelled": "Cancel",
+        "no_show": "No-show"
+      }
+    },
+    "clients": {
+      "title": "Clients",
+      "subtitle": "Client records, contact details and visit history.",
+      "search": "Search a client…",
+      "new": "New client",
+      "count": "record(s)",
+      "fullName": "Full name",
+      "phone": "Phone",
+      "email": "Email",
+      "notes": "Notes",
+      "contactHint": "A phone number or an email is required to reach the client.",
+      "empty": "No client yet.",
+      "reference": "Reference",
+      "status": "Status",
+      "archive": "Archive",
+      "statusValue": {
+        "active": "Active",
+        "archived": "Archived"
+      }
+    },
+    "services": {
+      "title": "Services & pricing",
+      "subtitle": "Cuts, colour, treatments: duration, buffer and price.",
+      "new": "New service",
+      "code": "Code",
+      "name": "Name",
+      "category": "Category",
+      "duration": "Duration (min)",
+      "buffer": "Buffer (min)",
+      "price": "Price",
+      "empty": "No service yet. Add your first service to open the calendar.",
+      "active": "Active",
+      "inactive": "Inactive",
+      "activate": "Activate",
+      "deactivate": "Deactivate",
+      "categoryValue": {
+        "hair": "Hair",
+        "beauty": "Beauty",
+        "care": "Care",
+        "other": "Other"
+      }
+    },
+    "staff": {
+      "title": "Team",
+      "subtitle": "Stylists, beauticians, reception and account linking.",
+      "new": "New staff member",
+      "displayName": "Display name",
+      "role": "Role",
+      "phone": "Phone",
+      "employeeId": "Employee account (ID)",
+      "account": "Account",
+      "employeeHint": "Linking an employee account gives access to their own calendar. Optional.",
+      "empty": "No staff member yet. Add the team to open the calendar.",
+      "roleValue": {
+        "manager": "Management",
+        "stylist": "Stylist",
+        "esthetician": "Beautician",
+        "assistant": "Reception"
+      }
+    },
+    "hours": {
+      "title": "Opening hours",
+      "subtitle": "Salon opening hours and per-staff availability.",
+      "scope": "Hours for",
+      "salon": "The salon (default)",
+      "day": "Day",
+      "status": "Opening",
+      "opens": "Opens",
+      "closes": "Closes",
+      "closed": "Closed",
+      "open": "Open",
+      "setOpen": "Open",
+      "setClosed": "Close",
+      "hint": "A day without hours is a closed day. A staff override takes precedence over the salon hours.",
+      "weekday": {
+        "0": "Monday",
+        "1": "Tuesday",
+        "2": "Wednesday",
+        "3": "Thursday",
+        "4": "Friday",
+        "5": "Saturday",
+        "6": "Sunday"
+      }
+    },
+    "publication": {
+      "title": "Public page & booking",
+      "subtitle": "Publish the salon and open online booking.",
+      "enabled": "Publish the salon in the directory",
+      "enabledHint": "The salon becomes visible and findable by clients.",
+      "booking": "Open online booking",
+      "bookingHint": "Clients book an available slot themselves.",
+      "slug": "Public address (slug)",
+      "name": "Public name",
+      "city": "City",
+      "phone": "Public phone",
+      "address": "Address",
+      "description": "Description",
+      "leadTime": "Minimum lead time (min)",
+      "maxDays": "Book up to (days)",
+      "open": "View the public page",
+      "notVisible": "Fill in a slug and a public name to publish."
+    }
   }
 }

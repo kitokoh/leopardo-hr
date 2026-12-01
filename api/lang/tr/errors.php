@@ -381,4 +381,11 @@ return [
     'BRAND_HOST_INVALID' => 'Özel alan adı kullanılamaz (beklenen: küçük harfler, rakamlar, tire ve nokta, 1..253 karakter).',
     'SURFACE_PROFILE_DUPLICATE' => '"%s" dikeyi başka bir sağlayıcı tarafından zaten sunuluyor. Aynı dikey için iki profil render\'ı belirsiz hale getirir.',
     'COMPANY_PROFILE_RESERVED_FIELDS' => 'Platforma ayrılmış alanlar: %s',
+
+    // SALON-001 — kuaför / güzellik salonu dikeyi.
+    'SALON_SOLUTION_INACTIVE' => 'SalonManager çözümü bu şirket için etkin değil.',
+    'SALON_APPOINTMENT_CONFLICT' => 'Bu çalışanın başka bir randevusu bu saatle çakışıyor.',
+    'SALON_INVALID_TRANSITION' => 'Bu durum değişikliği bu randevu için izinli değil.',
+    'SALON_SLOT_UNAVAILABLE' => 'Bu saat çalışma saatleri dışında veya artık müsait değil.',
+    'SALON_RESOURCE_IN_USE' => 'Silinemez: bu kaynak hâlâ kullanılıyor.',
 ];

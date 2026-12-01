@@ -148,6 +148,9 @@ export type CopyTree = {
       hospitality: string;
       /** BC-33 PHARMACY (#9621) — verticale officine (visibilité publique) */
       pharmacy: string;
+      /** SALON-001 — verticale coiffure / esthétique (salon de coiffure, institut de beauté) */
+      salon: string; salon_appointments: string; salon_clients: string;
+      salon_services: string; salon_staff: string; salon_hours: string; salon_publication: string;
     };
     /** #7225 — « Entreprise » (bandeau horizontal transverse) */
     sectionEnterprise: string;
@@ -863,6 +866,13 @@ const copy: Record<AppLocale, CopyTree> = {
         trade: 'Commerce international',
         hospitality: 'Hospitality',
         pharmacy: 'Pharmacie',
+        salon: 'Salon',
+        salon_appointments: 'Agenda',
+        salon_clients: 'Clients',
+        salon_services: 'Prestations',
+        salon_staff: 'Équipe',
+        salon_hours: 'Horaires',
+        salon_publication: 'Vitrine & réservation',
       },
       sectionEnterprise: 'Entreprise',
       sectionModules: 'Modules & plan',
@@ -1603,6 +1613,13 @@ const copy: Record<AppLocale, CopyTree> = {
         trade: 'التجارة الدولية',
         hospitality: 'الضيافة',
         pharmacy: 'صيدلية',
+        salon: 'صالون',
+        salon_appointments: 'المواعيد',
+        salon_clients: 'العملاء',
+        salon_services: 'الخدمات',
+        salon_staff: 'الفريق',
+        salon_hours: 'ساعات العمل',
+        salon_publication: 'الواجهة والحجز',
       },
       sectionEnterprise: 'الشركة',
       sectionModules: 'الوحدات والخطة',
@@ -2339,6 +2356,13 @@ const copy: Record<AppLocale, CopyTree> = {
         trade: 'Uluslararası ticaret',
         hospitality: 'Konaklama',
         pharmacy: 'Eczane',
+        salon: 'Salon',
+        salon_appointments: 'Randevular',
+        salon_clients: 'Müşteriler',
+        salon_services: 'Hizmetler',
+        salon_staff: 'Ekip',
+        salon_hours: 'Çalışma saatleri',
+        salon_publication: 'Vitrin ve rezervasyon',
       },
       sectionEnterprise: 'Şirket',
       sectionModules: 'Modüller ve plan',
@@ -3075,6 +3099,13 @@ const copy: Record<AppLocale, CopyTree> = {
         trade: 'International trade',
         hospitality: 'Hospitality',
         pharmacy: 'Pharmacy',
+        salon: 'Salon',
+        salon_appointments: 'Schedule',
+        salon_clients: 'Clients',
+        salon_services: 'Services',
+        salon_staff: 'Team',
+        salon_hours: 'Opening hours',
+        salon_publication: 'Showcase & booking',
       },
       sectionEnterprise: 'Company',
       sectionModules: 'Modules & plan',

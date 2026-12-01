@@ -168,6 +168,16 @@ return [
             'killable' => true,
             'description' => 'Solution PharmaManager (référentiel produits, stock par lots, achats, ventes comptoir, ordonnancier).',
         ],
+        // SALON-001 — verticale coiffure / esthétique. Miroir de l'entrée
+        // `salonmanager` du registre (ModuleRegistry) : la projection est
+        // calculée, cette déclaration garde le contrat historique lisible.
+        'salonmanager' => [
+            'scope' => 'solution',
+            'default' => false,
+            'since' => '4.35.0',
+            'killable' => true,
+            'description' => 'Solution SalonManager (salons de coiffure et instituts de beauté : prestations et tarifs, collaborateurs, horaires, clients, agenda des rendez-vous, réservation en ligne).',
+        ],
         // BC-27 SHOWCASE — module HORIZONTAL « Site vitrine » (site public de
         // l'entreprise créé en 1 clic par le responsable du tenant). Le module
         // serveur existait (`app/Modules/Showcase`, routes `/api/v1/showcase/*`,

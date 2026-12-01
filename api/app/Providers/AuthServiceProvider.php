@@ -235,6 +235,18 @@ use App\Modules\Planning\Domain\Models\ExpenseClaim;
 use App\Modules\Planning\Domain\Models\Schedule;
 use App\Modules\Recruitment\Domain\Models\Applicant;
 use App\Modules\Recruitment\Domain\Models\JobPosting;
+use App\Modules\SalonManager\Domain\Models\SalonAppointment;
+use App\Modules\SalonManager\Domain\Models\SalonClient;
+use App\Modules\SalonManager\Domain\Models\SalonOpeningHour;
+use App\Modules\SalonManager\Domain\Models\SalonPublicProfile;
+use App\Modules\SalonManager\Domain\Models\SalonService;
+use App\Modules\SalonManager\Domain\Models\SalonStaff;
+use App\Modules\SalonManager\Domain\Policies\SalonAppointmentPolicy;
+use App\Modules\SalonManager\Domain\Policies\SalonClientPolicy;
+use App\Modules\SalonManager\Domain\Policies\SalonOpeningHourPolicy;
+use App\Modules\SalonManager\Domain\Policies\SalonPublicProfilePolicy;
+use App\Modules\SalonManager\Domain\Policies\SalonServicePolicy;
+use App\Modules\SalonManager\Domain\Policies\SalonStaffPolicy;
 use App\Modules\RestaurantManager\Domain\Models\RestaurantBranch;
 use App\Modules\RestaurantManager\Domain\Models\RestaurantBranchStaff;
 use App\Modules\RestaurantManager\Domain\Models\RestaurantCategory;
@@ -698,6 +710,19 @@ class AuthServiceProvider extends ServiceProvider
         // seul middleware `tenant` et une régression de scope deviendrait
         // silencieuse.
         Gate::policy(PharmacyPublicProfile::class, PharmacyPublicProfilePolicy::class);
+
+        // — SALON-001 (BC-38 SALON) : policies deny-by-default de la verticale
+        // coiffure / esthétique. Une seule inscription par modèle (#8177) :
+        // `Gate::policy()` écrase silencieusement l'enregistrement précédent.
+        // Sans ces policies, l'autorisation reposerait sur le seul middleware
+        // `tenant` — n'importe quel employé du salon verrait l'agenda complet
+        // et pourrait publier la vitrine.
+        Gate::policy(SalonService::class, SalonServicePolicy::class);
+        Gate::policy(SalonStaff::class, SalonStaffPolicy::class);
+        Gate::policy(SalonClient::class, SalonClientPolicy::class);
+        Gate::policy(SalonOpeningHour::class, SalonOpeningHourPolicy::class);
+        Gate::policy(SalonAppointment::class, SalonAppointmentPolicy::class);
+        Gate::policy(SalonPublicProfile::class, SalonPublicProfilePolicy::class);
 
         // — Trade (BC-36) — issue #9617
         // Le profil commercial porte l'opt-in de l'annuaire public B2B. Sans
