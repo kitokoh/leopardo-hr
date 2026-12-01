@@ -132,7 +132,9 @@ class PosTheme {
         behavior: SnackBarBehavior.floating,
         insetPadding: EdgeInsets.all(20),
         contentTextStyle: TextStyle(
-            fontSize: AppTypography.sizeBody, fontWeight: FontWeight.w600),
+          fontSize: AppTypography.sizeBody,
+          fontWeight: FontWeight.w600,
+        ),
       ),
     );
   }

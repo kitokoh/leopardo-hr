@@ -1508,8 +1508,10 @@ class _TableSection extends StatelessWidget {
                 ),
               ),
               const Spacer(),
-              const Text('Couverts',
-                  style: TextStyle(fontSize: AppTypography.sizeBody)),
+              const Text(
+                'Couverts',
+                style: TextStyle(fontSize: AppTypography.sizeBody),
+              ),
               IconButton(
                 tooltip: 'Un couvert de moins',
                 onPressed: covers > 1 ? () => onCovers(covers - 1) : null,

@@ -69,8 +69,10 @@ class _CloseSessionSheetState extends State<CloseSessionSheet> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text('Attendu',
-                  style: TextStyle(fontSize: AppTypography.sizeBody)),
+              const Text(
+                'Attendu',
+                style: TextStyle(fontSize: AppTypography.sizeBody),
+              ),
               Text(
                 '$expected',
                 style: const TextStyle(
@@ -91,8 +93,10 @@ class _CloseSessionSheetState extends State<CloseSessionSheet> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text('Ecart',
-                  style: TextStyle(fontSize: AppTypography.sizeBody)),
+              const Text(
+                'Ecart',
+                style: TextStyle(fontSize: AppTypography.sizeBody),
+              ),
               Text(
                 '$variance',
                 style: TextStyle(
