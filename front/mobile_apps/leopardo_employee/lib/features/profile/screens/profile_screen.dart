@@ -96,7 +96,7 @@ class _ProfileHeader extends StatelessWidget {
                     initials,
                     style: const TextStyle(
                       color: Colors.white,
-                      fontSize: 24,
+                      fontSize: AppTypography.sizeHeadline,
                       fontWeight: FontWeight.w600,
                     ),
                   )

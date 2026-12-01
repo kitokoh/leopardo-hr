@@ -137,7 +137,9 @@ class _BrandHeader extends StatelessWidget {
               style: TextStyle(
                 fontFamily: AppTypography.fontFamily,
                 fontWeight: FontWeight.w800,
-                fontSize: compact ? 24 : 30,
+                fontSize: compact
+                    ? AppTypography.sizeHeadline
+                    : AppTypography.sizeDisplayLarge,
                 color: Colors.white,
               ),
             ),
@@ -151,7 +153,9 @@ class _BrandHeader extends StatelessWidget {
               'Leopardo RH',
               style: AppTypography.title.copyWith(
                 color: text,
-                fontSize: compact ? 18 : 20,
+                fontSize: compact
+                    ? AppTypography.sizeSubtitle
+                    : AppTypography.sizeTitle,
               ),
             ),
             const SizedBox(height: 3),
@@ -245,7 +249,7 @@ class _ModuleTile extends StatelessWidget {
             style: AppTypography.caption.copyWith(
               color: color,
               fontWeight: FontWeight.w600,
-              fontSize: 11,
+              fontSize: AppTypography.sizeCaption,
             ),
           ),
         ],

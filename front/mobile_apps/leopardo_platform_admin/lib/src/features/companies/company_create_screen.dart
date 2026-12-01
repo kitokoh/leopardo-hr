@@ -10,6 +10,7 @@ import 'package:leopardo_core/l10n/l10n.dart';
 import '../../core/platform_providers.dart';
 import '../platform/platform_models.dart';
 import 'company_screen.dart';
+import 'package:leopardo_core/core/theme/app_typography.dart';
 
 // PA2-ADM-002: fallback list used only while GET /platform/country-defaults
 // has not resolved yet (or fails). Kept in sync with App\Support\CountryDefaults
@@ -496,7 +497,9 @@ class _CompanyCreateScreenState extends ConsumerState<CompanyCreateScreen> {
           _activateImmediately
               ? context.l10n.companiesActiveImmediatelyHint
               : context.l10n.companiesTrialHint,
-          style: const TextStyle(color: MobileSurface.muted, fontSize: 12),
+          style: const TextStyle(
+              color: MobileSurface.muted,
+              fontSize: AppTypography.sizeCaptionLarge),
         ),
       ),
     );

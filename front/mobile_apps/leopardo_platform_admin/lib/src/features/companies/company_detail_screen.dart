@@ -12,6 +12,7 @@ import '../../core/platform_providers.dart';
 import '../dashboard/platform_dashboard_screen.dart';
 import '../platform/platform_models.dart';
 import 'company_screen.dart';
+import 'package:leopardo_core/core/theme/app_typography.dart';
 
 final platformCompanyDetailProvider =
     FutureProvider.family<_CompanyDetailData, String>((ref, companyId) async {
@@ -148,7 +149,7 @@ class _CompanyDetailContent extends ConsumerWidget {
                           health.companyName,
                           style: const TextStyle(
                             color: MobileSurface.text,
-                            fontSize: 18,
+                            fontSize: AppTypography.sizeSubtitle,
                             fontWeight: FontWeight.w800,
                           ),
                           maxLines: 2,
@@ -159,7 +160,7 @@ class _CompanyDetailContent extends ConsumerWidget {
                           '${health.country} - ${health.timezone}',
                           style: const TextStyle(
                             color: MobileSurface.secondary,
-                            fontSize: 12,
+                            fontSize: AppTypography.sizeCaptionLarge,
                           ),
                         ),
                       ],
@@ -503,7 +504,7 @@ class _SubscriptionSheetState extends ConsumerState<_SubscriptionSheet> {
                 context.l10n.companydetailEditSubscription,
                 style: TextStyle(
                   color: MobileSurface.text,
-                  fontSize: 18,
+                  fontSize: AppTypography.sizeSubtitle,
                   fontWeight: FontWeight.w800,
                 ),
               ),
@@ -638,7 +639,7 @@ class _FeaturesSheetState extends ConsumerState<_FeaturesSheet> {
             context.l10n.companydetailEditModules,
             style: TextStyle(
               color: MobileSurface.text,
-              fontSize: 18,
+              fontSize: AppTypography.sizeSubtitle,
               fontWeight: FontWeight.w800,
             ),
           ),
@@ -714,7 +715,7 @@ class _InfoRow extends StatelessWidget {
               label,
               style: const TextStyle(
                 color: MobileSurface.secondary,
-                fontSize: 12,
+                fontSize: AppTypography.sizeCaptionLarge,
               ),
             ),
           ),
@@ -723,7 +724,7 @@ class _InfoRow extends StatelessWidget {
               value,
               style: const TextStyle(
                 color: MobileSurface.text,
-                fontSize: 13,
+                fontSize: AppTypography.sizeBodyCompact,
                 fontWeight: FontWeight.w700,
               ),
               textAlign: TextAlign.right,

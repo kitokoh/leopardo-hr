@@ -8,6 +8,7 @@ import 'package:leopardo_core/l10n/l10n.dart';
 
 import '../../core/platform_providers.dart';
 import '../platform/platform_models.dart';
+import 'package:leopardo_core/core/theme/app_typography.dart';
 
 class _StatusFilter extends Notifier<String?> {
   @override
@@ -150,7 +151,7 @@ class _TicketCard extends StatelessWidget {
                       ticket.subject,
                       style: const TextStyle(
                         color: MobileSurface.text,
-                        fontSize: 14,
+                        fontSize: AppTypography.sizeBodySmall,
                         fontWeight: FontWeight.w700,
                       ),
                       maxLines: 2,
@@ -175,7 +176,7 @@ class _TicketCard extends StatelessWidget {
                       ticket.companyName,
                       style: const TextStyle(
                         color: MobileSurface.secondary,
-                        fontSize: 12,
+                        fontSize: AppTypography.sizeCaptionLarge,
                       ),
                     ),
                   ),
@@ -195,7 +196,7 @@ class _TicketCard extends StatelessWidget {
                     '${ticket.messagesCount} message(s)',
                     style: const TextStyle(
                       color: MobileSurface.secondary,
-                      fontSize: 12,
+                      fontSize: AppTypography.sizeCaptionLarge,
                     ),
                   ),
                   if (ticket.assignedTo != null) ...[
@@ -210,7 +211,7 @@ class _TicketCard extends StatelessWidget {
                       ticket.assignedTo!,
                       style: const TextStyle(
                         color: MobileSurface.secondary,
-                        fontSize: 12,
+                        fontSize: AppTypography.sizeCaptionLarge,
                       ),
                     ),
                   ],
@@ -365,7 +366,7 @@ class _TicketDetailContent extends StatelessWidget {
                 ticket.subject,
                 style: const TextStyle(
                   color: MobileSurface.text,
-                  fontSize: 16,
+                  fontSize: AppTypography.sizeBody,
                   fontWeight: FontWeight.w800,
                 ),
               ),
@@ -383,7 +384,7 @@ class _TicketDetailContent extends StatelessWidget {
                     ticket.companyName,
                     style: const TextStyle(
                       color: MobileSurface.secondary,
-                      fontSize: 12,
+                      fontSize: AppTypography.sizeCaptionLarge,
                     ),
                   ),
                 ],
@@ -495,7 +496,7 @@ class _MessageBubble extends StatelessWidget {
                     style: TextStyle(
                       color:
                           isSuperAdmin ? AppColors.rh : MobileSurface.secondary,
-                      fontSize: 11,
+                      fontSize: AppTypography.sizeCaption,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
@@ -504,7 +505,7 @@ class _MessageBubble extends StatelessWidget {
                     message.body,
                     style: const TextStyle(
                       color: MobileSurface.text,
-                      fontSize: 13,
+                      fontSize: AppTypography.sizeBodyCompact,
                     ),
                   ),
                 ],

@@ -4,6 +4,7 @@ import 'package:leopardo_core/core/theme/app_colors.dart';
 import 'package:leopardo_marketing/features/marketing/models/social_post.dart';
 
 import 'social_posts_screen.dart' show socialPostRepositoryProvider;
+import 'package:leopardo_core/core/theme/app_typography.dart';
 
 /// Détail d'une publication sociale.
 ///
@@ -92,7 +93,7 @@ class _PostDetailBody extends StatelessWidget {
                   post.status.toUpperCase(),
                   style: TextStyle(
                     color: _statusColor,
-                    fontSize: 11,
+                    fontSize: AppTypography.sizeCaption,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
@@ -108,7 +109,9 @@ class _PostDetailBody extends StatelessWidget {
                                 .trim(),
                           )
                           .join('  '),
-                  style: const TextStyle(color: Colors.white70, fontSize: 12),
+                  style: const TextStyle(
+                      color: Colors.white70,
+                      fontSize: AppTypography.sizeCaptionLarge),
                 ),
               ),
             ],
@@ -118,7 +121,7 @@ class _PostDetailBody extends StatelessWidget {
             'Contenu',
             style: TextStyle(
               color: Colors.white,
-              fontSize: 13,
+              fontSize: AppTypography.sizeBodyCompact,
               fontWeight: FontWeight.w600,
             ),
           ),
@@ -169,13 +172,17 @@ class _MetaRow extends StatelessWidget {
             width: 110,
             child: Text(
               label,
-              style: const TextStyle(color: Colors.white54, fontSize: 12),
+              style: const TextStyle(
+                  color: Colors.white54,
+                  fontSize: AppTypography.sizeCaptionLarge),
             ),
           ),
           Expanded(
             child: Text(
               value.isEmpty ? '—' : value,
-              style: const TextStyle(color: Colors.white70, fontSize: 12),
+              style: const TextStyle(
+                  color: Colors.white70,
+                  fontSize: AppTypography.sizeCaptionLarge),
             ),
           ),
         ],

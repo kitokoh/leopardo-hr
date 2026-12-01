@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/theme/pos_theme.dart';
 import 'pos_controller.dart';
 import 'pos_screen.dart';
+import 'package:leopardo_core/core/theme/app_typography.dart';
 
 /// Écran d'ouverture de caisse (#9214).
 ///
@@ -52,7 +53,9 @@ class _OpenSessionScreenState extends ConsumerState<OpenSessionScreen> {
                   const Text(
                     'Ouvrir la caisse',
                     textAlign: TextAlign.center,
-                    style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800),
+                    style: TextStyle(
+                        fontSize: AppTypography.sizeHeadlineLarge,
+                        fontWeight: FontWeight.w800),
                   ),
                   const SizedBox(height: 8),
                   const Text(
@@ -67,7 +70,7 @@ class _OpenSessionScreenState extends ConsumerState<OpenSessionScreen> {
                       decimal: true,
                     ),
                     style: const TextStyle(
-                      fontSize: 24,
+                      fontSize: AppTypography.sizeHeadline,
                       fontWeight: FontWeight.w700,
                     ),
                     decoration: const InputDecoration(
@@ -126,7 +129,7 @@ class _OpenSessionScreenState extends ConsumerState<OpenSessionScreen> {
                     // validate-mobile-color-tokens refuse les litteraux, et
                     // un gris fixe devient illisible en mode sombre.
                     style: TextStyle(
-                      fontSize: 15,
+                      fontSize: AppTypography.sizeBodyMedium,
                       color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
                   ),
@@ -174,7 +177,7 @@ class FloorPlanScreen extends ConsumerWidget {
                         Text(
                           table.label,
                           style: const TextStyle(
-                            fontSize: 20,
+                            fontSize: AppTypography.sizeTitle,
                             fontWeight: FontWeight.w700,
                           ),
                         ),

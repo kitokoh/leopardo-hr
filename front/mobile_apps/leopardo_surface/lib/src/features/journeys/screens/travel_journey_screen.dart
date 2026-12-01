@@ -366,7 +366,8 @@ class _TravelJourneyScreenState extends ConsumerState<TravelJourneyScreen> {
             ? null
             : Text(
                 formatMinorPrice(price, trip.currency),
-                style: AppTypography.title.copyWith(fontSize: 13),
+                style: AppTypography.title
+                    .copyWith(fontSize: AppTypography.sizeBodyCompact),
               ),
         onTap: () => _openTrip(trip.id),
       ),

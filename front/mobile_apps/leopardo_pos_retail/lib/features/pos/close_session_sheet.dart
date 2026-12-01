@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/models/retail_models.dart';
+import 'package:leopardo_core/core/theme/app_typography.dart';
 
 /// Resultat de la feuille de cloture.
 class CloseSessionResult {
@@ -68,11 +69,12 @@ class _CloseSessionSheetState extends State<CloseSessionSheet> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text('Attendu', style: TextStyle(fontSize: 16)),
+              const Text('Attendu',
+                  style: TextStyle(fontSize: AppTypography.sizeBody)),
               Text(
                 '$expected',
                 style: const TextStyle(
-                  fontSize: 18,
+                  fontSize: AppTypography.sizeSubtitle,
                   fontWeight: FontWeight.w700,
                 ),
               ),
@@ -89,11 +91,12 @@ class _CloseSessionSheetState extends State<CloseSessionSheet> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text('Ecart', style: TextStyle(fontSize: 16)),
+              const Text('Ecart',
+                  style: TextStyle(fontSize: AppTypography.sizeBody)),
               Text(
                 '$variance',
                 style: TextStyle(
-                  fontSize: 20,
+                  fontSize: AppTypography.sizeTitle,
                   fontWeight: FontWeight.w800,
                   color: variance == 0
                       ? Theme.of(context).colorScheme.primary

@@ -159,7 +159,7 @@ class ProfileTab extends ConsumerWidget {
                   Text(
                     strings.t('profileNotSignedIn'),
                     style: AppTypography.title.copyWith(
-                      fontSize: 15,
+                      fontSize: AppTypography.sizeBodyMedium,
                       color: AppColors.textPrimaryFor(context),
                     ),
                   ),

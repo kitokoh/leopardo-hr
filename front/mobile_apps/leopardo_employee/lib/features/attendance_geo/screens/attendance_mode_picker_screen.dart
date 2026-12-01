@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:leopardo_core/core/theme/app_colors.dart';
 import 'package:leopardo_employee/features/attendance_geo/providers/attendance_geo_provider.dart';
 import 'package:leopardo_core/l10n/l10n.dart';
+import 'package:leopardo_core/core/theme/app_typography.dart';
 
 /// Écran de sélection du mode de pointage préféré pour l'employé.
 ///
@@ -120,7 +121,10 @@ class _AttendanceModePickerScreenState
               padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
               child: Text(
                 context.l10n.ampTitle,
-                style: TextStyle(color: _muted, fontSize: 14, height: 1.5),
+                style: TextStyle(
+                    color: _muted,
+                    fontSize: AppTypography.sizeBodySmall,
+                    height: 1.5),
               ),
             ),
 
@@ -165,7 +169,7 @@ class _AttendanceModePickerScreenState
                     _error!,
                     style: const TextStyle(
                       color: AppColors.mobileAccentRedSoft,
-                      fontSize: 13,
+                      fontSize: AppTypography.sizeBodyCompact,
                     ),
                   ),
                 ),
@@ -201,7 +205,7 @@ class _AttendanceModePickerScreenState
                           context.l10n.smartAttendanceConfirm,
                           style: TextStyle(
                             color: Colors.white,
-                            fontSize: 16,
+                            fontSize: AppTypography.sizeBody,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
@@ -283,7 +287,7 @@ class _ModeCard extends StatelessWidget {
                         style: TextStyle(
                           color: isSelected ? color : _text,
                           fontWeight: FontWeight.w600,
-                          fontSize: 15,
+                          fontSize: AppTypography.sizeBodyMedium,
                         ),
                       ),
                       if (badge != null) ...[
@@ -301,7 +305,7 @@ class _ModeCard extends StatelessWidget {
                             badge!,
                             style: TextStyle(
                               color: color,
-                              fontSize: 10,
+                              fontSize: AppTypography.sizeTiny,
                               fontWeight: FontWeight.w700,
                             ),
                           ),
@@ -314,7 +318,7 @@ class _ModeCard extends StatelessWidget {
                     description,
                     style: const TextStyle(
                       color: _muted,
-                      fontSize: 12,
+                      fontSize: AppTypography.sizeCaptionLarge,
                       height: 1.5,
                     ),
                   ),

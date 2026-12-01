@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/theme/retail_theme.dart';
 import 'retail_pos_controller.dart';
 import 'retail_pos_screen.dart';
+import 'package:leopardo_core/core/theme/app_typography.dart';
 
 /// Ecran d'ouverture de caisse (#9215).
 ///
@@ -67,7 +68,7 @@ class _OpenSessionScreenState extends ConsumerState<OpenSessionScreen> {
                   controller: _controller,
                   keyboardType: TextInputType.number,
                   style: const TextStyle(
-                    fontSize: 28,
+                    fontSize: AppTypography.sizeDisplay,
                     fontWeight: FontWeight.w700,
                   ),
                   decoration: const InputDecoration(
@@ -141,7 +142,9 @@ class _ErrorBanner extends StatelessWidget {
           Expanded(
             child: Text(
               message,
-              style: TextStyle(color: scheme.onErrorContainer, fontSize: 16),
+              style: TextStyle(
+                  color: scheme.onErrorContainer,
+                  fontSize: AppTypography.sizeBody),
             ),
           ),
         ],
@@ -171,7 +174,9 @@ class _OfflineBanner extends StatelessWidget {
           Expanded(
             child: Text(
               'Hors ligne : catalogue en cache. L\'ouverture de caisse exige le reseau.',
-              style: TextStyle(color: scheme.onTertiaryContainer, fontSize: 16),
+              style: TextStyle(
+                  color: scheme.onTertiaryContainer,
+                  fontSize: AppTypography.sizeBody),
             ),
           ),
         ],

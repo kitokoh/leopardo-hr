@@ -21,6 +21,7 @@ import 'floor_plan.dart';
 import 'payment_sheets.dart';
 import 'pos_controller.dart';
 import 'pos_providers.dart';
+import 'package:leopardo_core/core/theme/app_typography.dart';
 
 /// Écran principal de la caisse tablette Restaurant (#9214).
 ///
@@ -825,7 +826,7 @@ class _CategoryTile extends StatelessWidget {
             child: Text(
               label,
               style: TextStyle(
-                fontSize: 16,
+                fontSize: AppTypography.sizeBody,
                 fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
                 color: selected ? scheme.onPrimaryContainer : scheme.onSurface,
               ),
@@ -937,7 +938,7 @@ class _ProductGrid extends StatelessWidget {
                     child: Text(
                       'Recents',
                       style: TextStyle(
-                        fontSize: 15,
+                        fontSize: AppTypography.sizeBodyMedium,
                         fontWeight: FontWeight.w700,
                         color: scheme.onSurfaceVariant,
                       ),
@@ -980,7 +981,7 @@ class _ProductGrid extends StatelessWidget {
                                   : 'Aucun plat dans cette categorie'),
                           textAlign: TextAlign.center,
                           style: TextStyle(
-                            fontSize: 19,
+                            fontSize: AppTypography.sizeTitleSmall,
                             fontWeight: FontWeight.w700,
                             color: scheme.onSurface,
                           ),
@@ -994,7 +995,7 @@ class _ProductGrid extends StatelessWidget {
                                   : 'Choisissez une autre categorie du menu.'),
                           textAlign: TextAlign.center,
                           style: TextStyle(
-                            fontSize: 16,
+                            fontSize: AppTypography.sizeBody,
                             color: scheme.onSurfaceVariant,
                           ),
                         ),
@@ -1057,7 +1058,7 @@ class _ProductGrid extends StatelessWidget {
                                         maxLines: 2,
                                         overflow: TextOverflow.ellipsis,
                                         style: const TextStyle(
-                                          fontSize: 17,
+                                          fontSize: AppTypography.sizeBodyLarge,
                                           fontWeight: FontWeight.w600,
                                         ),
                                       ),
@@ -1077,7 +1078,7 @@ class _ProductGrid extends StatelessWidget {
                                     Text(
                                       _formatMinor(product.priceMinor),
                                       style: TextStyle(
-                                        fontSize: 18,
+                                        fontSize: AppTypography.sizeSubtitle,
                                         fontWeight: FontWeight.w700,
                                         color: scheme.primary,
                                       ),
@@ -1086,7 +1087,7 @@ class _ProductGrid extends StatelessWidget {
                                       Text(
                                         'Indisponible',
                                         style: TextStyle(
-                                          fontSize: 14,
+                                          fontSize: AppTypography.sizeBodySmall,
                                           fontWeight: FontWeight.w600,
                                           color: scheme.error,
                                         ),
@@ -1153,7 +1154,9 @@ class _CartPanel extends StatelessWidget {
             children: [
               const Text(
                 'Commande',
-                style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
+                style: TextStyle(
+                    fontSize: AppTypography.sizeTitle,
+                    fontWeight: FontWeight.w700),
               ),
               const SizedBox(width: 8),
               if (!cart.isEmpty)
@@ -1223,7 +1226,7 @@ class _CartPanel extends StatelessWidget {
                                 child: Text(
                                   '  + $option',
                                   style: TextStyle(
-                                    fontSize: 13,
+                                    fontSize: AppTypography.sizeBodyCompact,
                                     color: Theme.of(context)
                                         .colorScheme
                                         .onSurfaceVariant,
@@ -1284,7 +1287,7 @@ class _CartPanel extends StatelessWidget {
                     'La remise dépasse le sous-total.',
                     style: TextStyle(
                       color: Theme.of(context).colorScheme.error,
-                      fontSize: 15,
+                      fontSize: AppTypography.sizeBodyMedium,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -1422,7 +1425,7 @@ class _EmptyCart extends StatelessWidget {
             Text(
               'Aucun article',
               style: TextStyle(
-                fontSize: 18,
+                fontSize: AppTypography.sizeSubtitle,
                 fontWeight: FontWeight.w700,
                 color: scheme.onSurface,
               ),
@@ -1431,7 +1434,9 @@ class _EmptyCart extends StatelessWidget {
             Text(
               'Touchez un plat du menu pour l\'ajouter à la commande.',
               textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 15, color: scheme.onSurfaceVariant),
+              style: TextStyle(
+                  fontSize: AppTypography.sizeBodyMedium,
+                  color: scheme.onSurfaceVariant),
             ),
           ],
         ),
@@ -1495,10 +1500,13 @@ class _TableSection extends StatelessWidget {
             children: [
               const Text(
                 'Table',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                style: TextStyle(
+                    fontSize: AppTypography.sizeBody,
+                    fontWeight: FontWeight.w600),
               ),
               const Spacer(),
-              const Text('Couverts', style: TextStyle(fontSize: 16)),
+              const Text('Couverts',
+                  style: TextStyle(fontSize: AppTypography.sizeBody)),
               IconButton(
                 tooltip: 'Un couvert de moins',
                 onPressed: covers > 1 ? () => onCovers(covers - 1) : null,
@@ -1507,7 +1515,7 @@ class _TableSection extends StatelessWidget {
               Text(
                 '$covers',
                 style: const TextStyle(
-                  fontSize: 18,
+                  fontSize: AppTypography.sizeSubtitle,
                   fontWeight: FontWeight.w700,
                 ),
               ),
@@ -1557,14 +1565,17 @@ class _TotalRow extends StatelessWidget {
           Text(
             label,
             style: TextStyle(
-              fontSize: emphasized ? 20 : 16,
+              fontSize:
+                  emphasized ? AppTypography.sizeTitle : AppTypography.sizeBody,
               fontWeight: emphasized ? FontWeight.w700 : FontWeight.w500,
             ),
           ),
           Text(
             _formatMinor(value),
             style: TextStyle(
-              fontSize: emphasized ? 26 : 16,
+              fontSize: emphasized
+                  ? AppTypography.sizeHeadlineLarge
+                  : AppTypography.sizeBody,
               fontWeight: emphasized ? FontWeight.w800 : FontWeight.w600,
             ),
           ),

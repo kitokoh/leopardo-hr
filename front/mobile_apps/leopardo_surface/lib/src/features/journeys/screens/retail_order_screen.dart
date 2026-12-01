@@ -297,7 +297,8 @@ class _RetailOrderScreenState extends ConsumerState<RetailOrderScreen> {
                       if (offer.priceMinor != null)
                         Text(
                           formatMinorPrice(offer.priceMinor!, offer.currency),
-                          style: AppTypography.title.copyWith(fontSize: 13),
+                          style: AppTypography.title.copyWith(
+                              fontSize: AppTypography.sizeBodyCompact),
                         ),
                       if (!offer.isPurchasable)
                         Text(

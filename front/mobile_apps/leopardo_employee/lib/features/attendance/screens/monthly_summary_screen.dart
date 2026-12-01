@@ -9,6 +9,7 @@ import 'package:leopardo_core/features/attendance/providers/attendance_provider.
 import 'package:leopardo_core/features/auth/providers/auth_provider.dart';
 import 'package:leopardo_core/core/i18n/device_locale.dart';
 import 'package:leopardo_core/l10n/l10n.dart';
+import 'package:leopardo_core/core/theme/app_typography.dart';
 
 class MonthlySummaryScreen extends ConsumerStatefulWidget {
   const MonthlySummaryScreen({super.key});
@@ -126,7 +127,7 @@ class _MonthSelector extends StatelessWidget {
               textAlign: TextAlign.center,
               style: const TextStyle(
                 color: MobileSurface.text,
-                fontSize: 18,
+                fontSize: AppTypography.sizeSubtitle,
                 fontWeight: FontWeight.w700,
               ),
             ),
@@ -163,14 +164,16 @@ class _MonthlyLoadingState extends StatelessWidget {
             context.l10n.attendanceMonthSyncing,
             style: TextStyle(
               color: MobileSurface.text,
-              fontSize: 16,
+              fontSize: AppTypography.sizeBody,
               fontWeight: FontWeight.w700,
             ),
           ),
           SizedBox(height: 6),
           Text(
             context.l10n.attendanceMonthEmptyHint,
-            style: TextStyle(color: MobileSurface.muted, fontSize: 13),
+            style: TextStyle(
+                color: MobileSurface.muted,
+                fontSize: AppTypography.sizeBodyCompact),
           ),
         ],
       ),
@@ -199,7 +202,7 @@ class _MonthlyErrorState extends StatelessWidget {
             context.l10n.attendanceSummaryUnavailable,
             style: TextStyle(
               color: MobileSurface.text,
-              fontSize: 18,
+              fontSize: AppTypography.sizeSubtitle,
               fontWeight: FontWeight.w700,
             ),
           ),
@@ -208,7 +211,9 @@ class _MonthlyErrorState extends StatelessWidget {
             message,
             maxLines: 3,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(color: MobileSurface.muted, fontSize: 13),
+            style: const TextStyle(
+                color: MobileSurface.muted,
+                fontSize: AppTypography.sizeBodyCompact),
           ),
           const SizedBox(height: 16),
           SizedBox(
@@ -290,7 +295,7 @@ class _MonthlySummaryBody extends StatelessWidget {
           textAlign: TextAlign.center,
           style: const TextStyle(
             color: MobileSurface.disabled,
-            fontSize: 12,
+            fontSize: AppTypography.sizeCaptionLarge,
             fontStyle: FontStyle.italic,
           ),
         ),
@@ -326,14 +331,16 @@ class _HeroPanel extends StatelessWidget {
           const SizedBox(height: 18),
           Text(
             context.l10n.attendanceNetEstimate,
-            style: TextStyle(color: MobileSurface.muted, fontSize: 12),
+            style: TextStyle(
+                color: MobileSurface.muted,
+                fontSize: AppTypography.sizeCaptionLarge),
           ),
           const SizedBox(height: 4),
           Text(
             currency.format(summary.net),
             style: const TextStyle(
               color: MobileSurface.text,
-              fontSize: 34,
+              fontSize: AppTypography.sizeMetric,
               fontWeight: FontWeight.w800,
               letterSpacing: 0,
             ),
@@ -380,7 +387,9 @@ class _InlineFigure extends StatelessWidget {
       children: [
         Text(
           label,
-          style: const TextStyle(color: MobileSurface.disabled, fontSize: 11),
+          style: const TextStyle(
+              color: MobileSurface.disabled,
+              fontSize: AppTypography.sizeCaption),
         ),
         const SizedBox(height: 4),
         Text(
@@ -389,7 +398,7 @@ class _InlineFigure extends StatelessWidget {
           overflow: TextOverflow.ellipsis,
           style: const TextStyle(
             color: MobileSurface.secondary,
-            fontSize: 13,
+            fontSize: AppTypography.sizeBodyCompact,
             fontWeight: FontWeight.w700,
           ),
         ),
@@ -426,18 +435,22 @@ class _MetricTile extends StatelessWidget {
             value,
             style: TextStyle(
               color: color,
-              fontSize: 18,
+              fontSize: AppTypography.sizeSubtitle,
               fontWeight: FontWeight.w800,
             ),
           ),
           const SizedBox(height: 2),
           Text(
             label,
-            style: const TextStyle(color: MobileSurface.text, fontSize: 12),
+            style: const TextStyle(
+                color: MobileSurface.text,
+                fontSize: AppTypography.sizeCaptionLarge),
           ),
           Text(
             detail,
-            style: const TextStyle(color: MobileSurface.disabled, fontSize: 11),
+            style: const TextStyle(
+                color: MobileSurface.disabled,
+                fontSize: AppTypography.sizeCaption),
           ),
         ],
       ),
@@ -465,14 +478,16 @@ class _EmptyMonthPanel extends StatelessWidget {
             context.l10n.noData,
             style: TextStyle(
               color: MobileSurface.text,
-              fontSize: 17,
+              fontSize: AppTypography.sizeBodyLarge,
               fontWeight: FontWeight.w700,
             ),
           ),
           const SizedBox(height: 6),
           Text(
             context.l10n.attendanceMonthLoadedHint,
-            style: TextStyle(color: MobileSurface.muted, fontSize: 13),
+            style: TextStyle(
+                color: MobileSurface.muted,
+                fontSize: AppTypography.sizeBodyCompact),
           ),
           const SizedBox(height: 16),
           OutlinedButton.icon(
@@ -518,7 +533,9 @@ class _BreakdownRow extends StatelessWidget {
             child: Text(
               '${entry.hours.toStringAsFixed(1)} h'
               '${entry.overtimeHours > 0 ? ' +${entry.overtimeHours.toStringAsFixed(1)} sup.' : ''}',
-              style: const TextStyle(color: MobileSurface.muted, fontSize: 13),
+              style: const TextStyle(
+                  color: MobileSurface.muted,
+                  fontSize: AppTypography.sizeBodyCompact),
             ),
           ),
           Text(

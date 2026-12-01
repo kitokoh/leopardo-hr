@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:leopardo_core/core/theme/app_colors.dart';
 import 'package:leopardo_marketing/core/providers/core_providers.dart';
+import 'package:leopardo_core/core/theme/app_typography.dart';
 
 /// Écran d'accueil de l'app Marketing — hub de navigation.
 ///
@@ -37,14 +38,16 @@ class MarketingHomeScreen extends ConsumerWidget {
                 'Publication réseaux sociaux',
                 style: TextStyle(
                   color: Colors.white,
-                  fontSize: 24,
+                  fontSize: AppTypography.sizeHeadline,
                   fontWeight: FontWeight.bold,
                 ),
               ),
               const SizedBox(height: 6),
               const Text(
                 'Planifiez et publiez en 1 clic sur LinkedIn, Facebook, Instagram et Twitter.',
-                style: TextStyle(color: Colors.white54, fontSize: 14),
+                style: TextStyle(
+                    color: Colors.white54,
+                    fontSize: AppTypography.sizeBodySmall),
               ),
               const SizedBox(height: 32),
               _ActionCard(
@@ -115,7 +118,7 @@ class _ActionCard extends StatelessWidget {
                       title,
                       style: const TextStyle(
                         color: Colors.white,
-                        fontSize: 15,
+                        fontSize: AppTypography.sizeBodyMedium,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
@@ -124,7 +127,7 @@ class _ActionCard extends StatelessWidget {
                       subtitle,
                       style: const TextStyle(
                         color: Colors.white54,
-                        fontSize: 12,
+                        fontSize: AppTypography.sizeCaptionLarge,
                       ),
                     ),
                   ],

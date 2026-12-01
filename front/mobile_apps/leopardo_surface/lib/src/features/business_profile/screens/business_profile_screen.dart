@@ -335,7 +335,8 @@ class _Content extends StatelessWidget {
               if (profile.description != null) ...[
                 Text(
                   strings.t('businessAbout'),
-                  style: AppTypography.title.copyWith(fontSize: 15),
+                  style: AppTypography.title
+                      .copyWith(fontSize: AppTypography.sizeBodyMedium),
                 ),
                 const SizedBox(height: 6),
                 Text(
@@ -351,7 +352,8 @@ class _Content extends StatelessWidget {
               if (profile.address != null) ...[
                 Text(
                   strings.t('businessAddress'),
-                  style: AppTypography.title.copyWith(fontSize: 15),
+                  style: AppTypography.title
+                      .copyWith(fontSize: AppTypography.sizeBodyMedium),
                 ),
                 const SizedBox(height: 6),
                 Row(

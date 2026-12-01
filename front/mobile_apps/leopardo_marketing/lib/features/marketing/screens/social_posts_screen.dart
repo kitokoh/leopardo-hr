@@ -8,6 +8,7 @@ import 'package:leopardo_marketing/core/providers/core_providers.dart';
 import 'package:leopardo_marketing/features/marketing/models/social_post.dart';
 
 import '../data/social_post_repository.dart';
+import 'package:leopardo_core/core/theme/app_typography.dart';
 
 final _statusFilterProvider = StateProvider<String?>((ref) => null);
 
@@ -77,7 +78,7 @@ class SocialPostsScreen extends ConsumerWidget {
                     selectedColor: AppColors.rh.withValues(alpha: 0.3),
                     labelStyle: TextStyle(
                       color: selected ? AppColors.rh : Colors.white70,
-                      fontSize: 12,
+                      fontSize: AppTypography.sizeCaptionLarge,
                       fontWeight:
                           selected ? FontWeight.bold : FontWeight.normal,
                     ),
@@ -194,7 +195,7 @@ class _PostCard extends ConsumerWidget {
                       post.status.toUpperCase(),
                       style: TextStyle(
                         color: _statusColor,
-                        fontSize: 10,
+                        fontSize: AppTypography.sizeTiny,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
@@ -206,7 +207,8 @@ class _PostCard extends ConsumerWidget {
                       post.targetPlatforms.map((p) {
                         return SocialPost.platformIcons[p] ?? p;
                       }).join(' '),
-                      style: const TextStyle(fontSize: 14),
+                      style: const TextStyle(
+                          fontSize: AppTypography.sizeBodySmall),
                     ),
                   ),
                   // Publish now if draft
@@ -215,7 +217,8 @@ class _PostCard extends ConsumerWidget {
                       icon: const Icon(Icons.send_rounded, size: 14),
                       label: const Text(
                         'Publier',
-                        style: TextStyle(fontSize: 12),
+                        style:
+                            TextStyle(fontSize: AppTypography.sizeCaptionLarge),
                       ),
                       onPressed: () => _publishNow(context, ref),
                       style: TextButton.styleFrom(
@@ -233,7 +236,7 @@ class _PostCard extends ConsumerWidget {
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
                   color: Colors.white,
-                  fontSize: 13,
+                  fontSize: AppTypography.sizeBodyCompact,
                   height: 1.4,
                 ),
               ),
@@ -249,7 +252,9 @@ class _PostCard extends ConsumerWidget {
                   const SizedBox(width: 4),
                   Text(
                     _formatDate(post.scheduledAt ?? post.createdAt),
-                    style: const TextStyle(color: Colors.white38, fontSize: 11),
+                    style: const TextStyle(
+                        color: Colors.white38,
+                        fontSize: AppTypography.sizeCaption),
                   ),
                   if (post.providerPostRef != null) ...[
                     const Spacer(),
@@ -263,7 +268,7 @@ class _PostCard extends ConsumerWidget {
                       post.providerPostRef!,
                       style: const TextStyle(
                         color: Colors.white38,
-                        fontSize: 10,
+                        fontSize: AppTypography.sizeTiny,
                       ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,

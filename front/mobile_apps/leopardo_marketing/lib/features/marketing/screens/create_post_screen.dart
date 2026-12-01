@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:leopardo_core/core/theme/app_colors.dart';
 import 'package:leopardo_marketing/features/marketing/models/social_post.dart';
 import 'package:leopardo_marketing/features/marketing/screens/social_posts_screen.dart';
+import 'package:leopardo_core/core/theme/app_typography.dart';
 
 /// Screen for creating a new social post.
 ///
@@ -127,7 +128,7 @@ class _CreatePostScreenState extends ConsumerState<CreatePostScreen> {
                 style: TextStyle(
                   color: Colors.white70,
                   fontWeight: FontWeight.bold,
-                  fontSize: 13,
+                  fontSize: AppTypography.sizeBodyCompact,
                 ),
               ),
               const SizedBox(height: 8),
@@ -157,7 +158,7 @@ class _CreatePostScreenState extends ConsumerState<CreatePostScreen> {
                 style: TextStyle(
                   color: Colors.white70,
                   fontWeight: FontWeight.bold,
-                  fontSize: 13,
+                  fontSize: AppTypography.sizeBodyCompact,
                 ),
               ),
               const SizedBox(height: 8),
@@ -197,7 +198,7 @@ class _CreatePostScreenState extends ConsumerState<CreatePostScreen> {
                     style: TextStyle(
                       color: Colors.white70,
                       fontWeight: FontWeight.bold,
-                      fontSize: 13,
+                      fontSize: AppTypography.sizeBodyCompact,
                     ),
                   ),
                   const Spacer(),
@@ -233,7 +234,7 @@ class _CreatePostScreenState extends ConsumerState<CreatePostScreen> {
                           _formatDateTime(_scheduledAt),
                           style: const TextStyle(
                             color: Colors.white,
-                            fontSize: 14,
+                            fontSize: AppTypography.sizeBodySmall,
                           ),
                         ),
                         const Spacer(),

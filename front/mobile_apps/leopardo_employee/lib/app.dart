@@ -50,6 +50,7 @@ import 'package:leopardo_employee/offline_wrapper.dart';
 import 'package:leopardo_core/features/auth/screens/two_factor_challenge_screen.dart';
 
 import 'package:leopardo_employee/features/home/screens/employee_main_shell.dart';
+import 'package:leopardo_core/core/theme/app_typography.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
   final authListenable = ValueNotifier<AuthState>(ref.read(authProvider));
@@ -81,7 +82,7 @@ final routerProvider = Provider<GoRouter>((ref) {
               Text(
                 context.l10n.errorUnexpected,
                 style: const TextStyle(
-                  fontSize: 18,
+                  fontSize: AppTypography.sizeSubtitle,
                   fontWeight: FontWeight.w600,
                 ),
               ),

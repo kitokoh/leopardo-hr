@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:leopardo_core/core/theme/app_colors.dart';
+import 'package:leopardo_core/core/theme/app_typography.dart';
 
 /// Thème de l'application grand public Leopardo (`leopardo_public`).
 ///
@@ -200,7 +201,9 @@ class PublicTheme {
           minimumSize: const Size(0, 48),
           padding: const EdgeInsets.symmetric(horizontal: 20),
           shape: roundedXl,
-          textStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
+          textStyle: const TextStyle(
+              fontWeight: FontWeight.w700,
+              fontSize: AppTypography.sizeBodySmall),
         ),
       ),
 
@@ -211,7 +214,9 @@ class PublicTheme {
           elevation: 0,
           minimumSize: const Size(0, 48),
           shape: roundedXl,
-          textStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
+          textStyle: const TextStyle(
+              fontWeight: FontWeight.w700,
+              fontSize: AppTypography.sizeBodySmall),
         ),
       ),
 
@@ -221,14 +226,18 @@ class PublicTheme {
           minimumSize: const Size(0, 48),
           side: BorderSide(color: scheme.outline),
           shape: roundedXl,
-          textStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
+          textStyle: const TextStyle(
+              fontWeight: FontWeight.w700,
+              fontSize: AppTypography.sizeBodySmall),
         ),
       ),
 
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
           foregroundColor: isDark ? emerald400 : emerald700,
-          textStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
+          textStyle: const TextStyle(
+              fontWeight: FontWeight.w700,
+              fontSize: AppTypography.sizeBodySmall),
         ),
       ),
 
@@ -277,7 +286,7 @@ class PublicTheme {
         elevation: 0,
         labelTextStyle: WidgetStateProperty.resolveWith(
           (states) => TextStyle(
-            fontSize: 12,
+            fontSize: AppTypography.sizeCaptionLarge,
             fontWeight: states.contains(WidgetState.selected)
                 ? FontWeight.w700
                 : FontWeight.w500,

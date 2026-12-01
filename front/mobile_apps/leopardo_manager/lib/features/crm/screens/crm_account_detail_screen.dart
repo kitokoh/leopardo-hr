@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:leopardo_core/core/widgets/mobile_surface.dart';
 import 'package:leopardo_core/l10n/l10n.dart';
 import 'package:leopardo_manager/features/crm/providers/crm_providers.dart';
+import 'package:leopardo_core/core/theme/app_typography.dart';
 
 /// Détail d'un compte CRM : contacts, activités (timeline), tâches —
 /// issue #5730. Même API/Policies que le web.
@@ -60,7 +61,7 @@ class CrmAccountDetailScreen extends ConsumerWidget {
                               contact.email!,
                               style: const TextStyle(
                                 color: MobileSurface.muted,
-                                fontSize: 12,
+                                fontSize: AppTypography.sizeCaptionLarge,
                               ),
                             )
                           : null,
@@ -92,7 +93,7 @@ class CrmAccountDetailScreen extends ConsumerWidget {
                         '${l10n.crmStatus}: ${task.status}',
                         style: const TextStyle(
                           color: MobileSurface.muted,
-                          fontSize: 12,
+                          fontSize: AppTypography.sizeCaptionLarge,
                         ),
                       ),
                       onTap: task.status == 'done'
@@ -122,7 +123,7 @@ class CrmAccountDetailScreen extends ConsumerWidget {
                         activity.happenedAt,
                         style: const TextStyle(
                           color: MobileSurface.muted,
-                          fontSize: 12,
+                          fontSize: AppTypography.sizeCaptionLarge,
                         ),
                       ),
                     ),
@@ -166,7 +167,7 @@ class _SectionTitle extends StatelessWidget {
         style: const TextStyle(
           color: MobileSurface.text,
           fontWeight: FontWeight.w700,
-          fontSize: 15,
+          fontSize: AppTypography.sizeBodyMedium,
         ),
       ),
     );
@@ -184,7 +185,9 @@ class _MutedLine extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 12),
       child: Text(
         text,
-        style: const TextStyle(color: MobileSurface.muted, fontSize: 13),
+        style: const TextStyle(
+            color: MobileSurface.muted,
+            fontSize: AppTypography.sizeBodyCompact),
       ),
     );
   }

@@ -76,7 +76,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       'L',
                       style: TextStyle(
                         fontWeight: FontWeight.w800,
-                        fontSize: 26,
+                        fontSize: AppTypography.sizeHeadlineLarge,
                         color: Colors.white,
                       ),
                     ),

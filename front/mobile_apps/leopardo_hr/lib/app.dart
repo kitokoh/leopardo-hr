@@ -49,6 +49,7 @@ import 'package:leopardo_core/features/tasks/screens/task_list_screen.dart';
 import 'package:leopardo_core/features/attendance_geo/screens/attendance_geo_dashboard_screen.dart';
 import 'package:leopardo_core/features/attendance_geo/screens/pending_sessions_screen.dart';
 import 'package:leopardo_core/l10n/l10n.dart';
+import 'package:leopardo_core/core/theme/app_typography.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
   final authListenable = ValueNotifier<AuthState>(ref.read(authProvider));
@@ -80,7 +81,7 @@ final routerProvider = Provider<GoRouter>((ref) {
               Text(
                 context.l10n.errorUnexpected,
                 style: const TextStyle(
-                  fontSize: 18,
+                  fontSize: AppTypography.sizeSubtitle,
                   fontWeight: FontWeight.w600,
                 ),
               ),

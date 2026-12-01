@@ -39,7 +39,8 @@ class BusinessHoursCard extends StatelessWidget {
       children: [
         Text(
           strings.t('businessHours'),
-          style: AppTypography.title.copyWith(fontSize: 15),
+          style: AppTypography.title
+              .copyWith(fontSize: AppTypography.sizeBodyMedium),
         ),
         const SizedBox(height: 8),
         Container(
