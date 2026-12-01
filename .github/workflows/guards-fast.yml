@@ -53,6 +53,9 @@ on:
       - "front/web/tailwind.config.ts"
       - "front/admin-dashboard/tailwind.config.js"
       - "dev-hub/tools/check-design-token-sync.*"
+      # --- gtm-consistency-guard ---
+      - "docs/GOTO_MARKET/**"
+      - "dev-hub/tools/check-gtm-consistency.sh"
       # --- docs-hygiene-guard ---
       - "docs/**"
       - "dev-hub/tools/check-docs-hygiene.sh"
@@ -201,6 +204,7 @@ jobs:
       naming: ${{ steps.filter.outputs.naming }}
       design_tokens: ${{ steps.filter.outputs.design_tokens }}
       docs: ${{ steps.filter.outputs.docs }}
+      gtm: ${{ steps.filter.outputs.gtm }}
       front_parity: ${{ steps.filter.outputs.front_parity }}
       horizontal: ${{ steps.filter.outputs.horizontal }}
       migrations: ${{ steps.filter.outputs.migrations }}
@@ -253,6 +257,9 @@ jobs:
               - "front/admin-dashboard/tailwind.config.js"
               - "dev-hub/tools/check-design-token-sync.*"
               - ".github/workflows/guards-fast.yml"
+            gtm:
+              - "docs/GOTO_MARKET/**"
+              - "dev-hub/tools/check-gtm-consistency.sh"
             docs:
               - "docs/**"
               - "dev-hub/tools/check-docs-hygiene.sh"
@@ -402,6 +409,24 @@ jobs:
   # ---------------------------------------------------------------------------
   # 3/10 — Propreté documentaire (ex docs-hygiene-guard.yml)
   # ---------------------------------------------------------------------------
+  gtm-consistency:
+    name: Coherence GTM vs ADR-GTM-001 — issue #10105
+    needs: changes
+    if: github.event_name == 'workflow_dispatch' || needs.changes.outputs.gtm == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          lfs: false
+          fetch-depth: 1
+      - name: "Auto-test de la garde (5 cas : signale / silencieux)"
+        shell: bash
+        run: bash dev-hub/tools/check-gtm-consistency.sh --self-test
+      - name: Coherence des documents GTM avec ADR-GTM-001
+        shell: bash
+        run: bash dev-hub/tools/check-gtm-consistency.sh
+
   docs-hygiene:
     name: Proprete documentaire (ADR + docs/) — issue #9772
     needs: changes

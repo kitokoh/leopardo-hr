@@ -47,4 +47,38 @@ class StoreMarketingLeadRequest extends FormRequest
             'captured_at' => ['sometimes', 'nullable', 'date'],
         ];
     }
+
+    /**
+     * #10102 — `validated()` ne rend QUE les clés qui portent une règle.
+     *
+     * Depuis #10066, `payload` a des sous-règles (`payload.employees`,
+     * `payload.role`…) pour que le score ne soit jamais calculé sur une
+     * valeur hors barème. Effet de bord : Laravel remplace `payload` par le
+     * sous-ensemble validé, donc `name`, `phone`, `amount_bracket`,
+     * `message` et `consent` — les champs métier du formulaire « prendre des
+     * parts » (#8440) — étaient **silencieusement supprimés** avant d'être
+     * persistés. Le lead arrivait en base amputé de tout son contenu.
+     *
+     * On garde les sous-règles (elles rejettent bien une valeur hors barème)
+     * mais on restitue le payload BRUT : la validation sert à refuser, pas à
+     * filtrer la donnée métier.
+     *
+     * @return array<string, mixed>
+     */
+    public function validated($key = null, $default = null): mixed
+    {
+        /** @var array<string, mixed> $validated */
+        $validated = parent::validated();
+
+        if ($this->has('payload')) {
+            // `input()` rend `mixed` : on ne peut pas se fier au type déclaré
+            // par la PHPDoc de `validated()`, qui ne décrit que le cas
+            // nominal. Un `payload` scalaire (formulaire malformé) doit
+            // rester `null` plutôt que d'être persisté tel quel.
+            $raw = $this->input('payload');
+            $validated['payload'] = is_array($raw) ? $raw : null;
+        }
+
+        return $validated;
+    }
 }
