@@ -9,6 +9,7 @@ import {
   type KdsTicketStatus,
 } from '@/lib/kds-queue';
 import { drainQueue, fetchKitchenTickets } from '@/lib/kds-sync';
+import { getUiCopy } from '@/lib/ui-copy';
 
 /**
  * Leopardo Edge — Kitchen Display System (#8448).
@@ -47,13 +48,6 @@ function browserStorage(): KdsStorage {
   };
 }
 
-const STATUS_LABEL: Record<KdsTicketStatus, string> = {
-  received: 'Reçu',
-  in_preparation: 'En préparation',
-  ready: 'Prêt',
-  served: 'Servi',
-};
-
 const STATUS_STYLE: Record<KdsTicketStatus, string> = {
   received: 'border-slate-600 bg-slate-800',
   in_preparation: 'border-amber-500/60 bg-amber-950/40',
@@ -62,6 +56,17 @@ const STATUS_STYLE: Record<KdsTicketStatus, string> = {
 };
 
 export default function KitchenPage() {
+  // #10098 : copie d'interface localisée (fr/en/tr/ar), détectée depuis
+  // navigator.language avec repli fr — même mécanisme que la page d'accueil.
+  const t = getUiCopy();
+
+  const STATUS_LABEL: Record<KdsTicketStatus, string> = {
+    received: t.kdsStatusReceived,
+    in_preparation: t.kdsStatusInPreparation,
+    ready: t.kdsStatusReady,
+    served: t.kdsStatusServed,
+  };
+
   const queueRef = useRef<KdsQueue | null>(null);
   const [tickets, setTickets] = useState<KdsTicket[]>([]);
   const [pendingCount, setPendingCount] = useState(0);
@@ -161,7 +166,7 @@ export default function KitchenPage() {
     if (next === null) {
       // Geste refusé (transition qui reculerait) : on le dit, on ne fait pas
       // semblant d'avoir réussi.
-      setNotice('Ce ticket a déjà avancé — action ignorée.');
+      setNotice(t.kdsStaleAction);
       return;
     }
 
@@ -193,10 +198,9 @@ export default function KitchenPage() {
     return (
       <div className="min-h-screen bg-slate-900 flex items-center justify-center p-6">
         <div className="bg-slate-800 border border-slate-700 rounded-xl p-6 max-w-md text-center">
-          <h1 className="text-white font-semibold text-lg mb-2">Cuisine — Leopardo Edge</h1>
+          <h1 className="text-white font-semibold text-lg mb-2">{t.kdsMissingBranchTitle}</h1>
           <p className="text-slate-400 text-sm">
-            Ouvrez cet écran avec <code className="text-slate-300">?branch_id=&lt;id&gt;</code> pour
-            choisir la succursale.
+            {t.kdsMissingBranchHint('?branch_id=<id>')}
           </p>
         </div>
       </div>
@@ -210,20 +214,20 @@ export default function KitchenPage() {
           <div className="w-8 h-8 bg-indigo-500 rounded-lg flex items-center justify-center font-bold text-sm">
             L
           </div>
-          <span className="text-white font-semibold text-lg">Cuisine</span>
-          <span className="text-slate-500 text-sm">· branche {branchId}</span>
+          <span className="text-white font-semibold text-lg">{t.kdsHeaderLabel}</span>
+          <span className="text-slate-500 text-sm">{t.kdsBranch(branchId)}</span>
         </div>
         <div className="flex items-center gap-4">
           {pendingCount > 0 && (
             <span className="text-amber-300 text-sm">
-              {pendingCount} geste{pendingCount > 1 ? 's' : ''} en attente
+              {t.kdsPendingGestures(pendingCount)}
             </span>
           )}
           <div className="flex items-center gap-2">
             <span
               className={`w-2.5 h-2.5 rounded-full ${online ? 'bg-green-500' : 'bg-amber-500'} animate-pulse`}
             />
-            <span className="text-slate-300 text-sm">{online ? 'En ligne' : 'Hors ligne'}</span>
+            <span className="text-slate-300 text-sm">{online ? t.kdsOnline : t.kdsOffline}</span>
           </div>
         </div>
       </header>
@@ -236,7 +240,7 @@ export default function KitchenPage() {
 
       {!online && (
         <div className="bg-slate-800 border-b border-yellow-600/40 px-6 py-2 text-yellow-300 text-sm">
-          Réseau indisponible — la cuisine continue, les gestes seront synchronisés au retour.
+          {t.kdsOfflineNotice}
         </div>
       )}
 
@@ -248,7 +252,7 @@ export default function KitchenPage() {
             </h2>
             <div className="flex-1 space-y-3 overflow-y-auto">
               {columns[status].length === 0 && (
-                <p className="text-slate-600 text-sm px-1">Aucun ticket.</p>
+                <p className="text-slate-600 text-sm px-1">{t.kdsEmptyColumn}</p>
               )}
               {columns[status].map((ticket) => (
                 <article
@@ -278,7 +282,7 @@ export default function KitchenPage() {
                         onClick={() => act(ticket.orderId, 'start')}
                         className="flex-1 bg-amber-600 hover:bg-amber-500 text-white text-sm font-medium py-2 rounded-lg"
                       >
-                        Commencer
+                        {t.kdsActionStart}
                       </button>
                     )}
                     {ticket.status === 'in_preparation' && (
@@ -286,7 +290,7 @@ export default function KitchenPage() {
                         onClick={() => act(ticket.orderId, 'ready')}
                         className="flex-1 bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-medium py-2 rounded-lg"
                       >
-                        Prêt
+                        {t.kdsActionReady}
                       </button>
                     )}
                     {ticket.status === 'ready' && (
@@ -294,7 +298,7 @@ export default function KitchenPage() {
                         onClick={() => act(ticket.orderId, 'serve')}
                         className="flex-1 bg-slate-600 hover:bg-slate-500 text-white text-sm font-medium py-2 rounded-lg"
                       >
-                        Servi
+                        {t.kdsActionServe}
                       </button>
                     )}
                   </div>
