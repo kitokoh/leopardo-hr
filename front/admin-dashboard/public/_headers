@@ -44,7 +44,9 @@
 #    injected at build time (#7695).
 #  - img-src: OpenStreetMap tile servers (Leaflet fleet map,
 #    src/views/fleet/FleetView.vue) — les avatars sont locaux depuis #8000.
-#  - style-src/font-src: Google Fonts (Inter, loaded via <link> in
+#  - style-src/font-src: plus d'origine tierce depuis #10086 — Inter est
+#    auto-hébergée (public/fonts/), servie depuis 'self'. Ancien commentaire :
+#    Google Fonts (Inter, loaded via <link> in
 #    index.html).
 /*
   X-Content-Type-Options: nosniff

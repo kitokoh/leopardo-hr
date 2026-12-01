@@ -40,8 +40,13 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-inter), "Aptos", "Segoe UI Variable", "Segoe UI", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
-  --font-jetbrains-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  /* Pile mono SYSTÈME, et le nom le dit (#10085). L'ancien token
+     `--font-jetbrains-mono` ne contenait pas JetBrains Mono — aucun fichier de
+     cette police n'existe dans le dépôt — alors que `brand-tokens.ts` la
+     déclarait et qu'un test vérifiait la chaîne. Un token qui ment coûte plus
+     cher qu'un token absent : il fait croire que la police est servie. */
+  --font-mono: var(--font-mono-system), ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-mono-system: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
   /* Domaines Leopardo RH */
   --color-rh: #10b981;

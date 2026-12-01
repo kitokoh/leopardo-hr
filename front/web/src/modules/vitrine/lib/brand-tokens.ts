@@ -118,9 +118,18 @@ export const BRAND_TYPOGRAPHY = {
     letterSpacing: '0.22em',
     transform: 'uppercase' as const,
   },
-  /** Code et données — JetBrains Mono. */
+  /**
+   * Code et données — pile mono SYSTÈME (#10085).
+   *
+   * Ce token déclarait `JetBrains Mono, monospace` alors qu'aucun fichier
+   * JetBrains Mono n'est livré : le navigateur retombait toujours sur la pile
+   * système. Le token décrit désormais ce qui est réellement rendu. Charger un
+   * sous-ensemble JetBrains Mono (~35 kB WOFF2, dans le budget 150 kB de
+   * `front/web/budget.json`) reste possible — mais ce sera une décision, avec
+   * le fichier dans le dépôt, pas une chaîne de caractères.
+   */
   mono: {
-    family: 'JetBrains Mono, monospace',
+    family: 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace',
     weight: 400,
   },
 } as const;

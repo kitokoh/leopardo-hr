@@ -2,16 +2,33 @@ import 'package:material_ui/material_ui.dart';
 
 /// APV Design v3 — Typographie Leopardo.
 ///
-/// Regles :
-///  - Police : Inter (alignee sur le web via Fonts.bunny/Google Fonts).
-///  - 2 tailles principales : body (16) et title (20/24).
-///  - 2 poids : regular (400) et bold (600).
-///  - Les valeurs sont exposees via [AppTypography.build] pour les
+/// ## Contrat de police (ADR-0038, issues #10082 / #10084)
+///
+/// **Un seul point de déclaration pour tout le mobile : ce package.**
+/// `leopardo_core/pubspec.yaml` déclare la famille `Inter` (variable + italique)
+/// et c'est la SEULE déclaration du dépôt. Les 21 applications Flutter en
+/// héritent par leur dépendance `leopardo_core` — aucune ne doit redéclarer
+/// `fonts:` ni embarquer de `.ttf` (c'était 10,2 Mo de doublons, #10082).
+///
+/// ## Pourquoi le préfixe `packages/leopardo_core/`
+///
+/// Flutter enregistre une police déclarée dans un package sous le nom
+/// `packages/<package>/<famille>`. Le nom nu `Inter` ne résout donc PAS depuis
+/// une application dépendante : elle retombait silencieusement sur Roboto.
+/// C'était le « contrat implicite » relevé par l'audit (#10084). Le préfixe
+/// rend la résolution explicite et fonctionne aussi DANS ce package.
+///
+/// ## Règles
+///  - Police : Inter, une seule famille pour tout le mobile.
+///  - Échelle fermée : 12, 14, 16, 20, 28 (voir les constantes ci-dessous).
+///  - 2 poids : regular (400) et semibold (600).
+///  - Les valeurs sont exposées via [AppTypography.buildTextTheme] pour les
 ///    injecter dans le [ThemeData].
 class AppTypography {
   AppTypography._();
 
-  static const String fontFamily = 'Inter';
+  /// Famille réellement enregistrée par Flutter pour une police de package.
+  static const String fontFamily = 'packages/leopardo_core/Inter';
 
   static const TextStyle display = TextStyle(
     fontFamily: fontFamily,

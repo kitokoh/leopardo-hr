@@ -1,3 +1,25 @@
+## 2026-12-01 — Doctrine typographique opposable (#10082..#10094)
+
+**Surface** : `front/mobile_apps/leopardo_core/lib/core/theme/app_typography.dart` (famille `packages/leopardo_core/Inter`), `leopardo_core/pubspec.yaml` (double bundling retiré), 6 `pubspec.yaml` d'apps (déclarations de police redondantes supprimées), 11 écrans Dart (17 `fontSize:` littéraux remplacés par l'échelle), `front/admin-dashboard/src/style.css` + `index.html` (Inter auto-hébergée), `front/zkteco-kiosk/index.html` (Inter réellement chargée), `front/web-offline/src/app/globals.css` (Inter auto-hébergée), `front/web/src/app/globals.css` (token mono honnête), `dev-hub/tools/check-typography.py` (nouvelle garde), `docs/architecture/adr/0038-doctrine-typographique.md`.
+
+**Pourquoi c'est un scénario de test** — la doctrine typographique n'était jusqu'ici qu'une convention : rien ne rendait son contournement coûteux. Trois surfaces web déclaraient une police qu'elles ne servaient pas, et le mobile portait 10,2 Mo de doublons. Sans scénario, la prochaine app réintroduit sa variante.
+
+| Scénario | Ce qui serait cassé sans lui |
+|---|---|
+| une app Flutter dépendant de `leopardo_core` rend du texte en Inter, pas en Roboto | la famille était déclarée `Inter` alors que Flutter enregistre une police de package sous `packages/<pkg>/<famille>` : le nom nu ne résout pas, et 16 apps retombaient silencieusement sur Roboto |
+| `leopardo_core` n'embarque les TTF qu'une fois dans l'APK | `assets/fonts/` figurait à la fois dans `assets:` et `fonts:` : chaque TTF partait deux fois |
+| l'admin-dashboard sert Inter depuis sa propre origine, sans appel à Google Fonts | le `<link>` runtime transférait l'IP du visiteur à Google (RGPD) et contredisait la CSP self-host du web Next.js |
+| le kiosque ZKTeco affiche Inter sur une tablette Android | la police était déclarée sans `@font-face` : le rendu réel était Roboto sur une surface physique en contact avec les employés |
+| la PWA web-offline garde Inter hors ligne | la pile système remplaçait la police de marque, précisément sur la surface où le self-host est le plus utile |
+| `check-typography.py` échoue sur un `fontSize:` littéral ajouté hors de `app_typography.dart` | l'échelle déclarait 6 tailles, le code en portait 22 : sans garde, la dérive reprend au premier contributeur |
+| `check-typography.py` échoue sur un `font-family` hors des fichiers de tokens | une surface peut redéclarer sa police dans un composant, comme `App.vue` le faisait |
+| `check-typography.py` échoue sur un `@font-face` pointant un fichier absent | une police déclarée mais non servie est indiscernable d'une police servie, à la lecture du CSS |
+| le PDF arabe embarque Almarai (test existant, préservé) | la règle RTL repose sur l'embedding binaire, pas sur un `font-family` dans le HTML |
+
+**Couverture exécutée** — `check-typography.py --self-test` → détections et faux positifs OK ; `check-typography.py` sur le dépôt → baseline respectée ; `dart format --language-version 3.3 --set-exit-if-changed` sur les 15 fichiers Dart touchés → 0 changement ; `tsc --noEmit` sur `theme.ts` → OK ; `next build` de `web-offline` → `out/fonts/inter-latin-var.woff2` présent ; kiosque → 40 tests verts + Chromium `document.fonts.check('16px Inter') === true` ; admin → CSP générée `font-src 'self' data:`.
+
+**Non couvert** — `flutter analyze` et `flutter test` ne tournent pas dans le sandbox de rédaction (Flutter absent) : la mesure est le run CI `Analyze leopardo_*`. Les 340 `fontSize:` littéraux restants sont figés par la baseline (ratchet) et se résorbent par lots, pas d'un coup.
+
 ## 2026-11-29 — Production sur commande (BC-42) et les trois parcours de livraison (#10050..#10060)
 
 **Surface** : 19 routes `api/v1/production/*` + 2 routes publiques `api/v1/public/production/{slug}/order-requests[/{reference}]` ; 4 routes `api/v1/trade/orders/{order}/shipments`, `api/v1/trade/shipments/{shipment}[/transition]` ; `POST /api/v1/public/restaurants/{slug}/orders` (champ `delivery_address`). Migrations tenant `2026_11_29_000100_10051` (10 tables `production_*`), `2026_11_29_000200_10056` (adresse de livraison sur la demande), `2026_11_29_000300_10060` (adresse sur `restaurant_orders`).

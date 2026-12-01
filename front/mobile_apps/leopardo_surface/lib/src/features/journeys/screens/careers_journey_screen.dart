@@ -274,7 +274,8 @@ class _CareersJourneyScreenState extends ConsumerState<CareersJourneyScreen> {
                 leading: const Icon(Icons.business_outlined, size: 20),
                 title: Text(
                   company.name,
-                  style: AppTypography.title.copyWith(fontSize: 14),
+                  style: AppTypography.title
+                      .copyWith(fontSize: AppTypography.bodySmall.fontSize),
                 ),
                 subtitle: company.country == null
                     ? null
@@ -330,7 +331,8 @@ class _CareersJourneyScreenState extends ConsumerState<CareersJourneyScreen> {
       child: ListTile(
         title: Text(
           job.title,
-          style: AppTypography.title.copyWith(fontSize: 14),
+          style: AppTypography.title
+              .copyWith(fontSize: AppTypography.bodySmall.fontSize),
         ),
         subtitle: Column(
           crossAxisAlignment: CrossAxisAlignment.start,

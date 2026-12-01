@@ -111,6 +111,15 @@ on:
       - "api/.env.example"
       - "api/config/**"
       - "dev-hub/tools/check-env-example-parity.py"
+      # --- typography-guard (#10093) ---
+      - "front/mobile_apps/**"
+      - "front/web/src/app/globals.css"
+      - "front/web/src/modules/vitrine/lib/brand-tokens*"
+      - "front/admin-dashboard/**"
+      - "front/zkteco-kiosk/**"
+      - "front/web-offline/**"
+      - "dev-hub/tools/check-typography.py"
+      - "dev-hub/governance/typography-baseline.json"
       # --- le workflow lui-même ---
       - ".github/workflows/guards-fast.yml"
   push:
@@ -151,6 +160,9 @@ on:
       - "api/.env.example"
       - "api/config/**"
       - "dev-hub/tools/check-env-example-parity.py"
+      - "front/mobile_apps/**"
+      - "dev-hub/tools/check-typography.py"
+      - "dev-hub/governance/typography-baseline.json"
       - ".github/workflows/guards-fast.yml"
   workflow_dispatch:
     inputs:
@@ -205,6 +217,7 @@ jobs:
       docs_budget: ${{ steps.filter.outputs.docs_budget }}
       codeowners: ${{ steps.filter.outputs.codeowners }}
       env_parity: ${{ steps.filter.outputs.env_parity }}
+      typography: ${{ steps.filter.outputs.typography }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -328,6 +341,16 @@ jobs:
               - "api/.env.example"
               - "api/config/**"
               - "dev-hub/tools/check-env-example-parity.py"
+              - ".github/workflows/guards-fast.yml"
+            typography:
+              - "front/mobile_apps/**"
+              - "front/web/src/app/globals.css"
+              - "front/web/src/modules/vitrine/lib/brand-tokens*"
+              - "front/admin-dashboard/**"
+              - "front/zkteco-kiosk/**"
+              - "front/web-offline/**"
+              - "dev-hub/tools/check-typography.py"
+              - "dev-hub/governance/typography-baseline.json"
               - ".github/workflows/guards-fast.yml"
 
   # ---------------------------------------------------------------------------
@@ -894,3 +917,43 @@ jobs:
       - name: Vérifier la couverture CODEOWNERS
         shell: bash
         run: python3 dev-hub/tools/check-codeowners-coverage.py
+
+  # ---------------------------------------------------------------------------
+  # 19/19 — Doctrine typographique (#10093, ADR-0038)
+  #
+  # L'audit typographique a mesuré 368 `fontSize:` littéraux sur 22 valeurs pour
+  # une échelle de 6, un token `--font-jetbrains-mono` qui ne contenait pas
+  # JetBrains Mono (protégé par un test qui vérifiait la chaîne), et trois
+  # surfaces web servant une police qu'elles ne chargeaient pas.
+  #
+  # Le point commun : respecter la doctrine était facultatif, la contourner
+  # était gratuit. Cette garde inverse ce rapport. Elle est un RATCHET : la
+  # dette existante est figée dans dev-hub/governance/typography-baseline.json
+  # et ne peut que descendre — on ne bloque pas la livraison sur 368
+  # occurrences, on l'empêche de grossir.
+  # ---------------------------------------------------------------------------
+  typography:
+    name: Doctrine typographique (ADR-0038)
+    needs: changes
+    if: github.event_name == 'workflow_dispatch' || needs.changes.outputs.typography == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          lfs: false
+      - name: Setup Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: "3.12"
+      - name: Auto-test de la garde (une garde cassée ne doit pas passer pour un vert)
+        shell: bash
+        run: python3 dev-hub/tools/check-typography.py --self-test
+      - name: Vérifier la doctrine typographique
+        shell: bash
+        run: python3 dev-hub/tools/check-typography.py
+      - name: Rappel du traitement de la dette
+        if: failure()
+        shell: bash
+        run: |
+          echo "::notice::Règles et options : docs/architecture/adr/0038-doctrine-typographique.md. Échelle fermée : 12, 14, 16, 20, 28. Un fichier qui retire des littéraux doit resserrer dev-hub/governance/typography-baseline.json (--update)."

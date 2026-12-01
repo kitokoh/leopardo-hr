@@ -77,7 +77,9 @@ html {
 }
 
 body {
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  /* #10093 — la famille n'est plus écrite ici : elle vient du @font-face de
+     src/style.css (une seule déclaration de police pour l'admin). Un composant
+     qui redéclare `font-family` crée une seconde source de vérité. */
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }

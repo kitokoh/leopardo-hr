@@ -11,6 +11,31 @@ qui exigent pour chaque `leopardo_*` un `applicationId` Android natif, un bundle
 id iOS, une entree dans deux registres et trois matrices CI. Un projet Expo n'a
 rien de cela — il echouerait donc a raison.
 
+## Contrat de police (ADR-0038)
+
+**Une seule déclaration de police pour tout le mobile : `leopardo_core`.**
+
+`leopardo_core/pubspec.yaml` déclare la famille `Inter` (variable + italique) et
+c'est la **seule** déclaration du dépôt. Les 21 applications Flutter en héritent
+par leur dépendance `leopardo_core`.
+
+Règles opposables :
+
+1. **Aucune app ne redéclare `fonts:`.** Une app qui a besoin d'Inter ajoute
+   `leopardo_core` en dépendance, rien d'autre.
+2. **Aucun `.ttf` hors de `leopardo_core/assets/fonts/`.** Six apps embarquaient
+   chacune les mêmes deux fichiers (md5 identiques) : 10,2 Mo de doublons
+   supprimés en #10082.
+3. **`assets/fonts/` n'est pas listé dans `assets:`.** Les TTF sont déjà
+   embarqués par le bloc `fonts:` ; les lister aux deux endroits les embarquait
+   deux fois dans l'APK (#10083).
+4. **Le nom de famille est `packages/leopardo_core/Inter`.** Flutter enregistre
+   une police de package sous ce préfixe ; le nom nu `Inter` ne résout pas
+   depuis une app dépendante et retombait silencieusement sur Roboto (#10084).
+   Utiliser `AppTypography.fontFamily`, jamais une chaîne littérale.
+5. **L'échelle est fermée** : 12, 14, 16, 20, 28. Un `fontSize:` littéral hors
+   de ces valeurs est refusé par `dev-hub/tools/check-typography.py`.
+
 ## Doctrine « app non-Flutter »
 
 1. Une app Expo vit sous `front/mobile_expo/<nom>/` et n'est **pas** ajoutee a

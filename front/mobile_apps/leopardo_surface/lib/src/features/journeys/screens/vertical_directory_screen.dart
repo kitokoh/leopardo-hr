@@ -219,7 +219,8 @@ class _VerticalDirectoryScreenState
       child: ListTile(
         title: Text(
           entry.name,
-          style: AppTypography.title.copyWith(fontSize: 14),
+          style: AppTypography.title
+              .copyWith(fontSize: AppTypography.bodySmall.fontSize),
         ),
         subtitle: Column(
           crossAxisAlignment: CrossAxisAlignment.start,

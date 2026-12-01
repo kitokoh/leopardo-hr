@@ -133,3 +133,10 @@ api/phpstan.ci.neon
 
 # Dump Redis genere au demarrage du service (jamais committe)
 api/dump.rdb
+
+# Core dumps d'un processus plante (jamais committes — un `tsc --noEmit` tue
+# par OOM a laisse un ELF de 87 Mo dans front/web/, #10061)
+core
+core.[0-9]*
+*.core
+vgcore.*
