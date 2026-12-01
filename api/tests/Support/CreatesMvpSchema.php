@@ -46,6 +46,7 @@ trait CreatesMvpSchema
                 $this->createVerticalParityTables();
                 $this->ensurePasRateRangeConstraint();
                 $this->ensurePlatformPublicTables();
+                $this->ensureMarketingLeadQualificationColumns();
                 $this->markMvpFixtureReady($preBuildTables);
             } else {
                 // Isolation : purge les lignes laissées par le test précédent
@@ -64,6 +65,9 @@ trait CreatesMvpSchema
                 // #9741 — même raison : une base marquée prête avant l'ajout
                 // de `failed_jobs` / `platform_support_tickets` ne les a pas.
                 $this->ensurePlatformPublicTables();
+                // #10102 — même raison : une base marquée prête avant #10066
+                // n'a pas les colonnes de qualification des leads.
+                $this->ensureMarketingLeadQualificationColumns();
             }
 
             return;
@@ -1161,6 +1165,17 @@ trait CreatesMvpSchema
             $table->boolean('crm_forwarded')->default(false);
             $table->boolean('email_forwarded')->default(false);
             $table->timestampTz('captured_at')->nullable();
+            // #10066 — colonnes de qualification des leads. La fixture doit
+            // refleter le schema REEL : sans elles, tout test qui passe par
+            // `CreatesMvpSchema` (et non par la migration) echouait en
+            // `SQLSTATE[42703] column "qualification_score" does not exist`
+            // — 13 rouges sur main, sans rapport avec le code teste.
+            // Types identiques a
+            // `database/migrations/public/2026_12_01_000100_10066_...`.
+            $table->unsignedSmallInteger('qualification_score')->nullable();
+            $table->uuid('owner_id')->nullable();
+            $table->string('disqualified_reason', 40)->nullable();
+            $table->timestampTz('sla_due_at')->nullable();
             $table->timestamps();
 
             $table->index(['type']);
@@ -1581,6 +1596,59 @@ trait CreatesMvpSchema
         if (! Schema::hasColumn($table, 'resume_text_extracted_at')) {
             Schema::table($table, function (Blueprint $blueprint): void {
                 $blueprint->timestampTz('resume_text_extracted_at')->nullable();
+            });
+        }
+    }
+
+    /**
+     * #10102 — colonnes de qualification des leads (#10066) sur
+     * `public.marketing_leads`.
+     *
+     * Même contrat que `ensureApplicantResumeTextColumns()` (#9461) et
+     * `ensurePlatformPublicTables()` (#9741) : la fixture est construite UNE
+     * fois par base puis mise en cache (`__mvp_fixture_ready`, #6928), donc
+     * une base marquée prête AVANT #10066 n'a jamais les quatre colonnes
+     * ajoutées par
+     * `database/migrations/public/2026_12_01_000100_10066_...`.
+     *
+     * Sans cette garde, 13 tests rouges sur main en
+     * `SQLSTATE[42703] column "qualification_score" does not exist` — un
+     * rouge sans rapport avec le code testé, qui ne disparaissait qu'en
+     * recréant la base de test à la main.
+     *
+     * Les types sont ceux de la migration : `unsignedSmallInteger` nullable
+     * (NULL = jamais évalué, plus honnête qu'un 0 qui se lirait « mauvais
+     * lead »), `uuid` nullable (un lead d'acquisition n'appartient à aucun
+     * tenant, donc pas de FK), `string(40)` nullable (motif whitelisté) et
+     * `timestampTz` nullable (échéance de premier contact).
+     */
+    private function ensureMarketingLeadQualificationColumns(): void
+    {
+        // `public.` explicite : le search_path de session est
+        // `shared_tenants,public`, donc un nom non qualifié résoudrait vers
+        // `shared_tenants.marketing_leads` (inexistante) et la garde
+        // sortirait sans rien faire — exactement le piège documenté par
+        // `workerPublicSchemaReady()` (#9399).
+        $table = DB::getDriverName() === 'pgsql' ? 'public.marketing_leads' : 'marketing_leads';
+
+        if (! Schema::hasTable($table)) {
+            return;
+        }
+
+        $columns = [
+            'qualification_score' => fn (Blueprint $blueprint) => $blueprint->unsignedSmallInteger('qualification_score')->nullable(),
+            'owner_id' => fn (Blueprint $blueprint) => $blueprint->uuid('owner_id')->nullable(),
+            'disqualified_reason' => fn (Blueprint $blueprint) => $blueprint->string('disqualified_reason', 40)->nullable(),
+            'sla_due_at' => fn (Blueprint $blueprint) => $blueprint->timestampTz('sla_due_at')->nullable(),
+        ];
+
+        foreach ($columns as $column => $definition) {
+            if (Schema::hasColumn($table, $column)) {
+                continue;
+            }
+
+            Schema::table($table, function (Blueprint $blueprint) use ($definition): void {
+                $definition($blueprint);
             });
         }
     }
