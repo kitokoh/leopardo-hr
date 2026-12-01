@@ -75,9 +75,14 @@ describe('kit de marque — identité', () => {
     expect(BRAND_GRADIENT.css).toMatch(/^linear-gradient\(/);
   });
 
-  it('déclare Inter pour le display et JetBrains Mono pour le code', () => {
+  it('déclare Inter pour le display et une pile mono système pour le code', () => {
     expect(BRAND_TYPOGRAPHY.display.family).toContain('Inter');
-    expect(BRAND_TYPOGRAPHY.mono.family).toContain('JetBrains Mono');
+    // #10085 — ce test vérifiait `toContain('JetBrains Mono')` alors qu'aucun
+    // fichier JetBrains Mono n'était livré : il certifiait une chaîne de
+    // caractères, pas un comportement. Il vérifie maintenant que la famille
+    // annoncée est bien une pile générique résoluble partout.
+    expect(BRAND_TYPOGRAPHY.mono.family).toMatch(/monospace/);
+    expect(BRAND_TYPOGRAPHY.mono.family).not.toContain('JetBrains Mono');
   });
 });
 

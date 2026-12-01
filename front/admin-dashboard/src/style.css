@@ -1,3 +1,15 @@
+/* #10086 — Inter auto-hébergée. Même famille et même fichier que les autres
+   surfaces web : une seule police de marque, servie depuis notre origine.
+   `font-display: swap` évite le texte invisible pendant le chargement. */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('/fonts/inter-latin-var.woff2') format('woff2-variations'),
+       url('/fonts/inter-latin-var.woff2') format('woff2');
+}
+
 @import 'tailwindcss';
 @import 'leaflet/dist/leaflet.css';
 @config '../tailwind.config.js';

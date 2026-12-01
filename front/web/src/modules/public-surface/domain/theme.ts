@@ -38,9 +38,6 @@ const DENSITY_STEP: Record<Density, string> = {
 /** Rayon par défaut si le profil n'en déclare pas. */
 const DEFAULT_RADIUS = '0.5rem';
 
-/** Police par défaut si le profil n'en déclare pas. */
-const DEFAULT_FONT = 'system-ui, -apple-system, "Segoe UI", sans-serif';
-
 export interface ThemeTokens {
   /** Variables CSS prêtes à poser sur le conteneur racine. */
   cssVariables: Record<string, string>;
@@ -72,7 +69,6 @@ export function buildThemeTokens(
 ): ThemeTokens {
   const theme = profile.theme ?? {};
   const radius = asString(theme.radius) ?? DEFAULT_RADIUS;
-  const fontFamily = asString(theme.font_family) ?? DEFAULT_FONT;
   const density: Density = isDensity(theme.density) ? theme.density : 'comfortable';
 
   return {
@@ -86,7 +82,12 @@ export function buildThemeTokens(
       // implémentations de la même formule finiraient par diverger.
       '--brand-on-primary': palette.on_primary,
       '--brand-radius': radius,
-      '--brand-font': fontFamily,
+      // #10090 — `--brand-font` a été SUPPRIMÉ : il était calculé ici depuis
+      // `theme.font_family` et consommé par AUCUN composant. Le seul contrat de
+      // police par tenant réellement rendu est `--vitrine-font`
+      // (lib/showcase-public-api.ts). Deux mécanismes pour un concept, dont un
+      // mort, c'est deux sources de vérité le jour où quelqu'un branche le
+      // second. La police d'un tenant se règle donc par `--vitrine-font`.
       '--brand-section-gap': DENSITY_STEP[density],
     },
   };
