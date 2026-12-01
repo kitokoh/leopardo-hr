@@ -34,24 +34,80 @@ class TtsExecSecurityTest extends TestCase
 
     public function test_tts_provider_defaults_to_elevenlabs_when_api_key_is_set(): void
     {
-        putenv('AI_TTS_PROVIDER');
-        putenv('ELEVENLABS_API_KEY=test-key');
+        $this->withEnv(['AI_TTS_PROVIDER' => null, 'ELEVENLABS_API_KEY' => 'test-key'], function (): void {
+            $voice = require base_path('config/ai.php');
 
-        $voice = require base_path('config/ai.php');
-
-        $this->assertSame('elevenlabs', $voice['voice']['tts_provider']);
-
-        putenv('ELEVENLABS_API_KEY');
+            $this->assertSame('elevenlabs', $voice['voice']['tts_provider']);
+        });
     }
 
     public function test_tts_provider_defaults_to_edge_tts_without_api_key(): void
     {
-        putenv('AI_TTS_PROVIDER');
-        putenv('ELEVENLABS_API_KEY');
+        $this->withEnv(['AI_TTS_PROVIDER' => null, 'ELEVENLABS_API_KEY' => null], function (): void {
+            $voice = require base_path('config/ai.php');
 
-        $voice = require base_path('config/ai.php');
+            $this->assertSame('edge_tts', $voice['voice']['tts_provider']);
+        });
+    }
 
-        $this->assertSame('edge_tts', $voice['voice']['tts_provider']);
+    /**
+     * #10077 — `putenv()` ne suffit PAS : le helper `env()` de Laravel lit
+     * `$_ENV` / `$_SERVER`, que Dotenv a remplis au boot. Un `putenv()` posé
+     * après le boot est donc invisible pour `env()`, et le test mesurait le
+     * `.env` de la machine au lieu du code : vert en CI (pas de `.env`), rouge
+     * en local (`.env` avec `ELEVENLABS_API_KEY=` vide).
+     *
+     * On écrit donc dans les DEUX sources lues par `env()`, et on restaure
+     * l'état initial dans un `finally` pour ne rien laisser fuir vers les
+     * autres tests. `null` = variable absente.
+     *
+     * @param  array<string, string|null>  $values
+     */
+    private function withEnv(array $values, callable $assertions): void
+    {
+        $previous = [];
+
+        foreach ($values as $key => $value) {
+            $previous[$key] = [
+                'env' => $_ENV[$key] ?? null,
+                'server' => $_SERVER[$key] ?? null,
+                'has_env' => array_key_exists($key, $_ENV),
+                'has_server' => array_key_exists($key, $_SERVER),
+            ];
+
+            if ($value === null) {
+                unset($_ENV[$key], $_SERVER[$key]);
+                putenv($key);
+            } else {
+                $_ENV[$key] = $value;
+                $_SERVER[$key] = $value;
+                putenv("{$key}={$value}");
+            }
+        }
+
+        try {
+            $assertions();
+        } finally {
+            foreach ($previous as $key => $state) {
+                if ($state['has_env']) {
+                    $_ENV[$key] = $state['env'];
+                } else {
+                    unset($_ENV[$key]);
+                }
+
+                if ($state['has_server']) {
+                    $_SERVER[$key] = $state['server'];
+                } else {
+                    unset($_SERVER[$key]);
+                }
+
+                if ($state['env'] === null) {
+                    putenv($key);
+                } else {
+                    putenv("{$key}={$state['env']}");
+                }
+            }
+        }
     }
 
     public function test_edge_tts_fails_closed_when_binary_is_missing(): void
