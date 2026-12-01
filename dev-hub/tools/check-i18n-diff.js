@@ -50,6 +50,9 @@ const watchedPathPrefixes = [
   'front/admin-dashboard/src/',
   'front/web/src/app/',
   'front/web/src/modules/',
+  // #10098 : la PWA Edge a un mecanisme i18n (ui-copy.ts) mais n'etait pas
+  // surveillee — la page /kitchen est restee 100% FR code en dur.
+  'front/web-offline/src/',
   'api/resources/views/pdf/',
   'api/resources/views/emails/',
 ];
