@@ -82,7 +82,14 @@ FONT_FAMILY_RX = re.compile(r"font-family\s*:\s*([^;}\n]+)", re.I)
 FONT_FACE_SRC_RX = re.compile(r"@font-face\s*\{[^}]*?src\s*:\s*url\(\s*['\"]?([^'\")]+)", re.I | re.S)
 
 SCAN_SUFFIXES = {".dart", ".css", ".html", ".ts", ".tsx", ".js", ".jsx", ".vue"}
-SKIP_DIRS = {"node_modules", ".git", "build", "dist", ".dart_tool", "vendor", "out"}
+# Artefacts de build : ils contiennent du CSS GÉNÉRÉ (Tailwind, Next.js) qui
+# redéclare `font-family` par construction. Les scanner ferait échouer la
+# garde sur du code que personne n'écrit à la main — un faux positif qui
+# pousserait à désactiver la garde, exactement ce qu'on veut éviter.
+SKIP_DIRS = {
+    "node_modules", ".git", "build", "dist", ".dart_tool", "vendor", "out",
+    ".next", ".nuxt", ".output", "coverage", ".turbo", ".vercel",
+}
 
 
 def iter_files(base: pathlib.Path, suffixes: set[str]):
