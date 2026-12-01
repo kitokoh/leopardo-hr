@@ -102,16 +102,16 @@ The table above describes product intent. The inventory below is measured on the
 | Backend DDD modules (`api/app/Modules/*`) | 43 | `ls api/app/Modules \| wc -l` |
 | Module route files (`api/routes/modules/*.php`) | 51 | `ls api/routes/modules \| wc -l` |
 | Registered API routes | 2,674 | `php artisan route:list --json \| jq length` |
-| OpenAPI paths | 1,984 | `grep -c '^  /' api/openapi.yaml` |
-| Tenant migrations | 535 | `ls api/database/migrations/tenant \| wc -l` |
-| Backend test files (`*Test.php`) | 1,540 | `find api/tests -name '*Test.php' \| wc -l` |
+| OpenAPI paths | 2,003 | `grep -c '^  /' api/openapi.yaml` |
+| Tenant migrations | 537 | `ls api/database/migrations/tenant \| wc -l` |
+| Backend test files (`*Test.php`) | 1,544 | `find api/tests -name '*Test.php' \| wc -l` |
 | Flutter apps (`front/mobile_apps/leopardo_*`) | 21 | `ls -d front/mobile_apps/leopardo_* \| wc -l` |
 | Expo apps (`front/mobile_expo/*`) | 2 | `ls -d front/mobile_expo/*/ \| wc -l` |
 | CI workflows (`.github/workflows/*.yml`) | 89 | `ls .github/workflows/*.yml \| wc -l` |
 | Governance and quality guards (`dev-hub/tools/*.sh`) | 148 | `ls dev-hub/tools/*.sh \| wc -l` |
-| Documentation files (`docs/**/*.md`) | 1,291 | `find docs -name '*.md' \| wc -l` |
+| Documentation files (`docs/**/*.md`) | 1,293 | `find docs -name '*.md' \| wc -l` |
 
-Measured on 2026-11-29 on branch `mission/bc42-production-commandes`. These figures move with every merge: re-run the commands rather than trusting the table.
+Measured on 2026-12-01 on `main` (`d51e42a0`). These figures move with every merge: re-run the commands rather than trusting the table.
 
 ### Module registry — the 36 declared modules
 
@@ -291,7 +291,7 @@ Leopardo is an active and evolving project. The repository contains production-o
 
 Current project metrics are **measured, not written**: [`docs/ARCHITECTURE_STATUS.md`](docs/ARCHITECTURE_STATUS.md) is generated from disk by `dev-hub/tools/generate-architecture-status.py`, and the CI fails when the committed file diverges. Read the counts there instead of copying them into long-lived marketing claims — a hand-written count is wrong from the next commit.
 
-As measured on 2026-12-01 (commit `d51e42a0`): 42 DDD backend modules, 89 CI workflows, 1,984 OpenAPI paths (2,605 operations), 1,537 backend `*Test.php` files, and 21 Flutter packages declared in `melos.yaml`.
+As measured on 2026-12-01 (commit `d51e42a0`): 43 DDD backend modules, 89 CI workflows, 2,003 OpenAPI paths, 1,544 backend `*Test.php` files, and 21 Flutter packages declared in `melos.yaml`.
 
 ---
 
