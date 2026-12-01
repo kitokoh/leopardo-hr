@@ -335,7 +335,8 @@ class _TravelJourneyScreenState extends ConsumerState<TravelJourneyScreen> {
       child: ListTile(
         title: Text(
           route ?? strings.t('travelRouteUnknown'),
-          style: AppTypography.title.copyWith(fontSize: AppTypography.bodySmall.fontSize),
+          style: AppTypography.title
+              .copyWith(fontSize: AppTypography.bodySmall.fontSize),
         ),
         subtitle: Column(
           crossAxisAlignment: CrossAxisAlignment.start,

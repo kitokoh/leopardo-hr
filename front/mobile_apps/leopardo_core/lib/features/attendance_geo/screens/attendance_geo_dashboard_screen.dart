@@ -176,7 +176,8 @@ class _StatCard extends StatelessWidget {
             children: [
               Text(
                 '$value',
-                style: AppTypography.title.copyWith(color: color, fontSize: AppTypography.display.fontSize),
+                style: AppTypography.title.copyWith(
+                    color: color, fontSize: AppTypography.display.fontSize),
               ),
               Icon(icon, color: color.withValues(alpha: 0.8), size: 24),
             ],
