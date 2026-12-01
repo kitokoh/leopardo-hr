@@ -168,7 +168,7 @@
     "dismiss": "Dismiss",
     "actions": "Actions",
     "edit": "Edit",
-    "busy": "Working…",
+    "busy": "Loading…",
     "cancel": "Cancel",
     "confirm": "Confirm",
     "delete": "Delete",
@@ -1921,7 +1921,12 @@
     "surveyStats": "Solution surveys",
     "systemHealth": "System health",
     "team": "Platform team",
-    "trade": "Trade OS"
+    "trade": "Trade OS",
+    "blogManager": "Blog",
+    "fundraising": "Fundraising",
+    "recruitmentOffers": "Job offers",
+    "recruitmentSources": "Sources",
+    "travel": "Travel agency"
   },
   "webhooks": {
     "confirm_delete": "Delete this webhook?",
@@ -3230,7 +3235,27 @@
       "status": "Status",
       "subtitle": "Internal platform accounts and their roles.",
       "total": "{count} comptes",
-      "you": "you"
+      "you": "you",
+      "actionError": "The action failed.",
+      "createError": "Unable to create this account.",
+      "loadError": "Unable to load the platform team.",
+      "roleUpdateError": "Unable to update the role.",
+      "errorOwnAccount": "You cannot deactivate your own account.",
+      "errorLastSuperAdmin": "At least one active super administrator must remain.",
+      "errorPermissionRequired": "Your role does not allow managing the platform team.",
+      "errorPlatformAccountRequired": "A platform account is required.",
+      "statusActive": "Active",
+      "statusDeactivated": "Deactivated",
+      "statusSuspended": "Suspended",
+      "statusUnknown": "Unknown",
+      "roles": {
+        "super_admin": "Super administrator",
+        "admin": "Administrator",
+        "support": "Support",
+        "finance": "Finance",
+        "ops": "Operations",
+        "marketing": "Marketing"
+      }
     }
   },
   "teamRoles": {
@@ -6804,7 +6829,7 @@
       "vehicles": "Véhicules"
     },
     "seats": {
-      "layoutNotice": "Modifier la disposition des sièges ne déplace pas les passagers déjà réservés : leurs sièges restent inchangés. Utilisez la procédure de remplacement de véhicule pour résoudre un conflit.",
+      "layoutNotice": "Changing the seat layout does not move already-booked passengers: their seats stay unchanged. Use the vehicle replacement procedure to resolve a conflict.",
       "legend": {
         "title": "Legend"
       },
@@ -6814,7 +6839,8 @@
         "title": "Plan des sièges"
       },
       "state": {
-        "seat": "Seat"
+        "seat": "Seat",
+        "absent": "Seat absent"
       },
       "summary": {
         "free": "Free",
@@ -9835,8 +9861,6 @@
     "revoked": "Device revoked.",
     "secretWarning": "Never share this token: it is shown only once."
   },
-  "travel.seats.state.absent": "Seat absent",
-  "travel.seats.layoutNotice": "Changing the seat layout does not move already-booked passengers: their seats stay unchanged. Use the vehicle replacement procedure to resolve a conflict.",
   "chatHub": {
     "title": "Messaging",
     "subtitle": "Conversations with your colleagues and work groups",

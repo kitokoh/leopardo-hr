@@ -168,7 +168,7 @@
     "dismiss": "Kapat",
     "actions": "İşlemler",
     "edit": "Düzenle",
-    "busy": "En cours…",
+    "busy": "Chargement…",
     "cancel": "Annuler",
     "confirm": "Confirmer",
     "delete": "Supprimer",
@@ -1880,7 +1880,7 @@
     "accountingFiscalYears": "Exercices fiscaux",
     "accountingLedger": "Journal",
     "accountingLettering": "Lettrage",
-    "accountingOverview": "Tableau de bord",
+    "accountingOverview": "Vue d’ensemble",
     "accountingSettings": "Paramétrage",
     "accountingStart": "Démarrer",
     "accountingStatements": "États financiers",
@@ -1921,7 +1921,12 @@
     "surveyStats": "Surveys de solutions",
     "systemHealth": "Santé du système",
     "team": "Équipe plateforme",
-    "trade": "Trade OS"
+    "trade": "Trade OS",
+    "blogManager": "Blog",
+    "fundraising": "Levée de fonds",
+    "recruitmentOffers": "Offres",
+    "recruitmentSources": "Sources",
+    "travel": "Agence de voyage"
   },
   "webhooks": {
     "confirm_delete": "Bu webhook silinsin mi?",
@@ -3230,7 +3235,27 @@
       "status": "Statut",
       "subtitle": "Comptes internes de la plateforme et leurs rôles.",
       "total": "{count} comptes",
-      "you": "vous"
+      "you": "vous",
+      "actionError": "L'action a échoué.",
+      "createError": "Impossible de créer ce compte.",
+      "loadError": "Impossible de charger l'équipe plateforme.",
+      "roleUpdateError": "Impossible de mettre à jour le rôle.",
+      "errorOwnAccount": "Vous ne pouvez pas désactiver votre propre compte.",
+      "errorLastSuperAdmin": "Il doit rester au moins un super administrateur actif.",
+      "errorPermissionRequired": "Votre rôle ne permet pas de gérer l'équipe plateforme.",
+      "errorPlatformAccountRequired": "Un compte plateforme est requis.",
+      "statusActive": "Actif",
+      "statusDeactivated": "Désactivé",
+      "statusSuspended": "Suspendu",
+      "statusUnknown": "Inconnu",
+      "roles": {
+        "super_admin": "Super administrateur",
+        "admin": "Administrateur",
+        "support": "Support",
+        "finance": "Finance",
+        "ops": "Opérations",
+        "marketing": "Marketing"
+      }
     }
   },
   "teamRoles": {
@@ -6804,7 +6829,7 @@
       "vehicles": "Véhicules"
     },
     "seats": {
-      "layoutNotice": "Modifier la disposition des sièges ne déplace pas les passagers déjà réservés : leurs sièges restent inchangés. Utilisez la procédure de remplacement de véhicule pour résoudre un conflit.",
+      "layoutNotice": "Koltuk düzeni değiştirildiğinde rezervasyonu olan yolcular taşınmaz: koltukları değişmez. Bir çakışmayı çözmek için araç değiştirme prosedürünü kullanın.",
       "legend": {
         "title": "Légende"
       },
@@ -6814,7 +6839,8 @@
         "title": "Plan des sièges"
       },
       "state": {
-        "seat": "Siège"
+        "seat": "Siège",
+        "absent": "Koltuk yok"
       },
       "summary": {
         "free": "Libres",
@@ -9835,8 +9861,6 @@
     "revoked": "Cihaz iptal edildi.",
     "secretWarning": "Bu jetonu asla paylaşmayın: yalnızca bir kez gösterilir."
   },
-  "travel.seats.state.absent": "Koltuk yok",
-  "travel.seats.layoutNotice": "Koltuk düzeni değiştirildiğinde rezervasyonu olan yolcular taşınmaz: koltukları değişmez. Bir çakışmayı çözmek için araç değiştirme prosedürünü kullanın.",
   "chatHub": {
     "title": "Mesajlaşma",
     "subtitle": "İş arkadaşlarınızla ve çalışma gruplarınızla sohbetler",

@@ -1773,7 +1773,64 @@
     "emailTemplates": "E-mails",
     "settings": "Paramètres",
     "messaging": "Messagerie",
-    "discoverySettings": "Découverte publique"
+    "discoverySettings": "Découverte publique",
+    "accounting": "Comptabilité",
+    "accountingActivation": "Démarrer",
+    "accountingBank": "Rapprochement bancaire",
+    "accountingChart": "Plan comptable",
+    "accountingConfig": "Paramétrage",
+    "accountingDashboard": "Tableau de bord",
+    "accountingDocuments": "Documents",
+    "accountingFiscalYears": "Exercices fiscaux",
+    "accountingLedger": "Journal",
+    "accountingLettering": "Lettrage",
+    "accountingOverview": "Vue d’ensemble",
+    "accountingSettings": "Paramétrage",
+    "accountingStart": "Démarrer",
+    "accountingStatements": "États financiers",
+    "acquisitionFunnel": "Tunnel d'acquisition",
+    "aiAssistant": "Assistant IA",
+    "alerts": "Alertes",
+    "blogManager": "Blog",
+    "equityInterests": "Participations",
+    "forbiddenBack": "Retour au tableau de bord",
+    "forbiddenText": "Votre rôle ne permet pas d'accéder à cette page.",
+    "forbiddenTitle": "Accès refusé",
+    "fuelStation": "Stations-service",
+    "fuelStationHub": "Hub stations-service",
+    "fuelStationOperations": "Opérations",
+    "fuelStationOps": "Opérations",
+    "fundraising": "Levée de fonds",
+    "healthStatus": "État de santé",
+    "marketingOs": "Marketing OS",
+    "onlineUsers": "Utilisateurs en ligne",
+    "provisioning": "Provisionnement",
+    "recruitmentOffers": "Offres",
+    "recruitmentSources": "Sources",
+    "searchIntel": "Search Intelligence",
+    "searchIntelAeo": "AEO",
+    "searchIntelCompetitors": "Concurrents",
+    "searchIntelContent": "Contenu",
+    "searchIntelGeo": "GEO",
+    "searchIntelIntegrations": "Intégrations",
+    "searchIntelOverview": "Vue d’ensemble",
+    "searchIntelSea": "SEA",
+    "searchIntelSeo": "SEO",
+    "showcase": "Site vitrine",
+    "surveyStats": "Surveys de solutions",
+    "systemHealth": "Santé du système",
+    "team": "Équipe plateforme",
+    "trade": "Trade OS",
+    "travel": "Agence de voyage",
+    "groups": {
+      "pilotage": "Pilotage",
+      "entreprise": "Entreprise",
+      "facturationOffres": "Facturation & offres",
+      "rhPaie": "RH & Paie",
+      "plateforme": "Plateforme",
+      "systeme": "Système",
+      "referentielsPaie": "Référentiels paie"
+    }
   },
   "webhooks": {
     "confirm_delete": "Supprimer ce webhook ?"
@@ -6157,7 +6214,13 @@
     "travel.seats.state.blocked": "Bloqué",
     "travel.seats.state.unavailable": "Indisponible",
     "travel.seats.state.aisle": "Couloir",
-    "travel.seats.state.seat": "Siège"
+    "travel.seats.state.seat": "Siège",
+    "seats": {
+      "layoutNotice": "Modifier la disposition des sièges ne déplace pas les passagers déjà réservés : leurs sièges restent inchangés. Utilisez la procédure de remplacement de véhicule pour résoudre un conflit.",
+      "state": {
+        "absent": "Siège absent"
+      }
+    }
   },
   "travelPortal": {
     "title": "Portail voyageur",
@@ -8933,8 +8996,6 @@
     "revoked": "Appareil revoque.",
     "secretWarning": "Ne partagez jamais ce jeton : il n'est affiche qu'une fois."
   },
-  "travel.seats.state.absent": "Siège absent",
-  "travel.seats.layoutNotice": "Modifier la disposition des sièges ne déplace pas les passagers déjà réservés : leurs sièges restent inchangés. Utilisez la procédure de remplacement de véhicule pour résoudre un conflit.",
   "chatHub": {
     "title": "Messagerie",
     "subtitle": "Conversations avec vos collègues et vos groupes de travail",
