@@ -92,6 +92,21 @@ final class TenantRlsStatusCommand extends Command
         'contract_amendments' => 'etape 6 (#9975)',
         'leave_accruals' => 'etape 6 (#9975)',
         'leave_balance_logs' => 'etape 6 (#9975)',
+
+        // #10051 — lot 7 : production sur commande (BC-42). 10 tables ou une
+        // fuite inter-tenant exposerait le carnet de commandes, les prix
+        // fournisseurs et les fiches clients d'un autre atelier. Toutes
+        // portent `company_id` et n'ont aucun acces inter-tenant legitime.
+        'production_workshops' => 'etape 7 (#10051)',
+        'production_producer_profiles' => 'etape 7 (#10051)',
+        'production_suppliers' => 'etape 7 (#10051)',
+        'production_order_requests' => 'etape 7 (#10051)',
+        'production_work_orders' => 'etape 7 (#10051)',
+        'production_tasks' => 'etape 7 (#10051)',
+        'production_quality_checks' => 'etape 7 (#10051)',
+        'production_material_requirements' => 'etape 7 (#10051)',
+        'production_material_orders' => 'etape 7 (#10051)',
+        'production_material_order_lines' => 'etape 7 (#10051)',
     ];
 
     public function handle(): int

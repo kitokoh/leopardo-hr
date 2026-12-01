@@ -44,6 +44,7 @@ use App\Modules\Trade\Interfaces\Api\V1\Controllers\TradePromotionKitController;
 use App\Modules\Trade\Interfaces\Api\V1\Controllers\TradeQuoteController;
 use App\Modules\Trade\Interfaces\Api\V1\Controllers\TradeRfqController;
 use App\Modules\Trade\Interfaces\Api\V1\Controllers\TradeSearchController;
+use App\Modules\Trade\Interfaces\Api\V1\Controllers\TradeShipmentController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['throttle:api', 'auth:sanctum', 'token.refresh', 'tenant', 'throttle:api-plan', 'module.trade'])
@@ -173,6 +174,22 @@ Route::middleware(['throttle:api', 'auth:sanctum', 'token.refresh', 'tenant', 't
             // achete constate la livraison. Le verdict reste a la machine a
             // etats — le controleur ne tranche pas.
             Route::post('/orders/{order}/transition', [TradeOrderController::class, 'transition']);
+
+            // ── Expeditions — TRADE-004/#8479 ────────────────────────────────
+            // `trade_shipments` existait depuis #8479 (table, modele, factory,
+            // ressource, machine a etats) sans AUCUNE route : une expedition ne
+            // pouvait etre ni creee ni avancee, donc le suivi de livraison B2B
+            // n'existait pas. Une commande pouvait passer `shipped` sans
+            // qu'aucun numero de suivi n'existe.
+            //
+            // Lecture : les roles qui suivent la marchandise. Ecriture :
+            // `logistics` expedie, `sales`/`admin` aussi (le vendeur organise
+            // l'enlevement). Le verdict de transition reste a la machine a
+            // etats — le controleur ne tranche pas.
+            Route::get('/orders/{order}/shipments', [TradeShipmentController::class, 'index']);
+            Route::post('/orders/{order}/shipments', [TradeShipmentController::class, 'store']);
+            Route::get('/shipments/{shipment}', [TradeShipmentController::class, 'show']);
+            Route::post('/shipments/{shipment}/transition', [TradeShipmentController::class, 'transition']);
         });
 
         // ── Documents commerciaux — #9779 ───────────────────────────────────

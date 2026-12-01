@@ -566,6 +566,11 @@ class AuthServiceProvider extends ServiceProvider
         Gate::policy(CompanyShowcase::class, CompanyShowcasePolicy::class);
         Gate::policy(\App\Modules\Fundraising\Domain\Models\Fundraiser::class, \App\Modules\Fundraising\Domain\Policies\FundraiserPolicy::class);
         Gate::policy(\App\Modules\Fundraising\Domain\Models\FundraisingPayout::class, \App\Modules\Fundraising\Domain\Policies\FundraisingPayoutPolicy::class);
+        // — Production (BC-42 #10051 : ordres de production — périmètre par
+        //   atelier via EmployeeResourceAssignment, deny-by-default)
+        Gate::policy(\App\Modules\Production\Domain\Models\ProductionWorkOrder::class, \App\Modules\Production\Domain\Policies\ProductionWorkOrderPolicy::class);
+        // — Production (BC-42 #10053 : demandes de commande sur mesure)
+        Gate::policy(\App\Modules\Production\Domain\Models\ProductionOrderRequest::class, \App\Modules\Production\Domain\Policies\ProductionOrderRequestPolicy::class);
         Gate::policy(Department::class, DepartmentPolicy::class);
         Gate::policy(Position::class, PositionPolicy::class);
         Gate::policy(Schedule::class, SchedulePolicy::class);

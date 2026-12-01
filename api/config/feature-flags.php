@@ -313,5 +313,23 @@ return [
             'killable' => true,
             'description' => 'Solution International Trade OS (BC-36, TRADE-001/#8476 ; gate `module.trade`) : commerce international & B2B domestique — sourcing, RFQ, offres, commandes, transport, coûts rendus, documents.',
         ],
+        // BC-42 PRODUCTION (#10051) — verticale « Production sur commande » :
+        // commande grand public ou saisie collaborateur, ordre de production
+        // et tâches affectées, approvisionnement fournisseur, contrôle qualité
+        // bloquant, puis relais vers la livraison (BC-26).
+        // Déclarée ici ET dans `Company::KNOWN_MODULES` dès la création
+        // (leçon #7220/#7235 : catalogue + feature-flags + KNOWN_MODULES =
+        // les 3 points d'enregistrement obligatoires).
+        // Fail-closed : défaut false, gate serveur `module.production` sur
+        // /api/v1/production/* + garde 404 sur la surface publique.
+        // Ordre : en DERNIER, comme dans ModuleRegistry (`known_order` 26) —
+        // le contrat /auth/me dépend de l'ordre (ModuleRegistryTest).
+        'production' => [
+            'scope' => 'solution',
+            'default' => false,
+            'since' => '4.37.0',
+            'killable' => true,
+            'description' => 'Verticale Production sur commande (BC-42, #10051 ; gate `module.production`) : commandes sur mesure (grand public ou collaborateur), ordres de production et tâches affectées, approvisionnement matière, contrôle qualité bloquant, relais livraison.',
+        ],
     ],
 ];

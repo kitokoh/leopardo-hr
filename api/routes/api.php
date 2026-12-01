@@ -651,6 +651,11 @@ Route::prefix('v1')->group(function (): void {
     // le feature flag `fundraising` (fail-closed) + API publique isolée.
     require __DIR__.'/modules/fundraising.php';
 
+    // BC-42 PRODUCTION (#10051) — fabrication sur commande : API privée
+    // derrière le feature flag `production` (fail-closed) + surface publique
+    // de prise de commande (404 uniforme si le flag est coupé).
+    require __DIR__.'/modules/production.php';
+
     // BC-34 GEO — core géospatial transverse (GEO-02/#8351), feature flag `geo` (fail-closed).
     require __DIR__.'/modules/geo.php';
 

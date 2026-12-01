@@ -1514,3 +1514,41 @@ events:
       company_id: "11111111-1111-4111-8111-111111111111"
       data: { ride_id: 5502, reference: VTC-2026-5502, reason: no_driver_available }
     deprecation: null
+
+  - name: production.released
+    version: 1.0.0
+    bc: production
+    class: App\Events\ProductionReleased
+    description: Un ordre de production est valide et peut partir en livraison (BC-42). Evenement partage hors module, payload scalaire uniquement (aucun modele Eloquent) pour que Delivery l'ecoute sans importer le module Production.
+    consumers:
+      - App\Modules\Delivery\Application\Listeners\CreateDeliveryForProductionReleased
+    schema:
+      type: object
+      required: [event_name, version, occurred_at, company_id, data]
+      properties:
+        event_name: { type: string, enum: [production.released] }
+        version: { type: string }
+        occurred_at: { type: string, format: date-time }
+        company_id: { type: string, format: uuid }
+        data:
+          type: object
+          required: [work_order_id, reference, product_label, quantity, delivery_type]
+          properties:
+            work_order_id: { type: integer, minimum: 1 }
+            reference: { type: string, minLength: 1 }
+            product_id: { type: integer, minimum: 1 }
+            product_label: { type: string, minLength: 1 }
+            quantity: { type: number, minimum: 0 }
+            customer_name: { type: string }
+            customer_phone: { type: string }
+            delivery_address: { type: string }
+            delivery_city: { type: string }
+            delivery_type: { type: string, minLength: 1 }
+            released_at: { type: string }
+    sample:
+      event_name: production.released
+      version: "1.0.0"
+      occurred_at: "2026-11-29T10:15:00+00:00"
+      company_id: "11111111-1111-4111-8111-111111111111"
+      data: { work_order_id: 42, reference: PROD-2026-0042, product_id: 7, product_label: "Table sur mesure", quantity: 2, customer_name: "Amina B.", customer_phone: "+213555000000", delivery_address: "12 rue des Oliviers", delivery_city: Alger, delivery_type: delivery, released_at: "2026-11-29T10:15:00+00:00" }
+    deprecation: null

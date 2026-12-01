@@ -53,6 +53,8 @@ final class CreateOnlineOrderAction
      *     customer_name?: string|null,
      *     customer_phone?: string|null,
      *     note_redacted?: string|null,
+     *     delivery_address?: string|null,
+     *     delivery_instructions?: string|null,
      *     idempotency_key?: string|null
      * }  $data
      */
@@ -96,6 +98,8 @@ final class CreateOnlineOrderAction
      *     customer_name?: string|null,
      *     customer_phone?: string|null,
      *     note_redacted?: string|null,
+     *     delivery_address?: string|null,
+     *     delivery_instructions?: string|null,
      *     idempotency_key?: string|null
      * }  $data
      */
@@ -125,6 +129,8 @@ final class CreateOnlineOrderAction
                 'currency' => $branch->currency ?: 'DZD',
                 'source' => OrderSource::ONLINE->value,
                 'note_redacted' => $data['note_redacted'] ?? null,
+                'delivery_address' => $data['delivery_address'] ?? null,
+                'delivery_instructions' => $data['delivery_instructions'] ?? null,
                 'idempotency_key' => $data['idempotency_key'] ?? null,
                 'version' => 1,
             ]);

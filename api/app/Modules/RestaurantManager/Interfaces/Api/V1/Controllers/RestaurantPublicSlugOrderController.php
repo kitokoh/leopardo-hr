@@ -14,6 +14,7 @@ use App\Modules\RestaurantManager\Domain\Models\RestaurantProduct;
 use App\Modules\RestaurantManager\Infrastructure\Services\RestaurantPublicBranchResolver;
 use App\Modules\RestaurantManager\Infrastructure\Services\RestaurantPublicOrderService;
 use App\Modules\RestaurantManager\Infrastructure\Services\RestaurantPublicTrackingGuard;
+use App\Modules\RestaurantManager\Interfaces\Api\V1\Requests\PayPublicOrderRequest;
 use App\Modules\RestaurantManager\Interfaces\Api\V1\Requests\StoreRestaurantPublicSlugOrderRequest;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -95,6 +96,15 @@ class RestaurantPublicSlugOrderController extends Controller
                 'order_type' => $orderType === 'pickup' ? 'takeaway' : $orderType,
                 'items' => $items,
                 'note_redacted' => $this->buildNote($validated, $itemNotes),
+                // Adresse de livraison : sans elle, le livreur recoit une
+                // course sans destination. Le formulaire public l'exige pour
+                // `delivery` (StoreRestaurantPublicSlugOrderRequest).
+                'delivery_address' => isset($validated['delivery_address']) && is_string($validated['delivery_address'])
+                    ? trim($validated['delivery_address'])
+                    : null,
+                'delivery_instructions' => isset($validated['delivery_instructions']) && is_string($validated['delivery_instructions'])
+                    ? trim($validated['delivery_instructions'])
+                    : null,
                 'idempotency_key' => $idempotencyKey,
             ]);
 
@@ -155,16 +165,10 @@ class RestaurantPublicSlugOrderController extends Controller
         });
     }
 
-    public function pay(Request $request, string $slug, string $ref): JsonResponse
+    public function pay(PayPublicOrderRequest $request, string $slug, string $ref): JsonResponse
     {
         /** @var array{provider_code?: string|null, idempotency_key?: string|null} $validated */
-        $validated = $request->validate([
-            // #7728 — encaissement réel via les profils de paiement du tenant :
-            // provider optionnel (défaut = premier provider EN LIGNE configuré,
-            // carte prioritaire), le service fail-closed refuse cash/terminal ici.
-            'provider_code' => ['sometimes', 'nullable', 'string', 'max:30'],
-            'idempotency_key' => ['sometimes', 'nullable', 'string', 'max:64'],
-        ]);
+        $validated = $request->validated();
 
         return $this->resolver->within($slug, function (RestaurantBranch $branch) use ($ref, $validated): JsonResponse {
             $order = $this->branchOrder($branch, $ref);

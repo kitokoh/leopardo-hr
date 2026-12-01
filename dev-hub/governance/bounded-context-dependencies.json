@@ -5,7 +5,7 @@
     "policy": "deny-by-default",
     "registry": "dev-hub/governance/bounded-context-registry.json",
     "guard": "dev-hub/tools/check-bounded-context-dependencies.sh",
-    "updated": "2026-10-27"
+    "updated": "2026-11-29"
   },
   "edges": [
     {
@@ -936,6 +936,30 @@
       "to": "BC-03",
       "baseline": false,
       "note": "INTEGRATION → IDENTITY — PlatformConnectorController écrit l'AuditLog immuable de chaque changement de connecteur plateforme (création, mise à jour, changement de statut) : la traçabilité des accès aux banques/API de la plateforme est une exigence de sécurité, pas une dépendance métier. Aucune donnée d'identité n'est lue. Arête identique à BC-39 → BC-03 (Pages, #8725)."
+    },
+    {
+      "from": "BC-42",
+      "to": "BC-17",
+      "baseline": false,
+      "note": "PRODUCTION -> RETAIL — le module Production lit le stock produit fini par le port StockAvailabilityPort, dont l'unique implementation (RetailStockAvailabilityAdapter) interroge RetailStockLevel. Aucune ecriture, aucune lecture d'un autre modele Retail : le port est volontairement etroit (une quantite)."
+    },
+    {
+      "from": "BC-42",
+      "to": "BC-03",
+      "baseline": false,
+      "note": "PRODUCTION -> IDENTITY — les policies ProductionWorkOrderPolicy / ProductionOrderRequestPolicy s'appuient sur l'Employe comme acteur RBAC (hasManagerRole) et sur EmployeeResourceAssignment pour le perimetre d'atelier. Aucune donnee d'identite n'est exposee : la policy ne lit que le role et l'assignation."
+    },
+    {
+      "from": "BC-42",
+      "to": "BC-02",
+      "baseline": false,
+      "note": "PRODUCTION -> TENANT — le module est tenant-scoped (BelongsToCompany) et son gate lit le feature flag de la company courante ; le manifest est enregistre au catalogue des solutions."
+    },
+    {
+      "from": "BC-42",
+      "to": "BC-26",
+      "baseline": false,
+      "note": "PRODUCTION -> DELIVERY — Production publie l'evenement ProductionReleased ; Delivery le consomme pour creer sa livraison. Production n'ecrit jamais dans les tables deliveries : l'arete est un contrat d'evenement, pas un acces de donnees."
     }
   ]
 }

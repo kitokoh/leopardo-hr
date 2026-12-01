@@ -519,6 +519,23 @@ export const CLIENT_MODULES: ClientModule[] = [
     scope: 'business',
     vertical: 'health',
   },
+  // BC-42 PRODUCTION (#10058) — fabrication sur commande. `employee` figure
+  // dans `allowedRoles` : le producteur est un collaborateur, pas un manager.
+  // Le controle fin (perimetre d'atelier) est fait par les Policies serveur ;
+  // le flag tenant `production` reste la seconde barriere.
+  {
+    key: 'production',
+    href: '/production',
+    label: 'Production',
+    group: 'general',
+    icon: 'factory',
+    capabilityKeys: ['production', 'can_view_production', 'can_manage_production'],
+    featureKeys: ['production'],
+    allowedRoles: ['super_admin', 'admin', 'manager', 'employee'],
+    upgradeLabel: 'Production sur commande (ordres, taches, qualite, livraison)',
+    scope: 'business',
+    vertical: 'production',
+  },
 ];
 
 /**
@@ -583,6 +600,14 @@ export const VERTICALS: VerticalDescriptor[] = [
     icon: 'globe',
     accent: '#6366F1',
     moduleKeys: ['trade'],
+  },
+  {
+    key: 'production',
+    title: 'Production',
+    description: 'Commandes sur mesure, ordres, taches, qualite et livraison.',
+    icon: 'factory',
+    accent: '#F59E0B',
+    moduleKeys: ['production'],
   },
   {
     key: 'mobility',
@@ -701,6 +726,11 @@ export const MANAGER_MODULE_ROLES: Partial<Record<ClientModuleKey, 'any' | strin
   trade: 'any',
   hospitality: 'any',
   pharmacy: 'any',
+  // BC-42 PRODUCTION (#10058) — `module.production` + Policies d'atelier, pas
+  // de filtre `manager_role` : un producteur n'est pas un manager. Sans cette
+  // entree, le refus par defaut (#7762) aurait cache la verticale au
+  // responsable d'atelier qui l'exploite au quotidien.
+  production: 'any',
   fundraising: ['principal', 'rh'],
 };
 
