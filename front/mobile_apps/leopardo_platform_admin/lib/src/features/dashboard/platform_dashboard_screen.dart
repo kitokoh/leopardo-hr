@@ -11,6 +11,7 @@ import 'package:leopardo_core/l10n/l10n.dart';
 import '../../core/platform_providers.dart';
 import '../auth/platform_auth_controller.dart';
 import '../platform/platform_models.dart';
+import 'package:leopardo_core/core/theme/app_typography.dart';
 
 final platformMetricsProvider = FutureProvider<PlatformMetrics>((ref) {
   return ref.watch(platformRepositoryProvider).metrics();
@@ -46,7 +47,7 @@ class PlatformDashboardScreen extends ConsumerWidget {
                   context.l10n.dashboardExecutiveView,
                   style: TextStyle(
                     color: MobileSurface.text,
-                    fontSize: 18,
+                    fontSize: AppTypography.sizeSubtitle,
                     fontWeight: FontWeight.w700,
                   ),
                 ),

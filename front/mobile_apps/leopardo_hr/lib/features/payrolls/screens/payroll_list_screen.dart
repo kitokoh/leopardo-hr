@@ -548,7 +548,7 @@ class _SummaryCard extends StatelessWidget {
                                   ),
                                   style: AppTypography.caption.copyWith(
                                     color: AppColors.info,
-                                    fontSize: 11,
+                                    fontSize: AppTypography.sizeCaption,
                                   ),
                                 ),
                             ],

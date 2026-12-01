@@ -680,7 +680,8 @@ class _CareersTrackingPanelState extends State<_CareersTrackingPanel> {
                 child: ListTile(
                   title: Text(
                     application.jobTitle ?? application.reference,
-                    style: AppTypography.title.copyWith(fontSize: 13),
+                    style: AppTypography.title
+                        .copyWith(fontSize: AppTypography.sizeBodyCompact),
                   ),
                   subtitle: Text(
                     '${application.status}'

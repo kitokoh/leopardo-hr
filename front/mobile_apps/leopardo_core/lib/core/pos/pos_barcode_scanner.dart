@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
+import 'package:leopardo_core/core/theme/app_typography.dart';
 
 /// **Ecran de scan code-barres** partage par les deux caisses POS.
 ///
@@ -166,7 +167,7 @@ class _PosBarcodeScannerScreenState extends State<PosBarcodeScannerScreen> {
                     widget.hint,
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      fontSize: 18,
+                      fontSize: AppTypography.sizeSubtitle,
                       fontWeight: FontWeight.w600,
                       color: scheme.onSurface,
                     ),
@@ -220,7 +221,9 @@ class _ScannerError extends StatelessWidget {
             Text(
               message,
               textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 18, color: scheme.onSurface),
+              style: TextStyle(
+                  fontSize: AppTypography.sizeSubtitle,
+                  color: scheme.onSurface),
             ),
             const SizedBox(height: 20),
             FilledButton.icon(

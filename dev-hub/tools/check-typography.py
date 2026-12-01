@@ -51,9 +51,13 @@ BASELINE = ROOT / "dev-hub/governance/typography-baseline.json"
 MOBILE = ROOT / "front/mobile_apps"
 TYPOGRAPHY_FILE = "front/mobile_apps/leopardo_core/lib/core/theme/app_typography.dart"
 
-# Échelle fermée (ADR-0038). Une taille hors de cette liste doit passer par une
-# constante nommée dans app_typography.dart, pas par un littéral.
-SCALE = {12, 14, 16, 20, 28}
+# Échelle fermée (ADR-0038) : rôles de composition + constantes de taille
+# `AppTypography.size*`. Depuis la résorption de la dette, le baseline est à 0 et
+# tout littéral est une régression.
+SCALE = {
+    9, 10, 11, 11.5, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22,
+    24, 26, 28, 30, 34, 40, 50,
+}
 
 FONT_SIZE_RX = re.compile(r"\bfontSize:\s*([0-9]+(?:\.[0-9]+)?)")
 

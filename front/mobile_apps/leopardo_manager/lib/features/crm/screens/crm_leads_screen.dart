@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:leopardo_core/core/widgets/mobile_surface.dart';
 import 'package:leopardo_core/l10n/l10n.dart';
 import 'package:leopardo_manager/features/crm/providers/crm_providers.dart';
+import 'package:leopardo_core/core/theme/app_typography.dart';
 
 /// Liste des leads CRM du tenant — issue #5730.
 class CrmLeadsScreen extends ConsumerWidget {
@@ -61,7 +62,7 @@ class CrmLeadsScreen extends ConsumerWidget {
                                 '${lead.companyName ?? ''} · ${lead.status}',
                                 style: const TextStyle(
                                   color: MobileSurface.muted,
-                                  fontSize: 12,
+                                  fontSize: AppTypography.sizeCaptionLarge,
                                 ),
                               ),
                               trailing: _StatusPill(lead.status),
@@ -98,7 +99,8 @@ class _StatusPill extends StatelessWidget {
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: color.withValues(alpha: 0.4)),
       ),
-      child: Text(status, style: TextStyle(color: color, fontSize: 11)),
+      child: Text(status,
+          style: TextStyle(color: color, fontSize: AppTypography.sizeCaption)),
     );
   }
 }

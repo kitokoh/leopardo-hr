@@ -125,7 +125,7 @@ class VehicleMapScreen extends ConsumerWidget {
                                 context.l10n.vehicleMapLastUpdate(v.updatedAt!),
                                 style: const TextStyle(
                                   color: AppColors.textMutedDark,
-                                  fontSize: 10,
+                                  fontSize: AppTypography.sizeTiny,
                                 ),
                               ),
                             ],

@@ -14,6 +14,7 @@ import 'package:leopardo_core/features/auth/providers/auth_provider.dart';
 import 'package:leopardo_core/models/attendance_log.dart';
 import 'package:leopardo_core/core/utils/currency_format.dart';
 import 'package:leopardo_core/core/i18n/device_locale.dart';
+import 'package:leopardo_core/core/theme/app_typography.dart';
 
 DateTime attendanceHistoryMonthKey(DateTime value) {
   return DateTime(value.year, value.month);
@@ -229,7 +230,7 @@ class _AttendanceScreenState extends ConsumerState<AttendanceScreen> {
               initial,
               style: const TextStyle(
                 color: AppColors.rh,
-                fontSize: 18,
+                fontSize: AppTypography.sizeSubtitle,
                 fontWeight: FontWeight.w700,
               ),
             ),
@@ -246,7 +247,7 @@ class _AttendanceScreenState extends ConsumerState<AttendanceScreen> {
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
                   color: _text,
-                  fontSize: 18,
+                  fontSize: AppTypography.sizeSubtitle,
                   fontWeight: FontWeight.w700,
                 ),
               ),
@@ -255,7 +256,9 @@ class _AttendanceScreenState extends ConsumerState<AttendanceScreen> {
                 roleLabel,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(color: _secondary, fontSize: 12),
+                style: const TextStyle(
+                    color: _secondary,
+                    fontSize: AppTypography.sizeCaptionLarge),
               ),
             ],
           ),
@@ -336,7 +339,7 @@ class _AttendanceScreenState extends ConsumerState<AttendanceScreen> {
             Text(
               DateFormat('HH:mm').format(_now),
               style: const TextStyle(
-                fontSize: 50,
+                fontSize: AppTypography.sizeTimer,
                 fontWeight: FontWeight.w200,
                 color: _text,
                 letterSpacing: -2,
@@ -346,7 +349,7 @@ class _AttendanceScreenState extends ConsumerState<AttendanceScreen> {
             Text(
               ':${_now.second.toString().padLeft(2, '0')}',
               style: const TextStyle(
-                fontSize: 24,
+                fontSize: AppTypography.sizeHeadline,
                 fontWeight: FontWeight.w200,
                 color: _muted,
                 fontFeatures: [FontFeature.tabularFigures()],
@@ -356,7 +359,8 @@ class _AttendanceScreenState extends ConsumerState<AttendanceScreen> {
         ),
         Text(
           DateFormat('EEEE d MMMM yyyy', deviceIntlDateLocale).format(_now),
-          style: const TextStyle(fontSize: 12, color: _muted),
+          style: const TextStyle(
+              fontSize: AppTypography.sizeCaptionLarge, color: _muted),
         ),
       ],
     );
@@ -382,7 +386,8 @@ class _AttendanceScreenState extends ConsumerState<AttendanceScreen> {
               : isCheckedIn
                   ? context.l10n.attendancePressToCheckout
                   : context.l10n.attendancePressToCheckin,
-          style: const TextStyle(color: _secondary, fontSize: 12),
+          style: const TextStyle(
+              color: _secondary, fontSize: AppTypography.sizeCaptionLarge),
           textAlign: TextAlign.center,
         ),
         const SizedBox(height: 8),
@@ -404,7 +409,7 @@ class _AttendanceScreenState extends ConsumerState<AttendanceScreen> {
                       ? context.l10n.attendanceFingerprintEnabled
                       : context.l10n.attendanceFingerprintEnable,
                   style: TextStyle(
-                    fontSize: 11,
+                    fontSize: AppTypography.sizeCaption,
                     color: _fingerprintEnabled
                         ? _soft
                         : AppColors.mobileDarkFieldAlt,
@@ -443,7 +448,7 @@ class _AttendanceScreenState extends ConsumerState<AttendanceScreen> {
                 context.l10n.attendanceToday,
                 style: TextStyle(
                   color: _secondary,
-                  fontSize: 12,
+                  fontSize: AppTypography.sizeCaptionLarge,
                   fontWeight: FontWeight.w700,
                   letterSpacing: 0.5,
                 ),
@@ -477,14 +482,15 @@ class _AttendanceScreenState extends ConsumerState<AttendanceScreen> {
             children: [
               Text(
                 context.l10n.attendanceDailyEstimate,
-                style: const TextStyle(color: _muted, fontSize: 12),
+                style: const TextStyle(
+                    color: _muted, fontSize: AppTypography.sizeCaptionLarge),
               ),
               const Spacer(),
               Text(
                 '${gain.toStringAsFixed(0)}${currencySuffix(currency)}',
                 style: const TextStyle(
                   color: AppColors.rh,
-                  fontSize: 16,
+                  fontSize: AppTypography.sizeBody,
                   fontWeight: FontWeight.w700,
                   fontFeatures: [FontFeature.tabularFigures()],
                 ),
@@ -501,7 +507,7 @@ class _AttendanceScreenState extends ConsumerState<AttendanceScreen> {
       label,
       style: const TextStyle(
         color: _secondary,
-        fontSize: 12,
+        fontSize: AppTypography.sizeCaptionLarge,
         fontWeight: FontWeight.w800,
         letterSpacing: 0.8,
       ),
@@ -551,7 +557,7 @@ class _AttendanceScreenState extends ConsumerState<AttendanceScreen> {
                         Text(
                           day.dayLabel,
                           style: const TextStyle(
-                            fontSize: 12,
+                            fontSize: AppTypography.sizeCaptionLarge,
                             fontWeight: FontWeight.w500,
                             color: _secondary,
                           ),
@@ -562,7 +568,8 @@ class _AttendanceScreenState extends ConsumerState<AttendanceScreen> {
                               ? context.l10n.attendanceAbsent
                               : '${context.l10n.attendanceSessionRange(day.checkInFormatted, day.checkOutFormatted)}'
                                   '${day.lateMinutes > 0 ? ' · +${day.lateMinutes} min' : ''}',
-                          style: const TextStyle(fontSize: 10, color: _soft),
+                          style: const TextStyle(
+                              fontSize: AppTypography.sizeTiny, color: _soft),
                         ),
                       ],
                     ),
@@ -573,7 +580,7 @@ class _AttendanceScreenState extends ConsumerState<AttendanceScreen> {
                       Text(
                         day.isAbsent ? '--' : day.hoursFormatted,
                         style: TextStyle(
-                          fontSize: 12,
+                          fontSize: AppTypography.sizeCaptionLarge,
                           fontFeatures: const [FontFeature.tabularFigures()],
                           color: day.isAbsent
                               ? _soft
@@ -586,7 +593,7 @@ class _AttendanceScreenState extends ConsumerState<AttendanceScreen> {
                             ? '0${currencySuffix(currency)}'
                             : '${day.estimatedEarnings.toStringAsFixed(0)}${currencySuffix(currency)}',
                         style: TextStyle(
-                          fontSize: 10,
+                          fontSize: AppTypography.sizeTiny,
                           color: day.isAbsent ? _soft : AppColors.rh,
                         ),
                       ),
@@ -962,7 +969,7 @@ class _CorrectionSheetState extends ConsumerState<_CorrectionSheet> {
             Text(
               '${context.l10n.attendanceCorrectionTitle} ${DateFormat('EEEE d MMMM', deviceIntlDateLocale).format(widget.targetDate)}',
               style: const TextStyle(
-                fontSize: 16,
+                fontSize: AppTypography.sizeBody,
                 fontWeight: FontWeight.w600,
                 color: AppColors.mobileDarkText,
               ),
@@ -973,7 +980,7 @@ class _CorrectionSheetState extends ConsumerState<_CorrectionSheet> {
                   ? context.l10n.attendanceCorrectionDirectHint
                   : context.l10n.attendanceCorrectionRequestHint,
               style: const TextStyle(
-                fontSize: 12,
+                fontSize: AppTypography.sizeCaptionLarge,
                 color: AppColors.mobileDarkMuted,
               ),
             ),
@@ -1003,13 +1010,13 @@ class _CorrectionSheetState extends ConsumerState<_CorrectionSheet> {
               maxLines: 2,
               maxLength: 200,
               style: const TextStyle(
-                fontSize: 13,
+                fontSize: AppTypography.sizeBodyCompact,
                 color: AppColors.mobileDarkText,
               ),
               decoration: InputDecoration(
                 hintText: context.l10n.attendanceCorrectionReasonHint,
                 hintStyle: const TextStyle(
-                  fontSize: 13,
+                  fontSize: AppTypography.sizeBodyCompact,
                   color: AppColors.mobileDarkMuted,
                 ),
                 filled: true,
@@ -1096,7 +1103,7 @@ class _TimeTile extends StatelessWidget {
             Text(
               label,
               style: const TextStyle(
-                fontSize: 10,
+                fontSize: AppTypography.sizeTiny,
                 color: AppColors.mobileDarkMuted,
               ),
             ),
@@ -1106,7 +1113,7 @@ class _TimeTile extends StatelessWidget {
                   ? '${value!.hour.toString().padLeft(2, '0')}:${value!.minute.toString().padLeft(2, '0')}'
                   : '--:--',
               style: TextStyle(
-                fontSize: 18,
+                fontSize: AppTypography.sizeSubtitle,
                 fontWeight: FontWeight.w600,
                 color:
                     value != null ? AppColors.rh : AppColors.mobileDarkDisabled,
@@ -1141,7 +1148,7 @@ class _TimeChip extends StatelessWidget {
           Text(
             label,
             style: const TextStyle(
-              fontSize: 10,
+              fontSize: AppTypography.sizeTiny,
               color: AppColors.mobileDarkMuted,
             ),
           ),
@@ -1149,7 +1156,7 @@ class _TimeChip extends StatelessWidget {
           Text(
             value,
             style: const TextStyle(
-              fontSize: 18,
+              fontSize: AppTypography.sizeSubtitle,
               color: AppColors.mobileDarkText,
               fontWeight: FontWeight.w600,
               fontFeatures: [FontFeature.tabularFigures()],
@@ -1180,7 +1187,7 @@ class _StatusBadge extends StatelessWidget {
         label,
         style: TextStyle(
           color: color,
-          fontSize: 10,
+          fontSize: AppTypography.sizeTiny,
           fontWeight: FontWeight.w700,
         ),
       ),
@@ -1202,7 +1209,9 @@ class _MenuItem extends StatelessWidget {
         const SizedBox(width: 10),
         Text(
           label,
-          style: const TextStyle(fontSize: 13, color: AppColors.mobileDarkText),
+          style: const TextStyle(
+              fontSize: AppTypography.sizeBodyCompact,
+              color: AppColors.mobileDarkText),
         ),
       ],
     );
@@ -1227,7 +1236,7 @@ class _WeekStat extends StatelessWidget {
         Text(
           value,
           style: TextStyle(
-            fontSize: 15,
+            fontSize: AppTypography.sizeBodyMedium,
             fontWeight: FontWeight.w500,
             color: color,
             fontFeatures: const [FontFeature.tabularFigures()],
@@ -1237,7 +1246,7 @@ class _WeekStat extends StatelessWidget {
         Text(
           label,
           style: const TextStyle(
-            fontSize: 10,
+            fontSize: AppTypography.sizeTiny,
             color: AppColors.mobileDarkDisabled,
           ),
         ),

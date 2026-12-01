@@ -289,7 +289,7 @@ class _RoleBadge extends StatelessWidget {
         style: AppTypography.caption.copyWith(
           color: fg,
           fontWeight: FontWeight.w600,
-          fontSize: 11,
+          fontSize: AppTypography.sizeCaption,
         ),
       ),
     );

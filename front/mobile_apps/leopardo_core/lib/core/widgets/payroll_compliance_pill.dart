@@ -95,7 +95,7 @@ class PayrollCompliancePill extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: AppTypography.caption.copyWith(
                     color: AppColors.textMuted,
-                    fontSize: 10,
+                    fontSize: AppTypography.sizeTiny,
                   ),
                 ),
                 if (detail.isNotEmpty) ...[
@@ -106,7 +106,7 @@ class PayrollCompliancePill extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: AppTypography.caption.copyWith(
                       color: AppColors.textMuted,
-                      fontSize: 9,
+                      fontSize: AppTypography.sizeMicro,
                     ),
                   ),
                 ],

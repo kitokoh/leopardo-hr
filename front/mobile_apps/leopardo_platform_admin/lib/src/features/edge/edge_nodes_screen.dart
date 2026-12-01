@@ -8,6 +8,7 @@ import 'package:leopardo_core/l10n/l10n.dart';
 
 import '../../core/platform_providers.dart';
 import '../platform/platform_models.dart';
+import 'package:leopardo_core/core/theme/app_typography.dart';
 
 final platformEdgeNodesProvider = FutureProvider<List<PlatformEdgeNode>>((
   ref,
@@ -138,7 +139,7 @@ class _EdgeNodeCard extends ConsumerWidget {
                         node.companyName,
                         style: const TextStyle(
                           color: MobileSurface.text,
-                          fontSize: 14,
+                          fontSize: AppTypography.sizeBodySmall,
                           fontWeight: FontWeight.w700,
                         ),
                       ),
@@ -150,7 +151,7 @@ class _EdgeNodeCard extends ConsumerWidget {
                         ),
                         style: const TextStyle(
                           color: MobileSurface.secondary,
-                          fontSize: 12,
+                          fontSize: AppTypography.sizeCaptionLarge,
                         ),
                       ),
                     ],
@@ -164,14 +165,14 @@ class _EdgeNodeCard extends ConsumerWidget {
               l10n.edgeNodesLastSync(lastSync),
               style: const TextStyle(
                 color: MobileSurface.secondary,
-                fontSize: 11,
+                fontSize: AppTypography.sizeCaption,
               ),
             ),
             Text(
               l10n.edgeNodesNodeId(node.id),
               style: const TextStyle(
                 color: MobileSurface.secondary,
-                fontSize: 11,
+                fontSize: AppTypography.sizeCaption,
                 fontFamily: 'monospace',
               ),
             ),

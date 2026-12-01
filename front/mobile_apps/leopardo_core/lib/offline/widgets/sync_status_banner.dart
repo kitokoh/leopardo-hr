@@ -5,6 +5,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../services/sync_service.dart';
+import 'package:leopardo_core/core/theme/app_typography.dart';
 
 class SyncStatusBanner extends StatelessWidget {
   final SyncMode mode;
@@ -63,7 +64,7 @@ class SyncStatusBanner extends StatelessWidget {
                 label,
                 style: const TextStyle(
                   color: Colors.white,
-                  fontSize: 12,
+                  fontSize: AppTypography.sizeCaptionLarge,
                   fontWeight: FontWeight.w500,
                 ),
               ),

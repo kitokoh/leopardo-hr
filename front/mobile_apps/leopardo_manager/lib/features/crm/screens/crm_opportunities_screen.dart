@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:leopardo_core/core/widgets/mobile_surface.dart';
 import 'package:leopardo_core/l10n/l10n.dart';
 import 'package:leopardo_manager/features/crm/providers/crm_providers.dart';
+import 'package:leopardo_core/core/theme/app_typography.dart';
 
 /// Liste des opportunités CRM + transition d'étape — issue #5730.
 ///
@@ -63,7 +64,7 @@ class CrmOpportunitiesScreen extends ConsumerWidget {
                               '${opportunity.amount != null ? ' · ${opportunity.amount}' : ''}',
                               style: const TextStyle(
                                 color: MobileSurface.muted,
-                                fontSize: 12,
+                                fontSize: AppTypography.sizeCaptionLarge,
                               ),
                             ),
                             trailing: PopupMenuButton<String>(

@@ -153,7 +153,7 @@ class _PulseButtonState extends State<PulseButton>
                                       widget.isCheckedIn ? 'SORTIR' : 'POINTER',
                                       style: AppTypography.subtitle.copyWith(
                                         color: Colors.white,
-                                        fontSize: 18,
+                                        fontSize: AppTypography.sizeSubtitle,
                                         fontWeight: FontWeight.w800,
                                         letterSpacing: 0.8,
                                       ),

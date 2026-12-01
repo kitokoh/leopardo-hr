@@ -169,7 +169,7 @@ class _OrgTreeWidgetState extends State<_OrgTreeWidget> {
                               node.name,
                               style: AppTypography.subtitle.copyWith(
                                 color: AppColors.textDark,
-                                fontSize: 13,
+                                fontSize: AppTypography.sizeBodyCompact,
                               ),
                               overflow: TextOverflow.ellipsis,
                             ),
@@ -178,7 +178,7 @@ class _OrgTreeWidgetState extends State<_OrgTreeWidget> {
                                 node.position!,
                                 style: AppTypography.bodySmall.copyWith(
                                   color: AppColors.textMutedDark,
-                                  fontSize: 11,
+                                  fontSize: AppTypography.sizeCaption,
                                 ),
                                 overflow: TextOverflow.ellipsis,
                               ),
@@ -187,7 +187,7 @@ class _OrgTreeWidgetState extends State<_OrgTreeWidget> {
                                 node.department!,
                                 style: AppTypography.bodySmall.copyWith(
                                   color: AppColors.info,
-                                  fontSize: 10,
+                                  fontSize: AppTypography.sizeTiny,
                                 ),
                                 overflow: TextOverflow.ellipsis,
                               ),

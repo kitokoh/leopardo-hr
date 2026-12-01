@@ -96,7 +96,7 @@ class JourneySectionTitle extends StatelessWidget {
       child: Text(
         text,
         style: AppTypography.title.copyWith(
-          fontSize: 15,
+          fontSize: AppTypography.sizeBodyMedium,
           color: AppColors.textPrimaryFor(context),
         ),
       ),

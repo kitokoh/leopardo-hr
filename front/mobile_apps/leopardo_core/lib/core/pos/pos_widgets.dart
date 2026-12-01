@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'pos_ticket.dart';
+import 'package:leopardo_core/core/theme/app_typography.dart';
 
 /// **Widgets d'interface** partages par les deux caisses POS.
 ///
@@ -58,7 +59,7 @@ class PosSwipeableLine extends StatelessWidget {
               style: TextStyle(
                 color: scheme.onErrorContainer,
                 fontWeight: FontWeight.w700,
-                fontSize: 16,
+                fontSize: AppTypography.sizeBody,
               ),
             ),
           ],
@@ -207,7 +208,9 @@ class _PosVoidReasonSheetState extends State<PosVoidReasonSheet> {
                 padding: const EdgeInsets.only(bottom: 8),
                 child: Text(
                   'Un motif « Autre » exige une precision.',
-                  style: TextStyle(color: scheme.error, fontSize: 15),
+                  style: TextStyle(
+                      color: scheme.error,
+                      fontSize: AppTypography.sizeBodyMedium),
                 ),
               ),
             FilledButton.icon(
@@ -294,7 +297,8 @@ class PosReceiptPreview extends StatelessWidget {
                               Expanded(
                                 child: Text(
                                   '${line.quantity} × ${line.name}',
-                                  style: const TextStyle(fontSize: 16),
+                                  style: const TextStyle(
+                                      fontSize: AppTypography.sizeBody),
                                 ),
                               ),
                               Text(
@@ -303,7 +307,7 @@ class PosReceiptPreview extends StatelessWidget {
                                   suffix: currencySuffix,
                                 ),
                                 style: const TextStyle(
-                                  fontSize: 16,
+                                  fontSize: AppTypography.sizeBody,
                                   fontWeight: FontWeight.w600,
                                 ),
                               ),
@@ -317,7 +321,7 @@ class PosReceiptPreview extends StatelessWidget {
                               child: Text(
                                 '+ $option',
                                 style: TextStyle(
-                                  fontSize: 14,
+                                  fontSize: AppTypography.sizeBodySmall,
                                   color: scheme.onSurfaceVariant,
                                 ),
                               ),
@@ -332,7 +336,7 @@ class PosReceiptPreview extends StatelessWidget {
                       child: Text(
                         'Lignes annulees',
                         style: TextStyle(
-                          fontSize: 15,
+                          fontSize: AppTypography.sizeBodyMedium,
                           fontWeight: FontWeight.w700,
                           color: scheme.onSurfaceVariant,
                         ),
@@ -347,7 +351,7 @@ class PosReceiptPreview extends StatelessWidget {
                               child: Text(
                                 '${voided.quantity} × ${voided.itemName} — ${voided.reason.label}',
                                 style: TextStyle(
-                                  fontSize: 15,
+                                  fontSize: AppTypography.sizeBodyMedium,
                                   color: scheme.onSurfaceVariant,
                                   decoration: TextDecoration.lineThrough,
                                 ),
@@ -359,7 +363,7 @@ class PosReceiptPreview extends StatelessWidget {
                                 suffix: currencySuffix,
                               ),
                               style: TextStyle(
-                                fontSize: 15,
+                                fontSize: AppTypography.sizeBodyMedium,
                                 color: scheme.onSurfaceVariant,
                               ),
                             ),
@@ -446,14 +450,17 @@ class _ReceiptTotalRow extends StatelessWidget {
           Text(
             label,
             style: TextStyle(
-              fontSize: emphasized ? 20 : 16,
+              fontSize:
+                  emphasized ? AppTypography.sizeTitle : AppTypography.sizeBody,
               fontWeight: emphasized ? FontWeight.w700 : FontWeight.w500,
             ),
           ),
           Text(
             value,
             style: TextStyle(
-              fontSize: emphasized ? 26 : 16,
+              fontSize: emphasized
+                  ? AppTypography.sizeHeadlineLarge
+                  : AppTypography.sizeBody,
               fontWeight: emphasized ? FontWeight.w800 : FontWeight.w600,
             ),
           ),
@@ -587,7 +594,9 @@ class PosRecallTicketSheet extends StatelessWidget {
                   const SizedBox(height: 12),
                   const Text(
                     'Aucune commande en attente.',
-                    style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
+                    style: TextStyle(
+                        fontSize: AppTypography.sizeBodyLarge,
+                        fontWeight: FontWeight.w600),
                   ),
                 ],
               ),
@@ -675,7 +684,7 @@ class PosSyncBanner extends StatelessWidget {
                 child: Text(
                   progress.message,
                   style: TextStyle(
-                    fontSize: 16,
+                    fontSize: AppTypography.sizeBody,
                     fontWeight: FontWeight.w600,
                     color: foreground,
                   ),
@@ -710,7 +719,8 @@ class PosSyncBanner extends StatelessWidget {
             Text(
               '${progress.synced}/${progress.total} synchronisee(s)'
               '${progress.failed > 0 ? ' · ${progress.failed} en echec' : ''}',
-              style: TextStyle(fontSize: 14, color: foreground),
+              style: TextStyle(
+                  fontSize: AppTypography.sizeBodySmall, color: foreground),
             ),
           ],
         ],

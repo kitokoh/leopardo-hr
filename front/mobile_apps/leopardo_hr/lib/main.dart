@@ -13,6 +13,7 @@ import 'package:sentry_flutter/sentry_flutter.dart';
 import 'app.dart';
 
 import 'package:leopardo_core/core/i18n/device_locale.dart';
+import 'package:leopardo_core/core/theme/app_typography.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -130,7 +131,7 @@ class _StartupRuntimeError extends StatelessWidget {
             textAlign: TextAlign.center,
             style: const TextStyle(
               color: AppColors.mobileDarkText,
-              fontSize: 13,
+              fontSize: AppTypography.sizeBodyCompact,
             ),
           ),
         ),

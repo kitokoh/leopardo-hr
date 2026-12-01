@@ -154,7 +154,7 @@ class _StatusChip extends StatelessWidget {
         label,
         style: TextStyle(
           color: color,
-          fontSize: 10,
+          fontSize: AppTypography.sizeTiny,
           fontWeight: FontWeight.w600,
         ),
       ),

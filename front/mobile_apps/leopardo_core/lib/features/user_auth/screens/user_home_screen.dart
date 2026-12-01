@@ -109,7 +109,7 @@ class UserHomeScreen extends ConsumerWidget {
                     name.isNotEmpty ? name[0].toUpperCase() : '?',
                     style: const TextStyle(
                       color: Colors.white,
-                      fontSize: 22,
+                      fontSize: AppTypography.sizeTitleLarge,
                       fontWeight: FontWeight.w600,
                     ),
                   )

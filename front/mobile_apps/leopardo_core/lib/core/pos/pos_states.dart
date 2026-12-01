@@ -16,6 +16,7 @@
 library;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:leopardo_core/core/theme/app_typography.dart';
 
 /// Cible tactile minimale (guides d'accessibilite).
 const double posMinTouchTarget = 48;
@@ -54,7 +55,7 @@ class PosEmptyState extends StatelessWidget {
               title,
               textAlign: TextAlign.center,
               style: TextStyle(
-                fontSize: 19,
+                fontSize: AppTypography.sizeTitleSmall,
                 fontWeight: FontWeight.w700,
                 color: scheme.onSurface,
               ),
@@ -64,7 +65,9 @@ class PosEmptyState extends StatelessWidget {
               Text(
                 message!,
                 textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 16, color: scheme.onSurfaceVariant),
+                style: TextStyle(
+                    fontSize: AppTypography.sizeBody,
+                    color: scheme.onSurfaceVariant),
               ),
             ],
             if (action != null) ...[const SizedBox(height: 20), action!],
@@ -112,7 +115,7 @@ class PosOfflineBanner extends StatelessWidget {
             child: Text(
               message,
               style: TextStyle(
-                fontSize: 16,
+                fontSize: AppTypography.sizeBody,
                 fontWeight: FontWeight.w600,
                 color: scheme.onTertiaryContainer,
               ),
@@ -160,7 +163,7 @@ class PosErrorBanner extends StatelessWidget {
             child: Text(
               message,
               style: TextStyle(
-                fontSize: 16,
+                fontSize: AppTypography.sizeBody,
                 fontWeight: FontWeight.w600,
                 color: scheme.onErrorContainer,
               ),
@@ -238,7 +241,7 @@ class PosLoadingState extends StatelessWidget {
         children: [
           const CircularProgressIndicator(),
           const SizedBox(height: 16),
-          Text(label, style: const TextStyle(fontSize: 16)),
+          Text(label, style: const TextStyle(fontSize: AppTypography.sizeBody)),
         ],
       ),
     );
@@ -294,7 +297,7 @@ class PosQuickAction extends StatelessWidget {
                   style: TextStyle(
                     // 15 px : plancher de lisibilite a 60 cm, la distance
                     // reelle d'un vendeur debout devant la tablette.
-                    fontSize: 15,
+                    fontSize: AppTypography.sizeBodyMedium,
                     fontWeight: FontWeight.w600,
                     color: enabled ? scheme.onSurface : scheme.outline,
                   ),

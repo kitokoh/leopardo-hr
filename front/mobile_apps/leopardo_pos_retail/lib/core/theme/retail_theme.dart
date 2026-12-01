@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:leopardo_core/core/theme/app_typography.dart';
 
 /// Theme **tablette de caisse** du POS Retail (#9215).
 ///
@@ -62,7 +63,7 @@ class RetailTheme {
         backgroundColor: appBarSurface,
         foregroundColor: scheme.onSurface,
         titleTextStyle: TextStyle(
-          fontSize: 22,
+          fontSize: AppTypography.sizeTitleLarge,
           fontWeight: FontWeight.w700,
           color: scheme.onSurface,
         ),
@@ -79,14 +80,20 @@ class RetailTheme {
         style: FilledButton.styleFrom(
           minimumSize: const Size(minTouchTarget, minTouchTarget),
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-          textStyle: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
+          textStyle: const TextStyle(
+            fontSize: AppTypography.sizeBodyLarge,
+            fontWeight: FontWeight.w600,
+          ),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           minimumSize: const Size(minTouchTarget, minTouchTarget),
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-          textStyle: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
+          textStyle: const TextStyle(
+            fontSize: AppTypography.sizeBodyLarge,
+            fontWeight: FontWeight.w600,
+          ),
         ),
       ),
       listTileTheme: const ListTileThemeData(
@@ -103,7 +110,10 @@ class RetailTheme {
         ),
       ),
       chipTheme: ChipThemeData(
-        labelStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+        labelStyle: const TextStyle(
+          fontSize: AppTypography.sizeBodyMedium,
+          fontWeight: FontWeight.w600,
+        ),
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999)),
       ),
@@ -119,13 +129,16 @@ class RetailTheme {
           horizontal: 16,
           vertical: 18,
         ),
-        labelStyle: const TextStyle(fontSize: 16),
-        hintStyle: const TextStyle(fontSize: 16),
+        labelStyle: const TextStyle(fontSize: AppTypography.sizeBody),
+        hintStyle: const TextStyle(fontSize: AppTypography.sizeBody),
       ),
       snackBarTheme: const SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
         insetPadding: EdgeInsets.all(20),
-        contentTextStyle: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+        contentTextStyle: TextStyle(
+          fontSize: AppTypography.sizeBody,
+          fontWeight: FontWeight.w600,
+        ),
       ),
     );
   }
@@ -136,8 +149,11 @@ class RetailTheme {
   /// illisibles sur une tablette posee a 60 cm. On releve le plancher sans
   /// toucher aux tailles deja grandes.
   static TextTheme _scaledTextTheme(TextTheme base) => base.copyWith(
-        bodySmall: base.bodySmall?.copyWith(fontSize: 15),
-        labelSmall: base.labelSmall?.copyWith(fontSize: 15),
-        labelMedium: base.labelMedium?.copyWith(fontSize: 15),
+        bodySmall:
+            base.bodySmall?.copyWith(fontSize: AppTypography.sizeBodyMedium),
+        labelSmall:
+            base.labelSmall?.copyWith(fontSize: AppTypography.sizeBodyMedium),
+        labelMedium:
+            base.labelMedium?.copyWith(fontSize: AppTypography.sizeBodyMedium),
       );
 }

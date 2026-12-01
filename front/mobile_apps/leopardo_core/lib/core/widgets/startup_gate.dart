@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:leopardo_core/core/theme/app_colors.dart';
+import 'package:leopardo_core/core/theme/app_typography.dart';
 
 typedef StartupInitializer = Future<void> Function();
 
@@ -159,7 +160,7 @@ class _StartupGateState extends State<StartupGate> {
                                 'L',
                                 style: TextStyle(
                                   color: AppColors.mobileMint,
-                                  fontSize: 40,
+                                  fontSize: AppTypography.sizeHero,
                                   fontWeight: FontWeight.w900,
                                 ),
                               ),
@@ -170,7 +171,7 @@ class _StartupGateState extends State<StartupGate> {
                               textAlign: TextAlign.center,
                               style: const TextStyle(
                                 color: AppColors.mobileLavender, // on-surface
-                                fontSize: 22,
+                                fontSize: AppTypography.sizeTitleLarge,
                                 fontWeight: FontWeight.w700,
                                 letterSpacing: -0.5,
                               ),
@@ -194,7 +195,7 @@ class _StartupGateState extends State<StartupGate> {
                                 style: TextStyle(
                                   color: AppColors
                                       .brandOnSurfaceVariant, // on-surface-variant
-                                  fontSize: 14,
+                                  fontSize: AppTypography.sizeBodySmall,
                                   height: 1.4,
                                 ),
                               ),
@@ -205,7 +206,7 @@ class _StartupGateState extends State<StartupGate> {
                                 style: const TextStyle(
                                   color: AppColors
                                       .brandOnSurfaceVariant, // on-surface-variant
-                                  fontSize: 14,
+                                  fontSize: AppTypography.sizeBodySmall,
                                   height: 1.4,
                                 ),
                               ),

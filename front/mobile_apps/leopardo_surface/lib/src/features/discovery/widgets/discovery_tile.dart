@@ -65,7 +65,7 @@ class DiscoveryTile extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: AppTypography.title.copyWith(
-                        fontSize: 15,
+                        fontSize: AppTypography.sizeBodyMedium,
                         color: AppColors.textPrimaryFor(context),
                       ),
                     ),

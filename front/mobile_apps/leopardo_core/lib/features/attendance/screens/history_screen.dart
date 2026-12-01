@@ -8,6 +8,7 @@ import 'package:leopardo_core/core/widgets/shimmer_loading.dart';
 import 'package:leopardo_core/features/attendance/providers/attendance_provider.dart';
 import 'package:leopardo_core/features/auth/providers/auth_provider.dart';
 import 'package:leopardo_core/l10n/l10n.dart';
+import 'package:leopardo_core/core/theme/app_typography.dart';
 
 class HistoryScreen extends ConsumerStatefulWidget {
   const HistoryScreen({super.key});
@@ -132,7 +133,8 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
                         const SizedBox(height: 16),
                         Text(
                           context.l10n.featureComingSoon,
-                          style: const TextStyle(fontSize: 20),
+                          style: const TextStyle(
+                              fontSize: AppTypography.sizeTitle),
                         ),
                         const SizedBox(height: 16),
                         ElevatedButton(
