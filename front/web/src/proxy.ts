@@ -89,6 +89,10 @@ const DASHBOARD_PREFIXES = [  '/dashboard',
   // BC-33 PHARMACY (#9621) — visibilité publique de l'officine : coordonnées et
   // activation de l'annuaire public (données de configuration du tenant).
   '/pharmacy',
+  // SALON-001 — espace de gestion du salon de coiffure / institut de beauté :
+  // registre clients (PII), agenda et chiffre d'affaires. La vitrine PUBLIQUE
+  // vit sous `/salons/{slug}` (hors liste : publique par nature).
+  '/salon',
   '/fuel',
   // #8447 — « Mon Logiciel » (hub des apps du tenant) : zone dashboard.
   '/mon-logiciel',

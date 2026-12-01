@@ -46,6 +46,8 @@ const PROTECTED_PREFIXES = [
   '/hospitality',
   // BC-33 PHARMACY (#9621) — visibilité publique de lofficine (zone dashboard).
   '/pharmacy',
+  // SALON-001 — espace de gestion du salon (zone dashboard, données tenant).
+  '/salon',
   '/fuel',
   // #8447 — « Mon Logiciel » (hub des apps du tenant, zone dashboard).
   '/mon-logiciel',
