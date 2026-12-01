@@ -1773,7 +1773,64 @@
     "emailTemplates": "Emails",
     "settings": "Settings",
     "messaging": "Messaging",
-    "discoverySettings": "Public discovery"
+    "discoverySettings": "Public discovery",
+    "accounting": "Accounting",
+    "accountingActivation": "Get started",
+    "accountingBank": "Bank reconciliation",
+    "accountingChart": "Chart of accounts",
+    "accountingConfig": "Settings",
+    "accountingDashboard": "Dashboard",
+    "accountingDocuments": "Documents",
+    "accountingFiscalYears": "Fiscal years",
+    "accountingLedger": "Ledger",
+    "accountingLettering": "Lettering",
+    "accountingOverview": "Overview",
+    "accountingSettings": "Settings",
+    "accountingStart": "Get started",
+    "accountingStatements": "Financial statements",
+    "acquisitionFunnel": "Acquisition funnel",
+    "aiAssistant": "AI assistant",
+    "alerts": "Alerts",
+    "blogManager": "Blog",
+    "equityInterests": "Equity interests",
+    "forbiddenBack": "Back to dashboard",
+    "forbiddenText": "Your role does not allow access to this page.",
+    "forbiddenTitle": "Access denied",
+    "fuelStation": "Fuel stations",
+    "fuelStationHub": "Fuel station hub",
+    "fuelStationOperations": "Operations",
+    "fuelStationOps": "Operations",
+    "fundraising": "Fundraising",
+    "healthStatus": "Health status",
+    "marketingOs": "Marketing OS",
+    "onlineUsers": "Online users",
+    "provisioning": "Provisioning",
+    "recruitmentOffers": "Job offers",
+    "recruitmentSources": "Sources",
+    "searchIntel": "Search intelligence",
+    "searchIntelAeo": "AEO",
+    "searchIntelCompetitors": "Competitors",
+    "searchIntelContent": "Content",
+    "searchIntelGeo": "GEO",
+    "searchIntelIntegrations": "Integrations",
+    "searchIntelOverview": "Overview",
+    "searchIntelSea": "SEA",
+    "searchIntelSeo": "SEO",
+    "showcase": "Showcase site",
+    "surveyStats": "Solution surveys",
+    "systemHealth": "System health",
+    "team": "Platform team",
+    "trade": "Trade OS",
+    "travel": "Travel agency",
+    "groups": {
+      "pilotage": "Steering",
+      "entreprise": "Company",
+      "facturationOffres": "Billing & plans",
+      "rhPaie": "HR & Payroll",
+      "plateforme": "Platform",
+      "systeme": "System",
+      "referentielsPaie": "Payroll references"
+    }
   },
   "webhooks": {
     "confirm_delete": "Delete this webhook?"
@@ -6157,7 +6214,13 @@
     "travel.seats.state.blocked": "Blocked",
     "travel.seats.state.unavailable": "Unavailable",
     "travel.seats.state.aisle": "Aisle",
-    "travel.seats.state.seat": "Seat"
+    "travel.seats.state.seat": "Seat",
+    "seats": {
+      "layoutNotice": "Changing the seat layout does not move already-booked passengers: their seats stay unchanged. Use the vehicle replacement procedure to resolve a conflict.",
+      "state": {
+        "absent": "Seat absent"
+      }
+    }
   },
   "travelPortal": {
     "title": "Traveler portal",
@@ -8933,8 +8996,6 @@
     "revoked": "Device revoked.",
     "secretWarning": "Never share this token: it is shown only once."
   },
-  "travel.seats.state.absent": "Seat absent",
-  "travel.seats.layoutNotice": "Changing the seat layout does not move already-booked passengers: their seats stay unchanged. Use the vehicle replacement procedure to resolve a conflict.",
   "chatHub": {
     "title": "Messaging",
     "subtitle": "Conversations with your colleagues and work groups",
