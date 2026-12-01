@@ -446,6 +446,30 @@ for motif in '0 1px 2px rgba(15, 23, 42, 0.04)' 'box-shadow 120ms ease, transfor
 done
 expect_flagged 'Réserver maintenant votre séjour' "contre-contrôle : phrase utilisateur reste flaggée (#9594)"
 
+# ── Cas 2d : gabarits de query string (#10098) ───────────────────────────────
+# L'écran cuisine de la PWA Edge passe le nom du paramètre d'URL attendu comme
+# ARGUMENT d'une fonction de copie :
+#   t.kdsMissingBranchHint('?branch_id=<id>')
+# C'est un nom de paramètre, jamais du texte utilisateur. Le contre-contrôle
+# vérifie que l'exception ne s'ouvre pas à une phrase commençant par « ? ».
+mkdir -p "$REPO_TEXT/front/web-offline/src/app/kitchen"
+cat > "$REPO_TEXT/front/web-offline/src/app/kitchen/page.tsx" <<'TSX'
+const BRANCH_ID_PARAM = '?branch_id=<id>'
+const PAGED = '?page={n}&size=20'
+// Contre-contrôle : une vraie phrase utilisateur reste détectée.
+const label = 'Ouvrez cet écran pour choisir la succursale'
+export default function KitchenPage() {
+  return { BRANCH_ID_PARAM, PAGED, label }
+}
+TSX
+git -C "$REPO_TEXT" add -A
+git -C "$REPO_TEXT" commit -q -m "gabarits de query string (#10098)"
+run_guard "$REPO_TEXT"
+for motif in '?branch_id=<id>' '?page={n}&size=20'; do
+  expect_clean "$motif" "gabarit de query string « $motif » (#10098)"
+done
+expect_flagged 'Ouvrez cet écran pour choisir la succursale' "contre-contrôle : phrase utilisateur reste flaggée (#10098)"
+
 # ── Cas 3 : le message d'erreur dit quoi faire (critère 3) ───────────────────
 if ! printf '%s\n' "$OUT" | grep -qF 'catalogue i18n'; then
   printf '%s\n' "$OUT" >&2

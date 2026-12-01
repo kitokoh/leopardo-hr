@@ -26,7 +26,7 @@ Leopardo is the business suite for field-based companies — HR & payroll, atten
 
 Leopardo is the **business suite for field-based companies** — one platform for people, sites, schedules, customers and operational processes across multiple locations, in the cloud or self-hosted.
 
-Its historical foundation is HR and payroll: employee records, attendance, leave, documents, payroll preparation and workforce operations. The suite extends that foundation with accounting, customer relationship management, marketing integrations, an API ecosystem — and **tenant-activable vertical solutions** for sector-specific operations (travel agencies, restaurants and delivery, fuel stations, schools, healthcare, pharmacies).
+Its historical foundation is HR and payroll: employee records, attendance, leave, documents, payroll preparation and workforce operations. The suite extends that foundation with accounting, customer relationship management, marketing integrations, an API ecosystem — and **tenant-activable vertical solutions** for sector-specific operations (travel agencies, restaurants and delivery, fuel stations, schools, healthcare, pharmacies, retail, hospitality, VTC, farm, international trade, made-to-order production).
 
 The suite is organized in three layers:
 
@@ -50,7 +50,7 @@ Growing companies often coordinate HR, attendance, payroll, customer follow-up a
 | Manage company finances | Accounting documents, journals, currencies, VAT and payment-related workflows. |
 | Manage customers | Tenant-scoped accounts, contacts, leads, opportunities, activities and tasks. |
 | Activate customer marketing | Segments, consent, campaigns and official channel adapters. |
-| Run a sector-specific operation | Tenant-activable vertical solutions (pilot): travel agencies, restaurants & delivery, fuel stations, schools, healthcare, pharmacies. |
+| Run a sector-specific operation | Tenant-activable vertical solutions (pilot): travel agencies, restaurants & delivery, fuel stations, schools, healthcare, pharmacies, retail, hospitality, VTC, farm, international trade and made-to-order production. |
 | Integrate existing systems | OpenAPI contracts, SDKs, webhooks and explicit domain events. |
 | Operate securely | Multi-tenant isolation, RBAC, audit, secret scanning and security testing. |
 
@@ -68,8 +68,8 @@ Leopardo is a suite, not a single undifferentiated application. Each module has 
 | **Customer Marketing** | Client workspaces and channel API | Delivered | Segments, consent, campaigns, email/SMS and official WhatsApp integration. |
 | **Platform Administration** | Leopardo admin | Core | Platform configuration, tenant lifecycle, support and commercial operations. |
 | **Commercial CRM** | Leopardo admin only | Existing / evolving | Leopardo’s own acquisition, trials, onboarding and customer conversion pipeline. |
-| **Vertical solutions** | Tenant-activable sector packs | Pilot | Travel agencies, restaurants & delivery, fuel stations, schools, healthcare and pharmacies — see below. |
-| **Mobile suite** | Flutter apps | Core / evolving | Employee, manager, HR, marketing and platform administration experiences. |
+| **Vertical solutions** | Tenant-activable sector packs | Pilot | Travel agencies, restaurants & delivery, fuel stations, schools, healthcare, pharmacies, retail, hospitality, VTC, farm, international trade and made-to-order production — see below. |
+| **Mobile suite** | Flutter apps and Expo apps | Core / evolving | Employee, manager, HR, marketing, platform administration, plus sector apps (restaurant, retail, pharmacy, travel, mobility, careers, hospitality, trade, cameras, accounting, public surface). The Expo app also carries the **Production** producer workspace (work orders, assigned tasks, quality and material status). |
 | **Desktop clients** | Future targeted clients | Planned | Only justified desktop workflows such as intensive accounting or kiosk operation. |
 
 ### Vertical solutions — sector packs on a shared foundation
@@ -84,8 +84,44 @@ Beyond the shared modules, Leopardo ships **vertical solutions**: configuration 
 | **EduManager** | Education | Pilot | Campuses, classes, enrollment and school operations. |
 | **HealthManager** | Healthcare | Pilot | Hospitals and private clinics: patients, appointments, hospitalizations and care billing. |
 | **Pharmacy** | Pharmacy | Pilot | Product catalogue, batch-tracked stock, purchasing, counter sales and prescription register. |
+| **Retail** | Generic retail seller | Pilot | Products, categories, stock levels, online storefront and payment reconciliation. |
+| **HospitalityManager** | Hotels and rentals | Pilot | Establishments, inventory, reservations, leases and rents. |
+| **VTC** | Ride hailing and taxi | Pilot | Ride booking and nearest-driver dispatch on the shared geospatial core. |
+| **Farm OS** | Agriculture | Pilot | Farms and plots, crop cycles and work calendars, inputs and harvests. |
+| **International Trade OS** | Import/export and domestic B2B | Pilot | Sourcing, RFQ, offers, orders, transport, landed costs and documents. |
+| **Production** | Made-to-order manufacturing | Pilot | Order intake (public space or staff), work orders and assigned tasks, supplier material purchasing, blocking quality control, hand-off to delivery. |
 
 Companies outside these sectors simply run the horizontal modules (HR, attendance, payroll, accounting, CRM and more). The onboarding interview maps a declared sector to the matching solution — or to the horizontal toolset.
+
+### What is actually in the repository
+
+The table above describes product intent. The inventory below is measured on the code, not on the roadmap — every number can be re-derived with the command next to it.
+
+| Measured item | Count | How to verify |
+| :--- | ---: | :--- |
+| Backend DDD modules (`api/app/Modules/*`) | 43 | `ls api/app/Modules \| wc -l` |
+| Module route files (`api/routes/modules/*.php`) | 51 | `ls api/routes/modules \| wc -l` |
+| Registered API routes | 2,674 | `php artisan route:list --json \| jq length` |
+| OpenAPI paths | 2,003 | `grep -c '^  /' api/openapi.yaml` |
+| Tenant migrations | 537 | `ls api/database/migrations/tenant \| wc -l` |
+| Backend test files (`*Test.php`) | 1,544 | `find api/tests -name '*Test.php' \| wc -l` |
+| Flutter apps (`front/mobile_apps/leopardo_*`) | 21 | `ls -d front/mobile_apps/leopardo_* \| wc -l` |
+| Expo apps (`front/mobile_expo/*`) | 2 | `ls -d front/mobile_expo/*/ \| wc -l` |
+| CI workflows (`.github/workflows/*.yml`) | 89 | `ls .github/workflows/*.yml \| wc -l` |
+| Governance and quality guards (`dev-hub/tools/*.sh`) | 148 | `ls dev-hub/tools/*.sh \| wc -l` |
+| Documentation files (`docs/**/*.md`) | 1,293 | `find docs -name '*.md' \| wc -l` |
+
+Measured on 2026-12-01 on `main` (`d51e42a0`). These figures move with every merge: re-run the commands rather than trusting the table.
+
+### Module registry — the 36 declared modules
+
+`api/app/Core/Feature/Domain/ModuleRegistry.php` is the single source of truth for what a tenant can activate. It declares 36 entries, each with a `kind`:
+
+- **`solution`** (tenant-activable vertical, fail-closed feature flag): `fuel_station`, `restaurant`, `restaurantmanager`, `edumanager`, `healthmanager`, `travelagency`, `pharmacy`, `fundraising`, `retail`, `hospitality`, `vtc`, `farm_os`, `trade`, `production`, plus `ai_cloud_allowed` (AI cloud egress consent).
+- **`horizontal_tool`** (lives in `metadata.modules`, no platform flag): `cameras`, `training`, `accounting`, `crm`, `company_showcase`, `employees`, `attendance`, `absences`, `contracts`, `payroll`, `reports`, `marketing`.
+- **`module`** (platform-level capability): `rh`, `finance`, `muhasebe`, `leo_ai`, `communication`, `fleet`, `delivery`, `b2b_catalog`, `geo`.
+
+A module absent from this registry cannot be activated at provisioning: `SolutionActivator` is fail-closed. Adding a vertical therefore requires four registrations — the manifest, `config/feature-flags.php`, `Company::KNOWN_MODULES` and this registry — plus a `CODEOWNERS` line for its bounded context.
 
 ### Two CRM contexts — deliberately separate
 
@@ -255,7 +291,7 @@ Leopardo is an active and evolving project. The repository contains production-o
 
 Current project metrics are **measured, not written**: [`docs/ARCHITECTURE_STATUS.md`](docs/ARCHITECTURE_STATUS.md) is generated from disk by `dev-hub/tools/generate-architecture-status.py`, and the CI fails when the committed file diverges. Read the counts there instead of copying them into long-lived marketing claims — a hand-written count is wrong from the next commit.
 
-As measured on 2026-12-01 (commit `d51e42a0`): 42 DDD backend modules, 89 CI workflows, 1,984 OpenAPI paths (2,605 operations), 1,537 backend `*Test.php` files, and 21 Flutter packages declared in `melos.yaml`.
+As measured on 2026-12-01 (commit `d51e42a0`): 43 DDD backend modules, 89 CI workflows, 2,003 OpenAPI paths, 1,544 backend `*Test.php` files, and 21 Flutter packages declared in `melos.yaml`.
 
 ---
 

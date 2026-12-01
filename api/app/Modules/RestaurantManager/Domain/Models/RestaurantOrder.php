@@ -63,6 +63,8 @@ class RestaurantOrder extends Model
         'currency',
         'source',
         'note_redacted',
+        'delivery_address',
+        'delivery_instructions',
         'idempotency_key',
         'version',
     ];

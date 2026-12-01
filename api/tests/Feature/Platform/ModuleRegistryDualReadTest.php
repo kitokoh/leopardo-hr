@@ -143,6 +143,10 @@ class ModuleRegistryDualReadTest extends TestCase
             // fast-path CI #6928. Le snapshot est aligné sur la carte réelle.
             'farm_os' => false,
             'trade' => false,
+            // BC-42 (#10051) : `production` est la 27e entree de la carte,
+            // donc presente dans le snapshot /auth/me. Absente ici, elle
+            // faisait echouer la parite legacy <-> registre.
+            'production' => false,
         ];
 
         /** @var Company $company */

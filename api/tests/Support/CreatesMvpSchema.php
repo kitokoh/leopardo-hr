@@ -5653,6 +5653,242 @@ trait CreatesMvpSchema
             });
         }
 
+        // BC-42 PRODUCTION (#10051) — miroir de la migration tenant
+        // 2026_11_29_000100_10051_create_production_tables. Sans cette table,
+        // les tests passant par CreatesMvpSchema explosent en 42P01
+        // (regression #5418).
+        if (! Schema::hasTable($this->moduleTable('production_workshops'))) {
+            Schema::create($this->moduleTable('production_workshops'), function (Blueprint $table): void {
+                $table->id();
+                $table->uuid('company_id');
+                $table->string('name', 190);
+                $table->string('code', 40)->nullable();
+                $table->string('location', 190)->nullable();
+                $table->boolean('is_active')->default(true);
+                $table->timestamps();
+
+                $table->index(['company_id', 'is_active'], 'production_workshops_company_active_index');
+                $table->unique(['company_id', 'code'], 'production_workshops_company_code_unique');
+            });
+        }
+
+        // BC-42 PRODUCTION (#10051) — miroir de la migration tenant
+        // 2026_11_29_000100_10051_create_production_tables. Sans cette table,
+        // les tests passant par CreatesMvpSchema explosent en 42P01
+        // (regression #5418).
+        if (! Schema::hasTable($this->moduleTable('production_suppliers'))) {
+            Schema::create($this->moduleTable('production_suppliers'), function (Blueprint $table): void {
+                $table->id();
+                $table->uuid('company_id');
+                $table->string('name', 190);
+                $table->string('contact_name', 190)->nullable();
+                $table->string('phone', 40)->nullable();
+                $table->string('email', 190)->nullable();
+                $table->string('address', 255)->nullable();
+                $table->text('notes')->nullable();
+                $table->boolean('is_active')->default(true);
+                $table->timestamps();
+
+                $table->index(['company_id', 'is_active'], 'production_suppliers_company_active_index');
+            });
+        }
+
+        // BC-42 PRODUCTION (#10051) — miroir de la migration tenant
+        // 2026_11_29_000100_10051_create_production_tables. Sans cette table,
+        // les tests passant par CreatesMvpSchema explosent en 42P01
+        // (regression #5418).
+        if (! Schema::hasTable($this->moduleTable('production_producer_profiles'))) {
+            Schema::create($this->moduleTable('production_producer_profiles'), function (Blueprint $table): void {
+                $table->id();
+                $table->uuid('company_id');
+                $table->unsignedBigInteger('employee_id');
+                $table->boolean('is_active')->default(true);
+                $table->timestamp('declared_at')->nullable();
+                $table->timestamps();
+
+                // Un employe ne se declare qu'une fois : la contrainte est
+                // portee par la base, pas seulement par l'action.
+                $table->unique(['company_id', 'employee_id'], 'production_producer_profiles_company_employee_unique');
+            });
+        }
+
+        // BC-42 PRODUCTION (#10051) — miroir de la migration tenant
+        // 2026_11_29_000100_10051_create_production_tables. Sans cette table,
+        // les tests passant par CreatesMvpSchema explosent en 42P01
+        // (regression #5418).
+        if (! Schema::hasTable($this->moduleTable('production_order_requests'))) {
+            Schema::create($this->moduleTable('production_order_requests'), function (Blueprint $table): void {
+                $table->id();
+                $table->uuid('company_id');
+                $table->string('reference', 40);
+                $table->string('source', 20)->default('public_space');
+                $table->unsignedBigInteger('product_id')->nullable();
+                $table->string('product_label', 190);
+                $table->decimal('quantity', 15, 3)->default(1);
+                $table->string('customer_name', 190)->nullable();
+                $table->string('customer_phone', 40)->nullable();
+                $table->string('customer_email', 190)->nullable();
+                $table->text('notes')->nullable();
+                $table->string('status', 30)->default('received');
+                $table->string('idempotency_key', 120)->nullable();
+                $table->unsignedBigInteger('created_by')->nullable();
+                $table->timestamps();
+
+                $table->unique(['company_id', 'reference'], 'production_order_requests_company_reference_unique');
+                $table->unique(['company_id', 'idempotency_key'], 'production_order_requests_company_idem_unique');
+                $table->index(['company_id', 'status'], 'production_order_requests_company_status_index');
+            });
+        }
+
+        // BC-42 PRODUCTION (#10051) — miroir de la migration tenant
+        // 2026_11_29_000100_10051_create_production_tables. Sans cette table,
+        // les tests passant par CreatesMvpSchema explosent en 42P01
+        // (regression #5418).
+        if (! Schema::hasTable($this->moduleTable('production_work_orders'))) {
+            Schema::create($this->moduleTable('production_work_orders'), function (Blueprint $table): void {
+                $table->id();
+                $table->uuid('company_id');
+                $table->string('reference', 40);
+                $table->unsignedBigInteger('order_request_id')->nullable();
+                $table->unsignedBigInteger('workshop_id')->nullable();
+                $table->unsignedBigInteger('product_id')->nullable();
+                $table->string('product_label', 190);
+                $table->decimal('quantity', 15, 3)->default(1);
+                $table->string('status', 30)->default('planned');
+                $table->unsignedInteger('required_tasks_total')->default(0);
+                $table->unsignedInteger('required_tasks_done')->default(0);
+                $table->timestamp('due_at')->nullable();
+                $table->timestamp('started_at')->nullable();
+                $table->timestamp('released_at')->nullable();
+                $table->timestamp('delivered_at')->nullable();
+                $table->string('cancellation_reason', 255)->nullable();
+                $table->unsignedBigInteger('created_by')->nullable();
+                $table->timestamps();
+
+                $table->unique(['company_id', 'reference'], 'production_work_orders_company_reference_unique');
+                $table->index(['company_id', 'status'], 'production_work_orders_company_status_index');
+                $table->index(['company_id', 'workshop_id', 'status'], 'production_work_orders_company_workshop_status_index');
+                $table->index(['company_id', 'order_request_id'], 'production_work_orders_company_request_index');
+            });
+        }
+
+        // BC-42 PRODUCTION (#10051) — miroir de la migration tenant
+        // 2026_11_29_000100_10051_create_production_tables. Sans cette table,
+        // les tests passant par CreatesMvpSchema explosent en 42P01
+        // (regression #5418).
+        if (! Schema::hasTable($this->moduleTable('production_tasks'))) {
+            Schema::create($this->moduleTable('production_tasks'), function (Blueprint $table): void {
+                $table->id();
+                $table->uuid('company_id');
+                $table->unsignedBigInteger('work_order_id');
+                $table->string('label', 190);
+                $table->string('kind', 30)->default('transformation');
+                $table->string('status', 20)->default('todo');
+                $table->boolean('is_required')->default(true);
+                $table->unsignedBigInteger('assigned_employee_id')->nullable();
+                $table->decimal('estimated_hours', 8, 2)->nullable();
+                $table->timestamp('due_at')->nullable();
+                $table->timestamp('completed_at')->nullable();
+                $table->unsignedBigInteger('completed_by')->nullable();
+                $table->text('note')->nullable();
+                $table->unsignedInteger('position')->default(0);
+                $table->timestamps();
+
+                $table->index(['company_id', 'work_order_id'], 'production_tasks_company_work_order_index');
+                $table->index(['company_id', 'assigned_employee_id', 'status'], 'production_tasks_company_employee_status_index');
+            });
+        }
+
+        // BC-42 PRODUCTION (#10051) — miroir de la migration tenant
+        // 2026_11_29_000100_10051_create_production_tables. Sans cette table,
+        // les tests passant par CreatesMvpSchema explosent en 42P01
+        // (regression #5418).
+        if (! Schema::hasTable($this->moduleTable('production_material_requirements'))) {
+            Schema::create($this->moduleTable('production_material_requirements'), function (Blueprint $table): void {
+                $table->id();
+                $table->uuid('company_id');
+                $table->unsignedBigInteger('work_order_id');
+                $table->string('material_label', 190);
+                $table->string('material_sku', 80)->nullable();
+                $table->decimal('quantity_required', 15, 3);
+                $table->decimal('quantity_available', 15, 3)->default(0);
+                $table->decimal('quantity_covered', 15, 3)->default(0);
+                $table->string('unit', 20)->default('unit');
+                $table->string('status', 30)->default('missing');
+                $table->unsignedBigInteger('material_order_id')->nullable();
+                $table->timestamps();
+
+                $table->index(['company_id', 'work_order_id'], 'production_material_requirements_company_work_order_index');
+                $table->index(['company_id', 'status'], 'production_material_requirements_company_status_index');
+            });
+        }
+
+        // BC-42 PRODUCTION (#10051) — miroir de la migration tenant
+        // 2026_11_29_000100_10051_create_production_tables. Sans cette table,
+        // les tests passant par CreatesMvpSchema explosent en 42P01
+        // (regression #5418).
+        if (! Schema::hasTable($this->moduleTable('production_material_orders'))) {
+            Schema::create($this->moduleTable('production_material_orders'), function (Blueprint $table): void {
+                $table->id();
+                $table->uuid('company_id');
+                $table->string('reference', 40);
+                $table->unsignedBigInteger('work_order_id');
+                $table->unsignedBigInteger('supplier_id')->nullable();
+                $table->string('status', 20)->default('draft');
+                $table->timestamp('expected_at')->nullable();
+                $table->timestamp('received_at')->nullable();
+                $table->string('idempotency_key', 120)->nullable();
+                $table->text('notes')->nullable();
+                $table->unsignedBigInteger('created_by')->nullable();
+                $table->timestamps();
+
+                $table->unique(['company_id', 'reference'], 'production_material_orders_company_reference_unique');
+                $table->unique(['company_id', 'idempotency_key'], 'production_material_orders_company_idem_unique');
+                $table->index(['company_id', 'work_order_id'], 'production_material_orders_company_work_order_index');
+            });
+        }
+
+        // BC-42 PRODUCTION (#10051) — miroir de la migration tenant
+        // 2026_11_29_000100_10051_create_production_tables. Sans cette table,
+        // les tests passant par CreatesMvpSchema explosent en 42P01
+        // (regression #5418).
+        if (! Schema::hasTable($this->moduleTable('production_material_order_lines'))) {
+            Schema::create($this->moduleTable('production_material_order_lines'), function (Blueprint $table): void {
+                $table->id();
+                $table->uuid('company_id');
+                $table->unsignedBigInteger('material_order_id');
+                $table->unsignedBigInteger('material_requirement_id')->nullable();
+                $table->string('material_label', 190);
+                $table->decimal('quantity', 15, 3);
+                $table->string('unit', 20)->default('unit');
+                $table->unsignedBigInteger('unit_cost_minor')->nullable();
+                $table->timestamps();
+
+                $table->index(['company_id', 'material_order_id'], 'production_material_order_lines_company_order_index');
+            });
+        }
+
+        // BC-42 PRODUCTION (#10051) — miroir de la migration tenant
+        // 2026_11_29_000100_10051_create_production_tables. Sans cette table,
+        // les tests passant par CreatesMvpSchema explosent en 42P01
+        // (regression #5418).
+        if (! Schema::hasTable($this->moduleTable('production_quality_checks'))) {
+            Schema::create($this->moduleTable('production_quality_checks'), function (Blueprint $table): void {
+                $table->id();
+                $table->uuid('company_id');
+                $table->unsignedBigInteger('work_order_id');
+                $table->string('result', 20)->default('pending');
+                $table->decimal('checked_quantity', 15, 3)->default(0);
+                $table->decimal('rejected_quantity', 15, 3)->default(0);
+                $table->string('defect_reason', 255)->nullable();
+                $table->unsignedBigInteger('checked_by')->nullable();
+                $table->timestamp('checked_at')->nullable();
+                $table->timestamps();
+
+                $table->index(['company_id', 'work_order_id', 'result'], 'production_quality_checks_company_order_result_index');
+            });
+        }
+
     }
 
     private function createVerticalParityTables(): void

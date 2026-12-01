@@ -21,7 +21,9 @@ export type BusinessVertical =
   | 'commerce'
   | 'mobility'
   | 'trade'
-  | 'hospitality';
+  | 'hospitality'
+  // BC-42 PRODUCTION (#10058) — verticale fabrication sur commande.
+  | 'production';
 
 /**
  * Groupes VISUELS de la navigation (miroir de `ClientModuleGroup`).
@@ -86,7 +88,8 @@ export type ClientModuleKey =
   | 'vtc'
   | 'trade'
   | 'hospitality'
-  | 'pharmacy';
+  | 'pharmacy'
+  | 'production';
 
 /** Entree du catalogue de modules (miroir de `ClientModule`). */
 export type ClientModule = {

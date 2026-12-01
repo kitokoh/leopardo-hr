@@ -1773,7 +1773,64 @@
     "emailTemplates": "E-postalar",
     "settings": "Ayarlar",
     "messaging": "Mesajlaşma",
-    "discoverySettings": "Genel keşif"
+    "discoverySettings": "Genel keşif",
+    "accounting": "Muhasebe",
+    "accountingActivation": "Başla",
+    "accountingBank": "Banka mutabakatı",
+    "accountingChart": "Hesap planı",
+    "accountingConfig": "Ayarlar",
+    "accountingDashboard": "Gösterge Paneli",
+    "accountingDocuments": "Belgeler",
+    "accountingFiscalYears": "Mali yıllar",
+    "accountingLedger": "Yevmiye defteri",
+    "accountingLettering": "Mahsuplaştırma",
+    "accountingOverview": "Genel bakış",
+    "accountingSettings": "Ayarlar",
+    "accountingStart": "Başla",
+    "accountingStatements": "Mali tablolar",
+    "acquisitionFunnel": "Edinme hunisi",
+    "aiAssistant": "Yapay Zekâ Asistanı",
+    "alerts": "Uyarılar",
+    "blogManager": "Blog",
+    "equityInterests": "İştirakler",
+    "forbiddenBack": "Gösterge paneline dön",
+    "forbiddenText": "Rolünüz bu sayfaya erişmenize izin vermiyor.",
+    "forbiddenTitle": "Erişim reddedildi",
+    "fuelStation": "Akaryakıt istasyonları",
+    "fuelStationHub": "Akaryakıt istasyon merkezi",
+    "fuelStationOperations": "Operasyonlar",
+    "fuelStationOps": "Operasyonlar",
+    "fundraising": "Fon toplama",
+    "healthStatus": "Sağlık durumu",
+    "marketingOs": "Pazarlama OS",
+    "onlineUsers": "Çevrimiçi kullanıcılar",
+    "provisioning": "Tedarik",
+    "recruitmentOffers": "İş teklifleri",
+    "recruitmentSources": "Kaynaklar",
+    "searchIntel": "Arama Zekâsı",
+    "searchIntelAeo": "AEO",
+    "searchIntelCompetitors": "Rakipler",
+    "searchIntelContent": "İçerik",
+    "searchIntelGeo": "GEO",
+    "searchIntelIntegrations": "Entegrasyonlar",
+    "searchIntelOverview": "Genel bakış",
+    "searchIntelSea": "SEA",
+    "searchIntelSeo": "SEO",
+    "showcase": "Tanıtım sitesi",
+    "surveyStats": "Çözüm anketleri",
+    "systemHealth": "Sistem sağlığı",
+    "team": "Platform ekibi",
+    "trade": "Ticaret OS",
+    "travel": "Seyahat acentesi",
+    "groups": {
+      "pilotage": "Yönetim",
+      "entreprise": "Şirket",
+      "facturationOffres": "Faturalama ve planlar",
+      "rhPaie": "İK ve Bordro",
+      "plateforme": "Platform",
+      "systeme": "Sistem",
+      "referentielsPaie": "Bordro referansları"
+    }
   },
   "webhooks": {
     "confirm_delete": "Bu webhook silinsin mi?"
@@ -6157,7 +6214,13 @@
     "travel.seats.state.blocked": "Bloke",
     "travel.seats.state.unavailable": "Kullanılamaz",
     "travel.seats.state.aisle": "Koridor",
-    "travel.seats.state.seat": "Koltuk"
+    "travel.seats.state.seat": "Koltuk",
+    "seats": {
+      "layoutNotice": "Koltuk düzeni değiştirildiğinde rezervasyonu olan yolcular taşınmaz: koltukları değişmez. Bir çakışmayı çözmek için araç değiştirme prosedürünü kullanın.",
+      "state": {
+        "absent": "Koltuk yok"
+      }
+    }
   },
   "travelPortal": {
     "title": "Yolcu portalı",
@@ -8933,8 +8996,6 @@
     "revoked": "Cihaz iptal edildi.",
     "secretWarning": "Bu jetonu asla paylaşmayın: yalnızca bir kez gösterilir."
   },
-  "travel.seats.state.absent": "Koltuk yok",
-  "travel.seats.layoutNotice": "Koltuk düzeni değiştirildiğinde rezervasyonu olan yolcular taşınmaz: koltukları değişmez. Bir çakışmayı çözmek için araç değiştirme prosedürünü kullanın.",
   "chatHub": {
     "title": "Mesajlaşma",
     "subtitle": "İş arkadaşlarınızla ve çalışma gruplarınızla sohbetler",

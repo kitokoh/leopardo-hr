@@ -15,10 +15,11 @@ Dossiers encore en coexistence partielle — ne pas y ajouter de nouveau code :
 | ~~`api/app/Services/`~~ — répertoire **supprimé** (2026-08-11, #1728), ne rien y ajouter | `Modules/<Name>/Infrastructure/Services/` |
 | `api/app/Exceptions/` (base `DomainException` partagée, encore étendue par des modules) | `Modules/<Name>/Domain/Exceptions/` |
 
-## Modules existants (42 modules)
+## Modules existants (43 modules)
 
 | Module | Domaine couvert |
 |---|---|
+| `Production` | Verticale production sur commande (BC-42) : ateliers, fournisseurs, profils producteurs, demandes de commande (canal collaborateur et espace grand public), ordres de production decoupes en taches affectees, besoins matiere et commandes fournisseur, controles qualite, liberation avec emission de `ProductionReleased` consomme par Delivery (#10050..#10060) |
 | `Paiements` | Socle de paiement interne (BC-38) : wallets a solde derive du ledger, ledger en partie double immuable, transactions idempotentes, registre de fournisseurs administrable (type = code / instance = configuration), `ProviderResolver` par pays/devise/tenant, commissions, reconciliation, rail simulateur (#8680..#8694) |
 | `Showcase` | Site vitrine public 1-clic du tenant (BC-27) : moteur de sections + thèmes, publication draft/published, consultation publique isolée 0 donnée interne (#6864/#6865) |
 | `Pages` | Présence publique par établissement (BC PAGES) : agrégat `Page` lié à un `Site`, publication et vérification de propriété indépendantes, contrat de blocs extensible fourni par les BC verticaux (`core.*`, schéma strict, allowlist d'URL, renderer absent ⇒ omission avec télémétrie) (#8723/#8724) |

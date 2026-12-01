@@ -239,6 +239,13 @@ class Company extends Model
         // verticale). Fail-closed conservé (défaut false) ; gate serveur
         // `module.trade` sur /api/v1/trade/*.
         'trade',
+        // BC-42 PRODUCTION (#10051) — verticale fabrication sur commande
+        // (code du ProductionManifest, flag pose par SolutionActivator).
+        // Enregistree ici DES la creation (lecon #7220/#7235 : sans cette
+        // entree, l'admin plateforme ne peut jamais activer la verticale).
+        // Fail-closed conserve (defaut false) ; gate serveur
+        // `module.production` sur /api/v1/production/*.
+        'production',
     ];
 
     /**

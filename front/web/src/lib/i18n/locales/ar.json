@@ -1773,7 +1773,64 @@
     "emailTemplates": "البريد الإلكتروني",
     "settings": "الإعدادات",
     "messaging": "المراسلة",
-    "discoverySettings": "الاكتشاف العام"
+    "discoverySettings": "الاكتشاف العام",
+    "accounting": "المحاسبة",
+    "accountingActivation": "البدء",
+    "accountingBank": "المطابقة البنكية",
+    "accountingChart": "دليل الحسابات",
+    "accountingConfig": "الإعدادات",
+    "accountingDashboard": "لوحة المعلومات",
+    "accountingDocuments": "المستندات",
+    "accountingFiscalYears": "السنوات المالية",
+    "accountingLedger": "دفتر اليومية",
+    "accountingLettering": "المطابقة",
+    "accountingOverview": "نظرة عامة",
+    "accountingSettings": "الإعدادات",
+    "accountingStart": "البدء",
+    "accountingStatements": "القوائم المالية",
+    "acquisitionFunnel": "مسار الاستقطاب",
+    "aiAssistant": "المساعد الذكي",
+    "alerts": "التنبيهات",
+    "blogManager": "المدونة",
+    "equityInterests": "المساهمات",
+    "forbiddenBack": "العودة إلى لوحة المعلومات",
+    "forbiddenText": "دورك لا يسمح بالوصول إلى هذه الصفحة.",
+    "forbiddenTitle": "تم رفض الوصول",
+    "fuelStation": "محطات الوقود",
+    "fuelStationHub": "مركز محطات الوقود",
+    "fuelStationOperations": "العمليات",
+    "fuelStationOps": "العمليات",
+    "fundraising": "جمع التمويل",
+    "healthStatus": "حالة النظام",
+    "marketingOs": "نظام التسويق",
+    "onlineUsers": "المستخدمون المتصلون",
+    "provisioning": "التجهيز",
+    "recruitmentOffers": "العروض",
+    "recruitmentSources": "المصادر",
+    "searchIntel": "ذكاء البحث",
+    "searchIntelAeo": "تحسين محركات الإجابة",
+    "searchIntelCompetitors": "المنافسون",
+    "searchIntelContent": "المحتوى",
+    "searchIntelGeo": "تحسين محركات الذكاء الاصطناعي",
+    "searchIntelIntegrations": "التكاملات",
+    "searchIntelOverview": "نظرة عامة",
+    "searchIntelSea": "الإعلانات المدفوعة",
+    "searchIntelSeo": "تحسين محركات البحث",
+    "showcase": "الموقع التعريفي",
+    "surveyStats": "استبيانات الحلول",
+    "systemHealth": "صحة النظام",
+    "team": "فريق المنصة",
+    "trade": "نظام التجارة",
+    "travel": "وكالة السفر",
+    "groups": {
+      "pilotage": "القيادة",
+      "entreprise": "الشركة",
+      "facturationOffres": "الفوترة والعروض",
+      "rhPaie": "الموارد البشرية والرواتب",
+      "plateforme": "المنصة",
+      "systeme": "النظام",
+      "referentielsPaie": "مراجع الرواتب"
+    }
   },
   "webhooks": {
     "confirm_delete": "حذف خطاف الويب هذا؟"
@@ -6157,7 +6214,13 @@
     "travel.seats.state.blocked": "محظور",
     "travel.seats.state.unavailable": "غير متاح",
     "travel.seats.state.aisle": "الممر",
-    "travel.seats.state.seat": "مقعد"
+    "travel.seats.state.seat": "مقعد",
+    "seats": {
+      "layoutNotice": "تغيير تخطيط المقاعد لا ينقل الركاب الذين لديهم حجوزات: تبقى مقاعدهم كما هي. استخدم إجراء استبدال المركبة لحل أي تعارض.",
+      "state": {
+        "absent": "مقعد غير موجود"
+      }
+    }
   },
   "travelPortal": {
     "title": "بوابة المسافر",
@@ -8933,8 +8996,6 @@
     "revoked": "تم إلغاء الجهاز.",
     "secretWarning": "لا تشارك هذا الرمز أبدًا: يظهر مرة واحدة فقط."
   },
-  "travel.seats.state.absent": "مقعد غير موجود",
-  "travel.seats.layoutNotice": "تغيير تخطيط المقاعد لا ينقل الركاب الذين لديهم حجوزات: تبقى مقاعدهم كما هي. استخدم إجراء استبدال المركبة لحل أي تعارض.",
   "chatHub": {
     "title": "المراسلة",
     "subtitle": "محادثات مع زملائك ومجموعات العمل",

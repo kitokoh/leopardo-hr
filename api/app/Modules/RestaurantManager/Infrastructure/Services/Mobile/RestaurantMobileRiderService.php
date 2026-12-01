@@ -138,7 +138,14 @@ final class RestaurantMobileRiderService
             'status' => $delivery->status->value,
             'customer_name' => $delivery->delivered_to_contact,
             'customer_phone' => $order?->note_redacted,
-            'address' => $delivery->zone?->name,
+            // #10060 — l'adresse REELLE de la commande. Avant, ce champ
+            // renvoyait `zone?->name` : le livreur partait avec le nom d'une
+            // zone (« Plateau ») au lieu d'une destination. La zone reste en
+            // repli pour les commandes anterieures a la colonne.
+            'address' => $order !== null && $order->delivery_address !== null
+                ? $order->delivery_address
+                : $delivery->zone?->name,
+            'delivery_instructions' => $order !== null ? $order->delivery_instructions : null,
             'fee_minor' => $delivery->fee_minor,
             'order_total_minor' => (int) ($order?->total_minor ?? 0),
         ];

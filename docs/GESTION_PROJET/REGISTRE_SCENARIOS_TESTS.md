@@ -1,3 +1,27 @@
+## 2026-11-29 — Production sur commande (BC-42) et les trois parcours de livraison (#10050..#10060)
+
+**Surface** : 19 routes `api/v1/production/*` + 2 routes publiques `api/v1/public/production/{slug}/order-requests[/{reference}]` ; 4 routes `api/v1/trade/orders/{order}/shipments`, `api/v1/trade/shipments/{shipment}[/transition]` ; `POST /api/v1/public/restaurants/{slug}/orders` (champ `delivery_address`). Migrations tenant `2026_11_29_000100_10051` (10 tables `production_*`), `2026_11_29_000200_10056` (adresse de livraison sur la demande), `2026_11_29_000300_10060` (adresse sur `restaurant_orders`).
+
+**Pourquoi c'est un scenario de test** — le besoin metier va de la declaration du producteur jusqu'a la livraison suivie. Trois maillons n'etaient couverts par AUCUN test parce que le code n'existait pas : le decoupage en ordre de production, le relais `ProductionReleased` -> Delivery, et l'expedition B2B (table et machine a etats presentes depuis #8479, aucune route).
+
+| Scenario | Ce qui serait casse sans lui |
+|---|---|
+| un collaborateur se declare producteur, prend une commande, la decoupe, demarre, termine ses taches, passe le controle qualite et libere | le parcours complet du besoin n'est jamais exerce de bout en bout ; une garde (taches obligatoires, qualite `passed`) pourrait etre absente sans que rien ne le signale |
+| une demande publique cree une demande en `received` et JAMAIS un ordre de production | le decoupage est une decision interne : une fuite ici laisserait un visiteur creer du travail d'atelier |
+| le honeypot `website` repond 201 sans rien creer | refuser en 422 apprendrait la regle a un robot |
+| `ProductionReleased` cree une livraison `source=production` avec l'adresse de la demande | le relais etait emis dans le vide : la livraison n'existait pas |
+| une production SANS adresse ne cree AUCUNE livraison | le listener ne doit pas inventer une adresse de destination |
+| le relais est idempotent par `(company_id, source, source_reference)` | un rejeu creerait deux courses pour une seule production |
+| une expedition B2B se cree sur une commande `confirmed`/`preparing`/`ready`/`shipped` et pas ailleurs | `trade_shipments` existait sans route : une commande pouvait passer `shipped` sans numero de suivi |
+| une expedition `delivered` fait passer la commande `shipped -> delivered` | le suivi de livraison B2B s'arretait a l'expedition |
+| une commande restaurant `order_type=delivery` exige une adresse, un retrait n'en exige pas | exiger l'adresse partout rendrait le retrait impossible ; ne l'exiger nulle part laissait le livreur sans destination |
+| le livreur recoit l'ADRESSE de la commande, pas le nom de la zone | `present()` renvoyait `zone?->name` : le livreur partait avec « Plateau » |
+| isolation tenant : un ordre, une tache ou un employe d'un autre tenant rend 404 | une fuite exposerait le carnet de commandes et les prix fournisseurs d'un autre atelier |
+
+**Couverture executee** — `--filter=Production` → **88 tests** ; `--filter=Delivery` → **222** ; `--filter=Trade` → **215** ; `--filter=Restaurant` → **484** ; `phpstan -c phpstan.ci.neon` niveau 8 → 0 erreur sur les fichiers touches ; `pint --test` → PASS ; gardes BC, isolation, purete des couches, routes, parite front, FormRequest, RLS, couplage, OpenAPI, parite docs → vertes.
+
+**Non couvert** — le suivi public du statut de COURSE cote restaurant (le suivi public expose le statut de la COMMANDE, pas celui de la `RestaurantDelivery`) ; et l'execution reelle d'un transporteur (aucun adaptateur n'est integre, `tracking_reference` et `eta` sont saisis).
+
 ## 2026-11-26 — CI : `main` repasse au vert, et les checks silencieux deviennent requis (#2011)
 
 Surface : `api/routes/modules/travelagency.php` (3 routes dédupliquées), `api/database/migrations/public/2026_05_02_000002_add_ordinary_role_and_nullable_company.php` (DDL compatible RLS), `api/tests/Feature/HrAppRoutesTest.php` (2 payloads), `api/composer.lock` (9 advisories Symfony), `api/phpunit.xml` (shards régénérés), `.github/workflows/mobile-distribution-status-guard.yml` (filtre `paths:` retiré), `dev-hub/tools/branch-protection-canonical.json` + `.github/BRANCH_PROTECTION_REQUIRED.md` (canonique resynchronisé).

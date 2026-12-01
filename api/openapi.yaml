@@ -80413,6 +80413,749 @@ paths:
           $ref: '#/components/responses/Error422'
         '429':
           $ref: '#/components/responses/Error429'
+  /trade/orders/{order}/shipments:
+    get:
+      operationId: api_get_trade_order_shipments
+      tags:
+      - Trade
+      summary: Lister les expeditions d'une commande B2B (#8479)
+      description: >-
+        `trade_shipments` existait depuis #8479 (table, modele, factory,
+        ressource, machine a etats) mais AUCUNE route ne servait la ressource :
+        une expedition ne pouvait etre ni creee ni avancee, et le suivi de
+        livraison B2B n'existait pas.
+      parameters:
+      - name: order
+        in: path
+        required: true
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: Expeditions de la commande, de la plus recente a la plus ancienne
+        '401':
+          $ref: '#/components/responses/Error401'
+        '404':
+          description: Commande inexistante OU d'une autre entreprise (jamais 403)
+        '429':
+          $ref: '#/components/responses/Error429'
+    post:
+      operationId: api_post_trade_order_shipment
+      tags:
+      - Trade
+      summary: Creer une expedition sur une commande en execution (#8479)
+      description: >-
+        Acceptee seulement sur une commande `confirmed`, `preparing`, `ready`
+        ou `shipped` ; les autres etats renvoient 422
+        `INVALID_STATUS_TRANSITION`. `tracking_reference` et `eta` sont SAISIS :
+        aucun adaptateur de transporteur n'est souscrit, rien n'est invente.
+      parameters:
+      - name: order
+        in: path
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                carrier:
+                  type: string
+                  maxLength: 120
+                tracking_reference:
+                  type: string
+                  maxLength: 190
+                eta:
+                  type: string
+                  format: date
+                notes:
+                  type: string
+                  maxLength: 2000
+      responses:
+        '201':
+          description: Expedition creee
+        '401':
+          $ref: '#/components/responses/Error401'
+        '404':
+          description: Commande inexistante OU d'une autre entreprise
+        '422':
+          $ref: '#/components/responses/Error422'
+        '429':
+          $ref: '#/components/responses/Error429'
+  /trade/shipments/{shipment}:
+    get:
+      operationId: api_get_trade_shipment
+      tags:
+      - Trade
+      summary: Detail d'une expedition B2B (#8479)
+      parameters:
+      - name: shipment
+        in: path
+        required: true
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: Expedition avec son statut et ses horodatages
+        '401':
+          $ref: '#/components/responses/Error401'
+        '404':
+          description: Inexistante OU d'une autre entreprise (jamais 403)
+        '429':
+          $ref: '#/components/responses/Error429'
+  /trade/shipments/{shipment}/transition:
+    post:
+      operationId: api_post_trade_shipment_transition
+      tags:
+      - Trade
+      summary: Faire avancer une expedition B2B (#8479)
+      description: >-
+        Le verdict appartient a `TradeShipmentStateMachine` : aucune regle de
+        transition n'est dupliquee dans le controleur. `shipped_at`,
+        `arrived_at` et `delivered_at` sont poses au moment reel. Une
+        expedition `delivered` fait passer la commande `shipped -> delivered`.
+      parameters:
+      - name: shipment
+        in: path
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              properties:
+                status:
+                  type: string
+                  enum: [pending, in_transit, arrived, delivered, failed, cancelled]
+      responses:
+        '200':
+          description: Expedition dans son nouvel etat
+        '401':
+          $ref: '#/components/responses/Error401'
+        '404':
+          description: Inexistante OU d'une autre entreprise
+        '422':
+          $ref: '#/components/responses/Error422'
+        '429':
+          $ref: '#/components/responses/Error429'
+  /production/availability:
+    get:
+      operationId: api_get_production_availability
+      tags:
+      - Production
+      summary: Verdict de disponibilite d'un produit (#10052)
+      description: >-
+        Le verdict porte son motif : `available`, `make_to_order` ou
+        `make_to_order_awaiting_materials`. Le client affiche « a fabriquer, il
+        manque 3 m de tissu » plutot qu'un simple « indisponible ».
+      parameters:
+      - name: product_id
+        in: query
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+      - name: quantity
+        in: query
+        required: true
+        schema:
+          type: number
+          exclusiveMinimum: true
+          minimum: 0
+          maximum: 100000
+      responses:
+        '200':
+          description: Verdict motive
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          description: Feature `production` inactive
+        '422':
+          $ref: '#/components/responses/Error422'
+        '429':
+          $ref: '#/components/responses/Error429'
+  /production/order-requests:
+    post:
+      operationId: api_post_production_order_request
+      tags:
+      - Production
+      summary: Demande de commande saisie par un collaborateur (#10053)
+      description: >-
+        `create_work_order` enchaine directement sur le decoupage : c'est le cas
+        normal d'un collaborateur qui prend une commande au comptoir. Sans ce
+        drapeau, la demande reste en `received`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [product_label, quantity]
+              properties:
+                product_id:
+                  type: integer
+                  minimum: 1
+                product_label:
+                  type: string
+                  maxLength: 190
+                quantity:
+                  type: number
+                  exclusiveMinimum: true
+                  minimum: 0
+                  maximum: 100000
+                customer_name:
+                  type: string
+                  maxLength: 190
+                customer_phone:
+                  type: string
+                  maxLength: 40
+                customer_email:
+                  type: string
+                  format: email
+                  maxLength: 190
+                delivery_address:
+                  type: string
+                  maxLength: 2000
+                delivery_city:
+                  type: string
+                  maxLength: 120
+                delivery_type:
+                  type: string
+                  enum: [parcel, order, food, grocery, medication, document]
+                notes:
+                  type: string
+                  maxLength: 2000
+                create_work_order:
+                  type: boolean
+                workshop_id:
+                  type: integer
+                  minimum: 1
+      responses:
+        '201':
+          description: Demande creee (et eventuellement son ordre de production)
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          description: Acteur sans droit `production.orders.create`
+        '422':
+          $ref: '#/components/responses/Error422'
+        '429':
+          $ref: '#/components/responses/Error429'
+  /production/order-requests/{orderRequest}/work-order:
+    post:
+      operationId: api_post_production_order_request_work_order
+      tags:
+      - Production
+      summary: Decouper une demande en ordre de production (#10054)
+      parameters:
+      - name: orderRequest
+        in: path
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                workshop_id:
+                  type: integer
+                  minimum: 1
+      responses:
+        '201':
+          description: Ordre de production cree
+        '401':
+          $ref: '#/components/responses/Error401'
+        '404':
+          description: Demande inexistante OU d'une autre entreprise
+        '422':
+          $ref: '#/components/responses/Error422'
+        '429':
+          $ref: '#/components/responses/Error429'
+  /production/work-orders:
+    get:
+      operationId: api_get_production_work_orders
+      tags:
+      - Production
+      summary: Lister les ordres de production visibles (#10054)
+      description: >-
+        Un producteur ne voit que les ordres de son atelier ; un responsable voit
+        tout le tenant. Le perimetre est applique par `ProductionWorkOrderPolicy`.
+      parameters:
+      - name: status
+        in: query
+        schema:
+          type: string
+          enum: [planned, in_progress, quality_check, released, cancelled]
+      - name: per_page
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 20
+      responses:
+        '200':
+          description: Liste paginee des ordres visibles
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          description: Feature `production` inactive, ou acteur non producteur
+        '429':
+          $ref: '#/components/responses/Error429'
+  /production/work-orders/{workOrder}:
+    get:
+      operationId: api_get_production_work_order
+      tags:
+      - Production
+      summary: Detail d'un ordre de production (#10054)
+      parameters:
+      - name: workOrder
+        in: path
+        required: true
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: Ordre avec ses taches, son avancement et ses transitions permises
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          description: Ordre d'un atelier hors du perimetre de l'acteur
+        '404':
+          description: Inexistant OU d'une autre entreprise
+        '429':
+          $ref: '#/components/responses/Error429'
+  /production/work-orders/{workOrder}/start:
+    post:
+      operationId: api_post_production_work_order_start
+      tags:
+      - Production
+      summary: Demarrer un ordre de production (#10054)
+      parameters:
+      - name: workOrder
+        in: path
+        required: true
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: Ordre passe en `in_progress`
+        '401':
+          $ref: '#/components/responses/Error401'
+        '404':
+          description: Inexistant OU d'une autre entreprise
+        '422':
+          $ref: '#/components/responses/Error422'
+        '429':
+          $ref: '#/components/responses/Error429'
+  /production/work-orders/{workOrder}/release:
+    post:
+      operationId: api_post_production_work_order_release
+      tags:
+      - Production
+      summary: Valider et liberer un ordre de production (#10056)
+      description: >-
+        Refuse tant que les taches obligatoires ne sont pas terminees ou qu'aucun
+        controle qualite `passed` n'existe. Une fois libere, l'ordre emet
+        `ProductionReleased` : le module Delivery cree alors sa livraison si une
+        adresse existe.
+      parameters:
+      - name: workOrder
+        in: path
+        required: true
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: Ordre passe en `released`
+        '401':
+          $ref: '#/components/responses/Error401'
+        '404':
+          description: Inexistant OU d'une autre entreprise
+        '422':
+          $ref: '#/components/responses/Error422'
+        '429':
+          $ref: '#/components/responses/Error429'
+  /production/work-orders/{workOrder}/tasks:
+    post:
+      operationId: api_post_production_work_order_task
+      tags:
+      - Production
+      summary: Ajouter une tache a un ordre de production (#10054)
+      parameters:
+      - name: workOrder
+        in: path
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [label, kind]
+              properties:
+                label:
+                  type: string
+                  maxLength: 190
+                kind:
+                  type: string
+                  enum: [cutting, assembly, finishing, packaging, other]
+                is_required:
+                  type: boolean
+                estimated_minutes:
+                  type: integer
+                  minimum: 1
+      responses:
+        '201':
+          description: Tache creee
+        '401':
+          $ref: '#/components/responses/Error401'
+        '404':
+          description: Ordre inexistant OU d'une autre entreprise
+        '422':
+          $ref: '#/components/responses/Error422'
+        '429':
+          $ref: '#/components/responses/Error429'
+  /production/work-orders/{workOrder}/tasks/{task}/assign:
+    post:
+      operationId: api_post_production_task_assign
+      tags:
+      - Production
+      summary: Affecter une tache a un collaborateur (#10054)
+      description: >-
+        L'appartenance de l'employe au tenant est verifiee par l'action : un
+        identifiant d'un autre tenant renvoie 404, jamais 403.
+      parameters:
+      - name: workOrder
+        in: path
+        required: true
+        schema:
+          type: integer
+      - name: task
+        in: path
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [employee_id]
+              properties:
+                employee_id:
+                  type: integer
+                  minimum: 1
+      responses:
+        '200':
+          description: Tache affectee
+        '401':
+          $ref: '#/components/responses/Error401'
+        '404':
+          description: Ordre, tache ou employe hors du tenant
+        '422':
+          $ref: '#/components/responses/Error422'
+        '429':
+          $ref: '#/components/responses/Error429'
+  /production/work-orders/{workOrder}/tasks/{task}/complete:
+    post:
+      operationId: api_post_production_task_complete
+      tags:
+      - Production
+      summary: Terminer une tache de production (#10054)
+      description: >-
+        Un employe ne termine que ses taches ; un responsable peut terminer
+        n'importe laquelle (necessaire quand un employe est absent).
+      parameters:
+      - name: workOrder
+        in: path
+        required: true
+        schema:
+          type: integer
+      - name: task
+        in: path
+        required: true
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: Tache terminee, avancement de l'ordre recalcule
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          description: Tache d'un autre collaborateur
+        '404':
+          description: Ordre ou tache hors du tenant
+        '429':
+          $ref: '#/components/responses/Error429'
+  /production/work-orders/{workOrder}/quality-checks:
+    post:
+      operationId: api_post_production_quality_check
+      tags:
+      - Production
+      summary: Enregistrer un controle qualite (#10056)
+      description: >-
+        Un controle `failed` renvoie l'ordre en `in_progress` avec la quantite
+        rebuttee ; un `passed` est la condition necessaire a la liberation.
+      parameters:
+      - name: workOrder
+        in: path
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [result]
+              properties:
+                result:
+                  type: string
+                  enum: [passed, failed]
+                rejected_quantity:
+                  type: number
+                  minimum: 0
+                notes:
+                  type: string
+                  maxLength: 2000
+      responses:
+        '201':
+          description: Controle enregistre
+        '401':
+          $ref: '#/components/responses/Error401'
+        '404':
+          description: Ordre inexistant OU d'une autre entreprise
+        '422':
+          $ref: '#/components/responses/Error422'
+        '429':
+          $ref: '#/components/responses/Error429'
+  /production/work-orders/{workOrder}/material-orders:
+    post:
+      operationId: api_post_production_material_order
+      tags:
+      - Production
+      summary: Commander la matiere manquante a un fournisseur (#10055)
+      parameters:
+      - name: workOrder
+        in: path
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [supplier_id, lines]
+              properties:
+                supplier_id:
+                  type: integer
+                  minimum: 1
+                lines:
+                  type: array
+                  minItems: 1
+                  items:
+                    type: object
+                    required: [label, quantity]
+                    properties:
+                      label:
+                        type: string
+                        maxLength: 190
+                      quantity:
+                        type: number
+                        exclusiveMinimum: true
+                        minimum: 0
+                      unit:
+                        type: string
+                        maxLength: 20
+      responses:
+        '201':
+          description: Commande fournisseur creee en `draft`
+        '401':
+          $ref: '#/components/responses/Error401'
+        '404':
+          description: Ordre ou fournisseur hors du tenant
+        '422':
+          $ref: '#/components/responses/Error422'
+        '429':
+          $ref: '#/components/responses/Error429'
+  /production/material-orders/{materialOrder}/receive:
+    post:
+      operationId: api_post_production_material_order_receive
+      tags:
+      - Production
+      summary: Receptionsner une commande fournisseur (#10055)
+      parameters:
+      - name: materialOrder
+        in: path
+        required: true
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: Commande passee en `received`
+        '401':
+          $ref: '#/components/responses/Error401'
+        '404':
+          description: Inexistante OU d'une autre entreprise
+        '422':
+          $ref: '#/components/responses/Error422'
+        '429':
+          $ref: '#/components/responses/Error429'
+  /production/producers/me:
+    get:
+      operationId: api_get_production_producer_me
+      tags:
+      - Production
+      summary: Etat de la declaration de producteur de l'acteur (#10057)
+      responses:
+        '200':
+          description: Profil producteur, ou `is_active=false` si non declare
+        '401':
+          $ref: '#/components/responses/Error401'
+        '429':
+          $ref: '#/components/responses/Error429'
+    post:
+      operationId: api_post_production_producer_me
+      tags:
+      - Production
+      summary: Se declarer producteur (#10057)
+      description: >-
+        `workshop_id` est optionnel : un collaborateur peut se declarer producteur
+        sans atelier, l'atelier etant rattache plus tard.
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                workshop_id:
+                  type: integer
+                  minimum: 1
+      responses:
+        '201':
+          description: Profil producteur cree ou reactive
+        '401':
+          $ref: '#/components/responses/Error401'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '429':
+          $ref: '#/components/responses/Error429'
+  /public/production/{slug}/order-requests:
+    post:
+      operationId: api_post_public_production_order_request
+      tags:
+      - Production
+      summary: Demande de commande deposee depuis l'espace grand public (#10053)
+      description: >-
+        Cree une demande en `received` et JAMAIS un ordre de production : le
+        decoupage reste une decision interne. Le champ `website` est un honeypot
+        (accepte par la validation, ignore par le controleur qui repond 201 sans
+        rien creer).
+      parameters:
+      - name: slug
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [product_label, quantity, customer_name]
+              properties:
+                product_id:
+                  type: integer
+                  minimum: 1
+                product_label:
+                  type: string
+                  maxLength: 190
+                quantity:
+                  type: number
+                  exclusiveMinimum: true
+                  minimum: 0
+                  maximum: 100000
+                customer_name:
+                  type: string
+                  maxLength: 190
+                customer_phone:
+                  type: string
+                  maxLength: 40
+                customer_email:
+                  type: string
+                  format: email
+                  maxLength: 190
+                delivery_address:
+                  type: string
+                  maxLength: 2000
+                delivery_city:
+                  type: string
+                  maxLength: 120
+                delivery_type:
+                  type: string
+                  enum: [parcel, order, food, grocery, medication, document]
+                notes:
+                  type: string
+                  maxLength: 2000
+                website:
+                  type: string
+                  maxLength: 255
+      responses:
+        '201':
+          description: Demande enregistree (reference et statut `received`)
+        '404':
+          description: Slug inconnu, ou feature `production` inactive
+        '422':
+          $ref: '#/components/responses/Error422'
+        '429':
+          $ref: '#/components/responses/Error429'
+  /public/production/{slug}/order-requests/{reference}:
+    get:
+      operationId: api_get_public_production_order_request
+      tags:
+      - Production
+      summary: Suivre une demande par sa reference (#10053)
+      description: >-
+        Ne renvoie que le statut et le libelle produit : pas de nom du client,
+        pas de telephone, pas d'identifiant interne. La reference est aleatoire
+        donc non enumerable.
+      parameters:
+      - name: slug
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: reference
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Statut et libelle produit
+        '404':
+          description: Reference inconnue pour ce tenant
+        '429':
+          $ref: '#/components/responses/Error429'
   /trade/products:
     get:
       operationId: api_get_trade_products

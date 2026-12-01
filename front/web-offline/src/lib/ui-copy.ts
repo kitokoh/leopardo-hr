@@ -29,6 +29,29 @@ export type UiCopy = {
   footer: (url: string) => string;
   /** #7653 : affiché quand l'API est jointe en same-origin (proxy TLS). */
   sameOrigin: string;
+
+  // ── Kitchen Display System (#8448, i18n #10098) ──────────────────────────
+  // La page /kitchen était entièrement en français codé en dur alors que la
+  // page d'accueil de la même app est localisée depuis #4806.
+  kdsTitle: string;
+  /** Libellé court de l'en-tête (sans le suffixe produit). */
+  kdsHeaderLabel: string;
+  kdsMissingBranchTitle: string;
+  kdsMissingBranchHint: (param: string) => string;
+  kdsBranch: (branchId: number) => string;
+  kdsPendingGestures: (count: number) => string;
+  kdsOnline: string;
+  kdsOffline: string;
+  kdsOfflineNotice: string;
+  kdsEmptyColumn: string;
+  kdsStatusReceived: string;
+  kdsStatusInPreparation: string;
+  kdsStatusReady: string;
+  kdsStatusServed: string;
+  kdsActionStart: string;
+  kdsActionReady: string;
+  kdsActionServe: string;
+  kdsStaleAction: string;
 };
 
 export const UI_LOCALES: UiLocale[] = ['fr', 'en', 'tr', 'ar'];
@@ -52,6 +75,26 @@ export const uiCopy: Record<UiLocale, UiCopy> = {
       "⚠️ Le node Edge local n'est pas joignable. Assurez-vous d'être connecté au réseau local ou que le service Edge est démarré sur le serveur.",
     footer: (url) => `Leopardo RH — Interface Edge locale · ${url}`,
     sameOrigin: 'même origine',
+    kdsTitle: 'Cuisine — Leopardo Edge',
+    kdsHeaderLabel: 'Cuisine',
+    kdsMissingBranchTitle: 'Cuisine — Leopardo Edge',
+    kdsMissingBranchHint: (param) =>
+      `Ouvrez cet écran avec ${param} pour choisir la succursale.`,
+    kdsBranch: (branchId) => `· branche ${branchId}`,
+    kdsPendingGestures: (count) => `${count} geste${count > 1 ? 's' : ''} en attente`,
+    kdsOnline: 'En ligne',
+    kdsOffline: 'Hors ligne',
+    kdsOfflineNotice:
+      'Réseau indisponible — la cuisine continue, les gestes seront synchronisés au retour.',
+    kdsEmptyColumn: 'Aucun ticket.',
+    kdsStatusReceived: 'Reçu',
+    kdsStatusInPreparation: 'En préparation',
+    kdsStatusReady: 'Prêt',
+    kdsStatusServed: 'Servi',
+    kdsActionStart: 'Commencer',
+    kdsActionReady: 'Prêt',
+    kdsActionServe: 'Servi',
+    kdsStaleAction: 'Ce ticket a déjà avancé — action ignorée.',
   },
   en: {
     statusCheck: 'Checking…',
@@ -71,6 +114,26 @@ export const uiCopy: Record<UiLocale, UiCopy> = {
       '⚠️ The local Edge node is unreachable. Make sure you are connected to the local network or that the Edge service is running on the server.',
     footer: (url) => `Leopardo RH — Local Edge interface · ${url}`,
     sameOrigin: 'same origin',
+    kdsTitle: 'Kitchen — Leopardo Edge',
+    kdsHeaderLabel: 'Kitchen',
+    kdsMissingBranchTitle: 'Kitchen — Leopardo Edge',
+    kdsMissingBranchHint: (param) =>
+      `Open this screen with ${param} to choose the branch.`,
+    kdsBranch: (branchId) => `· branch ${branchId}`,
+    kdsPendingGestures: (count) => `${count} pending action${count > 1 ? 's' : ''}`,
+    kdsOnline: 'Online',
+    kdsOffline: 'Offline',
+    kdsOfflineNotice:
+      'Network unavailable — the kitchen keeps running, actions will sync when it returns.',
+    kdsEmptyColumn: 'No tickets.',
+    kdsStatusReceived: 'Received',
+    kdsStatusInPreparation: 'In preparation',
+    kdsStatusReady: 'Ready',
+    kdsStatusServed: 'Served',
+    kdsActionStart: 'Start',
+    kdsActionReady: 'Ready',
+    kdsActionServe: 'Served',
+    kdsStaleAction: 'This ticket has already moved on — action ignored.',
   },
   tr: {
     statusCheck: 'Kontrol ediliyor…',
@@ -90,6 +153,26 @@ export const uiCopy: Record<UiLocale, UiCopy> = {
       '⚠️ Yerel Edge düğümüne ulaşılamıyor. Yerel ağa bağlı olduğunuzdan veya Edge hizmetinin sunucuda çalıştığından emin olun.',
     footer: (url) => `Leopardo RH — Yerel Edge Arayüzü · ${url}`,
     sameOrigin: 'aynı kaynak',
+    kdsTitle: 'Mutfak — Leopardo Edge',
+    kdsHeaderLabel: 'Mutfak',
+    kdsMissingBranchTitle: 'Mutfak — Leopardo Edge',
+    kdsMissingBranchHint: (param) =>
+      `Şubeyi seçmek için bu ekranı ${param} ile açın.`,
+    kdsBranch: (branchId) => `· şube ${branchId}`,
+    kdsPendingGestures: (count) => `${count} bekleyen işlem`,
+    kdsOnline: 'Çevrimiçi',
+    kdsOffline: 'Çevrimdışı',
+    kdsOfflineNotice:
+      'Ağ kullanılamıyor — mutfak çalışmaya devam eder, işlemler ağ dönünce eşitlenir.',
+    kdsEmptyColumn: 'Fiş yok.',
+    kdsStatusReceived: 'Alındı',
+    kdsStatusInPreparation: 'Hazırlanıyor',
+    kdsStatusReady: 'Hazır',
+    kdsStatusServed: 'Servis edildi',
+    kdsActionStart: 'Başlat',
+    kdsActionReady: 'Hazır',
+    kdsActionServe: 'Servis edildi',
+    kdsStaleAction: 'Bu fiş zaten ilerledi — işlem yok sayıldı.',
   },
   ar: {
     statusCheck: 'جارٍ التحقق…',
@@ -109,6 +192,25 @@ export const uiCopy: Record<UiLocale, UiCopy> = {
       '⚠️ عقدة Edge المحلية غير قابلة للوصول. تأكد من اتصالك بالشبكة المحلية أو من أن خدمة Edge تعمل على الخادم.',
     footer: (url) => `ليوباردو RH — واجهة Edge المحلية · ${url}`,
     sameOrigin: 'نفس الأصل',
+    kdsTitle: 'المطبخ — Leopardo Edge',
+    kdsHeaderLabel: 'المطبخ',
+    kdsMissingBranchTitle: 'المطبخ — Leopardo Edge',
+    kdsMissingBranchHint: (param) => `افتح هذه الشاشة باستخدام ${param} لاختيار الفرع.`,
+    kdsBranch: (branchId) => `· الفرع ${branchId}`,
+    kdsPendingGestures: (count) => `${count} إجراء في الانتظار`,
+    kdsOnline: 'متصل',
+    kdsOffline: 'غير متصل',
+    kdsOfflineNotice:
+      'الشبكة غير متاحة — يستمر المطبخ في العمل، وستتم مزامنة الإجراءات عند عودتها.',
+    kdsEmptyColumn: 'لا توجد تذاكر.',
+    kdsStatusReceived: 'مستلم',
+    kdsStatusInPreparation: 'قيد التحضير',
+    kdsStatusReady: 'جاهز',
+    kdsStatusServed: 'تم التقديم',
+    kdsActionStart: 'ابدأ',
+    kdsActionReady: 'جاهز',
+    kdsActionServe: 'تم التقديم',
+    kdsStaleAction: 'تجاوزت هذه التذكرة مرحلتها — تم تجاهل الإجراء.',
   },
 };
 

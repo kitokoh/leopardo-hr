@@ -1,6 +1,6 @@
 {
-  "version": 7,
-  "updated": "2026-11-28",
+  "version": 8,
+  "updated": "2026-12-01",
   "owner": "Marketing / QA",
   "note": "Source de verite des scripts video de promotion. Editable directement : le portail est regenere par build_marketing.py. Chaque script porte un identifiant stable (VID-nn) : ne jamais le reutiliser pour un autre sujet. Depuis la v7 (2026-11-28), VID-01/02/03 portent l'accroche grands comptes « une seule paie pour toutes vos entites » (repositionnement 2026 v2) : le trio paie multi-entites / pointage / controle occupe l'accroche, la suite metier n'apparait qu'en catalogue.",
   "categories": [
@@ -2073,6 +2073,20 @@
           "VID-32"
         ],
         "rationale": "Les hooks 9:16 se calibrent sur les performances des vagues precedentes. Le temoignage client exige un client d'accord pour etre filme : a planifier en dernier."
+      },
+      {
+        "id": "V7",
+        "name": "Verticales complementaires",
+        "goal": "Couvrir les verticales ajoutees apres la grille initiale : livraison, bibliotheque, flotte & cameras, retail, cagnottes et cabinet comptable.",
+        "scripts": [
+          "VID-33",
+          "VID-34",
+          "VID-35",
+          "VID-36",
+          "VID-37",
+          "VID-38"
+        ],
+        "rationale": "Ces six films partagent le meme decor de terrain que les vagues V2/V3 et se tournent apres elles, une fois le vocabulaire visuel stabilise."
       }
     ]
   }

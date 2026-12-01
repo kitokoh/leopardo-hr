@@ -35,6 +35,10 @@ class StoreRestaurantPublicSlugOrderRequest extends FormRequest
             'customer_name' => ['required', 'string', 'max:120'],
             'customer_phone' => ['required', 'string', 'max:30'],
             'order_type' => ['sometimes', 'string', Rule::in(['pickup', 'takeaway', 'delivery'])],
+            // Adresse exigee UNIQUEMENT pour une livraison : une commande a
+            // emporter n'a pas d'adresse, et l'exiger la rendrait impossible.
+            'delivery_address' => ['required_if:order_type,delivery', 'nullable', 'string', 'max:500'],
+            'delivery_instructions' => ['sometimes', 'nullable', 'string', 'max:500'],
             'note' => ['sometimes', 'nullable', 'string', 'max:500'],
             'idempotency_key' => ['sometimes', 'nullable', 'string', 'max:64'],
             'items' => ['required', 'array', 'min:1', 'max:50'],

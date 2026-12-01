@@ -184,6 +184,9 @@ return Application::configure(basePath: dirname(__DIR__))
             // BC-29 COMMUNICATION — gate feature flag communication (R0 #7685).
             'module.communication' => EnsureCommunicationModuleMiddleware::class,
             'module.fundraising' => \App\Modules\Fundraising\Interfaces\Http\Middleware\EnsureFundraisingModuleMiddleware::class,
+            // BC-42 PRODUCTION (#10051) — gate de la verticale fabrication sur
+            // commande : tenant sans le flag `production` → 403 (fail-closed).
+            'module.production' => \App\Modules\Production\Interfaces\Http\Middleware\EnsureProductionModuleMiddleware::class,
             // C-PUBLIC #6882 — accès public par slug (catalogue vitrine).
             'catalog.public' => \App\Http\Middleware\Catalog\EnsureCatalogPublicAccess::class,
             // BC-17 #7807 — marketplace publique Leopardo Marché (slug vendeur, fail-closed 404).

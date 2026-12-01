@@ -75,8 +75,9 @@ final class ModuleRegistry
      * 1.3.0 : entrée `geo` (BC-34, GEO-02/#8351) ajoutée.
      * 1.4.0 : entrée `vtc` (BC-35, VTC-01/#8357) ajoutée.
      * 1.5.0 : entrée `trade` (BC-36, TRADE-001/#8476) ajoutée.
+     * 1.6.0 : entrée `production` (BC-42, #10051) ajoutée.
      */
-    public const VERSION = '1.5.0';
+    public const VERSION = '1.6.0';
 
     /**
      * Source déclarative unique. L'ordre de déclaration reproduit l'ordre
@@ -582,6 +583,20 @@ final class ModuleRegistry
             'horizontal_order' => null,
             'known_order' => 25,
             'description' => 'Solution International Trade OS (BC-36, TRADE-001/#8476 ; gate `module.trade`) : commerce international & B2B domestique — sourcing, RFQ, offres, commandes, transport, coûts rendus, documents.',
+        ],
+        'production' => [
+            'kind' => 'solution',
+            'scope' => 'solution',
+            'default' => false,
+            'since' => '4.37.0',
+            'killable' => true,
+            'platform_flag' => true,
+            'exposed_in_flags' => true,
+            'platform_exposable' => true,
+            'metadata_mirror' => null,
+            'horizontal_order' => null,
+            'known_order' => 26,
+            'description' => 'Verticale Production sur commande (BC-42, #10051 ; gate `module.production`) : commandes sur mesure (grand public ou collaborateur), ordres de production et tâches affectées, approvisionnement matière, contrôle qualité bloquant, relais livraison.',
         ],
     ];
 

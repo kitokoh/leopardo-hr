@@ -186,6 +186,11 @@
 # module entier protège aussi les sondes qui seront ajoutées.
 /api/app/Modules/Platform/ @kitokoh
 
+# BC-42 PRODUCTION (#10051) — fabrication sur commande : commandes sur mesure,
+# ordres de production et taches, approvisionnement matiere, controle qualite,
+# relais livraison. Dossier de module (MAT-001 : une ligne par BC actif).
+/api/app/Modules/Production/ @kitokoh
+
 # Blueprints de déploiement : topologie, plans, gates de démarrage.
 /render.yaml                    @kitokoh
 /render.prod.yaml               @kitokoh
