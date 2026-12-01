@@ -190,14 +190,14 @@ const landingCopy: Record<AppLocale, LandingCopy> = {
       mySpace: 'Mon espace',
       menuLabel: 'Menu',
       localeLabel: 'Langue',
-      // Positionnement unique : « Leopardo » seul, baseline « Business OS ».
-      brandTagline: 'Business OS',
+      // Positionnement unique : « Leopardo » seul, baseline « Business suite ».
+      brandTagline: 'Business suite',
     },
     hero: {
       // #8066 — H1 outcome-first : « entreprise » en promesse, paie/pointage en preuve,
       // « chez vous » porte le self-host sans jargon ; « remplace Excel, WhatsApp et le
       // papier » (meilleure phrase de la page) remontée en tête de sous-titre.
-      badge: 'Business OS',
+      badge: 'Business suite',
       badgeNew: 'Nouveau',
       titleTop: 'Toute votre entreprise,',
       titleBottom: 'dans une seule application.',
@@ -358,12 +358,12 @@ const landingCopy: Record<AppLocale, LandingCopy> = {
       mySpace: 'My space',
       menuLabel: 'Menu',
       localeLabel: 'Language',
-      // Single naming: "Leopardo" alone, baseline "Business OS".
-      brandTagline: 'Business OS',
+      // Single naming: "Leopardo" alone, baseline "Business suite".
+      brandTagline: 'Business suite',
     },
     hero: {
       // #8066 — outcome-first H1, same intent as FR
-      badge: 'Business OS',
+      badge: 'Business suite',
       badgeNew: 'New',
       titleTop: 'Your whole business,',
       titleBottom: 'in one single app.',
@@ -523,12 +523,12 @@ const landingCopy: Record<AppLocale, LandingCopy> = {
       mySpace: 'Hesabim',
       menuLabel: 'Menu',
       localeLabel: 'Dil',
-      // Tek adlandırma: yalnız "Leopardo", alt başlık "Business OS".
-      brandTagline: 'Business OS',
+      // Tek adlandırma: yalnız "Leopardo", alt başlık "Business suite".
+      brandTagline: 'Business suite',
     },
     hero: {
       // #8066 — FR/EN ile aynı niyet: sonuç odaklı H1
-      badge: 'Business OS',
+      badge: 'Business suite',
       badgeNew: 'Yeni',
       titleTop: 'Tüm işletmeniz,',
       titleBottom: 'tek bir uygulamada.',
@@ -689,11 +689,11 @@ const landingCopy: Record<AppLocale, LandingCopy> = {
       menuLabel: 'القائمة',
       localeLabel: 'اللغة',
       // تسمية موحّدة: «Leopardo» فقط، مع الوصف «نظام تشغيل الأعمال».
-      brandTagline: 'Business OS',
+      brandTagline: 'Business suite',
     },
     hero: {
       // #8066 — نفس نية العنوان الفرنسي/الإنجليزي: النتيجة أولاً
-      badge: 'Business OS',
+      badge: 'Business suite',
       badgeNew: 'جديد',
       titleTop: 'كل أعمالك،',
       titleBottom: 'في تطبيق واحد.',

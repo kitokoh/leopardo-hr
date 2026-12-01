@@ -20,7 +20,7 @@ Règles applicables à **tout nouveau** dossier ou fichier de `docs/` (les exist
 | **1 dossier = 1 README** | Chaque dossier-famille a un `README.md` d'index expliquant son périmètre. |
 
 > **Ces règles sont vérifiées en CI** par `dev-hub/tools/check-docs-hygiene.sh`
-> (workflow `docs-hygiene-guard.yml`, issue #9772) : deux dossiers de `docs/` dont
+> (workflow `guards-fast.yml`, issue #9772) : deux dossiers de `docs/` dont
 > les noms ne diffèrent que par la casse font échouer la garde, et tout fichier
 > **non déclaré** au premier niveau de `docs/` fait échouer la garde. Les 12
 > fichiers historiques encore à la racine sont une **dette déclarée** dans

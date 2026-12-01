@@ -56,7 +56,7 @@ export const BRAND_CYAN = {
   950: '#083344',
 } as const;
 
-/** Ambre — accent chaud de l'emblème et du slogan « BUSINESS OS ». */
+/** Ambre — accent chaud de l'emblème et du slogan « BUSINESS SUITE ». */
 export const BRAND_AMBER = {
   300: '#fcd34d',
   400: '#fbbf24',
@@ -135,7 +135,7 @@ export const BRAND_TYPOGRAPHY = {
 } as const;
 
 /** Slogan officiel. */
-export const BRAND_TAGLINE = 'BUSINESS OS';
+export const BRAND_TAGLINE = 'BUSINESS SUITE';
 
 /** Nom officiel de la marque (casse exacte). */
 export const BRAND_NAME = 'Leopardo';

@@ -101,7 +101,7 @@ function buildNavEntries(locale: AppLocale): NavEntry[] {
   // directe, c'est un argument de vente.
   return [
     // Mission Leopardo — « Trade » quitte la barre du haut : le point d'entrée
-    // du Business OS vit désormais dans les offres (/packs, carte dédiée) ET
+    // de la suite métier vit désormais dans les offres (/packs, carte dédiée) ET
     // sous la constellation (fiche interactive). Le lien profond /trade reste
     // servi — routes, sitemap et redirections inchangés.
     { href: '/business/pricing', label: nav('pricing') },

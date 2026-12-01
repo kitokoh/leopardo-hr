@@ -2,7 +2,7 @@
 
 # Leopardo
 
-### The Business OS for field-based companies
+### The business suite for field-based companies
 
 Leopardo is the business suite for field-based companies — HR & payroll, attendance, leave, CRM, accounting and operations, on web, mobile and kiosks.
 
@@ -18,13 +18,13 @@ Leopardo is the business suite for field-based companies — HR & payroll, atten
 
 </div>
 
-![Leopardo — Business OS pour les opérations des entreprises de terrain](assets/branding/og-banner.png)
+![Leopardo — suite métier pour les opérations des entreprises de terrain](assets/branding/og-banner.png)
 
 ---
 
 ## What is Leopardo?
 
-Leopardo is the **Business OS for field-based companies** — one platform for people, sites, schedules, customers and operational processes across multiple locations, in the cloud or self-hosted.
+Leopardo is the **business suite for field-based companies** — one platform for people, sites, schedules, customers and operational processes across multiple locations, in the cloud or self-hosted.
 
 Its historical foundation is HR and payroll: employee records, attendance, leave, documents, payroll preparation and workforce operations. The suite extends that foundation with accounting, customer relationship management, marketing integrations, an API ecosystem — and **tenant-activable vertical solutions** for sector-specific operations (travel agencies, restaurants and delivery, fuel stations, schools, healthcare, pharmacies).
 
@@ -64,8 +64,8 @@ Leopardo is a suite, not a single undifferentiated application. Each module has 
 | **Payroll** | Web and accounting/RH workflows | Core / evolving | Payroll preparation, country rules, validation and compliant outputs. |
 | **Attendance & Workforce** | Mobile, web, kiosk and edge | Core / evolving | Attendance, schedules, sites, GPS-aware and biometric paths. |
 | **Accounting** | Admin and finance workspaces | Evolving | Documents, journals, currencies, VAT, payments and reports. |
-| **Customer CRM** | Client workspaces and tenant API | Planned V0/V1 | Customer accounts, contacts, leads, opportunities, activities and tasks. |
-| **Customer Marketing** | Client workspaces and channel API | Planned V1 | Segments, consent, campaigns, email/SMS and official WhatsApp integration. |
+| **Customer CRM** | Client workspaces and tenant API | Delivered | Customer accounts, contacts, leads, opportunities, activities and tasks. |
+| **Customer Marketing** | Client workspaces and channel API | Delivered | Segments, consent, campaigns, email/SMS and official WhatsApp integration. |
 | **Platform Administration** | Leopardo admin | Core | Platform configuration, tenant lifecycle, support and commercial operations. |
 | **Commercial CRM** | Leopardo admin only | Existing / evolving | Leopardo’s own acquisition, trials, onboarding and customer conversion pipeline. |
 | **Vertical solutions** | Tenant-activable sector packs | Pilot | Travel agencies, restaurants & delivery, fuel stations, schools, healthcare and pharmacies — see below. |
@@ -233,7 +233,7 @@ The security model includes:
 - encrypted or minimized sensitive data and masked logs;
 - signed webhook verification and replay protection;
 - expiring export URLs and controlled file handling;
-- CodeQL, secret scanning, dependency audit, Semgrep and OWASP ZAP workflows;
+- CodeQL (including Semgrep rules), secret scanning, dependency audit and OWASP ZAP workflows;
 - a private responsible disclosure process in [SECURITY.md](SECURITY.md).
 
 > Security controls reduce risk; they do not replace operational review, backups, monitoring and responsible deployment.
@@ -253,7 +253,9 @@ Leopardo is an active and evolving project. The repository contains production-o
 | **Planned** | Architecture and issues prepared; implementation is not yet complete. |
 | **Pilot** | Enabled for selected tenants or workflows with explicit monitoring and rollback. |
 
-Current project metrics are maintained in the repository audit and operational documents. They should not be copied into long-lived marketing claims without updating their measurement date. As measured on 2026-09-20, the repository counts 31 DDD backend modules, 72 CI workflows, 994 OpenAPI paths, 1,120 backend `*Test.php` files, 8 Flutter apps plus the shared `leopardo_core` package, and over 1,000 documentation files under `docs/`.
+Current project metrics are **measured, not written**: [`docs/ARCHITECTURE_STATUS.md`](docs/ARCHITECTURE_STATUS.md) is generated from disk by `dev-hub/tools/generate-architecture-status.py`, and the CI fails when the committed file diverges. Read the counts there instead of copying them into long-lived marketing claims — a hand-written count is wrong from the next commit.
+
+As measured on 2026-12-01 (commit `d51e42a0`): 42 DDD backend modules, 89 CI workflows, 1,984 OpenAPI paths (2,605 operations), 1,537 backend `*Test.php` files, and 21 Flutter packages declared in `melos.yaml`.
 
 ---
 
@@ -284,7 +286,7 @@ Install Git, Docker Compose, PHP 8.4, Composer, Node.js and Flutter if you inten
 > migration (geospatial core, `geography(Point, 4326)` columns and `ST_*`
 > functions). A plain `postgres:16` image does **not** ship it and the migration
 > will fail. Use the `postgis/postgis:16-3.5-alpine` image (as `docker-compose.yml`
-> does) or install `postgresql-15-postgis-3` on a host PostgreSQL. See
+> does) or install `postgresql-16-postgis-3` on a host PostgreSQL. See
 > [DEVELOPMENT.md](DEVELOPMENT.md#prerequisites).
 
 ### Run locally

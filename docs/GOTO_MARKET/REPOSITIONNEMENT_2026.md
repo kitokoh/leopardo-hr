@@ -10,7 +10,9 @@
 
 ## 1. Le constat, sans détour
 
-Le dépôt porte **42 modules API**, **12 applications Flutter**, **56 modules de recette**, **32 profils** et **994 endpoints**. C'est un actif d'ingénierie rare. Et il n'a **aucune traction** : 14 stars, 2 abonnés, 0 revenu publié.
+Le dépôt porte **42 modules API**, **21 packages Flutter** (dont 11 apps distribuées — voir `docs/REFERENTIEL_PRODUIT/METRIQUES_VITRINE.md`), **56 modules de recette**, **32 profils** et **1 984 chemins OpenAPI** (2 605 opérations). C'est un actif d'ingénierie rare. Et il n'a **aucune traction** : 14 stars, 2 abonnés, 0 revenu publié.
+
+> **Chiffres mesurés le 2026-11-28** — source unique : `docs/REFERENTIEL_PRODUIT/METRIQUES_VITRINE.md`. Ne pas recopier un comptage sans sa date de mesure.
 
 Le problème n'est pas la capacité de construire. Le problème est que le produit répond à toutes les questions sauf à la seule qui compte au lancement : **« pour qui, d'abord ? »**
 
@@ -31,7 +33,7 @@ Lecture par **besoin**, pas par module. Sept besoins, classés par intensité de
 | 1 | **Une paie juste, par entité et consolidée** | 🔴 Critique | Moteur multi-pays (21 pays résolus), runs DZ/MA vérifiés | **Multi-entités non modélisé** |
 | 2 | **Prouver les heures à l'échelle** | 🔴 Critique | Pointage mobile/GPS/kiosque, EdgeSync hors-ligne | Charge non testée à 1 000+ |
 | 3 | **Contrôler et auditer** | 🔴 Critique | RBAC, SSO OIDC, journal IA | **Pas d'audit immuable général** |
-| 4 | **S'intégrer au SI existant** | 🟠 Forte | API versionnée, 994 endpoints, exports comptables | **Pas de SCIM** |
+| 4 | **S'intégrer au SI existant** | 🟠 Forte | API versionnée, 1 984 chemins OpenAPI, exports comptables | **Pas de SCIM** |
 | 5 | **Maîtriser l'hébergement** | 🟠 Forte | Auto-hébergement (MIT, Docker, Render) | À documenter |
 | 6 | **Consolider le reporting groupe** | 🟡 Moyenne | Rapports Platform (headcount, turnover, absentéisme) | Pas de consolidation |
 | 7 | **IA gouvernée** | 🟡 Moyenne | Assistant Leo, journal d'audit IA | Secondaire |
@@ -232,7 +234,7 @@ Le périmètre complet devient alors un **catalogue**, pas un argumentaire.
 | PME de terrain 5-150 salariés | **Groupe multi-entités 500-5 000 salariés** |
 | Cabinet comptable = canal principal | **Vente directe + intégrateurs SI** |
 | 3 modules : Paie, Pointage, RH/absences | 3 modules : Paie multi-entités, Pointage, **Contrôle** |
-| 38 modules en catalogue | 39 modules en catalogue |
+| 38 modules en catalogue | 42 modules en catalogue |
 | 1 pays en avant (DZ) | **3 pays** (DZ, MA, TN) |
 | 2 cibles (dirigeant PME, cabinet) | **6 interlocuteurs** (DAF, DRH, DSI, RSSI, achats, DG) |
 | « Essayer 14 jours » | **« Pilote payant 12 semaines »** |

@@ -54,6 +54,10 @@ FORBIDDEN_PATTERNS=(
   "hr software"
   "ik yazilimi"
   "نظام موارد بشرية سحابي"
+  # #10064 — « Business OS » est une categorie interdite par
+  # REPOSITIONNEMENT_2026.md l. 7 (« Jamais ... ni "Business OS" »). Le README
+  # la portait en titre : la garde ne la couvrait pas, donc la derive est passee.
+  "business os"
 )
 
 normalize() { tr '[:upper:]' '[:lower:]' | sed -e 's/[[:space:]]\+/ /g'; }

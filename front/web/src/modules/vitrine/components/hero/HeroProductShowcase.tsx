@@ -6,7 +6,7 @@
  * Montre le produit réel dès le héro (pattern des leaders du segment) :
  * - Screenshot produit réel (dashboard de présence, `public/screenshots/`)
  *   dans un cadre navigateur (`HeroProductVisual`, image `priority` → LCP).
- * - Badge de réassurance « cloud ou auto-hébergé » : la promesse Business OS
+ * - Badge de réassurance « cloud ou auto-hébergé » : la promesse de la suite métier
  *   est la maîtrise de l'outil, pas un modèle de licence. Aucun appel réseau,
  *   le badge est statique au build.
  * La mascotte Leo reste un élément de marque secondaire (onboarding,

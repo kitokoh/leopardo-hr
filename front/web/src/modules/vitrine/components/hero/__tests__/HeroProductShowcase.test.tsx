@@ -4,7 +4,7 @@ import { HeroProductShowcase } from '../HeroProductShowcase';
 
 /**
  * Le héro doit montrer le produit réel (screenshot, pas la mascotte) et un
- * badge de réassurance « cloud ou auto-hébergé » — la promesse Business OS,
+ * badge de réassurance « cloud ou auto-hébergé » — la promesse de la suite métier,
  * sans vocabulaire de licence.
  */
 describe('HeroProductShowcase', () => {

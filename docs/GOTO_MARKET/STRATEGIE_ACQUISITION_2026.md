@@ -12,7 +12,23 @@
 > `docs/REFERENTIEL_PRODUIT/POSITIONNEMENT_SUITE_METIER.md` (catégorie « suite métier »,
 > jamais « logiciel RH » / « SaaS RH » / « HR SaaS » comme catégorie — garde CI #7428).
 
-**Version :** 1.0 · **Date :** 2026-09-20 · **Statut :** stratégie active — déclinée en issues GitHub (voir §9)
+**Version :** 1.0 · **Date :** 2026-09-20 · **Statut :** ⛔ **SUPERSEDED** (2026-12-01, #10067)
+
+> ⛔ **Ce document n'est plus la stratégie active.** Il est conservé parce qu'il
+> documente une hypothèse testée et abandonnée, ce qui a de la valeur — mais il
+> ne doit plus servir de cadre d'exécution.
+>
+> **Stratégie de référence :** [`REPOSITIONNEMENT_2026.md`](REPOSITIONNEMENT_2026.md) v2
+> (2026-11-28, #10024) — cible groupe multi-entités 500-5 000 salariés, pilote
+> payant 12 semaines, entrée par le DAF, ticket 30-80 k€/an.
+>
+> **Décision et arbitrage :** [`ADR_GTM_001_STRATEGIE_UNIQUE.md`](ADR_GTM_001_STRATEGIE_UNIQUE.md).
+>
+> **Ce qui survit de ce document :** le SEO d'interception, les annuaires open
+> source et l'essai 14 jours restent valables comme **canal secondaire** pour
+> les leads `cold` et `warm` (voir [`QUALIFICATION_LEADS.md`](QUALIFICATION_LEADS.md)).
+> Product Hunt, Show HN, Reddit et les groupes Facebook ne sont plus une
+> séquence de lancement ; le cabinet comptable n'est plus un canal outillé.
 
 ---
 

@@ -11,7 +11,32 @@ const demoSchema = z.object({
   email: z.string().email().max(255),
   company: z.string().min(2).max(100),
   phone: z.string().max(30).optional().or(z.literal('')),
-  employees: z.enum(['1-10', '11-50', '51-200', '201-500', '500+']).optional().or(z.literal('')),
+  employees: z.enum(['1-10', '11-50', '51-200', '201-500', '501-1000', '1001-5000', '5000+']).optional().or(z.literal('')),
+  // #10066 — champs de qualification (voir LeadQualificationScorer côté API).
+  legalEntities: z.enum(['1', '2-5', '6-20', '20+']).optional().or(z.literal('')),
+  role: z.enum(['founder', 'manager', 'hr', 'operations', 'cfo', 'daf', 'other']).optional().or(z.literal('')),
+  sector: z
+    .enum([
+      'travel',
+      'restaurant',
+      'retail',
+      'hospitality',
+      'trade',
+      'pharmacy',
+      'mobility',
+      'education',
+      'healthcare',
+      'construction',
+      'logistics',
+      'other',
+    ])
+    .optional()
+    .or(z.literal('')),
+  currentTool: z
+    .enum(['legacy_onprem', 'competitor_ending', 'competitor', 'spreadsheets', 'none'])
+    .optional()
+    .or(z.literal('')),
+  deadline: z.enum(['immediate', 'quarter', 'year', 'none']).optional().or(z.literal('')),
   preferredDate: z.string().max(40).optional().or(z.literal('')),
   message: z.string().max(5000).optional().or(z.literal('')),
   locale: z.enum(['fr', 'en', 'ar', 'tr']).optional(),
@@ -57,6 +82,14 @@ export async function POST(request: NextRequest) {
       company: sanitizeInput(validatedData.company),
       phone: validatedData.phone ? sanitizeInput(validatedData.phone) : undefined,
       employees: validatedData.employees || undefined,
+      // #10066 — qualification : ces champs alimentent le score 0-100 côté
+      // API. Les noms sont en camelCase côté formulaire et snake_case dans le
+      // `payload` persisté (voir LeadQualificationScorer).
+      legal_entities: validatedData.legalEntities || undefined,
+      role: validatedData.role || undefined,
+      sector: validatedData.sector || undefined,
+      current_tool: validatedData.currentTool || undefined,
+      deadline: validatedData.deadline || undefined,
       preferredDate: validatedData.preferredDate || undefined,
       message: validatedData.message ? sanitizeInput(validatedData.message) : undefined,
     };

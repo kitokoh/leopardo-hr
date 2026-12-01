@@ -15,7 +15,7 @@ export interface LeopardoBrandMarkProps {
   variant?: 'full' | 'icon';
   /** Ambiance de couleur : 'auto' (suit le thème dark/light), 'dark' (fond sombre garanti), 'light'. */
   tone?: 'auto' | 'dark' | 'light';
-  /** Slogan sous le titre (défaut : "BUSINESS OS"). */
+  /** Slogan sous le titre (défaut : "BUSINESS SUITE"). */
   subtitle?: string;
   /** Active l'aura lumineuse diffuse au survol. */
   withGlow?: boolean;
@@ -57,7 +57,7 @@ export function LeopardoBrandMark({
   size = 'md',
   variant = 'full',
   tone = 'auto',
-  subtitle = 'BUSINESS OS',
+  subtitle = 'BUSINESS SUITE',
   withGlow = true,
   className = '',
 }: LeopardoBrandMarkProps) {

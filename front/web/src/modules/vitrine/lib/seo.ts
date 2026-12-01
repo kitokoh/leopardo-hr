@@ -781,15 +781,15 @@ export function getPageMetadata(page: string, lang?: string): SEOMetadata {
  */
 export const rootSeoL10n: Record<'fr' | 'en' | 'tr' | 'ar', { keywords: string[]; ogImageAlt: string }> = {
   fr: {
-    keywords: ['suite métier', 'Business OS', 'suite de gestion entreprises de terrain', 'SaaS RH', 'logiciel RH', 'paie', 'pointage mobile', 'absences', 'kiosque RH', 'multi-tenant', 'RH multilingue'],
+    keywords: ['suite métier', 'suite de gestion entreprises de terrain', 'SaaS RH', 'logiciel RH', 'paie', 'pointage mobile', 'absences', 'kiosque RH', 'multi-tenant', 'RH multilingue'],
     ogImageAlt: String(t('fr', 'seoRoot.ogImageAlt') ?? ''),
   },
   en: {
-    keywords: ['business suite', 'Business OS', 'business suite for field-based companies', 'HR SaaS', 'HR software', 'payroll', 'mobile time tracking', 'leave management', 'HR kiosk', 'multi-tenant', 'multilingual HR'],
+    keywords: ['business suite', 'business suite for field-based companies', 'HR SaaS', 'HR software', 'payroll', 'mobile time tracking', 'leave management', 'HR kiosk', 'multi-tenant', 'multilingual HR'],
     ogImageAlt: String(t('en', 'seoRoot.ogImageAlt') ?? ''),
   },
   tr: {
-    keywords: ['işletme yönetimi paketi', 'Business OS', 'saha şirketleri için yönetim paketi', 'İK SaaS', 'İK yazılımı', 'bordro', 'mobil yoklama', 'izin yönetimi', 'İK kiosk', 'çok kiracılı', 'çok dilli İK'],
+    keywords: ['işletme yönetimi paketi', 'saha şirketleri için yönetim paketi', 'İK SaaS', 'İK yazılımı', 'bordro', 'mobil yoklama', 'izin yönetimi', 'İK kiosk', 'çok kiracılı', 'çok dilli İK'],
     ogImageAlt: String(t('tr', 'seoRoot.ogImageAlt') ?? ''),
   },
   ar: {

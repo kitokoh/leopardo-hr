@@ -61,7 +61,7 @@ describe('kit de marque — assets', () => {
 describe('kit de marque — identité', () => {
   it('fixe le nom et le slogan officiels', () => {
     expect(BRAND_NAME).toBe('Leopardo');
-    expect(BRAND_TAGLINE).toBe('BUSINESS OS');
+    expect(BRAND_TAGLINE).toBe('BUSINESS SUITE');
   });
 
   it('définit un espace de sécurité non nul', () => {
