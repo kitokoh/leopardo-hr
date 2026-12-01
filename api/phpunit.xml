@@ -892,6 +892,7 @@
         </testsuite>
         <testsuite name="Marketing">
             <file>tests/Feature/Marketing/AcquisitionFunnelEventControllerTest.php</file>
+            <file>tests/Feature/Marketing/CheckLeadSlaCommandTest.php</file>
             <file>tests/Feature/Marketing/ConnectSocialAccountActionTest.php</file>
             <file>tests/Feature/Marketing/CreateSocialPostActionTest.php</file>
             <file>tests/Feature/Marketing/CrmCommercialNonRegressionTest.php</file>
@@ -1583,7 +1584,7 @@
           `RefreshTenantDatabase` fait `DROP SCHEMA shared_tenants CASCADE`
           et detruit le marqueur `__mvp_fixture_ready`.
 
-          FeatureMvpFixture : 242 fichiers.
+          FeatureMvpFixture : 243 fichiers.
           FeatureRest       : 1132 fichiers.
         -->
         <testsuite name="FeatureMvpFixture">
@@ -1716,6 +1717,7 @@
             <file>tests/Feature/LeopardoPublic/PlatformDiscoverySettingsTest.php</file>
             <file>tests/Feature/LeopardoPublic/PublicIdentityBridgeTest.php</file>
             <file>tests/Feature/Mail/EmailTemplateEditingTest.php</file>
+            <file>tests/Feature/Marketing/CheckLeadSlaCommandTest.php</file>
             <file>tests/Feature/Marketing/CrmCommercialNonRegressionTest.php</file>
             <file>tests/Feature/Marketing/MarketingLeadControllerTest.php</file>
             <file>tests/Feature/MeEndpointsTest.php</file>

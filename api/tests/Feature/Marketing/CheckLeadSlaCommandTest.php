@@ -6,6 +6,7 @@ namespace Tests\Feature\Marketing;
 
 use App\Modules\Marketing\Domain\Models\MarketingLead;
 use Illuminate\Support\Carbon;
+use Illuminate\Testing\PendingCommand;
 use Tests\Support\CreatesMvpSchema;
 use Tests\TestCase;
 
@@ -60,21 +61,25 @@ class CheckLeadSlaCommandTest extends TestCase
     {
         $lead = $this->lead();
 
-        $this->artisan('marketing:leads-sla-check')
-            ->expectsOutputToContain('1 lead(s) en dépassement')
-            ->assertExitCode(1);
+        /** @var PendingCommand $cmd */
+        $cmd = $this->artisan('marketing:leads-sla-check');
+        $cmd->expectsOutputToContain('1 lead(s) en dépassement');
+        $cmd->assertExitCode(1);
 
         // La commande n'écrit rien : le statut reste `new`.
-        $this->assertSame(MarketingLead::STATUS_NEW, $lead->fresh()?->status);
+        $fresh = $lead->fresh();
+        $this->assertNotNull($fresh);
+        $this->assertSame(MarketingLead::STATUS_NEW, $fresh->status);
     }
 
     public function test_it_ignores_a_lead_whose_deadline_is_in_the_future(): void
     {
         $this->lead(['sla_due_at' => Carbon::now()->addHours(5)]);
 
-        $this->artisan('marketing:leads-sla-check')
-            ->expectsOutputToContain('Aucun lead en dépassement')
-            ->assertExitCode(0);
+        /** @var PendingCommand $cmd */
+        $cmd = $this->artisan('marketing:leads-sla-check');
+        $cmd->expectsOutputToContain('Aucun lead en dépassement');
+        $cmd->assertExitCode(0);
     }
 
     public function test_it_ignores_a_lead_already_contacted(): void
@@ -83,9 +88,10 @@ class CheckLeadSlaCommandTest extends TestCase
         // le signaler ferait du bruit et l'équipe cesserait de le lire.
         $this->lead(['status' => MarketingLead::STATUS_CONTACTED]);
 
-        $this->artisan('marketing:leads-sla-check')
-            ->expectsOutputToContain('Aucun lead en dépassement')
-            ->assertExitCode(0);
+        /** @var PendingCommand $cmd */
+        $cmd = $this->artisan('marketing:leads-sla-check');
+        $cmd->expectsOutputToContain('Aucun lead en dépassement');
+        $cmd->assertExitCode(0);
     }
 
     public function test_it_ignores_a_lead_without_a_deadline(): void
@@ -95,21 +101,25 @@ class CheckLeadSlaCommandTest extends TestCase
         // qu'elle n'a pas eu l'occasion de commettre.
         $this->lead(['sla_due_at' => null]);
 
-        $this->artisan('marketing:leads-sla-check')
-            ->expectsOutputToContain('Aucun lead en dépassement')
-            ->assertExitCode(0);
+        /** @var PendingCommand $cmd */
+        $cmd = $this->artisan('marketing:leads-sla-check');
+        $cmd->expectsOutputToContain('Aucun lead en dépassement');
+        $cmd->assertExitCode(0);
     }
 
     public function test_json_output_carries_the_qualification_context(): void
     {
         $lead = $this->lead(['owner_id' => '11111111-1111-1111-1111-111111111111']);
 
-        $this->artisan('marketing:leads-sla-check', ['--json' => true])
-            ->assertExitCode(1);
+        /** @var PendingCommand $cmd */
+        $cmd = $this->artisan('marketing:leads-sla-check', ['--json' => true]);
+        $cmd->assertExitCode(1);
 
         // Le contrat JSON est ce que lit le monitoring : il doit porter le
         // score et le responsable, sinon l'alerte ne dit pas QUI rappeler.
-        $this->assertSame(72, $lead->fresh()?->qualification_score);
-        $this->assertSame('11111111-1111-1111-1111-111111111111', $lead->fresh()?->owner_id);
+        $fresh = $lead->fresh();
+        $this->assertNotNull($fresh);
+        $this->assertSame(72, $fresh->qualification_score);
+        $this->assertSame('11111111-1111-1111-1111-111111111111', $fresh->owner_id);
     }
 }

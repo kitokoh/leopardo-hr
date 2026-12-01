@@ -67,9 +67,14 @@ class StoreMarketingLeadRequest extends FormRequest
      */
     public function validated($key = null, $default = null): mixed
     {
+        /** @var array<string, mixed> $validated */
         $validated = parent::validated();
 
-        if (is_array($validated) && $this->has('payload')) {
+        if ($this->has('payload')) {
+            // `input()` rend `mixed` : on ne peut pas se fier au type déclaré
+            // par la PHPDoc de `validated()`, qui ne décrit que le cas
+            // nominal. Un `payload` scalaire (formulaire malformé) doit
+            // rester `null` plutôt que d'être persisté tel quel.
             $raw = $this->input('payload');
             $validated['payload'] = is_array($raw) ? $raw : null;
         }
