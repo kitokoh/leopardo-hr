@@ -1323,8 +1323,9 @@ class _CartLineTile extends StatelessWidget {
             child: Text(
               '${line.quantity}',
               style: const TextStyle(
-                  fontSize: AppTypography.sizeSubtitle,
-                  fontWeight: FontWeight.w700),
+                fontSize: AppTypography.sizeSubtitle,
+                fontWeight: FontWeight.w700,
+              ),
             ),
           ),
           IconButton(

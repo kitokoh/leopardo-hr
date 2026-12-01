@@ -77,8 +77,9 @@ class PosTheme {
           minimumSize: const Size(minTouchTarget, minTouchTarget),
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
           textStyle: const TextStyle(
-              fontSize: AppTypography.sizeBodyLarge,
-              fontWeight: FontWeight.w600),
+            fontSize: AppTypography.sizeBodyLarge,
+            fontWeight: FontWeight.w600,
+          ),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
@@ -86,8 +87,9 @@ class PosTheme {
           minimumSize: const Size(minTouchTarget, minTouchTarget),
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
           textStyle: const TextStyle(
-              fontSize: AppTypography.sizeBodyLarge,
-              fontWeight: FontWeight.w600),
+            fontSize: AppTypography.sizeBodyLarge,
+            fontWeight: FontWeight.w600,
+          ),
         ),
       ),
       listTileTheme: const ListTileThemeData(
@@ -105,8 +107,9 @@ class PosTheme {
       ),
       chipTheme: ChipThemeData(
         labelStyle: const TextStyle(
-            fontSize: AppTypography.sizeBodyMedium,
-            fontWeight: FontWeight.w600),
+          fontSize: AppTypography.sizeBodyMedium,
+          fontWeight: FontWeight.w600,
+        ),
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999)),
       ),

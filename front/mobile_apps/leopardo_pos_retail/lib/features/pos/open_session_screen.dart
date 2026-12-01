@@ -143,8 +143,9 @@ class _ErrorBanner extends StatelessWidget {
             child: Text(
               message,
               style: TextStyle(
-                  color: scheme.onErrorContainer,
-                  fontSize: AppTypography.sizeBody),
+                color: scheme.onErrorContainer,
+                fontSize: AppTypography.sizeBody,
+              ),
             ),
           ),
         ],
@@ -175,8 +176,9 @@ class _OfflineBanner extends StatelessWidget {
             child: Text(
               'Hors ligne : catalogue en cache. L\'ouverture de caisse exige le reseau.',
               style: TextStyle(
-                  color: scheme.onTertiaryContainer,
-                  fontSize: AppTypography.sizeBody),
+                color: scheme.onTertiaryContainer,
+                fontSize: AppTypography.sizeBody,
+              ),
             ),
           ),
         ],

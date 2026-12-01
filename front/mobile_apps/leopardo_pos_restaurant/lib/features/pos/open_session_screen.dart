@@ -54,8 +54,9 @@ class _OpenSessionScreenState extends ConsumerState<OpenSessionScreen> {
                     'Ouvrir la caisse',
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                        fontSize: AppTypography.sizeHeadlineLarge,
-                        fontWeight: FontWeight.w800),
+                      fontSize: AppTypography.sizeHeadlineLarge,
+                      fontWeight: FontWeight.w800,
+                    ),
                   ),
                   const SizedBox(height: 8),
                   const Text(

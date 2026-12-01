@@ -1155,8 +1155,9 @@ class _CartPanel extends StatelessWidget {
               const Text(
                 'Commande',
                 style: TextStyle(
-                    fontSize: AppTypography.sizeTitle,
-                    fontWeight: FontWeight.w700),
+                  fontSize: AppTypography.sizeTitle,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
               const SizedBox(width: 8),
               if (!cart.isEmpty)
@@ -1435,8 +1436,9 @@ class _EmptyCart extends StatelessWidget {
               'Touchez un plat du menu pour l\'ajouter à la commande.',
               textAlign: TextAlign.center,
               style: TextStyle(
-                  fontSize: AppTypography.sizeBodyMedium,
-                  color: scheme.onSurfaceVariant),
+                fontSize: AppTypography.sizeBodyMedium,
+                color: scheme.onSurfaceVariant,
+              ),
             ),
           ],
         ),
@@ -1501,8 +1503,9 @@ class _TableSection extends StatelessWidget {
               const Text(
                 'Table',
                 style: TextStyle(
-                    fontSize: AppTypography.sizeBody,
-                    fontWeight: FontWeight.w600),
+                  fontSize: AppTypography.sizeBody,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
               const Spacer(),
               const Text('Couverts',

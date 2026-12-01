@@ -138,8 +138,9 @@ class _TableTile extends StatelessWidget {
                     Text(
                       '${table.seats}',
                       style: TextStyle(
-                          fontSize: AppTypography.sizeBodyCompact,
-                          color: foreground),
+                        fontSize: AppTypography.sizeBodyCompact,
+                        color: foreground,
+                      ),
                     ),
                     if (tooSmall) ...[
                       const SizedBox(width: 6),
@@ -194,8 +195,9 @@ class _FloorPlanEmpty extends StatelessWidget {
               'Ajoutez des tables au plan de salle pour encaisser une commande sur place.',
               textAlign: TextAlign.center,
               style: TextStyle(
-                  fontSize: AppTypography.sizeBodyMedium,
-                  color: scheme.onSurfaceVariant),
+                fontSize: AppTypography.sizeBodyMedium,
+                color: scheme.onSurfaceVariant,
+              ),
             ),
           ],
         ),

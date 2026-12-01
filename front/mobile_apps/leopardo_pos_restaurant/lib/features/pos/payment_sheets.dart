@@ -74,8 +74,9 @@ class _AmountEntrySheetState extends State<AmountEntrySheet> {
             child: Text(
               _input.isEmpty ? '0' : _input,
               style: const TextStyle(
-                  fontSize: AppTypography.sizeDisplayLarge,
-                  fontWeight: FontWeight.w800),
+                fontSize: AppTypography.sizeDisplayLarge,
+                fontWeight: FontWeight.w800,
+              ),
             ),
           ),
           const SizedBox(height: 12),
@@ -256,8 +257,9 @@ class _SplitPaymentSheetState extends State<SplitPaymentSheet> {
                 child: Text(
                   'Les parts doivent couvrir exactement le total.',
                   style: TextStyle(
-                      color: scheme.error,
-                      fontSize: AppTypography.sizeBodyMedium),
+                    color: scheme.error,
+                    fontSize: AppTypography.sizeBodyMedium,
+                  ),
                 ),
               ),
             FilledButton(

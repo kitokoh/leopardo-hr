@@ -3,7 +3,6 @@ import 'package:flutter/services.dart';
 
 import '../theme/app_colors.dart';
 import '../theme/app_typography.dart';
-import 'package:leopardo_core/core/theme/app_typography.dart';
 
 /// Bouton de pointage premium partagé Employee/Manager.
 ///
