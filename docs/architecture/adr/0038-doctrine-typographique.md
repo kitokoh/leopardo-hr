@@ -95,14 +95,26 @@ système (`--font-mono-system`), pas une police de marque.
 
 ### 3. Une échelle typographique fermée
 
-L'échelle mobile est **fermée** : `12, 14, 16, 20, 28`. Une taille hors de cette liste
-passe par une constante nommée dans `app_typography.dart`, jamais par un littéral.
+L'échelle mobile est **fermée** et vit dans `app_typography.dart`, sous deux formes
+complémentaires :
 
-La dette existante (368 `fontSize:` littéraux sur 22 valeurs) est **figée** dans
-`dev-hub/governance/typography-baseline.json` et ne peut que **descendre** : un fichier
-qui ajoute un littéral fait échouer la CI, un fichier qui en retire doit voir son compte
-baisser dans le baseline (`--update`). C'est un ratchet, pas un big-bang : on ne bloque
-pas la livraison sur une dette de 368 occurrences, on l'empêche de grossir.
+- **API de composition** — `display`, `title`, `subtitle`, `body`, `bodySmall`,
+  `caption` : taille + graisse + interligne. C'est ce qu'un écran doit demander
+  quand il veut un *rôle* typographique complet.
+- **API de taille** — `sizeMicro` (9) → `sizeTimer` (50), 22 constantes `const`.
+  Elles servent aux `TextStyle` qui portent déjà leur graisse et leur couleur.
+  C'est le cas de la grande majorité des littéraux relevés par l'audit : les
+  remplacer par un rôle complet aurait changé la graisse, donc le rendu.
+
+Une taille hors de cette liste passe par une constante nommée dans
+`app_typography.dart`, jamais par un littéral.
+
+La dette (340 `fontSize:` littéraux sur 22 valeurs) a été **résorbée à zéro** :
+chaque littéral a été remplacé par la constante de **même valeur numérique**, donc
+sans aucun changement de rendu. Le baseline de
+`dev-hub/governance/typography-baseline.json` est désormais à `0` et reste un
+**ratchet** : un fichier qui ajoute un littéral fait échouer la CI. Le prochain
+littéral écrit dans un écran est une régression, pas une dette tolérée.
 
 ### 4. Règle RTL et arabe
 
@@ -153,9 +165,11 @@ le TTF de `leopardo_core` : **une seule police de marque, une seule source**.
 
 ### Ce qui reste ouvert
 
-- Les 368 `fontSize:` littéraux existants ne sont pas tous corrigés : seuls ceux qui
-  correspondaient à l'échelle ont été remplacés. Le reste est figé et doit descendre
-  progressivement, fichier par fichier, au fil des touches.
+- Les 340 `fontSize:` littéraux ont tous été remplacés par une constante nommée
+  (baseline à `0`). Ce qui reste ouvert n'est pas la dette mais la **sémantique** :
+  certaines constantes sont employées là où un rôle de composition (`body`,
+  `title`…) serait plus juste. C'est un travail de revue au fil des touches, sans
+  urgence et sans risque de dérive — la garde interdit désormais tout littéral.
 - Aucune police arabe n'est servie au navigateur. À traiter le jour où une surface web
   affiche de l'arabe en production.
 
@@ -165,7 +179,8 @@ le TTF de `leopardo_core` : **une seule police de marque, une seule source**.
 2. **Aucun `.ttf` hors de `leopardo_core/assets/fonts/`** pour le mobile.
 3. **`assets/fonts/` jamais dans `assets:`** — le bloc `fonts:` suffit.
 4. **`AppTypography.fontFamily`**, jamais `'Inter'` en dur dans une app.
-5. **Échelle fermée** `12, 14, 16, 20, 28` ; hors échelle = constante nommée.
+5. **Échelle fermée** : rôles de composition (`display`…`caption`) ou constantes de
+   taille (`sizeMicro`…`sizeTimer`) ; jamais un `fontSize:` littéral.
 6. **Aucun `font-family` dans un composant** — tokens et `@font-face` uniquement.
 7. **Aucun `@font-face` vers un fichier absent** — une promesse non tenue est un bug.
 8. **Aucune police depuis un domaine tiers** — self-host, et la CSP le reflète.
