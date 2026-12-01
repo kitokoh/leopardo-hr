@@ -57,59 +57,9 @@ class TtsExecSecurityTest extends TestCase
      * `.env` de la machine au lieu du code : vert en CI (pas de `.env`), rouge
      * en local (`.env` avec `ELEVENLABS_API_KEY=` vide).
      *
-     * On écrit donc dans les DEUX sources lues par `env()`, et on restaure
-     * l'état initial dans un `finally` pour ne rien laisser fuir vers les
-     * autres tests. `null` = variable absente.
-     *
-     * @param  array<string, string|null>  $values
+     * `withEnv()` (tests/TestCase.php) écrit dans les deux sources lues par
+     * `env()` et restaure l'état initial dans un `finally`.
      */
-    private function withEnv(array $values, callable $assertions): void
-    {
-        $previous = [];
-
-        foreach ($values as $key => $value) {
-            $previous[$key] = [
-                'env' => $_ENV[$key] ?? null,
-                'server' => $_SERVER[$key] ?? null,
-                'has_env' => array_key_exists($key, $_ENV),
-                'has_server' => array_key_exists($key, $_SERVER),
-            ];
-
-            if ($value === null) {
-                unset($_ENV[$key], $_SERVER[$key]);
-                putenv($key);
-            } else {
-                $_ENV[$key] = $value;
-                $_SERVER[$key] = $value;
-                putenv("{$key}={$value}");
-            }
-        }
-
-        try {
-            $assertions();
-        } finally {
-            foreach ($previous as $key => $state) {
-                if ($state['has_env']) {
-                    $_ENV[$key] = $state['env'];
-                } else {
-                    unset($_ENV[$key]);
-                }
-
-                if ($state['has_server']) {
-                    $_SERVER[$key] = $state['server'];
-                } else {
-                    unset($_SERVER[$key]);
-                }
-
-                if ($state['env'] === null) {
-                    putenv($key);
-                } else {
-                    putenv("{$key}={$state['env']}");
-                }
-            }
-        }
-    }
-
     public function test_edge_tts_fails_closed_when_binary_is_missing(): void
     {
         config(['ai.voice.edge_tts_binary' => '/nonexistent/edge-tts']);
