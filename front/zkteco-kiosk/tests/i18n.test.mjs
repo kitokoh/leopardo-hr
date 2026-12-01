@@ -86,6 +86,53 @@ for (const js of ['app.js', 'admin.js']) {
   }
 }
 
+// 3bis. Familles de cles construites par template (issue #10097).
+// Les scans ci-dessus ne voient que les cles LITTERALES : `t(`face.reason.${r}`)`
+// n'est jamais confronte au catalogue, donc une valeur de repli absente
+// (`face.reason.unknown`) affichait la cle brute a l'employe. On enumere ici
+// chaque famille dynamique et on exige que TOUTES ses valeurs existent.
+const DYNAMIC_FAMILIES = [
+  {
+    // app.js:705 / app.js:1153 — `face.reason.${failure.reason || 'unknown'}`
+    // + les codes produits localement (`OFFLINE`).
+    prefix: 'face.reason.',
+    values: [
+      'unknown',
+      'OFFLINE',
+      'EMPLOYEE_NOT_FOUND',
+      'FACE_NOT_ENABLED',
+      'FACE_NOT_ENROLLED',
+      'VERIFICATION_REJECTED',
+      'VERIFICATION_QUALITY_FAILED',
+      'VERIFICATION_LIVENESS_FAILED',
+      'FACE_PROVIDER_NOT_CONFIGURED',
+      'FACE_VERIFICATION_TIMEOUT',
+    ],
+  },
+  {
+    // app.js:437 — `method.${method}` sur METHOD_ORDER.
+    prefix: 'method.',
+    values: ['fingerprint', 'face', 'badge', 'pin', 'manager'],
+  },
+  {
+    // app.js:438 — `method.tagline.${method}` sur METHOD_ORDER.
+    prefix: 'method.tagline.',
+    values: ['fingerprint', 'face', 'badge', 'pin', 'manager'],
+  },
+];
+
+for (const family of DYNAMIC_FAMILIES) {
+  for (const value of family.values) {
+    const key = family.prefix + value;
+    for (const lang of supported) {
+      if (!langKeys[lang].has(key)) {
+        console.error(`❌ [${lang}] clé dynamique manquante "${key}" (famille ${family.prefix}*)`);
+        errors++;
+      }
+    }
+  }
+}
+
 // 4. RTL
 if (!KioskI18n.isRtl('ar')) {
   console.error('❌ ar doit être RTL');
