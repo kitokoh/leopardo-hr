@@ -9,6 +9,7 @@ library;
 import 'package:material_ui/material_ui.dart';
 
 import 'pos_options.dart';
+import 'package:leopardo_core/core/theme/app_typography.dart';
 
 /// Resultat d'une selection validee.
 class PosOptionSelectionResult {
@@ -190,7 +191,7 @@ class _PosOptionSheetState extends State<PosOptionSheet> {
                       Text(
                         widget.productName,
                         style: TextStyle(
-                          fontSize: 21,
+                          fontSize: AppTypography.sizeTitleMedium,
                           fontWeight: FontWeight.w700,
                           color: scheme.onSurface,
                         ),
@@ -199,7 +200,7 @@ class _PosOptionSheetState extends State<PosOptionSheet> {
                       Text(
                         'Choisissez les options',
                         style: TextStyle(
-                          fontSize: 15,
+                          fontSize: AppTypography.sizeBodyMedium,
                           color: scheme.onSurfaceVariant,
                         ),
                       ),
@@ -236,7 +237,7 @@ class _PosOptionSheetState extends State<PosOptionSheet> {
                     Text(
                       'Total de la ligne',
                       style: TextStyle(
-                        fontSize: 16,
+                        fontSize: AppTypography.sizeBody,
                         color: scheme.onSurfaceVariant,
                       ),
                     ),
@@ -244,7 +245,7 @@ class _PosOptionSheetState extends State<PosOptionSheet> {
                       _formatAmount(total),
                       key: const Key('pos-option-total'),
                       style: TextStyle(
-                        fontSize: 22,
+                        fontSize: AppTypography.sizeTitleLarge,
                         fontWeight: FontWeight.w700,
                         color: scheme.onSurface,
                       ),
@@ -259,7 +260,7 @@ class _PosOptionSheetState extends State<PosOptionSheet> {
                       child: Text(
                         'dont ${_formatAmount(_additionalMinor)} d\u2019options',
                         style: TextStyle(
-                          fontSize: 15,
+                          fontSize: AppTypography.sizeBodyMedium,
                           color: scheme.onSurfaceVariant,
                         ),
                       ),
@@ -287,7 +288,7 @@ class _PosOptionSheetState extends State<PosOptionSheet> {
                           ? 'Ajouter au panier'
                           : 'Completez les choix obligatoires',
                       style: const TextStyle(
-                        fontSize: 17,
+                        fontSize: AppTypography.sizeBodyLarge,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -316,7 +317,7 @@ class _PosOptionSheetState extends State<PosOptionSheet> {
               Text(
                 group.name,
                 style: TextStyle(
-                  fontSize: 18,
+                  fontSize: AppTypography.sizeSubtitle,
                   fontWeight: FontWeight.w700,
                   color: scheme.onSurface,
                 ),
@@ -337,7 +338,7 @@ class _PosOptionSheetState extends State<PosOptionSheet> {
                     style: TextStyle(
                       // 14 px reste lisible et tient dans la pastille ; en
                       // dessous, le mot devient illisible a bout de bras.
-                      fontSize: 14,
+                      fontSize: AppTypography.sizeBodySmall,
                       fontWeight: FontWeight.w600,
                       color: scheme.onErrorContainer,
                     ),
@@ -348,7 +349,7 @@ class _PosOptionSheetState extends State<PosOptionSheet> {
                 Text(
                   'jusqu\u2019a ${group.maxSelections}',
                   style: TextStyle(
-                    fontSize: 15,
+                    fontSize: AppTypography.sizeBodyMedium,
                     color: scheme.onSurfaceVariant,
                   ),
                 ),
@@ -392,7 +393,7 @@ class _PosOptionSheetState extends State<PosOptionSheet> {
               Text(
                 option.name,
                 style: TextStyle(
-                  fontSize: 16,
+                  fontSize: AppTypography.sizeBody,
                   fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
                   color: option.available ? null : scheme.outline,
                 ),
@@ -402,7 +403,7 @@ class _PosOptionSheetState extends State<PosOptionSheet> {
                 Text(
                   '+${_formatAmount(option.priceMinor)}',
                   style: TextStyle(
-                    fontSize: 14,
+                    fontSize: AppTypography.sizeBodySmall,
                     color: selected ? scheme.primary : scheme.onSurfaceVariant,
                   ),
                 ),
@@ -427,7 +428,7 @@ class _PosOptionSheetState extends State<PosOptionSheet> {
                 Text(
                   '$quantity',
                   style: const TextStyle(
-                    fontSize: 16,
+                    fontSize: AppTypography.sizeBody,
                     fontWeight: FontWeight.w600,
                   ),
                 ),

@@ -7,6 +7,7 @@ import 'package:leopardo_core/features/attendance/providers/attendance_provider.
 import 'package:leopardo_core/features/auth/providers/auth_provider.dart';
 import 'package:leopardo_core/core/i18n/device_locale.dart';
 import 'package:leopardo_core/l10n/l10n.dart';
+import 'package:leopardo_core/core/theme/app_typography.dart';
 
 /// Ecran "Mon mois" — l'employe voit :
 ///  - ses heures travaillees du mois
@@ -218,7 +219,7 @@ class _MonthlySummaryScreenState extends ConsumerState<MonthlySummaryScreen> {
               : summary.disclaimer,
           textAlign: TextAlign.center,
           style: const TextStyle(
-            fontSize: 12,
+            fontSize: AppTypography.sizeCaptionLarge,
             color: AppColors.textMuted,
             fontStyle: FontStyle.italic,
           ),
@@ -258,7 +259,7 @@ class _MonthlySummaryScreenState extends ConsumerState<MonthlySummaryScreen> {
                 Text(
                   value,
                   style: TextStyle(
-                    fontSize: 20,
+                    fontSize: AppTypography.sizeTitle,
                     fontWeight: FontWeight.bold,
                     color: color,
                   ),
@@ -268,7 +269,7 @@ class _MonthlySummaryScreenState extends ConsumerState<MonthlySummaryScreen> {
                   Text(
                     sub,
                     style: const TextStyle(
-                      fontSize: 12,
+                      fontSize: AppTypography.sizeCaptionLarge,
                       color: AppColors.textMuted,
                     ),
                   ),

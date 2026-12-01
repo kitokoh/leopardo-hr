@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../theme/app_colors.dart';
 import '../theme/app_typography.dart';
+import 'package:leopardo_core/core/theme/app_typography.dart';
 
 /// Bouton de pointage premium partagé Employee/Manager.
 ///
@@ -153,7 +154,7 @@ class _PulseButtonState extends State<PulseButton>
                                       widget.isCheckedIn ? 'SORTIR' : 'POINTER',
                                       style: AppTypography.subtitle.copyWith(
                                         color: Colors.white,
-                                        fontSize: 18,
+                                        fontSize: AppTypography.sizeSubtitle,
                                         fontWeight: FontWeight.w800,
                                         letterSpacing: 0.8,
                                       ),
