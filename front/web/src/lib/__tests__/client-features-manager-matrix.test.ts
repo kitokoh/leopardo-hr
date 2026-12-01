@@ -32,6 +32,17 @@ const DIRECTION_ONLY_BUSINESS = [
   'health_admissions',
   'health_billing',
   'health_referential',
+  // SALON-001 — `SalonAccess::isAdmin()` exige `manager_role` null|principal|rh
+  // (le gérant du salon) : un manager `dept` n'est pas direction, et un
+  // collaborateur n'entre que par sa fiche `salon_staff` (rôle métier, pas
+  // `manager_role`). Le miroir frontend doit donc rester fermé à `dept`.
+  'salon',
+  'salon_appointments',
+  'salon_clients',
+  'salon_services',
+  'salon_staff',
+  'salon_hours',
+  'salon_publication',
 ];
 
 function manager(managerRole: string, features: Record<string, boolean> = {}): StoredAuthUser {

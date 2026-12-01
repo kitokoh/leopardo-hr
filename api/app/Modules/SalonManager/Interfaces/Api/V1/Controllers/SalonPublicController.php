@@ -6,7 +6,6 @@ namespace App\Modules\SalonManager\Interfaces\Api\V1\Controllers;
 
 use App\Core\Tenant\Domain\Models\Company;
 use App\Http\Controllers\Controller;
-use App\Modules\SalonManager\Domain\Models\SalonAppointment;
 use App\Modules\SalonManager\Domain\Models\SalonOpeningHour;
 use App\Modules\SalonManager\Domain\Models\SalonPublicProfile;
 use App\Modules\SalonManager\Domain\Models\SalonService;

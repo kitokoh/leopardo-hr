@@ -313,7 +313,10 @@ class SalonManagerTest extends TestCase
         $this->assertContains('09:00', $starts);
         $this->assertNotContains('09:30', $starts, 'le créneau occupé ne doit pas être proposé');
         $this->assertContains('10:00', $starts);
-        $this->assertNotContains('10:30', $starts, 'la prestation ne tient plus avant la fermeture');
+        // 10:30 + 30 min = 11:00, soit exactement la fermeture : le créneau
+        // tient. C'est 10:45 qui déborde (11:15) et doit donc être absent.
+        $this->assertContains('10:30', $starts, 'un créneau qui finit à la fermeture reste réservable');
+        $this->assertNotContains('10:45', $starts, 'la prestation ne tient plus avant la fermeture');
     }
 
     // ── Surface publique ─────────────────────────────────────────────────────
@@ -484,7 +487,7 @@ class SalonManagerTest extends TestCase
             'service_id' => $service->id,
             'starts_at' => Carbon::parse($startsAt),
             'ends_at' => Carbon::parse($endsAt),
-            'status' => SalonAppointment::STATUS_CONFIRMED,
+            'status' => SalonAppointment::STATUS_REQUESTED,
             'source' => SalonAppointment::SOURCE_STAFF,
             'price' => $service->price,
             'currency' => 'EUR',

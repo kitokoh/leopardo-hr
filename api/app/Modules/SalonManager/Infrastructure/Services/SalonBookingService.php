@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\SalonManager\Infrastructure\Services;
 
+use App\Modules\SalonManager\Domain\Exceptions\SalonAppointmentConflictException;
 use App\Modules\SalonManager\Domain\Exceptions\SalonSlotUnavailableException;
 use App\Modules\SalonManager\Domain\Models\SalonAppointment;
 use App\Modules\SalonManager\Domain\Models\SalonClient;
@@ -95,7 +96,19 @@ class SalonBookingService
         return DB::transaction(function () use ($companyId, $input, $service, $startsAt, $endsAt, $staffId): SalonAppointment {
             // Re-vérification DANS la transaction : entre le calcul des
             // créneaux et l'insertion, un autre visiteur a pu réserver.
-            $this->appointments->assertNoConflict($companyId, $staffId, $startsAt, $endsAt);
+            //
+            // Le conflit est TRADUIT en indisponibilité de créneau : le 409
+            // interne (« un autre rendez-vous de ce collaborateur chevauche »)
+            // décrit l'agenda du salon, information qu'un visiteur anonyme n'a
+            // pas à recevoir. Côté public, la seule réponse honnête et non
+            // fuyante est « ce créneau n'est plus disponible » (422).
+            try {
+                $this->appointments->assertNoConflict($companyId, $staffId, $startsAt, $endsAt);
+            } catch (SalonAppointmentConflictException) {
+                throw new SalonSlotUnavailableException(
+                    'Ce créneau n\'est plus disponible. Choisissez-en un autre.'
+                );
+            }
 
             $client = $this->resolveClient($companyId, $input);
 
