@@ -26,6 +26,13 @@ import { getUiCopy } from '@/lib/ui-copy';
 const EDGE_API = process.env.NEXT_PUBLIC_EDGE_API ?? '';
 const POLL_INTERVAL_MS = 15_000;
 
+/**
+ * Paramètre d'URL attendu par l'écran cuisine. Constante technique (nom de
+ * query string), pas une chaîne d'interface : elle est passée au catalogue
+ * comme argument de `kdsMissingBranchHint`, jamais affichée telle quelle.
+ */
+const BRANCH_ID_PARAM = '?branch_id=<id>';
+
 /** `localStorage` peut lever (mode privé, quota) : on dégrade sans casser. */
 function browserStorage(): KdsStorage {
   return {
@@ -200,7 +207,7 @@ export default function KitchenPage() {
         <div className="bg-slate-800 border border-slate-700 rounded-xl p-6 max-w-md text-center">
           <h1 className="text-white font-semibold text-lg mb-2">{t.kdsMissingBranchTitle}</h1>
           <p className="text-slate-400 text-sm">
-            {t.kdsMissingBranchHint('?branch_id=<id>')}
+            {t.kdsMissingBranchHint(BRANCH_ID_PARAM)}
           </p>
         </div>
       </div>

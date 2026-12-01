@@ -124,6 +124,12 @@ const ignorePathFragments = [
   // La parité des 4 langues reste couverte par tests/i18n.test.mjs (Lint +
   // i18n tests, bloquant).
   'front/zkteco-kiosk/i18n.js',
+  // Catalogue i18n de la PWA Edge (#10098) : `front/web-offline/src/lib/ui-copy.ts`
+  // EST le mécanisme de localisation de l'app (catalogue inline ×4 fr/en/tr/ar,
+  // typé, accédé via getUiCopy) — exactement le même cas que
+  // front/zkteco-kiosk/i18n.js ci-dessus. La parité des 4 langues reste couverte
+  // par tests/kitchen-i18n.test.tsx (Web Offline CI, bloquant).
+  'front/web-offline/src/lib/ui-copy.ts',
   // Composants vitrine et blog (#8708) : RoiCalculator, enrichissements visuels
   // du blog et interface de redaction BlogManagerView.
   '/vitrine/components/sections/RoiCalculator.tsx',
@@ -382,6 +388,11 @@ function isTechnicalToken(value) {
   // paramètres d'API, jamais du texte utilisateur (constat BC-17 #7675 —
   // `listQuery: 'per_page=100'` des tableaux CRUD config-driven).
   if (/^[\w.-]+=[\w.%&=-]*$/.test(trimmed)) return true;
+  // Gabarit de query string (`?branch_id=<id>`, `?page={n}&size=20`) : nom de
+  // parametre d'URL, jamais du texte utilisateur — il est passe au catalogue
+  // comme ARGUMENT d'une fonction de copie (constat #10098 : l'ecran cuisine
+  // de la PWA Edge affichait `?branch_id=<id>` via kdsMissingBranchHint).
+  if (/^\?[\w.-]+=[\w.%&={}<>-]*$/.test(trimmed)) return true;
   // Sélecteurs CSS et media queries (mission vitrine, 2026-10-16) : constantes
   // de style, jamais du texte utilisateur — même famille que #7482/#8000.
   if (isCssSelectorOrMediaQuery(trimmed)) return true;
