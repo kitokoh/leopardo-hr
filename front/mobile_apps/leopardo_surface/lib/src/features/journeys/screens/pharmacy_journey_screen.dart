@@ -173,7 +173,7 @@ class _PharmacyJourneyScreenState extends ConsumerState<PharmacyJourneyScreen> {
         leading: const Icon(Icons.local_pharmacy_outlined, size: 20),
         title: Text(
           pharmacy.name,
-          style: AppTypography.title.copyWith(fontSize: 14),
+          style: AppTypography.title.copyWith(fontSize: AppTypography.bodySmall.fontSize),
         ),
         subtitle: Column(
           crossAxisAlignment: CrossAxisAlignment.start,

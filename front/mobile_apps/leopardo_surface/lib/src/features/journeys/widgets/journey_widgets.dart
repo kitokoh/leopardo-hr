@@ -490,7 +490,7 @@ class JourneyStatusView extends StatelessWidget {
         children: [
           Text(
             '${strings.t('journeyTrackStatus')} : ${report.status}',
-            style: AppTypography.title.copyWith(fontSize: 14),
+            style: AppTypography.title.copyWith(fontSize: AppTypography.bodySmall.fontSize),
           ),
           const SizedBox(height: 6),
           for (final entry in report.fields.entries)

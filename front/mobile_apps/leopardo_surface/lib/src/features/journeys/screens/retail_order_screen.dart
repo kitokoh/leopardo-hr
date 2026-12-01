@@ -282,7 +282,7 @@ class _RetailOrderScreenState extends ConsumerState<RetailOrderScreen> {
                     children: [
                       Text(
                         offer.title,
-                        style: AppTypography.title.copyWith(fontSize: 14),
+                        style: AppTypography.title.copyWith(fontSize: AppTypography.bodySmall.fontSize),
                       ),
                       if (offer.subtitle != null)
                         Text(
@@ -490,7 +490,7 @@ class _CartBar extends StatelessWidget {
             Expanded(
               child: Text(
                 '${strings.t('journeyTotal')} · ${formatMinorPrice(totalMinor, currency)}',
-                style: AppTypography.title.copyWith(fontSize: 14),
+                style: AppTypography.title.copyWith(fontSize: AppTypography.bodySmall.fontSize),
               ),
             ),
             FilledButton(
@@ -524,7 +524,7 @@ class _QuantityStepper extends StatelessWidget {
           onPressed: quantity == 0 ? null : onDecrease,
           icon: const Icon(Icons.remove_circle_outline, size: 20),
         ),
-        Text('$quantity', style: AppTypography.title.copyWith(fontSize: 14)),
+        Text('$quantity', style: AppTypography.title.copyWith(fontSize: AppTypography.bodySmall.fontSize)),
         IconButton(
           onPressed: onIncrease,
           icon: const Icon(Icons.add_circle_outline, size: 20),

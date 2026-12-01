@@ -203,7 +203,7 @@ class _HeroHeader extends StatelessWidget {
             firstName.isEmpty
                 ? _greetingForHour(DateTime.now().hour)
                 : '${_greetingForHour(DateTime.now().hour)}, $firstName',
-            style: AppTypography.display.copyWith(color: text, fontSize: 28),
+            style: AppTypography.display.copyWith(color: text, fontSize: AppTypography.display.fontSize),
           ),
           const SizedBox(height: 6),
           Text(

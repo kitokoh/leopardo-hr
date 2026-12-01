@@ -214,8 +214,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                 )
                               : Text(
                                   l10n.login,
-                                  style: const TextStyle(
-                                    fontSize: 16,
+                                  style: TextStyle(
+                                    fontSize: AppTypography.body.fontSize,
                                     fontWeight: FontWeight.w600,
                                   ),
                                 ),

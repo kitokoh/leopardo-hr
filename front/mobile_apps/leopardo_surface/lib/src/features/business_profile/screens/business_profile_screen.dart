@@ -198,7 +198,7 @@ class _HeaderBar extends StatelessWidget {
               title,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: AppTypography.title.copyWith(fontSize: 16),
+              style: AppTypography.title.copyWith(fontSize: AppTypography.body.fontSize),
             ),
           ),
         ],
