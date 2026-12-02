@@ -815,7 +815,7 @@ jobs:
       # commande passee dans `script` sur cet emulateur — c'est le seul moyen
       # fiable de garder l'emulateur vivant pendant les tests.
       - name: Run Maestro flows on emulator
-        uses: reactivecircus/android-emulator-runner@b530d96654c385303d652368551fb075bc2f0b6b # v2.35.0
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         with:
           api-level: 34
           target: google_apis
