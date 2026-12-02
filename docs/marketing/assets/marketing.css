@@ -144,6 +144,12 @@ pre.ai-prompt{background:#0b1220;color:#e2e8f0;border-radius:8px;padding:16px 18
   max-height:none;overflow-x:auto;margin:0}
 body.loc-ar .prompt-panel{border-left:1px solid var(--line);border-right:4px solid #2563eb}
 body.loc-ar pre.ai-prompt{direction:ltr;text-align:left}
+/* --- prompts IA par tache (depliables) --- */
+.prompt-item{border:1px solid var(--line);border-radius:10px;margin:10px 0;background:#f8fafc}
+.prompt-item summary{cursor:pointer;font-size:14px;font-weight:600;color:#1d4ed8;padding:11px 14px}
+.prompt-item summary:hover{background:#eef2f7;border-radius:10px}
+.prompt-item[open] summary{border-bottom:1px solid var(--line);border-radius:10px 10px 0 0}
+.prompt-item pre.ai-prompt{border-radius:0 0 10px 10px;margin:0}
 .hist-count-badge{display:inline-block;min-width:24px;padding:1px 8px;border-radius:999px;
   background:#0d9488;color:#fff;font-size:12.5px;font-weight:700;vertical-align:middle}
 /* --- suivi de production --- */

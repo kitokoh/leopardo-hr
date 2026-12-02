@@ -51,6 +51,7 @@ HERE = Path(__file__).resolve().parent
 DATA_FILENAME = "scripts-video.json"
 STATUS_FILENAME = "statuts-tournage.json"
 PM_FILENAME = "profils-modules.json"
+STRAT_FILENAME = "strategie-distribution.json"
 CSV_FILENAME = "calendrier-tournage.csv"
 I18N_DIR = HERE / "i18n"
 UI_FILENAME = "ui.json"
@@ -93,6 +94,13 @@ PM_RAW = json.loads((HERE / PM_FILENAME).read_text(encoding="utf-8")) \
     if (HERE / PM_FILENAME).exists() else {}
 PM_PROFILES = PM_RAW.get("profiles") or []
 PM_MODULES = PM_RAW.get("modules") or []
+
+# Strategie de distribution : source de verite separee (strategie-distribution.json).
+# C'est ce qui fait de l'espace un poste de pilotage de la distribution, et non
+# plus seulement un espace de redaction de scripts. Le fichier est optionnel :
+# s'il manque, l'onglet est absent (pas d'erreur).
+STRAT = json.loads((HERE / STRAT_FILENAME).read_text(encoding="utf-8")) \
+    if (HERE / STRAT_FILENAME).exists() else {}
 
 
 def load_json(path: Path, default: dict) -> dict:
@@ -316,6 +324,7 @@ def layout(loc: str, title: str, depth: int, page_rel: str, body: str,
       <a href="{href(loc, depth, "categories/index.html")}">{esc(t(loc, "nav_categories"))}</a>
       <a href="{href(loc, depth, "calendrier.html")}">{esc(t(loc, "nav_calendar"))}</a>
       <a href="{href(loc, depth, "recap.html")}">{esc(t(loc, "nav_recap"))}</a>
+      <a href="{href(loc, depth, "strategie.html")}">{esc(t(loc, "nav_strategy"))}</a>
       <a href="{href(loc, depth, "profils-modules.html")}">{esc(t(loc, "nav_profiles_modules"))}</a>
       <a href="{site_href(loc, depth, "scripts-video.md")}">{esc(t(loc, "nav_markdown"))}</a>
       <a href="{p}../recette/index.html">{esc(t(loc, "nav_portal"))}</a>
@@ -416,6 +425,174 @@ def page_profils_modules(loc: str) -> str:
 # PAGES
 # ---------------------------------------------------------------------------
 
+def strat_badge(statut: str) -> str:
+    """Badge d'etat d'un canal : publie / fait / a faire / abandonne."""
+    color = {"publie": "#0f766e", "fait": "#b45309",
+             "a faire": "#64748b", "abandonne": "#dc2626"}.get(statut, "#64748b")
+    label = {"publie": "Publie", "fait": "Fait",
+             "a faire": "A faire", "abandonne": "Abandonne"}.get(statut, statut)
+    return (f'<span class="badge" style="background:{color}1a;color:{color};'
+            f'border-color:{color}33">{esc(label)}</span>')
+
+
+def page_strategie(loc: str) -> str:
+    """Page « Strategie de distribution » : le poste de pilotage.
+
+    Le contenu vient de `strategie-distribution.json` (source de verite). Les
+    libelles d'interface sont traduits ; le contenu strategique reste en francais
+    comme les autres livrables de production (CSV, Markdown).
+    """
+    if not STRAT:
+        return layout(loc, t(loc, "strat_title"), 0, "strategie.html",
+                      f'<p class="muted">{esc(t(loc, "strat_missing"))}</p>')
+
+    pos = STRAT.get("positionnement") or {}
+
+    # --- Piliers ---
+    pillar_blocks = []
+    for p in STRAT.get("piliers") or []:
+        rows = []
+        for lv in p.get("leviers") or []:
+            rows.append(f"<tr><td><strong>{esc(lv['nom'])}</strong></td>"
+                        f"<td>{esc(lv['mecanisme'])}</td>"
+                        f"<td>{esc(lv['preuve'])}</td></tr>")
+        for et in p.get("etapes") or []:
+            rows.append(f"<tr><td><strong>{esc(et['etape'])}</strong></td>"
+                        f"<td>{esc(et['attendu'])}</td>"
+                        f"<td>{esc(et['etat'])}</td></tr>")
+        for dm in p.get("dimensions") or []:
+            rows.append(f"<tr><td><strong>{esc(dm['dimension'])}</strong></td>"
+                        f"<td>{esc(dm['mecanisme'])}</td>"
+                        f"<td>{esc(dm['etat'])}</td></tr>")
+        table = (""
+            '<div class="table-wrap"><table class="data-table">'
+            f'<thead><tr><th>{esc(t(loc, "strat_th_lever"))}</th>'
+            f'<th>{esc(t(loc, "strat_th_mechanism"))}</th>'
+            f'<th>{esc(t(loc, "strat_th_proof"))}</th></tr></thead>'
+            f'<tbody>{"".join(rows)}</tbody></table></div>') if rows else ""
+        pillar_blocks.append(f"""
+    <section class="panel" style="border-left:4px solid {p['couleur']}">
+      <div class="vague-head">
+        <span class="vague-id">{esc(p['id'])}</span>
+        <div>
+          <h3>{p['icone']} {esc(p['nom'])}</h3>
+          <p class="muted small">{esc(p['promesse'])}</p>
+        </div>
+      </div>
+      <p>{esc(p['resume'])}</p>
+      {table}
+    </section>""")
+
+    # --- Boucle ---
+    loop_items = "".join(
+        f'<li class="step step-done" style="--step:#0f766e">'
+        f'<span class="step-dot">{esc(b["n"])}</span>'
+        f'<span class="step-label"><strong>{esc(b["nom"])}</strong> — {esc(b["detail"])}</span></li>'
+        for b in STRAT.get("boucle") or [])
+
+    # --- Canaux ---
+    canal_blocks = []
+    for fam in STRAT.get("canaux") or []:
+        rows = "".join(
+            f'<tr><td><strong>{esc(c["nom"])}</strong></td>'
+            f'<td>{esc(c["cible"])}</td>'
+            f'<td class="center">{strat_badge(c["statut"])}</td>'
+            f'<td>{esc(c["owner"])}</td></tr>'
+            for c in fam.get("canaux") or [])
+        auto = t(loc, "strat_auto_yes") if fam.get("automatisable") else t(loc, "strat_auto_no")
+        canal_blocks.append(f"""
+    <section class="panel">
+      <h3>{esc(fam['famille'])} <span class="chip">{esc(auto)}</span></h3>
+      <div class="table-wrap"><table class="data-table">
+        <thead><tr><th>{esc(t(loc, "strat_th_channel"))}</th>
+          <th>{esc(t(loc, "strat_th_target"))}</th>
+          <th class="center">{esc(t(loc, "strat_th_status"))}</th>
+          <th>{esc(t(loc, "strat_th_owner"))}</th></tr></thead>
+        <tbody>{rows}</tbody></table></div>
+    </section>""")
+
+    # --- Automations ---
+    auto_rows = "".join(
+        f'<tr><td><strong>{esc(a["nom"])}</strong></td>'
+        f'<td>{esc(a["declencheur"])}</td>'
+        f'<td>{esc(a["mecanisme"])}</td>'
+        f'<td>{esc(a["sortie"])}</td>'
+        f'<td class="center">{esc(a["etat"])}</td></tr>'
+        for a in STRAT.get("automations") or [])
+
+    # --- Indicateurs ---
+    ind_rows = "".join(
+        f'<tr><td><strong>{esc(i["indicateur"])}</strong></td>'
+        f'<td>{esc(i["source"])}</td>'
+        f'<td>{esc(i["frequence"])}</td></tr>'
+        for i in STRAT.get("indicateurs") or [])
+
+    # --- Interdits ---
+    interdits = "".join(f'<li>{esc(x)}</li>' for x in pos.get("interdits") or [])
+    contraintes = "".join(f'<li>{esc(x)}</li>' for x in pos.get("contraintes") or [])
+
+    return layout(loc, t(loc, "strat_title"), 0, "strategie.html", f"""
+  <section class="hero">
+    <p class="hero-kicker">{esc(t(loc, "strat_kicker"))}</p>
+    <h2 class="hero-title">{esc(pos.get('titre', t(loc, 'strat_title')))}</h2>
+    <p class="hero-lead">{esc(pos.get('these', ''))}</p>
+  </section>
+
+  <div class="two-col">
+    <div class="panel">
+      <h3>{esc(t(loc, "strat_constraints"))}</h3>
+      <ul class="plain">{contraintes}</ul>
+    </div>
+    <div class="panel" style="border-left:4px solid #dc2626">
+      <h3>{esc(t(loc, "strat_forbidden"))}</h3>
+      <ul class="plain">{interdits}</ul>
+    </div>
+  </div>
+
+  <section class="section">
+    <h2 class="section-title">{esc(t(loc, "strat_pillars"))}</h2>
+    <p class="section-sub">{esc(t(loc, "strat_pillars_sub"))}</p>
+    {''.join(pillar_blocks)}
+  </section>
+
+  <section class="section">
+    <h2 class="section-title">{esc(t(loc, "strat_loop"))}</h2>
+    <p class="section-sub">{esc(t(loc, "strat_loop_sub"))}</p>
+    <ol class="status-steps">{loop_items}</ol>
+  </section>
+
+  <section class="section">
+    <h2 class="section-title">{esc(t(loc, "strat_channels"))}</h2>
+    <p class="section-sub">{esc(t(loc, "strat_channels_sub"))}</p>
+    {''.join(canal_blocks)}
+  </section>
+
+  <section class="section">
+    <h2 class="section-title">{esc(t(loc, "strat_automations"))}</h2>
+    <p class="section-sub">{esc(t(loc, "strat_automations_sub"))}</p>
+    <div class="table-wrap"><table class="data-table">
+      <thead><tr><th>{esc(t(loc, "strat_th_auto"))}</th>
+        <th>{esc(t(loc, "strat_th_trigger"))}</th>
+        <th>{esc(t(loc, "strat_th_mechanism"))}</th>
+        <th>{esc(t(loc, "strat_th_output"))}</th>
+        <th class="center">{esc(t(loc, "strat_th_state"))}</th></tr></thead>
+      <tbody>{auto_rows}</tbody></table></div>
+  </section>
+
+  <section class="section">
+    <h2 class="section-title">{esc(t(loc, "strat_indicators"))}</h2>
+    <p class="section-sub">{esc(t(loc, "strat_indicators_sub"))}</p>
+    <div class="table-wrap"><table class="data-table">
+      <thead><tr><th>{esc(t(loc, "strat_th_indicator"))}</th>
+        <th>{esc(t(loc, "strat_th_source"))}</th>
+        <th>{esc(t(loc, "strat_th_frequency"))}</th></tr></thead>
+      <tbody>{ind_rows}</tbody></table></div>
+  </section>
+
+  <p class="muted small">{esc(t(loc, "strat_source"))} : <code>{STRAT_FILENAME}</code></p>
+""")
+
+
 def page_home(loc: str) -> str:
     total = len(SCRIPTS)
     n_cats = len(CATEGORIES)
@@ -460,6 +637,15 @@ def page_home(loc: str) -> str:
       <div class="stat"><span class="stat-num">{n_vert}</span><span class="stat-label">{esc(t(loc, "stat_verticals"))}</span></div>
       <div class="stat"><span class="stat-num">{n_short}</span><span class="stat-label">{esc(t(loc, "stat_short"))}</span></div>
     </div>
+  </section>
+
+  <section class="section">
+    <a class="card" href="{href(loc, 0, "strategie.html")}" style="--accent:#0f766e;border-left:4px solid #0f766e">
+      <div class="card-icon">🧭</div>
+      <h3>{esc(t(loc, "strat_title"))}</h3>
+      <p>{esc(t(loc, "strat_home_lead"))}</p>
+      <span class="card-meta">{esc(t(loc, "strat_home_cta"))} →</span>
+    </a>
   </section>
 
   <section class="section">
@@ -558,6 +744,28 @@ def page_category(loc: str, slug: str) -> str:
 """, cc["desc"])
 
 
+def distribution_panel(loc: str, s: dict) -> str:
+    """Panneau « Distribution » d'un script : etape de la boucle + canaux.
+
+    C'est ce qui relie chaque film a la strategie de distribution : un script
+    n'est pas seulement un contenu a produire, c'est une piece d'un canal.
+    """
+    dist = s.get("distribution") or {}
+    if not dist:
+        return ""
+    etape = dist.get("etape", "")
+    canaux = "".join(f'<span class="chip">#{esc(x)}</span>'
+                     for x in dist.get("canaux") or [])
+    return f"""
+  <div class="panel" style="border-left:4px solid #0f766e">
+    <h3>{esc(t(loc, "dist_title"))}</h3>
+    <p class="muted small">{esc(t(loc, "dist_lead"))}</p>
+    <p><strong>{esc(t(loc, "dist_step"))} :</strong> {esc(etape)}</p>
+    <p><strong>{esc(t(loc, "dist_channels"))} :</strong> {canaux}</p>
+  </div>
+"""
+
+
 def page_script(loc: str, s: dict) -> str:
     sid = s["id"]
     c = CAT_BY_SLUG.get(s["category"], {"slug": s["category"], "color": "#0f766e", "icon": "🎬"})
@@ -613,6 +821,8 @@ def page_script(loc: str, s: dict) -> str:
     <p>{esc(obj)}</p>
   </div>
 
+  {distribution_panel(loc, s)}
+
   <div class="panel">
     <h3>{esc(t(loc, "hook_title"))}</h3>
     <p class="hook">« {esc(hook)} »</p>
@@ -650,6 +860,8 @@ def page_script(loc: str, s: dict) -> str:
 
   {ai_prompt_panel(loc, s)}
 
+  {ai_prompts_panel(loc, s)}
+
   <div class="uc-nav">{''.join(nav)}</div>
 """)
 
@@ -669,6 +881,35 @@ def ai_prompt_panel(loc: str, s: dict) -> str:
     <h3>{esc(t(loc, "prompt_title"))}</h3>
     <p class="prompt-lead">{esc(t(loc, "prompt_lead"))}</p>
     <pre class="ai-prompt">{esc(prompt)}</pre>
+  </div>
+"""
+
+
+def ai_prompts_panel(loc: str, s: dict) -> str:
+    """Panneau « Prompts IA par tache » (bas de page d'un script).
+
+    Un prompt autonome par tache de production (accroche, voix off, plans
+    produit, textes a l'ecran, sous-titres, miniature, declinaisons sociales).
+    Chacun se colle tel quel dans un agent : le script est deja ecrit, l'agent
+    produit la piece, il n'improvise pas. Les prompts vivent dans
+    `scripts-video.json` (champ `ai_prompts`) et ne sont pas traduits : ce sont
+    des consignes de production, pas du contenu editorial.
+    """
+    prompts = s.get("ai_prompts") or []
+    if not prompts:
+        return ""
+    blocks = []
+    for p in prompts:
+        blocks.append(f"""
+    <details class="prompt-item">
+      <summary>{esc(p.get('label', p.get('id', '')))}</summary>
+      <pre class="ai-prompt">{esc(p.get('prompt', ''))}</pre>
+    </details>""")
+    return f"""
+  <div class="panel prompt-panel">
+    <h3>{esc(t(loc, "prompts_title"))}</h3>
+    <p class="prompt-lead">{esc(t(loc, "prompts_lead"))}</p>
+    {''.join(blocks)}
   </div>
 """
 
@@ -899,6 +1140,16 @@ def build_markdown() -> str:
              f"_{len(SCRIPTS)} scripts video, {len(CATEGORIES)} categories. "
              f"Source de verite : `{GITHUB_DATA_PATH}`._", ""]
 
+    # Strategie de distribution : rappel en tete, la source de verite reste
+    # strategie-distribution.json (page HTML `strategie.html`).
+    if STRAT:
+        pos = STRAT.get("positionnement") or {}
+        lines += ["## Strategie de distribution", "",
+                  f"**{pos.get('titre', '')}** — {pos.get('these', '')}", "",
+                  "Piliers : " + ", ".join(
+                      f"{p['id']} {p['nom']}" for p in STRAT.get("piliers") or []), "",
+                  f"Source de verite : `{STRAT_FILENAME}` (page `strategie.html`).", ""]
+
     cal = META.get("calendrier") or {}
     if cal.get("vagues"):
         lines += ["## Calendrier de tournage", "", cal.get("note", ""), ""]
@@ -934,10 +1185,18 @@ def build_markdown() -> str:
                       f"**Notes :** {s['notes']}", ""]
             prompt = (s.get("ai_agent_prompt") or "").strip()
             if prompt:
-                lines += ["#### Prompt pour agent IA de production", "",
+                lines += ["#### Prompt complet pour agent IA de production", "",
                           "A coller tel quel dans un agent de production video. "
                           "Le script est deja ecrit : l'agent produit, il n'improvise pas.",
                           "", "```text", prompt, "```", ""]
+            targeted = s.get("ai_prompts") or []
+            if targeted:
+                lines += ["#### Prompts IA par tache", "",
+                          "Un prompt autonome par tache de production. "
+                          "Collez celui dont vous avez besoin.", ""]
+                for p in targeted:
+                    lines += [f"**{p.get('label', p.get('id', ''))}**", "",
+                              "```text", (p.get("prompt") or "").strip(), "```", ""]
     return "\n".join(lines) + "\n"
 
 
@@ -1091,6 +1350,12 @@ pre.ai-prompt{background:#0b1220;color:#e2e8f0;border-radius:8px;padding:16px 18
   max-height:none;overflow-x:auto;margin:0}
 body.loc-ar .prompt-panel{border-left:1px solid var(--line);border-right:4px solid #2563eb}
 body.loc-ar pre.ai-prompt{direction:ltr;text-align:left}
+/* --- prompts IA par tache (depliables) --- */
+.prompt-item{border:1px solid var(--line);border-radius:10px;margin:10px 0;background:#f8fafc}
+.prompt-item summary{cursor:pointer;font-size:14px;font-weight:600;color:#1d4ed8;padding:11px 14px}
+.prompt-item summary:hover{background:#eef2f7;border-radius:10px}
+.prompt-item[open] summary{border-bottom:1px solid var(--line);border-radius:10px 10px 0 0}
+.prompt-item pre.ai-prompt{border-radius:0 0 10px 10px;margin:0}
 .hist-count-badge{display:inline-block;min-width:24px;padding:1px 8px;border-radius:999px;
   background:#0d9488;color:#fff;font-size:12.5px;font-weight:700;vertical-align:middle}
 /* --- suivi de production --- */
@@ -1304,6 +1569,7 @@ def write_locale(out: Path, loc: str) -> int:
     (root / "index.html").write_text(page_home(loc), encoding="utf-8")
     (root / "recap.html").write_text(page_recap(loc), encoding="utf-8")
     (root / "calendrier.html").write_text(page_calendrier(loc), encoding="utf-8")
+    (root / "strategie.html").write_text(page_strategie(loc), encoding="utf-8")
     (root / "profils-modules.html").write_text(page_profils_modules(loc), encoding="utf-8")
     (root / "categories" / "index.html").write_text(page_categories_index(loc), encoding="utf-8")
     for c in CATEGORIES:
@@ -1318,7 +1584,7 @@ def write_locale(out: Path, loc: str) -> int:
                                          encoding="utf-8", newline="")
         (root / "scripts-video.md").write_text(build_markdown(), encoding="utf-8")
 
-    return 5 + len(CATEGORIES) + len(SCRIPTS)
+    return 6 + len(CATEGORIES) + len(SCRIPTS)
 
 
 def main() -> None:
@@ -1338,7 +1604,7 @@ def main() -> None:
 
     # Les sources de verite ne sont jamais ecrasees : on les recopie si la
     # sortie differe du dossier du script.
-    for name in (DATA_FILENAME, STATUS_FILENAME, PM_FILENAME):
+    for name in (DATA_FILENAME, STATUS_FILENAME, PM_FILENAME, STRAT_FILENAME):
         dest = out / name
         if dest.resolve() != (HERE / name).resolve() and (HERE / name).exists():
             shutil.copyfile(HERE / name, dest)
