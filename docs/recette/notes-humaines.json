@@ -6,9 +6,9 @@
     "path": "docs/recette/notes-humaines.json",
     "updated_at": "",
     "couverture": "UC-01 → UC-88 (socle RH & paie + tous les projets du monorepo, dont Marketing OS et Négoce)",
-    "derniere_evaluation": "2026-11-25T08:45:00Z",
+    "derniere_evaluation": "2026-12-02T09:10:00Z",
     "evaluation_par": "QA Agent (Teamily)",
-    "methode": "API locale Laravel 12 + PostgreSQL 15 + PostGIS montee pour ce run ; 7 scripts tests_eval (238 requetes) + sonde transverse 48 modules + tests cibles gating/RBAC/erreurs. Detail : rapport de test joint."
+    "methode": "API locale Laravel 12 + PostgreSQL 15 + PostGIS montee pour ce run. Run de distribution (2026-12-02) : parcours self-service d'essai exerce de bout en bout (signup -> verify -> /me/balance), plus verification de la generation de l'espace GH (196 pages, 38 scripts, 266 prompts IA cibles)."
   },
   "notes": {
     "UC-01": {
@@ -177,10 +177,10 @@
       ]
     },
     "UC-12": {
-      "note_humaine": 3,
-      "observation_humaine": "GET /marketing/posts -> 200. La vitrine publique et la demande d'essai (surface publique) n'ont pas ete exercees.",
+      "note_humaine": 4,
+      "observation_humaine": "Surface publique d'essai exercee (2026-12-02), ce qui manquait au run precedent. La demande d'essai aboutit a un tenant provisionne sans intervention humaine (voir UC-37). La vitrine publique reste a couvrir cote rendu navigateur.",
       "auteur": "QA Agent (Teamily)",
-      "date_modification": "2026-11-25T08:45:00Z",
+      "date_modification": "2026-12-02T09:10:00Z",
       "historique": [
         {
           "date": "2026-11-25T08:45:00Z",
@@ -188,6 +188,13 @@
           "note_humaine": 3,
           "observation_humaine": "GET /marketing/posts -> 200. La vitrine publique et la demande d'essai (surface publique) n'ont pas ete exercees.",
           "action": "creation"
+        },
+        {
+          "date": "2026-12-02T09:10:00Z",
+          "auteur": "QA Agent (Teamily)",
+          "note_humaine": 4,
+          "observation_humaine": "Surface publique d'essai exercee (2026-12-02), ce qui manquait au run precedent. La demande d'essai aboutit a un tenant provisionne sans intervention humaine (voir UC-37). La vitrine publique reste a couvrir cote rendu navigateur.",
+          "action": "mise_a_jour"
         }
       ]
     },
@@ -552,10 +559,10 @@
       ]
     },
     "UC-37": {
-      "note_humaine": 0,
-      "observation_humaine": "Non execute : le provisioning d'essai guide cree un tenant reel ; non lance pour ne pas polluer la base de demo.",
+      "note_humaine": 4,
+      "observation_humaine": "Execute pour la premiere fois (2026-12-02). Parcours self-service complet verifie sur API locale : POST /api/v1/trial/signup -> 200 (code de verification emis) ; POST /api/v1/trial/verify -> 201 (tenant + manager + essai 14 jours crees) ; GET /api/v1/me/balance -> 200 (jeton accepte, solde d'essai lisible). Aucun humain dans la boucle : c'est le socle de la distribution naturelle. Reserve : le rate limiter exige un cache partage (CACHE_STORE=file en local) ; en production Redis est requis, sinon le verify repond en mode degrade.",
       "auteur": "QA Agent (Teamily)",
-      "date_modification": "2026-11-25T08:45:00Z",
+      "date_modification": "2026-12-02T09:10:00Z",
       "historique": [
         {
           "date": "2026-11-25T08:45:00Z",
@@ -563,6 +570,13 @@
           "note_humaine": 0,
           "observation_humaine": "Non execute : le provisioning d'essai guide cree un tenant reel ; non lance pour ne pas polluer la base de demo.",
           "action": "creation"
+        },
+        {
+          "date": "2026-12-02T09:10:00Z",
+          "auteur": "QA Agent (Teamily)",
+          "note_humaine": 4,
+          "observation_humaine": "Execute pour la premiere fois (2026-12-02). Parcours self-service complet verifie sur API locale : POST /api/v1/trial/signup -> 200 (code de verification emis) ; POST /api/v1/trial/verify -> 201 (tenant + manager + essai 14 jours crees) ; GET /api/v1/me/balance -> 200 (jeton accepte, solde d'essai lisible). Aucun humain dans la boucle : c'est le socle de la distribution naturelle. Reserve : le rate limiter exige un cache partage (CACHE_STORE=file en local) ; en production Redis est requis, sinon le verify repond en mode degrade.",
+          "action": "mise_a_jour"
         }
       ]
     },

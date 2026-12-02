@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>VID-24 — Farm OS: the plot, the herd, the harvest, the margin — Marketing scripts Leopardo</title>
+<title>VID-24 — Farm OS: the plot, the herd, the harvest, the margin — Distribution &amp; scripts Leopardo</title>
 <link rel="alternate" hreflang="fr" href="../../scripts/vid-24.html">
 <link rel="alternate" hreflang="en" href="../../en/scripts/vid-24.html">
 <link rel="alternate" hreflang="tr" href="../../tr/scripts/vid-24.html">
@@ -16,13 +16,14 @@
   <div class="wrap topbar-inner">
     <a class="brand" href="../../en/index.html">
       <span class="brand-mark">L</span>
-      <span class="brand-text">Marketing scripts <small>leopardo-hr</small></span>
+      <span class="brand-text">Distribution &amp; scripts <small>leopardo-hr</small></span>
     </a>
     <nav class="mainnav">
       <a href="../../en/index.html">Home</a>
       <a href="../../en/categories/index.html">Categories</a>
       <a href="../../en/calendrier.html">Shoot calendar</a>
       <a href="../../en/recap.html">Summary</a>
+      <a href="../../en/strategie.html">Distribution strategy</a>
       <a href="../../en/profils-modules.html">Profiles &amp; modules</a>
       <a href="../../scripts-video.md">Markdown</a>
       <a href="../../../recette/index.html">QA portal</a>
@@ -51,6 +52,15 @@
     <h3>Film objective</h3>
     <p>Show the Farm OS pack (BC-37): plots and crops, work calendar, inputs and stock, equipment, livestock, harvests and traceability, purchases and sales, costs and profitability.</p>
   </div>
+
+  
+  <div class="panel" style="border-left:4px solid #0f766e">
+    <h3>Distribution</h3>
+    <p class="muted small">Where this film works in natural distribution.</p>
+    <p><strong>Loop step :</strong> decouvrir</p>
+    <p><strong>Channels :</strong> <span class="chip">#YouTube</span><span class="chip">#SEO verticale</span><span class="chip">#Annuaires</span></p>
+  </div>
+
 
   <div class="panel">
     <h3>Hook (first 3 seconds)</h3>
@@ -149,12 +159,12 @@
     <p class="prompt-lead">Paste as-is into a video production agent. The script is already written: the agent produces, it does not improvise.</p>
     <pre class="ai-prompt">ROLE : tu es realisateur-monteur video IA pour Leopardo, la suite metier des entreprises de terrain. Tu produis la video VID-24 a partir du script ci-dessous, sans rien inventer.
 
-LIVRABLE : VID-24 - &quot;Farm OS : la parcelle, le troupeau, la recolte, la marge&quot;
+LIVRABLE : VID-24 - &quot;Farm OS : la parcelle, le troupeau, la recolte, la tracabilite&quot;
 - Format 16:9, duree cible 60 s, 25 fps, master 3840x2160 ; declinaisons 1920x1080, 1080x1920 (9:16), 1080x1080 (1:1)
 - Voix off FR, debit 150-165 mots/min, ton pose, jamais publicitaire criard
 - Sous-titres .srt + .vtt (brules en version sociale, fichiers separes en version web)
 - Palette : fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, neutre #94A3B8 ; typographie Inter, 2 graisses maximum par plan
-- Musique : Cordes basses et percussions organiques, 95 BPM, respiration lente ; lit a -18 dB sous la voix, montee a -12 dB sur le CTA
+- Musique : Cordes basses et percussions organiques, 95 BPM, respiration lente. ; lit a -18 dB sous la voix, montee a -12 dB sur le CTA
 
 PUBLIC : Agriculteurs, eleveurs, exploitations et cooperatives agricoles
 OBJECTIF : Montrer le pack Farm OS (BC-37) : parcelles et cultures, calendrier des travaux, intrants et stock, materiel, cheptel, recoltes et tracabilite, achats et ventes, couts et rentabilite.
@@ -176,7 +186,7 @@ CONTRAINTES NON NEGOCIABLES :
 2. Chaque plan produit est une captation de l&#x27;application reellement livree, sur des donnees de demonstration fictives. Aucune maquette inventee, aucune fonction non livree.
 3. Aucun chiffre non mesure et non date. Tout chiffre affiche doit exister dans docs/REFERENTIEL_PRODUIT/METRIQUES_VITRINE.md avec sa date de mesure.
 4. Aucun client reel, aucun logo, aucun temoignage sans autorisation ecrite. Les entreprises des scripts (TechCorp DZ, Riad Atlas, Pharmacie Ennour...) sont fictives et le restent a l&#x27;ecran.
-5. Aucune allegation de conformite legale, de certification ou de label non obtenu.
+5. Aucune allegation de conformite legale, de certification ou de label non obtenu. Les referentiels de paie sont en statut pilote ; seul OIDC est implemente (jamais &quot;SSO SAML&quot;, &quot;SCIM&quot;, &quot;certifie&quot;).
 6. Le film doit rester comprehensible sans son : chaque plan porte son texte a l&#x27;ecran.
 7. Consignes de tournage du script : Chiffres verifies dans le depot au 2026-11-26 : 84 routes (api/routes/modules/farm_os.php), 73 chemins OpenAPI /farm/, 31 tables tenant (7 migrations), 13 capacites activables, 16 activites agricoles. Ne pas afficher de rendement ni de marge chiffree : le produit ne les invente pas (ADR-FARM-0003, honnetete des donnees). Le rendement est DECLARE par l&#x27;exploitant (attendus et reels, sur le cycle cultural) et n&#x27;est jamais estime par le systeme : ne jamais montrer de rendement calcule. Afficher des libelles, jamais des valeurs.
 
@@ -195,12 +205,93 @@ AUTO-CONTROLE AVANT LIVRAISON :
   </div>
 
 
+  
+  <div class="panel prompt-panel">
+    <h3>AI prompts per task</h3>
+    <p class="prompt-lead">One self-contained prompt per production task. Paste the one you need: the agent produces that piece, it does not improvise.</p>
+    
+    <details class="prompt-item">
+      <summary>Accroche (0-3 s)</summary>
+      <pre class="ai-prompt">Genere le plan d&#x27;accroche de la video VID-24 &quot;Farm OS : la parcelle, le troupeau, la recolte, la tracabilite&quot;.
+Le plan doit tenir SANS SON : il se comprend image + texte seul.
+Accroche a mettre a l&#x27;ecran : &quot;Vous savez ce que vous avez seme. Savez-vous ce que la parcelle a rapporte ?&quot;
+Plan prevu : Plan large d&#x27;une parcelle a l&#x27;aube, puis main qui tient un carnet de travaux.
+Texte a l&#x27;ecran : Semer, c&#x27;est facile. Compter, non.
+Format 16:9, 25 fps, palette fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, neutre #94A3B8 ; typographie Inter, 2 graisses maximum par plan.
+Contrainte : aucune promesse interdite, aucun chiffre non date.</pre>
+    </details>
+    <details class="prompt-item">
+      <summary>Voix off (FR)</summary>
+      <pre class="ai-prompt">Genere la voix off FR de la video VID-24 &quot;Farm OS : la parcelle, le troupeau, la recolte, la tracabilite&quot;.
+Debit 150-165 mots/min, ton pose, jamais publicitaire criard.
+Texte a lire, dans l&#x27;ordre des timecodes :
+- 0:00-0:08 : Vous savez ce que vous avez seme. Vous savez rarement ce que chaque parcelle a reellement rapporte.
+- 0:08-0:22 : Farm OS tient le parcellaire : chaque parcelle, sa culture, sa superficie declaree, son cycle cultural.
+- 0:22-0:36 : Le calendrier des travaux se remplit depuis le champ, meme sans reseau. Chaque saisie porte un identifiant unique : rien n&#x27;est compte deux fois.
+- 0:36-0:50 : Intrants et stock, materiel, cheptel, recoltes et tracabilite : une recolte cree un seul lot de stock, et chaque sortie est un mouvement type.
+- 0:50-1:00 : Achats, ventes, couts et rentabilite se calculent sur les memes donnees. Le pack Farm OS est offert : vous payez la plateforme, pas le secteur.
+Sortie : piste voix off separee + .srt et .vtt alignes sur les timecodes.</pre>
+    </details>
+    <details class="prompt-item">
+      <summary>Plans produit (captations)</summary>
+      <pre class="ai-prompt">Genere la shot-list des plans produit de la video VID-24.
+Chaque plan est une captation de l&#x27;application REELLEMENT livree, sur des donnees de demonstration fictives. Aucune maquette inventee.
+Plans a couvrir :
+- 0:00-0:08 : Plan large d&#x27;une parcelle a l&#x27;aube, puis main qui tient un carnet de travaux.
+- 0:08-0:22 : Capture carte des parcelles, puis fiche parcelle avec cycle cultural.
+- 0:22-0:36 : Telephone en mode hors-ligne, saisie d&#x27;une intervention, badge de synchronisation qui passe au vert.
+- 0:36-0:50 : Capture stock d&#x27;intrants, puis fiche cheptel, puis lot de recolte cree.
+- 0:50-1:00 : Capture couts et rentabilite par parcelle, puis CTA et logo.
+Sortie : shot-list.csv (timecode, plan, source de la capture, statut).</pre>
+    </details>
+    <details class="prompt-item">
+      <summary>Textes a l&#x27;ecran</summary>
+      <pre class="ai-prompt">Genere les incrustations texte de la video VID-24.
+Le film doit rester comprehensible sans son : chaque plan porte son texte.
+Textes prevus :
+- 0:00-0:08 : Semer, c&#x27;est facile. Compter, non.
+- 0:08-0:22 : Parcelles &amp; cycles culturaux
+- 0:22-0:36 : Travaux saisis au champ, hors-ligne
+- 0:36-0:50 : Stock, cheptel, recoltes
+- 0:50-1:00 : Couts &amp; rentabilite - pack offert
+Typographie Inter, 2 graisses maximum par plan, palette fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, neutre #94A3B8 ; typographie Inter, 2 graisses maximum par plan.</pre>
+    </details>
+    <details class="prompt-item">
+      <summary>Sous-titres (.srt / .vtt)</summary>
+      <pre class="ai-prompt">Genere les sous-titres de la video VID-24 &quot;Farm OS : la parcelle, le troupeau, la recolte, la tracabilite&quot;.
+Deux fichiers : .srt et .vtt, alignes a la seconde sur les timecodes.
+Version sociale : sous-titres brules. Version web : fichiers separes.
+Texte source :
+- 0:00-0:08 : Vous savez ce que vous avez seme. Vous savez rarement ce que chaque parcelle a reellement rapporte.
+- 0:08-0:22 : Farm OS tient le parcellaire : chaque parcelle, sa culture, sa superficie declaree, son cycle cultural.
+- 0:22-0:36 : Le calendrier des travaux se remplit depuis le champ, meme sans reseau. Chaque saisie porte un identifiant unique : rien n&#x27;est compte deux fois.
+- 0:36-0:50 : Intrants et stock, materiel, cheptel, recoltes et tracabilite : une recolte cree un seul lot de stock, et chaque sortie est un mouvement type.
+- 0:50-1:00 : Achats, ventes, couts et rentabilite se calculent sur les memes donnees. Le pack Farm OS est offert : vous payez la plateforme, pas le secteur.</pre>
+    </details>
+    <details class="prompt-item">
+      <summary>Miniature (1280x720 + 1080x1920)</summary>
+      <pre class="ai-prompt">Genere la miniature de la video VID-24 &quot;Farm OS : la parcelle, le troupeau, la recolte, la tracabilite&quot;.
+Deux formats : 1280x720 (16:9) et 1080x1920 (9:16).
+Accroche lisible en petit : &quot;Vous savez ce que vous avez seme. Savez-vous ce que la parcelle a rapporte ?&quot;
+Palette fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, neutre #94A3B8 ; typographie Inter, 2 graisses maximum par plan. Aucun logo client reel, aucun chiffre non date.</pre>
+    </details>
+    <details class="prompt-item">
+      <summary>Declinaisons sociales (9:16, 1:1)</summary>
+      <pre class="ai-prompt">Decline la video VID-24 &quot;Farm OS : la parcelle, le troupeau, la recolte, la tracabilite&quot; en formats sociaux.
+Depuis le master 16:9, produis 1080x1920 (9:16) et 1080x1080 (1:1).
+Recadrage qui garde le texte a l&#x27;ecran lisible et le CTA visible.
+CTA : Activer le pack Farm OS depuis le site produit, sans frais de pack.
+Sortie : leopardo_vid24_{lang}_9x16_v1.mp4 et _1x1_v1.mp4.</pre>
+    </details>
+  </div>
+
+
   <div class="uc-nav"><a class="btn-back" href="../../en/scripts/vid-23.html">← VID-23</a><a class="btn-back" href="../../en/categories/verticales.html">Whole category</a><a class="btn-back" href="../../en/scripts/vid-25.html">VID-25 →</a></div>
 
 </main>
 <footer class="footer">
   <div class="wrap">
-    <p>Marketing scripts — <strong>leopardo-hr</strong> —
+    <p>Distribution &amp; scripts — <strong>leopardo-hr</strong> —
       <a href="https://github.com/Kitokoh/leopardo-hr" target="_blank" rel="noopener">Kitokoh/leopardo-hr</a>.
       <a href="https://github.com/Kitokoh/leopardo-hr/blob/main/docs/marketing/scripts-video.json">docs/marketing/scripts-video.json</a>.</p>
   </div>
