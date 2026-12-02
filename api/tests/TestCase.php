@@ -51,6 +51,69 @@ abstract class TestCase extends BaseTestCase
         parent::tearDown();
     }
 
+    /**
+     * Exécute `$assertions` avec des variables d'environnement forcées, puis
+     * restaure l'état initial — même en cas d'échec d'assertion.
+     *
+     * #10077 / #10082 — `putenv()` NE SUFFIT PAS. Le helper `env()` de Laravel
+     * lit `$_ENV` / `$_SERVER`, que Dotenv a remplis au boot : un `putenv()`
+     * posé après le boot est invisible pour `env()`. Un test qui n'utilise que
+     * `putenv()` mesure donc le `.env` de la machine au lieu du code — vert en
+     * CI (pas de `.env`), rouge en local (`.env` présent). C'est exactement le
+     * défaut corrigé pour `API_DOCS_PUBLIC` (#9957).
+     *
+     * On écrit dans les DEUX sources lues par `env()`. `null` = variable
+     * absente (elle doit le redevenir après le test).
+     *
+     * @param  array<string, string|null>  $values
+     */
+    protected function withEnv(array $values, callable $assertions): void
+    {
+        $previous = [];
+
+        foreach ($values as $key => $value) {
+            $previous[$key] = [
+                'env' => $_ENV[$key] ?? null,
+                'server' => $_SERVER[$key] ?? null,
+                'has_env' => array_key_exists($key, $_ENV),
+                'has_server' => array_key_exists($key, $_SERVER),
+            ];
+
+            if ($value === null) {
+                unset($_ENV[$key], $_SERVER[$key]);
+                putenv($key);
+            } else {
+                $_ENV[$key] = $value;
+                $_SERVER[$key] = $value;
+                putenv("{$key}={$value}");
+            }
+        }
+
+        try {
+            $assertions();
+        } finally {
+            foreach ($previous as $key => $state) {
+                if ($state['has_env']) {
+                    $_ENV[$key] = $state['env'];
+                } else {
+                    unset($_ENV[$key]);
+                }
+
+                if ($state['has_server']) {
+                    $_SERVER[$key] = $state['server'];
+                } else {
+                    unset($_SERVER[$key]);
+                }
+
+                if ($state['env'] === null) {
+                    putenv($key);
+                } else {
+                    putenv("{$key}={$state['env']}");
+                }
+            }
+        }
+    }
+
     private function resetTestSearchPath(): void
     {
         $driver = DB::getDriverName();
