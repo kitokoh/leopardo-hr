@@ -5,6 +5,7 @@ import { Button } from '../components/Button';
 import { Card, InfoRow } from '../components/Card';
 import { colors, radius, spacing, typography } from '../theme';
 import { formatMoney } from '../utils/format';
+import { usePublicI18n } from '../i18n';
 import type { ScreenProps } from '../navigation/types';
 
 /**
@@ -15,6 +16,7 @@ import type { ScreenProps } from '../navigation/types';
  * indique que la reference suffit.
  */
 export function ConfirmationScreen({ navigation, route }: ScreenProps<'Confirmation'>) {
+  const { t, locale } = usePublicI18n();
   const { title, reference, code, message, totalMinor, currency } = route.params;
 
   return (
@@ -27,21 +29,21 @@ export function ConfirmationScreen({ navigation, route }: ScreenProps<'Confirmat
         <Text style={styles.message}>{message}</Text>
 
         <Card style={styles.card}>
-          <InfoRow label="Reference" value={reference} strong />
-          {code ? <InfoRow label="Code de suivi" value={code} strong /> : null}
+          <InfoRow label={t.common.referenceLabel} value={reference} strong />
+          {code ? <InfoRow label={t.common.trackingCodeLabel} value={code} strong /> : null}
           {totalMinor !== undefined && totalMinor !== null ? (
-            <InfoRow label="Montant" value={formatMoney(totalMinor, currency)} strong />
+            <InfoRow label={t.common.amountLabel} value={formatMoney(totalMinor, currency, locale)} strong />
           ) : null}
         </Card>
 
         <Text style={styles.hint}>
-          Conservez ces informations : elles vous permettent de suivre votre demande sans compte.
+          {t.common.keepReferenceHint}
         </Text>
 
         <View style={styles.actions}>
-          <Button label="Suivre ma demande" onPress={() => navigation.navigate('Track')} />
+          <Button label={t.common.trackMyRequest} onPress={() => navigation.navigate('Track')} />
           <Button
-            label="Retour a l'accueil"
+            label={t.common.confirmReturnHome}
             variant="secondary"
             onPress={() => navigation.popToTop()}
           />

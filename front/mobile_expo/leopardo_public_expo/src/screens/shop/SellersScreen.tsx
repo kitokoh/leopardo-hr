@@ -7,18 +7,20 @@ import { Badge, Card } from '../../components/Card';
 import { colors, spacing, typography } from '../../theme';
 import { useAsync } from '../../hooks/useAsync';
 import { fetchSellers } from '../../api/public';
+import { usePublicI18n } from '../../i18n';
 import type { ScreenProps } from '../../navigation/types';
 
 /** ANNUAIRE DES BOUTIQUES — `GET /public/market/sellers`. */
 export function SellersScreen({ navigation }: ScreenProps<'Sellers'>) {
+  const { t } = usePublicI18n();
   const state = useAsync(() => fetchSellers(), []);
   const sellers = state.data ?? [];
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
       <ScreenHeader
-        title="Boutiques"
-        subtitle={state.data ? `${sellers.length} boutique(s)` : undefined}
+        title={t.shop.sellersTitle}
+        subtitle={state.data ? t.shop.sellersCount(sellers.length) : undefined}
         onBack={() => navigation.goBack()}
       />
       <ScreenState
@@ -28,8 +30,8 @@ export function SellersScreen({ navigation }: ScreenProps<'Sellers'>) {
         refreshing={state.refreshing}
         onRefresh={state.reload}
         isEmpty={sellers.length === 0}
-        emptyTitle="Aucune boutique en ligne"
-        emptyMessage="Les boutiques partenaires n'ont pas encore ouvert leur vitrine."
+        emptyTitle={t.shop.noSellersTitle}
+        emptyMessage={t.shop.noSellersMessage}
       >
         <FlatList
           data={sellers}
@@ -41,7 +43,7 @@ export function SellersScreen({ navigation }: ScreenProps<'Sellers'>) {
               onPress={() =>
                 navigation.navigate('Shop', { sellerSlug: item.slug, sellerName: item.name })
               }
-              accessibilityLabel={`${item.name}, ${item.products_count} produits`}
+              accessibilityLabel={t.shop.sellerA11y(item.name, item.products_count)}
               style={styles.card}
             >
               <View style={styles.head}>
@@ -50,7 +52,7 @@ export function SellersScreen({ navigation }: ScreenProps<'Sellers'>) {
                     {item.name}
                   </Text>
                   <Text style={styles.meta} numberOfLines={1}>
-                    {[item.city, `${item.products_count} produits`].filter(Boolean).join(' \u00b7 ')}
+                    {[item.city, t.shop.productsCount(item.products_count)].filter(Boolean).join(' \u00b7 ')}
                   </Text>
                 </View>
                 {item.rating_avg !== null ? (

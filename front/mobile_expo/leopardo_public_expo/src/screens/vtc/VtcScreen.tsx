@@ -7,18 +7,20 @@ import { Card } from '../../components/Card';
 import { colors, spacing, typography } from '../../theme';
 import { useAsync } from '../../hooks/useAsync';
 import { fetchVtcOperators } from '../../api/public';
+import { usePublicI18n } from '../../i18n';
 import type { ScreenProps } from '../../navigation/types';
 
 /** ANNUAIRE VTC — `GET /public/vtc/marketplace/operators`. */
 export function VtcScreen({ navigation }: ScreenProps<'Vtc'>) {
+  const { t } = usePublicI18n();
   const state = useAsync(() => fetchVtcOperators(), []);
   const operators = state.data ?? [];
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
       <ScreenHeader
-        title="VTC & taxi"
-        subtitle={state.data ? `${operators.length} operateur(s)` : undefined}
+        title={t.vtc.title}
+        subtitle={state.data ? t.vtc.operatorsCount(operators.length) : undefined}
         onBack={() => navigation.goBack()}
       />
       <ScreenState
@@ -28,8 +30,8 @@ export function VtcScreen({ navigation }: ScreenProps<'Vtc'>) {
         refreshing={state.refreshing}
         onRefresh={state.reload}
         isEmpty={operators.length === 0}
-        emptyTitle="Aucun operateur"
-        emptyMessage="Aucun operateur VTC n'est ouvert dans votre zone pour le moment."
+        emptyTitle={t.vtc.noOperatorTitle}
+        emptyMessage={t.vtc.noOperatorMessage}
       >
         <FlatList
           data={operators}
@@ -48,7 +50,7 @@ export function VtcScreen({ navigation }: ScreenProps<'Vtc'>) {
                 {item.name}
               </Text>
               <Text style={styles.meta} numberOfLines={1}>
-                {[item.city, item.country].filter(Boolean).join(' \u00b7 ') || 'Zone non precisee'}
+                {[item.city, item.country].filter(Boolean).join(' \u00b7 ') || t.vtc.zoneUnspecified}
               </Text>
             </Card>
           )}

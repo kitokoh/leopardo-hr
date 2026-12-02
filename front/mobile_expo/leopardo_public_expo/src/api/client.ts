@@ -1,4 +1,5 @@
 import axios, { AxiosError, AxiosInstance } from 'axios';
+import { detectDeviceLocale, getPublicExpoCopy, type ExpoLocale } from '../i18n';
 
 /**
  * URL de base de l'API Leopardo.
@@ -35,7 +36,7 @@ export const publicApi: AxiosInstance = axios.create({
 });
 
 publicApi.interceptors.request.use((config) => {
-  config.headers['Accept-Language'] = 'fr';
+  config.headers['Accept-Language'] = detectDeviceLocale();
   return config;
 });
 
@@ -69,7 +70,11 @@ export class PublicApiFailure extends Error {
 }
 
 /** Traduit une erreur axios en echec classifie. */
-export function classifyFailure(error: unknown): PublicApiFailure {
+export function classifyFailure(
+  error: unknown,
+  locale: ExpoLocale = detectDeviceLocale(),
+): PublicApiFailure {
+  const copy = getPublicExpoCopy(locale);
   if (error instanceof PublicApiFailure) return error;
 
   if (axios.isAxiosError(error)) {
@@ -81,21 +86,21 @@ export function classifyFailure(error: unknown): PublicApiFailure {
     if (error.code === 'ECONNABORTED') {
       return new PublicApiFailure(
         'timeout',
-        'Le serveur met trop de temps a repondre. Verifiez votre connexion.',
+        copy.common.errorTimeout,
       );
     }
 
     if (!error.response) {
       return new PublicApiFailure(
         'network',
-        'Pas de connexion. Verifiez votre reseau et reessayez.',
+        copy.common.errorNetwork,
       );
     }
 
     if (status === 404) {
       return new PublicApiFailure(
         'notFound',
-        'Cette fiche n\u2019est plus disponible.',
+        copy.common.errorNotFound,
         404,
       );
     }
@@ -103,7 +108,7 @@ export function classifyFailure(error: unknown): PublicApiFailure {
     if (status !== undefined && status >= 500) {
       return new PublicApiFailure(
         'server',
-        'Le service est momentanement indisponible.',
+        copy.common.errorServer,
         status,
       );
     }
@@ -118,13 +123,13 @@ export function classifyFailure(error: unknown): PublicApiFailure {
 
     return new PublicApiFailure(
       'invalidRequest',
-      data?.message ?? data?.error ?? `Requete refusee (${status ?? 'inconnu'}).`,
+      data?.message ?? data?.error ?? copy.common.errorServer,
       status,
     );
   }
 
   if (error instanceof Error) return new PublicApiFailure('server', error.message);
-  return new PublicApiFailure('server', 'Une erreur inattendue est survenue.');
+  return new PublicApiFailure('server', copy.common.errorServer);
 }
 
 /** Corps `data` d'une reponse, ou objet vide si absent. */

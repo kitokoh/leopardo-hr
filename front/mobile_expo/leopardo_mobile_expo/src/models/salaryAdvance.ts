@@ -1,3 +1,5 @@
+import { getActiveMobileLocale, getMobileExpoCopy, type ExpoLocale } from '../i18n';
+
 export type SalaryAdvance = {
   id: number;
   employee_id: number;
@@ -13,15 +15,9 @@ export type SalaryAdvance = {
   created_at?: string | null;
 };
 
-export const ADVANCE_STATUS_LABELS: Record<string, string> = {
-  pending: 'En attente',
-  manager_approved: 'Validee manager',
-  approved: 'Approuvee',
-  paid: 'Payee',
-  rejected: 'Refusee',
-  cancelled: 'Annulee',
-};
-
-export function advanceStatusLabel(status: string): string {
-  return ADVANCE_STATUS_LABELS[status] ?? status;
+export function advanceStatusLabel(
+  status: string,
+  locale: ExpoLocale = getActiveMobileLocale(),
+): string {
+  return getMobileExpoCopy(locale).advances.statuses[status] ?? status;
 }

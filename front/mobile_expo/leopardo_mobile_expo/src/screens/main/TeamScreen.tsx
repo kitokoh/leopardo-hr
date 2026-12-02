@@ -8,9 +8,11 @@ import { Card, Badge, EmptyState } from '../../components/Card';
 import { ScreenHeader } from '../../components/ScreenHeader';
 import type { Employee } from '../../models/employee';
 import { fullName, initials } from '../../models/employee';
+import { useMobileI18n } from '../../i18n';
 import { colors, radius, spacing, typography } from '../../theme';
 
 export function TeamScreen() {
+  const { t } = useMobileI18n();
   const [employees, setEmployees] = useState<Employee[]>([]);
   const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(true);
@@ -57,15 +59,15 @@ export function TeamScreen() {
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
       <ScreenHeader
-        title="Equipe"
-        subtitle={`${employees.length} collaborateur${employees.length > 1 ? 's' : ''}`}
+        title={t.team.title}
+        subtitle={t.team.subtitle(employees.length)}
       />
 
       <View style={styles.searchWrapper}>
         <TextInput
           value={search}
           onChangeText={setSearch}
-          placeholder="Rechercher un collaborateur"
+          placeholder={t.team.searchPlaceholder}
           placeholderTextColor={colors.textFaint}
           style={styles.search}
           autoCapitalize="none"
@@ -82,11 +84,11 @@ export function TeamScreen() {
       >
         {filtered.length === 0 ? (
           <EmptyState
-            title="Aucun collaborateur"
+            title={t.team.emptyTitle}
             message={
               search
-                ? 'Aucun resultat pour cette recherche.'
-                : 'La liste de votre equipe est vide.'
+                ? t.team.emptySearchMessage
+                : t.team.emptyTeamMessage
             }
           />
         ) : (
@@ -99,11 +101,11 @@ export function TeamScreen() {
                 <View style={styles.texts}>
                   <Text style={styles.name}>{fullName(employee)}</Text>
                   <Text style={styles.meta}>
-                    {employee.job_title || employee.role || 'Employe'}
+                    {employee.job_title || employee.role || t.home.defaultRole}
                     {employee.department ? ` · ${employee.department}` : ''}
                   </Text>
                   {employee.matricule ? (
-                    <Text style={styles.matricule}>Matricule {employee.matricule}</Text>
+                    <Text style={styles.matricule}>{t.team.matriculePrefix(employee.matricule)}</Text>
                   ) : null}
                 </View>
                 <Badge

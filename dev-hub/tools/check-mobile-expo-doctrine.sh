@@ -205,6 +205,60 @@ if os.path.isfile(readme_path):
 else:
     errors.append("D6 : front/mobile_apps/README.md est absent — la doctrine n'est plus ecrite.")
 
+# --- D7 : mecanisme i18n x4 & zero chaine utilisateur en dur (#10101) ------
+jsx_text_re = re.compile(r"<Text\b[^>]*>\s*([A-Za-zÀ-ÿ][^<{]{2,}?)\s*</Text>")
+jsx_prop_re = re.compile(
+    r'\b(?:label|title|subtitle|emptyTitle|emptyMessage|accessibilityLabel)\s*=\s*"([^"]*[A-Za-zÀ-ÿ]{3,}[^"]*)"'
+)
+
+for name, path in apps:
+    i18n_entry = os.path.join(path, "src", "i18n", "index.ts")
+    if not os.path.isfile(i18n_entry):
+        errors.append(
+            f"D7 : « {name} » n'a pas de catalogue i18n src/i18n/index.ts (#10101)."
+        )
+    else:
+        with open(i18n_entry, encoding="utf-8") as fh:
+            i18n_src = fh.read()
+        for token in ("FR_COPY", "EN_COPY", "TR_COPY", "AR_COPY"):
+            if token not in i18n_src:
+                errors.append(
+                    f"D7 : « {name} »/src/i18n/index.ts doit declarer {token} (fr/en/tr/ar)."
+                )
+
+    src_dir = os.path.join(path, "src")
+    if not os.path.isdir(src_dir):
+        continue
+    for dirpath, _, filenames in os.walk(src_dir):
+        rel_dir = os.path.relpath(dirpath, path).replace("\\", "/")
+        if "/i18n" in f"/{rel_dir}" or "/__tests__" in f"/{rel_dir}":
+            continue
+        for fname in sorted(filenames):
+            if not fname.endswith((".ts", ".tsx")):
+                continue
+            fpath = os.path.join(dirpath, fname)
+            rel_file = os.path.relpath(fpath, root).replace("\\", "/")
+            with open(fpath, encoding="utf-8") as fh:
+                content = fh.read()
+            if "'fr-FR'" in content or '"fr-FR"' in content:
+                errors.append(
+                    f"D7 : « {rel_file} » code en dur 'fr-FR' — utiliser intlTagForLocale(locale)."
+                )
+            if not fname.endswith(".tsx"):
+                continue
+            for m in jsx_text_re.finditer(content):
+                snippet = m.group(1).strip()
+                errors.append(
+                    f"D7 : « {rel_file} » contient du texte JSX code en dur (« {snippet[:40]} »)."
+                )
+            for m in jsx_prop_re.finditer(content):
+                snippet = m.group(1).strip()
+                if re.fullmatch(r"YYYY-MM-DD|AAAA-MM-JJ|[0-9.:/+-]+", snippet):
+                    continue
+                errors.append(
+                    f"D7 : « {rel_file} » contient une prop texte codee en dur (« {snippet[:40]} »)."
+                )
+
 if errors:
     print(f"❌ #10038 : doctrine « app non-Flutter » violee ({len(errors)} erreur(s)) :")
     for e in errors:

@@ -17,6 +17,7 @@ import { Button } from '../../components/Button';
 import { Card } from '../../components/Card';
 import { TextField } from '../../components/TextField';
 import { colors, radius, spacing, typography } from '../../theme';
+import { useMobileI18n } from '../../i18n';
 import type { ActionField, ActionValues, ModuleAction, RowAction } from '../../verticals/actions';
 
 /**
@@ -45,6 +46,7 @@ type Props = {
 type Option = { value: string; label: string };
 
 export function ModuleActionScreen({ title, subtitle, action, rowAction, onBack, onDone }: Props) {
+  const { t } = useMobileI18n();
   const fields = useMemo<ActionField[]>(
     () => action?.fields ?? rowAction?.fields ?? [],
     [action, rowAction],
@@ -146,18 +148,18 @@ export function ModuleActionScreen({ title, subtitle, action, rowAction, onBack,
       if (action) {
         const payload = action.build(values);
         await action.submit(payload);
-        Alert.alert('Succes', action.successMessage, [{ text: 'OK', onPress: onDone }]);
+        Alert.alert(t.modules.successTitle, action.successMessage, [{ text: t.common.ok, onPress: onDone }]);
       } else if (rowAction && targetId !== null) {
         const payload = rowAction.build(targetId, values);
         await rowAction.submit(targetId, payload);
-        Alert.alert('Succes', rowAction.successMessage, [{ text: 'OK', onPress: onDone }]);
+        Alert.alert(t.modules.successTitle, rowAction.successMessage, [{ text: t.common.ok, onPress: onDone }]);
       }
     } catch (err) {
       setError(extractErrorMessage(err));
     } finally {
       setSubmitting(false);
     }
-  }, [action, rowAction, values, targetId, onDone]);
+  }, [action, rowAction, values, targetId, onDone, t]);
 
   const handleSubmit = useCallback(() => {
     const destructive = action?.destructive ?? rowAction?.destructive ?? false;
@@ -166,21 +168,21 @@ export function ModuleActionScreen({ title, subtitle, action, rowAction, onBack,
       return;
     }
     Alert.alert(
-      'Confirmer',
-      'Cette operation est irreversible. Voulez-vous continuer ?',
+      t.modules.confirmIrreversibleTitle,
+      t.modules.confirmIrreversibleBody,
       [
-        { text: 'Annuler', style: 'cancel' },
-        { text: 'Confirmer', style: 'destructive', onPress: runSubmit },
+        { text: t.common.cancel, style: 'cancel' },
+        { text: t.common.confirm, style: 'destructive', onPress: runSubmit },
       ],
     );
-  }, [action, rowAction, runSubmit]);
+  }, [action, rowAction, runSubmit, t]);
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
       <View style={styles.header}>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Retour"
+          accessibilityLabel={t.common.back}
           onPress={onBack}
           style={styles.backButton}
           hitSlop={12}
@@ -207,12 +209,12 @@ export function ModuleActionScreen({ title, subtitle, action, rowAction, onBack,
           {/* Selection de l'element cible */}
           {needsTarget ? (
             <View style={styles.block}>
-              <Text style={styles.blockTitle}>Element concerne</Text>
+              <Text style={styles.blockTitle}>{t.modules.targetItemSection}</Text>
               {targetsLoading ? (
                 <Card>
                   <View style={styles.loadingRow}>
                     <ActivityIndicator color={colors.primary} />
-                    <Text style={styles.loadingText}>Chargement…</Text>
+                    <Text style={styles.loadingText}>{t.common.loading}</Text>
                   </View>
                 </Card>
               ) : targetsError ? (
@@ -222,7 +224,7 @@ export function ModuleActionScreen({ title, subtitle, action, rowAction, onBack,
               ) : targets.length === 0 ? (
                 <Card>
                   <Text style={styles.emptyText}>
-                    Aucun element disponible pour cette action.
+                    {t.modules.emptyTargets}
                   </Text>
                 </Card>
               ) : (
@@ -283,12 +285,12 @@ export function ModuleActionScreen({ title, subtitle, action, rowAction, onBack,
 
           {missingField ? (
             <Text style={styles.hint}>
-              Champ requis : {missingField.label}
+              {t.modules.requiredFieldPrefix(missingField.label)}
             </Text>
           ) : null}
 
           <Button
-            label={submitting ? 'Envoi…' : 'Valider'}
+            label={submitting ? t.common.sending : t.common.validate}
             onPress={handleSubmit}
             loading={submitting}
             disabled={!canSubmit}
@@ -317,6 +319,7 @@ function FieldRenderer({
   loading: boolean;
   onChange: (value: string) => void;
 }) {
+  const { t } = useMobileI18n();
   if (field.type === 'switch') {
     return (
       <View style={styles.switchRow}>
@@ -346,10 +349,10 @@ function FieldRenderer({
         {loading ? (
           <View style={styles.loadingRow}>
             <ActivityIndicator color={colors.primary} size="small" />
-            <Text style={styles.loadingText}>Chargement des options…</Text>
+            <Text style={styles.loadingText}>{t.modules.loadingOptions}</Text>
           </View>
         ) : options.length === 0 ? (
-          <Text style={styles.emptyOptions}>Aucune option disponible.</Text>
+          <Text style={styles.emptyOptions}>{t.modules.noOptionsAvailable}</Text>
         ) : (
           <View style={styles.optionList}>
             {options.map((option) => {

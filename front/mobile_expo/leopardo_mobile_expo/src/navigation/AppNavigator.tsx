@@ -1,8 +1,9 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { useAuth } from '../api/AuthContext';
+import { normalizeExpoLocale, useMobileI18n } from '../i18n';
 import { LoginScreen } from '../screens/auth/LoginScreen';
 import { TwoFactorScreen } from '../screens/auth/TwoFactorScreen';
 import { SplashScreen } from '../screens/auth/SplashScreen';
@@ -74,6 +75,7 @@ function TabIcon({ label, focused }: { label: string; focused: boolean }) {
 
 function MainTabs() {
   const { employee } = useAuth();
+  const { t } = useMobileI18n();
   const isManager = canManageTeam(employee);
   // L'onglet « Metier » n'apparait que si au moins une verticale est active :
   // un tenant sans module metier ne voit pas un onglet vide.
@@ -92,7 +94,7 @@ function MainTabs() {
       <Tab.Screen
         name="Home"
         options={{
-          title: 'Accueil',
+          title: t.tabs.home,
           tabBarIcon: ({ focused }) => <TabIcon label="⌂" focused={focused} />,
         }}
       >
@@ -110,7 +112,7 @@ function MainTabs() {
         <Tab.Screen
           name="Verticals"
           options={{
-            title: 'Metier',
+            title: t.tabs.verticals,
             tabBarIcon: ({ focused }) => <TabIcon label="▦" focused={focused} />,
           }}
         >
@@ -128,7 +130,7 @@ function MainTabs() {
         name="Attendance"
         component={AttendanceScreen}
         options={{
-          title: 'Pointage',
+          title: t.tabs.attendance,
           tabBarIcon: ({ focused }) => <TabIcon label="◷" focused={focused} />,
         }}
       />
@@ -137,7 +139,7 @@ function MainTabs() {
         name="Absences"
         component={AbsencesScreen}
         options={{
-          title: 'Absences',
+          title: t.tabs.absences,
           tabBarIcon: ({ focused }) => <TabIcon label="▤" focused={focused} />,
         }}
       />
@@ -146,7 +148,7 @@ function MainTabs() {
         name="Payroll"
         component={PayrollScreen}
         options={{
-          title: 'Paie',
+          title: t.tabs.payroll,
           tabBarIcon: ({ focused }) => <TabIcon label="◈" focused={focused} />,
         }}
       />
@@ -154,7 +156,7 @@ function MainTabs() {
       <Tab.Screen
         name="Profile"
         options={{
-          title: 'Compte',
+          title: t.tabs.profile,
           tabBarIcon: ({ focused }) => <TabIcon label="◉" focused={focused} />,
         }}
       >
@@ -170,6 +172,7 @@ function MainTabs() {
 
 function MainNavigator() {
   const { employee } = useAuth();
+  const { t } = useMobileI18n();
 
   return (
     <MainStack.Navigator
@@ -218,7 +221,7 @@ function MainNavigator() {
 
           return (
             <ModuleActionScreen
-              title={action?.label ?? rowAction?.label ?? 'Action'}
+              title={action?.label ?? rowAction?.label ?? t.common.action}
               subtitle={action?.description ?? rowAction?.description}
               action={action}
               rowAction={rowAction}
@@ -241,6 +244,13 @@ function MainNavigator() {
 
 export function AppNavigator() {
   const { employee, booting, pendingChallenge } = useAuth();
+  const { setLocale } = useMobileI18n();
+
+  useEffect(() => {
+    if (employee?.language) {
+      setLocale(normalizeExpoLocale(employee.language));
+    }
+  }, [employee?.language, setLocale]);
 
   if (booting) return <SplashScreen />;
 

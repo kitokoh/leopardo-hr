@@ -9,6 +9,7 @@ import { colors, spacing, typography } from '../../theme';
 import { createRide, estimateRide, newUuidV4 } from '../../api/public';
 import { classifyFailure, type PublicApiFailure } from '../../api/client';
 import { formatMoney } from '../../utils/format';
+import { usePublicI18n } from '../../i18n';
 import type { ScreenProps } from '../../navigation/types';
 
 /**
@@ -30,6 +31,7 @@ import type { ScreenProps } from '../../navigation/types';
  */
 export function VtcRideScreen({ navigation, route }: ScreenProps<'VtcRide'>) {
   const { operatorSlug, operatorName } = route.params;
+  const { t, locale } = usePublicI18n();
   const [pickupLat, setPickupLat] = useState('');
   const [pickupLng, setPickupLng] = useState('');
   const [dropoffLat, setDropoffLat] = useState('');
@@ -66,7 +68,7 @@ export function VtcRideScreen({ navigation, route }: ScreenProps<'VtcRide'>) {
   const runEstimate = async () => {
     const c = coords();
     if (!c) {
-      setErrors({ coords: 'Renseignez des coordonnees valides (latitude entre -90 et 90).' });
+      setErrors({ coords: t.vtc.coordsHint });
       return;
     }
     setErrors({});
@@ -80,7 +82,7 @@ export function VtcRideScreen({ navigation, route }: ScreenProps<'VtcRide'>) {
       });
       setEstimate({ price: result.price_minor, currency: result.currency });
     } catch (error) {
-      setFailure(classifyFailure(error));
+      setFailure(classifyFailure(error, locale));
     } finally {
       setEstimating(false);
     }
@@ -89,9 +91,9 @@ export function VtcRideScreen({ navigation, route }: ScreenProps<'VtcRide'>) {
   const submit = async () => {
     const next: Record<string, string> = {};
     const c = coords();
-    if (!c) next.coords = 'Renseignez des coordonnees valides.';
-    if (passengerName.trim().length < 2) next.name = 'Indiquez votre nom.';
-    if (passengerPhone.trim().length < 6) next.phone = 'Indiquez un numero joignable.';
+    if (!c) next.coords = t.vtc.coordsHint;
+    if (passengerName.trim().length < 2) next.name = t.common.enterYourName;
+    if (passengerPhone.trim().length < 6) next.phone = t.shop.phoneRequired;
     setErrors(next);
     if (Object.keys(next).length > 0 || !c) return;
 
@@ -109,15 +111,15 @@ export function VtcRideScreen({ navigation, route }: ScreenProps<'VtcRide'>) {
         idempotencyKey: idempotencyKey.current,
       });
       navigation.replace('Confirmation', {
-        title: 'Course demandee',
+        title: t.vtc.confirmationTitle,
         reference: result.reference,
         code: result.tracking_code,
-        message: `${operatorName} recherche un chauffeur. Suivez votre course avec votre reference.`,
+        message: t.vtc.confirmationMessage(operatorName),
         totalMinor: result.estimated_price_minor,
         currency: result.currency,
       });
     } catch (error) {
-      setFailure(classifyFailure(error));
+      setFailure(classifyFailure(error, locale));
     } finally {
       setSubmitting(false);
     }
@@ -125,58 +127,56 @@ export function VtcRideScreen({ navigation, route }: ScreenProps<'VtcRide'>) {
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
-      <ScreenHeader title="Commander une course" subtitle={operatorName} onBack={() => navigation.goBack()} />
+      <ScreenHeader title={t.vtc.rideTitle} subtitle={operatorName} onBack={() => navigation.goBack()} />
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <View style={styles.content}>
-          <Section title="Point de depart">
-            <TextField label="Adresse" value={pickupAddress} onChangeText={setPickupAddress} placeholder="Ou etes-vous ?" />
+          <Section title={t.vtc.pickupSection}>
+            <TextField label={t.common.addressLabel} value={pickupAddress} onChangeText={setPickupAddress} placeholder={t.vtc.pickupPlaceholder} />
             <View style={styles.coordRow}>
-              <TextField label="Latitude" value={pickupLat} onChangeText={setPickupLat} placeholder="5.359" keyboardType="numbers-and-punctuation" style={styles.coordInput} />
-              <TextField label="Longitude" value={pickupLng} onChangeText={setPickupLng} placeholder="-4.008" keyboardType="numbers-and-punctuation" style={styles.coordInput} />
+              <TextField label={t.vtc.latitudeLabel} value={pickupLat} onChangeText={setPickupLat} placeholder="5.359" keyboardType="numbers-and-punctuation" style={styles.coordInput} />
+              <TextField label={t.vtc.longitudeLabel} value={pickupLng} onChangeText={setPickupLng} placeholder="-4.008" keyboardType="numbers-and-punctuation" style={styles.coordInput} />
             </View>
           </Section>
 
-          <Section title="Destination">
-            <TextField label="Adresse" value={dropoffAddress} onChangeText={setDropoffAddress} placeholder="Ou allez-vous ?" />
+          <Section title={t.vtc.destinationSection}>
+            <TextField label={t.common.addressLabel} value={dropoffAddress} onChangeText={setDropoffAddress} placeholder={t.vtc.dropoffPlaceholder} />
             <View style={styles.coordRow}>
-              <TextField label="Latitude" value={dropoffLat} onChangeText={setDropoffLat} placeholder="5.320" keyboardType="numbers-and-punctuation" style={styles.coordInput} />
-              <TextField label="Longitude" value={dropoffLng} onChangeText={setDropoffLng} placeholder="-4.020" keyboardType="numbers-and-punctuation" style={styles.coordInput} />
+              <TextField label={t.vtc.latitudeLabel} value={dropoffLat} onChangeText={setDropoffLat} placeholder="5.320" keyboardType="numbers-and-punctuation" style={styles.coordInput} />
+              <TextField label={t.vtc.longitudeLabel} value={dropoffLng} onChangeText={setDropoffLng} placeholder="-4.020" keyboardType="numbers-and-punctuation" style={styles.coordInput} />
             </View>
             {errors.coords ? <Text style={styles.error}>{errors.coords}</Text> : null}
-            <Text style={styles.hint}>
-              Les coordonnees sont necessaires pour calculer le tarif et envoyer un chauffeur.
-            </Text>
+            <Text style={styles.hint}>{t.vtc.coordsHint}</Text>
           </Section>
 
-          <Button label={estimating ? 'Estimation\u2026' : 'Estimer le prix'} variant="secondary" onPress={runEstimate} loading={estimating} style={styles.estimateButton} />
+          <Button label={estimating ? t.common.loading : t.vtc.estimateButton} variant="secondary" onPress={runEstimate} loading={estimating} style={styles.estimateButton} />
 
           {estimate ? (
             <Card style={styles.estimateCard}>
               <InfoRow
-                label="Prix estime"
+                label={t.vtc.estimatedPriceLabel}
                 value={
                   estimate.price !== null
-                    ? formatMoney(estimate.price, estimate.currency)
-                    : 'Prix a confirmer par l\u2019operateur'
+                    ? formatMoney(estimate.price, estimate.currency, locale)
+                    : t.vtc.operatorToConfirm
                 }
                 strong
               />
             </Card>
           ) : null}
 
-          <Section title="Passager">
-            <TextField label="Nom" required value={passengerName} onChangeText={setPassengerName} placeholder="Votre nom" autoCapitalize="words" error={errors.name} />
-            <TextField label="Telephone" required value={passengerPhone} onChangeText={setPassengerPhone} placeholder="+225 07 00 00 00 00" keyboardType="phone-pad" error={errors.phone} />
+          <Section title={t.vtc.passengerSection}>
+            <TextField label={t.common.nameLabel} required value={passengerName} onChangeText={setPassengerName} placeholder={t.common.namePlaceholder} autoCapitalize="words" error={errors.name} />
+            <TextField label={t.common.phoneLabel} required value={passengerPhone} onChangeText={setPassengerPhone} placeholder={t.common.phonePlaceholder} keyboardType="phone-pad" error={errors.phone} />
           </Section>
 
           {failure ? (
             <Card style={styles.failureCard}>
-              <Text style={styles.failureTitle}>Course non demandee</Text>
+              <Text style={styles.failureTitle}>{t.vtc.failedTitle}</Text>
               <Text style={styles.failureText}>{failure.message}</Text>
             </Card>
           ) : null}
 
-          <Button label={submitting ? 'Envoi\u2026' : 'Commander la course'} onPress={submit} loading={submitting} style={styles.submit} />
+          <Button label={submitting ? t.common.sending : t.vtc.submitRide} onPress={submit} loading={submitting} style={styles.submit} />
         </View>
       </KeyboardAvoidingView>
     </SafeAreaView>

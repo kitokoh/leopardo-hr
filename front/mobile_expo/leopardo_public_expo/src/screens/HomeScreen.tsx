@@ -3,6 +3,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors, radius, shadow, spacing, typography } from '../theme';
 import { JOURNEY_VERTICALS, hasNativeJourney } from '../verticals/registry';
+import { usePublicI18n } from '../i18n';
 import type { ScreenProps } from '../navigation/types';
 
 /**
@@ -14,6 +15,7 @@ import type { ScreenProps } from '../navigation/types';
  * bouton mort. Elle ouvre donc un ecran qui explique pourquoi.
  */
 export function HomeScreen({ navigation }: ScreenProps<'Home'>) {
+  const { t } = usePublicI18n();
   const open = (code: string) => {
     switch (code) {
       case 'restaurant':
@@ -52,36 +54,39 @@ export function HomeScreen({ navigation }: ScreenProps<'Home'>) {
     <SafeAreaView style={styles.safe} edges={['top']}>
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <View style={styles.hero}>
-          <Text style={styles.brand}>Leopardo</Text>
-          <Text style={styles.heroTitle}>Tout pres de chez vous</Text>
+          <Text style={styles.brand}>{t.home.brand}</Text>
+          <Text style={styles.heroTitle}>{t.home.heroTitle}</Text>
           <Text style={styles.heroSub}>
-            Commandez, reservez, voyagez \u2014 sans creer de compte.
+            {t.home.heroSubtitle}
           </Text>
         </View>
 
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Explorer tous les etablissements"
+          accessibilityLabel={t.home.exploreAccessibility}
           onPress={() => navigation.navigate('Explore', undefined)}
           style={({ pressed }) => [styles.searchBar, pressed && styles.pressed]}
         >
           <Text style={styles.searchGlyph}>\u2315</Text>
-          <Text style={styles.searchText}>Explorer les etablissements</Text>
+          <Text style={styles.searchText}>{t.home.explorePlaceholder}</Text>
         </Pressable>
 
-        <Text style={styles.sectionTitle}>Nos services</Text>
+        <Text style={styles.sectionTitle}>{t.home.ourServices}</Text>
 
         <View style={styles.grid}>
           {JOURNEY_VERTICALS.map((vertical) => {
             const blocked = vertical.mode === 'blocked';
+            const locV = t.verticals[vertical.code as keyof typeof t.verticals];
+            const vLabel = locV?.label ?? vertical.label;
+            const vTagline = locV?.tagline ?? vertical.tagline;
             return (
               <Pressable
                 key={vertical.code}
                 accessibilityRole="button"
                 accessibilityLabel={
                   blocked
-                    ? `${vertical.label}, bientot disponible`
-                    : `${vertical.label}. ${vertical.tagline}`
+                    ? `${vLabel}, ${t.home.soonSuffix}`
+                    : `${vLabel}. ${vTagline}`
                 }
                 onPress={() => open(vertical.code)}
                 style={({ pressed }) => [styles.tile, pressed && styles.pressed]}
@@ -90,18 +95,18 @@ export function HomeScreen({ navigation }: ScreenProps<'Home'>) {
                   <Text style={[styles.tileGlyph, { color: vertical.accent }]}>{vertical.glyph}</Text>
                 </View>
                 <Text style={styles.tileLabel} numberOfLines={1}>
-                  {vertical.label}
+                  {vLabel}
                 </Text>
                 <Text style={styles.tileTagline} numberOfLines={2}>
-                  {vertical.tagline}
+                  {vTagline}
                 </Text>
                 {blocked ? (
                   <View style={styles.soonPill}>
-                    <Text style={styles.soonText}>Bientot</Text>
+                    <Text style={styles.soonText}>{t.common.soon}</Text>
                   </View>
                 ) : hasNativeJourney(vertical) ? (
                   <View style={[styles.soonPill, styles.livePill]}>
-                    <Text style={[styles.soonText, styles.liveText]}>Disponible</Text>
+                    <Text style={[styles.soonText, styles.liveText]}>{t.common.available}</Text>
                   </View>
                 ) : null}
               </Pressable>
@@ -111,13 +116,13 @@ export function HomeScreen({ navigation }: ScreenProps<'Home'>) {
 
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Suivre une commande ou une reservation"
+          accessibilityLabel={t.home.trackAccessibility}
           onPress={() => navigation.navigate('Track')}
           style={({ pressed }) => [styles.trackCard, pressed && styles.pressed]}
         >
           <View style={styles.trackTexts}>
-            <Text style={styles.trackTitle}>Suivre une commande</Text>
-            <Text style={styles.trackSub}>Avec votre reference et votre code</Text>
+            <Text style={styles.trackTitle}>{t.home.trackTitle}</Text>
+            <Text style={styles.trackSub}>{t.home.trackSubtitle}</Text>
           </View>
           <Text style={styles.trackChevron}>\u203A</Text>
         </Pressable>

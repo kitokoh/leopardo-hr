@@ -12,9 +12,11 @@ import type { AttendanceLog } from '../../models/attendance';
 import { formatHours, formatTime, isOpenSession } from '../../models/attendance';
 import type { DailySummary } from '../../models/summary';
 import { formatMoney } from '../../models/payroll';
+import { intlTagForLocale, useMobileI18n } from '../../i18n';
 import { colors, radius, spacing, typography } from '../../theme';
 
 export function AttendanceScreen() {
+  const { t, locale } = useMobileI18n();
   const [logs, setLogs] = useState<AttendanceLog[]>([]);
   const [daily, setDaily] = useState<DailySummary | null>(null);
   const [loading, setLoading] = useState(true);
@@ -80,7 +82,7 @@ export function AttendanceScreen() {
       }
       await load(true);
     } catch (err) {
-      Alert.alert('Pointage impossible', extractErrorMessage(err));
+      Alert.alert(t.attendance.punchFailedTitle, extractErrorMessage(err));
     } finally {
       setPunching(false);
     }
@@ -91,8 +93,8 @@ export function AttendanceScreen() {
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
       <ScreenHeader
-        title="Pointage"
-        subtitle={new Date().toLocaleDateString('fr-FR', {
+        title={t.attendance.title}
+        subtitle={new Date().toLocaleDateString(intlTagForLocale(locale), {
           weekday: 'long',
           day: 'numeric',
           month: 'long',
@@ -108,24 +110,24 @@ export function AttendanceScreen() {
       >
         <Card style={styles.punchCard}>
           <View style={styles.punchHeader}>
-            <Text style={styles.punchLabel}>Statut</Text>
+            <Text style={styles.punchLabel}>{t.attendance.statusLabel}</Text>
             <Badge
-              label={isCheckedIn ? 'En service' : 'Non pointe'}
+              label={isCheckedIn ? t.attendance.checkedIn : t.attendance.notCheckedIn}
               color={isCheckedIn ? colors.success : colors.textMuted}
             />
           </View>
 
           <Text style={styles.punchTime}>
-            {isCheckedIn ? formatTime(openSession?.check_in) : '--:--'}
+            {isCheckedIn ? formatTime(openSession?.check_in, locale) : '--:--'}
           </Text>
           <Text style={styles.punchHint}>
             {isCheckedIn
-              ? `Entree enregistree · session ${openSession?.session_number ?? 1}`
-              : "Aucune entree enregistree aujourd'hui"}
+              ? t.attendance.sessionHint(openSession?.session_number ?? 1)
+              : t.attendance.noPunchToday}
           </Text>
 
           <Button
-            label={isCheckedIn ? 'Pointer la sortie' : "Pointer l'entree"}
+            label={isCheckedIn ? t.attendance.punchOut : t.attendance.punchIn}
             onPress={handlePunch}
             loading={punching}
             variant={isCheckedIn ? 'danger' : 'primary'}
@@ -136,29 +138,29 @@ export function AttendanceScreen() {
         <View style={styles.summaryRow}>
           <View style={styles.summaryItem}>
             <Text style={styles.summaryValue}>
-              {formatHours(daily?.hours_worked ?? 0)}
+              {formatHours(daily?.hours_worked ?? 0, locale)}
             </Text>
-            <Text style={styles.summaryLabel}>Heures du jour</Text>
+            <Text style={styles.summaryLabel}>{t.attendance.todayHours}</Text>
           </View>
           <View style={styles.summaryItem}>
             <Text style={styles.summaryValue}>
-              {formatHours(daily?.overtime_hours ?? 0)}
+              {formatHours(daily?.overtime_hours ?? 0, locale)}
             </Text>
-            <Text style={styles.summaryLabel}>Heures sup.</Text>
+            <Text style={styles.summaryLabel}>{t.attendance.overtime}</Text>
           </View>
           <View style={styles.summaryItem}>
             <Text style={styles.summaryValue}>
-              {formatMoney(daily?.total_estimated ?? 0, currency)}
+              {formatMoney(daily?.total_estimated ?? 0, currency, locale)}
             </Text>
-            <Text style={styles.summaryLabel}>Estimation</Text>
+            <Text style={styles.summaryLabel}>{t.attendance.estimate}</Text>
           </View>
         </View>
 
-        <Text style={styles.sectionTitle}>Sessions du jour</Text>
+        <Text style={styles.sectionTitle}>{t.attendance.todaySessions}</Text>
         {logs.length === 0 ? (
           <EmptyState
-            title="Aucune session"
-            message="Pointez votre entree pour demarrer la journee."
+            title={t.attendance.noSessionsTitle}
+            message={t.attendance.noSessionsMessage}
           />
         ) : (
           logs.map((log) => (
@@ -169,11 +171,11 @@ export function AttendanceScreen() {
                 </View>
                 <View style={styles.logTimes}>
                   <Text style={styles.logTime}>
-                    {formatTime(log.check_in)} → {formatTime(log.check_out)}
+                    {formatTime(log.check_in, locale)} → {formatTime(log.check_out, locale)}
                   </Text>
                   <Text style={styles.logMeta}>
-                    {formatHours(log.hours_worked ?? 0)}
-                    {log.late_minutes ? ` · ${log.late_minutes} min de retard` : ''}
+                    {formatHours(log.hours_worked ?? 0, locale)}
+                    {log.late_minutes ? t.attendance.lateMinutes(log.late_minutes) : ''}
                   </Text>
                 </View>
                 <Badge

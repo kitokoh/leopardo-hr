@@ -1,5 +1,6 @@
 import axios, { AxiosError, AxiosInstance } from 'axios';
 import { secureStorage } from './secureStorage';
+import { getActiveMobileLocale, getMobileExpoCopy } from '../i18n';
 
 /**
  * URL de base de l'API Leopardo.
@@ -34,7 +35,7 @@ api.interceptors.request.use(async (config) => {
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
   }
-  config.headers['Accept-Language'] = 'fr';
+  config.headers['Accept-Language'] = getActiveMobileLocale();
   return config;
 });
 
@@ -57,6 +58,7 @@ api.interceptors.response.use(
  * (validation Laravel), soit une chaine brute.
  */
 export function extractErrorMessage(error: unknown): string {
+  const copy = getMobileExpoCopy().common;
   if (axios.isAxiosError(error)) {
     const data = error.response?.data as
       | { message?: string; errors?: Record<string, string[]> }
@@ -69,15 +71,15 @@ export function extractErrorMessage(error: unknown): string {
     if (data?.message) return data.message;
 
     if (error.code === 'ECONNABORTED') {
-      return 'Le serveur met trop de temps a repondre. Verifiez votre connexion.';
+      return copy.errorTimeout;
     }
     if (!error.response) {
-      return `Impossible de joindre le serveur (${API_BASE_URL}).`;
+      return copy.errorUnreachable(API_BASE_URL);
     }
-    return `Erreur ${error.response.status}.`;
+    return copy.errorHttp(error.response.status);
   }
   if (error instanceof Error) return error.message;
-  return 'Une erreur inattendue est survenue.';
+  return copy.errorUnexpected;
 }
 
 /**

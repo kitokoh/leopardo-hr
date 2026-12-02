@@ -9,6 +9,7 @@ import { colors, spacing, typography } from '../../theme';
 import { useAsync } from '../../hooks/useAsync';
 import { discover } from '../../api/public';
 import { blockerFor, journeyByCode } from '../../verticals/registry';
+import { usePublicI18n } from '../../i18n';
 import type { ScreenProps } from '../../navigation/types';
 
 /**
@@ -20,15 +21,20 @@ import type { ScreenProps } from '../../navigation/types';
  * motif exact au lieu d'un formulaire qui echouerait.
  */
 export function PharmacyScreen({ navigation }: ScreenProps<'Pharmacy'>) {
+  const { t } = usePublicI18n();
   const [query, setQuery] = useState('');
   const [submitted, setSubmitted] = useState('');
   const state = useAsync(() => discover({ type: 'pharmacy', q: submitted || null, perPage: 30 }), [submitted]);
   const items = state.data?.items ?? [];
-  const contactBlocker = blockerFor(journeyByCode('health')!, 'contact');
+  const contactBlocker = t.verticals.health.blocker ?? blockerFor(journeyByCode('health')!, 'contact');
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
-      <ScreenHeader title="Pharmacies" subtitle={state.data ? `${state.data.total} officine(s)` : undefined} onBack={() => navigation.goBack()} />
+      <ScreenHeader
+        title={t.pharmacy.title}
+        subtitle={state.data ? t.pharmacy.subtitleCount(state.data.total) : undefined}
+        onBack={() => navigation.goBack()}
+      />
       <ScreenState
         loading={state.loading}
         failure={state.failure}
@@ -36,12 +42,12 @@ export function PharmacyScreen({ navigation }: ScreenProps<'Pharmacy'>) {
         refreshing={state.refreshing}
         onRefresh={state.reload}
         isEmpty={items.length === 0}
-        emptyTitle="Aucune pharmacie publiee"
-        emptyMessage="Les officines n'ont pas encore ouvert leur fiche publique."
+        emptyTitle={t.pharmacy.emptyTitle}
+        emptyMessage={t.pharmacy.emptyMessage}
       >
         <TextField
-          label="Rechercher"
-          placeholder="Nom, ville, quartier\u2026"
+          label={t.common.search}
+          placeholder={t.pharmacy.searchPlaceholder}
           value={query}
           onChangeText={setQuery}
           returnKeyType="search"
@@ -51,7 +57,7 @@ export function PharmacyScreen({ navigation }: ScreenProps<'Pharmacy'>) {
 
         {contactBlocker ? (
           <Card style={styles.blockerCard}>
-            <Text style={styles.blockerTitle}>Contact direct indisponible</Text>
+            <Text style={styles.blockerTitle}>{t.pharmacy.directContactUnavailable}</Text>
             <Text style={styles.blockerText}>{contactBlocker}</Text>
           </Card>
         ) : null}

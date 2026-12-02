@@ -11,6 +11,7 @@ import { useAsync } from '../../hooks/useAsync';
 import { createTravelBooking, newIdempotencyKey, searchTrips } from '../../api/public';
 import { classifyFailure, type PublicApiFailure } from '../../api/client';
 import { formatDateTime, formatMoney } from '../../utils/format';
+import { usePublicI18n } from '../../i18n';
 import type { ScreenProps } from '../../navigation/types';
 
 /**
@@ -22,6 +23,7 @@ import type { ScreenProps } from '../../navigation/types';
  */
 export function TravelTripScreen({ navigation, route }: ScreenProps<'TravelTrip'>) {
   const { tripId } = route.params;
+  const { t, locale } = usePublicI18n();
   const [passengerName, setPassengerName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
@@ -43,9 +45,9 @@ export function TravelTripScreen({ navigation, route }: ScreenProps<'TravelTrip'
 
   const submit = async () => {
     const next: Record<string, string> = {};
-    if (passengerName.trim().length < 2) next.name = 'Indiquez le nom du passager.';
-    if (!email.trim() && !phone.trim()) next.contact = 'Laissez au moins un email ou un telephone.';
-    if (classId === null) next.cls = 'Aucun tarif disponible pour ce trajet.';
+    if (passengerName.trim().length < 2) next.name = t.common.enterYourName;
+    if (!email.trim() && !phone.trim()) next.contact = t.common.leaveEmailOrPhone;
+    if (classId === null) next.cls = t.travel.noFareError;
     setErrors(next);
     if (Object.keys(next).length > 0) return;
 
@@ -66,15 +68,14 @@ export function TravelTripScreen({ navigation, route }: ScreenProps<'TravelTrip'
         idempotencyKey: idempotencyKey.current,
       });
       navigation.replace('Confirmation', {
-        title: 'Reservation confirmee',
+        title: t.travel.confirmationTitle,
         reference: result.reference,
-        message:
-          'Votre place est reservee. Presentez votre reference au depart. Le suivi se fait avec cette reference.',
+        message: t.travel.confirmationMessage,
         totalMinor: result.total_amount_minor,
         currency: result.currency,
       });
     } catch (error) {
-      setFailure(classifyFailure(error));
+      setFailure(classifyFailure(error, locale));
     } finally {
       setSubmitting(false);
     }
@@ -82,7 +83,7 @@ export function TravelTripScreen({ navigation, route }: ScreenProps<'TravelTrip'
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
-      <ScreenHeader title="Reserver un billet" onBack={() => navigation.goBack()} />
+      <ScreenHeader title={t.travel.tripTitle} onBack={() => navigation.goBack()} />
       <ScreenState
         loading={state.loading}
         failure={state.failure}
@@ -90,8 +91,8 @@ export function TravelTripScreen({ navigation, route }: ScreenProps<'TravelTrip'
         refreshing={state.refreshing}
         onRefresh={state.reload}
         isEmpty={trip === null}
-        emptyTitle="Trajet introuvable"
-        emptyMessage="Ce trajet n'est plus disponible a la vente."
+        emptyTitle={t.travel.tripNotFoundTitle}
+        emptyMessage={t.travel.tripNotFoundMessage}
       >
         {trip ? (
           <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
@@ -100,45 +101,45 @@ export function TravelTripScreen({ navigation, route }: ScreenProps<'TravelTrip'
                 <Text style={styles.route}>
                   {trip.origin_city?.name} \u2192 {trip.destination_city?.name}
                 </Text>
-                <InfoRow label="Depart" value={formatDateTime(trip.departure_date, trip.departure_time)} />
+                <InfoRow label={t.travel.departureLabel} value={formatDateTime(trip.departure_date, trip.departure_time, locale)} />
                 {trip.arrival_date ? (
-                  <InfoRow label="Arrivee" value={formatDateTime(trip.arrival_date, trip.arrival_time)} />
+                  <InfoRow label={t.travel.arrivalLabel} value={formatDateTime(trip.arrival_date, trip.arrival_time, locale)} />
                 ) : null}
-                <InfoRow label="Places libres" value={String(trip.available_seats)} />
-                {trip.agency.name ? <InfoRow label="Agence" value={trip.agency.name} /> : null}
+                <InfoRow label={t.travel.availableSeatsLabel} value={String(trip.available_seats)} />
+                {trip.agency.name ? <InfoRow label={t.travel.agencyLabel} value={trip.agency.name} /> : null}
                 <InfoRow
-                  label="Tarif adulte"
+                  label={t.travel.adultFareLabel}
                   value={
                     trip.prices[0]
-                      ? formatMoney(trip.prices[0].adult_price_minor, trip.prices[0].currency)
-                      : 'A confirmer'
+                      ? formatMoney(trip.prices[0].adult_price_minor, trip.prices[0].currency, locale)
+                      : t.common.toConfirm
                   }
                   strong
                 />
               </Card>
 
-              <Section title="Passager">
-                <TextField label="Nom complet" required value={passengerName} onChangeText={setPassengerName} placeholder="Nom et prenom" autoCapitalize="words" error={errors.name} />
-                <TextField label="Email" value={email} onChangeText={setEmail} placeholder="vous@exemple.com" keyboardType="email-address" autoCapitalize="none" error={errors.contact} />
-                <TextField label="Telephone" value={phone} onChangeText={setPhone} placeholder="+225 07 00 00 00 00" keyboardType="phone-pad" />
+              <Section title={t.travel.passengerSection}>
+                <TextField label={t.common.fullNameLabel} required value={passengerName} onChangeText={setPassengerName} placeholder={t.common.fullNamePlaceholder} autoCapitalize="words" error={errors.name} />
+                <TextField label={t.common.emailLabel} value={email} onChangeText={setEmail} placeholder={t.common.emailPlaceholder} keyboardType="email-address" autoCapitalize="none" error={errors.contact} />
+                <TextField label={t.common.phoneLabel} value={phone} onChangeText={setPhone} placeholder={t.common.phonePlaceholder} keyboardType="phone-pad" />
               </Section>
 
               {failure ? (
                 <Card style={styles.failureCard}>
-                  <Text style={styles.failureTitle}>Reservation non enregistree</Text>
+                  <Text style={styles.failureTitle}>{t.travel.failedTitle}</Text>
                   <Text style={styles.failureText}>{failure.message}</Text>
                 </Card>
               ) : null}
 
               <Button
-                label={submitting ? 'Envoi\u2026' : 'Reserver ma place'}
+                label={submitting ? t.common.sending : t.travel.submitBooking}
                 onPress={submit}
                 loading={submitting}
                 disabled={trip.available_seats <= 0}
                 style={styles.submit}
               />
               {trip.available_seats <= 0 ? (
-                <Text style={styles.hint}>Ce trajet est complet.</Text>
+                <Text style={styles.hint}>{t.travel.tripFullHint}</Text>
               ) : null}
             </View>
           </KeyboardAvoidingView>

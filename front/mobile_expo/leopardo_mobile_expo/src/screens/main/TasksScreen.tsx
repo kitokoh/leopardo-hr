@@ -9,9 +9,11 @@ import { ScreenHeader } from '../../components/ScreenHeader';
 import type { ProjectTask } from '../../models/task';
 import { isTaskDone } from '../../models/task';
 import { formatDate } from '../../utils/format';
+import { useMobileI18n } from '../../i18n';
 import { colors, radius, spacing, typography } from '../../theme';
 
 export function TasksScreen() {
+  const { t, locale } = useMobileI18n();
   const [tasks, setTasks] = useState<ProjectTask[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -42,7 +44,7 @@ export function TasksScreen() {
       await completeTask(task.id);
       await load(true);
     } catch (err) {
-      Alert.alert('Impossible de terminer la tache', extractErrorMessage(err));
+      Alert.alert(t.tasks.completeErrorTitle, extractErrorMessage(err));
     } finally {
       setBusyId(null);
     }
@@ -54,8 +56,8 @@ export function TasksScreen() {
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
       <ScreenHeader
-        title="Taches"
-        subtitle={`${open.length} en cours · ${done.length} terminee${done.length > 1 ? 's' : ''}`}
+        title={t.tasks.title}
+        subtitle={t.tasks.subtitle(open.length, done.length)}
       />
 
       <ScreenState
@@ -67,8 +69,8 @@ export function TasksScreen() {
       >
         {tasks.length === 0 ? (
           <EmptyState
-            title="Aucune tache aujourd'hui"
-            message="Les taches qui vous sont assignees apparaitront ici."
+            title={t.tasks.emptyTitle}
+            message={t.tasks.emptyMessage}
           />
         ) : (
           tasks.map((task) => {
@@ -79,7 +81,7 @@ export function TasksScreen() {
                   <Pressable
                     accessibilityRole="checkbox"
                     accessibilityState={{ checked: completed }}
-                    accessibilityLabel={`Terminer ${task.title}`}
+                    accessibilityLabel={t.tasks.completeA11y(task.title)}
                     disabled={completed || busyId === task.id}
                     onPress={() => handleComplete(task)}
                     style={[styles.checkbox, completed && styles.checkboxDone]}
@@ -101,7 +103,7 @@ export function TasksScreen() {
                         <Text style={styles.meta}>{task.project.name}</Text>
                       ) : null}
                       {task.due_date ? (
-                        <Text style={styles.meta}>· {formatDate(task.due_date)}</Text>
+                        <Text style={styles.meta}>· {formatDate(task.due_date, locale)}</Text>
                       ) : null}
                     </View>
                   </View>

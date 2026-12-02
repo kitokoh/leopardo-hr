@@ -8,6 +8,7 @@ import {
   View,
 } from 'react-native';
 import { colors, spacing, typography } from '../theme';
+import { useMobileI18n } from '../i18n';
 
 type Props = {
   loading?: boolean;
@@ -31,11 +32,12 @@ export function ScreenState({
   refreshing,
   onRefresh,
 }: Props) {
+  const { t } = useMobileI18n();
   if (loading) {
     return (
       <View style={styles.center}>
         <ActivityIndicator size="large" color={colors.primary} />
-        <Text style={styles.loadingText}>Chargement…</Text>
+        <Text style={styles.loadingText}>{t.common.loading}</Text>
       </View>
     );
   }
@@ -54,11 +56,11 @@ export function ScreenState({
           ) : undefined
         }
       >
-        <Text style={styles.errorTitle}>Impossible de charger les donnees</Text>
+        <Text style={styles.errorTitle}>{t.common.loadError}</Text>
         <Text style={styles.errorMessage}>{error}</Text>
         {onRetry ? (
           <Text style={styles.retry} onPress={onRetry}>
-            Reessayer
+            {t.common.retry}
           </Text>
         ) : null}
       </ScrollView>

@@ -16,6 +16,7 @@ import { isTaskDone } from '../../models/task';
 import { formatMoney } from '../../models/payroll';
 import { formatHours } from '../../models/attendance';
 import { relativeTime } from '../../utils/format';
+import { useMobileI18n } from '../../i18n';
 import { colors, radius, spacing, typography } from '../../theme';
 
 type Props = {
@@ -24,6 +25,7 @@ type Props = {
 
 export function HomeScreen({ onNavigate }: Props) {
   const { employee, refreshProfile } = useAuth();
+  const { t, locale } = useMobileI18n();
   const [summary, setSummary] = useState<DashboardSummary | null>(null);
   const [daily, setDaily] = useState<DailySummary | null>(null);
   const [activity, setActivity] = useState<RecentActivity[]>([]);
@@ -72,16 +74,16 @@ export function HomeScreen({ onNavigate }: Props) {
           </View>
           <View style={styles.identityTexts}>
             <Text style={styles.greeting}>
-              Bonjour, {employee?.first_name || 'collaborateur'}
+              {t.home.greeting(employee?.first_name || t.home.defaultRole)}
             </Text>
             <Text style={styles.role}>
-              {employee?.job_title || employee?.role || 'Employe'}
+              {employee?.job_title || employee?.role || t.home.defaultRole}
               {employee?.department ? ` · ${employee.department}` : ''}
             </Text>
           </View>
         </View>
         <Badge
-          label={employee?.work_state_label ?? 'Hors ligne'}
+          label={employee?.work_state_label ?? t.home.offline}
           color={employee?.work_state === 'online' ? colors.success : colors.textMuted}
         />
       </View>
@@ -98,51 +100,51 @@ export function HomeScreen({ onNavigate }: Props) {
       >
         {/* Resume du jour */}
         <Card style={styles.heroCard}>
-          <Text style={styles.heroLabel}>Aujourd'hui</Text>
+          <Text style={styles.heroLabel}>{t.home.today}</Text>
           <Text style={styles.heroValue}>
-            {formatHours(daily?.hours_worked ?? 0)}
+            {formatHours(daily?.hours_worked ?? 0, locale)}
           </Text>
           <View style={styles.heroRow}>
             <View style={styles.heroItem}>
-              <Text style={styles.heroItemLabel}>Heures sup.</Text>
+              <Text style={styles.heroItemLabel}>{t.home.overtime}</Text>
               <Text style={styles.heroItemValue}>
-                {formatHours(daily?.overtime_hours ?? 0)}
+                {formatHours(daily?.overtime_hours ?? 0, locale)}
               </Text>
             </View>
             <View style={styles.heroDivider} />
             <View style={styles.heroItem}>
-              <Text style={styles.heroItemLabel}>Estimation</Text>
+              <Text style={styles.heroItemLabel}>{t.home.estimate}</Text>
               <Text style={styles.heroItemValue}>
-                {formatMoney(daily?.total_estimated ?? 0, currency)}
+                {formatMoney(daily?.total_estimated ?? 0, currency, locale)}
               </Text>
             </View>
           </View>
         </Card>
 
         {/* Actions rapides */}
-        <Text style={styles.sectionTitle}>Actions rapides</Text>
+        <Text style={styles.sectionTitle}>{t.home.quickActions}</Text>
         <View style={styles.quickGrid}>
           <QuickAction
-            label="Pointer"
-            hint="Entree / sortie"
+            label={t.home.punchTitle}
+            hint={t.home.punchHint}
             color={colors.primary}
             onPress={() => onNavigate('Attendance')}
           />
           <QuickAction
-            label="Absence"
-            hint="Declarer / consulter"
+            label={t.home.absenceTitle}
+            hint={t.home.absenceHint}
             color={colors.warning}
             onPress={() => onNavigate('Absences')}
           />
           <QuickAction
-            label="Paie"
-            hint="Bulletins & avances"
+            label={t.home.payrollTitle}
+            hint={t.home.payrollHint}
             color={colors.accent}
             onPress={() => onNavigate('Payroll')}
           />
           <QuickAction
-            label="Taches"
-            hint={`${openTasks.length} en cours`}
+            label={t.home.tasksTitle}
+            hint={t.home.tasksOpenCount(openTasks.length)}
             color={colors.success}
             onPress={() => onNavigate('Tasks')}
           />
@@ -151,44 +153,44 @@ export function HomeScreen({ onNavigate }: Props) {
         {/* Compteurs equipe (manager/RH) */}
         {isManager && summary ? (
           <>
-            <Text style={styles.sectionTitle}>Vue equipe</Text>
+            <Text style={styles.sectionTitle}>{t.home.teamOverview}</Text>
             <View style={styles.statsRow}>
               <StatCard
-                label="Employes actifs"
+                label={t.home.activeEmployees}
                 value={summary.employees_active ?? 0}
-                hint={`${summary.employees_total ?? 0} au total`}
+                hint={t.home.totalHint(summary.employees_total ?? 0)}
                 accent={colors.primary}
               />
               <StatCard
-                label="Pointages du jour"
+                label={t.home.todayPunches}
                 value={summary.today_attendance ?? 0}
                 accent={colors.success}
               />
             </View>
             <View style={[styles.statsRow, styles.statsRowSpaced]}>
               <StatCard
-                label="Absences en attente"
+                label={t.home.pendingAbsences}
                 value={summary.pending_absences ?? 0}
                 accent={colors.warning}
               />
               <StatCard
-                label="Departements"
+                label={t.home.departments}
                 value={summary.departments ?? 0}
                 accent={colors.accent}
               />
             </View>
             <Pressable style={styles.teamLink} onPress={() => onNavigate('Team')}>
-              <Text style={styles.teamLinkText}>Voir mon equipe →</Text>
+              <Text style={styles.teamLinkText}>{t.home.seeTeam}</Text>
             </Pressable>
           </>
         ) : null}
 
         {/* Taches du jour */}
-        <Text style={styles.sectionTitle}>Taches du jour</Text>
+        <Text style={styles.sectionTitle}>{t.home.todayTasks}</Text>
         {openTasks.length === 0 ? (
           <EmptyState
-            title="Aucune tache en cours"
-            message="Vos taches assignees apparaitront ici."
+            title={t.home.noOpenTasks}
+            message={t.home.assignedTasksHint}
           />
         ) : (
           openTasks.slice(0, 4).map((task) => (
@@ -207,9 +209,9 @@ export function HomeScreen({ onNavigate }: Props) {
         )}
 
         {/* Activite recente */}
-        <Text style={styles.sectionTitle}>Activite recente</Text>
+        <Text style={styles.sectionTitle}>{t.home.recentActivity}</Text>
         {activity.length === 0 ? (
-          <EmptyState title="Aucune activite recente" />
+          <EmptyState title={t.home.noRecentActivity} />
         ) : (
           <Card>
             {activity.map((item, index) => (
@@ -219,9 +221,9 @@ export function HomeScreen({ onNavigate }: Props) {
               >
                 <View style={styles.activityDot} />
                 <View style={styles.activityTexts}>
-                  <Text style={styles.activityLabel}>{activityLabel(item)}</Text>
+                  <Text style={styles.activityLabel}>{activityLabel(item, locale)}</Text>
                   <Text style={styles.activityTime}>
-                    {relativeTime(item.created_at)}
+                    {relativeTime(item.created_at, locale)}
                   </Text>
                 </View>
               </View>

@@ -8,9 +8,11 @@ import { Card, EmptyState } from '../../components/Card';
 import { ScreenHeader } from '../../components/ScreenHeader';
 import type { Schedule } from '../../models/schedule';
 import { scheduleHours } from '../../models/schedule';
+import { useMobileI18n } from '../../i18n';
 import { colors, radius, spacing, typography } from '../../theme';
 
 export function SchedulesScreen() {
+  const { t } = useMobileI18n();
   const [schedules, setSchedules] = useState<Schedule[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -36,7 +38,7 @@ export function SchedulesScreen() {
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
-      <ScreenHeader title="Plannings" subtitle="Horaires de travail" />
+      <ScreenHeader title={t.schedules.title} subtitle={t.schedules.subtitle} />
 
       <ScreenState
         loading={loading}
@@ -47,8 +49,8 @@ export function SchedulesScreen() {
       >
         {schedules.length === 0 ? (
           <EmptyState
-            title="Aucun planning"
-            message="Les horaires configures par votre entreprise apparaitront ici."
+            title={t.schedules.emptyTitle}
+            message={t.schedules.emptyMessage}
           />
         ) : (
           schedules.map((schedule) => (
@@ -60,9 +62,9 @@ export function SchedulesScreen() {
                 <View style={styles.texts}>
                   <Text style={styles.name}>{schedule.name}</Text>
                   <Text style={styles.meta}>
-                    {schedule.break_minutes ? `Pause ${schedule.break_minutes} min` : 'Sans pause'}
+                    {schedule.break_minutes ? t.schedules.breakMinutes(schedule.break_minutes) : t.schedules.noBreak}
                     {schedule.late_tolerance_minutes
-                      ? ` · Tolerance ${schedule.late_tolerance_minutes} min`
+                      ? t.schedules.lateTolerance(schedule.late_tolerance_minutes)
                       : ''}
                   </Text>
                   {schedule.days && schedule.days.length > 0 ? (

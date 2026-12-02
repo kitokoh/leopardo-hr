@@ -12,10 +12,12 @@ import { Button } from '../../components/Button';
 import { TextField } from '../../components/TextField';
 import { useAuth } from '../../api/AuthContext';
 import { extractErrorMessage } from '../../api/client';
+import { useMobileI18n } from '../../i18n';
 import { colors, radius, spacing, typography } from '../../theme';
 
 export function LoginScreen() {
   const { signIn } = useAuth();
+  const { t } = useMobileI18n();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
@@ -50,16 +52,16 @@ export function LoginScreen() {
             <View style={styles.logo}>
               <Text style={styles.logoText}>L</Text>
             </View>
-            <Text style={styles.title}>Leopardo</Text>
-            <Text style={styles.subtitle}>Espace RH — connexion employe</Text>
+            <Text style={styles.title}>{t.common.brand}</Text>
+            <Text style={styles.subtitle}>{t.auth.loginSubtitle}</Text>
           </View>
 
           <View style={styles.form}>
             <TextField
-              label="Adresse e-mail"
+              label={t.auth.emailLabel}
               value={email}
               onChangeText={setEmail}
-              placeholder="prenom.nom@entreprise.com"
+              placeholder={t.auth.emailPlaceholder}
               keyboardType="email-address"
               autoCapitalize="none"
               autoCorrect={false}
@@ -69,7 +71,7 @@ export function LoginScreen() {
             />
 
             <TextField
-              label="Mot de passe"
+              label={t.auth.passwordLabel}
               value={password}
               onChangeText={setPassword}
               placeholder="••••••••"
@@ -88,17 +90,13 @@ export function LoginScreen() {
             ) : null}
 
             <Button
-              label="Se connecter"
+              label={t.auth.signIn}
               onPress={handleSubmit}
               loading={loading}
               disabled={!canSubmit}
             />
 
-            <Text style={styles.hint}>
-              Utilisez vos identifiants Leopardo. Si votre compte est protege par
-              la double authentification, un code vous sera demande a l'etape
-              suivante.
-            </Text>
+            <Text style={styles.hint}>{t.auth.loginHint}</Text>
           </View>
         </ScrollView>
       </KeyboardAvoidingView>

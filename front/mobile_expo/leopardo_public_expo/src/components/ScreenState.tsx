@@ -10,6 +10,7 @@ import {
 } from 'react-native';
 import { colors, radius, spacing, typography } from '../theme';
 import type { PublicApiFailure } from '../api/client';
+import { usePublicI18n } from '../i18n';
 
 type Props = {
   loading?: boolean;
@@ -45,11 +46,12 @@ export function ScreenState({
   emptyMessage,
   isEmpty,
 }: Props) {
+  const { t } = usePublicI18n();
   if (loading) {
     return (
       <View style={styles.center}>
         <ActivityIndicator size="large" color={colors.primary} />
-        <Text style={styles.loadingText}>Chargement\u2026</Text>
+        <Text style={styles.loadingText}>{t.common.loading}</Text>
       </View>
     );
   }
@@ -73,7 +75,7 @@ export function ScreenState({
           <Text style={styles.iconGlyph}>{failure.kind === 'notFound' ? '\u2205' : '!'}</Text>
         </View>
         <Text style={styles.errorTitle}>
-          {failure.kind === 'notFound' ? 'Introuvable' : 'Impossible de charger'}
+          {failure.kind === 'notFound' ? t.common.notFound : t.common.loadError}
         </Text>
         <Text style={styles.errorMessage}>{failure.message}</Text>
         {retryable && onRetry ? (
@@ -82,7 +84,7 @@ export function ScreenState({
             onPress={onRetry}
             style={({ pressed }) => [styles.retry, pressed && styles.retryPressed]}
           >
-            <Text style={styles.retryText}>Reessayer</Text>
+            <Text style={styles.retryText}>{t.common.retry}</Text>
           </Pressable>
         ) : null}
       </ScrollView>
