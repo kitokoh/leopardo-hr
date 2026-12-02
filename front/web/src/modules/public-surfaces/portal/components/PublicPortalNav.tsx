@@ -34,20 +34,31 @@ import { ThemeToggle } from './ThemeToggle';
  * défiler la page.
  */
 
+export interface SurfaceChromeBrand {
+  readonly vertical: string;
+  readonly displayName: string;
+  readonly shortName: string;
+  readonly iconPath: string;
+  readonly primaryColor: string;
+  readonly footerTagline: string;
+  readonly directoryLabel: string;
+}
+
 interface PublicPortalNavProps {
   locale: string;
   copy: PublicPortalCopy['chrome'];
+  surfaceChrome?: SurfaceChromeBrand | null;
 }
 
 const LOCALE_VALUES = ['fr', 'en', 'tr', 'ar'] as const;
 
-export function PublicPortalNav({ locale, copy }: PublicPortalNavProps) {
+export function PublicPortalNav({ locale, copy, surfaceChrome }: PublicPortalNavProps) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const [open, setOpen] = useState(false);
   const homeCopy = getPublicHomeCopy(locale);
 
-  const entries = [
+  const portalEntries = [
     { href: '/decouvrir', label: copy.discover },
     { href: '/restaurants', label: copy.restaurants },
     { href: '/boutiques', label: copy.shops },
@@ -58,6 +69,10 @@ export function PublicPortalNav({ locale, copy }: PublicPortalNavProps) {
     { href: '/pharmacies', label: copy.pharmacies },
     { href: '/emploi', label: copy.jobs },
   ];
+
+  const entries = surfaceChrome
+    ? [{ href: '/', label: surfaceChrome.directoryLabel }]
+    : portalEntries;
 
   /** Conserve les filtres courants et remplace seulement `lang`. */
   const localeHref = (value: string): string => {
@@ -77,12 +92,30 @@ export function PublicPortalNav({ locale, copy }: PublicPortalNavProps) {
   return (
     <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/85 backdrop-blur-xl dark:border-white/10 dark:bg-slate-950/80">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
-        <Link href="/" className="flex items-baseline gap-2">
+        <Link href="/" className="flex items-center gap-2.5">
+          {surfaceChrome ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={surfaceChrome.iconPath}
+              alt=""
+              width={28}
+              height={28}
+              className="h-7 w-7 rounded-md"
+              aria-hidden
+            />
+          ) : null}
           <span className="text-lg font-black tracking-tight text-slate-950 dark:text-white">
-            {copy.brand}
+            {surfaceChrome ? surfaceChrome.displayName : copy.brand}
           </span>
-          <span className="hidden text-xs font-semibold uppercase tracking-wide text-emerald-700 sm:inline dark:text-emerald-400">
-            {copy.brandTagline}
+          <span
+            className={
+              surfaceChrome
+                ? 'hidden text-xs font-semibold uppercase tracking-wide sm:inline'
+                : 'hidden text-xs font-semibold uppercase tracking-wide text-emerald-700 sm:inline dark:text-emerald-400'
+            }
+            style={surfaceChrome ? { color: surfaceChrome.primaryColor } : undefined}
+          >
+            {surfaceChrome ? surfaceChrome.shortName : copy.brandTagline}
           </span>
         </Link>
 
@@ -126,15 +159,17 @@ export function PublicPortalNav({ locale, copy }: PublicPortalNavProps) {
             ))}
           </select>
 
-          {/* Entrée vers la vitrine business — toujours visible, y compris
-              sur mobile : c'est le seul chemin vers l'offre professionnelle. */}
-          <Link
-            href="/business"
-            className="hidden items-center gap-1 rounded-lg bg-slate-900 px-3 py-2 text-sm font-bold text-white transition-colors hover:bg-slate-800 sm:inline-flex dark:bg-white dark:text-slate-900 dark:hover:bg-slate-200"
-          >
-            {homeCopy.hero.businessCta}
-            <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
-          </Link>
+          {/* Entrée vers la vitrine business : masquée sur le domaine isolé d'une
+              vitrine grand public (évite un lien 404 hors périmètre). */}
+          {!surfaceChrome ? (
+            <Link
+              href="/business"
+              className="hidden items-center gap-1 rounded-lg bg-slate-900 px-3 py-2 text-sm font-bold text-white transition-colors hover:bg-slate-800 sm:inline-flex dark:bg-white dark:text-slate-900 dark:hover:bg-slate-200"
+            >
+              {homeCopy.hero.businessCta}
+              <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
+            </Link>
+          ) : null}
 
           <button
             type="button"
@@ -172,16 +207,18 @@ export function PublicPortalNav({ locale, copy }: PublicPortalNavProps) {
                 </Link>
               </li>
             ))}
-            <li className="mt-2 border-t border-slate-200 pt-2 dark:border-white/10">
-              <Link
-                href="/business"
-                onClick={() => setOpen(false)}
-                className="flex min-h-[44px] items-center justify-between rounded-lg bg-slate-900 px-3 text-sm font-bold text-white dark:bg-white dark:text-slate-900"
-              >
-                {homeCopy.hero.businessCta}
-                <ArrowUpRight className="h-4 w-4" aria-hidden />
-              </Link>
-            </li>
+            {!surfaceChrome ? (
+              <li className="mt-2 border-t border-slate-200 pt-2 dark:border-white/10">
+                <Link
+                  href="/business"
+                  onClick={() => setOpen(false)}
+                  className="flex min-h-[44px] items-center justify-between rounded-lg bg-slate-900 px-3 text-sm font-bold text-white dark:bg-white dark:text-slate-900"
+                >
+                  {homeCopy.hero.businessCta}
+                  <ArrowUpRight className="h-4 w-4" aria-hidden />
+                </Link>
+              </li>
+            ) : null}
             <li className="mt-3 flex items-center justify-between px-3">
               <span className="text-xs font-semibold uppercase tracking-wide text-slate-400">
                 {homeCopy.theme.label}

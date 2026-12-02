@@ -1,4 +1,8 @@
-import PublicPortalLayout from '@/modules/public-surfaces/portal/components/PublicPortalLayout';
+import {
+  CAREERS_SURFACE,
+  PublicPortalLayout,
+  resolveSurfaceLayoutMetadata,
+} from '@/modules/public-surfaces';
 
 /**
  * Chrome du portail public pour la vitrine `/emploi` (#9657).
@@ -19,4 +23,8 @@ import PublicPortalLayout from '@/modules/public-surfaces/portal/components/Publ
  * seule fois. Il ne fait qu'ajouter le chrome commun, exactement comme les six
  * autres verticales.
  */
+export function generateMetadata() {
+  return resolveSurfaceLayoutMetadata(CAREERS_SURFACE);
+}
+
 export default PublicPortalLayout;

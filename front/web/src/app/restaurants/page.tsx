@@ -8,8 +8,9 @@ import {
   SurfaceCta,
   SurfaceHero,
   SurfaceShell,
+  buildSurfacePageMetadata,
   loadRestaurantSurface,
-  surfaceUrl,
+  localizeSurfaceIdentity,
 } from '@/modules/public-surfaces';
 import { getSurfaceCopy } from '@/modules/public-surfaces/copy/surfaces-copy';
 
@@ -57,17 +58,11 @@ export async function generateMetadata({ searchParams }: RestaurantsPageProps): 
   const { lang } = await searchParams;
   const locale = normalizeLocale(lang ?? '');
 
-  return {
+  return buildSurfacePageMetadata(RESTAURANT_SURFACE, {
+    locale,
     title: t(locale, 'restaurant.public.directoryTitle'),
     description: t(locale, 'restaurant.public.directoryDescription'),
-    alternates: { canonical: surfaceUrl(RESTAURANT_SURFACE) },
-    robots: { index: true, follow: true },
-    openGraph: {
-      title: t(locale, 'restaurant.public.directoryTitle'),
-      description: t(locale, 'restaurant.public.directoryDescription'),
-      type: 'website',
-    },
-  };
+  });
 }
 
 export default async function RestaurantsPage({ searchParams }: RestaurantsPageProps) {
@@ -107,14 +102,15 @@ export default async function RestaurantsPage({ searchParams }: RestaurantsPageP
       });
 
   const copy = getSurfaceCopy(locale);
+  const identity = localizeSurfaceIdentity(RESTAURANT_SURFACE, locale);
 
   return (
-    <SurfaceShell identity={RESTAURANT_SURFACE}>
+    <SurfaceShell identity={identity}>
       <SurfaceHero
-        identity={RESTAURANT_SURFACE}
+        identity={identity}
         eyebrow={copy.verticals.restaurant.eyebrow}
         action={
-          <SurfaceCta identity={RESTAURANT_SURFACE} href="/decouvrir">
+          <SurfaceCta identity={identity} href="/decouvrir">
             {copy.shared.allAddresses}
           </SurfaceCta>
         }

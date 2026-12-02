@@ -14,10 +14,16 @@ const copy = getVerticalCopy('careers', 'fr');
 export const CAREERS_SURFACE: SurfaceIdentity = {
   vertical: 'careers',
   displayName: copy.displayName,
+  shortName: copy.shortName,
   tagline: copy.tagline,
   canonicalDomain: 'emploi.leopardo.app',
   basePath: '/emploi',
+  allowedPrefixes: ['/emploi'],
   discoveryType: 'careers',
+  iconPath: '/surfaces/careers/icon.svg',
+  ogImagePath: '/og/surfaces/careers.png',
+  typographyStyle: 'modern',
+  schemaType: 'EmploymentAgency',
   palette: buildPalette({
     primary: '#166534',
     accent: '#F59E0B',

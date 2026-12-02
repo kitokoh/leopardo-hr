@@ -4,8 +4,9 @@ import { normalizeLocale } from '@/lib/i18n';
 import {
   CAREERS_SURFACE,
   CareersDirectorySurface,
+  buildSurfacePageMetadata,
   loadHiringDirectory,
-  surfaceUrl,
+  localizeSurfaceIdentity,
 } from '@/modules/public-surfaces';
 
 /**
@@ -20,27 +21,21 @@ import {
  * SSR indexable, alimentée par `GET /public/careers`.
  */
 
-export async function generateMetadata(): Promise<Metadata> {
-  return {
-    title: CAREERS_SURFACE.displayName,
-    description: CAREERS_SURFACE.tagline,
-    alternates: { canonical: surfaceUrl(CAREERS_SURFACE) },
-    robots: { index: true, follow: true },
-    openGraph: {
-      title: CAREERS_SURFACE.displayName,
-      description: CAREERS_SURFACE.tagline,
-      type: 'website',
-    },
-  };
-}
-
 interface CareersPageProps {
   searchParams: Promise<{ q?: string; page?: string; lang?: string }>;
+}
+
+export async function generateMetadata({ searchParams }: CareersPageProps): Promise<Metadata> {
+  const { lang } = await searchParams;
+  const locale = normalizeLocale(lang ?? '');
+
+  return buildSurfacePageMetadata(CAREERS_SURFACE, { locale });
 }
 
 export default async function CareersPage({ searchParams }: CareersPageProps) {
   const params = await searchParams;
   const locale = normalizeLocale(params.lang ?? '');
+  const identity = localizeSurfaceIdentity(CAREERS_SURFACE, locale);
 
   const result = await loadHiringDirectory({
     q: (params.q ?? '').slice(0, 120) || undefined,
@@ -49,7 +44,7 @@ export default async function CareersPage({ searchParams }: CareersPageProps) {
 
   return (
     <CareersDirectorySurface
-      identity={CAREERS_SURFACE}
+      identity={identity}
       result={result}
       locale={locale}
       searchParams={{ q: params.q }}

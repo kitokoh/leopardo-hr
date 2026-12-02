@@ -2,9 +2,12 @@ import Link from 'next/link';
 import { headers } from 'next/headers';
 import { cache } from 'react';
 import { normalizeLocale } from '@/lib/locale-core';
+import { SurfaceDedicatedHostProvider } from '../../kernel';
+import { getVerticalCopy } from '../../copy/surfaces-copy';
+import { surfaceRegistry } from '../../registry';
 import { getPublicPortalCopy } from '../data/copy';
 import { getPublicHomeCopy } from '../data/home-copy';
-import { PublicPortalNav } from './PublicPortalNav';
+import { PublicPortalNav, type SurfaceChromeBrand } from './PublicPortalNav';
 import { THEME_SCRIPT } from './ThemeToggle';
 
 /**
@@ -59,6 +62,7 @@ export default async function PublicPortalLayout({
 }: {
   children: React.ReactNode;
 }) {
+  const headerList = await headers();
   const locale = await getSsrLocale();
   const copy = getPublicPortalCopy(locale);
   const homeCopy = getPublicHomeCopy(locale);
@@ -66,20 +70,87 @@ export default async function PublicPortalLayout({
   // SANS nonce est bloqué par le navigateur. Sans cette ligne, le thème
   // n'était jamais appliqué avant le paint et le mode sombre ne fonctionnait
   // pas du tout (vérifié en capture : erreur CSP sur `/`).
-  const cspNonce = (await headers()).get('x-nonce') ?? undefined;
+  const cspNonce = headerList.get('x-nonce') ?? undefined;
+  const surfaceVerticalHeader = headerList.get('x-surface-vertical');
+  const surfaceIdentity = surfaceVerticalHeader
+    ? surfaceRegistry.get(surfaceVerticalHeader)
+    : null;
+  const verticalCopy = surfaceIdentity ? getVerticalCopy(surfaceIdentity.vertical, locale) : null;
+  const surfaceChrome: SurfaceChromeBrand | null =
+    surfaceIdentity && verticalCopy
+      ? {
+          vertical: surfaceIdentity.vertical,
+          displayName: verticalCopy.displayName,
+          shortName: verticalCopy.shortName,
+          iconPath: surfaceIdentity.iconPath,
+          primaryColor: surfaceIdentity.palette.primary,
+          footerTagline: verticalCopy.footerTagline,
+          directoryLabel: verticalCopy.exploreCta,
+        }
+      : null;
 
   return (
     <div className="flex min-h-screen flex-col bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
       {/* Anti-FOUC : applique le thème avant le premier paint.
-          `nonce` est OBLIGATOIRE : la CSP du proxy est en `strict-dynamic`,
+          `nonce` est OBLIGIRE : la CSP du proxy est en `strict-dynamic`,
           un script inline sans nonce est bloqué. */}
       <script nonce={cspNonce} dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
 
-      <PublicPortalNav locale={locale} copy={copy.chrome} />
+      <PublicPortalNav locale={locale} copy={copy.chrome} surfaceChrome={surfaceChrome} />
 
-      <div className="flex-1">{children}</div>
+      <div className="flex-1">
+        <SurfaceDedicatedHostProvider dedicated={surfaceChrome !== null}>
+          {children}
+        </SurfaceDedicatedHostProvider>
+      </div>
 
       <footer className="border-t border-slate-200 bg-white dark:border-white/10 dark:bg-slate-950">
+        {surfaceChrome ? (
+          <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+            <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex items-start gap-3">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={surfaceChrome.iconPath}
+                  alt=""
+                  width={32}
+                  height={32}
+                  className="mt-0.5 h-8 w-8 rounded-lg"
+                  aria-hidden
+                />
+                <div>
+                  <p className="text-base font-black tracking-tight text-slate-950 dark:text-white">
+                    {surfaceChrome.displayName}
+                  </p>
+                  <p className="mt-1 max-w-md text-sm text-slate-500 dark:text-slate-400">
+                    {surfaceChrome.footerTagline}
+                  </p>
+                </div>
+              </div>
+
+              <nav aria-label={copy.chrome.footerLegalTitle} className="flex flex-wrap gap-4 text-sm">
+                <Link href="/" className="text-slate-600 hover:underline dark:text-slate-400">
+                  {surfaceChrome.directoryLabel}
+                </Link>
+                <Link href="/privacy" className="text-slate-600 hover:underline dark:text-slate-400">
+                  {copy.chrome.footerPrivacy}
+                </Link>
+                <Link href="/terms" className="text-slate-600 hover:underline dark:text-slate-400">
+                  {copy.chrome.footerTerms}
+                </Link>
+                <Link href="/mentions-legales" className="text-slate-600 hover:underline dark:text-slate-400">
+                  {copy.chrome.footerLegalNotice}
+                </Link>
+              </nav>
+            </div>
+
+            <div className="mt-6 border-t border-slate-200 pt-4 text-xs text-slate-500 dark:border-white/10 dark:text-slate-400">
+              <p>
+                © {new Date().getFullYear()} {surfaceChrome.displayName}. {copy.chrome.footerRights}
+              </p>
+            </div>
+          </div>
+        ) : (
         <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
           <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
             <div>
@@ -203,6 +274,7 @@ export default async function PublicPortalLayout({
             </p>
           </div>
         </div>
+        )}
       </footer>
     </div>
   );

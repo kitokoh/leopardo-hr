@@ -28,6 +28,16 @@
 
 export * from './kernel';
 export { surfaceRegistry } from './registry';
+export {
+  SURFACE_COPY_LOCALES,
+  getSurfaceCopy,
+  getTenantInvitationCopy,
+  getVerticalCopy,
+  localizeSurfaceIdentity,
+  type SurfaceCopy,
+  type SurfaceCopyLocale,
+  type VerticalCopy,
+} from './copy/surfaces-copy';
 export * from './portal';
 export * from './restaurants';
 export * from './retail';

@@ -21,10 +21,16 @@ const copy = getVerticalCopy('vtc', 'fr');
 export const MOBILITY_SURFACE: SurfaceIdentity = {
   vertical: 'vtc',
   displayName: copy.displayName,
+  shortName: copy.shortName,
   tagline: copy.tagline,
   canonicalDomain: 'mobilite.leopardo.app',
   basePath: '/operateurs',
+  allowedPrefixes: ['/operateurs'],
   discoveryType: 'vtc_operator',
+  iconPath: '/surfaces/vtc/icon.svg',
+  ogImagePath: '/og/surfaces/vtc.png',
+  typographyStyle: 'geometric',
+  schemaType: 'LocalBusiness',
   palette: buildPalette({
     primary: '#1F2937',
     accent: '#F59E0B',

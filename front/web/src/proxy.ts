@@ -1,7 +1,12 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { buildCspDirectives, cspHeaderName, generateCspNonce } from '@/lib/csp';
 import { isSupportedLocale, resolveSsrVitrineLang } from '@/lib/i18n';
-import { resolveVerticalByHost, surfacePathForHost } from '@/modules/public-surfaces/kernel';
+import { PROTECTED_PREFIXES } from '@/lib/protected-prefixes';
+import {
+  evaluateSurfaceHostRequest,
+  normalizeHost,
+  resolveVerticalByHost,
+} from '@/modules/public-surfaces/kernel';
 import { surfaceRegistry } from '@/modules/public-surfaces/registry';
 
 /**
@@ -154,21 +159,34 @@ export function proxy(request: NextRequest) {
   // (`/restaurants/...`), et non sur le chemin nu du domaine — sinon
   // `restaurants.leopardo.app/dashboard` contournerait la garde en arrivant
   // comme `/dashboard` sur un host qui n'est pas censé le servir.
-  const surfaceIdentity = resolveVerticalByHost(
-    request.headers.get('host'),
-    surfaceRegistry,
-  );
+  const rawHost = request.headers.get('host');
+  const surfaceIdentity = resolveVerticalByHost(rawHost, surfaceRegistry);
 
   let effectivePathname = pathname;
   let rewrittenUrl: URL | null = null;
 
   if (surfaceIdentity) {
-    const rewritten = surfacePathForHost(surfaceIdentity, pathname);
+    const decision = evaluateSurfaceHostRequest(
+      surfaceIdentity,
+      pathname,
+      surfaceRegistry,
+      PROTECTED_PREFIXES,
+    );
 
-    if (rewritten !== null) {
+    if (decision.kind === 'deny') {
+      const nonce = generateCspNonce();
+      const csp = buildCspDirectives({ nonce });
+      const denied = new NextResponse('Not Found', { status: 404 });
+      denied.headers.set(cspHeaderName(), csp);
+      denied.headers.set('x-robots-tag', 'noindex, nofollow');
+      denied.headers.set('x-surface-vertical', surfaceIdentity.vertical);
+      return denied;
+    }
+
+    if (decision.kind === 'rewrite') {
       const url = request.nextUrl.clone();
-      url.pathname = rewritten;
-      effectivePathname = rewritten;
+      url.pathname = decision.pathname;
+      effectivePathname = decision.pathname;
       rewrittenUrl = url;
     }
   }
@@ -214,46 +232,28 @@ export function proxy(request: NextRequest) {
       /^\d+\|[A-Za-z0-9._-]+$/.test(token) ||
       /^\d+%7C[A-Za-z0-9._-]+$/.test(token));
 
-  // BC-25 Restaurant : le portail client occupe `/restaurant` (hub + sous-routes
-  // kitchen/pos/…). La page vitrine « Je suis restaurateur » vit sur
-  // `/restaurateur` — deux pages Next ne peuvent pas coexister au même chemin.
-  // Visiteur sans session sur `/restaurant` (exact) → page vitrine ; session
-  // valide → hub applicatif. Les sous-routes `/restaurant/*` restent protégées
-  // comme le reste de la zone dashboard (gate ci-dessous).
-  if (effectivePathname === '/restaurant' && !isValidToken) {
-    const marketingUrl = new URL('/restaurateur', request.url);
-    return NextResponse.redirect(marketingUrl);
-  }
+  // Sur le domaine propre d'une vitrine grand public (`surfaceIdentity !== null`),
+  // on n'évalue JAMAIS la garde de session entreprise ni les redirections
+  // SaaS (`/auth/login`, `/dashboard`, `/restaurateur`) : le domaine est
+  // strictement cloisonné et public.
+  if (!surfaceIdentity) {
+    if (effectivePathname === '/restaurant' && !isValidToken) {
+      const marketingUrl = new URL('/restaurateur', request.url);
+      return NextResponse.redirect(marketingUrl);
+    }
 
-  if (isDashboard && !isValidToken) {
-    const loginUrl = new URL('/auth/login', request.url);
-    return NextResponse.redirect(loginUrl);
-  }
+    if (isDashboard && !isValidToken) {
+      const loginUrl = new URL('/auth/login', request.url);
+      return NextResponse.redirect(loginUrl);
+    }
 
-  // Audit 2026-09-13 — un navigateur DÉJÀ connecté ne doit pas pouvoir
-  // créer un second espace : `/signup` le renvoie sur son tableau de bord.
-  //
-  // C'est un filtre COSMÉTIQUE : la garde de fond est côté API
-  // (`409 SESSION_ALREADY_ACTIVE`, `SelfServiceTrialController::signup()`), car
-  // les clients directs (mobile, cURL, SDK) ne traversent pas ce proxy.
-  //
-  // `/auth/login` reste volontairement NON gardé : rediriger un visiteur
-  // authentifié hors de la page de connexion crée une boucle dès que le cookie
-  // est périmé, le proxy ne pouvant pas valider la session (cf. #3522).
-  if (effectivePathname === '/signup' && isValidToken) {
-    return NextResponse.redirect(new URL('/dashboard', request.url));
-  }
+    if (effectivePathname === '/signup' && isValidToken) {
+      return NextResponse.redirect(new URL('/dashboard', request.url));
+    }
 
-  // #7492 — session active : la page d'accueil VITRINE (/business depuis
-  // #9358) renvoie vers l'espace
-  // (demande propriétaire : « s'il y a une session active, même s'il veut
-  // aller vers la page vitrine, ça le renvoie directement vers son espace »).
-  // Cookie de forme valide requis : si le token est PÉRIMÉ, le dashboard
-  // appellera l'API, recevra 401 et renverra vers /auth/login — pas de
-  // boucle, `/auth/login` n'étant pas gardé par ce proxy (vérification de la
-  // session côté client sur la page de connexion).
-  if (effectivePathname === '/business' && isValidToken) {
-    return NextResponse.redirect(new URL('/dashboard', request.url));
+    if (effectivePathname === '/business' && isValidToken) {
+      return NextResponse.redirect(new URL('/dashboard', request.url));
+    }
   }
 
   // Vitrine : propager la locale SSR aux layouts via un en-tête (issues #4004,
@@ -275,6 +275,14 @@ export function proxy(request: NextRequest) {
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set('x-nonce', nonce);
   requestHeaders.set('content-security-policy', csp);
+  requestHeaders.set('x-vitrine-lang', lang);
+  if (surfaceIdentity) {
+    requestHeaders.set('x-surface-vertical', surfaceIdentity.vertical);
+    requestHeaders.set('x-surface-host', normalizeHost(rawHost));
+  } else {
+    requestHeaders.delete('x-surface-vertical');
+    requestHeaders.delete('x-surface-host');
+  }
 
   const response = rewrittenUrl
     ? NextResponse.rewrite(rewrittenUrl, { request: { headers: requestHeaders } })
@@ -282,6 +290,9 @@ export function proxy(request: NextRequest) {
   // Enforce par défaut ; `CSP_REPORT_ONLY=true` = levier de rollback (#7650).
   response.headers.set(cspHeaderName(), csp);
   response.headers.set('x-vitrine-lang', lang);
+  if (surfaceIdentity) {
+    response.headers.set('x-surface-vertical', surfaceIdentity.vertical);
+  }
 
   return response;
 }

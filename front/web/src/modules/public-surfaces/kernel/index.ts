@@ -19,10 +19,12 @@ export {
 
 export {
   SURFACE_VERTICALS,
+  SURFACE_TYPOGRAPHY_STYLES,
   assertSurfaceIdentity,
   buildPalette,
   type SurfaceIdentity,
   type SurfacePalette,
+  type SurfaceTypographyStyle,
   type SurfaceVertical,
 } from './domain/surface-identity';
 
@@ -55,11 +57,14 @@ export {
 } from './application/resolve-surface-domain';
 
 export {
+  NON_VERTICAL_PUBLIC_PREFIXES,
+  evaluateSurfaceHostRequest,
   isSurfaceHost,
   normalizeHost,
   resolveVerticalByHost,
   surfacePathForHost,
   verticalsForHosts,
+  type SurfaceHostDecision,
 } from './application/resolve-surface-by-host';
 
 export { SurfaceHero } from './components/SurfaceHero';
@@ -76,3 +81,4 @@ export {
   SurfaceNotice,
   SurfaceSectionTitle,
 } from './components/SurfacePrimitives';
+export { SurfaceDedicatedHostProvider } from './components/SurfaceHostNavigation';

@@ -1,4 +1,5 @@
 import type { MetadataRoute } from 'next';
+import { headers } from 'next/headers';
 import { getBlogPosts, type BlogPost } from '@/modules/vitrine/data/blog';
 import { getAllPublicRestaurantSlugs } from '@/lib/restaurants-public-api';
 import { collectVerticalProfilePages } from '@/lib/public-discovery-api';
@@ -10,6 +11,12 @@ import { getAllCaseStudySlugs } from '@/modules/vitrine/lib/case-studies';
 import { getAlternativePages } from '@/modules/vitrine/data/alternatives';
 import { getAllToolSlugs } from '@/modules/toolbox/lib/registry';
 import { getAllResourceSlugs } from '@/modules/library/lib/registry';
+import {
+  buildVerticalSitemap,
+  resolveVerticalByHost,
+  surfaceRegistry,
+  surfaceUrl,
+} from '@/modules/public-surfaces';
 
 const siteUrl = getSiteUrl();
 const locales = ['fr', 'en', 'tr', 'ar'] as const;
@@ -55,7 +62,22 @@ function page(
 // profils sont rares et le fetch sous-jacent est déjà caché 60 s.
 export const revalidate = 3600;
 
+async function resolveRequestedSurface() {
+  try {
+    const headerList = await headers();
+    const vertical = headerList.get('x-surface-vertical');
+    if (vertical) {
+      const byHeader = surfaceRegistry.get(vertical);
+      if (byHeader) return byHeader;
+    }
+    return resolveVerticalByHost(headerList.get('host'), surfaceRegistry);
+  } catch {
+    return null;
+  }
+}
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const requestedSurface = await resolveRequestedSurface();
   // #3807 : lastModified stable — la génération par requête (new Date()) faisait
   // churner les lastmod chaque jour sans changement de contenu. Les pages
   // statiques n'émettent plus de lastmod ; seuls les posts blog gardent une
@@ -266,6 +288,49 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       })
     )
   ).flat();
+
+  if (requestedSurface) {
+    const origin = surfaceUrl(requestedSurface);
+    const [surfaceRestaurants, surfaceProfiles, surfaceCareers] = await Promise.all([
+      requestedSurface.vertical === 'restaurant'
+        ? budget(getAllPublicRestaurantSlugs(), [] as string[])
+        : Promise.resolve([] as string[]),
+      ['retail', 'hospitality', 'trade', 'pharmacy', 'vtc'].includes(requestedSurface.vertical)
+        ? budget<MetadataRoute.Sitemap>(collectVerticalProfilePages(origin), [])
+        : Promise.resolve([] as MetadataRoute.Sitemap),
+      requestedSurface.vertical === 'careers'
+        ? budget(
+            getPublicCareersDirectory(),
+            [] as Awaited<ReturnType<typeof getPublicCareersDirectory>>,
+          )
+        : Promise.resolve([] as Awaited<ReturnType<typeof getPublicCareersDirectory>>),
+    ]);
+
+    const surfaceCareersJobs =
+      requestedSurface.vertical === 'careers'
+        ? (
+            await Promise.all(
+              surfaceCareers.slice(0, MAX_CAREERS_TENANTS).map(async (entry) => {
+                const jobs = await budget(getPublicJobPostings(entry.slug), null, 8_000);
+                if (jobs === null) return [];
+                return jobs
+                  .filter((job): job is PublicJobPosting => !isExternalOffer(job))
+                  .map((job) => ({
+                    path: `/emploi/${entry.slug}/offres/${job.id}`,
+                    created_at: job.created_at,
+                  }));
+              }),
+            )
+          ).flat()
+        : [];
+
+    return buildVerticalSitemap(requestedSurface, {
+      restaurantSlugs: surfaceRestaurants,
+      verticalProfileUrls: surfaceProfiles,
+      careersDirectory: surfaceCareers,
+      careersJobPaths: surfaceCareersJobs,
+    });
+  }
 
   // LEOPARDO LIBRARY — bibliothèque numérique publique (`/library`), indexable
   // et accessible sans authentification. Les slugs viennent du catalogue du

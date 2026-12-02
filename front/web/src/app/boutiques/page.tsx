@@ -4,8 +4,9 @@ import { normalizeLocale } from '@/lib/i18n';
 import {
   RETAIL_SURFACE,
   ShopDirectorySurface,
+  buildSurfacePageMetadata,
   loadShopDirectoryView,
-  surfaceUrl,
+  localizeSurfaceIdentity,
 } from '@/modules/public-surfaces';
 
 /**
@@ -33,23 +34,13 @@ export async function generateMetadata({ searchParams }: BoutiquesPageProps): Pr
   const { lang } = await searchParams;
   const locale = normalizeLocale(lang ?? '');
 
-  return {
-    title: RETAIL_SURFACE.displayName,
-    description: RETAIL_SURFACE.tagline,
-    alternates: { canonical: surfaceUrl(RETAIL_SURFACE) },
-    robots: { index: true, follow: true },
-    openGraph: {
-      title: RETAIL_SURFACE.displayName,
-      description: RETAIL_SURFACE.tagline,
-      type: 'website',
-      locale,
-    },
-  };
+  return buildSurfacePageMetadata(RETAIL_SURFACE, { locale });
 }
 
 export default async function BoutiquesPage({ searchParams }: BoutiquesPageProps) {
   const params = await searchParams;
   const locale = normalizeLocale(params.lang ?? '');
+  const identity = localizeSurfaceIdentity(RETAIL_SURFACE, locale);
 
   const result = await loadShopDirectoryView({
     q: (params.q ?? '').slice(0, 120) || undefined,
@@ -59,7 +50,7 @@ export default async function BoutiquesPage({ searchParams }: BoutiquesPageProps
 
   return (
     <ShopDirectorySurface
-      identity={RETAIL_SURFACE}
+      identity={identity}
       result={result}
       locale={locale}
       searchParams={{ q: params.q, city: params.city }}

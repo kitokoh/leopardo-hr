@@ -4,8 +4,9 @@ import { normalizeLocale } from '@/lib/i18n';
 import {
   PHARMACY_SURFACE,
   PharmacySurface,
+  buildSurfacePageMetadata,
   loadPharmacySurface,
-  surfaceUrl,
+  localizeSurfaceIdentity,
 } from '@/modules/public-surfaces';
 
 /**
@@ -37,22 +38,13 @@ export async function generateMetadata({ searchParams }: PharmaciesPageProps): P
   const { lang } = await searchParams;
   const locale = normalizeLocale(lang ?? '');
 
-  return {
-    title: PHARMACY_SURFACE.displayName,
-    description: PHARMACY_SURFACE.tagline,
-    alternates: { canonical: surfaceUrl(PHARMACY_SURFACE) },
-    robots: { index: true, follow: true },
-    openGraph: {
-      title: PHARMACY_SURFACE.displayName,
-      description: PHARMACY_SURFACE.tagline,
-      type: 'website',
-    },
-  };
+  return buildSurfacePageMetadata(PHARMACY_SURFACE, { locale });
 }
 
 export default async function PharmaciesPage({ searchParams }: PharmaciesPageProps) {
   const params = await searchParams;
   const locale = normalizeLocale(params.lang ?? '');
+  const identity = localizeSurfaceIdentity(PHARMACY_SURFACE, locale);
 
   const result = await loadPharmacySurface({
     q: (params.q ?? '').slice(0, 120) || undefined,
@@ -63,7 +55,7 @@ export default async function PharmaciesPage({ searchParams }: PharmaciesPagePro
 
   return (
     <PharmacySurface
-      identity={PHARMACY_SURFACE}
+      identity={identity}
       result={result}
       locale={locale}
       searchParams={{ q: params.q, city: params.city }}

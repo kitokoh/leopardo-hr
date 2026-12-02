@@ -20,10 +20,16 @@ const copy = getVerticalCopy('restaurant', 'fr');
 export const RESTAURANT_SURFACE: SurfaceIdentity = {
   vertical: 'restaurant',
   displayName: copy.displayName,
+  shortName: copy.shortName,
   tagline: copy.tagline,
   canonicalDomain: 'restaurants.leopardo.app',
   basePath: '/restaurants',
+  allowedPrefixes: ['/restaurants', '/shop', '/order'],
   discoveryType: 'restaurant',
+  iconPath: '/surfaces/restaurant/icon.svg',
+  ogImagePath: '/og/surfaces/restaurant.png',
+  typographyStyle: 'editorial',
+  schemaType: 'Restaurant',
   palette: buildPalette({
     primary: '#C2410C',
     accent: '#F59E0B',

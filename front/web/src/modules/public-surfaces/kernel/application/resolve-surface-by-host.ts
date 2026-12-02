@@ -139,6 +139,123 @@ export function surfacePathForHost(
   return `${base}${pathname.startsWith('/') ? pathname : `/${pathname}`}`;
 }
 
+export type SurfaceHostDecision =
+  | { readonly kind: 'allow' }
+  | { readonly kind: 'rewrite'; readonly pathname: string }
+  | { readonly kind: 'deny'; readonly reason: 'protected' | 'other-vertical' | 'non-vertical' };
+
+const SHARED_LEGAL_PATHS = ['/privacy', '/terms', '/mentions-legales'] as const;
+const SHARED_META_PATHS = [
+  '/robots.txt',
+  '/sitemap.xml',
+  '/llms.txt',
+  '/llms-full.txt',
+  '/manifest.webmanifest',
+] as const;
+
+export const NON_VERTICAL_PUBLIC_PREFIXES: readonly string[] = [
+  '/auth',
+  '/admin',
+  '/api',
+  '/business',
+  '/signup',
+  '/decouvrir',
+  '/kiosk',
+  '/guardian-portal',
+  '/vitrine',
+  '/toolbox',
+  '/library',
+  '/offline',
+  '/cagnottes',
+  '/conversations',
+  '/documents',
+  '/profil',
+  '/activites',
+  '/s',
+  '/share',
+  '/status',
+  '/view',
+  '/manifest',
+  '/travel',
+  '/restaurateur',
+];
+
+function matchesSegmentPrefix(pathname: string, prefix: string): boolean {
+  return pathname === prefix || pathname.startsWith(`${prefix}/`);
+}
+
+function isStaticOrSurfaceAsset(pathname: string, vertical: SurfaceVertical): boolean {
+  return (
+    pathname.startsWith('/_next/') ||
+    pathname === `/surfaces/${vertical}` ||
+    pathname.startsWith(`/surfaces/${vertical}/`) ||
+    pathname === `/og/surfaces/${vertical}.png` ||
+    pathname === `/og/surfaces/${vertical}.svg` ||
+    pathname.startsWith('/favicon') ||
+    pathname.startsWith('/icon') ||
+    pathname.startsWith('/apple-touch-icon')
+  );
+}
+
+/**
+ * Décision fail-closed pour une requête reçue sur le domaine propre d'une
+ * vitrine (`restaurants.leopardo.app`, etc.).
+ *
+ * - `/` → réécriture vers `identity.basePath`
+ * - préfixes de la verticale (`identity.allowedPrefixes`), mentions légales,
+ *   `sitemap.xml`, `robots.txt`, assets propres → autorisé tel quel
+ * - préfixes protégés (`(dashboard)`), vitrine SaaS `/business`, `/auth`,
+ *   routes des 7 autres verticales → **404 strict** (`deny`), jamais de
+ *   redirection vers `/auth/login` ni de fuite vers un slug
+ * - tout autre chemin racine (`/chez-marcel`) → réécriture vers
+ *   `${identity.basePath}/chez-marcel`
+ */
+export function evaluateSurfaceHostRequest(
+  identity: SurfaceIdentity,
+  pathname: string,
+  registry: SurfaceRegistry,
+  protectedPrefixes: readonly string[] = [],
+): SurfaceHostDecision {
+  if (pathname === '/') {
+    return { kind: 'rewrite', pathname: identity.basePath };
+  }
+
+  if (
+    SHARED_LEGAL_PATHS.includes(pathname as (typeof SHARED_LEGAL_PATHS)[number]) ||
+    SHARED_META_PATHS.includes(pathname as (typeof SHARED_META_PATHS)[number]) ||
+    isStaticOrSurfaceAsset(pathname, identity.vertical)
+  ) {
+    return { kind: 'allow' };
+  }
+
+  if (identity.allowedPrefixes.some((prefix) => matchesSegmentPrefix(pathname, prefix))) {
+    return { kind: 'allow' };
+  }
+
+  if (protectedPrefixes.some((prefix) => matchesSegmentPrefix(pathname, prefix))) {
+    return { kind: 'deny', reason: 'protected' };
+  }
+
+  if (NON_VERTICAL_PUBLIC_PREFIXES.some((prefix) => matchesSegmentPrefix(pathname, prefix))) {
+    return { kind: 'deny', reason: 'non-vertical' };
+  }
+
+  for (const other of registry.all()) {
+    if (other.vertical === identity.vertical) {
+      continue;
+    }
+
+    if (other.allowedPrefixes.some((prefix) => matchesSegmentPrefix(pathname, prefix))) {
+      return { kind: 'deny', reason: 'other-vertical' };
+    }
+  }
+
+  return {
+    kind: 'rewrite',
+    pathname: `${identity.basePath}${pathname.startsWith('/') ? pathname : `/${pathname}`}`,
+  };
+}
+
 /** Verticales servies par un host donné — utilitaire de diagnostic. */
 export function verticalsForHosts(
   hosts: readonly string[],

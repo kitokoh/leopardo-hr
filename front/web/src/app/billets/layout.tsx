@@ -1,4 +1,8 @@
-import PublicPortalLayout from '@/modules/public-surfaces/portal/components/PublicPortalLayout';
+import {
+  PublicPortalLayout,
+  TRAVEL_SURFACE,
+  resolveSurfaceLayoutMetadata,
+} from '@/modules/public-surfaces';
 
 /**
  * Chrome du portail public pour la vitrine `/billets` (#9657).
@@ -22,4 +26,8 @@ import PublicPortalLayout from '@/modules/public-surfaces/portal/components/Publ
  * seule fois. Il ne fait qu'ajouter le chrome commun, exactement comme les six
  * autres verticales.
  */
+export function generateMetadata() {
+  return resolveSurfaceLayoutMetadata(TRAVEL_SURFACE);
+}
+
 export default PublicPortalLayout;

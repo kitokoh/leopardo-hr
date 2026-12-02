@@ -19,6 +19,12 @@ import { verificationMetadata } from '@/lib/seo-verification';
 import { t } from '@/lib/i18n/locale-catalog';
 import { BRAND_NAME_BY_LOCALE, pageMetadataI18n, rootSeoL10n } from '@/modules/vitrine/lib/seo';
 import type { AppLocale } from '@/lib/i18n';
+import {
+  getVerticalCopy,
+  resolveVerticalByHost,
+  surfaceRegistry,
+  surfaceUrl,
+} from '@/modules/public-surfaces';
 
 // #3807 : og:locale doit suivre la locale SSR réelle (Accept-Language) au lieu
 // de fr_FR codé en dur (deep-merge racine qui faussait toutes les pages
@@ -60,8 +66,78 @@ const ROOT_METADATA: Record<AppLocale, { title: string; description: string }> =
 
 
 
+const getSsrSurface = cache(async () => {
+  const headerList = await headers();
+  const byVerticalHeader = headerList.get('x-surface-vertical');
+  if (byVerticalHeader) {
+    const resolved = surfaceRegistry.get(byVerticalHeader);
+    if (resolved) return resolved;
+  }
+  return resolveVerticalByHost(headerList.get('host'), surfaceRegistry);
+});
+
 export async function generateMetadata(): Promise<Metadata> {
   const ssrLocale = await getSsrLocale();
+  const surface = await getSsrSurface();
+
+  if (surface) {
+    const vCopy = getVerticalCopy(surface.vertical, ssrLocale);
+    const origin = surfaceUrl(surface);
+    return {
+      title: {
+        default: vCopy.displayName,
+        template: `%s | ${vCopy.displayName}`,
+      },
+      description: vCopy.seoDescription,
+      keywords: [...vCopy.keywords],
+      manifest: `${surface.basePath}/manifest.webmanifest`,
+      metadataBase: new URL(origin),
+      icons: {
+        icon: [{ url: surface.iconPath, type: 'image/svg+xml' }],
+        apple: [{ url: '/apple-touch-icon.png', type: 'image/png' }],
+      },
+      openGraph: {
+        type: 'website',
+        locale: ogLocale(ssrLocale),
+        siteName: vCopy.displayName,
+        title: vCopy.displayName,
+        description: vCopy.seoDescription,
+        url: origin,
+        images: [
+          {
+            url: surface.ogImagePath,
+            width: 1200,
+            height: 630,
+            alt: `${vCopy.displayName} — ${vCopy.tagline}`,
+          },
+        ],
+      },
+      twitter: {
+        card: 'summary_large_image',
+        title: vCopy.displayName,
+        description: vCopy.seoDescription,
+        images: [surface.ogImagePath],
+      },
+      appleWebApp: {
+        capable: true,
+        statusBarStyle: 'black-translucent',
+        title: vCopy.shortName,
+      },
+      formatDetection: {
+        telephone: false,
+      },
+      alternates: {
+        canonical: origin,
+        languages: {
+          fr: origin,
+          en: `${origin}/?lang=en`,
+          tr: `${origin}/?lang=tr`,
+          ar: `${origin}/?lang=ar`,
+          'x-default': origin,
+        },
+      },
+    };
+  }
 
   // #4405 : title/description localisés (en/tr/ar) — avant : FR en dur pour
   // toutes les locales (catalogue pageMetadataI18n jamais appliqué à /).
@@ -184,6 +260,8 @@ export default async function RootLayout({
   // plus de lang="fr" systématique pour les visiteurs en/tr/ar (LocaleSync
   // ajuste ensuite côté client selon les préférences utilisateur).
   const ssrLang = await getSsrLocale();
+  const ssrSurface = await getSsrSurface();
+  const ssrSurfaceCopy = ssrSurface ? getVerticalCopy(ssrSurface.vertical, ssrLang) : null;
   // Analytics scripts (GA4, Mixpanel) are only loaded when the vitrine
   // feature flag is explicitly enabled. Previously `gaId`/`mixpanelToken`
   // were read and injected independently of `NEXT_PUBLIC_ENABLE_ANALYTICS`,
@@ -205,19 +283,27 @@ export default async function RootLayout({
   return (
     <html lang={ssrLang} dir={resolveSsrDir(ssrLang)} className={inter.variable} suppressHydrationWarning>
       <head>
-        <meta name="theme-color" content="#10b981" />
+        <meta name="theme-color" content={ssrSurface ? ssrSurface.palette.primary : '#10b981'} />
         <meta name="mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-        <meta name="apple-mobile-web-app-title" content="Leopardo" />
+        <meta
+          name="apple-mobile-web-app-title"
+          content={ssrSurfaceCopy ? ssrSurfaceCopy.shortName : 'Leopardo'}
+        />
         <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-        <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+        <link
+          rel="icon"
+          type="image/svg+xml"
+          href={ssrSurface ? ssrSurface.iconPath : '/icon.svg'}
+        />
 
         {/* #7593 — Consent Mode v2 : le défaut est « refusé » et il est posé
-            AVANT tout script de mesure. Les traceurs ne sont injectés qu'après
-            un choix explicite (voir ConsentScripts). */}
-        <Script id="consent-mode-default" strategy="beforeInteractive" nonce={cspNonce}>
-          {`
+            AVANT tout script de mesure. Les traceurs SaaS ne sont pas injectés
+            sur les domaines vitrines grand public dédiés. */}
+        {ssrSurface ? null : (
+          <Script id="consent-mode-default" strategy="beforeInteractive" nonce={cspNonce}>
+            {`
             window.dataLayer = window.dataLayer || [];
             function gtag(){dataLayer.push(arguments);}
             window.gtag = gtag;
@@ -229,7 +315,8 @@ export default async function RootLayout({
               wait_for_update: 500,
             });
           `}
-        </Script>
+          </Script>
+        )}
       </head>
       <body className="font-sans antialiased">
         <a
@@ -238,16 +325,35 @@ export default async function RootLayout({
         >
           {t(ssrLang, 'a11y.skip_to_content', 'Aller au contenu principal')}
         </a>
-        <OrganizationJsonLd locale={ssrLang} />
-        {/* #AI-SEO : nœud WebSite racine (identité du site pour les moteurs
-            de réponse et l'ancrage des alias de marque). */}
-        <WebSiteJsonLd locale={ssrLang} />
+        {ssrSurface && ssrSurfaceCopy ? (
+          <script
+            type="application/ld+json"
+            nonce={cspNonce}
+            dangerouslySetInnerHTML={{
+              __html: JSON.stringify({
+                '@context': 'https://schema.org',
+                '@type': 'WebSite',
+                name: ssrSurfaceCopy.displayName,
+                description: ssrSurfaceCopy.seoDescription,
+                url: surfaceUrl(ssrSurface),
+                inLanguage: ssrLang,
+              }),
+            }}
+          />
+        ) : (
+          <>
+            <OrganizationJsonLd locale={ssrLang} />
+            {/* #AI-SEO : nœud WebSite racine (identité du site pour les moteurs
+                de réponse et l'ancrage des alias de marque). */}
+            <WebSiteJsonLd locale={ssrLang} />
+          </>
+        )}
         <ConsentProvider>
         <MotionProvider>
           <PWAProvider>
             <LocaleSync />
-            {/* Traceurs conditionnés au consentement (#7593) */}
-            <ConsentScripts gaId={gaId} mixpanelToken={mixpanelToken} />
+            {/* Traceurs SaaS conditionnés au consentement (#7593) et absents des domaines vitrines dédiés */}
+            {ssrSurface ? null : <ConsentScripts gaId={gaId} mixpanelToken={mixpanelToken} />}
             <main id="main-content" className="flex min-h-screen flex-col">
               <LocaleSsrProvider lang={ssrLang}>
                 {children}
@@ -255,7 +361,7 @@ export default async function RootLayout({
             </main>
           </PWAProvider>
         </MotionProvider>
-        <ConsentBanner />
+        {ssrSurface ? null : <ConsentBanner />}
         </ConsentProvider>
       </body>
     </html>

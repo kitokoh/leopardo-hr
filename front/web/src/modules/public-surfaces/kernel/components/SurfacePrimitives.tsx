@@ -1,7 +1,7 @@
-import Link from 'next/link';
 import type { CSSProperties, ReactNode } from 'react';
 
 import type { SurfaceIdentity } from '../domain/surface-identity';
+import { SurfaceCtaLink } from './SurfaceHostNavigation';
 
 // États (:hover, :focus-visible, prefers-reduced-motion) — non exprimables en
 // style inline. La composition reste dans les composants.
@@ -204,12 +204,11 @@ export function SurfaceCta({
 }: {
   identity: SurfaceIdentity;
   href: string;
-  children: ReactNode;
+  children?: ReactNode;
 }) {
   return (
-    <Link
+    <SurfaceCtaLink
       href={href}
-      data-surface-cta=""
       style={{
         display: 'inline-flex',
         alignItems: 'center',
@@ -226,6 +225,6 @@ export function SurfaceCta({
       }}
     >
       {children}
-    </Link>
+    </SurfaceCtaLink>
   );
 }

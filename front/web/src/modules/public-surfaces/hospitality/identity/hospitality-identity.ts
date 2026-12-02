@@ -13,10 +13,16 @@ const copy = getVerticalCopy('hospitality', 'fr');
 export const HOSPITALITY_SURFACE: SurfaceIdentity = {
   vertical: 'hospitality',
   displayName: copy.displayName,
+  shortName: copy.shortName,
   tagline: copy.tagline,
   canonicalDomain: 'sejours.leopardo.app',
   basePath: '/stay',
+  allowedPrefixes: ['/stay'],
   discoveryType: 'hospitality_property',
+  iconPath: '/surfaces/hospitality/icon.svg',
+  ogImagePath: '/og/surfaces/hospitality.png',
+  typographyStyle: 'editorial',
+  schemaType: 'LodgingBusiness',
   palette: buildPalette({
     primary: '#0F766E',
     accent: '#14B8A6',

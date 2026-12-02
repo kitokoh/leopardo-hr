@@ -20,7 +20,7 @@
  *   jamais une clé brute.
  */
 
-import type { SurfaceVertical } from '../kernel';
+import type { SurfaceIdentity, SurfaceVertical } from '../kernel';
 
 /** Locales servies par les vitrines. */
 export const SURFACE_COPY_LOCALES = ['fr', 'en', 'tr', 'ar'] as const;
@@ -31,8 +31,16 @@ export type SurfaceCopyLocale = (typeof SURFACE_COPY_LOCALES)[number];
 export interface VerticalCopy {
   /** Nom public de la vitrine (marque de la surface, pas d'un tenant). */
   readonly displayName: string;
+  /** Nom court pour barre de navigation, titre mobile et manifeste PWA. */
+  readonly shortName: string;
   /** Accroche d'une ligne, orientée visiteur. */
   readonly tagline: string;
+  /** Description SEO / Open Graph dédiée à la verticale. */
+  readonly seoDescription: string;
+  /** Mots-clés SEO de la verticale. */
+  readonly keywords: readonly string[];
+  /** Mention d'identité du pied de page sur le domaine dédié. */
+  readonly footerTagline: string;
   /** Sur-titre du bandeau. */
   readonly eyebrow: string;
   /** Libellé du lien d'exploration. */
@@ -228,52 +236,84 @@ const FR: SurfaceCopy = {
   verticals: {
     restaurant: {
       displayName: 'Leopardo Restaurants',
+      shortName: 'Restaurants',
       tagline: 'Trouvez votre table, découvrez la carte, réservez en deux gestes.',
+      seoDescription: 'Annuaire public des restaurants Leopardo : menus, horaires, localisation et réservation ou commande directe sans compte.',
+      keywords: ['restaurants', 'carte', 'menu', 'réservation table', 'commande en ligne'],
+      footerTagline: 'Annuaire gastronomique et commande directe — restaurants partenaires.',
       eyebrow: 'Annuaire public',
       exploreCta: 'Explorer toutes les adresses',
     },
     retail: {
       displayName: 'Leopardo Marché',
+      shortName: 'Marché',
       tagline: 'Les boutiques près de chez vous, leur catalogue et leurs nouveautés.',
+      seoDescription: 'Achetez auprès des commerces et boutiques vérifiés sur Leopardo Marché : catalogue en ligne, panier et suivi de commande.',
+      keywords: ['boutiques', 'commerce', 'catalogue produits', 'achat en ligne', 'suivi commande'],
+      footerTagline: 'Boutiques indépendantes, catalogue local et commande sécurisée.',
       eyebrow: 'Boutique',
       exploreCta: 'Toutes les boutiques',
     },
     hospitality: {
       displayName: 'Leopardo Séjours',
+      shortName: 'Séjours',
       tagline: 'Hôtels, résidences et maisons d’hôtes — disponibilités et réservation directe.',
+      seoDescription: 'Réservez votre séjour en direct sur Leopardo Séjours : hôtels, résidences hôtelières et maisons d’hôtes avec disponibilités en temps réel.',
+      keywords: ['hôtels', 'résidences', 'maisons d’hôtes', 'séjours', 'réservation directe'],
+      footerTagline: 'Hébergements vérifiés et réservation directe sans intermédiaire.',
       eyebrow: 'Hébergement',
       exploreCta: 'Tous les séjours',
     },
     trade: {
       displayName: 'Leopardo Entreprises',
+      shortName: 'Entreprises',
       tagline: 'Fournisseurs et négociants vérifiés — import, export et marché domestique.',
+      seoDescription: 'Trouvez des fournisseurs, grossistes et négociants vérifiés sur Leopardo Entreprises : import, export, sourcing B2B et demandes de devis.',
+      keywords: ['fournisseurs', 'import export', 'B2B', 'négociants', 'sourcing'],
+      footerTagline: 'Réseau B2B des fournisseurs et négociants vérifiés.',
       eyebrow: 'Entreprise',
       exploreCta: 'Toutes les entreprises',
     },
     travel: {
       displayName: 'Leopardo Billets',
+      shortName: 'Billets',
       tagline: 'Comparez les trajets, réservez votre place, recevez votre billet.',
+      seoDescription: 'Comparez les trajets interurbains, choisissez votre place et achetez votre billet en ligne sur Leopardo Billets.',
+      keywords: ['billets', 'voyage', 'trajets', 'transport interurbain', 'réservation siège'],
+      footerTagline: 'Billetterie voyageurs — comparaison de trajets et e-billets.',
       eyebrow: 'Billetterie',
       exploreCta: 'Explorer les destinations',
     },
     pharmacy: {
       displayName: 'Leopardo Pharmacies',
+      shortName: 'Pharmacies',
       tagline: 'Trouvez une officine, ses horaires et sa garde, près de chez vous.',
+      seoDescription: 'Consultez l’annuaire des pharmacies et officines de garde sur Leopardo Pharmacies : adresse, ville et horaires d’ouverture.',
+      keywords: ['pharmacies', 'officine', 'pharmacie de garde', 'horaires pharmacie', 'santé'],
+      footerTagline: 'Annuaire public des officines et permanences de garde.',
       eyebrow: 'Officines',
       exploreCta: 'Explorer toutes les adresses',
     },
     vtc: {
       displayName: 'Leopardo Mobilité',
+      shortName: 'Mobilité',
       tagline: 'Un chauffeur dans votre ville, maintenant — comparez les opérateurs et demandez votre course.',
+      seoDescription: 'Comparez les opérateurs VTC et taxi vérifiés, estimez le tarif et demandez votre course sur Leopardo Mobilité.',
+      keywords: ['VTC', 'taxi', 'chauffeur', 'course', 'mobilité urbaine'],
+      footerTagline: 'Opérateurs VTC et chauffeurs de ville — devis et réservation directe.',
       eyebrow: 'Mobilité',
       exploreCta: 'Tous les opérateurs',
       actionCta: 'Demander un trajet',
-      actionHref: '/decouvrir',
+      actionHref: '/operateurs',
       bookableLabel: 'Course possible',
     },
     careers: {
       displayName: 'Leopardo Emploi',
+      shortName: 'Emploi',
       tagline: 'Trouvez les offres des entreprises qui recrutent, postulez en quelques minutes.',
+      seoDescription: 'Explorez les offres d’emploi des entreprises qui recrutent sur Leopardo Emploi, postulez sans compte et suivez vos candidatures.',
+      keywords: ['emploi', 'offres d’emploi', 'recrutement', 'candidature', 'carrières'],
+      footerTagline: 'Portail emploi — offres vérifiées et candidature directe.',
       eyebrow: 'Emploi',
       exploreCta: 'Toutes les entreprises',
     },
@@ -349,52 +389,84 @@ const EN: SurfaceCopy = {
   verticals: {
     restaurant: {
       displayName: 'Leopardo Restaurants',
+      shortName: 'Restaurants',
       tagline: 'Find your table, browse the menu, book in two taps.',
+      seoDescription: 'Leopardo Restaurants public directory: browse menus, opening hours, locations and book or order directly without an account.',
+      keywords: ['restaurants', 'menu', 'dining', 'table booking', 'online order'],
+      footerTagline: 'Dining directory and direct ordering from partner restaurants.',
       eyebrow: 'Public directory',
       exploreCta: 'Browse all addresses',
     },
     retail: {
       displayName: 'Leopardo Market',
+      shortName: 'Market',
       tagline: 'Shops near you, their catalogue and their latest arrivals.',
+      seoDescription: 'Shop from verified stores on Leopardo Market: online catalogue, cart checkout and order tracking.',
+      keywords: ['shops', 'retail', 'product catalogue', 'online store', 'order tracking'],
+      footerTagline: 'Independent shops, local catalogue and direct checkout.',
       eyebrow: 'Shop',
       exploreCta: 'All shops',
     },
     hospitality: {
       displayName: 'Leopardo Stays',
+      shortName: 'Stays',
       tagline: 'Hotels, residences and guesthouses — availability and direct booking.',
+      seoDescription: 'Book your stay directly on Leopardo Stays: hotels, serviced residences and guesthouses with live availability.',
+      keywords: ['hotels', 'residences', 'guesthouses', 'stays', 'direct booking'],
+      footerTagline: 'Verified stays with direct availability and booking.',
       eyebrow: 'Property',
       exploreCta: 'All stays',
     },
     trade: {
       displayName: 'Leopardo Business',
+      shortName: 'Business',
       tagline: 'Verified suppliers and traders — import, export and domestic market.',
+      seoDescription: 'Connect with verified suppliers and traders on Leopardo Business: import, export, B2B sourcing and quote requests.',
+      keywords: ['suppliers', 'import export', 'B2B', 'traders', 'sourcing'],
+      footerTagline: 'B2B network of verified suppliers and traders.',
       eyebrow: 'Company',
       exploreCta: 'All companies',
     },
     travel: {
       displayName: 'Leopardo Tickets',
+      shortName: 'Tickets',
       tagline: 'Compare trips, book your seat, receive your ticket.',
+      seoDescription: 'Compare intercity routes, pick your seat and book your ticket online on Leopardo Tickets.',
+      keywords: ['tickets', 'travel', 'intercity routes', 'seat booking', 'e-ticket'],
+      footerTagline: 'Passenger ticketing — route search and instant e-tickets.',
       eyebrow: 'Ticketing',
       exploreCta: 'Browse destinations',
     },
     pharmacy: {
       displayName: 'Leopardo Pharmacies',
+      shortName: 'Pharmacies',
       tagline: 'Find a pharmacy, its opening hours and its on-duty schedule.',
+      seoDescription: 'Browse the public pharmacy directory on Leopardo Pharmacies: addresses, cities, regular hours and on-duty pharmacies.',
+      keywords: ['pharmacies', 'on duty pharmacy', 'opening hours', 'health'],
+      footerTagline: 'Public pharmacy directory and on-duty schedules.',
       eyebrow: 'Pharmacies',
       exploreCta: 'Browse all addresses',
     },
     vtc: {
       displayName: 'Leopardo Mobility',
+      shortName: 'Mobility',
       tagline: 'A driver in your city, right now — compare operators and request your ride.',
+      seoDescription: 'Compare verified ride-hailing and taxi operators, estimate your fare and book a ride on Leopardo Mobility.',
+      keywords: ['ride hailing', 'taxi', 'driver', 'urban mobility', 'ride estimate'],
+      footerTagline: 'Verified ride-hailing and taxi operators in your city.',
       eyebrow: 'Mobility',
       exploreCta: 'All operators',
       actionCta: 'Request a ride',
-      actionHref: '/decouvrir',
+      actionHref: '/operateurs',
       bookableLabel: 'Ride available',
     },
     careers: {
       displayName: 'Leopardo Jobs',
+      shortName: 'Jobs',
       tagline: 'Find openings from companies that are hiring, apply in minutes.',
+      seoDescription: 'Explore open positions from hiring companies on Leopardo Jobs, apply without creating an account and track your applications.',
+      keywords: ['jobs', 'careers', 'hiring', 'apply online', 'open positions'],
+      footerTagline: 'Public careers portal — direct applications without account barriers.',
       eyebrow: 'Jobs',
       exploreCta: 'All companies',
     },
@@ -470,52 +542,84 @@ const TR: SurfaceCopy = {
   verticals: {
     restaurant: {
       displayName: 'Leopardo Restoranlar',
+      shortName: 'Restoranlar',
       tagline: 'Masanızı bulun, menüye göz atın, iki dokunuşla rezervasyon yapın.',
+      seoDescription: 'Leopardo Restoranlar açık rehberi: menüler, çalışma saatleri ve hesapsız doğrudan sipariş veya rezervasyon.',
+      keywords: ['restoranlar', 'menü', 'masa rezervasyonu', 'online sipariş'],
+      footerTagline: 'İş ortağı restoranlar rehberi ve doğrudan sipariş.',
       eyebrow: 'Herkese açık rehber',
       exploreCta: 'Tüm adresleri keşfet',
     },
     retail: {
       displayName: 'Leopardo Pazar',
+      shortName: 'Pazar',
       tagline: 'Yakınınızdaki mağazalar, katalogları ve yeni ürünleri.',
+      seoDescription: 'Leopardo Pazar üzerindeki doğrulanmış mağazalardan alışveriş yapın: ürün kataloğu, sepet ve sipariş takibi.',
+      keywords: ['mağazalar', 'perakende', 'ürün kataloğu', 'sipariş takibi'],
+      footerTagline: 'Doğrulanmış mağazalar, yerel katalog ve doğrudan ödeme.',
       eyebrow: 'Mağaza',
       exploreCta: 'Tüm mağazalar',
     },
     hospitality: {
       displayName: 'Leopardo Konaklama',
+      shortName: 'Konaklama',
       tagline: 'Oteller, rezidanslar ve konuk evleri — müsaitlik ve doğrudan rezervasyon.',
+      seoDescription: 'Leopardo Konaklama ile otel, rezidans ve konuk evlerini anlık müsaitlikle doğrudan rezerve edin.',
+      keywords: ['oteller', 'rezidanslar', 'konuk evi', 'doğrudan rezervasyon'],
+      footerTagline: 'Doğrulanmış konaklama tesisleri ve aracısız rezervasyon.',
       eyebrow: 'Konaklama',
       exploreCta: 'Tüm konaklamalar',
     },
     trade: {
       displayName: 'Leopardo İşletmeler',
+      shortName: 'İşletmeler',
       tagline: 'Doğrulanmış tedarikçiler ve tacirler — ithalat, ihracat ve yurt içi pazar.',
+      seoDescription: 'Leopardo İşletmeler üzerinde doğrulanmış tedarikçi ve tacirlerle iletişime geçin: ithalat, ihracat ve B2B teklif talepleri.',
+      keywords: ['tedarikçiler', 'ithalat ihracat', 'B2B', 'tacirler'],
+      footerTagline: 'Doğrulanmış B2B tedarikçiler ve tacirler ağı.',
       eyebrow: 'Şirket',
       exploreCta: 'Tüm şirketler',
     },
     travel: {
       displayName: 'Leopardo Biletler',
+      shortName: 'Biletler',
       tagline: 'Seferleri karşılaştırın, yerinizi ayırtın, biletinizi alın.',
+      seoDescription: 'Leopardo Biletler ile şehirlerarası seferleri karşılaştırın, koltuğunuzu seçin ve biletinizi çevrimiçi alın.',
+      keywords: ['biletler', 'seyahat', 'seferler', 'koltuk seçimi'],
+      footerTagline: 'Yolcu biletleme — sefer karşılaştırma ve e-bilet.',
       eyebrow: 'Bilet satışı',
       exploreCta: 'Destinasyonları keşfet',
     },
     pharmacy: {
       displayName: 'Leopardo Eczaneler',
+      shortName: 'Eczaneler',
       tagline: 'Bir eczane, çalışma saatleri ve nöbet bilgisi bulun.',
+      seoDescription: 'Leopardo Eczaneler rehberi ile size en yakın eczaneleri, çalışma saatlerini ve nöbetçi eczane bilgilerini görüntüleyin.',
+      keywords: ['eczaneler', 'nöbetçi eczane', 'çalışma saatleri', 'sağlık'],
+      footerTagline: 'Herkese açık eczane rehberi ve nöbet saatleri.',
       eyebrow: 'Eczaneler',
       exploreCta: 'Tüm adresleri keşfet',
     },
     vtc: {
       displayName: 'Leopardo Ulaşım',
+      shortName: 'Ulaşım',
       tagline: 'Şehrinizde şimdi bir sürücü — operatörleri karşılaştırın ve yolculuğunuzu isteyin.',
+      seoDescription: 'Doğrulanmış VTC ve taksi operatörlerini karşılaştırın, ücret tahmini alın ve Leopardo Ulaşım üzerinden yolculuk isteyin.',
+      keywords: ['VTC', 'taksi', 'sürücü', 'şehir içi ulaşım'],
+      footerTagline: 'Doğrulanmış VTC ve şehir içi ulaşım operatörleri.',
       eyebrow: 'Ulaşım',
       exploreCta: 'Tüm operatörler',
       actionCta: 'Yolculuk iste',
-      actionHref: '/decouvrir',
+      actionHref: '/operateurs',
       bookableLabel: 'Yolculuk mümkün',
     },
     careers: {
       displayName: 'Leopardo İş',
+      shortName: 'İş',
       tagline: 'İşe alan şirketlerin ilanlarını bulun, dakikalar içinde başvurun.',
+      seoDescription: 'Leopardo İş üzerinden işe alım yapan şirketlerin açık pozisyonlarını inceleyin, hesap açmadan başvurun ve başvurunuzu takip edin.',
+      keywords: ['iş ilanları', 'kariyer', 'başvuru', 'işe alım'],
+      footerTagline: 'Herkese açık kariyer portalı — doğrudan başvuru ve takip.',
       eyebrow: 'İş ilanları',
       exploreCta: 'Tüm şirketler',
     },
@@ -591,52 +695,84 @@ const AR: SurfaceCopy = {
   verticals: {
     restaurant: {
       displayName: 'مطاعم ليوباردو',
+      shortName: 'مطاعم',
       tagline: 'اعثر على طاولتك، تصفح القائمة، واحجز بلمستين.',
+      seoDescription: 'الدليل العام لمطاعم ليوباردو: القوائم وساعات العمل والحجز أو الطلب المباشر بدون حساب.',
+      keywords: ['مطاعم', 'قائمة الطعام', 'حجز طاولة', 'طلب عبر الإنترنت'],
+      footerTagline: 'دليل المطاعم الشريكة والطلب المباشر.',
       eyebrow: 'دليل عام',
       exploreCta: 'استكشف كل العناوين',
     },
     retail: {
       displayName: 'سوق ليوباردو',
+      shortName: 'سوق',
       tagline: 'المتاجر القريبة منك وكتالوجاتها وأحدث منتجاتها.',
+      seoDescription: 'تسوّق من المتاجر الموثوقة عبر سوق ليوباردو: كتالوج المنتجات وسلة التسوق وتتبع الطلبات.',
+      keywords: ['متاجر', 'تسوق', 'كتالوج منتجات', 'تتبع الطلب'],
+      footerTagline: 'متاجر مستقلة وكتالوج محلي ودفع مباشر.',
       eyebrow: 'متجر',
       exploreCta: 'كل المتاجر',
     },
     hospitality: {
       displayName: 'إقامات ليوباردو',
+      shortName: 'إقامات',
       tagline: 'فنادق ومساكن وبيوت ضيافة — التوفر والحجز المباشر.',
+      seoDescription: 'احجز إقامتك مباشرة عبر إقامات ليوباردو: فنادق وشقق فندقية وبيوت ضيافة مع التوفر الفوري.',
+      keywords: ['فنادق', 'مساكن', 'بيوت ضيافة', 'حجز مباشر'],
+      footerTagline: 'أماكن إقامة موثوقة وحجز مباشر دون وسطاء.',
       eyebrow: 'إقامة',
       exploreCta: 'كل الإقامات',
     },
     trade: {
       displayName: 'شركات ليوباردو',
+      shortName: 'شركات',
       tagline: 'موردون وتجار موثوقون — استيراد وتصدير وسوق محلي.',
+      seoDescription: 'تواصل مع موردين وتجار موثوقين على شركات ليوباردو: الاستيراد والتصدير وطلبات عروض الأسعار B2B.',
+      keywords: ['موردون', 'استيراد وتصدير', 'تجار', 'أعمال'],
+      footerTagline: 'شبكة الأعمال للموردين والتجار الموثوقين.',
       eyebrow: 'شركة',
       exploreCta: 'كل الشركات',
     },
     travel: {
       displayName: 'تذاكر ليوباردو',
+      shortName: 'تذاكر',
       tagline: 'قارن الرحلات، احجز مقعدك، واستلم تذكرتك.',
+      seoDescription: 'قارن الرحلات بين المدن واختر مقعدك واحجز تذكرتك إلكترونيًا عبر تذاكر ليوباردو.',
+      keywords: ['تذاكر', 'سفر', 'رحلات', 'حجز مقعد'],
+      footerTagline: 'بيع التذاكر — مقارنة الرحلات والتذكرة الإلكترونية.',
       eyebrow: 'بيع التذاكر',
       exploreCta: 'استكشف الوجهات',
     },
     pharmacy: {
       displayName: 'صيدليات ليوباردو',
+      shortName: 'صيدليات',
       tagline: 'اعثر على صيدلية وساعات عملها وجدول المناوبة.',
+      seoDescription: 'تصفح دليل صيدليات ليوباردو للعثور على أقرب صيدلية وساعات العمل وجدول المناوبة.',
+      keywords: ['صيدليات', 'صيدلية مناوبة', 'ساعات العمل', 'صحة'],
+      footerTagline: 'الدليل العام للصيدليات ومواعيد المناوبة.',
       eyebrow: 'صيدليات',
       exploreCta: 'استكشف كل العناوين',
     },
     vtc: {
       displayName: 'تنقل ليوباردو',
+      shortName: 'تنقل',
       tagline: 'سائق في مدينتك الآن — قارن المشغلين واطلب رحلتك.',
+      seoDescription: 'قارن مشغلي النقل وسيارات الأجرة الموثوقين، واحصل على تقدير السعر واطلب رحلتك عبر تنقل ليوباردو.',
+      keywords: ['سيارة أجرة', 'توصيل', 'سائق', 'تنقل'],
+      footerTagline: 'مشغلو النقل والسائقون الموثوقون في مدينتك.',
       eyebrow: 'تنقل',
       exploreCta: 'كل المشغلين',
       actionCta: 'اطلب رحلة',
-      actionHref: '/decouvrir',
+      actionHref: '/operateurs',
       bookableLabel: 'الرحلة متاحة',
     },
     careers: {
       displayName: 'وظائف ليوباردو',
+      shortName: 'وظائف',
       tagline: 'اعثر على الوظائف لدى الشركات التي توظّف، وقدّم في دقائق.',
+      seoDescription: 'استكشف فرص العمل لدى الشركات الموظفة على وظائف ليوباردو وقدّم مباشرة دون إنشاء حساب.',
+      keywords: ['وظائف', 'توظيف', 'فرص عمل', 'تقديم طلب'],
+      footerTagline: 'بوابة الوظائف العامة — تقديم مباشر وتتبع الطلبات.',
       eyebrow: 'وظائف',
       exploreCta: 'كل الشركات',
     },
@@ -764,4 +900,22 @@ export function getVerticalCopy(
   locale: string | null | undefined,
 ): VerticalCopy {
   return getSurfaceCopy(locale).verticals[vertical];
+}
+
+/**
+ * Retourne une identité localisée (`displayName`, `shortName`, `tagline`)
+ * dans la langue du visiteur, sans muter l'objet canonique du registre.
+ */
+export function localizeSurfaceIdentity(
+  identity: SurfaceIdentity,
+  locale: string | null | undefined,
+): SurfaceIdentity {
+  const verticalCopy = getVerticalCopy(identity.vertical, locale);
+
+  return {
+    ...identity,
+    displayName: verticalCopy.displayName,
+    shortName: verticalCopy.shortName,
+    tagline: verticalCopy.tagline,
+  };
 }

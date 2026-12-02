@@ -60,3 +60,7 @@ export {
   type PublicDiscoveryCategory,
 } from './data/discovery-categories';
 export { PUBLIC_CARD, PUBLIC_TOUCH_TARGET } from './data/design-tokens';
+export { buildSurfaceManifest, surfaceManifestResponse } from './data/surface-manifest';
+export { buildSurfaceLayoutMetadata, buildSurfacePageMetadata } from './data/surface-metadata';
+export { resolveSurfaceLayoutMetadata } from './data/surface-layout-metadata';
+export { buildVerticalSitemap } from './data/surface-sitemap';

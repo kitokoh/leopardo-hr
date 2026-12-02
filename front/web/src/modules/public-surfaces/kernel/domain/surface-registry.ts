@@ -38,12 +38,35 @@ export function createSurfaceRegistry(
   identities: readonly SurfaceIdentity[],
 ): SurfaceRegistry {
   const byVertical = new Map<SurfaceVertical, SurfaceIdentity>();
+  const domains = new Set<string>();
+  const shortNames = new Set<string>();
+  const prefixes = new Map<string, SurfaceVertical>();
 
   for (const identity of identities) {
     assertSurfaceIdentity(identity);
 
     if (byVertical.has(identity.vertical)) {
       throw new Error(`Vitrine déclarée deux fois pour la verticale : ${identity.vertical}`);
+    }
+
+    const domainKey = identity.canonicalDomain.toLowerCase();
+    if (domains.has(domainKey)) {
+      throw new Error(`Domaine canonique dupliqué entre vitrines : ${identity.canonicalDomain}`);
+    }
+    domains.add(domainKey);
+
+    const shortKey = identity.shortName.trim().toLowerCase();
+    if (shortNames.has(shortKey)) {
+      throw new Error(`shortName dupliqué entre vitrines : ${identity.shortName}`);
+    }
+    shortNames.add(shortKey);
+
+    for (const prefix of identity.allowedPrefixes) {
+      const owner = prefixes.get(prefix);
+      if (owner) {
+        throw new Error(`Préfixe de route ${prefix} revendiqué par ${owner} et ${identity.vertical}`);
+      }
+      prefixes.set(prefix, identity.vertical);
     }
 
     byVertical.set(identity.vertical, identity);

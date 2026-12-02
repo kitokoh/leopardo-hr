@@ -66,19 +66,44 @@ export interface SurfacePalette {
   readonly muted: string;
 }
 
+/** Registre typographique de la vitrine (sans import Next/font dans le domaine). */
+export type SurfaceTypographyStyle = 'editorial' | 'geometric' | 'modern';
+
+export const SURFACE_TYPOGRAPHY_STYLES: readonly SurfaceTypographyStyle[] = [
+  'editorial',
+  'geometric',
+  'modern',
+] as const;
+
 /** Identité complète d'une vitrine verticale. */
 export interface SurfaceIdentity {
   readonly vertical: SurfaceVertical;
   /** Nom public de la vitrine (ex. « Leopardo Restaurants »). */
   readonly displayName: string;
+  /** Nom court de marque / manifeste PWA (ex. « Restaurants »). */
+  readonly shortName: string;
   /** Accroche d'une ligne, orientée visiteur. */
   readonly tagline: string;
   /** Hôte canonique de la vitrine, sans schéma. */
   readonly canonicalDomain: string;
   /** Chemin public de la vitrine dans l'application web. */
   readonly basePath: string;
+  /**
+   * Préfixes de routes publiques servies par cette vitrine sur son domaine
+   * dédié (doit inclure `basePath`). Tout autre chemin hors routes légales
+   * partagées ou slug de la verticale est refusé en 404.
+   */
+  readonly allowedPrefixes: readonly string[];
   /** Type canonique du contrat public de découverte. */
   readonly discoveryType: string;
+  /** Chemin de l'icône / favicon SVG propre à la vitrine. */
+  readonly iconPath: string;
+  /** Chemin de l'image Open Graph propre à la vitrine. */
+  readonly ogImagePath: string;
+  /** Style typographique distinctif de la verticale. */
+  readonly typographyStyle: SurfaceTypographyStyle;
+  /** Type Schema.org racine de l'annuaire / surface (`Restaurant`, `Store`...). */
+  readonly schemaType: string;
   readonly palette: SurfacePalette;
   /** Locales servies par la vitrine (au moins `fr`). */
   readonly locales: readonly string[];
@@ -115,8 +140,21 @@ export function buildPalette(input: {
  * démarrage (et donc la CI), jamais un rendu silencieusement dégradé.
  */
 export function assertSurfaceIdentity(identity: SurfaceIdentity): void {
-  const { vertical, displayName, tagline, canonicalDomain, basePath, discoveryType, palette } =
-    identity;
+  const {
+    vertical,
+    displayName,
+    shortName,
+    tagline,
+    canonicalDomain,
+    basePath,
+    allowedPrefixes,
+    discoveryType,
+    iconPath,
+    ogImagePath,
+    typographyStyle,
+    schemaType,
+    palette,
+  } = identity;
 
   if (!SURFACE_VERTICALS.includes(vertical)) {
     throw new Error(`Verticale inconnue : ${String(vertical)}`);
@@ -124,6 +162,10 @@ export function assertSurfaceIdentity(identity: SurfaceIdentity): void {
 
   if (displayName.trim() === '') {
     throw new Error(`[${vertical}] displayName vide`);
+  }
+
+  if (shortName.trim() === '') {
+    throw new Error(`[${vertical}] shortName vide`);
   }
 
   if (tagline.trim() === '') {
@@ -134,6 +176,16 @@ export function assertSurfaceIdentity(identity: SurfaceIdentity): void {
     throw new Error(`[${vertical}] basePath doit être un chemin absolu sans slash final : ${basePath}`);
   }
 
+  if (!Array.isArray(allowedPrefixes) || allowedPrefixes.length === 0 || !allowedPrefixes.includes(basePath)) {
+    throw new Error(`[${vertical}] allowedPrefixes doit contenir au moins basePath (${basePath})`);
+  }
+
+  for (const prefix of allowedPrefixes) {
+    if (!prefix.startsWith('/') || prefix.endsWith('/')) {
+      throw new Error(`[${vertical}] préfixe allowedPrefixes invalide : ${prefix}`);
+    }
+  }
+
   if (/^https?:\/\//i.test(canonicalDomain) || canonicalDomain.includes('/')) {
     throw new Error(
       `[${vertical}] canonicalDomain doit être un hôte nu, sans schéma ni slash : ${canonicalDomain}`,
@@ -142,6 +194,22 @@ export function assertSurfaceIdentity(identity: SurfaceIdentity): void {
 
   if (discoveryType.trim() === '') {
     throw new Error(`[${vertical}] discoveryType vide`);
+  }
+
+  if (!iconPath.startsWith('/')) {
+    throw new Error(`[${vertical}] iconPath doit être un chemin absolu : ${iconPath}`);
+  }
+
+  if (!ogImagePath.startsWith('/')) {
+    throw new Error(`[${vertical}] ogImagePath doit être un chemin absolu : ${ogImagePath}`);
+  }
+
+  if (!SURFACE_TYPOGRAPHY_STYLES.includes(typographyStyle)) {
+    throw new Error(`[${vertical}] typographyStyle invalide : ${String(typographyStyle)}`);
+  }
+
+  if (schemaType.trim() === '') {
+    throw new Error(`[${vertical}] schemaType vide`);
   }
 
   if (identity.locales.length === 0) {
