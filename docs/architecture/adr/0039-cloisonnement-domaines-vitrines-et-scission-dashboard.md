@@ -2,7 +2,7 @@
 
 ## Statut
 
-**Proposée / Socle de cloisonnement appliqué** — 2026-12-02
+**Proposee** — 2026-12-02 (socle de cloisonnement par hôte appliqué ; extraction physique différée)
 
 **Complète** : ADR-0034 (`public-surfaces` norme du front grand public) et ADR-0035 (règle de couche et identités mobiles).
 
