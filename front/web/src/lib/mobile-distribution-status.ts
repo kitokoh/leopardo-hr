@@ -78,10 +78,19 @@ export const MOBILE_DISTRIBUTION_STATUS: Record<string, MobileChannelState> = {
   // `hr-mobile`, donc le catalogue peut annoncer l'app. La règle d'honnêteté
   // #6697 reste respectée : le canal est réellement vert, vérifié sur le run
   // de référence.
+  //
+  // Observation du run `46677689010` (2026-12-01T15:19) : le job
+  // « Distribute manager to Firebase » est EN ÉCHEC à l'étape « Build release
+  // APK for staging » (les étapes d'upload et de distribution sont donc
+  // `skipped`). La table ne déclarait pas `manager` : la garde
+  // `mobile-distribution-status-guard.yml` le signalait (« canal EN ÉCHEC en
+  // CI mais déclaré ok »). On déclare donc `failed` — la fiche ne doit plus
+  // proposer d'installation vers un build qui n'existe pas (#6697).
+  'manager': 'failed',
 };
 
 /** Référence du run CI qui a produit l'état ci-dessus (traçabilité). */
-export const MOBILE_DISTRIBUTION_STATUS_SOURCE = 'mobile-distribute-main.yml@45984755280';
+export const MOBILE_DISTRIBUTION_STATUS_SOURCE = 'mobile-distribute-main.yml@46677689010';
 
 /**
  * Le canal de distribution de cette application est-il en échec connu ?

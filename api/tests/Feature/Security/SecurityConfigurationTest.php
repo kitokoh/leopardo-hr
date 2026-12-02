@@ -96,29 +96,25 @@ class SecurityConfigurationTest extends TestCase
 
     public function test_cors_env_origin_rejects_a_wildcard(): void
     {
-        putenv('CORS_EXTRA_ORIGIN=*');
-
-        $this->assertNull(cors_env_origin('CORS_EXTRA_ORIGIN'));
-
-        putenv('CORS_EXTRA_ORIGIN');
+        $this->withEnv(['CORS_EXTRA_ORIGIN' => '*'], function (): void {
+            $this->assertNull(cors_env_origin('CORS_EXTRA_ORIGIN'));
+        });
     }
 
     public function test_cors_env_origin_rejects_a_value_with_a_path(): void
     {
-        putenv('CORS_EXTRA_ORIGIN=https://app.example.com/dashboard');
-
-        $this->assertNull(cors_env_origin('CORS_EXTRA_ORIGIN'));
-
-        putenv('CORS_EXTRA_ORIGIN');
+        $this->withEnv(['CORS_EXTRA_ORIGIN' => 'https://app.example.com/dashboard'], function (): void {
+            $this->assertNull(cors_env_origin('CORS_EXTRA_ORIGIN'));
+        });
     }
 
     public function test_cors_env_origin_normalises_a_valid_origin(): void
     {
-        putenv('CORS_EXTRA_ORIGIN=https://app.example.com/');
-
-        $this->assertSame('https://app.example.com', cors_env_origin('CORS_EXTRA_ORIGIN'));
-
-        putenv('CORS_EXTRA_ORIGIN');
+        // #10082 — `putenv()` seul ne suffit pas : `cors_env_origin()` lit
+        // `env()`, qui lit `$_ENV`/`$_SERVER` remplis par Dotenv au boot.
+        $this->withEnv(['CORS_EXTRA_ORIGIN' => 'https://app.example.com/'], function (): void {
+            $this->assertSame('https://app.example.com', cors_env_origin('CORS_EXTRA_ORIGIN'));
+        });
     }
 
     // ── F3 — sessions ─────────────────────────────────────────────────
@@ -134,7 +130,20 @@ class SecurityConfigurationTest extends TestCase
     {
         // #9345 — `env('SESSION_SECURE_COOKIE')` sans défaut laissait partir
         // le cookie sans l'attribut `Secure` sur un environnement incomplet.
-        $this->assertTrue((bool) config('session.secure'));
+        //
+        // #10082 — on mesure le DÉFAUT DU CODE, pas le `.env` de la machine :
+        // `.env.example` pose `SESSION_SECURE_COOKIE=false` (dev local en
+        // http://localhost, où un cookie `Secure` n'est jamais renvoyé).
+        // L'invariant à verrouiller est « sans variable, le repli est true ».
+        $this->withEnv(['SESSION_SECURE_COOKIE' => null], function (): void {
+            $configSource = (string) file_get_contents(config_path('session.php'));
+
+            $this->assertMatchesRegularExpression(
+                "/'secure'\\s*=>\\s*env\\(\\s*'SESSION_SECURE_COOKIE'\\s*,\\s*true\\s*\\)/",
+                $configSource,
+                'Le repli de `config/session.php` doit rester `true` (#9345).',
+            );
+        });
     }
 
     // ── F10 — en-têtes de sécurité ────────────────────────────────────
