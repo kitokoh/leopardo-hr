@@ -9,7 +9,6 @@ use App\Core\Tenant\TenantManager;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Schema;
 
 /**
  * BC-23-D12 (issue #6241) — Seed pilote IA : environnement reproductible,
@@ -101,7 +100,13 @@ class AiPilotSeeder extends Seeder
 
     private function seedAiData(Company $company): void
     {
-        if (! Schema::hasTable('ai_tool_registry')) {
+        // `Schema::hasTable()` n'interroge que `current_schema()` (souvent
+        // `public`), alors que les tables tenant vivent dans `shared_tenants`
+        // et sont résolues via le `search_path` (convention #1613). Sur une
+        // base où `current_schema()` vaut `public`, la garde répondait `false`
+        // à tort et le registre d'outils n'était jamais semé — le test
+        // `AiGoldenJourneyTest` échouait alors en `assertGreaterThan(0, 0)`.
+        if (! schemaTableExists('ai_tool_registry')) {
             $this->command?->warn('Tables AI absentes (en attente des migrations AI) — données IA du pilote ignorées.');
 
             return;
