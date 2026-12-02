@@ -122,6 +122,151 @@ loopback (#7847 / #7996) :
   Dupliquez le bloc pour les autres services utiles (dashboard, web…). À
   réserver aux réseaux de confiance : cette stack de dev n'a pas de secrets.
 
+## Setup natif (sans Docker) — issue #10079
+
+Le parcours Docker ci-dessus est le chemin recommandé. Cette section décrit le
+parcours **natif** (PHP sur l'hôte, PostgreSQL et Redis locaux), pour les postes
+où Docker n'est pas disponible ou coûte trop cher.
+
+### 1. Prérequis système
+
+| Composant | Version | Pourquoi |
+|---|---|---|
+| PHP | **>= 8.4.1** | le `composer.lock` contient des composants Symfony 8.x (#3819) |
+| Extensions PHP | `pdo_pgsql`, `pgsql`, `mbstring`, `zip`, `gd`, `bcmath`, `intl`, `redis` | `composer install` échoue sans elles |
+| PostgreSQL | **16** | version de référence (`postgis/postgis:16-3.5` en CI) |
+| **PostGIS** | **3.x — OBLIGATOIRE** | la migration `enable_postgis_extension` crée des colonnes `geography(Point, 4326)` et des index GIST. Une `postgres:16` nue **ne la fournit pas** et la migration échoue |
+| Redis | 7 | cache, sessions, files d'attente |
+| Binaires | `pdftotext` (poppler-utils), `antiword`, `catdoc`, `psql` | extraction de CV (ATS) et test de bascule RLS — sans eux, des tests se **sautent silencieusement** |
+
+Sur Debian/Ubuntu :
+
+```bash
+sudo apt install -y php8.4-cli php8.4-pgsql php8.4-mbstring php8.4-zip \
+  php8.4-gd php8.4-bcmath php8.4-intl postgresql-16 postgresql-16-postgis-3 \
+  redis-server poppler-utils antiword catdoc postgresql-client
+```
+
+> Le paquet `postgresql-16-postgis-3` est celui de la **distribution**. Si votre
+> dépôt n'en propose pas, utilisez le dépôt PGDG
+> (`postgresql.org/download/linux/debian/`) — c'est la seule façon d'obtenir
+> PostGIS pour PostgreSQL 16 sur une Debian stable ancienne.
+
+### 2. Rôles et bases PostgreSQL
+
+Le dépôt utilise **deux rôles distincts**, et cette séparation n'est pas
+cosmétique : `leopardo_user` est le rôle **applicatif** sur lequel les politiques
+RLS sont évaluées, `leopardo` est le propriétaire des objets.
+
+```bash
+sudo -u postgres psql <<'SQL'
+-- Rôle propriétaire (migrations, DDL)
+CREATE ROLE leopardo LOGIN PASSWORD 'leopardo-dev-local-only';
+
+-- Rôle applicatif (RLS) — voir RlsAppRoleBootstrapTest
+CREATE ROLE leopardo_user LOGIN PASSWORD 'leopardo_pass_test';
+
+-- Base de développement
+CREATE DATABASE leopardo OWNER leopardo;
+
+-- Base de test (phpunit.xml attend exactement ces valeurs)
+CREATE DATABASE leopardo_test OWNER leopardo_user;
+SQL
+```
+
+Extensions — les migrations les créent elles-mêmes (`CREATE EXTENSION IF NOT
+EXISTS`), mais le rôle doit en avoir le droit. Sur une base de dev, le plus
+simple est de les activer une fois en superutilisateur :
+
+```bash
+sudo -u postgres psql -d leopardo      -c 'CREATE EXTENSION IF NOT EXISTS postgis;'
+sudo -u postgres psql -d leopardo      -c 'CREATE EXTENSION IF NOT EXISTS "uuid-ossp";'
+sudo -u postgres psql -d leopardo      -c 'CREATE EXTENSION IF NOT EXISTS pgcrypto;'
+sudo -u postgres psql -d leopardo      -c 'CREATE EXTENSION IF NOT EXISTS pg_trgm;'
+# idem sur leopardo_test
+```
+
+### 3. Paramètres PostgreSQL que la suite de tests exige
+
+Deux réglages ne peuvent **pas** être posés par une requête : ils sont alloués
+au démarrage du postmaster. Sans eux, la suite Feature échoue en
+`SQLSTATE[53200] Out of shared memory` (#8004) ou pend indéfiniment (#7660).
+
+```bash
+sudo -u postgres psql -c "ALTER SYSTEM SET max_locks_per_transaction = 512;"
+sudo systemctl restart postgresql
+# Vérification NON tautologique : la valeur effective, pas la commande
+sudo -u postgres psql -tAc 'SHOW max_locks_per_transaction;'   # doit afficher 512
+```
+
+Les timeouts de verrou sont posés au niveau du **rôle** (ils s'appliquent alors
+aussi aux bases par worker créées par paratest) :
+
+```bash
+sudo -u postgres psql -d postgres <<'SQL'
+ALTER ROLE leopardo_user SET lock_timeout = '150s';
+ALTER ROLE leopardo_user SET idle_in_transaction_session_timeout = '120s';
+ALTER ROLE leopardo_user SET statement_timeout = '300s';
+SQL
+```
+
+### 4. Schémas de migration
+
+`leopardo:migrate` crée `shared_tenants` lui-même. Pour la base de **test**, le
+dépôt s'attend à ce que les deux dépôts de migration existent déjà (c'est ce que
+fait l'action CI `setup-backend-db`) :
+
+```bash
+psql -U leopardo_user -d leopardo_test <<'SQL'
+CREATE SCHEMA IF NOT EXISTS shared_tenants;
+CREATE TABLE IF NOT EXISTS public.migrations (
+  id serial PRIMARY KEY, migration varchar(255) NOT NULL, batch integer NOT NULL);
+CREATE TABLE IF NOT EXISTS shared_tenants.migrations (
+  id serial PRIMARY KEY, migration varchar(255) NOT NULL, batch integer NOT NULL);
+SQL
+```
+
+### 5. Démarrer l'API
+
+```bash
+cd api
+cp .env.example .env          # valeurs de dev local, aucune édition nécessaire
+composer install
+php artisan key:generate
+php artisan leopardo:migrate --seed --demo
+
+php artisan serve             # http://localhost:8000
+curl -s http://localhost:8000/api/v1/health   # {"status":"ok",...}
+```
+
+> `.env.example` est un exemple de **développement local** : `APP_ENV=local`,
+> `APP_DEBUG=true`, `DB_HOST=127.0.0.1`, `REDIS_HOST=127.0.0.1`,
+> `SESSION_SECURE_COOKIE=false`. La production n'utilise jamais ce fichier —
+> chaque tier Render injecte ses propres variables (`render.yaml`).
+
+### 6. Lancer les tests
+
+```bash
+cd api
+php artisan test --testsuite=Unit
+php artisan test --testsuite=FeatureMvpFixture --parallel --processes=4
+php artisan test --testsuite=FeatureRest --parallel --processes=4
+```
+
+`phpunit.xml` fixe déjà `DB_HOST=127.0.0.1`, `DB_DATABASE=leopardo_test`,
+`DB_USERNAME=leopardo_user`, `DB_PASSWORD=leopardo_pass_test` : si vous avez suivi
+l'étape 2, rien d'autre à configurer.
+
+### 7. Diagnostic
+
+| Symptôme | Cause | Remède |
+|---|---|---|
+| `could not open extension control file ".../postgis.control"` | PostGIS absent | étape 1 |
+| `SQLSTATE[53200] Out of shared memory` | `max_locks_per_transaction` trop bas | étape 3 |
+| `password authentication failed for user "leopardo"` | rôle absent ou mot de passe différent | étape 2 |
+| `relation "public.companies" does not exist` | migrations non jouées | `php artisan leopardo:migrate` |
+| tests qui « passent » sans rien tester | `pdftotext`/`psql` absents → tests sautés | étape 1 |
+
 ## Project Structure
 
 ```
