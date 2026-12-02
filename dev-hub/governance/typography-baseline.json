@@ -1,0 +1,17 @@
+{
+  "_meta": {
+    "title": "Baseline typographique (#10093)",
+    "description": "Dette figée : nombre de `fontSize:` littéraux par fichier Dart, hors app_typography.dart. Le ratchet ne peut que DESCENDRE — un fichier qui en ajoute fait échouer la CI, un fichier qui en retire doit voir son compte baisser ici (--update).",
+    "guard": "dev-hub/tools/check-typography.py",
+    "adr": "docs/architecture/adr/0038-doctrine-typographique.md",
+    "scale": [
+      12,
+      14,
+      16,
+      20,
+      28
+    ],
+    "total": 0
+  },
+  "font_size_literals": {}
+}

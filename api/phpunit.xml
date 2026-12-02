@@ -14,9 +14,22 @@
         <testsuite name="Arch">
             <directory>tests/Arch</directory>
         </testsuite>
-        <testsuite name="Feature">
-            <directory>tests/Feature</directory>
-        </testsuite>
+        <!-- #10081 : la testsuite `Feature` (`<directory>tests/Feature</directory>`)
+             a été RETIRÉE. Elle recouvrait intégralement les suites générées
+             ci-dessous (`FeatureRoot1..6`, un shard par sous-répertoire, puis la
+             partition exhaustive `FeatureMvpFixture` + `FeatureRest`), ce qui
+             dupliquait 1 368 entrées `<file>` et faisait émettre à PHPUnit
+             2 736 avertissements « Cannot add file … already added to test
+             suite "Feature" » à CHAQUE démarrage de la suite — au point de noyer
+             les vrais signaux dans la sortie de test.
+             Aucune perte de couverture : la CI n'a jamais lancé la suite
+             `Feature` (elle lance Unit, Arch, FeatureMvpFixture et FeatureRest)
+             et la garde `check-phpunit-file-paths.py` vérifie que les 1 537
+             fichiers de `tests/` restent couverts par ces suites.
+             La partition exhaustive est verrouillée par
+             `generate-feature-mvp-split.py` en mode vérification (chaque fichier
+             exactement une fois) ; les shards par `generate-feature-shards.php`
+             en mode vérification. -->
         <!-- BEGIN GENERATED FEATURE SHARDS -->
         <!--
           Zone GÉNÉRÉE — ne pas éditer à la main.
@@ -892,6 +905,7 @@
         </testsuite>
         <testsuite name="Marketing">
             <file>tests/Feature/Marketing/AcquisitionFunnelEventControllerTest.php</file>
+            <file>tests/Feature/Marketing/CheckLeadSlaCommandTest.php</file>
             <file>tests/Feature/Marketing/ConnectSocialAccountActionTest.php</file>
             <file>tests/Feature/Marketing/CreateSocialPostActionTest.php</file>
             <file>tests/Feature/Marketing/CrmCommercialNonRegressionTest.php</file>
@@ -1583,7 +1597,7 @@
           `RefreshTenantDatabase` fait `DROP SCHEMA shared_tenants CASCADE`
           et detruit le marqueur `__mvp_fixture_ready`.
 
-          FeatureMvpFixture : 242 fichiers.
+          FeatureMvpFixture : 243 fichiers.
           FeatureRest       : 1132 fichiers.
         -->
         <testsuite name="FeatureMvpFixture">
@@ -1716,6 +1730,7 @@
             <file>tests/Feature/LeopardoPublic/PlatformDiscoverySettingsTest.php</file>
             <file>tests/Feature/LeopardoPublic/PublicIdentityBridgeTest.php</file>
             <file>tests/Feature/Mail/EmailTemplateEditingTest.php</file>
+            <file>tests/Feature/Marketing/CheckLeadSlaCommandTest.php</file>
             <file>tests/Feature/Marketing/CrmCommercialNonRegressionTest.php</file>
             <file>tests/Feature/Marketing/MarketingLeadControllerTest.php</file>
             <file>tests/Feature/MeEndpointsTest.php</file>

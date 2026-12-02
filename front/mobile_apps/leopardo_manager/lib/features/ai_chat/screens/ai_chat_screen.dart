@@ -155,7 +155,7 @@ class _AiChatScreenState extends ConsumerState<AiChatScreen> {
                             msg.content,
                             style: TextStyle(
                               color: isUser ? Colors.white : AppColors.textDark,
-                              fontSize: 14,
+                              fontSize: AppTypography.bodySmall.fontSize,
                             ),
                           ),
                         ),

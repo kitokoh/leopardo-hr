@@ -264,7 +264,8 @@ class _StayReservationScreenState extends ConsumerState<StayReservationScreen> {
               ),
               trailing: Text(
                 formatMinorPrice(room.priceMinor, room.currency),
-                style: AppTypography.title.copyWith(fontSize: 13),
+                style: AppTypography.title
+                    .copyWith(fontSize: AppTypography.sizeBodyCompact),
               ),
               onTap: room.isBookable ? () => _selectRoom(room) : null,
             ),

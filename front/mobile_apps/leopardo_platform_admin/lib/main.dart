@@ -11,6 +11,7 @@ import 'package:leopardo_core/core/widgets/startup_gate.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 
 import 'src/platform_admin_app.dart';
+import 'package:leopardo_core/core/theme/app_typography.dart';
 
 @pragma('vm:entry-point')
 Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
@@ -120,7 +121,7 @@ class _StartupRuntimeError extends StatelessWidget {
             textAlign: TextAlign.center,
             style: const TextStyle(
               color: AppColors.mobileDarkText,
-              fontSize: 13,
+              fontSize: AppTypography.sizeBodyCompact,
             ),
           ),
         ),

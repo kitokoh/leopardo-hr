@@ -14,6 +14,7 @@
 library;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:leopardo_core/core/theme/app_typography.dart';
 
 /// **Pave numerique tactile** de caisse.
 class PosNumericKeypad extends StatelessWidget {
@@ -139,7 +140,7 @@ class _KeypadKey extends StatelessWidget {
                   : Text(
                       label,
                       style: TextStyle(
-                        fontSize: 26,
+                        fontSize: AppTypography.sizeHeadlineLarge,
                         fontWeight: FontWeight.w700,
                         color: scheme.onSurface,
                       ),
@@ -183,7 +184,7 @@ class PosNumericField extends StatelessWidget {
       child: Text(
         value.isEmpty ? '0' : value,
         style: TextStyle(
-          fontSize: 30,
+          fontSize: AppTypography.sizeDisplayLarge,
           fontWeight: FontWeight.w800,
           color: scheme.onSurface,
         ),

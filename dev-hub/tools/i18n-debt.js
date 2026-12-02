@@ -83,6 +83,15 @@ const surfaces = [
     extensions: ['.ts', '.tsx', '.js', '.jsx', '.vue', '.html'],
     priority: ['kiosk', 'punch', 'employee', 'offline'],
   },
+  {
+    // #10098 : la PWA Edge (web-offline) a un mecanisme i18n (ui-copy.ts) mais
+    // etait absente du scanner — la page /kitchen est restee 100% FR code en
+    // dur sans que la dette n'apparaisse nulle part.
+    name: 'web_offline',
+    dir: 'front/web-offline/src',
+    extensions: ['.ts', '.tsx'],
+    priority: ['kitchen', 'page', 'edge'],
+  },
 ];
 
 const ignorePathPatterns = [

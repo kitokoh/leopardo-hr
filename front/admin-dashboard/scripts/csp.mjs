@@ -55,8 +55,12 @@ export function buildCsp(env = {}) {
     // #7695 : plus d'`unsafe-inline` — Vite n'émet que des scripts externes.
     "script-src 'self'",
     // Styles inline requis par Vue (bindings :style) et vue-toastification.
-    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-    "font-src 'self' data: https://fonts.gstatic.com",
+    // #10086 : plus d'origine Google Fonts — Inter est auto-hébergée
+    // (public/fonts/inter-latin-var.woff2), donc `'self'` suffit pour les
+    // polices. Retirer ces origines est le bénéfice réel du self-host : la CSP
+    // n'autorise plus AUCUN appel de police vers un tiers.
+    "style-src 'self' 'unsafe-inline'",
+    "font-src 'self' data:",
     // #8000 : ui-avatars.com retiré — les avatars sont des SVG data:
     // calculés localement (UsersView.vue), plus aucun appel image tiers
     // sauf les tuiles OpenStreetMap (carte flotte, FleetView.vue).

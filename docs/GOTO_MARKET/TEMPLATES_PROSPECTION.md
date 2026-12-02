@@ -1,5 +1,16 @@
 # Templates de Prospection — Leopardo
 
+> ⚠️ **Périmètre : canal secondaire self-serve.** Ce document outille la
+> prospection **PME entrante** (leads `cold` et `warm`), pas la stratégie
+> principale. Depuis [ADR-GTM-001](ADR_GTM_001_STRATEGIE_UNIQUE.md)
+> (2026-12-01, #10067), la stratégie de référence est le **cycle entreprise**
+> (groupes 500-5 000 salariés, pilote payant 12 semaines, entrée par le DAF) —
+> voir [`PLAN_DISTRIBUTION.md`](../DISTRIBUTION/PLAN_DISTRIBUTION.md). L'essai
+> gratuit 14 jours cité plus bas reste valable **uniquement** dans ce
+> périmètre : il ne s'applique pas à un prospect entreprise, qui passe par un
+> pilote payant. Pour qualifier un lead avant de le contacter, voir
+> [`QUALIFICATION_LEADS.md`](QUALIFICATION_LEADS.md).
+
 > ✅ **Décision propriétaire TRANCHÉE (2026-10-26, #7982) : transparence assumée.** Ce document
 > reste publié volontairement dans ce dépôt public — voir [`docs/README.md` §3](../README.md).
 > Règle inchangée et vérifiée en CI : aucune coordonnée personnelle, aucune ligne

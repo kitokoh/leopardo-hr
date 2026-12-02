@@ -110,7 +110,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           'L',
                           style: TextStyle(
                             fontWeight: FontWeight.w800,
-                            fontSize: 22,
+                            fontSize: AppTypography.sizeTitleLarge,
                             color: Colors.white,
                           ),
                         ),
@@ -210,8 +210,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                 )
                               : Text(
                                   l10n.login,
-                                  style: const TextStyle(
-                                    fontSize: 16,
+                                  style: TextStyle(
+                                    fontSize: AppTypography.body.fontSize,
                                     fontWeight: FontWeight.w600,
                                   ),
                                 ),

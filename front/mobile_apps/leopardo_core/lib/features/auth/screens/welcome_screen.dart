@@ -67,7 +67,9 @@ class WelcomeScreen extends StatelessWidget {
                           style: TextStyle(
                             fontFamily: AppTypography.fontFamily,
                             fontWeight: FontWeight.w800,
-                            fontSize: compact ? 24 : 30,
+                            fontSize: compact
+                                ? AppTypography.sizeHeadline
+                                : AppTypography.sizeDisplayLarge,
                             color: Colors.white,
                           ),
                         ),
@@ -212,7 +214,7 @@ class _ManagerCapabilities extends StatelessWidget {
                         style: AppTypography.caption.copyWith(
                           color: item.color,
                           fontWeight: FontWeight.w600,
-                          fontSize: 11,
+                          fontSize: AppTypography.sizeCaption,
                         ),
                       ),
                     ],

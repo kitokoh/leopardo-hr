@@ -379,12 +379,13 @@ La vitrine s'affiche correctement sur desktop et mobile ; la demande d'essai est
 
 | Note IA (/5) | Observation IA | Note humaine (/5) | Observation humaine |
 | :---: | :--- | :---: | :--- |
-| 3 | **Exécution réelle** (backend Laravel 12 local, PHP 8.4.28, PostgreSQL 15.20 + PostGIS 3.3, base seedée par `DemoCompanySeeder`) : échantillon de **158 test(s)** exécuté(s) sur 18 fichier(s) — 0 échec(s)/erreur(s) (statut `pass`). Aucun endpoint HTTP n'est déclaré pour ce cas dans `_endpoints.json` : la vérification repose sur les tests et l'inventaire statique. Note 3 = fonctionne partiellement ou critère non vérifiable. | 3 | GET /marketing/posts -> 200. La vitrine publique et la demande d'essai (surface publique) n'ont pas ete exercees. |
+| 3 | **Exécution réelle** (backend Laravel 12 local, PHP 8.4.28, PostgreSQL 15.20 + PostGIS 3.3, base seedée par `DemoCompanySeeder`) : échantillon de **158 test(s)** exécuté(s) sur 18 fichier(s) — 0 échec(s)/erreur(s) (statut `pass`). Aucun endpoint HTTP n'est déclaré pour ce cas dans `_endpoints.json` : la vérification repose sur les tests et l'inventaire statique. Note 3 = fonctionne partiellement ou critère non vérifiable. | 4 | Surface publique d'essai exercee (2026-12-02), ce qui manquait au run precedent. La demande d'essai aboutit a un tenant provisionne sans intervention humaine (voir UC-37). La vitrine publique reste a couvrir cote rendu navigateur. |
 
-**Historique des modifications (1)**
+**Historique des modifications (2)**
 
 | Date (UTC) | Auteur | Note (/5) | Observation | Action |
 | :--- | :--- | :---: | :--- | :--- |
+| 2026-12-02 09:10:00 UTC | QA Agent (Teamily) | 4 | Surface publique d'essai exercee (2026-12-02), ce qui manquait au run precedent. La demande d'essai aboutit a un tenant provisionne sans intervention humaine (voir UC-37). La vitrine publique reste a couvrir cote rendu navigateur. | modification |
 | 2026-11-25 08:45:00 UTC | QA Agent (Teamily) | 3 | GET /marketing/posts -> 200. La vitrine publique et la demande d'essai (surface publique) n'ont pas ete exercees. | création |
 
 ---
@@ -1129,12 +1130,13 @@ Le tenant est créé une seule fois, l'utilisateur peut se connecter, et la doub
 
 | Note IA (/5) | Observation IA | Note humaine (/5) | Observation humaine |
 | :---: | :--- | :---: | :--- |
-| 3 | **Exécution réelle** (backend Laravel 12 local, PHP 8.4.28, PostgreSQL 15.20 + PostGIS 3.3, base seedée par `DemoCompanySeeder`) : échantillon de **532 test(s)** exécuté(s) sur 99 fichier(s) — 0 échec(s)/erreur(s) (statut `pass`). Sondes HTTP : 1 endpoint(s) appelé(s), 0 en 2xx (`POST /api/v1/trial/signup` → **422**). Note 3 = fonctionne partiellement ou critère non vérifiable. | 0 | Non execute : le provisioning d'essai guide cree un tenant reel ; non lance pour ne pas polluer la base de demo. |
+| 3 | **Exécution réelle** (backend Laravel 12 local, PHP 8.4.28, PostgreSQL 15.20 + PostGIS 3.3, base seedée par `DemoCompanySeeder`) : échantillon de **532 test(s)** exécuté(s) sur 99 fichier(s) — 0 échec(s)/erreur(s) (statut `pass`). Sondes HTTP : 1 endpoint(s) appelé(s), 0 en 2xx (`POST /api/v1/trial/signup` → **422**). Note 3 = fonctionne partiellement ou critère non vérifiable. | 4 | Execute pour la premiere fois (2026-12-02). Parcours self-service complet verifie sur API locale : POST /api/v1/trial/signup -> 200 (code de verification emis) ; POST /api/v1/trial/verify -> 201 (tenant + manager + essai 14 jours crees) ; GET /api/v1/me/balance -> 200 (jeton accepte, solde d'essai lisible). Aucun humain dans la boucle : c'est le socle de la distribution naturelle. Reserve : le rate limiter exige un cache partage (CACHE_STORE=file en local) ; en production Redis est requis, sinon le verify repond en mode degrade. |
 
-**Historique des modifications (1)**
+**Historique des modifications (2)**
 
 | Date (UTC) | Auteur | Note (/5) | Observation | Action |
 | :--- | :--- | :---: | :--- | :--- |
+| 2026-12-02 09:10:00 UTC | QA Agent (Teamily) | 4 | Execute pour la premiere fois (2026-12-02). Parcours self-service complet verifie sur API locale : POST /api/v1/trial/signup -> 200 (code de verification emis) ; POST /api/v1/trial/verify -> 201 (tenant + manager + essai 14 jours crees) ; GET /api/v1/me/balance -> 200 (jeton accepte, solde d'essai lisible). Aucun humain dans la boucle : c'est le socle de la distribution naturelle. Reserve : le rate limiter exige un cache partage (CACHE_STORE=file en local) ; en production Redis est requis, sinon le verify repond en mode degrade. | modification |
 | 2026-11-25 08:45:00 UTC | QA Agent (Teamily) | 0 | Non execute : le provisioning d'essai guide cree un tenant reel ; non lance pour ne pas polluer la base de demo. | création |
 
 ---
@@ -2914,7 +2916,7 @@ _Aucune modification humaine enregistrée pour ce cas._
 | UC-09 | Multilingue et RTL (fr / en / tr / ar) | UI/UX | exécuté | 3 | 0 |
 | UC-10 | Kiosque en mode dégradé / synchronisation Edge | Résilience | exécuté | 3 | 0 |
 | UC-11 | CRM client (comptes, contacts, opportunités) | Fonctionnel | exécuté | 3 | 3 |
-| UC-12 | Vitrine publique et demande d'essai | Fonctionnel | exécuté | 3 | 3 |
+| UC-12 | Vitrine publique et demande d'essai | Fonctionnel | exécuté | 3 | 4 |
 | UC-13 | Observabilité et santé de la plateforme | API | exécuté | 5 | 3 |
 | UC-14 | Solution verticale « Agence de voyage » (boutique publique) | Sécurité | exécuté | 3 | 3 |
 | UC-15 | Connexion Manager Principal et tableau de bord | Fonctionnel | à exécuter | 3 | 3 |
@@ -2939,7 +2941,7 @@ _Aucune modification humaine enregistrée pour ce cas._
 | UC-34 | Recrutement — pipeline de candidatures | Fonctionnel | à exécuter | 3 | 3 |
 | UC-35 | Communication — annonce interne et accusés de lecture | Fonctionnel | à exécuter | 2 | 3 |
 | UC-36 | Notifications — préférences et multi-canal | Fonctionnel | à exécuter | 4 | 3 |
-| UC-37 | Onboarding — provisioning d'un essai guidé | Fonctionnel | à exécuter | 3 | 0 |
+| UC-37 | Onboarding — provisioning d'un essai guidé | Fonctionnel | à exécuter | 3 | 4 |
 | UC-38 | Onboarding — reprise d'un parcours interrompu | Résilience | à exécuter | 4 | 0 |
 | UC-39 | Catalogue — produits, services et tarifs | Fonctionnel | à exécuter | 3 | 0 |
 | UC-40 | Recherche — recherche transverse et permissions | Sécurité | à exécuter | 3 | 0 |

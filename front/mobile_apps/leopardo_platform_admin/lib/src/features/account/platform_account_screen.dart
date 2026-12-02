@@ -5,6 +5,7 @@ import 'package:leopardo_core/core/theme/app_colors.dart';
 import 'package:leopardo_core/core/widgets/mobile_surface.dart';
 
 import '../auth/platform_auth_controller.dart';
+import 'package:leopardo_core/core/theme/app_typography.dart';
 
 class PlatformAccountScreen extends ConsumerWidget {
   const PlatformAccountScreen({super.key});
@@ -42,7 +43,7 @@ class PlatformAccountScreen extends ConsumerWidget {
                       user?.name ?? 'Super administrateur',
                       style: const TextStyle(
                         color: MobileSurface.text,
-                        fontSize: 18,
+                        fontSize: AppTypography.sizeSubtitle,
                         fontWeight: FontWeight.w800,
                       ),
                     ),

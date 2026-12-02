@@ -8,6 +8,7 @@ import 'package:leopardo_employee/features/attendance_geo/data/models/geo_attend
 import 'package:leopardo_employee/features/attendance_geo/data/models/attendance_geo_config.dart';
 import 'package:leopardo_employee/features/attendance_geo/providers/attendance_geo_provider.dart';
 import 'package:leopardo_core/l10n/l10n.dart';
+import 'package:leopardo_core/core/theme/app_typography.dart';
 
 /// Écran principal du module Pointage Intelligent.
 ///
@@ -55,7 +56,7 @@ class _AttendanceGeoScreenState extends ConsumerState<AttendanceGeoScreen> {
           style: TextStyle(
             color: _text,
             fontWeight: FontWeight.w600,
-            fontSize: 18,
+            fontSize: AppTypography.sizeSubtitle,
           ),
         ),
         actions: [
@@ -158,7 +159,7 @@ class _AttendanceGeoScreenState extends ConsumerState<AttendanceGeoScreen> {
                 style: TextStyle(
                   color: _text,
                   fontWeight: FontWeight.w600,
-                  fontSize: 16,
+                  fontSize: AppTypography.sizeBody,
                 ),
               ),
               if (sessionState.isLoading)
@@ -301,14 +302,16 @@ class _ModeStatusCard extends StatelessWidget {
                   children: [
                     Text(
                       context.l10n.smartAttendanceActiveMode,
-                      style: TextStyle(color: _muted, fontSize: 12),
+                      style: TextStyle(
+                          color: _muted,
+                          fontSize: AppTypography.sizeCaptionLarge),
                     ),
                     Text(
                       _modeLabelFr(context),
                       style: TextStyle(
                         color: _modeColor,
                         fontWeight: FontWeight.w700,
-                        fontSize: 16,
+                        fontSize: AppTypography.sizeBody,
                       ),
                     ),
                   ],
@@ -329,7 +332,7 @@ class _ModeStatusCard extends StatelessWidget {
                     context.l10n.saForced,
                     style: TextStyle(
                       color: _modeColor,
-                      fontSize: 11,
+                      fontSize: AppTypography.sizeCaption,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
@@ -353,7 +356,7 @@ class _ModeStatusCard extends StatelessWidget {
                     context.l10n.smartAttendanceChangeMode,
                     style: TextStyle(
                       color: _accent,
-                      fontSize: 13,
+                      fontSize: AppTypography.sizeBodyCompact,
                       fontWeight: FontWeight.w500,
                     ),
                   ),
@@ -414,7 +417,7 @@ class _GpsZoneStatusCard extends StatelessWidget {
                 style: TextStyle(
                   color: _text,
                   fontWeight: FontWeight.w600,
-                  fontSize: 14,
+                  fontSize: AppTypography.sizeBodySmall,
                 ),
               ),
             ],
@@ -449,7 +452,7 @@ class _GpsZoneStatusCard extends StatelessWidget {
                     : context.l10n.smartAttendanceSurveillanceInactive,
                 style: TextStyle(
                   color: isMonitoring ? _green : _muted,
-                  fontSize: 14,
+                  fontSize: AppTypography.sizeBodySmall,
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -484,7 +487,7 @@ class _GpsZoneStatusCard extends StatelessWidget {
                     ),
                     style: const TextStyle(
                       color: _green,
-                      fontSize: 12,
+                      fontSize: AppTypography.sizeCaptionLarge,
                       fontWeight: FontWeight.w500,
                     ),
                   ),
@@ -518,7 +521,7 @@ class _GpsZoneStatusCard extends StatelessWidget {
                       context.l10n.saGpsZoneNotConfigured,
                       style: TextStyle(
                         color: AppColors.mobileAccentOrange,
-                        fontSize: 12,
+                        fontSize: AppTypography.sizeCaptionLarge,
                       ),
                     ),
                   ),
@@ -658,7 +661,7 @@ class _SessionCard extends StatelessWidget {
                       style: const TextStyle(
                         color: _text,
                         fontWeight: FontWeight.w600,
-                        fontSize: 14,
+                        fontSize: AppTypography.sizeBodySmall,
                       ),
                     ),
                     // Badge statut
@@ -675,7 +678,7 @@ class _SessionCard extends StatelessWidget {
                         _statusLabel(context),
                         style: TextStyle(
                           color: _statusColor,
-                          fontSize: 11,
+                          fontSize: AppTypography.sizeCaption,
                           fontWeight: FontWeight.w700,
                         ),
                       ),
@@ -689,7 +692,9 @@ class _SessionCard extends StatelessWidget {
                     const SizedBox(width: 4),
                     Text(
                       timeFmt.format(session.startedAt),
-                      style: const TextStyle(color: _muted, fontSize: 12),
+                      style: const TextStyle(
+                          color: _muted,
+                          fontSize: AppTypography.sizeCaptionLarge),
                     ),
                     if (session.endedAt != null) ...[
                       const SizedBox(width: 12),
@@ -697,7 +702,9 @@ class _SessionCard extends StatelessWidget {
                       const SizedBox(width: 4),
                       Text(
                         timeFmt.format(session.endedAt!),
-                        style: const TextStyle(color: _muted, fontSize: 12),
+                        style: const TextStyle(
+                            color: _muted,
+                            fontSize: AppTypography.sizeCaptionLarge),
                       ),
                     ] else ...[
                       const SizedBox(width: 12),
@@ -705,7 +712,7 @@ class _SessionCard extends StatelessWidget {
                         context.l10n.attendanceStatusInProgress,
                         style: TextStyle(
                           color: AppColors.mobileAccentGreen,
-                          fontSize: 12,
+                          fontSize: AppTypography.sizeCaptionLarge,
                         ),
                       ),
                     ],
@@ -715,7 +722,7 @@ class _SessionCard extends StatelessWidget {
                         session.durationFormatted!,
                         style: const TextStyle(
                           color: _muted,
-                          fontSize: 12,
+                          fontSize: AppTypography.sizeCaptionLarge,
                           fontWeight: FontWeight.w500,
                         ),
                       ),
@@ -757,7 +764,7 @@ class _ErrorPanel extends StatelessWidget {
               textAlign: TextAlign.center,
               style: const TextStyle(
                 color: AppColors.mobileDarkMuted,
-                fontSize: 13,
+                fontSize: AppTypography.sizeBodyCompact,
               ),
             ),
             const SizedBox(height: 20),
@@ -813,7 +820,7 @@ class _ErrorBanner extends StatelessWidget {
         message,
         style: const TextStyle(
           color: AppColors.mobileAccentRedSoft,
-          fontSize: 12,
+          fontSize: AppTypography.sizeCaptionLarge,
         ),
       ),
     );
@@ -844,7 +851,9 @@ class _EmptySessionsPanel extends StatelessWidget {
           const SizedBox(height: 12),
           Text(
             context.l10n.smartAttendanceNoGpsSessions,
-            style: TextStyle(color: AppColors.mobileDarkMuted, fontSize: 13),
+            style: TextStyle(
+                color: AppColors.mobileDarkMuted,
+                fontSize: AppTypography.sizeBodyCompact),
           ),
         ],
       ),

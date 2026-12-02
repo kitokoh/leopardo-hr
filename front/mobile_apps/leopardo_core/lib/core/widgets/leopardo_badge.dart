@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_colors.dart';
+import 'package:leopardo_core/core/theme/app_typography.dart';
 
 /// APV Design v3 — Badge statut Leopardo.
 ///
@@ -78,7 +79,7 @@ class LeopardoBadge extends StatelessWidget {
           Text(
             label,
             style: TextStyle(
-              fontSize: 12,
+              fontSize: AppTypography.sizeCaptionLarge,
               fontWeight: FontWeight.w600,
               color: color,
             ),

@@ -65,14 +65,7 @@ flutter:
 
   assets:
     - assets/mock/
-    - assets/fonts/
 
-  fonts:
-    - family: Inter
-      fonts:
-        - asset: assets/fonts/Inter-Variable.ttf
-        - asset: assets/fonts/Inter-Italic-Variable.ttf
-          style: italic
 
 dependency_overrides:
   xml: ^7.0.1

@@ -3,6 +3,7 @@ import 'package:leopardo_core/core/pos/pos_numeric_keypad.dart';
 
 import '../../core/models/pos_models.dart';
 import '../../core/theme/pos_theme.dart';
+import 'package:leopardo_core/core/theme/app_typography.dart';
 
 /// Feuille de saisie d'une **remise** ou d'un **pourboire** (#9214).
 ///
@@ -72,7 +73,10 @@ class _AmountEntrySheetState extends State<AmountEntrySheet> {
             ),
             child: Text(
               _input.isEmpty ? '0' : _input,
-              style: const TextStyle(fontSize: 30, fontWeight: FontWeight.w800),
+              style: const TextStyle(
+                fontSize: AppTypography.sizeDisplayLarge,
+                fontWeight: FontWeight.w800,
+              ),
             ),
           ),
           const SizedBox(height: 12),
@@ -206,7 +210,7 @@ class _SplitPaymentSheetState extends State<SplitPaymentSheet> {
               child: Text(
                 _input.isEmpty ? '0' : _input,
                 style: const TextStyle(
-                  fontSize: 26,
+                  fontSize: AppTypography.sizeHeadlineLarge,
                   fontWeight: FontWeight.w800,
                 ),
               ),
@@ -252,7 +256,10 @@ class _SplitPaymentSheetState extends State<SplitPaymentSheet> {
                 padding: const EdgeInsets.only(bottom: 8),
                 child: Text(
                   'Les parts doivent couvrir exactement le total.',
-                  style: TextStyle(color: scheme.error, fontSize: 15),
+                  style: TextStyle(
+                    color: scheme.error,
+                    fontSize: AppTypography.sizeBodyMedium,
+                  ),
                 ),
               ),
             FilledButton(

@@ -23,6 +23,7 @@ import 'pos_printer.dart';
 import 'pos_states.dart';
 import 'pos_ticket.dart';
 import 'pos_widgets.dart';
+import 'package:leopardo_core/core/theme/app_typography.dart';
 
 /// Une vente passee, telle qu'on la retrouve dans l'historique.
 class PosSaleRecord {
@@ -288,7 +289,7 @@ class _PosSalesHistoryScreenState extends State<PosSalesHistoryScreen> {
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
             child: TextField(
               key: const Key('pos-history-search'),
-              style: const TextStyle(fontSize: 17),
+              style: const TextStyle(fontSize: AppTypography.sizeBodyLarge),
               decoration: const InputDecoration(
                 hintText: 'Montant, moyen de paiement ou numero',
                 prefixIcon: Icon(Icons.search),
@@ -343,7 +344,7 @@ class _PosSalesHistoryScreenState extends State<PosSalesHistoryScreen> {
                       title: Text(
                         formatPosMinor(record.totalMinor),
                         style: const TextStyle(
-                          fontSize: 19,
+                          fontSize: AppTypography.sizeTitleSmall,
                           fontWeight: FontWeight.w700,
                         ),
                       ),
@@ -351,7 +352,8 @@ class _PosSalesHistoryScreenState extends State<PosSalesHistoryScreen> {
                         '${_formatTime(record.paidAt)} \u00b7 ${record.summary}'
                         '${record.paymentLabel != null ? ' \u00b7 ${record.paymentLabel}' : ''}'
                         '${record.queued ? ' \u00b7 en attente de reseau' : ''}',
-                        style: const TextStyle(fontSize: 15),
+                        style: const TextStyle(
+                            fontSize: AppTypography.sizeBodyMedium),
                       ),
                       trailing: IconButton(
                         key: Key('pos-history-reprint-${record.id}'),

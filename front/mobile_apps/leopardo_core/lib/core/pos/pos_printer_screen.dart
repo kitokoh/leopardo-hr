@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'pos_esc_pos.dart';
 import 'pos_printer.dart';
+import 'package:leopardo_core/core/theme/app_typography.dart';
 
 /// Ecran de decouverte et de selection d'une imprimante.
 class PosPrinterPickerScreen extends StatefulWidget {
@@ -126,7 +127,7 @@ class _PosPrinterPickerScreenState extends State<PosPrinterPickerScreen> {
                     SizedBox(height: 12),
                     Text(
                       'Recherche des imprimantes...',
-                      style: TextStyle(fontSize: 16),
+                      style: TextStyle(fontSize: AppTypography.sizeBody),
                     ),
                   ],
                 ),
@@ -149,7 +150,7 @@ class _PosPrinterPickerScreenState extends State<PosPrinterPickerScreen> {
                       child: Text(
                         _error!,
                         style: TextStyle(
-                          fontSize: 16,
+                          fontSize: AppTypography.sizeBody,
                           color: scheme.onErrorContainer,
                         ),
                       ),
@@ -180,13 +181,14 @@ class _PosPrinterPickerScreenState extends State<PosPrinterPickerScreen> {
                       title: Text(
                         device.name,
                         style: const TextStyle(
-                          fontSize: 17,
+                          fontSize: AppTypography.sizeBodyLarge,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
                       subtitle: Text(
                         device.id,
-                        style: const TextStyle(fontSize: 13),
+                        style: const TextStyle(
+                            fontSize: AppTypography.sizeBodyCompact),
                       ),
                       trailing: connecting
                           ? const SizedBox(
@@ -297,7 +299,8 @@ class _PosPrintButtonState extends State<PosPrintButton> {
         key: const Key('pos-print-button'),
         onPressed: _busy ? null : _print,
         icon: icon,
-        label: Text(widget.label, style: const TextStyle(fontSize: 16)),
+        label: Text(widget.label,
+            style: const TextStyle(fontSize: AppTypography.sizeBody)),
       ),
     );
   }

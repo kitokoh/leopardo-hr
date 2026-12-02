@@ -77,9 +77,11 @@ flutter:
   generate: true
   uses-material-design: true
 
+  # `assets/fonts/` n'est PAS listé ici : les TTF sont déjà embarqués par le
+  # bloc `fonts:` ci-dessous. Les lister aux deux endroits les embarquait
+  # deux fois dans l'APK (~1,8 Mo × 2 par application). Voir #10083.
   assets:
     - assets/mock/
-    - assets/fonts/
 
   fonts:
     - family: Inter

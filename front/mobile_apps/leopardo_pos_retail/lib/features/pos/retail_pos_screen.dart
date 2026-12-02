@@ -23,6 +23,7 @@ import 'refund_sheet.dart';
 import 'retail_pos_controller.dart';
 import 'retail_pos_stock_screen.dart';
 import 'retail_pos_providers.dart';
+import 'package:leopardo_core/core/theme/app_typography.dart';
 
 /// Caisse tablette Retail — disposition 3 colonnes (#9215).
 ///
@@ -806,7 +807,7 @@ class _CategoryTile extends StatelessWidget {
                     label,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      fontSize: 16,
+                      fontSize: AppTypography.sizeBody,
                       fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
                       color: selected
                           ? scheme.onPrimaryContainer
@@ -931,7 +932,7 @@ class _ProductGrid extends StatelessWidget {
                     child: Text(
                       'Recents',
                       style: TextStyle(
-                        fontSize: 15,
+                        fontSize: AppTypography.sizeBodyMedium,
                         fontWeight: FontWeight.w700,
                         color: scheme.onSurfaceVariant,
                       ),
@@ -1046,7 +1047,7 @@ class _ProductTile extends StatelessWidget {
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
-                          fontSize: 16,
+                          fontSize: AppTypography.sizeBody,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
@@ -1061,7 +1062,7 @@ class _ProductTile extends StatelessWidget {
                     Text(
                       formatMinor(product.priceMinor),
                       style: TextStyle(
-                        fontSize: 18,
+                        fontSize: AppTypography.sizeSubtitle,
                         fontWeight: FontWeight.w700,
                         color: scheme.primary,
                       ),
@@ -1321,7 +1322,10 @@ class _CartLineTile extends StatelessWidget {
             onPressed: () => _editQuantity(context),
             child: Text(
               '${line.quantity}',
-              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+              style: const TextStyle(
+                fontSize: AppTypography.sizeSubtitle,
+                fontWeight: FontWeight.w700,
+              ),
             ),
           ),
           IconButton(
@@ -1505,14 +1509,17 @@ class _TotalRow extends StatelessWidget {
           Text(
             label,
             style: TextStyle(
-              fontSize: emphasized ? 20 : 16,
+              fontSize:
+                  emphasized ? AppTypography.sizeTitle : AppTypography.sizeBody,
               fontWeight: emphasized ? FontWeight.w700 : FontWeight.w500,
             ),
           ),
           Text(
             formatMinor(value),
             style: TextStyle(
-              fontSize: emphasized ? 26 : 16,
+              fontSize: emphasized
+                  ? AppTypography.sizeHeadlineLarge
+                  : AppTypography.sizeBody,
               fontWeight: emphasized ? FontWeight.w800 : FontWeight.w600,
             ),
           ),

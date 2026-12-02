@@ -13,6 +13,7 @@ library;
 import 'package:material_ui/material_ui.dart';
 
 import 'pos_config.dart';
+import 'package:leopardo_core/core/theme/app_typography.dart';
 
 /// Callback de persistance : l'app decide ou (Hive) et comment.
 typedef PosConfigSaver = Future<void> Function(PosAppConfig config);
@@ -234,7 +235,7 @@ class _PosSettingsScreenState extends State<PosSettingsScreen> {
                 'Acces protege',
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  fontSize: 22,
+                  fontSize: AppTypography.sizeTitleLarge,
                   fontWeight: FontWeight.w700,
                   color: scheme.onSurface,
                 ),
@@ -243,7 +244,9 @@ class _PosSettingsScreenState extends State<PosSettingsScreen> {
               Text(
                 'Saisissez le code de la tablette pour modifier la configuration.',
                 textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 16, color: scheme.onSurfaceVariant),
+                style: TextStyle(
+                    fontSize: AppTypography.sizeBody,
+                    color: scheme.onSurfaceVariant),
               ),
               const SizedBox(height: 24),
               TextField(
@@ -253,7 +256,8 @@ class _PosSettingsScreenState extends State<PosSettingsScreen> {
                 obscureText: true,
                 maxLength: PosPinCode.maxLength,
                 autofocus: true,
-                style: const TextStyle(fontSize: 22, letterSpacing: 8),
+                style: const TextStyle(
+                    fontSize: AppTypography.sizeTitleLarge, letterSpacing: 8),
                 textAlign: TextAlign.center,
                 decoration: InputDecoration(
                   labelText: 'Code PIN',
@@ -272,7 +276,7 @@ class _PosSettingsScreenState extends State<PosSettingsScreen> {
                   icon: const Icon(Icons.lock_open),
                   label: const Text(
                     'Deverrouiller',
-                    style: TextStyle(fontSize: 17),
+                    style: TextStyle(fontSize: AppTypography.sizeBodyLarge),
                   ),
                 ),
               ),
@@ -300,7 +304,7 @@ class _PosSettingsScreenState extends State<PosSettingsScreen> {
                 controller: _urlController,
                 keyboardType: TextInputType.url,
                 autocorrect: false,
-                style: const TextStyle(fontSize: 17),
+                style: const TextStyle(fontSize: AppTypography.sizeBodyLarge),
                 decoration: const InputDecoration(
                   labelText: 'Adresse de l\u2019API',
                   hintText: 'https://api.leopardo.app/api/v1',
@@ -315,7 +319,7 @@ class _PosSettingsScreenState extends State<PosSettingsScreen> {
                 key: const Key('pos-settings-location'),
                 controller: _locationController,
                 keyboardType: TextInputType.number,
-                style: const TextStyle(fontSize: 17),
+                style: const TextStyle(fontSize: AppTypography.sizeBodyLarge),
                 decoration: InputDecoration(
                   labelText: widget.locationLabel,
                   hintText: '1',
@@ -339,7 +343,8 @@ class _PosSettingsScreenState extends State<PosSettingsScreen> {
                       : const Icon(Icons.wifi_tethering),
                   label: Text(
                     _testing ? 'Test en cours...' : 'Tester la connexion',
-                    style: const TextStyle(fontSize: 17),
+                    style:
+                        const TextStyle(fontSize: AppTypography.sizeBodyLarge),
                   ),
                 ),
               ),
@@ -363,7 +368,7 @@ class _PosSettingsScreenState extends State<PosSettingsScreen> {
                         child: Text(
                           _saveError!,
                           style: TextStyle(
-                            fontSize: 16,
+                            fontSize: AppTypography.sizeBody,
                             color: scheme.onErrorContainer,
                           ),
                         ),
@@ -382,7 +387,7 @@ class _PosSettingsScreenState extends State<PosSettingsScreen> {
                   label: Text(
                     _saving ? 'Enregistrement...' : 'Enregistrer',
                     style: const TextStyle(
-                      fontSize: 18,
+                      fontSize: AppTypography.sizeSubtitle,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -394,7 +399,7 @@ class _PosSettingsScreenState extends State<PosSettingsScreen> {
               Text(
                 'Imprimante',
                 style: TextStyle(
-                  fontSize: 18,
+                  fontSize: AppTypography.sizeSubtitle,
                   fontWeight: FontWeight.w700,
                   color: scheme.onSurface,
                 ),
@@ -404,7 +409,9 @@ class _PosSettingsScreenState extends State<PosSettingsScreen> {
                 widget.printerName == null
                     ? 'Aucune imprimante configuree : les tickets ne peuvent pas etre imprimes.'
                     : 'Imprimante configuree : ${widget.printerName}.',
-                style: TextStyle(fontSize: 15, color: scheme.onSurfaceVariant),
+                style: TextStyle(
+                    fontSize: AppTypography.sizeBodyMedium,
+                    color: scheme.onSurfaceVariant),
               ),
               const SizedBox(height: 12),
               SizedBox(
@@ -429,7 +436,7 @@ class _PosSettingsScreenState extends State<PosSettingsScreen> {
                     widget.printerName == null
                         ? 'Choisir une imprimante'
                         : 'Changer d\u2019imprimante',
-                    style: const TextStyle(fontSize: 16),
+                    style: const TextStyle(fontSize: AppTypography.sizeBody),
                   ),
                 ),
               ),
@@ -439,7 +446,7 @@ class _PosSettingsScreenState extends State<PosSettingsScreen> {
               Text(
                 'Code d\u2019acces',
                 style: TextStyle(
-                  fontSize: 18,
+                  fontSize: AppTypography.sizeSubtitle,
                   fontWeight: FontWeight.w700,
                   color: scheme.onSurface,
                 ),
@@ -449,7 +456,9 @@ class _PosSettingsScreenState extends State<PosSettingsScreen> {
                 widget.pinHash == null
                     ? 'Le code d\u2019usine est 0000. Changez-le des la mise en service.'
                     : 'Le code de cette tablette est personnalise.',
-                style: TextStyle(fontSize: 15, color: scheme.onSurfaceVariant),
+                style: TextStyle(
+                    fontSize: AppTypography.sizeBodyMedium,
+                    color: scheme.onSurfaceVariant),
               ),
               const SizedBox(height: 12),
               SizedBox(
@@ -462,7 +471,7 @@ class _PosSettingsScreenState extends State<PosSettingsScreen> {
                   icon: const Icon(Icons.password),
                   label: const Text(
                     'Changer le code',
-                    style: TextStyle(fontSize: 16),
+                    style: TextStyle(fontSize: AppTypography.sizeBody),
                   ),
                 ),
               ),
@@ -524,7 +533,7 @@ class _HealthBanner extends StatelessWidget {
             child: Text(
               result.status.label,
               style: TextStyle(
-                fontSize: 16,
+                fontSize: AppTypography.sizeBody,
                 fontWeight: FontWeight.w600,
                 color: ok ? scheme.onPrimaryContainer : scheme.onErrorContainer,
               ),

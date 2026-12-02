@@ -22,7 +22,9 @@ const styles = `
     display: flex;
     align-items: center;
     justify-content: center;
-    font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+    /* #10093 — Inter d'abord : une page d'erreur est encore une page de
+       marque. La pile système reste en repli si la police n'a pas chargé. */
+    font-family: var(--font-inter), Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
     background: #f8fafc;
     color: #0f172a;
     padding: 1.5rem;

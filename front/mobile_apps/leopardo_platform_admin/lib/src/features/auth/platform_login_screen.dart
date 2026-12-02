@@ -6,6 +6,7 @@ import 'package:leopardo_core/core/widgets/mobile_surface.dart';
 import 'package:leopardo_core/l10n/l10n.dart';
 
 import 'platform_auth_controller.dart';
+import 'package:leopardo_core/core/theme/app_typography.dart';
 
 class PlatformLoginScreen extends ConsumerStatefulWidget {
   const PlatformLoginScreen({super.key});
@@ -78,7 +79,7 @@ class _PlatformLoginScreenState extends ConsumerState<PlatformLoginScreen> {
                       l10n.platformLoginTitle,
                       style: const TextStyle(
                         color: MobileSurface.text,
-                        fontSize: 30,
+                        fontSize: AppTypography.sizeDisplayLarge,
                         fontWeight: FontWeight.w800,
                       ),
                     ),
@@ -87,7 +88,7 @@ class _PlatformLoginScreenState extends ConsumerState<PlatformLoginScreen> {
                       l10n.platformLoginSubtitle,
                       style: const TextStyle(
                         color: MobileSurface.secondary,
-                        fontSize: 14,
+                        fontSize: AppTypography.sizeBodySmall,
                         height: 1.4,
                       ),
                     ),

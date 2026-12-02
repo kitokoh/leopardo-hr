@@ -41,7 +41,8 @@ class BusinessMenuCard extends StatelessWidget {
       children: [
         Text(
           strings.t('businessMenu'),
-          style: AppTypography.title.copyWith(fontSize: 15),
+          style: AppTypography.title
+              .copyWith(fontSize: AppTypography.sizeBodyMedium),
         ),
         const SizedBox(height: 8),
         for (final section in visibleSections) ...[

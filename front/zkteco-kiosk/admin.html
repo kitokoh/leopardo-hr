@@ -5,6 +5,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title data-i18n="admin.page.title">Administration locale ZKTeco</title>
   <style>
+    /* #10087 — Inter était DÉCLARÉE sans jamais être chargée : aucun
+       @font-face, aucun <link>. Sur une tablette Android industrielle le rendu
+       réel était Roboto. La police est désormais servie depuis ./fonts/,
+       embarquée avec le kiosque (aucune dépendance réseau externe). */
+    @font-face {
+      font-family: 'Inter';
+      font-style: normal;
+      font-weight: 100 900;
+      font-display: swap;
+      src: url('./fonts/inter-latin-var.woff2') format('woff2-variations'),
+           url('./fonts/inter-latin-var.woff2') format('woff2');
+    }
+
     body { margin: 0; font-family: Inter, Arial, sans-serif; background: #020617; color: #e2e8f0; }
     .wrap { max-width: 1100px; margin: 0 auto; padding: 24px; }
     .grid { display: grid; gap: 20px; grid-template-columns: 1fr 1fr; }

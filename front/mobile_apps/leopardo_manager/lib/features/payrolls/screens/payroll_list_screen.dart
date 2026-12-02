@@ -560,7 +560,7 @@ class _SummaryCard extends StatelessWidget {
                                   ),
                                   style: AppTypography.caption.copyWith(
                                     color: AppColors.info,
-                                    fontSize: 11,
+                                    fontSize: AppTypography.sizeCaption,
                                   ),
                                 ),
                               // Issue #2143/#1872 — pastille discrète du
@@ -576,7 +576,7 @@ class _SummaryCard extends StatelessWidget {
                                     color: _confidenceColor(
                                       item.compliance!.level,
                                     ),
-                                    fontSize: 11,
+                                    fontSize: AppTypography.sizeCaption,
                                   ),
                                 ),
                             ],

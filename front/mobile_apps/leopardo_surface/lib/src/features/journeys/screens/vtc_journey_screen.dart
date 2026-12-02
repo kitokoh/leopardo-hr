@@ -284,7 +284,8 @@ class _VtcJourneyScreenState extends ConsumerState<VtcJourneyScreen> {
               child: ListTile(
                 title: Text(
                   operator.name,
-                  style: AppTypography.title.copyWith(fontSize: 14),
+                  style: AppTypography.title
+                      .copyWith(fontSize: AppTypography.bodySmall.fontSize),
                 ),
                 subtitle: operator.location == null
                     ? null

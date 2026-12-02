@@ -112,7 +112,7 @@ class _NavBarItem extends StatelessWidget {
                 style: AppTypography.caption.copyWith(
                   color: color,
                   fontWeight: isActive ? FontWeight.w600 : FontWeight.w400,
-                  fontSize: 10,
+                  fontSize: AppTypography.sizeTiny,
                 ),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,

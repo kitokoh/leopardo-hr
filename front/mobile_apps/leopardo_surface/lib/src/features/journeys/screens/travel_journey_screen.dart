@@ -335,7 +335,8 @@ class _TravelJourneyScreenState extends ConsumerState<TravelJourneyScreen> {
       child: ListTile(
         title: Text(
           route ?? strings.t('travelRouteUnknown'),
-          style: AppTypography.title.copyWith(fontSize: 14),
+          style: AppTypography.title
+              .copyWith(fontSize: AppTypography.bodySmall.fontSize),
         ),
         subtitle: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -365,7 +366,8 @@ class _TravelJourneyScreenState extends ConsumerState<TravelJourneyScreen> {
             ? null
             : Text(
                 formatMinorPrice(price, trip.currency),
-                style: AppTypography.title.copyWith(fontSize: 13),
+                style: AppTypography.title
+                    .copyWith(fontSize: AppTypography.sizeBodyCompact),
               ),
         onTap: () => _openTrip(trip.id),
       ),

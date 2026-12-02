@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/models/pos_models.dart';
 import '../../core/theme/pos_theme.dart';
+import 'package:leopardo_core/core/theme/app_typography.dart';
 
 /// **Plan de salle** du POS Restaurant (#9214).
 ///
@@ -123,7 +124,7 @@ class _TableTile extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontSize: 16,
+                    fontSize: AppTypography.sizeBody,
                     fontWeight: FontWeight.w700,
                     color: foreground,
                   ),
@@ -136,7 +137,10 @@ class _TableTile extends StatelessWidget {
                     const SizedBox(width: 4),
                     Text(
                       '${table.seats}',
-                      style: TextStyle(fontSize: 13, color: foreground),
+                      style: TextStyle(
+                        fontSize: AppTypography.sizeBodyCompact,
+                        color: foreground,
+                      ),
                     ),
                     if (tooSmall) ...[
                       const SizedBox(width: 6),
@@ -181,7 +185,7 @@ class _FloorPlanEmpty extends StatelessWidget {
               'Aucune table configuree',
               textAlign: TextAlign.center,
               style: TextStyle(
-                fontSize: 17,
+                fontSize: AppTypography.sizeBodyLarge,
                 fontWeight: FontWeight.w700,
                 color: scheme.onSurface,
               ),
@@ -190,7 +194,10 @@ class _FloorPlanEmpty extends StatelessWidget {
             Text(
               'Ajoutez des tables au plan de salle pour encaisser une commande sur place.',
               textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 15, color: scheme.onSurfaceVariant),
+              style: TextStyle(
+                fontSize: AppTypography.sizeBodyMedium,
+                color: scheme.onSurfaceVariant,
+              ),
             ),
           ],
         ),

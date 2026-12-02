@@ -1,0 +1,188 @@
+{
+  "_meta": {
+    "description": "Source de verite de la strategie de distribution de Leopardo. Le site GH est regenere par build_marketing.py : ne pas editer les pages HTML a la main.",
+    "schema_version": 1,
+    "issue": 10120,
+    "updated": "2026-12-02",
+    "owner": "Marketing / QA",
+    "rule": "Une action n'est 'publie' que si elle porte une URL. Sans URL, elle est 'fait' (produite, pas diffusee).",
+    "references": {
+      "message": "docs/REFERENTIEL_PRODUIT/MESSAGE.md",
+      "metriques": "docs/REFERENTIEL_PRODUIT/METRIQUES_VITRINE.md",
+      "utm": "docs/GOTO_MARKET/CONVENTION_UTM.md",
+      "canaux": "docs/GOTO_MARKET/REGISTRE_CANAUX.md",
+      "plan_entreprise": "docs/DISTRIBUTION/PLAN_DISTRIBUTION.md"
+    }
+  },
+  "positionnement": {
+    "titre": "La distribution naturelle",
+    "these": "La solution se distribue la ou les gens passent deja leur temps : recherche, annuaires, reseaux, places de marche, communautes. Elle s'essaie seule, sans qu'un commercial se deplace, et elle est internationale par construction.",
+    "contraintes": [
+      "Aucune force de vente ne peut couvrir 21 pays ni 16 verticales.",
+      "Aucun deplacement ne peut preceder l'usage : la personne doit essayer seule, depuis un navigateur.",
+      "Aucune langue unique ne peut servir un marche international."
+    ],
+    "interdits": [
+      "Campagne publicitaire payante presentee comme 'naturelle'.",
+      "Prospection telephonique comme canal principal.",
+      "Deplacement commercial comme condition d'adoption.",
+      "Promesse de conformite legale validee (les referentiels de paie sont en statut pilote).",
+      "Chiffre d'adoption publie sans date de mesure."
+    ]
+  },
+  "piliers": [
+    {
+      "id": "A",
+      "slug": "decouvrabilite",
+      "nom": "Decouvrabilite",
+      "icone": "🔎",
+      "couleur": "#0f766e",
+      "promesse": "Etre trouve sans publicite.",
+      "resume": "La personne qui cherche 'paie multi-pays', 'pointage hors-ligne' ou 'logiciel restaurant' tombe sur Leopardo sans qu'on l'appelle.",
+      "leviers": [
+        { "nom": "Referencement organique", "mecanisme": "pages produit par verticale, comparatifs 'vs', alternatives", "preuve": "position + clics mesures" },
+        { "nom": "Annuaires open source", "mecanisme": "AlternativeTo, OpenAlternative, LibHunt, awesome-selfhosted, selfh.st", "preuve": "fiche en ligne (URL)" },
+        { "nom": "Places de marche", "mecanisme": "GitHub, Product Hunt, G2 / Capterra", "preuve": "fiche en ligne (URL)" },
+        { "nom": "Contenu video", "mecanisme": "38 scripts vers YouTube, LinkedIn, TikTok/Reels, Shorts", "preuve": "video publiee (URL)" }
+      ]
+    },
+    {
+      "id": "B",
+      "slug": "auto-service",
+      "nom": "Auto-service",
+      "icone": "⚡",
+      "couleur": "#2563eb",
+      "promesse": "Essayer et adopter sans humain.",
+      "resume": "Le prospect cree son espace, recoit son jeton et commence. Aucun commercial, aucun e-mail manuel : le parcours d'essai est le produit de distribution.",
+      "etapes": [
+        { "etape": "Decouverte", "attendu": "une page publique par verticale + un CTA d'essai", "etat": "a mesurer" },
+        { "etape": "Inscription", "attendu": "POST /api/v1/trial/signup sans carte bancaire", "etat": "verifie 2026-12-02" },
+        { "etape": "Verification", "attendu": "POST /api/v1/trial/verify provisionne le tenant", "etat": "verifie 2026-12-02" },
+        { "etape": "Premier usage", "attendu": "tableau de bord accessible avec le jeton", "etat": "verifie 2026-12-02" },
+        { "etape": "Passage au payant", "attendu": "paiement en ligne (Stripe / Chargily)", "etat": "a mesurer" }
+      ]
+    },
+    {
+      "id": "C",
+      "slug": "international",
+      "nom": "International par construction",
+      "icone": "🌍",
+      "couleur": "#7c3aed",
+      "promesse": "Servir plusieurs pays sans dupliquer l'effort.",
+      "resume": "Quatre locales produit, un moteur de paie multi-pays, un paiement local et un hebergement au choix : la distribution n'a pas de frontiere technique.",
+      "dimensions": [
+        { "dimension": "Langue", "mecanisme": "4 locales produit (fr, en, tr, ar), arabe en RTL", "etat": "shared/i18n/locales/" },
+        { "dimension": "Paie", "mecanisme": "moteur multi-pays (21 pays resolus)", "etat": "moteur ; regles en pilote" },
+        { "dimension": "Paiement", "mecanisme": "Stripe (international) + Chargily (Maghreb)", "etat": "webhooks presents" },
+        { "dimension": "Hebergement", "mecanisme": "auto-hebergement MIT (Docker, Render) ou SaaS", "etat": "documente" },
+        { "dimension": "Fuseau / devise", "mecanisme": "par tenant", "etat": "present" }
+      ]
+    }
+  ],
+  "boucle": [
+    { "n": 1, "slug": "decouvrir", "nom": "Decouvrir", "detail": "recherche / annuaire / video / reseau" },
+    { "n": 2, "slug": "essayer", "nom": "Essayer", "detail": "/trial/signup -> /trial/verify (14 j, 0 EUR)" },
+    { "n": 3, "slug": "adopter", "nom": "Adopter", "detail": "ajout d'employes, pointage, premiere paie" },
+    { "n": 4, "slug": "payer", "nom": "Payer", "detail": "Stripe / Chargily, self-serve" },
+    { "n": 5, "slug": "relayer", "nom": "Relayer", "detail": "partage, avis, reference -> retour en 1" }
+  ],
+  "indicateurs": [
+    { "indicateur": "Essais crees", "source": "table trial_provisionings (statut provisioned)", "frequence": "hebdomadaire" },
+    { "indicateur": "Taux de verification", "source": "verify / signup", "frequence": "hebdomadaire" },
+    { "indicateur": "Activation (1er employe ajoute)", "source": "evenements funnel /funnel/events", "frequence": "hebdomadaire" },
+    { "indicateur": "Conversion payante", "source": "abonnements actifs", "frequence": "mensuelle" },
+    { "indicateur": "Portee par canal", "source": "UTM (CONVENTION_UTM.md)", "frequence": "mensuelle" }
+  ],
+  "canaux": [
+    {
+      "famille": "Referencement organique",
+      "type": "seo",
+      "automatisable": true,
+      "canaux": [
+        { "nom": "Pages produit par verticale", "cible": "Vitrine", "statut": "a faire", "url": "", "owner": "Oui" },
+        { "nom": "Comparatifs 'vs'", "cible": "Vitrine", "statut": "a faire", "url": "", "owner": "Oui" },
+        { "nom": "Pages alternatives", "cible": "Vitrine", "statut": "a faire", "url": "", "owner": "Oui" },
+        { "nom": "Blog vitrine", "cible": "Vitrine", "statut": "a faire", "url": "", "owner": "Oui" }
+      ]
+    },
+    {
+      "famille": "Annuaires open source",
+      "type": "annuaire",
+      "automatisable": true,
+      "canaux": [
+        { "nom": "GitHub (topics, social preview)", "cible": "GitHub", "statut": "a faire", "url": "", "owner": "Oui" },
+        { "nom": "AlternativeTo", "cible": "AlternativeTo", "statut": "a faire", "url": "", "owner": "Oui" },
+        { "nom": "OpenAlternative", "cible": "OpenAlternative", "statut": "a faire", "url": "", "owner": "Oui" },
+        { "nom": "LibHunt", "cible": "LibHunt", "statut": "a faire", "url": "", "owner": "Oui" },
+        { "nom": "awesome-selfhosted", "cible": "GitHub", "statut": "a faire", "url": "", "owner": "Oui" },
+        { "nom": "selfh.st", "cible": "selfh.st", "statut": "a faire", "url": "", "owner": "Oui" },
+        { "nom": "StackShare", "cible": "StackShare", "statut": "a faire", "url": "", "owner": "Oui" },
+        { "nom": "SaaSHub", "cible": "SaaSHub", "statut": "a faire", "url": "", "owner": "Oui" }
+      ]
+    },
+    {
+      "famille": "Places de marche & avis B2B",
+      "type": "marketplace",
+      "automatisable": false,
+      "canaux": [
+        { "nom": "Product Hunt", "cible": "Product Hunt", "statut": "a faire", "url": "", "owner": "Humain" },
+        { "nom": "Capterra", "cible": "Capterra", "statut": "a faire", "url": "", "owner": "Humain" },
+        { "nom": "GetApp", "cible": "GetApp", "statut": "a faire", "url": "", "owner": "Humain" },
+        { "nom": "G2", "cible": "G2", "statut": "a faire", "url": "", "owner": "Humain" },
+        { "nom": "Crunchbase", "cible": "Crunchbase", "statut": "a faire", "url": "", "owner": "Humain" }
+      ]
+    },
+    {
+      "famille": "Video & social",
+      "type": "social",
+      "automatisable": true,
+      "canaux": [
+        { "nom": "YouTube (films piliers + verticales)", "cible": "YouTube", "statut": "a faire", "url": "", "owner": "Oui" },
+        { "nom": "LinkedIn (publications + films)", "cible": "LinkedIn", "statut": "a faire", "url": "", "owner": "Oui" },
+        { "nom": "TikTok / Reels / Shorts (9:16)", "cible": "TikTok", "statut": "a faire", "url": "", "owner": "Oui" },
+        { "nom": "X / Twitter (threads)", "cible": "X", "statut": "a faire", "url": "", "owner": "Oui" },
+        { "nom": "dev.to / Hashnode (articles canoniques)", "cible": "dev.to", "statut": "a faire", "url": "", "owner": "Oui" }
+      ]
+    },
+    {
+      "famille": "Communautes",
+      "type": "communaute",
+      "automatisable": false,
+      "canaux": [
+        { "nom": "Communautes FB / WhatsApp DZ / MA / TN", "cible": "Facebook", "statut": "a faire", "url": "", "owner": "Humain" },
+        { "nom": "Communautes FB / WhatsApp SN / CI", "cible": "Facebook", "statut": "a faire", "url": "", "owner": "Humain" },
+        { "nom": "Show HN", "cible": "Hacker News", "statut": "a faire", "url": "", "owner": "Oui" }
+      ]
+    }
+  ],
+  "automations": [
+    {
+      "nom": "Publication des pages produit",
+      "declencheur": "merge sur main (docs/marketing/**)",
+      "mecanisme": "pages-deploy.yml regenere et publie l'espace GH",
+      "sortie": "pages publiees sous /marketing/",
+      "etat": "actif"
+    },
+    {
+      "nom": "Generation des prompts video",
+      "declencheur": "build_marketing.py",
+      "mecanisme": "prompts derives des champs du script (hook, beats, cta, notes)",
+      "sortie": "prompts IA en bas de chaque page de script",
+      "etat": "actif"
+    },
+    {
+      "nom": "Suivi de production video",
+      "declencheur": "statuts-tournage.json",
+      "mecanisme": "statut par script + historique horodate",
+      "sortie": "calendrier + CSV de tournage",
+      "etat": "actif"
+    },
+    {
+      "nom": "Capture des essais",
+      "declencheur": "POST /api/v1/trial/signup",
+      "mecanisme": "provisioning self-service + OTP",
+      "sortie": "tenant + essai 14 jours",
+      "etat": "verifie 2026-12-02"
+    }
+  ]
+}
