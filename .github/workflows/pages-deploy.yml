@@ -93,6 +93,10 @@ jobs:
           # Espace « Scripts marketing » (docs/marketing/) : même modèle que le
           # portail de recette — régénéré depuis sa source de vérité
           # (scripts-video.json) puis publié sous /marketing/.
+          # Prompts IA de production : derives des scripts (source de verite),
+          # jamais ecrits a la main. `--check` echoue si un prompt a derive.
+          python3 docs/marketing/generate_ai_prompts.py
+          python3 docs/marketing/generate_ai_prompts.py --check
           python3 docs/marketing/build_marketing.py --out docs/marketing
           mkdir -p _site/marketing
           cp -r docs/marketing/. _site/marketing/
@@ -104,6 +108,10 @@ jobs:
             echo "::error::statuts-tournage.json manquant dans l'artefact /marketing/"; exit 1; }
           test -f _site/marketing/calendrier.html || {
             echo "::error::calendrier.html manquant dans l'artefact /marketing/"; exit 1; }
+          test -f _site/marketing/strategie.html || {
+            echo "::error::strategie.html manquant dans l'artefact /marketing/"; exit 1; }
+          test -f _site/marketing/strategie-distribution.json || {
+            echo "::error::strategie-distribution.json manquant dans l'artefact /marketing/"; exit 1; }
           python3 - <<'PY'
           import json, sys, pathlib
           d = json.load(open('_site/marketing/scripts-video.json'))
@@ -124,6 +132,30 @@ jobs:
           if missing:
               print(f"::error::scripts-video.json : script incomplet (hook/beats/cta) {', '.join(missing)}")
               sys.exit(1)
+          # Prompts IA : chaque script doit porter un prompt complet ET des prompts
+          # cibles (un par tache de production).
+          no_prompt = [s.get('id') for s in scripts if not (s.get('ai_agent_prompt') or '').strip()]
+          if no_prompt:
+              print(f"::error::scripts-video.json : prompt complet manquant pour {', '.join(no_prompt)}")
+              sys.exit(1)
+          no_targeted = [s.get('id') for s in scripts
+                         if not isinstance(s.get('ai_prompts'), list) or not s.get('ai_prompts')]
+          if no_targeted:
+              print(f"::error::scripts-video.json : prompts cibles manquants pour {', '.join(no_targeted)}")
+              sys.exit(1)
+          bad_targeted = [s['id'] for s in scripts
+                          if any(not (p.get('prompt') or '').strip() or not p.get('label')
+                                 for p in s.get('ai_prompts') or [])]
+          if bad_targeted:
+              print(f"::error::scripts-video.json : prompt cible vide (label/prompt) pour {', '.join(bad_targeted)}")
+              sys.exit(1)
+          # Strategie de distribution : structure minimale attendue.
+          strat = json.load(open('_site/marketing/strategie-distribution.json'))
+          if not (strat.get('piliers') and strat.get('canaux') and strat.get('boucle')):
+              print("::error::strategie-distribution.json : 'piliers', 'canaux' ou 'boucle' manquant")
+              sys.exit(1)
+          if not pathlib.Path('_site/marketing/strategie.html').exists():
+              print("::error::strategie.html non publiee"); sys.exit(1)
           # Chaque script doit avoir sa fiche HTML publiée.
           absent = [s['id'] for s in scripts
                     if not pathlib.Path(f"_site/marketing/scripts/{s['id'].lower()}.html").exists()]
@@ -158,7 +190,8 @@ jobs:
               print(f"::error::calendrier : script non planifie {', '.join(unplanned)}"); sys.exit(1)
           print(f"scripts-video.json valide : {len(scripts)} scripts, {len(cats)} categories, "
                 f"{len(scripts)} fiches HTML publiees, {len(vagues)} vagues de tournage, "
-                f"{len(entries)} statuts de production.")
+                f"{len(entries)} statuts de production, "
+                f"{sum(len(s.get('ai_prompts') or []) for s in scripts)} prompts IA cibles.")
           PY
 
       - name: Upload artifact
