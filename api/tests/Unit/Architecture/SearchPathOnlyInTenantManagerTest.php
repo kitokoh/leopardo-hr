@@ -99,7 +99,7 @@ class SearchPathOnlyInTenantManagerTest extends TestCase
             $violations,
             "`SET search_path` hors des fichiers autorises (#10136) :\n - ".implode("\n - ", $violations)
             ."\nUtiliser App\\Support\\SearchPathGuard::run(\$path, fn () => ...) ou "
-            ."TenantManager::withinSearchPath() — jamais un SET brut."
+            .'TenantManager::withinSearchPath() — jamais un SET brut.'
         );
     }
 

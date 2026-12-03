@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Modules\Notification\Infrastructure\Services;
 
 use App\Core\Auth\Domain\Models\Employee;
-use App\Support\SearchPathGuard;
 use App\Support\SchemaName;
+use App\Support\SearchPathGuard;
 use Illuminate\Support\Facades\DB;
 
 /**
