@@ -82,7 +82,25 @@ class PurgeAuditLogsCommand extends Command
                 $deleted = 0;
 
                 if (! $dryRun) {
-                    $deleted = (int) (clone $query)->delete();
+                    // #10135 — purge par LOTS. Un `delete()` unique sur un tenant
+                    // a fort volume prend un long verrou, produit un pic de WAL
+                    // et bloque les ecritures d'audit concurrentes. `chunkById`
+                    // borne chaque transaction a $chunkSize lignes.
+                    $chunkSize = 1000;
+
+                    (clone $query)
+                        ->select('id')
+                        ->chunkById($chunkSize, function ($rows) use (&$deleted): void {
+                            $ids = $rows->pluck('id')->all();
+                            if ($ids === []) {
+                                return;
+                            }
+
+                            $deleted += (int) AuditLog::query()
+                                ->crossTenantForSystemTask('purge retention RGPD par lots (#10135)')
+                                ->whereIn('id', $ids)
+                                ->delete();
+                        });
 
                     // Traçabilité RGPD : journaliser UNIQUEMENT les purges
                     // réelles — un no-op ne crée pas de ligne d'audit parasite
