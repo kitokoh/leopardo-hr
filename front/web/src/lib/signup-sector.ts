@@ -34,6 +34,10 @@ export const SIGNUP_SECTORS = [
   // l'entretien reposerait la question du métier au visiteur qui vient de le
   // déclarer.
   'mobility',
+  // SALON-001 (#10141) — salon de coiffure / institut de beaute : sans cette
+  // valeur, le `?sector=salon` envoye par la vitrine serait rejete ici
+  // (fail-closed) et l'entretien reposerait la question du metier.
+  'salon',
   'other',
 ] as const;
 

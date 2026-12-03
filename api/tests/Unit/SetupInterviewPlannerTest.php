@@ -36,6 +36,36 @@ class SetupInterviewPlannerTest extends TestCase
         $this->assertContains('attendance', $plan['tools']);
     }
 
+    /**
+     * SALON-001 (#10141) — un responsable de salon de coiffure qui se déclare
+     * obtient la verticale `salonmanager`. Sans ce mapping, le secteur était
+     * rejeté par l'allowlist et l'inscrit arrivait dans un espace sans ses
+     * outils métier (prestations, équipe, agenda, clients).
+     */
+    public function test_salon_de_coiffure_active_la_verticale_salonmanager(): void
+    {
+        $plan = $this->planner->plan([
+            'company_type' => 'team',
+            'team_size' => '1-10',
+            'sector' => 'salon',
+            'premises' => 'single',
+            'scheduled_hours' => 'yes',
+        ]);
+
+        $this->assertSame(['salonmanager'], $plan['solutions']);
+    }
+
+    /** Le secteur `salon` est accepté par l'allowlist (jamais rejeté). */
+    public function test_le_secteur_salon_est_dans_l_allowlist(): void
+    {
+        $this->assertContains('salon', SetupInterviewPlanner::QUESTIONS['sector']);
+
+        $sanitized = $this->planner->sanitize(['sector' => 'salon']);
+
+        $this->assertSame('salon', $sanitized['answers']['sector']);
+        $this->assertNotContains('sector', $sanitized['rejected']);
+    }
+
     public function test_solo_ne_recoit_jamais_d_outil_d_equipe_hors_plancher(): void
     {
         $plan = $this->planner->plan([

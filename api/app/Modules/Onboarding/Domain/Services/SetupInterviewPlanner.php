@@ -44,7 +44,12 @@ final class SetupInterviewPlanner
         // l'inscription avec `?sector=`, et un secteur absent de cette liste
         // serait silencieusement ignoré (l'entretien reposerait la question
         // et la verticale ne serait jamais activée).
-        'sector' => ['restaurant', 'fuel_station', 'education', 'commerce', 'services', 'travel', 'association', 'hospitality', 'pharmacy', 'mobility', 'other'],
+        // SALON-001 (#10141) — `salon` rejoint l'allowlist : un responsable de
+        // salon de coiffure / institut de beauté qui se déclare doit obtenir la
+        // verticale `salonmanager` sans intervention plateforme. Sans cette
+        // valeur, le secteur était rejeté (fail-closed) et l'inscrit arrivait
+        // dans un espace sans ses outils métier.
+        'sector' => ['restaurant', 'fuel_station', 'education', 'commerce', 'services', 'travel', 'association', 'hospitality', 'pharmacy', 'mobility', 'salon', 'other'],
         'premises' => ['single', 'multiple', 'mobile', 'none'],
         'priorities' => ['attendance', 'payroll', 'accounting', 'crm', 'cameras', 'showcase'],
         'scheduled_hours' => ['yes', 'no'],
@@ -90,6 +95,10 @@ final class SetupInterviewPlanner
         // serait accepté mais n'activerait RIEN, et le professionnel
         // arriverait dans un espace sans sa verticale.
         'mobility' => 'vtc',
+        // SALON-001 (#10141) — salon de coiffure / institut de beauté :
+        // active la verticale `salonmanager` (prestations, équipe, horaires,
+        // clients, agenda, vitrine publique + réservation en ligne).
+        'salon' => 'salonmanager',
     ];
 
     /**
