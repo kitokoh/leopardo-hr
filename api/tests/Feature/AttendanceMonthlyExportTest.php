@@ -161,6 +161,23 @@ class AttendanceMonthlyExportTest extends TestCase
             // sécurité clé reste : aucun employé du tenant B ne fuit.
             ->assertJsonPath('data.count', 1);
 
-        $this->assertStringNotContainsString((string) $employeeB->id, (string) $response->json('data.content'));
+        // On ne peut PAS chercher l'identifiant nu de l'employé B : « 8 » est
+        // aussi une sous-chaîne de montants comme « 1502.81 » ou de matricules,
+        // donc l'assertion échouait sur un faux positif sans qu'aucune ligne du
+        // tenant B ne fuie. On vérifie la propriété réelle, plus strictement :
+        // le CSV ne contient QUE l'en-tête et la ligne du manager du tenant A.
+        $content = (string) $response->json('data.content');
+        $lines = array_values(array_filter(
+            array_map('trim', explode("\n", $content)),
+            static fn (string $line): bool => $line !== ''
+        ));
+
+        $this->assertCount(2, $lines, 'en-tête + la seule ligne du manager du tenant A');
+        $this->assertStringStartsWith((string) $managerA->id.',', $lines[1]);
+        $this->assertStringNotContainsString(
+            $employeeB->first_name.' '.$employeeB->last_name,
+            $content,
+            'aucune ligne du tenant B ne doit apparaître dans l\'export'
+        );
     }
 }
