@@ -72,20 +72,20 @@
       }
     },
     "personal_account": {
-      "create": "انشاء حساب شخصي",
-      "explanation": "الحساب الشخصي: نظم مستنداتك، ثم انشئ شركة او انضم اليها من مساحتك."
+      "create": "إنشاء حساب شخصي",
+      "explanation": "الحساب الشخصي: نظّم مستنداتك، ثم أنشئ شركة أو انضم إليها من مساحتك."
     },
     "back_tooltip": "رجوع",
     "employee_login_subtitle": "تسجيل دخول الموظف",
     "manager_login_subtitle": "تسجيل دخول المدير / الموارد البشرية",
-    "email_professional_label": "البريد الالكتروني المهني",
-    "email_label": "البريد الالكتروني",
-    "email_required": "البريد الالكتروني مطلوب",
-    "email_invalid": "بريد الكتروني غير صالح",
+    "email_professional_label": "البريد الإلكتروني المهني",
+    "email_label": "البريد الإلكتروني",
+    "email_required": "البريد الإلكتروني مطلوب",
+    "email_invalid": "بريد إلكتروني غير صالح",
     "password_label": "كلمة المرور",
     "password_required": "كلمة المرور مطلوبة",
     "password_too_short": "كلمة المرور قصيرة جدا",
-    "continue_with_google": "الاستمرار مع Google",
+    "continue_with_google": "المتابعة باستخدام Google",
     "activate_invitation": "تفعيل دعوتي",
     "personal_account_link": "حساب شخصي",
     "activate_manager_access": "تفعيل صلاحية المدير",
@@ -104,15 +104,15 @@
     "access_key_label": "كلمة المرور",
     "access_key_required": "كلمة المرور مطلوبة.",
     "connection_error": "خطأ في الاتصال.",
-    "demo_badge_platform": "Plateforme",
-    "demo_panel_hint": "بيئة تجريبية: اختر ملفًا شخصيًا لتسجيل الدخول فورًا. معطّلة في الإنتاج.",
-    "demo_panel_title": "دخول تجريبي — اختر ملفًا شخصيًا",
-    "demo_super_admin_label": "Super administrateur",
-    "disable_two_fa_failed": "فشل تعطيل المصادقة الثنائية.",
+    "demo_badge_platform": "المنصة",
+    "demo_panel_hint": "بيئة تجريبية: اختر ملفًا تعريفيًا لتسجيل الدخول فورًا. معطّل في الإنتاج.",
+    "demo_panel_title": "دخول تجريبي — اختر ملفًا تعريفيًا",
+    "demo_super_admin_label": "مسؤول أعلى",
+    "disable_two_fa_failed": "فشل تعطيل التحقق الثنائي.",
     "hide_password": "إخفاء كلمة المرور",
     "incomplete_response": "استجابة تسجيل الدخول غير مكتملة.",
-    "loading": "Authentification…",
-    "login_error_title": "Connexion impossible",
+    "loading": "جارٍ التحقق…",
+    "login_error_title": "تعذّر تسجيل الدخول",
     "login_placeholder_email": "admin@leopardo-rh.com",
     "login_submit": "تسجيل الدخول",
     "login_subtitle": "سجّل الدخول إلى مساحتك",
@@ -120,10 +120,10 @@
     "profile_update_failed": "فشل تحديث الملف الشخصي.",
     "remember_me": "تذكّرني",
     "show_password": "إظهار كلمة المرور",
-    "two_fa_invalid": "رمز المصادقة الثنائية المُدخل غير صالح.",
-    "two_fa_label": "Code 2FA",
-    "two_fa_required_msg": "مطلوب رمز تحقق.",
-    "two_fa_setup_failed": "فشل إنشاء مفتاح المصادقة الثنائية.",
+    "two_fa_invalid": "رمز التحقق الثنائي المُدخل غير صالح.",
+    "two_fa_label": "رمز التحقق الثنائي",
+    "two_fa_required_msg": "يلزم إدخال رمز تحقق.",
+    "two_fa_setup_failed": "فشل إنشاء سر التحقق الثنائي.",
     "unexpected_error": "حدث خطأ غير متوقع."
   },
   "common": {
@@ -355,7 +355,7 @@
         "today": "اليوم",
         "week": "هذا الأسبوع",
         "month": "هذا الشهر",
-        "never": "لم يسجل الدخول ابدا"
+        "never": "لم يسجل الدخول أبدًا"
       },
       "segment": {
         "label": "الشريحة",
@@ -363,7 +363,7 @@
         "champions": "الأبطال",
         "loyal": "الموالون",
         "potential": "المحتملون",
-        "new": "جديد",
+        "new": "الجدد",
         "atRisk": "معرض للخطر"
       },
       "advanced": {
@@ -399,13 +399,13 @@
       "bulkDone": "تم التحديث"
     },
     "confirm": {
-      "delete": "هل انت متأكد من رغبتك في حذف :name؟",
+      "delete": "هل أنت متأكد من حذف :name؟",
       "title": "حذف هذا المستخدم؟"
     },
     "errors": {
       "name_required": "الاسم الكامل مطلوب.",
       "password_required": "كلمة المرور مطلوبة.",
-      "fix_fields": "يرجى تصحيح الحقول المميزة",
+      "fix_fields": "يرجى تصحيح الحقول المحددة بالأحمر",
       "password_min": "يجب أن تحتوي كلمة المرور على 12 حرفًا على الأقل",
       "search_no_match": "لا توجد صفحة تطابق بحثك",
       "update_failed": "فشل تحديث المستخدم"
@@ -434,19 +434,19 @@
       "save": "تحديث"
     },
     "status": {
-      "active": "Actif",
-      "inactive": "Inactif",
-      "pending": "Attente",
-      "suspended": "Suspendu"
+      "active": "نشط",
+      "inactive": "غير نشط",
+      "pending": "قيد الانتظار",
+      "suspended": "معلّق"
     },
     "table": {
-      "company": "Entreprise",
-      "createdAt": "Inscription",
+      "company": "الشركة",
+      "createdAt": "تاريخ التسجيل",
       "empty": "لا يوجد مستخدمون",
       "emptyHint": "لا يوجد مستخدم يطابق معايير البحث.",
       "loading": "جارٍ تحميل المستخدمين...",
-      "name": "Utilisateur",
-      "status": "Statut",
+      "name": "المستخدم",
+      "status": "الحالة",
       "viewDetails": "عرض التفاصيل"
     }
   },
@@ -477,7 +477,7 @@
     "noPriorityCompanies": "لا توجد شركات ذات أولوية حالياً.",
     "pendingRegistrations": "تسجيلات معلقة",
     "noPendingRequests": "لا توجد طلبات معلقة.",
-    "adoption": "الاعتماد",
+    "adoption": "التبني",
     "checkins30d": "تسجيل الحضور 30 يوم",
     "activeEmployees": "الموظفون النشطون",
     "clientsAtRisk": "عملاء معرضون للخطر",
@@ -500,7 +500,7 @@
     "checkSystemSecurity": "فحص النظام والأمان",
     "openSystem": "فتح النظام",
     "preparePartnerIntegrations": "تحضير تكاملات الشركاء",
-    "openWebhooks": "فتح خطافات الويب",
+    "openWebhooks": "فتح الويب هوكس",
     "loadError": "تعذر تحميل لوحة المنصة.",
     "riskHigh": "مخاطر عالية",
     "riskMedium": "مخاطر متوسطة",
@@ -570,9 +570,9 @@
     "leave_balance_used": "{days} مستخدمة",
     "see_absences": "عرض إجازاتي",
     "leave_balance_unknown": "إجازة",
-    "activeCompanies": "Entreprises actives",
-    "badgeRisks": ":count risques",
-    "badgeTenants": ":count tenants",
+    "activeCompanies": "الشركات النشطة",
+    "badgeRisks": ":count مخاطر",
+    "badgeTenants": ":count مستأجر",
     "badgeToProcess": ":count بحاجة إلى معالجة",
     "cards": {
       "checkSystemDesc": "راقب سلامة واجهة API والإعدادات والسجلات والنسخ الاحتياطية وإشارات الحوادث.",
@@ -582,10 +582,10 @@
       "prepareIntegrationsDesc": "تابع الويب هوكس والتصديرات والتقارير وواجهات API التي يحتاجها المدمجون.",
       "processRequestsDesc": "تابع طلبات التجربة ورتّب العملاء المحتملين وتجنّب تعطّلهم."
     },
-    "criticalAlerts": "Alertes critiques",
+    "criticalAlerts": "تنبيهات حرجة",
     "details": "التفاصيل",
     "pendingRequestsTitle": "طلبات قيد الانتظار",
-    "platformMrr": "MRR Plateforme",
+    "platformMrr": "MRR المنصة",
     "processRequests": "معالجة الطلبات"
   },
   "marketing": {

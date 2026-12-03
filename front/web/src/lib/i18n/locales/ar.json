@@ -72,20 +72,20 @@
       }
     },
     "personal_account": {
-      "create": "انشاء حساب شخصي",
-      "explanation": "الحساب الشخصي: نظم مستنداتك، ثم انشئ شركة او انضم اليها من مساحتك."
+      "create": "إنشاء حساب شخصي",
+      "explanation": "الحساب الشخصي: نظّم مستنداتك، ثم أنشئ شركة أو انضم إليها من مساحتك."
     },
     "back_tooltip": "رجوع",
     "employee_login_subtitle": "تسجيل دخول الموظف",
     "manager_login_subtitle": "تسجيل دخول المدير / الموارد البشرية",
-    "email_professional_label": "البريد الالكتروني المهني",
-    "email_label": "البريد الالكتروني",
-    "email_required": "البريد الالكتروني مطلوب",
-    "email_invalid": "بريد الكتروني غير صالح",
+    "email_professional_label": "البريد الإلكتروني المهني",
+    "email_label": "البريد الإلكتروني",
+    "email_required": "البريد الإلكتروني مطلوب",
+    "email_invalid": "بريد إلكتروني غير صالح",
     "password_label": "كلمة المرور",
     "password_required": "كلمة المرور مطلوبة",
     "password_too_short": "كلمة المرور قصيرة جدا",
-    "continue_with_google": "الاستمرار مع Google",
+    "continue_with_google": "المتابعة باستخدام Google",
     "activate_invitation": "تفعيل دعوتي",
     "personal_account_link": "حساب شخصي",
     "activate_manager_access": "تفعيل صلاحية المدير",
@@ -317,7 +317,7 @@
         "today": "اليوم",
         "week": "هذا الأسبوع",
         "month": "هذا الشهر",
-        "never": "لم يسجل الدخول ابدا"
+        "never": "لم يسجل الدخول أبدًا"
       },
       "segment": {
         "label": "الشريحة",
@@ -325,7 +325,7 @@
         "champions": "الأبطال",
         "loyal": "الموالون",
         "potential": "المحتملون",
-        "new": "جديد",
+        "new": "الجدد",
         "atRisk": "معرض للخطر"
       },
       "advanced": {
@@ -359,12 +359,12 @@
       "bulkDone": "تم التحديث"
     },
     "confirm": {
-      "delete": "هل انت متأكد من رغبتك في حذف :name؟"
+      "delete": "هل أنت متأكد من حذف :name؟"
     },
     "errors": {
       "name_required": "الاسم الكامل مطلوب.",
       "password_required": "كلمة المرور مطلوبة.",
-      "fix_fields": "يرجى تصحيح الحقول المميزة",
+      "fix_fields": "يرجى تصحيح الحقول المحددة بالأحمر",
       "password_min": "يجب أن تحتوي كلمة المرور على 12 حرفًا على الأقل",
       "search_no_match": "لا توجد صفحة تطابق بحثك",
       "update_failed": "فشل تحديث المستخدم"
@@ -419,7 +419,7 @@
     "noPriorityCompanies": "لا توجد شركات ذات أولوية حالياً.",
     "pendingRegistrations": "تسجيلات معلقة",
     "noPendingRequests": "لا توجد طلبات معلقة.",
-    "adoption": "الاعتماد",
+    "adoption": "التبني",
     "checkins30d": "تسجيل الحضور 30 يوم",
     "activeEmployees": "الموظفون النشطون",
     "clientsAtRisk": "عملاء معرضون للخطر",
@@ -442,7 +442,7 @@
     "checkSystemSecurity": "فحص النظام والأمان",
     "openSystem": "فتح النظام",
     "preparePartnerIntegrations": "تحضير تكاملات الشركاء",
-    "openWebhooks": "فتح خطافات الويب",
+    "openWebhooks": "فتح الويب هوكس",
     "loadError": "تعذر تحميل لوحة المنصة.",
     "riskHigh": "مخاطر عالية",
     "riskMedium": "مخاطر متوسطة",

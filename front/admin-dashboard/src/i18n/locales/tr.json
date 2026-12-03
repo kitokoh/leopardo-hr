@@ -64,55 +64,55 @@
   },
   "auth": {
     "login": {
-      "title": "Giris yap"
+      "title": "Giriş yap"
     },
     "employee": {
       "invitation": {
-        "access": "Calisan erisimi (davet)"
+        "access": "Çalışan erişimi (davet)"
       }
     },
     "personal_account": {
-      "create": "Kisisel hesap olustur",
-      "explanation": "Kisisel hesap: belgelerinizi duzenleyin, sonra alaninizdan bir sirket olusturun veya katilin."
+      "create": "Kişisel hesap oluştur",
+      "explanation": "Kişisel hesap: belgelerinizi düzenleyin, sonra alanınızdan bir şirket oluşturun veya katılın."
     },
     "back_tooltip": "Geri",
-    "employee_login_subtitle": "Calisan girisi",
-    "manager_login_subtitle": "Yonetici / IK girisi",
-    "email_professional_label": "Is e-postasi",
+    "employee_login_subtitle": "Çalışan girişi",
+    "manager_login_subtitle": "Yönetici / İK girişi",
+    "email_professional_label": "İş e-postası",
     "email_label": "E-posta",
     "email_required": "E-posta zorunlu",
-    "email_invalid": "Gecersiz e-posta",
-    "password_label": "Sifre",
-    "password_required": "Sifre zorunlu",
-    "password_too_short": "Sifre cok kisa",
+    "email_invalid": "Geçersiz e-posta",
+    "password_label": "Şifre",
+    "password_required": "Şifre zorunlu",
+    "password_too_short": "Şifre çok kısa",
     "continue_with_google": "Google ile devam et",
-    "activate_invitation": "Davetimi etkinlestir",
-    "personal_account_link": "Kisisel hesap",
-    "activate_manager_access": "Yonetici erisimimi etkinlestir",
-    "try_demo_account": "Demo hesabini dene",
-    "two_factor_required": "2FA kodu gereklidir.",
+    "activate_invitation": "Davetimi etkinleştir",
+    "personal_account_link": "Kişisel hesap",
+    "activate_manager_access": "Yönetici erişimimi etkinleştir",
+    "try_demo_account": "Demo hesabını dene",
+    "two_factor_required": "İki adımlı doğrulama kodu gerekli.",
     "demo": {
-      "access": "Demo erisimi",
-      "unavailable": "Demo erisimi gecici olarak kullanilamiyor (API'ye ulasilamiyor)."
+      "access": "Demo erişimi",
+      "unavailable": "Demo erişimi geçici olarak kullanılamıyor (API'ye ulaşılamıyor)."
     },
     "toggle": {
       "password": {
-        "visibility": "Sifreyi goster veya gizle"
+        "visibility": "Şifreyi göster veya gizle"
       }
     },
     "platform_admin_only": "Erişim yalnızca platform yöneticilerine açıktır.",
     "access_key_label": "Şifre",
     "access_key_required": "Şifre gerekli.",
     "connection_error": "Bağlantı hatası.",
-    "demo_badge_platform": "Plateforme",
+    "demo_badge_platform": "Platform",
     "demo_panel_hint": "Demo ortamı: hemen giriş yapmak için bir profil seçin. Üretimde devre dışı.",
     "demo_panel_title": "Demo erişimi — profil seçin",
-    "demo_super_admin_label": "Super administrateur",
+    "demo_super_admin_label": "Süper yönetici",
     "disable_two_fa_failed": "İki adımlı doğrulama devre dışı bırakılamadı.",
     "hide_password": "Şifreyi gizle",
     "incomplete_response": "Giriş yanıtı eksik.",
-    "loading": "Authentification…",
-    "login_error_title": "Connexion impossible",
+    "loading": "Kimlik doğrulama…",
+    "login_error_title": "Giriş yapılamadı",
     "login_placeholder_email": "admin@leopardo-rh.com",
     "login_submit": "Giriş yap",
     "login_subtitle": "Alanınıza giriş yapın",
@@ -120,8 +120,8 @@
     "profile_update_failed": "Profil güncellenemedi.",
     "remember_me": "Beni hatırla",
     "show_password": "Şifreyi göster",
-    "two_fa_invalid": "Girilen iki adımlı doğrulama kodu geçersiz.",
-    "two_fa_label": "Code 2FA",
+    "two_fa_invalid": "Girilen doğrulama kodu geçersiz.",
+    "two_fa_label": "Doğrulama kodu",
     "two_fa_required_msg": "Doğrulama kodu gerekli.",
     "two_fa_setup_failed": "İki adımlı doğrulama anahtarı oluşturulamadı.",
     "unexpected_error": "Beklenmeyen bir hata oluştu."
@@ -308,94 +308,94 @@
   },
   "users": {
     "page": {
-      "title": "Kullanici Yonetimi",
-      "summary": ":count kullanici - :active aktif - :newToday bugun yeni"
+      "title": "Kullanıcı Yönetimi",
+      "summary": ":count kullanıcı - :active aktif - :newToday bugün yeni"
     },
     "actions": {
-      "bulk": "Islemler (:count)",
-      "export": "Disa Aktar",
+      "bulk": "İşlemler (:count)",
+      "export": "Dışa Aktar",
       "new": "Yeni"
     },
     "filters": {
       "search": {
         "label": "Ara",
-        "placeholder": "Ad, e-posta, sirket..."
+        "placeholder": "Ad, e-posta, şirket..."
       },
       "status": {
         "label": "Durum",
-        "all": "Tum durumlar",
+        "all": "Tüm durumlar",
         "active": "Aktif",
         "inactive": "Pasif",
-        "suspended": "Askiya alindi",
+        "suspended": "Askıya alındı",
         "pending": "Beklemede"
       },
       "role": {
         "label": "Rol",
-        "all": "Tum roller",
-        "admin": "Yonetici",
-        "manager": "Mudur",
-        "employee": "Calisan",
-        "hr": "IK"
+        "all": "Tüm roller",
+        "admin": "Yönetici",
+        "manager": "Müdür",
+        "employee": "Çalışan",
+        "hr": "İK"
       },
       "company": {
-        "label": "Sirket",
-        "all": "Tum sirketler"
+        "label": "Şirket",
+        "all": "Tüm şirketler"
       },
       "registrationDate": {
-        "label": "Kayit tarihi",
-        "all": "Tum tarihler",
-        "today": "Bugun",
+        "label": "Kayıt tarihi",
+        "all": "Tüm tarihler",
+        "today": "Bugün",
         "week": "Bu hafta",
         "month": "Bu ay",
-        "quarter": "Bu ceyrek"
+        "quarter": "Bu çeyrek"
       },
       "lastLogin": {
-        "label": "Son giris",
-        "all": "Tumu",
-        "today": "Bugun",
+        "label": "Son giriş",
+        "all": "Tümü",
+        "today": "Bugün",
         "week": "Bu hafta",
         "month": "Bu ay",
-        "never": "Hic giris yapmadi"
+        "never": "Hiç giriş yapmadı"
       },
       "segment": {
         "label": "Segment",
-        "all": "Tum segmentler",
-        "champions": "Sadikler",
-        "loyal": "Bagli",
+        "all": "Tüm segmentler",
+        "champions": "Şampiyonlar",
+        "loyal": "Sadıklar",
         "potential": "Potansiyel",
         "new": "Yeni",
-        "atRisk": "Risk altinda"
+        "atRisk": "Risk altında"
       },
       "advanced": {
-        "show": "Gelismis filtreleri goster",
-        "hide": "Gelismis filtreleri gizle"
+        "show": "Gelişmiş filtreleri göster",
+        "hide": "Gelişmiş filtreleri gizle"
       }
     },
     "bulkPanel": {
-      "selectedCount": ":count secildi",
-      "activate": "Etkinlestir",
-      "deactivate": "Devre disi birak",
-      "suspend": "Askiya al",
-      "export": "Disa Aktar",
-      "cancel": "Vazgec",
+      "selectedCount": ":count seçili",
+      "activate": "Etkinleştir",
+      "deactivate": "Devre dışı bırak",
+      "suspend": "Askıya al",
+      "export": "Dışa Aktar",
+      "cancel": "Vazgeç",
       "deactivateConfirmBody": "Bu işlem seçili :count kullanıcıyı devre dışı bırakacak. Hesapları yeniden etkinleştirilene kadar giriş yapamayacaklar.",
       "deactivateConfirmTitle": "Seçili kullanıcılar devre dışı bırakılsın mı?"
     },
     "toast": {
-      "loadError": "Kullanicilar yuklenirken hata olustu",
-      "bulkActivated": ":count kullanici etkinlestirildi",
-      "bulkDeactivated": ":count kullanici devre disi birakildi",
-      "bulkSuspended": ":count kullanici askiya alindi",
-      "bulkError": "Toplu islem basarisiz oldu",
-      "deleted": "Kullanici silindi",
-      "deleteError": "Kullanici silinirken hata olustu",
-      "impersonating": ":name olarak giris yapiliyor",
-      "created": "Kullanici basariyla olusturuldu",
-      "updated": "Kullanici guncellendi",
-      "exportInProgress": "Disa aktarim yapiliyor...",
-      "exportDone": "Disa aktarim tamamlandi",
-      "exportError": "Disa aktarim basarisiz oldu",
-      "selectionExportDone": "Secim disa aktarimi tamamlandi",
+      "loadError": "Kullanıcılar yüklenirken hata oluştu",
+      "bulkActivated": ":count kullanıcı etkinleştirildi",
+      "bulkDeactivated": ":count kullanıcı devre dışı bırakıldı",
+      "bulkSuspended": ":count kullanıcı askıya alındı",
+      "bulkError": "Toplu işlem başarısız oldu",
+      "deleted": "Kullanıcı silindi",
+      "deleteError": "Kullanıcı silinirken hata oluştu",
+      "impersonating": ":name olarak giriş yapılıyor",
+      "created": "Kullanıcı başarıyla oluşturuldu",
+      "updated": "Kullanıcı güncellendi",
+      "exportInProgress": "Dışa aktarım yapılıyor...",
+      "exportDone": "Dışa aktarım tamamlandı",
+      "exportError": "Dışa aktarım başarısız oldu",
+      "selectionExportDone": "Seçilenlerin dışa aktarımı tamamlandı",
       "bulkDone": "Güncelleme tamamlandı"
     },
     "confirm": {
@@ -406,7 +406,7 @@
       "name_required": "Ad soyad gereklidir.",
       "password_required": "Şifre gereklidir.",
       "fix_fields": "Lütfen kırmızı alanları düzeltin",
-      "password_min": "Parola en az 12 karakter olmalıdır",
+      "password_min": "Şifre en az 12 karakter olmalıdır",
       "search_no_match": "Aramanızla eşleşen sayfa yok",
       "update_failed": "Kullanıcı güncellenemedi"
     },
@@ -434,19 +434,19 @@
       "save": "Güncelle"
     },
     "status": {
-      "active": "Actif",
-      "inactive": "Inactif",
-      "pending": "Attente",
-      "suspended": "Suspendu"
+      "active": "Aktif",
+      "inactive": "Pasif",
+      "pending": "Beklemede",
+      "suspended": "Askıya alındı"
     },
     "table": {
-      "company": "Entreprise",
-      "createdAt": "Inscription",
+      "company": "Şirket",
+      "createdAt": "Kayıt tarihi",
       "empty": "Kullanıcı yok",
       "emptyHint": "Arama ölçütleriyle eşleşen kullanıcı yok.",
       "loading": "Kullanıcılar yükleniyor...",
-      "name": "Utilisateur",
-      "status": "Statut",
+      "name": "Kullanıcı",
+      "status": "Durum",
       "viewDetails": "Ayrıntıları görüntüle"
     }
   },
@@ -468,43 +468,43 @@
     "presence_today_title": "Bugünkü yoklama",
     "presence_today_summary": "Bugün {active} aktif çalışandan {present} giriş yaptı",
     "presence_today_empty": "Katılım verisi mevcut değil.",
-    "portfolioPriorities": "Portfoy oncelikleri",
-    "client": "Musteri",
-    "health": "Saglik",
+    "portfolioPriorities": "Portföy öncelikleri",
+    "client": "Müşteri",
+    "health": "Sağlık",
     "risk": "Risk",
-    "actions": "Islemler",
-    "seeAll": "Tumunu gor",
-    "noPriorityCompanies": "Su anda oncelikli sirket yok.",
-    "pendingRegistrations": "Bekleyen kayitlar",
+    "actions": "İşlemler",
+    "seeAll": "Tümünü gör",
+    "noPriorityCompanies": "Şu anda öncelikli şirket yok.",
+    "pendingRegistrations": "Bekleyen kayıtlar",
     "noPendingRequests": "Bekleyen talep yok.",
     "adoption": "Benimseme",
-    "checkins30d": "30 gunluk yoklama",
+    "checkins30d": "30 günlük yoklama",
     "activeEmployees": "Aktif çalışanlar",
-    "clientsAtRisk": "Risk altindaki musteriler",
+    "clientsAtRisk": "Risk altındaki müşteriler",
     "revenue": "Gelir",
-    "collected30d": "30 gunluk tahsilat",
-    "overdue": "Gecikmis",
+    "collected30d": "30 günlük tahsilat",
+    "overdue": "Gecikmiş",
     "activeSubscriptions": "Aktif abonelikler",
-    "shortcuts": "Kisayollar",
-    "clientPortfolio": "Musteri portfoyu",
+    "shortcuts": "Kısayollar",
+    "clientPortfolio": "Müşteri portföyü",
     "subscriptions": "Abonelikler",
-    "clientRequests": "Musteri talepleri",
-    "createActivateClient": "Musteri olustur veya etkinlestir",
-    "openClientPortfolio": "Musteri portfoyunu ac",
-    "processIncomingRequests": "Gelen talepleri isle",
-    "viewClientRequests": "Musteri taleplerini gor",
-    "monitorAtRiskClients": "Risk altindaki musterileri izle",
-    "analyzePriorities": "Oncelikleri analiz et",
-    "manageSubscriptionsRevenue": "Abonelikleri ve geliri yonet",
-    "openSubscriptions": "Abonelikleri ac",
-    "checkSystemSecurity": "Sistemi ve guvenligi kontrol et",
-    "openSystem": "Sistemi ac",
-    "preparePartnerIntegrations": "Ortak entegrasyonlari hazirla",
-    "openWebhooks": "Webhook'lari ac",
-    "loadError": "Platform kokpiti yuklenemedi.",
-    "riskHigh": "Yuksek risk",
+    "clientRequests": "Müşteri talepleri",
+    "createActivateClient": "Müşteri oluştur veya etkinleştir",
+    "openClientPortfolio": "Müşteri portföyünü aç",
+    "processIncomingRequests": "Gelen talepleri işle",
+    "viewClientRequests": "Müşteri taleplerini gör",
+    "monitorAtRiskClients": "Risk altındaki müşterileri izle",
+    "analyzePriorities": "Öncelikleri analiz et",
+    "manageSubscriptionsRevenue": "Abonelikleri ve geliri yönet",
+    "openSubscriptions": "Abonelikleri aç",
+    "checkSystemSecurity": "Sistemi ve güvenliği kontrol et",
+    "openSystem": "Sistemi aç",
+    "preparePartnerIntegrations": "Partner entegrasyonlarını hazırla",
+    "openWebhooks": "Webhook'ları aç",
+    "loadError": "Platform kokpiti yüklenemedi.",
+    "riskHigh": "Yüksek risk",
     "riskMedium": "Orta risk",
-    "riskLow": "Dusuk risk",
+    "riskLow": "Düşük risk",
     "notProvided": "Belirtilmedi",
     "pending_absences": "Bekleyen izinler",
     "departments": "Departmanlar",
@@ -570,9 +570,9 @@
     "leave_balance_used": "{days} kullanıldı",
     "see_absences": "İzinlerimi gör",
     "leave_balance_unknown": "İzin",
-    "activeCompanies": "Entreprises actives",
-    "badgeRisks": ":count risques",
-    "badgeTenants": ":count tenants",
+    "activeCompanies": "Aktif şirketler",
+    "badgeRisks": ":count risk",
+    "badgeTenants": ":count kiracı",
     "badgeToProcess": ":count işlenecek",
     "cards": {
       "checkSystemDesc": "API sağlığını, yapılandırmayı, günlükleri, yedekleri ve olay sinyallerini izleyin.",
@@ -582,10 +582,10 @@
       "prepareIntegrationsDesc": "Entegratörlerin ihtiyaç duyduğu webhook'ları, dışa aktarımları, raporları ve API yüzeylerini izleyin.",
       "processRequestsDesc": "Deneme taleplerini izleyin, potansiyel müşterileri önceliklendirin ve tıkananları önleyin."
     },
-    "criticalAlerts": "Alertes critiques",
+    "criticalAlerts": "Kritik uyarılar",
     "details": "Ayrıntılar",
     "pendingRequestsTitle": "Bekleyen talepler",
-    "platformMrr": "MRR Plateforme",
+    "platformMrr": "Platform MRR",
     "processRequests": "Talepleri işle"
   },
   "marketing": {
