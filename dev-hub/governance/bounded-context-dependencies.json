@@ -1,11 +1,11 @@
 {
   "_meta": {
     "title": "Bounded Context Dependency Matrix — Leopardo HR",
-    "description": "Dépendances inter-contextes autorisées (MAT-002, issue #5860). Politique : deny-by-default — toute arête cross-BC absente de cette matrice fait échouer la CI. Baseline v2 : graphe réel de main (audit 2026-09-05 — +24 arêtes : BC 15/16/17/22/24/25/26 et dette Employee Core/Auth→modules, #5584).",
+    "description": "Dépendances inter-contextes autorisées (MAT-002, issue #5860). Politique : deny-by-default — toute arête cross-BC absente de cette matrice fait échouer la CI. Baseline v2 : graphe réel de main (audit 2026-09-05 — +24 arêtes : BC 15/16/17/22/24/25/26 et dette Employee Core/Auth→modules, #5584). v3 (2026-12-03) : +3 aretes BC-43 SALON -> BC-01/BC-02/BC-03 (SALON-001, #10125).",
     "policy": "deny-by-default",
     "registry": "dev-hub/governance/bounded-context-registry.json",
     "guard": "dev-hub/tools/check-bounded-context-dependencies.sh",
-    "updated": "2026-12-01"
+    "updated": "2026-12-03"
   },
   "edges": [
     {
@@ -954,6 +954,24 @@
       "to": "BC-03",
       "baseline": false,
       "note": "SALON → IDENTITY — les 6 policies du module (SalonService/Staff/Client/Appointment/OpeningHour/PublicProfile) s'appuient sur l'Employé comme acteur RBAC (rôle manager, rattachement salon_staff.employee_id) pour autoriser la gestion du salon et restreindre un collaborateur à son propre agenda. Aucune donnée d'identité n'est exposée : la policy ne lit que le rôle et l'identifiant. Arête identique à BC-40 → BC-03."
+    },
+    {
+      "from": "BC-43",
+      "to": "BC-03",
+      "baseline": false,
+      "note": "SALON -> IDENTITY — les 7 policies du module (SalonServicePolicy, SalonOpeningHourPolicy, SalonAppointmentPolicy, SalonStaffPolicy, SalonClientPolicy, SalonPublicProfilePolicy) et SalonAccess s'appuient sur l'Employe comme acteur RBAC (hasManagerRole / perimetre collaborateurs) pour autoriser la gestion du salon. Aucune donnee d'identite n'est exposee : la policy ne lit que le role et le rattachement ; le collaborateur peut rester un simple nom de l'equipe, sans compte employe. Arete identique a BC-42 -> BC-03 et BC-36 -> BC-03."
+    },
+    {
+      "from": "BC-43",
+      "to": "BC-02",
+      "baseline": false,
+      "note": "SALON -> TENANT — le module est tenant-scoped (BelongsToCompany) et son gate (ChecksSalonSolution) lit le feature flag `salon` de la company courante. La vitrine publique opt-in lit la seule Company du tenant demande (nom, slug, ville) via SalonDiscoverableProvider pour servir la page de reservation, sans exposer d'autre donnee tenant. Le manifest est enregistre au catalogue des solutions. Arete identique a BC-42 -> BC-02."
+    },
+    {
+      "from": "BC-43",
+      "to": "BC-01",
+      "baseline": false,
+      "note": "SALON -> PLATFORM — le trait ChecksSalonSolution interroge FeatureFlag pour savoir si la verticale salon est activee sur le tenant avant d'ouvrir les routes de gestion et la vitrine publique. Lecture seule d'un drapeau, aucune donnee metier. Arete identique a BC-42 -> BC-01 (feature flag du module PRODUCTION)."
     }
   ]
 }
