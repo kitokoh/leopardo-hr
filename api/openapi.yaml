@@ -84256,6 +84256,675 @@ paths:
           description: Aucune pointeuse enregistree avec ce numero de serie
         '422':
           $ref: '#/components/responses/Validation422'
+  /salon-manager/dashboard:
+    get:
+      operationId: api_get_salon_manager_dashboard
+      tags: [SalonManager]
+      summary: Suivi de l activite du salon
+      description: |
+        Tenant-scoped : le `company_id` est resolu depuis le token, jamais depuis la requete. Un identifiant appartenant a un autre tenant repond 404 (jamais 403, pour ne pas divulguer son existence). Toutes les routes sont soumises au feature flag `salonmanager` (fail-closed) : solution inactive -> 403 SALON_SOLUTION_INACTIVE.
+      security:
+      - BearerAuth: []
+      responses:
+        '200':
+          description: OK
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+  /salon-manager/services:
+    get:
+      operationId: api_get_salon_manager_services
+      tags: [SalonManager]
+      summary: Lister les prestations
+      description: |
+        Tenant-scoped : le `company_id` est resolu depuis le token, jamais depuis la requete. Un identifiant appartenant a un autre tenant repond 404 (jamais 403, pour ne pas divulguer son existence). Toutes les routes sont soumises au feature flag `salonmanager` (fail-closed) : solution inactive -> 403 SALON_SOLUTION_INACTIVE.
+      security:
+      - BearerAuth: []
+      responses:
+        '200':
+          description: OK
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+    post:
+      operationId: api_post_salon_manager_services
+      tags: [SalonManager]
+      summary: Creer une prestation
+      description: |
+        Tenant-scoped : le `company_id` est resolu depuis le token, jamais depuis la requete. Un identifiant appartenant a un autre tenant repond 404 (jamais 403, pour ne pas divulguer son existence). Toutes les routes sont soumises au feature flag `salonmanager` (fail-closed) : solution inactive -> 403 SALON_SOLUTION_INACTIVE.
+      security:
+      - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SalonServiceInput'
+      responses:
+        '201':
+          description: Cree
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '422':
+          $ref: '#/components/responses/Error422'
+  /salon-manager/services/{service}:
+    get:
+      operationId: api_get_salon_manager_services_service
+      tags: [SalonManager]
+      summary: Detail d une prestation
+      description: |
+        Tenant-scoped : le `company_id` est resolu depuis le token, jamais depuis la requete. Un identifiant appartenant a un autre tenant repond 404 (jamais 403, pour ne pas divulguer son existence). Toutes les routes sont soumises au feature flag `salonmanager` (fail-closed) : solution inactive -> 403 SALON_SOLUTION_INACTIVE.
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: service
+        in: path
+        required: true
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: OK
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '422':
+          $ref: '#/components/responses/Error422'
+    put:
+      operationId: api_put_salon_manager_services_service
+      tags: [SalonManager]
+      summary: Modifier une prestation
+      description: |
+        Tenant-scoped : le `company_id` est resolu depuis le token, jamais depuis la requete. Un identifiant appartenant a un autre tenant repond 404 (jamais 403, pour ne pas divulguer son existence). Toutes les routes sont soumises au feature flag `salonmanager` (fail-closed) : solution inactive -> 403 SALON_SOLUTION_INACTIVE.
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: service
+        in: path
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SalonServiceInput'
+      responses:
+        '200':
+          description: OK
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '422':
+          $ref: '#/components/responses/Error422'
+    delete:
+      operationId: api_delete_salon_manager_services_service
+      tags: [SalonManager]
+      summary: Supprimer une prestation
+      description: |
+        Tenant-scoped : le `company_id` est resolu depuis le token, jamais depuis la requete. Un identifiant appartenant a un autre tenant repond 404 (jamais 403, pour ne pas divulguer son existence). Toutes les routes sont soumises au feature flag `salonmanager` (fail-closed) : solution inactive -> 403 SALON_SOLUTION_INACTIVE.
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: service
+        in: path
+        required: true
+        schema:
+          type: integer
+      responses:
+        '204':
+          description: Sans contenu
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '422':
+          $ref: '#/components/responses/Error422'
+  /salon-manager/staff:
+    get:
+      operationId: api_get_salon_manager_staff
+      tags: [SalonManager]
+      summary: Lister l equipe
+      description: |
+        Tenant-scoped : le `company_id` est resolu depuis le token, jamais depuis la requete. Un identifiant appartenant a un autre tenant repond 404 (jamais 403, pour ne pas divulguer son existence). Toutes les routes sont soumises au feature flag `salonmanager` (fail-closed) : solution inactive -> 403 SALON_SOLUTION_INACTIVE.
+      security:
+      - BearerAuth: []
+      responses:
+        '200':
+          description: OK
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+    post:
+      operationId: api_post_salon_manager_staff
+      tags: [SalonManager]
+      summary: Ajouter un collaborateur
+      description: |
+        Tenant-scoped : le `company_id` est resolu depuis le token, jamais depuis la requete. Un identifiant appartenant a un autre tenant repond 404 (jamais 403, pour ne pas divulguer son existence). Toutes les routes sont soumises au feature flag `salonmanager` (fail-closed) : solution inactive -> 403 SALON_SOLUTION_INACTIVE.
+      security:
+      - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SalonStaffInput'
+      responses:
+        '201':
+          description: Cree
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '422':
+          $ref: '#/components/responses/Error422'
+  /salon-manager/staff/{staff}:
+    get:
+      operationId: api_get_salon_manager_staff_staff
+      tags: [SalonManager]
+      summary: Detail d un collaborateur
+      description: |
+        Tenant-scoped : le `company_id` est resolu depuis le token, jamais depuis la requete. Un identifiant appartenant a un autre tenant repond 404 (jamais 403, pour ne pas divulguer son existence). Toutes les routes sont soumises au feature flag `salonmanager` (fail-closed) : solution inactive -> 403 SALON_SOLUTION_INACTIVE.
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: staff
+        in: path
+        required: true
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: OK
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '422':
+          $ref: '#/components/responses/Error422'
+    put:
+      operationId: api_put_salon_manager_staff_staff
+      tags: [SalonManager]
+      summary: Modifier un collaborateur
+      description: |
+        Tenant-scoped : le `company_id` est resolu depuis le token, jamais depuis la requete. Un identifiant appartenant a un autre tenant repond 404 (jamais 403, pour ne pas divulguer son existence). Toutes les routes sont soumises au feature flag `salonmanager` (fail-closed) : solution inactive -> 403 SALON_SOLUTION_INACTIVE.
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: staff
+        in: path
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SalonStaffInput'
+      responses:
+        '200':
+          description: OK
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '422':
+          $ref: '#/components/responses/Error422'
+    delete:
+      operationId: api_delete_salon_manager_staff_staff
+      tags: [SalonManager]
+      summary: Retirer un collaborateur
+      description: |
+        Tenant-scoped : le `company_id` est resolu depuis le token, jamais depuis la requete. Un identifiant appartenant a un autre tenant repond 404 (jamais 403, pour ne pas divulguer son existence). Toutes les routes sont soumises au feature flag `salonmanager` (fail-closed) : solution inactive -> 403 SALON_SOLUTION_INACTIVE.
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: staff
+        in: path
+        required: true
+        schema:
+          type: integer
+      responses:
+        '204':
+          description: Sans contenu
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '422':
+          $ref: '#/components/responses/Error422'
+  /salon-manager/opening-hours:
+    get:
+      operationId: api_get_salon_manager_opening_hours
+      tags: [SalonManager]
+      summary: Lister les horaires du salon
+      description: |
+        Tenant-scoped : le `company_id` est resolu depuis le token, jamais depuis la requete. Un identifiant appartenant a un autre tenant repond 404 (jamais 403, pour ne pas divulguer son existence). Toutes les routes sont soumises au feature flag `salonmanager` (fail-closed) : solution inactive -> 403 SALON_SOLUTION_INACTIVE.
+      security:
+      - BearerAuth: []
+      responses:
+        '200':
+          description: OK
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+    post:
+      operationId: api_post_salon_manager_opening_hours
+      tags: [SalonManager]
+      summary: Ajouter un creneau d ouverture
+      description: |
+        Tenant-scoped : le `company_id` est resolu depuis le token, jamais depuis la requete. Un identifiant appartenant a un autre tenant repond 404 (jamais 403, pour ne pas divulguer son existence). Toutes les routes sont soumises au feature flag `salonmanager` (fail-closed) : solution inactive -> 403 SALON_SOLUTION_INACTIVE.
+      security:
+      - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SalonOpeningHourInput'
+      responses:
+        '201':
+          description: Cree
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '422':
+          $ref: '#/components/responses/Error422'
+  /salon-manager/opening-hours/{hour}:
+    delete:
+      operationId: api_delete_salon_manager_opening_hours_hour
+      tags: [SalonManager]
+      summary: Supprimer un creneau d ouverture
+      description: |
+        Tenant-scoped : le `company_id` est resolu depuis le token, jamais depuis la requete. Un identifiant appartenant a un autre tenant repond 404 (jamais 403, pour ne pas divulguer son existence). Toutes les routes sont soumises au feature flag `salonmanager` (fail-closed) : solution inactive -> 403 SALON_SOLUTION_INACTIVE.
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: hour
+        in: path
+        required: true
+        schema:
+          type: integer
+      responses:
+        '204':
+          description: Sans contenu
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '422':
+          $ref: '#/components/responses/Error422'
+  /salon-manager/clients:
+    get:
+      operationId: api_get_salon_manager_clients
+      tags: [SalonManager]
+      summary: Lister les clients du salon
+      description: |
+        Tenant-scoped : le `company_id` est resolu depuis le token, jamais depuis la requete. Un identifiant appartenant a un autre tenant repond 404 (jamais 403, pour ne pas divulguer son existence). Toutes les routes sont soumises au feature flag `salonmanager` (fail-closed) : solution inactive -> 403 SALON_SOLUTION_INACTIVE.
+      security:
+      - BearerAuth: []
+      responses:
+        '200':
+          description: OK
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+    post:
+      operationId: api_post_salon_manager_clients
+      tags: [SalonManager]
+      summary: Creer une fiche client
+      description: |
+        Tenant-scoped : le `company_id` est resolu depuis le token, jamais depuis la requete. Un identifiant appartenant a un autre tenant repond 404 (jamais 403, pour ne pas divulguer son existence). Toutes les routes sont soumises au feature flag `salonmanager` (fail-closed) : solution inactive -> 403 SALON_SOLUTION_INACTIVE.
+      security:
+      - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SalonClientInput'
+      responses:
+        '201':
+          description: Cree
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '422':
+          $ref: '#/components/responses/Error422'
+  /salon-manager/clients/{client}:
+    get:
+      operationId: api_get_salon_manager_clients_client
+      tags: [SalonManager]
+      summary: Detail d une fiche client
+      description: |
+        Tenant-scoped : le `company_id` est resolu depuis le token, jamais depuis la requete. Un identifiant appartenant a un autre tenant repond 404 (jamais 403, pour ne pas divulguer son existence). Toutes les routes sont soumises au feature flag `salonmanager` (fail-closed) : solution inactive -> 403 SALON_SOLUTION_INACTIVE.
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: client
+        in: path
+        required: true
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: OK
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '422':
+          $ref: '#/components/responses/Error422'
+    put:
+      operationId: api_put_salon_manager_clients_client
+      tags: [SalonManager]
+      summary: Modifier une fiche client
+      description: |
+        Tenant-scoped : le `company_id` est resolu depuis le token, jamais depuis la requete. Un identifiant appartenant a un autre tenant repond 404 (jamais 403, pour ne pas divulguer son existence). Toutes les routes sont soumises au feature flag `salonmanager` (fail-closed) : solution inactive -> 403 SALON_SOLUTION_INACTIVE.
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: client
+        in: path
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SalonClientInput'
+      responses:
+        '200':
+          description: OK
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '422':
+          $ref: '#/components/responses/Error422'
+    delete:
+      operationId: api_delete_salon_manager_clients_client
+      tags: [SalonManager]
+      summary: Archiver une fiche client (jamais de suppression physique d une donnee personnelle)
+      description: |
+        Tenant-scoped : le `company_id` est resolu depuis le token, jamais depuis la requete. Un identifiant appartenant a un autre tenant repond 404 (jamais 403, pour ne pas divulguer son existence). Toutes les routes sont soumises au feature flag `salonmanager` (fail-closed) : solution inactive -> 403 SALON_SOLUTION_INACTIVE.
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: client
+        in: path
+        required: true
+        schema:
+          type: integer
+      responses:
+        '204':
+          description: Sans contenu
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '422':
+          $ref: '#/components/responses/Error422'
+  /salon-manager/appointments:
+    get:
+      operationId: api_get_salon_manager_appointments
+      tags: [SalonManager]
+      summary: Lister les rendez-vous
+      description: |
+        Tenant-scoped : le `company_id` est resolu depuis le token, jamais depuis la requete. Un identifiant appartenant a un autre tenant repond 404 (jamais 403, pour ne pas divulguer son existence). Toutes les routes sont soumises au feature flag `salonmanager` (fail-closed) : solution inactive -> 403 SALON_SOLUTION_INACTIVE.
+      security:
+      - BearerAuth: []
+      responses:
+        '200':
+          description: OK
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+    post:
+      operationId: api_post_salon_manager_appointments
+      tags: [SalonManager]
+      summary: Creer un rendez-vous
+      description: |
+        Tenant-scoped : le `company_id` est resolu depuis le token, jamais depuis la requete. Un identifiant appartenant a un autre tenant repond 404 (jamais 403, pour ne pas divulguer son existence). Toutes les routes sont soumises au feature flag `salonmanager` (fail-closed) : solution inactive -> 403 SALON_SOLUTION_INACTIVE.
+      security:
+      - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SalonAppointmentInput'
+      responses:
+        '201':
+          description: Cree
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '422':
+          $ref: '#/components/responses/Error422'
+  /salon-manager/appointments/availability:
+    get:
+      operationId: api_get_salon_manager_appointments_availability
+      tags: [SalonManager]
+      summary: Creneaux disponibles
+      description: |
+        Tenant-scoped : le `company_id` est resolu depuis le token, jamais depuis la requete. Un identifiant appartenant a un autre tenant repond 404 (jamais 403, pour ne pas divulguer son existence). Toutes les routes sont soumises au feature flag `salonmanager` (fail-closed) : solution inactive -> 403 SALON_SOLUTION_INACTIVE.
+      security:
+      - BearerAuth: []
+      responses:
+        '200':
+          description: OK
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '422':
+          $ref: '#/components/responses/Error422'
+  /salon-manager/appointments/{appointment}:
+    get:
+      operationId: api_get_salon_manager_appointments_appointment
+      tags: [SalonManager]
+      summary: Detail d un rendez-vous
+      description: |
+        Tenant-scoped : le `company_id` est resolu depuis le token, jamais depuis la requete. Un identifiant appartenant a un autre tenant repond 404 (jamais 403, pour ne pas divulguer son existence). Toutes les routes sont soumises au feature flag `salonmanager` (fail-closed) : solution inactive -> 403 SALON_SOLUTION_INACTIVE.
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: appointment
+        in: path
+        required: true
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: OK
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '422':
+          $ref: '#/components/responses/Error422'
+  /salon-manager/appointments/{appointment}/status:
+    patch:
+      operationId: api_patch_salon_manager_appointments_appointment_status
+      tags: [SalonManager]
+      summary: Changer le statut d un rendez-vous
+      description: |
+        Tenant-scoped : le `company_id` est resolu depuis le token, jamais depuis la requete. Un identifiant appartenant a un autre tenant repond 404 (jamais 403, pour ne pas divulguer son existence). Toutes les routes sont soumises au feature flag `salonmanager` (fail-closed) : solution inactive -> 403 SALON_SOLUTION_INACTIVE.
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: appointment
+        in: path
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SalonAppointmentStatusInput'
+      responses:
+        '200':
+          description: OK
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '422':
+          $ref: '#/components/responses/Error422'
+  /salon-manager/public-profile:
+    get:
+      operationId: api_get_salon_manager_public_profile
+      tags: [SalonManager]
+      summary: Lire la configuration de la vitrine publique
+      description: |
+        Tenant-scoped : le `company_id` est resolu depuis le token, jamais depuis la requete. Un identifiant appartenant a un autre tenant repond 404 (jamais 403, pour ne pas divulguer son existence). Toutes les routes sont soumises au feature flag `salonmanager` (fail-closed) : solution inactive -> 403 SALON_SOLUTION_INACTIVE.
+      security:
+      - BearerAuth: []
+      responses:
+        '200':
+          description: OK
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+    put:
+      operationId: api_put_salon_manager_public_profile
+      tags: [SalonManager]
+      summary: Configurer la vitrine publique (opt-in)
+      description: |
+        Tenant-scoped : le `company_id` est resolu depuis le token, jamais depuis la requete. Un identifiant appartenant a un autre tenant repond 404 (jamais 403, pour ne pas divulguer son existence). Toutes les routes sont soumises au feature flag `salonmanager` (fail-closed) : solution inactive -> 403 SALON_SOLUTION_INACTIVE.
+      security:
+      - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SalonPublicProfileInput'
+      responses:
+        '200':
+          description: OK
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '422':
+          $ref: '#/components/responses/Error422'
+  /public/salons/{slug}:
+    get:
+      operationId: api_get_public_salons_slug
+      tags: [SalonPublic]
+      summary: Vitrine publique d un salon
+      description: |
+        Surface publique, sans authentification ni middleware tenant : le tenant est resolu par slug dans le controleur, fail-closed 404 (salon non publie, incomplet, societe suspendue ou feature absente -> meme reponse, aucune enumeration possible). Limite de debit `shop-public`.
+      parameters:
+      - name: slug
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+        '404':
+          $ref: '#/components/responses/Error404'
+        '429':
+          description: Limite de debit atteinte
+  /public/salons/{slug}/availability:
+    get:
+      operationId: api_get_public_salons_slug_availability
+      tags: [SalonPublic]
+      summary: Creneaux reservables en ligne
+      description: |
+        Surface publique, sans authentification ni middleware tenant : le tenant est resolu par slug dans le controleur, fail-closed 404 (salon non publie, incomplet, societe suspendue ou feature absente -> meme reponse, aucune enumeration possible). Limite de debit `shop-public`.
+      parameters:
+      - name: slug
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+        '404':
+          $ref: '#/components/responses/Error404'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '429':
+          description: Limite de debit atteinte
+  /public/salons/{slug}/bookings:
+    post:
+      operationId: api_post_public_salons_slug_bookings
+      tags: [SalonPublic]
+      summary: Reserver en ligne sans compte
+      description: |
+        Surface publique, sans authentification ni middleware tenant : le tenant est resolu par slug dans le controleur, fail-closed 404 (salon non publie, incomplet, societe suspendue ou feature absente -> meme reponse, aucune enumeration possible). Limite de debit `shop-public`.
+      parameters:
+      - name: slug
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SalonPublicBookingInput'
+      responses:
+        '201':
+          description: Cree
+        '404':
+          $ref: '#/components/responses/Error404'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '429':
+          description: Limite de debit atteinte
+
 components:
   securitySchemes:
     BearerAuth:
@@ -84522,6 +85191,78 @@ components:
           schema:
             $ref: '#/components/schemas/ValidationErrorResponse'
   schemas:
+    SalonServiceInput:
+      type: object
+      required: [name, duration_minutes, price_minor]
+      properties:
+        name: {type: string, maxLength: 120}
+        description: {type: string, nullable: true}
+        duration_minutes: {type: integer, minimum: 5, maximum: 600}
+        buffer_minutes: {type: integer, minimum: 0, maximum: 120}
+        price_minor: {type: integer, minimum: 0}
+        currency: {type: string, maxLength: 3}
+        is_active: {type: boolean}
+    SalonStaffInput:
+      type: object
+      required: [name]
+      properties:
+        name: {type: string, maxLength: 120}
+        role: {type: string, enum: [manager, assistant, stylist]}
+        employee_id: {type: integer, nullable: true}
+        is_active: {type: boolean}
+    SalonOpeningHourInput:
+      type: object
+      required: [weekday, opens_at, closes_at]
+      properties:
+        weekday: {type: integer, minimum: 0, maximum: 6}
+        opens_at: {type: string, example: '09:00'}
+        closes_at: {type: string, example: '19:00'}
+        staff_id: {type: integer, nullable: true}
+    SalonClientInput:
+      type: object
+      required: [first_name, last_name]
+      properties:
+        first_name: {type: string, maxLength: 120}
+        last_name: {type: string, maxLength: 120}
+        email: {type: string, format: email, nullable: true}
+        phone: {type: string, maxLength: 32, nullable: true}
+        notes: {type: string, nullable: true}
+    SalonAppointmentInput:
+      type: object
+      required: [client_id, service_id, starts_at]
+      properties:
+        client_id: {type: integer}
+        service_id: {type: integer}
+        staff_id: {type: integer, nullable: true}
+        starts_at: {type: string, format: date-time}
+        notes: {type: string, nullable: true}
+    SalonAppointmentStatusInput:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          enum: [requested, confirmed, checked_in, completed, cancelled, no_show]
+        reason: {type: string, nullable: true}
+    SalonPublicProfileInput:
+      type: object
+      required: [is_published]
+      properties:
+        is_published: {type: boolean}
+        headline: {type: string, nullable: true}
+        description: {type: string, nullable: true}
+        allow_online_booking: {type: boolean}
+    SalonPublicBookingInput:
+      type: object
+      required: [service_id, starts_at, first_name, last_name, phone]
+      properties:
+        service_id: {type: integer}
+        staff_id: {type: integer, nullable: true}
+        starts_at: {type: string, format: date-time}
+        first_name: {type: string, maxLength: 120}
+        last_name: {type: string, maxLength: 120}
+        phone: {type: string, maxLength: 32}
+        email: {type: string, format: email, nullable: true}
     TradeCounterpartyRole:
       type: string
       description: >-

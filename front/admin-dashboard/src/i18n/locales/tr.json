@@ -5811,12 +5811,12 @@
     "travel.carriers.name": "Ad",
     "travel.carriers.phone": "Telefon",
     "travel.carriers.type": "Tür",
-    "travel.catalog.addRoom": "Ajouter une chambre",
+    "travel.catalog.addRoom": "Oda ekle",
     "travel.catalog.capacity": "Kapasite",
     "travel.catalog.classification": "Sınıflandırma",
     "travel.catalog.end": "Bitiş",
     "travel.catalog.hotelName": "Ad",
-    "travel.catalog.hotelRoomsTitle": "Chambres de l’hôtel",
+    "travel.catalog.hotelRoomsTitle": "Otel odaları",
     "travel.catalog.images": "Görseller",
     "travel.catalog.noImages": "Görsel yok",
     "travel.catalog.priceDay": "Fiyat / gün",
@@ -5859,7 +5859,7 @@
     "travel.common.city": "Şehir",
     "travel.common.close": "Kapat",
     "travel.common.confirmDeleteBody": "Bu işlem geri alınamaz. «{name}» gerçekten silinsin mi?",
-    "travel.common.confirmDeleteTitle": "Supprimer cet élément ?",
+    "travel.common.confirmDeleteTitle": "Bu öğe silinsin mi?",
     "travel.common.create": "Oluştur",
     "travel.common.createdAt": "Oluşturulma",
     "travel.common.delete": "Sil",
@@ -5969,7 +5969,7 @@
     "travel.tickets.download": "PDF",
     "travel.tickets.revoke": "Geçersiz kıl",
     "travel.tickets.revokeBody": "Bilet {number} geçersiz kılınsın mı? PDF geçersiz olacak ve bilet iptal durumuna geçecek.",
-    "travel.tickets.revokeTitle": "Révoquer le billet",
+    "travel.tickets.revokeTitle": "Bileti iptal et",
     "travel.tickets.subtitle": "Görüntüleme, PDF indirme ve geçersiz kılma.",
     "travel.tickets.title": "Biletler",
     "travel.tripStatus.cancelled": "İptal",
@@ -6675,20 +6675,6 @@
       "revoked": "İptal edildi",
       "expired": "Süresi doldu"
     },
-    "travel.seats.summary.free": "boş koltuk / toplam",
-    "travel.seats.summary.selected": "seçili",
-    "travel.seats.legend.title": "Koltuk durumları",
-    "travel.seats.map.label": "Araç koltuk planı",
-    "travel.seats.state.free": "Boş",
-    "travel.seats.state.selected": "Seçili",
-    "travel.seats.state.held": "Rezervasyon sürüyor",
-    "travel.seats.state.reserved": "Rezerve",
-    "travel.seats.state.pendingPayment": "Ödeme bekliyor",
-    "travel.seats.state.sold": "Satıldı",
-    "travel.seats.state.blocked": "Bloke",
-    "travel.seats.state.unavailable": "Kullanılamaz",
-    "travel.seats.state.aisle": "Koridor",
-    "travel.seats.state.seat": "Koltuk",
     "carrierTypes": {
       "boat": "Bateau",
       "bus": "Bus",
@@ -6855,7 +6841,21 @@
     "vehicles": {
       "registration": "Immatriculation",
       "seats": "Places"
-    }
+    },
+    "travel.seats.summary.free": "boş koltuk / toplam",
+    "travel.seats.summary.selected": "seçili",
+    "travel.seats.legend.title": "Koltuk durumları",
+    "travel.seats.map.label": "Araç koltuk planı",
+    "travel.seats.state.free": "Boş",
+    "travel.seats.state.selected": "Seçili",
+    "travel.seats.state.held": "Rezervasyon sürüyor",
+    "travel.seats.state.reserved": "Rezerve",
+    "travel.seats.state.pendingPayment": "Ödeme bekliyor",
+    "travel.seats.state.sold": "Satıldı",
+    "travel.seats.state.blocked": "Bloke",
+    "travel.seats.state.unavailable": "Kullanılamaz",
+    "travel.seats.state.aisle": "Koridor",
+    "travel.seats.state.seat": "Koltuk"
   },
   "travelPortal": {
     "title": "Yolcu portalı",
@@ -11403,8 +11403,6 @@
       "title": "İş ilanı kaynakları"
     }
   },
-  "travel.seats.state.absent": "Koltuk yok",
-  "travel.seats.layoutNotice": "Koltuk düzeni değiştirildiğinde rezervasyonu olan yolcular taşınmaz: koltukları değişmez. Bir çakışmayı çözmek için araç değiştirme prosedürünü kullanın.",
   "salon": {
     "section": {
       "title": "SalonManager",

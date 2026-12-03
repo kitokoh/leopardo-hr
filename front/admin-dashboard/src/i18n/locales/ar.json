@@ -6675,20 +6675,6 @@
       "revoked": "ملغى",
       "expired": "منتهي الصلاحية"
     },
-    "travel.seats.summary.free": "مقعد/مقاعد متاحة من",
-    "travel.seats.summary.selected": "محدد",
-    "travel.seats.legend.title": "حالات المقاعد",
-    "travel.seats.map.label": "مخطط مقاعد المركبة",
-    "travel.seats.state.free": "متاح",
-    "travel.seats.state.selected": "محدد",
-    "travel.seats.state.held": "حجز قيد المعالجة",
-    "travel.seats.state.reserved": "محجوز",
-    "travel.seats.state.pendingPayment": "في انتظار الدفع",
-    "travel.seats.state.sold": "مباع",
-    "travel.seats.state.blocked": "محظور",
-    "travel.seats.state.unavailable": "غير متاح",
-    "travel.seats.state.aisle": "الممر",
-    "travel.seats.state.seat": "مقعد",
     "carrierTypes": {
       "boat": "Bateau",
       "bus": "Bus",
@@ -6855,7 +6841,21 @@
     "vehicles": {
       "registration": "Immatriculation",
       "seats": "Places"
-    }
+    },
+    "travel.seats.summary.free": "مقعد/مقاعد متاحة من",
+    "travel.seats.summary.selected": "محدد",
+    "travel.seats.legend.title": "حالات المقاعد",
+    "travel.seats.map.label": "مخطط مقاعد المركبة",
+    "travel.seats.state.free": "متاح",
+    "travel.seats.state.selected": "محدد",
+    "travel.seats.state.held": "حجز قيد المعالجة",
+    "travel.seats.state.reserved": "محجوز",
+    "travel.seats.state.pendingPayment": "في انتظار الدفع",
+    "travel.seats.state.sold": "مباع",
+    "travel.seats.state.blocked": "محظور",
+    "travel.seats.state.unavailable": "غير متاح",
+    "travel.seats.state.aisle": "الممر",
+    "travel.seats.state.seat": "مقعد"
   },
   "travelPortal": {
     "title": "بوابة المسافر",
@@ -11403,11 +11403,9 @@
       "title": "مصادر عروض العمل"
     }
   },
-  "travel.seats.state.absent": "مقعد غير موجود",
-  "travel.seats.layoutNotice": "تغيير تخطيط المقاعد لا ينقل الركاب الذين لديهم حجوزات: تبقى مقاعدهم كما هي. استخدم إجراء استبدال المركبة لحل أي تعارض.",
   "salon": {
     "section": {
-      "title": "SalonManager",
+      "title": "إدارة الصالون",
       "subtitle": "صالون حلاقة ومعهد تجميل: الخدمات، المواعيد، العملاء، الفريق."
     },
     "common": {

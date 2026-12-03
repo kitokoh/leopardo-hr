@@ -6675,20 +6675,6 @@
       "revoked": "Revoked",
       "expired": "Expired"
     },
-    "travel.seats.summary.free": "seat(s) free out of",
-    "travel.seats.summary.selected": "selected",
-    "travel.seats.legend.title": "Seat states",
-    "travel.seats.map.label": "Vehicle seat map",
-    "travel.seats.state.free": "Free",
-    "travel.seats.state.selected": "Selected",
-    "travel.seats.state.held": "Booking in progress",
-    "travel.seats.state.reserved": "Reserved",
-    "travel.seats.state.pendingPayment": "Payment pending",
-    "travel.seats.state.sold": "Sold",
-    "travel.seats.state.blocked": "Blocked",
-    "travel.seats.state.unavailable": "Unavailable",
-    "travel.seats.state.aisle": "Aisle",
-    "travel.seats.state.seat": "Seat",
     "carrierTypes": {
       "boat": "Bateau",
       "bus": "Bus",
@@ -6855,7 +6841,21 @@
     "vehicles": {
       "registration": "Immatriculation",
       "seats": "Places"
-    }
+    },
+    "travel.seats.summary.free": "seat(s) free out of",
+    "travel.seats.summary.selected": "selected",
+    "travel.seats.legend.title": "Seat states",
+    "travel.seats.map.label": "Vehicle seat map",
+    "travel.seats.state.free": "Free",
+    "travel.seats.state.selected": "Selected",
+    "travel.seats.state.held": "Booking in progress",
+    "travel.seats.state.reserved": "Reserved",
+    "travel.seats.state.pendingPayment": "Payment pending",
+    "travel.seats.state.sold": "Sold",
+    "travel.seats.state.blocked": "Blocked",
+    "travel.seats.state.unavailable": "Unavailable",
+    "travel.seats.state.aisle": "Aisle",
+    "travel.seats.state.seat": "Seat"
   },
   "travelPortal": {
     "title": "Traveler portal",
@@ -11403,8 +11403,6 @@
       "title": "Job offer sources"
     }
   },
-  "travel.seats.state.absent": "Seat absent",
-  "travel.seats.layoutNotice": "Changing the seat layout does not move already-booked passengers: their seats stay unchanged. Use the vehicle replacement procedure to resolve a conflict.",
   "salon": {
     "section": {
       "title": "SalonManager",
