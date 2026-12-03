@@ -4,8 +4,9 @@ import { normalizeLocale } from '@/lib/i18n';
 import {
   HOSPITALITY_SURFACE,
   PropertyDirectorySurface,
+  buildSurfacePageMetadata,
   loadPropertyDirectoryView,
-  surfaceUrl,
+  localizeSurfaceIdentity,
 } from '@/modules/public-surfaces';
 
 /**
@@ -31,23 +32,13 @@ export async function generateMetadata({ searchParams }: StayPageProps): Promise
   const { lang } = await searchParams;
   const locale = normalizeLocale(lang ?? '');
 
-  return {
-    title: HOSPITALITY_SURFACE.displayName,
-    description: HOSPITALITY_SURFACE.tagline,
-    alternates: { canonical: surfaceUrl(HOSPITALITY_SURFACE) },
-    robots: { index: true, follow: true },
-    openGraph: {
-      title: HOSPITALITY_SURFACE.displayName,
-      description: HOSPITALITY_SURFACE.tagline,
-      type: 'website',
-      locale,
-    },
-  };
+  return buildSurfacePageMetadata(HOSPITALITY_SURFACE, { locale });
 }
 
 export default async function StayPage({ searchParams }: StayPageProps) {
   const params = await searchParams;
   const locale = normalizeLocale(params.lang ?? '');
+  const identity = localizeSurfaceIdentity(HOSPITALITY_SURFACE, locale);
 
   const result = await loadPropertyDirectoryView({
     q: (params.q ?? '').slice(0, 120) || undefined,
@@ -58,7 +49,7 @@ export default async function StayPage({ searchParams }: StayPageProps) {
 
   return (
     <PropertyDirectorySurface
-      identity={HOSPITALITY_SURFACE}
+      identity={identity}
       result={result}
       locale={locale}
       searchParams={{ q: params.q, city: params.city }}

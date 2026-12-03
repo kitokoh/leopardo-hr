@@ -4,8 +4,9 @@ import { normalizeLocale } from '@/lib/i18n';
 import {
   MOBILITY_SURFACE,
   MobilitySurface,
+  buildSurfacePageMetadata,
   loadMobilitySurface,
-  surfaceUrl,
+  localizeSurfaceIdentity,
 } from '@/modules/public-surfaces';
 
 /**
@@ -42,23 +43,13 @@ export async function generateMetadata({ searchParams }: OperateursPageProps): P
   const { lang } = await searchParams;
   const locale = normalizeLocale(lang ?? '');
 
-  return {
-    title: MOBILITY_SURFACE.displayName,
-    description: MOBILITY_SURFACE.tagline,
-    alternates: { canonical: surfaceUrl(MOBILITY_SURFACE) },
-    robots: { index: true, follow: true },
-    openGraph: {
-      title: MOBILITY_SURFACE.displayName,
-      description: MOBILITY_SURFACE.tagline,
-      type: 'website',
-      locale,
-    },
-  };
+  return buildSurfacePageMetadata(MOBILITY_SURFACE, { locale });
 }
 
 export default async function OperateursPage({ searchParams }: OperateursPageProps) {
   const { q, city, page, lang } = await searchParams;
   const locale = normalizeLocale(lang ?? '');
+  const identity = localizeSurfaceIdentity(MOBILITY_SURFACE, locale);
 
   const result = await loadMobilitySurface({
     q,
@@ -68,7 +59,7 @@ export default async function OperateursPage({ searchParams }: OperateursPagePro
 
   return (
     <MobilitySurface
-      identity={MOBILITY_SURFACE}
+      identity={identity}
       result={result}
       locale={locale}
       searchParams={{ q, city }}

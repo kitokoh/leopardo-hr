@@ -1,8 +1,12 @@
 import type { Metadata } from 'next';
 
 import { normalizeLocale } from '@/lib/i18n';
-import { TRAVEL_SURFACE, TravelSurface, loadTravelSurface,
-  surfaceUrl,
+import {
+  TRAVEL_SURFACE,
+  TravelSurface,
+  buildSurfacePageMetadata,
+  loadTravelSurface,
+  localizeSurfaceIdentity,
 } from '@/modules/public-surfaces';
 
 /**
@@ -33,22 +37,13 @@ export async function generateMetadata({ searchParams }: TravelPageProps): Promi
   const { lang } = await searchParams;
   const locale = normalizeLocale(lang ?? '');
 
-  return {
-    title: TRAVEL_SURFACE.displayName,
-    description: TRAVEL_SURFACE.tagline,
-    alternates: { canonical: surfaceUrl(TRAVEL_SURFACE) },
-    robots: { index: true, follow: true },
-    openGraph: {
-      title: TRAVEL_SURFACE.displayName,
-      description: TRAVEL_SURFACE.tagline,
-      type: 'website',
-    },
-  };
+  return buildSurfacePageMetadata(TRAVEL_SURFACE, { locale });
 }
 
 export default async function TravelPage({ searchParams }: TravelPageProps) {
   const params = await searchParams;
   const locale = normalizeLocale(params.lang ?? '');
+  const identity = localizeSurfaceIdentity(TRAVEL_SURFACE, locale);
 
   const result = await loadTravelSurface({
     origin: (params.origin ?? '').slice(0, 120) || undefined,
@@ -59,7 +54,7 @@ export default async function TravelPage({ searchParams }: TravelPageProps) {
 
   return (
     <TravelSurface
-      identity={TRAVEL_SURFACE}
+      identity={identity}
       cards={result.cards}
       failed={result.failed}
       locale={locale}

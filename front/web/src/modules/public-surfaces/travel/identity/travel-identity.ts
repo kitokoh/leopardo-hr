@@ -13,10 +13,16 @@ const copy = getVerticalCopy('travel', 'fr');
 export const TRAVEL_SURFACE: SurfaceIdentity = {
   vertical: 'travel',
   displayName: copy.displayName,
+  shortName: copy.shortName,
   tagline: copy.tagline,
   canonicalDomain: 'billets.leopardo.app',
   basePath: '/billets',
+  allowedPrefixes: ['/billets', '/travel/contact'],
   discoveryType: 'travel',
+  iconPath: '/surfaces/travel/icon.svg',
+  ogImagePath: '/og/surfaces/travel.png',
+  typographyStyle: 'geometric',
+  schemaType: 'TravelAgency',
   palette: buildPalette({
     primary: '#6D28D9',
     accent: '#06B6D4',

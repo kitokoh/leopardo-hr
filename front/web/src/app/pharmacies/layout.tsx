@@ -1,4 +1,8 @@
-import PublicPortalLayout from '@/modules/public-surfaces/portal/components/PublicPortalLayout';
+import {
+  PHARMACY_SURFACE,
+  PublicPortalLayout,
+  resolveSurfaceLayoutMetadata,
+} from '@/modules/public-surfaces';
 
 /**
  * Chrome du portail public pour la vitrine `/pharmacies` (#9592).
@@ -7,4 +11,8 @@ import PublicPortalLayout from '@/modules/public-surfaces/portal/components/Publ
  * recherche n'aurait aucun lien de retour vers le portail ni vers les autres
  * verticales (impasse de navigation). Même choix que `/boutiques` et `/stay`.
  */
+export function generateMetadata() {
+  return resolveSurfaceLayoutMetadata(PHARMACY_SURFACE);
+}
+
 export default PublicPortalLayout;

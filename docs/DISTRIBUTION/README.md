@@ -31,7 +31,8 @@ incohérences (une action `publié` sans URL, une date sans statut, un brief ré
 
 | Chemin | Rôle |
 |---|---|
-| `PLAN_DISTRIBUTION.md` | objectifs, verticales cibles, séquencement des vagues |
+| `PLAN_DISTRIBUTION.md` | objectifs, verticales cibles, séquencement des vagues (B2B entreprise) |
+| `PLAN_DISTRIBUTION_VITRINES_GRAND_PUBLIC.md` | stratégie de distribution double-face des **8 vitrines grand public** (`*.leopardo.app`) et des 9 apps mobiles publiques — inclut en annexe les 9 scripts vidéo `SURF-00` à `SURF-08` |
 | `SUIVI.md` | **registre d'état unique** — toutes catégories, colonnes fait / à faire / publié |
 | `VIDEOS/` | briefs vidéo générés par catégorie × objet × cible de publication |
 | `VIDEOS/INDEX.md` | index des briefs avec leur état |

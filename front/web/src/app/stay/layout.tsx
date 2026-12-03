@@ -1,4 +1,8 @@
-import PublicPortalLayout from '@/modules/public-surfaces/portal/components/PublicPortalLayout';
+import {
+  HOSPITALITY_SURFACE,
+  PublicPortalLayout,
+  resolveSurfaceLayoutMetadata,
+} from '@/modules/public-surfaces';
 
 /**
  * Chrome du portail public pour l'annuaire `/stay`.
@@ -7,4 +11,8 @@ import PublicPortalLayout from '@/modules/public-surfaces/portal/components/Publ
  * de recherche n'avait aucun lien de retour vers le portail ni vers les autres
  * verticales (impasse de navigation).
  */
+export function generateMetadata() {
+  return resolveSurfaceLayoutMetadata(HOSPITALITY_SURFACE);
+}
+
 export default PublicPortalLayout;

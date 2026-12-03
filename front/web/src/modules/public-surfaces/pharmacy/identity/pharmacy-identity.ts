@@ -13,10 +13,16 @@ const copy = getVerticalCopy('pharmacy', 'fr');
 export const PHARMACY_SURFACE: SurfaceIdentity = {
   vertical: 'pharmacy',
   displayName: copy.displayName,
+  shortName: copy.shortName,
   tagline: copy.tagline,
   canonicalDomain: 'pharmacies.leopardo.app',
   basePath: '/pharmacies',
+  allowedPrefixes: ['/pharmacies'],
   discoveryType: 'pharmacy',
+  iconPath: '/surfaces/pharmacy/icon.svg',
+  ogImagePath: '/og/surfaces/pharmacy.png',
+  typographyStyle: 'modern',
+  schemaType: 'Pharmacy',
   palette: buildPalette({
     primary: '#047857',
     accent: '#22C55E',

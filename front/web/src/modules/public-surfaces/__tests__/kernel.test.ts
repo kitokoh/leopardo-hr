@@ -5,6 +5,7 @@ import {
   buildPalette,
   contrastRatio,
   createSurfaceRegistry,
+  evaluateSurfaceHostRequest,
   meetsContrast,
   pickReadableOn,
   requireSurface,
@@ -18,10 +19,16 @@ function identity(overrides: Partial<SurfaceIdentity> = {}): SurfaceIdentity {
   return {
     vertical: 'restaurant',
     displayName: 'Leopardo Restaurants',
+    shortName: 'Restaurants',
     tagline: 'Trouvez votre table, réservez en deux gestes.',
     canonicalDomain: 'restaurants.leopardo.app',
     basePath: '/restaurants',
+    allowedPrefixes: ['/restaurants', '/shop', '/order'],
     discoveryType: 'restaurant',
+    iconPath: '/surfaces/restaurant/icon.svg',
+    ogImagePath: '/og/surfaces/restaurant.png',
+    typographyStyle: 'editorial',
+    schemaType: 'FoodEstablishment',
     palette: buildPalette({
       primary: '#C2410C',
       accent: '#F59E0B',
@@ -167,5 +174,79 @@ describe('vocabulaire', () => {
       'vtc',
       'careers',
     ]);
+  });
+
+  it('rejette un domaine canonique ou un préfixe dupliqué dans le registre', () => {
+    const a = identity({
+      vertical: 'restaurant',
+      canonicalDomain: 'tables.exemple.tld',
+      basePath: '/restaurants',
+      allowedPrefixes: ['/restaurants'],
+    });
+    const dupDomain = identity({
+      vertical: 'retail',
+      displayName: 'Marché',
+      shortName: 'Marché',
+      canonicalDomain: 'tables.exemple.tld',
+      basePath: '/boutiques',
+      allowedPrefixes: ['/boutiques'],
+      iconPath: '/surfaces/retail/icon.svg',
+      ogImagePath: '/og/surfaces/retail.png',
+    });
+
+    expect(() => createSurfaceRegistry([a, dupDomain])).toThrow(/Domaine canonique dupliqué/i);
+
+    const dupPrefix = identity({
+      vertical: 'retail',
+      displayName: 'Marché',
+      shortName: 'Marché',
+      canonicalDomain: 'marche.exemple.tld',
+      basePath: '/boutiques',
+      allowedPrefixes: ['/boutiques', '/restaurants'],
+      iconPath: '/surfaces/retail/icon.svg',
+      ogImagePath: '/og/surfaces/retail.png',
+    });
+
+    expect(() => createSurfaceRegistry([a, dupPrefix])).toThrow(/allowedPrefixes|préfixe/i);
+  });
+
+  it('évalue correctement les décisions d’hôte dédié', () => {
+    const a = identity({
+      vertical: 'restaurant',
+      canonicalDomain: 'tables.exemple.tld',
+      basePath: '/restaurants',
+      allowedPrefixes: ['/restaurants', '/shop'],
+    });
+    const b = identity({
+      vertical: 'retail',
+      displayName: 'Marché',
+      shortName: 'Marché',
+      canonicalDomain: 'marche.exemple.tld',
+      basePath: '/boutiques',
+      allowedPrefixes: ['/boutiques', '/panier'],
+      iconPath: '/surfaces/retail/icon.svg',
+      ogImagePath: '/og/surfaces/retail.png',
+    });
+    const registry = createSurfaceRegistry([a, b]);
+
+    expect(evaluateSurfaceHostRequest(a, '/', registry)).toEqual({
+      kind: 'rewrite',
+      pathname: '/restaurants',
+    });
+    expect(evaluateSurfaceHostRequest(a, '/shop/chez-nous', registry)).toEqual({
+      kind: 'allow',
+    });
+    expect(evaluateSurfaceHostRequest(a, '/panier', registry)).toEqual({
+      kind: 'deny',
+      reason: 'other-vertical',
+    });
+    expect(evaluateSurfaceHostRequest(a, '/business', registry)).toEqual({
+      kind: 'deny',
+      reason: 'non-vertical',
+    });
+    expect(evaluateSurfaceHostRequest(a, '/dashboard', registry, ['/dashboard'])).toEqual({
+      kind: 'deny',
+      reason: 'protected',
+    });
   });
 });

@@ -14,10 +14,16 @@ const copy = getVerticalCopy('trade', 'fr');
 export const TRADE_SURFACE: SurfaceIdentity = {
   vertical: 'trade',
   displayName: copy.displayName,
+  shortName: copy.shortName,
   tagline: copy.tagline,
   canonicalDomain: 'entreprises.leopardo.app',
   basePath: '/entreprises',
+  allowedPrefixes: ['/entreprises'],
   discoveryType: 'trade_company',
+  iconPath: '/surfaces/trade/icon.svg',
+  ogImagePath: '/og/surfaces/trade.png',
+  typographyStyle: 'modern',
+  schemaType: 'Organization',
   palette: buildPalette({
     primary: '#1E3A8A',
     accent: '#3B82F6',

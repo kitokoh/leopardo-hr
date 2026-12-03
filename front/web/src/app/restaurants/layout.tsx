@@ -1,4 +1,8 @@
-import PublicPortalLayout from '@/modules/public-surfaces/portal/components/PublicPortalLayout';
+import {
+  PublicPortalLayout,
+  RESTAURANT_SURFACE,
+  resolveSurfaceLayoutMetadata,
+} from '@/modules/public-surfaces';
 
 /**
  * Chrome du portail public pour l'annuaire `/restaurants`.
@@ -7,4 +11,8 @@ import PublicPortalLayout from '@/modules/public-surfaces/portal/components/Publ
  * visiteur venu de `/decouvrir` ne pouvait pas changer de verticale ni revenir
  * au portail autrement qu'avec le bouton « précédent » du navigateur.
  */
+export function generateMetadata() {
+  return resolveSurfaceLayoutMetadata(RESTAURANT_SURFACE);
+}
+
 export default PublicPortalLayout;

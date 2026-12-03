@@ -1,0 +1,54 @@
+# ADR 0039 — Cloisonnement strict des domaines vitrines & trajectoire de scission du dashboard pro
+
+## Statut
+
+**Proposee** — 2026-12-02 (socle de cloisonnement par hôte appliqué ; extraction physique différée)
+
+**Complète** : ADR-0034 (`public-surfaces` norme du front grand public) et ADR-0035 (règle de couche et identités mobiles).
+
+---
+
+## Contexte
+
+`front/web` héberge actuellement dans une seule application Next.js :
+1. Les **8 vitrines grand public** (`modules/public-surfaces`), avec routage par domaine canonique (`*.leopardo.app`) ;
+2. Le **portail grand public** (`/`, `/decouvrir`) ;
+3. La **vitrine commerciale SaaS B2B** (`/business/*`, `modules/vitrine`) ;
+4. L'**espace entreprise authentifié** (`(dashboard)/*` : RH, paie, comptabilité, santé, CRM, POS, etc.).
+
+Bien que `public-surfaces-deploy.yml` déploie déjà 1 projet Vercel par verticale, tous utilisent `rootDirectory: front/web`. Sans cloisonnement strict côté proxy ni séparation physique à terme :
+- une requête hors périmètre sur `restaurants.leopardo.app/dashboard` pouvait être réécrite en `/restaurants/dashboard` (traitée comme un slug) ou déclencher une redirection vers `/auth/login` ;
+- sur l'origine partagée, pages publiques et espace authentifié partagent le même bundle, le même layout racine et la même origine navigateur ;
+- un bug TypeScript/Next dans `(dashboard)` bloque le build des vitrines publiques.
+
+---
+
+## Décisions
+
+### 1. Cloisonnement immédiat fail-closed par hôte (livrable immédiat)
+
+`evaluateSurfaceHostRequest()` dans `front/web/src/modules/public-surfaces/kernel/application/resolve-surface-by-host.ts` et `src/proxy.ts` imposent une frontière stricte dès qu'un host correspond à une vitrine verticale (`resolveVerticalByHost !== null`) :
+- Seules sont servies : `/`, les routes de `identity.allowedPrefixes`, les pages légales partagées (`/privacy`, `/terms`, `/mentions-legales`), les endpoints métadonnées (`robots.txt`, `sitemap.xml`, `manifest.webmanifest`) et les slugs propres à la verticale.
+- Toute route de `PROTECTED_PREFIXES`, `/auth/*`, `/admin/*`, `/business/*`, `/signup`, `/decouvrir`, `/vitrine`, `/kiosk`, `/guardian-portal` ou d'une **autre** verticale reçoit un **`404` strict** (`x-robots-tag: noindex, nofollow`), **sans jamais** évaluer de cookie de session ni rediriger vers `/auth/login` ou `/dashboard`.
+- Le proxy nettoie systématiquement les en-têtes internes `x-surface-vertical` et `x-surface-host` sur toute requête entrante afin d'empêcher tout spoofing client.
+
+### 2. Identités complètes et localisées par verticale
+
+Chaque vitrine porte désormais dans `SurfaceIdentity` + `surfaces-copy.ts` :
+- `displayName`, `shortName`, `tagline`, `description`, `keywords`, `footerTagline` localisés dans les 4 langues (`fr`, `en`, `tr`, `ar`) ;
+- `palette` (6 couleurs WCAG AA), `typographyStyle`, `schemaType` ;
+- `iconPath`, `ogImagePath` et manifeste PWA dédié par verticale ;
+- `sitemap.xml`, `layout` et chrome adaptés lorsque la requête arrive sur le domaine canonique de la verticale.
+
+### 3. Trajectoire de scission physique en 3 apps web (moyen terme)
+
+À mesure que le trafic et les équipes par verticale grandissent, la séparation physique recommandée sur le modèle Flutter (`leopardo_surface` + coquilles dédiées) suit 2 étapes :
+1. **Étape 1 (Prioritaire — Frontière de confiance)** : extraire `(dashboard)/*` dans une application dédiée (`front/dashboard` sur `app.leopardo-rh.com`), afin que l'espace entreprise authentifié (données RH/paie/santé, cookies Sanctum) ne partage plus jamais le même build, ni le même `package.json`, ni la même origine qu'une surface publique ou marketing.
+2. **Étape 2 (Optionnelle par volume)** : extraire `modules/vitrine` (`/business`) et, si une verticale grand public (ex. `retail` ou `travel`) nécessite un cycle de release ou des dépendances propres, l'extraire en micro-app Next.js consommant un module partagé `@leopardo/public-surfaces`.
+
+---
+
+## Conséquences
+
+- **Sécurité** : zéro fuite de routes privées ou B2B depuis les domaines `*.leopardo.app` ; zéro spoofing d'en-tête `x-surface-*`.
+- **Évolutivité** : les déploiements conditionnels Vercel existants restent 100 % compatibles aujourd'hui tout en préparant proprement l'extraction de `(dashboard)`.

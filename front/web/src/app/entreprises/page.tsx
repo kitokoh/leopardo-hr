@@ -4,8 +4,9 @@ import { normalizeLocale } from '@/lib/i18n';
 import {
   CompanyDirectorySurface,
   TRADE_SURFACE,
+  buildSurfacePageMetadata,
   loadCompanyDirectoryView,
-  surfaceUrl,
+  localizeSurfaceIdentity,
 } from '@/modules/public-surfaces';
 
 /**
@@ -32,23 +33,13 @@ export async function generateMetadata({ searchParams }: EntreprisesPageProps): 
   const { lang } = await searchParams;
   const locale = normalizeLocale(lang ?? '');
 
-  return {
-    title: TRADE_SURFACE.displayName,
-    description: TRADE_SURFACE.tagline,
-    alternates: { canonical: surfaceUrl(TRADE_SURFACE) },
-    robots: { index: true, follow: true },
-    openGraph: {
-      title: TRADE_SURFACE.displayName,
-      description: TRADE_SURFACE.tagline,
-      type: 'website',
-      locale,
-    },
-  };
+  return buildSurfacePageMetadata(TRADE_SURFACE, { locale });
 }
 
 export default async function EntreprisesPage({ searchParams }: EntreprisesPageProps) {
   const params = await searchParams;
   const locale = normalizeLocale(params.lang ?? '');
+  const identity = localizeSurfaceIdentity(TRADE_SURFACE, locale);
 
   const result = await loadCompanyDirectoryView({
     q: (params.q ?? '').slice(0, 120) || undefined,
@@ -59,7 +50,7 @@ export default async function EntreprisesPage({ searchParams }: EntreprisesPageP
 
   return (
     <CompanyDirectorySurface
-      identity={TRADE_SURFACE}
+      identity={identity}
       result={result}
       locale={locale}
       searchParams={{ q: params.q, city: params.city }}
