@@ -12,6 +12,7 @@ use App\Modules\SalonManager\Domain\Models\SalonAppointment;
 use App\Modules\SalonManager\Domain\Models\SalonService;
 use App\Modules\SalonManager\Infrastructure\Services\SalonAppointmentService;
 use App\Modules\SalonManager\Infrastructure\Services\SalonAvailabilityService;
+use App\Modules\SalonManager\Interfaces\Api\V1\Requests\SalonAvailabilityRequest;
 use App\Modules\SalonManager\Interfaces\Api\V1\Requests\StoreSalonAppointmentRequest;
 use App\Modules\SalonManager\Interfaces\Api\V1\Requests\TransitionSalonAppointmentRequest;
 use App\Modules\SalonManager\Interfaces\Api\V1\Traits\ChecksSalonSolution;
@@ -181,7 +182,7 @@ class SalonAppointmentController extends Controller
     /**
      * Créneaux disponibles pour une prestation (agenda interne).
      */
-    public function availability(Request $request): JsonResponse
+    public function availability(SalonAvailabilityRequest $request): JsonResponse
     {
         $this->assertSolutionActive();
 
@@ -189,12 +190,6 @@ class SalonAppointmentController extends Controller
         $actor = $request->user();
         $companyId = $this->requireCompanyId();
         $this->authorize('viewAny', SalonAppointment::class);
-
-        $request->validate([
-            'service_id' => ['required', 'integer'],
-            'date' => ['required', 'date_format:Y-m-d'],
-            'staff_id' => ['nullable', 'integer'],
-        ]);
 
         /** @var SalonService $service */
         $service = SalonService::query()

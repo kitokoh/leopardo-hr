@@ -12,9 +12,9 @@ use App\Modules\SalonManager\Domain\Models\SalonService;
 use App\Modules\SalonManager\Infrastructure\Services\SalonAvailabilityService;
 use App\Modules\SalonManager\Infrastructure\Services\SalonBookingService;
 use App\Modules\SalonManager\Interfaces\Api\V1\Requests\PublicSalonBookingRequest;
+use App\Modules\SalonManager\Interfaces\Api\V1\Requests\SalonAvailabilityRequest;
 use App\Shared\Services\PublicCommerce\PublicTenantResolver;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 
 /**
@@ -99,14 +99,8 @@ class SalonPublicController extends Controller
     /**
      * Créneaux réservables d'une journée pour une prestation.
      */
-    public function availability(Request $request, string $slug): JsonResponse
+    public function availability(SalonAvailabilityRequest $request, string $slug): JsonResponse
     {
-        $request->validate([
-            'service_id' => ['required', 'integer'],
-            'date' => ['required', 'date_format:Y-m-d'],
-            'staff_id' => ['nullable', 'integer'],
-        ]);
-
         return $this->withSalon($slug, function (Company $company, SalonPublicProfile $profile) use ($request): JsonResponse {
             if (! $profile->booking_enabled) {
                 abort(404);
