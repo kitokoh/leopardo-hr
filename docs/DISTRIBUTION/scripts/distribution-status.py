@@ -9,8 +9,21 @@ signale les incoherences :
 
   - une action `publie` sans URL (la regle de verite de l'espace) ;
   - une action `publie` sans date ;
+  - une URL `publie` qui n'est pas http(s) ;
+  - une action `bloque` sans preuve (un blocage sans motif est une excuse) ;
   - un statut hors vocabulaire ;
   - un brief video reference dans `SUIVI.md` mais absent de `VIDEOS/briefs/`.
+
+## Ce que le script mesure en plus depuis le 2026-12-02
+
+Le registre porte **deux volets** (entreprise / self-serve) depuis l'ADR-GTM-001.
+Le script les compte separement : un total unique de 30 actions « a faire »
+melangeait la strategie principale et son canal secondaire, et laissait croire
+que 30 fiches d'annuaire valaient un plan de vente.
+
+Il lit aussi la section « Resultats » et rapporte l'avancement des prerequis
+bloquants (P0) : c'est la seule metrique qui decide si la prospection peut
+demarrer.
 
 ## Usage
 
@@ -26,32 +39,53 @@ from __future__ import annotations
 import argparse
 import re
 import sys
-import tempfile
 from pathlib import Path
 
 DISTRIBUTION = Path(__file__).resolve().parents[1]
 SUIVI = DISTRIBUTION / "SUIVI.md"
 BRIEFS = DISTRIBUTION / "VIDEOS" / "briefs"
 
-STATUSES = ("à faire", "fait", "publié", "abandonné")
-COLUMNS = ("Action", "Catégorie", "Objet", "Cible", "Statut", "URL", "Date", "Owner")
+STATUSES = ("à faire", "fait", "publié", "bloqué", "abandonné")
+COLUMNS = (
+    "Action",
+    "Volet",
+    "Catégorie",
+    "Objet",
+    "Cible",
+    "Statut",
+    "URL",
+    "Date",
+    "Owner",
+    "Preuve",
+)
+VOLETS = ("entreprise", "self-serve")
+EMPTY = ("", "—", "-")
 
 
 def parse_rows(text: str) -> list[dict[str, str]]:
-    """Extrait les lignes du tableau de suivi (ignore en-tete et separateur)."""
+    """Extrait les lignes de tous les tableaux d'actions (ignore en-tete et separateur).
+
+    Le registre contient plusieurs tableaux (un par phase, plus le volet
+    self-serve). On ne retient que ceux dont l'en-tete commence par `Action` :
+    la section « Resultats » a un autre en-tete et ne doit pas etre comptee
+    comme une action de distribution.
+    """
     rows: list[dict[str, str]] = []
-    header_seen = False
+    in_action_table = False
 
     for line in text.splitlines():
         stripped = line.strip()
         if not stripped.startswith("|"):
+            in_action_table = False
             continue
 
         cells = [c.strip() for c in stripped.strip("|").split("|")]
 
-        if not header_seen:
-            if cells and cells[0] == "Action":
-                header_seen = True
+        if cells and cells[0] == "Action":
+            in_action_table = True
+            continue
+
+        if not in_action_table:
             continue
 
         # Ligne de separation |---|---|...
@@ -66,14 +100,55 @@ def parse_rows(text: str) -> list[dict[str, str]]:
     return rows
 
 
+def parse_results(text: str) -> list[dict[str, str]]:
+    """Extrait la section « Resultats » (metrique, cible, valeur, source, date)."""
+    rows: list[dict[str, str]] = []
+    in_results = False
+
+    for line in text.splitlines():
+        stripped = line.strip()
+        if not stripped.startswith("|"):
+            in_results = False
+            continue
+
+        cells = [c.strip() for c in stripped.strip("|").split("|")]
+
+        if cells and cells[0] == "Métrique":
+            in_results = True
+            continue
+
+        if not in_results:
+            continue
+
+        if all(set(c) <= set("-: ") for c in cells):
+            continue
+
+        if len(cells) < 5:
+            cells += [""] * (5 - len(cells))
+
+        rows.append(
+            {
+                "metrique": cells[0],
+                "cible": cells[1],
+                "valeur": cells[2],
+                "source": cells[3],
+                "date": cells[4],
+            }
+        )
+
+    return rows
+
+
 def analyse(rows: list[dict[str, str]], briefs_dir: Path) -> tuple[dict, list[str]]:
     by_status: dict[str, int] = {s: 0 for s in STATUSES}
     by_category: dict[str, dict[str, int]] = {}
+    by_volet: dict[str, dict[str, int]] = {v: {s: 0 for s in STATUSES} for v in VOLETS}
     problems: list[str] = []
 
     for row in rows:
         status = row["Statut"]
         category = row["Catégorie"] or "(sans categorie)"
+        volet = row["Volet"] or "(sans volet)"
 
         if status not in STATUSES:
             problems.append(
@@ -82,28 +157,57 @@ def analyse(rows: list[dict[str, str]], briefs_dir: Path) -> tuple[dict, list[st
             )
             continue
 
+        if volet not in VOLETS:
+            problems.append(
+                f"volet inconnu « {volet} » pour « {row['Action']} » "
+                f"(attendu : {', '.join(VOLETS)})"
+            )
+
         by_status[status] += 1
         by_category.setdefault(category, {s: 0 for s in STATUSES})[status] += 1
+        if volet in by_volet:
+            by_volet[volet][status] += 1
 
         url = row["URL"].strip()
-        has_url = url not in ("", "—", "-")
+        has_url = url not in EMPTY
 
         if status == "publié" and not has_url:
             problems.append(f"« {row['Action']} » est publié sans URL — la règle de vérité l'interdit")
 
-        if status == "publié" and row["Date"].strip() in ("", "—", "-"):
+        if status == "publié" and has_url and not url.startswith(("http://", "https://")):
+            problems.append(f"« {row['Action']} » est publié avec une URL qui n'est pas http(s) : {url}")
+
+        if status == "publié" and row["Date"].strip() in EMPTY:
             problems.append(f"« {row['Action']} » est publié sans date")
 
-        # Un brief video doit exister sur disque si l'action le nomme.
-        if category == "démonstration" or "vidéo" in row["Action"].lower():
-            expected = f"{row['Catégorie']}__{row['Objet']}__{row['Cible']}"
+        # Un blocage sans motif est une excuse, pas une information.
+        if status == "bloqué" and row["Preuve"].strip() in EMPTY:
+            problems.append(f"« {row['Action']} » est bloqué sans preuve — indiquer ce qui manque")
+
+        # Un brief video doit exister sur disque si l'action en produit un.
+        # On se fie au mot « vidéo » dans l'intitulé, pas à la catégorie : une
+        # « démonstration » peut être un scénario de démo live, qui n'a pas de
+        # brief vidéo et n'en a pas besoin.
+        if "vidéo" in row["Action"].lower():
             if briefs_dir.is_dir() and not any(briefs_dir.glob(f"*{row['Objet']}*")):
                 problems.append(
                     f"« {row['Action']} » : aucun brief video pour l'objet « {row['Objet']} » "
                     f"(attendu dans {briefs_dir.name}/)"
                 )
 
-    return {"by_status": by_status, "by_category": by_category, "total": len(rows)}, problems
+    return {
+        "by_status": by_status,
+        "by_category": by_category,
+        "by_volet": by_volet,
+        "total": len(rows),
+    }, problems
+
+
+def p0_progress(rows: list[dict[str, str]]) -> tuple[int, int]:
+    """Avancement des prerequis bloquants : (verts, total)."""
+    prereqs = [r for r in rows if r["Catégorie"] == "prérequis"]
+    green = [r for r in prereqs if r["Statut"] == "fait"]
+    return len(green), len(prereqs)
 
 
 def self_test() -> int:
@@ -111,25 +215,42 @@ def self_test() -> int:
 
     sample = """# Suivi
 
-| Action | Catégorie | Objet | Cible | Statut | URL | Date | Owner |
-|---|---|---|---|---|---|---|---|
-| A | publicité | pointage | LinkedIn | à faire | — | — | Oui |
-| B | référencement | produit | G2 | publié | https://x | 2026-11-01 | Humain |
-| C | référencement | produit | G2 | publié | — | — | Humain |
-| D | publicité | paie | X | termine | — | — | Oui |
+| Action | Volet | Catégorie | Objet | Cible | Statut | URL | Date | Owner | Preuve |
+|---|---|---|---|---|---|---|---|---|---|
+| A | entreprise | publicité | pointage | LinkedIn | à faire | — | — | Oui | — |
+| B | self-serve | référencement | produit | G2 | publié | https://x | 2026-11-01 | Humain | — |
+| C | self-serve | référencement | produit | G2 | publié | — | — | Humain | — |
+| D | entreprise | publicité | paie | X | termine | — | — | Oui | — |
+| E | entreprise | prérequis | contrôle | DSI | bloqué | — | — | Oui | — |
+| F | entreprise | prérequis | paie | DAF | fait | — | — | Oui | — |
+| G | entreprise | référencement | produit | G2 | publié | ftp://x | 2026-11-01 | Humain | — |
+
+## 3. Résultats
+
+| Métrique | Cible 6 mois | Valeur | Source | Mesuré le |
+|---|---|---|---|---|
+| Pilotes payants signés | 1 | 0 | Contrat | 2026-12-02 |
 """
     rows = parse_rows(sample)
     data, problems = analyse(rows, Path("/nonexistent"))
+    results = parse_results(sample)
+    green, total = p0_progress(rows)
 
     checks = [
-        ("4 lignes lues", len(rows) == 4),
+        ("7 lignes lues", len(rows) == 7),
         ("statut à faire compte", data["by_status"]["à faire"] == 1),
-        ("statut publié compte", data["by_status"]["publié"] == 2),
-        ("statut inconnu non compte", data["by_status"]["fait"] == 0),
-        ("publié sans URL signale", any("sans URL" in p for p in problems)),
-        ("publié sans date signale", any("sans date" in p for p in problems)),
-        ("statut inconnu signale", any("statut inconnu" in p for p in problems)),
-        ("catégories agregees", "référencement" in data["by_category"]),
+        ("statut publié compte", data["by_status"]["publié"] == 3),
+        ("statut bloqué compte", data["by_status"]["bloqué"] == 1),
+        ("statut inconnu non compte", data["by_status"]["fait"] == 1),
+        ("publié sans URL signalé", any("sans URL" in p for p in problems)),
+        ("publié sans date signalé", any("sans date" in p for p in problems)),
+        ("URL non http signalée", any("n'est pas http" in p for p in problems)),
+        ("bloqué sans preuve signalé", any("bloqué sans preuve" in p for p in problems)),
+        ("statut inconnu signalé", any("statut inconnu" in p for p in problems)),
+        ("catégories agrégées", "référencement" in data["by_category"]),
+        ("volets agrégés", data["by_volet"]["entreprise"]["bloqué"] == 1),
+        ("résultats lus", len(results) == 1 and results[0]["valeur"] == "0"),
+        ("prérequis comptés", (green, total) == (1, 2)),
     ]
 
     for name, ok in checks:
@@ -159,10 +280,19 @@ def main() -> int:
         print(f"ERREUR — fichier introuvable : {suivi}", file=sys.stderr)
         return 2
 
-    rows = parse_rows(suivi.read_text(encoding="utf-8"))
+    text = suivi.read_text(encoding="utf-8")
+    rows = parse_rows(text)
     data, problems = analyse(rows, BRIEFS)
+    results = parse_results(text)
+    green, total = p0_progress(rows)
 
     print(f"Actions suivies : {data['total']}")
+    print("")
+    print("Par volet :")
+    for volet in VOLETS:
+        counts = data["by_volet"][volet]
+        detail = " · ".join(f"{s}={counts[s]}" for s in STATUSES if counts[s])
+        print(f"  {volet:<12} {detail or '—'}")
     print("")
     print("Par statut :")
     for status in STATUSES:
@@ -173,6 +303,17 @@ def main() -> int:
         counts = data["by_category"][category]
         detail = " · ".join(f"{s}={counts[s]}" for s in STATUSES if counts[s])
         print(f"  {category:<20} {detail}")
+
+    print("")
+    print(f"Prerequis bloquants (P0) verts : {green}/{total}")
+    if green < total:
+        print("  -> prospection entreprise NON ouverte (regle du plan §2).")
+
+    if results:
+        print("")
+        print("Resultats declares :")
+        for r in results:
+            print(f"  {r['metrique']:<48} {r['valeur']:>6} / cible {r['cible']}")
 
     if problems:
         print("")

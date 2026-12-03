@@ -4,19 +4,28 @@
 > ligne **datée** dans ce registre. Toute métrique publiée doit être mesurable/reproductible
 > avec la méthode indiquée. Les valeurs sont vérifiées sur `main` à la date de mesure.
 
-## Mesures au 2026-11-28
+## Mesures au 2026-12-02
 
 | Métrique | Valeur | Mesuré le | Source / méthode de mesure |
 |---|---|---|---|
-| Modules DDD (`api/app/Modules/*`) | 42 | 2026-11-28 | `ls -d api/app/Modules/*/ \| wc -l` |
-| Chemins dans `api/openapi.yaml` | 1 984 | 2026-11-28 | `grep -c '^  /' api/openapi.yaml` |
-| Fichiers de tests backend | 1 537 (`*Test.php`) | 2026-11-28 | `find api/tests -name '*Test.php' \| wc -l` |
-| Fichiers de tests Dart | 114 (`*_test.dart`) | 2026-11-28 | `find front/mobile_apps -name '*_test.dart' \| wc -l` |
-| Apps mobiles Flutter | 11 apps + `leopardo_core` (12 packages CI) | 2026-11-28 | `front/mobile_apps/README.md` (canonique) ; `ls -d front/mobile_apps/leopardo_*/` renvoie 21 dossiers, dont 9 apps hors périmètre de lancement |
-| Workflows CI | 89 | 2026-11-28 | `ls .github/workflows/*.yml \| wc -l` |
-| Documentation Markdown | 1 289 fichiers `.md` | 2026-11-28 | `find docs -name '*.md' \| wc -l` |
-| Pays couverts (règles de paie) | 21 | 2026-11-28 | `api/app/Support/CountryDefaults.php` (codes pays distincts) — **1 seul en production** |
-| Essai gratuit | 14 jours | 2026-11-28 | `api/config/billing.php` (`trial_days`, défaut 14) |
+| Modules DDD (`api/app/Modules/*`) | 43 | 2026-12-02 | `ls -d api/app/Modules/*/ \| wc -l` |
+| Chemins dans `api/openapi.yaml` | 2 003 | 2026-12-02 | `grep -c '^  /' api/openapi.yaml` |
+| Fichiers de tests backend | 1 545 (`*Test.php`) | 2026-12-02 | `find api/tests -name '*Test.php' \| wc -l` |
+| Fichiers de tests Dart | 114 (`*_test.dart`) | 2026-12-02 | `find front/mobile_apps -name '*_test.dart' \| wc -l` |
+| Apps mobiles Flutter | 11 apps + `leopardo_core` (12 packages CI) | 2026-12-02 | `front/mobile_apps/README.md` (canonique) ; `ls -d front/mobile_apps/leopardo_*/` renvoie 21 dossiers, dont 9 apps hors périmètre de lancement |
+| Workflows CI | 89 | 2026-12-02 | `ls .github/workflows/*.yml \| wc -l` |
+| Documentation Markdown | 1 295 fichiers `.md` | 2026-12-02 | `find docs -name '*.md' \| wc -l` |
+| Pays couverts (règles de paie) | 21 | 2026-12-02 | `api/app/Support/CountryDefaults.php` (codes pays distincts) — **1 seul en production** |
+| Essai gratuit | 14 jours | 2026-12-02 | `api/config/billing.php` (`trial_days`, défaut 14) |
+| Étoiles GitHub | 15 | 2026-12-02 | `GET https://api.github.com/repos/kitokoh/leopardo-hr` (`stargazers_count`) |
+| Forks GitHub | 7 | 2026-12-02 | idem (`forks_count`) |
+
+> **Pourquoi une re-mesure au 2026-12-02.** Les valeurs publiées dataient du 2026-11-28 et
+> trois d'entre elles avaient déjà bougé : 42 → **43** modules, 1 984 → **2 003** chemins
+> OpenAPI, 1 537 → **1 545** fichiers de tests. Un chiffre publié qui n'est plus vrai n'est pas
+> une approximation, c'est une erreur — et c'est exactement ce qu'un DSI vérifie en premier.
+> Les étoiles et les forks sont ajoutés parce que le repositionnement les cite (14 stars au
+> 2026-11-28) : ils doivent avoir leur ligne datée comme les autres.
 
 > **Écart à connaître** : `ls -d front/mobile_apps/leopardo_*/` renvoie **21** dossiers,
 > alors que la source canonique (`front/mobile_apps/README.md`) décrit **11 apps +
@@ -27,8 +36,22 @@
 > `leopardo_trade_app`) ne sont pas dans la matrice de distribution. **Publier
 > « 11 apps »**, jamais 21 : c'est le nombre d'apps réellement distribuées.
 
+## Mesures au 2026-11-28 (historique)
+
+| Métrique | Valeur | Mesuré le | Source / méthode de mesure |
+|---|---|---|---|
+| Modules DDD (`api/app/Modules/*`) | 42 | 2026-11-28 | `ls -d api/app/Modules/*/ \| wc -l` |
+| Chemins dans `api/openapi.yaml` | 1 984 | 2026-11-28 | `grep -c '^  /' api/openapi.yaml` |
+| Fichiers de tests backend | 1 537 (`*Test.php`) | 2026-11-28 | `find api/tests -name '*Test.php' \| wc -l` |
+| Fichiers de tests Dart | 114 (`*_test.dart`) | 2026-11-28 | `find front/mobile_apps -name '*_test.dart' \| wc -l` |
+| Apps mobiles Flutter | 11 apps + `leopardo_core` (12 packages CI) | 2026-11-28 | `front/mobile_apps/README.md` (canonique) |
+| Workflows CI | 89 | 2026-11-28 | `ls .github/workflows/*.yml \| wc -l` |
+| Documentation Markdown | 1 289 fichiers `.md` | 2026-11-28 | `find docs -name '*.md' \| wc -l` |
+| Pays couverts (règles de paie) | 21 | 2026-11-28 | `api/app/Support/CountryDefaults.php` — **1 seul en production** |
+| Essai gratuit | 14 jours | 2026-11-28 | `api/config/billing.php` (`trial_days`, défaut 14) |
+| Étoiles GitHub | 14 | 2026-11-28 | `GET https://api.github.com/repos/kitokoh/leopardo-hr` |
+
 ## Mesures au 2026-09-18 (historique)
-| Modules activables (catalogue) | 39 | 2026-11-28 | `docs/GOTO_MARKET/PACK_LANCEMENT/04_PAGE_VENTE_PAIE_POINTAGE_DZ.md` §6 |
 
 | Métrique | Valeur | Mesuré le | Source / méthode de mesure |
 |---|---|---|---|
