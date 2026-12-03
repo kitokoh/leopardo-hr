@@ -25,6 +25,10 @@ on:
       - 'dev-hub/tools/check-i18n-diff.js'
       - 'dev-hub/tools/check-i18n-diff-test.sh'
       - 'dev-hub/tools/check-i18n-dart-placeholders.sh'
+      # #10100 : la garde de LANGUE (français recopié dans en/ar/tr) et ses fichiers.
+      - 'dev-hub/tools/check-i18n-language.js'
+      - 'dev-hub/tools/check-i18n-language-test.sh'
+      - 'dev-hub/tools/i18n-language-allowlist.txt'
       - '.github/workflows/i18n-enterprise.yml'
   push:
     branches:
@@ -50,6 +54,10 @@ on:
       - 'dev-hub/tools/check-i18n-diff.js'
       - 'dev-hub/tools/check-i18n-diff-test.sh'
       - 'dev-hub/tools/check-i18n-dart-placeholders.sh'
+      # #10100 : la garde de LANGUE (français recopié dans en/ar/tr) et ses fichiers.
+      - 'dev-hub/tools/check-i18n-language.js'
+      - 'dev-hub/tools/check-i18n-language-test.sh'
+      - 'dev-hub/tools/i18n-language-allowlist.txt'
       - '.github/workflows/i18n-enterprise.yml'
 
 permissions:
@@ -97,6 +105,16 @@ jobs:
 
       - name: Validate shared catalogs
         run: node shared/i18n/validators/validate.js
+
+      - name: Check admin catalogs language (no French copied into en/ar/tr) (#10100)
+        # #10071 a recopie le texte français dans en/ar/tr des catalogues admin :
+        # la parité, la validation et les 3 syncs sont restees vertes parce
+        # qu'AUCUNE garde ne regardait la langue d'une valeur. Cette garde
+        # echoue sur une valeur identique au français (accent ou mot
+        # grammatical) et sur un antislash d'échappement casse.
+        run: |
+          bash dev-hub/tools/check-i18n-language-test.sh
+          node dev-hub/tools/check-i18n-language.js
 
       - name: Sync mobile catalogs
         run: node shared/i18n/sync/sync-mobile.js
