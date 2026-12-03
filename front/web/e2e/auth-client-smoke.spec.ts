@@ -224,6 +224,29 @@ test.describe('Client web auth smoke', () => {
   });
 
   test('expired dashboard session clears storage and returns to login', async ({ page }) => {
+    // #10144 — le shell du dashboard appelle AUSSI /launch-readiness,
+    // /announcements, /company/branding, /onboarding-setup/checklist,
+    // /notifications, /auth/me, /company/roles. Non mockés, ils partaient vers
+    // le proxy Next (`src/app/api/v1/[...path]/route.ts`), qui attend 15 s un
+    // backend absent puis répond 502 ; `apiFetch` réessaie 2 fois (backoff
+    // 3 s + 6 s) ⇒ ~54 s d'attente et le `toHaveURL` (15 s) expirait alors que
+    // la redirection 401 était bien déclenchée.
+    //
+    // Filet hermétique : tout appel API non explicitement mocké répond 200
+    // vide — jamais 401, sinon la redirection partirait pendant la navigation
+    // et interromprait le `goto`. Seuls les deux endpoints ci-dessous, qui
+    // portent la session expirée, répondent 401.
+    //
+    // Playwright exécute le DERNIER handler déclaré en premier : ce filet est
+    // donc posé AVANT les mocks spécifiques ci-dessous, qui gardent la priorité.
+    await page.route('**/api/v1/**', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ data: null }),
+      });
+    });
+
     await page.route('**/api/v1/dashboard/summary', async (route) => {
       await route.fulfill({
         status: 401,
