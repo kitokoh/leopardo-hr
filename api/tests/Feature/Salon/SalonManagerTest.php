@@ -39,7 +39,6 @@ class SalonManagerTest extends TestCase
 
     private Employee $lambda;
 
-
     /**
      * Prochain mercredi (weekday 2) à l'heure donnée, toujours dans le futur.
      *
