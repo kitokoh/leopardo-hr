@@ -159,7 +159,12 @@ Artisan::command(
                 try {
                     $lockConnection->statement("SELECT pg_advisory_unlock(hashtext('leopardo:migrate'))");
                 } finally {
-                    $lockConnection->disconnect();
+                    // `DB::build()` renvoie un `ConnectionInterface`, qui ne
+                    // declare pas `disconnect()` : on ne ferme que si la
+                    // connexion concrete l'expose (PHPStan strict, level 8).
+                    if ($lockConnection instanceof \Illuminate\Database\Connection) {
+                        $lockConnection->disconnect();
+                    }
                 }
             }
         }
