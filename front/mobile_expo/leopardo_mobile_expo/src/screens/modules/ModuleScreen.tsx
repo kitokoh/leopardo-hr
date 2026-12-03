@@ -6,8 +6,8 @@ import { ScreenState } from '../../components/ScreenState';
 import { Badge, Card, EmptyState, StatCard } from '../../components/Card';
 import { colors, radius, spacing, typography } from '../../theme';
 import { formatMoney } from '../../models/payroll';
-import { MODULE_SCREENS, readPath, type ListColumn, type ListSpec } from '../../verticals/screens';
-import { MODULE_WRITES, type ModuleAction, type RowAction } from '../../verticals/actions';
+import { readPath, resolveModuleScreen, type ListColumn, type ListSpec } from '../../verticals/screens';
+import { resolveModuleWrites, type ModuleAction, type RowAction } from '../../verticals/actions';
 import { moduleByKey } from '../../verticals/catalog';
 import { intlTagForLocale, useMobileI18n, type ExpoLocale } from '../../i18n';
 import type { ClientModuleKey } from '../../verticals/types';
@@ -46,8 +46,8 @@ export function ModuleScreen({
 }: Props) {
   const { t, locale } = useMobileI18n();
   const module = moduleByKey(moduleKey);
-  const spec = MODULE_SCREENS[moduleKey];
-  const writes = MODULE_WRITES[moduleKey];
+  const spec = resolveModuleScreen(moduleKey, t);
+  const writes = resolveModuleWrites(moduleKey, t);
   const createActions: ModuleAction[] = writes?.actions ?? [];
   const rowActions: RowAction[] = writes?.rowActions ?? [];
 

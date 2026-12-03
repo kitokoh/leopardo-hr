@@ -1,5 +1,8 @@
 import type { ClientModuleKey } from './types';
+import { getMobileExpoCopy, type MobileExpoCopy } from '../i18n';
 import * as W from '../api/verticalsWrite';
+// Lectures (selecteurs) : les options d'un select viennent des listes reelles.
+import * as V from '../api/verticals';
 
 /**
  * REGISTRE DES ACTIONS D'ECRITURE DES MODULES.
@@ -153,7 +156,15 @@ export type ModuleWriteSpec = {
   rowActions?: RowAction[];
 };
 
-export const MODULE_WRITES: Partial<Record<ClientModuleKey, ModuleWriteSpec>> = {
+/**
+ * Une verticale peut decrire ses actions statiquement (`ModuleWriteSpec`) ou
+ * par une FABRIQUE qui recoit le catalogue i18n actif, pour que les libelles
+ * restent traduisibles (garde `check-i18n-diff.js`).
+ */
+export type ModuleWriteFactory = (copy: MobileExpoCopy) => ModuleWriteSpec;
+export type ModuleWriteEntry = ModuleWriteSpec | ModuleWriteFactory;
+
+export const MODULE_WRITES: Partial<Record<ClientModuleKey, ModuleWriteEntry>> = {
   // ═══════════════════════════════════════════════════════════════════════════
   // RESTAURANT
   // ═══════════════════════════════════════════════════════════════════════════
@@ -1043,50 +1054,54 @@ export const MODULE_WRITES: Partial<Record<ClientModuleKey, ModuleWriteSpec>> = 
   // ══════════════════════════════════════════════════════════════════════════
   // SALON DE COIFFURE (salonmanager) — SALON-001 (#10139)
   // ══════════════════════════════════════════════════════════════════════════
-  salon: {
+  //
+  // Fabrique : les libelles viennent de `copy.salon`, donc ils suivent la
+  // langue active et le garde i18n ne voit aucune chaine visible codee en dur.
+  // Les payloads restent ceux des FormRequests serveur.
+  salon: (copy) => ({
     actions: [
       {
         key: 'create_appointment',
-        label: 'Nouveau rendez-vous',
-        description: 'Reserve un creneau pour un client existant.',
+        label: copy.salon.actionAppointment,
+        description: copy.salon.actionAppointmentDesc,
         fields: [
           {
             key: 'client_id',
-            label: 'Client',
+            label: copy.salon.fieldClient,
             type: 'select',
             required: true,
             loadOptions: async () =>
-              toOptions(await W.fetchSalonClients(), (client) =>
+              toOptions(await V.fetchSalonClients(), (client) =>
                 [client.full_name, client.phone].filter(Boolean).join(' · ') || `#${client.id}`,
               ),
           },
           {
             key: 'service_id',
-            label: 'Prestation',
+            label: copy.salon.fieldService,
             type: 'select',
             required: true,
             loadOptions: async () =>
-              toOptions(await W.fetchSalonServices(), (service) =>
+              toOptions(await V.fetchSalonServices(), (service) =>
                 [service.name, `${service.duration_minutes} min`].filter(Boolean).join(' · '),
               ),
           },
           {
             key: 'staff_id',
-            label: 'Collaborateur',
+            label: copy.salon.fieldStaff,
             type: 'select',
             required: true,
             loadOptions: async () =>
-              toOptions(await W.fetchSalonStaff(), (staff) => staff.display_name || `#${staff.id}`),
+              toOptions(await V.fetchSalonStaff(), (staff) => staff.display_name || `#${staff.id}`),
           },
           {
             key: 'starts_at',
-            label: 'Debut (AAAA-MM-JJ HH:MM)',
+            label: copy.salon.fieldStartsAt,
             type: 'text',
             required: true,
             placeholder: '2026-12-05 14:30',
-            help: 'Le creneau doit tomber dans les horaires d ouverture du salon.',
+            help: copy.salon.fieldStartsAtHint,
           },
-          { key: 'notes', label: 'Note', type: 'multiline' },
+          { key: 'notes', label: copy.salon.fieldNotes, type: 'multiline' },
         ],
         build: (values) =>
           clean({
@@ -1098,17 +1113,17 @@ export const MODULE_WRITES: Partial<Record<ClientModuleKey, ModuleWriteSpec>> = 
           }),
         submit: (payload) =>
           W.createSalonAppointment(payload as unknown as Parameters<typeof W.createSalonAppointment>[0]),
-        successMessage: 'Rendez-vous cree.',
+        successMessage: copy.salon.createdAppointment,
       },
       {
         key: 'create_client',
-        label: 'Nouveau client',
-        description: 'Enregistre une fiche client (telephone ou email requis).',
+        label: copy.salon.actionClient,
+        description: copy.salon.actionClientDesc,
         fields: [
-          { key: 'full_name', label: 'Nom complet', type: 'text', required: true },
-          { key: 'phone', label: 'Telephone', type: 'text', placeholder: '+213...' },
-          { key: 'email', label: 'Email', type: 'text' },
-          { key: 'notes', label: 'Note', type: 'multiline' },
+          { key: 'full_name', label: copy.salon.fieldFullName, type: 'text', required: true },
+          { key: 'phone', label: copy.salon.fieldPhone, type: 'text', placeholder: '+213...' },
+          { key: 'email', label: copy.salon.fieldEmail, type: 'text' },
+          { key: 'notes', label: copy.salon.fieldNotes, type: 'multiline' },
         ],
         build: (values) =>
           clean({
@@ -1119,31 +1134,37 @@ export const MODULE_WRITES: Partial<Record<ClientModuleKey, ModuleWriteSpec>> = 
           }),
         submit: (payload) =>
           W.createSalonClient(payload as unknown as Parameters<typeof W.createSalonClient>[0]),
-        successMessage: 'Client enregistre.',
+        successMessage: copy.salon.createdClient,
       },
       {
         key: 'create_service',
-        label: 'Nouvelle prestation',
-        description: 'Ajoute une prestation et son tarif au catalogue.',
+        label: copy.salon.actionService,
+        description: copy.salon.actionServiceDesc,
         fields: [
-          { key: 'code', label: 'Code', type: 'text', required: true, placeholder: 'COUPE-FEMME' },
-          { key: 'name', label: 'Nom', type: 'text', required: true, placeholder: 'Coupe femme' },
+          { key: 'code', label: copy.salon.fieldCode, type: 'text', required: true, placeholder: 'COUPE-FEMME' },
+          { key: 'name', label: copy.salon.fieldName, type: 'text', required: true },
           {
             key: 'category',
-            label: 'Categorie',
+            label: copy.salon.fieldCategory,
             type: 'select',
             required: true,
             defaultValue: 'hair',
             options: [
-              { value: 'hair', label: 'Coiffure' },
-              { value: 'beauty', label: 'Beaute' },
-              { value: 'care', label: 'Soin' },
-              { value: 'other', label: 'Autre' },
+              { value: 'hair', label: copy.salon.categoryHair },
+              { value: 'beauty', label: copy.salon.categoryBeauty },
+              { value: 'care', label: copy.salon.categoryCare },
+              { value: 'other', label: copy.salon.categoryOther },
             ],
           },
-          { key: 'duration_minutes', label: 'Duree (minutes)', type: 'number', required: true, defaultValue: '30' },
-          { key: 'buffer_minutes', label: 'Battement (minutes)', type: 'number', defaultValue: '0' },
-          { key: 'price', label: 'Tarif', type: 'number', required: true },
+          {
+            key: 'duration_minutes',
+            label: copy.salon.fieldDuration,
+            type: 'number',
+            required: true,
+            defaultValue: '30',
+          },
+          { key: 'buffer_minutes', label: copy.salon.fieldBuffer, type: 'number', defaultValue: '0' },
+          { key: 'price', label: copy.salon.fieldPrice, type: 'number', required: true },
         ],
         build: (values) =>
           clean({
@@ -1156,28 +1177,28 @@ export const MODULE_WRITES: Partial<Record<ClientModuleKey, ModuleWriteSpec>> = 
           }),
         submit: (payload) =>
           W.createSalonService(payload as unknown as Parameters<typeof W.createSalonService>[0]),
-        successMessage: 'Prestation ajoutee.',
+        successMessage: copy.salon.createdService,
       },
       {
         key: 'create_staff',
-        label: 'Nouveau collaborateur',
-        description: 'Ajoute un membre de l equipe du salon.',
+        label: copy.salon.actionStaff,
+        description: copy.salon.actionStaffDesc,
         fields: [
-          { key: 'display_name', label: 'Nom affiche', type: 'text', required: true },
+          { key: 'display_name', label: copy.salon.fieldDisplayName, type: 'text', required: true },
           {
             key: 'role',
-            label: 'Role',
+            label: copy.salon.fieldRole,
             type: 'select',
             required: true,
             defaultValue: 'stylist',
             options: [
-              { value: 'manager', label: 'Direction' },
-              { value: 'stylist', label: 'Coiffeur / coiffeuse' },
-              { value: 'esthetician', label: 'Estheticien(ne)' },
-              { value: 'assistant', label: 'Accueil / assistant' },
+              { value: 'manager', label: copy.salon.roleManager },
+              { value: 'stylist', label: copy.salon.roleStylist },
+              { value: 'esthetician', label: copy.salon.roleEsthetician },
+              { value: 'assistant', label: copy.salon.roleAssistant },
             ],
           },
-          { key: 'phone', label: 'Telephone', type: 'text' },
+          { key: 'phone', label: copy.salon.fieldPhone, type: 'text' },
         ],
         build: (values) =>
           clean({
@@ -1187,16 +1208,16 @@ export const MODULE_WRITES: Partial<Record<ClientModuleKey, ModuleWriteSpec>> = 
           }),
         submit: (payload) =>
           W.createSalonStaff(payload as unknown as Parameters<typeof W.createSalonStaff>[0]),
-        successMessage: 'Collaborateur ajoute.',
+        successMessage: copy.salon.createdStaff,
       },
     ],
     rowActions: [
       {
         key: 'transition_appointment',
-        label: 'Faire avancer un rendez-vous',
-        description: 'Confirmer, pointer l arrivee, terminer ou annuler.',
+        label: copy.salon.rowActionTransition,
+        description: copy.salon.rowActionTransitionDesc,
         loadTargets: async () =>
-          (await W.fetchSalonAppointments()).map((appointment) => ({
+          (await V.fetchSalonAppointments()).map((appointment) => ({
             id: appointment.id,
             label: new Date(appointment.starts_at).toLocaleString(),
             meta: appointment.status,
@@ -1204,18 +1225,18 @@ export const MODULE_WRITES: Partial<Record<ClientModuleKey, ModuleWriteSpec>> = 
         fields: [
           {
             key: 'status',
-            label: 'Nouveau statut',
+            label: copy.salon.fieldStatus,
             type: 'select',
             required: true,
             options: [
-              { value: 'confirmed', label: 'Confirme' },
-              { value: 'checked_in', label: 'Arrive' },
-              { value: 'completed', label: 'Termine' },
-              { value: 'cancelled', label: 'Annule' },
-              { value: 'no_show', label: 'Absent (no-show)' },
+              { value: 'confirmed', label: copy.salon.statusConfirmed },
+              { value: 'checked_in', label: copy.salon.statusCheckedIn },
+              { value: 'completed', label: copy.salon.statusCompleted },
+              { value: 'cancelled', label: copy.salon.statusCancelled },
+              { value: 'no_show', label: copy.salon.statusNoShow },
             ],
           },
-          { key: 'cancellation_reason', label: 'Motif (si annulation)', type: 'text' },
+          { key: 'cancellation_reason', label: copy.salon.fieldCancellationReason, type: 'text' },
         ],
         build: (_targetId, values) =>
           clean({
@@ -1228,10 +1249,10 @@ export const MODULE_WRITES: Partial<Record<ClientModuleKey, ModuleWriteSpec>> = 
             String(payload.status ?? ''),
             payload.cancellation_reason ? String(payload.cancellation_reason) : undefined,
           ),
-        successMessage: 'Rendez-vous mis a jour.',
+        successMessage: copy.salon.transitionedAppointment,
       },
     ],
-  },
+  }),
 
   trade: {
     actions: [
@@ -2112,9 +2133,25 @@ export const MODULE_WRITES: Partial<Record<ClientModuleKey, ModuleWriteSpec>> = 
   },
 };
 
+/**
+ * Resout les actions d'un module pour la langue active : une entree statique
+ * est renvoyee telle quelle, une fabrique est appelee avec le catalogue.
+ */
+export function resolveModuleWrites(
+  key: ClientModuleKey,
+  copy: MobileExpoCopy,
+): ModuleWriteSpec | undefined {
+  const entry = MODULE_WRITES[key];
+  if (!entry) return undefined;
+  return typeof entry === 'function' ? entry(copy) : entry;
+}
+
 /** Le module a-t-il des actions d'ecriture ? */
 export function hasModuleWrites(key: ClientModuleKey): boolean {
-  const spec = MODULE_WRITES[key];
-  if (!spec) return false;
+  const entry = MODULE_WRITES[key];
+  if (!entry) return false;
+  // Une fabrique est resolue avec la langue active, qui est un catalogue
+  // complet : le nombre d'actions ne depend pas de la langue.
+  const spec = typeof entry === 'function' ? entry(getMobileExpoCopy()) : entry;
   return Boolean((spec.actions?.length ?? 0) + (spec.rowActions?.length ?? 0));
 }

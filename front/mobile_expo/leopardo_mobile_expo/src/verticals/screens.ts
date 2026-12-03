@@ -1,4 +1,5 @@
 import type { ClientModuleKey } from './types';
+import type { MobileExpoCopy } from '../i18n';
 import * as V from '../api/verticals';
 
 /**
@@ -38,6 +39,18 @@ export type ListSpec = {
   emptyMessage?: string;
 };
 
+/**
+ * Un module peut decrire son ecran de deux facons :
+ *  - statiquement (`ModuleScreenSpec`) ;
+ *  - par une FABRIQUE qui recoit le catalogue i18n actif et renvoie la spec.
+ * La seconde forme existe pour que les libelles restent traduisibles : le
+ * garde `check-i18n-diff.js` refuse les chaines visibles codees en dur, et les
+ * libelles figes a l'import ne suivraient pas un changement de langue.
+ */
+export type ModuleScreenFactory = (copy: MobileExpoCopy) => ModuleScreenSpec;
+
+export type ModuleScreenEntry = ModuleScreenSpec | ModuleScreenFactory;
+
 export type ModuleScreenSpec = {
   /** Titre affiche (par defaut : le label du catalogue). */
   title?: string;
@@ -65,7 +78,7 @@ export function readPath(source: unknown, path: string): unknown {
  * Les modules absents de ce registre affichent un ecran « module en
  * preparation » — jamais un ecran vide ni une erreur.
  */
-export const MODULE_SCREENS: Partial<Record<ClientModuleKey, ModuleScreenSpec>> = {
+export const MODULE_SCREENS: Partial<Record<ClientModuleKey, ModuleScreenEntry>> = {
   // ── CRM ──────────────────────────────────────────────────────────────────
   crm: {
     subtitle: 'Comptes, contacts, leads et opportunites',
@@ -731,4 +744,17 @@ export const MODULE_SCREENS: Partial<Record<ClientModuleKey, ModuleScreenSpec>> 
 /** Le module a-t-il un ecran dedie ? */
 export function hasModuleScreen(key: ClientModuleKey): boolean {
   return Boolean(MODULE_SCREENS[key]);
+}
+
+/**
+ * Resout l'ecran d'un module pour la langue active : une entree statique est
+ * renvoyee telle quelle, une fabrique est appelee avec le catalogue courant.
+ */
+export function resolveModuleScreen(
+  moduleKey: ClientModuleKey,
+  copy: MobileExpoCopy,
+): ModuleScreenSpec | undefined {
+  const entry = MODULE_SCREENS[moduleKey];
+  if (!entry) return undefined;
+  return typeof entry === 'function' ? entry(copy) : entry;
 }

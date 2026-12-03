@@ -308,6 +308,71 @@ export type MobileExpoCopy = {
     completeButton: string;
     noTaskOnOrder: string;
   };
+  // SALON-001 (#10139) — ecran et actions du salon de coiffure.
+  salon: {
+    title: string;
+    subtitle: string;
+    note: string;
+    kpiTodayAppointments: string;
+    kpiExpectedRevenue: string;
+    kpiMonthRevenue: string;
+    kpiActiveClients: string;
+    listAgenda: string;
+    listServices: string;
+    listStaff: string;
+    listClients: string;
+    emptyAgenda: string;
+    emptyServices: string;
+    emptyStaff: string;
+    emptyClients: string;
+    actionAppointment: string;
+    actionAppointmentDesc: string;
+    actionClient: string;
+    actionClientDesc: string;
+    actionService: string;
+    actionServiceDesc: string;
+    actionStaff: string;
+    actionStaffDesc: string;
+    rowActionTransition: string;
+    rowActionTransitionDesc: string;
+    fieldClient: string;
+    fieldService: string;
+    fieldStaff: string;
+    fieldStartsAt: string;
+    fieldStartsAtHint: string;
+    fieldNotes: string;
+    fieldFullName: string;
+    fieldPhone: string;
+    fieldEmail: string;
+    fieldCode: string;
+    fieldName: string;
+    fieldCategory: string;
+    fieldDuration: string;
+    fieldBuffer: string;
+    fieldPrice: string;
+    fieldRole: string;
+    fieldDisplayName: string;
+    fieldStatus: string;
+    fieldCancellationReason: string;
+    categoryHair: string;
+    categoryBeauty: string;
+    categoryCare: string;
+    categoryOther: string;
+    roleManager: string;
+    roleStylist: string;
+    roleEsthetician: string;
+    roleAssistant: string;
+    statusConfirmed: string;
+    statusCheckedIn: string;
+    statusCompleted: string;
+    statusCancelled: string;
+    statusNoShow: string;
+    createdAppointment: string;
+    createdClient: string;
+    createdService: string;
+    createdStaff: string;
+    transitionedAppointment: string;
+  };
 };
 
 const FR_COPY: MobileExpoCopy = {
@@ -586,6 +651,70 @@ const FR_COPY: MobileExpoCopy = {
     completeButton: 'Terminer',
     noTaskOnOrder: 'Aucune tâche à faire de votre part sur cet ordre.',
   },
+  salon: {
+    title: 'Salon de coiffure',
+    subtitle: 'Agenda, prestations, equipe et clients du salon',
+    note: 'Le salon doit avoir la solution SalonManager active ; sinon le serveur repond 403 et cet ecran l indique.',
+    kpiTodayAppointments: 'Rendez-vous du jour',
+    kpiExpectedRevenue: "CA attendu aujourd'hui",
+    kpiMonthRevenue: 'CA du mois',
+    kpiActiveClients: 'Clients actifs',
+    listAgenda: 'Agenda',
+    listServices: 'Prestations',
+    listStaff: 'Equipe',
+    listClients: 'Clients',
+    emptyAgenda: 'Aucun rendez-vous a venir.',
+    emptyServices: 'Aucune prestation au catalogue.',
+    emptyStaff: 'Aucun collaborateur enregistre.',
+    emptyClients: 'Aucun client enregistre.',
+    actionAppointment: 'Nouveau rendez-vous',
+    actionAppointmentDesc: 'Reserve un creneau pour un client existant.',
+    actionClient: 'Nouveau client',
+    actionClientDesc: 'Enregistre une fiche client (telephone ou email requis).',
+    actionService: 'Nouvelle prestation',
+    actionServiceDesc: 'Ajoute une prestation et son tarif au catalogue.',
+    actionStaff: 'Nouveau collaborateur',
+    actionStaffDesc: "Ajoute un membre de l'equipe du salon.",
+    rowActionTransition: 'Faire avancer un rendez-vous',
+    rowActionTransitionDesc: "Confirmer, pointer l'arrivee, terminer ou annuler.",
+    fieldClient: 'Client',
+    fieldService: 'Prestation',
+    fieldStaff: 'Collaborateur',
+    fieldStartsAt: 'Debut (AAAA-MM-JJ HH:MM)',
+    fieldStartsAtHint: "Le creneau doit tomber dans les horaires d'ouverture du salon.",
+    fieldNotes: 'Note',
+    fieldFullName: 'Nom complet',
+    fieldPhone: 'Telephone',
+    fieldEmail: 'Email',
+    fieldCode: 'Code',
+    fieldName: 'Nom',
+    fieldCategory: 'Categorie',
+    fieldDuration: 'Duree (minutes)',
+    fieldBuffer: 'Battement (minutes)',
+    fieldPrice: 'Tarif',
+    fieldRole: 'Role',
+    fieldDisplayName: 'Nom affiche',
+    fieldStatus: 'Nouveau statut',
+    fieldCancellationReason: 'Motif (si annulation)',
+    categoryHair: 'Coiffure',
+    categoryBeauty: 'Beaute',
+    categoryCare: 'Soin',
+    categoryOther: 'Autre',
+    roleManager: 'Direction',
+    roleStylist: 'Coiffeur / coiffeuse',
+    roleEsthetician: 'Estheticien(ne)',
+    roleAssistant: 'Accueil / assistant',
+    statusConfirmed: 'Confirme',
+    statusCheckedIn: 'Arrive',
+    statusCompleted: 'Termine',
+    statusCancelled: 'Annule',
+    statusNoShow: 'Absent (no-show)',
+    createdAppointment: 'Rendez-vous cree.',
+    createdClient: 'Client enregistre.',
+    createdService: 'Prestation ajoutee.',
+    createdStaff: 'Collaborateur ajoute.',
+    transitionedAppointment: 'Rendez-vous mis a jour.',
+  },
 };
 
 const EN_COPY: MobileExpoCopy = {
@@ -862,6 +991,70 @@ const EN_COPY: MobileExpoCopy = {
     requiredTag: ' · required',
     completeButton: 'Complete',
     noTaskOnOrder: 'No task assigned to you on this order.',
+  },
+  salon: {
+    title: 'Hair salon',
+    subtitle: 'Diary, treatments, team and clients',
+    note: 'The salon needs the SalonManager solution enabled; otherwise the server answers 403 and this screen says so.',
+    kpiTodayAppointments: "Today's appointments",
+    kpiExpectedRevenue: "Expected revenue today",
+    kpiMonthRevenue: 'Revenue this month',
+    kpiActiveClients: 'Active clients',
+    listAgenda: 'Diary',
+    listServices: 'Treatments',
+    listStaff: 'Team',
+    listClients: 'Clients',
+    emptyAgenda: 'No upcoming appointment.',
+    emptyServices: 'No treatment in the catalogue.',
+    emptyStaff: 'No team member recorded.',
+    emptyClients: 'No client recorded.',
+    actionAppointment: 'New appointment',
+    actionAppointmentDesc: 'Books a slot for an existing client.',
+    actionClient: 'New client',
+    actionClientDesc: 'Records a client file (phone or email required).',
+    actionService: 'New treatment',
+    actionServiceDesc: 'Adds a treatment and its price to the catalogue.',
+    actionStaff: 'New team member',
+    actionStaffDesc: 'Adds a member to the salon team.',
+    rowActionTransition: 'Move an appointment forward',
+    rowActionTransitionDesc: 'Confirm, check in, complete or cancel.',
+    fieldClient: 'Client',
+    fieldService: 'Treatment',
+    fieldStaff: 'Team member',
+    fieldStartsAt: 'Start (YYYY-MM-DD HH:MM)',
+    fieldStartsAtHint: 'The slot must fall inside the salon opening hours.',
+    fieldNotes: 'Note',
+    fieldFullName: 'Full name',
+    fieldPhone: 'Phone',
+    fieldEmail: 'Email',
+    fieldCode: 'Code',
+    fieldName: 'Name',
+    fieldCategory: 'Category',
+    fieldDuration: 'Duration (minutes)',
+    fieldBuffer: 'Buffer (minutes)',
+    fieldPrice: 'Price',
+    fieldRole: 'Role',
+    fieldDisplayName: 'Display name',
+    fieldStatus: 'New status',
+    fieldCancellationReason: 'Reason (if cancelled)',
+    categoryHair: 'Hair',
+    categoryBeauty: 'Beauty',
+    categoryCare: 'Care',
+    categoryOther: 'Other',
+    roleManager: 'Management',
+    roleStylist: 'Stylist',
+    roleEsthetician: 'Beautician',
+    roleAssistant: 'Front desk / assistant',
+    statusConfirmed: 'Confirmed',
+    statusCheckedIn: 'Checked in',
+    statusCompleted: 'Completed',
+    statusCancelled: 'Cancelled',
+    statusNoShow: 'No-show',
+    createdAppointment: 'Appointment booked.',
+    createdClient: 'Client recorded.',
+    createdService: 'Treatment added.',
+    createdStaff: 'Team member added.',
+    transitionedAppointment: 'Appointment updated.',
   },
 };
 
@@ -1140,6 +1333,70 @@ const TR_COPY: MobileExpoCopy = {
     completeButton: 'Tamamla',
     noTaskOnOrder: 'Bu emirde size atanmış görev yok.',
   },
+  salon: {
+    title: 'Kuafor salonu',
+    subtitle: 'Randevu defteri, hizmetler, ekip ve musteriler',
+    note: 'Salonda SalonManager cozumunun etkin olmasi gerekir; aksi halde sunucu 403 doner ve bu ekran bunu belirtir.',
+    kpiTodayAppointments: 'Bugunku randevular',
+    kpiExpectedRevenue: 'Bugun beklenen ciro',
+    kpiMonthRevenue: 'Bu ayin cirosu',
+    kpiActiveClients: 'Aktif musteriler',
+    listAgenda: 'Randevu defteri',
+    listServices: 'Hizmetler',
+    listStaff: 'Ekip',
+    listClients: 'Musteriler',
+    emptyAgenda: 'Yaklasan randevu yok.',
+    emptyServices: 'Katalogda hizmet yok.',
+    emptyStaff: 'Kayitli ekip uyesi yok.',
+    emptyClients: 'Kayitli musteri yok.',
+    actionAppointment: 'Yeni randevu',
+    actionAppointmentDesc: 'Mevcut bir musteri icin saat ayirir.',
+    actionClient: 'Yeni musteri',
+    actionClientDesc: 'Musteri karti olusturur (telefon veya e-posta gerekir).',
+    actionService: 'Yeni hizmet',
+    actionServiceDesc: 'Kataloga hizmet ve fiyatini ekler.',
+    actionStaff: 'Yeni ekip uyesi',
+    actionStaffDesc: 'Salon ekibine bir uye ekler.',
+    rowActionTransition: 'Randevuyu ilerlet',
+    rowActionTransitionDesc: 'Onayla, gelisi isaretle, tamamla veya iptal et.',
+    fieldClient: 'Musteri',
+    fieldService: 'Hizmet',
+    fieldStaff: 'Ekip uyesi',
+    fieldStartsAt: 'Baslangic (YYYY-AA-GG SS:DD)',
+    fieldStartsAtHint: 'Saat, salonun calisma saatleri icinde olmalidir.',
+    fieldNotes: 'Not',
+    fieldFullName: 'Ad soyad',
+    fieldPhone: 'Telefon',
+    fieldEmail: 'E-posta',
+    fieldCode: 'Kod',
+    fieldName: 'Ad',
+    fieldCategory: 'Kategori',
+    fieldDuration: 'Sure (dakika)',
+    fieldBuffer: 'Ara sure (dakika)',
+    fieldPrice: 'Fiyat',
+    fieldRole: 'Gorev',
+    fieldDisplayName: 'Gorunen ad',
+    fieldStatus: 'Yeni durum',
+    fieldCancellationReason: 'Gerekce (iptal ise)',
+    categoryHair: 'Sac',
+    categoryBeauty: 'Guzellik',
+    categoryCare: 'Bakim',
+    categoryOther: 'Diger',
+    roleManager: 'Yonetim',
+    roleStylist: 'Kuafor',
+    roleEsthetician: 'Estetisyen',
+    roleAssistant: 'Resepsiyon / asistan',
+    statusConfirmed: 'Onaylandi',
+    statusCheckedIn: 'Geldi',
+    statusCompleted: 'Tamamlandi',
+    statusCancelled: 'Iptal edildi',
+    statusNoShow: 'Gelmedi',
+    createdAppointment: 'Randevu olusturuldu.',
+    createdClient: 'Musteri kaydedildi.',
+    createdService: 'Hizmet eklendi.',
+    createdStaff: 'Ekip uyesi eklendi.',
+    transitionedAppointment: 'Randevu guncellendi.',
+  },
 };
 
 const AR_COPY: MobileExpoCopy = {
@@ -1413,6 +1670,70 @@ const AR_COPY: MobileExpoCopy = {
     requiredTag: ' · إلزامية',
     completeButton: 'إنهاء',
     noTaskOnOrder: 'لا توجد مهمة مسندة إليك في هذا الأمر.',
+  },
+  salon: {
+    title: 'صالون الحلاقة',
+    subtitle: 'جدول المواعيد والخدمات والفريق والعملاء',
+    note: 'يجب تفعيل حل SalonManager للصالون، وإلا يرد الخادم بالرمز 403 وهذه الشاشة توضح ذلك.',
+    kpiTodayAppointments: 'مواعيد اليوم',
+    kpiExpectedRevenue: 'الإيراد المتوقع اليوم',
+    kpiMonthRevenue: 'إيراد الشهر',
+    kpiActiveClients: 'العملاء النشطون',
+    listAgenda: 'جدول المواعيد',
+    listServices: 'الخدمات',
+    listStaff: 'الفريق',
+    listClients: 'العملاء',
+    emptyAgenda: 'لا يوجد موعد قادم.',
+    emptyServices: 'لا توجد خدمة في الكتالوج.',
+    emptyStaff: 'لا يوجد عضو فريق مسجل.',
+    emptyClients: 'لا يوجد عميل مسجل.',
+    actionAppointment: 'موعد جديد',
+    actionAppointmentDesc: 'يحجز موعدا لعميل مسجل.',
+    actionClient: 'عميل جديد',
+    actionClientDesc: 'يسجل بطاقة عميل (الهاتف أو البريد مطلوب).',
+    actionService: 'خدمة جديدة',
+    actionServiceDesc: 'يضيف خدمة وسعرها إلى الكتالوج.',
+    actionStaff: 'عضو فريق جديد',
+    actionStaffDesc: 'يضيف عضوا إلى فريق الصالون.',
+    rowActionTransition: 'تقديم الموعد إلى المرحلة التالية',
+    rowActionTransitionDesc: 'تأكيد أو تسجيل الحضور أو الإنجاز أو الإلغاء.',
+    fieldClient: 'العميل',
+    fieldService: 'الخدمة',
+    fieldStaff: 'عضو الفريق',
+    fieldStartsAt: 'البداية (YYYY-MM-DD HH:MM)',
+    fieldStartsAtHint: 'يجب أن يقع الموعد داخل ساعات عمل الصالون.',
+    fieldNotes: 'ملاحظة',
+    fieldFullName: 'الاسم الكامل',
+    fieldPhone: 'الهاتف',
+    fieldEmail: 'البريد الإلكتروني',
+    fieldCode: 'الرمز',
+    fieldName: 'الاسم',
+    fieldCategory: 'الفئة',
+    fieldDuration: 'المدة (دقائق)',
+    fieldBuffer: 'فاصل زمني (دقائق)',
+    fieldPrice: 'السعر',
+    fieldRole: 'الدور',
+    fieldDisplayName: 'الاسم المعروض',
+    fieldStatus: 'الحالة الجديدة',
+    fieldCancellationReason: 'السبب (عند الإلغاء)',
+    categoryHair: 'شعر',
+    categoryBeauty: 'تجميل',
+    categoryCare: 'عناية',
+    categoryOther: 'أخرى',
+    roleManager: 'الإدارة',
+    roleStylist: 'مصفف شعر',
+    roleEsthetician: 'خبير تجميل',
+    roleAssistant: 'استقبال / مساعد',
+    statusConfirmed: 'مؤكد',
+    statusCheckedIn: 'حضر',
+    statusCompleted: 'منجز',
+    statusCancelled: 'ملغى',
+    statusNoShow: 'لم يحضر',
+    createdAppointment: 'تم إنشاء الموعد.',
+    createdClient: 'تم تسجيل العميل.',
+    createdService: 'تمت إضافة الخدمة.',
+    createdStaff: 'تمت إضافة عضو الفريق.',
+    transitionedAppointment: 'تم تحديث الموعد.',
   },
 };
 

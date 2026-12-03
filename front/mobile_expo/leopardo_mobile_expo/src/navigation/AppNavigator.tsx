@@ -22,7 +22,7 @@ import { ModuleScreen } from '../screens/modules/ModuleScreen';
 import { ProductionScreen } from '../screens/modules/ProductionScreen';
 import { ModuleActionScreen } from '../screens/modules/ModuleActionScreen';
 import { ModulesPlanScreen } from '../screens/modules/ModulesPlanScreen';
-import { MODULE_WRITES } from '../verticals/actions';
+import { resolveModuleWrites } from '../verticals/actions';
 import { canManageTeam } from '../models/employee';
 import { getBusinessModules } from '../verticals/access';
 import type { ClientModuleKey } from '../verticals/types';
@@ -215,7 +215,7 @@ function MainNavigator() {
       <MainStack.Screen name="ModuleAction">
         {({ route, navigation }) => {
           const { moduleKey, actionKey, row } = route.params;
-          const writes = MODULE_WRITES[moduleKey];
+          const writes = resolveModuleWrites(moduleKey, t);
           const action = row ? undefined : writes?.actions?.find((a) => a.key === actionKey);
           const rowAction = row ? writes?.rowActions?.find((a) => a.key === actionKey) : undefined;
 
