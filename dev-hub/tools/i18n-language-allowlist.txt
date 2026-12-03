@@ -1,0 +1,8 @@
+# Exceptions de la garde de langue i18n (#10100).
+# Une ligne = un préfixe de clé dont la valeur PEUT rester identique au français.
+# - Noms de pays et de villes : identiques dans les 4 locales (Côte d'Ivoire...).
+# - « Café » est aussi un mot anglais : le traduire serait une faute.
+common.countries.
+holidays.countries.
+restaurant.establishmentType.cafe
+restaurant.public.typeCafe
