@@ -1,6 +1,6 @@
 # Brief video — faire agir maintenant · le pointage terrain · TikTok / Reels / Shorts
 
-> Genere par `docs/DISTRIBUTION/scripts/generate-video-brief.py` (`publicite` × `pointage` × `tiktok`).
+> Genere par `docs/DISTRIBUTION/scripts/generate-video-brief.py` (`publicite` × `pointage` × `tiktok` × `self-serve`).
 > **Gabarit a remplir** : les `[A COMPLETER]` sont des emplacements, pas du contenu.
 
 ## Contraintes (non negociables)
@@ -18,6 +18,8 @@
 | Objet | `pointage` — le pointage terrain (module `Attendance`) |
 | Angle | pointer depuis le terrain, sans badge |
 | Cible | TikTok / Reels / Shorts |
+| Segment | `self-serve` — self-serve (PME entrante, leads cold et warm) |
+| Promesse affichee | essai gratuit 14 jours, sans carte bancaire |
 | Duree cible | 15-30 s (max plateforme : 60 s) |
 | Format | vertical 9:16 (Reels/Shorts) ou carre 1:1 (feed) — ratio plateforme 9:16 |
 
@@ -42,14 +44,16 @@
 
 ## Appel a l'action
 
-Essayer gratuitement — lien en bio / premier commentaire
+Essayer gratuitement 14 jours — lien en bio / premier commentaire
+
+> Ne jamais adresser ce brief a un lead hot (score >= 70) : il recoit le pilote payant.
 
 ## Lien et UTM
 
 ```
 utm_source=tiktok
 utm_medium=social
-utm_campaign=publicite-pointage
+utm_campaign=growth-publicite-pointage
 utm_content=[A COMPLETER]
 ```
 

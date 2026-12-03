@@ -90,6 +90,22 @@ test.describe('trade-os — onglets vendeur B2B', () => {
       }),
     );
 
+    // #10144 — la page monte DIX sources en `Promise.allSettled` : les trois
+    // surfaces « promouvoir » (profil, documents, kit) n'étaient pas mockées et
+    // partaient vers le proxy Next, qui attendait 15 s un backend absent puis
+    // répondait 502. `allSettled` attend TOUTES les promesses : les commandes
+    // n'étaient donc posées qu'après ~15 s, au-delà du `toBeVisible` de 15 s.
+    // Mocks neutres : le spec vérifie les onglets Commandes/Contreparties.
+    await page.route('**/api/v1/trade/profile**', (route) =>
+      route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ data: null }) }),
+    );
+    await page.route('**/api/v1/trade/documents**', (route) =>
+      route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(emptyList) }),
+    );
+    await page.route('**/api/v1/trade/promotion-kit**', (route) =>
+      route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ data: null }) }),
+    );
+
     // Session complète (cookie `leopardo_token`, /auth/me, branding, etc.).
     await installAuthenticatedSession(page, {
       user: {

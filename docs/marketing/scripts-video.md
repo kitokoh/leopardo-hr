@@ -4,9 +4,9 @@ _38 scripts video, 5 categories. Source de verite : `docs/marketing/scripts-vide
 
 ## Strategie de distribution
 
-**La distribution naturelle** — La solution se distribue la ou les gens passent deja leur temps : recherche, annuaires, reseaux, places de marche, communautes. Elle s'essaie seule, sans qu'un commercial se deplace, et elle est internationale par construction.
+**Le cycle entreprise, avec un canal self-serve delimite** — La strategie de reference est le cycle entreprise : un groupe multi-entites de 500 a 5 000 salaries, entree par le DAF, produit d'appel = pilote payant de 12 semaines. Le self-serve (annuaires, essai 14 jours, Product Hunt) est un canal secondaire, qui sert les leads cold et warm arrives par recherche organique.
 
-Piliers : A Decouvrabilite, B Auto-service, C International par construction
+Piliers : A Cycle entreprise (strategie de reference), B Self-serve (canal secondaire delimite), C International par construction
 
 Source de verite : `strategie-distribution.json` (page `strategie.html`).
 

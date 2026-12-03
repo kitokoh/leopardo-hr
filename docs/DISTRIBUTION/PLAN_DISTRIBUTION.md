@@ -72,6 +72,62 @@ CRM, avec `owner_id` renseigné (voir `QUALIFICATION_LEADS.md`).
 Un compte qui échoue à un seul critère n'entre pas dans la liste. Dix comptes
 qui cochent les cinq valent mieux que cent qui en cochent deux.
 
+**Comment on vérifie chaque critère** — un critère qu'on ne peut pas vérifier
+n'est pas un critère, c'est une impression :
+
+| # | Critère | Seuil | Où on le vérifie | Si non |
+|---|---|---|---|---|
+| 1 | Taille et structure | 500-5 000 salariés, ≥ 3 entités, ≥ 2 pays | Registre du commerce, rapport annuel, LinkedIn « Établissements » | Trop petit → self-serve ; trop grand → cycle 12-18 mois, hors capacité |
+| 2 | Verticale packagée | Une des 8 verticales §4, statut produit `livré` | `docs/ARCHITECTURE_STATUS.md` §3 | Une verticale sans tests dédiés ne reçoit **ni** campagne **ni** compte cible |
+| 3 | Décideur identifiable | Un DAF nommé, joignable | LinkedIn, presse spécialisée | Sans DAF identifié, le compte reste en veille : on ne prospecte pas la DRH |
+| 4 | Déclencheur technique | Paie en fin de contrat, ERP vieillissant, consolidation manuelle | Offres d'emploi (« migration paie »), communiqués | Pas de déclencheur = pas d'urgence = pas de budget cette année |
+| 5 | Projet daté | Budget voté ou échéance connue | Rapport annuel, presse, conversation | Un projet « un jour » n'est pas un projet |
+
+**Notation** (pour classer les 10, pas pour décider s'ils entrent) :
+
+| Signal | Points |
+|---|---|
+| Paie en fin de contrat dans les 6 mois | +3 |
+| Migration ERP annoncée publiquement | +3 |
+| Croissance externe récente (rachat, nouvelle entité) | +2 |
+| Offre d'emploi « consolidation paie » ou « SIRH groupe » | +2 |
+| DAF présent en conférence sur la paie / la conformité | +1 |
+| Aucun signal | 0 |
+
+Trois comptes à 0 point dans une liste de dix : c'est normal, ils servent de
+témoins. **Six** comptes à 0 point : la liste est une liste d'e-mails, pas une
+liste qualifiée — on recommence le ciblage.
+
+**Fiche de compte** (gabarit à remplir dans le CRM) :
+
+```
+Compte            : [nom — dans le CRM uniquement]
+Salariés          : [n]        Entités : [n]        Pays : [n]
+Verticale         : [une des 8]        Statut produit : [livré / pilot]
+DAF               : [nom, fonction, canal]   → CRM owner_id
+DSI               : [nom, fonction]          → CRM owner_id
+Déclencheur       : [lequel, avec sa date]
+Projet daté       : [échéance, source]
+Score             : [0-11]
+Thèse en 2 phrases: [ce qu'on ferait sur UNE entité, en 12 semaines]
+Risque principal  : [ce qui peut faire échouer le pilote chez eux]
+```
+
+La **thèse en deux phrases** est le seul champ qui compte vraiment : c'est elle
+qui devient le message de l'étape 1 ci-dessous. Si on ne peut pas l'écrire, le
+compte n'est pas compris — et un message générique se voit immédiatement.
+
+**Ce qui disqualifie immédiatement** (limites réelles du produit au 2026-12-02,
+pas des préférences commerciales) :
+
+- le compte exige une conformité légale « validée » — les référentiels de paie
+  sont en statut `pilot` ;
+- le compte exige SOC 2 ou ISO 27001 **avant** le pilote — nous ne les avons pas ;
+- le compte veut un déploiement groupe d'emblée — le plan commence par **une**
+  entité ;
+- le compte est une administration publique — cycle d'achat incompatible avec un
+  pilote de 12 semaines.
+
 ### P2 — La séquence outbound
 
 L'entrée est le **DAF**, jamais la DRH (`REPOSITIONNEMENT_2026.md` l. 124).
@@ -86,6 +142,107 @@ La DRH est l'utilisateur, pas le déclencheur d'achat.
 
 **Ce qu'on ne fait pas :** envoyer une séquence de masse. Dix comptes, dix
 messages différents, écrits à partir de ce qu'on sait d'eux.
+
+#### Étape 1 — Observation nominative (90 mots maximum)
+
+```
+Objet : [une observation factuelle sur leur situation — pas un pitch]
+
+Bonjour [Prénom],
+
+[Un fait vérifié sur leur groupe : « vous avez ouvert une troisième entité en
+[ville] en [mois] », « votre rapport annuel mentionne [n] pays », « l'offre
+pour un responsable consolidation paie que vous avez publiée en [mois] »].
+
+Dans ce genre de configuration, la paie se consolide souvent à la main entre
+les entités, et les heures des sites arrivent au siège avec une semaine de
+retard.
+
+Est-ce que c'est un sujet chez vous en ce moment ? 15 minutes suffisent pour
+le savoir.
+
+[Signature]
+```
+
+**Ce qui fait échouer ce message** : une phrase qui pourrait être envoyée à
+n'importe quel groupe (« dans un environnement multi-entités, la paie est
+complexe »). Si le fait du premier paragraphe n'est pas vérifiable, on ne
+l'écrit pas — on cherche un autre fait.
+
+#### Étape 2 — Appel de 15 minutes
+
+**Objectif** : qualifier ou disqualifier. **Ne pas présenter le produit.**
+
+1. **« Combien d'entités juridiques, et dans combien de pays ? »**
+   → Si < 3 entités ou 1 seul pays : hors cible, on arrête poliment.
+2. **« Comment la paie est-elle consolidée aujourd'hui entre les entités ? »**
+   → La réponse révèle le vrai problème : tableur, prestataire par pays, ERP unique.
+3. **« Quelle est l'échéance ? Un contrat qui se termine, un budget voté, une migration ? »**
+   → Sans échéance, il n'y a pas de projet cette année. On note et on reprend dans 6 mois.
+
+**Ce qu'on écoute** : « ressaisie », « tableur », « on consolide à la main ».
+C'est le signal d'achat. « On verra l'année prochaine » est le signal de sortie.
+
+#### Étape 3 — E-mail de suivi (une page)
+
+```
+Objet : Une entité, 12 semaines, [n] salariés — ce qu'on ferait chez [Groupe]
+
+Bonjour [Prénom],
+
+Suite à notre échange, voici ce qu'on propose — sur **une** entité, pas sur le
+groupe :
+
+- Périmètre : [entité], [site], [n] salariés
+- Durée : 12 semaines
+- Ce qu'on livre : la paie de l'entité dans notre moteur, le pointage du site
+  avec preuve des heures, les exports comptables
+- Critères de succès, écrits avant de commencer :
+  1. 3 paies consécutives sans erreur imputable à l'outil
+  2. 100 % des heures du site prouvées
+  3. Revue technique avec votre DSI avant signature
+- Prix : [8-15 k€] pour le pilote
+
+Ce qu'on ne promet pas : pas de conformité légale « validée » (nos référentiels
+de paie sont en statut pilote), pas de SOC 2 ni ISO 27001 à ce jour, pas de
+déploiement groupe avant un pilote réussi.
+
+Si le périmètre vous convient, la prochaine étape est une revue technique avec
+votre DSI — nous venons avec le dossier de sécurité.
+
+[Signature]
+```
+
+> La section « ce qu'on ne promet pas » n'est pas une précaution : c'est ce qui
+> fait qu'un DAF nous croit sur le reste. Un dossier qui cache ses manques se
+> fait démonter en revue.
+
+#### Étape 4 — Revue technique (DSI + DAF)
+
+| Point | Ce qu'on apporte | Ce qu'on dit si ce n'est pas prêt |
+|---|---|---|
+| SSO | Architecture cible, date de livraison | « Pas livré au [date]. Cible : [date]. OIDC et MFA disponibles aujourd'hui. » |
+| Multi-entités | Modèle de données cible | « En cours. Le pilote porte sur une entité, ce qui ne dépend pas de la consolidation. » |
+| Audit | Journal applicatif actuel | « Piste inaltérable en cours. Cible : [date]. » |
+| Isolation | Modèle multi-tenant + tests | Preuve à montrer |
+| Hébergement | Régions, sous-traitants | Selon `SECURITE/PLAN_DOSSIER.md` §2 |
+
+**Ne jamais improviser une réponse technique en revue.** « Je reviens vers vous
+avec la preuve » vaut mieux qu'une réponse fausse : un DSI vérifie.
+
+#### Cadence
+
+| Jour | Action |
+|---|---|
+| J0 | Étape 1 envoyée |
+| J+3 | Relance courte si pas de réponse (2 lignes, même fil) |
+| J+7 | Si toujours rien : le compte passe en veille, on ne relance pas une troisième fois |
+| J+10 | Étape 2 (appel) si réponse positive |
+| J+14 | Étape 3 (e-mail de suivi) |
+| J+21 | Étape 4 (revue technique) |
+
+**Dix comptes en parallèle, pas dix messages le même jour.** Un envoi groupé se
+voit et se signale entre DAF d'un même secteur.
 
 ## 4. Verticales cibles
 

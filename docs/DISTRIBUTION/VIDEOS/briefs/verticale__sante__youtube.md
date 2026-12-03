@@ -19,6 +19,8 @@
 | Cible | cliniques privees, polycliniques, centres de soins, cabinets de groupe |
 | Objectif | montrer l'agenda, le dossier de soin et l'ordonnance |
 | Plateforme | YouTube |
+| Segment | `entreprise` — entreprise (groupe multi-entites 500-5 000 salaries) |
+| Promesse affichee | pilote payant 12 semaines sur une entite, criteres de succes ecrits |
 | Duree cible | 30 s (max plateforme : 10 min) |
 | Format | 16:9 master — ratios 16:9 / 9:16 / 1:1 ; ratio plateforme 16:9 |
 
@@ -44,14 +46,16 @@
 
 ## Appel a l'action
 
-Essayer gratuitement 14 jours — lien vers l'essai.
+Demander un pilote payant de 12 semaines — lien vers la page pilote
+
+> Ne jamais promettre d'essai gratuit 14 jours : la cible entreprise achete un pilote payant.
 
 ## Lien et UTM
 
 ```
 utm_source=youtube
 utm_medium=social
-utm_campaign=verticale-sante
+utm_campaign=pilote-entreprise-verticale-sante
 utm_content=[A COMPLETER]
 ```
 

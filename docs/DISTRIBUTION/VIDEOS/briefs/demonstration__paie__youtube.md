@@ -1,6 +1,6 @@
 # Brief video — prouver que ca marche · la paie · YouTube
 
-> Genere par `docs/DISTRIBUTION/scripts/generate-video-brief.py` (`demonstration` × `paie` × `youtube`).
+> Genere par `docs/DISTRIBUTION/scripts/generate-video-brief.py` (`demonstration` × `paie` × `youtube` × `self-serve`).
 > **Gabarit a remplir** : les `[A COMPLETER]` sont des emplacements, pas du contenu.
 
 ## Contraintes (non negociables)
@@ -18,6 +18,8 @@
 | Objet | `paie` — la paie (module `Payroll`) |
 | Angle | le bulletin juste, sans reprise manuelle |
 | Cible | YouTube |
+| Segment | `self-serve` — self-serve (PME entrante, leads cold et warm) |
+| Promesse affichee | essai gratuit 14 jours, sans carte bancaire |
 | Duree cible | 2-5 min (max plateforme : 10 min) |
 | Format | horizontal 16:9 (YouTube), capture d'ecran commentee — ratio plateforme 16:9 |
 
@@ -44,12 +46,14 @@
 
 Essayer sur vos donnees — lien vers l'essai
 
+> Ne jamais adresser ce brief a un lead hot (score >= 70) : il recoit le pilote payant.
+
 ## Lien et UTM
 
 ```
 utm_source=youtube
 utm_medium=social
-utm_campaign=demonstration-paie
+utm_campaign=growth-demonstration-paie
 utm_content=[A COMPLETER]
 ```
 

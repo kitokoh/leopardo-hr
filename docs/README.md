@@ -65,6 +65,7 @@ docs/
 ├── governance/      # GOUVERNANCE, GESTION_PROJET, PROTOCOLES, plan, pilotes
 ├── contributing/    # contributing, GUIDES, CONTEXT, user-guide, ai
 ├── business/        # vente/ ✅ créé (#7844 ph.1) ; GOTO_MARKET → go-to-market/ à terme (→ §3 : publication ?)
+├── DISTRIBUTION/    # poste de pilotage de la distribution : plan, SUIVI.md, sécurité, briefs vidéo, référencement
 ├── archive/         # archive, notes, PROMPTS_EXECUTION (historique gelé)
 └── assets/          # assets partagés
 ```
@@ -77,6 +78,25 @@ docs/
 | ~~`GTM/`~~ | ✅ fusionné dans `GOTO_MARKET/` (#7844 ph.1, 2026-09-23) | — |
 | ~~`STRATEGIE_COMMERCIALE/`~~ | ✅ déplacé vers `business/vente/` (#7844 ph.1) | candidat n°1 au dépôt privé (décision #7982) |
 | ~~`commercial/`~~ | ✅ fusionné dans `business/vente/` (#7844 ph.1) | — |
+
+### Distribution — où l'on pilote la mise sur le marché
+
+[`DISTRIBUTION/`](DISTRIBUTION/README.md) est le **poste de pilotage** de la distribution : il
+**décide** (`PLAN_DISTRIBUTION.md`), **produit** (briefs vidéo, textes de référencement) et
+**suit** l'état de chaque action (`SUIVI.md`, registre unique). Il ne recopie pas la stratégie :
+le positionnement, le pitch canonique et les canaux vivent dans `GOTO_MARKET/` et
+`REFERENTIEL_PRODUIT/`, et il y renvoie.
+
+| Question | Où aller |
+|---|---|
+| Qu'est-ce qui est fait, à faire, publié ? | [`DISTRIBUTION/SUIVI.md`](DISTRIBUTION/SUIVI.md) |
+| Quel compte cibler, quel message envoyer au DAF ? | [`DISTRIBUTION/PLAN_DISTRIBUTION.md`](DISTRIBUTION/PLAN_DISTRIBUTION.md) |
+| Que répondre à un RSSI ? | [`DISTRIBUTION/SECURITE/DOSSIER_SECURITE.md`](DISTRIBUTION/SECURITE/DOSSIER_SECURITE.md) |
+| Quel brief vidéo pour telle cible ? | [`DISTRIBUTION/VIDEOS/INDEX.md`](DISTRIBUTION/VIDEOS/INDEX.md) |
+| Où inscrire la solution pour le SEO ? | [`DISTRIBUTION/REFERENCEMENT/PLATEFORMES.md`](DISTRIBUTION/REFERENCEMENT/PLATEFORMES.md) |
+
+Les compteurs ne sont pas saisis : ils sont **mesurés** par
+`python3 docs/DISTRIBUTION/scripts/distribution-status.py` (garde CI : `--check`).
 
 ---
 
@@ -249,7 +269,6 @@ Création de `domains/`, `platforms/`, `quality/`… et déplacement des dossier
 | [`HR/`](HR/) · [`accounting/`](accounting/) · [`payroll/`](payroll/) · [`attendance/`](attendance/) · [`expense/`](expense/) | RH · comptabilité · paie · pointage · notes de frais |
 | [`restaurant/`](restaurant/) · [`travel/`](travel/) · [`contracts/`](contracts/) | Verticales Restaurant/Travel · contrats inter-BC |
 | [`GUIDES/`](GUIDES/) · [`user-guide/`](user-guide/) · [`contributing/`](contributing/) | Guides utilisateurs · guides transverses · contribution |
-| [`i18n/`](i18n/) | Suivi des lots d'internationalisation |
 | [`design/`](design/) · [`assets/`](assets/) | Design (sources canoniques) · assets partagés |
 
 ### 📝 Historique & archive

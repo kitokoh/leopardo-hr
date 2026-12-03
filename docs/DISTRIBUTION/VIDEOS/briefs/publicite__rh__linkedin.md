@@ -1,6 +1,6 @@
 # Brief video — faire agir maintenant · la gestion RH · LinkedIn
 
-> Genere par `docs/DISTRIBUTION/scripts/generate-video-brief.py` (`publicite` × `rh` × `linkedin`).
+> Genere par `docs/DISTRIBUTION/scripts/generate-video-brief.py` (`publicite` × `rh` × `linkedin` × `self-serve`).
 > **Gabarit a remplir** : les `[A COMPLETER]` sont des emplacements, pas du contenu.
 
 ## Contraintes (non negociables)
@@ -18,6 +18,8 @@
 | Objet | `rh` — la gestion RH (module `HR`) |
 | Angle | le dossier employe au meme endroit |
 | Cible | LinkedIn |
+| Segment | `self-serve` — self-serve (PME entrante, leads cold et warm) |
+| Promesse affichee | essai gratuit 14 jours, sans carte bancaire |
 | Duree cible | 15-30 s (max plateforme : 3 min) |
 | Format | vertical 9:16 (Reels/Shorts) ou carre 1:1 (feed) — ratio plateforme 1:1 ou 16:9 |
 
@@ -42,14 +44,16 @@
 
 ## Appel a l'action
 
-Essayer gratuitement — lien en bio / premier commentaire
+Essayer gratuitement 14 jours — lien en bio / premier commentaire
+
+> Ne jamais adresser ce brief a un lead hot (score >= 70) : il recoit le pilote payant.
 
 ## Lien et UTM
 
 ```
 utm_source=linkedin
 utm_medium=social
-utm_campaign=publicite-rh
+utm_campaign=growth-publicite-rh
 utm_content=[A COMPLETER]
 ```
 

@@ -1135,6 +1135,84 @@ def page_recap(loc: str) -> str:
 """)
 
 
+def build_strategie_markdown() -> str:
+    """Export Markdown de `strategie-distribution.json` (source de verite).
+
+    Ce fichier se declarait « export lisible » du JSON mais etait maintenu a la
+    main : il a donc pu affirmer une strategie que l'ADR-GTM-001 avait remplacee
+    (distribution naturelle auto-servie presentee comme strategie active, alors
+    que le cycle entreprise est la reference depuis le 2026-12-01). Le generer
+    supprime la cause : une seule source, aucune derive possible.
+    """
+    if not STRAT:
+        return ("# Strategie de distribution\n\n"
+                f"> Source de verite absente : `{STRAT_FILENAME}`.\n")
+
+    pos = STRAT.get("positionnement") or {}
+    meta = STRAT.get("_meta") or {}
+    lines = ["# Strategie de distribution", "",
+             f"> **Source de verite :** `{STRAT_FILENAME}` — ce Markdown en est "
+             "l'export genere par `build_marketing.py`. Ne pas editer a la main.",
+             f"> **Mis a jour :** {meta.get('updated', '')} · "
+             f"**Arbitrage :** {meta.get('arbitrage', '')}", ""]
+
+    lines += [f"## {pos.get('titre', '')}", "", pos.get("these", ""), ""]
+
+    if pos.get("contraintes"):
+        lines += ["### Contraintes", ""]
+        lines += [f"- {c}" for c in pos["contraintes"]]
+        lines += [""]
+
+    if pos.get("interdits"):
+        lines += ["### Interdits", ""]
+        lines += [f"- {i}" for i in pos["interdits"]]
+        lines += [""]
+
+    for p in STRAT.get("piliers") or []:
+        lines += [f"## Pilier {p['id']} — {p['nom']}", "",
+                  f"**{p.get('promesse', '')}**", "", p.get("resume", ""), ""]
+        rows = []
+        for lv in p.get("leviers") or []:
+            rows.append((lv["nom"], lv["mecanisme"], lv["preuve"]))
+        for et in p.get("etapes") or []:
+            rows.append((et["etape"], et["attendu"], et["etat"]))
+        for dm in p.get("dimensions") or []:
+            rows.append((dm["dimension"], dm["mecanisme"], dm["etat"]))
+        if rows:
+            lines += ["| Element | Mecanisme | Preuve / etat |", "|---|---|---|"]
+            lines += [f"| **{a}** | {b} | {c} |" for a, b, c in rows]
+            lines += [""]
+
+    if STRAT.get("boucle"):
+        lines += ["## La boucle", ""]
+        lines += [f"{b['n']}. **{b['nom']}** — {b['detail']}"
+                  for b in STRAT["boucle"]]
+        lines += [""]
+
+    if STRAT.get("indicateurs"):
+        lines += ["## Indicateurs (mesures, jamais saisis)", "",
+                  "| Indicateur | Source | Frequence |", "|---|---|---|"]
+        lines += [f"| {i['indicateur']} | {i['source']} | {i['frequence']} |"
+                  for i in STRAT["indicateurs"]]
+        lines += [""]
+
+    for fam in STRAT.get("canaux") or []:
+        lines += [f"## Canaux — {fam['famille']}", "",
+                  "| Canal | Cible | Statut | Owner |", "|---|---|---|---|"]
+        lines += [f"| {c['nom']} | {c['cible']} | {c['statut']} | {c['owner']} |"
+                  for c in fam.get("canaux") or []]
+        lines += [""]
+
+    if STRAT.get("automations"):
+        lines += ["## Automations", "",
+                  "| Automation | Declencheur | Sortie | Etat |", "|---|---|---|---|"]
+        lines += [f"| {a['nom']} | {a['declencheur']} | {a['sortie']} | {a['etat']} |"
+                  for a in STRAT["automations"]]
+        lines += [""]
+
+    return "\n".join(lines)
+
+
 def build_markdown() -> str:
     lines = ["# Scripts marketing — leopardo-hr", "",
              f"_{len(SCRIPTS)} scripts video, {len(CATEGORIES)} categories. "
@@ -1583,6 +1661,12 @@ def write_locale(out: Path, loc: str) -> int:
         (root / CSV_FILENAME).write_text("\ufeff" + build_calendrier_csv(),
                                          encoding="utf-8", newline="")
         (root / "scripts-video.md").write_text(build_markdown(), encoding="utf-8")
+        # Export Markdown de la strategie : GENERE depuis le JSON, jamais edite
+        # a la main (voir build_strategie_markdown). Le fichier est declare
+        # genere dans dev-hub/tools/check-docs-inventory.py : il ne consomme pas
+        # le budget documentaire, puisqu'il se regenere a l'identique.
+        (root / "strategie-distribution.md").write_text(
+            build_strategie_markdown(), encoding="utf-8")
 
     return 6 + len(CATEGORIES) + len(SCRIPTS)
 

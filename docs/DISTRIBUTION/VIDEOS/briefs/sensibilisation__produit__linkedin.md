@@ -1,6 +1,6 @@
 # Brief video — faire comprendre un probleme, sans vendre le produit comme solution unique · la suite metier Leopardo · LinkedIn
 
-> Genere par `docs/DISTRIBUTION/scripts/generate-video-brief.py` (`sensibilisation` × `produit` × `linkedin`).
+> Genere par `docs/DISTRIBUTION/scripts/generate-video-brief.py` (`sensibilisation` × `produit` × `linkedin` × `self-serve`).
 > **Gabarit a remplir** : les `[A COMPLETER]` sont des emplacements, pas du contenu.
 
 ## Contraintes (non negociables)
@@ -18,6 +18,8 @@
 | Objet | `produit` — la suite metier Leopardo (module `—`) |
 | Angle | la suite, pas un outil isole |
 | Cible | LinkedIn |
+| Segment | `self-serve` — self-serve (PME entrante, leads cold et warm) |
+| Promesse affichee | essai gratuit 14 jours, sans carte bancaire |
 | Duree cible | 60-120 s (max plateforme : 3 min) |
 | Format | horizontal 16:9 (LinkedIn/YouTube) — ratio plateforme 1:1 ou 16:9 |
 
@@ -44,12 +46,14 @@
 
 Et chez vous ? — commentaire ou message
 
+> Ne jamais adresser ce brief a un lead hot (score >= 70) : il recoit le pilote payant.
+
 ## Lien et UTM
 
 ```
 utm_source=linkedin
 utm_medium=social
-utm_campaign=sensibilisation-produit
+utm_campaign=growth-sensibilisation-produit
 utm_content=[A COMPLETER]
 ```
 
