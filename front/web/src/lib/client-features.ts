@@ -95,7 +95,7 @@ export type ClientModuleKey =
   // BC-42 PRODUCTION (#10051/#10058) — verticale fabrication sur commande.
   // Meme cle que le mobile (`verticals/types.ts`) : la parite des cles est
   // verifiee par la garde de parite front.
-  | 'production';
+  | 'production'
   // SALON-001 — verticale coiffure / esthétique (salons de coiffure,
   // instituts de beauté) : espace de gestion du salon.
   | 'salon'
@@ -113,8 +113,7 @@ export type FeatureState = 'available' | 'trial' | 'locked';
  * (#7225 — audit 2026-09-10 : le menu listait « Restaurant » à une agence de
  * voyage car les modules métier étaient rangés dans les groupes transverses.)
  */
-export type BusinessVertical = 'restaurant' | 'travel' | 'education' | 'fuel' | 'health' | 'commerce' | 'mobility' | 'trade' | 'hospitality' | 'production';
-export type BusinessVertical = 'restaurant' | 'travel' | 'education' | 'fuel' | 'health' | 'commerce' | 'mobility' | 'trade' | 'hospitality' | 'beauty';
+export type BusinessVertical = 'restaurant' | 'travel' | 'education' | 'fuel' | 'health' | 'commerce' | 'mobility' | 'trade' | 'hospitality' | 'production' | 'beauty';
 
 /**
  * Portée d'un module :
