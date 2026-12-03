@@ -8,6 +8,7 @@ use App\Core\Auth\Domain\Models\Employee;
 use App\Core\Auth\Infrastructure\Mail\PasswordResetMail;
 use App\Shared\Rules\PasswordPolicy;
 use App\Support\SearchPathGuard;
+use App\Support\SchemaName;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -279,7 +280,7 @@ class PasswordResetController
 
     private function isSafeSchemaName(string $schema): bool
     {
-        return preg_match('/^[a-z][a-z0-9_]*$/', $schema) === 1;
+        return SchemaName::isValid($schema);
     }
 
     private function currentSearchPath(): ?string

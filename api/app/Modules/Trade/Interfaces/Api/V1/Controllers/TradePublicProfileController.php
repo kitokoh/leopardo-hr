@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Modules\Trade\Interfaces\Api\V1\Resources\PublicTradeProductResource;
 use App\Shared\Discovery\PublicProfileLocator;
 use App\Support\SearchPathGuard;
+use App\Support\SchemaName;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -229,7 +230,7 @@ class TradePublicProfileController extends Controller
 
         $schema = (string) ($row->schema_name ?? '');
 
-        if ($schema === '' || preg_match('/^[A-Za-z_][A-Za-z0-9_]*$/', $schema) !== 1) {
+        if ($schema === '' || ! SchemaName::isValid($schema)) {
             return 'shared_tenants';
         }
 
