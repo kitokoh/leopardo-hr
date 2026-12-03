@@ -27,20 +27,32 @@ Signer **un pilote payant** sur une entité d'un groupe multi-entités de 500 à
 
 **Ce que l'on ne fait pas** : prospecter avant que les prérequis bloquants
 soient livrés. Le repositionnement déclare SAML, multi-entités et audit
-immuable **bloquants avant prospection** — et les trois sont absents du code
-au 2026-12-01. Un pilote brûlé sur une revue DSI ferme le segment.
+immuable **bloquants avant prospection**. Un pilote brûlé sur une revue DSI
+ferme le segment.
 
 ## 2. Prérequis bloquants (avant le premier appel)
 
-| Prérequis | État au 2026-12-01 | Pourquoi c'est bloquant |
+**La liste de référence est `SUIVI.md` §1.1 — sept lignes, pas quatre.** Ce
+plan en résume les quatre qui se voient en revue technique ; les trois autres
+(dossier de sécurité, référentiel de paie DZ validé, test de charge) bloquent
+autant et sont suivis au même endroit. Un compteur qui annoncerait « quatre »
+ici et « sept » dans le tableau de bord rendrait la règle « pas de prospection
+avant P0 » invérifiable : chacun pourrait considérer que « les quatre du plan »
+sont verts et lancer l'outbound.
+
+| Prérequis | État au 2026-12-03 | Pourquoi c'est bloquant |
 |---|---|---|
 | **SAML 2.0** (Entra ID + ADFS) | ❌ `SSOService.php` déclare `'saml' => false` | Un DSI ne valide pas un outil sans SSO fédéré. |
 | **Multi-entités** | ❌ Aucun modèle d'entité juridique | C'est le besoin n°1 du segment : une paie par entité, un total groupe. |
 | **Audit immuable** | ✅ Livré le 2026-12-03 (#10156) — triggers append-only sur `audit_logs` | Le besoin n°3 est aussi critique que la paie pour un groupe. |
-| **Dossier de sécurité** (60 questions type) | ❌ Non constitué | Il est demandé avant tout pilote, pas après. |
+| **SCIM 2.0** (provisioning) | ❌ 0 occurrence de `scim` dans `api/app` | Arrivées/départs manuels à 500-5 000 salariés : le DSI compte les heures. |
+| **Dossier de sécurité** (60 questions type) | ❌ Sections 1-3 rédigées, dossier non complet | Il est demandé avant tout pilote, pas après. |
+| **Référentiel de paie DZ validé** | ❌ Référentiels en statut `pilot` | Un DAF ne signe pas sur un référentiel non validé par un conseil local. |
+| **Test de charge 1 000+ salariés** | ❌ Charge non mesurée au-delà de quelques centaines | Le pilote échoue sur la charge s'il n'est pas testé avant, pas pendant. |
 
-**Règle :** tant que ces quatre lignes ne sont pas vertes, ce plan reste en
-phase 0. Les actions de §3 sont prêtes, pas lancées.
+**Règle :** tant que ces **sept** lignes ne sont pas vertes, ce plan reste en
+phase 0. Les actions de §3 sont prêtes, pas lancées. L'avancement est mesuré par
+`scripts/distribution-status.py` (aujourd'hui **1/7**).
 
 ## 3. Séquence entreprise
 

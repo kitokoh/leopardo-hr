@@ -1,6 +1,6 @@
-# Brief technique — les 4 prérequis P0
+# Brief technique — les 4 chantiers de code des prérequis P0
 
-> **Statut :** brief de conception, non implémenté.
+> **Statut :** brief de conception. Le chantier 3 (audit immuable) est **livré** (#10156) ; les trois autres restent à ouvrir.
 > **Date :** 2026-12-03 · **Référence :** `PLAN_DISTRIBUTION.md` §2 et §3 (phase P0).
 > **Public :** équipe technique. Ce document dit *quoi construire*, *où*, *comment on
 > prouve que c'est construit*, et *combien de temps ça prend*. Il ne remplace pas les
@@ -10,10 +10,17 @@
 > 2026-12-03**, pas une intention. Un état « absent » est un fait mesuré, pas un
 > jugement. Les estimations sont des estimations : elles sont données en semaines
 > d'ingénieur, pas en dates de livraison.
+>
+> ⚠️ **4 chantiers de code ≠ 4 prérequis bloquants.** Ce document couvre les quatre
+> prérequis qui demandent du code. La règle de blocage du plan porte sur **sept**
+> lignes (`SUIVI.md` §1.1) : les trois autres — dossier de sécurité complet,
+> référentiel de paie DZ validé par un conseil local, test de charge 1 000+ — ne
+> sont pas des chantiers de code et sont suivis au même registre. Le tableau de
+> bord mesure les sept (`distribution-status.py`, aujourd'hui **1/7**).
 
 ## 0. Pourquoi ces quatre-là, et pas d'autres
 
-`PLAN_DISTRIBUTION.md` §2 déclare quatre prérequis bloquants avant le premier appel
+`PLAN_DISTRIBUTION.md` §2 déclare ces quatre chantiers bloquants avant le premier appel
 commercial. Le raisonnement est le même pour les quatre : **un pilote perdu sur une
 revue DSI ferme le segment**, et le segment ne se rouvre pas avec le même compte.
 
@@ -245,6 +252,19 @@ taux de change est une décision **produit**, pas technique. À trancher avant l
 semaine 3, sinon le lot 3 se bloque.
 
 ## 4. Prérequis 3 — Audit immuable (piste append-only)
+
+> **État au 2026-12-03 : couches 1 et 2 livrées (#10156). Couche 3 non livrée.**
+>
+> Ce qui est en place : `REVOKE UPDATE/DELETE/TRUNCATE FROM PUBLIC` (best-effort)
+> et les triggers `BEFORE UPDATE OR DELETE` / `BEFORE TRUNCATE` sur `audit_logs`,
+> avec l'exception de rétention RGPD par drapeau de session `app.audit_purge`
+> (`auditLogRetentionOverride()`). Vérifié sur PostgreSQL 15 réel.
+>
+> Ce qui reste : la **couche 3** (chaînage `prev_hash`/`row_hash`/`sequence_no` et
+> `audit:verify-chain`). Elle ne bloque pas la revue DSI — les couches 1 et 2
+> répondent à « peut-on modifier le journal ? » par non — mais elle répond à
+> « comment le prouvez-vous si quelqu'un a restauré un dump ancien ? ». À ouvrir
+> comme chantier distinct avant la première revue technique d'un groupe.
 
 ### 4.1 Le problème réel
 
