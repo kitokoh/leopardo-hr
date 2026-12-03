@@ -115,8 +115,17 @@ class AiPilotSeeder extends Seeder
         $companyId = (string) $company->id;
         $now = now();
 
-        // Registre d'outils IA (réentrant : pas d'upsert si déjà présents).
-        $this->callOnce(AIToolRegistrySeeder::class);
+        // Registre d'outils IA. On appelle le seeder DIRECTEMENT (et non
+        // `callOnce`) : le drapeau « déjà appelé » de `callOnce` est porté par
+        // un état STATIQUE de processus, partagé par tous les tests d'un même
+        // worker paratest. Un test qui avait déjà semé le registre dans le même
+        // processus faisait donc sauter silencieusement l'appel ici — la table
+        // restait vide (rollback de la transaction précédente) et
+        // `assertGreaterThan(0, 0)` échouait, alors qu'aucun défaut de schéma
+        // n'existait. `AIToolRegistrySeeder` est idempotent par construction
+        // (`updateOrInsert` sur `name` et `active`) : l'appeler sans garde
+        // reproduit exactement la règle de réentrance attendue.
+        $this->call(AIToolRegistrySeeder::class);
 
         $principal = DB::table('employees')
             ->where('company_id', $companyId)

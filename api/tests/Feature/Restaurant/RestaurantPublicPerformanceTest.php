@@ -188,6 +188,16 @@ class RestaurantPublicPerformanceTest extends TestCase
             ->getJson('/api/v1/public/restaurant/shop/orders/'.$singleReference.'?secret='.$singleSecret)
             ->assertOk();
 
+        // Le pré-chauffage doit couvrir LES DEUX commandes : les lectures
+        // uniques (jeton boutique, tenant, commande, lignes) sont payées une
+        // fois par référence. Seule la mono-article était réchauffée, si bien
+        // que la mesure 5 articles — mesurée en second — payait encore sa
+        // propre résolution et affichait un écart d'une requête, sans aucun
+        // N+1 (l'eager loading `items.product` est en place).
+        $this->withHeader('X-Restaurant-Shop-Token', $ctx['token'])
+            ->getJson('/api/v1/public/restaurant/shop/orders/'.$manyReference.'?secret='.$manySecret)
+            ->assertOk();
+
         $oneItem = $this->queryCount(function () use ($ctx, $singleReference, $singleSecret): void {
             $this->withHeader('X-Restaurant-Shop-Token', $ctx['token'])
                 ->getJson('/api/v1/public/restaurant/shop/orders/'.$singleReference.'?secret='.$singleSecret)

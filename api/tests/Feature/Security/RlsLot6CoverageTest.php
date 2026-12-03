@@ -179,13 +179,38 @@ final class RlsLot6CoverageTest extends TestCase
      */
     private function tenantMigrationsApplied(): bool
     {
+        // Le registre PERTINENT est celui des migrations TENANT
+        // (`shared_tenants.migrations`), pas `public.migrations`. Le second
+        // survit au `DROP SCHEMA shared_tenants CASCADE` du harnais
+        // (`RefreshTenantDatabase::runPublicMigrations()`), donc il continue
+        // de porter l'entrée #9975 alors même que les tables du lot 6 ont été
+        // détruites puis recréées par la fixture MVP. Lire `public.migrations`
+        // faisait donc passer une base « fixture » pour une base migrée : le
+        // test partait sur les 20 tables, n'en trouvait que celles de la
+        // fixture, et échouait en « tables absentes » alors que la migration
+        // est correcte. C'est bien un défaut de harnais, pas de migration.
+        //
+        // Sur une base réellement migrée par `database/migrations/tenant`, le
+        // runner écrit ses entrées dans `shared_tenants.migrations` (search_path
+        // `shared_tenants,public`) : c'est la seule preuve que les tables
+        // viennent des migrations et non de la fixture.
         try {
-            return DB::table('public.migrations')
+            if (DB::getDriverName() !== 'pgsql') {
+                return false;
+            }
+
+            $repo = DB::selectOne("SELECT to_regclass('shared_tenants.migrations') AS repo");
+
+            if ($repo === null || $repo->repo === null) {
+                return false;
+            }
+
+            return DB::table('shared_tenants.migrations')
                 ->where('migration', 'like', '%9975_enable_rls_on_sensitive_tables%')
                 ->exists();
         } catch (\Throwable) {
-            // Pas de registre `public.migrations` (base non migrée) : même
-            // conclusion que « non appliquée ».
+            // Pas de registre tenant (base non migrée) : même conclusion que
+            // « non appliquée ».
             return false;
         }
     }
