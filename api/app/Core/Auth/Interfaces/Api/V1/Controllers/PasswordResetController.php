@@ -6,12 +6,12 @@ namespace App\Core\Auth\Interfaces\Api\V1\Controllers;
 
 use App\Core\Auth\Domain\Models\Employee;
 use App\Core\Auth\Infrastructure\Mail\PasswordResetMail;
-use App\Shared\Rules\PasswordPolicy;
-use App\Support\SearchPathGuard;
+use App\Core\Auth\Interfaces\Api\V1\Requests\ForgotPasswordRequest;
+use App\Core\Auth\Interfaces\Api\V1\Requests\ResetPasswordRequest;
 use App\Support\SchemaName;
+use App\Support\SearchPathGuard;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
@@ -37,11 +37,9 @@ class PasswordResetController
 {
     private const TOKEN_TTL_MINUTES = 60;
 
-    public function forgot(Request $request): JsonResponse
+    public function forgot(ForgotPasswordRequest $request): JsonResponse
     {
-        $validated = $request->validate([
-            'email' => ['required', 'email', 'max:255'],
-        ]);
+        $validated = $request->validated();
 
         /** @var array{email: string} $validated */
         $email = strtolower(trim($validated['email']));
@@ -89,16 +87,12 @@ class PasswordResetController
         ]);
     }
 
-    public function reset(Request $request): JsonResponse
+    public function reset(ResetPasswordRequest $request): JsonResponse
     {
         // #5620 — Password::min(12)->numbers() : au moins un chiffre,
-        // cohérent avec l'indicateur de force du frontend.
-        $validated = $request->validate([
-            'email' => ['required', 'email', 'max:255'],
-            'token' => ['required', 'string', 'max:64'],
-            // Issue #5620 : min 8 caractères + au moins 1 chiffre.
-            'password' => PasswordPolicy::required(), // #7995 — politique unique
-        ]);
+        // cohérent avec l'indicateur de force du frontend. #10138 — les regles
+        // vivent desormais dans `ResetPasswordRequest` (garde FormRequest).
+        $validated = $request->validated();
 
         /** @var array{email: string, token: string, password: string} $validated */
         $email = strtolower(trim($validated['email']));
