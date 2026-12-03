@@ -12,7 +12,9 @@ signale les incoherences :
   - une URL `publie` qui n'est pas http(s) ;
   - une action `bloque` sans preuve (un blocage sans motif est une excuse) ;
   - un statut hors vocabulaire ;
-  - un brief video reference dans `SUIVI.md` mais absent de `VIDEOS/briefs/`.
+  - un brief video reference dans `SUIVI.md` mais absent de `VIDEOS/briefs/` ;
+  - une plateforme presente dans `PLATEFORMES.md` mais sans ligne self-serve
+    dans `SUIVI.md` §2, ou l'inverse (#10158).
 
 ## Ce que le script mesure en plus depuis le 2026-12-02
 
@@ -44,6 +46,97 @@ from pathlib import Path
 DISTRIBUTION = Path(__file__).resolve().parents[1]
 SUIVI = DISTRIBUTION / "SUIVI.md"
 BRIEFS = DISTRIBUTION / "VIDEOS" / "briefs"
+PLATEFORMES = DISTRIBUTION / "REFERENCEMENT" / "PLATEFORMES.md"
+
+# Issue #10158 — `PLATEFORMES.md` et `SUIVI.md` §2 decrivent les memes canaux.
+# La regle est ecrite dans PLATEFORMES.md (« toute plateforme listee ici a une
+# ligne dans SUIVI.md §2, et inversement ») mais n'etait verifiee par rien :
+# une mention « Verifie le 2026-12-03 » est une verification humaine, fausse
+# des le prochain ajout. Ces deux tables rendent la regle executable.
+#
+# Les libelles different legitimement entre les deux registres : PLATEFORMES
+# porte le TYPE de plateforme (« GitHub (topics, social preview) »), SUIVI
+# porte la CIBLE d'une action (« GitHub »). On normalise, on n'exige pas
+# l'identite textuelle.
+SUIVI_ALIASES = {
+    # SUIVI cible -> cle PLATEFORMES normalisee
+    "GitHub awesome-selfhosted": "awesome-selfhosted",
+    "TikTok/Reels": "TikTok/Reels/Shorts",
+}
+
+
+def platform_key(label: str) -> str:
+    """Cle de comparaison d'un libelle de plateforme.
+
+    - retire le suffixe entre parentheses (« GitHub (topics, ...) » -> « GitHub ») ;
+    - ramene les trois pages de vitrine a une seule cle (« Vitrine ») : ce sont
+      trois actions distinctes sur la meme surface, et PLATEFORMES les liste
+      separement alors que SUIVI les nomme par leur contenu ;
+    - normalise les espaces autour de « / » (« TikTok / Reels » -> « TikTok/Reels »).
+    """
+    key = re.sub(r"\s*\([^)]*\)\s*$", "", label).strip()
+    if "vitrine" in key.lower():
+        return "Vitrine"
+    key = re.sub(r"\s*/\s*", "/", key)
+    return key.strip()
+
+
+def parse_platforms(text: str) -> list[str]:
+    """Extrait la premiere colonne des tableaux de PLATEFORMES.md."""
+    platforms: list[str] = []
+    for line in text.splitlines():
+        stripped = line.strip()
+        if not stripped.startswith("|"):
+            continue
+        cells = [c.strip() for c in stripped.strip("|").split("|")]
+        if not cells or not cells[0]:
+            continue
+        if cells[0] in ("Plateforme", "---"):
+            continue
+        if all(set(c) <= set("-: ") for c in cells):
+            continue
+        platforms.append(cells[0])
+    return platforms
+
+
+def check_platform_parity(
+    rows: list[dict[str, str]], platforms_text: str
+) -> list[str]:
+    """Verifie que les deux registres couvrent les memes plateformes.
+
+    Retourne la liste des ecarts. Un ecart est un defaut, pas un oubli mineur :
+    une plateforme presente dans un seul registre sort du suivi sans que
+    personne ne le voie.
+    """
+    problems: list[str] = []
+
+    declared = {platform_key(p) for p in parse_platforms(platforms_text)}
+    if not declared:
+        return problems  # Fichier absent ou vide : rien a comparer.
+
+    tracked: set[str] = set()
+    for row in rows:
+        if row["Volet"] != "self-serve":
+            continue
+        cible = row["Cible"].strip()
+        if cible in EMPTY:
+            continue
+        tracked.add(SUIVI_ALIASES.get(cible, platform_key(cible)))
+
+    for missing in sorted(declared - tracked):
+        problems.append(
+            f"plateforme « {missing} » listee dans PLATEFORMES.md mais sans ligne "
+            f"self-serve dans SUIVI.md §2 (fiche sans action)"
+        )
+
+    for orphan in sorted(tracked - declared):
+        problems.append(
+            f"cible « {orphan} » suivie dans SUIVI.md §2 mais absente de "
+            f"PLATEFORMES.md (action sans fiche)"
+        )
+
+    return problems
+
 
 STATUSES = ("à faire", "fait", "publié", "bloqué", "abandonné")
 COLUMNS = (
@@ -253,6 +346,58 @@ def self_test() -> int:
         ("prérequis comptés", (green, total) == (1, 2)),
     ]
 
+    # Issue #10158 — la garde de correspondance PLATEFORMES <-> SUIVI.
+    # On prouve les deux sens : une fiche sans action, une action sans fiche,
+    # et le cas conforme (aucun ecart).
+    parity_rows = parse_rows(
+        """| Action | Volet | Catégorie | Objet | Cible | Statut | URL | Date | Owner | Preuve |
+|---|---|---|---|---|---|---|---|---|---|
+| Fiche G2 | self-serve | référencement | produit | G2 | à faire | — | — | Humain | — |
+| Fiche GitHub | self-serve | référencement | produit | GitHub | publié | https://x | 2026-12-03 | Oui | — |
+| Fiche awesome | self-serve | référencement | produit | GitHub awesome-selfhosted | à faire | — | — | Oui | — |
+| Fiche vitrine | self-serve | référencement | produit | Vitrine | à faire | — | — | Oui | — |
+"""
+    )
+    parity_ok = """| Plateforme | Type | Statut | URL | Date | Owner |
+|---|---|---|---|---|---|
+| GitHub (topics, social preview) | dépôt | publié | https://x | 2026-12-03 | Oui |
+| G2 | avis B2B | à faire | — | — | Humain |
+| awesome-selfhosted | liste GitHub | à faire | — | — | Oui |
+| Page vitrine — alternatives | SEO | à faire | — | — | Oui |
+"""
+    parity_missing = parity_ok + "| AlternativeTo | annuaire | à faire | — | — | Oui |\n"
+    # « action sans fiche » : G2 est suivi dans SUIVI mais absent de PLATEFORMES.
+    parity_orphan = """| Plateforme | Type | Statut | URL | Date | Owner |
+|---|---|---|---|---|---|
+| GitHub (topics, social preview) | dépôt | publié | https://x | 2026-12-03 | Oui |
+| awesome-selfhosted | liste GitHub | à faire | — | — | Oui |
+| Page vitrine — alternatives | SEO | à faire | — | — | Oui |
+"""
+
+    ok_problems = check_platform_parity(parity_rows, parity_ok)
+    missing_problems = check_platform_parity(parity_rows, parity_missing)
+    orphan_problems = check_platform_parity(parity_rows, parity_orphan)
+
+    checks += [
+        ("parite plateformes : cas conforme silencieux", ok_problems == []),
+        (
+            "parite plateformes : fiche sans action signalee",
+            any("fiche sans action" in p for p in missing_problems),
+        ),
+        (
+            "parite plateformes : action sans fiche signalee",
+            any("action sans fiche" in p for p in orphan_problems),
+        ),
+        (
+            "parite plateformes : alias awesome-selfhosted resolu",
+            not any("awesome-selfhosted" in p for p in ok_problems),
+        ),
+        (
+            "parite plateformes : vitrine agregee",
+            not any("Vitrine" in p for p in ok_problems),
+        ),
+    ]
+
     for name, ok in checks:
         print(f"  [{'OK  ' if ok else 'FAIL'}] {name}")
         if not ok:
@@ -270,6 +415,7 @@ def main() -> int:
     parser.add_argument("--check", action="store_true")
     parser.add_argument("--self-test", action="store_true")
     parser.add_argument("--suivi", default=str(SUIVI))
+    parser.add_argument("--plateformes", default=str(PLATEFORMES))
     args = parser.parse_args()
 
     if args.self_test:
@@ -285,6 +431,13 @@ def main() -> int:
     data, problems = analyse(rows, BRIEFS)
     results = parse_results(text)
     green, total = p0_progress(rows)
+
+    # Issue #10158 — la regle « PLATEFORMES <-> SUIVI » devient executable.
+    plateformes = Path(args.plateformes)
+    if plateformes.is_file():
+        problems.extend(
+            check_platform_parity(rows, plateformes.read_text(encoding="utf-8"))
+        )
 
     print(f"Actions suivies : {data['total']}")
     print("")
