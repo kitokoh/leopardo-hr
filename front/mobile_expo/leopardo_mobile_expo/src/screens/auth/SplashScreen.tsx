@@ -1,14 +1,16 @@
 import React from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { colors, spacing, typography } from '../../theme';
+import { useMobileI18n } from '../../i18n';
 
 export function SplashScreen() {
+  const { t } = useMobileI18n();
   return (
     <View style={styles.container}>
       <View style={styles.logo}>
         <Text style={styles.logoText}>L</Text>
       </View>
-      <Text style={styles.title}>Leopardo</Text>
+      <Text style={styles.title}>{t.common.brand}</Text>
       <ActivityIndicator color={colors.primary} style={styles.spinner} />
     </View>
   );

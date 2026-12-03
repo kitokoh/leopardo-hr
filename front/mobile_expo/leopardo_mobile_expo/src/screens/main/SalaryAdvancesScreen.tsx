@@ -12,6 +12,7 @@ import type { SalaryAdvance } from '../../models/salaryAdvance';
 import { advanceStatusLabel } from '../../models/salaryAdvance';
 import { formatMoney } from '../../models/payroll';
 import { formatDate } from '../../utils/format';
+import { useMobileI18n } from '../../i18n';
 import { colors, radius, spacing, typography } from '../../theme';
 
 const STATUS_COLORS: Record<string, string> = {
@@ -24,6 +25,7 @@ const STATUS_COLORS: Record<string, string> = {
 };
 
 export function SalaryAdvancesScreen() {
+  const { t, locale } = useMobileI18n();
   const [advances, setAdvances] = useState<SalaryAdvance[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -51,11 +53,11 @@ export function SalaryAdvancesScreen() {
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
       <ScreenHeader
-        title="Avances"
-        subtitle="Avances sur salaire"
+        title={t.advances.title}
+        subtitle={t.advances.subtitle}
         right={
           <Button
-            label="Demander"
+            label={t.advances.requestButton}
             onPress={() => setFormOpen(true)}
             style={styles.headerButton}
           />
@@ -71,8 +73,8 @@ export function SalaryAdvancesScreen() {
       >
         {advances.length === 0 ? (
           <EmptyState
-            title="Aucune avance"
-            message="Vous n'avez pas encore demande d'avance sur salaire."
+            title={t.advances.emptyTitle}
+            message={t.advances.emptyMessage}
           />
         ) : (
           advances.map((advance) => (
@@ -80,17 +82,17 @@ export function SalaryAdvancesScreen() {
               <View style={styles.row}>
                 <View style={styles.texts}>
                   <Text style={styles.amount}>
-                    {formatMoney(advance.amount, advance.currency)}
+                    {formatMoney(advance.amount, advance.currency, locale)}
                   </Text>
                   <Text style={styles.meta}>
-                    Demande du {formatDate(advance.requested_at ?? advance.created_at)}
+                    {t.advances.requestedOn(formatDate(advance.requested_at ?? advance.created_at, locale))}
                   </Text>
                   {advance.reason ? (
                     <Text style={styles.reason}>{advance.reason}</Text>
                   ) : null}
                 </View>
                 <Badge
-                  label={advanceStatusLabel(advance.status)}
+                  label={advanceStatusLabel(advance.status, locale)}
                   color={STATUS_COLORS[advance.status] ?? colors.textMuted}
                 />
               </View>
@@ -98,12 +100,11 @@ export function SalaryAdvancesScreen() {
               {advance.amount_remaining != null ? (
                 <View style={styles.footer}>
                   <Text style={styles.footerText}>
-                    Reste a rembourser :{' '}
-                    {formatMoney(advance.amount_remaining, advance.currency)}
+                    {t.advances.remainingPrefix(formatMoney(advance.amount_remaining, advance.currency, locale))}
                   </Text>
                   {advance.monthly_deduction != null ? (
                     <Text style={styles.footerText}>
-                      Mensualite : {formatMoney(advance.monthly_deduction, advance.currency)}
+                      {t.advances.monthlyPrefix(formatMoney(advance.monthly_deduction, advance.currency, locale))}
                     </Text>
                   ) : null}
                 </View>
@@ -138,6 +139,7 @@ function AdvanceFormModal({
   onClose: () => void;
   onCreated: () => void;
 }) {
+  const { t } = useMobileI18n();
   const [amount, setAmount] = useState('');
   const [reason, setReason] = useState('');
   const [saving, setSaving] = useState(false);
@@ -146,7 +148,7 @@ function AdvanceFormModal({
   async function handleSubmit() {
     const parsed = Number.parseFloat(amount.replace(',', '.'));
     if (!Number.isFinite(parsed) || parsed <= 0) {
-      setError('Saisissez un montant superieur a zero.');
+      setError(t.advances.invalidAmount);
       return;
     }
     setSaving(true);
@@ -167,24 +169,24 @@ function AdvanceFormModal({
     <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
       <View style={styles.backdrop}>
         <View style={styles.sheet}>
-          <Text style={styles.sheetTitle}>Demander une avance</Text>
+          <Text style={styles.sheetTitle}>{t.advances.modalTitle}</Text>
           <TextField
-            label="Montant"
+            label={t.advances.amountLabel}
             value={amount}
             onChangeText={setAmount}
             keyboardType="decimal-pad"
             placeholder="0.00"
           />
           <TextField
-            label="Motif (optionnel)"
+            label={t.advances.reasonLabel}
             value={reason}
             onChangeText={setReason}
-            placeholder="Precisez le motif"
+            placeholder={t.advances.reasonPlaceholder}
             multiline
           />
           {error ? <Text style={styles.sheetError}>{error}</Text> : null}
-          <Button label="Envoyer la demande" onPress={handleSubmit} loading={saving} />
-          <Button label="Annuler" onPress={onClose} variant="ghost" style={styles.cancel} />
+          <Button label={t.advances.submitRequest} onPress={handleSubmit} loading={saving} />
+          <Button label={t.common.cancel} onPress={onClose} variant="ghost" style={styles.cancel} />
         </View>
       </View>
     </Modal>

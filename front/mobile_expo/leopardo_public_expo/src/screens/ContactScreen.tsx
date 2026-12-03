@@ -9,6 +9,7 @@ import { colors, spacing, typography } from '../theme';
 import { newIdempotencyKey, sendContactRequest } from '../api/public';
 import { classifyFailure, type PublicApiFailure } from '../api/client';
 import { CONTACT_TARGET_TYPES } from '../verticals/registry';
+import { usePublicI18n } from '../i18n';
 import type { ScreenProps } from '../navigation/types';
 
 /**
@@ -33,6 +34,7 @@ import type { ScreenProps } from '../navigation/types';
  */
 export function ContactScreen({ navigation, route }: ScreenProps<'Contact'>) {
   const { targetType, targetSlug, targetName } = route.params;
+  const { t, locale } = usePublicI18n();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
@@ -49,12 +51,12 @@ export function ContactScreen({ navigation, route }: ScreenProps<'Contact'>) {
 
   const submit = async () => {
     const next: Record<string, string> = {};
-    if (name.trim().length < 2) next.name = 'Indiquez votre nom.';
+    if (name.trim().length < 2) next.name = t.common.enterYourName;
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-      next.email = 'Un email valide est obligatoire pour vous repondre.';
+      next.email = t.contact.invalidEmail;
     }
-    if (message.trim().length < 10) next.message = 'Precisez votre demande (10 caracteres minimum).';
-    if (!consent) next.consent = 'Cochez l\u2019accord pour transmettre vos coordonnees.';
+    if (message.trim().length < 10) next.message = t.contact.messageTooShort;
+    if (!consent) next.consent = t.contact.consentRequired;
     setErrors(next);
     if (Object.keys(next).length > 0) return;
 
@@ -71,12 +73,12 @@ export function ContactScreen({ navigation, route }: ScreenProps<'Contact'>) {
         idempotencyKey: idempotencyKey.current,
       });
       navigation.replace('Confirmation', {
-        title: 'Demande envoyee',
+        title: t.contact.confirmationTitle,
         reference: result.reference ?? '\u2014',
-        message: `${targetName} a recu votre demande et vous repondra par email.`,
+        message: t.contact.confirmationMessage(targetName),
       });
     } catch (error) {
-      setFailure(classifyFailure(error));
+      setFailure(classifyFailure(error, locale));
     } finally {
       setSubmitting(false);
     }
@@ -84,54 +86,51 @@ export function ContactScreen({ navigation, route }: ScreenProps<'Contact'>) {
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
-      <ScreenHeader title="Contacter" subtitle={targetName} onBack={() => navigation.goBack()} />
+      <ScreenHeader title={t.contact.title} subtitle={targetName} onBack={() => navigation.goBack()} />
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <View style={styles.content}>
           {!supported ? (
             <Card style={styles.blockerCard}>
-              <Text style={styles.blockerTitle}>Contact indisponible</Text>
-              <Text style={styles.blockerText}>
-                Ce type d&apos;etablissement n&apos;accepte pas encore les demandes depuis
-                l&apos;application.
-              </Text>
+              <Text style={styles.blockerTitle}>{t.contact.unavailableTitle}</Text>
+              <Text style={styles.blockerText}>{t.verticals.health.blocker}</Text>
             </Card>
           ) : (
             <>
-              <Section title="Votre demande">
+              <Section title={t.contact.sectionTitle}>
                 <TextField
-                  label="Nom"
+                  label={t.common.nameLabel}
                   required
                   value={name}
                   onChangeText={setName}
-                  placeholder="Votre nom"
+                  placeholder={t.common.namePlaceholder}
                   autoCapitalize="words"
                   error={errors.name}
                 />
                 <TextField
-                  label="Email"
+                  label={t.common.emailLabel}
                   required
                   value={email}
                   onChangeText={setEmail}
-                  placeholder="vous@exemple.com"
+                  placeholder={t.common.emailPlaceholder}
                   keyboardType="email-address"
                   autoCapitalize="none"
                   autoCorrect={false}
                   error={errors.email}
-                  hint="Obligatoire : c'est par la que la reponse vous parvient."
+                  hint={t.contact.invalidEmail}
                 />
                 <TextField
-                  label="Telephone"
+                  label={t.common.phoneLabel}
                   value={phone}
                   onChangeText={setPhone}
-                  placeholder="+225 07 00 00 00 00"
+                  placeholder={t.common.phonePlaceholder}
                   keyboardType="phone-pad"
                 />
                 <TextField
-                  label="Message"
+                  label={t.contact.messageLabel}
                   required
                   value={message}
                   onChangeText={setMessage}
-                  placeholder="Decrivez votre besoin\u2026"
+                  placeholder={t.contact.messagePlaceholder}
                   multiline
                   numberOfLines={5}
                   style={styles.multiline}
@@ -141,26 +140,23 @@ export function ContactScreen({ navigation, route }: ScreenProps<'Contact'>) {
 
               <Card style={styles.consentCard}>
                 <Button
-                  label={consent ? '\u2713 J\u2019accepte d\u2019etre recontacte' : 'J\u2019accepte d\u2019etre recontacte'}
+                  label={consent ? t.contact.consentAccepted : t.contact.consentText}
                   variant={consent ? 'primary' : 'secondary'}
                   onPress={() => setConsent((v) => !v)}
                 />
-                <Text style={styles.consentText}>
-                  Vos coordonnees sont transmises uniquement a cet etablissement, pour repondre a
-                  votre demande.
-                </Text>
+                <Text style={styles.consentText}>{t.contact.privacyHint}</Text>
                 {errors.consent ? <Text style={styles.error}>{errors.consent}</Text> : null}
               </Card>
 
               {failure ? (
                 <Card style={styles.failureCard}>
-                  <Text style={styles.failureTitle}>Demande non envoyee</Text>
+                  <Text style={styles.failureTitle}>{t.contact.failedTitle}</Text>
                   <Text style={styles.failureText}>{failure.message}</Text>
                 </Card>
               ) : null}
 
               <Button
-                label={submitting ? 'Envoi\u2026' : 'Envoyer ma demande'}
+                label={submitting ? t.common.sending : t.contact.submit}
                 onPress={submit}
                 loading={submitting}
                 style={styles.submit}

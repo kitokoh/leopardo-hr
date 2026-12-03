@@ -1,3 +1,10 @@
+import {
+  getActiveMobileLocale,
+  getMobileExpoCopy,
+  intlTagForLocale,
+  type ExpoLocale,
+} from '../i18n';
+
 export type AttendanceLog = {
   id: number;
   employee_id: number;
@@ -20,19 +27,26 @@ export function isOpenSession(log: AttendanceLog): boolean {
   return Boolean(log.check_in) && !log.check_out;
 }
 
-export function formatTime(iso: string | null | undefined): string {
+export function formatTime(
+  iso: string | null | undefined,
+  locale: ExpoLocale = getActiveMobileLocale(),
+): string {
   if (!iso) return '--:--';
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return '--:--';
-  return date.toLocaleTimeString('fr-FR', {
+  return date.toLocaleTimeString(intlTagForLocale(locale), {
     hour: '2-digit',
     minute: '2-digit',
   });
 }
 
-export function formatHours(value: number | null | undefined): string {
-  if (value == null) return '0 h';
+export function formatHours(
+  value: number | null | undefined,
+  locale: ExpoLocale = getActiveMobileLocale(),
+): string {
+  const copy = getMobileExpoCopy(locale).common;
+  if (value == null) return copy.hoursShort(0, 0);
   const hours = Math.floor(value);
   const minutes = Math.round((value - hours) * 60);
-  return minutes > 0 ? `${hours} h ${minutes}` : `${hours} h`;
+  return copy.hoursShort(hours, minutes);
 }

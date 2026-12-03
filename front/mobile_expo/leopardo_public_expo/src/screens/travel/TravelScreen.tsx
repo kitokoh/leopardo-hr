@@ -9,6 +9,7 @@ import { colors, radius, spacing, typography } from '../../theme';
 import { useAsync } from '../../hooks/useAsync';
 import { fetchTravelCities, searchTrips } from '../../api/public';
 import { formatDateTime, formatMoney, todayIso } from '../../utils/format';
+import { usePublicI18n } from '../../i18n';
 import type { ScreenProps } from '../../navigation/types';
 
 /**
@@ -19,6 +20,7 @@ import type { ScreenProps } from '../../navigation/types';
  * ne renverrait aucun resultat.
  */
 export function TravelScreen({ navigation }: ScreenProps<'Travel'>) {
+  const { t, locale } = usePublicI18n();
   const cities = useAsync(() => fetchTravelCities(), []);
   const [originId, setOriginId] = useState<number | null>(null);
   const [destinationId, setDestinationId] = useState<number | null>(null);
@@ -47,7 +49,7 @@ export function TravelScreen({ navigation }: ScreenProps<'Travel'>) {
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
-      <ScreenHeader title="Billets" subtitle="Trajets inter-villes" onBack={() => navigation.goBack()} />
+      <ScreenHeader title={t.travel.title} subtitle={t.travel.subtitle} onBack={() => navigation.goBack()} />
       <ScreenState
         loading={cities.loading}
         failure={cities.failure}
@@ -55,11 +57,11 @@ export function TravelScreen({ navigation }: ScreenProps<'Travel'>) {
         refreshing={cities.refreshing}
         onRefresh={cities.reload}
         isEmpty={cityList.length === 0}
-        emptyTitle="Aucun trajet publie"
-        emptyMessage="Les agences partenaires n'ont pas encore publie de trajets."
+        emptyTitle={t.travel.emptyDirectoryTitle}
+        emptyMessage={t.travel.emptyDirectoryMessage}
       >
         <Card style={styles.searchCard}>
-          <Text style={styles.fieldLabel}>Depart</Text>
+          <Text style={styles.fieldLabel}>{t.travel.departureLabel}</Text>
           <View style={styles.cityWrap}>
             {cityList.map((city) => {
               const active = originId === city.id;
@@ -79,15 +81,15 @@ export function TravelScreen({ navigation }: ScreenProps<'Travel'>) {
 
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="Inverser depart et destination"
+            accessibilityLabel={t.travel.swapA11y}
             onPress={swap}
             style={styles.swap}
           >
             <Text style={styles.swapGlyph}>\u21C5</Text>
-            <Text style={styles.swapText}>Inverser</Text>
+            <Text style={styles.swapText}>{t.travel.swapText}</Text>
           </Pressable>
 
-          <Text style={styles.fieldLabel}>Destination</Text>
+          <Text style={styles.fieldLabel}>{t.travel.destinationLabel}</Text>
           <View style={styles.cityWrap}>
             {cityList.map((city) => {
               const active = destinationId === city.id;
@@ -111,7 +113,7 @@ export function TravelScreen({ navigation }: ScreenProps<'Travel'>) {
             })}
           </View>
 
-          <Text style={styles.fieldLabel}>Date</Text>
+          <Text style={styles.fieldLabel}>{t.travel.dateLabel}</Text>
           <View style={styles.dateRow}>
             <Button label="\u2039" variant="secondary" onPress={() => setDate((d) => shiftIso(d, -1))} style={styles.dateButton} />
             <Text style={styles.dateValue}>{date}</Text>
@@ -119,38 +121,38 @@ export function TravelScreen({ navigation }: ScreenProps<'Travel'>) {
           </View>
 
           <Button
-            label="Rechercher"
+            label={t.common.search}
             disabled={!canSearch}
             onPress={() => setSearchKey((k) => k + 1)}
             style={styles.searchButton}
           />
           {!canSearch ? (
-            <Text style={styles.searchHint}>Choisissez une ville de depart et une destination differentes.</Text>
+            <Text style={styles.searchHint}>{t.travel.pickDifferentCities}</Text>
           ) : null}
         </Card>
 
         {canSearch ? (
           <View style={styles.results}>
             <Text style={styles.resultsTitle}>
-              {trips.loading ? 'Recherche\u2026' : `${results.length} trajet(s)`}
+              {trips.loading ? t.travel.searching : t.travel.tripsCount(results.length)}
             </Text>
             {trips.failure ? (
               <Card style={styles.failureCard}>
-                <Text style={styles.failureTitle}>Recherche impossible</Text>
+                <Text style={styles.failureTitle}>{t.travel.searchError}</Text>
                 <Text style={styles.failureText}>{trips.failure.message}</Text>
-                <Button label="Reessayer" variant="secondary" onPress={trips.retry} style={styles.retryButton} />
+                <Button label={t.common.retry} variant="secondary" onPress={trips.retry} style={styles.retryButton} />
               </Card>
             ) : results.length === 0 && !trips.loading ? (
               <Card>
-                <Text style={styles.emptyTitle}>Aucun trajet ce jour</Text>
-                <Text style={styles.emptyText}>Essayez une autre date ou un autre itineraire.</Text>
+                <Text style={styles.emptyTitle}>{t.travel.noTripsTitle}</Text>
+                <Text style={styles.emptyText}>{t.travel.noTripsMessage}</Text>
               </Card>
             ) : (
               results.map((trip) => (
                 <Card
                   key={trip.id}
                   onPress={() => navigation.navigate('TravelTrip', { tripId: trip.id })}
-                  accessibilityLabel={`${trip.origin_city?.name} vers ${trip.destination_city?.name}, ${trip.available_seats} places`}
+                  accessibilityLabel={`${trip.origin_city?.name ?? ''} -> ${trip.destination_city?.name ?? ''}, ${t.travel.seatsBadge(trip.available_seats)}`}
                   style={styles.tripCard}
                 >
                   <View style={styles.tripHead}>
@@ -158,18 +160,18 @@ export function TravelScreen({ navigation }: ScreenProps<'Travel'>) {
                       {trip.origin_city?.name} \u2192 {trip.destination_city?.name}
                     </Text>
                     <Badge
-                      label={trip.available_seats > 0 ? `${trip.available_seats} places` : 'Complet'}
+                      label={trip.available_seats > 0 ? t.travel.seatsBadge(trip.available_seats) : t.common.full}
                       color={trip.available_seats > 0 ? colors.success : colors.danger}
                     />
                   </View>
                   <Text style={styles.tripMeta}>
-                    {formatDateTime(trip.departure_date, trip.departure_time)}
+                    {formatDateTime(trip.departure_date, trip.departure_time, locale)}
                     {trip.agency.name ? ` \u00b7 ${trip.agency.name}` : ''}
                   </Text>
                   <Text style={styles.tripPrice}>
                     {trip.price_from_minor !== null
-                      ? `A partir de ${formatMoney(trip.price_from_minor, trip.currency)}`
-                      : 'Prix a confirmer'}
+                      ? t.travel.fromPrice(formatMoney(trip.price_from_minor, trip.currency, locale))
+                      : t.travel.priceToConfirm}
                   </Text>
                 </Card>
               ))

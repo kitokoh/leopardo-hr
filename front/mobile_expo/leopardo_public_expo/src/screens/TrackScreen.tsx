@@ -16,6 +16,7 @@ import {
 import { classifyFailure, type PublicApiFailure } from '../api/client';
 import { formatMoney, statusLabel } from '../utils/format';
 import { statusColor } from '../theme';
+import { usePublicI18n } from '../i18n';
 import type { ScreenProps } from '../navigation/types';
 
 /**
@@ -28,14 +29,14 @@ import type { ScreenProps } from '../navigation/types';
  */
 type TrackKind = 'restaurant' | 'stay' | 'ride' | 'market';
 
-const KINDS: { key: TrackKind; label: string; hint: string }[] = [
-  { key: 'restaurant', label: 'Restaurant', hint: 'Slug du restaurant + reference + secret' },
-  { key: 'stay', label: 'Sejour', hint: 'Reference + code de reservation' },
-  { key: 'ride', label: 'VTC', hint: 'Reference + code de course' },
-  { key: 'market', label: 'Boutique', hint: 'Reference + token de suivi' },
-];
-
 export function TrackScreen({ navigation }: ScreenProps<'Track'>) {
+  const { t, locale } = usePublicI18n();
+  const kinds: { key: TrackKind; label: string; hint: string }[] = [
+    { key: 'restaurant', label: t.track.kinds.restaurant.label, hint: t.track.kinds.restaurant.hint },
+    { key: 'stay', label: t.track.kinds.stay.label, hint: t.track.kinds.stay.hint },
+    { key: 'ride', label: t.track.kinds.ride.label, hint: t.track.kinds.ride.hint },
+    { key: 'market', label: t.track.kinds.market.label, hint: t.track.kinds.market.hint },
+  ];
   const [kind, setKind] = useState<TrackKind>('restaurant');
   const [slug, setSlug] = useState('');
   const [reference, setReference] = useState('');
@@ -47,9 +48,9 @@ export function TrackScreen({ navigation }: ScreenProps<'Track'>) {
 
   const submit = async () => {
     const next: Record<string, string> = {};
-    if (reference.trim().length < 3) next.reference = 'Indiquez la reference recue.';
-    if (code.trim().length < 3) next.code = 'Indiquez le code recu.';
-    if (kind === 'restaurant' && slug.trim().length < 2) next.slug = 'Indiquez le nom du restaurant.';
+    if (reference.trim().length < 3) next.reference = t.track.referenceRequired;
+    if (code.trim().length < 3) next.code = t.track.codeRequired;
+    if (kind === 'restaurant' && slug.trim().length < 2) next.slug = t.track.slugRequired;
     setErrors(next);
     if (Object.keys(next).length > 0) return;
 
@@ -69,7 +70,7 @@ export function TrackScreen({ navigation }: ScreenProps<'Track'>) {
       }
       setResult(tracked);
     } catch (error) {
-      setFailure(classifyFailure(error));
+      setFailure(classifyFailure(error, locale));
     } finally {
       setLoading(false);
     }
@@ -77,10 +78,10 @@ export function TrackScreen({ navigation }: ScreenProps<'Track'>) {
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
-      <ScreenHeader title="Suivre" subtitle="Sans compte, avec votre reference" onBack={() => navigation.goBack()} />
+      <ScreenHeader title={t.track.title} subtitle={t.track.subtitle} onBack={() => navigation.goBack()} />
       <View style={styles.content}>
         <View style={styles.kindRow}>
-          {KINDS.map((item) => {
+          {kinds.map((item) => {
             const active = kind === item.key;
             return (
               <Pressable
@@ -100,37 +101,37 @@ export function TrackScreen({ navigation }: ScreenProps<'Track'>) {
           })}
         </View>
 
-        <Text style={styles.hint}>{KINDS.find((k) => k.key === kind)?.hint}</Text>
+        <Text style={styles.hint}>{kinds.find((k) => k.key === kind)?.hint}</Text>
 
         {kind === 'restaurant' ? (
-          <TextField label="Restaurant (slug)" required value={slug} onChangeText={setSlug} placeholder="ex. le-baobab" autoCapitalize="none" autoCorrect={false} error={errors.slug} />
+          <TextField label={t.track.restaurantSlugLabel} required value={slug} onChangeText={setSlug} placeholder={t.track.restaurantSlugPlaceholder} autoCapitalize="none" autoCorrect={false} error={errors.slug} />
         ) : null}
-        <TextField label="Reference" required value={reference} onChangeText={setReference} placeholder="ex. RST-2026-0001" autoCapitalize="characters" autoCorrect={false} error={errors.reference} />
-        <TextField label="Code" required value={code} onChangeText={setCode} placeholder="Code recu a la creation" autoCapitalize="none" autoCorrect={false} error={errors.code} />
+        <TextField label={t.common.referenceLabel} required value={reference} onChangeText={setReference} placeholder={t.track.referencePlaceholder} autoCapitalize="characters" autoCorrect={false} error={errors.reference} />
+        <TextField label={t.track.codeLabel} required value={code} onChangeText={setCode} placeholder={t.track.codePlaceholder} autoCapitalize="none" autoCorrect={false} error={errors.code} />
 
-        <Button label={loading ? 'Recherche\u2026' : 'Suivre'} onPress={submit} loading={loading} style={styles.submit} />
+        <Button label={loading ? t.common.loading : t.track.submit} onPress={submit} loading={loading} style={styles.submit} />
 
         {failure ? (
           <Card style={styles.failureCard}>
             <Text style={styles.failureTitle}>
-              {failure.kind === 'notFound' ? 'Aucune demande trouvee' : 'Suivi impossible'}
+              {failure.kind === 'notFound' ? t.track.notFoundTitle : t.track.failedTitle}
             </Text>
             <Text style={styles.failureText}>
               {failure.kind === 'notFound'
-                ? 'Verifiez la reference et le code : ils doivent correspondre exactement.'
+                ? t.track.notFoundHint
                 : failure.message}
             </Text>
           </Card>
         ) : null}
 
         {result ? (
-          <Section title="Etat de votre demande">
+          <Section title={t.track.resultSectionTitle}>
             <Card>
-              <InfoRow label="Reference" value={result.reference} strong />
-              <InfoRow label="Statut" value={statusLabel(result.status)} strong />
-              {result.detail ? <InfoRow label="Detail" value={result.detail} /> : null}
+              <InfoRow label={t.common.referenceLabel} value={result.reference} strong />
+              <InfoRow label={t.common.statusLabel} value={statusLabel(result.status, locale)} strong />
+              {result.detail ? <InfoRow label={t.common.detailLabel} value={result.detail} /> : null}
               {result.total_minor !== null ? (
-                <InfoRow label="Montant" value={formatMoney(result.total_minor, result.currency)} />
+                <InfoRow label={t.common.amountLabel} value={formatMoney(result.total_minor, result.currency, locale)} />
               ) : null}
               <View style={[styles.statusDot, { backgroundColor: statusColor(result.status) }]} />
             </Card>

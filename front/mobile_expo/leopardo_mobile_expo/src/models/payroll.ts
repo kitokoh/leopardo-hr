@@ -1,3 +1,9 @@
+import {
+  getActiveMobileLocale,
+  intlTagForLocale,
+  type ExpoLocale,
+} from '../i18n';
+
 export type PaySlip = {
   id: number;
   employee_id: number;
@@ -27,15 +33,20 @@ export type PayrollMobileSummary = {
 export function formatMoney(
   amount: number | null | undefined,
   currency = 'DA',
+  locale: ExpoLocale = getActiveMobileLocale(),
 ): string {
   if (amount == null || Number.isNaN(amount)) return `— ${currency}`;
-  return `${amount.toLocaleString('fr-FR', {
+  return `${amount.toLocaleString(intlTagForLocale(locale), {
     minimumFractionDigits: 0,
     maximumFractionDigits: 2,
   })} ${currency}`;
 }
 
-export function monthLabel(month: number, year: number): string {
+export function monthLabel(
+  month: number,
+  year: number,
+  locale: ExpoLocale = getActiveMobileLocale(),
+): string {
   const date = new Date(year, Math.max(0, month - 1), 1);
-  return date.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
+  return date.toLocaleDateString(intlTagForLocale(locale), { month: 'long', year: 'numeric' });
 }

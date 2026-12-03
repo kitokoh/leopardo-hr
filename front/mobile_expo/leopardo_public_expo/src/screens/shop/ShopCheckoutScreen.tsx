@@ -10,6 +10,7 @@ import { useCart } from '../../hooks/useCart';
 import { createMarketOrder, newIdempotencyKey } from '../../api/public';
 import { classifyFailure, type PublicApiFailure } from '../../api/client';
 import { formatMoney } from '../../utils/format';
+import { usePublicI18n } from '../../i18n';
 import type { ScreenProps } from '../../navigation/types';
 
 /**
@@ -22,6 +23,7 @@ import type { ScreenProps } from '../../navigation/types';
  */
 export function ShopCheckoutScreen({ navigation, route }: ScreenProps<'ShopCheckout'>) {
   const { sellerSlug, sellerName } = route.params;
+  const { t, locale } = usePublicI18n();
   const cart = useCart();
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
@@ -38,10 +40,10 @@ export function ShopCheckoutScreen({ navigation, route }: ScreenProps<'ShopCheck
 
   const submit = async () => {
     const next: Record<string, string> = {};
-    if (name.trim().length < 2) next.name = 'Indiquez votre nom.';
-    if (phone.trim().length < 6) next.phone = 'Indiquez un numero joignable.';
-    if (address.trim().length < 5) next.address = 'Indiquez une adresse de livraison.';
-    if (city.trim().length < 2) next.city = 'Indiquez la ville.';
+    if (name.trim().length < 2) next.name = t.common.enterYourName;
+    if (phone.trim().length < 6) next.phone = t.shop.phoneRequired;
+    if (address.trim().length < 5) next.address = t.shop.addressRequired;
+    if (city.trim().length < 2) next.city = t.shop.cityRequired;
     setErrors(next);
     if (Object.keys(next).length > 0) return;
     if (cart.lines.length === 0) return;
@@ -59,18 +61,18 @@ export function ShopCheckoutScreen({ navigation, route }: ScreenProps<'ShopCheck
       });
       cart.clear();
       navigation.replace('Confirmation', {
-        title: 'Commande enregistree',
+        title: t.shop.confirmationTitle,
         reference: result.reference,
         code: result.tracking_token,
         message:
           payment === 'online' && result.checkout_url
-            ? `${sellerName} a recu votre commande. Reglez-la avec le lien de paiement securise.`
-            : `${sellerName} a recu votre commande. Le paiement se fera a la livraison.`,
+            ? t.shop.confirmationOnline(sellerName)
+            : t.shop.confirmationCash(sellerName),
         totalMinor: result.total_minor,
         currency: result.currency,
       });
     } catch (error) {
-      setFailure(classifyFailure(error));
+      setFailure(classifyFailure(error, locale));
     } finally {
       setSubmitting(false);
     }
@@ -78,59 +80,55 @@ export function ShopCheckoutScreen({ navigation, route }: ScreenProps<'ShopCheck
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
-      <ScreenHeader title="Commande" subtitle={sellerName} onBack={() => navigation.goBack()} />
+      <ScreenHeader title={t.shop.checkoutTitle} subtitle={sellerName} onBack={() => navigation.goBack()} />
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <View style={styles.content}>
-          <Section title="Panier">
+          <Section title={t.shop.cartSection}>
             <Card>
               {cart.lines.map((line) => (
                 <InfoRow
                   key={line.key}
                   label={`${line.quantity} \u00d7 ${line.label}`}
-                  value={formatMoney(line.unitMinor * line.quantity, 'XOF')}
+                  value={formatMoney(line.unitMinor * line.quantity, 'XOF', locale)}
                 />
               ))}
               <View style={styles.divider} />
-              <InfoRow label="Estimation" value={formatMoney(cart.totalMinor, 'XOF')} strong />
-              <Text style={styles.disclaimer}>
-                Le montant definitif est calcule par la boutique (prix a jour).
-              </Text>
+              <InfoRow label={t.common.estimateLabel} value={formatMoney(cart.totalMinor, 'XOF', locale)} strong />
+              <Text style={styles.disclaimer}>{t.shop.estimateNote}</Text>
             </Card>
           </Section>
 
-          <Section title="Livraison">
-            <TextField label="Adresse" required value={address} onChangeText={setAddress} placeholder="Rue, quartier, repere" error={errors.address} />
-            <TextField label="Ville" required value={city} onChangeText={setCity} placeholder="Abidjan" error={errors.city} />
-            <TextField label="Instructions" value={notes} onChangeText={setNotes} placeholder="Etage, gardien\u2026" multiline numberOfLines={2} style={styles.multiline} />
+          <Section title={t.shop.deliverySection}>
+            <TextField label={t.common.addressLabel} required value={address} onChangeText={setAddress} placeholder={t.shop.addressPlaceholder} error={errors.address} />
+            <TextField label={t.common.cityLabel} required value={city} onChangeText={setCity} placeholder={t.shop.cityPlaceholder} error={errors.city} />
+            <TextField label={t.common.notesLabel} value={notes} onChangeText={setNotes} placeholder={t.shop.instructionsPlaceholder} multiline numberOfLines={2} style={styles.multiline} />
           </Section>
 
-          <Section title="Vos coordonnees">
-            <TextField label="Nom" required value={name} onChangeText={setName} placeholder="Votre nom" autoCapitalize="words" error={errors.name} />
-            <TextField label="Telephone" required value={phone} onChangeText={setPhone} placeholder="+225 07 00 00 00 00" keyboardType="phone-pad" error={errors.phone} />
-            <TextField label="Email" value={email} onChangeText={setEmail} placeholder="vous@exemple.com" keyboardType="email-address" autoCapitalize="none" />
+          <Section title={t.restaurant.yourDetails}>
+            <TextField label={t.common.nameLabel} required value={name} onChangeText={setName} placeholder={t.common.namePlaceholder} autoCapitalize="words" error={errors.name} />
+            <TextField label={t.common.phoneLabel} required value={phone} onChangeText={setPhone} placeholder={t.common.phonePlaceholder} keyboardType="phone-pad" error={errors.phone} />
+            <TextField label={t.common.emailLabel} value={email} onChangeText={setEmail} placeholder={t.common.emailPlaceholder} keyboardType="email-address" autoCapitalize="none" />
           </Section>
 
-          <Section title="Paiement">
+          <Section title={t.shop.paymentSection}>
             <View style={styles.payRow}>
-              <Button label="A la livraison" variant={payment === 'cash' ? 'primary' : 'secondary'} onPress={() => setPayment('cash')} style={styles.payButton} />
-              <Button label="En ligne" variant={payment === 'online' ? 'primary' : 'secondary'} onPress={() => setPayment('online')} style={styles.payButton} />
+              <Button label={t.shop.cashOnDelivery} variant={payment === 'cash' ? 'primary' : 'secondary'} onPress={() => setPayment('cash')} style={styles.payButton} />
+              <Button label={t.shop.payOnline} variant={payment === 'online' ? 'primary' : 'secondary'} onPress={() => setPayment('online')} style={styles.payButton} />
             </View>
             {payment === 'online' ? (
-              <Text style={styles.payHint}>
-                Un lien de paiement securise vous sera transmis apres validation de la commande.
-              </Text>
+              <Text style={styles.payHint}>{t.shop.onlinePayNote}</Text>
             ) : null}
           </Section>
 
           {failure ? (
             <Card style={styles.failureCard}>
-              <Text style={styles.failureTitle}>Commande non envoyee</Text>
+              <Text style={styles.failureTitle}>{t.shop.failedTitle}</Text>
               <Text style={styles.failureText}>{failure.message}</Text>
             </Card>
           ) : null}
 
           <Button
-            label={submitting ? 'Envoi\u2026' : 'Valider la commande'}
+            label={submitting ? t.common.sending : t.shop.submitOrder}
             onPress={submit}
             loading={submitting}
             disabled={cart.lines.length === 0}

@@ -5,10 +5,12 @@ import { Button } from '../../components/Button';
 import { TextField } from '../../components/TextField';
 import { useAuth } from '../../api/AuthContext';
 import { extractErrorMessage } from '../../api/client';
+import { useMobileI18n } from '../../i18n';
 import { colors, radius, spacing, typography } from '../../theme';
 
 export function TwoFactorScreen() {
   const { submitTwoFactor, cancelTwoFactor } = useAuth();
+  const { t } = useMobileI18n();
   const [code, setCode] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -31,15 +33,12 @@ export function TwoFactorScreen() {
   return (
     <SafeAreaView style={styles.safe}>
       <View style={styles.content}>
-        <Text style={styles.title}>Verification en deux etapes</Text>
-        <Text style={styles.subtitle}>
-          Saisissez le code a 6 chiffres genere par votre application
-          d'authentification.
-        </Text>
+        <Text style={styles.title}>{t.auth.twoFactorTitle}</Text>
+        <Text style={styles.subtitle}>{t.auth.twoFactorSubtitle}</Text>
 
         <View style={styles.form}>
           <TextField
-            label="Code de verification"
+            label={t.auth.twoFactorCodeLabel}
             value={code}
             onChangeText={(value) => setCode(value.replace(/[^0-9]/g, ''))}
             placeholder="000000"
@@ -57,13 +56,13 @@ export function TwoFactorScreen() {
           ) : null}
 
           <Button
-            label="Valider"
+            label={t.common.validate}
             onPress={handleSubmit}
             loading={loading}
             disabled={!canSubmit}
           />
           <Button
-            label="Revenir a la connexion"
+            label={t.auth.backToLogin}
             onPress={cancelTwoFactor}
             variant="ghost"
             style={styles.back}

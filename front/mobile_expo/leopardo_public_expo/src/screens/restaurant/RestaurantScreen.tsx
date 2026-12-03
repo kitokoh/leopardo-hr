@@ -10,6 +10,7 @@ import { useAsync } from '../../hooks/useAsync';
 import { useCart } from '../../hooks/useCart';
 import { fetchRestaurant } from '../../api/public';
 import { formatMoney } from '../../utils/format';
+import { usePublicI18n } from '../../i18n';
 import type { ScreenProps } from '../../navigation/types';
 
 /**
@@ -22,6 +23,7 @@ import type { ScreenProps } from '../../navigation/types';
  */
 export function RestaurantScreen({ navigation, route }: ScreenProps<'Restaurant'>) {
   const { slug } = route.params;
+  const { t, locale } = usePublicI18n();
   const state = useAsync(() => fetchRestaurant(slug), [slug]);
   const cart = useCart();
   const [openCategory, setOpenCategory] = useState<string | null>(null);
@@ -37,7 +39,7 @@ export function RestaurantScreen({ navigation, route }: ScreenProps<'Restaurant'
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
       <ScreenHeader
-        title={restaurant?.name ?? 'Restaurant'}
+        title={restaurant?.name ?? t.restaurant.fallbackTitle}
         subtitle={restaurant?.city ?? undefined}
         onBack={() => navigation.goBack()}
       />
@@ -74,13 +76,10 @@ export function RestaurantScreen({ navigation, route }: ScreenProps<'Restaurant'
 
             {restaurant.menu.length === 0 ? (
               <Card style={styles.emptyCard}>
-                <Text style={styles.emptyTitle}>Carte non publiee</Text>
-                <Text style={styles.emptyText}>
-                  Ce restaurant n'a pas encore publie sa carte en ligne. Vous pouvez le contacter
-                  pour connaitre ses plats du jour.
-                </Text>
+                <Text style={styles.emptyTitle}>{t.restaurant.emptyMenuTitle}</Text>
+                <Text style={styles.emptyText}>{t.restaurant.emptyMenuHint}</Text>
                 <Button
-                  label="Contacter le restaurant"
+                  label={t.restaurant.contactButton}
                   variant="secondary"
                   onPress={() =>
                     navigation.navigate('Contact', {
@@ -94,7 +93,7 @@ export function RestaurantScreen({ navigation, route }: ScreenProps<'Restaurant'
               </Card>
             ) : (
               <>
-                <Section title="La carte">
+                <Section title={t.restaurant.menuSection}>
                   <View style={styles.categoryRow}>
                     {restaurant.menu.map((category) => {
                       const active = activeCategory?.name === category.name;
@@ -128,7 +127,7 @@ export function RestaurantScreen({ navigation, route }: ScreenProps<'Restaurant'
                             </Text>
                           ) : null}
                           <Text style={styles.productPrice}>
-                            {formatMoney(product.price_minor, product.currency)}
+                            {formatMoney(product.price_minor, product.currency, locale)}
                           </Text>
                         </View>
                         <View style={styles.stepper}>
@@ -136,7 +135,7 @@ export function RestaurantScreen({ navigation, route }: ScreenProps<'Restaurant'
                             <>
                               <Pressable
                                 accessibilityRole="button"
-                                accessibilityLabel={`Retirer un ${product.name}`}
+                                accessibilityLabel={t.restaurant.removeItemA11y(product.name)}
                                 onPress={() => cart.decrement(product.code)}
                                 style={styles.stepButton}
                               >
@@ -147,7 +146,7 @@ export function RestaurantScreen({ navigation, route }: ScreenProps<'Restaurant'
                           ) : null}
                           <Pressable
                             accessibilityRole="button"
-                            accessibilityLabel={`Ajouter ${product.name}`}
+                            accessibilityLabel={t.restaurant.addItemA11y(product.name)}
                             onPress={() =>
                               cart.add({
                                 key: product.code,
@@ -168,15 +167,13 @@ export function RestaurantScreen({ navigation, route }: ScreenProps<'Restaurant'
                 {cart.count > 0 ? (
                   <View style={styles.cartBar}>
                     <View style={styles.cartTexts}>
-                      <Text style={styles.cartCount}>
-                        {cart.count} article{cart.count > 1 ? 's' : ''}
-                      </Text>
+                      <Text style={styles.cartCount}>{t.restaurant.cartItemsCount(cart.count)}</Text>
                       <Text style={styles.cartTotal}>
-                        {formatMoney(cart.totalMinor, restaurant.currency)} estimé
+                        {t.restaurant.estimatedTotal(formatMoney(cart.totalMinor, restaurant.currency, locale))}
                       </Text>
                     </View>
                     <Button
-                      label="Commander"
+                      label={t.common.order}
                       onPress={() =>
                         navigation.navigate('RestaurantCheckout', {
                           slug: restaurant.slug,

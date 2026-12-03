@@ -7,6 +7,7 @@ import { Button } from '../../components/Button';
 import { TextField } from '../../components/TextField';
 import { colors, spacing, typography } from '../../theme';
 import { blockerFor, journeyByCode } from '../../verticals/registry';
+import { usePublicI18n } from '../../i18n';
 import type { ScreenProps } from '../../navigation/types';
 
 /**
@@ -24,66 +25,60 @@ import type { ScreenProps } from '../../navigation/types';
  * un contrat qui n'est pas concu pour un client mobile.
  */
 export function EducationScreen({ navigation }: ScreenProps<'Education'>) {
+  const { t } = usePublicI18n();
   const [token, setToken] = useState('');
   const [error, setError] = useState<string | null>(null);
-  const catalogBlocker = blockerFor(journeyByCode('education')!, 'catalog');
+  const hasCatalogBlocker = Boolean(blockerFor(journeyByCode('education')!, 'catalog'));
 
   const openPortal = () => {
     const cleaned = token.trim();
     if (cleaned.length < 8) {
-      setError('Le lien recu par l\u2019ecole contient un code d\u2019au moins 8 caracteres.');
+      setError(t.education.codeTooShort);
       return;
     }
     setError(null);
     // Le portail est une page web servie par l'API : on ne peut pas la rendre
     // dans l'app sans dupliquer son contrat. On indique donc l'adresse exacte.
     navigation.navigate('Confirmation', {
-      title: 'Portail scolarite',
+      title: t.education.portalDialogTitle,
       reference: cleaned,
-      message:
-        'Ouvrez le lien transmis par l\u2019etablissement dans votre navigateur pour consulter la scolarite. Ce code vous identifie, ne le partagez pas.',
+      message: t.education.portalDialogBody,
     });
   };
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
-      <ScreenHeader title="Scolarite" subtitle="Portail des parents" onBack={() => navigation.goBack()} />
+      <ScreenHeader title={t.education.title} subtitle={t.education.subtitle} onBack={() => navigation.goBack()} />
       <View style={styles.content}>
         <Card style={styles.hero}>
-          <Text style={styles.heroTitle}>Suivre la scolarite de votre enfant</Text>
-          <Text style={styles.heroText}>
-            Notes, absences, emploi du temps et paiements : l\u2019acces se fait avec le lien
-            personnel transmis par l\u2019ecole.
-          </Text>
+          <Text style={styles.heroTitle}>{t.education.heroTitle}</Text>
+          <Text style={styles.heroText}>{t.education.heroBody}</Text>
         </Card>
 
-        {catalogBlocker ? (
+        {hasCatalogBlocker ? (
           <Card style={styles.blockerCard}>
-            <Text style={styles.blockerTitle}>Pas d\u2019annuaire public</Text>
-            <Text style={styles.blockerText}>{catalogBlocker}</Text>
+            <Text style={styles.blockerTitle}>{t.education.noDirectoryTitle}</Text>
+            <Text style={styles.blockerText}>{t.verticals.education.blocker}</Text>
           </Card>
         ) : null}
 
-        <Section title="J\u2019ai recu un lien">
+        <Section title={t.education.haveLinkSection}>
           <TextField
-            label="Code du portail"
+            label={t.education.portalCodeLabel}
             required
             value={token}
             onChangeText={setToken}
-            placeholder="Collez le code recu"
+            placeholder={t.education.portalCodePlaceholder}
             autoCapitalize="none"
             autoCorrect={false}
             error={error}
           />
-          <Button label="Ouvrir mon portail" onPress={openPortal} />
+          <Button label={t.education.openPortal} onPress={openPortal} />
         </Section>
 
-        <Section title="Je n\u2019ai pas de lien">
+        <Section title={t.education.noLinkSection}>
           <Card>
-            <Text style={styles.helpText}>
-              Demandez le lien a l\u2019administration de l\u2019etablissement. Il est personnel et
-              donne acces aux donnees de votre enfant.
-            </Text>
+            <Text style={styles.helpText}>{t.education.noLinkBody}</Text>
           </Card>
         </Section>
       </View>

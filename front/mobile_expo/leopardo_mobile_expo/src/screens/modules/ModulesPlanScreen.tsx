@@ -7,6 +7,7 @@ import { ScreenHeader } from '../../components/ScreenHeader';
 import { colors, radius, spacing, typography } from '../../theme';
 import { getClientModuleAccess } from '../../verticals/access';
 import { VERTICALS } from '../../verticals/catalog';
+import { useMobileI18n } from '../../i18n';
 import type { ClientModuleAccess, ClientModuleKey } from '../../verticals/types';
 
 type Props = {
@@ -27,6 +28,7 @@ type Props = {
  */
 export function ModulesPlanScreen({ onOpenModule }: Props) {
   const { employee } = useAuth();
+  const { t } = useMobileI18n();
 
   const all = useMemo(() => getClientModuleAccess(employee), [employee]);
   const enabled = all.filter((module) => module.enabled);
@@ -44,8 +46,8 @@ export function ModulesPlanScreen({ onOpenModule }: Props) {
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
       <ScreenHeader
-        title="Modules & plan"
-        subtitle={`${enabled.length} actifs \u00b7 ${locked.length} verrouilles`}
+        title={t.modules.planTitle}
+        subtitle={t.modules.planSubtitle(enabled.length, locked.length)}
       />
 
       <ScrollView contentContainerStyle={styles.content}>
@@ -53,22 +55,22 @@ export function ModulesPlanScreen({ onOpenModule }: Props) {
           <View style={styles.summaryRow}>
             <View style={styles.summaryItem}>
               <Text style={styles.summaryValue}>{activeVerticals.length}</Text>
-              <Text style={styles.summaryLabel}>Verticales</Text>
+              <Text style={styles.summaryLabel}>{t.modules.verticalsLabel}</Text>
             </View>
             <View style={styles.summaryDivider} />
             <View style={styles.summaryItem}>
               <Text style={styles.summaryValue}>{enabled.length}</Text>
-              <Text style={styles.summaryLabel}>Modules actifs</Text>
+              <Text style={styles.summaryLabel}>{t.modules.activeModulesLabel}</Text>
             </View>
             <View style={styles.summaryDivider} />
             <View style={styles.summaryItem}>
               <Text style={styles.summaryValue}>{locked.length}</Text>
-              <Text style={styles.summaryLabel}>Verrouilles</Text>
+              <Text style={styles.summaryLabel}>{t.modules.lockedLabel}</Text>
             </View>
           </View>
         </Card>
 
-        <Text style={styles.sectionTitle}>Modules actifs</Text>
+        <Text style={styles.sectionTitle}>{t.modules.activeModulesSection}</Text>
         <Card style={styles.listCard}>
           {enabled.map((module, index) => (
             <ModuleLine
@@ -82,17 +84,13 @@ export function ModulesPlanScreen({ onOpenModule }: Props) {
 
         {locked.length > 0 ? (
           <>
-            <Text style={styles.sectionTitle}>Modules verrouilles</Text>
+            <Text style={styles.sectionTitle}>{t.modules.lockedModulesSection}</Text>
             <Card style={styles.listCard}>
               {locked.map((module, index) => (
                 <ModuleLine key={module.key} module={module} isFirst={index === 0} />
               ))}
             </Card>
-            <Text style={styles.hint}>
-              Un module verrouille n\u2019est pas active sur votre espace, ou votre role ne
-              permet pas d\u2019y acceder. Le responsable de l\u2019entreprise peut l\u2019activer
-              depuis le web (Modules & plan).
-            </Text>
+            <Text style={styles.hint}>{t.modules.lockedHint}</Text>
           </>
         ) : null}
       </ScrollView>
@@ -109,14 +107,15 @@ function ModuleLine({
   isFirst: boolean;
   onPress?: () => void;
 }) {
+  const { t } = useMobileI18n();
   const reasonLabel =
     module.reason === 'role_locked'
-      ? 'role insuffisant'
+      ? t.modules.reasonRoleLocked
       : module.reason === 'feature_locked'
-        ? 'non active'
+        ? t.modules.reasonFeatureLocked
         : module.reason === 'trial'
-          ? 'essai'
-          : 'actif';
+          ? t.modules.reasonTrial
+          : t.modules.reasonActive;
 
   const reasonColor =
     module.reason === 'available'

@@ -9,6 +9,7 @@ import { formatMoney } from '../../models/payroll';
 import { MODULE_SCREENS, readPath, type ListColumn, type ListSpec } from '../../verticals/screens';
 import { MODULE_WRITES, type ModuleAction, type RowAction } from '../../verticals/actions';
 import { moduleByKey } from '../../verticals/catalog';
+import { intlTagForLocale, useMobileI18n, type ExpoLocale } from '../../i18n';
 import type { ClientModuleKey } from '../../verticals/types';
 
 type Props = {
@@ -43,6 +44,7 @@ export function ModuleScreen({
   onOpenAction,
   onOpenRowAction,
 }: Props) {
+  const { t, locale } = useMobileI18n();
   const module = moduleByKey(moduleKey);
   const spec = MODULE_SCREENS[moduleKey];
   const writes = MODULE_WRITES[moduleKey];
@@ -111,7 +113,7 @@ export function ModuleScreen({
     loadAll();
   }, [loadAll]);
 
-  const title = spec?.title ?? module?.label ?? 'Module';
+  const title = spec?.title ?? module?.label ?? t.common.module;
   const subtitle = spec?.subtitle ?? module?.upgradeLabel ?? '';
 
   return (
@@ -120,7 +122,7 @@ export function ModuleScreen({
       <View style={styles.header}>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Retour"
+          accessibilityLabel={t.common.back}
           onPress={onBack}
           style={styles.backButton}
           hitSlop={12}
@@ -142,10 +144,9 @@ export function ModuleScreen({
 
       {!spec ? (
         <View style={styles.preparing}>
-          <Text style={styles.preparingTitle}>Module en preparation</Text>
+          <Text style={styles.preparingTitle}>{t.modules.preparingTitle}</Text>
           <Text style={styles.preparingText}>
-            {module?.upgradeLabel ?? 'Ce module'} n\u2019a pas encore d\u2019ecran mobile dedie.
-            Il reste accessible depuis l\u2019application web.
+            {t.modules.preparingText(module?.upgradeLabel ?? t.modules.defaultModuleLabel)}
           </Text>
         </View>
       ) : (
@@ -183,7 +184,7 @@ export function ModuleScreen({
 
               {rowActions.length > 0 ? (
                 <View style={styles.rowActionsBlock}>
-                  <Text style={styles.rowActionsTitle}>Actions</Text>
+                  <Text style={styles.rowActionsTitle}>{t.modules.actionsTitle}</Text>
                   <View style={styles.rowActionsGrid}>
                     {rowActions.map((action) => (
                       <Pressable
@@ -219,7 +220,7 @@ export function ModuleScreen({
             kpiError ? (
               <Card style={styles.kpiErrorCard}>
                 <Text style={styles.kpiErrorText}>
-                  Indicateurs indisponibles : {kpiError}
+                  {t.modules.kpiErrorPrefix(kpiError)}
                 </Text>
               </Card>
             ) : (
@@ -228,7 +229,7 @@ export function ModuleScreen({
                   <StatCard
                     key={kpi.label}
                     label={kpi.label}
-                    value={formatKpi(readPath(kpis, kpi.path), kpi.format, currency)}
+                    value={formatKpi(readPath(kpis, kpi.path), kpi.format, currency, locale)}
                     accent={kpi.accent}
                   />
                 ))}
@@ -266,6 +267,7 @@ function ListBlock({
   state?: ListState;
   currency?: string;
 }) {
+  const { t, locale } = useMobileI18n();
   const items = state?.items ?? [];
 
   return (
@@ -279,14 +281,14 @@ function ListBlock({
 
       {state?.loading ? (
         <Card>
-          <Text style={styles.listLoading}>Chargement\u2026</Text>
+          <Text style={styles.listLoading}>{t.common.loading}</Text>
         </Card>
       ) : state?.error ? (
         <Card>
           <Text style={styles.listError}>{state.error}</Text>
         </Card>
       ) : items.length === 0 ? (
-        <EmptyState title={spec.emptyMessage ?? 'Aucun element'} />
+        <EmptyState title={spec.emptyMessage ?? t.modules.emptyListDefault} />
       ) : (
         <Card style={styles.listCard}>
           {items.slice(0, 25).map((item, index) => (
@@ -295,6 +297,7 @@ function ListBlock({
               item={item}
               columns={spec.columns}
               currency={currency}
+              locale={locale}
               isFirst={index === 0}
             />
           ))}
@@ -308,11 +311,13 @@ function Row({
   item,
   columns,
   currency,
+  locale,
   isFirst,
 }: {
   item: unknown;
   columns: ListColumn[];
   currency?: string;
+  locale?: ExpoLocale;
   isFirst: boolean;
 }) {
   const titleCol = columns.find((column) => column.role === 'title') ?? columns[0];
@@ -342,7 +347,7 @@ function Row({
       {badge ? <Badge label={badge} color={badgeColor(badge)} /> : null}
       {amount !== undefined && amount !== null ? (
         <Text style={styles.rowAmount}>
-          {formatKpi(amount, 'money', currency)}
+          {formatKpi(amount, 'money', currency, locale)}
         </Text>
       ) : null}
     </View>
@@ -368,13 +373,14 @@ function formatKpi(
   value: unknown,
   format: 'number' | 'money' | 'percent' | 'text' | undefined,
   currency?: string,
+  locale?: ExpoLocale,
 ): string {
   if (value === null || value === undefined || value === '') return '\u2014';
 
   if (format === 'money') {
     const numeric = typeof value === 'number' ? value : Number(value);
     if (Number.isNaN(numeric)) return stringify(value) || '\u2014';
-    return formatMoney(numeric, currency ?? 'DA');
+    return formatMoney(numeric, currency ?? 'DA', locale);
   }
 
   if (format === 'percent') {
@@ -388,7 +394,7 @@ function formatKpi(
   if (format === 'number') {
     const numeric = typeof value === 'number' ? value : Number(value);
     if (Number.isNaN(numeric)) return stringify(value) || '\u2014';
-    return new Intl.NumberFormat('fr-FR').format(numeric);
+    return new Intl.NumberFormat(intlTagForLocale(locale ?? 'fr')).format(numeric);
   }
 
   return stringify(value) || '\u2014';

@@ -10,6 +10,7 @@ import { colors, radius, spacing, typography } from '../theme';
 import { useAsync } from '../hooks/useAsync';
 import { discover, type DiscoveryItem } from '../api/public';
 import { DISCOVERABLE_VERTICALS, journeyByType } from '../verticals/registry';
+import { usePublicI18n } from '../i18n';
 import type { ScreenProps } from '../navigation/types';
 
 /**
@@ -20,6 +21,7 @@ import type { ScreenProps } from '../navigation/types';
  * `discoveryType`. Envoyer un type inconnu produirait un 422.
  */
 export function ExploreScreen({ navigation, route }: ScreenProps<'Explore'>) {
+  const { t } = usePublicI18n();
   const initialType = route.params?.type ?? null;
   const [type, setType] = useState<string | null>(initialType);
   const [query, setQuery] = useState('');
@@ -27,11 +29,14 @@ export function ExploreScreen({ navigation, route }: ScreenProps<'Explore'>) {
 
   const chips = useMemo(
     () =>
-      DISCOVERABLE_VERTICALS.map((vertical) => ({
-        key: vertical.discoveryType as string,
-        label: vertical.label,
-      })),
-    [],
+      DISCOVERABLE_VERTICALS.map((vertical) => {
+        const locV = t.verticals[vertical.code as keyof typeof t.verticals];
+        return {
+          key: vertical.discoveryType as string,
+          label: locV?.label ?? vertical.label,
+        };
+      }),
+    [t],
   );
 
   const state = useAsync(
@@ -67,15 +72,15 @@ export function ExploreScreen({ navigation, route }: ScreenProps<'Explore'>) {
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
       <ScreenHeader
-        title="Explorer"
-        subtitle={state.data ? `${state.data.total} etablissement(s)` : undefined}
+        title={t.explore.title}
+        subtitle={state.data ? t.explore.subtitleCount(state.data.total) : undefined}
         onBack={() => navigation.goBack()}
       />
 
       <View style={styles.filters}>
         <TextField
-          label="Rechercher"
-          placeholder="Nom, ville, specialite\u2026"
+          label={t.common.search}
+          placeholder={t.explore.searchPlaceholder}
           value={query}
           onChangeText={setQuery}
           returnKeyType="search"
@@ -92,8 +97,8 @@ export function ExploreScreen({ navigation, route }: ScreenProps<'Explore'>) {
         refreshing={state.refreshing}
         onRefresh={state.reload}
         isEmpty={items.length === 0}
-        emptyTitle="Aucun resultat"
-        emptyMessage="Essayez une autre ville ou retirez le filtre."
+        emptyTitle={t.common.noResults}
+        emptyMessage={t.common.tryOtherCityOrFilter}
       >
         <FlatList
           data={items}

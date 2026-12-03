@@ -9,6 +9,7 @@ import { colors, spacing, typography } from '../../theme';
 import { createStayReservation, newIdempotencyKey } from '../../api/public';
 import { classifyFailure, type PublicApiFailure } from '../../api/client';
 import { addDaysIso, todayIso } from '../../utils/format';
+import { usePublicI18n } from '../../i18n';
 import type { ScreenProps } from '../../navigation/types';
 
 /**
@@ -20,6 +21,7 @@ import type { ScreenProps } from '../../navigation/types';
  */
 export function StayBookingScreen({ navigation, route }: ScreenProps<'StayBooking'>) {
   const { slug, propertyName, roomTypeId, roomName } = route.params;
+  const { t, locale } = usePublicI18n();
   const [guestName, setGuestName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
@@ -35,11 +37,11 @@ export function StayBookingScreen({ navigation, route }: ScreenProps<'StayBookin
 
   const submit = async () => {
     const next: Record<string, string> = {};
-    if (guestName.trim().length < 2) next.guestName = 'Indiquez le nom du voyageur principal.';
+    if (guestName.trim().length < 2) next.guestName = t.common.enterYourName;
     if (!email.trim() && !phone.trim()) {
-      next.contact = 'Laissez au moins un email ou un telephone.';
+      next.contact = t.common.leaveEmailOrPhone;
     }
-    if (checkOut <= checkIn) next.dates = 'La date de depart doit suivre la date d\u2019arrivee.';
+    if (checkOut <= checkIn) next.dates = t.stay.checkoutBeforeAfterError;
     setErrors(next);
     if (Object.keys(next).length > 0) return;
 
@@ -59,15 +61,15 @@ export function StayBookingScreen({ navigation, route }: ScreenProps<'StayBookin
         idempotencyKey: idempotencyKey.current,
       });
       navigation.replace('Confirmation', {
-        title: 'Reservation enregistree',
+        title: t.stay.confirmationTitle,
         reference: result.reference,
         code: result.tracking_code,
-        message: `${propertyName} \u2014 ${roomName}. La reservation est en attente de confirmation par l'etablissement.`,
+        message: t.stay.confirmationMessage(propertyName, roomName),
         totalMinor: result.total_amount_minor,
         currency: result.currency,
       });
     } catch (error) {
-      setFailure(classifyFailure(error));
+      setFailure(classifyFailure(error, locale));
     } finally {
       setSubmitting(false);
     }
@@ -75,22 +77,22 @@ export function StayBookingScreen({ navigation, route }: ScreenProps<'StayBookin
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
-      <ScreenHeader title="Reserver" subtitle={`${propertyName} \u00b7 ${roomName}`} onBack={() => navigation.goBack()} />
+      <ScreenHeader title={t.stay.bookTitle} subtitle={`${propertyName} \u00b7 ${roomName}`} onBack={() => navigation.goBack()} />
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <View style={styles.content}>
-          <Section title="Sejour">
+          <Section title={t.stay.staySection}>
             <Card>
-              <InfoRow label="Chambre" value={roomName} strong />
-              <InfoRow label="Arrivee" value={checkIn} />
-              <InfoRow label="Depart" value={checkOut} />
+              <InfoRow label={t.stay.roomLabel} value={roomName} strong />
+              <InfoRow label={t.stay.checkIn} value={checkIn} />
+              <InfoRow label={t.stay.checkOut} value={checkOut} />
               {errors.dates ? <Text style={styles.error}>{errors.dates}</Text> : null}
             </Card>
           </Section>
 
-          <Section title="Voyageurs">
+          <Section title={t.stay.guestsSection}>
             <Card>
               <View style={styles.counterRow}>
-                <Text style={styles.counterLabel}>Adultes</Text>
+                <Text style={styles.counterLabel}>{t.stay.adults}</Text>
                 <View style={styles.counter}>
                   <Button label="\u2212" variant="secondary" onPress={() => setAdults((v) => Math.max(1, v - 1))} style={styles.counterButton} />
                   <Text style={styles.counterValue}>{adults}</Text>
@@ -98,7 +100,7 @@ export function StayBookingScreen({ navigation, route }: ScreenProps<'StayBookin
                 </View>
               </View>
               <View style={styles.counterRow}>
-                <Text style={styles.counterLabel}>Enfants</Text>
+                <Text style={styles.counterLabel}>{t.stay.children}</Text>
                 <View style={styles.counter}>
                   <Button label="\u2212" variant="secondary" onPress={() => setChildren((v) => Math.max(0, v - 1))} style={styles.counterButton} />
                   <Text style={styles.counterValue}>{children}</Text>
@@ -108,23 +110,21 @@ export function StayBookingScreen({ navigation, route }: ScreenProps<'StayBookin
             </Card>
           </Section>
 
-          <Section title="Voyageur principal">
-            <TextField label="Nom complet" required value={guestName} onChangeText={setGuestName} placeholder="Nom et prenom" autoCapitalize="words" error={errors.guestName} />
-            <TextField label="Email" value={email} onChangeText={setEmail} placeholder="vous@exemple.com" keyboardType="email-address" autoCapitalize="none" error={errors.contact} />
-            <TextField label="Telephone" value={phone} onChangeText={setPhone} placeholder="+225 07 00 00 00 00" keyboardType="phone-pad" />
+          <Section title={t.stay.primaryGuestSection}>
+            <TextField label={t.common.fullNameLabel} required value={guestName} onChangeText={setGuestName} placeholder={t.common.fullNamePlaceholder} autoCapitalize="words" error={errors.guestName} />
+            <TextField label={t.common.emailLabel} value={email} onChangeText={setEmail} placeholder={t.common.emailPlaceholder} keyboardType="email-address" autoCapitalize="none" error={errors.contact} />
+            <TextField label={t.common.phoneLabel} value={phone} onChangeText={setPhone} placeholder={t.common.phonePlaceholder} keyboardType="phone-pad" />
           </Section>
 
           {failure ? (
             <Card style={styles.failureCard}>
-              <Text style={styles.failureTitle}>Reservation non enregistree</Text>
+              <Text style={styles.failureTitle}>{t.stay.failedTitle}</Text>
               <Text style={styles.failureText}>{failure.message}</Text>
             </Card>
           ) : null}
 
-          <Button label={submitting ? 'Envoi\u2026' : 'Demander la reservation'} onPress={submit} loading={submitting} style={styles.submit} />
-          <Text style={styles.hint}>
-            Le montant total est calcule par l'etablissement et vous sera confirme avec la reservation.
-          </Text>
+          <Button label={submitting ? t.common.sending : t.stay.submitBooking} onPress={submit} loading={submitting} style={styles.submit} />
+          <Text style={styles.hint}>{t.stay.amountConfirmHint}</Text>
         </View>
       </KeyboardAvoidingView>
     </SafeAreaView>

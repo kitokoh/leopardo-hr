@@ -7,6 +7,7 @@ import { Card, Badge } from '../../components/Card';
 import { ScreenHeader } from '../../components/ScreenHeader';
 import { fullName, initials } from '../../models/employee';
 import { formatDate } from '../../utils/format';
+import { useMobileI18n } from '../../i18n';
 import { colors, radius, spacing, typography } from '../../theme';
 
 type Props = {
@@ -15,28 +16,29 @@ type Props = {
 
 export function ProfileScreen({ onNavigate }: Props) {
   const { employee, signOut } = useAuth();
+  const { t, locale } = useMobileI18n();
 
   function confirmSignOut() {
-    Alert.alert('Se deconnecter', 'Voulez-vous vraiment vous deconnecter ?', [
-      { text: 'Annuler', style: 'cancel' },
-      { text: 'Se deconnecter', style: 'destructive', onPress: () => void signOut() },
+    Alert.alert(t.profile.signOutTitle, t.profile.signOutConfirm, [
+      { text: t.common.cancel, style: 'cancel' },
+      { text: t.profile.signOutButton, style: 'destructive', onPress: () => void signOut() },
     ]);
   }
 
   const rows: { label: string; value: string }[] = [
-    { label: 'Matricule', value: employee?.matricule ?? '—' },
-    { label: 'E-mail', value: employee?.email ?? '—' },
-    { label: 'Telephone', value: employee?.phone ?? '—' },
-    { label: 'Poste', value: employee?.job_title ?? employee?.role ?? '—' },
-    { label: 'Departement', value: employee?.department ?? '—' },
-    { label: 'Site', value: employee?.work_location ?? '—' },
-    { label: 'Embauche', value: formatDate(employee?.hire_date) },
-    { label: 'Planning', value: employee?.schedule?.name ?? '—' },
+    { label: t.profile.matricule, value: employee?.matricule ?? '—' },
+    { label: t.profile.email, value: employee?.email ?? '—' },
+    { label: t.profile.phone, value: employee?.phone ?? '—' },
+    { label: t.profile.role, value: employee?.job_title ?? employee?.role ?? '—' },
+    { label: t.profile.department, value: employee?.department ?? '—' },
+    { label: t.profile.site, value: employee?.work_location ?? '—' },
+    { label: t.profile.hireDate, value: formatDate(employee?.hire_date, locale) },
+    { label: t.profile.schedule, value: employee?.schedule?.name ?? '—' },
   ];
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
-      <ScreenHeader title="Mon compte" subtitle="Profil et parametres" />
+      <ScreenHeader title={t.profile.title} subtitle={t.profile.subtitle} />
 
       <View style={styles.content}>
         <Card style={styles.identityCard}>
@@ -44,9 +46,9 @@ export function ProfileScreen({ onNavigate }: Props) {
             <Text style={styles.avatarText}>{initials(employee)}</Text>
           </View>
           <Text style={styles.name}>{fullName(employee)}</Text>
-          <Text style={styles.role}>{employee?.job_title ?? employee?.role ?? 'Employe'}</Text>
+          <Text style={styles.role}>{employee?.job_title ?? employee?.role ?? t.home.defaultRole}</Text>
           <Badge
-            label={employee?.status ?? 'inconnu'}
+            label={employee?.status ?? t.common.unknown}
             color={employee?.status === 'active' ? colors.success : colors.textMuted}
           />
         </Card>
@@ -62,22 +64,22 @@ export function ProfileScreen({ onNavigate }: Props) {
           ))}
         </Card>
 
-        <Text style={styles.sectionTitle}>Raccourcis</Text>
+        <Text style={styles.sectionTitle}>{t.profile.shortcuts}</Text>
         <Card style={styles.linksCard}>
-          <LinkRow label="Mes plannings" onPress={() => onNavigate('Schedules')} />
-          <LinkRow label="Mes avances" onPress={() => onNavigate('SalaryAdvances')} />
-          <LinkRow label="Notifications" onPress={() => onNavigate('Notifications')} />
-          <LinkRow label="Modules & plan" onPress={() => onNavigate('ModulesPlan')} />
+          <LinkRow label={t.profile.mySchedules} onPress={() => onNavigate('Schedules')} />
+          <LinkRow label={t.profile.myAdvances} onPress={() => onNavigate('SalaryAdvances')} />
+          <LinkRow label={t.profile.notifications} onPress={() => onNavigate('Notifications')} />
+          <LinkRow label={t.profile.modulesPlan} onPress={() => onNavigate('ModulesPlan')} />
         </Card>
 
-        <Text style={styles.sectionTitle}>Application</Text>
+        <Text style={styles.sectionTitle}>{t.profile.appSection}</Text>
         <Card style={styles.infoCard}>
           <View style={styles.infoRow}>
-            <Text style={styles.infoLabel}>Version</Text>
+            <Text style={styles.infoLabel}>{t.profile.version}</Text>
             <Text style={styles.infoValue}>1.0.0</Text>
           </View>
           <View style={[styles.infoRow, styles.infoRowBorder]}>
-            <Text style={styles.infoLabel}>API</Text>
+            <Text style={styles.infoLabel}>{t.profile.apiLabel}</Text>
             <Text style={styles.infoValue} numberOfLines={1}>
               {API_BASE_URL}
             </Text>
@@ -89,7 +91,7 @@ export function ProfileScreen({ onNavigate }: Props) {
           onPress={confirmSignOut}
           style={({ pressed }) => [styles.signOut, pressed && styles.signOutPressed]}
         >
-          <Text style={styles.signOutText}>Se deconnecter</Text>
+          <Text style={styles.signOutText}>{t.profile.signOutButton}</Text>
         </Pressable>
       </View>
     </SafeAreaView>

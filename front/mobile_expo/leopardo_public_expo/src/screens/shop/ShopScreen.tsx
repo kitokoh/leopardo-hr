@@ -10,6 +10,7 @@ import { useAsync } from '../../hooks/useAsync';
 import { useCart } from '../../hooks/useCart';
 import { fetchProducts } from '../../api/public';
 import { formatMoney } from '../../utils/format';
+import { usePublicI18n } from '../../i18n';
 import type { ScreenProps } from '../../navigation/types';
 
 /**
@@ -21,6 +22,7 @@ import type { ScreenProps } from '../../navigation/types';
  */
 export function ShopScreen({ navigation, route }: ScreenProps<'Shop'>) {
   const { sellerSlug, sellerName } = route.params;
+  const { t, locale } = usePublicI18n();
   const state = useAsync(() => fetchProducts({ seller: sellerSlug }), [sellerSlug]);
   const cart = useCart();
   const [onlyAvailable, setOnlyAvailable] = useState(false);
@@ -31,7 +33,7 @@ export function ShopScreen({ navigation, route }: ScreenProps<'Shop'>) {
     <SafeAreaView style={styles.safe} edges={['top']}>
       <ScreenHeader
         title={sellerName}
-        subtitle={state.data ? `${state.data.length} produit(s)` : undefined}
+        subtitle={state.data ? t.shop.productsCount(state.data.length) : undefined}
         onBack={() => navigation.goBack()}
       />
       <ScreenState
@@ -41,20 +43,20 @@ export function ShopScreen({ navigation, route }: ScreenProps<'Shop'>) {
         refreshing={state.refreshing}
         onRefresh={state.reload}
         isEmpty={products.length === 0}
-        emptyTitle="Catalogue vide"
-        emptyMessage="Cette boutique n'a pas encore publie de produits."
+        emptyTitle={t.shop.emptyCatalogTitle}
+        emptyMessage={t.shop.emptyCatalogMessage}
       >
         <Pressable
           accessibilityRole="switch"
           accessibilityState={{ checked: onlyAvailable }}
-          accessibilityLabel="Afficher seulement les produits disponibles"
+          accessibilityLabel={t.shop.onlyAvailableA11y}
           onPress={() => setOnlyAvailable((v) => !v)}
           style={styles.toggle}
         >
           <View style={[styles.checkbox, onlyAvailable && styles.checkboxOn]}>
             {onlyAvailable ? <Text style={styles.checkGlyph}>\u2713</Text> : null}
           </View>
-          <Text style={styles.toggleLabel}>Seulement les produits disponibles</Text>
+          <Text style={styles.toggleLabel}>{t.shop.onlyAvailableLabel}</Text>
         </Pressable>
 
         {products.map((product) => {
@@ -72,10 +74,10 @@ export function ShopScreen({ navigation, route }: ScreenProps<'Shop'>) {
                   </Text>
                 ) : null}
                 <Text style={styles.price}>
-                  {formatMoney(product.price_minor, product.currency)}
+                  {formatMoney(product.price_minor, product.currency, locale)}
                 </Text>
                 {!product.available ? (
-                  <Text style={styles.unavailable}>Indisponible</Text>
+                  <Text style={styles.unavailable}>{t.common.unavailable}</Text>
                 ) : null}
               </View>
               <View style={styles.stepper}>
@@ -83,7 +85,7 @@ export function ShopScreen({ navigation, route }: ScreenProps<'Shop'>) {
                   <>
                     <Pressable
                       accessibilityRole="button"
-                      accessibilityLabel={`Retirer un ${product.name}`}
+                      accessibilityLabel={t.shop.removeProductA11y(product.name)}
                       onPress={() => cart.decrement(String(product.id))}
                       style={styles.stepButton}
                     >
@@ -94,7 +96,7 @@ export function ShopScreen({ navigation, route }: ScreenProps<'Shop'>) {
                 ) : null}
                 <Pressable
                   accessibilityRole="button"
-                  accessibilityLabel={`Ajouter ${product.name}`}
+                  accessibilityLabel={t.shop.addProductA11y(product.name)}
                   accessibilityState={{ disabled: !product.available }}
                   disabled={!product.available}
                   onPress={() =>
@@ -120,15 +122,13 @@ export function ShopScreen({ navigation, route }: ScreenProps<'Shop'>) {
         {cart.count > 0 ? (
           <View style={styles.cartBar}>
             <View style={styles.cartTexts}>
-              <Text style={styles.cartCount}>
-                {cart.count} article{cart.count > 1 ? 's' : ''}
-              </Text>
+              <Text style={styles.cartCount}>{t.shop.cartItemsCount(cart.count)}</Text>
               <Text style={styles.cartTotal}>
-                {formatMoney(cart.totalMinor, products[0]?.currency ?? 'XOF')} estimé
+                {t.restaurant.estimatedTotal(formatMoney(cart.totalMinor, products[0]?.currency ?? 'XOF', locale))}
               </Text>
             </View>
             <Button
-              label="Commander"
+              label={t.common.order}
               onPress={() =>
                 navigation.navigate('ShopCheckout', { sellerSlug, sellerName })
               }

@@ -10,6 +10,7 @@ import { useCart } from '../../hooks/useCart';
 import { createRestaurantOrder, newIdempotencyKey } from '../../api/public';
 import { classifyFailure, type PublicApiFailure } from '../../api/client';
 import { formatMoney } from '../../utils/format';
+import { usePublicI18n } from '../../i18n';
 import type { ScreenProps } from '../../navigation/types';
 
 /**
@@ -28,6 +29,7 @@ import type { ScreenProps } from '../../navigation/types';
  */
 export function RestaurantCheckoutScreen({ navigation, route }: ScreenProps<'RestaurantCheckout'>) {
   const { slug, restaurantName } = route.params;
+  const { t, locale } = usePublicI18n();
   const cart = useCart();
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
@@ -41,8 +43,8 @@ export function RestaurantCheckoutScreen({ navigation, route }: ScreenProps<'Res
 
   const submit = async () => {
     const nextErrors: { name?: string; phone?: string } = {};
-    if (name.trim().length < 2) nextErrors.name = 'Indiquez votre nom.';
-    if (phone.trim().length < 6) nextErrors.phone = 'Indiquez un numero joignable.';
+    if (name.trim().length < 2) nextErrors.name = t.common.enterYourName;
+    if (phone.trim().length < 6) nextErrors.phone = t.shop.phoneRequired;
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) return;
     if (cart.lines.length === 0) return;
@@ -61,15 +63,15 @@ export function RestaurantCheckoutScreen({ navigation, route }: ScreenProps<'Res
       });
       cart.clear();
       navigation.replace('Confirmation', {
-        title: 'Commande envoyee',
+        title: t.restaurant.confirmationTitle,
         reference: result.reference,
         code: result.tracking_secret,
-        message: `${restaurantName} a recu votre commande. Elle sera preparee des que possible.`,
+        message: t.restaurant.confirmationMessage(restaurantName),
         totalMinor: result.total_minor,
         currency: result.currency,
       });
     } catch (error) {
-      setFailure(classifyFailure(error));
+      setFailure(classifyFailure(error, locale));
     } finally {
       setSubmitting(false);
     }
@@ -77,37 +79,35 @@ export function RestaurantCheckoutScreen({ navigation, route }: ScreenProps<'Res
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
-      <ScreenHeader title="Votre commande" subtitle={restaurantName} onBack={() => navigation.goBack()} />
+      <ScreenHeader title={t.restaurant.checkoutTitle} subtitle={restaurantName} onBack={() => navigation.goBack()} />
       <KeyboardAvoidingView
         style={styles.flex}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
         <View style={styles.content}>
-          <Section title="Recapitulatif">
+          <Section title={t.restaurant.summarySection}>
             <Card>
               {cart.lines.map((line) => (
                 <InfoRow
                   key={line.key}
                   label={`${line.quantity} \u00d7 ${line.label}`}
-                  value={formatMoney(line.unitMinor * line.quantity, 'XOF')}
+                  value={formatMoney(line.unitMinor * line.quantity, 'XOF', locale)}
                 />
               ))}
               <View style={styles.divider} />
-              <InfoRow label="Estimation" value={formatMoney(cart.totalMinor, 'XOF')} strong />
-              <Text style={styles.disclaimer}>
-                Le montant definitif est calcule par le restaurant (prix et taxes a jour).
-              </Text>
+              <InfoRow label={t.common.estimateLabel} value={formatMoney(cart.totalMinor, 'XOF', locale)} strong />
+              <Text style={styles.disclaimer}>{t.restaurant.estimateNote}</Text>
             </Card>
           </Section>
 
-          <Section title="Retrait ou livraison">
+          <Section title={t.restaurant.fulfillmentSection}>
             <View style={styles.typeRow}>
               {(['pickup', 'delivery'] as const).map((value) => {
                 const active = orderType === value;
                 return (
                   <Button
                     key={value}
-                    label={value === 'pickup' ? 'A emporter' : 'Livraison'}
+                    label={value === 'pickup' ? t.restaurant.takeaway : t.restaurant.delivery}
                     variant={active ? 'primary' : 'secondary'}
                     onPress={() => setOrderType(value)}
                     style={styles.typeButton}
@@ -117,30 +117,30 @@ export function RestaurantCheckoutScreen({ navigation, route }: ScreenProps<'Res
             </View>
           </Section>
 
-          <Section title="Vos coordonnees">
+          <Section title={t.restaurant.yourDetails}>
             <TextField
-              label="Nom"
+              label={t.common.nameLabel}
               required
               value={name}
               onChangeText={setName}
-              placeholder="Votre nom"
+              placeholder={t.common.namePlaceholder}
               autoCapitalize="words"
               error={errors.name}
             />
             <TextField
-              label="Telephone"
+              label={t.common.phoneLabel}
               required
               value={phone}
               onChangeText={setPhone}
-              placeholder="+225 07 00 00 00 00"
+              placeholder={t.common.phonePlaceholder}
               keyboardType="phone-pad"
               error={errors.phone}
             />
             <TextField
-              label="Note pour la cuisine"
+              label={t.restaurant.kitchenNoteLabel}
               value={note}
               onChangeText={setNote}
-              placeholder="Sans piment, allergie\u2026"
+              placeholder={t.restaurant.kitchenNotePlaceholder}
               multiline
               numberOfLines={3}
               style={styles.multiline}
@@ -149,13 +149,13 @@ export function RestaurantCheckoutScreen({ navigation, route }: ScreenProps<'Res
 
           {failure ? (
             <Card style={styles.failureCard}>
-              <Text style={styles.failureTitle}>Commande non envoyee</Text>
+              <Text style={styles.failureTitle}>{t.restaurant.failedTitle}</Text>
               <Text style={styles.failureText}>{failure.message}</Text>
             </Card>
           ) : null}
 
           <Button
-            label={submitting ? 'Envoi\u2026' : 'Envoyer la commande'}
+            label={submitting ? t.common.sending : t.restaurant.submitOrder}
             onPress={submit}
             loading={submitting}
             disabled={cart.lines.length === 0}

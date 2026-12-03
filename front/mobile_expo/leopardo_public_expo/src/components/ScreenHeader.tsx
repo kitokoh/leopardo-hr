@@ -1,6 +1,7 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { colors, spacing, typography } from '../theme';
+import { usePublicI18n } from '../i18n';
 
 type Props = {
   title: string;
@@ -11,12 +12,13 @@ type Props = {
 
 /** En-tete d'ecran avec retour accessible. */
 export function ScreenHeader({ title, subtitle, onBack, right }: Props) {
+  const { t } = usePublicI18n();
   return (
     <View style={styles.header}>
       {onBack ? (
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Retour"
+          accessibilityLabel={t.common.back}
           onPress={onBack}
           hitSlop={12}
           style={({ pressed }) => [styles.back, pressed && styles.pressed]}

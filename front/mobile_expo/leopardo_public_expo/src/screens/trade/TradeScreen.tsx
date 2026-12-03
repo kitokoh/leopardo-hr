@@ -10,6 +10,7 @@ import { useAsync } from '../../hooks/useAsync';
 import { fetchTradeCompany, fetchTradeProducts } from '../../api/public';
 import { formatMoney } from '../../utils/format';
 import { blockerFor, journeyByCode } from '../../verticals/registry';
+import { usePublicI18n } from '../../i18n';
 import type { ScreenProps } from '../../navigation/types';
 
 /**
@@ -26,9 +27,10 @@ import type { ScreenProps } from '../../navigation/types';
  */
 export function TradeScreen({ navigation, route }: ScreenProps<'Trade'>) {
   const { slug } = route.params;
+  const { t, locale } = usePublicI18n();
   const company = useAsync(() => fetchTradeCompany(slug), [slug]);
   const products = useAsync(() => fetchTradeProducts(slug), [slug]);
-  const quoteBlocker = blockerFor(journeyByCode('trade')!, 'quote');
+  const hasQuoteBlocker = Boolean(blockerFor(journeyByCode('trade')!, 'quote'));
 
   const data = company.data;
   const items = products.data ?? [];
@@ -36,7 +38,7 @@ export function TradeScreen({ navigation, route }: ScreenProps<'Trade'>) {
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
       <ScreenHeader
-        title={data?.name ?? 'Entreprise'}
+        title={data?.name ?? t.verticals.trade.label}
         subtitle={data?.city ?? undefined}
         onBack={() => navigation.goBack()}
       />
@@ -52,29 +54,29 @@ export function TradeScreen({ navigation, route }: ScreenProps<'Trade'>) {
             <Card style={styles.hero}>
               <Text style={styles.heroName}>{data.name}</Text>
               <Text style={styles.heroMeta}>
-                {[data.city, data.country].filter(Boolean).join(' \u00b7 ') || 'International'}
+                {[data.city, data.country].filter(Boolean).join(' \u00b7 ') || t.trade.internationalFallback}
               </Text>
               {data.description ? <Text style={styles.heroDesc}>{data.description}</Text> : null}
               <View style={styles.flags}>
-                {data.import_enabled ? <Text style={styles.flag}>Import</Text> : null}
-                {data.export_enabled ? <Text style={styles.flag}>Export</Text> : null}
+                {data.import_enabled ? <Text style={styles.flag}>{t.trade.importTag}</Text> : null}
+                {data.export_enabled ? <Text style={styles.flag}>{t.trade.exportTag}</Text> : null}
               </View>
               {data.product_categories && data.product_categories.length > 0 ? (
                 <Text style={styles.categories}>{data.product_categories.join(' \u00b7 ')}</Text>
               ) : null}
             </Card>
 
-            <Section title="Catalogue">
+            <Section title={t.trade.catalogSection}>
               {products.loading ? (
                 <Card>
-                  <Text style={styles.muted}>Chargement du catalogue\u2026</Text>
+                  <Text style={styles.muted}>{t.trade.loadingCatalog}</Text>
                 </Card>
               ) : products.failure ? (
                 <Card style={styles.failureCard}>
-                  <Text style={styles.failureTitle}>Catalogue indisponible</Text>
+                  <Text style={styles.failureTitle}>{t.trade.catalogError}</Text>
                   <Text style={styles.failureText}>{products.failure.message}</Text>
                   <Button
-                    label="Reessayer"
+                    label={t.common.retry}
                     variant="secondary"
                     onPress={products.retry}
                     style={styles.retryButton}
@@ -82,10 +84,8 @@ export function TradeScreen({ navigation, route }: ScreenProps<'Trade'>) {
                 </Card>
               ) : items.length === 0 ? (
                 <Card>
-                  <Text style={styles.emptyTitle}>Catalogue non publie</Text>
-                  <Text style={styles.emptyText}>
-                    Cette entreprise n&apos;a pas encore publie ses produits.
-                  </Text>
+                  <Text style={styles.emptyTitle}>{t.trade.emptyCatalog}</Text>
+                  <Text style={styles.emptyText}>{t.trade.emptyCatalogHint}</Text>
                 </Card>
               ) : (
                 items.map((product, index) => (
@@ -98,19 +98,19 @@ export function TradeScreen({ navigation, route }: ScreenProps<'Trade'>) {
                     ) : null}
                     <View style={styles.productMeta}>
                       {product.unit ? (
-                        <Text style={styles.productMetaText}>Unite : {product.unit}</Text>
+                        <Text style={styles.productMetaText}>{t.trade.unitPrefix(product.unit)}</Text>
                       ) : null}
                       {product.moq_quantity !== null ? (
-                        <Text style={styles.productMetaText}>MOQ : {product.moq_quantity}</Text>
+                        <Text style={styles.productMetaText}>{t.trade.moqPrefix(product.moq_quantity)}</Text>
                       ) : null}
                       {product.origin_country ? (
-                        <Text style={styles.productMetaText}>Origine : {product.origin_country}</Text>
+                        <Text style={styles.productMetaText}>{t.trade.originPrefix(product.origin_country)}</Text>
                       ) : null}
                     </View>
                     {product.indicative_unit_price_minor !== null ? (
                       <Text style={styles.productPrice}>
-                        {formatMoney(product.indicative_unit_price_minor, product.currency)}{' '}
-                        <Text style={styles.indicative}>indicatif</Text>
+                        {formatMoney(product.indicative_unit_price_minor, product.currency, locale)}{' '}
+                        <Text style={styles.indicative}>{t.trade.indicative}</Text>
                       </Text>
                     ) : null}
                   </Card>
@@ -118,15 +118,15 @@ export function TradeScreen({ navigation, route }: ScreenProps<'Trade'>) {
               )}
             </Section>
 
-            {quoteBlocker ? (
+            {hasQuoteBlocker ? (
               <Card style={styles.blockerCard}>
-                <Text style={styles.blockerTitle}>Devis en ligne indisponible</Text>
-                <Text style={styles.blockerText}>{quoteBlocker}</Text>
+                <Text style={styles.blockerTitle}>{t.trade.quoteUnavailable}</Text>
+                <Text style={styles.blockerText}>{t.verticals.trade.blocker}</Text>
               </Card>
             ) : null}
 
             <Button
-              label="Demander un contact"
+              label={t.trade.requestContact}
               onPress={() =>
                 navigation.navigate('Contact', {
                   targetType: 'trade_company',

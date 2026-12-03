@@ -1,3 +1,10 @@
+import {
+  getActiveMobileLocale,
+  getMobileExpoCopy,
+  intlTagForLocale,
+  type ExpoLocale,
+} from '../i18n';
+
 export type Absence = {
   id: number;
   employee_id: number;
@@ -25,15 +32,26 @@ export type LeaveBalance = {
   unit?: string;
 };
 
-export function absenceTypeLabel(absence: Absence): string {
-  return absence.absence_type?.name ?? `Type #${absence.absence_type_id}`;
+export function absenceTypeLabel(
+  absence: Absence,
+  locale: ExpoLocale = getActiveMobileLocale(),
+): string {
+  return (
+    absence.absence_type?.name ??
+    getMobileExpoCopy(locale).common.absenceTypeFallback(absence.absence_type_id)
+  );
 }
 
-export function formatDateRange(start: string, end: string): string {
+export function formatDateRange(
+  start: string,
+  end: string,
+  locale: ExpoLocale = getActiveMobileLocale(),
+): string {
+  const tag = intlTagForLocale(locale);
   const fmt = (value: string) => {
     const date = new Date(value);
     if (Number.isNaN(date.getTime())) return value;
-    return date.toLocaleDateString('fr-FR', { day: '2-digit', month: 'short' });
+    return date.toLocaleDateString(tag, { day: '2-digit', month: 'short' });
   };
   return start === end ? fmt(start) : `${fmt(start)} → ${fmt(end)}`;
 }

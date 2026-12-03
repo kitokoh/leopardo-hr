@@ -5,6 +5,7 @@ import { ScreenHeader } from '../../components/ScreenHeader';
 import { Card } from '../../components/Card';
 import { colors, spacing, typography } from '../../theme';
 import { journeyByCode } from '../../verticals/registry';
+import { usePublicI18n } from '../../i18n';
 import type { ScreenProps } from '../../navigation/types';
 
 /**
@@ -19,26 +20,23 @@ import type { ScreenProps } from '../../navigation/types';
  * bouton d'action qui echouerait.
  */
 export function FuelScreen({ navigation }: ScreenProps<'Fuel'>) {
+  const { t } = usePublicI18n();
   const vertical = journeyByCode('fuel');
-  const reason = vertical?.blockers[0]?.reason ?? 'Cette verticale n\u2019est pas encore ouverte au public.';
+  const reason = t.verticals.fuel.blocker ?? t.fuel.unavailableFallback;
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
-      <ScreenHeader title="Carburant" onBack={() => navigation.goBack()} />
+      <ScreenHeader title={t.fuel.title} onBack={() => navigation.goBack()} />
       <View style={styles.content}>
         <View style={styles.iconCircle}>
           <Text style={styles.iconGlyph}>{vertical?.glyph ?? '\u26FD'}</Text>
         </View>
-        <Text style={styles.title}>Bientot disponible</Text>
+        <Text style={styles.title}>{t.fuel.comingSoonTitle}</Text>
         <Text style={styles.text}>{reason}</Text>
 
         <Card style={styles.card}>
-          <Text style={styles.cardTitle}>Ce qui existe aujourd\u2019hui</Text>
-          <Text style={styles.cardText}>
-            Les stations partenaires gerent leurs ventes, leur caisse et leurs equipes depuis
-            l\u2019espace professionnel Leopardo. La vitrine grand public (stations proches, prix a la
-            pompe) n\u2019a pas encore de contrat public.
-          </Text>
+          <Text style={styles.cardTitle}>{t.fuel.whatExistsTitle}</Text>
+          <Text style={styles.cardText}>{t.verticals.fuel.tagline}</Text>
         </Card>
       </View>
     </SafeAreaView>

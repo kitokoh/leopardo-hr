@@ -12,6 +12,7 @@ import {
   getModulesByGroup,
 } from '../../verticals/access';
 import type { ClientModuleAccess, ClientModuleKey, VerticalDescriptor } from '../../verticals/types';
+import { useMobileI18n } from '../../i18n';
 
 type Props = {
   onOpenModule: (key: ClientModuleKey) => void;
@@ -30,6 +31,7 @@ type Props = {
  */
 export function VerticalsScreen({ onOpenModule }: Props) {
   const { employee } = useAuth();
+  const { t } = useMobileI18n();
   const [expanded, setExpanded] = useState<string | null>(null);
 
   const businessModules = useMemo(() => getBusinessModules(employee), [employee]);
@@ -53,19 +55,19 @@ export function VerticalsScreen({ onOpenModule }: Props) {
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
       <View style={styles.header}>
-        <Text style={styles.title}>Mon metier</Text>
+        <Text style={styles.title}>{t.modules.myBusinessTitle}</Text>
         <Text style={styles.subtitle}>
           {activeVerticals.length > 0
-            ? `${activeVerticals.length} verticale${activeVerticals.length > 1 ? 's' : ''} active${activeVerticals.length > 1 ? 's' : ''}`
-            : 'Aucune verticale active'}
+            ? t.modules.activeVerticalsCount(activeVerticals.length)
+            : t.modules.noActiveVertical}
         </Text>
       </View>
 
       <ScrollView contentContainerStyle={styles.content}>
         {activeVerticals.length === 0 ? (
           <EmptyState
-            title="Aucune verticale active"
-            message="Les modules metier (restaurant, voyage, sante, commerce…) apparaissent ici des qu'une solution est activee sur votre espace."
+            title={t.modules.noActiveVertical}
+            message={t.modules.noActiveVerticalMessage}
           />
         ) : (
           activeVerticals.map((vertical) => {
@@ -85,7 +87,7 @@ export function VerticalsScreen({ onOpenModule }: Props) {
         )}
 
         {/* Socle transverse */}
-        <Text style={styles.sectionTitle}>Socle</Text>
+        <Text style={styles.sectionTitle}>{t.modules.coreSection}</Text>
         <View style={styles.coreGrid}>
           {coreModules
             .filter((module) => module.group !== 'platform')
@@ -100,7 +102,7 @@ export function VerticalsScreen({ onOpenModule }: Props) {
 
         {getModulesByGroup(employee, 'platform').length > 0 ? (
           <>
-            <Text style={styles.sectionTitle}>Plateforme</Text>
+            <Text style={styles.sectionTitle}>{t.modules.platformSection}</Text>
             <View style={styles.coreGrid}>
               {getModulesByGroup(employee, 'platform').map((module) => (
                 <CoreTile
@@ -199,6 +201,7 @@ function ModuleRow({
   nested?: boolean;
   onPress: () => void;
 }) {
+  const { t } = useMobileI18n();
   return (
     <Pressable
       accessibilityRole="button"
@@ -214,7 +217,7 @@ function ModuleRow({
       <Text style={styles.moduleLabel} numberOfLines={1}>
         {module.label}
       </Text>
-      {module.state === 'trial' ? <Badge label="essai" color={colors.warning} /> : null}
+      {module.state === 'trial' ? <Badge label={t.modules.trialBadge} color={colors.warning} /> : null}
       <Text style={styles.moduleChevron}>{'\u203a'}</Text>
     </Pressable>
   );
@@ -227,6 +230,7 @@ function CoreTile({
   module: ClientModuleAccess;
   onPress: () => void;
 }) {
+  const { t } = useMobileI18n();
   return (
     <Pressable
       accessibilityRole="button"
@@ -237,7 +241,7 @@ function CoreTile({
       <Text style={styles.coreLabel} numberOfLines={2}>
         {module.label}
       </Text>
-      {module.state === 'trial' ? <Badge label="essai" color={colors.warning} /> : null}
+      {module.state === 'trial' ? <Badge label={t.modules.trialBadge} color={colors.warning} /> : null}
     </Pressable>
   );
 }

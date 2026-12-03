@@ -11,13 +11,8 @@ import { ScreenHeader } from '../../components/ScreenHeader';
 import type { Absence, LeaveBalance } from '../../models/absence';
 import { absenceTypeLabel, formatDateRange } from '../../models/absence';
 import { todayIso } from '../../utils/format';
+import { useMobileI18n } from '../../i18n';
 import { colors, radius, spacing, typography } from '../../theme';
-
-const STATUS_LABELS: Record<string, string> = {
-  pending: 'En attente',
-  approved: 'Approuvee',
-  rejected: 'Refusee',
-};
 
 const STATUS_COLORS: Record<string, string> = {
   pending: colors.warning,
@@ -26,6 +21,7 @@ const STATUS_COLORS: Record<string, string> = {
 };
 
 export function AbsencesScreen() {
+  const { t, locale } = useMobileI18n();
   const [absences, setAbsences] = useState<Absence[]>([]);
   const [balances, setBalances] = useState<LeaveBalance[]>([]);
   const [loading, setLoading] = useState(true);
@@ -59,12 +55,12 @@ export function AbsencesScreen() {
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
       <ScreenHeader
-        title="Absences"
-        subtitle="Conges et justificatifs"
+        title={t.absences.title}
+        subtitle={t.absences.subtitle}
         right={
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="Declarer une absence"
+            accessibilityLabel={t.absences.declareA11y}
             onPress={() => setFormOpen(true)}
             style={styles.addButton}
           >
@@ -82,7 +78,7 @@ export function AbsencesScreen() {
       >
         {balances.length > 0 ? (
           <>
-            <Text style={styles.sectionTitle}>Soldes de conges</Text>
+            <Text style={styles.sectionTitle}>{t.absences.leaveBalances}</Text>
             <View style={styles.balanceGrid}>
               {balances.map((balance, index) => {
                 const remaining =
@@ -91,11 +87,11 @@ export function AbsencesScreen() {
                   <View key={`${balance.id ?? index}`} style={styles.balanceCard}>
                     <Text style={styles.balanceValue}>{remaining}</Text>
                     <Text style={styles.balanceLabel}>
-                      {balance.name ?? balance.policy_name ?? 'Conge'}
+                      {balance.name ?? balance.policy_name ?? t.absences.leaveFallback}
                     </Text>
                     {balance.entitled_days != null ? (
                       <Text style={styles.balanceHint}>
-                        sur {balance.entitled_days} j
+                        {t.absences.entitledHint(balance.entitled_days)}
                       </Text>
                     ) : null}
                   </View>
@@ -105,32 +101,32 @@ export function AbsencesScreen() {
           </>
         ) : null}
 
-        <Text style={styles.sectionTitle}>Mes demandes</Text>
+        <Text style={styles.sectionTitle}>{t.absences.myRequests}</Text>
         {absences.length === 0 ? (
           <EmptyState
-            title="Aucune absence declaree"
-            message="Appuyez sur + pour declarer une absence."
+            title={t.absences.emptyTitle}
+            message={t.absences.emptyMessage}
           />
         ) : (
           absences.map((absence) => (
             <Card key={absence.id} style={styles.absenceCard}>
               <View style={styles.absenceHeader}>
-                <Text style={styles.absenceType}>{absenceTypeLabel(absence)}</Text>
+                <Text style={styles.absenceType}>{absenceTypeLabel(absence, locale)}</Text>
                 <Badge
-                  label={STATUS_LABELS[absence.status] ?? absence.status}
+                  label={t.absences.statuses[absence.status] ?? absence.status}
                   color={STATUS_COLORS[absence.status] ?? colors.textMuted}
                 />
               </View>
               <Text style={styles.absenceDates}>
-                {formatDateRange(absence.start_date, absence.end_date)}
+                {formatDateRange(absence.start_date, absence.end_date, locale)}
               </Text>
               <Text style={styles.absenceMeta}>
-                {absence.days_count} jour{absence.days_count > 1 ? 's' : ''}
+                {t.absences.daysCount(absence.days_count)}
                 {absence.reason ? ` · ${absence.reason}` : ''}
               </Text>
               {absence.rejection_reason ? (
                 <Text style={styles.rejection}>
-                  Motif du refus : {absence.rejection_reason}
+                  {t.absences.rejectionReason(absence.rejection_reason)}
                 </Text>
               ) : null}
             </Card>
@@ -159,6 +155,7 @@ function AbsenceFormModal({
   onClose: () => void;
   onCreated: () => void;
 }) {
+  const { t } = useMobileI18n();
   const [typeId, setTypeId] = useState('1');
   const [startDate, setStartDate] = useState(todayIso());
   const [endDate, setEndDate] = useState(todayIso());
@@ -169,15 +166,15 @@ function AbsenceFormModal({
   async function handleSubmit() {
     const parsedType = Number.parseInt(typeId, 10);
     if (!Number.isFinite(parsedType) || parsedType <= 0) {
-      setError("L'identifiant du type d'absence doit etre un nombre.");
+      setError(t.absences.invalidTypeError);
       return;
     }
     if (!/^\d{4}-\d{2}-\d{2}$/.test(startDate) || !/^\d{4}-\d{2}-\d{2}$/.test(endDate)) {
-      setError('Les dates doivent etre au format AAAA-MM-JJ.');
+      setError(t.absences.invalidDateFormat);
       return;
     }
     if (endDate < startDate) {
-      setError('La date de fin doit suivre la date de debut.');
+      setError(t.absences.endBeforeStartError);
       return;
     }
 
@@ -203,41 +200,41 @@ function AbsenceFormModal({
     <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
       <View style={styles.modalBackdrop}>
         <View style={styles.modalSheet}>
-          <Text style={styles.modalTitle}>Declarer une absence</Text>
+          <Text style={styles.modalTitle}>{t.absences.modalTitle}</Text>
 
           <TextField
-            label="Type d'absence (ID)"
+            label={t.absences.typeIdLabel}
             value={typeId}
             onChangeText={setTypeId}
             keyboardType="number-pad"
             placeholder="1"
           />
           <TextField
-            label="Date de debut"
+            label={t.absences.startDateLabel}
             value={startDate}
             onChangeText={setStartDate}
-            placeholder="AAAA-MM-JJ"
+            placeholder="YYYY-MM-DD"
             autoCapitalize="none"
           />
           <TextField
-            label="Date de fin"
+            label={t.absences.endDateLabel}
             value={endDate}
             onChangeText={setEndDate}
-            placeholder="AAAA-MM-JJ"
+            placeholder="YYYY-MM-DD"
             autoCapitalize="none"
           />
           <TextField
-            label="Motif (optionnel)"
+            label={t.absences.reasonLabel}
             value={reason}
             onChangeText={setReason}
-            placeholder="Precisez le motif"
+            placeholder={t.absences.reasonPlaceholder}
             multiline
           />
 
           {error ? <Text style={styles.modalError}>{error}</Text> : null}
 
-          <Button label="Envoyer la demande" onPress={handleSubmit} loading={saving} />
-          <Button label="Annuler" onPress={onClose} variant="ghost" style={styles.modalCancel} />
+          <Button label={t.absences.submitRequest} onPress={handleSubmit} loading={saving} />
+          <Button label={t.common.cancel} onPress={onClose} variant="ghost" style={styles.modalCancel} />
         </View>
       </View>
     </Modal>

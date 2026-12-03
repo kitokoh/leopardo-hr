@@ -9,6 +9,7 @@ import { colors, radius, spacing, typography } from '../../theme';
 import { useAsync } from '../../hooks/useAsync';
 import { fetchStayProperty, fetchAvailability } from '../../api/public';
 import { addDaysIso, formatMoney, nightsBetween, todayIso } from '../../utils/format';
+import { usePublicI18n } from '../../i18n';
 import type { ScreenProps } from '../../navigation/types';
 
 /**
@@ -23,6 +24,7 @@ import type { ScreenProps } from '../../navigation/types';
  */
 export function StayScreen({ navigation, route }: ScreenProps<'Stay'>) {
   const { slug } = route.params;
+  const { t, locale } = usePublicI18n();
   const [checkIn, setCheckIn] = useState(todayIso());
   const [checkOut, setCheckOut] = useState(addDaysIso(todayIso(), 2));
 
@@ -47,7 +49,7 @@ export function StayScreen({ navigation, route }: ScreenProps<'Stay'>) {
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
       <ScreenHeader
-        title={stay?.name ?? 'Sejour'}
+        title={stay?.name ?? t.stay.fallbackTitle}
         subtitle={stay?.city ?? undefined}
         onBack={() => navigation.goBack()}
       />
@@ -75,45 +77,41 @@ export function StayScreen({ navigation, route }: ScreenProps<'Stay'>) {
               ) : null}
             </Card>
 
-            <Section title="Vos dates">
+            <Section title={t.stay.datesSection}>
               <Card>
                 <View style={styles.dateRow}>
                   <View style={styles.dateCol}>
-                    <Text style={styles.dateLabel}>Arrivee</Text>
+                    <Text style={styles.dateLabel}>{t.stay.checkIn}</Text>
                     <Text style={styles.dateValue}>{checkIn}</Text>
                   </View>
                   <View style={styles.dateCol}>
-                    <Text style={styles.dateLabel}>Depart</Text>
+                    <Text style={styles.dateLabel}>{t.stay.checkOut}</Text>
                     <Text style={styles.dateValue}>{checkOut}</Text>
                   </View>
                 </View>
-                <Text style={styles.nights}>
-                  {nights} nuit{nights > 1 ? 's' : ''}
-                </Text>
+                <Text style={styles.nights}>{t.stay.nightsCount(nights)}</Text>
                 <View style={styles.shiftRow}>
-                  <Button label="\u2039 Precedent" variant="secondary" onPress={() => shift(-1)} style={styles.shiftButton} />
-                  <Button label="Suivant \u203a" variant="secondary" onPress={() => shift(1)} style={styles.shiftButton} />
+                  <Button label={t.stay.prevDay} variant="secondary" onPress={() => shift(-1)} style={styles.shiftButton} />
+                  <Button label={t.stay.nextDay} variant="secondary" onPress={() => shift(1)} style={styles.shiftButton} />
                 </View>
               </Card>
             </Section>
 
-            <Section title="Chambres">
+            <Section title={t.stay.roomsSection}>
               {availability.loading ? (
                 <Card>
-                  <Text style={styles.loadingText}>Verification des disponibilites\u2026</Text>
+                  <Text style={styles.loadingText}>{t.stay.checkingAvailability}</Text>
                 </Card>
               ) : availability.failure ? (
                 <Card style={styles.failureCard}>
-                  <Text style={styles.failureTitle}>Disponibilites indisponibles</Text>
+                  <Text style={styles.failureTitle}>{t.stay.availabilityError}</Text>
                   <Text style={styles.failureText}>{availability.failure.message}</Text>
-                  <Button label="Reessayer" variant="secondary" onPress={availability.retry} style={styles.retryButton} />
+                  <Button label={t.common.retry} variant="secondary" onPress={availability.retry} style={styles.retryButton} />
                 </Card>
               ) : rooms.length === 0 ? (
                 <Card>
-                  <Text style={styles.emptyTitle}>Aucune chambre ouverte</Text>
-                  <Text style={styles.emptyText}>
-                    Cet etablissement n'a pas de type de chambre actif pour le moment.
-                  </Text>
+                  <Text style={styles.emptyTitle}>{t.stay.noRoomsTitle}</Text>
+                  <Text style={styles.emptyText}>{t.stay.noRoomsHint}</Text>
                 </Card>
               ) : (
                 rooms.map((room) => {
@@ -124,15 +122,15 @@ export function StayScreen({ navigation, route }: ScreenProps<'Stay'>) {
                         <Text style={styles.roomName}>{room.name}</Text>
                         <Text style={styles.roomMeta}>
                           {soldOut
-                            ? 'Complet sur ces dates'
-                            : `${room.available} chambre(s) libre(s)`}
+                            ? t.stay.noAvailabilityOnDates
+                            : t.stay.roomsLeft(room.available)}
                         </Text>
                         <Text style={styles.roomPrice}>
-                          {formatMoney(room.base_price_minor, room.currency)} / nuit
+                          {t.stay.perNight(formatMoney(room.base_price_minor, room.currency, locale))}
                         </Text>
                       </View>
                       <Button
-                        label={soldOut ? 'Complet' : 'Reserver'}
+                        label={soldOut ? t.common.full : t.stay.bookButton}
                         disabled={soldOut}
                         onPress={() =>
                           navigation.navigate('StayBooking', {

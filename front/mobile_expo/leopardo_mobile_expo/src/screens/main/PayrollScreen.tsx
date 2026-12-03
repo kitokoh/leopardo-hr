@@ -9,9 +9,11 @@ import { ScreenHeader } from '../../components/ScreenHeader';
 import type { PaySlip, PayrollMobileSummary } from '../../models/payroll';
 import { formatMoney, monthLabel } from '../../models/payroll';
 import { formatDate } from '../../utils/format';
+import { useMobileI18n } from '../../i18n';
 import { colors, radius, spacing, typography } from '../../theme';
 
 export function PayrollScreen() {
+  const { t, locale } = useMobileI18n();
   const [summary, setSummary] = useState<PayrollMobileSummary | null>(null);
   const [slips, setSlips] = useState<PaySlip[]>([]);
   const [loading, setLoading] = useState(true);
@@ -46,7 +48,7 @@ export function PayrollScreen() {
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
-      <ScreenHeader title="Paie" subtitle="Bulletins et synthese" />
+      <ScreenHeader title={t.payroll.title} subtitle={t.payroll.subtitle} />
 
       <ScreenState
         loading={loading}
@@ -56,17 +58,17 @@ export function PayrollScreen() {
         onRefresh={() => load(true)}
       >
         <Card style={styles.heroCard}>
-          <Text style={styles.heroLabel}>Dernier net verse</Text>
+          <Text style={styles.heroLabel}>{t.payroll.lastNetPaid}</Text>
           <Text style={styles.heroValue}>
-            {formatMoney(lastSlip?.net_salary ?? summary?.current_month_net ?? 0, currency)}
+            {formatMoney(lastSlip?.net_salary ?? summary?.current_month_net ?? 0, currency, locale)}
           </Text>
           {lastSlip ? (
             <Text style={styles.heroHint}>
-              {monthLabel(lastSlip.month, lastSlip.year)} · brut{' '}
-              {formatMoney(lastSlip.gross_salary, currency)}
+              {monthLabel(lastSlip.month, lastSlip.year, locale)} ·{' '}
+              {t.payroll.grossPrefix(formatMoney(lastSlip.gross_salary, currency, locale))}
             </Text>
           ) : (
-            <Text style={styles.heroHint}>Aucun bulletin disponible</Text>
+            <Text style={styles.heroHint}>{t.payroll.noSlipAvailable}</Text>
           )}
         </Card>
 
@@ -74,24 +76,24 @@ export function PayrollScreen() {
           <View style={styles.metaItem}>
             <Text style={styles.metaValue}>
               {summary?.pending_advances != null
-                ? formatMoney(summary.pending_advances, currency)
+                ? formatMoney(summary.pending_advances, currency, locale)
                 : '—'}
             </Text>
-            <Text style={styles.metaLabel}>Avances en cours</Text>
+            <Text style={styles.metaLabel}>{t.payroll.pendingAdvances}</Text>
           </View>
           <View style={styles.metaItem}>
             <Text style={styles.metaValue}>
-              {summary?.next_payment_date ? formatDate(summary.next_payment_date) : '—'}
+              {summary?.next_payment_date ? formatDate(summary.next_payment_date, locale) : '—'}
             </Text>
-            <Text style={styles.metaLabel}>Prochain versement</Text>
+            <Text style={styles.metaLabel}>{t.payroll.nextPayment}</Text>
           </View>
         </View>
 
-        <Text style={styles.sectionTitle}>Bulletins de paie</Text>
+        <Text style={styles.sectionTitle}>{t.payroll.payslipsSection}</Text>
         {slips.length === 0 ? (
           <EmptyState
-            title="Aucun bulletin"
-            message="Vos bulletins apparaitront ici des leur publication."
+            title={t.payroll.emptyTitle}
+            message={t.payroll.emptyMessage}
           />
         ) : (
           slips.map((slip) => (
@@ -99,15 +101,15 @@ export function PayrollScreen() {
               <View style={styles.slipRow}>
                 <View style={styles.slipTexts}>
                   <Text style={styles.slipPeriod}>
-                    {monthLabel(slip.month, slip.year)}
+                    {monthLabel(slip.month, slip.year, locale)}
                   </Text>
                   <Text style={styles.slipMeta}>
-                    Brut {formatMoney(slip.gross_salary, slip.currency)}
+                    {t.payroll.grossLine(formatMoney(slip.gross_salary, slip.currency, locale))}
                   </Text>
                 </View>
                 <View style={styles.slipRight}>
                   <Text style={styles.slipNet}>
-                    {formatMoney(slip.net_salary, slip.currency)}
+                    {formatMoney(slip.net_salary, slip.currency, locale)}
                   </Text>
                   <Badge
                     label={slip.status}

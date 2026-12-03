@@ -1,3 +1,5 @@
+import { getActiveMobileLocale, getMobileExpoCopy, type ExpoLocale } from '../i18n';
+
 export type DashboardSummary = {
   employees_total?: number;
   employees_active?: number;
@@ -15,6 +17,14 @@ export type RecentActivity = {
   actor?: { name?: string } | null;
 };
 
-export function activityLabel(activity: RecentActivity): string {
-  return activity.description ?? activity.action ?? activity.event ?? 'Activite';
+export function activityLabel(
+  activity: RecentActivity,
+  locale: ExpoLocale = getActiveMobileLocale(),
+): string {
+  return (
+    activity.description ??
+    activity.action ??
+    activity.event ??
+    getMobileExpoCopy(locale).common.activityFallback
+  );
 }

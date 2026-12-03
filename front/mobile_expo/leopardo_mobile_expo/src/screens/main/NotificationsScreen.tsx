@@ -13,9 +13,11 @@ import { ScreenHeader } from '../../components/ScreenHeader';
 import type { AppNotification } from '../../models/notification';
 import { isUnread, notificationText } from '../../models/notification';
 import { relativeTime } from '../../utils/format';
+import { useMobileI18n } from '../../i18n';
 import { colors, radius, spacing, typography } from '../../theme';
 
 export function NotificationsScreen() {
+  const { t, locale } = useMobileI18n();
   const [notifications, setNotifications] = useState<AppNotification[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -77,12 +79,12 @@ export function NotificationsScreen() {
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
       <ScreenHeader
-        title="Notifications"
-        subtitle={unreadCount > 0 ? `${unreadCount} non lue${unreadCount > 1 ? 's' : ''}` : 'Tout est a jour'}
+        title={t.notifications.title}
+        subtitle={unreadCount > 0 ? t.notifications.unreadCount(unreadCount) : t.notifications.allCaughtUp}
         right={
           unreadCount > 0 ? (
             <Pressable accessibilityRole="button" onPress={handleReadAll}>
-              <Text style={styles.readAll}>Tout lire</Text>
+              <Text style={styles.readAll}>{t.notifications.markAllRead}</Text>
             </Pressable>
           ) : undefined
         }
@@ -97,8 +99,8 @@ export function NotificationsScreen() {
       >
         {notifications.length === 0 ? (
           <EmptyState
-            title="Aucune notification"
-            message="Vos alertes et rappels apparaitront ici."
+            title={t.notifications.emptyTitle}
+            message={t.notifications.emptyMessage}
           />
         ) : (
           notifications.map((notification) => {
@@ -107,7 +109,7 @@ export function NotificationsScreen() {
               <Pressable
                 key={notification.id}
                 accessibilityRole="button"
-                accessibilityLabel={`${notification.title ?? 'Notification'}${unread ? ' — non lue' : ''}`}
+                accessibilityLabel={`${notification.title ?? t.notifications.fallbackTitle}${unread ? t.notifications.unreadSuffix : ''}`}
                 onPress={() => handleRead(notification)}
               >
                 <Card style={[styles.card, unread && styles.cardUnread]}>
@@ -115,12 +117,12 @@ export function NotificationsScreen() {
                     {unread ? <View style={styles.dot} /> : <View style={styles.dotSpacer} />}
                     <View style={styles.texts}>
                       <Text style={[styles.title, unread && styles.titleUnread]}>
-                        {notification.title ?? 'Notification'}
+                        {notification.title ?? t.notifications.fallbackTitle}
                       </Text>
                       <Text style={styles.message} numberOfLines={3}>
                         {notificationText(notification)}
                       </Text>
-                      <Text style={styles.time}>{relativeTime(notification.created_at)}</Text>
+                      <Text style={styles.time}>{relativeTime(notification.created_at, locale)}</Text>
                     </View>
                   </View>
                 </Card>

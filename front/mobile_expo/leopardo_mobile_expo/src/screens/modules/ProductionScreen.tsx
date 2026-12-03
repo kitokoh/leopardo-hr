@@ -14,6 +14,7 @@ import { Button } from '../../components/Button';
 import { Badge, Card, EmptyState } from '../../components/Card';
 import { ScreenHeader } from '../../components/ScreenHeader';
 import { ScreenState } from '../../components/ScreenState';
+import { useMobileI18n } from '../../i18n';
 import { colors, radius, spacing, typography } from '../../theme';
 
 /**
@@ -56,6 +57,7 @@ const STATUS_COLORS: Record<string, string> = {
 };
 
 export function ProductionScreen({ onBack }: Props) {
+  const { t } = useMobileI18n();
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -101,7 +103,7 @@ export function ProductionScreen({ onBack }: Props) {
       await declareProducer();
       await load();
     } catch (e) {
-      Alert.alert('Declaration impossible', extractErrorMessage(e));
+      Alert.alert(t.production.declareFailed, extractErrorMessage(e));
     } finally {
       setDeclaring(false);
     }
@@ -118,7 +120,7 @@ export function ProductionScreen({ onBack }: Props) {
         // faux jusqu'au prochain rafraichissement.
         await load();
       } catch (e) {
-        Alert.alert('Tache non terminee', extractErrorMessage(e));
+        Alert.alert(t.production.taskFailed, extractErrorMessage(e));
       } finally {
         setBusyTaskId(null);
       }
@@ -143,32 +145,29 @@ export function ProductionScreen({ onBack }: Props) {
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
       >
         <ScreenHeader
-          title="Production"
-          subtitle="Mes ordres, mes taches, l'avancement"
+          title={t.production.title}
+          subtitle={t.production.subtitle}
           right={
             <Pressable onPress={onBack} hitSlop={12}>
-              <Text style={styles.back}>Retour</Text>
+              <Text style={styles.back}>{t.common.back}</Text>
             </Pressable>
           }
         />
 
         {error ? (
           <Card>
-            <Text style={styles.errorTitle}>Chargement impossible</Text>
+            <Text style={styles.errorTitle}>{t.common.loadError}</Text>
             <Text style={styles.errorText}>{error}</Text>
-            <Button label="Reessayer" onPress={() => void load()} variant="secondary" />
+            <Button label={t.common.retry} onPress={() => void load()} variant="secondary" />
           </Card>
         ) : null}
 
         {isProducer === false ? (
           <Card>
-            <Text style={styles.cardTitle}>Vous n'etes pas encore producteur</Text>
-            <Text style={styles.cardText}>
-              Declarez-vous producteur pour recevoir les ordres de production de votre atelier
-              et gerer les taches qui vous sont affectees.
-            </Text>
+            <Text style={styles.cardTitle}>{t.production.notProducerTitle}</Text>
+            <Text style={styles.cardText}>{t.production.notProducerBody}</Text>
             <Button
-              label="Devenir producteur"
+              label={t.production.becomeProducer}
               onPress={() => void onDeclare()}
               loading={declaring}
             />
@@ -177,8 +176,8 @@ export function ProductionScreen({ onBack }: Props) {
 
         {isProducer && orders.length === 0 ? (
           <EmptyState
-            title="Aucun ordre de production"
-            message="Les ordres crees par un collaborateur habilite apparaitront ici."
+            title={t.production.emptyTitle}
+            message={t.production.emptyMessage}
           />
         ) : null}
 
@@ -207,30 +206,31 @@ export function ProductionScreen({ onBack }: Props) {
                 <View style={[styles.progressFill, { width: `${Math.min(100, percent)}%` }]} />
               </View>
               <Text style={styles.progressLabel}>
-                {percent}% · {order.progress?.required_done ?? 0}/
-                {order.progress?.required_total ?? 0} taches obligatoires
+                {t.production.progressLabel(
+                  percent,
+                  order.progress?.required_done ?? 0,
+                  order.progress?.required_total ?? 0,
+                )}
               </Text>
 
               {order.materials_covered === false ? (
-                <Text style={styles.warning}>
-                  Matiere incomplete — la production ne peut pas demarrer.
-                </Text>
+                <Text style={styles.warning}>{t.production.materialsMissing}</Text>
               ) : null}
 
               {myTasks.length > 0 ? (
                 <View style={styles.tasks}>
-                  <Text style={styles.tasksTitle}>Mes taches a faire</Text>
+                  <Text style={styles.tasksTitle}>{t.production.myTasksTitle}</Text>
                   {myTasks.map((task) => (
                     <View key={task.id} style={styles.taskRow}>
                       <View style={styles.taskTextBlock}>
                         <Text style={styles.taskLabel}>{task.label}</Text>
                         <Text style={styles.taskMeta}>
                           {task.kind_label ?? task.kind}
-                          {task.is_required ? ' · obligatoire' : ''}
+                          {task.is_required ? t.production.requiredTag : ''}
                         </Text>
                       </View>
                       <Button
-                        label="Terminer"
+                        label={t.production.completeButton}
                         variant="secondary"
                         loading={busyTaskId === task.id}
                         disabled={busyTaskId !== null && busyTaskId !== task.id}
@@ -240,7 +240,7 @@ export function ProductionScreen({ onBack }: Props) {
                   ))}
                 </View>
               ) : (
-                <Text style={styles.noTask}>Aucune tache a faire de votre part sur cet ordre.</Text>
+                <Text style={styles.noTask}>{t.production.noTaskOnOrder}</Text>
               )}
             </Card>
           );
