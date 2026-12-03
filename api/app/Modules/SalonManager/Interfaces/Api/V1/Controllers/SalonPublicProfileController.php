@@ -29,8 +29,9 @@ class SalonPublicProfileController extends Controller
 
         /** @var Employee $actor */
         $actor = $request->user();
+        $companyId = $this->requireCompanyId();
 
-        $profile = $this->profileFor($actor->company_id);
+        $profile = $this->profileFor($companyId);
 
         $this->authorize('view', $profile);
 
@@ -43,8 +44,9 @@ class SalonPublicProfileController extends Controller
 
         /** @var Employee $actor */
         $actor = $request->user();
+        $companyId = $this->requireCompanyId();
 
-        $profile = $this->profileFor($actor->company_id);
+        $profile = $this->profileFor($companyId);
 
         $this->authorize('update', $profile);
 

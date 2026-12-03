@@ -38,7 +38,7 @@ class StoreSalonAppointmentRequest extends FormRequest
      */
     public function rules(): array
     {
-        $companyId = $this->user()?->company_id;
+        $companyId = $this->user()?->getAttribute('company_id');
 
         $scoped = static fn (string $table) => Rule::exists($table, 'id')->where(
             fn (Builder $query): Builder => $query->where('company_id', $companyId)

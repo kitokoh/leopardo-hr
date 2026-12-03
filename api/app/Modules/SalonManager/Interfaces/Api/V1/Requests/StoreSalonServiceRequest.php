@@ -27,7 +27,7 @@ class StoreSalonServiceRequest extends FormRequest
      */
     public function rules(): array
     {
-        $companyId = $this->user()?->company_id;
+        $companyId = $this->user()?->getAttribute('company_id');
 
         return [
             'code' => [

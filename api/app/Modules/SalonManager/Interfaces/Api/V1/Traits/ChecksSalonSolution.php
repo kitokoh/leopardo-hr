@@ -25,6 +25,25 @@ trait ChecksSalonSolution
         }
     }
 
+    /**
+     * Tenant de l'acteur, garanti non nul.
+     *
+     * `Employee::$company_id` est `string|null` (un employé peut exister hors
+     * tenant). Toute opération SalonManager est tenant-scoped : un acteur sans
+     * tenant n'a aucun périmètre légitime, on refuse en 403 plutôt que de
+     * propager un `null` dans les services (qui attendent `string`).
+     */
+    private function requireCompanyId(): string
+    {
+        $companyId = (string) currentCompany()->getKey();
+
+        if ($companyId === '') {
+            abort(403, 'SALON_TENANT_REQUIRED');
+        }
+
+        return $companyId;
+    }
+
     private function assertSameTenant(Model $model, ?string $companyId): void
     {
         if ($companyId === null || $model->getAttribute('company_id') !== $companyId) {

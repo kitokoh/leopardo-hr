@@ -39,6 +39,23 @@ class SalonManagerTest extends TestCase
 
     private Employee $lambda;
 
+
+    /**
+     * Prochain mercredi (weekday 2) à l'heure donnée, toujours dans le futur.
+     *
+     * Les fixtures figeaient `2026-12-02T10:00:00+01:00` : une date absolue qui
+     * finit par tomber dans le passé et fait échouer la règle `after:now` de
+     * StoreSalonAppointmentRequest (422 au lieu de 201/409/404). La date est
+     * désormais calculée, le scénario testé reste identique.
+     */
+    private function nextWednesdayAt(string $time): string
+    {
+        return Carbon::now()
+            ->next(Carbon::WEDNESDAY)
+            ->setTime((int) substr($time, 0, 2), (int) substr($time, 3, 2))
+            ->format('Y-m-d\TH:i:sP');
+    }
+
     private function baseUrl(): string
     {
         return '/api/v1/salon-manager';
@@ -225,14 +242,14 @@ class SalonManagerTest extends TestCase
             'client_id' => $client->id,
             'staff_id' => $staff->id,
             'service_id' => $service->id,
-            'starts_at' => '2026-12-02T10:00:00+01:00',
+            'starts_at' => $this->nextWednesdayAt('10:00'),
         ])->assertStatus(201);
 
         $this->postJson($this->baseUrl().'/appointments', [
             'client_id' => $client->id,
             'staff_id' => $staff->id,
             'service_id' => $service->id,
-            'starts_at' => '2026-12-02T10:15:00+01:00',
+            'starts_at' => $this->nextWednesdayAt('10:15'),
         ])->assertStatus(409)
             ->assertJsonPath('error', 'SALON_APPOINTMENT_CONFLICT');
     }
@@ -259,7 +276,7 @@ class SalonManagerTest extends TestCase
             'client_id' => $client->id,
             'staff_id' => $staff->id,
             'service_id' => $service->id,
-            'starts_at' => '2026-12-02T18:00:00+01:00',
+            'starts_at' => $this->nextWednesdayAt('18:00'),
         ])->assertStatus(422)
             ->assertJsonPath('error', 'SALON_SLOT_UNAVAILABLE');
     }
@@ -345,7 +362,7 @@ class SalonManagerTest extends TestCase
         $response = $this->postJson('/api/v1/public/salons/salon-marie/bookings', [
             'service_id' => $service->id,
             'staff_id' => $staff->id,
-            'starts_at' => '2026-12-02T10:00:00+01:00',
+            'starts_at' => $this->nextWednesdayAt('10:00'),
             'full_name' => 'Camille Durand',
             'phone' => '+33 6 12 34 56 78',
         ])->assertStatus(201)
@@ -370,12 +387,21 @@ class SalonManagerTest extends TestCase
         $this->openAllWeek();
         $this->publishSalon();
 
-        $this->makeAppointment($client, $staff, $service, '2026-12-02 10:00', '2026-12-02 10:30');
+        // Le créneau « déjà pris » doit tomber le MÊME jour que la réservation
+        // publique testée : une date figée au 2026-12-02 ne collisionnait plus
+        // avec le prochain mercredi calculé, et la réservation passait (201).
+        $this->makeAppointment(
+            $client,
+            $staff,
+            $service,
+            $this->nextWednesdayAt('10:00'),
+            $this->nextWednesdayAt('10:30'),
+        );
 
         $this->postJson('/api/v1/public/salons/salon-marie/bookings', [
             'service_id' => $service->id,
             'staff_id' => $staff->id,
-            'starts_at' => '2026-12-02T10:00:00+01:00',
+            'starts_at' => $this->nextWednesdayAt('10:00'),
             'full_name' => 'Camille Durand',
             'phone' => '+33612345678',
         ])->assertStatus(422)
@@ -397,7 +423,7 @@ class SalonManagerTest extends TestCase
         $this->postJson('/api/v1/public/salons/salon-marie/bookings', [
             'service_id' => $service->id,
             'staff_id' => $staff->id,
-            'starts_at' => '2026-12-02T10:00:00+01:00',
+            'starts_at' => $this->nextWednesdayAt('10:00'),
             'full_name' => 'Camille Durand',
             'phone' => '+33612345678',
         ])->assertStatus(404);

@@ -46,9 +46,10 @@ class SalonAppointmentController extends Controller
 
         /** @var Employee $actor */
         $actor = $request->user();
+        $companyId = $this->requireCompanyId();
         $this->authorize('viewAny', SalonAppointment::class);
 
-        $query = SalonAppointment::query()->where('company_id', $actor->company_id);
+        $query = SalonAppointment::query()->where('company_id', $companyId);
 
         // Collaborateur non gestionnaire : périmètre restreint à SON agenda,
         // quel que soit le filtre staff_id demandé.
@@ -98,11 +99,12 @@ class SalonAppointmentController extends Controller
 
         /** @var Employee $actor */
         $actor = $request->user();
+        $companyId = $this->requireCompanyId();
         $this->authorize('create', SalonAppointment::class);
 
         /** @var SalonService $service */
         $service = SalonService::query()
-            ->where('company_id', $actor->company_id)
+            ->where('company_id', $companyId)
             ->findOrFail((int) $request->input('service_id'));
 
         $startsAt = Carbon::parse((string) $request->input('starts_at'));
@@ -111,15 +113,15 @@ class SalonAppointmentController extends Controller
 
         // Au comptoir, le gérant peut poser un rendez-vous hors des créneaux
         // proposés au public — mais jamais hors des horaires d'ouverture.
-        if (! $this->availability->isWithinOpeningHours($actor->company_id, $startsAt, $endsAt, $staffId)) {
+        if (! $this->availability->isWithinOpeningHours($companyId, $startsAt, $endsAt, $staffId)) {
             throw new SalonSlotUnavailableException('Ce créneau est en dehors des horaires d\'ouverture.');
         }
 
-        $this->appointments->assertNoConflict($actor->company_id, $staffId, $startsAt, $endsAt);
+        $this->appointments->assertNoConflict($companyId, $staffId, $startsAt, $endsAt);
 
         /** @var SalonAppointment $appointment */
         $appointment = SalonAppointment::query()->create([
-            'company_id' => $actor->company_id,
+            'company_id' => $companyId,
             'client_id' => (int) $request->input('client_id'),
             'staff_id' => $staffId,
             'service_id' => $service->id,
@@ -141,7 +143,8 @@ class SalonAppointmentController extends Controller
 
         /** @var Employee $actor */
         $actor = $request->user();
-        $this->assertSameTenant($appointment, $actor->company_id);
+        $companyId = $this->requireCompanyId();
+        $this->assertSameTenant($appointment, $companyId);
         $this->authorize('view', $appointment);
 
         return response()->json(['data' => $this->payload($appointment)]);
@@ -156,7 +159,8 @@ class SalonAppointmentController extends Controller
 
         /** @var Employee $actor */
         $actor = $request->user();
-        $this->assertSameTenant($appointment, $actor->company_id);
+        $companyId = $this->requireCompanyId();
+        $this->assertSameTenant($appointment, $companyId);
         $this->authorize('update', $appointment);
 
         $target = (string) $request->input('status');
@@ -183,6 +187,7 @@ class SalonAppointmentController extends Controller
 
         /** @var Employee $actor */
         $actor = $request->user();
+        $companyId = $this->requireCompanyId();
         $this->authorize('viewAny', SalonAppointment::class);
 
         $request->validate([
@@ -193,11 +198,11 @@ class SalonAppointmentController extends Controller
 
         /** @var SalonService $service */
         $service = SalonService::query()
-            ->where('company_id', $actor->company_id)
+            ->where('company_id', $companyId)
             ->findOrFail((int) $request->input('service_id'));
 
         $slots = $this->availability->slotsForDay(
-            $actor->company_id,
+            $companyId,
             Carbon::parse((string) $request->input('date'))->startOfDay(),
             $service,
             $request->filled('staff_id') ? (int) $request->input('staff_id') : null,

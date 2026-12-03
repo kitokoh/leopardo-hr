@@ -44,9 +44,10 @@ class SalonClientController extends Controller
 
         /** @var Employee $actor */
         $actor = $request->user();
+        $companyId = $this->requireCompanyId();
         $this->authorize('viewAny', SalonClient::class);
 
-        $query = SalonClient::query()->where('company_id', $actor->company_id);
+        $query = SalonClient::query()->where('company_id', $companyId);
 
         if ($request->filled('q')) {
             $term = '%'.mb_strtolower((string) $request->input('q')).'%';
@@ -80,11 +81,12 @@ class SalonClientController extends Controller
 
         /** @var Employee $actor */
         $actor = $request->user();
+        $companyId = $this->requireCompanyId();
         $this->authorize('create', SalonClient::class);
 
         $contact = $request->input('phone') ?? $request->input('email');
 
-        $client = $this->numbers->createWithReference($actor->company_id, [
+        $client = $this->numbers->createWithReference($companyId, [
             'full_name' => (string) $request->input('full_name'),
             'phone_encrypted' => $request->input('phone'),
             'email_encrypted' => $request->input('email'),
@@ -104,11 +106,12 @@ class SalonClientController extends Controller
 
         /** @var Employee $actor */
         $actor = $request->user();
-        $this->assertSameTenant($client, $actor->company_id);
+        $companyId = $this->requireCompanyId();
+        $this->assertSameTenant($client, $companyId);
         $this->authorize('view', $client);
 
         $history = SalonAppointment::query()
-            ->where('company_id', $actor->company_id)
+            ->where('company_id', $companyId)
             ->where('client_id', $client->id)
             ->orderByDesc('starts_at')
             ->limit(20)
@@ -134,7 +137,8 @@ class SalonClientController extends Controller
 
         /** @var Employee $actor */
         $actor = $request->user();
-        $this->assertSameTenant($client, $actor->company_id);
+        $companyId = $this->requireCompanyId();
+        $this->assertSameTenant($client, $companyId);
         $this->authorize('update', $client);
 
         $client->fill([
@@ -168,7 +172,8 @@ class SalonClientController extends Controller
 
         /** @var Employee $actor */
         $actor = $request->user();
-        $this->assertSameTenant($client, $actor->company_id);
+        $companyId = $this->requireCompanyId();
+        $this->assertSameTenant($client, $companyId);
         $this->authorize('delete', $client);
 
         $client->status = SalonClient::STATUS_ARCHIVED;

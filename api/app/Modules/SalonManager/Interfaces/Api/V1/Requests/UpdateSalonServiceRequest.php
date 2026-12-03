@@ -26,7 +26,7 @@ class UpdateSalonServiceRequest extends FormRequest
      */
     public function rules(): array
     {
-        $companyId = $this->user()?->company_id;
+        $companyId = $this->user()?->getAttribute('company_id');
         $serviceId = $this->route('service');
 
         return [
