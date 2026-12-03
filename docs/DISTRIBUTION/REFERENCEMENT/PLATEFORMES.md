@@ -13,7 +13,7 @@
 
 | Plateforme | Type | Statut | URL de la fiche | Date | Owner |
 |---|---|---|---|---|---|
-| GitHub (topics, social preview) | dépôt | à faire | — | — | Oui |
+| GitHub (topics, social preview) | dépôt | publié | https://github.com/kitokoh/leopardo-hr | 2026-12-03 | Oui |
 | AlternativeTo | annuaire | à faire | — | — | Oui |
 | OpenAlternative | annuaire | à faire | — | — | Oui |
 | LibHunt | annuaire | à faire | — | — | Oui |
@@ -49,6 +49,31 @@
 | YouTube | vidéo | à faire | — | — | Humain |
 | LinkedIn (page + profil fondateur) | social | à faire | — | — | Humain |
 | X/Twitter | social | à faire | — | — | Humain |
+| TikTok / Reels / Shorts (9:16) | vidéo courte | à faire | — | — | Humain |
+| Facebook / WhatsApp (communautés DZ/MA/TN, SN/CI) | communautés | à faire | — | — | Humain |
+
+## Pages de la vitrine
+
+| Plateforme | Type | Statut | URL | Date | Owner |
+|---|---|---|---|---|---|
+| Page vitrine — alternatives | SEO d'interception | à faire | — | — | Oui |
+| Page vitrine — comparatifs « vs » | SEO d'interception | à faire | — | — | Oui |
+| Blog vitrine — réactivation | contenu | à faire | — | — | Oui |
+
+## Règle de correspondance avec `SUIVI.md`
+
+Ce fichier et `SUIVI.md` §2 décrivent **les mêmes canaux** et ne peuvent pas diverger :
+
+- **toute plateforme listée ici a une ligne dans `SUIVI.md` §2**, et inversement ;
+- une plateforme présente dans un seul des deux registres est un **défaut**, pas un oubli
+  mineur : elle est soit une action sans fiche, soit une fiche sans action, et dans les deux
+  cas elle sort du suivi sans que personne ne le voie ;
+- le statut de référence est celui de `SUIVI.md` (registre d'état unique) ; cette page porte
+  le **type** de plateforme et le **kit de soumission** associé.
+
+Vérifié le 2026-12-03 (#10148) : 26 plateformes ici, 35 lignes self-serve dans `SUIVI.md` §2
+(plusieurs lignes de `SUIVI.md` partagent une plateforme — deux vidéos YouTube, deux
+communautés Facebook/WhatsApp, trois pages de vitrine).
 
 ## Priorité de publication
 

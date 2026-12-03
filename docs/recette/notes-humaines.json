@@ -6,9 +6,9 @@
     "path": "docs/recette/notes-humaines.json",
     "updated_at": "",
     "couverture": "UC-01 → UC-88 (socle RH & paie + tous les projets du monorepo, dont Marketing OS et Négoce)",
-    "derniere_evaluation": "2026-12-02T09:10:00Z",
+    "derniere_evaluation": "2026-12-03T11:00:00Z",
     "evaluation_par": "QA Agent (Teamily)",
-    "methode": "API locale Laravel 12 + PostgreSQL 15 + PostGIS montee pour ce run. Run de distribution (2026-12-02) : parcours self-service d'essai exerce de bout en bout (signup -> verify -> /me/balance), plus verification de la generation de l'espace GH (196 pages, 38 scripts, 266 prompts IA cibles)."
+    "methode": "Run de verification (2026-12-03) : pages publiees de l'espace GH recuperees en HTTP (200), exports JSON/Markdown de la strategie lus et valides, et check e2e du tunnel d'acquisition reproduit puis corrige (#10144) et rejoue en local."
   },
   "notes": {
     "UC-01": {
@@ -178,9 +178,9 @@
     },
     "UC-12": {
       "note_humaine": 4,
-      "observation_humaine": "Surface publique d'essai exercee (2026-12-02), ce qui manquait au run precedent. La demande d'essai aboutit a un tenant provisionne sans intervention humaine (voir UC-37). La vitrine publique reste a couvrir cote rendu navigateur.",
+      "observation_humaine": "Verification de livraison (2026-12-03) : les pages publiees de l'espace GH repondent toutes 200 en ligne — strategie.html, scripts/vid-01.html, strategie-distribution.json et strategie-distribution.md. La page script expose bien les prompts IA en bas (7 blocs prompt-item, 8 blocs ai-prompt, dont le prompt complet). Reserve inchangee : le rendu navigateur de la vitrine d'essai n'est pas couvert par ce run.",
       "auteur": "QA Agent (Teamily)",
-      "date_modification": "2026-12-02T09:10:00Z",
+      "date_modification": "2026-12-03T11:00:00Z",
       "historique": [
         {
           "date": "2026-11-25T08:45:00Z",
@@ -194,6 +194,13 @@
           "auteur": "QA Agent (Teamily)",
           "note_humaine": 4,
           "observation_humaine": "Surface publique d'essai exercee (2026-12-02), ce qui manquait au run precedent. La demande d'essai aboutit a un tenant provisionne sans intervention humaine (voir UC-37). La vitrine publique reste a couvrir cote rendu navigateur.",
+          "action": "mise_a_jour"
+        },
+        {
+          "date": "2026-12-03T11:00:00Z",
+          "auteur": "QA Agent (Teamily)",
+          "note_humaine": 4,
+          "observation_humaine": "Verification de livraison (2026-12-03) : les pages publiees de l'espace GH repondent toutes 200 en ligne — strategie.html, scripts/vid-01.html, strategie-distribution.json et strategie-distribution.md. La page script expose bien les prompts IA en bas (7 blocs prompt-item, 8 blocs ai-prompt, dont le prompt complet). Reserve inchangee : le rendu navigateur de la vitrine d'essai n'est pas couvert par ce run.",
           "action": "mise_a_jour"
         }
       ]
@@ -364,10 +371,10 @@
       ]
     },
     "UC-24": {
-      "note_humaine": 3,
-      "observation_humaine": "GET /marketing/posts -> 200 en persona marketing/principal.",
+      "note_humaine": 4,
+      "observation_humaine": "Exports de la strategie de distribution lus et valides (2026-12-03) : strategie-distribution.json en schema v2 (3 piliers, 5 familles de canaux, 6 etapes de boucle, 7 indicateurs) et le Markdown genere concordent. Le contenu a ete repointe vers le cycle entreprise par ADR-GTM-001 (#10132) : c'est la decision de reference, le self-serve y est un canal secondaire delimite.",
       "auteur": "QA Agent (Teamily)",
-      "date_modification": "2026-11-25T08:45:00Z",
+      "date_modification": "2026-12-03T11:00:00Z",
       "historique": [
         {
           "date": "2026-11-25T08:45:00Z",
@@ -375,6 +382,13 @@
           "note_humaine": 3,
           "observation_humaine": "GET /marketing/posts -> 200 en persona marketing/principal.",
           "action": "creation"
+        },
+        {
+          "date": "2026-12-03T11:00:00Z",
+          "auteur": "QA Agent (Teamily)",
+          "note_humaine": 4,
+          "observation_humaine": "Exports de la strategie de distribution lus et valides (2026-12-03) : strategie-distribution.json en schema v2 (3 piliers, 5 familles de canaux, 6 etapes de boucle, 7 indicateurs) et le Markdown genere concordent. Le contenu a ete repointe vers le cycle entreprise par ADR-GTM-001 (#10132) : c'est la decision de reference, le self-serve y est un canal secondaire delimite.",
+          "action": "mise_a_jour"
         }
       ]
     },
@@ -560,9 +574,9 @@
     },
     "UC-37": {
       "note_humaine": 4,
-      "observation_humaine": "Execute pour la premiere fois (2026-12-02). Parcours self-service complet verifie sur API locale : POST /api/v1/trial/signup -> 200 (code de verification emis) ; POST /api/v1/trial/verify -> 201 (tenant + manager + essai 14 jours crees) ; GET /api/v1/me/balance -> 200 (jeton accepte, solde d'essai lisible). Aucun humain dans la boucle : c'est le socle de la distribution naturelle. Reserve : le rate limiter exige un cache partage (CACHE_STORE=file en local) ; en production Redis est requis, sinon le verify repond en mode degrade.",
+      "observation_humaine": "Parcours self-service non rejoue ce run (2026-12-03) : l'API locale n'a pas ete remontee. La note du 2026-12-02 (signup -> verify -> /me/balance, tenant provisionne sans humain) reste la reference. Aucune regression constatee cote code du tunnel d'essai.",
       "auteur": "QA Agent (Teamily)",
-      "date_modification": "2026-12-02T09:10:00Z",
+      "date_modification": "2026-12-03T11:00:00Z",
       "historique": [
         {
           "date": "2026-11-25T08:45:00Z",
@@ -576,6 +590,13 @@
           "auteur": "QA Agent (Teamily)",
           "note_humaine": 4,
           "observation_humaine": "Execute pour la premiere fois (2026-12-02). Parcours self-service complet verifie sur API locale : POST /api/v1/trial/signup -> 200 (code de verification emis) ; POST /api/v1/trial/verify -> 201 (tenant + manager + essai 14 jours crees) ; GET /api/v1/me/balance -> 200 (jeton accepte, solde d'essai lisible). Aucun humain dans la boucle : c'est le socle de la distribution naturelle. Reserve : le rate limiter exige un cache partage (CACHE_STORE=file en local) ; en production Redis est requis, sinon le verify repond en mode degrade.",
+          "action": "mise_a_jour"
+        },
+        {
+          "date": "2026-12-03T11:00:00Z",
+          "auteur": "QA Agent (Teamily)",
+          "note_humaine": 4,
+          "observation_humaine": "Parcours self-service non rejoue ce run (2026-12-03) : l'API locale n'a pas ete remontee. La note du 2026-12-02 (signup -> verify -> /me/balance, tenant provisionne sans humain) reste la reference. Aucune regression constatee cote code du tunnel d'essai.",
           "action": "mise_a_jour"
         }
       ]
@@ -1359,6 +1380,21 @@
           "action": "creation"
         }
       ]
+    },
+    "E2E-FUNNEL": {
+      "historique": [
+        {
+          "date": "2026-12-03T11:00:00Z",
+          "auteur": "QA Agent (Teamily)",
+          "note_humaine": 4,
+          "observation_humaine": "Check « Web Marketing Funnel E2E » (2026-12-03) : le test auth-client-smoke « expired dashboard session clears storage and returns to login » echouait de facon reproductible sur main (runs 47009879954 et 46848113525) — le shell du dashboard appelait des endpoints non mockes qui partaient vers le proxy Next, attendaient 15 s un backend absent puis 502, et les retries depassaient le toHaveURL de 15 s. Corrige (#10144) par un filet page.route('**/api/v1/**') en 200 vide, les deux endpoints de session restant en 401. Rejoue en local en mode dev : 1 passed. Le comportement applicatif (purge + redirection sur 401) etait deja correct.",
+          "action": "mise_a_jour"
+        }
+      ],
+      "note_humaine": 4,
+      "observation_humaine": "Check « Web Marketing Funnel E2E » (2026-12-03) : le test auth-client-smoke « expired dashboard session clears storage and returns to login » echouait de facon reproductible sur main (runs 47009879954 et 46848113525) — le shell du dashboard appelait des endpoints non mockes qui partaient vers le proxy Next, attendaient 15 s un backend absent puis 502, et les retries depassaient le toHaveURL de 15 s. Corrige (#10144) par un filet page.route('**/api/v1/**') en 200 vide, les deux endpoints de session restant en 401. Rejoue en local en mode dev : 1 passed. Le comportement applicatif (purge + redirection sur 401) etait deja correct.",
+      "auteur": "QA Agent (Teamily)",
+      "date_modification": "2026-12-03T11:00:00Z"
     }
   }
 }
