@@ -33,7 +33,7 @@ chantier de code : il est traité dans `DOSSIER_SECURITE.md`.
 |---|---|---|---|
 | 1 | SAML 2.0 | ❌ **absent** | `api/app/Core/Auth/Infrastructure/Services/SSO/SSOService.php` l. 31-34 : `VALIDATION_AVAILABLE_BY_PROVIDER = ['oidc' => true, 'saml' => false]` ; `handleSAMLResponse()` l. 173-187 lève `SSOValidationNotImplementedException` |
 | 2 | Multi-entités | ❌ **absent** | `api/database/migrations/public/2026_04_01_000002_create_companies_table.php` : aucune colonne de rattachement (`parent_company_id`, `group_id`) ; aucun modèle d'entité juridique dans `api/app/Modules` |
-| 3 | Audit immuable | ❌ **absent** | `audit_logs` existe (`api/database/migrations/tenant/2026_05_10_000001_create_audit_logs_table.php`) mais **aucun trigger append-only** ; le seul précédent est `tax_rate_change_log` (`2026_08_14_000011`) |
+| 3 | Audit immuable | ✅ **livré** (#10156) | `2026_12_03_000100_10156_add_append_only_triggers_to_audit_logs.php` : triggers `BEFORE UPDATE OR DELETE` et `BEFORE TRUNCATE` sur `audit_logs`, exception de rétention RGPD par drapeau de session `app.audit_purge` (`auditLogRetentionOverride()`). Tests : `api/tests/Feature/Security/AuditLogImmutabilityTest.php` |
 | 4 | SCIM 2.0 | ❌ **absent** | 0 occurrence de `scim` dans `api/app` (recherche insensible à la casse) |
 
 **Ce qui existe déjà et qu'il ne faut pas reconstruire** — c'est la partie qui rend

@@ -351,6 +351,21 @@ SQL);
                     continue;
                 }
 
+                // #10156 — `audit_logs` est append-only au niveau moteur. Le
+                // seeder de demo doit pouvoir rejouer : la suppression des
+                // lignes de la societe de demo est une remise a zero de jeu de
+                // donnees, pas une reecriture de piste d'audit. Elle passe donc
+                // par la meme porte unique que `audit:purge`.
+                if ($table === 'audit_logs') {
+                    auditLogRetentionOverride(
+                        static fn () => DB::table($this->sharedTable($table))
+                            ->where('company_id', $companyId)
+                            ->delete(),
+                    );
+
+                    continue;
+                }
+
                 DB::table($this->sharedTable($table))->where('company_id', $companyId)->delete();
             }
         });

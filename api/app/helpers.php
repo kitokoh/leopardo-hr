@@ -159,3 +159,50 @@ if (! function_exists('schemaHasIndex')) {
         return $row !== null;
     }
 }
+
+if (! function_exists('auditLogRetentionOverride')) {
+    /**
+     * Issue #10156 — la seule porte de sortie de l'append-only du journal.
+     *
+     * `audit_logs` porte un trigger qui refuse UPDATE/DELETE/TRUNCATE au niveau
+     * moteur. La retention RGPD est pourtant une obligation legale :
+     * `audit:purge` DOIT pouvoir supprimer les entrees hors retention.
+     *
+     * Ce helper est cette porte, et il n'y en a qu'une :
+     *
+     *   auditLogRetentionOverride(fn () => $query->delete());
+     *
+     * Le drapeau est pose via `set_config(..., true)` = **portee transaction** :
+     * il disparait au COMMIT/ROLLBACK et ne fuit pas vers la requete suivante
+     * d'une connexion reutilisee (PHP-FPM partage ses connexions).
+     *
+     * Pourquoi un drapeau et pas un GRANT : un GRANT serait permanent et
+     * vaudrait pour toute l'application. Le drapeau ne vaut que pour l'appel
+     * qui l'a pose, et chaque usage reste visible en revue de code — c'est la
+     * propriete qu'on veut d'une exception de conformite.
+     *
+     * @template T
+     *
+     * @param  callable():T  $callback
+     * @return T
+     */
+    function auditLogRetentionOverride(callable $callback): mixed
+    {
+        $connection = \Illuminate\Support\Facades\DB::connection();
+
+        if ($connection->getDriverName() !== 'pgsql') {
+            return $callback();
+        }
+
+        $connection->statement("SELECT set_config('app.audit_purge', 'on', true)");
+
+        try {
+            return $callback();
+        } finally {
+            // Restaure explicitement, meme si la portee transaction suffirait
+            // souvent : un appel hors transaction laisserait sinon le drapeau
+            // actif pour la suite de la connexion.
+            $connection->statement("SELECT set_config('app.audit_purge', 'off', true)");
+        }
+    }
+}

@@ -57,7 +57,9 @@ class PurgeAuditLogsCommandTest extends TestCase
 
     protected function tearDown(): void
     {
-        DB::table('audit_logs')->delete();
+        // #10156 — `audit_logs` est append-only au niveau moteur : le nettoyage
+        // de test passe par la meme porte unique que la purge RGPD.
+        auditLogRetentionOverride(static fn () => DB::table('audit_logs')->delete());
         parent::tearDown();
     }
 

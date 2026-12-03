@@ -36,7 +36,7 @@ au 2026-12-01. Un pilote brûlé sur une revue DSI ferme le segment.
 |---|---|---|
 | **SAML 2.0** (Entra ID + ADFS) | ❌ `SSOService.php` déclare `'saml' => false` | Un DSI ne valide pas un outil sans SSO fédéré. |
 | **Multi-entités** | ❌ Aucun modèle d'entité juridique | C'est le besoin n°1 du segment : une paie par entité, un total groupe. |
-| **Audit immuable** | ❌ Journal applicatif, pas de piste inaltérable | Le besoin n°3 est aussi critique que la paie pour un groupe. |
+| **Audit immuable** | ✅ Livré le 2026-12-03 (#10156) — triggers append-only sur `audit_logs` | Le besoin n°3 est aussi critique que la paie pour un groupe. |
 | **Dossier de sécurité** (60 questions type) | ❌ Non constitué | Il est demandé avant tout pilote, pas après. |
 
 **Règle :** tant que ces quatre lignes ne sont pas vertes, ce plan reste en

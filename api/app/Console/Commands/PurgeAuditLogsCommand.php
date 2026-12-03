@@ -82,7 +82,13 @@ class PurgeAuditLogsCommand extends Command
                 $deleted = 0;
 
                 if (! $dryRun) {
-                    $deleted = (int) (clone $query)->delete();
+                    // #10156 — `audit_logs` est append-only au niveau moteur.
+                    // La retention RGPD est l'UNIQUE exception, et elle passe
+                    // par ce helper : drapeau de session `app.audit_purge`,
+                    // portee transaction, invisible hors de cet appel.
+                    $deleted = (int) auditLogRetentionOverride(
+                        static fn (): int => (int) (clone $query)->delete(),
+                    );
 
                     // Traçabilité RGPD : journaliser UNIQUEMENT les purges
                     // réelles — un no-op ne crée pas de ligne d'audit parasite
