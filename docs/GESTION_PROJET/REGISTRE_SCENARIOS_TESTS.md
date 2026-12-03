@@ -1,3 +1,22 @@
+## 2026-12-03 — Durcissement PostgreSQL : purge audit par lots, migrations serialisees (#10133..#10138)
+
+**Surface** : `api/routes/console.php` (commande `audit:purge` — option `--chunk` ajoutee, `--dry-run` conserve), `api/app/Core/Audit/.../PurgeAuditLogsCommand.php` (purge par `chunkById` au lieu d'un `DELETE` massif), `api/app/Support/SchemaName.php` (helper unique de validation du nom de schema), `api/app/Http/Middleware/RetryTransientDatabaseErrors.php` (`DB::purge()`), 2 migrations tenant (`USING NULL` remplace par une assertion de vacuite), runner de migrations tenant (`pg_advisory_lock`), 8 fichiers de `SET search_path` (interpolation -> `set_config(?, false)`).
+
+**Pourquoi c'est un scenario de test** — cinq defauts de l'audit PostgreSQL n'etaient couverts par aucun test, et trois d'entre eux peuvent detruire des donnees ou bloquer la production.
+
+| Scenario | Ce qui serait casse sans lui |
+|---|---|
+| `audit:purge` supprime les entrees plus vieilles que la retention, par lots, et rend le total | un `DELETE` sans `LIMIT` sur une table append-only a forte croissance prend un verrou long et bloque les ecritures d'audit pendant la purge |
+| `audit:purge --dry-run` ne supprime rien et annonce le volume | une purge irreversible lancee pour verifier la retention detruit l'audit |
+| une migration de conversion `uuid`/`integer` echoue bruyamment si des lignes ne sont pas convertibles | `USING NULL` annulait TOUTES les valeurs de la colonne, pas seulement les orphelins : perte de donnees silencieuse |
+| deux runners de migration tenant concurrents ne se chevauchent pas (`pg_advisory_lock`) | deux deploiements simultanes appliquaient la meme migration deux fois |
+| un nom de schema invalide est refuse par `SchemaName::assertValid` | 8 validations divergentes (`/^[a-z]/` contre `/^[A-Za-z_]/`) laissaient passer un nom qui finissait interpole dans `SET search_path` |
+| `SET search_path` n'apparait que dans les fichiers proprietaires (test d'architecture) | une nouvelle occurrence hors `TenantManager` contournait la centralisation |
+
+**Couverture executee** — `check-form-request-guard.py` 390 (contre 392, dette en baisse) ; `check-search-path-guard.py` 0 nouvelle occurrence ; `generate-architecture-status.py --check` a jour ; `php -l` sur tous les fichiers touches.
+
+**Non couvert** — `phpunit` ne tourne pas dans le sandbox de redaction (PostgreSQL absent) : la mesure est le run CI `Backend` / `Backend Coverage`.
+
 ## 2026-12-01 — Doctrine typographique opposable (#10082..#10094)
 
 **Surface** : `front/mobile_apps/leopardo_core/lib/core/theme/app_typography.dart` (famille `packages/leopardo_core/Inter`), `leopardo_core/pubspec.yaml` (double bundling retiré), 6 `pubspec.yaml` d'apps (déclarations de police redondantes supprimées), 11 écrans Dart (17 `fontSize:` littéraux remplacés par l'échelle), `front/admin-dashboard/src/style.css` + `index.html` (Inter auto-hébergée), `front/zkteco-kiosk/index.html` (Inter réellement chargée), `front/web-offline/src/app/globals.css` (Inter auto-hébergée), `front/web/src/app/globals.css` (token mono honnête), `dev-hub/tools/check-typography.py` (nouvelle garde), `docs/architecture/adr/0038-doctrine-typographique.md`.
