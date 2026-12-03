@@ -85,14 +85,18 @@ l'essai : il reçoit le pilote payant (`QUALIFICATION_LEADS.md`).
 
 | Action | Volet | Catégorie | Objet | Cible | Statut | URL | Date | Owner | Preuve |
 |---|---|---|---|---|---|---|---|---|---|
-| Fiche GitHub (topics, social preview) | self-serve | référencement | produit | GitHub | à faire | — | — | Oui | — |
+| Fiche GitHub (topics, social preview) | self-serve | référencement | produit | GitHub | publié | https://github.com/kitokoh/leopardo-hr | 2026-12-03 | Oui | Description + 14 topics alignés sur `REFERENCEMENT/TEXTES.md` §1.1 (#10146) |
 | Fiche AlternativeTo | self-serve | référencement | produit | AlternativeTo | à faire | — | — | Oui | — |
 | Fiche OpenAlternative | self-serve | référencement | produit | OpenAlternative | à faire | — | — | Oui | — |
 | Fiche LibHunt | self-serve | référencement | produit | LibHunt | à faire | — | — | Oui | — |
 | Fiche awesome-selfhosted | self-serve | référencement | produit | GitHub awesome-selfhosted | à faire | — | — | Oui | — |
 | Fiche selfh.st | self-serve | référencement | produit | selfh.st | à faire | — | — | Oui | — |
 | Fiche StackShare | self-serve | référencement | produit | StackShare | à faire | — | — | Oui | — |
-| Fiche Capterra / GetApp | self-serve | référencement | produit | Capterra | à faire | — | — | Humain | — |
+| Fiche FOSS Hub | self-serve | référencement | produit | FOSS Hub | à faire | — | — | Oui | — |
+| Fiche SourceForge | self-serve | référencement | produit | SourceForge | à faire | — | — | Oui | — |
+| Fiche SaaSHub | self-serve | référencement | produit | SaaSHub | à faire | — | — | Oui | — |
+| Fiche Capterra | self-serve | référencement | produit | Capterra | à faire | — | — | Humain | — |
+| Fiche GetApp | self-serve | référencement | produit | GetApp | à faire | — | — | Humain | — |
 | Fiche G2 | self-serve | référencement | produit | G2 | à faire | — | — | Humain | — |
 | Fiche Crunchbase | self-serve | référencement | produit | Crunchbase | à faire | — | — | Humain | — |
 | Fiche F6S | self-serve | référencement | produit | F6S | à faire | — | — | Humain | — |
@@ -101,6 +105,7 @@ l'essai : il reçoit le pilote payant (`QUALIFICATION_LEADS.md`).
 | Fiche BetaList | self-serve | référencement | produit | BetaList | à faire | — | — | Humain | — |
 | Lancement Product Hunt | self-serve | publicité | produit | Product Hunt | à faire | — | — | Humain | — |
 | Show HN | self-serve | faire connaître | produit | Hacker News | à faire | — | — | Oui | — |
+| Fil r/selfhosted, r/opensource, r/smallbusiness | self-serve | faire connaître | produit | Reddit | à faire | — | — | Oui | — |
 | Article dev.to (canonique vers la vitrine) | self-serve | faire connaître | produit | dev.to | à faire | — | — | Oui | — |
 | Article Hashnode | self-serve | faire connaître | produit | Hashnode | à faire | — | — | Oui | — |
 | Vidéo démonstration pointage | self-serve | démonstration | pointage | YouTube | à faire | — | — | Humain | — |
