@@ -116,6 +116,13 @@ def stale_declared() -> set[str]:
 GENERATED_DOCS = {
     "docs/governance/DOCS_INVENTORY.md",
     "docs/infra/CI_WORKFLOW_INVENTORY.md",
+    # Export Markdown de `docs/marketing/strategie-distribution.json`, ecrit par
+    # `docs/marketing/build_marketing.py` a chaque build. Il se declarait deja
+    # « export lisible » du JSON mais etait maintenu a la main : il a donc pu
+    # affirmer une strategie que l'ADR-GTM-001 avait remplacee. Le generer
+    # supprime la derive ; le compter au budget reviendrait a interdire de
+    # regenerer un fichier qui n'est pas une decision editoriale.
+    "docs/marketing/strategie-distribution.md",
 }
 
 # Repertoires entierement GENERES : chaque fichier y est ecrit par un script et

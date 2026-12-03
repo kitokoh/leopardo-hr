@@ -173,6 +173,63 @@ OBJECTS: dict[str, dict[str, str]] = {
     "voyage": {"label": "l'agence de voyage", "module": "TravelAgency", "angle": "la vitrine, la reservation, le devis"},
 }
 
+# --- Axe 3 bis : segment ----------------------------------------------------
+# Depuis l'ADR-GTM-001 (2026-12-01), la strategie de reference est le cycle
+# entreprise. Le generateur produisait pourtant, sur **tous** ses briefs, un CTA
+# « Essayer gratuitement 14 jours » — y compris sur les briefs de verticales
+# destines a la cible entreprise. C'est exactement ce que le plan interdit :
+#   PLAN_DISTRIBUTION.md §6.5 — « Aucune promesse d'essai 14 jours sur une
+#   surface destinee a la cible entreprise — la promesse affichee est le pilote
+#   payant. »
+# Le segment est donc un axe a part entiere : il change le CTA, la campagne UTM
+# et la phrase de promesse, sans toucher au contenu produit.
+SEGMENTS: dict[str, dict[str, str]] = {
+    "entreprise": {
+        "label": "entreprise (groupe multi-entites 500-5 000 salaries)",
+        "offre": "demander un pilote payant de 12 semaines",
+        "promesse": "pilote payant 12 semaines sur une entite, criteres de succes ecrits",
+        "campagne": "pilote-entreprise",
+        "interdit": "Ne jamais promettre d'essai gratuit 14 jours : la cible entreprise achete un pilote payant.",
+    },
+    "self-serve": {
+        "label": "self-serve (PME entrante, leads cold et warm)",
+        "offre": "essayer gratuitement 14 jours",
+        "promesse": "essai gratuit 14 jours, sans carte bancaire",
+        "campagne": "growth",
+        "interdit": "Ne jamais adresser ce brief a un lead hot (score >= 70) : il recoit le pilote payant.",
+    },
+}
+
+# Categories dont le CTA porte une offre commerciale : pour celles-la, le CTA
+# est ecrit par couple (categorie, segment). Les autres (recrutement, formation,
+# temoignage, sensibilisation) n'ont pas d'offre a vendre : leur CTA reste celui
+# de la categorie, quel que soit le segment.
+#
+# On n'assemble pas « action de la categorie + offre du segment » : le resultat
+# produisait « Essayer sur vos donnees — demander un pilote payant », deux
+# actions contradictoires dans la meme phrase. Un CTA est une seule action.
+CTA_BY_SEGMENT: dict[str, dict[str, str]] = {
+    "publicite": {
+        "entreprise": "Demander un pilote payant de 12 semaines — lien vers la page pilote",
+        "self-serve": "Essayer gratuitement 14 jours — lien en bio / premier commentaire",
+    },
+    "faire-connaitre": {
+        "entreprise": "Voir comment un groupe consolide sa paie — lien vers la page pilote",
+        "self-serve": "En savoir plus — lien vers la vitrine",
+    },
+    "demonstration": {
+        "entreprise": "Demander une demonstration sur vos donnees — lien vers la page pilote",
+        "self-serve": "Essayer sur vos donnees — lien vers l'essai",
+    },
+}
+
+
+def cta_for(categorie: str, segment: str) -> str:
+    """CTA d'un brief : une seule action, choisie par categorie et par segment."""
+    if categorie in CTA_BY_SEGMENT:
+        return CTA_BY_SEGMENT[categorie][segment]
+    return CATEGORIES[categorie]["cta"]
+
 # --- Axe 3 : cible ----------------------------------------------------------
 # (plateforme, ratio, duree max, utm_source, utm_medium, note)
 TARGETS: dict[str, dict[str, str]] = {
@@ -367,16 +424,17 @@ def brief_path(categorie: str, objet: str, cible: str) -> Path:
     return BRIEFS / f"{slug(categorie)}__{slug(objet)}__{slug(cible)}.md"
 
 
-def render(categorie: str, objet: str, cible: str) -> str:
+def render(categorie: str, objet: str, cible: str, segment: str = "self-serve") -> str:
     cat = CATEGORIES[categorie]
     obj = OBJECTS[objet]
     tgt = TARGETS[cible]
+    seg = SEGMENTS[segment]
 
     lines: list[str] = []
     lines.append(f"# Brief video — {cat['intention'].split(' — ')[0]} · {obj['label']} · {tgt['platform']}")
     lines.append("")
     lines.append(f"> Genere par `docs/DISTRIBUTION/scripts/generate-video-brief.py` "
-                 f"(`{categorie}` × `{objet}` × `{cible}`).")
+                 f"(`{categorie}` × `{objet}` × `{cible}` × `{segment}`).")
     lines.append("> **Gabarit a remplir** : les `[A COMPLETER]` sont des emplacements, pas du contenu.")
     lines.append("")
     lines.append("## Contraintes (non negociables)")
@@ -394,6 +452,8 @@ def render(categorie: str, objet: str, cible: str) -> str:
     lines.append(f"| Objet | `{objet}` — {obj['label']} (module `{obj['module']}`) |")
     lines.append(f"| Angle | {obj['angle']} |")
     lines.append(f"| Cible | {tgt['platform']} |")
+    lines.append(f"| Segment | `{segment}` — {seg['label']} |")
+    lines.append(f"| Promesse affichee | {seg['promesse']} |")
     lines.append(f"| Duree cible | {cat['duree']} (max plateforme : {tgt['max']}) |")
     lines.append(f"| Format | {cat['format']} — ratio plateforme {tgt['ratio']} |")
     lines.append("")
@@ -418,14 +478,16 @@ def render(categorie: str, objet: str, cible: str) -> str:
     lines.append("")
     lines.append("## Appel a l'action")
     lines.append("")
-    lines.append(f"{cat['cta']}")
+    lines.append(f"{cta_for(categorie, segment)}")
+    lines.append("")
+    lines.append(f"> {seg['interdit']}")
     lines.append("")
     lines.append("## Lien et UTM")
     lines.append("")
     lines.append("```")
     lines.append(f"utm_source={tgt['source']}")
     lines.append(f"utm_medium={tgt['medium']}")
-    lines.append(f"utm_campaign={slug(categorie)}-{slug(objet)}")
+    lines.append(f"utm_campaign={seg['campagne']}-{slug(categorie)}-{slug(objet)}")
     lines.append("utm_content=[A COMPLETER]")
     lines.append("```")
     lines.append("")
@@ -478,11 +540,17 @@ def vertical_brief_path(code: str, cible: str) -> Path:
     return BRIEFS / f"verticale__{slug(v['objet'])}__{slug(cible)}.md"
 
 
-def render_vertical(code: str, cible: str) -> str:
-    """Brief d'une verticale detaillee, rempli depuis le script 6.x du SUITE."""
+def render_vertical(code: str, cible: str, segment: str = "entreprise") -> str:
+    """Brief d'une verticale detaillee, rempli depuis le script 6.x du SUITE.
+
+    Segment par defaut : `entreprise`. Les verticales sont la liste des
+    verticales cibles du plan (§4) — donc la cible principale, pas le canal
+    secondaire. Le CTA est le pilote payant, jamais l'essai 14 jours.
+    """
     v = VERTICALS[code]
     tgt = TARGETS[cible]
     obj = OBJECTS[v["objet"]]
+    seg = SEGMENTS[segment]
 
     lines: list[str] = []
     lines.append(f"# Brief video — verticale {v['code']} · {v['titre']} · {tgt['platform']}")
@@ -509,6 +577,8 @@ def render_vertical(code: str, cible: str) -> str:
     lines.append(f"| Cible | {v['cible']} |")
     lines.append(f"| Objectif | {v['objectif']} |")
     lines.append(f"| Plateforme | {tgt['platform']} |")
+    lines.append(f"| Segment | `{segment}` — {seg['label']} |")
+    lines.append(f"| Promesse affichee | {seg['promesse']} |")
     lines.append(f"| Duree cible | 30 s (max plateforme : {tgt['max']}) |")
     lines.append(f"| Format | 16:9 master — ratios 16:9 / 9:16 / 1:1 ; ratio plateforme {tgt['ratio']} |")
     lines.append("")
@@ -533,14 +603,16 @@ def render_vertical(code: str, cible: str) -> str:
     lines.append("")
     lines.append("## Appel a l'action")
     lines.append("")
-    lines.append("Essayer gratuitement 14 jours — lien vers l'essai.")
+    lines.append(f"{cta_for('publicite', segment)}")
+    lines.append("")
+    lines.append(f"> {seg['interdit']}")
     lines.append("")
     lines.append("## Lien et UTM")
     lines.append("")
     lines.append("```")
     lines.append(f"utm_source={tgt['source']}")
     lines.append(f"utm_medium={tgt['medium']}")
-    lines.append(f"utm_campaign=verticale-{slug(v['objet'])}")
+    lines.append(f"utm_campaign={seg['campagne']}-verticale-{slug(v['objet'])}")
     lines.append("utm_content=[A COMPLETER]")
     lines.append("```")
     lines.append("")
@@ -598,6 +670,28 @@ def render_vertical(code: str, cible: str) -> str:
     return "\n".join(lines)
 
 
+def brief_segment(path: Path) -> str:
+    """Lit le segment declare dans le brief, sans le deviner depuis le nom.
+
+    Le nom de fichier ne porte pas le segment (il reste `categorie__objet__cible`
+    pour ne pas casser les liens existants), mais le brief le declare dans son
+    tableau d'en-tete. L'index doit l'afficher : c'est ce qui permet de voir d'un
+    coup d'oeil qu'aucun brief de verticale ne promet l'essai 14 jours.
+    """
+    try:
+        text = path.read_text(encoding="utf-8")
+    except OSError:
+        return "?"
+    for line in text.splitlines():
+        if line.startswith("| Segment |"):
+            cells = [c.strip() for c in line.strip("|").split("|")]
+            if len(cells) >= 2:
+                # La cellule vaut « `entreprise` — entreprise (groupe ...) » :
+                # on ne garde que le code entre accents graves.
+                return cells[1].split("`")[1] if "`" in cells[1] else cells[1]
+    return "?"
+
+
 def write_index() -> int:
     """Regenere VIDEOS/INDEX.md depuis les briefs presents sur disque."""
     BRIEFS.mkdir(parents=True, exist_ok=True)
@@ -608,8 +702,12 @@ def write_index() -> int:
         "",
         "> Genere par `scripts/generate-video-brief.py`. Ne pas editer a la main.",
         "",
-        "| Brief | Categorie | Objet | Cible | Statut |",
-        "|---|---|---|---|---|",
+        "> La colonne **Segment** dit a qui le brief parle, et donc quelle promesse il porte :",
+        "> `entreprise` = pilote payant 12 semaines, `self-serve` = essai 14 jours.",
+        "> Un brief de verticale est toujours en `entreprise`.",
+        "",
+        "| Brief | Categorie | Objet | Cible | Segment | Statut |",
+        "|---|---|---|---|---|---|",
     ]
 
     for path in files:
@@ -618,7 +716,8 @@ def write_index() -> int:
             continue
         categorie, objet, cible = parts
         lines.append(
-            f"| [{path.stem}](briefs/{path.name}) | {categorie} | {objet} | {cible} | a faire |"
+            f"| [{path.stem}](briefs/{path.name}) | {categorie} | {objet} | {cible} "
+            f"| {brief_segment(path)} | a faire |"
         )
 
     lines.append("")
@@ -630,6 +729,17 @@ def write_index() -> int:
     return len(files)
 
 
+def cta_section(brief: str) -> str:
+    """Le bloc « Appel a l'action » seul, sans l'avertissement de segment.
+
+    Les tests doivent lire le CTA, pas la ligne d'interdiction qui le suit :
+    celle-ci cite forcement « essai gratuit 14 jours » pour l'interdire, et
+    chercher cette chaine dans tout le brief rendrait le test faux.
+    """
+    block = brief.split("## Appel a l'action")[1].split("## Lien et UTM")[0]
+    return "\n".join(line for line in block.splitlines() if not line.startswith(">"))
+
+
 def self_test() -> int:
     failures = 0
 
@@ -638,10 +748,11 @@ def self_test() -> int:
     b = render("demonstration", "pointage", "tiktok")
     c = render("publicite", "paie", "tiktok")
     d = render("publicite", "pointage", "youtube")
+    e = render("publicite", "pointage", "tiktok", segment="entreprise")
 
     checks = [
         ("categorie change la duree", "15-30 s" in a and "2-5 min" in b),
-        ("categorie change le CTA", "Essayer gratuitement" in a and "Essayer sur vos donnees" in b),
+        ("categorie change le CTA", "lien en bio" in a and "sur vos donnees" in b),
         ("objet change le module", "`Attendance`" in a and "`Payroll`" in c),
         ("cible change l'UTM", "utm_source=tiktok" in a and "utm_source=youtube" in d),
         ("cible change le ratio", "9:16" in a and "16:9" in d),
@@ -649,6 +760,17 @@ def self_test() -> int:
         ("contraintes rappelees", "MESSAGE.md" in a and "METRIQUES_VITRINE.md" in a),
         ("slug stable", brief_path("publicite", "pointage", "tiktok").name
          == "publicite__pointage__tiktok.md"),
+        # 1 bis. Le segment change la promesse, et l'entreprise n'a jamais l'essai.
+        ("segment entreprise : CTA pilote", "pilote payant" in cta_section(e)),
+        ("segment entreprise : pas d'essai 14 jours", "essai gratuit" not in cta_section(e).lower()),
+        ("segment entreprise : campagne dediee", "utm_campaign=pilote-entreprise" in e),
+        ("segment self-serve : essai conserve", "essayer gratuitement 14 jours" in cta_section(a).lower()),
+        ("verticale : jamais d'essai 14 jours",
+         "essai gratuit" not in cta_section(render_vertical("D1", "youtube")).lower()),
+        ("verticale : CTA pilote", "pilote payant" in cta_section(render_vertical("D1", "youtube"))),
+        ("CTA non commercial ignore l'offre",
+         "essai gratuit" not in cta_section(render("recrutement", "produit", "linkedin")).lower()
+         and "pilote" not in cta_section(render("recrutement", "produit", "linkedin")).lower()),
         # 2. Les briefs de verticales sont remplis depuis le script, pas vides.
         ("verticale : brief rempli", "[A COMPLETER]" not in render_vertical("D1", "youtube")
          .split("## Plan")[1].split("## Preuves")[0]),
@@ -685,6 +807,8 @@ def main() -> int:
     parser.add_argument("--categorie", choices=sorted(CATEGORIES))
     parser.add_argument("--objet", choices=sorted(OBJECTS))
     parser.add_argument("--cible", choices=sorted(TARGETS))
+    parser.add_argument("--segment", choices=sorted(SEGMENTS), default="self-serve",
+                        help="segment vise (defaut : self-serve ; les verticales sont en entreprise)")
     parser.add_argument("--all", action="store_true", help="genere toutes les combinaisons")
     parser.add_argument("--vertical", metavar="CODE",
                         help="brief rempli d'une verticale detaillee (D1, D3, D4, D5, D6, D7, D8, D10, D11)")
@@ -701,6 +825,7 @@ def main() -> int:
         print("Categories :", ", ".join(sorted(CATEGORIES)))
         print("Objets     :", ", ".join(sorted(OBJECTS)))
         print("Cibles     :", ", ".join(sorted(TARGETS)))
+        print("Segments   :", ", ".join(sorted(SEGMENTS)))
         print("Verticales :", ", ".join(f"{k} ({v['titre']})" for k, v in VERTICALS.items()))
         return 0
 
@@ -711,7 +836,7 @@ def main() -> int:
         BRIEFS.mkdir(parents=True, exist_ok=True)
         for code in VERTICALS:
             path = vertical_brief_path(code, args.cible)
-            path.write_text(render_vertical(code, args.cible), encoding="utf-8")
+            path.write_text(render_vertical(code, args.cible, args.segment), encoding="utf-8")
         total = write_index()
         print(f"OK : {len(VERTICALS)} brief(s) de verticales genere(s) pour {args.cible}, "
               f"index a jour ({total} briefs).")
@@ -727,7 +852,7 @@ def main() -> int:
             return 2
         BRIEFS.mkdir(parents=True, exist_ok=True)
         path = vertical_brief_path(args.vertical, args.cible)
-        path.write_text(render_vertical(args.vertical, args.cible), encoding="utf-8")
+        path.write_text(render_vertical(args.vertical, args.cible, args.segment), encoding="utf-8")
         total = write_index()
         print(f"OK : {path.relative_to(DISTRIBUTION)}")
         print(f"     index a jour ({total} briefs).")
@@ -740,7 +865,7 @@ def main() -> int:
             for objet in sorted(OBJECTS):
                 for cible in sorted(TARGETS):
                     path = brief_path(categorie, objet, cible)
-                    path.write_text(render(categorie, objet, cible), encoding="utf-8")
+                    path.write_text(render(categorie, objet, cible, args.segment), encoding="utf-8")
                     count += 1
         total = write_index()
         print(f"OK : {count} brief(s) genere(s), index a jour ({total} briefs).")
@@ -765,7 +890,7 @@ def main() -> int:
 
     BRIEFS.mkdir(parents=True, exist_ok=True)
     path = brief_path(args.categorie, args.objet, args.cible)
-    path.write_text(render(args.categorie, args.objet, args.cible), encoding="utf-8")
+    path.write_text(render(args.categorie, args.objet, args.cible, args.segment), encoding="utf-8")
     total = write_index()
 
     print(f"OK : {path.relative_to(DISTRIBUTION)}")

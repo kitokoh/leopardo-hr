@@ -1,31 +1,34 @@
 {
   "_meta": {
     "description": "Source de verite de la strategie de distribution de Leopardo. Le site GH est regenere par build_marketing.py : ne pas editer les pages HTML a la main.",
-    "schema_version": 1,
+    "schema_version": 2,
     "issue": 10120,
-    "updated": "2026-12-02",
+    "updated": "2026-12-03",
     "owner": "Marketing / QA",
     "rule": "Une action n'est 'publie' que si elle porte une URL. Sans URL, elle est 'fait' (produite, pas diffusee).",
+    "arbitrage": "ADR-GTM-001 (2026-12-01) : le cycle entreprise est la strategie de reference ; le self-serve est un canal secondaire delimite.",
     "references": {
       "message": "docs/REFERENTIEL_PRODUIT/MESSAGE.md",
       "metriques": "docs/REFERENTIEL_PRODUIT/METRIQUES_VITRINE.md",
       "utm": "docs/GOTO_MARKET/CONVENTION_UTM.md",
       "canaux": "docs/GOTO_MARKET/REGISTRE_CANAUX.md",
-      "plan_entreprise": "docs/DISTRIBUTION/PLAN_DISTRIBUTION.md"
+      "plan_entreprise": "docs/DISTRIBUTION/PLAN_DISTRIBUTION.md",
+      "adr": "docs/GOTO_MARKET/ADR_GTM_001_STRATEGIE_UNIQUE.md",
+      "repositionnement": "docs/GOTO_MARKET/REPOSITIONNEMENT_2026.md"
     }
   },
   "positionnement": {
-    "titre": "La distribution naturelle",
-    "these": "La solution se distribue la ou les gens passent deja leur temps : recherche, annuaires, reseaux, places de marche, communautes. Elle s'essaie seule, sans qu'un commercial se deplace, et elle est internationale par construction.",
+    "titre": "Le cycle entreprise, avec un canal self-serve delimite",
+    "these": "La strategie de reference est le cycle entreprise : un groupe multi-entites de 500 a 5 000 salaries, entree par le DAF, produit d'appel = pilote payant de 12 semaines. Le self-serve (annuaires, essai 14 jours, Product Hunt) est un canal secondaire, qui sert les leads cold et warm arrives par recherche organique.",
     "contraintes": [
-      "Aucune force de vente ne peut couvrir 21 pays ni 16 verticales.",
-      "Aucun deplacement ne peut preceder l'usage : la personne doit essayer seule, depuis un navigateur.",
-      "Aucune langue unique ne peut servir un marche international."
+      "Aucun canal self-serve ne produit un rendez-vous avec un DAF, encore moins un dossier de securite valide par un RSSI.",
+      "La prospection ne demarre pas avant que SAML, multi-entites et audit immuable soient livres : un pilote brule sur une revue DSI ferme le segment.",
+      "Une surface destinee a la cible entreprise ne promet jamais l'essai 14 jours : elle promet le pilote payant."
     ],
     "interdits": [
-      "Campagne publicitaire payante presentee comme 'naturelle'.",
-      "Prospection telephonique comme canal principal.",
-      "Deplacement commercial comme condition d'adoption.",
+      "Promettre l'essai 14 jours a une cible entreprise (le pilote payant est le produit d'appel).",
+      "Prospecter avant que les prerequis bloquants P0 soient verts.",
+      "Prospecter la DRH avant le DAF : la DRH est l'utilisateur, pas le declencheur d'achat.",
       "Promesse de conformite legale validee (les referentiels de paie sont en statut pilote).",
       "Chiffre d'adoption publie sans date de mesure."
     ]
@@ -33,30 +36,32 @@
   "piliers": [
     {
       "id": "A",
-      "slug": "decouvrabilite",
-      "nom": "Decouvrabilite",
-      "icone": "🔎",
+      "slug": "cycle-entreprise",
+      "nom": "Cycle entreprise (strategie de reference)",
+      "icone": "\ud83c\udfe2",
       "couleur": "#0f766e",
-      "promesse": "Etre trouve sans publicite.",
-      "resume": "La personne qui cherche 'paie multi-pays', 'pointage hors-ligne' ou 'logiciel restaurant' tombe sur Leopardo sans qu'on l'appelle.",
+      "promesse": "Signer un pilote payant sur une entite, puis en faire une reference chiffree.",
+      "resume": "Un groupe multi-entites de 500 a 5 000 salaries, entree par le DAF, pilote payant de 12 semaines sur une seule entite. C'est la seule sequence qui produit un contrat, et elle exige des prerequis livres avant le premier appel.",
       "leviers": [
-        { "nom": "Referencement organique", "mecanisme": "pages produit par verticale, comparatifs 'vs', alternatives", "preuve": "position + clics mesures" },
-        { "nom": "Annuaires open source", "mecanisme": "AlternativeTo, OpenAlternative, LibHunt, awesome-selfhosted, selfh.st", "preuve": "fiche en ligne (URL)" },
-        { "nom": "Places de marche", "mecanisme": "GitHub, Product Hunt, G2 / Capterra", "preuve": "fiche en ligne (URL)" },
-        { "nom": "Contenu video", "mecanisme": "38 scripts vers YouTube, LinkedIn, TikTok/Reels, Shorts", "preuve": "video publiee (URL)" }
+        { "nom": "Prerequis P0", "mecanisme": "SAML 2.0, multi-entites, audit immuable, dossier de securite", "preuve": "build demontrable a un DSI (PLAN_DISTRIBUTION.md \u00a72)" },
+        { "nom": "Ciblage P1", "mecanisme": "10 groupes nommes, cartographie DAF/DSI, these par compte", "preuve": "liste qualifiee, pas une liste d'e-mails" },
+        { "nom": "Outbound DAF P2", "mecanisme": "sequence nominative : le DAF d'abord, jamais la DRH", "preuve": "3-5 conversations qualifiees" },
+        { "nom": "Demonstration P3", "mecanisme": "demo sur LEURS donnees, pas sur une base de demo", "preuve": "revue technique avec le DSI" },
+        { "nom": "Pilote payant P4", "mecanisme": "12 semaines, une entite, un site, 150-400 salaries, 8-15 k EUR", "preuve": "contrat de pilote, criteres de succes ecrits" },
+        { "nom": "Reference P5", "mecanisme": "resultats chiffres, etude de cas, ouverture du groupe", "preuve": "1 reference nommable" }
       ]
     },
     {
       "id": "B",
-      "slug": "auto-service",
-      "nom": "Auto-service",
-      "icone": "⚡",
+      "slug": "self-serve",
+      "nom": "Self-serve (canal secondaire delimite)",
+      "icone": "\u26a1",
       "couleur": "#2563eb",
-      "promesse": "Essayer et adopter sans humain.",
-      "resume": "Le prospect cree son espace, recoit son jeton et commence. Aucun commercial, aucun e-mail manuel : le parcours d'essai est le produit de distribution.",
+      "promesse": "Capter les leads cold et warm arrives par recherche organique.",
+      "resume": "Le self-serve n'est pas la strategie : c'est un canal secondaire. Il conserve le SEO d'interception, les annuaires open source et l'essai 14 jours pour une PME qui arrive par recherche organique. Il ne porte jamais la promesse destinee a un groupe.",
       "etapes": [
-        { "etape": "Decouverte", "attendu": "une page publique par verticale + un CTA d'essai", "etat": "a mesurer" },
-        { "etape": "Inscription", "attendu": "POST /api/v1/trial/signup sans carte bancaire", "etat": "verifie 2026-12-02" },
+        { "etape": "Decouverte", "attendu": "page publique par verticale + CTA adapte au segment", "etat": "a mesurer" },
+        { "etape": "Inscription", "attendu": "POST /api/v1/trial/signup sans carte bancaire (leads cold/warm uniquement)", "etat": "verifie 2026-12-02" },
         { "etape": "Verification", "attendu": "POST /api/v1/trial/verify provisionne le tenant", "etat": "verifie 2026-12-02" },
         { "etape": "Premier usage", "attendu": "tableau de bord accessible avec le jeton", "etat": "verifie 2026-12-02" },
         { "etape": "Passage au payant", "attendu": "paiement en ligne (Stripe / Chargily)", "etat": "a mesurer" }
@@ -66,7 +71,7 @@
       "id": "C",
       "slug": "international",
       "nom": "International par construction",
-      "icone": "🌍",
+      "icone": "\ud83c\udf0d",
       "couleur": "#7c3aed",
       "promesse": "Servir plusieurs pays sans dupliquer l'effort.",
       "resume": "Quatre locales produit, un moteur de paie multi-pays, un paiement local et un hebergement au choix : la distribution n'a pas de frontiere technique.",
@@ -80,22 +85,37 @@
     }
   ],
   "boucle": [
-    { "n": 1, "slug": "decouvrir", "nom": "Decouvrir", "detail": "recherche / annuaire / video / reseau" },
-    { "n": 2, "slug": "essayer", "nom": "Essayer", "detail": "/trial/signup -> /trial/verify (14 j, 0 EUR)" },
-    { "n": 3, "slug": "adopter", "nom": "Adopter", "detail": "ajout d'employes, pointage, premiere paie" },
-    { "n": 4, "slug": "payer", "nom": "Payer", "detail": "Stripe / Chargily, self-serve" },
-    { "n": 5, "slug": "relayer", "nom": "Relayer", "detail": "partage, avis, reference -> retour en 1" }
+    { "n": 1, "slug": "cibler", "nom": "Cibler", "detail": "10 groupes nommes, DAF identifie, these en 2 phrases" },
+    { "n": 2, "slug": "approcher", "nom": "Approcher", "detail": "observation precise sur LEUR situation, pas un pitch" },
+    { "n": 3, "slug": "qualifier", "nom": "Qualifier", "detail": "appel 15 min : entites, consolidation, echeance" },
+    { "n": 4, "slug": "demontrer", "nom": "Demontrer", "detail": "demo sur leurs donnees + revue technique DSI" },
+    { "n": 5, "slug": "piloter", "nom": "Piloter", "detail": "12 semaines, une entite, criteres de succes ecrits" },
+    { "n": 6, "slug": "referencer", "nom": "Referencer", "detail": "resultats chiffres -> ouverture du groupe" }
   ],
   "indicateurs": [
-    { "indicateur": "Essais crees", "source": "table trial_provisionings (statut provisioned)", "frequence": "hebdomadaire" },
-    { "indicateur": "Taux de verification", "source": "verify / signup", "frequence": "hebdomadaire" },
-    { "indicateur": "Activation (1er employe ajoute)", "source": "evenements funnel /funnel/events", "frequence": "hebdomadaire" },
-    { "indicateur": "Conversion payante", "source": "abonnements actifs", "frequence": "mensuelle" },
+    { "indicateur": "Comptes cibles nommes", "source": "CRM, owner_id renseigne", "frequence": "mensuelle" },
+    { "indicateur": "Conversations DAF qualifiees", "source": "CRM", "frequence": "mensuelle" },
+    { "indicateur": "Revues techniques DSI", "source": "CRM", "frequence": "mensuelle" },
+    { "indicateur": "Pilotes payants signes", "source": "contrat", "frequence": "mensuelle" },
+    { "indicateur": "Prerequis P0 verts", "source": "SUIVI.md (distribution-status.py)", "frequence": "hebdomadaire" },
+    { "indicateur": "Essais crees (canal secondaire)", "source": "table trial_provisionings (statut provisioned)", "frequence": "hebdomadaire" },
     { "indicateur": "Portee par canal", "source": "UTM (CONVENTION_UTM.md)", "frequence": "mensuelle" }
   ],
   "canaux": [
     {
-      "famille": "Referencement organique",
+      "famille": "Cycle entreprise (strategie de reference)",
+      "type": "outbound",
+      "automatisable": false,
+      "canaux": [
+        { "nom": "Outbound DAF nominatif", "cible": "DAF", "statut": "bloque", "url": "", "owner": "Humain" },
+        { "nom": "Dossier de securite (60 questions)", "cible": "RSSI", "statut": "a faire", "url": "", "owner": "Humain" },
+        { "nom": "Revue technique DSI", "cible": "DSI", "statut": "bloque", "url": "", "owner": "Humain" },
+        { "nom": "Pilote payant 12 semaines", "cible": "DAF", "statut": "bloque", "url": "", "owner": "Humain" },
+        { "nom": "Etude de cas chiffree", "cible": "Groupe", "statut": "a faire", "url": "", "owner": "Humain" }
+      ]
+    },
+    {
+      "famille": "Referencement organique (canal secondaire)",
       "type": "seo",
       "automatisable": true,
       "canaux": [
@@ -106,7 +126,7 @@
       ]
     },
     {
-      "famille": "Annuaires open source",
+      "famille": "Annuaires open source (canal secondaire)",
       "type": "annuaire",
       "automatisable": true,
       "canaux": [
@@ -121,7 +141,7 @@
       ]
     },
     {
-      "famille": "Places de marche & avis B2B",
+      "famille": "Places de marche & avis B2B (canal secondaire)",
       "type": "marketplace",
       "automatisable": false,
       "canaux": [
@@ -133,25 +153,14 @@
       ]
     },
     {
-      "famille": "Video & social",
+      "famille": "Video & social (canal secondaire)",
       "type": "social",
       "automatisable": true,
       "canaux": [
         { "nom": "YouTube (films piliers + verticales)", "cible": "YouTube", "statut": "a faire", "url": "", "owner": "Oui" },
         { "nom": "LinkedIn (publications + films)", "cible": "LinkedIn", "statut": "a faire", "url": "", "owner": "Oui" },
         { "nom": "TikTok / Reels / Shorts (9:16)", "cible": "TikTok", "statut": "a faire", "url": "", "owner": "Oui" },
-        { "nom": "X / Twitter (threads)", "cible": "X", "statut": "a faire", "url": "", "owner": "Oui" },
-        { "nom": "dev.to / Hashnode (articles canoniques)", "cible": "dev.to", "statut": "a faire", "url": "", "owner": "Oui" }
-      ]
-    },
-    {
-      "famille": "Communautes",
-      "type": "communaute",
-      "automatisable": false,
-      "canaux": [
-        { "nom": "Communautes FB / WhatsApp DZ / MA / TN", "cible": "Facebook", "statut": "a faire", "url": "", "owner": "Humain" },
-        { "nom": "Communautes FB / WhatsApp SN / CI", "cible": "Facebook", "statut": "a faire", "url": "", "owner": "Humain" },
-        { "nom": "Show HN", "cible": "Hacker News", "statut": "a faire", "url": "", "owner": "Oui" }
+        { "nom": "X / Twitter (threads)", "cible": "X", "statut": "a faire", "url": "", "owner": "Oui" }
       ]
     }
   ],
@@ -178,7 +187,7 @@
       "etat": "actif"
     },
     {
-      "nom": "Capture des essais",
+      "nom": "Capture des essais (canal secondaire)",
       "declencheur": "POST /api/v1/trial/signup",
       "mecanisme": "provisioning self-service + OTP",
       "sortie": "tenant + essai 14 jours",

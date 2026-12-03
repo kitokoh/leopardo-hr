@@ -249,7 +249,6 @@ Création de `domains/`, `platforms/`, `quality/`… et déplacement des dossier
 | [`HR/`](HR/) · [`accounting/`](accounting/) · [`payroll/`](payroll/) · [`attendance/`](attendance/) · [`expense/`](expense/) | RH · comptabilité · paie · pointage · notes de frais |
 | [`restaurant/`](restaurant/) · [`travel/`](travel/) · [`contracts/`](contracts/) | Verticales Restaurant/Travel · contrats inter-BC |
 | [`GUIDES/`](GUIDES/) · [`user-guide/`](user-guide/) · [`contributing/`](contributing/) | Guides utilisateurs · guides transverses · contribution |
-| [`i18n/`](i18n/) | Suivi des lots d'internationalisation |
 | [`design/`](design/) · [`assets/`](assets/) | Design (sources canoniques) · assets partagés |
 
 ### 📝 Historique & archive

@@ -2,40 +2,134 @@
 
 > **Règle de vérité** : une action n'est `publié` que si la colonne `URL` est remplie.
 > `fait` = produite mais pas diffusée. `à faire` = décidée, pas commencée.
+> `bloqué` = décidée mais interdite par un prérequis non livré (voir §1).
+> `abandonné` = décidée puis écartée, avec sa raison.
 >
 > Les compteurs sont mesurés par `scripts/distribution-status.py` — ne pas les saisir à la main.
 >
-> Statuts autorisés : `à faire` · `fait` · `publié` · `abandonné`
+> Statuts autorisés : `à faire` · `fait` · `publié` · `bloqué` · `abandonné`
+>
+> **Deux volets, un seul registre.** Depuis l'ADR-GTM-001 (2026-12-01), la stratégie de
+> référence est le cycle entreprise (`PLAN_DISTRIBUTION.md`). Le volet **A — entreprise**
+> porte la stratégie ; le volet **B — self-serve** est le canal secondaire délimité. Un
+> tableau unique qui mélangeait les deux laissait croire que 30 fiches d'annuaire valaient
+> un plan de vente : c'est exactement ce que l'audit du 2026-12-01 a corrigé.
 
-| Action | Catégorie | Objet | Cible | Statut | URL | Date | Owner |
-|---|---|---|---|---|---|---|---|
-| Fiche GitHub (topics, social preview) | référencement | produit | GitHub | à faire | — | — | Oui |
-| Fiche AlternativeTo | référencement | produit | AlternativeTo | à faire | — | — | Oui |
-| Fiche OpenAlternative | référencement | produit | OpenAlternative | à faire | — | — | Oui |
-| Fiche LibHunt | référencement | produit | LibHunt | à faire | — | — | Oui |
-| Fiche awesome-selfhosted | référencement | produit | GitHub awesome-selfhosted | à faire | — | — | Oui |
-| Fiche selfh.st | référencement | produit | selfh.st | à faire | — | — | Oui |
-| Fiche StackShare | référencement | produit | StackShare | à faire | — | — | Oui |
-| Fiche Capterra / GetApp | référencement | produit | Capterra | à faire | — | — | Humain |
-| Fiche G2 | référencement | produit | G2 | à faire | — | — | Humain |
-| Fiche Crunchbase | référencement | produit | Crunchbase | à faire | — | — | Humain |
-| Fiche F6S | référencement | produit | F6S | à faire | — | — | Humain |
-| Fiche VC4A | référencement | produit | VC4A | à faire | — | — | Humain |
-| Fiche Wellfound | référencement | produit | Wellfound | à faire | — | — | Humain |
-| Fiche BetaList | référencement | produit | BetaList | à faire | — | — | Humain |
-| Lancement Product Hunt | publicité | produit | Product Hunt | à faire | — | — | Humain |
-| Show HN | faire connaître | produit | Hacker News | à faire | — | — | Oui |
-| Article dev.to (canonique vers la vitrine) | faire connaître | produit | dev.to | à faire | — | — | Oui |
-| Article Hashnode | faire connaître | produit | Hashnode | à faire | — | — | Oui |
-| Vidéo démonstration pointage | démonstration | pointage | YouTube | à faire | — | — | Humain |
-| Vidéo démonstration paie | démonstration | paie | YouTube | à faire | — | — | Humain |
-| Vidéo sensibilisation fracture numérique PME | sensibilisation | produit | LinkedIn | à faire | — | — | Humain |
-| Vidéo publicité noyau RH | publicité | rh | LinkedIn | à faire | — | — | Humain |
-| Vidéo courte (Reels) pointage terrain | publicité | pointage | TikTok/Reels | à faire | — | — | Humain |
-| Post LinkedIn — positionnement suite métier | faire connaître | produit | LinkedIn | à faire | — | — | Humain |
-| Thread X — pourquoi une suite et pas un SaaS RH | faire connaître | produit | X/Twitter | à faire | — | — | Humain |
-| Communautés FB/WhatsApp DZ/MA/TN | faire connaître | produit | Facebook/WhatsApp | à faire | — | — | Humain |
-| Communautés FB/WhatsApp SN/CI | faire connaître | produit | Facebook/WhatsApp | à faire | — | — | Humain |
-| Page vitrine — alternatives | référencement | produit | Vitrine | à faire | — | — | Oui |
-| Page vitrine — comparatifs « vs » | référencement | produit | Vitrine | à faire | — | — | Oui |
-| Blog vitrine — réactivation | référencement | produit | Vitrine | à faire | — | — | Oui |
+---
+
+## 1. Volet A — Entreprise (stratégie principale)
+
+Cible : groupe multi-entités 500-5 000 salariés. Entrée par le **DAF**. Produit d'appel :
+**pilote payant 12 semaines**, jamais l'essai 14 jours.
+
+### 1.1 P0 — Prérequis bloquants
+
+Tant que ces lignes ne sont pas `fait`, **aucune action de P2 n'est lancée** : un pilote
+brûlé sur une revue DSI ferme le segment. État vérifié dans le code le **2026-12-02**.
+
+| Action | Volet | Catégorie | Objet | Cible | Statut | URL | Date | Owner | Preuve |
+|---|---|---|---|---|---|---|---|---|---|
+| SSO SAML 2.0 (Entra ID + ADFS) | entreprise | prérequis | contrôle | DSI | bloqué | — | 2026-12-02 | Oui | `SSOService.php` l. 33 : `'saml' => false` — brief : `SECURITE/PREREQUIS_P0.md` §2 |
+| Multi-entités (groupe → entité → établissement) | entreprise | prérequis | paie | DAF | bloqué | — | 2026-12-02 | Oui | Aucun modèle d'entité juridique dans `api/app/Modules` — brief : `SECURITE/PREREQUIS_P0.md` §3 |
+| Audit immuable (piste append-only) | entreprise | prérequis | contrôle | RSSI | bloqué | — | 2026-12-02 | Oui | `audit_logs` existe mais aucun trigger append-only — brief : `SECURITE/PREREQUIS_P0.md` §4 |
+| SCIM 2.0 (provisioning) | entreprise | prérequis | contrôle | DSI | bloqué | — | 2026-12-02 | Oui | 0 occurrence de `scim` dans `api/app` — brief : `SECURITE/PREREQUIS_P0.md` §5 |
+| Dossier de sécurité (60 questions type) | entreprise | prérequis | contrôle | RSSI | à faire | — | 2026-12-03 | Humain | Sections 1-3 rédigées : `SECURITE/DOSSIER_SECURITE.md` ; plan : `SECURITE/PLAN_DOSSIER.md` |
+| Validation du référentiel de paie DZ par un conseil local | entreprise | prérequis | paie | DAF | à faire | — | — | Humain | Référentiels en statut `pilot` |
+| Test de charge 1 000+ salariés | entreprise | prérequis | pointage | DSI | à faire | — | — | Oui | Charge non mesurée au-delà de quelques centaines |
+
+### 1.2 P1 — Ciblage
+
+| Action | Volet | Catégorie | Objet | Cible | Statut | URL | Date | Owner | Preuve |
+|---|---|---|---|---|---|---|---|---|---|
+| Grille de sélection des comptes (5 critères) | entreprise | ciblage | produit | CRM | fait | — | 2026-12-02 | Oui | `PLAN_DISTRIBUTION.md` §3 (P1) |
+| Liste nominative de 10 groupes (hors dépôt public) | entreprise | ciblage | produit | CRM | à faire | — | — | Humain | Vit dans le CRM, `owner_id` renseigné |
+| Cartographie DAF / DSI par compte | entreprise | ciblage | produit | CRM | à faire | — | — | Humain | — |
+
+### 1.3 P2 — Outbound DAF
+
+| Action | Volet | Catégorie | Objet | Cible | Statut | URL | Date | Owner | Preuve |
+|---|---|---|---|---|---|---|---|---|---|
+| Séquence outbound nominative (4 étapes) | entreprise | prospection | paie | DAF | fait | — | 2026-12-02 | Oui | `PLAN_DISTRIBUTION.md` §3 (P2) |
+| 10 messages nominatifs (un par compte) | entreprise | prospection | paie | DAF | bloqué | — | — | Humain | Dépend de P0 et de la liste P1 |
+| 3-5 conversations DAF qualifiées | entreprise | prospection | paie | DAF | bloqué | — | — | Humain | Dépend de P0 |
+
+### 1.4 P3 — Démonstration
+
+| Action | Volet | Catégorie | Objet | Cible | Statut | URL | Date | Owner | Preuve |
+|---|---|---|---|---|---|---|---|---|---|
+| Scénario de démo sur données client anonymisées | entreprise | démonstration | paie | DAF | à faire | — | — | Oui | — |
+| Revue technique DSI (dossier de sécurité en main) | entreprise | démonstration | contrôle | DSI | bloqué | — | — | Humain | Dépend de P0 |
+
+### 1.5 P4 — Pilote payant
+
+| Action | Volet | Catégorie | Objet | Cible | Statut | URL | Date | Owner | Preuve |
+|---|---|---|---|---|---|---|---|---|---|
+| Contrat de pilote type (12 sem., 8-15 k€) | entreprise | pilote | paie | Achats | à faire | — | — | Humain | — |
+| Critères de succès écrits (3 paies sans erreur, 100 % heures prouvées) | entreprise | pilote | paie | DAF | fait | — | 2026-12-02 | Oui | `PLAN_DISTRIBUTION.md` §3 |
+| 1 pilote payant signé | entreprise | pilote | paie | DAF | bloqué | — | — | Humain | Dépend de P0-P3 |
+
+### 1.6 P5 — Référence
+
+| Action | Volet | Catégorie | Objet | Cible | Statut | URL | Date | Owner | Preuve |
+|---|---|---|---|---|---|---|---|---|---|
+| Étude de cas chiffrée (1 référence nommable) | entreprise | référence | paie | Marché | à faire | — | — | Humain | Après P4 |
+| Deuxième groupe, secteur différent | entreprise | référence | paie | Marché | à faire | — | — | Humain | Après P5.1 |
+
+---
+
+## 2. Volet B — Self-serve (canal secondaire, délimité)
+
+Sert les leads `cold` et `warm` arrivés par recherche organique. **Ne structure ni le
+message ni l'organisation commerciale.** Un lead `hot` (score ≥ 70) ne reçoit jamais
+l'essai : il reçoit le pilote payant (`QUALIFICATION_LEADS.md`).
+
+| Action | Volet | Catégorie | Objet | Cible | Statut | URL | Date | Owner | Preuve |
+|---|---|---|---|---|---|---|---|---|---|
+| Fiche GitHub (topics, social preview) | self-serve | référencement | produit | GitHub | à faire | — | — | Oui | — |
+| Fiche AlternativeTo | self-serve | référencement | produit | AlternativeTo | à faire | — | — | Oui | — |
+| Fiche OpenAlternative | self-serve | référencement | produit | OpenAlternative | à faire | — | — | Oui | — |
+| Fiche LibHunt | self-serve | référencement | produit | LibHunt | à faire | — | — | Oui | — |
+| Fiche awesome-selfhosted | self-serve | référencement | produit | GitHub awesome-selfhosted | à faire | — | — | Oui | — |
+| Fiche selfh.st | self-serve | référencement | produit | selfh.st | à faire | — | — | Oui | — |
+| Fiche StackShare | self-serve | référencement | produit | StackShare | à faire | — | — | Oui | — |
+| Fiche Capterra / GetApp | self-serve | référencement | produit | Capterra | à faire | — | — | Humain | — |
+| Fiche G2 | self-serve | référencement | produit | G2 | à faire | — | — | Humain | — |
+| Fiche Crunchbase | self-serve | référencement | produit | Crunchbase | à faire | — | — | Humain | — |
+| Fiche F6S | self-serve | référencement | produit | F6S | à faire | — | — | Humain | — |
+| Fiche VC4A | self-serve | référencement | produit | VC4A | à faire | — | — | Humain | — |
+| Fiche Wellfound | self-serve | référencement | produit | Wellfound | à faire | — | — | Humain | — |
+| Fiche BetaList | self-serve | référencement | produit | BetaList | à faire | — | — | Humain | — |
+| Lancement Product Hunt | self-serve | publicité | produit | Product Hunt | à faire | — | — | Humain | — |
+| Show HN | self-serve | faire connaître | produit | Hacker News | à faire | — | — | Oui | — |
+| Article dev.to (canonique vers la vitrine) | self-serve | faire connaître | produit | dev.to | à faire | — | — | Oui | — |
+| Article Hashnode | self-serve | faire connaître | produit | Hashnode | à faire | — | — | Oui | — |
+| Vidéo démonstration pointage | self-serve | démonstration | pointage | YouTube | à faire | — | — | Humain | — |
+| Vidéo démonstration paie | self-serve | démonstration | paie | YouTube | à faire | — | — | Humain | — |
+| Vidéo sensibilisation fracture numérique PME | self-serve | sensibilisation | produit | LinkedIn | à faire | — | — | Humain | — |
+| Vidéo publicité noyau RH | self-serve | publicité | rh | LinkedIn | à faire | — | — | Humain | — |
+| Vidéo courte (Reels) pointage terrain | self-serve | publicité | pointage | TikTok/Reels | à faire | — | — | Humain | — |
+| Post LinkedIn — positionnement suite métier | self-serve | faire connaître | produit | LinkedIn | à faire | — | — | Humain | — |
+| Thread X — pourquoi une suite et pas un SaaS RH | self-serve | faire connaître | produit | X/Twitter | à faire | — | — | Humain | — |
+| Communautés FB/WhatsApp DZ/MA/TN | self-serve | faire connaître | produit | Facebook/WhatsApp | à faire | — | — | Humain | — |
+| Communautés FB/WhatsApp SN/CI | self-serve | faire connaître | produit | Facebook/WhatsApp | à faire | — | — | Humain | — |
+| Page vitrine — alternatives | self-serve | référencement | produit | Vitrine | à faire | — | — | Oui | — |
+| Page vitrine — comparatifs « vs » | self-serve | référencement | produit | Vitrine | à faire | — | — | Oui | — |
+| Blog vitrine — réactivation | self-serve | référencement | produit | Vitrine | à faire | — | — | Oui | — |
+
+---
+
+## 3. Résultats — ce qui compte comme succès
+
+Pas le nombre de publications : le nombre de **conversations qualifiées avec un DAF** puis
+de **pilotes signés**. Une vague qui produit 20 posts et 0 conversation est un échec, et le
+tableau de bord doit le montrer. Valeurs saisies à la main **uniquement** depuis le CRM ou
+un contrat — jamais estimées.
+
+| Métrique | Cible 6 mois | Valeur | Source | Mesuré le |
+|---|---|---|---|---|
+| Comptes ciblés nommés | 10 | 0 | CRM (`owner_id` renseigné) | 2026-12-02 |
+| Conversations DAF qualifiées | 3-5 | 0 | CRM (statut `qualified`) | 2026-12-02 |
+| Revues techniques DSI | 1-2 | 0 | CRM | 2026-12-02 |
+| Pilotes payants signés | 1 | 0 | Contrat | 2026-12-02 |
+| Leads `hot` non rappelés sous 24 h ouvrées | 0 | — | `marketing:leads-sla-check` | 2026-12-02 |
+| Prérequis P0 verts | 7 | 0 | Ce registre §1.1 | 2026-12-02 |
