@@ -7743,7 +7743,8 @@
           "services": "Services",
           "travel": "Travel agency",
           "association": "Nonprofit / NGO",
-          "other": "My sector is not listed"
+          "other": "My sector is not listed",
+          "salon": "Hair & beauty salon"
         }
       },
       "premises": {
