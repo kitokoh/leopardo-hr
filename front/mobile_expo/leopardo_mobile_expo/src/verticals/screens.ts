@@ -646,6 +646,64 @@ export const MODULE_SCREENS: Partial<Record<ClientModuleKey, ModuleScreenSpec>> 
     note: 'Le flux video direct est diffuse par l\u2019application Leopardo Cameras dediee.',
   },
 
+  // ── SALON DE COIFFURE (salonmanager) ───────────────────────────────────────
+  // SALON-001 (#10139) — l'ecran du responsable de salon : chiffres du jour,
+  // agenda, prestations, equipe et clients. Chaque liste appelle la route
+  // reelle `/salon-manager/*` ; une solution inactive repond 403 et l'ecran
+  // affiche l'erreur du serveur (jamais une donnee simulee).
+  salon: {
+    subtitle: 'Agenda, prestations, equipe et clients du salon',
+    loadKpis: V.fetchSalonDashboard as unknown as () => Promise<Record<string, unknown>>,
+    kpis: [
+      { label: 'Rendez-vous du jour', path: 'today.appointments', format: 'number', accent: '#EC4899' },
+      { label: "CA attendu aujourd'hui", path: 'today.expected_revenue', format: 'money', accent: '#2F6BFF' },
+      { label: 'CA du mois', path: 'month.revenue', format: 'money', accent: '#22C55E' },
+      { label: 'Clients actifs', path: 'catalogue.active_clients', format: 'number', accent: '#00C2A8' },
+    ],
+    lists: [
+      {
+        title: 'Agenda',
+        load: () => V.fetchSalonAppointments(),
+        columns: [
+          { key: 'starts_at', role: 'title' },
+          { key: 'status', role: 'badge' },
+          { key: 'price', role: 'amount' },
+        ],
+        emptyMessage: 'Aucun rendez-vous a venir.',
+      },
+      {
+        title: 'Prestations',
+        load: V.fetchSalonServices,
+        columns: [
+          { key: 'name', role: 'title' },
+          { key: 'duration_minutes', role: 'meta' },
+          { key: 'price', role: 'amount' },
+        ],
+        emptyMessage: 'Aucune prestation au catalogue.',
+      },
+      {
+        title: 'Equipe',
+        load: V.fetchSalonStaff,
+        columns: [
+          { key: 'display_name', role: 'title' },
+          { key: 'role', role: 'badge' },
+        ],
+        emptyMessage: 'Aucun collaborateur enregistre.',
+      },
+      {
+        title: 'Clients',
+        load: V.fetchSalonClients,
+        columns: [
+          { key: 'full_name', role: 'title' },
+          { key: 'phone', role: 'meta' },
+          { key: 'status', role: 'badge' },
+        ],
+        emptyMessage: 'Aucun client enregistre.',
+      },
+    ],
+    note: 'Le salon doit avoir la solution SalonManager active ; sinon le serveur repond 403 et l\u2019ecran l\u2019indique.',
+  },
+
   // ── FLOTTE ───────────────────────────────────────────────────────────────
   fleet: {
     subtitle: 'Vehicules, positions et itineraires',

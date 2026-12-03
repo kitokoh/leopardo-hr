@@ -1846,6 +1846,8 @@
             <file>tests/Feature/WebhookThrottleIsolationTest.php</file>
         </testsuite>
         <testsuite name="FeatureRest">
+            <!-- SALON-001 (#10140) — verticale salon de coiffure. -->
+            <file>tests/Feature/Salon/SalonManagerTest.php</file>
             <file>tests/Feature/AI/AICostRatesConfigTest.php</file>
             <file>tests/Feature/AI/AiToolsManifestCommandTest.php</file>
             <file>tests/Feature/AI/PurgeAiAuditLogsTest.php</file>

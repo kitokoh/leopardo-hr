@@ -132,6 +132,8 @@ jobs:
           - Queue
           - Restaurant
           - Retail
+          # SALON-001 (#10140) — shard de la verticale salon de coiffure.
+          - Salon
           - SearchIntelligence
           - Security
           - Seed

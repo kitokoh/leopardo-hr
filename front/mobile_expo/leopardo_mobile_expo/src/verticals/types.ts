@@ -23,7 +23,9 @@ export type BusinessVertical =
   | 'trade'
   | 'hospitality'
   // BC-42 PRODUCTION (#10058) — verticale fabrication sur commande.
-  | 'production';
+  | 'production'
+  // SALON-001 (#10139) — salon de coiffure / institut de beaute.
+  | 'salon';
 
 /**
  * Groupes VISUELS de la navigation (miroir de `ClientModuleGroup`).
@@ -89,7 +91,9 @@ export type ClientModuleKey =
   | 'trade'
   | 'hospitality'
   | 'pharmacy'
-  | 'production';
+  | 'production'
+  // SALON-001 (#10139) — verticale salon de coiffure / institut de beaute.
+  | 'salon';
 
 /** Entree du catalogue de modules (miroir de `ClientModule`). */
 export type ClientModule = {

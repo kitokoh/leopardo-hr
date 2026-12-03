@@ -702,3 +702,138 @@ export async function fetchMyVehicles(): Promise<FleetVehicle[]> {
   const { data } = await api.get('/me/vehicles');
   return unwrapList<FleetVehicle>(data);
 }
+
+// ─────────────────────────────────────────────────────────────────────────────
+// SALON DE COIFFURE / INSTITUT DE BEAUTE (salonmanager) — SALON-001
+// ─────────────────────────────────────────────────────────────────────────────
+//
+// Prefixe reel : `/salon-manager/*` (api/routes/modules/salon_manager.php).
+// Toutes les routes sont tenant-scoped et derriere le feature flag
+// `salonmanager` (fail-closed) : solution inactive -> 403
+// SALON_SOLUTION_INACTIVE, remonte tel quel par `extractErrorMessage`.
+//
+// Les types sont recopies du contrat serveur (`SalonAppointmentController::
+// payload`, `SalonDashboardController::index`, `front/web/src/lib/salon-api.ts`)
+// — aucun champ n'est invente.
+
+export type SalonAppointmentStatus =
+  | 'requested'
+  | 'confirmed'
+  | 'checked_in'
+  | 'completed'
+  | 'cancelled'
+  | 'no_show';
+
+export type SalonAppointment = {
+  id: number;
+  client_id: number;
+  staff_id: number;
+  service_id: number;
+  starts_at: string;
+  ends_at: string;
+  status: SalonAppointmentStatus;
+  source: 'staff' | 'online';
+  price: number | string;
+  currency: string;
+  notes?: string | null;
+  cancellation_reason?: string | null;
+  allowed_transitions: SalonAppointmentStatus[];
+};
+
+export type SalonService = {
+  id: number;
+  code: string;
+  name: string;
+  category: 'hair' | 'beauty' | 'care' | 'other';
+  duration_minutes: number;
+  buffer_minutes: number;
+  blocked_minutes: number;
+  price: number | string;
+  currency: string;
+  description?: string | null;
+  active: boolean;
+};
+
+export type SalonStaff = {
+  id: number;
+  employee_id?: number | null;
+  display_name: string;
+  role: 'manager' | 'stylist' | 'esthetician' | 'assistant';
+  color?: string | null;
+  phone?: string | null;
+  active: boolean;
+};
+
+export type SalonClient = {
+  id: number;
+  reference: string;
+  full_name: string;
+  phone?: string | null;
+  email?: string | null;
+  birth_date?: string | null;
+  notes?: string | null;
+  preferred_staff_id?: number | null;
+  status: 'active' | 'archived';
+};
+
+export type SalonDashboard = {
+  today: {
+    date: string;
+    appointments: number;
+    expected_revenue: number;
+    by_status: Record<string, number>;
+  };
+  month: {
+    from: string;
+    completed_appointments: number;
+    revenue: number;
+    no_show: number;
+    revenue_by_service: { service_id: number; count: number; revenue: number }[];
+    revenue_by_staff: { staff_id: number; count: number; revenue: number }[];
+  };
+  catalogue: {
+    active_services: number;
+    active_staff: number;
+    active_clients: number;
+  };
+};
+
+/** GET /salon-manager/dashboard — chiffres du jour et du mois. */
+export async function fetchSalonDashboard(): Promise<SalonDashboard> {
+  const { data } = await api.get('/salon-manager/dashboard');
+  return unwrap<SalonDashboard>(data);
+}
+
+/**
+ * GET /salon-manager/appointments — agenda.
+ * `date` (YYYY-MM-DD) filtre sur la journee ; sans filtre, l'API renvoie les
+ * rendez-vous a venir dans l'ordre chronologique.
+ */
+export async function fetchSalonAppointments(params?: {
+  date?: string;
+  status?: SalonAppointmentStatus;
+  staff_id?: number;
+}): Promise<SalonAppointment[]> {
+  const { data } = await api.get('/salon-manager/appointments', {
+    params: { per_page: 50, ...params },
+  });
+  return unwrapList<SalonAppointment>(data);
+}
+
+/** GET /salon-manager/services — prestations et tarifs. */
+export async function fetchSalonServices(): Promise<SalonService[]> {
+  const { data } = await api.get('/salon-manager/services', { params: { per_page: 50 } });
+  return unwrapList<SalonService>(data);
+}
+
+/** GET /salon-manager/staff — equipe du salon. */
+export async function fetchSalonStaff(): Promise<SalonStaff[]> {
+  const { data } = await api.get('/salon-manager/staff', { params: { per_page: 50 } });
+  return unwrapList<SalonStaff>(data);
+}
+
+/** GET /salon-manager/clients — registre clients. */
+export async function fetchSalonClients(): Promise<SalonClient[]> {
+  const { data } = await api.get('/salon-manager/clients', { params: { per_page: 50 } });
+  return unwrapList<SalonClient>(data);
+}

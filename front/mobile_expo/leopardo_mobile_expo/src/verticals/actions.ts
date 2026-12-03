@@ -1040,6 +1040,199 @@ export const MODULE_WRITES: Partial<Record<ClientModuleKey, ModuleWriteSpec>> = 
   // ═══════════════════════════════════════════════════════════════════════════
   // COMMERCE INTERNATIONAL
   // ═══════════════════════════════════════════════════════════════════════════
+  // ══════════════════════════════════════════════════════════════════════════
+  // SALON DE COIFFURE (salonmanager) — SALON-001 (#10139)
+  // ══════════════════════════════════════════════════════════════════════════
+  salon: {
+    actions: [
+      {
+        key: 'create_appointment',
+        label: 'Nouveau rendez-vous',
+        description: 'Reserve un creneau pour un client existant.',
+        fields: [
+          {
+            key: 'client_id',
+            label: 'Client',
+            type: 'select',
+            required: true,
+            loadOptions: async () =>
+              toOptions(await W.fetchSalonClients(), (client) =>
+                [client.full_name, client.phone].filter(Boolean).join(' · ') || `#${client.id}`,
+              ),
+          },
+          {
+            key: 'service_id',
+            label: 'Prestation',
+            type: 'select',
+            required: true,
+            loadOptions: async () =>
+              toOptions(await W.fetchSalonServices(), (service) =>
+                [service.name, `${service.duration_minutes} min`].filter(Boolean).join(' · '),
+              ),
+          },
+          {
+            key: 'staff_id',
+            label: 'Collaborateur',
+            type: 'select',
+            required: true,
+            loadOptions: async () =>
+              toOptions(await W.fetchSalonStaff(), (staff) => staff.display_name || `#${staff.id}`),
+          },
+          {
+            key: 'starts_at',
+            label: 'Debut (AAAA-MM-JJ HH:MM)',
+            type: 'text',
+            required: true,
+            placeholder: '2026-12-05 14:30',
+            help: 'Le creneau doit tomber dans les horaires d ouverture du salon.',
+          },
+          { key: 'notes', label: 'Note', type: 'multiline' },
+        ],
+        build: (values) =>
+          clean({
+            client_id: num(values, 'client_id'),
+            service_id: num(values, 'service_id'),
+            staff_id: num(values, 'staff_id'),
+            starts_at: text(values, 'starts_at'),
+            notes: text(values, 'notes'),
+          }),
+        submit: (payload) =>
+          W.createSalonAppointment(payload as unknown as Parameters<typeof W.createSalonAppointment>[0]),
+        successMessage: 'Rendez-vous cree.',
+      },
+      {
+        key: 'create_client',
+        label: 'Nouveau client',
+        description: 'Enregistre une fiche client (telephone ou email requis).',
+        fields: [
+          { key: 'full_name', label: 'Nom complet', type: 'text', required: true },
+          { key: 'phone', label: 'Telephone', type: 'text', placeholder: '+213...' },
+          { key: 'email', label: 'Email', type: 'text' },
+          { key: 'notes', label: 'Note', type: 'multiline' },
+        ],
+        build: (values) =>
+          clean({
+            full_name: text(values, 'full_name'),
+            phone: text(values, 'phone'),
+            email: text(values, 'email'),
+            notes: text(values, 'notes'),
+          }),
+        submit: (payload) =>
+          W.createSalonClient(payload as unknown as Parameters<typeof W.createSalonClient>[0]),
+        successMessage: 'Client enregistre.',
+      },
+      {
+        key: 'create_service',
+        label: 'Nouvelle prestation',
+        description: 'Ajoute une prestation et son tarif au catalogue.',
+        fields: [
+          { key: 'code', label: 'Code', type: 'text', required: true, placeholder: 'COUPE-FEMME' },
+          { key: 'name', label: 'Nom', type: 'text', required: true, placeholder: 'Coupe femme' },
+          {
+            key: 'category',
+            label: 'Categorie',
+            type: 'select',
+            required: true,
+            defaultValue: 'hair',
+            options: [
+              { value: 'hair', label: 'Coiffure' },
+              { value: 'beauty', label: 'Beaute' },
+              { value: 'care', label: 'Soin' },
+              { value: 'other', label: 'Autre' },
+            ],
+          },
+          { key: 'duration_minutes', label: 'Duree (minutes)', type: 'number', required: true, defaultValue: '30' },
+          { key: 'buffer_minutes', label: 'Battement (minutes)', type: 'number', defaultValue: '0' },
+          { key: 'price', label: 'Tarif', type: 'number', required: true },
+        ],
+        build: (values) =>
+          clean({
+            code: text(values, 'code'),
+            name: text(values, 'name'),
+            category: text(values, 'category') ?? 'hair',
+            duration_minutes: num(values, 'duration_minutes') ?? 30,
+            buffer_minutes: num(values, 'buffer_minutes'),
+            price: num(values, 'price'),
+          }),
+        submit: (payload) =>
+          W.createSalonService(payload as unknown as Parameters<typeof W.createSalonService>[0]),
+        successMessage: 'Prestation ajoutee.',
+      },
+      {
+        key: 'create_staff',
+        label: 'Nouveau collaborateur',
+        description: 'Ajoute un membre de l equipe du salon.',
+        fields: [
+          { key: 'display_name', label: 'Nom affiche', type: 'text', required: true },
+          {
+            key: 'role',
+            label: 'Role',
+            type: 'select',
+            required: true,
+            defaultValue: 'stylist',
+            options: [
+              { value: 'manager', label: 'Direction' },
+              { value: 'stylist', label: 'Coiffeur / coiffeuse' },
+              { value: 'esthetician', label: 'Estheticien(ne)' },
+              { value: 'assistant', label: 'Accueil / assistant' },
+            ],
+          },
+          { key: 'phone', label: 'Telephone', type: 'text' },
+        ],
+        build: (values) =>
+          clean({
+            display_name: text(values, 'display_name'),
+            role: text(values, 'role') ?? 'stylist',
+            phone: text(values, 'phone'),
+          }),
+        submit: (payload) =>
+          W.createSalonStaff(payload as unknown as Parameters<typeof W.createSalonStaff>[0]),
+        successMessage: 'Collaborateur ajoute.',
+      },
+    ],
+    rowActions: [
+      {
+        key: 'transition_appointment',
+        label: 'Faire avancer un rendez-vous',
+        description: 'Confirmer, pointer l arrivee, terminer ou annuler.',
+        loadTargets: async () =>
+          (await W.fetchSalonAppointments()).map((appointment) => ({
+            id: appointment.id,
+            label: new Date(appointment.starts_at).toLocaleString(),
+            meta: appointment.status,
+          })),
+        fields: [
+          {
+            key: 'status',
+            label: 'Nouveau statut',
+            type: 'select',
+            required: true,
+            options: [
+              { value: 'confirmed', label: 'Confirme' },
+              { value: 'checked_in', label: 'Arrive' },
+              { value: 'completed', label: 'Termine' },
+              { value: 'cancelled', label: 'Annule' },
+              { value: 'no_show', label: 'Absent (no-show)' },
+            ],
+          },
+          { key: 'cancellation_reason', label: 'Motif (si annulation)', type: 'text' },
+        ],
+        build: (_targetId, values) =>
+          clean({
+            status: text(values, 'status'),
+            cancellation_reason: text(values, 'cancellation_reason'),
+          }),
+        submit: (targetId, payload) =>
+          W.transitionSalonAppointment(
+            targetId,
+            String(payload.status ?? ''),
+            payload.cancellation_reason ? String(payload.cancellation_reason) : undefined,
+          ),
+        successMessage: 'Rendez-vous mis a jour.',
+      },
+    ],
+  },
+
   trade: {
     actions: [
       {

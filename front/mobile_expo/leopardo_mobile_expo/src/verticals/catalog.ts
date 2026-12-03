@@ -536,6 +536,24 @@ export const CLIENT_MODULES: ClientModule[] = [
     scope: 'business',
     vertical: 'production',
   },
+  // SALON-001 (#10139) — salon de coiffure / institut de beaute. `employee`
+  // figure dans `allowedRoles` : un collaborateur (styliste) consulte SON
+  // agenda ; le perimetre fin est applique par les Policies serveur
+  // (SalonAppointmentPolicy) et le flag tenant `salonmanager` reste la
+  // seconde barriere.
+  {
+    key: 'salon',
+    href: '/salon',
+    label: 'Salon de coiffure',
+    group: 'general',
+    icon: 'scissors',
+    capabilityKeys: ['salonmanager', 'can_view_salon', 'can_manage_salon'],
+    featureKeys: ['salonmanager'],
+    allowedRoles: ['super_admin', 'admin', 'manager', 'employee'],
+    upgradeLabel: 'SalonManager — prestations, equipe, agenda, clients',
+    scope: 'business',
+    vertical: 'salon',
+  },
 ];
 
 /**
@@ -616,6 +634,14 @@ export const VERTICALS: VerticalDescriptor[] = [
     icon: 'taxi',
     accent: '#F59E0B',
     moduleKeys: ['vtc'],
+  },
+  {
+    key: 'salon',
+    title: 'Salon de coiffure',
+    description: 'Prestations, equipe, agenda et clients du salon.',
+    icon: 'scissors',
+    accent: '#EC4899',
+    moduleKeys: ['salon'],
   },
   {
     key: 'fuel',
@@ -731,6 +757,11 @@ export const MANAGER_MODULE_ROLES: Partial<Record<ClientModuleKey, 'any' | strin
   // entree, le refus par defaut (#7762) aurait cache la verticale au
   // responsable d'atelier qui l'exploite au quotidien.
   production: 'any',
+  // SALON-001 (#10139) — `module.salonmanager` + Policies du salon : un
+  // collaborateur n'est pas un manager, mais il doit voir son agenda. Sans
+  // cette entree, le refus par defaut (#7762) aurait cache la verticale au
+  // responsable de salon qui l'exploite au quotidien.
+  salon: 'any',
   fundraising: ['principal', 'rh'],
 };
 
@@ -769,6 +800,12 @@ export const MODULE_ROUTE_ALIASES: Record<string, ClientModuleKey> = {
   '/edu-manager/assessments': 'edu_manager',
   '/edu-manager/report-cards': 'edu_manager',
   '/edu-manager/teacher': 'edu_manager',
+  '/salon/appointments': 'salon',
+  '/salon/clients': 'salon',
+  '/salon/services': 'salon',
+  '/salon/staff': 'salon',
+  '/salon/hours': 'salon',
+  '/salon/publication': 'salon',
 };
 
 /** Retrouve un module par sa cle. */

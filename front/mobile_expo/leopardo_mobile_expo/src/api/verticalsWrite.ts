@@ -1095,3 +1095,76 @@ export async function fetchPharmacyBatches(): Promise<PharmacyBatch[]> {
 
   return batches;
 }
+
+// ─────────────────────────────────────────────────────────────────────────────
+// SALON DE COIFFURE / INSTITUT DE BEAUTE (salonmanager) — SALON-001
+// ─────────────────────────────────────────────────────────────────────────────
+//
+// Payloads recopies des FormRequests du module :
+//   StoreSalonClientRequest, StoreSalonServiceRequest, StoreSalonStaffRequest,
+//   StoreSalonAppointmentRequest, TransitionSalonAppointmentRequest.
+// Aucun champ invente ; les champs optionnels vides sont retires par `compact`.
+
+/** POST /salon-manager/appointments/{id}/status — transition de la machine a etats. */
+export async function transitionSalonAppointment(
+  appointmentId: number,
+  status: string,
+  cancellationReason?: string,
+): Promise<unknown> {
+  const { data } = await api.patch(`/salon-manager/appointments/${appointmentId}/status`, compact({
+    status,
+    cancellation_reason: cancellationReason,
+  }));
+  return unwrap(data);
+}
+
+/** POST /salon-manager/appointments — `StoreSalonAppointmentRequest`. */
+export async function createSalonAppointment(payload: {
+  client_id: number;
+  staff_id: number;
+  service_id: number;
+  starts_at: string;
+  notes?: string;
+}): Promise<unknown> {
+  const { data } = await api.post('/salon-manager/appointments', compact(payload));
+  return unwrap(data);
+}
+
+/** POST /salon-manager/clients — `StoreSalonClientRequest` (tel OU email requis). */
+export async function createSalonClient(payload: {
+  full_name: string;
+  phone?: string;
+  email?: string;
+  birth_date?: string;
+  notes?: string;
+  preferred_staff_id?: number;
+}): Promise<unknown> {
+  const { data } = await api.post('/salon-manager/clients', compact(payload));
+  return unwrap(data);
+}
+
+/** POST /salon-manager/services — `StoreSalonServiceRequest`. */
+export async function createSalonService(payload: {
+  code: string;
+  name: string;
+  category: 'hair' | 'beauty' | 'care' | 'other';
+  duration_minutes: number;
+  buffer_minutes?: number;
+  price: number;
+  currency?: string;
+  description?: string;
+}): Promise<unknown> {
+  const { data } = await api.post('/salon-manager/services', compact(payload));
+  return unwrap(data);
+}
+
+/** POST /salon-manager/staff — `StoreSalonStaffRequest`. */
+export async function createSalonStaff(payload: {
+  display_name: string;
+  role: 'manager' | 'stylist' | 'esthetician' | 'assistant';
+  color?: string;
+  phone?: string;
+}): Promise<unknown> {
+  const { data } = await api.post('/salon-manager/staff', compact(payload));
+  return unwrap(data);
+}
