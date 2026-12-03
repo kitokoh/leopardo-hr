@@ -5957,6 +5957,136 @@ trait CreatesMvpSchema
             });
         }
 
+        // SALON-001 (#10125) — miroir de la migration tenant
+        // 2026_12_01_000100_9981_create_salon_manager_tables. La garde #5443
+        // (check-mvp-schema-parity.sh) exige que toute migration tenant récente
+        // soit reflétée ici : sans ces tables, les tests passant par
+        // CreatesMvpSchema explosent en 42P01 (régression #5418).
+        if (! Schema::hasTable($this->moduleTable('salon_services'))) {
+            Schema::create($this->moduleTable('salon_services'), function (Blueprint $table): void {
+                $table->id();
+                $table->uuid('company_id');
+                $table->string('code', 40);
+                $table->string('name', 191);
+                $table->string('category', 20)->default('hair');
+                $table->unsignedSmallInteger('duration_minutes')->default(30);
+                $table->unsignedSmallInteger('buffer_minutes')->default(0);
+                $table->decimal('price', 12, 2)->default(0);
+                $table->string('currency', 3)->default('EUR');
+                $table->text('description')->nullable();
+                $table->boolean('active')->default(true);
+                $table->timestamps();
+
+                $table->unique(['id', 'company_id'], 'salon_services_id_company_unique');
+                $table->unique(['company_id', 'code'], 'salon_services_company_code_unique');
+                $table->index(['company_id', 'active'], 'salon_services_company_active_idx');
+            });
+        }
+
+        if (! Schema::hasTable($this->moduleTable('salon_staff'))) {
+            Schema::create($this->moduleTable('salon_staff'), function (Blueprint $table): void {
+                $table->id();
+                $table->uuid('company_id');
+                $table->unsignedBigInteger('employee_id')->nullable();
+                $table->string('display_name', 191);
+                $table->string('role', 20)->default('stylist');
+                $table->string('color', 9)->nullable();
+                $table->string('phone', 50)->nullable();
+                $table->boolean('active')->default(true);
+                $table->timestamps();
+
+                $table->unique(['id', 'company_id'], 'salon_staff_id_company_unique');
+                $table->index(['company_id', 'active'], 'salon_staff_company_active_idx');
+                $table->index(['company_id', 'employee_id'], 'salon_staff_company_employee_idx');
+            });
+        }
+
+        if (! Schema::hasTable($this->moduleTable('salon_clients'))) {
+            Schema::create($this->moduleTable('salon_clients'), function (Blueprint $table): void {
+                $table->id();
+                $table->uuid('company_id');
+                $table->string('reference', 30);
+                $table->string('full_name', 191);
+                $table->text('phone_encrypted')->nullable();
+                $table->text('email_encrypted')->nullable();
+                $table->text('birth_date_encrypted')->nullable();
+                $table->text('notes_encrypted')->nullable();
+                $table->string('contact_hash', 64)->nullable();
+                $table->unsignedBigInteger('preferred_staff_id')->nullable();
+                $table->string('status', 20)->default('active');
+                $table->timestamps();
+
+                $table->unique(['id', 'company_id'], 'salon_clients_id_company_unique');
+                $table->unique(['company_id', 'reference'], 'salon_clients_company_reference_unique');
+                $table->index(['company_id', 'contact_hash'], 'salon_clients_company_contact_idx');
+                $table->index(['company_id', 'status'], 'salon_clients_company_status_idx');
+            });
+        }
+
+        if (! Schema::hasTable($this->moduleTable('salon_opening_hours'))) {
+            Schema::create($this->moduleTable('salon_opening_hours'), function (Blueprint $table): void {
+                $table->id();
+                $table->uuid('company_id');
+                $table->unsignedTinyInteger('weekday');
+                $table->time('opens_at')->nullable();
+                $table->time('closes_at')->nullable();
+                $table->boolean('is_closed')->default(false);
+                $table->unsignedBigInteger('staff_id')->nullable();
+                $table->timestamps();
+
+                $table->unique(['id', 'company_id'], 'salon_opening_hours_id_company_unique');
+                $table->index(['company_id', 'weekday'], 'salon_opening_hours_company_weekday_idx');
+                $table->index(['company_id', 'staff_id'], 'salon_opening_hours_company_staff_idx');
+            });
+        }
+
+        if (! Schema::hasTable($this->moduleTable('salon_appointments'))) {
+            Schema::create($this->moduleTable('salon_appointments'), function (Blueprint $table): void {
+                $table->id();
+                $table->uuid('company_id');
+                $table->unsignedBigInteger('client_id');
+                $table->unsignedBigInteger('staff_id');
+                $table->unsignedBigInteger('service_id');
+                $table->timestampTz('starts_at');
+                $table->timestampTz('ends_at');
+                $table->string('status', 20)->default('requested');
+                $table->string('source', 20)->default('staff');
+                $table->decimal('price', 12, 2)->default(0);
+                $table->string('currency', 3)->default('EUR');
+                $table->text('notes')->nullable();
+                $table->string('cancellation_reason', 255)->nullable();
+                $table->timestamps();
+
+                $table->unique(['id', 'company_id'], 'salon_appointments_id_company_unique');
+                $table->index(['company_id', 'staff_id', 'starts_at'], 'salon_appointments_company_staff_starts_idx');
+                $table->index(['company_id', 'client_id'], 'salon_appointments_company_client_idx');
+                $table->index(['company_id', 'status'], 'salon_appointments_company_status_idx');
+                $table->index(['company_id', 'starts_at'], 'salon_appointments_company_starts_idx');
+            });
+        }
+
+        if (! Schema::hasTable($this->moduleTable('salon_public_profiles'))) {
+            Schema::create($this->moduleTable('salon_public_profiles'), function (Blueprint $table): void {
+                $table->id();
+                $table->uuid('company_id');
+                $table->boolean('enabled')->default(false);
+                $table->string('public_slug', 120)->nullable();
+                $table->string('public_name', 191)->nullable();
+                $table->string('public_city', 120)->nullable();
+                $table->string('public_address', 255)->nullable();
+                $table->string('public_phone', 50)->nullable();
+                $table->text('public_description')->nullable();
+                $table->boolean('booking_enabled')->default(false);
+                $table->unsignedSmallInteger('lead_time_minutes')->default(60);
+                $table->unsignedSmallInteger('max_days_ahead')->default(30);
+                $table->timestamps();
+
+                $table->unique(['id', 'company_id'], 'salon_public_profiles_id_company_unique');
+                $table->unique(['company_id'], 'salon_public_profiles_company_unique');
+                $table->unique(['public_slug'], 'salon_public_profiles_slug_unique');
+            });
+        }
+
     }
 
     private function createVerticalParityTables(): void
