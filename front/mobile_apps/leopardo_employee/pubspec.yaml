@@ -38,8 +38,8 @@ dependencies:
   firebase_messaging: ^17.1.0
   # Aligne sur leopardo_core (^23.0.0) : des contraintes divergentes sur
   # une dependance path commune cassent la resolution de TOUTES les apps.
-  flutter_local_notifications: ^23.0.0
-  sentry_flutter: ^10.6.0
+  flutter_local_notifications: ^23.0.4
+  sentry_flutter: ^10.7.0
   leopardo_core:
     path: ../leopardo_core
 
