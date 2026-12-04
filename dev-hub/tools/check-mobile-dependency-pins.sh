@@ -14,9 +14,14 @@
 #     `connect()`, donc ce n'est pas un bump de dependance mais une decision
 #     proprietaire (#9432).
 #
+# La table PINS ci-dessous est la SEULE source : elle porte la valeur attendue,
+# la liste des apps autorisees a declarer, et les locks a verifier. Tenir ces
+# trois listes separement faisait deriver la garde du depot (une app ajoutee a
+# une liste et oubliee dans l'autre laissait passer le bump) - lecon #8013/#8024.
+#
 # Cette garde fige les deux pins et refuse :
 #   1. une valeur differente de la reference documentee ;
-#   2. une NOUVELLE declaration directe dans une app hors liste explicite ;
+#   2. une NOUVELLE declaration directe dans une app hors table ;
 #   3. une declaration en double (dont `dependency_overrides`, qui
 #      contournerait le pin sans toucher la ligne `dependencies:`) ;
 #   4. un `pubspec.lock` desynchronise sur un pin EXACT (c'est l'etat ou
@@ -34,19 +39,20 @@
 # ============================================================================
 set -euo pipefail
 
-# Pins de reference : valeurs DECIDEES, pas des valeurs de fait.
-# - mobile_scanner 7.4.4 = dernier stable qui compile (docs/ci/SMOKE_MOBILE_SCANNER_750.md)
-# - flutter_blue_plus ^1.36.8 = derniere 1.x sous licence BSD-3 (#9432)
-EXPECTED_MOBILE_SCANNER="7.4.4"
-EXPECTED_FLUTTER_BLUE_PLUS="^1.36.8"
-
-# Apps autorisees a declarer ces dependances directement : liste EXPLICITE
-# (pas deduite du disque). Une app qui en ajoute une est une decision revue :
-# c'est elle qui compile le plugin Android.
-DIRECT_DECLARERS="leopardo_core leopardo_pos_retail"
-
-# Apps dont le `pubspec.lock` doit suivre le pin EXACT.
-LOCK_APPS="leopardo_core leopardo_pos_retail"
+# Table de reference : <app>:<pin>:<valeur attendue>.
+# Valeurs DECIDEES, pas des valeurs de fait :
+# - mobile_scanner 7.4.4 = dernier stable qui compile
+#   (docs/ci/SMOKE_MOBILE_SCANNER_750.md) ;
+# - flutter_blue_plus ^1.36.8 = derniere 1.x sous licence BSD-3 (#9432).
+# Les apps de cette table sont les SEULES autorisees a declarer ces pins
+# directement : une app qui en ajoute une est une decision revue (c'est elle qui
+# compile le plugin Android). Un pin sans '^' est EXACT : son `pubspec.lock` doit
+# le suivre.
+PINS="
+leopardo_core:mobile_scanner:7.4.4
+leopardo_core:flutter_blue_plus:^1.36.8
+leopardo_pos_retail:mobile_scanner:7.4.4
+"
 
 errors=0
 TMP_DIR=""
@@ -54,6 +60,11 @@ TMP_DIR=""
 fail() {
   echo "[mobile-dependency-pins] KO: $*" >&2
   errors=$((errors + 1))
+}
+
+# allowed_apps -> apps de la table, uniques (declarants autorises).
+allowed_apps() {
+  cut -d: -f1 <<< "${PINS}" | sed '/^$/d' | sort -u | tr '\n' ' '
 }
 
 # find_decl <fichier> <nom> -> valeur de la PREMIERE declaration du nom.
@@ -102,14 +113,13 @@ dependabot_core_block() {
 
 check_root() {
   local root="$1"
-  local file app pin expected value count lock version block pairs
-  local dependabot="${root}/.github/dependabot.yml"
+  local file app pin expected value count lock version block declarers
 
-  pairs="leopardo_core:mobile_scanner:${EXPECTED_MOBILE_SCANNER}
-leopardo_core:flutter_blue_plus:${EXPECTED_FLUTTER_BLUE_PLUS}
-leopardo_pos_retail:mobile_scanner:${EXPECTED_MOBILE_SCANNER}"
+  declarers="$(allowed_apps)"
+  dependabot="${root}/.github/dependabot.yml"
 
-  # 1 et 3 — valeur de reference et declaration unique.
+  # 1, 3 et 4 — valeur de reference, declaration unique, et lock du pin EXACT
+  # (un pin avec '^' est une plage : son lock suit la resolution, pas le pin).
   while IFS=: read -r app pin expected; do
     [[ -n "${app:-}" ]] || continue
     file="${root}/front/mobile_apps/${app}/pubspec.yaml"
@@ -129,7 +139,16 @@ leopardo_pos_retail:mobile_scanner:${EXPECTED_MOBILE_SCANNER}"
     if [[ "${count}" -gt 1 ]]; then
       fail "${app}/pubspec.yaml : ${pin} declare ${count} fois (dependency_overrides ?) : le pin est contourne"
     fi
-  done <<< "${pairs}"
+    if [[ "${expected}" != *"^"* ]]; then
+      lock="${root}/front/mobile_apps/${app}/pubspec.lock"
+      [[ -f "${lock}" ]] || continue
+      version="$(lock_version "${lock}" "${pin}")"
+      [[ -n "${version}" ]] || continue
+      if [[ "${version}" != "${expected}" ]]; then
+        fail "${app}/pubspec.lock : ${pin} ${version}, attendu ${expected} (le lock doit suivre le pin exact ; #10118 l'a laisse en 7.5.0)"
+      fi
+    fi
+  done <<< "${PINS}"
 
   # 2 — aucune NOUVELLE declaration directe dans les autres apps.
   for file in "${root}"/front/mobile_apps/*/pubspec.yaml; do
@@ -137,22 +156,11 @@ leopardo_pos_retail:mobile_scanner:${EXPECTED_MOBILE_SCANNER}"
     app="$(basename "$(dirname "${file}")")"
     for pin in mobile_scanner flutter_blue_plus; do
       grep -qE "^[[:space:]]+${pin}[[:space:]]*:" "${file}" || continue
-      case " ${DIRECT_DECLARERS} " in
+      case " ${declarers} " in
         *" ${app} "*) : ;;
-        *) fail "front/mobile_apps/${app}/pubspec.yaml declare ${pin} directement : l'ajouter a DIRECT_DECLARERS est une decision revue (le pin se decide dans leopardo_core)" ;;
+        *) fail "front/mobile_apps/${app}/pubspec.yaml declare ${pin} directement : l'ajouter a la table PINS est une decision revue (le pin se decide dans leopardo_core)" ;;
       esac
     done
-  done
-
-  # 4 — le lock suit le pin EXACT.
-  for app in ${LOCK_APPS}; do
-    lock="${root}/front/mobile_apps/${app}/pubspec.lock"
-    [[ -f "${lock}" ]] || continue
-    version="$(lock_version "${lock}" mobile_scanner)"
-    [[ -n "${version}" ]] || continue
-    if [[ "${version}" != "${EXPECTED_MOBILE_SCANNER}" ]]; then
-      fail "${app}/pubspec.lock : mobile_scanner ${version}, attendu ${EXPECTED_MOBILE_SCANNER} (le lock doit suivre le pin exact ; #10118 l'a laisse en 7.5.0)"
-    fi
   done
 
   # 5 — les regles `ignore` Dependabot sont la vraie prevention.
@@ -291,7 +299,7 @@ self_test() {
     "${case_dir}/front/mobile_apps/leopardo_pos_retail/pubspec.yaml"
   run_case "bump pos_retail mobile_scanner" 1 "leopardo_pos_retail/pubspec.yaml : mobile_scanner = 7.5.0, attendu 7.4.4" "${case_dir}"
 
-  # Rouge 3 : nouvelle declaration directe hors liste explicite.
+  # Rouge 3 : nouvelle declaration directe hors table.
   case_dir="${TMP_DIR}/new-declarer"
   cp -R "${TMP_DIR}/base" "${case_dir}"
   mkdir -p "${case_dir}/front/mobile_apps/leopardo_manager"
@@ -342,4 +350,4 @@ if [[ "${errors}" -gt 0 ]]; then
   exit 1
 fi
 
-echo "[mobile-dependency-pins] OK: pins volontaires respectes (${EXPECTED_MOBILE_SCANNER} / ${EXPECTED_FLUTTER_BLUE_PLUS})"
+echo "[mobile-dependency-pins] OK: pins volontaires respectes (table PINS : mobile_scanner, flutter_blue_plus)"
