@@ -27,7 +27,7 @@ import { usePanelDismiss } from '@/components/layout/panel-dismiss';
 // #7494 — la modale OnboardingWizard n'est plus le point d'entrée de la mise
 // en route : l'entretien (#7493) puis la carte « Prochaines étapes » du
 // dashboard la remplacent.
-import { SetupInterview, hasKnownVertical, shouldShowSetupInterview, type SetupInterviewCloseReason } from '@/modules/onboarding/components/SetupInterview';
+import { SetupInterview, hasKnownVertical, knownAudience, shouldShowSetupInterview, type SetupInterviewCloseReason } from '@/modules/onboarding/components/SetupInterview';
 // #8231 (BOS-043) — entree du parcours Lea : description libre -> resume
 // editable -> confirmation. Ne s'affiche QUE si l'interrupteur SERVEUR est
 // actif (`company.lea_enabled`, expose par /auth/me) : les deux routes
@@ -747,7 +747,7 @@ export default function DashboardLayout({
           />
         )}
         {showInterview && user && !welcomePending && (
-          <SetupInterview locale={locale} onClose={handleInterviewClose} sectorKnown={hasKnownVertical(user)} />
+          <SetupInterview locale={locale} onClose={handleInterviewClose} sectorKnown={hasKnownVertical(user)} audience={knownAudience(user)} />
         )}
         {/* #7866 — invite d'import du jeu de données de démonstration : après
             l’écran de bienvenue ET l’entretien de préparation (ni affiché, ni
