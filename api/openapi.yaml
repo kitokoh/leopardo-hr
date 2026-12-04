@@ -54751,6 +54751,107 @@ paths:
         '422':
           $ref: '#/components/responses/Error422'
 
+  /public/restaurants/{slug}/reservations/availability:
+    get:
+      operationId: api_get_public_restaurants_by_slug_reservations_availability
+      tags:
+      - Restaurant
+      summary: Creneaux de reservation disponibles d'un restaurant (sans auth)
+      description: >-
+        #10165 - creneaux libres d'une journee pour une branche PUBLIEE, sans
+        compte. Branche resolue par slug, 404 fail-closed (jamais 403 : pas de
+        fuite d'existence). Un creneau est `available` si les couverts deja
+        reserves sur la fenetre +/-2 h plus la demande ne depassent pas la
+        capacite des tables actives. Aucune donnee interne dans la reponse.
+      security: []
+      parameters:
+      - name: slug
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: '^[a-z0-9][a-z0-9-]{0,159}$'
+      - name: date
+        in: query
+        required: true
+        schema:
+          type: string
+          format: date
+      - name: covers
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 999
+          default: 2
+      responses:
+        '200':
+          description: Creneaux (time, reserved_at, available) pour la date demandee
+        '404':
+          $ref: '#/components/responses/Error404'
+        '422':
+          $ref: '#/components/responses/Error422'
+
+  /public/restaurants/{slug}/reservations:
+    post:
+      operationId: api_post_public_restaurants_by_slug_reservations
+      tags:
+      - Restaurant
+      summary: Reserver une table depuis la page publique (sans auth)
+      description: >-
+        #10165 - cree une reservation `pending` sans compte. Branche resolue par
+        slug (404 fail-closed). Reponse SANS PII : reference RSV-... uniquement
+        (jamais le contact, ni company_id/branch_id/ID interne). Idempotent par
+        `idempotency_key` (rejeu -> meme reservation, 200). Creneau complet sur
+        la fenetre +/-2 h -> 409. Throttle STRICT dedie
+        (restaurant-reservations-public) en plus du throttle du groupe.
+      security: []
+      parameters:
+      - name: slug
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: '^[a-z0-9][a-z0-9-]{0,159}$'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [contact_name, contact_phone, reserved_at, covers]
+              properties:
+                contact_name:
+                  type: string
+                  maxLength: 150
+                contact_phone:
+                  type: string
+                  maxLength: 40
+                reserved_at:
+                  type: string
+                  format: date-time
+                covers:
+                  type: integer
+                  minimum: 1
+                  maximum: 999
+                note:
+                  type: string
+                  maxLength: 500
+                idempotency_key:
+                  type: string
+                  maxLength: 64
+      responses:
+        '201':
+          description: Reservation creee (reference RSV-..., status=pending, covers)
+        '200':
+          description: Rejeu idempotent - meme reservation renvoyee (created=false)
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          description: Creneau complet
+        '422':
+          $ref: '#/components/responses/Error422'
+
   /public/trade/companies/{slug}:
     get:
       operationId: api_get_public_trade_company
@@ -60975,6 +61076,74 @@ paths:
           $ref: '#/components/responses/Error401'
         '403':
           $ref: '#/components/responses/Error403'
+
+  /restaurant/tips/summary:
+    get:
+      operationId: api_get_restaurant_tips_summary
+      tags: [RestaurantManager]
+      summary: Recapitulatif des pourboires par collaborateur (#10166)
+      description: |
+        Agregation SERVEUR des pourboires encaisses (`restaurant_order_payments.tip_minor`,
+        paiements confirmes) sur la periode, repartis par serveur ayant porte la commande
+        (`restaurant_orders.served_by_employee_id`). Renvoie le total, la part attribuee,
+        la part NON attribuee (commandes publiques/historiques sans serveur) et le detail
+        par employe (nom, nombre de commandes, total, moyenne). Permission
+        `restaurant.reports`. Isolation tenant explicite ; `branch_id` hors perimetre -> 403.
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: from
+        in: query
+        schema:
+          type: string
+          format: date
+      - name: to
+        in: query
+        schema:
+          type: string
+          format: date
+      - name: branch_id
+        in: query
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: Total, part attribuee/non attribuee et detail par employe
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '422':
+          $ref: '#/components/responses/Error422'
+
+  /restaurant/dashboard/briefing:
+    get:
+      operationId: api_get_restaurant_dashboard_briefing
+      tags: [RestaurantManager]
+      summary: Briefing du jour du responsable (#10167)
+      description: |
+        Agregat LECTURE SEULE en un appel : reservations du jour (total, en attente,
+        confirmees, installees, couverts attendus), commandes en cours (ouvertes, en
+        preparation, pretes), alertes de stock (nombre + 5 premieres), session de caisse
+        ouverte (oui/non, fonds, ouverture) et CA du jour. Permission `restaurant.reports`.
+        Une branche sans donnees renvoie une structure complete a zero (jamais 500).
+        `branch_id` hors perimetre -> 403.
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: branch_id
+        in: query
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: Les cinq blocs du briefing du jour
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '422':
+          $ref: '#/components/responses/Error422'
   /restaurant/reservations:
     get:
       operationId: api_get_restaurant_reservations

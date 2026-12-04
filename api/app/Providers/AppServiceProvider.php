@@ -648,6 +648,13 @@ class AppServiceProvider extends ServiceProvider
                 ->by('market-reviews-public:'.$request->ip());
         });
 
+        // #10165 — réservation de table en ligne publique : bucket STRICT
+        // dédié par IP (anti-spam), en plus du shop-public du groupe.
+        RateLimiter::for('restaurant-reservations-public', function (Request $request) {
+            return Limit::perMinute((int) config('security.rate_limits.restaurant_reservations_public_per_minute', 5))
+                ->by('restaurant-reservations-public:'.$request->ip());
+        });
+
         // PA2-API-005 — Session-based web login forms (employee login, super-admin
         // platform login) are not covered by the API 'auth-sensitive' limiter
         // above, which only guards the Sanctum token endpoints. Keyed by e-mail +

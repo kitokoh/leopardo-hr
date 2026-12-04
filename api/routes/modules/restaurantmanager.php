@@ -21,6 +21,7 @@ use App\Modules\RestaurantManager\Interfaces\Api\V1\Controllers\RestaurantBillCo
 use App\Modules\RestaurantManager\Interfaces\Api\V1\Controllers\RestaurantBranchController;
 use App\Modules\RestaurantManager\Interfaces\Api\V1\Controllers\RestaurantBranchPublicProfileController;
 use App\Modules\RestaurantManager\Interfaces\Api\V1\Controllers\RestaurantBranchStaffController;
+use App\Modules\RestaurantManager\Interfaces\Api\V1\Controllers\RestaurantBriefingController;
 use App\Modules\RestaurantManager\Interfaces\Api\V1\Controllers\RestaurantCancellationPolicyController;
 use App\Modules\RestaurantManager\Interfaces\Api\V1\Controllers\RestaurantCategoryController;
 use App\Modules\RestaurantManager\Interfaces\Api\V1\Controllers\RestaurantCogsController;
@@ -57,6 +58,7 @@ use App\Modules\RestaurantManager\Interfaces\Api\V1\Controllers\RestaurantPromot
 use App\Modules\RestaurantManager\Interfaces\Api\V1\Controllers\RestaurantPublicDirectoryController;
 use App\Modules\RestaurantManager\Interfaces\Api\V1\Controllers\RestaurantPublicMenuLinkController;
 use App\Modules\RestaurantManager\Interfaces\Api\V1\Controllers\RestaurantPublicOrderController;
+use App\Modules\RestaurantManager\Interfaces\Api\V1\Controllers\RestaurantPublicReservationController;
 use App\Modules\RestaurantManager\Interfaces\Api\V1\Controllers\RestaurantPublicReviewController;
 use App\Modules\RestaurantManager\Interfaces\Api\V1\Controllers\RestaurantPublicShopController;
 use App\Modules\RestaurantManager\Interfaces\Api\V1\Controllers\RestaurantPublicSlugOrderController;
@@ -76,6 +78,7 @@ use App\Modules\RestaurantManager\Interfaces\Api\V1\Controllers\RestaurantSyncCo
 use App\Modules\RestaurantManager\Interfaces\Api\V1\Controllers\RestaurantTableController;
 use App\Modules\RestaurantManager\Interfaces\Api\V1\Controllers\RestaurantTableSessionController;
 use App\Modules\RestaurantManager\Interfaces\Api\V1\Controllers\RestaurantTaxRateController;
+use App\Modules\RestaurantManager\Interfaces\Api\V1\Controllers\RestaurantTipReportController;
 use App\Modules\RestaurantManager\Interfaces\Api\V1\Controllers\RestaurantUnitController;
 use App\Modules\RestaurantManager\Interfaces\Api\V1\Controllers\RestaurantZoneController;
 use Illuminate\Support\Facades\Route;
@@ -351,6 +354,14 @@ Route::middleware(['throttle:api', 'auth:sanctum', 'token.refresh', 'tenant', 't
         Route::get('/reports/cogs', [RestaurantReportController::class, 'cogs']);
         Route::get('/reports/pos', [RestaurantReportController::class, 'pos']);
         Route::get('/reports/kpis', [RestaurantReportController::class, 'kpis']);
+
+        // #10166 — récapitulatif des pourboires par collaborateur (permission
+        // `restaurant.reports`, agrégation serveur, isolation tenant).
+        Route::get('/tips/summary', [RestaurantTipReportController::class, 'summary']);
+
+        // #10167 — briefing du jour : réservations, commandes en cours, stock,
+        // caisse et CA en un seul appel (permission `restaurant.reports`).
+        Route::get('/dashboard/briefing', [RestaurantBriefingController::class, 'show']);
         // REST-OS-8 (#8610) — vue consolidée groupe (lecture seule, périmètre
         // dérivé des assignations de ressources de l'acteur).
         Route::get('/reports/group', [RestaurantReportController::class, 'group']);
@@ -490,4 +501,17 @@ Route::middleware(['throttle:shop-public'])
             ->where('slug', '[a-z0-9][a-z0-9\-]{0,159}')
             ->middleware('throttle:restaurant-reviews-public')
             ->name('restaurant.public.slug.reviews.store');
+
+        // ── #10165 — Réservation de table en ligne (public, sans compte) ──────
+        // Le client voit les créneaux libres et réserve une table depuis la
+        // page publique. Branche résolue par slug (404 fail-closed) ; réponse
+        // sans PII (référence RSV-… uniquement). Throttle strict dédié sur
+        // l'écriture (anti-spam), en plus du shop-public du groupe.
+        Route::get('/{slug}/reservations/availability', [RestaurantPublicReservationController::class, 'availability'])
+            ->where('slug', '[a-z0-9][a-z0-9\-]{0,159}')
+            ->name('restaurant.public.slug.reservations.availability');
+        Route::post('/{slug}/reservations', [RestaurantPublicReservationController::class, 'store'])
+            ->where('slug', '[a-z0-9][a-z0-9\-]{0,159}')
+            ->middleware('throttle:restaurant-reservations-public')
+            ->name('restaurant.public.slug.reservations.store');
     });
