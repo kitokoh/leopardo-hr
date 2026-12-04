@@ -1,0 +1,189 @@
+import 'dart:async';
+
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:leopardo_core/core/providers/core_providers.dart';
+import 'package:leopardo_core/core/theme/app_spacing.dart';
+import 'package:leopardo_core/core/widgets/empty_state.dart';
+import 'package:leopardo_core/core/widgets/glass_tile.dart';
+import 'package:leopardo_core/core/widgets/shimmer_loading.dart';
+import 'package:leopardo_core/features/auth/data/auth_repository.dart';
+import 'package:leopardo_core/features/company_branding/providers/tenant_branding_provider.dart';
+import 'package:leopardo_core/models/employee.dart';
+import 'package:leopardo_core/models/mobile_experience.dart';
+import 'package:leopardo_employee/features/home/screens/home_screen.dart';
+
+/// Tests de l'écran d'accueil employé (#10212).
+///
+/// Ils verrouillent les trois états que l'écran ne distinguait pas : le
+/// chargement (squelette), le contenu, et le vide (EmptyState par section).
+///
+/// Le vrai [AuthNotifier] appelle `checkAuth()` au démarrage ; on surcharge
+/// donc [authRepositoryProvider] par un faux repository qui répond
+/// immédiatement, sans réseau ni plugin.
+void main() {
+  Widget app(_FakeAuthRepository repository, {double textScale = 1.0}) {
+    return ProviderScope(
+      overrides: [
+        tenantBrandingProvider.overrideWith((ref) async => null),
+        authRepositoryProvider.overrideWithValue(repository),
+      ],
+      child: MaterialApp(
+        theme: ThemeData.dark(useMaterial3: true),
+        home: MediaQuery(
+          data: MediaQueryData(textScaler: TextScaler.linear(textScale)),
+          child: const HomeScreen(),
+        ),
+      ),
+    );
+  }
+
+  testWidgets('affiche un squelette pendant le chargement initial',
+      (tester) async {
+    // Un repository qui ne répond jamais : l'écran reste en chargement.
+    await tester.pumpWidget(app(_FakeAuthRepository.pending()));
+    await tester.pump();
+
+    expect(find.byType(ShimmerLoading), findsWidgets);
+    expect(find.text('Actions rapides'), findsNothing);
+  });
+
+  testWidgets('affiche les actions rapides quand elles existent',
+      (tester) async {
+    await tester.pumpWidget(
+      app(
+        _FakeAuthRepository.employee(
+          _employeeWith(
+            const MobileExperience(
+              stage: 'regular',
+              modules: <MobileModule>[],
+              quickActions: <MobileQuickAction>[
+                MobileQuickAction(
+                  key: 'attendance',
+                  title: 'Pointer',
+                  description: 'Badger maintenant',
+                  domain: 'rh',
+                  icon: 'fingerprint',
+                  route: '/attendance',
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Actions rapides'), findsOneWidget);
+    expect(find.text('Pointer'), findsOneWidget);
+    expect(find.byType(GlassTile), findsWidgets);
+  });
+
+  testWidgets('affiche un EmptyState quand les actions rapides sont vides',
+      (tester) async {
+    await tester.pumpWidget(
+      app(
+        _FakeAuthRepository.employee(
+          _employeeWith(
+            const MobileExperience(
+              stage: 'regular',
+              modules: <MobileModule>[],
+              quickActions: <MobileQuickAction>[],
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // Deux sections vides (actions rapides + modules) : deux EmptyState.
+    expect(find.byType(EmptyState), findsNWidgets(2));
+    expect(find.text('Aucune action rapide pour le moment'), findsOneWidget);
+    expect(find.text('Aucun module ouvert'), findsOneWidget);
+  });
+
+  testWidgets('la grille ne déborde pas avec un texte agrandi',
+      (tester) async {
+    await tester.pumpWidget(
+      app(
+        _FakeAuthRepository.employee(
+          _employeeWith(
+            const MobileExperience(
+              stage: 'regular',
+              modules: <MobileModule>[],
+              quickActions: <MobileQuickAction>[
+                MobileQuickAction(
+                  key: 'attendance',
+                  title: 'Pointer mon arrivee',
+                  description: 'Badger maintenant',
+                  domain: 'rh',
+                  icon: 'fingerprint',
+                  route: '/attendance',
+                ),
+                MobileQuickAction(
+                  key: 'absences',
+                  title: 'Demander une absence',
+                  description: 'Poser un conge',
+                  domain: 'rh',
+                  icon: 'event_note',
+                  route: '/absences',
+                ),
+              ],
+            ),
+          ),
+        ),
+        textScale: 1.3,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+  });
+
+  test('AppSpacing.page laisse la place à la barre de navigation', () {
+    expect(AppSpacing.page.bottom, greaterThanOrEqualTo(24));
+  });
+}
+
+Employee _employeeWith(MobileExperience experience) {
+  return Employee(
+    id: 1,
+    firstName: 'Amina',
+    lastName: 'Benali',
+    email: 'amina@example.com',
+    status: 'active',
+    mobileExperience: experience,
+  );
+}
+
+/// Faux [AuthRepository] : répond `checkAuth()` sans réseau ni stockage.
+///
+/// On ne peut pas instancier le vrai repository (il touche `GoogleSignIn`,
+/// `SecureStorage` et `Dio`) ; on étend donc la classe et on remplace la seule
+/// méthode que le démarrage appelle.
+class _FakeAuthRepository implements AuthRepository {
+  _FakeAuthRepository._(this._employee, this._neverCompletes);
+
+  factory _FakeAuthRepository.employee(Employee employee) =>
+      _FakeAuthRepository._(employee, false);
+
+  factory _FakeAuthRepository.pending() => _FakeAuthRepository._(null, true);
+
+  final Employee? _employee;
+  final bool _neverCompletes;
+
+  @override
+  Future<Map<String, dynamic>?> checkAuth() async {
+    if (_neverCompletes) {
+      // Ne se termine jamais : l'écran reste dans son état de chargement.
+      return Completer<Map<String, dynamic>?>().future;
+    }
+    if (_employee == null) return null;
+    return {'employee': _employee};
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) =>
+      throw UnimplementedError('Non utilisé par ce test');
+}
