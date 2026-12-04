@@ -66,6 +66,7 @@ use App\Modules\RestaurantManager\Interfaces\Api\V1\Controllers\RestaurantPurcha
 use App\Modules\RestaurantManager\Interfaces\Api\V1\Controllers\RestaurantReceivingController;
 use App\Modules\RestaurantManager\Interfaces\Api\V1\Controllers\RestaurantRefundController;
 use App\Modules\RestaurantManager\Interfaces\Api\V1\Controllers\RestaurantReportController;
+use App\Modules\RestaurantManager\Interfaces\Api\V1\Controllers\RestaurantBriefingController;
 use App\Modules\RestaurantManager\Interfaces\Api\V1\Controllers\RestaurantTipReportController;
 use App\Modules\RestaurantManager\Interfaces\Api\V1\Controllers\RestaurantReportExportController;
 use App\Modules\RestaurantManager\Interfaces\Api\V1\Controllers\RestaurantReservationAvailabilityController;
@@ -357,6 +358,10 @@ Route::middleware(['throttle:api', 'auth:sanctum', 'token.refresh', 'tenant', 't
         // #10166 — récapitulatif des pourboires par collaborateur (permission
         // `restaurant.reports`, agrégation serveur, isolation tenant).
         Route::get('/tips/summary', [RestaurantTipReportController::class, 'summary']);
+
+        // #10167 — briefing du jour : réservations, commandes en cours, stock,
+        // caisse et CA en un seul appel (permission `restaurant.reports`).
+        Route::get('/dashboard/briefing', [RestaurantBriefingController::class, 'show']);
         // REST-OS-8 (#8610) — vue consolidée groupe (lecture seule, périmètre
         // dérivé des assignations de ressources de l'acteur).
         Route::get('/reports/group', [RestaurantReportController::class, 'group']);

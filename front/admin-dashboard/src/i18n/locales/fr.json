@@ -5437,6 +5437,27 @@
       "empty": "Aucun pourboire sur cette période.",
       "loading": "Chargement...",
       "loadError": "Impossible de charger les pourboires."
+    },
+    "briefing": {
+      "title": "Briefing du jour",
+      "reservations": "Réservations du jour",
+      "pending": "en attente",
+      "covers": "couverts",
+      "orders": "Commandes en cours",
+      "inPrep": "en préparation",
+      "ready": "prêtes",
+      "stock": "Alertes de stock",
+      "stockAction": "à réapprovisionner",
+      "stockOk": "tout est au niveau",
+      "pos": "Caisse",
+      "posOpen": "Ouverte",
+      "posClosed": "Fermée",
+      "fund": "de fonds",
+      "posHint": "aucune session ouverte",
+      "revenue": "Chiffre d'affaires du jour",
+      "ordersCount": "commandes",
+      "loading": "Chargement...",
+      "loadError": "Briefing indisponible pour le moment."
     }
   },
   "edu": {
