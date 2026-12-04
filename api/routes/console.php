@@ -54,88 +54,120 @@ Artisan::command(
             }
         }
 
+        // #10134 — Serialise les executions concurrentes du runner. Deux
+        // deploiements (ou un deploy + un job) peuvent lancer les migrations
+        // tenant en parallele ; l'idempotence (`IF NOT EXISTS`) ne protege pas
+        // des collisions de `CREATE INDEX` / backfills / `ALTER` simultanes.
+        //
+        // Le lock est pris sur une connexion DEDIEE : le corps du runner fait
+        // `DB::purge()` + `DB::reconnect()`, ce qui detruirait un lock de
+        // session pris sur la connexion par defaut. `pg_advisory_lock` est
+        // relache dans le `finally`, puis la connexion est fermee.
+        $lockConnection = null;
         if (DB::getDriverName() === 'pgsql') {
-            DB::statement('CREATE SCHEMA IF NOT EXISTS public');
-            DB::statement('CREATE SCHEMA IF NOT EXISTS shared_tenants');
-
-            // La table migrations doit vivre dans public (pas shared_tenants).
-            config(['database.connections.pgsql.search_path' => 'public']);
-            DB::purge('pgsql');
-            DB::reconnect('pgsql');
-            DB::statement('SET search_path TO public');
+            $lockConnection = DB::build(config('database.connections.pgsql'));
+            $lockConnection->statement("SELECT pg_advisory_lock(hashtext('leopardo:migrate'))");
         }
 
-        $this->info('Migrations schema public...');
-        $publicCode = $this->call('migrate', [
-            '--path' => 'database/migrations/public',
-            '--force' => true,
-        ]);
-
-        if ($publicCode !== 0) {
-            $this->error('Echec des migrations public.');
-
-            return $publicCode;
-        }
-
-        if (DB::getDriverName() === 'pgsql') {
-            // Keep tenant migrations on the tenant schema only: some public
-            // tables have tenant-like names and can make Schema::hasTable()
-            // skip creating the real shared_tenants table.
-            config(['database.connections.pgsql.search_path' => 'shared_tenants']);
-            DB::purge('pgsql');
-            DB::reconnect('pgsql');
-            DB::statement('SET search_path TO shared_tenants');
-        }
-
-        $this->info('Migrations schema shared_tenants...');
-        $tenantCode = $this->call('migrate', [
-            '--path' => 'database/migrations/tenant',
-            '--force' => true,
-        ]);
-
-        if ($tenantCode !== 0) {
-            $this->error('Echec des migrations tenant.');
-
-            return $tenantCode;
-        }
-
-        if ($seed) {
-            $this->info('Seeders de base...');
+        try {
             if (DB::getDriverName() === 'pgsql') {
-                config(['database.connections.pgsql.search_path' => 'shared_tenants,public']);
+                DB::statement('CREATE SCHEMA IF NOT EXISTS public');
+                DB::statement('CREATE SCHEMA IF NOT EXISTS shared_tenants');
+
+                // La table migrations doit vivre dans public (pas shared_tenants).
+                config(['database.connections.pgsql.search_path' => 'public']);
                 DB::purge('pgsql');
                 DB::reconnect('pgsql');
-                DB::statement('SET search_path TO shared_tenants,public');
+                DB::statement('SET search_path TO public');
             }
 
-            $seedCode = $this->call('db:seed', [
-                '--class' => 'Database\\Seeders\\DatabaseSeeder',
+            $this->info('Migrations schema public...');
+            $publicCode = $this->call('migrate', [
+                '--path' => 'database/migrations/public',
                 '--force' => true,
             ]);
 
-            if ($seedCode !== 0) {
-                return $seedCode;
-            }
-        }
+            if ($publicCode !== 0) {
+                $this->error('Echec des migrations public.');
 
-        if ($demo) {
-            $this->info('Seed des donnees de demo...');
+                return $publicCode;
+            }
+
             if (DB::getDriverName() === 'pgsql') {
-                config(['database.connections.pgsql.search_path' => 'shared_tenants,public']);
+                // Keep tenant migrations on the tenant schema only: some public
+                // tables have tenant-like names and can make Schema::hasTable()
+                // skip creating the real shared_tenants table.
+                config(['database.connections.pgsql.search_path' => 'shared_tenants']);
                 DB::purge('pgsql');
                 DB::reconnect('pgsql');
-                DB::statement('SET search_path TO shared_tenants,public');
+                DB::statement('SET search_path TO shared_tenants');
             }
 
-            $this->call('db:seed', [
-                '--class' => 'Database\\Seeders\\DemoCompanySeeder',
+            $this->info('Migrations schema shared_tenants...');
+            $tenantCode = $this->call('migrate', [
+                '--path' => 'database/migrations/tenant',
                 '--force' => true,
             ]);
+
+            if ($tenantCode !== 0) {
+                $this->error('Echec des migrations tenant.');
+
+                return $tenantCode;
+            }
+
+            if ($seed) {
+                $this->info('Seeders de base...');
+                if (DB::getDriverName() === 'pgsql') {
+                    config(['database.connections.pgsql.search_path' => 'shared_tenants,public']);
+                    DB::purge('pgsql');
+                    DB::reconnect('pgsql');
+                    DB::statement('SET search_path TO shared_tenants,public');
+                }
+
+                $seedCode = $this->call('db:seed', [
+                    '--class' => 'Database\\Seeders\\DatabaseSeeder',
+                    '--force' => true,
+                ]);
+
+                if ($seedCode !== 0) {
+                    return $seedCode;
+                }
+            }
+
+            if ($demo) {
+                $this->info('Seed des donnees de demo...');
+                if (DB::getDriverName() === 'pgsql') {
+                    config(['database.connections.pgsql.search_path' => 'shared_tenants,public']);
+                    DB::purge('pgsql');
+                    DB::reconnect('pgsql');
+                    DB::statement('SET search_path TO shared_tenants,public');
+                }
+
+                $this->call('db:seed', [
+                    '--class' => 'Database\\Seeders\\DemoCompanySeeder',
+                    '--force' => true,
+                ]);
+            }
+
+            $this->info('Leopardo migrate : OK');
+
+            return 0;
+        } finally {
+            // #10134 — Relache le lock et ferme la connexion dediee, quel que
+            // soit le chemin de sortie (succes, echec public, echec tenant).
+            if ($lockConnection !== null) {
+                try {
+                    $lockConnection->statement("SELECT pg_advisory_unlock(hashtext('leopardo:migrate'))");
+                } finally {
+                    // `DB::build()` renvoie un `ConnectionInterface`, qui ne
+                    // declare pas `disconnect()` : on ne ferme que si la
+                    // connexion concrete l'expose (PHPStan strict, level 8).
+                    if ($lockConnection instanceof \Illuminate\Database\Connection) {
+                        $lockConnection->disconnect();
+                    }
+                }
+            }
         }
-
-        $this->info('Leopardo migrate : OK');
-
-        return 0;
     }
 )->purpose('Run both public and tenant migrations (and optionally seeders) in one shot.');
 

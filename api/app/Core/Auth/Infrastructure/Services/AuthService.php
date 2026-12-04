@@ -11,6 +11,7 @@ use App\Exceptions\AccountSuspendedException;
 use App\Exceptions\CompanyNotFoundException;
 use App\Exceptions\EmployeeNotActiveException;
 use App\Exceptions\InvalidCredentialsException;
+use App\Support\SchemaName;
 use App\Support\SearchPathGuard;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Carbon;
@@ -726,7 +727,7 @@ readonly class AuthService
 
     private function isSafeSchemaName(string $schema): bool
     {
-        return (bool) preg_match('/^[A-Za-z_][A-Za-z0-9_]*$/', $schema);
+        return SchemaName::isValid($schema);
     }
 
     /**

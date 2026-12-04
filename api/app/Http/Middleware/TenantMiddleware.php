@@ -5,6 +5,7 @@ namespace App\Http\Middleware;
 use App\Core\Auth\Domain\Models\Employee;
 use App\Core\Tenant\Domain\Models\Company;
 use App\Core\Tenant\TenantManager;
+use App\Support\SchemaName;
 use Closure;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -313,6 +314,6 @@ class TenantMiddleware
 
     private function isSafeSchemaName(string $schema): bool
     {
-        return (bool) preg_match('/^[A-Za-z_][A-Za-z0-9_]*$/', $schema);
+        return SchemaName::isValid($schema);
     }
 }

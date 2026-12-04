@@ -29,9 +29,23 @@ return new class extends Migration
         $schema = resolveTableSchema('export_history');
 
         if (Schema::getConnection()->getDriverName() === 'pgsql') {
+            // #10133 — `USING NULL` efface toutes les valeurs. L'hypothese
+            // « la table est vide » (l'historisation #2199 echouait) n'etait
+            // verifiee nulle part : on l'asssert avant l'ALTER.
+            $remaining = (int) (DB::selectOne("SELECT count(*) AS c FROM \"{$schema}\".\"export_history\"")?->c ?? 0);
+            if ($remaining > 0) {
+                throw new \RuntimeException(sprintf(
+                    'Migration 2026_08_18_000002 interrompue : %s.export_history contient %d ligne(s). '
+                    .'`ALTER COLUMN employee_id TYPE integer USING NULL` effacerait ces valeurs de '
+                    .'facon irreversible. Traiter les lignes restantes avant de relancer.',
+                    $schema,
+                    $remaining,
+                ));
+            }
+
             // `uuid::integer` n'est pas un cast valide en PostgreSQL (42846) —
-            // USING NULL : la table est vide (l'historisation #2199 échouait
-            // systématiquement), aucune donnée n'est perdue.
+            // USING NULL : la table est vide (assertion ci-dessus), aucune
+            // donnee n'est perdue.
             DB::statement(
                 "ALTER TABLE \"{$schema}\".\"export_history\" ALTER COLUMN employee_id TYPE integer USING NULL"
             );
