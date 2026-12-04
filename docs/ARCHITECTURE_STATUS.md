@@ -4,7 +4,7 @@
 > par `dev-hub/tools/generate-architecture-status.py` (issue #9801) : ne pas les éditer à la main,
 > la CI échoue si le fichier diverge du disque. Les sections 2 et 4 restent rédigées.
 >
-> Dernière régénération : voir `git log -- docs/ARCHITECTURE_STATUS.md` — 43 modules mesurés, 1550 fichiers de test.
+> Dernière régénération : voir `git log -- docs/ARCHITECTURE_STATUS.md` — 43 modules mesurés, 1551 fichiers de test.
 
 <!-- BEGIN GENERATED ARCHITECTURE STATUS S1 -->
 
@@ -102,7 +102,7 @@
 | Indicateur | Valeur |
 |---|---|
 | Modules DDD actifs | **43** |
-| Fichiers de test sur disque | 1550 |
+| Fichiers de test sur disque | 1551 |
 | Modules sans dossier de tests dedie | 5 (`Absence`, `FarmOs`, `HospitalityManager`, `RestaurantManager`, `TravelAgency`) |
 | Modules sans couche `Application` | 4 (`Absence`, `Connectors`, `Geo`, `Restaurant`) |
 

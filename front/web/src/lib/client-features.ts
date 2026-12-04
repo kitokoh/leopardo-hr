@@ -891,6 +891,13 @@ const MODULE_ROUTE_ALIASES: Record<string, ClientModuleKey> = {
   // #7810 — marketplace : page « Boutique en ligne » (même module retail).
   '/commerce/boutique': 'commerce',
   '/fuel': 'fuel',
+  // FUEL-MGR (#10168..#10172) — sous-routes de l'espace station-service
+  // (incidents, alertes, rapports). Sans ces entrées, `getModuleAccessForPath`
+  // retombait sur le préfixe `/fuel` : le gate fonctionnait, mais la carte de
+  // navigation ne savait pas rattacher ces pages au module `fuel`.
+  '/fuel/incidents': 'fuel',
+  '/fuel/alerts': 'fuel',
+  '/fuel/reports': 'fuel',
   '/edu-manager/campuses': 'edu_manager',
   '/edu-manager/academic-years': 'edu_manager',
   '/edu-manager/subjects': 'edu_manager',

@@ -12,11 +12,20 @@
  * `App\Modules\FuelStation`) était complète. Ce hub reprend le modèle du hub
  * restaurant (BC-25) : KPIs d'accueil + tuiles de navigation vers chaque
  * outil, chacune pointant vers une page réellement fonctionnelle.
+ *
+ * FUEL-MGR-01 (#10168) — le hub devient un **cockpit « journée
+ * d'exploitation »** : les trois compteurs d'origine (stations, shifts,
+ * incidents) ne disaient rien de ce qui demande une action aujourd'hui. On y
+ * ajoute le chiffre du jour, les caisses à approuver, les alertes ouvertes et
+ * les cuves sous seuil, et CHAQUE indicateur est un lien vers la surface qui
+ * permet d'agir — un chiffre mort n'aide personne à 7 h du matin.
  */
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import {
   AlertTriangle,
+  BarChart3,
+  BellRing,
   Building2,
   CalendarClock,
   Fuel,
@@ -26,34 +35,53 @@ import {
   Wallet,
 } from 'lucide-react';
 import { ModulePageShell } from '@/components/module-page-shell';
-import { apiFetch } from '@/lib/api-client';
 import { getPreferredLocale } from '@/lib/i18n';
 import { t } from '@/lib/i18n/locale-catalog';
+import { Badge, ErrorBanner, StatCard } from './_components/fuel-ui';
+import {
+  formatAmount,
+  formatQuantity,
+  readCollection,
+  readObject,
+  todayIso,
+  type FuelAlert,
+  type FuelCashSession,
+  type FuelDailySales,
+  type FuelIncident,
+  type FuelStationOption,
+  type FuelTankLevel,
+} from './_lib/fuel-api';
 
-type Kpis = { stations: number; shifts: number; incidents: number };
+/** Seuil d'alerte visuel sur le remplissage d'une cuve. */
+const LOW_TANK_RATIO = 0.25;
 
-/**
- * Lecture défensive d'une collection `/fuel-station/*` : une surface de hub ne
- * doit jamais tomber en erreur parce qu'un compteur secondaire est
- * inaccessible (ex. `shifts` réservé au manager) — on retombe sur un tableau
- * vide plutôt que de casser la page.
- */
-async function safeCollection(path: string): Promise<unknown[]> {
-  try {
-    const res = await apiFetch(path);
-    if (!res.ok) {
-      return [];
-    }
-    const payload = (await res.json()) as { data?: unknown[] };
-    return Array.isArray(payload.data) ? payload.data : [];
-  } catch {
-    return [];
-  }
-}
+type Cockpit = {
+  stations: number;
+  shifts: number;
+  incidents: number;
+  openIncidents: number;
+  criticalIncidents: number;
+  openAlerts: number;
+  pendingCashSessions: number;
+  lowTanks: number;
+  dailySales: FuelDailySales | null;
+};
+
+const EMPTY_COCKPIT: Cockpit = {
+  stations: 0,
+  shifts: 0,
+  incidents: 0,
+  openIncidents: 0,
+  criticalIncidents: 0,
+  openAlerts: 0,
+  pendingCashSessions: 0,
+  lowTanks: 0,
+  dailySales: null,
+};
 
 export default function FuelHomePage() {
   const locale = getPreferredLocale();
-  const [kpis, setKpis] = useState<Kpis | null>(null);
+  const [cockpit, setCockpit] = useState<Cockpit | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -61,12 +89,34 @@ export default function FuelHomePage() {
     setLoading(true);
     setError('');
     try {
-      const [stations, shifts, incidents] = await Promise.all([
-        safeCollection('/fuel-station/stations?per_page=100'),
-        safeCollection('/fuel-station/shifts?per_page=100'),
-        safeCollection('/fuel-station/incidents?per_page=100'),
+      const [stations, shifts, incidents, alerts, sessions, tanks, dailySales] = await Promise.all([
+        readCollection<FuelStationOption>('/fuel-station/stations?per_page=100'),
+        readCollection<{ id: number }>('/fuel-station/shifts?per_page=100'),
+        readCollection<FuelIncident>('/fuel-station/incidents?per_page=100'),
+        readCollection<FuelAlert>('/fuel-station/alerts?status=open&per_page=100'),
+        readCollection<FuelCashSession>('/fuel-station/cash-sessions?per_page=100'),
+        readCollection<FuelTankLevel>('/fuel-station/stocks'),
+        readObject<FuelDailySales>(`/fuel-station/reports/daily-sales?date=${todayIso()}`),
       ]);
-      setKpis({ stations: stations.length, shifts: shifts.length, incidents: incidents.length });
+
+      setCockpit({
+        stations: stations.length,
+        shifts: shifts.length,
+        incidents: incidents.length,
+        openIncidents: incidents.filter(
+          (incident) => incident.status !== 'closed' && incident.status !== 'resolved',
+        ).length,
+        criticalIncidents: incidents.filter(
+          (incident) =>
+            incident.status !== 'closed' && incident.status !== 'resolved' && incident.severity === 'critical',
+        ).length,
+        openAlerts: alerts.filter((alert) => alert.status === 'open').length,
+        // Une caisse « à approuver » est une caisse clôturée mais pas encore
+        // approuvée : c'est le geste de contrôle du responsable.
+        pendingCashSessions: sessions.filter((session) => session.status === 'closed').length,
+        lowTanks: tanks.filter((tank) => tank.status === 'active' && tank.fill_ratio < LOW_TANK_RATIO).length,
+        dailySales,
+      });
     } catch {
       setError(t(locale, 'fuel.home.loadError', 'Impossible de charger le tableau de bord station-service.'));
     } finally {
@@ -90,7 +140,7 @@ export default function FuelHomePage() {
       href: '/fuel/team',
       icon: UsersRound,
       title: t(locale, 'fuel.home.team', 'Équipe & shifts'),
-      description: t(locale, 'fuel.home.teamDesc', 'Employés et affectations aux shifts'),
+      description: t(locale, 'fuel.home.teamDesc', 'Employés, affectations et présence'),
       accent: 'from-fuchsia-500 to-purple-600',
     },
     {
@@ -115,6 +165,27 @@ export default function FuelHomePage() {
       accent: 'from-lime-500 to-emerald-600',
     },
     {
+      href: '/fuel/incidents',
+      icon: AlertTriangle,
+      title: t(locale, 'fuel.home.incidents', 'Incidents & maintenance'),
+      description: t(locale, 'fuel.home.incidentsDesc', 'Pannes, interventions et tâches'),
+      accent: 'from-rose-500 to-red-600',
+    },
+    {
+      href: '/fuel/alerts',
+      icon: BellRing,
+      title: t(locale, 'fuel.home.alerts', 'Alertes'),
+      description: t(locale, 'fuel.home.alertsDesc', 'Cuves basses, écarts et anomalies'),
+      accent: 'from-orange-500 to-amber-600',
+    },
+    {
+      href: '/fuel/reports',
+      icon: BarChart3,
+      title: t(locale, 'fuel.home.reports', 'Rapports'),
+      description: t(locale, 'fuel.home.reportsDesc', 'Chiffre du jour, shifts et comparaison'),
+      accent: 'from-indigo-500 to-violet-600',
+    },
+    {
       href: '/fuel/pump',
       icon: Gauge,
       title: t(locale, 'fuel.home.pump', 'Poste pompiste'),
@@ -123,11 +194,66 @@ export default function FuelHomePage() {
     },
   ];
 
-  const cards: Array<{ key: string; label: string; value: number; icon: typeof Fuel; tone: string }> = [
-    { key: 'stations', label: t(locale, 'fuel.home.kpiStations', 'Stations'), value: kpis?.stations ?? 0, icon: Fuel, tone: 'text-amber-600 bg-amber-500/15' },
-    { key: 'shifts', label: t(locale, 'fuel.home.kpiShifts', 'Shifts'), value: kpis?.shifts ?? 0, icon: CalendarClock, tone: 'text-sky-600 bg-sky-500/15' },
-    { key: 'incidents', label: t(locale, 'fuel.home.kpiIncidents', 'Incidents'), value: kpis?.incidents ?? 0, icon: AlertTriangle, tone: 'text-rose-600 bg-rose-500/15' },
-  ];
+  /**
+   * Actions les plus urgentes du jour, dans l'ordre où un responsable les
+   * traite : sécurité d'abord, puis argent, puis exploitation.
+   */
+  const urgentActions = useMemo(() => {
+    if (cockpit === null) {
+      return [];
+    }
+    const actions: Array<{ key: string; label: string; href: string; tone: 'danger' | 'warning' | 'info' }> = [];
+    if (cockpit.criticalIncidents > 0) {
+      actions.push({
+        key: 'critical-incidents',
+        label: t(locale, 'fuel.home.actCritical', 'Incidents critiques à traiter'),
+        href: '/fuel/incidents',
+        tone: 'danger',
+      });
+    }
+    if (cockpit.openAlerts > 0) {
+      actions.push({
+        key: 'open-alerts',
+        label: t(locale, 'fuel.home.actAlerts', 'Alertes non acquittées'),
+        href: '/fuel/alerts',
+        tone: 'warning',
+      });
+    }
+    if (cockpit.pendingCashSessions > 0) {
+      actions.push({
+        key: 'pending-cash',
+        label: t(locale, 'fuel.home.actCash', 'Caisses à approuver'),
+        href: '/fuel/sales',
+        tone: 'info',
+      });
+    }
+    if (cockpit.lowTanks > 0) {
+      actions.push({
+        key: 'low-tanks',
+        label: t(locale, 'fuel.home.actTanks', 'Cuves sous le seuil bas'),
+        href: '/fuel/stock',
+        tone: 'warning',
+      });
+    }
+    if (cockpit.openIncidents > 0 && cockpit.criticalIncidents === 0) {
+      actions.push({
+        key: 'open-incidents',
+        label: t(locale, 'fuel.home.actIncidents', 'Incidents ouverts'),
+        href: '/fuel/incidents',
+        tone: 'info',
+      });
+    }
+    return actions;
+  }, [cockpit, locale]);
+
+  const salesAmount = cockpit?.dailySales
+    ? formatAmount(cockpit.dailySales.total_amount)
+    : '—';
+  const salesHint = cockpit?.dailySales
+    ? `${cockpit.dailySales.sales_count} ${t(locale, 'fuel.home.salesUnit', 'ventes')} · ${formatQuantity(
+        cockpit.dailySales.total_quantity,
+      )} L`
+    : undefined;
 
   return (
     <ModulePageShell
@@ -135,29 +261,93 @@ export default function FuelHomePage() {
       title={t(locale, 'fuel.home.title', 'Station-service')}
       description={t(locale, 'fuel.home.subtitle', 'Pilotage de vos stations : équipe, rotations, stock et caisse.')}
     >
-      {error ? (
-        <p role="alert" className="rounded-lg bg-red-50 px-4 py-3 text-sm font-semibold text-red-700">
-          {error}
-        </p>
-      ) : null}
+      <ErrorBanner message={error} />
 
-      <section className="grid gap-3 sm:grid-cols-3">
-        {cards.map((card) => (
-          <div key={card.key} className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-            <span className={`inline-flex h-10 w-10 items-center justify-center rounded-xl ${card.tone}`}>
-              <card.icon className="h-5 w-5" aria-hidden="true" />
-            </span>
-            <div>
-              <p className="text-2xl font-black tracking-tight text-slate-950" data-testid={`fuel-kpi-${card.key}`}>
-                {loading ? '—' : card.value}
-              </p>
-              <p className="text-xs font-bold uppercase tracking-wide text-slate-500">{card.label}</p>
-            </div>
-          </div>
-        ))}
+      <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4" data-testid="fuel-cockpit">
+        <StatCard
+          label={t(locale, 'fuel.home.kpiSalesToday', "Chiffre d'affaires du jour")}
+          value={loading ? '—' : salesAmount}
+          hint={loading ? undefined : salesHint}
+          href="/fuel/reports"
+          tone="success"
+          testId="fuel-kpi-sales"
+        />
+        <StatCard
+          label={t(locale, 'fuel.home.kpiOpenIncidents', 'Incidents ouverts')}
+          value={loading ? '—' : cockpit?.openIncidents ?? 0}
+          hint={
+            loading
+              ? undefined
+              : `${cockpit?.criticalIncidents ?? 0} ${t(locale, 'fuel.home.critical', 'critiques')}`
+          }
+          href="/fuel/incidents"
+          tone={(cockpit?.criticalIncidents ?? 0) > 0 ? 'danger' : 'neutral'}
+          testId="fuel-kpi-incidents"
+        />
+        <StatCard
+          label={t(locale, 'fuel.home.kpiOpenAlerts', 'Alertes ouvertes')}
+          value={loading ? '—' : cockpit?.openAlerts ?? 0}
+          href="/fuel/alerts"
+          tone={(cockpit?.openAlerts ?? 0) > 0 ? 'warning' : 'neutral'}
+          testId="fuel-kpi-alerts"
+        />
+        <StatCard
+          label={t(locale, 'fuel.home.kpiPendingCash', 'Caisses à approuver')}
+          value={loading ? '—' : cockpit?.pendingCashSessions ?? 0}
+          href="/fuel/sales"
+          tone={(cockpit?.pendingCashSessions ?? 0) > 0 ? 'info' : 'neutral'}
+          testId="fuel-kpi-cash"
+        />
       </section>
 
-      {!loading && kpis !== null && kpis.stations === 0 ? (
+      <section className="grid gap-3 sm:grid-cols-3">
+        <StatCard
+          label={t(locale, 'fuel.home.kpiStations', 'Stations')}
+          value={loading ? '—' : cockpit?.stations ?? 0}
+          href="/fuel/stations"
+          testId="fuel-kpi-stations"
+        />
+        <StatCard
+          label={t(locale, 'fuel.home.kpiShifts', 'Shifts')}
+          value={loading ? '—' : cockpit?.shifts ?? 0}
+          href="/fuel/rotations"
+          testId="fuel-kpi-shifts"
+        />
+        <StatCard
+          label={t(locale, 'fuel.home.kpiLowTanks', 'Cuves sous seuil')}
+          value={loading ? '—' : cockpit?.lowTanks ?? 0}
+          href="/fuel/stock"
+          tone={(cockpit?.lowTanks ?? 0) > 0 ? 'warning' : 'neutral'}
+          testId="fuel-kpi-low-tanks"
+        />
+      </section>
+
+      {!loading && urgentActions.length > 0 ? (
+        <section
+          className="rounded-2xl border border-amber-200 bg-amber-50/70 p-5"
+          data-testid="fuel-urgent-actions"
+        >
+          <h2 className="text-sm font-bold uppercase tracking-wide text-amber-900">
+            {t(locale, 'fuel.home.urgentTitle', "À traiter aujourd'hui")}
+          </h2>
+          <ul className="mt-3 flex flex-wrap gap-2">
+            {urgentActions.map((action) => (
+              <li key={action.key}>
+                <Link
+                  href={action.href}
+                  className="inline-flex items-center gap-2 rounded-xl border border-amber-200 bg-white px-3 py-2 text-sm font-bold text-amber-900 transition hover:border-amber-300 hover:bg-amber-100"
+                  data-testid={`fuel-urgent-${action.key}`}
+                >
+                  <Badge tone={action.tone}>!</Badge>
+                  {action.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
+      {!loading && cockpit !== null && cockpit.stations === 0 ? (
         <section className="rounded-2xl border border-amber-200 bg-amber-50 p-6" data-testid="fuel-empty-state">
           <h2 className="text-lg font-black tracking-tight text-amber-900">
             {t(locale, 'fuel.home.emptyTitle', 'Créez votre première station')}

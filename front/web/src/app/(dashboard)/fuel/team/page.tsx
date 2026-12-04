@@ -13,6 +13,14 @@ import { ModulePageShell } from '@/components/module-page-shell';
 import { apiFetch } from '@/lib/api-client';
 import { getPreferredLocale } from '@/lib/i18n';
 import { t } from '@/lib/i18n/locale-catalog';
+import { Badge, EmptyState, Section, type BadgeTone } from '../_components/fuel-ui';
+import {
+  employeeLabel as formatEmployee,
+  formatTime,
+  readObject,
+  type FuelPresenceRow,
+  type FuelShiftPresence,
+} from '../_lib/fuel-api';
 
 type Shift = { id: number; name: string; start_time: string | null; end_time: string | null };
 type Assignment = {
@@ -29,6 +37,24 @@ function todayIso(): string {
   return new Date().toISOString().slice(0, 10);
 }
 
+/** Tonalité d'un statut de présence (miroir de `FuelShiftPresenceService`). */
+function presenceTone(status: string): BadgeTone {
+  switch (status) {
+    case 'present':
+    case 'on_time':
+      return 'success';
+    case 'late':
+      return 'warning';
+    case 'absent':
+      return 'danger';
+    case 'leave':
+    case 'holiday':
+      return 'info';
+    default:
+      return 'neutral';
+  }
+}
+
 export default function FuelTeamPage() {
   const locale = getPreferredLocale();
   const [shifts, setShifts] = useState<Shift[]>([]);
@@ -40,6 +66,10 @@ export default function FuelTeamPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [working, setWorking] = useState(false);
+
+  // FUEL-MGR-05 (#10172) — présence réelle de l'équipe sur le shift choisi.
+  const [presence, setPresence] = useState<FuelShiftPresence | null>(null);
+  const [presenceLoading, setPresenceLoading] = useState(false);
 
   const loadShifts = useCallback(async () => {
     setLoading(true);
@@ -107,6 +137,32 @@ export default function FuelTeamPage() {
     void loadAssignments();
   }, [loadAssignments]);
 
+  /**
+   * FUEL-MGR-05 (#10172) — `GET /fuel-station/shifts/{shift}/presence?date=`
+   * résout la présence depuis `attendance_logs` (source canonique Attendance).
+   * Le responsable voyait ses affectations sans jamais savoir qui était
+   * réellement en poste.
+   */
+  const loadPresence = useCallback(async () => {
+    if (selectedShift === '') {
+      setPresence(null);
+      return;
+    }
+    setPresenceLoading(true);
+    try {
+      const payload = await readObject<FuelShiftPresence>(
+        `/fuel-station/shifts/${selectedShift}/presence?date=${assignmentDate}`,
+      );
+      setPresence(payload);
+    } finally {
+      setPresenceLoading(false);
+    }
+  }, [assignmentDate, selectedShift]);
+
+  useEffect(() => {
+    void loadPresence();
+  }, [loadPresence]);
+
   const assign = async () => {
     if (selectedShift === '' || employeeId === '') {
       setError(t(locale, 'fuel.team.formIncomplete', 'Sélectionnez un shift et un employé.'));
@@ -122,6 +178,7 @@ export default function FuelTeamPage() {
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       setEmployeeId('');
       await loadAssignments();
+      await loadPresence();
     } catch {
       setError(t(locale, 'fuel.team.assignFailed', "L'affectation a échoué."));
     } finally {
@@ -136,6 +193,7 @@ export default function FuelTeamPage() {
       const res = await apiFetch(`/fuel-station/shift-assignments/${assignment.id}`, { method: 'DELETE' });
       if (!res.ok && res.status !== 204) throw new Error(`HTTP ${res.status}`);
       await loadAssignments();
+      await loadPresence();
     } catch {
       setError(t(locale, 'fuel.team.removeFailed', 'Le retrait a échoué.'));
     } finally {
@@ -262,6 +320,72 @@ export default function FuelTeamPage() {
           </div>
         )}
       </section>
+
+      {/* FUEL-MGR-05 (#10172) — présence réelle sur le shift sélectionné. */}
+      <Section
+        title={t(locale, 'fuel.team.presenceTitle', 'Présence sur le shift')}
+        description={t(locale, 'fuel.team.presenceSubtitle', 'Qui est réellement en poste, d’après les pointages Attendance.')}
+        testId="team-presence"
+      >
+        {selectedShift === '' ? (
+          <EmptyState
+            message={t(locale, 'fuel.team.presenceSelectShift', 'Choisissez un shift pour voir qui est en poste.')}
+          />
+        ) : presenceLoading ? (
+          <p className="text-sm text-slate-500">{t(locale, 'fuel.common.loading', 'Chargement…')}</p>
+        ) : presence === null || presence.presence.length === 0 ? (
+          <EmptyState
+            message={t(locale, 'fuel.team.presenceEmpty', 'Aucun employé affecté à ce shift pour cette date.')}
+          />
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-sm">
+              <thead>
+                <tr className="border-b border-slate-200 text-xs font-bold uppercase tracking-wide text-slate-500">
+                  <th scope="col" className="px-3 py-2">{t(locale, 'fuel.team.employee', 'Employé')}</th>
+                  <th scope="col" className="px-3 py-2">{t(locale, 'fuel.team.checkIn', 'Entrée')}</th>
+                  <th scope="col" className="px-3 py-2">{t(locale, 'fuel.team.checkOut', 'Sortie')}</th>
+                  <th scope="col" className="px-3 py-2">{t(locale, 'fuel.team.hours', 'Heures')}</th>
+                  <th scope="col" className="px-3 py-2">{t(locale, 'fuel.team.status', 'Statut')}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {presence.presence.map((row: FuelPresenceRow) => (
+                  <tr
+                    key={`${row.assignment_id ?? row.employee_id}`}
+                    className="border-b border-slate-100"
+                    data-testid={`presence-row-${row.employee_id}`}
+                  >
+                    <td className="px-3 py-2 font-semibold text-slate-800">
+                      {formatEmployee(row.employee)}
+                    </td>
+                    <td className="px-3 py-2 text-slate-600">{formatTime(row.check_in)}</td>
+                    <td className="px-3 py-2 text-slate-600">{formatTime(row.check_out)}</td>
+                    <td className="px-3 py-2 text-slate-600">
+                      {row.hours_worked === null ? '—' : row.hours_worked.toFixed(2)}
+                    </td>
+                    <td className="px-3 py-2">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <Badge tone={presenceTone(row.status)}>
+                          {t(locale, `fuel.team.presence_${row.status}`, row.status)}
+                        </Badge>
+                        {row.late_minutes > 0 ? (
+                          <Badge tone="warning">
+                            {t(locale, 'fuel.team.late', 'Retard')} {row.late_minutes} min
+                          </Badge>
+                        ) : null}
+                        {row.outside_shift ? (
+                          <Badge tone="info">{t(locale, 'fuel.team.outsideShift', 'Hors shift')}</Badge>
+                        ) : null}
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </Section>
     </ModulePageShell>
   );
 }

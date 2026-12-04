@@ -106,7 +106,19 @@ class HealthProbeService
 
         $start = microtime(true);
         try {
-            $response = Redis::connection()->ping();
+            // #10200 — on sonde la connexion que l'application utilise VRAIMENT.
+            // `Redis::connection()` sans argument vise `default` (base 0), alors
+            // que le cache et le compteur de rate-limit passent par la connexion
+            // `cache` (config `cache.connection`, défaut `cache`). Les deux
+            // peuvent diverger : un `SELECT` sur une base inexistante (Redis
+            // managé mono-DB) laissait `default` vert et `cache` en panne, donc
+            // `/health/ready` annonçait « pong » pendant que tout login
+            // répondait 429 TOO_MANY_REQUESTS_DEGRADED.
+            $connectionName = config('cache.default') === 'redis'
+                ? (string) config('cache.stores.redis.connection', 'default')
+                : 'default';
+
+            $response = Redis::connection($connectionName)->ping();
             // Issue #1768 : Predis retourne un objet Predis\Response\Status
             // (__toString() = 'PONG') — les comparaisons strictes échouaient
             // toujours → « unexpected » alors que Redis est sain.
