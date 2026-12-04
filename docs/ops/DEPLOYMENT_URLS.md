@@ -12,9 +12,9 @@
 |---|---|---|---|
 | API Laravel (base `/api/v1`) | `https://gestionemployerbackend.onrender.com` | Render (Starter) | HTTP 200 2026-09-05 |
 | Santé API | `https://gestionemployerbackend.onrender.com/api/v1/health` | Render | 200, DB ok, redis pong, queue database — 2026-09-05 |
-| Vitrine / portail web | `https://gestionemployer-backend.vercel.app` | Vercel | HTTP 200 2026-09-05 |
+| Vitrine / portail web | `https://gestionemployer-backend.vercel.app` | Vercel | **indisponible** — HTTP 402 `DEPLOYMENT_DISABLED` au 2026-12-04 (#10182) |
 | Admin plateforme (super-admin) | `https://leo-admin.pages.dev` | Cloudflare Pages | HTTP 200 2026-09-05 |
-| Marketplace grand public « Leopardo Marché » | `https://leopardo-marche.vercel.app` | Vercel (projet `leopardo-marche`, rootDirectory `front/marketplace`, `NEXT_PUBLIC_MARKET_API_BASE` → API Render) | HTTP 200 2026-09-19 (#7815) |
+| Marketplace grand public « Leopardo Marché » | `https://leopardo-marche.vercel.app` | Vercel (projet `leopardo-marche`, rootDirectory `front/marketplace`, `NEXT_PUBLIC_MARKET_API_BASE` → API Render) | **indisponible** — HTTP 402 `DEPLOYMENT_DISABLED` au 2026-12-04 (#10182) |
 | Site marketing | `https://kitokoh.github.io/leopardo-hr/` | GitHub Pages (depuis main, #6827) | HTTP 200 2026-09-05 |
 | Travel — site public (dev) | `https://leopardo-travel.vercel.app` | Vercel (projet `leopardo-travel`, compte africanovatech) | HTTP 200 2026-09-19 |
 | Travel — site public (prod) | `https://leopardo-travel-prod.vercel.app` | Vercel (projet `leopardo-travel-prod`, compte ibrahimkoubaye) | HTTP 200 2026-09-19 |
