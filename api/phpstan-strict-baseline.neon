@@ -1252,12 +1252,6 @@ parameters:
 			path: app/Modules/Cabinet/Application/DTOs/UploadDocumentDTO.php
 
 		-
-			message: '#^Method App\\Modules\\Cameras\\Domain\\Contracts\\AccessTokenServiceInterface\:\:verify\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: app/Modules/Cameras/Domain/Contracts/AccessTokenServiceInterface.php
-
-		-
 			message: '#^Using nullsafe property access "\?\-\>id" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
 			identifier: nullsafe.neverNull
 			count: 1
@@ -1796,60 +1790,6 @@ parameters:
 			identifier: missingType.iterableValue
 			count: 1
 			path: app/Modules/FuelStation/Interfaces/Api/V1/Controllers/FuelStockController.php
-
-		-
-			message: '#^Access to an undefined property App\\Modules\\Growth\\Application\\DTOs\\CreatePartnerDTO\:\:\$commissionRate\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/Growth/Application/Actions/ApplyAsPartner.php
-
-		-
-			message: '#^Access to an undefined property App\\Modules\\Growth\\Application\\DTOs\\CreatePartnerDTO\:\:\$phone\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/Growth/Application/Actions/ApplyAsPartner.php
-
-		-
-			message: '#^Access to an undefined property App\\Modules\\Growth\\Application\\DTOs\\CreatePartnerDTO\:\:\$website\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/Growth/Application/Actions/ApplyAsPartner.php
-
-		-
-			message: '#^Method App\\Modules\\Growth\\Application\\DTOs\\CreatePartnerDTO\:\:fromArray\(\) has parameter \$data with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: app/Modules/Growth/Application/DTOs/CreatePartnerDTO.php
-
-		-
-			message: '#^Parameter \#2 \$adminId of method App\\Modules\\Billing\\Infrastructure\\Services\\PartnerService\:\:approve\(\) expects int, int\|string\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Modules/Growth/Interfaces/Api/V1/Controllers/GrowthAdminController.php
-
-		-
-			message: '#^Parameter \#2 \$adminId of method App\\Modules\\Billing\\Infrastructure\\Services\\PartnerService\:\:reject\(\) expects int, int\|string\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Modules/Growth/Interfaces/Api/V1/Controllers/GrowthAdminController.php
-
-		-
-			message: '#^Parameter \#3 \$adminId of method App\\Modules\\Billing\\Infrastructure\\Services\\PartnerService\:\:updatePartnerRate\(\) expects int, int\|string\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Modules/Growth/Interfaces/Api/V1/Controllers/GrowthAdminController.php
-
-		-
-			message: '#^Parameter \#3 \$adminId of method App\\Modules\\Billing\\Infrastructure\\Services\\PartnerService\:\:updatePayoutStatus\(\) expects int, int\|string\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Modules/Growth/Interfaces/Api/V1/Controllers/GrowthAdminController.php
-
-		-
-			message: '#^Method App\\Modules\\Growth\\Interfaces\\Api\\V1\\Controllers\\PartnerDashboardController\:\:resolveGlobalUser\(\) has parameter \$authUser with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: app/Modules/Growth/Interfaces/Api/V1/Controllers/PartnerDashboardController.php
 
 		-
 			message: '#^Class App\\Modules\\HR\\Domain\\Models\\Department uses generic trait Illuminate\\Database\\Eloquent\\Factories\\HasFactory but does not specify its types\: TFactory$#'
@@ -2862,18 +2802,6 @@ parameters:
 			identifier: encapsedStringPart.nonString
 			count: 1
 			path: app/Modules/RestaurantManager/Console/Commands/RestaurantReservationJobsCommand.php
-
-		-
-			message: '#^Cannot cast array\|bool\|float\|int\|string to string\.$#'
-			identifier: cast.string
-			count: 2
-			path: app/Modules/RestaurantManager/Console/Commands/RestaurantStockAlertCommand.php
-
-		-
-			message: '#^Part \$input \(array\|bool\|float\|int\|string\) of encapsed string cannot be cast to string\.$#'
-			identifier: encapsedStringPart.nonString
-			count: 1
-			path: app/Modules/RestaurantManager/Console/Commands/RestaurantStockAlertCommand.php
 
 		-
 			message: '#^Method App\\Modules\\RestaurantManager\\Domain\\Contracts\\DeliveryAppAdapter\:\:parseInbound\(\) has parameter \$payload with no value type specified in iterable type array\.$#'
