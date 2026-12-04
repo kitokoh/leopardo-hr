@@ -1,6 +1,10 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:cupertino_ui/cupertino_ui.dart'
+    show GlobalCupertinoLocalizations;
+import 'package:flutter_localizations/flutter_localizations.dart'
+    hide GlobalMaterialLocalizations, GlobalCupertinoLocalizations;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:leopardo_core/core/providers/core_providers.dart';
@@ -10,6 +14,7 @@ import 'package:leopardo_core/core/widgets/glass_tile.dart';
 import 'package:leopardo_core/core/widgets/shimmer_loading.dart';
 import 'package:leopardo_core/features/auth/data/auth_repository.dart';
 import 'package:leopardo_core/features/company_branding/providers/tenant_branding_provider.dart';
+import 'package:leopardo_core/l10n/l10n.dart';
 import 'package:leopardo_core/models/employee.dart';
 import 'package:leopardo_core/models/mobile_experience.dart';
 import 'package:leopardo_employee/features/home/screens/home_screen.dart';
@@ -31,6 +36,16 @@ void main() {
       ],
       child: MaterialApp(
         theme: ThemeData.dark(useMaterial3: true),
+        // Les libelles de l'accueil viennent du catalogue i18n (#10214) :
+        // sans les delegates, `context.l10n` leve au premier build.
+        locale: const Locale('fr'),
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: const [
+          AppLocalizations.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
         home: MediaQuery(
           data: MediaQueryData(textScaler: TextScaler.linear(textScale)),
           child: const HomeScreen(),
