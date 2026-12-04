@@ -7861,5 +7861,15 @@
   "connectorsStatusActive": "Etkin",
   "connectorsStatusDraft": "Taslak",
   "connectorsStatusError": "Hata",
-  "connectorsStatusRevoked": "İptal edildi"
+  "connectorsStatusRevoked": "İptal edildi",
+  "homeQuickActionsTitle": "Hızlı işlemler",
+  "homeQuickActionsSubtitleNew": "Gerçekten işe yarayan ilk adımlar.",
+  "homeQuickActionsSubtitle": "Günün üç İK işlemi.",
+  "homeQuickActionsEmptyTitle": "Henüz hızlı işlem yok",
+  "homeQuickActionsEmptyDescription": "Profiliniz tamamlandığında kısayollarınız burada görünecek.",
+  "homeModulesTitle": "Etkin modüller",
+  "homeModulesSubtitle": "Yalnızca profiliniz için açılan alanlar.",
+  "homeModulesEmptyTitle": "Açık modül yok",
+  "homeModulesEmptyDescription": "Yöneticiniz konsoldan alanları etkinleştirebilir.",
+  "homeLoadingLabel": "Çalışma alanınız yükleniyor"
 }

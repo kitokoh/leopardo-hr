@@ -104,38 +104,33 @@ class HomeScreen extends ConsumerWidget {
                     ],
                     const SizedBox(height: AppSpacing.xl),
                     _SectionTitle(
-                      title: 'Actions rapides',
+                      title: context.l10n.homeQuickActionsTitle,
                       subtitle: stage == 'new'
-                          ? 'Les premiers gestes vraiment utiles.'
-                          : 'Vos trois gestes RH du jour.',
+                          ? context.l10n.homeQuickActionsSubtitleNew
+                          : context.l10n.homeQuickActionsSubtitle,
                     ),
                     const SizedBox(height: AppSpacing.md),
                     if (quickActions.isEmpty)
-                      const EmptyState(
+                      EmptyState(
                         compact: true,
                         icon: Icons.bolt_outlined,
-                        title: 'Aucune action rapide pour le moment',
-                        description:
-                            'Vos raccourcis apparaitront ici des que votre '
-                            'profil sera complete.',
+                        title: context.l10n.homeQuickActionsEmptyTitle,
+                        description: context.l10n.homeQuickActionsEmptyDescription,
                       )
                     else
                       _QuickActionsGrid(actions: quickActions),
                     const SizedBox(height: AppSpacing.xxl),
                     _SectionTitle(
-                      title: 'Modules actifs',
-                      subtitle:
-                          'Uniquement les espaces ouverts pour votre profil.',
+                      title: context.l10n.homeModulesTitle,
+                      subtitle: context.l10n.homeModulesSubtitle,
                     ),
                     const SizedBox(height: AppSpacing.md),
                     if (activeModules.isEmpty)
-                      const EmptyState(
+                      EmptyState(
                         compact: true,
                         icon: Icons.widgets_outlined,
-                        title: 'Aucun module ouvert',
-                        description:
-                            'Votre responsable peut activer des espaces '
-                            'depuis la console.',
+                        title: context.l10n.homeModulesEmptyTitle,
+                        description: context.l10n.homeModulesEmptyDescription,
                       )
                     else
                       _ModulesScroller(modules: activeModules),
@@ -155,7 +150,7 @@ class _HomeSkeleton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Semantics(
-      label: 'Chargement de votre espace',
+      label: context.l10n.homeLoadingLabel,
       liveRegion: true,
       child: ExcludeSemantics(
         child: ListView(

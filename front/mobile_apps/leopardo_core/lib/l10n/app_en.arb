@@ -7861,5 +7861,15 @@
   "connectorsStatusActive": "Active",
   "connectorsStatusDraft": "Draft",
   "connectorsStatusError": "Error",
-  "connectorsStatusRevoked": "Revoked"
+  "connectorsStatusRevoked": "Revoked",
+  "homeQuickActionsTitle": "Quick actions",
+  "homeQuickActionsSubtitleNew": "The first genuinely useful steps.",
+  "homeQuickActionsSubtitle": "Your three HR actions for today.",
+  "homeQuickActionsEmptyTitle": "No quick action yet",
+  "homeQuickActionsEmptyDescription": "Your shortcuts will appear here once your profile is complete.",
+  "homeModulesTitle": "Active modules",
+  "homeModulesSubtitle": "Only the spaces opened for your profile.",
+  "homeModulesEmptyTitle": "No module open",
+  "homeModulesEmptyDescription": "Your manager can enable spaces from the console.",
+  "homeLoadingLabel": "Loading your workspace"
 }
