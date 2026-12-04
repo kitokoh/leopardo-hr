@@ -396,4 +396,5 @@ return [
     'SALON_INVALID_TRANSITION' => 'This status change is not allowed for this appointment.',
     'SALON_SLOT_UNAVAILABLE' => 'This slot is outside opening hours or is no longer available.',
     'SALON_RESOURCE_IN_USE' => 'Cannot delete: this resource is still in use.',
+    'SALON_PUBLIC_REQUEST_RECEIVED' => 'Your appointment request has been received. The salon will confirm the slot.',
 ];

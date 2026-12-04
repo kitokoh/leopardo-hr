@@ -394,4 +394,5 @@ return [
     'SALON_INVALID_TRANSITION' => 'Ce changement de statut n’est pas autorisé pour ce rendez-vous.',
     'SALON_SLOT_UNAVAILABLE' => 'Ce créneau est en dehors des horaires d’ouverture ou n’est plus disponible.',
     'SALON_RESOURCE_IN_USE' => 'Suppression impossible : cette ressource est encore utilisée.',
+    'SALON_PUBLIC_REQUEST_RECEIVED' => 'Votre demande de rendez-vous a été enregistrée. Le salon vous confirme le créneau.',
 ];

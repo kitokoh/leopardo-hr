@@ -15,7 +15,7 @@ class SalonResourceInUseException extends DomainException
     public function __construct()
     {
         parent::__construct(
-            'Suppression impossible : cette ressource est encore utilisée.',
+            __('errors.SALON_RESOURCE_IN_USE'),
             422,
             'SALON_RESOURCE_IN_USE'
         );

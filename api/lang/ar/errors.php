@@ -388,4 +388,5 @@ return [
     'SALON_INVALID_TRANSITION' => 'تغيير الحالة هذا غير مسموح لهذا الموعد.',
     'SALON_SLOT_UNAVAILABLE' => 'هذا التوقيت خارج ساعات العمل أو لم يعد متاحًا.',
     'SALON_RESOURCE_IN_USE' => 'لا يمكن الحذف: هذا العنصر لا يزال مستخدمًا.',
+    'SALON_PUBLIC_REQUEST_RECEIVED' => 'تم استلام طلب الموعد. سيؤكد الصالون الموعد.',
 ];

@@ -14,7 +14,7 @@ class SalonInvalidTransitionException extends DomainException
     public function __construct(string $from, string $to)
     {
         parent::__construct(
-            "Transition de rendez-vous invalide : {$from} → {$to}.",
+            __('errors.SALON_INVALID_TRANSITION')." ({$from} → {$to})",
             422,
             'SALON_INVALID_TRANSITION'
         );

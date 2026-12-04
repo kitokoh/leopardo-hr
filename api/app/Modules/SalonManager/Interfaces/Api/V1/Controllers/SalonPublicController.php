@@ -163,7 +163,7 @@ class SalonPublicController extends Controller
                     'staff_id' => $appointment->staff_id,
                     'price' => $appointment->price,
                     'currency' => $appointment->currency,
-                    'message' => 'Votre demande de rendez-vous a été enregistrée. Le salon vous confirme le créneau.',
+                    'message' => __('errors.SALON_PUBLIC_REQUEST_RECEIVED'),
                 ],
             ], 201);
         });
@@ -182,7 +182,7 @@ class SalonPublicController extends Controller
         // l'intention (résolution d'une surface publique par slug).
         /** @var SalonPublicProfile|null $profile */
         $profile = SalonPublicProfile::query()
-            ->crossTenantForSystemTask('SALON-001 résolution publique par slug')
+            ->crossTenantForSystemTask('SALON-001 public surface resolution by slug')
             ->where('public_slug', $slug)
             ->where('enabled', true)
             ->first();

@@ -15,7 +15,7 @@ class SalonAppointmentConflictException extends DomainException
     public function __construct()
     {
         parent::__construct(
-            'Un autre rendez-vous de ce collaborateur chevauche ce créneau.',
+            __('errors.SALON_APPOINTMENT_CONFLICT'),
             409,
             'SALON_APPOINTMENT_CONFLICT'
         );

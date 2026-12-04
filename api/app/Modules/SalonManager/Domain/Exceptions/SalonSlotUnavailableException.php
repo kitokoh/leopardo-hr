@@ -13,8 +13,8 @@ use App\Exceptions\DomainException;
  */
 class SalonSlotUnavailableException extends DomainException
 {
-    public function __construct(string $message = 'Ce créneau est en dehors des horaires d\'ouverture.')
+    public function __construct(?string $message = null)
     {
-        parent::__construct($message, 422, 'SALON_SLOT_UNAVAILABLE');
+        parent::__construct($message ?? __('errors.SALON_SLOT_UNAVAILABLE'), 422, 'SALON_SLOT_UNAVAILABLE');
     }
 }

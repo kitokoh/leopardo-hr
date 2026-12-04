@@ -115,7 +115,7 @@ class SalonAppointmentController extends Controller
         // Au comptoir, le gérant peut poser un rendez-vous hors des créneaux
         // proposés au public — mais jamais hors des horaires d'ouverture.
         if (! $this->availability->isWithinOpeningHours($companyId, $startsAt, $endsAt, $staffId)) {
-            throw new SalonSlotUnavailableException('Ce créneau est en dehors des horaires d\'ouverture.');
+            throw new SalonSlotUnavailableException();
         }
 
         $this->appointments->assertNoConflict($companyId, $staffId, $startsAt, $endsAt);

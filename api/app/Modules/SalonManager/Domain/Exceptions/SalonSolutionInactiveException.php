@@ -15,7 +15,7 @@ class SalonSolutionInactiveException extends DomainException
     public function __construct()
     {
         parent::__construct(
-            'La solution SalonManager n\'est pas active pour ce tenant.',
+            __('errors.SALON_SOLUTION_INACTIVE'),
             403,
             'SALON_SOLUTION_INACTIVE'
         );

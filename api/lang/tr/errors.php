@@ -388,4 +388,5 @@ return [
     'SALON_INVALID_TRANSITION' => 'Bu durum değişikliği bu randevu için izinli değil.',
     'SALON_SLOT_UNAVAILABLE' => 'Bu saat çalışma saatleri dışında veya artık müsait değil.',
     'SALON_RESOURCE_IN_USE' => 'Silinemez: bu kaynak hâlâ kullanılıyor.',
+    'SALON_PUBLIC_REQUEST_RECEIVED' => 'Randevu talebiniz alındı. Salon saati onaylayacak.',
 ];
