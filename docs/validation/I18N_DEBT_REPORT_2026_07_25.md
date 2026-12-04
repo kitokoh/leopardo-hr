@@ -198,25 +198,25 @@ the counts below only reflect strings a real user could actually see on screen.
 - [P1] `front/zkteco-kiosk/admin.html:40` Langue / Language
 - [P1] `front/zkteco-kiosk/app.js:491` TechCorp Algerie SARL
 - [P1] `front/zkteco-kiosk/app.js:493` Ahmed Benali
-- [P1] `front/zkteco-kiosk/app.js:493` ahmed.benali@techcorp-algerie.dz
+- [P1] `front/zkteco-kiosk/app.js:493` ahmed.benali@techcorp-algerie.example.com
 - [P1] `front/zkteco-kiosk/app.js:494` Fatima Meziane
-- [P1] `front/zkteco-kiosk/app.js:494` fatima.meziane@techcorp-algerie.dz
+- [P1] `front/zkteco-kiosk/app.js:494` fatima.meziane@techcorp-algerie.example.com
 - [P1] `front/zkteco-kiosk/app.js:495` Karim Aouad
-- [P1] `front/zkteco-kiosk/app.js:495` karim.aouad@techcorp-algerie.dz
+- [P1] `front/zkteco-kiosk/app.js:495` karim.aouad@techcorp-algerie.example.com
 - [P1] `front/zkteco-kiosk/app.js:499` PharmaPlus Casablanca
 - [P1] `front/zkteco-kiosk/app.js:501` Amina Tahiri
-- [P1] `front/zkteco-kiosk/app.js:501` amina.tahiri@pharmaplus.ma
+- [P1] `front/zkteco-kiosk/app.js:501` amina.tahiri@pharmaplus.example.com
 - [P1] `front/zkteco-kiosk/app.js:502` Sara Mansouri
-- [P1] `front/zkteco-kiosk/app.js:502` sara.mansouri@pharmaplus.ma
+- [P1] `front/zkteco-kiosk/app.js:502` sara.mansouri@pharmaplus.example.com
 - [P1] `front/zkteco-kiosk/app.js:503` Youssef Bennani
-- [P1] `front/zkteco-kiosk/app.js:503` youssef.bennani@pharmaplus.ma
+- [P1] `front/zkteco-kiosk/app.js:503` youssef.bennani@pharmaplus.example.com
 - [P1] `front/zkteco-kiosk/app.js:507` DigitalFlow Tunis
 - [P1] `front/zkteco-kiosk/app.js:509` Sofiane Mrad
-- [P1] `front/zkteco-kiosk/app.js:509` sofiane.mrad@digitalflow.tn
+- [P1] `front/zkteco-kiosk/app.js:509` sofiane.mrad@digitalflow.example.com
 - [P1] `front/zkteco-kiosk/app.js:510` Olfa Trabelsi
-- [P1] `front/zkteco-kiosk/app.js:510` olfa.trabelsi@digitalflow.tn
+- [P1] `front/zkteco-kiosk/app.js:510` olfa.trabelsi@digitalflow.example.com
 - [P1] `front/zkteco-kiosk/app.js:511` Aziz Khelifi
-- [P1] `front/zkteco-kiosk/app.js:511` aziz.khelifi@digitalflow.tn
+- [P1] `front/zkteco-kiosk/app.js:511` aziz.khelifi@digitalflow.example.com
 - [P1] `front/zkteco-kiosk/i18n.js:24` Leopardo RH - Kiosk biometrie
 - [P1] `front/zkteco-kiosk/i18n.js:25` Aller au formulaire de pointage
 - ... 409 more signals

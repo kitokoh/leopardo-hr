@@ -40,7 +40,7 @@ def did(raw):
     d = j(raw).get("data", {})
     return d.get("id") if isinstance(d, dict) else None
 
-tok = login("ahmed.benali@techcorp-algerie.dz")
+tok = login("ahmed.benali@techcorp-algerie.example.com")
 today = datetime.date.today()
 dep = (today + datetime.timedelta(days=20)).isoformat()
 dep2 = (today + datetime.timedelta(days=25)).isoformat()

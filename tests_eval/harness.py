@@ -9,12 +9,12 @@ API = "http://localhost:8000/api/v1"
 RESULTS = []
 
 PERSONAS = {
-    "principal": "ahmed.benali@techcorp-algerie.dz",
-    "rh": "fatima.meziane@techcorp-algerie.dz",
-    "dept": "samir.boukhalfa@techcorp-algerie.dz",
-    "comptable": "lina.haddad@techcorp-algerie.dz",
-    "superviseur": "nassim.cheriet@techcorp-algerie.dz",
-    "employe": "karim.aouad@techcorp-algerie.dz",
+    "principal": "ahmed.benali@techcorp-algerie.example.com",
+    "rh": "fatima.meziane@techcorp-algerie.example.com",
+    "dept": "samir.boukhalfa@techcorp-algerie.example.com",
+    "comptable": "lina.haddad@techcorp-algerie.example.com",
+    "superviseur": "nassim.cheriet@techcorp-algerie.example.com",
+    "employe": "karim.aouad@techcorp-algerie.example.com",
 }
 
 def req(method, path, token=None, body=None, headers=None):

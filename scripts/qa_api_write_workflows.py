@@ -71,9 +71,9 @@ def section(title):
 
 # #4416 : creds via env (politique #1697) — pas de mot de passe en clair.
 PASSWD = os.environ.get("LEOPARDO_DEMO_PASSWORD", "")
-tok_emp = login(os.environ.get("LEOPARDO_DEMO_EMPLOYEE_EMAIL", "karim.aouad@techcorp-algerie.dz"), PASSWD)
-tok_mgr = login(os.environ.get("LEOPARDO_DEMO_MANAGER_EMAIL", "ahmed.benali@techcorp-algerie.dz"), PASSWD)
-tok_rh = login(os.environ.get("LEOPARDO_DEMO_RH_EMAIL", "fatima.meziane@techcorp-algerie.dz"), PASSWD)
+tok_emp = login(os.environ.get("LEOPARDO_DEMO_EMPLOYEE_EMAIL", "karim.aouad@techcorp-algerie.example.com"), PASSWD)
+tok_mgr = login(os.environ.get("LEOPARDO_DEMO_MANAGER_EMAIL", "ahmed.benali@techcorp-algerie.example.com"), PASSWD)
+tok_rh = login(os.environ.get("LEOPARDO_DEMO_RH_EMAIL", "fatima.meziane@techcorp-algerie.example.com"), PASSWD)
 
 section("SALARY ADVANCE — double validation workflow")
 advance_id = None

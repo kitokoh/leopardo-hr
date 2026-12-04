@@ -14,7 +14,7 @@ const baseUser = {
   id: 101,
   first_name: 'Fatima',
   last_name: 'Meziane',
-  email: 'fatima.meziane@techcorp-algerie.dz',
+  email: 'fatima.meziane@techcorp-algerie.example.com',
   role: 'manager',
   manager_role: 'principal',
   language: 'fr',
@@ -98,7 +98,7 @@ const slipDetail = {
       id: 501,
       first_name: 'Nadia',
       last_name: 'Kaci',
-      email: 'nadia.kaci@techcorp-algerie.dz',
+      email: 'nadia.kaci@techcorp-algerie.example.com',
     },
     lines: [
       { id: 1, pay_slip_id: 1, salary_component_id: 11, name: 'Salaire de base', type: 'earning', base_amount: 100000, rate: 1, amount: 100000, order: 1 },

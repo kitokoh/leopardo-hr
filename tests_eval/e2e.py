@@ -41,7 +41,7 @@ def j(raw):
     try: return json.loads(raw)
     except: return {}
 
-tok = login("ahmed.benali@techcorp-algerie.dz")
+tok = login("ahmed.benali@techcorp-algerie.example.com")
 print("token principal:", "OK" if tok else "FAIL")
 
 # 0. ping

@@ -20,7 +20,7 @@ async function mockManagerSession(page: Page) {
           id: 101,
           first_name: 'Fatima',
           last_name: 'Meziane',
-          email: 'fatima.meziane@techcorp-algerie.dz',
+          email: 'fatima.meziane@techcorp-algerie.example.com',
           role: 'manager',
           manager_role: 'rh',
           language: 'fr',
@@ -41,7 +41,7 @@ async function mockManagerSession(page: Page) {
           id: 101,
           first_name: 'Fatima',
           last_name: 'Meziane',
-          email: 'fatima.meziane@techcorp-algerie.dz',
+          email: 'fatima.meziane@techcorp-algerie.example.com',
           role: 'manager',
           manager_role: 'rh',
           language: 'fr',
@@ -142,7 +142,7 @@ async function mockManagerSession(page: Page) {
             id: 501,
             first_name: 'Nadia',
             last_name: 'Kaci',
-            email: 'nadia.kaci@techcorp-algerie.dz',
+            email: 'nadia.kaci@techcorp-algerie.example.com',
             role: 'employee',
             status: 'active',
             matricule: 'EMP-501',
@@ -178,7 +178,7 @@ async function loginAsManager(page: Page) {
   await page.goto('/auth/login', { waitUntil: 'domcontentloaded' });
   // Issue #2746 — poser le cookie de session avant la soumission (middleware serveur).
   await setSessionCookie(page);
-  await page.getByLabel(/adresse email|email address/i).fill('fatima.meziane@techcorp-algerie.dz');
+  await page.getByLabel(/adresse email|email address/i).fill('fatima.meziane@techcorp-algerie.example.com');
   await page.getByLabel(/^mot de passe$|^password$/i).fill('password123');
   await page.getByRole('button', { name: /sign in|se connecter/i }).click();
   await expect(page).toHaveURL(/\/dashboard$/);

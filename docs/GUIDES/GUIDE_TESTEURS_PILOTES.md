@@ -47,7 +47,7 @@ jour cote produit.
 - `leopardo_hr` (app RH dediee, sous-role `rh` split de Manager) et
   `leopardo_platform_admin` en version iOS n'ont pas encore de lien testeur
   public a ce jour — utiliser l'app **Leopardo Manager** avec le compte
-  `fatima.meziane@techcorp-algerie.dz` (`manager_role=rh`) pour tester les
+  `fatima.meziane@techcorp-algerie.example.com` (`manager_role=rh`) pour tester les
   parcours RH mobiles en attendant.
 - Pas de version iOS testeur publique pour aucune des 3 apps a ce jour
   (TestFlight non configure) — l'iOS se teste actuellement via `flutter run`
@@ -60,12 +60,12 @@ Table complete avec les objectifs de test recommandes par persona :
 | Persona | Identifiant | Surface a tester | Objectif de test suggere |
 | --- | --- | --- | --- |
 | Super Admin | `admin@leopardo-rh.com` | `leo-admin.pages.dev` + app Platform Admin | Creation d'un tenant, visualisation des metriques multi-entreprises, traitement d'une demande client. |
-| Manager Principal | `ahmed.benali@techcorp-algerie.dz` | Web + app Manager | Dashboard executif, export paie, readiness de lancement. |
-| Manager RH | `fatima.meziane@techcorp-algerie.dz` | Web + app Manager/HR | Onboarding employe, gestion des absences, analytics de communication. |
-| Manager Departement | `samir.boukhalfa@techcorp-algerie.dz` | Web + app Manager | Equipe du departement, absences d'equipe, projets/taches. |
-| Manager Comptable | `lina.haddad@techcorp-algerie.dz` | Web + app Manager | Paie, export bancaire, suivi financier RH. |
-| Manager Superviseur | `nassim.cheriet@techcorp-algerie.dz` | Web + app Manager + kiosk | Presence terrain, demandes d'enrolement biometrique, supervision kiosk. |
-| Employee | `karim.aouad@techcorp-algerie.dz` | Web + app Employee + kiosk | Pointage GPS/QR/kiosk, consultation absences/paie, notifications. |
+| Manager Principal | `ahmed.benali@techcorp-algerie.example.com` | Web + app Manager | Dashboard executif, export paie, readiness de lancement. |
+| Manager RH | `fatima.meziane@techcorp-algerie.example.com` | Web + app Manager/HR | Onboarding employe, gestion des absences, analytics de communication. |
+| Manager Departement | `samir.boukhalfa@techcorp-algerie.example.com` | Web + app Manager | Equipe du departement, absences d'equipe, projets/taches. |
+| Manager Comptable | `lina.haddad@techcorp-algerie.example.com` | Web + app Manager | Paie, export bancaire, suivi financier RH. |
+| Manager Superviseur | `nassim.cheriet@techcorp-algerie.example.com` | Web + app Manager + kiosk | Presence terrain, demandes d'enrolement biometrique, supervision kiosk. |
+| Employee | `karim.aouad@techcorp-algerie.example.com` | Web + app Employee + kiosk | Pointage GPS/QR/kiosk, consultation absences/paie, notifications. |
 
 > Rappel important (voir `docs/DEMO_ACCOUNTS.md`) : ces comptes ne sont
 > visibles via `GET /api/v1/demo-users` que si `DEMO_MODE_ENABLED=true` sur le

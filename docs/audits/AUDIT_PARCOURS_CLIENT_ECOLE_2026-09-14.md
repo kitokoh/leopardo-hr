@@ -65,7 +65,7 @@ Le **Web Client** et le **Web Admin** ont été installés et pilotés dans un v
 ```http
 POST /api/v1/trial/signup
 {
-  "email":"direction@groupescolaire-palmiers.dz",
+  "email":"direction@groupescolaire-palmiers.example.com",
   "company":"Groupe Scolaire Les Palmiers",
   "first_name":"Yacine","last_name":"Belkacem",
   "role":"founder","employees":"51-200","country":"DZ","plan":"pilot",
@@ -562,7 +562,7 @@ cd front/web            && cp .env.local.example .env.local && npm install && np
 cd front/admin-dashboard && cp .env.example .env.local      && npm install && npm run dev
 ```
 
-Comptes utiles : `admin@leopardo-rh.com` / `password123` (super-admin), `ahmed.benali@techcorp-algerie.dz` / `password123` (manager principal), compte école créé par ce test : `direction@groupescolaire-palmiers.dz`.
+Comptes utiles : `admin@leopardo-rh.com` / `password123` (super-admin), `ahmed.benali@techcorp-algerie.example.com` / `password123` (manager principal), compte école créé par ce test : `direction@groupescolaire-palmiers.example.com`.
 
 ---
 

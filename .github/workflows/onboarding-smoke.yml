@@ -125,11 +125,11 @@ jobs:
         run: |
           set -euo pipefail
 
-          echo "Logging in as demo manager (ahmed.benali@techcorp-algerie.dz / password123, seeded by DemoCompanySeeder)..."
+          echo "Logging in as demo manager (ahmed.benali@techcorp-algerie.example.com / password123, seeded by DemoCompanySeeder)..."
           login_response=$(curl --fail --silent --show-error \
             --request POST "http://localhost:8000/api/v1/auth/login" \
             --header "Content-Type: application/json" \
-            --data '{"email":"ahmed.benali@techcorp-algerie.dz","password":"password123","device_name":"onboarding-smoke-ci"}')
+            --data '{"email":"ahmed.benali@techcorp-algerie.example.com","password":"password123","device_name":"onboarding-smoke-ci"}')
 
           token=$(echo "$login_response" | python3 -c "import sys,json; print(json.load(sys.stdin)['token'])")
 

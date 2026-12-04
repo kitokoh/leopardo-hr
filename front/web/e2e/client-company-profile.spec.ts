@@ -18,7 +18,7 @@ const baseUser = {
   id: 101,
   first_name: 'Sami',
   last_name: 'Bouzid',
-  email: 'sami.bouzid@techcorp-algerie.dz',
+  email: 'sami.bouzid@techcorp-algerie.example.com',
   role: 'manager',
   manager_role: 'principal',
   language: 'fr',

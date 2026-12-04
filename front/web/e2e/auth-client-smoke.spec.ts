@@ -13,7 +13,7 @@ const managerUser = {
   id: 101,
   first_name: 'Fatima',
   last_name: 'Meziane',
-  email: 'fatima.meziane@techcorp-algerie.dz',
+  email: 'fatima.meziane@techcorp-algerie.example.com',
   role: 'manager',
   manager_role: 'rh',
   language: 'fr',
@@ -94,7 +94,7 @@ async function mockDemoUsers(page: Page) {
               country: 'DZ',
               users: [
                 {
-                  email: 'ahmed.benali@techcorp-algerie.dz',
+                  email: 'ahmed.benali@techcorp-algerie.example.com',
                   name: 'Ahmed Benali',
                   role: 'manager',
                   manager_role: 'principal',
@@ -186,7 +186,7 @@ test.describe('Client web auth smoke', () => {
     // (le Set-Cookie de la réponse mockée n'est pas appliqué en Chromium).
     await setSessionCookie(page);
     await expect(page.getByRole('button', { name: /sign in|se connecter/i })).toBeVisible();
-    await page.getByLabel(/adresse email|email address/i).fill('fatima.meziane@techcorp-algerie.dz');
+    await page.getByLabel(/adresse email|email address/i).fill('fatima.meziane@techcorp-algerie.example.com');
     await page.getByLabel(/^mot de passe$|^password$/i).fill('password123');
     await page.getByRole('button', { name: /afficher le mot de passe|show password/i }).click();
     await expect(page.getByLabel(/^mot de passe$|^password$/i)).toHaveAttribute('type', 'text');
@@ -270,7 +270,7 @@ test.describe('Client web auth smoke', () => {
         id: 101,
         first_name: 'Fatima',
         last_name: 'Meziane',
-        email: 'fatima.meziane@techcorp-algerie.dz',
+        email: 'fatima.meziane@techcorp-algerie.example.com',
         role: 'manager',
         manager_role: 'rh',
         language: 'fr',
@@ -298,7 +298,7 @@ test.describe('Client web auth smoke', () => {
         id: 301,
         first_name: 'Karim',
         last_name: 'Aouad',
-        email: 'karim.aouad@techcorp-algerie.dz',
+        email: 'karim.aouad@techcorp-algerie.example.com',
         role: 'employee',
         manager_role: null,
         language: 'fr',
@@ -340,7 +340,7 @@ test.describe('Client web auth smoke', () => {
     await page.getByRole('button', { name: /try a demo account|acces demo|accès démo|demo access/i }).click();
     await page.getByRole('button', { name: /Ahmed Benali/i }).click();
 
-    await expect(page.getByLabel(/adresse email|email address/i)).toHaveValue('ahmed.benali@techcorp-algerie.dz');
+    await expect(page.getByLabel(/adresse email|email address/i)).toHaveValue('ahmed.benali@techcorp-algerie.example.com');
     await expect(page.getByLabel(/^mot de passe$|^password$/i)).toHaveValue('password123');
 
     const events = await analyticsEvents(page);

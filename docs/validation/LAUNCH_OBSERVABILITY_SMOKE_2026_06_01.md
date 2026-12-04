@@ -5,7 +5,7 @@
 Validation Render du lot 69.6 apres corrections #691, #693, #694 et #695 sur `GET /api/v1/launch-readiness`.
 
 - API : `https://gestionemployerbackend.onrender.com/api/v1`
-- Persona : manager demo `ahmed.benali@techcorp-algerie.dz`
+- Persona : manager demo `ahmed.benali@techcorp-algerie.example.com`
 - Branche source : `main`
 
 ## Smoke technique

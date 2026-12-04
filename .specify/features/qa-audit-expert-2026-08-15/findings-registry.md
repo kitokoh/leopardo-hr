@@ -16,8 +16,8 @@
 ## A. Vérifications runtime effectuées (preuves)
 
 - [x] **API Render live** (gestionemployerbackend.onrender.com, health `4.23.5`, main = `4.24.0`) :
-  - `POST /api/v1/auth/login` avec comptes démo (ahmed.benali@techcorp-algerie.dz,
-    karim.aouad@techcorp-algerie.dz, sofiane.mrad@digitalflow.tn / password123) → **500 Server Error**
+  - `POST /api/v1/auth/login` avec comptes démo (ahmed.benali@techcorp-algerie.example.com,
+    karim.aouad@techcorp-algerie.example.com, sofiane.mrad@digitalflow.example.com / password123) → **500 Server Error**
     (→ DÉJÀ COUVERT **#2652 [P0]**). Cause racine identifiée (voir F-01).
   - `admin@leopardo-rh.com/password123` (login tenant + platform) → 401 INVALID_CREDENTIALS ;
     `/api/v1/demo-users` → 404 (gate délibérée hors DEMO_MODE_ENABLED, testée en local)

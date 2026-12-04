@@ -41,7 +41,7 @@ def did(raw):
     d = j(raw).get("data", {})
     return d.get("id") if isinstance(d, dict) else None
 
-tok = login("ahmed.benali@techcorp-algerie.dz")
+tok = login("ahmed.benali@techcorp-algerie.example.com")
 print("token:", "OK" if tok else "FAIL")
 today = datetime.date.today()
 dep = (today + datetime.timedelta(days=5)).isoformat()

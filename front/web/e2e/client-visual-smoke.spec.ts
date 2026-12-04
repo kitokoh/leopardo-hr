@@ -5,7 +5,7 @@ const visualUser = {
   id: 101,
   first_name: 'Fatima',
   last_name: 'Meziane',
-  email: 'fatima.meziane@techcorp-algerie.dz',
+  email: 'fatima.meziane@techcorp-algerie.example.com',
   role: 'manager',
   manager_role: 'principal',
   language: 'fr',
@@ -124,7 +124,7 @@ async function mockDashboard(page: Page) {
               country: 'DZ',
               users: [
                 {
-                  email: 'fatima.meziane@techcorp-algerie.dz',
+                  email: 'fatima.meziane@techcorp-algerie.example.com',
                   name: 'Fatima Meziane',
                   role: 'manager',
                   manager_role: 'rh',

@@ -235,23 +235,23 @@ the counts below only reflect strings a real user could actually see on screen.
 - [P1] `front/zkteco-kiosk/app.js:684` autorise que les URLs d
 - [P1] `front/zkteco-kiosk/app.js:814` TechCorp Algerie SARL
 - [P1] `front/zkteco-kiosk/app.js:816` Ahmed Benali
-- [P1] `front/zkteco-kiosk/app.js:816` ahmed.benali@techcorp-algerie.dz
+- [P1] `front/zkteco-kiosk/app.js:816` ahmed.benali@techcorp-algerie.example.com
 - [P1] `front/zkteco-kiosk/app.js:817` Fatima Meziane
-- [P1] `front/zkteco-kiosk/app.js:817` fatima.meziane@techcorp-algerie.dz
+- [P1] `front/zkteco-kiosk/app.js:817` fatima.meziane@techcorp-algerie.example.com
 - [P1] `front/zkteco-kiosk/app.js:818` Karim Aouad
-- [P1] `front/zkteco-kiosk/app.js:818` karim.aouad@techcorp-algerie.dz
+- [P1] `front/zkteco-kiosk/app.js:818` karim.aouad@techcorp-algerie.example.com
 - [P1] `front/zkteco-kiosk/app.js:822` PharmaPlus Casablanca
 - [P1] `front/zkteco-kiosk/app.js:824` Amina Tahiri
-- [P1] `front/zkteco-kiosk/app.js:824` amina.tahiri@pharmaplus.ma
+- [P1] `front/zkteco-kiosk/app.js:824` amina.tahiri@pharmaplus.example.com
 - [P1] `front/zkteco-kiosk/app.js:825` Sara Mansouri
-- [P1] `front/zkteco-kiosk/app.js:825` sara.mansouri@pharmaplus.ma
+- [P1] `front/zkteco-kiosk/app.js:825` sara.mansouri@pharmaplus.example.com
 - [P1] `front/zkteco-kiosk/app.js:826` Youssef Bennani
-- [P1] `front/zkteco-kiosk/app.js:826` youssef.bennani@pharmaplus.ma
+- [P1] `front/zkteco-kiosk/app.js:826` youssef.bennani@pharmaplus.example.com
 - [P1] `front/zkteco-kiosk/app.js:830` DigitalFlow Tunis
 - [P1] `front/zkteco-kiosk/app.js:832` Sofiane Mrad
-- [P1] `front/zkteco-kiosk/app.js:832` sofiane.mrad@digitalflow.tn
+- [P1] `front/zkteco-kiosk/app.js:832` sofiane.mrad@digitalflow.example.com
 - [P1] `front/zkteco-kiosk/app.js:833` Olfa Trabelsi
-- [P1] `front/zkteco-kiosk/app.js:833` olfa.trabelsi@digitalflow.tn
+- [P1] `front/zkteco-kiosk/app.js:833` olfa.trabelsi@digitalflow.example.com
 - [P1] `front/zkteco-kiosk/app.js:834` Aziz Khelifi
 - ... 504 more signals
 

@@ -68,7 +68,7 @@ try {
     Write-Host "URL API/Web: http://localhost:8000"
     Write-Host ""
     Write-Host "Identifiants démo manager (si -SeedDemo exécuté):"
-    Write-Host "Email: ahmed.benali@techcorp-algerie.dz"
+    Write-Host "Email: ahmed.benali@techcorp-algerie.example.com"
     Write-Host "Mot de passe: password123"
 }
 finally {

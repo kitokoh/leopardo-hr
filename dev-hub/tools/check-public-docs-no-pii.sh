@@ -45,7 +45,11 @@ FAIL=0
 # (support@, contact@leopardo-rh.com, noreply@, les adresses d'exemple des
 # domaines réservés) sont légitimes. On cible les adresses personnelles.
 EMAIL_RE='[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}'
-ALLOWED_EMAIL_RE='@(leopardo-rh\.com|leopardo\.com|example\.(com|org|net)|example\.invalid|localhost)$'
+# RFC 2606 reserve example.com ET tous ses sous-domaines : `techcorp.example.com`
+# est aussi impossible a enregistrer par un tiers que `example.com`. La regle
+# d'origine n'acceptait que le domaine nu, ce qui rejetait les personas de demo
+# pourtant placees sur un domaine reserve (#7982).
+ALLOWED_EMAIL_RE='@(([A-Za-z0-9-]+\.)*example\.(com|org|net)|([A-Za-z0-9-]+\.)*example\.invalid|leopardo-rh\.com|leopardo\.com|localhost)$'
 
 for f in "${FILES[@]}"; do
     [ -f "$f" ] || continue

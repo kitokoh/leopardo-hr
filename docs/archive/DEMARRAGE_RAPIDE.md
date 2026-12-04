@@ -70,9 +70,9 @@ Utilisez ces comptes pour tester les différentes fonctionnalités du MVP. Le mo
 
 | Rôle | Email | Mot de passe |
 | :--- | :--- | :--- |
-| **Manager Principal** | `ahmed.benali@techcorp-algerie.dz` | `password123` |
-| **Manager RH** | `fatima.meziane@techcorp-algerie.dz` | `password123` |
-| **Employé** | `karim.aouad@techcorp-algerie.dz` | `password123` |
+| **Manager Principal** | `ahmed.benali@techcorp-algerie.example.com` | `password123` |
+| **Manager RH** | `fatima.meziane@techcorp-algerie.example.com` | `password123` |
+| **Employé** | `karim.aouad@techcorp-algerie.example.com` | `password123` |
 
 ---
 

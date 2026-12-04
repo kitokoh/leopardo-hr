@@ -93,7 +93,7 @@ Ces variables sont configurées dans le tableau de bord Render et ne doivent **j
 | :--- | :--- |
 | **Nom** | Ahmed Benali |
 | **Matricule** | EMP-001 |
-| **Email** | `ahmed.benali@techcorp-algerie.dz` |
+| **Email** | `ahmed.benali@techcorp-algerie.example.com` |
 | **Mot de passe** | `*** communiquer hors repo / a faire tourner si depot public ***` |
 | **Permissions** | Tout (validation absences, paies, équipe) |
 
@@ -102,18 +102,18 @@ Ces variables sont configurées dans le tableau de bord Render et ne doivent **j
 | :--- | :--- |
 | **Nom** | Fatima Meziane |
 | **Matricule** | EMP-002 |
-| **Email** | `fatima.meziane@techcorp-algerie.dz` |
+| **Email** | `fatima.meziane@techcorp-algerie.example.com` |
 | **Mot de passe** | `*** communiquer hors repo / a faire tourner si depot public ***` |
 | **Permissions** | Gestion RH (congés, absences, avances) |
 
 #### 🟢 Rôle : Employé (×5 comptes disponibles)
 | Nom | Email | Mot de passe |
 | :--- | :--- | :--- |
-| Karim Aouad | `karim.aouad@techcorp-algerie.dz` | `*** communiquer hors repo / a faire tourner si depot public ***` |
-| Amina Brahimi | `amina.brahimi@techcorp-algerie.dz` | `*** communiquer hors repo / a faire tourner si depot public ***` |
-| Youcef Kaddour | `youcef.kaddour@techcorp-algerie.dz` | `*** communiquer hors repo / a faire tourner si depot public ***` |
-| Nadia Tlemçani | `nadia.tlemcani@techcorp-algerie.dz` | `*** communiquer hors repo / a faire tourner si depot public ***` |
-| Mehdi Saadi | `mehdi.saadi@techcorp-algerie.dz` | `*** communiquer hors repo / a faire tourner si depot public ***` |
+| Karim Aouad | `karim.aouad@techcorp-algerie.example.com` | `*** communiquer hors repo / a faire tourner si depot public ***` |
+| Amina Brahimi | `amina.brahimi@techcorp-algerie.example.com` | `*** communiquer hors repo / a faire tourner si depot public ***` |
+| Youcef Kaddour | `youcef.kaddour@techcorp-algerie.example.com` | `*** communiquer hors repo / a faire tourner si depot public ***` |
+| Nadia Tlemçani | `nadia.tlemcani@techcorp-algerie.example.com` | `*** communiquer hors repo / a faire tourner si depot public ***` |
+| Mehdi Saadi | `mehdi.saadi@techcorp-algerie.example.com` | `*** communiquer hors repo / a faire tourner si depot public ***` |
 
 ---
 

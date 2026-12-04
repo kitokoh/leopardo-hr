@@ -108,7 +108,7 @@ export default function () {
     const loginRes = http.post(
       `${BASE_URL}/auth/login`,
       JSON.stringify({
-        email: __ENV.STRESS_MANAGER_EMAIL || 'manager@techcorp-algerie.dz',
+        email: __ENV.STRESS_MANAGER_EMAIL || 'manager@techcorp-algerie.example.com',
         password: __ENV.STRESS_MANAGER_PASSWORD || 'password123',
         device_name: 'k6-stress',
       }),

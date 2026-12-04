@@ -15,7 +15,7 @@
  *
  * Configuration par environnement (aucune valeur en dur) :
  *   export LEOPARDO_API_URL="http://localhost:8000/api/v1"
- *   export LEOPARDO_EMAIL="ahmed.benali@techcorp-algerie.dz"
+ *   export LEOPARDO_EMAIL="ahmed.benali@techcorp-algerie.example.com"
  *   export LEOPARDO_PASSWORD="<mot de passe du persona — voir docs/DEMO_ACCOUNTS.md>"
  *
  * Exécution : `npx tsx examples/sdk-usage-example.ts` (ou ts-node).

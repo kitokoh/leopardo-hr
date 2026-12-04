@@ -232,7 +232,7 @@ async function loadDemoUsers() {
             print({
                 error: 'DEMO_MODE_DISABLED',
                 message: 'Les profils demo ne sont pas disponibles sur cet environnement (le flux /api/v1/demo-users renvoie 404).',
-                hint: "Le mode demo (variable DEMO_MODE_ENABLED=true) est desactive sur ce service. Deux options : 1) renseigner vos propres identifiants dans le formulaire ci-dessous ; 2) activer DEMO_MODE_ENABLED sur l'environnement (staging) via le dashboard Render. Les comptes tenant demo restent utilisables sans ce flux (ex. ahmed.benali@techcorp-algerie.dz / password123).",
+                hint: "Le mode demo (variable DEMO_MODE_ENABLED=true) est desactive sur ce service. Deux options : 1) renseigner vos propres identifiants dans le formulaire ci-dessous ; 2) activer DEMO_MODE_ENABLED sur l'environnement (staging) via le dashboard Render. Les comptes tenant demo restent utilisables sans ce flux (ex. ahmed.benali@techcorp-algerie.example.com / password123).",
             });
         } else {
             print(result);

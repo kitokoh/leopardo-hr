@@ -5,8 +5,8 @@
 Validation Render du lot 69.5 apres corrections #686, #688 et #689.
 
 - API : `https://gestionemployerbackend.onrender.com/api/v1`
-- Manager demo : `ahmed.benali@techcorp-algerie.dz`
-- Employe demo : `karim.aouad@techcorp-algerie.dz`
+- Manager demo : `ahmed.benali@techcorp-algerie.example.com`
+- Employe demo : `karim.aouad@techcorp-algerie.example.com`
 - Branche source : `main`
 
 ## Resultats

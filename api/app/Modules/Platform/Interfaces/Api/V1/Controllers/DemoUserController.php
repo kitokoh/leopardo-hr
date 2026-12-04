@@ -55,32 +55,32 @@ class DemoUserController extends Controller
                 'country' => 'DZ',
                 'plan' => 'Starter',
                 'users' => [
-                    $this->persona('Ahmed Benali', 'ahmed.benali@techcorp-algerie.dz', 'manager', 'principal', 'web-manager', '/dashboard', [
+                    $this->persona('Ahmed Benali', 'ahmed.benali@techcorp-algerie.example.com', 'manager', 'principal', 'web-manager', '/dashboard', [
                         'Dashboard dirigeant',
                         'Readiness lancement',
                         'Paie et exports',
                     ]),
-                    $this->persona('Fatima Meziane', 'fatima.meziane@techcorp-algerie.dz', 'manager', 'rh', 'web-manager', '/dashboard', [
+                    $this->persona('Fatima Meziane', 'fatima.meziane@techcorp-algerie.example.com', 'manager', 'rh', 'web-manager', '/dashboard', [
                         'Employes et absences',
                         'Analytics communication',
                         'Onboarding RH',
                     ]),
-                    $this->persona('Samir Boukhalfa', 'samir.boukhalfa@techcorp-algerie.dz', 'manager', 'dept', 'web-manager', '/dashboard', [
+                    $this->persona('Samir Boukhalfa', 'samir.boukhalfa@techcorp-algerie.example.com', 'manager', 'dept', 'web-manager', '/dashboard', [
                         'Equipe departement',
                         'Absences equipe',
                         'Projets et taches',
                     ]),
-                    $this->persona('Lina Haddad', 'lina.haddad@techcorp-algerie.dz', 'manager', 'comptable', 'web-manager', '/dashboard', [
+                    $this->persona('Lina Haddad', 'lina.haddad@techcorp-algerie.example.com', 'manager', 'comptable', 'web-manager', '/dashboard', [
                         'Paie',
                         'Exports bancaires',
                         'Suivi financier RH',
                     ]),
-                    $this->persona('Nassim Cheriet', 'nassim.cheriet@techcorp-algerie.dz', 'manager', 'superviseur', 'kiosk-supervisor', '/biometrics', [
+                    $this->persona('Nassim Cheriet', 'nassim.cheriet@techcorp-algerie.example.com', 'manager', 'superviseur', 'kiosk-supervisor', '/biometrics', [
                         'Pointage terrain',
                         'Kiosk',
                         'Demandes biometrie',
                     ]),
-                    $this->persona('Karim Aouad', 'karim.aouad@techcorp-algerie.dz', 'employee', null, 'mobile-employee', '/me', [
+                    $this->persona('Karim Aouad', 'karim.aouad@techcorp-algerie.example.com', 'employee', null, 'mobile-employee', '/me', [
                         'Self-service employe',
                         'Pointage mobile',
                         'Notifications et absences',
@@ -93,19 +93,19 @@ class DemoUserController extends Controller
                 'country' => 'MA',
                 'plan' => 'Business',
                 'users' => [
-                    $this->persona('Amina Tahiri', 'amina.tahiri@pharmaplus.ma', 'manager', 'principal', 'web-manager', '/dashboard', [
+                    $this->persona('Amina Tahiri', 'amina.tahiri@pharmaplus.example.com', 'manager', 'principal', 'web-manager', '/dashboard', [
                         'Dashboard dirigeant',
                         'Readiness lancement',
                     ]),
-                    $this->persona('Sara Mansouri', 'sara.mansouri@pharmaplus.ma', 'manager', 'rh', 'web-manager', '/dashboard', [
+                    $this->persona('Sara Mansouri', 'sara.mansouri@pharmaplus.example.com', 'manager', 'rh', 'web-manager', '/dashboard', [
                         'Employes et absences',
                         'Communication interne',
                     ]),
-                    $this->persona('Rachid Benjelloun', 'rachid.benjelloun@pharmaplus.ma', 'manager', 'comptable', 'web-manager', '/dashboard', [
+                    $this->persona('Rachid Benjelloun', 'rachid.benjelloun@pharmaplus.example.com', 'manager', 'comptable', 'web-manager', '/dashboard', [
                         'Paie',
                         'Exports',
                     ]),
-                    $this->persona('Youssef Bennani', 'youssef.bennani@pharmaplus.ma', 'employee', null, 'mobile-employee', '/me', [
+                    $this->persona('Youssef Bennani', 'youssef.bennani@pharmaplus.example.com', 'employee', null, 'mobile-employee', '/me', [
                         'Self-service employe',
                         'Notifications',
                     ]),
@@ -117,19 +117,19 @@ class DemoUserController extends Controller
                 'country' => 'TN',
                 'plan' => 'Business',
                 'users' => [
-                    $this->persona('Sofiane Mrad', 'sofiane.mrad@digitalflow.tn', 'manager', 'principal', 'web-manager', '/dashboard', [
+                    $this->persona('Sofiane Mrad', 'sofiane.mrad@digitalflow.example.com', 'manager', 'principal', 'web-manager', '/dashboard', [
                         'Dashboard dirigeant',
                         'Readiness lancement',
                     ]),
-                    $this->persona('Olfa Trabelsi', 'olfa.trabelsi@digitalflow.tn', 'manager', 'rh', 'web-manager', '/dashboard', [
+                    $this->persona('Olfa Trabelsi', 'olfa.trabelsi@digitalflow.example.com', 'manager', 'rh', 'web-manager', '/dashboard', [
                         'Employes et absences',
                         'Communication interne',
                     ]),
-                    $this->persona('Marwen Chakroun', 'marwen.chakroun@digitalflow.tn', 'manager', 'superviseur', 'kiosk-supervisor', '/biometrics', [
+                    $this->persona('Marwen Chakroun', 'marwen.chakroun@digitalflow.example.com', 'manager', 'superviseur', 'kiosk-supervisor', '/biometrics', [
                         'Pointage terrain',
                         'Demandes biometrie',
                     ]),
-                    $this->persona('Aziz Khelifi', 'aziz.khelifi@digitalflow.tn', 'employee', null, 'mobile-employee', '/me', [
+                    $this->persona('Aziz Khelifi', 'aziz.khelifi@digitalflow.example.com', 'employee', null, 'mobile-employee', '/me', [
                         'Self-service employe',
                         'Pointage mobile',
                     ]),

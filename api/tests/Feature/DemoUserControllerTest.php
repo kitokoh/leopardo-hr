@@ -85,7 +85,7 @@ class DemoUserControllerTest extends TestCase
 
         $this->getJson('/api/v1/demo-users')
             ->assertOk()
-            ->assertJsonPath('data.companies.0.users.0.email', 'ahmed.benali@techcorp-algerie.dz');
+            ->assertJsonPath('data.companies.0.users.0.email', 'ahmed.benali@techcorp-algerie.example.com');
     }
 
     public function test_demo_users_personas_can_actually_log_into_the_platform(): void
@@ -198,7 +198,7 @@ class DemoUserControllerTest extends TestCase
             'company_id' => $companies['techcorp-algerie']?->id,
             'first_name' => 'Readiness',
             'last_name' => 'Demo',
-            'email' => 'readiness.demo@techcorp-algerie.dz',
+            'email' => 'readiness.demo@techcorp-algerie.example.com',
             'password_hash' => Hash::make('password123'),
             'role' => 'employee',
             'status' => 'active',
@@ -261,7 +261,7 @@ class DemoUserControllerTest extends TestCase
                 'company_id' => $companies['techcorp-algerie']?->id,
                 'first_name' => 'Disabled',
                 'last_name' => 'Backfill',
-                'email' => 'disabled.backfill@techcorp-algerie.dz',
+                'email' => 'disabled.backfill@techcorp-algerie.example.com',
                 'password_hash' => Hash::make('password123'),
                 'role' => 'employee',
                 'status' => 'active',
@@ -304,7 +304,7 @@ class DemoUserControllerTest extends TestCase
             'company_id' => $company->id,
             'first_name' => 'Ahmed',
             'last_name' => 'Benali',
-            'email' => 'ahmed.benali@techcorp-algerie.dz',
+            'email' => 'ahmed.benali@techcorp-algerie.example.com',
             'password_hash' => Hash::make('password123'),
             'role' => 'manager',
             'manager_role' => 'principal',

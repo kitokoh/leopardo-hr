@@ -46,7 +46,7 @@ test.describe('middleware — token Sanctum id|secret (#6726)', () => {
             id: 101,
             first_name: 'Fatima',
             last_name: 'Meziane',
-            email: 'fatima.meziane@techcorp-algerie.dz',
+            email: 'fatima.meziane@techcorp-algerie.example.com',
             role: 'manager',
             manager_role: 'rh',
             language: 'fr',

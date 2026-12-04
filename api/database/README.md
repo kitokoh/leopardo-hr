@@ -172,15 +172,15 @@ $payroll = Payroll::factory()->withAdvanceDeduction(10000)->create();
 
 ```
 Manager principal :
-  Email    : ahmed.benali@techcorp-algerie.dz
+  Email    : ahmed.benali@techcorp-algerie.example.com
   Password : password123
 
 Manager RH :
-  Email    : fatima.meziane@techcorp-algerie.dz
+  Email    : fatima.meziane@techcorp-algerie.example.com
   Password : password123
 
 Employé :
-  Email    : karim.aouad@techcorp-algerie.dz
+  Email    : karim.aouad@techcorp-algerie.example.com
   Password : password123
 
 Super Admin :

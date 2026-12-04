@@ -15,12 +15,12 @@ BASE = "http://127.0.0.1:8000/api/v1"
 API_DIR = "/workspace/leopardo-hr/api"
 
 PROFILES = {
-    "principal":  ("ahmed.benali@techcorp-algerie.dz", "password123"),
-    "rh":         ("fatima.meziane@techcorp-algerie.dz", "password123"),
-    "dept_mgr":   ("samir.boukhalfa@techcorp-algerie.dz", "password123"),
-    "comptable":  ("lina.haddad@techcorp-algerie.dz", "password123"),
-    "superviseur":("nassim.cheriet@techcorp-algerie.dz", "password123"),
-    "employe":    ("karim.aouad@techcorp-algerie.dz", "password123"),
+    "principal":  ("ahmed.benali@techcorp-algerie.example.com", "password123"),
+    "rh":         ("fatima.meziane@techcorp-algerie.example.com", "password123"),
+    "dept_mgr":   ("samir.boukhalfa@techcorp-algerie.example.com", "password123"),
+    "comptable":  ("lina.haddad@techcorp-algerie.example.com", "password123"),
+    "superviseur":("nassim.cheriet@techcorp-algerie.example.com", "password123"),
+    "employe":    ("karim.aouad@techcorp-algerie.example.com", "password123"),
 }
 
 # (label, method, path, body)
@@ -32,7 +32,7 @@ ENDPOINTS = [
     ("auth.profile.patch",    "PATCH","/auth/profile", {"preferred_name": "Eval"}),
     # --- RH coeur ---
     ("employees.list",        "GET",  "/employees", None),
-    ("employees.create",      "POST", "/employees", {"first_name": "Test", "last_name": "Eval", "email": "test.eval@techcorp-algerie.dz", "role": "employee", "salary_type": "fixed", "salary_base": 50000}),
+    ("employees.create",      "POST", "/employees", {"first_name": "Test", "last_name": "Eval", "email": "test.eval@techcorp-algerie.example.com", "role": "employee", "salary_type": "fixed", "salary_base": 50000}),
     ("departments.list",      "GET",  "/departments", None),
     ("departments.create",    "POST", "/departments", {"name": "Eval Dept"}),
     ("positions.list",        "GET",  "/positions", None),

@@ -35,10 +35,10 @@ def j(raw):
     try: return json.loads(raw)
     except: return {}
 
-tok = login("ahmed.benali@techcorp-algerie.dz")
+tok = login("ahmed.benali@techcorp-algerie.example.com")
 
 # --- 1. Isolation multi-tenant: PharmaPlus (sans travelagency) ---
-ptok = login("amina.tahiri@pharmaplus.ma")
+ptok = login("amina.tahiri@pharmaplus.example.com")
 print("pharmaplus token:", "OK" if ptok else "FAIL")
 st, raw, ms = req("GET", "/travel/ping", ptok); rec("gating module (tenant sans travelagency)", "GET", "/travel/ping", st, ms, raw)
 st, raw, ms = req("GET", "/travel/trips", ptok); rec("gating module trips", "GET", "/travel/trips", st, ms, raw)

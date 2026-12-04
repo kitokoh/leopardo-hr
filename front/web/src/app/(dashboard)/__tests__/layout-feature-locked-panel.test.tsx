@@ -44,7 +44,7 @@ function user(role: string, managerRole: string | null) {
     id: 101,
     first_name: 'Fatima',
     last_name: 'Meziane',
-    email: 'fatima.meziane@techcorp-algerie.dz',
+    email: 'fatima.meziane@techcorp-algerie.example.com',
     role,
     manager_role: managerRole,
     language: 'fr',

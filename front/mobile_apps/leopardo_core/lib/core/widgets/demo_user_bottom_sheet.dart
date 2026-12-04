@@ -38,19 +38,19 @@ const List<DemoCompany> demoCompanies = [
     country: 'DZ',
     users: [
       DemoUser(
-        email: 'ahmed.benali@techcorp-algerie.dz',
+        email: 'ahmed.benali@techcorp-algerie.example.com',
         name: 'Ahmed Benali',
         role: 'manager',
         managerRole: 'principal',
       ),
       DemoUser(
-        email: 'fatima.meziane@techcorp-algerie.dz',
+        email: 'fatima.meziane@techcorp-algerie.example.com',
         name: 'Fatima Meziane',
         role: 'manager',
         managerRole: 'rh',
       ),
       DemoUser(
-        email: 'karim.aouad@techcorp-algerie.dz',
+        email: 'karim.aouad@techcorp-algerie.example.com',
         name: 'Karim Aouad',
         role: 'employee',
       ),
@@ -61,19 +61,19 @@ const List<DemoCompany> demoCompanies = [
     country: 'MA',
     users: [
       DemoUser(
-        email: 'amina.tahiri@pharmaplus.ma',
+        email: 'amina.tahiri@pharmaplus.example.com',
         name: 'Amina Tahiri',
         role: 'manager',
         managerRole: 'principal',
       ),
       DemoUser(
-        email: 'sara.mansouri@pharmaplus.ma',
+        email: 'sara.mansouri@pharmaplus.example.com',
         name: 'Sara Mansouri',
         role: 'manager',
         managerRole: 'rh',
       ),
       DemoUser(
-        email: 'youssef.bennani@pharmaplus.ma',
+        email: 'youssef.bennani@pharmaplus.example.com',
         name: 'Youssef Bennani',
         role: 'employee',
       ),
@@ -84,19 +84,19 @@ const List<DemoCompany> demoCompanies = [
     country: 'TN',
     users: [
       DemoUser(
-        email: 'sofiane.mrad@digitalflow.tn',
+        email: 'sofiane.mrad@digitalflow.example.com',
         name: 'Sofiane Mrad',
         role: 'manager',
         managerRole: 'principal',
       ),
       DemoUser(
-        email: 'olfa.trabelsi@digitalflow.tn',
+        email: 'olfa.trabelsi@digitalflow.example.com',
         name: 'Olfa Trabelsi',
         role: 'manager',
         managerRole: 'rh',
       ),
       DemoUser(
-        email: 'aziz.khelifi@digitalflow.tn',
+        email: 'aziz.khelifi@digitalflow.example.com',
         name: 'Aziz Khelifi',
         role: 'employee',
       ),

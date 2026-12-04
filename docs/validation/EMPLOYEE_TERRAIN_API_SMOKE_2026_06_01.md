@@ -2,7 +2,7 @@
 
 Date : 2026-06-01  
 Backend : `https://gestionemployerbackend.onrender.com/api/v1`  
-Compte : `karim.aouad@techcorp-algerie.dz`  
+Compte : `karim.aouad@techcorp-algerie.example.com`  
 Reference main testee avant correction : `a4a0e1f2`
 
 ## Verdict

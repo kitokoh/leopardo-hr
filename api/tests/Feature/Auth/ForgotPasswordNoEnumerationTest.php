@@ -32,7 +32,7 @@ class ForgotPasswordNoEnumerationTest extends TestCase
         ]);
 
         /** @var Employee $employee */
-        $employee = new Employee(['email' => 'fatima.meziane@techcorp-algerie.dz']);
+        $employee = new Employee(['email' => 'fatima.meziane@techcorp-algerie.example.com']);
         $employee->forceFill([
             'password_hash' => Hash::make('password123'),
             'first_name' => 'Fatima',
@@ -64,14 +64,14 @@ class ForgotPasswordNoEnumerationTest extends TestCase
 
         Mail::shouldReceive('to')->once()->andThrow(new RuntimeException('Failed to authenticate on SMTP server'));
 
-        $this->postJson('/api/v1/auth/forgot-password', ['email' => 'fatima.meziane@techcorp-algerie.dz'])
+        $this->postJson('/api/v1/auth/forgot-password', ['email' => 'fatima.meziane@techcorp-algerie.example.com'])
             ->assertOk()
             ->assertJsonPath('success', true)
             ->assertJsonPath('message', 'PASSWORD_RESET_SENT');
 
         // Le token est quand même inséré en base (réessai possible).
         $this->assertDatabaseHas('public.password_reset_tokens', [
-            'email' => 'fatima.meziane@techcorp-algerie.dz',
+            'email' => 'fatima.meziane@techcorp-algerie.example.com',
         ]);
     }
 
@@ -81,12 +81,12 @@ class ForgotPasswordNoEnumerationTest extends TestCase
 
         $this->existingEmployee();
 
-        $this->postJson('/api/v1/auth/forgot-password', ['email' => 'fatima.meziane@techcorp-algerie.dz'])
+        $this->postJson('/api/v1/auth/forgot-password', ['email' => 'fatima.meziane@techcorp-algerie.example.com'])
             ->assertOk()
             ->assertJsonPath('message', 'PASSWORD_RESET_SENT');
 
         $this->assertDatabaseHas('public.password_reset_tokens', [
-            'email' => 'fatima.meziane@techcorp-algerie.dz',
+            'email' => 'fatima.meziane@techcorp-algerie.example.com',
         ]);
     }
 }

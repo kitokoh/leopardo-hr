@@ -36,7 +36,7 @@ def j(raw):
     try: return json.loads(raw)
     except: return {}
 
-tok = login("ahmed.benali@techcorp-algerie.dz")
+tok = login("ahmed.benali@techcorp-algerie.example.com")
 st, raw, ms = req("POST", "/travel/public-shop-token/rotate", tok)
 SHOP = j(raw).get("data", {}).get("token")
 H = {"X-Travel-Shop-Token": SHOP}

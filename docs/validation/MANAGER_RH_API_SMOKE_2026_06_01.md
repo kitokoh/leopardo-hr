@@ -2,7 +2,7 @@
 
 Date : 2026-06-01  
 Backend : `https://gestionemployerbackend.onrender.com/api/v1`  
-Compte : `ahmed.benali@techcorp-algerie.dz`  
+Compte : `ahmed.benali@techcorp-algerie.example.com`  
 Reference main testee avant correction : `efd4c150`  
 Reference main validee apres corrections : `8ba81073`
 

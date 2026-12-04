@@ -102,7 +102,7 @@ Après `--seed --demo`, les comptes suivants sont disponibles :
 
 | Rôle | Email | Mot de passe |
 |------|-------|-------------|
-| Manager principal | `ahmed.benali@techcorp-algerie.dz` | `password123` |
+| Manager principal | `ahmed.benali@techcorp-algerie.example.com` | `password123` |
 
 ---
 

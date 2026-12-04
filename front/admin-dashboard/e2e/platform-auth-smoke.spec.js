@@ -101,9 +101,9 @@ test('login page does not advertise demo or tenant employee accounts', async ({ 
   await page.goto('/login')
   // #4511/#4510 : les identifiants démo super-admin ont été retirés du bundle
   // admin — la page de login ne doit afficher ni sélecteur de démo, ni compte
-  // tenant (Ahmed Benali / karim.aouad@techcorp-algerie.dz étaient les comptes
+  // tenant (Ahmed Benali / karim.aouad@techcorp-algerie.example.com étaient les comptes
   // démo historiques, cf. #2693/#2695/#2696/#2697).
   await expect(page.locator('body')).not.toContainText(/Acces Demo/i)
   await expect(page.locator('body')).not.toContainText('Ahmed Benali')
-  await expect(page.locator('body')).not.toContainText('karim.aouad@techcorp-algerie.dz')
+  await expect(page.locator('body')).not.toContainText('karim.aouad@techcorp-algerie.example.com')
 })

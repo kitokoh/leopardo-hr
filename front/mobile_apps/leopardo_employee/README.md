@@ -78,9 +78,9 @@ Le fichier `.aab` se trouve dans : `build/app/outputs/bundle/release/app-release
 
 | Rôle | Email | Mot de passe |
 | :--- | :--- | :--- |
-| Manager principal | `ahmed.benali@techcorp-algerie.dz` | `password123` |
-| Manager RH | `fatima.meziane@techcorp-algerie.dz` | `password123` |
-| Employé | `karim.aouad@techcorp-algerie.dz` | `password123` |
+| Manager principal | `ahmed.benali@techcorp-algerie.example.com` | `password123` |
+| Manager RH | `fatima.meziane@techcorp-algerie.example.com` | `password123` |
+| Employé | `karim.aouad@techcorp-algerie.example.com` | `password123` |
 
 ## 📋 ID Application
 - **Package Android** : `com.leopardo.rh`
