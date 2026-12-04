@@ -66,6 +66,7 @@ use App\Modules\RestaurantManager\Interfaces\Api\V1\Controllers\RestaurantPurcha
 use App\Modules\RestaurantManager\Interfaces\Api\V1\Controllers\RestaurantReceivingController;
 use App\Modules\RestaurantManager\Interfaces\Api\V1\Controllers\RestaurantRefundController;
 use App\Modules\RestaurantManager\Interfaces\Api\V1\Controllers\RestaurantReportController;
+use App\Modules\RestaurantManager\Interfaces\Api\V1\Controllers\RestaurantTipReportController;
 use App\Modules\RestaurantManager\Interfaces\Api\V1\Controllers\RestaurantReportExportController;
 use App\Modules\RestaurantManager\Interfaces\Api\V1\Controllers\RestaurantReservationAvailabilityController;
 use App\Modules\RestaurantManager\Interfaces\Api\V1\Controllers\RestaurantReservationController;
@@ -352,6 +353,10 @@ Route::middleware(['throttle:api', 'auth:sanctum', 'token.refresh', 'tenant', 't
         Route::get('/reports/cogs', [RestaurantReportController::class, 'cogs']);
         Route::get('/reports/pos', [RestaurantReportController::class, 'pos']);
         Route::get('/reports/kpis', [RestaurantReportController::class, 'kpis']);
+
+        // #10166 — récapitulatif des pourboires par collaborateur (permission
+        // `restaurant.reports`, agrégation serveur, isolation tenant).
+        Route::get('/tips/summary', [RestaurantTipReportController::class, 'summary']);
         // REST-OS-8 (#8610) — vue consolidée groupe (lecture seule, périmètre
         // dérivé des assignations de ressources de l'acteur).
         Route::get('/reports/group', [RestaurantReportController::class, 'group']);

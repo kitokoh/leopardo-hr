@@ -5424,6 +5424,19 @@
       "referenceLabel": "Referans",
       "error": "Rezervasyon başarısız. Tekrar deneyin.",
       "required": "Lütfen adınızı, telefonunuzu ve bir saat seçin."
+    },
+    "tips": {
+      "title": "Çalışana göre bahşişler",
+      "total": "Toplam tahsil edilen",
+      "attributed": "Atanan",
+      "unassigned": "Atanmayan",
+      "employee": "Çalışan",
+      "orders": "Siparişler",
+      "amount": "Bahşişler",
+      "avg": "Ortalama",
+      "empty": "Bu dönemde bahşiş yok.",
+      "loading": "Yükleniyor...",
+      "loadError": "Bahşişler yüklenemedi."
     }
   },
   "edu": {

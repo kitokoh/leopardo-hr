@@ -55,6 +55,10 @@ class RestaurantOrder extends Model
         // (`users.id`). NULL pour les commandes POS, kiosque et sans compte.
         'public_client_id',
         'rider_id',
+        // #10166 — serveur ayant porté la commande (référence HR par valeur,
+        // sans FK). Bénéficiaire des pourboires ; NULL pour les commandes
+        // publiques/historiques (pourboires « non attribués »).
+        'served_by_employee_id',
         'status',
         'subtotal_minor',
         'tax_minor',

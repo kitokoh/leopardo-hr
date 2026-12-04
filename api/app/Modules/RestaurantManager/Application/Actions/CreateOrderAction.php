@@ -85,6 +85,9 @@ final class CreateOrderAction
                 'zone_id' => $data['zone_id'] ?? null,
                 'covers' => $data['covers'] ?? null,
                 'customer_contact_id' => $data['customer_contact_id'] ?? null,
+                // #10166 — le serveur qui crée la commande en devient le
+                // bénéficiaire des pourboires (répartition par collaborateur).
+                'served_by_employee_id' => $actor->id,
                 'status' => 'draft',
                 'currency' => $branch->currency ?: 'DZD',
                 'source' => $data['source'] ?? 'pos',

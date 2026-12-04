@@ -8,6 +8,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { ChartColumn, Download } from 'lucide-react';
 import { ModulePageShell } from '@/components/module-page-shell';
+import RestaurantTipsSection from '@/components/restaurant/RestaurantTipsSection';
 import { apiFetch } from '@/lib/api-client';
 import { getPreferredLocale } from '@/lib/i18n';
 import { t } from '@/lib/i18n/locale-catalog';
@@ -109,6 +110,9 @@ export default function RestaurantReportsPage() {
           </dl>
         )}
       </div>
+
+      {/* #10166 — récapitulatif des pourboires par collaborateur */}
+      <RestaurantTipsSection from={from} to={to} />
     </ModulePageShell>
   );
 }
