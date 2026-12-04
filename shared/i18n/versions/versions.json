@@ -40,7 +40,7 @@
       "updated_at": "2026-11-10T13:00:00Z"
     },
     "en": {
-      "checksum": "9e803091c8c92d3c2d158cc1fce58ca761ad0480fc8aa1208a0920ee130558b9",
+      "checksum": "5a3378677de1017289b6688ce29b365b4814d0f236f096754d975eca257555ed",
       "version": "1.0.1",
       "updated_at": "2026-11-10T13:00:00Z"
     }
@@ -49,20 +49,20 @@
     "web": {
       "checksums": {
         "ar": "95d999a50b6a6bfb42cab8522880c944f2d6b3d0d80a0cff137a8f0243f53f92",
-        "en": "9e803091c8c92d3c2d158cc1fce58ca761ad0480fc8aa1208a0920ee130558b9",
+        "en": "5a3378677de1017289b6688ce29b365b4814d0f236f096754d975eca257555ed",
         "fr": "cd4a899d3ec093dda34e1c2a70fd0102fd21d6f59a206d0eb56b72aaeb62df85",
         "tr": "8d06b810ec91b0a775fb8dcd8995c5545d31176427b39ac36a729ad3e4e0ba1b"
       },
-      "updated_at": "2026-12-04T04:28:39.043Z"
+      "updated_at": "2026-12-04T04:42:24.140Z"
     },
     "admin": {
       "checksums": {
         "ar": "4a6a2b551ebd486fda1840ca8cea89c02bed5bdb524522cb59692b35626cd56c",
-        "en": "86c3b01576623b0b0e8258fc0fe3f96eec63053f8949e2d5cc66f6356d8031a7",
+        "en": "1ccd2fcbeee9d0da96d8db3bb00de704781e5b435863dd430f0d50c54fc648b2",
         "fr": "5897cfe1f8c7496c508970374371b2ecf951b9ebe6631eecfd1dbe9fbf96337c",
         "tr": "0ab8d433b41a33b9459d74a79dcfe513255f31eff1baf8de8c477b134f438d51"
       },
-      "updated_at": "2026-12-04T04:28:39.132Z"
+      "updated_at": "2026-12-04T04:42:24.219Z"
     }
   }
 }

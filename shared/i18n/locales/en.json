@@ -6601,7 +6601,7 @@
       "noData": "No data for this period.",
       "totalAmount": "Amount",
       "salesCount": "Sales",
-      "totalQuantity": "Volume (L)",
+      "totalQuantity": "Volume (litres)",
       "averageBasket": "Average basket",
       "topProducts": "Top products",
       "shiftTitle": "Shift summary",
