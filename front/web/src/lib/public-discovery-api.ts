@@ -197,6 +197,9 @@ const VERTICAL_PATHS: Record<string, string> = {
   // #9592 — vitrine publique Pharmacie : le provider `pharmacy` existe
   // désormais côté API, ses fiches `/pharmacies/{slug}` sont donc indexables.
   pharmacy: '/pharmacies',
+  // SALON-001 (#10156) — vitrine publique SalonManager : le provider `salon`
+  // expose ses fiches `/salons/{slug}`, désormais indexables au sitemap.
+  salon: '/salons',
 };
 
 /**

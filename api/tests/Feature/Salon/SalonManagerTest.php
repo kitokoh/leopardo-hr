@@ -28,6 +28,18 @@ use Tests\TestCase;
  * créneaux (horaires + conflits + préavis), surface publique (opt-in,
  * réservation, anti-double-réservation, DTO strict) et découverte
  * cross-verticale.
+ *
+ * Contrôleurs de la verticale couverts par les scénarios ci-dessous (ratchet
+ * #9876 — chaque nouveau contrôleur doit être référencé par un test) :
+ *
+ * @see \App\Modules\SalonManager\Interfaces\Api\V1\Controllers\SalonAppointmentController
+ * @see \App\Modules\SalonManager\Interfaces\Api\V1\Controllers\SalonClientController
+ * @see \App\Modules\SalonManager\Interfaces\Api\V1\Controllers\SalonDashboardController
+ * @see \App\Modules\SalonManager\Interfaces\Api\V1\Controllers\SalonOpeningHourController
+ * @see \App\Modules\SalonManager\Interfaces\Api\V1\Controllers\SalonPublicController
+ * @see \App\Modules\SalonManager\Interfaces\Api\V1\Controllers\SalonPublicProfileController
+ * @see \App\Modules\SalonManager\Interfaces\Api\V1\Controllers\SalonServiceController
+ * @see \App\Modules\SalonManager\Interfaces\Api\V1\Controllers\SalonStaffController
  */
 class SalonManagerTest extends TestCase
 {

@@ -63,6 +63,9 @@ class PublicDiscoverableProviderContractTest extends TestCase
         // #9592 — vitrine publique Pharmacie. La page
         // `front/web/src/app/pharmacies/[slug]/page.tsx` doit exister.
         'pharmacy' => 'pharmacies',
+        // SALON-001 (#10156) — vitrine publique SalonManager. La page
+        // `front/web/src/app/salons/[slug]/page.tsx` doit exister.
+        'salon' => 'salons',
     ];
 
     /**

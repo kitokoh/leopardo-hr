@@ -35,6 +35,11 @@ async function fetchSalons(): Promise<DiscoveryItem[]> {
     const response = await fetch(`${resolveBackendBaseUrl()}/public/discover?type=salon&per_page=50`, {
       headers: { Accept: 'application/json' },
       next: { revalidate: 60 },
+      // #10156 — borne le rendu SSR : sans signal, un backend injoignable
+      // bloque jusqu'au timeout TCP du runtime et le build statique échoue
+      // (`Failed to build /salons/page ... took more than 60 seconds`).
+      // Même garde-fou que `collectVerticalProfilePages` (#9357).
+      signal: AbortSignal.timeout(8_000),
     });
 
     if (!response.ok) {

@@ -71,6 +71,9 @@ export async function getPublicSalon(slug: string): Promise<PublicSalonProfile |
         headers: { Accept: 'application/json' },
         // Vitrine : cache court côté serveur (les publications changent peu).
         next: { revalidate: 60 },
+        // #10156 — borne le rendu SSR (même garde-fou que #9357) : un backend
+        // injoignable ne doit jamais bloquer le build statique.
+        signal: AbortSignal.timeout(8_000),
       },
     );
 
@@ -111,6 +114,8 @@ export async function getPublicSalonAvailability(
         headers: { Accept: 'application/json' },
         // Les disponibilités bougent à chaque réservation : pas de cache.
         cache: 'no-store',
+        // #10156 — borne l'appel : une API lente ne bloque pas le rendu.
+        signal: AbortSignal.timeout(8_000),
       },
     );
 

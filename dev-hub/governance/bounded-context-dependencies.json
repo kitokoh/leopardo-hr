@@ -939,12 +939,6 @@
     },
     {
       "from": "BC-42",
-      "to": "BC-01",
-      "baseline": false,
-      "note": "SALON → PLATFORM — ChecksSalonSolution lit le feature flag `salonmanager` (FeatureFlag) pour le gate fail-closed des routes /api/v1/salon-manager/* : une solution inactive répond 403 SALON_SOLUTION_INACTIVE. Aucune donnée de plateforme n'est exposée. Arête identique à BC-40 → BC-01 et BC-39 → BC-01."
-    },
-    {
-      "from": "BC-42",
       "to": "BC-02",
       "baseline": false,
       "note": "SALON → TENANT — SalonDiscoverableProvider et SalonPublicController résolvent le tenant par slug public (Company, PublicTenantResolver) pour la vitrine et la réservation en ligne sans compte. Le scope tenant est posé avant toute lecture ; aucune donnée d'un autre tenant n'est atteignable. Arête identique à BC-41 → BC-02."

@@ -1,12 +1,12 @@
 {
   "_meta": {
     "title": "Budget de couplage inter-contextes (#9977)",
-    "description": "Bornes gelées sur l'état MESURÉ de main au 2026-11-27. Le budget ne peut que descendre : le relever exige une PR qui explique pourquoi. Objectif #9977 : -20 % d'arêtes. Relevé 155 -> 159 le 2026-11-29 par #10051 (BC-42 PRODUCTION) : les 4 arêtes sont BC-42->BC-02 (tenant-scoped, BelongsToCompany + gate feature flag), BC-42->BC-03 (policies sur EmployeeResourceAssignment), BC-42->BC-17 (StockAvailabilityPort, port et non accès de données) et BC-42->BC-26 (contrat d'événement ProductionReleased, payload scalaire dans App\\Events — aucun import croisé). Aucune n'est réductible sans supprimer le module ; la cible -20 % reste inchangée.",
+    "description": "Bornes gelées sur l'état MESURÉ de main au 2026-11-27. Le budget ne peut que descendre : le relever exige une PR qui explique pourquoi. Objectif #9977 : -20 % d'arêtes. Relevé 155 -> 159 le 2026-11-29 par #10051 (BC-42 PRODUCTION). Relevé 159 -> 160 le 2026-12-03 par #10124 (BC-43 SALON) : le nouveau contexte SALON ajoute 3 arêtes (BC-43->BC-01 FeatureFlag du gate, BC-43->BC-02 tenant-scoping + vitrine publique, BC-43->BC-03 Employé comme acteur RBAC) et la fusion retire 2 arêtes devenues inutiles (BC-42->BC-17 StockAvailabilityPort et BC-42->BC-26 ProductionReleased, dont les imports ne sont plus présents après la fusion) : solde net +1. Aucune des 3 arêtes SALON n'est réductible sans supprimer le module ; la cible -20 % reste inchangée.",
     "guard": "dev-hub/tools/context-coupling-report.py --check",
     "measured_on": "2026-11-27",
     "target_edges": 124
   },
-  "max_edges": 159,
+  "max_edges": 160,
   "max_mutual_pairs": 23,
   "max_big_files": 16,
   "mutual_pairs": [
