@@ -1,6 +1,8 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:leopardo_core/core/theme/app_colors.dart';
+import 'package:leopardo_core/core/theme/app_spacing.dart';
 import 'package:leopardo_core/core/theme/app_typography.dart';
 import 'package:leopardo_core/core/widgets/mobile_surface.dart';
 
@@ -21,6 +23,23 @@ class LeopardoNavItem {
 
 /// Premium glass-style bottom navigation bar shared across all Leopardo
 /// mobile apps (employee, manager, platform_admin).
+///
+/// ## Ce que cette barre garantit (#10209)
+///
+/// - **Le fond couvre l'inset bas.** Le `SafeArea` est posé À L'EXTÉRIEUR du
+///   conteneur décoré : sur un iPhone récent, la barre de fond descend
+///   jusqu'au bord de l'écran au lieu de laisser une bande transparente sous
+///   la zone du geste système.
+/// - **Une hauteur stable de 56 dp** hors inset, quelle que soit la longueur
+///   des libellés — la barre ne « saute » plus quand on change d'onglet.
+/// - **Une cible tactile de 48 dp** par item, y compris quand le libellé est
+///   court.
+/// - **Un indicateur actif animé** synchronisé avec la couleur de l'icône
+///   ([AppMotion.standard]) au lieu d'apparaître d'un coup.
+/// - **Un retour haptique léger** au changement d'onglet, best-effort : un
+///   échec de la plateforme (tests, web) ne casse jamais la navigation.
+/// - **Une annonce lecteur d'écran** : chaque item est un bouton, l'item actif
+///   est annoncé `selected`.
 ///
 /// Usage:
 /// ```dart
@@ -44,28 +63,33 @@ class LeopardoBottomNav extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return DecoratedBox(
       decoration: BoxDecoration(
         color: MobileSurface.surface,
         border: Border(
           top: BorderSide(color: MobileSurface.border, width: 0.7),
         ),
       ),
+      // Le SafeArea est EXTÉRIEUR à la décoration : le fond et la bordure
+      // couvrent l'inset bas (zone du geste système).
       child: SafeArea(
         top: false,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
-            children: items.map((item) {
-              final isActive = currentRoute == item.route ||
-                  (item.route != '/' && currentRoute.startsWith(item.route));
-              return _NavBarItem(
-                item: item,
-                isActive: isActive,
-                onTap: () => onTap(item.route),
-              );
-            }).toList(),
+        child: SizedBox(
+          height: AppTouchTarget.navigationBar,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceAround,
+              children: items.map((item) {
+                final isActive = currentRoute == item.route ||
+                    (item.route != '/' && currentRoute.startsWith(item.route));
+                return _NavBarItem(
+                  item: item,
+                  isActive: isActive,
+                  onTap: () => onTap(item.route),
+                );
+              }).toList(),
+            ),
           ),
         ),
       ),
@@ -84,50 +108,83 @@ class _NavBarItem extends StatelessWidget {
   final bool isActive;
   final VoidCallback onTap;
 
+  Future<void> _handleTap() async {
+    // Best-effort : sur les plateformes sans retour haptique (tests, web) le
+    // canal lève une MissingPluginException qu'on ne doit pas propager — la
+    // navigation doit continuer même si la vibration échoue.
+    try {
+      await HapticFeedback.selectionClick();
+    } catch (_) {
+      // Ignoré volontairement : le retour haptique est un bonus, pas un
+      // prérequis de la navigation.
+    }
+    onTap();
+  }
+
   @override
   Widget build(BuildContext context) {
     final color = isActive ? AppColors.rh : MobileSurface.muted;
 
     return Expanded(
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 6),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              AnimatedSwitcher(
-                duration: const Duration(milliseconds: 200),
-                child: Icon(
-                  isActive ? item.activeIcon : item.icon,
-                  key: ValueKey(isActive),
-                  color: color,
-                  size: 22,
-                ),
-              ),
-              const SizedBox(height: 3),
-              Text(
-                item.label,
-                style: AppTypography.caption.copyWith(
-                  color: color,
-                  fontWeight: isActive ? FontWeight.w600 : FontWeight.w400,
-                  fontSize: AppTypography.sizeTiny,
-                ),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-              if (isActive)
-                Container(
-                  margin: const EdgeInsets.only(top: 3),
-                  width: 18,
-                  height: 2.5,
-                  decoration: BoxDecoration(
-                    color: AppColors.rh,
-                    borderRadius: BorderRadius.circular(999),
+      child: Semantics(
+        button: true,
+        selected: isActive,
+        label: item.label,
+        excludeSemantics: true,
+        child: InkWell(
+          onTap: _handleTap,
+          borderRadius: BorderRadius.circular(AppRadius.md),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: AppTouchTarget.min),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                AnimatedSwitcher(
+                  duration: AppMotion.standard,
+                  switchInCurve: Curves.easeOutCubic,
+                  switchOutCurve: Curves.easeInCubic,
+                  child: Icon(
+                    isActive ? item.activeIcon : item.icon,
+                    key: ValueKey<bool>(isActive),
+                    color: color,
+                    size: 22,
                   ),
                 ),
-            ],
+                const SizedBox(height: AppSpacing.xxs),
+                // Le libellé ne doit pas faire exploser la barre quand
+                // l'utilisateur agrandit le texte système.
+                MediaQuery.withClampedTextScaling(
+                  maxScaleFactor: 1.2,
+                  child: Text(
+                    item.label,
+                    style: AppTypography.caption.copyWith(
+                      color: color,
+                      fontWeight: isActive ? FontWeight.w600 : FontWeight.w400,
+                      fontSize: AppTypography.sizeTiny,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+                // Indicateur actif animé : il glisse en opacité au lieu
+                // d'apparaître/disparaître d'un coup.
+                AnimatedOpacity(
+                  duration: AppMotion.standard,
+                  curve: Curves.easeOutCubic,
+                  opacity: isActive ? 1 : 0,
+                  child: Container(
+                    margin: const EdgeInsets.only(top: AppSpacing.xxs),
+                    width: 18,
+                    height: 2.5,
+                    decoration: BoxDecoration(
+                      color: AppColors.rh,
+                      borderRadius: BorderRadius.circular(AppRadius.pill),
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
