@@ -5140,6 +5140,27 @@
       "empty": "No tips for this period.",
       "loading": "Loading...",
       "loadError": "Could not load tips."
+    },
+    "briefing": {
+      "title": "Today's briefing",
+      "reservations": "Today's bookings",
+      "pending": "pending",
+      "covers": "covers",
+      "orders": "Orders in progress",
+      "inPrep": "in preparation",
+      "ready": "ready",
+      "stock": "Stock alerts",
+      "stockAction": "to restock",
+      "stockOk": "all at level",
+      "pos": "Cash register",
+      "posOpen": "Open",
+      "posClosed": "Closed",
+      "fund": "float",
+      "posHint": "no open session",
+      "revenue": "Today's revenue",
+      "ordersCount": "orders",
+      "loading": "Loading...",
+      "loadError": "Briefing unavailable right now."
     }
   },
   "edu": {

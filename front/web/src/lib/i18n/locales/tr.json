@@ -5140,6 +5140,27 @@
       "empty": "Bu dönemde bahşiş yok.",
       "loading": "Yükleniyor...",
       "loadError": "Bahşişler yüklenemedi."
+    },
+    "briefing": {
+      "title": "Günün özeti",
+      "reservations": "Bugünkü rezervasyonlar",
+      "pending": "beklemede",
+      "covers": "kişi",
+      "orders": "Devam eden siparişler",
+      "inPrep": "hazırlanıyor",
+      "ready": "hazır",
+      "stock": "Stok uyarıları",
+      "stockAction": "yenilenmeli",
+      "stockOk": "seviyede",
+      "pos": "Kasa",
+      "posOpen": "Açık",
+      "posClosed": "Kapalı",
+      "fund": "başlangıç",
+      "posHint": "açık oturum yok",
+      "revenue": "Günün cirosu",
+      "ordersCount": "sipariş",
+      "loading": "Yükleniyor...",
+      "loadError": "Özet şu anda kullanılamıyor."
     }
   },
   "edu": {
