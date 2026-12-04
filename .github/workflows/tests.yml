@@ -620,18 +620,43 @@ jobs:
             head_sha="$(git rev-parse HEAD)"
           fi
 
+          # Issue #3310 — ce step tourne dans ./api : les chemins du diff sont
+          # donc testes RELATIFS a api/ (${f#api/}), jamais tels quels. Le
+          # filtre -f "$f" testait api/api/... en permanence, donc TOUT
+          # fichier etait ecarte : la garde sortait « aucun fichier » et
+          # restait verte sans avoir analyse une seule ligne (2 442 occurrences
+          # de baseline jamais confrontees). Meme famille que #9222 : une garde
+          # qui ne peut pas etre rouge ne protege rien.
+          #
+          # Les objets du diff sont aussi fetches ici (le checkout est shallow)
+          # et le diff est FAIL-CLOSED : une substitution de processus avale
+          # l'echec de git diff (lecon #9164), ce qui rendait le gate vert
+          # par accident — un diff illisible doit echouer, pas passer.
+          if ! git cat-file -e "${base_sha}^{commit}" 2>/dev/null; then
+            git fetch --no-tags --depth=1 origin "${base_sha}"
+          fi
+
+          if ! git cat-file -e "${head_sha}^{commit}" 2>/dev/null; then
+            git fetch --no-tags --depth=1 origin "${head_sha}"
+          fi
+
+          diff_file=storage/test-results/phpstan-diff.txt
+          if ! git diff --name-only "${base_sha}" "${head_sha}" > "${diff_file}"; then
+            echo "❌ diff ${base_sha}..${head_sha} illisible : impossible de savoir quels fichiers analyser." >&2
+            exit 1
+          fi
+
           mapfile -t changed_php_files < <(
-            # Issue #5590 : périmètre étendu au full scope de phpstan.neon
+            # Issue #5590 : perimetre etendu au full scope de phpstan.neon
             # (app/ + routes/ + tests/) — avant, seuls app/AI, Http/Middleware
-            # et routes étaient analysés au niveau max ; config/ reste exclu
+            # et routes etaient analyses au niveau max ; config/ reste exclu
             # (hors paths de phpstan.neon, conventionnellement).
-            # Filtre d'existence : un fichier SUPPRIMÉ dans le diff (refactor/
+            # Filtre d'existence : un fichier SUPPRIME dans le diff (refactor/
             # purge) n'existe plus dans le working tree — PHPStan refuserait le
-            # chemin inexistant (leçon train #6817, SettleTravelSalesCommand).
-            git diff --name-only "${base_sha}" "${head_sha}" \
-              | grep -E '^api/(app|routes|tests)/.*\.php$' \
+            # chemin inexistant (lecon train #6817, SettleTravelSalesCommand).
+            grep -E '^api/(app|routes|tests)/.*\.php$' "${diff_file}" \
               | sort -u \
-              | while IFS= read -r f; do [[ -f "$f" ]] && echo "$f"; done || true
+              | while IFS= read -r f; do [[ -f "${f#api/}" ]] && echo "$f"; done || true
           )
 
           if [[ ${#changed_php_files[@]} -eq 0 ]]; then
@@ -688,6 +713,7 @@ jobs:
           name: backend-quality-reports
           path: |
             api/storage/test-results/phpstan.txt
+            api/storage/test-results/phpstan-diff.txt
             api/storage/test-results/phpstan-targets.txt
             api/storage/test-results/backend-quality-summary.md
             api/phpstan.neon
