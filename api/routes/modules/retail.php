@@ -41,6 +41,11 @@ Route::middleware(['throttle:api', 'auth:sanctum', 'token.refresh', 'tenant', 't
         // Produits (CRUD + publication — RetailProductPolicy).
         Route::get('/products', [RetailProductController::class, 'index']);
         Route::post('/products', [RetailProductController::class, 'store']);
+        // #10160 — resolution EXACTE par code-barres. Declaree AVANT
+        // `/products/{product}` : sinon `by-barcode` serait capture comme un
+        // identifiant de produit (et `whereNumber` le rejetterait en 404).
+        Route::get('/products/by-barcode/{code}', [RetailProductController::class, 'byBarcode'])
+            ->where('code', '[^/]+');
         Route::get('/products/{product}', [RetailProductController::class, 'show'])->whereNumber('product');
         Route::put('/products/{product}', [RetailProductController::class, 'update'])->whereNumber('product');
         Route::delete('/products/{product}', [RetailProductController::class, 'destroy'])->whereNumber('product');
