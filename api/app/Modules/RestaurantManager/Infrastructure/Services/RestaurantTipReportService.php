@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace App\Modules\RestaurantManager\Infrastructure\Services;
 
 use App\Core\Auth\Domain\Models\Employee;
-use App\Modules\RestaurantManager\Domain\Models\RestaurantOrder;
-use App\Modules\RestaurantManager\Domain\Models\RestaurantOrderPayment;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
@@ -79,6 +77,7 @@ final class RestaurantTipReportService
 
             if ($employeeId === null) {
                 $unassigned += $tip;
+
                 continue;
             }
 

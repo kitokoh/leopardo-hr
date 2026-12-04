@@ -21,6 +21,7 @@ use App\Modules\RestaurantManager\Interfaces\Api\V1\Controllers\RestaurantBillCo
 use App\Modules\RestaurantManager\Interfaces\Api\V1\Controllers\RestaurantBranchController;
 use App\Modules\RestaurantManager\Interfaces\Api\V1\Controllers\RestaurantBranchPublicProfileController;
 use App\Modules\RestaurantManager\Interfaces\Api\V1\Controllers\RestaurantBranchStaffController;
+use App\Modules\RestaurantManager\Interfaces\Api\V1\Controllers\RestaurantBriefingController;
 use App\Modules\RestaurantManager\Interfaces\Api\V1\Controllers\RestaurantCancellationPolicyController;
 use App\Modules\RestaurantManager\Interfaces\Api\V1\Controllers\RestaurantCategoryController;
 use App\Modules\RestaurantManager\Interfaces\Api\V1\Controllers\RestaurantCogsController;
@@ -66,8 +67,6 @@ use App\Modules\RestaurantManager\Interfaces\Api\V1\Controllers\RestaurantPurcha
 use App\Modules\RestaurantManager\Interfaces\Api\V1\Controllers\RestaurantReceivingController;
 use App\Modules\RestaurantManager\Interfaces\Api\V1\Controllers\RestaurantRefundController;
 use App\Modules\RestaurantManager\Interfaces\Api\V1\Controllers\RestaurantReportController;
-use App\Modules\RestaurantManager\Interfaces\Api\V1\Controllers\RestaurantBriefingController;
-use App\Modules\RestaurantManager\Interfaces\Api\V1\Controllers\RestaurantTipReportController;
 use App\Modules\RestaurantManager\Interfaces\Api\V1\Controllers\RestaurantReportExportController;
 use App\Modules\RestaurantManager\Interfaces\Api\V1\Controllers\RestaurantReservationAvailabilityController;
 use App\Modules\RestaurantManager\Interfaces\Api\V1\Controllers\RestaurantReservationController;
@@ -79,6 +78,7 @@ use App\Modules\RestaurantManager\Interfaces\Api\V1\Controllers\RestaurantSyncCo
 use App\Modules\RestaurantManager\Interfaces\Api\V1\Controllers\RestaurantTableController;
 use App\Modules\RestaurantManager\Interfaces\Api\V1\Controllers\RestaurantTableSessionController;
 use App\Modules\RestaurantManager\Interfaces\Api\V1\Controllers\RestaurantTaxRateController;
+use App\Modules\RestaurantManager\Interfaces\Api\V1\Controllers\RestaurantTipReportController;
 use App\Modules\RestaurantManager\Interfaces\Api\V1\Controllers\RestaurantUnitController;
 use App\Modules\RestaurantManager\Interfaces\Api\V1\Controllers\RestaurantZoneController;
 use Illuminate\Support\Facades\Route;

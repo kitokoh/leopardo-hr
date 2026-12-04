@@ -9,7 +9,6 @@ use App\Http\Controllers\Controller;
 use App\Modules\RestaurantManager\Infrastructure\Services\RestaurantBriefingService;
 use App\Modules\RestaurantManager\Interfaces\Api\V1\Requests\RestaurantBriefingRequest;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 
 /**
  * #10167 — Briefing du jour pour le responsable.

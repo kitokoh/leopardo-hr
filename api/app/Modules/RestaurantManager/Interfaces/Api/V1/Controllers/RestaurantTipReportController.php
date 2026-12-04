@@ -9,7 +9,6 @@ use App\Http\Controllers\Controller;
 use App\Modules\RestaurantManager\Infrastructure\Services\RestaurantTipReportService;
 use App\Modules\RestaurantManager\Interfaces\Api\V1\Requests\RestaurantTipSummaryRequest;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 
 /**

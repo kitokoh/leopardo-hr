@@ -15,7 +15,6 @@ use App\Modules\RestaurantManager\Infrastructure\Services\RestaurantPublicBranch
 use App\Modules\RestaurantManager\Interfaces\Api\V1\Requests\RestaurantPublicReservationAvailabilityRequest;
 use App\Modules\RestaurantManager\Interfaces\Api\V1\Requests\StoreRestaurantPublicReservationRequest;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 
 /**
