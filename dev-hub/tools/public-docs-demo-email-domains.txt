@@ -1,0 +1,16 @@
+# Domaines de messagerie des PERSONAS DE DEMONSTRATION (#10188).
+#
+# Ces domaines ne sont pas des coordonnees reelles : ce sont les domaines
+# inventes des tenants de demonstration seedes par
+# api/database/seeders/DemoCompanySeeder.php. Ils ne sont pas routables et
+# n'ont aucun titulaire.
+#
+# Regle anti-derive : chaque domaine listé ici DOIT apparaitre dans
+# DemoCompanySeeder.php, sinon check-public-docs-no-pii.sh echoue. Une entree
+# perimee ne peut donc pas survivre a la suppression du tenant correspondant.
+#
+# Format : un domaine par ligne, sans '@', en minuscules. Les lignes vides et
+# celles commencant par '#' sont ignorees.
+techcorp-algerie.dz
+pharmaplus.ma
+digitalflow.tn

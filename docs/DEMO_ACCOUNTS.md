@@ -62,7 +62,10 @@ Navigate to [leo-admin.pages.dev](https://leo-admin.pages.dev) and use the
 for the manager/employee web experience.
 
 ### 2. Mobile App
-Download the APK from the [Visual Showcase](../README.md#-visual-showcase) section.
+Build the APK locally — see the [mobile documentation](mobile/README.md) for the
+per-app build commands (`flutter build apk --release`; the artefact lands in
+`build/app/outputs/flutter-apk/app-release.apk`). No APK is published as a
+release asset, so there is no download link to follow.
 - Use the **Employee** persona to test GPS-fenced check-in.
 - Use a **Manager** persona to approve the employee's request.
 
