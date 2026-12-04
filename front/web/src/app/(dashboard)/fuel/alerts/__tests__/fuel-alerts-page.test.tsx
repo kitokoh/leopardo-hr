@@ -1,0 +1,185 @@
+import { render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { apiFetch } from '@/lib/api-client';
+import FuelAlertsPage from '../page';
+
+jest.mock('@/lib/api-client', () => ({
+  apiFetch: jest.fn(),
+  ApiError: class ApiError extends Error {
+    status: number;
+    constructor(message: string, status: number) {
+      super(message);
+      this.status = status;
+    }
+  },
+}));
+
+const mockedApiFetch = apiFetch as jest.MockedFunction<typeof apiFetch>;
+
+function jsonResponse(payload: unknown, status = 200): Response {
+  return {
+    json: async () => payload,
+    ok: status >= 200 && status < 300,
+    status,
+    headers: new Headers(),
+    clone: () => jsonResponse(payload, status),
+  } as unknown as Response;
+}
+
+beforeAll(() => {
+  window.localStorage.setItem('preferred_locale', 'fr');
+});
+
+beforeEach(() => {
+  jest.clearAllMocks();
+});
+
+const STATIONS = { data: [{ id: 1, name: 'Station A' }] };
+
+const ALERTS = {
+  data: [
+    {
+      id: 31,
+      station_id: 1,
+      event_type: 'tank_low_level',
+      severity: 'critical',
+      alert_key: 'tank-1',
+      payload: { tank_code: 'C1', fill_ratio: 0.08 },
+      status: 'open',
+      resolved_at: null,
+      created_at: '2026-12-04T05:00:00+00:00',
+    },
+    {
+      id: 32,
+      station_id: 1,
+      event_type: 'cash_variance',
+      severity: 'warning',
+      alert_key: 'session-9',
+      payload: null,
+      status: 'acknowledged',
+      resolved_at: null,
+      created_at: '2026-12-03T20:00:00+00:00',
+    },
+  ],
+};
+
+const PREFS = {
+  data: [
+    { id: 1, station_id: 1, event_type: 'tank_low_level', channel: 'email', enabled: true },
+    { id: 2, station_id: 1, event_type: 'tank_low_level', channel: 'sms', enabled: false },
+  ],
+};
+
+function mockLoad(overrides: Record<string, unknown> = {}) {
+  mockedApiFetch.mockImplementation(async (path: string) => {
+    const key = Object.keys(overrides).find((candidate) => path.startsWith(candidate));
+    if (key) {
+      return jsonResponse(overrides[key]);
+    }
+    if (path.startsWith('/fuel-station/stations')) return jsonResponse(STATIONS);
+    if (path.startsWith('/fuel-station/alerts')) return jsonResponse(ALERTS);
+    if (path.startsWith('/fuel-station/notifications/preferences')) return jsonResponse(PREFS);
+    return jsonResponse({ data: [] });
+  });
+}
+
+describe('Alertes (FUEL-MGR-03)', () => {
+  it('liste les alertes avec gravité, statut et résumé du payload', async () => {
+    mockLoad();
+
+    render(<FuelAlertsPage />);
+
+    expect(await screen.findByTestId('alert-row-31')).toBeInTheDocument();
+    expect(screen.getByTestId('alert-row-32')).toBeInTheDocument();
+    expect(screen.getByTestId('alert-open-count')).toHaveTextContent('1');
+    // Le résumé du payload est lisible (valeurs métier, pas un JSON brut).
+    expect(screen.getByText(/tank_code: C1/)).toBeInTheDocument();
+  });
+
+  it('acquitte une alerte ouverte', async () => {
+    const user = userEvent.setup();
+    mockLoad();
+
+    render(<FuelAlertsPage />);
+    await screen.findByTestId('alert-row-31');
+
+    await user.click(screen.getByTestId('alert-31-acknowledge'));
+
+    await waitFor(() => {
+      expect(
+        mockedApiFetch.mock.calls.some(
+          ([path, init]) => path === '/fuel-station/alerts/31/acknowledge' && init?.method === 'POST',
+        ),
+      ).toBe(true);
+    });
+  });
+
+  it('résout une alerte acquittée', async () => {
+    const user = userEvent.setup();
+    mockLoad();
+
+    render(<FuelAlertsPage />);
+    await screen.findByTestId('alert-row-32');
+
+    await user.click(screen.getByTestId('alert-32-resolve'));
+
+    await waitFor(() => {
+      expect(
+        mockedApiFetch.mock.calls.some(
+          ([path, init]) => path === '/fuel-station/alerts/32/resolve' && init?.method === 'POST',
+        ),
+      ).toBe(true);
+    });
+  });
+
+  it('ne propose pas d’acquittement sur une alerte déjà acquittée', async () => {
+    mockLoad();
+
+    render(<FuelAlertsPage />);
+    await screen.findByTestId('alert-row-32');
+
+    expect(screen.queryByTestId('alert-32-acknowledge')).not.toBeInTheDocument();
+    expect(screen.getByTestId('alert-32-resolve')).toBeInTheDocument();
+  });
+
+  it('affiche les préférences de notification', async () => {
+    mockLoad();
+
+    render(<FuelAlertsPage />);
+
+    expect(await screen.findByTestId('alert-preferences')).toBeInTheDocument();
+    // La section est rendue avant les données : on attend la ligne, pas le conteneur.
+    expect(await screen.findByTestId('preference-row-1')).toBeInTheDocument();
+    expect(screen.getByTestId('preference-row-2')).toBeInTheDocument();
+    expect(screen.getByText('email')).toBeInTheDocument();
+    expect(screen.getByText('sms')).toBeInTheDocument();
+  });
+
+  it('affiche un état vide explicite sans alerte', async () => {
+    mockLoad({ '/fuel-station/alerts': { data: [] } });
+
+    render(<FuelAlertsPage />);
+
+    expect(await screen.findByText('Aucune alerte sur ce filtre — rien à traiter.')).toBeInTheDocument();
+  });
+
+  it('affiche l’erreur API quand l’action est refusée', async () => {
+    const user = userEvent.setup();
+    mockedApiFetch.mockImplementation(async (path: string, init?: RequestInit) => {
+      if (path === '/fuel-station/alerts/31/acknowledge' && init?.method === 'POST') {
+        return jsonResponse({ message: 'Alerte déjà résolue' }, 422);
+      }
+      if (path.startsWith('/fuel-station/stations')) return jsonResponse(STATIONS);
+      if (path.startsWith('/fuel-station/alerts')) return jsonResponse(ALERTS);
+      if (path.startsWith('/fuel-station/notifications/preferences')) return jsonResponse(PREFS);
+      return jsonResponse({ data: [] });
+    });
+
+    render(<FuelAlertsPage />);
+    await screen.findByTestId('alert-row-31');
+
+    await user.click(screen.getByTestId('alert-31-acknowledge'));
+
+    expect(await screen.findByText('Alerte déjà résolue')).toBeInTheDocument();
+  });
+});
