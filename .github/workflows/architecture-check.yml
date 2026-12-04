@@ -180,6 +180,15 @@ jobs:
       # PA2-ARCH-005 (qui comparent base→head d'une PR) : couvre les merges
       # de branches anciennes et affiche le top 10 modules/fichiers pour la
       # priorisation. Budget : dev-hub/governance/phpstan-baseline-budget.json.
+      # #9978 — une entrée dont le `path:` n'existe plus ne masque plus
+      # aucune erreur réelle : elle gonfle le total, et la suppression du
+      # fichier ne se voit dans AUCUN diff de baseline (#10161 : 122 entrées
+      # / 135 occurrences mortes, invisibles jusqu'à une mesure complète).
+      # Le test prouve l'auto-test de la garde (4 cas, 2 rouges) avant de
+      # s'y fier — une garde jamais éprouvée ne protège rien (#9222).
+      - name: PHPStan baseline dead-path guard self-test (issue #9978)
+        run: bash dev-hub/tools/tests/check-phpstan-baseline-budget.test.sh
+
       - name: PHPStan baselines total ratchet vs main + budget (issue #7961)
         run: bash dev-hub/tools/check-phpstan-baseline-budget.sh origin/main api
 

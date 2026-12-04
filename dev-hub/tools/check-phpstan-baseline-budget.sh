@@ -17,14 +17,23 @@
 #   3. Affiche les totaux, le delta, le top 10 des modules/fichiers les plus
 #      chargés (priorisation), et l'état vs le budget de réduction daté
 #      (dev-hub/governance/phpstan-baseline-budget.json).
+#   4. ÉCHOUE sur toute entrée dont le `path:` n'existe plus dans api_dir.
+#      Une entrée qui pointe un fichier supprimé ne masque plus aucune erreur
+#      réelle : elle gonfle le total, et la suppression du fichier ne se voit
+#      dans AUCUN diff de baseline — seule une mesure complète la révélait
+#      (#10161 : 122 entrées / 135 occurrences mortes, invisibles jusque-là).
+#      Un `path:` qui désigne un dossier existant n'est pas mort (aucun faux
+#      positif) ; le test de cette garde le vérifie.
 #
 # Usage:
 #   dev-hub/tools/check-phpstan-baseline-budget.sh [base_ref] [api_dir]
 #     base_ref : défaut origin/main
 #     api_dir  : défaut api
+#   dev-hub/tools/check-phpstan-baseline-budget.sh --self-test
 #
-# Codes de sortie : 0 = total stable ou en baisse ; 1 = total en hausse vs
-# base_ref ; 2 = usage / environnement invalide.
+# Codes de sortie : 0 = total stable ou en baisse ET aucune entrée morte ;
+# 1 = total en hausse vs base_ref, budget daté dépassé, ou entrée morte ;
+# 2 = usage / environnement invalide.
 
 set -euo pipefail
 
@@ -40,20 +49,15 @@ BASELINE_FILES=(
   "phpstan-modules-baseline.neon"
 )
 
-if ! git rev-parse --verify --quiet "${BASE_REF}^{commit}" >/dev/null; then
-  # Checkout CI shallow / branche locale sans main : tenter le fetch.
-  git fetch --no-tags origin main 2>/dev/null || true
-fi
-if ! git rev-parse --verify --quiet "${BASE_REF}^{commit}" >/dev/null; then
-  echo "❌ #7961 : ref de base introuvable (${BASE_REF}) — impossible de comparer. Faites 'git fetch origin main'." >&2
-  exit 2
-fi
-
-BASE_SHA="$(git rev-parse "${BASE_REF}^{commit}")"
-
 # Tout le calcul en python3 (texte pur) : lit les baselines du working tree
 # pour la branche courante, et via `git show` pour la base.
-python3 - "$API_DIR" "$BASE_SHA" "$BUDGET_FILE" "${BASELINE_FILES[@]}" <<'PYEOF'
+#
+# Le code est gardé dans une variable pour que `--self-test` puisse le lancer
+# en mode `--dead-path-self-test` : sans git, sans budget, sur des fixtures.
+# `PYTHONIOENCODING` est forcé (utf-8) : sous Windows la console cp1252 ne
+# peut pas encoder `✅`/`❌` et Python sortait en `UnicodeEncodeError` au lieu
+# de rendre un verdict (même remède que check-ci-workflow-budget.py).
+PY_CODE="$(cat <<'PYEOF'
 import datetime
 import json
 import os
@@ -61,8 +65,7 @@ import re
 import subprocess
 import sys
 
-api_dir, base_sha, budget_file = sys.argv[1], sys.argv[2], sys.argv[3]
-baseline_files = sys.argv[4:]
+argv = sys.argv[1:]
 
 ENTRY_RE = re.compile(r"count:\s*(\d+)\s*\n\s*path:\s*(\S+)")
 
@@ -103,6 +106,34 @@ def read_base(bf: str) -> str:
     return r.stdout if r.returncode == 0 else ""
 
 
+def dead_entries():
+    """[(baseline, count, path)] dont le `path:` n'existe plus dans api_dir."""
+    dead = []
+    for bf in baseline_files:
+        for c, p in parse(read_head(bf)):
+            if not os.path.exists(os.path.join(api_dir, p)):
+                dead.append((bf, c, p))
+    return dead
+
+
+# --dead-path-self-test : appelé par `--self-test` de la garde. Lit seulement
+# les baselines d'un répertoire (aucun git, aucun réseau) et sort en 1 dès
+# qu'une entrée morte est trouvée — c'est le même code que le verdict réel,
+# donc le self-test prouve la détection, pas une réimplémentation.
+if argv and argv[0] == "--dead-path-self-test":
+    api_dir = argv[1]
+    baseline_files = argv[2:]
+    head_dead = dead_entries()
+    if head_dead:
+        for bf, c, p in head_dead:
+            print(f"DEAD: {bf} {p} ({c} occ)")
+        sys.exit(1)
+    print("DEAD: aucune")
+    sys.exit(0)
+
+api_dir, base_sha, budget_file = argv[0], argv[1], argv[2]
+baseline_files = argv[3:]
+
 head_totals, base_totals = {}, {}
 head_mod, head_file = {}, {}
 rows = []
@@ -129,6 +160,23 @@ print(f"{'Baseline':<36} {'main':>8} {'branche':>8} {'delta':>7}")
 for bf, b, h, d in rows:
     print(f"{bf:<36} {b:>8} {h:>8} {d:>+7}")
 print(f"{'TOTAL':<36} {grand_base:>8} {grand_head:>8} {delta:>+7}")
+
+print()
+# #10161 : une entrée dont le fichier a été supprimé ne masque plus rien,
+# elle gonfle le total — et la suppression ne se voit dans aucun diff de
+# baseline. La détection est faite sur le working tree, donc sur la branche.
+print("-- Entrées dont le path n'existe plus (#9978) --")
+dead = dead_entries()
+failures = []
+if dead:
+    for bf, c, p in dead:
+        print(f"  ❌ {p} ({c} occ, {bf}) — le fichier n'existe plus")
+    failures.append(
+        f"{len(dead)} entrée(s) de baseline pointent un path disparu "
+        f"({sum(c for _, c, _ in dead)} occ)"
+    )
+else:
+    print("  ✅ aucune entrée morte")
 
 print()
 print("-- Top 10 modules les plus chargés (occurrences, branche courante) --")
@@ -244,6 +292,8 @@ if summary_path:
         for bf, b, h, d in rows:
             fh.write(f"| `{bf}` | {b} | {h} | {d:+d} |\n")
         fh.write(f"| **Total** | **{grand_base}** | **{grand_head}** | **{delta:+d}** |\n\n")
+        for bf, c, p in dead:
+            fh.write(f"- ❌ `{p}` ({c} occ, `{bf}`) — path disparu\n")
         for line in budget_lines:
             fh.write(line + "\n")
         fh.write("\nBudget : `dev-hub/governance/phpstan-baseline-budget.json` — doc : `docs/qa/BUDGET_PHPSTAN_7961.md`.\n")
@@ -252,7 +302,7 @@ print()
 if delta > 0:
     print(f"❌ Cliquet #7961 : total occurrences baselines {grand_base} → {grand_head} (+{delta}) vs origin/main — toute CROISSANCE du total est interdite.")
     print("   Corrigez le code au lieu de re-baseliner, ou réduisez ailleurs dans la même PR (le total ne doit pas monter).")
-    sys.exit(1)
+    failures.append(f"croissance du total {grand_base} → {grand_head} (+{delta}) vs origin/main (#7961)")
 
 # #9978 — le budget est désormais BLOQUANT. Avant, cette garde affichait
 # « ⚠️ en retard » et sortait 0 : la baseline de 2 577 occurrences pouvait
@@ -262,9 +312,129 @@ if budget_failures:
     for f in budget_failures:
         print(f"❌ Budget PHPStan #9978 : {f}")
     print("   Réduire les occurrences (voir priority_modules), ou déplacer le jalon dans une PR qui explique le report.")
+    failures.append("budget daté dépassé (#9978)")
+
+if failures:
     sys.exit(1)
 
 print(f"✅ Cliquet #7961 : total occurrences baselines {grand_base} → {grand_head} ({delta:+d}) — stable ou en baisse vs origin/main.")
 if budget:
     print("✅ Budget #9978 : dans le jalon daté.")
 PYEOF
+)"
+
+# --self-test : une garde n'existe que si on l'a vue ROUGE (leçon #9222).
+# Les 4 cas tournent sur des fixtures temporaires (aucun réseau, aucun git) :
+# une entrée morte dans la baseline, une entrée morte dans la baseline strict,
+# une baseline saine, et un `path:` qui désigne un dossier existant (faux
+# positif). Aucun accès au dépôt : le cliquet et le budget ne sont pas
+# comparés ici, c'est le rôle du test (dev-hub/tools/tests/).
+self_test() {
+  local tmp out
+  tmp="$(mktemp -d)"
+  trap 'rm -rf "${tmp}"' EXIT
+  mkdir -p "${tmp}/api/app/Kept"
+  : > "${tmp}/api/app/Kept/Kept.php"
+
+  dead_check() {
+    PYTHONIOENCODING="${PYTHONIOENCODING:-utf-8}" \
+      python3 -c "${PY_CODE}" --dead-path-self-test "$1" "${BASELINE_FILES[@]}"
+  }
+
+  # Cas 1 — une entrée dont le path n'existe plus : ROUGE, et nommée.
+  cat > "${tmp}/api/phpstan-baseline.neon" <<'NEON'
+parameters:
+  ignoreErrors:
+    -
+      count: 4
+      path: app/Kept/Kept.php
+    -
+      count: 3
+      path: app/Gone/Gone.php
+NEON
+  if out="$(dead_check "${tmp}/api" 2>&1)"; then
+    echo "${out}" >&2
+    echo "❌ self-test : une entrée morte n'a pas fait échouer la détection." >&2
+    exit 1
+  fi
+  [[ "${out}" == *"app/Gone/Gone.php"* ]] || {
+    echo "${out}" >&2
+    echo "❌ self-test : l'entrée morte n'est pas nommée dans la sortie." >&2
+    exit 1
+  }
+
+  # Cas 2 — toutes les entrées existent : VERT.
+  cat > "${tmp}/api/phpstan-baseline.neon" <<'NEON'
+parameters:
+  ignoreErrors:
+    -
+      count: 4
+      path: app/Kept/Kept.php
+NEON
+  if ! out="$(dead_check "${tmp}/api" 2>&1)"; then
+    echo "${out}" >&2
+    echo "❌ self-test : une baseline saine a été refusée." >&2
+    exit 1
+  fi
+
+  # Cas 3 — un path qui désigne un DOSSIER existant n'est pas mort.
+  cat > "${tmp}/api/phpstan-baseline.neon" <<'NEON'
+parameters:
+  ignoreErrors:
+    -
+      count: 1
+      path: app/Kept
+NEON
+  if ! out="$(dead_check "${tmp}/api" 2>&1)"; then
+    echo "${out}" >&2
+    echo "❌ self-test : un dossier existant a été compté comme un path mort." >&2
+    exit 1
+  fi
+
+  # Cas 4 — le path mort peut vivre dans n'importe laquelle des baselines.
+  cat > "${tmp}/api/phpstan-baseline.neon" <<'NEON'
+parameters:
+  ignoreErrors:
+    -
+      count: 4
+      path: app/Kept/Kept.php
+NEON
+  cat > "${tmp}/api/phpstan-strict-baseline.neon" <<'NEON'
+parameters:
+  ignoreErrors:
+    -
+      count: 2
+      path: app/Gone2/Gone2.php
+NEON
+  if out="$(dead_check "${tmp}/api" 2>&1)"; then
+    echo "${out}" >&2
+    echo "❌ self-test : une entrée morte de la baseline strict n'a pas échoué." >&2
+    exit 1
+  fi
+  [[ "${out}" == *"phpstan-strict-baseline.neon"*"app/Gone2/Gone2.php"* ]] || {
+    echo "${out}" >&2
+    echo "❌ self-test : l'entrée morte de la baseline strict n'est pas nommée." >&2
+    exit 1
+  }
+
+  echo "OK: 4 cas (2 rouges, 2 verts)"
+  exit 0
+}
+
+if [[ "${1:-}" == "--self-test" ]]; then
+  self_test
+fi
+
+if ! git rev-parse --verify --quiet "${BASE_REF}^{commit}" >/dev/null; then
+  # Checkout CI shallow / branche locale sans main : tenter le fetch.
+  git fetch --no-tags origin main 2>/dev/null || true
+fi
+if ! git rev-parse --verify --quiet "${BASE_REF}^{commit}" >/dev/null; then
+  echo "❌ #7961 : ref de base introuvable (${BASE_REF}) — impossible de comparer. Faites 'git fetch origin main'." >&2
+  exit 2
+fi
+
+BASE_SHA="$(git rev-parse "${BASE_REF}^{commit}")"
+
+PYTHONIOENCODING="${PYTHONIOENCODING:-utf-8}" \
+  python3 -c "${PY_CODE}" "$API_DIR" "$BASE_SHA" "$BUDGET_FILE" "${BASELINE_FILES[@]}"

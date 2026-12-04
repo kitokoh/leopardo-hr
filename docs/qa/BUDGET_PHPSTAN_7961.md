@@ -33,7 +33,14 @@
    quel que soit le découpage en commits ;
 3. affiche les totaux par baseline, le delta, le **top 10 des modules et des
    fichiers les plus chargés** (priorisation des campagnes de réduction), et
-   l'état vs le budget daté.
+   l'état vs le budget daté ;
+4. **échoue sur toute entrée dont le `path:` n'existe plus** dans `api/`
+   (`os.path.exists` sur la branche courante) : une entrée qui pointe un
+   fichier supprimé ne masque plus aucune erreur réelle, elle gonfle le total,
+   et la suppression du fichier ne se voit dans aucun diff de baseline — c'est
+   pourquoi #10161 a retiré 122 entrées / 135 occurrences mortes sans qu'aucune
+   garde ne bronche. Un `path:` qui désigne un dossier existant n'est pas mort
+   (aucun faux positif), et `--self-test` couvre 4 cas (2 rouges, 2 verts).
 
 Branché en CI dans `.github/workflows/architecture-check.yml` (job
 `hygiene-guards`, toujours exécuté — même famille que les gardes #5448 et
