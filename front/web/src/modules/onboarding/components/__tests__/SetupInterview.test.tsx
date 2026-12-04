@@ -2,7 +2,7 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { apiFetch } from '@/lib/api-client';
 import type { StoredAuthUser } from '@/lib/i18n';
-import { SetupInterview, hasKnownVertical, shouldShowSetupInterview } from '../SetupInterview';
+import { SetupInterview, hasKnownVertical, knownAudience, shouldShowSetupInterview } from '../SetupInterview';
 
 /**
  * #7493 — entretien de préparation conversationnel.
@@ -307,5 +307,51 @@ describe('SetupInterview — métier présélectionné (#8454)', () => {
     );
     // La présélection reste intacte pour un éventuel autre compte.
     expect(window.sessionStorage.getItem('leopardo_signup_sector')).toBe('fuel_station');
+  });
+
+  // -------------------------------------------------------------------
+  // #10205 — entretien adapté au segment (B2C / B2B)
+  // -------------------------------------------------------------------
+
+  it('audience B2C : les questions d’équipe ne sont jamais posées', async () => {
+    mockInitialState({ status: 'in_progress', answers: { company_name: 'Acme' } });
+    render(<SetupInterview locale="fr" onClose={jest.fn()} audience="b2c" />);
+
+    // company_name est déjà répondu → la question suivante est company_type.
+    await waitFor(() => expect(screen.getByTestId('interview-option-team')).toBeInTheDocument());
+    await userEvent.click(screen.getByTestId('interview-option-team'));
+
+    // Même en déclarant une équipe, l'audience B2C court-circuite team_size :
+    // on passe directement à l'activité.
+    await waitFor(() => expect(screen.getByText('Quelle est votre activité ?')).toBeInTheDocument());
+    expect(screen.queryByText('Combien de personnes travaillent avec vous ?')).not.toBeInTheDocument();
+  });
+
+  it('audience B2B : la question d’équipe est conservée', async () => {
+    mockInitialState({ status: 'in_progress', answers: { company_name: 'Acme' } });
+    render(<SetupInterview locale="fr" onClose={jest.fn()} audience="b2b" />);
+
+    await waitFor(() => expect(screen.getByTestId('interview-option-team')).toBeInTheDocument());
+    await userEvent.click(screen.getByTestId('interview-option-team'));
+
+    await waitFor(() => expect(screen.getByText('Combien de personnes travaillent avec vous ?')).toBeInTheDocument());
+  });
+
+  it('sans audience connue, le parcours est strictement inchangé', async () => {
+    mockInitialState({ status: 'in_progress', answers: { company_name: 'Acme' } });
+    render(<SetupInterview locale="fr" onClose={jest.fn()} />);
+
+    await waitFor(() => expect(screen.getByTestId('interview-option-team')).toBeInTheDocument());
+    await userEvent.click(screen.getByTestId('interview-option-team'));
+
+    await waitFor(() => expect(screen.getByText('Combien de personnes travaillent avec vous ?')).toBeInTheDocument());
+  });
+
+  it('knownAudience lit companies.metadata.audience et ignore le reste', () => {
+    expect(knownAudience({ ...principal, company: { metadata: { audience: 'b2b' } } })).toBe('b2b');
+    expect(knownAudience({ ...principal, company: { metadata: { audience: 'B2C' } } })).toBe('b2c');
+    expect(knownAudience({ ...principal, company: { metadata: { audience: 'enterprise' } } })).toBeNull();
+    expect(knownAudience({ ...principal, company: { metadata: {} } })).toBeNull();
+    expect(knownAudience(null)).toBeNull();
   });
 });

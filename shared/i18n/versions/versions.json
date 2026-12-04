@@ -25,22 +25,22 @@
   },
   "locales": {
     "fr": {
-      "checksum": "6bf783a6e522d56d649321f68d594da4a756e5200fb22a98f6bad7441e6c3792",
+      "checksum": "bc5992020db94dceaf177ff348cd18c08c4138ee347c9aa49541938a4a73284a",
       "version": "1.0.1",
       "updated_at": "2026-11-10T13:00:00Z"
     },
     "ar": {
-      "checksum": "88ee2b96264d2306b3efd14538fb85263f6df0a20473ded8f74599570fe2034c",
+      "checksum": "a8ea337824d0be32a8cf907ebb5d53dafd1883adc911c21c4cb8f4bcec33ff93",
       "version": "1.0.1",
       "updated_at": "2026-11-10T13:00:00Z"
     },
     "tr": {
-      "checksum": "1dc30796e4f88971ac38f319e55332607bf7e71f9085aabfdf33908e3be78664",
+      "checksum": "46aa7f41c6330cf8108cca6583e4e9e63602f596ccff179e6b9640049ec7ead7",
       "version": "1.0.1",
       "updated_at": "2026-11-10T13:00:00Z"
     },
     "en": {
-      "checksum": "2de7296ce6626ef40ee5f5b97a40fe0972f88bffbc297df4e00878623db84e7e",
+      "checksum": "df1d947154cc1e0003dfb66346681984d266d64749c48c0fbd456fee3651c93f",
       "version": "1.0.1",
       "updated_at": "2026-11-10T13:00:00Z"
     }
@@ -48,21 +48,21 @@
   "surfaces": {
     "web": {
       "checksums": {
-        "ar": "88ee2b96264d2306b3efd14538fb85263f6df0a20473ded8f74599570fe2034c",
-        "en": "2de7296ce6626ef40ee5f5b97a40fe0972f88bffbc297df4e00878623db84e7e",
-        "fr": "6bf783a6e522d56d649321f68d594da4a756e5200fb22a98f6bad7441e6c3792",
-        "tr": "1dc30796e4f88971ac38f319e55332607bf7e71f9085aabfdf33908e3be78664"
+        "ar": "a8ea337824d0be32a8cf907ebb5d53dafd1883adc911c21c4cb8f4bcec33ff93",
+        "en": "df1d947154cc1e0003dfb66346681984d266d64749c48c0fbd456fee3651c93f",
+        "fr": "bc5992020db94dceaf177ff348cd18c08c4138ee347c9aa49541938a4a73284a",
+        "tr": "46aa7f41c6330cf8108cca6583e4e9e63602f596ccff179e6b9640049ec7ead7"
       },
-      "updated_at": "2026-12-04T04:42:24.140Z"
+      "updated_at": "2026-12-04T16:58:00.950Z"
     },
     "admin": {
       "checksums": {
-        "ar": "34e2e4688ae45e71c2c44deb2156ea1513b66f9649875a76e5344fc2fe474da0",
-        "en": "a805f7e9cda315cf6b53671a5b4215d7f4e97b9110b755773440f3f2630091c8",
-        "fr": "82f341768261563f67458181aa88432fb7a7fd0a5f719de83d87191e6a07b31c",
-        "tr": "c054f2e74053860014eccd0473f584dc804fb0d23fe15fafc6446392cdb722aa"
+        "ar": "ab64db789c690866e53294198f49e177b31a879a05ec8e75f6b453805d27a618",
+        "en": "962bdbeab10aa5b1eb1f8f8bd586a6ae299e6316e237dc8150180f90a7f592fd",
+        "fr": "65578b7abb81c22f750041909b38c9e4242a306cd93987fc4d3dbc180145801c",
+        "tr": "0888aa2087290bf9b5d8e3dc3650f489b86a32b10043144013a04495a483553a"
       },
-      "updated_at": "2026-12-04T04:42:24.219Z"
+      "updated_at": "2026-12-04T16:58:01.039Z"
     }
   }
 }

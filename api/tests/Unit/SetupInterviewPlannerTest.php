@@ -205,4 +205,59 @@ class SetupInterviewPlannerTest extends TestCase
             $this->assertSame([], $result['rejected'], "secteur {$sector}");
         }
     }
+
+    // ---------------------------------------------------------------------
+    // #10205 — préréglages par audience commerciale (B2C / B2B)
+    // ---------------------------------------------------------------------
+
+    public function test_audience_b2c_sans_priorite_applique_vitrine_et_crm(): void
+    {
+        $plan = $this->planner->plan(['audience' => 'b2c']);
+
+        $this->assertContains('showcase', $plan['tools']);
+        $this->assertContains('crm', $plan['tools']);
+        $this->assertNotContains('payroll', $plan['tools']);
+    }
+
+    public function test_audience_b2b_sans_priorite_applique_crm_comptabilite_paie(): void
+    {
+        $plan = $this->planner->plan(['audience' => 'b2b']);
+
+        $this->assertContains('crm', $plan['tools']);
+        $this->assertContains('accounting', $plan['tools']);
+        $this->assertContains('payroll', $plan['tools']);
+    }
+
+    public function test_une_priorite_explicite_prime_sur_le_prereglage_d_audience(): void
+    {
+        $plan = $this->planner->plan([
+            'audience' => 'b2b',
+            'priorities' => ['marketing'],
+        ]);
+
+        $this->assertContains('marketing', $plan['tools']);
+        // Le préréglage ne complète JAMAIS une priorité explicite.
+        $this->assertNotContains('payroll', $plan['tools']);
+        $this->assertNotContains('accounting', $plan['tools']);
+    }
+
+    public function test_audience_inconnue_ou_absente_ne_change_rien(): void
+    {
+        $withoutAudience = $this->planner->plan(['company_type' => 'team', 'team_size' => '11-50']);
+        $withUnknown = $this->planner->plan([
+            'company_type' => 'team',
+            'team_size' => '11-50',
+            'audience' => 'enterprise',
+        ]);
+
+        $this->assertSame($withoutAudience, $withUnknown);
+    }
+
+    public function test_audience_b2c_solo_ne_recoit_aucun_outil_d_equipe(): void
+    {
+        $plan = $this->planner->plan(['audience' => 'b2c', 'company_type' => 'solo']);
+
+        $this->assertNotContains('employees', $plan['tools']);
+        $this->assertNotContains('attendance', $plan['tools']);
+    }
 }

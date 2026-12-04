@@ -58,6 +58,12 @@ class ProvisionDemoTenantJob implements ShouldQueue
          */
         public readonly ?string $marketType = null,
         public readonly ?string $tradeProfile = null,
+        /**
+         * #10204 — audience commerciale déclarée à l'inscription
+         * (`b2c` | `b2b`). NULL = non déclarée : le provisioning applique le
+         * défaut `b2c` (comportement historique préservé).
+         */
+        public readonly ?string $audience = null,
     ) {}
 
     // Issue #3600 : provisioning trial = opération lourde et critique — retries
@@ -77,7 +83,7 @@ class ProvisionDemoTenantJob implements ShouldQueue
 
         try {
             /** @var array{company: Company, manager: Employee} $result */
-            $result = $provisioner->execute($this->email, $this->companyName, $this->country, $this->solutions, $this->companyType, $this->modules, $this->locale, $this->marketType, $this->tradeProfile);
+            $result = $provisioner->execute($this->email, $this->companyName, $this->country, $this->solutions, $this->companyType, $this->modules, $this->locale, $this->marketType, $this->tradeProfile, $this->audience);
 
             // #2437 : le statut du provisioning est persisté pour que le
             // prospect puisse poller GET /trial/status (login_url = le portail

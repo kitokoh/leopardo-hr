@@ -538,6 +538,13 @@ class VerifyTrialSignup
                                 'employees_range' => $payload['employees_range'],
                                 'company_type' => $payload['company_type'] ?? null,
                                 'modules' => $moduleSelection,
+                                // #10204 — audience commerciale (B2C/B2B),
+                                // normalisée fail-closed (valeur inconnue →
+                                // défaut `b2c`). Toujours présente : c'est un
+                                // attribut de segmentation, jamais un verrou.
+                                'audience' => Company::normalizeAudience(
+                                    \is_string($payload['audience'] ?? null) ? (string) $payload['audience'] : null
+                                ),
                                 'acquisition' => $this->acquisitionAttribution->fromPayload($payload),
                             ],
                             static fn (mixed $value): bool => $value !== null,

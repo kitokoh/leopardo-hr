@@ -82,6 +82,17 @@ final class CompleteSetupInterview
         }
 
         $answers = is_array($interview['answers'] ?? null) ? $interview['answers'] : [];
+
+        // #10205 — l'audience commerciale (B2C/B2B) vit sur
+        // `companies.metadata.audience` (déclarée à l'inscription), pas dans
+        // les réponses de l'entretien : on l'injecte pour que le plan applique
+        // le préréglage du segment quand aucune priorité n'est déclarée.
+        if (! isset($answers['audience'])) {
+            $answers['audience'] = Company::normalizeAudience(
+                is_string($metadata['audience'] ?? null) ? (string) $metadata['audience'] : null
+            );
+        }
+
         $plan = $this->planner->plan($answers);
 
         // Outils horizontaux — idempotents (`activateHorizontalTool` retourne

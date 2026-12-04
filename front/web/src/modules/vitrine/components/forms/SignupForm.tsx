@@ -3,6 +3,7 @@
 import React, { useReducer, useState, useRef, useCallback, useEffect } from 'react';
 import Link from 'next/link';
 import { useForm } from 'react-hook-form';
+import { SignupProgress } from './SignupProgress';
 import { useRouter } from 'next/navigation';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { motion, AnimatePresence, MotionConfig } from 'framer-motion';
@@ -11,6 +12,7 @@ import {
   ArrowLeft,
   ArrowRight,
   BarChart3,
+  Building2,
   CalendarClock,
   Calculator,
   CheckCircle,
@@ -117,7 +119,7 @@ type SignupFormCopy = Record<(typeof signupFormKeys)[number], string>;
 // Clés du catalogue i18n partagé (shared/i18n/locales/*.json — source de
 // vérité). Le record est construit via t() (garde PA2-I18N-014 : aucun
 // littéral utilisateur ajouté dans le composant).
-const signupFormKeys = ['badge', 'title', 'subtitle', 'profileTitle', 'profileSubtitle', 'profileCompanyTitle', 'profileCompanyDesc', 'profileCompanyBullet1', 'profileCompanyBullet2', 'profileCompanyBullet3', 'profileSoloTitle', 'profileSoloDesc', 'profileSoloBullet1', 'profileSoloBullet2', 'profileSoloBullet3', 'profileCompanyBadge', 'profileSoloBadge', 'toolsTitle', 'toolsSubtitle', 'toolsTeamGroup', 'toolsManagementGroup', 'toolsEmployees', 'toolsEmployeesDesc', 'toolsAttendance', 'toolsAttendanceDesc', 'toolsAbsences', 'toolsAbsencesDesc', 'toolsPayroll', 'toolsPayrollDesc', 'toolsAccounting', 'toolsAccountingDesc', 'toolsCrm', 'toolsCrmDesc', 'toolsReports', 'toolsReportsDesc', 'toolsMarketing', 'toolsMarketingDesc', 'toolsHint', 'verticalTitle', 'verticalSubtitle', 'verticalRestaurant', 'verticalRestaurantDesc', 'verticalFuel', 'verticalFuelDesc', 'verticalEdu', 'verticalEduDesc', 'verticalNone', 'verticalNoneDesc', 'continueLabel', 'stepProfileLabel', 'stepToolsLabel', 'stepIdentityLabel', 'soloNote', 'labelEmail', 'placeholderEmail', 'labelRole', 'rolePlaceholder', 'roleFounder', 'roleManager', 'roleHr', 'roleOperations', 'roleOther', 'labelTeamSize', 'teamPlaceholder', 'labelCountry', 'countryPlaceholder', 'labelPhone', 'placeholderPhone', 'operationsNote', 'agreePrefix', 'termsLink', 'privacyLink', 'agreeSuffix', 'submitLabel', 'submittingLabel', 'codeHint', 'haveAccount', 'loginCta', 'back', 'otpTitle', 'otpSentTo', 'otpInvalidLength', 'otpInvalidCode', 'otpVerifyError', 'verifyLabel', 'verifyingLabel', 'codeValidity', 'trackStatus', 'pendingTitle', 'pendingFallback', 'pendingNote', 'readyTitle', 'readySubtitle', 'accessCta', 'copyLink', 'linkCopied', 'linkEmailed', 'activateElsewhere', 'failedTitle', 'failedBody', 'timeoutTitle', 'timeoutBody', 'refreshStatus', 'preparingTitle', 'preparingBody', 'statusFor', 'statusEvery5s', 'successTitle', 'emailVerified', 'credsLabel', 'fieldEmail', 'fieldPassword', 'copyPasswordTitle', 'copied', 'credsSentByEmail', 'credsEmailed', 'trialNote', 'trialDaysUnit', 'trialNoteSuffix', 'downloadApp', 'changePasswordNote', 'setPasswordTitle', 'setPasswordSubtitle', 'setPasswordLabel', 'setPasswordConfirmLabel', 'setPasswordSubmit', 'setPasswordSubmitting', 'setPasswordSuccess', 'setPasswordTooWeak', 'setPasswordMismatch', 'setPasswordUnavailable', 'goToLogin', 'planSelected', 'planChange', 'packSelected', 'countryDetectionFailed', 'verifiedByGoogle', 'defaultError', 'otpResend', 'otpResending', 'otpResent', 'otpResendError', 'preparingLonger', 'supportCta'] as const;
+const signupFormKeys = ['badge', 'title', 'subtitle', 'progressAccount', 'progressVerify', 'progressReady', 'audienceTitle', 'audienceSubtitle', 'audienceB2cTitle', 'audienceB2cDesc', 'audienceB2bTitle', 'audienceB2bDesc', 'profileTitle', 'profileSubtitle', 'profileCompanyTitle', 'profileCompanyDesc', 'profileCompanyBullet1', 'profileCompanyBullet2', 'profileCompanyBullet3', 'profileSoloTitle', 'profileSoloDesc', 'profileSoloBullet1', 'profileSoloBullet2', 'profileSoloBullet3', 'profileCompanyBadge', 'profileSoloBadge', 'toolsTitle', 'toolsSubtitle', 'toolsTeamGroup', 'toolsManagementGroup', 'toolsEmployees', 'toolsEmployeesDesc', 'toolsAttendance', 'toolsAttendanceDesc', 'toolsAbsences', 'toolsAbsencesDesc', 'toolsPayroll', 'toolsPayrollDesc', 'toolsAccounting', 'toolsAccountingDesc', 'toolsCrm', 'toolsCrmDesc', 'toolsReports', 'toolsReportsDesc', 'toolsMarketing', 'toolsMarketingDesc', 'toolsHint', 'verticalTitle', 'verticalSubtitle', 'verticalRestaurant', 'verticalRestaurantDesc', 'verticalFuel', 'verticalFuelDesc', 'verticalEdu', 'verticalEduDesc', 'verticalNone', 'verticalNoneDesc', 'continueLabel', 'stepProfileLabel', 'stepToolsLabel', 'stepIdentityLabel', 'soloNote', 'labelEmail', 'placeholderEmail', 'labelRole', 'rolePlaceholder', 'roleFounder', 'roleManager', 'roleHr', 'roleOperations', 'roleOther', 'labelTeamSize', 'teamPlaceholder', 'labelCountry', 'countryPlaceholder', 'labelPhone', 'placeholderPhone', 'operationsNote', 'agreePrefix', 'termsLink', 'privacyLink', 'agreeSuffix', 'submitLabel', 'submittingLabel', 'codeHint', 'haveAccount', 'loginCta', 'back', 'otpTitle', 'otpSentTo', 'otpInvalidLength', 'otpInvalidCode', 'otpVerifyError', 'verifyLabel', 'verifyingLabel', 'codeValidity', 'trackStatus', 'pendingTitle', 'pendingFallback', 'pendingNote', 'readyTitle', 'readySubtitle', 'accessCta', 'copyLink', 'linkCopied', 'linkEmailed', 'activateElsewhere', 'failedTitle', 'failedBody', 'timeoutTitle', 'timeoutBody', 'refreshStatus', 'preparingTitle', 'preparingBody', 'statusFor', 'statusEvery5s', 'successTitle', 'emailVerified', 'credsLabel', 'fieldEmail', 'fieldPassword', 'copyPasswordTitle', 'copied', 'credsSentByEmail', 'credsEmailed', 'trialNote', 'trialDaysUnit', 'trialNoteSuffix', 'downloadApp', 'changePasswordNote', 'setPasswordTitle', 'setPasswordSubtitle', 'setPasswordLabel', 'setPasswordConfirmLabel', 'setPasswordSubmit', 'setPasswordSubmitting', 'setPasswordSuccess', 'setPasswordTooWeak', 'setPasswordMismatch', 'setPasswordUnavailable', 'goToLogin', 'planSelected', 'planChange', 'packSelected', 'countryDetectionFailed', 'verifiedByGoogle', 'defaultError', 'otpResend', 'otpResending', 'otpResent', 'otpResendError', 'preparingLonger', 'supportCta'] as const;
 
 function buildSignupFormCopy(locale: AppLocale): SignupFormCopy {
   const copy = {} as SignupFormCopy;
@@ -152,6 +154,11 @@ export function SignupForm({
   const { trackSignup } = useAnalyticsForm();
   const role = watch('role');
   const router = useRouter();
+
+  // #10204 — audience commerciale (B2C/B2B) choisie au premier écran.
+  // Optionnelle : sans réponse, le backend applique le défaut `b2c`. Le choix
+  // est capturé par `setValue('audience', …)` pour partir avec le payload.
+  const audience = watch('audience');
 
   // Repli pays : le pays n'est plus demandé (il est résolu côté serveur par
   // géolocalisation). Si le serveur ne peut PAS le détecter, il répond
@@ -763,6 +770,17 @@ export function SignupForm({
           (coordonnées, puis code). Le premier écran doit tenir sans scroll
           sur mobile 360 px. */}
 
+      {/* #10206 — indicateur d'étapes : 3 jalons lisibles sur les 5 états
+          internes du tunnel. Purement présentationnel. */}
+      <SignupProgress
+        step={currentStep}
+        labels={{
+          account: c.progressAccount,
+          verify: c.progressVerify,
+          ready: c.progressReady,
+        }}
+      />
+
       {/* #7495 — respecter prefers-reduced-motion : les transitions du tunnel
           se coupent pour les utilisateurs qui le demandent. */}
       <MotionConfig reducedMotion="user">
@@ -791,6 +809,49 @@ export function SignupForm({
             <p className="mb-6 text-sm leading-6 text-slate-600 dark:text-slate-400">
               {c.subtitle}
             </p>
+
+            {/* #10204 — Choix B2C/B2B : la SEULE question posée avant la
+                création du compte. Elle segmente le parcours (entretien et
+                préréglages d'outils) sans jamais bloquer l'inscription :
+                sans réponse, le backend applique le défaut `b2c`. */}
+            <fieldset className="mb-6">
+              <legend className="mb-1 text-sm font-bold text-slate-900 dark:text-white">
+                {c.audienceTitle}
+              </legend>
+              <p className="mb-3 text-xs leading-5 text-slate-500 dark:text-slate-400">
+                {c.audienceSubtitle}
+              </p>
+              <div role="radiogroup" aria-label={c.audienceTitle} className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                {([
+                  { value: 'b2c' as const, title: c.audienceB2cTitle, desc: c.audienceB2cDesc, icon: <Users className="h-4 w-4" /> },
+                  { value: 'b2b' as const, title: c.audienceB2bTitle, desc: c.audienceB2bDesc, icon: <Building2 className="h-4 w-4" /> },
+                ]).map((option) => {
+                  const selected = audience === option.value;
+                  return (
+                    <button
+                      key={option.value}
+                      type="button"
+                      role="radio"
+                      aria-checked={selected}
+                      onClick={() => setValue('audience', option.value, { shouldValidate: false })}
+                      className={`flex flex-col items-start gap-1 rounded-xl border p-4 text-left transition ${
+                        selected
+                          ? 'border-emerald-500 bg-emerald-50 ring-2 ring-emerald-500/20 dark:border-emerald-500 dark:bg-emerald-950/40'
+                          : 'border-slate-200 bg-white hover:border-emerald-300 dark:border-slate-700 dark:bg-slate-900 dark:hover:border-emerald-700'
+                      }`}
+                    >
+                      <span className="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white">
+                        {option.icon}
+                        {option.title}
+                      </span>
+                      <span className="text-xs leading-5 text-slate-500 dark:text-slate-400">
+                        {option.desc}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </fieldset>
 
             {googleIdentity ? (
               <div className="mb-5 flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-700 dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-300">

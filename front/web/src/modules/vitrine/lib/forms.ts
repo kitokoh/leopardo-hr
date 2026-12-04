@@ -101,6 +101,10 @@ export async function submitSignupForm(
       // sans marché ni profil.
       market_type: data.market_type,
       trade_profile: data.trade_profile,
+      // #10204 — audience commerciale (B2C/B2B) choisie au premier écran du
+      // tunnel. Sans cette remontée, le choix du visiteur serait purement
+      // cosmétique : le tenant naîtrait toujours avec le défaut `b2c`.
+      audience: data.audience,
     };
 
     // #7238 — offre choisie dans le tunnel (prime sur `?plan=` de l'URL).
