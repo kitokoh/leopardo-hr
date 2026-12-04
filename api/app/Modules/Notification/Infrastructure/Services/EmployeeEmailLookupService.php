@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Notification\Infrastructure\Services;
 
 use App\Core\Auth\Domain\Models\Employee;
+use App\Support\SchemaName;
 use App\Support\SearchPathGuard;
 use Illuminate\Support\Facades\DB;
 
@@ -68,7 +69,7 @@ class EmployeeEmailLookupService
 
     private function isSafeSchemaName(string $schema): bool
     {
-        return (bool) preg_match('/^[A-Za-z_][A-Za-z0-9_]*$/', $schema);
+        return SchemaName::isValid($schema);
     }
 
     /**

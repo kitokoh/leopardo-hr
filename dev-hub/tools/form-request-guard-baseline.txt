@@ -16,8 +16,6 @@ api/app/Core/Auth/Interfaces/Api/V1/Controllers/AuthController.php:172
 api/app/Core/Auth/Interfaces/Api/V1/Controllers/AuthController.php:484
 api/app/Core/Auth/Interfaces/Api/V1/Controllers/LoginCodeController.php:149
 api/app/Core/Auth/Interfaces/Api/V1/Controllers/LoginCodeController.php:54
-api/app/Core/Auth/Interfaces/Api/V1/Controllers/PasswordResetController.php:41
-api/app/Core/Auth/Interfaces/Api/V1/Controllers/PasswordResetController.php:95
 api/app/Core/Auth/Interfaces/Api/V1/Controllers/PlatformAuthController.php:247
 api/app/Core/Auth/Interfaces/Api/V1/Controllers/PlatformAuthController.php:260
 api/app/Core/Auth/Interfaces/Api/V1/Controllers/PlatformAuthController.php:312
