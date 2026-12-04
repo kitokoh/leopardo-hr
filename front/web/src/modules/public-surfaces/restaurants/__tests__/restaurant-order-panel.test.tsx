@@ -2,7 +2,11 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { apiFetch } from '@/lib/api-client';
 import RestaurantOrderPanel from '../components/RestaurantOrderPanel';
-import type { PublicMenuCategory, PublicReview } from '@/lib/restaurants-public-api';
+import type {
+  PublicDeliveryZone,
+  PublicMenuCategory,
+  PublicReview,
+} from '@/lib/restaurants-public-api';
 
 /**
  * RESTO-903 (#7748) — page publique /restaurants/{slug} : menu → panier →
@@ -54,7 +58,13 @@ const reviews: PublicReview[] = [
 ];
 const reviewsMeta = { current_page: 1, last_page: 1, per_page: 10, total: 1 };
 
-function renderPanel() {
+// #10219 — zones de livraison proposées par l'établissement.
+const deliveryZones: PublicDeliveryZone[] = [
+  { id: 11, name: 'Centre-ville', fee_minor: 500, min_order_minor: null },
+  { id: 12, name: 'Périphérie', fee_minor: 1500, min_order_minor: 5000 },
+];
+
+function renderPanel(zones: PublicDeliveryZone[] = deliveryZones) {
   return render(
     <RestaurantOrderPanel
       locale="fr"
@@ -62,6 +72,7 @@ function renderPanel() {
       menu={menu}
       initialReviews={reviews}
       initialReviewsMeta={reviewsMeta}
+      deliveryZones={zones}
     />,
   );
 }
@@ -258,6 +269,10 @@ describe('RestaurantOrderPanel (RESTO-903 #7748)', () => {
 
     const address = screen.getByLabelText('Adresse de livraison');
     expect(address).toBeInTheDocument();
+    await userEvent.selectOptions(
+      screen.getByLabelText('Zone de livraison'),
+      String(deliveryZones[0].id),
+    );
     await userEvent.type(address, '12 rue des Palmiers, Douala');
     await userEvent.type(
       screen.getByLabelText('Instructions de livraison (optionnel)'),
@@ -274,10 +289,98 @@ describe('RestaurantOrderPanel (RESTO-903 #7748)', () => {
       order_type: string;
       delivery_address?: string;
       delivery_instructions?: string;
+      delivery_zone_id?: number;
     };
     expect(body.order_type).toBe('delivery');
     expect(body.delivery_address).toBe('12 rue des Palmiers, Douala');
     expect(body.delivery_instructions).toBe('Portail bleu');
+    expect(body.delivery_zone_id).toBe(deliveryZones[0].id);
+  });
+
+  // #10219 — la zone porte le frais : sans elle, le total serait faux, donc on
+  // refuse AVANT l'appel et on n'envoie jamais une livraison sans zone.
+  it('exige une zone de livraison et affiche le minimum de la zone', async () => {
+    renderPanel();
+
+    await userEvent.click(screen.getByLabelText('Ajouter Burger XL'));
+    await userEvent.type(screen.getByLabelText('Nom'), 'Awa Diop');
+    await userEvent.type(screen.getByLabelText('Téléphone'), '+237600000000');
+    await userEvent.selectOptions(screen.getByLabelText('Mode de retrait'), 'delivery');
+    await userEvent.type(
+      screen.getByLabelText('Adresse de livraison'),
+      '12 rue des Palmiers, Douala',
+    );
+    await userEvent.click(screen.getByRole('button', { name: /Valider la commande/ }));
+
+    expect(
+      await screen.findByText('Choisissez votre zone de livraison pour être livré.'),
+    ).toBeInTheDocument();
+    expect(mockedApiFetch).not.toHaveBeenCalled();
+  });
+
+  it('refuse une commande sous le minimum de la zone choisie', async () => {
+    renderPanel();
+
+    await userEvent.click(screen.getByLabelText('Ajouter Burger XL'));
+    await userEvent.type(screen.getByLabelText('Nom'), 'Awa Diop');
+    await userEvent.type(screen.getByLabelText('Téléphone'), '+237600000000');
+    await userEvent.selectOptions(screen.getByLabelText('Mode de retrait'), 'delivery');
+    await userEvent.selectOptions(
+      screen.getByLabelText('Zone de livraison'),
+      String(deliveryZones[1].id),
+    );
+    await userEvent.type(
+      screen.getByLabelText('Adresse de livraison'),
+      '12 rue des Palmiers, Douala',
+    );
+    await userEvent.click(screen.getByRole('button', { name: /Valider la commande/ }));
+
+    expect(
+      await screen.findByText(
+        "Le montant minimum de cette zone n'est pas atteint. Ajoutez un article.",
+      ),
+    ).toBeInTheDocument();
+    expect(mockedApiFetch).not.toHaveBeenCalled();
+  });
+
+  // #10217 — un client allergique doit lire les allergènes avant de commander.
+  it('affiche les allergènes déclarés sur le produit', () => {
+    render(
+      <RestaurantOrderPanel
+        locale="fr"
+        slug="chez-fatou"
+        menu={[
+          {
+            name: 'Plats',
+            products: [
+              {
+                code: 'PAD-THAI',
+                name: 'Pad Thaï',
+                description: null,
+                price_minor: 4200,
+                currency: 'XAF',
+                allergens: [
+                  { code: 'peanuts', presence: 'contains' },
+                  { code: 'soybeans', presence: 'may_contain' },
+                ],
+              },
+            ],
+          },
+        ]}
+        initialReviews={[]}
+        initialReviewsMeta={null}
+        deliveryZones={deliveryZones}
+      />,
+    );
+
+    expect(screen.getByText('Arachides')).toBeInTheDocument();
+    expect(screen.getByText(/Soja · traces possibles/)).toBeInTheDocument();
+  });
+
+  it('n’affiche aucune pastille quand rien n’est déclaré', () => {
+    renderPanel();
+
+    expect(screen.queryByLabelText('Allergènes')).not.toBeInTheDocument();
   });
 
   it('bloque une livraison sans adresse sans appeler l’API', async () => {
