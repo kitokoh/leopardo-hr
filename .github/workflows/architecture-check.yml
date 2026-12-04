@@ -215,6 +215,13 @@ jobs:
       - name: Public docs — no PII guard (issue #7982)
         run: bash dev-hub/tools/check-public-docs-no-pii.sh origin/main
 
+      - name: Public docs — no PII guard self-test (issue #10188)
+        # Prouve que le détecteur crie encore sur une adresse personnelle réelle,
+        # se taise sur un persona de démo, et que l'allowlist ne dérive pas du
+        # seeder. Sans ce test, un durcissement ou un relâchement silencieux de
+        # la garde passerait inaperçu.
+        run: bash dev-hub/tools/check-public-docs-no-pii.sh --self-test
+
       - name: Mobile Firebase stubs guard (issue #3152)
         run: bash dev-hub/tools/check-mobile-firebase-configs.sh
 
