@@ -2728,6 +2728,7 @@
             <file>tests/Feature/Security/AdminImpersonationTest.php</file>
             <file>tests/Feature/Security/AdminMiddlewareRbacTest.php</file>
             <file>tests/Feature/Security/ApiManagerMiddlewareTest.php</file>
+            <file>tests/Feature/Security/AuditLogImmutabilityTest.php</file>
             <file>tests/Feature/Security/CheckThenCreateRaceTest.php</file>
             <file>tests/Feature/Security/CompanyBankingRbacTest.php</file>
             <file>tests/Feature/Security/ContractPdfJobTitleEscapingTest.php</file>

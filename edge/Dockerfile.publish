@@ -19,6 +19,15 @@ LABEL description="Leopardo Edge API — Local offline-first HR server"
 
 WORKDIR /var/www/html
 
+# ── Mise à jour des paquets OS ───────────────────────────────
+# #7997 — la base `php:8.4-fpm-alpine` fige les paquets Alpine au moment de sa
+# publication : le scan hebdomadaire `image-scan.yml` trouvait 7 CVE HIGH
+# corrigibles dans `libxml2` 2.13.9-r2 (CVE-2026-11979, -86138, -86139, -86140,
+# -86142, -86143, -86144), toutes corrigées en 2.13.9-r3..r5. Monter les
+# paquets OS au build rend l'image auto-cicatrisante entre deux reconstructions
+# upstream — même remède que `front/web-offline/Dockerfile` (#8267).
+RUN apk upgrade --no-cache
+
 # ── System Dependencies ────────────────────────────────────
 RUN apk add --no-cache \
     nginx \

@@ -133,9 +133,66 @@ run_self_test() {
   return "${rc}"
 }
 
+# Compte les catégories interdites dans un texte libre (description, topic).
+# Sortie : nombre d'occurrences (entier).
+metadata_hits() {
+  local text="$1" pattern hits total=0
+  for pattern in "${FORBIDDEN_PATTERNS[@]}"; do
+    hits="$(printf '%s' "${text}" | normalize | grep -o -F "${pattern}" | wc -l | tr -d ' ')"
+    total=$(( total + hits ))
+  done
+  printf '%s' "${total}"
+}
+
+# Vérifie la MÉTADONNÉE GitHub (description + topics) du dépôt courant.
+# C'est le trou par lequel « Business OS » est passé en passe 1 : la garde ne
+# lisait que les fichiers, jamais la fiche du dépôt.
+# Requiert GITHUB_TOKEN et GITHUB_REPOSITORY (owner/repo), fournis par Actions.
+run_metadata_check() {
+  local repo="${GITHUB_REPOSITORY:-}" token="${GITHUB_TOKEN:-}"
+  if [[ -z "${repo}" || -z "${token}" ]]; then
+    echo "SKIP métadonnée : GITHUB_REPOSITORY/GITHUB_TOKEN absents (hors CI)." >&2
+    return 0
+  fi
+
+  local json desc topics_text hits fail=0
+  json="$(curl -fsSL -H "Authorization: token ${token}" \
+    -H "Accept: application/vnd.github+json" \
+    "https://api.github.com/repos/${repo}")" || {
+    echo "FAIL métadonnée : impossible de lire ${repo} (API GitHub)." >&2
+    return 2
+  }
+
+  desc="$(printf '%s' "${json}" | jq -r '.description // ""')"
+  # Les topics sont un tableau JSON : on les joint en une seule chaîne.
+  topics_text="$(printf '%s' "${json}" | jq -r '(.topics // []) | join(" ")')"
+
+  hits="$(metadata_hits "${desc}")"
+  if (( hits > 0 )); then
+    echo "FAIL: la description du dépôt contient ${hits} catégorie(s) interdite(s) : « ${desc} »." >&2
+    echo "      Utiliser « suite métier » / « business suite » (docs/REFERENTIEL_PRODUIT/TERMES.md)." >&2
+    fail=1
+  fi
+
+  hits="$(metadata_hits "${topics_text}")"
+  if (( hits > 0 )); then
+    echo "FAIL: les topics du dépôt contiennent ${hits} catégorie(s) interdite(s) : « ${topics_text} »." >&2
+    fail=1
+  fi
+
+  if (( fail )); then
+    echo "→ DÉRIVE DE NOMMAGE dans la métadonnée GitHub (#10174)." >&2
+    return 1
+  fi
+
+  echo "OK — métadonnée GitHub conforme (description + topics)."
+  return 0
+}
+
 mode="${1:-check}"
 case "${mode}" in
   --self-test) run_self_test; exit $? ;;
+  --check-metadata) run_metadata_check; exit $? ;;
   --update-baseline)
     # Seuls les fichiers à DETTE sont inscrits : un fichier absent vaut 0.
     count_occurrences "${ROOT}" "${SCAN_PATHS[@]}" \
@@ -150,7 +207,7 @@ case "${mode}" in
     exit 0
     ;;
   check|"") ;;
-  *) echo "Usage: check-naming-drift.sh [--update-baseline|--self-test]" >&2; exit 2 ;;
+  *) echo "Usage: check-naming-drift.sh [--update-baseline|--self-test|--check-metadata]" >&2; exit 2 ;;
 esac
 
 command -v jq >/dev/null 2>&1 || { echo "jq requis" >&2; exit 2; }
