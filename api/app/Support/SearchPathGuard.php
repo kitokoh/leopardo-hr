@@ -53,7 +53,11 @@ final class SearchPathGuard
      */
     public static function set(string $searchPath): void
     {
-        DB::statement('SET search_path TO '.$searchPath);
+        // #10137 — `set_config('search_path', ?, false)` est PARAMÉTRÉ : le nom
+        // de schéma ne peut plus être interprété comme du SQL, même si la
+        // validation amont était contournée. `false` = portée session, comme
+        // `SET search_path` (les politiques RLS doivent survivre au commit).
+        DB::statement("SELECT set_config('search_path', ?, false)", [$searchPath]);
     }
 
     /**
@@ -63,7 +67,8 @@ final class SearchPathGuard
     public static function restore(?string $previous): void
     {
         if ($previous !== null && $previous !== '') {
-            DB::statement('SET search_path TO '.$previous);
+            // #10137 — même raison que set() : paramétré, jamais interpolé.
+            DB::statement("SELECT set_config('search_path', ?, false)", [$previous]);
         }
     }
 

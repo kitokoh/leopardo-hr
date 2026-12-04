@@ -203,7 +203,12 @@ final class RetryTransientDatabaseErrors
     private function reconnect(): void
     {
         try {
-            DB::connection()->disconnect();
+            // `disconnect()` n'est pas dans `ConnectionInterface` (PHPStan
+            // niveau 8 echec #10138) : c'est une methode du manager. `purge()`
+            // EST type, ferme la connexion et en rouvre une propre au prochain
+            // acces — meme effet, sans assertion de type qui masquerait un
+            // vrai defaut.
+            DB::purge();
         } catch (\Throwable) {
             // Best-effort : si la déconnexion échoue, Laravel rétablira la
             // connexion de toute façon au prochain accès.

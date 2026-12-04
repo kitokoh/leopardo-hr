@@ -7,6 +7,7 @@ namespace App\Core\Auth\Infrastructure\Services;
 use App\Core\Auth\Domain\Models\Employee;
 use App\Core\Auth\Domain\Models\User;
 use App\Core\Tenant\Domain\Models\Company;
+use App\Support\SchemaName;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -409,7 +410,7 @@ final class TenantContextService
 
     private function isSafeSchemaName(string $schema): bool
     {
-        return (bool) preg_match('/^[A-Za-z_][A-Za-z0-9_]*$/', $schema);
+        return SchemaName::isValid($schema);
     }
 
     private function currentSearchPath(): ?string
