@@ -6610,7 +6610,11 @@
       "reason": "Neden",
       "delta": "Fark",
       "detectedAt": "Saptanma",
-      "comparisonTitle": "İstasyonlar arası karşılaştırma"
+      "comparisonTitle": "İstasyonlar arası karşılaştırma",
+      "assignments": "Atanan çalışanlar",
+      "cashSessions": "Kasa oturumları",
+      "cashClosed": "Kapatılan kasalar",
+      "cashApproved": "Onaylanan kasalar"
     }
   },
   "trial": {

@@ -7359,7 +7359,11 @@
       "reason": "السبب",
       "delta": "الفرق",
       "detectedAt": "وقت الاكتشاف",
-      "comparisonTitle": "مقارنة بين المحطات"
+      "comparisonTitle": "مقارنة بين المحطات",
+      "assignments": "الموظفون المعيّنون",
+      "cashSessions": "جلسات الصندوق",
+      "cashClosed": "صناديق مغلقة",
+      "cashApproved": "صناديق معتمدة"
     }
   },
   "trial": {

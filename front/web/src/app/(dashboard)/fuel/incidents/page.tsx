@@ -503,7 +503,9 @@ export default function FuelIncidentsPage() {
                         {t(locale, `fuel.incidents.taskStatus_${task.status}`, task.status)}
                       </Badge>
                     </td>
-                    <td className="px-3 py-3 text-slate-600">{formatDateTime(task.due_at)}</td>
+                    <td className="px-3 py-3 text-slate-600">
+                      {formatDateTime(task.scheduled_for ?? task.due_at)}
+                    </td>
                     <td className="px-3 py-3">
                       <div className="flex flex-wrap justify-end gap-2">
                         {(TASK_TRANSITIONS[task.status] ?? []).map((target) => (

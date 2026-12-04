@@ -167,7 +167,14 @@ export type FuelMaintenanceTask = {
   priority: string | null;
   status: string;
   assigned_to: number | null;
+  /**
+   * `due_at` est un miroir de `scheduled_for` (migration 7572) que le service
+   * ne renseigne PAS : `createTask()` n'écrit que `scheduled_for`. On lit donc
+   * les deux, `scheduled_for` en premier — sinon l'échéance saisie par le
+   * responsable ne s'afficherait jamais.
+   */
   due_at: string | null;
+  scheduled_for?: string | null;
   completed_at: string | null;
   created_at: string | null;
 };
@@ -231,37 +238,41 @@ export type FuelDailySales = {
 };
 
 export type FuelShiftSummary = {
-  shift_id?: number;
-  date?: string;
-  assignments_count?: number;
-  sales_count?: number;
-  total_amount?: number;
-  total_quantity?: number;
-  cash_sessions?: number;
-  variance_total?: number;
-  [key: string]: unknown;
+  shift_id: number;
+  date: string;
+  assignments_count: number;
+  assignments: { employee_id: number; status: string }[];
+  sales_count: number;
+  sales_amount: number;
+  cash_sessions_count: number;
+  cash_sessions_closed: number;
+  cash_sessions_approved: number;
 };
 
+/**
+ * Anomalie de compteur — payload réel de `FuelReportService::meterAnomalies()`.
+ * `delta_minor` est en unité mineure (centimes), pas en litres.
+ */
 export type FuelMeterAnomaly = {
-  meter_id?: number;
-  pump_id?: number;
-  station_id?: number;
-  interval_id?: number;
-  reason?: string;
-  delta?: number;
-  detected_at?: string;
-  [key: string]: unknown;
+  id: number;
+  meter_id: number;
+  delta_minor: number;
+  calculation_status: string;
+  calculated_at: string;
 };
 
+/** Ligne de `FuelReportingService::compareStations()`. */
 export type FuelStationComparisonRow = {
   station_id: number;
-  station_name?: string | null;
-  station_code?: string | null;
-  sales_count?: number;
-  total_amount?: number;
-  total_quantity?: number;
-  variance_total?: number;
-  [key: string]: unknown;
+  station_code: string | null;
+  station_name: string | null;
+  status: string;
+  sale_count: number;
+  quantity_total: number;
+  amount_total: number;
+  amount_total_minor: number;
+  variance_minor: number;
+  tank_count: number;
 };
 
 export type FuelPresenceRow = {

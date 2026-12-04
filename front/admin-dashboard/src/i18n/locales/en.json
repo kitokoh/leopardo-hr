@@ -7359,7 +7359,11 @@
       "reason": "Reason",
       "delta": "Delta",
       "detectedAt": "Detected at",
-      "comparisonTitle": "Station comparison"
+      "comparisonTitle": "Station comparison",
+      "assignments": "Assigned employees",
+      "cashSessions": "Cash sessions",
+      "cashClosed": "Cash sessions closed",
+      "cashApproved": "Cash sessions approved"
     }
   },
   "trial": {

@@ -272,14 +272,42 @@ export default function FuelReportsPage() {
           <EmptyState message={t(locale, 'fuel.reports.noData', 'Aucune donnée sur la période.')} />
         ) : (
           <dl className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-            {Object.entries(shiftSummary).map(([key, value]) => (
-              <div key={key} className="rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-2">
-                <dt className="text-xs font-bold uppercase tracking-wide text-slate-500">{key}</dt>
-                <dd className="text-sm text-slate-800">
-                  {typeof value === 'number' ? formatQuantity(value) : String(value ?? '—')}
-                </dd>
-              </div>
-            ))}
+            <div className="rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-2">
+              <dt className="text-xs font-bold uppercase tracking-wide text-slate-500">
+                {t(locale, 'fuel.reports.assignments', 'Employés affectés')}
+              </dt>
+              <dd className="text-sm text-slate-800">{shiftSummary.assignments_count}</dd>
+            </div>
+            <div className="rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-2">
+              <dt className="text-xs font-bold uppercase tracking-wide text-slate-500">
+                {t(locale, 'fuel.reports.salesCount', 'Ventes')}
+              </dt>
+              <dd className="text-sm text-slate-800">{shiftSummary.sales_count}</dd>
+            </div>
+            <div className="rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-2">
+              <dt className="text-xs font-bold uppercase tracking-wide text-slate-500">
+                {t(locale, 'fuel.reports.totalAmount', 'Montant')}
+              </dt>
+              <dd className="text-sm text-slate-800">{formatAmount(shiftSummary.sales_amount, currency)}</dd>
+            </div>
+            <div className="rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-2">
+              <dt className="text-xs font-bold uppercase tracking-wide text-slate-500">
+                {t(locale, 'fuel.reports.cashSessions', 'Sessions de caisse')}
+              </dt>
+              <dd className="text-sm text-slate-800">{shiftSummary.cash_sessions_count}</dd>
+            </div>
+            <div className="rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-2">
+              <dt className="text-xs font-bold uppercase tracking-wide text-slate-500">
+                {t(locale, 'fuel.reports.cashClosed', 'Caisses clôturées')}
+              </dt>
+              <dd className="text-sm text-slate-800">{shiftSummary.cash_sessions_closed}</dd>
+            </div>
+            <div className="rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-2">
+              <dt className="text-xs font-bold uppercase tracking-wide text-slate-500">
+                {t(locale, 'fuel.reports.cashApproved', 'Caisses approuvées')}
+              </dt>
+              <dd className="text-sm text-slate-800">{shiftSummary.cash_sessions_approved}</dd>
+            </div>
           </dl>
         )}
       </Section>
@@ -305,16 +333,14 @@ export default function FuelReportsPage() {
                 </tr>
               </thead>
               <tbody>
-                {anomalies.map((anomaly, index) => (
-                  <tr key={`${anomaly.meter_id ?? anomaly.interval_id ?? index}`} className="border-b border-slate-100">
-                    <td className="px-3 py-2 font-mono text-xs text-slate-600">
-                      {anomaly.meter_id ?? anomaly.interval_id ?? '—'}
-                    </td>
-                    <td className="px-3 py-2 text-slate-700">{anomaly.reason ?? '—'}</td>
+                {anomalies.map((anomaly) => (
+                  <tr key={anomaly.id} className="border-b border-slate-100" data-testid={`anomaly-row-${anomaly.id}`}>
+                    <td className="px-3 py-2 font-mono text-xs text-slate-600">{anomaly.meter_id}</td>
+                    <td className="px-3 py-2 text-slate-700">{anomaly.calculation_status}</td>
                     <td className="px-3 py-2 text-slate-600">
-                      {typeof anomaly.delta === 'number' ? formatQuantity(anomaly.delta) : '—'}
+                      {formatAmount(anomaly.delta_minor / 100, currency)}
                     </td>
-                    <td className="px-3 py-2 text-slate-600">{formatDateTime(anomaly.detected_at)}</td>
+                    <td className="px-3 py-2 text-slate-600">{formatDateTime(anomaly.calculated_at)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -349,13 +375,9 @@ export default function FuelReportsPage() {
                     <td className="px-3 py-2 font-semibold text-slate-800">
                       {row.station_name ?? row.station_code ?? `#${row.station_id}`}
                     </td>
-                    <td className="px-3 py-2 text-slate-600">{row.sales_count ?? '—'}</td>
-                    <td className="px-3 py-2 text-slate-600">
-                      {typeof row.total_amount === 'number' ? formatAmount(row.total_amount, currency) : '—'}
-                    </td>
-                    <td className="px-3 py-2 text-slate-600">
-                      {typeof row.total_quantity === 'number' ? formatQuantity(row.total_quantity) : '—'}
-                    </td>
+                    <td className="px-3 py-2 text-slate-600">{row.sale_count}</td>
+                    <td className="px-3 py-2 text-slate-600">{formatAmount(row.amount_total, currency)}</td>
+                    <td className="px-3 py-2 text-slate-600">{formatQuantity(row.quantity_total)}</td>
                   </tr>
                 ))}
               </tbody>

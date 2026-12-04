@@ -55,18 +55,58 @@ const DAILY = {
 
 const ANOMALIES = {
   data: [
-    { meter_id: 12, reason: 'negative_delta', delta: -120.5, detected_at: '2026-12-03T10:00:00+00:00' },
+    {
+      id: 44,
+      meter_id: 12,
+      delta_minor: -12050,
+      calculation_status: 'negative_delta',
+      calculated_at: '2026-12-03T10:00:00+00:00',
+    },
   ],
 };
 
 const COMPARISON = {
   data: [
-    { station_id: 1, station_name: 'Station A', sales_count: 42, total_amount: 125000, total_quantity: 830.5 },
-    { station_id: 2, station_name: 'Station B', sales_count: 30, total_amount: 90000, total_quantity: 600 },
+    {
+      station_id: 1,
+      station_code: 'STA',
+      station_name: 'Station A',
+      status: 'active',
+      sale_count: 42,
+      quantity_total: 830.5,
+      amount_total: 125000,
+      amount_total_minor: 12500000,
+      variance_minor: 0,
+      tank_count: 3,
+    },
+    {
+      station_id: 2,
+      station_code: 'STB',
+      station_name: 'Station B',
+      status: 'active',
+      sale_count: 30,
+      quantity_total: 600,
+      amount_total: 90000,
+      amount_total_minor: 9000000,
+      variance_minor: 0,
+      tank_count: 2,
+    },
   ],
 };
 
-const SHIFT_SUMMARY = { data: { shift_id: 5, assignments_count: 3, sales_count: 20, total_amount: 60000 } };
+const SHIFT_SUMMARY = {
+  data: {
+    shift_id: 5,
+    date: '2026-12-04',
+    assignments_count: 3,
+    assignments: [{ employee_id: 1, status: 'assigned' }],
+    sales_count: 20,
+    sales_amount: 60000,
+    cash_sessions_count: 2,
+    cash_sessions_closed: 1,
+    cash_sessions_approved: 1,
+  },
+};
 
 function mockLoad(overrides: Record<string, unknown> = {}) {
   mockedApiFetch.mockImplementation(async (path: string) => {
@@ -105,7 +145,8 @@ describe('Rapports (FUEL-MGR-04)', () => {
 
     render(<FuelReportsPage />);
 
-    expect(await screen.findByText('negative_delta')).toBeInTheDocument();
+    expect(await screen.findByTestId('anomaly-row-44')).toBeInTheDocument();
+    expect(screen.getByText('negative_delta')).toBeInTheDocument();
     expect(screen.getByText('12')).toBeInTheDocument();
   });
 
@@ -138,7 +179,8 @@ describe('Rapports (FUEL-MGR-04)', () => {
         ),
       ).toBe(true);
     });
-    expect(await screen.findByText('assignments_count')).toBeInTheDocument();
+    expect(await screen.findByText('Employés affectés')).toBeInTheDocument();
+    expect(screen.getByText('Caisses approuvées')).toBeInTheDocument();
   });
 
   it('recharge quand la station change', async () => {

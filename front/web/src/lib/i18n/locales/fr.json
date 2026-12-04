@@ -6610,7 +6610,11 @@
       "reason": "Motif",
       "delta": "Écart",
       "detectedAt": "Détectée le",
-      "comparisonTitle": "Comparaison inter-stations"
+      "comparisonTitle": "Comparaison inter-stations",
+      "assignments": "Employés affectés",
+      "cashSessions": "Sessions de caisse",
+      "cashClosed": "Caisses clôturées",
+      "cashApproved": "Caisses approuvées"
     }
   },
   "trial": {
