@@ -204,6 +204,7 @@ jobs:
       naming: ${{ steps.filter.outputs.naming }}
       design_tokens: ${{ steps.filter.outputs.design_tokens }}
       docs: ${{ steps.filter.outputs.docs }}
+      markdown_links: ${{ steps.filter.outputs.markdown_links }}
       gtm: ${{ steps.filter.outputs.gtm }}
       front_parity: ${{ steps.filter.outputs.front_parity }}
       horizontal: ${{ steps.filter.outputs.horizontal }}
@@ -266,6 +267,10 @@ jobs:
               - "dev-hub/tools/docs-root-allowlist.txt"
               - "dev-hub/tools/check-root-hygiene.sh"
               - "dev-hub/tools/tests/check-docs-hygiene.test.sh"
+              - ".github/workflows/guards-fast.yml"
+            markdown_links:
+              - "**/*.md"
+              - "dev-hub/tools/check-markdown-links.py"
               - ".github/workflows/guards-fast.yml"
             front_parity:
               - "front/web/src/lib/backend-url.ts"
@@ -483,6 +488,32 @@ jobs:
       - name: Proprete documentaire (registre ADR, docs/, racine du depot)
         shell: bash
         run: bash dev-hub/tools/check-docs-hygiene.sh
+
+  # ---------------------------------------------------------------------------
+  # Liens markdown internes (issue #10183)
+  #
+  # `dev-hub/tools/check-markdown-links.py` existait sur disque mais n'etait
+  # execute par AUCUN workflow : un lien relatif casse (mauvais nombre de `../`,
+  # ancre morte) pouvait revenir sur `main` sans qu'aucun check ne rougisse.
+  # C'est exactement ce qui s'est produit (#10180, #10181).
+  #
+  # La garde est purement locale (resolution de chemins sur l'arbre checkoute,
+  # aucun acces reseau) : elle est donc deterministe et peut tourner en CI.
+  # ---------------------------------------------------------------------------
+  markdown-links:
+    name: Liens markdown internes valides — issue #10183
+    needs: changes
+    if: github.event_name == 'workflow_dispatch' || needs.changes.outputs.markdown_links == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          lfs: false
+          fetch-depth: 1
+      - name: Liens markdown internes (fichiers cibles existants)
+        shell: bash
+        run: python3 dev-hub/tools/check-markdown-links.py
 
   # ---------------------------------------------------------------------------
   # 4/10 — Parité des copies partagées front (ex front-shared-parity-guard.yml)
