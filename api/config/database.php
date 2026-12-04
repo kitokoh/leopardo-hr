@@ -179,7 +179,16 @@ return [
             'username' => env('REDIS_USERNAME'),
             'password' => env('REDIS_PASSWORD'),
             'port' => env('REDIS_PORT', '6379'),
-            'database' => env('REDIS_CACHE_DB', '1'),
+            // #10200 — Redis managé (Upstash, Render Key Value) n'expose QUE la
+            // base 0 : `SELECT 1` y échoue (« ERR DB index is out of range »).
+            // Le défaut `1` rendait donc la connexion `cache` inutilisable en
+            // production alors que la connexion `default` (base 0) répondait :
+            // le compteur de rate-limit tombait en panne et TOUT login nommé
+            // (`auth-sensitive`) renvoyait 429 TOO_MANY_REQUESTS_DEGRADED.
+            // On retombe sur la base de `default` sauf override explicite.
+            // `?:` et non `??` : une variable PRÉSENTE mais vide (`REDIS_CACHE_DB=`)
+            // vaut `''` pour `env()`, et `''` n'est pas un index de base valide.
+            'database' => env('REDIS_CACHE_DB') ?: env('REDIS_DB', '0'),
             'scheme' => env('REDIS_SCHEME', 'tcp'),
         ],
 
