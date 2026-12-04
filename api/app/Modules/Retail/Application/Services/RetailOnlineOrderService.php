@@ -16,6 +16,7 @@ use App\Modules\Retail\Domain\Models\RetailOrderItem;
 use App\Modules\Retail\Domain\Models\RetailOrderPayment;
 use App\Modules\Retail\Domain\Models\RetailProduct;
 use App\Modules\Retail\Domain\Models\RetailStockLevel;
+use App\Modules\Retail\Domain\Models\RetailStockOversell;
 use App\Shared\Services\PublicCommerce\IdempotentGuestWrite;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Database\ConnectionInterface;
@@ -395,13 +396,33 @@ final class RetailOnlineOrderService
                 $current = $this->currentQuantity($companyId, (int) $location->id, (int) $product->id);
                 $shortfall = round($quantity - $current, 3);
 
+                // #10165 — la survente est TRACEE avant d'etre comblee. Sans
+                // cette ligne, l'ajustement automatique ci-dessous etait
+                // indiscernable d'une correction manuelle dans le journal, et
+                // la survente elle-meme n'apparaissait nulle part.
+                $oversell = RetailStockOversell::query()->create([
+                    'company_id' => $companyId,
+                    'order_id' => (int) $order->id,
+                    'order_reference' => $order->reference,
+                    'location_id' => (int) $location->id,
+                    'product_id' => (int) $product->id,
+                    'product_name' => $item->product_name,
+                    'requested_quantity' => number_format($quantity, 3, '.', ''),
+                    'available_quantity' => number_format(max(0.0, $current), 3, '.', ''),
+                    'shortfall' => number_format($shortfall, 3, '.', ''),
+                    'status' => RetailStockOversell::STATUS_OPEN,
+                    'note' => 'Survente constatee a la confirmation de la commande '.$order->reference.'.',
+                ]);
+
                 $this->stockService->applyMovement(
                     location: $location,
                     product: $product,
                     quantityDelta: $shortfall,
                     reasonCode: RetailStockReasonCode::Adjustment,
-                    referenceType: 'retail_order',
-                    referenceId: (int) $order->id,
+                    // Reference dediee : l'ajustement pointe sur la survente,
+                    // donc il n'est plus anonyme dans le journal.
+                    referenceType: 'retail_oversell',
+                    referenceId: (int) $oversell->id,
                     note: 'Auto adjustment on oversell (online order '.$order->reference.').',
                     userId: $userId,
                 );

@@ -76,6 +76,10 @@ Route::middleware(['throttle:api', 'auth:sanctum', 'token.refresh', 'tenant', 't
         Route::get('/stock/movements', [RetailStockController::class, 'movements']);
         Route::get('/stock/alerts', [RetailStockController::class, 'alerts']);
 
+        // #10165 — surventes constatees a la confirmation d'une commande en
+        // ligne : l'ajustement automatique n'est plus anonyme dans le journal.
+        Route::get('/stock/oversells', [RetailStockController::class, 'oversells']);
+
         // #9268 — transfert inter-emplacements : DEUX mouvements atomiques
         // (transfer_out puis transfer_in) lies par le meme reference_id. Un
         // stock source insuffisant annule tout (pas de sortie sans entree).
