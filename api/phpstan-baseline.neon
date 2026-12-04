@@ -3212,3 +3212,9 @@ parameters:
 			identifier: instanceof.alwaysTrue
 			count: 1
 			path: app/Modules/Cabinet/Interfaces/Api/V1/Controllers/CabinetDocumentController.php
+
+		-
+			message: '#^Sonde jetable 3310 : entree volontairement non matchee\.$#'
+			identifier: function.notFound
+			count: 1
+			path: tests/Probe/ReportUnmatchedProbe.php
