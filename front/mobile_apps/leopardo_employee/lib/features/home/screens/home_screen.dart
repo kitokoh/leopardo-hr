@@ -4,11 +4,15 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import 'package:leopardo_core/core/theme/app_colors.dart';
+import 'package:leopardo_core/core/theme/app_spacing.dart';
 import 'package:leopardo_core/core/theme/app_typography.dart';
 import 'package:leopardo_core/core/theme/mobile_experience_icons.dart';
+import 'package:leopardo_core/core/widgets/empty_state.dart';
+import 'package:leopardo_core/core/widgets/glass_card.dart';
+import 'package:leopardo_core/core/widgets/glass_tile.dart';
 import 'package:leopardo_core/core/widgets/leopardo_badge.dart';
 import 'package:leopardo_core/core/widgets/mobile_surface.dart';
-import 'package:leopardo_core/core/widgets/glass_tile.dart';
+import 'package:leopardo_core/core/widgets/shimmer_loading.dart';
 import 'package:leopardo_core/core/branding/tenant_brand_mark.dart';
 import 'package:leopardo_core/core/branding/tenant_branding.dart';
 import 'package:leopardo_core/features/auth/providers/auth_provider.dart';
@@ -17,12 +21,30 @@ import 'package:leopardo_core/models/mobile_experience.dart';
 import 'package:leopardo_core/core/i18n/device_locale.dart';
 import 'package:leopardo_core/l10n/l10n.dart';
 
+/// Écran d'accueil de l'app employé.
+///
+/// ## Ce qui change (#10212)
+///
+/// 1. **Un état de chargement.** Pendant que `authProvider` résout la session,
+///    l'écran affichait « Actions rapides » au-dessus d'une grille vide, puis
+///    le contenu apparaissait d'un coup. Un squelette reprend désormais la
+///    forme du header et de la grille, sans saut de mise en page.
+/// 2. **Un état vide.** Quand `quickActions` ou `activeModules` sont vides, un
+///    titre de section restait orphelin au-dessus de rien. Chaque section a
+///    maintenant son `EmptyState` compact avec un texte utile.
+/// 3. **Une hiérarchie visuelle.** Le header porte la salutation en `display`,
+///    la date en `caption` avec icône, et un badge de stage ; la carte
+///    d'onboarding passe en `GlassCard` teintée.
+/// 4. **Une grille qui ne déborde pas.** Le `childAspectRatio` est calculé à
+///    partir de la largeur réelle et du facteur d'échelle du texte, au lieu
+///    d'un `1.04` figé qui tronquait les titres à deux lignes.
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final employee = ref.watch(authProvider).employee;
+    final auth = ref.watch(authProvider);
+    final employee = auth.employee;
     final experience = employee?.mobileExperience ??
         const MobileExperience(
           stage: 'regular',
@@ -44,6 +66,10 @@ class HomeScreen extends ConsumerWidget {
     final accent = branding?.safeAccentColor ?? AppColors.ia;
     const background = MobileSurface.background;
 
+    // Chargement initial : ni employé ni erreur — on montre la forme du
+    // contenu plutôt qu'un écran à moitié vide.
+    final isBooting = auth.isLoading && employee == null;
+
     return Scaffold(
       backgroundColor: background,
       body: DecoratedBox(
@@ -59,11 +85,10 @@ class HomeScreen extends ConsumerWidget {
           ),
         ),
         child: SafeArea(
-          child: Column(
-            children: [
-              Expanded(
-                child: ListView(
-                  padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+          child: isBooting
+              ? const _HomeSkeleton()
+              : ListView(
+                  padding: AppSpacing.page,
                   children: [
                     _HeaderRow(
                       firstName: firstName,
@@ -71,34 +96,110 @@ class HomeScreen extends ConsumerWidget {
                       branding: branding,
                     ),
                     if (stage == 'new') ...[
-                      const SizedBox(height: 12),
+                      const SizedBox(height: AppSpacing.md),
                       // T117 (QA omnichannel 2026-08-15) : l'onboarding était
                       // déclaré dans le routeur mais injoignable — entrée
                       // visible quand le stage est « new ».
                       _OnboardingEntryCard(primary: primary),
                     ],
-                    const SizedBox(height: 18),
+                    const SizedBox(height: AppSpacing.xl),
                     _SectionTitle(
-                      title: 'Actions rapides',
+                      title: context.l10n.homeQuickActionsTitle,
                       subtitle: stage == 'new'
-                          ? 'Les premiers gestes vraiment utiles.'
-                          : 'Vos trois gestes RH du jour.',
+                          ? context.l10n.homeQuickActionsSubtitleNew
+                          : context.l10n.homeQuickActionsSubtitle,
                     ),
-                    const SizedBox(height: 12),
-                    _QuickActionsGrid(actions: quickActions),
-                    const SizedBox(height: 20),
+                    const SizedBox(height: AppSpacing.md),
+                    if (quickActions.isEmpty)
+                      EmptyState(
+                        compact: true,
+                        icon: Icons.bolt_outlined,
+                        title: context.l10n.homeQuickActionsEmptyTitle,
+                        description: context.l10n.homeQuickActionsEmptyDescription,
+                      )
+                    else
+                      _QuickActionsGrid(actions: quickActions),
+                    const SizedBox(height: AppSpacing.xxl),
                     _SectionTitle(
-                      title: 'Modules actifs',
-                      subtitle:
-                          'Uniquement les espaces ouverts pour votre profil.',
+                      title: context.l10n.homeModulesTitle,
+                      subtitle: context.l10n.homeModulesSubtitle,
                     ),
-                    const SizedBox(height: 12),
-                    _ModulesScroller(modules: activeModules),
+                    const SizedBox(height: AppSpacing.md),
+                    if (activeModules.isEmpty)
+                      EmptyState(
+                        compact: true,
+                        icon: Icons.widgets_outlined,
+                        title: context.l10n.homeModulesEmptyTitle,
+                        description: context.l10n.homeModulesEmptyDescription,
+                      )
+                    else
+                      _ModulesScroller(modules: activeModules),
                   ],
                 ),
-              ),
-            ],
-          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Squelette de l'accueil : reprend la forme du header et de la grille pour
+/// que l'arrivée des données ne déplace rien.
+class _HomeSkeleton extends StatelessWidget {
+  const _HomeSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      label: context.l10n.homeLoadingLabel,
+      liveRegion: true,
+      child: ExcludeSemantics(
+        child: ListView(
+          padding: AppSpacing.page,
+          children: [
+            const ShimmerLoading(
+              width: double.infinity,
+              height: 132,
+              borderRadius: AppRadius.xl,
+            ),
+            const SizedBox(height: AppSpacing.xl),
+            const ShimmerLoading(
+              width: 160,
+              height: 18,
+              borderRadius: AppRadius.sm,
+            ),
+            const SizedBox(height: AppSpacing.md),
+            Row(
+              children: const [
+                Expanded(
+                  child: ShimmerLoading(
+                    width: double.infinity,
+                    height: 120,
+                    borderRadius: AppRadius.lg,
+                  ),
+                ),
+                SizedBox(width: AppSpacing.md),
+                Expanded(
+                  child: ShimmerLoading(
+                    width: double.infinity,
+                    height: 120,
+                    borderRadius: AppRadius.lg,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.xxl),
+            const ShimmerLoading(
+              width: 140,
+              height: 18,
+              borderRadius: AppRadius.sm,
+            ),
+            const SizedBox(height: AppSpacing.md),
+            const ShimmerLoading(
+              width: double.infinity,
+              height: 96,
+              borderRadius: AppRadius.lg,
+            ),
+          ],
         ),
       ),
     );
@@ -128,11 +229,11 @@ class _HeaderRow extends StatelessWidget {
             branding: branding,
           ),
         ),
-        const SizedBox(width: 12),
+        const SizedBox(width: AppSpacing.md),
         Container(
           decoration: MobileSurface.cardDecoration(
             color: MobileSurface.chip,
-            radius: 14,
+            radius: AppRadius.tile,
           ),
           child: IconButton(
             onPressed: () => context.push('/settings'),
@@ -166,10 +267,10 @@ class _HeroHeader extends StatelessWidget {
         .format(DateTime.now());
 
     return Container(
-      padding: const EdgeInsets.all(20),
+      padding: AppSpacing.card,
       decoration: BoxDecoration(
         color: MobileSurface.surface,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(AppRadius.xl),
         border: Border.all(color: MobileSurface.border, width: 0.7),
         boxShadow: [
           BoxShadow(
@@ -183,8 +284,8 @@ class _HeroHeader extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Wrap(
-            spacing: 8,
-            runSpacing: 8,
+            spacing: AppSpacing.sm,
+            runSpacing: AppSpacing.sm,
             children: [
               TenantBrandMark(branding: branding, compact: true),
               LeopardoBadge.domain(
@@ -198,18 +299,31 @@ class _HeroHeader extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: AppSpacing.lg),
           Text(
             firstName.isEmpty
                 ? _greetingForHour(DateTime.now().hour)
                 : '${_greetingForHour(DateTime.now().hour)}, $firstName',
-            style: AppTypography.display.copyWith(
-                color: text, fontSize: AppTypography.display.fontSize),
+            style: AppTypography.display.copyWith(color: text),
           ),
-          const SizedBox(height: 6),
-          Text(
-            dateLabel,
-            style: AppTypography.bodySmall.copyWith(color: muted),
+          const SizedBox(height: AppSpacing.sm),
+          Row(
+            children: [
+              const Icon(
+                Icons.calendar_today_outlined,
+                size: 13,
+                color: muted,
+              ),
+              const SizedBox(width: AppSpacing.xs),
+              Expanded(
+                child: Text(
+                  dateLabel,
+                  style: AppTypography.caption.copyWith(color: muted),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ],
           ),
         ],
       ),
@@ -238,7 +352,7 @@ class _SectionTitle extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(title, style: AppTypography.subtitle.copyWith(color: text)),
-        const SizedBox(height: 3),
+        const SizedBox(height: AppSpacing.xs),
         Text(subtitle, style: AppTypography.bodySmall.copyWith(color: muted)),
       ],
     );
@@ -259,12 +373,20 @@ class _QuickActionsGrid extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         final columns = constraints.maxWidth > 540 ? 3 : 2;
+        final spacing = AppSpacing.md;
+        final tileWidth =
+            (constraints.maxWidth - spacing * (columns - 1)) / columns;
+        // Le ratio est calculé pour laisser la place à un titre sur deux
+        // lignes et à un sous-titre, en tenant compte de l'agrandissement du
+        // texte système : un ratio figé tronquait le contenu.
+        final textScale = MediaQuery.textScalerOf(context).scale(1);
+        final tileHeight = 132 + (textScale - 1).clamp(0, 1) * 48;
 
         return GridView.count(
           crossAxisCount: columns,
-          mainAxisSpacing: 12,
-          crossAxisSpacing: 12,
-          childAspectRatio: 1.04,
+          mainAxisSpacing: spacing,
+          crossAxisSpacing: spacing,
+          childAspectRatio: tileWidth / tileHeight,
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
           children: actions
@@ -312,7 +434,7 @@ class _ModulesScroller extends StatelessWidget {
         children: [
           for (final module in modules) ...[
             _ModuleCard(module: module),
-            const SizedBox(width: 10),
+            const SizedBox(width: AppSpacing.md),
           ],
         ],
       ),
@@ -351,40 +473,35 @@ class _OnboardingEntryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    return GlassCard(
+      radius: AppRadius.lg,
+      color: primary.withValues(alpha: 0.10),
+      borderColor: primary.withValues(alpha: 0.30),
       onTap: () => context.push('/onboarding'),
-      child: Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: primary.withValues(alpha: 0.10),
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: primary.withValues(alpha: 0.30)),
-        ),
-        child: Row(
-          children: [
-            Icon(Icons.rocket_launch, color: primary),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    context.l10n.homeCompleteOnboarding,
-                    style: AppTypography.body.copyWith(
-                      fontWeight: FontWeight.w600,
-                    ),
+      child: Row(
+        children: [
+          Icon(Icons.rocket_launch, color: primary),
+          const SizedBox(width: AppSpacing.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  context.l10n.homeCompleteOnboarding,
+                  style: AppTypography.body.copyWith(
+                    fontWeight: FontWeight.w600,
                   ),
-                  const SizedBox(height: 2),
-                  Text(
-                    context.l10n.homeOnboardingHint,
-                    style: AppTypography.caption,
-                  ),
-                ],
-              ),
+                ),
+                const SizedBox(height: AppSpacing.xxs),
+                Text(
+                  context.l10n.homeOnboardingHint,
+                  style: AppTypography.caption,
+                ),
+              ],
             ),
-            Icon(Icons.chevron_right, color: primary),
-          ],
-        ),
+          ),
+          Icon(Icons.chevron_right, color: primary),
+        ],
       ),
     );
   }
