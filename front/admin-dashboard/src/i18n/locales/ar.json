@@ -1659,7 +1659,10 @@
     "audienceB2cTitle": "الأفراد (B2C)",
     "audienceB2cDesc": "أبيع لعملائي أو مرضاي أو طلابي.",
     "audienceB2bTitle": "الشركات (B2B)",
-    "audienceB2bDesc": "أبيع للشركات أو تجار الجملة أو الموزعين."
+    "audienceB2bDesc": "أبيع للشركات أو تجار الجملة أو الموزعين.",
+    "progressAccount": "الحساب",
+    "progressVerify": "التحقق",
+    "progressReady": "المساحة جاهزة"
   },
   "companies": {
     "toast": {

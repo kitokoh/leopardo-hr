@@ -1659,7 +1659,10 @@
     "audienceB2cTitle": "Particuliers (B2C)",
     "audienceB2cDesc": "Je vends à mes clients, patients ou élèves.",
     "audienceB2bTitle": "Entreprises (B2B)",
-    "audienceB2bDesc": "Je vends à des sociétés, grossistes ou revendeurs."
+    "audienceB2bDesc": "Je vends à des sociétés, grossistes ou revendeurs.",
+    "progressAccount": "Compte",
+    "progressVerify": "Vérification",
+    "progressReady": "Espace prêt"
   },
   "companies": {
     "toast": {

@@ -1659,7 +1659,10 @@
     "audienceB2cTitle": "Consumers (B2C)",
     "audienceB2cDesc": "I sell to my customers, patients or students.",
     "audienceB2bTitle": "Businesses (B2B)",
-    "audienceB2bDesc": "I sell to companies, wholesalers or resellers."
+    "audienceB2bDesc": "I sell to companies, wholesalers or resellers.",
+    "progressAccount": "Account",
+    "progressVerify": "Verification",
+    "progressReady": "Workspace ready"
   },
   "companies": {
     "toast": {

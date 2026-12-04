@@ -1659,7 +1659,10 @@
     "audienceB2cTitle": "Bireyler (B2C)",
     "audienceB2cDesc": "Müşterilerime, hastalarıma veya öğrencilerime satış yapıyorum.",
     "audienceB2bTitle": "Şirketler (B2B)",
-    "audienceB2bDesc": "Şirketlere, toptancılara veya bayilere satış yapıyorum."
+    "audienceB2bDesc": "Şirketlere, toptancılara veya bayilere satış yapıyorum.",
+    "progressAccount": "Hesap",
+    "progressVerify": "Doğrulama",
+    "progressReady": "Alan hazır"
   },
   "companies": {
     "toast": {
