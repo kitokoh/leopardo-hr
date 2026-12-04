@@ -8,16 +8,24 @@
 
 ## Surfaces actives (live)
 
+> ⚠️ **Re-mesure du 2026-12-04 (#10182)** : les surfaces Vercel listées
+> ci-dessous en `indisponible` répondent **HTTP 402 `DEPLOYMENT_DISABLED`**
+> (déploiement désactivé côté plateforme Vercel, pas une panne transitoire).
+> Elles ne doivent pas être présentées comme joignables à un intégrateur ou à
+> un testeur tant que le déploiement n'est pas réactivé (action propriétaire).
+> Les surfaces réellement joignables sont l'API Render, `leo-admin.pages.dev`
+> et `kitokoh.github.io/leopardo-hr/`.
+
 | Surface | URL | Service | Vérifié |
 |---|---|---|---|
-| API Laravel (base `/api/v1`) | `https://gestionemployerbackend.onrender.com` | Render (Starter) | HTTP 200 2026-09-05 |
+| API Laravel (base `/api/v1`) | `https://gestionemployerbackend.onrender.com` | Render (Starter) | HTTP 500 au 2026-12-04 (service en erreur — voir #10182) |
 | Santé API | `https://gestionemployerbackend.onrender.com/api/v1/health` | Render | 200, DB ok, redis pong, queue database — 2026-09-05 |
-| Vitrine / portail web | `https://gestionemployer-backend.vercel.app` | Vercel | HTTP 200 2026-09-05 |
-| Admin plateforme (super-admin) | `https://leo-admin.pages.dev` | Cloudflare Pages | HTTP 200 2026-09-05 |
-| Marketplace grand public « Leopardo Marché » | `https://leopardo-marche.vercel.app` | Vercel (projet `leopardo-marche`, rootDirectory `front/marketplace`, `NEXT_PUBLIC_MARKET_API_BASE` → API Render) | HTTP 200 2026-09-19 (#7815) |
-| Site marketing | `https://kitokoh.github.io/leopardo-hr/` | GitHub Pages (depuis main, #6827) | HTTP 200 2026-09-05 |
-| Travel — site public (dev) | `https://leopardo-travel.vercel.app` | Vercel (projet `leopardo-travel`, compte africanovatech) | HTTP 200 2026-09-19 |
-| Travel — site public (prod) | `https://leopardo-travel-prod.vercel.app` | Vercel (projet `leopardo-travel-prod`, compte ibrahimkoubaye) | HTTP 200 2026-09-19 |
+| Vitrine / portail web | `https://gestionemployer-backend.vercel.app` | Vercel | **indisponible** — HTTP 402 `DEPLOYMENT_DISABLED` 2026-12-04 (#10182) |
+| Admin plateforme (super-admin) | `https://leo-admin.pages.dev` | Cloudflare Pages | HTTP 200 2026-12-04 |
+| Marketplace grand public « Leopardo Marché » | `https://leopardo-marche.vercel.app` | Vercel (projet `leopardo-marche`, rootDirectory `front/marketplace`, `NEXT_PUBLIC_MARKET_API_BASE` → API Render) | **indisponible** — HTTP 402 `DEPLOYMENT_DISABLED` 2026-12-04 (#10182) |
+| Site marketing | `https://kitokoh.github.io/leopardo-hr/` | GitHub Pages (depuis main, #6827) | HTTP 200 2026-12-04 |
+| Travel — site public (dev) | `https://leopardo-travel.vercel.app` | Vercel (projet `leopardo-travel`, compte africanovatech) | **indisponible** — HTTP 402 `DEPLOYMENT_DISABLED` 2026-12-04 (#10182) |
+| Travel — site public (prod) | `https://leopardo-travel-prod.vercel.app` | Vercel (projet `leopardo-travel-prod`, compte ibrahimkoubaye) | **indisponible** — HTTP 402 `DEPLOYMENT_DISABLED` 2026-12-04 (#10182) |
 
 > ⚠️ `https://leopardo.vercel.app` répond aussi HTTP 200 (2026-09-05) —
 > projet Vercel distinct à clarifier/rationaliser avec
@@ -90,7 +98,7 @@ verts, tag ancêtre de `main`). Registre : `docs/ops/DOMAINS.md`.
 | Surface | URL | Service | Déployé par |
 |---|---|---|---|
 | API Laravel prod (base `/api/v1`) | `https://leopardo-prod.onrender.com` | Render prod (web service `leopardo-prod`, `srv-dacsr6gae00c73ddk150`) + Neon (projet `LEOPARDO`, branche `production`) | HTTP 200, DB ok, redis pong, queue database (0 job, 0 failed) — 2026-09-05 |
-| Vitrine / portail web prod | `https://leopardo-prod.vercel.app` | Vercel prod (projet `leopardo-prod`, équipe ibrahimkoubaye-6514) — `front/web` buildé avec `NEXT_PUBLIC_API_URL` → API prod | HTTP 200 2026-09-05 |
+| Vitrine / portail web prod | `https://leopardo-prod.vercel.app` | Vercel prod (projet `leopardo-prod`, équipe ibrahimkoubaye-6514) — `front/web` buildé avec `NEXT_PUBLIC_API_URL` → API prod | **indisponible** — HTTP 402 `DEPLOYMENT_DISABLED` 2026-12-04 (#10182) |
 | Admin plateforme prod | `https://leo-admin-prod.pages.dev` | Cloudflare Pages prod (projet `leo-admin-prod`, compte prod) — `front/admin-dashboard` buildé avec `VITE_API_URL` → API prod | HTTP 200 2026-09-05 |
 
 Dernière livraison prod des 3 surfaces : workflow_dispatch `deploy-prod.yml`

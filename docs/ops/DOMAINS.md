@@ -6,11 +6,11 @@
 |---|---|---|
 | API Laravel | `https://gestionemployerbackend.onrender.com` | API, santé, documentation et clients web/mobile/kiosque |
 | API versionnée | `https://gestionemployerbackend.onrender.com/api/v1` | Base URL des consommateurs API |
-| Portail web Vercel | `https://gestionemployer-backend.vercel.app` | Vitrine et parcours web actuellement déployés |
+| Portail web Vercel | `https://gestionemployer-backend.vercel.app` | Vitrine et parcours web — **indisponible** (HTTP 402 `DEPLOYMENT_DISABLED`, 2026-12-04, #10182) |
 | Admin plateforme (super-admin) | `https://leo-admin.pages.dev` | Back-office super-admin (Cloudflare Pages, #3766) |
 | Site marketing / product site | `https://kitokoh.github.io/leopardo-hr/` | GitHub Pages (depuis main, #6827) — HTTP 200 vérifié 2026-09-09 |
 | API prod (topologie tag) | `https://leopardo-prod.onrender.com` | API prod — déployée uniquement sur tag validé (`deploy-prod.yml`) |
-| Portail web prod (topologie tag) | `https://leopardo-prod.vercel.app` | Vitrine/portail web prod — projet Vercel `leopardo-prod` |
+| Portail web prod (topologie tag) | `https://leopardo-prod.vercel.app` | Vitrine/portail web prod — projet Vercel `leopardo-prod` — **indisponible** (HTTP 402, 2026-12-04, #10182) |
 | Admin prod (topologie tag) | `https://leo-admin-prod.pages.dev` | Back-office admin prod — projet Cloudflare Pages `leo-admin-prod` (compte prod) |
 
 Ces valeurs correspondent aux defaults exécutables et au backend Render vérifié
@@ -35,10 +35,10 @@ reste une responsabilité d'infrastructure distincte (#3452).
 | Domaine | Usage | Statut | Note |
 |---|---|---|---|
 | `gestionemployerbackend.onrender.com` | API backend (base `/api/v1`) — service Render | `live` | Backend effectivement joint par la prod. |
-| `gestionemployer-backend.vercel.app` | Vitrine/Web frontend (Vercel) | `live` | HTTP 200 vérifié le 2026-08-15. |
+| `gestionemployer-backend.vercel.app` | Vitrine/Web frontend (Vercel) | `live` | **indisponible** — HTTP 402 `DEPLOYMENT_DISABLED` au 2026-12-04 (#10182) ; domaine conservé au registre, déploiement à réactiver (propriétaire). |
 | `leo-admin.pages.dev` | Admin plateforme super-admin (Cloudflare Pages) | `live` | `CORS_ALLOWED_ORIGINS` + `SANCTUM_STATEFUL_DOMAINS` de référence (#3766). |
 | `leopardo-prod.onrender.com` | API prod (topologie tag `vX.Y.Z`) — service Render `leopardo-prod` | `live` | Déployé par `deploy-prod.yml` (2026-09-03/04). |
-| `leopardo-prod.vercel.app` | Vitrine/portail web prod — projet Vercel `leopardo-prod` | `live` | Déployé par `deploy-prod.yml` (2026-09-04). |
+| `leopardo-prod.vercel.app` | Vitrine/portail web prod — projet Vercel `leopardo-prod` | `live` | **indisponible** — HTTP 402 `DEPLOYMENT_DISABLED` au 2026-12-04 (#10182). |
 | `leo-admin-prod.pages.dev` | Admin plateforme prod — projet Cloudflare Pages `leo-admin-prod` (compte prod) | `live` | Déployé par `deploy-prod.yml` (2026-09-04). |
 | `api.leopardo-rh.com` | API backend cible (`APP_URL`) | `target` | NXDOMAIN — #3452. |
 | `app.leopardo-rh.com` | Web app cible (`FRONTEND_URL`, CORS, SANCTUM) | `target` | NXDOMAIN — #3452. |
