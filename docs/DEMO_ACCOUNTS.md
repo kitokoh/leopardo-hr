@@ -62,7 +62,7 @@ Navigate to [leo-admin.pages.dev](https://leo-admin.pages.dev) and use the
 for the manager/employee web experience.
 
 ### 2. Mobile App
-Download the APK from the [Visual Showcase](../README.md#-visual-showcase) section.
+Download the APK from the [mobile documentation](mobile/README.md) section.
 - Use the **Employee** persona to test GPS-fenced check-in.
 - Use a **Manager** persona to approve the employee's request.
 
