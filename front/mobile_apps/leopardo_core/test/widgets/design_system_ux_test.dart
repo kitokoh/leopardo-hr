@@ -12,11 +12,26 @@ import 'package:leopardo_core/core/widgets/mobile_surface.dart';
 /// Ces tests verrouillent trois propriétés qui n'étaient garanties par rien :
 /// la cible tactile minimale, l'annonce lecteur d'écran, et la présence des
 /// états loading / empty / error.
+///
+/// Ils lisent les propriétés du widget [Semantics] plutôt que l'arbre de
+/// sémantique compilé : c'est l'API la plus stable d'une version de Flutter à
+/// l'autre, et elle décrit exactement ce que le widget déclare.
 void main() {
   Widget wrap(Widget child) => MaterialApp(
         theme: ThemeData.dark(useMaterial3: true),
         home: Scaffold(body: child),
       );
+
+  /// Le premier [Semantics] rencontré sous [finder] est celui que le widget
+  /// pose lui-même (les `InkWell` internes en ajoutent d'autres plus bas).
+  SemanticsProperties propsOf(WidgetTester tester, Finder finder) {
+    final semantics = tester.widget<Semantics>(
+      find
+          .descendant(of: finder, matching: find.byType(Semantics))
+          .first,
+    );
+    return semantics.properties;
+  }
 
   group('AppSpacing / AppRadius / AppTouchTarget', () {
     test('l\'échelle d\'espacement est un pas de 4', () {
@@ -82,9 +97,9 @@ void main() {
         ),
       );
 
-      final semantics = tester.getSemantics(find.byType(GlassTile));
-      expect(semantics.hasFlag(SemanticsFlag.isButton), isTrue);
-      expect(semantics.label, contains('Pointage'));
+      final props = propsOf(tester, find.byType(GlassTile));
+      expect(props.button, isTrue);
+      expect(props.label, contains('Pointage'));
 
       await tester.tap(find.byType(GlassTile));
       await tester.pump();
@@ -102,8 +117,8 @@ void main() {
         ),
       );
 
-      final semantics = tester.getSemantics(find.byType(GlassTile));
-      expect(semantics.hasFlag(SemanticsFlag.isButton), isFalse);
+      final props = propsOf(tester, find.byType(GlassTile));
+      expect(props.button, isFalse);
     });
   });
 
@@ -199,13 +214,15 @@ void main() {
         ),
       );
 
-      final pointage = tester.getSemantics(
-        find.ancestor(
-          of: find.text('Pointage'),
-          matching: find.byType(Semantics),
-        ).first,
-      );
-      expect(pointage.hasFlag(SemanticsFlag.isSelected), isTrue);
+      final navProps = tester
+          .widgetList<Semantics>(find.byType(Semantics))
+          .map((s) => s.properties)
+          .where((p) => p.label == 'Pointage')
+          .toList();
+
+      expect(navProps, isNotEmpty);
+      expect(navProps.first.selected, isTrue);
+      expect(navProps.first.button, isTrue);
     });
 
     testWidgets('déclenche onTap avec la route de l\'item', (tester) async {
@@ -248,16 +265,12 @@ void main() {
 
     testWidgets('la variante compacte est plus dense', (tester) async {
       await tester.pumpWidget(
-        wrap(
-          const EmptyState(title: 'Aucun module', compact: true),
-        ),
+        wrap(const EmptyState(title: 'Aucun module', compact: true)),
       );
       final compactHeight = tester.getSize(find.byType(EmptyState)).height;
 
       await tester.pumpWidget(
-        wrap(
-          const EmptyState(title: 'Aucun module'),
-        ),
+        wrap(const EmptyState(title: 'Aucun module')),
       );
       final fullHeight = tester.getSize(find.byType(EmptyState)).height;
 
@@ -280,10 +293,7 @@ void main() {
         (tester) async {
       await tester.pumpWidget(
         wrap(
-          const MobileEmptyLoading(
-            label: 'Chargement',
-            skeleton: false,
-          ),
+          const MobileEmptyLoading(label: 'Chargement', skeleton: false),
         ),
       );
 
@@ -316,10 +326,7 @@ void main() {
     testWidgets('MobileErrorPanel expose une action de 48dp', (tester) async {
       await tester.pumpWidget(
         wrap(
-          MobileErrorPanel(
-            message: 'Pas de reseau.',
-            onRetry: () {},
-          ),
+          MobileErrorPanel(message: 'Pas de reseau.', onRetry: _noop),
         ),
       );
 
@@ -337,13 +344,14 @@ void main() {
             iconColor: AppColors.finance,
             title: '12000 DZD',
             subtitle: 'Avance en attente',
-            onTap: () {},
+            onTap: _noop,
           ),
         ),
       );
 
-      final semantics = tester.getSemantics(find.byType(MobileListCard));
-      expect(semantics.hasFlag(SemanticsFlag.isButton), isTrue);
+      final props = propsOf(tester, find.byType(MobileListCard));
+      expect(props.button, isTrue);
+      expect(props.label, contains('12000 DZD'));
     });
   });
 }
