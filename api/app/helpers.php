@@ -117,8 +117,8 @@ if (! function_exists('createIndexIfNotExists')) {
      * classique ; en production on conserve `CONCURRENTLY` pour ne pas verrouiller
      * la table pendant la construction de l'index.
      *
-     * @param  string  $name     Nom de l'index (identifiant SQL, non échappé)
-     * @param  string  $table    Table cible (identifiant SQL, non échappé)
+     * @param  string  $name  Nom de l'index (identifiant SQL, non échappé)
+     * @param  string  $table  Table cible (identifiant SQL, non échappé)
      * @param  string  $columns  Définition des colonnes, ex. "(company_id, status)"
      */
     function createIndexIfNotExists(string $name, string $table, string $columns): void
@@ -157,5 +157,57 @@ if (! function_exists('schemaHasIndex')) {
         );
 
         return $row !== null;
+    }
+}
+
+if (! function_exists('auditLogRetentionOverride')) {
+    /**
+     * Issue #10156 — la seule porte de sortie de l'append-only du journal.
+     *
+     * `audit_logs` porte un trigger qui refuse UPDATE/DELETE/TRUNCATE au niveau
+     * moteur. La retention RGPD est pourtant une obligation legale :
+     * `audit:purge` DOIT pouvoir supprimer les entrees hors retention.
+     *
+     * Ce helper est cette porte, et il n'y en a qu'une :
+     *
+     *   auditLogRetentionOverride(fn () => $query->delete());
+     *
+     * Le drapeau est pose via `set_config(..., false)` = **portee session**,
+     * puis TOUJOURS restaure a `off` dans le `finally`. La portee transaction
+     * (`true`) a ete ecartee apres verification sur PostgreSQL 15 : hors
+     * transaction explicite, `set_config(..., true)` est annule a la fin de
+     * l'instruction courante, donc le `DELETE` du callback ne voyait jamais le
+     * drapeau et le trigger refusait la purge. `withinTenant()` n'ouvre pas de
+     * transaction : la portee session + restauration explicite est la seule
+     * forme qui fonctionne dans les deux cas (avec et sans transaction).
+     *
+     * Pourquoi un drapeau et pas un GRANT : un GRANT serait permanent et
+     * vaudrait pour toute l'application. Le drapeau ne vaut que pour l'appel
+     * qui l'a pose, et chaque usage reste visible en revue de code — c'est la
+     * propriete qu'on veut d'une exception de conformite.
+     *
+     * @template T
+     *
+     * @param  callable():T  $callback
+     * @return T
+     */
+    function auditLogRetentionOverride(callable $callback): mixed
+    {
+        $connection = \Illuminate\Support\Facades\DB::connection();
+
+        if ($connection->getDriverName() !== 'pgsql') {
+            return $callback();
+        }
+
+        $connection->statement("SELECT set_config('app.audit_purge', 'on', false)");
+
+        try {
+            return $callback();
+        } finally {
+            // Restauration explicite OBLIGATOIRE : la portee session survit a
+            // l'appel, et PHP-FPM reutilise ses connexions — sans ce `off`, le
+            // drapeau resterait actif pour la requete suivante du meme worker.
+            $connection->statement("SELECT set_config('app.audit_purge', 'off', false)");
+        }
     }
 }

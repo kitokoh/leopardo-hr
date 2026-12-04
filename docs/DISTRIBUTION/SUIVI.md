@@ -36,7 +36,7 @@ là que vit l'avancement, cette ligne ne fait que refléter son état. Une ligne
 |---|---|---|---|---|---|---|---|---|---|
 | SSO SAML 2.0 (Entra ID + ADFS) | entreprise | prérequis | contrôle | DSI | bloqué | https://github.com/kitokoh/leopardo-hr/issues/10151 | 2026-12-02 | Oui | `SSOService.php` l. 33 : `'saml' => false` — brief : `SECURITE/PREREQUIS_P0.md` §2 |
 | Multi-entités (groupe → entité → établissement) | entreprise | prérequis | paie | DAF | bloqué | https://github.com/kitokoh/leopardo-hr/issues/10152 | 2026-12-02 | Oui | Aucun modèle d'entité juridique dans `api/app/Modules` — brief : `SECURITE/PREREQUIS_P0.md` §3 |
-| Audit immuable (piste append-only) | entreprise | prérequis | contrôle | RSSI | bloqué | https://github.com/kitokoh/leopardo-hr/issues/10153 | 2026-12-02 | Oui | `audit_logs` existe mais aucun trigger append-only — brief : `SECURITE/PREREQUIS_P0.md` §4 |
+| Audit immuable (piste append-only) | entreprise | prérequis | contrôle | RSSI | fait | https://github.com/kitokoh/leopardo-hr/issues/10153 | 2026-12-03 | Oui | Triggers `BEFORE UPDATE OR DELETE` + `BEFORE TRUNCATE` sur `audit_logs` (#10156) ; purge RGPD via `auditLogRetentionOverride()` — brief : `SECURITE/PREREQUIS_P0.md` §4 |
 | SCIM 2.0 (provisioning) | entreprise | prérequis | contrôle | DSI | bloqué | https://github.com/kitokoh/leopardo-hr/issues/10154 | 2026-12-02 | Oui | 0 occurrence de `scim` dans `api/app` — brief : `SECURITE/PREREQUIS_P0.md` §5 |
 | Dossier de sécurité (60 questions type) | entreprise | prérequis | contrôle | RSSI | à faire | — | 2026-12-03 | Humain | Sections 1-3 rédigées : `SECURITE/DOSSIER_SECURITE.md` ; plan : `SECURITE/PLAN_DOSSIER.md` |
 | Validation du référentiel de paie DZ par un conseil local | entreprise | prérequis | paie | DAF | à faire | — | — | Humain | Référentiels en statut `pilot` |
@@ -142,4 +142,4 @@ un contrat — jamais estimées.
 | Revues techniques DSI | 1-2 | 0 | CRM | 2026-12-02 |
 | Pilotes payants signés | 1 | 0 | Contrat | 2026-12-02 |
 | Leads `hot` non rappelés sous 24 h ouvrées | 0 | — | `marketing:leads-sla-check` | 2026-12-02 |
-| Prérequis P0 verts | 7 | 0 | Ce registre §1.1 | 2026-12-02 |
+| Prérequis P0 verts | 7 | 1 | Ce registre §1.1 | 2026-12-03 |

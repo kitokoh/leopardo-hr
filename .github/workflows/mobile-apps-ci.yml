@@ -34,6 +34,9 @@ on:
       - 'dev-hub/tools/check-mobile-number-locale.sh'
       - 'dev-hub/tools/check-mobile-l10n-sync.sh'
       - 'dev-hub/tools/check-mobile-manifest-routes.sh'
+      - 'dev-hub/tools/check-mobile-dependency-pins.sh'
+      - 'dev-hub/tools/tests/check-mobile-dependency-pins.test.sh'
+      - '.github/dependabot.yml'
       - 'dev-hub/tools/mobile-workflow-contracts.json'
       - 'api/app/Modules/HR/Infrastructure/Services/MobileExperienceService.php'
       - '.github/workflows/mobile-apps-ci.yml'
@@ -56,6 +59,9 @@ on:
       - 'dev-hub/tools/check-mobile-number-locale.sh'
       - 'dev-hub/tools/check-mobile-l10n-sync.sh'
       - 'dev-hub/tools/check-mobile-manifest-routes.sh'
+      - 'dev-hub/tools/check-mobile-dependency-pins.sh'
+      - 'dev-hub/tools/tests/check-mobile-dependency-pins.test.sh'
+      - '.github/dependabot.yml'
       - 'dev-hub/tools/mobile-workflow-contracts.json'
       - 'api/app/Modules/HR/Infrastructure/Services/MobileExperienceService.php'
       - '.github/workflows/mobile-apps-ci.yml'
@@ -139,6 +145,19 @@ jobs:
         # (baseline) et refuse toute NOUVELLE identité empruntée.
         shell: bash
         run: 'bash ./dev-hub/tools/check-mobile-app-identity.sh'
+
+      - name: Validate mobile dependency pins (#10118)
+        # Deux bumps Dependabot ont ecrase un pin volontaire (mobile_scanner
+        # 7.5.0, flutter_blue_plus 2.x) sans qu'aucune PR ne soit bloquee :
+        # le pin exact de leopardo_pos_retail devenait insatisfiable et
+        # `flutter pub get` echouait en version solving sur main. La garde
+        # fige les pins documentes et exige les regles `ignore` Dependabot ;
+        # son auto-test (arbre sain + 6 mutations) a ete vu ROUGE avant
+        # d'etre vert.
+        shell: bash
+        run: |
+          bash ./dev-hub/tools/check-mobile-dependency-pins.sh
+          bash ./dev-hub/tools/tests/check-mobile-dependency-pins.test.sh
 
       - name: Validate mobile web build coverage (#10040)
         # Le job `flutter-build-web` porte une matrice écrite à la main : rien

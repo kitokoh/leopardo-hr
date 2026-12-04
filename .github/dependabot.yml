@@ -76,6 +76,21 @@ updates:
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 10
+    ignore:
+      - dependency-name: "mobile_scanner"
+        # Pin volontaire 7.4.4 (#9430/#9949) : 7.5.0 casse le build Kotlin
+        # Android du plugin (MobileScanner.kt:167, `Bitmap?` attendu
+        # `Bitmap`) et rend insatisfiable le pin exact "7.4.4" de
+        # leopardo_pos_retail, donc `flutter pub get` echoue sur main
+        # (#10118). Retirer ces regles seulement quand le correctif
+        # upstream arrive (docs/ci/SMOKE_MOBILE_SCANNER_750.md).
+        update-types: ["version-update:semver-major", "version-update:semver-minor", "version-update:semver-patch"]
+      - dependency-name: "flutter_blue_plus"
+        # Pin volontaire en 1.x (#9432) : 2.0.0 change de LICENCE (BSD-3 ->
+        # proprietaire FlutterBluePlus) et exige `license:` dans chaque
+        # `connect()`. Ce n'est pas un bump de dependance mais une decision
+        # proprietaire, donc jamais automatique.
+        update-types: ["version-update:semver-major", "version-update:semver-minor", "version-update:semver-patch"]
     groups:
       flutter-core-dependencies:
         patterns:
