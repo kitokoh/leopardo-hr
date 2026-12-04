@@ -181,6 +181,25 @@ final class SetupInterviewPlanner
     }
 
     /**
+     * #10205 — Préréglages d'outils par audience commerciale (B2C / B2B).
+     *
+     * Ce sont des DÉFAUTS, pas des verrous : ils ne s'appliquent que si
+     * l'utilisateur n'a déclaré aucune priorité. Une priorité explicite reste
+     * toujours prioritaire (le client décide, le moteur propose).
+     *
+     * - B2C (vend à des particuliers) : vitrine + CRM pour capter et suivre
+     *   les clients ; pas de paie par défaut (souvent solo).
+     * - B2B (vend à des entreprises) : CRM + comptabilité + paie, les trois
+     *   piliers d'une relation commerciale B2B structurée.
+     *
+     * @var array<string, list<string>>
+     */
+    private const AUDIENCE_DEFAULT_TOOLS = [
+        Company::AUDIENCE_B2C => ['showcase', 'crm'],
+        Company::AUDIENCE_B2B => ['crm', 'accounting', 'payroll'],
+    ];
+
+    /**
      * Réponses → plan d'activation déterministe.
      *
      * @param  array<string, mixed>  $answers
@@ -217,12 +236,27 @@ final class SetupInterviewPlanner
 
         // Priorités déclarées (multi-choix).
         $priorities = $answers['priorities'] ?? [];
+        $declaredPriorities = [];
         if (is_array($priorities)) {
             foreach ($priorities as $priority) {
                 if (is_string($priority) && isset(self::PRIORITY_TOOLS[$priority])) {
-                    $tools[] = self::PRIORITY_TOOLS[$priority];
+                    $declaredPriorities[] = self::PRIORITY_TOOLS[$priority];
                 }
             }
+        }
+
+        // #10205 — aucune priorité déclarée : appliquer le préréglage du
+        // segment (B2C/B2B). Une priorité explicite n'est JAMAIS complétée ni
+        // remplacée : le client décide, le moteur propose.
+        if ($declaredPriorities === []) {
+            $audience = Company::normalizeAudience(
+                is_string($answers['audience'] ?? null) ? (string) $answers['audience'] : null
+            );
+            $declaredPriorities = self::AUDIENCE_DEFAULT_TOOLS[$audience] ?? [];
+        }
+
+        foreach ($declaredPriorities as $tool) {
+            $tools[] = $tool;
         }
 
         // Plancher solo (#7423) : jamais d'outil d'ÉQUIPE hors plancher pour
