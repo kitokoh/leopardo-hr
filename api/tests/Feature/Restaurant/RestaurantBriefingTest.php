@@ -18,6 +18,8 @@ use Tests\TestCase;
  *
  * Couvre : structure complète en un appel, cohérence avec les données,
  * branche vide → zéros (pas de 500), isolation tenant, garde de permission.
+ *
+ * @see \App\Modules\RestaurantManager\Interfaces\Api\V1\Controllers\RestaurantBriefingController
  */
 class RestaurantBriefingTest extends TestCase
 {
@@ -56,11 +58,25 @@ class RestaurantBriefingTest extends TestCase
         );
     }
 
+    /**
+     * Acteur autorisé : `restaurant.reports` est portée par la direction
+     * (`principal`/`rh`) — voir RestaurantPermissions::canViewReports().
+     */
+    private function makeManager(Company $company): Employee
+    {
+        return app(TenantManager::class)->withinTenant(
+            $company,
+            fn (): Employee => Employee::factory()->manager()->create([
+                'company_id' => $company->id,
+            ])
+        );
+    }
+
     public function test_briefing_returns_all_blocks(): void
     {
         $company = $this->makeTenant();
         $branch = $this->makeBranch($company);
-        $awa = $this->makeEmployee($company);
+        $awa = $this->makeManager($company);
 
         app(TenantManager::class)->withinTenant($company, function () use ($branch): void {
             RestaurantReservation::factory()->create([
@@ -107,7 +123,7 @@ class RestaurantBriefingTest extends TestCase
     {
         $company = $this->makeTenant();
         $this->makeBranch($company);
-        $awa = $this->makeEmployee($company);
+        $awa = $this->makeManager($company);
 
         $this->actingAs($awa)
             ->getJson('/api/v1/restaurant/dashboard/briefing')
@@ -123,7 +139,7 @@ class RestaurantBriefingTest extends TestCase
     {
         $companyA = $this->makeTenant();
         $branchA = $this->makeBranch($companyA);
-        $awa = $this->makeEmployee($companyA);
+        $awa = $this->makeManager($companyA);
 
         $companyB = $this->makeTenant();
         $branchB = $this->makeBranch($companyB);
@@ -140,5 +156,16 @@ class RestaurantBriefingTest extends TestCase
             ->getJson('/api/v1/restaurant/dashboard/briefing')
             ->assertOk()
             ->assertJsonPath('data.reservations.total', 0);
+    }
+
+    public function test_an_employee_without_reports_permission_is_forbidden(): void
+    {
+        $company = $this->makeTenant();
+        $this->makeBranch($company);
+        $awa = $this->makeEmployee($company);
+
+        $this->actingAs($awa)
+            ->getJson('/api/v1/restaurant/dashboard/briefing')
+            ->assertStatus(403);
     }
 }

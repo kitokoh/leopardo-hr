@@ -38,5 +38,6 @@ return [
     // #10165 — réservation de table en ligne publique.
     'public_reservation' => [
         'slot_full' => 'هذا الوقت ممتلئ. يرجى اختيار وقت آخر.',
+        'invalid_date' => 'التاريخ المطلوب غير صالح.',
     ],
 ];

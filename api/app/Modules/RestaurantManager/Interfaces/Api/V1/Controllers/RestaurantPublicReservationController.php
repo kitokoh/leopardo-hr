@@ -56,8 +56,16 @@ class RestaurantPublicReservationController extends Controller
 
         return $this->resolver->within($slug, function (RestaurantBranch $branch) use ($validated, $covers): JsonResponse {
             $timezone = (string) ($branch->timezone ?: 'UTC');
-            /** @var Carbon $day */
-            $day = Carbon::createFromFormat('Y-m-d', (string) $validated['date'], $timezone)->startOfDay();
+
+            // `createFromFormat()` est type `Carbon|null` : on tranche ici plutot
+            // que de propager un null (PHPStan niveau 8, method.nonObject).
+            $parsedDay = Carbon::createFromFormat('Y-m-d', (string) $validated['date'], $timezone);
+
+            if (! $parsedDay instanceof Carbon) {
+                abort(422, __('restaurant.public_reservation.invalid_date'));
+            }
+
+            $day = $parsedDay->startOfDay();
 
             $hour = RestaurantHour::query()
                 ->where('branch_id', $branch->getAttribute('id'))
@@ -68,10 +76,13 @@ class RestaurantPublicReservationController extends Controller
 
             if ($hour instanceof RestaurantHour && ! $hour->is_closed && $hour->opens_at && $hour->closes_at) {
                 $capacity = $this->branchCapacity($branch, $covers);
-                /** @var Carbon $opensAt */
-                $opensAt = Carbon::createFromFormat('Y-m-d H:i', $day->toDateString().' '.$hour->opens_at, $timezone);
-                /** @var Carbon $closesAt */
-                $closesAt = Carbon::createFromFormat('Y-m-d H:i', $day->toDateString().' '.$hour->closes_at, $timezone);
+
+                // `opens_at`/`closes_at` sont des colonnes `time` : la valeur
+                // relue porte les secondes (`12:00:00`). Un format strict
+                // `Y-m-d H:i` levait « Trailing data » ; `parse()` accepte les
+                // deux formes (`H:i` et `H:i:s`).
+                $opensAt = Carbon::parse($day->toDateString().' '.$hour->opens_at, $timezone);
+                $closesAt = Carbon::parse($day->toDateString().' '.$hour->closes_at, $timezone);
 
                 for ($slot = $opensAt->copy(); $slot->lt($closesAt); $slot->addMinutes(self::SLOT_STEP_MINUTES)) {
                     $reserved = $this->reservedCovers($branch, $slot);

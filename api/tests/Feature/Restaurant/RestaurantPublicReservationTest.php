@@ -21,6 +21,8 @@ use Tests\TestCase;
  * publique → 404 fail-closed, idempotence par `idempotency_key` (rejeu → même
  * réservation, 200), créneau complet → 409, et visibilité côté back-office
  * (`GET /restaurant/reservations`).
+ *
+ * @see \App\Modules\RestaurantManager\Interfaces\Api\V1\Controllers\RestaurantPublicReservationController
  */
 class RestaurantPublicReservationTest extends TestCase
 {

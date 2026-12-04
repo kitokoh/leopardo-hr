@@ -19,6 +19,8 @@ use Tests\TestCase;
  * Couvre : total = somme des `tip_minor` de la période, répartition exacte par
  * employé, bloc « non attribué » (commandes sans serveur), isolation tenant,
  * bornes de dates inclusives, et garde de permission.
+ *
+ * @see \App\Modules\RestaurantManager\Interfaces\Api\V1\Controllers\RestaurantTipReportController
  */
 class RestaurantTipReportTest extends TestCase
 {
@@ -57,6 +59,20 @@ class RestaurantTipReportTest extends TestCase
         );
     }
 
+    /**
+     * Acteur autorisé : la permission `restaurant.reports` est portée par la
+     * direction (`principal`/`rh`) — voir RestaurantPermissions::canViewReports().
+     */
+    private function makeManager(Company $company): Employee
+    {
+        return app(TenantManager::class)->withinTenant(
+            $company,
+            fn (): Employee => Employee::factory()->manager()->create([
+                'company_id' => $company->id,
+            ])
+        );
+    }
+
     private function makePaidOrderWithTip(
         Company $company,
         RestaurantBranch $branch,
@@ -89,6 +105,7 @@ class RestaurantTipReportTest extends TestCase
         $branch = $this->makeBranch($company);
         $awa = $this->makeEmployee($company, 'Awa', 'Ndiaye');
         $kofi = $this->makeEmployee($company, 'Kofi', 'Mensah');
+        $manager = $this->makeManager($company);
 
         $this->makePaidOrderWithTip($company, $branch, $awa->id, 500, now()->toDateTimeString());
         $this->makePaidOrderWithTip($company, $branch, $awa->id, 300, now()->toDateTimeString());
@@ -96,7 +113,7 @@ class RestaurantTipReportTest extends TestCase
         // Commande publique sans serveur → non attribué.
         $this->makePaidOrderWithTip($company, $branch, null, 100, now()->toDateTimeString());
 
-        $response = $this->actingAs($awa)->getJson('/api/v1/restaurant/tips/summary');
+        $response = $this->actingAs($manager)->getJson('/api/v1/restaurant/tips/summary');
 
         $response->assertOk()
             ->assertJsonPath('data.total_tip_minor', 1100)
@@ -121,6 +138,7 @@ class RestaurantTipReportTest extends TestCase
         $company = $this->makeTenant();
         $branch = $this->makeBranch($company);
         $awa = $this->makeEmployee($company, 'Awa', 'Ndiaye');
+        $manager = $this->makeManager($company);
 
         $this->makePaidOrderWithTip($company, $branch, $awa->id, 100, now()->subDays(3)->toDateTimeString());
         $this->makePaidOrderWithTip($company, $branch, $awa->id, 200, now()->toDateTimeString());
@@ -128,7 +146,7 @@ class RestaurantTipReportTest extends TestCase
         $from = now()->subDays(3)->toDateString();
         $to = now()->toDateString();
 
-        $this->actingAs($awa)
+        $this->actingAs($manager)
             ->getJson("/api/v1/restaurant/tips/summary?from={$from}&to={$to}")
             ->assertOk()
             ->assertJsonPath('data.total_tip_minor', 300);
@@ -137,11 +155,21 @@ class RestaurantTipReportTest extends TestCase
     public function test_reversed_period_is_rejected(): void
     {
         $company = $this->makeTenant();
+        $manager = $this->makeManager($company);
+
+        $this->actingAs($manager)
+            ->getJson('/api/v1/restaurant/tips/summary?from=2026-12-10&to=2026-12-01')
+            ->assertStatus(422);
+    }
+
+    public function test_an_employee_without_reports_permission_is_forbidden(): void
+    {
+        $company = $this->makeTenant();
         $awa = $this->makeEmployee($company, 'Awa', 'Ndiaye');
 
         $this->actingAs($awa)
-            ->getJson('/api/v1/restaurant/tips/summary?from=2026-12-10&to=2026-12-01')
-            ->assertStatus(422);
+            ->getJson('/api/v1/restaurant/tips/summary')
+            ->assertStatus(403);
     }
 
     public function test_tenant_isolation(): void
@@ -149,6 +177,7 @@ class RestaurantTipReportTest extends TestCase
         $companyA = $this->makeTenant();
         $branchA = $this->makeBranch($companyA);
         $awa = $this->makeEmployee($companyA, 'Awa', 'Ndiaye');
+        $manager = $this->makeManager($companyA);
         $this->makePaidOrderWithTip($companyA, $branchA, $awa->id, 500, now()->toDateTimeString());
 
         $companyB = $this->makeTenant();
@@ -156,7 +185,7 @@ class RestaurantTipReportTest extends TestCase
         $other = $this->makeEmployee($companyB, 'Other', 'Tenant');
         $this->makePaidOrderWithTip($companyB, $branchB, $other->id, 9999, now()->toDateTimeString());
 
-        $this->actingAs($awa)
+        $this->actingAs($manager)
             ->getJson('/api/v1/restaurant/tips/summary')
             ->assertOk()
             ->assertJsonPath('data.total_tip_minor', 500);

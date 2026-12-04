@@ -38,5 +38,6 @@ return [
     // #10165 — réservation de table en ligne publique.
     'public_reservation' => [
         'slot_full' => 'Ce créneau est complet. Choisissez un autre horaire.',
+        'invalid_date' => 'La date demandée est invalide.',
     ],
 ];
