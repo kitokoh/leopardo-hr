@@ -35,4 +35,8 @@ return [
         'order_not_eligible' => 'A review is only possible for a served or delivered order.',
         'already_reviewed' => 'A review has already been submitted for this order.',
     ],
+    // #10165 — réservation de table en ligne publique.
+    'public_reservation' => [
+        'slot_full' => 'This slot is full. Please choose another time.',
+    ],
 ];

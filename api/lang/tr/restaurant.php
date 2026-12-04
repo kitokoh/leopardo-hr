@@ -35,4 +35,8 @@ return [
         'order_not_eligible' => 'Yorum yalnızca servis edilmiş veya teslim edilmiş bir sipariş için yapılabilir.',
         'already_reviewed' => 'Bu sipariş için zaten bir yorum gönderildi.',
     ],
+    // #10165 — réservation de table en ligne publique.
+    'public_reservation' => [
+        'slot_full' => 'Bu saat dolu. Lütfen başka bir saat seçin.',
+    ],
 ];

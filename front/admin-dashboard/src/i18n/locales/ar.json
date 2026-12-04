@@ -5403,6 +5403,27 @@
       "printStatusCancelled": "ملغاة",
       "printAttempts": "محاولة",
       "printRevision": "نسخة"
+    },
+    "public_reservation": {
+      "title": "احجز طاولة",
+      "subtitle": "اختر التاريخ وعدد الأشخاص ثم اختر وقتًا متاحًا.",
+      "dateLabel": "التاريخ",
+      "coversLabel": "عدد الأشخاص",
+      "checkAvailability": "عرض الأوقات",
+      "noSlots": "لا يوجد وقت متاح في هذا التاريخ.",
+      "closedDay": "المطعم مغلق في هذا اليوم.",
+      "selectSlot": "الوقت",
+      "slotFull": "هذا الوقت ممتلئ. اختر وقتًا آخر.",
+      "nameLabel": "الاسم",
+      "phoneLabel": "الهاتف",
+      "noteLabel": "ملاحظة (اختياري)",
+      "submit": "تأكيد الحجز",
+      "submitting": "جارٍ الإرسال…",
+      "successTitle": "تم استلام الحجز",
+      "successBody": "تم إرسال طلبك إلى المطعم. احتفظ بالمرجع.",
+      "referenceLabel": "المرجع",
+      "error": "فشل الحجز. حاول مرة أخرى.",
+      "required": "يرجى إدخال الاسم والهاتف واختيار وقت."
     }
   },
   "edu": {

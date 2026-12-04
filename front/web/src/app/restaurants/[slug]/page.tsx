@@ -12,6 +12,7 @@ import {
 import {
   RESTAURANT_SURFACE,
   RestaurantOrderPanel,
+  RestaurantReservationPanel,
   dayOfWeekName,
   establishmentTypeLabel,
   formatRating,
@@ -213,6 +214,9 @@ export default async function RestaurantPage({ params, searchParams }: Restauran
             </dl>
           </section>
         ) : null}
+
+        {/* #10165 — Réservation de table en ligne (public, sans compte) */}
+        <RestaurantReservationPanel locale={locale} slug={restaurant.slug} />
 
         {/* Menu + panier + commande + suivi + avis (client) */}
         <RestaurantOrderPanel

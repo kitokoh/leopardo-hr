@@ -5106,6 +5106,27 @@
       "printStatusCancelled": "Cancelled",
       "printAttempts": "attempt(s)",
       "printRevision": "rev."
+    },
+    "public_reservation": {
+      "title": "Book a table",
+      "subtitle": "Pick a date and party size, then choose an available slot.",
+      "dateLabel": "Date",
+      "coversLabel": "Guests",
+      "checkAvailability": "Show slots",
+      "noSlots": "No slot available for this date.",
+      "closedDay": "Closed on that day.",
+      "selectSlot": "Slot",
+      "slotFull": "This slot is full. Please pick another one.",
+      "nameLabel": "Name",
+      "phoneLabel": "Phone",
+      "noteLabel": "Note (optional)",
+      "submit": "Confirm booking",
+      "submitting": "Sending…",
+      "successTitle": "Booking received",
+      "successBody": "Your request was sent to the restaurant. Keep your reference.",
+      "referenceLabel": "Reference",
+      "error": "Booking failed. Please try again.",
+      "required": "Please provide your name, phone and a slot."
     }
   },
   "edu": {
