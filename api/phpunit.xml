@@ -1598,7 +1598,7 @@
           et detruit le marqueur `__mvp_fixture_ready`.
 
           FeatureMvpFixture : 243 fichiers.
-          FeatureRest       : 1132 fichiers.
+          FeatureRest       : 1133 fichiers.
         -->
         <testsuite name="FeatureMvpFixture">
             <file>tests/Feature/AI/AIActionProposalHttpTest.php</file>
@@ -1846,8 +1846,6 @@
             <file>tests/Feature/WebhookThrottleIsolationTest.php</file>
         </testsuite>
         <testsuite name="FeatureRest">
-            <!-- SALON-001 (#10140) — verticale salon de coiffure. -->
-            <file>tests/Feature/Salon/SalonManagerTest.php</file>
             <file>tests/Feature/AI/AICostRatesConfigTest.php</file>
             <file>tests/Feature/AI/AiToolsManifestCommandTest.php</file>
             <file>tests/Feature/AI/PurgeAiAuditLogsTest.php</file>
@@ -2715,6 +2713,7 @@
             <file>tests/Feature/Retail/RetailStockAuditTest.php</file>
             <file>tests/Feature/RouteControllerMethodContractTest.php</file>
             <file>tests/Feature/SalaryAdvanceProofTest.php</file>
+            <file>tests/Feature/Salon/SalonManagerTest.php</file>
             <file>tests/Feature/SearchIntelligence/AeoQuestionTest.php</file>
             <file>tests/Feature/SearchIntelligence/CompetitorTest.php</file>
             <file>tests/Feature/SearchIntelligence/ContentItemTest.php</file>
