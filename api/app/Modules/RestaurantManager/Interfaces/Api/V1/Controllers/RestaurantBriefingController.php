@@ -7,6 +7,7 @@ namespace App\Modules\RestaurantManager\Interfaces\Api\V1\Controllers;
 use App\Core\Auth\Domain\Models\Employee;
 use App\Http\Controllers\Controller;
 use App\Modules\RestaurantManager\Infrastructure\Services\RestaurantBriefingService;
+use App\Modules\RestaurantManager\Interfaces\Api\V1\Requests\RestaurantBriefingRequest;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -24,18 +25,12 @@ class RestaurantBriefingController extends Controller
         private readonly RestaurantBriefingService $briefing,
     ) {}
 
-    public function show(Request $request): JsonResponse
+    public function show(RestaurantBriefingRequest $request): JsonResponse
     {
         /** @var Employee $actor */
         $actor = $request->user();
 
-        if ($actor->cannot('restaurant.reports')) {
-            abort(403);
-        }
-
-        $request->validate([
-            'branch_id' => ['nullable', 'integer'],
-        ]);
+        $request->validated();
 
         $branchId = $request->query('branch_id') !== null ? (int) $request->query('branch_id') : null;
 

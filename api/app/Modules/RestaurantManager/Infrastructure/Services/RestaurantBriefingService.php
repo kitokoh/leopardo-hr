@@ -55,7 +55,7 @@ final class RestaurantBriefingService
             'seated' => $reservations->where('status', ReservationStatus::SEATED)->count(),
             'expected_covers' => (int) $reservations
                 ->whereIn('status', [ReservationStatus::PENDING, ReservationStatus::CONFIRMED, ReservationStatus::SEATED])
-                ->sum('covers'),
+                ->reduce(static fn (int $carry, RestaurantReservation $r): int => $carry + (int) $r->covers, 0),
         ];
 
         // ── Commandes en cours ──────────────────────────────────────────────

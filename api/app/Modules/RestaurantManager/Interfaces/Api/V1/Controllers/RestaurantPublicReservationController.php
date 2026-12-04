@@ -12,6 +12,7 @@ use App\Modules\RestaurantManager\Domain\Models\RestaurantHour;
 use App\Modules\RestaurantManager\Domain\Models\RestaurantReservation;
 use App\Modules\RestaurantManager\Domain\Models\RestaurantTable;
 use App\Modules\RestaurantManager\Infrastructure\Services\RestaurantPublicBranchResolver;
+use App\Modules\RestaurantManager\Interfaces\Api\V1\Requests\RestaurantPublicReservationAvailabilityRequest;
 use App\Modules\RestaurantManager\Interfaces\Api\V1\Requests\StoreRestaurantPublicReservationRequest;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -48,17 +49,15 @@ class RestaurantPublicReservationController extends Controller
         private readonly RestaurantPublicBranchResolver $resolver,
     ) {}
 
-    public function availability(Request $request, string $slug): JsonResponse
+    public function availability(RestaurantPublicReservationAvailabilityRequest $request, string $slug): JsonResponse
     {
-        $validated = $request->validate([
-            'date' => ['required', 'date_format:Y-m-d'],
-            'covers' => ['sometimes', 'integer', 'min:1', 'max:999'],
-        ]);
+        $validated = $request->validated();
 
         $covers = (int) ($validated['covers'] ?? 2);
 
         return $this->resolver->within($slug, function (RestaurantBranch $branch) use ($validated, $covers): JsonResponse {
             $timezone = (string) ($branch->timezone ?: 'UTC');
+            /** @var Carbon $day */
             $day = Carbon::createFromFormat('Y-m-d', (string) $validated['date'], $timezone)->startOfDay();
 
             $hour = RestaurantHour::query()
@@ -70,7 +69,9 @@ class RestaurantPublicReservationController extends Controller
 
             if ($hour instanceof RestaurantHour && ! $hour->is_closed && $hour->opens_at && $hour->closes_at) {
                 $capacity = $this->branchCapacity($branch, $covers);
+                /** @var Carbon $opensAt */
                 $opensAt = Carbon::createFromFormat('Y-m-d H:i', $day->toDateString().' '.$hour->opens_at, $timezone);
+                /** @var Carbon $closesAt */
                 $closesAt = Carbon::createFromFormat('Y-m-d H:i', $day->toDateString().' '.$hour->closes_at, $timezone);
 
                 for ($slot = $opensAt->copy(); $slot->lt($closesAt); $slot->addMinutes(self::SLOT_STEP_MINUTES)) {
@@ -151,7 +152,7 @@ class RestaurantPublicReservationController extends Controller
             'data' => [
                 'reference' => $reservation->reference,
                 'status' => $reservation->status->value,
-                'reserved_at' => $reservation->reserved_at?->toIso8601String(),
+                'reserved_at' => $reservation->reserved_at->toIso8601String(),
                 'covers' => (int) $reservation->covers,
                 'created' => $created,
             ],

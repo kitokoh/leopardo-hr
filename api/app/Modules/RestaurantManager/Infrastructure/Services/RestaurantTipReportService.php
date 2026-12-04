@@ -118,9 +118,7 @@ final class RestaurantTipReportService
         }
 
         foreach ($byEmployee as $id => $entry) {
-            $byEmployee[$id]['avg_tip_minor'] = $entry['orders_count'] > 0
-                ? (int) round($entry['tip_minor'] / $entry['orders_count'])
-                : 0;
+            $byEmployee[$id]['avg_tip_minor'] = (int) round($entry['tip_minor'] / $entry['orders_count']);
         }
 
         // Tri décroissant par montant : le responsable voit d'abord les plus

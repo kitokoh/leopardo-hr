@@ -7,6 +7,7 @@ namespace App\Modules\RestaurantManager\Interfaces\Api\V1\Controllers;
 use App\Core\Auth\Domain\Models\Employee;
 use App\Http\Controllers\Controller;
 use App\Modules\RestaurantManager\Infrastructure\Services\RestaurantTipReportService;
+use App\Modules\RestaurantManager\Interfaces\Api\V1\Requests\RestaurantTipSummaryRequest;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -26,20 +27,12 @@ class RestaurantTipReportController extends Controller
         private readonly RestaurantTipReportService $tips,
     ) {}
 
-    public function summary(Request $request): JsonResponse
+    public function summary(RestaurantTipSummaryRequest $request): JsonResponse
     {
         /** @var Employee $actor */
         $actor = $request->user();
 
-        if ($actor->cannot('restaurant.reports')) {
-            abort(403);
-        }
-
-        $request->validate([
-            'from' => ['nullable', 'date'],
-            'to' => ['nullable', 'date', 'after_or_equal:from'],
-            'branch_id' => ['nullable', 'integer'],
-        ]);
+        $request->validated();
 
         $from = $request->query('from') !== null
             ? Carbon::parse((string) $request->query('from'))->startOfDay()

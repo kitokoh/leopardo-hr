@@ -104,7 +104,12 @@ class RestaurantTipReportTest extends TestCase
             ->assertJsonPath('data.unassigned_tip_minor', 100)
             ->assertJsonPath('data.orders_with_tip', 4);
 
-        $byEmployee = collect($response->json('data.by_employee'))->keyBy('employee_id');
+        /** @var array<int, array<string, mixed>> $rows */
+        $rows = (array) $response->json('data.by_employee');
+        $byEmployee = [];
+        foreach ($rows as $row) {
+            $byEmployee[(int) $row['employee_id']] = $row;
+        }
         $this->assertSame(800, $byEmployee[$awa->id]['tip_minor']);
         $this->assertSame(2, $byEmployee[$awa->id]['orders_count']);
         $this->assertSame(400, $byEmployee[$awa->id]['avg_tip_minor']);

@@ -44,6 +44,7 @@ ALLOWLIST=(
   RestaurantPublicDirectoryController.php      # annuaire public par slug (#7746) : lecture seule, opt-in + publiés uniquement, 404 fail-closed
   RestaurantPublicReviewController.php         # avis publics par slug (#7747) : lecture publiés only ; dépôt gated par référence de commande servie/livrée + throttle dédié
   RestaurantPublicSlugOrderController.php      # commande publique par slug (#7747) : même pipeline que RestaurantPublicOrderController (RESTO-805), réf RST- non énumérable
+  RestaurantPublicReservationController.php    # réservation publique par slug (#10165) : surface volontairement publique, branche résolue fail-closed par RestaurantPublicBranchResolver (404), réponse sans PII, throttle dédié
   RestaurantKioskController.php                # kiosque : auth locale dédiée
   RestaurantMobileServerController.php         # autorisation dans RestaurantMobileServerService
   RestaurantMobileManagerController.php        # autorisation dans RestaurantMobileManagerService
