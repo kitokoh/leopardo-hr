@@ -5106,6 +5106,27 @@
       "printStatusCancelled": "Annulée",
       "printAttempts": "tentative(s)",
       "printRevision": "rév."
+    },
+    "public_reservation": {
+      "title": "Réserver une table",
+      "subtitle": "Choisissez une date et un nombre de couverts, puis un créneau disponible.",
+      "dateLabel": "Date",
+      "coversLabel": "Couverts",
+      "checkAvailability": "Voir les créneaux",
+      "noSlots": "Aucun créneau disponible pour cette date.",
+      "closedDay": "Établissement fermé ce jour-là.",
+      "selectSlot": "Créneau",
+      "slotFull": "Ce créneau est complet. Choisissez-en un autre.",
+      "nameLabel": "Nom",
+      "phoneLabel": "Téléphone",
+      "noteLabel": "Note (optionnel)",
+      "submit": "Confirmer la réservation",
+      "submitting": "Envoi…",
+      "successTitle": "Réservation enregistrée",
+      "successBody": "Votre demande a bien été transmise au restaurant. Conservez votre référence.",
+      "referenceLabel": "Référence",
+      "error": "La réservation a échoué. Réessayez.",
+      "required": "Merci de renseigner votre nom, votre téléphone et un créneau."
     }
   },
   "edu": {

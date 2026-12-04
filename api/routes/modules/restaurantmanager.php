@@ -57,6 +57,7 @@ use App\Modules\RestaurantManager\Interfaces\Api\V1\Controllers\RestaurantPromot
 use App\Modules\RestaurantManager\Interfaces\Api\V1\Controllers\RestaurantPublicDirectoryController;
 use App\Modules\RestaurantManager\Interfaces\Api\V1\Controllers\RestaurantPublicMenuLinkController;
 use App\Modules\RestaurantManager\Interfaces\Api\V1\Controllers\RestaurantPublicOrderController;
+use App\Modules\RestaurantManager\Interfaces\Api\V1\Controllers\RestaurantPublicReservationController;
 use App\Modules\RestaurantManager\Interfaces\Api\V1\Controllers\RestaurantPublicReviewController;
 use App\Modules\RestaurantManager\Interfaces\Api\V1\Controllers\RestaurantPublicShopController;
 use App\Modules\RestaurantManager\Interfaces\Api\V1\Controllers\RestaurantPublicSlugOrderController;
@@ -490,4 +491,17 @@ Route::middleware(['throttle:shop-public'])
             ->where('slug', '[a-z0-9][a-z0-9\-]{0,159}')
             ->middleware('throttle:restaurant-reviews-public')
             ->name('restaurant.public.slug.reviews.store');
+
+        // ── #10165 — Réservation de table en ligne (public, sans compte) ──────
+        // Le client voit les créneaux libres et réserve une table depuis la
+        // page publique. Branche résolue par slug (404 fail-closed) ; réponse
+        // sans PII (référence RSV-… uniquement). Throttle strict dédié sur
+        // l'écriture (anti-spam), en plus du shop-public du groupe.
+        Route::get('/{slug}/reservations/availability', [RestaurantPublicReservationController::class, 'availability'])
+            ->where('slug', '[a-z0-9][a-z0-9\-]{0,159}')
+            ->name('restaurant.public.slug.reservations.availability');
+        Route::post('/{slug}/reservations', [RestaurantPublicReservationController::class, 'store'])
+            ->where('slug', '[a-z0-9][a-z0-9\-]{0,159}')
+            ->middleware('throttle:restaurant-reservations-public')
+            ->name('restaurant.public.slug.reservations.store');
     });

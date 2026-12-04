@@ -5106,6 +5106,27 @@
       "printStatusCancelled": "İptal edildi",
       "printAttempts": "deneme",
       "printRevision": "rev."
+    },
+    "public_reservation": {
+      "title": "Masa ayırt",
+      "subtitle": "Bir tarih ve kişi sayısı seçin, ardından uygun bir saat seçin.",
+      "dateLabel": "Tarih",
+      "coversLabel": "Kişi",
+      "checkAvailability": "Saatleri göster",
+      "noSlots": "Bu tarih için uygun saat yok.",
+      "closedDay": "O gün kapalı.",
+      "selectSlot": "Saat",
+      "slotFull": "Bu saat dolu. Başka bir saat seçin.",
+      "nameLabel": "Ad",
+      "phoneLabel": "Telefon",
+      "noteLabel": "Not (isteğe bağlı)",
+      "submit": "Rezervasyonu onayla",
+      "submitting": "Gönderiliyor…",
+      "successTitle": "Rezervasyon alındı",
+      "successBody": "Talebiniz restorana iletildi. Referansınızı saklayın.",
+      "referenceLabel": "Referans",
+      "error": "Rezervasyon başarısız. Tekrar deneyin.",
+      "required": "Lütfen adınızı, telefonunuzu ve bir saat seçin."
     }
   },
   "edu": {

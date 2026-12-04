@@ -35,4 +35,8 @@ return [
         'order_not_eligible' => 'لا يمكن التقييم إلا لطلب تم تقديمه أو توصيله.',
         'already_reviewed' => 'تم إرسال تقييم لهذا الطلب من قبل.',
     ],
+    // #10165 — réservation de table en ligne publique.
+    'public_reservation' => [
+        'slot_full' => 'هذا الوقت ممتلئ. يرجى اختيار وقت آخر.',
+    ],
 ];
