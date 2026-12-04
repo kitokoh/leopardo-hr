@@ -35,4 +35,9 @@ return [
         'order_not_eligible' => "Un avis n'est possible que pour une commande servie ou livrée.",
         'already_reviewed' => 'Un avis a déjà été déposé pour cette commande.',
     ],
+    // #10165 — réservation de table en ligne publique.
+    'public_reservation' => [
+        'slot_full' => 'Ce créneau est complet. Choisissez un autre horaire.',
+        'invalid_date' => 'La date demandée est invalide.',
+    ],
 ];

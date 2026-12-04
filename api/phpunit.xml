@@ -1190,6 +1190,7 @@
             <file>tests/Feature/Restaurant/RestaurantActivationTest.php</file>
             <file>tests/Feature/Restaurant/RestaurantBranchPublicProfileTest.php</file>
             <file>tests/Feature/Restaurant/RestaurantBranchStaffTest.php</file>
+            <file>tests/Feature/Restaurant/RestaurantBriefingTest.php</file>
             <file>tests/Feature/Restaurant/RestaurantCatalogueCrudTest.php</file>
             <file>tests/Feature/Restaurant/RestaurantCogsTest.php</file>
             <file>tests/Feature/Restaurant/RestaurantCustomerReceiptTest.php</file>
@@ -1243,6 +1244,7 @@
             <file>tests/Feature/Restaurant/RestaurantPublicDirectoryTest.php</file>
             <file>tests/Feature/Restaurant/RestaurantPublicOrderTest.php</file>
             <file>tests/Feature/Restaurant/RestaurantPublicPerformanceTest.php</file>
+            <file>tests/Feature/Restaurant/RestaurantPublicReservationTest.php</file>
             <file>tests/Feature/Restaurant/RestaurantPublicShopApiTest.php</file>
             <file>tests/Feature/Restaurant/RestaurantPublicShopTest.php</file>
             <file>tests/Feature/Restaurant/RestaurantPublicSlugOrderTest.php</file>
@@ -1268,6 +1270,7 @@
             <file>tests/Feature/Restaurant/RestaurantStockDecrementTest.php</file>
             <file>tests/Feature/Restaurant/RestaurantStockMovementTest.php</file>
             <file>tests/Feature/Restaurant/RestaurantTableSessionTest.php</file>
+            <file>tests/Feature/Restaurant/RestaurantTipReportTest.php</file>
             <file>tests/Feature/Restaurant/SolutionManifestTest.php</file>
         </testsuite>
         <testsuite name="Retail">
@@ -1302,6 +1305,7 @@
             <file>tests/Feature/Security/AdminMiddlewareRbacTest.php</file>
             <file>tests/Feature/Security/ApiManagerMiddlewareTest.php</file>
             <file>tests/Feature/Security/ApiVersionAndPlanRateLimitTest.php</file>
+            <file>tests/Feature/Security/AuditLogImmutabilityTest.php</file>
             <file>tests/Feature/Security/AuthenticatedGuardrailsTest.php</file>
             <file>tests/Feature/Security/CheckThenCreateRaceTest.php</file>
             <file>tests/Feature/Security/CompanyBankingRbacTest.php</file>
@@ -1598,7 +1602,7 @@
           et detruit le marqueur `__mvp_fixture_ready`.
 
           FeatureMvpFixture : 243 fichiers.
-          FeatureRest       : 1133 fichiers.
+          FeatureRest       : 1136 fichiers.
         -->
         <testsuite name="FeatureMvpFixture">
             <file>tests/Feature/AI/AIActionProposalHttpTest.php</file>
@@ -2621,6 +2625,7 @@
             <file>tests/Feature/Restaurant/RestaurantActivationTest.php</file>
             <file>tests/Feature/Restaurant/RestaurantBranchPublicProfileTest.php</file>
             <file>tests/Feature/Restaurant/RestaurantBranchStaffTest.php</file>
+            <file>tests/Feature/Restaurant/RestaurantBriefingTest.php</file>
             <file>tests/Feature/Restaurant/RestaurantCatalogueCrudTest.php</file>
             <file>tests/Feature/Restaurant/RestaurantCogsTest.php</file>
             <file>tests/Feature/Restaurant/RestaurantCustomerReceiptTest.php</file>
@@ -2673,6 +2678,7 @@
             <file>tests/Feature/Restaurant/RestaurantPublicDirectoryTest.php</file>
             <file>tests/Feature/Restaurant/RestaurantPublicOrderTest.php</file>
             <file>tests/Feature/Restaurant/RestaurantPublicPerformanceTest.php</file>
+            <file>tests/Feature/Restaurant/RestaurantPublicReservationTest.php</file>
             <file>tests/Feature/Restaurant/RestaurantPublicShopApiTest.php</file>
             <file>tests/Feature/Restaurant/RestaurantPublicShopTest.php</file>
             <file>tests/Feature/Restaurant/RestaurantPublicSlugOrderTest.php</file>
@@ -2698,6 +2704,7 @@
             <file>tests/Feature/Restaurant/RestaurantStockDecrementTest.php</file>
             <file>tests/Feature/Restaurant/RestaurantStockMovementTest.php</file>
             <file>tests/Feature/Restaurant/RestaurantTableSessionTest.php</file>
+            <file>tests/Feature/Restaurant/RestaurantTipReportTest.php</file>
             <file>tests/Feature/Restaurant/SolutionManifestTest.php</file>
             <file>tests/Feature/Retail/RetailApiTest.php</file>
             <file>tests/Feature/Retail/RetailMarketBuyerAccountTest.php</file>

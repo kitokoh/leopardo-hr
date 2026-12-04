@@ -10,6 +10,7 @@ import Link from 'next/link';
 import { LayoutGrid, BookOpen, CalendarCheck, PackageSearch, Bike, ChartColumn, UtensilsCrossed, Globe, Wallet, UsersRound, Sparkles, Loader2, CheckCircle2, CalendarClock, Smartphone } from 'lucide-react';
 import { ModulePageShell } from '@/components/module-page-shell';
 import { useRestaurantBranches, type RestaurantBranch } from '@/components/restaurant/BranchSelect';
+import RestaurantDailyBriefing from '@/components/restaurant/RestaurantDailyBriefing';
 import { apiFetch } from '@/lib/api-client';
 import { getPreferredLocale } from '@/lib/i18n';
 import { t } from '@/lib/i18n/locale-catalog';
@@ -163,6 +164,9 @@ export default function RestaurantHomePage() {
       description={t(locale, 'restaurant.home.subtitle')}
     >
       {error ? <p className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p> : null}
+
+      {/* #10167 — briefing du jour : réservations, commandes, stock, caisse, CA */}
+      <RestaurantDailyBriefing />
 
       {showEmptyState ? (
         <section

@@ -1,3 +1,28 @@
+## 2026-12-04 — Restaurant : réservation client, pourboires par collaborateur, briefing du responsable (#10165, #10166, #10167)
+
+**Surface** : `GET|POST /api/v1/public/restaurants/{slug}/reservations[/availability]` (public, sans auth) ; `GET /api/v1/restaurant/tips/summary` ; `GET /api/v1/restaurant/dashboard/briefing`. Migration tenant `2026_12_04_000100_10166` (`restaurant_orders.served_by_employee_id`). `CreateOrderAction` (attribution du serveur), `RestaurantTipReportService`, `RestaurantBriefingService`, `RestaurantPublicReservationController`, `RestaurantTipReportController`, `RestaurantBriefingController`, 3 FormRequest dédiés, `RestaurantReservationPanel` (web public), `RestaurantTipsSection` et `RestaurantDailyBriefing` (web dashboard).
+
+**Pourquoi c'est un scénario de test** — les trois manques répondent aux trois personnes d'un service (client, collaborateur, responsable) et deux d'entre eux touchent de l'argent et des données personnelles : une réservation publique sans garde-fou est une porte d'écriture anonyme, et un pourboire mal attribué est un litige salarial.
+
+| Scénario | Ce qui serait cassé sans lui |
+|---|---|
+| un visiteur voit les créneaux libres d'une branche publiée et réserve sans compte | la page publique n'offrait aucun moyen de réserver : le client devait téléphoner |
+| un slug inconnu ou non publié rend 404, jamais 403 | un 403 distinguerait « existe mais privé » de « n'existe pas » et laisserait énumérer les restaurants |
+| la réponse de réservation ne contient aucune PII (référence `RSV-…` seulement) | renvoyer le contact ou les identifiants internes exposerait des données personnelles à un appelant anonyme |
+| un rejeu avec le même `idempotency_key` rend la même réservation (200, `created=false`) | un double clic créerait deux tables réservées pour un seul client |
+| un créneau complet rend 409 | deux clients se présenteraient pour la même table |
+| le throttle `restaurant-reservations-public` borne l'écriture par IP | la route publique est un point d'écriture anonyme : sans limite, elle sert de spam |
+| `GET /restaurant/tips/summary` répartit les pourboires par serveur et isole la part non attribuée | le total existait, la personne à qui il revient n'existait pas : impossible de répondre « combien ai-je gagné ce service ? » |
+| une commande publique ou historique sans serveur reste comptée en « non attribué » | l'absence d'attribution est un cas légitime, pas une perte de pourboire |
+| `GET /restaurant/dashboard/briefing` rend les cinq blocs en un appel | le responsable devait ouvrir cinq écrans avant le service |
+| une branche sans données rend une structure complète à zéro, jamais 500 | un restaurant qui ouvre sans historique verrait un écran d'erreur le premier jour |
+| `branch_id` hors périmètre de l'acteur rend 403 sur les deux routes privées | un responsable verrait les pourboires et le chiffre d'affaires d'une autre branche |
+| sans la permission `restaurant.reports`, les deux routes privées rendent 403 | les pourboires nominatifs et le CA sont des données sensibles |
+
+**Couverture exécutée** — `php -l` sur tous les fichiers PHP touchés ; gardes du dépôt vertes (FormRequest, search_path, RBAC `check-vertical-controller-policies`, collisions/orphelins/alter-before-create de migrations, structure des modules, `check-phpunit-file-paths.py` 1550/1550, `ARCHITECTURE_STATUS.md` régénéré, i18n ×4 resynchronisé) ; `tsc --noEmit` et ESLint sur les 6 fichiers front ; Jest sur `RestaurantReservationPanel`.
+
+**Non couvert** — la suite Pest complète ne tourne pas dans le sandbox de rédaction (PHP 8.4 + PostgreSQL absents) : la mesure est le run CI `Backend` sur la PR.
+
 ## 2026-12-03 — Durcissement PostgreSQL : purge audit par lots, migrations serialisees (#10133..#10138)
 
 **Surface** : `api/routes/console.php` (commande `audit:purge` — option `--chunk` ajoutee, `--dry-run` conserve), `api/app/Core/Audit/.../PurgeAuditLogsCommand.php` (purge par `chunkById` au lieu d'un `DELETE` massif), `api/app/Support/SchemaName.php` (helper unique de validation du nom de schema), `api/app/Http/Middleware/RetryTransientDatabaseErrors.php` (`DB::purge()`), 2 migrations tenant (`USING NULL` remplace par une assertion de vacuite), runner de migrations tenant (`pg_advisory_lock`), 8 fichiers de `SET search_path` (interpolation -> `set_config(?, false)`).
