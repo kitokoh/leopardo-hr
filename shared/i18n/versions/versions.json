@@ -25,22 +25,22 @@
   },
   "locales": {
     "fr": {
-      "checksum": "cd4a899d3ec093dda34e1c2a70fd0102fd21d6f59a206d0eb56b72aaeb62df85",
+      "checksum": "6bf783a6e522d56d649321f68d594da4a756e5200fb22a98f6bad7441e6c3792",
       "version": "1.0.1",
       "updated_at": "2026-11-10T13:00:00Z"
     },
     "ar": {
-      "checksum": "95d999a50b6a6bfb42cab8522880c944f2d6b3d0d80a0cff137a8f0243f53f92",
+      "checksum": "88ee2b96264d2306b3efd14538fb85263f6df0a20473ded8f74599570fe2034c",
       "version": "1.0.1",
       "updated_at": "2026-11-10T13:00:00Z"
     },
     "tr": {
-      "checksum": "8d06b810ec91b0a775fb8dcd8995c5545d31176427b39ac36a729ad3e4e0ba1b",
+      "checksum": "1dc30796e4f88971ac38f319e55332607bf7e71f9085aabfdf33908e3be78664",
       "version": "1.0.1",
       "updated_at": "2026-11-10T13:00:00Z"
     },
     "en": {
-      "checksum": "5a3378677de1017289b6688ce29b365b4814d0f236f096754d975eca257555ed",
+      "checksum": "2de7296ce6626ef40ee5f5b97a40fe0972f88bffbc297df4e00878623db84e7e",
       "version": "1.0.1",
       "updated_at": "2026-11-10T13:00:00Z"
     }
