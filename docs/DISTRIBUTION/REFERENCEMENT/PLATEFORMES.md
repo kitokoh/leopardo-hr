@@ -71,9 +71,17 @@ Ce fichier et `SUIVI.md` §2 décrivent **les mêmes canaux** et ne peuvent pas 
 - le statut de référence est celui de `SUIVI.md` (registre d'état unique) ; cette page porte
   le **type** de plateforme et le **kit de soumission** associé.
 
-Vérifié le 2026-12-03 (#10148) : 26 plateformes ici, 35 lignes self-serve dans `SUIVI.md` §2
+**Vérifié à chaque PR, pas à la main** (#10158) : `scripts/distribution-status.py`
+compare les deux registres et sort en erreur au premier écart. La vérification
+tourne dans le job CI `distribution-status` (`guards-fast.yml`), sur toute PR qui
+touche `docs/`.
+
+État au 2026-12-03 : 31 plateformes ici, 35 lignes self-serve dans `SUIVI.md` §2
 (plusieurs lignes de `SUIVI.md` partagent une plateforme — deux vidéos YouTube, deux
-communautés Facebook/WhatsApp, trois pages de vitrine).
+communautés Facebook/WhatsApp, trois pages de vitrine). Les libellés qui diffèrent
+légitimement sont résolus par une table d'alias explicite dans le script
+(`GitHub awesome-selfhosted` → `awesome-selfhosted`, `TikTok/Reels` →
+`TikTok/Reels/Shorts`, les trois pages de vitrine → `Vitrine`).
 
 ## Priorité de publication
 

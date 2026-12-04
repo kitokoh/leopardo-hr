@@ -452,7 +452,7 @@ jobs:
         with:
           lfs: false
           fetch-depth: 1
-      - name: Auto-test du detecteur (14 cas)
+      - name: Auto-test du detecteur (19 cas)
         shell: bash
         run: python3 docs/DISTRIBUTION/scripts/distribution-status.py --self-test
       - name: Registre de distribution sans incoherence
