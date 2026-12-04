@@ -585,6 +585,8 @@ Route::prefix('v1')->group(function (): void {
     require __DIR__.'/modules/user.php';
     require __DIR__.'/modules/tracking.php';
     require __DIR__.'/modules/dashboard.php';
+    // #10166 — vue consolidee du stock multi-activites (transversale).
+    require __DIR__.'/modules/inventory.php';
     require __DIR__.'/modules/planning.php';
     require __DIR__.'/modules/crm.php';
 
