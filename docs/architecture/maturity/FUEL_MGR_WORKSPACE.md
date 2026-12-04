@@ -138,7 +138,37 @@ remontent toujours le message API tel quel.
 | `node scripts/check-mojibake.mjs` | ✅ |
 | `node scripts/check-orphan-pages.mjs` | ✅ |
 | `node scripts/check-french-copy.mjs` | ✅ |
-| `npx next build` | ✅ |
+| `npx next build` | ⚠️ compile, puis tué par le plafond mémoire |
+
+### Sur `next build`
+
+`next build` **compile** (`✓ Compiled successfully`) puis est tué pendant la
+passe TypeScript de Next. Le sandbox est plafonné à 2 Go
+(`/sys/fs/cgroup/memory.max` = 2147483648) et le build de ce monorepo en
+demande davantage. **Reproduit à l'identique sur `main` non modifié** — c'est
+une limite d'environnement, pas une régression de cette branche. `tsc --noEmit`
+passe séparément et couvre le même typage.
+
+### Écarts de contrat trouvés et corrigés
+
+Les types ont été écrits d'après les contrôleurs, puis **relus contre eux**.
+Trois écarts réels ont été trouvés et corrigés (commit `fix(fuel): aligner…`) :
+
+| Surface | Ce que l'UI supposait | Ce que le serveur envoie | Effet avant correction |
+|---|---|---|---|
+| Tâches de maintenance | `due_at` | `scheduled_for` (le service n'écrit que celui-là ; `due_at` est un miroir jamais rempli) | échéance toujours « — » |
+| Anomalies compteurs | `{reason, delta, detected_at}` | `{id, meter_id, delta_minor, calculation_status, calculated_at}` | 3 colonnes vides |
+| Comparaison stations | `{sales_count, total_amount, total_quantity}` | `{sale_count, amount_total, quantity_total, …}` | tous les chiffres « — » |
+
+Deux autres écarts, plus discrets :
+
+- `attendance_logs.check_in` peut être un `HH:MM:SS` **ou** un horodatage
+  complet ; `slice(0, 5)` rendait « 2026- » sur un datetime.
+- `normalizeStatus()` renvoie aussi `leave` et `holiday`, qui s'affichaient en
+  brut.
+
+C'est la raison pour laquelle chaque payload a été vérifié dans le contrôleur
+plutôt que déduit du nom du champ.
 
 ### Couverture des tests
 
