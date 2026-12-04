@@ -81,6 +81,9 @@ Route::middleware(['throttle:api', 'auth:sanctum', 'token.refresh', 'tenant', 't
         // stock source insuffisant annule tout (pas de sortie sans entree).
         Route::post('/stock/transfers', [RetailStockController::class, 'storeTransfer']);
 
+        // #10163 — capacite `retail.pos` : un tenant qui n'a que le stock
+        // n'ouvre pas de caisse. Le groupe porte le gate de capacite.
+        Route::middleware('module.retail.cap:retail.pos')->group(function (): void {
         // POS v1 (#7674) : sessions de caisse (une seule session ouverte par
         // emplacement), commandes de vente, paiements multi-moyens (le
         // passage à completed décrémente le stock via RetailStockService).
@@ -112,6 +115,8 @@ Route::middleware(['throttle:api', 'auth:sanctum', 'token.refresh', 'tenant', 't
         Route::get('/pos/orders/{order}/receipt', [RetailOrderController::class, 'receipt'])->whereNumber('order');
         Route::get('/orders/{order}/invoice', [RetailOrderController::class, 'invoice'])->whereNumber('order');
 
+        }); // fin capacite retail.pos
+
         // Rapports de vente (#9209) : la verticale Retail n'en avait AUCUN.
         // Agregations serveur, bornees par tenant ; `?format=csv` exporte.
         // RBAC `retail.reports` (direction, ou niveau manage sur une boutique).
@@ -120,7 +125,10 @@ Route::middleware(['throttle:api', 'auth:sanctum', 'token.refresh', 'tenant', 't
         Route::get('/reports/sessions', [RetailReportController::class, 'sessions']);
         Route::get('/reports/stock-valuation', [RetailReportController::class, 'stockValuation']);
 
-        // Boutique en ligne Leopardo Marché (#7807) : réglages publics du
+        // #10163 — capacite `retail.online` : boutique en ligne et commandes
+        // web. Un tenant « stock seul » n'y a pas acces.
+        Route::middleware('module.retail.cap:retail.online')->group(function (): void {
+        // Boutique en ligne Leopardo Marche (#7807) : reglages publics du
         // vendeur (create-or-update, RetailOnlineSettingsPolicy).
         Route::get('/online/settings', [RetailOnlineSettingsController::class, 'show']);
         Route::put('/online/settings', [RetailOnlineSettingsController::class, 'update']);
@@ -143,6 +151,8 @@ Route::middleware(['throttle:api', 'auth:sanctum', 'token.refresh', 'tenant', 't
         // principal/rh (RetailOrderPolicy@pay), uniquement si l'intent de
         // paiement est `succeeded` (422 PAYMENT_NOT_REFUNDABLE sinon).
         Route::post('/online/orders/{order}/refund', [RetailOnlineOrderController::class, 'refund'])->whereNumber('order');
+
+        }); // fin capacite retail.online
 
         // — Chaine d'approvisionnement (#10161) ————————————————————————
         // Fournisseurs : CRUD tenant-scoped (RetailSupplierPolicy).

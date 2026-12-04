@@ -7861,5 +7861,14 @@
   "connectorsStatusActive": "نشط",
   "connectorsStatusDraft": "مسودة",
   "connectorsStatusError": "خطأ",
-  "connectorsStatusRevoked": "ملغى"
+  "connectorsStatusRevoked": "ملغى",
+  "stockMobileScan": "مسح رمز شريطي",
+  "stockMobileScanHint": "ضع الرمز الشريطي داخل الإطار.",
+  "stockMobileCreateProduct": "إنشاء منتج",
+  "stockMobileNewProductName": "اسم المنتج",
+  "stockMobileCreate": "إنشاء",
+  "stockMobileBarcode": "الرمز الشريطي",
+  "stockMobileNoProducts": "لا يوجد منتج في الكتالوج",
+  "stockMobileUnitCostHint": "سعر الشراء للوحدة (مثال 45.00)",
+  "stockMobileLabel": "ملصق المنتج"
 }
