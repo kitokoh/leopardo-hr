@@ -1,145 +1,146 @@
-# Stratégie de distribution — la distribution naturelle
+# Strategie de distribution
 
-> **Statut :** actif · **Version :** 1 · **Date :** 2026-12-02 · **Issue :** #10120
-> **Propriétaire :** Marketing / QA
-> **Source de vérité de ce document :** `docs/marketing/strategie-distribution.json`
-> (le site est régénéré par `build_marketing.py` ; ce Markdown en est l'export lisible).
+> **Source de verite :** `strategie-distribution.json` — ce Markdown en est l'export genere par `build_marketing.py`. Ne pas editer a la main.
+> **Mis a jour :** 2026-12-03 · **Arbitrage :** ADR-GTM-001 (2026-12-01) : le cycle entreprise est la strategie de reference ; le self-serve est un canal secondaire delimite.
 
----
+## Le cycle entreprise, avec un canal self-serve delimite
 
-## 1. Le problème que ce document résout
+La strategie de reference est le cycle entreprise : un groupe multi-entites de 500 a 5 000 salaries, entree par le DAF, produit d'appel = pilote payant de 12 semaines. Le self-serve (annuaires, essai 14 jours, Product Hunt) est un canal secondaire, qui sert les leads cold et warm arrives par recherche organique.
 
-L'espace « GH » savait **écrire des films**. Il ne savait pas **distribuer la solution**.
+### Contraintes
 
-Un film sans canal est un actif qui ne travaille pas. Et un canal qui exige qu'un
-commercial se déplace n'est pas un canal : c'est un rendez-vous. Or la contrainte
-réelle de Leopardo est simple :
+- Aucun canal self-serve ne produit un rendez-vous avec un DAF, encore moins un dossier de securite valide par un RSSI.
+- La prospection ne demarre pas avant que SAML, multi-entites et audit immuable soient livres : un pilote brule sur une revue DSI ferme le segment.
+- Une surface destinee a la cible entreprise ne promet jamais l'essai 14 jours : elle promet le pilote payant.
 
-- **aucune force de vente** ne peut couvrir 21 pays ni 16 verticales ;
-- **aucun déplacement** ne peut précéder l'usage : la personne doit pouvoir
-  essayer, comprendre et adopter **seule**, depuis un navigateur ;
-- **aucune langue unique** ne peut servir un marché international.
+### Interdits
 
-La distribution doit donc être **naturelle** : elle se produit là où les gens
-passent déjà leur temps (recherche, annuaires, réseaux, places de marché,
-communautés), elle est **auto-servie** (inscription → essai → usage, sans humain
-dans la boucle), et elle est **internationale par construction** (4 locales,
-paiement local, hébergement au choix).
+- Promettre l'essai 14 jours a une cible entreprise (le pilote payant est le produit d'appel).
+- Prospecter avant que les prerequis bloquants P0 soient verts.
+- Prospecter la DRH avant le DAF : la DRH est l'utilisateur, pas le declencheur d'achat.
+- Promesse de conformite legale validee (les referentiels de paie sont en statut pilote).
+- Chiffre d'adoption publie sans date de mesure.
 
-> **Règle de vérité** : une action n'est `publié` que si elle porte une **URL**.
-> Sans URL, elle est `fait` (produite, pas diffusée). Voir `SUIVI.md`.
+## Pilier A — Cycle entreprise (strategie de reference)
 
----
+**Signer un pilote payant sur une entite, puis en faire une reference chiffree.**
 
-## 2. Les trois piliers
+Un groupe multi-entites de 500 a 5 000 salaries, entree par le DAF, pilote payant de 12 semaines sur une seule entite. C'est la seule sequence qui produit un contrat, et elle exige des prerequis livres avant le premier appel.
 
-### Pilier A — Découvrabilité (être trouvé sans publicité)
-
-La personne qui cherche « paie multi-pays », « pointage hors-ligne » ou
-« logiciel restaurant » doit **tomber sur Leopardo** sans qu'on l'appelle.
-
-| Levier | Mécanisme | Preuve attendue |
+| Element | Mecanisme | Preuve / etat |
 |---|---|---|
-| Référencement organique | pages produit par verticale, comparatifs « vs », alternatives | position + clics mesurés |
-| Annuaires open source | AlternativeTo, OpenAlternative, LibHunt, awesome-selfhosted, selfh.st | fiche en ligne (URL) |
-| Places de marché | GitHub, Product Hunt, G2/Capterra (B2B) | fiche en ligne (URL) |
-| Contenu vidéo | 38 scripts → YouTube, LinkedIn, TikTok/Reels, Shorts | vidéo publiée (URL) |
+| **Prerequis P0** | SAML 2.0, multi-entites, audit immuable, dossier de securite | build demontrable a un DSI (PLAN_DISTRIBUTION.md §2) |
+| **Ciblage P1** | 10 groupes nommes, cartographie DAF/DSI, these par compte | liste qualifiee, pas une liste d'e-mails |
+| **Outbound DAF P2** | sequence nominative : le DAF d'abord, jamais la DRH | 3-5 conversations qualifiees |
+| **Demonstration P3** | demo sur LEURS donnees, pas sur une base de demo | revue technique avec le DSI |
+| **Pilote payant P4** | 12 semaines, une entite, un site, 150-400 salaries, 8-15 k EUR | contrat de pilote, criteres de succes ecrits |
+| **Reference P5** | resultats chiffres, etude de cas, ouverture du groupe | 1 reference nommable |
 
-### Pilier B — Auto-service (essayer et adopter sans humain)
+## Pilier B — Self-serve (canal secondaire delimite)
 
-C'est le cœur de la distribution naturelle. Le parcours existe déjà dans le code
-et **a été vérifié le 2026-12-02** :
+**Capter les leads cold et warm arrives par recherche organique.**
 
-```
-POST /api/v1/trial/signup   → 200  (code de vérification envoyé)
-POST /api/v1/trial/verify   → 201  (tenant + manager + essai 14 jours créés)
-GET  /api/v1/me/balance     → 200  (jeton accepté, solde d'essai lisible)
-```
+Le self-serve n'est pas la strategie : c'est un canal secondaire. Il conserve le SEO d'interception, les annuaires open source et l'essai 14 jours pour une PME qui arrive par recherche organique. Il ne porte jamais la promesse destinee a un groupe.
 
-Aucun commercial, aucun e-mail manuel : le prospect crée son espace, reçoit son
-jeton, et commence. Le parcours est **le produit de distribution** : tout le
-reste (vidéos, annuaires, SEO) pointe vers lui.
-
-| Étape | Ce qui doit être vrai | État |
+| Element | Mecanisme | Preuve / etat |
 |---|---|---|
-| Découverte | une page publique par verticale + un CTA d'essai | à mesurer |
-| Inscription | `POST /trial/signup` sans carte bancaire | ✅ vérifié 2026-12-02 |
-| Vérification | `POST /trial/verify` provisionne le tenant | ✅ vérifié 2026-12-02 |
-| Premier usage | tableau de bord accessible avec le jeton | ✅ vérifié 2026-12-02 |
-| Passage au payant | paiement en ligne (Stripe / Chargily) | à mesurer |
+| **Decouverte** | page publique par verticale + CTA adapte au segment | a mesurer |
+| **Inscription** | POST /api/v1/trial/signup sans carte bancaire (leads cold/warm uniquement) | verifie 2026-12-02 |
+| **Verification** | POST /api/v1/trial/verify provisionne le tenant | verifie 2026-12-02 |
+| **Premier usage** | tableau de bord accessible avec le jeton | verifie 2026-12-02 |
+| **Passage au payant** | paiement en ligne (Stripe / Chargily) | a mesurer |
 
-### Pilier C — International par construction
+## Pilier C — International par construction
 
-| Dimension | Mécanisme | État |
+**Servir plusieurs pays sans dupliquer l'effort.**
+
+Quatre locales produit, un moteur de paie multi-pays, un paiement local et un hebergement au choix : la distribution n'a pas de frontiere technique.
+
+| Element | Mecanisme | Preuve / etat |
 |---|---|---|
-| Langue | 4 locales produit (fr, en, tr, ar), arabe en RTL | ✅ `shared/i18n/locales/` |
-| Paie | moteur multi-pays (21 pays résolus) | ✅ moteur ; règles en pilote |
-| Paiement | Stripe (international) + Chargily (Maghreb) | ✅ webhooks présents |
-| Hébergement | auto-hébergement MIT (Docker, Render) ou SaaS | ✅ documenté |
-| Fuseau / devise | par tenant | ✅ |
+| **Langue** | 4 locales produit (fr, en, tr, ar), arabe en RTL | shared/i18n/locales/ |
+| **Paie** | moteur multi-pays (21 pays resolus) | moteur ; regles en pilote |
+| **Paiement** | Stripe (international) + Chargily (Maghreb) | webhooks presents |
+| **Hebergement** | auto-hebergement MIT (Docker, Render) ou SaaS | documente |
+| **Fuseau / devise** | par tenant | present |
 
-**Ce que « international » ne veut pas dire** : pas de promesse de conformité
-légale par pays. Les référentiels de paie sont en **statut pilote** — c'est écrit
-dans `MESSAGE.md` et c'est une promesse interdite à contourner.
+## La boucle
 
----
+1. **Cibler** — 10 groupes nommes, DAF identifie, these en 2 phrases
+2. **Approcher** — observation precise sur LEUR situation, pas un pitch
+3. **Qualifier** — appel 15 min : entites, consolidation, echeance
+4. **Demontrer** — demo sur leurs donnees + revue technique DSI
+5. **Piloter** — 12 semaines, une entite, criteres de succes ecrits
+6. **Referencer** — resultats chiffres -> ouverture du groupe
 
-## 3. Le parcours de distribution naturelle (la boucle)
+## Indicateurs (mesures, jamais saisis)
 
-```
-   ┌──────────────────────────────────────────────────────────────┐
-   │  1. DÉCOUVRIR   recherche / annuaire / vidéo / réseau        │
-   │        ↓                                                     │
-   │  2. ESSAYER     /trial/signup → /trial/verify (14 j, 0 €)    │
-   │        ↓                                                     │
-   │  3. ADOPTER     ajout d'employés, pointage, première paie    │
-   │        ↓                                                     │
-   │  4. PAYER       Stripe / Chargily, self-serve                │
-   │        ↓                                                     │
-   │  5. RELAYER     partage, avis, référence → retour en 1.      │
-   └──────────────────────────────────────────────────────────────┘
-```
-
-Chaque flèche est **mesurable** et **sans humain**. Un humain n'intervient que
-pour les comptes grands groupes (cycle entreprise, `PLAN_DISTRIBUTION.md`), qui
-restent un canal **secondaire** et distinct.
-
----
-
-## 4. Ce que la distribution naturelle n'est pas
-
-| Ce n'est pas | Pourquoi |
-|---|---|
-| Une campagne publicitaire payante | elle achète l'attention, elle ne la capte pas « naturellement » |
-| Une prospection téléphonique | elle exige un humain et ne passe pas à l'échelle internationale |
-| Un déplacement commercial | il contredit la contrainte de coût et de couverture |
-| Une promesse de « conformité validée » | promesse interdite (`MESSAGE.md`) |
-| Un chiffre d'adoption inventé | aucun chiffre public sans date de mesure |
-
----
-
-## 5. Indicateurs (mesurés, jamais saisis)
-
-| Indicateur | Où il se mesure | Fréquence |
+| Indicateur | Source | Frequence |
 |---|---|---|
-| Essais créés | table `trial_provisionings` (statut `provisioned`) | hebdomadaire |
-| Taux de vérification | `verify` / `signup` | hebdomadaire |
-| Activation (1er employé ajouté) | événements funnel `/funnel/events` | hebdomadaire |
-| Conversion payante | abonnements actifs | mensuelle |
-| Portée par canal | UTM (`CONVENTION_UTM.md`) | mensuelle |
+| Comptes cibles nommes | CRM, owner_id renseigne | mensuelle |
+| Conversations DAF qualifiees | CRM | mensuelle |
+| Revues techniques DSI | CRM | mensuelle |
+| Pilotes payants signes | contrat | mensuelle |
+| Prerequis P0 verts | SUIVI.md (distribution-status.py) | hebdomadaire |
+| Essais crees (canal secondaire) | table trial_provisionings (statut provisioned) | hebdomadaire |
+| Portee par canal | UTM (CONVENTION_UTM.md) | mensuelle |
 
-> Aucun de ces chiffres n'est publié dans ce document tant qu'il n'a pas été
-> **mesuré et daté**. C'est la règle de `METRIQUES_VITRINE.md`.
+## Canaux — Cycle entreprise (strategie de reference)
 
----
+| Canal | Cible | Statut | Owner |
+|---|---|---|---|
+| Outbound DAF nominatif | DAF | bloque | Humain |
+| Dossier de securite (60 questions) | RSSI | a faire | Humain |
+| Revue technique DSI | DSI | bloque | Humain |
+| Pilote payant 12 semaines | DAF | bloque | Humain |
+| Etude de cas chiffree | Groupe | a faire | Humain |
 
-## 6. Articulation avec les autres documents
+## Canaux — Referencement organique (canal secondaire)
 
-| Question | Où aller |
-|---|---|
-| Quel est le pitch ? Quelles promesses sont interdites ? | `docs/REFERENTIEL_PRODUIT/MESSAGE.md` |
-| Quels canaux, avec quels UTM ? | `docs/GOTO_MARKET/REGISTRE_CANAUX.md` |
-| Quel est le plan entreprise (grands comptes) ? | `docs/DISTRIBUTION/PLAN_DISTRIBUTION.md` |
-| Qu'est-ce qui est fait / à faire / publié ? | `SUIVI.md` (espace GH) |
-| Quel script vidéo pour quelle cible ? | `VIDEOS/` et `scripts/` (espace GH) |
-| Quel prompt IA pour générer la vidéo ? | bas de chaque page de script |
+| Canal | Cible | Statut | Owner |
+|---|---|---|---|
+| Pages produit par verticale | Vitrine | a faire | Oui |
+| Comparatifs 'vs' | Vitrine | a faire | Oui |
+| Pages alternatives | Vitrine | a faire | Oui |
+| Blog vitrine | Vitrine | a faire | Oui |
+
+## Canaux — Annuaires open source (canal secondaire)
+
+| Canal | Cible | Statut | Owner |
+|---|---|---|---|
+| GitHub (topics, social preview) | GitHub | a faire | Oui |
+| AlternativeTo | AlternativeTo | a faire | Oui |
+| OpenAlternative | OpenAlternative | a faire | Oui |
+| LibHunt | LibHunt | a faire | Oui |
+| awesome-selfhosted | GitHub | a faire | Oui |
+| selfh.st | selfh.st | a faire | Oui |
+| StackShare | StackShare | a faire | Oui |
+| SaaSHub | SaaSHub | a faire | Oui |
+
+## Canaux — Places de marche & avis B2B (canal secondaire)
+
+| Canal | Cible | Statut | Owner |
+|---|---|---|---|
+| Product Hunt | Product Hunt | a faire | Humain |
+| Capterra | Capterra | a faire | Humain |
+| GetApp | GetApp | a faire | Humain |
+| G2 | G2 | a faire | Humain |
+| Crunchbase | Crunchbase | a faire | Humain |
+
+## Canaux — Video & social (canal secondaire)
+
+| Canal | Cible | Statut | Owner |
+|---|---|---|---|
+| YouTube (films piliers + verticales) | YouTube | a faire | Oui |
+| LinkedIn (publications + films) | LinkedIn | a faire | Oui |
+| TikTok / Reels / Shorts (9:16) | TikTok | a faire | Oui |
+| X / Twitter (threads) | X | a faire | Oui |
+
+## Automations
+
+| Automation | Declencheur | Sortie | Etat |
+|---|---|---|---|
+| Publication des pages produit | merge sur main (docs/marketing/**) | pages publiees sous /marketing/ | actif |
+| Generation des prompts video | build_marketing.py | prompts IA en bas de chaque page de script | actif |
+| Suivi de production video | statuts-tournage.json | calendrier + CSV de tournage | actif |
+| Capture des essais (canal secondaire) | POST /api/v1/trial/signup | tenant + essai 14 jours | verifie 2026-12-02 |

@@ -62,7 +62,7 @@ final class TenantManager
 
         if ($this->isPostgres()) {
             $this->previousPath = $this->currentSearchPath();
-            DB::statement('SET search_path TO '.$company->getSafeSearchPath());
+            $this->applySearchPath($company->getSafeSearchPath());
         }
 
         app()->instance('current_company', $company);
@@ -91,7 +91,7 @@ final class TenantManager
     {
         if ($this->isPostgres()) {
             try {
-                DB::statement('SET search_path TO '.$this->previousPath);
+                $this->applySearchPath($this->previousPath);
             } catch (QueryException $exception) {
                 // PostgreSQL rejects every statement after a failed query in
                 // the current transaction. Do not let this cleanup 25P02
@@ -204,7 +204,7 @@ final class TenantManager
         } finally {
             if ($this->isPostgres()) {
                 try {
-                    DB::statement('SET search_path TO '.$oldPath);
+                    $this->applySearchPath($oldPath);
                 } catch (QueryException $exception) {
                     // Même garde que resetToPrevious() et withinSearchPath() :
                     // après une requête en échec, PostgreSQL rejette TOUTE
@@ -250,13 +250,13 @@ final class TenantManager
         }
 
         $previous = $this->currentSearchPath();
-        DB::statement('SET search_path TO '.$this->assertSafeSearchPath($searchPath));
+        $this->applySearchPath($this->assertSafeSearchPath($searchPath));
 
         try {
             return $cb();
         } finally {
             try {
-                DB::statement('SET search_path TO '.$previous);
+                $this->applySearchPath($previous);
             } catch (QueryException $exception) {
                 // Même garde que resetToPrevious() : ne pas laisser un 25P02 de
                 // nettoyage masquer l'exception d'origine — la transaction est
@@ -291,7 +291,7 @@ final class TenantManager
     public function clearTenant(): void
     {
         if ($this->isPostgres()) {
-            DB::statement('SET search_path TO public');
+            $this->applySearchPath('public');
         }
 
         app()->forgetInstance('current_company');
@@ -323,9 +323,25 @@ final class TenantManager
     }
 
     /**
+     * Applique un `search_path` de façon PARAMÉTRÉE (#10137).
+     *
+     * `set_config('search_path', ?, false)` ne peut pas être interprété comme
+     * du SQL : le nom de schéma est une valeur, pas un fragment de requête.
+     * `false` = portée session (les politiques RLS doivent survivre au commit).
+     */
+    private function applySearchPath(string $searchPath): void
+    {
+        DB::statement("SELECT set_config('search_path', ?, false)", [$searchPath]);
+    }
+
+    /**
      * Validation fail-closed d'une chaîne search_path : identifiants
      * PostgreSQL simples, guillemets et virgules uniquement — jamais
      * d'interpolation libre dans un `SET search_path` (BOS-019).
+     *
+     * #10137 — la validation d'un nom de schéma est centralisée dans
+     * `App\Support\SchemaName` ; cette méthode ne fait plus que vérifier la
+     * forme d'une liste `search_path` complète (noms + guillemets + virgules).
      */
     private function assertSafeSearchPath(string $searchPath): string
     {

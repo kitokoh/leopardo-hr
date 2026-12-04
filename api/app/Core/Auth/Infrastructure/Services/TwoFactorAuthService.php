@@ -8,6 +8,7 @@ use App\Core\Auth\Domain\Exceptions\TwoFactorException;
 use App\Core\Auth\Domain\Models\Employee;
 use App\Core\Tenant\Domain\Models\Company;
 use App\Core\Tenant\Domain\Models\CompanySetting;
+use App\Support\SchemaName;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -220,10 +221,10 @@ final class TwoFactorAuthService
             // token. On positionne schéma tenant + public, comme
             // AuthService::setTenantSearchPath.
             $tenantSchema = $context['tenant_schema'];
-            if (preg_match('/^[A-Za-z_][A-Za-z0-9_]*$/', $tenantSchema) !== 1) {
+            if (! SchemaName::isValid($tenantSchema)) {
                 throw TwoFactorException::challengeExpired();
             }
-            DB::statement('SET search_path TO '.sprintf('"%s","public"', $tenantSchema));
+            DB::statement("SELECT set_config('search_path', ?, false)", [sprintf('"%s","public"', $tenantSchema)]);
         }
 
         try {

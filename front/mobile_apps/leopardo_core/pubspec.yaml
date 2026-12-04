@@ -53,7 +53,12 @@ dependencies:
   # conflit avec le pin exact "7.4.4" de leopardo_pos_retail (#9430).
   # #9949 : le pin a nouveau ecrase en 7.5.0 faisait echouer les 3 jobs
   # `Analyze` mobiles (core, pos_retail, pos_restaurant).
-  mobile_scanner: 7.5.0
+  # #10118 (bump Dependabot du 2026-12-03) l'a re-ecrase en 7.5.0 : le pin exact
+  # "7.4.4" de leopardo_pos_retail est alors insatisfiable, donc `flutter pub
+  # get` echoue ("version solving failed") et `Analyze leopardo_pos_retail`
+  # reste rouge sur main. Pin restaure ci-dessous : 7.5.0 ne revient qu'avec
+  # le correctif upstream du type `Bitmap?` (docs/ci/SMOKE_MOBILE_SCANNER_750.md).
+  mobile_scanner: 7.4.4
   # Pin volontaire en 1.x (#9432) : la 2.0.0 a change de LICENCE (BSD-3 ->
   # licence proprietaire FlutterBluePlus, licence commerciale payante pour
   # toute organisation a but lucratif) et exige desormais une declaration

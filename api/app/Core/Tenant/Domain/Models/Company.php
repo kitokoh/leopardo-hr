@@ -659,7 +659,8 @@ class Company extends Model
 
         // Whitelist stricte : identifiant PostgreSQL non quote, minuscules,
         // chiffres et underscore, commencant par une lettre ou un underscore.
-        if (preg_match('/^[a-z_][a-z0-9_]*$/', $declared) !== 1) {
+        // #10137 — validation centralisée dans App\Support\SchemaName.
+        if (! \App\Support\SchemaName::isValid($declared)) {
             throw new \RuntimeException(sprintf(
                 'schema_name invalide pour le tenant #%s : %s. Refus de basculer le search_path '
                 .'plutot que de retomber silencieusement sur le schema partage (ADR-0028, #8055).',

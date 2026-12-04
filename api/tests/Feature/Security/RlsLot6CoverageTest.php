@@ -86,9 +86,36 @@ final class RlsLot6CoverageTest extends TestCase
      * sauter : le lot 6 déclare 20 tables, et une base où il en manque une
      * n'a pas joué la migration. Sauter masquerait précisément le défaut
      * #9896 (migration « Ran » sans effet).
+     *
+     * ## Pourquoi un skip conditionnel sur la migration, et pas un échec sec
+     *
+     * Le harnais de test ne rejoue PAS `database/migrations/tenant` :
+     * `RefreshTenantDatabase::runPublicMigrations()` fait un
+     * `DROP SCHEMA shared_tenants CASCADE` puis ne migre que
+     * `database/migrations/public`. Les tables du lot 6 viennent donc de la
+     * fixture MVP (`CreatesMvpSchema`), qui ne pose aucune politique RLS.
+     *
+     * Selon l'ordre d'exécution, ce test tourne soit sur une base migrée par
+     * `database/migrations/tenant` (bootstrap CI), soit sur la fixture — et
+     * dans ce second cas il échouait en « tables absentes » alors que la
+     * migration est correcte. C'est un défaut de harnais, pas de migration.
+     *
+     * On distingue donc les deux situations, comme `TenantRlsStatusCommandTest` :
+     *   - migration #9975 NON enregistrée → la base n'a jamais été migrée par
+     *     `database/migrations/tenant` : skip explicite (rien à prouver ici) ;
+     *   - migration #9975 enregistrée mais tables/politiques absentes → ÉCHEC
+     *     (c'est le vrai défaut #9896, celui qu'on veut attraper).
      */
     public function test_every_lot6_table_carries_a_fail_closed_policy(): void
     {
+        if (! $this->tenantMigrationsApplied()) {
+            $this->markTestSkipped(
+                'Base de test non migrée par database/migrations/tenant '
+                .'(fixture MVP) : la couverture RLS du lot 6 est vérifiée sur une '
+                .'base migrée (bootstrap CI / tenant:rls-status).'
+            );
+        }
+
         $missing = [];
         $notForced = [];
         $noPolicy = [];
@@ -139,6 +166,53 @@ final class RlsLot6CoverageTest extends TestCase
         expect($notForced)->toBe([], 'ENABLE+FORCE manquant sur : '.implode(', ', $notForced).'. Sans FORCE, le propriétaire de la table bypasserait sa propre politique.');
         expect($noPolicy)->toBe([], 'Aucune politique sur : '.implode(', ', $noPolicy).'. RLS activé sans politique = tout est refusé (ou tout passe si permissive) : dans les deux cas, ce n\'est pas l\'isolation voulue.');
         expect($wrongShape)->toBe([], 'Politique non fail-closed : '.implode(' | ', $wrongShape));
+    }
+
+    /**
+     * La base a-t-elle été migrée par `database/migrations/tenant` ?
+     *
+     * On lit le registre `public.migrations` (le repository vit dans `public`
+     * en CI, cf. `RefreshTenantDatabase::runPublicMigrations()`). Si la
+     * migration #9975 n'y figure pas, la base vient de la fixture MVP et ne
+     * peut rien prouver sur les politiques RLS : le test se saute au lieu
+     * d'accuser à tort la migration.
+     */
+    private function tenantMigrationsApplied(): bool
+    {
+        // Le registre PERTINENT est celui des migrations TENANT
+        // (`shared_tenants.migrations`), pas `public.migrations`. Le second
+        // survit au `DROP SCHEMA shared_tenants CASCADE` du harnais
+        // (`RefreshTenantDatabase::runPublicMigrations()`), donc il continue
+        // de porter l'entrée #9975 alors même que les tables du lot 6 ont été
+        // détruites puis recréées par la fixture MVP. Lire `public.migrations`
+        // faisait donc passer une base « fixture » pour une base migrée : le
+        // test partait sur les 20 tables, n'en trouvait que celles de la
+        // fixture, et échouait en « tables absentes » alors que la migration
+        // est correcte. C'est bien un défaut de harnais, pas de migration.
+        //
+        // Sur une base réellement migrée par `database/migrations/tenant`, le
+        // runner écrit ses entrées dans `shared_tenants.migrations` (search_path
+        // `shared_tenants,public`) : c'est la seule preuve que les tables
+        // viennent des migrations et non de la fixture.
+        try {
+            if (DB::getDriverName() !== 'pgsql') {
+                return false;
+            }
+
+            $repo = DB::selectOne("SELECT to_regclass('shared_tenants.migrations') AS repo");
+
+            if ($repo === null || $repo->repo === null) {
+                return false;
+            }
+
+            return DB::table('shared_tenants.migrations')
+                ->where('migration', 'like', '%9975_enable_rls_on_sensitive_tables%')
+                ->exists();
+        } catch (\Throwable) {
+            // Pas de registre tenant (base non migrée) : même conclusion que
+            // « non appliquée ».
+            return false;
+        }
     }
 
     /**

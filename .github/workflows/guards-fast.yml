@@ -427,6 +427,38 @@ jobs:
         shell: bash
         run: bash dev-hub/tools/check-gtm-consistency.sh
 
+  # ---------------------------------------------------------------------------
+  # Distribution — le registre d'etat de la distribution reste mesurable (#10149)
+  #
+  # `docs/DISTRIBUTION/scripts/distribution-status.py` est le SEUL instrument de
+  # mesure de la strategie de distribution : il derive les compteurs depuis
+  # `SUIVI.md`, verifie la regle de verite (« publie » exige une URL) et calcule
+  # l'avancement des prerequis bloquants P0 qui decide si la prospection
+  # entreprise peut demarrer. Il n'etait execute par AUCUN workflow : le registre
+  # pouvait redevenir incoherent sans qu'aucun signal ne s'allume.
+  #
+  # Pas de nouveau workflow : le budget CI est plein
+  # (`dev-hub/governance/ci-workflow-budget.json`, 89/89). Le job reutilise la
+  # sortie `docs` du filtre existant, qui couvre deja `docs/DISTRIBUTION/**`.
+  # ---------------------------------------------------------------------------
+  distribution-status:
+    name: Registre de distribution coherent — issue #10149
+    needs: changes
+    if: github.event_name == 'workflow_dispatch' || needs.changes.outputs.docs == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          lfs: false
+          fetch-depth: 1
+      - name: Auto-test du detecteur (14 cas)
+        shell: bash
+        run: python3 docs/DISTRIBUTION/scripts/distribution-status.py --self-test
+      - name: Registre de distribution sans incoherence
+        shell: bash
+        run: python3 docs/DISTRIBUTION/scripts/distribution-status.py --check
+
   docs-hygiene:
     name: Proprete documentaire (ADR + docs/) — issue #9772
     needs: changes

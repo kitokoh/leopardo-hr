@@ -44,6 +44,23 @@ return new class extends Migration
 
             DB::statement("ALTER TABLE {$table} ALTER COLUMN company_id DROP NOT NULL");
             DB::statement("UPDATE {$table} SET company_id = NULL WHERE company_id = 0");
+
+            // #10133 — `USING NULL` annule TOUTES les valeurs de la colonne, pas
+            // seulement les orphelins. L'hypothese « la table est vide » n'etait
+            // verifiee nulle part : on l'asssert ici, et on echoue bruyamment
+            // plutot que de perdre des donnees silencieusement (le down() est vide).
+            $remaining = (int) (DB::selectOne("SELECT count(*) AS c FROM {$table}")?->c ?? 0);
+            if ($remaining > 0) {
+                throw new \RuntimeException(sprintf(
+                    'Migration 2026_08_14_000023 interrompue : la table %s contient %d ligne(s) '
+                    .'non nulle(s) apres normalisation des orphelins. `ALTER COLUMN company_id '
+                    .'TYPE uuid USING NULL` effacerait ces valeurs de facon irreversible. '
+                    .'Traiter les lignes restantes (backfill company_id) avant de relancer.',
+                    $table,
+                    $remaining,
+                ));
+            }
+
             DB::statement("ALTER TABLE {$table} ALTER COLUMN company_id TYPE uuid USING NULL");
         }
     }

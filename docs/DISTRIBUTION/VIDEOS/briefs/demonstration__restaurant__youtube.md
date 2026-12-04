@@ -1,6 +1,6 @@
 # Brief video — prouver que ca marche · la restauration · YouTube
 
-> Genere par `docs/DISTRIBUTION/scripts/generate-video-brief.py` (`demonstration` × `restaurant` × `youtube`).
+> Genere par `docs/DISTRIBUTION/scripts/generate-video-brief.py` (`demonstration` × `restaurant` × `youtube` × `self-serve`).
 > **Gabarit a remplir** : les `[A COMPLETER]` sont des emplacements, pas du contenu.
 
 ## Contraintes (non negociables)
@@ -18,6 +18,8 @@
 | Objet | `restaurant` — la restauration (module `Restaurant`) |
 | Angle | le service et la marge du jour |
 | Cible | YouTube |
+| Segment | `self-serve` — self-serve (PME entrante, leads cold et warm) |
+| Promesse affichee | essai gratuit 14 jours, sans carte bancaire |
 | Duree cible | 2-5 min (max plateforme : 10 min) |
 | Format | horizontal 16:9 (YouTube), capture d'ecran commentee — ratio plateforme 16:9 |
 
@@ -44,12 +46,14 @@
 
 Essayer sur vos donnees — lien vers l'essai
 
+> Ne jamais adresser ce brief a un lead hot (score >= 70) : il recoit le pilote payant.
+
 ## Lien et UTM
 
 ```
 utm_source=youtube
 utm_medium=social
-utm_campaign=demonstration-restaurant
+utm_campaign=growth-demonstration-restaurant
 utm_content=[A COMPLETER]
 ```
 
