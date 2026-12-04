@@ -95,6 +95,46 @@ class RetailProductController extends Controller
         return response()->json(['data' => $this->payload($product->refresh())], 201);
     }
 
+    /**
+     * #10160 — resolution EXACTE par code-barres (scan caisse, reception
+     * mobile, inventaire).
+     *
+     * La recherche `?q=` fait un `ilike '%code%'` sur nom/slug/sku/barcode :
+     * un scan pouvait donc renvoyer plusieurs produits, ou un faux positif
+     * (un code court contenu dans un autre). Cet endpoint compare le code
+     * EXACTEMENT, dans le tenant de l'acteur, et repond 404 quand aucun
+     * produit ne porte ce code — le client mobile affiche alors « produit
+     * inconnu » et propose la creation a la volee.
+     *
+     * Le code est passe en segment d'URL : il est `urldecode` par le routeur,
+     * et on le compare tel quel (pas de normalisation de casse : un EAN-13
+     * est numerique, un Code128 est sensible a la casse).
+     */
+    public function byBarcode(Request $request, string $code): JsonResponse
+    {
+        /** @var Employee $actor */
+        $actor = $request->user();
+        $this->authorize('viewAny', RetailProduct::class);
+
+        $barcode = trim($code);
+
+        if ($barcode === '') {
+            abort(404);
+        }
+
+        /** @var RetailProduct|null $product */
+        $product = RetailProduct::query()
+            ->where('company_id', $actor->company_id)
+            ->where('barcode', $barcode)
+            ->first();
+
+        if (! $product instanceof RetailProduct) {
+            abort(404);
+        }
+
+        return response()->json(['data' => $this->payload($product)]);
+    }
+
     public function show(Request $request, RetailProduct $product): JsonResponse
     {
         /** @var Employee $actor */

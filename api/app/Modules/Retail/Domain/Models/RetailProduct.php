@@ -36,6 +36,8 @@ use Illuminate\Support\Carbon;
  * @property int|null $cost_minor
  * @property string $currency
  * @property string|null $unit
+ * @property int|null $unit_id Unite de mesure / conditionnement (#10161)
+ * @property numeric-string|null $pack_size Nombre d'unites de base par conditionnement (#10161)
  * @property RetailProductStatus $status
  * @property bool $online_visible
  * @property string|null $image_url
@@ -65,6 +67,8 @@ class RetailProduct extends Model
         'cost_minor',
         'currency',
         'unit',
+        'unit_id',
+        'pack_size',
         'status',
         'online_visible',
         'image_url',
@@ -79,6 +83,7 @@ class RetailProduct extends Model
         return [
             'status' => RetailProductStatus::class,
             'online_visible' => 'boolean',
+            'pack_size' => 'decimal:3',
             'meta' => 'array',
         ];
     }
