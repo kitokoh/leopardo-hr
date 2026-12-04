@@ -206,6 +206,115 @@ describe('RestaurantOrderPanel (RESTO-903 #7748)', () => {
     });
   });
 
+  // #10227 — la livraison exige une adresse : le champ doit exister, être
+  // envoyé, et un 422 d'adresse ne doit JAMAIS être présenté comme un produit
+  // indisponible.
+  it('affiche le champ adresse uniquement en livraison et l’envoie', async () => {
+    let orderBody: Record<string, unknown> | null = null;
+    mockedApiFetch.mockImplementation(async (endpoint: string, options?: RequestInit) => {
+      if (endpoint === '/public/restaurants/chez-fatou/orders' && options?.method === 'POST') {
+        orderBody = JSON.parse(String(options.body)) as Record<string, unknown>;
+        return jsonResponse({
+          data: {
+            reference: 'RST-LIV1',
+            status: 'open',
+            order_type: 'delivery',
+            subtotal_minor: 3500,
+            tax_minor: 0,
+            total_minor: 3500,
+            currency: 'XAF',
+            items_count: 1,
+            created: true,
+          },
+        });
+      }
+      if (endpoint === '/public/restaurants/chez-fatou/orders/RST-LIV1') {
+        return jsonResponse({
+          data: {
+            reference: 'RST-LIV1',
+            status: 'open',
+            order_type: 'delivery',
+            subtotal_minor: 3500,
+            tax_minor: 0,
+            total_minor: 3500,
+            currency: 'XAF',
+            items: [{ name: 'Burger XL', quantity: 1, unit_price_minor: 3500, line_total_minor: 3500 }],
+            updated_at: '2026-12-04T10:00:00Z',
+          },
+        });
+      }
+      throw new Error(`Unexpected endpoint: ${endpoint}`);
+    });
+
+    renderPanel();
+
+    // Le champ n'existe pas tant qu'on reste en retrait.
+    expect(screen.queryByLabelText('Adresse de livraison')).not.toBeInTheDocument();
+
+    await userEvent.click(screen.getByLabelText('Ajouter Burger XL'));
+    await userEvent.type(screen.getByLabelText('Nom'), 'Awa Diop');
+    await userEvent.type(screen.getByLabelText('Téléphone'), '+237600000000');
+    await userEvent.selectOptions(screen.getByLabelText('Mode de retrait'), 'delivery');
+
+    const address = screen.getByLabelText('Adresse de livraison');
+    expect(address).toBeInTheDocument();
+    await userEvent.type(address, '12 rue des Palmiers, Douala');
+    await userEvent.type(
+      screen.getByLabelText('Instructions de livraison (optionnel)'),
+      'Portail bleu',
+    );
+
+    await userEvent.click(screen.getByRole('button', { name: /Valider la commande/ }));
+
+    await waitFor(() => {
+      expect(screen.getByText('RST-LIV1')).toBeInTheDocument();
+    });
+
+    const body = orderBody as unknown as {
+      order_type: string;
+      delivery_address?: string;
+      delivery_instructions?: string;
+    };
+    expect(body.order_type).toBe('delivery');
+    expect(body.delivery_address).toBe('12 rue des Palmiers, Douala');
+    expect(body.delivery_instructions).toBe('Portail bleu');
+  });
+
+  it('bloque une livraison sans adresse sans appeler l’API', async () => {
+    renderPanel();
+
+    await userEvent.click(screen.getByLabelText('Ajouter Burger XL'));
+    await userEvent.type(screen.getByLabelText('Nom'), 'Awa Diop');
+    await userEvent.type(screen.getByLabelText('Téléphone'), '+237600000000');
+    await userEvent.selectOptions(screen.getByLabelText('Mode de retrait'), 'delivery');
+    await userEvent.click(screen.getByRole('button', { name: /Valider la commande/ }));
+
+    expect(
+      await screen.findByText("Indiquez l'adresse de livraison pour être livré."),
+    ).toBeInTheDocument();
+    expect(mockedApiFetch).not.toHaveBeenCalled();
+  });
+
+  it('affiche le message serveur d’un 422 au lieu d’accuser le panier', async () => {
+    mockedApiFetch.mockRejectedValue(
+      Object.assign(new Error('The delivery address field is required.'), { status: 422 }),
+    );
+
+    renderPanel();
+
+    await userEvent.click(screen.getByLabelText('Ajouter Burger XL'));
+    await userEvent.type(screen.getByLabelText('Nom'), 'Awa Diop');
+    await userEvent.type(screen.getByLabelText('Téléphone'), '+237600000000');
+    await userEvent.click(screen.getByRole('button', { name: /Valider la commande/ }));
+
+    expect(
+      await screen.findByText('The delivery address field is required.'),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByText("Un article de votre panier n'est plus disponible en ligne."),
+    ).not.toBeInTheDocument();
+  });
+
   it('affiche le message doublon (409) du formulaire d’avis', async () => {
     mockedApiFetch.mockRejectedValue(Object.assign(new Error('409'), { status: 409 }));
 

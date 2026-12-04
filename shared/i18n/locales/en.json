@@ -5008,7 +5008,11 @@
       "reviewSubmitted": "Review submitted, pending moderation.",
       "reviewNotEligible": "Reviews are only possible after a served or delivered order.",
       "reviewDuplicate": "A review has already been submitted for this order.",
-      "reviewError": "Unable to submit the review. Please retry."
+      "reviewError": "Unable to submit the review. Please retry.",
+      "deliveryAddressLabel": "Delivery address",
+      "deliveryInstructionsLabel": "Delivery instructions (optional)",
+      "deliveryAddressRequired": "Enter a delivery address to get your order delivered.",
+      "orderError": "Your order could not be placed. Check your details and try again."
     },
     "payments": {
       "title": "Payments",

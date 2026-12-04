@@ -5305,7 +5305,11 @@
       "reviewSubmitted": "Avis soumis, en attente de modération.",
       "reviewNotEligible": "L'avis n'est possible qu'après une commande servie ou livrée.",
       "reviewDuplicate": "Un avis a déjà été déposé pour cette commande.",
-      "reviewError": "Impossible d'envoyer l'avis. Réessayez."
+      "reviewError": "Impossible d'envoyer l'avis. Réessayez.",
+      "deliveryAddressLabel": "Adresse de livraison",
+      "deliveryInstructionsLabel": "Instructions de livraison (optionnel)",
+      "deliveryAddressRequired": "Indiquez l'adresse de livraison pour être livré.",
+      "orderError": "La commande n'a pas pu être enregistrée. Vérifiez vos informations et réessayez."
     },
     "payments": {
       "title": "Encaissement",

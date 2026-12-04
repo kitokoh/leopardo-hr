@@ -89,6 +89,8 @@ export default function RestaurantOrderPanel({
   const [customerName, setCustomerName] = useState('');
   const [customerPhone, setCustomerPhone] = useState('');
   const [orderType, setOrderType] = useState<'pickup' | 'takeaway' | 'delivery'>('pickup');
+  const [deliveryAddress, setDeliveryAddress] = useState('');
+  const [deliveryInstructions, setDeliveryInstructions] = useState('');
   const [orderNote, setOrderNote] = useState('');
   const [ordering, setOrdering] = useState(false);
   const [orderError, setOrderError] = useState<string | null>(null);
@@ -214,6 +216,13 @@ export default function RestaurantOrderPanel({
       setOrderError(t(locale, 'restaurant.public.formError'));
       return;
     }
+    // #10227 — la livraison exige une adresse : le serveur la refuse en 422
+    // (`required_if:order_type,delivery`). On la valide AVANT l'appel pour ne
+    // pas transformer un champ manquant en « produit indisponible ».
+    if (orderType === 'delivery' && deliveryAddress.trim() === '') {
+      setOrderError(t(locale, 'restaurant.public.deliveryAddressRequired'));
+      return;
+    }
     setOrdering(true);
     setOrderError(null);
     try {
@@ -223,6 +232,11 @@ export default function RestaurantOrderPanel({
           customer_name: customerName.trim(),
           customer_phone: customerPhone.trim(),
           order_type: orderType,
+          delivery_address: orderType === 'delivery' ? deliveryAddress.trim() : undefined,
+          delivery_instructions:
+            orderType === 'delivery' && deliveryInstructions.trim() !== ''
+              ? deliveryInstructions.trim()
+              : undefined,
           note: orderNote.trim() || undefined,
           idempotency_key: uuid(),
           items: cartLines.map((line) => ({
@@ -243,13 +257,19 @@ export default function RestaurantOrderPanel({
       setPayError(null);
       void track(json.data.reference);
     } catch (err) {
+      // #10227 — un 422 ne veut pas dire « produit indisponible » : le serveur
+      // renvoie aussi 422 pour une adresse manquante, une quantité invalide ou
+      // une devise incohérente. On lit le message serveur quand il existe et on
+      // ne retombe sur « produit indisponible » que si c'est vraiment le cas.
       const status = (err as { status?: number })?.status;
-      setOrderError(
-        t(
-          locale,
-          status === 422 ? 'restaurant.public.productUnavailable' : 'restaurant.shop.orderError',
-        ),
-      );
+      const serverMessage = (err as { message?: string })?.message?.trim();
+      const key =
+        status === 422
+          ? serverMessage && serverMessage !== ''
+            ? null
+            : 'restaurant.public.productUnavailable'
+          : 'restaurant.shop.orderError';
+      setOrderError(key === null ? (serverMessage as string) : t(locale, key));
     } finally {
       setOrdering(false);
     }
@@ -666,6 +686,37 @@ export default function RestaurantOrderPanel({
                     <option value="delivery">{t(locale, 'restaurant.public.orderTypeDelivery')}</option>
                   </select>
                 </label>
+                {orderType === 'delivery' ? (
+                  <>
+                    <label className="block space-y-1">
+                      <span className={labelClass}>
+                        {t(locale, 'restaurant.public.deliveryAddressLabel')}
+                      </span>
+                      <input
+                        type="text"
+                        required
+                        autoComplete="street-address"
+                        value={deliveryAddress}
+                        onChange={(e) => setDeliveryAddress(e.target.value)}
+                        className={inputClass}
+                        maxLength={500}
+                        aria-required="true"
+                      />
+                    </label>
+                    <label className="block space-y-1">
+                      <span className={labelClass}>
+                        {t(locale, 'restaurant.public.deliveryInstructionsLabel')}
+                      </span>
+                      <input
+                        type="text"
+                        value={deliveryInstructions}
+                        onChange={(e) => setDeliveryInstructions(e.target.value)}
+                        className={inputClass}
+                        maxLength={500}
+                      />
+                    </label>
+                  </>
+                ) : null}
                 <label className="block space-y-1">
                   <span className={labelClass}>{t(locale, 'restaurant.public.orderNoteLabel')}</span>
                   <textarea

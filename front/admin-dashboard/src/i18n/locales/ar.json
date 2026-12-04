@@ -5305,7 +5305,11 @@
       "reviewSubmitted": "تم إرسال التقييم، بانتظار المراجعة.",
       "reviewNotEligible": "التقييم ممكن فقط بعد طلب مُقدَّم أو مُوصَّل.",
       "reviewDuplicate": "تم إرسال تقييم لهذا الطلب من قبل.",
-      "reviewError": "تعذر إرسال التقييم. حاول مرة أخرى."
+      "reviewError": "تعذر إرسال التقييم. حاول مرة أخرى.",
+      "deliveryAddressLabel": "عنوان التوصيل",
+      "deliveryInstructionsLabel": "تعليمات التوصيل (اختياري)",
+      "deliveryAddressRequired": "أدخل عنوان التوصيل لاستلام طلبك.",
+      "orderError": "تعذر تسجيل الطلب. تحقق من بياناتك وحاول مرة أخرى."
     },
     "payments": {
       "title": "التحصيل",

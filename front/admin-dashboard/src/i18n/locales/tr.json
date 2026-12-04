@@ -5305,7 +5305,11 @@
       "reviewSubmitted": "Değerlendirme gönderildi, moderasyon bekliyor.",
       "reviewNotEligible": "Değerlendirme yalnızca servis edilen veya teslim edilen bir siparişten sonra yapılabilir.",
       "reviewDuplicate": "Bu sipariş için zaten bir değerlendirme gönderildi.",
-      "reviewError": "Değerlendirme gönderilemedi. Tekrar deneyin."
+      "reviewError": "Değerlendirme gönderilemedi. Tekrar deneyin.",
+      "deliveryAddressLabel": "Teslimat adresi",
+      "deliveryInstructionsLabel": "Teslimat talimatları (isteğe bağlı)",
+      "deliveryAddressRequired": "Teslimat için bir adres girin.",
+      "orderError": "Sipariş kaydedilemedi. Bilgilerinizi kontrol edip tekrar deneyin."
     },
     "payments": {
       "title": "Tahsilat",
