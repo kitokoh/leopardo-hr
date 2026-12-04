@@ -384,6 +384,13 @@ jobs:
         run: |
           set -Eeuo pipefail
           bash dev-hub/tools/check-naming-drift.sh
+      - name: Vérifier la métadonnée GitHub (description + topics)
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -Eeuo pipefail
+          bash dev-hub/tools/check-naming-drift.sh --check-metadata
       - name: Rappel du traitement de la dette
         if: failure()
         shell: bash
