@@ -5127,6 +5127,19 @@
       "referenceLabel": "Reference",
       "error": "Booking failed. Please try again.",
       "required": "Please provide your name, phone and a slot."
+    },
+    "tips": {
+      "title": "Tips by team member",
+      "total": "Total collected",
+      "attributed": "Attributed",
+      "unassigned": "Unassigned",
+      "employee": "Team member",
+      "orders": "Orders",
+      "amount": "Tips",
+      "avg": "Average",
+      "empty": "No tips for this period.",
+      "loading": "Loading...",
+      "loadError": "Could not load tips."
     }
   },
   "edu": {
