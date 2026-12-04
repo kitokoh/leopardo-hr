@@ -592,6 +592,17 @@ jobs:
 
           parameters:
               level: 8
+              # Issue #3310 : une entree de baseline dont l'erreur est
+              # corrigee reste en place et masque silencieusement la
+              # prochaine erreur de meme motif — le
+              # reportUnmatchedIgnoredErrors: false de phpstan.neon la
+              # taisait. Actif ici seulement (le job diff-scope), mesure sur
+              # phpstan 2.3.7 : une analyse partielle ne signale AUCUNE
+              # entree des fichiers non analyses (aucun deluge sur les
+              # 1 600 entrees / 575 fichiers), et signale en revanche
+              # ignore.unmatched pour une entree restee dans un fichier
+              # MODIFIE, ignore.count pour un count: devenu trop haut.
+              reportUnmatchedIgnoredErrors: true
           EOF
           mkdir -p storage/test-results
           base_sha="${DIFF_BASE_SHA:-}"
