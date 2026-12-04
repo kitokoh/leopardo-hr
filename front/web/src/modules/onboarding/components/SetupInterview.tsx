@@ -236,7 +236,7 @@ export function SetupInterview({
     return () => {
       cancelled = true;
     };
-  }, [onClose, sectorKnown]);
+  }, [onClose, sectorKnown, audience]);
 
   const persistDraft = useCallback(async (partial: InterviewAnswers) => {
     try {
