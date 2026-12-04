@@ -57,9 +57,12 @@ exact accounts.
 
 ### 1. Web Dashboard
 Navigate to [leo-admin.pages.dev](https://leo-admin.pages.dev) and use the
-**Super Admin** persona to see the multi-tenant orchestration layer, or
-[gestionemployer-backend.vercel.app](https://gestionemployer-backend.vercel.app/)
-for the manager/employee web experience.
+**Super Admin** persona to see the multi-tenant orchestration layer.
+
+> The manager/employee web surface (`gestionemployer-backend.vercel.app`) is
+> **temporarily unavailable** (`HTTP 402 DEPLOYMENT_DISABLED`, verified
+> 2026-12-04 — #10182). Use the admin surface above, or a local/staging
+> deployment, until the Vercel deployment is re-enabled.
 
 ### 2. Mobile App
 Download the APK from the [Visual Showcase](../README.md#-visual-showcase) section.

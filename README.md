@@ -302,7 +302,7 @@ The project currently uses a low-cost, resilient deployment approach. Availabili
 | Surface | Access | Role |
 | :--- | :--- | :--- |
 | API backend | [gestionemployerbackend.onrender.com](https://gestionemployerbackend.onrender.com) | Laravel API and tenant services. |
-| Corporate web | [gestionemployer-backend.vercel.app](https://gestionemployer-backend.vercel.app) | Public/product web surface. |
+| Corporate web | _temporarily unavailable_ (`HTTP 402 DEPLOYMENT_DISABLED`, verified 2026-12-04 — #10182) | Public/product web surface. |
 | Platform admin | [leo-admin.pages.dev](https://leo-admin.pages.dev) | Leopardo platform administration and commercial CRM. |
 | Mobile suite | [Mobile documentation](docs/mobile/README.md) | Employee, Manager, HR, Marketing and Platform Admin apps. |
 | Product site | [kitokoh.github.io/leopardo-hr](https://kitokoh.github.io/leopardo-hr) | Static project and product landing page. |

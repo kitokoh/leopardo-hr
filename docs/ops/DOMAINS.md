@@ -2,16 +2,31 @@
 
 ## Domaines actuellement joignables (`live`)
 
+> **Verifie le 2026-12-04 (#10182).** Les surfaces Vercel repondent
+> `HTTP 402 DEPLOYMENT_DISABLED` : elles ne sont plus joignables et sont
+> desormais marquees `indisponible` dans le registre ci-dessous. Seules les
+> lignes de ce tableau repondent HTTP 200.
+
 | Surface | Domaine | Usage |
 |---|---|---|
-| API Laravel | `https://gestionemployerbackend.onrender.com` | API, santé, documentation et clients web/mobile/kiosque |
-| API versionnée | `https://gestionemployerbackend.onrender.com/api/v1` | Base URL des consommateurs API |
-| Portail web Vercel | `https://gestionemployer-backend.vercel.app` | Vitrine et parcours web actuellement déployés |
+| API Laravel | `https://gestionemployerbackend.onrender.com` | API, sante, documentation et clients web/mobile/kiosque |
+| API versionnee | `https://gestionemployerbackend.onrender.com/api/v1` | Base URL des consommateurs API |
 | Admin plateforme (super-admin) | `https://leo-admin.pages.dev` | Back-office super-admin (Cloudflare Pages, #3766) |
-| Site marketing / product site | `https://kitokoh.github.io/leopardo-hr/` | GitHub Pages (depuis main, #6827) — HTTP 200 vérifié 2026-09-09 |
-| API prod (topologie tag) | `https://leopardo-prod.onrender.com` | API prod — déployée uniquement sur tag validé (`deploy-prod.yml`) |
-| Portail web prod (topologie tag) | `https://leopardo-prod.vercel.app` | Vitrine/portail web prod — projet Vercel `leopardo-prod` |
+| Site marketing / product site | `https://kitokoh.github.io/leopardo-hr/` | GitHub Pages (depuis main, #6827) — HTTP 200 verifie 2026-12-04 |
+| API prod (topologie tag) | `https://leopardo-prod.onrender.com` | API prod — deployee uniquement sur tag valide (`deploy-prod.yml`) |
 | Admin prod (topologie tag) | `https://leo-admin-prod.pages.dev` | Back-office admin prod — projet Cloudflare Pages `leo-admin-prod` (compte prod) |
+
+### Surfaces Vercel temporairement indisponibles (`indisponible`)
+
+Ces surfaces repondent `HTTP 402 DEPLOYMENT_DISABLED` (deploiement desactive
+cote Vercel, verifie le 2026-12-04, #10182). Elles ne doivent pas etre
+annoncees comme joignables tant que le deploiement n'est pas reactive.
+
+| Surface | Domaine | Etat |
+|---|---|---|
+| Portail web Vercel | `https://gestionemployer-backend.vercel.app` | 402 DEPLOYMENT_DISABLED |
+| Portail web prod (topologie tag) | `https://leopardo-prod.vercel.app` | 402 DEPLOYMENT_DISABLED |
+| Verticales Vercel dev/prod (resto, travel, fuel, edu, delivery) | `leopardo-<verticale>[-prod].vercel.app` | 402 DEPLOYMENT_DISABLED |
 
 Ces valeurs correspondent aux defaults exécutables et au backend Render vérifié
 joignable (HTTP 200). Elles doivent rester la référence pour les builds tant que
@@ -35,10 +50,10 @@ reste une responsabilité d'infrastructure distincte (#3452).
 | Domaine | Usage | Statut | Note |
 |---|---|---|---|
 | `gestionemployerbackend.onrender.com` | API backend (base `/api/v1`) — service Render | `live` | Backend effectivement joint par la prod. |
-| `gestionemployer-backend.vercel.app` | Vitrine/Web frontend (Vercel) | `live` | HTTP 200 vérifié le 2026-08-15. |
+| `gestionemployer-backend.vercel.app` | Vitrine/Web frontend (Vercel) | `indisponible` | HTTP 200 vérifié le 2026-08-15. |
 | `leo-admin.pages.dev` | Admin plateforme super-admin (Cloudflare Pages) | `live` | `CORS_ALLOWED_ORIGINS` + `SANCTUM_STATEFUL_DOMAINS` de référence (#3766). |
 | `leopardo-prod.onrender.com` | API prod (topologie tag `vX.Y.Z`) — service Render `leopardo-prod` | `live` | Déployé par `deploy-prod.yml` (2026-09-03/04). |
-| `leopardo-prod.vercel.app` | Vitrine/portail web prod — projet Vercel `leopardo-prod` | `live` | Déployé par `deploy-prod.yml` (2026-09-04). |
+| `leopardo-prod.vercel.app` | Vitrine/portail web prod — projet Vercel `leopardo-prod` | `indisponible` | Déployé par `deploy-prod.yml` (2026-09-04). |
 | `leo-admin-prod.pages.dev` | Admin plateforme prod — projet Cloudflare Pages `leo-admin-prod` (compte prod) | `live` | Déployé par `deploy-prod.yml` (2026-09-04). |
 | `api.leopardo-rh.com` | API backend cible (`APP_URL`) | `target` | NXDOMAIN — #3452. |
 | `app.leopardo-rh.com` | Web app cible (`FRONTEND_URL`, CORS, SANCTUM) | `target` | NXDOMAIN — #3452. |
@@ -74,16 +89,16 @@ propre sous-domaine Vercel (décision fondateur 2026-09-06, #6918). Pattern :
 
 | Domaine | Statut | Note |
 |---|---|---|
-| `leopardo-resto.vercel.app` | `live` | Verticale Restaurant — dev, projet `prj_i8rEi8fCwkkC4TEfAjIXue0fTNKP` ; page de validation, vraie app #6920.  vérifié 2026-09-09. |
-| `leopardo-travel.vercel.app` | `live` | Verticale Travel — dev, projet `prj_9zeAXtwVQXgLoVcEurVzJnuVFQZr` (framework nextjs, rootDirectory `front/travel-web`) ; **vraie app `front/travel-web`** (#7738/#7740), backend `gestionemployerbackend.onrender.com` via proxy same-origin. Lien git indisponible (Login Connection GitHub absente du compte africanovatech) → déploiement via Vercel CLI.  vérifié 2026-09-19. |
-| `leopardo-fuel.vercel.app` | `live` | Verticale Fuel — dev, projet `prj_Tbnb0Grlsdqw3Ce3vkxIrmiKfl4u` ; page de validation.  vérifié 2026-09-09. |
-| `leopardo-edu.vercel.app` | `live` | Verticale Edu — dev, projet `prj_fKKFiaiSAMhymCo5BvHW0wD75mb3` ; page de validation.  vérifié 2026-09-09. |
-| `leopardo-delivery.vercel.app` | `live` | Verticale Delivery — dev, projet `prj_SUTHkL4joPdi5REZc5chw7ugX86i` ; page de validation.  vérifié 2026-09-09. |
-| `leopardo-resto-prod.vercel.app` | `live` | Verticale Restaurant — prod, projet `prj_YMFmR1mJlS1ZjzBQ7Dx8GAzRdgx3` ; page de validation.  vérifié 2026-09-09. |
-| `leopardo-travel-prod.vercel.app` | `live` | Verticale Travel — prod, projet `prj_1Y1rr2syuPjMFZWh9EWEK5UOnZOJ` (framework nextjs, rootDirectory `front/travel-web`, lié au repo GitHub `kitokoh/leopardo-hr`, branche de production `main`) ; **vraie app `front/travel-web`** (#7738/#7740), backend `leopardo-prod.onrender.com` via proxy same-origin.  vérifié 2026-09-19. |
-| `leopardo-fuel-prod.vercel.app` | `live` | Verticale Fuel — prod, projet `prj_qB0D9JbcoFXeGCx1PuA1gydCfPk9` ; page de validation.  vérifié 2026-09-09. |
-| `leopardo-edu-prod.vercel.app` | `live` | Verticale Edu — prod, projet `prj_unI8uJqhyGoHXVL8zkXvu4DiY1cS` ; page de validation.  vérifié 2026-09-09. |
-| `leopardo-delivery-prod.vercel.app` | `live` | Verticale Delivery — prod, projet `prj_nkmn7sTTn0wtoZ2FS7uY1LaszLyw` ; page de validation.  vérifié 2026-09-09. |
+| `leopardo-resto.vercel.app` | `indisponible` | Verticale Restaurant — dev, projet `prj_i8rEi8fCwkkC4TEfAjIXue0fTNKP` ; page de validation, vraie app #6920.  vérifié 2026-09-09. |
+| `leopardo-travel.vercel.app` | `indisponible` | Verticale Travel — dev, projet `prj_9zeAXtwVQXgLoVcEurVzJnuVFQZr` (framework nextjs, rootDirectory `front/travel-web`) ; **vraie app `front/travel-web`** (#7738/#7740), backend `gestionemployerbackend.onrender.com` via proxy same-origin. Lien git indisponible (Login Connection GitHub absente du compte africanovatech) → déploiement via Vercel CLI.  vérifié 2026-09-19. |
+| `leopardo-fuel.vercel.app` | `indisponible` | Verticale Fuel — dev, projet `prj_Tbnb0Grlsdqw3Ce3vkxIrmiKfl4u` ; page de validation.  vérifié 2026-09-09. |
+| `leopardo-edu.vercel.app` | `indisponible` | Verticale Edu — dev, projet `prj_fKKFiaiSAMhymCo5BvHW0wD75mb3` ; page de validation.  vérifié 2026-09-09. |
+| `leopardo-delivery.vercel.app` | `indisponible` | Verticale Delivery — dev, projet `prj_SUTHkL4joPdi5REZc5chw7ugX86i` ; page de validation.  vérifié 2026-09-09. |
+| `leopardo-resto-prod.vercel.app` | `indisponible` | Verticale Restaurant — prod, projet `prj_YMFmR1mJlS1ZjzBQ7Dx8GAzRdgx3` ; page de validation.  vérifié 2026-09-09. |
+| `leopardo-travel-prod.vercel.app` | `indisponible` | Verticale Travel — prod, projet `prj_1Y1rr2syuPjMFZWh9EWEK5UOnZOJ` (framework nextjs, rootDirectory `front/travel-web`, lié au repo GitHub `kitokoh/leopardo-hr`, branche de production `main`) ; **vraie app `front/travel-web`** (#7738/#7740), backend `leopardo-prod.onrender.com` via proxy same-origin.  vérifié 2026-09-19. |
+| `leopardo-fuel-prod.vercel.app` | `indisponible` | Verticale Fuel — prod, projet `prj_qB0D9JbcoFXeGCx1PuA1gydCfPk9` ; page de validation.  vérifié 2026-09-09. |
+| `leopardo-edu-prod.vercel.app` | `indisponible` | Verticale Edu — prod, projet `prj_unI8uJqhyGoHXVL8zkXvu4DiY1cS` ; page de validation.  vérifié 2026-09-09. |
+| `leopardo-delivery-prod.vercel.app` | `indisponible` | Verticale Delivery — prod, projet `prj_nkmn7sTTn0wtoZ2FS7uY1LaszLyw` ; page de validation.  vérifié 2026-09-09. |
 
 CORS/SANCTUM_STATEFUL_DOMAINS côté API et liens du hub central : à raccorder
 via ce registre (pas de hardcode) quand une vraie application verticale utilise
