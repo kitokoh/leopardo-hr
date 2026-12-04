@@ -132,11 +132,7 @@ export default function FuelReportsPage() {
     <ModulePageShell
       icon={BarChart3}
       title={t(locale, 'fuel.reports.title', 'Rapports')}
-      description={t(
-        locale,
-        'fuel.reports.subtitle',
-        "Chiffre du jour, performance par shift, anomalies de compteurs et comparaison entre stations.",
-      )}
+      description={t(locale, 'fuel.reports.subtitle', 'Chiffre du jour, performance par shift, anomalies de compteurs et comparaison entre stations.')}
     >
       <ErrorBanner message={error} />
 

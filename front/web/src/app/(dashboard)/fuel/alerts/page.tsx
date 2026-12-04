@@ -168,11 +168,7 @@ export default function FuelAlertsPage() {
     <ModulePageShell
       icon={BellRing}
       title={t(locale, 'fuel.alerts.title', 'Alertes')}
-      description={t(
-        locale,
-        'fuel.alerts.subtitle',
-        'Cuves basses, écarts de caisse et anomalies compteurs remontés par le serveur.',
-      )}
+      description={t(locale, 'fuel.alerts.subtitle', 'Cuves basses, écarts de caisse et anomalies compteurs remontés par le serveur.')}
     >
       <ErrorBanner message={error} />
 
@@ -290,11 +286,7 @@ export default function FuelAlertsPage() {
 
       <Section
         title={t(locale, 'fuel.alerts.preferencesTitle', 'Préférences de notification')}
-        description={t(
-          locale,
-          'fuel.alerts.preferencesSubtitle',
-          'Canaux sur lesquels le serveur vous notifie pour cette station.',
-        )}
+        description={t(locale, 'fuel.alerts.preferencesSubtitle', 'Canaux sur lesquels le serveur vous notifie pour cette station.')}
         testId="alert-preferences"
       >
         {preferences.length === 0 ? (

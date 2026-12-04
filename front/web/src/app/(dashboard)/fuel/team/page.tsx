@@ -324,11 +324,7 @@ export default function FuelTeamPage() {
       {/* FUEL-MGR-05 (#10172) — présence réelle sur le shift sélectionné. */}
       <Section
         title={t(locale, 'fuel.team.presenceTitle', 'Présence sur le shift')}
-        description={t(
-          locale,
-          'fuel.team.presenceSubtitle',
-          'Qui est réellement en poste, d’après les pointages Attendance.',
-        )}
+        description={t(locale, 'fuel.team.presenceSubtitle', 'Qui est réellement en poste, d’après les pointages Attendance.')}
         testId="team-presence"
       >
         {selectedShift === '' ? (

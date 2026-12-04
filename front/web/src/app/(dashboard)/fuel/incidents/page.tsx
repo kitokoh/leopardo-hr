@@ -317,11 +317,7 @@ export default function FuelIncidentsPage() {
     <ModulePageShell
       icon={AlertTriangle}
       title={t(locale, 'fuel.incidents.title', 'Incidents & maintenance')}
-      description={t(
-        locale,
-        'fuel.incidents.subtitle',
-        'Signalez, assignez et clôturez les incidents ; planifiez la maintenance des équipements.',
-      )}
+      description={t(locale, 'fuel.incidents.subtitle', 'Signalez, assignez et clôturez les incidents ; planifiez la maintenance des équipements.')}
     >
       <ErrorBanner message={error} />
 
@@ -673,11 +669,7 @@ export default function FuelIncidentsPage() {
 
       <p className="flex items-center gap-2 text-xs text-slate-400">
         <Wrench className="h-3.5 w-3.5" aria-hidden="true" />
-        {t(
-          locale,
-          'fuel.incidents.workflowHint',
-          'Le cycle de vie suit le graphe du domaine : signalé → assigné → en cours → résolu → clôturé.',
-        )}
+        {t(locale, 'fuel.incidents.workflowHint', 'Le cycle de vie suit le graphe du domaine : signalé → assigné → en cours → résolu → clôturé.')}
       </p>
     </ModulePageShell>
   );
