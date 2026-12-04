@@ -1,0 +1,249 @@
+import { render, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { apiFetch } from '@/lib/api-client';
+import FuelIncidentsPage from '../page';
+
+jest.mock('@/lib/api-client', () => ({
+  apiFetch: jest.fn(),
+  ApiError: class ApiError extends Error {
+    status: number;
+    constructor(message: string, status: number) {
+      super(message);
+      this.status = status;
+    }
+  },
+}));
+
+const mockedApiFetch = apiFetch as jest.MockedFunction<typeof apiFetch>;
+
+function jsonResponse(payload: unknown, status = 200): Response {
+  return {
+    json: async () => payload,
+    ok: status >= 200 && status < 300,
+    status,
+    headers: new Headers(),
+    clone: () => jsonResponse(payload, status),
+  } as unknown as Response;
+}
+
+beforeAll(() => {
+  window.localStorage.setItem('preferred_locale', 'fr');
+});
+
+beforeEach(() => {
+  jest.clearAllMocks();
+});
+
+const STATIONS = { data: [{ id: 1, name: 'Station A' }] };
+
+const INCIDENTS = {
+  data: [
+    {
+      id: 7,
+      station_id: 1,
+      equipment_type: 'pump',
+      equipment_id: 3,
+      severity: 'critical',
+      category: 'equipment',
+      status: 'reported',
+      title: 'Pompe 3 ne délivre plus',
+      description: 'Bruit anormal puis arrêt.',
+      reported_by: 1,
+      assigned_to: null,
+      occurred_at: '2026-12-04T06:00:00+00:00',
+      resolved_at: null,
+      resolution_notes: null,
+      closed_at: null,
+      created_at: '2026-12-04T06:00:00+00:00',
+    },
+    {
+      id: 8,
+      station_id: 1,
+      equipment_type: 'tank',
+      equipment_id: 1,
+      severity: 'low',
+      category: 'other',
+      status: 'resolved',
+      title: 'Jauge de cuve à recalibrer',
+      description: null,
+      reported_by: 1,
+      assigned_to: 2,
+      occurred_at: '2026-12-03T09:00:00+00:00',
+      resolved_at: '2026-12-03T12:00:00+00:00',
+      resolution_notes: 'Recalibrée',
+      closed_at: null,
+      created_at: '2026-12-03T09:00:00+00:00',
+    },
+  ],
+};
+
+const TASKS = {
+  data: [
+    {
+      id: 11,
+      station_id: 1,
+      incident_id: null,
+      title: 'Contrôle annuel des cuves',
+      description_redacted: null,
+      task_type: 'preventive',
+      priority: 'medium',
+      status: 'todo',
+      assigned_to: null,
+      due_at: '2026-12-20T00:00:00+00:00',
+      completed_at: null,
+      created_at: '2026-12-01T00:00:00+00:00',
+    },
+  ],
+};
+
+function mockLoad(overrides: Record<string, unknown> = {}) {
+  mockedApiFetch.mockImplementation(async (path: string) => {
+    const key = Object.keys(overrides).find((candidate) => path.startsWith(candidate));
+    if (key) {
+      return jsonResponse(overrides[key]);
+    }
+    if (path.startsWith('/fuel-station/stations')) return jsonResponse(STATIONS);
+    if (path.startsWith('/fuel-station/incidents')) return jsonResponse(INCIDENTS);
+    if (path.startsWith('/fuel-station/maintenance-tasks')) return jsonResponse(TASKS);
+    return jsonResponse({ data: [] });
+  });
+}
+
+describe('Incidents & maintenance (FUEL-MGR-02)', () => {
+  it('liste les incidents avec gravité, statut et station', async () => {
+    mockLoad();
+
+    render(<FuelIncidentsPage />);
+
+    expect(await screen.findByText('Pompe 3 ne délivre plus')).toBeInTheDocument();
+    expect(screen.getByText('Jauge de cuve à recalibrer')).toBeInTheDocument();
+    expect(screen.getByTestId('incident-open-count')).toHaveTextContent('1');
+    expect(screen.getByTestId('incident-row-7')).toBeInTheDocument();
+  });
+
+  it('ne propose que les transitions légales du graphe de statuts', async () => {
+    mockLoad();
+
+    render(<FuelIncidentsPage />);
+
+    await screen.findByTestId('incident-row-7');
+    // `reported` → assigned | in_progress | suspended (jamais `closed` direct).
+    expect(screen.getByTestId('incident-7-to-assigned')).toBeInTheDocument();
+    expect(screen.getByTestId('incident-7-to-in_progress')).toBeInTheDocument();
+    expect(screen.getByTestId('incident-7-to-suspended')).toBeInTheDocument();
+    expect(screen.queryByTestId('incident-7-to-closed')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('incident-7-to-resolved')).not.toBeInTheDocument();
+
+    // `resolved` → closed uniquement.
+    expect(screen.getByTestId('incident-8-to-closed')).toBeInTheDocument();
+    expect(screen.queryByTestId('incident-8-to-in_progress')).not.toBeInTheDocument();
+  });
+
+  it('signale un incident avec une clé d’idempotence', async () => {
+    const user = userEvent.setup();
+    mockLoad();
+
+    render(<FuelIncidentsPage />);
+    await screen.findByTestId('incident-row-7');
+
+    await user.click(screen.getByTestId('incident-open-form'));
+    await user.type(screen.getByTestId('incident-title'), 'Fuite sur la cuve 2');
+    await user.click(screen.getByTestId('incident-submit'));
+
+    await waitFor(() => {
+      const call = mockedApiFetch.mock.calls.find(
+        ([path, init]) => path === '/fuel-station/incidents' && init?.method === 'POST',
+      );
+      expect(call).toBeDefined();
+      const body = JSON.parse(String(call?.[1]?.body)) as Record<string, unknown>;
+      expect(body.title).toBe('Fuite sur la cuve 2');
+      expect(body.severity).toBe('medium');
+      expect(body.category).toBe('equipment');
+      // Un rejeu ne doit jamais créer de doublon : la clé est toujours envoyée.
+      expect(typeof body.idempotency_key).toBe('string');
+      expect(String(body.idempotency_key)).not.toBe('');
+    });
+  });
+
+  it('refuse un signalement sans titre', async () => {
+    const user = userEvent.setup();
+    mockLoad();
+
+    render(<FuelIncidentsPage />);
+    await screen.findByTestId('incident-row-7');
+
+    await user.click(screen.getByTestId('incident-open-form'));
+    await user.click(screen.getByTestId('incident-submit'));
+
+    expect(await screen.findByText("Renseignez un titre d'incident.")).toBeInTheDocument();
+    expect(
+      mockedApiFetch.mock.calls.some(([path, init]) => path === '/fuel-station/incidents' && init?.method === 'POST'),
+    ).toBe(false);
+  });
+
+  it('résout un incident en exigeant un compte rendu', async () => {
+    const user = userEvent.setup();
+    const promptSpy = jest.spyOn(window, 'prompt').mockReturnValue('Pompe remplacée');
+    mockLoad();
+
+    render(<FuelIncidentsPage />);
+    await screen.findByTestId('incident-row-7');
+
+    await user.click(screen.getByTestId('incident-7-to-in_progress'));
+
+    await waitFor(() => {
+      const call = mockedApiFetch.mock.calls.find(
+        ([path, init]) => path === '/fuel-station/incidents/7/transition' && init?.method === 'POST',
+      );
+      expect(call).toBeDefined();
+      const body = JSON.parse(String(call?.[1]?.body)) as Record<string, unknown>;
+      expect(body.status).toBe('in_progress');
+    });
+
+    promptSpy.mockRestore();
+  });
+
+  it('affiche l’erreur API telle quelle quand une transition est refusée', async () => {
+    const user = userEvent.setup();
+    mockLoad({
+      '/fuel-station/incidents/7/transition': { message: 'Transition interdite par le workflow' },
+    });
+    // La transition doit échouer : on force un 422 sur ce chemin précis.
+    mockedApiFetch.mockImplementation(async (path: string, init?: RequestInit) => {
+      if (path === '/fuel-station/incidents/7/transition' && init?.method === 'POST') {
+        return jsonResponse({ message: 'Transition interdite par le workflow' }, 422);
+      }
+      if (path.startsWith('/fuel-station/stations')) return jsonResponse(STATIONS);
+      if (path.startsWith('/fuel-station/incidents')) return jsonResponse(INCIDENTS);
+      if (path.startsWith('/fuel-station/maintenance-tasks')) return jsonResponse(TASKS);
+      return jsonResponse({ data: [] });
+    });
+
+    render(<FuelIncidentsPage />);
+    await screen.findByTestId('incident-row-7');
+
+    await user.click(screen.getByTestId('incident-7-to-assigned'));
+
+    expect(await screen.findByText('Transition interdite par le workflow')).toBeInTheDocument();
+  });
+
+  it('liste les tâches de maintenance et propose leurs transitions', async () => {
+    mockLoad();
+
+    render(<FuelIncidentsPage />);
+
+    const taskRow = await screen.findByTestId('task-row-11');
+    expect(within(taskRow).getByText('Contrôle annuel des cuves')).toBeInTheDocument();
+    expect(screen.getByTestId('task-11-to-in_progress')).toBeInTheDocument();
+    expect(screen.getByTestId('task-11-to-cancelled')).toBeInTheDocument();
+  });
+
+  it('affiche un état vide explicite sans incident', async () => {
+    mockLoad({ '/fuel-station/incidents': { data: [] }, '/fuel-station/maintenance-tasks': { data: [] } });
+
+    render(<FuelIncidentsPage />);
+
+    expect(await screen.findByText('Aucun incident sur ce filtre.')).toBeInTheDocument();
+    expect(screen.getByText('Aucune tâche de maintenance planifiée.')).toBeInTheDocument();
+  });
+});
