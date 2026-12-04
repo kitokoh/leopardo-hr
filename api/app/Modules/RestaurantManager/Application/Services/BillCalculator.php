@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\RestaurantManager\Application\Services;
 
 use App\Modules\RestaurantManager\Domain\Enums\OrderItemStatus;
+use App\Modules\RestaurantManager\Domain\Enums\OrderType;
 use App\Modules\RestaurantManager\Domain\Enums\PromotionDiscountType;
 use App\Modules\RestaurantManager\Domain\Models\RestaurantOrder;
 use App\Modules\RestaurantManager\Domain\Models\RestaurantPromotion;
@@ -18,16 +19,17 @@ use App\Modules\RestaurantManager\Domain\Models\RestaurantPromotion;
  *
  * - sous-total = Σ lignes actives (line_total_minor, arrondi à l'ajout) ;
  * - taxe = Σ tax_minor des lignes (taux appliqué à l'ajout, rate_bps) ;
+ * - frais de livraison = montant figé sur la commande (#10219), 0 hors livraison ;
  * - remise = promotion validée serveur (bornée ≤ sous-total, fenêtre de
  *   validité, minimum de commande, plafond d'utilisations) ;
- * - total = sous-total + taxe − remise, jamais négatif.
+ * - total = sous-total + taxe + frais de livraison − remise, jamais négatif.
  *
  * Ce service est la source de vérité unique des totaux de la verticale.
  */
 final class BillCalculator
 {
     /**
-     * @return array{subtotal_minor: int, tax_minor: int, discount_minor: int, total_minor: int, currency: string}
+     * @return array{subtotal_minor: int, tax_minor: int, delivery_fee_minor: int, discount_minor: int, total_minor: int, currency: string}
      */
     public function calculate(RestaurantOrder $order, int $discountMinor = 0): array
     {
@@ -42,14 +44,22 @@ final class BillCalculator
             $tax += (int) ($item->tax_minor ?? 0);
         }
 
+        // #10219 — frais de livraison figés sur la commande. Une commande à
+        // emporter ou sur place ne porte jamais de frais, même si la colonne
+        // a été renseignée par erreur.
+        $deliveryFee = $order->order_type === OrderType::DELIVERY
+            ? max(0, (int) ($order->delivery_fee_minor ?? 0))
+            : 0;
+
         // La remise ne peut jamais dépasser le sous-total (promos bornées).
         $discount = max(0, min($discountMinor, $subtotal));
 
-        $total = max(0, $subtotal + $tax - $discount);
+        $total = max(0, $subtotal + $tax + $deliveryFee - $discount);
 
         return [
             'subtotal_minor' => $subtotal,
             'tax_minor' => $tax,
+            'delivery_fee_minor' => $deliveryFee,
             'discount_minor' => $discount,
             'total_minor' => $total,
             'currency' => $order->currency,
@@ -64,7 +74,7 @@ final class BillCalculator
      * par l'appelant (contrôleur) dans la transaction de persistance des
      * totaux.
      *
-     * @return array{subtotal_minor: int, tax_minor: int, discount_minor: int, total_minor: int, currency: string, promotion: RestaurantPromotion|null}
+     * @return array{subtotal_minor: int, tax_minor: int, delivery_fee_minor: int, discount_minor: int, total_minor: int, currency: string, promotion: RestaurantPromotion|null}
      */
     public function calculateWithPromotion(RestaurantOrder $order, ?string $promotionCode): array
     {

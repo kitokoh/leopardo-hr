@@ -233,6 +233,10 @@ class RestaurantPublicDirectoryQueryService
             ->where(function ($query) use ($branch): void {
                 $query->where('branch_id', $branch->id)->orWhereNull('branch_id');
             })
+            // #10217 — les allergènes sont chargés avec le menu : sans eager
+            // loading, chaque produit déclencherait une requête (N+1) sur une
+            // carte de 60 à 120 produits.
+            ->with('allergens')
             ->orderBy('name')
             ->get()
             ->groupBy('category_id');
@@ -263,6 +267,17 @@ class RestaurantPublicDirectoryQueryService
                             'price_minor' => (int) $product->price_minor,
                             'currency' => $product->currency,
                             'image_asset_id' => $product->image_asset_id,
+                            // #10217 — codes du référentiel figé uniquement, avec
+                            // leur présence. Un produit sans allergène déclaré
+                            // renvoie `[]`, jamais `null` : le client n'a pas à
+                            // distinguer « pas d'allergène » de « pas de donnée ».
+                            'allergens' => $product->allergens
+                                ->map(fn ($allergen): array => [
+                                    'code' => (string) $allergen->allergen_code,
+                                    'presence' => (string) $allergen->presence,
+                                ])
+                                ->values()
+                                ->all(),
                         ])
                         ->values()
                         ->all(),

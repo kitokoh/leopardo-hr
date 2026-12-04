@@ -157,6 +157,11 @@ Route::middleware(['throttle:api', 'auth:sanctum', 'token.refresh', 'tenant', 't
         // ── Publication en ligne d'un produit (RESTO-901/#7746) ────────────
         Route::patch('/products/{restaurantProduct}/publication', [RestaurantProductPublicationController::class, 'update']);
 
+        // ── Allergènes d'un produit (#10217) ────────────────────────────────
+        // Remplacement intégral et idempotent ; codes du référentiel figé
+        // uniquement (un code inconnu est refusé en 422).
+        Route::put('/products/{restaurantProduct}/allergens', [RestaurantProductAllergenController::class, 'update']);
+
         // Référentiel — matières & fiscalité (RESTO-303/#6184).
         Route::get('/ingredients', [RestaurantIngredientController::class, 'index']);
         Route::post('/ingredients', [RestaurantIngredientController::class, 'store']);
