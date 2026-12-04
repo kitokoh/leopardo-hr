@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Security;
 
 use App\Core\Auth\Domain\Models\AuditLog;
+use App\Core\Tenant\Domain\Models\Company;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Tests\RefreshTenantDatabase;
@@ -30,6 +31,21 @@ use Tests\TestCase;
 class AuditLogImmutabilityTest extends TestCase
 {
     use RefreshTenantDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        // `AuditLog::record()` resout `company_id` via `currentCompany()`
+        // quand aucun acteur n'est fourni : sans ce binding, le conteneur
+        // leve `BindingResolutionException` (Target class [current_company]
+        // does not exist). On lie donc une entreprise, comme le fait
+        // `AccountingAuditRetentionTest` pour le meme modele.
+        /** @var Company $company */
+        $company = Company::factory()->create();
+
+        app()->instance('current_company', $company);
+    }
 
     private function insertLog(string $action = 'test.immutability'): int
     {

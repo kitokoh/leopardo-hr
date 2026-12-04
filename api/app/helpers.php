@@ -117,8 +117,8 @@ if (! function_exists('createIndexIfNotExists')) {
      * classique ; en production on conserve `CONCURRENTLY` pour ne pas verrouiller
      * la table pendant la construction de l'index.
      *
-     * @param  string  $name     Nom de l'index (identifiant SQL, non échappé)
-     * @param  string  $table    Table cible (identifiant SQL, non échappé)
+     * @param  string  $name  Nom de l'index (identifiant SQL, non échappé)
+     * @param  string  $table  Table cible (identifiant SQL, non échappé)
      * @param  string  $columns  Définition des colonnes, ex. "(company_id, status)"
      */
     function createIndexIfNotExists(string $name, string $table, string $columns): void
@@ -172,9 +172,14 @@ if (! function_exists('auditLogRetentionOverride')) {
      *
      *   auditLogRetentionOverride(fn () => $query->delete());
      *
-     * Le drapeau est pose via `set_config(..., true)` = **portee transaction** :
-     * il disparait au COMMIT/ROLLBACK et ne fuit pas vers la requete suivante
-     * d'une connexion reutilisee (PHP-FPM partage ses connexions).
+     * Le drapeau est pose via `set_config(..., false)` = **portee session**,
+     * puis TOUJOURS restaure a `off` dans le `finally`. La portee transaction
+     * (`true`) a ete ecartee apres verification sur PostgreSQL 15 : hors
+     * transaction explicite, `set_config(..., true)` est annule a la fin de
+     * l'instruction courante, donc le `DELETE` du callback ne voyait jamais le
+     * drapeau et le trigger refusait la purge. `withinTenant()` n'ouvre pas de
+     * transaction : la portee session + restauration explicite est la seule
+     * forme qui fonctionne dans les deux cas (avec et sans transaction).
      *
      * Pourquoi un drapeau et pas un GRANT : un GRANT serait permanent et
      * vaudrait pour toute l'application. Le drapeau ne vaut que pour l'appel
@@ -194,15 +199,15 @@ if (! function_exists('auditLogRetentionOverride')) {
             return $callback();
         }
 
-        $connection->statement("SELECT set_config('app.audit_purge', 'on', true)");
+        $connection->statement("SELECT set_config('app.audit_purge', 'on', false)");
 
         try {
             return $callback();
         } finally {
-            // Restaure explicitement, meme si la portee transaction suffirait
-            // souvent : un appel hors transaction laisserait sinon le drapeau
-            // actif pour la suite de la connexion.
-            $connection->statement("SELECT set_config('app.audit_purge', 'off', true)");
+            // Restauration explicite OBLIGATOIRE : la portee session survit a
+            // l'appel, et PHP-FPM reutilise ses connexions — sans ce `off`, le
+            // drapeau resterait actif pour la requete suivante du meme worker.
+            $connection->statement("SELECT set_config('app.audit_purge', 'off', false)");
         }
     }
 }
