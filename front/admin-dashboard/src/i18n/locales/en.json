@@ -7063,7 +7063,9 @@
       "presence_late": "Late",
       "presence_absent": "Absent",
       "presence_incomplete": "Incomplete clock-in",
-      "presenceSelectShift": "Choose a shift to see who is on duty."
+      "presenceSelectShift": "Choose a shift to see who is on duty.",
+      "presence_leave": "On leave",
+      "presence_holiday": "Holiday"
     },
     "stock": {
       "title": "Stock & fuel",

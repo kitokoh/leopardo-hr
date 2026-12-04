@@ -7063,7 +7063,9 @@
       "presence_late": "Geç",
       "presence_absent": "Yok",
       "presence_incomplete": "Eksik giriş",
-      "presenceSelectShift": "Kimin görevde olduğunu görmek için bir vardiya seçin."
+      "presenceSelectShift": "Kimin görevde olduğunu görmek için bir vardiya seçin.",
+      "presence_leave": "İzinde",
+      "presence_holiday": "Tatil"
     },
     "stock": {
       "title": "Stok ve yakıt",

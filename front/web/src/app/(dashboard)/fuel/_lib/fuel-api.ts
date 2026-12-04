@@ -124,12 +124,26 @@ export function formatDateTime(value: string | null | undefined): string {
   });
 }
 
-/** Formate une heure `HH:MM:SS` renvoyée par l'API en `HH:MM`. */
+/**
+ * Formate une heure renvoyée par l'API en `HH:MM`.
+ *
+ * `attendance_logs.check_in` peut être un `HH:MM:SS` **ou** un horodatage
+ * complet selon la source de pointage : on ne tranche pas par `slice(0, 5)`,
+ * qui rendrait « 2026- » sur un datetime.
+ */
 export function formatTime(value: string | null | undefined): string {
   if (!value) {
     return '—';
   }
-  return value.slice(0, 5);
+  const timeOnly = /^(\d{2}):(\d{2})/.exec(value);
+  if (timeOnly && !value.includes('T') && !value.includes('-')) {
+    return `${timeOnly[1]}:${timeOnly[2]}`;
+  }
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) {
+    return timeOnly ? `${timeOnly[1]}:${timeOnly[2]}` : '—';
+  }
+  return date.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
 }
 
 /* ------------------------------------------------------------------------- */

@@ -7063,7 +7063,9 @@
       "presence_late": "En retard",
       "presence_absent": "Absent",
       "presence_incomplete": "Pointage incomplet",
-      "presenceSelectShift": "Choisissez un shift pour voir qui est en poste."
+      "presenceSelectShift": "Choisissez un shift pour voir qui est en poste.",
+      "presence_leave": "En congé",
+      "presence_holiday": "Férié"
     },
     "stock": {
       "title": "Stock & carburants",

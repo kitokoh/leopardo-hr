@@ -47,6 +47,9 @@ function presenceTone(status: string): BadgeTone {
       return 'warning';
     case 'absent':
       return 'danger';
+    case 'leave':
+    case 'holiday':
+      return 'info';
     default:
       return 'neutral';
   }

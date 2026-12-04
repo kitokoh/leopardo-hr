@@ -6428,7 +6428,9 @@
       "presence_late": "متأخر",
       "presence_absent": "غائب",
       "presence_incomplete": "تسجيل ناقص",
-      "presenceSelectShift": "اختر وردية لمعرفة من هو في الخدمة."
+      "presenceSelectShift": "اختر وردية لمعرفة من هو في الخدمة.",
+      "presence_leave": "في إجازة",
+      "presence_holiday": "عطلة"
     },
     "stock": {
       "title": "المخزون والوقود",
