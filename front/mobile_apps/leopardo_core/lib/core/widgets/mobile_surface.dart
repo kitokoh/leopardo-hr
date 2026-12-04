@@ -404,18 +404,14 @@ class MobileErrorPanel extends StatelessWidget {
           ),
           if (onRetry != null) ...[
             const SizedBox(height: AppSpacing.lg),
-            Semantics(
-              button: true,
-              label: 'Réessayer',
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(
-                  minHeight: AppTouchTarget.min,
-                ),
-                child: OutlinedButton.icon(
-                  onPressed: onRetry,
-                  icon: const Icon(Icons.refresh_rounded),
-                  label: const Text('Reessayer'),
-                ),
+            ConstrainedBox(
+              constraints: const BoxConstraints(
+                minHeight: AppTouchTarget.min,
+              ),
+              child: OutlinedButton.icon(
+                onPressed: onRetry,
+                icon: const Icon(Icons.refresh_rounded),
+                label: const Text('Reessayer'),
               ),
             ),
           ],
