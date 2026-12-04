@@ -42,6 +42,7 @@ class ProvisionGuidedTrial
      * @param  string|null  $locale  Langue d'interface choisie par l'utilisateur (fr|en|ar|tr)
      * @param  string|null  $marketType  BOS-O-01 — marché déclaré (international | domestic)
      * @param  string|null  $tradeProfile  BOS-O-01 — profil dans ce marché
+     * @param  string|null  $audience  #10204 — audience commerciale (b2c | b2b)
      * @return array<string, mixed>
      */
     public function execute(
@@ -54,6 +55,7 @@ class ProvisionGuidedTrial
         ?string $locale = null,
         ?string $marketType = null,
         ?string $tradeProfile = null,
+        ?string $audience = null,
     ): array {
         // BC-25 (#6693) : les solutions demandées doivent exister au catalogue
         // (fail-closed) AVANT tout provisioning — jamais de tenant partiel.
@@ -124,6 +126,11 @@ class ProvisionGuidedTrial
         $companyType = $companyType === Company::TYPE_SOLO ? Company::TYPE_SOLO : Company::TYPE_COMPANY;
         $moduleSelection = $this->toolSelection->resolve($modules, $companyType);
 
+        // #10204 — audience commerciale (B2C/B2B) : normalisée fail-closed
+        // (valeur inconnue → défaut `b2c`). Toujours écrite : c'est un
+        // attribut de segmentation, jamais un verrou.
+        $audience = Company::normalizeAudience($audience);
+
         $countryDefaults = CountryDefaults::find($country);
         if ($countryDefaults === null) {
             throw new \InvalidArgumentException('Le pays du tenant est obligatoire et doit être supporté ('.implode(', ', array_column(CountryDefaults::all(), 'country')).').');
@@ -135,7 +142,7 @@ class ProvisionGuidedTrial
         // pays francophone => espace en français). Le choix explicite prime.
         $language = $this->resolveLanguage($locale, $countryDefaults);
 
-        return DB::transaction(function () use ($email, $companyName, $slug, $countryDefaults, $solutions, $companyType, $moduleSelection, $language, $marketType, $tradeProfile): array {
+        return DB::transaction(function () use ($email, $companyName, $slug, $countryDefaults, $solutions, $companyType, $moduleSelection, $language, $marketType, $tradeProfile, $audience): array {
             $company = Company::query()->create([
                 'name' => $companyName,
                 'slug' => $slug,
@@ -168,6 +175,9 @@ class ProvisionGuidedTrial
                         'company_type' => $companyType,
                         'vertical' => $solutions[0] ?? null,
                         'modules' => $moduleSelection,
+                        // #10204 — audience commerciale (B2C/B2B) : lue par
+                        // l'entretien de préparation pour adapter ses questions.
+                        'audience' => $audience,
                     ],
                     static fn (mixed $value): bool => $value !== null,
                 ),

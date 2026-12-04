@@ -1653,7 +1653,13 @@
     "otpResent": "Yeni bir kod gönderildi. Spam klasörünüzü kontrol etmeyi unutmayın.",
     "otpResendError": "Kod yeniden gönderilemedi. Birazdan tekrar deneyin veya destek ekibiyle iletişime geçin.",
     "preparingLonger": "Bu her zamankinden biraz daha uzun sürüyor — alanınız yolda. Sayfayı yenilemenize gerek yok.",
-    "supportCta": "Destek ekibiyle iletişime geçin"
+    "supportCta": "Destek ekibiyle iletişime geçin",
+    "audienceTitle": "Kime satış yapıyorsunuz?",
+    "audienceSubtitle": "Çalışma alanınızı ve araçlarınızı işinize göre uyarlıyoruz. Dilediğiniz zaman değiştirebilirsiniz.",
+    "audienceB2cTitle": "Bireyler (B2C)",
+    "audienceB2cDesc": "Müşterilerime, hastalarıma veya öğrencilerime satış yapıyorum.",
+    "audienceB2bTitle": "Şirketler (B2B)",
+    "audienceB2bDesc": "Şirketlere, toptancılara veya bayilere satış yapıyorum."
   },
   "companies": {
     "toast": {

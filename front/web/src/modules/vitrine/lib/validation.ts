@@ -83,6 +83,10 @@ export function signupFormSchema(locale: AppLocale) {
     // est obligatoire) ; le schéma reste permissif pour ne pas casser le
     // formulaire rapide du hero, qui ne collecte qu'un email.
     company_type: z.enum(['company', 'solo']).optional(),
+    // #10204 — Audience commerciale (B2C/B2B) déclarée au premier écran du
+    // tunnel. Optionnelle : sans réponse, le backend applique le défaut `b2c`
+    // (comportement historique). L'allowlist est revalidée côté API.
+    audience: z.enum(['b2c', 'b2b']).optional(),
     // #7238 — offre choisie à l'inscription (le compte est créé POUR cette offre).
     plan: z.enum(['free', 'pilot', 'operations', 'enterprise']).optional(),
     // #7235 — Outils horizontaux choisis (allowlist revalidée côté API).

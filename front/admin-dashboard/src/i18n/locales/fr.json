@@ -1653,7 +1653,13 @@
     "otpResent": "Nouveau code envoyé. Pensez à vérifier vos spams.",
     "otpResendError": "Le renvoi n'a pas abouti. Réessayez dans un instant ou contactez le support.",
     "preparingLonger": "C'est un peu plus long que d'habitude — votre espace arrive. Inutile de recharger la page.",
-    "supportCta": "Contacter le support"
+    "supportCta": "Contacter le support",
+    "audienceTitle": "À qui vendez-vous ?",
+    "audienceSubtitle": "Nous adaptons votre espace et vos outils à votre activité. Modifiable à tout moment.",
+    "audienceB2cTitle": "Particuliers (B2C)",
+    "audienceB2cDesc": "Je vends à mes clients, patients ou élèves.",
+    "audienceB2bTitle": "Entreprises (B2B)",
+    "audienceB2bDesc": "Je vends à des sociétés, grossistes ou revendeurs."
   },
   "companies": {
     "toast": {

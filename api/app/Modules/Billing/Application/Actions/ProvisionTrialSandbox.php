@@ -126,6 +126,8 @@ final class ProvisionTrialSandbox
             // sessionStorage du navigateur.
             $validated['market_type'] ?? null,
             $validated['trade_profile'] ?? null,
+            // #10204 — audience commerciale (B2C/B2B) déclarée à l'inscription.
+            $validated['audience'] ?? null,
         );
 
         return $this->payload($email, 'guided_trial', $provisioningToken);
