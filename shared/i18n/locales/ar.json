@@ -6499,7 +6499,12 @@
       "loading": "جارٍ التحميل…",
       "edit": "تعديل",
       "remove": "حذف",
-      "close": "إغلاق"
+      "close": "إغلاق",
+      "paginationPrevious": "السابق",
+      "paginationNext": "التالي",
+      "paginationPage": "صفحة",
+      "paginationOf": "من",
+      "paginationTotal": "الإجمالي"
     },
     "stations": {
       "title": "المحطات",
@@ -6711,7 +6716,15 @@
       "taskStatus_cancelled": "ملغاة",
       "taskAction_in_progress": "بدء",
       "taskAction_done": "إنجاز",
-      "taskAction_cancelled": "إلغاء"
+      "taskAction_cancelled": "إلغاء",
+      "assignedToLabel": "مُسند إلى",
+      "assign": "إسناد",
+      "assignTitle": "إسناد الحادث",
+      "assignRequired": "اختر موظفًا.",
+      "assignFailed": "فشل الإسناد.",
+      "noEmployees": "لا يوجد موظف متاح في الدليل.",
+      "unassigned": "غير مُسند",
+      "assignHint": "اختر الموظف الذي سيتولى هذا الحادث."
     },
     "alerts": {
       "title": "التنبيهات",
@@ -6728,7 +6741,7 @@
       "resolve": "حل",
       "transitionFailed": "فشل الإجراء على التنبيه.",
       "preferencesTitle": "تفضيلات الإشعارات",
-      "preferencesSubtitle": "القنوات التي يخطرك الخادم عبرها لهذه المحطة.",
+      "preferencesSubtitle": "القنوات التي يرسل عبرها الخادم الإشعارات لهذه المحطة.",
       "preferencesEmpty": "لا توجد تفضيلات مسجلة.",
       "status_open": "مفتوح",
       "status_acknowledged": "مؤكد",
@@ -6740,7 +6753,20 @@
       "channel": "القناة",
       "enabled": "مفعّل",
       "enabledYes": "نعم",
-      "enabledNo": "لا"
+      "enabledNo": "لا",
+      "preferencesSave": "حفظ التفضيلات",
+      "preferencesSaved": "تم حفظ التفضيلات.",
+      "preferencesSaveFailed": "فشل حفظ التفضيلات.",
+      "preferencesEditHint": "حدّد القنوات التي تريد أن تصلك الإشعارات عبرها.",
+      "preferencesReadOnly": "لا تملك صلاحية تعديل هذه التفضيلات.",
+      "channel_in_app": "داخل التطبيق",
+      "channel_email": "البريد الإلكتروني",
+      "channel_push": "إشعار فوري",
+      "eventType_reading_anomaly": "خلل في القراءة",
+      "eventType_stock_variance": "فرق في المخزون",
+      "eventType_missing_close": "إغلاق مفقود",
+      "eventType_maintenance_due": "صيانة مستحقة",
+      "eventType_incident": "حادث"
     },
     "reports": {
       "title": "التقارير",

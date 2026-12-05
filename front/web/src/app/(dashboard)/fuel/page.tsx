@@ -42,6 +42,7 @@ import {
   formatAmount,
   formatQuantity,
   readCollection,
+  readCollectionPage,
   readObject,
   todayIso,
   type FuelAlert,
@@ -54,6 +55,15 @@ import {
 
 /** Seuil d'alerte visuel sur le remplissage d'une cuve. */
 const LOW_TANK_RATIO = 0.25;
+
+/**
+ * Statuts d'incident qui comptent comme « ouverts ».
+ *
+ * Miroir de `FuelIncident::TRANSITIONS` : tout sauf `resolved` et `closed`.
+ * On interroge le serveur par statut pour obtenir des TOTAUX exacts plutôt
+ * que de compter les lignes d'une page plafonnée à 100.
+ */
+const OPEN_INCIDENT_STATUSES = ['reported', 'assigned', 'in_progress', 'suspended'] as const;
 
 type Cockpit = {
   stations: number;
@@ -89,31 +99,38 @@ export default function FuelHomePage() {
     setLoading(true);
     setError('');
     try {
-      const [stations, shifts, incidents, alerts, sessions, tanks, dailySales] = await Promise.all([
-        readCollection<FuelStationOption>('/fuel-station/stations?per_page=100'),
-        readCollection<{ id: number }>('/fuel-station/shifts?per_page=100'),
-        readCollection<FuelIncident>('/fuel-station/incidents?per_page=100'),
-        readCollection<FuelAlert>('/fuel-station/alerts?status=open&per_page=100'),
-        readCollection<FuelCashSession>('/fuel-station/cash-sessions?per_page=100'),
+      const [stations, shifts, incidents, alerts, sessions, tanks, dailySales, ...openByStatus] = await Promise.all([
+        readCollectionPage<FuelStationOption>('/fuel-station/stations?per_page=100'),
+        readCollectionPage<{ id: number }>('/fuel-station/shifts?per_page=100'),
+        readCollectionPage<FuelIncident>('/fuel-station/incidents?per_page=100'),
+        readCollectionPage<FuelAlert>('/fuel-station/alerts?status=open&per_page=100'),
+        readCollectionPage<FuelCashSession>('/fuel-station/cash-sessions?per_page=100'),
         readCollection<FuelTankLevel>('/fuel-station/stocks'),
         readObject<FuelDailySales>(`/fuel-station/reports/daily-sales?date=${todayIso()}`),
+        // FUEL-MGR-08 (#10254) — les compteurs « ouverts » sont des TOTAUX
+        // serveur, pas la taille d'une page : au-delà de 100 incidents, un
+        // compteur calculé sur la page 1 aurait menti par sous-estimation.
+        ...OPEN_INCIDENT_STATUSES.map((status) =>
+          readCollectionPage<FuelIncident>(`/fuel-station/incidents?status=${status}&per_page=100`),
+        ),
       ]);
 
+      const openIncidents = openByStatus.reduce((sum, page) => sum + (page.meta?.total ?? page.data.length), 0);
+      const criticalIncidents = openByStatus.reduce(
+        (sum, page) => sum + page.data.filter((incident) => incident.severity === 'critical').length,
+        0,
+      );
+
       setCockpit({
-        stations: stations.length,
-        shifts: shifts.length,
-        incidents: incidents.length,
-        openIncidents: incidents.filter(
-          (incident) => incident.status !== 'closed' && incident.status !== 'resolved',
-        ).length,
-        criticalIncidents: incidents.filter(
-          (incident) =>
-            incident.status !== 'closed' && incident.status !== 'resolved' && incident.severity === 'critical',
-        ).length,
-        openAlerts: alerts.filter((alert) => alert.status === 'open').length,
+        stations: stations.meta?.total ?? stations.data.length,
+        shifts: shifts.meta?.total ?? shifts.data.length,
+        incidents: incidents.meta?.total ?? incidents.data.length,
+        openIncidents,
+        criticalIncidents,
+        openAlerts: alerts.meta?.total ?? alerts.data.length,
         // Une caisse « à approuver » est une caisse clôturée mais pas encore
         // approuvée : c'est le geste de contrôle du responsable.
-        pendingCashSessions: sessions.filter((session) => session.status === 'closed').length,
+        pendingCashSessions: sessions.data.filter((session) => session.status === 'closed').length,
         lowTanks: tanks.filter((tank) => tank.status === 'active' && tank.fill_ratio < LOW_TANK_RATIO).length,
         dailySales,
       });
