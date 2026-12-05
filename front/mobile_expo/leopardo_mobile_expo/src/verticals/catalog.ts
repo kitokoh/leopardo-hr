@@ -536,6 +536,23 @@ export const CLIENT_MODULES: ClientModule[] = [
     scope: 'business',
     vertical: 'production',
   },
+  // BC-37 FARM OS (#10260) — verticale agricole : exploitation, parcelles,
+  // travaux, elevage, recoltes. Le backend Farm OS etait complet mais n'avait
+  // AUCUNE entree mobile : un eleveur ne pouvait rien faire depuis son
+  // telephone. Feature flag tenant `farm_os` ; gate serveur `module.farm_os`.
+  {
+    key: 'farm',
+    href: '/farm',
+    label: 'Exploitation agricole',
+    group: 'general',
+    icon: 'sprout',
+    capabilityKeys: ['farm_os', 'can_view_farm'],
+    featureKeys: ['farm_os'],
+    allowedRoles: ['super_admin', 'admin', 'manager'],
+    upgradeLabel: 'Exploitation agricole (elevage, parcelles, travaux, recoltes)',
+    scope: 'business',
+    vertical: 'agriculture',
+  },
 ];
 
 /**
@@ -624,6 +641,14 @@ export const VERTICALS: VerticalDescriptor[] = [
     icon: 'fuel',
     accent: '#EAB308',
     moduleKeys: ['fuel'],
+  },
+  {
+    key: 'agriculture',
+    title: 'Exploitation agricole',
+    description: 'Elevage, parcelles, travaux et recoltes.',
+    icon: 'sprout',
+    accent: '#16A34A',
+    moduleKeys: ['farm'],
   },
 ];
 
@@ -731,6 +756,10 @@ export const MANAGER_MODULE_ROLES: Partial<Record<ClientModuleKey, 'any' | strin
   // entree, le refus par defaut (#7762) aurait cache la verticale au
   // responsable d'atelier qui l'exploite au quotidien.
   production: 'any',
+  // BC-37 FARM OS (#10260) — miroir de `api.manager` du module Farm OS : le
+  // responsable d'exploitation accede a son espace. Sans cette entree, le
+  // refus par defaut (#7762) aurait cache la verticale a l'eleveur.
+  farm: 'any',
   fundraising: ['principal', 'rh'],
 };
 
@@ -758,6 +787,10 @@ export const MODULE_ROUTE_ALIASES: Record<string, ClientModuleKey> = {
   '/commerce/products': 'commerce',
   '/commerce/stock': 'commerce',
   '/commerce/pos': 'commerce',
+  // BC-37 FARM OS (#10260) — sous-routes de l'espace exploitation.
+  '/farm/livestock': 'farm',
+  '/farm/operations': 'farm',
+  '/farm/team': 'farm',
   '/commerce/boutique': 'commerce',
   '/fuel': 'fuel',
   '/edu-manager/campuses': 'edu_manager',

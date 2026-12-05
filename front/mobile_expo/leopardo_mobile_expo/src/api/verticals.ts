@@ -702,3 +702,92 @@ export async function fetchMyVehicles(): Promise<FleetVehicle[]> {
   const { data } = await api.get('/me/vehicles');
   return unwrapList<FleetVehicle>(data);
 }
+
+// ─────────────────────────────────────────────────────────────────────────────
+// EXPLOITATION AGRICOLE (Farm OS, BC-37) — #10260
+// ─────────────────────────────────────────────────────────────────────────────
+//
+// Prefixe reel : `/farm/*` (module `App\Modules\FarmOs`, gate `module.farm_os`
+// + `FarmCapabilityGate`). Un outil non active repond 403 : l'ecran affiche
+// alors « module indisponible », jamais une liste vide trompeuse.
+//
+// Aucune donnee n'est inventee : l'effectif present decoule du journal
+// d'evenements cote serveur, et une superficie `declared` n'est jamais
+// presentee comme mesuree.
+
+export type FarmLivestockBatch = {
+  id: number;
+  name: string;
+  reference?: string | null;
+  species?: string | null;
+  breed?: string | null;
+  head_count: number;
+  status?: string | null;
+  started_on?: string | null;
+};
+
+export type FarmOperation = {
+  id: number;
+  title: string;
+  op_type?: string | null;
+  status?: string | null;
+  priority?: string | null;
+  planned_start_at?: string | null;
+};
+
+export type FarmDashboard = {
+  generated_at?: string;
+  enabled_capabilities?: string[];
+  sections?: {
+    livestock?: {
+      batches?: number;
+      present_head?: number;
+      health_reminders_due?: number;
+      state?: string;
+    };
+    today_operations?: { count?: number };
+    late_operations?: { count?: number };
+    parcels?: { count?: number };
+    harvest_stock?: { open_lots?: number; state?: string };
+    finance?: { is_reliable?: boolean; state?: string };
+    pending_sync?: { pending?: number; unresolved_conflicts?: number };
+  };
+  empty_state?: { code?: string; next_action?: string };
+};
+
+export type FarmLivestockSummary = {
+  present_head_count_by_species?: Record<string, number> | Array<{ species: string; head_count: number }>;
+  production?: Record<string, unknown>;
+  costs?: { known?: string | number | null; missing?: string | number | null };
+  alerts?: Array<{ title?: string; event_type?: string; next_due_at?: string | null }>;
+};
+
+export async function fetchFarmDashboard(): Promise<FarmDashboard> {
+  const { data } = await api.get('/farm/dashboard');
+  return unwrap<FarmDashboard>(data);
+}
+
+export async function fetchFarmLivestockBatches(): Promise<FarmLivestockBatch[]> {
+  const { data } = await api.get('/farm/livestock/batches', { params: { per_page: 50 } });
+  return unwrapList<FarmLivestockBatch>(data);
+}
+
+export async function fetchFarmLivestockSummary(): Promise<FarmLivestockSummary> {
+  const { data } = await api.get('/farm/livestock/summary');
+  return unwrap<FarmLivestockSummary>(data);
+}
+
+export async function fetchFarmOperationsToday(): Promise<FarmOperation[]> {
+  const { data } = await api.get('/farm/operations/today');
+  return unwrapList<FarmOperation>(data);
+}
+
+export async function fetchFarmOperationsLate(): Promise<FarmOperation[]> {
+  const { data } = await api.get('/farm/operations/late');
+  return unwrapList<FarmOperation>(data);
+}
+
+export async function fetchFarmParcels(): Promise<Array<{ id: number; name: string; status?: string | null }>> {
+  const { data } = await api.get('/farm/parcels', { params: { per_page: 50 } });
+  return unwrapList<{ id: number; name: string; status?: string | null }>(data);
+}
