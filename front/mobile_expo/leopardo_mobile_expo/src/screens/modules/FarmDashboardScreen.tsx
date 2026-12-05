@@ -12,6 +12,7 @@ import {
   type FarmOperation,
 } from '../../api/verticals';
 import { Badge, Card, EmptyState } from '../../components/Card';
+import { useMobileI18n } from '../../i18n';
 import { ScreenHeader } from '../../components/ScreenHeader';
 import { ScreenState } from '../../components/ScreenState';
 import { colors, radius, spacing, typography } from '../../theme';
@@ -47,6 +48,7 @@ type Props = {
 };
 
 export function FarmDashboardScreen({ onBack, onOpenLivestock, onOpenOperations }: Props) {
+  const { t } = useMobileI18n();
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -92,11 +94,11 @@ export function FarmDashboardScreen({ onBack, onOpenLivestock, onOpenOperations 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
       <ScreenHeader
-        title="Exploitation agricole"
-        subtitle="Elevage, travaux et alertes"
+        title={t.farm.dashboardTitle}
+        subtitle={t.farm.dashboardSubtitle}
         right={
-          <Pressable onPress={onBack} accessibilityRole="button" accessibilityLabel="Retour">
-            <Text style={styles.back}>Retour</Text>
+          <Pressable onPress={onBack} accessibilityRole="button" accessibilityLabel={t.common.back}>
+            <Text style={styles.back}>{t.common.back}</Text>
           </Pressable>
         }
       />
@@ -107,11 +109,11 @@ export function FarmDashboardScreen({ onBack, onOpenLivestock, onOpenOperations 
         >
           {dashboard?.empty_state?.code && dashboard.empty_state.code !== 'ready' ? (
             <Card>
-              <Text style={styles.warningTitle}>Exploitation non configuree</Text>
+              <Text style={styles.warningTitle}>{t.farm.notConfiguredTitle}</Text>
               <Text style={styles.muted}>
                 {dashboard.empty_state.code === 'create_first_site'
-                  ? 'Creez votre exploitation (site), puis vos parcelles et vos lots d’elevage.'
-                  : 'Creez votre premiere parcelle pour planifier vos travaux.'}
+                  ? t.farm.notConfiguredCreateSite
+                  : t.farm.notConfiguredCreateParcel}
               </Text>
             </Card>
           ) : null}
@@ -119,34 +121,34 @@ export function FarmDashboardScreen({ onBack, onOpenLivestock, onOpenOperations 
           <View style={styles.kpiRow}>
             <Card style={styles.kpiCard}>
               <Text style={styles.kpiValue}>{presentHead}</Text>
-              <Text style={styles.kpiLabel}>Tetes presentes</Text>
+              <Text style={styles.kpiLabel}>{t.farm.presentHead}</Text>
             </Card>
             <Card style={styles.kpiCard}>
               <Text style={styles.kpiValue}>{today.length}</Text>
-              <Text style={styles.kpiLabel}>Travaux du jour</Text>
+              <Text style={styles.kpiLabel}>{t.farm.todayWork}</Text>
             </Card>
             <Card style={styles.kpiCard}>
               <Text style={[styles.kpiValue, late.length > 0 && { color: colors.danger }]}>{late.length}</Text>
-              <Text style={styles.kpiLabel}>En retard</Text>
+              <Text style={styles.kpiLabel}>{t.farm.late}</Text>
             </Card>
           </View>
 
           <Card>
-            <Text style={styles.sectionTitle}>Elevage</Text>
+            <Text style={styles.sectionTitle}>{t.farm.livestockSection}</Text>
             {batches.length === 0 ? (
-              <EmptyState title="Aucun lot d’elevage" message="Creez un lot pour suivre vos effectifs." />
+              <EmptyState title={t.farm.noBatchTitle} message={t.farm.noBatchMessage} />
             ) : (
               <>
                 <View style={styles.badgeRow}>
-                  <Badge label={`${batches.length} lot(s)`} color={colors.primary} />
-                  {healthDue > 0 ? <Badge label={`${healthDue} soin(s) a faire`} color={colors.warning} /> : null}
+                  <Badge label={t.farm.batchCount(batches.length)} color={colors.primary} />
+                  {healthDue > 0 ? <Badge label={t.farm.careDue(healthDue)} color={colors.warning} /> : null}
                 </View>
                 {batches.slice(0, 5).map((batch) => (
                   <View key={batch.id} style={styles.row}>
                     <View style={styles.rowMain}>
                       <Text style={styles.rowTitle}>{batch.name}</Text>
                       <Text style={styles.rowMeta}>
-                        {[batch.species, batch.breed].filter(Boolean).join(' · ') || 'Espece non renseignee'}
+                        {[batch.species, batch.breed].filter(Boolean).join(' · ') || t.farm.speciesUnknown}
                       </Text>
                     </View>
                     <Text style={styles.rowValue}>{batch.head_count}</Text>
@@ -157,15 +159,15 @@ export function FarmDashboardScreen({ onBack, onOpenLivestock, onOpenOperations 
           </Card>
 
           <Card>
-            <Text style={styles.sectionTitle}>Travaux du jour</Text>
+            <Text style={styles.sectionTitle}>{t.farm.todayWork}</Text>
             {today.length === 0 ? (
-              <EmptyState title="Aucun travail aujourd’hui" message="Rien n’est planifie pour cette journee." />
+              <EmptyState title={t.farm.noWorkTodayTitle} message={t.farm.noWorkTodayMessage} />
             ) : (
               today.map((operation) => (
                 <View key={operation.id} style={styles.row}>
                   <View style={styles.rowMain}>
                     <Text style={styles.rowTitle}>{operation.title}</Text>
-                    <Text style={styles.rowMeta}>{operation.op_type ?? 'Intervention'}</Text>
+                    <Text style={styles.rowMeta}>{operation.op_type ?? t.farm.interventionFallback}</Text>
                   </View>
                   <Badge label={operation.status ?? '—'} />
                 </View>
@@ -175,12 +177,12 @@ export function FarmDashboardScreen({ onBack, onOpenLivestock, onOpenOperations 
 
           {late.length > 0 ? (
             <Card>
-              <Text style={styles.sectionTitle}>Travaux en retard</Text>
+              <Text style={styles.sectionTitle}>{t.farm.lateWorkSection}</Text>
               {late.map((operation) => (
                 <View key={operation.id} style={styles.row}>
                   <View style={styles.rowMain}>
                     <Text style={[styles.rowTitle, { color: colors.danger }]}>{operation.title}</Text>
-                    <Text style={styles.rowMeta}>{operation.op_type ?? 'Intervention'}</Text>
+                    <Text style={styles.rowMeta}>{operation.op_type ?? t.farm.interventionFallback}</Text>
                   </View>
                 </View>
               ))}
@@ -190,20 +192,17 @@ export function FarmDashboardScreen({ onBack, onOpenLivestock, onOpenOperations 
           <View style={styles.navRow}>
             {onOpenLivestock ? (
               <Pressable style={styles.navButton} onPress={onOpenLivestock} accessibilityRole="button">
-                <Text style={styles.navButtonText}>Voir l’elevage</Text>
+                <Text style={styles.navButtonText}>{t.farm.seeLivestock}</Text>
               </Pressable>
             ) : null}
             {onOpenOperations ? (
               <Pressable style={styles.navButton} onPress={onOpenOperations} accessibilityRole="button">
-                <Text style={styles.navButtonText}>Voir les travaux</Text>
+                <Text style={styles.navButtonText}>{t.farm.seeWork}</Text>
               </Pressable>
             ) : null}
           </View>
 
-          <Text style={styles.note}>
-            L’effectif present est tenu par le journal d’evenements cote serveur : il n’est jamais saisi a la main ni
-            estime par l’application.
-          </Text>
+          <Text style={styles.note}>{t.farm.dashboardNote}</Text>
         </ScrollView>
       </ScreenState>
     </SafeAreaView>

@@ -9,6 +9,7 @@ import {
   type FarmOperation,
 } from '../../api/verticals';
 import { Badge, Card, EmptyState } from '../../components/Card';
+import { useMobileI18n } from '../../i18n';
 import { ScreenHeader } from '../../components/ScreenHeader';
 import { ScreenState } from '../../components/ScreenState';
 import { colors, spacing, typography } from '../../theme';
@@ -26,6 +27,7 @@ type Props = {
 };
 
 export function FarmOperationsScreen({ onBack }: Props) {
+  const { t } = useMobileI18n();
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -64,11 +66,11 @@ export function FarmOperationsScreen({ onBack }: Props) {
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
       <ScreenHeader
-        title="Travaux"
-        subtitle="Parcelles et interventions du jour"
+        title={t.farm.operationsTitle}
+        subtitle={t.farm.operationsSubtitle}
         right={
-          <Pressable onPress={onBack} accessibilityRole="button" accessibilityLabel="Retour">
-            <Text style={styles.back}>Retour</Text>
+          <Pressable onPress={onBack} accessibilityRole="button" accessibilityLabel={t.common.back}>
+            <Text style={styles.back}>{t.common.back}</Text>
           </Pressable>
         }
       />
@@ -80,28 +82,28 @@ export function FarmOperationsScreen({ onBack }: Props) {
           <View style={styles.kpiRow}>
             <Card style={styles.kpiCard}>
               <Text style={styles.kpiValue}>{parcels.length}</Text>
-              <Text style={styles.kpiLabel}>Parcelles</Text>
+              <Text style={styles.kpiLabel}>{t.farm.parcels}</Text>
             </Card>
             <Card style={styles.kpiCard}>
               <Text style={styles.kpiValue}>{today.length}</Text>
-              <Text style={styles.kpiLabel}>Aujourd’hui</Text>
+              <Text style={styles.kpiLabel}>{t.farm.today}</Text>
             </Card>
             <Card style={styles.kpiCard}>
               <Text style={[styles.kpiValue, late.length > 0 && { color: colors.danger }]}>{late.length}</Text>
-              <Text style={styles.kpiLabel}>En retard</Text>
+              <Text style={styles.kpiLabel}>{t.farm.late}</Text>
             </Card>
           </View>
 
           <Card>
-            <Text style={styles.sectionTitle}>Interventions du jour</Text>
+            <Text style={styles.sectionTitle}>{t.farm.todayInterventions}</Text>
             {today.length === 0 ? (
-              <EmptyState title="Aucune intervention" message="Rien n’est planifie pour aujourd’hui." />
+              <EmptyState title={t.farm.noInterventionTitle} message={t.farm.noInterventionMessage} />
             ) : (
               today.map((operation) => (
                 <View key={operation.id} style={styles.row}>
                   <View style={styles.rowMain}>
                     <Text style={styles.rowTitle}>{operation.title}</Text>
-                    <Text style={styles.rowMeta}>{operation.op_type ?? 'Intervention'}</Text>
+                    <Text style={styles.rowMeta}>{operation.op_type ?? t.farm.interventionFallback}</Text>
                   </View>
                   <Badge label={operation.status ?? '—'} />
                 </View>
@@ -111,14 +113,14 @@ export function FarmOperationsScreen({ onBack }: Props) {
 
           {late.length > 0 ? (
             <Card>
-              <Text style={styles.sectionTitle}>En retard</Text>
+              <Text style={styles.sectionTitle}>{t.farm.late}</Text>
               {late.map((operation) => (
                 <View key={operation.id} style={styles.row}>
                   <View style={styles.rowMain}>
                     <Text style={[styles.rowTitle, { color: colors.danger }]}>{operation.title}</Text>
                     <Text style={styles.rowMeta}>
-                      {operation.op_type ?? 'Intervention'}
-                      {operation.planned_start_at ? ` · prevu le ${operation.planned_start_at.slice(0, 10)}` : ''}
+                      {operation.op_type ?? t.farm.interventionFallback}
+                      {operation.planned_start_at ? t.farm.plannedOn(operation.planned_start_at.slice(0, 10)) : ''}
                     </Text>
                   </View>
                 </View>
@@ -127,9 +129,9 @@ export function FarmOperationsScreen({ onBack }: Props) {
           ) : null}
 
           <Card>
-            <Text style={styles.sectionTitle}>Parcelles</Text>
+            <Text style={styles.sectionTitle}>{t.farm.parcels}</Text>
             {parcels.length === 0 ? (
-              <EmptyState title="Aucune parcelle" message="Creez vos parcelles depuis l’espace web." />
+              <EmptyState title={t.farm.noParcelTitle} message={t.farm.noParcelMessage} />
             ) : (
               parcels.map((parcel) => (
                 <View key={parcel.id} style={styles.row}>
@@ -140,10 +142,7 @@ export function FarmOperationsScreen({ onBack }: Props) {
             )}
           </Card>
 
-          <Text style={styles.note}>
-            Consultation seule sur mobile. La saisie d’execution et la cloture des interventions se font depuis l’espace
-            web, ou la machine a etats du serveur valide chaque transition.
-          </Text>
+          <Text style={styles.note}>{t.farm.operationsNote}</Text>
         </ScrollView>
       </ScreenState>
     </SafeAreaView>

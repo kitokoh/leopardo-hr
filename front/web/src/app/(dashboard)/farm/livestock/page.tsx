@@ -23,6 +23,7 @@ import {
   fetchFarmLivestockSummary,
   formatAmount,
   formatDate,
+  formatQuantity,
   type FarmAnimal,
   type FarmLivestockBatch,
   type FarmLivestockSummary,

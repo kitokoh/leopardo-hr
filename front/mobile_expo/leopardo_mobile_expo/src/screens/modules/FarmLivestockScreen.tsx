@@ -9,6 +9,7 @@ import {
   type FarmLivestockSummary,
 } from '../../api/verticals';
 import { Badge, Card, EmptyState } from '../../components/Card';
+import { useMobileI18n } from '../../i18n';
 import { ScreenHeader } from '../../components/ScreenHeader';
 import { ScreenState } from '../../components/ScreenState';
 import { colors, spacing, typography } from '../../theme';
@@ -34,6 +35,7 @@ function speciesRows(summary: FarmLivestockSummary | null): Array<{ species: str
 }
 
 export function FarmLivestockScreen({ onBack }: Props) {
+  const { t } = useMobileI18n();
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -73,11 +75,11 @@ export function FarmLivestockScreen({ onBack }: Props) {
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
       <ScreenHeader
-        title="Elevage"
-        subtitle="Cheptel, effectifs et sante animale"
+        title={t.farm.livestockTitle}
+        subtitle={t.farm.livestockSubtitle}
         right={
-          <Pressable onPress={onBack} accessibilityRole="button" accessibilityLabel="Retour">
-            <Text style={styles.back}>Retour</Text>
+          <Pressable onPress={onBack} accessibilityRole="button" accessibilityLabel={t.common.back}>
+            <Text style={styles.back}>{t.common.back}</Text>
           </Pressable>
         }
       />
@@ -89,29 +91,29 @@ export function FarmLivestockScreen({ onBack }: Props) {
           <View style={styles.kpiRow}>
             <Card style={styles.kpiCard}>
               <Text style={styles.kpiValue}>{totalHead}</Text>
-              <Text style={styles.kpiLabel}>Tetes presentes</Text>
+              <Text style={styles.kpiLabel}>{t.farm.presentHead}</Text>
             </Card>
             <Card style={styles.kpiCard}>
               <Text style={styles.kpiValue}>{batches.length}</Text>
-              <Text style={styles.kpiLabel}>Lots</Text>
+              <Text style={styles.kpiLabel}>{t.farm.batches}</Text>
             </Card>
             <Card style={styles.kpiCard}>
               <Text style={[styles.kpiValue, alerts.length > 0 && { color: colors.warning }]}>{alerts.length}</Text>
-              <Text style={styles.kpiLabel}>Soins a faire</Text>
+              <Text style={styles.kpiLabel}>{t.farm.careDueLabel}</Text>
             </Card>
           </View>
 
           <Card>
-            <Text style={styles.sectionTitle}>Lots d’elevage</Text>
+            <Text style={styles.sectionTitle}>{t.farm.batchesSection}</Text>
             {batches.length === 0 ? (
-              <EmptyState title="Aucun lot enregistre" message="Creez un lot pour suivre votre cheptel." />
+              <EmptyState title={t.farm.noBatchRegisteredTitle} message={t.farm.noBatchRegisteredMessage} />
             ) : (
               batches.map((batch) => (
                 <View key={batch.id} style={styles.row}>
                   <View style={styles.rowMain}>
                     <Text style={styles.rowTitle}>{batch.name}</Text>
                     <Text style={styles.rowMeta}>
-                      {[batch.species, batch.breed].filter(Boolean).join(' · ') || 'Espece non renseignee'}
+                      {[batch.species, batch.breed].filter(Boolean).join(' · ') || t.farm.speciesUnknown}
                     </Text>
                   </View>
                   <View style={styles.rowRight}>
@@ -124,9 +126,9 @@ export function FarmLivestockScreen({ onBack }: Props) {
           </Card>
 
           <Card>
-            <Text style={styles.sectionTitle}>Effectif par espece</Text>
+            <Text style={styles.sectionTitle}>{t.farm.headBySpecies}</Text>
             {bySpecies.length === 0 ? (
-              <Text style={styles.muted}>Aucun effectif declare.</Text>
+              <Text style={styles.muted}>{t.farm.noHeadDeclared}</Text>
             ) : (
               bySpecies.map((row) => (
                 <View key={row.species} style={styles.row}>
@@ -138,14 +140,14 @@ export function FarmLivestockScreen({ onBack }: Props) {
           </Card>
 
           <Card>
-            <Text style={styles.sectionTitle}>Echeances sanitaires</Text>
+            <Text style={styles.sectionTitle}>{t.farm.healthDueSection}</Text>
             {alerts.length === 0 ? (
-              <Text style={styles.muted}>Aucune echeance sanitaire declaree.</Text>
+              <Text style={styles.muted}>{t.farm.noHealthDue}</Text>
             ) : (
               alerts.map((alert, index) => (
                 <View key={`${alert.title ?? 'alert'}-${index}`} style={styles.row}>
                   <View style={styles.rowMain}>
-                    <Text style={styles.rowTitle}>{alert.title ?? 'Soin'}</Text>
+                    <Text style={styles.rowTitle}>{alert.title ?? t.farm.careFallback}</Text>
                     <Text style={styles.rowMeta}>{alert.kind ?? ''}</Text>
                   </View>
                   <Text style={styles.rowMeta}>{alert.due_at ? alert.due_at.slice(0, 10) : '—'}</Text>
@@ -154,10 +156,7 @@ export function FarmLivestockScreen({ onBack }: Props) {
             )}
           </Card>
 
-          <Text style={styles.note}>
-            Farm OS enregistre ce que vous declarez. Il ne calcule ni duree de gestation, ni dosage, ni delai
-            d’attente, et ne remplace pas un veterinaire.
-          </Text>
+          <Text style={styles.note}>{t.farm.livestockNote}</Text>
         </ScrollView>
       </ScreenState>
     </SafeAreaView>
