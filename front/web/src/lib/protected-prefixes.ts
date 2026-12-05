@@ -69,6 +69,9 @@ export const PROTECTED_PREFIXES = [
   // sans session. La vitrine PUBLIQUE vit sous /stay/[slug] (hors liste).
   '/hospitality',
   '/fuel',
+  // BC-37 FARM OS (#10256) — espace exploitation agricole (elevage, parcelles,
+  // travaux, finance) : donnees tenant, jamais servies sans session.
+  '/farm',
   // #8447 — « Mon Logiciel » (hub d'installation des apps du tenant) :
   // filtré par les solutions activées du tenant, jamais servi sans session.
   '/mon-logiciel',
