@@ -6,7 +6,7 @@ Conforme à l'ordre imposé (§11.B de la mission) :
 
 | # | Étape | État |
 |---|---|---|
-| 1 | Audit de l'existant | ✅ fait (voir `../MISSION_LEOPARDO_AUDIT.md`) |
+| 1 | Audit de l'existant | ✅ fait (voir `../archive/missions-2026-10/RAPPORTS_MISSIONS_2026-10.md`) |
 | 2 | Identification des besoins et lacunes | ✅ fait (A1–A6 de l'audit) |
 | 3 | Conception technique et fonctionnelle | ✅ fait (`tad.md`, `trd.md`) |
 | 4 | Rédaction des documents | ✅ fait (ce dossier) |

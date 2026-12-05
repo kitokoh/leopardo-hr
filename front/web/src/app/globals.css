@@ -48,6 +48,16 @@
   --font-mono: var(--font-mono-system), ui-monospace, SFMono-Regular, Menlo, monospace;
   --font-mono-system: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
+  /* #10274 — familles des vitrines grand public, une par `typographyStyle`.
+     Les variables `--font-surface-*` sont posées par `next/font` sur le
+     conteneur de la surface (`PublicPortalLayout`), jamais sur `<html>` : le
+     portail partagé et l'espace authentifié gardent Inter. Le repli ci-dessous
+     n'est atteint que si une surface n'a pas posé sa classe — il ne doit donc
+     jamais servir de défaut silencieux à une vitrine. */
+  --font-surface-editorial: Georgia, "Times New Roman", serif;
+  --font-surface-geometric: "Aptos", "Segoe UI Variable", system-ui, sans-serif;
+  --font-surface-modern: "Aptos", "Segoe UI Variable", system-ui, sans-serif;
+
   /* Domaines Leopardo RH */
   --color-rh: #10b981;
   --color-rh-light: #d1fae5;
@@ -80,6 +90,22 @@
 body {
   background: var(--background);
   color: var(--foreground);
+}
+
+/* #10274 — la famille d'une vitrine grand public s'applique au conteneur de la
+   surface, pas au document. `next/font` pose `--font-surface-*` sur ce même
+   conteneur ; cette règle la consomme. Sans elle, `typographyStyle` restait un
+   token déclaré et jamais rendu (Inter partout). */
+[data-surface-typography='editorial'] {
+  font-family: var(--font-surface-editorial), Georgia, 'Times New Roman', serif;
+}
+
+[data-surface-typography='geometric'] {
+  font-family: var(--font-surface-geometric), 'Aptos', 'Segoe UI Variable', system-ui, sans-serif;
+}
+
+[data-surface-typography='modern'] {
+  font-family: var(--font-surface-modern), 'Aptos', 'Segoe UI Variable', system-ui, sans-serif;
 }
 
 /* Smooth scroll */
