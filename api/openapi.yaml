@@ -84516,6 +84516,1081 @@ paths:
           description: Aucune pointeuse enregistree avec ce numero de serie
         '422':
           $ref: '#/components/responses/Validation422'
+  /v1/public/events:
+    get:
+      operationId: api_public_events_index
+      tags:
+      - Events
+      summary: Annuaire public des evenements publies
+      security: []
+      parameters:
+      - name: search
+        in: query
+        schema:
+          type: string
+      - name: type
+        in: query
+        schema:
+          type: string
+      - name: city
+        in: query
+        schema:
+          type: string
+      - name: limit
+        in: query
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: Succes
+  /v1/public/events/{slug}:
+    get:
+      operationId: api_public_events_show
+      tags:
+      - Events
+      summary: Page publique d'un evenement
+      security: []
+      parameters:
+      - name: slug
+        in: path
+        required: true
+        description: Slug public de l'evenement.
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Succes
+  /v1/public/events/{slug}/orders:
+    post:
+      operationId: api_public_events_order
+      tags:
+      - Events
+      summary: Commander des billets (public)
+      security: []
+      parameters:
+      - name: slug
+        in: path
+        required: true
+        description: Slug public de l'evenement.
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PublicEventOrderRequest'
+      responses:
+        '201':
+          description: Cree
+        '404':
+          description: Introuvable (404 uniforme sur la surface publique)
+        '422':
+          $ref: '#/components/responses/Validation422'
+  /v1/public/events/{slug}/orders/{reference}:
+    get:
+      operationId: api_public_events_order_show
+      tags:
+      - Events
+      summary: Suivre une commande par sa reference
+      security: []
+      parameters:
+      - name: slug
+        in: path
+        required: true
+        description: Slug public de l'evenement.
+        schema:
+          type: string
+      - name: reference
+        in: path
+        required: true
+        description: Reference publique de la commande.
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Succes
+        '404':
+          description: Introuvable (404 uniforme sur la surface publique)
+  /v1/public/events/{slug}/rsvp/{token}:
+    post:
+      operationId: api_public_events_rsvp
+      tags:
+      - Events
+      summary: Repondre a une invitation (jeton opaque)
+      security: []
+      parameters:
+      - name: slug
+        in: path
+        required: true
+        description: Slug public de l'evenement.
+        schema:
+          type: string
+      - name: token
+        in: path
+        required: true
+        description: Jeton d'invitation opaque.
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PublicEventRsvpRequest'
+      responses:
+        '200':
+          description: Succes
+        '404':
+          description: Introuvable (404 uniforme sur la surface publique)
+        '422':
+          $ref: '#/components/responses/Validation422'
+  /v1/events:
+    get:
+      operationId: api_events_index
+      tags:
+      - Events
+      summary: Lister les evenements du tenant
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: upcoming
+        in: query
+        schema:
+          type: boolean
+      - name: status
+        in: query
+        schema:
+          type: string
+      - name: per_page
+        in: query
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: Succes
+  /v1/events:
+    post:
+      operationId: api_events_store
+      tags:
+      - Events
+      summary: Creer un evenement
+      security:
+      - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StoreEventRequest'
+      responses:
+        '201':
+          description: Cree
+        '422':
+          $ref: '#/components/responses/Validation422'
+  /v1/events/{event}:
+    get:
+      operationId: api_events_show
+      tags:
+      - Events
+      summary: Detail d'un evenement
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: event
+        in: path
+        required: true
+        description: Identifiant de l'evenement.
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: Succes
+        '404':
+          description: Introuvable (404 uniforme sur la surface publique)
+  /v1/events/{event}:
+    patch:
+      operationId: api_events_update
+      tags:
+      - Events
+      summary: Modifier un evenement
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: event
+        in: path
+        required: true
+        description: Identifiant de l'evenement.
+        schema:
+          type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateEventRequest'
+      responses:
+        '200':
+          description: Succes
+        '404':
+          description: Introuvable (404 uniforme sur la surface publique)
+        '422':
+          $ref: '#/components/responses/Validation422'
+  /v1/events/{event}:
+    delete:
+      operationId: api_events_destroy
+      tags:
+      - Events
+      summary: Supprimer un evenement
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: event
+        in: path
+        required: true
+        description: Identifiant de l'evenement.
+        schema:
+          type: integer
+      responses:
+        '204':
+          description: Supprime
+        '404':
+          description: Introuvable (404 uniforme sur la surface publique)
+        '409':
+          description: Conflit metier (etat incompatible)
+  /v1/events/{event}/publish:
+    post:
+      operationId: api_events_publish
+      tags:
+      - Events
+      summary: Publier un evenement (cree la page publique)
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: event
+        in: path
+        required: true
+        description: Identifiant de l'evenement.
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: Succes
+        '404':
+          description: Introuvable (404 uniforme sur la surface publique)
+        '409':
+          description: Conflit metier (etat incompatible)
+  /v1/events/{event}/unpublish:
+    post:
+      operationId: api_events_unpublish
+      tags:
+      - Events
+      summary: Depublier un evenement (retire la page publique)
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: event
+        in: path
+        required: true
+        description: Identifiant de l'evenement.
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: Succes
+        '404':
+          description: Introuvable (404 uniforme sur la surface publique)
+        '409':
+          description: Conflit metier (etat incompatible)
+  /v1/events/{event}/archive:
+    post:
+      operationId: api_events_archive
+      tags:
+      - Events
+      summary: Archiver un evenement (fin d'evenement)
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: event
+        in: path
+        required: true
+        description: Identifiant de l'evenement.
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: Succes
+        '404':
+          description: Introuvable (404 uniforme sur la surface publique)
+        '409':
+          description: Conflit metier (etat incompatible)
+  /v1/events/{event}/stats:
+    get:
+      operationId: api_events_stats
+      tags:
+      - Events
+      summary: Tableau de bord de l'organisateur
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: event
+        in: path
+        required: true
+        description: Identifiant de l'evenement.
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: Succes
+        '404':
+          description: Introuvable (404 uniforme sur la surface publique)
+  /v1/events/{event}/ticket-types:
+    get:
+      operationId: api_events_ticket_types_index
+      tags:
+      - Events
+      summary: Lister les types de billets
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: event
+        in: path
+        required: true
+        description: Identifiant de l'evenement.
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: Succes
+        '404':
+          description: Introuvable (404 uniforme sur la surface publique)
+  /v1/events/{event}/ticket-types:
+    post:
+      operationId: api_events_ticket_types_store
+      tags:
+      - Events
+      summary: Creer un type de billet
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: event
+        in: path
+        required: true
+        description: Identifiant de l'evenement.
+        schema:
+          type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StoreTicketTypeRequest'
+      responses:
+        '201':
+          description: Cree
+        '404':
+          description: Introuvable (404 uniforme sur la surface publique)
+        '422':
+          $ref: '#/components/responses/Validation422'
+  /v1/events/{event}/ticket-types/{ticketType}:
+    patch:
+      operationId: api_events_ticket_types_update
+      tags:
+      - Events
+      summary: Modifier un type de billet
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: event
+        in: path
+        required: true
+        description: Identifiant de l'evenement.
+        schema:
+          type: integer
+      - name: ticketType
+        in: path
+        required: true
+        description: Identifiant du type de billet.
+        schema:
+          type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateTicketTypeRequest'
+      responses:
+        '200':
+          description: Succes
+        '404':
+          description: Introuvable (404 uniforme sur la surface publique)
+        '422':
+          $ref: '#/components/responses/Validation422'
+  /v1/events/{event}/ticket-types/{ticketType}:
+    delete:
+      operationId: api_events_ticket_types_destroy
+      tags:
+      - Events
+      summary: Supprimer un type de billet
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: event
+        in: path
+        required: true
+        description: Identifiant de l'evenement.
+        schema:
+          type: integer
+      - name: ticketType
+        in: path
+        required: true
+        description: Identifiant du type de billet.
+        schema:
+          type: integer
+      responses:
+        '204':
+          description: Supprime
+        '404':
+          description: Introuvable (404 uniforme sur la surface publique)
+        '409':
+          description: Conflit metier (etat incompatible)
+  /v1/events/{event}/orders:
+    get:
+      operationId: api_events_orders_index
+      tags:
+      - Events
+      summary: Lister les commandes
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: event
+        in: path
+        required: true
+        description: Identifiant de l'evenement.
+        schema:
+          type: integer
+      - name: per_page
+        in: query
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: Succes
+        '404':
+          description: Introuvable (404 uniforme sur la surface publique)
+  /v1/events/{event}/orders:
+    post:
+      operationId: api_events_orders_store
+      tags:
+      - Events
+      summary: Enregistrer une commande (guichet)
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: event
+        in: path
+        required: true
+        description: Identifiant de l'evenement.
+        schema:
+          type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StoreOrderRequest'
+      responses:
+        '201':
+          description: Cree
+        '404':
+          description: Introuvable (404 uniforme sur la surface publique)
+        '422':
+          $ref: '#/components/responses/Validation422'
+  /v1/events/{event}/orders/{order}/mark-paid:
+    post:
+      operationId: api_events_orders_mark_paid
+      tags:
+      - Events
+      summary: Marquer une commande payee
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: event
+        in: path
+        required: true
+        description: Identifiant de l'evenement.
+        schema:
+          type: integer
+      - name: order
+        in: path
+        required: true
+        description: Identifiant de la commande.
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: Succes
+        '404':
+          description: Introuvable (404 uniforme sur la surface publique)
+        '409':
+          description: Conflit metier (etat incompatible)
+  /v1/events/{event}/orders/{order}/cancel:
+    post:
+      operationId: api_events_orders_cancel
+      tags:
+      - Events
+      summary: Annuler une commande
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: event
+        in: path
+        required: true
+        description: Identifiant de l'evenement.
+        schema:
+          type: integer
+      - name: order
+        in: path
+        required: true
+        description: Identifiant de la commande.
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: Succes
+        '404':
+          description: Introuvable (404 uniforme sur la surface publique)
+        '409':
+          description: Conflit metier (etat incompatible)
+  /v1/events/{event}/tickets:
+    get:
+      operationId: api_events_tickets_index
+      tags:
+      - Events
+      summary: Lister les billets emis
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: event
+        in: path
+        required: true
+        description: Identifiant de l'evenement.
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: Succes
+        '404':
+          description: Introuvable (404 uniforme sur la surface publique)
+  /v1/events/{event}/check-ins:
+    post:
+      operationId: api_events_check_ins_store
+      tags:
+      - Events
+      summary: Valider un billet a l'entree
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: event
+        in: path
+        required: true
+        description: Identifiant de l'evenement.
+        schema:
+          type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StoreCheckInRequest'
+      responses:
+        '200':
+          description: Succes
+        '404':
+          description: Introuvable (404 uniforme sur la surface publique)
+        '422':
+          $ref: '#/components/responses/Validation422'
+  /v1/events/{event}/check-ins:
+    get:
+      operationId: api_events_check_ins_index
+      tags:
+      - Events
+      summary: Journal de presence
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: event
+        in: path
+        required: true
+        description: Identifiant de l'evenement.
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: Succes
+        '404':
+          description: Introuvable (404 uniforme sur la surface publique)
+  /v1/events/{event}/guests:
+    get:
+      operationId: api_events_guests_index
+      tags:
+      - Events
+      summary: Lister les invites
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: event
+        in: path
+        required: true
+        description: Identifiant de l'evenement.
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: Succes
+        '404':
+          description: Introuvable (404 uniforme sur la surface publique)
+  /v1/events/{event}/guests:
+    post:
+      operationId: api_events_guests_store
+      tags:
+      - Events
+      summary: Ajouter un invite
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: event
+        in: path
+        required: true
+        description: Identifiant de l'evenement.
+        schema:
+          type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StoreGuestRequest'
+      responses:
+        '201':
+          description: Cree
+        '404':
+          description: Introuvable (404 uniforme sur la surface publique)
+        '422':
+          $ref: '#/components/responses/Validation422'
+  /v1/events/{event}/guests/import:
+    post:
+      operationId: api_events_guests_import
+      tags:
+      - Events
+      summary: Importer une liste d'invites
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: event
+        in: path
+        required: true
+        description: Identifiant de l'evenement.
+        schema:
+          type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ImportGuestsRequest'
+      responses:
+        '200':
+          description: Succes
+        '404':
+          description: Introuvable (404 uniforme sur la surface publique)
+        '422':
+          $ref: '#/components/responses/Validation422'
+  /v1/events/{event}/guests/{guest}:
+    patch:
+      operationId: api_events_guests_update
+      tags:
+      - Events
+      summary: Modifier un invite
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: event
+        in: path
+        required: true
+        description: Identifiant de l'evenement.
+        schema:
+          type: integer
+      - name: guest
+        in: path
+        required: true
+        description: Identifiant de l'invite.
+        schema:
+          type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateGuestRequest'
+      responses:
+        '200':
+          description: Succes
+        '404':
+          description: Introuvable (404 uniforme sur la surface publique)
+        '422':
+          $ref: '#/components/responses/Validation422'
+  /v1/events/{event}/guests/{guest}:
+    delete:
+      operationId: api_events_guests_destroy
+      tags:
+      - Events
+      summary: Supprimer un invite
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: event
+        in: path
+        required: true
+        description: Identifiant de l'evenement.
+        schema:
+          type: integer
+      - name: guest
+        in: path
+        required: true
+        description: Identifiant de l'invite.
+        schema:
+          type: integer
+      responses:
+        '204':
+          description: Supprime
+        '404':
+          description: Introuvable (404 uniforme sur la surface publique)
+  /v1/events/{event}/tasks:
+    get:
+      operationId: api_events_tasks_index
+      tags:
+      - Events
+      summary: Lister la checklist de production
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: event
+        in: path
+        required: true
+        description: Identifiant de l'evenement.
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: Succes
+        '404':
+          description: Introuvable (404 uniforme sur la surface publique)
+  /v1/events/{event}/tasks:
+    post:
+      operationId: api_events_tasks_store
+      tags:
+      - Events
+      summary: Ajouter une tache
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: event
+        in: path
+        required: true
+        description: Identifiant de l'evenement.
+        schema:
+          type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StoreTaskRequest'
+      responses:
+        '201':
+          description: Cree
+        '404':
+          description: Introuvable (404 uniforme sur la surface publique)
+        '422':
+          $ref: '#/components/responses/Validation422'
+  /v1/events/{event}/tasks/{task}:
+    patch:
+      operationId: api_events_tasks_update
+      tags:
+      - Events
+      summary: Modifier une tache
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: event
+        in: path
+        required: true
+        description: Identifiant de l'evenement.
+        schema:
+          type: integer
+      - name: task
+        in: path
+        required: true
+        description: Identifiant de la tache.
+        schema:
+          type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateTaskRequest'
+      responses:
+        '200':
+          description: Succes
+        '404':
+          description: Introuvable (404 uniforme sur la surface publique)
+        '422':
+          $ref: '#/components/responses/Validation422'
+  /v1/events/{event}/tasks/{task}:
+    delete:
+      operationId: api_events_tasks_destroy
+      tags:
+      - Events
+      summary: Supprimer une tache
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: event
+        in: path
+        required: true
+        description: Identifiant de l'evenement.
+        schema:
+          type: integer
+      - name: task
+        in: path
+        required: true
+        description: Identifiant de la tache.
+        schema:
+          type: integer
+      responses:
+        '204':
+          description: Supprime
+        '404':
+          description: Introuvable (404 uniforme sur la surface publique)
+  /v1/events/{event}/budget-lines:
+    get:
+      operationId: api_events_budget_index
+      tags:
+      - Events
+      summary: Lister les lignes de budget
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: event
+        in: path
+        required: true
+        description: Identifiant de l'evenement.
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: Succes
+        '404':
+          description: Introuvable (404 uniforme sur la surface publique)
+  /v1/events/{event}/budget-lines:
+    post:
+      operationId: api_events_budget_store
+      tags:
+      - Events
+      summary: Ajouter une ligne de budget
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: event
+        in: path
+        required: true
+        description: Identifiant de l'evenement.
+        schema:
+          type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StoreBudgetLineRequest'
+      responses:
+        '201':
+          description: Cree
+        '404':
+          description: Introuvable (404 uniforme sur la surface publique)
+        '422':
+          $ref: '#/components/responses/Validation422'
+  /v1/events/{event}/budget-lines/{budgetLine}:
+    patch:
+      operationId: api_events_budget_update
+      tags:
+      - Events
+      summary: Modifier une ligne de budget
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: event
+        in: path
+        required: true
+        description: Identifiant de l'evenement.
+        schema:
+          type: integer
+      - name: budgetLine
+        in: path
+        required: true
+        description: Identifiant de la ligne de budget.
+        schema:
+          type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateBudgetLineRequest'
+      responses:
+        '200':
+          description: Succes
+        '404':
+          description: Introuvable (404 uniforme sur la surface publique)
+        '422':
+          $ref: '#/components/responses/Validation422'
+  /v1/events/{event}/budget-lines/{budgetLine}:
+    delete:
+      operationId: api_events_budget_destroy
+      tags:
+      - Events
+      summary: Supprimer une ligne de budget
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: event
+        in: path
+        required: true
+        description: Identifiant de l'evenement.
+        schema:
+          type: integer
+      - name: budgetLine
+        in: path
+        required: true
+        description: Identifiant de la ligne de budget.
+        schema:
+          type: integer
+      responses:
+        '204':
+          description: Supprime
+        '404':
+          description: Introuvable (404 uniforme sur la surface publique)
+  /v1/events/{event}/vendors:
+    get:
+      operationId: api_events_vendors_index
+      tags:
+      - Events
+      summary: Lister les prestataires
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: event
+        in: path
+        required: true
+        description: Identifiant de l'evenement.
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: Succes
+        '404':
+          description: Introuvable (404 uniforme sur la surface publique)
+  /v1/events/{event}/vendors:
+    post:
+      operationId: api_events_vendors_store
+      tags:
+      - Events
+      summary: Ajouter un prestataire
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: event
+        in: path
+        required: true
+        description: Identifiant de l'evenement.
+        schema:
+          type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StoreVendorRequest'
+      responses:
+        '201':
+          description: Cree
+        '404':
+          description: Introuvable (404 uniforme sur la surface publique)
+        '422':
+          $ref: '#/components/responses/Validation422'
+  /v1/events/{event}/vendors/{vendor}:
+    patch:
+      operationId: api_events_vendors_update
+      tags:
+      - Events
+      summary: Modifier un prestataire
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: event
+        in: path
+        required: true
+        description: Identifiant de l'evenement.
+        schema:
+          type: integer
+      - name: vendor
+        in: path
+        required: true
+        description: Identifiant du prestataire.
+        schema:
+          type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateVendorRequest'
+      responses:
+        '200':
+          description: Succes
+        '404':
+          description: Introuvable (404 uniforme sur la surface publique)
+        '422':
+          $ref: '#/components/responses/Validation422'
+  /v1/events/{event}/vendors/{vendor}:
+    delete:
+      operationId: api_events_vendors_destroy
+      tags:
+      - Events
+      summary: Supprimer un prestataire
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: event
+        in: path
+        required: true
+        description: Identifiant de l'evenement.
+        schema:
+          type: integer
+      - name: vendor
+        in: path
+        required: true
+        description: Identifiant du prestataire.
+        schema:
+          type: integer
+      responses:
+        '204':
+          description: Supprime
+        '404':
+          description: Introuvable (404 uniforme sur la surface publique)
+
 components:
   securitySchemes:
     BearerAuth:
