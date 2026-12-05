@@ -140,3 +140,8 @@ core
 core.[0-9]*
 *.core
 vgcore.*
+# ...mais `core` sans ancre ignorait AUSSI les repertoires `lib/core/` des apps
+# Flutter : tout nouveau fichier du design system mobile (ex. app_spacing.dart,
+# #10211) disparaissait silencieusement de `git add`. On les re-inclut
+# explicitement — un core dump ne s'appelle jamais `lib/core/`.
+!**/lib/core/

@@ -253,18 +253,19 @@ final class SetupInterviewPlanner
         // #10205 â€” aucune prioritÃ© dÃ©clarÃ©e : appliquer le prÃ©rÃ©glage du
         // segment (B2C/B2B). Une prioritÃ© explicite n'est JAMAIS complÃ©tÃ©e ni
         // remplacÃ©e : le client dÃ©cide, le moteur propose.
-        // #10205 â€” le prereglage ne s'applique que si l'audience est
-        // DECLAREE (b2c/b2b). Une audience absente ou inconnue ne change
-        // RIEN : `Company::normalizeAudience()` retombe sur son defaut, donc
-        // l'utiliser ici activait vitrine + CRM pour une reponse inconnue
-        // (`test_reponse_inconnue_ne_produit_jamais_d_activation`) et pour un
-        // entretien sans audience (`test_company_name_ne_produit_jamais...`).
+        // #10233 — le préréglage ne s'applique QUE si une audience est
+        // EXPLICITEMENT déclarée et valide. `normalizeAudience()` ramène toute
+        // valeur absente ou inconnue sur `b2c` : l'appeler ici activait donc
+        // vitrine + CRM pour un entretien qui n'avait rien déclaré, ce qui
+        // cassait l'invariant fail-closed #7493 (« une réponse inconnue ne
+        // produit jamais d'activation »). Une audience absente ou hors
+        // allowlist laisse le plan inchangé, comme avant #10205.
         if ($declaredPriorities === []) {
-            $audience = $answers['audience'] ?? null;
-            if (is_string($audience) && in_array($audience, Company::AUDIENCES, true)) {
-                // `$audience` est alors `'b2c'|'b2b'`, les deux cles du
-                // prereglage : aucun repli nÃ©cessaire (PHPStan le prouve).
-                $declaredPriorities = self::AUDIENCE_DEFAULT_TOOLS[$audience];
+            $rawAudience = $answers['audience'] ?? null;
+            $declaredAudience = is_string($rawAudience) ? strtolower(trim($rawAudience)) : null;
+
+            if ($declaredAudience !== null && in_array($declaredAudience, Company::AUDIENCES, true)) {
+                $declaredPriorities = self::AUDIENCE_DEFAULT_TOOLS[$declaredAudience];
             }
         }
 
