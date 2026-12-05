@@ -689,7 +689,10 @@ jobs:
           if [[ -f storage/test-results/phpstan.txt ]]; then
             findings="$(awk 'END { print NR }' storage/test-results/phpstan.txt)"
           fi
-          target_scope="full backend scope"
+          # Issue #3310 — « full backend scope » decrivait un run vert par
+          # ABSENCE comme une analyse pleine portee : aucune cible n'avait ete
+          # analysee. Le resume dit desormais ce qui s'est passe.
+          target_scope="none (no changed backend PHP file)"
           if [[ -f storage/test-results/phpstan-targets.txt ]]; then
             target_scope="$(tr '\n' ',' < storage/test-results/phpstan-targets.txt | sed 's/,$//')"
           fi
