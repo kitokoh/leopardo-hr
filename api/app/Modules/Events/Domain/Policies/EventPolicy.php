@@ -61,7 +61,7 @@ class EventPolicy
     /** Billetterie : types, commandes, emission. */
     public function manageTickets(Employee $actor, Event $event): bool
     {
-        return $actor->hasManagerRole('principal', 'rh', 'manager') && $this->sameTenant($actor, $event);
+        return $actor->hasManagerRole('principal', 'rh') && $this->sameTenant($actor, $event);
     }
 
     /**

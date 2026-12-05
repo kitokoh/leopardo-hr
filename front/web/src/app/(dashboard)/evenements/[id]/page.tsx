@@ -22,7 +22,7 @@ import {
   X,
 } from 'lucide-react';
 import { apiFetch } from '@/lib/api-client';
-import { getPreferredLocale } from '@/lib/i18n';
+import { getPreferredLocale, type AppLocale } from '@/lib/i18n';
 import { catalogDirection, t } from '@/lib/i18n/locale-catalog';
 
 /**
@@ -148,7 +148,7 @@ type Task = {
   is_overdue: boolean;
 };
 
-function money(minor: number, currency: string, locale: string): string {
+function money(minor: number, currency: string, locale: AppLocale): string {
   try {
     return new Intl.NumberFormat(locale, { style: 'currency', currency }).format(minor / 100);
   } catch {
@@ -156,7 +156,7 @@ function money(minor: number, currency: string, locale: string): string {
   }
 }
 
-function dateLabel(value: string | null, locale: string): string {
+function dateLabel(value: string | null, locale: AppLocale): string {
   if (!value) return '—';
   try {
     return new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(value));
@@ -641,7 +641,7 @@ function TicketTypesPanel({
 }: {
   eventId: number;
   currency: string;
-  locale: string;
+  locale: AppLocale;
   types: TicketType[];
   busy: string | null;
   onAct: ActFn;
@@ -762,7 +762,7 @@ function GuestsPanel({
   onAct,
 }: {
   eventId: number;
-  locale: string;
+  locale: AppLocale;
   guests: Guest[];
   busy: string | null;
   onAct: ActFn;
@@ -888,7 +888,7 @@ function BudgetPanel({
 }: {
   eventId: number;
   currency: string;
-  locale: string;
+  locale: AppLocale;
   lines: BudgetLine[];
   totals: { planned_minor: number; actual_minor: number; margin_minor: number } | null;
   busy: string | null;
@@ -1008,7 +1008,7 @@ function VendorsPanel({
 }: {
   eventId: number;
   currency: string;
-  locale: string;
+  locale: AppLocale;
   vendors: Vendor[];
   busy: string | null;
   onAct: ActFn;
@@ -1115,7 +1115,7 @@ function TasksPanel({
   onAct,
 }: {
   eventId: number;
-  locale: string;
+  locale: AppLocale;
   tasks: Task[];
   busy: string | null;
   onAct: ActFn;
