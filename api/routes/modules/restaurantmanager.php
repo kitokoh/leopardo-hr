@@ -51,6 +51,7 @@ use App\Modules\RestaurantManager\Interfaces\Api\V1\Controllers\RestaurantPaymen
 use App\Modules\RestaurantManager\Interfaces\Api\V1\Controllers\RestaurantPosSessionController;
 use App\Modules\RestaurantManager\Interfaces\Api\V1\Controllers\RestaurantPrintBridgeController;
 use App\Modules\RestaurantManager\Interfaces\Api\V1\Controllers\RestaurantPrintJobController;
+use App\Modules\RestaurantManager\Interfaces\Api\V1\Controllers\RestaurantProductAllergenController;
 use App\Modules\RestaurantManager\Interfaces\Api\V1\Controllers\RestaurantProductController;
 use App\Modules\RestaurantManager\Interfaces\Api\V1\Controllers\RestaurantProductIngredientController;
 use App\Modules\RestaurantManager\Interfaces\Api\V1\Controllers\RestaurantProductPublicationController;

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\RestaurantManager\Interfaces\Api\V1\Controllers;
 
+use App\Core\Auth\Domain\Models\Employee;
 use App\Http\Controllers\Controller;
 use App\Modules\RestaurantManager\Domain\Models\RestaurantProduct;
 use App\Modules\RestaurantManager\Domain\Models\RestaurantProductAllergen;
@@ -27,6 +28,21 @@ class RestaurantProductAllergenController extends Controller
         UpdateRestaurantProductAllergensRequest $request,
         RestaurantProduct $restaurantProduct,
     ): JsonResponse {
+        /** @var Employee $actor */
+        $actor = $request->user();
+
+        // 404 sûr cross-tenant : ne jamais révéler l'existence d'un produit
+        // d'une autre société (même convention que RestaurantProductController).
+        if ($actor->company_id !== $restaurantProduct->company_id) {
+            abort(404);
+        }
+
+        // #7599 — écriture ressource-scopée : la déclaration d'allergènes est
+        // une modification du produit, donc soumise à `RestaurantProductPolicy::update()`.
+        if ($actor->cannot('update', $restaurantProduct)) {
+            abort(403);
+        }
+
         /** @var array<int, array{code: string, presence?: string}> $allergens */
         $allergens = $request->validated()['allergens'];
 
