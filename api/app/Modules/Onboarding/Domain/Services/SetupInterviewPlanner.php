@@ -46,7 +46,11 @@ final class SetupInterviewPlanner
         // et la verticale ne serait jamais activée).
         'sector' => ['restaurant', 'fuel_station', 'education', 'commerce', 'services', 'travel', 'association', 'hospitality', 'pharmacy', 'mobility', 'other'],
         'premises' => ['single', 'multiple', 'mobile', 'none'],
-        'priorities' => ['attendance', 'payroll', 'accounting', 'crm', 'cameras', 'showcase'],
+        // #10205 — `marketing` est un outil horizontal reel
+        // (`Company::HORIZONTAL_TOOLS`, catalogue client) : sans cette entree,
+        // une priorite `marketing` etait silencieusement ignoree par
+        // `plan()` alors que le filtre de sortie l'aurait acceptee.
+        'priorities' => ['attendance', 'payroll', 'accounting', 'crm', 'marketing', 'cameras', 'showcase'],
         'scheduled_hours' => ['yes', 'no'],
     ];
 
@@ -102,6 +106,7 @@ final class SetupInterviewPlanner
         'payroll' => 'payroll',
         'accounting' => 'accounting',
         'crm' => 'crm',
+        'marketing' => 'marketing',
         'cameras' => 'cameras',
         'showcase' => 'showcase',
     ];
@@ -248,11 +253,17 @@ final class SetupInterviewPlanner
         // #10205 — aucune priorité déclarée : appliquer le préréglage du
         // segment (B2C/B2B). Une priorité explicite n'est JAMAIS complétée ni
         // remplacée : le client décide, le moteur propose.
+        // #10205 — le prereglage ne s'applique que si l'audience est
+        // DECLAREE (b2c/b2b). Une audience absente ou inconnue ne change
+        // RIEN : `Company::normalizeAudience()` retombe sur son defaut, donc
+        // l'utiliser ici activait vitrine + CRM pour une reponse inconnue
+        // (`test_reponse_inconnue_ne_produit_jamais_d_activation`) et pour un
+        // entretien sans audience (`test_company_name_ne_produit_jamais...`).
         if ($declaredPriorities === []) {
-            $audience = Company::normalizeAudience(
-                is_string($answers['audience'] ?? null) ? (string) $answers['audience'] : null
-            );
-            $declaredPriorities = self::AUDIENCE_DEFAULT_TOOLS[$audience] ?? [];
+            $audience = $answers['audience'] ?? null;
+            if (is_string($audience) && in_array($audience, Company::AUDIENCES, true)) {
+                $declaredPriorities = self::AUDIENCE_DEFAULT_TOOLS[$audience] ?? [];
+            }
         }
 
         foreach ($declaredPriorities as $tool) {
