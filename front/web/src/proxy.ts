@@ -90,6 +90,10 @@ const DASHBOARD_PREFIXES = [  '/dashboard',
   // activation de l'annuaire public (données de configuration du tenant).
   '/pharmacy',
   '/fuel',
+  // BC-37 FARM OS (#10256) — exploitation agricole (cheptel, parcelles,
+  // finance du tenant) : même gate cosmétique de session que le reste de la
+  // zone dashboard ; la garde réelle reste l'API (`module.farm_os`).
+  '/farm',
   // #8447 — « Mon Logiciel » (hub des apps du tenant) : zone dashboard.
   '/mon-logiciel',
   // ATS — pipeline recruteur : dossiers de candidature (données personnelles
@@ -329,6 +333,7 @@ export const config = {
     '/health/:path*', // BC-30 (#7792) HealthManager — gate session
     '/hospitality/:path*', // BC-32 (#7943) HospitalityManager — gate session
     '/fuel/:path*', // #7663 stations-service — gate session
+    '/farm/:path*', // BC-37 FARM OS (#10256) exploitation agricole — gate session
     '/mon-logiciel/:path*', // #8447 Mon Logiciel (hub apps tenant) — gate session
     '/recruitment/:path*', // ATS — pipeline recruteur (données candidats) — gate session
     '/commerce/:path*', // BC-17 espace vendeur — gate session (source unique #3377)

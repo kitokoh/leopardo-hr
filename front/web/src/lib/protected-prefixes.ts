@@ -71,6 +71,8 @@ export const PROTECTED_PREFIXES = [
   '/fuel',
   // BC-37 FARM OS (#10256) — espace exploitation agricole (elevage, parcelles,
   // travaux, finance) : donnees tenant, jamais servies sans session.
+  // Le PORTAIL CLIENT public vit hors de ce prefixe, sous
+  // `/exploitation/contact/{slug}` : un client n'a pas de compte.
   '/farm',
   // #8447 — « Mon Logiciel » (hub d'installation des apps du tenant) :
   // filtré par les solutions activées du tenant, jamais servi sans session.
