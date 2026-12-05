@@ -6,7 +6,7 @@ import { GraduationCap, ShieldCheck, Users } from 'lucide-react';
 import { apiFetch } from '@/lib/api-client';
 import { getPreferredLocale } from '@/lib/i18n';
 import { t } from '@/lib/i18n/locale-catalog';
-import { StatusBadge } from '../(dashboard)/edu-manager/_components/edu-ui';
+import { StatusBadge } from '@/components/edu/edu-ui';
 
 /**
  * EDU-013 (#5829) — Portail responsable légal.
