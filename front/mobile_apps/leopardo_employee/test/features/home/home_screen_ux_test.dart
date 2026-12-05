@@ -118,8 +118,7 @@ void main() {
     expect(find.text('Aucun module ouvert'), findsOneWidget);
   });
 
-  testWidgets('la grille ne déborde pas avec un texte agrandi',
-      (tester) async {
+  testWidgets('la grille ne déborde pas avec un texte agrandi', (tester) async {
     await tester.pumpWidget(
       app(
         _FakeAuthRepository.employee(
