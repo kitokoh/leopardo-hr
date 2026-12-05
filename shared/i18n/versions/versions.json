@@ -48,21 +48,21 @@
   "surfaces": {
     "web": {
       "checksums": {
-        "ar": "a8ea337824d0be32a8cf907ebb5d53dafd1883adc911c21c4cb8f4bcec33ff93",
-        "en": "df1d947154cc1e0003dfb66346681984d266d64749c48c0fbd456fee3651c93f",
-        "fr": "bc5992020db94dceaf177ff348cd18c08c4138ee347c9aa49541938a4a73284a",
-        "tr": "46aa7f41c6330cf8108cca6583e4e9e63602f596ccff179e6b9640049ec7ead7"
+        "ar": "867a1980b04119c15ce077a69b9992c71282e76030210b41bf09156e77165b72",
+        "en": "d75b5a01eeca8aaf05966c89da9d07603b77ccb12cfc1a07c873bf627d39ebce",
+        "fr": "323947a6ae4d447a2bb47f3c6ed67e1f2f21d270eee3fca318c5c12245f6761f",
+        "tr": "c7f4b9c775ed0c0cddcff80369ce6e3f0c7b146bffba4b261b7cb55f8425716c"
       },
-      "updated_at": "2026-12-04T16:58:00.950Z"
+      "updated_at": "2026-12-05T05:57:17.560Z"
     },
     "admin": {
       "checksums": {
-        "ar": "ab64db789c690866e53294198f49e177b31a879a05ec8e75f6b453805d27a618",
-        "en": "962bdbeab10aa5b1eb1f8f8bd586a6ae299e6316e237dc8150180f90a7f592fd",
-        "fr": "65578b7abb81c22f750041909b38c9e4242a306cd93987fc4d3dbc180145801c",
-        "tr": "0888aa2087290bf9b5d8e3dc3650f489b86a32b10043144013a04495a483553a"
+        "ar": "fc997a62d5ed6a0f0c9ad31c6f1b066273edfaa5d856a8c4e025674df4145f38",
+        "en": "20db5b769651ebca248078bed5a29fcdc1a9791deb05f173db8a1cc8fffc5139",
+        "fr": "de19782e483084f9ab99c5c6c0ecf91d64420fbace5ac44999bb7cb0a6cfd9d1",
+        "tr": "b48de0a3c21ac666b9230748c25e29b4d07c381b2f408f6724bf1c9cfacfa9ed"
       },
-      "updated_at": "2026-12-04T16:58:01.039Z"
+      "updated_at": "2026-12-05T05:57:17.638Z"
     }
   }
 }
