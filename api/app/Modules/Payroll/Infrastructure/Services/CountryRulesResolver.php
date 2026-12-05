@@ -12,10 +12,15 @@ use App\Modules\Payroll\Infrastructure\Services\CountryRules\CanadaPayrollRules;
 use App\Modules\Payroll\Infrastructure\Services\CountryRules\CedeaoPayrollRules;
 use App\Modules\Payroll\Infrastructure\Services\CountryRules\CemacPayrollRules;
 use App\Modules\Payroll\Infrastructure\Services\CountryRules\FrancePayrollRules;
+use App\Modules\Payroll\Infrastructure\Services\CountryRules\GhanaPayrollRules;
+use App\Modules\Payroll\Infrastructure\Services\CountryRules\KenyaPayrollRules;
 use App\Modules\Payroll\Infrastructure\Services\CountryRules\MoroccoPayrollRules;
+use App\Modules\Payroll\Infrastructure\Services\CountryRules\NigeriaPayrollRules;
 use App\Modules\Payroll\Infrastructure\Services\CountryRules\SenegalPayrollRules;
+use App\Modules\Payroll\Infrastructure\Services\CountryRules\SaudiArabiaPayrollRules;
 use App\Modules\Payroll\Infrastructure\Services\CountryRules\TunisiaPayrollRules;
 use App\Modules\Payroll\Infrastructure\Services\CountryRules\TurkeyPayrollRules;
+use App\Modules\Payroll\Infrastructure\Services\CountryRules\UnitedArabEmiratesPayrollRules;
 use App\Modules\Payroll\Infrastructure\Services\CountryRules\UnitedKingdomPayrollRules;
 use App\Modules\Payroll\Infrastructure\Services\CountryRules\UnitedStatesPayrollRules;
 use Illuminate\Support\Carbon;
@@ -89,6 +94,14 @@ class CountryRulesResolver
         // Packs EN (#5255) : GB (PAYE/NI) et US (fédéral) — pilotes 2026-27.
         $map['GB'] = new UnitedKingdomPayrollRules;
         $map['US'] = new UnitedStatesPayrollRules;
+
+        // Expansion internationale (#10296) : Golfe + Afrique anglophone,
+        // packs « pilot » (#10297 AE, #10298 SA, #10299 NG, #10300 KE, #10301 GH).
+        $map['AE'] = new UnitedArabEmiratesPayrollRules;
+        $map['SA'] = new SaudiArabiaPayrollRules;
+        $map['NG'] = new NigeriaPayrollRules;
+        $map['KE'] = new KenyaPayrollRules;
+        $map['GH'] = new GhanaPayrollRules;
 
         return $map;
     }
