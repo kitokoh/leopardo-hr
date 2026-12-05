@@ -21,12 +21,10 @@ import { SURFACE_VERTICALS } from '../kernel/domain/surface-identity';
 function brand(overrides: Partial<BrandLine> = {}): BrandLine {
   return {
     key: 'test',
-    displayName: 'Test',
     domain: 'restaurants.leopardo.app',
     role: 'specialised',
     audience: 'consumer',
     vertical: 'restaurant',
-    problem: 'Un problème.',
     attribution: { source: 'test-source', medium: 'referral', campaign: 'test' },
     status: 'target',
     ...overrides,

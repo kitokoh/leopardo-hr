@@ -62,8 +62,6 @@ export interface BrandLineAttribution {
 export interface BrandLine {
   /** Clé technique stable de la marque. */
   readonly key: string;
-  /** Nom public de la marque (ex. « Leopardo Restaurants »). */
-  readonly displayName: string;
   /** Domaine canonique de distribution, sans schéma. */
   readonly domain: string;
   /** Rôle : marque spécialisée ou marque tout-en-un. */
@@ -77,8 +75,6 @@ export interface BrandLine {
    * peut donc pas en déclarer une seule.
    */
   readonly vertical: SurfaceVertical | null;
-  /** Problème défini que la marque résout, en une phrase. */
-  readonly problem: string;
   /** Attribution de mesure. */
   readonly attribution: BrandLineAttribution;
   /** Statut de distribution. */
@@ -116,100 +112,82 @@ export const BRAND_LINE_ATTRIBUTION: Readonly<Record<string, BrandLineAttributio
 export const BRAND_LINE: readonly BrandLine[] = [
   {
     key: 'hub',
-    displayName: 'Leopardo Découvrir',
     domain: 'decouvrir.leopardo.app',
     role: 'all-in-one',
     audience: 'consumer',
     vertical: null,
-    problem: 'Trouver un professionnel, un service ou une offre sans savoir à quelle verticale il appartient.',
     attribution: BRAND_LINE_ATTRIBUTION.hub,
     status: 'target',
   },
   {
     key: 'restaurants',
-    displayName: 'Leopardo Restaurants',
     domain: 'restaurants.leopardo.app',
     role: 'specialised',
     audience: 'consumer',
     vertical: 'restaurant',
-    problem: 'Trouver une table, consulter la carte et réserver en deux gestes.',
     attribution: BRAND_LINE_ATTRIBUTION.restaurants,
     status: 'target',
   },
   {
     key: 'retail',
-    displayName: 'Leopardo Marché',
     domain: 'marche.leopardo.app',
     role: 'specialised',
     audience: 'consumer',
     vertical: 'retail',
-    problem: 'Voir le catalogue des boutiques près de chez soi et commander.',
     attribution: BRAND_LINE_ATTRIBUTION.retail,
     status: 'target',
   },
   {
     key: 'hospitality',
-    displayName: 'Leopardo Séjours',
     domain: 'sejours.leopardo.app',
     role: 'specialised',
     audience: 'consumer',
     vertical: 'hospitality',
-    problem: 'Trouver une disponibilité et réserver un hébergement en direct.',
     attribution: BRAND_LINE_ATTRIBUTION.hospitality,
     status: 'target',
   },
   {
     key: 'trade',
-    displayName: 'Leopardo Entreprises',
     domain: 'entreprises.leopardo.app',
     role: 'specialised',
     audience: 'business',
     vertical: 'trade',
-    problem: 'Identifier des fournisseurs et négociants vérifiés et demander un devis.',
     attribution: BRAND_LINE_ATTRIBUTION.trade,
     status: 'target',
   },
   {
     key: 'travel',
-    displayName: 'Leopardo Billets',
     domain: 'billets.leopardo.app',
     role: 'specialised',
     audience: 'consumer',
     vertical: 'travel',
-    problem: 'Comparer des trajets datés et réserver une place.',
     attribution: BRAND_LINE_ATTRIBUTION.travel,
     status: 'target',
   },
   {
     key: 'pharmacy',
-    displayName: 'Leopardo Pharmacies',
     domain: 'pharmacies.leopardo.app',
     role: 'specialised',
     audience: 'consumer',
     vertical: 'pharmacy',
-    problem: 'Trouver une officine, ses horaires et sa garde.',
     attribution: BRAND_LINE_ATTRIBUTION.pharmacy,
     status: 'target',
   },
   {
     key: 'vtc',
-    displayName: 'Leopardo Mobilité',
     domain: 'mobilite.leopardo.app',
     role: 'specialised',
     audience: 'consumer',
     vertical: 'vtc',
-    problem: 'Comparer des opérateurs et obtenir un chauffeur maintenant.',
     attribution: BRAND_LINE_ATTRIBUTION.vtc,
     status: 'target',
   },
   {
     key: 'careers',
-    displayName: 'Leopardo Emploi',
     domain: 'emploi.leopardo.app',
     role: 'specialised',
     audience: 'consumer',
     vertical: 'careers',
-    problem: 'Trouver les offres des entreprises qui recrutent et postuler.',
     attribution: BRAND_LINE_ATTRIBUTION.careers,
     status: 'target',
   },
@@ -225,9 +203,6 @@ export const BRAND_LINE: readonly BrandLine[] = [
 export function assertBrandLine(brand: BrandLine): void {
   if (!brand.key) {
     throw new Error('brand-line: `key` vide');
-  }
-  if (!brand.displayName) {
-    throw new Error(`[${brand.key}] brand-line: \`displayName\` vide`);
   }
   if (!brand.domain || brand.domain.includes('/') || brand.domain.includes('://')) {
     throw new Error(`[${brand.key}] brand-line: \`domain\` invalide : ${String(brand.domain)}`);
