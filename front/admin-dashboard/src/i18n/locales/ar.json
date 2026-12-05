@@ -7399,7 +7399,7 @@
       "resolve": "حل",
       "transitionFailed": "فشل الإجراء على التنبيه.",
       "preferencesTitle": "تفضيلات الإشعارات",
-      "preferencesSubtitle": "القنوات التي يخطرك الخادم عبرها لهذه المحطة.",
+      "preferencesSubtitle": "القنوات التي يرسل عبرها الخادم الإشعارات لهذه المحطة.",
       "preferencesEmpty": "لا توجد تفضيلات مسجلة.",
       "status_open": "مفتوح",
       "status_acknowledged": "مؤكد",

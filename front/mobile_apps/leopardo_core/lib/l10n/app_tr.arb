@@ -5329,7 +5329,7 @@
   "fuelAlertsResolve": "Çöz",
   "fuelAlertsTransitionfailed": "Uyarı üzerindeki işlem başarısız.",
   "fuelAlertsPreferencestitle": "Bildirim tercihleri",
-  "fuelAlertsPreferencessubtitle": "Sunucunun bu istasyon için sizi bilgilendirdiği kanallar.",
+  "fuelAlertsPreferencessubtitle": "Sunucunun bu istasyon için size bildirim gönderdiği kanallar.",
   "fuelAlertsPreferencesempty": "Kayıtlı tercih yok.",
   "fuelAlertsStatusOpen": "Açık",
   "fuelAlertsStatusAcknowledged": "Onaylandı",

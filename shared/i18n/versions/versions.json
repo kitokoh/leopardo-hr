@@ -25,22 +25,22 @@
   },
   "locales": {
     "fr": {
-      "checksum": "dadfa0f0ac02e18e279fbeff8bcdde427b67a4874cf0eb2bbfa87f587b8fbeee",
+      "checksum": "d06b63a24633aaec31d20ae3d6a60db52408b7e9a22cee8b2cf0499bf4b7682a",
       "version": "1.0.1",
       "updated_at": "2026-11-10T13:00:00Z"
     },
     "ar": {
-      "checksum": "632cbadd94807525e3ad2972c2aae5c3e410ee70dc9283230905c29350c3b28e",
+      "checksum": "682d017b7040418233b859b134da7d81f17ffb03097a725bd50e05895732ddb0",
       "version": "1.0.1",
       "updated_at": "2026-11-10T13:00:00Z"
     },
     "tr": {
-      "checksum": "5fae81737848be496f9fb3a63e6fc7f99806d747e6a60a3c549ceb4f6a5fd238",
+      "checksum": "b8ccebee9322fea6ae7d78bc5868a5ee3c486131cfc3d4014721d75638df1947",
       "version": "1.0.1",
       "updated_at": "2026-11-10T13:00:00Z"
     },
     "en": {
-      "checksum": "9d341fa42485a0834c6080d6594e6de20b30fd013935c05b2bdbf963c53f1a01",
+      "checksum": "243e5a56be8d4ab2680022aabcdd5c3ad8139cb733701461e3227182aba7851f",
       "version": "1.0.1",
       "updated_at": "2026-11-10T13:00:00Z"
     }
@@ -48,21 +48,21 @@
   "surfaces": {
     "web": {
       "checksums": {
-        "ar": "632cbadd94807525e3ad2972c2aae5c3e410ee70dc9283230905c29350c3b28e",
+        "ar": "5ca68898c6bba1b9a777372f328b3b3385ab37730eaff6f363c26505b9170ee9",
         "en": "9d341fa42485a0834c6080d6594e6de20b30fd013935c05b2bdbf963c53f1a01",
         "fr": "dadfa0f0ac02e18e279fbeff8bcdde427b67a4874cf0eb2bbfa87f587b8fbeee",
-        "tr": "5fae81737848be496f9fb3a63e6fc7f99806d747e6a60a3c549ceb4f6a5fd238"
+        "tr": "2b8fc2c427882f2ff343dcb2418572930c4f4a58814c24e568fb12d13b2875c9"
       },
-      "updated_at": "2026-12-05T01:59:30.905Z"
+      "updated_at": "2026-12-05T01:46:38.099Z"
     },
     "admin": {
       "checksums": {
-        "ar": "33b1e6bc09a5b86cee7725746eabb9bfebc082fc3ea3ba3649523e9ff3414467",
+        "ar": "7daf3f8e70e5a2cb82bf2bba5938de89bb92381c2589e50cf0875d628b1b66ee",
         "en": "e159082594d9001ab4fe92ca53e429b0c74534c80d92f48c56a3a7b39599c543",
         "fr": "6d5f1cf67c477aa2d900f1be6c2261424b150c6f1aeb8880a5675eeaedd21544",
-        "tr": "77378d45437791b9641560acf074294cd4655e733af5133b8687c91cdce6a9c8"
+        "tr": "ab36b7db50234f27e5e39f30f8617b04a1875ac2c09797684b1111761089b4fa"
       },
-      "updated_at": "2026-12-05T01:59:31.102Z"
+      "updated_at": "2026-12-05T01:46:38.295Z"
     }
   }
 }

@@ -7399,7 +7399,7 @@
       "resolve": "Çöz",
       "transitionFailed": "Uyarı üzerindeki işlem başarısız.",
       "preferencesTitle": "Bildirim tercihleri",
-      "preferencesSubtitle": "Sunucunun bu istasyon için sizi bilgilendirdiği kanallar.",
+      "preferencesSubtitle": "Sunucunun bu istasyon için size bildirim gönderdiği kanallar.",
       "preferencesEmpty": "Kayıtlı tercih yok.",
       "status_open": "Açık",
       "status_acknowledged": "Onaylandı",

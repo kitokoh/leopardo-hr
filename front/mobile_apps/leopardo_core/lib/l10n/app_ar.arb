@@ -5329,7 +5329,7 @@
   "fuelAlertsResolve": "حل",
   "fuelAlertsTransitionfailed": "فشل الإجراء على التنبيه.",
   "fuelAlertsPreferencestitle": "تفضيلات الإشعارات",
-  "fuelAlertsPreferencessubtitle": "القنوات التي يخطرك الخادم عبرها لهذه المحطة.",
+  "fuelAlertsPreferencessubtitle": "القنوات التي يرسل عبرها الخادم الإشعارات لهذه المحطة.",
   "fuelAlertsPreferencesempty": "لا توجد تفضيلات مسجلة.",
   "fuelAlertsStatusOpen": "مفتوح",
   "fuelAlertsStatusAcknowledged": "مؤكد",
