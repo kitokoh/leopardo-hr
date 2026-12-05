@@ -660,7 +660,13 @@ jobs:
           )
 
           if [[ ${#changed_php_files[@]} -eq 0 ]]; then
-            echo "No changed backend PHP files matched the PHPStan gate." | tee storage/test-results/phpstan.txt
+            # Issue #3310 — le message ne va PAS dans phpstan.txt : le resume
+            # compte ses lignes (awk END NR) et un run vert par absence
+            # affichait « PHPStan findings captured: 1 » alors qu'aucun finding
+            # n'avait ete capture. Le fichier reste VIDE (0 finding), le
+            # message reste dans le log du job.
+            echo "No changed backend PHP files matched the PHPStan gate."
+            : > storage/test-results/phpstan.txt
             exit 0
           fi
 
