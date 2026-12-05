@@ -27,38 +27,37 @@ export type MobileChannelState = 'ok' | 'failed' | 'unknown';
  * État observé du canal de distribution, par slug d'application du catalogue.
  *
  * Provenance : dernier run de `mobile-distribute-main.yml` sur `main`.
- * Dernière observation — run `40677191254` (2026-10-28) :
- *   - `Distribute employee to Firebase`  → success
- *   - `Distribute manager to Firebase`   → success
- *   - `Distribute platform_admin to Firebase` → success
- *   - `Distribute hr to Firebase`        → success
  *
- * Les quatre canaux sont verts : la table est donc VIDE. Un slug absent n'est
- * pas « en échec » (voir `isDistributionFailed`) — c'est exactement la
- * sémantique voulue ici. La garde `mobile-distribution-status-guard.yml`
- * échouait sur une déclaration périmée (`employee`/`manager` encore `failed`
- * alors que le run du 2026-10-28 est vert) : c'est cette déclaration qui était
- * fausse, pas le canal.
+ * Dernière observation — run `47390085035` (2026-12-04T17:43), mesurée par
+ * `python3 dev-hub/tools/check-mobile-distribution-status.py` :
+ *   - `Distribute employee to Firebase`     → failure
+ *   - `Distribute manager to Firebase`      → failure
+ *   - `Distribute hr to Firebase`           → failure
+ *   - `Distribute platform_admin to Firebase` → failure
+ *
+ * Les quatre canaux natifs sont donc RÉELLEMENT en échec : les déclarer `ok`
+ * (ou les omettre) ferait annoncer par la fiche une application dont le build
+ * n'existe pas — exactement le mensonge que #6697 interdit. La garde
+ * `mobile-distribution-status-guard.yml`, requise sur `main`, le refusait
+ * (« canal EN ÉCHEC en CI mais déclaré ok »), ce qui bloquait TOUTE fusion :
+ * la déclaration était périmée, pas les canaux.
+ *
+ * Conséquence assumée : `isDistributionHealthy()` rend `false` pour ces quatre
+ * slugs, donc le catalogue les requalifie en `not_distributed` et n'affiche
+ * plus de bouton d'installation vers un build inexistant. Dès qu'un run de
+ * `mobile-distribute-main.yml` repasse au vert, **retirer** l'entrée
+ * correspondante (et mettre à jour `MOBILE_DISTRIBUTION_STATUS_SOURCE`) — la
+ * garde signale l'inverse (« canal VERT en CI mais déclaré failed »).
  *
  * Seules les apps dont le canal est un build natif distribué (Firebase/store)
  * figurent ici. Les apps servies par un simple lien web ne sont JAMAIS
  * concernées (critère d'acceptation #8628).
  */
 export const MOBILE_DISTRIBUTION_STATUS: Record<string, MobileChannelState> = {
-  // Observation du run `44523068667` (2026-11-19T12:21) : `employee`,
-  // `manager`, `platform_admin` et `hr` sont VERTS ; seul `accounting` est en
-  // échec, à l'étape « Resolve Firebase distribution readiness » — le
+  // Observation du run `44523068667` (2026-11-19T12:21) : `accounting` est en
+  // échec à l'étape « Resolve Firebase distribution readiness » — le
   // `google-services.json` restauré ne déclare aucun client Android pour
-  // `com.leopardo.accounting` (#9492). La table déclarait encore les quatre
-  // canaux verts comme `failed` sur la base du run `42762379168`
-  // (2026-11-10) : c'est cette déclaration qui était devenue fausse, pas les
-  // canaux — la garde `mobile-distribution-status-guard.yml` le signalait.
-  //
-  // Conséquence assumée : `isDistributionHealthy()` rend `false` pour
-  // `accounting-mobile` uniquement, donc le catalogue le requalifie en
-  // `not_distributed` et n'affiche plus de bouton d'installation vers un
-  // build inexistant (règle d'honnêteté #6697). Les quatre autres canaux
-  // étant réellement verts, leurs fiches peuvent de nouveau annoncer l'app.
+  // `com.leopardo.accounting` (#9492).
   //
   // `unknown` et non `failed` : le canal n'est pas cassé, il n'EXISTE pas
   // encore — l'app Android n'est pas enregistrée dans le projet Firebase
@@ -66,30 +65,17 @@ export const MOBILE_DISTRIBUTION_STATUS: Record<string, MobileChannelState> = {
   // `failed` mentirait sur la nature du problème. `unknown` reste
   // fail-closed : non publiable, exactement comme `failed`.
   'accounting-mobile': 'unknown',
-  // Observation du run `45984755280` (2026-11-27T10:45) : les ONZE canaux sont
-  // VERTS, `hr` compris (« Distribute hr to Firebase » → success). La table
-  // déclarait encore `hr-mobile` en `failed` sur la base d'un échec transitoire
-  // du même run (conclusion `failure` relevée à 10:47:55) : c'est cette
-  // déclaration qui était devenue fausse, pas le canal — la garde
-  // `mobile-distribution-status-guard.yml` le signalait (« canal VERT en CI
-  // mais déclaré failed »).
-  //
-  // Conséquence : `isDistributionHealthy()` rend de nouveau `true` pour
-  // `hr-mobile`, donc le catalogue peut annoncer l'app. La règle d'honnêteté
-  // #6697 reste respectée : le canal est réellement vert, vérifié sur le run
-  // de référence.
-  //
-  // Observation du run `46997172355` (2026-12-02T23:43) : le job
-  // « Distribute manager to Firebase » est de nouveau VERT. La table
-  // déclarait `manager` en `failed` sur la base du run `46677689010`
-  // (2026-12-01) : c'est cette déclaration qui était devenue fausse, pas le
-  // canal — la garde `mobile-distribution-status-guard.yml` le signalait
-  // (« canal VERT en CI mais déclaré failed »). On retire donc l'entrée :
-  // `manager` est réellement vert, la fiche peut annoncer l'app (#6697).
+  // Run `47390085035` (2026-12-04T17:43) — mesuré, les quatre canaux natifs
+  // sont en échec. Un canal observé en échec et déclaré `ok`/absent bloque
+  // la garde requise et donc toutes les fusions.
+  'employee': 'failed',
+  'manager': 'failed',
+  'hr-mobile': 'failed',
+  'platform-admin': 'failed',
 };
 
 /** Référence du run CI qui a produit l'état ci-dessus (traçabilité). */
-export const MOBILE_DISTRIBUTION_STATUS_SOURCE = 'mobile-distribute-main.yml@46997172355';
+export const MOBILE_DISTRIBUTION_STATUS_SOURCE = 'mobile-distribute-main.yml@47390085035';
 
 /**
  * Le canal de distribution de cette application est-il en échec connu ?
