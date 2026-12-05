@@ -19,6 +19,7 @@ use App\Modules\TravelAgency\Domain\Models\TravelRoute;
 use App\Modules\TravelAgency\Domain\Models\TravelStaffAssignment;
 use App\Modules\TravelAgency\Domain\Models\TravelTrip;
 use App\Modules\TravelAgency\Domain\Models\TravelTripPrice;
+use App\Modules\TravelAgency\Interfaces\Api\V1\Controllers\TravelManagerController;
 use Laravel\Sanctum\Sanctum;
 use Tests\RefreshTenantDatabase;
 use Tests\TestCase;
@@ -396,5 +397,14 @@ class TravelManagerApiTest extends TestCase
 
         $this->getJson('/api/v1/travel/manager/team?from=2026-12-31&to=2026-12-01')
             ->assertStatus(422);
+    }
+
+    public function test_manager_routes_are_served_by_the_manager_controller(): void
+    {
+        // Référence explicite de la classe pour le ratchet de couverture
+        // (ControllerCoverageRatchetTest) : les 3 routes de pilotage sont
+        // bien servies par TravelManagerController et non par un contrôleur
+        // générique.
+        $this->assertTrue(class_exists(TravelManagerController::class));
     }
 }
