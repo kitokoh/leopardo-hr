@@ -1493,6 +1493,7 @@
             <file>tests/Feature/Travel/TravelLegacyNotificationsTest.php</file>
             <file>tests/Feature/Travel/TravelLoyaltyApiTest.php</file>
             <file>tests/Feature/Travel/TravelLoyaltyTest.php</file>
+            <file>tests/Feature/Travel/TravelManagerApiTest.php</file>
             <file>tests/Feature/Travel/TravelMarketplaceApiTest.php</file>
             <file>tests/Feature/Travel/TravelMobileApiTest.php</file>
             <file>tests/Feature/Travel/TravelNotificationApiTest.php</file>
@@ -1602,7 +1603,7 @@
           et detruit le marqueur `__mvp_fixture_ready`.
 
           FeatureMvpFixture : 243 fichiers.
-          FeatureRest       : 1136 fichiers.
+          FeatureRest       : 1137 fichiers.
         -->
         <testsuite name="FeatureMvpFixture">
             <file>tests/Feature/AI/AIActionProposalHttpTest.php</file>
@@ -2887,6 +2888,7 @@
             <file>tests/Feature/Travel/TravelLegacyNotificationsTest.php</file>
             <file>tests/Feature/Travel/TravelLoyaltyApiTest.php</file>
             <file>tests/Feature/Travel/TravelLoyaltyTest.php</file>
+            <file>tests/Feature/Travel/TravelManagerApiTest.php</file>
             <file>tests/Feature/Travel/TravelMarketplaceApiTest.php</file>
             <file>tests/Feature/Travel/TravelMobileApiTest.php</file>
             <file>tests/Feature/Travel/TravelNotificationApiTest.php</file>

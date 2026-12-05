@@ -16,11 +16,12 @@ import {
   evaluateSurfaceHostRequest,
   localizeSurfaceIdentity,
   requireSurface,
+  surfaceIconAssets,
   surfaceRegistry,
 } from '../index';
 import { SURFACE_COPY_LOCALES } from '../copy/surfaces-copy';
 import { buildSurfaceManifest } from '../portal/data/surface-manifest';
-import { buildSurfacePageMetadata } from '../portal/data/surface-metadata';
+import { buildSurfaceLayoutMetadata, buildSurfacePageMetadata } from '../portal/data/surface-metadata';
 import { buildVerticalSitemap } from '../portal/data/surface-sitemap';
 
 const PUBLIC_ROOT = join(process.cwd(), 'public');
@@ -149,6 +150,53 @@ describe('identités complètes des 8 vitrines grand public', () => {
     expect(shortNames.size).toBe(8);
     expect(icons.size).toBe(8);
     expect(ogs.size).toBe(8);
+  });
+
+  it('installe chaque vitrine avec SES icônes, jamais celles du produit RH (#10268)', () => {
+    // Avant #10268, `apple-touch-icon` et les PNG du manifeste pointaient vers
+    // la racine partagée : une vitrine installée depuis son domaine dédié
+    // portait l'icône du produit RH. C'était le dernier résidu du modèle
+    // « un seul site avec des routes ».
+    const installed = new Set<string>();
+
+    for (const vertical of SURFACE_VERTICALS) {
+      const id = requireSurface(surfaceRegistry, vertical);
+      const assets = surfaceIconAssets(id);
+
+      // Les cinq fichiers d'installation vivent dans le dossier de l'icône de
+      // la verticale — pas à la racine partagée.
+      for (const path of [
+        assets.png192,
+        assets.png512,
+        assets.maskable192,
+        assets.maskable512,
+        assets.appleTouch,
+      ]) {
+        expect(path.startsWith('/surfaces/')).toBe(true);
+        expect(path).not.toBe('/apple-touch-icon.png');
+        expect(path).not.toBe('/icon-192.png');
+        expect(path).not.toBe('/icon-512.png');
+        expect(existsSync(join(PUBLIC_ROOT, path.replace(/^\//, '')))).toBe(true);
+        installed.add(path);
+      }
+
+      // Le manifeste PWA sert les PNG de la verticale, plus ceux du produit RH.
+      const manifest = buildSurfaceManifest(id, 'fr', true);
+      const sources = manifest.icons.map((icon) => icon.src);
+      expect(sources).toContain(assets.png192);
+      expect(sources).toContain(assets.png512);
+      expect(sources).not.toContain('/icon-192.png');
+      expect(sources).not.toContain('/icon-512.png');
+
+      // Les métadonnées de layout (iOS) pointent vers l'icône de la verticale.
+      const layout = buildSurfaceLayoutMetadata(id, 'fr');
+      const icons = layout.icons as { apple?: { url: string }[] } | undefined;
+      expect(icons?.apple?.[0]?.url).toBe(assets.appleTouch);
+    }
+
+    // 8 verticales × 5 fichiers, tous distincts : aucune ne peut installer
+    // l'identité d'une autre.
+    expect(installed.size).toBe(40);
   });
 
   it('localise chaque identité dans les 4 locales et produit manifeste et métadonnées cohérents', () => {

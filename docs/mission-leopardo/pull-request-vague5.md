@@ -6,7 +6,7 @@ Branche `fix/vitrine-hero-constellation-ux` → `main`.
 
 Cette PR corrige dix retours utilisateur sur la vitrine publique (héros +
 constellation « Business OS ») et les transforme en comportements vérifiables.
-L'audit préalable est dans `docs/mission-leopardo/MISSION_LEOPARDO_AUDIT.md` ;
+L'audit préalable est dans `docs/archive/missions-2026-10/RAPPORTS_MISSIONS_2026-10.md` ;
 les conventions i18n du dépôt sont respectées (sources uniquement, puis sync).
 
 ## Changements
