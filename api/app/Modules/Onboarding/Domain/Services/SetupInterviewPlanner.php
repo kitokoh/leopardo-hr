@@ -248,11 +248,21 @@ final class SetupInterviewPlanner
         // #10205 — aucune priorité déclarée : appliquer le préréglage du
         // segment (B2C/B2B). Une priorité explicite n'est JAMAIS complétée ni
         // remplacée : le client décide, le moteur propose.
+        //
+        // #10233 — le préréglage ne s'applique QUE si une audience est
+        // EXPLICITEMENT déclarée et valide. `normalizeAudience()` ramène toute
+        // valeur absente ou inconnue sur `b2c` : l'appeler ici activait donc
+        // vitrine + CRM pour un entretien qui n'avait rien déclaré, ce qui
+        // cassait l'invariant fail-closed #7493 (« une réponse inconnue ne
+        // produit jamais d'activation »). Une audience absente ou hors
+        // allowlist laisse le plan inchangé, comme avant #10205.
         if ($declaredPriorities === []) {
-            $audience = Company::normalizeAudience(
-                is_string($answers['audience'] ?? null) ? (string) $answers['audience'] : null
-            );
-            $declaredPriorities = self::AUDIENCE_DEFAULT_TOOLS[$audience] ?? [];
+            $rawAudience = $answers['audience'] ?? null;
+            $declaredAudience = is_string($rawAudience) ? strtolower(trim($rawAudience)) : null;
+
+            if ($declaredAudience !== null && in_array($declaredAudience, Company::AUDIENCES, true)) {
+                $declaredPriorities = self::AUDIENCE_DEFAULT_TOOLS[$declaredAudience] ?? [];
+            }
         }
 
         foreach ($declaredPriorities as $tool) {
