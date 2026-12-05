@@ -261,7 +261,7 @@ final class SetupInterviewPlanner
             $declaredAudience = is_string($rawAudience) ? strtolower(trim($rawAudience)) : null;
 
             if ($declaredAudience !== null && in_array($declaredAudience, Company::AUDIENCES, true)) {
-                $declaredPriorities = self::AUDIENCE_DEFAULT_TOOLS[$declaredAudience] ?? [];
+                $declaredPriorities = self::AUDIENCE_DEFAULT_TOOLS[$declaredAudience];
             }
         }
 
