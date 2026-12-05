@@ -121,6 +121,10 @@ const DASHBOARD_PREFIXES = [  '/dashboard',
   '/demandes-publiques',
   // #9333 — piste d'audit du tenant : traçabilité nominative, zone dashboard.
   '/audit-logs',
+  // SALON-001 (#10244) — espace salon : même gate cosmétique de session que
+  // le reste de la zone dashboard (la garde réelle reste l'API : policy +
+  // scope BelongsToCompany, 403 pour un client).
+  '/salon',
 ];
 
 export function proxy(request: NextRequest) {
@@ -344,6 +348,7 @@ export const config = {
     '/demandes-publiques/:path*', // BOS-CHAT (#8760) boîte de réception publique — gate session
     '/library-admin/:path*', // BC-40 LIBRARY (#9224) back-office bibliothèque — gate session
     '/audit-logs/:path*', // #9333 piste d'audit du tenant — gate session
+    '/salon/:path*', // SALON-001 (#10244) espace salon — gate session
     // Vitrine BUSINESS — ?lang= → en-tête x-vitrine-lang (issue #4004).
     // Depuis #9358 la vitrine commerciale vit sous `/business` : une seule
     // entrée de matcher couvre ses 36 pages (l'ancienne liste énumérait

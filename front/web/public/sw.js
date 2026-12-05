@@ -78,6 +78,9 @@ const PROTECTED_PREFIXES = [
   // BC-40 LIBRARY (#9224) — back-office bibliothèque du tenant : jamais
   // pré-caché (données tenant, contenu éditorial en cours).
   '/library-admin',
+  // SALON-001 (#10244) — espace salon (zone dashboard) : agenda, clients,
+  // notes internes. Jamais pré-caché.
+  '/salon',
 ];
 
 function isProtectedPath(url) {

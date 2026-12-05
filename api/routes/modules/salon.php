@@ -26,6 +26,8 @@ use Illuminate\Support\Facades\Route;
 Route::middleware(['throttle:api', 'auth:user_api', 'account.active'])
     ->prefix('salon/me')
     ->group(function (): void {
+        // Salons du client (résolution du salon courant sans slug dans l'URL).
+        Route::get('/salons', [SalonClientController::class, 'salons']);
         Route::get('/{slug}/context', [SalonClientController::class, 'context'])
             ->where('slug', '[a-z0-9-]{1,80}');
         Route::get('/{slug}/appointments', [SalonClientController::class, 'appointments'])

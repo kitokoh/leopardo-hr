@@ -36,6 +36,51 @@ class SalonClientController extends Controller
     ) {}
 
     /**
+     * Salons auxquels le client connecté est rattaché.
+     *
+     * Permet à l'espace client (`/mes-rendez-vous`) de fonctionner sans
+     * connaître le slug dans l'URL : le premier salon rattaché est le salon
+     * courant. Un compte sans rattachement reçoit une liste vide.
+     */
+    public function salons(Request $request): JsonResponse
+    {
+        /** @var User $actor */
+        $actor = $request->user('user_api');
+
+        $profiles = SalonProfile::query()
+            ->where('user_type', SalonProfile::USER_TYPE_USER)
+            ->where('user_id', $actor->id)
+            ->get();
+
+        $salons = Salon::query()
+            ->withoutGlobalScope('company')
+            ->whereIn('company_id', $profiles->pluck('company_id')->all())
+            ->get()
+            ->keyBy('company_id');
+
+        return response()->json([
+            'data' => $profiles
+                ->map(function (SalonProfile $profile) use ($salons): ?array {
+                    $salon = $salons->get($profile->company_id);
+
+                    if ($salon === null) {
+                        return null;
+                    }
+
+                    return [
+                        'slug' => $salon->slug,
+                        'name' => $salon->name,
+                        'role' => $profile->role,
+                        'timezone' => $salon->timezone,
+                        'currency' => $salon->currency,
+                    ];
+                })
+                ->filter()
+                ->values(),
+        ]);
+    }
+
+    /**
      * Contexte du client : salon, rôle, profil.
      */
     public function context(Request $request, string $slug): JsonResponse
