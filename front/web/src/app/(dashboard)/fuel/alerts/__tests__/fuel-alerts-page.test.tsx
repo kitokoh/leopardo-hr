@@ -65,8 +65,8 @@ const ALERTS = {
 
 const PREFS = {
   data: [
-    { id: 1, station_id: 1, event_type: 'tank_low_level', channel: 'email', enabled: true },
-    { id: 2, station_id: 1, event_type: 'tank_low_level', channel: 'sms', enabled: false },
+    { id: 1, station_id: 1, event_type: 'incident', channel: 'email', enabled: true },
+    { id: 2, station_id: 1, event_type: 'incident', channel: 'in_app', enabled: false },
   ],
 };
 
@@ -142,17 +142,100 @@ describe('Alertes (FUEL-MGR-03)', () => {
     expect(screen.getByTestId('alert-32-resolve')).toBeInTheDocument();
   });
 
-  it('affiche les préférences de notification', async () => {
+  it('affiche les préférences de notification éditables (FUEL-MGR-07)', async () => {
     mockLoad();
 
     render(<FuelAlertsPage />);
 
     expect(await screen.findByTestId('alert-preferences')).toBeInTheDocument();
-    // La section est rendue avant les données : on attend la ligne, pas le conteneur.
-    expect(await screen.findByTestId('preference-row-1')).toBeInTheDocument();
-    expect(screen.getByTestId('preference-row-2')).toBeInTheDocument();
-    expect(screen.getByText('email')).toBeInTheDocument();
-    expect(screen.getByText('sms')).toBeInTheDocument();
+    // La matrice est rendue depuis les constantes du domaine, pas depuis les
+    // lignes existantes : une préférence absente reste modifiable.
+    expect(await screen.findByTestId('preference-row-incident')).toBeInTheDocument();
+    expect(screen.getByTestId('preference-row-reading_anomaly')).toBeInTheDocument();
+    // `incident` + `email` est activée côté serveur (PREFS).
+    expect(screen.getByTestId('pref-incident-email')).toBeChecked();
+    expect(screen.getByTestId('pref-incident-push')).not.toBeChecked();
+  });
+
+  it('enregistre les préférences via le PUT (FUEL-MGR-07)', async () => {
+    const user = userEvent.setup();
+    mockLoad();
+
+    render(<FuelAlertsPage />);
+    await screen.findByTestId('preference-row-incident');
+
+    await user.click(screen.getByTestId('pref-incident-push'));
+    await user.click(screen.getByTestId('preferences-save'));
+
+    await waitFor(() => {
+      const call = mockedApiFetch.mock.calls.find(
+        ([path, init]) => path === '/fuel-station/notifications/preferences' && init?.method === 'PUT',
+      );
+      expect(call).toBeDefined();
+      const body = JSON.parse(String(call?.[1]?.body)) as {
+        preferences: { event_type: string; channel: string; enabled: boolean }[];
+      };
+      // Matrice complète 5 × 3 : le serveur fait un upsert idempotent.
+      expect(body.preferences).toHaveLength(15);
+      const pushed = body.preferences.find(
+        (preference) => preference.event_type === 'incident' && preference.channel === 'push',
+      );
+      expect(pushed?.enabled).toBe(true);
+      // Les valeurs restent dans les listes du domaine (sinon 422).
+      for (const preference of body.preferences) {
+        expect(['reading_anomaly', 'stock_variance', 'missing_close', 'maintenance_due', 'incident']).toContain(
+          preference.event_type,
+        );
+        expect(['in_app', 'email', 'push']).toContain(preference.channel);
+      }
+    });
+
+    expect(await screen.findByText('Préférences enregistrées.')).toBeInTheDocument();
+  });
+
+  it('affiche l’erreur API quand l’enregistrement des préférences est refusé', async () => {
+    const user = userEvent.setup();
+    mockedApiFetch.mockImplementation(async (path: string, init?: RequestInit) => {
+      if (path === '/fuel-station/notifications/preferences' && init?.method === 'PUT') {
+        return jsonResponse({ message: 'Action non autorisée' }, 403);
+      }
+      if (path.startsWith('/fuel-station/stations')) return jsonResponse(STATIONS);
+      if (path.startsWith('/fuel-station/alerts')) return jsonResponse(ALERTS);
+      if (path.startsWith('/fuel-station/notifications/preferences')) return jsonResponse(PREFS);
+      return jsonResponse({ data: [] });
+    });
+
+    render(<FuelAlertsPage />);
+    await screen.findByTestId('preference-row-incident');
+
+    await user.click(screen.getByTestId('preferences-save'));
+
+    expect(await screen.findByText('Action non autorisée')).toBeInTheDocument();
+  });
+
+  it('pagine les alertes côté serveur (FUEL-MGR-08)', async () => {
+    const user = userEvent.setup();
+    mockedApiFetch.mockImplementation(async (path: string) => {
+      if (path.startsWith('/fuel-station/stations')) return jsonResponse(STATIONS);
+      if (path.startsWith('/fuel-station/alerts')) {
+        const page = new URL(path, 'http://x').searchParams.get('page') ?? '1';
+        return jsonResponse({
+          data: page === '2' ? [{ ...ALERTS.data[0], id: 77, event_type: 'alerte_page_2' }] : ALERTS.data,
+          meta: { current_page: Number(page), last_page: 2, total: 3 },
+        });
+      }
+      if (path.startsWith('/fuel-station/notifications/preferences')) return jsonResponse(PREFS);
+      return jsonResponse({ data: [] });
+    });
+
+    render(<FuelAlertsPage />);
+    await screen.findByTestId('alert-row-31');
+
+    expect(screen.getByTestId('alert-pagination-prev')).toBeDisabled();
+    await user.click(screen.getByTestId('alert-pagination-next'));
+
+    expect(await screen.findByTestId('alert-row-77')).toBeInTheDocument();
+    expect(screen.getByTestId('alert-pagination-next')).toBeDisabled();
   });
 
   it('affiche un état vide explicite sans alerte', async () => {

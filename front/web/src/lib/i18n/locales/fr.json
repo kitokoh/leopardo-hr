@@ -6527,7 +6527,12 @@
       "loading": "Chargement…",
       "edit": "Modifier",
       "remove": "Supprimer",
-      "close": "Fermer"
+      "close": "Fermer",
+      "paginationPrevious": "Précédent",
+      "paginationNext": "Suivant",
+      "paginationPage": "Page",
+      "paginationOf": "sur",
+      "paginationTotal": "au total"
     },
     "stations": {
       "title": "Stations",
@@ -6739,7 +6744,15 @@
       "taskStatus_cancelled": "Annulée",
       "taskAction_in_progress": "Démarrer",
       "taskAction_done": "Terminer",
-      "taskAction_cancelled": "Annuler"
+      "taskAction_cancelled": "Annuler",
+      "assignedToLabel": "Assigné à",
+      "assign": "Assigner",
+      "assignTitle": "Assigner l'incident",
+      "assignRequired": "Sélectionnez un employé.",
+      "assignFailed": "L'assignation a échoué.",
+      "noEmployees": "Aucun employé disponible dans le référentiel.",
+      "unassigned": "Non assigné",
+      "assignHint": "Choisissez l'employé qui traitera l'incident."
     },
     "alerts": {
       "title": "Alertes",
@@ -6768,7 +6781,20 @@
       "channel": "Canal",
       "enabled": "Activé",
       "enabledYes": "Oui",
-      "enabledNo": "Non"
+      "enabledNo": "Non",
+      "preferencesSave": "Enregistrer les préférences",
+      "preferencesSaved": "Préférences enregistrées.",
+      "preferencesSaveFailed": "L'enregistrement des préférences a échoué.",
+      "preferencesEditHint": "Cochez les canaux sur lesquels vous voulez être notifié.",
+      "preferencesReadOnly": "Vous n’avez pas le droit de modifier ces préférences.",
+      "channel_in_app": "Dans l’application",
+      "channel_email": "E-mail",
+      "channel_push": "Notification push",
+      "eventType_reading_anomaly": "Anomalie de relevé",
+      "eventType_stock_variance": "Écart de stock",
+      "eventType_missing_close": "Clôture manquante",
+      "eventType_maintenance_due": "Maintenance due",
+      "eventType_incident": "Incident"
     },
     "reports": {
       "title": "Rapports",

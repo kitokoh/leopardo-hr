@@ -7161,7 +7161,12 @@
       "loading": "Yükleniyor…",
       "edit": "Düzenle",
       "remove": "Sil",
-      "close": "Kapat"
+      "close": "Kapat",
+      "paginationPrevious": "Önceki",
+      "paginationNext": "Sonraki",
+      "paginationPage": "Sayfa",
+      "paginationOf": "/",
+      "paginationTotal": "toplam"
     },
     "stations": {
       "title": "İstasyonlar",
@@ -7487,7 +7492,15 @@
       "taskStatus_cancelled": "İptal",
       "taskAction_in_progress": "Başlat",
       "taskAction_done": "Tamamla",
-      "taskAction_cancelled": "İptal"
+      "taskAction_cancelled": "İptal",
+      "assignedToLabel": "Atanan",
+      "assign": "Ata",
+      "assignTitle": "Olayı ata",
+      "assignRequired": "Bir çalışan seçin.",
+      "assignFailed": "Atama başarısız oldu.",
+      "noEmployees": "Rehberde kullanılabilir çalışan yok.",
+      "unassigned": "Atanmamış",
+      "assignHint": "Bu olayı ele alacak çalışanı seçin."
     },
     "alerts": {
       "title": "Uyarılar",
@@ -7504,7 +7517,7 @@
       "resolve": "Çöz",
       "transitionFailed": "Uyarı üzerindeki işlem başarısız.",
       "preferencesTitle": "Bildirim tercihleri",
-      "preferencesSubtitle": "Sunucunun bu istasyon için sizi bilgilendirdiği kanallar.",
+      "preferencesSubtitle": "Sunucunun bu istasyon için size bildirim gönderdiği kanallar.",
       "preferencesEmpty": "Kayıtlı tercih yok.",
       "status_open": "Açık",
       "status_acknowledged": "Onaylandı",
@@ -7516,7 +7529,20 @@
       "channel": "Kanal",
       "enabled": "Etkin",
       "enabledYes": "Evet",
-      "enabledNo": "Hayır"
+      "enabledNo": "Hayır",
+      "preferencesSave": "Tercihleri kaydet",
+      "preferencesSaved": "Tercihler kaydedildi.",
+      "preferencesSaveFailed": "Tercihler kaydedilemedi.",
+      "preferencesEditHint": "Bildirim almak istediğiniz kanalları işaretleyin.",
+      "preferencesReadOnly": "Bu tercihleri değiştirme yetkiniz yok.",
+      "channel_in_app": "Uygulama içi",
+      "channel_email": "E-posta",
+      "channel_push": "Anlık bildirim",
+      "eventType_reading_anomaly": "Okuma anomalisi",
+      "eventType_stock_variance": "Stok farkı",
+      "eventType_missing_close": "Eksik kapanış",
+      "eventType_maintenance_due": "Bakım zamanı",
+      "eventType_incident": "Olay"
     },
     "reports": {
       "title": "Raporlar",

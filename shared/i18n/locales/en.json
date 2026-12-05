@@ -6526,7 +6526,12 @@
       "loading": "Loading…",
       "edit": "Edit",
       "remove": "Delete",
-      "close": "Close"
+      "close": "Close",
+      "paginationPrevious": "Previous",
+      "paginationNext": "Next",
+      "paginationPage": "Page",
+      "paginationOf": "of",
+      "paginationTotal": "total"
     },
     "stations": {
       "title": "Stations",
@@ -6738,7 +6743,15 @@
       "taskStatus_cancelled": "Cancelled",
       "taskAction_in_progress": "Start",
       "taskAction_done": "Complete",
-      "taskAction_cancelled": "Cancel"
+      "taskAction_cancelled": "Cancel",
+      "assignedToLabel": "Assigned to",
+      "assign": "Assign",
+      "assignTitle": "Assign incident",
+      "assignRequired": "Select an employee.",
+      "assignFailed": "Assignment failed.",
+      "noEmployees": "No employee available in the directory.",
+      "unassigned": "Unassigned",
+      "assignHint": "Pick the employee who will handle this incident."
     },
     "alerts": {
       "title": "Alerts",
@@ -6767,7 +6780,20 @@
       "channel": "Channel",
       "enabled": "Enabled",
       "enabledYes": "Yes",
-      "enabledNo": "No"
+      "enabledNo": "No",
+      "preferencesSave": "Save preferences",
+      "preferencesSaved": "Preferences saved.",
+      "preferencesSaveFailed": "Saving preferences failed.",
+      "preferencesEditHint": "Tick the channels you want to be notified on.",
+      "preferencesReadOnly": "You are not allowed to change these preferences.",
+      "channel_in_app": "In-app",
+      "channel_email": "Email",
+      "channel_push": "Push notification",
+      "eventType_reading_anomaly": "Reading anomaly",
+      "eventType_stock_variance": "Stock variance",
+      "eventType_missing_close": "Missing close",
+      "eventType_maintenance_due": "Maintenance due",
+      "eventType_incident": "Incident"
     },
     "reports": {
       "title": "Reports",
