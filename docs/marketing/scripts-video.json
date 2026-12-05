@@ -335,6 +335,7 @@
         }
       ],
       "cta": "Aucun bouton. Le bumper installe le nom ; la conversion se fait sur le film 30 s.",
+      "cta_kind": "aucun",
       "music": "Deux notes, un impact, silence.",
       "notes": "Format non skippable : la marque doit apparaitre avant la seconde 10, sinon le budget est perdu.",
       "tags": [
@@ -458,6 +459,7 @@
         }
       ],
       "cta": "Telecharger le dossier de securite (sections 1 a 3 redigees, ecarts dates) — leopardo-rh.com/securite",
+      "cta_kind": "ressource",
       "music": "Nappe discrete, aucun rythme fort : la voix porte.",
       "notes": "Script le plus regarde en evaluation : chaque affirmation doit etre verifiable dans le depot. Ne pas promettre de fonctionnalite non livree.",
       "tags": [
@@ -1527,6 +1529,7 @@
         }
       ],
       "cta": "Aucun CTA commercial — film d'onboarding, a integrer dans le parcours d'arrivee",
+      "cta_kind": "aucun",
       "music": "Pop legere, 105 BPM.",
       "notes": "Film interne : ne pas l'utiliser en acquisition. Les personas de demonstration sont listes dans docs/DEMO_ACCOUNTS.md.",
       "tags": [
@@ -1753,6 +1756,7 @@
         }
       ],
       "cta": "Aucun CTA commercial — film d'adhesion RH, a diffuser en interne avant un deploiement",
+      "cta_kind": "aucun",
       "music": "Neutre, structure.",
       "notes": "Le RBAC est un point de vente : montrer l'ecran de roles, pas seulement le dossier employe.",
       "tags": [
@@ -1985,6 +1989,7 @@
         }
       ],
       "cta": "Voir la liste des pays et leur statut de validation — leopardo-rh.com/paie/pays",
+      "cta_kind": "ressource",
       "music": "Nappe internationale, discrete.",
       "notes": "Le mot « pilote » est obligatoire : ne pas presenter la couverture comme complete. Chiffre mesure le 2026-09-09 sur le site produit.",
       "tags": [
@@ -2224,6 +2229,7 @@
         }
       ],
       "cta": "Ouvrir un dossier cabinet — leopardo-rh.com/cabinet",
+      "cta_kind": "ressource",
       "music": "Neutre, precis.",
       "notes": "Ne pas afficher de montants. Le FEC est un format francais : preciser le pays dans la description si le film est diffuse hors France.",
       "tags": [
@@ -2574,6 +2580,7 @@
         }
       ],
       "cta": "Voir l'etude de cas complete sur le site produit",
+      "cta_kind": "ressource",
       "music": "Aucune musique sur la voix ; nappe tres basse en fin.",
       "notes": "Gabarit a remplir avec un client reel et son accord ecrit. Ne jamais fabriquer un temoignage : si aucun client n'est disponible, ne pas produire ce film.",
       "tags": [
