@@ -6746,7 +6746,19 @@
       "channel": "القناة",
       "enabled": "مفعّل",
       "enabledYes": "نعم",
-      "enabledNo": "لا"
+      "enabledNo": "لا",
+      "preferenceSaveFailed": "فشل حفظ التفضيل.",
+      "enable": "تفعيل",
+      "disable": "تعطيل",
+      "addPreference": "إضافة التفضيل",
+      "event_reading_anomaly": "خلل في قراءة العدّاد",
+      "event_stock_variance": "فرق في المخزون",
+      "event_missing_cash_session_close": "إغلاق صندوق مفقود",
+      "event_maintenance_due": "صيانة مستحقة",
+      "event_incident": "حادث",
+      "channel_in_app": "داخل التطبيق",
+      "channel_email": "البريد الإلكتروني",
+      "channel_push": "إشعار فوري"
     },
     "reports": {
       "title": "التقارير",

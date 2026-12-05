@@ -42,6 +42,23 @@ import {
 
 const ALERT_STATUSES = ['open', 'acknowledged', 'resolved'] as const;
 
+/**
+ * Référentiels du domaine (miroir de `FuelNotificationPreference`).
+ *
+ * `EVENT_TYPES` et `CHANNELS` sont les valeurs acceptées par
+ * `UpdateFuelNotificationPreferencesRequest` : proposer autre chose ferait
+ * répondre 422 au PUT.
+ */
+const PREFERENCE_EVENT_TYPES = [
+  'reading_anomaly',
+  'stock_variance',
+  'missing_cash_session_close',
+  'maintenance_due',
+  'incident',
+] as const;
+
+const PREFERENCE_CHANNELS = ['in_app', 'email', 'push'] as const;
+
 function severityTone(severity: string): BadgeTone {
   switch (severity) {
     case 'critical':
@@ -97,6 +114,12 @@ export default function FuelAlertsPage() {
   const [filterStatus, setFilterStatus] = useState('open');
   const [filterStation, setFilterStation] = useState('');
   const [filterType, setFilterType] = useState('');
+
+  // FUEL-MGR-07 (#10253) — édition des préférences de notification.
+  const [prefError, setPrefError] = useState('');
+  const [prefWorking, setPrefWorking] = useState(false);
+  const [newPrefEvent, setNewPrefEvent] = useState<string>(PREFERENCE_EVENT_TYPES[0]);
+  const [newPrefChannel, setNewPrefChannel] = useState<string>(PREFERENCE_CHANNELS[0]);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -163,6 +186,63 @@ export default function FuelAlertsPage() {
   };
 
   const openCount = alerts.filter((alert) => alert.status === 'open').length;
+
+  /**
+   * Enregistre une préférence (FUEL-MGR-07 #10253).
+   *
+   * `PUT /fuel-station/notifications/preferences` fait un bulk upsert par
+   * `(event_type, channel, station_id)` : on envoie le tableau complet de la
+   * ligne modifiée. On recharge après succès — jamais un badge optimiste qui
+   * pourrait mentir sur l'état serveur.
+   */
+  const savePreference = async (preference: {
+    event_type: string;
+    channel: string;
+    enabled: boolean;
+    station_id: number | null;
+  }) => {
+    setPrefError('');
+    setPrefWorking(true);
+    try {
+      const res = await apiFetch('/fuel-station/notifications/preferences', {
+        method: 'PUT',
+        body: JSON.stringify({
+          preferences: [
+            {
+              event_type: preference.event_type,
+              channel: preference.channel,
+              enabled: preference.enabled,
+              station_id: preference.station_id,
+            },
+          ],
+        }),
+      });
+      if (!res.ok) {
+        setPrefError(
+          await readApiError(
+            res,
+            t(locale, 'fuel.alerts.preferenceSaveFailed', "L'enregistrement de la préférence a échoué."),
+          ),
+        );
+        return;
+      }
+      await load();
+    } catch {
+      setPrefError(t(locale, 'fuel.alerts.preferenceSaveFailed', "L'enregistrement de la préférence a échoué."));
+    } finally {
+      setPrefWorking(false);
+    }
+  };
+
+  /** Crée une préférence absente (matrice event_type × channel) sans quitter la page. */
+  const createPreference = async () => {
+    await savePreference({
+      event_type: newPrefEvent,
+      channel: newPrefChannel,
+      enabled: true,
+      station_id: filterStation === '' ? null : Number(filterStation),
+    });
+  };
 
   return (
     <ModulePageShell
@@ -289,6 +369,7 @@ export default function FuelAlertsPage() {
         description={t(locale, 'fuel.alerts.preferencesSubtitle', 'Canaux sur lesquels le serveur vous notifie pour cette station.')}
         testId="alert-preferences"
       >
+        {prefError ? <ErrorBanner message={prefError} /> : null}
         {preferences.length === 0 ? (
           <EmptyState message={t(locale, 'fuel.alerts.preferencesEmpty', 'Aucune préférence enregistrée.')} />
         ) : (
@@ -299,6 +380,7 @@ export default function FuelAlertsPage() {
                   <th scope="col" className="px-3 py-2">{t(locale, 'fuel.alerts.eventType', "Type d'événement")}</th>
                   <th scope="col" className="px-3 py-2">{t(locale, 'fuel.alerts.channel', 'Canal')}</th>
                   <th scope="col" className="px-3 py-2">{t(locale, 'fuel.alerts.enabled', 'Activé')}</th>
+                  <th scope="col" className="px-3 py-2" />
                 </tr>
               </thead>
               <tbody>
@@ -313,12 +395,71 @@ export default function FuelAlertsPage() {
                           : t(locale, 'fuel.alerts.enabledNo', 'Non')}
                       </Badge>
                     </td>
+                    <td className="px-3 py-2">
+                      <div className="flex justify-end">
+                        <ActionButton
+                          disabled={prefWorking}
+                          tone={preference.enabled ? 'neutral' : 'primary'}
+                          onClick={() =>
+                            void savePreference({
+                              event_type: preference.event_type,
+                              channel: preference.channel,
+                              enabled: !preference.enabled,
+                              station_id: preference.station_id,
+                            })
+                          }
+                          testId={`preference-${preference.id}-toggle`}
+                        >
+                          {preference.enabled
+                            ? t(locale, 'fuel.alerts.disable', 'Désactiver')
+                            : t(locale, 'fuel.alerts.enable', 'Activer')}
+                        </ActionButton>
+                      </div>
+                    </td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
         )}
+
+        {/* Création d'une préférence absente (matrice event_type × channel). */}
+        <div className="mt-4 flex flex-wrap items-end gap-3" data-testid="preference-create">
+          <Field label={t(locale, 'fuel.alerts.eventType', "Type d'événement")}>
+            <SelectInput
+              value={newPrefEvent}
+              onChange={(e) => setNewPrefEvent(e.target.value)}
+              data-testid="preference-new-event"
+            >
+              {PREFERENCE_EVENT_TYPES.map((type) => (
+                <option key={type} value={type}>
+                  {t(locale, `fuel.alerts.event_${type}`, type)}
+                </option>
+              ))}
+            </SelectInput>
+          </Field>
+          <Field label={t(locale, 'fuel.alerts.channel', 'Canal')}>
+            <SelectInput
+              value={newPrefChannel}
+              onChange={(e) => setNewPrefChannel(e.target.value)}
+              data-testid="preference-new-channel"
+            >
+              {PREFERENCE_CHANNELS.map((channel) => (
+                <option key={channel} value={channel}>
+                  {t(locale, `fuel.alerts.channel_${channel}`, channel)}
+                </option>
+              ))}
+            </SelectInput>
+          </Field>
+          <ActionButton
+            disabled={prefWorking}
+            tone="primary"
+            onClick={() => void createPreference()}
+            testId="preference-create-submit"
+          >
+            {t(locale, 'fuel.alerts.addPreference', 'Ajouter la préférence')}
+          </ActionButton>
+        </div>
       </Section>
     </ModulePageShell>
   );

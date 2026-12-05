@@ -7495,7 +7495,19 @@
       "channel": "Channel",
       "enabled": "Enabled",
       "enabledYes": "Yes",
-      "enabledNo": "No"
+      "enabledNo": "No",
+      "preferenceSaveFailed": "Saving the preference failed.",
+      "enable": "Enable",
+      "disable": "Disable",
+      "addPreference": "Add preference",
+      "event_reading_anomaly": "Meter reading anomaly",
+      "event_stock_variance": "Stock variance",
+      "event_missing_cash_session_close": "Missing cash session close",
+      "event_maintenance_due": "Maintenance due",
+      "event_incident": "Incident",
+      "channel_in_app": "In-app",
+      "channel_email": "Email",
+      "channel_push": "Push notification"
     },
     "reports": {
       "title": "Reports",

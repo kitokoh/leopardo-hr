@@ -7495,7 +7495,19 @@
       "channel": "Canal",
       "enabled": "Activé",
       "enabledYes": "Oui",
-      "enabledNo": "Non"
+      "enabledNo": "Non",
+      "preferenceSaveFailed": "L'enregistrement de la préférence a échoué.",
+      "enable": "Activer",
+      "disable": "Désactiver",
+      "addPreference": "Ajouter la préférence",
+      "event_reading_anomaly": "Anomalie de relevé",
+      "event_stock_variance": "Écart de stock",
+      "event_missing_cash_session_close": "Clôture de caisse manquante",
+      "event_maintenance_due": "Maintenance due",
+      "event_incident": "Incident",
+      "channel_in_app": "Dans l’application",
+      "channel_email": "E-mail",
+      "channel_push": "Notification push"
     },
     "reports": {
       "title": "Rapports",

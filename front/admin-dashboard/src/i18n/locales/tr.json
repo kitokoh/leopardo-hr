@@ -7495,7 +7495,19 @@
       "channel": "Kanal",
       "enabled": "Etkin",
       "enabledYes": "Evet",
-      "enabledNo": "Hayır"
+      "enabledNo": "Hayır",
+      "preferenceSaveFailed": "Tercih kaydedilemedi.",
+      "enable": "Etkinleştir",
+      "disable": "Devre dışı bırak",
+      "addPreference": "Tercih ekle",
+      "event_reading_anomaly": "Sayaç okuma anomalisi",
+      "event_stock_variance": "Stok farkı",
+      "event_missing_cash_session_close": "Eksik kasa kapanışı",
+      "event_maintenance_due": "Bakım zamanı",
+      "event_incident": "Olay",
+      "channel_in_app": "Uygulama içi",
+      "channel_email": "E-posta",
+      "channel_push": "Anlık bildirim"
     },
     "reports": {
       "title": "Raporlar",
