@@ -8145,7 +8145,7 @@
   "eventsmoduleModesTicket": "بيع التذاكر",
   "eventsmoduleModesRsvp": "دعوة (تأكيد الحضور)",
   "eventsmoduleModesBoth": "تذاكر ودعوة",
-  "eventsmoduleGuestsimportplaceholder": "Sophie Martin;sophie@example.com;2\nJulien Bernard",
+  "eventsmoduleGuestsimportplaceholder": "الاسم;البريد@مثال.com;2\nاسم آخر",
   "eventsmodulePublicMetatitle": "الأجندة — الفعاليات القادمة",
   "eventsmodulePublicMetadescription": "اكتشف حفلات الزفاف والحفلات الموسيقية وغيرها من الفعاليات التي ينشرها المنظمون: البرنامج والمكان والتذاكر والدعوة.",
   "eventsmodulePublicMetadescriptionshort": "حفلات زفاف وحفلات موسيقية: اكتشف الفعاليات المنشورة واحجز تذاكرك.",

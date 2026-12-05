@@ -11897,7 +11897,7 @@
       "rsvp": "دعوة (تأكيد الحضور)",
       "both": "تذاكر ودعوة"
     },
-    "guestsImportPlaceholder": "Sophie Martin;sophie@example.com;2\nJulien Bernard",
+    "guestsImportPlaceholder": "الاسم;البريد@مثال.com;2\nاسم آخر",
     "public": {
       "metaTitle": "الأجندة — الفعاليات القادمة",
       "metaDescription": "اكتشف حفلات الزفاف والحفلات الموسيقية وغيرها من الفعاليات التي ينشرها المنظمون: البرنامج والمكان والتذاكر والدعوة.",
