@@ -86,3 +86,44 @@ Ils ne sont pas une saturation : ce sont des entrées fantômes de branches
 supprimées en septembre (noms de workflow qui n'existent plus dans le dépôt).
 Elles ne consomment aucun runner, `in_progress=0`, et l'API refuse leur
 annulation (HTTP 409). Elles n'affectent aucune PR.
+
+---
+
+## Surfaces front à faible activité — décision requise (audit 2026-12-04)
+
+Six surfaces front coexistent dans le monorepo, avec des niveaux d'activité qui
+diffèrent de deux ordres de grandeur. Chacune consomme des minutes CI et de la
+surface de maintenance. Aucune décision écrite ne dit lesquelles sont
+maintenues, gelées ou archivées — donc toutes sont traitées comme maintenues,
+y compris celles qui ne bougent presque plus.
+
+| Surface | Commits 30 j | Dernier commit | CI dédiée | Minutes CI / 30 j |
+|---|---:|---|---|---:|
+| `front/web` | 100+ | 2026-12-04 | `web-marketing-ci.yml` | — |
+| `front/mobile_apps` | 100+ | 2026-12-04 | `mobile-apps-ci.yml` | — |
+| `front/admin-dashboard` | 74 | 2026-12-04 | `web-ci.yml` | — |
+| `front/web-offline` | 10 | 2026-12-04 | `web-offline-ci.yml` | 105 |
+| `front/zkteco-kiosk` | 3 | 2026-12-01 | `kiosk-ci.yml` | 58 |
+| `front/mobile_expo` | 3 | 2026-12-03 | **aucune** | 0 |
+
+Les trois premières sont clairement actives. Les trois dernières posent question.
+
+**Le cas `front/mobile_expo` est le plus coûteux** : seule surface sans CI
+dédiée, et celle qui concentre **60 des 61 alertes Dependabot** (46 high,
+2 critical). L'absence de CI et l'absence de couverture Dependabot ont la même
+cause — la surface n'est déclarée nulle part. Le correctif `dependabot.yml`
+comble la seconde moitié ; la première reste ouverte.
+
+Décision à prendre, par surface : **maintenue** (CI + dépendances à jour,
+figure au README), **gelée** (`workflow_dispatch` seul, dépendances figées,
+mention « gelé, pas de support ») ou **archivée** (sortie du monorepo).
+
+| Surface | Décision | Date | Par |
+|---|---|---|---|
+| `front/zkteco-kiosk` | _à trancher_ | | |
+| `front/web-offline` | _à trancher_ | | |
+| `front/mobile_expo` | _à trancher_ | | |
+
+Non tranché ici volontairement : c'est un arbitrage **produit** (ce que l'équipe
+veut supporter commercialement), pas technique. Le coût de l'inaction est en
+revanche mesuré ci-dessus.
