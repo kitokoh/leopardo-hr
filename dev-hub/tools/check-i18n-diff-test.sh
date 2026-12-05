@@ -219,6 +219,27 @@ export const CATALOGS = { fr, en, tr, ar };
 TS
 git -C "$REPO_TECH" add -A
 git -C "$REPO_TECH" commit -q -m "catalogue i18n du module Toolbox (mission Toolbox)"
+# Cas 1nonies — registres declaratifs de l'app Expo (#10260) : `verticals/catalog.ts`
+# (miroir de `client-features.ts`) et `verticals/screens.ts` (registre d'ecrans)
+# portent les libelles de catalogue affiches tels quels — meme cas que le
+# catalogue kiosk / Toolbox ci-dessus. L'exemption est SCOPEE a ces deux
+# fichiers (contre-controle plus bas).
+mkdir -p "$REPO_TECH/front/mobile_expo/leopardo_mobile_expo/src/verticals"
+cat > "$REPO_TECH/front/mobile_expo/leopardo_mobile_expo/src/verticals/catalog.ts" <<'TS'
+export const CLIENT_MODULES = [
+  { key: 'farm', label: 'Exploitation agricole', upgradeLabel: 'Exploitation agricole (elevage, parcelles)' },
+];
+TS
+cat > "$REPO_TECH/front/mobile_expo/leopardo_mobile_expo/src/verticals/screens.ts" <<'TS'
+export const MODULE_SCREENS = {
+  farm: {
+    subtitle: 'Elevage, parcelles et travaux',
+    lists: [{ title: 'Lots d elevage', emptyMessage: 'Aucun lot d elevage enregistre.' }],
+  },
+};
+TS
+git -C "$REPO_TECH" add -A
+git -C "$REPO_TECH" commit -q -m "registres declaratifs Expo verticals (#10260)"
 # Cas 1quinquies — données structurées JSON-LD (#7748) : les clés du
 # vocabulaire schema.org ('@context', '@type'…) sont des constantes
 # techniques, pas du texte utilisateur.
@@ -291,6 +312,9 @@ expect_clean 'Acces administrateur' "valeur du catalogue i18n kiosk (#7651)"
 expect_clean 'PIN invalide.' "valeur du catalogue i18n kiosk (#7651)"
 expect_clean 'Boite a outils Leopardo' "valeur du catalogue i18n Toolbox (mission Toolbox)"
 expect_clean 'Free calculators, no account needed.' "valeur du catalogue i18n Toolbox (mission Toolbox)"
+expect_clean 'Exploitation agricole' "label du catalogue de modules Expo (verticals/catalog.ts, #10260)"
+expect_clean 'Elevage, parcelles et travaux' "sous-titre du registre d'ecrans Expo (verticals/screens.ts, #10260)"
+expect_clean 'Aucun lot d elevage enregistre.' "etat vide du registre d'ecrans Expo (verticals/screens.ts, #10260)"
 expect_clean '[admin-dashboard] VITE_API_URL is not set' "diagnostic développeur préfixé [composant] (#7842)"
 expect_clean 'system-ui, sans-serif' "pile de polices CSS (font-family d'un avatar SVG local) — #8000"
 expect_clean 'a[href], button:not([disabled])' "sélecteur CSS de focus-trap (mission vitrine)"
@@ -378,6 +402,17 @@ export function ToolboxForm() {
 TSX
 git -C "$REPO_TEXT" add -A
 git -C "$REPO_TEXT" commit -q -m "textes utilisateur + code technique"
+# Contre-contrôle #10260 : l'exemption des registres Expo est limitee a
+# catalog.ts / screens.ts — une chaine en dur dans un ECRAN reste signalee.
+mkdir -p "$REPO_TEXT/front/mobile_expo/leopardo_mobile_expo/src/screens/modules"
+cat > "$REPO_TEXT/front/mobile_expo/leopardo_mobile_expo/src/screens/modules/FarmExtraScreen.tsx" <<'TSX'
+export function FarmExtraScreen() {
+  const label = 'Ajouter un lot d elevage';
+  return <span>{label}</span>;
+}
+TSX
+git -C "$REPO_TEXT" add -A
+git -C "$REPO_TEXT" commit -q -m "chaine en dur dans un ecran Expo (contre-controle #10260)"
 run_guard "$REPO_TEXT"
 if [[ "$GUARD_STATUS" -eq 0 ]]; then
   fail "cas 2 : des chaînes utilisateur en dur ne sont pas détectées — critère 2 de #7482"
@@ -391,6 +426,7 @@ expect_flagged 'Votre espace est pret' "littéral de script Next.js"
 expect_flagged 'Recapitulatif du panier' "attribut statique aria-label (TSX)"
 expect_flagged 'Bonjour, le monde' "texte à virgule sans famille générique — pas une pile de polices (#8000)"
 expect_flagged 'Calculer le montant total' "chaîne en dur dans un composant Toolbox (hors data/) — l'exemption est scopée"
+expect_flagged 'Ajouter un lot d elevage' "chaîne en dur dans un ecran Expo (hors registres) — l'exemption est scopée (#10260)"
 for motif in 'form[key]' 'item.x == null' 'flex items-center' 'companies'; do
   expect_clean "$motif" "motif technique « $motif » (cas 2)"
 done
