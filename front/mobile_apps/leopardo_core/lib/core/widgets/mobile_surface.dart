@@ -346,7 +346,8 @@ class MobileEmptyLoading extends StatelessWidget {
           const SizedBox(height: AppSpacing.md),
           Text(
             label,
-            style: AppTypography.caption.copyWith(color: MobileSurface.secondary),
+            style:
+                AppTypography.caption.copyWith(color: MobileSurface.secondary),
             textAlign: TextAlign.start,
           ),
         ],
