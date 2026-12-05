@@ -793,10 +793,19 @@ class AppServiceProvider extends ServiceProvider
 
     private function resolveCompanyPlan(string $companyId): string
     {
-        $planName = DB::table('companies')
-            ->leftJoin('plans', 'plans.id', '=', 'companies.plan_id')
-            ->where('companies.id', $companyId)
-            ->value('plans.name');
+        // #9793 — lire les tables CANONIQUES, jamais un homonyme du
+        // search_path : en requete tenant le chemin est
+        // `shared_tenants,public` (fixture MVP) et la cle etrangere
+        // `companies.plan_id -> plans.id` vise `public.plans` (migration
+        // 000001, entierement qualifiee, comme l'exige S-3/#1663). Un
+        // `companies`/`plans` NON qualifie pouvait resoudre ailleurs : le
+        // plan de la societe retombait alors silencieusement sur Free
+        // (`free_per_minute` 60 au lieu du plan reel —
+        // `ApiVersionAndPlanRateLimitTest` l'asserte desormais).
+        $planName = DB::table('public.companies')
+            ->leftJoin('public.plans', 'public.plans.id', '=', 'public.companies.plan_id')
+            ->where('public.companies.id', $companyId)
+            ->value('public.plans.name');
 
         if (is_string($planName) && $planName !== '') {
             return $planName;

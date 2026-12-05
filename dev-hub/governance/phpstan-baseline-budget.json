@@ -2,29 +2,32 @@
   "_comment": "Budget de réduction des baselines PHPStan. Depuis #9978 la garde check-phpstan-baseline-budget.sh est BLOQUANTE : le total doit rester sous le jalon daté de `schedule` (interpolation linéaire entre jalons), en plus du cliquet anti-croissance vs main (#7961). Relever un jalon exige une PR qui explique pourquoi. Doc : docs/qa/BUDGET_PHPSTAN_7961.md.",
   "issue": "7961",
   "snapshot": {
-    "date": "2026-11-27",
-    "total_occurrences": 2577,
+    "date": "2026-12-04",
+    "total_occurrences": 2442,
     "measured_by": "dev-hub/tools/check-phpstan-baseline-budget.sh (somme des count:)",
+    "measured_on": "origin/main (c0f6976784) le 2026-12-04",
+    "entries": 1600,
+    "files": 575,
     "by_baseline": {
-      "phpstan-strict-baseline.neon": 1411,
-      "phpstan-baseline.neon": 1160,
+      "phpstan-strict-baseline.neon": 1398,
+      "phpstan-baseline.neon": 1038,
       "phpstan-modules-baseline.neon": 6
     },
     "by_area": {
       "tests/Feature": 1232,
       "app/Http": 285,
       "tests/Unit": 241,
-      "app/Modules/Cameras": 111,
-      "app/Services": 94,
       "app/Modules/HR": 87,
-      "app/Modules/RestaurantManager": 74,
+      "app/Modules/Cameras": 82,
+      "app/Modules/RestaurantManager": 71,
       "app/Modules/FuelStation": 48,
       "app/Modules/Payroll": 42,
       "app/Modules/TravelAgency": 42,
       "routes": 40,
-      "app/Modules/Attendance": 37
+      "app/Modules/Attendance": 37,
+      "app/Modules/EdgeSync": 33
     },
-    "finding": "48 % du total (1 232 / 2 577) est dans tests/Feature, pas dans le code de production. La dette « 1 716 erreurs en mode strict » de l'audit se lit donc d'abord comme une dette de TYPAGE DES TESTS : un mock mal typé masque une signature réelle. Deuxième constat, contre-intuitif : app/Modules/Accounting est déjà à 0 occurrence."
+    "finding": "50 % du total (1 232 / 2 442) est dans tests/Feature, pas dans le code de production. La dette « 1 716 erreurs en mode strict » de l'audit initial se lit donc d'abord comme une dette de TYPAGE DES TESTS : un mock mal typé masque une signature réelle. Deuxième constat, contre-intuitif : app/Modules/Accounting est déjà à 0 occurrence. Baisse 2 577 → 2 442 (−135) : ce sont les 122 entrées mortes retirées par #9978, pas une campagne de typage — app/Services disparaît de ce classement pour la même raison (fichiers déplacés vers app/Core/*)."
   },
   "weekly_reduction_pct": 5,
   "priority_modules": [

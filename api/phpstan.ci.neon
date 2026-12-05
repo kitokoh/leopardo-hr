@@ -1,3 +1,6 @@
+# Miroir local de la config générée par le job `Backend Quality`
+# (`.github/workflows/tests.yml`) — ces deux fichiers doivent rester
+# identiques, sinon la reproduction locale ne mesure pas le même périmètre.
 includes:
     - phpstan.neon
     - phpstan-strict-baseline.neon
@@ -5,3 +8,17 @@ includes:
 
 parameters:
     level: 8
+
+    # Issue #3310 — une entrée de baseline dont l'erreur a été corrigée
+    # reste en place et masque silencieusement la prochaine erreur de même
+    # motif : `phpstan.neon` porte `reportUnmatchedIgnoredErrors: false`.
+    #
+    # Mesure sur phpstan 2.3.7 (version verrouillée dans composer.lock),
+    # avec le montage réel (`paths:` dans la config + sous-ensemble passé en
+    # ligne de commande) : depuis la 2.3.6 une analyse partielle ne signale
+    # AUCUNE entrée des fichiers non analysés — 1 600 entrées sur 575
+    # fichiers, médiane 2 occurrences par fichier, donc aucun déluge. Elle
+    # signale en revanche `ignore.unmatched` pour une entrée restée dans un
+    # fichier MODIFIÉ (exit 1, ignoré à `false`) et `ignore.count` pour un
+    # `count:` devenu trop haut.
+    reportUnmatchedIgnoredErrors: true

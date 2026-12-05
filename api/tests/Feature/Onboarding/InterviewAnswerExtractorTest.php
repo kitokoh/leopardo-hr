@@ -257,7 +257,7 @@ class InterviewAnswerExtractorTest extends TestCase
     {
         $extractor = $this->extractorReturning([
             'sector' => 'restaurant',
-            'priorities' => ['attendance', 'marketing', 'accounting'],
+            'priorities' => ['attendance', 'dynamite', 'accounting'],
         ]);
 
         $result = $extractor->extract(
@@ -267,7 +267,7 @@ class InterviewAnswerExtractorTest extends TestCase
 
         $this->assertTrue($result->isInterpreted());
         $this->assertSame(['attendance', 'accounting'], $result->answers['priorities']);
-        $this->assertNotContains('marketing', $result->answers['priorities']);
+        $this->assertNotContains('dynamite', $result->answers['priorities']);
     }
 
     public function test_blank_description_is_refused(): void

@@ -592,6 +592,17 @@ jobs:
 
           parameters:
               level: 8
+              # Issue #3310 : une entree de baseline dont l'erreur est
+              # corrigee reste en place et masque silencieusement la
+              # prochaine erreur de meme motif — le
+              # reportUnmatchedIgnoredErrors: false de phpstan.neon la
+              # taisait. Actif ici seulement (le job diff-scope), mesure sur
+              # phpstan 2.3.7 : une analyse partielle ne signale AUCUNE
+              # entree des fichiers non analyses (aucun deluge sur les
+              # 1 600 entrees / 575 fichiers), et signale en revanche
+              # ignore.unmatched pour une entree restee dans un fichier
+              # MODIFIE, ignore.count pour un count: devenu trop haut.
+              reportUnmatchedIgnoredErrors: true
           EOF
           mkdir -p storage/test-results
           base_sha="${DIFF_BASE_SHA:-}"
@@ -609,22 +620,53 @@ jobs:
             head_sha="$(git rev-parse HEAD)"
           fi
 
+          # Issue #3310 — ce step tourne dans ./api : les chemins du diff sont
+          # donc testes RELATIFS a api/ (${f#api/}), jamais tels quels. Le
+          # filtre -f "$f" testait api/api/... en permanence, donc TOUT
+          # fichier etait ecarte : la garde sortait « aucun fichier » et
+          # restait verte sans avoir analyse une seule ligne (2 442 occurrences
+          # de baseline jamais confrontees). Meme famille que #9222 : une garde
+          # qui ne peut pas etre rouge ne protege rien.
+          #
+          # Les objets du diff sont aussi fetches ici (le checkout est shallow)
+          # et le diff est FAIL-CLOSED : une substitution de processus avale
+          # l'echec de git diff (lecon #9164), ce qui rendait le gate vert
+          # par accident — un diff illisible doit echouer, pas passer.
+          if ! git cat-file -e "${base_sha}^{commit}" 2>/dev/null; then
+            git fetch --no-tags --depth=1 origin "${base_sha}"
+          fi
+
+          if ! git cat-file -e "${head_sha}^{commit}" 2>/dev/null; then
+            git fetch --no-tags --depth=1 origin "${head_sha}"
+          fi
+
+          diff_file=storage/test-results/phpstan-diff.txt
+          if ! git diff --name-only "${base_sha}" "${head_sha}" > "${diff_file}"; then
+            echo "❌ diff ${base_sha}..${head_sha} illisible : impossible de savoir quels fichiers analyser." >&2
+            exit 1
+          fi
+
           mapfile -t changed_php_files < <(
-            # Issue #5590 : périmètre étendu au full scope de phpstan.neon
+            # Issue #5590 : perimetre etendu au full scope de phpstan.neon
             # (app/ + routes/ + tests/) — avant, seuls app/AI, Http/Middleware
-            # et routes étaient analysés au niveau max ; config/ reste exclu
+            # et routes etaient analyses au niveau max ; config/ reste exclu
             # (hors paths de phpstan.neon, conventionnellement).
-            # Filtre d'existence : un fichier SUPPRIMÉ dans le diff (refactor/
+            # Filtre d'existence : un fichier SUPPRIME dans le diff (refactor/
             # purge) n'existe plus dans le working tree — PHPStan refuserait le
-            # chemin inexistant (leçon train #6817, SettleTravelSalesCommand).
-            git diff --name-only "${base_sha}" "${head_sha}" \
-              | grep -E '^api/(app|routes|tests)/.*\.php$' \
+            # chemin inexistant (lecon train #6817, SettleTravelSalesCommand).
+            grep -E '^api/(app|routes|tests)/.*\.php$' "${diff_file}" \
               | sort -u \
-              | while IFS= read -r f; do [[ -f "$f" ]] && echo "$f"; done || true
+              | while IFS= read -r f; do [[ -f "${f#api/}" ]] && echo "$f"; done || true
           )
 
           if [[ ${#changed_php_files[@]} -eq 0 ]]; then
-            echo "No changed backend PHP files matched the PHPStan gate." | tee storage/test-results/phpstan.txt
+            # Issue #3310 — le message ne va PAS dans phpstan.txt : le resume
+            # compte ses lignes (awk END NR) et un run vert par absence
+            # affichait « PHPStan findings captured: 1 » alors qu'aucun finding
+            # n'avait ete capture. Le fichier reste VIDE (0 finding), le
+            # message reste dans le log du job.
+            echo "No changed backend PHP files matched the PHPStan gate."
+            : > storage/test-results/phpstan.txt
             exit 0
           fi
 
@@ -647,7 +689,10 @@ jobs:
           if [[ -f storage/test-results/phpstan.txt ]]; then
             findings="$(awk 'END { print NR }' storage/test-results/phpstan.txt)"
           fi
-          target_scope="full backend scope"
+          # Issue #3310 — « full backend scope » decrivait un run vert par
+          # ABSENCE comme une analyse pleine portee : aucune cible n'avait ete
+          # analysee. Le resume dit desormais ce qui s'est passe.
+          target_scope="none (no changed backend PHP file)"
           if [[ -f storage/test-results/phpstan-targets.txt ]]; then
             target_scope="$(tr '\n' ',' < storage/test-results/phpstan-targets.txt | sed 's/,$//')"
           fi
@@ -677,6 +722,7 @@ jobs:
           name: backend-quality-reports
           path: |
             api/storage/test-results/phpstan.txt
+            api/storage/test-results/phpstan-diff.txt
             api/storage/test-results/phpstan-targets.txt
             api/storage/test-results/backend-quality-summary.md
             api/phpstan.neon
