@@ -58,6 +58,16 @@ enum BrandVertical: string
     case Ticketing = 'ticketing';
 
     /**
+     * Emploi / recrutement (#10275).
+     *
+     * Ajoutée tardivement : la vitrine web `careers` (`emploi.leopardo.app`)
+     * et son app mobile existaient, mais la verticale n'était pas déclarée
+     * côté API. Une Brand de cette verticale n'avait donc aucun profil de
+     * surface et retombait sur `generic` en silence.
+     */
+    case Careers = 'careers';
+
+    /**
      * Toutes les verticales déclarables, `generic` inclus.
      *
      * @return list<string>
@@ -98,6 +108,7 @@ enum BrandVertical: string
             self::Health => 'Santé',
             self::Trade => 'Commerce B2B',
             self::Ticketing => 'Billetterie',
+            self::Careers => 'Emploi / recrutement',
         };
     }
 }
