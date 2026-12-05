@@ -30,9 +30,6 @@ function speciesRows(summary: FarmLivestockSummary | null): Array<{ species: str
   if (!raw) {
     return [];
   }
-  if (Array.isArray(raw)) {
-    return raw.map((row) => ({ species: row.species, headCount: Number(row.head_count) || 0 }));
-  }
   return Object.entries(raw).map(([species, count]) => ({ species, headCount: Number(count) || 0 }));
 }
 
@@ -149,9 +146,9 @@ export function FarmLivestockScreen({ onBack }: Props) {
                 <View key={`${alert.title ?? 'alert'}-${index}`} style={styles.row}>
                   <View style={styles.rowMain}>
                     <Text style={styles.rowTitle}>{alert.title ?? 'Soin'}</Text>
-                    <Text style={styles.rowMeta}>{alert.event_type ?? ''}</Text>
+                    <Text style={styles.rowMeta}>{alert.kind ?? ''}</Text>
                   </View>
-                  <Text style={styles.rowMeta}>{alert.next_due_at ? alert.next_due_at.slice(0, 10) : '—'}</Text>
+                  <Text style={styles.rowMeta}>{alert.due_at ? alert.due_at.slice(0, 10) : '—'}</Text>
                 </View>
               ))
             )}

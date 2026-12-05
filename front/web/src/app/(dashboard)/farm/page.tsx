@@ -190,10 +190,11 @@ export default function FarmHubPage() {
                 <div className="flex flex-wrap items-center gap-3">
                   <span className="inline-flex items-center gap-2 text-sm text-slate-700">
                     <MapPin className="h-4 w-4 text-emerald-600" />
-                    {parcels?.count ?? 0} parcelle(s)
+                    {parcels?.total ?? 0} parcelle(s)
                   </span>
-                  {parcels?.total_area ? (
-                    <Badge tone="neutral">{formatQuantity(parcels.total_area)}</Badge>
+                  {parcels ? <Badge tone="success">{parcels.active} active(s)</Badge> : null}
+                  {parcels && parcels.with_geometry > 0 ? (
+                    <Badge tone="info">{parcels.with_geometry} avec carte</Badge>
                   ) : null}
                 </div>
               </Section>

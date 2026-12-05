@@ -7,14 +7,13 @@
  * donnée n'est simulée : une collection inaccessible renvoie `[]` et l'appelant
  * affiche un état vide honnête, jamais un chiffre inventé.
  *
- * Règle d'honnêteté reprise du backend : une superficie `declared` n'est jamais
- * présentée comme mesurée, un effectif découle du journal d'événements, et une
- * marge calculée sur des données incomplètes est marquée non fiable.
+ * Les formes de réponse sont celles des contrôleurs, vérifiées une par une :
+ *  - `FarmDashboardController::index` → `sections.*` ;
+ *  - `FarmLivestockController::summary` → `costs` = `knownCosts()` ;
+ *  - `ParcelController::payload` → `area` porte TOUJOURS sa provenance.
  */
 
 import { apiFetch } from '@/lib/api-client';
-
-export type Paginated<T> = { data: T[]; meta?: { total?: number; last_page?: number } };
 
 /** Lit une collection paginée ; renvoie `[]` si l'endpoint échoue. */
 export async function readCollection<T>(path: string): Promise<T[]> {
@@ -42,36 +41,6 @@ export async function readObject<T>(path: string): Promise<T | null> {
   } catch {
     return null;
   }
-}
-
-/** Extrait le message d'erreur d'une réponse API (validation prioritaire). */
-export async function readApiError(res: Response, fallback: string): Promise<string> {
-  try {
-    const payload = (await res.json()) as {
-      message?: string;
-      errors?: Record<string, string[]>;
-    };
-    if (payload.errors) {
-      const first = Object.values(payload.errors).flat().find((m) => typeof m === 'string' && m !== '');
-      if (first) {
-        return first;
-      }
-    }
-    if (typeof payload.message === 'string' && payload.message !== '') {
-      return payload.message;
-    }
-    return fallback;
-  } catch {
-    return fallback;
-  }
-}
-
-/** Date du jour au format `YYYY-MM-DD` (fuseau local du navigateur). */
-export function todayIso(): string {
-  const now = new Date();
-  const month = `${now.getMonth() + 1}`.padStart(2, '0');
-  const day = `${now.getDate()}`.padStart(2, '0');
-  return `${now.getFullYear()}-${month}-${day}`;
 }
 
 /** Formate une quantité décimale renvoyée en chaîne par l'API. */
@@ -116,10 +85,19 @@ export function formatDate(value: string | null | undefined): string {
 }
 
 // ───────────────────────────────────────────────────────────────────────────
-// Tableau de bord
+// Tableau de bord — `FarmDashboardController::index`
 // ───────────────────────────────────────────────────────────────────────────
 
 export type FarmSectionState = 'data_available' | 'insufficient_data' | 'nothing_pending' | string;
+
+export type FarmOperationItem = {
+  id: number;
+  title: string;
+  op_type: string | null;
+  status: string | null;
+  parcel: string | null;
+  planned_start_at: string | null;
+};
 
 export type FarmLivestockSection = {
   batches: number;
@@ -151,16 +129,31 @@ export type FarmDashboard = {
   generated_at: string;
   enabled_capabilities: string[];
   sections: {
-    today_operations?: { count?: number; items?: FarmOperation[] };
-    late_operations?: { count?: number };
-    parcels?: { count?: number; total_area?: string | null };
-    crop_cycles?: { active?: number };
-    inputs_to_reorder?: { count?: number; items?: Array<{ name?: string; quantity?: string; unit?: string }> };
-    equipment_maintenance_due?: { count?: number };
+    today_operations?: { count: number; items: FarmOperationItem[] };
+    late_operations?: { count: number };
+    parcels?: { total: number; active: number; with_geometry: number };
+    crop_cycles?: { growing: number; planned: number };
+    inputs_to_reorder?: {
+      count: number;
+      items: Array<{ input_id: number; name: string; quantity: string; threshold: string; unit: string }>;
+      state: FarmSectionState;
+    };
+    equipment_maintenance_due?: {
+      count: number;
+      items: Array<{ maintenance_id: number; equipment_id: number; equipment_name: string | null; title: string; planned_at: string | null }>;
+      state: FarmSectionState;
+    };
     livestock?: FarmLivestockSection;
     harvest_stock?: FarmHarvestSection;
     finance?: FarmFinanceSection;
-    pending_sync?: { pending: number; conflict: number; failed: number; rejected: number; unresolved_conflicts: number; state: FarmSectionState };
+    pending_sync?: {
+      pending: number;
+      conflict: number;
+      failed: number;
+      rejected: number;
+      unresolved_conflicts: number;
+      state: FarmSectionState;
+    };
   };
   empty_state: { code: string; next_action: string };
 };
@@ -170,7 +163,7 @@ export async function fetchFarmDashboard(): Promise<FarmDashboard | null> {
 }
 
 // ───────────────────────────────────────────────────────────────────────────
-// Élevage
+// Élevage — `FarmLivestockController`
 // ───────────────────────────────────────────────────────────────────────────
 
 export type FarmLivestockBatch = {
@@ -196,15 +189,43 @@ export type FarmAnimal = {
   species: string | null;
   breed: string | null;
   sex: string | null;
-  status: string | null;
   birth_date: string | null;
+  age_in_days: number | null;
+  origin: string | null;
+  location: string | null;
+  status: string | null;
+};
+
+/** `FarmLivestockService::knownCosts` — un total partiel n'est jamais complet. */
+export type FarmLivestockCosts = {
+  feed_known: string;
+  feed_unknown_count: number;
+  health_known: string;
+  health_unknown_count: number;
+  total_known: string;
+  is_complete: boolean;
+};
+
+export type FarmLivestockAlert = {
+  kind: string;
+  farm_livestock_batch_id: number | null;
+  farm_animal_id: number | null;
+  title: string | null;
+  due_at: string | null;
+};
+
+export type FarmProductionRow = {
+  production_type: string;
+  unit: string;
+  quantity: number | string;
+  records: number;
 };
 
 export type FarmLivestockSummary = {
-  present_head_count_by_species: Record<string, number> | Array<{ species: string; head_count: number }>;
-  production: Record<string, unknown>;
-  costs: { known?: string | number | null; missing?: string | number | null; [key: string]: unknown };
-  alerts: Array<{ title?: string; event_type?: string; next_due_at?: string | null }>;
+  present_head_count_by_species: Record<string, number>;
+  production: FarmProductionRow[];
+  costs: FarmLivestockCosts;
+  alerts: FarmLivestockAlert[];
 };
 
 export async function fetchFarmLivestockBatches(): Promise<FarmLivestockBatch[]> {
@@ -249,6 +270,8 @@ export type FarmOperation = {
   planned_start_at: string | null;
   planned_end_at: string | null;
   started_at: string | null;
+  finished_at: string | null;
+  progress_percent: number | null;
 };
 
 export async function fetchFarmParcels(): Promise<FarmParcel[]> {
@@ -268,7 +291,7 @@ export async function fetchFarmOperationsLate(): Promise<FarmOperation[]> {
 }
 
 // ───────────────────────────────────────────────────────────────────────────
-// Équipe, collaborateurs et catalogue d'outils
+// Équipe, collaborateurs et catalogue d'outils — `FarmAppsController`
 // ───────────────────────────────────────────────────────────────────────────
 
 export type FarmTool = {
@@ -316,7 +339,7 @@ export function toolLabel(code: string): string {
   return labels[code] ?? code;
 }
 
-/** Libellé lisible d'un rôle agricole. */
+/** Libellé lisible d'un rôle agricole (registre `ROLE_TOOL_MAP`). */
 export function roleLabel(role: string): string {
   const labels: Record<string, string> = {
     owner: 'Propriétaire / responsable',

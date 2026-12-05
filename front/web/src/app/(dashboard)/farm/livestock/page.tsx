@@ -28,14 +28,11 @@ import {
   type FarmLivestockSummary,
 } from '../_lib/farm-api';
 
-/** Normalise la synthèse « effectif par espèce » (objet ou liste). */
+/** `present_head_count_by_species` est une map espece → effectif. */
 function speciesRows(summary: FarmLivestockSummary | null): Array<{ species: string; headCount: number }> {
   const raw = summary?.present_head_count_by_species;
   if (!raw) {
     return [];
-  }
-  if (Array.isArray(raw)) {
-    return raw.map((row) => ({ species: row.species, headCount: Number(row.head_count) || 0 }));
   }
   return Object.entries(raw).map(([species, count]) => ({ species, headCount: Number(count) || 0 }));
 }
@@ -76,8 +73,7 @@ export default function FarmLivestockPage() {
   const totalHead = batches.reduce((sum, batch) => sum + (Number(batch.head_count) || 0), 0);
   const alerts = summary?.alerts ?? [];
   const bySpecies = speciesRows(summary);
-  const knownCosts = summary?.costs?.known ?? null;
-  const missingCosts = summary?.costs?.missing ?? null;
+  const costs = summary?.costs ?? null;
 
   return (
     <ModulePageShell
@@ -171,12 +167,25 @@ export default function FarmLivestockPage() {
               >
                 <div className="space-y-2 text-sm">
                   <div className="flex items-center justify-between">
-                    <span className="text-slate-600">Coûts connus</span>
-                    <span className="font-semibold tabular-nums">{formatAmount(knownCosts as string | number | null)}</span>
+                    <span className="text-slate-600">Alimentation (coût connu)</span>
+                    <span className="font-semibold tabular-nums">{formatAmount(costs?.feed_known)}</span>
                   </div>
                   <div className="flex items-center justify-between">
-                    <span className="text-slate-600">Coûts manquants</span>
-                    <span className="font-semibold tabular-nums">{formatAmount(missingCosts as string | number | null)}</span>
+                    <span className="text-slate-600">Santé (coût connu)</span>
+                    <span className="font-semibold tabular-nums">{formatAmount(costs?.health_known)}</span>
+                  </div>
+                  <div className="flex items-center justify-between border-t border-slate-100 pt-2">
+                    <span className="font-bold text-slate-700">Total connu</span>
+                    <span className="font-bold tabular-nums">{formatAmount(costs?.total_known)}</span>
+                  </div>
+                  <div className="pt-1">
+                    {costs?.is_complete ? (
+                      <Badge tone="success">Tous les coûts sont renseignés</Badge>
+                    ) : (
+                      <Badge tone="warning">
+                        {`${(costs?.feed_unknown_count ?? 0) + (costs?.health_unknown_count ?? 0)} ligne(s) sans coût`}
+                      </Badge>
+                    )}
                   </div>
                 </div>
               </Section>
@@ -198,7 +207,7 @@ export default function FarmLivestockPage() {
                     <li key={`${alert.title ?? 'alert'}-${index}`} className="flex items-center justify-between gap-3 py-2">
                       <span className="text-slate-700">{alert.title ?? 'Soin'}</span>
                       <span className="text-xs font-semibold text-slate-500">
-                        {alert.event_type ?? ''} {alert.next_due_at ? `· ${formatDate(alert.next_due_at)}` : ''}
+                        {alert.kind} {alert.due_at ? `· ${formatDate(alert.due_at)}` : ''}
                       </span>
                     </li>
                   ))}
@@ -237,16 +246,17 @@ export default function FarmLivestockPage() {
             </Section>
 
             <Section title="Productions déclarées" testId="farm-livestock-production">
-              {summary?.production && Object.keys(summary.production).length > 0 ? (
+              {summary?.production && summary.production.length > 0 ? (
                 <ul className="space-y-2 text-sm">
-                  {Object.entries(summary.production).map(([key, value]) => (
-                    <li key={key} className="flex items-center justify-between gap-3">
+                  {summary.production.map((row) => (
+                    <li key={`${row.production_type}-${row.unit}`} className="flex items-center justify-between gap-3">
                       <span className="flex items-center gap-2 text-slate-700">
                         <Milk className="h-4 w-4 text-emerald-600" />
-                        {key}
+                        {row.production_type}
                       </span>
                       <span className="font-semibold tabular-nums text-slate-900">
-                        {typeof value === 'object' ? JSON.stringify(value) : String(value)}
+                        {formatQuantity(row.quantity, row.unit)}
+                        <span className="ml-2 text-xs font-normal text-slate-400">{row.records} relevé(s)</span>
                       </span>
                     </li>
                   ))}

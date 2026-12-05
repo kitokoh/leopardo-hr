@@ -756,10 +756,19 @@ export type FarmDashboard = {
 };
 
 export type FarmLivestockSummary = {
-  present_head_count_by_species?: Record<string, number> | Array<{ species: string; head_count: number }>;
-  production?: Record<string, unknown>;
-  costs?: { known?: string | number | null; missing?: string | number | null };
-  alerts?: Array<{ title?: string; event_type?: string; next_due_at?: string | null }>;
+  /** Map espece -> effectif present (jamais une liste). */
+  present_head_count_by_species?: Record<string, number>;
+  production?: Array<{ production_type: string; unit: string; quantity: number | string; records: number }>;
+  /** `FarmLivestockService::knownCosts` : un total partiel n'est jamais complet. */
+  costs?: {
+    feed_known?: string;
+    feed_unknown_count?: number;
+    health_known?: string;
+    health_unknown_count?: number;
+    total_known?: string;
+    is_complete?: boolean;
+  };
+  alerts?: Array<{ kind?: string; title?: string | null; due_at?: string | null }>;
 };
 
 export async function fetchFarmDashboard(): Promise<FarmDashboard> {
