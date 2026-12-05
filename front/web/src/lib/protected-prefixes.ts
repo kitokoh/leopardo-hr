@@ -114,6 +114,10 @@ export const PROTECTED_PREFIXES = [
   // #9333 — piste d'audit du tenant (qui a consulté quoi) : données de
   // traçabilité nominatives, jamais servies sans session.
   '/audit-logs',
+  // SALON-001 (#10244) — espace salon (agenda, clients, prestations, équipe,
+  // réglages) : données tenant, jamais servies sans session. La vitrine
+  // PUBLIQUE vit sous /coiffure/{slug} (hors liste).
+  '/salon',
 ] as const;
 
 /**
