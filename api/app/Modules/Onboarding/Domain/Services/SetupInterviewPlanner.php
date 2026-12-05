@@ -262,7 +262,9 @@ final class SetupInterviewPlanner
         if ($declaredPriorities === []) {
             $audience = $answers['audience'] ?? null;
             if (is_string($audience) && in_array($audience, Company::AUDIENCES, true)) {
-                $declaredPriorities = self::AUDIENCE_DEFAULT_TOOLS[$audience] ?? [];
+                // `$audience` est alors `'b2c'|'b2b'`, les deux cles du
+                // prereglage : aucun repli nécessaire (PHPStan le prouve).
+                $declaredPriorities = self::AUDIENCE_DEFAULT_TOOLS[$audience];
             }
         }
 
