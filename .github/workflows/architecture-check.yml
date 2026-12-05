@@ -192,6 +192,20 @@ jobs:
       - name: PHPStan baselines total ratchet vs main + budget (issue #7961)
         run: bash dev-hub/tools/check-phpstan-baseline-budget.sh origin/main api
 
+      # #3310 — le job `Backend Quality` GENERE sa config dans le heredoc de
+      # `.github/workflows/tests.yml`, et `api/phpstan.ci.neon` en est le miroir
+      # committe pour la reproduction locale. Rien ne comparait les deux : une
+      # option ajoutee d'un seul cote rendait la reproduction locale infidele
+      # et le reglage invisible en CI, silencieusement. La garde compare les
+      # lignes de parametres (hors commentaires) et echoue FAIL-CLOSED si le
+      # heredoc, son `EOF` ou le miroir manque. Le test prouve l'auto-test
+      # (5 cas, 3 rouges) avant de s'y fier — lecon #9222.
+      - name: PHPStan CI mirror parity guard self-test (issue #3310)
+        run: bash dev-hub/tools/tests/check-phpstan-ci-mirror.test.sh
+
+      - name: PHPStan CI mirror parity guard (issue #3310)
+        run: bash dev-hub/tools/check-phpstan-ci-mirror.sh .
+
       - name: Migration prefix inter-PR guard (issue #5437)
         run: node dev-hub/tools/check-migration-prefixes.mjs
         env:

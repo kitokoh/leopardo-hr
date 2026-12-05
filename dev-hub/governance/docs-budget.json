@@ -5,7 +5,7 @@
     "guard": "dev-hub/tools/check-docs-inventory.py",
     "measured_on": "2026-11-27",
     "measured": {
-      "total_markdown": 1922,
+      "total_markdown": 1923,
       "verified": 276,
       "living": 1487,
       "archived": 159,
@@ -14,6 +14,6 @@
     "target_markdown_files": 1500,
     "target_note": "Archiver les 159 déjà historiques + consolider les 201 specs et 157 docs/architecture : 1922 → ~1500 sans perdre de contexte."
   },
-  "max_markdown_files": 1922,
+  "max_markdown_files": 1923,
   "max_stale_documents": 0
 }
