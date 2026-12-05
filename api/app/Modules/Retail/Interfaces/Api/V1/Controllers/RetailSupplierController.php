@@ -10,7 +10,6 @@ use App\Modules\Retail\Domain\Models\RetailSupplier;
 use App\Modules\Retail\Interfaces\Api\V1\Requests\StoreRetailSupplierRequest;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 
 /**
  * Fournisseurs du module Retail (BC-17 RETAIL, #10161).
@@ -118,7 +117,6 @@ class RetailSupplierController extends Controller
 
         return response()->json(['data' => null]);
     }
-
 
     /**
      * @return array<string, mixed>

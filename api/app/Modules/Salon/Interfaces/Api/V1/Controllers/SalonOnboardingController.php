@@ -12,7 +12,6 @@ use App\Modules\Salon\Domain\Models\SalonStaffInvite;
 use App\Modules\Salon\Domain\Models\SalonStaffMember;
 use App\Modules\Salon\Interfaces\Api\V1\Requests\JoinSalonRequest;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 /**

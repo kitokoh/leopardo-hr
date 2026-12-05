@@ -10,7 +10,6 @@ use App\Modules\Retail\Domain\Models\RetailUnit;
 use App\Modules\Retail\Interfaces\Api\V1\Requests\StoreRetailUnitRequest;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 
 /**
  * Unites et conditionnements du module Retail (BC-17 RETAIL, #10161).
@@ -101,7 +100,6 @@ class RetailUnitController extends Controller
 
         return response()->json(['data' => null]);
     }
-
 
     /**
      * @return array<string, mixed>

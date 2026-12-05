@@ -29,9 +29,9 @@ return [
         'currency_mismatch' => 'The product currency does not match the order currency.',
         'quantity_invalid' => 'Quantity must be strictly positive.',
         'empty_order' => 'The cart is empty.',
-        'delivery_zone_required' => "Choose a delivery zone to get your order delivered.",
-        'delivery_zone_invalid' => "This delivery zone is not served by this restaurant.",
-        'delivery_minimum_not_reached' => "The minimum order amount for this zone has not been reached.",
+        'delivery_zone_required' => 'Choose a delivery zone to get your order delivered.',
+        'delivery_zone_invalid' => 'This delivery zone is not served by this restaurant.',
+        'delivery_minimum_not_reached' => 'The minimum order amount for this zone has not been reached.',
     ],
     // RESTO-902 (#7747) — public customer reviews.
     'public_reviews' => [
@@ -45,7 +45,7 @@ return [
     ],
     // #10217 — libellés du référentiel d'allergènes (INCO 1169/2011).
     'allergens' => [
-        'unknown_code' => "Unknown allergen code.",
+        'unknown_code' => 'Unknown allergen code.',
         'gluten' => 'Gluten',
         'crustaceans' => 'Crustaceans',
         'eggs' => 'Eggs',

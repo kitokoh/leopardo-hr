@@ -150,7 +150,7 @@ return new class extends Migration
                 DB::statement(
                     "DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'salon_hours_weekday_check') "
                     ."THEN ALTER TABLE \"{$schema}\".\"salon_hours\" ADD CONSTRAINT salon_hours_weekday_check "
-                    ."CHECK (weekday BETWEEN 1 AND 7); END IF; END $$"
+                    .'CHECK (weekday BETWEEN 1 AND 7); END IF; END $$'
                 );
             }
         }

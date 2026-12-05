@@ -6,19 +6,18 @@ namespace App\Modules\Salon\Interfaces\Api\V1\Controllers;
 
 use App\Core\Tenant\Domain\Models\Company;
 use App\Http\Controllers\Controller;
+use App\Modules\Salon\Application\Services\SalonAppointmentService;
+use App\Modules\Salon\Application\Services\SalonAvailabilityService;
 use App\Modules\Salon\Domain\Models\Salon;
 use App\Modules\Salon\Domain\Models\SalonAppointment;
 use App\Modules\Salon\Domain\Models\SalonHour;
 use App\Modules\Salon\Domain\Models\SalonService;
 use App\Modules\Salon\Domain\Models\SalonStaffMember;
-use App\Modules\Salon\Application\Services\SalonAppointmentService;
-use App\Modules\Salon\Application\Services\SalonAvailabilityService;
 use App\Modules\Salon\Interfaces\Api\V1\Requests\SalonPublicAvailabilityRequest;
 use App\Modules\Salon\Interfaces\Api\V1\Requests\StoreSalonPublicBookingRequest;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\DB;
 
 /**
  * Surface PUBLIQUE du salon — issue #10240.

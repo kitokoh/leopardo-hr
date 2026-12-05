@@ -88,36 +88,36 @@ Route::middleware(['throttle:api', 'auth:sanctum', 'token.refresh', 'tenant', 't
         // #10163 — capacite `retail.pos` : un tenant qui n'a que le stock
         // n'ouvre pas de caisse. Le groupe porte le gate de capacite.
         Route::middleware('module.retail.cap:retail.pos')->group(function (): void {
-        // POS v1 (#7674) : sessions de caisse (une seule session ouverte par
-        // emplacement), commandes de vente, paiements multi-moyens (le
-        // passage à completed décrémente le stock via RetailStockService).
-        Route::get('/pos/sessions', [RetailPosSessionController::class, 'index']);
-        Route::post('/pos/sessions', [RetailPosSessionController::class, 'store']);
-        Route::get('/pos/sessions/{session}', [RetailPosSessionController::class, 'show'])->whereNumber('session');
-        Route::post('/pos/sessions/{session}/close', [RetailPosSessionController::class, 'close'])->whereNumber('session');
+            // POS v1 (#7674) : sessions de caisse (une seule session ouverte par
+            // emplacement), commandes de vente, paiements multi-moyens (le
+            // passage à completed décrémente le stock via RetailStockService).
+            Route::get('/pos/sessions', [RetailPosSessionController::class, 'index']);
+            Route::post('/pos/sessions', [RetailPosSessionController::class, 'store']);
+            Route::get('/pos/sessions/{session}', [RetailPosSessionController::class, 'show'])->whereNumber('session');
+            Route::post('/pos/sessions/{session}/close', [RetailPosSessionController::class, 'close'])->whereNumber('session');
 
-        // #9212 — mouvements de tiroir-caisse : entree / sortie / prelevement
-        // d'especes. L'attendu de cloture les integre (un prelevement pour la
-        // banque ne ressemble plus a un manquant).
-        Route::get('/pos/sessions/{session}/cash-movements', [RetailPosSessionController::class, 'cashMovements'])->whereNumber('session');
-        Route::post('/pos/sessions/{session}/cash-movements', [RetailPosSessionController::class, 'storeCashMovement'])->whereNumber('session');
+            // #9212 — mouvements de tiroir-caisse : entree / sortie / prelevement
+            // d'especes. L'attendu de cloture les integre (un prelevement pour la
+            // banque ne ressemble plus a un manquant).
+            Route::get('/pos/sessions/{session}/cash-movements', [RetailPosSessionController::class, 'cashMovements'])->whereNumber('session');
+            Route::post('/pos/sessions/{session}/cash-movements', [RetailPosSessionController::class, 'storeCashMovement'])->whereNumber('session');
 
-        Route::get('/pos/orders', [RetailOrderController::class, 'index']);
-        Route::post('/pos/orders', [RetailOrderController::class, 'store']);
-        Route::get('/pos/orders/{order}', [RetailOrderController::class, 'show'])->whereNumber('order');
-        Route::post('/pos/orders/{order}/payments', [RetailOrderController::class, 'addPayment'])->whereNumber('order');
-        Route::post('/pos/orders/{order}/cancel', [RetailOrderController::class, 'cancel'])->whereNumber('order');
+            Route::get('/pos/orders', [RetailOrderController::class, 'index']);
+            Route::post('/pos/orders', [RetailOrderController::class, 'store']);
+            Route::get('/pos/orders/{order}', [RetailOrderController::class, 'show'])->whereNumber('order');
+            Route::post('/pos/orders/{order}/payments', [RetailOrderController::class, 'addPayment'])->whereNumber('order');
+            Route::post('/pos/orders/{order}/cancel', [RetailOrderController::class, 'cancel'])->whereNumber('order');
 
-        // #9208 — remboursement en caisse (total ou partiel, motif obligatoire,
-        // cumul borne par le total encaisse). Avant ce correctif, le POS ne
-        // savait qu'annuler : le stock revenait mais l'argent restait encaisse.
-        Route::post('/pos/orders/{order}/refund', [RetailOrderController::class, 'refund'])->whereNumber('order');
+            // #9208 — remboursement en caisse (total ou partiel, motif obligatoire,
+            // cumul borne par le total encaisse). Avant ce correctif, le POS ne
+            // savait qu'annuler : le stock revenait mais l'argent restait encaisse.
+            Route::post('/pos/orders/{order}/refund', [RetailOrderController::class, 'refund'])->whereNumber('order');
 
-        // Documents de vente (#7813) : ticket de caisse PDF imprimable
-        // (ventes POS encaissees) et facture PDF (POS + commandes web) avec
-        // numerotation legale par tenant (FAC-YYYY-NNNNNN, immuable).
-        Route::get('/pos/orders/{order}/receipt', [RetailOrderController::class, 'receipt'])->whereNumber('order');
-        Route::get('/orders/{order}/invoice', [RetailOrderController::class, 'invoice'])->whereNumber('order');
+            // Documents de vente (#7813) : ticket de caisse PDF imprimable
+            // (ventes POS encaissees) et facture PDF (POS + commandes web) avec
+            // numerotation legale par tenant (FAC-YYYY-NNNNNN, immuable).
+            Route::get('/pos/orders/{order}/receipt', [RetailOrderController::class, 'receipt'])->whereNumber('order');
+            Route::get('/orders/{order}/invoice', [RetailOrderController::class, 'invoice'])->whereNumber('order');
 
         }); // fin capacite retail.pos
 
@@ -132,29 +132,29 @@ Route::middleware(['throttle:api', 'auth:sanctum', 'token.refresh', 'tenant', 't
         // #10163 — capacite `retail.online` : boutique en ligne et commandes
         // web. Un tenant « stock seul » n'y a pas acces.
         Route::middleware('module.retail.cap:retail.online')->group(function (): void {
-        // Boutique en ligne Leopardo Marche (#7807) : reglages publics du
-        // vendeur (create-or-update, RetailOnlineSettingsPolicy).
-        Route::get('/online/settings', [RetailOnlineSettingsController::class, 'show']);
-        Route::put('/online/settings', [RetailOnlineSettingsController::class, 'update']);
+            // Boutique en ligne Leopardo Marche (#7807) : reglages publics du
+            // vendeur (create-or-update, RetailOnlineSettingsPolicy).
+            Route::get('/online/settings', [RetailOnlineSettingsController::class, 'show']);
+            Route::put('/online/settings', [RetailOnlineSettingsController::class, 'update']);
 
-        // Commandes en ligne Leopardo Marché (#7808) : liste/détail +
-        // pilotage logistique pending→confirmed→ready→shipped→delivered
-        // (+ cancel). La confirmation décrémente le stock (mouvements `sale`
-        // via RetailStockService), l'annulation post-confirmation le
-        // restaure (mouvements `return`) — transitions invalides → 422
-        // INVALID_TRANSITION.
-        Route::get('/online/orders', [RetailOnlineOrderController::class, 'index']);
-        Route::get('/online/orders/{order}', [RetailOnlineOrderController::class, 'show'])->whereNumber('order');
-        Route::post('/online/orders/{order}/confirm', [RetailOnlineOrderController::class, 'confirm'])->whereNumber('order');
-        Route::post('/online/orders/{order}/ready', [RetailOnlineOrderController::class, 'ready'])->whereNumber('order');
-        Route::post('/online/orders/{order}/ship', [RetailOnlineOrderController::class, 'ship'])->whereNumber('order');
-        Route::post('/online/orders/{order}/deliver', [RetailOnlineOrderController::class, 'deliver'])->whereNumber('order');
-        Route::post('/online/orders/{order}/cancel', [RetailOnlineOrderController::class, 'cancel'])->whereNumber('order');
+            // Commandes en ligne Leopardo Marché (#7808) : liste/détail +
+            // pilotage logistique pending→confirmed→ready→shipped→delivered
+            // (+ cancel). La confirmation décrémente le stock (mouvements `sale`
+            // via RetailStockService), l'annulation post-confirmation le
+            // restaure (mouvements `return`) — transitions invalides → 422
+            // INVALID_TRANSITION.
+            Route::get('/online/orders', [RetailOnlineOrderController::class, 'index']);
+            Route::get('/online/orders/{order}', [RetailOnlineOrderController::class, 'show'])->whereNumber('order');
+            Route::post('/online/orders/{order}/confirm', [RetailOnlineOrderController::class, 'confirm'])->whereNumber('order');
+            Route::post('/online/orders/{order}/ready', [RetailOnlineOrderController::class, 'ready'])->whereNumber('order');
+            Route::post('/online/orders/{order}/ship', [RetailOnlineOrderController::class, 'ship'])->whereNumber('order');
+            Route::post('/online/orders/{order}/deliver', [RetailOnlineOrderController::class, 'deliver'])->whereNumber('order');
+            Route::post('/online/orders/{order}/cancel', [RetailOnlineOrderController::class, 'cancel'])->whereNumber('order');
 
-        // Paiement en ligne (#7812) : remboursement vendeur — reserve
-        // principal/rh (RetailOrderPolicy@pay), uniquement si l'intent de
-        // paiement est `succeeded` (422 PAYMENT_NOT_REFUNDABLE sinon).
-        Route::post('/online/orders/{order}/refund', [RetailOnlineOrderController::class, 'refund'])->whereNumber('order');
+            // Paiement en ligne (#7812) : remboursement vendeur — reserve
+            // principal/rh (RetailOrderPolicy@pay), uniquement si l'intent de
+            // paiement est `succeeded` (422 PAYMENT_NOT_REFUNDABLE sinon).
+            Route::post('/online/orders/{order}/refund', [RetailOnlineOrderController::class, 'refund'])->whereNumber('order');
 
         }); // fin capacite retail.online
 

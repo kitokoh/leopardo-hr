@@ -6,17 +6,13 @@ namespace App\Modules\Retail\Interfaces\Api\V1\Controllers;
 
 use App\Core\Auth\Domain\Models\Employee;
 use App\Http\Controllers\Controller;
-use App\Modules\Retail\Domain\Models\RetailLocation;
-use App\Modules\Retail\Domain\Models\RetailProduct;
 use App\Modules\Retail\Domain\Models\RetailPurchaseOrder;
 use App\Modules\Retail\Domain\Models\RetailPurchaseOrderItem;
-use App\Modules\Retail\Domain\Models\RetailSupplier;
 use App\Modules\Retail\Interfaces\Api\V1\Requests\StoreRetailPurchaseOrderRequest;
 use App\Modules\Retail\Interfaces\Api\V1\Requests\UpdateRetailPurchaseOrderRequest;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 /**

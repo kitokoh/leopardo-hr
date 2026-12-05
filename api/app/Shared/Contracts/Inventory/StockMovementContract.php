@@ -79,7 +79,6 @@ interface StockMovementContract
      *                                          `InvalidArgumentException`
      *                                          explicite plutot que d'inventer
      *                                          une valeur.
-     *
      * @return int Identifiant du mouvement cree dans la verticale.
      *
      * @throws \InvalidArgumentException si la quantite n'est pas strictement

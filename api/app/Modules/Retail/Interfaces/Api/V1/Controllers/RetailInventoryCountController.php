@@ -10,11 +10,10 @@ use App\Modules\Retail\Application\Services\RetailInventoryCountService;
 use App\Modules\Retail\Domain\Models\RetailInventoryCount;
 use App\Modules\Retail\Domain\Models\RetailInventoryCountItem;
 use App\Modules\Retail\Domain\Models\RetailLocation;
-use App\Modules\Retail\Interfaces\Api\V1\Requests\StoreRetailInventoryCountRequest;
 use App\Modules\Retail\Interfaces\Api\V1\Requests\RecordRetailInventoryCountItemRequest;
+use App\Modules\Retail\Interfaces\Api\V1\Requests\StoreRetailInventoryCountRequest;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 
 /**
  * Inventaires physiques du module Retail (BC-17 RETAIL, #10161).

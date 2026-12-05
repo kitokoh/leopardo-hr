@@ -29,7 +29,7 @@ return [
         'currency_mismatch' => 'La devise du produit ne correspond pas à celle de la commande.',
         'quantity_invalid' => 'Quantité strictement positive requise.',
         'empty_order' => 'Le panier est vide.',
-        'delivery_zone_required' => "Choisissez une zone de livraison pour être livré.",
+        'delivery_zone_required' => 'Choisissez une zone de livraison pour être livré.',
         'delivery_zone_invalid' => "Cette zone de livraison n'est pas desservie par cet établissement.",
         'delivery_minimum_not_reached' => "Le montant minimum de commande de cette zone n'est pas atteint.",
     ],

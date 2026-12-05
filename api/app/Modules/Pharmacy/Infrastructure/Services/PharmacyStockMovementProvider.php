@@ -8,7 +8,6 @@ use App\Modules\Pharmacy\Domain\Models\PharmacyBatch;
 use App\Modules\Pharmacy\Domain\Models\PharmacyStockMovement;
 use App\Shared\Contracts\Inventory\StockMovementContract;
 use App\Shared\Contracts\Inventory\StockMovementDirection;
-use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 
 /**

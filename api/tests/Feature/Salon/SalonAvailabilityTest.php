@@ -4,13 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Salon;
 
-use App\Core\Auth\Domain\Models\Employee;
-use App\Core\Auth\Domain\Models\User;
 use App\Core\Tenant\Domain\Models\Company;
 use App\Modules\Salon\Domain\Models\Salon;
 use App\Modules\Salon\Domain\Models\SalonAppointment;
 use App\Modules\Salon\Domain\Models\SalonHour;
-use App\Modules\Salon\Domain\Models\SalonProfile;
 use App\Modules\Salon\Domain\Models\SalonService;
 use App\Modules\Salon\Domain\Models\SalonStaffMember;
 use App\Modules\Salon\Domain\Models\SalonTimeOff;

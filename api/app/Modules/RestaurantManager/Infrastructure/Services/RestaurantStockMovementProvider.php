@@ -61,7 +61,7 @@ final class RestaurantStockMovementProvider implements StockMovementContract
 
         $delta = $direction === StockMovementDirection::Out ? -$quantity : $quantity;
 
-        return DB::transaction(function () use ($itemId, $locationId, $delta, $reason, $referenceType, $referenceId, $note, $unitCostMinor, $direction): int {
+        return DB::transaction(function () use ($itemId, $locationId, $delta, $reason, $referenceType, $referenceId, $note): int {
             /** @var RestaurantStockLevel|null $level */
             $level = RestaurantStockLevel::query()
                 ->where('branch_id', $locationId)

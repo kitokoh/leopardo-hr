@@ -29,9 +29,9 @@ return [
         'currency_mismatch' => 'عملة المنتج لا تطابق عملة الطلب.',
         'quantity_invalid' => 'يجب أن تكون الكمية موجبة تمامًا.',
         'empty_order' => 'سلة المشتريات فارغة.',
-        'delivery_zone_required' => "اختر منطقة توصيل لاستلام طلبك.",
-        'delivery_zone_invalid' => "هذه المنطقة غير مخدومة من هذا المطعم.",
-        'delivery_minimum_not_reached' => "لم يتم بلوغ الحد الأدنى للطلب في هذه المنطقة.",
+        'delivery_zone_required' => 'اختر منطقة توصيل لاستلام طلبك.',
+        'delivery_zone_invalid' => 'هذه المنطقة غير مخدومة من هذا المطعم.',
+        'delivery_minimum_not_reached' => 'لم يتم بلوغ الحد الأدنى للطلب في هذه المنطقة.',
     ],
     // RESTO-902 (#7747) — تقييمات العملاء العامة.
     'public_reviews' => [
@@ -45,7 +45,7 @@ return [
     ],
     // #10217 — libellés du référentiel d'allergènes (INCO 1169/2011).
     'allergens' => [
-        'unknown_code' => "رمز مسبب حساسية غير معروف.",
+        'unknown_code' => 'رمز مسبب حساسية غير معروف.',
         'gluten' => 'الغلوتين',
         'crustaceans' => 'القشريات',
         'eggs' => 'البيض',

@@ -29,9 +29,9 @@ return [
         'currency_mismatch' => 'Ürün para birimi sipariş para birimiyle eşleşmiyor.',
         'quantity_invalid' => 'Miktar kesinlikle pozitif olmalıdır.',
         'empty_order' => 'Sepet boş.',
-        'delivery_zone_required' => "Teslimat için bir teslimat bölgesi seçin.",
-        'delivery_zone_invalid' => "Bu teslimat bölgesine bu işletme hizmet vermiyor.",
-        'delivery_minimum_not_reached' => "Bu bölgenin minimum sipariş tutarına ulaşılmadı.",
+        'delivery_zone_required' => 'Teslimat için bir teslimat bölgesi seçin.',
+        'delivery_zone_invalid' => 'Bu teslimat bölgesine bu işletme hizmet vermiyor.',
+        'delivery_minimum_not_reached' => 'Bu bölgenin minimum sipariş tutarına ulaşılmadı.',
     ],
     // RESTO-902 (#7747) — herkese açık müşteri yorumları.
     'public_reviews' => [
@@ -45,7 +45,7 @@ return [
     ],
     // #10217 — libellés du référentiel d'allergènes (INCO 1169/2011).
     'allergens' => [
-        'unknown_code' => "Bilinmeyen alerjen kodu.",
+        'unknown_code' => 'Bilinmeyen alerjen kodu.',
         'gluten' => 'Gluten',
         'crustaceans' => 'Kabuklular',
         'eggs' => 'Yumurta',

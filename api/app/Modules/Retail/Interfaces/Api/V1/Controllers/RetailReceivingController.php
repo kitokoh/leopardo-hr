@@ -14,7 +14,6 @@ use App\Modules\Retail\Domain\Models\RetailReceivingItem;
 use App\Modules\Retail\Interfaces\Api\V1\Requests\StoreRetailReceivingRequest;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 /**

@@ -7,7 +7,6 @@ namespace App\Modules\FarmOs\Infrastructure\Services;
 use App\Core\Tenant\Domain\Models\Company;
 use App\Modules\FarmOs\Domain\Models\FarmInput;
 use App\Modules\FarmOs\Domain\Models\FarmInputLot;
-use App\Modules\FarmOs\Domain\Models\FarmInputStockMovement;
 use App\Modules\FarmOs\Domain\Services\FarmInputStockService;
 use App\Shared\Contracts\Inventory\StockMovementContract;
 use App\Shared\Contracts\Inventory\StockMovementDirection;

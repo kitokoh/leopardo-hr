@@ -6,14 +6,14 @@ namespace App\Modules\Salon\Interfaces\Api\V1\Controllers;
 
 use App\Core\Auth\Domain\Models\User;
 use App\Http\Controllers\Controller;
+use App\Modules\Salon\Application\Services\SalonAppointmentService;
+use App\Modules\Salon\Application\Services\SalonAvailabilityService;
 use App\Modules\Salon\Domain\Access\SalonAccess;
 use App\Modules\Salon\Domain\Models\Salon;
 use App\Modules\Salon\Domain\Models\SalonAppointment;
 use App\Modules\Salon\Domain\Models\SalonProfile;
 use App\Modules\Salon\Domain\Models\SalonService;
 use App\Modules\Salon\Domain\Models\SalonStaffMember;
-use App\Modules\Salon\Application\Services\SalonAppointmentService;
-use App\Modules\Salon\Application\Services\SalonAvailabilityService;
 use App\Modules\Salon\Interfaces\Api\V1\Requests\RescheduleSalonAppointmentRequest;
 use App\Modules\Salon\Interfaces\Api\V1\Requests\SalonRescheduleSlotsRequest;
 use App\Modules\Salon\Interfaces\Api\V1\Requests\UpdateSalonClientProfileRequest;

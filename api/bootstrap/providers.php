@@ -42,9 +42,9 @@ use App\Modules\Platform\Providers\PlatformServiceProvider;
 use App\Modules\Production\Providers\ProductionServiceProvider;
 use App\Modules\Recruitment\Providers\RecruitmentServiceProvider;
 use App\Modules\Restaurant\Providers\RestaurantServiceProvider;
-use App\Modules\Salon\Providers\SalonServiceProvider;
 use App\Modules\RestaurantManager\Providers\RestaurantManagerServiceProvider;
 use App\Modules\Retail\Providers\RetailServiceProvider;
+use App\Modules\Salon\Providers\SalonServiceProvider;
 use App\Modules\SearchIntelligence\Providers\SearchIntelligenceServiceProvider;
 // GSI-1 (#8512) — module Growth & Search Intelligence (SEO/SEA/AEO/GEO).
 use App\Modules\Showcase\Providers\ShowcaseServiceProvider;
