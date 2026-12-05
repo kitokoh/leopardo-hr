@@ -11,11 +11,16 @@
  *    directe ni d'une estimation ;
  *  - aucun calcul de gestation, de dosage ni de délai d'attente n'est fait ici ;
  *  - les coûts sont séparés en connus / manquants.
+ *
+ * Tout le texte visible vient du catalogue ×4 `@/lib/i18n/farm`
+ * (garde CI PA2-I18N-014) : aucun littéral utilisateur dans ce fichier.
  */
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Beef, HeartPulse, Milk, Users } from 'lucide-react';
 import { ModulePageShell } from '@/components/module-page-shell';
+import { getPreferredLocale } from '@/lib/i18n';
+import { farmCopy } from '@/lib/i18n/farm';
 import { Badge, DataTable, ErrorBanner, LoadingState, Section, StatCard } from '../_components/farm-ui';
 import {
   fetchFarmAnimals,
@@ -39,6 +44,7 @@ function speciesRows(summary: FarmLivestockSummary | null): Array<{ species: str
 }
 
 export default function FarmLivestockPage() {
+  const c = farmCopy(getPreferredLocale());
   const [batches, setBatches] = useState<FarmLivestockBatch[]>([]);
   const [animals, setAnimals] = useState<FarmAnimal[]>([]);
   const [summary, setSummary] = useState<FarmLivestockSummary | null>(null);
@@ -58,14 +64,14 @@ export default function FarmLivestockPage() {
       setAnimals(animalList);
       setSummary(summaryData);
       if (batchList.length === 0 && summaryData === null) {
-        setError('L’élevage est indisponible. Vérifiez que l’outil « Élevage » est activé pour votre exploitation.');
+        setError(c.livestockErrorUnavailable);
       }
     } catch {
-      setError('Impossible de charger les données d’élevage.');
+      setError(c.livestockErrorLoad);
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [c]);
 
   useEffect(() => {
     void load();
@@ -78,12 +84,12 @@ export default function FarmLivestockPage() {
 
   return (
     <ModulePageShell
-      title="Élevage"
-      subtitle="Cheptel, santé animale et productions déclarées"
+      title={c.livestockPageTitle}
+      subtitle={c.livestockPageSubtitle}
       icon={Beef}
       actions={
         <Link href="/farm" className="text-sm font-bold text-emerald-700 hover:underline">
-          ← Tableau de bord
+          {c.back}
         </Link>
       }
     >
@@ -91,35 +97,31 @@ export default function FarmLivestockPage() {
         <ErrorBanner message={error} />
 
         {loading ? (
-          <LoadingState label="Chargement du cheptel…" />
+          <LoadingState label={c.livestockLoading} />
         ) : (
           <>
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-              <StatCard label="Effectif présent" value={totalHead} hint="Toutes espèces confondues" tone="success" testId="farm-livestock-head" />
-              <StatCard label="Lots d’élevage" value={batches.length} hint="Regroupements suivis" tone="info" testId="farm-livestock-batches" />
-              <StatCard label="Animaux identifiés" value={animals.length} hint="Boucles / identifiants" testId="farm-livestock-animals" />
+              <StatCard label={c.livestockStatHead} value={totalHead} hint={c.livestockStatHeadHint} tone="success" testId="farm-livestock-head" />
+              <StatCard label={c.livestockStatBatches} value={batches.length} hint={c.livestockStatBatchesHint} tone="info" testId="farm-livestock-batches" />
+              <StatCard label={c.livestockStatAnimals} value={animals.length} hint={c.livestockStatAnimalsHint} testId="farm-livestock-animals" />
               <StatCard
-                label="Soins à faire"
+                label={c.livestockStatAlerts}
                 value={alerts.length}
-                hint="Échéances sanitaires déclarées"
+                hint={c.livestockStatAlertsHint}
                 tone={alerts.length > 0 ? 'warning' : 'neutral'}
                 testId="farm-livestock-alerts"
               />
             </div>
 
-            <Section
-              title="Lots d’élevage"
-              description="L’effectif présent est tenu par le journal d’événements (naissance, achat, sortie) — il n’est jamais saisi à la main."
-              testId="farm-livestock-batch-list"
-            >
+            <Section title={c.batchesTitle} description={c.batchesDesc} testId="farm-livestock-batch-list">
               <DataTable
                 columns={[
-                  { key: 'name', label: 'Lot' },
-                  { key: 'species', label: 'Espèce' },
-                  { key: 'breed', label: 'Race' },
-                  { key: 'head', label: 'Effectif', align: 'right' },
-                  { key: 'status', label: 'Statut' },
-                  { key: 'started', label: 'Début' },
+                  { key: 'name', label: c.colLot },
+                  { key: 'species', label: c.colSpecies },
+                  { key: 'breed', label: c.colBreed },
+                  { key: 'head', label: c.colHead, align: 'right' },
+                  { key: 'status', label: c.colStatus },
+                  { key: 'started', label: c.colStart },
                 ]}
                 rows={batches.map((batch) => ({
                   key: String(batch.id),
@@ -137,15 +139,15 @@ export default function FarmLivestockPage() {
                     started: formatDate(batch.started_on),
                   },
                 }))}
-                emptyMessage="Aucun lot d’élevage enregistré. Créez un lot pour commencer à suivre votre cheptel."
+                emptyMessage={c.emptyBatches}
                 testId="farm-livestock-batches-table"
               />
             </Section>
 
             <div className="grid gap-4 lg:grid-cols-2">
-              <Section title="Effectif par espèce" testId="farm-livestock-by-species">
+              <Section title={c.bySpeciesTitle} testId="farm-livestock-by-species">
                 {bySpecies.length === 0 ? (
-                  <p className="text-sm text-slate-500">Aucun effectif déclaré.</p>
+                  <p className="text-sm text-slate-500">{c.noHead}</p>
                 ) : (
                   <ul className="space-y-2 text-sm">
                     {bySpecies.map((row) => (
@@ -161,30 +163,26 @@ export default function FarmLivestockPage() {
                 )}
               </Section>
 
-              <Section
-                title="Coûts d’élevage"
-                description="Coûts connus et coûts manquants sont séparés : une marge incomplète n’est jamais présentée comme certaine."
-                testId="farm-livestock-costs"
-              >
+              <Section title={c.costsTitle} description={c.costsDesc} testId="farm-livestock-costs">
                 <div className="space-y-2 text-sm">
                   <div className="flex items-center justify-between">
-                    <span className="text-slate-600">Alimentation (coût connu)</span>
+                    <span className="text-slate-600">{c.costFeed}</span>
                     <span className="font-semibold tabular-nums">{formatAmount(costs?.feed_known)}</span>
                   </div>
                   <div className="flex items-center justify-between">
-                    <span className="text-slate-600">Santé (coût connu)</span>
+                    <span className="text-slate-600">{c.costHealth}</span>
                     <span className="font-semibold tabular-nums">{formatAmount(costs?.health_known)}</span>
                   </div>
                   <div className="flex items-center justify-between border-t border-slate-100 pt-2">
-                    <span className="font-bold text-slate-700">Total connu</span>
+                    <span className="font-bold text-slate-700">{c.costTotal}</span>
                     <span className="font-bold tabular-nums">{formatAmount(costs?.total_known)}</span>
                   </div>
                   <div className="pt-1">
                     {costs?.is_complete ? (
-                      <Badge tone="success">Tous les coûts sont renseignés</Badge>
+                      <Badge tone="success">{c.costsComplete}</Badge>
                     ) : (
                       <Badge tone="warning">
-                        {`${(costs?.feed_unknown_count ?? 0) + (costs?.health_unknown_count ?? 0)} ligne(s) sans coût`}
+                        {c.costsMissing((costs?.feed_unknown_count ?? 0) + (costs?.health_unknown_count ?? 0))}
                       </Badge>
                     )}
                   </div>
@@ -192,21 +190,17 @@ export default function FarmLivestockPage() {
               </Section>
             </div>
 
-            <Section
-              title="Échéances sanitaires"
-              description="Ce que l’exploitant a déclaré — Farm OS ne remplace pas un vétérinaire et ne calcule aucun délai d’attente."
-              testId="farm-livestock-health"
-            >
+            <Section title={c.healthTitle} description={c.healthDesc} testId="farm-livestock-health">
               {alerts.length === 0 ? (
                 <p className="flex items-center gap-2 text-sm text-slate-500">
                   <HeartPulse className="h-4 w-4 text-emerald-600" />
-                  Aucune échéance sanitaire déclarée.
+                  {c.noHealth}
                 </p>
               ) : (
                 <ul className="divide-y divide-slate-100 text-sm">
                   {alerts.map((alert, index) => (
                     <li key={`${alert.title ?? 'alert'}-${index}`} className="flex items-center justify-between gap-3 py-2">
-                      <span className="text-slate-700">{alert.title ?? 'Soin'}</span>
+                      <span className="text-slate-700">{alert.title ?? c.careFallback}</span>
                       <span className="text-xs font-semibold text-slate-500">
                         {alert.kind} {alert.due_at ? `· ${formatDate(alert.due_at)}` : ''}
                       </span>
@@ -216,19 +210,15 @@ export default function FarmLivestockPage() {
               )}
             </Section>
 
-            <Section
-              title="Animaux identifiés"
-              description="Suivi individuel (boucle, nom, statut)."
-              testId="farm-livestock-animal-list"
-            >
+            <Section title={c.animalsTitle} description={c.animalsDesc} testId="farm-livestock-animal-list">
               <DataTable
                 columns={[
-                  { key: 'tag', label: 'Boucle' },
-                  { key: 'name', label: 'Nom' },
-                  { key: 'species', label: 'Espèce' },
-                  { key: 'sex', label: 'Sexe' },
-                  { key: 'status', label: 'Statut' },
-                  { key: 'birth', label: 'Naissance' },
+                  { key: 'tag', label: c.colTag },
+                  { key: 'name', label: c.colName },
+                  { key: 'species', label: c.colSpecies },
+                  { key: 'sex', label: c.colSex },
+                  { key: 'status', label: c.colStatus },
+                  { key: 'birth', label: c.colBirth },
                 ]}
                 rows={animals.map((animal) => ({
                   key: String(animal.id),
@@ -241,12 +231,12 @@ export default function FarmLivestockPage() {
                     birth: formatDate(animal.birth_date),
                   },
                 }))}
-                emptyMessage="Aucun animal identifié individuellement. Le suivi par lot reste disponible."
+                emptyMessage={c.emptyAnimals}
                 testId="farm-livestock-animals-table"
               />
             </Section>
 
-            <Section title="Productions déclarées" testId="farm-livestock-production">
+            <Section title={c.productionTitle} testId="farm-livestock-production">
               {summary?.production && summary.production.length > 0 ? (
                 <ul className="space-y-2 text-sm">
                   {summary.production.map((row) => (
@@ -257,13 +247,13 @@ export default function FarmLivestockPage() {
                       </span>
                       <span className="font-semibold tabular-nums text-slate-900">
                         {formatQuantity(row.quantity, row.unit)}
-                        <span className="ml-2 text-xs font-normal text-slate-400">{row.records} relevé(s)</span>
+                        <span className="ml-2 text-xs font-normal text-slate-400">{c.records(row.records)}</span>
                       </span>
                     </li>
                   ))}
                 </ul>
               ) : (
-                <p className="text-sm text-slate-500">Aucune production déclarée (lait, œufs, laine, miel…).</p>
+                <p className="text-sm text-slate-500">{c.noProduction}</p>
               )}
             </Section>
           </>

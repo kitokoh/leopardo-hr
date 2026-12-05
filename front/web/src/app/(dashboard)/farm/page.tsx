@@ -13,6 +13,8 @@
  * n'apparaît que si la capacité correspondante est réellement activée côté
  * serveur. Aucune donnée n'est inventée : un endpoint en échec affiche un état
  * vide honnête.
+ *
+ * Tout le texte visible vient du catalogue ×4 `@/lib/i18n/farm`.
  */
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
@@ -28,6 +30,8 @@ import {
   Wallet,
 } from 'lucide-react';
 import { ModulePageShell } from '@/components/module-page-shell';
+import { getPreferredLocale } from '@/lib/i18n';
+import { farmCopy } from '@/lib/i18n/farm';
 import { Badge, ErrorBanner, LoadingState, Section, StatCard } from './_components/farm-ui';
 import {
   fetchFarmDashboard,
@@ -37,6 +41,7 @@ import {
 } from './_lib/farm-api';
 
 export default function FarmHubPage() {
+  const c = farmCopy(getPreferredLocale());
   const [dashboard, setDashboard] = useState<FarmDashboard | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -47,15 +52,15 @@ export default function FarmHubPage() {
     try {
       const data = await fetchFarmDashboard();
       if (data === null) {
-        setError('Le tableau de bord de l’exploitation est indisponible. Vérifiez que la solution Farm OS est activée pour votre entreprise.');
+        setError(c.hubErrorUnavailable);
       }
       setDashboard(data);
     } catch {
-      setError('Impossible de charger le tableau de bord de l’exploitation.');
+      setError(c.hubErrorLoad);
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [c]);
 
   useEffect(() => {
     void load();
@@ -73,88 +78,80 @@ export default function FarmHubPage() {
   const pendingSync = sections.pending_sync;
 
   return (
-    <ModulePageShell
-      title="Exploitation agricole"
-      subtitle="Élevage, parcelles, travaux et résultats — en un seul endroit"
-      icon={Sprout}
-    >
+    <ModulePageShell title={c.hubTitle} subtitle={c.hubSubtitle} icon={Sprout}>
       <div className="space-y-5">
         <ErrorBanner message={error} />
 
         {loading ? (
-          <LoadingState label="Chargement de l’exploitation…" />
+          <LoadingState label={c.hubLoading} />
         ) : (
           <>
             {dashboard?.empty_state && dashboard.empty_state.code !== 'ready' ? (
               <div className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
-                <p className="font-bold">Votre exploitation n’est pas encore configurée.</p>
+                <p className="font-bold">{c.notConfiguredTitle}</p>
                 <p className="mt-1">
                   {dashboard.empty_state.code === 'create_first_site'
-                    ? 'Commencez par créer votre exploitation (site), puis vos parcelles et vos lots d’élevage.'
-                    : 'Créez votre première parcelle pour planifier vos travaux.'}
+                    ? c.notConfiguredCreateSite
+                    : c.notConfiguredCreateParcel}
                 </p>
               </div>
             ) : null}
 
-            {/* ── Compteurs actionnables ───────────────────────────────── */}
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
               <StatCard
-                label="Effectif présent"
+                label={c.statHead}
                 value={livestock ? livestock.present_head : '—'}
-                hint={livestock ? `${livestock.batches} lot(s) d’élevage` : 'Élevage non activé'}
+                hint={livestock ? c.statHeadHint(livestock.batches) : c.statHeadHintOff}
                 href="/farm/livestock"
                 tone="success"
                 testId="farm-stat-head"
               />
               <StatCard
-                label="Travaux aujourd’hui"
+                label={c.statToday}
                 value={todayOps?.count ?? 0}
-                hint="Interventions planifiées"
+                hint={c.statTodayHint}
                 href="/farm/operations"
                 tone="info"
                 testId="farm-stat-today"
               />
               <StatCard
-                label="Travaux en retard"
+                label={c.statLate}
                 value={lateOps?.count ?? 0}
-                hint="À replanifier ou clôturer"
+                hint={c.statLateHint}
                 href="/farm/operations"
                 tone={(lateOps?.count ?? 0) > 0 ? 'danger' : 'neutral'}
                 testId="farm-stat-late"
               />
               <StatCard
-                label="Alertes sanitaires"
+                label={c.statHealth}
                 value={livestock ? livestock.health_reminders_due : '—'}
-                hint="Échéances de soins dépassées"
+                hint={c.statHealthHint}
                 href="/farm/livestock"
                 tone={(livestock?.health_reminders_due ?? 0) > 0 ? 'warning' : 'neutral'}
                 testId="farm-stat-health"
               />
             </div>
 
-            {/* ── Élevage ──────────────────────────────────────────────── */}
             {livestock ? (
               <Section
-                title="Élevage"
-                description="Effectif tenu par le journal d’événements — jamais saisi à la main."
+                title={c.livestockTitle}
+                description={c.livestockDesc}
                 actions={
                   <Link href="/farm/livestock" className="text-sm font-bold text-emerald-700 hover:underline">
-                    Ouvrir l’élevage →
+                    {c.openLivestock}
                   </Link>
                 }
                 testId="farm-section-livestock"
               >
                 {livestock.state === 'no_herd_recorded' ? (
-                  <p className="text-sm text-slate-500">
-                    Aucun cheptel enregistré. Créez un lot d’élevage pour suivre vos effectifs, naissances et soins.
-                  </p>
+                  <p className="text-sm text-slate-500">{c.noHerd}</p>
                 ) : (
                   <div className="space-y-3">
                     <div className="flex flex-wrap gap-2">
-                      <Badge tone="success">{livestock.present_head} tête(s) présente(s)</Badge>
-                      <Badge tone="info">{livestock.batches} lot(s)</Badge>
+                      <Badge tone="success">{c.headPresent(livestock.present_head)}</Badge>
+                      <Badge tone="info">{c.batchCount(livestock.batches)}</Badge>
                       {livestock.health_reminders_due > 0 ? (
-                        <Badge tone="warning">{livestock.health_reminders_due} soin(s) à faire</Badge>
+                        <Badge tone="warning">{c.careDue(livestock.health_reminders_due)}</Badge>
                       ) : null}
                     </div>
                     {livestock.items.length > 0 ? (
@@ -175,14 +172,13 @@ export default function FarmHubPage() {
               </Section>
             ) : null}
 
-            {/* ── Parcelles et travaux ─────────────────────────────────── */}
             <div className="grid gap-4 lg:grid-cols-2">
               <Section
-                title="Parcelles"
-                description="Superficies déclarées ou mesurées — la provenance est toujours affichée."
+                title={c.parcelsTitle}
+                description={c.parcelsDesc}
                 actions={
                   <Link href="/farm/operations" className="text-sm font-bold text-emerald-700 hover:underline">
-                    Voir les parcelles →
+                    {c.seeParcels}
                   </Link>
                 }
                 testId="farm-section-parcels"
@@ -190,27 +186,23 @@ export default function FarmHubPage() {
                 <div className="flex flex-wrap items-center gap-3">
                   <span className="inline-flex items-center gap-2 text-sm text-slate-700">
                     <MapPin className="h-4 w-4 text-emerald-600" />
-                    {parcels?.total ?? 0} parcelle(s)
+                    {c.parcelCount(parcels?.total ?? 0)}
                   </span>
-                  {parcels ? <Badge tone="success">{parcels.active} active(s)</Badge> : null}
+                  {parcels ? <Badge tone="success">{c.activeCount(parcels.active)}</Badge> : null}
                   {parcels && parcels.with_geometry > 0 ? (
-                    <Badge tone="info">{parcels.with_geometry} avec carte</Badge>
+                    <Badge tone="info">{c.withMap(parcels.with_geometry)}</Badge>
                   ) : null}
                 </div>
               </Section>
 
-              <Section
-                title="À réapprovisionner"
-                description="Intrants sous leur seuil d’alerte."
-                testId="farm-section-inputs"
-              >
+              <Section title={c.inputsTitle} description={c.inputsDesc} testId="farm-section-inputs">
                 {inputs && inputs.count > 0 ? (
                   <ul className="space-y-2 text-sm">
                     {(inputs.items ?? []).slice(0, 5).map((item, index) => (
                       <li key={`${item.name}-${index}`} className="flex items-center justify-between gap-3">
                         <span className="flex items-center gap-2 text-slate-700">
                           <PackageSearch className="h-4 w-4 text-amber-500" />
-                          {item.name ?? 'Intrant'}
+                          {item.name ?? c.inputFallback}
                         </span>
                         <span className="text-xs font-semibold text-slate-500">
                           {formatQuantity(item.quantity, item.unit)}
@@ -219,14 +211,13 @@ export default function FarmHubPage() {
                     ))}
                   </ul>
                 ) : (
-                  <p className="text-sm text-slate-500">Aucun intrant sous seuil.</p>
+                  <p className="text-sm text-slate-500">{c.noInputs}</p>
                 )}
               </Section>
             </div>
 
-            {/* ── Récoltes et finance ──────────────────────────────────── */}
             <div className="grid gap-4 lg:grid-cols-2">
-              <Section title="Récoltes en stock" testId="farm-section-harvest">
+              <Section title={c.harvestTitle} testId="farm-section-harvest">
                 {harvest && harvest.open_lots > 0 ? (
                   <ul className="space-y-2 text-sm">
                     {harvest.remaining_by_crop.map((row) => (
@@ -239,81 +230,75 @@ export default function FarmHubPage() {
                     ))}
                   </ul>
                 ) : (
-                  <p className="text-sm text-slate-500">Aucune récolte en stock.</p>
+                  <p className="text-sm text-slate-500">{c.noHarvest}</p>
                 )}
               </Section>
 
-              <Section
-                title="Résultat économique"
-                description="Une marge calculée sur des données incomplètes n’est jamais présentée comme certaine."
-                testId="farm-section-finance"
-              >
+              <Section title={c.financeTitle} description={c.financeDesc} testId="farm-section-finance">
                 {finance ? (
                   <div className="space-y-2 text-sm">
                     <div className="flex items-center justify-between">
-                      <span className="text-slate-600">Chiffre d’affaires enregistré</span>
+                      <span className="text-slate-600">{c.revenue}</span>
                       <span className="font-semibold tabular-nums">{formatAmount(finance.revenue_recorded)}</span>
                     </div>
                     <div className="flex items-center justify-between">
-                      <span className="text-slate-600">Coûts connus</span>
+                      <span className="text-slate-600">{c.costsKnown}</span>
                       <span className="font-semibold tabular-nums">{formatAmount(finance.costs_real)}</span>
                     </div>
                     <div className="flex items-center justify-between">
-                      <span className="text-slate-600">Marge estimée</span>
+                      <span className="text-slate-600">{c.marginEstimated}</span>
                       <span className="font-semibold tabular-nums">{formatAmount(finance.margin_estimated)}</span>
                     </div>
                     <div className="pt-1">
                       {finance.is_reliable ? (
-                        <Badge tone="success">Données complètes</Badge>
+                        <Badge tone="success">{c.dataComplete}</Badge>
+                      ) : finance.missing_inputs.length > 0 ? (
+                        <Badge tone="warning">{c.dataIncompleteList(finance.missing_inputs.join(', '))}</Badge>
                       ) : (
-                        <Badge tone="warning">
-                          Données incomplètes{finance.missing_inputs.length > 0 ? ` : ${finance.missing_inputs.join(', ')}` : ''}
-                        </Badge>
+                        <Badge tone="warning">{c.dataIncomplete}</Badge>
                       )}
                     </div>
                   </div>
                 ) : (
-                  <p className="text-sm text-slate-500">Aucune donnée financière enregistrée.</p>
+                  <p className="text-sm text-slate-500">{c.noFinance}</p>
                 )}
               </Section>
             </div>
 
-            {/* ── Accès rapides ────────────────────────────────────────── */}
-            <Section title="Accès rapides" testId="farm-section-shortcuts">
+            <Section title={c.shortcutsTitle} testId="farm-section-shortcuts">
               <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                 <Link href="/farm/livestock" className="flex items-center gap-2 rounded-xl border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-700 hover:border-emerald-300 hover:bg-emerald-50/40">
-                  <Beef className="h-4 w-4 text-emerald-600" /> Élevage
+                  <Beef className="h-4 w-4 text-emerald-600" /> {c.shortcutLivestock}
                 </Link>
                 <Link href="/farm/operations" className="flex items-center gap-2 rounded-xl border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-700 hover:border-emerald-300 hover:bg-emerald-50/40">
-                  <ClipboardList className="h-4 w-4 text-emerald-600" /> Parcelles & travaux
+                  <ClipboardList className="h-4 w-4 text-emerald-600" /> {c.shortcutOps}
                 </Link>
                 <Link href="/farm/team" className="flex items-center gap-2 rounded-xl border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-700 hover:border-emerald-300 hover:bg-emerald-50/40">
-                  <UsersRound className="h-4 w-4 text-emerald-600" /> Équipe & outils
+                  <UsersRound className="h-4 w-4 text-emerald-600" /> {c.shortcutTeam}
                 </Link>
                 <Link href="/farm/team#catalogue" className="flex items-center gap-2 rounded-xl border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-700 hover:border-emerald-300 hover:bg-emerald-50/40">
-                  <Wallet className="h-4 w-4 text-emerald-600" /> Mes logiciels
+                  <Wallet className="h-4 w-4 text-emerald-600" /> {c.shortcutSoftware}
                 </Link>
               </div>
             </Section>
 
-            {/* ── Synchronisation hors ligne ───────────────────────────── */}
             {pendingSync && (pendingSync.pending > 0 || pendingSync.unresolved_conflicts > 0) ? (
-              <Section title="Synchronisation terrain" testId="farm-section-sync">
+              <Section title={c.syncTitle} testId="farm-section-sync">
                 <div className="flex flex-wrap gap-2">
-                  <Badge tone="info">{pendingSync.pending} en attente</Badge>
+                  <Badge tone="info">{c.syncPending(pendingSync.pending)}</Badge>
                   {pendingSync.unresolved_conflicts > 0 ? (
-                    <Badge tone="danger">{pendingSync.unresolved_conflicts} conflit(s)</Badge>
+                    <Badge tone="danger">{c.syncConflicts(pendingSync.unresolved_conflicts)}</Badge>
                   ) : null}
-                  {pendingSync.failed > 0 ? <Badge tone="warning">{pendingSync.failed} échec(s)</Badge> : null}
+                  {pendingSync.failed > 0 ? <Badge tone="warning">{c.syncFailed(pendingSync.failed)}</Badge> : null}
                 </div>
               </Section>
             ) : null}
 
             {equipment && equipment.count > 0 ? (
-              <Section title="Matériel à entretenir" testId="farm-section-equipment">
+              <Section title={c.equipmentTitle} testId="farm-section-equipment">
                 <p className="flex items-center gap-2 text-sm text-slate-700">
                   <CalendarClock className="h-4 w-4 text-amber-500" />
-                  {equipment.count} entretien(s) à planifier
+                  {c.equipmentCount(equipment.count)}
                 </p>
               </Section>
             ) : null}

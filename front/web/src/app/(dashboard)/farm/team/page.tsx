@@ -11,11 +11,15 @@
  *  - aucun faux lien de téléchargement mobile : `mobile_available: false` est
  *    respecté et expliqué, jamais remplacé par un bouton mort ;
  *  - les rôles affichés sont ceux du registre serveur.
+ *
+ * Tout le texte visible vient du catalogue ×4 `@/lib/i18n/farm`.
  */
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { CheckCircle2, Smartphone, UsersRound, Wrench } from 'lucide-react';
 import { ModulePageShell } from '@/components/module-page-shell';
+import { getPreferredLocale, type AppLocale } from '@/lib/i18n';
+import { farmCopy } from '@/lib/i18n/farm';
 import { Badge, ErrorBanner, LoadingState, Section } from '../_components/farm-ui';
 import {
   fetchFarmCatalogue,
@@ -26,6 +30,8 @@ import {
 } from '../_lib/farm-api';
 
 export default function FarmTeamPage() {
+  const locale: AppLocale = getPreferredLocale();
+  const c = farmCopy(locale);
   const [catalogue, setCatalogue] = useState<FarmCatalogue | null>(null);
   const [roleTools, setRoleTools] = useState<Record<string, string[]>>({});
   const [loading, setLoading] = useState(true);
@@ -38,7 +44,7 @@ export default function FarmTeamPage() {
       const data = await fetchFarmCatalogue();
       setCatalogue(data);
       if (data === null) {
-        setError('Le catalogue des outils est indisponible. Vérifiez que la solution Farm OS est activée.');
+        setError(c.teamErrorUnavailable);
         return;
       }
       const roles = Object.keys(data.roles ?? {});
@@ -47,11 +53,11 @@ export default function FarmTeamPage() {
       );
       setRoleTools(Object.fromEntries(entries));
     } catch {
-      setError('Impossible de charger l’équipe et les outils.');
+      setError(c.teamErrorLoad);
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [c]);
 
   useEffect(() => {
     void load();
@@ -63,12 +69,12 @@ export default function FarmTeamPage() {
 
   return (
     <ModulePageShell
-      title="Équipe & outils"
-      subtitle="Qui travaille sur l’exploitation, et avec quels outils réellement activés"
+      title={c.teamPageTitle}
+      subtitle={c.teamPageSubtitle}
       icon={UsersRound}
       actions={
         <Link href="/farm" className="text-sm font-bold text-emerald-700 hover:underline">
-          ← Tableau de bord
+          {c.back}
         </Link>
       }
     >
@@ -76,16 +82,12 @@ export default function FarmTeamPage() {
         <ErrorBanner message={error} />
 
         {loading ? (
-          <LoadingState label="Chargement de l’équipe…" />
+          <LoadingState label={c.teamLoading} />
         ) : (
           <>
-            <Section
-              title="Outils activés"
-              description="Seuls les outils réellement activés pour votre exploitation apparaissent ici."
-              testId="farm-team-tools"
-            >
+            <Section title={c.toolsTitle} description={c.toolsDesc} testId="farm-team-tools">
               {tools.length === 0 ? (
-                <p className="text-sm text-slate-500">Aucun outil activé pour le moment.</p>
+                <p className="text-sm text-slate-500">{c.noTools}</p>
               ) : (
                 <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
                   {tools.map((tool) => (
@@ -95,22 +97,18 @@ export default function FarmTeamPage() {
                     >
                       <span className="flex items-center gap-2 font-semibold text-slate-800">
                         <CheckCircle2 className="h-4 w-4 text-emerald-600" />
-                        {toolLabel(tool.code)}
+                        {toolLabel(locale, tool.code)}
                       </span>
-                      <Badge tone="success">Actif</Badge>
+                      <Badge tone="success">{c.active}</Badge>
                     </li>
                   ))}
                 </ul>
               )}
             </Section>
 
-            <Section
-              title="Accès par rôle"
-              description="Chaque collaborateur ne reçoit que les outils dont son rôle a l’usage — un ouvrier n’a pas accès aux outils financiers."
-              testId="farm-team-roles"
-            >
+            <Section title={c.rolesTitle} description={c.rolesDesc} testId="farm-team-roles">
               {roles.length === 0 ? (
-                <p className="text-sm text-slate-500">Aucun rôle déclaré.</p>
+                <p className="text-sm text-slate-500">{c.noRoles}</p>
               ) : (
                 <div className="space-y-4">
                   {roles.map((role) => {
@@ -120,14 +118,12 @@ export default function FarmTeamPage() {
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <span className="flex items-center gap-2 text-sm font-bold text-slate-900">
                             <Wrench className="h-4 w-4 text-emerald-600" />
-                            {roleLabel(role)}
+                            {roleLabel(locale, role)}
                           </span>
-                          <Badge tone="info">{roleToolCodes.length} outil(s)</Badge>
+                          <Badge tone="info">{c.toolCount(roleToolCodes.length)}</Badge>
                         </div>
                         {roleToolCodes.length === 0 ? (
-                          <p className="mt-2 text-xs text-slate-500">
-                            Aucun outil activé pour ce rôle sur votre exploitation.
-                          </p>
+                          <p className="mt-2 text-xs text-slate-500">{c.noRoleTools}</p>
                         ) : (
                           <div className="mt-2 flex flex-wrap gap-1.5">
                             {roleToolCodes.map((code) => (
@@ -135,7 +131,7 @@ export default function FarmTeamPage() {
                                 key={code}
                                 className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-700"
                               >
-                                {toolLabel(code)}
+                                {toolLabel(locale, code)}
                               </span>
                             ))}
                           </div>
@@ -147,39 +143,25 @@ export default function FarmTeamPage() {
               )}
             </Section>
 
-            <Section
-              title="Application mobile"
-              description="Aucun lien de téléchargement n’est affiché s’il n’existe pas réellement."
-              testId="farm-team-mobile"
-            >
+            <Section title={c.mobileTitle} description={c.mobileDesc} testId="farm-team-mobile">
               {mobileApp?.available ? (
                 <p className="flex items-center gap-2 text-sm text-emerald-700">
                   <Smartphone className="h-4 w-4" />
-                  Application mobile disponible.
+                  {c.mobileAvailable}
                 </p>
               ) : (
                 <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50/60 px-4 py-4 text-sm text-slate-600">
                   <p className="flex items-center gap-2 font-semibold text-slate-700">
                     <Smartphone className="h-4 w-4 text-slate-400" />
-                    Application mobile dédiée : pas encore publiée
+                    {c.mobileNotPublished}
                   </p>
-                  <p className="mt-1 text-xs text-slate-500">
-                    L’espace professionnel web reste le moyen d’accès réel. Aucun lien de téléchargement n’est proposé
-                    tant qu’une application n’est pas publiée et testée.
-                  </p>
+                  <p className="mt-1 text-xs text-slate-500">{c.mobileNote}</p>
                 </div>
               )}
             </Section>
 
-            <Section
-              title="Mes logiciels"
-              description="Le centre d’accès aux outils de votre exploitation."
-              testId="farm-team-catalogue"
-            >
-              <p className="text-sm text-slate-600">
-                {tools.length} outil(s) actif(s) sur {roles.length} rôle(s) configuré(s). Les outils s’activent depuis les
-                réglages de l’exploitation ; un outil désactivé disparaît de cet espace et de l’API.
-              </p>
+            <Section title={c.softwareTitle} description={c.softwareDesc} testId="farm-team-catalogue">
+              <p className="text-sm text-slate-600">{c.softwareSummary(tools.length, roles.length)}</p>
             </Section>
           </>
         )}

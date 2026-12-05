@@ -14,6 +14,8 @@
  */
 
 import { apiFetch } from '@/lib/api-client';
+import type { AppLocale } from '@/lib/i18n';
+import { farmRoleLabel, farmToolLabel } from '@/lib/i18n/farm';
 
 /** Lit une collection paginée ; renvoie `[]` si l'endpoint échoue. */
 export async function readCollection<T>(path: string): Promise<T[]> {
@@ -319,36 +321,15 @@ export async function fetchFarmToolsForRole(role: string): Promise<string[]> {
   return payload?.tools ?? [];
 }
 
-/** Libellé lisible d'un code d'outil (`stocks_inputs` → `Stocks & intrants`). */
-export function toolLabel(code: string): string {
-  const labels: Record<string, string> = {
-    parcels_crops: 'Parcelles & cultures',
-    work_planning: 'Planning des travaux',
-    workers: 'Équipe & collaborateurs',
-    equipment: 'Matériel agricole',
-    stocks_inputs: 'Stocks & intrants',
-    irrigation: 'Irrigation',
-    livestock: 'Élevage',
-    purchases_suppliers: 'Achats & fournisseurs',
-    harvest_storage: 'Récoltes & stockage',
-    sales_customers: 'Ventes & clients',
-    finance_expenses: 'Finance & dépenses',
-    reports_kpis: 'Rapports & indicateurs',
-    notifications_assistant: 'Notifications & assistant',
-  };
-  return labels[code] ?? code;
+/**
+ * Libellé lisible d'un code d'outil (`stocks_inputs` → `Stocks & intrants`).
+ * Le catalogue ×4 vit dans `@/lib/i18n/farm` (garde PA2-I18N-014).
+ */
+export function toolLabel(locale: AppLocale, code: string): string {
+  return farmToolLabel(locale, code);
 }
 
 /** Libellé lisible d'un rôle agricole (registre `ROLE_TOOL_MAP`). */
-export function roleLabel(role: string): string {
-  const labels: Record<string, string> = {
-    owner: 'Propriétaire / responsable',
-    farm_manager: 'Chef d’exploitation',
-    team_leader: 'Chef d’équipe',
-    farm_worker: 'Ouvrier agricole',
-    stock_manager: 'Magasinier',
-    sales_manager: 'Responsable ventes',
-    accountant: 'Comptable',
-  };
-  return labels[role] ?? role;
+export function roleLabel(locale: AppLocale, role: string): string {
+  return farmRoleLabel(locale, role);
 }
