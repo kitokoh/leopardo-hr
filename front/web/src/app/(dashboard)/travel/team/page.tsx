@@ -64,11 +64,7 @@ export default function TravelTeamPage() {
     <ModulePageShell
       icon={UsersRound}
       title={t(locale, 'travel.team.title', 'Collaborateurs')}
-      description={t(
-        locale,
-        'travel.team.subtitle',
-        'Ce que produit chaque agent : ventes, encaissements et activité sur la période.',
-      )}
+      description={t(locale, 'travel.team.subtitle')}
       actions={
         <Link
           href="/travel/staff"
@@ -154,11 +150,7 @@ export default function TravelTeamPage() {
           </p>
         ) : members.length === 0 ? (
           <p className="rounded-2xl border border-slate-200 bg-white px-4 py-6 text-center text-sm text-slate-500">
-            {t(
-              locale,
-              'travel.team.empty',
-              'Aucun collaborateur affecté à la verticale. Affectez un rôle travel depuis « Équipe ».',
-            )}
+            {t(locale, 'travel.team.empty')}
           </p>
         ) : (
           <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">

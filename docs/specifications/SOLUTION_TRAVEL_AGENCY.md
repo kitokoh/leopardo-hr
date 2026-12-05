@@ -639,7 +639,7 @@ est actionnable : un trajet annulé ne produit jamais d'alerte d'occupation.
 
 **Surfaces du portail gérant** : `/travel` (cockpit), `/travel/team`
 (collaborateurs), `/travel/customers` (clients), `/travel/settings` (réglages).
-Détail des décisions : `docs/architecture/maturity/TRAVEL_MGR_WORKSPACE.md`.
+Détail des décisions : `docs/architecture/maturity/DEP_BC24_TRAVEL_MATURITY.md` §6.
 
 ---
 

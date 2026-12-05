@@ -83,11 +83,7 @@ export default function TravelCustomersPage() {
     <ModulePageShell
       icon={Wallet}
       title={t(locale, 'travel.customers.title', 'Clients')}
-      description={t(
-        locale,
-        'travel.customers.subtitle',
-        'Voyageurs, consentements RGPD, comptes entreprises et fidélité.',
-      )}
+      description={t(locale, 'travel.customers.subtitle')}
     >
       {error ? (
         <div className="flex items-center justify-between gap-4 rounded-lg bg-red-50 px-4 py-3">

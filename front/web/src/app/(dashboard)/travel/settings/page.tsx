@@ -91,11 +91,7 @@ export default function TravelSettingsPage() {
 
   const rotateToken = useCallback(async () => {
     const confirmed = window.confirm(
-      t(
-        locale,
-        'travel.settings.rotateConfirm',
-        'Régénérer le jeton invalide immédiatement l’ancien lien de boutique publique. Continuer ?',
-      ),
+      t(locale, 'travel.settings.rotateConfirm'),
     );
 
     if (!confirmed) return;
@@ -123,11 +119,7 @@ export default function TravelSettingsPage() {
     <ModulePageShell
       icon={Settings}
       title={t(locale, 'travel.settings.title', 'Réglages')}
-      description={t(
-        locale,
-        'travel.settings.subtitle',
-        'Bureaux, politiques d’annulation, accès boutique publique et devises de l’agence.',
-      )}
+      description={t(locale, 'travel.settings.subtitle')}
     >
       {error ? (
         <div className="flex items-center justify-between gap-4 rounded-lg bg-red-50 px-4 py-3">
@@ -222,11 +214,7 @@ export default function TravelSettingsPage() {
         <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
           <h2 className="font-bold text-slate-900">{t(locale, 'travel.settings.shop', 'Boutique publique')}</h2>
           <p className="mt-1 text-sm text-slate-600">
-            {t(
-              locale,
-              'travel.settings.shopDesc',
-              'Le jeton autorise la boutique publique de l’agence. Sa rotation invalide immédiatement l’ancien lien.',
-            )}
+            {t(locale, 'travel.settings.shopDesc')}
           </p>
 
           {shopToken ? (
@@ -271,11 +259,7 @@ export default function TravelSettingsPage() {
           {freshToken ? (
             <div className="mt-4 rounded-lg border border-amber-200 bg-amber-50 p-4">
               <p className="text-sm font-semibold text-amber-900">
-                {t(
-                  locale,
-                  'travel.settings.freshToken',
-                  'Nouveau jeton — copiez-le maintenant, il ne sera plus affiché.',
-                )}
+                {t(locale, 'travel.settings.freshToken')}
               </p>
               <code className="mt-2 block break-all rounded bg-white px-3 py-2 font-mono text-xs text-slate-800">
                 {freshToken}
