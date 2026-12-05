@@ -48,7 +48,13 @@ class EmptyState extends StatelessWidget {
     final bubbleSize = compact ? 44.0 : 64.0;
     final iconSize = compact ? 22.0 : 30.0;
 
-    return Center(
+    // `Align(heightFactor: 1)` centre le bloc SANS lui donner la hauteur de
+    // son parent : la variante `compact` reste réellement plus dense que la
+    // variante pleine (#10279). Un `Center` étirait les deux à la hauteur de
+    // l'écran, donc `compactHeight == fullHeight`.
+    return Align(
+      alignment: Alignment.center,
+      heightFactor: 1,
       child: Padding(
         padding: compact ? AppSpacing.card : AppSpacing.stateBlock,
         child: Semantics(

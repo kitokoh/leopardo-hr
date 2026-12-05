@@ -108,15 +108,17 @@ class _NavBarItem extends StatelessWidget {
   final bool isActive;
   final VoidCallback onTap;
 
-  Future<void> _handleTap() async {
-    // Best-effort : sur les plateformes sans retour haptique (tests, web) le
-    // canal lève une MissingPluginException qu'on ne doit pas propager — la
-    // navigation doit continuer même si la vibration échoue.
+  void _handleTap() {
+    // La navigation part AVANT le retour haptique : `onTap` ne doit jamais
+    // dépendre de la résolution d'un canal plateforme. Sur les plateformes
+    // sans retour haptique (tests, web) le canal peut ne jamais répondre —
+    // l'ancien `await` laissait alors `onTap` non appelé (#10279).
+    onTap();
+    // Best-effort : un échec de vibration ne casse jamais la navigation.
     // ignore: empty_catches
     try {
-      await HapticFeedback.selectionClick();
+      HapticFeedback.selectionClick();
     } catch (_) {}
-    onTap();
   }
 
   @override

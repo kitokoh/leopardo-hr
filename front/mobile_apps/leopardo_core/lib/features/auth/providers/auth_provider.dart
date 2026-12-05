@@ -49,12 +49,17 @@ class AuthNotifier extends StateNotifier<AuthState> {
     state = state.copyWith(isLoading: true);
     try {
       final data = await _repository.checkAuth().timeout(_startupAuthTimeout);
+      // Le notifier peut avoir été disposé pendant l'attente (écran quitté,
+      // arbre de widgets démonté) : écrire `state` après coup lèverait
+      // « Tried to use a disposed StateNotifier » (#10280).
+      if (!mounted) return;
       if (data != null) {
         state = state.copyWith(isLoading: false, employee: data['employee']);
       } else {
         state = state.copyWith(isLoading: false);
       }
     } catch (e) {
+      if (!mounted) return;
       state = state.copyWith(isLoading: false);
     }
   }
