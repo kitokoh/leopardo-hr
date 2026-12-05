@@ -1662,7 +1662,8 @@
     "audienceB2bDesc": "I sell to companies, wholesalers or resellers.",
     "progressAccount": "Account",
     "progressVerify": "Verification",
-    "progressReady": "Workspace ready"
+    "progressReady": "Workspace ready",
+    "progressAria": "Signup progress"
   },
   "companies": {
     "toast": {

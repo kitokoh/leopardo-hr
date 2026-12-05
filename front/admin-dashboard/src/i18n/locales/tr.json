@@ -1662,7 +1662,8 @@
     "audienceB2bDesc": "Şirketlere, toptancılara veya bayilere satış yapıyorum.",
     "progressAccount": "Hesap",
     "progressVerify": "Doğrulama",
-    "progressReady": "Alan hazır"
+    "progressReady": "Alan hazır",
+    "progressAria": "Kayıt ilerlemesi"
   },
   "companies": {
     "toast": {

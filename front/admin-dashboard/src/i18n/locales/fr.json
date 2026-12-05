@@ -1662,7 +1662,8 @@
     "audienceB2bDesc": "Je vends à des sociétés, grossistes ou revendeurs.",
     "progressAccount": "Compte",
     "progressVerify": "Vérification",
-    "progressReady": "Espace prêt"
+    "progressReady": "Espace prêt",
+    "progressAria": "Progression de l'inscription"
   },
   "companies": {
     "toast": {
