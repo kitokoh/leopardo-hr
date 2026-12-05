@@ -253,13 +253,13 @@ final class SetupInterviewPlanner
         // #10205 â€” aucune prioritÃ© dÃ©clarÃ©e : appliquer le prÃ©rÃ©glage du
         // segment (B2C/B2B). Une prioritÃ© explicite n'est JAMAIS complÃ©tÃ©e ni
         // remplacÃ©e : le client dÃ©cide, le moteur propose.
-        // #10233 — le préréglage ne s'applique QUE si une audience est
-        // EXPLICITEMENT déclarée et valide. `normalizeAudience()` ramène toute
+        // #10233 â€” le prÃ©rÃ©glage ne s'applique QUE si une audience est
+        // EXPLICITEMENT dÃ©clarÃ©e et valide. `normalizeAudience()` ramÃ¨ne toute
         // valeur absente ou inconnue sur `b2c` : l'appeler ici activait donc
-        // vitrine + CRM pour un entretien qui n'avait rien déclaré, ce qui
-        // cassait l'invariant fail-closed #7493 (« une réponse inconnue ne
-        // produit jamais d'activation »). Une audience absente ou hors
-        // allowlist laisse le plan inchangé, comme avant #10205.
+        // vitrine + CRM pour un entretien qui n'avait rien dÃ©clarÃ©, ce qui
+        // cassait l'invariant fail-closed #7493 (Â« une rÃ©ponse inconnue ne
+        // produit jamais d'activation Â»). Une audience absente ou hors
+        // allowlist laisse le plan inchangÃ©, comme avant #10205.
         if ($declaredPriorities === []) {
             $rawAudience = $answers['audience'] ?? null;
             $declaredAudience = is_string($rawAudience) ? strtolower(trim($rawAudience)) : null;
