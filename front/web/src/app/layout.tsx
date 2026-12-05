@@ -22,6 +22,7 @@ import type { AppLocale } from '@/lib/i18n';
 import {
   getVerticalCopy,
   resolveVerticalByHost,
+  surfaceIconAssets,
   surfaceRegistry,
   surfaceUrl,
 } from '@/modules/public-surfaces';
@@ -94,7 +95,10 @@ export async function generateMetadata(): Promise<Metadata> {
       metadataBase: new URL(origin),
       icons: {
         icon: [{ url: surface.iconPath, type: 'image/svg+xml' }],
-        apple: [{ url: '/apple-touch-icon.png', type: 'image/png' }],
+        // iOS ignore le SVG : l'icône d'écran d'accueil doit venir du dossier
+        // de la verticale, sinon une vitrine installée porte l'identité du
+        // produit RH (résidu du modèle « un seul site avec des routes »).
+        apple: [{ url: surfaceIconAssets(surface).appleTouch, type: 'image/png' }],
       },
       openGraph: {
         type: 'website',
@@ -291,7 +295,7 @@ export default async function RootLayout({
           name="apple-mobile-web-app-title"
           content={ssrSurfaceCopy ? ssrSurfaceCopy.shortName : 'Leopardo'}
         />
-        <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+        <link rel="apple-touch-icon" href={ssrSurface ? surfaceIconAssets(ssrSurface).appleTouch : '/apple-touch-icon.png'} />
         <link
           rel="icon"
           type="image/svg+xml"

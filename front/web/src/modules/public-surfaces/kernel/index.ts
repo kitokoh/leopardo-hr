@@ -22,6 +22,8 @@ export {
   SURFACE_TYPOGRAPHY_STYLES,
   assertSurfaceIdentity,
   buildPalette,
+  surfaceIconAssets,
+  type SurfaceIconAssets,
   type SurfaceIdentity,
   type SurfacePalette,
   type SurfaceTypographyStyle,
@@ -32,6 +34,20 @@ export {
   createSurfaceRegistry,
   type SurfaceRegistry,
 } from './domain/surface-registry';
+
+export {
+  BRAND_LINE,
+  BRAND_LINE_ATTRIBUTION,
+  allInOneBrand,
+  assertBrandLine,
+  brandLineForVertical,
+  brandLineRegistry,
+  createBrandLineRegistry,
+  type BrandLine,
+  type BrandLineAttribution,
+  type BrandLineAudience,
+  type BrandLineRole,
+} from './domain/brand-line';
 
 export {
   TENANT_INVITATIONS,

@@ -40,4 +40,7 @@ return [
     'connections' => [
         'invalid_delay' => 'The connection delay must be between 15 and 240 minutes.',
     ],
+    'manager' => [
+        'invalid_period' => 'The start date must be before the end date.',
+    ],
 ];
