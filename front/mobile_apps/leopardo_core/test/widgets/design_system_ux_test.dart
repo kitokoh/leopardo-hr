@@ -26,9 +26,7 @@ void main() {
   /// pose lui-même (les `InkWell` internes en ajoutent d'autres plus bas).
   SemanticsProperties propsOf(WidgetTester tester, Finder finder) {
     final semantics = tester.widget<Semantics>(
-      find
-          .descendant(of: finder, matching: find.byType(Semantics))
-          .first,
+      find.descendant(of: finder, matching: find.byType(Semantics)).first,
     );
     return semantics.properties;
   }
