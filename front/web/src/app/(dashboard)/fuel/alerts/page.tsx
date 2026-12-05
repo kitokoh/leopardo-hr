@@ -488,11 +488,7 @@ export default function FuelAlertsPage() {
           </table>
         </div>
         <p className="mt-3 text-xs text-slate-400">
-          {t(
-            locale,
-            'fuel.alerts.preferencesSubtitle',
-            'Canaux sur lesquels le serveur vous notifie pour cette station.',
-          )}
+          {t(locale, 'fuel.alerts.preferencesSubtitle')}
         </p>
       </Section>
     </ModulePageShell>
