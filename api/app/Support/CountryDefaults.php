@@ -32,6 +32,13 @@ final class CountryDefaults
         'TR' => ['label' => 'Turquie', 'language' => 'tr', 'currency' => 'TRY', 'timezone' => 'Europe/Istanbul'],
         'GB' => ['label' => 'United Kingdom', 'language' => 'en', 'currency' => 'GBP', 'timezone' => 'Europe/London'],
         'US' => ['label' => 'United States', 'language' => 'en', 'currency' => 'USD', 'timezone' => 'America/New_York'],
+        // Expansion internationale (#10296) — marchés prioritaires du business
+        // plan : Golfe (AE, SA) puis Afrique anglophone (NG, KE, GH).
+        'AE' => ['label' => 'Émirats arabes unis', 'language' => 'en', 'currency' => 'AED', 'timezone' => 'Asia/Dubai'],
+        'SA' => ['label' => 'Arabie saoudite', 'language' => 'en', 'currency' => 'SAR', 'timezone' => 'Asia/Riyadh'],
+        'NG' => ['label' => 'Nigeria', 'language' => 'en', 'currency' => 'NGN', 'timezone' => 'Africa/Lagos'],
+        'KE' => ['label' => 'Kenya', 'language' => 'en', 'currency' => 'KES', 'timezone' => 'Africa/Nairobi'],
+        'GH' => ['label' => 'Ghana', 'language' => 'en', 'currency' => 'GHS', 'timezone' => 'Africa/Accra'],
         // PA2-COUNTRY-001: Canada was listed in the acceptance criteria
         // ("DZ, MA, TN, FR, TR, CEMAC, CEDEAO, CA exposes via CountryDefaults")
         // but was missing from this catalogue. Default timezone/language

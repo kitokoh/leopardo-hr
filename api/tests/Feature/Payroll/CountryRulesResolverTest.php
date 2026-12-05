@@ -34,6 +34,12 @@ class CountryRulesResolverTest extends TestCase
         $this->assertContains('CI', $supported);
         $this->assertContains('CA', $supported);
 
+        // Expansion internationale (#10296) — marchés prioritaires du business
+        // plan : Golfe puis Afrique anglophone.
+        foreach (['AE', 'SA', 'NG', 'KE', 'GH'] as $internationalCode) {
+            $this->assertContains($internationalCode, $supported, "{$internationalCode} must be resolvable");
+        }
+
         // Chaque code enregistré résout une règle qui expose CE code.
         foreach ($supported as $countryCode) {
             $rules = $resolver->resolve($countryCode);
