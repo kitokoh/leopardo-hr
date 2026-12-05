@@ -36,6 +36,49 @@
 > `leopardo_trade_app`) ne sont pas dans la matrice de distribution. **Publier
 > « 11 apps »**, jamais 21 : c'est le nombre d'apps réellement distribuées.
 
+## Écart à connaître : 55 modules activables ≠ 43 modules DDD
+
+Deux chiffres circulent dans le dépôt et ils ne mesurent **pas la même chose**. Aucun
+des deux n'est faux ; les confondre l'est.
+
+| Chiffre | Ce qu'il compte | Source | Mesuré le |
+|---|---|---|---|
+| **55 modules** | Entrées du **catalogue marketing** : ce qu'un client peut activer et ce qu'un commercial peut vendre. 8 en `socle`, 47 en `catalogue`. | `docs/marketing/profils-modules.json` (`modules[]`) | 2026-12-05 |
+| **43 modules** | Dossiers de **code** sous `api/app/Modules/*` : l'unité d'architecture (bounded context DDD). | `ls -d api/app/Modules/*/ \| wc -l` | 2026-12-02 |
+
+**Pourquoi l'écart.** La correspondance mesurée au 2026-12-05 répartit les 55 entrées du
+catalogue en trois groupes :
+
+- **33 slugs** portent le nom exact d'un dossier DDD (`payroll` → `Payroll`,
+  `attendance` → `Attendance`, `retail` → `Retail`, …).
+- **8 slugs** désignent le même module sous un nom commercial différent :
+  `travel` → `TravelAgency`, `fuel` → `FuelStation`, `hospitality` → `HospitalityManager`,
+  `health` → `HealthManager`, `edu` → `EduManager`, `farm` → `FarmOs`,
+  `edge` → `EdgeSync`, `search` → `SearchIntelligence`.
+- **14 slugs** sont des **capacités transverses de plateforme**, pas des bounded contexts :
+  `iam`, `kiosque`, `tenant`, `i18n`, `api`, `mobile`, `desktop`, `ai`, `contracts`,
+  `audit`, `exports`, `growth`, `training`, `public`. Elles s'appuient sur des services
+  partagés (`api/app/Support`, `api/app/Platform`, packages front) et n'ont pas — et ne
+  doivent pas avoir — de dossier `Modules/` propre.
+
+Soit 33 + 8 + 14 = **55 entrées**, adossées à **41 dossiers DDD distincts**. Côté code,
+**43 dossiers** existent : les 41 ciblés, plus **2 sans entrée catalogue** — `Production`
+(orchestration interne, non vendue) et `RestaurantManager` (le slug `restaurant` pointe
+vers le dossier `Restaurant`, pas vers celui-ci).
+
+**Règle de publication.**
+
+- Une surface **commerciale** (page produit, argumentaire, script vidéo) dit
+  **« 55 modules activables »** — c'est le nombre de choses qu'un client peut allumer.
+- Une surface **technique** (revue d'architecture, dossier DSI, README développeur) dit
+  **« 43 modules DDD »** — c'est le nombre d'unités de code.
+- **Ne jamais** écrire « 55 modules DDD » ni « 43 modules activables » : les deux sont
+  faux, et un DSI qui compte les dossiers le verra en dix secondes.
+
+> **Mesure du 2026-12-05** : `python3 -c` sur `profils-modules.json` (55 entrées, 8 `socle`
+> + 47 `catalogue`) croisé avec `ls -d api/app/Modules/*/` (43 dossiers). Correspondance :
+> 33 exacts, 8 variantes de nom, 14 capacités transverses, 2 dossiers non vendus.
+
 ## Mesures au 2026-11-28 (historique)
 
 | Métrique | Valeur | Mesuré le | Source / méthode de mesure |
