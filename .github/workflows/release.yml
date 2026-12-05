@@ -278,3 +278,80 @@ jobs:
   # Les APKs multi-app store-ready sont deja construits et distribues par
   # mobile-distribute.yml (Firebase App Distribution) et par le job
   # distribute-mobile de deploy-main.yml. Voir docs/audits/AUDIT_CICD_2026-07-19.md section 1.2.
+
+  # ───────────────────────────────────────────────────────────────────────────
+  # Publication de l'image conteneur (audit distribution 2026-12-04)
+  # ───────────────────────────────────────────────────────────────────────────
+  # Avant ce job, release.yml ne publiait AUCUN artefact : sur 11 releases,
+  # 10 avaient `assets: []`. « Installer Leopardo » signifiait donc cloner
+  # 177 Mo et reconstruire. Ce job publie l'image sur GHCR et attache un
+  # manifeste de déploiement à la release.
+  #
+  # ATTENTION au contexte de build : api/Dockerfile.prod copie `api/`,
+  # `shared/i18n` et `edge/` — le contexte DOIT être la racine du dépôt
+  # (comme `dockerContext: .` dans render.prod.yaml). Un `context: ./api`
+  # échoue sur `COPY shared/i18n`.
+  build-and-push:
+    name: Build & publish container image
+    needs: create-release
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      packages: write          # requis pour ghcr.io
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Resolve tag
+        id: tag
+        run: |
+          if [ -n "${{ github.event.inputs.tag }}" ]; then
+            echo "tag=${{ github.event.inputs.tag }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "tag=${GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Set up Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push
+        id: build
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ./api/Dockerfile.prod
+          push: true
+          tags: |
+            ghcr.io/${{ github.repository }}:${{ steps.tag.outputs.tag }}
+            ghcr.io/${{ github.repository }}:latest
+          labels: |
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.version=${{ steps.tag.outputs.tag }}
+            org.opencontainers.image.revision=${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Attach deployment manifest to the release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.tag.outputs.tag }}
+          DIGEST: ${{ steps.build.outputs.digest }}
+        run: |
+          cat > /tmp/deploy-manifest.txt <<EOF
+          image: ghcr.io/${{ github.repository }}:${TAG}
+          digest: ${DIGEST}
+          built: $(date -u +%Y-%m-%dT%H:%M:%SZ)
+          revision: ${{ github.sha }}
+          EOF
+          gh release upload "${TAG}" /tmp/deploy-manifest.txt --clobber
