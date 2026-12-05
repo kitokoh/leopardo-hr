@@ -6673,7 +6673,7 @@
       "titlePlaceholder": "Örn. 3 numaralı pompa yakıt vermiyor",
       "taskPlaceholder": "Örn. Yıllık tank kontrolü",
       "taskType": "Tür",
-      "assignedTo": "Atanan",
+      "assignedTo": "Atanan kişi",
       "workflowHint": "Yaşam döngüsü alan grafiğini izler: bildirildi → atandı → sürüyor → çözüldü → kapandı.",
       "status_reported": "Bildirildi",
       "status_assigned": "Atandı",
@@ -6711,7 +6711,13 @@
       "taskStatus_cancelled": "İptal",
       "taskAction_in_progress": "Başlat",
       "taskAction_done": "Tamamla",
-      "taskAction_cancelled": "İptal"
+      "taskAction_cancelled": "İptal",
+      "unassigned": "Atanmamış",
+      "selectEmployee": "Bir çalışan seçin",
+      "noEmployees": "Kullanılabilir çalışan yok",
+      "assigneeRequired": "Olayı atamadan önce bir çalışan seçin.",
+      "assignFailed": "Atama başarısız oldu.",
+      "employeesLoadError": "Çalışan dizini yüklenemedi."
     },
     "alerts": {
       "title": "Uyarılar",

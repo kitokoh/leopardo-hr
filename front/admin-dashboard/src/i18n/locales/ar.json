@@ -7422,7 +7422,7 @@
       "titlePlaceholder": "مثال: المضخة 3 لا تضخ",
       "taskPlaceholder": "مثال: الفحص السنوي للخزانات",
       "taskType": "النوع",
-      "assignedTo": "مسند إلى",
+      "assignedTo": "مُسند إلى",
       "workflowHint": "تتبع دورة الحياة مخطط النطاق: مُبلَّغ → مُسند → قيد التنفيذ → محلول → مغلق.",
       "status_reported": "مُبلَّغ",
       "status_assigned": "مُسند",
@@ -7460,7 +7460,13 @@
       "taskStatus_cancelled": "ملغاة",
       "taskAction_in_progress": "بدء",
       "taskAction_done": "إنجاز",
-      "taskAction_cancelled": "إلغاء"
+      "taskAction_cancelled": "إلغاء",
+      "unassigned": "غير مُسند",
+      "selectEmployee": "اختر موظفًا",
+      "noEmployees": "لا يوجد موظف متاح",
+      "assigneeRequired": "اختر موظفًا قبل إسناد الحادث.",
+      "assignFailed": "فشل الإسناد.",
+      "employeesLoadError": "تعذّر تحميل دليل الموظفين."
     },
     "alerts": {
       "title": "التنبيهات",

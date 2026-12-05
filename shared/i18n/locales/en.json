@@ -6711,7 +6711,13 @@
       "taskStatus_cancelled": "Cancelled",
       "taskAction_in_progress": "Start",
       "taskAction_done": "Complete",
-      "taskAction_cancelled": "Cancel"
+      "taskAction_cancelled": "Cancel",
+      "unassigned": "Unassigned",
+      "selectEmployee": "Select an employee",
+      "noEmployees": "No employee available",
+      "assigneeRequired": "Select an employee before assigning the incident.",
+      "assignFailed": "Assignment failed.",
+      "employeesLoadError": "Could not load the employee directory."
     },
     "alerts": {
       "title": "Alerts",

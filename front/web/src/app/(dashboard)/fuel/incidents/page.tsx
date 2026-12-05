@@ -40,6 +40,7 @@ import {
   type BadgeTone,
 } from '../_components/fuel-ui';
 import {
+  employeeLabel,
   formatDateTime,
   idempotencyKey,
   readApiError,
@@ -49,6 +50,9 @@ import {
   type FuelMaintenanceTask,
   type FuelStationOption,
 } from '../_lib/fuel-api';
+
+/** Option du référentiel employés (`GET /employees?per_page=200`). */
+type EmployeeOption = { id: number; label: string };
 
 /** Graphe de transitions du domaine — miroir de `FuelIncident::TRANSITIONS`. */
 const INCIDENT_TRANSITIONS: Record<string, string[]> = {
@@ -105,11 +109,15 @@ export default function FuelIncidentsPage() {
   const locale = getPreferredLocale();
 
   const [stations, setStations] = useState<FuelStationOption[]>([]);
+  const [employees, setEmployees] = useState<EmployeeOption[]>([]);
+  const [employeesError, setEmployeesError] = useState('');
   const [incidents, setIncidents] = useState<FuelIncident[]>([]);
   const [tasks, setTasks] = useState<FuelMaintenanceTask[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [working, setWorking] = useState(false);
+  /** Employé choisi par incident, avant assignation (`assigned_to`). */
+  const [assigneeDraft, setAssigneeDraft] = useState<Record<number, string>>({});
 
   // Filtres
   const [filterStatus, setFilterStatus] = useState('');
@@ -168,6 +176,58 @@ export default function FuelIncidentsPage() {
   useEffect(() => {
     void load();
   }, [load]);
+
+  /**
+   * Référentiel employés (FUEL-MGR-06 #10252).
+   *
+   * `POST /fuel-station/incidents/{id}/assign` exige un `assigned_to` entier > 0 :
+   * sans ce référentiel, le responsable ne peut pas assigner et la transition
+   * `reported → assigned` est un bouton mort. Un référentiel vide ou en échec
+   * s'affiche comme tel — jamais un sélecteur vide sans explication.
+   */
+  useEffect(() => {
+    let cancelled = false;
+    void (async () => {
+      try {
+        const res = await apiFetch('/employees?per_page=200');
+        if (!res.ok) {
+          if (!cancelled) {
+            setEmployeesError(t(locale, 'fuel.incidents.employeesLoadError', 'Impossible de charger le référentiel employés.'));
+          }
+          return;
+        }
+        const payload = (await res.json()) as {
+          data?: { id: number; first_name?: string | null; last_name?: string | null; name?: string | null }[];
+        };
+        if (cancelled) return;
+        setEmployees(
+          (Array.isArray(payload.data) ? payload.data : []).map((employee) => ({
+            id: employee.id,
+            label:
+              [employee.first_name, employee.last_name].filter(Boolean).join(' ') ||
+              employee.name ||
+              String(employee.id),
+          })),
+        );
+        setEmployeesError('');
+      } catch {
+        if (!cancelled) {
+          setEmployeesError(t(locale, 'fuel.incidents.employeesLoadError', 'Impossible de charger le référentiel employés.'));
+        }
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [locale]);
+
+  const employeeName = useMemo(
+    () => (id: number | null): string => {
+      if (id === null) return '—';
+      return employees.find((employee) => employee.id === id)?.label ?? `#${id}`;
+    },
+    [employees],
+  );
 
   const stationName = useMemo(
     () => (id: number | null): string => {
@@ -250,6 +310,44 @@ export default function FuelIncidentsPage() {
   };
 
   /**
+   * Assigne un incident à un employé (FUEL-MGR-06 #10252).
+   *
+   * Le serveur exige `assigned_to` > 0 : on refuse une sélection vide côté
+   * client plutôt que d'envoyer `0` et de récolter un 422 `ASSIGNEE_REQUIRED`.
+   * La transition `reported → assigned` passe par ce même endpoint, parce que
+   * le serveur n'accepte pas `assigned` sans assigné.
+   */
+  const assignIncident = async (incident: FuelIncident, rawAssignee: string) => {
+    setError('');
+    const assigneeId = Number(rawAssignee);
+    if (!Number.isInteger(assigneeId) || assigneeId <= 0) {
+      setError(t(locale, 'fuel.incidents.assigneeRequired', 'Choisissez un employé avant d’assigner l’incident.'));
+      return;
+    }
+    setWorking(true);
+    try {
+      const res = await apiFetch(`/fuel-station/incidents/${incident.id}/assign`, {
+        method: 'POST',
+        body: JSON.stringify({ assigned_to: assigneeId }),
+      });
+      if (!res.ok) {
+        setError(await readApiError(res, t(locale, 'fuel.incidents.assignFailed', "L'assignation a échoué.")));
+        return;
+      }
+      setAssigneeDraft((draft) => {
+        const next = { ...draft };
+        delete next[incident.id];
+        return next;
+      });
+      await load();
+    } catch {
+      setError(t(locale, 'fuel.incidents.assignFailed', "L'assignation a échoué."));
+    } finally {
+      setWorking(false);
+    }
+  };
+
+  /**
    * Transition d'un incident.
    *
    * `resolved` exige des notes côté serveur : on les demande avant l'appel
@@ -257,6 +355,11 @@ export default function FuelIncidentsPage() {
    */
   const transitionIncident = async (incident: FuelIncident, target: string) => {
     setError('');
+    // `assigned` n'est pas une transition libre : le serveur exige un assigné.
+    if (target === 'assigned') {
+      await assignIncident(incident, assigneeDraft[incident.id] ?? '');
+      return;
+    }
     let notes: string | null = null;
     if (target === 'resolved') {
       notes = window.prompt(
@@ -320,6 +423,7 @@ export default function FuelIncidentsPage() {
       description={t(locale, 'fuel.incidents.subtitle', 'Signalez, assignez et clôturez les incidents ; planifiez la maintenance des équipements.')}
     >
       <ErrorBanner message={error} />
+      {employeesError ? <ErrorBanner message={employeesError} /> : null}
 
       <Section
         title={t(locale, 'fuel.incidents.filtersTitle', 'Filtres')}
@@ -395,6 +499,7 @@ export default function FuelIncidentsPage() {
                   <th scope="col" className="px-3 py-2">{t(locale, 'fuel.incidents.station', 'Station')}</th>
                   <th scope="col" className="px-3 py-2">{t(locale, 'fuel.incidents.severity', 'Gravité')}</th>
                   <th scope="col" className="px-3 py-2">{t(locale, 'fuel.incidents.status', 'Statut')}</th>
+                  <th scope="col" className="px-3 py-2">{t(locale, 'fuel.incidents.assignedTo', 'Assigné à')}</th>
                   <th scope="col" className="px-3 py-2">{t(locale, 'fuel.incidents.occurredAt', 'Survenu le')}</th>
                   <th scope="col" className="px-3 py-2" />
                 </tr>
@@ -425,13 +530,49 @@ export default function FuelIncidentsPage() {
                         {t(locale, `fuel.incidents.status_${incident.status}`, incident.status)}
                       </Badge>
                     </td>
+                    <td className="px-3 py-3" data-testid={`incident-assignee-${incident.id}`}>
+                      {incident.assigned_to ? (
+                        <span className="text-slate-700">{employeeName(incident.assigned_to)}</span>
+                      ) : (
+                        <span className="text-slate-400">{t(locale, 'fuel.incidents.unassigned', 'Non assigné')}</span>
+                      )}
+                    </td>
                     <td className="px-3 py-3 text-slate-600">{formatDateTime(incident.occurred_at)}</td>
                     <td className="px-3 py-3">
-                      <div className="flex flex-wrap justify-end gap-2">
+                      <div className="flex flex-wrap items-center justify-end gap-2">
+                        {/*
+                          FUEL-MGR-06 (#10252) : `assigned` n'est pas une
+                          transition libre — le serveur exige un `assigned_to`.
+                          On propose donc le sélecteur d'employé à côté du
+                          bouton, et le bouton reste désactivé tant qu'aucun
+                          employé n'est choisi.
+                        */}
+                        {(INCIDENT_TRANSITIONS[incident.status] ?? []).includes('assigned') ? (
+                          <SelectInput
+                            aria-label={t(locale, 'fuel.incidents.assignedTo', 'Assigné à')}
+                            value={assigneeDraft[incident.id] ?? ''}
+                            onChange={(e) =>
+                              setAssigneeDraft((draft) => ({ ...draft, [incident.id]: e.target.value }))
+                            }
+                            data-testid={`incident-${incident.id}-assignee-select`}
+                            className="w-44"
+                          >
+                            <option value="">
+                              {employees.length === 0
+                                ? t(locale, 'fuel.incidents.noEmployees', 'Aucun employé disponible')
+                                : t(locale, 'fuel.incidents.selectEmployee', 'Choisir un employé')}
+                            </option>
+                            {employees.map((employee) => (
+                              <option key={employee.id} value={employee.id}>
+                                {employee.label}
+                              </option>
+                            ))}
+                          </SelectInput>
+                        ) : null}
                         {(INCIDENT_TRANSITIONS[incident.status] ?? []).map((target) => (
                           <ActionButton
                             key={target}
-                            disabled={working}
+                            disabled={working || (target === 'assigned' && (assigneeDraft[incident.id] ?? '') === '')}
                             tone={target === 'closed' ? 'primary' : 'neutral'}
                             onClick={() => void transitionIncident(incident, target)}
                             testId={`incident-${incident.id}-to-${target}`}

@@ -7460,7 +7460,13 @@
       "taskStatus_cancelled": "Annulée",
       "taskAction_in_progress": "Démarrer",
       "taskAction_done": "Terminer",
-      "taskAction_cancelled": "Annuler"
+      "taskAction_cancelled": "Annuler",
+      "unassigned": "Non assigné",
+      "selectEmployee": "Choisir un employé",
+      "noEmployees": "Aucun employé disponible",
+      "assigneeRequired": "Choisissez un employé avant d’assigner l’incident.",
+      "assignFailed": "L'assignation a échoué.",
+      "employeesLoadError": "Impossible de charger le référentiel employés."
     },
     "alerts": {
       "title": "Alertes",

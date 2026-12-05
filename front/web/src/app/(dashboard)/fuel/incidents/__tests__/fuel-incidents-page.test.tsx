@@ -36,6 +36,13 @@ beforeEach(() => {
 
 const STATIONS = { data: [{ id: 1, name: 'Station A' }] };
 
+const EMPLOYEES = {
+  data: [
+    { id: 2, first_name: 'Amina', last_name: 'Diallo' },
+    { id: 3, first_name: 'Karim', last_name: 'Benali' },
+  ],
+};
+
 const INCIDENTS = {
   data: [
     {
@@ -105,6 +112,7 @@ function mockLoad(overrides: Record<string, unknown> = {}) {
     if (path.startsWith('/fuel-station/stations')) return jsonResponse(STATIONS);
     if (path.startsWith('/fuel-station/incidents')) return jsonResponse(INCIDENTS);
     if (path.startsWith('/fuel-station/maintenance-tasks')) return jsonResponse(TASKS);
+    if (path.startsWith('/employees')) return jsonResponse(EMPLOYEES);
     return jsonResponse({ data: [] });
   });
 }
@@ -210,18 +218,25 @@ describe('Incidents & maintenance (FUEL-MGR-02)', () => {
     });
     // La transition doit échouer : on force un 422 sur ce chemin précis.
     mockedApiFetch.mockImplementation(async (path: string, init?: RequestInit) => {
-      if (path === '/fuel-station/incidents/7/transition' && init?.method === 'POST') {
+      if (
+        (path === '/fuel-station/incidents/7/transition' || path === '/fuel-station/incidents/7/assign') &&
+        init?.method === 'POST'
+      ) {
         return jsonResponse({ message: 'Transition interdite par le workflow' }, 422);
       }
       if (path.startsWith('/fuel-station/stations')) return jsonResponse(STATIONS);
       if (path.startsWith('/fuel-station/incidents')) return jsonResponse(INCIDENTS);
       if (path.startsWith('/fuel-station/maintenance-tasks')) return jsonResponse(TASKS);
+      if (path.startsWith('/employees')) return jsonResponse(EMPLOYEES);
       return jsonResponse({ data: [] });
     });
 
     render(<FuelIncidentsPage />);
     await screen.findByTestId('incident-row-7');
 
+    // FUEL-MGR-06 : `assigned` exige un employé — le bouton reste désactivé
+    // tant qu'aucun n'est choisi, donc on sélectionne avant de cliquer.
+    await user.selectOptions(await screen.findByTestId('incident-7-assignee-select'), '2');
     await user.click(screen.getByTestId('incident-7-to-assigned'));
 
     expect(await screen.findByText('Transition interdite par le workflow')).toBeInTheDocument();
@@ -245,5 +260,69 @@ describe('Incidents & maintenance (FUEL-MGR-02)', () => {
 
     expect(await screen.findByText('Aucun incident sur ce filtre.')).toBeInTheDocument();
     expect(screen.getByText('Aucune tâche de maintenance planifiée.')).toBeInTheDocument();
+  });
+
+  it('assigne un incident à l’employé choisi (FUEL-MGR-06)', async () => {
+    const user = userEvent.setup();
+    mockLoad();
+
+    render(<FuelIncidentsPage />);
+    await screen.findByTestId('incident-row-7');
+
+    const select = await screen.findByTestId('incident-7-assignee-select');
+    // Le référentiel réel alimente le sélecteur : noms lisibles, pas `#2`.
+    expect(within(select).getByText('Amina Diallo')).toBeInTheDocument();
+
+    await user.selectOptions(select, '2');
+    await user.click(screen.getByTestId('incident-7-to-assigned'));
+
+    await waitFor(() => {
+      const call = mockedApiFetch.mock.calls.find(
+        ([path, init]) => path === '/fuel-station/incidents/7/assign' && init?.method === 'POST',
+      );
+      expect(call).toBeDefined();
+      const body = JSON.parse(String(call?.[1]?.body)) as Record<string, unknown>;
+      // `assigned_to` est un entier, jamais une chaîne vide.
+      expect(body.assigned_to).toBe(2);
+    });
+  });
+
+  it('affiche l’employé assigné dans la liste, pas un identifiant brut', async () => {
+    mockLoad();
+
+    render(<FuelIncidentsPage />);
+
+    const cell = await screen.findByTestId('incident-assignee-8');
+    expect(within(cell).getByText('Amina Diallo')).toBeInTheDocument();
+    expect(within(cell).queryByText('#2')).not.toBeInTheDocument();
+    expect(screen.getByTestId('incident-assignee-7')).toHaveTextContent('Non assigné');
+  });
+
+  it('n’envoie jamais une assignation sans employé sélectionné', async () => {
+    const user = userEvent.setup();
+    mockLoad();
+
+    render(<FuelIncidentsPage />);
+    await screen.findByTestId('incident-row-7');
+
+    // Bouton désactivé tant qu'aucun employé n'est choisi.
+    expect(screen.getByTestId('incident-7-to-assigned')).toBeDisabled();
+    await user.click(screen.getByTestId('incident-7-to-assigned'));
+
+    expect(
+      mockedApiFetch.mock.calls.some(
+        ([path, init]) => path === '/fuel-station/incidents/7/assign' && init?.method === 'POST',
+      ),
+    ).toBe(false);
+  });
+
+  it('affiche un message honnête quand le référentiel employés est vide', async () => {
+    mockLoad({ '/employees': { data: [] } });
+
+    render(<FuelIncidentsPage />);
+    await screen.findByTestId('incident-row-7');
+
+    const select = await screen.findByTestId('incident-7-assignee-select');
+    expect(within(select).getByText('Aucun employé disponible')).toBeInTheDocument();
   });
 });
