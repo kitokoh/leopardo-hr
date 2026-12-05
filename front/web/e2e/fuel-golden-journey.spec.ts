@@ -289,9 +289,9 @@ test.describe('GJ-06 — Pilote FuelStation : station → vente', () => {
       }),
     );
 
-    let assignBody: Record<string, unknown> | null = null;
+    const captured: { body: Record<string, unknown> | null } = { body: null };
     await page.route('**/api/v1/fuel-station/incidents/7/assign', async (route) => {
-      assignBody = JSON.parse(route.request().postData() ?? '{}') as Record<string, unknown>;
+      captured.body = JSON.parse(route.request().postData() ?? '{}') as Record<string, unknown>;
       await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ data: { id: 7 } }) });
     });
 
@@ -303,18 +303,22 @@ test.describe('GJ-06 — Pilote FuelStation : station → vente', () => {
     await page.getByTestId('assign-employee').selectOption('1');
     await page.getByTestId('assign-submit').click();
 
-    await expect.poll(() => assignBody).not.toBeNull();
-    expect(assignBody).toEqual({ assigned_to: 1 });
+    await expect.poll(() => captured.body).not.toBeNull();
+    expect(captured.body).toEqual({ assigned_to: 1 });
   });
 
   test('les préférences de notification s’enregistrent via le PUT', async ({ page }) => {
     await openAsManager(page);
     await mockFuelBackend(page);
 
-    let putBody: { preferences?: { event_type: string; channel: string; enabled: boolean }[] } | null = null;
+    // Un conteneur mutable : TypeScript ne voit pas l'affectation faite dans
+    // la closure de `page.route` et réduirait une simple `let` à `null`.
+    const captured: { body: { preferences?: { event_type: string; channel: string; enabled: boolean }[] } | null } = {
+      body: null,
+    };
     await page.route('**/api/v1/fuel-station/notifications/preferences', async (route) => {
       if (route.request().method() === 'PUT') {
-        putBody = JSON.parse(route.request().postData() ?? '{}') as typeof putBody;
+        captured.body = JSON.parse(route.request().postData() ?? '{}') as typeof captured.body;
         await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ data: [] }) });
         return;
       }
@@ -328,11 +332,11 @@ test.describe('GJ-06 — Pilote FuelStation : station → vente', () => {
     await page.getByTestId('preferences-save').click();
 
     await expect(page.getByText('Préférences enregistrées.')).toBeVisible();
-    await expect.poll(() => putBody).not.toBeNull();
+    await expect.poll(() => captured.body).not.toBeNull();
     // Matrice complète 5 × 3, valeurs dans les listes du domaine.
-    expect(putBody?.preferences).toHaveLength(15);
+    expect(captured.body?.preferences).toHaveLength(15);
     expect(
-      putBody?.preferences?.find((p) => p.event_type === 'incident' && p.channel === 'email')?.enabled,
+      captured.body?.preferences?.find((p) => p.event_type === 'incident' && p.channel === 'email')?.enabled,
     ).toBe(true);
   });
 });
