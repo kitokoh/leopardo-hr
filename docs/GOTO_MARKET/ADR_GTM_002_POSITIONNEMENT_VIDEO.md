@@ -108,7 +108,7 @@ Répartition retenue sur les 38 scripts : **30 `entreprise`, 8 `self-serve`**
 | Document | Ce qu'il faut y corriger |
 |---|---|
 | `docs/marketing/POSITIONNEMENT_VIDEO.md` | Passé en v10 : §0, §1.2, §6.1, §6.3, §9, §10. |
-| `docs/REFERENTIEL_PRODUIT/MESSAGE.md` | La ligne « Cible : PME terrain 5-250 salariés » contredisait l'ADR-GTM-001. Corrigée : segment de référence + canal secondaire. |
+| `docs/REFERENTIEL_PRODUIT/MESSAGE.md` | La ligne de cible « PME terrain » (5 à 250 salariés) contredisait l'ADR-GTM-001. Corrigée : segment de référence + canal secondaire. |
 | `docs/marketing/build_marketing.py` | Ajout de `validate_scripts()` et de `--self-test` : la règle de segment devient exécutable, plus seulement écrite. |
 | `docs/DISTRIBUTION/README.md` | L'affirmation « le générateur refuse » devient vraie. Aucune modification de texte nécessaire. |
 | `docs/marketing/i18n/content-{en,tr,ar}.json` | Traductions des scripts retirées en v9 (elles décrivaient les anciens textes). Statut déclaré dans `_meta.translation_status`. |
