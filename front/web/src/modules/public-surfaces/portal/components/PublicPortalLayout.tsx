@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { headers } from 'next/headers';
 import { cache } from 'react';
 import { normalizeLocale } from '@/lib/locale-core';
+import { surfaceFontClass } from '@/lib/surface-fonts';
 import { SurfaceDedicatedHostProvider } from '../../kernel';
 import { getVerticalCopy } from '../../copy/surfaces-copy';
 import { surfaceRegistry } from '../../registry';
@@ -90,7 +91,17 @@ export default async function PublicPortalLayout({
       : null;
 
   return (
-    <div className="flex min-h-screen flex-col bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
+    <div
+      className={`flex min-h-screen flex-col bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 ${
+        surfaceIdentity ? surfaceFontClass(surfaceIdentity.typographyStyle) : ''
+      }`}
+      // #10274 — la famille de la vitrine est posée ICI, sur le conteneur de la
+      // surface, et non sur `<html>` : le portail partagé (`/decouvrir`) et
+      // l'espace authentifié gardent Inter, seule la vitrine dédiée change de
+      // registre typographique. `--font-surface-*` est consommé par
+      // `globals.css` (`.surface-typography`).
+      data-surface-typography={surfaceIdentity?.typographyStyle}
+    >
       {/* Anti-FOUC : applique le thème avant le premier paint.
           `nonce` est OBLIGIRE : la CSP du proxy est en `strict-dynamic`,
           un script inline sans nonce est bloqué. */}

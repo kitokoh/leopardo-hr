@@ -1,0 +1,167 @@
+#!/usr/bin/env python3
+"""check-surface-boundary.py — garde de la FRONTIERE public / prive du front web
+(#10273).
+
+## Le risque que cette garde rend visible
+
+`front/web` heberge deux mondes qui n'ont ni la meme audience, ni le meme
+domaine, ni la meme frontiere de confiance :
+
+  - les **surfaces publiques** (`src/app/<vertical>/`, `src/app/decouvrir/`) :
+    anonymes, indexables, servies sur un domaine de marque ;
+  - l'**espace authentifie** (`src/app/(dashboard)/`) : session Sanctum,
+    donnees de tenant, jamais indexable.
+
+ADR-0039 §3 etape 1 prevoit d'extraire `(dashboard)/*` dans `front/dashboard`
+sur `app.leopardo-rh.com`. Tant que ce n'est pas fait, les deux mondes
+partagent le meme build, le meme `package.json` et la meme origine navigateur.
+Cette garde ne realise pas l'extraction (c'est un chantier de plusieurs
+semaines) : elle **gele la dette et empeche qu'elle grossisse en silence**,
+selon la doctrine d'ADR-0034 §5 (dette gelee, visible, qui ne peut que
+decroitre).
+
+## Ce qu'elle verifie
+
+  1. **Aucune surface publique n'importe l'espace authentifie.** Un fichier de
+     `src/app/<vertical>/` ou `src/app/decouvrir/` qui importe
+     `(dashboard)`/`@/modules/<metier>` prive ferait fuiter une dependance de
+     session dans un bundle public.
+  2. **Aucun module de surface publique n'importe un module metier prive.**
+     `public-surfaces` ne doit dependre que de son kernel et de modules
+     horizontaux.
+  3. **Le compte de routes de `(dashboard)` ne depasse pas le plafond gele.**
+     Le plafond est le compte mesure a la creation de la garde ; il ne peut que
+     decroitre. Une nouvelle route metier dans `(dashboard)` fait echouer la CI
+     et force la decision : la mettre dans le futur `front/dashboard`, pas dans
+     le front public.
+
+## Auto-test
+
+`--self-test` soumet un import interdit et un depassement de plafond a son
+propre analyseur et echoue s'ils ne sont pas signales.
+
+Usage : dev-hub/tools/check-surface-boundary.py [--self-test]
+Sortie : exit 0 conforme, exit 1 violation (details sur stdout).
+"""
+
+from __future__ import annotations
+
+import pathlib
+import re
+import sys
+
+ROOT = pathlib.Path(__file__).resolve().parents[2]
+WEB_SRC = ROOT / "front/web/src"
+APP_DIR = WEB_SRC / "app"
+DASHBOARD_DIR = APP_DIR / "(dashboard)"
+PUBLIC_SURFACES_MODULE = WEB_SRC / "modules/public-surfaces"
+
+# Plafond gele : nombre de `page.tsx` sous `(dashboard)` au moment de la garde.
+# Il ne peut que DECROITRE. Le baisser quand une route migre vers
+# `front/dashboard` ; ne jamais le relever pour faire passer une PR.
+DASHBOARD_PAGE_CEILING = 131
+
+# Surfaces publiques : repertoires de `src/app` servis anonymement.
+PUBLIC_APP_DIRS = [
+    "restaurants", "retail", "hospitality", "trade", "travel",
+    "pharmacy", "vtc", "careers", "decouvrir",
+]
+
+# Modules metier prives : un import depuis une surface publique est une fuite.
+PRIVATE_MODULE_RX = re.compile(
+    r"from\s+['\"](?:@/modules/(?!public-surfaces|public-surface|vitrine|toolbox|library|ui)"
+    r"|@/app/\(dashboard\))"
+)
+
+IMPORT_RX = re.compile(r"^\s*(?:import|export)\b.*?from\s+['\"]([^'\"]+)['\"]", re.M)
+
+
+def count_dashboard_pages() -> int:
+    if not DASHBOARD_DIR.is_dir():
+        return 0
+    return sum(1 for _ in DASHBOARD_DIR.rglob("page.tsx"))
+
+
+def public_leaks() -> list[str]:
+    """Imports de l'espace prive depuis une surface publique."""
+    leaks: list[str] = []
+    for name in PUBLIC_APP_DIRS:
+        base = APP_DIR / name
+        if not base.is_dir():
+            continue
+        for path in base.rglob("*"):
+            if path.suffix not in {".ts", ".tsx"}:
+                continue
+            text = path.read_text(encoding="utf-8", errors="ignore")
+            for m in PRIVATE_MODULE_RX.finditer(text):
+                leaks.append(f"{path.relative_to(ROOT)} importe l'espace prive : {m.group(0)}")
+    return leaks
+
+
+def module_leaks() -> list[str]:
+    """Imports de modules metier prives depuis `modules/public-surfaces`."""
+    leaks: list[str] = []
+    if not PUBLIC_SURFACES_MODULE.is_dir():
+        return leaks
+    for path in PUBLIC_SURFACES_MODULE.rglob("*"):
+        if path.suffix not in {".ts", ".tsx"}:
+            continue
+        text = path.read_text(encoding="utf-8", errors="ignore")
+        for m in PRIVATE_MODULE_RX.finditer(text):
+            leaks.append(f"{path.relative_to(ROOT)} importe un module prive : {m.group(0)}")
+    return leaks
+
+
+def analyse(leaks: list[str], pages: int, ceiling: int) -> list[str]:
+    """Analyseur isole — l'auto-test l'appelle directement."""
+    errors = list(leaks)
+    if pages > ceiling:
+        errors.append(
+            f"(dashboard) contient {pages} pages, plafond gele {ceiling} — "
+            "une route metier ajoutee au front public doit aller dans front/dashboard (ADR-0039)"
+        )
+    return errors
+
+
+def self_test() -> int:
+    bad = analyse(["x.tsx importe l'espace prive : from '@/modules/payroll'"], 140, 131)
+    if not any("espace prive" in e for e in bad):
+        print("::error::auto-test en echec : une fuite d'import n'a pas ete detectee")
+        return 1
+    if not any("plafond gele" in e for e in bad):
+        print("::error::auto-test en echec : un depassement de plafond n'a pas ete detecte")
+        return 1
+    clean = analyse([], 120, 131)
+    if clean:
+        print(f"::error::auto-test en echec : un cas conforme a ete signale : {clean}")
+        return 1
+    print("auto-test OK : fuite et depassement signales, cas conforme accepte")
+    return 0
+
+
+def main() -> int:
+    if "--self-test" in sys.argv:
+        return self_test()
+
+    if not APP_DIR.is_dir():
+        print(f"::error::dossier introuvable : {APP_DIR.relative_to(ROOT)}")
+        return 1
+
+    leaks = public_leaks() + module_leaks()
+    pages = count_dashboard_pages()
+    print(f"  pages (dashboard) : {pages} (plafond gele {DASHBOARD_PAGE_CEILING})")
+    print(f"  fuites d'import public -> prive : {len(leaks)}")
+
+    errors = analyse(leaks, pages, DASHBOARD_PAGE_CEILING)
+    for e in errors:
+        print(f"::error::{e}")
+
+    if errors:
+        print("Garde de frontiere public/prive : ECHEC")
+        return 1
+    print("Garde de frontiere public/prive : OK (aucune fuite, plafond respecte)")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
