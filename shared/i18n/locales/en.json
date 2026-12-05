@@ -1449,6 +1449,7 @@
     "progressAccount": "Account",
     "progressVerify": "Verification",
     "progressReady": "Workspace ready",
+    "progressAria": "Signup progress",
     "audienceTitle": "Who do you sell to?",
     "audienceSubtitle": "We tailor your workspace and tools to your business. You can change this at any time.",
     "audienceB2cTitle": "Consumers (B2C)",

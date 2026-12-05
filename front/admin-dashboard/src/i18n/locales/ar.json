@@ -1662,7 +1662,8 @@
     "audienceB2bDesc": "أبيع للشركات أو تجار الجملة أو الموزعين.",
     "progressAccount": "الحساب",
     "progressVerify": "التحقق",
-    "progressReady": "المساحة جاهزة"
+    "progressReady": "المساحة جاهزة",
+    "progressAria": "تقدم التسجيل"
   },
   "companies": {
     "toast": {

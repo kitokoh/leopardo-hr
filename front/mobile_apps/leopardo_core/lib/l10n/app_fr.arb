@@ -8065,13 +8065,14 @@
   "connectorsStatusDraft": "Brouillon",
   "connectorsStatusError": "En erreur",
   "connectorsStatusRevoked": "Révoqué",
-  "stockMobileScan": "Scanner un code-barres",
-  "stockMobileScanHint": "Placez le code-barres dans le cadre.",
-  "stockMobileCreateProduct": "Créer un article",
-  "stockMobileNewProductName": "Nom de l'article",
-  "stockMobileCreate": "Créer",
-  "stockMobileBarcode": "Code-barres",
-  "stockMobileNoProducts": "Aucun article au catalogue",
-  "stockMobileUnitCostHint": "Prix d'achat unitaire (ex. 45,00)",
-  "stockMobileLabel": "Étiquette de l'article"
+  "homeQuickActionsTitle": "Actions rapides",
+  "homeQuickActionsSubtitleNew": "Les premiers gestes vraiment utiles.",
+  "homeQuickActionsSubtitle": "Vos trois gestes RH du jour.",
+  "homeQuickActionsEmptyTitle": "Aucune action rapide pour le moment",
+  "homeQuickActionsEmptyDescription": "Vos raccourcis apparaitront ici des que votre profil sera complete.",
+  "homeModulesTitle": "Modules actifs",
+  "homeModulesSubtitle": "Uniquement les espaces ouverts pour votre profil.",
+  "homeModulesEmptyTitle": "Aucun module ouvert",
+  "homeModulesEmptyDescription": "Votre responsable peut activer des espaces depuis la console.",
+  "homeLoadingLabel": "Chargement de votre espace"
 }
