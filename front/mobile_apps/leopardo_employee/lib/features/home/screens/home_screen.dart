@@ -381,7 +381,9 @@ class _QuickActionsGrid extends StatelessWidget {
         // lignes et à un sous-titre, en tenant compte de l'agrandissement du
         // texte système : un ratio figé tronquait le contenu.
         final textScale = MediaQuery.textScalerOf(context).scale(1);
-        final tileHeight = 132 + (textScale - 1).clamp(0, 1) * 48;
+        // 168 dp : icone + titre sur deux lignes + sous-titre tiennent sans
+        // troncature. L'ancien 132 dp forcait le contenu a deborder.
+        final tileHeight = 168 + (textScale - 1).clamp(0, 1) * 56;
 
         return GridView.count(
           crossAxisCount: columns,
