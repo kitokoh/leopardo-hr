@@ -46,7 +46,11 @@ final class SetupInterviewPlanner
         // et la verticale ne serait jamais activée).
         'sector' => ['restaurant', 'fuel_station', 'education', 'commerce', 'services', 'travel', 'association', 'hospitality', 'pharmacy', 'mobility', 'other'],
         'premises' => ['single', 'multiple', 'mobile', 'none'],
-        'priorities' => ['attendance', 'payroll', 'accounting', 'crm', 'cameras', 'showcase'],
+        // #10205 — `marketing` est un outil horizontal reel
+        // (`Company::HORIZONTAL_TOOLS`, catalogue client) : sans cette entree,
+        // une priorite `marketing` etait silencieusement ignoree par
+        // `plan()` alors que le filtre de sortie l'aurait acceptee.
+        'priorities' => ['attendance', 'payroll', 'accounting', 'crm', 'marketing', 'cameras', 'showcase'],
         'scheduled_hours' => ['yes', 'no'],
     ];
 
@@ -102,6 +106,7 @@ final class SetupInterviewPlanner
         'payroll' => 'payroll',
         'accounting' => 'accounting',
         'crm' => 'crm',
+        'marketing' => 'marketing',
         'cameras' => 'cameras',
         'showcase' => 'showcase',
     ];
@@ -248,7 +253,6 @@ final class SetupInterviewPlanner
         // #10205 — aucune priorité déclarée : appliquer le préréglage du
         // segment (B2C/B2B). Une priorité explicite n'est JAMAIS complétée ni
         // remplacée : le client décide, le moteur propose.
-        //
         // #10233 — le préréglage ne s'applique QUE si une audience est
         // EXPLICITEMENT déclarée et valide. `normalizeAudience()` ramène toute
         // valeur absente ou inconnue sur `b2c` : l'appeler ici activait donc

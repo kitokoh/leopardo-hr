@@ -1180,18 +1180,6 @@ parameters:
 			path: app/Modules/Cameras/Interfaces/Api/V1/Requests/UpdateCameraRequest.php
 
 		-
-			message: '#^Binary operation "\." between ''company\:'' and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: app/Providers/AppServiceProvider.php
-
-		-
-			message: '#^Cannot access property \$company_id on mixed\.$#'
-			identifier: property.nonObject
-			count: 2
-			path: app/Providers/AppServiceProvider.php
-
-		-
 			message: '#^Method App\\Providers\\FeatureDetectionServiceProvider\:\:provides\(\) return type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
