@@ -26,6 +26,7 @@ import {
   EmptyState,
   ErrorBanner,
   Field,
+  Pagination,
   Section,
   SelectInput,
   Toolbar,
@@ -35,6 +36,8 @@ import {
   formatDateTime,
   readApiError,
   readCollection,
+  readCollectionPage,
+  type CollectionMeta,
   type FuelAlert,
   type FuelNotificationPreference,
   type FuelStationOption,
@@ -115,6 +118,10 @@ export default function FuelAlertsPage() {
   const [filterStation, setFilterStation] = useState('');
   const [filterType, setFilterType] = useState('');
 
+  // FUEL-MGR-08 (#10254) — pagination serveur de la liste d'alertes.
+  const [alertPage, setAlertPage] = useState(1);
+  const [alertMeta, setAlertMeta] = useState<CollectionMeta>({ current_page: 1, last_page: 1, per_page: 0, total: 0 });
+
   // FUEL-MGR-07 (#10253) — édition des préférences de notification.
   const [prefError, setPrefError] = useState('');
   const [prefWorking, setPrefWorking] = useState(false);
@@ -125,26 +132,27 @@ export default function FuelAlertsPage() {
     setLoading(true);
     setError('');
     try {
-      const params = new URLSearchParams({ per_page: '100' });
+      const params = new URLSearchParams({ per_page: '100', page: String(alertPage) });
       if (filterStatus !== '') params.set('status', filterStatus);
       if (filterStation !== '') params.set('station_id', filterStation);
       if (filterType !== '') params.set('event_type', filterType);
 
-      const [stationRows, alertRows, prefs] = await Promise.all([
+      const [stationRows, alertResult, prefs] = await Promise.all([
         readCollection<FuelStationOption>('/fuel-station/stations?per_page=200'),
-        readCollection<FuelAlert>(`/fuel-station/alerts?${params.toString()}`),
+        readCollectionPage<FuelAlert>(`/fuel-station/alerts?${params.toString()}`),
         readCollection<FuelNotificationPreference>('/fuel-station/notifications/preferences'),
       ]);
 
       setStations(stationRows);
-      setAlerts(alertRows);
+      setAlerts(alertResult.data);
+      setAlertMeta(alertResult.meta);
       setPreferences(prefs);
     } catch {
       setError(t(locale, 'fuel.alerts.loadError', 'Impossible de charger les alertes.'));
     } finally {
       setLoading(false);
     }
-  }, [filterStation, filterStatus, filterType, locale]);
+  }, [alertPage, filterStation, filterStatus, filterType, locale]);
 
   useEffect(() => {
     void load();
@@ -255,7 +263,7 @@ export default function FuelAlertsPage() {
       <Section title={t(locale, 'fuel.alerts.filtersTitle', 'Filtres')} testId="alert-filters">
         <Toolbar>
           <Field label={t(locale, 'fuel.alerts.status', 'Statut')}>
-            <SelectInput value={filterStatus} onChange={(e) => setFilterStatus(e.target.value)} data-testid="alert-filter-status">
+            <SelectInput value={filterStatus} onChange={(e) => { setFilterStatus(e.target.value); setAlertPage(1); }} data-testid="alert-filter-status">
               <option value="">{t(locale, 'fuel.incidents.all', 'Tous')}</option>
               {ALERT_STATUSES.map((status) => (
                 <option key={status} value={status}>
@@ -265,7 +273,7 @@ export default function FuelAlertsPage() {
             </SelectInput>
           </Field>
           <Field label={t(locale, 'fuel.alerts.eventType', "Type d'événement")}>
-            <SelectInput value={filterType} onChange={(e) => setFilterType(e.target.value)} data-testid="alert-filter-type">
+            <SelectInput value={filterType} onChange={(e) => { setFilterType(e.target.value); setAlertPage(1); }} data-testid="alert-filter-type">
               <option value="">{t(locale, 'fuel.incidents.all', 'Tous')}</option>
               {eventTypes.map((type) => (
                 <option key={type} value={type}>
@@ -275,7 +283,7 @@ export default function FuelAlertsPage() {
             </SelectInput>
           </Field>
           <Field label={t(locale, 'fuel.incidents.station', 'Station')}>
-            <SelectInput value={filterStation} onChange={(e) => setFilterStation(e.target.value)} data-testid="alert-filter-station">
+            <SelectInput value={filterStation} onChange={(e) => { setFilterStation(e.target.value); setAlertPage(1); }} data-testid="alert-filter-station">
               <option value="">{t(locale, 'fuel.incidents.allStations', 'Toutes')}</option>
               {stations.map((station) => (
                 <option key={station.id} value={station.id}>
@@ -362,6 +370,22 @@ export default function FuelAlertsPage() {
             </table>
           </div>
         )}
+        <Pagination
+          page={alertMeta.current_page}
+          lastPage={alertMeta.last_page}
+          total={alertMeta.total}
+          onPageChange={setAlertPage}
+          disabled={loading}
+          testId="alert-pagination"
+          labels={{
+            previous: t(locale, 'fuel.common.previous', 'Précédent'),
+            next: t(locale, 'fuel.common.next', 'Suivant'),
+            pageOf: (page, lastPage) => t(locale, 'fuel.common.pageOf', 'Page {page} sur {lastPage}')
+              .replace('{page}', String(page))
+              .replace('{lastPage}', String(lastPage)),
+            total: (total) => t(locale, 'fuel.common.total', '{total} au total').replace('{total}', String(total)),
+          }}
+        />
       </Section>
 
       <Section

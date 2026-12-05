@@ -7134,7 +7134,11 @@
       "loading": "Chargement…",
       "edit": "Modifier",
       "remove": "Supprimer",
-      "close": "Fermer"
+      "close": "Fermer",
+      "previous": "Précédent",
+      "next": "Suivant",
+      "pageOf": "Page {page} sur {lastPage}",
+      "total": "{total} au total"
     },
     "stations": {
       "title": "Stations",

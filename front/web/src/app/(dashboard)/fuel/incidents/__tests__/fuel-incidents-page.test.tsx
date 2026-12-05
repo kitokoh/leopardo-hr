@@ -325,4 +325,48 @@ describe('Incidents & maintenance (FUEL-MGR-02)', () => {
     const select = await screen.findByTestId('incident-7-assignee-select');
     expect(within(select).getByText('Aucun employé disponible')).toBeInTheDocument();
   });
+
+  it('pagine les incidents côté serveur et remet la page à 1 au changement de filtre (FUEL-MGR-08)', async () => {
+    const user = userEvent.setup();
+    mockedApiFetch.mockImplementation(async (path: string) => {
+      if (path.startsWith('/fuel-station/stations')) return jsonResponse(STATIONS);
+      if (path.startsWith('/fuel-station/incidents')) {
+        const page = new URLSearchParams(path.split('?')[1] ?? '').get('page') ?? '1';
+        return jsonResponse({
+          data: INCIDENTS.data,
+          meta: { current_page: Number(page), last_page: 3, per_page: 100, total: 250 },
+        });
+      }
+      if (path.startsWith('/fuel-station/maintenance-tasks')) {
+        return jsonResponse({ data: TASKS.data, meta: { current_page: 1, last_page: 1, per_page: 100, total: 1 } });
+      }
+      if (path.startsWith('/employees')) return jsonResponse(EMPLOYEES);
+      return jsonResponse({ data: [] });
+    });
+
+    render(<FuelIncidentsPage />);
+    await screen.findByTestId('incident-row-7');
+
+    // Le total réel est affiché : plus de disparition silencieuse au-delà de 100.
+    expect(screen.getByTestId('incident-pagination-summary')).toHaveTextContent('250');
+    expect(screen.getByTestId('incident-pagination-previous')).toBeDisabled();
+
+    await user.click(screen.getByTestId('incident-pagination-next'));
+
+    await waitFor(() => {
+      expect(
+        mockedApiFetch.mock.calls.some(([path]) => path.includes('/fuel-station/incidents?') && path.includes('page=2')),
+      ).toBe(true);
+    });
+
+    // Un changement de filtre repart de la page 1 (sinon on reste sur une page vide).
+    await user.selectOptions(screen.getByTestId('filter-severity'), 'high');
+    await waitFor(() => {
+      const last = mockedApiFetch.mock.calls
+        .filter(([path]) => path.includes('/fuel-station/incidents?'))
+        .pop();
+      expect(String(last?.[0])).toContain('page=1');
+      expect(String(last?.[0])).toContain('severity=high');
+    });
+  });
 });

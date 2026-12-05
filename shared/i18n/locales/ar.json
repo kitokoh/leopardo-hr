@@ -6499,7 +6499,11 @@
       "loading": "جارٍ التحميل…",
       "edit": "تعديل",
       "remove": "حذف",
-      "close": "إغلاق"
+      "close": "إغلاق",
+      "previous": "السابق",
+      "next": "التالي",
+      "pageOf": "الصفحة {page} من {lastPage}",
+      "total": "الإجمالي {total}"
     },
     "stations": {
       "title": "المحطات",

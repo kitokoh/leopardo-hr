@@ -13,6 +13,8 @@ import { ModulePageShell } from '@/components/module-page-shell';
 import { apiFetch } from '@/lib/api-client';
 import { getPreferredLocale } from '@/lib/i18n';
 import { t } from '@/lib/i18n/locale-catalog';
+import { Pagination } from '../_components/fuel-ui';
+import { readCollectionPage, type CollectionMeta } from '../_lib/fuel-api';
 
 type StationOption = { id: number; name: string };
 type StockEntry = {
@@ -53,24 +55,28 @@ export default function FuelStockPage() {
   const [formError, setFormError] = useState('');
   const [saving, setSaving] = useState(false);
 
+  // FUEL-MGR-08 (#10254) — pagination serveur des entrées de stock.
+  const [entryPage, setEntryPage] = useState(1);
+  const [entryMeta, setEntryMeta] = useState<CollectionMeta>({ current_page: 1, last_page: 1, per_page: 0, total: 0 });
+
   const load = useCallback(async () => {
     setLoading(true);
     setError('');
     try {
-      const [stationsRes, entriesRes] = await Promise.all([
+      const [stationsRes, entryResult] = await Promise.all([
         apiFetch('/fuel-station/stations?per_page=200'),
-        apiFetch('/fuel-station/stock-entries?per_page=100'),
+        readCollectionPage<StockEntry>(`/fuel-station/stock-entries?per_page=100&page=${entryPage}`),
       ]);
       const stationsPayload = stationsRes.ok ? ((await stationsRes.json()) as { data?: StationOption[] }) : {};
-      const entriesPayload = entriesRes.ok ? ((await entriesRes.json()) as { data?: StockEntry[] }) : {};
       setStations(Array.isArray(stationsPayload.data) ? stationsPayload.data : []);
-      setEntries(Array.isArray(entriesPayload.data) ? entriesPayload.data : []);
+      setEntries(entryResult.data);
+      setEntryMeta(entryResult.meta);
     } catch {
       setError(t(locale, 'fuel.stock.loadError', 'Impossible de charger le stock.'));
     } finally {
       setLoading(false);
     }
-  }, [locale]);
+  }, [entryPage, locale]);
 
   useEffect(() => {
     void load();
@@ -320,6 +326,22 @@ export default function FuelStockPage() {
             </table>
           </div>
         )}
+        <Pagination
+          page={entryMeta.current_page}
+          lastPage={entryMeta.last_page}
+          total={entryMeta.total}
+          onPageChange={setEntryPage}
+          disabled={loading}
+          testId="stock-pagination"
+          labels={{
+            previous: t(locale, 'fuel.common.previous', 'Précédent'),
+            next: t(locale, 'fuel.common.next', 'Suivant'),
+            pageOf: (page, lastPage) => t(locale, 'fuel.common.pageOf', 'Page {page} sur {lastPage}')
+              .replace('{page}', String(page))
+              .replace('{lastPage}', String(lastPage)),
+            total: (total) => t(locale, 'fuel.common.total', '{total} au total').replace('{total}', String(total)),
+          }}
+        />
       </section>
     </ModulePageShell>
   );

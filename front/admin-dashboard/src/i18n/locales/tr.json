@@ -7134,7 +7134,11 @@
       "loading": "Yükleniyor…",
       "edit": "Düzenle",
       "remove": "Sil",
-      "close": "Kapat"
+      "close": "Kapat",
+      "previous": "Önceki",
+      "next": "Sonraki",
+      "pageOf": "Sayfa {page} / {lastPage}",
+      "total": "toplam {total}"
     },
     "stations": {
       "title": "İstasyonlar",

@@ -32,6 +32,7 @@ import {
   ErrorBanner,
   Field,
   Modal,
+  Pagination,
   Section,
   SelectInput,
   TextArea,
@@ -45,7 +46,9 @@ import {
   idempotencyKey,
   readApiError,
   readCollection,
+  readCollectionPage,
   todayIso,
+  type CollectionMeta,
   type FuelIncident,
   type FuelMaintenanceTask,
   type FuelStationOption,
@@ -124,6 +127,12 @@ export default function FuelIncidentsPage() {
   const [filterSeverity, setFilterSeverity] = useState('');
   const [filterStation, setFilterStation] = useState('');
 
+  // FUEL-MGR-08 (#10254) — pagination serveur des deux listes de travail.
+  const [incidentPage, setIncidentPage] = useState(1);
+  const [incidentMeta, setIncidentMeta] = useState<CollectionMeta>({ current_page: 1, last_page: 1, per_page: 0, total: 0 });
+  const [taskPage, setTaskPage] = useState(1);
+  const [taskMeta, setTaskMeta] = useState<CollectionMeta>({ current_page: 1, last_page: 1, per_page: 0, total: 0 });
+
   // Formulaire de signalement
   const [formOpen, setFormOpen] = useState(false);
   const [formStation, setFormStation] = useState('');
@@ -147,31 +156,31 @@ export default function FuelIncidentsPage() {
     setLoading(true);
     setError('');
     try {
-      const params = new URLSearchParams({ per_page: '100' });
+      const params = new URLSearchParams({ per_page: '100', page: String(incidentPage) });
       if (filterStatus !== '') params.set('status', filterStatus);
       if (filterSeverity !== '') params.set('severity', filterSeverity);
       if (filterStation !== '') params.set('station_id', filterStation);
 
-      const taskParams = new URLSearchParams();
+      const taskParams = new URLSearchParams({ per_page: '100', page: String(taskPage) });
       if (filterStation !== '') taskParams.set('station_id', filterStation);
 
-      const [stationRows, incidentRows, taskRows] = await Promise.all([
+      const [stationRows, incidentResult, taskResult] = await Promise.all([
         readCollection<FuelStationOption>('/fuel-station/stations?per_page=200'),
-        readCollection<FuelIncident>(`/fuel-station/incidents?${params.toString()}`),
-        readCollection<FuelMaintenanceTask>(
-          `/fuel-station/maintenance-tasks${taskParams.toString() === '' ? '' : `?${taskParams.toString()}`}`,
-        ),
+        readCollectionPage<FuelIncident>(`/fuel-station/incidents?${params.toString()}`),
+        readCollectionPage<FuelMaintenanceTask>(`/fuel-station/maintenance-tasks?${taskParams.toString()}`),
       ]);
 
       setStations(stationRows);
-      setIncidents(incidentRows);
-      setTasks(taskRows);
+      setIncidents(incidentResult.data);
+      setIncidentMeta(incidentResult.meta);
+      setTasks(taskResult.data);
+      setTaskMeta(taskResult.meta);
     } catch {
       setError(t(locale, 'fuel.incidents.loadError', 'Impossible de charger les incidents.'));
     } finally {
       setLoading(false);
     }
-  }, [filterSeverity, filterStation, filterStatus, locale]);
+  }, [filterSeverity, filterStation, filterStatus, incidentPage, locale, taskPage]);
 
   useEffect(() => {
     void load();
@@ -441,7 +450,7 @@ export default function FuelIncidentsPage() {
       >
         <Toolbar>
           <Field label={t(locale, 'fuel.incidents.status', 'Statut')}>
-            <SelectInput value={filterStatus} onChange={(e) => setFilterStatus(e.target.value)} data-testid="filter-status">
+            <SelectInput value={filterStatus} onChange={(e) => { setFilterStatus(e.target.value); setIncidentPage(1); }} data-testid="filter-status">
               <option value="">{t(locale, 'fuel.incidents.all', 'Tous')}</option>
               {Object.keys(INCIDENT_TRANSITIONS).map((status) => (
                 <option key={status} value={status}>
@@ -451,7 +460,7 @@ export default function FuelIncidentsPage() {
             </SelectInput>
           </Field>
           <Field label={t(locale, 'fuel.incidents.severity', 'Gravité')}>
-            <SelectInput value={filterSeverity} onChange={(e) => setFilterSeverity(e.target.value)} data-testid="filter-severity">
+            <SelectInput value={filterSeverity} onChange={(e) => { setFilterSeverity(e.target.value); setIncidentPage(1); }} data-testid="filter-severity">
               <option value="">{t(locale, 'fuel.incidents.all', 'Tous')}</option>
               {SEVERITIES.map((severity) => (
                 <option key={severity} value={severity}>
@@ -461,7 +470,7 @@ export default function FuelIncidentsPage() {
             </SelectInput>
           </Field>
           <Field label={t(locale, 'fuel.incidents.station', 'Station')}>
-            <SelectInput value={filterStation} onChange={(e) => setFilterStation(e.target.value)} data-testid="filter-station">
+            <SelectInput value={filterStation} onChange={(e) => { setFilterStation(e.target.value); setIncidentPage(1); setTaskPage(1); }} data-testid="filter-station">
               <option value="">{t(locale, 'fuel.incidents.allStations', 'Toutes')}</option>
               {stations.map((station) => (
                 <option key={station.id} value={station.id}>
@@ -588,6 +597,22 @@ export default function FuelIncidentsPage() {
             </table>
           </div>
         )}
+        <Pagination
+          page={incidentMeta.current_page}
+          lastPage={incidentMeta.last_page}
+          total={incidentMeta.total}
+          onPageChange={setIncidentPage}
+          disabled={loading}
+          testId="incident-pagination"
+          labels={{
+            previous: t(locale, 'fuel.common.previous', 'Précédent'),
+            next: t(locale, 'fuel.common.next', 'Suivant'),
+            pageOf: (page, lastPage) => t(locale, 'fuel.common.pageOf', 'Page {page} sur {lastPage}')
+              .replace('{page}', String(page))
+              .replace('{lastPage}', String(lastPage)),
+            total: (total) => t(locale, 'fuel.common.total', '{total} au total').replace('{total}', String(total)),
+          }}
+        />
       </Section>
 
       <Section
@@ -663,6 +688,22 @@ export default function FuelIncidentsPage() {
             </table>
           </div>
         )}
+        <Pagination
+          page={taskMeta.current_page}
+          lastPage={taskMeta.last_page}
+          total={taskMeta.total}
+          onPageChange={setTaskPage}
+          disabled={loading}
+          testId="task-pagination"
+          labels={{
+            previous: t(locale, 'fuel.common.previous', 'Précédent'),
+            next: t(locale, 'fuel.common.next', 'Suivant'),
+            pageOf: (page, lastPage) => t(locale, 'fuel.common.pageOf', 'Page {page} sur {lastPage}')
+              .replace('{page}', String(page))
+              .replace('{lastPage}', String(lastPage)),
+            total: (total) => t(locale, 'fuel.common.total', '{total} au total').replace('{total}', String(total)),
+          }}
+        />
       </Section>
 
       <Modal

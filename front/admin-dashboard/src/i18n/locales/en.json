@@ -7134,7 +7134,11 @@
       "loading": "Loading…",
       "edit": "Edit",
       "remove": "Delete",
-      "close": "Close"
+      "close": "Close",
+      "previous": "Previous",
+      "next": "Next",
+      "pageOf": "Page {page} of {lastPage}",
+      "total": "{total} in total"
     },
     "stations": {
       "title": "Stations",

@@ -12,6 +12,8 @@ import { ModulePageShell } from '@/components/module-page-shell';
 import { apiFetch } from '@/lib/api-client';
 import { getPreferredLocale } from '@/lib/i18n';
 import { t } from '@/lib/i18n/locale-catalog';
+import { Pagination } from '../_components/fuel-ui';
+import { readCollectionPage, type CollectionMeta } from '../_lib/fuel-api';
 
 type StationOption = { id: number; name: string };
 type CashSession = {
@@ -48,27 +50,33 @@ export default function FuelSalesPage() {
   const [saving, setSaving] = useState(false);
   const [approvingId, setApprovingId] = useState<number | null>(null);
 
+  // FUEL-MGR-08 (#10254) — pagination serveur des deux listes de travail.
+  const [sessionPage, setSessionPage] = useState(1);
+  const [sessionMeta, setSessionMeta] = useState<CollectionMeta>({ current_page: 1, last_page: 1, per_page: 0, total: 0 });
+  const [salePage, setSalePage] = useState(1);
+  const [saleMeta, setSaleMeta] = useState<CollectionMeta>({ current_page: 1, last_page: 1, per_page: 0, total: 0 });
+
   const load = useCallback(async () => {
     setLoading(true);
     setError('');
     try {
-      const [stationsRes, sessionsRes, salesRes] = await Promise.all([
+      const [stationsRes, sessionResult, saleResult] = await Promise.all([
         apiFetch('/fuel-station/stations?per_page=200'),
-        apiFetch('/fuel-station/cash-sessions?per_page=100'),
-        apiFetch('/fuel-station/sales?per_page=100'),
+        readCollectionPage<CashSession>(`/fuel-station/cash-sessions?per_page=100&page=${sessionPage}`),
+        readCollectionPage<Sale>(`/fuel-station/sales?per_page=100&page=${salePage}`),
       ]);
       const stationsPayload = stationsRes.ok ? ((await stationsRes.json()) as { data?: StationOption[] }) : {};
-      const sessionsPayload = sessionsRes.ok ? ((await sessionsRes.json()) as { data?: CashSession[] }) : {};
-      const salesPayload = salesRes.ok ? ((await salesRes.json()) as { data?: Sale[] }) : {};
       setStations(Array.isArray(stationsPayload.data) ? stationsPayload.data : []);
-      setSessions(Array.isArray(sessionsPayload.data) ? sessionsPayload.data : []);
-      setSales(Array.isArray(salesPayload.data) ? salesPayload.data : []);
+      setSessions(sessionResult.data);
+      setSessionMeta(sessionResult.meta);
+      setSales(saleResult.data);
+      setSaleMeta(saleResult.meta);
     } catch {
       setError(t(locale, 'fuel.sales.loadError', 'Impossible de charger les ventes et la caisse.'));
     } finally {
       setLoading(false);
     }
-  }, [locale]);
+  }, [locale, salePage, sessionPage]);
 
   useEffect(() => {
     void load();
@@ -233,6 +241,22 @@ export default function FuelSalesPage() {
             </table>
           </div>
         )}
+        <Pagination
+          page={sessionMeta.current_page}
+          lastPage={sessionMeta.last_page}
+          total={sessionMeta.total}
+          onPageChange={setSessionPage}
+          disabled={loading}
+          testId="session-pagination"
+          labels={{
+            previous: t(locale, 'fuel.common.previous', 'Précédent'),
+            next: t(locale, 'fuel.common.next', 'Suivant'),
+            pageOf: (page, lastPage) => t(locale, 'fuel.common.pageOf', 'Page {page} sur {lastPage}')
+              .replace('{page}', String(page))
+              .replace('{lastPage}', String(lastPage)),
+            total: (total) => t(locale, 'fuel.common.total', '{total} au total').replace('{total}', String(total)),
+          }}
+        />
       </section>
 
       <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
@@ -271,6 +295,22 @@ export default function FuelSalesPage() {
             </table>
           </div>
         )}
+        <Pagination
+          page={saleMeta.current_page}
+          lastPage={saleMeta.last_page}
+          total={saleMeta.total}
+          onPageChange={setSalePage}
+          disabled={loading}
+          testId="sale-pagination"
+          labels={{
+            previous: t(locale, 'fuel.common.previous', 'Précédent'),
+            next: t(locale, 'fuel.common.next', 'Suivant'),
+            pageOf: (page, lastPage) => t(locale, 'fuel.common.pageOf', 'Page {page} sur {lastPage}')
+              .replace('{page}', String(page))
+              .replace('{lastPage}', String(lastPage)),
+            total: (total) => t(locale, 'fuel.common.total', '{total} au total').replace('{total}', String(total)),
+          }}
+        />
       </section>
     </ModulePageShell>
   );
