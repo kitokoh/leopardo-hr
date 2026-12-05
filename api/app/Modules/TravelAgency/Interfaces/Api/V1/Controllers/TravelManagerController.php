@@ -47,7 +47,7 @@ class TravelManagerController extends Controller
 
         // Une période inversée n'est pas une erreur silencieuse : on la refuse.
         if ($from->greaterThan($to)) {
-            abort(422, 'La date de début doit précéder la date de fin.');
+            abort(422, __('travel.manager.invalid_period'));
         }
 
         $officeId = $request->query('office_id');

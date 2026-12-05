@@ -14,12 +14,9 @@ use App\Modules\TravelAgency\Domain\Models\TravelCashSession;
 use App\Modules\TravelAgency\Domain\Models\TravelCorporateAccount;
 use App\Modules\TravelAgency\Domain\Models\TravelCustomerContact;
 use App\Modules\TravelAgency\Domain\Models\TravelLoyaltyAccount;
-use App\Modules\TravelAgency\Domain\Models\TravelOffice;
-use App\Modules\TravelAgency\Domain\Models\TravelPayment;
 use App\Modules\TravelAgency\Domain\Models\TravelStaffAssignment;
 use App\Modules\TravelAgency\Domain\Models\TravelTicket;
 use App\Modules\TravelAgency\Domain\Models\TravelTrip;
-use App\Modules\TravelAgency\Domain\Models\TravelTripPrice;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
@@ -279,8 +276,8 @@ final class TravelManagerService
                         ? trim(((string) $employee->first_name).' '.((string) $employee->last_name))
                         : 'Employé #'.$employeeId,
                     'email' => $employee?->email,
-                    'role' => $assignment->role?->value,
-                    'role_label' => $assignment->role?->label(),
+                    'role' => $assignment->role->value,
+                    'role_label' => $assignment->role->label(),
                     'office_id' => $assignment->office_id,
                     'office_name' => $assignment->office?->name,
                     'bookings_count' => 0,
@@ -323,9 +320,7 @@ final class TravelManagerService
                 continue;
             }
 
-            $status = $booking->status instanceof BookingStatus
-                ? $booking->status
-                : BookingStatus::from((string) $booking->status);
+            $status = $booking->status;
 
             if ($status === BookingStatus::CANCELLED) {
                 $rows[$employeeId]['cancellations_count']++;
