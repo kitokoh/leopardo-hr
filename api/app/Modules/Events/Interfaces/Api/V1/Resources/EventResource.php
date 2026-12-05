@@ -54,7 +54,7 @@ final class EventResource extends JsonResource
             'rsvp_public' => (bool) $event->rsvp_public,
             'published_at' => $event->published_at?->toIso8601String(),
             'archived_at' => $event->archived_at?->toIso8601String(),
-            'public_url' => $event->slug !== null ? '/evenements/'.$event->slug : null,
+            'public_url' => $event->slug !== null ? '/agenda/'.$event->slug : null,
             'is_past' => $event->isPast(),
             'remaining_seats' => $event->remainingSeats(),
             'revenue_minor' => $event->revenueMinor(),

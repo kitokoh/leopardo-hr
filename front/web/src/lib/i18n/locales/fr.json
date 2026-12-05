@@ -9925,5 +9925,146 @@
   "homeModulesSubtitle": "Uniquement les espaces ouverts pour votre profil.",
   "homeModulesEmptyTitle": "Aucun module ouvert",
   "homeModulesEmptyDescription": "Votre responsable peut activer des espaces depuis la console.",
-  "homeLoadingLabel": "Chargement de votre espace"
+  "homeLoadingLabel": "Chargement de votre espace",
+  "eventsModule": {
+    "title": "Événements",
+    "subtitle": "Pilotez vos mariages, cérémonies, concerts et autres rendez-vous.",
+    "newEvent": "Nouvel événement",
+    "back": "Retour",
+    "cancel": "Annuler",
+    "add": "Ajouter",
+    "saved": "Enregistré",
+    "deleted": "Supprimé",
+    "publish": "Publier",
+    "published": "Événement publié",
+    "unpublish": "Dépublier",
+    "unpublished": "Événement dépublié",
+    "archive": "Archiver",
+    "archived": "Événement archivé",
+    "delete": "Supprimer",
+    "copyLink": "Copier le lien",
+    "linkCopied": "Lien copié",
+    "viewPublic": "Voir la page publique",
+    "guestsShort": "invités",
+    "overdueTasks": "tâches en retard",
+    "errorGeneric": "Une erreur est survenue. Merci de réessayer.",
+    "inactive": {
+      "title": "Module Événements inactif",
+      "body": "Activez le module Événements pour créer et piloter vos événements."
+    },
+    "empty": {
+      "title": "Aucun événement",
+      "body": "Créez votre premier événement pour commencer."
+    },
+    "filter": {
+      "upcoming": "À venir",
+      "all": "Tous",
+      "archived": "Archivés"
+    },
+    "kpi": {
+      "tickets": "Billets",
+      "revenue": "Recette",
+      "fill": "Remplissage",
+      "overdue": "En retard",
+      "guests": "Invités",
+      "checkedIn": "Présents",
+      "attendance": "Taux de présence",
+      "budget": "Budget",
+      "margin": "Marge",
+      "tasks": "Tâches"
+    },
+    "form": {
+      "title": "Créer un événement",
+      "subtitle": "Quelques informations suffisent pour démarrer.",
+      "name": "Nom de l'événement",
+      "namePlaceholder": "Ex. Mariage de Awa et Karim",
+      "type": "Type",
+      "mode": "Mode de billetterie",
+      "startsAt": "Début",
+      "endsAt": "Fin",
+      "venue": "Lieu",
+      "city": "Ville",
+      "capacity": "Capacité",
+      "description": "Description",
+      "create": "Créer l'événement",
+      "titleRequired": "Le nom de l'événement est obligatoire."
+    },
+    "tabs": {
+      "overview": "Vue d'ensemble",
+      "tickets": "Billetterie",
+      "orders": "Commandes",
+      "guests": "Invités",
+      "budget": "Budget",
+      "vendors": "Prestataires",
+      "tasks": "Checklist",
+      "checkin": "Contrôle d'entrée"
+    },
+    "tickets": {
+      "new": "Nouveau type de billet",
+      "add": "Ajouter un billet",
+      "name": "Nom",
+      "price": "Prix",
+      "quota": "Quota",
+      "unlimited": "Illimité",
+      "onSale": "En vente",
+      "offSale": "Vente fermée",
+      "activate": "Ouvrir la vente",
+      "deactivate": "Fermer la vente",
+      "created": "Type de billet créé",
+      "empty": "Aucun type de billet pour le moment."
+    },
+    "orders": {
+      "reference": "Référence",
+      "buyer": "Acheteur",
+      "total": "Total",
+      "status": "Statut",
+      "markPaid": "Marquer payée",
+      "markedPaid": "Commande marquée payée",
+      "cancel": "Annuler la commande",
+      "cancelled": "Commande annulée",
+      "empty": "Aucune commande pour le moment."
+    },
+    "guests": {
+      "name": "Nom",
+      "seats": "Places",
+      "add": "Ajouter un invité",
+      "import": "Importer une liste",
+      "importAction": "Importer",
+      "imported": "Invités importés",
+      "created": "Invité ajouté",
+      "accepted": "Confirmés",
+      "declined": "Déclinés",
+      "maybe": "Peut-être",
+      "pending": "En attente",
+      "empty": "Aucun invité pour le moment."
+    },
+    "budget": {
+      "label": "Libellé",
+      "planned": "Prévu",
+      "actual": "Réel",
+      "add": "Ajouter une ligne",
+      "empty": "Aucune ligne de budget."
+    },
+    "vendors": {
+      "name": "Nom",
+      "phone": "Téléphone",
+      "amount": "Montant",
+      "add": "Ajouter un prestataire",
+      "prospect": "Prospect",
+      "confirmed": "Confirmé",
+      "declined": "Décliné",
+      "empty": "Aucun prestataire enregistré."
+    },
+    "tasks": {
+      "title": "Checklist de production",
+      "add": "Ajouter une tâche",
+      "overdue": "En retard",
+      "empty": "Aucune tâche planifiée."
+    },
+    "checkin": {
+      "title": "Contrôle d'entrée",
+      "hint": "Scannez ou saisissez le code du billet.",
+      "validate": "Valider le billet"
+    }
+  }
 }
