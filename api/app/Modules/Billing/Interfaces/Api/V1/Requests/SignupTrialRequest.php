@@ -94,6 +94,11 @@ class SignupTrialRequest extends FormRequest
             //   `company` (defaut) = entreprise traditionnelle ;
             //   `solo`             = independant, sans outils d'equipe.
             'company_type' => ['nullable', 'string', 'in:'.Company::TYPE_COMPANY.','.Company::TYPE_SOLO],
+            // #10204 — Audience commerciale declaree a l'inscription (B2C/B2B).
+            // Fail-closed : une valeur inconnue est ramenee au defaut `b2c`
+            // par `Company::normalizeAudience()` au provisioning — on ne
+            // bloque JAMAIS l'inscription pour ce champ (il reste optionnel).
+            'audience' => ['nullable', 'string', Rule::in(Company::AUDIENCES)],
             // #7235 — Outils HORIZONTAUX choisis par le client (allowlist
             // `Company::HORIZONTAL_TOOLS`, fail-closed).
             'modules' => ['nullable', 'array', 'max:20'],

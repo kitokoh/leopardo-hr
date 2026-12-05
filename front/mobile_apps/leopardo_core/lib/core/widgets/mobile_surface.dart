@@ -1,7 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'package:leopardo_core/core/theme/app_colors.dart';
+import 'package:leopardo_core/core/theme/app_spacing.dart';
 import 'package:leopardo_core/core/theme/app_typography.dart';
+import 'package:leopardo_core/core/widgets/shimmer_loading.dart';
 
 class MobileSurface {
   MobileSurface._();
@@ -33,7 +35,7 @@ class MobilePage extends StatelessWidget {
   const MobilePage({
     super.key,
     required this.children,
-    this.padding = const EdgeInsets.fromLTRB(20, 16, 20, 28),
+    this.padding = AppSpacing.page,
     this.appBar,
     this.bottom,
     this.title,
@@ -130,10 +132,10 @@ class MobilePanel extends StatelessWidget {
   const MobilePanel({
     super.key,
     required this.child,
-    this.padding = const EdgeInsets.all(16),
+    this.padding = AppSpacing.card,
     this.margin,
     this.color = MobileSurface.surface,
-    this.radius = 16,
+    this.radius = AppRadius.lg,
   });
 
   final Widget child;
@@ -270,25 +272,82 @@ class MobilePrimaryAction extends StatelessWidget {
   }
 }
 
+/// État de chargement du design system.
+///
+/// ## Pourquoi un squelette par défaut (#10210)
+///
+/// Un spinner centré occupe une hauteur arbitraire puis disparaît : quand les
+/// données arrivent, le contenu « saute » à l'écran (décalage de mise en page).
+/// Un squelette qui reprend la forme du contenu final réserve la bonne hauteur
+/// et rend la transition continue.
+///
+/// [skeleton] vaut `true` par défaut ; passer `false` restaure le spinner
+/// historique pour les écrans dont la forme finale n'est pas connue.
 class MobileEmptyLoading extends StatelessWidget {
-  const MobileEmptyLoading({super.key, required this.label});
+  const MobileEmptyLoading({
+    super.key,
+    required this.label,
+    this.skeleton = true,
+    this.skeletonLines = 3,
+  });
 
   final String label;
+  final bool skeleton;
+  final int skeletonLines;
 
   @override
   Widget build(BuildContext context) {
-    return Center(
+    if (!skeleton) {
+      return Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const CircularProgressIndicator(),
+            const SizedBox(height: AppSpacing.md),
+            Text(
+              label,
+              style: AppTypography.bodySmall.copyWith(
+                color: MobileSurface.secondary,
+              ),
+              textAlign: TextAlign.center,
+            ),
+          ],
+        ),
+      );
+    }
+
+    return Semantics(
+      label: label,
+      liveRegion: true,
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          const CircularProgressIndicator(),
-          const SizedBox(height: 12),
+          ExcludeSemantics(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                for (var i = 0; i < skeletonLines; i++) ...[
+                  ShimmerLoading(
+                    width: double.infinity,
+                    height: i == 0 ? 20 : 14,
+                    borderRadius: AppRadius.sm,
+                  ),
+                  if (i != skeletonLines - 1)
+                    const SizedBox(height: AppSpacing.md),
+                ],
+              ],
+            ),
+          ),
+          // Le libellé reste visible sous le squelette : il porte le sens
+          // (« Chargement des absences ») que des barres grises ne portent pas,
+          // et il est annoncé par le lecteur d'écran via le `Semantics` parent.
+          const SizedBox(height: AppSpacing.md),
           Text(
             label,
-            style: AppTypography.bodySmall.copyWith(
-              color: MobileSurface.secondary,
-            ),
-            textAlign: TextAlign.center,
+            style: AppTypography.caption.copyWith(color: MobileSurface.secondary),
+            textAlign: TextAlign.start,
           ),
         ],
       ),
@@ -296,11 +355,30 @@ class MobileEmptyLoading extends StatelessWidget {
   }
 }
 
+/// Panneau d'erreur du design system.
+///
+/// ## Ce qui change (#10210)
+///
+/// Le titre était figé sur « Connexion indisponible » : une erreur serveur
+/// 500 s'affichait donc comme une panne réseau, et l'utilisateur cherchait un
+/// problème de wifi inexistant. [title] est désormais paramétrable ; sa valeur
+/// par défaut reste « Connexion indisponible » pour ne rien casser chez les
+/// appelants existants.
+///
+/// L'action « Réessayer » est annoncée comme bouton et garantit 48 dp.
 class MobileErrorPanel extends StatelessWidget {
-  const MobileErrorPanel({super.key, required this.message, this.onRetry});
+  const MobileErrorPanel({
+    super.key,
+    required this.message,
+    this.onRetry,
+    this.title = 'Connexion indisponible',
+    this.icon = Icons.wifi_off_rounded,
+  });
 
   final String message;
   final VoidCallback? onRetry;
+  final String title;
+  final IconData icon;
 
   @override
   Widget build(BuildContext context) {
@@ -309,17 +387,14 @@ class MobileErrorPanel extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const MobileIconBubble(
-            icon: Icons.wifi_off_rounded,
-            color: AppColors.danger,
-          ),
-          const SizedBox(height: 12),
+          MobileIconBubble(icon: icon, color: AppColors.danger),
+          const SizedBox(height: AppSpacing.md),
           Text(
-            'Connexion indisponible',
+            title,
             style: AppTypography.subtitle.copyWith(color: MobileSurface.text),
             textAlign: TextAlign.center,
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: AppSpacing.xs),
           Text(
             message,
             style: AppTypography.bodySmall.copyWith(
@@ -328,11 +403,16 @@ class MobileErrorPanel extends StatelessWidget {
             textAlign: TextAlign.center,
           ),
           if (onRetry != null) ...[
-            const SizedBox(height: 14),
-            OutlinedButton.icon(
-              onPressed: onRetry,
-              icon: const Icon(Icons.refresh_rounded),
-              label: const Text('Reessayer'),
+            const SizedBox(height: AppSpacing.lg),
+            ConstrainedBox(
+              constraints: const BoxConstraints(
+                minHeight: AppTouchTarget.min,
+              ),
+              child: OutlinedButton.icon(
+                onPressed: onRetry,
+                icon: const Icon(Icons.refresh_rounded),
+                label: const Text('Reessayer'),
+              ),
             ),
           ],
         ],
@@ -364,8 +444,8 @@ class MobileListCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final content = MobilePanel(
-      padding: const EdgeInsets.all(14),
-      margin: const EdgeInsets.only(bottom: 10),
+      padding: AppSpacing.listItem,
+      margin: const EdgeInsets.only(bottom: AppSpacing.md),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -408,10 +488,15 @@ class MobileListCard extends StatelessWidget {
 
     if (onTap == null) return content;
 
-    return InkWell(
-      borderRadius: BorderRadius.circular(16),
-      onTap: onTap,
-      child: content,
+    return Semantics(
+      button: true,
+      label: subtitle.isEmpty ? title : '$title. $subtitle',
+      excludeSemantics: true,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+        onTap: onTap,
+        child: content,
+      ),
     );
   }
 }

@@ -26,6 +26,10 @@ const signupSchema = z.object({
   // et métier vertical. Ils étaient purement et simplement ABSENTS du schéma :
   // même envoyés par le formulaire, ils étaient retirés ici avant l'appel API.
   company_type: z.enum(['company', 'solo']).optional(),
+  // #10204 — audience commerciale (B2C/B2B) déclarée au premier écran du
+  // tunnel. Sans cette clé dans le schéma, zod la supprimerait silencieusement
+  // avant l'appel à /trial/signup : le tenant naîtrait toujours en `b2c`.
+  audience: z.enum(['b2c', 'b2b']).optional(),
   modules: z.array(z.string().max(40)).max(20).optional(),
   solutions: z.array(z.string().max(40)).max(20).optional(),
   // BOS-O-02 / #8625 — intention Trade transportée jusqu'au backend. Sans
@@ -254,6 +258,10 @@ export async function POST(request: NextRequest) {
           // « pas d'intention déclarée » d'une valeur vide.
           market_type: validatedData.market_type,
           trade_profile: validatedData.trade_profile,
+          // #10204 — audience commerciale (B2C/B2B) : transmise telle quelle
+          // (l'API la normalise fail-closed et la persiste dans
+          // `companies.metadata.audience`).
+          audience: validatedData.audience,
           // La langue de l'e-mail OTP doit être celle CHOISIE par l'utilisateur
           // (langue de l'interface), pas la langue par défaut de son pays :
           // un utilisateur turcophone au Maroc recevait un e-mail... en

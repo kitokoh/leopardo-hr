@@ -316,6 +316,45 @@ class Company extends Model
     public const TYPE_SOLO = 'solo';
 
     /**
+     * #10204 — Audience commerciale déclarée à l'inscription (B2C / B2B).
+     *
+     * `b2c` : l'entreprise vend à des particuliers (clients, patients, élèves…).
+     * `b2b` : l'entreprise vend à des entreprises (sociétés, grossistes,
+     *         revendeurs…).
+     *
+     * Allowlist de RÉFÉRENCE : le front en a un miroir
+     * (`front/web/src/modules/vitrine/domain/audience.ts`) et le test de
+     * parité échoue si les deux divergent. Toute valeur hors de cette liste
+     * est ramenée au défaut `b2c` (fail-closed, jamais de 422 bloquant).
+     */
+    public const AUDIENCE_B2C = 'b2c';
+
+    public const AUDIENCE_B2B = 'b2b';
+
+    /** @var list<string> */
+    public const AUDIENCES = [self::AUDIENCE_B2C, self::AUDIENCE_B2B];
+
+    /** Audience par défaut quand aucune n'est déclarée (comportement historique). */
+    public const AUDIENCE_DEFAULT = self::AUDIENCE_B2C;
+
+    /**
+     * Normalise une audience déclarée : toute valeur inconnue (ou absente)
+     * retombe sur `AUDIENCE_DEFAULT`. Fail-closed, jamais d'exception.
+     */
+    public static function normalizeAudience(?string $audience): string
+    {
+        if ($audience === null) {
+            return self::AUDIENCE_DEFAULT;
+        }
+
+        $normalized = strtolower(trim($audience));
+
+        return in_array($normalized, self::AUDIENCES, true)
+            ? $normalized
+            : self::AUDIENCE_DEFAULT;
+    }
+
+    /**
      * #7235 — Outils HORIZONTAUX (transverses, utiles quel que soit le
      * secteur) proposés à l'inscription et pilotables par le client. Les
      * clés sont celles du catalogue client (`front/web/src/lib/client-features.ts`)

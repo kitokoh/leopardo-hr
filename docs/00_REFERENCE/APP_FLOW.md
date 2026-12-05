@@ -23,19 +23,69 @@ Vitrine (front/web)          Espace tenant (front/web)        Super-admin (admin
 ## 2. F1 — Signup → tenant provisionné
 
 1. **Arrivée vitrine** → CTA « Créer mon espace » (SSO Google ou email).
-2. **Onboarding / interview de configuration** (`Modules/Onboarding`,
+2. **Choix de l'audience** (#10204) — premier écran du tunnel, une seule
+   question : « À qui vendez-vous ? »
+   - **Particuliers (B2C)** — clients, patients, élèves…
+   - **Entreprises (B2B)** — sociétés, grossistes, revendeurs…
+
+   Le choix est **optionnel** : sans réponse, le tenant naît en `b2c`
+   (comportement historique). Il est modifiable ensuite et ne bloque jamais
+   l'inscription.
+3. **Onboarding / interview de configuration** (`Modules/Onboarding`,
    `CompleteSetupInterview`, étapes canoniques ADR 0015) : identité de
    l'entreprise, **profil métier**, pays/langue, sites, solutions choisies.
-3. **Provisioning** (`TenantProvisioningOrchestrator`) : création tenant,
+   L'entretien est **adapté au segment** (#10205) : un B2C ne voit ni la
+   taille d'équipe ni les horaires planifiés ; un B2B les conserve.
+4. **Provisioning** (`TenantProvisioningOrchestrator`) : création tenant,
    installation des rôles/permissions de la solution
    (`SolutionPermissionInstaller`), seeds métier (`SeedDefaultSteps`),
    feature flags — le tout idempotent et audité.
-4. **Redirection vers l'espace gérant** de la verticale choisie, avec la
+5. **Redirection vers l'espace gérant** de la verticale choisie, avec la
    checklist de mise en service 🔜 (#8451).
 
 En cas d'échec d'étape : reprise depuis le dernier état durable
 (`SetupInterviewActivationFailureTest`), jamais de tenant à moitié activé
 silencieusement.
+
+### 2.1 Indicateur d'étapes du tunnel (#10206)
+
+Le tunnel a 5 états internes, ramenés à **3 jalons** lisibles affichés sur
+tous les écrans :
+
+| Jalon | États internes | Signification |
+|---|---|---|
+| **Compte** | `form` | e-mail + mot de passe + consentement |
+| **Vérification** | `otp`, `pending` | code à 6 chiffres, puis attente |
+| **Espace prêt** | `tracking`, `success` | provisioning en cours, puis terminé |
+
+Pendant `tracking`, « Espace prêt » reste **en cours** : l'interface ne
+prétend jamais qu'un espace est prêt avant que le provisioning ait abouti.
+
+### 2.2 Contrat d'audience (B2C / B2B)
+
+| Élément | Valeur |
+|---|---|
+| Champ | `audience` (payload d'inscription) |
+| Allowlist | `b2c`, `b2b` |
+| Défaut | `b2c` |
+| Persistance | `companies.metadata.audience` |
+| Règle | **fail-closed** : toute valeur inconnue ou absente → `b2c`, jamais de 422 bloquant |
+| Miroirs | `Company::AUDIENCES` (API) · `front/web/src/modules/vitrine/domain/audience.ts` (web) |
+
+**Préréglages d'outils par segment** (`SetupInterviewPlanner`) — appliqués
+uniquement si l'utilisateur n'a déclaré **aucune** priorité :
+
+| Segment | Outils par défaut |
+|---|---|
+| B2C | `showcase`, `crm` |
+| B2B | `crm`, `accounting`, `payroll` |
+
+Une priorité explicite n'est jamais complétée ni remplacée : le client
+décide, le moteur propose.
+
+> **Note de nommage** — « Teamily » désigne le produit **Leopardo** dans ce
+> dépôt. Le nom n'apparaît dans le code que comme agent QA
+> (`docs/recette/tests-ia-leopardo-hr.md`).
 
 ## 3. F2 — Mise en service gérant (exemple restaurateur)
 

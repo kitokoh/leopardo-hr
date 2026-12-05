@@ -68,10 +68,29 @@ export function hasKnownVertical(user?: StoredAuthUser | null): boolean {
  * secteur est EXCLU quand il est déjà connu (verticale provisionnée). Le
  * parcours sans verticale connue est strictement inchangé.
  */
-function visibleQuestionsFor(source: InterviewAnswers, sectorKnown: boolean): QuestionDef[] {
-  return QUESTIONS.filter((q) => (q.visible ? q.visible(source) : true)).filter(
-    (q) => q.key !== 'sector' || !sectorKnown,
-  );
+function visibleQuestionsFor(
+  source: InterviewAnswers,
+  sectorKnown: boolean,
+  audience: 'b2c' | 'b2b' | null = null,
+): QuestionDef[] {
+  return QUESTIONS.filter((q) => (q.visible ? q.visible(source) : true))
+    .filter((q) => q.key !== 'sector' || !sectorKnown)
+    // #10205 — audience B2C : pas de questions d'ÉQUIPE (un vendeur aux
+    // particuliers n'a pas d'équipe à planifier). B2B les conserve. Sans
+    // audience connue, le parcours est strictement inchangé (fail-closed).
+    .filter((q) => audience !== 'b2c' || (q.key !== 'team_size' && q.key !== 'scheduled_hours'));
+}
+
+/**
+ * #10205 — audience commerciale (B2C/B2B) déclarée à l'inscription, lue sur
+ * `companies.metadata.audience`. `null` = non déclarée → parcours inchangé.
+ */
+export function knownAudience(user?: StoredAuthUser | null): 'b2c' | 'b2b' | null {
+  const metadata = (user?.company as { metadata?: { audience?: unknown } } | null | undefined)?.metadata;
+  const value = metadata?.audience;
+  if (typeof value !== 'string') return null;
+  const normalized = value.trim().toLowerCase();
+  return normalized === 'b2c' || normalized === 'b2b' ? normalized : null;
 }
 
 // Miroir de l'allowlist serveur (`SetupInterviewPlanner::QUESTIONS`) —
@@ -133,12 +152,16 @@ export function SetupInterview({
   locale,
   onClose,
   sectorKnown = false,
+  audience = null,
 }: {
   locale: AppLocale;
   onClose: (reason: SetupInterviewCloseReason) => void;
   /** #8462 — métier déjà connu (pack vitrine) : la question secteur est
    *  exclue du parcours (`hasKnownVertical`, calculé par l'appelant). */
   sectorKnown?: boolean;
+  /** #10205 — audience commerciale déclarée à l'inscription (`b2c` | `b2b`).
+   *  `null` = non déclarée → parcours inchangé (fail-closed). */
+  audience?: 'b2c' | 'b2b' | null;
 }) {
   const t = useCallback(
     (key: string, fallback = '') => i18nT(locale, `setupInterview.${key}`, fallback),
@@ -154,8 +177,8 @@ export function SetupInterview({
   const closedRef = useRef(false);
 
   const visibleQuestions = useMemo(
-    () => visibleQuestionsFor(answers, sectorKnown),
-    [answers, sectorKnown],
+    () => visibleQuestionsFor(answers, sectorKnown, audience),
+    [answers, sectorKnown, audience],
   );
   const question = recap ? null : visibleQuestions[index] ?? null;
 
@@ -201,7 +224,7 @@ export function SetupInterview({
         if (cancelled) return;
         setAnswers(merged);
         // Reprendre à la première question visible non répondue.
-        const visible = visibleQuestionsFor(merged, sectorKnown);
+        const visible = visibleQuestionsFor(merged, sectorKnown, audience);
         const firstUnanswered = visible.findIndex((q) => !(q.key in merged));
         setIndex(firstUnanswered === -1 ? Math.max(visible.length - 1, 0) : firstUnanswered);
       } catch {
@@ -213,7 +236,7 @@ export function SetupInterview({
     return () => {
       cancelled = true;
     };
-  }, [onClose, sectorKnown]);
+  }, [onClose, sectorKnown, audience]);
 
   const persistDraft = useCallback(async (partial: InterviewAnswers) => {
     try {

@@ -2,8 +2,22 @@ import 'dart:ui';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:leopardo_core/core/theme/app_colors.dart';
+import 'package:leopardo_core/core/theme/app_spacing.dart';
 import 'package:leopardo_core/core/theme/app_typography.dart';
 
+/// Tuile « verre » du design system mobile.
+///
+/// ## Ce que ce widget garantit (#10208)
+///
+/// - **Une cible tactile de 48 dp minimum.** La représentation visuelle peut
+///   être plus courte (titre seul, sans sous-titre) : la tuile garde une
+///   hauteur de frappe de [AppTouchTarget.min].
+/// - **Un retour visuel.** L'ancienne implémentation utilisait un
+///   `GestureDetector`, donc aucun ripple, aucun état de focus clavier, aucun
+///   retour au toucher. Le `InkWell` posé sur un `Ink` rend les trois.
+/// - **Une annonce lecteur d'écran.** `Semantics(button: true)` avec le titre
+///   et le sous-titre comme libellé ; une tuile non cliquable est annoncée
+///   comme du contenu, pas comme un bouton.
 class GlassTile extends StatelessWidget {
   final String title;
   final String? subtitle;
@@ -25,10 +39,9 @@ class GlassTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Determine background color based on theme
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    // Stitch design uses a translucent background with a very subtle border
+    // Stitch design : fond translucide, bordure très discrète.
     final bgColor = isDark
         ? AppColors.mobileDarkGlass.withValues(alpha: 0.4)
         : Colors.white.withValues(alpha: 0.7);
@@ -38,65 +51,91 @@ class GlassTile extends StatelessWidget {
     final shadowColor = isDark
         ? Colors.black.withValues(alpha: 0.2)
         : Colors.black.withValues(alpha: 0.05);
-    final defaultIconColor =
-        iconColor ?? AppColors.rh; // Emerald (brand) by default
+    final defaultIconColor = iconColor ?? AppColors.rh;
 
-    return GestureDetector(
-      onTap: onTap,
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(16.0),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-          child: Container(
-            padding: const EdgeInsets.all(16.0),
+    final radius = BorderRadius.circular(AppRadius.lg);
+
+    final content = Padding(
+      padding: AppSpacing.card,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Container(
+            padding: const EdgeInsets.all(AppSpacing.sm),
             decoration: BoxDecoration(
-              color: bgColor,
-              borderRadius: BorderRadius.circular(16.0),
-              border: Border.all(color: borderColor, width: 1.0),
-              boxShadow: [
-                BoxShadow(
-                  color: shadowColor,
-                  blurRadius: 16.0,
-                  offset: const Offset(0, 4),
-                ),
-              ],
+              color: defaultIconColor.withValues(alpha: 0.15),
+              borderRadius: BorderRadius.circular(AppRadius.md),
             ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(8.0),
-                  decoration: BoxDecoration(
-                    color: defaultIconColor.withValues(alpha: 0.15),
-                    borderRadius: BorderRadius.circular(12.0),
-                  ),
-                  child: Icon(icon, color: defaultIconColor, size: 24),
-                ),
-                const SizedBox(height: 12),
-                Text(
-                  title,
-                  style: AppTypography.title.copyWith(
-                    fontWeight: FontWeight.w600,
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                if (subtitle != null) ...[
-                  const SizedBox(height: 4),
-                  Text(
-                    subtitle!,
-                    style: AppTypography.bodySmall.copyWith(
-                      color: isDark ? Colors.white70 : Colors.black54,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ],
-              ],
-            ),
+            child: Icon(icon, color: defaultIconColor, size: 24),
           ),
+          const SizedBox(height: AppSpacing.md),
+          Text(
+            title,
+            style: AppTypography.title.copyWith(fontWeight: FontWeight.w600),
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+          ),
+          if (subtitle != null) ...[
+            const SizedBox(height: AppSpacing.xs),
+            Text(
+              subtitle!,
+              style: AppTypography.bodySmall.copyWith(
+                color: isDark ? Colors.white70 : Colors.black54,
+              ),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ],
+        ],
+      ),
+    );
+
+    // Le `Material` transparent porte l'encre du `InkWell` ; le `Ink` porte la
+    // décoration pour que le ripple se peigne PAR-DESSUS le fond de la tuile
+    // (un `Container` opaque l'aurait masqué).
+    final surface = Material(
+      color: Colors.transparent,
+      child: Ink(
+        decoration: BoxDecoration(
+          color: bgColor,
+          borderRadius: radius,
+          border: Border.all(color: borderColor, width: 1),
+          boxShadow: [
+            BoxShadow(
+              color: shadowColor,
+              blurRadius: 16,
+              offset: const Offset(0, 4),
+            ),
+          ],
         ),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: radius,
+          child: content,
+        ),
+      ),
+    );
+
+    final tile = ClipRRect(
+      borderRadius: radius,
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+        child: surface,
+      ),
+    );
+
+    final label = subtitle == null ? title : '$title. $subtitle';
+
+    return Semantics(
+      container: true,
+      button: onTap != null,
+      enabled: onTap != null,
+      label: label,
+      excludeSemantics: true,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: AppTouchTarget.min),
+        child: tile,
       ),
     );
   }
