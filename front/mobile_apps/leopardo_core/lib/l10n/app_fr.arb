@@ -8064,5 +8064,14 @@
   "connectorsStatusActive": "Actif",
   "connectorsStatusDraft": "Brouillon",
   "connectorsStatusError": "En erreur",
-  "connectorsStatusRevoked": "Révoqué"
+  "connectorsStatusRevoked": "Révoqué",
+  "stockMobileScan": "Scanner un code-barres",
+  "stockMobileScanHint": "Placez le code-barres dans le cadre.",
+  "stockMobileCreateProduct": "Créer un article",
+  "stockMobileNewProductName": "Nom de l'article",
+  "stockMobileCreate": "Créer",
+  "stockMobileBarcode": "Code-barres",
+  "stockMobileNoProducts": "Aucun article au catalogue",
+  "stockMobileUnitCostHint": "Prix d'achat unitaire (ex. 45,00)",
+  "stockMobileLabel": "Étiquette de l'article"
 }

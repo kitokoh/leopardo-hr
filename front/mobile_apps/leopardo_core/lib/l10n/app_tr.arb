@@ -8063,5 +8063,14 @@
   "connectorsStatusActive": "Etkin",
   "connectorsStatusDraft": "Taslak",
   "connectorsStatusError": "Hata",
-  "connectorsStatusRevoked": "İptal edildi"
+  "connectorsStatusRevoked": "İptal edildi",
+  "stockMobileScan": "Barkod tara",
+  "stockMobileScanHint": "Barkodu çerçevenin içine getirin.",
+  "stockMobileCreateProduct": "Ürün oluştur",
+  "stockMobileNewProductName": "Ürün adı",
+  "stockMobileCreate": "Oluştur",
+  "stockMobileBarcode": "Barkod",
+  "stockMobileNoProducts": "Katalogda ürün yok",
+  "stockMobileUnitCostHint": "Birim alış fiyatı (örn. 45.00)",
+  "stockMobileLabel": "Ürün etiketi"
 }

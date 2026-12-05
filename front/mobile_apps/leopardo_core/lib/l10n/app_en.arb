@@ -8063,5 +8063,14 @@
   "connectorsStatusActive": "Active",
   "connectorsStatusDraft": "Draft",
   "connectorsStatusError": "Error",
-  "connectorsStatusRevoked": "Revoked"
+  "connectorsStatusRevoked": "Revoked",
+  "stockMobileScan": "Scan a barcode",
+  "stockMobileScanHint": "Place the barcode inside the frame.",
+  "stockMobileCreateProduct": "Create an item",
+  "stockMobileNewProductName": "Item name",
+  "stockMobileCreate": "Create",
+  "stockMobileBarcode": "Barcode",
+  "stockMobileNoProducts": "No item in the catalog",
+  "stockMobileUnitCostHint": "Unit purchase price (e.g. 45.00)",
+  "stockMobileLabel": "Item label"
 }

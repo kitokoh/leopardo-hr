@@ -52,6 +52,37 @@ abstract class StockDataSource {
 
   Future<List<StockAlert>> alerts({int? locationId, int perPage});
 
+  /// Catalogue des produits du tenant (source du selecteur de reception).
+  ///
+  /// Contrairement a [levels], cette liste contient les produits qui n'ont
+  /// **aucun niveau de stock** dans l'emplacement courant : c'est ce qui
+  /// permet de receptionner un article pour la premiere fois.
+  ///
+  /// La verticale restaurant n'a pas de catalogue produit equivalent :
+  /// l'implementation y retourne une liste vide (le selecteur retombe alors
+  /// sur les niveaux, comportement anterieur).
+  Future<List<StockProduct>> products({
+    String? query,
+    int perPage,
+  });
+
+  /// Resolution **exacte** d'un produit par code-barres.
+  ///
+  /// Retourne `null` quand aucun produit ne porte ce code. Ne fait JAMAIS de
+  /// recherche partielle : un scan doit designer un article et un seul.
+  Future<StockProduct?> productByBarcode(String barcode);
+
+  /// Cree un produit a la volee depuis la feuille de reception.
+  ///
+  /// Retourne `null` si la verticale ne permet pas la creation (restaurant).
+  Future<StockProduct?> createProduct({
+    required String name,
+    String? sku,
+    String? barcode,
+    int? costMinor,
+    String? unit,
+  });
+
   Future<StockMovement> recordMovement({
     required int locationId,
     required int productId,
@@ -151,6 +182,133 @@ class StockRepository implements StockDataSource {
         .whereType<Map>()
         .map((raw) => StockAlert.fromJson(raw.cast<String, dynamic>()))
         .toList();
+  }
+
+  /// Catalogue produit du tenant.
+  ///
+  /// Retail uniquement : la verticale restaurant n'expose pas de catalogue
+  /// produit comparable, on retourne une liste vide plutot que d'inventer un
+  /// chemin qui n'existe pas.
+  @override
+  Future<List<StockProduct>> products({String? query, int perPage = 100}) async {
+    if (vertical != StockVertical.retail) {
+      return const [];
+    }
+
+    final response = await apiClient.requestWithRetry(
+      '/retail/products',
+      queryParameters: {
+        if (query != null && query.trim().isNotEmpty) 'q': query.trim(),
+        'per_page': perPage,
+      },
+      maxRetriesOverride: 0,
+      timeoutOverride: _readTimeout,
+    );
+
+    return extractDataList(response.data)
+        .whereType<Map>()
+        .map((raw) => StockProduct.fromJson(raw.cast<String, dynamic>()))
+        .toList();
+  }
+
+  /// Resolution exacte par code-barres (`GET /retail/products/by-barcode`).
+  ///
+  /// Un 404 est un resultat normal (code inconnu), pas une erreur : on
+  /// retourne `null` pour que l'ecran propose la creation a la volee.
+  @override
+  Future<StockProduct?> productByBarcode(String barcode) async {
+    if (vertical != StockVertical.retail) {
+      return null;
+    }
+
+    final code = barcode.trim();
+    if (code.isEmpty) {
+      return null;
+    }
+
+    try {
+      final response = await apiClient.requestWithRetry(
+        '/retail/products/by-barcode/${Uri.encodeComponent(code)}',
+        maxRetriesOverride: 0,
+        timeoutOverride: _readTimeout,
+      );
+
+      final envelope = extractDataMap(response.data);
+      if (envelope.isEmpty) {
+        return null;
+      }
+
+      return StockProduct.fromJson(envelope);
+    } on ApiException catch (error) {
+      if (error.statusCode == 404) {
+        return null;
+      }
+      rethrow;
+    }
+  }
+
+  /// Creation d'un produit a la volee (reception d'un article inconnu).
+  ///
+  /// Le prix de vente est obligatoire cote serveur : on envoie 0 et le
+  /// gestionnaire le renseignera dans la fiche produit. Le cout, lui, vient
+  /// de la reception et alimente directement le cout moyen pondere.
+  @override
+  Future<StockProduct?> createProduct({
+    required String name,
+    String? sku,
+    String? barcode,
+    int? costMinor,
+    String? unit,
+  }) async {
+    if (vertical != StockVertical.retail) {
+      return null;
+    }
+
+    final trimmedName = name.trim();
+    if (trimmedName.isEmpty) {
+      return null;
+    }
+
+    final response = await apiClient.requestWithRetry(
+      '/retail/products',
+      method: 'POST',
+      data: {
+        'name': trimmedName,
+        'sku': (sku != null && sku.trim().isNotEmpty)
+            ? sku.trim()
+            : _generatedSku(trimmedName),
+        if (barcode != null && barcode.trim().isNotEmpty)
+          'barcode': barcode.trim(),
+        'price_minor': 0,
+        if (costMinor != null) 'cost_minor': costMinor,
+        if (unit != null && unit.trim().isNotEmpty) 'unit': unit.trim(),
+      },
+      maxRetriesOverride: 0,
+      timeoutOverride: _actionTimeout,
+    );
+
+    final envelope = extractDataMap(response.data);
+    if (envelope.isEmpty) {
+      return null;
+    }
+
+    return StockProduct.fromJson(envelope);
+  }
+
+  /// SKU de repli quand la creation a la volee n'en fournit pas.
+  ///
+  /// Le serveur exige un SKU unique par tenant : on derive un prefixe du nom
+  /// et on ajoute l'horodatage pour eviter la collision entre deux articles
+  /// crees dans la meme minute.
+  static String _generatedSku(String name) {
+    final slug = name
+        .toLowerCase()
+        .replaceAll(RegExp(r'[^a-z0-9]+'), '-')
+        .replaceAll(RegExp(r'^-+|-+$'), '');
+    final prefix = slug.isEmpty ? 'article' : slug;
+    final stamp = DateTime.now().millisecondsSinceEpoch;
+
+    return '${prefix.substring(0, prefix.length > 24 ? 24 : prefix.length)}-$stamp';
   }
 
   /// Enregistre un mouvement de stock.

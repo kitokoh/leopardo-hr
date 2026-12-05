@@ -12,6 +12,7 @@ use App\Modules\Retail\Domain\Models\RetailInventoryMovement;
 use App\Modules\Retail\Domain\Models\RetailLocation;
 use App\Modules\Retail\Domain\Models\RetailProduct;
 use App\Modules\Retail\Domain\Models\RetailStockLevel;
+use App\Modules\Retail\Domain\Models\RetailStockOversell;
 use App\Modules\Retail\Interfaces\Api\V1\Requests\StoreRetailStockMovementRequest;
 use App\Modules\Retail\Interfaces\Api\V1\Requests\StoreRetailStockTransferRequest;
 use Illuminate\Http\JsonResponse;
@@ -227,6 +228,64 @@ class RetailStockController extends Controller
                 'current_page' => $levels->currentPage(),
                 'last_page' => $levels->lastPage(),
                 'total' => $levels->total(),
+            ],
+        ]);
+    }
+
+    /**
+     * Surventes constatees (#10165).
+     *
+     * Rend visible ce qui etait auparavant noye dans le journal : chaque
+     * confirmation de commande en ligne dont la quantite depassait le stock
+     * laisse une ligne ici, avec le manque comble par l'ajustement
+     * automatique. Filtre `status=open` pour ne voir que le non-traite.
+     */
+    public function oversells(Request $request): JsonResponse
+    {
+        /** @var Employee $actor */
+        $actor = $request->user();
+        $this->authorize('viewAny', RetailStockLevel::class);
+
+        $query = RetailStockOversell::query()
+            ->where('company_id', $actor->company_id);
+
+        if ($request->filled('status')) {
+            $query->where('status', (string) $request->input('status'));
+        }
+
+        if ($request->filled('product_id')) {
+            $query->where('product_id', $request->integer('product_id'));
+        }
+
+        if ($request->filled('location_id')) {
+            $query->where('location_id', $request->integer('location_id'));
+        }
+
+        $oversells = $query
+            ->orderByDesc('created_at')
+            ->paginate(max(1, min(100, $request->integer('per_page', 15))));
+
+        return response()->json([
+            'data' => collect($oversells->items())
+                ->map(fn (RetailStockOversell $o): array => [
+                    'id' => $o->id,
+                    'order_id' => $o->order_id,
+                    'order_reference' => $o->order_reference,
+                    'location_id' => $o->location_id,
+                    'product_id' => $o->product_id,
+                    'product_name' => $o->product_name,
+                    'requested_quantity' => (float) $o->requested_quantity,
+                    'available_quantity' => (float) $o->available_quantity,
+                    'shortfall' => (float) $o->shortfall,
+                    'status' => $o->status,
+                    'note' => $o->note,
+                    'resolved_at' => $o->resolved_at?->toIso8601String(),
+                    'created_at' => $o->created_at?->toIso8601String(),
+                ]),
+            'meta' => [
+                'current_page' => $oversells->currentPage(),
+                'last_page' => $oversells->lastPage(),
+                'total' => $oversells->total(),
             ],
         ]);
     }

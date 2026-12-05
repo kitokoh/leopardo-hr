@@ -86,6 +86,54 @@ class StockLevel {
   }
 }
 
+/// Produit du **catalogue** (et non un niveau de stock).
+///
+/// Distinct de [StockLevel] a dessein : un niveau n'existe que pour un couple
+/// (emplacement, produit) deja stocke, alors qu'une reception doit pouvoir
+/// porter sur un produit **jamais encore entre** dans cet emplacement. Le
+/// selecteur de reception s'alimente donc du catalogue, pas des niveaux
+/// (defaut corrige : un produit neuf etait impossible a receptionner).
+///
+/// Shape serveur (`RetailProductController::payload`) :
+/// `{id, name, sku, barcode, price_minor, cost_minor, unit, status}`.
+class StockProduct {
+  const StockProduct({
+    required this.id,
+    required this.name,
+    this.sku,
+    this.barcode,
+    this.priceMinor = 0,
+    this.costMinor,
+    this.unit,
+    this.status,
+  });
+
+  final int id;
+  final String name;
+  final String? sku;
+  final String? barcode;
+  final int priceMinor;
+  final int? costMinor;
+  final String? unit;
+  final String? status;
+
+  /// Un produit est scannable s'il porte un code-barres.
+  bool get isScannable => barcode != null && barcode!.isNotEmpty;
+
+  factory StockProduct.fromJson(Map<String, dynamic> json) {
+    return StockProduct(
+      id: _asInt(json['id']) ?? 0,
+      name: (json['name'] as String?) ?? '',
+      sku: json['sku'] as String?,
+      barcode: json['barcode'] as String?,
+      priceMinor: _asInt(json['price_minor']) ?? 0,
+      costMinor: _asInt(json['cost_minor']),
+      unit: json['unit'] as String?,
+      status: json['status'] as String?,
+    );
+  }
+}
+
 /// Motif d'un mouvement de stock, normalise entre les deux verticales.
 ///
 /// Retail (`RetailStockReasonCode`) et restaurant (`StockMovementReason`)

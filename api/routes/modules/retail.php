@@ -18,14 +18,19 @@
  */
 
 use App\Modules\Retail\Interfaces\Api\V1\Controllers\RetailCategoryController;
+use App\Modules\Retail\Interfaces\Api\V1\Controllers\RetailInventoryCountController;
 use App\Modules\Retail\Interfaces\Api\V1\Controllers\RetailLocationController;
 use App\Modules\Retail\Interfaces\Api\V1\Controllers\RetailOnlineOrderController;
 use App\Modules\Retail\Interfaces\Api\V1\Controllers\RetailOnlineSettingsController;
 use App\Modules\Retail\Interfaces\Api\V1\Controllers\RetailOrderController;
 use App\Modules\Retail\Interfaces\Api\V1\Controllers\RetailPosSessionController;
 use App\Modules\Retail\Interfaces\Api\V1\Controllers\RetailProductController;
+use App\Modules\Retail\Interfaces\Api\V1\Controllers\RetailPurchaseOrderController;
+use App\Modules\Retail\Interfaces\Api\V1\Controllers\RetailReceivingController;
 use App\Modules\Retail\Interfaces\Api\V1\Controllers\RetailReportController;
 use App\Modules\Retail\Interfaces\Api\V1\Controllers\RetailStockController;
+use App\Modules\Retail\Interfaces\Api\V1\Controllers\RetailSupplierController;
+use App\Modules\Retail\Interfaces\Api\V1\Controllers\RetailUnitController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['throttle:api', 'auth:sanctum', 'token.refresh', 'tenant', 'throttle:api-plan', 'module.retail'])
@@ -71,11 +76,18 @@ Route::middleware(['throttle:api', 'auth:sanctum', 'token.refresh', 'tenant', 't
         Route::get('/stock/movements', [RetailStockController::class, 'movements']);
         Route::get('/stock/alerts', [RetailStockController::class, 'alerts']);
 
+        // #10165 — surventes constatees a la confirmation d'une commande en
+        // ligne : l'ajustement automatique n'est plus anonyme dans le journal.
+        Route::get('/stock/oversells', [RetailStockController::class, 'oversells']);
+
         // #9268 — transfert inter-emplacements : DEUX mouvements atomiques
         // (transfer_out puis transfer_in) lies par le meme reference_id. Un
         // stock source insuffisant annule tout (pas de sortie sans entree).
         Route::post('/stock/transfers', [RetailStockController::class, 'storeTransfer']);
 
+        // #10163 — capacite `retail.pos` : un tenant qui n'a que le stock
+        // n'ouvre pas de caisse. Le groupe porte le gate de capacite.
+        Route::middleware('module.retail.cap:retail.pos')->group(function (): void {
         // POS v1 (#7674) : sessions de caisse (une seule session ouverte par
         // emplacement), commandes de vente, paiements multi-moyens (le
         // passage à completed décrémente le stock via RetailStockService).
@@ -107,6 +119,8 @@ Route::middleware(['throttle:api', 'auth:sanctum', 'token.refresh', 'tenant', 't
         Route::get('/pos/orders/{order}/receipt', [RetailOrderController::class, 'receipt'])->whereNumber('order');
         Route::get('/orders/{order}/invoice', [RetailOrderController::class, 'invoice'])->whereNumber('order');
 
+        }); // fin capacite retail.pos
+
         // Rapports de vente (#9209) : la verticale Retail n'en avait AUCUN.
         // Agregations serveur, bornees par tenant ; `?format=csv` exporte.
         // RBAC `retail.reports` (direction, ou niveau manage sur une boutique).
@@ -115,7 +129,10 @@ Route::middleware(['throttle:api', 'auth:sanctum', 'token.refresh', 'tenant', 't
         Route::get('/reports/sessions', [RetailReportController::class, 'sessions']);
         Route::get('/reports/stock-valuation', [RetailReportController::class, 'stockValuation']);
 
-        // Boutique en ligne Leopardo Marché (#7807) : réglages publics du
+        // #10163 — capacite `retail.online` : boutique en ligne et commandes
+        // web. Un tenant « stock seul » n'y a pas acces.
+        Route::middleware('module.retail.cap:retail.online')->group(function (): void {
+        // Boutique en ligne Leopardo Marche (#7807) : reglages publics du
         // vendeur (create-or-update, RetailOnlineSettingsPolicy).
         Route::get('/online/settings', [RetailOnlineSettingsController::class, 'show']);
         Route::put('/online/settings', [RetailOnlineSettingsController::class, 'update']);
@@ -138,4 +155,45 @@ Route::middleware(['throttle:api', 'auth:sanctum', 'token.refresh', 'tenant', 't
         // principal/rh (RetailOrderPolicy@pay), uniquement si l'intent de
         // paiement est `succeeded` (422 PAYMENT_NOT_REFUNDABLE sinon).
         Route::post('/online/orders/{order}/refund', [RetailOnlineOrderController::class, 'refund'])->whereNumber('order');
+
+        }); // fin capacite retail.online
+
+        // — Chaine d'approvisionnement (#10161) ————————————————————————
+        // Fournisseurs : CRUD tenant-scoped (RetailSupplierPolicy).
+        Route::get('/suppliers', [RetailSupplierController::class, 'index']);
+        Route::post('/suppliers', [RetailSupplierController::class, 'store']);
+        Route::get('/suppliers/{supplier}', [RetailSupplierController::class, 'show'])->whereNumber('supplier');
+        Route::put('/suppliers/{supplier}', [RetailSupplierController::class, 'update'])->whereNumber('supplier');
+        Route::delete('/suppliers/{supplier}', [RetailSupplierController::class, 'destroy'])->whereNumber('supplier');
+
+        // Unites et conditionnements (RetailUnitPolicy).
+        Route::get('/units', [RetailUnitController::class, 'index']);
+        Route::post('/units', [RetailUnitController::class, 'store']);
+        Route::get('/units/{unit}', [RetailUnitController::class, 'show'])->whereNumber('unit');
+        Route::put('/units/{unit}', [RetailUnitController::class, 'update'])->whereNumber('unit');
+        Route::delete('/units/{unit}', [RetailUnitController::class, 'destroy'])->whereNumber('unit');
+
+        // Bons de commande fournisseur (RetailPurchaseOrderPolicy).
+        Route::get('/purchase-orders', [RetailPurchaseOrderController::class, 'index']);
+        Route::post('/purchase-orders', [RetailPurchaseOrderController::class, 'store']);
+        Route::get('/purchase-orders/{purchaseOrder}', [RetailPurchaseOrderController::class, 'show'])->whereNumber('purchaseOrder');
+        Route::put('/purchase-orders/{purchaseOrder}', [RetailPurchaseOrderController::class, 'update'])->whereNumber('purchaseOrder');
+        Route::delete('/purchase-orders/{purchaseOrder}', [RetailPurchaseOrderController::class, 'destroy'])->whereNumber('purchaseOrder');
+        Route::post('/purchase-orders/{purchaseOrder}/send', [RetailPurchaseOrderController::class, 'send'])->whereNumber('purchaseOrder');
+        Route::post('/purchase-orders/{purchaseOrder}/cancel', [RetailPurchaseOrderController::class, 'cancel'])->whereNumber('purchaseOrder');
+
+        // Receptions de marchandises (RetailReceivingPolicy) : N lignes en une
+        // requete, mouvements `purchase` via RetailStockService.
+        Route::get('/receivings', [RetailReceivingController::class, 'index']);
+        Route::post('/receivings', [RetailReceivingController::class, 'store']);
+        Route::get('/receivings/{receiving}', [RetailReceivingController::class, 'show'])->whereNumber('receiving');
+
+        // Inventaires physiques (RetailInventoryCountPolicy) : workflow
+        // draft -> submitted -> approved, ecarts appliques en `adjustment`.
+        Route::get('/inventory-counts', [RetailInventoryCountController::class, 'index']);
+        Route::post('/inventory-counts', [RetailInventoryCountController::class, 'store']);
+        Route::get('/inventory-counts/{inventoryCount}', [RetailInventoryCountController::class, 'show'])->whereNumber('inventoryCount');
+        Route::put('/inventory-counts/{inventoryCount}/items/{item}', [RetailInventoryCountController::class, 'recordItem'])->whereNumber('inventoryCount')->whereNumber('item');
+        Route::post('/inventory-counts/{inventoryCount}/submit', [RetailInventoryCountController::class, 'submit'])->whereNumber('inventoryCount');
+        Route::post('/inventory-counts/{inventoryCount}/approve', [RetailInventoryCountController::class, 'approve'])->whereNumber('inventoryCount');
     });

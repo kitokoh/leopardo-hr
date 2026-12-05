@@ -32,6 +32,7 @@ use App\Core\Solutions\Contracts\VerticalPermissionCatalogue;
 use App\Core\Solutions\Infrastructure\Services\CatalogueVerticalPermissionCatalogue;
 use App\Core\Solutions\Infrastructure\Services\ManifestSolutionPermissionInstaller;
 use App\Core\Tenant\TenantManager;
+use App\Shared\Services\Inventory\StockMovementRegistry;
 use App\Jobs\Services\HmacWebhookSigner;
 use App\Jobs\Services\HttpOutboundWebhookTransport;
 use App\Modules\Billing\Domain\Enums\PlanCode;
@@ -88,6 +89,23 @@ class AppServiceProvider extends ServiceProvider
         // secret ou un passage à un KMS se fait ici, sans toucher aux
         // verticales.
         $this->app->bind(OutboundWebhookSigner::class, HmacWebhookSigner::class);
+
+        // #10166 — registre des verticales qui exposent le contrat d'ECRITURE
+        // de stock. Cinq modules ont chacun leur stock (Retail, Restaurant,
+        // Pharmacy, FarmOs, FuelStation) et s'ignoraient : ce registre les
+        // enumere derriere un vocabulaire commun, sans fusionner leurs tables.
+        //
+        // Les implementations sont resolues paresseusement : un tenant qui
+        // n'exploite qu'une activite ne construit pas les quatre autres.
+        $this->app->singleton(StockMovementRegistry::class, function ($app): StockMovementRegistry {
+            return new StockMovementRegistry($app, [
+                'retail' => \App\Modules\Retail\Infrastructure\Services\RetailStockMovementProvider::class,
+                'restaurant' => \App\Modules\RestaurantManager\Infrastructure\Services\RestaurantStockMovementProvider::class,
+                'pharmacy' => \App\Modules\Pharmacy\Infrastructure\Services\PharmacyStockMovementProvider::class,
+                'farm' => \App\Modules\FarmOs\Infrastructure\Services\FarmStockMovementProvider::class,
+                'fuel' => \App\Modules\FuelStation\Infrastructure\Services\FuelStockMovementProvider::class,
+            ]);
+        });
 
         // BOS-021 (#8210) — transport unique de LIVRAISON des webhooks
         // sortants. Même raison d'être que la primitive ci-dessus : deux
