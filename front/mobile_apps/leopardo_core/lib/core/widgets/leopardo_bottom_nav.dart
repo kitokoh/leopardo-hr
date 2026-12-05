@@ -112,9 +112,9 @@ class _NavBarItem extends StatelessWidget {
     // Best-effort : sur les plateformes sans retour haptique (tests, web) le
     // canal lève une MissingPluginException qu'on ne doit pas propager — la
     // navigation doit continuer même si la vibration échoue.
-    // ignore: empty_catches
     try {
       await HapticFeedback.selectionClick();
+      // ignore: empty_catches
     } catch (_) {}
     onTap();
   }

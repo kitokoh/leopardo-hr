@@ -10,6 +10,7 @@ import 'package:leopardo_core/core/widgets/glass_tile.dart';
 import 'package:leopardo_core/core/widgets/shimmer_loading.dart';
 import 'package:leopardo_core/features/auth/data/auth_repository.dart';
 import 'package:leopardo_core/features/company_branding/providers/tenant_branding_provider.dart';
+import 'package:leopardo_core/l10n/l10n.dart';
 import 'package:leopardo_core/models/employee.dart';
 import 'package:leopardo_core/models/mobile_experience.dart';
 import 'package:leopardo_employee/features/home/screens/home_screen.dart';
@@ -31,6 +32,9 @@ void main() {
       ],
       child: MaterialApp(
         theme: ThemeData.dark(useMaterial3: true),
+        locale: const Locale('fr'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         home: MediaQuery(
           data: MediaQueryData(textScaler: TextScaler.linear(textScale)),
           child: const HomeScreen(),
@@ -103,8 +107,7 @@ void main() {
     expect(find.text('Aucun module ouvert'), findsOneWidget);
   });
 
-  testWidgets('la grille ne déborde pas avec un texte agrandi',
-      (tester) async {
+  testWidgets('la grille ne déborde pas avec un texte agrandi', (tester) async {
     await tester.pumpWidget(
       app(
         _FakeAuthRepository.employee(
