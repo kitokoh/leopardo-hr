@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { CalendarDays, MapPin, Ticket, Users } from 'lucide-react';
 import { resolveApiBaseUrl } from '@/lib/api-client';
 import { SITE_URL } from '@/lib/site-url';
+import { t } from '@/lib/i18n/locale-catalog';
 
 /**
  * Vitrine grand public des événements (`/agenda`) — EVT-06 (#10289).
@@ -49,9 +50,8 @@ type PublicEvent = {
 export const revalidate = 60;
 
 export const metadata: Metadata = {
-  title: 'Agenda — événements à venir',
-  description:
-    'Découvrez les mariages, cérémonies, concerts et autres événements publiés par les organisateurs : programme, lieu, billetterie et invitation.',
+  title: t('fr', 'eventsModule.public.metaTitle'),
+  description: t('fr', 'eventsModule.public.metaDescription'),
   alternates: {
     canonical: `${SITE_URL}/agenda`,
     languages: {
@@ -64,9 +64,8 @@ export const metadata: Metadata = {
   },
   robots: { index: true, follow: true },
   openGraph: {
-    title: 'Agenda — événements à venir',
-    description:
-      'Mariages, cérémonies, concerts : découvrez les événements publiés et réservez vos billets.',
+    title: t('fr', 'eventsModule.public.metaTitle'),
+    description: t('fr', 'eventsModule.public.metaDescriptionShort'),
     type: 'website',
     url: `${SITE_URL}/agenda`,
   },
@@ -88,7 +87,7 @@ async function loadEvents(): Promise<{ events: PublicEvent[]; failed: boolean }>
 }
 
 function formatDate(value: string | null): string {
-  if (!value) return 'Date à confirmer';
+  if (!value) return t('fr', 'eventsModule.public.dateTbc');
   try {
     return new Intl.DateTimeFormat('fr', { dateStyle: 'long', timeStyle: 'short' }).format(new Date(value));
   } catch {

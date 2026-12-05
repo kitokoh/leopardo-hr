@@ -21,22 +21,11 @@ import { catalogDirection, t } from '@/lib/i18n/locale-catalog';
  * changer.
  */
 
-const TYPES = [
-  { value: 'wedding', label: 'Mariage' },
-  { value: 'ceremony', label: 'Cérémonie' },
-  { value: 'concert', label: 'Concert' },
-  { value: 'conference', label: 'Conférence' },
-  { value: 'festival', label: 'Festival' },
-  { value: 'corporate', label: 'Événement d’entreprise' },
-  { value: 'sport', label: 'Événement sportif' },
-  { value: 'other', label: 'Autre' },
-] as const;
-
-const MODES = [
-  { value: 'ticket', label: 'Billetterie' },
-  { value: 'rsvp', label: 'Invitation (RSVP)' },
-  { value: 'both', label: 'Billetterie et invitation' },
-] as const;
+// Les libelles viennent du catalogue i18n (`eventsModule.types.*` /
+// `eventsModule.modes.*`) : la garde `check-i18n-diff.js` refuse un libelle
+// utilisateur code en dur, et un organisateur arabophone doit lire sa langue.
+const TYPE_VALUES = ['wedding', 'ceremony', 'concert', 'conference', 'festival', 'corporate', 'sport', 'other'] as const;
+const MODE_VALUES = ['ticket', 'rsvp', 'both'] as const;
 
 export default function NouvelEvenementPage() {
   const locale = getPreferredLocale();
@@ -135,9 +124,9 @@ export default function NouvelEvenementPage() {
               onChange={(event) => onTypeChange(event.target.value)}
               className="rounded-xl border border-slate-200 px-3 py-2 text-sm outline-none focus:border-indigo-400"
             >
-              {TYPES.map((type) => (
-                <option key={type.value} value={type.value}>
-                  {type.label}
+              {TYPE_VALUES.map((value) => (
+                <option key={value} value={value}>
+                  {t(locale, `eventsModule.types.${value}`)}
                 </option>
               ))}
             </select>
@@ -150,9 +139,9 @@ export default function NouvelEvenementPage() {
               onChange={(event) => setForm((current) => ({ ...current, ticketing_mode: event.target.value }))}
               className="rounded-xl border border-slate-200 px-3 py-2 text-sm outline-none focus:border-indigo-400"
             >
-              {MODES.map((mode) => (
-                <option key={mode.value} value={mode.value}>
-                  {mode.label}
+              {MODE_VALUES.map((value) => (
+                <option key={value} value={value}>
+                  {t(locale, `eventsModule.modes.${value}`)}
                 </option>
               ))}
             </select>

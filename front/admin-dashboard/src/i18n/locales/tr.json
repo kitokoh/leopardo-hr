@@ -11881,6 +11881,34 @@
       "title": "Giriş kontrolü",
       "hint": "Bilet kodunu okutun veya girin.",
       "validate": "Bileti doğrula"
+    },
+    "types": {
+      "wedding": "Düğün",
+      "ceremony": "Tören",
+      "concert": "Konser",
+      "conference": "Konferans",
+      "festival": "Festival",
+      "corporate": "Kurumsal etkinlik",
+      "sport": "Spor etkinliği",
+      "other": "Diğer"
+    },
+    "modes": {
+      "ticket": "Biletleme",
+      "rsvp": "Davetiye (RSVP)",
+      "both": "Biletleme ve davetiye"
+    },
+    "guestsImportPlaceholder": "Sophie Martin;sophie@example.com;2\nJulien Bernard",
+    "public": {
+      "metaTitle": "Ajanda — yaklaşan etkinlikler",
+      "metaDescription": "Organizatörlerin yayınladığı düğünleri, törenleri, konserleri ve diğer etkinlikleri keşfedin: program, mekân, biletleme ve davetiye.",
+      "metaDescriptionShort": "Düğünler, törenler, konserler: yayınlanan etkinlikleri keşfedin ve biletlerinizi ayırtın.",
+      "notFoundTitle": "Etkinlik bulunamadı — Ajanda",
+      "dateTbc": "Tarih teyit edilecek",
+      "unlimited": "Sınırsız müsaitlik",
+      "chooseCategory": "Bir bilet kategorisi seçin.",
+      "nameRequired": "Lütfen adınızı girin.",
+      "orderFailed": "Sipariş kaydedilemedi.",
+      "networkError": "Ağ kullanılamıyor. Lütfen tekrar deneyin."
     }
   }
 }

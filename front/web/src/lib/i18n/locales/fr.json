@@ -10065,6 +10065,34 @@
       "title": "Contrôle d'entrée",
       "hint": "Scannez ou saisissez le code du billet.",
       "validate": "Valider le billet"
+    },
+    "types": {
+      "wedding": "Mariage",
+      "ceremony": "Cérémonie",
+      "concert": "Concert",
+      "conference": "Conférence",
+      "festival": "Festival",
+      "corporate": "Événement d’entreprise",
+      "sport": "Événement sportif",
+      "other": "Autre"
+    },
+    "modes": {
+      "ticket": "Billetterie",
+      "rsvp": "Invitation (RSVP)",
+      "both": "Billetterie et invitation"
+    },
+    "guestsImportPlaceholder": "Sophie Martin;sophie@example.com;2\nJulien Bernard",
+    "public": {
+      "metaTitle": "Agenda — événements à venir",
+      "metaDescription": "Découvrez les mariages, cérémonies, concerts et autres événements publiés par les organisateurs : programme, lieu, billetterie et invitation.",
+      "metaDescriptionShort": "Mariages, cérémonies, concerts : découvrez les événements publiés et réservez vos billets.",
+      "notFoundTitle": "Événement introuvable — Agenda",
+      "dateTbc": "Date à confirmer",
+      "unlimited": "Disponibilité non limitée",
+      "chooseCategory": "Choisissez une catégorie de billet.",
+      "nameRequired": "Indiquez votre nom.",
+      "orderFailed": "La commande n’a pas pu être enregistrée.",
+      "networkError": "Réseau indisponible. Merci de réessayer."
     }
   }
 }

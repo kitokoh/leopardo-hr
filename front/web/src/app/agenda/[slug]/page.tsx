@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { CalendarDays, MapPin, Phone, Ticket, Users } from 'lucide-react';
 import { resolveApiBaseUrl } from '@/lib/api-client';
 import { SITE_URL } from '@/lib/site-url';
+import { t } from '@/lib/i18n/locale-catalog';
 import { PublicEventBooking } from './PublicEventBooking';
 
 /**
@@ -90,7 +91,7 @@ export async function generateMetadata({
 
   if (!event) {
     return {
-      title: 'Événement introuvable — Agenda',
+      title: t('fr', 'eventsModule.public.notFoundTitle'),
       robots: { index: false, follow: false },
     };
   }
@@ -115,7 +116,7 @@ export async function generateMetadata({
 }
 
 function formatDate(value: string | null): string {
-  if (!value) return 'Date à confirmer';
+  if (!value) return t('fr', 'eventsModule.public.dateTbc');
   try {
     return new Intl.DateTimeFormat('fr', { dateStyle: 'full', timeStyle: 'short' }).format(new Date(value));
   } catch {
@@ -274,7 +275,7 @@ export default async function PublicEventPage({
                       <p className="text-xs text-slate-500 dark:text-slate-400">{type.description}</p>
                     )}
                     <p className="mt-0.5 text-[11px] text-slate-400">
-                      {type.remaining !== null ? `${type.remaining} disponible(s)` : 'Disponibilité non limitée'}
+                      {type.remaining !== null ? `${type.remaining} disponible(s)` : t('fr', 'eventsModule.public.unlimited')}
                       {type.max_per_order > 1 ? ` · ${type.max_per_order} max par commande` : ''}
                     </p>
                   </div>

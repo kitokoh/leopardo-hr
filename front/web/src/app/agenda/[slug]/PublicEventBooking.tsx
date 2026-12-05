@@ -3,6 +3,7 @@
 import { useCallback, useMemo, useState } from 'react';
 import { CheckCircle2, Loader2, Ticket } from 'lucide-react';
 import { resolveApiBaseUrl } from '@/lib/api-client';
+import { t } from '@/lib/i18n/locale-catalog';
 
 /**
  * Formulaire de commande publique (`/agenda/{slug}`) — EVT-06 (#10289).
@@ -56,11 +57,11 @@ export function PublicEventBooking({
 
   const submit = useCallback(async () => {
     if (selected === null) {
-      setError('Choisissez une catégorie de billet.');
+      setError(t('fr', 'eventsModule.public.chooseCategory'));
       return;
     }
     if (buyerName.trim() === '') {
-      setError('Indiquez votre nom.');
+      setError(t('fr', 'eventsModule.public.nameRequired'));
       return;
     }
 
@@ -83,14 +84,14 @@ export function PublicEventBooking({
       const payload = (await response.json()) as { data?: OrderResult; message?: string };
 
       if (!response.ok || !payload.data) {
-        setError(payload.message ?? 'La commande n’a pas pu être enregistrée.');
+        setError(payload.message ?? t('fr', 'eventsModule.public.orderFailed'));
         setSubmitting(false);
         return;
       }
 
       setResult(payload.data);
     } catch {
-      setError('Réseau indisponible. Merci de réessayer.');
+      setError(t('fr', 'eventsModule.public.networkError'));
     } finally {
       setSubmitting(false);
     }

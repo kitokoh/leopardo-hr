@@ -816,7 +816,7 @@ function GuestsPanel({
             rows={4}
             value={raw}
             onChange={(e) => setRaw(e.target.value)}
-            placeholder={'Sophie Martin;sophie@example.com;2\nJulien Bernard'}
+            placeholder={t(locale, 'eventsModule.guestsImportPlaceholder')}
             className="mt-2 w-full rounded-xl border border-slate-200 px-3 py-2 font-mono text-xs"
           />
           <button
