@@ -110,6 +110,57 @@ export interface SurfaceIdentity {
 }
 
 /**
+ * Jeu d'icônes d'installation d'une vitrine.
+ *
+ * ## Pourquoi ce type existe
+ *
+ * `iconPath` ne suffit pas à installer une surface. Un manifeste PWA et un
+ * `apple-touch-icon` exigent du **PNG** : Android et iOS ignorent le SVG pour
+ * l'icône d'écran d'accueil. Tant que ces PNG étaient écrits en dur
+ * (`/icon-192.png`, `/apple-touch-icon.png`), chaque vitrine installée portait
+ * l'icône du produit RH — le dernier résidu du modèle « un seul site avec des
+ * routes ».
+ *
+ * Les cinq fichiers sont **dérivés du dossier de `iconPath`** : une verticale
+ * ne peut pas déclarer une icône SVG et installer une autre image. Le dossier
+ * `public/surfaces/<vertical>/` est la seule source.
+ */
+export interface SurfaceIconAssets {
+  /** Icône vectorielle (onglet, `rel=icon`). */
+  readonly svg: string;
+  /** PNG 192×192 du manifeste PWA. */
+  readonly png192: string;
+  /** PNG 512×512 du manifeste PWA. */
+  readonly png512: string;
+  /** PNG 192×192 maskable (zone de sécurité de 12 %). */
+  readonly maskable192: string;
+  /** PNG 512×512 maskable. */
+  readonly maskable512: string;
+  /** PNG 180×180 exigé par iOS pour `apple-touch-icon`. */
+  readonly appleTouch: string;
+}
+
+/**
+ * Dérive les icônes d'installation d'une vitrine depuis son `iconPath`.
+ *
+ * Aucune valeur n'est saisie : le dossier de l'icône SVG est la seule entrée.
+ * Une verticale qui change d'icône change les cinq fichiers d'un coup, et une
+ * verticale qui n'a pas ses PNG échoue au test de présence — elle ne retombe
+ * jamais silencieusement sur l'icône d'une autre partie du produit.
+ */
+export function surfaceIconAssets(identity: SurfaceIdentity): SurfaceIconAssets {
+  const dir = identity.iconPath.replace(/\/[^/]+$/, '');
+  return {
+    svg: identity.iconPath,
+    png192: `${dir}/icon-192.png`,
+    png512: `${dir}/icon-512.png`,
+    maskable192: `${dir}/icon-maskable-192.png`,
+    maskable512: `${dir}/icon-maskable-512.png`,
+    appleTouch: `${dir}/apple-touch-icon.png`,
+  };
+}
+
+/**
  * Construit une palette dont les couleurs de texte sont **calculées**.
  *
  * L'appelant ne fournit que les couleurs de fond ; `onPrimary` et `onSurface`

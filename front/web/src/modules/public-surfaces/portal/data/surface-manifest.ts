@@ -1,6 +1,11 @@
 import { getLocaleDirection, normalizeLocale, type AppLocale } from '@/lib/i18n';
 import { getVerticalCopy } from '../../copy/surfaces-copy';
-import { resolveVerticalByHost, type SurfaceIdentity, type SurfaceVertical } from '../../kernel';
+import {
+  resolveVerticalByHost,
+  surfaceIconAssets,
+  type SurfaceIdentity,
+  type SurfaceVertical,
+} from '../../kernel';
 import { surfaceRegistry } from '../../registry';
 
 const ICON_PURPOSE_ANY = 'any';
@@ -34,6 +39,12 @@ export function buildSurfaceManifest(
   const locale: AppLocale = normalizeLocale(localeInput ?? '');
   const copy = getVerticalCopy(identity.vertical, locale);
   const startUrl = dedicatedHost ? '/' : identity.basePath;
+  // Icônes d'installation PROPRES à la verticale. Avant, les PNG pointaient
+  // vers `/icon-192.png` et `/icon-512.png` — les icônes du produit RH : une
+  // vitrine installée depuis son domaine dédié affichait donc l'identité d'une
+  // autre partie du produit. Le SVG seul ne suffit pas, Android et iOS
+  // privilégient le PNG à l'installation.
+  const icons = surfaceIconAssets(identity);
 
   return {
     name: copy.displayName,
@@ -50,22 +61,34 @@ export function buildSurfaceManifest(
     categories: [...SURFACE_CATEGORIES[identity.vertical]],
     icons: [
       {
-        src: identity.iconPath,
+        src: icons.svg,
         sizes: 'any',
         type: 'image/svg+xml',
         purpose: ICON_PURPOSE_ANY_MASKABLE,
       },
       {
-        src: '/icon-192.png',
+        src: icons.png192,
         sizes: '192x192',
         type: 'image/png',
-        purpose: ICON_PURPOSE_ANY_MASKABLE,
+        purpose: ICON_PURPOSE_ANY,
       },
       {
-        src: '/icon-512.png',
+        src: icons.png512,
         sizes: '512x512',
         type: 'image/png',
-        purpose: ICON_PURPOSE_ANY_MASKABLE,
+        purpose: ICON_PURPOSE_ANY,
+      },
+      {
+        src: icons.maskable192,
+        sizes: '192x192',
+        type: 'image/png',
+        purpose: ICON_PURPOSE_MASKABLE,
+      },
+      {
+        src: icons.maskable512,
+        sizes: '512x512',
+        type: 'image/png',
+        purpose: ICON_PURPOSE_MASKABLE,
       },
     ],
     prefer_related_applications: false,

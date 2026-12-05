@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { getVerticalCopy } from '../../copy/surfaces-copy';
-import { surfaceUrl, type SurfaceIdentity } from '../../kernel';
+import { surfaceIconAssets, surfaceUrl, type SurfaceIdentity } from '../../kernel';
 
 const OG_LOCALES: Readonly<Record<string, string>> = {
   fr: 'fr_FR',
@@ -77,7 +77,10 @@ export function buildSurfaceLayoutMetadata(
     manifest: `${identity.basePath}/manifest.webmanifest`,
     icons: {
       icon: [{ url: identity.iconPath, type: 'image/svg+xml' }],
-      apple: [{ url: '/apple-touch-icon.png', type: 'image/png' }],
+      // iOS ignore le SVG : sans cette ligne, « Ajouter à l'écran d'accueil »
+      // depuis une vitrine posait l'icône du produit RH. L'icône vient du
+      // dossier de la verticale, jamais de la racine partagée.
+      apple: [{ url: surfaceIconAssets(identity).appleTouch, type: 'image/png' }],
     },
     appleWebApp: {
       capable: true,

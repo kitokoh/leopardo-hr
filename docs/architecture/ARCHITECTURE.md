@@ -128,6 +128,7 @@ For detailed implementation, see [Multi-Tenancy Documentation](MULTITENANCY.md).
 
 For deeper dives, see:
 - [C4 Architecture Diagrams](C4_ARCHITECTURE.md) — context, containers, components
+- [Identités des parties indépendantes](IDENTITES_PARTIES_INDEPENDANTES.md) — état mesuré, partie par partie (web + mobile), et la garde qui l'oppose
 - [Multi-Tenancy Deep Dive](MULTITENANCY.md)
 - [Performance Strategy](PERFORMANCE.md)
 - [Scalability](SCALABILITY.md)
