@@ -42,6 +42,7 @@ use App\Modules\Platform\Providers\PlatformServiceProvider;
 use App\Modules\Production\Providers\ProductionServiceProvider;
 use App\Modules\Recruitment\Providers\RecruitmentServiceProvider;
 use App\Modules\Restaurant\Providers\RestaurantServiceProvider;
+use App\Modules\Salon\Providers\SalonServiceProvider;
 use App\Modules\RestaurantManager\Providers\RestaurantManagerServiceProvider;
 use App\Modules\Retail\Providers\RetailServiceProvider;
 use App\Modules\SearchIntelligence\Providers\SearchIntelligenceServiceProvider;
@@ -95,6 +96,9 @@ return [
     PharmacyServiceProvider::class,
     EduManagerServiceProvider::class,
     HealthManagerServiceProvider::class,
+    // SALON-001 (#10238) — verticale salon de coiffure : enregistre le
+    // manifest `salon` au catalogue des solutions.
+    SalonServiceProvider::class,
     RestaurantManagerServiceProvider::class,
     CatalogServiceProvider::class,
     // BC-14 INTEGRATION (#9846) — onglet « Connecteurs » : catalogue dynamique

@@ -76,8 +76,9 @@ final class ModuleRegistry
      * 1.4.0 : entrée `vtc` (BC-35, VTC-01/#8357) ajoutée.
      * 1.5.0 : entrée `trade` (BC-36, TRADE-001/#8476) ajoutée.
      * 1.6.0 : entrée `production` (BC-42, #10051) ajoutée.
+     * 1.7.0 : entrée `salon` (SALON-001, #10238) ajoutée.
      */
-    public const VERSION = '1.6.0';
+    public const VERSION = '1.7.0';
 
     /**
      * Source déclarative unique. L'ordre de déclaration reproduit l'ordre
@@ -283,6 +284,20 @@ final class ModuleRegistry
             'horizontal_order' => null,
             'known_order' => 9,
             'description' => 'Solution HealthManager (hôpitaux et cliniques privées : patients, rendez-vous, hospitalisations, facturation des soins).',
+        ],
+        'salon' => [
+            'kind' => 'solution',
+            'scope' => 'solution',
+            'default' => false,
+            'since' => '4.35.0',
+            'killable' => true,
+            'platform_flag' => true,
+            'exposed_in_flags' => true,
+            'platform_exposable' => true,
+            'metadata_mirror' => null,
+            'horizontal_order' => null,
+            'known_order' => 10,
+            'description' => 'Solution Salon (salle de coiffure : prestations, équipe, horaires, agenda, fiches clients et espace client).',
         ],
         'travelagency' => [
             'kind' => 'solution',
