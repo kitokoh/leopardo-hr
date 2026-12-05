@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:leopardo_core/core/api/api_client.dart';
 import 'package:leopardo_core/core/api/session_expired_handler.dart';
@@ -36,6 +37,8 @@ class AuthState {
 class AuthNotifier extends StateNotifier<AuthState> {
   static const _startupAuthTimeout = Duration(seconds: 12);
 
+  Timer? _authTimeoutTimer;
+
   final AuthRepository _repository;
   final PushNotificationService _pushNotifications;
   final ApiClient _apiClient;
@@ -48,7 +51,21 @@ class AuthNotifier extends StateNotifier<AuthState> {
   Future<void> checkAuth() async {
     state = state.copyWith(isLoading: true);
     try {
-      final data = await _repository.checkAuth().timeout(_startupAuthTimeout);
+      final completer = Completer<Map<String, dynamic>?>();
+      _authTimeoutTimer?.cancel();
+      _authTimeoutTimer = Timer(_startupAuthTimeout, () {
+        if (!completer.isCompleted) {
+          completer.completeError(TimeoutException('startup auth timeout'));
+        }
+      });
+      _repository.checkAuth().then((data) {
+        _authTimeoutTimer?.cancel();
+        if (!completer.isCompleted) completer.complete(data);
+      }).catchError((Object e) {
+        _authTimeoutTimer?.cancel();
+        if (!completer.isCompleted) completer.completeError(e);
+      });
+      final data = await completer.future;
       // Le notifier peut avoir été disposé pendant l'attente (écran quitté,
       // arbre de widgets démonté) : écrire `state` après coup lèverait
       // « Tried to use a disposed StateNotifier » (#10280).
@@ -62,6 +79,13 @@ class AuthNotifier extends StateNotifier<AuthState> {
       if (!mounted) return;
       state = state.copyWith(isLoading: false);
     }
+  }
+
+  @override
+  void dispose() {
+    _authTimeoutTimer?.cancel();
+    _authTimeoutTimer = null;
+    super.dispose();
   }
 
   Future<bool> login(String email, String password) async {
