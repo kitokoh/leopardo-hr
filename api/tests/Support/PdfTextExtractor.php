@@ -44,7 +44,7 @@ final class PdfTextExtractor
     private static function decompressedStreams(string $binary): array
     {
         $streams = [];
-        if (! preg_match_all('/stream\r?\n(.*?)\r?\nendstream/s', $binary, $matches)) {
+        if (preg_match_all('/stream\r?\n(.*?)\r?\nendstream/s', $binary, $matches) === 0) {
             return $streams;
         }
 
@@ -67,7 +67,7 @@ final class PdfTextExtractor
         $map = [];
 
         foreach ($streams as $stream) {
-            if (! str_contains($stream, 'beginbfchar') && ! str_contains($stream, 'beginbfrange')) {
+            if (str_contains($stream, 'beginbfchar') === false && str_contains($stream, 'beginbfrange') === false) {
                 continue;
             }
 
@@ -238,7 +238,7 @@ final class PdfTextExtractor
                 $complete = true;
                 for ($i = 0, $len = strlen($hex); $i < $len; $i += $width) {
                     $code = substr($hex, $i, $width);
-                    if (! isset($cmap[$code])) {
+                    if (isset($cmap[$code]) === false) {
                         $complete = false;
                         break;
                     }
@@ -293,7 +293,7 @@ final class PdfTextExtractor
         );
         $decoded = preg_replace('/\\\\([()\\\\])/', '$1', (string) $decoded);
 
-        if (! str_contains((string) $decoded, "\0")) {
+        if (str_contains((string) $decoded, "\0") === false) {
             return (string) $decoded;
         }
 
