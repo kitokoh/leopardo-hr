@@ -22,7 +22,7 @@ function brand(overrides: Partial<BrandLine> = {}): BrandLine {
   return {
     key: 'test',
     displayName: 'Test',
-    domain: 'test.leopardo.app',
+    domain: 'restaurants.leopardo.app',
     role: 'specialised',
     audience: 'consumer',
     vertical: 'restaurant',
@@ -43,8 +43,10 @@ describe('gamme de marques grand public', () => {
   it('distribue chaque verticale du registre des vitrines', () => {
     for (const vertical of SURFACE_VERTICALS) {
       const line = brandLineForVertical(vertical);
-      expect(line, `verticale ${vertical} sans marque distribuée`).not.toBeNull();
-      expect(line?.role).toBe('specialised');
+      if (!line) {
+        throw new Error(`verticale ${vertical} sans marque distribuée`);
+      }
+      expect(line.role).toBe('specialised');
     }
   });
 
