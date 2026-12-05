@@ -86,10 +86,29 @@ export const MOBILE_DISTRIBUTION_STATUS: Record<string, MobileChannelState> = {
   // canal — la garde `mobile-distribution-status-guard.yml` le signalait
   // (« canal VERT en CI mais déclaré failed »). On retire donc l'entrée :
   // `manager` est réellement vert, la fiche peut annoncer l'app (#6697).
+  //
+  // Observation du run `47390085035` (2026-12-04T17:43) : `employee`,
+  // `manager`, `hr` et `platform_admin` sont EN ÉCHEC. Ce run est celui de
+  // `main` APRÈS le merge de #10213/#10214, qui a laissé `app_spacing.dart`
+  // hors du dépôt (règle `core` de `.gitignore` non ancrée, #10233) : les
+  // quatre builds Flutter échouent à la compilation, pas à la distribution.
+  // La table les déclarait encore verts sur la base du run `46997172355`
+  // (2026-12-02) — c'est cette déclaration qui est devenue fausse, pas les
+  // canaux, et la garde `mobile-distribution-status-guard.yml` le signale.
+  //
+  // Conséquence assumée : `isDistributionHealthy()` rend `false` pour ces
+  // quatre apps, donc le catalogue les requalifie en `not_distributed` et
+  // n'affiche plus de bouton d'installation vers un build inexistant (règle
+  // d'honnêteté #6697). Ces entrées doivent être RETIRÉES dès que le run de
+  // distribution de `main` repasse au vert après le correctif #10233.
+  employee: 'failed',
+  manager: 'failed',
+  'hr-mobile': 'failed',
+  'platform-admin': 'failed',
 };
 
 /** Référence du run CI qui a produit l'état ci-dessus (traçabilité). */
-export const MOBILE_DISTRIBUTION_STATUS_SOURCE = 'mobile-distribute-main.yml@46997172355';
+export const MOBILE_DISTRIBUTION_STATUS_SOURCE = 'mobile-distribute-main.yml@47390085035';
 
 /**
  * Le canal de distribution de cette application est-il en échec connu ?
