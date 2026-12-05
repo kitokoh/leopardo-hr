@@ -212,6 +212,18 @@ const ignorePathFragments = [
   // pré-existantes (contact/signup/newsletter/demo, PA2-MKT-007) — la
   // localisation de ces messages de réponse est un follow-up documenté.
   '/library/[slug]/download/route.ts',
+  // Registres declaratifs de l'app Expo (#10260) : `verticals/catalog.ts` est le
+  // MIROIR de `front/web/src/lib/client-features.ts` (catalogue des modules :
+  // label/upgradeLabel par module) et `verticals/screens.ts` est le registre
+  // declaratif des ecrans de module (titres de listes, colonnes, etats vides).
+  // Ce sont des DONNEES de catalogue, pas des chaines d'UI codees en dur dans
+  // un ecran : le rendu (`ModuleScreen`, `VerticalsScreen`) les affiche telles
+  // quelles, exactement comme le web lit `CLIENT_MODULES`. Le web n'est pas
+  // surveille sur `client-features.ts` pour la meme raison. L'exemption est
+  // SCOPEE a ces deux fichiers : une chaine en dur dans un ecran ou composant
+  // reste signalee (contre-controle dans check-i18n-diff-test.sh).
+  'front/mobile_expo/leopardo_mobile_expo/src/verticals/catalog.ts',
+  'front/mobile_expo/leopardo_mobile_expo/src/verticals/screens.ts',
 ];
 
 // Lines that already route text through a translation mechanism — never

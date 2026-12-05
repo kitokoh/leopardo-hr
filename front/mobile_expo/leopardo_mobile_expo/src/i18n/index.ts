@@ -308,6 +308,53 @@ export type MobileExpoCopy = {
     completeButton: string;
     noTaskOnOrder: string;
   };
+  farm: {
+    dashboardTitle: string;
+    dashboardSubtitle: string;
+    notConfiguredTitle: string;
+    notConfiguredCreateSite: string;
+    notConfiguredCreateParcel: string;
+    presentHead: string;
+    todayWork: string;
+    late: string;
+    livestockSection: string;
+    noBatchTitle: string;
+    noBatchMessage: string;
+    batchCount: (n: number) => string;
+    careDue: (n: number) => string;
+    speciesUnknown: string;
+    noWorkTodayTitle: string;
+    noWorkTodayMessage: string;
+    lateWorkSection: string;
+    interventionFallback: string;
+    seeLivestock: string;
+    seeWork: string;
+    dashboardNote: string;
+    livestockTitle: string;
+    livestockSubtitle: string;
+    batches: string;
+    careDueLabel: string;
+    batchesSection: string;
+    noBatchRegisteredTitle: string;
+    noBatchRegisteredMessage: string;
+    headBySpecies: string;
+    noHeadDeclared: string;
+    healthDueSection: string;
+    noHealthDue: string;
+    careFallback: string;
+    livestockNote: string;
+    operationsTitle: string;
+    operationsSubtitle: string;
+    parcels: string;
+    today: string;
+    todayInterventions: string;
+    noInterventionTitle: string;
+    noInterventionMessage: string;
+    plannedOn: (date: string) => string;
+    noParcelTitle: string;
+    noParcelMessage: string;
+    operationsNote: string;
+  },
 };
 
 const FR_COPY: MobileExpoCopy = {
@@ -586,6 +633,57 @@ const FR_COPY: MobileExpoCopy = {
     completeButton: 'Terminer',
     noTaskOnOrder: 'Aucune tâche à faire de votre part sur cet ordre.',
   },
+  farm: {
+    dashboardTitle: 'Exploitation agricole',
+    dashboardSubtitle: 'Élevage, travaux et alertes',
+    notConfiguredTitle: 'Exploitation non configurée',
+    notConfiguredCreateSite:
+      'Créez votre exploitation (site), puis vos parcelles et vos lots d’élevage.',
+    notConfiguredCreateParcel: 'Créez votre première parcelle pour planifier vos travaux.',
+    presentHead: 'Têtes présentes',
+    todayWork: 'Travaux du jour',
+    late: 'En retard',
+    livestockSection: 'Élevage',
+    noBatchTitle: 'Aucun lot d’élevage',
+    noBatchMessage: 'Créez un lot pour suivre vos effectifs.',
+    batchCount: (n) => `${n} lot(s)`,
+    careDue: (n) => `${n} soin(s) à faire`,
+    speciesUnknown: 'Espèce non renseignée',
+    noWorkTodayTitle: 'Aucun travail aujourd’hui',
+    noWorkTodayMessage: 'Rien n’est planifié pour cette journée.',
+    lateWorkSection: 'Travaux en retard',
+    interventionFallback: 'Intervention',
+    seeLivestock: 'Voir l’élevage',
+    seeWork: 'Voir les travaux',
+    dashboardNote:
+      'L’effectif présent est tenu par le journal d’événements côté serveur : il n’est jamais saisi à la main ni estimé par l’application.',
+    livestockTitle: 'Élevage',
+    livestockSubtitle: 'Cheptel, effectifs et santé animale',
+    batches: 'Lots',
+    careDueLabel: 'Soins à faire',
+    batchesSection: 'Lots d’élevage',
+    noBatchRegisteredTitle: 'Aucun lot enregistré',
+    noBatchRegisteredMessage: 'Créez un lot pour suivre votre cheptel.',
+    headBySpecies: 'Effectif par espèce',
+    noHeadDeclared: 'Aucun effectif déclaré.',
+    healthDueSection: 'Échéances sanitaires',
+    noHealthDue: 'Aucune échéance sanitaire déclarée.',
+    careFallback: 'Soin',
+    livestockNote:
+      'Farm OS enregistre ce que vous déclarez. Il ne calcule ni durée de gestation, ni dosage, ni délai d’attente, et ne remplace pas un vétérinaire.',
+    operationsTitle: 'Travaux',
+    operationsSubtitle: 'Parcelles et interventions du jour',
+    parcels: 'Parcelles',
+    today: 'Aujourd’hui',
+    todayInterventions: 'Interventions du jour',
+    noInterventionTitle: 'Aucune intervention',
+    noInterventionMessage: 'Rien n’est planifié pour aujourd’hui.',
+    plannedOn: (date) => ` · prévu le ${date}`,
+    noParcelTitle: 'Aucune parcelle',
+    noParcelMessage: 'Créez vos parcelles depuis l’espace web.',
+    operationsNote:
+      'Consultation seule sur mobile. La saisie d’exécution et la clôture des interventions se font depuis l’espace web, où la machine à états du serveur valide chaque transition.',
+  },
 };
 
 const EN_COPY: MobileExpoCopy = {
@@ -862,6 +960,57 @@ const EN_COPY: MobileExpoCopy = {
     requiredTag: ' · required',
     completeButton: 'Complete',
     noTaskOnOrder: 'No task assigned to you on this order.',
+  },
+  farm: {
+    dashboardTitle: 'Farm',
+    dashboardSubtitle: 'Livestock, work and alerts',
+    notConfiguredTitle: 'Farm not configured',
+    notConfiguredCreateSite:
+      'Create your farm (site), then your parcels and livestock batches.',
+    notConfiguredCreateParcel: 'Create your first parcel to plan your work.',
+    presentHead: 'Head present',
+    todayWork: 'Work today',
+    late: 'Overdue',
+    livestockSection: 'Livestock',
+    noBatchTitle: 'No livestock batch',
+    noBatchMessage: 'Create a batch to track your head count.',
+    batchCount: (n) => `${n} batch(es)`,
+    careDue: (n) => `${n} care due`,
+    speciesUnknown: 'Species not specified',
+    noWorkTodayTitle: 'No work today',
+    noWorkTodayMessage: 'Nothing is planned for this day.',
+    lateWorkSection: 'Overdue work',
+    interventionFallback: 'Intervention',
+    seeLivestock: 'View livestock',
+    seeWork: 'View work',
+    dashboardNote:
+      'The present head count is kept by the server-side event log: it is never entered by hand nor estimated by the app.',
+    livestockTitle: 'Livestock',
+    livestockSubtitle: 'Herd, head counts and animal health',
+    batches: 'Batches',
+    careDueLabel: 'Care due',
+    batchesSection: 'Livestock batches',
+    noBatchRegisteredTitle: 'No batch registered',
+    noBatchRegisteredMessage: 'Create a batch to track your herd.',
+    headBySpecies: 'Head count by species',
+    noHeadDeclared: 'No head count declared.',
+    healthDueSection: 'Health due dates',
+    noHealthDue: 'No health due date declared.',
+    careFallback: 'Care',
+    livestockNote:
+      'Farm OS records what you declare. It computes no gestation length, dosage or withdrawal period, and does not replace a veterinarian.',
+    operationsTitle: 'Work',
+    operationsSubtitle: 'Parcels and interventions of the day',
+    parcels: 'Parcels',
+    today: 'Today',
+    todayInterventions: 'Interventions of the day',
+    noInterventionTitle: 'No intervention',
+    noInterventionMessage: 'Nothing is planned for today.',
+    plannedOn: (date) => ` · planned for ${date}`,
+    noParcelTitle: 'No parcel',
+    noParcelMessage: 'Create your parcels from the web workspace.',
+    operationsNote:
+      'Read-only on mobile. Execution entry and intervention closing are done from the web workspace, where the server state machine validates each transition.',
   },
 };
 
@@ -1140,6 +1289,57 @@ const TR_COPY: MobileExpoCopy = {
     completeButton: 'Tamamla',
     noTaskOnOrder: 'Bu emirde size atanmış görev yok.',
   },
+  farm: {
+    dashboardTitle: 'Tarım işletmesi',
+    dashboardSubtitle: 'Hayvancılık, işler ve uyarılar',
+    notConfiguredTitle: 'İşletme yapılandırılmadı',
+    notConfiguredCreateSite:
+      'İşletmenizi (saha) oluşturun, ardından parsellerinizi ve hayvan gruplarınızı ekleyin.',
+    notConfiguredCreateParcel: 'İşlerinizi planlamak için ilk parselinizi oluşturun.',
+    presentHead: 'Mevcut baş sayısı',
+    todayWork: 'Bugünkü işler',
+    late: 'Gecikmiş',
+    livestockSection: 'Hayvancılık',
+    noBatchTitle: 'Hayvan grubu yok',
+    noBatchMessage: 'Baş sayınızı izlemek için bir grup oluşturun.',
+    batchCount: (n) => `${n} grup`,
+    careDue: (n) => `${n} bakım bekliyor`,
+    speciesUnknown: 'Tür belirtilmedi',
+    noWorkTodayTitle: 'Bugün iş yok',
+    noWorkTodayMessage: 'Bu gün için planlanmış bir şey yok.',
+    lateWorkSection: 'Gecikmiş işler',
+    interventionFallback: 'Müdahale',
+    seeLivestock: 'Hayvancılığı gör',
+    seeWork: 'İşleri gör',
+    dashboardNote:
+      'Mevcut baş sayısı sunucu tarafındaki olay günlüğünde tutulur: elle girilmez ve uygulama tarafından tahmin edilmez.',
+    livestockTitle: 'Hayvancılık',
+    livestockSubtitle: 'Sürü, baş sayıları ve hayvan sağlığı',
+    batches: 'Gruplar',
+    careDueLabel: 'Yapılacak bakımlar',
+    batchesSection: 'Hayvan grupları',
+    noBatchRegisteredTitle: 'Kayıtlı grup yok',
+    noBatchRegisteredMessage: 'Sürünüzü izlemek için bir grup oluşturun.',
+    headBySpecies: 'Türe göre baş sayısı',
+    noHeadDeclared: 'Bildirilmiş baş sayısı yok.',
+    healthDueSection: 'Sağlık takvimleri',
+    noHealthDue: 'Bildirilmiş sağlık takvimi yok.',
+    careFallback: 'Bakım',
+    livestockNote:
+      'Farm OS yalnızca bildirdiklerinizi kaydeder. Gebelik süresi, doz veya bekleme süresi hesaplamaz ve veterinerin yerini tutmaz.',
+    operationsTitle: 'İşler',
+    operationsSubtitle: 'Parseller ve günün müdahaleleri',
+    parcels: 'Parseller',
+    today: 'Bugün',
+    todayInterventions: 'Günün müdahaleleri',
+    noInterventionTitle: 'Müdahale yok',
+    noInterventionMessage: 'Bugün için planlanmış bir şey yok.',
+    plannedOn: (date) => ` · ${date} için planlandı`,
+    noParcelTitle: 'Parsel yok',
+    noParcelMessage: 'Parsellerinizi web çalışma alanından oluşturun.',
+    operationsNote:
+      'Mobilde yalnızca görüntüleme. Uygulama girişi ve müdahalelerin kapatılması, sunucu durum makinesinin her geçişi doğruladığı web çalışma alanından yapılır.',
+  },
 };
 
 const AR_COPY: MobileExpoCopy = {
@@ -1413,6 +1613,57 @@ const AR_COPY: MobileExpoCopy = {
     requiredTag: ' · إلزامية',
     completeButton: 'إنهاء',
     noTaskOnOrder: 'لا توجد مهمة مسندة إليك في هذا الأمر.',
+  },
+  farm: {
+    dashboardTitle: 'المزرعة',
+    dashboardSubtitle: 'الثروة الحيوانية والأعمال والتنبيهات',
+    notConfiguredTitle: 'المزرعة غير مهيأة',
+    notConfiguredCreateSite:
+      'أنشئ مزرعتك (الموقع)، ثم قطعك ومجموعاتك الحيوانية.',
+    notConfiguredCreateParcel: 'أنشئ قطعتك الأولى لتخطيط أعمالك.',
+    presentHead: 'عدد الرؤوس الحاضر',
+    todayWork: 'أعمال اليوم',
+    late: 'متأخر',
+    livestockSection: 'الثروة الحيوانية',
+    noBatchTitle: 'لا توجد مجموعة حيوانية',
+    noBatchMessage: 'أنشئ مجموعة لتتبع عدد رؤوسك.',
+    batchCount: (n) => `${n} مجموعة`,
+    careDue: (n) => `${n} رعاية مستحقة`,
+    speciesUnknown: 'النوع غير محدد',
+    noWorkTodayTitle: 'لا يوجد عمل اليوم',
+    noWorkTodayMessage: 'لا شيء مخطط لهذا اليوم.',
+    lateWorkSection: 'أعمال متأخرة',
+    interventionFallback: 'تدخل',
+    seeLivestock: 'عرض الثروة الحيوانية',
+    seeWork: 'عرض الأعمال',
+    dashboardNote:
+      'يُحفظ عدد الرؤوس الحاضر في سجل الأحداث على الخادم: لا يُدخل يدويًا ولا يُقدَّر من التطبيق.',
+    livestockTitle: 'الثروة الحيوانية',
+    livestockSubtitle: 'القطيع وأعداد الرؤوس وصحة الحيوان',
+    batches: 'المجموعات',
+    careDueLabel: 'الرعاية المستحقة',
+    batchesSection: 'المجموعات الحيوانية',
+    noBatchRegisteredTitle: 'لا توجد مجموعة مسجلة',
+    noBatchRegisteredMessage: 'أنشئ مجموعة لتتبع قطيعك.',
+    headBySpecies: 'عدد الرؤوس حسب النوع',
+    noHeadDeclared: 'لا يوجد عدد رؤوس مصرح به.',
+    healthDueSection: 'المواعيد الصحية',
+    noHealthDue: 'لا يوجد موعد صحي مصرح به.',
+    careFallback: 'رعاية',
+    livestockNote:
+      'يسجل Farm OS ما تصرّح به فقط. لا يحسب مدة الحمل ولا الجرعة ولا فترة السحب، ولا يغني عن الطبيب البيطري.',
+    operationsTitle: 'الأعمال',
+    operationsSubtitle: 'القطع وتدخلات اليوم',
+    parcels: 'القطع',
+    today: 'اليوم',
+    todayInterventions: 'تدخلات اليوم',
+    noInterventionTitle: 'لا يوجد تدخل',
+    noInterventionMessage: 'لا شيء مخطط له اليوم.',
+    plannedOn: (date) => ` · مخطط في ${date}`,
+    noParcelTitle: 'لا توجد قطعة',
+    noParcelMessage: 'أنشئ قطعك من مساحة العمل على الويب.',
+    operationsNote:
+      'للعرض فقط على الهاتف. إدخال التنفيذ وإغلاق التدخلات يتم من مساحة العمل على الويب، حيث تتحقق آلة حالات الخادم من كل انتقال.',
   },
 };
 
