@@ -47,6 +47,14 @@ front/web/public/*.png          !filter !diff !merge -text
 front/web/public/og/*.png       !filter !diff !merge -text
 front/web/public/brand/*.png    !filter !diff !merge -text
 front/web/public/screenshots/*.png !filter !diff !merge -text
+front/web/public/surfaces/**/*.png !filter !diff !merge -text
+# #10277 (constat 2026-12-05) : le glob `front/web/public/*.png` ne franchit
+# pas `/`, donc les 5 PNG d'installation de chaque vitrine
+# (`public/surfaces/<vertical>/*.png`, #10272) restaient sous le filtre LFS
+# global `*.png`. Au checkout CI (`lfs: false`), git-lfs les réécrit en
+# pointeurs : `git diff --exit-code` de `validate-and-sync` voyait 40 binaires
+# modifiés et I18N Enterprise rougissait sur main. Même exception que
+# `front/web/public/*.png` (#5698).
 front/web/public/videos/*       !filter !diff !merge -text
 # Mascotte Leo (#7682) : webp vitrine commités en binaires réels — même
 # exception que front/web/public/*.png (Vercel ne résout pas LFS, et le
