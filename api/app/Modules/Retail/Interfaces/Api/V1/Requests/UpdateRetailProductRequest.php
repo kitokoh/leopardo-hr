@@ -57,7 +57,17 @@ class UpdateRetailProductRequest extends FormRequest
                     ->where('company_id', (string) $actor->company_id)
                     ->ignore($productId),
             ],
-            'barcode' => ['nullable', 'string', 'max:64'],
+            // #10160 — meme regle qu'a la creation, en ignorant le produit
+            // edite (sinon un enregistrement sans changement de code-barres
+            // se refuserait lui-meme).
+            'barcode' => [
+                'nullable',
+                'string',
+                'max:64',
+                Rule::unique('retail_products', 'barcode')
+                    ->where('company_id', (string) $actor->company_id)
+                    ->ignore($productId),
+            ],
             'category_id' => [
                 'nullable',
                 'integer',

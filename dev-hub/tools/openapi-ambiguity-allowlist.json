@@ -141,6 +141,34 @@
         "/delivery/deliveries/{delivery}/tracking"
       ],
       "constraint": "routes/{route} uses whereNumber(route); {delivery} uses whereNumber(delivery)."
+    },
+    {
+      "paths": [
+        "/retail/products/by-barcode/{code}",
+        "/retail/products/{product}/publish"
+      ],
+      "constraint": "by-barcode/{code} is a literal segment declared before /products/{product}; {product} uses whereNumber(product), so 'by-barcode' can never be captured as a product id."
+    },
+    {
+      "paths": [
+        "/retail/products/by-barcode/{code}",
+        "/retail/products/{product}/publish-online"
+      ],
+      "constraint": "by-barcode/{code} is a literal segment declared before /products/{product}; {product} uses whereNumber(product), so 'by-barcode' can never be captured as a product id."
+    },
+    {
+      "paths": [
+        "/retail/products/by-barcode/{code}",
+        "/retail/products/{product}/unpublish"
+      ],
+      "constraint": "by-barcode/{code} is a literal segment declared before /products/{product}; {product} uses whereNumber(product), so 'by-barcode' can never be captured as a product id."
+    },
+    {
+      "paths": [
+        "/retail/products/by-barcode/{code}",
+        "/retail/products/{product}/unpublish-online"
+      ],
+      "constraint": "by-barcode/{code} is a literal segment declared before /products/{product}; {product} uses whereNumber(product), so 'by-barcode' can never be captured as a product id."
     }
   ]
 }

@@ -55,7 +55,18 @@ class StoreRetailProductRequest extends FormRequest
                 Rule::unique('retail_products', 'sku')
                     ->where('company_id', (string) $actor->company_id),
             ],
-            'barcode' => ['nullable', 'string', 'max:64'],
+            // #10160 — code-barres UNIQUE par tenant : la resolution exacte
+            // (`GET /retail/products/by-barcode/{code}`) et le scan en caisse
+            // supposent qu'un code designe UN produit. L'index unique partiel
+            // de la migration est la defense en profondeur ; cette regle rend
+            // le refus lisible (422) au lieu d'un 500 sur violation SQL.
+            'barcode' => [
+                'nullable',
+                'string',
+                'max:64',
+                Rule::unique('retail_products', 'barcode')
+                    ->where('company_id', (string) $actor->company_id),
+            ],
             'category_id' => [
                 'nullable',
                 'integer',
