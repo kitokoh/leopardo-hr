@@ -230,15 +230,23 @@ class SetupInterviewPlannerTest extends TestCase
 
     public function test_une_priorite_explicite_prime_sur_le_prereglage_d_audience(): void
     {
+        // #10233 — `marketing` n'est PAS dans l'allowlist `priorities`
+        // (`attendance|payroll|accounting|crm|cameras|showcase`) : le planner
+        // l'ignorait, `$declaredPriorities` restait vide et le préréglage B2B
+        // s'appliquait — le test ne pouvait donc jamais passer. On prend une
+        // priorité réellement déclarable, `cameras`, absente du préréglage B2B
+        // (crm + accounting + payroll) : elle prouve que le préréglage ne
+        // complète pas une priorité explicite.
         $plan = $this->planner->plan([
             'audience' => 'b2b',
-            'priorities' => ['marketing'],
+            'priorities' => ['cameras'],
         ]);
 
-        $this->assertContains('marketing', $plan['tools']);
+        $this->assertContains('cameras', $plan['tools']);
         // Le préréglage ne complète JAMAIS une priorité explicite.
         $this->assertNotContains('payroll', $plan['tools']);
         $this->assertNotContains('accounting', $plan['tools']);
+        $this->assertNotContains('crm', $plan['tools']);
     }
 
     public function test_audience_inconnue_ou_absente_ne_change_rien(): void

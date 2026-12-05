@@ -1,3 +1,21 @@
+## 2026-12-05 — Mobile : retour au vert de `main` (design system, ARB, planner d'entretien) (#10233)
+
+**Surface** : `front/mobile_apps/leopardo_core/lib/core/theme/app_spacing.dart` (nouveau, `AppSpacing`/`AppRadius`/`AppTouchTarget`/`AppMotion`), `.gitignore` (exception sur les `lib/core/` des apps Flutter), catalogues ARB de `leopardo_core` (resynchronises), `SetupInterviewPlanner` (API, prereglage d'audience fail-closed), `mobile-distribution-status.ts` (etat reel des 4 canaux).
+
+**Pourquoi c'est un scenario de test** — trois defauts distincts ont laisse `main` rouge et aucun n'etait couvert : un fichier du design system absent du depot (import introuvable a la compilation), des catalogues ARB desynchronises (le sync CI echoue sur `git diff --exit-code`), et une regression du planner qui activait vitrine + CRM pour un entretien sans audience declaree.
+
+| Scenario | Ce qui serait casse sans lui |
+|---|---|
+| `flutter analyze` et les tests de `leopardo_core` compilent avec `app_spacing.dart` present | un fichier du design system ignore par `.gitignore` casse tous les builds Flutter de `main` |
+| `node shared/i18n/sync/sync-mobile.js` ne produit aucun diff sur les 4 ARB | une cle ajoutee hors de sa place triee fait echouer `validate-and-sync` |
+| un entretien sans audience declaree n'active ni vitrine ni CRM | `normalizeAudience()` ramene l'absence sur `b2c` : le prereglage activait des modules non demandes (invariant fail-closed #7493) |
+| une priorite explicite (`cameras`) n'est jamais completee par le prereglage B2B | le test utilisait `marketing`, hors allowlist : il ne pouvait jamais passer |
+| la table de distribution declare `failed` un canal reellement en echec | le catalogue annoncerait une app non distribuable (regle d'honnetete #6697) |
+
+**Couverture executee** — `dart format --set-exit-if-changed` sur les 4 fichiers signales ; `node shared/i18n/sync/sync-mobile.js` sans diff ; `check-mobile-distribution-status.py` vert (4 canaux verifies) ; `_local_governance_check.py` vert.
+
+**Non couvert** — la suite Flutter complete et la suite Pest ne tournent pas dans le sandbox de redaction (Flutter SDK partiel, PHP 8.4 + PostgreSQL absents) : la mesure est le run CI sur la PR.
+
 ## 2026-12-04 — Restaurant : réservation client, pourboires par collaborateur, briefing du responsable (#10165, #10166, #10167)
 
 **Surface** : `GET|POST /api/v1/public/restaurants/{slug}/reservations[/availability]` (public, sans auth) ; `GET /api/v1/restaurant/tips/summary` ; `GET /api/v1/restaurant/dashboard/briefing`. Migration tenant `2026_12_04_000100_10166` (`restaurant_orders.served_by_employee_id`). `CreateOrderAction` (attribution du serveur), `RestaurantTipReportService`, `RestaurantBriefingService`, `RestaurantPublicReservationController`, `RestaurantTipReportController`, `RestaurantBriefingController`, 3 FormRequest dédiés, `RestaurantReservationPanel` (web public), `RestaurantTipsSection` et `RestaurantDailyBriefing` (web dashboard).

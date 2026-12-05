@@ -613,6 +613,34 @@ avec événement de domaine + outbox ; jamais par assignation directe dans un co
 | GET | `/travel/reports/cancellations` | Annulations & motifs |
 | GET | `/travel/reports/export` | Export CSV idempotent (job + URL signée) |
 
+### 7.7 Pilotage du responsable (TRAVEL-MGR, #10247)
+
+Surface agrégée qui transforme l'existant en décisions. Lectures seules,
+bornées au tenant de l'acteur, gardées par `travel.reports` (fail-closed).
+Aucune table dédiée : les agrégats sont calculés en lecture.
+
+| Méthode | Route | Action |
+|---|---|---|
+| GET | `/travel/manager/overview` | KPI du jour + **alertes actionnables** + ventilation par bureau de vente |
+| GET | `/travel/manager/team` | Performance par collaborateur affecté (`from`, `to`, `office_id`) |
+| GET | `/travel/manager/customers` | Fiche client 360 : voyageurs + consentements, comptes corporate, fidélité (`search`, `limit`) |
+
+**Alertes** — chacune porte `code`, `severity` (`critical`/`warning`), `count`,
+`label` et `href` (surface qui la traite). Une alerte n'est émise que si elle
+est actionnable : un trajet annulé ne produit jamais d'alerte d'occupation.
+
+| Code | Gravité | Déclencheur |
+|---|---|---|
+| `booking_pending_expiring` | critical | Réservation `pending` expirant sous 2 h |
+| `trip_without_price` | critical | Trajet publié à venir sans aucun tarif |
+| `trip_low_occupancy` | warning | Départ sous 24 h avec occupation < 50 % |
+| `cash_session_stale` | warning | Session de caisse ouverte depuis > 12 h |
+| `ticket_unpaid` | warning | Billet émis sur une réservation non encaissée |
+
+**Surfaces du portail gérant** : `/travel` (cockpit), `/travel/team`
+(collaborateurs), `/travel/customers` (clients), `/travel/settings` (réglages).
+Détail des décisions : `docs/architecture/maturity/DEP_BC24_TRAVEL_MATURITY.md` §6.
+
 ---
 
 ## 8. Paiements & intégrations

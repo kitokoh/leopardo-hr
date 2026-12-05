@@ -39,6 +39,7 @@ on:
       - 'dev-hub/tools/check-mobile-layer-guard.sh'
       - 'dev-hub/tools/mobile-layer-registry.txt'
       - 'dev-hub/tools/check-mobile-app-identities.sh'
+      - 'dev-hub/tools/check-independent-identities.sh'
       - 'dev-hub/tools/mobile-platform-registry.txt'
       - '.github/workflows/mobile-apps-ci.yml'
       - '.github/workflows/mobile-distribute.yml'
@@ -48,9 +49,12 @@ on:
     branches: [main]
     paths:
       - 'front/mobile_apps/**'
+      - 'front/web/public/surfaces/**'
+      - 'front/web/src/modules/public-surfaces/**'
       - 'dev-hub/tools/check-mobile-layer-guard.sh'
       - 'dev-hub/tools/mobile-layer-registry.txt'
       - 'dev-hub/tools/check-mobile-app-identities.sh'
+      - 'dev-hub/tools/check-independent-identities.sh'
       - 'dev-hub/tools/mobile-platform-registry.txt'
       - '.github/workflows/mobile-apps-ci.yml'
       - '.github/workflows/mobile-distribute.yml'
@@ -95,3 +99,16 @@ jobs:
       - name: Run mobile app identity guard
         shell: bash
         run: bash dev-hub/tools/check-mobile-app-identities.sh
+
+      # #10270 — garde des IDENTITES VISUELLES. Les deux gardes precedentes
+      # comparent des identifiants et des couches ; aucune ne voit qu'une
+      # vitrine installe l'icone du produit RH, ni que huit apps dediees
+      # partagent la meme icone de lancement. C'est exactement par la que la
+      # regression est revenue : la structure etait separee, le visuel non.
+      - name: Self-test the independent identities guard
+        shell: bash
+        run: bash dev-hub/tools/check-independent-identities.sh --self-test
+
+      - name: Run independent identities guard
+        shell: bash
+        run: bash dev-hub/tools/check-independent-identities.sh

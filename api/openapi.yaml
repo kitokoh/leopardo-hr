@@ -74178,6 +74178,97 @@ paths:
           $ref: '#/components/responses/Error401'
         '403':
           $ref: '#/components/responses/Error403'
+  /travel/manager/overview:
+    get:
+      operationId: api_get_travel_manager_overview
+      tags: [TravelAgency]
+      summary: GET /travel/manager/overview
+      description: |
+        Cockpit du responsable d'agence (#10247) : KPI du jour, alertes actionnables et ventilation par bureau de vente. Lecture agregee, tenant-scoped : le `company_id` est resolu depuis le token, jamais depuis la requete. Garde par la permission `travel.reports` (fail-closed). Aucune table dediee : les agregats sont calcules en lecture. Montants en minor units.
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: days
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 90
+          default: 1
+      responses:
+        '200':
+          description: Succes
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+  /travel/manager/team:
+    get:
+      operationId: api_get_travel_manager_team
+      tags: [TravelAgency]
+      summary: GET /travel/manager/team
+      description: |
+        Performance par collaborateur affecte a la verticale (#10247) : ventes, passagers, encaissement, taux d'annulation et derniere activite. Un collaborateur affecte sans vente est present avec des zeros, jamais masque. Tenant-scoped, permission `travel.reports`. Une periode inversee repond 422.
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: from
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date
+      - name: to
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date
+      - name: office_id
+        in: query
+        required: false
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: Succes
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '422':
+          $ref: '#/components/responses/Error422'
+  /travel/manager/customers:
+    get:
+      operationId: api_get_travel_manager_customers
+      tags: [TravelAgency]
+      summary: GET /travel/manager/customers
+      description: |
+        Fiche client 360 (#10247) : voyageurs et consentements RGPD, comptes corporate et soldes fidelite. La recherche est bornee au tenant. Tenant-scoped, permission `travel.reports`.
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: search
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 200
+          default: 50
+      responses:
+        '200':
+          description: Succes
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
   /travel/reports/export:
     post:
       operationId: api_post_travel_reports_export
