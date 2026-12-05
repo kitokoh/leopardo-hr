@@ -3812,3 +3812,20 @@ existants (`ConversationMessagesTest`, `ConversationModerationTest`).
 - Le modèle ne déclarait aucun `$attributes` : Eloquent ne lit jamais les `default()` SQL, donc la réponse 201 renvoyait `status` et `residual_value` à `null` alors que la base portait `active` et `0`.
 
 **Non couvert** — PHPUnit/PHPStan non exécutés localement (pas de PostgreSQL) : la mesure est le run CI, et le fichier doit apparaître dans les deux zones générées de `api/phpunit.xml` (testsuite `Accounting` + shard MVP) pour être réellement exécuté.
+
+## Retail — résolution exacte d'un produit par code-barres (#10160)
+
+**Surface** : `GET /v1/retail/products/by-barcode/{code}`. RBAC `api.manager:principal,module:retail`. Migration `2026_12_04_000300_10160` : index unique partiel `(company_id, barcode)` sur `retail_products`.
+
+**Pourquoi** — la recherche partielle existante pouvait rendre un produit voisin pour un code scanné ; un scan doit être exact ou échouer, jamais approximer.
+
+**Scénarios couverts** (`api/tests/Feature/Retail/RetailProductBarcodeTest.php`)
+
+- Code exact : 200, le produit attendu, jamais un voisin qui contient le code.
+- Code inconnu du tenant : 404 fail-closed.
+- Code vide ou trop court : 422.
+- Isolation tenant : le code d'un autre tenant rend 404.
+- Routage : `by-barcode` n'est jamais capturé par `/products/{product}` (`whereNumber`).
+- Unicité : deux produits du même tenant ne peuvent porter le même code-barres ; les lignes sans code restent multiples.
+
+**Non couvert** — suite Pest complète non exécutée localement (PHP 8.4 + PostgreSQL absents du sandbox) : la mesure est le run CI sur la PR.
