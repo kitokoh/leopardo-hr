@@ -42,6 +42,7 @@ use App\Modules\TravelAgency\Interfaces\Api\V1\Controllers\TravelFleetTrackingCo
 use App\Modules\TravelAgency\Interfaces\Api\V1\Controllers\TravelHealthController;
 use App\Modules\TravelAgency\Interfaces\Api\V1\Controllers\TravelHotelController;
 use App\Modules\TravelAgency\Interfaces\Api\V1\Controllers\TravelLoyaltyController;
+use App\Modules\TravelAgency\Interfaces\Api\V1\Controllers\TravelManagerController;
 use App\Modules\TravelAgency\Interfaces\Api\V1\Controllers\TravelMobileSyncController;
 use App\Modules\TravelAgency\Interfaces\Api\V1\Controllers\TravelOfficeController;
 use App\Modules\TravelAgency\Interfaces\Api\V1\Controllers\TravelPartnerController;
@@ -343,6 +344,13 @@ Route::middleware(['throttle:api', 'auth:sanctum', 'token.refresh', 'tenant', 't
         Route::get('/reports/dashboard', [TravelReportController::class, 'dashboard']);
         // #8545 — vue consolidée par agence (ventilation + ligne « sans agence »).
         Route::get('/reports/offices', [TravelReportController::class, 'offices']);
+
+        // #10247 (TRAVEL-MGR) — surface de PILOTAGE du responsable : cockpit
+        // actionnable, performance de l'équipe et fiche client 360. Lectures
+        // agrégées bornées au tenant, gardées par `travel.reports`.
+        Route::get('/manager/overview', [TravelManagerController::class, 'overview']);
+        Route::get('/manager/team', [TravelManagerController::class, 'team']);
+        Route::get('/manager/customers', [TravelManagerController::class, 'customers']);
         Route::post('/reports/export', [TravelExportController::class, 'store']);
         Route::get('/reports/export/{travelExportAsset}', [TravelExportController::class, 'show']);
 

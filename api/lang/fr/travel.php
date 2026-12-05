@@ -40,4 +40,7 @@ return [
     'connections' => [
         'invalid_delay' => 'Le délai de correspondance doit être compris entre 15 et 240 minutes.',
     ],
+    'manager' => [
+        'invalid_period' => 'La date de début doit précéder la date de fin.',
+    ],
 ];
