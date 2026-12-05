@@ -176,61 +176,68 @@ op("delete", "/v1/events/{event}/vendors/{vendor}", "api_events_vendors_destroy"
 
 def render() -> str:
     lines: list[str] = []
+    # Un chemin YAML ne peut apparaitre qu'UNE fois : on regroupe les methodes
+    # (GET + POST sur /v1/events, etc.) sous la meme cle.
+    grouped: dict[str, list[dict]] = {}
     for o in OPS:
-        lines.append(f"  {o['path']}:")
-        lines.append(f"    {o['method']}:")
-        lines.append(f"      operationId: {o['oid']}")
-        lines.append("      tags:")
-        lines.append(f"      - {TAG}")
-        lines.append(f"      summary: {o['summary']}")
-        if o["secured"]:
-            lines.append("      security:")
-            lines.append("      - BearerAuth: []")
-        else:
-            lines.append("      security: []")
-        if o["params"]:
-            lines.append("      parameters:")
-            for p in o["params"]:
-                name, typ = p[0], p[1]
-                desc = p[2] if len(p) > 2 else None
-                lines.append(f"      - name: {name}")
-                lines.append("        in: path" if name in ("event", "slug", "reference", "token",
-                                                          "ticketType", "order", "guest", "task",
-                                                          "budgetLine", "vendor") else "        in: query")
-                if name in ("event", "slug", "reference", "token", "ticketType", "order", "guest",
-                            "task", "budgetLine", "vendor"):
-                    lines.append("        required: true")
-                if desc:
-                    lines.append(f"        description: {desc}")
-                lines.append("        schema:")
-                lines.append(f"          type: {typ}")
-        if o["body"]:
-            lines.append("      requestBody:")
-            lines.append("        required: true")
-            lines.append("        content:")
-            lines.append("          application/json:")
-            lines.append("            schema:")
-            lines.append(f"              $ref: '#/components/schemas/{o['body']}'")
-        lines.append("      responses:")
-        for code in o["responses"]:
-            if code == "200":
-                lines.append("        '200':")
-                lines.append("          description: Succes")
-            elif code == "201":
-                lines.append("        '201':")
-                lines.append("          description: Cree")
-            elif code == "204":
-                lines.append("        '204':")
-                lines.append("          description: Supprime")
-            elif code == "404":
-                lines.append("        '404':")
-                lines.append("          description: Introuvable (404 uniforme sur la surface publique)")
-            elif code == "409":
-                lines.append("        '409':")
-                lines.append("          description: Conflit metier (etat incompatible)")
-            elif code == "422":
-                lines.append("        '422':")
-                lines.append("          $ref: '#/components/responses/Validation422'")
+        grouped.setdefault(o["path"], []).append(o)
+
+    for path, ops in grouped.items():
+        lines.append(f"  {path}:")
+        for o in ops:
+            lines.append(f"    {o['method']}:")
+            lines.append(f"      operationId: {o['oid']}")
+            lines.append("      tags:")
+            lines.append(f"      - {TAG}")
+            lines.append(f"      summary: {o['summary']}")
+            if o["secured"]:
+                lines.append("      security:")
+                lines.append("      - BearerAuth: []")
+            else:
+                lines.append("      security: []")
+            if o["params"]:
+                lines.append("      parameters:")
+                for p in o["params"]:
+                    name, typ = p[0], p[1]
+                    desc = p[2] if len(p) > 2 else None
+                    lines.append(f"      - name: {name}")
+                    lines.append("        in: path" if name in ("event", "slug", "reference", "token",
+                                                              "ticketType", "order", "guest", "task",
+                                                              "budgetLine", "vendor") else "        in: query")
+                    if name in ("event", "slug", "reference", "token", "ticketType", "order", "guest",
+                                "task", "budgetLine", "vendor"):
+                        lines.append("        required: true")
+                    if desc:
+                        lines.append(f"        description: {desc}")
+                    lines.append("        schema:")
+                    lines.append(f"          type: {typ}")
+            if o["body"]:
+                lines.append("      requestBody:")
+                lines.append("        required: true")
+                lines.append("        content:")
+                lines.append("          application/json:")
+                lines.append("            schema:")
+                lines.append(f"              $ref: '#/components/schemas/{o['body']}'")
+            lines.append("      responses:")
+            for code in o["responses"]:
+                if code == "200":
+                    lines.append("        '200':")
+                    lines.append("          description: Succes")
+                elif code == "201":
+                    lines.append("        '201':")
+                    lines.append("          description: Cree")
+                elif code == "204":
+                    lines.append("        '204':")
+                    lines.append("          description: Supprime")
+                elif code == "404":
+                    lines.append("        '404':")
+                    lines.append("          description: Introuvable (404 uniforme sur la surface publique)")
+                elif code == "409":
+                    lines.append("        '409':")
+                    lines.append("          description: Conflit metier (etat incompatible)")
+                elif code == "422":
+                    lines.append("        '422':")
+                    lines.append("          $ref: '#/components/responses/Validation422'")
     return "\n".join(lines) + "\n"
 
 

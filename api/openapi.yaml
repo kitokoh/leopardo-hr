@@ -84669,7 +84669,6 @@ paths:
       responses:
         '200':
           description: Succes
-  /v1/events:
     post:
       operationId: api_events_store
       tags:
@@ -84708,7 +84707,6 @@ paths:
           description: Succes
         '404':
           description: Introuvable (404 uniforme sur la surface publique)
-  /v1/events/{event}:
     patch:
       operationId: api_events_update
       tags:
@@ -84736,7 +84734,6 @@ paths:
           description: Introuvable (404 uniforme sur la surface publique)
         '422':
           $ref: '#/components/responses/Validation422'
-  /v1/events/{event}:
     delete:
       operationId: api_events_destroy
       tags:
@@ -84864,7 +84861,6 @@ paths:
           description: Succes
         '404':
           description: Introuvable (404 uniforme sur la surface publique)
-  /v1/events/{event}/ticket-types:
     post:
       operationId: api_events_ticket_types_store
       tags:
@@ -84926,7 +84922,6 @@ paths:
           description: Introuvable (404 uniforme sur la surface publique)
         '422':
           $ref: '#/components/responses/Validation422'
-  /v1/events/{event}/ticket-types/{ticketType}:
     delete:
       operationId: api_events_ticket_types_destroy
       tags:
@@ -84978,7 +84973,6 @@ paths:
           description: Succes
         '404':
           description: Introuvable (404 uniforme sur la surface publique)
-  /v1/events/{event}/orders:
     post:
       operationId: api_events_orders_store
       tags:
@@ -85110,7 +85104,6 @@ paths:
           description: Introuvable (404 uniforme sur la surface publique)
         '422':
           $ref: '#/components/responses/Validation422'
-  /v1/events/{event}/check-ins:
     get:
       operationId: api_events_check_ins_index
       tags:
@@ -85150,7 +85143,6 @@ paths:
           description: Succes
         '404':
           description: Introuvable (404 uniforme sur la surface publique)
-  /v1/events/{event}/guests:
     post:
       operationId: api_events_guests_store
       tags:
@@ -85240,7 +85232,6 @@ paths:
           description: Introuvable (404 uniforme sur la surface publique)
         '422':
           $ref: '#/components/responses/Validation422'
-  /v1/events/{event}/guests/{guest}:
     delete:
       operationId: api_events_guests_destroy
       tags:
@@ -85286,7 +85277,6 @@ paths:
           description: Succes
         '404':
           description: Introuvable (404 uniforme sur la surface publique)
-  /v1/events/{event}/tasks:
     post:
       operationId: api_events_tasks_store
       tags:
@@ -85348,7 +85338,6 @@ paths:
           description: Introuvable (404 uniforme sur la surface publique)
         '422':
           $ref: '#/components/responses/Validation422'
-  /v1/events/{event}/tasks/{task}:
     delete:
       operationId: api_events_tasks_destroy
       tags:
@@ -85394,7 +85383,6 @@ paths:
           description: Succes
         '404':
           description: Introuvable (404 uniforme sur la surface publique)
-  /v1/events/{event}/budget-lines:
     post:
       operationId: api_events_budget_store
       tags:
@@ -85456,7 +85444,6 @@ paths:
           description: Introuvable (404 uniforme sur la surface publique)
         '422':
           $ref: '#/components/responses/Validation422'
-  /v1/events/{event}/budget-lines/{budgetLine}:
     delete:
       operationId: api_events_budget_destroy
       tags:
@@ -85502,7 +85489,6 @@ paths:
           description: Succes
         '404':
           description: Introuvable (404 uniforme sur la surface publique)
-  /v1/events/{event}/vendors:
     post:
       operationId: api_events_vendors_store
       tags:
@@ -85564,7 +85550,6 @@ paths:
           description: Introuvable (404 uniforme sur la surface publique)
         '422':
           $ref: '#/components/responses/Validation422'
-  /v1/events/{event}/vendors/{vendor}:
     delete:
       operationId: api_events_vendors_destroy
       tags:
