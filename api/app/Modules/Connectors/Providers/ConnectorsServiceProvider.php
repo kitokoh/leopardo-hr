@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Modules\Connectors\Providers;
 
+use App\Modules\Connectors\Infrastructure\Services\ConnectorAiUsageTracker;
 use App\Modules\Connectors\Infrastructure\Services\ConnectorCatalog;
 use App\Modules\Connectors\Infrastructure\Services\ConnectorConnectionTester;
 use App\Modules\Connectors\Infrastructure\Services\ConnectorIntegrationIndex;
 use App\Modules\Connectors\Infrastructure\Services\ConnectorSchemaValidator;
-use App\Modules\Connectors\Infrastructure\Services\ConnectorAiUsageTracker;
 use App\Shared\Contracts\Connectors\ConnectorIntegrationRegistry;
 use Illuminate\Support\ServiceProvider;
 
