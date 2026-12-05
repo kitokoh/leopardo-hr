@@ -22,6 +22,8 @@ export {
   SURFACE_TYPOGRAPHY_STYLES,
   assertSurfaceIdentity,
   buildPalette,
+  surfaceIconAssets,
+  type SurfaceIconAssets,
   type SurfaceIdentity,
   type SurfacePalette,
   type SurfaceTypographyStyle,
