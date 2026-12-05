@@ -16,8 +16,9 @@ afin de mesurer « par ou passe le marketing ».
 
   1. Le registre de gamme (`kernel/domain/brand-line.ts`) contient exactement
      une marque `all-in-one`.
-  2. Chaque marque declare un `displayName`, un `domain` et une
-     `attribution.source` non vides.
+  2. Chaque marque declare un `domain` et une `attribution.source` non vides,
+     et possede une copie (nom public + probleme) dans les 4 locales du
+     catalogue `copy/brand-line-copy.ts`.
   3. Chaque marque specialisee reference une verticale du registre des
      vitrines, et chaque verticale a exactement une marque distribuee.
   4. Les `attribution.source` sont uniques : deux marques qui partagent une
@@ -43,6 +44,7 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 BRAND_LINE_FILE = ROOT / "front/web/src/modules/public-surfaces/kernel/domain/brand-line.ts"
+BRAND_COPY_FILE = ROOT / "front/web/src/modules/public-surfaces/copy/brand-line-copy.ts"
 SURFACE_IDENTITY = ROOT / "front/web/src/modules/public-surfaces/kernel/domain/surface-identity.ts"
 DOMAINS_DOC = ROOT / "docs/ops/DOMAINS.md"
 
@@ -52,7 +54,6 @@ DOMAINS_DOC = ROOT / "docs/ops/DOMAINS.md"
 BRAND_BLOCK_RX = re.compile(r"\{\s*key:\s*'([^']+)'.*?\n  \},", re.S)
 FIELD_RX = {
     "key": re.compile(r"\bkey:\s*'([^']*)'"),
-    "displayName": re.compile(r"displayName:\s*'([^']*)'"),
     "domain": re.compile(r"\bdomain:\s*'([^']*)'"),
     "role": re.compile(r"\brole:\s*'([^']*)'"),
     "vertical": re.compile(r"\bvertical:\s*(?:'([^']*)'|null)"),
@@ -105,8 +106,25 @@ def duplicates(values: list[str]) -> list[str]:
     return sorted(dups)
 
 
+def parse_copy_keys(text: str) -> dict[str, set[str]]:
+    """Extrait `locale -> {cles de marque}` du catalogue de copie.
+
+    Le catalogue est un `Record<locale, Record<key, {displayName, problem}>>`.
+    On lit les blocs de locale (`const FR: BrandLineCopyCatalog = { ... };`)
+    puis les cles de premier niveau de chacun.
+    """
+    locales: dict[str, set[str]] = {}
+    for m in re.finditer(
+        r"const (FR|EN|TR|AR): BrandLineCopyCatalog = \{(.*?)\n\};", text, re.S
+    ):
+        locale, body = m.group(1).lower(), m.group(2)
+        locales[locale] = set(re.findall(r"^  ([a-z][a-z0-9-]*): \{", body, re.M))
+    return locales
+
+
 def analyse(brands: list[dict[str, str | None]], attributions: dict[str, str],
-            web_verticals: list[str], domains_doc: str) -> list[str]:
+            web_verticals: list[str], domains_doc: str,
+            copy_locales: dict[str, set[str]] | None = None) -> list[str]:
     """Analyseur isole — l'auto-test l'appelle directement."""
     errors: list[str] = []
 
@@ -120,14 +138,25 @@ def analyse(brands: list[dict[str, str | None]], attributions: dict[str, str],
     # 2. Champs obligatoires.
     for b in brands:
         key = b["key"]
-        if not b.get("displayName"):
-            errors.append(f"[{key}] displayName manquant")
         if not b.get("domain"):
             errors.append(f"[{key}] domain manquant")
         if b.get("role") == "specialised" and not b.get("vertical"):
             errors.append(f"[{key}] verticale manquante pour une marque specialisee")
         if b.get("attribution") and b["attribution"] not in attributions:
             errors.append(f"[{key}] attribution '{b['attribution']}' absente du catalogue")
+
+    # 2bis. Chaque marque a sa copie dans les 4 locales.
+    if copy_locales is not None:
+        for locale in ("fr", "en", "tr", "ar"):
+            if locale not in copy_locales:
+                errors.append(f"catalogue de copie : locale {locale} absente")
+                continue
+            for b in brands:
+                if b["key"] not in copy_locales[locale]:
+                    errors.append(
+                        f"[{b['key']}] copie manquante en {locale} "
+                        f"(copy/brand-line-copy.ts)"
+                    )
 
     # 3. Attributions uniques (via la source resolue).
     sources = [attributions.get(b.get("attribution") or "", "") for b in brands]
@@ -155,9 +184,9 @@ def analyse(brands: list[dict[str, str | None]], attributions: dict[str, str],
 def self_test() -> int:
     """Soumet une gamme fautive a l'analyseur ; echoue si non signalee."""
     bad = [
-        {"key": "a", "displayName": "A", "domain": "a.example", "role": "all-in-one",
+        {"key": "a", "domain": "a.example", "role": "all-in-one",
          "vertical": None, "attribution": "a"},
-        {"key": "b", "displayName": "B", "domain": "b.example", "role": "specialised",
+        {"key": "b", "domain": "b.example", "role": "specialised",
          "vertical": "restaurant", "attribution": "a"},  # source partagee
         {"key": "c", "displayName": "C", "domain": None, "role": "specialised",
          "vertical": None, "attribution": "c"},  # domaine + verticale manquants
@@ -170,10 +199,21 @@ def self_test() -> int:
         print("::error::auto-test en echec : un domaine manquant n'a pas ete detecte")
         return 1
 
+    # Une marque sans copie dans une locale doit etre signalee.
+    copy_errors = analyse(
+        [{"key": "a", "domain": "a.example", "role": "all-in-one", "vertical": None,
+          "attribution": "a"}],
+        {"a": "sa"}, [], "a.example",
+        {"fr": {"a"}, "en": set(), "tr": {"a"}, "ar": {"a"}},
+    )
+    if not any("copie manquante en en" in e for e in copy_errors):
+        print("::error::auto-test en echec : une copie manquante n'a pas ete detectee")
+        return 1
+
     clean = [
-        {"key": "a", "displayName": "A", "domain": "a.example", "role": "all-in-one",
+        {"key": "a", "domain": "a.example", "role": "all-in-one",
          "vertical": None, "attribution": "a"},
-        {"key": "b", "displayName": "B", "domain": "b.example", "role": "specialised",
+        {"key": "b", "domain": "b.example", "role": "specialised",
          "vertical": "restaurant", "attribution": "b"},
     ]
     clean_errors = analyse(clean, {"a": "sa", "b": "sb"}, ["restaurant"], "a.example b.example")
@@ -189,7 +229,7 @@ def main() -> int:
     if "--self-test" in sys.argv:
         return self_test()
 
-    for f in (BRAND_LINE_FILE, SURFACE_IDENTITY, DOMAINS_DOC):
+    for f in (BRAND_LINE_FILE, BRAND_COPY_FILE, SURFACE_IDENTITY, DOMAINS_DOC):
         if not f.is_file():
             print(f"::error::fichier introuvable : {f.relative_to(ROOT)}")
             return 1
@@ -197,6 +237,7 @@ def main() -> int:
     brand_text = BRAND_LINE_FILE.read_text(encoding="utf-8")
     brands = parse_brand_line(brand_text)
     attributions = parse_attributions(brand_text)
+    copy_locales = parse_copy_keys(BRAND_COPY_FILE.read_text(encoding="utf-8"))
     web_verticals = parse_surface_verticals(SURFACE_IDENTITY.read_text(encoding="utf-8"))
     domains_doc = DOMAINS_DOC.read_text(encoding="utf-8")
 
@@ -207,8 +248,9 @@ def main() -> int:
     print(f"  marques ({len(brands)}) : {', '.join(b['key'] or '?' for b in brands)}")
     print(f"  attributions : {len(attributions)}")
     print(f"  verticales web : {', '.join(web_verticals)}")
+    print(f"  locales de copie : {', '.join(sorted(copy_locales))}")
 
-    errors = analyse(brands, attributions, web_verticals, domains_doc)
+    errors = analyse(brands, attributions, web_verticals, domains_doc, copy_locales)
     for e in errors:
         print(f"::error::{e}")
 
