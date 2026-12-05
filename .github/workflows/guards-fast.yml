@@ -123,6 +123,11 @@ on:
       - "front/web-offline/**"
       - "dev-hub/tools/check-typography.py"
       - "dev-hub/governance/typography-baseline.json"
+      # --- surface-typography-guard (#10274) ---
+      - "front/web/src/lib/surface-fonts.ts"
+      - "front/web/src/lib/fonts.ts"
+      - "front/web/src/modules/public-surfaces/**"
+      - "dev-hub/tools/check-surface-typography.sh"
       # --- le workflow lui-même ---
       - ".github/workflows/guards-fast.yml"
   push:
@@ -166,6 +171,9 @@ on:
       - "front/mobile_apps/**"
       - "dev-hub/tools/check-typography.py"
       - "dev-hub/governance/typography-baseline.json"
+      - "front/web/src/lib/surface-fonts.ts"
+      - "front/web/src/modules/public-surfaces/**"
+      - "dev-hub/tools/check-surface-typography.sh"
       - ".github/workflows/guards-fast.yml"
   workflow_dispatch:
     inputs:
@@ -363,6 +371,10 @@ jobs:
               - "front/web-offline/**"
               - "dev-hub/tools/check-typography.py"
               - "dev-hub/governance/typography-baseline.json"
+              - "front/web/src/lib/surface-fonts.ts"
+              - "front/web/src/lib/fonts.ts"
+              - "front/web/src/modules/public-surfaces/**"
+              - "dev-hub/tools/check-surface-typography.sh"
               - ".github/workflows/guards-fast.yml"
 
   # ---------------------------------------------------------------------------
@@ -1047,6 +1059,30 @@ jobs:
       - name: Vérifier la doctrine typographique
         shell: bash
         run: python3 dev-hub/tools/check-typography.py
+      - name: Auto-test de la garde des vitrines (une garde cassée ne doit pas passer pour un vert)
+        shell: bash
+        run: bash dev-hub/tools/check-surface-typography.sh --self-test
+      - name: Vérifier que chaque style de vitrine est servi et branché (#10274)
+        shell: bash
+        run: bash dev-hub/tools/check-surface-typography.sh
+      - name: Auto-test de la garde de parité des verticales
+        shell: bash
+        run: bash dev-hub/tools/check-vertical-parity.sh --self-test
+      - name: Vérifier la parité des verticales web ↔ API ↔ profils (#10275)
+        shell: bash
+        run: bash dev-hub/tools/check-vertical-parity.sh
+      - name: Auto-test de la garde de la gamme de marques
+        shell: bash
+        run: python3 dev-hub/tools/check-brand-line.py --self-test
+      - name: Vérifier la gamme de marques grand public (#10276)
+        shell: bash
+        run: python3 dev-hub/tools/check-brand-line.py
+      - name: Auto-test de la garde de frontière public/privé
+        shell: bash
+        run: python3 dev-hub/tools/check-surface-boundary.py --self-test
+      - name: Vérifier la frontière public/privé du front web (#10273)
+        shell: bash
+        run: python3 dev-hub/tools/check-surface-boundary.py
       - name: Rappel du traitement de la dette
         if: failure()
         shell: bash

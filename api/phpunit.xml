@@ -1493,6 +1493,7 @@
             <file>tests/Feature/Travel/TravelLegacyNotificationsTest.php</file>
             <file>tests/Feature/Travel/TravelLoyaltyApiTest.php</file>
             <file>tests/Feature/Travel/TravelLoyaltyTest.php</file>
+            <file>tests/Feature/Travel/TravelManagerApiTest.php</file>
             <file>tests/Feature/Travel/TravelMarketplaceApiTest.php</file>
             <file>tests/Feature/Travel/TravelMobileApiTest.php</file>
             <file>tests/Feature/Travel/TravelNotificationApiTest.php</file>
@@ -2888,6 +2889,7 @@
             <file>tests/Feature/Travel/TravelLegacyNotificationsTest.php</file>
             <file>tests/Feature/Travel/TravelLoyaltyApiTest.php</file>
             <file>tests/Feature/Travel/TravelLoyaltyTest.php</file>
+            <file>tests/Feature/Travel/TravelManagerApiTest.php</file>
             <file>tests/Feature/Travel/TravelMarketplaceApiTest.php</file>
             <file>tests/Feature/Travel/TravelMobileApiTest.php</file>
             <file>tests/Feature/Travel/TravelNotificationApiTest.php</file>

@@ -115,7 +115,7 @@
 La vitrine publique est la porte d'entrée vers le Business OS. Objectif : améliorer la
 compréhension de l'offre, la navigation et la conversion, **sans** perdre l'effet visuel de la
 constellation ni l'identité de Leopardo. Audit préalable fait avant toute modification
-(`docs/MISSION_LEOPARDO_AUDIT.md`).
+(`docs/archive/missions-2026-10/RAPPORTS_MISSIONS_2026-10.md`).
 
 ## Changements
 
