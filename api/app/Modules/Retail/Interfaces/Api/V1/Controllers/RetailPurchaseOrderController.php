@@ -11,6 +11,8 @@ use App\Modules\Retail\Domain\Models\RetailProduct;
 use App\Modules\Retail\Domain\Models\RetailPurchaseOrder;
 use App\Modules\Retail\Domain\Models\RetailPurchaseOrderItem;
 use App\Modules\Retail\Domain\Models\RetailSupplier;
+use App\Modules\Retail\Interfaces\Api\V1\Requests\StoreRetailPurchaseOrderRequest;
+use App\Modules\Retail\Interfaces\Api\V1\Requests\UpdateRetailPurchaseOrderRequest;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -66,45 +68,13 @@ class RetailPurchaseOrderController extends Controller
         ]);
     }
 
-    public function store(Request $request): JsonResponse
+    public function store(StoreRetailPurchaseOrderRequest $request): JsonResponse
     {
         /** @var Employee $actor */
         $actor = $request->user();
         $this->authorize('create', RetailPurchaseOrder::class);
 
-        $data = $request->validate([
-            'location_id' => [
-                'required',
-                'integer',
-                Rule::exists('retail_locations', 'id')
-                    ->where('company_id', (string) $actor->company_id),
-            ],
-            'supplier_id' => [
-                'required',
-                'integer',
-                Rule::exists('retail_suppliers', 'id')
-                    ->where('company_id', (string) $actor->company_id),
-            ],
-            'reference' => [
-                'nullable',
-                'string',
-                'max:40',
-                Rule::unique('retail_purchase_orders', 'reference')
-                    ->where('company_id', (string) $actor->company_id),
-            ],
-            'expected_at' => ['nullable', 'date'],
-            'currency' => ['nullable', 'string', 'size:3', 'regex:/^[A-Z]{3}$/'],
-            'note' => ['nullable', 'string', 'max:2000'],
-            'items' => ['required', 'array', 'min:1'],
-            'items.*.product_id' => [
-                'required',
-                'integer',
-                Rule::exists('retail_products', 'id')
-                    ->where('company_id', (string) $actor->company_id),
-            ],
-            'items.*.quantity' => ['required', 'numeric', 'gt:0'],
-            'items.*.unit_price_minor' => ['required', 'integer', 'min:0'],
-        ]);
+        $data = $request->validated();
 
         /** @var RetailPurchaseOrder $order */
         $order = DB::transaction(function () use ($actor, $data): RetailPurchaseOrder {
@@ -143,7 +113,7 @@ class RetailPurchaseOrderController extends Controller
         return response()->json(['data' => $this->payload($purchaseOrder->load('items'))]);
     }
 
-    public function update(Request $request, RetailPurchaseOrder $purchaseOrder): JsonResponse
+    public function update(UpdateRetailPurchaseOrderRequest $request, RetailPurchaseOrder $purchaseOrder): JsonResponse
     {
         /** @var Employee $actor */
         $actor = $request->user();
@@ -163,19 +133,7 @@ class RetailPurchaseOrderController extends Controller
             ]);
         }
 
-        $data = $request->validate([
-            'expected_at' => ['nullable', 'date'],
-            'note' => ['nullable', 'string', 'max:2000'],
-            'items' => ['sometimes', 'array', 'min:1'],
-            'items.*.product_id' => [
-                'required_with:items',
-                'integer',
-                Rule::exists('retail_products', 'id')
-                    ->where('company_id', (string) $actor->company_id),
-            ],
-            'items.*.quantity' => ['required_with:items', 'numeric', 'gt:0'],
-            'items.*.unit_price_minor' => ['required_with:items', 'integer', 'min:0'],
-        ]);
+        $data = $request->validated();
 
         DB::transaction(function () use ($purchaseOrder, $data, $actor): void {
             $purchaseOrder->update([

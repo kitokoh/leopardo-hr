@@ -7,6 +7,7 @@ namespace App\Modules\Retail\Interfaces\Api\V1\Controllers;
 use App\Core\Auth\Domain\Models\Employee;
 use App\Http\Controllers\Controller;
 use App\Modules\Retail\Domain\Models\RetailSupplier;
+use App\Modules\Retail\Interfaces\Api\V1\Requests\StoreRetailSupplierRequest;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -55,13 +56,13 @@ class RetailSupplierController extends Controller
         ]);
     }
 
-    public function store(Request $request): JsonResponse
+    public function store(StoreRetailSupplierRequest $request): JsonResponse
     {
         /** @var Employee $actor */
         $actor = $request->user();
         $this->authorize('create', RetailSupplier::class);
 
-        $data = $this->validated($request, (string) $actor->company_id);
+        $data = $request->validated();
 
         /** @var RetailSupplier $supplier */
         $supplier = RetailSupplier::query()->create([
@@ -86,7 +87,7 @@ class RetailSupplierController extends Controller
         return response()->json(['data' => $this->payload($supplier)]);
     }
 
-    public function update(Request $request, RetailSupplier $supplier): JsonResponse
+    public function update(StoreRetailSupplierRequest $request, RetailSupplier $supplier): JsonResponse
     {
         /** @var Employee $actor */
         $actor = $request->user();
@@ -97,7 +98,7 @@ class RetailSupplierController extends Controller
 
         $this->authorize('update', $supplier);
 
-        $supplier->update($this->validated($request, (string) $actor->company_id));
+        $supplier->update($request->validated());
 
         return response()->json(['data' => $this->payload($supplier->refresh())]);
     }
@@ -118,23 +119,6 @@ class RetailSupplierController extends Controller
         return response()->json(['data' => null]);
     }
 
-    /**
-     * @return array<string, mixed>
-     */
-    private function validated(Request $request, string $companyId): array
-    {
-        return $request->validate([
-            'name' => ['required', 'string', 'max:160'],
-            'contact_name' => ['nullable', 'string', 'max:120'],
-            'contact_phone' => ['nullable', 'string', 'max:40'],
-            'email' => ['nullable', 'email', 'max:160'],
-            'address' => ['nullable', 'string', 'max:255'],
-            'tax_id' => ['nullable', 'string', 'max:60'],
-            'payment_terms' => ['nullable', 'string', 'max:120'],
-            'status' => ['nullable', Rule::in(['active', 'inactive'])],
-            'note' => ['nullable', 'string', 'max:2000'],
-        ]);
-    }
 
     /**
      * @return array<string, mixed>

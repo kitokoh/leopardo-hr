@@ -10,6 +10,7 @@ use App\Modules\Salon\Domain\Models\Salon;
 use App\Modules\Salon\Domain\Models\SalonProfile;
 use App\Modules\Salon\Domain\Models\SalonStaffInvite;
 use App\Modules\Salon\Domain\Models\SalonStaffMember;
+use App\Modules\Salon\Interfaces\Api\V1\Requests\JoinSalonRequest;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -28,7 +29,7 @@ use Illuminate\Support\Facades\DB;
  */
 class SalonOnboardingController extends Controller
 {
-    public function join(Request $request, string $slug): JsonResponse
+    public function join(JoinSalonRequest $request, string $slug): JsonResponse
     {
         /** @var Salon|null $salon */
         $salon = Salon::query()->withoutGlobalScope('company')->where('slug', $slug)->first();
@@ -40,10 +41,7 @@ class SalonOnboardingController extends Controller
         /** @var User $actor */
         $actor = $request->user('user_api');
 
-        $validated = $request->validate([
-            'full_name' => ['nullable', 'string', 'max:160'],
-            'phone' => ['nullable', 'string', 'max:40'],
-        ]);
+        $validated = $request->validated();
 
         $fullName = $validated['full_name'] ?? trim($actor->first_name.' '.$actor->last_name);
 

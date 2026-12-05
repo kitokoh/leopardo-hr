@@ -6,6 +6,7 @@ namespace App\Modules\Salon\Interfaces\Api\V1\Traits;
 
 use App\Core\Feature\Infrastructure\Services\FeatureFlag;
 use App\Modules\Salon\Domain\Exceptions\SalonSolutionInactiveException;
+use App\Modules\Salon\Infrastructure\Context\SalonCompanyContext;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -19,7 +20,7 @@ trait ChecksSalonSolution
 {
     private function assertSolutionActive(): void
     {
-        if (! FeatureFlag::enabled('salon', currentCompany())) {
+        if (! FeatureFlag::enabled('salon', app(SalonCompanyContext::class)->current())) {
             throw new SalonSolutionInactiveException;
         }
     }

@@ -7,6 +7,7 @@ namespace App\Modules\Retail\Interfaces\Api\V1\Controllers;
 use App\Core\Auth\Domain\Models\Employee;
 use App\Http\Controllers\Controller;
 use App\Modules\Retail\Domain\Models\RetailUnit;
+use App\Modules\Retail\Interfaces\Api\V1\Requests\StoreRetailUnitRequest;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -38,13 +39,13 @@ class RetailUnitController extends Controller
         ]);
     }
 
-    public function store(Request $request): JsonResponse
+    public function store(StoreRetailUnitRequest $request): JsonResponse
     {
         /** @var Employee $actor */
         $actor = $request->user();
         $this->authorize('create', RetailUnit::class);
 
-        $data = $this->validated($request, (string) $actor->company_id);
+        $data = $request->validated();
 
         /** @var RetailUnit $unit */
         $unit = RetailUnit::query()->create([
@@ -69,7 +70,7 @@ class RetailUnitController extends Controller
         return response()->json(['data' => $this->payload($unit)]);
     }
 
-    public function update(Request $request, RetailUnit $unit): JsonResponse
+    public function update(StoreRetailUnitRequest $request, RetailUnit $unit): JsonResponse
     {
         /** @var Employee $actor */
         $actor = $request->user();
@@ -80,7 +81,7 @@ class RetailUnitController extends Controller
 
         $this->authorize('update', $unit);
 
-        $unit->update($this->validated($request, (string) $actor->company_id, (int) $unit->id));
+        $unit->update($request->validated());
 
         return response()->json(['data' => $this->payload($unit->refresh())]);
     }
@@ -101,28 +102,6 @@ class RetailUnitController extends Controller
         return response()->json(['data' => null]);
     }
 
-    /**
-     * @return array<string, mixed>
-     */
-    private function validated(Request $request, string $companyId, int $ignoreId = 0): array
-    {
-        return $request->validate([
-            'code' => [
-                'required',
-                'string',
-                'max:20',
-                Rule::unique('retail_units', 'code')
-                    ->where('company_id', $companyId)
-                    ->ignore($ignoreId),
-            ],
-            'label' => ['required', 'string', 'max:60'],
-            // Un facteur nul ou negatif effacerait un stock a la conversion :
-            // on l'interdit plutot que de le corriger silencieusement.
-            'conversion_factor' => ['nullable', 'numeric', 'gt:0', 'max:1000000'],
-            'is_base' => ['nullable', 'boolean'],
-            'status' => ['nullable', Rule::in(['active', 'inactive'])],
-        ]);
-    }
 
     /**
      * @return array<string, mixed>

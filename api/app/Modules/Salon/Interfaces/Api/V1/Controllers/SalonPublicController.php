@@ -11,8 +11,10 @@ use App\Modules\Salon\Domain\Models\SalonAppointment;
 use App\Modules\Salon\Domain\Models\SalonHour;
 use App\Modules\Salon\Domain\Models\SalonService;
 use App\Modules\Salon\Domain\Models\SalonStaffMember;
-use App\Modules\Salon\Infrastructure\Services\SalonAppointmentService;
-use App\Modules\Salon\Infrastructure\Services\SalonAvailabilityService;
+use App\Modules\Salon\Application\Services\SalonAppointmentService;
+use App\Modules\Salon\Application\Services\SalonAvailabilityService;
+use App\Modules\Salon\Interfaces\Api\V1\Requests\SalonPublicAvailabilityRequest;
+use App\Modules\Salon\Interfaces\Api\V1\Requests\StoreSalonPublicBookingRequest;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -105,15 +107,11 @@ class SalonPublicController extends Controller
      * coiffeur. Sans `staff_id`, les créneaux de tous les coiffeurs actifs
      * sont fusionnés.
      */
-    public function availability(Request $request, string $slug): JsonResponse
+    public function availability(SalonPublicAvailabilityRequest $request, string $slug): JsonResponse
     {
         $salon = $this->resolveSalon($slug);
 
-        $validated = $request->validate([
-            'service_id' => ['required', 'integer'],
-            'staff_id' => ['nullable', 'integer'],
-            'date' => ['required', 'date_format:Y-m-d'],
-        ]);
+        $validated = $request->validated();
 
         /** @var SalonService|null $service */
         $service = SalonService::query()
@@ -164,19 +162,11 @@ class SalonPublicController extends Controller
      * Si un client est connecté (guard `user_api`), son identité est
      * rattachée au rendez-vous ; sinon les coordonnées saisies font foi.
      */
-    public function store(Request $request, string $slug): JsonResponse
+    public function store(StoreSalonPublicBookingRequest $request, string $slug): JsonResponse
     {
         $salon = $this->resolveSalon($slug);
 
-        $validated = $request->validate([
-            'service_id' => ['required', 'integer'],
-            'staff_id' => ['required', 'integer'],
-            'start_at' => ['required', 'date'],
-            'client_name' => ['required', 'string', 'max:160'],
-            'client_phone' => ['nullable', 'string', 'max:40'],
-            'client_email' => ['nullable', 'email', 'max:160'],
-            'notes' => ['nullable', 'string', 'max:1000'],
-        ]);
+        $validated = $request->validated();
 
         /** @var SalonService|null $service */
         $service = SalonService::query()

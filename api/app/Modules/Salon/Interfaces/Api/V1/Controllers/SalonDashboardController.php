@@ -14,6 +14,11 @@ use App\Modules\Salon\Domain\Models\SalonProfile;
 use App\Modules\Salon\Domain\Models\SalonService;
 use App\Modules\Salon\Domain\Models\SalonStaffMember;
 use App\Modules\Salon\Interfaces\Api\V1\Traits\ChecksSalonSolution;
+use App\Modules\Salon\Interfaces\Api\V1\Requests\SalonAgendaRequest;
+use App\Modules\Salon\Interfaces\Api\V1\Requests\StoreSalonAppointmentRequest;
+use App\Modules\Salon\Interfaces\Api\V1\Requests\TransitionSalonAppointmentRequest;
+use App\Modules\Salon\Interfaces\Api\V1\Requests\StoreSalonClientNoteRequest;
+use App\Modules\Salon\Interfaces\Api\V1\Requests\UpdateSalonSettingsRequest;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -121,7 +126,7 @@ class SalonDashboardController extends Controller
     /**
      * Agenda sur une fenêtre [from, to], filtrable par coiffeur.
      */
-    public function agenda(Request $request): JsonResponse
+    public function agenda(SalonAgendaRequest $request): JsonResponse
     {
         $this->assertSolutionActive();
 
@@ -129,11 +134,7 @@ class SalonDashboardController extends Controller
         $actor = $request->user();
         $this->assertTeamMember($actor);
 
-        $validated = $request->validate([
-            'from' => ['nullable', 'date'],
-            'to' => ['nullable', 'date'],
-            'staff_id' => ['nullable', 'integer'],
-        ]);
+        $validated = $request->validated();
 
         $from = isset($validated['from']) ? Carbon::parse((string) $validated['from'])->startOfDay() : Carbon::now()->startOfDay();
         $to = isset($validated['to']) ? Carbon::parse((string) $validated['to'])->endOfDay() : $from->copy()->addDays(7)->endOfDay();
@@ -158,7 +159,7 @@ class SalonDashboardController extends Controller
     /**
      * Créer un rendez-vous depuis le salon (statut `confirmed`).
      */
-    public function storeAppointment(Request $request): JsonResponse
+    public function storeAppointment(StoreSalonAppointmentRequest $request): JsonResponse
     {
         $this->assertSolutionActive();
 
@@ -166,16 +167,7 @@ class SalonDashboardController extends Controller
         $actor = $request->user();
         $this->assertTeamMember($actor);
 
-        $validated = $request->validate([
-            'service_id' => ['required', 'integer'],
-            'staff_id' => ['required', 'integer'],
-            'start_at' => ['required', 'date'],
-            'client_name' => ['required', 'string', 'max:160'],
-            'client_phone' => ['nullable', 'string', 'max:40'],
-            'client_email' => ['nullable', 'email', 'max:160'],
-            'client_user_id' => ['nullable', 'integer'],
-            'notes' => ['nullable', 'string', 'max:1000'],
-        ]);
+        $validated = $request->validated();
 
         /** @var SalonService $service */
         $service = SalonService::query()->where('company_id', $actor->company_id)->findOrFail((int) $validated['service_id']);
@@ -184,7 +176,7 @@ class SalonDashboardController extends Controller
         $start = Carbon::parse((string) $validated['start_at']);
         $end = $start->copy()->addMinutes((int) $service->duration_min);
 
-        $appointment = app(\App\Modules\Salon\Infrastructure\Services\SalonAppointmentService::class)
+        $appointment = app(\App\Modules\Salon\Application\Services\SalonAppointmentService::class)
             ->create((string) $actor->company_id, [
                 'client_user_id' => $validated['client_user_id'] ?? null,
                 'client_name' => $validated['client_name'],
@@ -206,7 +198,7 @@ class SalonDashboardController extends Controller
     /**
      * Changer le statut d'un rendez-vous (confirmer, terminer, annuler, absent).
      */
-    public function transitionAppointment(Request $request, int $appointment): JsonResponse
+    public function transitionAppointment(TransitionSalonAppointmentRequest $request, int $appointment): JsonResponse
     {
         $this->assertSolutionActive();
 
@@ -214,9 +206,7 @@ class SalonDashboardController extends Controller
         $actor = $request->user();
         $this->assertTeamMember($actor);
 
-        $validated = $request->validate([
-            'status' => ['required', 'string', 'in:pending,confirmed,completed,cancelled,no_show'],
-        ]);
+        $validated = $request->validated();
 
         /** @var SalonAppointment $model */
         $model = SalonAppointment::query()
@@ -224,7 +214,7 @@ class SalonDashboardController extends Controller
             ->with(['service', 'staff'])
             ->findOrFail($appointment);
 
-        $updated = app(\App\Modules\Salon\Infrastructure\Services\SalonAppointmentService::class)
+        $updated = app(\App\Modules\Salon\Application\Services\SalonAppointmentService::class)
             ->transition($model, (string) $validated['status']);
 
         return response()->json(['data' => $this->appointmentPayload($updated->load(['service', 'staff']))]);
@@ -336,7 +326,7 @@ class SalonDashboardController extends Controller
     /**
      * Ajouter une note interne (jamais visible du client).
      */
-    public function storeClientNote(Request $request, int $client): JsonResponse
+    public function storeClientNote(StoreSalonClientNoteRequest $request, int $client): JsonResponse
     {
         $this->assertSolutionActive();
 
@@ -344,7 +334,7 @@ class SalonDashboardController extends Controller
         $actor = $request->user();
         $this->assertTeamMember($actor);
 
-        $validated = $request->validate(['body' => ['required', 'string', 'max:2000']]);
+        $validated = $request->validated();
 
         SalonProfile::query()
             ->where('company_id', $actor->company_id)
@@ -401,7 +391,7 @@ class SalonDashboardController extends Controller
     /**
      * Mettre à jour les réglages du salon (owner uniquement).
      */
-    public function updateSettings(Request $request): JsonResponse
+    public function updateSettings(UpdateSalonSettingsRequest $request): JsonResponse
     {
         $this->assertSolutionActive();
 
@@ -409,16 +399,7 @@ class SalonDashboardController extends Controller
         $actor = $request->user();
         $this->assertOwner($actor);
 
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'max:160'],
-            'address' => ['nullable', 'string', 'max:255'],
-            'phone' => ['nullable', 'string', 'max:40'],
-            'email' => ['nullable', 'email', 'max:160'],
-            'description' => ['nullable', 'string', 'max:2000'],
-            'timezone' => ['nullable', 'string', 'max:64'],
-            'currency' => ['nullable', 'string', 'size:3'],
-            'cover_image_url' => ['nullable', 'url', 'max:500'],
-        ]);
+        $validated = $request->validated();
 
         /** @var Salon $salon */
         $salon = Salon::query()->where('company_id', $actor->company_id)->firstOrFail();

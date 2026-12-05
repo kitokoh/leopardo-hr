@@ -10,6 +10,8 @@ use App\Modules\Retail\Application\Services\RetailInventoryCountService;
 use App\Modules\Retail\Domain\Models\RetailInventoryCount;
 use App\Modules\Retail\Domain\Models\RetailInventoryCountItem;
 use App\Modules\Retail\Domain\Models\RetailLocation;
+use App\Modules\Retail\Interfaces\Api\V1\Requests\StoreRetailInventoryCountRequest;
+use App\Modules\Retail\Interfaces\Api\V1\Requests\RecordRetailInventoryCountItemRequest;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -57,21 +59,13 @@ class RetailInventoryCountController extends Controller
         ]);
     }
 
-    public function store(Request $request): JsonResponse
+    public function store(StoreRetailInventoryCountRequest $request): JsonResponse
     {
         /** @var Employee $actor */
         $actor = $request->user();
         $this->authorize('create', RetailInventoryCount::class);
 
-        $data = $request->validate([
-            'location_id' => [
-                'required',
-                'integer',
-                Rule::exists('retail_locations', 'id')
-                    ->where('company_id', (string) $actor->company_id),
-            ],
-            'note' => ['nullable', 'string', 'max:2000'],
-        ]);
+        $data = $request->validated();
 
         /** @var RetailLocation $location */
         $location = RetailLocation::query()
@@ -106,7 +100,7 @@ class RetailInventoryCountController extends Controller
     /**
      * Saisie d'une quantite comptee sur une ligne.
      */
-    public function recordItem(Request $request, RetailInventoryCount $inventoryCount, int $item): JsonResponse
+    public function recordItem(RecordRetailInventoryCountItemRequest $request, RetailInventoryCount $inventoryCount, int $item): JsonResponse
     {
         /** @var Employee $actor */
         $actor = $request->user();
@@ -117,10 +111,7 @@ class RetailInventoryCountController extends Controller
 
         $this->authorize('update', $inventoryCount);
 
-        $data = $request->validate([
-            'counted_qty' => ['required', 'numeric', 'min:0'],
-            'reason_code' => ['nullable', 'string', 'max:30'],
-        ]);
+        $data = $request->validated();
 
         /** @var RetailInventoryCountItem $line */
         $line = RetailInventoryCountItem::query()

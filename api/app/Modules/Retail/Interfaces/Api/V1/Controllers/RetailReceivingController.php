@@ -11,6 +11,7 @@ use App\Modules\Retail\Domain\Models\RetailLocation;
 use App\Modules\Retail\Domain\Models\RetailPurchaseOrder;
 use App\Modules\Retail\Domain\Models\RetailReceiving;
 use App\Modules\Retail\Domain\Models\RetailReceivingItem;
+use App\Modules\Retail\Interfaces\Api\V1\Requests\StoreRetailReceivingRequest;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -68,51 +69,13 @@ class RetailReceivingController extends Controller
         ]);
     }
 
-    public function store(Request $request): JsonResponse
+    public function store(StoreRetailReceivingRequest $request): JsonResponse
     {
         /** @var Employee $actor */
         $actor = $request->user();
         $this->authorize('create', RetailReceiving::class);
 
-        $data = $request->validate([
-            'location_id' => [
-                'required',
-                'integer',
-                Rule::exists('retail_locations', 'id')
-                    ->where('company_id', (string) $actor->company_id),
-            ],
-            'purchase_order_id' => [
-                'nullable',
-                'integer',
-                Rule::exists('retail_purchase_orders', 'id')
-                    ->where('company_id', (string) $actor->company_id),
-            ],
-            'supplier_id' => [
-                'nullable',
-                'integer',
-                Rule::exists('retail_suppliers', 'id')
-                    ->where('company_id', (string) $actor->company_id),
-            ],
-            'reference' => [
-                'nullable',
-                'string',
-                'max:40',
-                Rule::unique('retail_receivings', 'reference')
-                    ->where('company_id', (string) $actor->company_id),
-            ],
-            'document_ref' => ['nullable', 'string', 'max:80'],
-            'note' => ['nullable', 'string', 'max:2000'],
-            'idempotency_key' => ['nullable', 'string', 'min:8', 'max:120'],
-            'items' => ['required', 'array', 'min:1'],
-            'items.*.product_id' => [
-                'required',
-                'integer',
-                Rule::exists('retail_products', 'id')
-                    ->where('company_id', (string) $actor->company_id),
-            ],
-            'items.*.quantity' => ['required', 'numeric', 'gt:0'],
-            'items.*.unit_cost_minor' => ['nullable', 'integer', 'min:0'],
-        ]);
+        $data = $request->validated();
 
         /** @var RetailLocation $location */
         $location = RetailLocation::query()

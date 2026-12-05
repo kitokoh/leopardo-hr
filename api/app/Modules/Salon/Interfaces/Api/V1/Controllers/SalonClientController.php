@@ -12,8 +12,11 @@ use App\Modules\Salon\Domain\Models\SalonAppointment;
 use App\Modules\Salon\Domain\Models\SalonProfile;
 use App\Modules\Salon\Domain\Models\SalonService;
 use App\Modules\Salon\Domain\Models\SalonStaffMember;
-use App\Modules\Salon\Infrastructure\Services\SalonAppointmentService;
-use App\Modules\Salon\Infrastructure\Services\SalonAvailabilityService;
+use App\Modules\Salon\Application\Services\SalonAppointmentService;
+use App\Modules\Salon\Application\Services\SalonAvailabilityService;
+use App\Modules\Salon\Interfaces\Api\V1\Requests\RescheduleSalonAppointmentRequest;
+use App\Modules\Salon\Interfaces\Api\V1\Requests\SalonRescheduleSlotsRequest;
+use App\Modules\Salon\Interfaces\Api\V1\Requests\UpdateSalonClientProfileRequest;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -167,7 +170,7 @@ class SalonClientController extends Controller
     /**
      * Déplacer un de mes rendez-vous vers un créneau libre.
      */
-    public function reschedule(Request $request, string $slug, int $appointment): JsonResponse
+    public function reschedule(RescheduleSalonAppointmentRequest $request, string $slug, int $appointment): JsonResponse
     {
         $salon = $this->resolveSalon($slug);
         /** @var User $actor */
@@ -182,10 +185,7 @@ class SalonClientController extends Controller
             ], 422);
         }
 
-        $validated = $request->validate([
-            'start_at' => ['required', 'date'],
-            'staff_id' => ['nullable', 'integer'],
-        ]);
+        $validated = $request->validated();
 
         /** @var SalonService $service */
         $service = SalonService::query()->forCompany($salon->company_id)->findOrFail((int) $model->service_id);
@@ -207,7 +207,7 @@ class SalonClientController extends Controller
     /**
      * Créneaux libres pour déplacer un rendez-vous existant.
      */
-    public function rescheduleSlots(Request $request, string $slug, int $appointment): JsonResponse
+    public function rescheduleSlots(SalonRescheduleSlotsRequest $request, string $slug, int $appointment): JsonResponse
     {
         $salon = $this->resolveSalon($slug);
         /** @var User $actor */
@@ -215,7 +215,7 @@ class SalonClientController extends Controller
 
         $model = $this->findOwned($salon, $actor, $appointment);
 
-        $validated = $request->validate(['date' => ['required', 'date_format:Y-m-d']]);
+        $validated = $request->validated();
 
         /** @var SalonService $service */
         $service = SalonService::query()->forCompany($salon->company_id)->findOrFail((int) $model->service_id);
@@ -264,16 +264,13 @@ class SalonClientController extends Controller
     /**
      * Mettre à jour mon profil salon.
      */
-    public function updateProfile(Request $request, string $slug): JsonResponse
+    public function updateProfile(UpdateSalonClientProfileRequest $request, string $slug): JsonResponse
     {
         $salon = $this->resolveSalon($slug);
         /** @var User $actor */
         $actor = $request->user('user_api');
 
-        $validated = $request->validate([
-            'full_name' => ['required', 'string', 'max:160'],
-            'phone' => ['nullable', 'string', 'max:40'],
-        ]);
+        $validated = $request->validated();
 
         /** @var SalonProfile $profile */
         $profile = SalonProfile::query()->firstOrCreate(

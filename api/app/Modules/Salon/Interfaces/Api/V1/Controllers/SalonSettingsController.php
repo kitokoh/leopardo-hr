@@ -13,6 +13,12 @@ use App\Modules\Salon\Domain\Models\SalonStaffInvite;
 use App\Modules\Salon\Domain\Models\SalonStaffMember;
 use App\Modules\Salon\Domain\Models\SalonTimeOff;
 use App\Modules\Salon\Interfaces\Api\V1\Traits\ChecksSalonSolution;
+use App\Modules\Salon\Interfaces\Api\V1\Requests\StoreSalonStaffRequest;
+use App\Modules\Salon\Interfaces\Api\V1\Requests\UpdateSalonStaffRequest;
+use App\Modules\Salon\Interfaces\Api\V1\Requests\StoreSalonInviteRequest;
+use App\Modules\Salon\Interfaces\Api\V1\Requests\UpdateSalonHoursRequest;
+use App\Modules\Salon\Interfaces\Api\V1\Requests\StoreSalonTimeOffRequest;
+use App\Modules\Salon\Interfaces\Api\V1\Requests\StoreSalonServiceRequest;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -47,7 +53,7 @@ class SalonSettingsController extends Controller
         ]);
     }
 
-    public function storeService(Request $request): JsonResponse
+    public function storeService(StoreSalonServiceRequest $request): JsonResponse
     {
         $this->assertSolutionActive();
         /** @var Employee $actor */
@@ -113,20 +119,14 @@ class SalonSettingsController extends Controller
         ]);
     }
 
-    public function storeStaff(Request $request): JsonResponse
+    public function storeStaff(StoreSalonStaffRequest $request): JsonResponse
     {
         $this->assertSolutionActive();
         /** @var Employee $actor */
         $actor = $request->user();
         $this->assertOwner($actor);
 
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'max:160'],
-            'title' => ['nullable', 'string', 'max:80'],
-            'bio' => ['nullable', 'string', 'max:1000'],
-            'color' => ['nullable', 'string', 'max:16'],
-            'active' => ['nullable', 'boolean'],
-        ]);
+        $validated = $request->validated();
 
         /** @var SalonStaffMember $member */
         $member = SalonStaffMember::query()->create(array_merge($validated, [
@@ -137,20 +137,14 @@ class SalonSettingsController extends Controller
         return response()->json(['data' => $this->staffPayload($member)], 201);
     }
 
-    public function updateStaff(Request $request, int $staff): JsonResponse
+    public function updateStaff(UpdateSalonStaffRequest $request, int $staff): JsonResponse
     {
         $this->assertSolutionActive();
         /** @var Employee $actor */
         $actor = $request->user();
         $this->assertOwner($actor);
 
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'max:160'],
-            'title' => ['nullable', 'string', 'max:80'],
-            'bio' => ['nullable', 'string', 'max:1000'],
-            'color' => ['nullable', 'string', 'max:16'],
-            'active' => ['nullable', 'boolean'],
-        ]);
+        $validated = $request->validated();
 
         /** @var SalonStaffMember $member */
         $member = SalonStaffMember::query()->where('company_id', $actor->company_id)->findOrFail($staff);
@@ -199,17 +193,14 @@ class SalonSettingsController extends Controller
         ]);
     }
 
-    public function storeInvite(Request $request): JsonResponse
+    public function storeInvite(StoreSalonInviteRequest $request): JsonResponse
     {
         $this->assertSolutionActive();
         /** @var Employee $actor */
         $actor = $request->user();
         $this->assertOwner($actor);
 
-        $validated = $request->validate([
-            'email' => ['required', 'email', 'max:160'],
-            'name' => ['required', 'string', 'max:160'],
-        ]);
+        $validated = $request->validated();
 
         /** @var SalonStaffInvite $invite */
         $invite = SalonStaffInvite::query()->updateOrCreate(
@@ -269,20 +260,14 @@ class SalonSettingsController extends Controller
     /**
      * Remplace la semaine d'ouverture (7 lignes, une par jour).
      */
-    public function updateHours(Request $request): JsonResponse
+    public function updateHours(UpdateSalonHoursRequest $request): JsonResponse
     {
         $this->assertSolutionActive();
         /** @var Employee $actor */
         $actor = $request->user();
         $this->assertOwner($actor);
 
-        $validated = $request->validate([
-            'hours' => ['required', 'array', 'size:7'],
-            'hours.*.weekday' => ['required', 'integer', 'between:1,7'],
-            'hours.*.open_min' => ['required', 'integer', 'between:0,1439'],
-            'hours.*.close_min' => ['required', 'integer', 'between:1,1440'],
-            'hours.*.closed' => ['required', 'boolean'],
-        ]);
+        $validated = $request->validated();
 
         foreach ($validated['hours'] as $row) {
             if (! $row['closed'] && $row['close_min'] <= $row['open_min']) {
@@ -331,19 +316,14 @@ class SalonSettingsController extends Controller
         ]);
     }
 
-    public function storeTimeOff(Request $request): JsonResponse
+    public function storeTimeOff(StoreSalonTimeOffRequest $request): JsonResponse
     {
         $this->assertSolutionActive();
         /** @var Employee $actor */
         $actor = $request->user();
         $this->assertOwner($actor);
 
-        $validated = $request->validate([
-            'staff_id' => ['nullable', 'integer'],
-            'start_at' => ['required', 'date'],
-            'end_at' => ['required', 'date', 'after:start_at'],
-            'reason' => ['nullable', 'string', 'max:160'],
-        ]);
+        $validated = $request->validated();
 
         if (isset($validated['staff_id'])) {
             SalonStaffMember::query()
@@ -404,14 +384,7 @@ class SalonSettingsController extends Controller
      */
     private function validateService(Request $request): array
     {
-        return $request->validate([
-            'name' => ['required', 'string', 'max:120'],
-            'description' => ['nullable', 'string', 'max:1000'],
-            'duration_min' => ['required', 'integer', 'between:5,480'],
-            'price_cents' => ['required', 'integer', 'min:0', 'max:10000000'],
-            'active' => ['nullable', 'boolean'],
-            'sort_order' => ['nullable', 'integer', 'min:0', 'max:999'],
-        ]);
+        return $request->validated();
     }
 
     /**
