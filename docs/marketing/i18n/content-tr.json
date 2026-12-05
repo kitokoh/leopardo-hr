@@ -11,7 +11,9 @@
       "beats.vo",
       "beats.text"
     ],
-    "updated_at": "2026-11-28"
+    "updated_at": "2026-12-05",
+    "source_version": "contenu ADR-GTM-002 (scripts-video.json v9)",
+    "note": "Traductions alignees sur la v10 (ADR-GTM-002) : CTA entreprise = pilote 12 semaines, plus aucun essai 14 jours hors segment self-serve. Les champs shot/music/notes restent en FR."
   },
   "categories": {
     "presentation-solution": {
@@ -69,1064 +71,1026 @@
   },
   "scripts": {
     "VID-01": {
-      "title": "Leopardo — tum sirketleriniz icin tek bordro (ana film)",
-      "objective": "90 saniyede, bir grubun sorununun IK yazilimi degil, parcalanmis bordro ve kanitlanmamis mesai oldugunu anlatmak. Cok sirketli bordro / mesai takibi / kontrol uclusu ilk 72 saniyeyi doldurur; is suite yalnizca 6. beate, katalog olarak girer. 30 ve 15 saniyelik kesitlerin turedigi ana film.",
-      "hook": "Alti sirket. Uc ulke. Ve konsolide bordro hala bir Excel dosyasinda.",
-      "cta": "Kendi verileriniz uzerinde demo isteyin — kitokoh.github.io/leopardo-hr",
+      "title": "Ana film — ayın on ikisinin sorusu",
+      "objective": "CFO'ya 90 saniyede sorununun bordro yazılımı değil, konsolidasyon ve saatlerin kanıtlanması olduğunu söyletmek. Film ayrıca SOC 2 isteyen hesapları temiz biçimde elemelidir: bu bir satış kaybı değil, döngü kazancıdır.",
+      "hook": "Altı şirket. Üç ülke. Ve ayın on ikisinden önce kimsenin netleştirmediği bir soru: grup gerçekte ne kadar ödedi?",
+      "cta": "12 haftalık pilotu isteyin — leopardo-rh.com/pilote (form: tüzel kişilik, saha, çalışan sayısı, dahil edilecek BT sorumlusu)",
       "beats": [
         {
-          "vo": "Grubunuzun alti sirketi ve uc ulkesi var. Her sirketin kendi bordrosu, kendi yazilimi, kendi Excel'i var. Konsolide toplami ay sonundan once kimse gormuyor.",
-          "text": "Alti bordro. Toplam yok."
+          "vo": "Altı şirket. Üç ülke. Ve ayın on ikisinden önce kimsenin netleştirmediği bir soru: grup gerçekte ne kadar ödedi?",
+          "text": "Grup ne kadar ödedi?"
         },
         {
-          "vo": "Leopardo tum sirketlerinizin bordrosunu tek bir motorda birlestirir: her sirket icin bir bordro, grup icin tek toplam.",
-          "text": "Tek bordro. Tum sirketler."
+          "vo": "Birbiriyle konuşmayan üç bordro. Kağıda yazılan, sonra yeniden girilen saatler. Ve ay kapandıktan sonra gelen bir konsolidasyon.",
+          "text": "Üç bordro. Hiç toplam yok."
         },
         {
-          "vo": "Her sahada mesai mobilden, GPS'ten veya biyometrik terminalden gelir. Ag koptugunda terminal calismaya devam eder ve baglanti donunce esitler.",
-          "text": "Her saat kanitli."
+          "vo": "Leopardo her tüzel kişiliğin bordrosunu tek motorda tutar. Şirket başına bir bordro, kendi kuralları, kendi sözleşmeleri. Ve istediğiniz gün grup toplamı.",
+          "text": "Tüzel kişilik başına bir bordro. Tek grup toplamı."
         },
         {
-          "vo": "Her ulkenin bordrosu uygulanir: IRG, CNAS, yerel sozlesmeler. Donem hesaplanir, onaylanir, kilitlenir. Bordro PDF olarak cikar.",
-          "text": "Hesaplandi, onaylandi, kilitlendi."
+          "vo": "Her sahada saat kanıtlanır: mobil, biyometrik terminal veya personel numarasıyla yedek mod. Ağ düşerse terminal çalışmaya devam eder ve bağlantı dönünce yeniden eşitler.",
+          "text": "Her saat kanıtlanır."
         },
         {
-          "vo": "Sirket bazinda roller, veri izolasyonu, denetim ciktlari, sizin sunucunuzda barindirma. Bilgi islem biriminizin istedigi her sey, belgelenmis.",
-          "text": "Kontrollu, denetlenebilir, sizde barindirilan."
+          "vo": "Her tüzel kişiliğin kendi rolleri, yalıtılmış verisi, erişimleri vardır. Her işlem iz bırakır ve denetim günlüğü BT ekibiniz için dışa aktarılır.",
+          "text": "Yalıtılmış. İzlenebilir. Dışa aktarılabilir."
         },
         {
-          "vo": "Ve bir grup bordroyla bitmedigi icin: muhasebe, CRM ve ihtiyac duydugunuzda actiginiz otuz dokuz modul.",
-          "text": "Tek cekirdek. 39 acilabilir modul."
+          "vo": "Vermediğimiz sözler: bugün ne SOC 2 ne de ISO 27001. Bordro mevzuat setlerimiz pilot statüsünde ve bunu teknik incelemeden sonra değil, önce söylüyoruz.",
+          "text": "Vermediğimiz sözler."
         },
         {
-          "vo": "On iki hafta, tek sirket, yazili uc kriter. Kendi verileriniz uzerinde demo isteyin.",
-          "text": "12 haftalik pilot"
+          "vo": "On iki hafta, bir tüzel kişilik, bir saha. Başlamadan önce yazılmış üç başarı kriteri. Demo bizim verimizle değil, sizin verinizle yapılır.",
+          "text": "12 haftalık pilot. Bir tüzel kişilik."
         }
-      ],
-      "audience": "Cok sirketli gruplarin mali isler ve bilgi islem yoneticileri, 500-5.000 calisan, Cezayir, Fas, Tunus"
+      ]
     },
     "VID-02": {
-      "title": "Leopardo 30 saniyede (reklam kesiti)",
-      "objective": "Ana filmin reklam versiyonu: tek mesaj (tum sirketler icin tek bordro), tek CTA. Yeni cekim yok, yalnizca VID-01'den kurgu.",
-      "hook": "Alti sirket. Uc ulke. Ve konsolide bordro bir Excel'de.",
-      "cta": "Tek dugme: Demo isteyin.",
+      "title": "30 saniyelik kesit — LinkedIn ve pre-roll",
+      "objective": "Tek mesaj, tek CTA, VID-01'den kesilmiş. Kesit sesisz çalışmalı: ekrandaki metin tek başına yeterli olmalı.",
+      "hook": "Altı şirket, üç ülke. On ikisinden önce toplam bordro kimsenin elinde yok.",
+      "cta": "Tek düğme: Pilotu isteyin — leopardo-rh.com/pilote",
       "beats": [
         {
-          "vo": "Alti sirket. Uc ulke. Konsolide bordro bir Excel'de.",
-          "text": "Bu bugun bitebilir."
+          "vo": "Altı şirket, üç ülke. On ikisinden önce toplam bordro kimsenin elinde yok.",
+          "text": "Toplam? Kimsede yok."
         },
         {
-          "vo": "Leopardo tum sirketlerinizin bordrosunu ve her sahanin mesaisini tek bir motorda birlestirir.",
-          "text": "Tek bordro. Tum sirketler."
+          "vo": "Leopardo tüm tüzel kişiliklerinizin bordrosunu ve her sahanın saatlerini tek motorda birleştirir.",
+          "text": "Tek bordro. Tüm tüzel kişilikler."
         },
         {
-          "vo": "Kontrol, denetim, yonetilen barindirma. Ve otuz dokuz acilabilir modul.",
-          "text": "Kontrollu ve denetlenebilir."
+          "vo": "Tüzel kişilik başına roller, dışa aktarılabilir denetim günlüğü, sizde veya bizde barındırma.",
+          "text": "Yalıtılmış. İzlenebilir."
         },
         {
-          "vo": "On iki hafta, tek sirket, uc kriter.",
-          "text": "12 haftalik pilot"
+          "vo": "On iki hafta, bir tüzel kişilik, üç yazılı kriter. Demo sizin verinizle yapılır.",
+          "text": "12 haftalık pilot"
         }
-      ],
-      "audience": "Grup mali isler ve bilgi islem yoneticilerine hedefli erisim, LinkedIn, pre-roll"
+      ]
     },
     "VID-03": {
-      "title": "15 saniyelik bumper (atlanamayan pre-roll)",
-      "objective": "Akilda kalan tek sey: isim. Kisitli format, urun aciklamasi yok.",
-      "hook": "Alti sirketin bordrosu icin kac sistem?",
-      "cta": "Dugme yok: bumper ismi yerlestirir, donusum 30 saniyelik filmde olur.",
+      "title": "15 saniyelik bumper — adı yerleştir",
+      "objective": "Akılda kalan tek kelime: ad. Ürün açıklaması yok, CTA yok. Bumper dönüştürmez; 30 saniyelik filmi tanınır kılar.",
+      "hook": "Altı şirketi ödemek kaç sistem gerektirir?",
+      "cta": "Düğme yok. Bumper adı yerleştirir; dönüşüm 30 saniyelik filmde olur.",
       "beats": [
         {
-          "vo": "Alti sirketin bordrosu icin kac sistem?",
-          "text": "Kac sistem?"
+          "vo": "Altı şirketi ödemek kaç sistem gerektirir?",
+          "text": "Kaç sistem?"
         },
         {
-          "vo": "Tek.",
-          "text": "Tek."
+          "vo": "Bir. Ve bir grup toplamı.",
+          "text": "Bir."
         },
         {
-          "vo": "Leopardo. Tum sirketleriniz icin tek bordro.",
+          "vo": "Leopardo. Tüm tüzel kişiliklerinizin bordrosu, tek motorda.",
           "text": "Leopardo"
         }
-      ],
-      "audience": "Atlanamayan pre-roll, video display"
+      ]
     },
     "VID-04": {
-      "title": "Leopardo Excel, WhatsApp ve kagidin yerine nasil geciyor (3 dakikalik anlatim)",
-      "objective": "Satis gorusmesinden once itirazlari yanitlamak: gecis, guvenlik, cok ulke, fiyat. Yorumlu ekran kaydi formati.",
-      "hook": "Sizden calisma seklini degistirmenizi istemiyoruz. Ayni isi uc kez kaydetmeyi birakmanizi istiyoruz.",
-      "cta": "Karsilastirma tablosunu indirin, ardindan 20 dakikalik demo ayirtin.",
+      "title": "3 dakikalık anlatım — aramadan önce dört itirazı yanıtla",
+      "objective": "İkinci toplantının yerini alan film. Dört itirazı geldikleri sırayla ele almalı: yeniden giriş, geçiş, güvenlik, kapsam. Yorumlu ekran kaydı formatı, aktör sesi yok.",
+      "hook": "Bir yazılım daha istemiyorsunuz. Aynı bilgiyi üç kez girmeyi bırakmak istiyorsunuz.",
+      "cta": "Güvenlik dosyasını indirin (bölüm 1-3 yazılı, boşluklar tarihli) — leopardo-rh.com/securite",
       "beats": [
         {
-          "vo": "Sizden calisma seklini degistirmenizi istemiyoruz. Ayni isi uc kez kaydetmeyi birakmanizi istiyoruz.",
-          "text": "Sorun arac degil. Uc kez giris."
+          "vo": "Bir yazılım daha istemiyorsunuz. Aynı bilgiyi üç kez girmeyi bırakmak istiyorsunuz: bir kez sahada, bir kez bordroda, bir kez muhasebede.",
+          "text": "Aynı bilgi üç kez."
         },
         {
-          "vo": "Birinci adim: referans veri. Bir calisan, bir dosya, bir sozlesme, belgeler. Bir kez girilir, her yerde kullanilir.",
-          "text": "Bir kez gir."
+          "vo": "Birinci aşama, ana kayıt. Bir çalışan, bir sözleşme, bir dosya, belgeleri. Bir kez girilir, yalnızca bir kez. Devam takibi, izinler, bordro ve muhasebe aynı kaynağı okur. Sözleşme değiştiğinde, çalışan ayrıldığında, tüzel kişilik eklendiğinde geri kalan her şey takip eder — dışa aktarma yok, yeniden yazma yok, bağlantı tablosu yok. Yanlış bir ana kaydın sessizce yanlış bordro üretmesini engelleyen şey budur.",
+          "text": "Tek kaynak. Dört okuyucu."
         },
         {
-          "vo": "Ikinci adim: saha. Devam kaydi mobilden veya kiosktan gelir. Ag koparsa terminal calismaya devam eder ve baglanti donunce esitler.",
-          "text": "Ag durunca saha durmaz."
+          "vo": "İkinci aşama, saha. Saat mobilden, biyometrik terminalden veya personel numarasıyla yedek moddan gelir. Ağ kesintisinde terminal kaydetmeye devam eder ve bağlantı dönünce eşitler. Her giriş kendi özgün zaman damgasını korur, eşitleme zamanını değil — kanıtlanmış saat ile beyan edilmiş saat arasındaki fark budur. Ve bu fark bir iş müfettişinin ya da bir hakimin önünde ayakta kalır.",
+          "text": "Özgün saat, dönüş saati değil."
         },
         {
-          "vo": "Ucuncu adim: bordro. Ulkenin kurallari uygulanir, devam ve izin degiskenleri akar, bordro uretilir ve arsivlenir.",
-          "text": "21 ulkede pilot bordro kurallari."
+          "vo": "Üçüncü aşama, bordro. Ülkenin kuralları uygulanır, devam ve izin değişkenleri akar, dönem hesaplanır, doğrulanır, kilitlenir. Bordro PDF olarak çıkar ve arşivde kalır. Yerel bir kural henüz o ülkenin danışmanı tarafından doğrulanmadıysa ürün bunu söyler — mevzuat seti pilot statüsündedir ve ekran bunu gösterir.",
+          "text": "Hesaplandı. Doğrulandı. Kilitlendi."
         },
         {
-          "vo": "Dorduncu adim: aciklik. 994 belgelenmis API ucu, webhook'lar ve sektorunuze gore etkinlestirdiginiz is paketleri.",
-          "text": "994 uc - etkinlestirilebilir paketler"
+          "vo": "Dördüncü aşama, açıklık. Belgelenmiş bir API, webhook'lar ve sektörünüze göre etkinleştirilebilen iş paketleri. Mevcut araçlarınız zorla değiştirilmez: bağlanır ya da olduğu gibi kalır. Bordrodan girip geri kalanına dokunmadan başlamanızı, pilot tutunca genişlemenizi sağlayan şey budur.",
+          "text": "Bağlandı, değiştirilmedi."
         },
         {
-          "vo": "Cok kiracili izolasyon, RBAC, denetim kaydi. Veriniz sizin kalir: bulutta veya kendi sunucunuzda.",
-          "text": "Bulut veya kendi sunucu."
+          "vo": "Kiracı başına yalıtım, tüzel kişilik başına roller, denetim günlüğü. Veriniz sizin kalır, bulutta veya kendi sunucunuzda. Teknik inceleme BT ekibinizle, güvenlik dosyası elde yapılır — henüz teslim edilmemiş olanlar dahil.",
+          "text": "Teknik inceleme, dosyayla."
         }
-      ],
-      "audience": "Değerlendirme aşamasındaki yöneticiler, ürün sayfası, asenkron demo"
+      ]
     },
     "VID-05": {
-      "title": "Restoran: salondan aksamin marjina",
-      "objective": "RestaurantManager paketini gostermek: POS ve kasa, siparisler, rezervasyonlar, stok ve COGS, teslimat, sadakat.",
-      "hook": "Saat 23'te ne kadar kazandiginizi bilmiyorsunuz. Restoran paketi biliyor.",
-      "cta": "Restoran paketini urun sitesinden etkinlestirin, paket ucreti yok.",
+      "title": "Restoran — ciro değil, servisin marjı",
+      "objective": "Bir dikey film doğrulanabilir bir iş sözü tutmalı, paket sıralamamalı. Burada: salon verisinden hesaplanan servis başına marj.",
+      "hook": "Gece on birde ciroyu biliyorsunuz. Marjı bilmiyorsunuz.",
+      "cta": "Tek işletmede pilot isteyin — leopardo-rh.com/pilote",
       "beats": [
         {
-          "vo": "Saat yirmi ucte bu aksam gercekte ne kadar kazandiginizi bilmiyorsunuz.",
-          "text": "Servis bitti. Hesap basliyor."
+          "vo": "Gece on birde ciroyu biliyorsunuz. Marjı bilmiyorsunuz.",
+          "text": "Ciro, evet. Marj, hayır."
         },
         {
-          "vo": "Restoran paketi siparisi salonda alir, mutfaga gonderir ve ayni kasada tahsil eder.",
-          "text": "POS ve kasa"
+          "vo": "Restoran paketi siparişi salonda alır, mutfağa gönderir ve aynı kasada tahsil eder. Tek hareket, üç sonuç.",
+          "text": "Tek hareket. Üç sonuç."
         },
         {
-          "vo": "Stok her tabakla duser. Maliyet kendi kendine, tabak tabak hesaplanir.",
-          "text": "Gercek zamanli stok ve COGS"
+          "vo": "Stok her tabakla düşer ve yemek maliyeti tabak tabak hesaplanır. Hangi tabağın size para kazandırdığını, hangisinin kaybettirdiğini sonunda görürsünüz.",
+          "text": "Hangi tabak kazandırır. Hangisi kaybettirir."
         },
         {
-          "vo": "Rezervasyonlar, teslimat ve sadakat programi, bordronuz ve ekiplerinizle ayni arka ofiste.",
-          "text": "Tek arka ofis"
+          "vo": "Rezervasyon, teslimat ve sadakat, bordronuz ve ekiplerinizle aynı arka ofiste. Akşam servisi ile aylık bordro sonunda aynı dili konuşur.",
+          "text": "Salon ve bordro. Tek arka ofis."
         },
         {
-          "vo": "Restoran paketi dahildir. Platforma odersiniz, sektore degil.",
-          "text": "Paket dahil"
+          "vo": "Restoran paketi ücretsizdir: sektörü değil, platformu ödersiniz. Ve diğerlerine yayılmadan önce tek işletmede etkinleşir.",
+          "text": "Önce tek işletme."
         }
-      ],
-      "audience": "Restoran sahipleri, çok şubeli işletmeciler"
+      ]
     },
     "VID-06": {
-      "title": "Seyahat acentesi: sat, rezerve et, bindir",
-      "objective": "Seyahat acentesi paketini gostermek: genel vitrin, guzergahlar, rezervasyonlar, takip, check-in, iptal.",
-      "hook": "Musterileriniz WhatsApp'tan rezervasyon yapiyor. Dosyalariniz defterde. Is ortaklariniz size PDF gonderiyor.",
-      "cta": "Seyahat acentesi paketini etkinlestirin ve vitrini bir gunde yayinlayin.",
+      "title": "Seyahat acentesi — yeniden açılabilen dosya",
+      "objective": "Seyahat Acentesi paketini göster: genel vitrin, seferler, rezervasyonlar, takip, check-in, iptal.",
+      "hook": "Geçen sezonun kaç dosyasını, onları satan acenteyi aramadan on saniyede açabilirsiniz?",
+      "cta": "Tek acentede pilot isteyin — leopardo-rh.com/pilote",
       "beats": [
         {
-          "vo": "Musterileriniz WhatsApp'tan rezervasyon yapiyor. Dosyalariniz defterde. Is ortaklariniz size PDF gonderiyor.",
-          "text": "Uc kanal. Sifir ortak dosya."
+          "vo": "Geçen sezonun kaç dosyasını, onları satan acenteyi aramadan on saniyede açabilirsiniz?",
+          "text": "On saniye. Kimseyi aramadan."
         },
         {
-          "vo": "Seyahat acentesi paketi cevrimici vitrininizi yayinlar: guzergahlar, fiyatlar, uygunluk.",
-          "text": "Genel vitrin"
+          "vo": "Çoğu acentede dosya üç yerde yaşar: bir WhatsApp konuşması, bir rezervasyon defteri ve iş ortağının gönderdiği bir PDF. Üçü de referans değildir.",
+          "text": "Üç yer. Referans yok."
         },
         {
-          "vo": "Rezervasyon tek bir dosya olusturur: musteri, yolcular, odeme, seyahat belgeleri.",
-          "text": "Seyahat basina tek dosya"
+          "vo": "Seyahat Acentesi paketi vitrininizi yayınlar: seferler, fiyatlar, müsaitlik. Bir rezervasyon tek bir dosya oluşturur — müşteri, yolcular, ödeme, belgeler — ve o dosya referans olarak kalır.",
+          "text": "Tek dosya. Tek referans."
         },
         {
-          "vo": "Takip ve check-in ayni ekrandan yapilir; iptal denetlenebilir bir iz birakir.",
-          "text": "Takip ve check-in"
+          "vo": "Takip ve check-in aynı dosya üzerinde yapılır. Bir iptal tarihli bir iz bırakır, kasada bir boşluk değil.",
+          "text": "İptal iz bırakır."
         },
         {
-          "vo": "Ekipleriniz, bordronuz ve muhasebeniz zaten Leopardo'da.",
-          "text": "Paket dahil"
+          "vo": "Ekipleriniz, bordroları ve muhasebeniz zaten Leopardo'da. Paket diğerlerine yayılmadan önce tek acentede etkinleşir.",
+          "text": "Önce tek acente."
         }
-      ],
-      "audience": "Seyahat acenteleri, tur operatörleri"
+      ]
     },
     "VID-07": {
-      "title": "Eczane: parti, recete, izlenebilirlik",
-      "objective": "PharmaManager paketini gostermek: urun referansi, parti bazli stok, alimlar, tezgah satislari, recete defteri.",
-      "hook": "Eczanede parti hatasi stok hatasi degildir. Halk sagligi sorunudur.",
-      "cta": "PharmaManager paketini urun sitesinden etkinlestirin.",
+      "title": "Eczane — sonuna kadar izlenebilen parti",
+      "objective": "PharmaManager paketini göster: ürün ana kaydı, parti bazında stok, alımlar, tezgah satışları, reçete defteri.",
+      "hook": "Bu sabah bir parti geri çağrıldı: kime gittiğini öğrenmeniz ne kadar sürer?",
+      "cta": "Tek eczanede pilot isteyin — leopardo-rh.com/pilote",
       "beats": [
         {
-          "vo": "Eczanede parti hatasi stok hatasi degildir. Halk sagligi sorunudur.",
-          "text": "Parti bir ayrinti degil."
+          "vo": "Bu sabah bir parti geri çağrıldı: kime gittiğini öğrenmeniz ne kadar sürer?",
+          "text": "O parti kime gitti?"
         },
         {
-          "vo": "PharmaManager paketi urun referansini ve stogu parti parti tutar, son kullanma tarihi izlenir.",
-          "text": "Parti bazli stok"
+          "vo": "Üç defter, iki tablo, bir kasa. Parti bu kümenin bir yerinde ve denetimden önce kimse kanıtlayamaz. Eczanede parti hatası, stok hatası değildir.",
+          "text": "Bu bir stok hatası değil."
         },
         {
-          "vo": "Alimlar ve tezgah satislari tezgahta girilir, cift giris yok.",
-          "text": "Alim ve satis"
+          "vo": "PharmaManager paketi ürün ana kaydını ve stoğu parti parti tutar, son kullanma tarihi tezgahta izlenir. Bir çıkış doğru partiyi düşürür, genel stoğu değil.",
+          "text": "Doğru parti, stok değil."
         },
         {
-          "vo": "Recete defteri saklanir ve sorgulanabilir; kimin neyi verdigi izlenir.",
-          "text": "Recete defteri"
+          "vo": "Reçete defteri kimin neyi, ne zaman verdiğini tutar. Alım ve satış tezgahta girilir, çift giriş yoktur ve iz erişilebilir kalır.",
+          "text": "Kim, neyi, ne zaman."
         },
         {
-          "vo": "Paket dahildir ve eczanenizin bordrosu ile ekiplerini paylasir.",
-          "text": "Paket dahil"
+          "vo": "PharmaManager paketi ücretsizdir: sektörü değil, platformu ödersiniz. Eczanenizin bordrosunu ve ekiplerini paylaşır ve önce tek satış noktasında etkinleşir.",
+          "text": "Önce tek eczane."
         }
-      ],
-      "audience": "Eczaneler, eczane satın alma grupları"
+      ]
     },
     "VID-08": {
-      "title": "Konaklama: tesisler, envanter, kira sozlesmeleri ve kiralar",
-      "objective": "HospitalityManager paketini gostermek: tesisler, envanter, rezervasyonlar, kira sozlesmeleri ve kiralar.",
-      "hook": "Bir otel, rezidanslar, uzun donem kiralamalar: uc is, tek envanter.",
-      "cta": "HospitalityManager paketini etkinlestirin.",
+      "title": "Konaklama — iki kez satılan oda",
+      "objective": "HospitalityManager paketini göster: tesisler, envanter, rezervasyonlar, kira sözleşmeleri ve kiralar.",
+      "hook": "İki kez sayılan bir oda: bu sezon size kaç geceye mal oldu?",
+      "cta": "Tek tesiste pilot isteyin — leopardo-rh.com/pilote",
       "beats": [
         {
-          "vo": "Bir otel, rezidanslar, uzun donem kiralamalar. Uc is, tek envanter.",
-          "text": "Uc is. Tek envanter."
+          "vo": "İki kez sayılan bir oda: bu sezon size kaç geceye mal oldu?",
+          "text": "Kaç gece kaybedildi?"
         },
         {
-          "vo": "Konaklama paketi tesislerinizi ve envanterini yonetir: odalar, ekipman, durumlar.",
-          "text": "Tesisler ve envanter"
+          "vo": "Rezervasyonlar defterde, envanter tabloda, kira sözleşmeleri çekmecede. Üç kaynak ve hiçbiri diğerinin ne sattığını bilmiyor. Boş oda bir şeye mal olmaz; iki kez satılan oda sezona mal olur.",
+          "text": "Üç kaynak. Hiçbiri bilmiyor."
         },
         {
-          "vo": "Rezervasyonlar paralel bir tabloya degil, gercek envantere oturur.",
-          "text": "Rezervasyonlar"
+          "vo": "Konaklama paketi rezervasyonları gerçek envantere oturtur: odalar, ekipman, durumlar. Satılan çıkarılır, boş olan görünür kalır.",
+          "text": "Satıldı, çıkarıldı. Boş, görünür."
         },
         {
-          "vo": "Uzun donem kiralamada sozlesmeler ve kiralar ayni aracta izlenir.",
-          "text": "Sozlesmeler ve kiralar"
+          "vo": "Uzun süreli kiralamada sözleşmeler ve kiralar aynı araçta izlenir; vadeler, ödenmeyenler ve ekipman bakımıyla birlikte.",
+          "text": "Sözleşmeler, kiralar, bakım."
         },
         {
-          "vo": "Kat hizmetleri, bakim ve ekipler ayni sisteme akar.",
-          "text": "Paket dahil"
+          "vo": "HospitalityManager paketi ücretsizdir: sektörü değil, platformu ödersiniz. Önce tek tesiste etkinleşir, sonra gruba yayılır.",
+          "text": "Önce tek tesis."
         }
-      ],
-      "audience": "Otelciler, rezidans ve kiralama yöneticileri"
+      ]
     },
     "VID-09": {
-      "title": "Saglik: hastalar, randevular, yatislar, bakim faturalama",
-      "objective": "HealthManager paketini gostermek: hastalar, randevular, yatislar, bakim faturalama.",
-      "hook": "Hasta dosyasi cogu zaman bilginin en son ulastigi yerdir.",
-      "cta": "HealthManager paketini etkinlestirin.",
+      "title": "Sağlık — bakımın ne yaptığını bilen fatura",
+      "objective": "HealthManager paketini göster: hastalar, randevular, yatışlar, bakım faturalaması.",
+      "hook": "Bakım yapıldı. Faturanın bunu bilmesi ve dosyanın tamamlanması ne kadar sürer?",
+      "cta": "Tek serviste pilot isteyin — leopardo-rh.com/pilote",
       "beats": [
         {
-          "vo": "Hasta dosyasi cogu zaman bilginin en son ulastigi yerdir.",
-          "text": "Bilgi en son ulasir."
+          "vo": "Bakım yapıldı. Faturanın bunu bilmesi ve dosyanın tamamlanması ne kadar sürer?",
+          "text": "Bakım yapıldı. Fatura?"
         },
         {
-          "vo": "HealthManager paketi tek bir hasta dosyasi acar; kabul, bakim ve faturalama arasinda paylasilir.",
-          "text": "Tek hasta dosyasi"
+          "vo": "Resepsiyon saati not eder. Bakım veren bakımı not eder. Faturalama ertesi gün her şeyi hafızadan yeniden kurar. Üç kişi, aynı hastanın üç versiyonu. Ve dosya her zaman hastadan sonra gelir.",
+          "text": "Aynı hastanın üç versiyonu."
         },
         {
-          "vo": "Randevular hastayi uc kez aramadan alinir ve yeniden planlanir.",
-          "text": "Randevular"
+          "vo": "HealthManager paketi resepsiyon, bakım ve faturalama arasında paylaşılan tek bir hasta dosyası açar. Tek versiyon, aynı anda güncellenir.",
+          "text": "Tek versiyon."
         },
         {
-          "vo": "Yatis ve bakim faturalama ayni akista ilerler, yeniden giris yok.",
-          "text": "Yatis ve faturalama"
+          "vo": "Randevu, hastayı üç kez aramadan yeniden planlanır. Yatış ve bakım faturası aynı akışı izler, yeniden giriş yoktur.",
+          "text": "Bakım ve fatura, tek akış."
         },
         {
-          "vo": "Bakim ekipleriniz, cizelgeleri ve bordrolari Leopardo'da kalir.",
-          "text": "Paket dahil"
+          "vo": "Bakım ekipleriniz, vardiyaları ve bordroları Leopardo'da kalır. Paket ücretsizdir ve tüm tesisten önce tek serviste etkinleşir.",
+          "text": "Önce tek servis."
         }
-      ],
-      "audience": "Özel klinikler, hastaneler, bakım merkezleri"
+      ]
     },
     "VID-10": {
-      "title": "Okul: kurumlar, siniflar, notlar",
-      "objective": "EduManager paketini gostermek: kurumlar, siniflar, notlar ve ekiplerle baglanti.",
-      "hook": "Notlar tabloda geliyor. Devamsizlik defterde. Veliler resepsiyonu ariyor.",
-      "cta": "EduManager paketini etkinlestirin.",
+      "title": "Okul — yalnızca bir kez girilen not",
+      "objective": "EduManager paketini göster: okullar, sınıflar, notlar ve ekiplerle bağlantı.",
+      "hook": "Not bir kez girilir. Karne çıkmadan önce kaç kişi yeniden girer?",
+      "cta": "Tek okulda pilot isteyin — leopardo-rh.com/pilote",
       "beats": [
         {
-          "vo": "Notlar tabloda geliyor. Devamsizlik defterde. Veliler resepsiyonu ariyor.",
-          "text": "Uc kaynak."
+          "vo": "Not bir kez girilir. Karne çıkmadan önce kaç kişi yeniden girer?",
+          "text": "Aynı not kaç kez?"
         },
         {
-          "vo": "EduManager paketi kurumlarinizi ve siniflarinizi tek bir referansta yapilandirir.",
-          "text": "Kurumlar ve siniflar"
+          "vo": "Notlar tabloda, devamsızlıklar defterde ve veliler resepsiyonu arıyor. Üç kişi aynı bilgiyi yeniden girer ve kimse hangisinin doğru olduğunu bilmez.",
+          "text": "Kimse hangisinin doğru olduğunu bilmiyor."
         },
         {
-          "vo": "Notlar sinif bazinda girilir ve kopyalamadan konsolide edilir.",
-          "text": "Notlar"
+          "vo": "EduManager paketi okulları ve sınıfları tek ana kayıtta tutar. Notlar sınıf bazında girilir ve yeniden yazmadan konsolide edilir.",
+          "text": "Yeniden yazma yok."
         },
         {
-          "vo": "Ogretmenler ve idari personel, herkesle ayni IK sistemindedir.",
-          "text": "Paket dahil"
+          "vo": "Öğretmenler ve idari personel geri kalan her şeyle aynı sistemde: sözleşmeler, izinler, bordro. Paket ücretsizdir ve önce tek okulda etkinleşir.",
+          "text": "Önce tek okul."
         }
-      ],
-      "audience": "Özel okullar, okul grupları"
+      ]
     },
     "VID-11": {
-      "title": "Akaryakit istasyonu: litre, pompa, marj",
-      "objective": "FuelStation paketini gostermek: pompa takibi, hacimler ve kayitlar, vardiyali ekiplerle.",
-      "hook": "Bir istasyon asla kapanmaz. Sizin yonetiminiz kapanir.",
-      "cta": "FuelStation paketini etkinlestirin.",
+      "title": "Akaryakıt istasyonu — doğru güne bağlanan hasılat",
+      "objective": "FuelStation paketini göster: pompa takibi, hacimler ve kayıtlar, vardiyalı ekiplerle.",
+      "hook": "Gece sayımı yapıldı. Hangi güne bağladınız ve bunu kim kanıtlayabilir?",
+      "cta": "Tek istasyonda pilot isteyin — leopardo-rh.com/pilote",
       "beats": [
         {
-          "vo": "Bir istasyon asla kapanmaz. Sizin yonetiminiz kapanir.",
-          "text": "24 saat."
+          "vo": "Gece sayımı yapıldı. Hangi güne bağladınız ve bunu kim kanıtlayabilir?",
+          "text": "Hangi gün?"
         },
         {
-          "vo": "FuelStation paketi pompalari ve hacimleri izler, kayitlari dogru gune baglar.",
-          "text": "Pompalar ve hacimler"
+          "vo": "İstasyon hiç kapanmaz. Sayım defterde yapılır ve ertesi gün kimse hasılatı hangi güne bağlayacağını bilmez. Fark hesaplanmak yerine anlatılır.",
+          "text": "Fark anlatılır."
         },
         {
-          "vo": "Vardiyali ekipler ag kesilse bile kiosktan giris yapar.",
-          "text": "Vardiyali ekipler"
+          "vo": "FuelStation paketi pompaları ve hacimleri izler ve her kaydı doğru güne bağlar. Fark hesaplanır, anlatılmaz.",
+          "text": "Fark hesaplanır."
         },
         {
-          "vo": "Gece ekiplerinizin bordrosu ayni verilerle hesaplanir.",
-          "text": "Paket dahil"
+          "vo": "Vardiyalı ekipler ağ olmasa bile kioskta giriş yapar. Gece bordrosu aynı veriden hesaplanır. Paket ücretsizdir ve önce tek istasyonda etkinleşir.",
+          "text": "Önce tek istasyon."
         }
-      ],
-      "audience": "Akaryakıt istasyonu ağları, bağımsız işletmeciler"
+      ]
     },
     "VID-12": {
-      "title": "Surucu hizmeti: rezervasyon, en yakina dagitim, takip",
-      "objective": "VTC paketini gostermek: yolculuk rezervasyonu, cografi cekirdek uzerinden en yakin sofore dagitim, fiyatlandirma ve takip.",
-      "hook": "Musteri ariyor. En yakin kim, elle ariyorsunuz.",
-      "cta": "VTC paketini etkinlestirin.",
+      "title": "VTC — bir dakikada atanan sürücü",
+      "objective": "VTC paketini göster: yolculuk rezervasyonu, jeo-uzamsal çekirdek üzerinden en yakın sürücüye dağıtım, fiyatlandırma ve takip.",
+      "hook": "Müşteri arıyor. Bir sürücünün atanması ve fiyatın sabitlenmesi kaç dakika sürer?",
+      "cta": "Tek filoda pilot isteyin — leopardo-rh.com/pilote",
       "beats": [
         {
-          "vo": "Musteri ariyor. En yakin kim, elle ariyorsunuz.",
-          "text": "Elle dagitim."
+          "vo": "Müşteri arıyor. Bir sürücünün atanması ve fiyatın sabitlenmesi kaç dakika sürer?",
+          "text": "Kaç dakika?"
         },
         {
-          "vo": "VTC paketi rezervasyonu alir ve cografi cekirdegin hesapladigi en yakin sofore dagitir.",
-          "text": "En yakina dagitim"
+          "vo": "Bir yolculuk için üç arama. Ve yandaki sürücü hâlâ bekliyor. Dağıtım hafızadan yapılır ve fiyat telefonda pazarlık edilir.",
+          "text": "Yandaki sürücü bekliyor."
         },
         {
-          "vo": "Fiyatlandirma yolculuga gore uygulanir ve takip sonuna kadar gorunur.",
-          "text": "Fiyatlandirma ve takip"
+          "vo": "VTC paketi rezervasyonu alır ve jeo-uzamsal çekirdek tarafından hesaplanan en yakın sürücüye dağıtır. Tarife yolculuğa göre uygulanır, pazarlık yoktur.",
+          "text": "En yakın. Sabit tarife."
         },
         {
-          "vo": "Soforleriniz, cizelgeleri ve bordrolari ayni aracta.",
-          "text": "Paket dahil"
+          "vo": "Takip yolculuğun sonuna kadar görünür kalır. Sürücüleriniz, vardiyaları ve bordroları aynı araçta. Paket ücretsizdir ve önce tek filoda etkinleşir.",
+          "text": "Önce tek filo."
         }
-      ],
-      "audience": "VTC ve taksi filoları, yerel platformlar"
+      ]
     },
     "VID-13": {
-      "title": "Calisan: Leopardo'da gunum",
-      "objective": "Calisan self-servisini gostermek: giris yap, izin iste, bordro gor. Egitim gerekmez.",
-      "hook": "Zaten yaptiginiz uc sey. Otuz saniyede, IK'yi aramadan.",
-      "cta": "Ticari CTA yok: ise alim filmi, ise baslama yolculuguna eklenecek.",
+      "title": "Çalışan — üç hareket, İK'ya çağrı yok",
+      "objective": "Çalışan self-servisini göster: giriş yap, izin iste, bordro görüntüle. Eğitim gerekmez.",
+      "hook": "İlk gün. Bilinmesi gereken üç hareket ve aranacak kimse yok.",
+      "cta": "Ticari CTA yok — işe alım filmi, varış yolculuğuna yerleştirilecek",
       "beats": [
         {
-          "vo": "Zaten yaptiginiz uc sey. Otuz saniyede, IK'yi aramadan.",
-          "text": "IK'yi aramadan."
+          "vo": "İlk gün. Bilinmesi gereken üç hareket ve aranacak kimse yok.",
+          "text": "Üç hareket. Aranacak kimse yok."
         },
         {
-          "vo": "Telefonunuzdan veya giristeki kiosktan giris yapiyorsunuz.",
-          "text": "Giris yap"
+          "vo": "Telefonunuzdan veya girişteki terminalden giriş yaparsınız. Hareket iki saniye sürer ve kaydedilir.",
+          "text": "Giriş. İki saniye."
         },
         {
-          "vo": "Izin istiyorsunuz ve onayin nerede oldugunu goruyorsunuz.",
-          "text": "Izin iste"
+          "vo": "İzin istersiniz ve onayın hangi aşamada olduğunu görürsünüz. E-posta yok, hatırlatma yok.",
+          "text": "İste. Takip et."
         },
         {
-          "vo": "Bordronuzu goruntuluyorsunuz, arsivlenmis ve indirilebilir.",
-          "text": "Bordromu gor"
+          "vo": "Bordronuzu görüntülersiniz, arşivlenmiş ve indirilebilir. Bu filmin söyleyeceği tek şey buydu.",
+          "text": "Görüntüle. İndir."
         }
-      ],
-      "audience": "Çalışanlar, adaylar, kurum içi oryantasyon"
+      ]
     },
     "VID-14": {
-      "title": "Yonetici: cuma raporunu beklemeden yonetmek",
-      "objective": "Yonetici panosunu gostermek: ekipler, devam durumu, onaylar, CRM.",
-      "hook": "Cuma raporu zaten bitmis bir haftayi anlatir.",
-      "cta": "20 dakikalik yonetici demosu isteyin.",
+      "title": "Yönetici — cuma raporu değil, içinde bulunulan hafta",
+      "objective": "Yönetici panosunu göster: ekipler, devam durumu, onaylar, CRM.",
+      "hook": "Cuma raporu ne olduğunu söyler. Şu anda ne olduğunu söyler mi?",
+      "cta": "Tek sahada pilot isteyin — leopardo-rh.com/pilote",
       "beats": [
         {
-          "vo": "Cuma raporu zaten bitmis bir haftayi anlatir.",
-          "text": "Cok gec."
+          "vo": "Cuma raporu ne olduğunu söyler. Şu anda ne olduğunu söyler mi?",
+          "text": "Peki şimdi?"
         },
         {
-          "vo": "Pano ekiplerinizin devam durumunu gosterir: bugun, simdi.",
-          "text": "Bugun, simdi"
+          "vo": "Ekiplerinizin devam durumu, bugün, şu anda. Geçen haftanın ortalaması değil.",
+          "text": "Bugün. Şu anda."
         },
         {
-          "vo": "Izin talepleri ve onaylar tek bir kuyruga gelir.",
-          "text": "Tek kuyruk"
+          "vo": "İzin talepleri ve onaylar tek bir kuyruğa gelir, talepten bu yana geçen süreyle birlikte.",
+          "text": "Tek kuyruk."
         },
         {
-          "vo": "Musteri takibi de ekiplerinizle ayni ekranda.",
-          "text": "Ekipler ve musteriler"
+          "vo": "Ve müşteri takibi ekiplerinizle aynı ekranda. Yönetici, satışçının gördüğünü aynı anda görür.",
+          "text": "Aynı şey, aynı anda."
         }
-      ],
-      "audience": "Operasyon yöneticileri, operasyon direktörleri"
+      ]
     },
     "VID-15": {
-      "title": "IK: her seyi besleyen referans veri",
-      "objective": "IK rolunu gostermek: calisan referansi, sozlesmeler, devamsizlik, roller, ise alim.",
-      "hook": "Calisan referansi yanlissa bordro yanlistir. Geri kalan her sey onu izler.",
-      "cta": "20 dakikalik IK demosu isteyin.",
+      "title": "İK — bordronun bağlı olduğu ana kayıt",
+      "objective": "İK rolünü göster: çalışan ana kaydı, sözleşmeler, izinler, roller, işe alım.",
+      "hook": "Ocak ayında yanlış girilen bir sözleşme: aralıkta kaç yanlış bordro?",
+      "cta": "Ticari CTA yok — İK benimseme filmi, yaygınlaştırmadan önce dahili gösterim",
       "beats": [
         {
-          "vo": "Calisan referansi yanlissa bordro yanlistir. Geri kalan her sey onu izler.",
-          "text": "Her sey referanstan baslar."
+          "vo": "Ocak ayında yanlış girilen bir sözleşme: aralıkta kaç yanlış bordro?",
+          "text": "Kaç yanlış bordro?"
         },
         {
-          "vo": "Calisan basina bir dosya: sozlesme, belgeler, departman, gecmis.",
-          "text": "Calisan basina bir dosya"
+          "vo": "Çalışan ana kaydı yanlışsa bordro yanlıştır. Geri kalan her şey takip eder ve kimse şikayetten önce fark etmez.",
+          "text": "Hata yayılır."
         },
         {
-          "vo": "Devamsizlik ve bakiyeler manuel yeniden hesaplama olmadan guncellenir.",
-          "text": "Devamsizlik ve bakiyeler"
+          "vo": "Çalışan başına bir dosya: sözleşme, belgeler, departman, geçmiş. İzinler ve bakiyeler manuel yeniden hesaplama olmadan güncellenir.",
+          "text": "Tek dosya. Güncel."
         },
         {
-          "vo": "Roller ve yetkiler kisiye degil profile gore dagitilir.",
-          "text": "Roller ve yetkiler"
+          "vo": "Roller ve yetkiler kişiye göre değil profile göre dağıtılır. Ana kayıt tutar ve bordro takip eder.",
+          "text": "Kişiye göre değil, profile göre."
         }
-      ],
-      "audience": "İK yöneticileri, çok şubeli KOBİ İK direktörleri"
+      ]
     },
     "VID-16": {
-      "title": "Muhasebeci: bordro degiskeninden bordroya",
-      "objective": "Muhasebeci yolculugunu gostermek: maas yapilari, simulasyon, bordrolar, ulke uyumu.",
-      "hook": "Bordro ayi bir tablo disa aktarimiyla baslamamali.",
-      "cta": "20 dakikalik bordro demosu isteyin.",
+      "title": "Muhasebeci — simülasyonla başlayan bordro ayı",
+      "objective": "Muhasebeci yolculuğunu göster: maaş yapıları, simülasyon, bordrolar, ülke uyumu.",
+      "hook": "Dönem başlatıldı. Kilitlendikten sonra, çok geçken kaç hata buluyorsunuz?",
+      "cta": "Tek bordro döneminde pilot isteyin — leopardo-rh.com/pilote",
       "beats": [
         {
-          "vo": "Bordro ayi bir tablo disa aktarimiyla baslamamali.",
-          "text": "Disa aktarim yok."
+          "vo": "Dönem başlatıldı. Kilitlendikten sonra, çok geçken kaç hata buluyorsunuz?",
+          "text": "Çok geç."
         },
         {
-          "vo": "Maas yapilari bir kez tanimlanir: ulke ve kategori bazinda.",
-          "text": "Maas yapilari"
+          "vo": "Bordro ayı bir tablo dışa aktarımıyla başlamamalı. Hiçbir şey sabitlenmeden önce sonucu gösteren bir simülasyonla başlar.",
+          "text": "Sabitlemeden önce simüle et."
         },
         {
-          "vo": "Simulasyon, ay kilitlenmeden once sonucu gosterir.",
-          "text": "Kilitlmeden once simule et"
+          "vo": "Maaş yapıları bir kez, ülke ve kategori bazında tanımlanır. Her ay yeniden girilmez.",
+          "text": "Bir kez tanımlanır."
         },
         {
-          "vo": "Bordrolar uretilir, arsivlenir ve denetlenebilir kalir.",
-          "text": "Bordrolar ve denetim"
+          "vo": "Bordrolar üretilir, arşivlenir ve denetlenebilir kalır. Dönem takvimin dayattığında değil, siz karar verdiğinizde kilitlenir.",
+          "text": "Siz karar verdiğinizde kilitlenir."
         }
-      ],
-      "audience": "Muhasebeciler, bürolar, bordro sorumluları"
+      ]
     },
     "VID-17": {
-      "title": "Cok ulkeli bordro: pilotta 21 ulke kurali",
-      "objective": "Cok ulkeli bordroyu aciklamak: ulke bazli kurallar, yapilar, simulasyon, bordrolar, denetim.",
-      "hook": "Bir grup, bes ulke, bordro hesaplamanin bes yolu.",
-      "cta": "Kapsanan ulkelerin listesini ve durumlarini isteyin.",
+      "title": "Çok ülkeli bordro — \"21 ülke\" tam olarak ne demek",
+      "objective": "Bir broşür rakamını (21 ülke) teknik inceleme argümanına dönüştür: neyin kapsandığı, hangi doğrulama düzeyinde ve müşterinin kendi tarafında ne yapması gerektiği.",
+      "hook": "Bir grup, beş ülke, bordro hesaplamanın beş yolu. Ve hepsini kontrol edecek tek yer.",
+      "cta": "Ülke listesini ve doğrulama durumlarını görün — leopardo-rh.com/paie/pays",
       "beats": [
         {
-          "vo": "Bir grup, bes ulke, bordro hesaplamanin bes yolu.",
-          "text": "Bes ulke. Bes kural seti."
+          "vo": "Bir grup, beş ülke, bordro hesaplamanın beş yolu. Ve hepsini kontrol edecek tek yer.",
+          "text": "Beş ülke. Tek yer."
         },
         {
-          "vo": "Her ulke kendi bordro kurallarini, yapilarini ve kategorilerini tasir.",
-          "text": "Ulke bazli kurallar"
+          "vo": "Her ülke kendi kurallarını, yapılarını ve kategorilerini taşır. Motor sözleşmenin ülkesini çözer, merkezin ülkesini değil — Dakar'daki bir iştirak Cezayir'deki ana şirket gibi hesaplamaz.",
+          "text": "Sözleşmenin ülkesi, merkezin değil."
         },
         {
-          "vo": "Devam ve izin degiskenleri hesaplamaya otomatik akar.",
-          "text": "Otomatik degiskenler"
+          "vo": "Devam ve izin değişkenleri hesaplamaya otomatik akar. Artık bir satır kopyalamazsınız: sahada kaydedilen, ödenen şeydir.",
+          "text": "Sahada kaydedildi. Olduğu gibi ödendi."
         },
         {
-          "vo": "Simulasyon ayi duzenlemeden once dogrular ve her bordro denetlenebilir kalir.",
-          "text": "Simule et, sonra duzenle"
+          "vo": "Simülasyon ayı düzenlemeden önce doğrular ve her bordro denetlenebilir kalır. Doğrulanmış bir dönem kilitlenir: artık kimse onu sessizce değiştirmez.",
+          "text": "Simüle edildi. Doğrulandı. Kilitlendi."
         },
         {
-          "vo": "Bugun pilotta yirmi bir ulke bordro kurali.",
-          "text": "21 ulke (pilot)"
+          "vo": "Bugün yirmi bir ülke kuralı. Hepsi aynı doğrulama düzeyinde değil: liste ve her birinin durumu kamuya açıktır.",
+          "text": "21 ülke. Kamuya açık durum."
         }
-      ],
-      "audience": "Çok ülkeli gruplar, İK direktörleri, CFO'lar"
+      ]
     },
     "VID-18": {
-      "title": "Devam takibi, kiosk ve cevrimdisi mod",
-      "objective": "Uc devam yolunu (mobil, biyometrik kiosk, yedek mod) ve Edge yeniden esitlemesini gostermek.",
-      "hook": "Ag kopuyor. Ekipler yine de giris yapiyor.",
-      "cta": "Ag kesintisi simulasyonuyla saha demosu isteyin.",
+      "title": "Devam takibi — beyan değil, saatin kanıtı",
+      "objective": "Devam takibini rozet konusu değil, denetim ve dava konusu yap. Pilotun 2. kriteri: sahanın saatlerinin %100'ü kanıtlanmış.",
+      "hook": "Bir uyuşmazlıkta beyan edilen saat hiçbir şey ifade etmez. Zaman damgalı saat eder.",
+      "cta": "Tek sahada devam pilotu isteyin — leopardo-rh.com/pilote",
       "beats": [
         {
-          "vo": "Ag kopuyor. Ekipler yine de giris yapiyor.",
-          "text": "Ag kopuyor."
+          "vo": "Bir uyuşmazlıkta beyan edilen saat hiçbir şey ifade etmez. Zaman damgalı saat eder.",
+          "text": "Beyan. Ya da kanıt."
         },
         {
-          "vo": "Uc yol: calisanin mobili, ZKTeco biyometrik kiosk ve personel numarasiyla yedek mod.",
-          "text": "Mobil - Kiosk - Personel no"
+          "vo": "Giriş yapmanın üç yolu: çalışanın mobil cihazı, sahanın biyometrik terminali ve biyometri geçmediğinde personel numarasıyla yedek mod. Çalışan başına tek yol, saha bazında seçilir.",
+          "text": "Üç yol. Saha başına bir."
         },
         {
-          "vo": "Cevrimdisi, girisler yerelde kuyruga girer, baglanti donunce esitlenir.",
-          "text": "Yerel kuyruk, sonra esitleme"
+          "vo": "Çevrimdışıyken girişler terminalde kuyruğa girer, bağlantı dönünce eşitlenir. Hiçbir şey kaybolmaz ve hiçbir şey uydurulmaz: terminal bilmediği bir saati üretmez.",
+          "text": "Terminal saat uydurmaz."
         },
         {
-          "vo": "Her giris kendi ozgun zaman damgasini korur, esitleme zamanini degil.",
-          "text": "Ozgun zaman damgasi korunur"
+          "vo": "Her giriş kendi özgün zaman damgasını korur, eşitleme zamanını değil. Kaydı yalnızca okunabilir değil, ileri sürülebilir kılan budur.",
+          "text": "Özgün saat."
         },
         {
-          "vo": "Ve bu veri dogrudan bordroyu besler.",
-          "text": "Giristen bordroya"
+          "vo": "Ve bu saatler ara dışa aktarma olmadan doğrudan bordroyu besler. Pilot bunu tek sahada, on iki hafta boyunca doğrular.",
+          "text": "Girişten bordroya. Dışa aktarma yok."
         }
-      ],
-      "audience": "Operasyon direktörleri, tesis sorumluları"
+      ]
     },
     "VID-19": {
-      "title": "Muhasebe: yevmiye, buyuk defter, mizan, FEC",
-      "objective": "Muhasebe modulunu gostermek: yevmiye, buyuk defter, mizan, FEC, mutabakat.",
-      "hook": "Muhasebe yeni bir arac istemiyor. Bordroyla ayni veriyi istiyor.",
-      "cta": "20 dakikalik muhasebe demosu isteyin.",
+      "title": "Muhasebe — bordroyla aynı veri",
+      "objective": "Bir muhasebe modülünün varlığını değil, bordro ile muhasebe arasında yeniden girişin yokluğunu sat.",
+      "hook": "Mali müşaviriniz sizden yazılım istemiyor. Sizden zamanında belge istiyor.",
+      "cta": "Bir muhasebe bürosu dosyası açın — leopardo-rh.com/cabinet",
       "beats": [
         {
-          "vo": "Muhasebe yeni bir arac istemiyor. Bordroyla ayni veriyi istiyor.",
-          "text": "Ayni veri."
+          "vo": "Mali müşaviriniz sizden yazılım istemiyor. Sizden zamanında belge istiyor.",
+          "text": "Belgeler. Zamanında."
         },
         {
-          "vo": "Yevmiye, buyuk defter ve mizan, bordro kayitlarinizla ayni kiracida.",
-          "text": "Yevmiye - Defter - Mizan"
+          "vo": "Yevmiye defterleri, büyük defter ve mizan, bordro kayıtlarınızla aynı kiracıda yaşar. Bordro kaydı yeniden içe aktarılmaz: zaten oradadır.",
+          "text": "Yeniden içe aktarma yok."
         },
         {
-          "vo": "FEC, muhasebecinizin bekledigi formatta disa aktarilir.",
-          "text": "FEC disa aktarimi"
+          "vo": "FEC, büronuzun beklediği formatta dışa aktarılır. Mutabakat araçta yapılır, kimin neyi ne zaman eşleştirdiğinin iziyle.",
+          "text": "FEC. İzli mutabakat."
         },
         {
-          "vo": "Mutabakat arac icinde yapilir; kimin neyi eslestirdigi izlenir.",
-          "text": "Mutabakat ve iz"
+          "vo": "Ve kapanış tarihin dayattığında değil, hesaplar hazır olduğunda yapılır. Büro ve müşterisi aynı araçta, aynı belgeler üzerinde çalışır.",
+          "text": "Hazır. Tarihli değil."
         }
-      ],
-      "audience": "CFO'lar, mali müşavirler, iş ortağı bürolar"
+      ]
     },
     "VID-20": {
-      "title": "Yapay zeka asistani ve genel vitrin: bulun, sonra yanitlayin",
-      "objective": "Tek tikla genel vitrini ve yapay zeka asistanini gostermek (GDPR minimizasyonu ve denetimle).",
-      "hook": "Bir musteri sizi ariyor. Bos bir sayfa buluyor. Rakibinizi ariyor.",
-      "cta": "Bir demo vitrin olusturun, ardindan demo isteyin.",
+      "title": "Vitrin ve asistan — bulun, sonra açığa çıkarmadan yanıtla",
+      "objective": "Tek tıkla genel vitrini ve yapay zeka asistanını göster (GDPR minimizasyonu ve denetimle).",
+      "hook": "Bir müşteri sizi arıyor. Boş bir sayfa buluyor. Öğrenene kadar kaç arama kaybedildi?",
+      "cta": "Tek tüzel kişilikte pilot isteyin — leopardo-rh.com/pilote",
       "beats": [
         {
-          "vo": "Bir musteri sizi ariyor. Bos bir sayfa buluyor. Rakibinizi ariyor.",
-          "text": "Bulun."
+          "vo": "Bir müşteri sizi arıyor. Boş bir sayfa buluyor. Öğrenene kadar kaç arama kaybedildi?",
+          "text": "Kaç arama kaybedildi?"
         },
         {
-          "vo": "Genel vitrin tek tikla olusturulur: bolumler, tema, yayin.",
-          "text": "Tek tikla vitrin"
+          "vo": "Genel vitrin tek tıkla oluşturulur: bölümler, tema, yayın. Sizindir, sizin adınız altındadır ve siz güncellediğinizde güncellenir.",
+          "text": "Tek tık. Sizin."
         },
         {
-          "vo": "Yapay zeka asistani yaygin sorulari yanitlar; veri minimizasyonu ve denetim kaydi ile.",
-          "text": "Denetimli yapay zeka"
+          "vo": "Asistan sık sorulan soruları yanıtlar, veri minimizasyonu ve denetim günlüğüyle. Her etkileşim okunabilir bir iz bırakır.",
+          "text": "Minimize. Günlüklü."
         },
         {
-          "vo": "Bulut saglayiciya gonderme acik bir karar olarak kalir ve kapatilabilir.",
-          "text": "Kapatilabilir"
+          "vo": "Bir bulut sağlayıcısına gönderim açık bir karar olarak kalır ve kapatılabilir. Siz karar vermeden hiçbir şey çıkmaz.",
+          "text": "Siz olmadan hiçbir şey çıkmaz."
         },
         {
-          "vo": "Bulunun, yanitlayin ve verinizin kontrolunu koruyun.",
-          "text": "Verinizin kontrolu"
+          "vo": "Bulunun, yanıtlayın ve verinizin kontrolünü elinizde tutun. Paket önce tek tüzel kişilikte etkinleşir.",
+          "text": "Önce tek tüzel kişilik."
         }
-      ],
-      "audience": "Yöneticiler, pazarlama sorumluları"
+      ]
     },
     "VID-21": {
-      "title": "Sirketinizin Excel'i astiginin 3 isareti (9:16 kanca)",
-      "objective": "Kesif kancasi: taninabilir uc sinyal, tek CTA. Urun gosterimi yok.",
-      "hook": "Sirketinizin farkinda olmadan Excel'i astiginin uc isareti.",
-      "cta": "Bio'daki baglanti: 14 gun deneme, kart yok.",
+      "title": "9:16 kanca — üç işaret, tek teşhis",
+      "objective": "Saf keşif formatı: ürün yok, argüman yok. Kaydırmayı durdurmalı ve uzun filme tıklama üretmeli. 14 günlük denemenin meşru olduğu tek yer burasıdır.",
+      "hook": "Şirketinizin farkında olmadan Excel'i aştığının üç işareti.",
+      "cta": "Bio'daki bağlantı: 14 günlük deneme, kart yok — leopardo-rh.com/essai",
       "beats": [
         {
-          "vo": "Sirketinizin farkinda olmadan Excel'i astiginin uc isareti.",
-          "text": "3 isaret"
+          "vo": "Şirketinizin farkında olmadan Excel'i aştığının üç işareti.",
+          "text": "Üç işaret."
         },
         {
-          "vo": "Bir: bordronuz tek bir kisiye bagli.",
-          "text": "1. Tek bir kisi"
+          "vo": "Bir: bordronuz tek bir kişiye bağlı. Ve o kişi izinde.",
+          "text": "1. Bordro tek kişiye bağlı."
         },
         {
-          "vo": "Iki: puantajlariniz WhatsApp'a fotograf olarak geliyor.",
-          "text": "2. Fotograflar"
+          "vo": "İki: devam kayıtlarınız WhatsApp'a fotoğraf olarak geliyor ve biri onları yeniden yazıyor.",
+          "text": "2. Saatler fotoğraf olarak geliyor."
         },
         {
-          "vo": "Uc: bir saatlik isin gercek maliyetini bilmiyorsunuz. Leopardo biliyor.",
-          "text": "3. Gercek maliyet"
+          "vo": "Üç: bir saatlik işin maliyetini bilmiyorsunuz. Leopardo biliyor.",
+          "text": "3. Bir saatin maliyeti? Bilinmiyor."
         }
-      ],
-      "audience": "TikTok, Reels, Shorts, LinkedIn video"
+      ]
     },
     "VID-22": {
-      "title": "Musteri referansi: once / sonra (9:16)",
-      "objective": "Yeniden kullanilabilir referans yapisi: once, tetikleyici, sonra, tavsiye. Gercek bir musteriyle cekilecek.",
-      "hook": "Onceden cumayi tablolari yeniden birlestirmekle gecirirdim.",
-      "cta": "Urun sitesinde tam vaka calismasini gorun.",
+      "title": "Referans — önce, tetikleyici, sonra, tavsiye",
+      "objective": "Yeniden kullanılabilir referans yapısı: önce, tetikleyici, sonra, tavsiye. Gerçek bir müşteriyle çekilecek.",
+      "hook": "Önceden cumayı tabloları yeniden birleştirerek geçiriyordum.",
+      "cta": "Ürün sitesinde tam vaka çalışmasını görün",
       "beats": [
         {
-          "vo": "Onceden cumayi tablolari yeniden birlestirmekle gecirirdim.",
-          "text": "Once"
+          "vo": "Önceden cumayı tabloları yeniden birleştirerek geçiriyordum.",
+          "text": "Önce."
         },
         {
-          "vo": "Devam takibi ve bordroyla basladik, cunku hatalarin en pahali oldugu yer orasiydi.",
-          "text": "Tetikleyici"
+          "vo": "Devam takibi ve bordroyla başladık, çünkü hataların en çok maliyet yarattığı yer orasıydı.",
+          "text": "Tetikleyici."
         },
         {
-          "vo": "Bugun cuma baska bir sey icin.",
-          "text": "Sonra"
+          "vo": "Bugün cuma başka bir şey için. Ve grup toplamı elimde ayın on ikisinde değil, pazartesi sabahı var.",
+          "text": "Sonuç, tarihli."
         },
         {
-          "vo": "Tavsiyem: her seyle degil, tek bir modulle baslayin.",
-          "text": "Her seferinde tek modul"
+          "vo": "Tavsiyem: her şeyle değil, tek modülle başlayın.",
+          "text": "Önce tek modül."
         }
-      ],
-      "audience": "Sosyal medya, referans sayfası, satış sunumu"
+      ]
     },
     "VID-23": {
-      "title": "30 dakikadan kisa surede kurulum (9:16)",
-      "objective": "Gecis korkusunu azaltmak: gercek dort kurulum adimini gostermek.",
-      "hook": "Gecisin uc ay surdugunu dusunuyorsunuz. Iste gercek dort adim.",
-      "cta": "14 gunluk denemeyi baslatin.",
+      "title": "12 haftalık pilot — hafta hafta ne oluyor",
+      "objective": "Korpustaki bir boşluğu doldur: hiçbir film pilotun nasıl işlediğini anlatmıyor. Oysa demoda sonra bir CFO'nun kalan tek sorusu budur. Senaryo segment değiştirir: self-servis işe alım VID-13 ve VID-22'de kalır.",
+      "hook": "On iki hafta, bir tüzel kişilik, bir saha. Ne olduğu ve sonunda neyin doğru olması gerektiği.",
+      "cta": "Pilot çerçevesini isteyin — leopardo-rh.com/pilote",
       "beats": [
         {
-          "vo": "Gecisin uc ay surdugunu dusunuyorsunuz. Iste gercek dort adim.",
-          "text": "4 adim"
+          "vo": "On iki hafta, bir tüzel kişilik, bir saha. Ne olduğu.",
+          "text": "12 hafta. 1 tüzel kişilik."
         },
         {
-          "vo": "Bir: sirketi olusturun ve yoneticileri davet edin.",
-          "text": "1. Olustur"
+          "vo": "Birinci ve ikinci hafta: ana kayıt yüklenir, BT ekibiniz güvenlik dosyasını alır.",
+          "text": "H1-H2: ana kayıt + dosya."
         },
         {
-          "vo": "Iki: calisanlari ve sozlesmeleri ice aktarin.",
-          "text": "2. Ice aktar"
+          "vo": "Üçüncü ile onuncu hafta: saha giriş yapar, bordro çalışır. Araca atfedilebilir hata olmadan üç bordro.",
+          "text": "3 bordro, hata yok."
         },
         {
-          "vo": "Uc: is paketini etkinlestirin. Dort: giris yapin. Hepsi bu.",
-          "text": "3. Etkinlestir - 4. Giris yap"
+          "vo": "On birinci ve on ikinci hafta: saatler denetlenir, teknik inceleme sonuçlar üzerinde yapılır.",
+          "text": "Saatlerin %100'ü kanıtlandı."
         },
         {
-          "vo": "Otuz dakikadan kisa surede, kredi karti olmadan.",
-          "text": "30 dakika"
+          "vo": "Önceden yazılmış üç kriter. Sonunda ya doğrudur ya değildir.",
+          "text": "Önce yazıldı. Sonra doğrulandı."
         }
-      ],
-      "audience": "Deneme sürecindeki adaylar, oryantasyon"
+      ]
     },
     "VID-24": {
-      "title": "Farm OS: parsel, suru, hasat, marj",
-      "objective": "Farm OS paketini (BC-37) gostermek: parseller ve urunler, is takvimi, girdiler ve stok, ekipman, hayvan varligi, hasatlar ve izlenebilirlik, alim ve satis, maliyetler ve karlilik.",
-      "hook": "Ne ektiginizi biliyorsunuz. Parselin ne kazandirdigini biliyor musunuz?",
-      "cta": "Farm OS paketini urun sitesinden etkinlestirin, paket ucreti yok.",
+      "title": "Farm OS — parsel ne kazandırdı",
+      "objective": "Farm OS paketini göster (BC-37): parseller ve ürünler, iş takvimi, girdiler ve stok, ekipman, hayvan varlığı, hasat ve izlenebilirlik, alım satım, maliyet ve kârlılık.",
+      "hook": "Ne ektiğinizi biliyorsunuz. Her parselin ne kazandırdığını biliyor musunuz?",
+      "cta": "Tek işletmede pilot isteyin — leopardo-rh.com/pilote",
       "beats": [
         {
-          "vo": "Ne ektiginizi biliyorsunuz. Her parselin gercekte ne kazandirdigini nadiren biliyorsunuz.",
-          "text": "Ekmek kolay. Saymak degil."
+          "vo": "Ne ektiğinizi biliyorsunuz. Her parselin ne kazandırdığını biliyor musunuz?",
+          "text": "Parsel ne kazandırdı?"
         },
         {
-          "vo": "Farm OS parsel kaydini tutar: her parsel, urunu, beyan edilen alani, uretim dongusu.",
-          "text": "Parseller ve uretim donguleri"
+          "vo": "Farm OS parsel kaydını tutar: her parsel, ürünü, beyan edilen alanı, üretim döngüsü. Bu bir plan değil, sonraki tüm hesaplamaların referansıdır.",
+          "text": "Parsel kaydı, her şeyin referansı."
         },
         {
-          "vo": "Is takvimi tarladan doldurulur, ag olmadan bile. Her kayit benzersiz bir kimlik tasir: hicbir sey iki kez sayilmaz.",
-          "text": "Tarlada giris, cevrimdisi"
+          "vo": "İş takvimi tarladan doldurulur, ağ olmasa bile. Her giriş benzersiz bir tanımlayıcı taşır: hiçbir şey iki kez sayılmaz.",
+          "text": "Ağ yok. Tekrar yok."
         },
         {
-          "vo": "Girdiler ve stok, ekipman, hayvan varligi, hasatlar ve izlenebilirlik: bir hasat tek bir stok partisi olusturur ve her cikis tipli bir harekettir.",
-          "text": "Stok, suru, hasatlar"
+          "vo": "Girdiler ve stok, ekipman, hayvan varlığı, hasat ve izlenebilirlik: bir hasat tek bir stok partisi oluşturur ve her çıkış tipli bir harekettir.",
+          "text": "Bir hasat, bir parti."
         },
         {
-          "vo": "Alim, satis, maliyet ve karlilik ayni verilerle hesaplanir. Farm OS paketi dahildir: platforma odersiniz, sektore degil.",
-          "text": "Maliyet ve karlilik - paket dahil"
+          "vo": "Alım, satım, maliyet ve kârlılık aynı veriden hesaplanır. Farm OS paketi ücretsizdir: sektörü değil, platformu ödersiniz.",
+          "text": "Parsel başına kârlılık."
         }
-      ],
-      "audience": "Çiftçiler, hayvancılık üreticileri, tarım işletmeleri ve kooperatifler"
+      ]
     },
     "VID-25": {
-      "title": "International Trade OS: RFQ'dan teslim maliyetine",
-      "objective": "International Trade OS paketini (BC-36) gostermek: tedarik ve karsitaraflar, cok tedarikcili RFQ, teklifler, siparisler, tasima, teslim maliyeti ve belge destegi.",
-      "hook": "Marjiniz satista kaybolmaz. Teklif ile konteyner arasinda kaybolur.",
-      "cta": "International Trade OS paketini urun sitesinden etkinlestirin, paket ucreti yok.",
+      "title": "Trade OS — teklif fiyatı değil, teslim maliyeti",
+      "objective": "International Trade OS paketini göster (BC-36): tedarik ve karşı taraflar, çok tedarikçili RFQ, teklifler, siparişler, taşıma, teslim maliyeti ve belge desteği.",
+      "hook": "Teklif imzalandı. Teslim maliyetinizi biliyor musunuz, yoksa yalnızca satış fiyatınızı mı?",
+      "cta": "Tek akışta pilot isteyin — leopardo-rh.com/pilote",
       "beats": [
         {
-          "vo": "Marjiniz satis aninda kaybolmaz. Teklif ile konteyner arasinda kaybolur.",
-          "text": "Teklif evet der. Konteyner hayir."
+          "vo": "Teklif imzalandı. Teslim maliyetinizi biliyor musunuz, yoksa yalnızca satış fiyatınızı mı?",
+          "text": "Teslim maliyeti, yoksa satış fiyatı?"
         },
         {
-          "vo": "Trade OS karsitaraflarinizi ve urun katalogunuzu tutar: alim tarafinda da satis tarafinda da. Ayni sirket hem ithal hem ihrac edebilir: sabit rol yok.",
-          "text": "Al ve sat, sabit rol yok"
+          "vo": "Marjınız satış anında kaybolmaz. Teklif ile konteyner arasında kaybolur: taşıma, belgeler, masraflar ve hiç doğrulanmamış bir koridor tahmini.",
+          "text": "Teklif ile konteyner arasında."
         },
         {
-          "vo": "Birden fazla tedarikciye fiyat talebi gonderir, teklifleri karsilastirir, en iyisini siparise cevirirsiniz.",
-          "text": "Cok tedarikcili RFQ"
+          "vo": "Trade OS karşı taraflarınızı ve kataloğunuzu tutar, alım tarafında da satım tarafında da. Aynı şirket hem ithal hem ihraç edebilir: hiçbir rol dayatılmaz.",
+          "text": "Al ve sat, dayatılan rol yok."
         },
         {
-          "vo": "Tasima, belgeler ve maliyetler siparise baglanir. Teslim maliyeti koridor tahminiyle degil, gercek verilerle hesaplanir.",
-          "text": "Teslim maliyeti, tahmin degil"
+          "vo": "Birkaç tedarikçiye fiyat talebi gönderir, teklifleri karşılaştırır, sonra en iyisini siparişe dönüştürürsünüz. Taşıma, belgeler ve maliyetler o siparişe bağlanır.",
+          "text": "Karşılaştır, sonra sipariş ver."
         },
         {
-          "vo": "Belge destegi evraklarinizi hazirlar. Ne forwarder'in ne gumrugun yerine gecer: oraya hazir gitmenizi saglar.",
-          "text": "Hazir, gumrukten gecmis degil"
+          "vo": "Teslim maliyeti gerçek veriden hesaplanır. Belge desteği evraklarınızı hazırlar: ne forvarderi ne gümrüğü değiştirir, sizi hazırlıklı götürür.",
+          "text": "Hazır, değiştirilmiş değil."
         }
-      ],
-      "audience": "İthalatçılar, ihracatçılar, B2B toptancılar, nakliye acenteleri"
+      ]
     },
     "VID-26": {
-      "title": "Restoran: yogun servis, aksamin marji (9:16 TikTok)",
-      "objective": "Restoran dikeyini yerel dikey formatta turetmek: salondaki yogun servisi ve aksam marjini, uzun urun gosterimi olmadan anlatmak. Tam surum icin 16:9 VID-05 filmine yonlendirir.",
-      "hook": "Yogun servis bitti. Servisin size ne kazandirdigini biliyor musunuz?",
-      "cta": "Tam film (16:9) bio'da - 14 gun deneme, kart yok.",
+      "title": "Restoran 9:16 — servis ne kazandırdı",
+      "objective": "Restoran dikeyini yerel dikey formatta uyarla: yoğun servisi ve akşam marjını göster, uzun ürün demosu olmadan. Tam sürüm için 16:9 VID-05'e yönlendirir.",
+      "hook": "Yoğunluk bitti. Servisin ne kazandırdığını biliyor musunuz — yoksa yalnızca ne tahsil ettiğini mi?",
+      "cta": "Bio'da tam film (16:9) — Restoran paketini etkinleştirin, paket ücreti yok",
       "beats": [
         {
-          "vo": "Yogun servis bitti. Servisin size ne kazandirdigini biliyor musunuz?",
-          "text": "Yogun servis bitti."
+          "vo": "Yoğunluk bitti. Servisin ne kazandırdığını biliyor musunuz — yoksa yalnızca ne tahsil ettiğini mi?",
+          "text": "Kazandırdı, yoksa tahsil etti?"
         },
         {
-          "vo": "Tahsil edilen adisyonlar, bahsisler, ikramlar, iptal edilen kusatlar: hepsi orada, ama uc ayri yerde.",
-          "text": "3 yer. 0 genel gorunum."
+          "vo": "Adisyonlar, bahşişler, indirimler, iptal edilen kuverler: hepsi orada, ama üç ayrı yerde.",
+          "text": "Üç yer."
         },
         {
-          "vo": "Leopardo salonu tutar: siparisler, tahsilatlar, bahsisler ve indirimler ayni gunde.",
-          "text": "Salon, tahsilat, bahsis"
+          "vo": "Leopardo salonu tutar: siparişler, tahsilatlar, bahşişler ve indirimler aynı günde.",
+          "text": "Tek gün."
         },
         {
-          "vo": "Ve aksam, servis basina gercek marj - ciro degil, marj.",
-          "text": "Marj, ciro degil"
+          "vo": "Ve akşam, servis başına gerçek marj. Ciro değil. Marj.",
+          "text": "Marj, ciro değil."
         },
         {
-          "vo": "Restoran: salondan aksamin marjina. Tam film bio'da.",
-          "text": "Tam film bio'da"
+          "vo": "Restoran: salondan akşam marjına. Tam film bio'da.",
+          "text": "Tam film bio'da."
         }
-      ],
-      "audience": "Restoran sahipleri, salon yöneticileri, restoran zincirleri — TikTok, Reels, Shorts"
+      ]
     },
     "VID-27": {
-      "title": "Eczane: geri cekilen parti, recete (9:16 TikTok)",
-      "objective": "Eczane dikeyini yerel dikey formatta turetmek: geri cekilen parti ve recete defteri, uzun urun gosterimi olmadan. Tam surum icin 16:9 VID-07 filmine yonlendirir.",
-      "hook": "Geri cekilen bir parti. Nereye gittigini biliyor musunuz?",
-      "cta": "Tam film (16:9) bio'da - PharmaManager paketini etkinlestirin, paket ucreti yok.",
+      "title": "Eczane 9:16 — geri çağrılan parti",
+      "objective": "Eczane dikeyini yerel dikey formatta uyarla: geri çağrılan parti ve reçete defteri, uzun ürün demosu olmadan. Tam sürüm için 16:9 VID-07'ye yönlendirir.",
+      "hook": "Bu sabah bir parti geri çağrıldı. Nereye gittiğini biliyor musunuz — ve ne kadar sürede?",
+      "cta": "Bio'da tam film (16:9) — PharmaManager paketini etkinleştirin, paket ücreti yok",
       "beats": [
         {
-          "vo": "Geri cekilen bir parti. Nereye gittigini biliyor musunuz?",
-          "text": "Geri cekilen bir parti."
+          "vo": "Bu sabah bir parti geri çağrıldı. Nereye gittiğini biliyor musunuz — ve ne kadar sürede?",
+          "text": "Ne kadar sürede?"
         },
         {
-          "vo": "Uc defter, iki tablo, bir kasa. Ve hic cikmamasi gereken bir kutu.",
-          "text": "3 yer. 0 izlenebilirlik."
+          "vo": "Üç defter, iki tablo, bir kasa. Ve hiç çıkmaması gereken bir kutu.",
+          "text": "Çıkmaması gereken bir kutu."
         },
         {
-          "vo": "Leopardo stogu parti parti tutar, son kullanma tarihi tezgahta izlenir.",
-          "text": "Parti bazli stok"
+          "vo": "Leopardo stoğu parti parti tutar, son kullanma tarihi tezgahta izlenir.",
+          "text": "Parti parti."
         },
         {
-          "vo": "Recete defteri kimin neyi ne zaman verdigini saklar.",
-          "text": "Kim neyi verdi"
+          "vo": "Reçete defteri kimin neyi, ne zaman verdiğini tutar.",
+          "text": "Kim, neyi, ne zaman."
         },
         {
           "vo": "Eczane: tezgahtan partiye. Tam film bio'da.",
-          "text": "Tam film bio'da"
+          "text": "Tam film bio'da."
         }
-      ],
-      "audience": "Eczacılar, eczane çalışanları, eczane grupları — TikTok, Reels, Shorts"
+      ]
     },
     "VID-28": {
-      "title": "Konaklama: oda, kira sozlesmesi, marj (9:16 TikTok)",
-      "objective": "Konaklama dikeyini yerel dikey formatta turetmek: gercek envanter ve kira sozlesmeleri, uzun urun gosterimi olmadan. Tam surum icin 16:9 VID-08 filmine yonlendirir.",
-      "hook": "Bos oda hicbir seye mal olmaz. Iki kez sayilan oda sezona mal olur.",
-      "cta": "Tam film (16:9) bio'da - HospitalityManager paketini etkinlestirin, paket ucreti yok.",
+      "title": "Konaklama 9:16 — iki kez satılan oda",
+      "objective": "Konaklama dikeyini yerel dikey formatta uyarla: gerçek envanter ve kira sözleşmeleri, uzun ürün demosu olmadan. Tam sürüm için 16:9 VID-08'e yönlendirir.",
+      "hook": "İki kez sayılan bir oda. Bu sezon size kaç geceye mal oldu?",
+      "cta": "Bio'da tam film (16:9) — HospitalityManager paketini etkinleştirin, paket ücreti yok",
       "beats": [
         {
-          "vo": "Bos oda hicbir seye mal olmaz. Iki kez sayilan oda sezona mal olur.",
-          "text": "Iki kez sayildi."
+          "vo": "İki kez sayılan bir oda. Bu sezon size kaç geceye mal oldu?",
+          "text": "Kaç gece kaybedildi?"
         },
         {
-          "vo": "Rezervasyonlar defterde, envanter tabloda, kira sozlesmeleri cekmecede.",
-          "text": "3 kaynak. 1 envanter."
+          "vo": "Rezervasyonlar defterde, envanter tabloda, kira sözleşmeleri çekmecede.",
+          "text": "Üç kaynak."
         },
         {
-          "vo": "Leopardo rezervasyonlari gercek envantere oturtur: odalar, ekipman, durumlar.",
-          "text": "Gercek envanter uzerinde"
+          "vo": "Leopardo rezervasyonları gerçek envantere oturtur: odalar, ekipman, durumlar.",
+          "text": "Gerçek envanter."
         },
         {
-          "vo": "Uzun donem kiralamada sozlesmeler ve kiralar ayni aracta izlenir.",
-          "text": "Sozlesmeler ve kiralar"
+          "vo": "Ve uzun süreli kiralama sözleşmeleri ve kiraları aynı araçta izler.",
+          "text": "Sözleşmeler ve kiralar."
         },
         {
           "vo": "Konaklama: odadan marja. Tam film bio'da.",
-          "text": "Tam film bio'da"
+          "text": "Tam film bio'da."
         }
-      ],
-      "audience": "Otelciler, rezidans ve uzun süreli kiralama yöneticileri — TikTok, Reels, Shorts"
+      ]
     },
     "VID-29": {
-      "title": "Okul: not, devamsizlik, velinin telefonu (9:16 TikTok)",
-      "objective": "Okul dikeyini yerel dikey formatta turetmek: not, devamsizlik ve velinin telefonu, uzun urun gosterimi olmadan. Tam surum icin 16:9 VID-10 filmine yonlendirir.",
-      "hook": "Not tabloda. Devamsizlik defterde. Veli ise resepsiyonu ariyor.",
-      "cta": "Tam film (16:9) bio'da - EduManager paketini etkinlestirin, paket ucreti yok.",
+      "title": "Okul 9:16 — üç kez girilen not",
+      "objective": "Okul dikeyini yerel dikey formatta uyarla: not, devamsızlık ve veli araması, uzun ürün demosu olmadan. Tam sürüm için 16:9 VID-10'a yönlendirir.",
+      "hook": "Not bir kez girilir. Karne çıkmadan önce kaç kişi yeniden girer?",
+      "cta": "Bio'da tam film (16:9) — EduManager paketini etkinleştirin, paket ücreti yok",
       "beats": [
         {
-          "vo": "Not tabloda. Devamsizlik defterde. Veli ise resepsiyonu ariyor.",
-          "text": "3 kaynak. 0 butun."
+          "vo": "Not bir kez girilir. Karne çıkmadan önce kaç kişi yeniden girer?",
+          "text": "Kaç kez?"
         },
         {
-          "vo": "Uc kisi ayni bilgiyi yeniden giriyor. Ve kimse hangisinin dogru oldugunu bilmiyor.",
-          "text": "Hangisi dogru?"
+          "vo": "Üç kişi aynı bilgiyi yeniden girer. Ve kimse hangisinin doğru olduğunu bilmez.",
+          "text": "Hangisi doğru?"
         },
         {
-          "vo": "Leopardo okullari ve siniflari tek bir referansta tutar.",
-          "text": "Okullar & siniflar"
+          "vo": "Leopardo okulları ve sınıfları tek ana kayıtta tutar.",
+          "text": "Tek ana kayıt."
         },
         {
-          "vo": "Notlar sinif bazinda girilir ve yeniden yazmadan birlestirilir.",
-          "text": "Birlestirilmis notlar"
+          "vo": "Notlar sınıf bazında girilir ve yeniden yazmadan konsolide edilir.",
+          "text": "Yeniden yazma yok."
         },
         {
-          "vo": "Okul: siniftan karneye. Tam film bio'da.",
-          "text": "Tam film bio'da"
+          "vo": "Okul: sınıftan karneye. Tam film bio'da.",
+          "text": "Tam film bio'da."
         }
-      ],
-      "audience": "Ozel okul mudurleri, okul gruplari, idari sorumlular - TikTok, Reels, Shorts"
+      ]
     },
     "VID-30": {
-      "title": "Akaryakit istasyonu: gece, pompa, marj (9:16 TikTok)",
-      "objective": "Akaryakit istasyonu dikeyini yerel dikey formatta turetmek: gece, pompa ve marj, uzun urun gosterimi olmadan. Tam surum icin 16:9 VID-11 filmine yonlendirir.",
-      "hook": "Istasyon hic kapanmaz. Sizin yonetiniz kapanir.",
-      "cta": "Tam film (16:9) bio'da - FuelStation paketini etkinlestirin, paket ucreti yok.",
+      "title": "Akaryakıt 9:16 — gece yarısı hasılatı",
+      "objective": "Akaryakıt dikeyini yerel dikey formatta uyarla: gece, pompa ve marj, uzun ürün demosu olmadan. Tam sürüm için 16:9 VID-11'e yönlendirir.",
+      "hook": "Gece sayımı yapıldı. Hangi güne bağladınız?",
+      "cta": "Bio'da tam film (16:9) — FuelStation paketini etkinleştirin, paket ücreti yok",
       "beats": [
         {
-          "vo": "Istasyon hic kapanmaz. Sizin yonetiniz kapanir.",
-          "text": "24 saat."
+          "vo": "Gece sayımı yapıldı. Hangi güne bağladınız?",
+          "text": "Hangi gün?"
         },
         {
-          "vo": "Gece sayimi deftere yazilir. Ertesi gun kimse hangi gune ait oldugunu bilmez.",
-          "text": "Hangi gun?"
+          "vo": "Sayım defterde yapılır. Ertesi gün kimse hasılatı hangi güne bağlayacağını bilmez.",
+          "text": "Gece yarısı ve kimse bilmiyor."
         },
         {
-          "vo": "Leopardo pompalari ve hacimleri izler, her kaydi dogru gune baglar.",
-          "text": "Pompalar & hacimler"
+          "vo": "Leopardo pompaları ve hacimleri izler ve her kaydı doğru güne bağlar.",
+          "text": "Doğru gün."
         },
         {
-          "vo": "Vardiyali ekipler ag kesilse bile kiosktan giris yapar.",
-          "text": "Cevrimdisi kiosk"
+          "vo": "Vardiyalı ekipler ağ düştüğünde bile kioskta giriş yapar.",
+          "text": "Ağ olmasa bile."
         },
         {
-          "vo": "Akaryakit istasyonu: litreden gece bordrosuna. Tam film bio'da.",
-          "text": "Tam film bio'da"
+          "vo": "Akaryakıt: litreden gece bordrosuna. Tam film bio'da.",
+          "text": "Tam film bio'da."
         }
-      ],
-      "audience": "Akaryakit istasyonu yoneticileri, akaryakit dagitim aglari - TikTok, Reels, Shorts"
+      ]
     },
     "VID-31": {
-      "title": "Saglik: dosya, randevu, fatura (9:16 TikTok)",
-      "objective": "Saglik dikeyini yerel dikey formatta turetmek: hasta dosyasi, randevu ve bakim faturasi, uzun urun gosterimi olmadan. Tam surum icin 16:9 VID-09 filmine yonlendirir.",
-      "hook": "Hastanin dosyasi her zaman hastadan sonra gelir.",
-      "cta": "Tam film (16:9) bio'da - HealthManager paketini etkinlestirin, paket ucreti yok.",
-      "audience": "Ozel klinikler, bakim merkezleri, grup muayenehaneleri - TikTok, Reels, Shorts",
+      "title": "Sağlık 9:16 — bakımın gerisinde kalan fatura",
+      "objective": "Sağlık dikeyini yerel dikey formatta uyarla: hasta dosyası, randevu ve bakım faturası, uzun ürün demosu olmadan. Tam sürüm için 16:9 VID-09'a yönlendirir.",
+      "hook": "Bakım yapıldı. Faturanın bunu bilmesi ne kadar sürer?",
+      "cta": "Bio'da tam film (16:9) — HealthManager paketini etkinleştirin, paket ücreti yok",
       "beats": [
         {
-          "vo": "Hastanin dosyasi her zaman hastadan sonra gelir.",
-          "text": "Dosya en son gelir."
+          "vo": "Bakım yapıldı. Faturanın bunu bilmesi ne kadar sürer?",
+          "text": "Ne kadar sürer?"
         },
         {
-          "vo": "Resepsiyon saati yazar. Bakim veren bakimi yazar. Faturalama hepsini hafizadan yeniden kurar.",
-          "text": "3 yer. 1 hasta."
+          "vo": "Resepsiyon saati not eder. Bakım veren bakımı not eder. Faturalama her şeyi hafızadan yeniden kurar.",
+          "text": "Üç versiyon."
         },
         {
-          "vo": "Leopardo tek bir hasta dosyasi acar; resepsiyon, bakim ve faturalama arasinda paylasilir.",
-          "text": "Tek hasta dosyasi"
+          "vo": "Leopardo resepsiyon, bakım ve faturalama arasında paylaşılan tek hasta dosyası açar.",
+          "text": "Tek dosya."
         },
         {
-          "vo": "Randevu, hastayi uc kez aramadan yeniden planlanir. Fatura bakimi takip eder.",
-          "text": "Randevu & fatura"
+          "vo": "Randevu, hastayı üç kez aramadan yeniden planlanır. Fatura bakımı izler.",
+          "text": "Fatura bakımı izler."
         },
         {
-          "vo": "Saglik: koridordan faturaya. Tam film bio'da.",
-          "text": "Tam film bio'da"
+          "vo": "Sağlık: koridordan faturaya. Tam film bio'da.",
+          "text": "Tam film bio'da."
         }
       ]
     },
     "VID-32": {
-      "title": "VTC: yolculuk, en yakin sofor, marj (9:16 TikTok)",
-      "objective": "VTC dikeyini yerel dikey formatta turetmek: rezervasyon, en yakin sofore dagitim ve yolculuk takibi, uzun urun gosterimi olmadan. Tam surum icin 16:9 VID-12 filmine yonlendirir.",
-      "hook": "Musteri ariyor. En yakin kim, elle ariyorsunuz.",
-      "cta": "Tam film (16:9) bio'da - VTC paketini etkinlestirin, paket ucreti yok.",
-      "audience": "VTC ve taksi filolari, yerel mobilite platformlari - TikTok, Reels, Shorts",
+      "title": "VTC 9:16 — yandaki sürücü",
+      "objective": "VTC dikeyini yerel dikey formatta uyarla: rezervasyon, en yakın sürücüye dağıtım ve yolculuk takibi, uzun ürün demosu olmadan. Tam sürüm için 16:9 VID-12'ye yönlendirir.",
+      "hook": "Müşteri arıyor. Bir sürücünün atanması kaç dakika sürer?",
+      "cta": "Bio'da tam film (16:9) — VTC paketini etkinleştirin, paket ücreti yok",
       "beats": [
         {
-          "vo": "Musteri ariyor. En yakin kim, elle ariyorsunuz.",
-          "text": "Elle dagitim."
+          "vo": "Müşteri arıyor. Bir sürücünün atanması kaç dakika sürer?",
+          "text": "Kaç dakika?"
         },
         {
-          "vo": "Bir yolculuk icin uc telefon. Ve yan sokaktaki sofor hala bekliyor.",
-          "text": "Bir yolculuk, uc arama."
+          "vo": "Bir yolculuk için üç arama. Ve yandaki sürücü hâlâ bekliyor.",
+          "text": "Hâlâ bekliyor."
         },
         {
-          "vo": "Leopardo rezervasyonu alir ve jeo-mekansal cekirdegin hesapladigi en yakin sofore dagitir.",
-          "text": "En yakin sofore dagitim"
+          "vo": "Leopardo rezervasyonu alır ve jeo-uzamsal çekirdek tarafından hesaplanan en yakın sürücüye dağıtır.",
+          "text": "En yakın."
         },
         {
-          "vo": "Tarife yolculuga gore uygulanir ve takip sonuna kadar gorunur kalir.",
-          "text": "Tarife & takip"
+          "vo": "Tarife yolculuğa göre uygulanır ve takip sona kadar görünür kalır.",
+          "text": "Sabit tarife. Sürekli takip."
         },
         {
-          "vo": "VTC: aramadan yolculuga. Tam film bio'da.",
-          "text": "Tam film bio'da"
+          "vo": "VTC: aramadan yolculuğa. Tam film bio'da.",
+          "text": "Tam film bio'da."
         }
       ]
     },
     "VID-33": {
-      "title": "Teslimat: tur, kanit, takip",
-      "objective": "Delivery modulunu (BC-26) goster: turlar ve duraklar, teslimat kaniti (POD), alici takibi ve muhasebe ile mutabik kapida odeme (COD) tahsilatlari.",
-      "hook": "Kanitsiz teslim edilen bir koli, baslayan bir itirazdir.",
-      "cta": "Delivery modulunu urun sitesinden etkinlestirin, paket ucreti yok.",
-      "audience": "Tasimacilar, teslimat acenteleri, e-ticaret saticilari, teslimat yapan restoranlar",
+      "title": "Teslimat — söz değil, kanıt",
+      "objective": "Teslimat modülünü göster (BC-26): turlar ve duraklar, teslim kanıtı (POD), alıcı takibi, muhasebeyle mutabık kapıda tahsilat (COD).",
+      "hook": "Koli teslim edildi. Kanıtlayabiliyor musunuz, yoksa yalnızca iddia mı ediyorsunuz?",
+      "cta": "Tek turda pilot isteyin — leopardo-rh.com/pilote",
       "beats": [
         {
-          "vo": "Kanitsiz teslim edilen bir koli, baslayan bir itirazdir.",
-          "text": "Teslim edildi mi, edilmedi mi?"
+          "vo": "Koli teslim edildi. Kanıtlayabiliyor musunuz, yoksa yalnızca iddia mı ediyorsunuz?",
+          "text": "Kanıtla, yoksa iddia et?"
         },
         {
-          "vo": "Delivery modulu turu duzenler: alimlar, duraklar, gecis sirasi ve her duragin durumu.",
-          "text": "Tur & duraklar"
+          "vo": "Kanıtsız teslim edilen bir koli, başlayan bir itilaftır. Ve itilaf her zaman izi olmayanın aleyhine sonuçlanır.",
+          "text": "İtilaf başlıyor."
         },
         {
-          "vo": "Her durakta bir teslimat kaniti: fotograf, imza, zaman damgasi. Kolinin bir izi var, bir sozu degil.",
-          "text": "Teslimat kaniti (POD)"
+          "vo": "Teslimat modülü turu düzenler: toplamalar, duraklar, geçiş sırası ve her durağın durumu.",
+          "text": "Her durak, durumu."
         },
         {
-          "vo": "Alici, paylasilan takip baglantisiyla teslimatini izler ve bildirimlerden cikabilir.",
-          "text": "Alici takibi & bildirimden cikma"
+          "vo": "Her durakta bir kanıt: fotoğraf, imza, zaman damgası. Kolinin bir sözü değil, bir izi vardır. Alıcı teslimatı bir bağlantıyla izler ve bildirimlerden çıkabilir.",
+          "text": "Fotoğraf. İmza. Zaman damgası."
         },
         {
-          "vo": "Kapida odeme tahsilatlari muhasebe ile mutabik hale gelir. Delivery modulu ucretsizdir: sektoru degil, platformu odersiniz.",
-          "text": "COD tahsilatlari - modul ucretsiz"
+          "vo": "Kapıda tahsilat muhasebeyle mutabık edilir. Modül ücretsizdir: sektörü değil, platformu ödersiniz.",
+          "text": "Tahsil edildi, mutabık."
         }
       ]
     },
     "VID-34": {
-      "title": "Kutuphane: katalog, erisim, okuma",
-      "objective": "Library modulunu goster: dijital kaynak katalogu (kitaplar, e-kitaplar, kilavuzlar, el kitaplari, raporlar, makaleler), erisim modelleri, birim satin alma, okuma ilerlemesi ve anlamsal arama.",
-      "hook": "Bir tabloda yasayan kaynak katalogu eninde sonunda yalan soyler.",
-      "cta": "Kutuphane modulunu urun sitesinden etkinlestirin, paket ucreti yok.",
-      "audience": "Egitim kurumlari, sirketler, kaynak yayinlayan kuruluslar",
+      "title": "Kütüphane — yalan söylemeyen katalog",
+      "objective": "Kütüphane modülünü göster: dijital kaynak kataloğu (kitaplar, e-kitaplar, rehberler, kılavuzlar, raporlar, makaleler), erişim modelleri, tek satın alma, okuma ilerlemesi ve anlamsal arama.",
+      "hook": "Kataloğunuzdaki kaç kaynak hâlâ erişilebilir ve kime?",
+      "cta": "Tek katalogda pilot isteyin — leopardo-rh.com/pilote",
       "beats": [
         {
-          "vo": "Bir tabloda yasayan kaynak katalogu eninde sonunda yalan soyler.",
-          "text": "Raydan cikan katalog."
+          "vo": "Kataloğunuzdaki kaç kaynak hâlâ erişilebilir ve kime?",
+          "text": "Erişilebilir, ve kime?"
         },
         {
-          "vo": "Kutuphane katalogu tutar: kitaplar, e-kitaplar, kilavuzlar, el kitaplari, raporlar, makaleler; kategori ve koleksiyona gore.",
-          "text": "Katalog & koleksiyonlar"
+          "vo": "Tabloda yaşayan bir katalog her zaman yalan söylemeye başlar: ölü bir bağlantı, unutulmuş bir erişim, kimsenin bildirmediği geri çekilmiş bir kaynak.",
+          "text": "Katalog yalan söylemeye başlar."
         },
         {
-          "vo": "Her kaynagin erisim modeli vardir: ucretsiz, yalnizca okuma, birim satin alma, abonelige dahil veya kurulusunuza ozel.",
-          "text": "Ucretsiz - okuma - satin alma - abonelik - ozel"
+          "vo": "Kütüphane kataloğu tutar: kitaplar, e-kitaplar, rehberler, kılavuzlar, raporlar, makaleler, kategoriye ve koleksiyona göre düzenlenmiş.",
+          "text": "Düzenlenmiş, yığılmamış."
         },
         {
-          "vo": "Okuyucu kaldigi yerden devam eder: okuma ilerlemesi kaynak kaynak kaydedilir.",
-          "text": "Kaldiginiz yerden devam"
+          "vo": "Her kaynağın erişim modeli vardır: açık, yalnızca okuma, tek satın alma, aboneliğe dahil veya kuruluşunuza özel. Hak kişiyi değil, kaynağı izler.",
+          "text": "Hak kaynağı izler."
         },
         {
-          "vo": "Arama bir kaynagi yalnizca basligiyla degil, anlamiyla bulur. Kutuphane ucretsizdir: sektoru degil, platformu odersiniz.",
-          "text": "Anlama gore arama - modul ucretsiz"
+          "vo": "Okuyucu bıraktığı yerden devam eder ve arama bir kaynağı yalnızca başlığıyla değil, anlamıyla bulur. Kütüphane ücretsizdir.",
+          "text": "Devam et. Bul."
         }
       ]
     },
     "VID-35": {
-      "title": "Filo & kameralar: giden ve ceken",
-      "objective": "Fleet ve Cameras modullerini goster: araclar ve atamalar, vadeler (sigorta, muayene) ve uyarilar, sureli ve kayitli erisimle izlenen IP kameralar, tekillestirilmis uyarilar.",
-      "hook": "Bozulan bir arac, duran bir turdur. Sessiz bir kamera, kalan bir suphedir.",
-      "cta": "Fleet ve Cameras modullerini urun sitesinden etkinlestirin, paket ucreti yok.",
-      "audience": "Arac filosu olan sirketler, izlenecek sahalar, filo yoneticileri",
+      "title": "Filo ve kameralar — vade ve erişim",
+      "objective": "Filo ve Kameralar modüllerini göster: araçlar ve atamalar, vadeler (sigorta, muayene) ve uyarılar, süreli ve günlüklü erişimle denetlenen IP kameralar, tekilleştirilmiş uyarılar.",
+      "hook": "Kaçırılan bir muayene: kaç gün yoldan uzak ve hangi tarihte öğrendiniz?",
+      "cta": "Tek filoda pilot isteyin — leopardo-rh.com/pilote",
       "beats": [
         {
-          "vo": "Bozulan bir arac, duran bir turdur. Sessiz bir kamera, kalan bir suphedir.",
-          "text": "Gitmesi gereken. Cekmesi gereken."
+          "vo": "Kaçırılan bir muayene: kaç gün yoldan uzak ve hangi tarihte öğrendiniz?",
+          "text": "Hangi tarihte öğrendiniz?"
         },
         {
-          "vo": "Filo her araci tutar: plaka, marka, kilometre, sofor ve saha atamasi.",
-          "text": "Araclar & atamalar"
+          "vo": "Bozulan bir araç, duran bir turdur. Sessiz bir kamera, kalan bir şüphedir. Her iki durumda da maliyet ekipman değil: birinin öğrenmesinden önceki gecikmedir.",
+          "text": "Maliyet, gecikmedir."
         },
         {
-          "vo": "Sigorta ve muayenenin bir vadesi vardir. Sistem vadesi gelen araclari listeler ve tarihten once uyari verir.",
-          "text": "Vadeler & uyarilar"
+          "vo": "Filo her aracı tutar: plaka, marka, kilometre, bir sürücüye ve bir sahaya atama. Sigorta ve muayenenin bir vadesi vardır ve uyarı tarihten önce gider.",
+          "text": "Uyarı önce gider."
         },
         {
-          "vo": "IP kameralar tanimlanir, izlenir ve sureli bir erisim baglantisiyla goruntulenir. Her erisim kaydedilir.",
-          "text": "Kameralar & kayitli erisim"
+          "vo": "IP kameralar tanımlanır, denetlenir ve süreli bir erişim bağlantısıyla görüntülenir. Her erişim günlüklenir.",
+          "text": "Süresi dolan bağlantı. Günlüklü erişim."
         },
         {
-          "vo": "Kamera uyarilari tekillestirilir: bir hareket patlamasi tek bir uyari uretir. Filo ve Kameralar ucretsizdir: sektoru degil, platformu odersiniz.",
-          "text": "Tekillestirilmis uyarilar - moduller ucretsiz"
+          "vo": "Uyarılar tekilleştirilir: bir hareket patlaması tek bir uyarı üretir. Filo ve Kameralar ücretsizdir: sektörü değil, platformu ödersiniz.",
+          "text": "Bir patlama, bir uyarı."
         }
       ]
     },
     "VID-36": {
-      "title": "Perakende: kasa, stok, cevrimici magaza",
-      "objective": "Retail modulunu (BC-17) gosterir: oturum ve kapanis ile POS kasa, izlenen hareketlerle tutulan stok, cevrimici siparisler ve Leopardo Marche pazar yeri, satis raporlari.",
-      "hook": "Kasa bir sey soyler, stok baska bir sey. Ay sonunda kimse hangisinin dogru oldugunu bilmez.",
-      "cta": "Retail paketini urun sitesinden etkinlestirin, paket ucreti yok.",
-      "audience": "Esnaflar, magazalar, marketler, e-ticaret saticilari, satis noktasi yoneticileri",
+      "title": "Perakende — anlatılan değil, hesaplanan kasa farkı",
+      "objective": "Perakende modülünü göster (BC-17): oturum ve kapanışlı POS kasası, izli hareketlerle tutulan stok, çevrimiçi siparişler ve Leopardo Marche pazar yeri, satış raporları.",
+      "hook": "Kasa kapandı. Farkı hesaplıyor musunuz, yoksa açıklıyor musunuz?",
+      "cta": "Tek satış noktasında pilot isteyin — leopardo-rh.com/pilote",
       "beats": [
         {
-          "vo": "Kasa bir sey soyler, stok baska bir sey. Ay sonunda kimse hangisinin dogru oldugunu bilmez.",
-          "text": "Iki sayi. Hic anlasma yok."
+          "vo": "Kasa kapandı. Farkı hesaplıyor musunuz, yoksa açıklıyor musunuz?",
+          "text": "Hesaplandı, yoksa açıklandı?"
         },
         {
-          "vo": "Kasa bir oturum acar, tahsil eder, fisi yazdirir ve hesaplanan bir farkla kapanir. Anlatilan bir fark degil.",
-          "text": "Oturum, tahsilat, kapanis"
+          "vo": "Kasa bir şey söyler, stok başka bir şey. Ay sonunda kimse kimin haklı olduğunu bilmez ve fark hesaplanmak yerine anlatılır.",
+          "text": "Kim haklı?"
         },
         {
-          "vo": "Her satis stogu dusurur. Her giris, her kayip, her transfer izlenen bir hareket birakir: stok asla negatife dusmez.",
-          "text": "Hareketlerle tutulan stok"
+          "vo": "Kasa bir oturum açar, tahsil eder, fişi basar ve hesaplanmış bir farkla kapanır. Anlatılmış bir farkla değil.",
+          "text": "Hesaplanmış bir fark."
         },
         {
-          "vo": "Cevrimici magaza ayni katalogu satar ve Leopardo Marche pazar yeri yalnizca etkinlestiren saticilari gosterir.",
-          "text": "Cevrimici magaza & pazar yeri"
+          "vo": "Her satış stoğu düşürür. Her giriş, her kayıp, her transfer izli bir hareket bırakır: stok negatife düşemez.",
+          "text": "İzli bir hareket."
         },
         {
-          "vo": "Gunun satislari, en cok satan urunler, kasa farki, stok degeri: raporlar sunucu tarafinda hesaplanir. Retail ucretsizdir: sektoru degil, platformu odersiniz.",
-          "text": "Raporlar - modul ucretsiz"
+          "vo": "Çevrimiçi mağaza aynı kataloğu satar ve pazar yeri yalnızca etkinleştiren satıcıları gösterir. Perakende ücretsizdir: sektörü değil, platformu ödersiniz.",
+          "text": "Aynı katalog."
         }
       ]
     },
     "VID-37": {
-      "title": "Dayanisma bagislari: baglanti, bagis, odeme",
-      "objective": "Fundraising modulunu gosterir: kisa baglantiyla yayinlanan bagis kampanyasi, kart ve mobil para ile katkilar, toplama takibi, yararlaniciya odeme.",
-      "hook": "Bir defterde ve bir telefonda yasayan bir toplama, kimse dogrulayamaz.",
-      "cta": "Dayanisma Bagislari paketini urun sitesinden etkinlestirin, paket ucreti yok.",
-      "audience": "Dernekler, STK'lar, karsilikli yardim sandiklari, okullar, yurttas sirketler, kolektifler",
+      "title": "Bağış toplama — doğrulanabilir toplama",
+      "objective": "Bağış toplama modülünü göster: kısa bağlantıyla yayınlanan kampanya, kart ve mobil para katkıları, toplama takibi, yararlanıcıya aktarım.",
+      "hook": "Toplama kapandı. Bağış bağış, paranın nereye gittiğini gösterebiliyor musunuz?",
+      "cta": "Tek toplamada pilot isteyin — leopardo-rh.com/pilote",
       "beats": [
         {
-          "vo": "Bir defterde ve bir telefonda yasayan bir toplama, kimse dogrulayamaz.",
-          "text": "Kim ne verdi?"
+          "vo": "Toplama kapandı. Bağış bağış, paranın nereye gittiğini gösterebiliyor musunuz?",
+          "text": "Bağış bağış?"
         },
         {
-          "vo": "Kampanya kisa bir baglantiyla yayinlanir. WhatsApp'ta, sosyal medyada veya QR kod ile paylasilir. Bagis icin hesap gerekmez.",
-          "text": "Bir baglanti, bir bagis sayfasi"
+          "vo": "Defterde ve telefonda yaşayan bir toplamayı kimse doğrulayamaz. Ve doğrulanamayan bir toplama yeniden istenmez.",
+          "text": "Doğrulanamaz, yenilenemez."
         },
         {
-          "vo": "Katkilar banka karti veya mobil para ile gelir. Tutar kampanya ile sinirlidir ve bagis anonim kalabilir.",
-          "text": "Kart & mobil para"
+          "vo": "Kampanya kısa bir bağlantıyla yayınlanır. WhatsApp'ta, sosyal medyada veya bir QR koduyla paylaşılır. Bağış yapmak hesap gerektirmez.",
+          "text": "Hesapsız bağış."
         },
         {
-          "vo": "Toplama canli takip edilir: toplanan tutar, katki sayisi, destekci duvari. Sorumlu nakit veya havale bagislarini da onaylar.",
-          "text": "Canli takip"
+          "vo": "Katkılar kartla veya mobil parayla gelir. Tutar kampanyayla sınırlıdır ve bağış anonim kalabilir. Sorumlu ayrıca nakit veya havale bağışlarını da onaylar.",
+          "text": "Kart, mobil para, nakit."
         },
         {
-          "vo": "Bakiye yararlaniciya mobil para veya havale ile odenir, her adimin izi kalir. Dayanisma Bagislari paketi ucretsizdir.",
-          "text": "Izlenen odeme - paket ucretsiz"
+          "vo": "Bakiye yararlanıcıya mobil para veya havale ile aktarılır, her adımın iziyle. Dayanışma Bağışları paketi ücretsizdir.",
+          "text": "Her adım izli."
         }
       ]
     },
     "VID-38": {
-      "title": "Muhasebe burosu: dosya, paylasim, disa aktarim",
-      "objective": "Buro yolculugunu gosterir: sureli baglantiyla paylasilan muhasebe belgeleri, kayitlar ve eslestirme, standart FEC disa aktarimi, mali yil kapanisi.",
-      "hook": "Her musterinin kendi disa aktarim formati var. Her ay sonu belge aviyla baslar.",
-      "cta": "20 dakikalik muhasebe demosu isteyin.",
-      "audience": "Mali musavirler, ortak burolar, CFO'lar, idari ve mali sorumlular",
+      "title": "Muhasebe bürosu — belge, mutabakat, dışa aktarma",
+      "objective": "Büronun yolculuğunu göster: süreli bağlantıyla paylaşılan muhasebe belgeleri, kayıtlar ve mutabakat, standart FEC dışa aktarımı, mali yıl kapanışı.",
+      "hook": "Ay sonu: müşterilerinizden belge istemekle kaç saat geçiyor?",
+      "cta": "Tek portföyde pilot isteyin — leopardo-rh.com/pilote",
       "beats": [
         {
-          "vo": "Her musterinin kendi disa aktarim formati var. Her ay sonu belge aviyla baslar.",
-          "text": "Ay belge aviyla baslar."
+          "vo": "Ay sonu: müşterilerinizden belge istemekle kaç saat geçiyor?",
+          "text": "Kaç saat?"
         },
         {
-          "vo": "Muhasebe belgeleri sureli bir baglantiyla paylasilir. Alici belgeyi acar, baska hicbir seyi degil.",
-          "text": "Sureli paylasim"
+          "vo": "Her müşterinin kendi dışa aktarma formatı var. Her ay sonu bir belge avıyla başlar ve büro bu zamanı iki kez öder: saat olarak ve kapanış gecikmesi olarak.",
+          "text": "Zaman, iki kez ödendi."
         },
         {
-          "vo": "Faturalar, iade faturalari, teklifler, irsaliyeler: her belgenin taslaktan odemeye kadar durumu ve bagli odemeleri vardir.",
-          "text": "Belgeler & durumlar"
+          "vo": "Muhasebe belgeleri süreli bir bağlantıyla paylaşılır. Alıcı belgeyi açar, başka bir şeyi değil.",
+          "text": "Bir belge, başka bir şey değil."
         },
         {
-          "vo": "Kayitlar arac icinde eslestirilir, kimin neyi mutabik kildiginin izi kalir. FEC disa aktarimi buroya uygun formatta cikar.",
-          "text": "Eslestirme & FEC aktarimi"
+          "vo": "Faturalar, iade faturaları, teklifler, irsaliyeler: her belgenin durumu vardır, taslaktan ödemeye, ödemeler bağlı olarak. Kayıtlar kimin neyi eşleştirdiğinin iziyle mutabık edilir.",
+          "text": "Her belge, durumu."
         },
         {
-          "vo": "Mali yil, tarih zorladiginda degil, hesaplar hazir oldugunda kapanir. Leopardo, buro ve musterisi icin ayni aracta.",
-          "text": "Kontrollu kapanis"
+          "vo": "FEC dışa aktarımı beklenen formatta çıkar. Mali yıl tarihin dayattığında değil, hesaplar hazır olduğunda kapanır. Leopardo, büro ve müşterisi için, aynı araçta.",
+          "text": "Hazır olduğunda kapat."
         }
       ]
     }
