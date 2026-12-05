@@ -48,6 +48,13 @@ front/web/public/og/*.png       !filter !diff !merge -text
 front/web/public/brand/*.png    !filter !diff !merge -text
 front/web/public/screenshots/*.png !filter !diff !merge -text
 front/web/public/surfaces/**/*.png !filter !diff !merge -text
+# #10304 (constat 2026-12-05) : même trou pour les PNG d'installation d'une
+# vitrine posée à la racine (`front/web/public/salon/*.png`, #10238). Plutôt
+# que d'ajouter une exception par dossier à chaque nouvelle vitrine, on
+# généralise : TOUT PNG sous `front/web/public/` est un binaire réel, jamais
+# un pointeur LFS (Vercel ne résout pas LFS, et `validate-and-sync` compare
+# le checkout CI au contenu commité).
+front/web/public/**/*.png       !filter !diff !merge -text
 # #10277 (constat 2026-12-05) : le glob `front/web/public/*.png` ne franchit
 # pas `/`, donc les 5 PNG d'installation de chaque vitrine
 # (`public/surfaces/<vertical>/*.png`, #10272) restaient sous le filtre LFS
