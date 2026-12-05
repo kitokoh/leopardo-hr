@@ -127,3 +127,33 @@ mention « gelé, pas de support ») ou **archivée** (sortie du monorepo).
 Non tranché ici volontairement : c'est un arbitrage **produit** (ce que l'équipe
 veut supporter commercialement), pas technique. Le coût de l'inaction est en
 revanche mesuré ci-dessus.
+
+---
+
+## `e2e-staging.yml` — désactivé volontairement, écart assumé (audit 2026-12-04)
+
+Dernier run : **2026-09-20**. Le déclencheur `workflow_run` est commenté dans le
+fichier, avec la raison écrite en clair (#7846) : faute de staging provisionné
+(#1485/#7256), ce workflow lançait Playwright **contre la production** free-tier
+Render après chaque déploiement de `main` — 5 119 runs cumulés, 429 et latence
+infligés à la prod, échecs récurrents.
+
+**Il ne doit donc pas être réactivé en l'état.** Le réactiver reproduirait
+exactement l'incident qu'il a causé. La recommandation d'audit « rétablir
+e2e-staging » était erronée sur ce point : le problème n'est pas que le workflow
+soit arrêté, c'est qu'il n'existe **aucun environnement de staging** pour le
+faire tourner sans toucher la prod.
+
+L'écart réel, à assumer explicitement :
+
+- **Aucun smoke test automatique post-déploiement** ne couvre aujourd'hui `main`.
+  `deploy-main.yml` vérifie `/api/v1/health` (version + SHA), ce qui détecte un
+  déploiement raté mais pas une régression fonctionnelle.
+- Le smoke prod reste **exécutable à la demande** (`workflow_dispatch`), ce qui
+  est le bon compromis tant qu'il n'y a pas de staging.
+
+Pour rétablir un déclenchement automatique, il faut d'abord **provisionner un
+staging** et poser `vars.STAGING_API_URL` / `vars.STAGING_ADMIN_URL` /
+`vars.STAGING_WEB_URL`, puis décommenter le bloc `workflow_run` en vérifiant
+qu'il pointe le staging et non la prod. Tant que ce n'est pas fait, laisser
+désactivé est le comportement correct.
