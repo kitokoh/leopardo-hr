@@ -40,4 +40,7 @@ return [
     'connections' => [
         'invalid_delay' => 'Aktarma süresi 15 ile 240 dakika arasında olmalıdır.',
     ],
+    'manager' => [
+        'invalid_period' => 'Başlangıç tarihi bitiş tarihinden önce olmalıdır.',
+    ],
 ];

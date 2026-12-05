@@ -65,6 +65,10 @@ REGISTRY=(
   $'mobilite.leopardo.app\ttarget'
   # #9629 — vitrine Emploi (Careers), 8e surface grand public.
   $'emploi.leopardo.app\ttarget'
+  # #10276 — portail tout-en-un de la gamme grand public (« Leopardo
+  # Découvrir »), marque étalon de mesure du marketing. `target` : DNS à
+  # raccorder à la mise en ligne de la marque.
+  $'decouvrir.leopardo.app\ttarget'
   # #9704 — hôte du front web (proxy API same-origin). Référencé par les tests
   # de `front/admin-dashboard` (`VITE_API_PROXY_BASE_URL`) : le proxy stable
   # gagne toujours sur l'URL directe (#8707).

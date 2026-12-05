@@ -40,6 +40,31 @@ final class BrandingServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        // #10275 — les profils de surface VIVENT dans ce module, mais aucun
+        // provider ne les taggait : `$app->tagged('branding.surface_profiles')`
+        // était vide partout, donc le registre ne contenait que `generic` en
+        // production. Les 10 profils de verticale étaient du code mort — une
+        // Brand publiée rendait le socle `core.*` au lieu de sa surface
+        // spécialisée, sans qu'aucun test ne le voie (les tests construisent le
+        // registre à la main, ils ne passent pas par le conteneur).
+        //
+        // Le module possède le contenant ET le contenu de ses profils : il les
+        // enregistre lui-même. Une verticale qui livrerait son profil depuis son
+        // propre module garde la possibilité de tagger le sien de la même façon.
+        $this->app->tag([
+            \App\Modules\Branding\Domain\Surface\Profiles\RestaurantSurfaceProfile::class,
+            \App\Modules\Branding\Domain\Surface\Profiles\RetailSurfaceProfile::class,
+            \App\Modules\Branding\Domain\Surface\Profiles\PharmacySurfaceProfile::class,
+            \App\Modules\Branding\Domain\Surface\Profiles\TravelSurfaceProfile::class,
+            \App\Modules\Branding\Domain\Surface\Profiles\VtcSurfaceProfile::class,
+            \App\Modules\Branding\Domain\Surface\Profiles\FuelSurfaceProfile::class,
+            \App\Modules\Branding\Domain\Surface\Profiles\HospitalitySurfaceProfile::class,
+            \App\Modules\Branding\Domain\Surface\Profiles\HealthSurfaceProfile::class,
+            \App\Modules\Branding\Domain\Surface\Profiles\TradeSurfaceProfile::class,
+            \App\Modules\Branding\Domain\Surface\Profiles\TicketingSurfaceProfile::class,
+            \App\Modules\Branding\Domain\Surface\Profiles\CareersSurfaceProfile::class,
+        ], 'branding.surface_profiles');
+
         $this->app->singleton(SurfaceProfileRegistry::class, function ($app): SurfaceProfileRegistry {
             /** @var iterable<SurfaceProfileProvider> $tagged */
             $tagged = $app->tagged('branding.surface_profiles');
