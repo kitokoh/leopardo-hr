@@ -10,6 +10,7 @@ use App\Core\Tenant\TenantManager;
 use App\Modules\TravelAgency\Domain\Enums\TravelVehiclePositionSource;
 use App\Modules\TravelAgency\Domain\Models\TravelVehicle;
 use App\Modules\TravelAgency\Domain\Models\TravelVehiclePositionLog;
+use Illuminate\Support\Carbon;
 use Laravel\Sanctum\Sanctum;
 use Tests\RefreshTenantDatabase;
 use Tests\TestCase;
@@ -133,8 +134,11 @@ class TravelVehiclePositionHistoryTest extends TestCase
         $log = TravelVehiclePositionLog::query()->firstOrFail();
 
         // L'horodatage de la MESURE est conservé, pas celui de la réception.
+        // Comparaison à la valeur envoyée (et non à un second `now()`) : deux
+        // appels à `now()` peuvent tomber de part et d'autre d'une frontière de
+        // seconde et rendre le test instable.
         $this->assertSame(
-            now()->subMinutes(12)->toDateTimeString(),
+            Carbon::parse($measuredAt)->toDateTimeString(),
             $log->recorded_at->toDateTimeString()
         );
     }

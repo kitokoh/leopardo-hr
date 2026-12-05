@@ -1,3 +1,4 @@
+import 'package:flutter/semantics.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:leopardo_core/core/theme/app_colors.dart';
@@ -26,9 +27,7 @@ void main() {
   /// pose lui-même (les `InkWell` internes en ajoutent d'autres plus bas).
   SemanticsProperties propsOf(WidgetTester tester, Finder finder) {
     final semantics = tester.widget<Semantics>(
-      find
-          .descendant(of: finder, matching: find.byType(Semantics))
-          .first,
+      find.descendant(of: finder, matching: find.byType(Semantics)).first,
     );
     return semantics.properties;
   }

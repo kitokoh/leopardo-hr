@@ -115,7 +115,8 @@ class HomeScreen extends ConsumerWidget {
                         compact: true,
                         icon: Icons.bolt_outlined,
                         title: context.l10n.homeQuickActionsEmptyTitle,
-                        description: context.l10n.homeQuickActionsEmptyDescription,
+                        description:
+                            context.l10n.homeQuickActionsEmptyDescription,
                       )
                     else
                       _QuickActionsGrid(actions: quickActions),

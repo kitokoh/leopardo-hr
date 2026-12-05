@@ -6,6 +6,7 @@ namespace Tests\Unit\Branding;
 
 use App\Modules\Branding\Domain\Enums\BrandVertical;
 use App\Modules\Branding\Domain\Exceptions\DuplicateSurfaceProfileException;
+use App\Modules\Branding\Domain\Surface\Profiles\CareersSurfaceProfile;
 use App\Modules\Branding\Domain\Surface\Profiles\FuelSurfaceProfile;
 use App\Modules\Branding\Domain\Surface\Profiles\HealthSurfaceProfile;
 use App\Modules\Branding\Domain\Surface\Profiles\HospitalitySurfaceProfile;
@@ -46,6 +47,7 @@ final class SurfaceProfileRegistryTest extends TestCase
             new HealthSurfaceProfile,
             new TradeSurfaceProfile,
             new TicketingSurfaceProfile,
+            new CareersSurfaceProfile,
         ];
     }
 
@@ -61,8 +63,8 @@ final class SurfaceProfileRegistryTest extends TestCase
     {
         $registry = SurfaceProfileRegistry::build($this->allProviders());
 
-        $this->assertCount(11, $registry->all()); // 10 + generic
-        $this->assertCount(10, $registry->specialisedVerticals());
+        $this->assertCount(12, $registry->all()); // 11 + generic
+        $this->assertCount(11, $registry->specialisedVerticals());
     }
 
     public function test_unknown_vertical_falls_back_to_generic(): void
