@@ -70,21 +70,29 @@ class GlassTile extends StatelessWidget {
             child: Icon(icon, color: defaultIconColor, size: 24),
           ),
           const SizedBox(height: AppSpacing.md),
-          Text(
-            title,
-            style: AppTypography.title.copyWith(fontWeight: FontWeight.w600),
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
+          // `Flexible` : dans une grille à hauteur fixe, un texte agrandi
+          // (textScale 1.3) ne doit pas faire déborder la colonne — il se
+          // replie sur ses `maxLines` au lieu de pousser 26 px hors de la
+          // tuile (#10280).
+          Flexible(
+            child: Text(
+              title,
+              style: AppTypography.title.copyWith(fontWeight: FontWeight.w600),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+            ),
           ),
           if (subtitle != null) ...[
             const SizedBox(height: AppSpacing.xs),
-            Text(
-              subtitle!,
-              style: AppTypography.bodySmall.copyWith(
-                color: isDark ? Colors.white70 : Colors.black54,
+            Flexible(
+              child: Text(
+                subtitle!,
+                style: AppTypography.bodySmall.copyWith(
+                  color: isDark ? Colors.white70 : Colors.black54,
+                ),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
               ),
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
             ),
           ],
         ],

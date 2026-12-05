@@ -62,6 +62,12 @@ void main() {
 
     expect(find.byType(ShimmerLoading), findsWidgets);
     expect(find.text('Actions rapides'), findsNothing);
+
+    // `AuthNotifier.checkAuth` arme un `timeout(12 s)` : laisser ce timer
+    // pendant après la destruction de l'arbre fait échouer le test
+    // (« A Timer is still pending even after the widget tree was disposed »,
+    // #10280). On avance l'horloge au-delà du délai pour qu'il se résolve.
+    await tester.pump(const Duration(seconds: 13));
   });
 
   testWidgets('affiche les actions rapides quand elles existent',
