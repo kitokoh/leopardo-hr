@@ -8063,15 +8063,5 @@
   "connectorsStatusActive": "نشط",
   "connectorsStatusDraft": "مسودة",
   "connectorsStatusError": "خطأ",
-  "connectorsStatusRevoked": "ملغى",
-  "homeQuickActionsTitle": "إجراءات سريعة",
-  "homeQuickActionsSubtitleNew": "الخطوات الأولى المفيدة فعلاً.",
-  "homeQuickActionsSubtitle": "إجراءاتك الثلاثة لليوم.",
-  "homeQuickActionsEmptyTitle": "لا يوجد إجراء سريع بعد",
-  "homeQuickActionsEmptyDescription": "ستظهر اختصاراتك هنا بمجرد اكتمال ملفك الشخصي.",
-  "homeModulesTitle": "الوحدات النشطة",
-  "homeModulesSubtitle": "فقط المساحات المفتوحة لملفك الشخصي.",
-  "homeModulesEmptyTitle": "لا توجد وحدة مفتوحة",
-  "homeModulesEmptyDescription": "يمكن لمديرك تفعيل المساحات من لوحة التحكم.",
-  "homeLoadingLabel": "جارٍ تحميل مساحتك"
+  "connectorsStatusRevoked": "ملغى"
 }

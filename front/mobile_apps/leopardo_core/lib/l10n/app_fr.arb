@@ -8064,15 +8064,5 @@
   "connectorsStatusActive": "Actif",
   "connectorsStatusDraft": "Brouillon",
   "connectorsStatusError": "En erreur",
-  "connectorsStatusRevoked": "Révoqué",
-  "homeQuickActionsTitle": "Actions rapides",
-  "homeQuickActionsSubtitleNew": "Les premiers gestes vraiment utiles.",
-  "homeQuickActionsSubtitle": "Vos trois gestes RH du jour.",
-  "homeQuickActionsEmptyTitle": "Aucune action rapide pour le moment",
-  "homeQuickActionsEmptyDescription": "Vos raccourcis apparaitront ici des que votre profil sera complete.",
-  "homeModulesTitle": "Modules actifs",
-  "homeModulesSubtitle": "Uniquement les espaces ouverts pour votre profil.",
-  "homeModulesEmptyTitle": "Aucun module ouvert",
-  "homeModulesEmptyDescription": "Votre responsable peut activer des espaces depuis la console.",
-  "homeLoadingLabel": "Chargement de votre espace"
+  "connectorsStatusRevoked": "Révoqué"
 }
