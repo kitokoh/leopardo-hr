@@ -29,3 +29,4 @@ library                         flat      bibliotheque de contenus (36 fichiers)
 onboarding                      flat      parcours d'inscription (12 fichiers), pas de domain/
 marketing                       flat      pages marketing (10 fichiers), pas de domain/
 assistant                       flat      assistant conversationnel (9 fichiers), pas de domain/
+ui                              flat      primitives UI pures partagees public/prive (StatusBadge), aucun domain/ ni etat (#10273)
