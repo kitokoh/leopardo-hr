@@ -11741,5 +11741,174 @@
   "homeModulesSubtitle": "Only the spaces opened for your profile.",
   "homeModulesEmptyTitle": "No module open",
   "homeModulesEmptyDescription": "Your manager can enable spaces from the console.",
-  "homeLoadingLabel": "Loading your workspace"
+  "homeLoadingLabel": "Loading your workspace",
+  "eventsModule": {
+    "title": "Events",
+    "subtitle": "Run your weddings, ceremonies, concerts and other gatherings.",
+    "newEvent": "New event",
+    "back": "Back",
+    "cancel": "Cancel",
+    "add": "Add",
+    "saved": "Saved",
+    "deleted": "Deleted",
+    "publish": "Publish",
+    "published": "Event published",
+    "unpublish": "Unpublish",
+    "unpublished": "Event unpublished",
+    "archive": "Archive",
+    "archived": "Event archived",
+    "delete": "Delete",
+    "copyLink": "Copy link",
+    "linkCopied": "Link copied",
+    "viewPublic": "View public page",
+    "guestsShort": "guests",
+    "overdueTasks": "overdue tasks",
+    "errorGeneric": "Something went wrong. Please try again.",
+    "inactive": {
+      "title": "Events module inactive",
+      "body": "Enable the Events module to create and run your events."
+    },
+    "empty": {
+      "title": "No events yet",
+      "body": "Create your first event to get started."
+    },
+    "filter": {
+      "upcoming": "Upcoming",
+      "all": "All",
+      "archived": "Archived"
+    },
+    "kpi": {
+      "tickets": "Tickets",
+      "revenue": "Revenue",
+      "fill": "Fill rate",
+      "overdue": "Overdue",
+      "guests": "Guests",
+      "checkedIn": "Checked in",
+      "attendance": "Attendance rate",
+      "budget": "Budget",
+      "margin": "Margin",
+      "tasks": "Tasks"
+    },
+    "form": {
+      "title": "Create an event",
+      "subtitle": "A few details are enough to get started.",
+      "name": "Event name",
+      "namePlaceholder": "e.g. Awa and Karim's wedding",
+      "type": "Type",
+      "mode": "Ticketing mode",
+      "startsAt": "Starts",
+      "endsAt": "Ends",
+      "venue": "Venue",
+      "city": "City",
+      "capacity": "Capacity",
+      "description": "Description",
+      "create": "Create event",
+      "titleRequired": "The event name is required."
+    },
+    "tabs": {
+      "overview": "Overview",
+      "tickets": "Ticketing",
+      "orders": "Orders",
+      "guests": "Guests",
+      "budget": "Budget",
+      "vendors": "Vendors",
+      "tasks": "Checklist",
+      "checkin": "Check-in"
+    },
+    "tickets": {
+      "new": "New ticket type",
+      "add": "Add a ticket",
+      "name": "Name",
+      "price": "Price",
+      "quota": "Quota",
+      "unlimited": "Unlimited",
+      "onSale": "On sale",
+      "offSale": "Sales closed",
+      "activate": "Open sales",
+      "deactivate": "Close sales",
+      "created": "Ticket type created",
+      "empty": "No ticket type yet."
+    },
+    "orders": {
+      "reference": "Reference",
+      "buyer": "Buyer",
+      "total": "Total",
+      "status": "Status",
+      "markPaid": "Mark as paid",
+      "markedPaid": "Order marked as paid",
+      "cancel": "Cancel order",
+      "cancelled": "Order cancelled",
+      "empty": "No order yet."
+    },
+    "guests": {
+      "name": "Name",
+      "seats": "Seats",
+      "add": "Add a guest",
+      "import": "Import a list",
+      "importAction": "Import",
+      "imported": "Guests imported",
+      "created": "Guest added",
+      "accepted": "Accepted",
+      "declined": "Declined",
+      "maybe": "Maybe",
+      "pending": "Pending",
+      "empty": "No guest yet."
+    },
+    "budget": {
+      "label": "Label",
+      "planned": "Planned",
+      "actual": "Actual",
+      "add": "Add a line",
+      "empty": "No budget line."
+    },
+    "vendors": {
+      "name": "Name",
+      "phone": "Phone",
+      "amount": "Amount",
+      "add": "Add a vendor",
+      "prospect": "Prospect",
+      "confirmed": "Confirmed",
+      "declined": "Declined",
+      "empty": "No vendor recorded."
+    },
+    "tasks": {
+      "title": "Production checklist",
+      "add": "Add a task",
+      "overdue": "Overdue",
+      "empty": "No task planned."
+    },
+    "checkin": {
+      "title": "Check-in",
+      "hint": "Scan or type the ticket code.",
+      "validate": "Validate ticket"
+    },
+    "types": {
+      "wedding": "Wedding",
+      "ceremony": "Ceremony",
+      "concert": "Concert",
+      "conference": "Conference",
+      "festival": "Festival",
+      "corporate": "Corporate event",
+      "sport": "Sporting event",
+      "other": "Other"
+    },
+    "modes": {
+      "ticket": "Ticketing",
+      "rsvp": "Invitation (RSVP)",
+      "both": "Ticketing and invitation"
+    },
+    "guestsImportPlaceholder": "Sophie Martin;sophie@example.com;2\nJulien Bernard",
+    "public": {
+      "metaTitle": "Agenda — upcoming events",
+      "metaDescription": "Discover the weddings, ceremonies, concerts and other events published by organizers: programme, venue, ticketing and invitation.",
+      "metaDescriptionShort": "Weddings, ceremonies, concerts: discover published events and book your tickets.",
+      "notFoundTitle": "Event not found — Agenda",
+      "dateTbc": "Date to be confirmed",
+      "unlimited": "Unlimited availability",
+      "chooseCategory": "Choose a ticket category.",
+      "nameRequired": "Please enter your name.",
+      "orderFailed": "The order could not be recorded.",
+      "networkError": "Network unavailable. Please try again."
+    }
+  }
 }

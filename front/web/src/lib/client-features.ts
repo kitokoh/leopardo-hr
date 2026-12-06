@@ -94,7 +94,10 @@ export type ClientModuleKey =
   // BC-42 PRODUCTION (#10051/#10058) — verticale fabrication sur commande.
   // Meme cle que le mobile (`verticals/types.ts`) : la parite des cles est
   // verifiee par la garde de parite front.
-  | 'production';
+  | 'production'
+  // EVENTS (#10284) — verticale organisation d'événements (mariages,
+  // cérémonies, concerts) : espace organisateur `/evenements`.
+  | 'events';
 export type FeatureState = 'available' | 'trial' | 'locked';
 
 /**
@@ -103,7 +106,7 @@ export type FeatureState = 'available' | 'trial' | 'locked';
  * (#7225 — audit 2026-09-10 : le menu listait « Restaurant » à une agence de
  * voyage car les modules métier étaient rangés dans les groupes transverses.)
  */
-export type BusinessVertical = 'restaurant' | 'travel' | 'education' | 'fuel' | 'health' | 'commerce' | 'mobility' | 'trade' | 'hospitality' | 'production';
+export type BusinessVertical = 'restaurant' | 'travel' | 'education' | 'fuel' | 'health' | 'commerce' | 'mobility' | 'trade' | 'hospitality' | 'production' | 'events';
 
 /**
  * Portée d'un module :
@@ -711,6 +714,23 @@ export const CLIENT_MODULES: ClientModule[] = [
     upgradeLabel: 'Production sur commande (ordres, taches, qualite, livraison)',
     scope: 'business',
     vertical: 'production',
+  },
+  // EVENTS (#10284) — verticale organisation d'événements. `employee` figure
+  // dans `allowedRoles` : le jour J, un agent à la porte doit pouvoir scanner
+  // un billet sans être manager. Le contrôle fin est fait par `EventPolicy`
+  // côté serveur ; le flag tenant `events` reste la seconde barrière.
+  {
+    key: 'events',
+    href: '/evenements',
+    label: 'Événements',
+    group: 'general',
+    icon: Ticket,
+    capabilityKeys: ['events', 'can_view_events', 'can_manage_events'],
+    featureKeys: ['events'],
+    allowedRoles: ['super_admin', 'admin', 'manager', 'employee'],
+    upgradeLabel: 'Organisation d\'événements (billetterie, invités, budget)',
+    scope: 'business',
+    vertical: 'events',
   },
   // BC-16 EDU — EduManager (EDU-011/012/013, #5827/#5828/#5829). Navigation
   // rôle-aware, portée par la feature flag `edumanager` (activation tenant
