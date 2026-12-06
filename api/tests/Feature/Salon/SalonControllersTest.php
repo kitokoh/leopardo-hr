@@ -47,7 +47,6 @@ class SalonControllersTest extends TestCase
 
     private Company $companyB;
 
-    private Salon $salonA;
 
     private SalonService $serviceA;
 
@@ -81,7 +80,7 @@ class SalonControllersTest extends TestCase
         ]);
         $this->companyB = $companyB;
 
-        $this->salonA = $this->makeSalon($companyA, 'atelier-a', 'Atelier A');
+        $this->makeSalon($companyA, 'atelier-a', 'Atelier A');
         $this->makeSalon($companyB, 'atelier-b', 'Atelier B');
 
         $this->serviceA = $this->makeService($companyA, 'Coupe', 60, 4500);
@@ -199,7 +198,7 @@ class SalonControllersTest extends TestCase
         $appointment = SalonAppointment::query()->create([
             'company_id' => $company->id,
             'client_user_id' => $client?->getAttribute('id'),
-            'client_name' => $client?->first_name ?? 'Client',
+            'client_name' => $client->first_name ?? 'Client',
             'service_id' => $service->id,
             'staff_id' => $staff->id,
             'start_at' => $start,
@@ -224,7 +223,7 @@ class SalonControllersTest extends TestCase
             ->assertJsonCount(1, 'data.staff')
             ->assertJsonCount(7, 'data.hours');
 
-        $this->assertStringNotContainsString('company_id', $response->getContent());
+        $this->assertStringNotContainsString('company_id', (string) $response->getContent());
     }
 
     public function test_public_show_unknown_slug_is_404(): void

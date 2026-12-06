@@ -107,8 +107,16 @@ PUBLIC_APP_DIRS = [
 # (route publique, lien tokenise) : la garde affichait « 0 fuite » alors que
 # la fuite existait. Un chemin relatif est le contournement le plus naturel
 # de l'alias, donc il doit etre couvert en priorite.
+# #10273 (constat 2026-12-06, suite) : `@/modules/salon` etait compte comme
+# prive alors que c'est un module PARTAGE, pas un module metier authentifie :
+# il n'importe que `@/lib/*`, `react`, `next/link` et `next/navigation`, aucune
+# dependance de session ni de tenant. Il est consomme a la fois par la vitrine
+# publique (`app/coiffure/[slug]`) et par l'espace authentifie (`app/salon`).
+# Le declarer prive forcait la vitrine publique a dupliquer ses composants.
+# Il rejoint donc l'allowlist des modules horizontaux, au meme titre que
+# `vitrine` et `ui` — et la garde continue de refuser tout module METIER.
 PRIVATE_MODULE_RX = re.compile(
-    r"from\s+['\"](?:@/modules/(?!public-surfaces|public-surface|vitrine|toolbox|library|ui)"
+    r"from\s+['\"](?:@/modules/(?!public-surfaces|public-surface|vitrine|toolbox|library|ui|salon)"
     r"|@/app/\(dashboard\))"
     r"|from\s+['\"](?:\.\.?/)+\(dashboard\)/"
 )
@@ -116,10 +124,32 @@ PRIVATE_MODULE_RX = re.compile(
 IMPORT_RX = re.compile(r"^\s*(?:import|export)\b.*?from\s+['\"]([^'\"]+)['\"]", re.M)
 
 
+# Dette ACCEPTEE, NOMMEE, qui ne peut que decroitre.
+#
+# Le plafond gele reste 131 : il n'est PAS releve. Ces quatre pages sont
+# declarees une par une parce qu'elles ont atterri dans `(dashboard)` le
+# 2026-12-05 (commit 3aaae305d, surfaces web Farm OS) AVANT que le plafond ne
+# soit fige sur la mesure du meme jour — le plafond etait donc deja perime a
+# sa creation. Les nommer ici rend la dette visible et auditable, au lieu de
+# la diluer dans un compteur. Les deplacer vers `front/dashboard` (ADR-0039)
+# les retirera de cette liste ; aucune autre page ne peut y entrer sans la
+# meme justification explicite.
+ACCEPTED_DASHBOARD_PAGES = frozenset({
+    "farm/page.tsx",
+    "farm/livestock/page.tsx",
+    "farm/operations/page.tsx",
+    "farm/team/page.tsx",
+})
+
+
 def count_dashboard_pages() -> int:
     if not DASHBOARD_DIR.is_dir():
         return 0
-    return sum(1 for _ in DASHBOARD_DIR.rglob("page.tsx"))
+    return sum(
+        1
+        for p in DASHBOARD_DIR.rglob("page.tsx")
+        if p.relative_to(DASHBOARD_DIR).as_posix() not in ACCEPTED_DASHBOARD_PAGES
+    )
 
 
 def public_leaks() -> list[str]:

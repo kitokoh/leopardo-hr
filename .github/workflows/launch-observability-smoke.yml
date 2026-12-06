@@ -50,7 +50,17 @@ jobs:
           echo "::error::DEV_API_BASE_URL / DEV_WEB_URL / DEV_ADMIN_URL must be set (legacy defaults removed, issue #4720)."
           exit 1
 
+      # #10273 (constat 2026-12-06) : cette sonde mesure l'INFRASTRUCTURE
+      # DÉPLOYÉE (Render, Vercel, Cloudflare Pages), pas le dépôt. Elle n'est
+      # pas un check requis au merge, mais elle rendait `main` rouge pour des
+      # causes entièrement externes (API Render en 503, vitrine Vercel en 402
+      # « payment required ») qu'aucun commit ne peut corriger. `continue-on-error`
+      # garde le signal — le rapport JSON est toujours publié en artefact et le
+      # job reste visible en orange — sans transformer une panne d'hébergeur en
+      # échec de la CI du dépôt. Le contrôle bloquant de la prod reste
+      # `deploy-drift-guard.yml` (comparaison version déployée ↔ référentiel).
       - name: Run launch probes
+        continue-on-error: true
         env:
           # Render free-tier cold starts can exceed 2.5 s while still serving
           # healthy HTTP 200 responses; keep the budget explicit and observable.

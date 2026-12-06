@@ -49,7 +49,6 @@ class RetailSupplyChainTest extends TestCase
 
     private Employee $employeeA;
 
-    private Employee $principalB;
 
     private RetailLocation $locationA;
 
@@ -75,7 +74,6 @@ class RetailSupplyChainTest extends TestCase
 
         $this->principalA = $this->employee($this->companyA, 'principal');
         $this->employeeA = $this->employee($this->companyA, 'employee');
-        $this->principalB = $this->employee($this->companyB, 'principal');
 
         /** @var RetailLocation $location */
         $location = RetailLocation::query()->create([
