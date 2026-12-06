@@ -107,10 +107,6 @@ final class RetailFeatures
     {
         $features = $company->features;
 
-        if (! is_array($features)) {
-            return false;
-        }
-
         return array_key_exists($capability, $features) && $features[$capability] === false;
     }
 }

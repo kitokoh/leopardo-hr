@@ -24,6 +24,9 @@ class RetailCapabilityFlagsTest extends TestCase
 {
     use RefreshTenantDatabase;
 
+    /**
+     * @param  array<string, bool>  $features
+     */
     private function company(array $features): Company
     {
         /** @var Company $company */
