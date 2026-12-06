@@ -59,6 +59,8 @@ Le binaire est produit dans `dist/index.js`.
 | — | `--port` | port d'écoute HTTP (défaut `8787`) |
 | — | `--host` | interface d'écoute HTTP (défaut `127.0.0.1`) |
 | — | `--manifest` | manifeste A3 alternatif (défaut `manifest/tools.json`) |
+| — | `--max-body-bytes` | taille maximale du corps HTTP (défaut `1048576`, soit 1 Mio) |
+| — | `--allowed-origins` | origines autorisées, séparées par des virgules (défaut : aucune restriction) |
 
 > ⚠️ **Le jeton n'est jamais committé.** Il est fourni par l'environnement ou
 > par `--token`, et il porte les droits de l'utilisateur qui l'a émis : un jeton
@@ -90,6 +92,16 @@ LEOPARDO_API_TOKEN="$LEOPARDO_TOKEN" \
 Le transport est **stateless** : l'état métier vit dans Laravel, pas dans une
 session MCP. Plusieurs instances peuvent donc tourner derrière un load balancer
 sans affinité de session.
+
+**Durcissement (issue #10355).** Le transport HTTP refuse :
+- un corps au-delà de `--max-body-bytes` (`413`) — il n'est jamais lu en mémoire ;
+- une origine non listée dans `--allowed-origins` (`403`) — protection contre le
+  DNS rebinding ; l'absence d'en-tête `Origin` (clients non-navigateur) reste
+  acceptée ;
+- toute méthode autre que `POST` sur `/mcp` (`405`).
+
+En production, renseignez toujours `--allowed-origins` : sans lui, une page web
+malveillante peut parler au serveur local.
 
 ## 6. Brancher un client MCP
 
@@ -278,9 +290,12 @@ confirmation.
 | `Configuration manquante : --api-url…` (exit 2) | variables absentes | exporter `LEOPARDO_API_URL` et `LEOPARDO_API_TOKEN` |
 | `Refus ou erreur API (401)` | jeton expiré ou révoqué | réémettre un jeton Sanctum |
 | `Refus ou erreur API (403)` | RBAC : l'utilisateur n'a pas le droit | utiliser un jeton porteur du bon rôle |
-| `Outil inconnu : '…' (fail-closed)` | nom absent des deux manifestes | vérifier `tools/list`, puis régénérer |
-| `Outil '…' … sans route REST mappée` | outil A3 sans entrée `TOOL_ROUTES` | ajouter la route dans `src/tools/execute.ts` |
-| `Paramètre de chemin manquant : '…'` | argument obligatoire omis | lire `inputSchema` de l'outil |
+| `[TOOL_UNKNOWN]` | nom absent des deux manifestes | vérifier `tools/list`, puis régénérer |
+| `[TOOL_NOT_MAPPED]` | outil A3 sans entrée `TOOL_ROUTES` | ajouter la route dans `src/tools/execute.ts` |
+| `[TOOL_NOT_CONFIRMABLE]` | outil `write` généré sans handler de confirmation | ne pas réessayer : l'outil n'est pas proposable |
+| `[MISSING_PATH_PARAM]` | argument obligatoire omis | lire `inputSchema` de l'outil |
+| `[API_ERROR]` | refus/erreur côté Laravel | lire le `status` et le corps renvoyés |
+| `[NETWORK_ERROR]` | API injoignable | réessayer plus tard |
 | `EADDRINUSE` au démarrage HTTP | port déjà pris | `--port 0` (port éphémère) ou choisir un port libre |
 | Manifeste désynchronisé en CI | spec ou registre modifié sans régénération | relancer la commande de régénération du §8 |
 
@@ -293,7 +308,9 @@ npm test
 ```
 
 La suite couvre : le client HTTP, le chargement et la fusion des manifestes, le
-pont d'exécution (routes A3 et générées), les ressources MCP, et le transport
+pont d'exécution (routes A3 et générées), les ressources MCP, les métadonnées
+d'outil (`annotations`, `outputSchema`, `title`), la pagination de `tools/list`,
+le durcissement HTTP (limite de corps, `Origin`, `405`) et le transport
 Streamable HTTP en **intégration réelle** (serveur sur port éphémère, handshake,
 `tools/list`, `tools/call`, `healthz`, 404).
 

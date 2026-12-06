@@ -24,6 +24,8 @@ const { values } = parseArgs({
     "api-url": { type: "string" },
     token: { type: "string" },
     manifest: { type: "string" },
+    "max-body-bytes": { type: "string" },
+    "allowed-origins": { type: "string" },
   },
   allowPositionals: false,
 });
@@ -45,7 +47,22 @@ const api = new ApiClient({ baseUrl: apiUrl, token });
 
 if (values.transport === "http") {
   const port = Number.parseInt(values.port, 10);
-  await startHttp(tools, api, { port, host: values.host });
+  const maxBodyBytes =
+    values["max-body-bytes"] === undefined ? undefined : Number.parseInt(values["max-body-bytes"], 10);
+  const allowedOrigins =
+    values["allowed-origins"] === undefined
+      ? undefined
+      : values["allowed-origins"]
+          .split(",")
+          .map((origin) => origin.trim())
+          .filter((origin) => origin.length > 0);
+
+  await startHttp(tools, api, {
+    port,
+    host: values.host,
+    ...(maxBodyBytes === undefined ? {} : { maxBodyBytes }),
+    ...(allowedOrigins === undefined ? {} : { allowedOrigins }),
+  });
   process.stderr.write(`leopardo-mcp (http) à l'écoute sur http://${values.host}:${port}/mcp\n`);
 } else {
   await startStdio(tools, api);
