@@ -117,7 +117,19 @@ class FarmOsRouteProtectionTest extends TestCase
 
     public function test_farm_os_exposes_routes(): void
     {
-        $this->assertGreaterThanOrEqual(80, count($this->farmRoutes()), 'La verticale Farm OS doit exposer ses routes.');
+        // On compte les routes DÉCLARÉES (verbe + URI), pas les URI uniques :
+        // `farmRoutes()` indexe par URI et écrase donc les chemins qui portent
+        // plusieurs verbes (ex. GET + POST sur /farm/sites), ce qui ramenait le
+        // total à 73 alors que la verticale en expose 83.
+        $count = 0;
+
+        foreach (Route::getRoutes()->getRoutes() as $route) {
+            if (str_starts_with($route->uri(), 'api/v1/farm/')) {
+                $count++;
+            }
+        }
+
+        $this->assertGreaterThanOrEqual(80, $count, 'La verticale Farm OS doit exposer ses routes.');
     }
 
     public function test_every_farm_route_carries_the_tenant_middleware_stack(): void
