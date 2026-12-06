@@ -179,4 +179,26 @@ trait BelongsToCompany
 
         return $builder->withoutGlobalScope('company');
     }
+
+    /**
+     * #10377 — Parcours cross-tenant d'une SURFACE PUBLIQUE qui résout le
+     * tenant par un identifiant public (slug de salon, token de vitrine…) :
+     * à ce point du flux, `current_company` n'existe pas encore.
+     *
+     * Même contrat que {@see scopeCrossTenantForSystemTask} — justification
+     * obligatoire, assert non tautologique (doctrine #8014) — mais réservé
+     * aux surfaces publiques : `forCompany()` exige la company,
+     * `crossTenantForPlatformAdmin()` est réservé au super-admin et
+     * `crossTenantForSystemTask()` à la console/jobs.
+     *
+     * @param  Builder<static>  $builder
+     * @param  string  $justification  Raison + n° d'issue — ne doit pas être vide.
+     * @return Builder<static>
+     */
+    public function scopeCrossTenantForPublicSurface(Builder $builder, string $justification): Builder
+    {
+        assert($justification !== '', 'crossTenantForPublicSurface: justification obligatoire (#10377)');
+
+        return $builder->withoutGlobalScope('company');
+    }
 }
