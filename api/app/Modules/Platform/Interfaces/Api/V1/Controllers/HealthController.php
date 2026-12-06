@@ -145,7 +145,10 @@ class HealthController extends Controller
         $redis = $this->probes->checkRedis();
         $queue = $this->probes->checkQueue();
         $scheduler = $this->probes->checkScheduler();
-        $mail = $this->probes->checkMail();
+        // #10398 — sonde mail MISE EN CACHE (60 s) : la readiness ne doit pas
+        // ouvrir une connexion SMTP sortante à chaque appel (latence + échecs
+        // sous concurrence). Le verdict reste non critique (dégradant).
+        $mail = $this->probes->checkMailCached();
 
         $checks = [
             'database' => $database,

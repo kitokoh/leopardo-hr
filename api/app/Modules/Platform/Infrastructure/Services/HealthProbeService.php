@@ -7,6 +7,7 @@ namespace App\Modules\Platform\Infrastructure\Services;
 use App\Core\Mail\MailTransportDiagnostics;
 use App\Modules\Notification\Infrastructure\Services\ProductionDeliveryGuard;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Redis;
@@ -358,6 +359,37 @@ class HealthProbeService
      *
      * @return array{ok: bool, status: string, mailer?: string, port?: int, latency_ms?: int, error?: string}
      */
+    /**
+     * #10398 — sonde mail MISE EN CACHE pour `/health/ready`.
+     *
+     * `checkMail()` peut ouvrir une connexion SMTP sortante (port 587). Sur une
+     * sonde de readiness appelée en boucle par l'orchestrateur, ces connexions
+     * sortantes saturent puis échouent : mesuré 3 échecs sur 100 requêtes à
+     * 10 concurrents alors que la base, Redis et la file étaient sains.
+     *
+     * Le résultat est donc mémorisé 60 s : `/ready` reste local et bon marché
+     * (< 50 ms), et une panne réelle du mailer est vue au plus une minute plus
+     * tard. Le verdict reste NON critique (dégradant, jamais 503) — #7385.
+     *
+     * Si le cache lui-même est indisponible, on sonde directement : une sonde
+     * de santé ne doit jamais échouer parce que son cache est tombé.
+     */
+    public function checkMailCached(int $ttlSeconds = 60): array
+    {
+        try {
+            /** @var array<string, mixed> $cached */
+            $cached = Cache::remember(
+                'health:mail-probe',
+                $ttlSeconds,
+                fn (): array => $this->checkMail(),
+            );
+
+            return $cached;
+        } catch (Throwable) {
+            return $this->checkMail();
+        }
+    }
+
     public function checkMail(): array
     {
         $diagnostics = app(MailTransportDiagnostics::class);
