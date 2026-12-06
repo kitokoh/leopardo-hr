@@ -192,7 +192,7 @@ class SalonPublicController extends Controller
     {
         /** @var Salon|null $salon */
         $salon = Salon::query()
-            ->withoutGlobalScope('company')
+            ->crossTenantForPlatformAdmin()
             ->where('slug', $slug)
             ->first();
 
