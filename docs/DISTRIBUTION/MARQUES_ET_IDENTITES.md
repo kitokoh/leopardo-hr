@@ -143,6 +143,10 @@ problème nommé.
 4. **Signaler tout écart** entre ce tableau et le code : c'est un bug de
    distribution, pas une nuance.
 
+**Ce que la garde ne couvre pas :** la cohérence entre ce document et le code
+était un contrôle humain. Elle ne l'est plus : `check-distribution-brands.py`
+(issue #10369) la vérifie à chaque merge.
+
 ## 8. La garde
 
 `dev-hub/tools/check-independent-identities.sh` échoue si :
@@ -155,6 +159,26 @@ problème nommé.
 Elle a un `--self-test` : une duplication injectée doit être détectée, sinon la
 garde est cassée et le dit.
 
-**Ce que la garde ne couvre pas :** la cohérence entre ce document et le code.
-C'est un contrôle humain, à faire à chaque revue mensuelle
-(`PLAN_PARTAGE_ET_SUIVI.md` §5.2).
+### 8.1 La cohérence document ↔ code est désormais opposable
+
+`dev-hub/tools/check-distribution-brands.py` (issue #10369) ferme le trou que
+cette section nommait. Il **dérive** le tableau du code et vérifie cinq choses :
+
+| # | Vérification | Ce qu'elle empêche |
+|---|---|---|
+| 1 | chaque marque de `brand-line.ts` figure dans ce document | une marque invisible pour un commercial |
+| 2 | chaque domaine cité ici existe dans le code, et inversement | une promesse de domaine qui n'existe pas |
+| 3 | chaque `attribution.source` du code figure ici | un lien sortant non attribuable |
+| 4 | le nombre de marques annoncé est le nombre réel | « 8 marques » alors que le code en a 9 |
+| 5 | la couverture paie de `INTERNATIONAL.md` correspond au résolveur | « 21 pays » alors que le code en résout 26 |
+
+**Ce que la garde a trouvé en s'installant :** `INTERNATIONAL.md` annonçait
+21 pays quand le résolveur en enregistre **26**, et marquait `[à vérifier]` le
+Sénégal, qui est le seul pays en `production`. Le document sous-estimait le
+produit — un commercial vendait moins que ce qu'il pouvait vendre. Corrigé au
+§1.1 de `INTERNATIONAL.md`.
+
+**Ce qu'elle ne couvre pas :** la résolution DNS réelle des domaines. C'est une
+action propriétaire, hors dépôt ; `check-canonical-domain-live.sh` en a la
+charge quand un environnement est disponible.
+

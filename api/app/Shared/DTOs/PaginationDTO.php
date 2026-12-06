@@ -16,7 +16,7 @@ final readonly class PaginationDTO
     public static function fromArray(array $data): self
     {
         return new self(
-            perPage: min((int) ($data['per_page'] ?? 20), 100),
+            perPage: max(1, min((int) ($data['per_page'] ?? 20), 100)),
             page: max((int) ($data['page'] ?? 1), 1),
             sortBy: $data['sort_by'] ?? null,
             sortDir: in_array($data['sort_dir'] ?? 'asc', ['asc', 'desc']) ? ($data['sort_dir'] ?? 'asc') : 'asc',

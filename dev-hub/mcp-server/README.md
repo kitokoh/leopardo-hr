@@ -118,14 +118,15 @@ d'alerter sans re-parser un texte libre.
 | Source | Fichier | Produit par |
 |---|---|---|
 | Contrat A3 | `manifest/tools.json` | `php artisan ai:tools:manifest` |
-| Surface CRUD | `manifest/openapi-tools.json` | `python3 dev-hub/tools/generate-mcp-openapi-tools.py` |
+| Surface CRUD | `manifest/openapi-tools.json` | `python3 dev-hub/tools/generate-mcp-openapi-tools.py --include-actions` |
 
 **Le contrat A3 gagne toujours** en cas de collision de nom : un outil déclaré
 par un BC propriétaire porte une sémantique métier que le générateur ne peut pas
 déduire d'un verbe HTTP.
 
 Le générateur n'expose pas les ~1 950 opérations de la spec : il filtre par
-allowlist de tags (RH/plateforme + verticales Travel et Restaurant), par verbe
+allowlist de tags (RH/plateforme + verticales Travel, Restaurant, FuelStation et
+Retail), par verbe
 CRUD (les endpoints d'action — `/approve`,
 `/lock`, `/confirm`… — restent sur `PendingAction`) et exclut `/public/*` et
 `/webhooks/*`.
