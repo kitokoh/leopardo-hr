@@ -33,7 +33,7 @@ acheteur :
 |---|---|---|
 | 4 locales produit (fr, en, tr, ar) | `livré` | `shared/i18n/locales/` |
 | Arabe en RTL | `livré` | locales `ar` |
-| Moteur de paie multi-pays | `livré` (21 pays résolus) | moteur ; **règles en statut `pilot`** |
+| Moteur de paie multi-pays | `livré` (26 pays résolus) | `CountryRulesResolver::defaultRulesMap()` ; **1 pays en `production` (SN), 25 en `pilot`** |
 | Paiement international | `livré` | Stripe |
 | Paiement Maghreb | `livré` | Chargily |
 | Auto-hébergement | `livré` | MIT, Docker, Render |
@@ -43,10 +43,16 @@ acheteur :
 `[sourcé]` `docs/marketing/strategie-distribution.md` Pilier C et
 `docs/architecture/IDENTITES_PARTIES_INDEPENDANTES.md`.
 
-**La nuance qui compte :** le **moteur** de paie est livré ; les **règles** de
-chaque pays sont en statut `pilot`. On peut donc vendre « un moteur qui gère
-plusieurs pays », jamais « une paie conforme dans 21 pays ». La différence est
-la même qu'entre « un moteur de calcul » et « un calcul validé par un expert ».
+**La nuance qui compte :** le **moteur** de paie est livré et résout **26 codes
+pays** ; les **règles** de 25 d'entre eux sont en statut `pilot`, une seule
+(le Sénégal) est en `production`. On peut donc vendre « un moteur qui gère
+26 pays », jamais « une paie conforme dans 26 pays ». La différence est la même
+qu'entre « un moteur de calcul » et « un calcul validé par un expert ».
+
+Le tableau ci-dessous est **dérivé du code** par
+`dev-hub/tools/check-payroll-coverage.py` (garde CI) : il ne peut plus
+diverger de `CountryRulesResolver::defaultRulesMap()` ni des
+`confidenceLevel()` des classes de règles.
 
 ## 2. Les marchés, et comment on les choisit
 
@@ -68,15 +74,54 @@ Un marché entre dans le plan si **quatre** conditions sont réunies :
 | **Algérie (DZ)** | fr, ar | Chargily | `pilot` | communautés, outbound | **marché d'origine** |
 | **Maroc (MA)** | fr, ar | Chargily | `pilot` | communautés, outbound | proche |
 | **Tunisie (TN)** | fr, ar | Chargily | `pilot` | communautés | proche |
-| **Sénégal (SN)** | fr | Stripe | `[à vérifier]` | communautés | à ouvrir |
-| **Côte d'Ivoire (CI)** | fr | Stripe | `[à vérifier]` | communautés | à ouvrir |
-| **Turquie (TR)** | tr | Stripe | `[à vérifier]` | SEO, social | à ouvrir |
-| **Golfe (AE, SA)** | en, ar | Stripe | `[à vérifier]` | partenaires | à ouvrir |
-| **Afrique anglophone (NG, KE)** | en | Stripe | `[à vérifier]` | SEO, social | à ouvrir |
-| **Europe francophone (FR, BE)** | fr | Stripe | `[à vérifier]` | SEO, partenaires | à ouvrir |
+| **Sénégal (SN)** | fr | Stripe | `production` | communautés | à ouvrir |
+| **Côte d'Ivoire (CI)** | fr | Stripe | `pilot` | communautés | à ouvrir |
+| **Turquie (TR)** | tr | Stripe | `pilot` | SEO, social | à ouvrir |
+| **Golfe (AE, SA)** | en, ar | Stripe | `pilot` | partenaires | à ouvrir |
+| **Afrique anglophone (NG, KE, GH)** | en | Stripe | `pilot` | SEO, social | à ouvrir |
+| **Europe francophone (FR, BE)** | fr | Stripe | `pilot` (FR) | SEO, partenaires | à ouvrir |
 
-`[sourcé]` pour les locales et les paiements ; `[à vérifier]` pour la couverture
-paie pays par pays — c'est un contrôle à faire avant toute promesse.
+`[sourcé]` pour les locales et les paiements ; la colonne **Paie** est
+**dérivée du code** (`confidenceLevel()` de chaque classe de règles) et
+verrouillée par la garde `check-payroll-coverage.py`.
+
+**Règle applicable pays par pays :** un marché dont la paie n'est pas en
+`production` se vend **sans la paie** — le moteur calcule, mais aucune
+conformité n'est promise. Aujourd'hui seul le Sénégal est en `production` ;
+tous les autres marchés se vendent donc sans engagement de conformité paie.
+
+#### Couverture paie complète (26 codes, dérivée du code)
+
+<!-- payroll-coverage:start -->
+| Code | Classe de règles | Confiance |
+|---|---|---|
+| `AE` | `UnitedArabEmiratesPayrollRules` | `pilot` |
+| `BF` | `CedeaoPayrollRules` | `pilot` |
+| `BJ` | `CedeaoPayrollRules` | `pilot` |
+| `CA` | `CanadaPayrollRules` | `pilot` |
+| `CF` | `CemacPayrollRules` | `pilot` |
+| `CG` | `CemacPayrollRules` | `pilot` |
+| `CI` | `CedeaoPayrollRules` | `pilot` |
+| `CM` | `CemacPayrollRules` | `pilot` |
+| `DZ` | `AlgeriaPayrollRules` | `pilot` |
+| `FR` | `FrancePayrollRules` | `pilot` |
+| `GA` | `CemacPayrollRules` | `pilot` |
+| `GB` | `UnitedKingdomPayrollRules` | `pilot` |
+| `GH` | `GhanaPayrollRules` | `pilot` |
+| `GQ` | `CemacPayrollRules` | `pilot` |
+| `KE` | `KenyaPayrollRules` | `pilot` |
+| `MA` | `MoroccoPayrollRules` | `pilot` |
+| `ML` | `CedeaoPayrollRules` | `pilot` |
+| `NE` | `CedeaoPayrollRules` | `pilot` |
+| `NG` | `NigeriaPayrollRules` | `pilot` |
+| `SA` | `SaudiArabiaPayrollRules` | `pilot` |
+| `SN` | `SenegalPayrollRules` | `production` |
+| `TD` | `CemacPayrollRules` | `pilot` |
+| `TG` | `CedeaoPayrollRules` | `pilot` |
+| `TN` | `TunisiaPayrollRules` | `pilot` |
+| `TR` | `TurkeyPayrollRules` | `pilot` |
+| `US` | `UnitedStatesPayrollRules` | `pilot` |
+<!-- payroll-coverage:end -->
 
 **Règle :** un marché dont la paie n'est pas vérifiée se vend **sans** la paie
 (pointage, absences, CRM), jamais avec. Vendre la paie sur un pays non vérifié
