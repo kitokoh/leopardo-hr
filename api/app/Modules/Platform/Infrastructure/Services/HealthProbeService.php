@@ -7,6 +7,7 @@ namespace App\Modules\Platform\Infrastructure\Services;
 use App\Core\Mail\MailTransportDiagnostics;
 use App\Modules\Notification\Infrastructure\Services\ProductionDeliveryGuard;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Redis;
@@ -47,6 +48,19 @@ class HealthProbeService
      * transformer une panne SMTP en lenteur d'endpoint.
      */
     private const MAIL_CONNECT_TIMEOUT_SECONDS = 2;
+
+    /**
+     * #10398 — durée de mise en cache de la sonde mail pour `/health/ready`.
+     *
+     * La sonde SMTP ouvre une connexion sortante : appelée à chaque requête
+     * par l'orchestrateur (Render `healthCheckPath`), elle échoue sous
+     * concurrence et fait répondre non-2xx à une instance saine. `/ready` lit
+     * donc un verdict mis en cache 30 s ; la sonde fraîche reste disponible
+     * sur `/health/diagnostics` (super admin).
+     */
+    private const MAIL_READY_CACHE_TTL_SECONDS = 30;
+
+    private const MAIL_READY_CACHE_KEY = 'health:ready:mail';
 
     /**
      * @return array{ok: bool, latency_ms?: int, error?: string}
@@ -395,6 +409,38 @@ class HealthProbeService
         }
 
         return ['ok' => true, 'status' => 'unprobed', 'mailer' => $mailer];
+    }
+
+    /**
+     * #10398 — verdict mail pour `/health/ready`, mis en cache court.
+     *
+     * Le chemin chaud de readiness ne doit dépendre d'aucun service externe :
+     * on réutilise le dernier verdict (30 s) et on ne sonde qu'à expiration.
+     * Un échec de cache (driver indisponible) retombe sur une sonde directe —
+     * la readiness ne doit jamais échouer à cause de son propre cache.
+     *
+     * @return array{ok: bool, status: string, mailer?: string, port?: int, latency_ms?: int, error?: string}
+     */
+    public function cachedMail(): array
+    {
+        try {
+            $cached = Cache::get(self::MAIL_READY_CACHE_KEY);
+            if (is_array($cached) && array_key_exists('ok', $cached)) {
+                return $cached;
+            }
+        } catch (Throwable) {
+            // Cache indisponible : on sonde directement (voir plus bas).
+        }
+
+        $result = $this->checkMail();
+
+        try {
+            Cache::put(self::MAIL_READY_CACHE_KEY, $result, self::MAIL_READY_CACHE_TTL_SECONDS);
+        } catch (Throwable) {
+            // Ne jamais faire échouer la readiness parce que le cache est HS.
+        }
+
+        return $result;
     }
 
     /**

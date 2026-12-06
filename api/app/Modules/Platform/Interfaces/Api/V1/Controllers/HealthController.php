@@ -145,7 +145,10 @@ class HealthController extends Controller
         $redis = $this->probes->checkRedis();
         $queue = $this->probes->checkQueue();
         $scheduler = $this->probes->checkScheduler();
-        $mail = $this->probes->checkMail();
+        // #10398 — verdict mail mis en cache 30 s : la sonde SMTP sortante ne
+        // doit pas être sur le chemin chaud de readiness (latence + échecs sous
+        // concurrence). La sonde fraîche vit sur `/health/diagnostics`.
+        $mail = $this->probes->cachedMail();
 
         $checks = [
             'database' => $database,
@@ -178,5 +181,28 @@ class HealthController extends Controller
             'degraded_checks' => $degraded,
             'timestamp' => now()->toIso8601String(),
         ], $ok ? 200 : 503);
+    }
+
+    /**
+     * GET /api/v1/health/diagnostics — sonde FRAÎCHE de toutes les dépendances.
+     *
+     * #10398 — `/health/ready` lit un verdict mail mis en cache 30 s pour rester
+     * locale et bon marché. Cette surface, réservée aux super admins plateforme,
+     * exécute la sonde réelle (SMTP/API) à la demande : c'est là qu'un opérateur
+     * vérifie un mailer, pas sur le chemin chaud de l'orchestrateur.
+     */
+    public function diagnostics(Request $request): JsonResponse
+    {
+        if (! $request->user('super_admin_api') instanceof SuperAdmin) {
+            return new JsonResponse(['error' => 'FORBIDDEN'], 403);
+        }
+
+        $mail = $this->probes->checkMail();
+
+        return new JsonResponse([
+            'status' => $mail['ok'] ? 'ok' : 'degraded',
+            'checks' => ['mail' => $mail],
+            'timestamp' => now()->toIso8601String(),
+        ], 200);
     }
 }

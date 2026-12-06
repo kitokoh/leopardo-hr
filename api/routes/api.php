@@ -123,6 +123,9 @@ Route::prefix('v1')->group(function (): void {
     Route::get('/health', HealthController::class)->middleware('throttle:60,1');
     Route::get('/health/live', [HealthController::class, 'live'])->middleware('throttle:60,1');
     Route::get('/health/ready', [HealthController::class, 'ready'])->middleware('throttle:60,1');
+    // #10398 — sonde FRAÎCHE (mail incluse), réservée aux super admins : le
+    // chemin chaud de `/ready` lit un verdict mis en cache 30 s.
+    Route::get('/health/diagnostics', [HealthController::class, 'diagnostics'])->middleware('throttle:60,1');
     // Platform-wide metrics (versions PHP/Laravel, drivers, tenant/employee
     // counts) are business intelligence + version fingerprinting material:
     // they must not be served anonymously. See issue #1466.
