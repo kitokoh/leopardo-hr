@@ -5,7 +5,7 @@
     "policy": "deny-by-default",
     "registry": "dev-hub/governance/bounded-context-registry.json",
     "guard": "dev-hub/tools/check-bounded-context-dependencies.sh",
-    "updated": "2026-11-29"
+    "updated": "2026-12-06"
   },
   "edges": [
     {

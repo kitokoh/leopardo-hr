@@ -365,3 +365,47 @@ test('tableau de bord : agrégats cohérents', async () => {
   assert.ok(Array.isArray(r.data.recent_orders));
   assert.ok(Array.isArray(r.data.by_status));
 });
+
+test('connexion : limitation de débit après trop d’échecs (429)', async () => {
+  // 10 échecs sur un même couple (e-mail + IP) → la 11e tentative est bloquée.
+  for (let i = 0; i < 10; i += 1) {
+    const r = await call('POST', '/api/auth/login', { email: 'brute@a.fr', password: 'mauvais', shop: 'boutique-a' });
+    assert.strictEqual(r.status, 401);
+  }
+  const blocked = await call('POST', '/api/auth/login', { email: 'brute@a.fr', password: 'mauvais', shop: 'boutique-a' });
+  assert.strictEqual(blocked.status, 429);
+});
+
+test('changement de mot de passe : ancien mot de passe exigé', async () => {
+  let r = await call('POST', '/api/auth/password', { current_password: 'faux', new_password: 'NouveauMotDePasse1' }, 'staff');
+  assert.strictEqual(r.status, 401, 'un ancien mot de passe erroné est refusé');
+
+  r = await call('POST', '/api/auth/password', { current_password: PW, new_password: 'court' }, 'staff');
+  assert.strictEqual(r.status, 422, 'moins de 8 caractères refusé');
+
+  r = await call('POST', '/api/auth/password', { current_password: PW, new_password: PW }, 'staff');
+  assert.strictEqual(r.status, 422, 'identique à l’ancien refusé');
+
+  r = await call('POST', '/api/auth/password', { current_password: PW, new_password: 'NouveauMotDePasse1' }, 'staff');
+  assert.strictEqual(r.status, 200);
+
+  // Le nouveau mot de passe fonctionne, l'ancien non.
+  let login = await call('POST', '/api/auth/login', { email: 'staff@a.fr', password: 'NouveauMotDePasse1', shop: 'boutique-a' });
+  assert.strictEqual(login.status, 200);
+  login = await call('POST', '/api/auth/login', { email: 'staff@a.fr', password: PW, shop: 'boutique-a' });
+  assert.strictEqual(login.status, 401);
+
+  // On restaure le mot de passe d'origine pour les tests suivants.
+  await call('POST', '/api/auth/password', { current_password: 'NouveauMotDePasse1', new_password: PW }, 'staff');
+});
+
+test('ticket client : une commande d’un autre client est refusée (404)', async () => {
+  // Commande appartenant à un client invité (pas le client connecté).
+  const created = await call('POST', '/api/public/orders?shop=boutique-a', {
+    customer: { name: 'Autre', email: 'autre-client@example.fr' },
+    items: [{ product_id: 1, quantity: 1 }],
+  });
+  const foreignId = created.data.order.id;
+  const r = await call('POST', '/api/me/tickets', { subject: 'X', body: 'Y', order_id: foreignId }, 'client');
+  assert.strictEqual(r.status, 404, 'on ne peut pas rattacher la commande d’un autre');
+});
