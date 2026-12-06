@@ -30,7 +30,14 @@ use App\Modules\FarmOs\Interfaces\Api\V1\Controllers\FarmSiteController;
 use App\Modules\FarmOs\Interfaces\Api\V1\Controllers\ParcelController;
 use Illuminate\Support\Facades\Route;
 
-Route::middleware(['module.farm_os'])
+// #10329 — le groupe ne portait QUE le gate de feature flag. Sans
+// `auth:sanctum` ni `tenant`, `current_company` n'était jamais lié :
+// `EnsureFarmOsModuleMiddleware` résolvait `$company === null` et répondait
+// 403 COMPANY_NOT_FOUND sur les 83 routes, y compris pour un tenant dont le
+// flag `farm_os` est actif et un utilisateur authentifié. Le module était donc
+// totalement inutilisable. On aligne le groupe sur la convention de toutes les
+// autres verticales (cf. vtc.php, trade.php, delivery.php, retail.php).
+Route::middleware(['throttle:api', 'auth:sanctum', 'token.refresh', 'tenant', 'throttle:api-plan', 'module.farm_os'])
     ->prefix('farm')
     ->group(function (): void {
         // ── Réglages : activités déclarées, outils activés, référentiels ──
