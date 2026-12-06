@@ -58,7 +58,7 @@ class SalonClientController extends Controller
             ->get();
 
         $salons = Salon::query()
-            ->withoutGlobalScope('company')
+            ->crossTenantForSystemTask('Vitrine client — salons des profils de l\'utilisateur, #7960')
             ->whereIn('company_id', $profiles->pluck('company_id')->all())
             ->get()
             ->keyBy('company_id');
@@ -187,6 +187,7 @@ class SalonClientController extends Controller
             ], 422);
         }
 
+        /** @var array{start_at: string, staff_id?: int|null} $validated */
         $validated = $request->validated();
 
         $updated = $this->rescheduleAppointment->execute($model, $validated, (string) $salon->timezone);
@@ -212,6 +213,7 @@ class SalonClientController extends Controller
         /** @var SalonStaffMember $staff */
         $staff = SalonStaffMember::query()->forCompany($salon->company_id)->findOrFail((int) $model->staff_id);
 
+        /** @var Carbon $date */
         $date = Carbon::createFromFormat('Y-m-d', (string) $validated['date'], $salon->timezone)->startOfDay();
 
         $slots = $this->availability->slotsFor((string) $salon->company_id, $service, $staff, $date);
@@ -244,8 +246,8 @@ class SalonClientController extends Controller
 
         return response()->json([
             'data' => [
-                'full_name' => $profile?->full_name ?? trim($actor->first_name.' '.$actor->last_name),
-                'phone' => $profile?->phone ?? $actor->phone,
+                'full_name' => $profile->full_name ?? trim($actor->first_name.' '.$actor->last_name),
+                'phone' => $profile->phone ?? $actor->phone,
                 'email' => $actor->email,
             ],
         ]);
@@ -292,7 +294,10 @@ class SalonClientController extends Controller
     private function resolveSalon(string $slug): Salon
     {
         /** @var Salon|null $salon */
-        $salon = Salon::query()->withoutGlobalScope('company')->where('slug', $slug)->first();
+        $salon = Salon::query()
+            ->crossTenantForSystemTask('Vitrine publique salon — résolution par slug, #7960')
+            ->where('slug', $slug)
+            ->first();
 
         if ($salon === null) {
             abort(404);

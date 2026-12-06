@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Retail\Interfaces\Api\V1\Requests;
 
+use App\Core\Auth\Domain\Models\Employee;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -26,7 +27,10 @@ class StoreRetailUnitRequest extends FormRequest
      */
     public function rules(): array
     {
-        $companyId = (string) $this->user()?->company_id;
+        /** @var Employee $actor */
+        $actor = $this->user();
+
+        $companyId = (string) $actor->company_id;
         $ignoreId = (int) ($this->route('unit') ?? 0);
 
         return [

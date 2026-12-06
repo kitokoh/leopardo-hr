@@ -139,7 +139,7 @@ final class CreateOnlineOrderAction
                 'note_redacted' => $data['note_redacted'] ?? null,
                 'delivery_address' => $data['delivery_address'] ?? null,
                 'delivery_instructions' => $data['delivery_instructions'] ?? null,
-                'delivery_fee_minor' => $zone?->fee_minor ?? 0,
+                'delivery_fee_minor' => $zone->fee_minor ?? 0,
                 'idempotency_key' => $data['idempotency_key'] ?? null,
                 'version' => 1,
             ]);
@@ -243,6 +243,8 @@ final class CreateOnlineOrderAction
      *   doit jamais porter de frais de livraison) ;
      * - livraison : la zone est OBLIGATOIRE et doit appartenir à la branche et
      *   être active — sinon 422 explicite, jamais un total silencieusement faux.
+     *
+     * @param  array<string, mixed>  $data
      */
     private function resolveDeliveryZone(
         string $companyId,

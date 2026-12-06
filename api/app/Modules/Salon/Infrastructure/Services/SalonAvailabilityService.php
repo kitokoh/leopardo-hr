@@ -73,6 +73,7 @@ final class SalonAvailabilityService
                 $appointment->start_at->getTimestamp(),
                 $appointment->end_at->getTimestamp(),
             ])
+            ->values()
             ->all();
 
         // Congés : salon entier (staff_id null) ou ce coiffeur.
@@ -88,6 +89,7 @@ final class SalonAvailabilityService
                 $off->start_at->getTimestamp(),
                 $off->end_at->getTimestamp(),
             ])
+            ->values()
             ->all();
 
         $now = Carbon::now();
@@ -144,7 +146,7 @@ final class SalonAvailabilityService
 
         usort($merged, static fn (array $a, array $b): int => strcmp($a['start_at'], $b['start_at']));
 
-        return array_values($merged);
+        return $merged;
     }
 
     /**
