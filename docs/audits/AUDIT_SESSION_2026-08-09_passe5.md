@@ -168,3 +168,48 @@ Redigé. La purge complète de l'historique git reste #1472/#1601 (action humain
 
 *Audit réalisé dans la session du 2026-08-09. Correctifs validés localement (PHP 8.4 +
 PostgreSQL 16 simulé en 14, phpstan strict, pint) avant push.*
+
+---
+
+## 7. Consolidation — apports de `AUDIT_SESSION_2026-08-09.md` (fusion 2026-12-06)
+
+Le rapport `AUDIT_SESSION_2026-08-09.md` couvrait la même session et n'était
+référencé par aucun autre document. Il est fusionné ici pour ne pas perdre les
+constats qu'il portait seul, puis supprimé (budget documentaire, #9981).
+
+### 7.1 Bugs réels qu'il documentait et que ce rapport ne détaillait pas
+
+1. **`ExpenseClaimResource` exposait `amount`** (champ fantôme, toujours null) au
+   lieu de `total_amount` — le correctif annoncé en passe 3 n'avait pas été livré.
+2. **`PayrollCycleService` — gardes `Schema::hasTable/hasColumn` dépendantes du
+   search_path** : `current_schema()` vaut `shared_tenants` (1er du path) alors
+   que les tables vivent dans `public` sur le vrai schéma → heures supplémentaires
+   toujours à 0, colonnes du mobile-summary vides (`employee_id: null`). Corrigé
+   par des helpers `tableExists/columnExists` bi-schéma (bug B6, #1606).
+3. **Signature de consentement paie (PA2-PAY-016)** : hash calculé sur `now()`
+   (millisecondes) alors que `confirmed_at` est `timestamp(0)` → PostgreSQL
+   arrondit → **signature invérifiable après lecture**. Hash désormais calculé sur
+   la valeur persistée + canonicalisation UTC. Bug de production réel.
+4. **Timezone de session PostgreSQL** : comparaisons `created_at >= Carbon`
+   dépendantes du fuseau de l'hôte (CI en UTC, local en −04) → binding ISO avec
+   offset dans le test concerné (#1597).
+5. **`.env.example` cassait le boot onboarding** : `REDIS_URL` pointant sur un
+   hôte factice faisait échouer `getaddrinfo` sur **toute** requête (500),
+   `AUTH_MODEL=Employee::class` (chaîne inutilisable), `LOG_PAPERTRAIL_HANDLER`
+   en nom de classe. → valeurs locales sûres + garde
+   `check-env-example-safety.sh` branchée sur onboarding-smoke (#1591/#1605).
+6. **`Language::activeCodes()`** : un Redis indisponible faisait tomber l'API
+   entière (SetLocale), y compris `/api/v1/health` — violation du contrat de la
+   sonde. → repli direct sur la base en cas d'exception.
+
+### 7.2 Observations de dette qui restent valables
+
+- Le job « Notify Result » échoue en cascade quand un autre check échoue ; il
+  redevient vert avec la suite. Comportement voulu, à documenter.
+- `php artisan serve` redémarre quand `.env` change (Laravel 12) : le health
+  check doit tolérer la fenêtre de redémarrage (déjà couvert par les retries).
+- Migrations `public` : dépendance d'ordre au `search_path` — certaines font
+  `SET search_path` sans restaurer. La CI pré-migre par phase
+  (`DB_SEARCH_PATH=public` puis `shared_tenants`) ; ce pattern doit être conservé.
+- `.env.testing` est commité avec `DB_HOST=pgsql` (hostname Docker) : inoffensif
+  en CI (phpunit.xml surcharge) mais trompeur en local.
