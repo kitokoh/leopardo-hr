@@ -7,7 +7,6 @@ namespace Tests\Unit\Branding;
 use App\Modules\Branding\Domain\Enums\BrandStatus;
 use App\Modules\Branding\Domain\Exceptions\BrandPublishException;
 use App\Modules\Branding\Domain\Models\Brand;
-use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**

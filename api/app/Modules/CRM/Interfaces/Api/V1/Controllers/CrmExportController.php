@@ -15,6 +15,7 @@ use App\Modules\CRM\Domain\Models\CrmExportJob;
 use App\Modules\CRM\Infrastructure\Services\CrmReadModelService;
 use App\Modules\CRM\Interfaces\Api\V1\Requests\StoreCrmExportRequest;
 use App\Modules\CRM\Interfaces\Api\V1\Resources\CrmExportJobResource;
+use App\Shared\Support\Pagination;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -42,7 +43,7 @@ class CrmExportController extends Controller
         }
 
         return CrmExportJobResource::collection(
-            $query->orderByDesc('created_at')->paginate((int) $request->input('per_page', 25)),
+            $query->orderByDesc('created_at')->paginate(Pagination::perPage($request, 25)),
         );
     }
 

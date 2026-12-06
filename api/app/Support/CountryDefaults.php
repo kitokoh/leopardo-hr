@@ -45,6 +45,12 @@ final class CountryDefaults
         // reflect the most populous province (Ontario); CA companies can
         // still configure a province-specific timezone at company level.
         'CA' => ['label' => 'Canada', 'language' => 'en', 'currency' => 'CAD', 'timezone' => 'America/Toronto'],
+        // Expansion internationale (#10296) : Golfe + Afrique anglophone.
+        'AE' => ['label' => 'United Arab Emirates', 'language' => 'en', 'currency' => 'AED', 'timezone' => 'Asia/Dubai'],
+        'SA' => ['label' => 'Saudi Arabia', 'language' => 'ar', 'currency' => 'SAR', 'timezone' => 'Asia/Riyadh'],
+        'NG' => ['label' => 'Nigeria', 'language' => 'en', 'currency' => 'NGN', 'timezone' => 'Africa/Lagos'],
+        'KE' => ['label' => 'Kenya', 'language' => 'en', 'currency' => 'KES', 'timezone' => 'Africa/Nairobi'],
+        'GH' => ['label' => 'Ghana', 'language' => 'en', 'currency' => 'GHS', 'timezone' => 'Africa/Accra'],
     ];
 
     /**
