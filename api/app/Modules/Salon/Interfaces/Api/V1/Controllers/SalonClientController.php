@@ -57,11 +57,15 @@ class SalonClientController extends Controller
             ->where('user_id', $actor->id)
             ->get();
 
-        $salons = Salon::query()
-            ->withoutGlobalScope('company')
-            ->whereIn('company_id', $profiles->pluck('company_id')->all())
-            ->get()
-            ->keyBy('company_id');
+        // #7960 : lecture ciblée sur chacun des tenants dont l'utilisateur est
+        // membre — on passe par le wrapper `forCompany()` plutôt que par un
+        // contournement brut du scope tenant.
+        $salons = collect($profiles->pluck('company_id')->unique()->all())
+            ->mapWithKeys(function (int|string $companyId): array {
+                $salon = Salon::query()->forCompany($companyId)->first();
+
+                return $salon === null ? [] : [$companyId => $salon];
+            });
 
         return response()->json([
             'data' => $profiles
@@ -292,7 +296,10 @@ class SalonClientController extends Controller
     private function resolveSalon(string $slug): Salon
     {
         /** @var Salon|null $salon */
-        $salon = Salon::query()->withoutGlobalScope('company')->where('slug', $slug)->first();
+        $salon = Salon::query()
+            ->crossTenantForSystemTask('SalonClientController : slug public cross-tenant #7960')
+            ->where('slug', $slug)
+            ->first();
 
         if ($salon === null) {
             abort(404);

@@ -192,7 +192,7 @@ class SalonPublicController extends Controller
     {
         /** @var Salon|null $salon */
         $salon = Salon::query()
-            ->withoutGlobalScope('company')
+            ->crossTenantForSystemTask('SalonPublicController : slug public cross-tenant #7960')
             ->where('slug', $slug)
             ->first();
 
