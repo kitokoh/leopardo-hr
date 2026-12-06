@@ -512,3 +512,5 @@ L'application `leopardo_marketing` n'avait **aucun** dossier `test/`. C'était l
 4. naviguer directement vers `/post/abc` → repli sur la liste, jamais un « Publication #null ».
 
 **Invariant verrouillé** : `test/navigation/marketing_router_test.dart` vérifie que **toute** chaîne littérale passée à `context.push(...)` / `context.go(...)` correspond à une route déclarée, par analyse du source — il couvre donc aussi les écrans ajoutés plus tard, sans qu'il faille y penser.
+
+Note 2026-12-06 (PR #10328, mission consolidation) : synchronisation des providers d'auth mobile (`leopardo_core`, `leopardo_accounting`) lors de la consolidation ; aucune route mobile nouvelle. Couverture : build Flutter vert (CI Mobile Apps).
