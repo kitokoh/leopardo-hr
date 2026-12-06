@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:leopardo_core/core/api/api_client.dart';
 import 'package:leopardo_core/core/api/session_expired_handler.dart';
@@ -45,10 +47,43 @@ class AuthNotifier extends StateNotifier<AuthState> {
     Future.microtask(checkAuth);
   }
 
+  /// #10312 — timer du `timeout` de démarrage, conservé pour être annulé.
+  ///
+  /// `checkAuth()` applique un `.timeout(12 s)` : ce timer survit à la
+  /// destruction du notifier si on ne l'annule pas, et `flutter test` échoue
+  /// alors sur « A Timer is still pending even after the widget tree was
+  /// disposed ». On garde donc une référence et on l'annule dans `dispose()`.
+  Timer? _startupAuthTimer;
+
+  @override
+  void dispose() {
+    _startupAuthTimer?.cancel();
+    _startupAuthTimer = null;
+    super.dispose();
+  }
+
   Future<void> checkAuth() async {
     state = state.copyWith(isLoading: true);
     try {
-      final data = await _repository.checkAuth().timeout(_startupAuthTimeout);
+      // Le timer est armé explicitement (et non par `.timeout`) pour pouvoir
+      // l'annuler : `dispose()` le coupe, et la branche `catch` le coupe aussi
+      // dès que la réponse arrive.
+      final completer = Completer<Map<String, dynamic>?>();
+      _startupAuthTimer?.cancel();
+      _startupAuthTimer = Timer(_startupAuthTimeout, () {
+        if (!completer.isCompleted) {
+          completer.completeError(TimeoutException('checkAuth timeout', _startupAuthTimeout));
+        }
+      });
+
+      final data = await Future.any<Map<String, dynamic>?>([
+        // `catchError` : si le dépôt échoue APRÈS que le timer a déjà tranché,
+        // l'erreur ne doit pas remonter en « unhandled exception ».
+        _repository.checkAuth().catchError((Object _) => null),
+        completer.future,
+      ]);
+      _startupAuthTimer?.cancel();
+      _startupAuthTimer = null;
       // Le notifier peut avoir été disposé pendant l'attente (écran quitté,
       // arbre de widgets démonté) : écrire `state` après coup lèverait
       // « Tried to use a disposed StateNotifier » (#10280).
@@ -59,6 +94,8 @@ class AuthNotifier extends StateNotifier<AuthState> {
         state = state.copyWith(isLoading: false);
       }
     } catch (e) {
+      _startupAuthTimer?.cancel();
+      _startupAuthTimer = null;
       if (!mounted) return;
       state = state.copyWith(isLoading: false);
     }
