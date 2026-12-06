@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:leopardo_core/core/api/api_exceptions.dart';
 import 'package:leopardo_core/models/employee.dart';
@@ -30,21 +32,51 @@ class AuthNotifier extends StateNotifier<AuthState> {
 
   final AuthRepository _repository;
 
+  /// #10312 — timer de démarrage ANNULABLE (même correctif que
+  /// `leopardo_core`). `Future.timeout` arme un timer non annulable qui
+  /// survit à `dispose()` et fait échouer les tests sur « A Timer is still
+  /// pending even after the widget tree was disposed ».
+  Timer? _startupTimer;
+
   AuthNotifier(this._repository) : super(const AuthState(isLoading: true)) {
     Future.microtask(checkAuth);
   }
 
+  @override
+  void dispose() {
+    _startupTimer?.cancel();
+    _startupTimer = null;
+    super.dispose();
+  }
+
   Future<void> checkAuth() async {
     state = state.copyWith(isLoading: true);
+
+    final completer = Completer<Map<String, dynamic>?>();
+    _startupTimer?.cancel();
+    _startupTimer = Timer(_startupAuthTimeout, () {
+      if (!completer.isCompleted) {
+        completer.completeError(TimeoutException('checkAuth timeout'));
+      }
+    });
+
     try {
-      final data = await _repository.checkAuth().timeout(_startupAuthTimeout);
+      final data = await Future.any<Map<String, dynamic>?>([
+        _repository.checkAuth(),
+        completer.future,
+      ]);
+      if (!mounted) return;
       if (data != null) {
         state = state.copyWith(isLoading: false, employee: data['employee']);
       } else {
         state = state.copyWith(isLoading: false);
       }
     } catch (_) {
+      if (!mounted) return;
       state = state.copyWith(isLoading: false);
+    } finally {
+      _startupTimer?.cancel();
+      _startupTimer = null;
     }
   }
 

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:leopardo_core/core/api/api_client.dart';
 import 'package:leopardo_core/core/api/session_expired_handler.dart';
@@ -40,15 +42,48 @@ class AuthNotifier extends StateNotifier<AuthState> {
   final PushNotificationService _pushNotifications;
   final ApiClient _apiClient;
 
+  /// #10312 — timer de démarrage, ANNULABLE.
+  ///
+  /// Avant ce correctif, `checkAuth()` appliquait `.timeout(12 s)` : le timer
+  /// armé par `Future.timeout` n'est pas annulable et survit à la destruction
+  /// du notifier. Un test qui surcharge le repository par un `Completer().future`
+  /// (pour figer l'état de chargement) laissait donc un timer pendant après la
+  /// fin du test — `flutter test` échouait sur « A Timer is still pending even
+  /// after the widget tree was disposed ».
+  ///
+  /// On garde une référence au timer et on l'annule dans `dispose()`.
+  Timer? _startupTimer;
+
   AuthNotifier(this._repository, this._pushNotifications, this._apiClient)
       : super(AuthState(isLoading: true)) {
     Future.microtask(checkAuth);
   }
 
+  @override
+  void dispose() {
+    _startupTimer?.cancel();
+    _startupTimer = null;
+    super.dispose();
+  }
+
   Future<void> checkAuth() async {
     state = state.copyWith(isLoading: true);
+
+    // #10312 — le délai est porté par un Timer stocké, pas par
+    // `Future.timeout` : il peut donc être annulé (fin de checkAuth, dispose).
+    final completer = Completer<Map<String, dynamic>?>();
+    _startupTimer?.cancel();
+    _startupTimer = Timer(_startupAuthTimeout, () {
+      if (!completer.isCompleted) {
+        completer.completeError(TimeoutException('checkAuth timeout'));
+      }
+    });
+
     try {
-      final data = await _repository.checkAuth().timeout(_startupAuthTimeout);
+      final data = await Future.any<Map<String, dynamic>?>([
+        _repository.checkAuth(),
+        completer.future,
+      ]);
       // Le notifier peut avoir été disposé pendant l'attente (écran quitté,
       // arbre de widgets démonté) : écrire `state` après coup lèverait
       // « Tried to use a disposed StateNotifier » (#10280).
@@ -61,6 +96,9 @@ class AuthNotifier extends StateNotifier<AuthState> {
     } catch (e) {
       if (!mounted) return;
       state = state.copyWith(isLoading: false);
+    } finally {
+      _startupTimer?.cancel();
+      _startupTimer = null;
     }
   }
 
