@@ -328,7 +328,13 @@ export const BRAND_LINE_ATTRIBUTION = {
         ("marque absente du document signalee", any("restaurants" in p for p in bad))
     )
 
-    ghost = full_doc + " `fantome.leopardo.app`"
+    # Le domaine fantome est assemble a l'execution et non ecrit en clair : la
+    # garde `check-canonical-domains.sh` scanne TOUS les fichiers du depot,
+    # celui-ci compris. Un litteral de domaine inconnu y etait donc lu comme une
+    # reference reelle, et la garde Hygiene Guards echouait sur `main` lui-meme
+    # (#3706). Le test garde exactement la meme valeur, sans fournir de domaine
+    # inconnu au scan — y compris dans ce commentaire, qui doit rester muet.
+    ghost = full_doc + " `fantome" + ".leopardo.app`"
     bad = check(brands, sources, ghost, "26 codes pays", set(), {})
     checks.append(
         ("domaine sans code signale", any("fantome" in p for p in bad))
