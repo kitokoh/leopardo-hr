@@ -12,6 +12,8 @@ import { loadAllTools, loadManifest } from "../manifest.js";
 
 const TRAVEL = "/travel/";
 const RESTAURANT = "/restaurant/";
+const FUEL = "/fuel";
+const RETAIL = "/retail/";
 
 describe("allowlist OpenAPI — verticales Travel et Restaurant (#9751)", () => {
   it("expose des outils Travel et Restaurant", () => {
@@ -76,6 +78,43 @@ describe("allowlist OpenAPI — verticales Travel et Restaurant (#9751)", () => 
         // Une action ne peut être exposée que marquée comme telle (lot #9753).
         expect(tool.route!.action, `${tool.name} est une action non marquée`).toBe(true);
       }
+    }
+  });
+});
+
+describe("allowlist OpenAPI — verticales FuelStation et Retail (#10405)", () => {
+  it("expose des outils Fuel et Retail", () => {
+    const generated = loadAllTools().filter((tool) => tool.route !== undefined);
+
+    const fuel = generated.filter((tool) => tool.route!.path.includes(FUEL));
+    const retail = generated.filter((tool) => tool.route!.path.includes(RETAIL));
+
+    expect(fuel.length, "aucun outil FuelStation exposé").toBeGreaterThan(0);
+    expect(retail.length, "aucun outil Retail exposé").toBeGreaterThan(0);
+  });
+
+  it("n'expose que des routes /api/v1/ pour Fuel et Retail", () => {
+    const generated = loadAllTools().filter(
+      (tool) =>
+        tool.route !== undefined &&
+        (tool.route.path.includes(FUEL) || tool.route.path.includes(RETAIL)),
+    );
+
+    for (const tool of generated) {
+      expect(tool.route!.path.startsWith("/api/v1/"), `${tool.name} hors /api/v1`).toBe(true);
+    }
+  });
+
+  it("n'expose aucun endpoint /public/* ni /webhooks/* pour Fuel et Retail", () => {
+    for (const tool of loadAllTools()) {
+      if (tool.route === undefined) {
+        continue;
+      }
+      if (!tool.route.path.includes(FUEL) && !tool.route.path.includes(RETAIL)) {
+        continue;
+      }
+      expect(tool.route.path.includes("/public/"), `${tool.name} expose /public/`).toBe(false);
+      expect(tool.route.path.includes("/webhooks/"), `${tool.name} expose /webhooks/`).toBe(false);
     }
   });
 });
