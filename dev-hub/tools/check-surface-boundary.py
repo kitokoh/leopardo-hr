@@ -63,12 +63,36 @@ DASHBOARD_PAGE_CEILING = 131
 
 # Surfaces publiques : repertoires de `src/app` servis anonymement.
 #
-# #10273 (constat 2026-12-06) : `guardian-portal` manquait. C'est une route
-# PUBLIQUE (acces par lien tokenise a usage unique, hors auth employe) et elle
-# importait `../(dashboard)/edu-manager/_components/edu-ui` — la fuite que
-# cette garde existe pour empecher. Une surface publique oubliee de cette
-# liste est une surface non surveillee : la liste doit couvrir tout `src/app`
-# hors `(dashboard)`, `api`, `auth` et les groupes de routes prives.
+# #10273 (constat 2026-12-06) : cette liste etait MANUELLE, et `guardian-portal`
+# en manquait — une route publique qui importait `../(dashboard)/...` est
+# restee invisible alors que la garde affichait « 0 fuite ». Une liste manuelle
+# de surfaces publiques est une liste qui se perime : chaque nouvelle route
+# ajoutee hors `(dashboard)` nait non surveillee.
+#
+# La regle est donc INVERSEE : tout repertoire de `src/app` est une surface
+# publique SAUF ceux ci-dessous. Une route privee doit etre declaree comme
+# telle ; l'oubli par defaut est du cote sur (on surveille trop, jamais trop
+# peu). `PUBLIC_APP_DIRS` reste expose pour l'auto-test et la lisibilite.
+NON_PUBLIC_APP_DIRS = {
+    "(dashboard)",   # espace authentifie — c'est LUI qu'on protege
+    "api",           # route handlers, pas des pages
+    "auth",          # parcours de connexion (mixte, mais jamais un bundle vitrine)
+    "__tests__",     # fixtures
+}
+
+
+def public_app_dirs() -> list[str]:
+    """Tout `src/app/<dir>` qui n'est pas explicitement prive."""
+    if not APP_DIR.is_dir():
+        return []
+    return sorted(
+        p.name
+        for p in APP_DIR.iterdir()
+        if p.is_dir() and p.name not in NON_PUBLIC_APP_DIRS
+    )
+
+
+# Conserve pour compatibilite de lecture (auto-test, documentation).
 PUBLIC_APP_DIRS = [
     "restaurants", "retail", "hospitality", "trade", "travel",
     "pharmacy", "vtc", "careers", "decouvrir", "guardian-portal",
@@ -101,7 +125,7 @@ def count_dashboard_pages() -> int:
 def public_leaks() -> list[str]:
     """Imports de l'espace prive depuis une surface publique."""
     leaks: list[str] = []
-    for name in PUBLIC_APP_DIRS:
+    for name in public_app_dirs():
         base = APP_DIR / name
         if not base.is_dir():
             continue
