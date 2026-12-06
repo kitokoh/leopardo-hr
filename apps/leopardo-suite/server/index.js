@@ -42,6 +42,13 @@ async function createApp() {
   app.use((err, req, res, next) => {
     console.error('[error]', err.message);
     if (res.headersSent) return next(err);
+    // Erreurs de téléversement (multer) : message lisible plutôt qu'un 500.
+    if (err && err.code === 'LIMIT_FILE_SIZE') {
+      return res.status(413).json({ error: 'Fichier trop volumineux (10 Mo maximum)' });
+    }
+    if (err && err.code === 'LIMIT_UNEXPECTED_FILE') {
+      return res.status(400).json({ error: 'Un seul fichier est accepté (champ « file »)' });
+    }
     res.status(err.status || 500).json({ error: err.message || 'Erreur interne' });
   });
 
