@@ -8209,5 +8209,14 @@
   "eventsmodulePublicChoosecategory": "Choisissez une catégorie de billet.",
   "eventsmodulePublicNamerequired": "Indiquez votre nom.",
   "eventsmodulePublicOrderfailed": "La commande n’a pas pu être enregistrée.",
-  "eventsmodulePublicNetworkerror": "Réseau indisponible. Merci de réessayer."
+  "eventsmodulePublicNetworkerror": "Réseau indisponible. Merci de réessayer.",
+  "stockMobileLabel": "Stock",
+  "stockMobileScan": "Scanner",
+  "stockMobileScanHint": "Scannez un code-barres pour trouver un produit",
+  "stockMobileCreateProduct": "Créer un produit",
+  "stockMobileNewProductName": "Nom du produit",
+  "stockMobileBarcode": "Code-barres",
+  "stockMobileCreate": "Créer",
+  "stockMobileUnitCostHint": "Coût unitaire",
+  "stockMobileNoProducts": "Aucun produit pour le moment"
 }
