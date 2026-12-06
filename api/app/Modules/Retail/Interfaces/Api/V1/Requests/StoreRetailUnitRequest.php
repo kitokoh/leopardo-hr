@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Modules\Retail\Interfaces\Api\V1\Requests;
 
+use App\Core\Auth\Domain\Models\Employee;
+use App\Modules\Retail\Domain\Models\RetailUnit;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -26,8 +28,16 @@ class StoreRetailUnitRequest extends FormRequest
      */
     public function rules(): array
     {
-        $companyId = (string) $this->user()?->company_id;
-        $ignoreId = (int) ($this->route('unit') ?? 0);
+        /** @var Employee $actor */
+        $actor = $this->user();
+
+        $companyId = (string) $actor->company_id;
+
+        // #10400 — `route('unit')` est un MODELE lie (route-model binding), pas
+        // un entier : `(int) $model` levait « Object of class RetailUnit could
+        // not be converted to int » sur CHAQUE mise a jour d'unite (500).
+        $routeUnit = $this->route('unit');
+        $ignoreId = $routeUnit instanceof RetailUnit ? (int) $routeUnit->getKey() : 0;
 
         return [
             'code' => [

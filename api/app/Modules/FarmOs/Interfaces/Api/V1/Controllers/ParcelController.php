@@ -43,7 +43,7 @@ final class ParcelController
             ->when($request->filled('status'), fn ($query) => $query->where('status', $request->string('status')->toString()))
             ->when($request->filled('search'), fn ($query) => $query->where('name', 'ilike', '%'.$request->string('search')->toString().'%'))
             ->orderBy('name')
-            ->paginate(Pagination::perPage($request, 25));
+            ->paginate(Pagination::perPage($request));
 
         return response()->json([
             'data' => $parcels->getCollection()->map(fn (Parcel $parcel): array => $this->payload($parcel))->all(),

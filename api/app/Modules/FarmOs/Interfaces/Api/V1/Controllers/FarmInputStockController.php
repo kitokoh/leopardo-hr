@@ -51,7 +51,7 @@ final class FarmInputStockController
             ->when($request->filled('category'), fn ($query) => $query->where('category', $request->string('category')->toString()))
             ->when($request->filled('search'), fn ($query) => $query->where('name', 'ilike', '%'.$request->string('search')->toString().'%'))
             ->orderBy('name')
-            ->paginate(Pagination::perPage($request, 25));
+            ->paginate(Pagination::perPage($request));
 
         return response()->json([
             'data' => $inputs->getCollection()->map(fn (FarmInput $input): array => $this->inputPayload($input))->all(),

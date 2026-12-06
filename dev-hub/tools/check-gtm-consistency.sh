@@ -33,6 +33,7 @@ set -uo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 GTM_DIR="${ROOT}/docs/GOTO_MARKET"
+DIST_DIR="${ROOT}/docs/DISTRIBUTION"
 ADR="${GTM_DIR}/ADR_GTM_001_STRATEGIE_UNIQUE.md"
 
 SELF_TEST=0
@@ -106,8 +107,65 @@ filter_comparison_rows() {
   ' "$1"
 }
 
+# --- Ordre de marche non qualifie (issue #10367) ---------------------------
+#
+# Le depot contient DEUX ordres de marche, et ils ne se contredisent que si on
+# les confond : l'ordre de VENTE (Maghreb d'abord, cout marginal deja paye) et
+# l'ordre d'INGENIERIE (Golfe d'abord, ticket le plus eleve). Un document qui
+# affirme un ordre de marche sans dire a quelle question il repond recree
+# exactement la contradiction que l'arbitrage a fermee.
+#
+# On ne signale donc PAS la coexistence des deux ordres : on signale un ordre
+# affirme sans qualification. Un document qui nomme « ordre de vente » ou
+# « ordre d'ingenierie » a le droit de coexister avec l'autre.
+#
+# Motifs d'un ordre affirme : une fleche de sequence entre marches, ou un
+# « d'abord » explicite. On n'accepte PAS la virgule : « DZ, MA, TN » est une
+# enumeration de pays (une liste de communautes, par exemple), pas un ordre.
+# Confondre les deux ferait crier la garde sur des listes — et une garde qui
+# crie a tort est une garde qu'on desactive.
+ORDER_PATTERNS=(
+  'DZ[^A-Za-z]{0,4}(->|→|puis)[^A-Za-z]{0,4}(MA|TN)'
+  'Golfe[^A-Za-z]{0,6}(->|→|puis|d.abord)'
+  'Maghreb[^A-Za-z]{0,6}(->|→|puis|d.abord)'
+)
+
+# Un document qualifie son ordre s'il nomme explicitement la question a
+# laquelle il repond. Les deux formulations canoniques sont « ordre de vente »
+# et « ordre d'ingenierie » (INTERNATIONAL.md §0.1).
+is_order_qualified() {
+  local file="$1"
+  grep -qiE 'ordre de vente|ordre d.ing[ée]nierie|ordre d.investissement' "${file}"
+}
+
+scan_distribution_order() {
+  local file="$1"
+  local rel="${file#"${ROOT}/"}"
+
+  if is_superseded "${file}"; then
+    return 0
+  fi
+
+  # Le document ne parle pas d'ordre de marche : rien a qualifier.
+  local filtered
+  filtered="$(filter_comparison_rows "${file}")"
+
+  local pattern hit
+  for pattern in "${ORDER_PATTERNS[@]}"; do
+    hit="$(printf '%s\n' "${filtered}" | grep -nEi "${pattern}" | head -1 || true)"
+    if [[ -n "${hit}" ]]; then
+      if ! is_order_qualified "${file}"; then
+        echo "::error file=${rel}::Ordre de marche non qualifie : « ${hit%%$'\n'*}' » — precisez « ordre de vente » ou « ordre d'ingenierie » (INTERNATIONAL.md §0.1)." >&2
+        fail=1
+      fi
+      break
+    fi
+  done
+}
+
 fail=0
 checked=0
+dist_checked=0
 
 scan_file() {
   local file="$1"
@@ -215,8 +273,64 @@ Nous visons les groupes de 500 a 5 000 salaries, pilote payant 12 semaines.
 Essai gratuit de 14 jours pour les PME 5-250 entrantes.
 ' || rc=1
 
+  # --- Ordre de marché non qualifié (#10367) ---
+  # 6. Ordre de marché affirmé SANS qualification → doit être signalé.
+  assert_order_case() {
+    local name="$1" expected="$2" content="$3"
+    local dir="${tmp}/${name}"
+    mkdir -p "${dir}"
+    printf '%s' "${content}" > "${dir}/doc.md"
+
+    fail=0
+    scan_distribution_order "${dir}/doc.md" 2>/dev/null
+
+    if [[ "${fail}" -eq "${expected}" ]]; then
+      echo "  ok   ${name} (attendu: $([[ ${expected} -eq 1 ]] && echo 'signale' || echo 'silencieux'))"
+      return 0
+    fi
+    echo "  FAIL ${name} (attendu: $([[ ${expected} -eq 1 ]] && echo 'signale' || echo 'silencieux'))" >&2
+    return 1
+  }
+
+  assert_order_case "ordre-non-qualifie" 1 \
+    '# Faux doc
+
+> **Statut :** actif
+
+Ordre : DZ → MA/TN → FR/BE → SN/CI.
+' || rc=1
+
+  # 7. Même ordre, mais qualifié « ordre de vente » → doit passer.
+  assert_order_case "ordre-qualifie-vente" 0 \
+    '# Faux doc
+
+> **Statut :** actif
+
+## 4.3 L'"'"'ordre — **ordre de vente**
+
+DZ → MA/TN → FR/BE → SN/CI.
+' || rc=1
+
+  # 8. Ordre d'ingénierie qualifié → doit passer.
+  assert_order_case "ordre-qualifie-ingenierie" 0 \
+    '# Faux doc
+
+> **Statut :** actif
+
+Ordre d'"'"'ingénierie : Golfe d'"'"'abord, puis Afrique anglophone.
+' || rc=1
+
+  # 9. Document sans ordre de marché → silencieux (pas de faux positif).
+  assert_order_case "sans-ordre" 0 \
+    '# Faux doc
+
+> **Statut :** actif
+
+Nous parlons des marques et des canaux, pas d'"'"'ordre de marché.
+' || rc=1
+
   if [[ "${rc}" -eq 0 ]]; then
-    echo "SELF-TEST OK — 5/5 cas conformes."
+    echo "SELF-TEST OK — 9/9 cas conformes."
     exit 0
   fi
 
@@ -232,6 +346,15 @@ for file in "${GTM_DIR}"/*.md; do
   scan_file "${file}"
 done
 
+# docs/DISTRIBUTION/ : la garde y cherche un ordre de marché NON QUALIFIÉ
+# (issue #10367). Les documents de distribution ne portent pas la cible
+# entreprise d'ADR-GTM-001, donc on n'y applique pas les motifs de
+# contradiction — seulement la règle de qualification de l'ordre.
+for file in "${DIST_DIR}"/*.md; do
+  scan_distribution_order "${file}"
+  dist_checked=$((dist_checked + 1))
+done
+
 if [[ "${fail}" -ne 0 ]]; then
   echo "" >&2
   echo "Corrigez le document, ou marquez-le explicitement « SUPERSEDED » s'il décrit" >&2
@@ -239,5 +362,5 @@ if [[ "${fail}" -ne 0 ]]; then
   exit 1
 fi
 
-echo "Cohérence GTM OK — ${checked} document(s) actif(s) aligné(s) sur ADR-GTM-001."
+echo "Cohérence GTM OK — ${checked} document(s) actif(s) aligné(s) sur ADR-GTM-001, ${dist_checked} document(s) de distribution à ordre qualifié."
 exit 0

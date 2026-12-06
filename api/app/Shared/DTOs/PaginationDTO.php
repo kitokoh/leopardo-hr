@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace App\Shared\DTOs;
 
-use App\Shared\Support\Pagination;
-
 final readonly class PaginationDTO
 {
     public function __construct(
@@ -18,9 +16,7 @@ final readonly class PaginationDTO
     public static function fromArray(array $data): self
     {
         return new self(
-            // #10330 — `min(0, 100) === 0` laissait passer `per_page=0` :
-            // `LengthAwarePaginator` divisait alors par zéro (500).
-            perPage: Pagination::clamp($data['per_page'] ?? 20, 20),
+            perPage: max(1, min((int) ($data['per_page'] ?? 20), 100)),
             page: max((int) ($data['page'] ?? 1), 1),
             sortBy: $data['sort_by'] ?? null,
             sortDir: in_array($data['sort_dir'] ?? 'asc', ['asc', 'desc']) ? ($data['sort_dir'] ?? 'asc') : 'asc',

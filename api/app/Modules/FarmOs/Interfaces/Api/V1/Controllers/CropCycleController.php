@@ -33,7 +33,7 @@ final class CropCycleController
             ->when($request->filled('parcel_id'), fn ($query) => $query->where('parcel_id', $request->integer('parcel_id')))
             ->when($request->filled('status'), fn ($query) => $query->where('status', $request->string('status')->toString()))
             ->orderByDesc('id')
-            ->paginate(Pagination::perPage($request, 25));
+            ->paginate(Pagination::perPage($request));
 
         return response()->json([
             'data' => $cycles->getCollection()->map(fn (CropCycle $cycle): array => $this->payload($cycle))->all(),

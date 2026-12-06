@@ -95,9 +95,32 @@ class FarmOsRouteProtectionTest extends TestCase
     ];
 
     /**
+     * Routes Farm OS indexées par URI.
+     *
+     * Une même URI peut porter plusieurs verbes (GET + POST sur `/sites`,
+     * `/inputs`, `/equipment`, ...) : on garde la première rencontrée pour les
+     * assertions de middleware, qui sont identiques pour tous les verbes d'une
+     * URI donnée.
+     *
      * @return array<string, RoutingRoute>
      */
     private function farmRoutes(): array
+    {
+        $routes = [];
+
+        foreach ($this->farmRouteList() as $route) {
+            $routes[$route->uri()] ??= $route;
+        }
+
+        return $routes;
+    }
+
+    /**
+     * Toutes les routes Farm OS, une entrée par couple (verbe, URI).
+     *
+     * @return list<RoutingRoute>
+     */
+    private function farmRouteList(): array
     {
         $routes = [];
 
@@ -105,10 +128,8 @@ class FarmOsRouteProtectionTest extends TestCase
         $all = Route::getRoutes()->getRoutes();
 
         foreach ($all as $route) {
-            $uri = $route->uri();
-
-            if (str_starts_with($uri, 'api/v1/farm/')) {
-                $routes[$uri] = $route;
+            if (str_starts_with($route->uri(), 'api/v1/farm/')) {
+                $routes[] = $route;
             }
         }
 
@@ -117,19 +138,9 @@ class FarmOsRouteProtectionTest extends TestCase
 
     public function test_farm_os_exposes_routes(): void
     {
-        // On compte les routes DÉCLARÉES (verbe + URI), pas les URI uniques :
-        // `farmRoutes()` indexe par URI et écrase donc les chemins qui portent
-        // plusieurs verbes (ex. GET + POST sur /farm/sites), ce qui ramenait le
-        // total à 73 alors que la verticale en expose 83.
-        $count = 0;
-
-        foreach (Route::getRoutes()->getRoutes() as $route) {
-            if (str_starts_with($route->uri(), 'api/v1/farm/')) {
-                $count++;
-            }
-        }
-
-        $this->assertGreaterThanOrEqual(80, $count, 'La verticale Farm OS doit exposer ses routes.');
+        // 83 déclarations dans routes/modules/farm_os.php ; 10 URI portent deux
+        // verbes (GET + POST), d'où 73 URI distinctes. On compte les routes.
+        $this->assertGreaterThanOrEqual(80, count($this->farmRouteList()), 'La verticale Farm OS doit exposer ses routes.');
     }
 
     public function test_every_farm_route_carries_the_tenant_middleware_stack(): void

@@ -102,18 +102,26 @@ export const MOBILE_DISTRIBUTION_STATUS: Record<string, MobileChannelState> = {
   // réellement vert, vérifié sur le run de référence.
   //
   // Observation du run `47624909436` (2026-12-06T07:51) : le job
-  // « Distribute manager to Firebase » est de nouveau EN ÉCHEC. La table le
-  // déclarait vert sur la base du run `47489216285` (2026-12-05) : c'est cette
-  // déclaration qui est devenue fausse, pas la règle — la garde
-  // `mobile-distribution-status-guard.yml` le signale (« canal EN ÉCHEC en CI
-  // mais déclaré ok »). On déclare donc `manager` en `failed` :
-  // `isDistributionHealthy()` rend `false` et le catalogue ne propose plus de
-  // bouton d'installation vers un build qui n'a pas été distribué (#6697).
-  manager: 'failed',
+  // « Distribute manager to Firebase » est de nouveau ROUGE, à l'étape
+  // « Build release APK for staging ». Cause racine : `stock_screen.dart`
+  // (leopardo_core) référence 9 clés de localisation (`stockMobileLabel`,
+  // `stockMobileScan`, `stockMobileScanHint`, `stockMobileCreateProduct`,
+  // `stockMobileNewProductName`, `stockMobileBarcode`, `stockMobileCreate`,
+  // `stockMobileUnitCostHint`, `stockMobileNoProducts`) absentes des 4 ARB,
+  // donc `flutter gen-l10n` ne génère pas les getters et la compilation Dart
+  // échoue (11 erreurs « The getter '...' isn't defined »). Les 18 autres
+  // canaux sont VERTS sur ce même run.
+  //
+  // On déclare donc `manager` en `failed` : la fiche ne doit pas annoncer une
+  // app dont le build ne se produit pas (#6697). L'entrée sera retirée dès
+  // que le correctif des ARB aura rendu le canal vert — c'est la garde
+  // `mobile-distribution-status-guard.yml` qui le signalera (« canal VERT en
+  // CI mais déclaré failed »).
+  'manager': 'failed',
 };
 
 /** Référence du run CI qui a produit l'état ci-dessus (traçabilité). */
-export const MOBILE_DISTRIBUTION_STATUS_SOURCE = 'mobile-distribute-main.yml@47489216285';
+export const MOBILE_DISTRIBUTION_STATUS_SOURCE = 'mobile-distribute-main.yml@47624909436';
 
 /**
  * Le canal de distribution de cette application est-il en échec connu ?

@@ -50,10 +50,10 @@ Route::middleware(['throttle:api', 'auth:sanctum', 'token.refresh', 'tenant', 't
     ->group(function (): void {
         Route::get('/channels', [CrmChannelController::class, 'index']);
         Route::post('/channels', [CrmChannelController::class, 'store']);
-        // #10331 — `crm_channels.id` est une colonne UUID : sans contrainte de
-        // route, `/channels/email/messages` (un slug de canal parfaitement
-        // légitime à router) partait en SQL et PostgreSQL rejetait la
-        // comparaison (`SQLSTATE[22P02]`), rendant un 500 au lieu d'un 404.
+        // `{channel}` est une colonne UUID : sans contrainte, un identifiant
+        // non-UUID (`/channels/email/messages`) partait en SQL et PostgreSQL
+        // levait SQLSTATE[22P02] → 500 INTERNAL_ERROR au lieu d'un 404
+        // (audit API 2026-12-06, issue #10331).
         Route::patch('/channels/{channel}', [CrmChannelController::class, 'update'])->whereUuid('channel');
         Route::post('/channels/{channel}/send', [CrmChannelController::class, 'send'])->whereUuid('channel');
         Route::get('/channels/{channel}/messages', [CrmChannelController::class, 'messages'])->whereUuid('channel');

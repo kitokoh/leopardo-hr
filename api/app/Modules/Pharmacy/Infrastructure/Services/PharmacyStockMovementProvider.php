@@ -101,8 +101,6 @@ final class PharmacyStockMovementProvider implements StockMovementContract
             );
 
             /** @var PharmacyStockMovement $movement */
-            // #7960 : le mouvement est relu sur le tenant EXPLICITE de l'appel
-            // (contrat inter-modules), jamais sur le contexte ambiant.
             $movement = PharmacyStockMovement::query()
                 ->forCompany($companyId)
                 ->where('product_id', $itemId)
@@ -130,7 +128,6 @@ final class PharmacyStockMovementProvider implements StockMovementContract
         );
 
         /** @var PharmacyStockMovement $movement */
-        // #7960 : idem, tenant explicite du contrat inter-modules.
         $movement = PharmacyStockMovement::query()
             ->forCompany($companyId)
             ->where('product_id', $itemId)

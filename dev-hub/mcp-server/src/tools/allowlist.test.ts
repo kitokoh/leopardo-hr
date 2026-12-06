@@ -12,25 +12,35 @@ import { loadAllTools, loadManifest } from "../manifest.js";
 
 const TRAVEL = "/travel/";
 const RESTAURANT = "/restaurant/";
+// Issue #10405 — verticales FuelStation et Retail.
+const FUEL = "/fuel-station/";
+const RETAIL = "/retail/";
 
-describe("allowlist OpenAPI — verticales Travel et Restaurant (#9751)", () => {
-  it("expose des outils Travel et Restaurant", () => {
+const VERTICAL_PREFIXES = [TRAVEL, RESTAURANT, FUEL, RETAIL];
+
+describe("allowlist OpenAPI — verticales Travel, Restaurant, Fuel et Retail (#9751, #10405)", () => {
+  it("expose des outils Travel, Restaurant, Fuel et Retail", () => {
     const generated = loadAllTools().filter((tool) => tool.route !== undefined);
 
     const travel = generated.filter((tool) => tool.route!.path.includes(TRAVEL));
     const restaurant = generated.filter((tool) => tool.route!.path.includes(RESTAURANT));
+    const fuel = generated.filter((tool) => tool.route!.path.includes(FUEL));
+    const retail = generated.filter((tool) => tool.route!.path.includes(RETAIL));
 
     expect(travel.length, "aucun outil Travel exposé").toBeGreaterThan(0);
     expect(restaurant.length, "aucun outil Restaurant exposé").toBeGreaterThan(0);
+    expect(fuel.length, "aucun outil FuelStation exposé").toBeGreaterThan(0);
+    expect(retail.length, "aucun outil Retail exposé").toBeGreaterThan(0);
   });
 
-  it("n'expose que des routes /api/v1/ pour les deux verticales", () => {
+  it("n'expose que des routes /api/v1/ pour les quatre verticales", () => {
     const generated = loadAllTools().filter(
       (tool) =>
         tool.route !== undefined &&
-        (tool.route.path.includes(TRAVEL) || tool.route.path.includes(RESTAURANT)),
+        VERTICAL_PREFIXES.some((prefix) => tool.route!.path.includes(prefix)),
     );
 
+    expect(generated.length).toBeGreaterThan(0);
     for (const tool of generated) {
       expect(tool.route!.path.startsWith("/api/v1/"), `${tool.name} hors /api/v1`).toBe(true);
     }

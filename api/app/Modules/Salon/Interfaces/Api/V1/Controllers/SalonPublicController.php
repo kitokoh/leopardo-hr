@@ -121,7 +121,11 @@ class SalonPublicController extends Controller
             abort(404);
         }
 
-        $date = Carbon::createFromFormat('Y-m-d', (string) $validated['date'], $salon->timezone)->startOfDay();
+        $date = Carbon::createFromFormat('Y-m-d', (string) $validated['date'], $salon->timezone);
+        if ($date === null) {
+            abort(422, 'Date invalide.');
+        }
+        $date = $date->startOfDay();
 
         if (isset($validated['staff_id'])) {
             /** @var SalonStaffMember|null $staff */
@@ -166,9 +170,12 @@ class SalonPublicController extends Controller
 
         $validated = $request->validated();
 
+        /** @var array{service_id: int|string, staff_id: int|string, start_at: string, client_name: string, client_phone?: string|null, client_email?: string|null, client_user_id?: int|null, notes?: string|null} $input */
+        $input = array_merge($validated, ['client_user_id' => $this->optionalClientId($request)]);
+
         $appointment = $this->bookAppointment->execute(
             (string) $salon->company_id,
-            array_merge($validated, ['client_user_id' => $this->optionalClientId($request)]),
+            $input,
             SalonAppointment::STATUS_PENDING,
             SalonAppointment::CREATED_BY_CLIENT,
             (string) $salon->timezone,
@@ -191,9 +198,8 @@ class SalonPublicController extends Controller
     private function resolveSalon(string $slug): Salon
     {
         /** @var Salon|null $salon */
-        // #7960 : resolution par slug public, hors contexte tenant.
         $salon = Salon::query()
-            ->crossTenantForSystemTask('salon public : resolution du salon par slug public (#10240)')
+            ->crossTenantForSystemTask('Public salon storefront - resolve by slug, #7960')
             ->where('slug', $slug)
             ->first();
 
