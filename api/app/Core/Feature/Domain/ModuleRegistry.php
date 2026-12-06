@@ -184,7 +184,7 @@ final class ModuleRegistry
             'platform_exposable' => true,
             'metadata_mirror' => 'training',
             'horizontal_order' => 6,
-            'known_order' => 17,
+            'known_order' => 18,
             'description' => 'Module Formation — outil horizontal (BC-04 HR) : catalogue, sessions, inscriptions.',
         ],
         'fuel_station' => [
@@ -212,7 +212,7 @@ final class ModuleRegistry
             'platform_exposable' => true,
             'metadata_mirror' => 'accounting',
             'horizontal_order' => 8,
-            'known_order' => 14,
+            'known_order' => 15,
             'description' => 'Comptabilité (journaux, grand livre, balance, FEC, lettrage).',
         ],
         'crm' => [
@@ -296,7 +296,7 @@ final class ModuleRegistry
             'platform_exposable' => true,
             'metadata_mirror' => null,
             'horizontal_order' => null,
-            'known_order' => 10,
+            'known_order' => 12,
             'description' => 'Solution Salon (salle de coiffure : prestations, équipe, horaires, agenda, fiches clients et espace client).',
         ],
         'travelagency' => [
@@ -310,7 +310,7 @@ final class ModuleRegistry
             'platform_exposable' => true,
             'metadata_mirror' => null,
             'horizontal_order' => null,
-            'known_order' => 12,
+            'known_order' => 13,
             'description' => 'Solution Agence de voyage (ventes, réservations, check-in).',
         ],
         'pharmacy' => [
@@ -324,7 +324,7 @@ final class ModuleRegistry
             'platform_exposable' => true,
             'metadata_mirror' => null,
             'horizontal_order' => null,
-            'known_order' => 13,
+            'known_order' => 14,
             'description' => 'Solution PharmaManager (référentiel produits, stock par lots, achats, ventes comptoir, ordonnancier).',
         ],
         // #8379 — verticale « Cagnottes solidaires » (spec
@@ -344,7 +344,7 @@ final class ModuleRegistry
             'platform_exposable' => true,
             'metadata_mirror' => null,
             'horizontal_order' => null,
-            'known_order' => 16,
+            'known_order' => 17,
             'description' => 'Verticale Cagnottes solidaires : liens publics de collecte, contributions carte et mobile money, reversements au bénéficiaire.',
         ],
         'company_showcase' => [
@@ -358,7 +358,7 @@ final class ModuleRegistry
             'platform_exposable' => true,
             'metadata_mirror' => 'showcase',
             'horizontal_order' => 11,
-            'known_order' => 15,
+            'known_order' => 16,
             'description' => 'Site vitrine public de l\'entreprise (création 1-clic, sections, thème, publication).',
         ],
         'retail' => [
@@ -372,7 +372,7 @@ final class ModuleRegistry
             'platform_exposable' => true,
             'metadata_mirror' => null,
             'horizontal_order' => null,
-            'known_order' => 19,
+            'known_order' => 20,
             'description' => 'Module Retail — vendeur générique (BC-17) : produits, catégories, publication.',
         ],
         'communication' => [
@@ -386,7 +386,7 @@ final class ModuleRegistry
             'platform_exposable' => true,
             'metadata_mirror' => null,
             'horizontal_order' => null,
-            'known_order' => 20,
+            'known_order' => 21,
             'description' => 'Communication (boîte mail connectée + IA) : intégrations Gmail, classification, relances et réponses assistées.',
         ],
         'hospitality' => [
@@ -400,7 +400,7 @@ final class ModuleRegistry
             'platform_exposable' => true,
             'metadata_mirror' => null,
             'horizontal_order' => null,
-            'known_order' => 21,
+            'known_order' => 22,
             'description' => 'Solution HospitalityManager (hôtels, résidences, locations : établissements, inventaire, réservations, baux et loyers).',
         ],
         'fleet' => [
@@ -414,7 +414,7 @@ final class ModuleRegistry
             'platform_exposable' => true,
             'metadata_mirror' => null,
             'horizontal_order' => null,
-            'known_order' => 18,
+            'known_order' => 19,
             'description' => 'Module Fleet — flotte & suivi des véhicules (outil horizontal BC-24/#7400 ; gate module.fleet).',
         ],
         'delivery' => [
@@ -554,7 +554,7 @@ final class ModuleRegistry
             'platform_exposable' => true,
             'metadata_mirror' => null,
             'horizontal_order' => null,
-            'known_order' => 22,
+            'known_order' => 23,
             'description' => 'Core géospatial transverse (BC-34, GEO-02/#8351 ; gate `module.geo`) : calculs de positionnement PostGIS — distance, plus-proches, dans-un-rayon — réutilisables par toutes les verticales (VTC en premier, BC-35).',
         ],
         'vtc' => [
@@ -568,7 +568,7 @@ final class ModuleRegistry
             'platform_exposable' => true,
             'metadata_mirror' => null,
             'horizontal_order' => null,
-            'known_order' => 23,
+            'known_order' => 24,
             'description' => 'Solution VTC/taxi (BC-35, VTC-01/#8357 ; gate `module.vtc`) : réservation de courses, dispatch au plus proche chauffeur via le core géospatial `geo` (requis), tarification et suivi.',
         ],
         'farm_os' => [
@@ -582,7 +582,7 @@ final class ModuleRegistry
             'platform_exposable' => true,
             'metadata_mirror' => null,
             'horizontal_order' => null,
-            'known_order' => 24,
+            'known_order' => 25,
             'description' => 'Solution agricole Farm OS (BC-37, mission Farm OS ; gate `module.farm_os`) : exploitations et parcelles, cycles culturaux et calendrier des travaux, intrants et stock, materiel, cheptel, recoltes et tracabilite, achats et ventes, couts et rentabilite. Modularite interne par CAPACITES (table farm_capabilities), pas par 13 flags.',
         ],
         'trade' => [
@@ -596,7 +596,7 @@ final class ModuleRegistry
             'platform_exposable' => true,
             'metadata_mirror' => null,
             'horizontal_order' => null,
-            'known_order' => 25,
+            'known_order' => 26,
             'description' => 'Solution International Trade OS (BC-36, TRADE-001/#8476 ; gate `module.trade`) : commerce international & B2B domestique — sourcing, RFQ, offres, commandes, transport, coûts rendus, documents.',
         ],
         'production' => [
@@ -610,7 +610,7 @@ final class ModuleRegistry
             'platform_exposable' => true,
             'metadata_mirror' => null,
             'horizontal_order' => null,
-            'known_order' => 26,
+            'known_order' => 27,
             'description' => 'Verticale Production sur commande (BC-42, #10051 ; gate `module.production`) : commandes sur mesure (grand public ou collaborateur), ordres de production et tâches affectées, approvisionnement matière, contrôle qualité bloquant, relais livraison.',
         ],
         // EVENTS (#10284) — verticale organisation d'événements. `known_order`
@@ -627,7 +627,7 @@ final class ModuleRegistry
             'platform_exposable' => true,
             'metadata_mirror' => null,
             'horizontal_order' => null,
-            'known_order' => 27,
+            'known_order' => 28,
             'description' => 'Verticale Événements (BC-43, #10284 ; gate `module.events`) : création et pilotage d\'événements (mariages, cérémonies, concerts), billetterie avec QR signé et contrôle d\'accès à l\'entrée, budget, prestataires et checklist de production, liste d\'invités et RSVP, page publique par événement publiable et supprimable en fin d\'événement, vitrine grand public.',
         ],
     ];
