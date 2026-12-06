@@ -23,7 +23,7 @@
 | D9 i18n | ✅ | Templates notifications `fuel_*` fr/en/tr/ar |
 | D10 Sécurité | ✅ | Audit `docs/security/AUDIT_SECURITE_FUELSTATION_2026-08-30.md` (16 contrôles) |
 | D11 Observabilité | ✅ | Channel log `fuel-station` + événements outbox tracés |
-| D12 Golden journey | ⏳ | GJ-06 à couvrir avec l'UI manager (FUEL-012) |
+| D12 Golden journey | ✅ | GJ-06 couvert par `front/web/e2e/fuel-golden-journey.spec.ts` (FUEL-MGR-09 #10255) : 6 étapes sur l'UI manager réelle, API mockée par `page.route` |
 
 ### Issues livrées (batch A)
 
