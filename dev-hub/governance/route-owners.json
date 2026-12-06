@@ -38,6 +38,7 @@
     "api/routes/modules/hr_app.php": "tenant",
     "api/routes/modules/hr_extended.php": "tenant",
     "api/routes/modules/integrations.php": "tenant",
+    "api/routes/modules/inventory.php": "tenant",
     "api/routes/modules/library.php": "tenant",
     "api/routes/modules/library_public.php": "public",
     "api/routes/modules/market_public.php": "public",
@@ -49,6 +50,7 @@
     "api/routes/modules/payroll_engine.php": "tenant",
     "api/routes/modules/pharmacy.php": "tenant",
     "api/routes/modules/planning.php": "tenant",
+    "api/routes/modules/production.php": "mixed",
     "api/routes/modules/recruitment_platform.php": "mixed",
     "api/routes/modules/restaurantmanager.php": "tenant",
     "api/routes/modules/retail.php": "tenant",
@@ -65,8 +67,7 @@
     "api/routes/modules/travelagency.php": "mixed",
     "api/routes/modules/user.php": "tenant",
     "api/routes/modules/vtc.php": "tenant",
-    "api/routes/web.php": "web",
-    "api/routes/modules/production.php": "mixed"
+    "api/routes/web.php": "web"
   },
   "platform_controller_exceptions": [
     {
