@@ -10,6 +10,7 @@ use App\Modules\FarmOs\Domain\Models\CropCycle;
 use App\Modules\FarmOs\Domain\Models\Parcel;
 use App\Modules\FarmOs\Domain\Services\FarmCapabilityGate;
 use App\Modules\FarmOs\Infrastructure\Context\FarmCompanyContext;
+use App\Shared\Support\Pagination;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -32,7 +33,7 @@ final class CropCycleController
             ->when($request->filled('parcel_id'), fn ($query) => $query->where('parcel_id', $request->integer('parcel_id')))
             ->when($request->filled('status'), fn ($query) => $query->where('status', $request->string('status')->toString()))
             ->orderByDesc('id')
-            ->paginate((int) $request->integer('per_page', 25));
+            ->paginate(Pagination::perPage($request, 25));
 
         return response()->json([
             'data' => $cycles->getCollection()->map(fn (CropCycle $cycle): array => $this->payload($cycle))->all(),

@@ -17,6 +17,7 @@ use App\Modules\FarmOs\Domain\Models\FarmOperation;
 use App\Modules\FarmOs\Domain\Models\FarmSite;
 use App\Modules\FarmOs\Domain\Services\FarmCapabilityGate;
 use App\Modules\FarmOs\Infrastructure\Context\FarmCompanyContext;
+use App\Shared\Support\Pagination;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -52,7 +53,7 @@ final class FarmOperationController
             ->when($request->filled('from'), fn ($query) => $query->where('planned_start_at', '>=', Carbon::parse($request->string('from')->toString())))
             ->when($request->filled('to'), fn ($query) => $query->where('planned_start_at', '<=', Carbon::parse($request->string('to')->toString())))
             ->orderBy('planned_start_at')
-            ->paginate((int) $request->integer('per_page', 25));
+            ->paginate(Pagination::perPage($request, 25));
 
         return response()->json([
             'data' => $operations->getCollection()->map(fn (FarmOperation $operation): array => $this->payload($operation))->all(),

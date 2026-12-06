@@ -19,6 +19,7 @@ use App\Modules\CRM\Interfaces\Api\V1\Requests\SendChannelMessageRequest;
 use App\Modules\CRM\Interfaces\Api\V1\Resources\CrmChannelConversationResource;
 use App\Modules\CRM\Interfaces\Api\V1\Resources\CrmChannelMessageResource;
 use App\Modules\CRM\Interfaces\Api\V1\Resources\CrmChannelResource;
+use App\Shared\Support\Pagination;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -133,7 +134,7 @@ class CrmChannelController extends Controller
         }
 
         return CrmChannelMessageResource::collection(
-            $query->orderByDesc('created_at')->paginate((int) $request->input('per_page', 25)),
+            $query->orderByDesc('created_at')->paginate(Pagination::perPage($request, 25)),
         );
     }
 
