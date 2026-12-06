@@ -68,7 +68,7 @@ final class TicketSigner
     /**
      * Decoupe une charge QR en [code, signature].
      *
-     * @return array{0: string, 1: string}|null  null si la charge est malformee
+     * @return array{0: string, 1: string}|null null si la charge est malformee
      */
     public static function parse(string $payload): ?array
     {
