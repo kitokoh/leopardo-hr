@@ -344,10 +344,19 @@ Then follow the [development guide](DEVELOPMENT.md) for environment variables, f
 
 ### Standalone B2B workspace app
 
-[`apps/leopardo-suite`](apps/leopardo-suite/README.md) is a self-contained web application for a B2B company manager, their staff and their clients (dashboard, clients, projects, tasks, invoicing, expenses, time, leave, support, documents). It runs on Node.js alone — no PHP, no Docker, no native build:
+[`apps/leopardo-suite`](apps/leopardo-suite/README.txt) is a self-contained web application for a B2B company manager, their staff and their clients (dashboard, clients, projects, tasks, invoicing, expenses, time, leave, support, documents). It runs on Node.js alone — no PHP, no Docker, no native build:
 
 ```bash
 cd apps/leopardo-suite
+npm install && npm run seed && npm start   # http://localhost:3000
+```
+
+### Standalone B2C storefront app
+
+[`apps/leopardo-boutique`](apps/leopardo-boutique/README.txt) is a self-contained web application for a B2C business manager, their staff and their consumer customers (public storefront, catalogue, orders, stock, promotions, loyalty, support). It runs on Node.js alone — no PHP, no Docker, no native build:
+
+```bash
+cd apps/leopardo-boutique
 npm install && npm run seed && npm start   # http://localhost:3000
 ```
 
