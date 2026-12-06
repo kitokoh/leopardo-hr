@@ -20,38 +20,45 @@ describe('proxy — gate de session zone dashboard (#6726, migré de middleware 
     return req;
   }
 
-  function isRedirectedToLogin(response: Response): boolean {
-    return response.status === 307 && response.headers.get('location') === `${base}/auth/login`;
+  function isRedirectedToDashboardApp(response: Response): boolean {
+    // ADR-0039 §3 étape 1 (#10311) — le gate de session local a été remplacé
+    // par une redirection inconditionnelle vers l'application dashboard.
+    return (
+      response.status === 307 &&
+      (response.headers.get('location') ?? '').startsWith('https://app.leopardo-rh.com/')
+    );
   }
 
-  it('laisse passer un token Sanctum id|secret sur /dashboard', () => {
+  it('redirige un token Sanctum id|secret vers l’application dashboard', () => {
     const res = proxy(request('/dashboard', '990|1FVyYnVzSbMu8F1OCOtk'));
-    expect(res.status).toBe(200);
-    expect(isRedirectedToLogin(res)).toBe(false);
+    expect(res.status).toBe(307);
+    expect(isRedirectedToDashboardApp(res)).toBe(true);
   });
 
-  it('laisse passer un token Sanctum sur chaque préfixe protégé', () => {
+  it('redirige chaque préfixe protégé vers l’application dashboard', () => {
     const token = '1234|abcdefghijklmnopqrstuvwxyz';
     for (const prefix of ['/dashboard', '/absences', '/payroll', '/settings', '/social-marketing']) {
       const res = proxy(request(`${prefix}/some/page`, token));
-      expect(res.status).toBe(200);
+      expect(res.status).toBe(307);
+      expect(res.headers.get('location')).toBe(`https://app.leopardo-rh.com${prefix}/some/page`);
     }
   });
 
-  it('laisse passer un token opaque historique (sans pipe)', () => {
+  it('redirige un token opaque historique (sans pipe) vers l’application dashboard', () => {
     const res = proxy(request('/dashboard', 'opaque-token-abcdefghijklmnopqrstuvwxyz'));
-    expect(res.status).toBe(200);
+    expect(res.status).toBe(307);
+    expect(isRedirectedToDashboardApp(res)).toBe(true);
   });
 
-  it('redirige vers /auth/login sans cookie', () => {
+  it('redirige vers l’application dashboard sans cookie', () => {
     const res = proxy(request('/dashboard'));
-    expect(isRedirectedToLogin(res)).toBe(true);
+    expect(isRedirectedToDashboardApp(res)).toBe(true);
   });
 
-  it('redirige vers /auth/login pour un token au format invalide', () => {
+  it('redirige vers l’application dashboard pour un token au format invalide', () => {
     for (const bad of ['1234|bad token!', 'hello world 12345678901234567890', 'short', 'a|b', '']) {
       const res = proxy(request('/dashboard', bad));
-      expect(isRedirectedToLogin(res)).toBe(true);
+      expect(isRedirectedToDashboardApp(res)).toBe(true);
     }
   });
 

@@ -60,25 +60,32 @@ describe('proxy — convention Next 16 + responsabilités préservées (#7305)',
   });
 
   describe("② gate d'auth de la zone dashboard", () => {
-    it('redirige vers /auth/login une requête anonyme sur chaque préfixe protégé', () => {
+    // ADR-0039 §3 étape 1 (#10311) — l'espace authentifié a été EXTRAIT dans
+    // `front/dashboard` (app.leopardo-rh.com). Cette application ne sert plus
+    // ces routes : elle redirige INCONDITIONNELLEMENT (307) vers l'app dédiée,
+    // cookie ou pas. Le gate de session local a donc disparu d'ici ; la garde
+    // réelle est appliquée par l'application cible et par l'API.
+    const dashboardOrigin = 'https://app.leopardo-rh.com';
+
+    it('redirige une requête anonyme vers l’application dashboard dédiée', () => {
       for (const path of ['/dashboard', '/payroll/2026', '/employees/42', '/settings/security/2fa']) {
         const res = proxy(request(path));
         expect(res.status).toBe(307);
-        expect(res.headers.get('location')).toBe(`${base}/auth/login`);
+        expect(res.headers.get('location')).toBe(`${dashboardOrigin}${path}`);
       }
     });
 
-    it('laisse passer une session valide (cookie `leopardo_token`)', () => {
+    it('redirige aussi une session valide (le cookie suit sur le domaine parent)', () => {
       const res = proxy(request('/dashboard', { token: sessionCookie }));
-      expect(res.status).toBe(200);
-      expect(res.headers.get('location')).toBeNull();
+      expect(res.status).toBe(307);
+      expect(res.headers.get('location')).toBe(`${dashboardOrigin}/dashboard`);
     });
 
-    it('rejette un cookie de session au format invalide', () => {
+    it('redirige un cookie de session au format invalide (décision déléguée)', () => {
       for (const bad of ['short', 'a|b', 'hello world 12345678901234567890']) {
         const res = proxy(request('/dashboard', { token: bad }));
         expect(res.status).toBe(307);
-        expect(res.headers.get('location')).toBe(`${base}/auth/login`);
+        expect(res.headers.get('location')).toBe(`${dashboardOrigin}/dashboard`);
       }
     });
 
@@ -107,7 +114,8 @@ describe('proxy — convention Next 16 + responsabilités préservées (#7305)',
     it('protège toujours le préfixe exact et ses vrais sous-segments', () => {
       // `/restaurant` (racine du portail client BC-25) a sa propre règle : un
       // visiteur anonyme est renvoyé vers la vitrine « Je suis restaurateur »,
-      // pas vers le login. Les sous-segments, eux, passent par le gate.
+      // pas vers l'app dashboard. Les sous-segments, eux, passent par la
+      // redirection ADR-0039 (#10311).
       const root = proxy(request('/restaurant'));
       expect(root.status).toBe(307);
       expect(root.headers.get('location')).toBe(`${base}/restaurateur`);
@@ -115,7 +123,7 @@ describe('proxy — convention Next 16 + responsabilités préservées (#7305)',
       for (const path of ['/restaurant/kitchen', '/restaurant/pos/42']) {
         const res = proxy(request(path));
         expect(res.status).toBe(307);
-        expect(res.headers.get('location')).toBe(`${base}/auth/login`);
+        expect(res.headers.get('location')).toBe(`https://app.leopardo-rh.com${path}`);
       }
     });
   });
@@ -203,10 +211,15 @@ describe('proxy — convention Next 16 + responsabilités préservées (#7305)',
     });
 
     it('sert `/restaurant` à une session valide et protège toujours les sous-routes', () => {
-      expect(proxy(request('/restaurant', { token: sessionCookie })).status).toBe(200);
+      // Session valide sur la racine : plus de renvoi vers la vitrine, la
+      // redirection ADR-0039 (#10311) prend le relais vers l'app dashboard.
+      const root = proxy(request('/restaurant', { token: sessionCookie }));
+      expect(root.status).toBe(307);
+      expect(root.headers.get('location')).toBe('https://app.leopardo-rh.com/restaurant');
+
       const sub = proxy(request('/restaurant/kitchen'));
       expect(sub.status).toBe(307);
-      expect(sub.headers.get('location')).toBe(`${base}/auth/login`);
+      expect(sub.headers.get('location')).toBe('https://app.leopardo-rh.com/restaurant/kitchen');
     });
   });
 });

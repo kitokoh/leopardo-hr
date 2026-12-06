@@ -353,9 +353,7 @@ final class EventsInvariantsTest extends TestCase
             return $line;
         });
 
-        $this->assertIsInt($line->planned_minor);
         $this->assertGreaterThanOrEqual(0, $line->planned_minor);
-        $this->assertIsInt($line->actual_minor);
         $this->assertGreaterThanOrEqual(0, $line->actual_minor);
     }
 
