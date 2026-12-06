@@ -799,6 +799,15 @@ async function adminSettings() {
         <div class="field" style="grid-column:1/-1"><label>Adresse</label><input name="address" value="${esc(settings.address || '')}" ${isOwner ? '' : 'disabled'}></div>
         ${isOwner ? '<div class="field" style="grid-column:1/-1"><button class="primary" type="submit">Enregistrer</button></div>' : '<p class="small muted" style="grid-column:1/-1">Seul le responsable peut modifier les réglages.</p>'}
       </form>
+    </div>
+    <div class="card" style="max-width:640px;margin-top:1rem">
+      <h2 style="margin-top:0">Mon mot de passe</h2>
+      <form id="password" class="form-grid">
+        <div class="field" style="grid-column:1/-1"><label>Mot de passe actuel</label><input name="current_password" type="password" required autocomplete="current-password"></div>
+        <div class="field"><label>Nouveau mot de passe</label><input name="new_password" type="password" required minlength="8" autocomplete="new-password"></div>
+        <div class="field"><label>Confirmer</label><input name="confirm" type="password" required minlength="8" autocomplete="new-password"></div>
+        <div class="field" style="grid-column:1/-1"><button class="primary" type="submit">Changer le mot de passe</button></div>
+      </form>
     </div>`);
   bindAdminShell();
   const form = document.getElementById('settings');
@@ -809,6 +818,19 @@ async function adminSettings() {
     for (const k of ['vat_rate', 'free_shipping_threshold', 'shipping_fee', 'loyalty_rate']) body[k] = Number(body[k]);
     try { await api('PUT', '/settings', body); toast('Réglages enregistrés'); state.shop = { ...state.shop, ...body }; adminSettings(); }
     catch (err) { toast(err.message, true); }
+  };
+  const pwForm = document.getElementById('password');
+  if (pwForm) pwForm.onsubmit = async (e) => {
+    e.preventDefault();
+    const f = new FormData(e.target);
+    const current_password = f.get('current_password');
+    const new_password = f.get('new_password');
+    if (new_password !== f.get('confirm')) { toast('Les deux mots de passe ne correspondent pas', true); return; }
+    try {
+      await api('POST', '/auth/password', { current_password, new_password });
+      toast('Mot de passe modifié');
+      e.target.reset();
+    } catch (err) { toast(err.message, true); }
   };
 }
 

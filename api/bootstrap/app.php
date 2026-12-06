@@ -191,6 +191,10 @@ return Application::configure(basePath: dirname(__DIR__))
             // BC-42 PRODUCTION (#10051) — gate de la verticale fabrication sur
             // commande : tenant sans le flag `production` → 403 (fail-closed).
             'module.production' => \App\Modules\Production\Interfaces\Http\Middleware\EnsureProductionModuleMiddleware::class,
+            // EVENTS (#10284) — gate de la verticale événements : tenant sans le
+            // flag `events` → 403 (fail-closed). La surface publique n'emprunte
+            // pas ce gate : elle répond 404 uniforme (anti-énumération).
+            'module.events' => \App\Modules\Events\Interfaces\Http\Middleware\EnsureEventsModuleMiddleware::class,
             // C-PUBLIC #6882 — accès public par slug (catalogue vitrine).
             'catalog.public' => \App\Http\Middleware\Catalog\EnsureCatalogPublicAccess::class,
             // BC-17 #7807 — marketplace publique Leopardo Marché (slug vendeur, fail-closed 404).

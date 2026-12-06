@@ -14,6 +14,7 @@ use App\Modules\FarmOs\Domain\Models\FarmSite;
 use App\Modules\FarmOs\Domain\Models\Parcel;
 use App\Modules\FarmOs\Domain\Services\FarmCapabilityGate;
 use App\Modules\FarmOs\Infrastructure\Context\FarmCompanyContext;
+use App\Shared\Support\Pagination;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -42,7 +43,7 @@ final class ParcelController
             ->when($request->filled('status'), fn ($query) => $query->where('status', $request->string('status')->toString()))
             ->when($request->filled('search'), fn ($query) => $query->where('name', 'ilike', '%'.$request->string('search')->toString().'%'))
             ->orderBy('name')
-            ->paginate((int) $request->integer('per_page', 25));
+            ->paginate(Pagination::perPage($request, 25));
 
         return response()->json([
             'data' => $parcels->getCollection()->map(fn (Parcel $parcel): array => $this->payload($parcel))->all(),

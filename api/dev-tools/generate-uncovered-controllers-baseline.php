@@ -12,7 +12,6 @@ declare(strict_types=1);
  * assumée et documentée. Le test `ControllerCoverageRatchetTest` échoue si
  * la baseline grossit sans que ce script ait été relancé — c'est voulu.
  */
-
 $root = dirname(__DIR__);
 
 $controllers = [];
