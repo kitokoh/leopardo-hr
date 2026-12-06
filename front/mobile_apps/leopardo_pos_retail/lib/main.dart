@@ -6,7 +6,7 @@ import 'core/offline/retail_offline_queue.dart';
 import 'core/storage/retail_local_store.dart';
 import 'core/theme/retail_theme.dart';
 import 'features/pos/open_session_screen.dart';
-import 'features/stock/stock_only_home_screen.dart';
+import 'features/pos/stock_only_home_screen.dart';
 
 /// Point d'entree de l'application tablette POS Retail (#9215).
 ///
