@@ -62,6 +62,7 @@ front/web/public/**/*.png       !filter !diff !merge -text
 # pointeurs : `git diff --exit-code` de `validate-and-sync` voyait 40 binaires
 # modifiés et I18N Enterprise rougissait sur main. Même exception que
 # `front/web/public/*.png` (#5698).
+
 front/web/public/videos/*       !filter !diff !merge -text
 # Mascotte Leo (#7682) : webp vitrine commités en binaires réels — même
 # exception que front/web/public/*.png (Vercel ne résout pas LFS, et le
