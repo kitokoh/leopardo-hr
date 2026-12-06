@@ -129,7 +129,10 @@ export const MOBILE_DISTRIBUTION_STATUS: Record<string, MobileChannelState> = {
   // que le correctif des ARB aura rendu le canal vert — c'est la garde
   // `mobile-distribution-status-guard.yml` qui le signalera (« canal VERT en
   // CI mais déclaré failed »).
-  'manager': 'failed',
+  //
+  // NOTE (fusion 2026-12-06) : `manager` était déjà déclaré `failed` plus
+  // haut dans cette table ; la seconde entrée issue de la fusion a été
+  // retirée (clé dupliquée → TS1117, build front/web cassé).
 };
 
 /** Référence du run CI qui a produit l'état ci-dessus (traçabilité). */
