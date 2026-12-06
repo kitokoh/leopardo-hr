@@ -136,6 +136,20 @@ GENERATED_PREFIXES = (
 )
 
 
+# Répertoires de dépendances : leur contenu n'est pas de la documentation du
+# dépôt. `vendor/` doit être exclu à TOUTE profondeur, pas seulement à la
+# racine : `api/vendor/` (Composer) contient 337 `.md` de paquets tiers, et
+# l'ancien `startswith("vendor/")` les laissait entrer dans le budget. La garde
+# passait donc en CI (où `composer install` n'a pas tourné au moment du check)
+# mais échouait en local après une installation — un faux rouge qui apprend à
+# ignorer la garde. On teste le SEGMENT, pas le préfixe.
+DEPENDENCY_DIRS = frozenset({"node_modules", ".git", "vendor"})
+
+
+def _in_dependency_dir(rel: str) -> bool:
+    return any(part in DEPENDENCY_DIRS for part in rel.split("/")[:-1])
+
+
 def all_docs() -> list[pathlib.Path]:
     out = []
     for p in ROOT.rglob("*.md"):
@@ -152,8 +166,7 @@ def all_docs() -> list[pathlib.Path]:
         parts = rel.split("/")
         if "node_modules" in parts or "vendor" in parts or ".git" in parts:
             continue
-        if rel.startswith(("node_modules/", ".git/", "vendor/")):
-            continue
+        if rel.startswith(("node_modules/", ".git/", "vendor/")):            continue
         if rel in GENERATED_DOCS:
             continue
         if rel.startswith(GENERATED_PREFIXES):

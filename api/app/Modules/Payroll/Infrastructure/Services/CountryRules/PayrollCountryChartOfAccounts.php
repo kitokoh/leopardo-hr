@@ -163,6 +163,71 @@ final class PayrollCountryChartOfAccounts
             'confidence_level' => 'pilot',
             'reference' => 'Pratique CA (CRA payroll) — à valider par expert-comptable',
         ],
+        // Expansion internationale (#10296) — Golfe puis Afrique anglophone.
+        // Le test `test_every_registered_country_has_a_chart_of_accounts`
+        // (DoD #5256) exige un plan comptable pour CHAQUE pays du registre :
+        // un pays sans plan comptable ne peut pas produire d'export comptable,
+        // donc un run de paie validé y serait inexploitable en comptabilité.
+        'AE' => [
+            'accounts' => [
+                'salary_expense' => ['code' => '5001', 'label' => 'Salaries and wages'],
+                'employer_charges' => ['code' => '5002', 'label' => 'Employer social contributions (GOSI)'],
+                'net_payable' => ['code' => '2001', 'label' => 'Accrued salaries payable'],
+                'social_contributions' => ['code' => '2002', 'label' => 'GOSI payable'],
+                'income_tax_withheld' => ['code' => '2003', 'label' => 'Income tax withheld (n/a — no PIT)'],
+                'other_deductions' => ['code' => '2004', 'label' => 'Employee advances and other deductions'],
+            ],
+            'confidence_level' => 'pilot',
+            'reference' => 'Pratique AE (IFRS, plan de comptes type PME) — à valider par expert-comptable local',
+        ],
+        'SA' => [
+            'accounts' => [
+                'salary_expense' => ['code' => '5001', 'label' => 'Salaries and wages'],
+                'employer_charges' => ['code' => '5002', 'label' => 'Employer social contributions (GOSI)'],
+                'net_payable' => ['code' => '2001', 'label' => 'Accrued salaries payable'],
+                'social_contributions' => ['code' => '2002', 'label' => 'GOSI payable'],
+                'income_tax_withheld' => ['code' => '2003', 'label' => 'Income tax withheld (n/a — no PIT)'],
+                'other_deductions' => ['code' => '2004', 'label' => 'Employee advances and other deductions'],
+            ],
+            'confidence_level' => 'pilot',
+            'reference' => 'Pratique SA (SOCPA / IFRS) — à valider par expert-comptable local',
+        ],
+        'NG' => [
+            'accounts' => [
+                'salary_expense' => ['code' => '5001', 'label' => 'Salaries and wages'],
+                'employer_charges' => ['code' => '5002', 'label' => 'Employer pension and levies (NSITF/ITF)'],
+                'net_payable' => ['code' => '2001', 'label' => 'Accrued salaries payable'],
+                'social_contributions' => ['code' => '2002', 'label' => 'Pension / NHF payable'],
+                'income_tax_withheld' => ['code' => '2003', 'label' => 'PAYE payable (FIRS / State IRS)'],
+                'other_deductions' => ['code' => '2004', 'label' => 'Employee advances and other deductions'],
+            ],
+            'confidence_level' => 'pilot',
+            'reference' => 'Pratique NG (IFRS, plan de comptes type PME) — à valider par expert-comptable local',
+        ],
+        'KE' => [
+            'accounts' => [
+                'salary_expense' => ['code' => '5001', 'label' => 'Salaries and wages'],
+                'employer_charges' => ['code' => '5002', 'label' => 'Employer NSSF / SHIF / Housing Levy'],
+                'net_payable' => ['code' => '2001', 'label' => 'Accrued salaries payable'],
+                'social_contributions' => ['code' => '2002', 'label' => 'NSSF / SHIF / Housing Levy payable'],
+                'income_tax_withheld' => ['code' => '2003', 'label' => 'PAYE payable (KRA)'],
+                'other_deductions' => ['code' => '2004', 'label' => 'Employee advances and other deductions'],
+            ],
+            'confidence_level' => 'pilot',
+            'reference' => 'Pratique KE (IFRS, plan de comptes type PME) — à valider par expert-comptable local',
+        ],
+        'GH' => [
+            'accounts' => [
+                'salary_expense' => ['code' => '5001', 'label' => 'Salaries and wages'],
+                'employer_charges' => ['code' => '5002', 'label' => 'Employer SSNIT (Tier 1) contributions'],
+                'net_payable' => ['code' => '2001', 'label' => 'Accrued salaries payable'],
+                'social_contributions' => ['code' => '2002', 'label' => 'SSNIT / Tier 2 payable'],
+                'income_tax_withheld' => ['code' => '2003', 'label' => 'PAYE payable (GRA)'],
+                'other_deductions' => ['code' => '2004', 'label' => 'Employee advances and other deductions'],
+            ],
+            'confidence_level' => 'pilot',
+            'reference' => 'Pratique GH (IFRS, plan de comptes type PME) — à valider par expert-comptable local',
+        ],
     ];
 
     /**

@@ -5,22 +5,26 @@ declare(strict_types=1);
 namespace App\Modules\Payroll\Infrastructure\Services\CountryRules;
 
 /**
- * Arabie saoudite (SA) — référentiel de paie « pilot » (#10298).
+ * Arabie saoudite (SA) — SAR.
  *
- * Sources publiques (GOSI, HRSD/Mudad), non validées par un expert local :
- *  - Impôt sur le revenu : AUCUN impôt sur les personnes physiques (0 %).
- *  - GOSI : ressortissants 9,75 % salarié / 11,75 % employeur (retraite) ;
- *    expatriés 2 % employeur (accidents du travail).
- *  - Mudad : plateforme de protection des salaires — versement avant le 10
- *    du mois suivant, seuil de conformité 80 % — exposé dans
- *    complianceWarning().
- *  - Indemnité de fin de service : ½ mois par an pour les 5 premières
- *    années, 1 mois par an au-delà (Code du travail saoudien, art. 84).
- *  - Devise SAR, fuseau Asia/Riyadh, repos vendredi/samedi.
- *  - Salaire minimum : 4 000 SAR/mois pour les ressortissants dans le privé
- *    (décret 2020) — spécifique aux nationaux.
+ * Références légales (audit 2026-12) :
+ *  - **Aucun impôt sur le revenu des personnes physiques.** Barème à une
+ *    tranche de 0 %.
+ *  - **GOSI** — ressortissants saoudiens : 9,75 % salarié / 11,75 % employeur
+ *    (retraite + SANED + accidents) ; expatriés : 2 % employeur au titre des
+ *    accidents du travail uniquement.
+ *  - **Mudad** — plateforme de protection des salaires : versement avant le
+ *    10 du mois suivant, seuil de conformité 80 % des salaires payés à temps.
+ *    Contrainte de PROCESS exposée dans complianceWarning().
+ *  - **Indemnité de fin de service** — Code du travail saoudien art. 84 :
+ *    ½ mois de salaire par an pour les 5 premières années, 1 mois par an
+ *    au-delà ; le total est plafonné à 2 ans de salaire.
+ *  - **Salaire minimum** — 4 000 SAR/mois pour les ressortissants saoudiens
+ *    dans le secteur privé (décret 2020, dans le cadre de la saudisation).
+ *    Les expatriés ne sont pas couverts par ce plancher : la valeur est donc
+ *    documentée comme spécifique aux nationaux.
  *
- * Confidence : pilot — verificationDate() reste null.
+ * Statut : PILOT — sources publiques (GOSI, HRSD/Mudad), non validées.
  */
 class SaudiArabiaPayrollRules extends AbstractCountryRules
 {
@@ -36,27 +40,29 @@ class SaudiArabiaPayrollRules extends AbstractCountryRules
 
     public function minimumWage(): float
     {
-        // 4 000 SAR/mois — salaire minimum des ressortissants saoudiens dans
-        // le secteur privé (décret 2020). Ne s'applique pas aux expatriés.
+        // 4 000 SAR/mois — ressortissants saoudiens, secteur privé (2020).
         return 4000.0;
     }
 
+    /**
+     * @return array<int, array{name: string, code: string, type: string, rate: float, cap: float|null}>
+     */
     public function socialContributions(): array
     {
         return [
-            // GOSI — ressortissants saoudiens (retraite) : 9,75 % salarié /
-            // 11,75 % employeur.
-            ['name' => 'GOSI employee (Saudi nationals, retirement)', 'code' => 'GOSI_SA_EMP', 'type' => 'employee', 'rate' => 9.75, 'cap' => null],
-            ['name' => 'GOSI employer (Saudi nationals, retirement)', 'code' => 'GOSI_SA_PAT', 'type' => 'employer', 'rate' => 11.75, 'cap' => null],
-            // GOSI — expatriés : 2 % employeur (accidents du travail).
-            ['name' => 'GOSI employer (expatriates, work injury)', 'code' => 'GOSI_SA_EXPAT_PAT', 'type' => 'employer', 'rate' => 2.0, 'cap' => null],
+            // GOSI — ressortissants saoudiens.
+            ['name' => 'GOSI employee (Saudi nationals)', 'code' => 'GOSI_SA_EMP', 'type' => 'employee', 'rate' => 9.75, 'cap' => null],
+            ['name' => 'GOSI employer (Saudi nationals)', 'code' => 'GOSI_SA_PAT', 'type' => 'employer', 'rate' => 11.75, 'cap' => null],
+            // GOSI — expatriés : accidents du travail, employeur seul.
+            ['name' => 'GOSI employer (expatriates, work injury)', 'code' => 'GOSI_SA_PAT_EXPAT', 'type' => 'employer', 'rate' => 2.0, 'cap' => null],
         ];
     }
 
+    /**
+     * @return array<int, array{min: float, max: float|null, rate: float, fixed_deduction: float}>
+     */
     protected function defaultTaxSlabs(): array
     {
-        // Aucun impôt sur le revenu des personnes physiques : une seule
-        // tranche à 0 %.
         return [
             ['min' => 0, 'max' => null, 'rate' => 0, 'fixed_deduction' => 0],
         ];
@@ -69,14 +75,15 @@ class SaudiArabiaPayrollRules extends AbstractCountryRules
 
     public function calculateSocialCharges(float $grossSalary): array
     {
-        // GOSI ressortissants (9,75 % salarié / 11,75 % employeur) et GOSI
-        // expatriés (2 % employeur) sont MUTUELLEMENT EXCLUSIFS : le moteur
-        // n'a pas de nationalité en entrée, donc il modélise le régime
-        // NATIONAL par défaut ; le régime expatrié est déclaré dans
-        // socialContributions() et documenté, jamais additionné.
+        // Régime expatrié appliqué par défaut (2 % employeur, aucune part
+        // salariale) : c'est le cas majoritaire de la main-d'œuvre. Le régime
+        // national (9,75 % / 11,75 %) est déclaré mais non appliqué
+        // automatiquement, faute de connaître la nationalité du salarié.
+        $employerRate = $this->resolveContributionRate('GOSI_SA_PAT_EXPAT', 2.0);
+
         return [
-            'employee' => round($this->computeContribution($grossSalary, 'GOSI_SA_EMP', 9.75, null), 2),
-            'employer' => round($this->computeContribution($grossSalary, 'GOSI_SA_PAT', 11.75, null), 2),
+            'employee' => 0.0,
+            'employer' => round($grossSalary * $employerRate / 100, 2),
         ];
     }
 
@@ -90,6 +97,7 @@ class SaudiArabiaPayrollRules extends AbstractCountryRules
      */
     public function weeklyRestDays(): array
     {
+        // Repos hebdomadaire vendredi/samedi.
         return [5, 6];
     }
 
@@ -103,7 +111,7 @@ class SaudiArabiaPayrollRules extends AbstractCountryRules
 
     public function publicHolidaysSource(): string
     {
-        return 'Saudi public holidays — published by HRSD (Eid al-Fitr, Eid al-Adha, National Day, Founding Day).';
+        return 'Saudi public holidays follow the Hijri calendar (Eid al-Fitr, Eid al-Adha, National Day, Founding Day); Islamic dates depend on moon sighting and are announced by the authorities (PA2-COUNTRY-012).';
     }
 
     public function confidenceLevel(): string
@@ -113,38 +121,27 @@ class SaudiArabiaPayrollRules extends AbstractCountryRules
 
     public function language(): string
     {
-        return 'ar';
+        return 'en';
     }
 
     public function complianceWarning(): string
     {
-        return 'Pilot ruleset for Saudi Arabia: no personal income tax (0 %), GOSI (9.75 % employee / 11.75 % employer for nationals; 2 % employer work-injury for expatriates) and end-of-service benefits (half a month per year for the first 5 years, one month thereafter, Labor Law art. 84) are sourced from GOSI/HRSD public guidance but are NOT validated by a local expert. Salaries must be paid through Mudad (Wage Protection) before the 10th of the following month with an 80 % compliance threshold; this constraint is not enforced by the engine. Do not rely on this for statutory payroll compliance without local validation.';
+        return 'Pilot ruleset for Saudi Arabia: there is no personal income tax, GOSI rates and the end-of-service award formula are sourced from public GOSI/HRSD guidance but are NOT locally validated. Mudad (Wage Protection) requires salaries to be paid before the 10th of the following month and enforces an 80% on-time compliance threshold — a correct payslip does not by itself satisfy Mudad. Nationality-based GOSI regimes are declared but not automatically applied. Do not rely on this for statutory compliance without local validation.';
     }
 
     /**
-     * Code du travail saoudien, art. 84 : ½ mois par an pour les 5 premières
-     * années, 1 mois par an au-delà.
+     * Code du travail saoudien : 48 h/semaine (8 h/jour), ramené à 40 h
+     * pendant le Ramadan pour les jeûneurs.
      */
-    public function severanceMonthsPerYear(float $yearsOfService): float
-    {
-        return $yearsOfService <= 5.0 ? 0.5 : 1.0;
-    }
-
-    /**
-     * Préavis légal (art. 75) : 30 jours pour un contrat à durée indéterminée,
-     * 60 jours pour un contrat à durée déterminée.
-     */
-    public function noticePeriodDays(float $yearsOfService, ?string $category = null): float
-    {
-        return 30.0;
-    }
-
     public function overtimeThresholdWeeklyHours(): float
     {
         return 48.0;
     }
 
     /**
+     * Art. 107 : heures supplémentaires majorées de 50 % du salaire horaire
+     * de base.
+     *
      * @return array<int, array{up_to_hours: float|null, multiplier: float}>
      */
     public function overtimeRateTiers(): array
@@ -152,5 +149,23 @@ class SaudiArabiaPayrollRules extends AbstractCountryRules
         return [
             ['up_to_hours' => null, 'multiplier' => 1.5],
         ];
+    }
+
+    /**
+     * Art. 75 : préavis de 30 jours pour un contrat à durée indéterminée
+     * (60 jours pour les contrats à durée déterminée).
+     */
+    public function noticePeriodDays(float $yearsOfService, ?string $category = null): float
+    {
+        return 30.0;
+    }
+
+    /**
+     * Art. 84 : ½ mois par an sur les 5 premières années, 1 mois par an
+     * au-delà. Exprimé en mois de salaire par an pour le contrat du moteur.
+     */
+    public function severanceMonthsPerYear(float $yearsOfService): float
+    {
+        return $yearsOfService <= 5.0 ? 0.5 : 1.0;
     }
 }
