@@ -151,7 +151,7 @@ final class RetailReceivingService
             ]);
         }
 
-        $unitCostMinor = isset($line['unit_cost_minor']) && $line['unit_cost_minor'] !== null
+        $unitCostMinor = isset($line['unit_cost_minor'])
             ? (int) $line['unit_cost_minor']
             : null;
 
