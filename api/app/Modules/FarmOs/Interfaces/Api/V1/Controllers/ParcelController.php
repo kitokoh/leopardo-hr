@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\FarmOs\Interfaces\Api\V1\Controllers;
 
+use App\Shared\Support\Pagination;
 use App\Core\Tenant\Domain\Models\Company;
 use App\Modules\FarmOs\Application\Actions\CreateParcelAction;
 use App\Modules\FarmOs\Domain\Enums\AreaSource;
@@ -42,7 +43,7 @@ final class ParcelController
             ->when($request->filled('status'), fn ($query) => $query->where('status', $request->string('status')->toString()))
             ->when($request->filled('search'), fn ($query) => $query->where('name', 'ilike', '%'.$request->string('search')->toString().'%'))
             ->orderBy('name')
-            ->paginate((int) $request->integer('per_page', 25));
+            ->paginate(Pagination::perPage($request, 25));
 
         return response()->json([
             'data' => $parcels->getCollection()->map(fn (Parcel $parcel): array => $this->payload($parcel))->all(),

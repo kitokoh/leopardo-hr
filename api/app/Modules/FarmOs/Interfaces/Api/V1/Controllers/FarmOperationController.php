@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\FarmOs\Interfaces\Api\V1\Controllers;
 
+use App\Shared\Support\Pagination;
 use App\Core\Tenant\Domain\Models\Company;
 use App\Modules\FarmOs\Application\Actions\AssignFarmOperationAction;
 use App\Modules\FarmOs\Application\Actions\ScheduleFarmOperationAction;
@@ -52,7 +53,7 @@ final class FarmOperationController
             ->when($request->filled('from'), fn ($query) => $query->where('planned_start_at', '>=', Carbon::parse($request->string('from')->toString())))
             ->when($request->filled('to'), fn ($query) => $query->where('planned_start_at', '<=', Carbon::parse($request->string('to')->toString())))
             ->orderBy('planned_start_at')
-            ->paginate((int) $request->integer('per_page', 25));
+            ->paginate(Pagination::perPage($request, 25));
 
         return response()->json([
             'data' => $operations->getCollection()->map(fn (FarmOperation $operation): array => $this->payload($operation))->all(),

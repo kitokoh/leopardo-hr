@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Shared\DTOs;
 
+use App\Shared\Support\Pagination;
+
 final readonly class PaginationDTO
 {
     public function __construct(
@@ -16,7 +18,7 @@ final readonly class PaginationDTO
     public static function fromArray(array $data): self
     {
         return new self(
-            perPage: min((int) ($data['per_page'] ?? 20), 100),
+            perPage: Pagination::clamp($data['per_page'] ?? null, 20),
             page: max((int) ($data['page'] ?? 1), 1),
             sortBy: $data['sort_by'] ?? null,
             sortDir: in_array($data['sort_dir'] ?? 'asc', ['asc', 'desc']) ? ($data['sort_dir'] ?? 'asc') : 'asc',

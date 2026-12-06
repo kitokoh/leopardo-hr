@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\CRM\Interfaces\Api\V1\Controllers;
 
+use App\Shared\Support\Pagination;
 use App\Http\Controllers\Controller;
 use App\Modules\CRM\Application\Actions\CreateCrmExport;
 use App\Modules\CRM\Application\DTOs\CreateCrmExportDTO;
@@ -42,7 +43,7 @@ class CrmExportController extends Controller
         }
 
         return CrmExportJobResource::collection(
-            $query->orderByDesc('created_at')->paginate((int) $request->input('per_page', 25)),
+            $query->orderByDesc('created_at')->paginate(Pagination::perPage($request, 25)),
         );
     }
 

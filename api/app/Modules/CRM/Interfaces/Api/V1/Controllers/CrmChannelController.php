@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\CRM\Interfaces\Api\V1\Controllers;
 
+use App\Shared\Support\Pagination;
 use App\Http\Controllers\Controller;
 use App\Modules\CRM\Application\Actions\SendChannelMessage;
 use App\Modules\CRM\Application\DTOs\SendChannelMessageDTO;
@@ -133,7 +134,7 @@ class CrmChannelController extends Controller
         }
 
         return CrmChannelMessageResource::collection(
-            $query->orderByDesc('created_at')->paginate((int) $request->input('per_page', 25)),
+            $query->orderByDesc('created_at')->paginate(Pagination::perPage($request, 25)),
         );
     }
 

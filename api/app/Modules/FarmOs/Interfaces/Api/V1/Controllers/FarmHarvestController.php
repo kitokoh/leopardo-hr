@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\FarmOs\Interfaces\Api\V1\Controllers;
 
+use App\Shared\Support\Pagination;
 use App\Core\Tenant\Domain\Models\Company;
 use App\Modules\FarmOs\Domain\Enums\FarmCapability;
 use App\Modules\FarmOs\Domain\Enums\FarmStorageLocationType;
@@ -99,7 +100,7 @@ final class FarmHarvestController
             ->when($request->filled('status'), fn ($query) => $query->where('status', $request->string('status')->toString()))
             ->when($request->filled('crop_name'), fn ($query) => $query->where('crop_name', 'ilike', '%'.$request->string('crop_name')->toString().'%'))
             ->orderByDesc('harvested_at')
-            ->paginate((int) $request->integer('per_page', 25));
+            ->paginate(Pagination::perPage($request, 25));
 
         return response()->json([
             'data' => $lots->getCollection()->map(fn (FarmHarvestLot $lot): array => $this->lotPayload($lot))->all(),

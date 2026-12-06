@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\FarmOs\Interfaces\Api\V1\Controllers;
 
+use App\Shared\Support\Pagination;
 use App\Modules\FarmOs\Domain\Enums\AreaSource;
 use App\Modules\FarmOs\Domain\Enums\AreaUnit;
 use App\Modules\FarmOs\Domain\Exceptions\FarmAreaMeasurementException;
@@ -23,7 +24,7 @@ final class FarmSiteController
         $sites = FarmSite::query()
             ->when($request->filled('status'), fn ($query) => $query->where('status', $request->string('status')->toString()))
             ->orderBy('name')
-            ->paginate((int) $request->integer('per_page', 25));
+            ->paginate(Pagination::perPage($request, 25));
 
         return response()->json([
             'data' => $sites->getCollection()->map(fn (FarmSite $site): array => $this->payload($site))->all(),

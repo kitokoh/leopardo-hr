@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Platform\Interfaces\Api\V1\Controllers;
 
+use App\Shared\Support\Pagination;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Api\V1\WebhookDeliveryResource;
 use App\Http\Resources\Api\V1\WebhookEndpointResource;
@@ -125,7 +126,7 @@ class PlatformAdminWebhookController extends Controller
             $webhookEndpoint->deliveries()
                 ->deadLettered()
                 ->orderByDesc('delivered_at')
-                ->paginate((int) $request->integer('per_page', 20))
+                ->paginate(Pagination::perPage($request, 20))
         );
     }
 

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\FarmOs\Interfaces\Api\V1\Controllers;
 
+use App\Shared\Support\Pagination;
 use App\Core\Tenant\Domain\Models\Company;
 use App\Modules\FarmOs\Domain\Enums\FarmCapability;
 use App\Modules\FarmOs\Domain\Enums\FarmInputCategory;
@@ -50,7 +51,7 @@ final class FarmInputStockController
             ->when($request->filled('category'), fn ($query) => $query->where('category', $request->string('category')->toString()))
             ->when($request->filled('search'), fn ($query) => $query->where('name', 'ilike', '%'.$request->string('search')->toString().'%'))
             ->orderBy('name')
-            ->paginate((int) $request->integer('per_page', 25));
+            ->paginate(Pagination::perPage($request, 25));
 
         return response()->json([
             'data' => $inputs->getCollection()->map(fn (FarmInput $input): array => $this->inputPayload($input))->all(),
@@ -120,7 +121,7 @@ final class FarmInputStockController
             ->when($request->filled('movement_type'), fn ($query) => $query->where('movement_type', $request->string('movement_type')->toString()))
             ->orderByDesc('occurred_at')
             ->orderByDesc('id')
-            ->paginate((int) $request->integer('per_page', 50));
+            ->paginate(Pagination::perPage($request, 50));
 
         return response()->json([
             'data' => $movements->getCollection()->map(fn (FarmInputStockMovement $movement): array => $this->movementPayload($movement))->all(),

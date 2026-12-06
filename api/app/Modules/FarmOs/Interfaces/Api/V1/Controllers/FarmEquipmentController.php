@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\FarmOs\Interfaces\Api\V1\Controllers;
 
+use App\Shared\Support\Pagination;
 use App\Core\Tenant\Domain\Models\Company;
 use App\Modules\FarmOs\Domain\Enums\FarmBreakdownSeverity;
 use App\Modules\FarmOs\Domain\Enums\FarmCapability;
@@ -65,7 +66,7 @@ final class FarmEquipmentController
             ->when($request->filled('kind'), fn ($query) => $query->where('kind', $request->string('kind')->toString()))
             ->when($request->filled('search'), fn ($query) => $query->where('name', 'ilike', '%'.$request->string('search')->toString().'%'))
             ->orderBy('name')
-            ->paginate((int) $request->integer('per_page', 25));
+            ->paginate(Pagination::perPage($request, 25));
 
         return response()->json([
             'data' => $equipment->getCollection()->map(fn (FarmEquipment $item): array => $this->equipmentPayload($item))->all(),
