@@ -121,8 +121,11 @@ class SalonPublicController extends Controller
             abort(404);
         }
 
-        /** @var Carbon $date */
-        $date = Carbon::createFromFormat('Y-m-d', (string) $validated['date'], $salon->timezone)->startOfDay();
+        $date = Carbon::createFromFormat('Y-m-d', (string) $validated['date'], $salon->timezone);
+        if ($date === false) {
+            abort(422, 'Date invalide.');
+        }
+        $date = $date->startOfDay();
 
         if (isset($validated['staff_id'])) {
             /** @var SalonStaffMember|null $staff */

@@ -114,6 +114,7 @@ class RetailReceivingInventoryTest extends TestCase
     /**
      * @param  array<int, array<string, mixed>>  $items
      * @param  array<string, mixed>  $overrides
+     * @return TestResponse<\Illuminate\Http\Response>
      */
     private function receive(array $items, array $overrides = []): TestResponse
     {

@@ -104,11 +104,11 @@ final class SalonAvailabilityService
                 continue;
             }
 
-            if ($this->overlapsAny($slotStart, $slotEnd, $busy)) {
+            if ($this->overlapsAny($slotStart, $slotEnd, array_values($busy))) {
                 continue;
             }
 
-            if ($this->overlapsAny($slotStart, $slotEnd, $timeOff)) {
+            if ($this->overlapsAny($slotStart, $slotEnd, array_values($timeOff))) {
                 continue;
             }
 

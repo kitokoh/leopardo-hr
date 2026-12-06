@@ -289,6 +289,7 @@ class StockMovementContractTest extends TestCase
 
         /** @var array<int, array<string, mixed>> $verticalsData */
         $verticalsData = $response->json('data.verticals');
+        /** @var array<string, array<string, mixed>> $verticals */
         $verticals = collect($verticalsData)
             ->keyBy('vertical');
 
@@ -347,6 +348,7 @@ class StockMovementContractTest extends TestCase
 
         /** @var array<int, array<string, mixed>> $verticalsData */
         $verticalsData = $response->json('data.verticals');
+        /** @var array<string, array<string, mixed>> $verticals */
         $verticals = collect($verticalsData)->keyBy('vertical');
 
         // Le tenant B ne voit AUCUNE ligne de stock du tenant A.

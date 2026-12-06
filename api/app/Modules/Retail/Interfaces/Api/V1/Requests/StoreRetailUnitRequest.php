@@ -31,7 +31,8 @@ class StoreRetailUnitRequest extends FormRequest
         $actor = $this->user();
 
         $companyId = (string) $actor->company_id;
-        $ignoreId = (int) ($this->route('unit') ?? 0);
+        $routeUnit = $this->route('unit');
+        $ignoreId = is_numeric($routeUnit) ? (int) $routeUnit : 0;
 
         return [
             'code' => [

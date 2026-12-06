@@ -213,8 +213,11 @@ class SalonClientController extends Controller
         /** @var SalonStaffMember $staff */
         $staff = SalonStaffMember::query()->forCompany($salon->company_id)->findOrFail((int) $model->staff_id);
 
-        /** @var Carbon $date */
-        $date = Carbon::createFromFormat('Y-m-d', (string) $validated['date'], $salon->timezone)->startOfDay();
+        $date = Carbon::createFromFormat('Y-m-d', (string) $validated['date'], $salon->timezone);
+        if ($date === false) {
+            abort(422, 'Date invalide.');
+        }
+        $date = $date->startOfDay();
 
         $slots = $this->availability->slotsFor((string) $salon->company_id, $service, $staff, $date);
 
