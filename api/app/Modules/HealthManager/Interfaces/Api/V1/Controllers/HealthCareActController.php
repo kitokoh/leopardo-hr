@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\HealthManager\Interfaces\Api\V1\Controllers;
 
+use App\Shared\Support\Pagination;
 use App\Core\Auth\Domain\Models\Employee;
 use App\Http\Controllers\Controller;
 use App\Modules\HealthManager\Domain\Exceptions\HealthResourceInUseException;
@@ -44,7 +45,7 @@ class HealthCareActController extends Controller
             $query->where('category', $request->input('category'));
         }
 
-        $acts = $query->orderBy('code')->paginate((int) ($request->input('per_page') ?? 50));
+        $acts = $query->orderBy('code')->paginate(Pagination::perPage($request, 50));
 
         return response()->json([
             'data' => collect($acts->items())->map(fn (HealthCareAct $act): array => $this->payload($act)),

@@ -225,4 +225,44 @@ class CrmChannelCrudTest extends TestCase
             ->assertJsonCount(1, 'data')
             ->assertJsonPath('data.0.status', 'open');
     }
+
+    /**
+     * #10331 — `{channel}` non contraint envoyait un identifiant non-UUID
+     * directement en SQL : PostgreSQL rejetait la comparaison
+     * (`SQLSTATE[22P02]`) et l'API répondait 500 au lieu de 404.
+     */
+    public function test_non_uuid_channel_returns_404_not_500(): void
+    {
+        Sanctum::actingAs($this->manager($this->companyA));
+
+        foreach (['messages', 'conversations', 'observability'] as $sub) {
+            $this->getJson("/api/v1/crm/channels/email/{$sub}")
+                ->assertStatus(404);
+        }
+
+        $this->patchJson('/api/v1/crm/channels/email', ['is_configured' => true])
+            ->assertStatus(404);
+    }
+
+    /**
+     * #10330 — `per_page=0` provoquait un `DivisionByZeroError` (500) et
+     * `per_page=100000` demandait toute la table. Toute valeur est bornée.
+     */
+    public function test_per_page_is_bounded_on_channel_messages(): void
+    {
+        Sanctum::actingAs($this->manager($this->companyA));
+
+        $created = $this->postJson('/api/v1/crm/channels', [
+            'type' => 'email',
+            'provider' => 'smtp',
+            'is_configured' => true,
+        ])->assertCreated();
+
+        $channelId = $created->json('data.id');
+
+        foreach (['0', '-3', '100000', 'abc'] as $value) {
+            $this->getJson("/api/v1/crm/channels/{$channelId}/messages?per_page={$value}")
+                ->assertOk();
+        }
+    }
 }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\HealthManager\Interfaces\Api\V1\Controllers;
 
+use App\Shared\Support\Pagination;
 use App\Core\Auth\Domain\Models\Employee;
 use App\Http\Controllers\Controller;
 use App\Modules\HealthManager\Domain\Exceptions\HealthResourceInUseException;
@@ -43,7 +44,7 @@ class HealthRoomController extends Controller
             $query->where('status', $request->input('status'));
         }
 
-        $rooms = $query->orderBy('name')->paginate((int) ($request->input('per_page') ?? 15));
+        $rooms = $query->orderBy('name')->paginate(Pagination::perPage($request, 15));
 
         return response()->json([
             'data' => collect($rooms->items())->map(fn (HealthRoom $room): array => $this->payload($room)),

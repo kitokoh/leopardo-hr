@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\CRM\Interfaces\Api\V1\Controllers;
 
+use App\Shared\Support\Pagination;
 use App\Http\Controllers\Controller;
 use App\Modules\CRM\Application\Services\CommunicationConsentService;
 use App\Modules\CRM\Domain\Enums\ConsentChannel;
@@ -42,7 +43,7 @@ class CrmConsentController extends Controller
             'per_page' => ['nullable', 'integer', 'min:1', 'max:100'],
         ]);
 
-        $perPage = $request->integer('per_page', 20);
+        $perPage = Pagination::perPage($request, 20);
         $contactId = $request->integer('contact_id');
         $channel = $request->string('channel')->toString();
         $status = $request->string('status')->toString();

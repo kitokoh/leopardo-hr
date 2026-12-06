@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\EduManager\Interfaces\Api\V1\Controllers;
 
+use App\Shared\Support\Pagination;
 use App\Core\Auth\Domain\Models\Employee;
 use App\Http\Controllers\Controller;
 use App\Modules\EduManager\Application\Actions\CorrectEduGradeAction;
@@ -58,7 +59,7 @@ class EduAssessmentController extends Controller
             $query->where('subject_id', (int) $request->input('subject_id'));
         }
 
-        $assessments = $query->orderByDesc('assessment_date')->paginate((int) ($request->input('per_page') ?? 15));
+        $assessments = $query->orderByDesc('assessment_date')->paginate(Pagination::perPage($request, 15));
 
         return response()->json([
             'data' => collect($assessments->items())->map(fn (EduAssessment $assessment): array => $this->payload($assessment)),

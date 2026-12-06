@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\HealthManager\Interfaces\Api\V1\Controllers;
 
+use App\Shared\Support\Pagination;
 use App\Core\Auth\Domain\Models\Employee;
 use App\Http\Controllers\Controller;
 use App\Modules\HealthManager\Domain\Models\HealthInvoice;
@@ -53,7 +54,7 @@ class HealthInvoiceController extends Controller
             $query->where('patient_id', (int) $request->input('patient_id'));
         }
 
-        $invoices = $query->orderByDesc('id')->paginate((int) ($request->input('per_page') ?? 50));
+        $invoices = $query->orderByDesc('id')->paginate(Pagination::perPage($request, 50));
 
         return response()->json([
             'data' => collect($invoices->items())->map(fn (HealthInvoice $invoice): array => $this->payload($invoice)),
