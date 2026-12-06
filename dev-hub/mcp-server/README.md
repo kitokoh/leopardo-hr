@@ -131,6 +131,19 @@ CRUD (les endpoints d'action — `/approve`,
 `/lock`, `/confirm`… — restent sur `PendingAction`) et exclut `/public/*` et
 `/webhooks/*`.
 
+## Tests
+
+| Commande | Portée |
+|---|---|
+| `npm test` | suite unitaire + transports (aucun accès réseau) |
+| `npm run test:integration` | **bout-en-bout** contre une instance Laravel réelle (#10404) |
+
+Le test d'intégration ne mocke pas `fetch` : il appelle `POST /api/v1/ai/actions/propose`
+sur l'instance décrite par `MCP_IT_BASE_URL` / `MCP_IT_TOKEN` (voir
+`scripts/it-up.sh`, qui démarre l'API de test, migre, seed et imprime les
+variables). Il est ignoré quand ces variables sont absentes, donc `npm test`
+reste vert hors ligne ; en CI, la commande est documentée ci-dessus.
+
 > 📘 Guide complet (configuration, branchement IDE, dépannage) :
 > [`docs/GUIDES/GUIDE_SERVEUR_MCP.md`](../../docs/GUIDES/GUIDE_SERVEUR_MCP.md).
 
