@@ -34,9 +34,46 @@ function badRequest(res, message) {
 /* Authentification                                                    */
 /* ------------------------------------------------------------------ */
 
+/*
+ * Limitation de débit sur la connexion : sans elle, un attaquant peut essayer
+ * des milliers de mots de passe. Compteur en mémoire par (e-mail + IP),
+ * fenêtre glissante de 15 min, 10 échecs maximum. Volontairement simple : le
+ * processus est unique et l'objectif est de casser le bourrage d'identifiants.
+ */
+const LOGIN_WINDOW_MS = 15 * 60 * 1000;
+const LOGIN_MAX_FAILURES = 10;
+const loginFailures = new Map();
+
+function loginKey(req, email) {
+  return `${String(email || '').toLowerCase()}|${req.ip || ''}`;
+}
+
+function tooManyFailures(key) {
+  const entry = loginFailures.get(key);
+  if (!entry) return false;
+  if (Date.now() - entry.first > LOGIN_WINDOW_MS) {
+    loginFailures.delete(key);
+    return false;
+  }
+  return entry.count >= LOGIN_MAX_FAILURES;
+}
+
+function recordFailure(key) {
+  const entry = loginFailures.get(key);
+  if (!entry || Date.now() - entry.first > LOGIN_WINDOW_MS) {
+    loginFailures.set(key, { count: 1, first: Date.now() });
+  } else {
+    entry.count += 1;
+  }
+}
+
 router.post('/auth/login', (req, res) => {
   const { email, password, shop } = req.body || {};
   if (!email || !password) return badRequest(res, 'E-mail et mot de passe requis');
+  const key = loginKey(req, email);
+  if (tooManyFailures(key)) {
+    return res.status(429).json({ error: 'Trop de tentatives échouées. Réessayez dans quelques minutes.' });
+  }
   const shopRow = shop
     ? db.get('SELECT * FROM shops WHERE slug = ?', [shop])
     : db.get('SELECT * FROM shops ORDER BY id LIMIT 1');
@@ -46,8 +83,10 @@ router.post('/auth/login', (req, res) => {
     [shopRow.id, String(email).toLowerCase().trim(), 'active']
   );
   if (!user || !auth.verifyPassword(password, user.password_hash)) {
+    recordFailure(key);
     return res.status(401).json({ error: 'Identifiants invalides' });
   }
+  loginFailures.delete(key);
   auth.setSession(res, user);
   delete user.password_hash;
   res.json({ user });
@@ -93,6 +132,33 @@ router.post('/auth/logout', (req, res) => {
 
 router.get('/auth/me', auth.requireAuth, (req, res) => {
   res.json({ user: req.user });
+});
+
+/**
+ * Changement de mot de passe : exige l'ancien mot de passe (une session volée
+ * ne suffit donc pas à verrouiller le compte), impose 8 caractères minimum et
+ * refuse un mot de passe identique à l'ancien.
+ */
+router.post('/auth/password', auth.requireAuth, (req, res) => {
+  const { current_password, new_password } = req.body || {};
+  if (!current_password || !new_password) {
+    return badRequest(res, 'Mot de passe actuel et nouveau mot de passe requis');
+  }
+  if (String(new_password).length < 8) {
+    return badRequest(res, 'Nouveau mot de passe : 8 caractères minimum');
+  }
+  const row = db.get('SELECT password_hash FROM users WHERE id = ? AND shop_id = ?',
+    [req.user.id, req.user.shop_id]);
+  if (!row || !auth.verifyPassword(current_password, row.password_hash)) {
+    return res.status(401).json({ error: 'Mot de passe actuel incorrect' });
+  }
+  if (auth.verifyPassword(new_password, row.password_hash)) {
+    return badRequest(res, 'Le nouveau mot de passe doit être différent de l’ancien');
+  }
+  db.run('UPDATE users SET password_hash = ? WHERE id = ? AND shop_id = ?',
+    [auth.hashPassword(new_password), req.user.id, req.user.shop_id]);
+  logActivity(req.user.shop_id, req.user, 'user.password', req.user.email);
+  res.json({ ok: true });
 });
 
 /* ------------------------------------------------------------------ */
@@ -300,6 +366,13 @@ router.get('/me/tickets', auth.requireAuth, auth.requireRole('customer'), (req, 
 router.post('/me/tickets', auth.requireAuth, auth.requireRole('customer'), (req, res) => {
   const { subject, body, order_id } = req.body || {};
   if (!subject || !body) return badRequest(res, 'Sujet et message requis');
+  // Une commande rattachée à un ticket doit appartenir au client : sinon un
+  // client pourrait référencer la commande d'un autre (fuite d'information).
+  if (order_id != null) {
+    const owned = db.get('SELECT id FROM orders WHERE id = ? AND shop_id = ? AND customer_id = ?',
+      [order_id, req.user.shop_id, req.user.customer_id]);
+    if (!owned) return res.status(404).json({ error: 'Commande introuvable' });
+  }
   const out = db.transaction(() => {
     const t = db.run(
       'INSERT INTO tickets (shop_id, customer_id, order_id, subject) VALUES (?,?,?,?)',

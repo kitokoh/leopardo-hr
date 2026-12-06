@@ -1,0 +1,205 @@
+{
+  "_meta": {
+    "titre": "Registre exécutable du plan de partage",
+    "issue": "#10366",
+    "role": "Ce fichier est la forme MACHINE du plan de partage. Il ne décide rien : les décisions sont dans PLAN_PARTAGE_ET_SUIVI.md (§2 planning, §4 indicateurs). Il ne remplace pas SUIVI.md : SUIVI.md enregistre des ACTIONS, ce registre enregistre des JALONS et des INDICATEURS.",
+    "pourquoi_json": "Le budget documentaire du dépôt est saturé (1922/1922 fichiers .md, dev-hub/governance/docs-budget.json). Un registre .md supplémentaire serait refusé par check-docs-inventory.py. Le format JSON est aussi ce qui rend le registre lisible par distribution-status.py sans analyse de tableau Markdown.",
+    "regle_de_verite": "Un jalon n'est `fait` que s'il porte une `preuve` vérifiable (fichier, commit, URL, issue). Un jalon sans preuve reste `à faire`, même si quelqu'un pense l'avoir terminé.",
+    "statuts": ["à faire", "en cours", "fait", "bloqué", "abandonné"],
+    "proprietaires": ["Oui", "Humain"],
+    "mesure": "python3 docs/DISTRIBUTION/scripts/distribution-status.py --plan",
+    "garde": "python3 docs/DISTRIBUTION/scripts/distribution-status.py --check"
+  },
+
+  "semaines": [
+    {
+      "id": "S1",
+      "semaine": 1,
+      "objet": "Socle documentaire + marques",
+      "sortie": "5 documents livrés, README à jour",
+      "depends_on": [],
+      "owner": "Oui",
+      "statut": "fait",
+      "preuve": "commit 40fb7781e — BUSINESS_PLAN, PLAN_PARTAGE_ET_SUIVI, MARQUES_ET_IDENTITES, ACQUISITION, INTERNATIONAL (#10363)"
+    },
+    {
+      "id": "S2",
+      "semaine": 2,
+      "objet": "Prérequis P0 — état réel",
+      "sortie": "tableau P0 à jour, écarts nommés",
+      "depends_on": ["S1"],
+      "owner": "Oui",
+      "statut": "fait",
+      "preuve": "SUIVI.md §1.1 (7 lignes, 1 verte) + SECURITE/PREREQUIS_P0.md (conception des 4 chantiers)"
+    },
+    {
+      "id": "S3",
+      "semaine": 3,
+      "objet": "Cibles entreprise",
+      "sortie": "grille de sélection appliquée, 10 comptes au CRM",
+      "depends_on": ["S2"],
+      "owner": "Humain",
+      "statut": "à faire",
+      "preuve": "—"
+    },
+    {
+      "id": "S4",
+      "semaine": 4,
+      "objet": "Cartographie DAF/DSI",
+      "sortie": "10 fiches de compte complètes",
+      "depends_on": ["S3"],
+      "owner": "Humain",
+      "statut": "à faire",
+      "preuve": "—"
+    },
+    {
+      "id": "S5",
+      "semaine": 5,
+      "objet": "Messages nominatifs",
+      "sortie": "10 messages écrits, un par compte",
+      "depends_on": ["S4"],
+      "owner": "Oui",
+      "statut": "à faire",
+      "preuve": "—"
+    },
+    {
+      "id": "S6",
+      "semaine": 6,
+      "objet": "Canaux à froid — socle",
+      "sortie": "vitrine + 3 pages SEO + 1 article",
+      "depends_on": ["S1"],
+      "owner": "Oui",
+      "statut": "à faire",
+      "preuve": "—"
+    },
+    {
+      "id": "S7",
+      "semaine": 7,
+      "objet": "Canaux à froid — social",
+      "sortie": "1 vidéo pilier + 3 formats courts",
+      "depends_on": ["S6"],
+      "owner": "Oui",
+      "statut": "à faire",
+      "preuve": "—"
+    },
+    {
+      "id": "S8",
+      "semaine": 8,
+      "objet": "Outbound DAF",
+      "sortie": "10 envois, 3-5 conversations visées",
+      "depends_on": ["S5", "P0"],
+      "owner": "Humain",
+      "statut": "bloqué",
+      "preuve": "P0 à 1/7 vert (SUIVI.md §1.1) — la règle du plan §2.2 interdit de démarrer S8 avant P0 vert"
+    },
+    {
+      "id": "S9",
+      "semaine": 9,
+      "objet": "Démonstration",
+      "sortie": "scénario de démo sur données anonymisées",
+      "depends_on": ["S8"],
+      "owner": "Oui",
+      "statut": "à faire",
+      "preuve": "—"
+    },
+    {
+      "id": "S10",
+      "semaine": 10,
+      "objet": "Revue technique DSI",
+      "sortie": "dossier de sécurité en main",
+      "depends_on": ["S9", "P0"],
+      "owner": "Humain",
+      "statut": "bloqué",
+      "preuve": "dossier de sécurité sections 1-3 seulement (SECURITE/DOSSIER_SECURITE.md) — P0 non vert"
+    },
+    {
+      "id": "S11",
+      "semaine": 11,
+      "objet": "Pilote",
+      "sortie": "contrat de pilote prêt à signer",
+      "depends_on": ["S10"],
+      "owner": "Humain",
+      "statut": "à faire",
+      "preuve": "—"
+    },
+    {
+      "id": "S12",
+      "semaine": 12,
+      "objet": "Revue de cycle",
+      "sortie": "décision : continuer / corriger / arrêter",
+      "depends_on": ["S1", "S2", "S3", "S4", "S5", "S6", "S7", "S8", "S9", "S10", "S11"],
+      "owner": "Humain",
+      "statut": "à faire",
+      "preuve": "—"
+    }
+  ],
+
+  "indicateurs": [
+    {
+      "id": "I1",
+      "nom": "Prérequis P0 verts",
+      "definition": "lignes `fait` en §1.1 de SUIVI.md",
+      "source": "SUIVI.md §1.1",
+      "frequence": "hebdo",
+      "seuil": { "kind": "min", "value": 7 },
+      "seuil_texte": "< 7/7 = pas d'outbound",
+      "valeur": 1,
+      "mesure_le": "2026-12-03"
+    },
+    {
+      "id": "I2",
+      "nom": "Comptes ciblés nommés",
+      "definition": "comptes avec `owner_id` renseigné au CRM",
+      "source": "CRM",
+      "frequence": "mensuel",
+      "seuil": { "kind": "min", "value": 10 },
+      "seuil_texte": "< 10 = ciblage incomplet",
+      "valeur": 0,
+      "mesure_le": "2026-12-02"
+    },
+    {
+      "id": "I3",
+      "nom": "Conversations DAF qualifiées",
+      "definition": "comptes au statut `qualified` au CRM",
+      "source": "CRM",
+      "frequence": "mensuel",
+      "seuil": { "kind": "min", "value": 3 },
+      "seuil_texte": "0 sur 6 semaines = message ou cible faux",
+      "valeur": 0,
+      "mesure_le": "2026-12-02"
+    },
+    {
+      "id": "I4",
+      "nom": "Revues techniques DSI",
+      "definition": "revue tenue, dossier de sécurité en main",
+      "source": "CRM",
+      "frequence": "mensuel",
+      "seuil": { "kind": "min", "value": 1 },
+      "seuil_texte": "0 = blocage technique non levé",
+      "valeur": 0,
+      "mesure_le": "2026-12-02"
+    },
+    {
+      "id": "I5",
+      "nom": "Pilotes signés",
+      "definition": "contrat de pilote signé",
+      "source": "contrat",
+      "frequence": "mensuel",
+      "seuil": { "kind": "min", "value": 1 },
+      "seuil_texte": "0 sur 2 cycles = arrêter et réviser",
+      "valeur": 0,
+      "mesure_le": "2026-12-02"
+    },
+    {
+      "id": "I6",
+      "nom": "Leads `hot` non rappelés sous 24 h ouvrées",
+      "definition": "SLA de rappel des leads de score ≥ 70",
+      "source": "marketing:leads-sla-check",
+      "frequence": "quotidien",
+      "seuil": { "kind": "max", "value": 0 },
+      "seuil_texte": "> 0 = fuite de chaleur",
+      "valeur": null,
+      "mesure_le": "2026-12-02"
+    }
+  ]
+}

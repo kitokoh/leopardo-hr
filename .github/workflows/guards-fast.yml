@@ -561,7 +561,7 @@ jobs:
           fetch-depth: 1
           lfs: false
       - name: Setup Node
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "24"
       - name: Auto-test de la garde (détection + faux positif)
@@ -725,7 +725,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           lfs: false
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: '20'
       - name: Vérifier la cohérence package.json ↔ front/
@@ -1077,6 +1077,12 @@ jobs:
       - name: Vérifier la gamme de marques grand public (#10276)
         shell: bash
         run: python3 dev-hub/tools/check-brand-line.py
+      - name: Auto-test de la garde marques ↔ distribution
+        shell: bash
+        run: python3 dev-hub/tools/check-distribution-brands.py --self-test
+      - name: Vérifier la cohérence marques ↔ code et couverture paie (#10369)
+        shell: bash
+        run: python3 dev-hub/tools/check-distribution-brands.py
       - name: Auto-test de la garde de frontière public/privé
         shell: bash
         run: python3 dev-hub/tools/check-surface-boundary.py --self-test

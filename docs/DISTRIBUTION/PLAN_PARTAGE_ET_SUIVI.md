@@ -24,6 +24,39 @@ des propriétaires différents et des cadences différentes :
 | Les compteurs sont-ils cohérents ? | `distribution-status.py` | à chaque merge | CI |
 | Est-ce que ça marche ? | §5 de ce plan | hebdomadaire | Humain |
 
+### 0.1 Le plan est mesuré, pas seulement écrit
+
+Depuis l'issue #10366, le planning du §2 et les indicateurs du §4 ont une
+**forme machine** : [`plan-registre.json`](plan-registre.json). Ce fichier ne
+décide rien — il porte l'état des jalons et la valeur des indicateurs, et
+`distribution-status.py` le valide.
+
+```bash
+python3 docs/DISTRIBUTION/scripts/distribution-status.py --plan    # avancement, jalons bloqués, indicateurs
+python3 docs/DISTRIBUTION/scripts/distribution-status.py --check   # garde CI
+```
+
+**Pourquoi un JSON et pas un tableau de plus dans ce document :** le budget
+documentaire du dépôt est saturé (`dev-hub/governance/docs-budget.json`,
+1922/1922). Un `.md` supplémentaire serait refusé par
+`check-docs-inventory.py`. Le JSON a un second avantage : il est lisible par le
+script sans analyse de tableau Markdown, donc une cellule mal alignée ne peut
+pas fausser la mesure.
+
+**Les quatre règles que la garde oppose :**
+
+| # | Règle | Ce qu'elle empêche |
+|---|---|---|
+| 1 | un jalon `fait` sans `preuve` est signalé | une déclaration d'intention déguisée en fait |
+| 2 | un jalon `en cours` ou `fait` dont une dépendance n'est pas `fait` est signalé | démarrer S8 avant que P0 soit vert — le pilote brûlé |
+| 3 | un indicateur sans `mesure_le` est signalé | un indicateur qu'on croit suivi et qui ne l'est pas |
+| 4 | statut hors vocabulaire, propriétaire inconnu, dépendance inexistante | un registre qui se lit mal et se corrige jamais |
+
+**Ce que le registre ne fait pas :** il ne remplace pas `SUIVI.md`. Une action
+(« la fiche G2 est-elle publiée ? ») vit dans `SUIVI.md` ; un jalon (« S3 est-il
+atteint ? ») vit ici. Les deux ne se recopient pas.
+
+
 ## 1. Organisation
 
 ### 1.1 Les deux rôles

@@ -101,7 +101,8 @@ final class PharmacyStockMovementProvider implements StockMovementContract
             );
 
             /** @var PharmacyStockMovement $movement */
-            $movement = PharmacyStockMovement::forCompany($companyId)
+            $movement = PharmacyStockMovement::query()
+                ->forCompany($companyId)
                 ->where('product_id', $itemId)
                 ->where('type', 'sale')
                 ->orderByDesc('id')
@@ -127,7 +128,8 @@ final class PharmacyStockMovementProvider implements StockMovementContract
         );
 
         /** @var PharmacyStockMovement $movement */
-        $movement = PharmacyStockMovement::forCompany($companyId)
+        $movement = PharmacyStockMovement::query()
+            ->forCompany($companyId)
             ->where('product_id', $itemId)
             ->where('type', 'adjustment')
             ->orderByDesc('id')

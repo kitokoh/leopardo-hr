@@ -14,6 +14,23 @@ declare(strict_types=1);
  * le flag ⇒ 403). Les capacités (13 outils activables) sont contrôlées PLUS FIN
  * dans les contrôleurs, via `FarmCapabilityGate` : un outil non activé n'est
  * jamais accessible, même par appel direct de l'API.
+ *
+ * Middleware du groupe (convention modules, cf. `ModuleRoutes::tenantModule`) :
+ *   - throttle:api     → limite globale de l'API
+ *   - auth:sanctum     → authentification (Sanctum)
+ *   - token.refresh    → auto-refresh du token
+ *   - tenant           → résolution de la company + garde-fous statut/archive
+ *   - throttle:api-plan→ limite selon le plan tarifaire
+ *   - module.farm_os   → feature flag companies.features.farm_os
+ *
+ * RÉGRESSION CORRIGÉE (audit API 2026-12-06, issue #10329) : le fichier ne
+ * portait QUE `module.farm_os`. Sans `auth:sanctum` la surface n'avait aucune
+ * authentification ; sans `tenant` le conteneur ne liait jamais
+ * `current_company`, donc `EnsureFarmOsModuleMiddleware` répondait 403
+ * COMPANY_NOT_FOUND sur les 83 routes — module entièrement inutilisable.
+ * `ModuleRoutes::tenantModuleWith()` garantit désormais que la pile commune
+ * (auth + tenant + throttles) ne peut plus être omise, et le test
+ * `FarmOsRouteMiddlewareTest` verrouille le contrat.
  */
 
 use App\Modules\FarmOs\Interfaces\Api\V1\Controllers\CropCycleController;
@@ -28,19 +45,25 @@ use App\Modules\FarmOs\Interfaces\Api\V1\Controllers\FarmOperationController;
 use App\Modules\FarmOs\Interfaces\Api\V1\Controllers\FarmSettingsController;
 use App\Modules\FarmOs\Interfaces\Api\V1\Controllers\FarmSiteController;
 use App\Modules\FarmOs\Interfaces\Api\V1\Controllers\ParcelController;
+use App\Support\Routing\ModuleRoutes;
 use Illuminate\Support\Facades\Route;
 
-Route::middleware(['module.farm_os'])
-    ->prefix('farm')
-    ->group(function (): void {
+ModuleRoutes::tenantModuleWith('farm', ['module.farm_os'], function (): void {
         // ── Réglages : activités déclarées, outils activés, référentiels ──
+        // RBAC (issue #10329) : la configuration de l'exploitation et de ses
+        // outils est réservée au principal (ou à un collaborateur porteur d'un
+        // grant explicite du module) — un employé simple ne doit pas pouvoir
+        // activer/désactiver les outils ni re-provisionner l'espace.
         Route::get('/settings', [FarmSettingsController::class, 'show']);
-        Route::put('/activities', [FarmSettingsController::class, 'updateActivities']);
         Route::get('/capabilities/available', [FarmSettingsController::class, 'availableCapabilities']);
-        Route::put('/capabilities', [FarmSettingsController::class, 'updateCapabilities']);
-        // Étape 4 — provisioning idempotent de l'espace d'exploitation
-        // (réutilise SolutionActivator, cf. ProvisionFarmOsAction).
-        Route::post('/provision', [FarmSettingsController::class, 'provision']);
+
+        Route::middleware('api.manager:principal,module:farm_os')->group(function (): void {
+            Route::put('/activities', [FarmSettingsController::class, 'updateActivities']);
+            Route::put('/capabilities', [FarmSettingsController::class, 'updateCapabilities']);
+            // Étape 4 — provisioning idempotent de l'espace d'exploitation
+            // (réutilise SolutionActivator, cf. ProvisionFarmOsAction).
+            Route::post('/provision', [FarmSettingsController::class, 'provision']);
+        });
 
         // ── Tableau de bord de l'exploitation ──
         Route::get('/dashboard', [FarmDashboardController::class, 'index']);
@@ -140,13 +163,18 @@ Route::middleware(['module.farm_os'])
         // (sale_document_id, purchase_document_id, supplier_id). La rentabilite
         // expose separement reel / estime / manquant.
         Route::get('/finance/campaigns', [FarmFinanceController::class, 'indexCampaigns']);
-        Route::post('/finance/campaigns', [FarmFinanceController::class, 'storeCampaign']);
         Route::get('/finance/expenses', [FarmFinanceController::class, 'indexExpenses']);
-        Route::post('/finance/expenses', [FarmFinanceController::class, 'storeExpense']);
         Route::get('/finance/sale-links', [FarmFinanceController::class, 'indexSaleLinks']);
-        Route::post('/finance/sale-links', [FarmFinanceController::class, 'storeSaleLink']);
         Route::get('/finance/profitability', [FarmFinanceController::class, 'profitability']);
         Route::get('/finance/profitability-by-campaign', [FarmFinanceController::class, 'profitabilityByCampaign']);
+
+        // RBAC (issue #10329) : les ÉCRITURES financières engagent l'exploitation
+        // — réservées au principal (ou grant explicite du module).
+        Route::middleware('api.manager:principal,module:farm_os')->group(function (): void {
+            Route::post('/finance/campaigns', [FarmFinanceController::class, 'storeCampaign']);
+            Route::post('/finance/expenses', [FarmFinanceController::class, 'storeExpense']);
+            Route::post('/finance/sale-links', [FarmFinanceController::class, 'storeSaleLink']);
+        });
 
         // ── T5.1 Applications et centre « Mes logiciels » ──
         // Aucun lien de telechargement n'est fabrique : le catalogue decrit les

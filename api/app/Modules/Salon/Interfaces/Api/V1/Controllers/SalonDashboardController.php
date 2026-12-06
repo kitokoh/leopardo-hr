@@ -6,19 +6,19 @@ namespace App\Modules\Salon\Interfaces\Api\V1\Controllers;
 
 use App\Core\Auth\Domain\Models\Employee;
 use App\Http\Controllers\Controller;
+use App\Modules\Salon\Application\Actions\BookSalonAppointmentAction;
 use App\Modules\Salon\Domain\Access\SalonAccess;
 use App\Modules\Salon\Domain\Models\Salon;
 use App\Modules\Salon\Domain\Models\SalonAppointment;
 use App\Modules\Salon\Domain\Models\SalonClientNote;
 use App\Modules\Salon\Domain\Models\SalonProfile;
-use App\Modules\Salon\Application\Actions\BookSalonAppointmentAction;
 use App\Modules\Salon\Infrastructure\Services\SalonAppointmentService;
-use App\Modules\Salon\Interfaces\Api\V1\Traits\ChecksSalonSolution;
 use App\Modules\Salon\Interfaces\Api\V1\Requests\SalonAgendaRequest;
 use App\Modules\Salon\Interfaces\Api\V1\Requests\StoreSalonAppointmentRequest;
 use App\Modules\Salon\Interfaces\Api\V1\Requests\StoreSalonClientNoteRequest;
 use App\Modules\Salon\Interfaces\Api\V1\Requests\TransitionSalonAppointmentRequest;
 use App\Modules\Salon\Interfaces\Api\V1\Requests\UpdateSalonSettingsRequest;
+use App\Modules\Salon\Interfaces\Api\V1\Traits\ChecksSalonSolution;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -172,6 +172,7 @@ class SalonDashboardController extends Controller
         $actor = $request->user();
         $this->assertTeamMember($actor);
 
+        /** @var array{service_id: int|string, staff_id: int|string, start_at: string, client_name: string, client_phone?: string|null, client_email?: string|null, client_user_id?: int|null, notes?: string|null} $validated */
         $validated = $request->validated();
 
         $appointment = $this->bookAppointment->execute(

@@ -28,8 +28,10 @@ class StoreRetailUnitRequest extends FormRequest
      */
     public function rules(): array
     {
+        /** @var Employee $actor */
         $actor = $this->user();
-        $companyId = $actor instanceof Employee ? (string) $actor->company_id : '';
+
+        $companyId = (string) $actor->company_id;
 
         // #10400 — `route('unit')` est un MODELE lie (route-model binding), pas
         // un entier : `(int) $model` levait « Object of class RetailUnit could
