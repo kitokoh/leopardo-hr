@@ -42,6 +42,8 @@ npm run build
 | — | `--transport` | `stdio` (défaut) ou `http` |
 | — | `--port` / `--host` | Écoute HTTP (défaut `8787` / `127.0.0.1`) |
 | — | `--manifest` | Chemin du manifeste (défaut `manifest/tools.json`) |
+| — | `--max-body-bytes` | Taille maximale du corps HTTP (défaut 1 Mio) |
+| — | `--allowed-origins` | Origines autorisées, séparées par des virgules |
 
 Le jeton n'est **jamais** committé : il est fourni par l'environnement.
 
@@ -77,12 +79,39 @@ LEOPARDO_API_URL=https://api.example.com LEOPARDO_API_TOKEN=... \
 ## Surface exposée
 
 - **Outils** (`tools/list`) : les `AIToolDefinition` du manifeste A3 **et** les
-  outils CRUD générés depuis `api/openapi.yaml` (issue #9746) — 287 outils au
-  total aujourd'hui (9 A3 + 278 générés, dont les verticales Travel et
-  Restaurant depuis l'issue #9751 et 40 outils d'action depuis l'issue #9753).
+  outils CRUD générés depuis `api/openapi.yaml` (issue #9746) — 341 outils au
+  total aujourd'hui (9 A3 + 332 générés).
 - **Ressources** (`resources/list`) :
   - `leopardo://tools/catalog` — le manifeste complet ;
   - `leopardo://tools/{name}/schema` — schémas d'entrée/sortie d'un outil.
+
+### Métadonnées d'outil (issue #10352)
+
+Chaque outil publié porte, en plus de `name`/`description`/`inputSchema` :
+
+- **`annotations`** — `readOnlyHint` (vrai ssi `sensitivity === "read"`),
+  `destructiveHint` (vrai pour un `DELETE`), `idempotentHint` (vrai pour
+  `GET`/`PUT`/`DELETE`), `openWorldHint: false` (surface fermée) ;
+- **`outputSchema`** — quand le manifeste A3 le déclare ;
+- **`title`** — nom lisible dérivé du nom d'outil.
+
+Un agent peut ainsi savoir qu'un outil est destructif **sans** interpréter son
+nom, et lire un résultat typé.
+
+### Pagination (issue #10354)
+
+`tools/list` est **paginé** (50 outils par page) : la réponse porte un
+`nextCursor` à suivre jusqu'à épuisement. Sans pagination, les 341 schémas
+saturaient le contexte de l'agent. Le serveur déclare aussi des `instructions`
+(initialisation) qui rappellent la règle de sensibilité et la pagination.
+
+### Résultats et erreurs (issue #10353)
+
+Un succès renvoie le texte JSON **et** `structuredContent` (l'objet typé). Une
+erreur porte un **code stable** en tête du message — `[TOOL_UNKNOWN]`,
+`[TOOL_NOT_MAPPED]`, `[TOOL_NOT_CONFIRMABLE]`, `[MISSING_PATH_PARAM]`,
+`[API_ERROR]`, `[NETWORK_ERROR]` — pour qu'un agent décide de réessayer ou
+d'alerter sans re-parser un texte libre.
 
 ### Les deux sources d'outils
 
@@ -112,11 +141,21 @@ serveur MCP :
 | `sensitivity` | Comportement du serveur MCP |
 |---|---|
 | `read` | exécution directe (Laravel applique RBAC + Policy) |
-| `write` / `send` | **refus** : aucun effet de bord. L'action doit passer par le flux `PendingAction` de l'API (`POST /api/v1/ai/actions/{id}/confirm`) |
-| `write` + `route.action: true` | **proposition** : `POST /api/v1/ai/actions/propose` crée une action en attente et renvoie son `pending_action_id` — jamais d'exécution directe (issue #9753) |
+| `write` / `send` (outil A3) | **proposition** : `POST /api/v1/ai/actions/propose` crée une action en attente et renvoie son `pending_action_id` — jamais d'exécution directe (issue #10351) |
+| `write` + `route.action: true` | **proposition** : idem, pour les endpoints d'action générés (issue #9753) |
+| `write` généré sans handler | **refus** `[TOOL_NOT_CONFIRMABLE]` : aucun pending fantôme (fail-closed) |
 
 Un outil déclaré sans route REST mappée est refusé (fail-closed), de même
 qu'une réponse `403` de l'API.
+
+### Outils A3 write/send (issue #10351)
+
+`absence_decision`, `shift_assign` et `notify_team` ont un handler de
+confirmation côté API (`config('ai.write_tools')` + `WriteActionRunner`). Le
+serveur les **propose** donc au lieu de les refuser : `tools/call` appelle
+`POST /api/v1/ai/actions/propose` et renvoie le `pending_action_id` à confirmer
+par un humain. Auparavant, ils étaient refusés sec avec un message qui invitait
+à confirmer une action jamais proposée.
 
 ### Outils d'action (issue #9753)
 
@@ -160,4 +199,7 @@ npm test
 
 La suite inclut un test d'**intégration** du transport Streamable HTTP
 (`src/transports/http.integration.test.ts`, issue #9747) : vrai serveur sur port
-éphémère, handshake, `tools/list`, `tools/call`, `/healthz`, 404.
+éphémère, handshake, `tools/list`, `tools/call`, `/healthz`, 404 ; un test de
+**durcissement** HTTP (`src/transports/http.hardening.test.ts`, issue #10355) :
+limite de corps, `Origin`, `405` ; et un test des **métadonnées et de la
+pagination** (`src/server.test.ts`, issues #10352 et #10354).
