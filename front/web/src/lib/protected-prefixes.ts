@@ -45,6 +45,11 @@ export const PROTECTED_PREFIXES = [
   '/library-admin',
   // FUND-090 : gestion des cagnottes (espace tenant connecté).
   '/fundraising',
+  // EVENTS (#10284) : espace organisateur (création, billetterie, invités,
+  // budget, check-in). La vitrine publique et la page publique d'un événement
+  // vivent sous `/agenda` (hors de cette liste : publiques par nature) — même
+  // partage que `/library` (public) vs `/library-admin` (gestion).
+  '/evenements',
   // BC-19 DEVICE (#7425) — mur de caméras (`/cameras`) et détail caméra
   // (`/cameras/{id}`) : données de vidéosurveillance, jamais servies sans
   // session. Le viewer tiers public vit hors de ce préfixe (`/view/cam`).

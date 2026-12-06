@@ -47,6 +47,16 @@ front/web/public/*.png          !filter !diff !merge -text
 front/web/public/og/*.png       !filter !diff !merge -text
 front/web/public/brand/*.png    !filter !diff !merge -text
 front/web/public/screenshots/*.png !filter !diff !merge -text
+# #10304 : les 5 PNG d'installation de chaque vitrine (front/web/public/surfaces/<vertical>/*.png)
+# restaient sous le filtre LFS global `*.png` ; au checkout CI (lfs: false) git-lfs les
+# reecrit en pointeurs -> 40 binaires "modifies" et `git diff --exit-code` rouge sur main.
+# Meme exception que front/web/public/*.png (#5698).
+# #10311/#10324 (constat 2026-12-06) : la nouvelle app autonome `front/dashboard`
+# (ADR-0039) et la vitrine posee a la racine `front/web/public/salon/*.png` portent
+# leurs PNG en binaires reels (Vercel ne resout pas LFS) - meme exception que
+# `front/web/public/*.png`.
+front/dashboard/**/*.png       !filter !diff !merge -text
+front/web/public/salon/*.png   !filter !diff !merge -text
 front/web/public/surfaces/**/*.png !filter !diff !merge -text
 front/web/public/videos/*       !filter !diff !merge -text
 # Mascotte Leo (#7682) : webp vitrine commités en binaires réels — même

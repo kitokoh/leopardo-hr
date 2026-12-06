@@ -37,7 +37,7 @@ final class SurfaceProfile
 {
     /**
      * @param  list<string>  $capabilities  capacités publiques (allowlist)
-     * @param  list<string>  $blockTypes    types de blocs attendus, ordonnés
+     * @param  list<string>  $blockTypes  types de blocs attendus, ordonnés
      * @param  array<string, string|int|float|bool>  $theme  tokens de rendu
      */
     public function __construct(
