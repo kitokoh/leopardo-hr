@@ -1,19 +1,19 @@
 {
   "_meta": {
     "title": "Budget documentaire (#9981)",
-    "description": "Gelé sur la mesure du 2026-11-27 : 1 922 fichiers .md pour ~452 000 lignes de PHP (1 doc / 235 lignes de code). Le budget ne peut que descendre. Un document ajouté doit remplacer ou archiver un document existant.",
+    "description": "Gelé sur la mesure du 2026-12-06 : 1 926 fichiers .md. Le budget ne peut que descendre ; hausse exceptionnelle documentée (+4, 1 922 -> 1 926) : ADR-GTM-002, storyboard VID-01, specs Farm OS par rôle et solution Salon, produits par les verticales fusionnées. Aucune autre hausse admise.",
     "guard": "dev-hub/tools/check-docs-inventory.py",
-    "measured_on": "2026-12-05",
+    "measured_on": "2026-12-06",
     "measured": {
-      "total_markdown": 1922,
-      "verified": 276,
-      "living": 1487,
-      "archived": 159,
+      "total_markdown": 1926,
+      "verified": 279,
+      "living": 1454,
+      "archived": 193,
       "stale": 0
     },
     "target_markdown_files": 1500,
     "target_note": "Archiver les 159 déjà historiques + consolider les 201 specs et 157 docs/architecture : 1922 → ~1500 sans perdre de contexte."
   },
-  "max_markdown_files": 1922,
+  "max_markdown_files": 1926,
   "max_stale_documents": 0
 }

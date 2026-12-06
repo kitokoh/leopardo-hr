@@ -65,7 +65,8 @@
     "api/routes/modules/user.php": "tenant",
     "api/routes/modules/vtc.php": "tenant",
     "api/routes/web.php": "web",
-    "api/routes/modules/production.php": "mixed"
+    "api/routes/modules/production.php": "mixed",
+    "api/routes/modules/inventory.php": "tenant"
   },
   "platform_controller_exceptions": [
     {

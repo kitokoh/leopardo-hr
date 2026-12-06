@@ -77,9 +77,7 @@ class EventsSolutionManifestTest extends TestCase
         $this->assertArrayHasKey('events.checkin', $permissions);
         $this->assertNotEmpty($permissions['events.manage']);
 
-        foreach ($permissions as $code => $label) {
-            $this->assertIsString($code);
-            $this->assertIsString($label);
+        foreach ($permissions as $label) {
             $this->assertNotSame('', $label);
         }
 

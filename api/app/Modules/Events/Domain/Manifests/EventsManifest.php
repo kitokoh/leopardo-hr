@@ -39,7 +39,7 @@ final class EventsManifest implements SolutionManifest
 
     public function industry(): SolutionIndustry
     {
-        return SolutionIndustry::Services;
+        return SolutionIndustry::Events;
     }
 
     public function description(): string

@@ -35,4 +35,17 @@ final class StoreOrderRequest extends FormRequest
             'notes' => ['nullable', 'string', 'max:2000'],
         ];
     }
+
+    /**
+     * Payload valide, type pour `TicketIssuingService::placeOrder()`.
+     *
+     * @return array{ticket_type_id: int, quantity: int, buyer_name: string, buyer_email?: string|null, buyer_phone?: string|null, payment_method?: string, idempotency_key?: string|null, notes?: string|null}
+     */
+    public function payload(): array
+    {
+        /** @var array{ticket_type_id: int, quantity: int, buyer_name: string, buyer_email?: string|null, buyer_phone?: string|null, payment_method?: string, idempotency_key?: string|null, notes?: string|null} $payload */
+        $payload = $this->validated();
+
+        return $payload;
+    }
 }

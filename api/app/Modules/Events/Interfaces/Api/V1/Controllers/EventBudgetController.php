@@ -44,7 +44,7 @@ final class EventBudgetController extends Controller
             ->groupBy(fn (EventBudgetLine $line) => $line->category->value)
             ->map(fn ($group, string $category): array => [
                 'category' => $category,
-                'label' => $group->first()->category->label(),
+                'label' => $group->first()?->category->label() ?? $category,
                 'planned_minor' => (int) $group->sum('planned_minor'),
                 'actual_minor' => (int) $group->sum('actual_minor'),
             ])

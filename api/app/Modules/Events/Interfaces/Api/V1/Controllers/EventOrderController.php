@@ -54,7 +54,7 @@ final class EventOrderController extends Controller
     {
         $this->authorize('manageTickets', $event);
 
-        $order = $this->issuing->placeOrder($event, $request->validated());
+        $order = $this->issuing->placeOrder($event, $request->payload());
 
         return (new OrderResource($order))->response()->setStatusCode(201);
     }

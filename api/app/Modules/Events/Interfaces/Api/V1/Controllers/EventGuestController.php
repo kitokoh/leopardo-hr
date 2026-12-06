@@ -186,7 +186,7 @@ final class EventGuestController extends Controller
             $parts = array_map('trim', explode(';', $line));
 
             $rows[] = [
-                'name' => $parts[0] ?? '',
+                'name' => $parts[0],
                 'email' => $parts[1] ?? null,
                 'seats' => isset($parts[2]) && is_numeric($parts[2]) ? (int) $parts[2] : 1,
             ];

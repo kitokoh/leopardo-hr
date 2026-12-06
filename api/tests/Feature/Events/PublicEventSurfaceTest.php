@@ -33,6 +33,9 @@ final class PublicEventSurfaceTest extends TestCase
 {
     use RefreshTenantDatabase;
 
+    /**
+     * @param  array<string, bool>  $features
+     */
     private function company(array $features = ['events' => true, 'notifications' => true]): Company
     {
         /** @var Company $company */

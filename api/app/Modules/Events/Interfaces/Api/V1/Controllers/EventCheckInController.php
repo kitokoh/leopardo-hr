@@ -79,7 +79,7 @@ final class EventCheckInController extends Controller
                 'scanned_code' => $scan->scanned_code,
                 'result' => $scan->result->value,
                 'result_label' => $scan->result->label(),
-                'scanned_at' => $scan->scanned_at?->toIso8601String(),
+                'scanned_at' => $scan->scanned_at->toIso8601String(),
             ]);
 
         return response()->json([
