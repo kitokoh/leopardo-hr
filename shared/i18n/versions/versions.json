@@ -63,6 +63,15 @@
         "tr": "d19bef4fade8d368b8e41fbb319800a4f83007b4fa82b884b115745f0ec35dd0"
       },
       "updated_at": "2026-12-06T07:36:26.313Z"
+    },
+    "dashboard": {
+      "checksums": {
+        "ar": "1549fdaea17d048c9658a9238aa3f1b01eec8c8222ae32c5c856e4e3a338bf6a",
+        "en": "7958528c20fca88931c6f7341e6ed0b5c17dba59b09040e46bc1f89c2dea9c9b",
+        "fr": "13a7b3f6e1e246e3a8192504449c6348c3650c8214bb1649090b907c2f8f79b5",
+        "tr": "b8df98c13209d5a4d3f07da02d443aa414b1d37619e5d26cd2be79b844ab4e3e"
+      },
+      "updated_at": "2026-12-06T17:01:35.005Z"
     }
   }
 }
