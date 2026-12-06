@@ -37,6 +37,11 @@ vidéo référencé mais absent.
 |---|---|
 | `PLAN_DISTRIBUTION.md` | **stratégie de référence** : objectifs, prérequis bloquants, séquence entreprise P0-P5 (ciblage des 10 comptes, séquence outbound DAF), verticales, canal secondaire |
 | `PLAN_DISTRIBUTION_VITRINES_GRAND_PUBLIC.md` | stratégie de distribution double-face des **8 vitrines grand public** (`*.leopardo.app`) et des 9 apps mobiles publiques — inclut en annexe les 9 scripts vidéo `SURF-00` à `SURF-08` |
+| `BUSINESS_PLAN.md` | **business plan** : marché, offres et prix, trois moteurs de revenus, hypothèses à 3 ans, coûts, unit economics, scénarios, trésorerie, risques — chaque chiffre marqué `[sourcé]` / `[hypothèse]` / `[à mesurer]` |
+| `PLAN_PARTAGE_ET_SUIVI.md` | **plan de partage** : organisation et rôles, planning 12 semaines, chemin critique, plan canal par canal, indicateurs qui décident, cadence de revue |
+| `MARQUES_ET_IDENTITES.md` | **stratégie multi-marques** : tableau verticale → marque → domaine → fichier d'identité → statut ; ce qui est déjà implémenté dans le code et ce qui reste à faire |
+| `ACQUISITION.md` | **stratégie d'acquisition** : marketing à froid (réseaux sociaux, SEO, annuaires, communautés, partenaires) et à chaud (SLA, séquence, boucle froid → chaud), UTM et KPI par canal |
+| `INTERNATIONAL.md` | **vente à l'international dès le début** : marchés et critères, cinq angles d'entrée (verticale, langue, partenaire, auto-hébergement, conformité), séquençage, risques |
 | `SUIVI.md` | **registre d'état unique** — deux volets (entreprise / self-serve), colonnes fait / à faire / publié / bloqué / abandonné, plus la section Résultats |
 | `SECURITE/PLAN_DOSSIER.md` | plan de constitution du dossier de sécurité (60 questions), avec les écarts connus |
 | `SECURITE/DOSSIER_SECURITE.md` | **dossier de sécurité v0.1** — sections 1 à 3 rédigées (hébergement, chiffrement, authentification), avec preuves et écarts datés |
@@ -88,3 +93,32 @@ Tout contenu produit ici respecte les référentiels du dépôt :
 | **Que construire pour ouvrir la prospection ?** | **`SECURITE/PREREQUIS_P0.md` (ici)** |
 | **Quel brief vidéo pour telle cible ?** | **`VIDEOS/` (ici)** |
 | **Où inscrire la solution pour le SEO ?** | **`REFERENCEMENT/PLATEFORMES.md` (ici)** |
+| **Quelle est l'économie du plan ? Combien ça rapporte ?** | **`BUSINESS_PLAN.md` (ici)** |
+| **Qui partage quoi, quand, et comment on mesure ?** | **`PLAN_PARTAGE_ET_SUIVI.md` (ici)** |
+| **Sous quel nom et quel domaine vend-on à ce métier ?** | **`MARQUES_ET_IDENTITES.md` (ici)** |
+| **Comment on attire un client qui vient de lui-même ?** | **`ACQUISITION.md` (ici)** |
+| **Dans quels pays, et par quel angle on entre ?** | **`INTERNATIONAL.md` (ici)** |
+
+## Les cinq documents de la mission du 2026-12-06
+
+La partie GH ne se limite plus à organiser la distribution et à préparer les
+vidéos : elle **définit le business plan, le plan de partage et son suivi**, de
+façon à ce que le projet soit vendable à l'international dès le début et sous
+plusieurs angles.
+
+| Document | Question à laquelle il répond | Issue |
+|---|---|---|
+| [`BUSINESS_PLAN.md`](BUSINESS_PLAN.md) | combien ça rapporte, combien ça coûte, qu'est-ce qui doit être vrai ? | #10357 |
+| [`PLAN_PARTAGE_ET_SUIVI.md`](PLAN_PARTAGE_ET_SUIVI.md) | qui partage quoi, quand, et à quel indicateur on s'arrête ? | #10358 |
+| [`MARQUES_ET_IDENTITES.md`](MARQUES_ET_IDENTITES.md) | sous quel nom et quel domaine vend-on à chaque métier ? | #10359 |
+| [`ACQUISITION.md`](ACQUISITION.md) | comment un client arrive-t-il de lui-même, et comment on le traite ? | #10360 |
+| [`INTERNATIONAL.md`](INTERNATIONAL.md) | quels marchés, par quels angles, dans quel ordre ? | #10361 |
+
+**Ordre de lecture recommandé :** `BUSINESS_PLAN` (pourquoi) →
+`MARQUES_ET_IDENTITES` (sous quel nom) → `ACQUISITION` (comment on les
+atteint) → `INTERNATIONAL` (où) → `PLAN_PARTAGE_ET_SUIVI` (qui fait quoi et
+quand) → `SUIVI.md` (où on en est).
+
+**Règle de non-duplication :** ces cinq documents **décident**. Ils ne
+recopient ni le pitch (`MESSAGE.md`), ni les UTM (`CONVENTION_UTM.md`), ni
+l'état (`SUIVI.md`), ni le code des identités (`front/web/.../identity/`).

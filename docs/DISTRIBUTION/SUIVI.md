@@ -143,3 +143,26 @@ un contrat — jamais estimées.
 | Pilotes payants signés | 1 | 0 | Contrat | 2026-12-02 |
 | Leads `hot` non rappelés sous 24 h ouvrées | 0 | — | `marketing:leads-sla-check` | 2026-12-02 |
 | Prérequis P0 verts | 7 | 1 | Ce registre §1.1 | 2026-12-03 |
+
+---
+
+## 4. Le plan de partage — où il vit
+
+Ce registre dit **où en est chaque action**. Il ne dit pas **qui partage quoi,
+quand, ni à quel indicateur on s'arrête** : c'est le rôle du plan de partage,
+qui est un document distinct et qui ne contient aucun état.
+
+| Question | Document | Nature |
+|---|---|---|
+| Qui partage quoi, quand, à quelle cadence ? | [`PLAN_PARTAGE_ET_SUIVI.md`](PLAN_PARTAGE_ET_SUIVI.md) | décide |
+| Combien ça rapporte, combien ça coûte ? | [`BUSINESS_PLAN.md`](BUSINESS_PLAN.md) | décide |
+| Sous quel nom et quel domaine ? | [`MARQUES_ET_IDENTITES.md`](MARQUES_ET_IDENTITES.md) | décide |
+| Quels canaux, chaud ou froid ? | [`ACQUISITION.md`](ACQUISITION.md) | décide |
+| Quels marchés, quels angles ? | [`INTERNATIONAL.md`](INTERNATIONAL.md) | décide |
+| **Où en est chaque action ?** | **ce fichier** | **enregistre** |
+| Les compteurs sont-ils cohérents ? | `scripts/distribution-status.py --check` | mesure |
+
+**Règle de séparation :** une ligne de ce registre ne décrit jamais un plan, et
+un plan ne contient jamais un état. Un plan qui enregistre son propre
+avancement finit par se déclarer vert — c'est exactement le défaut que l'audit
+du 2026-12-01 a corrigé sur les tableaux de bord saisis à la main.
