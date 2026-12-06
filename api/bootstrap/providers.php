@@ -16,10 +16,10 @@ use App\Modules\CRM\Providers\CrmServiceProvider;
 use App\Modules\Delivery\Providers\DeliveryServiceProvider;
 use App\Modules\EdgeSync\Providers\EdgeSyncServiceProvider;
 use App\Modules\EduManager\Providers\EduManagerServiceProvider;
-use App\Modules\Expense\Providers\ExpenseServiceProvider;
 // EVENTS (#10284) — verticale organisation d'événements (billetterie, page
 // publique par événement, budget, prestataires, invites et RSVP).
 use App\Modules\Events\Providers\EventsServiceProvider;
+use App\Modules\Expense\Providers\ExpenseServiceProvider;
 use App\Modules\FarmOs\Providers\FarmOsServiceProvider;
 use App\Modules\Fleet\Providers\FleetServiceProvider;
 use App\Modules\FuelStation\Providers\FuelStationServiceProvider;

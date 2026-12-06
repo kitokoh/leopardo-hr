@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Modules\Salon\Interfaces\Api\V1\Controllers;
 
-use App\Core\Tenant\Domain\Models\Company;
 use App\Http\Controllers\Controller;
 use App\Modules\Salon\Application\Services\SalonAppointmentService;
 use App\Modules\Salon\Application\Services\SalonAvailabilityService;
@@ -37,7 +36,8 @@ class SalonPublicController extends Controller
     public function __construct(
         private readonly SalonAvailabilityService $availability,
         private readonly SalonAppointmentService $appointments,
-    ) {}
+    ) {
+    }
 
     /**
      * Vitrine : salon + prestations actives + équipe active + horaires.
@@ -217,9 +217,8 @@ class SalonPublicController extends Controller
     private function resolveSalon(string $slug): Salon
     {
         /** @var Salon|null $salon */
-        // #7960 : resolution par slug public, hors contexte tenant.
         $salon = Salon::query()
-            ->crossTenantForSystemTask('salon public : resolution du salon par slug public (#10240)')
+            ->crossTenantForSystemTask('resolution du salon par slug sur la page publique (#10283)')
             ->where('slug', $slug)
             ->first();
 

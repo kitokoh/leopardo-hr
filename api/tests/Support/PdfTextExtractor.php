@@ -147,6 +147,7 @@ final class PdfTextExtractor
 
                     continue;
                 }
+
                 [$hex, $i] = self::readHexString($data, $i);
                 $text .= self::decodeHexRun($hex, $cmap).' ';
 
@@ -160,6 +161,7 @@ final class PdfTextExtractor
         // U+3000) et des doubles espaces (runs de texte scindes par dompdf).
         $text = (string) preg_replace('/[\x{00A0}\x{2000}-\x{200A}\x{202F}\x{3000}]/u', ' ', $text);
         $text = preg_replace('/\s{2,}/', ' ', $text);
+
         return (string) $text;
     }
 
@@ -187,6 +189,7 @@ final class PdfTextExtractor
 
                 continue;
             }
+
             if ($ch === ')') {
                 return [$buf, $i + 1];
             }
@@ -243,6 +246,7 @@ final class PdfTextExtractor
                     $code = substr($hex, $i, $width);
                     if (isset($cmap[$code]) === false) {
                         $complete = false;
+
                         break;
                     }
                     $out .= $cmap[$code];

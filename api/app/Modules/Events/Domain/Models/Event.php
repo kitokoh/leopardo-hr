@@ -217,6 +217,7 @@ class Event extends Model
         foreach ($types as $type) {
             if ($type->quota === null) {
                 $unlimited = true;
+
                 continue;
             }
 
