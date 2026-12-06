@@ -105,6 +105,10 @@ class RestaurantPublicSlugOrderController extends Controller
                 'delivery_instructions' => isset($validated['delivery_instructions']) && is_string($validated['delivery_instructions'])
                     ? trim($validated['delivery_instructions'])
                     : null,
+                // #10219 — zone de livraison : porte le frais et le minimum.
+                'delivery_zone_id' => isset($validated['delivery_zone_id']) && is_numeric($validated['delivery_zone_id'])
+                    ? (int) $validated['delivery_zone_id']
+                    : null,
                 'idempotency_key' => $idempotencyKey,
             ]);
 
@@ -117,6 +121,7 @@ class RestaurantPublicSlugOrderController extends Controller
                     'order_type' => $order->order_type->value,
                     'subtotal_minor' => (int) $order->subtotal_minor,
                     'tax_minor' => (int) $order->tax_minor,
+                    'delivery_fee_minor' => (int) $order->delivery_fee_minor,
                     'total_minor' => (int) $order->total_minor,
                     'currency' => $order->currency,
                     'items_count' => $order->items()->count(),
@@ -148,6 +153,7 @@ class RestaurantPublicSlugOrderController extends Controller
                     'order_type' => $order->order_type->value,
                     'subtotal_minor' => (int) $order->subtotal_minor,
                     'tax_minor' => (int) $order->tax_minor,
+                    'delivery_fee_minor' => (int) $order->delivery_fee_minor,
                     'total_minor' => (int) $order->total_minor,
                     'currency' => $order->currency,
                     'items' => $order->items

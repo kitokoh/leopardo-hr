@@ -12,6 +12,15 @@ import { ModulePageShell } from '@/components/module-page-shell';
 import { apiFetch } from '@/lib/api-client';
 import { getPreferredLocale } from '@/lib/i18n';
 import { t } from '@/lib/i18n/locale-catalog';
+import { PaginationControls } from '../_components/fuel-ui';
+import {
+  EMPTY_PAGINATION,
+  readCollectionPage,
+  type PaginationMeta,
+} from '../_lib/fuel-api';
+
+/** Taille de page des listes de travail (le serveur plafonne a 100). */
+const PAGE_SIZE = 25;
 
 type StationOption = { id: number; name: string };
 type CashSession = {
@@ -42,6 +51,12 @@ export default function FuelSalesPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
+  // FUEL-MGR-08 (#10254) — pagination serveur des deux listes.
+  const [sessionPage, setSessionPage] = useState(1);
+  const [sessionMeta, setSessionMeta] = useState<PaginationMeta>(EMPTY_PAGINATION);
+  const [salePage, setSalePage] = useState(1);
+  const [saleMeta, setSaleMeta] = useState<PaginationMeta>(EMPTY_PAGINATION);
+
   const [formStation, setFormStation] = useState('');
   const [formOpening, setFormOpening] = useState('');
   const [formError, setFormError] = useState('');
@@ -52,23 +67,25 @@ export default function FuelSalesPage() {
     setLoading(true);
     setError('');
     try {
-      const [stationsRes, sessionsRes, salesRes] = await Promise.all([
-        apiFetch('/fuel-station/stations?per_page=200'),
-        apiFetch('/fuel-station/cash-sessions?per_page=100'),
-        apiFetch('/fuel-station/sales?per_page=100'),
+      const [stationsRes, sessionsPage, salesPage] = await Promise.all([
+        apiFetch('/fuel-station/stations?per_page=100'),
+        readCollectionPage<CashSession>(
+          `/fuel-station/cash-sessions?per_page=${PAGE_SIZE}&page=${sessionPage}`,
+        ),
+        readCollectionPage<Sale>(`/fuel-station/sales?per_page=${PAGE_SIZE}&page=${salePage}`),
       ]);
       const stationsPayload = stationsRes.ok ? ((await stationsRes.json()) as { data?: StationOption[] }) : {};
-      const sessionsPayload = sessionsRes.ok ? ((await sessionsRes.json()) as { data?: CashSession[] }) : {};
-      const salesPayload = salesRes.ok ? ((await salesRes.json()) as { data?: Sale[] }) : {};
       setStations(Array.isArray(stationsPayload.data) ? stationsPayload.data : []);
-      setSessions(Array.isArray(sessionsPayload.data) ? sessionsPayload.data : []);
-      setSales(Array.isArray(salesPayload.data) ? salesPayload.data : []);
+      setSessions(sessionsPage.data);
+      setSessionMeta(sessionsPage.meta ?? EMPTY_PAGINATION);
+      setSales(salesPage.data);
+      setSaleMeta(salesPage.meta ?? EMPTY_PAGINATION);
     } catch {
       setError(t(locale, 'fuel.sales.loadError', 'Impossible de charger les ventes et la caisse.'));
     } finally {
       setLoading(false);
     }
-  }, [locale]);
+  }, [locale, salePage, sessionPage]);
 
   useEffect(() => {
     void load();
@@ -231,6 +248,18 @@ export default function FuelSalesPage() {
                 ))}
               </tbody>
             </table>
+            <PaginationControls
+              meta={sessionMeta}
+              onPageChange={setSessionPage}
+              testId="session-pagination"
+              labels={{
+                previous: t(locale, 'fuel.common.paginationPrevious', 'Précédent'),
+                next: t(locale, 'fuel.common.paginationNext', 'Suivant'),
+                page: t(locale, 'fuel.common.paginationPage', 'Page'),
+                of: t(locale, 'fuel.common.paginationOf', 'sur'),
+                total: t(locale, 'fuel.common.paginationTotal', 'au total'),
+              }}
+            />
           </div>
         )}
       </section>
@@ -269,6 +298,18 @@ export default function FuelSalesPage() {
                 ))}
               </tbody>
             </table>
+            <PaginationControls
+              meta={saleMeta}
+              onPageChange={setSalePage}
+              testId="sale-pagination"
+              labels={{
+                previous: t(locale, 'fuel.common.paginationPrevious', 'Précédent'),
+                next: t(locale, 'fuel.common.paginationNext', 'Suivant'),
+                page: t(locale, 'fuel.common.paginationPage', 'Page'),
+                of: t(locale, 'fuel.common.paginationOf', 'sur'),
+                total: t(locale, 'fuel.common.paginationTotal', 'au total'),
+              }}
+            />
           </div>
         )}
       </section>

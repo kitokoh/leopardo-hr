@@ -181,6 +181,10 @@ return Application::configure(basePath: dirname(__DIR__))
             'module.catalog' => \App\Http\Middleware\Catalog\EnsureCatalogModuleMiddleware::class,
             // BC-17 RETAIL — gate feature flag retail (#7672).
             'module.retail' => \App\Http\Middleware\Retail\EnsureRetailModuleMiddleware::class,
+            // #10163 — gate d'une capacite Retail precise (`retail.stock`,
+            // `retail.pos`, `retail.online`) : permet d'activer le stock sans
+            // la caisse ni la boutique en ligne.
+            'module.retail.cap' => \App\Http\Middleware\Retail\EnsureRetailCapabilityMiddleware::class,
             // BC-29 COMMUNICATION — gate feature flag communication (R0 #7685).
             'module.communication' => EnsureCommunicationModuleMiddleware::class,
             'module.fundraising' => \App\Modules\Fundraising\Interfaces\Http\Middleware\EnsureFundraisingModuleMiddleware::class,

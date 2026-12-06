@@ -1,0 +1,43 @@
+{
+  "name": "Salon — rendez-vous et agenda",
+  "short_name": "Salon",
+  "description": "Réservez votre coiffeur, gérez vos rendez-vous et, côté salon, tenez l’agenda, les clients et les prestations.",
+  "start_url": "/mes-rendez-vous",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F7F1E8",
+  "theme_color": "#14110F",
+  "lang": "fr",
+  "categories": ["lifestyle", "business", "productivity"],
+  "icons": [
+    {
+      "src": "/salon/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/salon/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/salon/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Mes rendez-vous",
+      "url": "/mes-rendez-vous"
+    },
+    {
+      "name": "Agenda du salon",
+      "url": "/salon/agenda"
+    }
+  ]
+}

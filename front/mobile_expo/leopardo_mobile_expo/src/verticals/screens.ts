@@ -527,6 +527,36 @@ export const MODULE_SCREENS: Partial<Record<ClientModuleKey, ModuleScreenSpec>> 
     ],
   },
 
+  // ── EXPLOITATION AGRICOLE (BC-37, #10261) ────────────────────────────────
+  // Le registre declaratif sert de repli lisible ; l'ecran dedie
+  // (`FarmModuleScreen`) prend le relais dans le navigateur pour offrir les
+  // trois vues terrain (tableau de bord, cheptel, travaux).
+  farm: {
+    subtitle: 'Elevage, parcelles et travaux',
+    lists: [
+      {
+        title: 'Lots d’elevage',
+        load: V.fetchFarmLivestockBatches,
+        columns: [
+          { key: 'name', role: 'title' },
+          { key: 'species', role: 'meta' },
+          { key: 'head_count', role: 'badge' },
+        ],
+        emptyMessage: 'Aucun lot d’elevage enregistre.',
+      },
+      {
+        title: 'Travaux du jour',
+        load: V.fetchFarmOperationsToday,
+        columns: [
+          { key: 'title', role: 'title' },
+          { key: 'op_type', role: 'meta' },
+          { key: 'status', role: 'badge' },
+        ],
+        emptyMessage: 'Aucun travail planifie aujourd’hui.',
+      },
+    ],
+  },
+
   // ── SCOLARITE ────────────────────────────────────────────────────────────
   edu_manager: {
     subtitle: 'Eleves, classes et scolarite',

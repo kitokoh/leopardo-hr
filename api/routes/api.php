@@ -585,6 +585,8 @@ Route::prefix('v1')->group(function (): void {
     require __DIR__.'/modules/user.php';
     require __DIR__.'/modules/tracking.php';
     require __DIR__.'/modules/dashboard.php';
+    // #10166 — vue consolidee du stock multi-activites (transversale).
+    require __DIR__.'/modules/inventory.php';
     require __DIR__.'/modules/planning.php';
     require __DIR__.'/modules/crm.php';
 
@@ -607,6 +609,10 @@ Route::prefix('v1')->group(function (): void {
     require __DIR__.'/modules/edu_manager.php';
     // BC-31 HEALTH — verticale hôpitaux & cliniques privées (HC-001 #7785)
     require __DIR__.'/modules/health_manager.php';
+
+    // SALON-001 (#10238) — verticale salon de coiffure : espace salon
+    // (owner/staff) et espace client (guard user_api).
+    require __DIR__.'/modules/salon.php';
 
     // PHARMA-001 (#7798) — verticale PharmaManager (officines de pharmacie) :
     // routes tenant-scoped derrière le feature flag `pharmacy` (fail-closed).
@@ -633,6 +639,9 @@ Route::prefix('v1')->group(function (): void {
 
     // C-PUBLIC #6882 — catalogue public (routes isolées, sans auth)
     require __DIR__.'/modules/catalog_public.php';
+    // SALON-001 (#10240) — vitrine et réservation publiques du salon
+    // (routes isolées, sans auth, tenant résolu par slug).
+    require __DIR__.'/modules/salon_public.php';
     // LEOPARDO LIBRARY — bibliothèque numérique publique (routes isolées, sans auth)
     require __DIR__.'/modules/library_public.php';
     // BC-17 #7807/#7808 — marketplace publique Leopardo Marché (routes isolées, sans auth)

@@ -50,6 +50,23 @@ npm install
 npm run dev                 # http://localhost:5173
 ```
 
+#### Build de production (obligatoire avant tout déploiement)
+
+Le build de production **refuse** de s'exécuter sans URL d'API :
+
+```bash
+cd front/admin-dashboard
+cp .env.example .env
+# Renseigner l'une des deux variables (voir .env.example pour la priorité) :
+#   VITE_API_PROXY_BASE_URL  → recommandé (proxy stable, pas de rebuild à la bascule)
+#   VITE_API_URL             → appel direct, réservé au dev local
+echo 'VITE_API_URL=http://localhost:8000/api/v1' >> .env
+npm run build
+```
+
+Sans cette variable, `npm run build` s'arrête sur
+« URL d'API manquante : le build production exige `VITE_API_PROXY_BASE_URL` ou `VITE_API_URL` ».
+
 ### Vitrine Web (Next.js)
 
 ```bash

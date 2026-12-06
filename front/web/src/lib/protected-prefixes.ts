@@ -69,6 +69,11 @@ export const PROTECTED_PREFIXES = [
   // sans session. La vitrine PUBLIQUE vit sous /stay/[slug] (hors liste).
   '/hospitality',
   '/fuel',
+  // BC-37 FARM OS (#10256) — espace exploitation agricole (elevage, parcelles,
+  // travaux, finance) : donnees tenant, jamais servies sans session.
+  // Le PORTAIL CLIENT public vit hors de ce prefixe, sous
+  // `/exploitation/contact/{slug}` : un client n'a pas de compte.
+  '/farm',
   // #8447 — « Mon Logiciel » (hub d'installation des apps du tenant) :
   // filtré par les solutions activées du tenant, jamais servi sans session.
   '/mon-logiciel',
@@ -114,6 +119,10 @@ export const PROTECTED_PREFIXES = [
   // #9333 — piste d'audit du tenant (qui a consulté quoi) : données de
   // traçabilité nominatives, jamais servies sans session.
   '/audit-logs',
+  // SALON-001 (#10244) — espace salon (agenda, clients, prestations, équipe,
+  // réglages) : données tenant, jamais servies sans session. La vitrine
+  // PUBLIQUE vit sous /coiffure/{slug} (hors liste).
+  '/salon',
 ] as const;
 
 /**

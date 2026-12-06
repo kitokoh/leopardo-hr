@@ -9,6 +9,7 @@ import type {
   PublicListMeta,
   PublicMenuCategory,
   PublicMenuProduct,
+  PublicDeliveryZone,
   PublicReview,
 } from '@/lib/restaurants-public-api';
 import { formatRestaurantMoney as formatMoney } from './restaurant-format';
@@ -64,6 +65,8 @@ interface RestaurantOrderPanelProps {
   menu: PublicMenuCategory[];
   initialReviews: PublicReview[];
   initialReviewsMeta: PublicListMeta | null;
+  /** #10219 — zones de livraison actives ; absentes = livraison non proposée. */
+  deliveryZones?: PublicDeliveryZone[];
 }
 
 function uuid(): string {
@@ -79,6 +82,7 @@ export default function RestaurantOrderPanel({
   menu,
   initialReviews,
   initialReviewsMeta,
+  deliveryZones,
 }: RestaurantOrderPanelProps) {
   const base = `/public/restaurants/${encodeURIComponent(slug)}`;
 
@@ -89,6 +93,10 @@ export default function RestaurantOrderPanel({
   const [customerName, setCustomerName] = useState('');
   const [customerPhone, setCustomerPhone] = useState('');
   const [orderType, setOrderType] = useState<'pickup' | 'takeaway' | 'delivery'>('pickup');
+  const [deliveryAddress, setDeliveryAddress] = useState('');
+  const [deliveryInstructions, setDeliveryInstructions] = useState('');
+  // #10219 — la zone porte le frais et le minimum : sans elle, pas de livraison.
+  const [deliveryZoneId, setDeliveryZoneId] = useState<number | null>(null);
   const [orderNote, setOrderNote] = useState('');
   const [ordering, setOrdering] = useState(false);
   const [orderError, setOrderError] = useState<string | null>(null);
@@ -160,6 +168,9 @@ export default function RestaurantOrderPanel({
     [cartLines],
   );
   const currency = cartLines[0]?.product.currency ?? menu[0]?.products[0]?.currency ?? 'XOF';
+  // #10219 — liste normalisée : les zones peuvent être absentes (livraison non
+  // proposée). Un tableau vide évite tout narrowing fragile dans le JSX.
+  const zones: PublicDeliveryZone[] = deliveryZones ?? [];
 
   const addToCart = (code: string) =>
     setCart((prev) => ({
@@ -214,6 +225,29 @@ export default function RestaurantOrderPanel({
       setOrderError(t(locale, 'restaurant.public.formError'));
       return;
     }
+    // #10227 / #10219 — la livraison exige une adresse ET une zone : le
+    // serveur refuse les deux en 422 (`required_if:order_type,delivery`). On
+    // les valide AVANT l'appel pour ne pas transformer un champ manquant en
+    // « produit indisponible ».
+    if (orderType === 'delivery' && deliveryAddress.trim() === '') {
+      setOrderError(t(locale, 'restaurant.public.deliveryAddressRequired'));
+      return;
+    }
+    if (orderType === 'delivery' && deliveryZoneId === null) {
+      setOrderError(t(locale, 'restaurant.public.deliveryZoneRequired'));
+      return;
+    }
+    // Le minimum de zone se vérifie côté client aussi, pour éviter un
+    // aller-retour inutile et un message tardif au moment de payer.
+    const selectedZone = zones.find((zone) => zone.id === deliveryZoneId) ?? null;
+    if (
+      orderType === 'delivery' &&
+      selectedZone?.min_order_minor != null &&
+      totalMinor < selectedZone.min_order_minor
+    ) {
+      setOrderError(t(locale, 'restaurant.public.deliveryMinimumNotReached'));
+      return;
+    }
     setOrdering(true);
     setOrderError(null);
     try {
@@ -223,6 +257,12 @@ export default function RestaurantOrderPanel({
           customer_name: customerName.trim(),
           customer_phone: customerPhone.trim(),
           order_type: orderType,
+          delivery_address: orderType === 'delivery' ? deliveryAddress.trim() : undefined,
+          delivery_zone_id: orderType === 'delivery' ? deliveryZoneId : undefined,
+          delivery_instructions:
+            orderType === 'delivery' && deliveryInstructions.trim() !== ''
+              ? deliveryInstructions.trim()
+              : undefined,
           note: orderNote.trim() || undefined,
           idempotency_key: uuid(),
           items: cartLines.map((line) => ({
@@ -243,13 +283,19 @@ export default function RestaurantOrderPanel({
       setPayError(null);
       void track(json.data.reference);
     } catch (err) {
+      // #10227 — un 422 ne veut pas dire « produit indisponible » : le serveur
+      // renvoie aussi 422 pour une adresse manquante, une quantité invalide ou
+      // une devise incohérente. On lit le message serveur quand il existe et on
+      // ne retombe sur « produit indisponible » que si c'est vraiment le cas.
       const status = (err as { status?: number })?.status;
-      setOrderError(
-        t(
-          locale,
-          status === 422 ? 'restaurant.public.productUnavailable' : 'restaurant.shop.orderError',
-        ),
-      );
+      const serverMessage = (err as { message?: string })?.message?.trim();
+      const key =
+        status === 422
+          ? serverMessage && serverMessage !== ''
+            ? null
+            : 'restaurant.public.productUnavailable'
+          : 'restaurant.shop.orderError';
+      setOrderError(key === null ? (serverMessage as string) : t(locale, key));
     } finally {
       setOrdering(false);
     }
@@ -402,6 +448,27 @@ export default function RestaurantOrderPanel({
                           <p className="font-black tracking-tight text-slate-950">{product.name}</p>
                           {product.description ? (
                             <p className="mt-1 line-clamp-2 text-xs text-slate-500">{product.description}</p>
+                          ) : null}
+                          {/* #10217 — obligations légales (INCO 1169/2011) : un
+                              client allergique doit pouvoir lire les allergènes
+                              AVANT d'ajouter au panier. */}
+                          {product.allergens && product.allergens.length > 0 ? (
+                            <ul
+                              className="mt-2 flex flex-wrap items-center gap-1"
+                              aria-label={t(locale, 'restaurant.public.allergensTitle')}
+                            >
+                              {product.allergens.map((allergen) => (
+                                <li
+                                  key={allergen.code}
+                                  className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-600"
+                                >
+                                  {t(locale, `restaurant.public.${allergen.code}`)}
+                                  {allergen.presence === 'may_contain'
+                                    ? ` · ${t(locale, 'restaurant.public.allergenMayContain')}`
+                                    : ''}
+                                </li>
+                              ))}
+                            </ul>
                           ) : null}
                         </div>
                         <div className="mt-3 flex items-center justify-between">
@@ -666,6 +733,73 @@ export default function RestaurantOrderPanel({
                     <option value="delivery">{t(locale, 'restaurant.public.orderTypeDelivery')}</option>
                   </select>
                 </label>
+                {orderType === 'delivery' && zones.length > 0 ? (
+                  <label className="block space-y-1">
+                    <span className={labelClass}>
+                      {t(locale, 'restaurant.public.deliveryZoneLabel')}
+                    </span>
+                    <select
+                      value={deliveryZoneId ?? ''}
+                      onChange={(e) =>
+                        setDeliveryZoneId(e.target.value === '' ? null : Number(e.target.value))
+                      }
+                      className={inputClass}
+                      aria-required="true"
+                    >
+                      <option value="">
+                        {t(locale, 'restaurant.public.deliveryZonePlaceholder')}
+                      </option>
+                      {zones.map((zone) => (
+                        <option key={zone.id} value={zone.id}>
+                          {zone.name} — {formatMoney(zone.fee_minor, currency, locale)}
+                          {zone.min_order_minor != null
+                            ? ` (${t(locale, 'restaurant.public.deliveryZoneMinimum')} ${formatMoney(
+                                zone.min_order_minor,
+                                currency,
+                                locale,
+                              )})`
+                            : ''}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                ) : null}
+                {orderType === 'delivery' && zones.length === 0 ? (
+                  <p className="text-xs font-semibold text-amber-700">
+                    {t(locale, 'restaurant.public.deliveryUnavailable')}
+                  </p>
+                ) : null}
+                {orderType === 'delivery' ? (
+                  <>
+                    <label className="block space-y-1">
+                      <span className={labelClass}>
+                        {t(locale, 'restaurant.public.deliveryAddressLabel')}
+                      </span>
+                      <input
+                        type="text"
+                        required
+                        autoComplete="street-address"
+                        value={deliveryAddress}
+                        onChange={(e) => setDeliveryAddress(e.target.value)}
+                        className={inputClass}
+                        maxLength={500}
+                        aria-required="true"
+                      />
+                    </label>
+                    <label className="block space-y-1">
+                      <span className={labelClass}>
+                        {t(locale, 'restaurant.public.deliveryInstructionsLabel')}
+                      </span>
+                      <input
+                        type="text"
+                        value={deliveryInstructions}
+                        onChange={(e) => setDeliveryInstructions(e.target.value)}
+                        className={inputClass}
+                        maxLength={500}
+                      />
+                    </label>
+                  </>
+                ) : null}
                 <label className="block space-y-1">
                   <span className={labelClass}>{t(locale, 'restaurant.public.orderNoteLabel')}</span>
                   <textarea

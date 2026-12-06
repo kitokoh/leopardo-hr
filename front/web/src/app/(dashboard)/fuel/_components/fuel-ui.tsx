@@ -216,6 +216,70 @@ export function Toolbar({ children }: { children: ReactNode }) {
   return <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">{children}</div>;
 }
 
+/**
+ * Pagination serveur d'une liste de travail (FUEL-MGR-08, #10254).
+ *
+ * Les listes fuel chargeaient une seule page `per_page=100` et jetaient le
+ * `meta` de l'API : au-delà de 100 lignes, les plus anciennes disparaissaient
+ * de l'écran sans que rien ne le signale. Ce composant rend la page courante,
+ * le total et la navigation explicites.
+ *
+ * Il ne s'affiche pas quand il n'y a qu'une page : une pagination inutile est
+ * du bruit. Les libellés sont fournis par l'appelant (i18n).
+ */
+export function PaginationControls({
+  meta,
+  onPageChange,
+  labels,
+  testId = 'pagination',
+}: {
+  meta: { current_page: number; last_page: number; total: number };
+  onPageChange: (page: number) => void;
+  labels: { previous: string; next: string; page: string; of: string; total: string };
+  testId?: string;
+}) {
+  if (meta.last_page <= 1) {
+    return null;
+  }
+
+  const atStart = meta.current_page <= 1;
+  const atEnd = meta.current_page >= meta.last_page;
+
+  return (
+    <nav
+      className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3"
+      aria-label={labels.page}
+      data-testid={testId}
+    >
+      <p className="text-xs text-slate-500" data-testid={`${testId}-summary`}>
+        {labels.page} <strong>{meta.current_page}</strong> {labels.of} <strong>{meta.last_page}</strong>
+        {' · '}
+        {meta.total} {labels.total}
+      </p>
+      <div className="flex items-center gap-2">
+        <button
+          type="button"
+          onClick={() => onPageChange(meta.current_page - 1)}
+          disabled={atStart}
+          data-testid={`${testId}-prev`}
+          className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-bold text-slate-600 transition hover:bg-slate-50 disabled:opacity-40"
+        >
+          {labels.previous}
+        </button>
+        <button
+          type="button"
+          onClick={() => onPageChange(meta.current_page + 1)}
+          disabled={atEnd}
+          data-testid={`${testId}-next`}
+          className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-bold text-slate-600 transition hover:bg-slate-50 disabled:opacity-40"
+        >
+          {labels.next}
+        </button>
+      </div>
+    </nav>
+  );
+}
+
 /** Bouton d'action compact des listes (workflow). */
 export function ActionButton({
   onClick,

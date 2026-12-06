@@ -23,14 +23,9 @@ export type SignupStep = 'form' | 'otp' | 'pending' | 'tracking' | 'success';
 
 type Milestone = {
   key: 'account' | 'verify' | 'ready';
-  label: string;
 };
 
-const MILESTONES: Milestone[] = [
-  { key: 'account', label: 'Compte' },
-  { key: 'verify', label: 'Vérification' },
-  { key: 'ready', label: 'Espace prêt' },
-];
+const MILESTONES: Milestone[] = [{ key: 'account' }, { key: 'verify' }, { key: 'ready' }];
 
 /** État de chaque jalon pour un état du tunnel. */
 export function milestoneState(
@@ -57,23 +52,27 @@ export function milestoneState(
 export function SignupProgress({
   step,
   labels,
+  ariaLabel,
   className = '',
 }: {
   step: SignupStep;
-  /** Libellés localisés (`signup.progress.*`). Défaut français. */
-  labels?: Partial<Record<Milestone['key'], string>>;
+  /** Libellés localisés (`signup.progress.*`) — obligatoires : aucun texte
+   *  utilisateur en dur dans ce composant (garde i18n). */
+  labels: Record<Milestone['key'], string>;
+  /** Libellé accessible de la liste (`signup.progressAria`). */
+  ariaLabel: string;
   className?: string;
 }) {
   return (
     <ol
       role="list"
-      aria-label="Progression de l'inscription"
+      aria-label={ariaLabel}
       data-testid="signup-progress"
       className={`mb-6 flex items-center gap-2 ${className}`}
     >
       {MILESTONES.map((milestone, i) => {
         const state = milestoneState(step, milestone.key);
-        const label = labels?.[milestone.key] ?? milestone.label;
+        const label = labels[milestone.key];
 
         return (
           <li

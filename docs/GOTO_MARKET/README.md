@@ -19,6 +19,11 @@
 > (voir `ADR_GTM_001_STRATEGIE_UNIQUE.md`). Le plan d'exécution est
 > `docs/DISTRIBUTION/PLAN_DISTRIBUTION.md` ; la qualification des leads est
 > `QUALIFICATION_LEADS.md`.
+>
+> **Positionnement vidéo.** `docs/marketing/POSITIONNEMENT_VIDEO.md` v10 est rangé sous
+> cette décision : la cible commerciale est le groupe multi-entités, le catalogue couvre
+> trois publics, et le CTA d'un film `entreprise` est le pilote de 12 semaines — jamais
+> l'essai 14 jours. Arbitrage : `ADR_GTM_002_POSITIONNEMENT_VIDEO.md` (2026-12-05).
 
 ---
 
