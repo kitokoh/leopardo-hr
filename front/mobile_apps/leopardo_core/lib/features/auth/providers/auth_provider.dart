@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:leopardo_core/core/api/api_client.dart';
 import 'package:leopardo_core/core/api/session_expired_handler.dart';
@@ -40,15 +42,42 @@ class AuthNotifier extends StateNotifier<AuthState> {
   final PushNotificationService _pushNotifications;
   final ApiClient _apiClient;
 
+  /// #10312 — timer de démarrage ANNULABLE. Avant ce correctif le délai était
+  /// porté par `.timeout()`, dont le timer interne survit à la destruction du
+  /// notifier : `flutter test` signalait « A Timer is still pending even after
+  /// the widget tree was disposed » et le check « Analyze leopardo_employee »
+  /// échouait. Le timer est désormais stocké, annulé en fin de `checkAuth()`
+  /// et dans `dispose()`.
+  Timer? _startupTimer;
+
   AuthNotifier(this._repository, this._pushNotifications, this._apiClient)
       : super(AuthState(isLoading: true)) {
     Future.microtask(checkAuth);
   }
 
+  @override
+  void dispose() {
+    _startupTimer?.cancel();
+    _startupTimer = null;
+    super.dispose();
+  }
+
   Future<void> checkAuth() async {
     state = state.copyWith(isLoading: true);
+
+    _startupTimer?.cancel();
+    final timeout = Completer<void>();
+    _startupTimer = Timer(_startupAuthTimeout, () {
+      if (!timeout.isCompleted) timeout.complete();
+    });
+
     try {
-      final data = await _repository.checkAuth().timeout(_startupAuthTimeout);
+      final data = await Future.any<Map<String, dynamic>?>([
+        _repository.checkAuth(),
+        timeout.future.then<Map<String, dynamic>?>(
+          (_) => throw TimeoutException('checkAuth startup timeout'),
+        ),
+      ]);
       // Le notifier peut avoir été disposé pendant l'attente (écran quitté,
       // arbre de widgets démonté) : écrire `state` après coup lèverait
       // « Tried to use a disposed StateNotifier » (#10280).
@@ -61,6 +90,9 @@ class AuthNotifier extends StateNotifier<AuthState> {
     } catch (e) {
       if (!mounted) return;
       state = state.copyWith(isLoading: false);
+    } finally {
+      _startupTimer?.cancel();
+      _startupTimer = null;
     }
   }
 
