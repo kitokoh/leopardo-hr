@@ -140,6 +140,18 @@ def all_docs() -> list[pathlib.Path]:
     out = []
     for p in ROOT.rglob("*.md"):
         rel = p.relative_to(ROOT).as_posix()
+        # #10313 — le filtre ne regardait que la RACINE du dépôt. Or les
+        # applications web ont leur propre `node_modules` (`front/web/`,
+        # `front/dashboard/`, `front/marketing/`…) : après un `npm ci`, 1 488
+        # README de dépendances entraient dans le compte et faisaient échouer la
+        # garde sur un dépôt parfaitement conforme. Le budget devenait donc
+        # fonction de « est-ce qu'un `npm ci` a tourné avant la garde ? » — un
+        # check non déterministe ne mesure rien.
+        #
+        # On exclut donc `node_modules` À TOUT NIVEAU, comme `vendor` et `.git`.
+        parts = rel.split("/")
+        if "node_modules" in parts or "vendor" in parts or ".git" in parts:
+            continue
         if rel.startswith(("node_modules/", ".git/", "vendor/")):
             continue
         if rel in GENERATED_DOCS:
