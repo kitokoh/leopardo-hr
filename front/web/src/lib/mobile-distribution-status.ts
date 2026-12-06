@@ -100,6 +100,16 @@ export const MOBILE_DISTRIBUTION_STATUS: Record<string, MobileChannelState> = {
   // Conséquence : `isDistributionHealthy()` rend de nouveau `true` pour ces
   // quatre apps. La règle d'honnêteté #6697 reste respectée — le canal est
   // réellement vert, vérifié sur le run de référence.
+  //
+  // Observation du run `47624909436` (2026-12-06T07:51) : le job
+  // « Distribute manager to Firebase » est de nouveau EN ÉCHEC. La table le
+  // déclarait vert sur la base du run `47489216285` (2026-12-05) : c'est cette
+  // déclaration qui est devenue fausse, pas la règle — la garde
+  // `mobile-distribution-status-guard.yml` le signale (« canal EN ÉCHEC en CI
+  // mais déclaré ok »). On déclare donc `manager` en `failed` :
+  // `isDistributionHealthy()` rend `false` et le catalogue ne propose plus de
+  // bouton d'installation vers un build qui n'a pas été distribué (#6697).
+  manager: 'failed',
 };
 
 /** Référence du run CI qui a produit l'état ci-dessus (traçabilité). */
