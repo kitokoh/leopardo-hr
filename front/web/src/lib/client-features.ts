@@ -99,7 +99,7 @@ export type ClientModuleKey =
   | 'production'
   // EVENTS (#10284) — verticale organisation d'événements (mariages,
   // cérémonies, concerts) : espace organisateur `/evenements`.
-  | 'events';
+  | 'events'
   // BC-37 FARM OS (#10256) — verticale agricole / elevage. Le backend
   // (`/api/v1/farm/*`, gate `module.farm_os`) etait livre sans AUCUNE surface
   // web : un eleveur qui activait la solution n'avait aucune porte d'entree.

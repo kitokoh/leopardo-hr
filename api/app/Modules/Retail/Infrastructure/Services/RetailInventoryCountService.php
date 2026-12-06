@@ -10,6 +10,7 @@ use App\Modules\Retail\Domain\Models\RetailInventoryCount;
 use App\Modules\Retail\Domain\Models\RetailInventoryCountItem;
 use App\Modules\Retail\Domain\Models\RetailLocation;
 use App\Modules\Retail\Domain\Models\RetailStockLevel;
+use App\Modules\Retail\Application\Services\RetailStockService;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Validation\ValidationException;
 
