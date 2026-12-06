@@ -133,6 +133,15 @@ class Company extends Model
         // jamais activer la verticale). Fail-closed (défaut false).
         'healthmanager',
         'restaurant',
+        // SALON-001 (#10238) / #10397 — verticale Salon (salon de coiffure :
+        // prestations, équipe, horaires, agenda, fiches clients, espace
+        // client). Même leçon que #7220/#7235 : le registre la déclare
+        // `platform_exposable => true`, mais absente de ce registre l'admin
+        // plateforme (PATCH /platform/companies/{company}/features) ne pouvait
+        // jamais l'activer. Position 11, juste après `restaurant`, pour que
+        // `ModuleRegistry::knownModules()` (known_order 11) et cette constante
+        // restent identiques. Fail-closed conservé (défaut false).
+        'salon',
         // #7976 — le flag opérationnel de la verticale Restaurant est
         // `restaurantmanager` (posé par ActivateRestaurantManagerAction, gate
         // des routes `module.restaurantmanager`). Même leçon que #7220/#7235 :
