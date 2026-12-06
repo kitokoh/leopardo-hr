@@ -305,6 +305,52 @@ euros sur l'Afrique de l'Ouest exclut la majorité des PME ; un prix local trop
 bas détruit la marge. La décision n'est pas prise — elle est nommée ici pour
 être tranchée avant la première vente hors Maghreb.
 
+### 5.1 La grille de prix par marché — méthode, pas chiffres
+
+Une décision ouverte sans méthode ne se prend jamais. Cette section donne la
+**méthode** et le **plancher calculable** ; elle ne fixe **aucun prix** : un prix
+inventé ici serait un engagement commercial que personne n'a validé.
+
+**Le plancher, par marché.** Le prix plancher d'un marché n'est pas un
+pourcentage du prix d'origine : c'est le coût réel de servir un client de ce
+marché, plus la marge minimale acceptée.
+
+```
+plancher(marché) = coût_validation(marché) / clients_visés(marché)
+                 + coût_support(marché)
+                 + marge_minimale
+```
+
+| Terme | Ce qu'il contient | Où il se mesure |
+|---|---|---|
+| `coût_validation(marché)` | heures d'ingénierie pour valider le référentiel de paie et la conformité du marché, valorisées au coût interne | suivi de temps d'ingénierie |
+| `clients_visés(marché)` | nombre de clients payants sur lesquels amortir cette validation (hypothèse de plan, pas un engagement) | plan commercial du marché |
+| `coût_support(marché)` | coût mensuel du support dans la langue du marché, par client | coût de support constaté |
+| `marge_minimale` | marge plancher décidée par la direction, en points de pourcentage | décision de direction |
+
+**La procédure de décision, par marché.** Pour chaque marché, dans l'ordre de
+vente du §4.3 :
+
+1. **Calculer le plancher** avec la formule ci-dessus, en documentant chaque
+   terme et sa source. Un terme non mesuré est écrit `[à mesurer]` — jamais
+   estimé en silence.
+2. **Comparer au prix d'origine** (29 / 79 €) et au prix des concurrents locaux
+   relevés (§6, « concurrence locale moins chère »).
+3. **Proposer un prix** dans l'intervalle `[plancher, prix d'origine]`, avec la
+   justification écrite.
+4. **Faire trancher le propriétaire** — la direction commerciale — et consigner
+   la décision, sa date et son auteur dans le registre du plan de partage
+   (`plan-registre.json`, indicateur « prix par marché »).
+
+**Ce que cette section interdit :** publier un prix sur une vitrine avant que
+l'étape 4 soit faite. Un prix affiché est un engagement ; le plancher n'est
+qu'une contrainte interne.
+
+**Propriétaire de la décision :** direction commerciale. **Échéance :** avant la
+première vente hors Maghreb (§5, ci-dessus). Tant que la décision n'est pas
+consignée, le marché se vend **au prix d'origine**, jamais en dessous du
+plancher calculé.
+
 ## 6. Risques par marché
 
 | Risque | Marché | Mitigation |

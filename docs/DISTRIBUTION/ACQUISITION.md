@@ -174,6 +174,64 @@ Chaque lien sortant porte :
 **Interdit :** un lien sans `utm_source`. Un lien avec le `source` d'une autre
 marque. Un `utm_campaign` réutilisé d'une campagne précédente.
 
+## 4.1 La matrice marque × canal × marché
+
+C'est la table qu'un opérateur exécute sans réfléchir : **quelle marque, sur quel
+canal, dans quel marché, avec quel `utm_source`**. Les `utm_source` ne sont pas
+recopiés à la main — ils sont **dérivés de `brand-line.ts`**
+(`BRAND_LINE_ATTRIBUTION[*].source`) et vérifiés par
+`dev-hub/tools/check-distribution-brands.py` : un `utm_source` de cette table qui
+ne correspond à aucune marque du code fait échouer la garde.
+
+### Les canaux, par code court
+
+| Code | Canal | Section |
+|---|---|---|
+| `LI` | LinkedIn | §2.1 |
+| `YT` | YouTube | §2.1 |
+| `TT` | TikTok / Reels | §2.1 |
+| `X` | X | §2.1 |
+| `SEO` | SEO et vitrine | §2.2 |
+| `ANN` | Annuaires et plateformes | §2.3 |
+| `COM` | Communautés | §2.4 |
+| `PAR` | Partenaires et revendeurs | §2.5 |
+| `DAF` | Outbound DAF (à chaud) | §3.1 |
+
+### La matrice
+
+`●` = canal principal de la marque · `○` = canal secondaire · vide = non utilisé.
+
+| Marque | `utm_source` | Marchés (ordre de vente §4.3) | LI | YT | TT | X | SEO | ANN | COM | PAR | DAF |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Leopardo Découvrir (tout-en-un) | `leopardo-decouvrir` | DZ → MA/TN → FR/BE → SN/CI → TR → Golfe | ○ | ● | ● | ○ | ● | ● | ○ | ○ | |
+| Leopardo Restaurants | `leopardo-restaurants` | DZ, MA, TN, FR/BE | ● | ● | ● | ○ | ● | ● | ● | ○ | ○ |
+| Leopardo Marché | `leopardo-marche` | DZ, MA, TN, SN/CI | ○ | ● | ● | | ● | ● | ● | ○ | |
+| Leopardo Séjours | `leopardo-sejours` | MA, TN, FR/BE, TR | ● | ● | ● | ○ | ● | ● | ○ | ● | |
+| Leopardo Entreprises | `leopardo-entreprises` | DZ, MA, TN, FR/BE, Golfe | ● | ○ | | ○ | ● | ○ | | ● | ● |
+| Leopardo Billets | `leopardo-billets` | DZ, MA, TN, FR/BE, TR | ○ | ● | ● | | ● | ● | ○ | ● | |
+| Leopardo Pharmacies | `leopardo-pharmacies` | DZ, MA, TN, SN/CI | ● | ○ | | | ● | ● | ● | ○ | ○ |
+| Leopardo Mobilité | `leopardo-mobilite` | DZ, MA, TN, SN/CI | ○ | ● | ● | | ● | ● | ● | ○ | |
+| Leopardo Emploi | `leopardo-emploi` | DZ, MA, TN, FR/BE, SN/CI | ● | ○ | ● | | ● | ● | ● | ○ | |
+
+**Comment lire une ligne :** « Leopardo Restaurants, au Maghreb, se prospecte sur
+LinkedIn et dans les communautés de restaurateurs, avec
+`utm_source=leopardo-restaurants` ». Rien à décider.
+
+### La règle d'exclusivité de source
+
+1. **Un lien porte le `utm_source` de la marque qui le publie**, jamais celui
+   d'une autre. Un post Leopardo Marché qui pointe vers la vitrine Restaurants
+   porte `leopardo-marche` : c'est le canal qui a produit le clic qui compte.
+2. **Deux marques ne partagent jamais un `utm_source`** — l'invariant est déjà
+   vérifié dans le code (`assertBrandLine`), et la garde le re-vérifie sur ce
+   document.
+3. **Un marché absent de la colonne « Marchés » d'une marque n'est pas
+   prospecté par cette marque.** Ouvrir un marché pour une marque est une
+   décision explicite : on ajoute le marché à la ligne, on ne « teste » pas en
+   silence.
+4. **La marque tout-en-un ne remplace aucune marque spécialisée** : elle sert
+   d'étalon de mesure (§0), pas de canal de repli.
+
 ## 5. KPI par canal
 
 | Canal | KPI principal | KPI secondaire | Seuil d'alerte |
