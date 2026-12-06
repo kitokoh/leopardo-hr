@@ -88,7 +88,7 @@ class SalonOnboardingController extends Controller
             ]);
 
             if ($role === SalonProfile::ROLE_STAFF) {
-                $invite?->update(['accepted_at' => now()]);
+                $invite->update(['accepted_at' => now()]);
 
                 // Rattache la fiche coiffeur existante (même nom) ou en crée une.
                 $member = SalonStaffMember::query()

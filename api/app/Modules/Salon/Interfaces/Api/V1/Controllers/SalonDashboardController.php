@@ -172,6 +172,7 @@ class SalonDashboardController extends Controller
         $actor = $request->user();
         $this->assertTeamMember($actor);
 
+        /** @var array{service_id: int|string, staff_id: int|string, start_at: string, client_name: string, client_phone?: string|null, client_email?: string|null, client_user_id?: int|null, notes?: string|null} $validated */
         $validated = $request->validated();
 
         $appointment = $this->bookAppointment->execute(

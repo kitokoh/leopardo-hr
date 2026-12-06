@@ -189,6 +189,7 @@ class SalonClientController extends Controller
             ], 422);
         }
 
+        /** @var array{start_at: string, staff_id?: int|null} $validated */
         $validated = $request->validated();
 
         $updated = $this->rescheduleAppointment->execute($model, $validated, (string) $salon->timezone);
@@ -214,7 +215,13 @@ class SalonClientController extends Controller
         /** @var SalonStaffMember $staff */
         $staff = SalonStaffMember::query()->forCompany($salon->company_id)->findOrFail((int) $model->staff_id);
 
-        $date = Carbon::createFromFormat('Y-m-d', (string) $validated['date'], $salon->timezone)->startOfDay();
+        $date = Carbon::createFromFormat('Y-m-d', (string) $validated['date'], $salon->timezone);
+
+        if ($date === null) {
+            abort(422, 'Date invalide.');
+        }
+
+        $date = $date->startOfDay();
 
         $slots = $this->availability->slotsFor((string) $salon->company_id, $service, $staff, $date);
 
@@ -246,8 +253,8 @@ class SalonClientController extends Controller
 
         return response()->json([
             'data' => [
-                'full_name' => $profile?->full_name ?? trim($actor->first_name.' '.$actor->last_name),
-                'phone' => $profile?->phone ?? $actor->phone,
+                'full_name' => $profile->full_name ?? trim($actor->first_name.' '.$actor->last_name),
+                'phone' => $profile->phone ?? $actor->phone,
                 'email' => $actor->email,
             ],
         ]);

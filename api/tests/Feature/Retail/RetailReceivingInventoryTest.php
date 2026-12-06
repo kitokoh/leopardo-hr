@@ -113,8 +113,9 @@ class RetailReceivingInventoryTest extends TestCase
     /**
      * @param  array<int, array<string, mixed>>  $items
      * @param  array<string, mixed>  $overrides
+     * @return \Illuminate\Testing\TestResponse<\Illuminate\Http\JsonResponse>
      */
-    private function receive(array $items, array $overrides = [])
+    private function receive(array $items, array $overrides = []): \Illuminate\Testing\TestResponse
     {
         Sanctum::actingAs($this->principalA);
 

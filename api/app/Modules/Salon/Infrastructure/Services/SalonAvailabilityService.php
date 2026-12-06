@@ -62,7 +62,7 @@ final class SalonAvailabilityService
         $close = $dayStart->copy()->addMinutes((int) $hour->close_min);
 
         // Rendez-vous actifs du coiffeur ce jour-là.
-        $busy = SalonAppointment::query()
+        $busy = array_values(SalonAppointment::query()
             ->where('company_id', $companyId)
             ->where('staff_id', $staff->id)
             ->whereNotIn('status', SalonAppointment::NON_BLOCKING_STATUSES)
@@ -73,10 +73,10 @@ final class SalonAvailabilityService
                 $appointment->start_at->getTimestamp(),
                 $appointment->end_at->getTimestamp(),
             ])
-            ->all();
+            ->all());
 
         // Congés : salon entier (staff_id null) ou ce coiffeur.
-        $timeOff = SalonTimeOff::query()
+        $timeOff = array_values(SalonTimeOff::query()
             ->where('company_id', $companyId)
             ->where(function ($query) use ($staff): void {
                 $query->whereNull('staff_id')->orWhere('staff_id', $staff->id);
@@ -88,7 +88,7 @@ final class SalonAvailabilityService
                 $off->start_at->getTimestamp(),
                 $off->end_at->getTimestamp(),
             ])
-            ->all();
+            ->all());
 
         $now = Carbon::now();
         $slots = [];
@@ -144,7 +144,7 @@ final class SalonAvailabilityService
 
         usort($merged, static fn (array $a, array $b): int => strcmp($a['start_at'], $b['start_at']));
 
-        return array_values($merged);
+        return $merged;
     }
 
     /**

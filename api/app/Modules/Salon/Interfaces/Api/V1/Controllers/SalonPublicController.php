@@ -121,7 +121,13 @@ class SalonPublicController extends Controller
             abort(404);
         }
 
-        $date = Carbon::createFromFormat('Y-m-d', (string) $validated['date'], $salon->timezone)->startOfDay();
+        $date = Carbon::createFromFormat('Y-m-d', (string) $validated['date'], $salon->timezone);
+
+        if ($date === null) {
+            abort(422, 'Date invalide.');
+        }
+
+        $date = $date->startOfDay();
 
         if (isset($validated['staff_id'])) {
             /** @var SalonStaffMember|null $staff */
@@ -164,6 +170,7 @@ class SalonPublicController extends Controller
     {
         $salon = $this->resolveSalon($slug);
 
+        /** @var array{service_id: int|string, staff_id: int|string, start_at: string, client_name: string, client_phone?: string|null, client_email?: string|null, client_user_id?: int|null, notes?: string|null} $validated */
         $validated = $request->validated();
 
         $appointment = $this->bookAppointment->execute(
