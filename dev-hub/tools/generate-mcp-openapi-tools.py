@@ -87,6 +87,13 @@ ALLOWED_TAGS = {
     # Issue #9751 — verticales Travel et Restaurant.
     "Travel",
     "Restaurant",
+    # Issue #10405 — verticales FuelStation et Retail. Même critère que #9751 :
+    # deux verticales métier réelles (station-service, commerce de détail) qui
+    # portent des cas d'usage concrets pour un client MCP externe. Les autres
+    # verticales (HealthManager, Pharmacy, Farm…) restent hors périmètre tant
+    # qu'aucun consommateur externe ne les demande.
+    "FuelStation",
+    "Retail",
 }
 
 # Dernier segment d'un chemin qui dénote une ACTION métier (et non du CRUD).

@@ -31,6 +31,7 @@ use App\Modules\FarmOs\Interfaces\Api\V1\Requests\StoreFarmHealthEventRequest;
 use App\Modules\FarmOs\Interfaces\Api\V1\Requests\StoreFarmLivestockBatchRequest;
 use App\Modules\FarmOs\Interfaces\Api\V1\Requests\StoreFarmProductionRequest;
 use App\Modules\FarmOs\Interfaces\Api\V1\Requests\StoreFarmReproductionEventRequest;
+use App\Shared\Support\Pagination;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -66,7 +67,7 @@ final class FarmLivestockController
             ->when($request->filled('species'), fn ($query) => $query->where('species', $request->string('species')->toString()))
             ->when($request->filled('status'), fn ($query) => $query->where('status', $request->string('status')->toString()))
             ->orderBy('name')
-            ->paginate((int) $request->integer('per_page', 25));
+            ->paginate(Pagination::perPage($request));
 
         return response()->json([
             'data' => $batches->getCollection()->map(fn (FarmLivestockBatch $batch): array => $this->batchPayload($batch))->all(),
@@ -163,7 +164,7 @@ final class FarmLivestockController
             ->when($request->filled('status'), fn ($query) => $query->where('status', $request->string('status')->toString()))
             ->when($request->filled('batch_id'), fn ($query) => $query->where('farm_livestock_batch_id', $request->integer('batch_id')))
             ->orderBy('tag_number')
-            ->paginate((int) $request->integer('per_page', 25));
+            ->paginate(Pagination::perPage($request));
 
         return response()->json([
             'data' => $animals->getCollection()->map(fn (FarmAnimal $animal): array => $this->animalPayload($animal))->all(),

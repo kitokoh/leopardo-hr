@@ -9204,5 +9204,278 @@ trait CreatesMvpSchema
                 $table->index(['company_id', 'resource_id', 'status'], 'library_purchases_access_idx');
             });
         }
+
+        $this->createSalonAndRetailTables();
+    }
+
+    /**
+     * Salon (#10238) + Retail supply chain (#10161) + allergènes Restaurant
+     * (#10217) — tables tenant récentes absentes de la fixture, ce qui faisait
+     * échouer la garde de parité MVP (#5443) et les tests qui les utilisent.
+     * Miroir fidèle des migrations correspondantes (colonnes, index, uniques).
+     */
+    private function createSalonAndRetailTables(): void
+    {
+        // --- Salon (#10238) -------------------------------------------------
+        if (! Schema::hasTable($this->moduleTable('salon_profiles'))) {
+            Schema::create($this->moduleTable('salon_profiles'), function (Blueprint $table): void {
+                $table->id();
+                $table->uuid('company_id');
+                $table->unsignedBigInteger('user_id');
+                $table->string('user_type', 16)->default('user');
+                $table->string('role', 16)->default('client');
+                $table->string('full_name', 160);
+                $table->string('phone', 40)->nullable();
+                $table->text('notes')->nullable();
+                $table->timestamps();
+
+                $table->unique(['id', 'company_id'], 'salon_profiles_id_company_unique');
+                $table->unique(['company_id', 'user_type', 'user_id'], 'salon_profiles_company_user_unique');
+                $table->index(['company_id', 'role'], 'salon_profiles_company_role_idx');
+            });
+        }
+
+        if (! Schema::hasTable($this->moduleTable('salon_services'))) {
+            Schema::create($this->moduleTable('salon_services'), function (Blueprint $table): void {
+                $table->id();
+                $table->uuid('company_id');
+                $table->string('name', 120);
+                $table->text('description')->nullable();
+                $table->unsignedSmallInteger('duration_min')->default(30);
+                $table->unsignedInteger('price_cents')->default(0);
+                $table->boolean('active')->default(true);
+                $table->unsignedSmallInteger('sort_order')->default(0);
+                $table->timestamps();
+
+                $table->unique(['id', 'company_id'], 'salon_services_id_company_unique');
+                $table->index(['company_id', 'active', 'sort_order'], 'salon_services_company_active_idx');
+            });
+        }
+
+        if (! Schema::hasTable($this->moduleTable('salon_staff_members'))) {
+            Schema::create($this->moduleTable('salon_staff_members'), function (Blueprint $table): void {
+                $table->id();
+                $table->uuid('company_id');
+                $table->unsignedBigInteger('user_id')->nullable();
+                $table->string('name', 160);
+                $table->string('title', 80)->nullable();
+                $table->text('bio')->nullable();
+                $table->string('color', 16)->default('#B87333');
+                $table->boolean('active')->default(true);
+                $table->timestamps();
+
+                $table->unique(['id', 'company_id'], 'salon_staff_members_id_company_unique');
+                $table->index(['company_id', 'active'], 'salon_staff_members_company_active_idx');
+            });
+        }
+
+        if (! Schema::hasTable($this->moduleTable('salon_staff_invites'))) {
+            Schema::create($this->moduleTable('salon_staff_invites'), function (Blueprint $table): void {
+                $table->id();
+                $table->uuid('company_id');
+                $table->string('email', 160);
+                $table->string('name', 160);
+                $table->string('role', 16)->default('staff');
+                $table->timestampTz('accepted_at')->nullable();
+                $table->timestamps();
+
+                $table->unique(['id', 'company_id'], 'salon_staff_invites_id_company_unique');
+                $table->unique(['company_id', 'email'], 'salon_staff_invites_company_email_unique');
+            });
+        }
+
+        if (! Schema::hasTable($this->moduleTable('salon_hours'))) {
+            Schema::create($this->moduleTable('salon_hours'), function (Blueprint $table): void {
+                $table->id();
+                $table->uuid('company_id');
+                $table->unsignedTinyInteger('weekday');
+                $table->unsignedSmallInteger('open_min')->default(540);
+                $table->unsignedSmallInteger('close_min')->default(1140);
+                $table->boolean('closed')->default(false);
+                $table->timestamps();
+
+                $table->unique(['id', 'company_id'], 'salon_hours_id_company_unique');
+                $table->unique(['company_id', 'weekday'], 'salon_hours_company_weekday_unique');
+            });
+        }
+
+        if (! Schema::hasTable($this->moduleTable('salon_time_off'))) {
+            Schema::create($this->moduleTable('salon_time_off'), function (Blueprint $table): void {
+                $table->id();
+                $table->uuid('company_id');
+                $table->unsignedBigInteger('staff_id')->nullable();
+                $table->timestampTz('start_at');
+                $table->timestampTz('end_at');
+                $table->string('reason', 160)->nullable();
+                $table->timestamps();
+
+                $table->unique(['id', 'company_id'], 'salon_time_off_id_company_unique');
+                $table->index(['company_id', 'start_at', 'end_at'], 'salon_time_off_company_window_idx');
+            });
+        }
+
+        // --- Retail supply chain (#10161) -----------------------------------
+        if (! Schema::hasTable($this->moduleTable('retail_suppliers'))) {
+            Schema::create($this->moduleTable('retail_suppliers'), function (Blueprint $table): void {
+                $table->id();
+                $table->uuid('company_id')->index();
+                $table->string('name', 160);
+                $table->string('contact_name', 120)->nullable();
+                $table->string('contact_phone', 40)->nullable();
+                $table->string('email', 160)->nullable();
+                $table->string('address', 255)->nullable();
+                $table->string('tax_id', 60)->nullable();
+                $table->string('payment_terms', 120)->nullable();
+                $table->string('status', 20)->default('active');
+                $table->text('note')->nullable();
+                $table->timestamps();
+
+                $table->index(['company_id', 'name'], 'retail_suppliers_company_name_idx');
+                $table->index(['company_id', 'status'], 'retail_suppliers_company_status_idx');
+            });
+        }
+
+        if (! Schema::hasTable($this->moduleTable('retail_units'))) {
+            Schema::create($this->moduleTable('retail_units'), function (Blueprint $table): void {
+                $table->id();
+                $table->uuid('company_id')->index();
+                $table->string('code', 20);
+                $table->string('label', 60);
+                $table->decimal('conversion_factor', 12, 3)->default(1);
+                $table->boolean('is_base')->default(false);
+                $table->string('status', 20)->default('active');
+                $table->timestamps();
+
+                $table->unique(['company_id', 'code'], 'retail_units_company_code_unique');
+            });
+        }
+
+        if (! Schema::hasTable($this->moduleTable('retail_purchase_orders'))) {
+            Schema::create($this->moduleTable('retail_purchase_orders'), function (Blueprint $table): void {
+                $table->id();
+                $table->uuid('company_id')->index();
+                $table->unsignedBigInteger('location_id');
+                $table->unsignedBigInteger('supplier_id');
+                $table->string('reference', 40);
+                $table->string('status', 30)->default('draft');
+                $table->timestamp('expected_at')->nullable();
+                $table->timestamp('received_at')->nullable();
+                $table->unsignedBigInteger('total_minor')->nullable();
+                $table->char('currency', 3)->default('XOF');
+                $table->text('note')->nullable();
+                $table->unsignedBigInteger('created_by')->nullable();
+                $table->timestamps();
+
+                $table->unique(['company_id', 'reference'], 'retail_purchase_orders_company_reference_unique');
+                $table->index(['company_id', 'supplier_id'], 'retail_purchase_orders_company_supplier_idx');
+                $table->index(['company_id', 'location_id', 'status'], 'retail_purchase_orders_company_location_status_idx');
+            });
+        }
+
+        if (! Schema::hasTable($this->moduleTable('retail_purchase_order_items'))) {
+            Schema::create($this->moduleTable('retail_purchase_order_items'), function (Blueprint $table): void {
+                $table->id();
+                $table->uuid('company_id')->index();
+                $table->unsignedBigInteger('purchase_order_id');
+                $table->unsignedBigInteger('product_id');
+                $table->decimal('quantity', 12, 3);
+                $table->decimal('received_quantity', 12, 3)->default(0);
+                $table->unsignedBigInteger('unit_price_minor');
+                $table->unsignedBigInteger('line_total_minor');
+                $table->timestamps();
+
+                $table->index(['company_id', 'purchase_order_id'], 'retail_purchase_order_items_company_order_idx');
+                $table->unique(['company_id', 'purchase_order_id', 'product_id'], 'retail_purchase_order_items_company_order_product_unique');
+            });
+        }
+
+        if (! Schema::hasTable($this->moduleTable('retail_receivings'))) {
+            Schema::create($this->moduleTable('retail_receivings'), function (Blueprint $table): void {
+                $table->id();
+                $table->uuid('company_id')->index();
+                $table->unsignedBigInteger('location_id');
+                $table->unsignedBigInteger('purchase_order_id')->nullable();
+                $table->unsignedBigInteger('supplier_id')->nullable();
+                $table->string('reference', 40);
+                $table->string('document_ref', 80)->nullable();
+                $table->timestamp('received_at')->useCurrent();
+                $table->text('note')->nullable();
+                $table->unsignedBigInteger('received_by')->nullable();
+                $table->timestamps();
+
+                $table->unique(['company_id', 'reference'], 'retail_receivings_company_reference_unique');
+                $table->index(['company_id', 'purchase_order_id'], 'retail_receivings_company_order_idx');
+            });
+        }
+
+        if (! Schema::hasTable($this->moduleTable('retail_receiving_items'))) {
+            Schema::create($this->moduleTable('retail_receiving_items'), function (Blueprint $table): void {
+                $table->id();
+                $table->uuid('company_id')->index();
+                $table->unsignedBigInteger('receiving_id');
+                $table->unsignedBigInteger('product_id');
+                $table->decimal('quantity', 12, 3);
+                $table->unsignedBigInteger('unit_cost_minor')->nullable();
+                $table->unsignedBigInteger('movement_id')->nullable();
+                $table->timestamps();
+
+                $table->index(['company_id', 'receiving_id'], 'retail_receiving_items_company_receiving_idx');
+            });
+        }
+
+        if (! Schema::hasTable($this->moduleTable('retail_inventory_counts'))) {
+            Schema::create($this->moduleTable('retail_inventory_counts'), function (Blueprint $table): void {
+                $table->id();
+                $table->uuid('company_id')->index();
+                $table->unsignedBigInteger('location_id');
+                $table->timestamp('counted_at')->useCurrent();
+                $table->string('status', 20)->default('draft');
+                $table->unsignedBigInteger('counted_by_user_id')->nullable();
+                $table->unsignedBigInteger('approved_by')->nullable();
+                $table->timestamp('approved_at')->nullable();
+                $table->text('note')->nullable();
+                $table->timestamps();
+
+                $table->index(['company_id', 'location_id', 'status'], 'retail_inventory_counts_company_location_status_idx');
+            });
+        }
+
+        if (! Schema::hasTable($this->moduleTable('retail_inventory_count_items'))) {
+            Schema::create($this->moduleTable('retail_inventory_count_items'), function (Blueprint $table): void {
+                $table->id();
+                $table->uuid('company_id')->index();
+                $table->unsignedBigInteger('count_id');
+                $table->unsignedBigInteger('product_id');
+                $table->decimal('expected_qty', 12, 3)->nullable();
+                $table->decimal('counted_qty', 12, 3)->nullable();
+                $table->decimal('variance_qty', 12, 3)->nullable();
+                $table->string('reason_code', 30)->nullable();
+                $table->timestamps();
+
+                $table->index(['company_id', 'count_id'], 'retail_inventory_count_items_company_count_idx');
+                $table->unique(['company_id', 'count_id', 'product_id'], 'retail_inventory_count_items_company_count_product_unique');
+            });
+        }
+
+        // --- Restaurant allergènes (#10217) ---------------------------------
+        if (! Schema::hasTable($this->moduleTable('restaurant_product_allergens'))) {
+            Schema::create($this->moduleTable('restaurant_product_allergens'), function (Blueprint $table): void {
+                $table->id();
+                $table->uuid('company_id')->index();
+                $table->unsignedBigInteger('product_id');
+                $table->string('allergen_code', 40);
+                $table->string('presence', 20)->default('contains');
+                $table->timestamps();
+
+                $table->unique(
+                    ['company_id', 'product_id', 'allergen_code'],
+                    'restaurant_product_allergens_company_product_code_unique',
+                );
+                $table->index(
+                    ['company_id', 'product_id'],
+                    'restaurant_product_allergens_company_product_idx',
+                );
+            });
+        }
     }
 }
