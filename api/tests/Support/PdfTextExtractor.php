@@ -157,7 +157,6 @@ final class PdfTextExtractor
         // U+3000) et des doubles espaces (runs de texte scindes par dompdf).
         $text = (string) preg_replace('/[\x{00A0}\x{2000}-\x{200A}\x{202F}\x{3000}]/u', ' ', $text);
         $text = preg_replace('/\s{2,}/', ' ', $text);
-
         return (string) $text;
     }
 
@@ -294,6 +293,16 @@ final class PdfTextExtractor
         $decoded = preg_replace('/\\\\([()\\\\])/', '$1', (string) $decoded);
 
         if (str_contains((string) $decoded, "\0") === false) {
+            // Issue #10281 : dompdf écrit les caractères non-ASCII d'un run
+            // simple-police en WinAnsi/Latin-1 (ex. « ° » = 0xB0), pas en
+            // UTF-8. Sans conversion, le preg_replace /u de normalisation
+            // renvoie NULL sur tout le flux (« Malformed UTF-8 characters »)
+            // et le texte extrait devient vide. On convertit donc run par run
+            // (jamais le flux entier, qui peut mêler UTF-16 et WinAnsi).
+            if (! mb_check_encoding((string) $decoded, 'UTF-8')) {
+                return mb_convert_encoding((string) $decoded, 'UTF-8', 'Windows-1252');
+            }
+
             return (string) $decoded;
         }
 

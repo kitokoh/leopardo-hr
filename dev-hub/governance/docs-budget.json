@@ -3,7 +3,7 @@
     "title": "Budget documentaire (#9981)",
     "description": "Gelé sur la mesure du 2026-11-27 : 1 922 fichiers .md pour ~452 000 lignes de PHP (1 doc / 235 lignes de code). Le budget ne peut que descendre. Un document ajouté doit remplacer ou archiver un document existant.",
     "guard": "dev-hub/tools/check-docs-inventory.py",
-    "measured_on": "2026-11-27",
+    "measured_on": "2026-12-05",
     "measured": {
       "total_markdown": 1922,
       "verified": 276,
