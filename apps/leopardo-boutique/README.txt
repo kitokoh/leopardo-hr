@@ -101,7 +101,7 @@ ARCHITECTURE
       styles.css    Design system sombre, responsive
       app.js        SPA (routage par hash, vues, formulaires) — sans étape de build
     test/
-      api.test.js   30 tests (node --test)
+      api.test.js   33 tests (node --test)
     data/           Base SQLite générée (non versionnée)
 
 Choix techniques
@@ -113,7 +113,9 @@ Choix techniques
     client), stock décrémenté dans la même transaction.
   - Sécurité : mots de passe hachés (bcrypt), session JWT en cookie httpOnly +
     SameSite=Lax, contrôle d'accès par rôle côté serveur, en-têtes
-    X-Content-Type-Options / X-Frame-Options / Referrer-Policy.
+    X-Content-Type-Options / X-Frame-Options / Referrer-Policy, limitation de
+    débit sur la connexion (10 échecs / 15 min par e-mail + IP), changement de
+    mot de passe exigeant l'ancien.
 
 
 API
@@ -125,6 +127,7 @@ Toutes les routes sont préfixées par /api et renvoient du JSON.
   POST   /auth/register                  Création d'un compte client
   POST   /auth/logout                    Déconnexion
   GET    /auth/me                        Utilisateur courant
+  POST   /auth/password                  Changer son mot de passe (ancien exigé)
 
   GET    /public/shop                    Vitrine : boutique, catégories, produits publiés
   GET    /public/products/:id            Fiche produit publiée
@@ -162,9 +165,10 @@ TESTS
 
   npm test
 
-30 vérifications : démarrage, authentification, isolation des rôles, isolation
+33 vérifications : démarrage, authentification, isolation des rôles, isolation
 entre boutiques, calcul des totaux, frais de port, promotions, stock, cycle de
-statut, espace client, vitrine publique.
+statut, espace client, vitrine publique, limitation de débit, changement de
+mot de passe, rattachement de commande aux tickets.
 
 
 LICENCE

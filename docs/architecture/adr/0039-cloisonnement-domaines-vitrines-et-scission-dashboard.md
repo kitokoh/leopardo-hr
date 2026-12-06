@@ -2,7 +2,14 @@
 
 ## Statut
 
-**Proposee** — 2026-12-02 (socle de cloisonnement par hôte appliqué ; extraction physique différée)
+**Acceptee** — 2026-12-02 (socle de cloisonnement par hôte appliqué)
+
+**Etape 1 LIVREE** — 2026-12-05 (#10311) : `(dashboard)/*` est extrait dans
+`front/dashboard`, servi sur `app.leopardo-rh.com`, avec son propre
+`package.json`, son propre build et sa propre origine. `front/web` ne contient
+plus `(dashboard)` ; ses anciens chemins y répondent par une redirection 307
+vers l'application dédiée. L'étape 2 (extraction de `modules/vitrine`) reste
+optionnelle et non planifiée.
 
 **Complète** : ADR-0034 (`public-surfaces` norme du front grand public) et ADR-0035 (règle de couche et identités mobiles).
 
@@ -43,7 +50,7 @@ Chaque vitrine porte désormais dans `SurfaceIdentity` + `surfaces-copy.ts` :
 ### 3. Trajectoire de scission physique en 3 apps web (moyen terme)
 
 À mesure que le trafic et les équipes par verticale grandissent, la séparation physique recommandée sur le modèle Flutter (`leopardo_surface` + coquilles dédiées) suit 2 étapes :
-1. **Étape 1 (Prioritaire — Frontière de confiance)** : extraire `(dashboard)/*` dans une application dédiée (`front/dashboard` sur `app.leopardo-rh.com`), afin que l'espace entreprise authentifié (données RH/paie/santé, cookies Sanctum) ne partage plus jamais le même build, ni le même `package.json`, ni la même origine qu'une surface publique ou marketing.
+1. **Étape 1 (Prioritaire — Frontière de confiance) — ✅ FAITE (#10311)** : `(dashboard)/*` est extrait dans une application dédiée (`front/dashboard` sur `app.leopardo-rh.com`), afin que l'espace entreprise authentifié (données RH/paie/santé, cookies Sanctum) ne partage plus jamais le même build, ni le même `package.json`, ni la même origine qu'une surface publique ou marketing. La nouvelle app a sa propre CI (`dashboard-ci.yml`) et son propre `vercel.json` ; `front/web` redirige les anciens chemins protégés vers elle.
 2. **Étape 2 (Optionnelle par volume)** : extraire `modules/vitrine` (`/business`) et, si une verticale grand public (ex. `retail` ou `travel`) nécessite un cycle de release ou des dépendances propres, l'extraire en micro-app Next.js consommant un module partagé `@leopardo/public-surfaces`.
 
 ---

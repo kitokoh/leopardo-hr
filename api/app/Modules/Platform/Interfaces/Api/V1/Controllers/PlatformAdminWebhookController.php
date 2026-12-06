@@ -12,6 +12,7 @@ use App\Modules\Billing\Domain\Models\WebhookDelivery;
 use App\Modules\Billing\Domain\Models\WebhookEndpoint;
 use App\Modules\Platform\Interfaces\Api\V1\Requests\StorePlatformWebhookRequest;
 use App\Modules\Platform\Interfaces\Api\V1\Requests\UpdatePlatformWebhookRequest;
+use App\Shared\Support\Pagination;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -125,7 +126,7 @@ class PlatformAdminWebhookController extends Controller
             $webhookEndpoint->deliveries()
                 ->deadLettered()
                 ->orderByDesc('delivered_at')
-                ->paginate((int) $request->integer('per_page', 20))
+                ->paginate(Pagination::perPage($request, 20))
         );
     }
 

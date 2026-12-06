@@ -191,8 +191,9 @@ class SalonPublicController extends Controller
     private function resolveSalon(string $slug): Salon
     {
         /** @var Salon|null $salon */
+        // #7960 : resolution par slug public, hors contexte tenant.
         $salon = Salon::query()
-            ->withoutGlobalScope('company')
+            ->crossTenantForSystemTask('salon public : resolution du salon par slug public (#10240)')
             ->where('slug', $slug)
             ->first();
 

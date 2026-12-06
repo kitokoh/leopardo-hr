@@ -57,8 +57,10 @@ class SalonClientController extends Controller
             ->where('user_id', $actor->id)
             ->get();
 
+        // #7960 : le client grand public n'a pas de contexte tenant ; les
+        // salons sont ceux de SES profils, donc explicitement bornes.
         $salons = Salon::query()
-            ->withoutGlobalScope('company')
+            ->crossTenantForSystemTask('salon client : salons des profils du client (#10241)')
             ->whereIn('company_id', $profiles->pluck('company_id')->all())
             ->get()
             ->keyBy('company_id');
@@ -292,7 +294,11 @@ class SalonClientController extends Controller
     private function resolveSalon(string $slug): Salon
     {
         /** @var Salon|null $salon */
-        $salon = Salon::query()->withoutGlobalScope('company')->where('slug', $slug)->first();
+        // #7960 : resolution par slug public, hors contexte tenant.
+        $salon = Salon::query()
+            ->crossTenantForSystemTask('salon client : resolution du salon par slug public (#10241)')
+            ->where('slug', $slug)
+            ->first();
 
         if ($salon === null) {
             abort(404);
