@@ -4,7 +4,7 @@
 > par `dev-hub/tools/generate-architecture-status.py` (issue #9801) : ne pas les éditer à la main,
 > la CI échoue si le fichier diverge du disque. Les sections 2 et 4 restent rédigées.
 >
-> Dernière régénération : voir `git log -- docs/ARCHITECTURE_STATUS.md` — 44 modules mesurés, 1562 fichiers de test.
+> Dernière régénération : voir `git log -- docs/ARCHITECTURE_STATUS.md` — 44 modules mesurés, 1568 fichiers de test.
 
 <!-- BEGIN GENERATED ARCHITECTURE STATUS S1 -->
 
@@ -50,7 +50,7 @@
 | **Restaurant** | ✅ | — | — | — | — | — | — | ✅ | ✅ |
 | **RestaurantManager** | ✅ | ✅ | ✅ | ✅ | — | ✅ | ✅ | ✅ | ⚠️ |
 | **Retail** | ✅ | ✅ | ✅ | ✅ | — | ✅ | ✅ | ✅ | ✅ |
-| **Salon** | ✅ | — | ✅ | — | — | ✅ | ✅ | ✅ | ✅ |
+| **Salon** | ✅ | — | ✅ | ✅ | — | ✅ | ✅ | ✅ | ✅ |
 | **SearchIntelligence** | ✅ | ✅ | ✅ | ✅ | — | ✅ | ✅ | ✅ | ✅ |
 | **Showcase** | ✅ | — | — | ✅ | — | ✅ | ✅ | ✅ | ✅ |
 | **Trade** | ✅ | — | ✅ | ✅ | — | ✅ | ✅ | ✅ | ✅ |
@@ -103,9 +103,9 @@
 | Indicateur | Valeur |
 |---|---|
 | Modules DDD actifs | **44** |
-| Fichiers de test sur disque | 1562 |
+| Fichiers de test sur disque | 1568 |
 | Modules sans dossier de tests dedie | 5 (`Absence`, `FarmOs`, `HospitalityManager`, `RestaurantManager`, `TravelAgency`) |
-| Modules sans couche `Application` | 5 (`Absence`, `Connectors`, `Geo`, `Restaurant`, `Salon`) |
+| Modules sans couche `Application` | 4 (`Absence`, `Connectors`, `Geo`, `Restaurant`) |
 
 > L'historique par phase (Phase 1→4, chantier clos 2026-07) est conserve ci-dessous a titre d'archive. Il ne decrit **pas** l'etat courant : le lire comme tel etait la source des trois comptages contradictoires releves par l'audit du 2026-11-22.
 

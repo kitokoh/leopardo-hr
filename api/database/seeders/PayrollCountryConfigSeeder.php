@@ -9,10 +9,15 @@ use App\Modules\Payroll\Infrastructure\Services\CountryRules\CanadaPayrollRules;
 use App\Modules\Payroll\Infrastructure\Services\CountryRules\CedeaoPayrollRules;
 use App\Modules\Payroll\Infrastructure\Services\CountryRules\CemacPayrollRules;
 use App\Modules\Payroll\Infrastructure\Services\CountryRules\FrancePayrollRules;
+use App\Modules\Payroll\Infrastructure\Services\CountryRules\GhanaPayrollRules;
+use App\Modules\Payroll\Infrastructure\Services\CountryRules\KenyaPayrollRules;
 use App\Modules\Payroll\Infrastructure\Services\CountryRules\MoroccoPayrollRules;
+use App\Modules\Payroll\Infrastructure\Services\CountryRules\NigeriaPayrollRules;
+use App\Modules\Payroll\Infrastructure\Services\CountryRules\SaudiArabiaPayrollRules;
 use App\Modules\Payroll\Infrastructure\Services\CountryRules\SenegalPayrollRules;
 use App\Modules\Payroll\Infrastructure\Services\CountryRules\TunisiaPayrollRules;
 use App\Modules\Payroll\Infrastructure\Services\CountryRules\TurkeyPayrollRules;
+use App\Modules\Payroll\Infrastructure\Services\CountryRules\UnitedArabEmiratesPayrollRules;
 use App\Modules\Payroll\Infrastructure\Services\CountryRules\UnitedKingdomPayrollRules;
 use App\Modules\Payroll\Infrastructure\Services\CountryRules\UnitedStatesPayrollRules;
 use Illuminate\Database\Seeder;
@@ -66,6 +71,12 @@ class PayrollCountryConfigSeeder extends Seeder
             new UnitedKingdomPayrollRules,
             new UnitedStatesPayrollRules,
             new CanadaPayrollRules,
+            // Expansion internationale (#10296) — Golfe puis Afrique anglophone.
+            new UnitedArabEmiratesPayrollRules,
+            new SaudiArabiaPayrollRules,
+            new NigeriaPayrollRules,
+            new KenyaPayrollRules,
+            new GhanaPayrollRules,
         ];
 
         foreach ($rules as $countryRules) {

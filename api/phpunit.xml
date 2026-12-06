@@ -1028,6 +1028,7 @@
             <file>tests/Feature/Payroll/EstimationApiTest.php</file>
             <file>tests/Feature/Payroll/ExpertValidationRegistryTest.php</file>
             <file>tests/Feature/Payroll/FamilyPartsRicfTest.php</file>
+            <file>tests/Feature/Payroll/Golden/GoldenAePayrollTest.php</file>
             <file>tests/Feature/Payroll/Golden/GoldenBfPayrollTest.php</file>
             <file>tests/Feature/Payroll/Golden/GoldenCaPayrollTest.php</file>
             <file>tests/Feature/Payroll/Golden/GoldenCaProvincialPayrollTest.php</file>
@@ -1056,8 +1057,12 @@
             <file>tests/Feature/Payroll/Golden/GoldenGaPayrollTest.php</file>
             <file>tests/Feature/Payroll/Golden/GoldenGbPayrollTest.php</file>
             <file>tests/Feature/Payroll/Golden/GoldenGenericEngineTest.php</file>
+            <file>tests/Feature/Payroll/Golden/GoldenGhPayrollTest.php</file>
+            <file>tests/Feature/Payroll/Golden/GoldenKePayrollTest.php</file>
             <file>tests/Feature/Payroll/Golden/GoldenMaPayrollTest.php</file>
             <file>tests/Feature/Payroll/Golden/GoldenMlPayrollTest.php</file>
+            <file>tests/Feature/Payroll/Golden/GoldenNgPayrollTest.php</file>
+            <file>tests/Feature/Payroll/Golden/GoldenSaPayrollTest.php</file>
             <file>tests/Feature/Payroll/Golden/GoldenSnEdgeCasesTest.php</file>
             <file>tests/Feature/Payroll/Golden/GoldenSnPayrollTest.php</file>
             <file>tests/Feature/Payroll/Golden/GoldenSnPayrollValidationTest.php</file>
@@ -1603,7 +1608,7 @@
           et detruit le marqueur `__mvp_fixture_ready`.
 
           FeatureMvpFixture : 243 fichiers.
-          FeatureRest       : 1137 fichiers.
+          FeatureRest       : 1142 fichiers.
         -->
         <testsuite name="FeatureMvpFixture">
             <file>tests/Feature/AI/AIActionProposalHttpTest.php</file>
@@ -2479,6 +2484,7 @@
             <file>tests/Feature/Payroll/EstimationApiTest.php</file>
             <file>tests/Feature/Payroll/ExpertValidationRegistryTest.php</file>
             <file>tests/Feature/Payroll/FamilyPartsRicfTest.php</file>
+            <file>tests/Feature/Payroll/Golden/GoldenAePayrollTest.php</file>
             <file>tests/Feature/Payroll/Golden/GoldenBfPayrollTest.php</file>
             <file>tests/Feature/Payroll/Golden/GoldenCaPayrollTest.php</file>
             <file>tests/Feature/Payroll/Golden/GoldenCaProvincialPayrollTest.php</file>
@@ -2507,8 +2513,12 @@
             <file>tests/Feature/Payroll/Golden/GoldenGaPayrollTest.php</file>
             <file>tests/Feature/Payroll/Golden/GoldenGbPayrollTest.php</file>
             <file>tests/Feature/Payroll/Golden/GoldenGenericEngineTest.php</file>
+            <file>tests/Feature/Payroll/Golden/GoldenGhPayrollTest.php</file>
+            <file>tests/Feature/Payroll/Golden/GoldenKePayrollTest.php</file>
             <file>tests/Feature/Payroll/Golden/GoldenMaPayrollTest.php</file>
             <file>tests/Feature/Payroll/Golden/GoldenMlPayrollTest.php</file>
+            <file>tests/Feature/Payroll/Golden/GoldenNgPayrollTest.php</file>
+            <file>tests/Feature/Payroll/Golden/GoldenSaPayrollTest.php</file>
             <file>tests/Feature/Payroll/Golden/GoldenSnEdgeCasesTest.php</file>
             <file>tests/Feature/Payroll/Golden/GoldenSnPayrollTest.php</file>
             <file>tests/Feature/Payroll/Golden/GoldenSnPayrollValidationTest.php</file>

@@ -30,3 +30,4 @@ onboarding                      flat      parcours d'inscription (12 fichiers), 
 marketing                       flat      pages marketing (10 fichiers), pas de domain/
 assistant                       flat      assistant conversationnel (9 fichiers), pas de domain/
 salon                           flat      espace salon + client (coiffure), composants et hooks, pas de domain/ (#10243)
+ui                              flat      primitives UI pures partagees public/prive (StatusBadge), aucun domain/ ni etat (#10273)
