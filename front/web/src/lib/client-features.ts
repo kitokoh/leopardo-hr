@@ -39,6 +39,8 @@ import {
   Gift,
   Globe2,
   BookOpen,
+  // BC-37 FARM OS (#10256) — icone de la verticale agricole.
+  Sprout,
 } from 'lucide-react';
 import type { StoredAuthUser } from '@/lib/i18n';
 export type ClientModuleKey =
@@ -94,7 +96,11 @@ export type ClientModuleKey =
   // BC-42 PRODUCTION (#10051/#10058) — verticale fabrication sur commande.
   // Meme cle que le mobile (`verticals/types.ts`) : la parite des cles est
   // verifiee par la garde de parite front.
-  | 'production';
+  | 'production'
+  // BC-37 FARM OS (#10256) — verticale agricole / elevage. Le backend
+  // (`/api/v1/farm/*`, gate `module.farm_os`) etait livre sans AUCUNE surface
+  // web : un eleveur qui activait la solution n'avait aucune porte d'entree.
+  | 'farm';
 export type FeatureState = 'available' | 'trial' | 'locked';
 
 /**
@@ -103,7 +109,7 @@ export type FeatureState = 'available' | 'trial' | 'locked';
  * (#7225 — audit 2026-09-10 : le menu listait « Restaurant » à une agence de
  * voyage car les modules métier étaient rangés dans les groupes transverses.)
  */
-export type BusinessVertical = 'restaurant' | 'travel' | 'education' | 'fuel' | 'health' | 'commerce' | 'mobility' | 'trade' | 'hospitality' | 'production';
+export type BusinessVertical = 'restaurant' | 'travel' | 'education' | 'fuel' | 'health' | 'commerce' | 'mobility' | 'trade' | 'hospitality' | 'production' | 'agriculture';
 
 /**
  * Portée d'un module :
@@ -656,6 +662,25 @@ export const CLIENT_MODULES: ClientModule[] = [
     scope: 'business',
     vertical: 'trade',
   },
+  // BC-37 FARM OS (#10256) — verticale agricole : exploitation, parcelles,
+  // travaux, elevage, intrants, materiel, recoltes, finance et catalogue
+  // d'outils. Le backend Farm OS etait complet (43 modeles, ~60 routes) mais
+  // n'avait AUCUNE entree de navigation : ce hub ouvre la premiere porte.
+  // Feature flag tenant `farm_os` pose par SolutionActivator ; gate serveur
+  // `module.farm_os` fail-closed sur /api/v1/farm/*.
+  {
+    key: 'farm',
+    href: '/farm',
+    label: 'Exploitation agricole',
+    group: 'general',
+    icon: Sprout,
+    capabilityKeys: ['farm_os', 'can_view_farm'],
+    featureKeys: ['farm_os'],
+    allowedRoles: ['super_admin', 'admin', 'manager'],
+    upgradeLabel: 'Exploitation agricole (elevage, parcelles, travaux, recoltes)',
+    scope: 'business',
+    vertical: 'agriculture',
+  },
   // BC-32 HOSPITALITY (HOSP-007/#7949) — hub de la verticale hôtels,
   // résidences & gestion locative. Le backend HospitalityManager était
   // complet (HOSP-001 à HOSP-006) mais AUCUN écran ne l'exposait : un
@@ -898,6 +923,13 @@ const MODULE_ROUTE_ALIASES: Record<string, ClientModuleKey> = {
   '/fuel/incidents': 'fuel',
   '/fuel/alerts': 'fuel',
   '/fuel/reports': 'fuel',
+  // BC-37 FARM OS (#10256) — sous-routes de l'espace exploitation. Sans ces
+  // entrees, `getModuleAccessForPath` retombait sur le prefixe `/farm` : le
+  // gate fonctionnait, mais la carte de navigation ne rattachait pas ces pages
+  // au module `farm`.
+  '/farm/livestock': 'farm',
+  '/farm/operations': 'farm',
+  '/farm/team': 'farm',
   '/edu-manager/campuses': 'edu_manager',
   '/edu-manager/academic-years': 'edu_manager',
   '/edu-manager/subjects': 'edu_manager',
@@ -998,6 +1030,9 @@ const MANAGER_MODULE_ROLES: Partial<Record<ClientModuleKey, 'any' | string[]>> =
   travel: 'any',
   travel_portal: 'any',
   fuel: 'any',
+  // BC-37 FARM OS (#10256) — miroir de `api.manager` du module Farm OS : le
+  // responsable d'exploitation (principal ou manager) accede a son espace.
+  farm: 'any',
   fleet: 'any',
   billing: ['principal'],
   integrations: ['principal'],

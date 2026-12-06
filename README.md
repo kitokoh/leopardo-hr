@@ -331,12 +331,27 @@ Install Git, Docker Compose, PHP 8.4, Composer, Node.js and Flutter if you inten
 git clone https://github.com/kitokoh/leopardo-hr.git
 cd leopardo-hr
 
-docker compose up -d
+# 1. Environment file — required: the migration fails without APP_KEY
+cp api/.env.example api/.env
 
-cd api
-composer install
-php artisan leopardo:migrate --seed
+# 2. Services (PostGIS image, Redis, API)
+docker compose up -d --build postgres redis api
+
+# 3. Dependencies + application key
+docker compose exec api composer install --no-interaction --prefer-dist
+docker compose exec api php artisan key:generate --force
+
+# 4. Restart the API — `php artisan serve` does not re-read .env (#1591)
+docker compose restart api
+
+# 5. Migrations (public + shared_tenants schemas) and demo seed
+docker compose exec api php artisan leopardo:migrate --seed --demo
 ```
+
+Then check `http://localhost:8000/api/v1/health` — it must answer `{"status":"ok"}`.
+
+> The same sequence is available as `make install`. The canonical, CI-tested
+> version of these steps lives in [docs/QUICKSTART.md](docs/QUICKSTART.md).
 
 Then follow the [development guide](DEVELOPMENT.md) for environment variables, frontend commands, mobile setup, tests and troubleshooting.
 
@@ -344,7 +359,7 @@ Then follow the [development guide](DEVELOPMENT.md) for environment variables, f
 
 ### Standalone B2B workspace app
 
-[`apps/leopardo-suite`](apps/leopardo-suite/README.md) is a self-contained web application for a B2B company manager, their staff and their clients (dashboard, clients, projects, tasks, invoicing, expenses, time, leave, support, documents). It runs on Node.js alone — no PHP, no Docker, no native build:
+[`apps/leopardo-suite`](apps/leopardo-suite/README.txt) is a self-contained web application for a B2B company manager, their staff and their clients (dashboard, clients, projects, tasks, invoicing, expenses, time, leave, support, documents). It runs on Node.js alone — no PHP, no Docker, no native build:
 
 ```bash
 cd apps/leopardo-suite

@@ -47,6 +47,9 @@ const PROTECTED_PREFIXES = [
   // BC-33 PHARMACY (#9621) — visibilité publique de lofficine (zone dashboard).
   '/pharmacy',
   '/fuel',
+  // BC-37 FARM OS (#10256) — espace exploitation agricole (zone dashboard) :
+  // cheptel, parcelles, finance du tenant. Jamais pré-caché.
+  '/farm',
   // #8447 — « Mon Logiciel » (hub des apps du tenant, zone dashboard).
   '/mon-logiciel',
   // ATS — pipeline recruteur (zone dashboard) : dossiers de candidature et CV
@@ -78,6 +81,9 @@ const PROTECTED_PREFIXES = [
   // BC-40 LIBRARY (#9224) — back-office bibliothèque du tenant : jamais
   // pré-caché (données tenant, contenu éditorial en cours).
   '/library-admin',
+  // SALON-001 (#10244) — espace salon (zone dashboard) : agenda, clients,
+  // notes internes. Jamais pré-caché.
+  '/salon',
 ];
 
 function isProtectedPath(url) {

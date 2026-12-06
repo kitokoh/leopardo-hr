@@ -98,6 +98,18 @@ afterAll(async () => {
   });
 });
 
+/** Parcourt toutes les pages de `tools/list` (issue #10354). */
+async function listAllTools(): Promise<Array<{ name: string; inputSchema: { type: string; properties?: unknown }; description: string }>> {
+  const all: Array<{ name: string; inputSchema: { type: string; properties?: unknown }; description: string }> = [];
+  let cursor: string | undefined;
+  do {
+    const page = await client.listTools(cursor === undefined ? {} : { cursor });
+    all.push(...(page.tools as typeof all));
+    cursor = page.nextCursor;
+  } while (cursor !== undefined);
+  return all;
+}
+
 describe("transport stdio — intégration avec un vrai client MCP (#9752)", () => {
   it("négocie le handshake initialize", () => {
     const info = client.getServerVersion();
@@ -107,8 +119,8 @@ describe("transport stdio — intégration avec un vrai client MCP (#9752)", () 
     expect(typeof info!.version).toBe("string");
   });
 
-  it("liste les outils des deux sources (A3 + générés)", async () => {
-    const { tools } = await client.listTools();
+  it("liste les outils des deux sources (A3 + générés), via pagination (#10354)", async () => {
+    const tools = await listAllTools();
 
     const a3Names = loadManifest().tools.map((tool) => tool.name);
     for (const name of a3Names) {
@@ -121,7 +133,7 @@ describe("transport stdio — intégration avec un vrai client MCP (#9752)", () 
     // Régression #9752 : `payroll_current_status` déclarait
     // `"properties": []` (tableau au lieu d'objet). Un client MCP strict
     // rejette alors l'INTÉGRALITÉ de `tools/list` — pas seulement cet outil.
-    const { tools } = await client.listTools();
+    const tools = await listAllTools();
 
     for (const tool of tools) {
       expect(tool.inputSchema.type, `${tool.name} : inputSchema.type`).toBe("object");
@@ -136,7 +148,7 @@ describe("transport stdio — intégration avec un vrai client MCP (#9752)", () 
   });
 
   it("préserve le contrat A3 (schéma et description)", async () => {
-    const { tools } = await client.listTools();
+    const tools = await listAllTools();
     const teamOverview = tools.find((tool) => tool.name === "team_overview");
 
     expect(teamOverview).toBeDefined();
@@ -176,7 +188,7 @@ describe("transport stdio — intégration avec un vrai client MCP (#9752)", () 
     expect(requests[0]!.authorization).toBe("Bearer tok-integration");
   });
 
-  it("refuse un outil write sans toucher à l'API", async () => {
+  it("propose un outil A3 write au lieu de l'exécuter (#10351)", async () => {
     requests = [];
 
     const result = await client.callTool({
@@ -184,10 +196,13 @@ describe("transport stdio — intégration avec un vrai client MCP (#9752)", () 
       arguments: { absence_id: 1, decision: "approve" },
     });
 
-    expect(result.isError).toBe(true);
-    const text = (result.content as Array<{ type: string; text: string }>)[0]!.text;
-    expect(text).toContain("PendingAction");
-    expect(requests).toHaveLength(0);
+    // Jamais d'erreur : l'outil a un handler de confirmation, il est PROPOSÉ.
+    expect(result.isError).toBeFalsy();
+    expect(requests).toHaveLength(1);
+    expect(requests[0]!.method).toBe("POST");
+    expect(requests[0]!.path).toContain("/api/v1/ai/actions/propose");
+    // L'endpoint métier n'est jamais atteint.
+    expect(requests[0]!.path).not.toContain("/absences/1/approve");
   });
 
   it("refuse un outil inconnu (fail-closed)", async () => {
@@ -201,5 +216,12 @@ describe("transport stdio — intégration avec un vrai client MCP (#9752)", () 
       const { tools } = await client.listTools();
       expect(tools.length).toBeGreaterThan(0);
     }
+  });
+
+  it("pagine tools/list sans doublon ni oubli (#10354)", async () => {
+    const tools = await listAllTools();
+    const names = tools.map((tool) => tool.name);
+    expect(new Set(names).size).toBe(names.length);
+    expect(names.length).toBe(loadAllTools().length);
   });
 });

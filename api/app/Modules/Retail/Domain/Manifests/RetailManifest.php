@@ -45,16 +45,30 @@ final class RetailManifest implements SolutionManifest
         return 'Commerce de détail et point de vente : catalogue produits, gestion des stocks, caisse enregistreuse (POS), commandes en ligne et paiements multicanaux.';
     }
 
-    /** @return list<string> */
+    /**
+     * Modules requis par la verticale Retail.
+     *
+     * **#10164 — `rh` n'est plus obligatoire.** Il l'etait pour la caisse :
+     * un vendeur est un employe, et le POS s'appuie sur les employes du
+     * tenant. Mais un responsable qui veut « juste un outil de stock » se
+     * retrouvait avec la gestion du personnel imposee — le point de friction
+     * le plus concret releve a l'audit. Le stock ne depend d'aucune donnee RH :
+     * il ne reste donc que les dependances reellement techniques.
+     *
+     * `rh` passe en optionnel : les tenants qui l'ont le gardent, ceux qui
+     * n'en veulent pas peuvent activer `retail.stock` seul.
+     *
+     * @return list<string>
+     */
     public function requiredModules(): array
     {
-        return ['rh', 'documents', 'notifications'];
+        return ['documents', 'notifications'];
     }
 
     /** @return list<string> */
     public function optionalModules(): array
     {
-        return ['accounting', 'crm', 'delivery', 'marketing', 'payroll'];
+        return ['rh', 'accounting', 'crm', 'delivery', 'marketing', 'payroll'];
     }
 
     /** @return list<string> */

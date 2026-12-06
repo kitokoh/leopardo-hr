@@ -10,19 +10,55 @@
 
 import { apiFetch } from '@/lib/api-client';
 
-export type Paginated<T> = { data: T[]; meta?: { total?: number; last_page?: number } };
+export type PaginationMeta = {
+  current_page: number;
+  last_page: number;
+  total: number;
+  per_page?: number;
+};
+
+export type Paginated<T> = { data: T[]; meta?: PaginationMeta };
+
+/** Méta de pagination vide — jamais `undefined` dans un composant. */
+export const EMPTY_PAGINATION: PaginationMeta = { current_page: 1, last_page: 1, total: 0 };
 
 /** Lit une collection paginée ; renvoie `[]` si l'endpoint échoue. */
 export async function readCollection<T>(path: string): Promise<T[]> {
+  const page = await readCollectionPage<T>(path);
+  return page.data;
+}
+
+/**
+ * Lit une collection paginée **avec son bloc `meta`**.
+ *
+ * FUEL-MGR-08 (#10254) — l'API renvoie `{ data, meta: { current_page,
+ * last_page, total } }` et les listes de travail jetaient ce `meta` : au-delà
+ * de `per_page` lignes, les plus anciennes disparaissaient de l'écran sans que
+ * rien ne le signale. On expose donc la page complète.
+ *
+ * Un échec renvoie une page vide (`data: []`, `meta` vide) : l'appelant affiche
+ * un état vide honnête, jamais un chiffre inventé.
+ */
+export async function readCollectionPage<T>(path: string): Promise<Paginated<T>> {
   try {
     const res = await apiFetch(path);
     if (!res.ok) {
-      return [];
+      return { data: [], meta: { ...EMPTY_PAGINATION } };
     }
-    const payload = (await res.json()) as { data?: T[] };
-    return Array.isArray(payload.data) ? payload.data : [];
+    const payload = (await res.json()) as { data?: T[]; meta?: Partial<PaginationMeta> };
+    const data = Array.isArray(payload.data) ? payload.data : [];
+    const meta = payload.meta ?? {};
+    return {
+      data,
+      meta: {
+        current_page: Number(meta.current_page ?? 1) || 1,
+        last_page: Math.max(1, Number(meta.last_page ?? 1) || 1),
+        total: Number(meta.total ?? data.length) || 0,
+        per_page: meta.per_page === undefined ? undefined : Number(meta.per_page),
+      },
+    };
   } catch {
-    return [];
+    return { data: [], meta: { ...EMPTY_PAGINATION } };
   }
 }
 

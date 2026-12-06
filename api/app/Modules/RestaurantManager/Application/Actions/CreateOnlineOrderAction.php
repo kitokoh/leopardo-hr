@@ -10,6 +10,7 @@ use App\Modules\RestaurantManager\Domain\Enums\OrderSource;
 use App\Modules\RestaurantManager\Domain\Enums\OrderStatus;
 use App\Modules\RestaurantManager\Domain\Enums\RestaurantRecordStatus;
 use App\Modules\RestaurantManager\Domain\Models\RestaurantBranch;
+use App\Modules\RestaurantManager\Domain\Models\RestaurantDeliveryZone;
 use App\Modules\RestaurantManager\Domain\Models\RestaurantOrder;
 use App\Modules\RestaurantManager\Domain\Models\RestaurantOrderItem;
 use App\Modules\RestaurantManager\Domain\Models\RestaurantProduct;
@@ -55,6 +56,7 @@ final class CreateOnlineOrderAction
      *     note_redacted?: string|null,
      *     delivery_address?: string|null,
      *     delivery_instructions?: string|null,
+     *     delivery_zone_id?: int|null,
      *     idempotency_key?: string|null
      * }  $data
      */
@@ -100,6 +102,7 @@ final class CreateOnlineOrderAction
      *     note_redacted?: string|null,
      *     delivery_address?: string|null,
      *     delivery_instructions?: string|null,
+     *     delivery_zone_id?: int|null,
      *     idempotency_key?: string|null
      * }  $data
      */
@@ -112,9 +115,14 @@ final class CreateOnlineOrderAction
 
         $orderType = $data['order_type'] ?? 'takeaway';
 
+        // #10219 — la zone de livraison est résolue AVANT la transaction : une
+        // zone d'une autre branche ou inactive doit être refusée en 422, jamais
+        // silencieusement ignorée (le total serait alors faux).
+        $zone = $this->resolveDeliveryZone($companyId, $branch, $orderType, $data);
+
         $secret = $this->trackingSecrets->generate();
 
-        $order = $this->db->transaction(function () use ($companyId, $branch, $orderType, $data, $secret): RestaurantOrder {
+        $order = $this->db->transaction(function () use ($companyId, $branch, $orderType, $data, $secret, $zone): RestaurantOrder {
             /** @var RestaurantOrder $order */
             $order = RestaurantOrder::query()->create([
                 'company_id' => $companyId,
@@ -122,7 +130,7 @@ final class CreateOnlineOrderAction
                 'pos_session_id' => null,
                 'order_type' => $orderType,
                 'table_id' => null,
-                'zone_id' => null,
+                'zone_id' => $zone?->id,
                 'covers' => null,
                 'customer_contact_id' => null,
                 'status' => OrderStatus::DRAFT->value,
@@ -131,6 +139,7 @@ final class CreateOnlineOrderAction
                 'note_redacted' => $data['note_redacted'] ?? null,
                 'delivery_address' => $data['delivery_address'] ?? null,
                 'delivery_instructions' => $data['delivery_instructions'] ?? null,
+                'delivery_fee_minor' => $zone?->fee_minor ?? 0,
                 'idempotency_key' => $data['idempotency_key'] ?? null,
                 'version' => 1,
             ]);
@@ -187,6 +196,15 @@ final class CreateOnlineOrderAction
 
             $order->load('items');
             $totals = $this->calculator->calculate($order);
+            // #10219 — le minimum de commande de la zone se vérifie sur le
+            // sous-total SERVEUR (jamais sur un montant client), une fois les
+            // lignes posées.
+            if ($zone instanceof RestaurantDeliveryZone
+                && $zone->min_order_minor !== null
+                && $totals['subtotal_minor'] < (int) $zone->min_order_minor) {
+                abort(422, __('restaurant.public_shop.delivery_minimum_not_reached'));
+            }
+
             // Même workflow que le pipeline RESTO-805 routé
             // (RestaurantPublicOrderService::createOrder) : une commande en
             // ligne soumise par le client passe en `open` (payable / visible
@@ -194,6 +212,7 @@ final class CreateOnlineOrderAction
             $order->forceFill([
                 'subtotal_minor' => $totals['subtotal_minor'],
                 'tax_minor' => $totals['tax_minor'],
+                'delivery_fee_minor' => $totals['delivery_fee_minor'],
                 'discount_minor' => $totals['discount_minor'],
                 'total_minor' => $totals['total_minor'],
                 'status' => OrderStatus::OPEN->value,
@@ -215,6 +234,43 @@ final class CreateOnlineOrderAction
         $order->trackingSecretPlain = $secret['plain'];
 
         return $order;
+    }
+
+    /**
+     * #10219 — Zone de livraison de la commande publique.
+     *
+     * - hors livraison : aucune zone, aucun frais (une commande à emporter ne
+     *   doit jamais porter de frais de livraison) ;
+     * - livraison : la zone est OBLIGATOIRE et doit appartenir à la branche et
+     *   être active — sinon 422 explicite, jamais un total silencieusement faux.
+     */
+    private function resolveDeliveryZone(
+        string $companyId,
+        RestaurantBranch $branch,
+        string $orderType,
+        array $data,
+    ): ?RestaurantDeliveryZone {
+        if ($orderType !== 'delivery') {
+            return null;
+        }
+
+        $zoneId = $data['delivery_zone_id'] ?? null;
+
+        if ($zoneId === null) {
+            abort(422, __('restaurant.public_shop.delivery_zone_required'));
+        }
+
+        $zone = RestaurantDeliveryZone::query()
+            ->where('company_id', $companyId)
+            ->where('branch_id', $branch->id)
+            ->where('status', RestaurantRecordStatus::ACTIVE->value)
+            ->find($zoneId);
+
+        if (! $zone instanceof RestaurantDeliveryZone) {
+            abort(422, __('restaurant.public_shop.delivery_zone_invalid'));
+        }
+
+        return $zone;
     }
 
     /**

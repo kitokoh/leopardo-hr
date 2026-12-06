@@ -47,16 +47,57 @@ describe("executeTool", () => {
     vi.unstubAllGlobals();
   });
 
-  it("refuse d'exécuter un outil write sans confirmation (aucun appel API)", async () => {
-    const fetchMock = vi.fn();
+  it("propose un outil A3 write au lieu de l'exécuter (#10351)", async () => {
+    const fetchMock = vi.fn(
+      async () =>
+        new Response(JSON.stringify({ data: { status: "confirmation_required", pending_action_id: "p-1" } }), {
+          status: 201,
+        }),
+    );
     vi.stubGlobal("fetch", fetchMock);
 
     const manifest = loadManifest();
     const tool = manifest.tools.find((t) => t.name === "absence_decision")!;
     const result = await executeTool(tool, { absence_id: 1, decision: "approve" }, api);
 
+    expect(result.isError).toBeUndefined();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const [url, init] = fetchMock.mock.calls[0] as unknown as [URL, RequestInit];
+    expect(String(url)).toContain("/api/v1/ai/actions/propose");
+    expect(String(url)).not.toContain("/absences/1/approve");
+    expect(JSON.parse(String(init.body))).toEqual({
+      tool: "absence_decision",
+      arguments: { absence_id: 1, decision: "approve" },
+    });
+    vi.unstubAllGlobals();
+  });
+
+  it("renvoie structuredContent en plus du texte (#10353)", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response(JSON.stringify({ data: [{ id: 1 }] }), { status: 200 })),
+    );
+
+    const tool = loadManifest().tools.find((t) => t.name === "team_overview")!;
+    const result = await executeTool(tool, {}, api);
+
+    expect(result.structuredContent).toEqual({ data: [{ id: 1 }] });
+    vi.unstubAllGlobals();
+  });
+
+  it("préfixe les erreurs API d'un code stable (#10353)", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response(JSON.stringify({ error: "AI_TOOL_PERMISSION_DENIED" }), { status: 403 })),
+    );
+
+    const tool = loadManifest().tools.find((t) => t.name === "team_overview")!;
+    const result = await executeTool(tool, {}, api);
+
     expect(result.isError).toBe(true);
-    expect(fetchMock).not.toHaveBeenCalled();
+    const text = (result.content as Array<{ type: string; text: string }>)[0]!.text;
+    expect(text.startsWith("[API_ERROR]")).toBe(true);
+    expect(result.structuredContent).toMatchObject({ error: { code: "API_ERROR", status: 403 } });
     vi.unstubAllGlobals();
   });
 
@@ -65,5 +106,7 @@ describe("executeTool", () => {
     const tool = { ...manifest.tools[0]!, name: "outil_inconnu" };
     const result = await executeTool(tool, {}, api);
     expect(result.isError).toBe(true);
+    const text = (result.content as Array<{ type: string; text: string }>)[0]!.text;
+    expect(text.startsWith("[TOOL_NOT_MAPPED]")).toBe(true);
   });
 });

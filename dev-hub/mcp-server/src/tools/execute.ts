@@ -8,9 +8,10 @@ import { ApiError } from "../api-client.js";
  *
  * Règle de sensibilité (déclarée par le BC propriétaire, jamais décidée ici) :
  *   - `read`        → exécution directe (après RBAC côté Laravel) ;
- *   - `write|send`  → AUCUN effet de bord : le serveur MCP refuse d'exécuter
- *                     directement et renvoie la marche à suivre (confirmation
- *                     humaine via le flux PendingAction de Laravel).
+ *   - `write|send`  → AUCUN effet de bord : le serveur MCP ne l'exécute jamais
+ *                     directement. Il crée une PROPOSITION (`POST
+ *                     /api/v1/ai/actions/propose`) que seul un humain peut
+ *                     confirmer (flux PendingAction de Laravel).
  *
  * Le mapping outil → endpoint REST est EXPLICITE et testé : il ne devine rien.
  */
@@ -81,6 +82,23 @@ export const TOOL_ROUTES: Record<string, ToolRoute> = {
   },
 };
 
+/**
+ * Codes d'erreur stables (issue #10353).
+ *
+ * Un agent doit pouvoir BRANCHER sur un code plutôt que de re-parser un texte
+ * libre : `TOOL_UNKNOWN` = mauvais nom d'outil (corriger l'appel),
+ * `TOOL_NOT_CONFIRMABLE` = l'outil n'a pas de handler de confirmation (ne pas
+ * réessayer), `API_ERROR` = refus/erreur côté Laravel (lire `status`),
+ * `NETWORK_ERROR` = API injoignable (réessayer plus tard).
+ */
+export type ToolErrorCode =
+  | "TOOL_UNKNOWN"
+  | "TOOL_NOT_MAPPED"
+  | "TOOL_NOT_CONFIRMABLE"
+  | "MISSING_PATH_PARAM"
+  | "API_ERROR"
+  | "NETWORK_ERROR";
+
 export async function executeTool(
   tool: ToolDefinition,
   args: Record<string, unknown>,
@@ -92,6 +110,7 @@ export async function executeTool(
 
   if (route === undefined) {
     return errorResult(
+      "TOOL_NOT_MAPPED",
       `Outil '${tool.name}' déclaré (${tool.bc}) mais sans route REST mappée — exécution refusée (fail-closed).`,
     );
   }
@@ -105,9 +124,22 @@ export async function executeTool(
   }
 
   if (tool.sensitivity !== "read") {
+    // Outil du contrat A3 (route absente du manifeste, mapping dans
+    // TOOL_ROUTES) : le BC propriétaire a écrit ce mapping à la main ET
+    // déclaré l'outil dans `config('ai.write_tools')` — il a donc un handler de
+    // confirmation. On le PROPOSE au lieu de le refuser (issue #10351).
+    //
+    // Un outil GÉNÉRÉ `write` non marqué `action` n'a, lui, aucun handler de
+    // confirmation : le proposer créerait un pending fantôme. Il reste refusé
+    // (fail-closed).
+    if (tool.route === undefined) {
+      return proposeAction(tool, args, api);
+    }
+
     return errorResult(
-      `Outil '${tool.name}' de sensibilité '${tool.sensitivity}' : exécution directe interdite. ` +
-        `Confirmer l'action via le flux PendingAction de l'API (POST /api/v1/ai/actions/{id}/confirm).`,
+      "TOOL_NOT_CONFIRMABLE",
+      `Outil '${tool.name}' de sensibilité '${tool.sensitivity}' sans handler de confirmation : ` +
+        `exécution directe interdite et proposition impossible (fail-closed).`,
     );
   }
 
@@ -119,17 +151,25 @@ export async function executeTool(
       ...(route.body === undefined ? {} : { body: route.body(args) }),
     });
 
-    return { content: [{ type: "text", text: JSON.stringify(payload) }] };
+    return okResult(payload);
   } catch (error) {
     if (error instanceof ApiError) {
-      return errorResult(`Refus ou erreur API (${error.status}) : ${JSON.stringify(error.body)}`);
+      return errorResult(
+        "API_ERROR",
+        `Refus ou erreur API (${error.status}) : ${JSON.stringify(error.body)}`,
+        { status: error.status, body: error.body },
+      );
     }
-    return errorResult(`Erreur d'exécution : ${(error as Error).message}`);
+    if (isMissingPathParam(error)) {
+      return errorResult("MISSING_PATH_PARAM", (error as Error).message);
+    }
+    return errorResult("NETWORK_ERROR", `Erreur d'exécution : ${(error as Error).message}`);
   }
 }
 
 /**
- * Crée une proposition d'action sensible (issue #9753).
+ * Crée une proposition d'action sensible (issue #9753, étendue aux outils A3
+ * write/send par #10351).
  *
  * L'appel part vers `POST /api/v1/ai/actions/propose` — JAMAIS vers l'endpoint
  * métier de l'outil. Laravel y applique le RBAC, vérifie que l'outil a un
@@ -152,14 +192,16 @@ async function proposeAction(
       body: { tool: tool.name, arguments: args },
     });
 
-    return { content: [{ type: "text", text: JSON.stringify(payload) }] };
+    return okResult(payload);
   } catch (error) {
     if (error instanceof ApiError) {
       return errorResult(
+        "API_ERROR",
         `Proposition refusée par l'API (${error.status}) : ${JSON.stringify(error.body)}`,
+        { status: error.status, body: error.body },
       );
     }
-    return errorResult(`Erreur de proposition : ${(error as Error).message}`);
+    return errorResult("NETWORK_ERROR", `Erreur de proposition : ${(error as Error).message}`);
   }
 }
 
@@ -205,8 +247,43 @@ export function routeFromManifest(route: ToolRouteDefinition): ToolRoute {
   };
 }
 
-function errorResult(message: string): CallToolResult {
-  return { isError: true, content: [{ type: "text", text: message }] };
+/**
+ * Résultat de succès : le texte JSON (compatibilité) ET `structuredContent`
+ * (issue #10353) pour qu'un agent lise le résultat sans re-parser une chaîne.
+ *
+ * `structuredContent` doit être un objet : un tableau ou une valeur scalaire
+ * est enveloppé sous `data` (le SDK exige un `Record<string, unknown>`).
+ */
+function okResult(payload: unknown): CallToolResult {
+  const structured =
+    payload !== null && typeof payload === "object" && !Array.isArray(payload)
+      ? (payload as Record<string, unknown>)
+      : { data: payload };
+
+  return {
+    content: [{ type: "text", text: JSON.stringify(payload) }],
+    structuredContent: structured,
+  };
+}
+
+/**
+ * Résultat d'erreur : `isError: true`, un code stable en tête du texte et dans
+ * `structuredContent`, jamais de stack trace (issue #10353).
+ */
+function errorResult(
+  code: ToolErrorCode,
+  message: string,
+  details?: Record<string, unknown>,
+): CallToolResult {
+  return {
+    isError: true,
+    content: [{ type: "text", text: `[${code}] ${message}` }],
+    structuredContent: { error: { code, message, ...(details ?? {}) } },
+  };
+}
+
+function isMissingPathParam(error: unknown): boolean {
+  return error instanceof Error && error.message.startsWith("Paramètre de chemin manquant");
 }
 
 function asNumber(value: unknown): number | undefined {

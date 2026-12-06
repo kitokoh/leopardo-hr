@@ -1671,10 +1671,83 @@ def write_locale(out: Path, loc: str) -> int:
     return 6 + len(CATEGORIES) + len(SCRIPTS)
 
 
+def validate_scripts(scripts: list) -> list:
+    """Regles de segment (ADR-GTM-002). Retourne la liste des erreurs.
+
+    - `segment` obligatoire, valeur `entreprise` ou `self-serve` ;
+    - un script `entreprise` ne promet jamais l'essai 14 jours ;
+    - un script `entreprise` a un CTA commercial nommant le pilote de 12
+      semaines, sauf s'il declare `cta_kind` = `aucun` (bumper, film interne)
+      ou `ressource` (dossier de securite, liste des pays, etude de cas).
+    """
+    errors = []
+    for s in scripts:
+        sid = s.get("id", "?")
+        seg = s.get("segment")
+        if seg not in ("entreprise", "self-serve"):
+            errors.append(f"{sid}: segment absent ou invalide ({seg!r})")
+            continue
+        cta = (s.get("cta") or "").lower()
+        if seg == "entreprise":
+            if "essai" in cta or "14 j" in cta:
+                errors.append(f"{sid}: CTA d'essai sur un script entreprise")
+            kind = s.get("cta_kind", "pilote")
+            if kind not in ("pilote", "aucun", "ressource"):
+                errors.append(f"{sid}: cta_kind invalide ({kind!r})")
+            elif kind == "pilote" and "pilote" not in cta:
+                errors.append(f"{sid}: script entreprise sans CTA de pilote")
+    return errors
+
+
+def self_test() -> int:
+    """Autotest des regles de segment, sans dependance externe."""
+    cases = [
+        ({"id": "T1", "segment": "entreprise", "cta": "Demander le pilote de 12 semaines"},
+         []),
+        ({"id": "T2", "segment": "entreprise", "cta": "Commencer l'essai gratuit de 14 jours"},
+         ["T2: CTA d'essai sur un script entreprise",
+          "T2: script entreprise sans CTA de pilote"]),
+        ({"id": "T3", "segment": "self-serve", "cta": "Commencer l'essai gratuit de 14 jours"},
+         []),
+        ({"id": "T4", "cta": "Demander le pilote de 12 semaines"},
+         ["T4: segment absent ou invalide (None)"]),
+        ({"id": "T5", "segment": "entreprise", "cta": "Nous contacter"},
+         ["T5: script entreprise sans CTA de pilote"]),
+        ({"id": "T6", "segment": "entreprise", "cta": "Aucun bouton.", "cta_kind": "aucun"},
+         []),
+        ({"id": "T7", "segment": "entreprise", "cta": "Voir la liste des pays", "cta_kind": "ressource"},
+         []),
+        ({"id": "T8", "segment": "entreprise", "cta": "Nous contacter", "cta_kind": "n-importe-quoi"},
+         ["T8: cta_kind invalide ('n-importe-quoi')"]),
+    ]
+    ok = True
+    for script, expected in cases:
+        got = validate_scripts([script])
+        if got != expected:
+            ok = False
+            print(f"  [ECHEC] {script['id']}: attendu {expected}, obtenu {got}")
+        else:
+            print(f"  [OK   ] {script['id']}")
+    print("AUTOTEST OK" if ok else "AUTOTEST ECHEC")
+    return 0 if ok else 1
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=None, help="Dossier de sortie (defaut : dossier du script)")
+    ap.add_argument("--self-test", action="store_true", help="Autotest des regles de segment")
     args = ap.parse_args()
+
+    if args.self_test:
+        raise SystemExit(self_test())
+
+    errors = validate_scripts(SCRIPTS)
+    if errors:
+        print("REGLES DE SEGMENT (ADR-GTM-002) NON RESPECTEES :")
+        for e in errors:
+            print(f"  - {e}")
+        raise SystemExit(1)
+
     out = Path(args.out) if args.out else HERE
     out.mkdir(parents=True, exist_ok=True)
     (out / "assets").mkdir(exist_ok=True)

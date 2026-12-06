@@ -106,6 +106,112 @@ class RetailPosStockDataSource implements StockDataSource {
     return _list(response.data).map((raw) => StockAlert.fromJson(raw)).toList();
   }
 
+  /// Catalogue produit du tenant (source du selecteur de reception).
+  ///
+  /// On interroge `/retail/products` et non `/retail/stock/levels` : un
+  /// produit jamais entre dans cet emplacement n'a aucun niveau, et etait
+  /// donc absent du selecteur — impossible a receptionner pour la premiere
+  /// fois. Le catalogue, lui, le contient.
+  @override
+  Future<List<StockProduct>> products({String? query, int perPage = 100}) async {
+    final response = await dio.get<Map<String, dynamic>>(
+      '/retail/products',
+      queryParameters: {
+        if (query != null && query.trim().isNotEmpty) 'q': query.trim(),
+        'per_page': perPage,
+      },
+      options: Options(receiveTimeout: _readTimeout),
+    );
+
+    return _list(response.data)
+        .map((raw) => StockProduct.fromJson(raw))
+        .toList();
+  }
+
+  /// Resolution **exacte** par code-barres.
+  ///
+  /// Un 404 signifie « code inconnu » : c'est un resultat normal (l'ecran
+  /// propose alors de creer l'article), pas une erreur a remonter.
+  @override
+  Future<StockProduct?> productByBarcode(String barcode) async {
+    final code = barcode.trim();
+    if (code.isEmpty) {
+      return null;
+    }
+
+    try {
+      final response = await dio.get<Map<String, dynamic>>(
+        '/retail/products/by-barcode/${Uri.encodeComponent(code)}',
+        options: Options(receiveTimeout: _readTimeout),
+      );
+
+      final data = response.data?['data'];
+      if (data is Map) {
+        return StockProduct.fromJson(data.cast<String, dynamic>());
+      }
+
+      return null;
+    } on DioException catch (error) {
+      if (error.response?.statusCode == 404) {
+        return null;
+      }
+      rethrow;
+    }
+  }
+
+  /// Creation d'un produit a la volee depuis la feuille de reception.
+  ///
+  /// Le prix de vente est obligatoire cote serveur : on envoie 0, le
+  /// gestionnaire le renseignera dans la fiche. Le cout saisi a la reception
+  /// alimente directement le cout moyen pondere.
+  @override
+  Future<StockProduct?> createProduct({
+    required String name,
+    String? sku,
+    String? barcode,
+    int? costMinor,
+    String? unit,
+  }) async {
+    final trimmedName = name.trim();
+    if (trimmedName.isEmpty) {
+      return null;
+    }
+
+    final response = await dio.post<Map<String, dynamic>>(
+      '/retail/products',
+      data: {
+        'name': trimmedName,
+        'sku': (sku != null && sku.trim().isNotEmpty)
+            ? sku.trim()
+            : _generatedSku(trimmedName),
+        if (barcode != null && barcode.trim().isNotEmpty)
+          'barcode': barcode.trim(),
+        'price_minor': 0,
+        if (costMinor != null) 'cost_minor': costMinor,
+        if (unit != null && unit.trim().isNotEmpty) 'unit': unit.trim(),
+      },
+    );
+
+    final data = response.data?['data'];
+    if (data is Map) {
+      return StockProduct.fromJson(data.cast<String, dynamic>());
+    }
+
+    return null;
+  }
+
+  /// SKU de repli : le serveur exige un SKU unique par tenant.
+  static String _generatedSku(String name) {
+    final slug = name
+        .toLowerCase()
+        .replaceAll(RegExp(r'[^a-z0-9]+'), '-')
+        .replaceAll(RegExp(r'^-+|-+$'), '');
+    final prefix = slug.isEmpty ? 'article' : slug;
+    final stamp = DateTime.now().millisecondsSinceEpoch;
+
+    return '${prefix.substring(0, prefix.length > 24 ? 24 : prefix.length)}-$stamp';
+  }
+
   @override
   Future<StockMovement> recordMovement({
     required int locationId,

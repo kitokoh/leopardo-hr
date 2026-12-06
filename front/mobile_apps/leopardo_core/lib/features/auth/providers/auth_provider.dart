@@ -13,10 +13,16 @@ class AuthState {
   final bool isLoading;
   final Employee? employee;
   final String? error;
+
   /// Token de challenge 2FA (non null → l'utilisateur doit saisir son code TOTP).
   final String? mfaChallengeToken;
 
-  AuthState({this.isLoading = false, this.employee, this.error, this.mfaChallengeToken});
+  AuthState({
+    this.isLoading = false,
+    this.employee,
+    this.error,
+    this.mfaChallengeToken,
+  });
 
   AuthState copyWith({
     bool? isLoading,
@@ -30,7 +36,9 @@ class AuthState {
       isLoading: isLoading ?? this.isLoading,
       employee: employee ?? this.employee,
       error: clearError ? null : (error ?? this.error),
-      mfaChallengeToken: clearMfaChallenge ? null : (mfaChallengeToken ?? this.mfaChallengeToken),
+      mfaChallengeToken: clearMfaChallenge
+          ? null
+          : (mfaChallengeToken ?? this.mfaChallengeToken),
     );
   }
 }
@@ -59,7 +67,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
   Completer<void>? _startupCompleter;
 
   AuthNotifier(this._repository, this._pushNotifications, this._apiClient)
-      : super(AuthState(isLoading: true)) {
+    : super(AuthState(isLoading: true)) {
     Future.microtask(checkAuth);
   }
 
@@ -112,7 +120,11 @@ class AuthNotifier extends StateNotifier<AuthState> {
   }
 
   Future<bool> login(String email, String password) async {
-    state = state.copyWith(isLoading: true, clearError: true, clearMfaChallenge: true);
+    state = state.copyWith(
+      isLoading: true,
+      clearError: true,
+      clearMfaChallenge: true,
+    );
     try {
       final data = await _repository.login(email, password);
 

@@ -27,6 +27,8 @@ use LogicException;
  * @property int|null $stock_level_id
  * @property numeric-string $quantity_delta
  * @property int|null $unit_cost_minor Cout d'acquisition unitaire (minor units) - base du cout moyen pondere (#9269)
+ * @property int|null $supplier_id Fournisseur de l'entree `purchase` (#10161)
+ * @property string|null $document_ref Reference du bon de livraison fournisseur (#10161)
  * @property RetailStockReasonCode $reason_code
  * @property string|null $reference_type
  * @property int|null $reference_id
@@ -53,6 +55,8 @@ class RetailInventoryMovement extends Model
         'stock_level_id',
         'quantity_delta',
         'unit_cost_minor',
+        'supplier_id',
+        'document_ref',
         'reason_code',
         'reference_type',
         'reference_id',
@@ -69,6 +73,7 @@ class RetailInventoryMovement extends Model
         return [
             'quantity_delta' => 'decimal:3',
             'unit_cost_minor' => 'integer',
+            'supplier_id' => 'integer',
             'reason_code' => RetailStockReasonCode::class,
         ];
     }

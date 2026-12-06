@@ -55,48 +55,69 @@ class GlassTile extends StatelessWidget {
 
     final radius = BorderRadius.circular(AppRadius.lg);
 
-    final content = Padding(
-      padding: AppSpacing.card,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Container(
-            padding: const EdgeInsets.all(AppSpacing.sm),
-            decoration: BoxDecoration(
-              color: defaultIconColor.withValues(alpha: 0.15),
-              borderRadius: BorderRadius.circular(AppRadius.md),
-            ),
-            child: Icon(icon, color: defaultIconColor, size: 24),
-          ),
-          const SizedBox(height: AppSpacing.md),
-          // `Flexible` : dans une grille à hauteur fixe, un texte agrandi
-          // (textScale 1.3) ne doit pas faire déborder la colonne — il se
-          // replie sur ses `maxLines` au lieu de pousser 26 px hors de la
-          // tuile (#10280).
-          Flexible(
-            child: Text(
-              title,
-              style: AppTypography.title.copyWith(fontWeight: FontWeight.w600),
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-            ),
-          ),
-          if (subtitle != null) ...[
-            const SizedBox(height: AppSpacing.xs),
-            Flexible(
-              child: Text(
-                subtitle!,
-                style: AppTypography.bodySmall.copyWith(
-                  color: isDark ? Colors.white70 : Colors.black54,
+    // Une tuile peut recevoir une hauteur serrée : grille à ratio calculé,
+    // texte système agrandi, ou carte de module à largeur fixe. Plutôt que de
+    // déborder (bandes jaunes/noires en debug, contenu coupé en release), on
+    // réduit la densité : icône plus petite, sous-titre masqué, titre sur une
+    // ligne. Le contenu reste lisible et la cible tactile de 48 dp est tenue
+    // par le `ConstrainedBox` extérieur.
+    final content = LayoutBuilder(
+      builder: (context, constraints) {
+        final textScale = MediaQuery.textScalerOf(context).scale(1);
+        final bounded = constraints.maxHeight.isFinite;
+        // Seuil de densité proportionnel à l'échelle du texte : à 1.3x une
+        // tuile de 146 dp est déjà « serrée ».
+        final tight = bounded && constraints.maxHeight < 132 * textScale;
+        final iconSize = tight ? 20.0 : 24.0;
+        final iconPadding = tight ? AppSpacing.xs : AppSpacing.sm;
+        final showSubtitle = subtitle != null && !tight;
+
+        // `Flexible` n'est posé que sous une hauteur bornée : dans un parent
+        // non contraint (liste défilante), il lèverait une assertion.
+        Widget fit(Widget child) => bounded ? Flexible(child: child) : child;
+
+        return Padding(
+          padding: tight ? const EdgeInsets.all(AppSpacing.sm) : AppSpacing.card,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.center,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                padding: EdgeInsets.all(iconPadding),
+                decoration: BoxDecoration(
+                  color: defaultIconColor.withValues(alpha: 0.15),
+                  borderRadius: BorderRadius.circular(AppRadius.md),
                 ),
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
+                child: Icon(icon, color: defaultIconColor, size: iconSize),
               ),
-            ),
-          ],
-        ],
-      ),
+              SizedBox(height: tight ? AppSpacing.xs : AppSpacing.md),
+              fit(
+                Text(
+                  title,
+                  style:
+                      AppTypography.title.copyWith(fontWeight: FontWeight.w600),
+                  maxLines: tight ? 1 : 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+              if (showSubtitle) ...[
+                const SizedBox(height: AppSpacing.xs),
+                fit(
+                  Text(
+                    subtitle!,
+                    style: AppTypography.bodySmall.copyWith(
+                      color: isDark ? Colors.white70 : Colors.black54,
+                    ),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ],
+            ],
+          ),
+        );
+      },
     );
 
     // Le `Material` transparent porte l'encre du `InkWell` ; le `Ink` porte la
