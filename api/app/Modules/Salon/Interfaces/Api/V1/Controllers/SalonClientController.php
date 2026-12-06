@@ -58,7 +58,7 @@ class SalonClientController extends Controller
             ->get();
 
         $salons = Salon::query()
-            ->crossTenantForSystemTask('Vitrine client — salons des profils de l\'utilisateur, #7960')
+            ->crossTenantForSystemTask('Client storefront - salons of the user profiles, #7960')
             ->whereIn('company_id', $profiles->pluck('company_id')->all())
             ->get()
             ->keyBy('company_id');
@@ -214,7 +214,7 @@ class SalonClientController extends Controller
         $staff = SalonStaffMember::query()->forCompany($salon->company_id)->findOrFail((int) $model->staff_id);
 
         $date = Carbon::createFromFormat('Y-m-d', (string) $validated['date'], $salon->timezone);
-        if ($date === false) {
+        if ($date === null) {
             abort(422, 'Date invalide.');
         }
         $date = $date->startOfDay();
@@ -298,7 +298,7 @@ class SalonClientController extends Controller
     {
         /** @var Salon|null $salon */
         $salon = Salon::query()
-            ->crossTenantForSystemTask('Vitrine publique salon — résolution par slug, #7960')
+            ->crossTenantForSystemTask('Public salon storefront - resolve by slug, #7960')
             ->where('slug', $slug)
             ->first();
 

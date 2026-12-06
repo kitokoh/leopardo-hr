@@ -122,7 +122,7 @@ class SalonPublicController extends Controller
         }
 
         $date = Carbon::createFromFormat('Y-m-d', (string) $validated['date'], $salon->timezone);
-        if ($date === false) {
+        if ($date === null) {
             abort(422, 'Date invalide.');
         }
         $date = $date->startOfDay();
@@ -199,7 +199,7 @@ class SalonPublicController extends Controller
     {
         /** @var Salon|null $salon */
         $salon = Salon::query()
-            ->crossTenantForSystemTask('Vitrine publique salon — résolution par slug, #7960')
+            ->crossTenantForSystemTask('Public salon storefront - resolve by slug, #7960')
             ->where('slug', $slug)
             ->first();
 
