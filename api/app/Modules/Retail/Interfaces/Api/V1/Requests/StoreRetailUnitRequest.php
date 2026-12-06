@@ -27,7 +27,13 @@ class StoreRetailUnitRequest extends FormRequest
     public function rules(): array
     {
         $companyId = (string) $this->user()?->company_id;
-        $ignoreId = (int) ($this->route('unit') ?? 0);
+        // #10400 — `route('unit')` est un MODELE lie (route-model binding), pas
+        // un entier : `(int) $model` levait « Object of class RetailUnit could
+        // not be converted to int » sur CHAQUE mise a jour d'unite (500).
+        $routeUnit = $this->route('unit');
+        $ignoreId = $routeUnit instanceof \App\Modules\Retail\Domain\Models\RetailUnit
+            ? (int) $routeUnit->getKey()
+            : (int) ($routeUnit ?? 0);
 
         return [
             'code' => [
