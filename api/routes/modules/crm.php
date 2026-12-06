@@ -50,11 +50,15 @@ Route::middleware(['throttle:api', 'auth:sanctum', 'token.refresh', 'tenant', 't
     ->group(function (): void {
         Route::get('/channels', [CrmChannelController::class, 'index']);
         Route::post('/channels', [CrmChannelController::class, 'store']);
-        Route::patch('/channels/{channel}', [CrmChannelController::class, 'update']);
-        Route::post('/channels/{channel}/send', [CrmChannelController::class, 'send']);
-        Route::get('/channels/{channel}/messages', [CrmChannelController::class, 'messages']);
-        Route::get('/channels/{channel}/conversations', [CrmChannelController::class, 'conversations']);
-        Route::get('/channels/{channel}/observability', [CrmChannelController::class, 'observability']);
+        // #10331 — `crm_channels.id` est un UUID : sans contrainte, un segment
+        // non-UUID (`/channels/email/messages`, qui ressemble à un slug de canal)
+        // partait en SQL et PostgreSQL levait SQLSTATE[22P02] → 500. `whereUuid`
+        // fait qu'un identifiant non-UUID ne correspond à aucune route → 404.
+        Route::patch('/channels/{channel}', [CrmChannelController::class, 'update'])->whereUuid('channel');
+        Route::post('/channels/{channel}/send', [CrmChannelController::class, 'send'])->whereUuid('channel');
+        Route::get('/channels/{channel}/messages', [CrmChannelController::class, 'messages'])->whereUuid('channel');
+        Route::get('/channels/{channel}/conversations', [CrmChannelController::class, 'conversations'])->whereUuid('channel');
+        Route::get('/channels/{channel}/observability', [CrmChannelController::class, 'observability'])->whereUuid('channel');
         // ── Automatisations CRM (#5728) ─────────────────────────────────────────
         Route::get('/automations', [CrmAutomationController::class, 'index']);
         Route::post('/automations', [CrmAutomationController::class, 'store']);
