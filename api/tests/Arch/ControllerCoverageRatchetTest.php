@@ -55,6 +55,24 @@ function uncoveredControllersList(): array
 }
 
 /**
+ * Le corpus de tests mentionne-t-il cette classe de contrôleur ?
+ *
+ * #10400 — la recherche était un `str_contains` brut. Un contrôleur dont le
+ * nom est le SUFFIXE d'un autre était donc considéré comme testé dès qu'un
+ * test citait le nom plus long : la dette du contrôleur court paraissait
+ * remboursée alors que rien ne le référence, et le ratchet exigeait de la
+ * retirer de la baseline. Le test « ne laisse pas la baseline grossir »
+ * échouait pour cette raison sur `main`.
+ *
+ * On exige désormais une frontière de mot. `\b` en PHP ne traite pas `\`
+ * comme un caractère de mot, ce qui convient aux FQCN.
+ */
+function uncoveredControllersCorpusMentions(string $corpus, string $class): bool
+{
+    return preg_match('/\b'.preg_quote($class, '/').'\b/', $corpus) === 1;
+}
+
+/**
  * Concatène tous les fichiers de test (une seule lecture, pas 463).
  */
 function uncoveredControllersTestCorpus(): string
@@ -107,7 +125,7 @@ it('ne laisse aucun NOUVEAU contrôleur sans référence de test', function (): 
         }
 
         // Hors baseline et absent des tests : c'est une NOUVELLE dette.
-        if (! str_contains($corpus, $class)) {
+        if (! uncoveredControllersCorpusMentions($corpus, $class)) {
             $newlyUncovered[] = $controller;
         }
     }
@@ -131,7 +149,7 @@ it('ne laisse pas la baseline de couverture grossir', function (): void {
     foreach ($baseline as $controller) {
         $class = basename($controller, '.php');
 
-        if (str_contains($corpus, $class)) {
+        if (uncoveredControllersCorpusMentions($corpus, $class)) {
             $stale[] = $controller;
         }
     }
