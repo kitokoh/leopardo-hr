@@ -341,5 +341,18 @@ return [
             'killable' => true,
             'description' => 'Verticale Production sur commande (BC-42, #10051 ; gate `module.production`) : commandes sur mesure (grand public ou collaborateur), ordres de production et tâches affectées, approvisionnement matière, contrôle qualité bloquant, relais livraison.',
         ],
+        // EVENTS (#10284) — verticale organisation d'événements : espace
+        // organisateur (/api/v1/events/*, gate `module.events`), billetterie
+        // avec QR signé et contrôle d'entrée, budget/prestataires/checklist,
+        // invités & RSVP, page publique par événement + vitrine /evenements.
+        // Ordre : en DERNIER, comme dans ModuleRegistry (`known_order` 27) —
+        // le contrat /auth/me dépend de l'ordre (ModuleRegistryTest).
+        'events' => [
+            'scope' => 'solution',
+            'default' => false,
+            'since' => '4.38.0',
+            'killable' => true,
+            'description' => 'Verticale Événements (BC-43, #10284 ; gate `module.events`) : création et pilotage d\'événements (mariages, cérémonies, concerts), billetterie avec QR signé et contrôle d\'accès à l\'entrée, budget, prestataires et checklist de production, liste d\'invités et RSVP, page publique par événement publiable et supprimable en fin d\'événement, vitrine grand public.',
+        ],
     ],
 ];

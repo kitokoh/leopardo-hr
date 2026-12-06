@@ -65,3 +65,17 @@
 # RestaurantManager — #9724 / #9713 : observabilite et moderation des avis.
 # Contrat OpenAPI canonique de la verticale non encore publie (meme statut que
 # les 199 routes restaurant ci-dessus) ; suivi par #9713/#9724.
+
+# --- Mission PM 2026-12-06 : verticales Salon / Retail / Restaurant / Inventory ---
+# Routes livrees par les verticales Salon (#10238-#10246), Retail (unites +
+# fournisseurs + surventes), RestaurantManager (allergenes) et Inventory
+# (stock consolide). Le contrat OpenAPI canonique de ces verticales n'est pas
+# encore publie (meme statut que les 199 routes restaurant et les routes
+# marketing ci-dessus) ; suivi par l'EPIC #6528 / #1473. Aucune donnee hors
+# tenant : toutes ces routes vivent dans le groupe auth tenant + RBAC.
+# modules/inventory.php
+# modules/restaurantmanager.php
+# modules/retail.php
+# modules/salon.php
+# modules/salon.php
+# modules/salon_public.php

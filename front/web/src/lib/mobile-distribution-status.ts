@@ -45,6 +45,15 @@ export type MobileChannelState = 'ok' | 'failed' | 'unknown';
  * concernées (critère d'acceptation #8628).
  */
 export const MOBILE_DISTRIBUTION_STATUS: Record<string, MobileChannelState> = {
+  // Observation du run `47624909436` (2026-12-06T07:51) : le job
+  // « Distribute manager to Firebase » est ROUGE (les 18 autres canaux sont
+  // verts). La table le déclarait vert sur la base du run `46997172355`
+  // (2026-12-02) : c'est cette déclaration qui est redevenue fausse, pas le
+  // canal — la garde `mobile-distribution-status-guard.yml` le signale
+  // (« canal EN ÉCHEC en CI mais déclaré ok »). On déclare donc `manager`
+  // en échec : la fiche ne doit pas annoncer une app non distribuable
+  // (règle d'honnêteté #6697).
+  manager: 'failed',
   // Observation du run `44523068667` (2026-11-19T12:21) : `employee`,
   // `manager`, `platform_admin` et `hr` sont VERTS ; seul `accounting` est en
   // échec, à l'étape « Resolve Firebase distribution readiness » — le

@@ -11795,5 +11795,183 @@
   "homeModulesSubtitle": "Yalnızca profiliniz için açılan alanlar.",
   "homeModulesEmptyTitle": "Açık modül yok",
   "homeModulesEmptyDescription": "Yöneticiniz konsoldan alanları etkinleştirebilir.",
-  "homeLoadingLabel": "Çalışma alanınız yükleniyor"
+  "homeLoadingLabel": "Çalışma alanınız yükleniyor",
+  "eventsModule": {
+    "title": "Etkinlikler",
+    "subtitle": "Düğünlerinizi, törenlerinizi, konserlerinizi ve diğer buluşmalarınızı yönetin.",
+    "newEvent": "Yeni etkinlik",
+    "back": "Geri",
+    "cancel": "İptal",
+    "add": "Ekle",
+    "saved": "Kaydedildi",
+    "deleted": "Silindi",
+    "publish": "Yayınla",
+    "published": "Etkinlik yayınlandı",
+    "unpublish": "Yayından kaldır",
+    "unpublished": "Etkinlik yayından kaldırıldı",
+    "archive": "Arşivle",
+    "archived": "Etkinlik arşivlendi",
+    "delete": "Sil",
+    "copyLink": "Bağlantıyı kopyala",
+    "linkCopied": "Bağlantı kopyalandı",
+    "viewPublic": "Genel sayfayı görüntüle",
+    "guestsShort": "davetli",
+    "overdueTasks": "geciken görev",
+    "errorGeneric": "Bir hata oluştu. Lütfen tekrar deneyin.",
+    "inactive": {
+      "title": "Etkinlikler modülü etkin değil",
+      "body": "Etkinliklerinizi oluşturmak ve yönetmek için Etkinlikler modülünü etkinleştirin."
+    },
+    "empty": {
+      "title": "Henüz etkinlik yok",
+      "body": "Başlamak için ilk etkinliğinizi oluşturun."
+    },
+    "filter": {
+      "upcoming": "Yaklaşan",
+      "all": "Tümü",
+      "archived": "Arşivlenen"
+    },
+    "kpi": {
+      "tickets": "Biletler",
+      "revenue": "Gelir",
+      "fill": "Doluluk",
+      "overdue": "Geciken",
+      "guests": "Davetliler",
+      "checkedIn": "Gelenler",
+      "attendance": "Katılım oranı",
+      "budget": "Bütçe",
+      "margin": "Marj",
+      "tasks": "Görevler"
+    },
+    "form": {
+      "title": "Etkinlik oluştur",
+      "subtitle": "Başlamak için birkaç bilgi yeterli.",
+      "name": "Etkinlik adı",
+      "namePlaceholder": "Örn. Awa ve Karim'in düğünü",
+      "type": "Tür",
+      "mode": "Biletleme modu",
+      "startsAt": "Başlangıç",
+      "endsAt": "Bitiş",
+      "venue": "Mekân",
+      "city": "Şehir",
+      "capacity": "Kapasite",
+      "description": "Açıklama",
+      "create": "Etkinliği oluştur",
+      "titleRequired": "Etkinlik adı zorunludur."
+    },
+    "tabs": {
+      "overview": "Genel bakış",
+      "tickets": "Biletleme",
+      "orders": "Siparişler",
+      "guests": "Davetliler",
+      "budget": "Bütçe",
+      "vendors": "Tedarikçiler",
+      "tasks": "Kontrol listesi",
+      "checkin": "Giriş kontrolü"
+    },
+    "tickets": {
+      "new": "Yeni bilet türü",
+      "add": "Bilet ekle",
+      "name": "Ad",
+      "price": "Fiyat",
+      "quota": "Kota",
+      "unlimited": "Sınırsız",
+      "onSale": "Satışta",
+      "offSale": "Satış kapalı",
+      "activate": "Satışı aç",
+      "deactivate": "Satışı kapat",
+      "created": "Bilet türü oluşturuldu",
+      "empty": "Henüz bilet türü yok."
+    },
+    "orders": {
+      "reference": "Referans",
+      "buyer": "Alıcı",
+      "total": "Toplam",
+      "status": "Durum",
+      "markPaid": "Ödendi olarak işaretle",
+      "markedPaid": "Sipariş ödendi olarak işaretlendi",
+      "cancel": "Siparişi iptal et",
+      "cancelled": "Sipariş iptal edildi",
+      "empty": "Henüz sipariş yok."
+    },
+    "guests": {
+      "name": "Ad",
+      "seats": "Koltuk",
+      "add": "Davetli ekle",
+      "import": "Liste içe aktar",
+      "importAction": "İçe aktar",
+      "imported": "Davetliler içe aktarıldı",
+      "created": "Davetli eklendi",
+      "accepted": "Onaylayanlar",
+      "declined": "Reddedenler",
+      "maybe": "Belki",
+      "pending": "Beklemede",
+      "empty": "Henüz davetli yok."
+    },
+    "budget": {
+      "label": "Kalem",
+      "planned": "Planlanan",
+      "actual": "Gerçekleşen",
+      "add": "Kalem ekle",
+      "empty": "Bütçe kalemi yok."
+    },
+    "vendors": {
+      "name": "Ad",
+      "phone": "Telefon",
+      "amount": "Tutar",
+      "add": "Tedarikçi ekle",
+      "prospect": "Aday",
+      "confirmed": "Onaylandı",
+      "declined": "Reddedildi",
+      "empty": "Kayıtlı tedarikçi yok."
+    },
+    "tasks": {
+      "title": "Hazırlık kontrol listesi",
+      "add": "Görev ekle",
+      "overdue": "Geciken",
+      "empty": "Planlanmış görev yok."
+    },
+    "checkin": {
+      "title": "Giriş kontrolü",
+      "hint": "Bilet kodunu okutun veya girin.",
+      "validate": "Bileti doğrula"
+    },
+    "types": {
+      "wedding": "Düğün",
+      "ceremony": "Tören",
+      "concert": "Konser",
+      "conference": "Konferans",
+      "festival": "Festival",
+      "corporate": "Kurumsal etkinlik",
+      "sport": "Spor etkinliği",
+      "other": "Diğer"
+    },
+    "modes": {
+      "ticket": "Biletleme",
+      "rsvp": "Davetiye (RSVP)",
+      "both": "Biletleme ve davetiye"
+    },
+    "guestsImportPlaceholder": "Sophie Martin;sophie@example.com;2\nJulien Bernard",
+    "public": {
+      "metaTitle": "Ajanda — yaklaşan etkinlikler",
+      "metaDescription": "Organizatörlerin yayınladığı düğünleri, törenleri, konserleri ve diğer etkinlikleri keşfedin: program, mekân, biletleme ve davetiye.",
+      "metaDescriptionShort": "Düğünler, törenler, konserler: yayınlanan etkinlikleri keşfedin ve biletlerinizi ayırtın.",
+      "notFoundTitle": "Etkinlik bulunamadı — Ajanda",
+      "dateTbc": "Tarih teyit edilecek",
+      "unlimited": "Sınırsız müsaitlik",
+      "chooseCategory": "Bir bilet kategorisi seçin.",
+      "nameRequired": "Lütfen adınızı girin.",
+      "orderFailed": "Sipariş kaydedilemedi.",
+      "networkError": "Ağ kullanılamıyor. Lütfen tekrar deneyin."
+    }
+  },
+  "stockMobileLabel": "Stok",
+  "stockMobileScan": "Tara",
+  "stockMobileScanHint": "Ürün bulmak için barkod tarayın",
+  "stockMobileCreateProduct": "Ürün oluştur",
+  "stockMobileNewProductName": "Ürün adı",
+  "stockMobileBarcode": "Barkod",
+  "stockMobileCreate": "Oluştur",
+  "stockMobileUnitCostHint": "Birim maliyet",
+  "stockMobileNoProducts": "Henüz ürün yok"
 }

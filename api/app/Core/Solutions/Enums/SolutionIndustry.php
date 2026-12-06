@@ -46,4 +46,8 @@ enum SolutionIndustry: string
     // fabrication sur commande (menuiserie, couture, agroalimentaire,
     // imprimerie, atelier de montage).
     case Manufacturing = 'manufacturing';
+    // BC-43 EVENTS (#10283) — extension par nouvelle case uniquement
+    // (registre ferme, jamais de renommage) : organisation d'evenements
+    // (mariages, ceremonies, concerts, evenements d'entreprise).
+    case Events = 'events';
 }
