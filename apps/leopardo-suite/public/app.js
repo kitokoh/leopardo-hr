@@ -187,8 +187,11 @@ PAGES.dashboard = async (view) => {
   const d = await api('/dashboard');
   const k = d.kpis;
   const isClient = state.user.role === 'client';
-  setHeader(isClient ? 'Vue d\'ensemble' : 'Tableau de bord',
-    isClient ? 'Suivi de vos projets, factures et demandes' : 'Vue consolidée de votre activité');
+  const isStaff = state.user.role === 'staff';
+  setHeader(isClient ? 'Vue d\'ensemble' : isStaff ? 'Mon tableau de bord' : 'Tableau de bord',
+    isClient ? 'Suivi de vos projets, factures et demandes'
+      : isStaff ? 'Vos tâches, votre temps et vos demandes'
+      : 'Vue consolidée de votre activité');
 
   const maxRev = Math.max(1, ...d.revenueByMonth.map((r) => r.total));
   const chart = d.revenueByMonth.length
@@ -211,8 +214,49 @@ PAGES.dashboard = async (view) => {
     </div>`;
   }).join('');
 
+  // Pour un collaborateur, la colonne de droite liste ses échéances : c'est
+  // l'information actionnable qui manque à un simple graphique de répartition.
+  let upcoming = '';
+  if (isStaff) {
+    const tasks = await api('/tasks');
+    const mine = tasks
+      .filter((t) => t.assignee_id === state.user.id && t.status !== 'done' && t.due_date)
+      .sort((a, b) => String(a.due_date).localeCompare(String(b.due_date)))
+      .slice(0, 6);
+    upcoming = `<div class="card">
+      <div class="card-head"><h2>Mes prochaines échéances</h2><span class="tag">${mine.length}</span></div>
+      ${mine.length ? `<div class="msg-list">${mine.map((t) => `
+        <div class="msg">
+          <div class="msg-head"><strong>${esc(t.title)}</strong><span class="muted small">${fmtDateShort(t.due_date)}</span></div>
+          <div class="msg-body small muted">${esc(t.project_name || 'Sans projet')} · ${badge(t.priority)}</div>
+        </div>`).join('')}</div>`
+        : '<p class="muted small">Aucune échéance planifiée.</p>'}
+    </div>`;
+  }
+
   view.innerHTML = `
     <div class="grid grid-4" style="margin-bottom:16px">
+      ${isStaff ? `
+      <div class="card">
+        <div class="kpi-label">Mes tâches ouvertes</div>
+        <div class="kpi-value">${k.openTasks}</div>
+        <div class="kpi-sub">${k.openTickets} ticket(s) de support</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Mes heures ce mois</div>
+        <div class="kpi-value">${Number(k.hoursMonth).toFixed(1)} h</div>
+        <div class="kpi-sub">Saisies de temps</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Mes congés en attente</div>
+        <div class="kpi-value ${k.pendingLeave ? 'kpi-accent' : ''}">${k.pendingLeave}</div>
+        <div class="kpi-sub">Demandes envoyées</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Mes frais à traiter</div>
+        <div class="kpi-value ${k.pendingExpenses ? 'kpi-accent' : ''}">${k.pendingExpenses}</div>
+        <div class="kpi-sub">Notes soumises</div>
+      </div>` : `
       <div class="card">
         <div class="kpi-label">Chiffre d'affaires encaissé</div>
         <div class="kpi-value kpi-green">${fmtMoney(k.revenue)}</div>
@@ -232,21 +276,22 @@ PAGES.dashboard = async (view) => {
         <div class="kpi-label">Tâches ouvertes</div>
         <div class="kpi-value">${k.openTasks}</div>
         <div class="kpi-sub">${k.openTickets} ticket(s) de support</div>
-      </div>
+      </div>`}
     </div>
 
-    <div class="grid grid-2" style="margin-bottom:16px">
-      <div class="card">
+    <div class="grid ${isStaff ? 'grid-2' : 'grid-2'}" style="margin-bottom:16px">
+      ${!isStaff ? `<div class="card">
         <div class="card-head"><h2>Encaissements</h2><span class="tag">6 derniers mois</span></div>
         ${chart}
-      </div>
+      </div>` : ''}
       <div class="card">
         <div class="card-head"><h2>Répartition des tâches</h2></div>
         ${taskBars}
       </div>
+      ${isStaff ? upcoming : ''}
     </div>
 
-    ${!isClient ? `
+    ${!isClient && !isStaff ? `
     <div class="grid grid-3" style="margin-bottom:16px">
       <div class="card">
         <div class="kpi-label">Heures saisies ce mois</div>
@@ -404,6 +449,7 @@ PAGES.projects = async (view) => {
           </div>
           ${canEdit ? `<div class="row" style="margin-top:14px;gap:6px">
             <button class="btn btn-sm" data-edit="${p.id}">Modifier</button>
+            <button class="btn btn-sm" data-members="${p.id}">Équipe</button>
             ${state.user.role === 'owner' ? `<button class="btn btn-sm btn-danger" data-del="${p.id}">Suppr.</button>` : ''}
           </div>` : ''}
         </div>`;
@@ -413,6 +459,10 @@ PAGES.projects = async (view) => {
   $$('[data-edit]').forEach((b) => b.addEventListener('click', () => {
     const p = rows.find((x) => String(x.id) === b.dataset.edit);
     if (p) projectForm(p);
+  }));
+  $$('[data-members]').forEach((b) => b.addEventListener('click', () => {
+    const p = rows.find((x) => String(x.id) === b.dataset.members);
+    if (p) projectMembersForm(p);
   }));
   $$('[data-del]').forEach((b) => b.addEventListener('click', async () => {
     if (!confirm('Supprimer ce projet et ses tâches ?')) return;
@@ -501,6 +551,39 @@ PAGES.tasks = async (view) => {
   }));
 };
 
+/**
+ * Affectation de l'équipe d'un projet. Les comptes clients sont exclus : un
+ * projet se réalise avec des collaborateurs internes, jamais avec le client.
+ */
+async function projectMembersForm(p) {
+  const [users, members] = await Promise.all([
+    api('/users'),
+    api(`/projects/${p.id}/members`),
+  ]);
+  const candidates = users.filter((u) => u.role !== 'client');
+  const current = new Set(members.map((m) => m.id));
+  openModal(`Équipe — ${p.name}`, `
+    <form class="form-grid">
+      <p class="muted small">Sélectionnez les collaborateurs affectés à ce projet.</p>
+      <div class="form-grid" style="gap:8px">
+        ${candidates.length ? candidates.map((u) => `
+          <label class="member-row">
+            <input type="checkbox" name="user_ids" value="${u.id}" ${current.has(u.id) ? 'checked' : ''} />
+            <span>${esc(u.full_name)} <span class="muted small">— ${esc(u.job_title || u.role)}</span></span>
+          </label>`).join('') : '<p class="muted small">Aucun collaborateur disponible.</p>'}
+      </div>
+      <div class="form-actions">
+        <button type="button" class="btn" data-close>Annuler</button>
+        <button type="submit" class="btn btn-primary">Enregistrer l'équipe</button>
+      </div>
+    </form>`, async (data, form) => {
+    const ids = Array.from(form.querySelectorAll('[name=user_ids]:checked')).map((el) => Number(el.value));
+    await api(`/projects/${p.id}/members`, { method: 'PUT', body: { user_ids: ids } });
+    toast('Équipe mise à jour', 'success');
+    render();
+  });
+}
+
 function taskForm(t = {}) {
   const projects = state.cache.projects || [];
   const users = (state.cache.users || []).filter((u) => u.role !== 'client');
@@ -586,10 +669,11 @@ PAGES.invoices = async (view) => {
               <td>${fmtDate(i.issue_date)}</td>
               <td>${fmtDate(i.due_date)}</td>
               <td><strong>${fmtMoney(i.total, i.currency)}</strong></td>
-              <td>${badge(i.status)}</td>
+              <td>${badge(i.status)}${i.converted_invoice_id ? ' <span class="tag">Facturé</span>' : ''}</td>
               <td><div class="td-actions">
                 <button class="btn btn-sm" data-view="${i.id}">Voir</button>
                 ${canEdit ? `<button class="btn btn-sm" data-edit="${i.id}">Modifier</button>` : ''}
+                ${canEdit && i.kind === 'quote' && !i.converted_invoice_id ? `<button class="btn btn-sm btn-primary" data-convert="${i.id}">→ Facturer</button>` : ''}
               </div></td>
             </tr>`).join('') : '<tr><td colspan="8" class="empty">Aucun document.</td></tr>'}
         </tbody>
@@ -603,6 +687,14 @@ PAGES.invoices = async (view) => {
   $$('[data-edit]').forEach((b) => b.addEventListener('click', async () => {
     const inv = await api('/invoices/' + b.dataset.edit);
     invoiceForm(inv);
+  }));
+  $$('[data-convert]').forEach((b) => b.addEventListener('click', async () => {
+    if (!confirm('Convertir ce devis en facture ? Le devis sera conservé.')) return;
+    try {
+      const inv = await api('/invoices/' + b.dataset.convert + '/convert', { method: 'POST', body: {} });
+      toast(`Facture ${inv.number} créée`, 'success');
+      render();
+    } catch (e) { toast(e.message, 'error'); }
   }));
 };
 
@@ -1033,7 +1125,7 @@ PAGES.documents = async (view) => {
           </div>
           <div class="tag">${esc(d.client_name || 'Interne')} · ${fmtDate(d.created_at)}</div>
           <div class="row" style="margin-top:14px;gap:6px">
-            ${d.file_url ? `<a class="btn btn-sm" href="${esc(d.file_url)}" target="_blank" rel="noopener">Ouvrir</a>` : ''}
+            ${d.file_url ? `<a class="btn btn-sm" href="/api/documents/${d.id}/file" target="_blank" rel="noopener">Ouvrir</a>` : ''}
             ${canEdit ? `<button class="btn btn-sm btn-danger" data-del="${d.id}">Suppr.</button>` : ''}
           </div>
         </div>`).join('')}
@@ -1062,10 +1154,27 @@ function documentForm() {
           </select>
         </div>
       </div>
-      <div class="field"><label>Lien du fichier (URL)</label><input name="file_url" placeholder="https://…" /></div>
+      <div class="field"><label>Fichier (10 Mo max)</label><input name="file" type="file" /></div>
+      <div class="field"><label>…ou lien externe (URL)</label><input name="file_url" placeholder="https://…" /></div>
       <div class="form-actions"><button type="button" class="btn" data-close>Annuler</button><button type="submit" class="btn btn-primary">Ajouter</button></div>
-    </form>`, async (data) => {
-    await api('/documents', { method: 'POST', body: data });
+    </form>`, async (data, form) => {
+    const fileInput = form.querySelector('[name=file]');
+    const file = fileInput && fileInput.files && fileInput.files[0];
+    if (file) {
+      // Téléversement réel : multipart, pas de Content-Type manuel (le
+      // navigateur doit poser la frontière lui-même).
+      const fd = new FormData();
+      fd.append('file', file);
+      fd.append('name', data.name || file.name);
+      fd.append('category', data.category || 'general');
+      if (data.client_id) fd.append('client_id', data.client_id);
+      const res = await fetch('/api/documents/upload', { method: 'POST', body: fd, credentials: 'same-origin' });
+      const payload = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(payload.error || 'Échec du téléversement');
+    } else {
+      if (!data.file_url) throw new Error('Choisissez un fichier ou renseignez un lien');
+      await api('/documents', { method: 'POST', body: data });
+    }
     toast('Document ajouté', 'success');
     render();
   });
@@ -1158,7 +1267,7 @@ PAGES.settings = async (view) => {
   setHeader('Paramètres', 'Informations de l\'entreprise');
   const t = await api('/settings');
   view.innerHTML = `
-    <div class="card" style="max-width:720px">
+    <div class="card" style="max-width:720px;margin-bottom:16px">
       <form id="settings-form" class="form-grid">
         <div class="form-row">
           <div class="field"><label>Nom commercial</label><input name="name" value="${esc(t.name)}" /></div>
@@ -1177,6 +1286,18 @@ PAGES.settings = async (view) => {
         <div class="field"><label>Adresse</label><input name="address" value="${esc(t.address || '')}" /></div>
         <div class="form-actions"><button type="submit" class="btn btn-primary">Enregistrer</button></div>
       </form>
+    </div>
+
+    <div class="card" style="max-width:720px">
+      <div class="card-head"><h2>Mon compte</h2><span class="tag">${esc(state.user.email)}</span></div>
+      <form id="password-form" class="form-grid">
+        <div class="form-row">
+          <div class="field"><label>Mot de passe actuel</label><input name="current" type="password" autocomplete="current-password" required /></div>
+          <div class="field"><label>Nouveau mot de passe</label><input name="next" type="password" autocomplete="new-password" minlength="8" required /></div>
+        </div>
+        <p class="muted small">8 caractères minimum. Vous resterez connecté après le changement.</p>
+        <div class="form-actions"><button type="submit" class="btn btn-primary">Changer le mot de passe</button></div>
+      </form>
     </div>`;
 
   $('#settings-form').addEventListener('submit', async (e) => {
@@ -1187,6 +1308,16 @@ PAGES.settings = async (view) => {
       const me = await api('/auth/me');
       state.user = me.user;
       $('#tenant-name').textContent = me.user.tenant_name;
+    } catch (err) { toast(err.message, 'error'); }
+  });
+
+  $('#password-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const data = Object.fromEntries(new FormData(e.target).entries());
+    try {
+      await api('/auth/password', { method: 'POST', body: data });
+      e.target.reset();
+      toast('Mot de passe modifié', 'success');
     } catch (err) { toast(err.message, 'error'); }
   });
 };
