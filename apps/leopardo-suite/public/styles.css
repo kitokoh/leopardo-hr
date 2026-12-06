@@ -148,6 +148,7 @@ textarea { resize: vertical; min-height: 80px; }
 .grid-4 { grid-template-columns: repeat(4, 1fr); }
 .grid-3 { grid-template-columns: repeat(3, 1fr); }
 .grid-2 { grid-template-columns: repeat(2, 1fr); }
+.grid-1 { grid-template-columns: 1fr; }
 .card {
   background: var(--surface); border: 1px solid var(--border-soft); border-radius: var(--radius);
   padding: 18px; min-width: 0;
@@ -171,7 +172,19 @@ thead th {
 tbody td { padding: 12px 14px; border-bottom: 1px solid var(--border-soft); vertical-align: middle; }
 tbody tr:last-child td { border-bottom: none; }
 tbody tr:hover { background: rgba(255,255,255,.02); }
-.td-actions { display: flex; gap: 6px; justify-content: flex-end; }
+.td-actions { display: flex; gap: 6px; justify-content: flex-end; align-items: center; flex-wrap: nowrap; }
+/* Ligne de sélection d'un membre : la case et son libellé restent solidaires. */
+.member-row {
+  display: flex; align-items: center; gap: 10px; cursor: pointer;
+  padding: 9px 12px; border: 1px solid var(--border-soft); border-radius: 8px;
+  background: rgba(255,255,255,.02);
+}
+.member-row:hover { border-color: var(--border); background: rgba(255,255,255,.04); }
+.member-row input[type="checkbox"] { flex: 0 0 auto; width: 16px; height: 16px; margin: 0; accent-color: var(--accent); }
+.member-row span { flex: 1 1 auto; min-width: 0; }
+/* La colonne d'actions garde une largeur stable : sans cela, une ligne qui
+   porte un bouton de plus décale toutes les colonnes de la table. */
+td:last-child { white-space: nowrap; }
 .empty { text-align: center; padding: 40px 20px; color: var(--text-faint); }
 
 /* ---------- Badges ---------- */

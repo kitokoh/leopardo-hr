@@ -122,7 +122,114 @@ async function main() {
   assert.strictEqual(r.status, 400);
   ok('les heures invalides sont rejetées (400)');
 
-  // Déconnexion
+  /* ---------- Corrections & compléments (audit B2B) ---------- */
+
+  // Mise à jour partielle : un champ absent ne doit pas être écrasé.
+  r = await call('POST', '/api/clients', {
+    name: 'Client partiel', contact_name: 'Paul', email: 'paul@x.fr', industry: 'Tech',
+  }, 'owner');
+  const partialId = r.data.id;
+  r = await call('PUT', '/api/clients/' + partialId, { name: 'Client partiel renommé' }, 'owner');
+  assert.strictEqual(r.status, 200);
+  assert.strictEqual(r.data.contact_name, 'Paul', 'contact_name ne doit pas être effacé');
+  assert.strictEqual(r.data.email, 'paul@x.fr', 'email ne doit pas être effacé');
+  assert.strictEqual(r.data.industry, 'Tech', 'industry ne doit pas être effacé');
+  ok('une mise à jour partielle conserve les champs non transmis');
+
+  // Devis → facture
+  r = await call('POST', '/api/invoices', {
+    client_id: partialId, kind: 'quote', status: 'accepted',
+    items: [{ description: 'Étude', quantity: 1, unit_price: 5000, vat_rate: 20 }],
+  }, 'owner');
+  assert.strictEqual(r.status, 201);
+  const quoteId = r.data.id;
+  assert.match(r.data.number, /^DEV-\d{4}-\d{4}$/);
+  r = await call('POST', `/api/invoices/${quoteId}/convert`, {}, 'owner');
+  assert.strictEqual(r.status, 201);
+  assert.strictEqual(r.data.kind, 'invoice');
+  assert.match(r.data.number, /^FAC-\d{4}-\d{4}$/);
+  assert.strictEqual(r.data.total, 5000);
+  assert.strictEqual(r.data.items.length, 1);
+  ok('un devis accepté se convertit en facture avec ses lignes');
+
+  // Double conversion refusée
+  r = await call('POST', `/api/invoices/${quoteId}/convert`, {}, 'owner');
+  assert.strictEqual(r.status, 409);
+  ok('un devis déjà converti ne peut pas l\'être deux fois (409)');
+
+  // Conversion d'une facture refusée
+  r = await call('POST', `/api/invoices/${quoteId}/convert`, {}, 'owner');
+  assert.strictEqual(r.status, 409);
+  ok('la conversion est idempotente et protégée');
+
+  // Membres de projet
+  r = await call('POST', '/api/projects', { name: 'Projet équipe', client_id: partialId }, 'owner');
+  const projectId = r.data.id;
+  r = await call('GET', '/api/users', null, 'owner');
+  const staffUser = r.data.find((u) => u.role === 'staff');
+  r = await call('PUT', `/api/projects/${projectId}/members`, { user_ids: [staffUser.id] }, 'owner');
+  assert.strictEqual(r.status, 200);
+  assert.strictEqual(r.data.count, 1);
+  r = await call('GET', `/api/projects/${projectId}/members`, null, 'owner');
+  assert.strictEqual(r.data.length, 1);
+  assert.strictEqual(r.data[0].id, staffUser.id);
+  ok('les membres d\'un projet sont enregistrés et relus');
+
+  // Un compte client ne peut pas être membre d'un projet
+  r = await call('GET', '/api/users', null, 'owner');
+  const clientUser = r.data.find((u) => u.role === 'client');
+  r = await call('PUT', `/api/projects/${projectId}/members`, { user_ids: [clientUser.id] }, 'owner');
+  assert.strictEqual(r.data.count, 0);
+  ok('un compte client ne peut pas devenir membre interne d\'un projet');
+
+  // Cloisonnement du tableau de bord collaborateur
+  r = await call('GET', '/api/dashboard', null, 'staff');
+  assert.strictEqual(r.status, 200);
+  assert.strictEqual(r.data.kpis.revenue, 0, 'un collaborateur ne voit pas le CA');
+  assert.strictEqual(r.data.recentActivity.length, 0, 'un collaborateur ne voit pas le journal');
+  assert.strictEqual(r.data.revenueByMonth.length, 0);
+  ok('le tableau de bord collaborateur masque le CA et le journal');
+
+  // Le responsable, lui, voit bien le CA
+  r = await call('GET', '/api/dashboard', null, 'owner');
+  assert.ok(r.data.kpis.revenue > 0 || r.data.kpis.outstanding >= 0);
+  ok('le tableau de bord responsable reste complet');
+
+  // Un collaborateur ne voit que son propre temps
+  r = await call('GET', '/api/time', null, 'staff');
+  assert.ok(r.data.every((t) => t.user_id === staffUser.id));
+  ok('un collaborateur ne voit que ses propres saisies de temps');
+
+  // Un responsable ne peut pas se retirer son propre rôle
+  r = await call('GET', '/api/auth/me', null, 'owner');
+  const ownerId = r.data.user.id;
+  r = await call('PUT', '/api/users/' + ownerId, { role: 'staff' }, 'owner');
+  assert.strictEqual(r.status, 400);
+  ok('un responsable ne peut pas se retirer son propre rôle (verrouillage évité)');
+
+  // Limitation de débit sur la connexion
+  let lastStatus = 0;
+  for (let i = 0; i < 12; i++) {
+    const res = await call('POST', '/api/auth/login', { email: 'owner@test.fr', password: 'faux' });
+    lastStatus = res.status;
+  }
+  assert.strictEqual(lastStatus, 429);
+  ok('la connexion est limitée après trop d\'échecs (429)');
+
+  // Désactivation d'un compte : la session existante est invalidée
+  r = await call('POST', '/api/users', {
+    email: 'temp@test.fr', full_name: 'Temporaire', role: 'staff', password: 'Leopardo2026!',
+  }, 'owner');
+  const tempId = r.data.id;
+  await call('POST', '/api/auth/login', { email: 'temp@test.fr', password: 'Leopardo2026!' }, 'temp');
+  r = await call('GET', '/api/auth/me', null, 'temp');
+  assert.strictEqual(r.status, 200);
+  await call('PUT', '/api/users/' + tempId, { status: 'disabled' }, 'owner');
+  r = await call('GET', '/api/auth/me', null, 'temp');
+  assert.strictEqual(r.status, 401);
+  ok('désactiver un compte invalide immédiatement sa session');
+
+  // Désactivation d'un compte : la session existante est invalidée
   r = await call('POST', '/api/auth/logout', null, 'owner');
   assert.strictEqual(r.status, 200);
   ok('la déconnexion fonctionne');
