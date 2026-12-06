@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Leopardo — Suite de gestion B2B</title>
+<meta name="description" content="Plateforme unifiée pour le responsable, ses clients et ses collaborateurs." />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐆</text></svg>" />
+<link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+
+<!-- Écran de connexion -->
+<div id="login-screen" class="login-screen">
+  <div class="login-art">
+    <div class="login-art-inner">
+      <div class="brand-mark">🐆</div>
+      <h1>Leopardo</h1>
+      <p class="tagline">La suite de gestion de votre entreprise B2B — un seul endroit pour vous, vos clients et vos collaborateurs.</p>
+      <ul class="login-features">
+        <li><span>◆</span> Pilotage commercial et financier en temps réel</li>
+        <li><span>◆</span> Projets, tâches et suivi du temps</li>
+        <li><span>◆</span> Portail client et support intégré</li>
+        <li><span>◆</span> RH : congés, notes de frais, équipe</li>
+      </ul>
+    </div>
+  </div>
+  <div class="login-panel">
+    <form id="login-form" class="login-form" autocomplete="on">
+      <h2>Connexion</h2>
+      <p class="muted">Accédez à votre espace de travail.</p>
+      <label>Adresse e-mail
+        <input type="email" name="email" id="login-email" required placeholder="vous@entreprise.fr" />
+      </label>
+      <label>Mot de passe
+        <input type="password" name="password" id="login-password" required placeholder="••••••••" />
+      </label>
+      <div id="login-error" class="form-error" hidden></div>
+      <button type="submit" class="btn btn-primary btn-block">Se connecter</button>
+      <div class="demo-accounts">
+        <p class="muted small">Comptes de démonstration</p>
+        <div class="demo-grid">
+          <button type="button" class="demo-chip" data-email="responsable@atelier-nord.fr">Responsable</button>
+          <button type="button" class="demo-chip" data-email="lea.martin@atelier-nord.fr">Collaborateur</button>
+          <button type="button" class="demo-chip" data-email="client@verdier.fr">Client</button>
+        </div>
+        <p class="muted small">Mot de passe : <code>Leopardo2026!</code></p>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Application -->
+<div id="app" class="app" hidden>
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <span class="brand-mark small">🐆</span>
+      <div>
+        <strong>Leopardo</strong>
+        <span id="tenant-name" class="tenant-name">—</span>
+      </div>
+    </div>
+    <nav id="nav" class="nav"></nav>
+    <div class="sidebar-footer">
+      <div class="user-card">
+        <div id="user-avatar" class="avatar">—</div>
+        <div class="user-meta">
+          <strong id="user-name">—</strong>
+          <span id="user-role" class="muted small">—</span>
+        </div>
+      </div>
+      <button id="logout-btn" class="btn btn-ghost btn-block">Déconnexion</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div>
+        <h1 id="page-title">Tableau de bord</h1>
+        <p id="page-subtitle" class="muted small"></p>
+      </div>
+      <div class="topbar-actions">
+        <span id="today-label" class="pill"></span>
+        <button id="primary-action" class="btn btn-primary" hidden></button>
+      </div>
+    </header>
+    <section id="view" class="view"></section>
+  </main>
+</div>
+
+<!-- Modale générique -->
+<div id="modal-root" class="modal-root" hidden>
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal" role="dialog" aria-modal="true">
+    <header class="modal-header">
+      <h2 id="modal-title">—</h2>
+      <button class="icon-btn" data-close aria-label="Fermer">✕</button>
+    </header>
+    <div id="modal-body" class="modal-body"></div>
+  </div>
+</div>
+
+<div id="toast-root" class="toast-root"></div>
+
+<script src="/app.js"></script>
+</body>
+</html>
