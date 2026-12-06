@@ -4,10 +4,41 @@
  * Toutes les routes sont isolées par tenant (req.user.tenant_id).
  */
 const express = require('express');
+const fs = require('fs');
+const path = require('path');
+const multer = require('multer');
 const db = require('./db');
 const auth = require('./auth');
 
 const router = express.Router();
+
+/* ------------------------------------------------------------------ */
+/* Téléversement de fichiers                                           */
+/* ------------------------------------------------------------------ */
+const UPLOAD_DIR = process.env.LEOPARDO_UPLOAD_DIR || path.join(db.DATA_DIR, 'uploads');
+const MAX_UPLOAD_BYTES = 10 * 1024 * 1024; // 10 Mo
+
+function ensureUploadDir() {
+  if (!fs.existsSync(UPLOAD_DIR)) fs.mkdirSync(UPLOAD_DIR, { recursive: true });
+}
+
+const upload = multer({
+  storage: multer.diskStorage({
+    destination: (req, file, cb) => {
+      ensureUploadDir();
+      cb(null, UPLOAD_DIR);
+    },
+    // Nom de fichier opaque : jamais le nom fourni par le client (traversée de
+    // répertoire, collision, caractères exotiques). L'extension est conservée
+    // pour que le navigateur sache l'ouvrir.
+    filename: (req, file, cb) => {
+      const ext = path.extname(file.originalname || '').slice(0, 12).replace(/[^.a-zA-Z0-9]/g, '');
+      const unique = `${Date.now()}-${Math.random().toString(36).slice(2, 10)}${ext}`;
+      cb(null, unique);
+    },
+  }),
+  limits: { fileSize: MAX_UPLOAD_BYTES, files: 1 },
+});
 
 /* ------------------------------------------------------------------ */
 /* Helpers                                                             */
@@ -15,6 +46,15 @@ const router = express.Router();
 const num = (v, d = 0) => (v === undefined || v === null || v === '' ? d : Number(v));
 const str = (v) => (v === undefined || v === null ? null : String(v).trim());
 const today = () => new Date().toISOString().slice(0, 10);
+
+/**
+ * Sémantique de mise à jour PARTIELLE : un champ absent du corps de requête
+ * conserve sa valeur actuelle. Sans cela, un formulaire qui n'envoie pas tous
+ * les champs écrasait les autres avec NULL (perte de données silencieuse).
+ */
+const has = (v) => v !== undefined && v !== null;
+const pick = (v, fallback) => (has(v) ? str(v) : fallback);
+const pickNum = (v, fallback) => (has(v) && v !== '' ? Number(v) : fallback);
 
 function logActivity(tenantId, userId, action, entity, entityId, detail) {
   db.run(
@@ -36,14 +76,53 @@ function owned(table, id, tenantId) {
 /* ------------------------------------------------------------------ */
 /* Session                                                             */
 /* ------------------------------------------------------------------ */
+/*
+ * Limitation de débit sur la connexion : sans elle, un attaquant peut essayer
+ * des milliers de mots de passe. Compteur en mémoire par (email + IP), fenêtre
+ * glissante de 15 min, 10 échecs maximum. Volontairement simple : le processus
+ * est unique et l'objectif est de casser le bourrage d'identifiants.
+ */
+const LOGIN_WINDOW_MS = 15 * 60 * 1000;
+const LOGIN_MAX_FAILURES = 10;
+const loginFailures = new Map();
+
+function loginKey(req, email) {
+  return `${String(email || '').toLowerCase()}|${req.ip || ''}`;
+}
+
+function tooManyFailures(key) {
+  const entry = loginFailures.get(key);
+  if (!entry) return false;
+  if (Date.now() - entry.first > LOGIN_WINDOW_MS) {
+    loginFailures.delete(key);
+    return false;
+  }
+  return entry.count >= LOGIN_MAX_FAILURES;
+}
+
+function recordFailure(key) {
+  const entry = loginFailures.get(key);
+  if (!entry || Date.now() - entry.first > LOGIN_WINDOW_MS) {
+    loginFailures.set(key, { count: 1, first: Date.now() });
+  } else {
+    entry.count += 1;
+  }
+}
+
 router.post('/auth/login', (req, res) => {
   const email = str(req.body.email);
   const password = str(req.body.password);
   if (!email || !password) return bad(res, 'Email et mot de passe requis');
+  const key = loginKey(req, email);
+  if (tooManyFailures(key)) {
+    return bad(res, 'Trop de tentatives échouées. Réessayez dans quelques minutes.', 429);
+  }
   const user = db.get('SELECT * FROM users WHERE lower(email) = lower(?)', [email]);
   if (!user || !auth.verifyPassword(password, user.password_hash)) {
+    recordFailure(key);
     return bad(res, 'Identifiants invalides', 401);
   }
+  loginFailures.delete(key);
   if (user.status !== 'active') return bad(res, 'Compte désactivé', 403);
   db.run(`UPDATE users SET last_login_at = datetime('now') WHERE id = ?`, [user.id]);
   auth.setSession(res, user);
@@ -78,18 +157,22 @@ router.post('/auth/password', auth.requireAuth, (req, res) => {
 router.get('/dashboard', auth.requireAuth, (req, res) => {
   const t = req.user.tenant_id;
   const isClient = req.user.role === 'client';
+  // Un collaborateur ne pilote pas l'entreprise : il ne doit voir ni le
+  // chiffre d'affaires, ni les congés/frais de ses collègues, ni le journal
+  // d'activité. Ses compteurs sont restreints à son propre périmètre.
+  const isStaff = req.user.role === 'staff';
   const clientId = req.user.client_id;
 
   const scope = isClient ? 'AND client_id = ?' : '';
   const p = isClient ? [t, clientId] : [t];
 
-  const revenue = db.get(
+  const revenue = isStaff ? { total: 0 } : db.get(
     `SELECT COALESCE(SUM(ii.quantity * ii.unit_price), 0) AS total
        FROM invoice_items ii JOIN invoices i ON i.id = ii.invoice_id
       WHERE i.tenant_id = ? AND i.kind = 'invoice' AND i.status = 'paid' ${isClient ? 'AND i.client_id = ?' : ''}`,
     p
   );
-  const outstanding = db.get(
+  const outstanding = isStaff ? { total: 0, count: 0 } : db.get(
     `SELECT COALESCE(SUM(ii.quantity * ii.unit_price), 0) AS total, COUNT(DISTINCT i.id) AS count
        FROM invoice_items ii JOIN invoices i ON i.id = ii.invoice_id
       WHERE i.tenant_id = ? AND i.kind = 'invoice' AND i.status IN ('sent','overdue') ${isClient ? 'AND i.client_id = ?' : ''}`,
@@ -97,32 +180,40 @@ router.get('/dashboard', auth.requireAuth, (req, res) => {
   );
   const clientsCount = isClient ? 1 : (db.get('SELECT COUNT(*) AS c FROM clients WHERE tenant_id = ?', [t]) || {}).c;
   const openTasks = db.get(
-    `SELECT COUNT(*) AS c FROM tasks WHERE tenant_id = ? AND status != 'done' ${isClient ? 'AND project_id IN (SELECT id FROM projects WHERE client_id = ?)' : ''}`,
-    p
+    `SELECT COUNT(*) AS c FROM tasks WHERE tenant_id = ? AND status != 'done'
+       ${isClient ? 'AND project_id IN (SELECT id FROM projects WHERE client_id = ?)' : ''}
+       ${isStaff ? 'AND assignee_id = ?' : ''}`,
+    isClient ? [t, clientId] : isStaff ? [t, req.user.id] : [t]
   );
   const openTickets = db.get(
     `SELECT COUNT(*) AS c FROM tickets WHERE tenant_id = ? AND status IN ('open','pending') ${isClient ? 'AND client_id = ?' : ''}`,
     p
   );
   const pendingLeave = isClient ? { c: 0 } : db.get(
-    `SELECT COUNT(*) AS c FROM leave_requests WHERE tenant_id = ? AND status = 'pending'`, [t]
+    `SELECT COUNT(*) AS c FROM leave_requests WHERE tenant_id = ? AND status = 'pending' ${isStaff ? 'AND user_id = ?' : ''}`,
+    isStaff ? [t, req.user.id] : [t]
   );
   const pendingExpenses = isClient ? { c: 0 } : db.get(
-    `SELECT COUNT(*) AS c FROM expenses WHERE tenant_id = ? AND status = 'submitted'`, [t]
+    `SELECT COUNT(*) AS c FROM expenses WHERE tenant_id = ? AND status = 'submitted' ${isStaff ? 'AND user_id = ?' : ''}`,
+    isStaff ? [t, req.user.id] : [t]
   );
   const hoursMonth = db.get(
     `SELECT COALESCE(SUM(hours),0) AS h FROM time_entries
-      WHERE tenant_id = ? AND substr(entry_date,1,7) = ? ${isClient ? 'AND project_id IN (SELECT id FROM projects WHERE client_id = ?)' : ''}`,
-    isClient ? [t, today().slice(0, 7), clientId] : [t, today().slice(0, 7)]
+      WHERE tenant_id = ? AND substr(entry_date,1,7) = ?
+      ${isClient ? 'AND project_id IN (SELECT id FROM projects WHERE client_id = ?)' : ''}
+      ${isStaff ? 'AND user_id = ?' : ''}`,
+    isClient ? [t, today().slice(0, 7), clientId]
+      : isStaff ? [t, today().slice(0, 7), req.user.id]
+      : [t, today().slice(0, 7)]
   );
 
-  const recentActivity = db.all(
+  const recentActivity = isClient || isStaff ? [] : db.all(
     `SELECT a.*, u.full_name AS user_name FROM activity_log a
        LEFT JOIN users u ON u.id = a.user_id
       WHERE a.tenant_id = ? ORDER BY a.id DESC LIMIT 8`, [t]
   );
 
-  const revenueByMonth = db.all(
+  const revenueByMonth = isStaff ? [] : db.all(
     `SELECT substr(i.issue_date,1,7) AS month,
             COALESCE(SUM(ii.quantity * ii.unit_price),0) AS total
        FROM invoices i JOIN invoice_items ii ON ii.invoice_id = i.id
@@ -132,8 +223,10 @@ router.get('/dashboard', auth.requireAuth, (req, res) => {
   ).reverse();
 
   const tasksByStatus = db.all(
-    `SELECT status, COUNT(*) AS c FROM tasks WHERE tenant_id = ? ${isClient ? 'AND project_id IN (SELECT id FROM projects WHERE client_id = ?)' : ''} GROUP BY status`,
-    p
+    `SELECT status, COUNT(*) AS c FROM tasks WHERE tenant_id = ?
+       ${isClient ? 'AND project_id IN (SELECT id FROM projects WHERE client_id = ?)' : ''}
+       ${isStaff ? 'AND assignee_id = ?' : ''} GROUP BY status`,
+    isClient ? [t, clientId] : isStaff ? [t, req.user.id] : [t]
   );
 
   res.json({
@@ -191,9 +284,11 @@ router.put('/clients/:id', auth.requireAuth, auth.requireRole('owner', 'staff'),
   if (!c) return bad(res, 'Client introuvable', 404);
   db.run(
     `UPDATE clients SET name=?, contact_name=?, email=?, phone=?, address=?, vat_number=?, website=?, industry=?, status=?, notes=? WHERE id=?`,
-    [str(req.body.name) || c.name, str(req.body.contact_name), str(req.body.email), str(req.body.phone),
-     str(req.body.address), str(req.body.vat_number), str(req.body.website), str(req.body.industry),
-     str(req.body.status) || c.status, str(req.body.notes), c.id]
+    [pick(req.body.name, c.name) || c.name, pick(req.body.contact_name, c.contact_name),
+     pick(req.body.email, c.email), pick(req.body.phone, c.phone),
+     pick(req.body.address, c.address), pick(req.body.vat_number, c.vat_number),
+     pick(req.body.website, c.website), pick(req.body.industry, c.industry),
+     pick(req.body.status, c.status) || c.status, pick(req.body.notes, c.notes), c.id]
   );
   logActivity(t, req.user.id, 'update', 'client', c.id, c.name);
   res.json(db.get('SELECT * FROM clients WHERE id = ?', [c.id]));
@@ -246,9 +341,11 @@ router.put('/projects/:id', auth.requireAuth, auth.requireRole('owner', 'staff')
   if (!p) return bad(res, 'Projet introuvable', 404);
   db.run(
     `UPDATE projects SET client_id=?, name=?, description=?, status=?, budget=?, start_date=?, end_date=? WHERE id=?`,
-    [req.body.client_id ? num(req.body.client_id) : null, str(req.body.name) || p.name,
-     str(req.body.description), str(req.body.status) || p.status, num(req.body.budget, p.budget),
-     str(req.body.start_date), str(req.body.end_date), p.id]
+    [has(req.body.client_id) ? (req.body.client_id ? num(req.body.client_id) : null) : p.client_id,
+     pick(req.body.name, p.name) || p.name,
+     pick(req.body.description, p.description), pick(req.body.status, p.status) || p.status,
+     pickNum(req.body.budget, p.budget),
+     pick(req.body.start_date, p.start_date), pick(req.body.end_date, p.end_date), p.id]
   );
   logActivity(t, req.user.id, 'update', 'project', p.id, p.name);
   res.json(db.get('SELECT * FROM projects WHERE id = ?', [p.id]));
@@ -269,6 +366,7 @@ router.delete('/projects/:id', auth.requireAuth, auth.requireRole('owner'), (req
 router.get('/tasks', auth.requireAuth, (req, res) => {
   const t = req.user.tenant_id;
   const isClient = req.user.role === 'client';
+  const isStaff = req.user.role === 'staff';
   const rows = db.all(
     `SELECT tk.*, p.name AS project_name, u.full_name AS assignee_name
        FROM tasks tk
@@ -279,6 +377,8 @@ router.get('/tasks', auth.requireAuth, (req, res) => {
                tk.due_date IS NULL, tk.due_date`,
     isClient ? [t, req.user.client_id] : [t]
   );
+  // Le collaborateur voit ses tâches ET celles de ses projets (pour pouvoir
+  // collaborer), mais l'écran « Mes tâches » filtre côté client sur assignee.
   res.json(rows);
 });
 
@@ -310,9 +410,10 @@ router.put('/tasks/:id', auth.requireAuth, (req, res) => {
   const completedAt = status === 'done' ? (task.completed_at || new Date().toISOString()) : null;
   db.run(
     `UPDATE tasks SET title=?, description=?, assignee_id=?, status=?, priority=?, due_date=?, completed_at=? WHERE id=?`,
-    [str(req.body.title) || task.title, str(req.body.description),
-     req.body.assignee_id ? num(req.body.assignee_id) : task.assignee_id,
-     status, str(req.body.priority) || task.priority, str(req.body.due_date), completedAt, task.id]
+    [pick(req.body.title, task.title) || task.title, pick(req.body.description, task.description),
+     has(req.body.assignee_id) ? (req.body.assignee_id ? num(req.body.assignee_id) : null) : task.assignee_id,
+     status, pick(req.body.priority, task.priority) || task.priority,
+     pick(req.body.due_date, task.due_date), completedAt, task.id]
   );
   logActivity(t, req.user.id, 'update', 'task', task.id, `${task.title} → ${status}`);
   res.json(db.get('SELECT * FROM tasks WHERE id = ?', [task.id]));
@@ -333,14 +434,17 @@ router.delete('/tasks/:id', auth.requireAuth, auth.requireRole('owner', 'staff')
 router.get('/time', auth.requireAuth, (req, res) => {
   const t = req.user.tenant_id;
   const isClient = req.user.role === 'client';
+  const isStaff = req.user.role === 'staff';
   const rows = db.all(
     `SELECT te.*, u.full_name AS user_name, p.name AS project_name
        FROM time_entries te
        LEFT JOIN users u ON u.id = te.user_id
        LEFT JOIN projects p ON p.id = te.project_id
-      WHERE te.tenant_id = ? ${isClient ? 'AND p.client_id = ?' : ''}
+      WHERE te.tenant_id = ?
+        ${isClient ? 'AND p.client_id = ?' : ''}
+        ${isStaff ? 'AND te.user_id = ?' : ''}
       ORDER BY te.entry_date DESC, te.id DESC LIMIT 300`,
-    isClient ? [t, req.user.client_id] : [t]
+    isClient ? [t, req.user.client_id] : isStaff ? [t, req.user.id] : [t]
   );
   res.json(rows);
 });
@@ -519,7 +623,7 @@ router.put('/expenses/:id', auth.requireAuth, auth.requireRole('owner'), (req, r
   const e = owned('expenses', req.params.id, t);
   if (!e) return bad(res, 'Note de frais introuvable', 404);
   const status = str(req.body.status) || e.status;
-  db.run('UPDATE expenses SET status=?, note=? WHERE id=?', [status, str(req.body.note) || e.note, e.id]);
+  db.run('UPDATE expenses SET status=?, note=? WHERE id=?', [status, pick(req.body.note, e.note), e.id]);
   logActivity(t, req.user.id, 'update', 'expense', e.id, status);
   res.json(db.get('SELECT * FROM expenses WHERE id = ?', [e.id]));
 });
@@ -678,11 +782,58 @@ router.post('/documents', auth.requireAuth, auth.requireRole('owner', 'staff'), 
   res.status(201).json(db.get('SELECT * FROM documents WHERE id = ?', [r.lastId]));
 });
 
+/**
+ * Téléversement réel d'un fichier (multipart/form-data, champ `file`).
+ * Le fichier est stocké hors du dossier public et servi uniquement par la
+ * route authentifiée ci-dessous : un document client ne doit jamais être
+ * accessible à qui possède l'URL.
+ */
+router.post('/documents/upload', auth.requireAuth, auth.requireRole('owner', 'staff'), upload.single('file'), (req, res) => {
+  const t = req.user.tenant_id;
+  if (!req.file) return bad(res, 'Aucun fichier reçu');
+  const name = str(req.body.name) || req.file.originalname || 'Document';
+  const clientId = req.body.client_id ? num(req.body.client_id) : null;
+  if (clientId && !owned('clients', clientId, t)) {
+    fs.unlink(req.file.path, () => {});
+    return bad(res, 'Client invalide');
+  }
+  const r = db.run(
+    `INSERT INTO documents (tenant_id,client_id,name,category,file_url,mime_type,size_bytes,uploaded_by)
+     VALUES (?,?,?,?,?,?,?,?)`,
+    [t, clientId, name, str(req.body.category) || 'general', req.file.filename,
+     req.file.mimetype, req.file.size, req.user.id]
+  );
+  logActivity(t, req.user.id, 'create', 'document', r.lastId, name);
+  res.status(201).json(db.get('SELECT * FROM documents WHERE id = ?', [r.lastId]));
+});
+
+/** Sert le fichier d'un document, après contrôle du tenant et du rôle. */
+router.get('/documents/:id/file', auth.requireAuth, (req, res) => {
+  const t = req.user.tenant_id;
+  const d = owned('documents', req.params.id, t);
+  if (!d) return bad(res, 'Document introuvable', 404);
+  if (req.user.role === 'client' && d.client_id !== req.user.client_id) return bad(res, 'Accès refusé', 403);
+  if (!d.file_url) return bad(res, 'Aucun fichier associé', 404);
+  // Un document ancien peut porter une URL externe : on la redirige.
+  if (/^https?:\/\//i.test(d.file_url)) return res.redirect(d.file_url);
+  const filePath = path.join(UPLOAD_DIR, path.basename(d.file_url));
+  if (!fs.existsSync(filePath)) return bad(res, 'Fichier introuvable sur le disque', 404);
+  res.setHeader('Content-Type', d.mime_type || 'application/octet-stream');
+  res.setHeader('Content-Disposition', `inline; filename="${encodeURIComponent(d.name)}"`);
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  fs.createReadStream(filePath).pipe(res);
+});
+
 router.delete('/documents/:id', auth.requireAuth, auth.requireRole('owner', 'staff'), (req, res) => {
   const t = req.user.tenant_id;
   const d = owned('documents', req.params.id, t);
   if (!d) return bad(res, 'Document introuvable', 404);
   db.run('DELETE FROM documents WHERE id = ?', [d.id]);
+  // Supprime aussi le fichier physique (uniquement s'il est géré localement).
+  if (d.file_url && !/^https?:\/\//i.test(d.file_url)) {
+    fs.unlink(path.join(UPLOAD_DIR, path.basename(d.file_url)), () => {});
+  }
+  logActivity(t, req.user.id, 'delete', 'document', d.id, d.name);
   res.json({ ok: true });
 });
 
@@ -723,11 +874,18 @@ router.put('/users/:id', auth.requireAuth, auth.requireRole('owner'), (req, res)
   const t = req.user.tenant_id;
   const u = db.get('SELECT * FROM users WHERE id = ? AND tenant_id = ?', [req.params.id, t]);
   if (!u) return bad(res, 'Utilisateur introuvable', 404);
+  // Un responsable ne peut pas se retirer lui-même le rôle `owner` : il
+  // verrouillerait l'entreprise hors de son propre compte d'administration.
+  const nextRole = str(req.body.role) || u.role;
+  if (u.id === req.user.id && u.role === 'owner' && nextRole !== 'owner') {
+    return bad(res, 'Vous ne pouvez pas retirer votre propre rôle de responsable');
+  }
   db.run(
     `UPDATE users SET full_name=?, role=?, job_title=?, phone=?, client_id=?, hourly_rate=?, status=? WHERE id=?`,
-    [str(req.body.full_name) || u.full_name, str(req.body.role) || u.role, str(req.body.job_title),
-     str(req.body.phone), req.body.client_id ? num(req.body.client_id) : u.client_id,
-     num(req.body.hourly_rate, u.hourly_rate), str(req.body.status) || u.status, u.id]
+    [pick(req.body.full_name, u.full_name) || u.full_name, nextRole,
+     pick(req.body.job_title, u.job_title), pick(req.body.phone, u.phone),
+     has(req.body.client_id) ? (req.body.client_id ? num(req.body.client_id) : null) : u.client_id,
+     pickNum(req.body.hourly_rate, u.hourly_rate), pick(req.body.status, u.status) || u.status, u.id]
   );
   if (str(req.body.password)) {
     db.run('UPDATE users SET password_hash = ? WHERE id = ?', [auth.hashPassword(str(req.body.password)), u.id]);
@@ -748,9 +906,11 @@ router.put('/settings', auth.requireAuth, auth.requireRole('owner'), (req, res) 
   const cur = db.get('SELECT * FROM tenants WHERE id = ?', [t]);
   db.run(
     `UPDATE tenants SET name=?, legal_name=?, vat_number=?, email=?, phone=?, address=?, currency=?, locale=?, logo_url=? WHERE id=?`,
-    [str(req.body.name) || cur.name, str(req.body.legal_name), str(req.body.vat_number), str(req.body.email),
-     str(req.body.phone), str(req.body.address), str(req.body.currency) || cur.currency,
-     str(req.body.locale) || cur.locale, str(req.body.logo_url), t]
+    [pick(req.body.name, cur.name) || cur.name, pick(req.body.legal_name, cur.legal_name),
+     pick(req.body.vat_number, cur.vat_number), pick(req.body.email, cur.email),
+     pick(req.body.phone, cur.phone), pick(req.body.address, cur.address),
+     pick(req.body.currency, cur.currency) || cur.currency,
+     pick(req.body.locale, cur.locale) || cur.locale, pick(req.body.logo_url, cur.logo_url), t]
   );
   logActivity(t, req.user.id, 'update', 'tenant', t, 'Paramètres entreprise');
   res.json(db.get('SELECT * FROM tenants WHERE id = ?', [t]));
@@ -762,6 +922,82 @@ router.get('/activity', auth.requireAuth, auth.requireRole('owner', 'staff'), (r
        LEFT JOIN users u ON u.id = a.user_id
       WHERE a.tenant_id = ? ORDER BY a.id DESC LIMIT 200`, [req.user.tenant_id]
   ));
+});
+
+/* ------------------------------------------------------------------ */
+/* Devis → facture                                                     */
+/* ------------------------------------------------------------------ */
+/**
+ * Transforme un devis accepté en facture. Le devis d'origine est conservé
+ * (traçabilité commerciale) et la facture reprend ses lignes à l'identique.
+ * Refus si le document n'est pas un devis, ou s'il a déjà été converti.
+ */
+router.post('/invoices/:id/convert', auth.requireAuth, auth.requireRole('owner', 'staff'), (req, res) => {
+  const t = req.user.tenant_id;
+  const quote = owned('invoices', req.params.id, t);
+  if (!quote) return bad(res, 'Document introuvable', 404);
+  if (quote.kind !== 'quote') return bad(res, 'Seul un devis peut être converti en facture');
+  if (quote.converted_invoice_id) {
+    return bad(res, 'Ce devis a déjà été converti en facture', 409);
+  }
+  const items = db.all('SELECT * FROM invoice_items WHERE invoice_id = ? ORDER BY id', [quote.id]);
+  if (!items.length) return bad(res, 'Le devis ne contient aucune ligne');
+
+  const created = db.transaction(() => {
+    const number = nextNumber(t, 'invoice');
+    const r = db.run(
+      `INSERT INTO invoices (tenant_id,client_id,project_id,number,kind,status,issue_date,due_date,currency,notes)
+       VALUES (?,?,?,?,?,?,?,?,?,?)`,
+      [t, quote.client_id, quote.project_id, number, 'invoice', 'draft', today(),
+       str(req.body.due_date) || quote.due_date, quote.currency,
+       quote.notes ? `Converti depuis le devis ${quote.number}. ${quote.notes}` : `Converti depuis le devis ${quote.number}.`]
+    );
+    for (const it of items) {
+      db.run(
+        `INSERT INTO invoice_items (invoice_id,description,quantity,unit_price,vat_rate) VALUES (?,?,?,?,?)`,
+        [r.lastId, it.description, it.quantity, it.unit_price, it.vat_rate]
+      );
+    }
+    db.run(`UPDATE invoices SET converted_invoice_id = ? WHERE id = ?`, [r.lastId, quote.id]);
+    return r.lastId;
+  });
+  logActivity(t, req.user.id, 'convert', 'invoice', created, `${quote.number} → facture`);
+  res.status(201).json(invoiceWithItems(created, t));
+});
+
+/* ------------------------------------------------------------------ */
+/* Membres d'un projet                                                 */
+/* ------------------------------------------------------------------ */
+router.get('/projects/:id/members', auth.requireAuth, (req, res) => {
+  const t = req.user.tenant_id;
+  const p = owned('projects', req.params.id, t);
+  if (!p) return bad(res, 'Projet introuvable', 404);
+  if (req.user.role === 'client' && p.client_id !== req.user.client_id) return bad(res, 'Accès refusé', 403);
+  res.json(db.all(
+    `SELECT u.id, u.full_name, u.email, u.role, u.job_title
+       FROM project_members pm JOIN users u ON u.id = pm.user_id
+      WHERE pm.project_id = ? ORDER BY u.full_name`, [p.id]
+  ));
+});
+
+router.put('/projects/:id/members', auth.requireAuth, auth.requireRole('owner', 'staff'), (req, res) => {
+  const t = req.user.tenant_id;
+  const p = owned('projects', req.params.id, t);
+  if (!p) return bad(res, 'Projet introuvable', 404);
+  const ids = Array.isArray(req.body.user_ids) ? req.body.user_ids.map(Number).filter(Boolean) : [];
+  // On ne garde que des utilisateurs internes du tenant (jamais un compte client).
+  const valid = ids.filter((id) => {
+    const u = db.get('SELECT id, role FROM users WHERE id = ? AND tenant_id = ?', [id, t]);
+    return u && u.role !== 'client';
+  });
+  db.transaction(() => {
+    db.run('DELETE FROM project_members WHERE project_id = ?', [p.id]);
+    for (const id of valid) {
+      db.run('INSERT OR IGNORE INTO project_members (project_id, user_id) VALUES (?,?)', [p.id, id]);
+    }
+  });
+  logActivity(t, req.user.id, 'update', 'project', p.id, `${valid.length} membre(s)`);
+  res.json({ ok: true, count: valid.length });
 });
 
 module.exports = router;

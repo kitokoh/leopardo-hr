@@ -109,6 +109,7 @@ CREATE TABLE IF NOT EXISTS invoices (
   due_date      TEXT,
   currency      TEXT NOT NULL DEFAULT 'EUR',
   notes         TEXT,
+  converted_invoice_id INTEGER REFERENCES invoices(id) ON DELETE SET NULL,
   created_at    TEXT NOT NULL DEFAULT (datetime('now')),
   UNIQUE (tenant_id, number)
 );
@@ -208,3 +209,4 @@ CREATE INDEX IF NOT EXISTS idx_leave_tenant      ON leave_requests(tenant_id);
 CREATE INDEX IF NOT EXISTS idx_tickets_tenant    ON tickets(tenant_id);
 CREATE INDEX IF NOT EXISTS idx_documents_tenant  ON documents(tenant_id);
 CREATE INDEX IF NOT EXISTS idx_activity_tenant   ON activity_log(tenant_id);
+CREATE INDEX IF NOT EXISTS idx_project_members   ON project_members(user_id);

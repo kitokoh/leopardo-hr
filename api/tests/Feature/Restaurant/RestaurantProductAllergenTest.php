@@ -164,7 +164,9 @@ class RestaurantProductAllergenTest extends TestCase
 
         $response->assertOk();
 
-        $products = collect($response->json('data.menu'))
+        /** @var array<int, array<string, mixed>> $menu */
+        $menu = $response->json('data.menu');
+        $products = collect($menu)
             ->flatMap(fn (array $category): array => $category['products'] ?? [])
             ->values();
 
