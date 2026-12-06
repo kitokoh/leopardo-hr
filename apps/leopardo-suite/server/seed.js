@@ -178,16 +178,27 @@ async function main() {
       db.run('INSERT INTO ticket_messages (ticket_id,author_id,body) VALUES (?,?,?)', [id, owner, msg]);
     }
 
-    // Documents
+    // Documents — de vrais fichiers sont écrits sur disque pour que le bouton
+    // « Ouvrir » fonctionne dès la démonstration (sinon la carte est inerte).
+    const fs = require('fs');
+    const path = require('path');
+    const uploadDir = process.env.LEOPARDO_UPLOAD_DIR || path.join(db.DATA_DIR, 'uploads');
+    if (!fs.existsSync(uploadDir)) fs.mkdirSync(uploadDir, { recursive: true });
+
     const docDefs = [
-      [clients[0], 'Contrat cadre 2026.pdf', 'contract'],
-      [clients[0], 'Spécifications portail v2.pdf', 'spec'],
-      [clients[1], 'Rapport audit phase 1.pdf', 'report'],
-      [null, 'Modèle de devis.docx', 'template'],
+      [clients[0], 'Contrat cadre 2026.pdf', 'contract', 'Contrat cadre 2026 — Groupe Verdier\n\nPrestations : refonte du portail fournisseurs.\nDurée : 12 mois.\n'],
+      [clients[0], 'Spécifications portail v2.pdf', 'spec', 'Spécifications fonctionnelles — Portail v2\n\n1. Authentification\n2. Suivi des commandes\n3. Facturation\n'],
+      [clients[1], 'Rapport audit phase 1.pdf', 'report', 'Rapport d\'audit — Phase 1\n\nPoints relevés : 12\nPoints bloquants : 3\n'],
+      [null, 'Modèle de devis.docx', 'template', 'Modèle de devis — Atelier Nord\n\nDésignation | Quantité | Prix unitaire | TVA\n'],
     ];
-    for (const [c, name, cat] of docDefs) {
-      db.run(`INSERT INTO documents (tenant_id,client_id,name,category,uploaded_by) VALUES (?,?,?,?,?)`,
-        [t, c, name, cat, owner]);
+    for (const [c, name, cat, content] of docDefs) {
+      const stored = `${Date.now()}-${Math.random().toString(36).slice(2, 10)}.txt`;
+      fs.writeFileSync(path.join(uploadDir, stored), content, 'utf8');
+      db.run(
+        `INSERT INTO documents (tenant_id,client_id,name,category,file_url,mime_type,size_bytes,uploaded_by)
+         VALUES (?,?,?,?,?,?,?,?)`,
+        [t, c, name, cat, stored, 'text/plain', Buffer.byteLength(content), owner]
+      );
     }
 
     db.run(`INSERT INTO activity_log (tenant_id,user_id,action,entity,entity_id,detail) VALUES (?,?,?,?,?,?)`,
