@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:leopardo_core/core/api/api_client.dart';
 import 'package:leopardo_core/core/api/session_expired_handler.dart';
@@ -11,10 +13,16 @@ class AuthState {
   final bool isLoading;
   final Employee? employee;
   final String? error;
+
   /// Token de challenge 2FA (non null → l'utilisateur doit saisir son code TOTP).
   final String? mfaChallengeToken;
 
-  AuthState({this.isLoading = false, this.employee, this.error, this.mfaChallengeToken});
+  AuthState({
+    this.isLoading = false,
+    this.employee,
+    this.error,
+    this.mfaChallengeToken,
+  });
 
   AuthState copyWith({
     bool? isLoading,
@@ -28,7 +36,9 @@ class AuthState {
       isLoading: isLoading ?? this.isLoading,
       employee: employee ?? this.employee,
       error: clearError ? null : (error ?? this.error),
-      mfaChallengeToken: clearMfaChallenge ? null : (mfaChallengeToken ?? this.mfaChallengeToken),
+      mfaChallengeToken: clearMfaChallenge
+          ? null
+          : (mfaChallengeToken ?? this.mfaChallengeToken),
     );
   }
 }
@@ -40,15 +50,56 @@ class AuthNotifier extends StateNotifier<AuthState> {
   final PushNotificationService _pushNotifications;
   final ApiClient _apiClient;
 
+  /// #10312 — timer du délai de démarrage de `checkAuth()`.
+  ///
+  /// `Future.timeout()` programme un `Timer` interne qu'aucun appelant ne peut
+  /// annuler. Quand le notifier est détruit alors que la requête est encore en
+  /// vol (test widget qui démonte l'arbre, changement de compte, hot restart),
+  /// ce timer survit à l'arbre : `flutter test` échoue avec
+  /// « A Timer is still pending even after the widget tree was disposed ».
+  ///
+  /// Le délai est donc porté par un `Timer` que l'on possède — annulé dans
+  /// `dispose()` — et la course entre la réponse et l'expiration est arbitrée
+  /// par un `Completer` unique. Le comportement observable est inchangé :
+  /// au-delà de `_startupAuthTimeout`, `checkAuth()` rend la main sans
+  /// employé, exactement comme le faisait `timeout()`.
+  Timer? _startupTimer;
+  Completer<void>? _startupCompleter;
+
   AuthNotifier(this._repository, this._pushNotifications, this._apiClient)
-      : super(AuthState(isLoading: true)) {
+    : super(AuthState(isLoading: true)) {
     Future.microtask(checkAuth);
+  }
+
+  @override
+  void dispose() {
+    _startupTimer?.cancel();
+    _startupTimer = null;
+    // Un `Completer` jamais complété laisserait l'`await` suspendu pour
+    // toujours : on le clôt avant de rendre la main.
+    final pending = _startupCompleter;
+    if (pending != null && !pending.isCompleted) {
+      pending.complete();
+    }
+    _startupCompleter = null;
+    super.dispose();
   }
 
   Future<void> checkAuth() async {
     state = state.copyWith(isLoading: true);
+
+    final completer = Completer<void>();
+    _startupCompleter = completer;
+    _startupTimer?.cancel();
+    _startupTimer = Timer(_startupAuthTimeout, () {
+      if (!completer.isCompleted) completer.complete();
+    });
+
     try {
-      final data = await _repository.checkAuth().timeout(_startupAuthTimeout);
+      final data = await Future.any<Map<String, dynamic>?>([
+        _repository.checkAuth(),
+        completer.future.then((_) => null),
+      ]);
       // Le notifier peut avoir été disposé pendant l'attente (écran quitté,
       // arbre de widgets démonté) : écrire `state` après coup lèverait
       // « Tried to use a disposed StateNotifier » (#10280).
@@ -61,11 +112,19 @@ class AuthNotifier extends StateNotifier<AuthState> {
     } catch (e) {
       if (!mounted) return;
       state = state.copyWith(isLoading: false);
+    } finally {
+      _startupTimer?.cancel();
+      _startupTimer = null;
+      if (identical(_startupCompleter, completer)) _startupCompleter = null;
     }
   }
 
   Future<bool> login(String email, String password) async {
-    state = state.copyWith(isLoading: true, clearError: true, clearMfaChallenge: true);
+    state = state.copyWith(
+      isLoading: true,
+      clearError: true,
+      clearMfaChallenge: true,
+    );
     try {
       final data = await _repository.login(email, password);
 

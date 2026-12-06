@@ -332,6 +332,12 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           lfs: false
+          # #10324 : le gate Dart incrémental se replie sur `HEAD^` quand
+          # `BASE_SHA` est vide (workflow_dispatch, ou `github.event.before`
+          # absent). Un checkout superficiel (défaut = 1 commit) n'a PAS de
+          # `HEAD^` → `fatal: bad revision 'HEAD^'` et les 19 jobs `Analyze`
+          # échouaient sur `main`. Historique complet requis pour ce repli.
+          fetch-depth: 0
 
       - name: Setup Flutter + Java
         uses: ./.github/actions/setup-flutter-android
@@ -399,12 +405,11 @@ jobs:
           elif git rev-parse --verify --quiet HEAD^ >/dev/null; then
             git diff -z --diff-filter=ACMR --name-only HEAD^ HEAD -- '*.dart' > /tmp/changed-dart-files
           else
-            # Aucune base comparable (clone superficiel sans parent) : on ne
-            # peut pas prouver qu'un fichier Dart a change, donc on ne fait pas
-            # echouer la garde incrementale — `flutter analyze` reste execute
-            # plus bas et porte le verdict complet.
-            echo "::notice::aucune base de diff disponible (HEAD^ absent) — garde Dart incrementale ignoree."
-            : > /tmp/changed-dart-files
+            # #10324 : ni base explicite ni parent (commit racine, ou checkout
+            # superficiel malgre `fetch-depth: 0`). On ne casse pas le job :
+            # on analyse tout, ce qui est le comportement sur.
+            echo "::warning::Aucune base de diff (BASE_SHA vide, pas de HEAD^) - analyse complete."
+            git ls-files -z -- '*.dart' > /tmp/changed-dart-files
           fi
           project_prefix="${{ matrix.project.path }}/"
           : > /tmp/changed-dart-files-relative
