@@ -127,7 +127,7 @@ utilisée par le web**, donc web et mobile ne peuvent plus diverger. Android
 
 | Zone | Raison |
 |---|---|
-| `(dashboard)/*` (espace authentifié) | Même application Next.js, même origine que les surfaces publiques. C'est l'**étape 1** d'ADR-0039 : extraire `front/dashboard` sur `app.leopardo-rh.com`. Non fait à ce jour. |
+| ~~`(dashboard)/*` (espace authentifié)~~ | **Fait** (#10311, ADR-0039 étape 1) : extrait dans `front/dashboard`, servi sur `app.leopardo-rh.com`, avec son propre `package.json`, son propre build et sa propre origine. `front/web` ne contient plus `(dashboard)` ; ses anciens chemins y répondent par une redirection 307 vers l'app dédiée. |
 | `leopardo_public` (mobile) | Multi-verticales **par conception** : elle sert le visiteur qui ne sait pas encore ce qu'il cherche. Elle applique l'identité de la verticale sur les fiches, pas au niveau de l'app. |
 | Apps mobiles professionnelles | Portent la marque de leur tenant (`TenantTheme`), pas une identité de surface publique (ADR-0035 §Périmètre). |
 | `Modules/Showcase` (BC-27), `Modules/Platform`, `front/zkteco-kiosk`, `front/web-offline` | Hors périmètre, laissés intacts. |

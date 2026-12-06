@@ -30,7 +30,6 @@ class SalonAvailabilityTest extends TestCase
 
     private Company $company;
 
-    private Salon $salon;
 
     private SalonService $service;
 
@@ -56,7 +55,6 @@ class SalonAvailabilityTest extends TestCase
             'timezone' => 'Europe/Paris',
             'currency' => 'EUR',
         ]);
-        $this->salon = $salon;
 
         /** @var SalonService $service */
         $service = SalonService::query()->create([

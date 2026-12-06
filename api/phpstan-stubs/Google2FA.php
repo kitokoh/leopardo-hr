@@ -54,6 +54,7 @@ declare(strict_types=1);
  *
  * @see app/Core/Auth/Infrastructure/Services/SuperAdminService.php
  */
+
 namespace PragmaRX\Google2FA;
 
 /**

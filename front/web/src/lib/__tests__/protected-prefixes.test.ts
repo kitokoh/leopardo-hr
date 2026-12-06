@@ -1,4 +1,4 @@
-import { readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { PROTECTED_PREFIXES, VITRINE_LANG_PREFIXES } from '@/lib/protected-prefixes';
@@ -76,27 +76,22 @@ describe('protected prefixes (source unique #3377)', () => {
    * force la décision : tout nouveau répertoire de la zone dashboard doit
    * être protégé OU allowlisté ici avec une justification écrite.
    */
-  it('chaque route de src/app/(dashboard) correspond à un préfixe protégé (anti-oubli #7663)', () => {
-    // Exceptions assumées — justifier chaque entrée :
-    // - /travel : partage son préfixe avec la route publique /travel/contact
-    //   (vitrine agence de voyages) ; le gate exige un split de routes
-    //   (précédent /restaurant → /restaurateur), suivi hors #7663.
-    const allowlisted = ['/travel'];
-    const entries = readdirSync(join(__dirname, '../../app/(dashboard)'), {
-      withFileTypes: true,
-    });
-    const routes = entries
-      .filter((e) => e.isDirectory() && !e.name.startsWith('(') && !e.name.startsWith('__'))
-      .map((e) => `/${e.name}`);
-    for (const route of routes) {
-      const covered =
-        allowlisted.includes(route) ||
-        PROTECTED_PREFIXES.some((p) => route === p || route.startsWith(`${p}/`));
-      if (!covered) {
-        throw new Error(
-          `${route} (src/app/(dashboard)) n'est ni dans PROTECTED_PREFIXES ni allowlisté — décider et documenter (#7663)`,
-        );
-      }
-    }
+  /**
+   * ADR-0039 §3 étape 1 (#10311) — l'espace entreprise authentifié a été
+   * EXTRAIT dans `front/dashboard` (app.leopardo-rh.com). Ce test remplace
+   * l'anti-oubli #7663 : il n'y a plus de répertoire `(dashboard)` à parcourir
+   * ici, et la seule chose qui reste à garantir est que ces chemins ne sont
+   * plus rendus par cette application.
+   */
+  it("l'espace authentifié n'est plus rendu par front/web (ADR-0039 étape 1, #10311)", () => {
+    expect(existsSync(join(__dirname, '../../app/(dashboard)'))).toBe(false);
+  });
+
+  it('chaque préfixe protégé est redirigé vers l’application dashboard dédiée (#10311)', () => {
+    // Le gate de session local a été remplacé par une redirection 307 vers
+    // `DASHBOARD_APP_ORIGIN` : une route extraite ne doit jamais être servie
+    // (ni 404, ni rendu) par l'application publique.
+    expect(proxySrc).toContain('DASHBOARD_APP_ORIGIN');
+    expect(proxySrc).toMatch(/if \(isDashboard\) \{[\s\S]*?NextResponse\.redirect\(target, 307\)/);
   });
 });

@@ -33,7 +33,6 @@ class StockMovementContractTest extends TestCase
 
     private Company $company;
 
-    private Employee $principal;
 
     protected function setUp(): void
     {
@@ -52,7 +51,6 @@ class StockMovementContractTest extends TestCase
             'role' => 'manager',
             'manager_role' => 'principal',
         ]);
-        $this->principal = $principal;
 
         Sanctum::actingAs($principal);
     }
@@ -290,7 +288,9 @@ class StockMovementContractTest extends TestCase
             ->assertStatus(200)
             ->assertJsonPath('data.totals.verticals', 5);
 
-        $verticals = collect($response->json('data.verticals'))
+        $verticalsRaw = $response->json('data.verticals');
+        /** @var array<int, mixed> $verticalsRaw */
+        $verticals = collect($verticalsRaw)
             ->keyBy('vertical');
 
         $this->assertSame(1, $verticals['retail']['lines']);
@@ -346,7 +346,9 @@ class StockMovementContractTest extends TestCase
 
         $response = $this->getJson('/api/v1/inventory/consolidated')->assertStatus(200);
 
-        $verticals = collect($response->json('data.verticals'))->keyBy('vertical');
+        $verticalsRaw2 = $response->json('data.verticals');
+        /** @var array<int, mixed> $verticalsRaw2 */
+        $verticals = collect($verticalsRaw2)->keyBy('vertical');
 
         // Le tenant B ne voit AUCUNE ligne de stock du tenant A.
         $this->assertSame(0, $verticals['retail']['lines']);

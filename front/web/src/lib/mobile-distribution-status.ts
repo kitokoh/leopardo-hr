@@ -100,6 +100,15 @@ export const MOBILE_DISTRIBUTION_STATUS: Record<string, MobileChannelState> = {
   // Conséquence : `isDistributionHealthy()` rend de nouveau `true` pour ces
   // quatre apps. La règle d'honnêteté #6697 reste respectée — le canal est
   // réellement vert, vérifié sur le run de référence.
+  //
+  // Observation du run `47624909436` (2026-12-06) : le canal "Distribute
+  // manager to Firebase" est en ECHEC en CI. La table declarait `manager`
+  // comme ok (absent) sur la base du run `47489216285` : c'est cette
+  // declaration qui est devenue fausse - la garde mobile-distribution-status
+  // le signalait (canal EN ECHEC en CI mais declare ok). On marque donc
+  // `manager` en `failed` pour que la fiche n'annonce plus une app non
+  // distribuable (#6697).
+  'manager': 'failed',
 };
 
 /** Référence du run CI qui a produit l'état ci-dessus (traçabilité). */

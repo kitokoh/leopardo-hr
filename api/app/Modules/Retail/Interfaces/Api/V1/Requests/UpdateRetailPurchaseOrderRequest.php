@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Retail\Interfaces\Api\V1\Requests;
 
+use App\Core\Auth\Domain\Models\Employee;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -25,7 +26,9 @@ class UpdateRetailPurchaseOrderRequest extends FormRequest
      */
     public function rules(): array
     {
-        $companyId = (string) $this->user()?->company_id;
+                /** @var Employee|null $user */
+        $user = $this->user();
+        $companyId = (string) $user?->company_id;
 
         return [
             'expected_at' => ['nullable', 'date'],

@@ -139,7 +139,7 @@ final class CreateOnlineOrderAction
                 'note_redacted' => $data['note_redacted'] ?? null,
                 'delivery_address' => $data['delivery_address'] ?? null,
                 'delivery_instructions' => $data['delivery_instructions'] ?? null,
-                'delivery_fee_minor' => $zone?->fee_minor ?? 0,
+                'delivery_fee_minor' => $zone !== null ? $zone->fee_minor : 0,
                 'idempotency_key' => $data['idempotency_key'] ?? null,
                 'version' => 1,
             ]);

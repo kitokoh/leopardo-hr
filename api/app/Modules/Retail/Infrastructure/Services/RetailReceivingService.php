@@ -13,6 +13,7 @@ use App\Modules\Retail\Domain\Models\RetailPurchaseOrder;
 use App\Modules\Retail\Domain\Models\RetailPurchaseOrderItem;
 use App\Modules\Retail\Domain\Models\RetailReceiving;
 use App\Modules\Retail\Domain\Models\RetailReceivingItem;
+use App\Modules\Retail\Application\Services\RetailStockService;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Validation\ValidationException;
 
@@ -150,7 +151,7 @@ final class RetailReceivingService
             ]);
         }
 
-        $unitCostMinor = isset($line['unit_cost_minor']) && $line['unit_cost_minor'] !== null
+        $unitCostMinor = isset($line['unit_cost_minor'])
             ? (int) $line['unit_cost_minor']
             : null;
 

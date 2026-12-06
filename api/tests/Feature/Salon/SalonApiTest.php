@@ -33,9 +33,7 @@ class SalonApiTest extends TestCase
 
     private Company $companyB;
 
-    private Salon $salonA;
 
-    private Salon $salonB;
 
     private SalonService $serviceA;
 
@@ -71,8 +69,8 @@ class SalonApiTest extends TestCase
         ]);
         $this->companyB = $companyB;
 
-        $this->salonA = $this->makeSalon($companyA, 'atelier-a', 'Atelier A');
-        $this->salonB = $this->makeSalon($companyB, 'atelier-b', 'Atelier B');
+        $this->makeSalon($companyA, 'atelier-a', 'Atelier A');
+        $this->makeSalon($companyB, 'atelier-b', 'Atelier B');
 
         $this->serviceA = $this->makeService($companyA, 'Coupe', 60, 4500);
         $this->makeService($companyB, 'Coupe B', 60, 5000);
@@ -194,7 +192,7 @@ class SalonApiTest extends TestCase
             ->assertJsonCount(7, 'data.hours');
 
         // Aucune fuite : ni company_id, ni notes.
-        $this->assertStringNotContainsString('company_id', $response->getContent());
+        $this->assertStringNotContainsString('company_id', (string) $response->getContent());
     }
 
     public function test_public_vitrine_unknown_slug_is_404(): void
@@ -295,7 +293,7 @@ class SalonApiTest extends TestCase
 
         Sanctum::actingAs($this->clientA, [], 'user_api');
 
-        $content = $this->getJson('/api/v1/salon/me/atelier-a/appointments')->getContent();
+        $content = (string) $this->getJson('/api/v1/salon/me/atelier-a/appointments')->getContent();
 
         $this->assertStringNotContainsString('notes', $content);
         $this->assertStringNotContainsString('client_notes', $content);
@@ -484,7 +482,7 @@ class SalonApiTest extends TestCase
         $appointment = SalonAppointment::query()->create([
             'company_id' => $company->id,
             'client_user_id' => $client?->getAttribute('id'),
-            'client_name' => $client?->first_name ?? 'Client',
+            'client_name' => $client !== null ? $client->first_name : 'Client',
             'service_id' => $service->id,
             'staff_id' => $staff->id,
             'start_at' => $start,

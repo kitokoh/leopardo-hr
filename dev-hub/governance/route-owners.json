@@ -28,6 +28,7 @@
     "api/routes/modules/dashboard.php": "tenant",
     "api/routes/modules/delivery.php": "tenant",
     "api/routes/modules/edu_manager.php": "tenant",
+    "api/routes/modules/events.php": "mixed",
     "api/routes/modules/expense.php": "tenant",
     "api/routes/modules/farm_os.php": "tenant",
     "api/routes/modules/fuel_station.php": "tenant",
@@ -38,6 +39,7 @@
     "api/routes/modules/hr_app.php": "tenant",
     "api/routes/modules/hr_extended.php": "tenant",
     "api/routes/modules/integrations.php": "tenant",
+    "api/routes/modules/inventory.php": "tenant",
     "api/routes/modules/library.php": "tenant",
     "api/routes/modules/library_public.php": "public",
     "api/routes/modules/market_public.php": "public",
@@ -49,6 +51,7 @@
     "api/routes/modules/payroll_engine.php": "tenant",
     "api/routes/modules/pharmacy.php": "tenant",
     "api/routes/modules/planning.php": "tenant",
+    "api/routes/modules/production.php": "mixed",
     "api/routes/modules/recruitment_platform.php": "mixed",
     "api/routes/modules/restaurantmanager.php": "tenant",
     "api/routes/modules/retail.php": "tenant",
@@ -65,8 +68,7 @@
     "api/routes/modules/travelagency.php": "mixed",
     "api/routes/modules/user.php": "tenant",
     "api/routes/modules/vtc.php": "tenant",
-    "api/routes/web.php": "web",
-    "api/routes/modules/production.php": "mixed"
+    "api/routes/web.php": "web"
   },
   "platform_controller_exceptions": [
     {

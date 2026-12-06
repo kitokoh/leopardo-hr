@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:leopardo_core/core/api/api_exceptions.dart';
 import 'package:leopardo_core/models/employee.dart';
@@ -31,21 +33,60 @@ class AuthNotifier extends StateNotifier<AuthState> {
 
   final AuthRepository _repository;
 
+  /// #10312 — timer du délai de démarrage de `checkAuth()`.
+  ///
+  /// `Future.timeout()` programme un `Timer` interne qu'aucun appelant ne peut
+  /// annuler : détruit pendant que la requête est en vol, il survit à l'arbre
+  /// de widgets et `flutter test` échoue avec « A Timer is still pending even
+  /// after the widget tree was disposed ». Le délai est donc porté par un
+  /// `Timer` que l'on possède, annulé dans `dispose()`.
+  Timer? _startupTimer;
+  Completer<void>? _startupCompleter;
+
   AuthNotifier(this._repository) : super(AuthState(isLoading: true)) {
     Future.microtask(checkAuth);
   }
 
+  @override
+  void dispose() {
+    _startupTimer?.cancel();
+    _startupTimer = null;
+    final pending = _startupCompleter;
+    if (pending != null && !pending.isCompleted) {
+      pending.complete();
+    }
+    _startupCompleter = null;
+    super.dispose();
+  }
+
   Future<void> checkAuth() async {
     state = state.copyWith(isLoading: true);
+
+    final completer = Completer<void>();
+    _startupCompleter = completer;
+    _startupTimer?.cancel();
+    _startupTimer = Timer(_startupAuthTimeout, () {
+      if (!completer.isCompleted) completer.complete();
+    });
+
     try {
-      final data = await _repository.checkAuth().timeout(_startupAuthTimeout);
+      final data = await Future.any<Map<String, dynamic>?>([
+        _repository.checkAuth(),
+        completer.future.then((_) => null),
+      ]);
+      if (!mounted) return;
       if (data != null) {
         state = state.copyWith(isLoading: false, employee: data['employee']);
       } else {
         state = state.copyWith(isLoading: false);
       }
     } catch (_) {
+      if (!mounted) return;
       state = state.copyWith(isLoading: false);
+    } finally {
+      _startupTimer?.cancel();
+      _startupTimer = null;
+      if (identical(_startupCompleter, completer)) _startupCompleter = null;
     }
   }
 

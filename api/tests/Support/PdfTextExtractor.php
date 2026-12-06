@@ -298,6 +298,16 @@ final class PdfTextExtractor
         $decoded = preg_replace('/\\\\([()\\\\])/', '$1', (string) $decoded);
 
         if (str_contains((string) $decoded, "\0") === false) {
+            // Issue #10281 : dompdf écrit les caractères non-ASCII d'un run
+            // simple-police en WinAnsi/Latin-1 (ex. « ° » = 0xB0), pas en
+            // UTF-8. Sans conversion, le preg_replace /u de normalisation
+            // renvoie NULL sur tout le flux (« Malformed UTF-8 characters »)
+            // et le texte extrait devient vide. On convertit donc run par run
+            // (jamais le flux entier, qui peut mêler UTF-16 et WinAnsi).
+            if (! mb_check_encoding((string) $decoded, 'UTF-8')) {
+                return mb_convert_encoding((string) $decoded, 'UTF-8', 'Windows-1252');
+            }
+
             return (string) $decoded;
         }
 

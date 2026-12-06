@@ -144,11 +144,11 @@ final class SalonAvailabilityService
 
         usort($merged, static fn (array $a, array $b): int => strcmp($a['start_at'], $b['start_at']));
 
-        return array_values($merged);
+        return $merged;
     }
 
     /**
-     * @param  list<array{0:int,1:int}>  $ranges
+     * @param  array<int, array{0:int,1:int}>  $ranges
      */
     private function overlapsAny(int $start, int $end, array $ranges): bool
     {
