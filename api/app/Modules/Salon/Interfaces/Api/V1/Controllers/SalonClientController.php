@@ -58,7 +58,7 @@ class SalonClientController extends Controller
             ->get();
 
         $salons = Salon::query()
-            ->withoutGlobalScope('company')
+            ->crossTenantForPublicSurface('espace client : le compte public n\'appartient a aucun tenant, les salons sont resolus par les profils rattaches (#10377)')
             ->whereIn('company_id', $profiles->pluck('company_id')->all())
             ->get()
             ->keyBy('company_id');
@@ -292,7 +292,10 @@ class SalonClientController extends Controller
     private function resolveSalon(string $slug): Salon
     {
         /** @var Salon|null $salon */
-        $salon = Salon::query()->withoutGlobalScope('company')->where('slug', $slug)->first();
+        $salon = Salon::query()
+            ->crossTenantForPublicSurface('espace client : resolution du salon par son slug public, avant tout contexte tenant (#10377)')
+            ->where('slug', $slug)
+            ->first();
 
         if ($salon === null) {
             abort(404);

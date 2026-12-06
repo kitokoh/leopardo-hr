@@ -179,4 +179,30 @@ trait BelongsToCompany
 
         return $builder->withoutGlobalScope('company');
     }
+
+    /**
+     * #7960 / #10377 — Résolution du tenant sur une surface PUBLIQUE.
+     *
+     * Cas d'usage : la requête doit trouver la ligne qui PORTE le tenant
+     * (salon résolu par son slug public, boutique par son token…) avant que
+     * `current_company` ne soit connu. C'est le seul moment où l'on ne peut
+     * pas encore appeler `forCompany()`.
+     *
+     * Contrat identique à `crossTenantForSystemTask()` : la justification est
+     * obligatoire et versionnée au point d'appel, ce qui rend chaque usage
+     * auditable (`rg "crossTenantForPublicSurface"`). Le résultat DOIT être
+     * immédiatement borné au tenant résolu (`->where('company_id', …)` ou
+     * `forCompany()` sur les requêtes suivantes) : ce wrapper ne dispense
+     * jamais de la borne tenant, il ne fait que lever le scope global le
+     * temps de la résolution.
+     *
+     * @param  Builder<static>  $builder
+     * @return Builder<static>
+     */
+    public function scopeCrossTenantForPublicSurface(Builder $builder, string $justification): Builder
+    {
+        assert($justification !== '', 'crossTenantForPublicSurface: justification obligatoire (#10377)');
+
+        return $builder->withoutGlobalScope('company');
+    }
 }
