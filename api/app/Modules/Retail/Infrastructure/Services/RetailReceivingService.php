@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Retail\Infrastructure\Services;
 
 use App\Core\Auth\Domain\Models\Employee;
+use App\Modules\Retail\Application\Services\RetailStockService;
 use App\Modules\Retail\Domain\Enums\RetailStockReasonCode;
 use App\Modules\Retail\Domain\Models\RetailInventoryMovement;
 use App\Modules\Retail\Domain\Models\RetailLocation;
@@ -150,7 +151,7 @@ final class RetailReceivingService
             ]);
         }
 
-        $unitCostMinor = isset($line['unit_cost_minor']) && $line['unit_cost_minor'] !== null
+        $unitCostMinor = isset($line['unit_cost_minor'])
             ? (int) $line['unit_cost_minor']
             : null;
 

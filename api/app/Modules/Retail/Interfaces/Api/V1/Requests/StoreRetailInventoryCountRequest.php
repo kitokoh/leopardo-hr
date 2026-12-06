@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Retail\Interfaces\Api\V1\Requests;
 
+use App\Core\Auth\Domain\Models\Employee;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -26,12 +27,15 @@ class StoreRetailInventoryCountRequest extends FormRequest
      */
     public function rules(): array
     {
+        /** @var Employee $actor */
+        $actor = $this->user();
+
         return [
             'location_id' => [
                 'required',
                 'integer',
                 Rule::exists('retail_locations', 'id')
-                    ->where('company_id', (string) $this->user()?->company_id),
+                    ->where('company_id', (string) $actor->company_id),
             ],
             'note' => ['nullable', 'string', 'max:2000'],
         ];
