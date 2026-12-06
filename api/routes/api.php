@@ -665,6 +665,11 @@ Route::prefix('v1')->group(function (): void {
     // de prise de commande (404 uniforme si le flag est coupé).
     require __DIR__.'/modules/production.php';
 
+    // EVENTS (#10284) — verticale événements : API privée derrière le feature
+    // flag `events` (gate `module.events`, fail-closed) + surface publique
+    // isolée (page par événement, billetterie, RSVP — 404 uniforme).
+    require __DIR__.'/modules/events.php';
+
     // BC-34 GEO — core géospatial transverse (GEO-02/#8351), feature flag `geo` (fail-closed).
     require __DIR__.'/modules/geo.php';
 

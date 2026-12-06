@@ -71,8 +71,8 @@ class PayrollCountryConfigSeeder extends Seeder
             new UnitedKingdomPayrollRules,
             new UnitedStatesPayrollRules,
             new CanadaPayrollRules,
-            // Expansion internationale (#10296) — Golfe puis Afrique anglophone.
-            new UnitedArabEmiratesPayrollRules,
+            // Expansion internationale (#10296) : Golfe + Afrique anglophone
+            // (packs pilot #10297 AE, #10298 SA, #10299 NG, #10300 KE, #10301 GH).            new UnitedArabEmiratesPayrollRules,
             new SaudiArabiaPayrollRules,
             new NigeriaPayrollRules,
             new KenyaPayrollRules,

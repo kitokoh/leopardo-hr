@@ -276,7 +276,7 @@ Création de `domains/`, `platforms/`, `quality/`… et déplacement des dossier
 |---|---|
 | [`archive/`](archive/) | Archives du projet (phases livrées, plans clos, `PLAN_ACTION*/`) |
 | [`notes/`](notes/) | Notes techniques et archives de contexte (non-source-de-vérité) |
-| [`PROMPTS_EXECUTION/`](PROMPTS_EXECUTION/) | Archive des prompts d'exécution AI — ⚠️ candidat dépôt privé (§3) |
+| [`archive/prompts-execution/`](archive/prompts-execution/) | Archive des prompts d'exécution AI — ⚠️ candidat dépôt privé (§3) |
 
 > ⚠️ Les dossiers `PROMPTS_EXECUTION/` et `archive/PLAN_ACTION*/` sont des archives de référence : ne pas les modifier.
 > **Depuis le 2026-07-26, la gestion de projet active se fait exclusivement via GitHub Issues / GitHub Projects**
