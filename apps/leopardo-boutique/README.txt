@@ -1,5 +1,5 @@
 LEOPARDO BOUTIQUE — espace de travail B2C
-=========================================
+-----------------------------------------
 
 Application web autonome pour un responsable d'entreprise B2C (commerce de
 détail / boutique en ligne), ses collaborateurs et ses clients consommateurs.
