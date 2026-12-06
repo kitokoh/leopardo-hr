@@ -134,7 +134,7 @@ class CrmChannelController extends Controller
         }
 
         return CrmChannelMessageResource::collection(
-            $query->orderByDesc('created_at')->paginate(Pagination::perPage($request, 25)),
+            $query->orderByDesc('created_at')->paginate(Pagination::perPage($request)),
         );
     }
 

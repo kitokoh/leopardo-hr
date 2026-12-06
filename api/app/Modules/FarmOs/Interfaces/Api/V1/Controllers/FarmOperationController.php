@@ -53,7 +53,7 @@ final class FarmOperationController
             ->when($request->filled('from'), fn ($query) => $query->where('planned_start_at', '>=', Carbon::parse($request->string('from')->toString())))
             ->when($request->filled('to'), fn ($query) => $query->where('planned_start_at', '<=', Carbon::parse($request->string('to')->toString())))
             ->orderBy('planned_start_at')
-            ->paginate(Pagination::perPage($request, 25));
+            ->paginate(Pagination::perPage($request));
 
         return response()->json([
             'data' => $operations->getCollection()->map(fn (FarmOperation $operation): array => $this->payload($operation))->all(),

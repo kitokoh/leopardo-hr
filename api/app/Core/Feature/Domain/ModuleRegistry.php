@@ -254,7 +254,7 @@ final class ModuleRegistry
             'platform_exposable' => true,
             'metadata_mirror' => null,
             'horizontal_order' => null,
-            'known_order' => 11,
+            'known_order' => 12,
             'description' => 'Verticale RestaurantManager (POS & caisse, commandes, réservations, stock/COGS, livraison, fidélité).',
         ],
         'edumanager' => [
@@ -296,7 +296,7 @@ final class ModuleRegistry
             'platform_exposable' => true,
             'metadata_mirror' => null,
             'horizontal_order' => null,
-            'known_order' => 12,
+            'known_order' => 11,
             'description' => 'Solution Salon (salle de coiffure : prestations, équipe, horaires, agenda, fiches clients et espace client).',
         ],
         'travelagency' => [
@@ -612,23 +612,6 @@ final class ModuleRegistry
             'horizontal_order' => null,
             'known_order' => 27,
             'description' => 'Verticale Production sur commande (BC-42, #10051 ; gate `module.production`) : commandes sur mesure (grand public ou collaborateur), ordres de production et tâches affectées, approvisionnement matière, contrôle qualité bloquant, relais livraison.',
-        ],
-        // EVENTS (#10284) — verticale organisation d'événements. `known_order`
-        // 27 : en DERNIER, comme dans config/feature-flags.php — le contrat
-        // /auth/me dépend de l'ordre (ModuleRegistryTest).
-        'events' => [
-            'kind' => 'solution',
-            'scope' => 'solution',
-            'default' => false,
-            'since' => '4.38.0',
-            'killable' => true,
-            'platform_flag' => true,
-            'exposed_in_flags' => true,
-            'platform_exposable' => true,
-            'metadata_mirror' => null,
-            'horizontal_order' => null,
-            'known_order' => 28,
-            'description' => 'Verticale Événements (BC-43, #10284 ; gate `module.events`) : création et pilotage d\'événements (mariages, cérémonies, concerts), billetterie avec QR signé et contrôle d\'accès à l\'entrée, budget, prestataires et checklist de production, liste d\'invités et RSVP, page publique par événement publiable et supprimable en fin d\'événement, vitrine grand public.',
         ],
     ];
 

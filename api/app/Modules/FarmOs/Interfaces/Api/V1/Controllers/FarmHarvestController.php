@@ -100,7 +100,7 @@ final class FarmHarvestController
             ->when($request->filled('status'), fn ($query) => $query->where('status', $request->string('status')->toString()))
             ->when($request->filled('crop_name'), fn ($query) => $query->where('crop_name', 'ilike', '%'.$request->string('crop_name')->toString().'%'))
             ->orderByDesc('harvested_at')
-            ->paginate(Pagination::perPage($request, 25));
+            ->paginate(Pagination::perPage($request));
 
         return response()->json([
             'data' => $lots->getCollection()->map(fn (FarmHarvestLot $lot): array => $this->lotPayload($lot))->all(),

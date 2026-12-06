@@ -50,6 +50,7 @@ class StockMovementContractTest extends TestCase
             'role' => 'manager',
             'manager_role' => 'principal',
         ]);
+
         Sanctum::actingAs($principal);
     }
 
@@ -286,24 +287,19 @@ class StockMovementContractTest extends TestCase
             ->assertStatus(200)
             ->assertJsonPath('data.totals.verticals', 5);
 
-        /** @var array<int, array<string, mixed>> $verticalRows */
-        $verticalRows = $response->json('data.verticals');
-        /** @var \Illuminate\Support\Collection<string, array<string, mixed>> $verticals */
-        $verticals = collect($verticalRows)
+        /** @var array<int, array<string, mixed>> $verticalsData */
+        $verticalsData = $response->json('data.verticals');
+        /** @var array<string, array<string, mixed>> $verticals */
+        $verticals = collect($verticalsData)
             ->keyBy('vertical');
 
-        /** @var array<string, mixed> $retail */
-        $retail = $verticals->get('retail', []);
-
-        $this->assertSame(1, $retail['lines']);
-        $this->assertSame(10.0, (float) $retail['total_quantity']);
-        $this->assertSame(10_000, (int) $retail['total_value_minor']);
+        $this->assertSame(1, $verticals['retail']['lines']);
+        $this->assertSame(10.0, (float) $verticals['retail']['total_quantity']);
+        $this->assertSame(10_000, (int) $verticals['retail']['total_value_minor']);
 
         // Le carburant n'a pas de valorisation : le total d'entreprise est
         // signale INCOMPLET plutot que faussement exact.
-        /** @var array<string, mixed> $fuel */
-        $fuel = $verticals->get('fuel', []);
-        $this->assertNull($fuel['total_value_minor'] ?? null);
+        $this->assertNull($verticals['fuel']['total_value_minor']);
         $this->assertFalse($response->json('data.totals.value_complete'));
     }
 
@@ -350,16 +346,13 @@ class StockMovementContractTest extends TestCase
 
         $response = $this->getJson('/api/v1/inventory/consolidated')->assertStatus(200);
 
-        /** @var array<int, array<string, mixed>> $verticalRows */
-        $verticalRows = $response->json('data.verticals');
-        /** @var \Illuminate\Support\Collection<string, array<string, mixed>> $verticals */
-        $verticals = collect($verticalRows)->keyBy('vertical');
-
-        /** @var array<string, mixed> $retail */
-        $retail = $verticals->get('retail', []);
+        /** @var array<int, array<string, mixed>> $verticalsData */
+        $verticalsData = $response->json('data.verticals');
+        /** @var array<string, array<string, mixed>> $verticals */
+        $verticals = collect($verticalsData)->keyBy('vertical');
 
         // Le tenant B ne voit AUCUNE ligne de stock du tenant A.
-        $this->assertSame(0, $retail['lines']);
-        $this->assertSame(0.0, (float) $retail['total_quantity']);
+        $this->assertSame(0, $verticals['retail']['lines']);
+        $this->assertSame(0.0, (float) $verticals['retail']['total_quantity']);
     }
 }

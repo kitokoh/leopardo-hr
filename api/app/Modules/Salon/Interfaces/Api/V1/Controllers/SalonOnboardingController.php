@@ -31,9 +31,8 @@ class SalonOnboardingController extends Controller
     public function join(JoinSalonRequest $request, string $slug): JsonResponse
     {
         /** @var Salon|null $salon */
-        // #7960 : resolution par slug public, hors contexte tenant.
         $salon = Salon::query()
-            ->crossTenantForSystemTask('salon onboarding : resolution du salon par slug public (#10238)')
+            ->crossTenantForSystemTask('Salon onboarding - resolve by slug, #7960')
             ->where('slug', $slug)
             ->first();
 

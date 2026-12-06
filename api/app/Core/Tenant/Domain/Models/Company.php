@@ -133,6 +133,14 @@ class Company extends Model
         // jamais activer la verticale). Fail-closed (défaut false).
         'healthmanager',
         'restaurant',
+        // SALON-001 (#10238) — verticale Salon (salle de coiffure : prestations,
+        // équipe, horaires, agenda, fiches clients et espace client). Code du
+        // SalonManifest, flag posé par SolutionActivator. Enregistrée ici DÈS la
+        // création (leçon #7220/#7235 : sans cette entrée, l'admin plateforme
+        // (`PATCH /platform/companies/{company}/features`) ne peut jamais
+        // activer la verticale). Fail-closed conservé (défaut false) ; gate
+        // serveur `module.salon` sur /api/v1/salon/*.
+        'salon',
         // #7976 — le flag opérationnel de la verticale Restaurant est
         // `restaurantmanager` (posé par ActivateRestaurantManagerAction, gate
         // des routes `module.restaurantmanager`). Même leçon que #7220/#7235 :

@@ -963,21 +963,21 @@
     },
     {
       "from": "BC-43",
-      "to": "BC-01",
-      "baseline": false,
-      "note": "SALON → PLATFORM — ChecksSalonSolution lit le FeatureFlag `salon` pour n'activer les routes du module que si la solution est souscrite par le tenant. Aucune donnée métier n'est exposée : la garde ne lit qu'un booléen de capacité. Arête identique aux autres verticales (BC-27, BC-33, BC-36)."
-    },
-    {
-      "from": "BC-43",
       "to": "BC-02",
       "baseline": false,
-      "note": "SALON → TENANT — SalonCompanyContext résout la Company du tenant courant pour poser le contexte multi-tenant (company_id) avant toute requête Salon. Aucun contenu commercial n'est exposé : l'arête sert uniquement à vérifier l'appartenance au même tenant. Même arête que BC-39 → BC-02."
+      "note": "SALON -> TENANT — SalonCompanyContext resout la Company du tenant courant pour appliquer le scope multi-tenant (BelongsToCompany) et lire la configuration du salon. Aucune donnee d'un autre tenant n'est exposee : la Company lue est celle du contexte deja resolu par le middleware tenant. Arete identique a BC-36 -> BC-02 et BC-42 -> BC-02."
     },
     {
       "from": "BC-43",
       "to": "BC-03",
       "baseline": false,
-      "note": "SALON → IDENTITY — les policies (SalonServicePolicy, SalonHourPolicy, SalonTimeOffPolicy, SalonStaffMemberPolicy, SalonAppointmentPolicy) et SalonAccess s'appuient sur l'Employé/User comme acteur RBAC pour autoriser la gestion du salon. Aucune donnée d'identité n'est exposée : la policy ne lit que le rôle. Arête identique à BC-36/BC-39/BC-40 → BC-03."
+      "note": "SALON -> IDENTITY — les policies et l'acces du module Salon (SalonServicePolicy, SalonHourPolicy, SalonTimeOffPolicy, SalonStaffMemberPolicy, SalonAppointmentPolicy, SalonAccess) s'appuient sur l'Employe et l'Utilisateur comme acteurs RBAC pour autoriser la gestion du salon et la reservation cote client. Aucune donnee d'identite n'est exposee : les policies ne lisent que le role et l'appartenance au tenant. Arete identique a BC-36 -> BC-03 et BC-40 -> BC-03."
+    },
+    {
+      "from": "BC-43",
+      "to": "BC-01",
+      "baseline": false,
+      "note": "SALON -> PLATFORM — le trait ChecksSalonSolution lit le FeatureFlag plateforme pour verifier que la solution Salon est activee pour le tenant avant d'exposer les surfaces du module. Lecture seule d'un flag, aucun acces aux donnees plateforme. Arete identique aux autres verticales qui verifient leur flag de solution."
     }
   ]
 }

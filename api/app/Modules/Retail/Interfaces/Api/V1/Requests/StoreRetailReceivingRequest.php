@@ -29,6 +29,7 @@ class StoreRetailReceivingRequest extends FormRequest
     {
         /** @var Employee $actor */
         $actor = $this->user();
+
         $companyId = (string) $actor->company_id;
 
         return [

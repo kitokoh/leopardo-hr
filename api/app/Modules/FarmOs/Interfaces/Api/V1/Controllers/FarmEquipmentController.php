@@ -66,7 +66,7 @@ final class FarmEquipmentController
             ->when($request->filled('kind'), fn ($query) => $query->where('kind', $request->string('kind')->toString()))
             ->when($request->filled('search'), fn ($query) => $query->where('name', 'ilike', '%'.$request->string('search')->toString().'%'))
             ->orderBy('name')
-            ->paginate(Pagination::perPage($request, 25));
+            ->paginate(Pagination::perPage($request));
 
         return response()->json([
             'data' => $equipment->getCollection()->map(fn (FarmEquipment $item): array => $this->equipmentPayload($item))->all(),

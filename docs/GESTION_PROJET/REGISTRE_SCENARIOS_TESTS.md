@@ -1,3 +1,22 @@
+## 2026-12-06 — Farm OS : pile tenant, RBAC des écritures, pagination bornée, canal CRM (#10329, #10330, #10331)
+
+**Surface** : `api/routes/modules/farm_os.php` (83 déclarations, 73 URI) ; `App\Shared\Support\Pagination` (nouveau) et `PaginationDTO` ; 15 sites d'appel `per_page` ; `api/routes/modules/crm.php` (5 routes à paramètre `{channel}`).
+
+**Pourquoi c'est un scénario de test** — trois défauts de surface, aucun couvert : le groupe Farm OS ne portait que le gate `module.farm_os`, donc `TenantMiddleware` n'était jamais exécuté et `EnsureFarmOsModuleMiddleware` répondait `403 COMPANY_NOT_FOUND` sur les 83 routes (module livré, inutilisable, et surface non authentifiée) ; `per_page` n'était borné nulle part (`per_page=0` → division par zéro → 500, `per_page=100000` → table entière) ; `whereUuid('channel')` sur un paramètre de route rendait un 500 `SQLSTATE[22P02]` au lieu d'un 404.
+
+| Scénario | Ce qui serait cassé sans lui |
+|---|---|
+| toute route `api/v1/farm/*` porte `throttle:api`, `auth:sanctum`, `token.refresh`, `tenant`, `throttle:api-plan`, `module.farm_os` | sans `tenant`, `current_company` reste absent : 403 sur toute la verticale, et la surface n'est pas authentifiée |
+| la verticale expose au moins 80 routes (comptées par couple verbe/URI, pas par URI unique) | une route supprimée par mégarde passerait inaperçue ; compter les URI uniques sous-estime de 10 (GET+POST partagent `/sites`, `/inputs`, `/equipment`, …) |
+| les 33 écritures de pilotage (sites, parcelles, cycles, intrants, matériel, cheptel, récoltes, finance, conflits de sync) portent `api.manager:principal,module:farm_os` | un employé simple pourrait écrire dans la finance et le cheptel de l'exploitation |
+| l'exécution terrain (`/operations/{operation}/start|complete|skip|cancel|progress|report-problem`, `/sync/operations`) reste ouverte aux employés | le travail de l'ouvrier agricole exigerait un rôle de responsable : la verticale serait inutilisable sur le terrain |
+| `Pagination::clamp()` ramène `per_page` dans `[1, 100]` et `per_page=0`/négatif/absent sur la valeur par défaut | `per_page=0` provoque une division par zéro (500) et `per_page=100000` charge la table entière |
+| un `{channel}` non-UUID rend 404, jamais 500 | `whereUuid` laissait passer la valeur jusqu'à PostgreSQL : `SQLSTATE[22P02]` remontait en 500 et fuitait le détail SQL |
+
+**Couverture exécutée** — `FarmOsRouteProtectionTest` (4 tests statiques sur la table de routes, sans base) ; `PaginationTest` (7 tests) ; test de non-régression dans `CrmChannelCrudTest` ; `check-module-route-middleware.sh`, `check-route-owner-guard.sh`, `check-phpunit-file-paths.py` et `check-docs-inventory.py --check` verts.
+
+**Non couvert** — la suite Pest complète ne tourne pas dans le sandbox de rédaction (PHP 8.4 + PostgreSQL absents) : la mesure est le run CI sur la PR.
+
 ## 2026-12-05 — Mobile : retour au vert de `main` (design system, ARB, planner d'entretien) (#10233)
 
 **Surface** : `front/mobile_apps/leopardo_core/lib/core/theme/app_spacing.dart` (nouveau, `AppSpacing`/`AppRadius`/`AppTouchTarget`/`AppMotion`), `.gitignore` (exception sur les `lib/core/` des apps Flutter), catalogues ARB de `leopardo_core` (resynchronises), `SetupInterviewPlanner` (API, prereglage d'audience fail-closed), `mobile-distribution-status.ts` (etat reel des 4 canaux).

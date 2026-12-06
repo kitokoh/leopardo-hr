@@ -28,6 +28,7 @@ class UpdateRetailPurchaseOrderRequest extends FormRequest
     {
         /** @var Employee $actor */
         $actor = $this->user();
+
         $companyId = (string) $actor->company_id;
 
         return [

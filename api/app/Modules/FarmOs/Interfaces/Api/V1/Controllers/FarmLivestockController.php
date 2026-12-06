@@ -67,7 +67,7 @@ final class FarmLivestockController
             ->when($request->filled('species'), fn ($query) => $query->where('species', $request->string('species')->toString()))
             ->when($request->filled('status'), fn ($query) => $query->where('status', $request->string('status')->toString()))
             ->orderBy('name')
-            ->paginate(Pagination::perPage($request, 25));
+            ->paginate(Pagination::perPage($request));
 
         return response()->json([
             'data' => $batches->getCollection()->map(fn (FarmLivestockBatch $batch): array => $this->batchPayload($batch))->all(),
@@ -164,7 +164,7 @@ final class FarmLivestockController
             ->when($request->filled('status'), fn ($query) => $query->where('status', $request->string('status')->toString()))
             ->when($request->filled('batch_id'), fn ($query) => $query->where('farm_livestock_batch_id', $request->integer('batch_id')))
             ->orderBy('tag_number')
-            ->paginate(Pagination::perPage($request, 25));
+            ->paginate(Pagination::perPage($request));
 
         return response()->json([
             'data' => $animals->getCollection()->map(fn (FarmAnimal $animal): array => $this->animalPayload($animal))->all(),

@@ -116,6 +116,69 @@ l'on a spammé est un canal fermé définitivement.
 
 `[hypothèse]` — aucun partenariat signé au 2026-12-06.
 
+### 2.6 La matrice marque × canal × marché
+
+C'est la seule table qu'un opérateur exécute sans réfléchir : pour chaque
+marque, le canal par lequel on la pousse, les marchés dans l'ordre, et le
+`utm_source` qui rend le résultat attribuable.
+
+**Les `utm_source` de cette table ne sont pas recopiés à la main.** Ils sont
+dérivés de `BRAND_LINE_ATTRIBUTION` dans
+`front/web/src/modules/public-surfaces/kernel/domain/brand-line.ts`, et
+`dev-hub/tools/check-distribution-brands.py` échoue si un `source` du code
+manque ici, ou si un `source` cité ici n'existe pas dans le code (issue #10370).
+Un tableau recopié à la main dérive au premier renommage ; celui-ci ne le peut
+pas.
+
+| Marque | `utm_source` | Canal principal | Canal secondaire | Marchés, dans l'ordre | Format de départ |
+|---|---|---|---|---|---|
+| **Leopardo Restaurants** | `leopardo-restaurants` | LinkedIn | TikTok / Reels | DZ, MA, TN, FR, BE | carrousel « le planning d'un service » + Reel pointage cuisine |
+| **Leopardo Marché** | `leopardo-marche` | SEO | LinkedIn | DZ, MA, SN, CI | page « logiciel de caisse supérette » + post inventaire |
+| **Leopardo Séjours** | `leopardo-sejours` | LinkedIn | YouTube | MA, TN, TR | post « la saison et les extras » + démo planning saisonnier |
+| **Leopardo Entreprises** | `leopardo-entreprises` | LinkedIn | Outbound DAF | tous, DZ/MA/FR d'abord | post « devis, chantiers, paie » + séquence nominative |
+| **Leopardo Billets** | `leopardo-billets` | SEO | Communautés d'agences | DZ, MA, TN | page « réservations et commissions » |
+| **Leopardo Pharmacies** | `leopardo-pharmacies` | SEO | LinkedIn | DZ, MA, TN | page « gardes et planning d'officine » |
+| **Leopardo Mobilité** | `leopardo-mobilite` | TikTok / Reels | Communautés | DZ, MA, SN, CI | Reel « la course et le chauffeur » |
+| **Leopardo Emploi** | `leopardo-emploi` | SEO | LinkedIn | tous | page « offres et candidatures » (trafic organique par nature) |
+| **Leopardo Découvrir** | `leopardo-decouvrir` | GitHub | X, annuaires open source | international (`en`) | README, topics, release, Show HN |
+
+**Pourquoi le hub n'a pas les mêmes canaux :** les huit marques spécialisées
+vendent à un métier, sur le réseau où ce métier lit. Le hub vend le produit
+lui-même à un public technique et open source — GitHub, X, annuaires. Lui donner
+LinkedIn serait payer le canal le plus cher pour l'audience la moins concernée.
+
+**La vue inverse — un canal, plusieurs marques.** Un opérateur qui part du canal
+et non de la marque a besoin de cette lecture :
+
+| Canal | Marques qui l'utilisent | Ce qui les sépare |
+|---|---|---|
+| LinkedIn | Restaurants, Marché, Séjours, Entreprises, Pharmacies, Emploi | le `utm_source` du lien, jamais le compte |
+| SEO | Marché, Billets, Pharmacies, Emploi | une page par marque, un domaine par marque |
+| TikTok / Reels | Restaurants, Mobilité | le geste métier montré |
+| YouTube | Séjours | le film pilier par verticale |
+| GitHub, X, annuaires | Découvrir | le dépôt lui-même |
+| Outbound DAF | Entreprises | la séquence nominative |
+| Communautés | Billets, Mobilité | la réponse apportée, pas le lien |
+
+**Les quatre règles d'exécution :**
+
+1. **Un post = une marque = un `source`.** Un contenu qui parle de deux marques
+   n'est attribuable à aucune : on le coupe en deux, ou on l'attribue à la
+   marque dont il porte le problème.
+2. **Un canal héberge plusieurs marques ; c'est le `source` qui les sépare, pas
+   le compte.** Créer un compte LinkedIn par marque multiplierait le coût sans
+   améliorer la mesure — et un compte vide est un signal négatif.
+3. **Le marché décide la locale, pas la marque.** La même marque, le même
+   message, la même page : seule la langue change (`INTERNATIONAL.md` §3.2).
+   C'est ce qui rend l'ouverture d'un marché à coût marginal quasi nul.
+4. **On n'ouvre le canal secondaire d'une marque que quand son canal principal
+   est en cadence.** Deux canaux à moitié tenus valent moins qu'un seul tenu —
+   et `SUIVI.md` §3 mesure la conversation, pas la couverture.
+
+**Ce que cette matrice ne décide pas :** la cadence (c'est
+`PLAN_PARTAGE_ET_SUIVI.md` §3), le budget (il est nul, §7), et le prix par
+marché (`INTERNATIONAL.md` §5.1).
+
 ## 3. Marketing à chaud — les canaux
 
 ### 3.1 La séquence à chaud

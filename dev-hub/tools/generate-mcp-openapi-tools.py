@@ -69,16 +69,10 @@ API_PREFIX = "/api/v1"
 # Issue #9751 — ajout des verticales Travel et Restaurant. Ce n'est pas un
 # élargissement « pour être complet » : ce sont deux verticales métier réelles
 # (agence de voyage, restaurateur pilote) qui portent des cas d'usage concrets
-# pour un client MCP externe.
-#
-# Issue #10405 — ajout de FuelStation et Retail : deux cas d'usage concrets
-# pour un client MCP externe (station-service, commerce de détail). La
-# pagination de `tools/list` (#10354) absorbe le volume supplémentaire ; les
-# segments d'action restent exclus (ACTION_SEGMENTS) et /public/* + /webhooks/*
-# restent hors surface (verrouillé par allowlist.test.ts).
-# Les autres verticales (HealthManager, Pharmacy…) restent hors périmètre tant
-# qu'aucun consommateur externe ne les demande — exposer 1 950 opérations
-# rendrait `tools/list` illisible pour un agent et saturerait son contexte.
+# pour un client MCP externe. Les autres verticales (FuelStation, Retail,
+# HealthManager, Pharmacy…) restent hors périmètre tant qu'aucun consommateur
+# externe ne les demande — exposer 1 950 opérations rendrait `tools/list`
+# illisible pour un agent et saturerait son contexte.
 ALLOWED_TAGS = {
     "Employees",
     "Tasks",
@@ -93,7 +87,11 @@ ALLOWED_TAGS = {
     # Issue #9751 — verticales Travel et Restaurant.
     "Travel",
     "Restaurant",
-    # Issue #10405 — verticales FuelStation et Retail.
+    # Issue #10405 — verticales FuelStation et Retail. Même critère que #9751 :
+    # deux verticales métier réelles (station-service, commerce de détail) qui
+    # portent des cas d'usage concrets pour un client MCP externe. Les autres
+    # verticales (HealthManager, Pharmacy, Farm…) restent hors périmètre tant
+    # qu'aucun consommateur externe ne les demande.
     "FuelStation",
     "Retail",
 }

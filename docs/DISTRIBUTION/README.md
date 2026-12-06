@@ -51,8 +51,8 @@ vidéo référencé mais absent.
 | `BUSINESS_PLAN.md` | **business plan** : marché, offres et prix, trois moteurs de revenus, hypothèses à 3 ans, coûts, unit economics, scénarios, trésorerie, risques — chaque chiffre marqué `[sourcé]` / `[hypothèse]` / `[à mesurer]` |
 | `PLAN_PARTAGE_ET_SUIVI.md` | **plan de partage** : organisation et rôles, planning 12 semaines, chemin critique, plan canal par canal, indicateurs qui décident, cadence de revue |
 | `MARQUES_ET_IDENTITES.md` | **stratégie multi-marques** : tableau verticale → marque → domaine → fichier d'identité → statut ; ce qui est déjà implémenté dans le code et ce qui reste à faire |
-| `ACQUISITION.md` | **stratégie d'acquisition** : marketing à froid (réseaux sociaux, SEO, annuaires, communautés, partenaires) et à chaud (SLA, séquence, boucle froid → chaud), UTM et KPI par canal |
-| `INTERNATIONAL.md` | **vente à l'international dès le début** : marchés et critères, cinq angles d'entrée (verticale, langue, partenaire, auto-hébergement, conformité), séquençage, risques |
+| `ACQUISITION.md` | **stratégie d'acquisition** : marketing à froid (réseaux sociaux, SEO, annuaires, communautés, partenaires) et à chaud (SLA, séquence, boucle froid → chaud), **matrice marque × canal × marché** (§2.6), UTM et KPI par canal |
+| `INTERNATIONAL.md` | **vente à l'international dès le début** : marchés et critères, cinq angles d'entrée (verticale, langue, partenaire, auto-hébergement, conformité), séquençage, **grille de prix par marché** (§5.1), risques |
 | `SUIVI.md` | **registre d'état unique** — deux volets (entreprise / self-serve), colonnes fait / à faire / publié / bloqué / abandonné, plus la section Résultats |
 | `SECURITE/PLAN_DOSSIER.md` | plan de constitution du dossier de sécurité (60 questions), avec les écarts connus |
 | `SECURITE/DOSSIER_SECURITE.md` | **dossier de sécurité v0.1** — sections 1 à 3 rédigées (hébergement, chiffrement, authentification), avec preuves et écarts datés |

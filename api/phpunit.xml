@@ -1609,7 +1609,7 @@
           et detruit le marqueur `__mvp_fixture_ready`.
 
           FeatureMvpFixture : 243 fichiers.
-          FeatureRest       : 1142 fichiers.
+          FeatureRest       : 1153 fichiers.
         -->
         <testsuite name="FeatureMvpFixture">
             <file>tests/Feature/AI/AIActionProposalHttpTest.php</file>
@@ -2401,6 +2401,7 @@
             <file>tests/Feature/Modules/FarmOs/FarmInputConcurrencyTest.php</file>
             <file>tests/Feature/Modules/FarmOs/FarmLivestockTest.php</file>
             <file>tests/Feature/Modules/FarmOs/FarmOfflineSyncTest.php</file>
+            <file>tests/Feature/Modules/FarmOs/FarmOsRouteProtectionTest.php</file>
             <file>tests/Feature/Modules/FarmOs/FarmOsRouteSurfaceTest.php</file>
             <file>tests/Feature/Modules/FarmOs/FarmOsRouteProtectionTest.php</file>
             <file>tests/Feature/Modules/FarmOs/FarmProvisioningTest.php</file>
@@ -2685,8 +2686,10 @@
             <file>tests/Feature/Restaurant/RestaurantPrintBridgeTest.php</file>
             <file>tests/Feature/Restaurant/RestaurantPrintJobPersistenceTest.php</file>
             <file>tests/Feature/Restaurant/RestaurantPrintJobTest.php</file>
+            <file>tests/Feature/Restaurant/RestaurantProductAllergenTest.php</file>
             <file>tests/Feature/Restaurant/RestaurantPromotionCrudTest.php</file>
             <file>tests/Feature/Restaurant/RestaurantPromotionTest.php</file>
+            <file>tests/Feature/Restaurant/RestaurantPublicDeliveryFeeTest.php</file>
             <file>tests/Feature/Restaurant/RestaurantPublicDirectoryGeoPilotTest.php</file>
             <file>tests/Feature/Restaurant/RestaurantPublicDirectoryTest.php</file>
             <file>tests/Feature/Restaurant/RestaurantPublicOrderTest.php</file>
@@ -2720,6 +2723,7 @@
             <file>tests/Feature/Restaurant/RestaurantTipReportTest.php</file>
             <file>tests/Feature/Restaurant/SolutionManifestTest.php</file>
             <file>tests/Feature/Retail/RetailApiTest.php</file>
+            <file>tests/Feature/Retail/RetailCapabilityFlagsTest.php</file>
             <file>tests/Feature/Retail/RetailMarketBuyerAccountTest.php</file>
             <file>tests/Feature/Retail/RetailMarketPublicTest.php</file>
             <file>tests/Feature/Retail/RetailOnlineDeliveryHandoffTest.php</file>
@@ -2730,10 +2734,16 @@
             <file>tests/Feature/Retail/RetailPosRbacAndReportsTest.php</file>
             <file>tests/Feature/Retail/RetailProductBarcodeTest.php</file>
             <file>tests/Feature/Retail/RetailPublicDiscoveryTest.php</file>
+            <file>tests/Feature/Retail/RetailReceivingInventoryTest.php</file>
             <file>tests/Feature/Retail/RetailStockApiTest.php</file>
             <file>tests/Feature/Retail/RetailStockAuditTest.php</file>
+            <file>tests/Feature/Retail/RetailStockOversellTest.php</file>
+            <file>tests/Feature/Retail/RetailSupplierUnitTest.php</file>
+            <file>tests/Feature/Retail/StockMovementContractTest.php</file>
             <file>tests/Feature/RouteControllerMethodContractTest.php</file>
             <file>tests/Feature/SalaryAdvanceProofTest.php</file>
+            <file>tests/Feature/Salon/SalonApiTest.php</file>
+            <file>tests/Feature/Salon/SalonAvailabilityTest.php</file>
             <file>tests/Feature/SearchIntelligence/AeoQuestionTest.php</file>
             <file>tests/Feature/SearchIntelligence/CompetitorTest.php</file>
             <file>tests/Feature/SearchIntelligence/ContentItemTest.php</file>

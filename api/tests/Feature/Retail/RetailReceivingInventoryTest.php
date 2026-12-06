@@ -9,6 +9,7 @@ use App\Core\Tenant\Domain\Models\Company;
 use App\Modules\Retail\Domain\Models\RetailInventoryMovement;
 use App\Modules\Retail\Domain\Models\RetailPurchaseOrder;
 use App\Modules\Retail\Domain\Models\RetailStockLevel;
+use Illuminate\Testing\TestResponse;
 use Laravel\Sanctum\Sanctum;
 use Tests\RefreshTenantDatabase;
 use Tests\TestCase;
@@ -113,9 +114,9 @@ class RetailReceivingInventoryTest extends TestCase
     /**
      * @param  array<int, array<string, mixed>>  $items
      * @param  array<string, mixed>  $overrides
-     * @return \Illuminate\Testing\TestResponse<\Illuminate\Http\JsonResponse>
+     * @return TestResponse<\Illuminate\Http\Response>
      */
-    private function receive(array $items, array $overrides = []): \Illuminate\Testing\TestResponse
+    private function receive(array $items, array $overrides = []): TestResponse
     {
         Sanctum::actingAs($this->principalA);
 

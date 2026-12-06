@@ -112,6 +112,24 @@ export const MOBILE_DISTRIBUTION_STATUS: Record<string, MobileChannelState> = {
   // Conséquence : `isDistributionHealthy()` rend de nouveau `true` pour ces
   // quatre apps. La règle d'honnêteté #6697 reste respectée — le canal est
   // réellement vert, vérifié sur le run de référence.
+  //
+  // Observation du run `47624909436` (2026-12-06T07:51) : le job
+  // « Distribute manager to Firebase » est de nouveau ROUGE, à l'étape
+  // « Build release APK for staging ». Cause racine : `stock_screen.dart`
+  // (leopardo_core) référence 9 clés de localisation (`stockMobileLabel`,
+  // `stockMobileScan`, `stockMobileScanHint`, `stockMobileCreateProduct`,
+  // `stockMobileNewProductName`, `stockMobileBarcode`, `stockMobileCreate`,
+  // `stockMobileUnitCostHint`, `stockMobileNoProducts`) absentes des 4 ARB,
+  // donc `flutter gen-l10n` ne génère pas les getters et la compilation Dart
+  // échoue (11 erreurs « The getter '...' isn't defined »). Les 18 autres
+  // canaux sont VERTS sur ce même run.
+  //
+  // On déclare donc `manager` en `failed` : la fiche ne doit pas annoncer une
+  // app dont le build ne se produit pas (#6697). L'entrée sera retirée dès
+  // que le correctif des ARB aura rendu le canal vert — c'est la garde
+  // `mobile-distribution-status-guard.yml` qui le signalera (« canal VERT en
+  // CI mais déclaré failed »).
+  'manager': 'failed',
 };
 
 /** Référence du run CI qui a produit l'état ci-dessus (traçabilité). */

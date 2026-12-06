@@ -57,10 +57,10 @@ class SalonClientController extends Controller
             ->where('user_id', $actor->id)
             ->get();
 
-        // #7960 : le client grand public n'a pas de contexte tenant ; les
-        // salons sont ceux de SES profils, donc explicitement bornes.
+        // #10406 — resolution par slug : le salon n'appartient a aucun tenant
+        // courant (surface publique / client). Wrapper explicite #7960.
         $salons = Salon::query()
-            ->crossTenantForSystemTask('salon client : salons des profils du client (#10241)')
+            ->crossTenantForSystemTask('Client storefront - salons of the user profiles, #7960')
             ->whereIn('company_id', $profiles->pluck('company_id')->all())
             ->get()
             ->keyBy('company_id');
@@ -216,11 +216,9 @@ class SalonClientController extends Controller
         $staff = SalonStaffMember::query()->forCompany($salon->company_id)->findOrFail((int) $model->staff_id);
 
         $date = Carbon::createFromFormat('Y-m-d', (string) $validated['date'], $salon->timezone);
-
         if ($date === null) {
             abort(422, 'Date invalide.');
         }
-
         $date = $date->startOfDay();
 
         $slots = $this->availability->slotsFor((string) $salon->company_id, $service, $staff, $date);
@@ -301,9 +299,8 @@ class SalonClientController extends Controller
     private function resolveSalon(string $slug): Salon
     {
         /** @var Salon|null $salon */
-        // #7960 : resolution par slug public, hors contexte tenant.
         $salon = Salon::query()
-            ->crossTenantForSystemTask('salon client : resolution du salon par slug public (#10241)')
+            ->crossTenantForSystemTask('Public salon storefront - resolve by slug, #7960')
             ->where('slug', $slug)
             ->first();
 
