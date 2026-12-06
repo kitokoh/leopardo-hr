@@ -7,6 +7,7 @@ namespace App\Modules\Platform\Infrastructure\Services;
 use App\Core\Mail\MailTransportDiagnostics;
 use App\Modules\Notification\Infrastructure\Services\ProductionDeliveryGuard;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Redis;
@@ -395,6 +396,41 @@ class HealthProbeService
         }
 
         return ['ok' => true, 'status' => 'unprobed', 'mailer' => $mailer];
+    }
+
+    /**
+     * #10398 — sonde mail pour le chemin CHAUD de `/health/ready`.
+     *
+     * `checkMail()` ouvre une connexion sortante (SMTP `tcp connect`, ou
+     * résolution DNS du domaine expéditeur). Une sonde de readiness est
+     * appelée par l'orchestrateur à intervalle court : sous concurrence, ces
+     * connexions sortantes échouent ou expirent et produisent des réponses
+     * non-2xx alors que la base, la file et le scheduler sont sains (mesuré :
+     * 3 échecs sur 100 requêtes à 10 concurrents).
+     *
+     * Le verdict est donc mémorisé quelques secondes. Ce n'est pas un
+     * mensonge : c'est la même sémantique qu'un cache de métrique — le mail
+     * reste un check NON critique (dégradant, jamais 503), et un mailer qui
+     * tombe est vu au plus `$ttl` secondes plus tard.
+     *
+     * Le cache est un ACCÉLÉRATEUR, pas une dépendance : s'il lève (store
+     * indisponible, sérialisation), on retombe sur la sonde directe plutôt
+     * que de faire échouer la readiness pour un cache cassé.
+     *
+     * @return array{ok: bool, status: string, mailer?: string, port?: int, latency_ms?: int, error?: string}
+     */
+    public function checkMailCached(int $ttlSeconds = 60): array
+    {
+        $key = 'health:probe:mail';
+
+        try {
+            /** @var array{ok: bool, status: string, mailer?: string, port?: int, latency_ms?: int, error?: string} $result */
+            $result = Cache::remember($key, $ttlSeconds, fn (): array => $this->checkMail());
+
+            return $result;
+        } catch (Throwable) {
+            return $this->checkMail();
+        }
     }
 
     /**
