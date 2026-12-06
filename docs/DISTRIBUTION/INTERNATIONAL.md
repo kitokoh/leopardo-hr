@@ -305,6 +305,93 @@ euros sur l'Afrique de l'Ouest exclut la majorité des PME ; un prix local trop
 bas détruit la marge. La décision n'est pas prise — elle est nommée ici pour
 être tranchée avant la première vente hors Maghreb.
 
+### 5.1 La grille de prix par marché — méthode, plancher, décision
+
+Une décision ouverte sans méthode ne se prend jamais. Cette section donne la
+méthode, calcule un **plancher** à partir de coûts réels du dépôt, et laisse la
+décision ouverte **avec son propriétaire**. Aucun prix n'est inventé ici : le
+plancher est un calcul, pas un tarif.
+
+#### Étape 1 — Le plancher, calculé
+
+Le prix d'un marché ne peut pas descendre sous ce que coûte de le servir. Trois
+coûts sont réels et mesurables :
+
+| Coût | Ce qu'il couvre | Source | Valeur |
+|---|---|---|---|
+| **Validation du référentiel de paie** | un expert local relit les règles du pays | `[hypothèse]` 1 500-4 000 € par pays | à confirmer par devis |
+| **Support** | 1 ETP pour 20 comptes entreprise | `BUSINESS_PLAN.md` §6 | `[hypothèse]` 60 k€ chargés / 20 = **3 000 €/an/compte** |
+| **Hébergement + paiement** | par tenant, commission Stripe | `BUSINESS_PLAN.md` §6 | `[à mesurer]` — marge brute PME ≈ 80 % |
+
+**La formule du plancher annuel par compte :**
+
+```
+plancher = (coût de validation du pays / clients visés sur 3 ans)
+         + coût de support annuel par compte
+         + coût d'hébergement et de paiement
+```
+
+**Exemple chiffré, entièrement en `[hypothèse]`, pour montrer que la méthode
+produit un nombre :** validation 2 500 €, 40 clients visés sur 3 ans → 63 €/an
+de validation amortie ; support 3 000 €/an ; hébergement et paiement 20 % du
+prix. Le plancher ressort autour de **3 800 €/an**, soit ≈ 320 €/mois — très
+au-dessus du plan Operations à 79 €/mois.
+
+**Ce que ce calcul dit, et c'est le point :** le plan Operations à 79 €/mois
+n'est rentable que si le support est **mutualisé** (self-serve, documentation,
+pas d'appel par client). Dès qu'un marché exige du support humain dans la
+langue locale, le plancher dépasse le tarif du catalogue. **Un prix par marché
+n'est donc pas une remise : c'est un choix de modèle de service.**
+
+#### Étape 2 — Les trois modèles possibles, et ce qu'ils coûtent
+
+| Modèle | Prix | Support | Quand il tient |
+|---|---|---|---|
+| **A — Prix unique en euros** | 29 / 79 € partout | self-serve, anglais/français | marchés à pouvoir d'achat proche de l'Europe (FR, BE, CA, GB, US, AE, SA) |
+| **B — Prix local indexé** | un prix par devise, fixé par marché | self-serve + FAQ locale | marchés à pouvoir d'achat plus bas mais à canal organique fort (MA, TN, SN, CI, TR) |
+| **C — Prix sur devis** | pas de prix public | vente assistée | marchés où le plancher dépasse le catalogue (Golfe entreprise, groupes) |
+
+**Le modèle A sur l'Afrique de l'Ouest est le piège nommé au §5 :** 79 €/mois y
+représente une part de budget que la majorité des PME n'alloue pas à un
+logiciel. Le modèle B corrige le prix mais **pas** le plancher de support — il
+ne tient que si le support reste self-serve.
+
+#### Étape 3 — La grille, par marché, avec son modèle
+
+| Marché | Modèle retenu | Base de calcul | Statut de la décision |
+|---|---|---|---|
+| DZ, MA, TN | **B** — prix local en DZD/MAD/TND | parité de pouvoir d'achat + plancher | **à trancher** — propriétaire : Oui |
+| SN, CI, ML, BF, BJ, TG, NE | **B** — prix local en XOF | idem, avec SN en `production` donc vendable sans réserve | **à trancher** — propriétaire : Oui |
+| CM, GA, CG, TD, CF, GQ | **B** — prix local en XAF | idem | **à trancher** — propriétaire : Oui |
+| FR, BE | **A** — 29 / 79 € | catalogue ADR-0014, aucun changement | **décidé** (catalogue) |
+| TR | **B** — prix local en TRY | marché isolé, locale dédiée | **à trancher** — propriétaire : Oui |
+| AE, SA | **C** — sur devis | plancher support élevé, achat entreprise | **à trancher** — propriétaire : Humain (commercial) |
+| NG, KE, GH | **B** — prix local en NGN/KES/GHS | pouvoir d'achat + canal SEO | **à trancher** — propriétaire : Oui |
+| CA, GB, US | **A** — 29 / 79 € (ou USD/GBP au pair) | catalogue, concurrence directe | **à trancher** — propriétaire : Humain |
+
+**Ce que « à trancher » veut dire concrètement :** le propriétaire nommé fixe le
+prix **avant la première vente** sur ce marché, l'écrit dans cette table, et
+`BUSINESS_PLAN.md` §3.1 reste la référence du catalogue en euros. Un prix local
+qui contredit le catalogue sans être écrit ici est un bug de distribution.
+
+#### Étape 4 — Les règles qui protègent la grille
+
+1. **Un prix local ne remonte jamais vers l'Europe.** Un client de Lyon qui
+   découvre un tarif sénégalais cinq fois plus bas demande la même remise. La
+   grille est par marché de **facturation**, pas par nationalité du client.
+2. **Le plancher se recalcule quand le support change.** Passer un marché en
+   support téléphonique local fait monter le plancher : le prix doit suivre, ou
+   le marché n'est pas ouvert.
+3. **Aucun prix n'est publié avant d'être décidé.** Une page de tarif qui
+   affiche un prix « provisoire » est un engagement.
+4. **La devise de facturation suit le moyen de paiement disponible** (§2.2) :
+   Chargily en DZD, Stripe ailleurs. Un prix en XOF payé par Stripe est possible
+   ; un prix en DZD payé par Stripe ne l'est pas.
+
+**Ce que cette grille ne fait pas :** elle ne fixe aucun montant. Elle rend la
+décision **calculable** et nomme qui la prend — c'est tout ce qu'un document de
+distribution peut faire sans inventer un prix.
+
 ## 6. Risques par marché
 
 | Risque | Marché | Mitigation |

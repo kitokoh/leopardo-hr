@@ -30,6 +30,11 @@ pour empecher — mais cette garde ne couvrait que `docs/GOTO_MARKET/`.
      resolveur.** Le document annoncait « 21 pays » quand le code en resolvait
      26, et marquait `[a verifier]` un pays en `production` (SN) : un commercial
      vendait moins que ce que le produit sait faire.
+  6. **La matrice marque x canal x marche de `ACQUISITION.md` couvre toutes les
+     marques, et n'invente aucune source.** C'est la table qu'un operateur
+     execute sans reflechir : une marque absente de la matrice est une marque
+     que personne ne pousse ; un `utm_source` cite dans la matrice mais absent
+     du code est un lien qui ne s'attribuera jamais (issue #10370).
 
 ## Ce qu'elle ne verifie pas
 
@@ -57,6 +62,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 BRAND_LINE = ROOT / "front/web/src/modules/public-surfaces/kernel/domain/brand-line.ts"
 MARQUES_DOC = ROOT / "docs/DISTRIBUTION/MARQUES_ET_IDENTITES.md"
 INTERNATIONAL_DOC = ROOT / "docs/DISTRIBUTION/INTERNATIONAL.md"
+ACQUISITION_DOC = ROOT / "docs/DISTRIBUTION/ACQUISITION.md"
 RESOLVER = ROOT / "api/app/Modules/Payroll/Infrastructure/Services/CountryRulesResolver.php"
 RULES_DIR = ROOT / "api/app/Modules/Payroll/Infrastructure/Services/CountryRules"
 
@@ -141,9 +147,59 @@ def parse_payroll_countries() -> tuple[set[str], dict[str, str]]:
     return codes, levels
 
 
+def extract_matrix_section(text: str) -> str:
+    """Isole la section de la matrice marque x canal x marche.
+
+    On ne cherche pas dans tout `ACQUISITION.md` : le document cite des
+    `utm_source` ailleurs (S4, exemples), et une garde qui lit tout le fichier
+    ne peut pas distinguer une ligne de matrice d'une phrase d'illustration.
+    """
+    match = re.search(
+        r"### 2\.6 La matrice marque . canal . march.\n(.*?)(?=\n## |\n### )",
+        text,
+        re.S,
+    )
+    return match.group(1) if match else ""
+
+
+def check_matrix(matrix: str, brands: list[dict[str, str]],
+                 sources: dict[str, str]) -> list[str]:
+    """Verifie que la matrice couvre toutes les marques et n'invente rien."""
+    problems: list[str] = []
+
+    if not matrix:
+        problems.append(
+            "matrice : la section « 2.6 La matrice marque x canal x marche » est "
+            "introuvable dans ACQUISITION.md — la table executable a disparu"
+        )
+        return problems
+
+    code_sources = set(sources.values())
+    matrix_sources = set(re.findall(r"`(leopardo-[a-z-]+)`", matrix))
+
+    # 1. Chaque marque du code a une ligne dans la matrice.
+    for brand in brands:
+        key = brand["attribution_key"]
+        source = sources.get(key, "")
+        if source and source not in matrix_sources:
+            problems.append(
+                f"matrice : la marque « {brand['key']} » ({source}) n'a pas de ligne "
+                f"dans la matrice marque x canal x marche — personne ne la pousse"
+            )
+
+    # 2. Aucune source inventee : tout `leopardo-*` de la matrice existe au code.
+    for source in sorted(matrix_sources - code_sources):
+        problems.append(
+            f"matrice : le utm_source « {source} » est cite dans la matrice mais "
+            f"n'existe pas dans brand-line.ts — le lien ne s'attribuera jamais"
+        )
+
+    return problems
+
+
 def check(brands: list[dict[str, str]], sources: dict[str, str],
           doc: str, intl: str, countries: set[str],
-          levels: dict[str, str]) -> list[str]:
+          levels: dict[str, str], matrix: str | None = None) -> list[str]:
     problems: list[str] = []
 
     if not brands:
@@ -213,6 +269,12 @@ def check(brands: list[dict[str, str]], sources: dict[str, str],
                     f"paie : {code} est en `production` dans le code mais le "
                     f"document ne le dit pas"
                 )
+
+    # 6. La matrice marque x canal x marche couvre toutes les marques.
+    # `None` = cas d'auto-test qui ne porte pas sur la matrice ; une chaine
+    # vide, elle, signifie « la section a disparu » et doit echouer.
+    if matrix is not None:
+        problems.extend(check_matrix(matrix, brands, sources))
 
     return problems
 
@@ -297,6 +359,48 @@ export const BRAND_LINE_ATTRIBUTION = {
     )
     checks.append(("pays production declare silencieux", ok_prod == []))
 
+    # --- Matrice marque x canal x marche (#10370) ---
+    good_matrix = (
+        "| Marque | utm_source |\n"
+        "| **Leopardo Restaurants** | `leopardo-restaurants` |\n"
+        "| **Leopardo Decouvrir** | `leopardo-decouvrir` |\n"
+    )
+    ok_matrix = check_matrix(good_matrix, brands, sources)
+    checks.append(("matrice complete silencieuse", ok_matrix == []))
+
+    partial = "| **Leopardo Decouvrir** | `leopardo-decouvrir` |\n"
+    bad = check_matrix(partial, brands, sources)
+    checks.append(
+        ("marque absente de la matrice signalee", any("restaurants" in p for p in bad))
+    )
+
+    invented = good_matrix + "| **Fantome** | `leopardo-fantome` |\n"
+    bad = check_matrix(invented, brands, sources)
+    checks.append(
+        ("source inventee dans la matrice signalee", any("fantome" in p for p in bad))
+    )
+
+    bad = check_matrix("", brands, sources)
+    checks.append(
+        ("matrice disparue signalee", any("introuvable" in p for p in bad))
+    )
+
+    # La section est bien isolee : un `utm_source` cite hors de 2.6 ne doit pas
+    # compter comme une ligne de matrice.
+    doc_with_outside = (
+        "## 4. Attribution\n\n`leopardo-restaurants` en exemple.\n\n"
+        "### 2.6 La matrice marque x canal x marche\n"
+        "| **Leopardo Decouvrir** | `leopardo-decouvrir` |\n\n## 5. KPI\n"
+    )
+    extracted = extract_matrix_section(doc_with_outside)
+    checks.append(
+        (
+            "section 2.6 isolee du reste du document",
+            "leopardo-restaurants" not in extracted
+            and "leopardo-decouvrir" in extracted,
+        )
+    )
+
     for name, ok_case in checks:
         print(f"  [{'OK  ' if ok_case else 'FAIL'}] {name}")
         if not ok_case:
@@ -325,9 +429,11 @@ def main() -> int:
     sources = parse_attribution_sources(ts)
     doc = MARQUES_DOC.read_text(encoding="utf-8")
     intl = INTERNATIONAL_DOC.read_text(encoding="utf-8") if INTERNATIONAL_DOC.is_file() else ""
+    acq = ACQUISITION_DOC.read_text(encoding="utf-8") if ACQUISITION_DOC.is_file() else ""
+    matrix = extract_matrix_section(acq)
     countries, levels = parse_payroll_countries()
 
-    problems = check(brands, sources, doc, intl, countries, levels)
+    problems = check(brands, sources, doc, intl, countries, levels, matrix)
 
     if problems:
         for problem in problems:
@@ -340,7 +446,8 @@ def main() -> int:
 
     print(
         f"Marques et paie coherentes — {len(brands)} marques, "
-        f"{len(sources)} sources d'attribution, {len(countries)} codes pays."
+        f"{len(sources)} sources d'attribution, {len(countries)} codes pays, "
+        f"matrice marque x canal x marche couverte."
     )
     return 0
 
