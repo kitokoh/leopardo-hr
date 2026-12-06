@@ -30,6 +30,15 @@ le moteur de croissance. L'ordre d'attaque retenu par le business plan est :
 | 3 | **Europe / France** | — | 9 mois | Crédibilité seulement : 110+ éditeurs SIRH, 4 clients visés en 2029 |
 | 4 | **Maghreb** | — | — | Base d'ingénierie et marché de référence, 5,4 % de l'ARR 2029 |
 
+⚠️ **Arbitrage #10367 — deux ordres, deux questions.** L'ordre ci-dessus est
+l'**ordre d'investissement d'ingénierie** (où valider des référentiels de paie :
+le ticket du Golfe justifie l'effort). Il ne contredit pas l'**ordre de vente**
+de [`docs/DISTRIBUTION/INTERNATIONAL.md`](../DISTRIBUTION/INTERNATIONAL.md) §4.3
+(Maghreb d'abord : locale, paiement et référentiels déjà payés, coût marginal
+nul). Quand les deux se contredisent, la règle de priorité est celle du §4.3 :
+on suit l'ordre correspondant à la ressource qui est le goulot — ingénierie ou
+commercial. Aucun des deux documents ne pilote l'autre.
+
 **Le monde francophone n'est pas oublié** : il est traité au §4 comme un
 **quatrième cercle à coût marginal quasi nul**, parce que le moteur possède déjà
 les référentiels DZ, MA, TN, SN, CI, BF, ML, CM, GA, CG, TG. C'est un actif

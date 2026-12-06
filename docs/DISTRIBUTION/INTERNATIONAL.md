@@ -224,7 +224,22 @@ revient pas — et parle.
 | Contrat groupe international | SAML + SCIM + dossier sécurité | P0 |
 | Revendication de conformité | audit externe | après 2 références |
 
-### 4.3 L'ordre
+### 4.3 L'ordre — deux ordres, deux questions
+
+⚠️ **Arbitrage #10367.** Deux documents actifs donnaient des ordres
+incompatibles : ce document-ci (§4.3) et
+[`docs/payroll/INTERNATIONAL_EXPANSION.md`](../payroll/INTERNATIONAL_EXPANSION.md)
+§0. Un commercial qui lisait les deux ne pouvait pas savoir par où commencer.
+
+Les deux ordres ne répondent **pas à la même question**. Les nommer retire la
+contradiction ; ne pas les nommer la laisse revenir.
+
+| Question | Ordre | Pourquoi |
+|---|---|---|
+| **Où investir l'ingénierie** (valider des référentiels de paie) | **Golfe d'abord** (AE, SA) → Afrique anglophone (NG, KE, GH) → Europe → Maghreb | le ticket y est le plus élevé (72 k€/an) et l'urgence réglementaire (WPS, Mudad) est réelle |
+| **Où vendre** (signer la première référence) | **Maghreb d'abord** (DZ → MA/TN) → FR/BE → SN/CI → TR → Golfe + Afrique anglophone | la locale, le paiement et les référentiels y sont déjà payés : coût marginal quasi nul |
+
+**Ordre de vente (celui qui pilote le plan commercial) :**
 
 ```
 1. DZ (marché d'origine)      — paie pilot, canal communautaire
@@ -235,10 +250,20 @@ revient pas — et parle.
 6. Golfe + Afrique anglophone — anglais, partenaires
 ```
 
-**Pourquoi cet ordre :** chaque étape réutilise la locale et le paiement de la
-précédente. On n'ouvre un marché que quand le coût marginal est proche de zéro.
-Ouvrir la Turquie en premier coûterait une locale, un canal et un support pour
-un seul marché.
+**Pourquoi cet ordre de vente :** chaque étape réutilise la locale et le
+paiement de la précédente. On n'ouvre un marché que quand le coût marginal est
+proche de zéro. Ouvrir la Turquie en premier coûterait une locale, un canal et
+un support pour un seul marché.
+
+**Règle de priorité quand les deux ordres se contredisent :** l'**ordre de
+vente** décide de l'allocation commerciale (où l'on prospecte, où l'on signe) ;
+l'**ordre d'investissement** décide de l'allocation d'ingénierie (quel
+référentiel de paie on valide en premier). Un désaccord entre les deux ne se
+tranche pas en choisissant un camp : il se tranche en vérifiant **laquelle des
+deux ressources est le goulot** — si l'ingénierie est le goulot, on suit l'ordre
+d'investissement ; si c'est le commercial, on suit l'ordre de vente. Aucun
+document ne peut donc plus contredire l'autre sans nommer la ressource qu'il
+privilégie.
 
 ## 5. Ce que l'international change dans l'offre
 
