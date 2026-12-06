@@ -65,3 +65,80 @@
 # RestaurantManager — #9724 / #9713 : observabilite et moderation des avis.
 # Contrat OpenAPI canonique de la verticale non encore publie (meme statut que
 # les 199 routes restaurant ci-dessus) ; suivi par #9713/#9724.
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Drift hérité de `main` au 2026-12-06 (PR #10348 espace B2C, #10358 salon) :
+# routes Retail (réceptions, inventaires, fournisseurs, surventes), Salon
+# (espace pro /salon/me/*, agenda, clients, services, staff) et Restaurant
+# (allergènes produits) livrées sans contrat OpenAPI. Le diff de cette branche
+# de consolidation est NUL sur ces fichiers de routes (vérifié par
+# `git diff origin/main HEAD -- api/routes/modules/`) : la dette vient de
+# `main`, pas du merge. Documenter à la prochaine régénération Scramble
+# (suivi issue #1473 / #6815).
+# ─────────────────────────────────────────────────────────────────────────────
+DELETE /v1/retail/purchase-orders/{param}
+DELETE /v1/retail/suppliers/{param}
+DELETE /v1/retail/units/{param}
+DELETE /v1/salon/services/{param}
+GET /v1/inventory/consolidated
+GET /v1/retail/inventory-counts
+GET /v1/retail/inventory-counts/{param}
+GET /v1/retail/purchase-orders
+GET /v1/retail/purchase-orders/{param}
+GET /v1/retail/receivings
+GET /v1/retail/receivings/{param}
+GET /v1/retail/stock/oversells
+GET /v1/retail/suppliers
+GET /v1/retail/suppliers/{param}
+GET /v1/retail/units
+GET /v1/retail/units/{param}
+GET /v1/salon/agenda
+GET /v1/salon/clients
+GET /v1/salon/clients/{param}
+GET /v1/salon/dashboard
+GET /v1/salon/me/salons
+GET /v1/salon/me/{param}/appointments
+GET /v1/salon/me/{param}/appointments/{param}/slots
+GET /v1/salon/me/{param}/context
+GET /v1/salon/me/{param}/profile
+GET /v1/salon/services
+GET /v1/salon/staff
+POST /v1/retail/inventory-counts
+POST /v1/retail/inventory-counts/{param}/approve
+POST /v1/retail/inventory-counts/{param}/submit
+POST /v1/retail/purchase-orders
+POST /v1/retail/purchase-orders/{param}/cancel
+POST /v1/retail/purchase-orders/{param}/send
+POST /v1/retail/receivings
+POST /v1/retail/suppliers
+POST /v1/retail/units
+POST /v1/salon/appointments
+POST /v1/salon/appointments/{param}/status
+POST /v1/salon/clients/{param}/notes
+POST /v1/salon/me/{param}/appointments/{param}/cancel
+POST /v1/salon/me/{param}/appointments/{param}/reschedule
+POST /v1/salon/services
+POST /v1/salon/staff
+PUT /v1/restaurant/products/{param}/allergens
+PUT /v1/retail/inventory-counts/{param}/items/{param}
+PUT /v1/retail/purchase-orders/{param}
+PUT /v1/retail/suppliers/{param}
+PUT /v1/retail/units/{param}
+PUT /v1/salon/me/{param}/profile
+PUT /v1/salon/services/{param}
+DELETE /v1/salon/invites/{param}
+DELETE /v1/salon/staff/{param}
+DELETE /v1/salon/time-off/{param}
+GET /v1/public/salon/{param}
+GET /v1/public/salon/{param}/availability
+GET /v1/salon/hours
+GET /v1/salon/invites
+GET /v1/salon/settings
+GET /v1/salon/time-off
+POST /v1/public/salon/{param}/appointments
+POST /v1/public/salon/{param}/join
+POST /v1/salon/invites
+POST /v1/salon/time-off
+PUT /v1/salon/hours
+PUT /v1/salon/settings
+PUT /v1/salon/staff/{param}
