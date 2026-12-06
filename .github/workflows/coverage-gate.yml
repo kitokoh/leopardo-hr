@@ -166,7 +166,17 @@ jobs:
     # → pcov > 3 h, job annulé à 180 min (run cd46d2b 2026-09-06). Timeout
     # porté à 300 min en MESURE TRANSITOIRE (produire le verdict de
     # couverture) — à réduire dès le fix fixture (#6928).
-    timeout-minutes: 300
+    #
+    # 2026-12-06 — PURGE DES RUNS BLOQUÉS. Le timeout de 300 min laissait des
+    # runs `in_progress` pendant 1 à 2,5 h (8 runs annulés à la main le
+    # 2026-12-06), monopolisant le slot sérialisé `coverage-gate-*` et
+    # affamant les checks requis. Ce job n'est PAS un check requis au merge
+    # (cf. en-tête : requis à la release seulement), donc un échec par
+    # timeout est un verdict informatif, pas un blocage de merge. Ramené à
+    # 90 min : au-delà, le run est considéré bloqué et doit échouer
+    # explicitement plutôt que rester pending. À réévaluer après le fix
+    # fixture #6928 (suite complète mesurée > 100 min sous pcov).
+    timeout-minutes: 90
 
 
     services:
