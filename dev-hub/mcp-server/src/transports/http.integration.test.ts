@@ -96,6 +96,25 @@ async function decode(response: Response): Promise<Record<string, unknown>> {
   return JSON.parse(text) as Record<string, unknown>;
 }
 
+/** Parcourt toutes les pages de `tools/list` (issue #10354). */
+async function listAllTools(): Promise<Array<{ name: string }>> {
+  const all: Array<{ name: string }> = [];
+  let cursor: string | undefined;
+  do {
+    const response = await rpc({
+      jsonrpc: "2.0",
+      id: 99,
+      method: "tools/list",
+      params: cursor === undefined ? {} : { cursor },
+    });
+    const payload = await decode(response);
+    const result = payload.result as { tools: Array<{ name: string }>; nextCursor?: string };
+    all.push(...result.tools);
+    cursor = result.nextCursor;
+  } while (cursor !== undefined);
+  return all;
+}
+
 describe("transport Streamable HTTP — intégration (#9747)", () => {
   it("répond à la sonde /healthz sans exposer de donnée métier", async () => {
     const response = await fetch(`${baseUrl}/healthz`);
@@ -131,12 +150,8 @@ describe("transport Streamable HTTP — intégration (#9747)", () => {
     expect(typeof result.protocolVersion).toBe("string");
   });
 
-  it("liste les outils des deux sources (A3 + générés)", async () => {
-    const response = await rpc({ jsonrpc: "2.0", id: 2, method: "tools/list", params: {} });
-
-    expect(response.status).toBe(200);
-    const payload = await decode(response);
-    const tools = (payload.result as { tools: Array<{ name: string }> }).tools;
+  it("liste les outils des deux sources (A3 + générés), via pagination (#10354)", async () => {
+    const tools = await listAllTools();
 
     const a3Names = loadManifest().tools.map((tool) => tool.name);
     for (const name of a3Names) {
@@ -161,7 +176,7 @@ describe("transport Streamable HTTP — intégration (#9747)", () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
-  it("refuse un outil write sans toucher à l'API", async () => {
+  it("propose un outil A3 write au lieu de l'exécuter (#10351)", async () => {
     fetchMock.mockClear();
 
     const response = await rpc({
@@ -175,9 +190,11 @@ describe("transport Streamable HTTP — intégration (#9747)", () => {
     const payload = await decode(response);
     const result = payload.result as { isError?: boolean; content: Array<{ text: string }> };
 
-    expect(result.isError).toBe(true);
-    expect(result.content[0]!.text).toContain("PendingAction");
-    expect(fetchMock).not.toHaveBeenCalled();
+    expect(result.isError).toBeFalsy();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const [url] = fetchMock.mock.calls[0] as unknown as [URL, RequestInit];
+    expect(String(url)).toContain("/api/v1/ai/actions/propose");
+    expect(String(url)).not.toContain("/absences/1/approve");
   });
 
   it("refuse un outil inconnu (fail-closed)", async () => {

@@ -1,0 +1,160 @@
+# Marques et identités — une marque par groupe de parties prenantes
+
+> **Statut :** actif depuis la mission du 2026-12-06 (issue #10359).
+> **Constat central :** la stratégie multi-identités **est déjà implémentée dans
+> le code**. Ce document ne la crée pas — il la rend visible côté distribution,
+> dit exactement ce qui existe, et nomme ce qui reste à faire.
+>
+> **Sources de vérité (ne pas recopier, y renvoyer) :**
+> - code des identités : `front/web/src/modules/public-surfaces/<verticale>/identity/*-identity.ts`
+> - registre de gamme : `front/web/src/modules/public-surfaces/kernel/domain/brand-line.ts`
+> - état mesuré : [`docs/architecture/IDENTITES_PARTIES_INDEPENDANTES.md`](../architecture/IDENTITES_PARTIES_INDEPENDANTES.md)
+> - garde exécutable : `dev-hub/tools/check-independent-identities.sh`
+
+## 1. La réponse courte
+
+| Question | Réponse | Preuve |
+|---|---|---|
+| Chaque verticale a-t-elle un nom propre ? | **Oui** | `copy/surfaces-copy.ts` → `displayName` par verticale, en 4 langues |
+| Chaque verticale a-t-elle un domaine propre ? | **Oui** | `canonicalDomain` dans chaque `*-identity.ts` |
+| Chaque verticale a-t-elle une identité visuelle propre ? | **Oui** | palette, icône, image Open Graph, typographie par verticale |
+| Est-ce opposé par un test ? | **Oui** | `check-independent-identities.sh` + tests de cloisonnement par hôte |
+| Est-ce visible côté distribution ? | **Non, avant ce document** | c'était le manque |
+
+**En une phrase :** le produit était déjà multi-marques ; la distribution ne le
+savait pas. Un commercial ne pouvait pas répondre à « quel est le site des
+restaurateurs ? » en lisant `docs/DISTRIBUTION/`.
+
+## 2. Le tableau des marques
+
+Chaque ligne est vérifiable dans le fichier d'identité cité. Le nom affiché est
+celui de la locale `fr` ; les locales `en`, `tr`, `ar` portent leur propre nom.
+
+| Verticale | Marque (nom propre) | Domaine canonique | `basePath` | Fichier d'identité | Statut |
+|---|---|---|---|---|---|
+| `restaurant` | **Leopardo Restaurants** | `restaurants.leopardo.app` | `/restaurants` | `restaurants/identity/restaurant-identity.ts` | `implémenté` |
+| `retail` | **Leopardo Marché** | `marche.leopardo.app` | `/boutiques` | `retail/identity/retail-identity.ts` | `implémenté` |
+| `hospitality` | **Leopardo Séjours** | `sejours.leopardo.app` | `/stay` | `hospitality/identity/hospitality-identity.ts` | `implémenté` |
+| `trade` | **Leopardo Entreprises** | `entreprises.leopardo.app` | `/entreprises` | `trade/identity/trade-identity.ts` | `implémenté` |
+| `travel` | **Leopardo Billets** | `billets.leopardo.app` | `/billets` | `travel/identity/travel-identity.ts` | `implémenté` |
+| `pharmacy` | **Leopardo Pharmacies** | `pharmacies.leopardo.app` | `/pharmacies` | `pharmacy/identity/pharmacy-identity.ts` | `implémenté` |
+| `vtc` | **Leopardo Mobilité** | `mobilite.leopardo.app` | `/operateurs` | `vtc/identity/mobility-identity.ts` | `implémenté` |
+| `careers` | **Leopardo Emploi** | `emploi.leopardo.app` | `/emploi` | `careers/identity/careers-identity.ts` | `implémenté` |
+| *(tout-en-un)* | **Leopardo Découvrir** | `decouvrir.leopardo.app` | `/decouvrir` | `portal/` + `brand-line.ts` | `implémenté` |
+
+**L'exemple demandé — les restaurateurs — est donc déjà une marque à part
+entière :** nom propre (`Leopardo Restaurants`), domaine propre
+(`restaurants.leopardo.app`), palette braise/ambre (`#C2410C`), icône propre,
+image Open Graph propre, quatre locales. Ce n'est pas une route du site
+principal : c'est une surface dont le cloisonnement par hôte est testé.
+
+## 3. Les deux familles de marques
+
+Le registre `brand-line.ts` distingue deux rôles, et cette distinction est
+économique, pas esthétique :
+
+| Rôle | Nombre | Rôle économique |
+|---|---|---|
+| **`specialised`** | 8 | une marque par problème bien défini — elle capte une intention précise (« logiciel de restaurant ») |
+| **`all-in-one`** | 1 | la marque tout-en-un — elle sert d'**étalon de mesure** : on compare « le portail » aux marques spécialisées |
+
+**Pourquoi l'étalon compte :** sans marque tout-en-un, on ne peut pas savoir si
+une marque spécialisée performe *parce qu'elle est spécialisée* ou *parce
+qu'elle a plus de trafic*. L'étalon rend la comparaison possible.
+
+## 4. L'attribution — ce qui rend le marketing mesurable
+
+Chaque marque porte un `attribution.source` **unique**, posé en `utm_source` :
+
+| Marque | `utm_source` |
+|---|---|
+| Leopardo Découvrir | `leopardo-decouvrir` |
+| Leopardo Restaurants | `leopardo-restaurants` |
+| Leopardo Marché | `leopardo-marche` |
+| Leopardo Séjours | `leopardo-sejours` |
+| Leopardo Entreprises | `leopardo-entreprises` |
+| Leopardo Billets | `leopardo-billets` |
+| Leopardo Pharmacies | `leopardo-pharmacies` |
+| Leopardo Mobilité | `leopardo-mobilite` |
+| Leopardo Emploi | `leopardo-emploi` |
+
+**Invariant opposé par le code :** deux marques ne peuvent pas partager un
+`source`. Si elles le partageaient, l'analytique ne pourrait plus dire par
+quelle marque un client est arrivé — et toute la stratégie multi-marques
+deviendrait un coût sans mesure.
+
+**Règle de distribution :** un lien sortant d'une marque porte **son** `source`,
+jamais celui d'une autre. Un lien « Leopardo Restaurants » qui porte
+`utm_source=leopardo-decouvrir` fausse la mesure des deux marques.
+
+## 5. Ce qui est implémenté, et ce qui ne l'est pas
+
+### 5.1 Implémenté (vérifié dans le code)
+
+- 8 identités de vitrine complètes (nom, domaine, palette, icône, OG, locales) ;
+- un registre de gamme validé au chargement (`createBrandLineRegistry`) ;
+- un cloisonnement par hôte : une vitrine refuse en 404 les routes des autres ;
+- des icônes d'installation distinctes deux à deux (web et mobile) ;
+- une garde CI qui échoue si deux vitrines partagent un visuel.
+
+### 5.2 Non implémenté (à faire, avec son propriétaire)
+
+| Manque | Impact distribution | Propriétaire |
+|---|---|---|
+| Les domaines `*.leopardo.app` sont en statut `target`, pas `live` | une marque sans domaine résolu n'est pas trouvable | Humain (DNS) |
+| `trade` attend son provisionnement de déploiement | la marque Entreprises n'est pas servie | Oui |
+| L'espace authentifié `(dashboard)` partage encore l'origine des vitrines | un client d'une marque atterrit sur l'app principale | Oui (ADR-0039 étape 1) |
+| Aucune page de marque dans `docs/DISTRIBUTION/` avant ce document | le commercial ne savait pas quoi vendre sous quel nom | **fait ici** |
+
+**Ce que ce document ne prétend pas :** que les neuf marques sont en ligne. Elles
+sont **implémentées** ; leur mise en ligne dépend d'actions DNS et de
+déploiement qui ne sont pas du ressort d'un commit.
+
+## 6. Comment une marque se vend
+
+Chaque marque a son propre parcours d'achat, et c'est tout l'intérêt :
+
+| Marque | Qui achète | Ce qu'il cherche | Où il va |
+|---|---|---|---|
+| Leopardo Restaurants | restaurateur, groupe de restauration | planning, pourboires, pointage cuisine | `restaurants.leopardo.app` |
+| Leopardo Marché | commerçant, supérette | caisse, stock, équipe | `marche.leopardo.app` |
+| Leopardo Séjours | hôtelier, gestionnaire | planning saisonnier, extras | `sejours.leopardo.app` |
+| Leopardo Entreprises | PME B2B, négoce | devis, chantiers, paie | `entreprises.leopardo.app` |
+| Leopardo Billets | agence de voyage | réservations, commissions | `billets.leopardo.app` |
+| Leopardo Pharmacies | pharmacien | gardes, planning, paie | `pharmacies.leopardo.app` |
+| Leopardo Mobilité | opérateur VTC/taxi | courses, chauffeurs, paie | `mobilite.leopardo.app` |
+| Leopardo Emploi | recruteur, candidat | offres, candidatures | `emploi.leopardo.app` |
+| Leopardo Découvrir | visiteur qui ne sait pas encore | la vue d'ensemble | `decouvrir.leopardo.app` |
+
+**Conséquence pour la distribution :** on ne fait pas une campagne « Leopardo ».
+On fait huit campagnes, une par marque, avec le message de cette marque. La
+marque tout-en-un sert de point d'entrée pour l'audience qui n'a pas encore de
+problème nommé.
+
+## 7. Ce que la distribution doit faire de ce document
+
+1. **Nommer la marque dans chaque action de `SUIVI.md`.** Une action « vidéo
+   restauration » est une action de la marque *Leopardo Restaurants*, pas de
+   « Leopardo ».
+2. **Utiliser le `utm_source` de la marque** dans tout lien sortant.
+3. **Ne pas promettre un domaine qui n'est pas `live`.** Tant que
+   `restaurants.leopardo.app` n'est pas résolu, on renvoie vers le `basePath`
+   servi, pas vers le domaine cible.
+4. **Signaler tout écart** entre ce tableau et le code : c'est un bug de
+   distribution, pas une nuance.
+
+## 8. La garde
+
+`dev-hub/tools/check-independent-identities.sh` échoue si :
+
+1. deux vitrines partagent un `iconPath` ou un `ogImagePath` ;
+2. une vitrine n'a pas ses cinq PNG d'installation ;
+3. une surface réutilise les icônes du produit RH ;
+4. deux apps mobiles dédiées partagent leur icône de lancement.
+
+Elle a un `--self-test` : une duplication injectée doit être détectée, sinon la
+garde est cassée et le dit.
+
+**Ce que la garde ne couvre pas :** la cohérence entre ce document et le code.
+C'est un contrôle humain, à faire à chaque revue mensuelle
+(`PLAN_PARTAGE_ET_SUIVI.md` §5.2).

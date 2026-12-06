@@ -6,7 +6,10 @@ import { GraduationCap, ShieldCheck, Users } from 'lucide-react';
 import { apiFetch } from '@/lib/api-client';
 import { getPreferredLocale } from '@/lib/i18n';
 import { t } from '@/lib/i18n/locale-catalog';
-import { StatusBadge } from '@/components/edu/edu-ui';
+// #10273 — import depuis un module HORIZONTAL, pas depuis `(dashboard)`.
+// Cette route est publique (lien tokenise) : elle ne doit dependre d'aucun
+// fichier de l'espace authentifie, sinon le bundle anonyme embarque le prive.
+import { StatusBadge } from '@/modules/ui/status-badge';
 
 /**
  * EDU-013 (#5829) — Portail responsable légal.

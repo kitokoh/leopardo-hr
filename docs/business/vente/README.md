@@ -14,11 +14,18 @@ source de vérité business.
 ### Exécution commerciale (ex-`STRATEGIE_COMMERCIALE/`)
 
 - `Leopardo_RH_GoToMarket.pdf` — PDF source de stratégie go-to-market
-- `LEOPARDO_RH_GTM_VERSION_AMELIOREE.md` — stratégie go-to-market détaillée
-- `LEOPARDO_RH_PLAN_ACTION_30_JOURS.md` — plan d'exécution court terme
 - `LEOPARDO_RH_SCRIPTS_COMMERCIAUX.md` — scripts d'approche et relance
 - `LEOPARDO_RH_CRM_MODELE.md` — structure de CRM recommandé
 - `LEOPARDO_RH_CRM_TEMPLATE.csv` et `LEOPARDO_RH_CRM_EXEMPLE_10_LIGNES.csv` — modèle et exemple de données
+
+> **Retirés le 2026-12-06 (#10357)** : `LEOPARDO_RH_GTM_VERSION_AMELIOREE.md` et
+> `LEOPARDO_RH_PLAN_ACTION_30_JOURS.md` décrivaient la stratégie PME 5-250 avec
+> essai gratuit 14 jours, que l'ADR-GTM-001 a remplacée le 2026-12-01 (cible
+> entreprise, pilote payant 12 semaines). Les garder « actifs » recréait
+> exactement la contradiction que `check-gtm-consistency.sh` interdit. Le plan
+> de référence vit désormais dans
+> [`docs/DISTRIBUTION/`](../../DISTRIBUTION/README.md) — business plan, plan de
+> partage, marques, acquisition, international.
 
 ### Avant-vente & compétitif (ex-`commercial/`)
 

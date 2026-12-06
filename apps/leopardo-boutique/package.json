@@ -1,0 +1,23 @@
+{
+  "name": "leopardo-boutique",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Leopardo Boutique — espace de travail B2C pour un responsable de commerce, ses collaborateurs et ses clients consommateurs.",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js",
+    "seed": "node server/seed.js --force",
+    "test": "node --test test/"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cookie-parser": "^1.4.6",
+    "express": "^4.19.2",
+    "jsonwebtoken": "^9.0.2",
+    "sql.js": "^1.10.3"
+  }
+}
