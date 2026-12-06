@@ -8,7 +8,6 @@ use App\Modules\Connectors\Domain\Exceptions\ConnectorAiBudgetExceededException;
 use App\Modules\Connectors\Domain\Models\ConnectorAiUsage;
 use App\Modules\Connectors\Domain\Models\ConnectorConnection;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\DB;
 
 /**
  * #9925 (BC-14 INTEGRATION) — suivi et plafonnement des tokens d'une connexion IA.

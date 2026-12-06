@@ -22,6 +22,12 @@ const { localeCatalogs, repoRoot, updateVersions, updateSurfaceVersions, writeJs
 
 const adminDir = path.join(repoRoot, 'front', 'admin-dashboard', 'src', 'i18n', 'locales');
 const webDir = path.join(repoRoot, 'front', 'web', 'src', 'lib', 'i18n', 'locales');
+// #10311/#10346 : l'app autonome `front/dashboard` (espace entreprise
+// authentifie, ADR-0039 etape 1) porte sa propre copie des catalogues. Sans
+// cible de sync, sa copie derivait du socle partage (280 cles manquantes :
+// eventsModule, travel, restaurant, fuel) et les ecrans affichaient la cle
+// brute. Meme semantique que `web` : catalogue partage pur.
+const dashboardDir = path.join(repoRoot, 'front', 'dashboard', 'src', 'lib', 'i18n', 'locales');
 
 function deepMerge(base, override) {
   const out = { ...base };
@@ -55,11 +61,14 @@ for (const { locale, data } of localeCatalogs()) {
 
   // Web vitrine/portail : catalogue partagé pur (aucune clé app-specific)
   writeJson(path.join(webDir, `${locale}.json`), { ...data });
+
+  // Dashboard autonome : catalogue partagé pur (aucune clé app-specific)
+  writeJson(path.join(dashboardDir, `${locale}.json`), { ...data });
 }
 
 // #4805 : checksums des catalogues générés (web + admin) tracés dans
 // versions.json — toute modification manuelle sans sync est détectée par
 // validate.js (validate-and-sync).
-updateSurfaceVersions({ web: webDir, admin: adminDir });
+updateSurfaceVersions({ web: webDir, admin: adminDir, dashboard: dashboardDir });
 
 console.log('I18N_SYNC_WEB_OK');

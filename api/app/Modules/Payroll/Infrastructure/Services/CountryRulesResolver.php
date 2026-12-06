@@ -95,9 +95,8 @@ class CountryRulesResolver
         $map['GB'] = new UnitedKingdomPayrollRules;
         $map['US'] = new UnitedStatesPayrollRules;
 
-        // Expansion internationale (#10296) — marchés prioritaires du business
-        // plan : Golfe (AE, SA) puis Afrique anglophone (NG, KE, GH). Tous en
-        // `pilot` : aucune revendication `production` sans fiche signée.
+        // Expansion internationale (#10296) : Golfe + Afrique anglophone,
+        // packs « pilot » (#10297 AE, #10298 SA, #10299 NG, #10300 KE, #10301 GH).
         $map['AE'] = new UnitedArabEmiratesPayrollRules;
         $map['SA'] = new SaudiArabiaPayrollRules;
         $map['NG'] = new NigeriaPayrollRules;

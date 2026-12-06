@@ -26,6 +26,9 @@ const ASSIGNABLE_MANAGER_ROLES = ['rh', 'dept', 'comptable', 'superviseur', 'mar
  */
 const DIRECTION_ONLY_BUSINESS = [
   'edu_manager',
+  // EVENTS (#10284) — `EventPolicy` réserve la gestion à `principal`/`rh`
+  // (`hasManagerRole('principal', 'rh')`) : un `dept` ne doit pas la voir.
+  'events',
   'health',
   'health_patients',
   'health_appointments',

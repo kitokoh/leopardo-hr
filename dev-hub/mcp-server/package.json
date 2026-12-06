@@ -14,7 +14,8 @@
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "start": "node dist/index.js",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:integration": "vitest run src/tools/integration.laravel.test.ts"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.32.2",

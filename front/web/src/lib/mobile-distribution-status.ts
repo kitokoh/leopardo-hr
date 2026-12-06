@@ -66,6 +66,18 @@ export const MOBILE_DISTRIBUTION_STATUS: Record<string, MobileChannelState> = {
   // `failed` mentirait sur la nature du problème. `unknown` reste
   // fail-closed : non publiable, exactement comme `failed`.
   'accounting-mobile': 'unknown',
+  // Observation du run `47624909436` (2026-12-06T07:51) : le job
+  // « Distribute manager to Firebase » est de nouveau EN ÉCHEC. La table ne
+  // déclarait plus `manager` (retiré sur la base du run `46997172355` du
+  // 2026-12-02, vert) : c'est cette absence qui est devenue fausse, pas le
+  // canal — la garde `mobile-distribution-status-guard.yml` le signalait
+  // (« canal EN ÉCHEC en CI mais déclaré ok »).
+  //
+  // Conséquence assumée : `isDistributionHealthy()` rend `false` pour
+  // `manager`, donc le catalogue le requalifie en `not_distributed` et
+  // n'affiche plus de bouton d'installation vers un build inexistant
+  // (règle d'honnêteté #6697). On ne sur-promet jamais un canal rouge.
+  'manager': 'failed',
   // Observation du run `45984755280` (2026-11-27T10:45) : les ONZE canaux sont
   // VERTS, `hr` compris (« Distribute hr to Firebase » → success). La table
   // déclarait encore `hr-mobile` en `failed` sur la base d'un échec transitoire
@@ -117,7 +129,10 @@ export const MOBILE_DISTRIBUTION_STATUS: Record<string, MobileChannelState> = {
   // que le correctif des ARB aura rendu le canal vert — c'est la garde
   // `mobile-distribution-status-guard.yml` qui le signalera (« canal VERT en
   // CI mais déclaré failed »).
-  'manager': 'failed',
+  //
+  // NOTE (fusion 2026-12-06) : `manager` était déjà déclaré `failed` plus
+  // haut dans cette table ; la seconde entrée issue de la fusion a été
+  // retirée (clé dupliquée → TS1117, build front/web cassé).
 };
 
 /** Référence du run CI qui a produit l'état ci-dessus (traçabilité). */
