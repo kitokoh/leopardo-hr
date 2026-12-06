@@ -85870,6 +85870,572 @@ components:
           schema:
             $ref: '#/components/schemas/ValidationErrorResponse'
   schemas:
+    # --- EVENTS (#10284-#10292) : payloads des operations de la verticale ---
+    # Ces schemas manquaient : les 15 operations EVENTS pointaient vers des
+    # `$ref` inexistants, ce qui cassait `redocly lint` (Can't resolve $ref).
+    # Les proprietes suivent exactement les regles des FormRequest du module
+    # (`api/app/Modules/Events/Interfaces/Api/V1/Requests/`).
+    PublicEventOrderRequest:
+      type: object
+      required: [ticket_type_key, quantity, buyer_name]
+      properties:
+        ticket_type_key:
+          type: integer
+          minimum: 1
+          description: Cle publique du type de billet servie par la page de l'evenement.
+        quantity:
+          type: integer
+          minimum: 1
+          maximum: 100
+        buyer_name:
+          type: string
+          maxLength: 190
+        buyer_email:
+          type: string
+          format: email
+          nullable: true
+        buyer_phone:
+          type: string
+          maxLength: 40
+          nullable: true
+        idempotency_key:
+          type: string
+          maxLength: 120
+          nullable: true
+    PublicEventRsvpRequest:
+      type: object
+      required: [response]
+      properties:
+        response:
+          type: string
+          enum: [accepted, declined, maybe]
+        seats:
+          type: integer
+          minimum: 1
+          maximum: 50
+          nullable: true
+    StoreEventRequest:
+      type: object
+      required: [title]
+      properties:
+        title:
+          type: string
+          maxLength: 190
+        type:
+          type: string
+          enum: [wedding, ceremony, concert, conference, festival, corporate, sport, other]
+          nullable: true
+        ticketing_mode:
+          type: string
+          enum: [ticket, rsvp, both]
+          nullable: true
+        description:
+          type: string
+          maxLength: 20000
+          nullable: true
+        program:
+          type: string
+          maxLength: 20000
+          nullable: true
+        venue_name:
+          type: string
+          maxLength: 190
+          nullable: true
+        venue_address:
+          type: string
+          maxLength: 255
+          nullable: true
+        city:
+          type: string
+          maxLength: 120
+          nullable: true
+        country:
+          type: string
+          minLength: 2
+          maxLength: 2
+          nullable: true
+        starts_at:
+          type: string
+          format: date-time
+          nullable: true
+        ends_at:
+          type: string
+          format: date-time
+          nullable: true
+        timezone:
+          type: string
+          maxLength: 64
+          nullable: true
+        capacity:
+          type: integer
+          minimum: 1
+          maximum: 1000000
+          nullable: true
+        currency:
+          type: string
+          minLength: 3
+          maxLength: 3
+          nullable: true
+        cover_image_path:
+          type: string
+          maxLength: 255
+          nullable: true
+        contact_email:
+          type: string
+          format: email
+          nullable: true
+        contact_phone:
+          type: string
+          maxLength: 40
+          nullable: true
+        rsvp_public:
+          type: boolean
+          nullable: true
+    UpdateEventRequest:
+      type: object
+      properties:
+        title:
+          type: string
+          maxLength: 190
+        type:
+          type: string
+          enum: [wedding, ceremony, concert, conference, festival, corporate, sport, other]
+        ticketing_mode:
+          type: string
+          enum: [ticket, rsvp, both]
+        description:
+          type: string
+          maxLength: 20000
+          nullable: true
+        program:
+          type: string
+          maxLength: 20000
+          nullable: true
+        venue_name:
+          type: string
+          maxLength: 190
+          nullable: true
+        venue_address:
+          type: string
+          maxLength: 255
+          nullable: true
+        city:
+          type: string
+          maxLength: 120
+          nullable: true
+        country:
+          type: string
+          minLength: 2
+          maxLength: 2
+          nullable: true
+        starts_at:
+          type: string
+          format: date-time
+          nullable: true
+        ends_at:
+          type: string
+          format: date-time
+          nullable: true
+        timezone:
+          type: string
+          maxLength: 64
+        capacity:
+          type: integer
+          minimum: 1
+          maximum: 1000000
+          nullable: true
+        currency:
+          type: string
+          minLength: 3
+          maxLength: 3
+        cover_image_path:
+          type: string
+          maxLength: 255
+          nullable: true
+        contact_email:
+          type: string
+          format: email
+          nullable: true
+        contact_phone:
+          type: string
+          maxLength: 40
+          nullable: true
+        rsvp_public:
+          type: boolean
+    StoreTicketTypeRequest:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+          maxLength: 120
+        description:
+          type: string
+          maxLength: 2000
+          nullable: true
+        price_minor:
+          type: integer
+          minimum: 0
+          maximum: 100000000
+          nullable: true
+        currency:
+          type: string
+          minLength: 3
+          maxLength: 3
+          nullable: true
+        quota:
+          type: integer
+          minimum: 1
+          maximum: 1000000
+          nullable: true
+        min_per_order:
+          type: integer
+          minimum: 1
+          maximum: 100
+          nullable: true
+        max_per_order:
+          type: integer
+          minimum: 1
+          maximum: 100
+          nullable: true
+        sales_start_at:
+          type: string
+          format: date-time
+          nullable: true
+        sales_end_at:
+          type: string
+          format: date-time
+          nullable: true
+        is_active:
+          type: boolean
+          nullable: true
+        position:
+          type: integer
+          minimum: 0
+          maximum: 1000
+          nullable: true
+    UpdateTicketTypeRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 120
+        description:
+          type: string
+          maxLength: 2000
+          nullable: true
+        price_minor:
+          type: integer
+          minimum: 0
+          maximum: 100000000
+        currency:
+          type: string
+          minLength: 3
+          maxLength: 3
+        quota:
+          type: integer
+          minimum: 1
+          maximum: 1000000
+          nullable: true
+        min_per_order:
+          type: integer
+          minimum: 1
+          maximum: 100
+        max_per_order:
+          type: integer
+          minimum: 1
+          maximum: 100
+        sales_start_at:
+          type: string
+          format: date-time
+          nullable: true
+        sales_end_at:
+          type: string
+          format: date-time
+          nullable: true
+        is_active:
+          type: boolean
+        position:
+          type: integer
+          minimum: 0
+          maximum: 1000
+    StoreOrderRequest:
+      type: object
+      required: [ticket_type_id, quantity, buyer_name]
+      properties:
+        ticket_type_id:
+          type: integer
+          minimum: 1
+        quantity:
+          type: integer
+          minimum: 1
+          maximum: 100
+        buyer_name:
+          type: string
+          maxLength: 190
+        buyer_email:
+          type: string
+          format: email
+          nullable: true
+        buyer_phone:
+          type: string
+          maxLength: 40
+          nullable: true
+        payment_method:
+          type: string
+          enum: [free, manual, online]
+          nullable: true
+        idempotency_key:
+          type: string
+          maxLength: 120
+          nullable: true
+        notes:
+          type: string
+          maxLength: 2000
+          nullable: true
+    StoreCheckInRequest:
+      type: object
+      required: [code]
+      properties:
+        code:
+          type: string
+          maxLength: 80
+          description: Contenu du QR signe presente a l'entree.
+    StoreGuestRequest:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+          maxLength: 190
+        email:
+          type: string
+          format: email
+          nullable: true
+        phone:
+          type: string
+          maxLength: 40
+          nullable: true
+        group_label:
+          type: string
+          maxLength: 120
+          nullable: true
+        seats:
+          type: integer
+          minimum: 1
+          maximum: 50
+          nullable: true
+        rsvp_status:
+          type: string
+          enum: [pending, accepted, declined, maybe]
+          nullable: true
+        notes:
+          type: string
+          maxLength: 2000
+          nullable: true
+    ImportGuestsRequest:
+      type: object
+      properties:
+        guests:
+          type: array
+          maxItems: 500
+          items:
+            type: object
+            required: [name]
+            properties:
+              name:
+                type: string
+                maxLength: 190
+              email:
+                type: string
+                format: email
+                nullable: true
+              phone:
+                type: string
+                maxLength: 40
+                nullable: true
+              group_label:
+                type: string
+                maxLength: 120
+                nullable: true
+              seats:
+                type: integer
+                minimum: 1
+                maximum: 50
+                nullable: true
+        raw:
+          type: string
+          maxLength: 50000
+          description: Liste brute (une ligne par invite) quand `guests` est absent.
+    UpdateGuestRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 190
+        email:
+          type: string
+          format: email
+          nullable: true
+        phone:
+          type: string
+          maxLength: 40
+          nullable: true
+        group_label:
+          type: string
+          maxLength: 120
+          nullable: true
+        seats:
+          type: integer
+          minimum: 1
+          maximum: 50
+        rsvp_status:
+          type: string
+          enum: [pending, accepted, declined, maybe]
+        notes:
+          type: string
+          maxLength: 2000
+          nullable: true
+    StoreBudgetLineRequest:
+      type: object
+      required: [label]
+      properties:
+        label:
+          type: string
+          maxLength: 190
+        category:
+          type: string
+          enum: [venue, catering, sound_light, decoration, photo_video, security, transport, staff, marketing, other]
+          nullable: true
+        planned_minor:
+          type: integer
+          minimum: 0
+          maximum: 100000000000
+          nullable: true
+        actual_minor:
+          type: integer
+          minimum: 0
+          maximum: 100000000000
+          nullable: true
+        currency:
+          type: string
+          minLength: 3
+          maxLength: 3
+          nullable: true
+        vendor_id:
+          type: integer
+          minimum: 1
+          nullable: true
+        notes:
+          type: string
+          maxLength: 2000
+          nullable: true
+    UpdateBudgetLineRequest:
+      type: object
+      properties:
+        label:
+          type: string
+          maxLength: 190
+        category:
+          type: string
+          enum: [venue, catering, sound_light, decoration, photo_video, security, transport, staff, marketing, other]
+        planned_minor:
+          type: integer
+          minimum: 0
+          maximum: 100000000000
+        actual_minor:
+          type: integer
+          minimum: 0
+          maximum: 100000000000
+        currency:
+          type: string
+          minLength: 3
+          maxLength: 3
+        vendor_id:
+          type: integer
+          minimum: 1
+          nullable: true
+        notes:
+          type: string
+          maxLength: 2000
+          nullable: true
+    StoreVendorRequest:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+          maxLength: 190
+        category:
+          type: string
+          enum: [venue, catering, sound_light, decoration, photo_video, security, transport, staff, marketing, other]
+          nullable: true
+        contact_name:
+          type: string
+          maxLength: 190
+          nullable: true
+        phone:
+          type: string
+          maxLength: 40
+          nullable: true
+        email:
+          type: string
+          format: email
+          nullable: true
+        amount_minor:
+          type: integer
+          minimum: 0
+          maximum: 100000000000
+          nullable: true
+        currency:
+          type: string
+          minLength: 3
+          maxLength: 3
+          nullable: true
+        status:
+          type: string
+          enum: [prospect, confirmed, declined]
+          nullable: true
+        notes:
+          type: string
+          maxLength: 2000
+          nullable: true
+    UpdateVendorRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 190
+        category:
+          type: string
+          enum: [venue, catering, sound_light, decoration, photo_video, security, transport, staff, marketing, other]
+        contact_name:
+          type: string
+          maxLength: 190
+          nullable: true
+        phone:
+          type: string
+          maxLength: 40
+          nullable: true
+        email:
+          type: string
+          format: email
+          nullable: true
+        amount_minor:
+          type: integer
+          minimum: 0
+          maximum: 100000000000
+        currency:
+          type: string
+          minLength: 3
+          maxLength: 3
+        status:
+          type: string
+          enum: [prospect, confirmed, declined]
+        notes:
+          type: string
+          maxLength: 2000
+          nullable: true
     TradeCounterpartyRole:
       type: string
       description: >-
