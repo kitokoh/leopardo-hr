@@ -63,16 +63,16 @@ PORT=8080 LEOPARDO_JWT_SECRET="une-clé-longue-et-aléatoire" npm start
 
 - **Tableau de bord** — KPI (CA encaissé, encours, clients, tâches), encaissements sur 6 mois, répartition des tâches, activité récente.
 - **Clients** — comptes B2B, contacts, secteur, statut, recherche.
-- **Projets** — budget, dates, avancement calculé sur les tâches.
+- **Projets** — budget, dates, avancement calculé sur les tâches, **équipe affectée** (membres internes uniquement).
 - **Tâches** — tableau kanban (à faire / en cours / en revue / terminé), priorité, échéance, assignation.
-- **Factures & devis** — lignes, TVA, totaux, numérotation automatique (`FAC-AAAA-NNNN` / `DEV-AAAA-NNNN`), statuts.
+- **Factures & devis** — lignes, TVA, totaux, numérotation automatique (`FAC-AAAA-NNNN` / `DEV-AAAA-NNNN`), statuts, **conversion d'un devis accepté en facture** (le devis est conservé et marqué « Facturé »).
 - **Notes de frais** — soumission par les collaborateurs, validation par le responsable.
 - **Suivi du temps** — heures facturables / non facturables par projet.
 - **Congés** — demandes, calcul des jours, validation.
 - **Support** — tickets avec fil de messages, priorité, assignation, statut.
-- **Documents** — contrats, spécifications, rapports, modèles.
+- **Documents** — contrats, spécifications, rapports, modèles ; **téléversement réel de fichiers** (10 Mo max) servis par une route authentifiée, jamais exposés publiquement.
 - **Collaborateurs** — comptes, rôles, taux horaire, activation/désactivation.
-- **Paramètres** — identité de l'entreprise, devise, coordonnées.
+- **Paramètres** — identité de l'entreprise, devise, coordonnées, **changement de mot de passe** (tous les rôles).
 - **Journal d'activité** — traçabilité des actions.
 
 ## Architecture
@@ -114,11 +114,16 @@ Toutes les routes sont préfixées par `/api` et renvoient du JSON.
 | `GET/POST/PUT/DELETE` | `/tasks` | Tâches |
 | `GET/POST/DELETE` | `/time` | Saisies de temps |
 | `GET/POST/PUT/DELETE` | `/invoices` | Factures et devis |
+| `POST` | `/invoices/:id/convert` | Convertit un devis en facture |
+| `GET/PUT` | `/projects/:id/members` | Équipe affectée à un projet |
 | `GET/POST/PUT` | `/expenses` | Notes de frais |
 | `GET/POST/PUT` | `/leave` | Congés |
 | `GET/POST/PUT` | `/tickets` | Support (+ `/tickets/:id/messages`) |
 | `GET/POST/DELETE` | `/documents` | Documents |
+| `POST` | `/documents/upload` | Téléversement d'un fichier (multipart) |
+| `GET` | `/documents/:id/file` | Téléchargement authentifié |
 | `GET/POST/PUT` | `/users` | Collaborateurs |
+| `POST` | `/auth/password` | Changement de mot de passe |
 | `GET/PUT` | `/settings` | Paramètres de l'entreprise |
 | `GET` | `/activity` | Journal d'activité |
 
@@ -128,7 +133,14 @@ Toutes les routes sont préfixées par `/api` et renvoient du JSON.
 npm test
 ```
 
-Vérifie le démarrage du serveur, l'authentification, l'isolation des rôles et les opérations d'écriture.
+Vérifie le démarrage du serveur, l'authentification, l'isolation des rôles et les opérations d'écriture (25 vérifications).
+
+Pour une vérification de bout en bout sur une instance réelle (téléversement, conversion de devis, cloisonnement des rôles) :
+
+```bash
+npm run seed && npm start          # dans un terminal
+node scripts/verify-live.js        # dans un autre
+```
 
 ## Licence
 
