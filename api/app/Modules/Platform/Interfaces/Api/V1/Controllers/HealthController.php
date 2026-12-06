@@ -145,7 +145,14 @@ class HealthController extends Controller
         $redis = $this->probes->checkRedis();
         $queue = $this->probes->checkQueue();
         $scheduler = $this->probes->checkScheduler();
-        $mail = $this->probes->checkMail();
+        // #10398 — le mail est sondé par une connexion SORTANTE (SMTP/DNS).
+        // Sur le chemin chaud de la readiness, appelée à intervalle court par
+        // l'orchestrateur, ces connexions échouent sous concurrence et
+        // produisaient des 503 alors que les dépendances critiques étaient
+        // saines. Le verdict est mémorisé 60 s : le mail reste dégradant (il
+        // ne provoque jamais de 503), et un mailer tombé est vu au plus une
+        // minute plus tard.
+        $mail = $this->probes->checkMailCached();
 
         $checks = [
             'database' => $database,
