@@ -1077,6 +1077,12 @@ jobs:
       - name: Vérifier la gamme de marques grand public (#10276)
         shell: bash
         run: python3 dev-hub/tools/check-brand-line.py
+      - name: Auto-test de la garde marques ↔ distribution
+        shell: bash
+        run: python3 dev-hub/tools/check-distribution-brands.py --self-test
+      - name: Vérifier la cohérence marques ↔ code et couverture paie (#10369)
+        shell: bash
+        run: python3 dev-hub/tools/check-distribution-brands.py
       - name: Auto-test de la garde de frontière public/privé
         shell: bash
         run: python3 dev-hub/tools/check-surface-boundary.py --self-test
