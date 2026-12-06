@@ -7,72 +7,281 @@ namespace Tests\Support;
 /**
  * Extraction de texte depuis un PDF dompdf v3.
  *
- * dompdf compresse les flux de contenu (FlateDecode) et encode le texte en
- * UTF-16 par runs. Cette classe décompresse chaque stream puis reconstruit le
- * texte affiché, ce qui permet d'assertir sur le contenu réel du bulletin
- * plutôt que sur les octets bruts du binaire.
+ * dompdf compresse les flux de contenu (FlateDecode). Selon la police, le
+ * texte est ecrit soit en chaine litterale `(...)` (polices coeur PDF), soit
+ * en chaine hexadecimale `<...>` (polices TrueType embarquees, encodees en
+ * Identity-H). Dans ce second cas les codes ne sont PAS des points de code
+ * Unicode mais des identifiants de glyphe : il faut la table `/ToUnicode`
+ * du PDF pour les traduire. Cette classe decompresse chaque stream, lit les
+ * CMap `beginbfchar`/`beginbfrange`, puis reconstruit le texte affiche — ce
+ * qui permet d'assertir sur le contenu reel du bulletin plutot que sur les
+ * octets bruts du binaire.
  *
- * Mutualisé par PaySlipDzMentionsTest (F-09 / #1539) et
+ * Mutualise par PaySlipDzMentionsTest (F-09 / #1539) et
  * PaySlipLegalMentionsByCountryTest (#9045).
  */
 final class PdfTextExtractor
 {
     public static function text(string $binary): string
     {
+        $streams = self::decompressedStreams($binary);
+        $cmap = self::buildCMap($streams);
+
         $text = '';
-        if (preg_match_all('/stream\r?\n(.*?)\r?\nendstream/s', $binary, $matches)) {
-            foreach ($matches[1] as $stream) {
-                $decoded = @gzuncompress($stream);
-                if ($decoded === false) {
-                    continue;
-                }
-                $text .= self::extractParenthesized($decoded).' ';
-            }
+        foreach ($streams as $stream) {
+            $text .= self::extractText($stream, $cmap).' ';
         }
 
         return $text;
     }
 
-    private static function extractParenthesized(string $data): string
+    /**
+     * Decompresse tous les streams FlateDecode du PDF (les streams non
+     * compresses sont rendus tels quels).
+     *
+     * @return list<string>
+     */
+    private static function decompressedStreams(string $binary): array
     {
-        // Chaînes entre parenthèses + décodage des échappements dompdf
-        // (`\(`, `\)`, `\\`, séquences octales `\nnn`). dompdf v3 encode les
-        // flux en UTF-16 (BE ou LE selon la police/le run) : endianness
-        // détectée par run (BOM, puis position du premier octet nul).
-        $text = '';
-        $inParen = false;
-        $buf = '';
-        $length = strlen($data);
-        for ($i = 0; $i < $length; $i++) {
-            $ch = $data[$i];
-            if ($inParen) {
-                // Échappement PDF : `\(`, `\)`, `\\` et séquences octales.
-                // Le backslash est conservé dans le buffer pour que decodeRun()
-                // le résolve — sinon un `\)` fermerait la chaîne trop tôt et
-                // désynchroniserait tout le flux (régression observée sur les
-                // libellés canadiens « Business Number (BN) »).
-                if ($ch === '\\' && ($i + 1) < $length) {
-                    $buf .= $ch.$data[$i + 1];
-                    $i++;
-                } elseif ($ch === ')') {
-                    $text .= self::decodeRun($buf).' ';
-                    $buf = '';
-                    $inParen = false;
-                } else {
-                    $buf .= $ch;
+        $streams = [];
+        if (preg_match_all('/stream\r?\n(.*?)\r?\nendstream/s', $binary, $matches) === 0) {
+            return $streams;
+        }
+
+        foreach ($matches[1] as $stream) {
+            $decoded = @gzuncompress($stream);
+            $streams[] = $decoded === false ? $stream : $decoded;
+        }
+
+        return $streams;
+    }
+
+    /**
+     * Construit la table code -> UTF-8 a partir des CMap `/ToUnicode`.
+     *
+     * @param  list<string>  $streams
+     * @return array<string, string>
+     */
+    private static function buildCMap(array $streams): array
+    {
+        $map = [];
+
+        foreach ($streams as $stream) {
+            if (str_contains($stream, 'beginbfchar') === false && str_contains($stream, 'beginbfrange') === false) {
+                continue;
+            }
+
+            if (preg_match_all('/beginbfchar(.*?)endbfchar/s', $stream, $blocks)) {
+                foreach ($blocks[1] as $block) {
+                    if (preg_match_all('/<([0-9A-Fa-f]+)>\s*<([0-9A-Fa-f]+)>/', $block, $pairs, PREG_SET_ORDER)) {
+                        foreach ($pairs as $pair) {
+                            $map[strtoupper($pair[1])] = self::utf16beToUtf8($pair[2]);
+                        }
+                    }
                 }
-            } elseif ($ch === '(') {
-                $inParen = true;
-                $buf = '';
+            }
+
+            if (preg_match_all('/beginbfrange(.*?)endbfrange/s', $stream, $blocks)) {
+                foreach ($blocks[1] as $block) {
+                    // Forme tableau : <lo> <hi> [<d1> <d2> ...]
+                    if (preg_match_all('/<([0-9A-Fa-f]+)>\s*<([0-9A-Fa-f]+)>\s*\[(.*?)\]/s', $block, $ranges, PREG_SET_ORDER)) {
+                        foreach ($ranges as $range) {
+                            $lo = (int) hexdec($range[1]);
+                            $width = strlen($range[1]);
+                            preg_match_all('/<([0-9A-Fa-f]+)>/', $range[3], $dsts);
+                            foreach ($dsts[1] as $offset => $dst) {
+                                $code = strtoupper(str_pad(dechex($lo + $offset), $width, '0', STR_PAD_LEFT));
+                                $map[$code] = self::utf16beToUtf8($dst);
+                            }
+                        }
+                    }
+
+                    // Forme simple : <lo> <hi> <dst>
+                    if (preg_match_all('/<([0-9A-Fa-f]+)>\s*<([0-9A-Fa-f]+)>\s*<([0-9A-Fa-f]+)>/', $block, $ranges, PREG_SET_ORDER)) {
+                        foreach ($ranges as $range) {
+                            $lo = (int) hexdec($range[1]);
+                            $hi = (int) hexdec($range[2]);
+                            $width = strlen($range[1]);
+                            $dst = (int) hexdec($range[3]);
+                            $dstWidth = strlen($range[3]);
+                            for ($code = $lo; $code <= $hi; $code++) {
+                                $key = strtoupper(str_pad(dechex($code), $width, '0', STR_PAD_LEFT));
+                                $value = str_pad(dechex($dst + ($code - $lo)), $dstWidth, '0', STR_PAD_LEFT);
+                                $map[$key] = self::utf16beToUtf8($value);
+                            }
+                        }
+                    }
+                }
             }
         }
 
-        // Normalisation des espaces Unicode (U+00A0, U+2000–U+200A, U+202F,
-        // U+3000) et des doubles espaces (runs de texte scindés par dompdf).
+        return $map;
+    }
+
+    /**
+     * Parcourt un flux de contenu et rend les chaines litterales `(...)` et
+     * hexadecimales `<...>` qu'il contient.
+     *
+     * @param  array<string, string>  $cmap
+     */
+    private static function extractText(string $data, array $cmap): string
+    {
+        $text = '';
+        $length = strlen($data);
+        $i = 0;
+
+        while ($i < $length) {
+            $ch = $data[$i];
+
+            if ($ch === '(') {
+                [$run, $i] = self::readLiteralString($data, $i);
+                $text .= self::decodeRun($run).' ';
+                continue;
+            }
+
+            if ($ch === '<') {
+                // `<<` ouvre un dictionnaire : ce n'est pas une chaine de texte.
+                if (($i + 1) < $length && $data[$i + 1] === '<') {
+                    $i += 2;
+                    continue;
+                }
+                [$hex, $i] = self::readHexString($data, $i);
+                $text .= self::decodeHexRun($hex, $cmap).' ';
+                continue;
+            }
+
+            $i++;
+        }
+
+        // Normalisation des espaces Unicode (U+00A0, U+2000-U+200A, U+202F,
+        // U+3000) et des doubles espaces (runs de texte scindes par dompdf).
         $text = (string) preg_replace('/[\x{00A0}\x{2000}-\x{200A}\x{202F}\x{3000}]/u', ' ', $text);
         $text = preg_replace('/\s{2,}/', ' ', $text);
 
         return (string) $text;
+    }
+
+    /**
+     * Lit une chaine litterale PDF a partir de la parenthese ouvrante.
+     *
+     * Le backslash est conserve dans le buffer pour que decodeRun() le resolve
+     * — sinon un `\)` fermerait la chaine trop tot et desynchroniserait tout le
+     * flux (regression observee sur les libelles canadiens
+     * « Business Number (BN) »).
+     *
+     * @return array{0: string, 1: int} le contenu brut et l'index suivant la parenthese fermante
+     */
+    private static function readLiteralString(string $data, int $start): array
+    {
+        $length = strlen($data);
+        $buf = '';
+        $i = $start + 1;
+
+        while ($i < $length) {
+            $ch = $data[$i];
+            if ($ch === '\\' && ($i + 1) < $length) {
+                $buf .= $ch.$data[$i + 1];
+                $i += 2;
+                continue;
+            }
+            if ($ch === ')') {
+                return [$buf, $i + 1];
+            }
+            $buf .= $ch;
+            $i++;
+        }
+
+        return [$buf, $length];
+    }
+
+    /**
+     * Lit une chaine hexadecimale PDF a partir du chevron ouvrant.
+     *
+     * @return array{0: string, 1: int} les chiffres hexadecimaux et l'index suivant le chevron fermant
+     */
+    private static function readHexString(string $data, int $start): array
+    {
+        $length = strlen($data);
+        $hex = '';
+        $i = $start + 1;
+
+        while ($i < $length) {
+            $ch = $data[$i];
+            if ($ch === '>') {
+                return [$hex, $i + 1];
+            }
+            if (ctype_xdigit($ch)) {
+                $hex .= $ch;
+            }
+            $i++;
+        }
+
+        return [$hex, $length];
+    }
+
+    /**
+     * Decode une chaine hexadecimale de texte via la CMap `/ToUnicode`.
+     *
+     * @param  array<string, string>  $cmap
+     */
+    private static function decodeHexRun(string $hex, array $cmap): string
+    {
+        $hex = strtoupper((string) preg_replace('/\s+/', '', $hex));
+        if ($hex === '') {
+            return '';
+        }
+
+        if ($cmap !== []) {
+            $width = strlen((string) array_key_first($cmap));
+            if ($width > 0 && (strlen($hex) % $width) === 0) {
+                $out = '';
+                $complete = true;
+                for ($i = 0, $len = strlen($hex); $i < $len; $i += $width) {
+                    $code = substr($hex, $i, $width);
+                    if (isset($cmap[$code]) === false) {
+                        $complete = false;
+                        break;
+                    }
+                    $out .= $cmap[$code];
+                }
+                if ($complete) {
+                    return $out;
+                }
+            }
+        }
+
+        // Repli : chaine UTF-16BE (ou ASCII simple) sans CMap exploitable.
+        if ((strlen($hex) % 2) === 1) {
+            $hex .= '0';
+        }
+        $bytes = hex2bin($hex);
+        if ($bytes === false || $bytes === '') {
+            return '';
+        }
+        if (str_starts_with($bytes, "\xFE\xFF")) {
+            return mb_convert_encoding(substr($bytes, 2), 'UTF-8', 'UTF-16BE');
+        }
+        if (str_starts_with($bytes, "\xFF\xFE")) {
+            return mb_convert_encoding(substr($bytes, 2), 'UTF-8', 'UTF-16LE');
+        }
+        if (str_contains($bytes, "\0")) {
+            return mb_convert_encoding($bytes, 'UTF-8', 'UTF-16BE');
+        }
+
+        return $bytes;
+    }
+
+    private static function utf16beToUtf8(string $hex): string
+    {
+        if ((strlen($hex) % 2) === 1) {
+            $hex .= '0';
+        }
+        $bytes = hex2bin($hex);
+        if ($bytes === false || $bytes === '') {
+            return '';
+        }
+
+        return mb_convert_encoding($bytes, 'UTF-8', 'UTF-16BE');
     }
 
     private static function decodeRun(string $run): string
@@ -84,7 +293,7 @@ final class PdfTextExtractor
         );
         $decoded = preg_replace('/\\\\([()\\\\])/', '$1', (string) $decoded);
 
-        if (! str_contains((string) $decoded, "\0")) {
+        if (str_contains((string) $decoded, "\0") === false) {
             return (string) $decoded;
         }
 
