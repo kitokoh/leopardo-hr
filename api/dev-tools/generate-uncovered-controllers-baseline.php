@@ -52,7 +52,13 @@ foreach ($testFinder as $file) {
 
 $uncovered = array_values(array_filter(
     $controllers,
-    static fn (string $c): bool => ! str_contains($corpus, basename($c, '.php'))
+    // #10400 — frontière de mot, comme `ControllerCoverageRatchetTest` :
+    // `str_contains($corpus, 'SiteController')` matche `FarmSiteController`
+    // et déclarerait couvert un contrôleur que rien ne référence.
+    static fn (string $c): bool => preg_match(
+        '/\b'.preg_quote(basename($c, '.php'), '/').'\b/',
+        $corpus
+    ) !== 1
 ));
 
 $dir = $root.'/tests/Arch/baselines';
