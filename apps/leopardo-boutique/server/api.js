@@ -110,7 +110,7 @@ router.get('/public/shop', (req, res) => {
   if (!shop) return res.status(404).json({ error: 'Boutique introuvable' });
   const categories = db.all('SELECT id, name, slug FROM categories WHERE shop_id = ? ORDER BY name', [shop.id]);
   const products = db.all(
-    `SELECT id, name, description, price_ht, vat_rate, stock, image_url, category_id
+    `SELECT id, sku, name, description, price_ht, vat_rate, stock, image_url, category_id
        FROM products WHERE shop_id = ? AND status = 'published' ORDER BY name`,
     [shop.id]
   );
@@ -129,7 +129,7 @@ router.get('/public/products/:id', (req, res) => {
   const shop = resolveShop(req);
   if (!shop) return res.status(404).json({ error: 'Boutique introuvable' });
   const p = db.get(
-    `SELECT id, name, description, price_ht, vat_rate, stock, image_url, category_id
+    `SELECT id, sku, name, description, price_ht, vat_rate, stock, image_url, category_id
        FROM products WHERE id = ? AND shop_id = ? AND status = 'published'`,
     [req.params.id, shop.id]
   );
