@@ -6,6 +6,8 @@ namespace App\Modules\FarmOs\Providers;
 
 use App\Core\Solutions\SolutionCatalogue;
 use App\Modules\FarmOs\Domain\Manifests\FarmOsManifest;
+// FARM-UI-07 (#10262) — resolution d'une exploitation publique vers son tenant.
+use App\Modules\FarmOs\Infrastructure\Services\FarmProfileResolver;
 use Illuminate\Support\ServiceProvider;
 
 /**
@@ -48,5 +50,11 @@ class FarmOsServiceProvider extends ServiceProvider
     {
         // Les Policies métier Farm OS sont enregistrées centralement dans
         // App\Providers\AuthServiceProvider (règle PA2-ARCH-008).
+
+        // FARM-UI-07 (#10262) — le portail client de l'exploitation passe par
+        // le contrat public de contact (`POST /api/v1/public/contact-requests`).
+        // Sans ce tag, `PublicProfileLocator` ne connait pas le type `farm` et
+        // le formulaire public repondrait 404 a un client pourtant legitime.
+        $this->app->tag([FarmProfileResolver::class], 'public.profile_resolver');
     }
 }

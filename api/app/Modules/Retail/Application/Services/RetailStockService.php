@@ -74,12 +74,14 @@ final class RetailStockService
         ?int $userId = null,
         ?int $unitCostMinor = null,
         ?string $idempotencyKey = null,
+        ?int $supplierId = null,
+        ?string $documentRef = null,
     ): RetailInventoryMovement {
         $companyId = (string) $location->company_id;
 
         /** @var RetailInventoryMovement $movement */
         $movement = $this->connection->transaction(
-            function () use ($location, $product, $companyId, $quantityDelta, $reasonCode, $referenceType, $referenceId, $note, $userId, $unitCostMinor, $idempotencyKey): RetailInventoryMovement {
+            function () use ($location, $product, $companyId, $quantityDelta, $reasonCode, $referenceType, $referenceId, $note, $userId, $unitCostMinor, $idempotencyKey, $supplierId, $documentRef): RetailInventoryMovement {
                 // #9270 — rejeu : le mouvement existe deja pour cette cle,
                 // on le retourne TEL QUEL. Aucun delta n'est reapplique, et
                 // le niveau de stock n'est pas retouche.
@@ -127,6 +129,8 @@ final class RetailStockService
                     'note' => $note,
                     'user_id' => $userId,
                     'idempotency_key' => $idempotencyKey,
+                    'supplier_id' => $supplierId,
+                    'document_ref' => $documentRef,
                 ]);
             }
         );

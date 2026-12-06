@@ -1,11 +1,15 @@
 {
     "$schema": "https://getcomposer.org/schema.json",
-    "name": "laravel/laravel",
+    "name": "kitokoh/leopardo-hr-api",
     "type": "project",
-    "description": "The skeleton application for the Laravel framework.",
+    "description": "Leopardo HR — API multi-tenant (Laravel 12) : paie, RH, pointage, comptabilité.",
     "keywords": [
         "laravel",
-        "framework"
+        "hr",
+        "payroll",
+        "multi-tenant",
+        "postgis",
+        "leopardo"
     ],
     "license": "MIT",
     "require": {

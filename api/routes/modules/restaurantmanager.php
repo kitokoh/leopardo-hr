@@ -51,6 +51,7 @@ use App\Modules\RestaurantManager\Interfaces\Api\V1\Controllers\RestaurantPaymen
 use App\Modules\RestaurantManager\Interfaces\Api\V1\Controllers\RestaurantPosSessionController;
 use App\Modules\RestaurantManager\Interfaces\Api\V1\Controllers\RestaurantPrintBridgeController;
 use App\Modules\RestaurantManager\Interfaces\Api\V1\Controllers\RestaurantPrintJobController;
+use App\Modules\RestaurantManager\Interfaces\Api\V1\Controllers\RestaurantProductAllergenController;
 use App\Modules\RestaurantManager\Interfaces\Api\V1\Controllers\RestaurantProductController;
 use App\Modules\RestaurantManager\Interfaces\Api\V1\Controllers\RestaurantProductIngredientController;
 use App\Modules\RestaurantManager\Interfaces\Api\V1\Controllers\RestaurantProductPublicationController;
@@ -156,6 +157,11 @@ Route::middleware(['throttle:api', 'auth:sanctum', 'token.refresh', 'tenant', 't
 
         // ── Publication en ligne d'un produit (RESTO-901/#7746) ────────────
         Route::patch('/products/{restaurantProduct}/publication', [RestaurantProductPublicationController::class, 'update']);
+
+        // ── Allergènes d'un produit (#10217) ────────────────────────────────
+        // Remplacement intégral et idempotent ; codes du référentiel figé
+        // uniquement (un code inconnu est refusé en 422).
+        Route::put('/products/{restaurantProduct}/allergens', [RestaurantProductAllergenController::class, 'update']);
 
         // Référentiel — matières & fiscalité (RESTO-303/#6184).
         Route::get('/ingredients', [RestaurantIngredientController::class, 'index']);

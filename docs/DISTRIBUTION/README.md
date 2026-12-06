@@ -1,5 +1,16 @@
 # Distribution — espace de définition et de pilotage
 
+> **⚠️ Nom trompeur — à lire avant d'ouvrir ce dossier.**
+> Ce dossier ne contient **pas** la distribution technique du produit (packaging,
+> images conteneur, publication de releases, auto-hébergement). Pour cela, voir
+> [`docs/QUICKSTART.md`](../QUICKSTART.md), `api/Dockerfile.prod`,
+> `docker-compose.yml` et `.github/workflows/release.yml`.
+> Ce dossier est un **espace go-to-market** : plan de mise sur le marché, suivi,
+> référencement, briefs vidéo. Le renommage en `docs/GOTO_MARKET/` a été
+> volontairement écarté (audit 2026-12-04) : `distribution-status.py` est
+> référencé par `guards-fast.yml` et une vingtaine de liens internes, pour un
+> gain purement cosmétique. Cet encart traite le problème réel — le nom.
+
 > **Qui utilise cet espace** : « Oui » et « Humain » — les deux personnes qui définissent et
 > pilotent la mise sur le marché du produit.
 >

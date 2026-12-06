@@ -13,6 +13,11 @@ import { ModulePageShell } from '@/components/module-page-shell';
 import { apiFetch } from '@/lib/api-client';
 import { getPreferredLocale } from '@/lib/i18n';
 import { t } from '@/lib/i18n/locale-catalog';
+import { PaginationControls } from '../_components/fuel-ui';
+import { EMPTY_PAGINATION, readCollectionPage, type PaginationMeta } from '../_lib/fuel-api';
+
+/** Taille de page des listes de travail (le serveur plafonne a 100). */
+const PAGE_SIZE = 25;
 
 type StationOption = { id: number; name: string };
 type StockEntry = {
@@ -40,6 +45,10 @@ export default function FuelStockPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
+  // FUEL-MGR-08 (#10254) — pagination serveur des entrées de stock.
+  const [page, setPage] = useState(1);
+  const [meta, setMeta] = useState<PaginationMeta>(EMPTY_PAGINATION);
+
   const [levelStation, setLevelStation] = useState('');
   const [levelProduct, setLevelProduct] = useState('diesel');
   const [level, setLevel] = useState<string | null>(null);
@@ -57,20 +66,20 @@ export default function FuelStockPage() {
     setLoading(true);
     setError('');
     try {
-      const [stationsRes, entriesRes] = await Promise.all([
-        apiFetch('/fuel-station/stations?per_page=200'),
-        apiFetch('/fuel-station/stock-entries?per_page=100'),
+      const [stationsRes, entriesPage] = await Promise.all([
+        apiFetch('/fuel-station/stations?per_page=100'),
+        readCollectionPage<StockEntry>(`/fuel-station/stock-entries?per_page=${PAGE_SIZE}&page=${page}`),
       ]);
       const stationsPayload = stationsRes.ok ? ((await stationsRes.json()) as { data?: StationOption[] }) : {};
-      const entriesPayload = entriesRes.ok ? ((await entriesRes.json()) as { data?: StockEntry[] }) : {};
       setStations(Array.isArray(stationsPayload.data) ? stationsPayload.data : []);
-      setEntries(Array.isArray(entriesPayload.data) ? entriesPayload.data : []);
+      setEntries(entriesPage.data);
+      setMeta(entriesPage.meta ?? EMPTY_PAGINATION);
     } catch {
       setError(t(locale, 'fuel.stock.loadError', 'Impossible de charger le stock.'));
     } finally {
       setLoading(false);
     }
-  }, [locale]);
+  }, [locale, page]);
 
   useEffect(() => {
     void load();
@@ -318,6 +327,18 @@ export default function FuelStockPage() {
                 ))}
               </tbody>
             </table>
+            <PaginationControls
+              meta={meta}
+              onPageChange={setPage}
+              testId="stock-pagination"
+              labels={{
+                previous: t(locale, 'fuel.common.paginationPrevious', 'Précédent'),
+                next: t(locale, 'fuel.common.paginationNext', 'Suivant'),
+                page: t(locale, 'fuel.common.paginationPage', 'Page'),
+                of: t(locale, 'fuel.common.paginationOf', 'sur'),
+                total: t(locale, 'fuel.common.paginationTotal', 'au total'),
+              }}
+            />
           </div>
         )}
       </section>

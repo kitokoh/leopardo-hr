@@ -58,8 +58,10 @@ class RetailAndEduManagerActivationTest extends TestCase
             'Commerce de détail et point de vente : catalogue produits, gestion des stocks, caisse enregistreuse (POS), commandes en ligne et paiements multicanaux.',
             $manifest->description()
         );
-        $this->assertSame(['rh', 'documents', 'notifications'], $manifest->requiredModules());
-        $this->assertSame(['accounting', 'crm', 'delivery', 'marketing', 'payroll'], $manifest->optionalModules());
+        // #10164 — `rh` n'est plus requis : un gestionnaire de stock seul ne
+        // doit pas se voir imposer la gestion du personnel.
+        $this->assertSame(['documents', 'notifications'], $manifest->requiredModules());
+        $this->assertSame(['rh', 'accounting', 'crm', 'delivery', 'marketing', 'payroll'], $manifest->optionalModules());
         $this->assertSame(['commandes et transactions', 'données clients et paiements'], $manifest->sensitiveData());
 
         $expectedPermissions = [

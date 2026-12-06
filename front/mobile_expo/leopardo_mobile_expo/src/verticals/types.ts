@@ -23,7 +23,9 @@ export type BusinessVertical =
   | 'trade'
   | 'hospitality'
   // BC-42 PRODUCTION (#10058) — verticale fabrication sur commande.
-  | 'production';
+  | 'production'
+  // BC-37 FARM OS (#10260) — verticale agricole.
+  | 'agriculture';
 
 /**
  * Groupes VISUELS de la navigation (miroir de `ClientModuleGroup`).
@@ -89,7 +91,10 @@ export type ClientModuleKey =
   | 'trade'
   | 'hospitality'
   | 'pharmacy'
-  | 'production';
+  | 'production'
+  // BC-37 FARM OS (#10260) — verticale agricole / elevage. Meme cle que le
+  // web (`client-features.ts`) : la parite des cles est verifiee par la garde.
+  | 'farm';
 
 /** Entree du catalogue de modules (miroir de `ClientModule`). */
 export type ClientModule = {

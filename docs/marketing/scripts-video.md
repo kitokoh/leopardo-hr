@@ -20,10 +20,10 @@ Poser le message maitre et en extraire les formats payants. Tout le reste en dep
 
 | # | ID | Titre | Statut |
 |---|---|---|---|
-| 1 | VID-01 | Leopardo — une seule paie pour toutes vos entites (film pilier) | Redige |
-| 2 | VID-02 | Leopardo en 30 secondes (cut publicitaire) | Redige |
-| 3 | VID-03 | Bumper 15 secondes (pre-roll non skippable) | Redige |
-| 4 | VID-04 | Comment Leopardo remplace Excel, WhatsApp et le papier (explainer 3 min) | Redige |
+| 1 | VID-01 | Le film pilier — la question du douze du mois | Redige |
+| 2 | VID-02 | Le cut 30 s — LinkedIn et pre-roll | Redige |
+| 3 | VID-03 | Le bumper 15 s — installer le nom | Redige |
+| 4 | VID-04 | L'explainer 3 min — repondre aux quatre objections avant l'appel | Redige |
 
 **Pourquoi cet ordre :** Le film de 90 s fixe le vocabulaire, les plans et la musique. Les cuts 30 s et 15 s se montent a partir des memes rushes ; l'explainer 3 min reutilise les captures d'ecran du pilier.
 
@@ -33,10 +33,10 @@ Couvrir les packs metier deja les plus demandes, pour alimenter les pages pack d
 
 | # | ID | Titre | Statut |
 |---|---|---|---|
-| 5 | VID-05 | Restaurant : du service en salle a la marge du soir | Redige |
-| 6 | VID-06 | Agence de voyage : vendre, reserver, embarquer | Redige |
-| 7 | VID-07 | Pharmacie : le lot, l'ordonnance, la tracabilite | Redige |
-| 8 | VID-08 | Hotellerie : etablissements, inventaire, baux et loyers | Redige |
+| 5 | VID-05 | Restaurant — la marge du service, pas le chiffre d'affaires | Redige |
+| 6 | VID-06 | Agence de voyage — le dossier qu'on peut rouvrir | Redige |
+| 7 | VID-07 | Pharmacie — le lot qu'on peut suivre jusqu'au bout | Redige |
+| 8 | VID-08 | Hotellerie — la chambre vendue deux fois | Redige |
 
 **Pourquoi cet ordre :** Restaurant, voyage, pharmacie et hotellerie partagent le meme decor de terrain : un seul plan de tournage couvre quatre films.
 
@@ -46,12 +46,12 @@ Completer la grille des packs metier, y compris les deux verticales ajoutees en 
 
 | # | ID | Titre | Statut |
 |---|---|---|---|
-| 9 | VID-09 | Sante : patients, rendez-vous, hospitalisations, facturation des soins | Redige |
-| 10 | VID-10 | Ecole : etablissements, classes, notes | Redige |
-| 11 | VID-11 | Station-service : le litre, le poste, la marge | Redige |
-| 12 | VID-12 | VTC : reserver, dispatcher au plus proche, suivre | Redige |
-| 13 | VID-24 | Farm OS : la parcelle, le troupeau, la recolte, la tracabilite | Redige |
-| 14 | VID-25 | International Trade OS : du RFQ au cout rendu | Redige |
+| 9 | VID-09 | Sante — la facture qui sait ce que le soin a fait | Redige |
+| 10 | VID-10 | Ecole — la note saisie une seule fois | Redige |
+| 11 | VID-11 | Station-service — la recette rattachee a la bonne journee | Redige |
+| 12 | VID-12 | VTC — le chauffeur designe en une minute | Redige |
+| 13 | VID-24 | Farm OS — ce que la parcelle a rapporte | Redige |
+| 14 | VID-25 | Trade OS — le cout rendu, pas le prix du devis | Redige |
 
 **Pourquoi cet ordre :** Sante, ecole, station-service et VTC ferment la grille historique. Farm OS et International Trade OS arrivent ici : leurs captures d'ecran demandent un environnement de demonstration dedie (parcellaire, RFQ) qui n'existe pas encore sur le site public.
 
@@ -61,10 +61,10 @@ Parler a la personne, pas au secteur : un film par role.
 
 | # | ID | Titre | Statut |
 |---|---|---|---|
-| 15 | VID-13 | Employe : ma journee dans Leopardo | Redige |
-| 16 | VID-14 | Manager : piloter sans attendre le rapport du vendredi | Redige |
-| 17 | VID-15 | RH : le referentiel qui alimente tout le reste | Redige |
-| 18 | VID-16 | Comptable : de la variable de paie au bulletin | Redige |
+| 15 | VID-13 | Employe — trois gestes, aucun appel aux RH | Redige |
+| 16 | VID-14 | Manager — la semaine en cours, pas le rapport du vendredi | Redige |
+| 17 | VID-15 | RH — le referentiel dont depend la paie | Redige |
+| 18 | VID-16 | Comptable — le mois de paie qui commence par une simulation | Redige |
 
 **Pourquoi cet ordre :** Ces films se tournent apres les verticales : ils reutilisent les memes interfaces, mais du point de vue d'un role. Tourner avant obligerait a re-tourner apres les changements d'ecran.
 
@@ -74,10 +74,10 @@ Expliquer les quatre capacites qui font la difference face a un tableur.
 
 | # | ID | Titre | Statut |
 |---|---|---|---|
-| 19 | VID-17 | Paie multi-pays : 21 pays de regles en pilote | Redige |
-| 20 | VID-18 | Pointage, kiosque et mode hors-ligne | Redige |
-| 21 | VID-19 | Comptabilite : journaux, grand livre, balance, FEC | Redige |
-| 22 | VID-20 | Assistant IA et vitrine publique : etre trouve, puis repondre | Redige |
+| 19 | VID-17 | La paie multi-pays — ce que « 21 pays » veut dire exactement | Redige |
+| 20 | VID-18 | Le pointage — la preuve de l'heure, pas la declaration | Redige |
+| 21 | VID-19 | La comptabilite — les memes donnees que la paie | Redige |
+| 22 | VID-20 | Vitrine et assistant — etre trouve, puis repondre sans exposer | Redige |
 
 **Pourquoi cet ordre :** Paie multi-pays, pointage hors-ligne, comptabilite et assistant IA demandent des captures validees par l'equipe produit : a tourner une fois les ecrans figes.
 
@@ -87,16 +87,16 @@ Alimenter TikTok, Reels, Shorts et LinkedIn avec des formats verticaux.
 
 | # | ID | Titre | Statut |
 |---|---|---|---|
-| 23 | VID-21 | 3 signes que votre entreprise a depasse Excel (hook 9:16) | Redige |
-| 24 | VID-22 | Temoignage client : avant / apres (9:16) | Redige |
-| 25 | VID-23 | Mise en route en moins de 30 minutes (9:16) | Redige |
-| 26 | VID-26 | Restaurant : le coup de feu, la marge du soir (9:16 TikTok) | Redige |
-| 27 | VID-27 | Pharmacie : le lot rappele, l'ordonnance (9:16 TikTok) | Redige |
-| 28 | VID-28 | Hotellerie : la chambre, le bail, la marge (9:16 TikTok) | Redige |
-| 29 | VID-29 | Ecole : la note, l'absence, l'appel des parents (9:16 TikTok) | Redige |
-| 30 | VID-30 | Station-service : la nuit, le poste, la marge (9:16 TikTok) | Redige |
-| 31 | VID-31 | Sante : le dossier, le rendez-vous, la facture (9:16 TikTok) | Redige |
-| 32 | VID-32 | VTC : la course, le chauffeur le plus proche, la marge (9:16 TikTok) | Redige |
+| 23 | VID-21 | Le hook 9:16 — trois signes, un seul diagnostic | Redige |
+| 24 | VID-22 | Temoignage — avant, declencheur, apres, conseil | Redige |
+| 25 | VID-23 | Le pilote en 12 semaines — ce qui se passe, semaine par semaine | Redige |
+| 26 | VID-26 | Restaurant 9:16 — le service qui a rapporte quoi | Redige |
+| 27 | VID-27 | Pharmacie 9:16 — le lot rappele | Redige |
+| 28 | VID-28 | Hotellerie 9:16 — la chambre vendue deux fois | Redige |
+| 29 | VID-29 | Ecole 9:16 — la note saisie trois fois | Redige |
+| 30 | VID-30 | Station-service 9:16 — la recette de minuit | Redige |
+| 31 | VID-31 | Sante 9:16 — la facture en retard sur le soin | Redige |
+| 32 | VID-32 | VTC 9:16 — le chauffeur d'a cote | Redige |
 
 **Pourquoi cet ordre :** Les hooks 9:16 se calibrent sur les performances des vagues precedentes. Le temoignage client exige un client d'accord pour etre filme : a planifier en dernier.
 
@@ -106,12 +106,12 @@ Couvrir les verticales ajoutees apres la grille initiale : livraison, bibliotheq
 
 | # | ID | Titre | Statut |
 |---|---|---|---|
-| 33 | VID-33 | Livraison : la tournee, la preuve, le suivi | Redige |
-| 34 | VID-34 | Bibliotheque : le catalogue, l'acces, la lecture | Redige |
-| 35 | VID-35 | Flotte & cameras : ce qui roule, ce qui filme | Redige |
-| 36 | VID-36 | Retail : la caisse, le stock, la boutique en ligne | Redige |
-| 37 | VID-37 | Cagnottes solidaires : le lien, le don, le reversement | Redige |
-| 38 | VID-38 | Cabinet comptable : le dossier, le partage, l'export | Redige |
+| 33 | VID-33 | Livraison — la preuve, pas la promesse | Redige |
+| 34 | VID-34 | Bibliotheque — le catalogue qui ne ment pas | Redige |
+| 35 | VID-35 | Flotte et cameras — l'echeance et l'acces | Redige |
+| 36 | VID-36 | Retail — l'ecart de caisse calcule, pas raconte | Redige |
+| 37 | VID-37 | Cagnottes — la collecte verifiable | Redige |
+| 38 | VID-38 | Cabinet comptable — la piece, le lettrage, l'export | Redige |
 
 **Pourquoi cet ordre :** Ces six films partagent le meme decor de terrain que les vagues V2/V3 et se tournent apres elles, une fois le vocabulaire visuel stabilise.
 
@@ -119,24 +119,24 @@ Couvrir les verticales ajoutees apres la grille initiale : livraison, bibliotheq
 
 Films de marque : presenter Leopardo au grand public, du film pilier de 90 s aux formats publicitaires courts.
 
-### VID-01 — Leopardo — une seule paie pour toutes vos entites (film pilier)
+### VID-01 — Le film pilier — la question du douze du mois
 
-- **Format :** 16:9 · **Duree :** 90 s · **Audience :** Directions financieres et DSI de groupes multi-entites, 500 a 5 000 salaries, Algerie, Maroc, Tunisie
+- **Format :** 16:9 · **Duree :** 90 s · **Audience :** DAF puis DSI d'un groupe multi-entites, 500 a 5 000 salaries, 3 entites juridiques minimum sur 2 pays
 - **Statut de production :** Redige
-- **Objectif :** Faire comprendre en 90 secondes qu'un groupe n'a pas un probleme de paie isolee mais un probleme de paie eclatee et d'heures non prouvees. Le trio paie multi-entites / pointage / controle occupe les 72 premieres secondes ; la suite metier n'apparait qu'au beat 6, en catalogue. Film maitre dont derivent les cuts 30 s et 15 s.
-- **Hook :** « Six societes. Trois pays. Et la paie consolidee se fait encore sur un tableur. »
+- **Objectif :** Faire dire au DAF, en 90 secondes, qu'il n'a pas un probleme de logiciel de paie mais un probleme de consolidation et de preuve des heures. Le film doit aussi disqualifier proprement les comptes qui exigent SOC 2 : c'est un gain de cycle, pas une perte.
+- **Hook :** « « Six societes. Trois pays. Et une question que personne ne tranche avant le douze du mois : combien le groupe a-t-il reellement paye ? » »
 
 | Temps | Voix off | Plan | Texte a l'ecran |
 |---|---|---|---|
-| 0:00-0:10 | Votre groupe a six societes et trois pays. Chaque entite a sa paie, son logiciel, son tableur. Le total consolide, personne ne l'a avant la fin du mois. | Montage : facades de sites differents, six ecrans de paie differents, un tableur de consolidation qui defile. | Six paies. Aucun total. |
-| 0:10-0:22 | Leopardo reunit la paie de toutes vos entites dans un seul moteur : une paie par societe, un total groupe. | Les six ecrans se dissolvent dans une interface unique ; une ligne de total se construit a droite. | Une paie. Toutes vos entites. |
-| 0:22-0:40 | Sur chaque site, les heures remontent du mobile, du GPS ou de la borne biometrique. En coupure reseau, la borne continue et resynchronise au retour du lien. | Ouvrier qui badine sur un kiosque, technicien sur chantier avec telephone hors-ligne, badge de synchronisation qui passe au vert. | Chaque heure est prouvee. |
-| 0:40-1:00 | La paie de chaque pays s'applique : IRG, CNAS, conventions locales. Le run se calcule, se valide, se verrouille. Le bulletin sort en PDF. | Ecran de simulation de paie, bulletin PDF qui se genere, cadenas sur le run. | Calculee, validee, verrouillee. |
-| 1:00-1:12 | Roles par entite, cloisonnement des donnees, exports d'audit, hebergement chez vous. Ce que votre DSI demande, documente. | Ecran de permissions par entite, journal d'audit qui se remplit, schema d'hebergement. | Controle, auditable, heberge chez vous. |
-| 1:12-1:24 | Et parce qu'un groupe ne s'arrete pas a la paie : comptabilite, CRM, et trente-neuf modules activables quand vous en avez besoin. | Grille de modules qui s'allument un par un, hors du chemin principal. | Un socle. 39 modules activables. |
-| 1:24-1:30 | Douze semaines, une entite, trois criteres ecrits. Demandez une demonstration sur vos donnees. | Logo, URL, bouton de demande de demonstration. | Pilote 12 semaines |
+| 0:00-0:09 | Six societes. Trois pays. Et une question que personne ne tranche avant le douze du mois : combien le groupe a-t-il reellement paye ? | Plan fixe, lumiere froide : six facades, six fuseaux horaires affiches en surimpression. Puis un bureau de DAF, de dos, devant un ecran de consolidation. | Combien le groupe a-t-il paye ? |
+| 0:09-0:22 | Trois paies qui ne se parlent pas. Des heures relevees sur papier, puis retapees. Et une consolidation qui arrive quand le mois est deja clos. | Trois ecrans de paie differents, cote a cote. Un carnet de chantier, une photo de pointage sur un telephone, un tableur qui defile trop vite pour etre lu. | Trois paies. Aucun total. |
+| 0:22-0:36 | Leopardo tient la paie de chaque entite dans un seul moteur. Une paie par societe, ses regles, ses conventions. Et un total groupe, le jour ou vous le demandez. | Les trois ecrans se dissolvent en une interface unique. Une ligne de total se construit a droite, sans animation spectaculaire. | Une paie par entite. Un total groupe. |
+| 0:36-0:50 | Sur chaque site, l'heure est prouvee : mobile, borne biometrique, ou mode secours au matricule. Si le reseau tombe, la borne continue et resynchronise au retour du lien. | Ouvrier qui badine sur un kiosque. Technicien sur chantier, telephone hors-ligne. Un badge de synchronisation passe au vert, une seule fois. | Chaque heure est prouvee. |
+| 0:50-1:04 | Chaque entite a ses roles, ses donnees cloisonnees, ses acces. Chaque action laisse une trace, et le journal d'audit s'exporte pour votre DSI. | Ecran de permissions par entite. Journal d'audit qui se remplit, ligne par ligne, lisible. Schema d'hebergement, sans logo de fournisseur invente. | Cloisonne. Trace. Exportable. |
+| 1:04-1:17 | Ce que nous ne promettons pas : ni SOC 2, ni ISO 27001 a ce jour. Nos referentiels de paie sont en statut pilote, et nous le disons avant la revue technique, pas apres. | Carton typographique sobre, sur fond neutre. Aucune image produit. Le texte defile lentement, il doit etre lu. | Ce que nous ne promettons pas. |
+| 1:17-1:30 | Douze semaines, une entite, un site. Trois criteres de succes ecrits avant de commencer. La demonstration se fait sur vos donnees, pas sur les notres. | Retour au bureau du DAF, cette fois de face. Un document de trois lignes, signe. Logo, URL, un seul bouton. | Pilote 12 semaines. Une entite. |
 
-**CTA :** Commencer l'essai 14 jours, sans carte — leopardo-rh.com/essai
+**CTA :** Demander le pilote de 12 semaines — leopardo-rh.com/pilote (formulaire : entite, site, effectif, DSI a associer)
 
 **Son :** Percussion organique montante, 100-110 BPM, silence d'une seconde avant le CTA.
 
@@ -149,29 +149,29 @@ A coller tel quel dans un agent de production video. Le script est deja ecrit : 
 ```text
 ROLE : tu es realisateur-monteur video IA pour Leopardo, la suite metier des entreprises de terrain. Tu produis la video VID-01 a partir du script ci-dessous, sans rien inventer.
 
-LIVRABLE : VID-01 - "Leopardo — une seule paie pour toutes vos entites (film pilier)"
+LIVRABLE : VID-01 - "Le film pilier — la question du douze du mois"
 - Format 16:9, duree cible 90 s, 25 fps, master 3840x2160 ; declinaisons 1920x1080, 1080x1920 (9:16), 1080x1080 (1:1)
 - Voix off FR, debit 150-165 mots/min, ton pose, jamais publicitaire criard
 - Sous-titres .srt + .vtt (brules en version sociale, fichiers separes en version web)
 - Palette : fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, neutre #94A3B8 ; typographie Inter, 2 graisses maximum par plan
 - Musique : Percussion organique montante, 100-110 BPM, silence d'une seconde avant le CTA. ; lit a -18 dB sous la voix, montee a -12 dB sur le CTA
 
-PUBLIC : Directions financieres et DSI de groupes multi-entites, 500 a 5 000 salaries, Algerie, Maroc, Tunisie
-OBJECTIF : Faire comprendre en 90 secondes qu'un groupe n'a pas un probleme de paie isolee mais un probleme de paie eclatee et d'heures non prouvees. Le trio paie multi-entites / pointage / controle occupe les 72 premieres secondes ; la suite metier n'apparait qu'au beat 6, en catalogue. Film maitre dont derivent les cuts 30 s et 15 s.
-ACCROCHE (0-3 s, doit tenir sans son) : "Six societes. Trois pays. Et la paie consolidee se fait encore sur un tableur."
+PUBLIC : DAF puis DSI d'un groupe multi-entites, 500 a 5 000 salaries, 3 entites juridiques minimum sur 2 pays
+OBJECTIF : Faire dire au DAF, en 90 secondes, qu'il n'a pas un probleme de logiciel de paie mais un probleme de consolidation et de preuve des heures. Le film doit aussi disqualifier proprement les comptes qui exigent SOC 2 : c'est un gain de cycle, pas une perte.
+ACCROCHE (0-3 s, doit tenir sans son) : "« Six societes. Trois pays. Et une question que personne ne tranche avant le douze du mois : combien le groupe a-t-il reellement paye ? »"
 
 DECOUPAGE A PRODUIRE (respecte les timecodes a la seconde) :
 | Temps | Voix off | Plan | Texte a l'ecran |
 |---|---|---|---|
-| 0:00-0:10 | Votre groupe a six societes et trois pays. Chaque entite a sa paie, son logiciel, son tableur. Le total consolide, personne ne l'a avant la fin du mois. | Montage : facades de sites differents, six ecrans de paie differents, un tableur de consolidation qui defile. | Six paies. Aucun total. |
-| 0:10-0:22 | Leopardo reunit la paie de toutes vos entites dans un seul moteur : une paie par societe, un total groupe. | Les six ecrans se dissolvent dans une interface unique ; une ligne de total se construit a droite. | Une paie. Toutes vos entites. |
-| 0:22-0:40 | Sur chaque site, les heures remontent du mobile, du GPS ou de la borne biometrique. En coupure reseau, la borne continue et resynchronise au retour du lien. | Ouvrier qui badine sur un kiosque, technicien sur chantier avec telephone hors-ligne, badge de synchronisation qui passe au vert. | Chaque heure est prouvee. |
-| 0:40-1:00 | La paie de chaque pays s'applique : IRG, CNAS, conventions locales. Le run se calcule, se valide, se verrouille. Le bulletin sort en PDF. | Ecran de simulation de paie, bulletin PDF qui se genere, cadenas sur le run. | Calculee, validee, verrouillee. |
-| 1:00-1:12 | Roles par entite, cloisonnement des donnees, exports d'audit, hebergement chez vous. Ce que votre DSI demande, documente. | Ecran de permissions par entite, journal d'audit qui se remplit, schema d'hebergement. | Controle, auditable, heberge chez vous. |
-| 1:12-1:24 | Et parce qu'un groupe ne s'arrete pas a la paie : comptabilite, CRM, et trente-neuf modules activables quand vous en avez besoin. | Grille de modules qui s'allument un par un, hors du chemin principal. | Un socle. 39 modules activables. |
-| 1:24-1:30 | Douze semaines, une entite, trois criteres ecrits. Demandez une demonstration sur vos donnees. | Logo, URL, bouton de demande de demonstration. | Pilote 12 semaines |
+| 0:00-0:09 | Six societes. Trois pays. Et une question que personne ne tranche avant le douze du mois : combien le groupe a-t-il reellement paye ? | Plan fixe, lumiere froide : six facades, six fuseaux horaires affiches en surimpression. Puis un bureau de DAF, de dos, devant un ecran de consolidation. | Combien le groupe a-t-il paye ? |
+| 0:09-0:22 | Trois paies qui ne se parlent pas. Des heures relevees sur papier, puis retapees. Et une consolidation qui arrive quand le mois est deja clos. | Trois ecrans de paie differents, cote a cote. Un carnet de chantier, une photo de pointage sur un telephone, un tableur qui defile trop vite pour etre lu. | Trois paies. Aucun total. |
+| 0:22-0:36 | Leopardo tient la paie de chaque entite dans un seul moteur. Une paie par societe, ses regles, ses conventions. Et un total groupe, le jour ou vous le demandez. | Les trois ecrans se dissolvent en une interface unique. Une ligne de total se construit a droite, sans animation spectaculaire. | Une paie par entite. Un total groupe. |
+| 0:36-0:50 | Sur chaque site, l'heure est prouvee : mobile, borne biometrique, ou mode secours au matricule. Si le reseau tombe, la borne continue et resynchronise au retour du lien. | Ouvrier qui badine sur un kiosque. Technicien sur chantier, telephone hors-ligne. Un badge de synchronisation passe au vert, une seule fois. | Chaque heure est prouvee. |
+| 0:50-1:04 | Chaque entite a ses roles, ses donnees cloisonnees, ses acces. Chaque action laisse une trace, et le journal d'audit s'exporte pour votre DSI. | Ecran de permissions par entite. Journal d'audit qui se remplit, ligne par ligne, lisible. Schema d'hebergement, sans logo de fournisseur invente. | Cloisonne. Trace. Exportable. |
+| 1:04-1:17 | Ce que nous ne promettons pas : ni SOC 2, ni ISO 27001 a ce jour. Nos referentiels de paie sont en statut pilote, et nous le disons avant la revue technique, pas apres. | Carton typographique sobre, sur fond neutre. Aucune image produit. Le texte defile lentement, il doit etre lu. | Ce que nous ne promettons pas. |
+| 1:17-1:30 | Douze semaines, une entite, un site. Trois criteres de succes ecrits avant de commencer. La demonstration se fait sur vos donnees, pas sur les notres. | Retour au bureau du DAF, cette fois de face. Un document de trois lignes, signe. Logo, URL, un seul bouton. | Pilote 12 semaines. Une entite. |
 
-CTA FINAL : Commencer l'essai 14 jours, sans carte — leopardo-rh.com/essai
+CTA FINAL : Demander le pilote de 12 semaines — leopardo-rh.com/pilote (formulaire : entite, site, effectif, DSI a associer)
 
 CONTRAINTES NON NEGOCIABLES :
 1. Categorie = "suite metier des entreprises de terrain". Jamais "logiciel RH", "SaaS RH", "HR software", ni "Business OS".
@@ -203,11 +203,11 @@ Un prompt autonome par tache de production. Collez celui dont vous avez besoin.
 **Accroche (0-3 s)**
 
 ```text
-Genere le plan d'accroche de la video VID-01 "Leopardo — une seule paie pour toutes vos entites (film pilier)".
+Genere le plan d'accroche de la video VID-01 "Le film pilier — la question du douze du mois".
 Le plan doit tenir SANS SON : il se comprend image + texte seul.
-Accroche a mettre a l'ecran : "Six societes. Trois pays. Et la paie consolidee se fait encore sur un tableur."
-Plan prevu : Montage : facades de sites differents, six ecrans de paie differents, un tableur de consolidation qui defile.
-Texte a l'ecran : Six paies. Aucun total.
+Accroche a mettre a l'ecran : "« Six societes. Trois pays. Et une question que personne ne tranche avant le douze du mois : combien le groupe a-t-il reellement paye ? »"
+Plan prevu : Plan fixe, lumiere froide : six facades, six fuseaux horaires affiches en surimpression. Puis un bureau de DAF, de dos, devant un ecran de consolidation.
+Texte a l'ecran : Combien le groupe a-t-il paye ?
 Format 16:9, 25 fps, palette fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, neutre #94A3B8 ; typographie Inter, 2 graisses maximum par plan.
 Contrainte : aucune promesse interdite, aucun chiffre non date.
 ```
@@ -215,16 +215,16 @@ Contrainte : aucune promesse interdite, aucun chiffre non date.
 **Voix off (FR)**
 
 ```text
-Genere la voix off FR de la video VID-01 "Leopardo — une seule paie pour toutes vos entites (film pilier)".
+Genere la voix off FR de la video VID-01 "Le film pilier — la question du douze du mois".
 Debit 150-165 mots/min, ton pose, jamais publicitaire criard.
 Texte a lire, dans l'ordre des timecodes :
-- 0:00-0:10 : Votre groupe a six societes et trois pays. Chaque entite a sa paie, son logiciel, son tableur. Le total consolide, personne ne l'a avant la fin du mois.
-- 0:10-0:22 : Leopardo reunit la paie de toutes vos entites dans un seul moteur : une paie par societe, un total groupe.
-- 0:22-0:40 : Sur chaque site, les heures remontent du mobile, du GPS ou de la borne biometrique. En coupure reseau, la borne continue et resynchronise au retour du lien.
-- 0:40-1:00 : La paie de chaque pays s'applique : IRG, CNAS, conventions locales. Le run se calcule, se valide, se verrouille. Le bulletin sort en PDF.
-- 1:00-1:12 : Roles par entite, cloisonnement des donnees, exports d'audit, hebergement chez vous. Ce que votre DSI demande, documente.
-- 1:12-1:24 : Et parce qu'un groupe ne s'arrete pas a la paie : comptabilite, CRM, et trente-neuf modules activables quand vous en avez besoin.
-- 1:24-1:30 : Douze semaines, une entite, trois criteres ecrits. Demandez une demonstration sur vos donnees.
+- 0:00-0:09 : Six societes. Trois pays. Et une question que personne ne tranche avant le douze du mois : combien le groupe a-t-il reellement paye ?
+- 0:09-0:22 : Trois paies qui ne se parlent pas. Des heures relevees sur papier, puis retapees. Et une consolidation qui arrive quand le mois est deja clos.
+- 0:22-0:36 : Leopardo tient la paie de chaque entite dans un seul moteur. Une paie par societe, ses regles, ses conventions. Et un total groupe, le jour ou vous le demandez.
+- 0:36-0:50 : Sur chaque site, l'heure est prouvee : mobile, borne biometrique, ou mode secours au matricule. Si le reseau tombe, la borne continue et resynchronise au retour du lien.
+- 0:50-1:04 : Chaque entite a ses roles, ses donnees cloisonnees, ses acces. Chaque action laisse une trace, et le journal d'audit s'exporte pour votre DSI.
+- 1:04-1:17 : Ce que nous ne promettons pas : ni SOC 2, ni ISO 27001 a ce jour. Nos referentiels de paie sont en statut pilote, et nous le disons avant la revue technique, pas apres.
+- 1:17-1:30 : Douze semaines, une entite, un site. Trois criteres de succes ecrits avant de commencer. La demonstration se fait sur vos donnees, pas sur les notres.
 Sortie : piste voix off separee + .srt et .vtt alignes sur les timecodes.
 ```
 
@@ -234,13 +234,13 @@ Sortie : piste voix off separee + .srt et .vtt alignes sur les timecodes.
 Genere la shot-list des plans produit de la video VID-01.
 Chaque plan est une captation de l'application REELLEMENT livree, sur des donnees de demonstration fictives. Aucune maquette inventee.
 Plans a couvrir :
-- 0:00-0:10 : Montage : facades de sites differents, six ecrans de paie differents, un tableur de consolidation qui defile.
-- 0:10-0:22 : Les six ecrans se dissolvent dans une interface unique ; une ligne de total se construit a droite.
-- 0:22-0:40 : Ouvrier qui badine sur un kiosque, technicien sur chantier avec telephone hors-ligne, badge de synchronisation qui passe au vert.
-- 0:40-1:00 : Ecran de simulation de paie, bulletin PDF qui se genere, cadenas sur le run.
-- 1:00-1:12 : Ecran de permissions par entite, journal d'audit qui se remplit, schema d'hebergement.
-- 1:12-1:24 : Grille de modules qui s'allument un par un, hors du chemin principal.
-- 1:24-1:30 : Logo, URL, bouton de demande de demonstration.
+- 0:00-0:09 : Plan fixe, lumiere froide : six facades, six fuseaux horaires affiches en surimpression. Puis un bureau de DAF, de dos, devant un ecran de consolidation.
+- 0:09-0:22 : Trois ecrans de paie differents, cote a cote. Un carnet de chantier, une photo de pointage sur un telephone, un tableur qui defile trop vite pour etre lu.
+- 0:22-0:36 : Les trois ecrans se dissolvent en une interface unique. Une ligne de total se construit a droite, sans animation spectaculaire.
+- 0:36-0:50 : Ouvrier qui badine sur un kiosque. Technicien sur chantier, telephone hors-ligne. Un badge de synchronisation passe au vert, une seule fois.
+- 0:50-1:04 : Ecran de permissions par entite. Journal d'audit qui se remplit, ligne par ligne, lisible. Schema d'hebergement, sans logo de fournisseur invente.
+- 1:04-1:17 : Carton typographique sobre, sur fond neutre. Aucune image produit. Le texte defile lentement, il doit etre lu.
+- 1:17-1:30 : Retour au bureau du DAF, cette fois de face. Un document de trois lignes, signe. Logo, URL, un seul bouton.
 Sortie : shot-list.csv (timecode, plan, source de la capture, statut).
 ```
 
@@ -250,66 +250,66 @@ Sortie : shot-list.csv (timecode, plan, source de la capture, statut).
 Genere les incrustations texte de la video VID-01.
 Le film doit rester comprehensible sans son : chaque plan porte son texte.
 Textes prevus :
-- 0:00-0:10 : Six paies. Aucun total.
-- 0:10-0:22 : Une paie. Toutes vos entites.
-- 0:22-0:40 : Chaque heure est prouvee.
-- 0:40-1:00 : Calculee, validee, verrouillee.
-- 1:00-1:12 : Controle, auditable, heberge chez vous.
-- 1:12-1:24 : Un socle. 39 modules activables.
-- 1:24-1:30 : Pilote 12 semaines
+- 0:00-0:09 : Combien le groupe a-t-il paye ?
+- 0:09-0:22 : Trois paies. Aucun total.
+- 0:22-0:36 : Une paie par entite. Un total groupe.
+- 0:36-0:50 : Chaque heure est prouvee.
+- 0:50-1:04 : Cloisonne. Trace. Exportable.
+- 1:04-1:17 : Ce que nous ne promettons pas.
+- 1:17-1:30 : Pilote 12 semaines. Une entite.
 Typographie Inter, 2 graisses maximum par plan, palette fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, neutre #94A3B8 ; typographie Inter, 2 graisses maximum par plan.
 ```
 
 **Sous-titres (.srt / .vtt)**
 
 ```text
-Genere les sous-titres de la video VID-01 "Leopardo — une seule paie pour toutes vos entites (film pilier)".
+Genere les sous-titres de la video VID-01 "Le film pilier — la question du douze du mois".
 Deux fichiers : .srt et .vtt, alignes a la seconde sur les timecodes.
 Version sociale : sous-titres brules. Version web : fichiers separes.
 Texte source :
-- 0:00-0:10 : Votre groupe a six societes et trois pays. Chaque entite a sa paie, son logiciel, son tableur. Le total consolide, personne ne l'a avant la fin du mois.
-- 0:10-0:22 : Leopardo reunit la paie de toutes vos entites dans un seul moteur : une paie par societe, un total groupe.
-- 0:22-0:40 : Sur chaque site, les heures remontent du mobile, du GPS ou de la borne biometrique. En coupure reseau, la borne continue et resynchronise au retour du lien.
-- 0:40-1:00 : La paie de chaque pays s'applique : IRG, CNAS, conventions locales. Le run se calcule, se valide, se verrouille. Le bulletin sort en PDF.
-- 1:00-1:12 : Roles par entite, cloisonnement des donnees, exports d'audit, hebergement chez vous. Ce que votre DSI demande, documente.
-- 1:12-1:24 : Et parce qu'un groupe ne s'arrete pas a la paie : comptabilite, CRM, et trente-neuf modules activables quand vous en avez besoin.
-- 1:24-1:30 : Douze semaines, une entite, trois criteres ecrits. Demandez une demonstration sur vos donnees.
+- 0:00-0:09 : Six societes. Trois pays. Et une question que personne ne tranche avant le douze du mois : combien le groupe a-t-il reellement paye ?
+- 0:09-0:22 : Trois paies qui ne se parlent pas. Des heures relevees sur papier, puis retapees. Et une consolidation qui arrive quand le mois est deja clos.
+- 0:22-0:36 : Leopardo tient la paie de chaque entite dans un seul moteur. Une paie par societe, ses regles, ses conventions. Et un total groupe, le jour ou vous le demandez.
+- 0:36-0:50 : Sur chaque site, l'heure est prouvee : mobile, borne biometrique, ou mode secours au matricule. Si le reseau tombe, la borne continue et resynchronise au retour du lien.
+- 0:50-1:04 : Chaque entite a ses roles, ses donnees cloisonnees, ses acces. Chaque action laisse une trace, et le journal d'audit s'exporte pour votre DSI.
+- 1:04-1:17 : Ce que nous ne promettons pas : ni SOC 2, ni ISO 27001 a ce jour. Nos referentiels de paie sont en statut pilote, et nous le disons avant la revue technique, pas apres.
+- 1:17-1:30 : Douze semaines, une entite, un site. Trois criteres de succes ecrits avant de commencer. La demonstration se fait sur vos donnees, pas sur les notres.
 ```
 
 **Miniature (1280x720 + 1080x1920)**
 
 ```text
-Genere la miniature de la video VID-01 "Leopardo — une seule paie pour toutes vos entites (film pilier)".
+Genere la miniature de la video VID-01 "Le film pilier — la question du douze du mois".
 Deux formats : 1280x720 (16:9) et 1080x1920 (9:16).
-Accroche lisible en petit : "Six societes. Trois pays. Et la paie consolidee se fait encore sur un tableur."
+Accroche lisible en petit : "« Six societes. Trois pays. Et une question que personne ne tranche avant le douze du mois : combien le groupe a-t-il reellement paye ? »"
 Palette fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, neutre #94A3B8 ; typographie Inter, 2 graisses maximum par plan. Aucun logo client reel, aucun chiffre non date.
 ```
 
 **Declinaisons sociales (9:16, 1:1)**
 
 ```text
-Decline la video VID-01 "Leopardo — une seule paie pour toutes vos entites (film pilier)" en formats sociaux.
+Decline la video VID-01 "Le film pilier — la question du douze du mois" en formats sociaux.
 Depuis le master 16:9, produis 1080x1920 (9:16) et 1080x1080 (1:1).
 Recadrage qui garde le texte a l'ecran lisible et le CTA visible.
-CTA : Commencer l'essai 14 jours, sans carte — leopardo-rh.com/essai
+CTA : Demander le pilote de 12 semaines — leopardo-rh.com/pilote (formulaire : entite, site, effectif, DSI a associer)
 Sortie : leopardo_vid01_{lang}_9x16_v1.mp4 et _1x1_v1.mp4.
 ```
 
-### VID-02 — Leopardo en 30 secondes (cut publicitaire)
+### VID-02 — Le cut 30 s — LinkedIn et pre-roll
 
-- **Format :** 16:9 · **Duree :** 30 s · **Audience :** Prospection ciblee DAF et DSI de groupes, LinkedIn, pre-roll
+- **Format :** 16:9 · **Duree :** 30 s · **Audience :** DAF et DSI de groupes, LinkedIn video, pre-roll cible
 - **Statut de production :** Redige
-- **Objectif :** Version publicitaire du film pilier : un seul message (une paie pour toutes les entites), un seul CTA. Aucun plan nouveau, uniquement du montage dans VID-01.
-- **Hook :** « Six societes. Trois pays. Et la paie consolidee sur un tableur. »
+- **Objectif :** Un seul message, un seul CTA, monte dans VID-01. Le cut doit fonctionner sans son : le texte a l'ecran doit suffire.
+- **Hook :** « « Six societes, trois pays. Le total de la masse salariale, personne ne l'a avant le douze. » »
 
 | Temps | Voix off | Plan | Texte a l'ecran |
 |---|---|---|---|
-| 0:00-0:06 | Six societes. Trois pays. La paie consolidee sur un tableur. | Reprises de VID-01 : facades, ecrans de paie, tableur. | Ca peut s'arreter. |
-| 0:06-0:16 | Leopardo reunit la paie de toutes vos entites et le pointage de chaque site dans un seul moteur. | Interface unique qui s'assemble, total groupe qui se construit. | Une paie. Toutes vos entites. |
-| 0:16-0:24 | Controle, audit, hebergement maitrise. Et trente-neuf modules activables. | Permissions par entite, journal d'audit, grille de modules. | Controle et auditable. |
-| 0:24-0:30 | Douze semaines, une entite, trois criteres. | CTA plein ecran. | Pilote 12 semaines |
+| 0:00-0:06 | Six societes, trois pays. Le total de la masse salariale, personne ne l'a avant le douze. | Reprise du plan fixe de VID-01, recadre plus serre. Texte a l'ecran des la premiere image. | Le total ? Personne ne l'a. |
+| 0:06-0:16 | Leopardo reunit la paie de toutes vos entites et les heures de chaque site dans un seul moteur. | Le plan de dissolution des trois ecrans, raccourci. Une seule ligne de total. | Une paie. Toutes vos entites. |
+| 0:16-0:24 | Roles par entite, journal d'audit exportable, hebergement chez vous ou chez nous. | Permissions par entite, puis journal d'audit. Deux plans, pas trois. | Cloisonne. Trace. |
+| 0:24-0:30 | Douze semaines, une entite, trois criteres ecrits. La demo se fait sur vos donnees. | Le document de trois lignes, puis le bouton. Fin seche, pas de fondu. | Pilote 12 semaines |
 
-**CTA :** Bouton unique : Commencer l'essai 14 jours, sans carte.
+**CTA :** Bouton unique : Demander le pilote — leopardo-rh.com/pilote
 
 **Son :** Meme theme que VID-01, coupe a 30 s, impact sur le CTA.
 
@@ -322,26 +322,26 @@ A coller tel quel dans un agent de production video. Le script est deja ecrit : 
 ```text
 ROLE : tu es realisateur-monteur video IA pour Leopardo, la suite metier des entreprises de terrain. Tu produis la video VID-02 a partir du script ci-dessous, sans rien inventer.
 
-LIVRABLE : VID-02 - "Leopardo en 30 secondes (cut publicitaire)"
+LIVRABLE : VID-02 - "Le cut 30 s — LinkedIn et pre-roll"
 - Format 16:9, duree cible 30 s, 25 fps, master 3840x2160 ; declinaisons 1920x1080, 1080x1920 (9:16), 1080x1080 (1:1)
 - Voix off FR, debit 150-165 mots/min, ton pose, jamais publicitaire criard
 - Sous-titres .srt + .vtt (brules en version sociale, fichiers separes en version web)
 - Palette : fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, neutre #94A3B8 ; typographie Inter, 2 graisses maximum par plan
 - Musique : Meme theme que VID-01, coupe a 30 s, impact sur le CTA. ; lit a -18 dB sous la voix, montee a -12 dB sur le CTA
 
-PUBLIC : Prospection ciblee DAF et DSI de groupes, LinkedIn, pre-roll
-OBJECTIF : Version publicitaire du film pilier : un seul message (une paie pour toutes les entites), un seul CTA. Aucun plan nouveau, uniquement du montage dans VID-01.
-ACCROCHE (0-3 s, doit tenir sans son) : "Six societes. Trois pays. Et la paie consolidee sur un tableur."
+PUBLIC : DAF et DSI de groupes, LinkedIn video, pre-roll cible
+OBJECTIF : Un seul message, un seul CTA, monte dans VID-01. Le cut doit fonctionner sans son : le texte a l'ecran doit suffire.
+ACCROCHE (0-3 s, doit tenir sans son) : "« Six societes, trois pays. Le total de la masse salariale, personne ne l'a avant le douze. »"
 
 DECOUPAGE A PRODUIRE (respecte les timecodes a la seconde) :
 | Temps | Voix off | Plan | Texte a l'ecran |
 |---|---|---|---|
-| 0:00-0:06 | Six societes. Trois pays. La paie consolidee sur un tableur. | Reprises de VID-01 : facades, ecrans de paie, tableur. | Ca peut s'arreter. |
-| 0:06-0:16 | Leopardo reunit la paie de toutes vos entites et le pointage de chaque site dans un seul moteur. | Interface unique qui s'assemble, total groupe qui se construit. | Une paie. Toutes vos entites. |
-| 0:16-0:24 | Controle, audit, hebergement maitrise. Et trente-neuf modules activables. | Permissions par entite, journal d'audit, grille de modules. | Controle et auditable. |
-| 0:24-0:30 | Douze semaines, une entite, trois criteres. | CTA plein ecran. | Pilote 12 semaines |
+| 0:00-0:06 | Six societes, trois pays. Le total de la masse salariale, personne ne l'a avant le douze. | Reprise du plan fixe de VID-01, recadre plus serre. Texte a l'ecran des la premiere image. | Le total ? Personne ne l'a. |
+| 0:06-0:16 | Leopardo reunit la paie de toutes vos entites et les heures de chaque site dans un seul moteur. | Le plan de dissolution des trois ecrans, raccourci. Une seule ligne de total. | Une paie. Toutes vos entites. |
+| 0:16-0:24 | Roles par entite, journal d'audit exportable, hebergement chez vous ou chez nous. | Permissions par entite, puis journal d'audit. Deux plans, pas trois. | Cloisonne. Trace. |
+| 0:24-0:30 | Douze semaines, une entite, trois criteres ecrits. La demo se fait sur vos donnees. | Le document de trois lignes, puis le bouton. Fin seche, pas de fondu. | Pilote 12 semaines |
 
-CTA FINAL : Bouton unique : Commencer l'essai 14 jours, sans carte.
+CTA FINAL : Bouton unique : Demander le pilote — leopardo-rh.com/pilote
 
 CONTRAINTES NON NEGOCIABLES :
 1. Categorie = "suite metier des entreprises de terrain". Jamais "logiciel RH", "SaaS RH", "HR software", ni "Business OS".
@@ -373,11 +373,11 @@ Un prompt autonome par tache de production. Collez celui dont vous avez besoin.
 **Accroche (0-3 s)**
 
 ```text
-Genere le plan d'accroche de la video VID-02 "Leopardo en 30 secondes (cut publicitaire)".
+Genere le plan d'accroche de la video VID-02 "Le cut 30 s — LinkedIn et pre-roll".
 Le plan doit tenir SANS SON : il se comprend image + texte seul.
-Accroche a mettre a l'ecran : "Six societes. Trois pays. Et la paie consolidee sur un tableur."
-Plan prevu : Reprises de VID-01 : facades, ecrans de paie, tableur.
-Texte a l'ecran : Ca peut s'arreter.
+Accroche a mettre a l'ecran : "« Six societes, trois pays. Le total de la masse salariale, personne ne l'a avant le douze. »"
+Plan prevu : Reprise du plan fixe de VID-01, recadre plus serre. Texte a l'ecran des la premiere image.
+Texte a l'ecran : Le total ? Personne ne l'a.
 Format 16:9, 25 fps, palette fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, neutre #94A3B8 ; typographie Inter, 2 graisses maximum par plan.
 Contrainte : aucune promesse interdite, aucun chiffre non date.
 ```
@@ -385,13 +385,13 @@ Contrainte : aucune promesse interdite, aucun chiffre non date.
 **Voix off (FR)**
 
 ```text
-Genere la voix off FR de la video VID-02 "Leopardo en 30 secondes (cut publicitaire)".
+Genere la voix off FR de la video VID-02 "Le cut 30 s — LinkedIn et pre-roll".
 Debit 150-165 mots/min, ton pose, jamais publicitaire criard.
 Texte a lire, dans l'ordre des timecodes :
-- 0:00-0:06 : Six societes. Trois pays. La paie consolidee sur un tableur.
-- 0:06-0:16 : Leopardo reunit la paie de toutes vos entites et le pointage de chaque site dans un seul moteur.
-- 0:16-0:24 : Controle, audit, hebergement maitrise. Et trente-neuf modules activables.
-- 0:24-0:30 : Douze semaines, une entite, trois criteres.
+- 0:00-0:06 : Six societes, trois pays. Le total de la masse salariale, personne ne l'a avant le douze.
+- 0:06-0:16 : Leopardo reunit la paie de toutes vos entites et les heures de chaque site dans un seul moteur.
+- 0:16-0:24 : Roles par entite, journal d'audit exportable, hebergement chez vous ou chez nous.
+- 0:24-0:30 : Douze semaines, une entite, trois criteres ecrits. La demo se fait sur vos donnees.
 Sortie : piste voix off separee + .srt et .vtt alignes sur les timecodes.
 ```
 
@@ -401,10 +401,10 @@ Sortie : piste voix off separee + .srt et .vtt alignes sur les timecodes.
 Genere la shot-list des plans produit de la video VID-02.
 Chaque plan est une captation de l'application REELLEMENT livree, sur des donnees de demonstration fictives. Aucune maquette inventee.
 Plans a couvrir :
-- 0:00-0:06 : Reprises de VID-01 : facades, ecrans de paie, tableur.
-- 0:06-0:16 : Interface unique qui s'assemble, total groupe qui se construit.
-- 0:16-0:24 : Permissions par entite, journal d'audit, grille de modules.
-- 0:24-0:30 : CTA plein ecran.
+- 0:00-0:06 : Reprise du plan fixe de VID-01, recadre plus serre. Texte a l'ecran des la premiere image.
+- 0:06-0:16 : Le plan de dissolution des trois ecrans, raccourci. Une seule ligne de total.
+- 0:16-0:24 : Permissions par entite, puis journal d'audit. Deux plans, pas trois.
+- 0:24-0:30 : Le document de trois lignes, puis le bouton. Fin seche, pas de fondu.
 Sortie : shot-list.csv (timecode, plan, source de la capture, statut).
 ```
 
@@ -414,9 +414,9 @@ Sortie : shot-list.csv (timecode, plan, source de la capture, statut).
 Genere les incrustations texte de la video VID-02.
 Le film doit rester comprehensible sans son : chaque plan porte son texte.
 Textes prevus :
-- 0:00-0:06 : Ca peut s'arreter.
+- 0:00-0:06 : Le total ? Personne ne l'a.
 - 0:06-0:16 : Une paie. Toutes vos entites.
-- 0:16-0:24 : Controle et auditable.
+- 0:16-0:24 : Cloisonne. Trace.
 - 0:24-0:30 : Pilote 12 semaines
 Typographie Inter, 2 graisses maximum par plan, palette fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, neutre #94A3B8 ; typographie Inter, 2 graisses maximum par plan.
 ```
@@ -424,49 +424,49 @@ Typographie Inter, 2 graisses maximum par plan, palette fond nuit #0B1220, accen
 **Sous-titres (.srt / .vtt)**
 
 ```text
-Genere les sous-titres de la video VID-02 "Leopardo en 30 secondes (cut publicitaire)".
+Genere les sous-titres de la video VID-02 "Le cut 30 s — LinkedIn et pre-roll".
 Deux fichiers : .srt et .vtt, alignes a la seconde sur les timecodes.
 Version sociale : sous-titres brules. Version web : fichiers separes.
 Texte source :
-- 0:00-0:06 : Six societes. Trois pays. La paie consolidee sur un tableur.
-- 0:06-0:16 : Leopardo reunit la paie de toutes vos entites et le pointage de chaque site dans un seul moteur.
-- 0:16-0:24 : Controle, audit, hebergement maitrise. Et trente-neuf modules activables.
-- 0:24-0:30 : Douze semaines, une entite, trois criteres.
+- 0:00-0:06 : Six societes, trois pays. Le total de la masse salariale, personne ne l'a avant le douze.
+- 0:06-0:16 : Leopardo reunit la paie de toutes vos entites et les heures de chaque site dans un seul moteur.
+- 0:16-0:24 : Roles par entite, journal d'audit exportable, hebergement chez vous ou chez nous.
+- 0:24-0:30 : Douze semaines, une entite, trois criteres ecrits. La demo se fait sur vos donnees.
 ```
 
 **Miniature (1280x720 + 1080x1920)**
 
 ```text
-Genere la miniature de la video VID-02 "Leopardo en 30 secondes (cut publicitaire)".
+Genere la miniature de la video VID-02 "Le cut 30 s — LinkedIn et pre-roll".
 Deux formats : 1280x720 (16:9) et 1080x1920 (9:16).
-Accroche lisible en petit : "Six societes. Trois pays. Et la paie consolidee sur un tableur."
+Accroche lisible en petit : "« Six societes, trois pays. Le total de la masse salariale, personne ne l'a avant le douze. »"
 Palette fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, neutre #94A3B8 ; typographie Inter, 2 graisses maximum par plan. Aucun logo client reel, aucun chiffre non date.
 ```
 
 **Declinaisons sociales (9:16, 1:1)**
 
 ```text
-Decline la video VID-02 "Leopardo en 30 secondes (cut publicitaire)" en formats sociaux.
+Decline la video VID-02 "Le cut 30 s — LinkedIn et pre-roll" en formats sociaux.
 Depuis le master 16:9, produis 1080x1920 (9:16) et 1080x1080 (1:1).
 Recadrage qui garde le texte a l'ecran lisible et le CTA visible.
-CTA : Bouton unique : Commencer l'essai 14 jours, sans carte.
+CTA : Bouton unique : Demander le pilote — leopardo-rh.com/pilote
 Sortie : leopardo_vid02_{lang}_9x16_v1.mp4 et _1x1_v1.mp4.
 ```
 
-### VID-03 — Bumper 15 secondes (pre-roll non skippable)
+### VID-03 — Le bumper 15 s — installer le nom
 
 - **Format :** 16:9 · **Duree :** 15 s · **Audience :** Pre-roll non skippable, display video
 - **Statut de production :** Redige
-- **Objectif :** Un seul mot retenu : le nom. Format contraint, aucune explication produit.
-- **Hook :** « Combien de systemes pour payer six societes ? »
+- **Objectif :** Un seul mot retenu : le nom. Aucune explication produit, aucun CTA. Le bumper ne convertit pas, il rend le film 30 s reconnaissable.
+- **Hook :** « « Combien de systemes pour payer six societes ? » »
 
 | Temps | Voix off | Plan | Texte a l'ecran |
 |---|---|---|---|
-| 0:00-0:05 | Combien de systemes pour payer six societes ? | Icones qui s'empilent : ERP, tableur, logiciel local, badgeuse. | Combien de systemes ? |
-| 0:05-0:10 | Un seul. | Toutes les icones aspirees dans un seul logo. | Un seul. |
-| 0:10-0:15 | Leopardo. Une seule paie pour toutes vos entites. | Logo centre, baseline. | Leopardo |
+| 0:00-0:05 | Combien de systemes pour payer six societes ? | Six ecrans empiles, en leger decalage. Un seul point de focus. | Combien de systemes ? |
+| 0:05-0:10 | Un seul. Et un total groupe. | Les six ecrans s'alignent en un. Le total apparait, sans animation. | Un seul. |
+| 0:10-0:15 | Leopardo. La paie de toutes vos entites, dans un moteur. | Carton marque. Fond plein, pas de degrade. | Leopardo |
 
-**CTA :** Aucun bouton : le bumper installe le nom, la conversion se fait sur le film 30 s.
+**CTA :** Aucun bouton. Le bumper installe le nom ; la conversion se fait sur le film 30 s.
 
 **Son :** Deux notes, un impact, silence.
 
@@ -479,7 +479,7 @@ A coller tel quel dans un agent de production video. Le script est deja ecrit : 
 ```text
 ROLE : tu es realisateur-monteur video IA pour Leopardo, la suite metier des entreprises de terrain. Tu produis la video VID-03 a partir du script ci-dessous, sans rien inventer.
 
-LIVRABLE : VID-03 - "Bumper 15 secondes (pre-roll non skippable)"
+LIVRABLE : VID-03 - "Le bumper 15 s — installer le nom"
 - Format 16:9, duree cible 15 s, 25 fps, master 3840x2160 ; declinaisons 1920x1080, 1080x1920 (9:16), 1080x1080 (1:1)
 - Voix off FR, debit 150-165 mots/min, ton pose, jamais publicitaire criard
 - Sous-titres .srt + .vtt (brules en version sociale, fichiers separes en version web)
@@ -487,17 +487,17 @@ LIVRABLE : VID-03 - "Bumper 15 secondes (pre-roll non skippable)"
 - Musique : Deux notes, un impact, silence. ; lit a -18 dB sous la voix, montee a -12 dB sur le CTA
 
 PUBLIC : Pre-roll non skippable, display video
-OBJECTIF : Un seul mot retenu : le nom. Format contraint, aucune explication produit.
-ACCROCHE (0-3 s, doit tenir sans son) : "Combien de systemes pour payer six societes ?"
+OBJECTIF : Un seul mot retenu : le nom. Aucune explication produit, aucun CTA. Le bumper ne convertit pas, il rend le film 30 s reconnaissable.
+ACCROCHE (0-3 s, doit tenir sans son) : "« Combien de systemes pour payer six societes ? »"
 
 DECOUPAGE A PRODUIRE (respecte les timecodes a la seconde) :
 | Temps | Voix off | Plan | Texte a l'ecran |
 |---|---|---|---|
-| 0:00-0:05 | Combien de systemes pour payer six societes ? | Icones qui s'empilent : ERP, tableur, logiciel local, badgeuse. | Combien de systemes ? |
-| 0:05-0:10 | Un seul. | Toutes les icones aspirees dans un seul logo. | Un seul. |
-| 0:10-0:15 | Leopardo. Une seule paie pour toutes vos entites. | Logo centre, baseline. | Leopardo |
+| 0:00-0:05 | Combien de systemes pour payer six societes ? | Six ecrans empiles, en leger decalage. Un seul point de focus. | Combien de systemes ? |
+| 0:05-0:10 | Un seul. Et un total groupe. | Les six ecrans s'alignent en un. Le total apparait, sans animation. | Un seul. |
+| 0:10-0:15 | Leopardo. La paie de toutes vos entites, dans un moteur. | Carton marque. Fond plein, pas de degrade. | Leopardo |
 
-CTA FINAL : Aucun bouton : le bumper installe le nom, la conversion se fait sur le film 30 s.
+CTA FINAL : Aucun bouton. Le bumper installe le nom ; la conversion se fait sur le film 30 s.
 
 CONTRAINTES NON NEGOCIABLES :
 1. Categorie = "suite metier des entreprises de terrain". Jamais "logiciel RH", "SaaS RH", "HR software", ni "Business OS".
@@ -529,10 +529,10 @@ Un prompt autonome par tache de production. Collez celui dont vous avez besoin.
 **Accroche (0-3 s)**
 
 ```text
-Genere le plan d'accroche de la video VID-03 "Bumper 15 secondes (pre-roll non skippable)".
+Genere le plan d'accroche de la video VID-03 "Le bumper 15 s — installer le nom".
 Le plan doit tenir SANS SON : il se comprend image + texte seul.
-Accroche a mettre a l'ecran : "Combien de systemes pour payer six societes ?"
-Plan prevu : Icones qui s'empilent : ERP, tableur, logiciel local, badgeuse.
+Accroche a mettre a l'ecran : "« Combien de systemes pour payer six societes ? »"
+Plan prevu : Six ecrans empiles, en leger decalage. Un seul point de focus.
 Texte a l'ecran : Combien de systemes ?
 Format 16:9, 25 fps, palette fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, neutre #94A3B8 ; typographie Inter, 2 graisses maximum par plan.
 Contrainte : aucune promesse interdite, aucun chiffre non date.
@@ -541,12 +541,12 @@ Contrainte : aucune promesse interdite, aucun chiffre non date.
 **Voix off (FR)**
 
 ```text
-Genere la voix off FR de la video VID-03 "Bumper 15 secondes (pre-roll non skippable)".
+Genere la voix off FR de la video VID-03 "Le bumper 15 s — installer le nom".
 Debit 150-165 mots/min, ton pose, jamais publicitaire criard.
 Texte a lire, dans l'ordre des timecodes :
 - 0:00-0:05 : Combien de systemes pour payer six societes ?
-- 0:05-0:10 : Un seul.
-- 0:10-0:15 : Leopardo. Une seule paie pour toutes vos entites.
+- 0:05-0:10 : Un seul. Et un total groupe.
+- 0:10-0:15 : Leopardo. La paie de toutes vos entites, dans un moteur.
 Sortie : piste voix off separee + .srt et .vtt alignes sur les timecodes.
 ```
 
@@ -556,9 +556,9 @@ Sortie : piste voix off separee + .srt et .vtt alignes sur les timecodes.
 Genere la shot-list des plans produit de la video VID-03.
 Chaque plan est une captation de l'application REELLEMENT livree, sur des donnees de demonstration fictives. Aucune maquette inventee.
 Plans a couvrir :
-- 0:00-0:05 : Icones qui s'empilent : ERP, tableur, logiciel local, badgeuse.
-- 0:05-0:10 : Toutes les icones aspirees dans un seul logo.
-- 0:10-0:15 : Logo centre, baseline.
+- 0:00-0:05 : Six ecrans empiles, en leger decalage. Un seul point de focus.
+- 0:05-0:10 : Les six ecrans s'alignent en un. Le total apparait, sans animation.
+- 0:10-0:15 : Carton marque. Fond plein, pas de degrade.
 Sortie : shot-list.csv (timecode, plan, source de la capture, statut).
 ```
 
@@ -577,51 +577,51 @@ Typographie Inter, 2 graisses maximum par plan, palette fond nuit #0B1220, accen
 **Sous-titres (.srt / .vtt)**
 
 ```text
-Genere les sous-titres de la video VID-03 "Bumper 15 secondes (pre-roll non skippable)".
+Genere les sous-titres de la video VID-03 "Le bumper 15 s — installer le nom".
 Deux fichiers : .srt et .vtt, alignes a la seconde sur les timecodes.
 Version sociale : sous-titres brules. Version web : fichiers separes.
 Texte source :
 - 0:00-0:05 : Combien de systemes pour payer six societes ?
-- 0:05-0:10 : Un seul.
-- 0:10-0:15 : Leopardo. Une seule paie pour toutes vos entites.
+- 0:05-0:10 : Un seul. Et un total groupe.
+- 0:10-0:15 : Leopardo. La paie de toutes vos entites, dans un moteur.
 ```
 
 **Miniature (1280x720 + 1080x1920)**
 
 ```text
-Genere la miniature de la video VID-03 "Bumper 15 secondes (pre-roll non skippable)".
+Genere la miniature de la video VID-03 "Le bumper 15 s — installer le nom".
 Deux formats : 1280x720 (16:9) et 1080x1920 (9:16).
-Accroche lisible en petit : "Combien de systemes pour payer six societes ?"
+Accroche lisible en petit : "« Combien de systemes pour payer six societes ? »"
 Palette fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, neutre #94A3B8 ; typographie Inter, 2 graisses maximum par plan. Aucun logo client reel, aucun chiffre non date.
 ```
 
 **Declinaisons sociales (9:16, 1:1)**
 
 ```text
-Decline la video VID-03 "Bumper 15 secondes (pre-roll non skippable)" en formats sociaux.
+Decline la video VID-03 "Le bumper 15 s — installer le nom" en formats sociaux.
 Depuis le master 16:9, produis 1080x1920 (9:16) et 1080x1080 (1:1).
 Recadrage qui garde le texte a l'ecran lisible et le CTA visible.
-CTA : Aucun bouton : le bumper installe le nom, la conversion se fait sur le film 30 s.
+CTA : Aucun bouton. Le bumper installe le nom ; la conversion se fait sur le film 30 s.
 Sortie : leopardo_vid03_{lang}_9x16_v1.mp4 et _1x1_v1.mp4.
 ```
 
-### VID-04 — Comment Leopardo remplace Excel, WhatsApp et le papier (explainer 3 min)
+### VID-04 — L'explainer 3 min — repondre aux quatre objections avant l'appel
 
-- **Format :** 16:9 · **Duree :** 3 min · **Audience :** Dirigeants en evaluation, page produit, demo asynchrone
+- **Format :** 16:9 · **Duree :** 3 min · **Audience :** DAF et DSI en evaluation, envoye apres le premier echange, page produit
 - **Statut de production :** Redige
-- **Objectif :** Repondre aux objections avant l'appel commercial : migration, securite, multi-pays, prix. Format capture d'ecran commentee.
-- **Hook :** « On ne vous demande pas de changer votre facon de travailler. On vous demande d'arreter de la documenter trois fois. »
+- **Objectif :** Le film qui remplace le deuxieme rendez-vous. Il doit traiter quatre objections dans l'ordre ou elles arrivent : la ressaisie, la migration, la securite, le perimetre. Format capture d'ecran commentee, aucune voix d'acteur.
+- **Hook :** « « Vous n'avez pas besoin d'un enieme logiciel. Vous avez besoin d'arreter de saisir trois fois la meme information. » »
 
 | Temps | Voix off | Plan | Texte a l'ecran |
 |---|---|---|---|
-| 0:00-0:15 | On ne vous demande pas de changer votre facon de travailler. On vous demande d'arreter de la documenter trois fois. | Trois copies du meme document sur trois outils. | Le probleme n'est pas l'outil. C'est la triple saisie. |
-| 0:15-0:50 | Premier temps : le referentiel. Un employe, un dossier, un contrat, des documents. Saisi une fois, utilise partout. | Capture : creation d'un employe, puis le meme employe visible dans paie, pointage et conges. | Saisir une fois. |
-| 0:50-1:30 | Deuxieme temps : le terrain. Le pointage remonte du mobile ou du kiosque. En cas de coupure reseau, la borne continue et resynchronise au retour du lien. | Capture kiosque, coupure simulee, file hors-ligne, resynchronisation. | Le terrain ne s'arrete pas quand le reseau s'arrete. |
-| 1:30-2:10 | Troisieme temps : la paie. Les regles du pays s'appliquent, les variables de pointage et de conges remontent, le bulletin se genere et s'archive. | Capture simulation de paie, puis bulletin PDF. | 21 pays de regles de paie en pilote. |
-| 2:10-2:40 | Quatrieme temps : l'ouverture. 994 endpoints API documentes, des webhooks, et des packs metier activables selon votre secteur. | Capture documentation OpenAPI, puis grille de packs. | 994 endpoints - packs activables |
-| 2:40-3:00 | Isolation multi-tenant, RBAC, journal d'audit. Vos donnees restent les votres, en cloud ou auto-hebergees. | Schema d'isolation, ecran de roles. | Cloud ou auto-heberge. |
+| 0:00-0:14 | Vous n'avez pas besoin d'un enieme logiciel. Vous avez besoin d'arreter de saisir trois fois la meme information : une fois sur le site, une fois en paie, une fois en comptabilite. | Trois captures cote a cote : une feuille de presence, un tableur de variables, une ecriture. Le meme nom de salarie surligne dans les trois. | Trois fois la meme information. |
+| 0:14-0:50 | Premier temps, le referentiel. Un salarie, un contrat, un dossier, ses documents. Saisi une fois, et une seule. Le pointage, les absences, la paie et la comptabilite lisent la meme source. Quand un contrat change, quand un salarie part, quand une entite s'ajoute, tout le reste suit — sans export, sans recopie, sans tableur de liaison. C'est ce qui fait qu'un referentiel faux ne peut plus produire une paie fausse en silence. | Capture du dossier employe, puis navigation vers le contrat, puis vers le bulletin. Aucun montage : on suit le clic. | Une source. Quatre lectures. |
+| 0:50-1:30 | Deuxieme temps, le terrain. L'heure remonte du mobile, de la borne biometrique, ou du mode secours au matricule. En coupure reseau, la borne continue de pointer et resynchronise au retour du lien. Chaque pointage garde son horodatage d'origine, pas celui de la synchronisation — c'est la difference entre une heure prouvee et une heure declaree. Et c'est cette difference qui tient devant un inspecteur du travail, ou devant un juge. | Kiosque en fonctionnement, puis telephone en mode avion qui pointe, puis retour du reseau et passage au vert. Chronometre a l'ecran sur l'horodatage. | L'heure d'origine, pas celle du retour. |
+| 1:30-2:10 | Troisieme temps, la paie. Les regles du pays s'appliquent, les variables de pointage et de conges remontent, le run se calcule, se valide, se verrouille. Le bulletin sort en PDF et reste archive. Et quand une regle locale n'est pas encore validee par un conseil du pays, le produit le dit — le referentiel est en statut pilote, et l'ecran l'affiche. | Simulation de paie, puis validation, puis cadenas. Un encart d'avertissement visible a l'ecran, non masque au montage. | Calculee. Validee. Verrouillee. |
+| 2:10-2:40 | Quatrieme temps, l'ouverture. Une API documentee, des webhooks, et des packs metier activables selon votre secteur. Vos outils existants ne sont pas remplaces par la force : ils sont branches, ou ils restent. C'est ce qui permet d'entrer par la paie sans toucher au reste, puis d'etendre quand le pilote a tenu. | Console API, une requete qui repond, un webhook qui part. Pas de schema d'architecture abstrait. | Branche, pas remplace. |
+| 2:40-3:00 | Isolation par tenant, roles par entite, journal d'audit. Vos donnees restent les votres, en cloud ou auto-hebergees. La revue technique se fait avec votre DSI, dossier de securite en main — y compris sur ce qui n'est pas encore livre. | Ecran de roles, journal d'audit, choix d'hebergement. Fin sur le document de securite, pas sur un logo. | La revue technique, avec le dossier. |
 
-**CTA :** Telecharger la grille de comparaison, puis commencer l'essai 14 jours.
+**CTA :** Telecharger le dossier de securite (sections 1 a 3 redigees, ecarts dates) — leopardo-rh.com/securite
 
 **Son :** Nappe discrete, aucun rythme fort : la voix porte.
 
@@ -634,28 +634,28 @@ A coller tel quel dans un agent de production video. Le script est deja ecrit : 
 ```text
 ROLE : tu es realisateur-monteur video IA pour Leopardo, la suite metier des entreprises de terrain. Tu produis la video VID-04 a partir du script ci-dessous, sans rien inventer.
 
-LIVRABLE : VID-04 - "Comment Leopardo remplace Excel, WhatsApp et le papier (explainer 3 min)"
+LIVRABLE : VID-04 - "L'explainer 3 min — repondre aux quatre objections avant l'appel"
 - Format 16:9, duree cible 3 min, 25 fps, master 3840x2160 ; declinaisons 1920x1080, 1080x1920 (9:16), 1080x1080 (1:1)
 - Voix off FR, debit 150-165 mots/min, ton pose, jamais publicitaire criard
 - Sous-titres .srt + .vtt (brules en version sociale, fichiers separes en version web)
 - Palette : fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, neutre #94A3B8 ; typographie Inter, 2 graisses maximum par plan
 - Musique : Nappe discrete, aucun rythme fort : la voix porte. ; lit a -18 dB sous la voix, montee a -12 dB sur le CTA
 
-PUBLIC : Dirigeants en evaluation, page produit, demo asynchrone
-OBJECTIF : Repondre aux objections avant l'appel commercial : migration, securite, multi-pays, prix. Format capture d'ecran commentee.
-ACCROCHE (0-3 s, doit tenir sans son) : "On ne vous demande pas de changer votre facon de travailler. On vous demande d'arreter de la documenter trois fois."
+PUBLIC : DAF et DSI en evaluation, envoye apres le premier echange, page produit
+OBJECTIF : Le film qui remplace le deuxieme rendez-vous. Il doit traiter quatre objections dans l'ordre ou elles arrivent : la ressaisie, la migration, la securite, le perimetre. Format capture d'ecran commentee, aucune voix d'acteur.
+ACCROCHE (0-3 s, doit tenir sans son) : "« Vous n'avez pas besoin d'un enieme logiciel. Vous avez besoin d'arreter de saisir trois fois la meme information. »"
 
 DECOUPAGE A PRODUIRE (respecte les timecodes a la seconde) :
 | Temps | Voix off | Plan | Texte a l'ecran |
 |---|---|---|---|
-| 0:00-0:15 | On ne vous demande pas de changer votre facon de travailler. On vous demande d'arreter de la documenter trois fois. | Trois copies du meme document sur trois outils. | Le probleme n'est pas l'outil. C'est la triple saisie. |
-| 0:15-0:50 | Premier temps : le referentiel. Un employe, un dossier, un contrat, des documents. Saisi une fois, utilise partout. | Capture : creation d'un employe, puis le meme employe visible dans paie, pointage et conges. | Saisir une fois. |
-| 0:50-1:30 | Deuxieme temps : le terrain. Le pointage remonte du mobile ou du kiosque. En cas de coupure reseau, la borne continue et resynchronise au retour du lien. | Capture kiosque, coupure simulee, file hors-ligne, resynchronisation. | Le terrain ne s'arrete pas quand le reseau s'arrete. |
-| 1:30-2:10 | Troisieme temps : la paie. Les regles du pays s'appliquent, les variables de pointage et de conges remontent, le bulletin se genere et s'archive. | Capture simulation de paie, puis bulletin PDF. | 21 pays de regles de paie en pilote. |
-| 2:10-2:40 | Quatrieme temps : l'ouverture. 994 endpoints API documentes, des webhooks, et des packs metier activables selon votre secteur. | Capture documentation OpenAPI, puis grille de packs. | 994 endpoints - packs activables |
-| 2:40-3:00 | Isolation multi-tenant, RBAC, journal d'audit. Vos donnees restent les votres, en cloud ou auto-hebergees. | Schema d'isolation, ecran de roles. | Cloud ou auto-heberge. |
+| 0:00-0:14 | Vous n'avez pas besoin d'un enieme logiciel. Vous avez besoin d'arreter de saisir trois fois la meme information : une fois sur le site, une fois en paie, une fois en comptabilite. | Trois captures cote a cote : une feuille de presence, un tableur de variables, une ecriture. Le meme nom de salarie surligne dans les trois. | Trois fois la meme information. |
+| 0:14-0:50 | Premier temps, le referentiel. Un salarie, un contrat, un dossier, ses documents. Saisi une fois, et une seule. Le pointage, les absences, la paie et la comptabilite lisent la meme source. Quand un contrat change, quand un salarie part, quand une entite s'ajoute, tout le reste suit — sans export, sans recopie, sans tableur de liaison. C'est ce qui fait qu'un referentiel faux ne peut plus produire une paie fausse en silence. | Capture du dossier employe, puis navigation vers le contrat, puis vers le bulletin. Aucun montage : on suit le clic. | Une source. Quatre lectures. |
+| 0:50-1:30 | Deuxieme temps, le terrain. L'heure remonte du mobile, de la borne biometrique, ou du mode secours au matricule. En coupure reseau, la borne continue de pointer et resynchronise au retour du lien. Chaque pointage garde son horodatage d'origine, pas celui de la synchronisation — c'est la difference entre une heure prouvee et une heure declaree. Et c'est cette difference qui tient devant un inspecteur du travail, ou devant un juge. | Kiosque en fonctionnement, puis telephone en mode avion qui pointe, puis retour du reseau et passage au vert. Chronometre a l'ecran sur l'horodatage. | L'heure d'origine, pas celle du retour. |
+| 1:30-2:10 | Troisieme temps, la paie. Les regles du pays s'appliquent, les variables de pointage et de conges remontent, le run se calcule, se valide, se verrouille. Le bulletin sort en PDF et reste archive. Et quand une regle locale n'est pas encore validee par un conseil du pays, le produit le dit — le referentiel est en statut pilote, et l'ecran l'affiche. | Simulation de paie, puis validation, puis cadenas. Un encart d'avertissement visible a l'ecran, non masque au montage. | Calculee. Validee. Verrouillee. |
+| 2:10-2:40 | Quatrieme temps, l'ouverture. Une API documentee, des webhooks, et des packs metier activables selon votre secteur. Vos outils existants ne sont pas remplaces par la force : ils sont branches, ou ils restent. C'est ce qui permet d'entrer par la paie sans toucher au reste, puis d'etendre quand le pilote a tenu. | Console API, une requete qui repond, un webhook qui part. Pas de schema d'architecture abstrait. | Branche, pas remplace. |
+| 2:40-3:00 | Isolation par tenant, roles par entite, journal d'audit. Vos donnees restent les votres, en cloud ou auto-hebergees. La revue technique se fait avec votre DSI, dossier de securite en main — y compris sur ce qui n'est pas encore livre. | Ecran de roles, journal d'audit, choix d'hebergement. Fin sur le document de securite, pas sur un logo. | La revue technique, avec le dossier. |
 
-CTA FINAL : Telecharger la grille de comparaison, puis commencer l'essai 14 jours.
+CTA FINAL : Telecharger le dossier de securite (sections 1 a 3 redigees, ecarts dates) — leopardo-rh.com/securite
 
 CONTRAINTES NON NEGOCIABLES :
 1. Categorie = "suite metier des entreprises de terrain". Jamais "logiciel RH", "SaaS RH", "HR software", ni "Business OS".
@@ -687,11 +687,11 @@ Un prompt autonome par tache de production. Collez celui dont vous avez besoin.
 **Accroche (0-3 s)**
 
 ```text
-Genere le plan d'accroche de la video VID-04 "Comment Leopardo remplace Excel, WhatsApp et le papier (explainer 3 min)".
+Genere le plan d'accroche de la video VID-04 "L'explainer 3 min — repondre aux quatre objections avant l'appel".
 Le plan doit tenir SANS SON : il se comprend image + texte seul.
-Accroche a mettre a l'ecran : "On ne vous demande pas de changer votre facon de travailler. On vous demande d'arreter de la documenter trois fois."
-Plan prevu : Trois copies du meme document sur trois outils.
-Texte a l'ecran : Le probleme n'est pas l'outil. C'est la triple saisie.
+Accroche a mettre a l'ecran : "« Vous n'avez pas besoin d'un enieme logiciel. Vous avez besoin d'arreter de saisir trois fois la meme information. »"
+Plan prevu : Trois captures cote a cote : une feuille de presence, un tableur de variables, une ecriture. Le meme nom de salarie surligne dans les trois.
+Texte a l'ecran : Trois fois la meme information.
 Format 16:9, 25 fps, palette fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, neutre #94A3B8 ; typographie Inter, 2 graisses maximum par plan.
 Contrainte : aucune promesse interdite, aucun chiffre non date.
 ```
@@ -699,15 +699,15 @@ Contrainte : aucune promesse interdite, aucun chiffre non date.
 **Voix off (FR)**
 
 ```text
-Genere la voix off FR de la video VID-04 "Comment Leopardo remplace Excel, WhatsApp et le papier (explainer 3 min)".
+Genere la voix off FR de la video VID-04 "L'explainer 3 min — repondre aux quatre objections avant l'appel".
 Debit 150-165 mots/min, ton pose, jamais publicitaire criard.
 Texte a lire, dans l'ordre des timecodes :
-- 0:00-0:15 : On ne vous demande pas de changer votre facon de travailler. On vous demande d'arreter de la documenter trois fois.
-- 0:15-0:50 : Premier temps : le referentiel. Un employe, un dossier, un contrat, des documents. Saisi une fois, utilise partout.
-- 0:50-1:30 : Deuxieme temps : le terrain. Le pointage remonte du mobile ou du kiosque. En cas de coupure reseau, la borne continue et resynchronise au retour du lien.
-- 1:30-2:10 : Troisieme temps : la paie. Les regles du pays s'appliquent, les variables de pointage et de conges remontent, le bulletin se genere et s'archive.
-- 2:10-2:40 : Quatrieme temps : l'ouverture. 994 endpoints API documentes, des webhooks, et des packs metier activables selon votre secteur.
-- 2:40-3:00 : Isolation multi-tenant, RBAC, journal d'audit. Vos donnees restent les votres, en cloud ou auto-hebergees.
+- 0:00-0:14 : Vous n'avez pas besoin d'un enieme logiciel. Vous avez besoin d'arreter de saisir trois fois la meme information : une fois sur le site, une fois en paie, une fois en comptabilite.
+- 0:14-0:50 : Premier temps, le referentiel. Un salarie, un contrat, un dossier, ses documents. Saisi une fois, et une seule. Le pointage, les absences, la paie et la comptabilite lisent la meme source. Quand un contrat change, quand un salarie part, quand une entite s'ajoute, tout le reste suit — sans export, sans recopie, sans tableur de liaison. C'est ce qui fait qu'un referentiel faux ne peut plus produire une paie fausse en silence.
+- 0:50-1:30 : Deuxieme temps, le terrain. L'heure remonte du mobile, de la borne biometrique, ou du mode secours au matricule. En coupure reseau, la borne continue de pointer et resynchronise au retour du lien. Chaque pointage garde son horodatage d'origine, pas celui de la synchronisation — c'est la difference entre une heure prouvee et une heure declaree. Et c'est cette difference qui tient devant un inspecteur du travail, ou devant un juge.
+- 1:30-2:10 : Troisieme temps, la paie. Les regles du pays s'appliquent, les variables de pointage et de conges remontent, le run se calcule, se valide, se verrouille. Le bulletin sort en PDF et reste archive. Et quand une regle locale n'est pas encore validee par un conseil du pays, le produit le dit — le referentiel est en statut pilote, et l'ecran l'affiche.
+- 2:10-2:40 : Quatrieme temps, l'ouverture. Une API documentee, des webhooks, et des packs metier activables selon votre secteur. Vos outils existants ne sont pas remplaces par la force : ils sont branches, ou ils restent. C'est ce qui permet d'entrer par la paie sans toucher au reste, puis d'etendre quand le pilote a tenu.
+- 2:40-3:00 : Isolation par tenant, roles par entite, journal d'audit. Vos donnees restent les votres, en cloud ou auto-hebergees. La revue technique se fait avec votre DSI, dossier de securite en main — y compris sur ce qui n'est pas encore livre.
 Sortie : piste voix off separee + .srt et .vtt alignes sur les timecodes.
 ```
 
@@ -717,12 +717,12 @@ Sortie : piste voix off separee + .srt et .vtt alignes sur les timecodes.
 Genere la shot-list des plans produit de la video VID-04.
 Chaque plan est une captation de l'application REELLEMENT livree, sur des donnees de demonstration fictives. Aucune maquette inventee.
 Plans a couvrir :
-- 0:00-0:15 : Trois copies du meme document sur trois outils.
-- 0:15-0:50 : Capture : creation d'un employe, puis le meme employe visible dans paie, pointage et conges.
-- 0:50-1:30 : Capture kiosque, coupure simulee, file hors-ligne, resynchronisation.
-- 1:30-2:10 : Capture simulation de paie, puis bulletin PDF.
-- 2:10-2:40 : Capture documentation OpenAPI, puis grille de packs.
-- 2:40-3:00 : Schema d'isolation, ecran de roles.
+- 0:00-0:14 : Trois captures cote a cote : une feuille de presence, un tableur de variables, une ecriture. Le meme nom de salarie surligne dans les trois.
+- 0:14-0:50 : Capture du dossier employe, puis navigation vers le contrat, puis vers le bulletin. Aucun montage : on suit le clic.
+- 0:50-1:30 : Kiosque en fonctionnement, puis telephone en mode avion qui pointe, puis retour du reseau et passage au vert. Chronometre a l'ecran sur l'horodatage.
+- 1:30-2:10 : Simulation de paie, puis validation, puis cadenas. Un encart d'avertissement visible a l'ecran, non masque au montage.
+- 2:10-2:40 : Console API, une requete qui repond, un webhook qui part. Pas de schema d'architecture abstrait.
+- 2:40-3:00 : Ecran de roles, journal d'audit, choix d'hebergement. Fin sur le document de securite, pas sur un logo.
 Sortie : shot-list.csv (timecode, plan, source de la capture, statut).
 ```
 
@@ -732,46 +732,46 @@ Sortie : shot-list.csv (timecode, plan, source de la capture, statut).
 Genere les incrustations texte de la video VID-04.
 Le film doit rester comprehensible sans son : chaque plan porte son texte.
 Textes prevus :
-- 0:00-0:15 : Le probleme n'est pas l'outil. C'est la triple saisie.
-- 0:15-0:50 : Saisir une fois.
-- 0:50-1:30 : Le terrain ne s'arrete pas quand le reseau s'arrete.
-- 1:30-2:10 : 21 pays de regles de paie en pilote.
-- 2:10-2:40 : 994 endpoints - packs activables
-- 2:40-3:00 : Cloud ou auto-heberge.
+- 0:00-0:14 : Trois fois la meme information.
+- 0:14-0:50 : Une source. Quatre lectures.
+- 0:50-1:30 : L'heure d'origine, pas celle du retour.
+- 1:30-2:10 : Calculee. Validee. Verrouillee.
+- 2:10-2:40 : Branche, pas remplace.
+- 2:40-3:00 : La revue technique, avec le dossier.
 Typographie Inter, 2 graisses maximum par plan, palette fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, neutre #94A3B8 ; typographie Inter, 2 graisses maximum par plan.
 ```
 
 **Sous-titres (.srt / .vtt)**
 
 ```text
-Genere les sous-titres de la video VID-04 "Comment Leopardo remplace Excel, WhatsApp et le papier (explainer 3 min)".
+Genere les sous-titres de la video VID-04 "L'explainer 3 min — repondre aux quatre objections avant l'appel".
 Deux fichiers : .srt et .vtt, alignes a la seconde sur les timecodes.
 Version sociale : sous-titres brules. Version web : fichiers separes.
 Texte source :
-- 0:00-0:15 : On ne vous demande pas de changer votre facon de travailler. On vous demande d'arreter de la documenter trois fois.
-- 0:15-0:50 : Premier temps : le referentiel. Un employe, un dossier, un contrat, des documents. Saisi une fois, utilise partout.
-- 0:50-1:30 : Deuxieme temps : le terrain. Le pointage remonte du mobile ou du kiosque. En cas de coupure reseau, la borne continue et resynchronise au retour du lien.
-- 1:30-2:10 : Troisieme temps : la paie. Les regles du pays s'appliquent, les variables de pointage et de conges remontent, le bulletin se genere et s'archive.
-- 2:10-2:40 : Quatrieme temps : l'ouverture. 994 endpoints API documentes, des webhooks, et des packs metier activables selon votre secteur.
-- 2:40-3:00 : Isolation multi-tenant, RBAC, journal d'audit. Vos donnees restent les votres, en cloud ou auto-hebergees.
+- 0:00-0:14 : Vous n'avez pas besoin d'un enieme logiciel. Vous avez besoin d'arreter de saisir trois fois la meme information : une fois sur le site, une fois en paie, une fois en comptabilite.
+- 0:14-0:50 : Premier temps, le referentiel. Un salarie, un contrat, un dossier, ses documents. Saisi une fois, et une seule. Le pointage, les absences, la paie et la comptabilite lisent la meme source. Quand un contrat change, quand un salarie part, quand une entite s'ajoute, tout le reste suit — sans export, sans recopie, sans tableur de liaison. C'est ce qui fait qu'un referentiel faux ne peut plus produire une paie fausse en silence.
+- 0:50-1:30 : Deuxieme temps, le terrain. L'heure remonte du mobile, de la borne biometrique, ou du mode secours au matricule. En coupure reseau, la borne continue de pointer et resynchronise au retour du lien. Chaque pointage garde son horodatage d'origine, pas celui de la synchronisation — c'est la difference entre une heure prouvee et une heure declaree. Et c'est cette difference qui tient devant un inspecteur du travail, ou devant un juge.
+- 1:30-2:10 : Troisieme temps, la paie. Les regles du pays s'appliquent, les variables de pointage et de conges remontent, le run se calcule, se valide, se verrouille. Le bulletin sort en PDF et reste archive. Et quand une regle locale n'est pas encore validee par un conseil du pays, le produit le dit — le referentiel est en statut pilote, et l'ecran l'affiche.
+- 2:10-2:40 : Quatrieme temps, l'ouverture. Une API documentee, des webhooks, et des packs metier activables selon votre secteur. Vos outils existants ne sont pas remplaces par la force : ils sont branches, ou ils restent. C'est ce qui permet d'entrer par la paie sans toucher au reste, puis d'etendre quand le pilote a tenu.
+- 2:40-3:00 : Isolation par tenant, roles par entite, journal d'audit. Vos donnees restent les votres, en cloud ou auto-hebergees. La revue technique se fait avec votre DSI, dossier de securite en main — y compris sur ce qui n'est pas encore livre.
 ```
 
 **Miniature (1280x720 + 1080x1920)**
 
 ```text
-Genere la miniature de la video VID-04 "Comment Leopardo remplace Excel, WhatsApp et le papier (explainer 3 min)".
+Genere la miniature de la video VID-04 "L'explainer 3 min — repondre aux quatre objections avant l'appel".
 Deux formats : 1280x720 (16:9) et 1080x1920 (9:16).
-Accroche lisible en petit : "On ne vous demande pas de changer votre facon de travailler. On vous demande d'arreter de la documenter trois fois."
+Accroche lisible en petit : "« Vous n'avez pas besoin d'un enieme logiciel. Vous avez besoin d'arreter de saisir trois fois la meme information. »"
 Palette fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, neutre #94A3B8 ; typographie Inter, 2 graisses maximum par plan. Aucun logo client reel, aucun chiffre non date.
 ```
 
 **Declinaisons sociales (9:16, 1:1)**
 
 ```text
-Decline la video VID-04 "Comment Leopardo remplace Excel, WhatsApp et le papier (explainer 3 min)" en formats sociaux.
+Decline la video VID-04 "L'explainer 3 min — repondre aux quatre objections avant l'appel" en formats sociaux.
 Depuis le master 16:9, produis 1080x1920 (9:16) et 1080x1080 (1:1).
 Recadrage qui garde le texte a l'ecran lisible et le CTA visible.
-CTA : Telecharger la grille de comparaison, puis commencer l'essai 14 jours.
+CTA : Telecharger le dossier de securite (sections 1 a 3 redigees, ecarts dates) — leopardo-rh.com/securite
 Sortie : leopardo_vid04_{lang}_9x16_v1.mp4 et _1x1_v1.mp4.
 ```
 
@@ -779,22 +779,22 @@ Sortie : leopardo_vid04_{lang}_9x16_v1.mp4 et _1x1_v1.mp4.
 
 Un film par pack metier activable : restaurant, agence de voyage, pharmacie, hotellerie, sante, ecole, station-service, VTC.
 
-### VID-05 — Restaurant : du service en salle a la marge du soir
+### VID-05 — Restaurant — la marge du service, pas le chiffre d'affaires
 
-- **Format :** 16:9 · **Duree :** 60 s · **Audience :** Restaurateurs, gerants de plusieurs etablissements
+- **Format :** 16:9 · **Duree :** 60 s · **Audience :** Restaurateurs et gerants de plusieurs etablissements — verticale retenue comme critere de selection de compte
 - **Statut de production :** Redige
-- **Objectif :** Montrer le pack RestaurantManager : POS et caisse, commandes, reservations, stock et COGS, livraison, fidelite.
-- **Hook :** « A 23 h, vous ne savez pas combien vous avez gagne. Le pack Restaurant, si. »
+- **Objectif :** Un film de verticale doit tenir une promesse metier verifiable, pas enumerer un pack. Ici : la marge par service, calculee sur des donnees de salle.
+- **Hook :** « « A vingt-trois heures, vous connaissez votre chiffre d'affaires. Pas votre marge. » »
 
 | Temps | Voix off | Plan | Texte a l'ecran |
 |---|---|---|---|
-| 0:00-0:08 | A vingt-trois heures, vous ne savez pas combien vous avez reellement gagne ce soir. | Salle qui se vide, gerant devant un ticket de caisse. | Le service est fini. Le calcul commence. |
-| 0:08-0:22 | Le pack Restaurant prend la commande en salle, l'envoie en cuisine, et encaisse sur la meme caisse. | Capture POS : table, commande, envoi cuisine, encaissement. | POS & caisse |
-| 0:22-0:36 | Le stock se decremente a chaque plat. Le cout matiere se calcule tout seul, plat par plat. | Capture stock et COGS, marge par plat. | Stock & COGS en temps reel |
-| 0:36-0:48 | Reservations, livraison et programme de fidelite sont dans le meme back-office que votre paie et vos equipes. | Capture reservations, puis onglet fidelite. | Un seul back-office |
-| 0:48-1:00 | Le pack Restaurant est offert. Vous payez la plateforme, pas le secteur. | CTA, logo, URL du pack. | Pack offert |
+| 0:00-0:08 | A vingt-trois heures, vous connaissez votre chiffre d'affaires. Pas votre marge. | Salle vide, chaises retournees, une caisse qui affiche un total. Un gerant assis, qui regarde un chiffre. | Le CA, oui. La marge, non. |
+| 0:08-0:22 | Le pack Restaurant prend la commande en salle, l'envoie en cuisine et encaisse sur la meme caisse. Un seul geste, trois consequences. | Prise de commande sur tablette, bon qui sort en cuisine, ticket imprime. Trois plans, un seul geste continu. | Un geste. Trois consequences. |
+| 0:22-0:36 | Le stock se decremente a chaque plat, et le cout matiere se calcule plat par plat. Vous voyez enfin quel plat vous rapporte, et lequel vous coute. | Fiche plat avec cout matiere, puis un classement de plats par marge. Pas de camembert. | Quel plat rapporte. Lequel coute. |
+| 0:36-0:48 | Reservations, livraison et fidelite sont dans le meme back-office que votre paie et vos equipes. Le service du soir et la paie du mois parlent enfin la meme langue. | Back-office unique, onglets visibles. Puis passage a l'ecran equipe. | La salle et la paie. Un seul back-office. |
+| 0:48-1:00 | Le pack Restaurant est offert : vous payez la plateforme, pas le secteur. Et il s'active sur un etablissement avant de s'etendre aux autres. | Un etablissement active, puis deux, puis trois. Progression lente et lisible. | Un etablissement d'abord. |
 
-**CTA :** Activer le pack Restaurant depuis le site produit, sans frais de pack.
+**CTA :** Demander le pilote sur un etablissement — leopardo-rh.com/pilote
 
 **Son :** Groove leger, ambiance service, 115 BPM.
 
@@ -807,27 +807,27 @@ A coller tel quel dans un agent de production video. Le script est deja ecrit : 
 ```text
 ROLE : tu es realisateur-monteur video IA pour Leopardo, la suite metier des entreprises de terrain. Tu produis la video VID-05 a partir du script ci-dessous, sans rien inventer.
 
-LIVRABLE : VID-05 - "Restaurant : du service en salle a la marge du soir"
+LIVRABLE : VID-05 - "Restaurant — la marge du service, pas le chiffre d'affaires"
 - Format 16:9, duree cible 60 s, 25 fps, master 3840x2160 ; declinaisons 1920x1080, 1080x1920 (9:16), 1080x1080 (1:1)
 - Voix off FR, debit 150-165 mots/min, ton pose, jamais publicitaire criard
 - Sous-titres .srt + .vtt (brules en version sociale, fichiers separes en version web)
 - Palette : fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, neutre #94A3B8 ; typographie Inter, 2 graisses maximum par plan
 - Musique : Groove leger, ambiance service, 115 BPM. ; lit a -18 dB sous la voix, montee a -12 dB sur le CTA
 
-PUBLIC : Restaurateurs, gerants de plusieurs etablissements
-OBJECTIF : Montrer le pack RestaurantManager : POS et caisse, commandes, reservations, stock et COGS, livraison, fidelite.
-ACCROCHE (0-3 s, doit tenir sans son) : "A 23 h, vous ne savez pas combien vous avez gagne. Le pack Restaurant, si."
+PUBLIC : Restaurateurs et gerants de plusieurs etablissements — verticale retenue comme critere de selection de compte
+OBJECTIF : Un film de verticale doit tenir une promesse metier verifiable, pas enumerer un pack. Ici : la marge par service, calculee sur des donnees de salle.
+ACCROCHE (0-3 s, doit tenir sans son) : "« A vingt-trois heures, vous connaissez votre chiffre d'affaires. Pas votre marge. »"
 
 DECOUPAGE A PRODUIRE (respecte les timecodes a la seconde) :
 | Temps | Voix off | Plan | Texte a l'ecran |
 |---|---|---|---|
-| 0:00-0:08 | A vingt-trois heures, vous ne savez pas combien vous avez reellement gagne ce soir. | Salle qui se vide, gerant devant un ticket de caisse. | Le service est fini. Le calcul commence. |
-| 0:08-0:22 | Le pack Restaurant prend la commande en salle, l'envoie en cuisine, et encaisse sur la meme caisse. | Capture POS : table, commande, envoi cuisine, encaissement. | POS & caisse |
-| 0:22-0:36 | Le stock se decremente a chaque plat. Le cout matiere se calcule tout seul, plat par plat. | Capture stock et COGS, marge par plat. | Stock & COGS en temps reel |
-| 0:36-0:48 | Reservations, livraison et programme de fidelite sont dans le meme back-office que votre paie et vos equipes. | Capture reservations, puis onglet fidelite. | Un seul back-office |
-| 0:48-1:00 | Le pack Restaurant est offert. Vous payez la plateforme, pas le secteur. | CTA, logo, URL du pack. | Pack offert |
+| 0:00-0:08 | A vingt-trois heures, vous connaissez votre chiffre d'affaires. Pas votre marge. | Salle vide, chaises retournees, une caisse qui affiche un total. Un gerant assis, qui regarde un chiffre. | Le CA, oui. La marge, non. |
+| 0:08-0:22 | Le pack Restaurant prend la commande en salle, l'envoie en cuisine et encaisse sur la meme caisse. Un seul geste, trois consequences. | Prise de commande sur tablette, bon qui sort en cuisine, ticket imprime. Trois plans, un seul geste continu. | Un geste. Trois consequences. |
+| 0:22-0:36 | Le stock se decremente a chaque plat, et le cout matiere se calcule plat par plat. Vous voyez enfin quel plat vous rapporte, et lequel vous coute. | Fiche plat avec cout matiere, puis un classement de plats par marge. Pas de camembert. | Quel plat rapporte. Lequel coute. |
+| 0:36-0:48 | Reservations, livraison et fidelite sont dans le meme back-office que votre paie et vos equipes. Le service du soir et la paie du mois parlent enfin la meme langue. | Back-office unique, onglets visibles. Puis passage a l'ecran equipe. | La salle et la paie. Un seul back-office. |
+| 0:48-1:00 | Le pack Restaurant est offert : vous payez la plateforme, pas le secteur. Et il s'active sur un etablissement avant de s'etendre aux autres. | Un etablissement active, puis deux, puis trois. Progression lente et lisible. | Un etablissement d'abord. |
 
-CTA FINAL : Activer le pack Restaurant depuis le site produit, sans frais de pack.
+CTA FINAL : Demander le pilote sur un etablissement — leopardo-rh.com/pilote
 
 CONTRAINTES NON NEGOCIABLES :
 1. Categorie = "suite metier des entreprises de terrain". Jamais "logiciel RH", "SaaS RH", "HR software", ni "Business OS".
@@ -859,11 +859,11 @@ Un prompt autonome par tache de production. Collez celui dont vous avez besoin.
 **Accroche (0-3 s)**
 
 ```text
-Genere le plan d'accroche de la video VID-05 "Restaurant : du service en salle a la marge du soir".
+Genere le plan d'accroche de la video VID-05 "Restaurant — la marge du service, pas le chiffre d'affaires".
 Le plan doit tenir SANS SON : il se comprend image + texte seul.
-Accroche a mettre a l'ecran : "A 23 h, vous ne savez pas combien vous avez gagne. Le pack Restaurant, si."
-Plan prevu : Salle qui se vide, gerant devant un ticket de caisse.
-Texte a l'ecran : Le service est fini. Le calcul commence.
+Accroche a mettre a l'ecran : "« A vingt-trois heures, vous connaissez votre chiffre d'affaires. Pas votre marge. »"
+Plan prevu : Salle vide, chaises retournees, une caisse qui affiche un total. Un gerant assis, qui regarde un chiffre.
+Texte a l'ecran : Le CA, oui. La marge, non.
 Format 16:9, 25 fps, palette fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, neutre #94A3B8 ; typographie Inter, 2 graisses maximum par plan.
 Contrainte : aucune promesse interdite, aucun chiffre non date.
 ```
@@ -871,14 +871,14 @@ Contrainte : aucune promesse interdite, aucun chiffre non date.
 **Voix off (FR)**
 
 ```text
-Genere la voix off FR de la video VID-05 "Restaurant : du service en salle a la marge du soir".
+Genere la voix off FR de la video VID-05 "Restaurant — la marge du service, pas le chiffre d'affaires".
 Debit 150-165 mots/min, ton pose, jamais publicitaire criard.
 Texte a lire, dans l'ordre des timecodes :
-- 0:00-0:08 : A vingt-trois heures, vous ne savez pas combien vous avez reellement gagne ce soir.
-- 0:08-0:22 : Le pack Restaurant prend la commande en salle, l'envoie en cuisine, et encaisse sur la meme caisse.
-- 0:22-0:36 : Le stock se decremente a chaque plat. Le cout matiere se calcule tout seul, plat par plat.
-- 0:36-0:48 : Reservations, livraison et programme de fidelite sont dans le meme back-office que votre paie et vos equipes.
-- 0:48-1:00 : Le pack Restaurant est offert. Vous payez la plateforme, pas le secteur.
+- 0:00-0:08 : A vingt-trois heures, vous connaissez votre chiffre d'affaires. Pas votre marge.
+- 0:08-0:22 : Le pack Restaurant prend la commande en salle, l'envoie en cuisine et encaisse sur la meme caisse. Un seul geste, trois consequences.
+- 0:22-0:36 : Le stock se decremente a chaque plat, et le cout matiere se calcule plat par plat. Vous voyez enfin quel plat vous rapporte, et lequel vous coute.
+- 0:36-0:48 : Reservations, livraison et fidelite sont dans le meme back-office que votre paie et vos equipes. Le service du soir et la paie du mois parlent enfin la meme langue.
+- 0:48-1:00 : Le pack Restaurant est offert : vous payez la plateforme, pas le secteur. Et il s'active sur un etablissement avant de s'etendre aux autres.
 Sortie : piste voix off separee + .srt et .vtt alignes sur les timecodes.
 ```
 
@@ -888,11 +888,11 @@ Sortie : piste voix off separee + .srt et .vtt alignes sur les timecodes.
 Genere la shot-list des plans produit de la video VID-05.
 Chaque plan est une captation de l'application REELLEMENT livree, sur des donnees de demonstration fictives. Aucune maquette inventee.
 Plans a couvrir :
-- 0:00-0:08 : Salle qui se vide, gerant devant un ticket de caisse.
-- 0:08-0:22 : Capture POS : table, commande, envoi cuisine, encaissement.
-- 0:22-0:36 : Capture stock et COGS, marge par plat.
-- 0:36-0:48 : Capture reservations, puis onglet fidelite.
-- 0:48-1:00 : CTA, logo, URL du pack.
+- 0:00-0:08 : Salle vide, chaises retournees, une caisse qui affiche un total. Un gerant assis, qui regarde un chiffre.
+- 0:08-0:22 : Prise de commande sur tablette, bon qui sort en cuisine, ticket imprime. Trois plans, un seul geste continu.
+- 0:22-0:36 : Fiche plat avec cout matiere, puis un classement de plats par marge. Pas de camembert.
+- 0:36-0:48 : Back-office unique, onglets visibles. Puis passage a l'ecran equipe.
+- 0:48-1:00 : Un etablissement active, puis deux, puis trois. Progression lente et lisible.
 Sortie : shot-list.csv (timecode, plan, source de la capture, statut).
 ```
 
@@ -902,63 +902,63 @@ Sortie : shot-list.csv (timecode, plan, source de la capture, statut).
 Genere les incrustations texte de la video VID-05.
 Le film doit rester comprehensible sans son : chaque plan porte son texte.
 Textes prevus :
-- 0:00-0:08 : Le service est fini. Le calcul commence.
-- 0:08-0:22 : POS & caisse
-- 0:22-0:36 : Stock & COGS en temps reel
-- 0:36-0:48 : Un seul back-office
-- 0:48-1:00 : Pack offert
+- 0:00-0:08 : Le CA, oui. La marge, non.
+- 0:08-0:22 : Un geste. Trois consequences.
+- 0:22-0:36 : Quel plat rapporte. Lequel coute.
+- 0:36-0:48 : La salle et la paie. Un seul back-office.
+- 0:48-1:00 : Un etablissement d'abord.
 Typographie Inter, 2 graisses maximum par plan, palette fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, neutre #94A3B8 ; typographie Inter, 2 graisses maximum par plan.
 ```
 
 **Sous-titres (.srt / .vtt)**
 
 ```text
-Genere les sous-titres de la video VID-05 "Restaurant : du service en salle a la marge du soir".
+Genere les sous-titres de la video VID-05 "Restaurant — la marge du service, pas le chiffre d'affaires".
 Deux fichiers : .srt et .vtt, alignes a la seconde sur les timecodes.
 Version sociale : sous-titres brules. Version web : fichiers separes.
 Texte source :
-- 0:00-0:08 : A vingt-trois heures, vous ne savez pas combien vous avez reellement gagne ce soir.
-- 0:08-0:22 : Le pack Restaurant prend la commande en salle, l'envoie en cuisine, et encaisse sur la meme caisse.
-- 0:22-0:36 : Le stock se decremente a chaque plat. Le cout matiere se calcule tout seul, plat par plat.
-- 0:36-0:48 : Reservations, livraison et programme de fidelite sont dans le meme back-office que votre paie et vos equipes.
-- 0:48-1:00 : Le pack Restaurant est offert. Vous payez la plateforme, pas le secteur.
+- 0:00-0:08 : A vingt-trois heures, vous connaissez votre chiffre d'affaires. Pas votre marge.
+- 0:08-0:22 : Le pack Restaurant prend la commande en salle, l'envoie en cuisine et encaisse sur la meme caisse. Un seul geste, trois consequences.
+- 0:22-0:36 : Le stock se decremente a chaque plat, et le cout matiere se calcule plat par plat. Vous voyez enfin quel plat vous rapporte, et lequel vous coute.
+- 0:36-0:48 : Reservations, livraison et fidelite sont dans le meme back-office que votre paie et vos equipes. Le service du soir et la paie du mois parlent enfin la meme langue.
+- 0:48-1:00 : Le pack Restaurant est offert : vous payez la plateforme, pas le secteur. Et il s'active sur un etablissement avant de s'etendre aux autres.
 ```
 
 **Miniature (1280x720 + 1080x1920)**
 
 ```text
-Genere la miniature de la video VID-05 "Restaurant : du service en salle a la marge du soir".
+Genere la miniature de la video VID-05 "Restaurant — la marge du service, pas le chiffre d'affaires".
 Deux formats : 1280x720 (16:9) et 1080x1920 (9:16).
-Accroche lisible en petit : "A 23 h, vous ne savez pas combien vous avez gagne. Le pack Restaurant, si."
+Accroche lisible en petit : "« A vingt-trois heures, vous connaissez votre chiffre d'affaires. Pas votre marge. »"
 Palette fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, neutre #94A3B8 ; typographie Inter, 2 graisses maximum par plan. Aucun logo client reel, aucun chiffre non date.
 ```
 
 **Declinaisons sociales (9:16, 1:1)**
 
 ```text
-Decline la video VID-05 "Restaurant : du service en salle a la marge du soir" en formats sociaux.
+Decline la video VID-05 "Restaurant — la marge du service, pas le chiffre d'affaires" en formats sociaux.
 Depuis le master 16:9, produis 1080x1920 (9:16) et 1080x1080 (1:1).
 Recadrage qui garde le texte a l'ecran lisible et le CTA visible.
-CTA : Activer le pack Restaurant depuis le site produit, sans frais de pack.
+CTA : Demander le pilote sur un etablissement — leopardo-rh.com/pilote
 Sortie : leopardo_vid05_{lang}_9x16_v1.mp4 et _1x1_v1.mp4.
 ```
 
-### VID-06 — Agence de voyage : vendre, reserver, embarquer
+### VID-06 — Agence de voyage — le dossier qu'on peut rouvrir
 
 - **Format :** 16:9 · **Duree :** 60 s · **Audience :** Agences de voyage, tour-operateurs
 - **Statut de production :** Redige
 - **Objectif :** Montrer le pack Agence de voyage : boutique publique, trajets, reservations, suivi, check-in, annulation.
-- **Hook :** « Vos clients reservent sur WhatsApp. Vos dossiers vivent dans un cahier. Vos partenaires vous envoient des PDF. »
+- **Hook :** « « Combien de dossiers de la saison derniere rouvrez-vous en dix secondes, sans appeler l'agent qui les a vendus ? » »
 
 | Temps | Voix off | Plan | Texte a l'ecran |
 |---|---|---|---|
-| 0:00-0:08 | Vos clients reservent sur WhatsApp. Vos dossiers vivent dans un cahier. Vos partenaires vous envoient des PDF. | Trois sources qui arrivent en desordre sur un bureau. | Trois canaux. Zero dossier commun. |
-| 0:08-0:22 | Le pack Agence de voyage publie votre boutique en ligne : trajets, prix, disponibilites. | Capture boutique publique, fiche trajet. | Boutique publique |
-| 0:22-0:36 | La reservation cree un dossier unique : client, passagers, paiement, documents de voyage. | Capture dossier de reservation. | Un dossier par voyage |
-| 0:36-0:48 | Le suivi et le check-in se font depuis le meme ecran, et l'annulation laisse une trace auditable. | Capture suivi, check-in, annulation avec journal. | Suivi & check-in |
-| 0:48-1:00 | Et vos equipes, votre paie et votre comptabilite sont deja dans Leopardo. | Passage vers l'ecran RH puis CTA. | Pack offert |
+| 0:00-0:08 | Combien de dossiers de la saison derniere rouvrez-vous en dix secondes, sans appeler l'agent qui les a vendus ? | Agence en fin de journee. Un agent cherche dans son telephone, un autre ouvre un cahier. Le client attend au comptoir. | Dix secondes. Sans appeler personne. |
+| 0:08-0:22 | Chez la plupart des agences, le dossier vit en trois endroits : une conversation WhatsApp, un cahier de reservations, et un PDF envoye par le partenaire. Aucun des trois ne fait foi. | Trois sources cote a cote : fil WhatsApp qui defile, cahier annote, PDF de partenaire ouvert. Aucune ne porte le meme prix. | Trois endroits. Aucune reference. |
+| 0:22-0:36 | Le pack Agence de voyage publie votre boutique : trajets, prix, disponibilites. Une reservation cree un dossier unique — client, passagers, paiement, documents — et ce dossier reste la reference. | Boutique publique sur un telephone, puis le dossier qui se remplit d'un seul geste. Les quatre blocs apparaissent dans le meme ecran. | Un dossier. Une reference. |
+| 0:36-0:48 | Le suivi et le check-in se font sur ce meme dossier. Une annulation laisse une trace datee, pas un trou dans la caisse. | Ecran de suivi, puis check-in valide. Une annulation s'affiche avec sa date et son auteur. | L'annulation laisse une trace. |
+| 0:48-1:00 | Vos equipes, leur paie et votre comptabilite sont deja dans Leopardo. Le pack s'active sur une agence avant de s'etendre aux autres. | Passage du dossier a l'ecran equipe, puis a la paie. Deux agences s'allument, puis trois. | Une agence d'abord. |
 
-**CTA :** Activer le pack Agence de voyage et publier la boutique en une journee.
+**CTA :** Demander le pilote sur une agence — leopardo-rh.com/pilote
 
 **Son :** Cordes legeres, sentiment de depart.
 
@@ -971,7 +971,7 @@ A coller tel quel dans un agent de production video. Le script est deja ecrit : 
 ```text
 ROLE : tu es realisateur-monteur video IA pour Leopardo, la suite metier des entreprises de terrain. Tu produis la video VID-06 a partir du script ci-dessous, sans rien inventer.
 
-LIVRABLE : VID-06 - "Agence de voyage : vendre, reserver, embarquer"
+LIVRABLE : VID-06 - "Agence de voyage — le dossier qu'on peut rouvrir"
 - Format 16:9, duree cible 60 s, 25 fps, master 3840x2160 ; declinaisons 1920x1080, 1080x1920 (9:16), 1080x1080 (1:1)
 - Voix off FR, debit 150-165 mots/min, ton pose, jamais publicitaire criard
 - Sous-titres .srt + .vtt (brules en version sociale, fichiers separes en version web)
@@ -980,18 +980,18 @@ LIVRABLE : VID-06 - "Agence de voyage : vendre, reserver, embarquer"
 
 PUBLIC : Agences de voyage, tour-operateurs
 OBJECTIF : Montrer le pack Agence de voyage : boutique publique, trajets, reservations, suivi, check-in, annulation.
-ACCROCHE (0-3 s, doit tenir sans son) : "Vos clients reservent sur WhatsApp. Vos dossiers vivent dans un cahier. Vos partenaires vous envoient des PDF."
+ACCROCHE (0-3 s, doit tenir sans son) : "« Combien de dossiers de la saison derniere rouvrez-vous en dix secondes, sans appeler l'agent qui les a vendus ? »"
 
 DECOUPAGE A PRODUIRE (respecte les timecodes a la seconde) :
 | Temps | Voix off | Plan | Texte a l'ecran |
 |---|---|---|---|
-| 0:00-0:08 | Vos clients reservent sur WhatsApp. Vos dossiers vivent dans un cahier. Vos partenaires vous envoient des PDF. | Trois sources qui arrivent en desordre sur un bureau. | Trois canaux. Zero dossier commun. |
-| 0:08-0:22 | Le pack Agence de voyage publie votre boutique en ligne : trajets, prix, disponibilites. | Capture boutique publique, fiche trajet. | Boutique publique |
-| 0:22-0:36 | La reservation cree un dossier unique : client, passagers, paiement, documents de voyage. | Capture dossier de reservation. | Un dossier par voyage |
-| 0:36-0:48 | Le suivi et le check-in se font depuis le meme ecran, et l'annulation laisse une trace auditable. | Capture suivi, check-in, annulation avec journal. | Suivi & check-in |
-| 0:48-1:00 | Et vos equipes, votre paie et votre comptabilite sont deja dans Leopardo. | Passage vers l'ecran RH puis CTA. | Pack offert |
+| 0:00-0:08 | Combien de dossiers de la saison derniere rouvrez-vous en dix secondes, sans appeler l'agent qui les a vendus ? | Agence en fin de journee. Un agent cherche dans son telephone, un autre ouvre un cahier. Le client attend au comptoir. | Dix secondes. Sans appeler personne. |
+| 0:08-0:22 | Chez la plupart des agences, le dossier vit en trois endroits : une conversation WhatsApp, un cahier de reservations, et un PDF envoye par le partenaire. Aucun des trois ne fait foi. | Trois sources cote a cote : fil WhatsApp qui defile, cahier annote, PDF de partenaire ouvert. Aucune ne porte le meme prix. | Trois endroits. Aucune reference. |
+| 0:22-0:36 | Le pack Agence de voyage publie votre boutique : trajets, prix, disponibilites. Une reservation cree un dossier unique — client, passagers, paiement, documents — et ce dossier reste la reference. | Boutique publique sur un telephone, puis le dossier qui se remplit d'un seul geste. Les quatre blocs apparaissent dans le meme ecran. | Un dossier. Une reference. |
+| 0:36-0:48 | Le suivi et le check-in se font sur ce meme dossier. Une annulation laisse une trace datee, pas un trou dans la caisse. | Ecran de suivi, puis check-in valide. Une annulation s'affiche avec sa date et son auteur. | L'annulation laisse une trace. |
+| 0:48-1:00 | Vos equipes, leur paie et votre comptabilite sont deja dans Leopardo. Le pack s'active sur une agence avant de s'etendre aux autres. | Passage du dossier a l'ecran equipe, puis a la paie. Deux agences s'allument, puis trois. | Une agence d'abord. |
 
-CTA FINAL : Activer le pack Agence de voyage et publier la boutique en une journee.
+CTA FINAL : Demander le pilote sur une agence — leopardo-rh.com/pilote
 
 CONTRAINTES NON NEGOCIABLES :
 1. Categorie = "suite metier des entreprises de terrain". Jamais "logiciel RH", "SaaS RH", "HR software", ni "Business OS".
@@ -1023,11 +1023,11 @@ Un prompt autonome par tache de production. Collez celui dont vous avez besoin.
 **Accroche (0-3 s)**
 
 ```text
-Genere le plan d'accroche de la video VID-06 "Agence de voyage : vendre, reserver, embarquer".
+Genere le plan d'accroche de la video VID-06 "Agence de voyage — le dossier qu'on peut rouvrir".
 Le plan doit tenir SANS SON : il se comprend image + texte seul.
-Accroche a mettre a l'ecran : "Vos clients reservent sur WhatsApp. Vos dossiers vivent dans un cahier. Vos partenaires vous envoient des PDF."
-Plan prevu : Trois sources qui arrivent en desordre sur un bureau.
-Texte a l'ecran : Trois canaux. Zero dossier commun.
+Accroche a mettre a l'ecran : "« Combien de dossiers de la saison derniere rouvrez-vous en dix secondes, sans appeler l'agent qui les a vendus ? »"
+Plan prevu : Agence en fin de journee. Un agent cherche dans son telephone, un autre ouvre un cahier. Le client attend au comptoir.
+Texte a l'ecran : Dix secondes. Sans appeler personne.
 Format 16:9, 25 fps, palette fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, neutre #94A3B8 ; typographie Inter, 2 graisses maximum par plan.
 Contrainte : aucune promesse interdite, aucun chiffre non date.
 ```
@@ -1035,14 +1035,14 @@ Contrainte : aucune promesse interdite, aucun chiffre non date.
 **Voix off (FR)**
 
 ```text
-Genere la voix off FR de la video VID-06 "Agence de voyage : vendre, reserver, embarquer".
+Genere la voix off FR de la video VID-06 "Agence de voyage — le dossier qu'on peut rouvrir".
 Debit 150-165 mots/min, ton pose, jamais publicitaire criard.
 Texte a lire, dans l'ordre des timecodes :
-- 0:00-0:08 : Vos clients reservent sur WhatsApp. Vos dossiers vivent dans un cahier. Vos partenaires vous envoient des PDF.
-- 0:08-0:22 : Le pack Agence de voyage publie votre boutique en ligne : trajets, prix, disponibilites.
-- 0:22-0:36 : La reservation cree un dossier unique : client, passagers, paiement, documents de voyage.
-- 0:36-0:48 : Le suivi et le check-in se font depuis le meme ecran, et l'annulation laisse une trace auditable.
-- 0:48-1:00 : Et vos equipes, votre paie et votre comptabilite sont deja dans Leopardo.
+- 0:00-0:08 : Combien de dossiers de la saison derniere rouvrez-vous en dix secondes, sans appeler l'agent qui les a vendus ?
+- 0:08-0:22 : Chez la plupart des agences, le dossier vit en trois endroits : une conversation WhatsApp, un cahier de reservations, et un PDF envoye par le partenaire. Aucun des trois ne fait foi.
+- 0:22-0:36 : Le pack Agence de voyage publie votre boutique : trajets, prix, disponibilites. Une reservation cree un dossier unique — client, passagers, paiement, documents — et ce dossier reste la reference.
+- 0:36-0:48 : Le suivi et le check-in se font sur ce meme dossier. Une annulation laisse une trace datee, pas un trou dans la caisse.
+- 0:48-1:00 : Vos equipes, leur paie et votre comptabilite sont deja dans Leopardo. Le pack s'active sur une agence avant de s'etendre aux autres.
 Sortie : piste voix off separee + .srt et .vtt alignes sur les timecodes.
 ```
 
@@ -1052,11 +1052,11 @@ Sortie : piste voix off separee + .srt et .vtt alignes sur les timecodes.
 Genere la shot-list des plans produit de la video VID-06.
 Chaque plan est une captation de l'application REELLEMENT livree, sur des donnees de demonstration fictives. Aucune maquette inventee.
 Plans a couvrir :
-- 0:00-0:08 : Trois sources qui arrivent en desordre sur un bureau.
-- 0:08-0:22 : Capture boutique publique, fiche trajet.
-- 0:22-0:36 : Capture dossier de reservation.
-- 0:36-0:48 : Capture suivi, check-in, annulation avec journal.
-- 0:48-1:00 : Passage vers l'ecran RH puis CTA.
+- 0:00-0:08 : Agence en fin de journee. Un agent cherche dans son telephone, un autre ouvre un cahier. Le client attend au comptoir.
+- 0:08-0:22 : Trois sources cote a cote : fil WhatsApp qui defile, cahier annote, PDF de partenaire ouvert. Aucune ne porte le meme prix.
+- 0:22-0:36 : Boutique publique sur un telephone, puis le dossier qui se remplit d'un seul geste. Les quatre blocs apparaissent dans le meme ecran.
+- 0:36-0:48 : Ecran de suivi, puis check-in valide. Une annulation s'affiche avec sa date et son auteur.
+- 0:48-1:00 : Passage du dossier a l'ecran equipe, puis a la paie. Deux agences s'allument, puis trois.
 Sortie : shot-list.csv (timecode, plan, source de la capture, statut).
 ```
 
@@ -1066,63 +1066,63 @@ Sortie : shot-list.csv (timecode, plan, source de la capture, statut).
 Genere les incrustations texte de la video VID-06.
 Le film doit rester comprehensible sans son : chaque plan porte son texte.
 Textes prevus :
-- 0:00-0:08 : Trois canaux. Zero dossier commun.
-- 0:08-0:22 : Boutique publique
-- 0:22-0:36 : Un dossier par voyage
-- 0:36-0:48 : Suivi & check-in
-- 0:48-1:00 : Pack offert
+- 0:00-0:08 : Dix secondes. Sans appeler personne.
+- 0:08-0:22 : Trois endroits. Aucune reference.
+- 0:22-0:36 : Un dossier. Une reference.
+- 0:36-0:48 : L'annulation laisse une trace.
+- 0:48-1:00 : Une agence d'abord.
 Typographie Inter, 2 graisses maximum par plan, palette fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, neutre #94A3B8 ; typographie Inter, 2 graisses maximum par plan.
 ```
 
 **Sous-titres (.srt / .vtt)**
 
 ```text
-Genere les sous-titres de la video VID-06 "Agence de voyage : vendre, reserver, embarquer".
+Genere les sous-titres de la video VID-06 "Agence de voyage — le dossier qu'on peut rouvrir".
 Deux fichiers : .srt et .vtt, alignes a la seconde sur les timecodes.
 Version sociale : sous-titres brules. Version web : fichiers separes.
 Texte source :
-- 0:00-0:08 : Vos clients reservent sur WhatsApp. Vos dossiers vivent dans un cahier. Vos partenaires vous envoient des PDF.
-- 0:08-0:22 : Le pack Agence de voyage publie votre boutique en ligne : trajets, prix, disponibilites.
-- 0:22-0:36 : La reservation cree un dossier unique : client, passagers, paiement, documents de voyage.
-- 0:36-0:48 : Le suivi et le check-in se font depuis le meme ecran, et l'annulation laisse une trace auditable.
-- 0:48-1:00 : Et vos equipes, votre paie et votre comptabilite sont deja dans Leopardo.
+- 0:00-0:08 : Combien de dossiers de la saison derniere rouvrez-vous en dix secondes, sans appeler l'agent qui les a vendus ?
+- 0:08-0:22 : Chez la plupart des agences, le dossier vit en trois endroits : une conversation WhatsApp, un cahier de reservations, et un PDF envoye par le partenaire. Aucun des trois ne fait foi.
+- 0:22-0:36 : Le pack Agence de voyage publie votre boutique : trajets, prix, disponibilites. Une reservation cree un dossier unique — client, passagers, paiement, documents — et ce dossier reste la reference.
+- 0:36-0:48 : Le suivi et le check-in se font sur ce meme dossier. Une annulation laisse une trace datee, pas un trou dans la caisse.
+- 0:48-1:00 : Vos equipes, leur paie et votre comptabilite sont deja dans Leopardo. Le pack s'active sur une agence avant de s'etendre aux autres.
 ```
 
 **Miniature (1280x720 + 1080x1920)**
 
 ```text
-Genere la miniature de la video VID-06 "Agence de voyage : vendre, reserver, embarquer".
+Genere la miniature de la video VID-06 "Agence de voyage — le dossier qu'on peut rouvrir".
 Deux formats : 1280x720 (16:9) et 1080x1920 (9:16).
-Accroche lisible en petit : "Vos clients reservent sur WhatsApp. Vos dossiers vivent dans un cahier. Vos partenaires vous envoient des PDF."
+Accroche lisible en petit : "« Combien de dossiers de la saison derniere rouvrez-vous en dix secondes, sans appeler l'agent qui les a vendus ? »"
 Palette fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, neutre #94A3B8 ; typographie Inter, 2 graisses maximum par plan. Aucun logo client reel, aucun chiffre non date.
 ```
 
 **Declinaisons sociales (9:16, 1:1)**
 
 ```text
-Decline la video VID-06 "Agence de voyage : vendre, reserver, embarquer" en formats sociaux.
+Decline la video VID-06 "Agence de voyage — le dossier qu'on peut rouvrir" en formats sociaux.
 Depuis le master 16:9, produis 1080x1920 (9:16) et 1080x1080 (1:1).
 Recadrage qui garde le texte a l'ecran lisible et le CTA visible.
-CTA : Activer le pack Agence de voyage et publier la boutique en une journee.
+CTA : Demander le pilote sur une agence — leopardo-rh.com/pilote
 Sortie : leopardo_vid06_{lang}_9x16_v1.mp4 et _1x1_v1.mp4.
 ```
 
-### VID-07 — Pharmacie : le lot, l'ordonnance, la tracabilite
+### VID-07 — Pharmacie — le lot qu'on peut suivre jusqu'au bout
 
 - **Format :** 16:9 · **Duree :** 60 s · **Audience :** Pharmacies, groupements officinaux
 - **Statut de production :** Redige
 - **Objectif :** Montrer le pack PharmaManager : referentiel produits, stock par lots, achats, ventes comptoir, ordonnancier.
-- **Hook :** « En pharmacie, une erreur de lot n'est pas une erreur de stock. C'est un probleme de sante publique. »
+- **Hook :** « « Un lot rappele ce matin : combien de temps vous faut-il pour savoir chez qui il est parti ? » »
 
 | Temps | Voix off | Plan | Texte a l'ecran |
 |---|---|---|---|
-| 0:00-0:08 | En pharmacie, une erreur de lot n'est pas une erreur de stock. C'est un probleme de sante publique. | Boite de medicament, numero de lot en gros plan. | Le lot n'est pas un detail. |
-| 0:08-0:22 | Le pack PharmaManager tient le referentiel produits et le stock lot par lot, avec peremption suivie. | Capture referentiel, stock par lot, alerte peremption. | Stock par lots |
-| 0:22-0:36 | Les achats et les ventes comptoir se saisissent au comptoir, sans double saisie. | Capture achat fournisseur, puis vente comptoir. | Achats & ventes |
-| 0:36-0:48 | L'ordonnancier est conserve et consultable, avec la trace de qui a delivre quoi. | Capture ordonnancier, filtre par date. | Ordonnancier |
-| 0:48-1:00 | Le pack est offert, et il partage la paie et les equipes de votre officine. | CTA. | Pack offert |
+| 0:00-0:08 | Un lot rappele ce matin : combien de temps vous faut-il pour savoir chez qui il est parti ? | Comptoir, un telephone sonne. Une boite posee sur le comptoir, numero de lot lisible. Personne ne repond tout de suite. | Chez qui est parti ce lot ? |
+| 0:08-0:22 | Trois carnets, deux tableurs, une caisse. Le lot est quelque part dans cet ensemble, et personne ne peut le prouver avant l'inspection. En pharmacie, une erreur de lot n'est pas une erreur de stock. | Carnets empiles, deux ecrans de tableur, une caisse. Puis un plan serre sur un numero de lot illisible a la main. | Ce n'est pas une erreur de stock. |
+| 0:22-0:36 | Le pack PharmaManager tient le referentiel produits et le stock lot par lot, avec la peremption suivie au comptoir. Une sortie decremente le bon lot, pas le stock en general. | Fiche produit avec ses lots et leurs peremptions. Une vente decremente une ligne de lot precise. | Le bon lot, pas le stock. |
+| 0:36-0:48 | L'ordonnancier garde qui a delivre quoi, et quand. L'achat et la vente se saisissent au comptoir, sans double saisie, et la trace reste consultable. | Ordonnancier consultable, filtre par date. Saisie au comptoir en un geste, sans second ecran. | Qui a delivre quoi, et quand. |
+| 0:48-1:00 | Le pack PharmaManager est offert : vous payez la plateforme, pas le secteur. Il partage la paie et les equipes de votre officine, et s'active sur un point de vente d'abord. | Passage du comptoir a l'ecran equipe et a la paie. Une officine activee, puis une deuxieme. | Une officine d'abord. |
 
-**CTA :** Activer le pack PharmaManager depuis le site produit.
+**CTA :** Demander le pilote sur une officine — leopardo-rh.com/pilote
 
 **Son :** Discret, clinique, sans dramatisation.
 
@@ -1135,7 +1135,7 @@ A coller tel quel dans un agent de production video. Le script est deja ecrit : 
 ```text
 ROLE : tu es realisateur-monteur video IA pour Leopardo, la suite metier des entreprises de terrain. Tu produis la video VID-07 a partir du script ci-dessous, sans rien inventer.
 
-LIVRABLE : VID-07 - "Pharmacie : le lot, l'ordonnance, la tracabilite"
+LIVRABLE : VID-07 - "Pharmacie — le lot qu'on peut suivre jusqu'au bout"
 - Format 16:9, duree cible 60 s, 25 fps, master 3840x2160 ; declinaisons 1920x1080, 1080x1920 (9:16), 1080x1080 (1:1)
 - Voix off FR, debit 150-165 mots/min, ton pose, jamais publicitaire criard
 - Sous-titres .srt + .vtt (brules en version sociale, fichiers separes en version web)
@@ -1144,18 +1144,18 @@ LIVRABLE : VID-07 - "Pharmacie : le lot, l'ordonnance, la tracabilite"
 
 PUBLIC : Pharmacies, groupements officinaux
 OBJECTIF : Montrer le pack PharmaManager : referentiel produits, stock par lots, achats, ventes comptoir, ordonnancier.
-ACCROCHE (0-3 s, doit tenir sans son) : "En pharmacie, une erreur de lot n'est pas une erreur de stock. C'est un probleme de sante publique."
+ACCROCHE (0-3 s, doit tenir sans son) : "« Un lot rappele ce matin : combien de temps vous faut-il pour savoir chez qui il est parti ? »"
 
 DECOUPAGE A PRODUIRE (respecte les timecodes a la seconde) :
 | Temps | Voix off | Plan | Texte a l'ecran |
 |---|---|---|---|
-| 0:00-0:08 | En pharmacie, une erreur de lot n'est pas une erreur de stock. C'est un probleme de sante publique. | Boite de medicament, numero de lot en gros plan. | Le lot n'est pas un detail. |
-| 0:08-0:22 | Le pack PharmaManager tient le referentiel produits et le stock lot par lot, avec peremption suivie. | Capture referentiel, stock par lot, alerte peremption. | Stock par lots |
-| 0:22-0:36 | Les achats et les ventes comptoir se saisissent au comptoir, sans double saisie. | Capture achat fournisseur, puis vente comptoir. | Achats & ventes |
-| 0:36-0:48 | L'ordonnancier est conserve et consultable, avec la trace de qui a delivre quoi. | Capture ordonnancier, filtre par date. | Ordonnancier |
-| 0:48-1:00 | Le pack est offert, et il partage la paie et les equipes de votre officine. | CTA. | Pack offert |
+| 0:00-0:08 | Un lot rappele ce matin : combien de temps vous faut-il pour savoir chez qui il est parti ? | Comptoir, un telephone sonne. Une boite posee sur le comptoir, numero de lot lisible. Personne ne repond tout de suite. | Chez qui est parti ce lot ? |
+| 0:08-0:22 | Trois carnets, deux tableurs, une caisse. Le lot est quelque part dans cet ensemble, et personne ne peut le prouver avant l'inspection. En pharmacie, une erreur de lot n'est pas une erreur de stock. | Carnets empiles, deux ecrans de tableur, une caisse. Puis un plan serre sur un numero de lot illisible a la main. | Ce n'est pas une erreur de stock. |
+| 0:22-0:36 | Le pack PharmaManager tient le referentiel produits et le stock lot par lot, avec la peremption suivie au comptoir. Une sortie decremente le bon lot, pas le stock en general. | Fiche produit avec ses lots et leurs peremptions. Une vente decremente une ligne de lot precise. | Le bon lot, pas le stock. |
+| 0:36-0:48 | L'ordonnancier garde qui a delivre quoi, et quand. L'achat et la vente se saisissent au comptoir, sans double saisie, et la trace reste consultable. | Ordonnancier consultable, filtre par date. Saisie au comptoir en un geste, sans second ecran. | Qui a delivre quoi, et quand. |
+| 0:48-1:00 | Le pack PharmaManager est offert : vous payez la plateforme, pas le secteur. Il partage la paie et les equipes de votre officine, et s'active sur un point de vente d'abord. | Passage du comptoir a l'ecran equipe et a la paie. Une officine activee, puis une deuxieme. | Une officine d'abord. |
 
-CTA FINAL : Activer le pack PharmaManager depuis le site produit.
+CTA FINAL : Demander le pilote sur une officine — leopardo-rh.com/pilote
 
 CONTRAINTES NON NEGOCIABLES :
 1. Categorie = "suite metier des entreprises de terrain". Jamais "logiciel RH", "SaaS RH", "HR software", ni "Business OS".
@@ -1187,11 +1187,11 @@ Un prompt autonome par tache de production. Collez celui dont vous avez besoin.
 **Accroche (0-3 s)**
 
 ```text
-Genere le plan d'accroche de la video VID-07 "Pharmacie : le lot, l'ordonnance, la tracabilite".
+Genere le plan d'accroche de la video VID-07 "Pharmacie — le lot qu'on peut suivre jusqu'au bout".
 Le plan doit tenir SANS SON : il se comprend image + texte seul.
-Accroche a mettre a l'ecran : "En pharmacie, une erreur de lot n'est pas une erreur de stock. C'est un probleme de sante publique."
-Plan prevu : Boite de medicament, numero de lot en gros plan.
-Texte a l'ecran : Le lot n'est pas un detail.
+Accroche a mettre a l'ecran : "« Un lot rappele ce matin : combien de temps vous faut-il pour savoir chez qui il est parti ? »"
+Plan prevu : Comptoir, un telephone sonne. Une boite posee sur le comptoir, numero de lot lisible. Personne ne repond tout de suite.
+Texte a l'ecran : Chez qui est parti ce lot ?
 Format 16:9, 25 fps, palette fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, neutre #94A3B8 ; typographie Inter, 2 graisses maximum par plan.
 Contrainte : aucune promesse interdite, aucun chiffre non date.
 ```
@@ -1199,14 +1199,14 @@ Contrainte : aucune promesse interdite, aucun chiffre non date.
 **Voix off (FR)**
 
 ```text
-Genere la voix off FR de la video VID-07 "Pharmacie : le lot, l'ordonnance, la tracabilite".
+Genere la voix off FR de la video VID-07 "Pharmacie — le lot qu'on peut suivre jusqu'au bout".
 Debit 150-165 mots/min, ton pose, jamais publicitaire criard.
 Texte a lire, dans l'ordre des timecodes :
-- 0:00-0:08 : En pharmacie, une erreur de lot n'est pas une erreur de stock. C'est un probleme de sante publique.
-- 0:08-0:22 : Le pack PharmaManager tient le referentiel produits et le stock lot par lot, avec peremption suivie.
-- 0:22-0:36 : Les achats et les ventes comptoir se saisissent au comptoir, sans double saisie.
-- 0:36-0:48 : L'ordonnancier est conserve et consultable, avec la trace de qui a delivre quoi.
-- 0:48-1:00 : Le pack est offert, et il partage la paie et les equipes de votre officine.
+- 0:00-0:08 : Un lot rappele ce matin : combien de temps vous faut-il pour savoir chez qui il est parti ?
+- 0:08-0:22 : Trois carnets, deux tableurs, une caisse. Le lot est quelque part dans cet ensemble, et personne ne peut le prouver avant l'inspection. En pharmacie, une erreur de lot n'est pas une erreur de stock.
+- 0:22-0:36 : Le pack PharmaManager tient le referentiel produits et le stock lot par lot, avec la peremption suivie au comptoir. Une sortie decremente le bon lot, pas le stock en general.
+- 0:36-0:48 : L'ordonnancier garde qui a delivre quoi, et quand. L'achat et la vente se saisissent au comptoir, sans double saisie, et la trace reste consultable.
+- 0:48-1:00 : Le pack PharmaManager est offert : vous payez la plateforme, pas le secteur. Il partage la paie et les equipes de votre officine, et s'active sur un point de vente d'abord.
 Sortie : piste voix off separee + .srt et .vtt alignes sur les timecodes.
 ```
 
@@ -1216,11 +1216,11 @@ Sortie : piste voix off separee + .srt et .vtt alignes sur les timecodes.
 Genere la shot-list des plans produit de la video VID-07.
 Chaque plan est une captation de l'application REELLEMENT livree, sur des donnees de demonstration fictives. Aucune maquette inventee.
 Plans a couvrir :
-- 0:00-0:08 : Boite de medicament, numero de lot en gros plan.
-- 0:08-0:22 : Capture referentiel, stock par lot, alerte peremption.
-- 0:22-0:36 : Capture achat fournisseur, puis vente comptoir.
-- 0:36-0:48 : Capture ordonnancier, filtre par date.
-- 0:48-1:00 : CTA.
+- 0:00-0:08 : Comptoir, un telephone sonne. Une boite posee sur le comptoir, numero de lot lisible. Personne ne repond tout de suite.
+- 0:08-0:22 : Carnets empiles, deux ecrans de tableur, une caisse. Puis un plan serre sur un numero de lot illisible a la main.
+- 0:22-0:36 : Fiche produit avec ses lots et leurs peremptions. Une vente decremente une ligne de lot precise.
+- 0:36-0:48 : Ordonnancier consultable, filtre par date. Saisie au comptoir en un geste, sans second ecran.
+- 0:48-1:00 : Passage du comptoir a l'ecran equipe et a la paie. Une officine activee, puis une deuxieme.
 Sortie : shot-list.csv (timecode, plan, source de la capture, statut).
 ```
 
@@ -1230,63 +1230,63 @@ Sortie : shot-list.csv (timecode, plan, source de la capture, statut).
 Genere les incrustations texte de la video VID-07.
 Le film doit rester comprehensible sans son : chaque plan porte son texte.
 Textes prevus :
-- 0:00-0:08 : Le lot n'est pas un detail.
-- 0:08-0:22 : Stock par lots
-- 0:22-0:36 : Achats & ventes
-- 0:36-0:48 : Ordonnancier
-- 0:48-1:00 : Pack offert
+- 0:00-0:08 : Chez qui est parti ce lot ?
+- 0:08-0:22 : Ce n'est pas une erreur de stock.
+- 0:22-0:36 : Le bon lot, pas le stock.
+- 0:36-0:48 : Qui a delivre quoi, et quand.
+- 0:48-1:00 : Une officine d'abord.
 Typographie Inter, 2 graisses maximum par plan, palette fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, neutre #94A3B8 ; typographie Inter, 2 graisses maximum par plan.
 ```
 
 **Sous-titres (.srt / .vtt)**
 
 ```text
-Genere les sous-titres de la video VID-07 "Pharmacie : le lot, l'ordonnance, la tracabilite".
+Genere les sous-titres de la video VID-07 "Pharmacie — le lot qu'on peut suivre jusqu'au bout".
 Deux fichiers : .srt et .vtt, alignes a la seconde sur les timecodes.
 Version sociale : sous-titres brules. Version web : fichiers separes.
 Texte source :
-- 0:00-0:08 : En pharmacie, une erreur de lot n'est pas une erreur de stock. C'est un probleme de sante publique.
-- 0:08-0:22 : Le pack PharmaManager tient le referentiel produits et le stock lot par lot, avec peremption suivie.
-- 0:22-0:36 : Les achats et les ventes comptoir se saisissent au comptoir, sans double saisie.
-- 0:36-0:48 : L'ordonnancier est conserve et consultable, avec la trace de qui a delivre quoi.
-- 0:48-1:00 : Le pack est offert, et il partage la paie et les equipes de votre officine.
+- 0:00-0:08 : Un lot rappele ce matin : combien de temps vous faut-il pour savoir chez qui il est parti ?
+- 0:08-0:22 : Trois carnets, deux tableurs, une caisse. Le lot est quelque part dans cet ensemble, et personne ne peut le prouver avant l'inspection. En pharmacie, une erreur de lot n'est pas une erreur de stock.
+- 0:22-0:36 : Le pack PharmaManager tient le referentiel produits et le stock lot par lot, avec la peremption suivie au comptoir. Une sortie decremente le bon lot, pas le stock en general.
+- 0:36-0:48 : L'ordonnancier garde qui a delivre quoi, et quand. L'achat et la vente se saisissent au comptoir, sans double saisie, et la trace reste consultable.
+- 0:48-1:00 : Le pack PharmaManager est offert : vous payez la plateforme, pas le secteur. Il partage la paie et les equipes de votre officine, et s'active sur un point de vente d'abord.
 ```
 
 **Miniature (1280x720 + 1080x1920)**
 
 ```text
-Genere la miniature de la video VID-07 "Pharmacie : le lot, l'ordonnance, la tracabilite".
+Genere la miniature de la video VID-07 "Pharmacie — le lot qu'on peut suivre jusqu'au bout".
 Deux formats : 1280x720 (16:9) et 1080x1920 (9:16).
-Accroche lisible en petit : "En pharmacie, une erreur de lot n'est pas une erreur de stock. C'est un probleme de sante publique."
+Accroche lisible en petit : "« Un lot rappele ce matin : combien de temps vous faut-il pour savoir chez qui il est parti ? »"
 Palette fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, neutre #94A3B8 ; typographie Inter, 2 graisses maximum par plan. Aucun logo client reel, aucun chiffre non date.
 ```
 
 **Declinaisons sociales (9:16, 1:1)**
 
 ```text
-Decline la video VID-07 "Pharmacie : le lot, l'ordonnance, la tracabilite" en formats sociaux.
+Decline la video VID-07 "Pharmacie — le lot qu'on peut suivre jusqu'au bout" en formats sociaux.
 Depuis le master 16:9, produis 1080x1920 (9:16) et 1080x1080 (1:1).
 Recadrage qui garde le texte a l'ecran lisible et le CTA visible.
-CTA : Activer le pack PharmaManager depuis le site produit.
+CTA : Demander le pilote sur une officine — leopardo-rh.com/pilote
 Sortie : leopardo_vid07_{lang}_9x16_v1.mp4 et _1x1_v1.mp4.
 ```
 
-### VID-08 — Hotellerie : etablissements, inventaire, baux et loyers
+### VID-08 — Hotellerie — la chambre vendue deux fois
 
 - **Format :** 16:9 · **Duree :** 60 s · **Audience :** Hoteliers, gestionnaires de residences et de locations
 - **Statut de production :** Redige
 - **Objectif :** Montrer le pack HospitalityManager : etablissements, inventaire, reservations, baux et loyers.
-- **Hook :** « Un hotel, des residences, des locations longue duree : trois metiers, un seul inventaire. »
+- **Hook :** « « Une chambre comptee deux fois : combien de nuits cela vous a-t-il coute cette saison ? » »
 
 | Temps | Voix off | Plan | Texte a l'ecran |
 |---|---|---|---|
-| 0:00-0:08 | Un hotel, des residences, des locations longue duree. Trois metiers, un seul inventaire. | Trois facades differentes, meme plan de coupe. | Trois metiers. Un inventaire. |
-| 0:08-0:22 | Le pack Hospitality gere vos etablissements et leur inventaire : chambres, equipements, etats. | Capture etablissements, inventaire, etat d'une chambre. | Etablissements & inventaire |
-| 0:22-0:36 | Les reservations se posent sur l'inventaire reel, pas sur un tableur parallele. | Capture planning de reservations. | Reservations |
-| 0:36-0:48 | Pour la location longue duree, les baux et les loyers sont suivis dans le meme outil. | Capture bail, echeancier de loyers. | Baux & loyers |
-| 0:48-1:00 | Et les equipements, la maintenance et les equipes remontent dans le meme systeme. | CTA. | Pack offert |
+| 0:00-0:08 | Une chambre comptee deux fois : combien de nuits cela vous a-t-il coute cette saison ? | Reception, deux clients devant le meme comptoir avec la meme cle. Le receptionniste cherche a l'ecran. | Combien de nuits perdues ? |
+| 0:08-0:22 | Reservations sur un cahier, inventaire sur un tableur, baux dans un tiroir. Trois sources, et aucune ne sait ce que l'autre a vendu. La chambre libre ne coute rien ; la chambre vendue deux fois coute la saison. | Cahier de reservations, tableur d'inventaire, tiroir de baux. Puis le meme numero de chambre sur deux lignes differentes. | Trois sources. Aucune ne sait. |
+| 0:22-0:36 | Le pack Hospitality pose les reservations sur l'inventaire reel : chambres, equipements, etats. Ce qui est vendu est retire, ce qui est libre reste visible. | Plan d'etages avec etats des chambres. Une reservation retire une chambre du disponible, en direct. | Vendu, retire. Libre, visible. |
+| 0:36-0:48 | Pour la location longue duree, les baux et les loyers se suivent dans le meme outil, avec les echeances, les impayes et la maintenance des equipements. | Bail avec echeances, un impaye signale, une intervention de maintenance rattachee a la chambre. | Baux, loyers, maintenance. |
+| 0:48-1:00 | Le pack HospitalityManager est offert : vous payez la plateforme, pas le secteur. Il s'active sur un etablissement, puis s'etend au groupe. | Un etablissement active, puis deux, puis trois. Plan large de la facade au soir. | Un etablissement d'abord. |
 
-**CTA :** Activer le pack HospitalityManager.
+**CTA :** Demander le pilote sur un etablissement — leopardo-rh.com/pilote
 
 **Son :** Piano, ambiance calme, 90 BPM.
 
@@ -1299,7 +1299,7 @@ A coller tel quel dans un agent de production video. Le script est deja ecrit : 
 ```text
 ROLE : tu es realisateur-monteur video IA pour Leopardo, la suite metier des entreprises de terrain. Tu produis la video VID-08 a partir du script ci-dessous, sans rien inventer.
 
-LIVRABLE : VID-08 - "Hotellerie : etablissements, inventaire, baux et loyers"
+LIVRABLE : VID-08 - "Hotellerie — la chambre vendue deux fois"
 - Format 16:9, duree cible 60 s, 25 fps, master 3840x2160 ; declinaisons 1920x1080, 1080x1920 (9:16), 1080x1080 (1:1)
 - Voix off FR, debit 150-165 mots/min, ton pose, jamais publicitaire criard
 - Sous-titres .srt + .vtt (brules en version sociale, fichiers separes en version web)
@@ -1308,18 +1308,18 @@ LIVRABLE : VID-08 - "Hotellerie : etablissements, inventaire, baux et loyers"
 
 PUBLIC : Hoteliers, gestionnaires de residences et de locations
 OBJECTIF : Montrer le pack HospitalityManager : etablissements, inventaire, reservations, baux et loyers.
-ACCROCHE (0-3 s, doit tenir sans son) : "Un hotel, des residences, des locations longue duree : trois metiers, un seul inventaire."
+ACCROCHE (0-3 s, doit tenir sans son) : "« Une chambre comptee deux fois : combien de nuits cela vous a-t-il coute cette saison ? »"
 
 DECOUPAGE A PRODUIRE (respecte les timecodes a la seconde) :
 | Temps | Voix off | Plan | Texte a l'ecran |
 |---|---|---|---|
-| 0:00-0:08 | Un hotel, des residences, des locations longue duree. Trois metiers, un seul inventaire. | Trois facades differentes, meme plan de coupe. | Trois metiers. Un inventaire. |
-| 0:08-0:22 | Le pack Hospitality gere vos etablissements et leur inventaire : chambres, equipements, etats. | Capture etablissements, inventaire, etat d'une chambre. | Etablissements & inventaire |
-| 0:22-0:36 | Les reservations se posent sur l'inventaire reel, pas sur un tableur parallele. | Capture planning de reservations. | Reservations |
-| 0:36-0:48 | Pour la location longue duree, les baux et les loyers sont suivis dans le meme outil. | Capture bail, echeancier de loyers. | Baux & loyers |
-| 0:48-1:00 | Et les equipements, la maintenance et les equipes remontent dans le meme systeme. | CTA. | Pack offert |
+| 0:00-0:08 | Une chambre comptee deux fois : combien de nuits cela vous a-t-il coute cette saison ? | Reception, deux clients devant le meme comptoir avec la meme cle. Le receptionniste cherche a l'ecran. | Combien de nuits perdues ? |
+| 0:08-0:22 | Reservations sur un cahier, inventaire sur un tableur, baux dans un tiroir. Trois sources, et aucune ne sait ce que l'autre a vendu. La chambre libre ne coute rien ; la chambre vendue deux fois coute la saison. | Cahier de reservations, tableur d'inventaire, tiroir de baux. Puis le meme numero de chambre sur deux lignes differentes. | Trois sources. Aucune ne sait. |
+| 0:22-0:36 | Le pack Hospitality pose les reservations sur l'inventaire reel : chambres, equipements, etats. Ce qui est vendu est retire, ce qui est libre reste visible. | Plan d'etages avec etats des chambres. Une reservation retire une chambre du disponible, en direct. | Vendu, retire. Libre, visible. |
+| 0:36-0:48 | Pour la location longue duree, les baux et les loyers se suivent dans le meme outil, avec les echeances, les impayes et la maintenance des equipements. | Bail avec echeances, un impaye signale, une intervention de maintenance rattachee a la chambre. | Baux, loyers, maintenance. |
+| 0:48-1:00 | Le pack HospitalityManager est offert : vous payez la plateforme, pas le secteur. Il s'active sur un etablissement, puis s'etend au groupe. | Un etablissement active, puis deux, puis trois. Plan large de la facade au soir. | Un etablissement d'abord. |
 
-CTA FINAL : Activer le pack HospitalityManager.
+CTA FINAL : Demander le pilote sur un etablissement — leopardo-rh.com/pilote
 
 CONTRAINTES NON NEGOCIABLES :
 1. Categorie = "suite metier des entreprises de terrain". Jamais "logiciel RH", "SaaS RH", "HR software", ni "Business OS".
@@ -1351,11 +1351,11 @@ Un prompt autonome par tache de production. Collez celui dont vous avez besoin.
 **Accroche (0-3 s)**
 
 ```text
-Genere le plan d'accroche de la video VID-08 "Hotellerie : etablissements, inventaire, baux et loyers".
+Genere le plan d'accroche de la video VID-08 "Hotellerie — la chambre vendue deux fois".
 Le plan doit tenir SANS SON : il se comprend image + texte seul.
-Accroche a mettre a l'ecran : "Un hotel, des residences, des locations longue duree : trois metiers, un seul inventaire."
-Plan prevu : Trois facades differentes, meme plan de coupe.
-Texte a l'ecran : Trois metiers. Un inventaire.
+Accroche a mettre a l'ecran : "« Une chambre comptee deux fois : combien de nuits cela vous a-t-il coute cette saison ? »"
+Plan prevu : Reception, deux clients devant le meme comptoir avec la meme cle. Le receptionniste cherche a l'ecran.
+Texte a l'ecran : Combien de nuits perdues ?
 Format 16:9, 25 fps, palette fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, neutre #94A3B8 ; typographie Inter, 2 graisses maximum par plan.
 Contrainte : aucune promesse interdite, aucun chiffre non date.
 ```
@@ -1363,14 +1363,14 @@ Contrainte : aucune promesse interdite, aucun chiffre non date.
 **Voix off (FR)**
 
 ```text
-Genere la voix off FR de la video VID-08 "Hotellerie : etablissements, inventaire, baux et loyers".
+Genere la voix off FR de la video VID-08 "Hotellerie — la chambre vendue deux fois".
 Debit 150-165 mots/min, ton pose, jamais publicitaire criard.
 Texte a lire, dans l'ordre des timecodes :
-- 0:00-0:08 : Un hotel, des residences, des locations longue duree. Trois metiers, un seul inventaire.
-- 0:08-0:22 : Le pack Hospitality gere vos etablissements et leur inventaire : chambres, equipements, etats.
-- 0:22-0:36 : Les reservations se posent sur l'inventaire reel, pas sur un tableur parallele.
-- 0:36-0:48 : Pour la location longue duree, les baux et les loyers sont suivis dans le meme outil.
-- 0:48-1:00 : Et les equipements, la maintenance et les equipes remontent dans le meme systeme.
+- 0:00-0:08 : Une chambre comptee deux fois : combien de nuits cela vous a-t-il coute cette saison ?
+- 0:08-0:22 : Reservations sur un cahier, inventaire sur un tableur, baux dans un tiroir. Trois sources, et aucune ne sait ce que l'autre a vendu. La chambre libre ne coute rien ; la chambre vendue deux fois coute la saison.
+- 0:22-0:36 : Le pack Hospitality pose les reservations sur l'inventaire reel : chambres, equipements, etats. Ce qui est vendu est retire, ce qui est libre reste visible.
+- 0:36-0:48 : Pour la location longue duree, les baux et les loyers se suivent dans le meme outil, avec les echeances, les impayes et la maintenance des equipements.
+- 0:48-1:00 : Le pack HospitalityManager est offert : vous payez la plateforme, pas le secteur. Il s'active sur un etablissement, puis s'etend au groupe.
 Sortie : piste voix off separee + .srt et .vtt alignes sur les timecodes.
 ```
 
@@ -1380,11 +1380,11 @@ Sortie : piste voix off separee + .srt et .vtt alignes sur les timecodes.
 Genere la shot-list des plans produit de la video VID-08.
 Chaque plan est une captation de l'application REELLEMENT livree, sur des donnees de demonstration fictives. Aucune maquette inventee.
 Plans a couvrir :
-- 0:00-0:08 : Trois facades differentes, meme plan de coupe.
-- 0:08-0:22 : Capture etablissements, inventaire, etat d'une chambre.
-- 0:22-0:36 : Capture planning de reservations.
-- 0:36-0:48 : Capture bail, echeancier de loyers.
-- 0:48-1:00 : CTA.
+- 0:00-0:08 : Reception, deux clients devant le meme comptoir avec la meme cle. Le receptionniste cherche a l'ecran.
+- 0:08-0:22 : Cahier de reservations, tableur d'inventaire, tiroir de baux. Puis le meme numero de chambre sur deux lignes differentes.
+- 0:22-0:36 : Plan d'etages avec etats des chambres. Une reservation retire une chambre du disponible, en direct.
+- 0:36-0:48 : Bail avec echeances, un impaye signale, une intervention de maintenance rattachee a la chambre.
+- 0:48-1:00 : Un etablissement active, puis deux, puis trois. Plan large de la facade au soir.
 Sortie : shot-list.csv (timecode, plan, source de la capture, statut).
 ```
 
@@ -1394,63 +1394,63 @@ Sortie : shot-list.csv (timecode, plan, source de la capture, statut).
 Genere les incrustations texte de la video VID-08.
 Le film doit rester comprehensible sans son : chaque plan porte son texte.
 Textes prevus :
-- 0:00-0:08 : Trois metiers. Un inventaire.
-- 0:08-0:22 : Etablissements & inventaire
-- 0:22-0:36 : Reservations
-- 0:36-0:48 : Baux & loyers
-- 0:48-1:00 : Pack offert
+- 0:00-0:08 : Combien de nuits perdues ?
+- 0:08-0:22 : Trois sources. Aucune ne sait.
+- 0:22-0:36 : Vendu, retire. Libre, visible.
+- 0:36-0:48 : Baux, loyers, maintenance.
+- 0:48-1:00 : Un etablissement d'abord.
 Typographie Inter, 2 graisses maximum par plan, palette fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, neutre #94A3B8 ; typographie Inter, 2 graisses maximum par plan.
 ```
 
 **Sous-titres (.srt / .vtt)**
 
 ```text
-Genere les sous-titres de la video VID-08 "Hotellerie : etablissements, inventaire, baux et loyers".
+Genere les sous-titres de la video VID-08 "Hotellerie — la chambre vendue deux fois".
 Deux fichiers : .srt et .vtt, alignes a la seconde sur les timecodes.
 Version sociale : sous-titres brules. Version web : fichiers separes.
 Texte source :
-- 0:00-0:08 : Un hotel, des residences, des locations longue duree. Trois metiers, un seul inventaire.
-- 0:08-0:22 : Le pack Hospitality gere vos etablissements et leur inventaire : chambres, equipements, etats.
-- 0:22-0:36 : Les reservations se posent sur l'inventaire reel, pas sur un tableur parallele.
-- 0:36-0:48 : Pour la location longue duree, les baux et les loyers sont suivis dans le meme outil.
-- 0:48-1:00 : Et les equipements, la maintenance et les equipes remontent dans le meme systeme.
+- 0:00-0:08 : Une chambre comptee deux fois : combien de nuits cela vous a-t-il coute cette saison ?
+- 0:08-0:22 : Reservations sur un cahier, inventaire sur un tableur, baux dans un tiroir. Trois sources, et aucune ne sait ce que l'autre a vendu. La chambre libre ne coute rien ; la chambre vendue deux fois coute la saison.
+- 0:22-0:36 : Le pack Hospitality pose les reservations sur l'inventaire reel : chambres, equipements, etats. Ce qui est vendu est retire, ce qui est libre reste visible.
+- 0:36-0:48 : Pour la location longue duree, les baux et les loyers se suivent dans le meme outil, avec les echeances, les impayes et la maintenance des equipements.
+- 0:48-1:00 : Le pack HospitalityManager est offert : vous payez la plateforme, pas le secteur. Il s'active sur un etablissement, puis s'etend au groupe.
 ```
 
 **Miniature (1280x720 + 1080x1920)**
 
 ```text
-Genere la miniature de la video VID-08 "Hotellerie : etablissements, inventaire, baux et loyers".
+Genere la miniature de la video VID-08 "Hotellerie — la chambre vendue deux fois".
 Deux formats : 1280x720 (16:9) et 1080x1920 (9:16).
-Accroche lisible en petit : "Un hotel, des residences, des locations longue duree : trois metiers, un seul inventaire."
+Accroche lisible en petit : "« Une chambre comptee deux fois : combien de nuits cela vous a-t-il coute cette saison ? »"
 Palette fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, neutre #94A3B8 ; typographie Inter, 2 graisses maximum par plan. Aucun logo client reel, aucun chiffre non date.
 ```
 
 **Declinaisons sociales (9:16, 1:1)**
 
 ```text
-Decline la video VID-08 "Hotellerie : etablissements, inventaire, baux et loyers" en formats sociaux.
+Decline la video VID-08 "Hotellerie — la chambre vendue deux fois" en formats sociaux.
 Depuis le master 16:9, produis 1080x1920 (9:16) et 1080x1080 (1:1).
 Recadrage qui garde le texte a l'ecran lisible et le CTA visible.
-CTA : Activer le pack HospitalityManager.
+CTA : Demander le pilote sur un etablissement — leopardo-rh.com/pilote
 Sortie : leopardo_vid08_{lang}_9x16_v1.mp4 et _1x1_v1.mp4.
 ```
 
-### VID-09 — Sante : patients, rendez-vous, hospitalisations, facturation des soins
+### VID-09 — Sante — la facture qui sait ce que le soin a fait
 
 - **Format :** 16:9 · **Duree :** 60 s · **Audience :** Cliniques privees, hopitaux, centres de soins
 - **Statut de production :** Redige
 - **Objectif :** Montrer le pack HealthManager : patients, rendez-vous, hospitalisations, facturation des soins.
-- **Hook :** « Le dossier patient est souvent le seul endroit ou l'information arrive en dernier. »
+- **Hook :** « « Le soin est fait. Combien de temps avant que la facture le sache, et que le dossier soit complet ? » »
 
 | Temps | Voix off | Plan | Texte a l'ecran |
 |---|---|---|---|
-| 0:00-0:08 | Le dossier patient est souvent le seul endroit ou l'information arrive en dernier. | Couloir de clinique, dossier papier qui circule. | L'information arrive en dernier. |
-| 0:08-0:22 | Le pack HealthManager ouvre un dossier patient unique, partage entre l'accueil, le soin et la facturation. | Capture dossier patient, onglets. | Un dossier patient |
-| 0:22-0:36 | Les rendez-vous se prennent et se replanifient sans appeler le patient trois fois. | Capture agenda, replanification. | Rendez-vous |
-| 0:36-0:48 | L'hospitalisation et la facturation des soins se suivent dans le meme flux, sans ressaisie. | Capture admission, puis facture de soins. | Hospitalisation & facturation |
-| 0:48-1:00 | Vos equipes soignantes, leurs plannings et leur paie restent dans Leopardo. | CTA. | Pack offert |
+| 0:00-0:08 | Le soin est fait. Combien de temps avant que la facture le sache, et que le dossier soit complet ? | Couloir de clinique. Une chambre qu'on quitte, un dossier papier pose sur un chariot. L'horloge du couloir. | Le soin est fait. Et la facture ? |
+| 0:08-0:22 | L'accueil note l'heure. Le soignant note le soin. La facturation recompose tout de memoire, le lendemain. Trois personnes, trois versions du meme patient. Et le dossier arrive toujours apres le patient. | Trois mains qui ecrivent sur trois supports differents. Puis trois ecrans qui affichent trois versions du meme nom. | Trois versions du meme patient. |
+| 0:22-0:36 | Le pack HealthManager ouvre un dossier patient unique, partage entre l'accueil, le soin et la facturation. Une seule version, mise a jour au meme moment. | Un dossier unique, trois onglets visibles. Une saisie a l'accueil apparait cote soin et cote facturation. | Une seule version. |
+| 0:36-0:48 | Le rendez-vous se replanifie sans rappeler le patient trois fois. L'hospitalisation et la facture des soins suivent le meme flux, sans ressaisie. | Agenda qui se replanifie, puis hospitalisation et facture sur la meme ligne de temps. | Le soin et la facture, meme flux. |
+| 0:48-1:00 | Vos equipes soignantes, leurs plannings et leur paie restent dans Leopardo. Le pack est offert, et il s'active sur un service avant l'etablissement entier. | Planning soignant, puis paie. Un service active, puis l'etablissement. | Un service d'abord. |
 
-**CTA :** Activer le pack HealthManager.
+**CTA :** Demander le pilote sur un service — leopardo-rh.com/pilote
 
 **Son :** Nappe douce, aucune urgence sonore.
 
@@ -1463,7 +1463,7 @@ A coller tel quel dans un agent de production video. Le script est deja ecrit : 
 ```text
 ROLE : tu es realisateur-monteur video IA pour Leopardo, la suite metier des entreprises de terrain. Tu produis la video VID-09 a partir du script ci-dessous, sans rien inventer.
 
-LIVRABLE : VID-09 - "Sante : patients, rendez-vous, hospitalisations, facturation des soins"
+LIVRABLE : VID-09 - "Sante — la facture qui sait ce que le soin a fait"
 - Format 16:9, duree cible 60 s, 25 fps, master 3840x2160 ; declinaisons 1920x1080, 1080x1920 (9:16), 1080x1080 (1:1)
 - Voix off FR, debit 150-165 mots/min, ton pose, jamais publicitaire criard
 - Sous-titres .srt + .vtt (brules en version sociale, fichiers separes en version web)
@@ -1472,18 +1472,18 @@ LIVRABLE : VID-09 - "Sante : patients, rendez-vous, hospitalisations, facturatio
 
 PUBLIC : Cliniques privees, hopitaux, centres de soins
 OBJECTIF : Montrer le pack HealthManager : patients, rendez-vous, hospitalisations, facturation des soins.
-ACCROCHE (0-3 s, doit tenir sans son) : "Le dossier patient est souvent le seul endroit ou l'information arrive en dernier."
+ACCROCHE (0-3 s, doit tenir sans son) : "« Le soin est fait. Combien de temps avant que la facture le sache, et que le dossier soit complet ? »"
 
 DECOUPAGE A PRODUIRE (respecte les timecodes a la seconde) :
 | Temps | Voix off | Plan | Texte a l'ecran |
 |---|---|---|---|
-| 0:00-0:08 | Le dossier patient est souvent le seul endroit ou l'information arrive en dernier. | Couloir de clinique, dossier papier qui circule. | L'information arrive en dernier. |
-| 0:08-0:22 | Le pack HealthManager ouvre un dossier patient unique, partage entre l'accueil, le soin et la facturation. | Capture dossier patient, onglets. | Un dossier patient |
-| 0:22-0:36 | Les rendez-vous se prennent et se replanifient sans appeler le patient trois fois. | Capture agenda, replanification. | Rendez-vous |
-| 0:36-0:48 | L'hospitalisation et la facturation des soins se suivent dans le meme flux, sans ressaisie. | Capture admission, puis facture de soins. | Hospitalisation & facturation |
-| 0:48-1:00 | Vos equipes soignantes, leurs plannings et leur paie restent dans Leopardo. | CTA. | Pack offert |
+| 0:00-0:08 | Le soin est fait. Combien de temps avant que la facture le sache, et que le dossier soit complet ? | Couloir de clinique. Une chambre qu'on quitte, un dossier papier pose sur un chariot. L'horloge du couloir. | Le soin est fait. Et la facture ? |
+| 0:08-0:22 | L'accueil note l'heure. Le soignant note le soin. La facturation recompose tout de memoire, le lendemain. Trois personnes, trois versions du meme patient. Et le dossier arrive toujours apres le patient. | Trois mains qui ecrivent sur trois supports differents. Puis trois ecrans qui affichent trois versions du meme nom. | Trois versions du meme patient. |
+| 0:22-0:36 | Le pack HealthManager ouvre un dossier patient unique, partage entre l'accueil, le soin et la facturation. Une seule version, mise a jour au meme moment. | Un dossier unique, trois onglets visibles. Une saisie a l'accueil apparait cote soin et cote facturation. | Une seule version. |
+| 0:36-0:48 | Le rendez-vous se replanifie sans rappeler le patient trois fois. L'hospitalisation et la facture des soins suivent le meme flux, sans ressaisie. | Agenda qui se replanifie, puis hospitalisation et facture sur la meme ligne de temps. | Le soin et la facture, meme flux. |
+| 0:48-1:00 | Vos equipes soignantes, leurs plannings et leur paie restent dans Leopardo. Le pack est offert, et il s'active sur un service avant l'etablissement entier. | Planning soignant, puis paie. Un service active, puis l'etablissement. | Un service d'abord. |
 
-CTA FINAL : Activer le pack HealthManager.
+CTA FINAL : Demander le pilote sur un service — leopardo-rh.com/pilote
 
 CONTRAINTES NON NEGOCIABLES :
 1. Categorie = "suite metier des entreprises de terrain". Jamais "logiciel RH", "SaaS RH", "HR software", ni "Business OS".
@@ -1515,11 +1515,11 @@ Un prompt autonome par tache de production. Collez celui dont vous avez besoin.
 **Accroche (0-3 s)**
 
 ```text
-Genere le plan d'accroche de la video VID-09 "Sante : patients, rendez-vous, hospitalisations, facturation des soins".
+Genere le plan d'accroche de la video VID-09 "Sante — la facture qui sait ce que le soin a fait".
 Le plan doit tenir SANS SON : il se comprend image + texte seul.
-Accroche a mettre a l'ecran : "Le dossier patient est souvent le seul endroit ou l'information arrive en dernier."
-Plan prevu : Couloir de clinique, dossier papier qui circule.
-Texte a l'ecran : L'information arrive en dernier.
+Accroche a mettre a l'ecran : "« Le soin est fait. Combien de temps avant que la facture le sache, et que le dossier soit complet ? »"
+Plan prevu : Couloir de clinique. Une chambre qu'on quitte, un dossier papier pose sur un chariot. L'horloge du couloir.
+Texte a l'ecran : Le soin est fait. Et la facture ?
 Format 16:9, 25 fps, palette fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, neutre #94A3B8 ; typographie Inter, 2 graisses maximum par plan.
 Contrainte : aucune promesse interdite, aucun chiffre non date.
 ```
@@ -1527,14 +1527,14 @@ Contrainte : aucune promesse interdite, aucun chiffre non date.
 **Voix off (FR)**
 
 ```text
-Genere la voix off FR de la video VID-09 "Sante : patients, rendez-vous, hospitalisations, facturation des soins".
+Genere la voix off FR de la video VID-09 "Sante — la facture qui sait ce que le soin a fait".
 Debit 150-165 mots/min, ton pose, jamais publicitaire criard.
 Texte a lire, dans l'ordre des timecodes :
-- 0:00-0:08 : Le dossier patient est souvent le seul endroit ou l'information arrive en dernier.
-- 0:08-0:22 : Le pack HealthManager ouvre un dossier patient unique, partage entre l'accueil, le soin et la facturation.
-- 0:22-0:36 : Les rendez-vous se prennent et se replanifient sans appeler le patient trois fois.
-- 0:36-0:48 : L'hospitalisation et la facturation des soins se suivent dans le meme flux, sans ressaisie.
-- 0:48-1:00 : Vos equipes soignantes, leurs plannings et leur paie restent dans Leopardo.
+- 0:00-0:08 : Le soin est fait. Combien de temps avant que la facture le sache, et que le dossier soit complet ?
+- 0:08-0:22 : L'accueil note l'heure. Le soignant note le soin. La facturation recompose tout de memoire, le lendemain. Trois personnes, trois versions du meme patient. Et le dossier arrive toujours apres le patient.
+- 0:22-0:36 : Le pack HealthManager ouvre un dossier patient unique, partage entre l'accueil, le soin et la facturation. Une seule version, mise a jour au meme moment.
+- 0:36-0:48 : Le rendez-vous se replanifie sans rappeler le patient trois fois. L'hospitalisation et la facture des soins suivent le meme flux, sans ressaisie.
+- 0:48-1:00 : Vos equipes soignantes, leurs plannings et leur paie restent dans Leopardo. Le pack est offert, et il s'active sur un service avant l'etablissement entier.
 Sortie : piste voix off separee + .srt et .vtt alignes sur les timecodes.
 ```
 
@@ -1544,11 +1544,11 @@ Sortie : piste voix off separee + .srt et .vtt alignes sur les timecodes.
 Genere la shot-list des plans produit de la video VID-09.
 Chaque plan est une captation de l'application REELLEMENT livree, sur des donnees de demonstration fictives. Aucune maquette inventee.
 Plans a couvrir :
-- 0:00-0:08 : Couloir de clinique, dossier papier qui circule.
-- 0:08-0:22 : Capture dossier patient, onglets.
-- 0:22-0:36 : Capture agenda, replanification.
-- 0:36-0:48 : Capture admission, puis facture de soins.
-- 0:48-1:00 : CTA.
+- 0:00-0:08 : Couloir de clinique. Une chambre qu'on quitte, un dossier papier pose sur un chariot. L'horloge du couloir.
+- 0:08-0:22 : Trois mains qui ecrivent sur trois supports differents. Puis trois ecrans qui affichent trois versions du meme nom.
+- 0:22-0:36 : Un dossier unique, trois onglets visibles. Une saisie a l'accueil apparait cote soin et cote facturation.
+- 0:36-0:48 : Agenda qui se replanifie, puis hospitalisation et facture sur la meme ligne de temps.
+- 0:48-1:00 : Planning soignant, puis paie. Un service active, puis l'etablissement.
 Sortie : shot-list.csv (timecode, plan, source de la capture, statut).
 ```
 
@@ -1558,62 +1558,62 @@ Sortie : shot-list.csv (timecode, plan, source de la capture, statut).
 Genere les incrustations texte de la video VID-09.
 Le film doit rester comprehensible sans son : chaque plan porte son texte.
 Textes prevus :
-- 0:00-0:08 : L'information arrive en dernier.
-- 0:08-0:22 : Un dossier patient
-- 0:22-0:36 : Rendez-vous
-- 0:36-0:48 : Hospitalisation & facturation
-- 0:48-1:00 : Pack offert
+- 0:00-0:08 : Le soin est fait. Et la facture ?
+- 0:08-0:22 : Trois versions du meme patient.
+- 0:22-0:36 : Une seule version.
+- 0:36-0:48 : Le soin et la facture, meme flux.
+- 0:48-1:00 : Un service d'abord.
 Typographie Inter, 2 graisses maximum par plan, palette fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, neutre #94A3B8 ; typographie Inter, 2 graisses maximum par plan.
 ```
 
 **Sous-titres (.srt / .vtt)**
 
 ```text
-Genere les sous-titres de la video VID-09 "Sante : patients, rendez-vous, hospitalisations, facturation des soins".
+Genere les sous-titres de la video VID-09 "Sante — la facture qui sait ce que le soin a fait".
 Deux fichiers : .srt et .vtt, alignes a la seconde sur les timecodes.
 Version sociale : sous-titres brules. Version web : fichiers separes.
 Texte source :
-- 0:00-0:08 : Le dossier patient est souvent le seul endroit ou l'information arrive en dernier.
-- 0:08-0:22 : Le pack HealthManager ouvre un dossier patient unique, partage entre l'accueil, le soin et la facturation.
-- 0:22-0:36 : Les rendez-vous se prennent et se replanifient sans appeler le patient trois fois.
-- 0:36-0:48 : L'hospitalisation et la facturation des soins se suivent dans le meme flux, sans ressaisie.
-- 0:48-1:00 : Vos equipes soignantes, leurs plannings et leur paie restent dans Leopardo.
+- 0:00-0:08 : Le soin est fait. Combien de temps avant que la facture le sache, et que le dossier soit complet ?
+- 0:08-0:22 : L'accueil note l'heure. Le soignant note le soin. La facturation recompose tout de memoire, le lendemain. Trois personnes, trois versions du meme patient. Et le dossier arrive toujours apres le patient.
+- 0:22-0:36 : Le pack HealthManager ouvre un dossier patient unique, partage entre l'accueil, le soin et la facturation. Une seule version, mise a jour au meme moment.
+- 0:36-0:48 : Le rendez-vous se replanifie sans rappeler le patient trois fois. L'hospitalisation et la facture des soins suivent le meme flux, sans ressaisie.
+- 0:48-1:00 : Vos equipes soignantes, leurs plannings et leur paie restent dans Leopardo. Le pack est offert, et il s'active sur un service avant l'etablissement entier.
 ```
 
 **Miniature (1280x720 + 1080x1920)**
 
 ```text
-Genere la miniature de la video VID-09 "Sante : patients, rendez-vous, hospitalisations, facturation des soins".
+Genere la miniature de la video VID-09 "Sante — la facture qui sait ce que le soin a fait".
 Deux formats : 1280x720 (16:9) et 1080x1920 (9:16).
-Accroche lisible en petit : "Le dossier patient est souvent le seul endroit ou l'information arrive en dernier."
+Accroche lisible en petit : "« Le soin est fait. Combien de temps avant que la facture le sache, et que le dossier soit complet ? »"
 Palette fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, neutre #94A3B8 ; typographie Inter, 2 graisses maximum par plan. Aucun logo client reel, aucun chiffre non date.
 ```
 
 **Declinaisons sociales (9:16, 1:1)**
 
 ```text
-Decline la video VID-09 "Sante : patients, rendez-vous, hospitalisations, facturation des soins" en formats sociaux.
+Decline la video VID-09 "Sante — la facture qui sait ce que le soin a fait" en formats sociaux.
 Depuis le master 16:9, produis 1080x1920 (9:16) et 1080x1080 (1:1).
 Recadrage qui garde le texte a l'ecran lisible et le CTA visible.
-CTA : Activer le pack HealthManager.
+CTA : Demander le pilote sur un service — leopardo-rh.com/pilote
 Sortie : leopardo_vid09_{lang}_9x16_v1.mp4 et _1x1_v1.mp4.
 ```
 
-### VID-10 — Ecole : etablissements, classes, notes
+### VID-10 — Ecole — la note saisie une seule fois
 
 - **Format :** 16:9 · **Duree :** 45 s · **Audience :** Ecoles privees, groupes scolaires
 - **Statut de production :** Redige
 - **Objectif :** Montrer le pack EduManager : etablissements, classes, notes, et le lien avec les equipes.
-- **Hook :** « Les notes arrivent sur un tableur. Les absences sur un cahier. Les parents appellent l'accueil. »
+- **Hook :** « « La note est saisie une fois. Combien de personnes la ressaisissent avant le bulletin ? » »
 
 | Temps | Voix off | Plan | Texte a l'ecran |
 |---|---|---|---|
-| 0:00-0:07 | Les notes arrivent sur un tableur. Les absences sur un cahier. Les parents appellent l'accueil. | Trois plans : tableur, cahier, standard telephonique. | Trois sources. |
-| 0:07-0:20 | Le pack EduManager structure vos etablissements et vos classes dans un seul referentiel. | Capture etablissement, classes, eleves. | Etablissements & classes |
-| 0:20-0:33 | Les notes se saisissent par classe, et se consolident sans recopie. | Capture saisie de notes, consolidation. | Notes |
-| 0:33-0:45 | Les enseignants et le personnel administratif sont dans le meme systeme RH que le reste. | CTA. | Pack offert |
+| 0:00-0:07 | La note est saisie une fois. Combien de personnes la ressaisissent avant le bulletin ? | Salle de classe, une note ecrite au stylo. Puis la meme note sur un tableur, puis sur une feuille, puis dictee au telephone. | Combien de fois la meme note ? |
+| 0:07-0:20 | Les notes sur un tableur, les absences sur un cahier, et les parents qui appellent l'accueil. Trois personnes ressaisissent la meme information, et personne ne sait laquelle est juste. | Tableur de notes, cahier d'absences, standard qui sonne. Trois ecrans, trois valeurs differentes pour le meme eleve. | Personne ne sait laquelle est juste. |
+| 0:20-0:33 | Le pack EduManager tient les etablissements et les classes dans un seul referentiel. Les notes se saisissent par classe et se consolident sans recopie. | Arborescence etablissement, classes, eleves. Saisie par classe, consolidation qui se fait seule. | Sans recopie. |
+| 0:33-0:45 | Les enseignants et le personnel administratif sont dans le meme systeme que le reste : contrats, absences, paie. Le pack est offert, et il s'active sur un etablissement d'abord. | Passage de la classe a l'ecran RH, puis a la paie. Un etablissement active, puis un deuxieme. | Un etablissement d'abord. |
 
-**CTA :** Activer le pack EduManager.
+**CTA :** Demander le pilote sur un etablissement — leopardo-rh.com/pilote
 
 **Son :** Leger, optimiste.
 
@@ -1626,7 +1626,7 @@ A coller tel quel dans un agent de production video. Le script est deja ecrit : 
 ```text
 ROLE : tu es realisateur-monteur video IA pour Leopardo, la suite metier des entreprises de terrain. Tu produis la video VID-10 a partir du script ci-dessous, sans rien inventer.
 
-LIVRABLE : VID-10 - "Ecole : etablissements, classes, notes"
+LIVRABLE : VID-10 - "Ecole — la note saisie une seule fois"
 - Format 16:9, duree cible 45 s, 25 fps, master 3840x2160 ; declinaisons 1920x1080, 1080x1920 (9:16), 1080x1080 (1:1)
 - Voix off FR, debit 150-165 mots/min, ton pose, jamais publicitaire criard
 - Sous-titres .srt + .vtt (brules en version sociale, fichiers separes en version web)
@@ -1635,17 +1635,17 @@ LIVRABLE : VID-10 - "Ecole : etablissements, classes, notes"
 
 PUBLIC : Ecoles privees, groupes scolaires
 OBJECTIF : Montrer le pack EduManager : etablissements, classes, notes, et le lien avec les equipes.
-ACCROCHE (0-3 s, doit tenir sans son) : "Les notes arrivent sur un tableur. Les absences sur un cahier. Les parents appellent l'accueil."
+ACCROCHE (0-3 s, doit tenir sans son) : "« La note est saisie une fois. Combien de personnes la ressaisissent avant le bulletin ? »"
 
 DECOUPAGE A PRODUIRE (respecte les timecodes a la seconde) :
 | Temps | Voix off | Plan | Texte a l'ecran |
 |---|---|---|---|
-| 0:00-0:07 | Les notes arrivent sur un tableur. Les absences sur un cahier. Les parents appellent l'accueil. | Trois plans : tableur, cahier, standard telephonique. | Trois sources. |
-| 0:07-0:20 | Le pack EduManager structure vos etablissements et vos classes dans un seul referentiel. | Capture etablissement, classes, eleves. | Etablissements & classes |
-| 0:20-0:33 | Les notes se saisissent par classe, et se consolident sans recopie. | Capture saisie de notes, consolidation. | Notes |
-| 0:33-0:45 | Les enseignants et le personnel administratif sont dans le meme systeme RH que le reste. | CTA. | Pack offert |
+| 0:00-0:07 | La note est saisie une fois. Combien de personnes la ressaisissent avant le bulletin ? | Salle de classe, une note ecrite au stylo. Puis la meme note sur un tableur, puis sur une feuille, puis dictee au telephone. | Combien de fois la meme note ? |
+| 0:07-0:20 | Les notes sur un tableur, les absences sur un cahier, et les parents qui appellent l'accueil. Trois personnes ressaisissent la meme information, et personne ne sait laquelle est juste. | Tableur de notes, cahier d'absences, standard qui sonne. Trois ecrans, trois valeurs differentes pour le meme eleve. | Personne ne sait laquelle est juste. |
+| 0:20-0:33 | Le pack EduManager tient les etablissements et les classes dans un seul referentiel. Les notes se saisissent par classe et se consolident sans recopie. | Arborescence etablissement, classes, eleves. Saisie par classe, consolidation qui se fait seule. | Sans recopie. |
+| 0:33-0:45 | Les enseignants et le personnel administratif sont dans le meme systeme que le reste : contrats, absences, paie. Le pack est offert, et il s'active sur un etablissement d'abord. | Passage de la classe a l'ecran RH, puis a la paie. Un etablissement active, puis un deuxieme. | Un etablissement d'abord. |
 
-CTA FINAL : Activer le pack EduManager.
+CTA FINAL : Demander le pilote sur un etablissement — leopardo-rh.com/pilote
 
 CONTRAINTES NON NEGOCIABLES :
 1. Categorie = "suite metier des entreprises de terrain". Jamais "logiciel RH", "SaaS RH", "HR software", ni "Business OS".
@@ -1677,11 +1677,11 @@ Un prompt autonome par tache de production. Collez celui dont vous avez besoin.
 **Accroche (0-3 s)**
 
 ```text
-Genere le plan d'accroche de la video VID-10 "Ecole : etablissements, classes, notes".
+Genere le plan d'accroche de la video VID-10 "Ecole — la note saisie une seule fois".
 Le plan doit tenir SANS SON : il se comprend image + texte seul.
-Accroche a mettre a l'ecran : "Les notes arrivent sur un tableur. Les absences sur un cahier. Les parents appellent l'accueil."
-Plan prevu : Trois plans : tableur, cahier, standard telephonique.
-Texte a l'ecran : Trois sources.
+Accroche a mettre a l'ecran : "« La note est saisie une fois. Combien de personnes la ressaisissent avant le bulletin ? »"
+Plan prevu : Salle de classe, une note ecrite au stylo. Puis la meme note sur un tableur, puis sur une feuille, puis dictee au telephone.
+Texte a l'ecran : Combien de fois la meme note ?
 Format 16:9, 25 fps, palette fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, neutre #94A3B8 ; typographie Inter, 2 graisses maximum par plan.
 Contrainte : aucune promesse interdite, aucun chiffre non date.
 ```
@@ -1689,13 +1689,13 @@ Contrainte : aucune promesse interdite, aucun chiffre non date.
 **Voix off (FR)**
 
 ```text
-Genere la voix off FR de la video VID-10 "Ecole : etablissements, classes, notes".
+Genere la voix off FR de la video VID-10 "Ecole — la note saisie une seule fois".
 Debit 150-165 mots/min, ton pose, jamais publicitaire criard.
 Texte a lire, dans l'ordre des timecodes :
-- 0:00-0:07 : Les notes arrivent sur un tableur. Les absences sur un cahier. Les parents appellent l'accueil.
-- 0:07-0:20 : Le pack EduManager structure vos etablissements et vos classes dans un seul referentiel.
-- 0:20-0:33 : Les notes se saisissent par classe, et se consolident sans recopie.
-- 0:33-0:45 : Les enseignants et le personnel administratif sont dans le meme systeme RH que le reste.
+- 0:00-0:07 : La note est saisie une fois. Combien de personnes la ressaisissent avant le bulletin ?
+- 0:07-0:20 : Les notes sur un tableur, les absences sur un cahier, et les parents qui appellent l'accueil. Trois personnes ressaisissent la meme information, et personne ne sait laquelle est juste.
+- 0:20-0:33 : Le pack EduManager tient les etablissements et les classes dans un seul referentiel. Les notes se saisissent par classe et se consolident sans recopie.
+- 0:33-0:45 : Les enseignants et le personnel administratif sont dans le meme systeme que le reste : contrats, absences, paie. Le pack est offert, et il s'active sur un etablissement d'abord.
 Sortie : piste voix off separee + .srt et .vtt alignes sur les timecodes.
 ```
 
@@ -1705,10 +1705,10 @@ Sortie : piste voix off separee + .srt et .vtt alignes sur les timecodes.
 Genere la shot-list des plans produit de la video VID-10.
 Chaque plan est une captation de l'application REELLEMENT livree, sur des donnees de demonstration fictives. Aucune maquette inventee.
 Plans a couvrir :
-- 0:00-0:07 : Trois plans : tableur, cahier, standard telephonique.
-- 0:07-0:20 : Capture etablissement, classes, eleves.
-- 0:20-0:33 : Capture saisie de notes, consolidation.
-- 0:33-0:45 : CTA.
+- 0:00-0:07 : Salle de classe, une note ecrite au stylo. Puis la meme note sur un tableur, puis sur une feuille, puis dictee au telephone.
+- 0:07-0:20 : Tableur de notes, cahier d'absences, standard qui sonne. Trois ecrans, trois valeurs differentes pour le meme eleve.
+- 0:20-0:33 : Arborescence etablissement, classes, eleves. Saisie par classe, consolidation qui se fait seule.
+- 0:33-0:45 : Passage de la classe a l'ecran RH, puis a la paie. Un etablissement active, puis un deuxieme.
 Sortie : shot-list.csv (timecode, plan, source de la capture, statut).
 ```
 
@@ -1718,60 +1718,60 @@ Sortie : shot-list.csv (timecode, plan, source de la capture, statut).
 Genere les incrustations texte de la video VID-10.
 Le film doit rester comprehensible sans son : chaque plan porte son texte.
 Textes prevus :
-- 0:00-0:07 : Trois sources.
-- 0:07-0:20 : Etablissements & classes
-- 0:20-0:33 : Notes
-- 0:33-0:45 : Pack offert
+- 0:00-0:07 : Combien de fois la meme note ?
+- 0:07-0:20 : Personne ne sait laquelle est juste.
+- 0:20-0:33 : Sans recopie.
+- 0:33-0:45 : Un etablissement d'abord.
 Typographie Inter, 2 graisses maximum par plan, palette fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, neutre #94A3B8 ; typographie Inter, 2 graisses maximum par plan.
 ```
 
 **Sous-titres (.srt / .vtt)**
 
 ```text
-Genere les sous-titres de la video VID-10 "Ecole : etablissements, classes, notes".
+Genere les sous-titres de la video VID-10 "Ecole — la note saisie une seule fois".
 Deux fichiers : .srt et .vtt, alignes a la seconde sur les timecodes.
 Version sociale : sous-titres brules. Version web : fichiers separes.
 Texte source :
-- 0:00-0:07 : Les notes arrivent sur un tableur. Les absences sur un cahier. Les parents appellent l'accueil.
-- 0:07-0:20 : Le pack EduManager structure vos etablissements et vos classes dans un seul referentiel.
-- 0:20-0:33 : Les notes se saisissent par classe, et se consolident sans recopie.
-- 0:33-0:45 : Les enseignants et le personnel administratif sont dans le meme systeme RH que le reste.
+- 0:00-0:07 : La note est saisie une fois. Combien de personnes la ressaisissent avant le bulletin ?
+- 0:07-0:20 : Les notes sur un tableur, les absences sur un cahier, et les parents qui appellent l'accueil. Trois personnes ressaisissent la meme information, et personne ne sait laquelle est juste.
+- 0:20-0:33 : Le pack EduManager tient les etablissements et les classes dans un seul referentiel. Les notes se saisissent par classe et se consolident sans recopie.
+- 0:33-0:45 : Les enseignants et le personnel administratif sont dans le meme systeme que le reste : contrats, absences, paie. Le pack est offert, et il s'active sur un etablissement d'abord.
 ```
 
 **Miniature (1280x720 + 1080x1920)**
 
 ```text
-Genere la miniature de la video VID-10 "Ecole : etablissements, classes, notes".
+Genere la miniature de la video VID-10 "Ecole — la note saisie une seule fois".
 Deux formats : 1280x720 (16:9) et 1080x1920 (9:16).
-Accroche lisible en petit : "Les notes arrivent sur un tableur. Les absences sur un cahier. Les parents appellent l'accueil."
+Accroche lisible en petit : "« La note est saisie une fois. Combien de personnes la ressaisissent avant le bulletin ? »"
 Palette fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, neutre #94A3B8 ; typographie Inter, 2 graisses maximum par plan. Aucun logo client reel, aucun chiffre non date.
 ```
 
 **Declinaisons sociales (9:16, 1:1)**
 
 ```text
-Decline la video VID-10 "Ecole : etablissements, classes, notes" en formats sociaux.
+Decline la video VID-10 "Ecole — la note saisie une seule fois" en formats sociaux.
 Depuis le master 16:9, produis 1080x1920 (9:16) et 1080x1080 (1:1).
 Recadrage qui garde le texte a l'ecran lisible et le CTA visible.
-CTA : Activer le pack EduManager.
+CTA : Demander le pilote sur un etablissement — leopardo-rh.com/pilote
 Sortie : leopardo_vid10_{lang}_9x16_v1.mp4 et _1x1_v1.mp4.
 ```
 
-### VID-11 — Station-service : le litre, le poste, la marge
+### VID-11 — Station-service — la recette rattachee a la bonne journee
 
 - **Format :** 16:9 · **Duree :** 45 s · **Audience :** Reseaux de stations-service, gerants independants
 - **Statut de production :** Redige
 - **Objectif :** Montrer le pack FuelStation : suivi des postes, des volumes et des ecritures, avec les equipes en decalage.
-- **Hook :** « Une station ne ferme jamais. Votre gestion, si. »
+- **Hook :** « « Le releve de nuit est fait. A quelle journee l'avez-vous rattache, et qui peut le prouver ? » »
 
 | Temps | Voix off | Plan | Texte a l'ecran |
 |---|---|---|---|
-| 0:00-0:07 | Une station ne ferme jamais. Votre gestion, si. | Station de nuit, pompe eclairee, gerant seul. | 24 h sur 24. |
-| 0:07-0:20 | Le pack FuelStation suit les postes et les volumes, et rattache les ecritures a la bonne journee. | Capture postes, releves, ecritures. | Postes & volumes |
-| 0:20-0:33 | Les equipes en decalage pointent sur le kiosque, meme quand le reseau tombe. | Capture kiosque, mode hors-ligne. | Equipes en decalage |
-| 0:33-0:45 | Et la paie de vos equipes de nuit se calcule avec les memes donnees. | CTA. | Pack offert |
+| 0:00-0:07 | Le releve de nuit est fait. A quelle journee l'avez-vous rattache, et qui peut le prouver ? | Station de nuit, neons, un gerant qui note un releve sur un carnet. La pompe tourne encore derriere. | Quelle journee ? |
+| 0:07-0:20 | Une station ne ferme jamais. Le releve se fait sur un carnet, et le lendemain personne ne sait a quelle journee rattacher la recette. L'ecart se raconte au lieu de se calculer. | Carnet de releves, deux ecritures qui se chevauchent a minuit. Puis un gerant qui explique un ecart de la main. | L'ecart se raconte. |
+| 0:20-0:33 | Le pack FuelStation suit les postes et les volumes, et rattache chaque ecriture a la bonne journee. L'ecart se calcule, il ne se raconte pas. | Postes et volumes sur une ligne de temps. Une ecriture de 23 h 58 et une de 00 h 02 tombent sur deux journees distinctes. | L'ecart se calcule. |
+| 0:33-0:45 | Les equipes en decalage pointent sur le kiosque, meme sans reseau. La paie de nuit se calcule sur les memes donnees. Le pack est offert, et s'active sur une station d'abord. | Kiosque hors-ligne, badge qui resynchronise. Puis la paie de nuit calculee. Une station active, puis le reseau. | Une station d'abord. |
 
-**CTA :** Activer le pack FuelStation.
+**CTA :** Demander le pilote sur une station — leopardo-rh.com/pilote
 
 **Son :** Basse continue, ambiance nocturne.
 
@@ -1784,7 +1784,7 @@ A coller tel quel dans un agent de production video. Le script est deja ecrit : 
 ```text
 ROLE : tu es realisateur-monteur video IA pour Leopardo, la suite metier des entreprises de terrain. Tu produis la video VID-11 a partir du script ci-dessous, sans rien inventer.
 
-LIVRABLE : VID-11 - "Station-service : le litre, le poste, la marge"
+LIVRABLE : VID-11 - "Station-service — la recette rattachee a la bonne journee"
 - Format 16:9, duree cible 45 s, 25 fps, master 3840x2160 ; declinaisons 1920x1080, 1080x1920 (9:16), 1080x1080 (1:1)
 - Voix off FR, debit 150-165 mots/min, ton pose, jamais publicitaire criard
 - Sous-titres .srt + .vtt (brules en version sociale, fichiers separes en version web)
@@ -1793,17 +1793,17 @@ LIVRABLE : VID-11 - "Station-service : le litre, le poste, la marge"
 
 PUBLIC : Reseaux de stations-service, gerants independants
 OBJECTIF : Montrer le pack FuelStation : suivi des postes, des volumes et des ecritures, avec les equipes en decalage.
-ACCROCHE (0-3 s, doit tenir sans son) : "Une station ne ferme jamais. Votre gestion, si."
+ACCROCHE (0-3 s, doit tenir sans son) : "« Le releve de nuit est fait. A quelle journee l'avez-vous rattache, et qui peut le prouver ? »"
 
 DECOUPAGE A PRODUIRE (respecte les timecodes a la seconde) :
 | Temps | Voix off | Plan | Texte a l'ecran |
 |---|---|---|---|
-| 0:00-0:07 | Une station ne ferme jamais. Votre gestion, si. | Station de nuit, pompe eclairee, gerant seul. | 24 h sur 24. |
-| 0:07-0:20 | Le pack FuelStation suit les postes et les volumes, et rattache les ecritures a la bonne journee. | Capture postes, releves, ecritures. | Postes & volumes |
-| 0:20-0:33 | Les equipes en decalage pointent sur le kiosque, meme quand le reseau tombe. | Capture kiosque, mode hors-ligne. | Equipes en decalage |
-| 0:33-0:45 | Et la paie de vos equipes de nuit se calcule avec les memes donnees. | CTA. | Pack offert |
+| 0:00-0:07 | Le releve de nuit est fait. A quelle journee l'avez-vous rattache, et qui peut le prouver ? | Station de nuit, neons, un gerant qui note un releve sur un carnet. La pompe tourne encore derriere. | Quelle journee ? |
+| 0:07-0:20 | Une station ne ferme jamais. Le releve se fait sur un carnet, et le lendemain personne ne sait a quelle journee rattacher la recette. L'ecart se raconte au lieu de se calculer. | Carnet de releves, deux ecritures qui se chevauchent a minuit. Puis un gerant qui explique un ecart de la main. | L'ecart se raconte. |
+| 0:20-0:33 | Le pack FuelStation suit les postes et les volumes, et rattache chaque ecriture a la bonne journee. L'ecart se calcule, il ne se raconte pas. | Postes et volumes sur une ligne de temps. Une ecriture de 23 h 58 et une de 00 h 02 tombent sur deux journees distinctes. | L'ecart se calcule. |
+| 0:33-0:45 | Les equipes en decalage pointent sur le kiosque, meme sans reseau. La paie de nuit se calcule sur les memes donnees. Le pack est offert, et s'active sur une station d'abord. | Kiosque hors-ligne, badge qui resynchronise. Puis la paie de nuit calculee. Une station active, puis le reseau. | Une station d'abord. |
 
-CTA FINAL : Activer le pack FuelStation.
+CTA FINAL : Demander le pilote sur une station — leopardo-rh.com/pilote
 
 CONTRAINTES NON NEGOCIABLES :
 1. Categorie = "suite metier des entreprises de terrain". Jamais "logiciel RH", "SaaS RH", "HR software", ni "Business OS".
@@ -1835,11 +1835,11 @@ Un prompt autonome par tache de production. Collez celui dont vous avez besoin.
 **Accroche (0-3 s)**
 
 ```text
-Genere le plan d'accroche de la video VID-11 "Station-service : le litre, le poste, la marge".
+Genere le plan d'accroche de la video VID-11 "Station-service — la recette rattachee a la bonne journee".
 Le plan doit tenir SANS SON : il se comprend image + texte seul.
-Accroche a mettre a l'ecran : "Une station ne ferme jamais. Votre gestion, si."
-Plan prevu : Station de nuit, pompe eclairee, gerant seul.
-Texte a l'ecran : 24 h sur 24.
+Accroche a mettre a l'ecran : "« Le releve de nuit est fait. A quelle journee l'avez-vous rattache, et qui peut le prouver ? »"
+Plan prevu : Station de nuit, neons, un gerant qui note un releve sur un carnet. La pompe tourne encore derriere.
+Texte a l'ecran : Quelle journee ?
 Format 16:9, 25 fps, palette fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, neutre #94A3B8 ; typographie Inter, 2 graisses maximum par plan.
 Contrainte : aucune promesse interdite, aucun chiffre non date.
 ```
@@ -1847,13 +1847,13 @@ Contrainte : aucune promesse interdite, aucun chiffre non date.
 **Voix off (FR)**
 
 ```text
-Genere la voix off FR de la video VID-11 "Station-service : le litre, le poste, la marge".
+Genere la voix off FR de la video VID-11 "Station-service — la recette rattachee a la bonne journee".
 Debit 150-165 mots/min, ton pose, jamais publicitaire criard.
 Texte a lire, dans l'ordre des timecodes :
-- 0:00-0:07 : Une station ne ferme jamais. Votre gestion, si.
-- 0:07-0:20 : Le pack FuelStation suit les postes et les volumes, et rattache les ecritures a la bonne journee.
-- 0:20-0:33 : Les equipes en decalage pointent sur le kiosque, meme quand le reseau tombe.
-- 0:33-0:45 : Et la paie de vos equipes de nuit se calcule avec les memes donnees.
+- 0:00-0:07 : Le releve de nuit est fait. A quelle journee l'avez-vous rattache, et qui peut le prouver ?
+- 0:07-0:20 : Une station ne ferme jamais. Le releve se fait sur un carnet, et le lendemain personne ne sait a quelle journee rattacher la recette. L'ecart se raconte au lieu de se calculer.
+- 0:20-0:33 : Le pack FuelStation suit les postes et les volumes, et rattache chaque ecriture a la bonne journee. L'ecart se calcule, il ne se raconte pas.
+- 0:33-0:45 : Les equipes en decalage pointent sur le kiosque, meme sans reseau. La paie de nuit se calcule sur les memes donnees. Le pack est offert, et s'active sur une station d'abord.
 Sortie : piste voix off separee + .srt et .vtt alignes sur les timecodes.
 ```
 
@@ -1863,10 +1863,10 @@ Sortie : piste voix off separee + .srt et .vtt alignes sur les timecodes.
 Genere la shot-list des plans produit de la video VID-11.
 Chaque plan est une captation de l'application REELLEMENT livree, sur des donnees de demonstration fictives. Aucune maquette inventee.
 Plans a couvrir :
-- 0:00-0:07 : Station de nuit, pompe eclairee, gerant seul.
-- 0:07-0:20 : Capture postes, releves, ecritures.
-- 0:20-0:33 : Capture kiosque, mode hors-ligne.
-- 0:33-0:45 : CTA.
+- 0:00-0:07 : Station de nuit, neons, un gerant qui note un releve sur un carnet. La pompe tourne encore derriere.
+- 0:07-0:20 : Carnet de releves, deux ecritures qui se chevauchent a minuit. Puis un gerant qui explique un ecart de la main.
+- 0:20-0:33 : Postes et volumes sur une ligne de temps. Une ecriture de 23 h 58 et une de 00 h 02 tombent sur deux journees distinctes.
+- 0:33-0:45 : Kiosque hors-ligne, badge qui resynchronise. Puis la paie de nuit calculee. Une station active, puis le reseau.
 Sortie : shot-list.csv (timecode, plan, source de la capture, statut).
 ```
 
@@ -1876,60 +1876,60 @@ Sortie : shot-list.csv (timecode, plan, source de la capture, statut).
 Genere les incrustations texte de la video VID-11.
 Le film doit rester comprehensible sans son : chaque plan porte son texte.
 Textes prevus :
-- 0:00-0:07 : 24 h sur 24.
-- 0:07-0:20 : Postes & volumes
-- 0:20-0:33 : Equipes en decalage
-- 0:33-0:45 : Pack offert
+- 0:00-0:07 : Quelle journee ?
+- 0:07-0:20 : L'ecart se raconte.
+- 0:20-0:33 : L'ecart se calcule.
+- 0:33-0:45 : Une station d'abord.
 Typographie Inter, 2 graisses maximum par plan, palette fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, neutre #94A3B8 ; typographie Inter, 2 graisses maximum par plan.
 ```
 
 **Sous-titres (.srt / .vtt)**
 
 ```text
-Genere les sous-titres de la video VID-11 "Station-service : le litre, le poste, la marge".
+Genere les sous-titres de la video VID-11 "Station-service — la recette rattachee a la bonne journee".
 Deux fichiers : .srt et .vtt, alignes a la seconde sur les timecodes.
 Version sociale : sous-titres brules. Version web : fichiers separes.
 Texte source :
-- 0:00-0:07 : Une station ne ferme jamais. Votre gestion, si.
-- 0:07-0:20 : Le pack FuelStation suit les postes et les volumes, et rattache les ecritures a la bonne journee.
-- 0:20-0:33 : Les equipes en decalage pointent sur le kiosque, meme quand le reseau tombe.
-- 0:33-0:45 : Et la paie de vos equipes de nuit se calcule avec les memes donnees.
+- 0:00-0:07 : Le releve de nuit est fait. A quelle journee l'avez-vous rattache, et qui peut le prouver ?
+- 0:07-0:20 : Une station ne ferme jamais. Le releve se fait sur un carnet, et le lendemain personne ne sait a quelle journee rattacher la recette. L'ecart se raconte au lieu de se calculer.
+- 0:20-0:33 : Le pack FuelStation suit les postes et les volumes, et rattache chaque ecriture a la bonne journee. L'ecart se calcule, il ne se raconte pas.
+- 0:33-0:45 : Les equipes en decalage pointent sur le kiosque, meme sans reseau. La paie de nuit se calcule sur les memes donnees. Le pack est offert, et s'active sur une station d'abord.
 ```
 
 **Miniature (1280x720 + 1080x1920)**
 
 ```text
-Genere la miniature de la video VID-11 "Station-service : le litre, le poste, la marge".
+Genere la miniature de la video VID-11 "Station-service — la recette rattachee a la bonne journee".
 Deux formats : 1280x720 (16:9) et 1080x1920 (9:16).
-Accroche lisible en petit : "Une station ne ferme jamais. Votre gestion, si."
+Accroche lisible en petit : "« Le releve de nuit est fait. A quelle journee l'avez-vous rattache, et qui peut le prouver ? »"
 Palette fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, neutre #94A3B8 ; typographie Inter, 2 graisses maximum par plan. Aucun logo client reel, aucun chiffre non date.
 ```
 
 **Declinaisons sociales (9:16, 1:1)**
 
 ```text
-Decline la video VID-11 "Station-service : le litre, le poste, la marge" en formats sociaux.
+Decline la video VID-11 "Station-service — la recette rattachee a la bonne journee" en formats sociaux.
 Depuis le master 16:9, produis 1080x1920 (9:16) et 1080x1080 (1:1).
 Recadrage qui garde le texte a l'ecran lisible et le CTA visible.
-CTA : Activer le pack FuelStation.
+CTA : Demander le pilote sur une station — leopardo-rh.com/pilote
 Sortie : leopardo_vid11_{lang}_9x16_v1.mp4 et _1x1_v1.mp4.
 ```
 
-### VID-12 — VTC : reserver, dispatcher au plus proche, suivre
+### VID-12 — VTC — le chauffeur designe en une minute
 
 - **Format :** 16:9 · **Duree :** 45 s · **Audience :** Flottes VTC et taxi, plateformes locales
 - **Statut de production :** Redige
 - **Objectif :** Montrer le pack VTC : reservation de courses, dispatch au plus proche chauffeur via le core geospatial, tarification et suivi.
-- **Hook :** « Le client appelle. Vous cherchez qui est le plus proche. A la main. »
+- **Hook :** « « Le client appelle. Combien de minutes avant qu'un chauffeur soit designe, et que le prix soit fixe ? » »
 
 | Temps | Voix off | Plan | Texte a l'ecran |
 |---|---|---|---|
-| 0:00-0:07 | Le client appelle. Vous cherchez qui est le plus proche. A la main. | Standard, carte papier, plusieurs chauffeurs au telephone. | Le dispatch a la main. |
-| 0:07-0:20 | Le pack VTC prend la reservation et dispatche au chauffeur le plus proche, calcule par le core geospatial. | Capture reservation, carte, attribution automatique. | Dispatch au plus proche |
-| 0:20-0:33 | La tarification s'applique selon la course, et le suivi est visible jusqu'a la fin. | Capture tarification, suivi de course. | Tarification & suivi |
-| 0:33-0:45 | Vos chauffeurs, leurs plannings et leur paie sont dans le meme outil. | CTA. | Pack offert |
+| 0:00-0:07 | Le client appelle. Combien de minutes avant qu'un chauffeur soit designe, et que le prix soit fixe ? | Standard d'une flotte. Trois telephones, une carte murale, un dispatcheur qui cherche a la main. | Combien de minutes ? |
+| 0:07-0:20 | Trois appels pour une course. Et le chauffeur d'a cote attend toujours. Le dispatch se fait de memoire, et le prix se negocie au telephone. | Trois appels sur la meme course. Un chauffeur immobile dans sa voiture, a deux rues. | Le chauffeur d'a cote attend. |
+| 0:20-0:33 | Le pack VTC prend la reservation et dispatche au chauffeur le plus proche, calcule par le core geospatial. Le tarif s'applique selon la course, sans negociation. | Carte avec positions des chauffeurs. Une course se cree, le plus proche est designe, le tarif s'affiche. | Le plus proche. Le tarif fixe. |
+| 0:33-0:45 | Le suivi reste visible jusqu'a la fin de la course. Vos chauffeurs, leurs plannings et leur paie sont dans le meme outil. Le pack est offert, et s'active sur une flotte d'abord. | Suivi de course jusqu'a l'arrivee. Puis planning chauffeur et paie. Une flotte activee. | Une flotte d'abord. |
 
-**CTA :** Activer le pack VTC.
+**CTA :** Demander le pilote sur une flotte — leopardo-rh.com/pilote
 
 **Son :** Rythme urbain, 120 BPM.
 
@@ -1942,7 +1942,7 @@ A coller tel quel dans un agent de production video. Le script est deja ecrit : 
 ```text
 ROLE : tu es realisateur-monteur video IA pour Leopardo, la suite metier des entreprises de terrain. Tu produis la video VID-12 a partir du script ci-dessous, sans rien inventer.
 
-LIVRABLE : VID-12 - "VTC : reserver, dispatcher au plus proche, suivre"
+LIVRABLE : VID-12 - "VTC — le chauffeur designe en une minute"
 - Format 16:9, duree cible 45 s, 25 fps, master 3840x2160 ; declinaisons 1920x1080, 1080x1920 (9:16), 1080x1080 (1:1)
 - Voix off FR, debit 150-165 mots/min, ton pose, jamais publicitaire criard
 - Sous-titres .srt + .vtt (brules en version sociale, fichiers separes en version web)
@@ -1951,17 +1951,17 @@ LIVRABLE : VID-12 - "VTC : reserver, dispatcher au plus proche, suivre"
 
 PUBLIC : Flottes VTC et taxi, plateformes locales
 OBJECTIF : Montrer le pack VTC : reservation de courses, dispatch au plus proche chauffeur via le core geospatial, tarification et suivi.
-ACCROCHE (0-3 s, doit tenir sans son) : "Le client appelle. Vous cherchez qui est le plus proche. A la main."
+ACCROCHE (0-3 s, doit tenir sans son) : "« Le client appelle. Combien de minutes avant qu'un chauffeur soit designe, et que le prix soit fixe ? »"
 
 DECOUPAGE A PRODUIRE (respecte les timecodes a la seconde) :
 | Temps | Voix off | Plan | Texte a l'ecran |
 |---|---|---|---|
-| 0:00-0:07 | Le client appelle. Vous cherchez qui est le plus proche. A la main. | Standard, carte papier, plusieurs chauffeurs au telephone. | Le dispatch a la main. |
-| 0:07-0:20 | Le pack VTC prend la reservation et dispatche au chauffeur le plus proche, calcule par le core geospatial. | Capture reservation, carte, attribution automatique. | Dispatch au plus proche |
-| 0:20-0:33 | La tarification s'applique selon la course, et le suivi est visible jusqu'a la fin. | Capture tarification, suivi de course. | Tarification & suivi |
-| 0:33-0:45 | Vos chauffeurs, leurs plannings et leur paie sont dans le meme outil. | CTA. | Pack offert |
+| 0:00-0:07 | Le client appelle. Combien de minutes avant qu'un chauffeur soit designe, et que le prix soit fixe ? | Standard d'une flotte. Trois telephones, une carte murale, un dispatcheur qui cherche a la main. | Combien de minutes ? |
+| 0:07-0:20 | Trois appels pour une course. Et le chauffeur d'a cote attend toujours. Le dispatch se fait de memoire, et le prix se negocie au telephone. | Trois appels sur la meme course. Un chauffeur immobile dans sa voiture, a deux rues. | Le chauffeur d'a cote attend. |
+| 0:20-0:33 | Le pack VTC prend la reservation et dispatche au chauffeur le plus proche, calcule par le core geospatial. Le tarif s'applique selon la course, sans negociation. | Carte avec positions des chauffeurs. Une course se cree, le plus proche est designe, le tarif s'affiche. | Le plus proche. Le tarif fixe. |
+| 0:33-0:45 | Le suivi reste visible jusqu'a la fin de la course. Vos chauffeurs, leurs plannings et leur paie sont dans le meme outil. Le pack est offert, et s'active sur une flotte d'abord. | Suivi de course jusqu'a l'arrivee. Puis planning chauffeur et paie. Une flotte activee. | Une flotte d'abord. |
 
-CTA FINAL : Activer le pack VTC.
+CTA FINAL : Demander le pilote sur une flotte — leopardo-rh.com/pilote
 
 CONTRAINTES NON NEGOCIABLES :
 1. Categorie = "suite metier des entreprises de terrain". Jamais "logiciel RH", "SaaS RH", "HR software", ni "Business OS".
@@ -1993,11 +1993,11 @@ Un prompt autonome par tache de production. Collez celui dont vous avez besoin.
 **Accroche (0-3 s)**
 
 ```text
-Genere le plan d'accroche de la video VID-12 "VTC : reserver, dispatcher au plus proche, suivre".
+Genere le plan d'accroche de la video VID-12 "VTC — le chauffeur designe en une minute".
 Le plan doit tenir SANS SON : il se comprend image + texte seul.
-Accroche a mettre a l'ecran : "Le client appelle. Vous cherchez qui est le plus proche. A la main."
-Plan prevu : Standard, carte papier, plusieurs chauffeurs au telephone.
-Texte a l'ecran : Le dispatch a la main.
+Accroche a mettre a l'ecran : "« Le client appelle. Combien de minutes avant qu'un chauffeur soit designe, et que le prix soit fixe ? »"
+Plan prevu : Standard d'une flotte. Trois telephones, une carte murale, un dispatcheur qui cherche a la main.
+Texte a l'ecran : Combien de minutes ?
 Format 16:9, 25 fps, palette fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, neutre #94A3B8 ; typographie Inter, 2 graisses maximum par plan.
 Contrainte : aucune promesse interdite, aucun chiffre non date.
 ```
@@ -2005,13 +2005,13 @@ Contrainte : aucune promesse interdite, aucun chiffre non date.
 **Voix off (FR)**
 
 ```text
-Genere la voix off FR de la video VID-12 "VTC : reserver, dispatcher au plus proche, suivre".
+Genere la voix off FR de la video VID-12 "VTC — le chauffeur designe en une minute".
 Debit 150-165 mots/min, ton pose, jamais publicitaire criard.
 Texte a lire, dans l'ordre des timecodes :
-- 0:00-0:07 : Le client appelle. Vous cherchez qui est le plus proche. A la main.
-- 0:07-0:20 : Le pack VTC prend la reservation et dispatche au chauffeur le plus proche, calcule par le core geospatial.
-- 0:20-0:33 : La tarification s'applique selon la course, et le suivi est visible jusqu'a la fin.
-- 0:33-0:45 : Vos chauffeurs, leurs plannings et leur paie sont dans le meme outil.
+- 0:00-0:07 : Le client appelle. Combien de minutes avant qu'un chauffeur soit designe, et que le prix soit fixe ?
+- 0:07-0:20 : Trois appels pour une course. Et le chauffeur d'a cote attend toujours. Le dispatch se fait de memoire, et le prix se negocie au telephone.
+- 0:20-0:33 : Le pack VTC prend la reservation et dispatche au chauffeur le plus proche, calcule par le core geospatial. Le tarif s'applique selon la course, sans negociation.
+- 0:33-0:45 : Le suivi reste visible jusqu'a la fin de la course. Vos chauffeurs, leurs plannings et leur paie sont dans le meme outil. Le pack est offert, et s'active sur une flotte d'abord.
 Sortie : piste voix off separee + .srt et .vtt alignes sur les timecodes.
 ```
 
@@ -2021,10 +2021,10 @@ Sortie : piste voix off separee + .srt et .vtt alignes sur les timecodes.
 Genere la shot-list des plans produit de la video VID-12.
 Chaque plan est une captation de l'application REELLEMENT livree, sur des donnees de demonstration fictives. Aucune maquette inventee.
 Plans a couvrir :
-- 0:00-0:07 : Standard, carte papier, plusieurs chauffeurs au telephone.
-- 0:07-0:20 : Capture reservation, carte, attribution automatique.
-- 0:20-0:33 : Capture tarification, suivi de course.
-- 0:33-0:45 : CTA.
+- 0:00-0:07 : Standard d'une flotte. Trois telephones, une carte murale, un dispatcheur qui cherche a la main.
+- 0:07-0:20 : Trois appels sur la meme course. Un chauffeur immobile dans sa voiture, a deux rues.
+- 0:20-0:33 : Carte avec positions des chauffeurs. Une course se cree, le plus proche est designe, le tarif s'affiche.
+- 0:33-0:45 : Suivi de course jusqu'a l'arrivee. Puis planning chauffeur et paie. Une flotte activee.
 Sortie : shot-list.csv (timecode, plan, source de la capture, statut).
 ```
 
@@ -2034,61 +2034,61 @@ Sortie : shot-list.csv (timecode, plan, source de la capture, statut).
 Genere les incrustations texte de la video VID-12.
 Le film doit rester comprehensible sans son : chaque plan porte son texte.
 Textes prevus :
-- 0:00-0:07 : Le dispatch a la main.
-- 0:07-0:20 : Dispatch au plus proche
-- 0:20-0:33 : Tarification & suivi
-- 0:33-0:45 : Pack offert
+- 0:00-0:07 : Combien de minutes ?
+- 0:07-0:20 : Le chauffeur d'a cote attend.
+- 0:20-0:33 : Le plus proche. Le tarif fixe.
+- 0:33-0:45 : Une flotte d'abord.
 Typographie Inter, 2 graisses maximum par plan, palette fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, neutre #94A3B8 ; typographie Inter, 2 graisses maximum par plan.
 ```
 
 **Sous-titres (.srt / .vtt)**
 
 ```text
-Genere les sous-titres de la video VID-12 "VTC : reserver, dispatcher au plus proche, suivre".
+Genere les sous-titres de la video VID-12 "VTC — le chauffeur designe en une minute".
 Deux fichiers : .srt et .vtt, alignes a la seconde sur les timecodes.
 Version sociale : sous-titres brules. Version web : fichiers separes.
 Texte source :
-- 0:00-0:07 : Le client appelle. Vous cherchez qui est le plus proche. A la main.
-- 0:07-0:20 : Le pack VTC prend la reservation et dispatche au chauffeur le plus proche, calcule par le core geospatial.
-- 0:20-0:33 : La tarification s'applique selon la course, et le suivi est visible jusqu'a la fin.
-- 0:33-0:45 : Vos chauffeurs, leurs plannings et leur paie sont dans le meme outil.
+- 0:00-0:07 : Le client appelle. Combien de minutes avant qu'un chauffeur soit designe, et que le prix soit fixe ?
+- 0:07-0:20 : Trois appels pour une course. Et le chauffeur d'a cote attend toujours. Le dispatch se fait de memoire, et le prix se negocie au telephone.
+- 0:20-0:33 : Le pack VTC prend la reservation et dispatche au chauffeur le plus proche, calcule par le core geospatial. Le tarif s'applique selon la course, sans negociation.
+- 0:33-0:45 : Le suivi reste visible jusqu'a la fin de la course. Vos chauffeurs, leurs plannings et leur paie sont dans le meme outil. Le pack est offert, et s'active sur une flotte d'abord.
 ```
 
 **Miniature (1280x720 + 1080x1920)**
 
 ```text
-Genere la miniature de la video VID-12 "VTC : reserver, dispatcher au plus proche, suivre".
+Genere la miniature de la video VID-12 "VTC — le chauffeur designe en une minute".
 Deux formats : 1280x720 (16:9) et 1080x1920 (9:16).
-Accroche lisible en petit : "Le client appelle. Vous cherchez qui est le plus proche. A la main."
+Accroche lisible en petit : "« Le client appelle. Combien de minutes avant qu'un chauffeur soit designe, et que le prix soit fixe ? »"
 Palette fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, neutre #94A3B8 ; typographie Inter, 2 graisses maximum par plan. Aucun logo client reel, aucun chiffre non date.
 ```
 
 **Declinaisons sociales (9:16, 1:1)**
 
 ```text
-Decline la video VID-12 "VTC : reserver, dispatcher au plus proche, suivre" en formats sociaux.
+Decline la video VID-12 "VTC — le chauffeur designe en une minute" en formats sociaux.
 Depuis le master 16:9, produis 1080x1920 (9:16) et 1080x1080 (1:1).
 Recadrage qui garde le texte a l'ecran lisible et le CTA visible.
-CTA : Activer le pack VTC.
+CTA : Demander le pilote sur une flotte — leopardo-rh.com/pilote
 Sortie : leopardo_vid12_{lang}_9x16_v1.mp4 et _1x1_v1.mp4.
 ```
 
-### VID-24 — Farm OS : la parcelle, le troupeau, la recolte, la tracabilite
+### VID-24 — Farm OS — ce que la parcelle a rapporte
 
 - **Format :** 16:9 · **Duree :** 60 s · **Audience :** Agriculteurs, eleveurs, exploitations et cooperatives agricoles
 - **Statut de production :** Redige
 - **Objectif :** Montrer le pack Farm OS (BC-37) : parcelles et cultures, calendrier des travaux, intrants et stock, materiel, cheptel, recoltes et tracabilite, achats et ventes, couts et rentabilite.
-- **Hook :** « Vous savez ce que vous avez seme. Savez-vous ce que la parcelle a rapporte ? »
+- **Hook :** « « Vous savez ce que vous avez seme. Savez-vous ce que chaque parcelle a rapporte ? » »
 
 | Temps | Voix off | Plan | Texte a l'ecran |
 |---|---|---|---|
-| 0:00-0:08 | Vous savez ce que vous avez seme. Vous savez rarement ce que chaque parcelle a reellement rapporte. | Plan large d'une parcelle a l'aube, puis main qui tient un carnet de travaux. | Semer, c'est facile. Compter, non. |
-| 0:08-0:22 | Farm OS tient le parcellaire : chaque parcelle, sa culture, sa superficie declaree, son cycle cultural. | Capture carte des parcelles, puis fiche parcelle avec cycle cultural. | Parcelles & cycles culturaux |
-| 0:22-0:36 | Le calendrier des travaux se remplit depuis le champ, meme sans reseau. Chaque saisie porte un identifiant unique : rien n'est compte deux fois. | Telephone en mode hors-ligne, saisie d'une intervention, badge de synchronisation qui passe au vert. | Travaux saisis au champ, hors-ligne |
-| 0:36-0:50 | Intrants et stock, materiel, cheptel, recoltes et tracabilite : une recolte cree un seul lot de stock, et chaque sortie est un mouvement type. | Capture stock d'intrants, puis fiche cheptel, puis lot de recolte cree. | Stock, cheptel, recoltes |
-| 0:50-1:00 | Achats, ventes, couts et rentabilite se calculent sur les memes donnees. Le pack Farm OS est offert : vous payez la plateforme, pas le secteur. | Capture couts et rentabilite par parcelle, puis CTA et logo. | Couts & rentabilite - pack offert |
+| 0:00-0:08 | Vous savez ce que vous avez seme. Savez-vous ce que chaque parcelle a rapporte ? | Champ au petit matin. Un exploitant marche entre deux parcelles, un carnet a la main. | Ce que la parcelle a rapporte ? |
+| 0:08-0:22 | Farm OS tient le parcellaire : chaque parcelle, sa culture, sa superficie declaree, son cycle cultural. Ce n'est pas un plan, c'est la reference de tous les calculs qui suivent. | Carte parcellaire avec cultures et cycles. Une parcelle selectionnee affiche son historique. | Le parcellaire, reference de tout. |
+| 0:22-0:36 | Le calendrier des travaux se remplit depuis le champ, meme sans reseau. Chaque saisie porte un identifiant unique : rien n'est compte deux fois. | Saisie sur telephone au champ, hors reseau. Retour de connexion, synchronisation sans doublon. | Sans reseau. Sans doublon. |
+| 0:36-0:50 | Intrants et stock, materiel, cheptel, recoltes et tracabilite : une recolte cree un seul lot de stock, et chaque sortie est un mouvement type. | Stock d'intrants, materiel, cheptel. Une recolte qui cree un lot unique, puis un mouvement de sortie. | Une recolte, un lot. |
+| 0:50-1:00 | Achats, ventes, couts et rentabilite se calculent sur les memes donnees. Le pack Farm OS est offert : vous payez la plateforme, pas le secteur. | Couts par parcelle, puis rentabilite. Retour au champ, plan large. | La rentabilite, par parcelle. |
 
-**CTA :** Activer le pack Farm OS depuis le site produit, sans frais de pack.
+**CTA :** Demander le pilote sur une exploitation — leopardo-rh.com/pilote
 
 **Son :** Cordes basses et percussions organiques, 95 BPM, respiration lente.
 
@@ -2101,7 +2101,7 @@ A coller tel quel dans un agent de production video. Le script est deja ecrit : 
 ```text
 ROLE : tu es realisateur-monteur video IA pour Leopardo, la suite metier des entreprises de terrain. Tu produis la video VID-24 a partir du script ci-dessous, sans rien inventer.
 
-LIVRABLE : VID-24 - "Farm OS : la parcelle, le troupeau, la recolte, la tracabilite"
+LIVRABLE : VID-24 - "Farm OS — ce que la parcelle a rapporte"
 - Format 16:9, duree cible 60 s, 25 fps, master 3840x2160 ; declinaisons 1920x1080, 1080x1920 (9:16), 1080x1080 (1:1)
 - Voix off FR, debit 150-165 mots/min, ton pose, jamais publicitaire criard
 - Sous-titres .srt + .vtt (brules en version sociale, fichiers separes en version web)
@@ -2110,18 +2110,18 @@ LIVRABLE : VID-24 - "Farm OS : la parcelle, le troupeau, la recolte, la tracabil
 
 PUBLIC : Agriculteurs, eleveurs, exploitations et cooperatives agricoles
 OBJECTIF : Montrer le pack Farm OS (BC-37) : parcelles et cultures, calendrier des travaux, intrants et stock, materiel, cheptel, recoltes et tracabilite, achats et ventes, couts et rentabilite.
-ACCROCHE (0-3 s, doit tenir sans son) : "Vous savez ce que vous avez seme. Savez-vous ce que la parcelle a rapporte ?"
+ACCROCHE (0-3 s, doit tenir sans son) : "« Vous savez ce que vous avez seme. Savez-vous ce que chaque parcelle a rapporte ? »"
 
 DECOUPAGE A PRODUIRE (respecte les timecodes a la seconde) :
 | Temps | Voix off | Plan | Texte a l'ecran |
 |---|---|---|---|
-| 0:00-0:08 | Vous savez ce que vous avez seme. Vous savez rarement ce que chaque parcelle a reellement rapporte. | Plan large d'une parcelle a l'aube, puis main qui tient un carnet de travaux. | Semer, c'est facile. Compter, non. |
-| 0:08-0:22 | Farm OS tient le parcellaire : chaque parcelle, sa culture, sa superficie declaree, son cycle cultural. | Capture carte des parcelles, puis fiche parcelle avec cycle cultural. | Parcelles & cycles culturaux |
-| 0:22-0:36 | Le calendrier des travaux se remplit depuis le champ, meme sans reseau. Chaque saisie porte un identifiant unique : rien n'est compte deux fois. | Telephone en mode hors-ligne, saisie d'une intervention, badge de synchronisation qui passe au vert. | Travaux saisis au champ, hors-ligne |
-| 0:36-0:50 | Intrants et stock, materiel, cheptel, recoltes et tracabilite : une recolte cree un seul lot de stock, et chaque sortie est un mouvement type. | Capture stock d'intrants, puis fiche cheptel, puis lot de recolte cree. | Stock, cheptel, recoltes |
-| 0:50-1:00 | Achats, ventes, couts et rentabilite se calculent sur les memes donnees. Le pack Farm OS est offert : vous payez la plateforme, pas le secteur. | Capture couts et rentabilite par parcelle, puis CTA et logo. | Couts & rentabilite - pack offert |
+| 0:00-0:08 | Vous savez ce que vous avez seme. Savez-vous ce que chaque parcelle a rapporte ? | Champ au petit matin. Un exploitant marche entre deux parcelles, un carnet a la main. | Ce que la parcelle a rapporte ? |
+| 0:08-0:22 | Farm OS tient le parcellaire : chaque parcelle, sa culture, sa superficie declaree, son cycle cultural. Ce n'est pas un plan, c'est la reference de tous les calculs qui suivent. | Carte parcellaire avec cultures et cycles. Une parcelle selectionnee affiche son historique. | Le parcellaire, reference de tout. |
+| 0:22-0:36 | Le calendrier des travaux se remplit depuis le champ, meme sans reseau. Chaque saisie porte un identifiant unique : rien n'est compte deux fois. | Saisie sur telephone au champ, hors reseau. Retour de connexion, synchronisation sans doublon. | Sans reseau. Sans doublon. |
+| 0:36-0:50 | Intrants et stock, materiel, cheptel, recoltes et tracabilite : une recolte cree un seul lot de stock, et chaque sortie est un mouvement type. | Stock d'intrants, materiel, cheptel. Une recolte qui cree un lot unique, puis un mouvement de sortie. | Une recolte, un lot. |
+| 0:50-1:00 | Achats, ventes, couts et rentabilite se calculent sur les memes donnees. Le pack Farm OS est offert : vous payez la plateforme, pas le secteur. | Couts par parcelle, puis rentabilite. Retour au champ, plan large. | La rentabilite, par parcelle. |
 
-CTA FINAL : Activer le pack Farm OS depuis le site produit, sans frais de pack.
+CTA FINAL : Demander le pilote sur une exploitation — leopardo-rh.com/pilote
 
 CONTRAINTES NON NEGOCIABLES :
 1. Categorie = "suite metier des entreprises de terrain". Jamais "logiciel RH", "SaaS RH", "HR software", ni "Business OS".
@@ -2153,11 +2153,11 @@ Un prompt autonome par tache de production. Collez celui dont vous avez besoin.
 **Accroche (0-3 s)**
 
 ```text
-Genere le plan d'accroche de la video VID-24 "Farm OS : la parcelle, le troupeau, la recolte, la tracabilite".
+Genere le plan d'accroche de la video VID-24 "Farm OS — ce que la parcelle a rapporte".
 Le plan doit tenir SANS SON : il se comprend image + texte seul.
-Accroche a mettre a l'ecran : "Vous savez ce que vous avez seme. Savez-vous ce que la parcelle a rapporte ?"
-Plan prevu : Plan large d'une parcelle a l'aube, puis main qui tient un carnet de travaux.
-Texte a l'ecran : Semer, c'est facile. Compter, non.
+Accroche a mettre a l'ecran : "« Vous savez ce que vous avez seme. Savez-vous ce que chaque parcelle a rapporte ? »"
+Plan prevu : Champ au petit matin. Un exploitant marche entre deux parcelles, un carnet a la main.
+Texte a l'ecran : Ce que la parcelle a rapporte ?
 Format 16:9, 25 fps, palette fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, neutre #94A3B8 ; typographie Inter, 2 graisses maximum par plan.
 Contrainte : aucune promesse interdite, aucun chiffre non date.
 ```
@@ -2165,11 +2165,11 @@ Contrainte : aucune promesse interdite, aucun chiffre non date.
 **Voix off (FR)**
 
 ```text
-Genere la voix off FR de la video VID-24 "Farm OS : la parcelle, le troupeau, la recolte, la tracabilite".
+Genere la voix off FR de la video VID-24 "Farm OS — ce que la parcelle a rapporte".
 Debit 150-165 mots/min, ton pose, jamais publicitaire criard.
 Texte a lire, dans l'ordre des timecodes :
-- 0:00-0:08 : Vous savez ce que vous avez seme. Vous savez rarement ce que chaque parcelle a reellement rapporte.
-- 0:08-0:22 : Farm OS tient le parcellaire : chaque parcelle, sa culture, sa superficie declaree, son cycle cultural.
+- 0:00-0:08 : Vous savez ce que vous avez seme. Savez-vous ce que chaque parcelle a rapporte ?
+- 0:08-0:22 : Farm OS tient le parcellaire : chaque parcelle, sa culture, sa superficie declaree, son cycle cultural. Ce n'est pas un plan, c'est la reference de tous les calculs qui suivent.
 - 0:22-0:36 : Le calendrier des travaux se remplit depuis le champ, meme sans reseau. Chaque saisie porte un identifiant unique : rien n'est compte deux fois.
 - 0:36-0:50 : Intrants et stock, materiel, cheptel, recoltes et tracabilite : une recolte cree un seul lot de stock, et chaque sortie est un mouvement type.
 - 0:50-1:00 : Achats, ventes, couts et rentabilite se calculent sur les memes donnees. Le pack Farm OS est offert : vous payez la plateforme, pas le secteur.
@@ -2182,11 +2182,11 @@ Sortie : piste voix off separee + .srt et .vtt alignes sur les timecodes.
 Genere la shot-list des plans produit de la video VID-24.
 Chaque plan est une captation de l'application REELLEMENT livree, sur des donnees de demonstration fictives. Aucune maquette inventee.
 Plans a couvrir :
-- 0:00-0:08 : Plan large d'une parcelle a l'aube, puis main qui tient un carnet de travaux.
-- 0:08-0:22 : Capture carte des parcelles, puis fiche parcelle avec cycle cultural.
-- 0:22-0:36 : Telephone en mode hors-ligne, saisie d'une intervention, badge de synchronisation qui passe au vert.
-- 0:36-0:50 : Capture stock d'intrants, puis fiche cheptel, puis lot de recolte cree.
-- 0:50-1:00 : Capture couts et rentabilite par parcelle, puis CTA et logo.
+- 0:00-0:08 : Champ au petit matin. Un exploitant marche entre deux parcelles, un carnet a la main.
+- 0:08-0:22 : Carte parcellaire avec cultures et cycles. Une parcelle selectionnee affiche son historique.
+- 0:22-0:36 : Saisie sur telephone au champ, hors reseau. Retour de connexion, synchronisation sans doublon.
+- 0:36-0:50 : Stock d'intrants, materiel, cheptel. Une recolte qui cree un lot unique, puis un mouvement de sortie.
+- 0:50-1:00 : Couts par parcelle, puis rentabilite. Retour au champ, plan large.
 Sortie : shot-list.csv (timecode, plan, source de la capture, statut).
 ```
 
@@ -2196,23 +2196,23 @@ Sortie : shot-list.csv (timecode, plan, source de la capture, statut).
 Genere les incrustations texte de la video VID-24.
 Le film doit rester comprehensible sans son : chaque plan porte son texte.
 Textes prevus :
-- 0:00-0:08 : Semer, c'est facile. Compter, non.
-- 0:08-0:22 : Parcelles & cycles culturaux
-- 0:22-0:36 : Travaux saisis au champ, hors-ligne
-- 0:36-0:50 : Stock, cheptel, recoltes
-- 0:50-1:00 : Couts & rentabilite - pack offert
+- 0:00-0:08 : Ce que la parcelle a rapporte ?
+- 0:08-0:22 : Le parcellaire, reference de tout.
+- 0:22-0:36 : Sans reseau. Sans doublon.
+- 0:36-0:50 : Une recolte, un lot.
+- 0:50-1:00 : La rentabilite, par parcelle.
 Typographie Inter, 2 graisses maximum par plan, palette fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, neutre #94A3B8 ; typographie Inter, 2 graisses maximum par plan.
 ```
 
 **Sous-titres (.srt / .vtt)**
 
 ```text
-Genere les sous-titres de la video VID-24 "Farm OS : la parcelle, le troupeau, la recolte, la tracabilite".
+Genere les sous-titres de la video VID-24 "Farm OS — ce que la parcelle a rapporte".
 Deux fichiers : .srt et .vtt, alignes a la seconde sur les timecodes.
 Version sociale : sous-titres brules. Version web : fichiers separes.
 Texte source :
-- 0:00-0:08 : Vous savez ce que vous avez seme. Vous savez rarement ce que chaque parcelle a reellement rapporte.
-- 0:08-0:22 : Farm OS tient le parcellaire : chaque parcelle, sa culture, sa superficie declaree, son cycle cultural.
+- 0:00-0:08 : Vous savez ce que vous avez seme. Savez-vous ce que chaque parcelle a rapporte ?
+- 0:08-0:22 : Farm OS tient le parcellaire : chaque parcelle, sa culture, sa superficie declaree, son cycle cultural. Ce n'est pas un plan, c'est la reference de tous les calculs qui suivent.
 - 0:22-0:36 : Le calendrier des travaux se remplit depuis le champ, meme sans reseau. Chaque saisie porte un identifiant unique : rien n'est compte deux fois.
 - 0:36-0:50 : Intrants et stock, materiel, cheptel, recoltes et tracabilite : une recolte cree un seul lot de stock, et chaque sortie est un mouvement type.
 - 0:50-1:00 : Achats, ventes, couts et rentabilite se calculent sur les memes donnees. Le pack Farm OS est offert : vous payez la plateforme, pas le secteur.
@@ -2221,38 +2221,38 @@ Texte source :
 **Miniature (1280x720 + 1080x1920)**
 
 ```text
-Genere la miniature de la video VID-24 "Farm OS : la parcelle, le troupeau, la recolte, la tracabilite".
+Genere la miniature de la video VID-24 "Farm OS — ce que la parcelle a rapporte".
 Deux formats : 1280x720 (16:9) et 1080x1920 (9:16).
-Accroche lisible en petit : "Vous savez ce que vous avez seme. Savez-vous ce que la parcelle a rapporte ?"
+Accroche lisible en petit : "« Vous savez ce que vous avez seme. Savez-vous ce que chaque parcelle a rapporte ? »"
 Palette fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, neutre #94A3B8 ; typographie Inter, 2 graisses maximum par plan. Aucun logo client reel, aucun chiffre non date.
 ```
 
 **Declinaisons sociales (9:16, 1:1)**
 
 ```text
-Decline la video VID-24 "Farm OS : la parcelle, le troupeau, la recolte, la tracabilite" en formats sociaux.
+Decline la video VID-24 "Farm OS — ce que la parcelle a rapporte" en formats sociaux.
 Depuis le master 16:9, produis 1080x1920 (9:16) et 1080x1080 (1:1).
 Recadrage qui garde le texte a l'ecran lisible et le CTA visible.
-CTA : Activer le pack Farm OS depuis le site produit, sans frais de pack.
+CTA : Demander le pilote sur une exploitation — leopardo-rh.com/pilote
 Sortie : leopardo_vid24_{lang}_9x16_v1.mp4 et _1x1_v1.mp4.
 ```
 
-### VID-25 — International Trade OS : du RFQ au cout rendu
+### VID-25 — Trade OS — le cout rendu, pas le prix du devis
 
 - **Format :** 16:9 · **Duree :** 60 s · **Audience :** Importateurs, exportateurs, grossistes B2B, transitaires
 - **Statut de production :** Redige
 - **Objectif :** Montrer le pack International Trade OS (BC-36) : sourcing et contreparties, RFQ multi-fournisseurs, offres, commandes, transport, cout rendu et aide documentaire.
-- **Hook :** « Votre marge ne se perd pas a la vente. Elle se perd entre le devis et le conteneur. »
+- **Hook :** « « Le devis est signe. Connaissez-vous votre cout rendu, ou seulement votre prix de vente ? » »
 
 | Temps | Voix off | Plan | Texte a l'ecran |
 |---|---|---|---|
-| 0:00-0:08 | Votre marge ne se perd pas au moment de la vente. Elle se perd entre le devis et le conteneur. | Bureau d'importateur : devis imprime, ecran de suivi de conteneur, facture. | Le devis dit oui. Le conteneur dit non. |
-| 0:08-0:22 | Trade OS tient vos contreparties et votre catalogue produits, cote achat comme cote vente. Une meme entreprise peut importer et exporter : aucun enfermement dans un role. | Capture contreparties, puis catalogue produits avec directions achat et vente. | Achat et vente, sans role fige |
-| 0:22-0:36 | Vous lancez une demande de prix a plusieurs fournisseurs, vous comparez les offres, puis vous transformez la meilleure en commande. | Capture RFQ multi-fournisseurs, tableau comparatif des offres, bouton de conversion en commande. | RFQ multi-fournisseurs |
-| 0:36-0:50 | Transport, documents et couts se rattachent a la commande. Le cout rendu se calcule sur des donnees reelles, pas sur une estimation de couloir. | Capture transport et documents, puis ecran cout rendu. | Cout rendu, pas estimation |
-| 0:50-1:00 | L'aide documentaire prepare vos pieces. Elle ne remplace ni le transitaire ni la douane : elle vous fait arriver prepare. | Capture checklist documentaire, puis CTA et logo. | Prepare, pas dedouane |
+| 0:00-0:08 | Le devis est signe. Connaissez-vous votre cout rendu, ou seulement votre prix de vente ? | Devis signe sur un bureau. Un conteneur en arriere-plan, flou. | Cout rendu, ou prix de vente ? |
+| 0:08-0:22 | Votre marge ne se perd pas au moment de la vente. Elle se perd entre le devis et le conteneur : transport, documents, frais, et une estimation de couloir qui n'a jamais ete verifiee. | Devis, facture de transport, documents douaniers empiles. Un chiffre entoure au crayon. | Entre le devis et le conteneur. |
+| 0:22-0:36 | Trade OS tient vos contreparties et votre catalogue, cote achat comme cote vente. Une meme entreprise peut importer et exporter : aucun enfermement dans un role. | Fiches contreparties, catalogue double achat/vente. Une meme entreprise sur les deux cotes. | Achat et vente, sans role impose. |
+| 0:36-0:50 | Vous lancez une demande de prix a plusieurs fournisseurs, vous comparez les offres, puis vous transformez la meilleure en commande. Transport, documents et couts se rattachent a cette commande. | RFQ envoyee a trois fournisseurs, comparatif cote a cote, transformation en commande. | Comparer, puis commander. |
+| 0:50-1:00 | Le cout rendu se calcule sur des donnees reelles. L'aide documentaire prepare vos pieces : elle ne remplace ni le transitaire ni la douane, elle vous fait arriver prepare. | Cout rendu calcule ligne par ligne. Puis un dossier de pieces pret a transmettre. | Prepare, pas remplace. |
 
-**CTA :** Activer le pack International Trade OS depuis le site produit, sans frais de pack.
+**CTA :** Demander le pilote sur un flux — leopardo-rh.com/pilote
 
 **Son :** Percussions seches et nappe synthetique, 105 BPM, tension commerciale.
 
@@ -2265,7 +2265,7 @@ A coller tel quel dans un agent de production video. Le script est deja ecrit : 
 ```text
 ROLE : tu es realisateur-monteur video IA pour Leopardo, la suite metier des entreprises de terrain. Tu produis la video VID-25 a partir du script ci-dessous, sans rien inventer.
 
-LIVRABLE : VID-25 - "International Trade OS : du RFQ au cout rendu"
+LIVRABLE : VID-25 - "Trade OS — le cout rendu, pas le prix du devis"
 - Format 16:9, duree cible 60 s, 25 fps, master 3840x2160 ; declinaisons 1920x1080, 1080x1920 (9:16), 1080x1080 (1:1)
 - Voix off FR, debit 150-165 mots/min, ton pose, jamais publicitaire criard
 - Sous-titres .srt + .vtt (brules en version sociale, fichiers separes en version web)
@@ -2274,18 +2274,18 @@ LIVRABLE : VID-25 - "International Trade OS : du RFQ au cout rendu"
 
 PUBLIC : Importateurs, exportateurs, grossistes B2B, transitaires
 OBJECTIF : Montrer le pack International Trade OS (BC-36) : sourcing et contreparties, RFQ multi-fournisseurs, offres, commandes, transport, cout rendu et aide documentaire.
-ACCROCHE (0-3 s, doit tenir sans son) : "Votre marge ne se perd pas a la vente. Elle se perd entre le devis et le conteneur."
+ACCROCHE (0-3 s, doit tenir sans son) : "« Le devis est signe. Connaissez-vous votre cout rendu, ou seulement votre prix de vente ? »"
 
 DECOUPAGE A PRODUIRE (respecte les timecodes a la seconde) :
 | Temps | Voix off | Plan | Texte a l'ecran |
 |---|---|---|---|
-| 0:00-0:08 | Votre marge ne se perd pas au moment de la vente. Elle se perd entre le devis et le conteneur. | Bureau d'importateur : devis imprime, ecran de suivi de conteneur, facture. | Le devis dit oui. Le conteneur dit non. |
-| 0:08-0:22 | Trade OS tient vos contreparties et votre catalogue produits, cote achat comme cote vente. Une meme entreprise peut importer et exporter : aucun enfermement dans un role. | Capture contreparties, puis catalogue produits avec directions achat et vente. | Achat et vente, sans role fige |
-| 0:22-0:36 | Vous lancez une demande de prix a plusieurs fournisseurs, vous comparez les offres, puis vous transformez la meilleure en commande. | Capture RFQ multi-fournisseurs, tableau comparatif des offres, bouton de conversion en commande. | RFQ multi-fournisseurs |
-| 0:36-0:50 | Transport, documents et couts se rattachent a la commande. Le cout rendu se calcule sur des donnees reelles, pas sur une estimation de couloir. | Capture transport et documents, puis ecran cout rendu. | Cout rendu, pas estimation |
-| 0:50-1:00 | L'aide documentaire prepare vos pieces. Elle ne remplace ni le transitaire ni la douane : elle vous fait arriver prepare. | Capture checklist documentaire, puis CTA et logo. | Prepare, pas dedouane |
+| 0:00-0:08 | Le devis est signe. Connaissez-vous votre cout rendu, ou seulement votre prix de vente ? | Devis signe sur un bureau. Un conteneur en arriere-plan, flou. | Cout rendu, ou prix de vente ? |
+| 0:08-0:22 | Votre marge ne se perd pas au moment de la vente. Elle se perd entre le devis et le conteneur : transport, documents, frais, et une estimation de couloir qui n'a jamais ete verifiee. | Devis, facture de transport, documents douaniers empiles. Un chiffre entoure au crayon. | Entre le devis et le conteneur. |
+| 0:22-0:36 | Trade OS tient vos contreparties et votre catalogue, cote achat comme cote vente. Une meme entreprise peut importer et exporter : aucun enfermement dans un role. | Fiches contreparties, catalogue double achat/vente. Une meme entreprise sur les deux cotes. | Achat et vente, sans role impose. |
+| 0:36-0:50 | Vous lancez une demande de prix a plusieurs fournisseurs, vous comparez les offres, puis vous transformez la meilleure en commande. Transport, documents et couts se rattachent a cette commande. | RFQ envoyee a trois fournisseurs, comparatif cote a cote, transformation en commande. | Comparer, puis commander. |
+| 0:50-1:00 | Le cout rendu se calcule sur des donnees reelles. L'aide documentaire prepare vos pieces : elle ne remplace ni le transitaire ni la douane, elle vous fait arriver prepare. | Cout rendu calcule ligne par ligne. Puis un dossier de pieces pret a transmettre. | Prepare, pas remplace. |
 
-CTA FINAL : Activer le pack International Trade OS depuis le site produit, sans frais de pack.
+CTA FINAL : Demander le pilote sur un flux — leopardo-rh.com/pilote
 
 CONTRAINTES NON NEGOCIABLES :
 1. Categorie = "suite metier des entreprises de terrain". Jamais "logiciel RH", "SaaS RH", "HR software", ni "Business OS".
@@ -2317,11 +2317,11 @@ Un prompt autonome par tache de production. Collez celui dont vous avez besoin.
 **Accroche (0-3 s)**
 
 ```text
-Genere le plan d'accroche de la video VID-25 "International Trade OS : du RFQ au cout rendu".
+Genere le plan d'accroche de la video VID-25 "Trade OS — le cout rendu, pas le prix du devis".
 Le plan doit tenir SANS SON : il se comprend image + texte seul.
-Accroche a mettre a l'ecran : "Votre marge ne se perd pas a la vente. Elle se perd entre le devis et le conteneur."
-Plan prevu : Bureau d'importateur : devis imprime, ecran de suivi de conteneur, facture.
-Texte a l'ecran : Le devis dit oui. Le conteneur dit non.
+Accroche a mettre a l'ecran : "« Le devis est signe. Connaissez-vous votre cout rendu, ou seulement votre prix de vente ? »"
+Plan prevu : Devis signe sur un bureau. Un conteneur en arriere-plan, flou.
+Texte a l'ecran : Cout rendu, ou prix de vente ?
 Format 16:9, 25 fps, palette fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, neutre #94A3B8 ; typographie Inter, 2 graisses maximum par plan.
 Contrainte : aucune promesse interdite, aucun chiffre non date.
 ```
@@ -2329,14 +2329,14 @@ Contrainte : aucune promesse interdite, aucun chiffre non date.
 **Voix off (FR)**
 
 ```text
-Genere la voix off FR de la video VID-25 "International Trade OS : du RFQ au cout rendu".
+Genere la voix off FR de la video VID-25 "Trade OS — le cout rendu, pas le prix du devis".
 Debit 150-165 mots/min, ton pose, jamais publicitaire criard.
 Texte a lire, dans l'ordre des timecodes :
-- 0:00-0:08 : Votre marge ne se perd pas au moment de la vente. Elle se perd entre le devis et le conteneur.
-- 0:08-0:22 : Trade OS tient vos contreparties et votre catalogue produits, cote achat comme cote vente. Une meme entreprise peut importer et exporter : aucun enfermement dans un role.
-- 0:22-0:36 : Vous lancez une demande de prix a plusieurs fournisseurs, vous comparez les offres, puis vous transformez la meilleure en commande.
-- 0:36-0:50 : Transport, documents et couts se rattachent a la commande. Le cout rendu se calcule sur des donnees reelles, pas sur une estimation de couloir.
-- 0:50-1:00 : L'aide documentaire prepare vos pieces. Elle ne remplace ni le transitaire ni la douane : elle vous fait arriver prepare.
+- 0:00-0:08 : Le devis est signe. Connaissez-vous votre cout rendu, ou seulement votre prix de vente ?
+- 0:08-0:22 : Votre marge ne se perd pas au moment de la vente. Elle se perd entre le devis et le conteneur : transport, documents, frais, et une estimation de couloir qui n'a jamais ete verifiee.
+- 0:22-0:36 : Trade OS tient vos contreparties et votre catalogue, cote achat comme cote vente. Une meme entreprise peut importer et exporter : aucun enfermement dans un role.
+- 0:36-0:50 : Vous lancez une demande de prix a plusieurs fournisseurs, vous comparez les offres, puis vous transformez la meilleure en commande. Transport, documents et couts se rattachent a cette commande.
+- 0:50-1:00 : Le cout rendu se calcule sur des donnees reelles. L'aide documentaire prepare vos pieces : elle ne remplace ni le transitaire ni la douane, elle vous fait arriver prepare.
 Sortie : piste voix off separee + .srt et .vtt alignes sur les timecodes.
 ```
 
@@ -2346,11 +2346,11 @@ Sortie : piste voix off separee + .srt et .vtt alignes sur les timecodes.
 Genere la shot-list des plans produit de la video VID-25.
 Chaque plan est une captation de l'application REELLEMENT livree, sur des donnees de demonstration fictives. Aucune maquette inventee.
 Plans a couvrir :
-- 0:00-0:08 : Bureau d'importateur : devis imprime, ecran de suivi de conteneur, facture.
-- 0:08-0:22 : Capture contreparties, puis catalogue produits avec directions achat et vente.
-- 0:22-0:36 : Capture RFQ multi-fournisseurs, tableau comparatif des offres, bouton de conversion en commande.
-- 0:36-0:50 : Capture transport et documents, puis ecran cout rendu.
-- 0:50-1:00 : Capture checklist documentaire, puis CTA et logo.
+- 0:00-0:08 : Devis signe sur un bureau. Un conteneur en arriere-plan, flou.
+- 0:08-0:22 : Devis, facture de transport, documents douaniers empiles. Un chiffre entoure au crayon.
+- 0:22-0:36 : Fiches contreparties, catalogue double achat/vente. Une meme entreprise sur les deux cotes.
+- 0:36-0:50 : RFQ envoyee a trois fournisseurs, comparatif cote a cote, transformation en commande.
+- 0:50-1:00 : Cout rendu calcule ligne par ligne. Puis un dossier de pieces pret a transmettre.
 Sortie : shot-list.csv (timecode, plan, source de la capture, statut).
 ```
 
@@ -2360,63 +2360,63 @@ Sortie : shot-list.csv (timecode, plan, source de la capture, statut).
 Genere les incrustations texte de la video VID-25.
 Le film doit rester comprehensible sans son : chaque plan porte son texte.
 Textes prevus :
-- 0:00-0:08 : Le devis dit oui. Le conteneur dit non.
-- 0:08-0:22 : Achat et vente, sans role fige
-- 0:22-0:36 : RFQ multi-fournisseurs
-- 0:36-0:50 : Cout rendu, pas estimation
-- 0:50-1:00 : Prepare, pas dedouane
+- 0:00-0:08 : Cout rendu, ou prix de vente ?
+- 0:08-0:22 : Entre le devis et le conteneur.
+- 0:22-0:36 : Achat et vente, sans role impose.
+- 0:36-0:50 : Comparer, puis commander.
+- 0:50-1:00 : Prepare, pas remplace.
 Typographie Inter, 2 graisses maximum par plan, palette fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, neutre #94A3B8 ; typographie Inter, 2 graisses maximum par plan.
 ```
 
 **Sous-titres (.srt / .vtt)**
 
 ```text
-Genere les sous-titres de la video VID-25 "International Trade OS : du RFQ au cout rendu".
+Genere les sous-titres de la video VID-25 "Trade OS — le cout rendu, pas le prix du devis".
 Deux fichiers : .srt et .vtt, alignes a la seconde sur les timecodes.
 Version sociale : sous-titres brules. Version web : fichiers separes.
 Texte source :
-- 0:00-0:08 : Votre marge ne se perd pas au moment de la vente. Elle se perd entre le devis et le conteneur.
-- 0:08-0:22 : Trade OS tient vos contreparties et votre catalogue produits, cote achat comme cote vente. Une meme entreprise peut importer et exporter : aucun enfermement dans un role.
-- 0:22-0:36 : Vous lancez une demande de prix a plusieurs fournisseurs, vous comparez les offres, puis vous transformez la meilleure en commande.
-- 0:36-0:50 : Transport, documents et couts se rattachent a la commande. Le cout rendu se calcule sur des donnees reelles, pas sur une estimation de couloir.
-- 0:50-1:00 : L'aide documentaire prepare vos pieces. Elle ne remplace ni le transitaire ni la douane : elle vous fait arriver prepare.
+- 0:00-0:08 : Le devis est signe. Connaissez-vous votre cout rendu, ou seulement votre prix de vente ?
+- 0:08-0:22 : Votre marge ne se perd pas au moment de la vente. Elle se perd entre le devis et le conteneur : transport, documents, frais, et une estimation de couloir qui n'a jamais ete verifiee.
+- 0:22-0:36 : Trade OS tient vos contreparties et votre catalogue, cote achat comme cote vente. Une meme entreprise peut importer et exporter : aucun enfermement dans un role.
+- 0:36-0:50 : Vous lancez une demande de prix a plusieurs fournisseurs, vous comparez les offres, puis vous transformez la meilleure en commande. Transport, documents et couts se rattachent a cette commande.
+- 0:50-1:00 : Le cout rendu se calcule sur des donnees reelles. L'aide documentaire prepare vos pieces : elle ne remplace ni le transitaire ni la douane, elle vous fait arriver prepare.
 ```
 
 **Miniature (1280x720 + 1080x1920)**
 
 ```text
-Genere la miniature de la video VID-25 "International Trade OS : du RFQ au cout rendu".
+Genere la miniature de la video VID-25 "Trade OS — le cout rendu, pas le prix du devis".
 Deux formats : 1280x720 (16:9) et 1080x1920 (9:16).
-Accroche lisible en petit : "Votre marge ne se perd pas a la vente. Elle se perd entre le devis et le conteneur."
+Accroche lisible en petit : "« Le devis est signe. Connaissez-vous votre cout rendu, ou seulement votre prix de vente ? »"
 Palette fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, neutre #94A3B8 ; typographie Inter, 2 graisses maximum par plan. Aucun logo client reel, aucun chiffre non date.
 ```
 
 **Declinaisons sociales (9:16, 1:1)**
 
 ```text
-Decline la video VID-25 "International Trade OS : du RFQ au cout rendu" en formats sociaux.
+Decline la video VID-25 "Trade OS — le cout rendu, pas le prix du devis" en formats sociaux.
 Depuis le master 16:9, produis 1080x1920 (9:16) et 1080x1080 (1:1).
 Recadrage qui garde le texte a l'ecran lisible et le CTA visible.
-CTA : Activer le pack International Trade OS depuis le site produit, sans frais de pack.
+CTA : Demander le pilote sur un flux — leopardo-rh.com/pilote
 Sortie : leopardo_vid25_{lang}_9x16_v1.mp4 et _1x1_v1.mp4.
 ```
 
-### VID-33 — Livraison : la tournee, la preuve, le suivi
+### VID-33 — Livraison — la preuve, pas la promesse
 
 - **Format :** 16:9 · **Duree :** 60 s · **Audience :** Transporteurs, agences de livraison, e-commercants, restaurants qui livrent
 - **Statut de production :** Redige
 - **Objectif :** Montrer le module Delivery (BC-26) : tournees et arrets, preuve de livraison (POD), suivi destinataire, encaissements a la livraison (COD) reconcilies avec la comptabilite.
-- **Hook :** « Un colis livre sans preuve, c'est une contestation qui commence. »
+- **Hook :** « « Le colis est livre. Pouvez-vous le prouver, ou seulement l'affirmer ? » »
 
 | Temps | Voix off | Plan | Texte a l'ecran |
 |---|---|---|---|
-| 0:00-0:08 | Un colis livre sans preuve, c'est une contestation qui commence. | Livreur devant une porte close, un carton a la main, personne pour signer. | Livre, ou pas livre ? |
-| 0:08-0:22 | Le module Livraison organise la tournee : enlevements, arrets, ordre de passage, et le statut de chaque arret. | Capture tournee : liste des arrets, statut par arret (en route, arrive, livre, echoue, saute). | Tournee & arrets |
-| 0:22-0:36 | A chaque arret, une preuve de livraison : photo, signature, horodatage. Le colis a une trace, pas une promesse. | Capture preuve de livraison : photo, signature du destinataire, horodatage. | Preuve de livraison (POD) |
-| 0:36-0:50 | Le destinataire suit sa livraison par un lien de suivi partage, et peut se desinscrire des notifications. | Capture lien de suivi cote destinataire, puis reglage d'opt-out des notifications. | Suivi destinataire & opt-out |
-| 0:50-1:00 | Les encaissements a la livraison se reconcilient avec la comptabilite. Le module Livraison est offert : vous payez la plateforme, pas le secteur. | Capture reconciliation des encaissements COD, puis CTA et logo. | Encaissements COD - module offert |
+| 0:00-0:08 | Le colis est livre. Pouvez-vous le prouver, ou seulement l'affirmer ? | Porte d'entree, un colis depose. Le livreur repart sans rien laisser. | Prouver, ou affirmer ? |
+| 0:08-0:22 | Un colis livre sans preuve, c'est une contestation qui commence. Et une contestation se regle toujours au detriment de celui qui n'a pas de trace. | Reclamation client a l'ecran. Aucune piece jointe disponible. | La contestation commence. |
+| 0:22-0:36 | Le module Livraison organise la tournee : enlevements, arrets, ordre de passage, et le statut de chaque arret. | Tournee sur une carte, arrets numerotes, statuts qui changent en direct. | Chaque arret, son statut. |
+| 0:36-0:50 | A chaque arret, une preuve : photo, signature, horodatage. Le colis a une trace, pas une promesse. Le destinataire suit sa livraison par un lien, et peut se desinscrire des notifications. | Photo et signature capturees. Lien de suivi ouvert cote destinataire, avec un bouton de desinscription. | Photo. Signature. Horodatage. |
+| 0:50-1:00 | Les encaissements a la livraison se reconcilient avec la comptabilite. Le module est offert : vous payez la plateforme, pas le secteur. | Encaissement a la livraison, puis rapprochement comptable. | Encaisse, rapproche. |
 
-**CTA :** Activer le module Livraison depuis le site produit, sans frais de pack.
+**CTA :** Demander le pilote sur une tournee — leopardo-rh.com/pilote
 
 **Son :** Percussions regulieres, tempo de tournee, 110 BPM.
 
@@ -2429,7 +2429,7 @@ A coller tel quel dans un agent de production video. Le script est deja ecrit : 
 ```text
 ROLE : tu es realisateur-monteur video IA pour Leopardo, la suite metier des entreprises de terrain. Tu produis la video VID-33 a partir du script ci-dessous, sans rien inventer.
 
-LIVRABLE : VID-33 - "Livraison : la tournee, la preuve, le suivi"
+LIVRABLE : VID-33 - "Livraison — la preuve, pas la promesse"
 - Format 16:9, duree cible 60 s, 25 fps, master 3840x2160 ; declinaisons 1920x1080, 1080x1920 (9:16), 1080x1080 (1:1)
 - Voix off FR, debit 150-165 mots/min, ton pose, jamais publicitaire criard
 - Sous-titres .srt + .vtt (brules en version sociale, fichiers separes en version web)
@@ -2438,18 +2438,18 @@ LIVRABLE : VID-33 - "Livraison : la tournee, la preuve, le suivi"
 
 PUBLIC : Transporteurs, agences de livraison, e-commercants, restaurants qui livrent
 OBJECTIF : Montrer le module Delivery (BC-26) : tournees et arrets, preuve de livraison (POD), suivi destinataire, encaissements a la livraison (COD) reconcilies avec la comptabilite.
-ACCROCHE (0-3 s, doit tenir sans son) : "Un colis livre sans preuve, c'est une contestation qui commence."
+ACCROCHE (0-3 s, doit tenir sans son) : "« Le colis est livre. Pouvez-vous le prouver, ou seulement l'affirmer ? »"
 
 DECOUPAGE A PRODUIRE (respecte les timecodes a la seconde) :
 | Temps | Voix off | Plan | Texte a l'ecran |
 |---|---|---|---|
-| 0:00-0:08 | Un colis livre sans preuve, c'est une contestation qui commence. | Livreur devant une porte close, un carton a la main, personne pour signer. | Livre, ou pas livre ? |
-| 0:08-0:22 | Le module Livraison organise la tournee : enlevements, arrets, ordre de passage, et le statut de chaque arret. | Capture tournee : liste des arrets, statut par arret (en route, arrive, livre, echoue, saute). | Tournee & arrets |
-| 0:22-0:36 | A chaque arret, une preuve de livraison : photo, signature, horodatage. Le colis a une trace, pas une promesse. | Capture preuve de livraison : photo, signature du destinataire, horodatage. | Preuve de livraison (POD) |
-| 0:36-0:50 | Le destinataire suit sa livraison par un lien de suivi partage, et peut se desinscrire des notifications. | Capture lien de suivi cote destinataire, puis reglage d'opt-out des notifications. | Suivi destinataire & opt-out |
-| 0:50-1:00 | Les encaissements a la livraison se reconcilient avec la comptabilite. Le module Livraison est offert : vous payez la plateforme, pas le secteur. | Capture reconciliation des encaissements COD, puis CTA et logo. | Encaissements COD - module offert |
+| 0:00-0:08 | Le colis est livre. Pouvez-vous le prouver, ou seulement l'affirmer ? | Porte d'entree, un colis depose. Le livreur repart sans rien laisser. | Prouver, ou affirmer ? |
+| 0:08-0:22 | Un colis livre sans preuve, c'est une contestation qui commence. Et une contestation se regle toujours au detriment de celui qui n'a pas de trace. | Reclamation client a l'ecran. Aucune piece jointe disponible. | La contestation commence. |
+| 0:22-0:36 | Le module Livraison organise la tournee : enlevements, arrets, ordre de passage, et le statut de chaque arret. | Tournee sur une carte, arrets numerotes, statuts qui changent en direct. | Chaque arret, son statut. |
+| 0:36-0:50 | A chaque arret, une preuve : photo, signature, horodatage. Le colis a une trace, pas une promesse. Le destinataire suit sa livraison par un lien, et peut se desinscrire des notifications. | Photo et signature capturees. Lien de suivi ouvert cote destinataire, avec un bouton de desinscription. | Photo. Signature. Horodatage. |
+| 0:50-1:00 | Les encaissements a la livraison se reconcilient avec la comptabilite. Le module est offert : vous payez la plateforme, pas le secteur. | Encaissement a la livraison, puis rapprochement comptable. | Encaisse, rapproche. |
 
-CTA FINAL : Activer le module Livraison depuis le site produit, sans frais de pack.
+CTA FINAL : Demander le pilote sur une tournee — leopardo-rh.com/pilote
 
 CONTRAINTES NON NEGOCIABLES :
 1. Categorie = "suite metier des entreprises de terrain". Jamais "logiciel RH", "SaaS RH", "HR software", ni "Business OS".
@@ -2481,11 +2481,11 @@ Un prompt autonome par tache de production. Collez celui dont vous avez besoin.
 **Accroche (0-3 s)**
 
 ```text
-Genere le plan d'accroche de la video VID-33 "Livraison : la tournee, la preuve, le suivi".
+Genere le plan d'accroche de la video VID-33 "Livraison — la preuve, pas la promesse".
 Le plan doit tenir SANS SON : il se comprend image + texte seul.
-Accroche a mettre a l'ecran : "Un colis livre sans preuve, c'est une contestation qui commence."
-Plan prevu : Livreur devant une porte close, un carton a la main, personne pour signer.
-Texte a l'ecran : Livre, ou pas livre ?
+Accroche a mettre a l'ecran : "« Le colis est livre. Pouvez-vous le prouver, ou seulement l'affirmer ? »"
+Plan prevu : Porte d'entree, un colis depose. Le livreur repart sans rien laisser.
+Texte a l'ecran : Prouver, ou affirmer ?
 Format 16:9, 25 fps, palette fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, neutre #94A3B8 ; typographie Inter, 2 graisses maximum par plan.
 Contrainte : aucune promesse interdite, aucun chiffre non date.
 ```
@@ -2493,14 +2493,14 @@ Contrainte : aucune promesse interdite, aucun chiffre non date.
 **Voix off (FR)**
 
 ```text
-Genere la voix off FR de la video VID-33 "Livraison : la tournee, la preuve, le suivi".
+Genere la voix off FR de la video VID-33 "Livraison — la preuve, pas la promesse".
 Debit 150-165 mots/min, ton pose, jamais publicitaire criard.
 Texte a lire, dans l'ordre des timecodes :
-- 0:00-0:08 : Un colis livre sans preuve, c'est une contestation qui commence.
-- 0:08-0:22 : Le module Livraison organise la tournee : enlevements, arrets, ordre de passage, et le statut de chaque arret.
-- 0:22-0:36 : A chaque arret, une preuve de livraison : photo, signature, horodatage. Le colis a une trace, pas une promesse.
-- 0:36-0:50 : Le destinataire suit sa livraison par un lien de suivi partage, et peut se desinscrire des notifications.
-- 0:50-1:00 : Les encaissements a la livraison se reconcilient avec la comptabilite. Le module Livraison est offert : vous payez la plateforme, pas le secteur.
+- 0:00-0:08 : Le colis est livre. Pouvez-vous le prouver, ou seulement l'affirmer ?
+- 0:08-0:22 : Un colis livre sans preuve, c'est une contestation qui commence. Et une contestation se regle toujours au detriment de celui qui n'a pas de trace.
+- 0:22-0:36 : Le module Livraison organise la tournee : enlevements, arrets, ordre de passage, et le statut de chaque arret.
+- 0:36-0:50 : A chaque arret, une preuve : photo, signature, horodatage. Le colis a une trace, pas une promesse. Le destinataire suit sa livraison par un lien, et peut se desinscrire des notifications.
+- 0:50-1:00 : Les encaissements a la livraison se reconcilient avec la comptabilite. Le module est offert : vous payez la plateforme, pas le secteur.
 Sortie : piste voix off separee + .srt et .vtt alignes sur les timecodes.
 ```
 
@@ -2510,11 +2510,11 @@ Sortie : piste voix off separee + .srt et .vtt alignes sur les timecodes.
 Genere la shot-list des plans produit de la video VID-33.
 Chaque plan est une captation de l'application REELLEMENT livree, sur des donnees de demonstration fictives. Aucune maquette inventee.
 Plans a couvrir :
-- 0:00-0:08 : Livreur devant une porte close, un carton a la main, personne pour signer.
-- 0:08-0:22 : Capture tournee : liste des arrets, statut par arret (en route, arrive, livre, echoue, saute).
-- 0:22-0:36 : Capture preuve de livraison : photo, signature du destinataire, horodatage.
-- 0:36-0:50 : Capture lien de suivi cote destinataire, puis reglage d'opt-out des notifications.
-- 0:50-1:00 : Capture reconciliation des encaissements COD, puis CTA et logo.
+- 0:00-0:08 : Porte d'entree, un colis depose. Le livreur repart sans rien laisser.
+- 0:08-0:22 : Reclamation client a l'ecran. Aucune piece jointe disponible.
+- 0:22-0:36 : Tournee sur une carte, arrets numerotes, statuts qui changent en direct.
+- 0:36-0:50 : Photo et signature capturees. Lien de suivi ouvert cote destinataire, avec un bouton de desinscription.
+- 0:50-1:00 : Encaissement a la livraison, puis rapprochement comptable.
 Sortie : shot-list.csv (timecode, plan, source de la capture, statut).
 ```
 
@@ -2524,63 +2524,63 @@ Sortie : shot-list.csv (timecode, plan, source de la capture, statut).
 Genere les incrustations texte de la video VID-33.
 Le film doit rester comprehensible sans son : chaque plan porte son texte.
 Textes prevus :
-- 0:00-0:08 : Livre, ou pas livre ?
-- 0:08-0:22 : Tournee & arrets
-- 0:22-0:36 : Preuve de livraison (POD)
-- 0:36-0:50 : Suivi destinataire & opt-out
-- 0:50-1:00 : Encaissements COD - module offert
+- 0:00-0:08 : Prouver, ou affirmer ?
+- 0:08-0:22 : La contestation commence.
+- 0:22-0:36 : Chaque arret, son statut.
+- 0:36-0:50 : Photo. Signature. Horodatage.
+- 0:50-1:00 : Encaisse, rapproche.
 Typographie Inter, 2 graisses maximum par plan, palette fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, neutre #94A3B8 ; typographie Inter, 2 graisses maximum par plan.
 ```
 
 **Sous-titres (.srt / .vtt)**
 
 ```text
-Genere les sous-titres de la video VID-33 "Livraison : la tournee, la preuve, le suivi".
+Genere les sous-titres de la video VID-33 "Livraison — la preuve, pas la promesse".
 Deux fichiers : .srt et .vtt, alignes a la seconde sur les timecodes.
 Version sociale : sous-titres brules. Version web : fichiers separes.
 Texte source :
-- 0:00-0:08 : Un colis livre sans preuve, c'est une contestation qui commence.
-- 0:08-0:22 : Le module Livraison organise la tournee : enlevements, arrets, ordre de passage, et le statut de chaque arret.
-- 0:22-0:36 : A chaque arret, une preuve de livraison : photo, signature, horodatage. Le colis a une trace, pas une promesse.
-- 0:36-0:50 : Le destinataire suit sa livraison par un lien de suivi partage, et peut se desinscrire des notifications.
-- 0:50-1:00 : Les encaissements a la livraison se reconcilient avec la comptabilite. Le module Livraison est offert : vous payez la plateforme, pas le secteur.
+- 0:00-0:08 : Le colis est livre. Pouvez-vous le prouver, ou seulement l'affirmer ?
+- 0:08-0:22 : Un colis livre sans preuve, c'est une contestation qui commence. Et une contestation se regle toujours au detriment de celui qui n'a pas de trace.
+- 0:22-0:36 : Le module Livraison organise la tournee : enlevements, arrets, ordre de passage, et le statut de chaque arret.
+- 0:36-0:50 : A chaque arret, une preuve : photo, signature, horodatage. Le colis a une trace, pas une promesse. Le destinataire suit sa livraison par un lien, et peut se desinscrire des notifications.
+- 0:50-1:00 : Les encaissements a la livraison se reconcilient avec la comptabilite. Le module est offert : vous payez la plateforme, pas le secteur.
 ```
 
 **Miniature (1280x720 + 1080x1920)**
 
 ```text
-Genere la miniature de la video VID-33 "Livraison : la tournee, la preuve, le suivi".
+Genere la miniature de la video VID-33 "Livraison — la preuve, pas la promesse".
 Deux formats : 1280x720 (16:9) et 1080x1920 (9:16).
-Accroche lisible en petit : "Un colis livre sans preuve, c'est une contestation qui commence."
+Accroche lisible en petit : "« Le colis est livre. Pouvez-vous le prouver, ou seulement l'affirmer ? »"
 Palette fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, neutre #94A3B8 ; typographie Inter, 2 graisses maximum par plan. Aucun logo client reel, aucun chiffre non date.
 ```
 
 **Declinaisons sociales (9:16, 1:1)**
 
 ```text
-Decline la video VID-33 "Livraison : la tournee, la preuve, le suivi" en formats sociaux.
+Decline la video VID-33 "Livraison — la preuve, pas la promesse" en formats sociaux.
 Depuis le master 16:9, produis 1080x1920 (9:16) et 1080x1080 (1:1).
 Recadrage qui garde le texte a l'ecran lisible et le CTA visible.
-CTA : Activer le module Livraison depuis le site produit, sans frais de pack.
+CTA : Demander le pilote sur une tournee — leopardo-rh.com/pilote
 Sortie : leopardo_vid33_{lang}_9x16_v1.mp4 et _1x1_v1.mp4.
 ```
 
-### VID-34 — Bibliotheque : le catalogue, l'acces, la lecture
+### VID-34 — Bibliotheque — le catalogue qui ne ment pas
 
 - **Format :** 16:9 · **Duree :** 60 s · **Audience :** Etablissements de formation, entreprises, organisations qui diffusent des ressources
 - **Statut de production :** Redige
 - **Objectif :** Montrer le module Library : catalogue de ressources numeriques (livres, ebooks, guides, manuels, rapports, articles), modeles d'acces, achat a l'unite, progression de lecture et recherche par le sens.
-- **Hook :** « Un catalogue de ressources qui vit dans un tableur finit toujours par mentir. »
+- **Hook :** « « Combien de ressources de votre catalogue sont encore accessibles, et a qui ? » »
 
 | Temps | Voix off | Plan | Texte a l'ecran |
 |---|---|---|---|
-| 0:00-0:08 | Un catalogue de ressources qui vit dans un tableur finit toujours par mentir. | Bureau encombre de catalogues papier et d'un tableur ouvert. | Le catalogue qui deraille. |
-| 0:08-0:22 | La Bibliotheque tient le catalogue : livres, ebooks, guides, manuels, rapports, articles, ranges par categorie et par collection. | Capture catalogue : liste des ressources, filtres par type et par categorie, fiche ressource. | Catalogue & collections |
-| 0:22-0:36 | Chaque ressource a son modele d'acces : libre, lecture seule, achat a l'unite, inclus dans un abonnement, ou prive a votre organisation. | Capture fiche ressource : modele d'acces, prix, bouton de lecture ou d'achat. | Libre - lecture seule - achat - abonnement - prive |
-| 0:36-0:50 | Le lecteur reprend ou il s'est arrete : la progression de lecture est enregistree, ressource par ressource. | Capture lecteur en ligne, barre de progression reprise a la derniere page. | Reprendre ou on s'est arrete |
-| 0:50-1:00 | La recherche retrouve une ressource par son sens, pas seulement par son titre. La Bibliotheque est offerte : vous payez la plateforme, pas le secteur. | Capture recherche semantique, puis CTA et logo. | Recherche par le sens - module offert |
+| 0:00-0:08 | Combien de ressources de votre catalogue sont encore accessibles, et a qui ? | Rayonnage, puis un tableur de catalogue avec des lignes grisees. | Accessibles, et a qui ? |
+| 0:08-0:22 | Un catalogue qui vit dans un tableur finit toujours par mentir : un lien mort, un acces oublie, une ressource retiree que personne n'a signalee. | Lien qui ne s'ouvre pas. Un acces accorde a un compte parti depuis un an. | Le catalogue finit par mentir. |
+| 0:22-0:36 | La Bibliotheque tient le catalogue : livres, ebooks, guides, manuels, rapports, articles, ranges par categorie et par collection. | Catalogue organise par categorie et collection. Recherche par titre. | Range, pas empile. |
+| 0:36-0:50 | Chaque ressource a son modele d'acces : libre, lecture seule, achat a l'unite, inclus dans un abonnement, ou prive a votre organisation. Le droit suit la ressource, pas la personne. | Fiche ressource avec son modele d'acces. Un changement de modele s'applique a tous les lecteurs. | Le droit suit la ressource. |
+| 0:50-1:00 | Le lecteur reprend ou il s'est arrete, et la recherche retrouve une ressource par son sens, pas seulement par son titre. La Bibliotheque est offerte. | Progression de lecture reprise. Recherche par sens qui trouve un document au titre different. | Reprendre. Retrouver. |
 
-**CTA :** Activer le module Bibliotheque depuis le site produit, sans frais de pack.
+**CTA :** Demander le pilote sur un catalogue — leopardo-rh.com/pilote
 
 **Son :** Nappe douce, piano discret, 90 BPM.
 
@@ -2593,7 +2593,7 @@ A coller tel quel dans un agent de production video. Le script est deja ecrit : 
 ```text
 ROLE : tu es realisateur-monteur video IA pour Leopardo, la suite metier des entreprises de terrain. Tu produis la video VID-34 a partir du script ci-dessous, sans rien inventer.
 
-LIVRABLE : VID-34 - "Bibliotheque : le catalogue, l'acces, la lecture"
+LIVRABLE : VID-34 - "Bibliotheque — le catalogue qui ne ment pas"
 - Format 16:9, duree cible 60 s, 25 fps, master 3840x2160 ; declinaisons 1920x1080, 1080x1920 (9:16), 1080x1080 (1:1)
 - Voix off FR, debit 150-165 mots/min, ton pose, jamais publicitaire criard
 - Sous-titres .srt + .vtt (brules en version sociale, fichiers separes en version web)
@@ -2602,18 +2602,18 @@ LIVRABLE : VID-34 - "Bibliotheque : le catalogue, l'acces, la lecture"
 
 PUBLIC : Etablissements de formation, entreprises, organisations qui diffusent des ressources
 OBJECTIF : Montrer le module Library : catalogue de ressources numeriques (livres, ebooks, guides, manuels, rapports, articles), modeles d'acces, achat a l'unite, progression de lecture et recherche par le sens.
-ACCROCHE (0-3 s, doit tenir sans son) : "Un catalogue de ressources qui vit dans un tableur finit toujours par mentir."
+ACCROCHE (0-3 s, doit tenir sans son) : "« Combien de ressources de votre catalogue sont encore accessibles, et a qui ? »"
 
 DECOUPAGE A PRODUIRE (respecte les timecodes a la seconde) :
 | Temps | Voix off | Plan | Texte a l'ecran |
 |---|---|---|---|
-| 0:00-0:08 | Un catalogue de ressources qui vit dans un tableur finit toujours par mentir. | Bureau encombre de catalogues papier et d'un tableur ouvert. | Le catalogue qui deraille. |
-| 0:08-0:22 | La Bibliotheque tient le catalogue : livres, ebooks, guides, manuels, rapports, articles, ranges par categorie et par collection. | Capture catalogue : liste des ressources, filtres par type et par categorie, fiche ressource. | Catalogue & collections |
-| 0:22-0:36 | Chaque ressource a son modele d'acces : libre, lecture seule, achat a l'unite, inclus dans un abonnement, ou prive a votre organisation. | Capture fiche ressource : modele d'acces, prix, bouton de lecture ou d'achat. | Libre - lecture seule - achat - abonnement - prive |
-| 0:36-0:50 | Le lecteur reprend ou il s'est arrete : la progression de lecture est enregistree, ressource par ressource. | Capture lecteur en ligne, barre de progression reprise a la derniere page. | Reprendre ou on s'est arrete |
-| 0:50-1:00 | La recherche retrouve une ressource par son sens, pas seulement par son titre. La Bibliotheque est offerte : vous payez la plateforme, pas le secteur. | Capture recherche semantique, puis CTA et logo. | Recherche par le sens - module offert |
+| 0:00-0:08 | Combien de ressources de votre catalogue sont encore accessibles, et a qui ? | Rayonnage, puis un tableur de catalogue avec des lignes grisees. | Accessibles, et a qui ? |
+| 0:08-0:22 | Un catalogue qui vit dans un tableur finit toujours par mentir : un lien mort, un acces oublie, une ressource retiree que personne n'a signalee. | Lien qui ne s'ouvre pas. Un acces accorde a un compte parti depuis un an. | Le catalogue finit par mentir. |
+| 0:22-0:36 | La Bibliotheque tient le catalogue : livres, ebooks, guides, manuels, rapports, articles, ranges par categorie et par collection. | Catalogue organise par categorie et collection. Recherche par titre. | Range, pas empile. |
+| 0:36-0:50 | Chaque ressource a son modele d'acces : libre, lecture seule, achat a l'unite, inclus dans un abonnement, ou prive a votre organisation. Le droit suit la ressource, pas la personne. | Fiche ressource avec son modele d'acces. Un changement de modele s'applique a tous les lecteurs. | Le droit suit la ressource. |
+| 0:50-1:00 | Le lecteur reprend ou il s'est arrete, et la recherche retrouve une ressource par son sens, pas seulement par son titre. La Bibliotheque est offerte. | Progression de lecture reprise. Recherche par sens qui trouve un document au titre different. | Reprendre. Retrouver. |
 
-CTA FINAL : Activer le module Bibliotheque depuis le site produit, sans frais de pack.
+CTA FINAL : Demander le pilote sur un catalogue — leopardo-rh.com/pilote
 
 CONTRAINTES NON NEGOCIABLES :
 1. Categorie = "suite metier des entreprises de terrain". Jamais "logiciel RH", "SaaS RH", "HR software", ni "Business OS".
@@ -2645,11 +2645,11 @@ Un prompt autonome par tache de production. Collez celui dont vous avez besoin.
 **Accroche (0-3 s)**
 
 ```text
-Genere le plan d'accroche de la video VID-34 "Bibliotheque : le catalogue, l'acces, la lecture".
+Genere le plan d'accroche de la video VID-34 "Bibliotheque — le catalogue qui ne ment pas".
 Le plan doit tenir SANS SON : il se comprend image + texte seul.
-Accroche a mettre a l'ecran : "Un catalogue de ressources qui vit dans un tableur finit toujours par mentir."
-Plan prevu : Bureau encombre de catalogues papier et d'un tableur ouvert.
-Texte a l'ecran : Le catalogue qui deraille.
+Accroche a mettre a l'ecran : "« Combien de ressources de votre catalogue sont encore accessibles, et a qui ? »"
+Plan prevu : Rayonnage, puis un tableur de catalogue avec des lignes grisees.
+Texte a l'ecran : Accessibles, et a qui ?
 Format 16:9, 25 fps, palette fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, neutre #94A3B8 ; typographie Inter, 2 graisses maximum par plan.
 Contrainte : aucune promesse interdite, aucun chiffre non date.
 ```
@@ -2657,14 +2657,14 @@ Contrainte : aucune promesse interdite, aucun chiffre non date.
 **Voix off (FR)**
 
 ```text
-Genere la voix off FR de la video VID-34 "Bibliotheque : le catalogue, l'acces, la lecture".
+Genere la voix off FR de la video VID-34 "Bibliotheque — le catalogue qui ne ment pas".
 Debit 150-165 mots/min, ton pose, jamais publicitaire criard.
 Texte a lire, dans l'ordre des timecodes :
-- 0:00-0:08 : Un catalogue de ressources qui vit dans un tableur finit toujours par mentir.
-- 0:08-0:22 : La Bibliotheque tient le catalogue : livres, ebooks, guides, manuels, rapports, articles, ranges par categorie et par collection.
-- 0:22-0:36 : Chaque ressource a son modele d'acces : libre, lecture seule, achat a l'unite, inclus dans un abonnement, ou prive a votre organisation.
-- 0:36-0:50 : Le lecteur reprend ou il s'est arrete : la progression de lecture est enregistree, ressource par ressource.
-- 0:50-1:00 : La recherche retrouve une ressource par son sens, pas seulement par son titre. La Bibliotheque est offerte : vous payez la plateforme, pas le secteur.
+- 0:00-0:08 : Combien de ressources de votre catalogue sont encore accessibles, et a qui ?
+- 0:08-0:22 : Un catalogue qui vit dans un tableur finit toujours par mentir : un lien mort, un acces oublie, une ressource retiree que personne n'a signalee.
+- 0:22-0:36 : La Bibliotheque tient le catalogue : livres, ebooks, guides, manuels, rapports, articles, ranges par categorie et par collection.
+- 0:36-0:50 : Chaque ressource a son modele d'acces : libre, lecture seule, achat a l'unite, inclus dans un abonnement, ou prive a votre organisation. Le droit suit la ressource, pas la personne.
+- 0:50-1:00 : Le lecteur reprend ou il s'est arrete, et la recherche retrouve une ressource par son sens, pas seulement par son titre. La Bibliotheque est offerte.
 Sortie : piste voix off separee + .srt et .vtt alignes sur les timecodes.
 ```
 
@@ -2674,11 +2674,11 @@ Sortie : piste voix off separee + .srt et .vtt alignes sur les timecodes.
 Genere la shot-list des plans produit de la video VID-34.
 Chaque plan est une captation de l'application REELLEMENT livree, sur des donnees de demonstration fictives. Aucune maquette inventee.
 Plans a couvrir :
-- 0:00-0:08 : Bureau encombre de catalogues papier et d'un tableur ouvert.
-- 0:08-0:22 : Capture catalogue : liste des ressources, filtres par type et par categorie, fiche ressource.
-- 0:22-0:36 : Capture fiche ressource : modele d'acces, prix, bouton de lecture ou d'achat.
-- 0:36-0:50 : Capture lecteur en ligne, barre de progression reprise a la derniere page.
-- 0:50-1:00 : Capture recherche semantique, puis CTA et logo.
+- 0:00-0:08 : Rayonnage, puis un tableur de catalogue avec des lignes grisees.
+- 0:08-0:22 : Lien qui ne s'ouvre pas. Un acces accorde a un compte parti depuis un an.
+- 0:22-0:36 : Catalogue organise par categorie et collection. Recherche par titre.
+- 0:36-0:50 : Fiche ressource avec son modele d'acces. Un changement de modele s'applique a tous les lecteurs.
+- 0:50-1:00 : Progression de lecture reprise. Recherche par sens qui trouve un document au titre different.
 Sortie : shot-list.csv (timecode, plan, source de la capture, statut).
 ```
 
@@ -2688,63 +2688,63 @@ Sortie : shot-list.csv (timecode, plan, source de la capture, statut).
 Genere les incrustations texte de la video VID-34.
 Le film doit rester comprehensible sans son : chaque plan porte son texte.
 Textes prevus :
-- 0:00-0:08 : Le catalogue qui deraille.
-- 0:08-0:22 : Catalogue & collections
-- 0:22-0:36 : Libre - lecture seule - achat - abonnement - prive
-- 0:36-0:50 : Reprendre ou on s'est arrete
-- 0:50-1:00 : Recherche par le sens - module offert
+- 0:00-0:08 : Accessibles, et a qui ?
+- 0:08-0:22 : Le catalogue finit par mentir.
+- 0:22-0:36 : Range, pas empile.
+- 0:36-0:50 : Le droit suit la ressource.
+- 0:50-1:00 : Reprendre. Retrouver.
 Typographie Inter, 2 graisses maximum par plan, palette fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, neutre #94A3B8 ; typographie Inter, 2 graisses maximum par plan.
 ```
 
 **Sous-titres (.srt / .vtt)**
 
 ```text
-Genere les sous-titres de la video VID-34 "Bibliotheque : le catalogue, l'acces, la lecture".
+Genere les sous-titres de la video VID-34 "Bibliotheque — le catalogue qui ne ment pas".
 Deux fichiers : .srt et .vtt, alignes a la seconde sur les timecodes.
 Version sociale : sous-titres brules. Version web : fichiers separes.
 Texte source :
-- 0:00-0:08 : Un catalogue de ressources qui vit dans un tableur finit toujours par mentir.
-- 0:08-0:22 : La Bibliotheque tient le catalogue : livres, ebooks, guides, manuels, rapports, articles, ranges par categorie et par collection.
-- 0:22-0:36 : Chaque ressource a son modele d'acces : libre, lecture seule, achat a l'unite, inclus dans un abonnement, ou prive a votre organisation.
-- 0:36-0:50 : Le lecteur reprend ou il s'est arrete : la progression de lecture est enregistree, ressource par ressource.
-- 0:50-1:00 : La recherche retrouve une ressource par son sens, pas seulement par son titre. La Bibliotheque est offerte : vous payez la plateforme, pas le secteur.
+- 0:00-0:08 : Combien de ressources de votre catalogue sont encore accessibles, et a qui ?
+- 0:08-0:22 : Un catalogue qui vit dans un tableur finit toujours par mentir : un lien mort, un acces oublie, une ressource retiree que personne n'a signalee.
+- 0:22-0:36 : La Bibliotheque tient le catalogue : livres, ebooks, guides, manuels, rapports, articles, ranges par categorie et par collection.
+- 0:36-0:50 : Chaque ressource a son modele d'acces : libre, lecture seule, achat a l'unite, inclus dans un abonnement, ou prive a votre organisation. Le droit suit la ressource, pas la personne.
+- 0:50-1:00 : Le lecteur reprend ou il s'est arrete, et la recherche retrouve une ressource par son sens, pas seulement par son titre. La Bibliotheque est offerte.
 ```
 
 **Miniature (1280x720 + 1080x1920)**
 
 ```text
-Genere la miniature de la video VID-34 "Bibliotheque : le catalogue, l'acces, la lecture".
+Genere la miniature de la video VID-34 "Bibliotheque — le catalogue qui ne ment pas".
 Deux formats : 1280x720 (16:9) et 1080x1920 (9:16).
-Accroche lisible en petit : "Un catalogue de ressources qui vit dans un tableur finit toujours par mentir."
+Accroche lisible en petit : "« Combien de ressources de votre catalogue sont encore accessibles, et a qui ? »"
 Palette fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, neutre #94A3B8 ; typographie Inter, 2 graisses maximum par plan. Aucun logo client reel, aucun chiffre non date.
 ```
 
 **Declinaisons sociales (9:16, 1:1)**
 
 ```text
-Decline la video VID-34 "Bibliotheque : le catalogue, l'acces, la lecture" en formats sociaux.
+Decline la video VID-34 "Bibliotheque — le catalogue qui ne ment pas" en formats sociaux.
 Depuis le master 16:9, produis 1080x1920 (9:16) et 1080x1080 (1:1).
 Recadrage qui garde le texte a l'ecran lisible et le CTA visible.
-CTA : Activer le module Bibliotheque depuis le site produit, sans frais de pack.
+CTA : Demander le pilote sur un catalogue — leopardo-rh.com/pilote
 Sortie : leopardo_vid34_{lang}_9x16_v1.mp4 et _1x1_v1.mp4.
 ```
 
-### VID-35 — Flotte & cameras : ce qui roule, ce qui filme
+### VID-35 — Flotte et cameras — l'echeance et l'acces
 
 - **Format :** 16:9 · **Duree :** 60 s · **Audience :** Entreprises avec parc de vehicules, sites a superviser, gestionnaires de flotte
 - **Statut de production :** Redige
 - **Objectif :** Montrer les modules Fleet et Cameras : vehicules et affectations, echeances (assurance, controle technique) et alertes, cameras IP supervisees avec acces a duree limitee et journalise, alertes dedupliquees.
-- **Hook :** « Un vehicule qui tombe en panne, c'est une tournee qui s'arrete. Une camera muette, c'est un doute qui reste. »
+- **Hook :** « « Un controle technique oublie : combien de jours d'immobilisation, et a quelle date l'avez-vous su ? » »
 
 | Temps | Voix off | Plan | Texte a l'ecran |
 |---|---|---|---|
-| 0:00-0:08 | Un vehicule qui tombe en panne, c'est une tournee qui s'arrete. Une camera muette, c'est un doute qui reste. | Vehicule au bord de la route, puis ecran de supervision qui affiche une camera hors ligne. | Ce qui doit rouler. Ce qui doit filmer. |
-| 0:08-0:22 | La Flotte tient chaque vehicule : immatriculation, marque, kilometrage, affectation a un chauffeur et a un site. | Capture liste des vehicules, fiche vehicule, affectation chauffeur. | Vehicules & affectations |
-| 0:22-0:36 | Assurance et controle technique ont une echeance. Le systeme liste les vehicules a echeance et leve une alerte avant la date. | Capture echeances (assurance, controle technique), liste des vehicules a echeance, alerte. | Echeances & alertes |
-| 0:36-0:50 | Les cameras IP se declarent, se supervisent et se consultent par un lien d'acces a duree limitee. Chaque acces est journalise. | Capture supervision cameras, lien d'acces temporaire, journal des acces. | Cameras & acces trace |
-| 0:50-1:00 | Les alertes camera se dedupliquent : une rafale de mouvement ne produit qu'une alerte. Flotte et Cameras sont offerts : vous payez la plateforme, pas le secteur. | Capture alerte camera (mouvement, personne, vehicule, franchissement, sabotage), puis CTA et logo. | Alertes dedupliquees - modules offerts |
+| 0:00-0:08 | Un controle technique oublie : combien de jours d'immobilisation, et a quelle date l'avez-vous su ? | Vehicule a l'arret, capot ouvert. Un papier d'assurance perime sur le pare-brise. | A quelle date l'avez-vous su ? |
+| 0:08-0:22 | Un vehicule qui tombe en panne, c'est une tournee qui s'arrete. Une camera muette, c'est un doute qui reste. Dans les deux cas, le cout n'est pas l'equipement : c'est le delai avant que quelqu'un le sache. | Tournee interrompue. Puis un ecran de camera noir, sans alerte. | Le cout, c'est le delai. |
+| 0:22-0:36 | La Flotte tient chaque vehicule : immatriculation, marque, kilometrage, affectation a un chauffeur et a un site. Assurance et controle technique ont une echeance, et l'alerte part avant la date. | Fiche vehicule complete. Echeances listees, une alerte qui part trois semaines avant. | L'alerte part avant. |
+| 0:36-0:50 | Les cameras IP se declarent, se supervisent et se consultent par un lien d'acces a duree limitee. Chaque acces est journalise. | Declaration d'une camera, supervision, lien d'acces qui expire. Journal d'acces qui se remplit. | Un lien qui expire. Un acces journalise. |
+| 0:50-1:00 | Les alertes se dedupliquent : une rafale de mouvement ne produit qu'une alerte. Flotte et Cameras sont offerts : vous payez la plateforme, pas le secteur. | Rafale de mouvements, puis une seule alerte. Retour au parc de vehicules. | Une rafale, une alerte. |
 
-**CTA :** Activer les modules Flotte et Cameras depuis le site produit, sans frais de pack.
+**CTA :** Demander le pilote sur un parc — leopardo-rh.com/pilote
 
 **Son :** Basse reguliere, nappe tendue, 100 BPM.
 
@@ -2757,7 +2757,7 @@ A coller tel quel dans un agent de production video. Le script est deja ecrit : 
 ```text
 ROLE : tu es realisateur-monteur video IA pour Leopardo, la suite metier des entreprises de terrain. Tu produis la video VID-35 a partir du script ci-dessous, sans rien inventer.
 
-LIVRABLE : VID-35 - "Flotte & cameras : ce qui roule, ce qui filme"
+LIVRABLE : VID-35 - "Flotte et cameras — l'echeance et l'acces"
 - Format 16:9, duree cible 60 s, 25 fps, master 3840x2160 ; declinaisons 1920x1080, 1080x1920 (9:16), 1080x1080 (1:1)
 - Voix off FR, debit 150-165 mots/min, ton pose, jamais publicitaire criard
 - Sous-titres .srt + .vtt (brules en version sociale, fichiers separes en version web)
@@ -2766,18 +2766,18 @@ LIVRABLE : VID-35 - "Flotte & cameras : ce qui roule, ce qui filme"
 
 PUBLIC : Entreprises avec parc de vehicules, sites a superviser, gestionnaires de flotte
 OBJECTIF : Montrer les modules Fleet et Cameras : vehicules et affectations, echeances (assurance, controle technique) et alertes, cameras IP supervisees avec acces a duree limitee et journalise, alertes dedupliquees.
-ACCROCHE (0-3 s, doit tenir sans son) : "Un vehicule qui tombe en panne, c'est une tournee qui s'arrete. Une camera muette, c'est un doute qui reste."
+ACCROCHE (0-3 s, doit tenir sans son) : "« Un controle technique oublie : combien de jours d'immobilisation, et a quelle date l'avez-vous su ? »"
 
 DECOUPAGE A PRODUIRE (respecte les timecodes a la seconde) :
 | Temps | Voix off | Plan | Texte a l'ecran |
 |---|---|---|---|
-| 0:00-0:08 | Un vehicule qui tombe en panne, c'est une tournee qui s'arrete. Une camera muette, c'est un doute qui reste. | Vehicule au bord de la route, puis ecran de supervision qui affiche une camera hors ligne. | Ce qui doit rouler. Ce qui doit filmer. |
-| 0:08-0:22 | La Flotte tient chaque vehicule : immatriculation, marque, kilometrage, affectation a un chauffeur et a un site. | Capture liste des vehicules, fiche vehicule, affectation chauffeur. | Vehicules & affectations |
-| 0:22-0:36 | Assurance et controle technique ont une echeance. Le systeme liste les vehicules a echeance et leve une alerte avant la date. | Capture echeances (assurance, controle technique), liste des vehicules a echeance, alerte. | Echeances & alertes |
-| 0:36-0:50 | Les cameras IP se declarent, se supervisent et se consultent par un lien d'acces a duree limitee. Chaque acces est journalise. | Capture supervision cameras, lien d'acces temporaire, journal des acces. | Cameras & acces trace |
-| 0:50-1:00 | Les alertes camera se dedupliquent : une rafale de mouvement ne produit qu'une alerte. Flotte et Cameras sont offerts : vous payez la plateforme, pas le secteur. | Capture alerte camera (mouvement, personne, vehicule, franchissement, sabotage), puis CTA et logo. | Alertes dedupliquees - modules offerts |
+| 0:00-0:08 | Un controle technique oublie : combien de jours d'immobilisation, et a quelle date l'avez-vous su ? | Vehicule a l'arret, capot ouvert. Un papier d'assurance perime sur le pare-brise. | A quelle date l'avez-vous su ? |
+| 0:08-0:22 | Un vehicule qui tombe en panne, c'est une tournee qui s'arrete. Une camera muette, c'est un doute qui reste. Dans les deux cas, le cout n'est pas l'equipement : c'est le delai avant que quelqu'un le sache. | Tournee interrompue. Puis un ecran de camera noir, sans alerte. | Le cout, c'est le delai. |
+| 0:22-0:36 | La Flotte tient chaque vehicule : immatriculation, marque, kilometrage, affectation a un chauffeur et a un site. Assurance et controle technique ont une echeance, et l'alerte part avant la date. | Fiche vehicule complete. Echeances listees, une alerte qui part trois semaines avant. | L'alerte part avant. |
+| 0:36-0:50 | Les cameras IP se declarent, se supervisent et se consultent par un lien d'acces a duree limitee. Chaque acces est journalise. | Declaration d'une camera, supervision, lien d'acces qui expire. Journal d'acces qui se remplit. | Un lien qui expire. Un acces journalise. |
+| 0:50-1:00 | Les alertes se dedupliquent : une rafale de mouvement ne produit qu'une alerte. Flotte et Cameras sont offerts : vous payez la plateforme, pas le secteur. | Rafale de mouvements, puis une seule alerte. Retour au parc de vehicules. | Une rafale, une alerte. |
 
-CTA FINAL : Activer les modules Flotte et Cameras depuis le site produit, sans frais de pack.
+CTA FINAL : Demander le pilote sur un parc — leopardo-rh.com/pilote
 
 CONTRAINTES NON NEGOCIABLES :
 1. Categorie = "suite metier des entreprises de terrain". Jamais "logiciel RH", "SaaS RH", "HR software", ni "Business OS".
@@ -2809,11 +2809,11 @@ Un prompt autonome par tache de production. Collez celui dont vous avez besoin.
 **Accroche (0-3 s)**
 
 ```text
-Genere le plan d'accroche de la video VID-35 "Flotte & cameras : ce qui roule, ce qui filme".
+Genere le plan d'accroche de la video VID-35 "Flotte et cameras — l'echeance et l'acces".
 Le plan doit tenir SANS SON : il se comprend image + texte seul.
-Accroche a mettre a l'ecran : "Un vehicule qui tombe en panne, c'est une tournee qui s'arrete. Une camera muette, c'est un doute qui reste."
-Plan prevu : Vehicule au bord de la route, puis ecran de supervision qui affiche une camera hors ligne.
-Texte a l'ecran : Ce qui doit rouler. Ce qui doit filmer.
+Accroche a mettre a l'ecran : "« Un controle technique oublie : combien de jours d'immobilisation, et a quelle date l'avez-vous su ? »"
+Plan prevu : Vehicule a l'arret, capot ouvert. Un papier d'assurance perime sur le pare-brise.
+Texte a l'ecran : A quelle date l'avez-vous su ?
 Format 16:9, 25 fps, palette fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, neutre #94A3B8 ; typographie Inter, 2 graisses maximum par plan.
 Contrainte : aucune promesse interdite, aucun chiffre non date.
 ```
@@ -2821,14 +2821,14 @@ Contrainte : aucune promesse interdite, aucun chiffre non date.
 **Voix off (FR)**
 
 ```text
-Genere la voix off FR de la video VID-35 "Flotte & cameras : ce qui roule, ce qui filme".
+Genere la voix off FR de la video VID-35 "Flotte et cameras — l'echeance et l'acces".
 Debit 150-165 mots/min, ton pose, jamais publicitaire criard.
 Texte a lire, dans l'ordre des timecodes :
-- 0:00-0:08 : Un vehicule qui tombe en panne, c'est une tournee qui s'arrete. Une camera muette, c'est un doute qui reste.
-- 0:08-0:22 : La Flotte tient chaque vehicule : immatriculation, marque, kilometrage, affectation a un chauffeur et a un site.
-- 0:22-0:36 : Assurance et controle technique ont une echeance. Le systeme liste les vehicules a echeance et leve une alerte avant la date.
+- 0:00-0:08 : Un controle technique oublie : combien de jours d'immobilisation, et a quelle date l'avez-vous su ?
+- 0:08-0:22 : Un vehicule qui tombe en panne, c'est une tournee qui s'arrete. Une camera muette, c'est un doute qui reste. Dans les deux cas, le cout n'est pas l'equipement : c'est le delai avant que quelqu'un le sache.
+- 0:22-0:36 : La Flotte tient chaque vehicule : immatriculation, marque, kilometrage, affectation a un chauffeur et a un site. Assurance et controle technique ont une echeance, et l'alerte part avant la date.
 - 0:36-0:50 : Les cameras IP se declarent, se supervisent et se consultent par un lien d'acces a duree limitee. Chaque acces est journalise.
-- 0:50-1:00 : Les alertes camera se dedupliquent : une rafale de mouvement ne produit qu'une alerte. Flotte et Cameras sont offerts : vous payez la plateforme, pas le secteur.
+- 0:50-1:00 : Les alertes se dedupliquent : une rafale de mouvement ne produit qu'une alerte. Flotte et Cameras sont offerts : vous payez la plateforme, pas le secteur.
 Sortie : piste voix off separee + .srt et .vtt alignes sur les timecodes.
 ```
 
@@ -2838,11 +2838,11 @@ Sortie : piste voix off separee + .srt et .vtt alignes sur les timecodes.
 Genere la shot-list des plans produit de la video VID-35.
 Chaque plan est une captation de l'application REELLEMENT livree, sur des donnees de demonstration fictives. Aucune maquette inventee.
 Plans a couvrir :
-- 0:00-0:08 : Vehicule au bord de la route, puis ecran de supervision qui affiche une camera hors ligne.
-- 0:08-0:22 : Capture liste des vehicules, fiche vehicule, affectation chauffeur.
-- 0:22-0:36 : Capture echeances (assurance, controle technique), liste des vehicules a echeance, alerte.
-- 0:36-0:50 : Capture supervision cameras, lien d'acces temporaire, journal des acces.
-- 0:50-1:00 : Capture alerte camera (mouvement, personne, vehicule, franchissement, sabotage), puis CTA et logo.
+- 0:00-0:08 : Vehicule a l'arret, capot ouvert. Un papier d'assurance perime sur le pare-brise.
+- 0:08-0:22 : Tournee interrompue. Puis un ecran de camera noir, sans alerte.
+- 0:22-0:36 : Fiche vehicule complete. Echeances listees, une alerte qui part trois semaines avant.
+- 0:36-0:50 : Declaration d'une camera, supervision, lien d'acces qui expire. Journal d'acces qui se remplit.
+- 0:50-1:00 : Rafale de mouvements, puis une seule alerte. Retour au parc de vehicules.
 Sortie : shot-list.csv (timecode, plan, source de la capture, statut).
 ```
 
@@ -2852,63 +2852,63 @@ Sortie : shot-list.csv (timecode, plan, source de la capture, statut).
 Genere les incrustations texte de la video VID-35.
 Le film doit rester comprehensible sans son : chaque plan porte son texte.
 Textes prevus :
-- 0:00-0:08 : Ce qui doit rouler. Ce qui doit filmer.
-- 0:08-0:22 : Vehicules & affectations
-- 0:22-0:36 : Echeances & alertes
-- 0:36-0:50 : Cameras & acces trace
-- 0:50-1:00 : Alertes dedupliquees - modules offerts
+- 0:00-0:08 : A quelle date l'avez-vous su ?
+- 0:08-0:22 : Le cout, c'est le delai.
+- 0:22-0:36 : L'alerte part avant.
+- 0:36-0:50 : Un lien qui expire. Un acces journalise.
+- 0:50-1:00 : Une rafale, une alerte.
 Typographie Inter, 2 graisses maximum par plan, palette fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, neutre #94A3B8 ; typographie Inter, 2 graisses maximum par plan.
 ```
 
 **Sous-titres (.srt / .vtt)**
 
 ```text
-Genere les sous-titres de la video VID-35 "Flotte & cameras : ce qui roule, ce qui filme".
+Genere les sous-titres de la video VID-35 "Flotte et cameras — l'echeance et l'acces".
 Deux fichiers : .srt et .vtt, alignes a la seconde sur les timecodes.
 Version sociale : sous-titres brules. Version web : fichiers separes.
 Texte source :
-- 0:00-0:08 : Un vehicule qui tombe en panne, c'est une tournee qui s'arrete. Une camera muette, c'est un doute qui reste.
-- 0:08-0:22 : La Flotte tient chaque vehicule : immatriculation, marque, kilometrage, affectation a un chauffeur et a un site.
-- 0:22-0:36 : Assurance et controle technique ont une echeance. Le systeme liste les vehicules a echeance et leve une alerte avant la date.
+- 0:00-0:08 : Un controle technique oublie : combien de jours d'immobilisation, et a quelle date l'avez-vous su ?
+- 0:08-0:22 : Un vehicule qui tombe en panne, c'est une tournee qui s'arrete. Une camera muette, c'est un doute qui reste. Dans les deux cas, le cout n'est pas l'equipement : c'est le delai avant que quelqu'un le sache.
+- 0:22-0:36 : La Flotte tient chaque vehicule : immatriculation, marque, kilometrage, affectation a un chauffeur et a un site. Assurance et controle technique ont une echeance, et l'alerte part avant la date.
 - 0:36-0:50 : Les cameras IP se declarent, se supervisent et se consultent par un lien d'acces a duree limitee. Chaque acces est journalise.
-- 0:50-1:00 : Les alertes camera se dedupliquent : une rafale de mouvement ne produit qu'une alerte. Flotte et Cameras sont offerts : vous payez la plateforme, pas le secteur.
+- 0:50-1:00 : Les alertes se dedupliquent : une rafale de mouvement ne produit qu'une alerte. Flotte et Cameras sont offerts : vous payez la plateforme, pas le secteur.
 ```
 
 **Miniature (1280x720 + 1080x1920)**
 
 ```text
-Genere la miniature de la video VID-35 "Flotte & cameras : ce qui roule, ce qui filme".
+Genere la miniature de la video VID-35 "Flotte et cameras — l'echeance et l'acces".
 Deux formats : 1280x720 (16:9) et 1080x1920 (9:16).
-Accroche lisible en petit : "Un vehicule qui tombe en panne, c'est une tournee qui s'arrete. Une camera muette, c'est un doute qui reste."
+Accroche lisible en petit : "« Un controle technique oublie : combien de jours d'immobilisation, et a quelle date l'avez-vous su ? »"
 Palette fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, neutre #94A3B8 ; typographie Inter, 2 graisses maximum par plan. Aucun logo client reel, aucun chiffre non date.
 ```
 
 **Declinaisons sociales (9:16, 1:1)**
 
 ```text
-Decline la video VID-35 "Flotte & cameras : ce qui roule, ce qui filme" en formats sociaux.
+Decline la video VID-35 "Flotte et cameras — l'echeance et l'acces" en formats sociaux.
 Depuis le master 16:9, produis 1080x1920 (9:16) et 1080x1080 (1:1).
 Recadrage qui garde le texte a l'ecran lisible et le CTA visible.
-CTA : Activer les modules Flotte et Cameras depuis le site produit, sans frais de pack.
+CTA : Demander le pilote sur un parc — leopardo-rh.com/pilote
 Sortie : leopardo_vid35_{lang}_9x16_v1.mp4 et _1x1_v1.mp4.
 ```
 
-### VID-36 — Retail : la caisse, le stock, la boutique en ligne
+### VID-36 — Retail — l'ecart de caisse calcule, pas raconte
 
 - **Format :** 16:9 · **Duree :** 60 s · **Audience :** Commercants, boutiques, superettes, e-commercants, gerants de point de vente
 - **Statut de production :** Redige
 - **Objectif :** Montrer le module Retail (BC-17) : caisse POS avec session et cloture, stock tenu par mouvements traces, commandes en ligne et marketplace Leopardo Marche, rapports de vente.
-- **Hook :** « La caisse dit une chose, le stock une autre. A la fin du mois, personne ne sait qui a raison. »
+- **Hook :** « « La caisse ferme. L'ecart, vous le calculez ou vous l'expliquez ? » »
 
 | Temps | Voix off | Plan | Texte a l'ecran |
 |---|---|---|---|
-| 0:00-0:08 | La caisse dit une chose, le stock une autre. A la fin du mois, personne ne sait qui a raison. | Comptoir de boutique : un ticket imprime d'un cote, un cahier de stock de l'autre, deux chiffres qui ne se parlent pas. | Deux chiffres. Aucun accord. |
-| 0:08-0:22 | La caisse ouvre une session, encaisse, imprime le ticket, et ferme sur un ecart calcule. Pas un ecart raconte. | Capture POS : ouverture de session, encaissement multi-moyens (especes, carte, mobile), ticket, ecran de cloture avec attendu / compte / ecart. | Session, encaissement, cloture |
-| 0:22-0:36 | Chaque vente decremente le stock. Chaque entree, chaque perte, chaque transfert laisse un mouvement trace : le stock ne peut pas devenir negatif. | Capture stock : niveau par emplacement, journal des mouvements (achat, vente, ajustement, retour, transfert, perte), valorisation au cout moyen pondere. | Stock tenu par mouvements |
-| 0:36-0:50 | La boutique en ligne vend le meme catalogue, et la marketplace Leopardo Marche n'expose que les vendeurs qui l'ont activee. | Capture commande en ligne (statut de preparation : en attente, confirmee, prete, expediee, livree), puis fiche produit publique sur la marketplace. | Boutique en ligne & marketplace |
-| 0:50-1:00 | Ventes du jour, produits les plus vendus, ecart de caisse, valeur du stock : les rapports se calculent cote serveur. Retail est offert : vous payez la plateforme, pas le secteur. | Capture rapports (ventes, top produits, clotures de caisse, valorisation du stock), puis CTA et logo. | Rapports - module offert |
+| 0:00-0:08 | La caisse ferme. L'ecart, vous le calculez ou vous l'expliquez ? | Boutique en fin de journee, tiroir-caisse ouvert, un gerant qui compte. | Calcule, ou explique ? |
+| 0:08-0:22 | La caisse dit une chose, le stock une autre. A la fin du mois, personne ne sait qui a raison, et l'ecart se raconte au lieu de se calculer. | Ticket de caisse, puis fiche de stock. Deux chiffres differents pour le meme article. | Qui a raison ? |
+| 0:22-0:36 | La caisse ouvre une session, encaisse, imprime le ticket, et ferme sur un ecart calcule. Pas un ecart raconte. | Ouverture de session, encaissement, ticket, cloture avec ecart affiche. | Un ecart calcule. |
+| 0:36-0:50 | Chaque vente decremente le stock. Chaque entree, chaque perte, chaque transfert laisse un mouvement trace : le stock ne peut pas devenir negatif. | Mouvements de stock listes avec leur type. Une tentative de sortie impossible sur stock nul. | Un mouvement trace. |
+| 0:50-1:00 | La boutique en ligne vend le meme catalogue, et la marketplace n'expose que les vendeurs qui l'ont activee. Retail est offert : vous payez la plateforme, pas le secteur. | Boutique en ligne sur le meme catalogue. Marketplace avec vendeurs actifs seulement. | Le meme catalogue. |
 
-**CTA :** Activer le pack Retail depuis le site produit, sans frais de pack.
+**CTA :** Demander le pilote sur un point de vente — leopardo-rh.com/pilote
 
 **Son :** Percussions seches, tempo de comptoir, 108 BPM.
 
@@ -2921,7 +2921,7 @@ A coller tel quel dans un agent de production video. Le script est deja ecrit : 
 ```text
 ROLE : tu es realisateur-monteur video IA pour Leopardo, la suite metier des entreprises de terrain. Tu produis la video VID-36 a partir du script ci-dessous, sans rien inventer.
 
-LIVRABLE : VID-36 - "Retail : la caisse, le stock, la boutique en ligne"
+LIVRABLE : VID-36 - "Retail — l'ecart de caisse calcule, pas raconte"
 - Format 16:9, duree cible 60 s, 25 fps, master 3840x2160 ; declinaisons 1920x1080, 1080x1920 (9:16), 1080x1080 (1:1)
 - Voix off FR, debit 150-165 mots/min, ton pose, jamais publicitaire criard
 - Sous-titres .srt + .vtt (brules en version sociale, fichiers separes en version web)
@@ -2930,18 +2930,18 @@ LIVRABLE : VID-36 - "Retail : la caisse, le stock, la boutique en ligne"
 
 PUBLIC : Commercants, boutiques, superettes, e-commercants, gerants de point de vente
 OBJECTIF : Montrer le module Retail (BC-17) : caisse POS avec session et cloture, stock tenu par mouvements traces, commandes en ligne et marketplace Leopardo Marche, rapports de vente.
-ACCROCHE (0-3 s, doit tenir sans son) : "La caisse dit une chose, le stock une autre. A la fin du mois, personne ne sait qui a raison."
+ACCROCHE (0-3 s, doit tenir sans son) : "« La caisse ferme. L'ecart, vous le calculez ou vous l'expliquez ? »"
 
 DECOUPAGE A PRODUIRE (respecte les timecodes a la seconde) :
 | Temps | Voix off | Plan | Texte a l'ecran |
 |---|---|---|---|
-| 0:00-0:08 | La caisse dit une chose, le stock une autre. A la fin du mois, personne ne sait qui a raison. | Comptoir de boutique : un ticket imprime d'un cote, un cahier de stock de l'autre, deux chiffres qui ne se parlent pas. | Deux chiffres. Aucun accord. |
-| 0:08-0:22 | La caisse ouvre une session, encaisse, imprime le ticket, et ferme sur un ecart calcule. Pas un ecart raconte. | Capture POS : ouverture de session, encaissement multi-moyens (especes, carte, mobile), ticket, ecran de cloture avec attendu / compte / ecart. | Session, encaissement, cloture |
-| 0:22-0:36 | Chaque vente decremente le stock. Chaque entree, chaque perte, chaque transfert laisse un mouvement trace : le stock ne peut pas devenir negatif. | Capture stock : niveau par emplacement, journal des mouvements (achat, vente, ajustement, retour, transfert, perte), valorisation au cout moyen pondere. | Stock tenu par mouvements |
-| 0:36-0:50 | La boutique en ligne vend le meme catalogue, et la marketplace Leopardo Marche n'expose que les vendeurs qui l'ont activee. | Capture commande en ligne (statut de preparation : en attente, confirmee, prete, expediee, livree), puis fiche produit publique sur la marketplace. | Boutique en ligne & marketplace |
-| 0:50-1:00 | Ventes du jour, produits les plus vendus, ecart de caisse, valeur du stock : les rapports se calculent cote serveur. Retail est offert : vous payez la plateforme, pas le secteur. | Capture rapports (ventes, top produits, clotures de caisse, valorisation du stock), puis CTA et logo. | Rapports - module offert |
+| 0:00-0:08 | La caisse ferme. L'ecart, vous le calculez ou vous l'expliquez ? | Boutique en fin de journee, tiroir-caisse ouvert, un gerant qui compte. | Calcule, ou explique ? |
+| 0:08-0:22 | La caisse dit une chose, le stock une autre. A la fin du mois, personne ne sait qui a raison, et l'ecart se raconte au lieu de se calculer. | Ticket de caisse, puis fiche de stock. Deux chiffres differents pour le meme article. | Qui a raison ? |
+| 0:22-0:36 | La caisse ouvre une session, encaisse, imprime le ticket, et ferme sur un ecart calcule. Pas un ecart raconte. | Ouverture de session, encaissement, ticket, cloture avec ecart affiche. | Un ecart calcule. |
+| 0:36-0:50 | Chaque vente decremente le stock. Chaque entree, chaque perte, chaque transfert laisse un mouvement trace : le stock ne peut pas devenir negatif. | Mouvements de stock listes avec leur type. Une tentative de sortie impossible sur stock nul. | Un mouvement trace. |
+| 0:50-1:00 | La boutique en ligne vend le meme catalogue, et la marketplace n'expose que les vendeurs qui l'ont activee. Retail est offert : vous payez la plateforme, pas le secteur. | Boutique en ligne sur le meme catalogue. Marketplace avec vendeurs actifs seulement. | Le meme catalogue. |
 
-CTA FINAL : Activer le pack Retail depuis le site produit, sans frais de pack.
+CTA FINAL : Demander le pilote sur un point de vente — leopardo-rh.com/pilote
 
 CONTRAINTES NON NEGOCIABLES :
 1. Categorie = "suite metier des entreprises de terrain". Jamais "logiciel RH", "SaaS RH", "HR software", ni "Business OS".
@@ -2973,11 +2973,11 @@ Un prompt autonome par tache de production. Collez celui dont vous avez besoin.
 **Accroche (0-3 s)**
 
 ```text
-Genere le plan d'accroche de la video VID-36 "Retail : la caisse, le stock, la boutique en ligne".
+Genere le plan d'accroche de la video VID-36 "Retail — l'ecart de caisse calcule, pas raconte".
 Le plan doit tenir SANS SON : il se comprend image + texte seul.
-Accroche a mettre a l'ecran : "La caisse dit une chose, le stock une autre. A la fin du mois, personne ne sait qui a raison."
-Plan prevu : Comptoir de boutique : un ticket imprime d'un cote, un cahier de stock de l'autre, deux chiffres qui ne se parlent pas.
-Texte a l'ecran : Deux chiffres. Aucun accord.
+Accroche a mettre a l'ecran : "« La caisse ferme. L'ecart, vous le calculez ou vous l'expliquez ? »"
+Plan prevu : Boutique en fin de journee, tiroir-caisse ouvert, un gerant qui compte.
+Texte a l'ecran : Calcule, ou explique ?
 Format 16:9, 25 fps, palette fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, neutre #94A3B8 ; typographie Inter, 2 graisses maximum par plan.
 Contrainte : aucune promesse interdite, aucun chiffre non date.
 ```
@@ -2985,14 +2985,14 @@ Contrainte : aucune promesse interdite, aucun chiffre non date.
 **Voix off (FR)**
 
 ```text
-Genere la voix off FR de la video VID-36 "Retail : la caisse, le stock, la boutique en ligne".
+Genere la voix off FR de la video VID-36 "Retail — l'ecart de caisse calcule, pas raconte".
 Debit 150-165 mots/min, ton pose, jamais publicitaire criard.
 Texte a lire, dans l'ordre des timecodes :
-- 0:00-0:08 : La caisse dit une chose, le stock une autre. A la fin du mois, personne ne sait qui a raison.
-- 0:08-0:22 : La caisse ouvre une session, encaisse, imprime le ticket, et ferme sur un ecart calcule. Pas un ecart raconte.
-- 0:22-0:36 : Chaque vente decremente le stock. Chaque entree, chaque perte, chaque transfert laisse un mouvement trace : le stock ne peut pas devenir negatif.
-- 0:36-0:50 : La boutique en ligne vend le meme catalogue, et la marketplace Leopardo Marche n'expose que les vendeurs qui l'ont activee.
-- 0:50-1:00 : Ventes du jour, produits les plus vendus, ecart de caisse, valeur du stock : les rapports se calculent cote serveur. Retail est offert : vous payez la plateforme, pas le secteur.
+- 0:00-0:08 : La caisse ferme. L'ecart, vous le calculez ou vous l'expliquez ?
+- 0:08-0:22 : La caisse dit une chose, le stock une autre. A la fin du mois, personne ne sait qui a raison, et l'ecart se raconte au lieu de se calculer.
+- 0:22-0:36 : La caisse ouvre une session, encaisse, imprime le ticket, et ferme sur un ecart calcule. Pas un ecart raconte.
+- 0:36-0:50 : Chaque vente decremente le stock. Chaque entree, chaque perte, chaque transfert laisse un mouvement trace : le stock ne peut pas devenir negatif.
+- 0:50-1:00 : La boutique en ligne vend le meme catalogue, et la marketplace n'expose que les vendeurs qui l'ont activee. Retail est offert : vous payez la plateforme, pas le secteur.
 Sortie : piste voix off separee + .srt et .vtt alignes sur les timecodes.
 ```
 
@@ -3002,11 +3002,11 @@ Sortie : piste voix off separee + .srt et .vtt alignes sur les timecodes.
 Genere la shot-list des plans produit de la video VID-36.
 Chaque plan est une captation de l'application REELLEMENT livree, sur des donnees de demonstration fictives. Aucune maquette inventee.
 Plans a couvrir :
-- 0:00-0:08 : Comptoir de boutique : un ticket imprime d'un cote, un cahier de stock de l'autre, deux chiffres qui ne se parlent pas.
-- 0:08-0:22 : Capture POS : ouverture de session, encaissement multi-moyens (especes, carte, mobile), ticket, ecran de cloture avec attendu / compte / ecart.
-- 0:22-0:36 : Capture stock : niveau par emplacement, journal des mouvements (achat, vente, ajustement, retour, transfert, perte), valorisation au cout moyen pondere.
-- 0:36-0:50 : Capture commande en ligne (statut de preparation : en attente, confirmee, prete, expediee, livree), puis fiche produit publique sur la marketplace.
-- 0:50-1:00 : Capture rapports (ventes, top produits, clotures de caisse, valorisation du stock), puis CTA et logo.
+- 0:00-0:08 : Boutique en fin de journee, tiroir-caisse ouvert, un gerant qui compte.
+- 0:08-0:22 : Ticket de caisse, puis fiche de stock. Deux chiffres differents pour le meme article.
+- 0:22-0:36 : Ouverture de session, encaissement, ticket, cloture avec ecart affiche.
+- 0:36-0:50 : Mouvements de stock listes avec leur type. Une tentative de sortie impossible sur stock nul.
+- 0:50-1:00 : Boutique en ligne sur le meme catalogue. Marketplace avec vendeurs actifs seulement.
 Sortie : shot-list.csv (timecode, plan, source de la capture, statut).
 ```
 
@@ -3016,63 +3016,63 @@ Sortie : shot-list.csv (timecode, plan, source de la capture, statut).
 Genere les incrustations texte de la video VID-36.
 Le film doit rester comprehensible sans son : chaque plan porte son texte.
 Textes prevus :
-- 0:00-0:08 : Deux chiffres. Aucun accord.
-- 0:08-0:22 : Session, encaissement, cloture
-- 0:22-0:36 : Stock tenu par mouvements
-- 0:36-0:50 : Boutique en ligne & marketplace
-- 0:50-1:00 : Rapports - module offert
+- 0:00-0:08 : Calcule, ou explique ?
+- 0:08-0:22 : Qui a raison ?
+- 0:22-0:36 : Un ecart calcule.
+- 0:36-0:50 : Un mouvement trace.
+- 0:50-1:00 : Le meme catalogue.
 Typographie Inter, 2 graisses maximum par plan, palette fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, neutre #94A3B8 ; typographie Inter, 2 graisses maximum par plan.
 ```
 
 **Sous-titres (.srt / .vtt)**
 
 ```text
-Genere les sous-titres de la video VID-36 "Retail : la caisse, le stock, la boutique en ligne".
+Genere les sous-titres de la video VID-36 "Retail — l'ecart de caisse calcule, pas raconte".
 Deux fichiers : .srt et .vtt, alignes a la seconde sur les timecodes.
 Version sociale : sous-titres brules. Version web : fichiers separes.
 Texte source :
-- 0:00-0:08 : La caisse dit une chose, le stock une autre. A la fin du mois, personne ne sait qui a raison.
-- 0:08-0:22 : La caisse ouvre une session, encaisse, imprime le ticket, et ferme sur un ecart calcule. Pas un ecart raconte.
-- 0:22-0:36 : Chaque vente decremente le stock. Chaque entree, chaque perte, chaque transfert laisse un mouvement trace : le stock ne peut pas devenir negatif.
-- 0:36-0:50 : La boutique en ligne vend le meme catalogue, et la marketplace Leopardo Marche n'expose que les vendeurs qui l'ont activee.
-- 0:50-1:00 : Ventes du jour, produits les plus vendus, ecart de caisse, valeur du stock : les rapports se calculent cote serveur. Retail est offert : vous payez la plateforme, pas le secteur.
+- 0:00-0:08 : La caisse ferme. L'ecart, vous le calculez ou vous l'expliquez ?
+- 0:08-0:22 : La caisse dit une chose, le stock une autre. A la fin du mois, personne ne sait qui a raison, et l'ecart se raconte au lieu de se calculer.
+- 0:22-0:36 : La caisse ouvre une session, encaisse, imprime le ticket, et ferme sur un ecart calcule. Pas un ecart raconte.
+- 0:36-0:50 : Chaque vente decremente le stock. Chaque entree, chaque perte, chaque transfert laisse un mouvement trace : le stock ne peut pas devenir negatif.
+- 0:50-1:00 : La boutique en ligne vend le meme catalogue, et la marketplace n'expose que les vendeurs qui l'ont activee. Retail est offert : vous payez la plateforme, pas le secteur.
 ```
 
 **Miniature (1280x720 + 1080x1920)**
 
 ```text
-Genere la miniature de la video VID-36 "Retail : la caisse, le stock, la boutique en ligne".
+Genere la miniature de la video VID-36 "Retail — l'ecart de caisse calcule, pas raconte".
 Deux formats : 1280x720 (16:9) et 1080x1920 (9:16).
-Accroche lisible en petit : "La caisse dit une chose, le stock une autre. A la fin du mois, personne ne sait qui a raison."
+Accroche lisible en petit : "« La caisse ferme. L'ecart, vous le calculez ou vous l'expliquez ? »"
 Palette fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, neutre #94A3B8 ; typographie Inter, 2 graisses maximum par plan. Aucun logo client reel, aucun chiffre non date.
 ```
 
 **Declinaisons sociales (9:16, 1:1)**
 
 ```text
-Decline la video VID-36 "Retail : la caisse, le stock, la boutique en ligne" en formats sociaux.
+Decline la video VID-36 "Retail — l'ecart de caisse calcule, pas raconte" en formats sociaux.
 Depuis le master 16:9, produis 1080x1920 (9:16) et 1080x1080 (1:1).
 Recadrage qui garde le texte a l'ecran lisible et le CTA visible.
-CTA : Activer le pack Retail depuis le site produit, sans frais de pack.
+CTA : Demander le pilote sur un point de vente — leopardo-rh.com/pilote
 Sortie : leopardo_vid36_{lang}_9x16_v1.mp4 et _1x1_v1.mp4.
 ```
 
-### VID-37 — Cagnottes solidaires : le lien, le don, le reversement
+### VID-37 — Cagnottes — la collecte verifiable
 
 - **Format :** 16:9 · **Duree :** 60 s · **Audience :** Associations, ONG, mutuelles, ecoles, entreprises citoyennes, collectifs
 - **Statut de production :** Redige
 - **Objectif :** Montrer le module Fundraising : cagnotte publiee par lien court, contributions par carte et mobile money, suivi de la collecte, reversement au beneficiaire.
-- **Hook :** « Une collecte qui vit dans un carnet et un telephone, personne ne peut la verifier. »
+- **Hook :** « « La collecte est close. Pouvez-vous montrer, don par don, ou l'argent est alle ? » »
 
 | Temps | Voix off | Plan | Texte a l'ecran |
 |---|---|---|---|
-| 0:00-0:08 | Une collecte qui vit dans un carnet et un telephone, personne ne peut la verifier. | Table de collecte : un carnet de dons manuscrit, un telephone qui sonne, une liste de noms a moitie remplie. | Qui a donne quoi ? |
-| 0:08-0:22 | La cagnotte se publie par un lien court. On le partage sur WhatsApp, sur les reseaux, ou par un QR code. Donner ne demande aucun compte. | Capture cagnotte : creation, publication, lien public court, page de don avec montants suggeres. | Un lien, une page de don |
-| 0:22-0:36 | Les contributions arrivent par carte bancaire ou par mobile money. Le montant est borne par la cagnotte, et le don peut rester anonyme. | Capture contribution : choix du montant, choix du moyen (carte, mobile money), option anonyme, message de soutien. | Carte & mobile money |
-| 0:36-0:50 | La collecte se suit en direct : montant atteint, nombre de contributions, mur des soutiens. Le responsable confirme aussi les dons en especes ou par virement. | Capture suivi : jauge de collecte, compteur de contributions, mur des soutiens, puis confirmation d'une contribution manuelle. | Suivi en direct |
-| 0:50-1:00 | Le solde se reverse au beneficiaire, par mobile money ou par virement, avec une trace de chaque etape. Le pack Cagnottes solidaires est offert. | Capture reversement : demande, traitement, statut paye, journal des etapes, puis CTA et logo. | Reversement trace - pack offert |
+| 0:00-0:08 | La collecte est close. Pouvez-vous montrer, don par don, ou l'argent est alle ? | Salle associative, un carnet de dons, un telephone avec des messages. Une table de comptage. | Don par don ? |
+| 0:08-0:22 | Une collecte qui vit dans un carnet et un telephone, personne ne peut la verifier. Et une collecte qu'on ne peut pas verifier ne se redemande pas. | Carnet annote, messages WhatsApp, especes non comptees. Puis un donateur qui hesite. | Non verifiable, non renouvelable. |
+| 0:22-0:36 | La cagnotte se publie par un lien court. On le partage sur WhatsApp, sur les reseaux, ou par un QR code. Donner ne demande aucun compte. | Lien court cree, partage, QR code scanne. Un don effectue sans creation de compte. | Donner sans compte. |
+| 0:36-0:50 | Les contributions arrivent par carte ou par mobile money. Le montant est borne par la cagnotte, et le don peut rester anonyme. Le responsable confirme aussi les dons en especes ou par virement. | Paiement carte et mobile money. Un don anonyme. Saisie manuelle d'un don en especes. | Carte, mobile money, especes. |
+| 0:50-1:00 | Le solde se reverse au beneficiaire, par mobile money ou par virement, avec une trace de chaque etape. Le pack Cagnottes solidaires est offert. | Reversement effectue, trace datee a chaque etape. Recu consultable. | Chaque etape tracee. |
 
-**CTA :** Activer le pack Cagnottes solidaires depuis le site produit, sans frais de pack.
+**CTA :** Demander le pilote sur une collecte — leopardo-rh.com/pilote
 
 **Son :** Nappe chaleureuse, cordes discretes, 92 BPM.
 
@@ -3085,7 +3085,7 @@ A coller tel quel dans un agent de production video. Le script est deja ecrit : 
 ```text
 ROLE : tu es realisateur-monteur video IA pour Leopardo, la suite metier des entreprises de terrain. Tu produis la video VID-37 a partir du script ci-dessous, sans rien inventer.
 
-LIVRABLE : VID-37 - "Cagnottes solidaires : le lien, le don, le reversement"
+LIVRABLE : VID-37 - "Cagnottes — la collecte verifiable"
 - Format 16:9, duree cible 60 s, 25 fps, master 3840x2160 ; declinaisons 1920x1080, 1080x1920 (9:16), 1080x1080 (1:1)
 - Voix off FR, debit 150-165 mots/min, ton pose, jamais publicitaire criard
 - Sous-titres .srt + .vtt (brules en version sociale, fichiers separes en version web)
@@ -3094,18 +3094,18 @@ LIVRABLE : VID-37 - "Cagnottes solidaires : le lien, le don, le reversement"
 
 PUBLIC : Associations, ONG, mutuelles, ecoles, entreprises citoyennes, collectifs
 OBJECTIF : Montrer le module Fundraising : cagnotte publiee par lien court, contributions par carte et mobile money, suivi de la collecte, reversement au beneficiaire.
-ACCROCHE (0-3 s, doit tenir sans son) : "Une collecte qui vit dans un carnet et un telephone, personne ne peut la verifier."
+ACCROCHE (0-3 s, doit tenir sans son) : "« La collecte est close. Pouvez-vous montrer, don par don, ou l'argent est alle ? »"
 
 DECOUPAGE A PRODUIRE (respecte les timecodes a la seconde) :
 | Temps | Voix off | Plan | Texte a l'ecran |
 |---|---|---|---|
-| 0:00-0:08 | Une collecte qui vit dans un carnet et un telephone, personne ne peut la verifier. | Table de collecte : un carnet de dons manuscrit, un telephone qui sonne, une liste de noms a moitie remplie. | Qui a donne quoi ? |
-| 0:08-0:22 | La cagnotte se publie par un lien court. On le partage sur WhatsApp, sur les reseaux, ou par un QR code. Donner ne demande aucun compte. | Capture cagnotte : creation, publication, lien public court, page de don avec montants suggeres. | Un lien, une page de don |
-| 0:22-0:36 | Les contributions arrivent par carte bancaire ou par mobile money. Le montant est borne par la cagnotte, et le don peut rester anonyme. | Capture contribution : choix du montant, choix du moyen (carte, mobile money), option anonyme, message de soutien. | Carte & mobile money |
-| 0:36-0:50 | La collecte se suit en direct : montant atteint, nombre de contributions, mur des soutiens. Le responsable confirme aussi les dons en especes ou par virement. | Capture suivi : jauge de collecte, compteur de contributions, mur des soutiens, puis confirmation d'une contribution manuelle. | Suivi en direct |
-| 0:50-1:00 | Le solde se reverse au beneficiaire, par mobile money ou par virement, avec une trace de chaque etape. Le pack Cagnottes solidaires est offert. | Capture reversement : demande, traitement, statut paye, journal des etapes, puis CTA et logo. | Reversement trace - pack offert |
+| 0:00-0:08 | La collecte est close. Pouvez-vous montrer, don par don, ou l'argent est alle ? | Salle associative, un carnet de dons, un telephone avec des messages. Une table de comptage. | Don par don ? |
+| 0:08-0:22 | Une collecte qui vit dans un carnet et un telephone, personne ne peut la verifier. Et une collecte qu'on ne peut pas verifier ne se redemande pas. | Carnet annote, messages WhatsApp, especes non comptees. Puis un donateur qui hesite. | Non verifiable, non renouvelable. |
+| 0:22-0:36 | La cagnotte se publie par un lien court. On le partage sur WhatsApp, sur les reseaux, ou par un QR code. Donner ne demande aucun compte. | Lien court cree, partage, QR code scanne. Un don effectue sans creation de compte. | Donner sans compte. |
+| 0:36-0:50 | Les contributions arrivent par carte ou par mobile money. Le montant est borne par la cagnotte, et le don peut rester anonyme. Le responsable confirme aussi les dons en especes ou par virement. | Paiement carte et mobile money. Un don anonyme. Saisie manuelle d'un don en especes. | Carte, mobile money, especes. |
+| 0:50-1:00 | Le solde se reverse au beneficiaire, par mobile money ou par virement, avec une trace de chaque etape. Le pack Cagnottes solidaires est offert. | Reversement effectue, trace datee a chaque etape. Recu consultable. | Chaque etape tracee. |
 
-CTA FINAL : Activer le pack Cagnottes solidaires depuis le site produit, sans frais de pack.
+CTA FINAL : Demander le pilote sur une collecte — leopardo-rh.com/pilote
 
 CONTRAINTES NON NEGOCIABLES :
 1. Categorie = "suite metier des entreprises de terrain". Jamais "logiciel RH", "SaaS RH", "HR software", ni "Business OS".
@@ -3137,11 +3137,11 @@ Un prompt autonome par tache de production. Collez celui dont vous avez besoin.
 **Accroche (0-3 s)**
 
 ```text
-Genere le plan d'accroche de la video VID-37 "Cagnottes solidaires : le lien, le don, le reversement".
+Genere le plan d'accroche de la video VID-37 "Cagnottes — la collecte verifiable".
 Le plan doit tenir SANS SON : il se comprend image + texte seul.
-Accroche a mettre a l'ecran : "Une collecte qui vit dans un carnet et un telephone, personne ne peut la verifier."
-Plan prevu : Table de collecte : un carnet de dons manuscrit, un telephone qui sonne, une liste de noms a moitie remplie.
-Texte a l'ecran : Qui a donne quoi ?
+Accroche a mettre a l'ecran : "« La collecte est close. Pouvez-vous montrer, don par don, ou l'argent est alle ? »"
+Plan prevu : Salle associative, un carnet de dons, un telephone avec des messages. Une table de comptage.
+Texte a l'ecran : Don par don ?
 Format 16:9, 25 fps, palette fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, neutre #94A3B8 ; typographie Inter, 2 graisses maximum par plan.
 Contrainte : aucune promesse interdite, aucun chiffre non date.
 ```
@@ -3149,13 +3149,13 @@ Contrainte : aucune promesse interdite, aucun chiffre non date.
 **Voix off (FR)**
 
 ```text
-Genere la voix off FR de la video VID-37 "Cagnottes solidaires : le lien, le don, le reversement".
+Genere la voix off FR de la video VID-37 "Cagnottes — la collecte verifiable".
 Debit 150-165 mots/min, ton pose, jamais publicitaire criard.
 Texte a lire, dans l'ordre des timecodes :
-- 0:00-0:08 : Une collecte qui vit dans un carnet et un telephone, personne ne peut la verifier.
-- 0:08-0:22 : La cagnotte se publie par un lien court. On le partage sur WhatsApp, sur les reseaux, ou par un QR code. Donner ne demande aucun compte.
-- 0:22-0:36 : Les contributions arrivent par carte bancaire ou par mobile money. Le montant est borne par la cagnotte, et le don peut rester anonyme.
-- 0:36-0:50 : La collecte se suit en direct : montant atteint, nombre de contributions, mur des soutiens. Le responsable confirme aussi les dons en especes ou par virement.
+- 0:00-0:08 : La collecte est close. Pouvez-vous montrer, don par don, ou l'argent est alle ?
+- 0:08-0:22 : Une collecte qui vit dans un carnet et un telephone, personne ne peut la verifier. Et une collecte qu'on ne peut pas verifier ne se redemande pas.
+- 0:22-0:36 : La cagnotte se publie par un lien court. On le partage sur WhatsApp, sur les reseaux, ou par un QR code. Donner ne demande aucun compte.
+- 0:36-0:50 : Les contributions arrivent par carte ou par mobile money. Le montant est borne par la cagnotte, et le don peut rester anonyme. Le responsable confirme aussi les dons en especes ou par virement.
 - 0:50-1:00 : Le solde se reverse au beneficiaire, par mobile money ou par virement, avec une trace de chaque etape. Le pack Cagnottes solidaires est offert.
 Sortie : piste voix off separee + .srt et .vtt alignes sur les timecodes.
 ```
@@ -3166,11 +3166,11 @@ Sortie : piste voix off separee + .srt et .vtt alignes sur les timecodes.
 Genere la shot-list des plans produit de la video VID-37.
 Chaque plan est une captation de l'application REELLEMENT livree, sur des donnees de demonstration fictives. Aucune maquette inventee.
 Plans a couvrir :
-- 0:00-0:08 : Table de collecte : un carnet de dons manuscrit, un telephone qui sonne, une liste de noms a moitie remplie.
-- 0:08-0:22 : Capture cagnotte : creation, publication, lien public court, page de don avec montants suggeres.
-- 0:22-0:36 : Capture contribution : choix du montant, choix du moyen (carte, mobile money), option anonyme, message de soutien.
-- 0:36-0:50 : Capture suivi : jauge de collecte, compteur de contributions, mur des soutiens, puis confirmation d'une contribution manuelle.
-- 0:50-1:00 : Capture reversement : demande, traitement, statut paye, journal des etapes, puis CTA et logo.
+- 0:00-0:08 : Salle associative, un carnet de dons, un telephone avec des messages. Une table de comptage.
+- 0:08-0:22 : Carnet annote, messages WhatsApp, especes non comptees. Puis un donateur qui hesite.
+- 0:22-0:36 : Lien court cree, partage, QR code scanne. Un don effectue sans creation de compte.
+- 0:36-0:50 : Paiement carte et mobile money. Un don anonyme. Saisie manuelle d'un don en especes.
+- 0:50-1:00 : Reversement effectue, trace datee a chaque etape. Recu consultable.
 Sortie : shot-list.csv (timecode, plan, source de la capture, statut).
 ```
 
@@ -3180,63 +3180,63 @@ Sortie : shot-list.csv (timecode, plan, source de la capture, statut).
 Genere les incrustations texte de la video VID-37.
 Le film doit rester comprehensible sans son : chaque plan porte son texte.
 Textes prevus :
-- 0:00-0:08 : Qui a donne quoi ?
-- 0:08-0:22 : Un lien, une page de don
-- 0:22-0:36 : Carte & mobile money
-- 0:36-0:50 : Suivi en direct
-- 0:50-1:00 : Reversement trace - pack offert
+- 0:00-0:08 : Don par don ?
+- 0:08-0:22 : Non verifiable, non renouvelable.
+- 0:22-0:36 : Donner sans compte.
+- 0:36-0:50 : Carte, mobile money, especes.
+- 0:50-1:00 : Chaque etape tracee.
 Typographie Inter, 2 graisses maximum par plan, palette fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, neutre #94A3B8 ; typographie Inter, 2 graisses maximum par plan.
 ```
 
 **Sous-titres (.srt / .vtt)**
 
 ```text
-Genere les sous-titres de la video VID-37 "Cagnottes solidaires : le lien, le don, le reversement".
+Genere les sous-titres de la video VID-37 "Cagnottes — la collecte verifiable".
 Deux fichiers : .srt et .vtt, alignes a la seconde sur les timecodes.
 Version sociale : sous-titres brules. Version web : fichiers separes.
 Texte source :
-- 0:00-0:08 : Une collecte qui vit dans un carnet et un telephone, personne ne peut la verifier.
-- 0:08-0:22 : La cagnotte se publie par un lien court. On le partage sur WhatsApp, sur les reseaux, ou par un QR code. Donner ne demande aucun compte.
-- 0:22-0:36 : Les contributions arrivent par carte bancaire ou par mobile money. Le montant est borne par la cagnotte, et le don peut rester anonyme.
-- 0:36-0:50 : La collecte se suit en direct : montant atteint, nombre de contributions, mur des soutiens. Le responsable confirme aussi les dons en especes ou par virement.
+- 0:00-0:08 : La collecte est close. Pouvez-vous montrer, don par don, ou l'argent est alle ?
+- 0:08-0:22 : Une collecte qui vit dans un carnet et un telephone, personne ne peut la verifier. Et une collecte qu'on ne peut pas verifier ne se redemande pas.
+- 0:22-0:36 : La cagnotte se publie par un lien court. On le partage sur WhatsApp, sur les reseaux, ou par un QR code. Donner ne demande aucun compte.
+- 0:36-0:50 : Les contributions arrivent par carte ou par mobile money. Le montant est borne par la cagnotte, et le don peut rester anonyme. Le responsable confirme aussi les dons en especes ou par virement.
 - 0:50-1:00 : Le solde se reverse au beneficiaire, par mobile money ou par virement, avec une trace de chaque etape. Le pack Cagnottes solidaires est offert.
 ```
 
 **Miniature (1280x720 + 1080x1920)**
 
 ```text
-Genere la miniature de la video VID-37 "Cagnottes solidaires : le lien, le don, le reversement".
+Genere la miniature de la video VID-37 "Cagnottes — la collecte verifiable".
 Deux formats : 1280x720 (16:9) et 1080x1920 (9:16).
-Accroche lisible en petit : "Une collecte qui vit dans un carnet et un telephone, personne ne peut la verifier."
+Accroche lisible en petit : "« La collecte est close. Pouvez-vous montrer, don par don, ou l'argent est alle ? »"
 Palette fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, neutre #94A3B8 ; typographie Inter, 2 graisses maximum par plan. Aucun logo client reel, aucun chiffre non date.
 ```
 
 **Declinaisons sociales (9:16, 1:1)**
 
 ```text
-Decline la video VID-37 "Cagnottes solidaires : le lien, le don, le reversement" en formats sociaux.
+Decline la video VID-37 "Cagnottes — la collecte verifiable" en formats sociaux.
 Depuis le master 16:9, produis 1080x1920 (9:16) et 1080x1080 (1:1).
 Recadrage qui garde le texte a l'ecran lisible et le CTA visible.
-CTA : Activer le pack Cagnottes solidaires depuis le site produit, sans frais de pack.
+CTA : Demander le pilote sur une collecte — leopardo-rh.com/pilote
 Sortie : leopardo_vid37_{lang}_9x16_v1.mp4 et _1x1_v1.mp4.
 ```
 
-### VID-38 — Cabinet comptable : le dossier, le partage, l'export
+### VID-38 — Cabinet comptable — la piece, le lettrage, l'export
 
 - **Format :** 16:9 · **Duree :** 60 s · **Audience :** Experts-comptables, cabinets partenaires, DAF, responsables administratifs et financiers
 - **Statut de production :** Redige
 - **Objectif :** Montrer le parcours du cabinet : documents comptables partages par lien a duree limitee, ecritures et lettrage, export FEC normalise, cloture d'exercice.
-- **Hook :** « Chaque client a son format d'export. Chaque fin de mois recommence par une chasse aux pieces. »
+- **Hook :** « « Fin de mois : combien d'heures passees a reclamer des pieces a vos clients ? » »
 
 | Temps | Voix off | Plan | Texte a l'ecran |
 |---|---|---|---|
-| 0:00-0:08 | Chaque client a son format d'export. Chaque fin de mois recommence par une chasse aux pieces. | Bureau d'expert-comptable : plusieurs dossiers papier empiles, une boite mail ouverte, des pieces jointes en desordre. | Le mois recommence par la chasse aux pieces. |
-| 0:08-0:22 | Les documents comptables se partagent par un lien a duree limitee. Le destinataire ouvre le document, et rien d'autre. | Capture partage : choix du document, destinataire, duree d'expiration, lien genere, portail public de consultation. | Partage a duree limitee |
-| 0:22-0:36 | Factures, avoirs, devis, bons de livraison : chaque piece a son statut, du brouillon au paiement, avec les reglements rattaches. | Capture documents : liste des pieces par type, statut (brouillon, envoye, partiellement paye, paye, en retard), reglements. | Pieces & statuts |
-| 0:36-0:50 | Les ecritures se lettrent dans l'outil, avec une trace de qui a rapproche quoi. L'export FEC sort dans le format attendu par le cabinet. | Capture lettrage (rapprochement des ecritures, trace), puis export FEC de la periode. | Lettrage & export FEC |
-| 0:50-1:00 | L'exercice se cloture quand les comptes sont prets, pas quand la date l'impose. Leopardo, pour le cabinet et son client, dans le meme outil. | Capture cloture d'exercice et periode verrouillee, puis CTA et logo. | Cloture maitrisee |
+| 0:00-0:08 | Fin de mois : combien d'heures passees a reclamer des pieces a vos clients ? | Bureau de cabinet, fin de mois. Boite mail pleine, appels en attente, dossiers ouverts. | Combien d'heures ? |
+| 0:08-0:22 | Chaque client a son format d'export. Chaque fin de mois recommence par une chasse aux pieces, et le cabinet paie ce temps deux fois : en heures et en retard de cloture. | Trois formats d'export differents. Un tableau de suivi des pieces manquantes. | Le temps, paye deux fois. |
+| 0:22-0:36 | Les documents comptables se partagent par un lien a duree limitee. Le destinataire ouvre le document, et rien d'autre. | Lien cree avec une date d'expiration. Le client ouvre un seul document, sans acces au reste. | Un document, rien d'autre. |
+| 0:36-0:50 | Factures, avoirs, devis, bons de livraison : chaque piece a son statut, du brouillon au paiement, avec les reglements rattaches. Les ecritures se lettrent avec une trace de qui a rapproche quoi. | Liste de pieces avec statuts. Lettrage avec auteur et date. | Chaque piece, son statut. |
+| 0:50-1:00 | L'export FEC sort dans le format attendu. L'exercice se cloture quand les comptes sont prets, pas quand la date l'impose. Leopardo, pour le cabinet et son client, dans le meme outil. | Export FEC genere. Cloture validee. Deux ecrans cote a cote : cabinet et client. | Cloturer quand c'est pret. |
 
-**CTA :** Commencer l'essai 14 jours, sans carte.
+**CTA :** Demander le pilote sur un portefeuille — leopardo-rh.com/pilote
 
 **Son :** Neutre, precis, metronomique, 96 BPM.
 
@@ -3249,7 +3249,7 @@ A coller tel quel dans un agent de production video. Le script est deja ecrit : 
 ```text
 ROLE : tu es realisateur-monteur video IA pour Leopardo, la suite metier des entreprises de terrain. Tu produis la video VID-38 a partir du script ci-dessous, sans rien inventer.
 
-LIVRABLE : VID-38 - "Cabinet comptable : le dossier, le partage, l'export"
+LIVRABLE : VID-38 - "Cabinet comptable — la piece, le lettrage, l'export"
 - Format 16:9, duree cible 60 s, 25 fps, master 3840x2160 ; declinaisons 1920x1080, 1080x1920 (9:16), 1080x1080 (1:1)
 - Voix off FR, debit 150-165 mots/min, ton pose, jamais publicitaire criard
 - Sous-titres .srt + .vtt (brules en version sociale, fichiers separes en version web)
@@ -3258,18 +3258,18 @@ LIVRABLE : VID-38 - "Cabinet comptable : le dossier, le partage, l'export"
 
 PUBLIC : Experts-comptables, cabinets partenaires, DAF, responsables administratifs et financiers
 OBJECTIF : Montrer le parcours du cabinet : documents comptables partages par lien a duree limitee, ecritures et lettrage, export FEC normalise, cloture d'exercice.
-ACCROCHE (0-3 s, doit tenir sans son) : "Chaque client a son format d'export. Chaque fin de mois recommence par une chasse aux pieces."
+ACCROCHE (0-3 s, doit tenir sans son) : "« Fin de mois : combien d'heures passees a reclamer des pieces a vos clients ? »"
 
 DECOUPAGE A PRODUIRE (respecte les timecodes a la seconde) :
 | Temps | Voix off | Plan | Texte a l'ecran |
 |---|---|---|---|
-| 0:00-0:08 | Chaque client a son format d'export. Chaque fin de mois recommence par une chasse aux pieces. | Bureau d'expert-comptable : plusieurs dossiers papier empiles, une boite mail ouverte, des pieces jointes en desordre. | Le mois recommence par la chasse aux pieces. |
-| 0:08-0:22 | Les documents comptables se partagent par un lien a duree limitee. Le destinataire ouvre le document, et rien d'autre. | Capture partage : choix du document, destinataire, duree d'expiration, lien genere, portail public de consultation. | Partage a duree limitee |
-| 0:22-0:36 | Factures, avoirs, devis, bons de livraison : chaque piece a son statut, du brouillon au paiement, avec les reglements rattaches. | Capture documents : liste des pieces par type, statut (brouillon, envoye, partiellement paye, paye, en retard), reglements. | Pieces & statuts |
-| 0:36-0:50 | Les ecritures se lettrent dans l'outil, avec une trace de qui a rapproche quoi. L'export FEC sort dans le format attendu par le cabinet. | Capture lettrage (rapprochement des ecritures, trace), puis export FEC de la periode. | Lettrage & export FEC |
-| 0:50-1:00 | L'exercice se cloture quand les comptes sont prets, pas quand la date l'impose. Leopardo, pour le cabinet et son client, dans le meme outil. | Capture cloture d'exercice et periode verrouillee, puis CTA et logo. | Cloture maitrisee |
+| 0:00-0:08 | Fin de mois : combien d'heures passees a reclamer des pieces a vos clients ? | Bureau de cabinet, fin de mois. Boite mail pleine, appels en attente, dossiers ouverts. | Combien d'heures ? |
+| 0:08-0:22 | Chaque client a son format d'export. Chaque fin de mois recommence par une chasse aux pieces, et le cabinet paie ce temps deux fois : en heures et en retard de cloture. | Trois formats d'export differents. Un tableau de suivi des pieces manquantes. | Le temps, paye deux fois. |
+| 0:22-0:36 | Les documents comptables se partagent par un lien a duree limitee. Le destinataire ouvre le document, et rien d'autre. | Lien cree avec une date d'expiration. Le client ouvre un seul document, sans acces au reste. | Un document, rien d'autre. |
+| 0:36-0:50 | Factures, avoirs, devis, bons de livraison : chaque piece a son statut, du brouillon au paiement, avec les reglements rattaches. Les ecritures se lettrent avec une trace de qui a rapproche quoi. | Liste de pieces avec statuts. Lettrage avec auteur et date. | Chaque piece, son statut. |
+| 0:50-1:00 | L'export FEC sort dans le format attendu. L'exercice se cloture quand les comptes sont prets, pas quand la date l'impose. Leopardo, pour le cabinet et son client, dans le meme outil. | Export FEC genere. Cloture validee. Deux ecrans cote a cote : cabinet et client. | Cloturer quand c'est pret. |
 
-CTA FINAL : Commencer l'essai 14 jours, sans carte.
+CTA FINAL : Demander le pilote sur un portefeuille — leopardo-rh.com/pilote
 
 CONTRAINTES NON NEGOCIABLES :
 1. Categorie = "suite metier des entreprises de terrain". Jamais "logiciel RH", "SaaS RH", "HR software", ni "Business OS".
@@ -3301,11 +3301,11 @@ Un prompt autonome par tache de production. Collez celui dont vous avez besoin.
 **Accroche (0-3 s)**
 
 ```text
-Genere le plan d'accroche de la video VID-38 "Cabinet comptable : le dossier, le partage, l'export".
+Genere le plan d'accroche de la video VID-38 "Cabinet comptable — la piece, le lettrage, l'export".
 Le plan doit tenir SANS SON : il se comprend image + texte seul.
-Accroche a mettre a l'ecran : "Chaque client a son format d'export. Chaque fin de mois recommence par une chasse aux pieces."
-Plan prevu : Bureau d'expert-comptable : plusieurs dossiers papier empiles, une boite mail ouverte, des pieces jointes en desordre.
-Texte a l'ecran : Le mois recommence par la chasse aux pieces.
+Accroche a mettre a l'ecran : "« Fin de mois : combien d'heures passees a reclamer des pieces a vos clients ? »"
+Plan prevu : Bureau de cabinet, fin de mois. Boite mail pleine, appels en attente, dossiers ouverts.
+Texte a l'ecran : Combien d'heures ?
 Format 16:9, 25 fps, palette fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, neutre #94A3B8 ; typographie Inter, 2 graisses maximum par plan.
 Contrainte : aucune promesse interdite, aucun chiffre non date.
 ```
@@ -3313,14 +3313,14 @@ Contrainte : aucune promesse interdite, aucun chiffre non date.
 **Voix off (FR)**
 
 ```text
-Genere la voix off FR de la video VID-38 "Cabinet comptable : le dossier, le partage, l'export".
+Genere la voix off FR de la video VID-38 "Cabinet comptable — la piece, le lettrage, l'export".
 Debit 150-165 mots/min, ton pose, jamais publicitaire criard.
 Texte a lire, dans l'ordre des timecodes :
-- 0:00-0:08 : Chaque client a son format d'export. Chaque fin de mois recommence par une chasse aux pieces.
-- 0:08-0:22 : Les documents comptables se partagent par un lien a duree limitee. Le destinataire ouvre le document, et rien d'autre.
-- 0:22-0:36 : Factures, avoirs, devis, bons de livraison : chaque piece a son statut, du brouillon au paiement, avec les reglements rattaches.
-- 0:36-0:50 : Les ecritures se lettrent dans l'outil, avec une trace de qui a rapproche quoi. L'export FEC sort dans le format attendu par le cabinet.
-- 0:50-1:00 : L'exercice se cloture quand les comptes sont prets, pas quand la date l'impose. Leopardo, pour le cabinet et son client, dans le meme outil.
+- 0:00-0:08 : Fin de mois : combien d'heures passees a reclamer des pieces a vos clients ?
+- 0:08-0:22 : Chaque client a son format d'export. Chaque fin de mois recommence par une chasse aux pieces, et le cabinet paie ce temps deux fois : en heures et en retard de cloture.
+- 0:22-0:36 : Les documents comptables se partagent par un lien a duree limitee. Le destinataire ouvre le document, et rien d'autre.
+- 0:36-0:50 : Factures, avoirs, devis, bons de livraison : chaque piece a son statut, du brouillon au paiement, avec les reglements rattaches. Les ecritures se lettrent avec une trace de qui a rapproche quoi.
+- 0:50-1:00 : L'export FEC sort dans le format attendu. L'exercice se cloture quand les comptes sont prets, pas quand la date l'impose. Leopardo, pour le cabinet et son client, dans le meme outil.
 Sortie : piste voix off separee + .srt et .vtt alignes sur les timecodes.
 ```
 
@@ -3330,11 +3330,11 @@ Sortie : piste voix off separee + .srt et .vtt alignes sur les timecodes.
 Genere la shot-list des plans produit de la video VID-38.
 Chaque plan est une captation de l'application REELLEMENT livree, sur des donnees de demonstration fictives. Aucune maquette inventee.
 Plans a couvrir :
-- 0:00-0:08 : Bureau d'expert-comptable : plusieurs dossiers papier empiles, une boite mail ouverte, des pieces jointes en desordre.
-- 0:08-0:22 : Capture partage : choix du document, destinataire, duree d'expiration, lien genere, portail public de consultation.
-- 0:22-0:36 : Capture documents : liste des pieces par type, statut (brouillon, envoye, partiellement paye, paye, en retard), reglements.
-- 0:36-0:50 : Capture lettrage (rapprochement des ecritures, trace), puis export FEC de la periode.
-- 0:50-1:00 : Capture cloture d'exercice et periode verrouillee, puis CTA et logo.
+- 0:00-0:08 : Bureau de cabinet, fin de mois. Boite mail pleine, appels en attente, dossiers ouverts.
+- 0:08-0:22 : Trois formats d'export differents. Un tableau de suivi des pieces manquantes.
+- 0:22-0:36 : Lien cree avec une date d'expiration. Le client ouvre un seul document, sans acces au reste.
+- 0:36-0:50 : Liste de pieces avec statuts. Lettrage avec auteur et date.
+- 0:50-1:00 : Export FEC genere. Cloture validee. Deux ecrans cote a cote : cabinet et client.
 Sortie : shot-list.csv (timecode, plan, source de la capture, statut).
 ```
 
@@ -3344,44 +3344,44 @@ Sortie : shot-list.csv (timecode, plan, source de la capture, statut).
 Genere les incrustations texte de la video VID-38.
 Le film doit rester comprehensible sans son : chaque plan porte son texte.
 Textes prevus :
-- 0:00-0:08 : Le mois recommence par la chasse aux pieces.
-- 0:08-0:22 : Partage a duree limitee
-- 0:22-0:36 : Pieces & statuts
-- 0:36-0:50 : Lettrage & export FEC
-- 0:50-1:00 : Cloture maitrisee
+- 0:00-0:08 : Combien d'heures ?
+- 0:08-0:22 : Le temps, paye deux fois.
+- 0:22-0:36 : Un document, rien d'autre.
+- 0:36-0:50 : Chaque piece, son statut.
+- 0:50-1:00 : Cloturer quand c'est pret.
 Typographie Inter, 2 graisses maximum par plan, palette fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, neutre #94A3B8 ; typographie Inter, 2 graisses maximum par plan.
 ```
 
 **Sous-titres (.srt / .vtt)**
 
 ```text
-Genere les sous-titres de la video VID-38 "Cabinet comptable : le dossier, le partage, l'export".
+Genere les sous-titres de la video VID-38 "Cabinet comptable — la piece, le lettrage, l'export".
 Deux fichiers : .srt et .vtt, alignes a la seconde sur les timecodes.
 Version sociale : sous-titres brules. Version web : fichiers separes.
 Texte source :
-- 0:00-0:08 : Chaque client a son format d'export. Chaque fin de mois recommence par une chasse aux pieces.
-- 0:08-0:22 : Les documents comptables se partagent par un lien a duree limitee. Le destinataire ouvre le document, et rien d'autre.
-- 0:22-0:36 : Factures, avoirs, devis, bons de livraison : chaque piece a son statut, du brouillon au paiement, avec les reglements rattaches.
-- 0:36-0:50 : Les ecritures se lettrent dans l'outil, avec une trace de qui a rapproche quoi. L'export FEC sort dans le format attendu par le cabinet.
-- 0:50-1:00 : L'exercice se cloture quand les comptes sont prets, pas quand la date l'impose. Leopardo, pour le cabinet et son client, dans le meme outil.
+- 0:00-0:08 : Fin de mois : combien d'heures passees a reclamer des pieces a vos clients ?
+- 0:08-0:22 : Chaque client a son format d'export. Chaque fin de mois recommence par une chasse aux pieces, et le cabinet paie ce temps deux fois : en heures et en retard de cloture.
+- 0:22-0:36 : Les documents comptables se partagent par un lien a duree limitee. Le destinataire ouvre le document, et rien d'autre.
+- 0:36-0:50 : Factures, avoirs, devis, bons de livraison : chaque piece a son statut, du brouillon au paiement, avec les reglements rattaches. Les ecritures se lettrent avec une trace de qui a rapproche quoi.
+- 0:50-1:00 : L'export FEC sort dans le format attendu. L'exercice se cloture quand les comptes sont prets, pas quand la date l'impose. Leopardo, pour le cabinet et son client, dans le meme outil.
 ```
 
 **Miniature (1280x720 + 1080x1920)**
 
 ```text
-Genere la miniature de la video VID-38 "Cabinet comptable : le dossier, le partage, l'export".
+Genere la miniature de la video VID-38 "Cabinet comptable — la piece, le lettrage, l'export".
 Deux formats : 1280x720 (16:9) et 1080x1920 (9:16).
-Accroche lisible en petit : "Chaque client a son format d'export. Chaque fin de mois recommence par une chasse aux pieces."
+Accroche lisible en petit : "« Fin de mois : combien d'heures passees a reclamer des pieces a vos clients ? »"
 Palette fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, neutre #94A3B8 ; typographie Inter, 2 graisses maximum par plan. Aucun logo client reel, aucun chiffre non date.
 ```
 
 **Declinaisons sociales (9:16, 1:1)**
 
 ```text
-Decline la video VID-38 "Cabinet comptable : le dossier, le partage, l'export" en formats sociaux.
+Decline la video VID-38 "Cabinet comptable — la piece, le lettrage, l'export" en formats sociaux.
 Depuis le master 16:9, produis 1080x1920 (9:16) et 1080x1080 (1:1).
 Recadrage qui garde le texte a l'ecran lisible et le CTA visible.
-CTA : Commencer l'essai 14 jours, sans carte.
+CTA : Demander le pilote sur un portefeuille — leopardo-rh.com/pilote
 Sortie : leopardo_vid38_{lang}_9x16_v1.mp4 et _1x1_v1.mp4.
 ```
 
@@ -3389,21 +3389,21 @@ Sortie : leopardo_vid38_{lang}_9x16_v1.mp4 et _1x1_v1.mp4.
 
 Un film par role : ce que chaque personne fait concretement dans Leopardo, en 45 secondes.
 
-### VID-13 — Employe : ma journee dans Leopardo
+### VID-13 — Employe — trois gestes, aucun appel aux RH
 
 - **Format :** 16:9 · **Duree :** 45 s · **Audience :** Collaborateurs, candidats, onboarding interne
 - **Statut de production :** Redige
 - **Objectif :** Montrer le self-service employe : pointer, demander un conge, consulter un bulletin. Aucune formation necessaire.
-- **Hook :** « Trois choses que vous faites deja. En trente secondes, sans appeler les RH. »
+- **Hook :** « « Premier jour. Trois gestes a savoir faire, et personne a appeler. » »
 
 | Temps | Voix off | Plan | Texte a l'ecran |
 |---|---|---|---|
-| 0:00-0:06 | Trois choses que vous faites deja. En trente secondes, sans appeler les RH. | Employe qui arrive au travail, telephone en main. | Sans appeler les RH. |
-| 0:06-0:18 | Vous pointez depuis votre telephone, ou sur le kiosque de l'entree. | Capture pointage mobile, puis kiosque. | Pointer |
-| 0:18-0:30 | Vous demandez un conge, et vous voyez ou en est la validation. | Capture demande de conge, statut. | Demander un conge |
-| 0:30-0:45 | Vous consultez votre bulletin de paie, archive et telechargeable. | Capture bulletin, telechargement. | Consulter mon bulletin |
+| 0:00-0:06 | Premier jour. Trois gestes a savoir faire, et personne a appeler. | Un nouvel employe, badge neuf, telephone en main. Il regarde autour de lui, hesitant. | Trois gestes. Personne a appeler. |
+| 0:06-0:18 | Vous pointez depuis votre telephone, ou sur le kiosque de l'entree. Le geste prend deux secondes, et il est enregistre. | Pointage sur telephone, puis sur kiosque. Un badge de confirmation apparait, une seule fois. | Pointer. Deux secondes. |
+| 0:18-0:30 | Vous demandez un conge, et vous voyez ou en est la validation. Pas de mail, pas de relance. | Formulaire de conge, puis statut qui passe de « demande » a « validee ». | Demander. Suivre. |
+| 0:30-0:45 | Vous consultez votre bulletin, archive et telechargeable. C'est tout ce que ce film avait a dire. | Bulletin PDF ouvert, puis telecharge. Retour au visage du nouvel employe, rassure. | Consulter. Telecharger. |
 
-**CTA :** Aucun CTA commercial : film d'onboarding, a integrer dans le parcours d'arrivee.
+**CTA :** Aucun CTA commercial — film d'onboarding, a integrer dans le parcours d'arrivee
 
 **Son :** Pop legere, 105 BPM.
 
@@ -3416,7 +3416,7 @@ A coller tel quel dans un agent de production video. Le script est deja ecrit : 
 ```text
 ROLE : tu es realisateur-monteur video IA pour Leopardo, la suite metier des entreprises de terrain. Tu produis la video VID-13 a partir du script ci-dessous, sans rien inventer.
 
-LIVRABLE : VID-13 - "Employe : ma journee dans Leopardo"
+LIVRABLE : VID-13 - "Employe — trois gestes, aucun appel aux RH"
 - Format 16:9, duree cible 45 s, 25 fps, master 3840x2160 ; declinaisons 1920x1080, 1080x1920 (9:16), 1080x1080 (1:1)
 - Voix off FR, debit 150-165 mots/min, ton pose, jamais publicitaire criard
 - Sous-titres .srt + .vtt (brules en version sociale, fichiers separes en version web)
@@ -3425,17 +3425,17 @@ LIVRABLE : VID-13 - "Employe : ma journee dans Leopardo"
 
 PUBLIC : Collaborateurs, candidats, onboarding interne
 OBJECTIF : Montrer le self-service employe : pointer, demander un conge, consulter un bulletin. Aucune formation necessaire.
-ACCROCHE (0-3 s, doit tenir sans son) : "Trois choses que vous faites deja. En trente secondes, sans appeler les RH."
+ACCROCHE (0-3 s, doit tenir sans son) : "« Premier jour. Trois gestes a savoir faire, et personne a appeler. »"
 
 DECOUPAGE A PRODUIRE (respecte les timecodes a la seconde) :
 | Temps | Voix off | Plan | Texte a l'ecran |
 |---|---|---|---|
-| 0:00-0:06 | Trois choses que vous faites deja. En trente secondes, sans appeler les RH. | Employe qui arrive au travail, telephone en main. | Sans appeler les RH. |
-| 0:06-0:18 | Vous pointez depuis votre telephone, ou sur le kiosque de l'entree. | Capture pointage mobile, puis kiosque. | Pointer |
-| 0:18-0:30 | Vous demandez un conge, et vous voyez ou en est la validation. | Capture demande de conge, statut. | Demander un conge |
-| 0:30-0:45 | Vous consultez votre bulletin de paie, archive et telechargeable. | Capture bulletin, telechargement. | Consulter mon bulletin |
+| 0:00-0:06 | Premier jour. Trois gestes a savoir faire, et personne a appeler. | Un nouvel employe, badge neuf, telephone en main. Il regarde autour de lui, hesitant. | Trois gestes. Personne a appeler. |
+| 0:06-0:18 | Vous pointez depuis votre telephone, ou sur le kiosque de l'entree. Le geste prend deux secondes, et il est enregistre. | Pointage sur telephone, puis sur kiosque. Un badge de confirmation apparait, une seule fois. | Pointer. Deux secondes. |
+| 0:18-0:30 | Vous demandez un conge, et vous voyez ou en est la validation. Pas de mail, pas de relance. | Formulaire de conge, puis statut qui passe de « demande » a « validee ». | Demander. Suivre. |
+| 0:30-0:45 | Vous consultez votre bulletin, archive et telechargeable. C'est tout ce que ce film avait a dire. | Bulletin PDF ouvert, puis telecharge. Retour au visage du nouvel employe, rassure. | Consulter. Telecharger. |
 
-CTA FINAL : Aucun CTA commercial : film d'onboarding, a integrer dans le parcours d'arrivee.
+CTA FINAL : Aucun CTA commercial — film d'onboarding, a integrer dans le parcours d'arrivee
 
 CONTRAINTES NON NEGOCIABLES :
 1. Categorie = "suite metier des entreprises de terrain". Jamais "logiciel RH", "SaaS RH", "HR software", ni "Business OS".
@@ -3467,11 +3467,11 @@ Un prompt autonome par tache de production. Collez celui dont vous avez besoin.
 **Accroche (0-3 s)**
 
 ```text
-Genere le plan d'accroche de la video VID-13 "Employe : ma journee dans Leopardo".
+Genere le plan d'accroche de la video VID-13 "Employe — trois gestes, aucun appel aux RH".
 Le plan doit tenir SANS SON : il se comprend image + texte seul.
-Accroche a mettre a l'ecran : "Trois choses que vous faites deja. En trente secondes, sans appeler les RH."
-Plan prevu : Employe qui arrive au travail, telephone en main.
-Texte a l'ecran : Sans appeler les RH.
+Accroche a mettre a l'ecran : "« Premier jour. Trois gestes a savoir faire, et personne a appeler. »"
+Plan prevu : Un nouvel employe, badge neuf, telephone en main. Il regarde autour de lui, hesitant.
+Texte a l'ecran : Trois gestes. Personne a appeler.
 Format 16:9, 25 fps, palette fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, neutre #94A3B8 ; typographie Inter, 2 graisses maximum par plan.
 Contrainte : aucune promesse interdite, aucun chiffre non date.
 ```
@@ -3479,13 +3479,13 @@ Contrainte : aucune promesse interdite, aucun chiffre non date.
 **Voix off (FR)**
 
 ```text
-Genere la voix off FR de la video VID-13 "Employe : ma journee dans Leopardo".
+Genere la voix off FR de la video VID-13 "Employe — trois gestes, aucun appel aux RH".
 Debit 150-165 mots/min, ton pose, jamais publicitaire criard.
 Texte a lire, dans l'ordre des timecodes :
-- 0:00-0:06 : Trois choses que vous faites deja. En trente secondes, sans appeler les RH.
-- 0:06-0:18 : Vous pointez depuis votre telephone, ou sur le kiosque de l'entree.
-- 0:18-0:30 : Vous demandez un conge, et vous voyez ou en est la validation.
-- 0:30-0:45 : Vous consultez votre bulletin de paie, archive et telechargeable.
+- 0:00-0:06 : Premier jour. Trois gestes a savoir faire, et personne a appeler.
+- 0:06-0:18 : Vous pointez depuis votre telephone, ou sur le kiosque de l'entree. Le geste prend deux secondes, et il est enregistre.
+- 0:18-0:30 : Vous demandez un conge, et vous voyez ou en est la validation. Pas de mail, pas de relance.
+- 0:30-0:45 : Vous consultez votre bulletin, archive et telechargeable. C'est tout ce que ce film avait a dire.
 Sortie : piste voix off separee + .srt et .vtt alignes sur les timecodes.
 ```
 
@@ -3495,10 +3495,10 @@ Sortie : piste voix off separee + .srt et .vtt alignes sur les timecodes.
 Genere la shot-list des plans produit de la video VID-13.
 Chaque plan est une captation de l'application REELLEMENT livree, sur des donnees de demonstration fictives. Aucune maquette inventee.
 Plans a couvrir :
-- 0:00-0:06 : Employe qui arrive au travail, telephone en main.
-- 0:06-0:18 : Capture pointage mobile, puis kiosque.
-- 0:18-0:30 : Capture demande de conge, statut.
-- 0:30-0:45 : Capture bulletin, telechargement.
+- 0:00-0:06 : Un nouvel employe, badge neuf, telephone en main. Il regarde autour de lui, hesitant.
+- 0:06-0:18 : Pointage sur telephone, puis sur kiosque. Un badge de confirmation apparait, une seule fois.
+- 0:18-0:30 : Formulaire de conge, puis statut qui passe de « demande » a « validee ».
+- 0:30-0:45 : Bulletin PDF ouvert, puis telecharge. Retour au visage du nouvel employe, rassure.
 Sortie : shot-list.csv (timecode, plan, source de la capture, statut).
 ```
 
@@ -3508,60 +3508,60 @@ Sortie : shot-list.csv (timecode, plan, source de la capture, statut).
 Genere les incrustations texte de la video VID-13.
 Le film doit rester comprehensible sans son : chaque plan porte son texte.
 Textes prevus :
-- 0:00-0:06 : Sans appeler les RH.
-- 0:06-0:18 : Pointer
-- 0:18-0:30 : Demander un conge
-- 0:30-0:45 : Consulter mon bulletin
+- 0:00-0:06 : Trois gestes. Personne a appeler.
+- 0:06-0:18 : Pointer. Deux secondes.
+- 0:18-0:30 : Demander. Suivre.
+- 0:30-0:45 : Consulter. Telecharger.
 Typographie Inter, 2 graisses maximum par plan, palette fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, neutre #94A3B8 ; typographie Inter, 2 graisses maximum par plan.
 ```
 
 **Sous-titres (.srt / .vtt)**
 
 ```text
-Genere les sous-titres de la video VID-13 "Employe : ma journee dans Leopardo".
+Genere les sous-titres de la video VID-13 "Employe — trois gestes, aucun appel aux RH".
 Deux fichiers : .srt et .vtt, alignes a la seconde sur les timecodes.
 Version sociale : sous-titres brules. Version web : fichiers separes.
 Texte source :
-- 0:00-0:06 : Trois choses que vous faites deja. En trente secondes, sans appeler les RH.
-- 0:06-0:18 : Vous pointez depuis votre telephone, ou sur le kiosque de l'entree.
-- 0:18-0:30 : Vous demandez un conge, et vous voyez ou en est la validation.
-- 0:30-0:45 : Vous consultez votre bulletin de paie, archive et telechargeable.
+- 0:00-0:06 : Premier jour. Trois gestes a savoir faire, et personne a appeler.
+- 0:06-0:18 : Vous pointez depuis votre telephone, ou sur le kiosque de l'entree. Le geste prend deux secondes, et il est enregistre.
+- 0:18-0:30 : Vous demandez un conge, et vous voyez ou en est la validation. Pas de mail, pas de relance.
+- 0:30-0:45 : Vous consultez votre bulletin, archive et telechargeable. C'est tout ce que ce film avait a dire.
 ```
 
 **Miniature (1280x720 + 1080x1920)**
 
 ```text
-Genere la miniature de la video VID-13 "Employe : ma journee dans Leopardo".
+Genere la miniature de la video VID-13 "Employe — trois gestes, aucun appel aux RH".
 Deux formats : 1280x720 (16:9) et 1080x1920 (9:16).
-Accroche lisible en petit : "Trois choses que vous faites deja. En trente secondes, sans appeler les RH."
+Accroche lisible en petit : "« Premier jour. Trois gestes a savoir faire, et personne a appeler. »"
 Palette fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, neutre #94A3B8 ; typographie Inter, 2 graisses maximum par plan. Aucun logo client reel, aucun chiffre non date.
 ```
 
 **Declinaisons sociales (9:16, 1:1)**
 
 ```text
-Decline la video VID-13 "Employe : ma journee dans Leopardo" en formats sociaux.
+Decline la video VID-13 "Employe — trois gestes, aucun appel aux RH" en formats sociaux.
 Depuis le master 16:9, produis 1080x1920 (9:16) et 1080x1080 (1:1).
 Recadrage qui garde le texte a l'ecran lisible et le CTA visible.
-CTA : Aucun CTA commercial : film d'onboarding, a integrer dans le parcours d'arrivee.
+CTA : Aucun CTA commercial — film d'onboarding, a integrer dans le parcours d'arrivee
 Sortie : leopardo_vid13_{lang}_9x16_v1.mp4 et _1x1_v1.mp4.
 ```
 
-### VID-14 — Manager : piloter sans attendre le rapport du vendredi
+### VID-14 — Manager — la semaine en cours, pas le rapport du vendredi
 
 - **Format :** 16:9 · **Duree :** 45 s · **Audience :** Managers operationnels, directeurs d'exploitation
 - **Statut de production :** Redige
 - **Objectif :** Montrer le tableau de bord manager : equipes, presence, validations, CRM.
-- **Hook :** « Le rapport du vendredi decrit une semaine deja finie. »
+- **Hook :** « « Le rapport du vendredi vous dit ce qui s'est passe. Que vous dit-il sur ce qui se passe maintenant ? » »
 
 | Temps | Voix off | Plan | Texte a l'ecran |
 |---|---|---|---|
-| 0:00-0:06 | Le rapport du vendredi decrit une semaine deja finie. | Classeur de rapports empiles. | Trop tard. |
-| 0:06-0:18 | Le tableau de bord montre la presence de vos equipes, aujourd'hui, maintenant. | Capture tableau de bord, presence du jour. | Aujourd'hui, maintenant |
-| 0:18-0:30 | Les demandes de conge et les validations arrivent dans une seule file. | Capture file de validation. | Une seule file |
-| 0:30-0:45 | Et le suivi client est dans le meme ecran que vos equipes. | Capture CRM, CTA. | Equipes & clients |
+| 0:00-0:06 | Le rapport du vendredi vous dit ce qui s'est passe. Que vous dit-il sur ce qui se passe maintenant ? | Bureau, vendredi 18 h. Un rapport imprime, une semaine deja finie a l'ecran. | Et maintenant ? |
+| 0:06-0:18 | La presence de vos equipes, aujourd'hui, maintenant. Pas la moyenne de la semaine derniere. | Tableau de bord de presence en direct, par site. Une absence du jour signalee. | Aujourd'hui. Maintenant. |
+| 0:18-0:30 | Les demandes de conge et les validations arrivent dans une seule file, avec le delai depuis la demande. | File unique de validations, triee par anciennete. Un delai de trois jours visible. | Une seule file. |
+| 0:30-0:45 | Et le suivi client est dans le meme ecran que vos equipes. Le manager voit la meme chose que le commercial, au meme moment. | Ecran partage entre equipe et suivi client. Deux personnes regardent le meme ecran. | La meme chose, au meme moment. |
 
-**CTA :** Commencer l'essai 14 jours, sans carte.
+**CTA :** Demander le pilote sur un site — leopardo-rh.com/pilote
 
 **Son :** Montant, 110 BPM.
 
@@ -3574,7 +3574,7 @@ A coller tel quel dans un agent de production video. Le script est deja ecrit : 
 ```text
 ROLE : tu es realisateur-monteur video IA pour Leopardo, la suite metier des entreprises de terrain. Tu produis la video VID-14 a partir du script ci-dessous, sans rien inventer.
 
-LIVRABLE : VID-14 - "Manager : piloter sans attendre le rapport du vendredi"
+LIVRABLE : VID-14 - "Manager — la semaine en cours, pas le rapport du vendredi"
 - Format 16:9, duree cible 45 s, 25 fps, master 3840x2160 ; declinaisons 1920x1080, 1080x1920 (9:16), 1080x1080 (1:1)
 - Voix off FR, debit 150-165 mots/min, ton pose, jamais publicitaire criard
 - Sous-titres .srt + .vtt (brules en version sociale, fichiers separes en version web)
@@ -3583,17 +3583,17 @@ LIVRABLE : VID-14 - "Manager : piloter sans attendre le rapport du vendredi"
 
 PUBLIC : Managers operationnels, directeurs d'exploitation
 OBJECTIF : Montrer le tableau de bord manager : equipes, presence, validations, CRM.
-ACCROCHE (0-3 s, doit tenir sans son) : "Le rapport du vendredi decrit une semaine deja finie."
+ACCROCHE (0-3 s, doit tenir sans son) : "« Le rapport du vendredi vous dit ce qui s'est passe. Que vous dit-il sur ce qui se passe maintenant ? »"
 
 DECOUPAGE A PRODUIRE (respecte les timecodes a la seconde) :
 | Temps | Voix off | Plan | Texte a l'ecran |
 |---|---|---|---|
-| 0:00-0:06 | Le rapport du vendredi decrit une semaine deja finie. | Classeur de rapports empiles. | Trop tard. |
-| 0:06-0:18 | Le tableau de bord montre la presence de vos equipes, aujourd'hui, maintenant. | Capture tableau de bord, presence du jour. | Aujourd'hui, maintenant |
-| 0:18-0:30 | Les demandes de conge et les validations arrivent dans une seule file. | Capture file de validation. | Une seule file |
-| 0:30-0:45 | Et le suivi client est dans le meme ecran que vos equipes. | Capture CRM, CTA. | Equipes & clients |
+| 0:00-0:06 | Le rapport du vendredi vous dit ce qui s'est passe. Que vous dit-il sur ce qui se passe maintenant ? | Bureau, vendredi 18 h. Un rapport imprime, une semaine deja finie a l'ecran. | Et maintenant ? |
+| 0:06-0:18 | La presence de vos equipes, aujourd'hui, maintenant. Pas la moyenne de la semaine derniere. | Tableau de bord de presence en direct, par site. Une absence du jour signalee. | Aujourd'hui. Maintenant. |
+| 0:18-0:30 | Les demandes de conge et les validations arrivent dans une seule file, avec le delai depuis la demande. | File unique de validations, triee par anciennete. Un delai de trois jours visible. | Une seule file. |
+| 0:30-0:45 | Et le suivi client est dans le meme ecran que vos equipes. Le manager voit la meme chose que le commercial, au meme moment. | Ecran partage entre equipe et suivi client. Deux personnes regardent le meme ecran. | La meme chose, au meme moment. |
 
-CTA FINAL : Commencer l'essai 14 jours, sans carte.
+CTA FINAL : Demander le pilote sur un site — leopardo-rh.com/pilote
 
 CONTRAINTES NON NEGOCIABLES :
 1. Categorie = "suite metier des entreprises de terrain". Jamais "logiciel RH", "SaaS RH", "HR software", ni "Business OS".
@@ -3625,11 +3625,11 @@ Un prompt autonome par tache de production. Collez celui dont vous avez besoin.
 **Accroche (0-3 s)**
 
 ```text
-Genere le plan d'accroche de la video VID-14 "Manager : piloter sans attendre le rapport du vendredi".
+Genere le plan d'accroche de la video VID-14 "Manager — la semaine en cours, pas le rapport du vendredi".
 Le plan doit tenir SANS SON : il se comprend image + texte seul.
-Accroche a mettre a l'ecran : "Le rapport du vendredi decrit une semaine deja finie."
-Plan prevu : Classeur de rapports empiles.
-Texte a l'ecran : Trop tard.
+Accroche a mettre a l'ecran : "« Le rapport du vendredi vous dit ce qui s'est passe. Que vous dit-il sur ce qui se passe maintenant ? »"
+Plan prevu : Bureau, vendredi 18 h. Un rapport imprime, une semaine deja finie a l'ecran.
+Texte a l'ecran : Et maintenant ?
 Format 16:9, 25 fps, palette fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, neutre #94A3B8 ; typographie Inter, 2 graisses maximum par plan.
 Contrainte : aucune promesse interdite, aucun chiffre non date.
 ```
@@ -3637,13 +3637,13 @@ Contrainte : aucune promesse interdite, aucun chiffre non date.
 **Voix off (FR)**
 
 ```text
-Genere la voix off FR de la video VID-14 "Manager : piloter sans attendre le rapport du vendredi".
+Genere la voix off FR de la video VID-14 "Manager — la semaine en cours, pas le rapport du vendredi".
 Debit 150-165 mots/min, ton pose, jamais publicitaire criard.
 Texte a lire, dans l'ordre des timecodes :
-- 0:00-0:06 : Le rapport du vendredi decrit une semaine deja finie.
-- 0:06-0:18 : Le tableau de bord montre la presence de vos equipes, aujourd'hui, maintenant.
-- 0:18-0:30 : Les demandes de conge et les validations arrivent dans une seule file.
-- 0:30-0:45 : Et le suivi client est dans le meme ecran que vos equipes.
+- 0:00-0:06 : Le rapport du vendredi vous dit ce qui s'est passe. Que vous dit-il sur ce qui se passe maintenant ?
+- 0:06-0:18 : La presence de vos equipes, aujourd'hui, maintenant. Pas la moyenne de la semaine derniere.
+- 0:18-0:30 : Les demandes de conge et les validations arrivent dans une seule file, avec le delai depuis la demande.
+- 0:30-0:45 : Et le suivi client est dans le meme ecran que vos equipes. Le manager voit la meme chose que le commercial, au meme moment.
 Sortie : piste voix off separee + .srt et .vtt alignes sur les timecodes.
 ```
 
@@ -3653,10 +3653,10 @@ Sortie : piste voix off separee + .srt et .vtt alignes sur les timecodes.
 Genere la shot-list des plans produit de la video VID-14.
 Chaque plan est une captation de l'application REELLEMENT livree, sur des donnees de demonstration fictives. Aucune maquette inventee.
 Plans a couvrir :
-- 0:00-0:06 : Classeur de rapports empiles.
-- 0:06-0:18 : Capture tableau de bord, presence du jour.
-- 0:18-0:30 : Capture file de validation.
-- 0:30-0:45 : Capture CRM, CTA.
+- 0:00-0:06 : Bureau, vendredi 18 h. Un rapport imprime, une semaine deja finie a l'ecran.
+- 0:06-0:18 : Tableau de bord de presence en direct, par site. Une absence du jour signalee.
+- 0:18-0:30 : File unique de validations, triee par anciennete. Un delai de trois jours visible.
+- 0:30-0:45 : Ecran partage entre equipe et suivi client. Deux personnes regardent le meme ecran.
 Sortie : shot-list.csv (timecode, plan, source de la capture, statut).
 ```
 
@@ -3666,60 +3666,60 @@ Sortie : shot-list.csv (timecode, plan, source de la capture, statut).
 Genere les incrustations texte de la video VID-14.
 Le film doit rester comprehensible sans son : chaque plan porte son texte.
 Textes prevus :
-- 0:00-0:06 : Trop tard.
-- 0:06-0:18 : Aujourd'hui, maintenant
-- 0:18-0:30 : Une seule file
-- 0:30-0:45 : Equipes & clients
+- 0:00-0:06 : Et maintenant ?
+- 0:06-0:18 : Aujourd'hui. Maintenant.
+- 0:18-0:30 : Une seule file.
+- 0:30-0:45 : La meme chose, au meme moment.
 Typographie Inter, 2 graisses maximum par plan, palette fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, neutre #94A3B8 ; typographie Inter, 2 graisses maximum par plan.
 ```
 
 **Sous-titres (.srt / .vtt)**
 
 ```text
-Genere les sous-titres de la video VID-14 "Manager : piloter sans attendre le rapport du vendredi".
+Genere les sous-titres de la video VID-14 "Manager — la semaine en cours, pas le rapport du vendredi".
 Deux fichiers : .srt et .vtt, alignes a la seconde sur les timecodes.
 Version sociale : sous-titres brules. Version web : fichiers separes.
 Texte source :
-- 0:00-0:06 : Le rapport du vendredi decrit une semaine deja finie.
-- 0:06-0:18 : Le tableau de bord montre la presence de vos equipes, aujourd'hui, maintenant.
-- 0:18-0:30 : Les demandes de conge et les validations arrivent dans une seule file.
-- 0:30-0:45 : Et le suivi client est dans le meme ecran que vos equipes.
+- 0:00-0:06 : Le rapport du vendredi vous dit ce qui s'est passe. Que vous dit-il sur ce qui se passe maintenant ?
+- 0:06-0:18 : La presence de vos equipes, aujourd'hui, maintenant. Pas la moyenne de la semaine derniere.
+- 0:18-0:30 : Les demandes de conge et les validations arrivent dans une seule file, avec le delai depuis la demande.
+- 0:30-0:45 : Et le suivi client est dans le meme ecran que vos equipes. Le manager voit la meme chose que le commercial, au meme moment.
 ```
 
 **Miniature (1280x720 + 1080x1920)**
 
 ```text
-Genere la miniature de la video VID-14 "Manager : piloter sans attendre le rapport du vendredi".
+Genere la miniature de la video VID-14 "Manager — la semaine en cours, pas le rapport du vendredi".
 Deux formats : 1280x720 (16:9) et 1080x1920 (9:16).
-Accroche lisible en petit : "Le rapport du vendredi decrit une semaine deja finie."
+Accroche lisible en petit : "« Le rapport du vendredi vous dit ce qui s'est passe. Que vous dit-il sur ce qui se passe maintenant ? »"
 Palette fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, neutre #94A3B8 ; typographie Inter, 2 graisses maximum par plan. Aucun logo client reel, aucun chiffre non date.
 ```
 
 **Declinaisons sociales (9:16, 1:1)**
 
 ```text
-Decline la video VID-14 "Manager : piloter sans attendre le rapport du vendredi" en formats sociaux.
+Decline la video VID-14 "Manager — la semaine en cours, pas le rapport du vendredi" en formats sociaux.
 Depuis le master 16:9, produis 1080x1920 (9:16) et 1080x1080 (1:1).
 Recadrage qui garde le texte a l'ecran lisible et le CTA visible.
-CTA : Commencer l'essai 14 jours, sans carte.
+CTA : Demander le pilote sur un site — leopardo-rh.com/pilote
 Sortie : leopardo_vid14_{lang}_9x16_v1.mp4 et _1x1_v1.mp4.
 ```
 
-### VID-15 — RH : le referentiel qui alimente tout le reste
+### VID-15 — RH — le referentiel dont depend la paie
 
 - **Format :** 16:9 · **Duree :** 45 s · **Audience :** Responsables RH, DRH de PME multi-sites
 - **Statut de production :** Redige
 - **Objectif :** Montrer le role RH : referentiel employes, contrats, absences, roles, recrutement.
-- **Hook :** « Si le referentiel employe est faux, la paie est fausse. Tout le reste suit. »
+- **Hook :** « « Un contrat mal saisi en janvier : combien de bulletins faux en decembre ? » »
 
 | Temps | Voix off | Plan | Texte a l'ecran |
 |---|---|---|---|
-| 0:00-0:06 | Si le referentiel employe est faux, la paie est fausse. Tout le reste suit. | Dossier employe avec une ligne surlignee. | Tout part du referentiel. |
-| 0:06-0:18 | Un dossier par employe : contrat, documents, departement, historique. | Capture dossier employe, onglets. | Un dossier par employe |
-| 0:18-0:30 | Les absences et les soldes se mettent a jour sans recalcul manuel. | Capture absences, soldes. | Absences & soldes |
-| 0:30-0:45 | Les roles et les droits se distribuent par profil, pas par personne. | Capture roles, CTA. | Roles & droits |
+| 0:00-0:06 | Un contrat mal saisi en janvier : combien de bulletins faux en decembre ? | Dossier de contrat ouvert, une date surlignee. Puis une pile de bulletins. | Combien de bulletins faux ? |
+| 0:06-0:18 | Si le referentiel employe est faux, la paie est fausse. Tout le reste suit, et personne ne s'en apercoit avant la reclamation. | Fiche employe avec un champ vide. Puis un bulletin qui reprend l'erreur, sans alerte. | L'erreur se propage. |
+| 0:18-0:30 | Un dossier par employe : contrat, documents, departement, historique. Les absences et les soldes se mettent a jour sans recalcul manuel. | Dossier employe complet, onglets visibles. Un solde de conges qui se met a jour seul. | Un dossier. A jour. |
+| 0:30-0:45 | Les roles et les droits se distribuent par profil, pas par personne. Le referentiel tient, et la paie suit. | Matrice de roles par profil. Puis un bulletin correct qui se genere. | Par profil, pas par personne. |
 
-**CTA :** Commencer l'essai 14 jours, sans carte.
+**CTA :** Aucun CTA commercial — film d'adhesion RH, a diffuser en interne avant un deploiement
 
 **Son :** Neutre, structure.
 
@@ -3732,7 +3732,7 @@ A coller tel quel dans un agent de production video. Le script est deja ecrit : 
 ```text
 ROLE : tu es realisateur-monteur video IA pour Leopardo, la suite metier des entreprises de terrain. Tu produis la video VID-15 a partir du script ci-dessous, sans rien inventer.
 
-LIVRABLE : VID-15 - "RH : le referentiel qui alimente tout le reste"
+LIVRABLE : VID-15 - "RH — le referentiel dont depend la paie"
 - Format 16:9, duree cible 45 s, 25 fps, master 3840x2160 ; declinaisons 1920x1080, 1080x1920 (9:16), 1080x1080 (1:1)
 - Voix off FR, debit 150-165 mots/min, ton pose, jamais publicitaire criard
 - Sous-titres .srt + .vtt (brules en version sociale, fichiers separes en version web)
@@ -3741,17 +3741,17 @@ LIVRABLE : VID-15 - "RH : le referentiel qui alimente tout le reste"
 
 PUBLIC : Responsables RH, DRH de PME multi-sites
 OBJECTIF : Montrer le role RH : referentiel employes, contrats, absences, roles, recrutement.
-ACCROCHE (0-3 s, doit tenir sans son) : "Si le referentiel employe est faux, la paie est fausse. Tout le reste suit."
+ACCROCHE (0-3 s, doit tenir sans son) : "« Un contrat mal saisi en janvier : combien de bulletins faux en decembre ? »"
 
 DECOUPAGE A PRODUIRE (respecte les timecodes a la seconde) :
 | Temps | Voix off | Plan | Texte a l'ecran |
 |---|---|---|---|
-| 0:00-0:06 | Si le referentiel employe est faux, la paie est fausse. Tout le reste suit. | Dossier employe avec une ligne surlignee. | Tout part du referentiel. |
-| 0:06-0:18 | Un dossier par employe : contrat, documents, departement, historique. | Capture dossier employe, onglets. | Un dossier par employe |
-| 0:18-0:30 | Les absences et les soldes se mettent a jour sans recalcul manuel. | Capture absences, soldes. | Absences & soldes |
-| 0:30-0:45 | Les roles et les droits se distribuent par profil, pas par personne. | Capture roles, CTA. | Roles & droits |
+| 0:00-0:06 | Un contrat mal saisi en janvier : combien de bulletins faux en decembre ? | Dossier de contrat ouvert, une date surlignee. Puis une pile de bulletins. | Combien de bulletins faux ? |
+| 0:06-0:18 | Si le referentiel employe est faux, la paie est fausse. Tout le reste suit, et personne ne s'en apercoit avant la reclamation. | Fiche employe avec un champ vide. Puis un bulletin qui reprend l'erreur, sans alerte. | L'erreur se propage. |
+| 0:18-0:30 | Un dossier par employe : contrat, documents, departement, historique. Les absences et les soldes se mettent a jour sans recalcul manuel. | Dossier employe complet, onglets visibles. Un solde de conges qui se met a jour seul. | Un dossier. A jour. |
+| 0:30-0:45 | Les roles et les droits se distribuent par profil, pas par personne. Le referentiel tient, et la paie suit. | Matrice de roles par profil. Puis un bulletin correct qui se genere. | Par profil, pas par personne. |
 
-CTA FINAL : Commencer l'essai 14 jours, sans carte.
+CTA FINAL : Aucun CTA commercial — film d'adhesion RH, a diffuser en interne avant un deploiement
 
 CONTRAINTES NON NEGOCIABLES :
 1. Categorie = "suite metier des entreprises de terrain". Jamais "logiciel RH", "SaaS RH", "HR software", ni "Business OS".
@@ -3783,11 +3783,11 @@ Un prompt autonome par tache de production. Collez celui dont vous avez besoin.
 **Accroche (0-3 s)**
 
 ```text
-Genere le plan d'accroche de la video VID-15 "RH : le referentiel qui alimente tout le reste".
+Genere le plan d'accroche de la video VID-15 "RH — le referentiel dont depend la paie".
 Le plan doit tenir SANS SON : il se comprend image + texte seul.
-Accroche a mettre a l'ecran : "Si le referentiel employe est faux, la paie est fausse. Tout le reste suit."
-Plan prevu : Dossier employe avec une ligne surlignee.
-Texte a l'ecran : Tout part du referentiel.
+Accroche a mettre a l'ecran : "« Un contrat mal saisi en janvier : combien de bulletins faux en decembre ? »"
+Plan prevu : Dossier de contrat ouvert, une date surlignee. Puis une pile de bulletins.
+Texte a l'ecran : Combien de bulletins faux ?
 Format 16:9, 25 fps, palette fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, neutre #94A3B8 ; typographie Inter, 2 graisses maximum par plan.
 Contrainte : aucune promesse interdite, aucun chiffre non date.
 ```
@@ -3795,13 +3795,13 @@ Contrainte : aucune promesse interdite, aucun chiffre non date.
 **Voix off (FR)**
 
 ```text
-Genere la voix off FR de la video VID-15 "RH : le referentiel qui alimente tout le reste".
+Genere la voix off FR de la video VID-15 "RH — le referentiel dont depend la paie".
 Debit 150-165 mots/min, ton pose, jamais publicitaire criard.
 Texte a lire, dans l'ordre des timecodes :
-- 0:00-0:06 : Si le referentiel employe est faux, la paie est fausse. Tout le reste suit.
-- 0:06-0:18 : Un dossier par employe : contrat, documents, departement, historique.
-- 0:18-0:30 : Les absences et les soldes se mettent a jour sans recalcul manuel.
-- 0:30-0:45 : Les roles et les droits se distribuent par profil, pas par personne.
+- 0:00-0:06 : Un contrat mal saisi en janvier : combien de bulletins faux en decembre ?
+- 0:06-0:18 : Si le referentiel employe est faux, la paie est fausse. Tout le reste suit, et personne ne s'en apercoit avant la reclamation.
+- 0:18-0:30 : Un dossier par employe : contrat, documents, departement, historique. Les absences et les soldes se mettent a jour sans recalcul manuel.
+- 0:30-0:45 : Les roles et les droits se distribuent par profil, pas par personne. Le referentiel tient, et la paie suit.
 Sortie : piste voix off separee + .srt et .vtt alignes sur les timecodes.
 ```
 
@@ -3811,10 +3811,10 @@ Sortie : piste voix off separee + .srt et .vtt alignes sur les timecodes.
 Genere la shot-list des plans produit de la video VID-15.
 Chaque plan est une captation de l'application REELLEMENT livree, sur des donnees de demonstration fictives. Aucune maquette inventee.
 Plans a couvrir :
-- 0:00-0:06 : Dossier employe avec une ligne surlignee.
-- 0:06-0:18 : Capture dossier employe, onglets.
-- 0:18-0:30 : Capture absences, soldes.
-- 0:30-0:45 : Capture roles, CTA.
+- 0:00-0:06 : Dossier de contrat ouvert, une date surlignee. Puis une pile de bulletins.
+- 0:06-0:18 : Fiche employe avec un champ vide. Puis un bulletin qui reprend l'erreur, sans alerte.
+- 0:18-0:30 : Dossier employe complet, onglets visibles. Un solde de conges qui se met a jour seul.
+- 0:30-0:45 : Matrice de roles par profil. Puis un bulletin correct qui se genere.
 Sortie : shot-list.csv (timecode, plan, source de la capture, statut).
 ```
 
@@ -3824,60 +3824,60 @@ Sortie : shot-list.csv (timecode, plan, source de la capture, statut).
 Genere les incrustations texte de la video VID-15.
 Le film doit rester comprehensible sans son : chaque plan porte son texte.
 Textes prevus :
-- 0:00-0:06 : Tout part du referentiel.
-- 0:06-0:18 : Un dossier par employe
-- 0:18-0:30 : Absences & soldes
-- 0:30-0:45 : Roles & droits
+- 0:00-0:06 : Combien de bulletins faux ?
+- 0:06-0:18 : L'erreur se propage.
+- 0:18-0:30 : Un dossier. A jour.
+- 0:30-0:45 : Par profil, pas par personne.
 Typographie Inter, 2 graisses maximum par plan, palette fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, neutre #94A3B8 ; typographie Inter, 2 graisses maximum par plan.
 ```
 
 **Sous-titres (.srt / .vtt)**
 
 ```text
-Genere les sous-titres de la video VID-15 "RH : le referentiel qui alimente tout le reste".
+Genere les sous-titres de la video VID-15 "RH — le referentiel dont depend la paie".
 Deux fichiers : .srt et .vtt, alignes a la seconde sur les timecodes.
 Version sociale : sous-titres brules. Version web : fichiers separes.
 Texte source :
-- 0:00-0:06 : Si le referentiel employe est faux, la paie est fausse. Tout le reste suit.
-- 0:06-0:18 : Un dossier par employe : contrat, documents, departement, historique.
-- 0:18-0:30 : Les absences et les soldes se mettent a jour sans recalcul manuel.
-- 0:30-0:45 : Les roles et les droits se distribuent par profil, pas par personne.
+- 0:00-0:06 : Un contrat mal saisi en janvier : combien de bulletins faux en decembre ?
+- 0:06-0:18 : Si le referentiel employe est faux, la paie est fausse. Tout le reste suit, et personne ne s'en apercoit avant la reclamation.
+- 0:18-0:30 : Un dossier par employe : contrat, documents, departement, historique. Les absences et les soldes se mettent a jour sans recalcul manuel.
+- 0:30-0:45 : Les roles et les droits se distribuent par profil, pas par personne. Le referentiel tient, et la paie suit.
 ```
 
 **Miniature (1280x720 + 1080x1920)**
 
 ```text
-Genere la miniature de la video VID-15 "RH : le referentiel qui alimente tout le reste".
+Genere la miniature de la video VID-15 "RH — le referentiel dont depend la paie".
 Deux formats : 1280x720 (16:9) et 1080x1920 (9:16).
-Accroche lisible en petit : "Si le referentiel employe est faux, la paie est fausse. Tout le reste suit."
+Accroche lisible en petit : "« Un contrat mal saisi en janvier : combien de bulletins faux en decembre ? »"
 Palette fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, neutre #94A3B8 ; typographie Inter, 2 graisses maximum par plan. Aucun logo client reel, aucun chiffre non date.
 ```
 
 **Declinaisons sociales (9:16, 1:1)**
 
 ```text
-Decline la video VID-15 "RH : le referentiel qui alimente tout le reste" en formats sociaux.
+Decline la video VID-15 "RH — le referentiel dont depend la paie" en formats sociaux.
 Depuis le master 16:9, produis 1080x1920 (9:16) et 1080x1080 (1:1).
 Recadrage qui garde le texte a l'ecran lisible et le CTA visible.
-CTA : Commencer l'essai 14 jours, sans carte.
+CTA : Aucun CTA commercial — film d'adhesion RH, a diffuser en interne avant un deploiement
 Sortie : leopardo_vid15_{lang}_9x16_v1.mp4 et _1x1_v1.mp4.
 ```
 
-### VID-16 — Comptable : de la variable de paie au bulletin
+### VID-16 — Comptable — le mois de paie qui commence par une simulation
 
 - **Format :** 16:9 · **Duree :** 45 s · **Audience :** Comptables, cabinets, responsables paie
 - **Statut de production :** Redige
 - **Objectif :** Montrer le parcours comptable : structures salariales, simulation, bulletins, conformite pays.
-- **Hook :** « Le mois de paie ne devrait pas commencer par un export de tableur. »
+- **Hook :** « « Le run est lance. Combien d'erreurs decouvrez-vous apres le verrouillage, quand il est trop tard ? » »
 
 | Temps | Voix off | Plan | Texte a l'ecran |
 |---|---|---|---|
-| 0:00-0:06 | Le mois de paie ne devrait pas commencer par un export de tableur. | Export CSV qui s'ouvre, colonnes qui ne correspondent pas. | Pas d'export. |
-| 0:06-0:18 | Les structures salariales sont definies une fois, par pays et par categorie. | Capture structure salariale. | Structures salariales |
-| 0:18-0:30 | La simulation montre le resultat avant de figer le mois. | Capture simulation de paie. | Simuler avant de figer |
-| 0:30-0:45 | Les bulletins se generent, s'archivent et restent auditables. | Capture bulletins, journal d'audit. | Bulletins & audit |
+| 0:00-0:06 | Le run est lance. Combien d'erreurs decouvrez-vous apres le verrouillage, quand il est trop tard ? | Ecran de run de paie, barre de progression. Un comptable attend, les mains posees. | Trop tard. |
+| 0:06-0:18 | Le mois de paie ne devrait pas commencer par un export de tableur. Il commence par une simulation, qui montre le resultat avant de figer quoi que ce soit. | Export de tableur abandonne. Ecran de simulation avec ecarts signales en rouge. | Simuler avant de figer. |
+| 0:18-0:30 | Les structures salariales sont definies une fois, par pays et par categorie. Elles ne se ressaisissent pas chaque mois. | Structures salariales par pays et par categorie, reutilisees d'un mois sur l'autre. | Definies une fois. |
+| 0:30-0:45 | Les bulletins se generent, s'archivent et restent auditables. Le run se verrouille quand vous le decidez, pas quand le calendrier l'impose. | Bulletins generes, archives, journal d'audit. Un cadenas qui se ferme sur decision. | Verrouille quand vous decidez. |
 
-**CTA :** Commencer l'essai 14 jours, sans carte.
+**CTA :** Demander le pilote sur un cycle de paie — leopardo-rh.com/pilote
 
 **Son :** Precis, metronomique.
 
@@ -3890,7 +3890,7 @@ A coller tel quel dans un agent de production video. Le script est deja ecrit : 
 ```text
 ROLE : tu es realisateur-monteur video IA pour Leopardo, la suite metier des entreprises de terrain. Tu produis la video VID-16 a partir du script ci-dessous, sans rien inventer.
 
-LIVRABLE : VID-16 - "Comptable : de la variable de paie au bulletin"
+LIVRABLE : VID-16 - "Comptable — le mois de paie qui commence par une simulation"
 - Format 16:9, duree cible 45 s, 25 fps, master 3840x2160 ; declinaisons 1920x1080, 1080x1920 (9:16), 1080x1080 (1:1)
 - Voix off FR, debit 150-165 mots/min, ton pose, jamais publicitaire criard
 - Sous-titres .srt + .vtt (brules en version sociale, fichiers separes en version web)
@@ -3899,17 +3899,17 @@ LIVRABLE : VID-16 - "Comptable : de la variable de paie au bulletin"
 
 PUBLIC : Comptables, cabinets, responsables paie
 OBJECTIF : Montrer le parcours comptable : structures salariales, simulation, bulletins, conformite pays.
-ACCROCHE (0-3 s, doit tenir sans son) : "Le mois de paie ne devrait pas commencer par un export de tableur."
+ACCROCHE (0-3 s, doit tenir sans son) : "« Le run est lance. Combien d'erreurs decouvrez-vous apres le verrouillage, quand il est trop tard ? »"
 
 DECOUPAGE A PRODUIRE (respecte les timecodes a la seconde) :
 | Temps | Voix off | Plan | Texte a l'ecran |
 |---|---|---|---|
-| 0:00-0:06 | Le mois de paie ne devrait pas commencer par un export de tableur. | Export CSV qui s'ouvre, colonnes qui ne correspondent pas. | Pas d'export. |
-| 0:06-0:18 | Les structures salariales sont definies une fois, par pays et par categorie. | Capture structure salariale. | Structures salariales |
-| 0:18-0:30 | La simulation montre le resultat avant de figer le mois. | Capture simulation de paie. | Simuler avant de figer |
-| 0:30-0:45 | Les bulletins se generent, s'archivent et restent auditables. | Capture bulletins, journal d'audit. | Bulletins & audit |
+| 0:00-0:06 | Le run est lance. Combien d'erreurs decouvrez-vous apres le verrouillage, quand il est trop tard ? | Ecran de run de paie, barre de progression. Un comptable attend, les mains posees. | Trop tard. |
+| 0:06-0:18 | Le mois de paie ne devrait pas commencer par un export de tableur. Il commence par une simulation, qui montre le resultat avant de figer quoi que ce soit. | Export de tableur abandonne. Ecran de simulation avec ecarts signales en rouge. | Simuler avant de figer. |
+| 0:18-0:30 | Les structures salariales sont definies une fois, par pays et par categorie. Elles ne se ressaisissent pas chaque mois. | Structures salariales par pays et par categorie, reutilisees d'un mois sur l'autre. | Definies une fois. |
+| 0:30-0:45 | Les bulletins se generent, s'archivent et restent auditables. Le run se verrouille quand vous le decidez, pas quand le calendrier l'impose. | Bulletins generes, archives, journal d'audit. Un cadenas qui se ferme sur decision. | Verrouille quand vous decidez. |
 
-CTA FINAL : Commencer l'essai 14 jours, sans carte.
+CTA FINAL : Demander le pilote sur un cycle de paie — leopardo-rh.com/pilote
 
 CONTRAINTES NON NEGOCIABLES :
 1. Categorie = "suite metier des entreprises de terrain". Jamais "logiciel RH", "SaaS RH", "HR software", ni "Business OS".
@@ -3941,11 +3941,11 @@ Un prompt autonome par tache de production. Collez celui dont vous avez besoin.
 **Accroche (0-3 s)**
 
 ```text
-Genere le plan d'accroche de la video VID-16 "Comptable : de la variable de paie au bulletin".
+Genere le plan d'accroche de la video VID-16 "Comptable — le mois de paie qui commence par une simulation".
 Le plan doit tenir SANS SON : il se comprend image + texte seul.
-Accroche a mettre a l'ecran : "Le mois de paie ne devrait pas commencer par un export de tableur."
-Plan prevu : Export CSV qui s'ouvre, colonnes qui ne correspondent pas.
-Texte a l'ecran : Pas d'export.
+Accroche a mettre a l'ecran : "« Le run est lance. Combien d'erreurs decouvrez-vous apres le verrouillage, quand il est trop tard ? »"
+Plan prevu : Ecran de run de paie, barre de progression. Un comptable attend, les mains posees.
+Texte a l'ecran : Trop tard.
 Format 16:9, 25 fps, palette fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, neutre #94A3B8 ; typographie Inter, 2 graisses maximum par plan.
 Contrainte : aucune promesse interdite, aucun chiffre non date.
 ```
@@ -3953,13 +3953,13 @@ Contrainte : aucune promesse interdite, aucun chiffre non date.
 **Voix off (FR)**
 
 ```text
-Genere la voix off FR de la video VID-16 "Comptable : de la variable de paie au bulletin".
+Genere la voix off FR de la video VID-16 "Comptable — le mois de paie qui commence par une simulation".
 Debit 150-165 mots/min, ton pose, jamais publicitaire criard.
 Texte a lire, dans l'ordre des timecodes :
-- 0:00-0:06 : Le mois de paie ne devrait pas commencer par un export de tableur.
-- 0:06-0:18 : Les structures salariales sont definies une fois, par pays et par categorie.
-- 0:18-0:30 : La simulation montre le resultat avant de figer le mois.
-- 0:30-0:45 : Les bulletins se generent, s'archivent et restent auditables.
+- 0:00-0:06 : Le run est lance. Combien d'erreurs decouvrez-vous apres le verrouillage, quand il est trop tard ?
+- 0:06-0:18 : Le mois de paie ne devrait pas commencer par un export de tableur. Il commence par une simulation, qui montre le resultat avant de figer quoi que ce soit.
+- 0:18-0:30 : Les structures salariales sont definies une fois, par pays et par categorie. Elles ne se ressaisissent pas chaque mois.
+- 0:30-0:45 : Les bulletins se generent, s'archivent et restent auditables. Le run se verrouille quand vous le decidez, pas quand le calendrier l'impose.
 Sortie : piste voix off separee + .srt et .vtt alignes sur les timecodes.
 ```
 
@@ -3969,10 +3969,10 @@ Sortie : piste voix off separee + .srt et .vtt alignes sur les timecodes.
 Genere la shot-list des plans produit de la video VID-16.
 Chaque plan est une captation de l'application REELLEMENT livree, sur des donnees de demonstration fictives. Aucune maquette inventee.
 Plans a couvrir :
-- 0:00-0:06 : Export CSV qui s'ouvre, colonnes qui ne correspondent pas.
-- 0:06-0:18 : Capture structure salariale.
-- 0:18-0:30 : Capture simulation de paie.
-- 0:30-0:45 : Capture bulletins, journal d'audit.
+- 0:00-0:06 : Ecran de run de paie, barre de progression. Un comptable attend, les mains posees.
+- 0:06-0:18 : Export de tableur abandonne. Ecran de simulation avec ecarts signales en rouge.
+- 0:18-0:30 : Structures salariales par pays et par categorie, reutilisees d'un mois sur l'autre.
+- 0:30-0:45 : Bulletins generes, archives, journal d'audit. Un cadenas qui se ferme sur decision.
 Sortie : shot-list.csv (timecode, plan, source de la capture, statut).
 ```
 
@@ -3982,42 +3982,42 @@ Sortie : shot-list.csv (timecode, plan, source de la capture, statut).
 Genere les incrustations texte de la video VID-16.
 Le film doit rester comprehensible sans son : chaque plan porte son texte.
 Textes prevus :
-- 0:00-0:06 : Pas d'export.
-- 0:06-0:18 : Structures salariales
-- 0:18-0:30 : Simuler avant de figer
-- 0:30-0:45 : Bulletins & audit
+- 0:00-0:06 : Trop tard.
+- 0:06-0:18 : Simuler avant de figer.
+- 0:18-0:30 : Definies une fois.
+- 0:30-0:45 : Verrouille quand vous decidez.
 Typographie Inter, 2 graisses maximum par plan, palette fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, neutre #94A3B8 ; typographie Inter, 2 graisses maximum par plan.
 ```
 
 **Sous-titres (.srt / .vtt)**
 
 ```text
-Genere les sous-titres de la video VID-16 "Comptable : de la variable de paie au bulletin".
+Genere les sous-titres de la video VID-16 "Comptable — le mois de paie qui commence par une simulation".
 Deux fichiers : .srt et .vtt, alignes a la seconde sur les timecodes.
 Version sociale : sous-titres brules. Version web : fichiers separes.
 Texte source :
-- 0:00-0:06 : Le mois de paie ne devrait pas commencer par un export de tableur.
-- 0:06-0:18 : Les structures salariales sont definies une fois, par pays et par categorie.
-- 0:18-0:30 : La simulation montre le resultat avant de figer le mois.
-- 0:30-0:45 : Les bulletins se generent, s'archivent et restent auditables.
+- 0:00-0:06 : Le run est lance. Combien d'erreurs decouvrez-vous apres le verrouillage, quand il est trop tard ?
+- 0:06-0:18 : Le mois de paie ne devrait pas commencer par un export de tableur. Il commence par une simulation, qui montre le resultat avant de figer quoi que ce soit.
+- 0:18-0:30 : Les structures salariales sont definies une fois, par pays et par categorie. Elles ne se ressaisissent pas chaque mois.
+- 0:30-0:45 : Les bulletins se generent, s'archivent et restent auditables. Le run se verrouille quand vous le decidez, pas quand le calendrier l'impose.
 ```
 
 **Miniature (1280x720 + 1080x1920)**
 
 ```text
-Genere la miniature de la video VID-16 "Comptable : de la variable de paie au bulletin".
+Genere la miniature de la video VID-16 "Comptable — le mois de paie qui commence par une simulation".
 Deux formats : 1280x720 (16:9) et 1080x1920 (9:16).
-Accroche lisible en petit : "Le mois de paie ne devrait pas commencer par un export de tableur."
+Accroche lisible en petit : "« Le run est lance. Combien d'erreurs decouvrez-vous apres le verrouillage, quand il est trop tard ? »"
 Palette fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, neutre #94A3B8 ; typographie Inter, 2 graisses maximum par plan. Aucun logo client reel, aucun chiffre non date.
 ```
 
 **Declinaisons sociales (9:16, 1:1)**
 
 ```text
-Decline la video VID-16 "Comptable : de la variable de paie au bulletin" en formats sociaux.
+Decline la video VID-16 "Comptable — le mois de paie qui commence par une simulation" en formats sociaux.
 Depuis le master 16:9, produis 1080x1920 (9:16) et 1080x1080 (1:1).
 Recadrage qui garde le texte a l'ecran lisible et le CTA visible.
-CTA : Commencer l'essai 14 jours, sans carte.
+CTA : Demander le pilote sur un cycle de paie — leopardo-rh.com/pilote
 Sortie : leopardo_vid16_{lang}_9x16_v1.mp4 et _1x1_v1.mp4.
 ```
 
@@ -4025,22 +4025,22 @@ Sortie : leopardo_vid16_{lang}_9x16_v1.mp4 et _1x1_v1.mp4.
 
 Films produit : paie multi-pays, pointage et kiosque hors-ligne, comptabilite, assistant IA et vitrine publique.
 
-### VID-17 — Paie multi-pays : 21 pays de regles en pilote
+### VID-17 — La paie multi-pays — ce que « 21 pays » veut dire exactement
 
-- **Format :** 16:9 · **Duree :** 60 s · **Audience :** Groupes multi-pays, DRH, DAF
+- **Format :** 16:9 · **Duree :** 60 s · **Audience :** DAF, DRH groupe, DSI — groupes multi-pays
 - **Statut de production :** Redige
-- **Objectif :** Expliquer la paie multi-pays : regles par pays, structures, simulation, bulletins, audit.
-- **Hook :** « Un groupe, cinq pays, cinq facons de calculer un bulletin. »
+- **Objectif :** Transformer un chiffre de brochure (21 pays) en argument de revue technique : ce qui est couvert, a quel niveau de validation, et ce que le client doit faire de son cote.
+- **Hook :** « « Un groupe, cinq pays, cinq facons de calculer un bulletin. Et un seul endroit ou les verifier. » »
 
 | Temps | Voix off | Plan | Texte a l'ecran |
 |---|---|---|---|
-| 0:00-0:08 | Un groupe, cinq pays, cinq facons de calculer un bulletin. | Carte avec cinq pays qui s'allument. | Cinq pays. Cinq regles. |
-| 0:08-0:24 | Chaque pays porte ses regles de paie, ses structures et ses categories. | Capture selection pays, structure. | Regles par pays |
-| 0:24-0:40 | Les variables de pointage et de conges remontent automatiquement dans le calcul. | Capture variables, calcul. | Variables automatiques |
-| 0:40-0:52 | La simulation valide le mois avant edition, et chaque bulletin reste auditable. | Capture simulation, journal. | Simuler, puis editer |
-| 0:52-1:00 | Vingt-et-un pays de regles de paie en pilote aujourd'hui. | CTA. | 21 pays (pilote) |
+| 0:00-0:08 | Un groupe, cinq pays, cinq facons de calculer un bulletin. Et un seul endroit ou les verifier. | Cinq bulletins de formats differents, empiles. Puis un ecran unique qui les aligne. | Cinq pays. Un seul endroit. |
+| 0:08-0:24 | Chaque pays porte ses regles, ses structures et ses categories. Le moteur resout le pays du contrat, pas celui du siege — une filiale a Dakar ne calcule pas comme la maison mere a Alger. | Selecteur de pays, puis structure salariale qui change selon le choix. Le nom du pays est lisible a l'ecran. | Le pays du contrat, pas du siege. |
+| 0:24-0:40 | Les variables de pointage et de conges remontent automatiquement dans le calcul. Vous ne recopiez plus une ligne : ce qui a ete pointe sur le site est ce qui est paye. | Ecran de variables, une ligne de pointage qui arrive seule, puis le calcul qui l'integre. | Pointe sur le site. Paye tel quel. |
+| 0:40-0:50 | La simulation valide le mois avant edition, et chaque bulletin reste auditable. Un run valide se verrouille : plus personne ne le modifie en silence. | Simulation, ecart affiche, validation, cadenas. Le journal d'audit s'ouvre une seconde. | Simule. Valide. Verrouille. |
+| 0:50-1:00 | Vingt-et-un pays de regles aujourd'hui. Tous ne sont pas au meme niveau de validation : la liste et le statut de chacun sont publics. | Tableau des pays avec une colonne de statut, lisible. Pas de drapeaux decoratifs. | 21 pays. Statut public. |
 
-**CTA :** Voir la liste des pays couverts et leur statut sur le site produit.
+**CTA :** Voir la liste des pays et leur statut de validation — leopardo-rh.com/paie/pays
 
 **Son :** Nappe internationale, discrete.
 
@@ -4053,27 +4053,27 @@ A coller tel quel dans un agent de production video. Le script est deja ecrit : 
 ```text
 ROLE : tu es realisateur-monteur video IA pour Leopardo, la suite metier des entreprises de terrain. Tu produis la video VID-17 a partir du script ci-dessous, sans rien inventer.
 
-LIVRABLE : VID-17 - "Paie multi-pays : 21 pays de regles en pilote"
+LIVRABLE : VID-17 - "La paie multi-pays — ce que « 21 pays » veut dire exactement"
 - Format 16:9, duree cible 60 s, 25 fps, master 3840x2160 ; declinaisons 1920x1080, 1080x1920 (9:16), 1080x1080 (1:1)
 - Voix off FR, debit 150-165 mots/min, ton pose, jamais publicitaire criard
 - Sous-titres .srt + .vtt (brules en version sociale, fichiers separes en version web)
 - Palette : fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, neutre #94A3B8 ; typographie Inter, 2 graisses maximum par plan
 - Musique : Nappe internationale, discrete. ; lit a -18 dB sous la voix, montee a -12 dB sur le CTA
 
-PUBLIC : Groupes multi-pays, DRH, DAF
-OBJECTIF : Expliquer la paie multi-pays : regles par pays, structures, simulation, bulletins, audit.
-ACCROCHE (0-3 s, doit tenir sans son) : "Un groupe, cinq pays, cinq facons de calculer un bulletin."
+PUBLIC : DAF, DRH groupe, DSI — groupes multi-pays
+OBJECTIF : Transformer un chiffre de brochure (21 pays) en argument de revue technique : ce qui est couvert, a quel niveau de validation, et ce que le client doit faire de son cote.
+ACCROCHE (0-3 s, doit tenir sans son) : "« Un groupe, cinq pays, cinq facons de calculer un bulletin. Et un seul endroit ou les verifier. »"
 
 DECOUPAGE A PRODUIRE (respecte les timecodes a la seconde) :
 | Temps | Voix off | Plan | Texte a l'ecran |
 |---|---|---|---|
-| 0:00-0:08 | Un groupe, cinq pays, cinq facons de calculer un bulletin. | Carte avec cinq pays qui s'allument. | Cinq pays. Cinq regles. |
-| 0:08-0:24 | Chaque pays porte ses regles de paie, ses structures et ses categories. | Capture selection pays, structure. | Regles par pays |
-| 0:24-0:40 | Les variables de pointage et de conges remontent automatiquement dans le calcul. | Capture variables, calcul. | Variables automatiques |
-| 0:40-0:52 | La simulation valide le mois avant edition, et chaque bulletin reste auditable. | Capture simulation, journal. | Simuler, puis editer |
-| 0:52-1:00 | Vingt-et-un pays de regles de paie en pilote aujourd'hui. | CTA. | 21 pays (pilote) |
+| 0:00-0:08 | Un groupe, cinq pays, cinq facons de calculer un bulletin. Et un seul endroit ou les verifier. | Cinq bulletins de formats differents, empiles. Puis un ecran unique qui les aligne. | Cinq pays. Un seul endroit. |
+| 0:08-0:24 | Chaque pays porte ses regles, ses structures et ses categories. Le moteur resout le pays du contrat, pas celui du siege — une filiale a Dakar ne calcule pas comme la maison mere a Alger. | Selecteur de pays, puis structure salariale qui change selon le choix. Le nom du pays est lisible a l'ecran. | Le pays du contrat, pas du siege. |
+| 0:24-0:40 | Les variables de pointage et de conges remontent automatiquement dans le calcul. Vous ne recopiez plus une ligne : ce qui a ete pointe sur le site est ce qui est paye. | Ecran de variables, une ligne de pointage qui arrive seule, puis le calcul qui l'integre. | Pointe sur le site. Paye tel quel. |
+| 0:40-0:50 | La simulation valide le mois avant edition, et chaque bulletin reste auditable. Un run valide se verrouille : plus personne ne le modifie en silence. | Simulation, ecart affiche, validation, cadenas. Le journal d'audit s'ouvre une seconde. | Simule. Valide. Verrouille. |
+| 0:50-1:00 | Vingt-et-un pays de regles aujourd'hui. Tous ne sont pas au meme niveau de validation : la liste et le statut de chacun sont publics. | Tableau des pays avec une colonne de statut, lisible. Pas de drapeaux decoratifs. | 21 pays. Statut public. |
 
-CTA FINAL : Voir la liste des pays couverts et leur statut sur le site produit.
+CTA FINAL : Voir la liste des pays et leur statut de validation — leopardo-rh.com/paie/pays
 
 CONTRAINTES NON NEGOCIABLES :
 1. Categorie = "suite metier des entreprises de terrain". Jamais "logiciel RH", "SaaS RH", "HR software", ni "Business OS".
@@ -4105,11 +4105,11 @@ Un prompt autonome par tache de production. Collez celui dont vous avez besoin.
 **Accroche (0-3 s)**
 
 ```text
-Genere le plan d'accroche de la video VID-17 "Paie multi-pays : 21 pays de regles en pilote".
+Genere le plan d'accroche de la video VID-17 "La paie multi-pays — ce que « 21 pays » veut dire exactement".
 Le plan doit tenir SANS SON : il se comprend image + texte seul.
-Accroche a mettre a l'ecran : "Un groupe, cinq pays, cinq facons de calculer un bulletin."
-Plan prevu : Carte avec cinq pays qui s'allument.
-Texte a l'ecran : Cinq pays. Cinq regles.
+Accroche a mettre a l'ecran : "« Un groupe, cinq pays, cinq facons de calculer un bulletin. Et un seul endroit ou les verifier. »"
+Plan prevu : Cinq bulletins de formats differents, empiles. Puis un ecran unique qui les aligne.
+Texte a l'ecran : Cinq pays. Un seul endroit.
 Format 16:9, 25 fps, palette fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, neutre #94A3B8 ; typographie Inter, 2 graisses maximum par plan.
 Contrainte : aucune promesse interdite, aucun chiffre non date.
 ```
@@ -4117,14 +4117,14 @@ Contrainte : aucune promesse interdite, aucun chiffre non date.
 **Voix off (FR)**
 
 ```text
-Genere la voix off FR de la video VID-17 "Paie multi-pays : 21 pays de regles en pilote".
+Genere la voix off FR de la video VID-17 "La paie multi-pays — ce que « 21 pays » veut dire exactement".
 Debit 150-165 mots/min, ton pose, jamais publicitaire criard.
 Texte a lire, dans l'ordre des timecodes :
-- 0:00-0:08 : Un groupe, cinq pays, cinq facons de calculer un bulletin.
-- 0:08-0:24 : Chaque pays porte ses regles de paie, ses structures et ses categories.
-- 0:24-0:40 : Les variables de pointage et de conges remontent automatiquement dans le calcul.
-- 0:40-0:52 : La simulation valide le mois avant edition, et chaque bulletin reste auditable.
-- 0:52-1:00 : Vingt-et-un pays de regles de paie en pilote aujourd'hui.
+- 0:00-0:08 : Un groupe, cinq pays, cinq facons de calculer un bulletin. Et un seul endroit ou les verifier.
+- 0:08-0:24 : Chaque pays porte ses regles, ses structures et ses categories. Le moteur resout le pays du contrat, pas celui du siege — une filiale a Dakar ne calcule pas comme la maison mere a Alger.
+- 0:24-0:40 : Les variables de pointage et de conges remontent automatiquement dans le calcul. Vous ne recopiez plus une ligne : ce qui a ete pointe sur le site est ce qui est paye.
+- 0:40-0:50 : La simulation valide le mois avant edition, et chaque bulletin reste auditable. Un run valide se verrouille : plus personne ne le modifie en silence.
+- 0:50-1:00 : Vingt-et-un pays de regles aujourd'hui. Tous ne sont pas au meme niveau de validation : la liste et le statut de chacun sont publics.
 Sortie : piste voix off separee + .srt et .vtt alignes sur les timecodes.
 ```
 
@@ -4134,11 +4134,11 @@ Sortie : piste voix off separee + .srt et .vtt alignes sur les timecodes.
 Genere la shot-list des plans produit de la video VID-17.
 Chaque plan est une captation de l'application REELLEMENT livree, sur des donnees de demonstration fictives. Aucune maquette inventee.
 Plans a couvrir :
-- 0:00-0:08 : Carte avec cinq pays qui s'allument.
-- 0:08-0:24 : Capture selection pays, structure.
-- 0:24-0:40 : Capture variables, calcul.
-- 0:40-0:52 : Capture simulation, journal.
-- 0:52-1:00 : CTA.
+- 0:00-0:08 : Cinq bulletins de formats differents, empiles. Puis un ecran unique qui les aligne.
+- 0:08-0:24 : Selecteur de pays, puis structure salariale qui change selon le choix. Le nom du pays est lisible a l'ecran.
+- 0:24-0:40 : Ecran de variables, une ligne de pointage qui arrive seule, puis le calcul qui l'integre.
+- 0:40-0:50 : Simulation, ecart affiche, validation, cadenas. Le journal d'audit s'ouvre une seconde.
+- 0:50-1:00 : Tableau des pays avec une colonne de statut, lisible. Pas de drapeaux decoratifs.
 Sortie : shot-list.csv (timecode, plan, source de la capture, statut).
 ```
 
@@ -4148,63 +4148,63 @@ Sortie : shot-list.csv (timecode, plan, source de la capture, statut).
 Genere les incrustations texte de la video VID-17.
 Le film doit rester comprehensible sans son : chaque plan porte son texte.
 Textes prevus :
-- 0:00-0:08 : Cinq pays. Cinq regles.
-- 0:08-0:24 : Regles par pays
-- 0:24-0:40 : Variables automatiques
-- 0:40-0:52 : Simuler, puis editer
-- 0:52-1:00 : 21 pays (pilote)
+- 0:00-0:08 : Cinq pays. Un seul endroit.
+- 0:08-0:24 : Le pays du contrat, pas du siege.
+- 0:24-0:40 : Pointe sur le site. Paye tel quel.
+- 0:40-0:50 : Simule. Valide. Verrouille.
+- 0:50-1:00 : 21 pays. Statut public.
 Typographie Inter, 2 graisses maximum par plan, palette fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, neutre #94A3B8 ; typographie Inter, 2 graisses maximum par plan.
 ```
 
 **Sous-titres (.srt / .vtt)**
 
 ```text
-Genere les sous-titres de la video VID-17 "Paie multi-pays : 21 pays de regles en pilote".
+Genere les sous-titres de la video VID-17 "La paie multi-pays — ce que « 21 pays » veut dire exactement".
 Deux fichiers : .srt et .vtt, alignes a la seconde sur les timecodes.
 Version sociale : sous-titres brules. Version web : fichiers separes.
 Texte source :
-- 0:00-0:08 : Un groupe, cinq pays, cinq facons de calculer un bulletin.
-- 0:08-0:24 : Chaque pays porte ses regles de paie, ses structures et ses categories.
-- 0:24-0:40 : Les variables de pointage et de conges remontent automatiquement dans le calcul.
-- 0:40-0:52 : La simulation valide le mois avant edition, et chaque bulletin reste auditable.
-- 0:52-1:00 : Vingt-et-un pays de regles de paie en pilote aujourd'hui.
+- 0:00-0:08 : Un groupe, cinq pays, cinq facons de calculer un bulletin. Et un seul endroit ou les verifier.
+- 0:08-0:24 : Chaque pays porte ses regles, ses structures et ses categories. Le moteur resout le pays du contrat, pas celui du siege — une filiale a Dakar ne calcule pas comme la maison mere a Alger.
+- 0:24-0:40 : Les variables de pointage et de conges remontent automatiquement dans le calcul. Vous ne recopiez plus une ligne : ce qui a ete pointe sur le site est ce qui est paye.
+- 0:40-0:50 : La simulation valide le mois avant edition, et chaque bulletin reste auditable. Un run valide se verrouille : plus personne ne le modifie en silence.
+- 0:50-1:00 : Vingt-et-un pays de regles aujourd'hui. Tous ne sont pas au meme niveau de validation : la liste et le statut de chacun sont publics.
 ```
 
 **Miniature (1280x720 + 1080x1920)**
 
 ```text
-Genere la miniature de la video VID-17 "Paie multi-pays : 21 pays de regles en pilote".
+Genere la miniature de la video VID-17 "La paie multi-pays — ce que « 21 pays » veut dire exactement".
 Deux formats : 1280x720 (16:9) et 1080x1920 (9:16).
-Accroche lisible en petit : "Un groupe, cinq pays, cinq facons de calculer un bulletin."
+Accroche lisible en petit : "« Un groupe, cinq pays, cinq facons de calculer un bulletin. Et un seul endroit ou les verifier. »"
 Palette fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, neutre #94A3B8 ; typographie Inter, 2 graisses maximum par plan. Aucun logo client reel, aucun chiffre non date.
 ```
 
 **Declinaisons sociales (9:16, 1:1)**
 
 ```text
-Decline la video VID-17 "Paie multi-pays : 21 pays de regles en pilote" en formats sociaux.
+Decline la video VID-17 "La paie multi-pays — ce que « 21 pays » veut dire exactement" en formats sociaux.
 Depuis le master 16:9, produis 1080x1920 (9:16) et 1080x1080 (1:1).
 Recadrage qui garde le texte a l'ecran lisible et le CTA visible.
-CTA : Voir la liste des pays couverts et leur statut sur le site produit.
+CTA : Voir la liste des pays et leur statut de validation — leopardo-rh.com/paie/pays
 Sortie : leopardo_vid17_{lang}_9x16_v1.mp4 et _1x1_v1.mp4.
 ```
 
-### VID-18 — Pointage, kiosque et mode hors-ligne
+### VID-18 — Le pointage — la preuve de l'heure, pas la declaration
 
-- **Format :** 16:9 · **Duree :** 60 s · **Audience :** Directeurs d'exploitation, responsables de site
+- **Format :** 16:9 · **Duree :** 60 s · **Audience :** Directeurs d'exploitation, responsables de site, DSI
 - **Statut de production :** Redige
-- **Objectif :** Montrer les trois chemins de pointage (mobile, kiosque biometrique, mode secours) et la resynchronisation Edge.
-- **Hook :** « Le reseau tombe. Les equipes pointent quand meme. »
+- **Objectif :** Faire du pointage un sujet d'audit et de contentieux, pas un sujet de badge. C'est le critere 2 du pilote : 100 % des heures du site prouvees.
+- **Hook :** « « En cas de contentieux, une heure declaree ne vaut rien. Une heure horodatee, si. » »
 
 | Temps | Voix off | Plan | Texte a l'ecran |
 |---|---|---|---|
-| 0:00-0:08 | Le reseau tombe. Les equipes pointent quand meme. | Ecran de kiosque qui passe en mode degrade, sans erreur. | Le reseau tombe. |
-| 0:08-0:24 | Trois chemins : le mobile du collaborateur, le kiosque biometrique ZKTeco, et le mode secours par matricule. | Trois captures successives. | Mobile - Kiosque - Matricule |
-| 0:24-0:40 | Hors-ligne, les pointages se mettent en file localement, puis se synchronisent au retour du lien. | Capture file hors-ligne, puis badge de synchronisation. | File locale, puis sync |
-| 0:40-0:52 | Chaque pointage garde son horodatage d'origine, pas celui de la synchronisation. | Capture detail d'un pointage, deux horodatages. | Horodatage d'origine conserve |
-| 0:52-1:00 | Et ces donnees alimentent directement la paie. | CTA. | Du pointage a la paie |
+| 0:00-0:08 | En cas de contentieux, une heure declaree ne vaut rien. Une heure horodatee, si. | Un carnet de presence, une photo floue de badge, puis un ecran d'horodatage net. Coupe seche. | Declaree. Ou prouvee. |
+| 0:08-0:24 | Trois chemins pour pointer : le mobile du collaborateur, la borne biometrique du site, et le mode secours au matricule quand la biometrie ne passe pas. Un seul chemin par salarie, choisi par site. | Les trois gestes, dans cet ordre, chacun en un plan. Pas de surimpression de texte technique. | Trois chemins. Un par site. |
+| 0:24-0:40 | Hors-ligne, les pointages se mettent en file sur la borne, puis se synchronisent au retour du lien. Rien n'est perdu, et rien n'est invente : la borne ne fabrique pas d'heure quand elle ne sait pas. | Cable reseau debranche, borne qui continue d'afficher, file locale qui se remplit, puis rebranchement et passage au vert. | La borne ne fabrique pas d'heure. |
+| 0:40-0:52 | Chaque pointage garde son horodatage d'origine, pas celui de la synchronisation. C'est ce qui rend le registre opposable, et non simplement consultable. | Deux colonnes a l'ecran : heure d'origine, heure de synchronisation. L'ecart est visible et assume. | L'heure d'origine. |
+| 0:52-1:00 | Et ces heures alimentent directement la paie, sans export intermediaire. Le pilote le verifie sur un site, sur douze semaines. | Passage du registre de pointage au run de paie, sans ecran intermediaire. | Du pointage a la paie. Sans export. |
 
-**CTA :** Essayer le pointage hors-ligne : essai 14 jours, sans carte.
+**CTA :** Demander le pilote pointage sur un site — leopardo-rh.com/pilote
 
 **Son :** Tension legere puis resolution.
 
@@ -4217,27 +4217,27 @@ A coller tel quel dans un agent de production video. Le script est deja ecrit : 
 ```text
 ROLE : tu es realisateur-monteur video IA pour Leopardo, la suite metier des entreprises de terrain. Tu produis la video VID-18 a partir du script ci-dessous, sans rien inventer.
 
-LIVRABLE : VID-18 - "Pointage, kiosque et mode hors-ligne"
+LIVRABLE : VID-18 - "Le pointage — la preuve de l'heure, pas la declaration"
 - Format 16:9, duree cible 60 s, 25 fps, master 3840x2160 ; declinaisons 1920x1080, 1080x1920 (9:16), 1080x1080 (1:1)
 - Voix off FR, debit 150-165 mots/min, ton pose, jamais publicitaire criard
 - Sous-titres .srt + .vtt (brules en version sociale, fichiers separes en version web)
 - Palette : fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, neutre #94A3B8 ; typographie Inter, 2 graisses maximum par plan
 - Musique : Tension legere puis resolution. ; lit a -18 dB sous la voix, montee a -12 dB sur le CTA
 
-PUBLIC : Directeurs d'exploitation, responsables de site
-OBJECTIF : Montrer les trois chemins de pointage (mobile, kiosque biometrique, mode secours) et la resynchronisation Edge.
-ACCROCHE (0-3 s, doit tenir sans son) : "Le reseau tombe. Les equipes pointent quand meme."
+PUBLIC : Directeurs d'exploitation, responsables de site, DSI
+OBJECTIF : Faire du pointage un sujet d'audit et de contentieux, pas un sujet de badge. C'est le critere 2 du pilote : 100 % des heures du site prouvees.
+ACCROCHE (0-3 s, doit tenir sans son) : "« En cas de contentieux, une heure declaree ne vaut rien. Une heure horodatee, si. »"
 
 DECOUPAGE A PRODUIRE (respecte les timecodes a la seconde) :
 | Temps | Voix off | Plan | Texte a l'ecran |
 |---|---|---|---|
-| 0:00-0:08 | Le reseau tombe. Les equipes pointent quand meme. | Ecran de kiosque qui passe en mode degrade, sans erreur. | Le reseau tombe. |
-| 0:08-0:24 | Trois chemins : le mobile du collaborateur, le kiosque biometrique ZKTeco, et le mode secours par matricule. | Trois captures successives. | Mobile - Kiosque - Matricule |
-| 0:24-0:40 | Hors-ligne, les pointages se mettent en file localement, puis se synchronisent au retour du lien. | Capture file hors-ligne, puis badge de synchronisation. | File locale, puis sync |
-| 0:40-0:52 | Chaque pointage garde son horodatage d'origine, pas celui de la synchronisation. | Capture detail d'un pointage, deux horodatages. | Horodatage d'origine conserve |
-| 0:52-1:00 | Et ces donnees alimentent directement la paie. | CTA. | Du pointage a la paie |
+| 0:00-0:08 | En cas de contentieux, une heure declaree ne vaut rien. Une heure horodatee, si. | Un carnet de presence, une photo floue de badge, puis un ecran d'horodatage net. Coupe seche. | Declaree. Ou prouvee. |
+| 0:08-0:24 | Trois chemins pour pointer : le mobile du collaborateur, la borne biometrique du site, et le mode secours au matricule quand la biometrie ne passe pas. Un seul chemin par salarie, choisi par site. | Les trois gestes, dans cet ordre, chacun en un plan. Pas de surimpression de texte technique. | Trois chemins. Un par site. |
+| 0:24-0:40 | Hors-ligne, les pointages se mettent en file sur la borne, puis se synchronisent au retour du lien. Rien n'est perdu, et rien n'est invente : la borne ne fabrique pas d'heure quand elle ne sait pas. | Cable reseau debranche, borne qui continue d'afficher, file locale qui se remplit, puis rebranchement et passage au vert. | La borne ne fabrique pas d'heure. |
+| 0:40-0:52 | Chaque pointage garde son horodatage d'origine, pas celui de la synchronisation. C'est ce qui rend le registre opposable, et non simplement consultable. | Deux colonnes a l'ecran : heure d'origine, heure de synchronisation. L'ecart est visible et assume. | L'heure d'origine. |
+| 0:52-1:00 | Et ces heures alimentent directement la paie, sans export intermediaire. Le pilote le verifie sur un site, sur douze semaines. | Passage du registre de pointage au run de paie, sans ecran intermediaire. | Du pointage a la paie. Sans export. |
 
-CTA FINAL : Essayer le pointage hors-ligne : essai 14 jours, sans carte.
+CTA FINAL : Demander le pilote pointage sur un site — leopardo-rh.com/pilote
 
 CONTRAINTES NON NEGOCIABLES :
 1. Categorie = "suite metier des entreprises de terrain". Jamais "logiciel RH", "SaaS RH", "HR software", ni "Business OS".
@@ -4269,11 +4269,11 @@ Un prompt autonome par tache de production. Collez celui dont vous avez besoin.
 **Accroche (0-3 s)**
 
 ```text
-Genere le plan d'accroche de la video VID-18 "Pointage, kiosque et mode hors-ligne".
+Genere le plan d'accroche de la video VID-18 "Le pointage — la preuve de l'heure, pas la declaration".
 Le plan doit tenir SANS SON : il se comprend image + texte seul.
-Accroche a mettre a l'ecran : "Le reseau tombe. Les equipes pointent quand meme."
-Plan prevu : Ecran de kiosque qui passe en mode degrade, sans erreur.
-Texte a l'ecran : Le reseau tombe.
+Accroche a mettre a l'ecran : "« En cas de contentieux, une heure declaree ne vaut rien. Une heure horodatee, si. »"
+Plan prevu : Un carnet de presence, une photo floue de badge, puis un ecran d'horodatage net. Coupe seche.
+Texte a l'ecran : Declaree. Ou prouvee.
 Format 16:9, 25 fps, palette fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, neutre #94A3B8 ; typographie Inter, 2 graisses maximum par plan.
 Contrainte : aucune promesse interdite, aucun chiffre non date.
 ```
@@ -4281,14 +4281,14 @@ Contrainte : aucune promesse interdite, aucun chiffre non date.
 **Voix off (FR)**
 
 ```text
-Genere la voix off FR de la video VID-18 "Pointage, kiosque et mode hors-ligne".
+Genere la voix off FR de la video VID-18 "Le pointage — la preuve de l'heure, pas la declaration".
 Debit 150-165 mots/min, ton pose, jamais publicitaire criard.
 Texte a lire, dans l'ordre des timecodes :
-- 0:00-0:08 : Le reseau tombe. Les equipes pointent quand meme.
-- 0:08-0:24 : Trois chemins : le mobile du collaborateur, le kiosque biometrique ZKTeco, et le mode secours par matricule.
-- 0:24-0:40 : Hors-ligne, les pointages se mettent en file localement, puis se synchronisent au retour du lien.
-- 0:40-0:52 : Chaque pointage garde son horodatage d'origine, pas celui de la synchronisation.
-- 0:52-1:00 : Et ces donnees alimentent directement la paie.
+- 0:00-0:08 : En cas de contentieux, une heure declaree ne vaut rien. Une heure horodatee, si.
+- 0:08-0:24 : Trois chemins pour pointer : le mobile du collaborateur, la borne biometrique du site, et le mode secours au matricule quand la biometrie ne passe pas. Un seul chemin par salarie, choisi par site.
+- 0:24-0:40 : Hors-ligne, les pointages se mettent en file sur la borne, puis se synchronisent au retour du lien. Rien n'est perdu, et rien n'est invente : la borne ne fabrique pas d'heure quand elle ne sait pas.
+- 0:40-0:52 : Chaque pointage garde son horodatage d'origine, pas celui de la synchronisation. C'est ce qui rend le registre opposable, et non simplement consultable.
+- 0:52-1:00 : Et ces heures alimentent directement la paie, sans export intermediaire. Le pilote le verifie sur un site, sur douze semaines.
 Sortie : piste voix off separee + .srt et .vtt alignes sur les timecodes.
 ```
 
@@ -4298,11 +4298,11 @@ Sortie : piste voix off separee + .srt et .vtt alignes sur les timecodes.
 Genere la shot-list des plans produit de la video VID-18.
 Chaque plan est une captation de l'application REELLEMENT livree, sur des donnees de demonstration fictives. Aucune maquette inventee.
 Plans a couvrir :
-- 0:00-0:08 : Ecran de kiosque qui passe en mode degrade, sans erreur.
-- 0:08-0:24 : Trois captures successives.
-- 0:24-0:40 : Capture file hors-ligne, puis badge de synchronisation.
-- 0:40-0:52 : Capture detail d'un pointage, deux horodatages.
-- 0:52-1:00 : CTA.
+- 0:00-0:08 : Un carnet de presence, une photo floue de badge, puis un ecran d'horodatage net. Coupe seche.
+- 0:08-0:24 : Les trois gestes, dans cet ordre, chacun en un plan. Pas de surimpression de texte technique.
+- 0:24-0:40 : Cable reseau debranche, borne qui continue d'afficher, file locale qui se remplit, puis rebranchement et passage au vert.
+- 0:40-0:52 : Deux colonnes a l'ecran : heure d'origine, heure de synchronisation. L'ecart est visible et assume.
+- 0:52-1:00 : Passage du registre de pointage au run de paie, sans ecran intermediaire.
 Sortie : shot-list.csv (timecode, plan, source de la capture, statut).
 ```
 
@@ -4312,62 +4312,62 @@ Sortie : shot-list.csv (timecode, plan, source de la capture, statut).
 Genere les incrustations texte de la video VID-18.
 Le film doit rester comprehensible sans son : chaque plan porte son texte.
 Textes prevus :
-- 0:00-0:08 : Le reseau tombe.
-- 0:08-0:24 : Mobile - Kiosque - Matricule
-- 0:24-0:40 : File locale, puis sync
-- 0:40-0:52 : Horodatage d'origine conserve
-- 0:52-1:00 : Du pointage a la paie
+- 0:00-0:08 : Declaree. Ou prouvee.
+- 0:08-0:24 : Trois chemins. Un par site.
+- 0:24-0:40 : La borne ne fabrique pas d'heure.
+- 0:40-0:52 : L'heure d'origine.
+- 0:52-1:00 : Du pointage a la paie. Sans export.
 Typographie Inter, 2 graisses maximum par plan, palette fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, neutre #94A3B8 ; typographie Inter, 2 graisses maximum par plan.
 ```
 
 **Sous-titres (.srt / .vtt)**
 
 ```text
-Genere les sous-titres de la video VID-18 "Pointage, kiosque et mode hors-ligne".
+Genere les sous-titres de la video VID-18 "Le pointage — la preuve de l'heure, pas la declaration".
 Deux fichiers : .srt et .vtt, alignes a la seconde sur les timecodes.
 Version sociale : sous-titres brules. Version web : fichiers separes.
 Texte source :
-- 0:00-0:08 : Le reseau tombe. Les equipes pointent quand meme.
-- 0:08-0:24 : Trois chemins : le mobile du collaborateur, le kiosque biometrique ZKTeco, et le mode secours par matricule.
-- 0:24-0:40 : Hors-ligne, les pointages se mettent en file localement, puis se synchronisent au retour du lien.
-- 0:40-0:52 : Chaque pointage garde son horodatage d'origine, pas celui de la synchronisation.
-- 0:52-1:00 : Et ces donnees alimentent directement la paie.
+- 0:00-0:08 : En cas de contentieux, une heure declaree ne vaut rien. Une heure horodatee, si.
+- 0:08-0:24 : Trois chemins pour pointer : le mobile du collaborateur, la borne biometrique du site, et le mode secours au matricule quand la biometrie ne passe pas. Un seul chemin par salarie, choisi par site.
+- 0:24-0:40 : Hors-ligne, les pointages se mettent en file sur la borne, puis se synchronisent au retour du lien. Rien n'est perdu, et rien n'est invente : la borne ne fabrique pas d'heure quand elle ne sait pas.
+- 0:40-0:52 : Chaque pointage garde son horodatage d'origine, pas celui de la synchronisation. C'est ce qui rend le registre opposable, et non simplement consultable.
+- 0:52-1:00 : Et ces heures alimentent directement la paie, sans export intermediaire. Le pilote le verifie sur un site, sur douze semaines.
 ```
 
 **Miniature (1280x720 + 1080x1920)**
 
 ```text
-Genere la miniature de la video VID-18 "Pointage, kiosque et mode hors-ligne".
+Genere la miniature de la video VID-18 "Le pointage — la preuve de l'heure, pas la declaration".
 Deux formats : 1280x720 (16:9) et 1080x1920 (9:16).
-Accroche lisible en petit : "Le reseau tombe. Les equipes pointent quand meme."
+Accroche lisible en petit : "« En cas de contentieux, une heure declaree ne vaut rien. Une heure horodatee, si. »"
 Palette fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, neutre #94A3B8 ; typographie Inter, 2 graisses maximum par plan. Aucun logo client reel, aucun chiffre non date.
 ```
 
 **Declinaisons sociales (9:16, 1:1)**
 
 ```text
-Decline la video VID-18 "Pointage, kiosque et mode hors-ligne" en formats sociaux.
+Decline la video VID-18 "Le pointage — la preuve de l'heure, pas la declaration" en formats sociaux.
 Depuis le master 16:9, produis 1080x1920 (9:16) et 1080x1080 (1:1).
 Recadrage qui garde le texte a l'ecran lisible et le CTA visible.
-CTA : Essayer le pointage hors-ligne : essai 14 jours, sans carte.
+CTA : Demander le pilote pointage sur un site — leopardo-rh.com/pilote
 Sortie : leopardo_vid18_{lang}_9x16_v1.mp4 et _1x1_v1.mp4.
 ```
 
-### VID-19 — Comptabilite : journaux, grand livre, balance, FEC
+### VID-19 — La comptabilite — les memes donnees que la paie
 
 - **Format :** 16:9 · **Duree :** 45 s · **Audience :** DAF, experts-comptables, cabinets partenaires
 - **Statut de production :** Redige
-- **Objectif :** Montrer le module comptabilite : journaux, grand livre, balance, FEC, lettrage.
-- **Hook :** « La comptabilite n'a pas besoin d'un nouvel outil. Elle a besoin des memes donnees que la paie. »
+- **Objectif :** Vendre l'absence de ressaisie entre paie et comptabilite, pas la presence d'un module comptable de plus.
+- **Hook :** « « Votre expert-comptable ne vous demande pas un logiciel. Il vous demande des pieces, a l'heure. » »
 
 | Temps | Voix off | Plan | Texte a l'ecran |
 |---|---|---|---|
-| 0:00-0:06 | La comptabilite n'a pas besoin d'un nouvel outil. Elle a besoin des memes donnees que la paie. | Deux ecrans cote a cote, une fleche entre eux. | Les memes donnees. |
-| 0:06-0:18 | Journaux, grand livre et balance sont dans le meme tenant que vos ecritures de paie. | Capture journaux, grand livre, balance. | Journaux - Grand livre - Balance |
-| 0:18-0:30 | Le FEC s'exporte dans le format attendu par votre expert-comptable. | Capture export FEC. | Export FEC |
-| 0:30-0:45 | Le lettrage se fait dans l'outil, avec une trace de qui a rapproche quoi. | Capture lettrage, CTA. | Lettrage & trace |
+| 0:00-0:07 | Votre expert-comptable ne vous demande pas un logiciel. Il vous demande des pieces, a l'heure. | Bureau de cabinet, piles de classeurs, puis un ecran de relance. Pas de visage, juste des mains. | Des pieces. A l'heure. |
+| 0:07-0:20 | Journaux, grand livre et balance vivent dans le meme tenant que vos ecritures de paie. L'ecriture de paie n'est pas reimportee : elle est deja la. | Passage du run de paie au journal, sans ecran d'import. Le lien est continu. | Pas de reimport. |
+| 0:20-0:33 | Le FEC s'exporte dans le format attendu par votre cabinet. Le lettrage se fait dans l'outil, avec la trace de qui a rapproche quoi, et quand. | Export FEC, puis ecran de lettrage avec une ligne d'historique visible. | FEC. Lettrage trace. |
+| 0:33-0:45 | Et la cloture se fait quand les comptes sont prets, pas quand la date l'impose. Le cabinet et son client travaillent dans le meme outil, sur les memes pieces. | Ecran de cloture avec un etat « pret » plutot qu'une date. Deux curseurs, deux utilisateurs, un seul dossier. | Prets. Pas dates. |
 
-**CTA :** Commencer l'essai 14 jours, sans carte.
+**CTA :** Ouvrir un dossier cabinet — leopardo-rh.com/cabinet
 
 **Son :** Neutre, precis.
 
@@ -4380,7 +4380,7 @@ A coller tel quel dans un agent de production video. Le script est deja ecrit : 
 ```text
 ROLE : tu es realisateur-monteur video IA pour Leopardo, la suite metier des entreprises de terrain. Tu produis la video VID-19 a partir du script ci-dessous, sans rien inventer.
 
-LIVRABLE : VID-19 - "Comptabilite : journaux, grand livre, balance, FEC"
+LIVRABLE : VID-19 - "La comptabilite — les memes donnees que la paie"
 - Format 16:9, duree cible 45 s, 25 fps, master 3840x2160 ; declinaisons 1920x1080, 1080x1920 (9:16), 1080x1080 (1:1)
 - Voix off FR, debit 150-165 mots/min, ton pose, jamais publicitaire criard
 - Sous-titres .srt + .vtt (brules en version sociale, fichiers separes en version web)
@@ -4388,18 +4388,18 @@ LIVRABLE : VID-19 - "Comptabilite : journaux, grand livre, balance, FEC"
 - Musique : Neutre, precis. ; lit a -18 dB sous la voix, montee a -12 dB sur le CTA
 
 PUBLIC : DAF, experts-comptables, cabinets partenaires
-OBJECTIF : Montrer le module comptabilite : journaux, grand livre, balance, FEC, lettrage.
-ACCROCHE (0-3 s, doit tenir sans son) : "La comptabilite n'a pas besoin d'un nouvel outil. Elle a besoin des memes donnees que la paie."
+OBJECTIF : Vendre l'absence de ressaisie entre paie et comptabilite, pas la presence d'un module comptable de plus.
+ACCROCHE (0-3 s, doit tenir sans son) : "« Votre expert-comptable ne vous demande pas un logiciel. Il vous demande des pieces, a l'heure. »"
 
 DECOUPAGE A PRODUIRE (respecte les timecodes a la seconde) :
 | Temps | Voix off | Plan | Texte a l'ecran |
 |---|---|---|---|
-| 0:00-0:06 | La comptabilite n'a pas besoin d'un nouvel outil. Elle a besoin des memes donnees que la paie. | Deux ecrans cote a cote, une fleche entre eux. | Les memes donnees. |
-| 0:06-0:18 | Journaux, grand livre et balance sont dans le meme tenant que vos ecritures de paie. | Capture journaux, grand livre, balance. | Journaux - Grand livre - Balance |
-| 0:18-0:30 | Le FEC s'exporte dans le format attendu par votre expert-comptable. | Capture export FEC. | Export FEC |
-| 0:30-0:45 | Le lettrage se fait dans l'outil, avec une trace de qui a rapproche quoi. | Capture lettrage, CTA. | Lettrage & trace |
+| 0:00-0:07 | Votre expert-comptable ne vous demande pas un logiciel. Il vous demande des pieces, a l'heure. | Bureau de cabinet, piles de classeurs, puis un ecran de relance. Pas de visage, juste des mains. | Des pieces. A l'heure. |
+| 0:07-0:20 | Journaux, grand livre et balance vivent dans le meme tenant que vos ecritures de paie. L'ecriture de paie n'est pas reimportee : elle est deja la. | Passage du run de paie au journal, sans ecran d'import. Le lien est continu. | Pas de reimport. |
+| 0:20-0:33 | Le FEC s'exporte dans le format attendu par votre cabinet. Le lettrage se fait dans l'outil, avec la trace de qui a rapproche quoi, et quand. | Export FEC, puis ecran de lettrage avec une ligne d'historique visible. | FEC. Lettrage trace. |
+| 0:33-0:45 | Et la cloture se fait quand les comptes sont prets, pas quand la date l'impose. Le cabinet et son client travaillent dans le meme outil, sur les memes pieces. | Ecran de cloture avec un etat « pret » plutot qu'une date. Deux curseurs, deux utilisateurs, un seul dossier. | Prets. Pas dates. |
 
-CTA FINAL : Commencer l'essai 14 jours, sans carte.
+CTA FINAL : Ouvrir un dossier cabinet — leopardo-rh.com/cabinet
 
 CONTRAINTES NON NEGOCIABLES :
 1. Categorie = "suite metier des entreprises de terrain". Jamais "logiciel RH", "SaaS RH", "HR software", ni "Business OS".
@@ -4431,11 +4431,11 @@ Un prompt autonome par tache de production. Collez celui dont vous avez besoin.
 **Accroche (0-3 s)**
 
 ```text
-Genere le plan d'accroche de la video VID-19 "Comptabilite : journaux, grand livre, balance, FEC".
+Genere le plan d'accroche de la video VID-19 "La comptabilite — les memes donnees que la paie".
 Le plan doit tenir SANS SON : il se comprend image + texte seul.
-Accroche a mettre a l'ecran : "La comptabilite n'a pas besoin d'un nouvel outil. Elle a besoin des memes donnees que la paie."
-Plan prevu : Deux ecrans cote a cote, une fleche entre eux.
-Texte a l'ecran : Les memes donnees.
+Accroche a mettre a l'ecran : "« Votre expert-comptable ne vous demande pas un logiciel. Il vous demande des pieces, a l'heure. »"
+Plan prevu : Bureau de cabinet, piles de classeurs, puis un ecran de relance. Pas de visage, juste des mains.
+Texte a l'ecran : Des pieces. A l'heure.
 Format 16:9, 25 fps, palette fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, neutre #94A3B8 ; typographie Inter, 2 graisses maximum par plan.
 Contrainte : aucune promesse interdite, aucun chiffre non date.
 ```
@@ -4443,13 +4443,13 @@ Contrainte : aucune promesse interdite, aucun chiffre non date.
 **Voix off (FR)**
 
 ```text
-Genere la voix off FR de la video VID-19 "Comptabilite : journaux, grand livre, balance, FEC".
+Genere la voix off FR de la video VID-19 "La comptabilite — les memes donnees que la paie".
 Debit 150-165 mots/min, ton pose, jamais publicitaire criard.
 Texte a lire, dans l'ordre des timecodes :
-- 0:00-0:06 : La comptabilite n'a pas besoin d'un nouvel outil. Elle a besoin des memes donnees que la paie.
-- 0:06-0:18 : Journaux, grand livre et balance sont dans le meme tenant que vos ecritures de paie.
-- 0:18-0:30 : Le FEC s'exporte dans le format attendu par votre expert-comptable.
-- 0:30-0:45 : Le lettrage se fait dans l'outil, avec une trace de qui a rapproche quoi.
+- 0:00-0:07 : Votre expert-comptable ne vous demande pas un logiciel. Il vous demande des pieces, a l'heure.
+- 0:07-0:20 : Journaux, grand livre et balance vivent dans le meme tenant que vos ecritures de paie. L'ecriture de paie n'est pas reimportee : elle est deja la.
+- 0:20-0:33 : Le FEC s'exporte dans le format attendu par votre cabinet. Le lettrage se fait dans l'outil, avec la trace de qui a rapproche quoi, et quand.
+- 0:33-0:45 : Et la cloture se fait quand les comptes sont prets, pas quand la date l'impose. Le cabinet et son client travaillent dans le meme outil, sur les memes pieces.
 Sortie : piste voix off separee + .srt et .vtt alignes sur les timecodes.
 ```
 
@@ -4459,10 +4459,10 @@ Sortie : piste voix off separee + .srt et .vtt alignes sur les timecodes.
 Genere la shot-list des plans produit de la video VID-19.
 Chaque plan est une captation de l'application REELLEMENT livree, sur des donnees de demonstration fictives. Aucune maquette inventee.
 Plans a couvrir :
-- 0:00-0:06 : Deux ecrans cote a cote, une fleche entre eux.
-- 0:06-0:18 : Capture journaux, grand livre, balance.
-- 0:18-0:30 : Capture export FEC.
-- 0:30-0:45 : Capture lettrage, CTA.
+- 0:00-0:07 : Bureau de cabinet, piles de classeurs, puis un ecran de relance. Pas de visage, juste des mains.
+- 0:07-0:20 : Passage du run de paie au journal, sans ecran d'import. Le lien est continu.
+- 0:20-0:33 : Export FEC, puis ecran de lettrage avec une ligne d'historique visible.
+- 0:33-0:45 : Ecran de cloture avec un etat « pret » plutot qu'une date. Deux curseurs, deux utilisateurs, un seul dossier.
 Sortie : shot-list.csv (timecode, plan, source de la capture, statut).
 ```
 
@@ -4472,61 +4472,61 @@ Sortie : shot-list.csv (timecode, plan, source de la capture, statut).
 Genere les incrustations texte de la video VID-19.
 Le film doit rester comprehensible sans son : chaque plan porte son texte.
 Textes prevus :
-- 0:00-0:06 : Les memes donnees.
-- 0:06-0:18 : Journaux - Grand livre - Balance
-- 0:18-0:30 : Export FEC
-- 0:30-0:45 : Lettrage & trace
+- 0:00-0:07 : Des pieces. A l'heure.
+- 0:07-0:20 : Pas de reimport.
+- 0:20-0:33 : FEC. Lettrage trace.
+- 0:33-0:45 : Prets. Pas dates.
 Typographie Inter, 2 graisses maximum par plan, palette fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, neutre #94A3B8 ; typographie Inter, 2 graisses maximum par plan.
 ```
 
 **Sous-titres (.srt / .vtt)**
 
 ```text
-Genere les sous-titres de la video VID-19 "Comptabilite : journaux, grand livre, balance, FEC".
+Genere les sous-titres de la video VID-19 "La comptabilite — les memes donnees que la paie".
 Deux fichiers : .srt et .vtt, alignes a la seconde sur les timecodes.
 Version sociale : sous-titres brules. Version web : fichiers separes.
 Texte source :
-- 0:00-0:06 : La comptabilite n'a pas besoin d'un nouvel outil. Elle a besoin des memes donnees que la paie.
-- 0:06-0:18 : Journaux, grand livre et balance sont dans le meme tenant que vos ecritures de paie.
-- 0:18-0:30 : Le FEC s'exporte dans le format attendu par votre expert-comptable.
-- 0:30-0:45 : Le lettrage se fait dans l'outil, avec une trace de qui a rapproche quoi.
+- 0:00-0:07 : Votre expert-comptable ne vous demande pas un logiciel. Il vous demande des pieces, a l'heure.
+- 0:07-0:20 : Journaux, grand livre et balance vivent dans le meme tenant que vos ecritures de paie. L'ecriture de paie n'est pas reimportee : elle est deja la.
+- 0:20-0:33 : Le FEC s'exporte dans le format attendu par votre cabinet. Le lettrage se fait dans l'outil, avec la trace de qui a rapproche quoi, et quand.
+- 0:33-0:45 : Et la cloture se fait quand les comptes sont prets, pas quand la date l'impose. Le cabinet et son client travaillent dans le meme outil, sur les memes pieces.
 ```
 
 **Miniature (1280x720 + 1080x1920)**
 
 ```text
-Genere la miniature de la video VID-19 "Comptabilite : journaux, grand livre, balance, FEC".
+Genere la miniature de la video VID-19 "La comptabilite — les memes donnees que la paie".
 Deux formats : 1280x720 (16:9) et 1080x1920 (9:16).
-Accroche lisible en petit : "La comptabilite n'a pas besoin d'un nouvel outil. Elle a besoin des memes donnees que la paie."
+Accroche lisible en petit : "« Votre expert-comptable ne vous demande pas un logiciel. Il vous demande des pieces, a l'heure. »"
 Palette fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, neutre #94A3B8 ; typographie Inter, 2 graisses maximum par plan. Aucun logo client reel, aucun chiffre non date.
 ```
 
 **Declinaisons sociales (9:16, 1:1)**
 
 ```text
-Decline la video VID-19 "Comptabilite : journaux, grand livre, balance, FEC" en formats sociaux.
+Decline la video VID-19 "La comptabilite — les memes donnees que la paie" en formats sociaux.
 Depuis le master 16:9, produis 1080x1920 (9:16) et 1080x1080 (1:1).
 Recadrage qui garde le texte a l'ecran lisible et le CTA visible.
-CTA : Commencer l'essai 14 jours, sans carte.
+CTA : Ouvrir un dossier cabinet — leopardo-rh.com/cabinet
 Sortie : leopardo_vid19_{lang}_9x16_v1.mp4 et _1x1_v1.mp4.
 ```
 
-### VID-20 — Assistant IA et vitrine publique : etre trouve, puis repondre
+### VID-20 — Vitrine et assistant — etre trouve, puis repondre sans exposer
 
 - **Format :** 16:9 · **Duree :** 60 s · **Audience :** Dirigeants, responsables marketing
 - **Statut de production :** Redige
 - **Objectif :** Montrer la vitrine publique en 1 clic et l'assistant IA (avec la minimisation RGPD et l'audit).
-- **Hook :** « Un client vous cherche. Il trouve une page vide. Il appelle un concurrent. »
+- **Hook :** « « Un client vous cherche. Il trouve une page vide. Combien d'appels perdus avant que vous ne le sachiez ? » »
 
 | Temps | Voix off | Plan | Texte a l'ecran |
 |---|---|---|---|
-| 0:00-0:08 | Un client vous cherche. Il trouve une page vide. Il appelle un concurrent. | Recherche, resultat vide, client qui raccroche. | Etre trouve. |
-| 0:08-0:24 | La vitrine publique se cree en un clic : sections, theme, publication. | Capture creation de vitrine, choix du theme, publication. | Vitrine en 1 clic |
-| 0:24-0:40 | L'assistant IA repond aux questions courantes, avec la minimisation des donnees et un journal d'audit. | Capture assistant, panneau d'audit. | IA avec audit |
-| 0:40-0:52 | L'envoi vers un fournisseur cloud reste une decision explicite, desactivable. | Capture kill switch IA. | Desactivable |
-| 0:52-1:00 | Etre trouve, repondre, et garder la maitrise de vos donnees. | CTA. | Maitrise des donnees |
+| 0:00-0:08 | Un client vous cherche. Il trouve une page vide. Combien d'appels perdus avant que vous ne le sachiez ? | Recherche sur telephone, resultat sans contenu. Le client rappelle un concurrent. | Combien d'appels perdus ? |
+| 0:08-0:24 | La vitrine publique se cree en un clic : sections, theme, publication. Elle est a vous, sur votre nom, et elle se met a jour quand vous la mettez a jour. | Creation de vitrine, choix de sections, publication. L'adresse publique s'affiche. | En un clic. A vous. |
+| 0:24-0:40 | L'assistant repond aux questions courantes, avec la minimisation des donnees et un journal d'audit. Chaque echange laisse une trace consultable. | Conversation avec l'assistant. Un panneau d'audit montre l'echange enregistre. | Minimise. Journalise. |
+| 0:40-0:52 | L'envoi vers un fournisseur cloud reste une decision explicite, desactivable. Rien ne part sans que vous l'ayez decide. | Reglage d'envoi cloud, interrupteur sur « desactive ». Puis activation volontaire. | Rien ne part sans vous. |
+| 0:52-1:00 | Etre trouve, repondre, et garder la maitrise de vos donnees. Le pack s'active sur une entite d'abord. | Retour a la vitrine publiee, puis a l'ecran d'activation d'une entite. | Une entite d'abord. |
 
-**CTA :** Creer une vitrine de demonstration, puis commencer l'essai 14 jours.
+**CTA :** Demander le pilote sur une entite — leopardo-rh.com/pilote
 
 **Son :** Moderne, lumineux.
 
@@ -4539,7 +4539,7 @@ A coller tel quel dans un agent de production video. Le script est deja ecrit : 
 ```text
 ROLE : tu es realisateur-monteur video IA pour Leopardo, la suite metier des entreprises de terrain. Tu produis la video VID-20 a partir du script ci-dessous, sans rien inventer.
 
-LIVRABLE : VID-20 - "Assistant IA et vitrine publique : etre trouve, puis repondre"
+LIVRABLE : VID-20 - "Vitrine et assistant — etre trouve, puis repondre sans exposer"
 - Format 16:9, duree cible 60 s, 25 fps, master 3840x2160 ; declinaisons 1920x1080, 1080x1920 (9:16), 1080x1080 (1:1)
 - Voix off FR, debit 150-165 mots/min, ton pose, jamais publicitaire criard
 - Sous-titres .srt + .vtt (brules en version sociale, fichiers separes en version web)
@@ -4548,18 +4548,18 @@ LIVRABLE : VID-20 - "Assistant IA et vitrine publique : etre trouve, puis repond
 
 PUBLIC : Dirigeants, responsables marketing
 OBJECTIF : Montrer la vitrine publique en 1 clic et l'assistant IA (avec la minimisation RGPD et l'audit).
-ACCROCHE (0-3 s, doit tenir sans son) : "Un client vous cherche. Il trouve une page vide. Il appelle un concurrent."
+ACCROCHE (0-3 s, doit tenir sans son) : "« Un client vous cherche. Il trouve une page vide. Combien d'appels perdus avant que vous ne le sachiez ? »"
 
 DECOUPAGE A PRODUIRE (respecte les timecodes a la seconde) :
 | Temps | Voix off | Plan | Texte a l'ecran |
 |---|---|---|---|
-| 0:00-0:08 | Un client vous cherche. Il trouve une page vide. Il appelle un concurrent. | Recherche, resultat vide, client qui raccroche. | Etre trouve. |
-| 0:08-0:24 | La vitrine publique se cree en un clic : sections, theme, publication. | Capture creation de vitrine, choix du theme, publication. | Vitrine en 1 clic |
-| 0:24-0:40 | L'assistant IA repond aux questions courantes, avec la minimisation des donnees et un journal d'audit. | Capture assistant, panneau d'audit. | IA avec audit |
-| 0:40-0:52 | L'envoi vers un fournisseur cloud reste une decision explicite, desactivable. | Capture kill switch IA. | Desactivable |
-| 0:52-1:00 | Etre trouve, repondre, et garder la maitrise de vos donnees. | CTA. | Maitrise des donnees |
+| 0:00-0:08 | Un client vous cherche. Il trouve une page vide. Combien d'appels perdus avant que vous ne le sachiez ? | Recherche sur telephone, resultat sans contenu. Le client rappelle un concurrent. | Combien d'appels perdus ? |
+| 0:08-0:24 | La vitrine publique se cree en un clic : sections, theme, publication. Elle est a vous, sur votre nom, et elle se met a jour quand vous la mettez a jour. | Creation de vitrine, choix de sections, publication. L'adresse publique s'affiche. | En un clic. A vous. |
+| 0:24-0:40 | L'assistant repond aux questions courantes, avec la minimisation des donnees et un journal d'audit. Chaque echange laisse une trace consultable. | Conversation avec l'assistant. Un panneau d'audit montre l'echange enregistre. | Minimise. Journalise. |
+| 0:40-0:52 | L'envoi vers un fournisseur cloud reste une decision explicite, desactivable. Rien ne part sans que vous l'ayez decide. | Reglage d'envoi cloud, interrupteur sur « desactive ». Puis activation volontaire. | Rien ne part sans vous. |
+| 0:52-1:00 | Etre trouve, repondre, et garder la maitrise de vos donnees. Le pack s'active sur une entite d'abord. | Retour a la vitrine publiee, puis a l'ecran d'activation d'une entite. | Une entite d'abord. |
 
-CTA FINAL : Creer une vitrine de demonstration, puis commencer l'essai 14 jours.
+CTA FINAL : Demander le pilote sur une entite — leopardo-rh.com/pilote
 
 CONTRAINTES NON NEGOCIABLES :
 1. Categorie = "suite metier des entreprises de terrain". Jamais "logiciel RH", "SaaS RH", "HR software", ni "Business OS".
@@ -4591,11 +4591,11 @@ Un prompt autonome par tache de production. Collez celui dont vous avez besoin.
 **Accroche (0-3 s)**
 
 ```text
-Genere le plan d'accroche de la video VID-20 "Assistant IA et vitrine publique : etre trouve, puis repondre".
+Genere le plan d'accroche de la video VID-20 "Vitrine et assistant — etre trouve, puis repondre sans exposer".
 Le plan doit tenir SANS SON : il se comprend image + texte seul.
-Accroche a mettre a l'ecran : "Un client vous cherche. Il trouve une page vide. Il appelle un concurrent."
-Plan prevu : Recherche, resultat vide, client qui raccroche.
-Texte a l'ecran : Etre trouve.
+Accroche a mettre a l'ecran : "« Un client vous cherche. Il trouve une page vide. Combien d'appels perdus avant que vous ne le sachiez ? »"
+Plan prevu : Recherche sur telephone, resultat sans contenu. Le client rappelle un concurrent.
+Texte a l'ecran : Combien d'appels perdus ?
 Format 16:9, 25 fps, palette fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, neutre #94A3B8 ; typographie Inter, 2 graisses maximum par plan.
 Contrainte : aucune promesse interdite, aucun chiffre non date.
 ```
@@ -4603,14 +4603,14 @@ Contrainte : aucune promesse interdite, aucun chiffre non date.
 **Voix off (FR)**
 
 ```text
-Genere la voix off FR de la video VID-20 "Assistant IA et vitrine publique : etre trouve, puis repondre".
+Genere la voix off FR de la video VID-20 "Vitrine et assistant — etre trouve, puis repondre sans exposer".
 Debit 150-165 mots/min, ton pose, jamais publicitaire criard.
 Texte a lire, dans l'ordre des timecodes :
-- 0:00-0:08 : Un client vous cherche. Il trouve une page vide. Il appelle un concurrent.
-- 0:08-0:24 : La vitrine publique se cree en un clic : sections, theme, publication.
-- 0:24-0:40 : L'assistant IA repond aux questions courantes, avec la minimisation des donnees et un journal d'audit.
-- 0:40-0:52 : L'envoi vers un fournisseur cloud reste une decision explicite, desactivable.
-- 0:52-1:00 : Etre trouve, repondre, et garder la maitrise de vos donnees.
+- 0:00-0:08 : Un client vous cherche. Il trouve une page vide. Combien d'appels perdus avant que vous ne le sachiez ?
+- 0:08-0:24 : La vitrine publique se cree en un clic : sections, theme, publication. Elle est a vous, sur votre nom, et elle se met a jour quand vous la mettez a jour.
+- 0:24-0:40 : L'assistant repond aux questions courantes, avec la minimisation des donnees et un journal d'audit. Chaque echange laisse une trace consultable.
+- 0:40-0:52 : L'envoi vers un fournisseur cloud reste une decision explicite, desactivable. Rien ne part sans que vous l'ayez decide.
+- 0:52-1:00 : Etre trouve, repondre, et garder la maitrise de vos donnees. Le pack s'active sur une entite d'abord.
 Sortie : piste voix off separee + .srt et .vtt alignes sur les timecodes.
 ```
 
@@ -4620,11 +4620,11 @@ Sortie : piste voix off separee + .srt et .vtt alignes sur les timecodes.
 Genere la shot-list des plans produit de la video VID-20.
 Chaque plan est une captation de l'application REELLEMENT livree, sur des donnees de demonstration fictives. Aucune maquette inventee.
 Plans a couvrir :
-- 0:00-0:08 : Recherche, resultat vide, client qui raccroche.
-- 0:08-0:24 : Capture creation de vitrine, choix du theme, publication.
-- 0:24-0:40 : Capture assistant, panneau d'audit.
-- 0:40-0:52 : Capture kill switch IA.
-- 0:52-1:00 : CTA.
+- 0:00-0:08 : Recherche sur telephone, resultat sans contenu. Le client rappelle un concurrent.
+- 0:08-0:24 : Creation de vitrine, choix de sections, publication. L'adresse publique s'affiche.
+- 0:24-0:40 : Conversation avec l'assistant. Un panneau d'audit montre l'echange enregistre.
+- 0:40-0:52 : Reglage d'envoi cloud, interrupteur sur « desactive ». Puis activation volontaire.
+- 0:52-1:00 : Retour a la vitrine publiee, puis a l'ecran d'activation d'une entite.
 Sortie : shot-list.csv (timecode, plan, source de la capture, statut).
 ```
 
@@ -4634,44 +4634,44 @@ Sortie : shot-list.csv (timecode, plan, source de la capture, statut).
 Genere les incrustations texte de la video VID-20.
 Le film doit rester comprehensible sans son : chaque plan porte son texte.
 Textes prevus :
-- 0:00-0:08 : Etre trouve.
-- 0:08-0:24 : Vitrine en 1 clic
-- 0:24-0:40 : IA avec audit
-- 0:40-0:52 : Desactivable
-- 0:52-1:00 : Maitrise des donnees
+- 0:00-0:08 : Combien d'appels perdus ?
+- 0:08-0:24 : En un clic. A vous.
+- 0:24-0:40 : Minimise. Journalise.
+- 0:40-0:52 : Rien ne part sans vous.
+- 0:52-1:00 : Une entite d'abord.
 Typographie Inter, 2 graisses maximum par plan, palette fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, neutre #94A3B8 ; typographie Inter, 2 graisses maximum par plan.
 ```
 
 **Sous-titres (.srt / .vtt)**
 
 ```text
-Genere les sous-titres de la video VID-20 "Assistant IA et vitrine publique : etre trouve, puis repondre".
+Genere les sous-titres de la video VID-20 "Vitrine et assistant — etre trouve, puis repondre sans exposer".
 Deux fichiers : .srt et .vtt, alignes a la seconde sur les timecodes.
 Version sociale : sous-titres brules. Version web : fichiers separes.
 Texte source :
-- 0:00-0:08 : Un client vous cherche. Il trouve une page vide. Il appelle un concurrent.
-- 0:08-0:24 : La vitrine publique se cree en un clic : sections, theme, publication.
-- 0:24-0:40 : L'assistant IA repond aux questions courantes, avec la minimisation des donnees et un journal d'audit.
-- 0:40-0:52 : L'envoi vers un fournisseur cloud reste une decision explicite, desactivable.
-- 0:52-1:00 : Etre trouve, repondre, et garder la maitrise de vos donnees.
+- 0:00-0:08 : Un client vous cherche. Il trouve une page vide. Combien d'appels perdus avant que vous ne le sachiez ?
+- 0:08-0:24 : La vitrine publique se cree en un clic : sections, theme, publication. Elle est a vous, sur votre nom, et elle se met a jour quand vous la mettez a jour.
+- 0:24-0:40 : L'assistant repond aux questions courantes, avec la minimisation des donnees et un journal d'audit. Chaque echange laisse une trace consultable.
+- 0:40-0:52 : L'envoi vers un fournisseur cloud reste une decision explicite, desactivable. Rien ne part sans que vous l'ayez decide.
+- 0:52-1:00 : Etre trouve, repondre, et garder la maitrise de vos donnees. Le pack s'active sur une entite d'abord.
 ```
 
 **Miniature (1280x720 + 1080x1920)**
 
 ```text
-Genere la miniature de la video VID-20 "Assistant IA et vitrine publique : etre trouve, puis repondre".
+Genere la miniature de la video VID-20 "Vitrine et assistant — etre trouve, puis repondre sans exposer".
 Deux formats : 1280x720 (16:9) et 1080x1920 (9:16).
-Accroche lisible en petit : "Un client vous cherche. Il trouve une page vide. Il appelle un concurrent."
+Accroche lisible en petit : "« Un client vous cherche. Il trouve une page vide. Combien d'appels perdus avant que vous ne le sachiez ? »"
 Palette fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, neutre #94A3B8 ; typographie Inter, 2 graisses maximum par plan. Aucun logo client reel, aucun chiffre non date.
 ```
 
 **Declinaisons sociales (9:16, 1:1)**
 
 ```text
-Decline la video VID-20 "Assistant IA et vitrine publique : etre trouve, puis repondre" en formats sociaux.
+Decline la video VID-20 "Vitrine et assistant — etre trouve, puis repondre sans exposer" en formats sociaux.
 Depuis le master 16:9, produis 1080x1920 (9:16) et 1080x1080 (1:1).
 Recadrage qui garde le texte a l'ecran lisible et le CTA visible.
-CTA : Creer une vitrine de demonstration, puis commencer l'essai 14 jours.
+CTA : Demander le pilote sur une entite — leopardo-rh.com/pilote
 Sortie : leopardo_vid20_{lang}_9x16_v1.mp4 et _1x1_v1.mp4.
 ```
 
@@ -4679,21 +4679,21 @@ Sortie : leopardo_vid20_{lang}_9x16_v1.mp4 et _1x1_v1.mp4.
 
 Vertical 9:16 : hooks, temoignages et onboarding, pour TikTok, Reels, Shorts et LinkedIn.
 
-### VID-21 — 3 signes que votre entreprise a depasse Excel (hook 9:16)
+### VID-21 — Le hook 9:16 — trois signes, un seul diagnostic
 
-- **Format :** 9:16 · **Duree :** 20 s · **Audience :** TikTok, Reels, Shorts, LinkedIn video
+- **Format :** 9:16 · **Duree :** 20 s · **Audience :** TikTok, Reels, Shorts, LinkedIn video — leads cold et warm
 - **Statut de production :** Redige
-- **Objectif :** Hook de decouverte : trois signaux reconnaissables, un seul CTA. Aucune demonstration produit.
-- **Hook :** « Trois signes que votre entreprise a depasse Excel sans le savoir. »
+- **Objectif :** Format de decouverte pur : aucun produit, aucun argument. Il doit produire un arret de scroll et un clic vers le film long. C'est le seul endroit ou l'essai 14 jours est legitime.
+- **Hook :** « « Trois signes que votre entreprise a depasse Excel sans le savoir. » »
 
 | Temps | Voix off | Plan | Texte a l'ecran |
 |---|---|---|---|
-| 0:00-0:04 | Trois signes que votre entreprise a depasse Excel sans le savoir. | Visage face camera, plan serre. | 3 signes |
-| 0:04-0:09 | Un : votre paie depend d'une seule personne. | Cut sur un tableur protege par mot de passe. | 1. Une seule personne |
-| 0:09-0:14 | Deux : vos pointages arrivent en photo sur WhatsApp. | Cut sur un fil de photos de badgeuse. | 2. Des photos |
-| 0:14-0:20 | Trois : vous ne savez pas combien coute une heure de travail. Leopardo, si. | Cut sur le logo et le CTA. | 3. Le cout reel |
+| 0:00-0:04 | Trois signes que votre entreprise a depasse Excel sans le savoir. | Visage face camera, cadrage serre, lumiere naturelle. Pas de texte anime. | Trois signes. |
+| 0:04-0:09 | Un : votre paie depend d'une seule personne. Et elle est en conge. | Bureau vide, un poste allume, une chaise poussee. | 1. La paie tient a une personne. |
+| 0:09-0:14 | Deux : vos pointages arrivent en photo sur WhatsApp, et quelqu'un les retape. | Fil WhatsApp de photos de feuilles de presence, puis une main qui retape. | 2. Les heures arrivent en photo. |
+| 0:14-0:20 | Trois : vous ne savez pas ce que coute une heure de travail. Leopardo, si. | Retour face camera. Un seul carton, deux secondes. | 3. Le cout d'une heure ? Inconnu. |
 
-**CTA :** Lien en bio : essai 14 jours, sans carte.
+**CTA :** Lien en bio : essai 14 jours, sans carte — leopardo-rh.com/essai
 
 **Son :** Beat court, 130 BPM, coupe nette.
 
@@ -4706,26 +4706,26 @@ A coller tel quel dans un agent de production video. Le script est deja ecrit : 
 ```text
 ROLE : tu es realisateur-monteur video IA pour Leopardo, la suite metier des entreprises de terrain. Tu produis la video VID-21 a partir du script ci-dessous, sans rien inventer.
 
-LIVRABLE : VID-21 - "3 signes que votre entreprise a depasse Excel (hook 9:16)"
+LIVRABLE : VID-21 - "Le hook 9:16 — trois signes, un seul diagnostic"
 - Format 9:16, duree cible 20 s, 25 fps, master 3840x2160 ; declinaisons 1920x1080, 1080x1920 (9:16), 1080x1080 (1:1)
 - Voix off FR, debit 150-165 mots/min, ton pose, jamais publicitaire criard
 - Sous-titres .srt + .vtt (brules en version sociale, fichiers separes en version web)
 - Palette : fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, neutre #94A3B8 ; typographie Inter, 2 graisses maximum par plan
 - Musique : Beat court, 130 BPM, coupe nette. ; lit a -18 dB sous la voix, montee a -12 dB sur le CTA
 
-PUBLIC : TikTok, Reels, Shorts, LinkedIn video
-OBJECTIF : Hook de decouverte : trois signaux reconnaissables, un seul CTA. Aucune demonstration produit.
-ACCROCHE (0-3 s, doit tenir sans son) : "Trois signes que votre entreprise a depasse Excel sans le savoir."
+PUBLIC : TikTok, Reels, Shorts, LinkedIn video — leads cold et warm
+OBJECTIF : Format de decouverte pur : aucun produit, aucun argument. Il doit produire un arret de scroll et un clic vers le film long. C'est le seul endroit ou l'essai 14 jours est legitime.
+ACCROCHE (0-3 s, doit tenir sans son) : "« Trois signes que votre entreprise a depasse Excel sans le savoir. »"
 
 DECOUPAGE A PRODUIRE (respecte les timecodes a la seconde) :
 | Temps | Voix off | Plan | Texte a l'ecran |
 |---|---|---|---|
-| 0:00-0:04 | Trois signes que votre entreprise a depasse Excel sans le savoir. | Visage face camera, plan serre. | 3 signes |
-| 0:04-0:09 | Un : votre paie depend d'une seule personne. | Cut sur un tableur protege par mot de passe. | 1. Une seule personne |
-| 0:09-0:14 | Deux : vos pointages arrivent en photo sur WhatsApp. | Cut sur un fil de photos de badgeuse. | 2. Des photos |
-| 0:14-0:20 | Trois : vous ne savez pas combien coute une heure de travail. Leopardo, si. | Cut sur le logo et le CTA. | 3. Le cout reel |
+| 0:00-0:04 | Trois signes que votre entreprise a depasse Excel sans le savoir. | Visage face camera, cadrage serre, lumiere naturelle. Pas de texte anime. | Trois signes. |
+| 0:04-0:09 | Un : votre paie depend d'une seule personne. Et elle est en conge. | Bureau vide, un poste allume, une chaise poussee. | 1. La paie tient a une personne. |
+| 0:09-0:14 | Deux : vos pointages arrivent en photo sur WhatsApp, et quelqu'un les retape. | Fil WhatsApp de photos de feuilles de presence, puis une main qui retape. | 2. Les heures arrivent en photo. |
+| 0:14-0:20 | Trois : vous ne savez pas ce que coute une heure de travail. Leopardo, si. | Retour face camera. Un seul carton, deux secondes. | 3. Le cout d'une heure ? Inconnu. |
 
-CTA FINAL : Lien en bio : essai 14 jours, sans carte.
+CTA FINAL : Lien en bio : essai 14 jours, sans carte — leopardo-rh.com/essai
 
 CONTRAINTES NON NEGOCIABLES :
 1. Categorie = "suite metier des entreprises de terrain". Jamais "logiciel RH", "SaaS RH", "HR software", ni "Business OS".
@@ -4757,11 +4757,11 @@ Un prompt autonome par tache de production. Collez celui dont vous avez besoin.
 **Accroche (0-3 s)**
 
 ```text
-Genere le plan d'accroche de la video VID-21 "3 signes que votre entreprise a depasse Excel (hook 9:16)".
+Genere le plan d'accroche de la video VID-21 "Le hook 9:16 — trois signes, un seul diagnostic".
 Le plan doit tenir SANS SON : il se comprend image + texte seul.
-Accroche a mettre a l'ecran : "Trois signes que votre entreprise a depasse Excel sans le savoir."
-Plan prevu : Visage face camera, plan serre.
-Texte a l'ecran : 3 signes
+Accroche a mettre a l'ecran : "« Trois signes que votre entreprise a depasse Excel sans le savoir. »"
+Plan prevu : Visage face camera, cadrage serre, lumiere naturelle. Pas de texte anime.
+Texte a l'ecran : Trois signes.
 Format 9:16, 25 fps, palette fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, neutre #94A3B8 ; typographie Inter, 2 graisses maximum par plan.
 Contrainte : aucune promesse interdite, aucun chiffre non date.
 ```
@@ -4769,13 +4769,13 @@ Contrainte : aucune promesse interdite, aucun chiffre non date.
 **Voix off (FR)**
 
 ```text
-Genere la voix off FR de la video VID-21 "3 signes que votre entreprise a depasse Excel (hook 9:16)".
+Genere la voix off FR de la video VID-21 "Le hook 9:16 — trois signes, un seul diagnostic".
 Debit 150-165 mots/min, ton pose, jamais publicitaire criard.
 Texte a lire, dans l'ordre des timecodes :
 - 0:00-0:04 : Trois signes que votre entreprise a depasse Excel sans le savoir.
-- 0:04-0:09 : Un : votre paie depend d'une seule personne.
-- 0:09-0:14 : Deux : vos pointages arrivent en photo sur WhatsApp.
-- 0:14-0:20 : Trois : vous ne savez pas combien coute une heure de travail. Leopardo, si.
+- 0:04-0:09 : Un : votre paie depend d'une seule personne. Et elle est en conge.
+- 0:09-0:14 : Deux : vos pointages arrivent en photo sur WhatsApp, et quelqu'un les retape.
+- 0:14-0:20 : Trois : vous ne savez pas ce que coute une heure de travail. Leopardo, si.
 Sortie : piste voix off separee + .srt et .vtt alignes sur les timecodes.
 ```
 
@@ -4785,10 +4785,10 @@ Sortie : piste voix off separee + .srt et .vtt alignes sur les timecodes.
 Genere la shot-list des plans produit de la video VID-21.
 Chaque plan est une captation de l'application REELLEMENT livree, sur des donnees de demonstration fictives. Aucune maquette inventee.
 Plans a couvrir :
-- 0:00-0:04 : Visage face camera, plan serre.
-- 0:04-0:09 : Cut sur un tableur protege par mot de passe.
-- 0:09-0:14 : Cut sur un fil de photos de badgeuse.
-- 0:14-0:20 : Cut sur le logo et le CTA.
+- 0:00-0:04 : Visage face camera, cadrage serre, lumiere naturelle. Pas de texte anime.
+- 0:04-0:09 : Bureau vide, un poste allume, une chaise poussee.
+- 0:09-0:14 : Fil WhatsApp de photos de feuilles de presence, puis une main qui retape.
+- 0:14-0:20 : Retour face camera. Un seul carton, deux secondes.
 Sortie : shot-list.csv (timecode, plan, source de la capture, statut).
 ```
 
@@ -4798,60 +4798,60 @@ Sortie : shot-list.csv (timecode, plan, source de la capture, statut).
 Genere les incrustations texte de la video VID-21.
 Le film doit rester comprehensible sans son : chaque plan porte son texte.
 Textes prevus :
-- 0:00-0:04 : 3 signes
-- 0:04-0:09 : 1. Une seule personne
-- 0:09-0:14 : 2. Des photos
-- 0:14-0:20 : 3. Le cout reel
+- 0:00-0:04 : Trois signes.
+- 0:04-0:09 : 1. La paie tient a une personne.
+- 0:09-0:14 : 2. Les heures arrivent en photo.
+- 0:14-0:20 : 3. Le cout d'une heure ? Inconnu.
 Typographie Inter, 2 graisses maximum par plan, palette fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, neutre #94A3B8 ; typographie Inter, 2 graisses maximum par plan.
 ```
 
 **Sous-titres (.srt / .vtt)**
 
 ```text
-Genere les sous-titres de la video VID-21 "3 signes que votre entreprise a depasse Excel (hook 9:16)".
+Genere les sous-titres de la video VID-21 "Le hook 9:16 — trois signes, un seul diagnostic".
 Deux fichiers : .srt et .vtt, alignes a la seconde sur les timecodes.
 Version sociale : sous-titres brules. Version web : fichiers separes.
 Texte source :
 - 0:00-0:04 : Trois signes que votre entreprise a depasse Excel sans le savoir.
-- 0:04-0:09 : Un : votre paie depend d'une seule personne.
-- 0:09-0:14 : Deux : vos pointages arrivent en photo sur WhatsApp.
-- 0:14-0:20 : Trois : vous ne savez pas combien coute une heure de travail. Leopardo, si.
+- 0:04-0:09 : Un : votre paie depend d'une seule personne. Et elle est en conge.
+- 0:09-0:14 : Deux : vos pointages arrivent en photo sur WhatsApp, et quelqu'un les retape.
+- 0:14-0:20 : Trois : vous ne savez pas ce que coute une heure de travail. Leopardo, si.
 ```
 
 **Miniature (1280x720 + 1080x1920)**
 
 ```text
-Genere la miniature de la video VID-21 "3 signes que votre entreprise a depasse Excel (hook 9:16)".
+Genere la miniature de la video VID-21 "Le hook 9:16 — trois signes, un seul diagnostic".
 Deux formats : 1280x720 (16:9) et 1080x1920 (9:16).
-Accroche lisible en petit : "Trois signes que votre entreprise a depasse Excel sans le savoir."
+Accroche lisible en petit : "« Trois signes que votre entreprise a depasse Excel sans le savoir. »"
 Palette fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, neutre #94A3B8 ; typographie Inter, 2 graisses maximum par plan. Aucun logo client reel, aucun chiffre non date.
 ```
 
 **Declinaisons sociales (9:16, 1:1)**
 
 ```text
-Decline la video VID-21 "3 signes que votre entreprise a depasse Excel (hook 9:16)" en formats sociaux.
+Decline la video VID-21 "Le hook 9:16 — trois signes, un seul diagnostic" en formats sociaux.
 Depuis le master 16:9, produis 1080x1920 (9:16) et 1080x1080 (1:1).
 Recadrage qui garde le texte a l'ecran lisible et le CTA visible.
-CTA : Lien en bio : essai 14 jours, sans carte.
+CTA : Lien en bio : essai 14 jours, sans carte — leopardo-rh.com/essai
 Sortie : leopardo_vid21_{lang}_9x16_v1.mp4 et _1x1_v1.mp4.
 ```
 
-### VID-22 — Temoignage client : avant / apres (9:16)
+### VID-22 — Temoignage — avant, declencheur, apres, conseil
 
 - **Format :** 9:16 · **Duree :** 30 s · **Audience :** Social, page temoignages, argumentaire commercial
 - **Statut de production :** Redige
 - **Objectif :** Structure de temoignage reutilisable : avant, declencheur, apres, conseil. A tourner avec un client reel.
-- **Hook :** « Avant, je passais le vendredi a recoller des tableurs. »
+- **Hook :** « « Avant, je passais le vendredi a recoller des tableurs. » »
 
 | Temps | Voix off | Plan | Texte a l'ecran |
 |---|---|---|---|
-| 0:00-0:06 | Avant, je passais le vendredi a recoller des tableurs. | Interview, plan poitrine, lumiere naturelle. | Avant |
-| 0:06-0:14 | On a commence par le pointage et la paie, parce que c'est la que les erreurs coutaient le plus. | B-roll : kiosque, bulletin. | Le declencheur |
-| 0:14-0:24 | Aujourd'hui, le vendredi sert a autre chose. | Interview, sourire, puis B-roll equipe. | Apres |
-| 0:24-0:30 | Mon conseil : commencez par un seul module, pas par tout. | CTA. | Un module a la fois |
+| 0:00-0:06 | Avant, je passais le vendredi a recoller des tableurs. | Interview face camera, lumiere naturelle. Un plan d'illustration : tableur ouvert un vendredi soir. | Avant. |
+| 0:06-0:14 | On a commence par le pointage et la paie, parce que c'est la que les erreurs coutaient le plus. | Retour camera. Puis plan du site, d'une borne, d'un bulletin. | Le declencheur. |
+| 0:14-0:24 | Aujourd'hui, le vendredi sert a autre chose. Et le total du groupe, je l'ai le lundi matin, pas le douze du mois. | Camera. Puis ecran de consolidation avec une date visible. | Le resultat, daté. |
+| 0:24-0:30 | Mon conseil : commencez par un seul module, pas par tout. | Camera, plan serre. Carton final avec le nom du client et son secteur. | Un module d'abord. |
 
-**CTA :** Voir l'etude de cas complete sur le site produit.
+**CTA :** Voir l'etude de cas complete sur le site produit
 
 **Son :** Aucune musique sur la voix ; nappe tres basse en fin.
 
@@ -4864,7 +4864,7 @@ A coller tel quel dans un agent de production video. Le script est deja ecrit : 
 ```text
 ROLE : tu es realisateur-monteur video IA pour Leopardo, la suite metier des entreprises de terrain. Tu produis la video VID-22 a partir du script ci-dessous, sans rien inventer.
 
-LIVRABLE : VID-22 - "Temoignage client : avant / apres (9:16)"
+LIVRABLE : VID-22 - "Temoignage — avant, declencheur, apres, conseil"
 - Format 9:16, duree cible 30 s, 25 fps, master 3840x2160 ; declinaisons 1920x1080, 1080x1920 (9:16), 1080x1080 (1:1)
 - Voix off FR, debit 150-165 mots/min, ton pose, jamais publicitaire criard
 - Sous-titres .srt + .vtt (brules en version sociale, fichiers separes en version web)
@@ -4873,17 +4873,17 @@ LIVRABLE : VID-22 - "Temoignage client : avant / apres (9:16)"
 
 PUBLIC : Social, page temoignages, argumentaire commercial
 OBJECTIF : Structure de temoignage reutilisable : avant, declencheur, apres, conseil. A tourner avec un client reel.
-ACCROCHE (0-3 s, doit tenir sans son) : "Avant, je passais le vendredi a recoller des tableurs."
+ACCROCHE (0-3 s, doit tenir sans son) : "« Avant, je passais le vendredi a recoller des tableurs. »"
 
 DECOUPAGE A PRODUIRE (respecte les timecodes a la seconde) :
 | Temps | Voix off | Plan | Texte a l'ecran |
 |---|---|---|---|
-| 0:00-0:06 | Avant, je passais le vendredi a recoller des tableurs. | Interview, plan poitrine, lumiere naturelle. | Avant |
-| 0:06-0:14 | On a commence par le pointage et la paie, parce que c'est la que les erreurs coutaient le plus. | B-roll : kiosque, bulletin. | Le declencheur |
-| 0:14-0:24 | Aujourd'hui, le vendredi sert a autre chose. | Interview, sourire, puis B-roll equipe. | Apres |
-| 0:24-0:30 | Mon conseil : commencez par un seul module, pas par tout. | CTA. | Un module a la fois |
+| 0:00-0:06 | Avant, je passais le vendredi a recoller des tableurs. | Interview face camera, lumiere naturelle. Un plan d'illustration : tableur ouvert un vendredi soir. | Avant. |
+| 0:06-0:14 | On a commence par le pointage et la paie, parce que c'est la que les erreurs coutaient le plus. | Retour camera. Puis plan du site, d'une borne, d'un bulletin. | Le declencheur. |
+| 0:14-0:24 | Aujourd'hui, le vendredi sert a autre chose. Et le total du groupe, je l'ai le lundi matin, pas le douze du mois. | Camera. Puis ecran de consolidation avec une date visible. | Le resultat, date. |
+| 0:24-0:30 | Mon conseil : commencez par un seul module, pas par tout. | Camera, plan serre. Carton final avec le nom du client et son secteur. | Un module d'abord. |
 
-CTA FINAL : Voir l'etude de cas complete sur le site produit.
+CTA FINAL : Voir l'etude de cas complete sur le site produit
 
 CONTRAINTES NON NEGOCIABLES :
 1. Categorie = "suite metier des entreprises de terrain". Jamais "logiciel RH", "SaaS RH", "HR software", ni "Business OS".
@@ -4915,11 +4915,11 @@ Un prompt autonome par tache de production. Collez celui dont vous avez besoin.
 **Accroche (0-3 s)**
 
 ```text
-Genere le plan d'accroche de la video VID-22 "Temoignage client : avant / apres (9:16)".
+Genere le plan d'accroche de la video VID-22 "Temoignage — avant, declencheur, apres, conseil".
 Le plan doit tenir SANS SON : il se comprend image + texte seul.
-Accroche a mettre a l'ecran : "Avant, je passais le vendredi a recoller des tableurs."
-Plan prevu : Interview, plan poitrine, lumiere naturelle.
-Texte a l'ecran : Avant
+Accroche a mettre a l'ecran : "« Avant, je passais le vendredi a recoller des tableurs. »"
+Plan prevu : Interview face camera, lumiere naturelle. Un plan d'illustration : tableur ouvert un vendredi soir.
+Texte a l'ecran : Avant.
 Format 9:16, 25 fps, palette fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, neutre #94A3B8 ; typographie Inter, 2 graisses maximum par plan.
 Contrainte : aucune promesse interdite, aucun chiffre non date.
 ```
@@ -4927,12 +4927,12 @@ Contrainte : aucune promesse interdite, aucun chiffre non date.
 **Voix off (FR)**
 
 ```text
-Genere la voix off FR de la video VID-22 "Temoignage client : avant / apres (9:16)".
+Genere la voix off FR de la video VID-22 "Temoignage — avant, declencheur, apres, conseil".
 Debit 150-165 mots/min, ton pose, jamais publicitaire criard.
 Texte a lire, dans l'ordre des timecodes :
 - 0:00-0:06 : Avant, je passais le vendredi a recoller des tableurs.
 - 0:06-0:14 : On a commence par le pointage et la paie, parce que c'est la que les erreurs coutaient le plus.
-- 0:14-0:24 : Aujourd'hui, le vendredi sert a autre chose.
+- 0:14-0:24 : Aujourd'hui, le vendredi sert a autre chose. Et le total du groupe, je l'ai le lundi matin, pas le douze du mois.
 - 0:24-0:30 : Mon conseil : commencez par un seul module, pas par tout.
 Sortie : piste voix off separee + .srt et .vtt alignes sur les timecodes.
 ```
@@ -4943,10 +4943,10 @@ Sortie : piste voix off separee + .srt et .vtt alignes sur les timecodes.
 Genere la shot-list des plans produit de la video VID-22.
 Chaque plan est une captation de l'application REELLEMENT livree, sur des donnees de demonstration fictives. Aucune maquette inventee.
 Plans a couvrir :
-- 0:00-0:06 : Interview, plan poitrine, lumiere naturelle.
-- 0:06-0:14 : B-roll : kiosque, bulletin.
-- 0:14-0:24 : Interview, sourire, puis B-roll equipe.
-- 0:24-0:30 : CTA.
+- 0:00-0:06 : Interview face camera, lumiere naturelle. Un plan d'illustration : tableur ouvert un vendredi soir.
+- 0:06-0:14 : Retour camera. Puis plan du site, d'une borne, d'un bulletin.
+- 0:14-0:24 : Camera. Puis ecran de consolidation avec une date visible.
+- 0:24-0:30 : Camera, plan serre. Carton final avec le nom du client et son secteur.
 Sortie : shot-list.csv (timecode, plan, source de la capture, statut).
 ```
 
@@ -4956,61 +4956,61 @@ Sortie : shot-list.csv (timecode, plan, source de la capture, statut).
 Genere les incrustations texte de la video VID-22.
 Le film doit rester comprehensible sans son : chaque plan porte son texte.
 Textes prevus :
-- 0:00-0:06 : Avant
-- 0:06-0:14 : Le declencheur
-- 0:14-0:24 : Apres
-- 0:24-0:30 : Un module a la fois
+- 0:00-0:06 : Avant.
+- 0:06-0:14 : Le declencheur.
+- 0:14-0:24 : Le resultat, date.
+- 0:24-0:30 : Un module d'abord.
 Typographie Inter, 2 graisses maximum par plan, palette fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, neutre #94A3B8 ; typographie Inter, 2 graisses maximum par plan.
 ```
 
 **Sous-titres (.srt / .vtt)**
 
 ```text
-Genere les sous-titres de la video VID-22 "Temoignage client : avant / apres (9:16)".
+Genere les sous-titres de la video VID-22 "Temoignage — avant, declencheur, apres, conseil".
 Deux fichiers : .srt et .vtt, alignes a la seconde sur les timecodes.
 Version sociale : sous-titres brules. Version web : fichiers separes.
 Texte source :
 - 0:00-0:06 : Avant, je passais le vendredi a recoller des tableurs.
 - 0:06-0:14 : On a commence par le pointage et la paie, parce que c'est la que les erreurs coutaient le plus.
-- 0:14-0:24 : Aujourd'hui, le vendredi sert a autre chose.
+- 0:14-0:24 : Aujourd'hui, le vendredi sert a autre chose. Et le total du groupe, je l'ai le lundi matin, pas le douze du mois.
 - 0:24-0:30 : Mon conseil : commencez par un seul module, pas par tout.
 ```
 
 **Miniature (1280x720 + 1080x1920)**
 
 ```text
-Genere la miniature de la video VID-22 "Temoignage client : avant / apres (9:16)".
+Genere la miniature de la video VID-22 "Temoignage — avant, declencheur, apres, conseil".
 Deux formats : 1280x720 (16:9) et 1080x1920 (9:16).
-Accroche lisible en petit : "Avant, je passais le vendredi a recoller des tableurs."
+Accroche lisible en petit : "« Avant, je passais le vendredi a recoller des tableurs. »"
 Palette fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, neutre #94A3B8 ; typographie Inter, 2 graisses maximum par plan. Aucun logo client reel, aucun chiffre non date.
 ```
 
 **Declinaisons sociales (9:16, 1:1)**
 
 ```text
-Decline la video VID-22 "Temoignage client : avant / apres (9:16)" en formats sociaux.
+Decline la video VID-22 "Temoignage — avant, declencheur, apres, conseil" en formats sociaux.
 Depuis le master 16:9, produis 1080x1920 (9:16) et 1080x1080 (1:1).
 Recadrage qui garde le texte a l'ecran lisible et le CTA visible.
-CTA : Voir l'etude de cas complete sur le site produit.
+CTA : Voir l'etude de cas complete sur le site produit
 Sortie : leopardo_vid22_{lang}_9x16_v1.mp4 et _1x1_v1.mp4.
 ```
 
-### VID-23 — Mise en route en moins de 30 minutes (9:16)
+### VID-23 — Le pilote en 12 semaines — ce qui se passe, semaine par semaine
 
-- **Format :** 9:16 · **Duree :** 30 s · **Audience :** Prospects en essai, onboarding
+- **Format :** 9:16 · **Duree :** 30 s · **Audience :** DAF et DSI ayant accepte un premier echange — envoye avant la revue technique
 - **Statut de production :** Redige
-- **Objectif :** Reduire la peur de la migration : montrer les quatre etapes reelles de mise en route.
-- **Hook :** « Vous pensez que migrer prend trois mois. Voici les quatre etapes reelles. »
+- **Objectif :** Combler un trou du corpus : aucun film ne decrit le deroulement du pilote. C'est pourtant la seule question qui reste a un DAF apres la demo. Le script change de segment : l'onboarding self-serve reste couvert par VID-13 et VID-22.
+- **Hook :** « « Douze semaines, une entite, un site. Voici ce qui se passe, et ce qui doit etre vrai a la fin. » »
 
 | Temps | Voix off | Plan | Texte a l'ecran |
 |---|---|---|---|
-| 0:00-0:05 | Vous pensez que migrer prend trois mois. Voici les quatre etapes reelles. | Face camera, chronometre en incrustation. | 4 etapes |
-| 0:05-0:12 | Un : creer l'entreprise et inviter les managers. | Capture creation entreprise. | 1. Creer |
-| 0:12-0:19 | Deux : importer les employes et les contrats. | Capture import. | 2. Importer |
-| 0:19-0:26 | Trois : activer le pack metier. Quatre : pointer. C'est tout. | Capture activation pack, puis kiosque. | 3. Activer - 4. Pointer |
-| 0:26-0:30 | Moins de trente minutes, sans carte bancaire. | CTA. | 30 minutes |
+| 0:00-0:06 | Douze semaines, une entite, un site. Voici ce qui se passe. | Un calendrier de douze cases, une seule allumee. Pas de bureaux, pas d'equipe en reunion. | 12 semaines. 1 entite. |
+| 0:06-0:13 | Semaines un et deux : le referentiel est charge, votre DSI recoit le dossier de securite. | Import du referentiel, puis un document remis en main propre. | S1-S2 : referentiel + dossier. |
+| 0:13-0:20 | Semaines trois a dix : le site pointe, la paie tourne. Trois paies sans erreur imputable a l'outil. | Trois runs de paie qui s'empilent, chacun valide. Un compteur 1/3, 2/3, 3/3. | 3 paies sans erreur. |
+| 0:20-0:25 | Semaines onze et douze : les heures sont auditees, la revue technique se tient sur les resultats. | Registre de pointage exporte, puis une salle de revue avec deux personnes et un ecran. | 100 % des heures prouvees. |
+| 0:25-0:30 | Trois criteres ecrits avant. A la fin, ils sont vrais ou ils ne le sont pas. | Le document de trois lignes, coche ou non. Fin seche. | Ecrit avant. Verifie apres. |
 
-**CTA :** Commencer l'essai de 14 jours.
+**CTA :** Demander le cadrage du pilote — leopardo-rh.com/pilote
 
 **Son :** Montant, 120 BPM.
 
@@ -5023,27 +5023,27 @@ A coller tel quel dans un agent de production video. Le script est deja ecrit : 
 ```text
 ROLE : tu es realisateur-monteur video IA pour Leopardo, la suite metier des entreprises de terrain. Tu produis la video VID-23 a partir du script ci-dessous, sans rien inventer.
 
-LIVRABLE : VID-23 - "Mise en route en moins de 30 minutes (9:16)"
+LIVRABLE : VID-23 - "Le pilote en 12 semaines — ce qui se passe, semaine par semaine"
 - Format 9:16, duree cible 30 s, 25 fps, master 3840x2160 ; declinaisons 1920x1080, 1080x1920 (9:16), 1080x1080 (1:1)
 - Voix off FR, debit 150-165 mots/min, ton pose, jamais publicitaire criard
 - Sous-titres .srt + .vtt (brules en version sociale, fichiers separes en version web)
 - Palette : fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, neutre #94A3B8 ; typographie Inter, 2 graisses maximum par plan
 - Musique : Montant, 120 BPM. ; lit a -18 dB sous la voix, montee a -12 dB sur le CTA
 
-PUBLIC : Prospects en essai, onboarding
-OBJECTIF : Reduire la peur de la migration : montrer les quatre etapes reelles de mise en route.
-ACCROCHE (0-3 s, doit tenir sans son) : "Vous pensez que migrer prend trois mois. Voici les quatre etapes reelles."
+PUBLIC : DAF et DSI ayant accepte un premier echange — envoye avant la revue technique
+OBJECTIF : Combler un trou du corpus : aucun film ne decrit le deroulement du pilote. C'est pourtant la seule question qui reste a un DAF apres la demo. Le script change de segment : l'onboarding self-serve reste couvert par VID-13 et VID-22.
+ACCROCHE (0-3 s, doit tenir sans son) : "« Douze semaines, une entite, un site. Voici ce qui se passe, et ce qui doit etre vrai a la fin. »"
 
 DECOUPAGE A PRODUIRE (respecte les timecodes a la seconde) :
 | Temps | Voix off | Plan | Texte a l'ecran |
 |---|---|---|---|
-| 0:00-0:05 | Vous pensez que migrer prend trois mois. Voici les quatre etapes reelles. | Face camera, chronometre en incrustation. | 4 etapes |
-| 0:05-0:12 | Un : creer l'entreprise et inviter les managers. | Capture creation entreprise. | 1. Creer |
-| 0:12-0:19 | Deux : importer les employes et les contrats. | Capture import. | 2. Importer |
-| 0:19-0:26 | Trois : activer le pack metier. Quatre : pointer. C'est tout. | Capture activation pack, puis kiosque. | 3. Activer - 4. Pointer |
-| 0:26-0:30 | Moins de trente minutes, sans carte bancaire. | CTA. | 30 minutes |
+| 0:00-0:06 | Douze semaines, une entite, un site. Voici ce qui se passe. | Un calendrier de douze cases, une seule allumee. Pas de bureaux, pas d'equipe en reunion. | 12 semaines. 1 entite. |
+| 0:06-0:13 | Semaines un et deux : le referentiel est charge, votre DSI recoit le dossier de securite. | Import du referentiel, puis un document remis en main propre. | S1-S2 : referentiel + dossier. |
+| 0:13-0:20 | Semaines trois a dix : le site pointe, la paie tourne. Trois paies sans erreur imputable a l'outil. | Trois runs de paie qui s'empilent, chacun valide. Un compteur 1/3, 2/3, 3/3. | 3 paies sans erreur. |
+| 0:20-0:25 | Semaines onze et douze : les heures sont auditees, la revue technique se tient sur les resultats. | Registre de pointage exporte, puis une salle de revue avec deux personnes et un ecran. | 100 % des heures prouvees. |
+| 0:25-0:30 | Trois criteres ecrits avant. A la fin, ils sont vrais ou ils ne le sont pas. | Le document de trois lignes, coche ou non. Fin seche. | Ecrit avant. Verifie apres. |
 
-CTA FINAL : Commencer l'essai de 14 jours.
+CTA FINAL : Demander le cadrage du pilote — leopardo-rh.com/pilote
 
 CONTRAINTES NON NEGOCIABLES :
 1. Categorie = "suite metier des entreprises de terrain". Jamais "logiciel RH", "SaaS RH", "HR software", ni "Business OS".
@@ -5075,11 +5075,11 @@ Un prompt autonome par tache de production. Collez celui dont vous avez besoin.
 **Accroche (0-3 s)**
 
 ```text
-Genere le plan d'accroche de la video VID-23 "Mise en route en moins de 30 minutes (9:16)".
+Genere le plan d'accroche de la video VID-23 "Le pilote en 12 semaines — ce qui se passe, semaine par semaine".
 Le plan doit tenir SANS SON : il se comprend image + texte seul.
-Accroche a mettre a l'ecran : "Vous pensez que migrer prend trois mois. Voici les quatre etapes reelles."
-Plan prevu : Face camera, chronometre en incrustation.
-Texte a l'ecran : 4 etapes
+Accroche a mettre a l'ecran : "« Douze semaines, une entite, un site. Voici ce qui se passe, et ce qui doit etre vrai a la fin. »"
+Plan prevu : Un calendrier de douze cases, une seule allumee. Pas de bureaux, pas d'equipe en reunion.
+Texte a l'ecran : 12 semaines. 1 entite.
 Format 9:16, 25 fps, palette fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, neutre #94A3B8 ; typographie Inter, 2 graisses maximum par plan.
 Contrainte : aucune promesse interdite, aucun chiffre non date.
 ```
@@ -5087,14 +5087,14 @@ Contrainte : aucune promesse interdite, aucun chiffre non date.
 **Voix off (FR)**
 
 ```text
-Genere la voix off FR de la video VID-23 "Mise en route en moins de 30 minutes (9:16)".
+Genere la voix off FR de la video VID-23 "Le pilote en 12 semaines — ce qui se passe, semaine par semaine".
 Debit 150-165 mots/min, ton pose, jamais publicitaire criard.
 Texte a lire, dans l'ordre des timecodes :
-- 0:00-0:05 : Vous pensez que migrer prend trois mois. Voici les quatre etapes reelles.
-- 0:05-0:12 : Un : creer l'entreprise et inviter les managers.
-- 0:12-0:19 : Deux : importer les employes et les contrats.
-- 0:19-0:26 : Trois : activer le pack metier. Quatre : pointer. C'est tout.
-- 0:26-0:30 : Moins de trente minutes, sans carte bancaire.
+- 0:00-0:06 : Douze semaines, une entite, un site. Voici ce qui se passe.
+- 0:06-0:13 : Semaines un et deux : le referentiel est charge, votre DSI recoit le dossier de securite.
+- 0:13-0:20 : Semaines trois a dix : le site pointe, la paie tourne. Trois paies sans erreur imputable a l'outil.
+- 0:20-0:25 : Semaines onze et douze : les heures sont auditees, la revue technique se tient sur les resultats.
+- 0:25-0:30 : Trois criteres ecrits avant. A la fin, ils sont vrais ou ils ne le sont pas.
 Sortie : piste voix off separee + .srt et .vtt alignes sur les timecodes.
 ```
 
@@ -5104,11 +5104,11 @@ Sortie : piste voix off separee + .srt et .vtt alignes sur les timecodes.
 Genere la shot-list des plans produit de la video VID-23.
 Chaque plan est une captation de l'application REELLEMENT livree, sur des donnees de demonstration fictives. Aucune maquette inventee.
 Plans a couvrir :
-- 0:00-0:05 : Face camera, chronometre en incrustation.
-- 0:05-0:12 : Capture creation entreprise.
-- 0:12-0:19 : Capture import.
-- 0:19-0:26 : Capture activation pack, puis kiosque.
-- 0:26-0:30 : CTA.
+- 0:00-0:06 : Un calendrier de douze cases, une seule allumee. Pas de bureaux, pas d'equipe en reunion.
+- 0:06-0:13 : Import du referentiel, puis un document remis en main propre.
+- 0:13-0:20 : Trois runs de paie qui s'empilent, chacun valide. Un compteur 1/3, 2/3, 3/3.
+- 0:20-0:25 : Registre de pointage exporte, puis une salle de revue avec deux personnes et un ecran.
+- 0:25-0:30 : Le document de trois lignes, coche ou non. Fin seche.
 Sortie : shot-list.csv (timecode, plan, source de la capture, statut).
 ```
 
@@ -5118,63 +5118,63 @@ Sortie : shot-list.csv (timecode, plan, source de la capture, statut).
 Genere les incrustations texte de la video VID-23.
 Le film doit rester comprehensible sans son : chaque plan porte son texte.
 Textes prevus :
-- 0:00-0:05 : 4 etapes
-- 0:05-0:12 : 1. Creer
-- 0:12-0:19 : 2. Importer
-- 0:19-0:26 : 3. Activer - 4. Pointer
-- 0:26-0:30 : 30 minutes
+- 0:00-0:06 : 12 semaines. 1 entite.
+- 0:06-0:13 : S1-S2 : referentiel + dossier.
+- 0:13-0:20 : 3 paies sans erreur.
+- 0:20-0:25 : 100 % des heures prouvees.
+- 0:25-0:30 : Ecrit avant. Verifie apres.
 Typographie Inter, 2 graisses maximum par plan, palette fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, neutre #94A3B8 ; typographie Inter, 2 graisses maximum par plan.
 ```
 
 **Sous-titres (.srt / .vtt)**
 
 ```text
-Genere les sous-titres de la video VID-23 "Mise en route en moins de 30 minutes (9:16)".
+Genere les sous-titres de la video VID-23 "Le pilote en 12 semaines — ce qui se passe, semaine par semaine".
 Deux fichiers : .srt et .vtt, alignes a la seconde sur les timecodes.
 Version sociale : sous-titres brules. Version web : fichiers separes.
 Texte source :
-- 0:00-0:05 : Vous pensez que migrer prend trois mois. Voici les quatre etapes reelles.
-- 0:05-0:12 : Un : creer l'entreprise et inviter les managers.
-- 0:12-0:19 : Deux : importer les employes et les contrats.
-- 0:19-0:26 : Trois : activer le pack metier. Quatre : pointer. C'est tout.
-- 0:26-0:30 : Moins de trente minutes, sans carte bancaire.
+- 0:00-0:06 : Douze semaines, une entite, un site. Voici ce qui se passe.
+- 0:06-0:13 : Semaines un et deux : le referentiel est charge, votre DSI recoit le dossier de securite.
+- 0:13-0:20 : Semaines trois a dix : le site pointe, la paie tourne. Trois paies sans erreur imputable a l'outil.
+- 0:20-0:25 : Semaines onze et douze : les heures sont auditees, la revue technique se tient sur les resultats.
+- 0:25-0:30 : Trois criteres ecrits avant. A la fin, ils sont vrais ou ils ne le sont pas.
 ```
 
 **Miniature (1280x720 + 1080x1920)**
 
 ```text
-Genere la miniature de la video VID-23 "Mise en route en moins de 30 minutes (9:16)".
+Genere la miniature de la video VID-23 "Le pilote en 12 semaines — ce qui se passe, semaine par semaine".
 Deux formats : 1280x720 (16:9) et 1080x1920 (9:16).
-Accroche lisible en petit : "Vous pensez que migrer prend trois mois. Voici les quatre etapes reelles."
+Accroche lisible en petit : "« Douze semaines, une entite, un site. Voici ce qui se passe, et ce qui doit etre vrai a la fin. »"
 Palette fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, neutre #94A3B8 ; typographie Inter, 2 graisses maximum par plan. Aucun logo client reel, aucun chiffre non date.
 ```
 
 **Declinaisons sociales (9:16, 1:1)**
 
 ```text
-Decline la video VID-23 "Mise en route en moins de 30 minutes (9:16)" en formats sociaux.
+Decline la video VID-23 "Le pilote en 12 semaines — ce qui se passe, semaine par semaine" en formats sociaux.
 Depuis le master 16:9, produis 1080x1920 (9:16) et 1080x1080 (1:1).
 Recadrage qui garde le texte a l'ecran lisible et le CTA visible.
-CTA : Commencer l'essai de 14 jours.
+CTA : Demander le cadrage du pilote — leopardo-rh.com/pilote
 Sortie : leopardo_vid23_{lang}_9x16_v1.mp4 et _1x1_v1.mp4.
 ```
 
-### VID-26 — Restaurant : le coup de feu, la marge du soir (9:16 TikTok)
+### VID-26 — Restaurant 9:16 — le service qui a rapporte quoi
 
 - **Format :** 9:16 · **Duree :** 35 s · **Audience :** Restaurateurs, gerants de salle, chaines de restauration — TikTok, Reels, Shorts
 - **Statut de production :** Redige
 - **Objectif :** Decliner la verticale Restaurant en format vertical natif : montrer le coup de feu en salle et la marge du soir, sans demonstration produit longue. Renvoi vers le film 16:9 VID-05 pour la version complete.
-- **Hook :** « Le coup de feu est fini. Vous savez combien le service vous a rapporte ? »
+- **Hook :** « « Le coup de feu est fini. Vous savez combien le service vous a rapporte — ou seulement combien il a encaisse ? » »
 
 | Temps | Voix off | Plan | Texte a l'ecran |
 |---|---|---|---|
-| 0:00-0:05 | Le coup de feu est fini. Vous savez combien le service vous a rapporte ? | Plan serre sur une salle qui se vide, chaises relevees, lumiere basse. Camera a l'epaule. | Le coup de feu est fini. |
-| 0:05-0:12 | Addition encaissees, pourboires, pourcentage offert, couverts annules : tout est la, mais dans trois endroits differents. | Cut rapide : ticket de caisse, carnet de salle, ecran de terminal de paiement. | 3 endroits. 0 vue d'ensemble. |
-| 0:12-0:20 | Leopardo tient la salle : commandes, encaissements, pourboires et remises sur la meme journee. | Capture verticale : ecran de service avec couverts, tickets et encaissements du soir. | Salle, encaissements, pourboires |
-| 0:20-0:28 | Et le soir, la marge reelle par service — pas le chiffre d'affaires, la marge. | Capture verticale : carte de marge par service, cout matiere et main d'oeuvre visibles. | La marge, pas le CA |
-| 0:28-0:35 | Restaurant : du service en salle a la marge du soir. Le film complet est en bio. | Retour sur la salle vide, logo Leopardo, CTA en bas de cadre. | Film complet en bio |
+| 0:00-0:05 | Le coup de feu est fini. Vous savez combien le service vous a rapporte — ou seulement combien il a encaisse ? | Salle vide, chaises retournees, caisse qui affiche un total. Plan vertical serre. | Rapporte, ou encaisse ? |
+| 0:05-0:12 | Additions, pourboires, remises, couverts annules : tout est la, mais dans trois endroits differents. | Trois ecrans empiles verticalement : caisse, carnet de pourboires, feuille de remises. | Trois endroits. |
+| 0:12-0:20 | Leopardo tient la salle : commandes, encaissements, pourboires et remises sur la meme journee. | Un seul ecran, les quatre blocs visibles en vertical. | Une seule journee. |
+| 0:20-0:28 | Et le soir, la marge reelle par service. Pas le chiffre d'affaires. La marge. | Classement de plats par marge, en vertical. Un plat en rouge en bas. | La marge, pas le CA. |
+| 0:28-0:35 | Restaurant : du service en salle a la marge du soir. Le film complet est en bio. | Retour salle vide, plan large vertical. Carton avec le nom. | Film complet en bio. |
 
-**CTA :** Film complet (16:9) en bio — essai 14 jours, sans carte.
+**CTA :** Film complet (16:9) en bio — activer le pack Restaurant, sans frais de pack
 
 **Son :** Beat sobre 100 BPM, ambiance restauration ; coupe nette sur le CTA.
 
@@ -5187,7 +5187,7 @@ A coller tel quel dans un agent de production video. Le script est deja ecrit : 
 ```text
 ROLE : tu es realisateur-monteur video IA pour Leopardo, la suite metier des entreprises de terrain. Tu produis la video VID-26 a partir du script ci-dessous, sans rien inventer.
 
-LIVRABLE : VID-26 - "Restaurant : le coup de feu, la marge du soir (9:16 TikTok)"
+LIVRABLE : VID-26 - "Restaurant 9:16 — le service qui a rapporte quoi"
 - Format 9:16, duree cible 35 s, 25 fps, master 3840x2160 ; declinaisons 1920x1080, 1080x1920 (9:16), 1080x1080 (1:1)
 - Voix off FR, debit 150-165 mots/min, ton pose, jamais publicitaire criard
 - Sous-titres .srt + .vtt (brules en version sociale, fichiers separes en version web)
@@ -5196,18 +5196,18 @@ LIVRABLE : VID-26 - "Restaurant : le coup de feu, la marge du soir (9:16 TikTok)
 
 PUBLIC : Restaurateurs, gerants de salle, chaines de restauration — TikTok, Reels, Shorts
 OBJECTIF : Decliner la verticale Restaurant en format vertical natif : montrer le coup de feu en salle et la marge du soir, sans demonstration produit longue. Renvoi vers le film 16:9 VID-05 pour la version complete.
-ACCROCHE (0-3 s, doit tenir sans son) : "Le coup de feu est fini. Vous savez combien le service vous a rapporte ?"
+ACCROCHE (0-3 s, doit tenir sans son) : "« Le coup de feu est fini. Vous savez combien le service vous a rapporte — ou seulement combien il a encaisse ? »"
 
 DECOUPAGE A PRODUIRE (respecte les timecodes a la seconde) :
 | Temps | Voix off | Plan | Texte a l'ecran |
 |---|---|---|---|
-| 0:00-0:05 | Le coup de feu est fini. Vous savez combien le service vous a rapporte ? | Plan serre sur une salle qui se vide, chaises relevees, lumiere basse. Camera a l'epaule. | Le coup de feu est fini. |
-| 0:05-0:12 | Addition encaissees, pourboires, pourcentage offert, couverts annules : tout est la, mais dans trois endroits differents. | Cut rapide : ticket de caisse, carnet de salle, ecran de terminal de paiement. | 3 endroits. 0 vue d'ensemble. |
-| 0:12-0:20 | Leopardo tient la salle : commandes, encaissements, pourboires et remises sur la meme journee. | Capture verticale : ecran de service avec couverts, tickets et encaissements du soir. | Salle, encaissements, pourboires |
-| 0:20-0:28 | Et le soir, la marge reelle par service — pas le chiffre d'affaires, la marge. | Capture verticale : carte de marge par service, cout matiere et main d'oeuvre visibles. | La marge, pas le CA |
-| 0:28-0:35 | Restaurant : du service en salle a la marge du soir. Le film complet est en bio. | Retour sur la salle vide, logo Leopardo, CTA en bas de cadre. | Film complet en bio |
+| 0:00-0:05 | Le coup de feu est fini. Vous savez combien le service vous a rapporte — ou seulement combien il a encaisse ? | Salle vide, chaises retournees, caisse qui affiche un total. Plan vertical serre. | Rapporte, ou encaisse ? |
+| 0:05-0:12 | Additions, pourboires, remises, couverts annules : tout est la, mais dans trois endroits differents. | Trois ecrans empiles verticalement : caisse, carnet de pourboires, feuille de remises. | Trois endroits. |
+| 0:12-0:20 | Leopardo tient la salle : commandes, encaissements, pourboires et remises sur la meme journee. | Un seul ecran, les quatre blocs visibles en vertical. | Une seule journee. |
+| 0:20-0:28 | Et le soir, la marge reelle par service. Pas le chiffre d'affaires. La marge. | Classement de plats par marge, en vertical. Un plat en rouge en bas. | La marge, pas le CA. |
+| 0:28-0:35 | Restaurant : du service en salle a la marge du soir. Le film complet est en bio. | Retour salle vide, plan large vertical. Carton avec le nom. | Film complet en bio. |
 
-CTA FINAL : Film complet (16:9) en bio — essai 14 jours, sans carte.
+CTA FINAL : Film complet (16:9) en bio — activer le pack Restaurant, sans frais de pack
 
 CONTRAINTES NON NEGOCIABLES :
 1. Categorie = "suite metier des entreprises de terrain". Jamais "logiciel RH", "SaaS RH", "HR software", ni "Business OS".
@@ -5239,11 +5239,11 @@ Un prompt autonome par tache de production. Collez celui dont vous avez besoin.
 **Accroche (0-3 s)**
 
 ```text
-Genere le plan d'accroche de la video VID-26 "Restaurant : le coup de feu, la marge du soir (9:16 TikTok)".
+Genere le plan d'accroche de la video VID-26 "Restaurant 9:16 — le service qui a rapporte quoi".
 Le plan doit tenir SANS SON : il se comprend image + texte seul.
-Accroche a mettre a l'ecran : "Le coup de feu est fini. Vous savez combien le service vous a rapporte ?"
-Plan prevu : Plan serre sur une salle qui se vide, chaises relevees, lumiere basse. Camera a l'epaule.
-Texte a l'ecran : Le coup de feu est fini.
+Accroche a mettre a l'ecran : "« Le coup de feu est fini. Vous savez combien le service vous a rapporte — ou seulement combien il a encaisse ? »"
+Plan prevu : Salle vide, chaises retournees, caisse qui affiche un total. Plan vertical serre.
+Texte a l'ecran : Rapporte, ou encaisse ?
 Format 9:16, 25 fps, palette fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, neutre #94A3B8 ; typographie Inter, 2 graisses maximum par plan.
 Contrainte : aucune promesse interdite, aucun chiffre non date.
 ```
@@ -5251,13 +5251,13 @@ Contrainte : aucune promesse interdite, aucun chiffre non date.
 **Voix off (FR)**
 
 ```text
-Genere la voix off FR de la video VID-26 "Restaurant : le coup de feu, la marge du soir (9:16 TikTok)".
+Genere la voix off FR de la video VID-26 "Restaurant 9:16 — le service qui a rapporte quoi".
 Debit 150-165 mots/min, ton pose, jamais publicitaire criard.
 Texte a lire, dans l'ordre des timecodes :
-- 0:00-0:05 : Le coup de feu est fini. Vous savez combien le service vous a rapporte ?
-- 0:05-0:12 : Addition encaissees, pourboires, pourcentage offert, couverts annules : tout est la, mais dans trois endroits differents.
+- 0:00-0:05 : Le coup de feu est fini. Vous savez combien le service vous a rapporte — ou seulement combien il a encaisse ?
+- 0:05-0:12 : Additions, pourboires, remises, couverts annules : tout est la, mais dans trois endroits differents.
 - 0:12-0:20 : Leopardo tient la salle : commandes, encaissements, pourboires et remises sur la meme journee.
-- 0:20-0:28 : Et le soir, la marge reelle par service — pas le chiffre d'affaires, la marge.
+- 0:20-0:28 : Et le soir, la marge reelle par service. Pas le chiffre d'affaires. La marge.
 - 0:28-0:35 : Restaurant : du service en salle a la marge du soir. Le film complet est en bio.
 Sortie : piste voix off separee + .srt et .vtt alignes sur les timecodes.
 ```
@@ -5268,11 +5268,11 @@ Sortie : piste voix off separee + .srt et .vtt alignes sur les timecodes.
 Genere la shot-list des plans produit de la video VID-26.
 Chaque plan est une captation de l'application REELLEMENT livree, sur des donnees de demonstration fictives. Aucune maquette inventee.
 Plans a couvrir :
-- 0:00-0:05 : Plan serre sur une salle qui se vide, chaises relevees, lumiere basse. Camera a l'epaule.
-- 0:05-0:12 : Cut rapide : ticket de caisse, carnet de salle, ecran de terminal de paiement.
-- 0:12-0:20 : Capture verticale : ecran de service avec couverts, tickets et encaissements du soir.
-- 0:20-0:28 : Capture verticale : carte de marge par service, cout matiere et main d'oeuvre visibles.
-- 0:28-0:35 : Retour sur la salle vide, logo Leopardo, CTA en bas de cadre.
+- 0:00-0:05 : Salle vide, chaises retournees, caisse qui affiche un total. Plan vertical serre.
+- 0:05-0:12 : Trois ecrans empiles verticalement : caisse, carnet de pourboires, feuille de remises.
+- 0:12-0:20 : Un seul ecran, les quatre blocs visibles en vertical.
+- 0:20-0:28 : Classement de plats par marge, en vertical. Un plat en rouge en bas.
+- 0:28-0:35 : Retour salle vide, plan large vertical. Carton avec le nom.
 Sortie : shot-list.csv (timecode, plan, source de la capture, statut).
 ```
 
@@ -5282,63 +5282,63 @@ Sortie : shot-list.csv (timecode, plan, source de la capture, statut).
 Genere les incrustations texte de la video VID-26.
 Le film doit rester comprehensible sans son : chaque plan porte son texte.
 Textes prevus :
-- 0:00-0:05 : Le coup de feu est fini.
-- 0:05-0:12 : 3 endroits. 0 vue d'ensemble.
-- 0:12-0:20 : Salle, encaissements, pourboires
-- 0:20-0:28 : La marge, pas le CA
-- 0:28-0:35 : Film complet en bio
+- 0:00-0:05 : Rapporte, ou encaisse ?
+- 0:05-0:12 : Trois endroits.
+- 0:12-0:20 : Une seule journee.
+- 0:20-0:28 : La marge, pas le CA.
+- 0:28-0:35 : Film complet en bio.
 Typographie Inter, 2 graisses maximum par plan, palette fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, neutre #94A3B8 ; typographie Inter, 2 graisses maximum par plan.
 ```
 
 **Sous-titres (.srt / .vtt)**
 
 ```text
-Genere les sous-titres de la video VID-26 "Restaurant : le coup de feu, la marge du soir (9:16 TikTok)".
+Genere les sous-titres de la video VID-26 "Restaurant 9:16 — le service qui a rapporte quoi".
 Deux fichiers : .srt et .vtt, alignes a la seconde sur les timecodes.
 Version sociale : sous-titres brules. Version web : fichiers separes.
 Texte source :
-- 0:00-0:05 : Le coup de feu est fini. Vous savez combien le service vous a rapporte ?
-- 0:05-0:12 : Addition encaissees, pourboires, pourcentage offert, couverts annules : tout est la, mais dans trois endroits differents.
+- 0:00-0:05 : Le coup de feu est fini. Vous savez combien le service vous a rapporte — ou seulement combien il a encaisse ?
+- 0:05-0:12 : Additions, pourboires, remises, couverts annules : tout est la, mais dans trois endroits differents.
 - 0:12-0:20 : Leopardo tient la salle : commandes, encaissements, pourboires et remises sur la meme journee.
-- 0:20-0:28 : Et le soir, la marge reelle par service — pas le chiffre d'affaires, la marge.
+- 0:20-0:28 : Et le soir, la marge reelle par service. Pas le chiffre d'affaires. La marge.
 - 0:28-0:35 : Restaurant : du service en salle a la marge du soir. Le film complet est en bio.
 ```
 
 **Miniature (1280x720 + 1080x1920)**
 
 ```text
-Genere la miniature de la video VID-26 "Restaurant : le coup de feu, la marge du soir (9:16 TikTok)".
+Genere la miniature de la video VID-26 "Restaurant 9:16 — le service qui a rapporte quoi".
 Deux formats : 1280x720 (16:9) et 1080x1920 (9:16).
-Accroche lisible en petit : "Le coup de feu est fini. Vous savez combien le service vous a rapporte ?"
+Accroche lisible en petit : "« Le coup de feu est fini. Vous savez combien le service vous a rapporte — ou seulement combien il a encaisse ? »"
 Palette fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, neutre #94A3B8 ; typographie Inter, 2 graisses maximum par plan. Aucun logo client reel, aucun chiffre non date.
 ```
 
 **Declinaisons sociales (9:16, 1:1)**
 
 ```text
-Decline la video VID-26 "Restaurant : le coup de feu, la marge du soir (9:16 TikTok)" en formats sociaux.
+Decline la video VID-26 "Restaurant 9:16 — le service qui a rapporte quoi" en formats sociaux.
 Depuis le master 16:9, produis 1080x1920 (9:16) et 1080x1080 (1:1).
 Recadrage qui garde le texte a l'ecran lisible et le CTA visible.
-CTA : Film complet (16:9) en bio — essai 14 jours, sans carte.
+CTA : Film complet (16:9) en bio — activer le pack Restaurant, sans frais de pack
 Sortie : leopardo_vid26_{lang}_9x16_v1.mp4 et _1x1_v1.mp4.
 ```
 
-### VID-27 — Pharmacie : le lot rappele, l'ordonnance (9:16 TikTok)
+### VID-27 — Pharmacie 9:16 — le lot rappele
 
 - **Format :** 9:16 · **Duree :** 35 s · **Audience :** Pharmaciens, prepares, groupements officinaux - TikTok, Reels, Shorts
 - **Statut de production :** Redige
 - **Objectif :** Decliner la verticale Pharmacie en format vertical natif : le lot rappele et l'ordonnancier, sans demonstration produit longue. Renvoi vers le film 16:9 VID-07 pour la version complete.
-- **Hook :** « Un lot rappele. Vous savez ou il est parti ? »
+- **Hook :** « « Un lot rappele ce matin. Vous savez ou il est parti — en combien de temps ? » »
 
 | Temps | Voix off | Plan | Texte a l'ecran |
 |---|---|---|---|
-| 0:00-0:05 | Un lot rappele. Vous savez ou il est parti ? | Plan serre : une boite posee sur le comptoir, une main qui la retourne pour lire le numero de lot. Lumiere de fin de journee. | Un lot rappele. |
-| 0:05-0:12 | Trois carnets, deux tableurs, une caisse. Et une boite qui n'aurait jamais du sortir. | Cut rapide : carnet d'ordonnancier, ecran de tableur, tiroir de caisse. Puis retour sur la boite. | 3 endroits. 0 tracabilite. |
-| 0:12-0:20 | Leopardo tient le stock lot par lot, avec la peremption suivie au comptoir. | Capture verticale : liste de lots avec numero, quantite et date de peremption. | Stock par lots |
-| 0:20-0:28 | L'ordonnancier garde qui a delivre quoi, et quand. | Capture verticale : fiche d'ordonnancier, ligne de delivrance et horodatage. | Qui a delivre quoi |
-| 0:28-0:35 | Pharmacie : du comptoir au lot. Le film complet est en bio. | Retour sur le comptoir, logo Leopardo, CTA en bas de cadre. | Film complet en bio |
+| 0:00-0:05 | Un lot rappele ce matin. Vous savez ou il est parti — en combien de temps ? | Comptoir, une boite posee, numero de lot lisible en gros plan vertical. | En combien de temps ? |
+| 0:05-0:12 | Trois carnets, deux tableurs, une caisse. Et une boite qui n'aurait jamais du sortir. | Carnets empiles, deux ecrans, une caisse. Puis la boite isolee. | Une boite qui n'aurait pas du sortir. |
+| 0:12-0:20 | Leopardo tient le stock lot par lot, avec la peremption suivie au comptoir. | Fiche produit avec ses lots et peremptions, en vertical. | Lot par lot. |
+| 0:20-0:28 | L'ordonnancier garde qui a delivre quoi, et quand. | Ordonnancier filtre par date, une ligne ouverte. | Qui, quoi, quand. |
+| 0:28-0:35 | Pharmacie : du comptoir au lot. Le film complet est en bio. | Retour comptoir, plan vertical. Carton. | Film complet en bio. |
 
-**CTA :** Film complet (16:9) en bio - activer le pack PharmaManager, sans frais de pack.
+**CTA :** Film complet (16:9) en bio — activer le pack PharmaManager, sans frais de pack
 
 **Son :** Nappe sobre, percussions discretes, aucun effet de tension medicale.
 
@@ -5351,7 +5351,7 @@ A coller tel quel dans un agent de production video. Le script est deja ecrit : 
 ```text
 ROLE : tu es realisateur-monteur video IA pour Leopardo, la suite metier des entreprises de terrain. Tu produis la video VID-27 a partir du script ci-dessous, sans rien inventer.
 
-LIVRABLE : VID-27 - "Pharmacie : le lot rappele, l'ordonnance (9:16 TikTok)"
+LIVRABLE : VID-27 - "Pharmacie 9:16 — le lot rappele"
 - Format 9:16, duree cible 35 s, 25 fps, master 3840x2160 ; declinaisons 1920x1080, 1080x1920 (9:16), 1080x1080 (1:1)
 - Voix off FR, debit 150-165 mots/min, ton pose, jamais publicitaire criard
 - Sous-titres .srt + .vtt (brules en version sociale, fichiers separes en version web)
@@ -5360,18 +5360,18 @@ LIVRABLE : VID-27 - "Pharmacie : le lot rappele, l'ordonnance (9:16 TikTok)"
 
 PUBLIC : Pharmaciens, prepares, groupements officinaux - TikTok, Reels, Shorts
 OBJECTIF : Decliner la verticale Pharmacie en format vertical natif : le lot rappele et l'ordonnancier, sans demonstration produit longue. Renvoi vers le film 16:9 VID-07 pour la version complete.
-ACCROCHE (0-3 s, doit tenir sans son) : "Un lot rappele. Vous savez ou il est parti ?"
+ACCROCHE (0-3 s, doit tenir sans son) : "« Un lot rappele ce matin. Vous savez ou il est parti — en combien de temps ? »"
 
 DECOUPAGE A PRODUIRE (respecte les timecodes a la seconde) :
 | Temps | Voix off | Plan | Texte a l'ecran |
 |---|---|---|---|
-| 0:00-0:05 | Un lot rappele. Vous savez ou il est parti ? | Plan serre : une boite posee sur le comptoir, une main qui la retourne pour lire le numero de lot. Lumiere de fin de journee. | Un lot rappele. |
-| 0:05-0:12 | Trois carnets, deux tableurs, une caisse. Et une boite qui n'aurait jamais du sortir. | Cut rapide : carnet d'ordonnancier, ecran de tableur, tiroir de caisse. Puis retour sur la boite. | 3 endroits. 0 tracabilite. |
-| 0:12-0:20 | Leopardo tient le stock lot par lot, avec la peremption suivie au comptoir. | Capture verticale : liste de lots avec numero, quantite et date de peremption. | Stock par lots |
-| 0:20-0:28 | L'ordonnancier garde qui a delivre quoi, et quand. | Capture verticale : fiche d'ordonnancier, ligne de delivrance et horodatage. | Qui a delivre quoi |
-| 0:28-0:35 | Pharmacie : du comptoir au lot. Le film complet est en bio. | Retour sur le comptoir, logo Leopardo, CTA en bas de cadre. | Film complet en bio |
+| 0:00-0:05 | Un lot rappele ce matin. Vous savez ou il est parti — en combien de temps ? | Comptoir, une boite posee, numero de lot lisible en gros plan vertical. | En combien de temps ? |
+| 0:05-0:12 | Trois carnets, deux tableurs, une caisse. Et une boite qui n'aurait jamais du sortir. | Carnets empiles, deux ecrans, une caisse. Puis la boite isolee. | Une boite qui n'aurait pas du sortir. |
+| 0:12-0:20 | Leopardo tient le stock lot par lot, avec la peremption suivie au comptoir. | Fiche produit avec ses lots et peremptions, en vertical. | Lot par lot. |
+| 0:20-0:28 | L'ordonnancier garde qui a delivre quoi, et quand. | Ordonnancier filtre par date, une ligne ouverte. | Qui, quoi, quand. |
+| 0:28-0:35 | Pharmacie : du comptoir au lot. Le film complet est en bio. | Retour comptoir, plan vertical. Carton. | Film complet en bio. |
 
-CTA FINAL : Film complet (16:9) en bio - activer le pack PharmaManager, sans frais de pack.
+CTA FINAL : Film complet (16:9) en bio — activer le pack PharmaManager, sans frais de pack
 
 CONTRAINTES NON NEGOCIABLES :
 1. Categorie = "suite metier des entreprises de terrain". Jamais "logiciel RH", "SaaS RH", "HR software", ni "Business OS".
@@ -5403,11 +5403,11 @@ Un prompt autonome par tache de production. Collez celui dont vous avez besoin.
 **Accroche (0-3 s)**
 
 ```text
-Genere le plan d'accroche de la video VID-27 "Pharmacie : le lot rappele, l'ordonnance (9:16 TikTok)".
+Genere le plan d'accroche de la video VID-27 "Pharmacie 9:16 — le lot rappele".
 Le plan doit tenir SANS SON : il se comprend image + texte seul.
-Accroche a mettre a l'ecran : "Un lot rappele. Vous savez ou il est parti ?"
-Plan prevu : Plan serre : une boite posee sur le comptoir, une main qui la retourne pour lire le numero de lot. Lumiere de fin de journee.
-Texte a l'ecran : Un lot rappele.
+Accroche a mettre a l'ecran : "« Un lot rappele ce matin. Vous savez ou il est parti — en combien de temps ? »"
+Plan prevu : Comptoir, une boite posee, numero de lot lisible en gros plan vertical.
+Texte a l'ecran : En combien de temps ?
 Format 9:16, 25 fps, palette fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, neutre #94A3B8 ; typographie Inter, 2 graisses maximum par plan.
 Contrainte : aucune promesse interdite, aucun chiffre non date.
 ```
@@ -5415,10 +5415,10 @@ Contrainte : aucune promesse interdite, aucun chiffre non date.
 **Voix off (FR)**
 
 ```text
-Genere la voix off FR de la video VID-27 "Pharmacie : le lot rappele, l'ordonnance (9:16 TikTok)".
+Genere la voix off FR de la video VID-27 "Pharmacie 9:16 — le lot rappele".
 Debit 150-165 mots/min, ton pose, jamais publicitaire criard.
 Texte a lire, dans l'ordre des timecodes :
-- 0:00-0:05 : Un lot rappele. Vous savez ou il est parti ?
+- 0:00-0:05 : Un lot rappele ce matin. Vous savez ou il est parti — en combien de temps ?
 - 0:05-0:12 : Trois carnets, deux tableurs, une caisse. Et une boite qui n'aurait jamais du sortir.
 - 0:12-0:20 : Leopardo tient le stock lot par lot, avec la peremption suivie au comptoir.
 - 0:20-0:28 : L'ordonnancier garde qui a delivre quoi, et quand.
@@ -5432,11 +5432,11 @@ Sortie : piste voix off separee + .srt et .vtt alignes sur les timecodes.
 Genere la shot-list des plans produit de la video VID-27.
 Chaque plan est une captation de l'application REELLEMENT livree, sur des donnees de demonstration fictives. Aucune maquette inventee.
 Plans a couvrir :
-- 0:00-0:05 : Plan serre : une boite posee sur le comptoir, une main qui la retourne pour lire le numero de lot. Lumiere de fin de journee.
-- 0:05-0:12 : Cut rapide : carnet d'ordonnancier, ecran de tableur, tiroir de caisse. Puis retour sur la boite.
-- 0:12-0:20 : Capture verticale : liste de lots avec numero, quantite et date de peremption.
-- 0:20-0:28 : Capture verticale : fiche d'ordonnancier, ligne de delivrance et horodatage.
-- 0:28-0:35 : Retour sur le comptoir, logo Leopardo, CTA en bas de cadre.
+- 0:00-0:05 : Comptoir, une boite posee, numero de lot lisible en gros plan vertical.
+- 0:05-0:12 : Carnets empiles, deux ecrans, une caisse. Puis la boite isolee.
+- 0:12-0:20 : Fiche produit avec ses lots et peremptions, en vertical.
+- 0:20-0:28 : Ordonnancier filtre par date, une ligne ouverte.
+- 0:28-0:35 : Retour comptoir, plan vertical. Carton.
 Sortie : shot-list.csv (timecode, plan, source de la capture, statut).
 ```
 
@@ -5446,22 +5446,22 @@ Sortie : shot-list.csv (timecode, plan, source de la capture, statut).
 Genere les incrustations texte de la video VID-27.
 Le film doit rester comprehensible sans son : chaque plan porte son texte.
 Textes prevus :
-- 0:00-0:05 : Un lot rappele.
-- 0:05-0:12 : 3 endroits. 0 tracabilite.
-- 0:12-0:20 : Stock par lots
-- 0:20-0:28 : Qui a delivre quoi
-- 0:28-0:35 : Film complet en bio
+- 0:00-0:05 : En combien de temps ?
+- 0:05-0:12 : Une boite qui n'aurait pas du sortir.
+- 0:12-0:20 : Lot par lot.
+- 0:20-0:28 : Qui, quoi, quand.
+- 0:28-0:35 : Film complet en bio.
 Typographie Inter, 2 graisses maximum par plan, palette fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, neutre #94A3B8 ; typographie Inter, 2 graisses maximum par plan.
 ```
 
 **Sous-titres (.srt / .vtt)**
 
 ```text
-Genere les sous-titres de la video VID-27 "Pharmacie : le lot rappele, l'ordonnance (9:16 TikTok)".
+Genere les sous-titres de la video VID-27 "Pharmacie 9:16 — le lot rappele".
 Deux fichiers : .srt et .vtt, alignes a la seconde sur les timecodes.
 Version sociale : sous-titres brules. Version web : fichiers separes.
 Texte source :
-- 0:00-0:05 : Un lot rappele. Vous savez ou il est parti ?
+- 0:00-0:05 : Un lot rappele ce matin. Vous savez ou il est parti — en combien de temps ?
 - 0:05-0:12 : Trois carnets, deux tableurs, une caisse. Et une boite qui n'aurait jamais du sortir.
 - 0:12-0:20 : Leopardo tient le stock lot par lot, avec la peremption suivie au comptoir.
 - 0:20-0:28 : L'ordonnancier garde qui a delivre quoi, et quand.
@@ -5471,38 +5471,38 @@ Texte source :
 **Miniature (1280x720 + 1080x1920)**
 
 ```text
-Genere la miniature de la video VID-27 "Pharmacie : le lot rappele, l'ordonnance (9:16 TikTok)".
+Genere la miniature de la video VID-27 "Pharmacie 9:16 — le lot rappele".
 Deux formats : 1280x720 (16:9) et 1080x1920 (9:16).
-Accroche lisible en petit : "Un lot rappele. Vous savez ou il est parti ?"
+Accroche lisible en petit : "« Un lot rappele ce matin. Vous savez ou il est parti — en combien de temps ? »"
 Palette fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, neutre #94A3B8 ; typographie Inter, 2 graisses maximum par plan. Aucun logo client reel, aucun chiffre non date.
 ```
 
 **Declinaisons sociales (9:16, 1:1)**
 
 ```text
-Decline la video VID-27 "Pharmacie : le lot rappele, l'ordonnance (9:16 TikTok)" en formats sociaux.
+Decline la video VID-27 "Pharmacie 9:16 — le lot rappele" en formats sociaux.
 Depuis le master 16:9, produis 1080x1920 (9:16) et 1080x1080 (1:1).
 Recadrage qui garde le texte a l'ecran lisible et le CTA visible.
-CTA : Film complet (16:9) en bio - activer le pack PharmaManager, sans frais de pack.
+CTA : Film complet (16:9) en bio — activer le pack PharmaManager, sans frais de pack
 Sortie : leopardo_vid27_{lang}_9x16_v1.mp4 et _1x1_v1.mp4.
 ```
 
-### VID-28 — Hotellerie : la chambre, le bail, la marge (9:16 TikTok)
+### VID-28 — Hotellerie 9:16 — la chambre vendue deux fois
 
 - **Format :** 9:16 · **Duree :** 35 s · **Audience :** Hoteliers, gestionnaires de residences et de locations longue duree - TikTok, Reels, Shorts
 - **Statut de production :** Redige
 - **Objectif :** Decliner la verticale Hotellerie en format vertical natif : l'inventaire reel et les baux, sans demonstration produit longue. Renvoi vers le film 16:9 VID-08 pour la version complete.
-- **Hook :** « Une chambre libre ne coute rien. Une chambre comptee deux fois coute la saison. »
+- **Hook :** « « Une chambre comptee deux fois. Combien de nuits cela vous a-t-il coute cette saison ? » »
 
 | Temps | Voix off | Plan | Texte a l'ecran |
 |---|---|---|---|
-| 0:00-0:05 | Une chambre libre ne coute rien. Une chambre comptee deux fois coute la saison. | Travelling court dans un couloir d'hotel, portes fermees, lumiere chaude. Camera a l'epaule. | Comptee deux fois. |
-| 0:05-0:12 | Reservations sur un cahier, inventaire sur un tableur, baux dans un tiroir. | Cut rapide : cahier de reservations, ecran de tableur, chemise de baux ouverte. | 3 sources. 1 inventaire. |
-| 0:12-0:20 | Leopardo pose les reservations sur l'inventaire reel : chambres, equipements, etats. | Capture verticale : inventaire par etablissement avec etat de chaque chambre. | Sur l'inventaire reel |
-| 0:20-0:28 | Et la location longue duree suit baux et loyers dans le meme outil. | Capture verticale : echeancier de loyers et fiche de bail. | Baux & loyers |
-| 0:28-0:35 | Hotellerie : de la chambre a la marge. Le film complet est en bio. | Retour sur le couloir, logo Leopardo, CTA en bas de cadre. | Film complet en bio |
+| 0:00-0:05 | Une chambre comptee deux fois. Combien de nuits cela vous a-t-il coute cette saison ? | Reception, deux clients avec la meme cle. Plan vertical serre sur les cles. | Combien de nuits perdues ? |
+| 0:05-0:12 | Reservations sur un cahier, inventaire sur un tableur, baux dans un tiroir. | Cahier, tableur, tiroir ouvert. Trois plans verticaux. | Trois sources. |
+| 0:12-0:20 | Leopardo pose les reservations sur l'inventaire reel : chambres, equipements, etats. | Plan d'etages vertical, etats des chambres en couleurs. | L'inventaire reel. |
+| 0:20-0:28 | Et la location longue duree suit baux et loyers dans le meme outil. | Bail avec echeances, un impaye signale. | Baux et loyers. |
+| 0:28-0:35 | Hotellerie : de la chambre a la marge. Le film complet est en bio. | Retour reception, plan vertical. Carton. | Film complet en bio. |
 
-**CTA :** Film complet (16:9) en bio - activer le pack HospitalityManager, sans frais de pack.
+**CTA :** Film complet (16:9) en bio — activer le pack HospitalityManager, sans frais de pack
 
 **Son :** Beat discret, ambiance lounge, aucun effet de urgence.
 
@@ -5515,7 +5515,7 @@ A coller tel quel dans un agent de production video. Le script est deja ecrit : 
 ```text
 ROLE : tu es realisateur-monteur video IA pour Leopardo, la suite metier des entreprises de terrain. Tu produis la video VID-28 a partir du script ci-dessous, sans rien inventer.
 
-LIVRABLE : VID-28 - "Hotellerie : la chambre, le bail, la marge (9:16 TikTok)"
+LIVRABLE : VID-28 - "Hotellerie 9:16 — la chambre vendue deux fois"
 - Format 9:16, duree cible 35 s, 25 fps, master 3840x2160 ; declinaisons 1920x1080, 1080x1920 (9:16), 1080x1080 (1:1)
 - Voix off FR, debit 150-165 mots/min, ton pose, jamais publicitaire criard
 - Sous-titres .srt + .vtt (brules en version sociale, fichiers separes en version web)
@@ -5524,18 +5524,18 @@ LIVRABLE : VID-28 - "Hotellerie : la chambre, le bail, la marge (9:16 TikTok)"
 
 PUBLIC : Hoteliers, gestionnaires de residences et de locations longue duree - TikTok, Reels, Shorts
 OBJECTIF : Decliner la verticale Hotellerie en format vertical natif : l'inventaire reel et les baux, sans demonstration produit longue. Renvoi vers le film 16:9 VID-08 pour la version complete.
-ACCROCHE (0-3 s, doit tenir sans son) : "Une chambre libre ne coute rien. Une chambre comptee deux fois coute la saison."
+ACCROCHE (0-3 s, doit tenir sans son) : "« Une chambre comptee deux fois. Combien de nuits cela vous a-t-il coute cette saison ? »"
 
 DECOUPAGE A PRODUIRE (respecte les timecodes a la seconde) :
 | Temps | Voix off | Plan | Texte a l'ecran |
 |---|---|---|---|
-| 0:00-0:05 | Une chambre libre ne coute rien. Une chambre comptee deux fois coute la saison. | Travelling court dans un couloir d'hotel, portes fermees, lumiere chaude. Camera a l'epaule. | Comptee deux fois. |
-| 0:05-0:12 | Reservations sur un cahier, inventaire sur un tableur, baux dans un tiroir. | Cut rapide : cahier de reservations, ecran de tableur, chemise de baux ouverte. | 3 sources. 1 inventaire. |
-| 0:12-0:20 | Leopardo pose les reservations sur l'inventaire reel : chambres, equipements, etats. | Capture verticale : inventaire par etablissement avec etat de chaque chambre. | Sur l'inventaire reel |
-| 0:20-0:28 | Et la location longue duree suit baux et loyers dans le meme outil. | Capture verticale : echeancier de loyers et fiche de bail. | Baux & loyers |
-| 0:28-0:35 | Hotellerie : de la chambre a la marge. Le film complet est en bio. | Retour sur le couloir, logo Leopardo, CTA en bas de cadre. | Film complet en bio |
+| 0:00-0:05 | Une chambre comptee deux fois. Combien de nuits cela vous a-t-il coute cette saison ? | Reception, deux clients avec la meme cle. Plan vertical serre sur les cles. | Combien de nuits perdues ? |
+| 0:05-0:12 | Reservations sur un cahier, inventaire sur un tableur, baux dans un tiroir. | Cahier, tableur, tiroir ouvert. Trois plans verticaux. | Trois sources. |
+| 0:12-0:20 | Leopardo pose les reservations sur l'inventaire reel : chambres, equipements, etats. | Plan d'etages vertical, etats des chambres en couleurs. | L'inventaire reel. |
+| 0:20-0:28 | Et la location longue duree suit baux et loyers dans le meme outil. | Bail avec echeances, un impaye signale. | Baux et loyers. |
+| 0:28-0:35 | Hotellerie : de la chambre a la marge. Le film complet est en bio. | Retour reception, plan vertical. Carton. | Film complet en bio. |
 
-CTA FINAL : Film complet (16:9) en bio - activer le pack HospitalityManager, sans frais de pack.
+CTA FINAL : Film complet (16:9) en bio — activer le pack HospitalityManager, sans frais de pack
 
 CONTRAINTES NON NEGOCIABLES :
 1. Categorie = "suite metier des entreprises de terrain". Jamais "logiciel RH", "SaaS RH", "HR software", ni "Business OS".
@@ -5567,11 +5567,11 @@ Un prompt autonome par tache de production. Collez celui dont vous avez besoin.
 **Accroche (0-3 s)**
 
 ```text
-Genere le plan d'accroche de la video VID-28 "Hotellerie : la chambre, le bail, la marge (9:16 TikTok)".
+Genere le plan d'accroche de la video VID-28 "Hotellerie 9:16 — la chambre vendue deux fois".
 Le plan doit tenir SANS SON : il se comprend image + texte seul.
-Accroche a mettre a l'ecran : "Une chambre libre ne coute rien. Une chambre comptee deux fois coute la saison."
-Plan prevu : Travelling court dans un couloir d'hotel, portes fermees, lumiere chaude. Camera a l'epaule.
-Texte a l'ecran : Comptee deux fois.
+Accroche a mettre a l'ecran : "« Une chambre comptee deux fois. Combien de nuits cela vous a-t-il coute cette saison ? »"
+Plan prevu : Reception, deux clients avec la meme cle. Plan vertical serre sur les cles.
+Texte a l'ecran : Combien de nuits perdues ?
 Format 9:16, 25 fps, palette fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, neutre #94A3B8 ; typographie Inter, 2 graisses maximum par plan.
 Contrainte : aucune promesse interdite, aucun chiffre non date.
 ```
@@ -5579,10 +5579,10 @@ Contrainte : aucune promesse interdite, aucun chiffre non date.
 **Voix off (FR)**
 
 ```text
-Genere la voix off FR de la video VID-28 "Hotellerie : la chambre, le bail, la marge (9:16 TikTok)".
+Genere la voix off FR de la video VID-28 "Hotellerie 9:16 — la chambre vendue deux fois".
 Debit 150-165 mots/min, ton pose, jamais publicitaire criard.
 Texte a lire, dans l'ordre des timecodes :
-- 0:00-0:05 : Une chambre libre ne coute rien. Une chambre comptee deux fois coute la saison.
+- 0:00-0:05 : Une chambre comptee deux fois. Combien de nuits cela vous a-t-il coute cette saison ?
 - 0:05-0:12 : Reservations sur un cahier, inventaire sur un tableur, baux dans un tiroir.
 - 0:12-0:20 : Leopardo pose les reservations sur l'inventaire reel : chambres, equipements, etats.
 - 0:20-0:28 : Et la location longue duree suit baux et loyers dans le meme outil.
@@ -5596,11 +5596,11 @@ Sortie : piste voix off separee + .srt et .vtt alignes sur les timecodes.
 Genere la shot-list des plans produit de la video VID-28.
 Chaque plan est une captation de l'application REELLEMENT livree, sur des donnees de demonstration fictives. Aucune maquette inventee.
 Plans a couvrir :
-- 0:00-0:05 : Travelling court dans un couloir d'hotel, portes fermees, lumiere chaude. Camera a l'epaule.
-- 0:05-0:12 : Cut rapide : cahier de reservations, ecran de tableur, chemise de baux ouverte.
-- 0:12-0:20 : Capture verticale : inventaire par etablissement avec etat de chaque chambre.
-- 0:20-0:28 : Capture verticale : echeancier de loyers et fiche de bail.
-- 0:28-0:35 : Retour sur le couloir, logo Leopardo, CTA en bas de cadre.
+- 0:00-0:05 : Reception, deux clients avec la meme cle. Plan vertical serre sur les cles.
+- 0:05-0:12 : Cahier, tableur, tiroir ouvert. Trois plans verticaux.
+- 0:12-0:20 : Plan d'etages vertical, etats des chambres en couleurs.
+- 0:20-0:28 : Bail avec echeances, un impaye signale.
+- 0:28-0:35 : Retour reception, plan vertical. Carton.
 Sortie : shot-list.csv (timecode, plan, source de la capture, statut).
 ```
 
@@ -5610,22 +5610,22 @@ Sortie : shot-list.csv (timecode, plan, source de la capture, statut).
 Genere les incrustations texte de la video VID-28.
 Le film doit rester comprehensible sans son : chaque plan porte son texte.
 Textes prevus :
-- 0:00-0:05 : Comptee deux fois.
-- 0:05-0:12 : 3 sources. 1 inventaire.
-- 0:12-0:20 : Sur l'inventaire reel
-- 0:20-0:28 : Baux & loyers
-- 0:28-0:35 : Film complet en bio
+- 0:00-0:05 : Combien de nuits perdues ?
+- 0:05-0:12 : Trois sources.
+- 0:12-0:20 : L'inventaire reel.
+- 0:20-0:28 : Baux et loyers.
+- 0:28-0:35 : Film complet en bio.
 Typographie Inter, 2 graisses maximum par plan, palette fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, neutre #94A3B8 ; typographie Inter, 2 graisses maximum par plan.
 ```
 
 **Sous-titres (.srt / .vtt)**
 
 ```text
-Genere les sous-titres de la video VID-28 "Hotellerie : la chambre, le bail, la marge (9:16 TikTok)".
+Genere les sous-titres de la video VID-28 "Hotellerie 9:16 — la chambre vendue deux fois".
 Deux fichiers : .srt et .vtt, alignes a la seconde sur les timecodes.
 Version sociale : sous-titres brules. Version web : fichiers separes.
 Texte source :
-- 0:00-0:05 : Une chambre libre ne coute rien. Une chambre comptee deux fois coute la saison.
+- 0:00-0:05 : Une chambre comptee deux fois. Combien de nuits cela vous a-t-il coute cette saison ?
 - 0:05-0:12 : Reservations sur un cahier, inventaire sur un tableur, baux dans un tiroir.
 - 0:12-0:20 : Leopardo pose les reservations sur l'inventaire reel : chambres, equipements, etats.
 - 0:20-0:28 : Et la location longue duree suit baux et loyers dans le meme outil.
@@ -5635,38 +5635,38 @@ Texte source :
 **Miniature (1280x720 + 1080x1920)**
 
 ```text
-Genere la miniature de la video VID-28 "Hotellerie : la chambre, le bail, la marge (9:16 TikTok)".
+Genere la miniature de la video VID-28 "Hotellerie 9:16 — la chambre vendue deux fois".
 Deux formats : 1280x720 (16:9) et 1080x1920 (9:16).
-Accroche lisible en petit : "Une chambre libre ne coute rien. Une chambre comptee deux fois coute la saison."
+Accroche lisible en petit : "« Une chambre comptee deux fois. Combien de nuits cela vous a-t-il coute cette saison ? »"
 Palette fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, neutre #94A3B8 ; typographie Inter, 2 graisses maximum par plan. Aucun logo client reel, aucun chiffre non date.
 ```
 
 **Declinaisons sociales (9:16, 1:1)**
 
 ```text
-Decline la video VID-28 "Hotellerie : la chambre, le bail, la marge (9:16 TikTok)" en formats sociaux.
+Decline la video VID-28 "Hotellerie 9:16 — la chambre vendue deux fois" en formats sociaux.
 Depuis le master 16:9, produis 1080x1920 (9:16) et 1080x1080 (1:1).
 Recadrage qui garde le texte a l'ecran lisible et le CTA visible.
-CTA : Film complet (16:9) en bio - activer le pack HospitalityManager, sans frais de pack.
+CTA : Film complet (16:9) en bio — activer le pack HospitalityManager, sans frais de pack
 Sortie : leopardo_vid28_{lang}_9x16_v1.mp4 et _1x1_v1.mp4.
 ```
 
-### VID-29 — Ecole : la note, l'absence, l'appel des parents (9:16 TikTok)
+### VID-29 — Ecole 9:16 — la note saisie trois fois
 
 - **Format :** 9:16 · **Duree :** 35 s · **Audience :** Directeurs d'ecoles privees, groupes scolaires, responsables administratifs - TikTok, Reels, Shorts
 - **Statut de production :** Redige
 - **Objectif :** Decliner la verticale Ecole en format vertical natif : la note, l'absence et l'appel des parents, sans demonstration produit longue. Renvoi vers le film 16:9 VID-10 pour la version complete.
-- **Hook :** « La note est sur un tableur. L'absence sur un cahier. Et le parent, lui, appelle l'accueil. »
+- **Hook :** « « La note est saisie une fois. Combien de personnes la ressaisissent avant le bulletin ? » »
 
 | Temps | Voix off | Plan | Texte a l'ecran |
 |---|---|---|---|
-| 0:00-0:05 | La note est sur un tableur. L'absence sur un cahier. Et le parent, lui, appelle l'accueil. | Plan serre : un cahier d'appel ouvert sur une note manuscrite, un telephone qui sonne a cote. Lumiere de salle des profs. | 3 sources. 0 vue d'ensemble. |
-| 0:05-0:12 | Trois personnes ressaisissent la meme information. Et personne ne sait laquelle est juste. | Cut rapide : ecran de tableur, page de cahier, main qui decroche. Puis retour sur le cahier. | Qui a la bonne version ? |
-| 0:12-0:20 | Leopardo tient les etablissements et les classes dans un seul referentiel. | Capture verticale : arborescence etablissement > classe > eleves, avec les effectifs. | Etablissements & classes |
-| 0:20-0:28 | Les notes se saisissent par classe et se consolident sans recopie. | Capture verticale : grille de notes d'une classe, puis vue consolidee qui se remplit seule. | Notes consolidees |
-| 0:28-0:35 | Ecole : de la salle de classe au bulletin. Le film complet est en bio. | Retour sur le cahier referme, logo Leopardo, CTA en bas de cadre. | Film complet en bio |
+| 0:00-0:05 | La note est saisie une fois. Combien de personnes la ressaisissent avant le bulletin ? | Salle de classe, une note au stylo. Puis la meme note sur trois supports verticaux. | Combien de fois ? |
+| 0:05-0:12 | Trois personnes ressaisissent la meme information. Et personne ne sait laquelle est juste. | Trois ecrans empiles, trois valeurs differentes pour le meme eleve. | Laquelle est juste ? |
+| 0:12-0:20 | Leopardo tient les etablissements et les classes dans un seul referentiel. | Arborescence etablissement, classes, eleves, en vertical. | Un seul referentiel. |
+| 0:20-0:28 | Les notes se saisissent par classe et se consolident sans recopie. | Saisie par classe, consolidation automatique. | Sans recopie. |
+| 0:28-0:35 | Ecole : de la salle de classe au bulletin. Le film complet est en bio. | Retour salle de classe, plan vertical. Carton. | Film complet en bio. |
 
-**CTA :** Film complet (16:9) en bio - activer le pack EduManager, sans frais de pack.
+**CTA :** Film complet (16:9) en bio — activer le pack EduManager, sans frais de pack
 
 **Son :** Leger, optimiste, percussions claires. Aucun effet de tension scolaire.
 
@@ -5679,7 +5679,7 @@ A coller tel quel dans un agent de production video. Le script est deja ecrit : 
 ```text
 ROLE : tu es realisateur-monteur video IA pour Leopardo, la suite metier des entreprises de terrain. Tu produis la video VID-29 a partir du script ci-dessous, sans rien inventer.
 
-LIVRABLE : VID-29 - "Ecole : la note, l'absence, l'appel des parents (9:16 TikTok)"
+LIVRABLE : VID-29 - "Ecole 9:16 — la note saisie trois fois"
 - Format 9:16, duree cible 35 s, 25 fps, master 3840x2160 ; declinaisons 1920x1080, 1080x1920 (9:16), 1080x1080 (1:1)
 - Voix off FR, debit 150-165 mots/min, ton pose, jamais publicitaire criard
 - Sous-titres .srt + .vtt (brules en version sociale, fichiers separes en version web)
@@ -5688,18 +5688,18 @@ LIVRABLE : VID-29 - "Ecole : la note, l'absence, l'appel des parents (9:16 TikTo
 
 PUBLIC : Directeurs d'ecoles privees, groupes scolaires, responsables administratifs - TikTok, Reels, Shorts
 OBJECTIF : Decliner la verticale Ecole en format vertical natif : la note, l'absence et l'appel des parents, sans demonstration produit longue. Renvoi vers le film 16:9 VID-10 pour la version complete.
-ACCROCHE (0-3 s, doit tenir sans son) : "La note est sur un tableur. L'absence sur un cahier. Et le parent, lui, appelle l'accueil."
+ACCROCHE (0-3 s, doit tenir sans son) : "« La note est saisie une fois. Combien de personnes la ressaisissent avant le bulletin ? »"
 
 DECOUPAGE A PRODUIRE (respecte les timecodes a la seconde) :
 | Temps | Voix off | Plan | Texte a l'ecran |
 |---|---|---|---|
-| 0:00-0:05 | La note est sur un tableur. L'absence sur un cahier. Et le parent, lui, appelle l'accueil. | Plan serre : un cahier d'appel ouvert sur une note manuscrite, un telephone qui sonne a cote. Lumiere de salle des profs. | 3 sources. 0 vue d'ensemble. |
-| 0:05-0:12 | Trois personnes ressaisissent la meme information. Et personne ne sait laquelle est juste. | Cut rapide : ecran de tableur, page de cahier, main qui decroche. Puis retour sur le cahier. | Qui a la bonne version ? |
-| 0:12-0:20 | Leopardo tient les etablissements et les classes dans un seul referentiel. | Capture verticale : arborescence etablissement > classe > eleves, avec les effectifs. | Etablissements & classes |
-| 0:20-0:28 | Les notes se saisissent par classe et se consolident sans recopie. | Capture verticale : grille de notes d'une classe, puis vue consolidee qui se remplit seule. | Notes consolidees |
-| 0:28-0:35 | Ecole : de la salle de classe au bulletin. Le film complet est en bio. | Retour sur le cahier referme, logo Leopardo, CTA en bas de cadre. | Film complet en bio |
+| 0:00-0:05 | La note est saisie une fois. Combien de personnes la ressaisissent avant le bulletin ? | Salle de classe, une note au stylo. Puis la meme note sur trois supports verticaux. | Combien de fois ? |
+| 0:05-0:12 | Trois personnes ressaisissent la meme information. Et personne ne sait laquelle est juste. | Trois ecrans empiles, trois valeurs differentes pour le meme eleve. | Laquelle est juste ? |
+| 0:12-0:20 | Leopardo tient les etablissements et les classes dans un seul referentiel. | Arborescence etablissement, classes, eleves, en vertical. | Un seul referentiel. |
+| 0:20-0:28 | Les notes se saisissent par classe et se consolident sans recopie. | Saisie par classe, consolidation automatique. | Sans recopie. |
+| 0:28-0:35 | Ecole : de la salle de classe au bulletin. Le film complet est en bio. | Retour salle de classe, plan vertical. Carton. | Film complet en bio. |
 
-CTA FINAL : Film complet (16:9) en bio - activer le pack EduManager, sans frais de pack.
+CTA FINAL : Film complet (16:9) en bio — activer le pack EduManager, sans frais de pack
 
 CONTRAINTES NON NEGOCIABLES :
 1. Categorie = "suite metier des entreprises de terrain". Jamais "logiciel RH", "SaaS RH", "HR software", ni "Business OS".
@@ -5731,11 +5731,11 @@ Un prompt autonome par tache de production. Collez celui dont vous avez besoin.
 **Accroche (0-3 s)**
 
 ```text
-Genere le plan d'accroche de la video VID-29 "Ecole : la note, l'absence, l'appel des parents (9:16 TikTok)".
+Genere le plan d'accroche de la video VID-29 "Ecole 9:16 — la note saisie trois fois".
 Le plan doit tenir SANS SON : il se comprend image + texte seul.
-Accroche a mettre a l'ecran : "La note est sur un tableur. L'absence sur un cahier. Et le parent, lui, appelle l'accueil."
-Plan prevu : Plan serre : un cahier d'appel ouvert sur une note manuscrite, un telephone qui sonne a cote. Lumiere de salle des profs.
-Texte a l'ecran : 3 sources. 0 vue d'ensemble.
+Accroche a mettre a l'ecran : "« La note est saisie une fois. Combien de personnes la ressaisissent avant le bulletin ? »"
+Plan prevu : Salle de classe, une note au stylo. Puis la meme note sur trois supports verticaux.
+Texte a l'ecran : Combien de fois ?
 Format 9:16, 25 fps, palette fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, neutre #94A3B8 ; typographie Inter, 2 graisses maximum par plan.
 Contrainte : aucune promesse interdite, aucun chiffre non date.
 ```
@@ -5743,10 +5743,10 @@ Contrainte : aucune promesse interdite, aucun chiffre non date.
 **Voix off (FR)**
 
 ```text
-Genere la voix off FR de la video VID-29 "Ecole : la note, l'absence, l'appel des parents (9:16 TikTok)".
+Genere la voix off FR de la video VID-29 "Ecole 9:16 — la note saisie trois fois".
 Debit 150-165 mots/min, ton pose, jamais publicitaire criard.
 Texte a lire, dans l'ordre des timecodes :
-- 0:00-0:05 : La note est sur un tableur. L'absence sur un cahier. Et le parent, lui, appelle l'accueil.
+- 0:00-0:05 : La note est saisie une fois. Combien de personnes la ressaisissent avant le bulletin ?
 - 0:05-0:12 : Trois personnes ressaisissent la meme information. Et personne ne sait laquelle est juste.
 - 0:12-0:20 : Leopardo tient les etablissements et les classes dans un seul referentiel.
 - 0:20-0:28 : Les notes se saisissent par classe et se consolident sans recopie.
@@ -5760,11 +5760,11 @@ Sortie : piste voix off separee + .srt et .vtt alignes sur les timecodes.
 Genere la shot-list des plans produit de la video VID-29.
 Chaque plan est une captation de l'application REELLEMENT livree, sur des donnees de demonstration fictives. Aucune maquette inventee.
 Plans a couvrir :
-- 0:00-0:05 : Plan serre : un cahier d'appel ouvert sur une note manuscrite, un telephone qui sonne a cote. Lumiere de salle des profs.
-- 0:05-0:12 : Cut rapide : ecran de tableur, page de cahier, main qui decroche. Puis retour sur le cahier.
-- 0:12-0:20 : Capture verticale : arborescence etablissement > classe > eleves, avec les effectifs.
-- 0:20-0:28 : Capture verticale : grille de notes d'une classe, puis vue consolidee qui se remplit seule.
-- 0:28-0:35 : Retour sur le cahier referme, logo Leopardo, CTA en bas de cadre.
+- 0:00-0:05 : Salle de classe, une note au stylo. Puis la meme note sur trois supports verticaux.
+- 0:05-0:12 : Trois ecrans empiles, trois valeurs differentes pour le meme eleve.
+- 0:12-0:20 : Arborescence etablissement, classes, eleves, en vertical.
+- 0:20-0:28 : Saisie par classe, consolidation automatique.
+- 0:28-0:35 : Retour salle de classe, plan vertical. Carton.
 Sortie : shot-list.csv (timecode, plan, source de la capture, statut).
 ```
 
@@ -5774,22 +5774,22 @@ Sortie : shot-list.csv (timecode, plan, source de la capture, statut).
 Genere les incrustations texte de la video VID-29.
 Le film doit rester comprehensible sans son : chaque plan porte son texte.
 Textes prevus :
-- 0:00-0:05 : 3 sources. 0 vue d'ensemble.
-- 0:05-0:12 : Qui a la bonne version ?
-- 0:12-0:20 : Etablissements & classes
-- 0:20-0:28 : Notes consolidees
-- 0:28-0:35 : Film complet en bio
+- 0:00-0:05 : Combien de fois ?
+- 0:05-0:12 : Laquelle est juste ?
+- 0:12-0:20 : Un seul referentiel.
+- 0:20-0:28 : Sans recopie.
+- 0:28-0:35 : Film complet en bio.
 Typographie Inter, 2 graisses maximum par plan, palette fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, neutre #94A3B8 ; typographie Inter, 2 graisses maximum par plan.
 ```
 
 **Sous-titres (.srt / .vtt)**
 
 ```text
-Genere les sous-titres de la video VID-29 "Ecole : la note, l'absence, l'appel des parents (9:16 TikTok)".
+Genere les sous-titres de la video VID-29 "Ecole 9:16 — la note saisie trois fois".
 Deux fichiers : .srt et .vtt, alignes a la seconde sur les timecodes.
 Version sociale : sous-titres brules. Version web : fichiers separes.
 Texte source :
-- 0:00-0:05 : La note est sur un tableur. L'absence sur un cahier. Et le parent, lui, appelle l'accueil.
+- 0:00-0:05 : La note est saisie une fois. Combien de personnes la ressaisissent avant le bulletin ?
 - 0:05-0:12 : Trois personnes ressaisissent la meme information. Et personne ne sait laquelle est juste.
 - 0:12-0:20 : Leopardo tient les etablissements et les classes dans un seul referentiel.
 - 0:20-0:28 : Les notes se saisissent par classe et se consolident sans recopie.
@@ -5799,38 +5799,38 @@ Texte source :
 **Miniature (1280x720 + 1080x1920)**
 
 ```text
-Genere la miniature de la video VID-29 "Ecole : la note, l'absence, l'appel des parents (9:16 TikTok)".
+Genere la miniature de la video VID-29 "Ecole 9:16 — la note saisie trois fois".
 Deux formats : 1280x720 (16:9) et 1080x1920 (9:16).
-Accroche lisible en petit : "La note est sur un tableur. L'absence sur un cahier. Et le parent, lui, appelle l'accueil."
+Accroche lisible en petit : "« La note est saisie une fois. Combien de personnes la ressaisissent avant le bulletin ? »"
 Palette fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, neutre #94A3B8 ; typographie Inter, 2 graisses maximum par plan. Aucun logo client reel, aucun chiffre non date.
 ```
 
 **Declinaisons sociales (9:16, 1:1)**
 
 ```text
-Decline la video VID-29 "Ecole : la note, l'absence, l'appel des parents (9:16 TikTok)" en formats sociaux.
+Decline la video VID-29 "Ecole 9:16 — la note saisie trois fois" en formats sociaux.
 Depuis le master 16:9, produis 1080x1920 (9:16) et 1080x1080 (1:1).
 Recadrage qui garde le texte a l'ecran lisible et le CTA visible.
-CTA : Film complet (16:9) en bio - activer le pack EduManager, sans frais de pack.
+CTA : Film complet (16:9) en bio — activer le pack EduManager, sans frais de pack
 Sortie : leopardo_vid29_{lang}_9x16_v1.mp4 et _1x1_v1.mp4.
 ```
 
-### VID-30 — Station-service : la nuit, le poste, la marge (9:16 TikTok)
+### VID-30 — Station-service 9:16 — la recette de minuit
 
 - **Format :** 9:16 · **Duree :** 35 s · **Audience :** Gerants de stations-service, reseaux de distribution carburant - TikTok, Reels, Shorts
 - **Statut de production :** Redige
 - **Objectif :** Decliner la verticale Station-service en format vertical natif : la nuit, le poste et la marge, sans demonstration produit longue. Renvoi vers le film 16:9 VID-11 pour la version complete.
-- **Hook :** « Une station ne ferme jamais. Votre gestion, si. »
+- **Hook :** « « Le releve de nuit est fait. A quelle journee l'avez-vous rattache ? » »
 
 | Temps | Voix off | Plan | Texte a l'ecran |
 |---|---|---|---|
-| 0:00-0:05 | Une station ne ferme jamais. Votre gestion, si. | Plan serre nocturne : une pompe eclairee, un gerant seul dans la boutique, halo de lumiere blanche. | 24 h sur 24. |
-| 0:05-0:12 | Le releve de nuit se fait sur un carnet. Le lendemain, personne ne sait a quelle journee le rattacher. | Cut rapide : carnet de releve, ecran de caisse, tampon de date. Puis retour sur la pompe. | Quelle journee ? |
-| 0:12-0:20 | Leopardo suit les postes et les volumes, et rattache chaque ecriture a la bonne journee. | Capture verticale : liste des postes avec volumes, puis ecriture rattachee a une date. | Postes & volumes |
-| 0:20-0:28 | Les equipes en decalage pointent sur le kiosque, meme quand le reseau tombe. | Capture verticale : kiosque de pointage, bandeau hors-ligne visible, validation d'un pointage. | Kiosque hors-ligne |
-| 0:28-0:35 | Station-service : du litre a la paie de nuit. Le film complet est en bio. | Retour sur la pompe de nuit, logo Leopardo, CTA en bas de cadre. | Film complet en bio |
+| 0:00-0:05 | Le releve de nuit est fait. A quelle journee l'avez-vous rattache ? | Station de nuit, neons, carnet de releve. Plan vertical. | Quelle journee ? |
+| 0:05-0:12 | Le releve se fait sur un carnet. Le lendemain, personne ne sait a quelle journee rattacher la recette. | Deux ecritures a cheval sur minuit, en vertical. | Minuit, et personne ne sait. |
+| 0:12-0:20 | Leopardo suit les postes et les volumes, et rattache chaque ecriture a la bonne journee. | Postes et volumes sur une ligne de temps verticale. | La bonne journee. |
+| 0:20-0:28 | Les equipes en decalage pointent sur le kiosque, meme quand le reseau tombe. | Kiosque hors-ligne, badge qui resynchronise. | Meme sans reseau. |
+| 0:28-0:35 | Station-service : du litre a la paie de nuit. Le film complet est en bio. | Retour station de nuit, plan vertical. Carton. | Film complet en bio. |
 
-**CTA :** Film complet (16:9) en bio - activer le pack FuelStation, sans frais de pack.
+**CTA :** Film complet (16:9) en bio — activer le pack FuelStation, sans frais de pack
 
 **Son :** Basse continue, ambiance nocturne, aucun effet de sirene.
 
@@ -5843,7 +5843,7 @@ A coller tel quel dans un agent de production video. Le script est deja ecrit : 
 ```text
 ROLE : tu es realisateur-monteur video IA pour Leopardo, la suite metier des entreprises de terrain. Tu produis la video VID-30 a partir du script ci-dessous, sans rien inventer.
 
-LIVRABLE : VID-30 - "Station-service : la nuit, le poste, la marge (9:16 TikTok)"
+LIVRABLE : VID-30 - "Station-service 9:16 — la recette de minuit"
 - Format 9:16, duree cible 35 s, 25 fps, master 3840x2160 ; declinaisons 1920x1080, 1080x1920 (9:16), 1080x1080 (1:1)
 - Voix off FR, debit 150-165 mots/min, ton pose, jamais publicitaire criard
 - Sous-titres .srt + .vtt (brules en version sociale, fichiers separes en version web)
@@ -5852,18 +5852,18 @@ LIVRABLE : VID-30 - "Station-service : la nuit, le poste, la marge (9:16 TikTok)
 
 PUBLIC : Gerants de stations-service, reseaux de distribution carburant - TikTok, Reels, Shorts
 OBJECTIF : Decliner la verticale Station-service en format vertical natif : la nuit, le poste et la marge, sans demonstration produit longue. Renvoi vers le film 16:9 VID-11 pour la version complete.
-ACCROCHE (0-3 s, doit tenir sans son) : "Une station ne ferme jamais. Votre gestion, si."
+ACCROCHE (0-3 s, doit tenir sans son) : "« Le releve de nuit est fait. A quelle journee l'avez-vous rattache ? »"
 
 DECOUPAGE A PRODUIRE (respecte les timecodes a la seconde) :
 | Temps | Voix off | Plan | Texte a l'ecran |
 |---|---|---|---|
-| 0:00-0:05 | Une station ne ferme jamais. Votre gestion, si. | Plan serre nocturne : une pompe eclairee, un gerant seul dans la boutique, halo de lumiere blanche. | 24 h sur 24. |
-| 0:05-0:12 | Le releve de nuit se fait sur un carnet. Le lendemain, personne ne sait a quelle journee le rattacher. | Cut rapide : carnet de releve, ecran de caisse, tampon de date. Puis retour sur la pompe. | Quelle journee ? |
-| 0:12-0:20 | Leopardo suit les postes et les volumes, et rattache chaque ecriture a la bonne journee. | Capture verticale : liste des postes avec volumes, puis ecriture rattachee a une date. | Postes & volumes |
-| 0:20-0:28 | Les equipes en decalage pointent sur le kiosque, meme quand le reseau tombe. | Capture verticale : kiosque de pointage, bandeau hors-ligne visible, validation d'un pointage. | Kiosque hors-ligne |
-| 0:28-0:35 | Station-service : du litre a la paie de nuit. Le film complet est en bio. | Retour sur la pompe de nuit, logo Leopardo, CTA en bas de cadre. | Film complet en bio |
+| 0:00-0:05 | Le releve de nuit est fait. A quelle journee l'avez-vous rattache ? | Station de nuit, neons, carnet de releve. Plan vertical. | Quelle journee ? |
+| 0:05-0:12 | Le releve se fait sur un carnet. Le lendemain, personne ne sait a quelle journee rattacher la recette. | Deux ecritures a cheval sur minuit, en vertical. | Minuit, et personne ne sait. |
+| 0:12-0:20 | Leopardo suit les postes et les volumes, et rattache chaque ecriture a la bonne journee. | Postes et volumes sur une ligne de temps verticale. | La bonne journee. |
+| 0:20-0:28 | Les equipes en decalage pointent sur le kiosque, meme quand le reseau tombe. | Kiosque hors-ligne, badge qui resynchronise. | Meme sans reseau. |
+| 0:28-0:35 | Station-service : du litre a la paie de nuit. Le film complet est en bio. | Retour station de nuit, plan vertical. Carton. | Film complet en bio. |
 
-CTA FINAL : Film complet (16:9) en bio - activer le pack FuelStation, sans frais de pack.
+CTA FINAL : Film complet (16:9) en bio — activer le pack FuelStation, sans frais de pack
 
 CONTRAINTES NON NEGOCIABLES :
 1. Categorie = "suite metier des entreprises de terrain". Jamais "logiciel RH", "SaaS RH", "HR software", ni "Business OS".
@@ -5895,11 +5895,11 @@ Un prompt autonome par tache de production. Collez celui dont vous avez besoin.
 **Accroche (0-3 s)**
 
 ```text
-Genere le plan d'accroche de la video VID-30 "Station-service : la nuit, le poste, la marge (9:16 TikTok)".
+Genere le plan d'accroche de la video VID-30 "Station-service 9:16 — la recette de minuit".
 Le plan doit tenir SANS SON : il se comprend image + texte seul.
-Accroche a mettre a l'ecran : "Une station ne ferme jamais. Votre gestion, si."
-Plan prevu : Plan serre nocturne : une pompe eclairee, un gerant seul dans la boutique, halo de lumiere blanche.
-Texte a l'ecran : 24 h sur 24.
+Accroche a mettre a l'ecran : "« Le releve de nuit est fait. A quelle journee l'avez-vous rattache ? »"
+Plan prevu : Station de nuit, neons, carnet de releve. Plan vertical.
+Texte a l'ecran : Quelle journee ?
 Format 9:16, 25 fps, palette fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, neutre #94A3B8 ; typographie Inter, 2 graisses maximum par plan.
 Contrainte : aucune promesse interdite, aucun chiffre non date.
 ```
@@ -5907,11 +5907,11 @@ Contrainte : aucune promesse interdite, aucun chiffre non date.
 **Voix off (FR)**
 
 ```text
-Genere la voix off FR de la video VID-30 "Station-service : la nuit, le poste, la marge (9:16 TikTok)".
+Genere la voix off FR de la video VID-30 "Station-service 9:16 — la recette de minuit".
 Debit 150-165 mots/min, ton pose, jamais publicitaire criard.
 Texte a lire, dans l'ordre des timecodes :
-- 0:00-0:05 : Une station ne ferme jamais. Votre gestion, si.
-- 0:05-0:12 : Le releve de nuit se fait sur un carnet. Le lendemain, personne ne sait a quelle journee le rattacher.
+- 0:00-0:05 : Le releve de nuit est fait. A quelle journee l'avez-vous rattache ?
+- 0:05-0:12 : Le releve se fait sur un carnet. Le lendemain, personne ne sait a quelle journee rattacher la recette.
 - 0:12-0:20 : Leopardo suit les postes et les volumes, et rattache chaque ecriture a la bonne journee.
 - 0:20-0:28 : Les equipes en decalage pointent sur le kiosque, meme quand le reseau tombe.
 - 0:28-0:35 : Station-service : du litre a la paie de nuit. Le film complet est en bio.
@@ -5924,11 +5924,11 @@ Sortie : piste voix off separee + .srt et .vtt alignes sur les timecodes.
 Genere la shot-list des plans produit de la video VID-30.
 Chaque plan est une captation de l'application REELLEMENT livree, sur des donnees de demonstration fictives. Aucune maquette inventee.
 Plans a couvrir :
-- 0:00-0:05 : Plan serre nocturne : une pompe eclairee, un gerant seul dans la boutique, halo de lumiere blanche.
-- 0:05-0:12 : Cut rapide : carnet de releve, ecran de caisse, tampon de date. Puis retour sur la pompe.
-- 0:12-0:20 : Capture verticale : liste des postes avec volumes, puis ecriture rattachee a une date.
-- 0:20-0:28 : Capture verticale : kiosque de pointage, bandeau hors-ligne visible, validation d'un pointage.
-- 0:28-0:35 : Retour sur la pompe de nuit, logo Leopardo, CTA en bas de cadre.
+- 0:00-0:05 : Station de nuit, neons, carnet de releve. Plan vertical.
+- 0:05-0:12 : Deux ecritures a cheval sur minuit, en vertical.
+- 0:12-0:20 : Postes et volumes sur une ligne de temps verticale.
+- 0:20-0:28 : Kiosque hors-ligne, badge qui resynchronise.
+- 0:28-0:35 : Retour station de nuit, plan vertical. Carton.
 Sortie : shot-list.csv (timecode, plan, source de la capture, statut).
 ```
 
@@ -5938,23 +5938,23 @@ Sortie : shot-list.csv (timecode, plan, source de la capture, statut).
 Genere les incrustations texte de la video VID-30.
 Le film doit rester comprehensible sans son : chaque plan porte son texte.
 Textes prevus :
-- 0:00-0:05 : 24 h sur 24.
-- 0:05-0:12 : Quelle journee ?
-- 0:12-0:20 : Postes & volumes
-- 0:20-0:28 : Kiosque hors-ligne
-- 0:28-0:35 : Film complet en bio
+- 0:00-0:05 : Quelle journee ?
+- 0:05-0:12 : Minuit, et personne ne sait.
+- 0:12-0:20 : La bonne journee.
+- 0:20-0:28 : Meme sans reseau.
+- 0:28-0:35 : Film complet en bio.
 Typographie Inter, 2 graisses maximum par plan, palette fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, neutre #94A3B8 ; typographie Inter, 2 graisses maximum par plan.
 ```
 
 **Sous-titres (.srt / .vtt)**
 
 ```text
-Genere les sous-titres de la video VID-30 "Station-service : la nuit, le poste, la marge (9:16 TikTok)".
+Genere les sous-titres de la video VID-30 "Station-service 9:16 — la recette de minuit".
 Deux fichiers : .srt et .vtt, alignes a la seconde sur les timecodes.
 Version sociale : sous-titres brules. Version web : fichiers separes.
 Texte source :
-- 0:00-0:05 : Une station ne ferme jamais. Votre gestion, si.
-- 0:05-0:12 : Le releve de nuit se fait sur un carnet. Le lendemain, personne ne sait a quelle journee le rattacher.
+- 0:00-0:05 : Le releve de nuit est fait. A quelle journee l'avez-vous rattache ?
+- 0:05-0:12 : Le releve se fait sur un carnet. Le lendemain, personne ne sait a quelle journee rattacher la recette.
 - 0:12-0:20 : Leopardo suit les postes et les volumes, et rattache chaque ecriture a la bonne journee.
 - 0:20-0:28 : Les equipes en decalage pointent sur le kiosque, meme quand le reseau tombe.
 - 0:28-0:35 : Station-service : du litre a la paie de nuit. Le film complet est en bio.
@@ -5963,38 +5963,38 @@ Texte source :
 **Miniature (1280x720 + 1080x1920)**
 
 ```text
-Genere la miniature de la video VID-30 "Station-service : la nuit, le poste, la marge (9:16 TikTok)".
+Genere la miniature de la video VID-30 "Station-service 9:16 — la recette de minuit".
 Deux formats : 1280x720 (16:9) et 1080x1920 (9:16).
-Accroche lisible en petit : "Une station ne ferme jamais. Votre gestion, si."
+Accroche lisible en petit : "« Le releve de nuit est fait. A quelle journee l'avez-vous rattache ? »"
 Palette fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, neutre #94A3B8 ; typographie Inter, 2 graisses maximum par plan. Aucun logo client reel, aucun chiffre non date.
 ```
 
 **Declinaisons sociales (9:16, 1:1)**
 
 ```text
-Decline la video VID-30 "Station-service : la nuit, le poste, la marge (9:16 TikTok)" en formats sociaux.
+Decline la video VID-30 "Station-service 9:16 — la recette de minuit" en formats sociaux.
 Depuis le master 16:9, produis 1080x1920 (9:16) et 1080x1080 (1:1).
 Recadrage qui garde le texte a l'ecran lisible et le CTA visible.
-CTA : Film complet (16:9) en bio - activer le pack FuelStation, sans frais de pack.
+CTA : Film complet (16:9) en bio — activer le pack FuelStation, sans frais de pack
 Sortie : leopardo_vid30_{lang}_9x16_v1.mp4 et _1x1_v1.mp4.
 ```
 
-### VID-31 — Sante : le dossier, le rendez-vous, la facture (9:16 TikTok)
+### VID-31 — Sante 9:16 — la facture en retard sur le soin
 
 - **Format :** 9:16 · **Duree :** 35 s · **Audience :** Cliniques privees, centres de soins, cabinets de groupe - TikTok, Reels, Shorts
 - **Statut de production :** Redige
 - **Objectif :** Decliner la verticale Sante en format vertical natif : le dossier patient, le rendez-vous et la facture des soins, sans demonstration produit longue. Renvoi vers le film 16:9 VID-09 pour la version complete.
-- **Hook :** « Le dossier du patient arrive toujours apres le patient. »
+- **Hook :** « « Le soin est fait. Combien de temps avant que la facture le sache ? » »
 
 | Temps | Voix off | Plan | Texte a l'ecran |
 |---|---|---|---|
-| 0:00-0:05 | Le dossier du patient arrive toujours apres le patient. | Plan serre : une pochette de dossier papier posee sur un comptoir d'accueil, une salle d'attente floue derriere. | Le dossier arrive en dernier. |
-| 0:05-0:12 | L'accueil note l'heure. Le soignant note le soin. La facturation recompose tout de memoire. | Cut rapide : main qui ecrit sur un registre, ecran de logiciel different, tampon sur une feuille. | 3 endroits. 1 patient. |
-| 0:12-0:20 | Leopardo ouvre un dossier patient unique, partage entre l'accueil, le soin et la facturation. | Capture verticale : dossier patient, onglets identite, sejours, factures. | Un dossier patient |
-| 0:20-0:28 | Le rendez-vous se replanifie sans rappeler le patient trois fois. La facture suit le soin. | Capture verticale : agenda qui se decale, puis facture de soins generee depuis le sejour. | Rendez-vous & facture |
-| 0:28-0:35 | Sante : du couloir a la facture. Le film complet est en bio. | Retour sur le comptoir d'accueil vide, logo Leopardo, CTA en bas de cadre. | Film complet en bio |
+| 0:00-0:05 | Le soin est fait. Combien de temps avant que la facture le sache ? | Couloir de soins, un dossier pose sur un chariot. Plan vertical. | Combien de temps ? |
+| 0:05-0:12 | L'accueil note l'heure. Le soignant note le soin. La facturation recompose tout de memoire. | Trois mains, trois supports, en vertical. | Trois versions. |
+| 0:12-0:20 | Leopardo ouvre un dossier patient unique, partage entre l'accueil, le soin et la facturation. | Un dossier, trois onglets, en vertical. | Un seul dossier. |
+| 0:20-0:28 | Le rendez-vous se replanifie sans rappeler le patient trois fois. La facture suit le soin. | Agenda qui se replanifie, puis facture rattachee au soin. | La facture suit le soin. |
+| 0:28-0:35 | Sante : du couloir a la facture. Le film complet est en bio. | Retour couloir, plan vertical. Carton. | Film complet en bio. |
 
-**CTA :** Film complet (16:9) en bio - activer le pack HealthManager, sans frais de pack.
+**CTA :** Film complet (16:9) en bio — activer le pack HealthManager, sans frais de pack
 
 **Son :** Nappe douce, aucune urgence sonore. Percussion discrete sur les cuts.
 
@@ -6007,7 +6007,7 @@ A coller tel quel dans un agent de production video. Le script est deja ecrit : 
 ```text
 ROLE : tu es realisateur-monteur video IA pour Leopardo, la suite metier des entreprises de terrain. Tu produis la video VID-31 a partir du script ci-dessous, sans rien inventer.
 
-LIVRABLE : VID-31 - "Sante : le dossier, le rendez-vous, la facture (9:16 TikTok)"
+LIVRABLE : VID-31 - "Sante 9:16 — la facture en retard sur le soin"
 - Format 9:16, duree cible 35 s, 25 fps, master 3840x2160 ; declinaisons 1920x1080, 1080x1920 (9:16), 1080x1080 (1:1)
 - Voix off FR, debit 150-165 mots/min, ton pose, jamais publicitaire criard
 - Sous-titres .srt + .vtt (brules en version sociale, fichiers separes en version web)
@@ -6016,18 +6016,18 @@ LIVRABLE : VID-31 - "Sante : le dossier, le rendez-vous, la facture (9:16 TikTok
 
 PUBLIC : Cliniques privees, centres de soins, cabinets de groupe - TikTok, Reels, Shorts
 OBJECTIF : Decliner la verticale Sante en format vertical natif : le dossier patient, le rendez-vous et la facture des soins, sans demonstration produit longue. Renvoi vers le film 16:9 VID-09 pour la version complete.
-ACCROCHE (0-3 s, doit tenir sans son) : "Le dossier du patient arrive toujours apres le patient."
+ACCROCHE (0-3 s, doit tenir sans son) : "« Le soin est fait. Combien de temps avant que la facture le sache ? »"
 
 DECOUPAGE A PRODUIRE (respecte les timecodes a la seconde) :
 | Temps | Voix off | Plan | Texte a l'ecran |
 |---|---|---|---|
-| 0:00-0:05 | Le dossier du patient arrive toujours apres le patient. | Plan serre : une pochette de dossier papier posee sur un comptoir d'accueil, une salle d'attente floue derriere. | Le dossier arrive en dernier. |
-| 0:05-0:12 | L'accueil note l'heure. Le soignant note le soin. La facturation recompose tout de memoire. | Cut rapide : main qui ecrit sur un registre, ecran de logiciel different, tampon sur une feuille. | 3 endroits. 1 patient. |
-| 0:12-0:20 | Leopardo ouvre un dossier patient unique, partage entre l'accueil, le soin et la facturation. | Capture verticale : dossier patient, onglets identite, sejours, factures. | Un dossier patient |
-| 0:20-0:28 | Le rendez-vous se replanifie sans rappeler le patient trois fois. La facture suit le soin. | Capture verticale : agenda qui se decale, puis facture de soins generee depuis le sejour. | Rendez-vous & facture |
-| 0:28-0:35 | Sante : du couloir a la facture. Le film complet est en bio. | Retour sur le comptoir d'accueil vide, logo Leopardo, CTA en bas de cadre. | Film complet en bio |
+| 0:00-0:05 | Le soin est fait. Combien de temps avant que la facture le sache ? | Couloir de soins, un dossier pose sur un chariot. Plan vertical. | Combien de temps ? |
+| 0:05-0:12 | L'accueil note l'heure. Le soignant note le soin. La facturation recompose tout de memoire. | Trois mains, trois supports, en vertical. | Trois versions. |
+| 0:12-0:20 | Leopardo ouvre un dossier patient unique, partage entre l'accueil, le soin et la facturation. | Un dossier, trois onglets, en vertical. | Un seul dossier. |
+| 0:20-0:28 | Le rendez-vous se replanifie sans rappeler le patient trois fois. La facture suit le soin. | Agenda qui se replanifie, puis facture rattachee au soin. | La facture suit le soin. |
+| 0:28-0:35 | Sante : du couloir a la facture. Le film complet est en bio. | Retour couloir, plan vertical. Carton. | Film complet en bio. |
 
-CTA FINAL : Film complet (16:9) en bio - activer le pack HealthManager, sans frais de pack.
+CTA FINAL : Film complet (16:9) en bio — activer le pack HealthManager, sans frais de pack
 
 CONTRAINTES NON NEGOCIABLES :
 1. Categorie = "suite metier des entreprises de terrain". Jamais "logiciel RH", "SaaS RH", "HR software", ni "Business OS".
@@ -6059,11 +6059,11 @@ Un prompt autonome par tache de production. Collez celui dont vous avez besoin.
 **Accroche (0-3 s)**
 
 ```text
-Genere le plan d'accroche de la video VID-31 "Sante : le dossier, le rendez-vous, la facture (9:16 TikTok)".
+Genere le plan d'accroche de la video VID-31 "Sante 9:16 — la facture en retard sur le soin".
 Le plan doit tenir SANS SON : il se comprend image + texte seul.
-Accroche a mettre a l'ecran : "Le dossier du patient arrive toujours apres le patient."
-Plan prevu : Plan serre : une pochette de dossier papier posee sur un comptoir d'accueil, une salle d'attente floue derriere.
-Texte a l'ecran : Le dossier arrive en dernier.
+Accroche a mettre a l'ecran : "« Le soin est fait. Combien de temps avant que la facture le sache ? »"
+Plan prevu : Couloir de soins, un dossier pose sur un chariot. Plan vertical.
+Texte a l'ecran : Combien de temps ?
 Format 9:16, 25 fps, palette fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, neutre #94A3B8 ; typographie Inter, 2 graisses maximum par plan.
 Contrainte : aucune promesse interdite, aucun chiffre non date.
 ```
@@ -6071,10 +6071,10 @@ Contrainte : aucune promesse interdite, aucun chiffre non date.
 **Voix off (FR)**
 
 ```text
-Genere la voix off FR de la video VID-31 "Sante : le dossier, le rendez-vous, la facture (9:16 TikTok)".
+Genere la voix off FR de la video VID-31 "Sante 9:16 — la facture en retard sur le soin".
 Debit 150-165 mots/min, ton pose, jamais publicitaire criard.
 Texte a lire, dans l'ordre des timecodes :
-- 0:00-0:05 : Le dossier du patient arrive toujours apres le patient.
+- 0:00-0:05 : Le soin est fait. Combien de temps avant que la facture le sache ?
 - 0:05-0:12 : L'accueil note l'heure. Le soignant note le soin. La facturation recompose tout de memoire.
 - 0:12-0:20 : Leopardo ouvre un dossier patient unique, partage entre l'accueil, le soin et la facturation.
 - 0:20-0:28 : Le rendez-vous se replanifie sans rappeler le patient trois fois. La facture suit le soin.
@@ -6088,11 +6088,11 @@ Sortie : piste voix off separee + .srt et .vtt alignes sur les timecodes.
 Genere la shot-list des plans produit de la video VID-31.
 Chaque plan est une captation de l'application REELLEMENT livree, sur des donnees de demonstration fictives. Aucune maquette inventee.
 Plans a couvrir :
-- 0:00-0:05 : Plan serre : une pochette de dossier papier posee sur un comptoir d'accueil, une salle d'attente floue derriere.
-- 0:05-0:12 : Cut rapide : main qui ecrit sur un registre, ecran de logiciel different, tampon sur une feuille.
-- 0:12-0:20 : Capture verticale : dossier patient, onglets identite, sejours, factures.
-- 0:20-0:28 : Capture verticale : agenda qui se decale, puis facture de soins generee depuis le sejour.
-- 0:28-0:35 : Retour sur le comptoir d'accueil vide, logo Leopardo, CTA en bas de cadre.
+- 0:00-0:05 : Couloir de soins, un dossier pose sur un chariot. Plan vertical.
+- 0:05-0:12 : Trois mains, trois supports, en vertical.
+- 0:12-0:20 : Un dossier, trois onglets, en vertical.
+- 0:20-0:28 : Agenda qui se replanifie, puis facture rattachee au soin.
+- 0:28-0:35 : Retour couloir, plan vertical. Carton.
 Sortie : shot-list.csv (timecode, plan, source de la capture, statut).
 ```
 
@@ -6102,22 +6102,22 @@ Sortie : shot-list.csv (timecode, plan, source de la capture, statut).
 Genere les incrustations texte de la video VID-31.
 Le film doit rester comprehensible sans son : chaque plan porte son texte.
 Textes prevus :
-- 0:00-0:05 : Le dossier arrive en dernier.
-- 0:05-0:12 : 3 endroits. 1 patient.
-- 0:12-0:20 : Un dossier patient
-- 0:20-0:28 : Rendez-vous & facture
-- 0:28-0:35 : Film complet en bio
+- 0:00-0:05 : Combien de temps ?
+- 0:05-0:12 : Trois versions.
+- 0:12-0:20 : Un seul dossier.
+- 0:20-0:28 : La facture suit le soin.
+- 0:28-0:35 : Film complet en bio.
 Typographie Inter, 2 graisses maximum par plan, palette fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, neutre #94A3B8 ; typographie Inter, 2 graisses maximum par plan.
 ```
 
 **Sous-titres (.srt / .vtt)**
 
 ```text
-Genere les sous-titres de la video VID-31 "Sante : le dossier, le rendez-vous, la facture (9:16 TikTok)".
+Genere les sous-titres de la video VID-31 "Sante 9:16 — la facture en retard sur le soin".
 Deux fichiers : .srt et .vtt, alignes a la seconde sur les timecodes.
 Version sociale : sous-titres brules. Version web : fichiers separes.
 Texte source :
-- 0:00-0:05 : Le dossier du patient arrive toujours apres le patient.
+- 0:00-0:05 : Le soin est fait. Combien de temps avant que la facture le sache ?
 - 0:05-0:12 : L'accueil note l'heure. Le soignant note le soin. La facturation recompose tout de memoire.
 - 0:12-0:20 : Leopardo ouvre un dossier patient unique, partage entre l'accueil, le soin et la facturation.
 - 0:20-0:28 : Le rendez-vous se replanifie sans rappeler le patient trois fois. La facture suit le soin.
@@ -6127,38 +6127,38 @@ Texte source :
 **Miniature (1280x720 + 1080x1920)**
 
 ```text
-Genere la miniature de la video VID-31 "Sante : le dossier, le rendez-vous, la facture (9:16 TikTok)".
+Genere la miniature de la video VID-31 "Sante 9:16 — la facture en retard sur le soin".
 Deux formats : 1280x720 (16:9) et 1080x1920 (9:16).
-Accroche lisible en petit : "Le dossier du patient arrive toujours apres le patient."
+Accroche lisible en petit : "« Le soin est fait. Combien de temps avant que la facture le sache ? »"
 Palette fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, neutre #94A3B8 ; typographie Inter, 2 graisses maximum par plan. Aucun logo client reel, aucun chiffre non date.
 ```
 
 **Declinaisons sociales (9:16, 1:1)**
 
 ```text
-Decline la video VID-31 "Sante : le dossier, le rendez-vous, la facture (9:16 TikTok)" en formats sociaux.
+Decline la video VID-31 "Sante 9:16 — la facture en retard sur le soin" en formats sociaux.
 Depuis le master 16:9, produis 1080x1920 (9:16) et 1080x1080 (1:1).
 Recadrage qui garde le texte a l'ecran lisible et le CTA visible.
-CTA : Film complet (16:9) en bio - activer le pack HealthManager, sans frais de pack.
+CTA : Film complet (16:9) en bio — activer le pack HealthManager, sans frais de pack
 Sortie : leopardo_vid31_{lang}_9x16_v1.mp4 et _1x1_v1.mp4.
 ```
 
-### VID-32 — VTC : la course, le chauffeur le plus proche, la marge (9:16 TikTok)
+### VID-32 — VTC 9:16 — le chauffeur d'a cote
 
 - **Format :** 9:16 · **Duree :** 35 s · **Audience :** Flottes VTC et taxi, plateformes locales de mobilite - TikTok, Reels, Shorts
 - **Statut de production :** Redige
 - **Objectif :** Decliner la verticale VTC en format vertical natif : la reservation, le dispatch au plus proche et le suivi de course, sans demonstration produit longue. Renvoi vers le film 16:9 VID-12 pour la version complete.
-- **Hook :** « Le client appelle. Vous cherchez qui est le plus proche. A la main. »
+- **Hook :** « « Le client appelle. Combien de minutes avant qu'un chauffeur soit designe ? » »
 
 | Temps | Voix off | Plan | Texte a l'ecran |
 |---|---|---|---|
-| 0:00-0:05 | Le client appelle. Vous cherchez qui est le plus proche. A la main. | Plan serre : standard telephonique, carte papier annotee au feutre, deux telephones qui sonnent. | Le dispatch a la main. |
-| 0:05-0:12 | Trois appels pour une course. Et le chauffeur d'a cote attend toujours. | Cut rapide : doigt sur la carte, message vocal, chauffeur au volant qui hausse les epaules. | Une course, trois appels. |
-| 0:12-0:20 | Leopardo prend la reservation et dispatche au chauffeur le plus proche, calcule par le core geospatial. | Capture verticale : reservation, carte, attribution automatique du chauffeur. | Dispatch au plus proche |
-| 0:20-0:28 | Le tarif s'applique selon la course, et le suivi reste visible jusqu'a la fin. | Capture verticale : tarification, puis suivi de course sur la carte. | Tarif & suivi |
-| 0:28-0:35 | VTC : de l'appel a la course. Le film complet est en bio. | Retour sur la carte papier froissee, logo Leopardo, CTA en bas de cadre. | Film complet en bio |
+| 0:00-0:05 | Le client appelle. Combien de minutes avant qu'un chauffeur soit designe ? | Standard, trois telephones, une carte murale. Plan vertical. | Combien de minutes ? |
+| 0:05-0:12 | Trois appels pour une course. Et le chauffeur d'a cote attend toujours. | Trois appels, puis un chauffeur immobile a deux rues. | Il attend. |
+| 0:12-0:20 | Leopardo prend la reservation et dispatche au chauffeur le plus proche, calcule par le core geospatial. | Carte verticale, positions, designation du plus proche. | Le plus proche. |
+| 0:20-0:28 | Le tarif s'applique selon la course, et le suivi reste visible jusqu'a la fin. | Tarif affiche, suivi de course jusqu'a l'arrivee. | Tarif fixe. Suivi continu. |
+| 0:28-0:35 | VTC : de l'appel a la course. Le film complet est en bio. | Retour standard, plan vertical. Carton. | Film complet en bio. |
 
-**CTA :** Film complet (16:9) en bio - activer le pack VTC, sans frais de pack.
+**CTA :** Film complet (16:9) en bio — activer le pack VTC, sans frais de pack
 
 **Son :** Rythme urbain, 120 BPM, coupe nette sur le CTA.
 
@@ -6171,7 +6171,7 @@ A coller tel quel dans un agent de production video. Le script est deja ecrit : 
 ```text
 ROLE : tu es realisateur-monteur video IA pour Leopardo, la suite metier des entreprises de terrain. Tu produis la video VID-32 a partir du script ci-dessous, sans rien inventer.
 
-LIVRABLE : VID-32 - "VTC : la course, le chauffeur le plus proche, la marge (9:16 TikTok)"
+LIVRABLE : VID-32 - "VTC 9:16 — le chauffeur d'a cote"
 - Format 9:16, duree cible 35 s, 25 fps, master 3840x2160 ; declinaisons 1920x1080, 1080x1920 (9:16), 1080x1080 (1:1)
 - Voix off FR, debit 150-165 mots/min, ton pose, jamais publicitaire criard
 - Sous-titres .srt + .vtt (brules en version sociale, fichiers separes en version web)
@@ -6180,18 +6180,18 @@ LIVRABLE : VID-32 - "VTC : la course, le chauffeur le plus proche, la marge (9:1
 
 PUBLIC : Flottes VTC et taxi, plateformes locales de mobilite - TikTok, Reels, Shorts
 OBJECTIF : Decliner la verticale VTC en format vertical natif : la reservation, le dispatch au plus proche et le suivi de course, sans demonstration produit longue. Renvoi vers le film 16:9 VID-12 pour la version complete.
-ACCROCHE (0-3 s, doit tenir sans son) : "Le client appelle. Vous cherchez qui est le plus proche. A la main."
+ACCROCHE (0-3 s, doit tenir sans son) : "« Le client appelle. Combien de minutes avant qu'un chauffeur soit designe ? »"
 
 DECOUPAGE A PRODUIRE (respecte les timecodes a la seconde) :
 | Temps | Voix off | Plan | Texte a l'ecran |
 |---|---|---|---|
-| 0:00-0:05 | Le client appelle. Vous cherchez qui est le plus proche. A la main. | Plan serre : standard telephonique, carte papier annotee au feutre, deux telephones qui sonnent. | Le dispatch a la main. |
-| 0:05-0:12 | Trois appels pour une course. Et le chauffeur d'a cote attend toujours. | Cut rapide : doigt sur la carte, message vocal, chauffeur au volant qui hausse les epaules. | Une course, trois appels. |
-| 0:12-0:20 | Leopardo prend la reservation et dispatche au chauffeur le plus proche, calcule par le core geospatial. | Capture verticale : reservation, carte, attribution automatique du chauffeur. | Dispatch au plus proche |
-| 0:20-0:28 | Le tarif s'applique selon la course, et le suivi reste visible jusqu'a la fin. | Capture verticale : tarification, puis suivi de course sur la carte. | Tarif & suivi |
-| 0:28-0:35 | VTC : de l'appel a la course. Le film complet est en bio. | Retour sur la carte papier froissee, logo Leopardo, CTA en bas de cadre. | Film complet en bio |
+| 0:00-0:05 | Le client appelle. Combien de minutes avant qu'un chauffeur soit designe ? | Standard, trois telephones, une carte murale. Plan vertical. | Combien de minutes ? |
+| 0:05-0:12 | Trois appels pour une course. Et le chauffeur d'a cote attend toujours. | Trois appels, puis un chauffeur immobile a deux rues. | Il attend. |
+| 0:12-0:20 | Leopardo prend la reservation et dispatche au chauffeur le plus proche, calcule par le core geospatial. | Carte verticale, positions, designation du plus proche. | Le plus proche. |
+| 0:20-0:28 | Le tarif s'applique selon la course, et le suivi reste visible jusqu'a la fin. | Tarif affiche, suivi de course jusqu'a l'arrivee. | Tarif fixe. Suivi continu. |
+| 0:28-0:35 | VTC : de l'appel a la course. Le film complet est en bio. | Retour standard, plan vertical. Carton. | Film complet en bio. |
 
-CTA FINAL : Film complet (16:9) en bio - activer le pack VTC, sans frais de pack.
+CTA FINAL : Film complet (16:9) en bio — activer le pack VTC, sans frais de pack
 
 CONTRAINTES NON NEGOCIABLES :
 1. Categorie = "suite metier des entreprises de terrain". Jamais "logiciel RH", "SaaS RH", "HR software", ni "Business OS".
@@ -6223,11 +6223,11 @@ Un prompt autonome par tache de production. Collez celui dont vous avez besoin.
 **Accroche (0-3 s)**
 
 ```text
-Genere le plan d'accroche de la video VID-32 "VTC : la course, le chauffeur le plus proche, la marge (9:16 TikTok)".
+Genere le plan d'accroche de la video VID-32 "VTC 9:16 — le chauffeur d'a cote".
 Le plan doit tenir SANS SON : il se comprend image + texte seul.
-Accroche a mettre a l'ecran : "Le client appelle. Vous cherchez qui est le plus proche. A la main."
-Plan prevu : Plan serre : standard telephonique, carte papier annotee au feutre, deux telephones qui sonnent.
-Texte a l'ecran : Le dispatch a la main.
+Accroche a mettre a l'ecran : "« Le client appelle. Combien de minutes avant qu'un chauffeur soit designe ? »"
+Plan prevu : Standard, trois telephones, une carte murale. Plan vertical.
+Texte a l'ecran : Combien de minutes ?
 Format 9:16, 25 fps, palette fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, neutre #94A3B8 ; typographie Inter, 2 graisses maximum par plan.
 Contrainte : aucune promesse interdite, aucun chiffre non date.
 ```
@@ -6235,10 +6235,10 @@ Contrainte : aucune promesse interdite, aucun chiffre non date.
 **Voix off (FR)**
 
 ```text
-Genere la voix off FR de la video VID-32 "VTC : la course, le chauffeur le plus proche, la marge (9:16 TikTok)".
+Genere la voix off FR de la video VID-32 "VTC 9:16 — le chauffeur d'a cote".
 Debit 150-165 mots/min, ton pose, jamais publicitaire criard.
 Texte a lire, dans l'ordre des timecodes :
-- 0:00-0:05 : Le client appelle. Vous cherchez qui est le plus proche. A la main.
+- 0:00-0:05 : Le client appelle. Combien de minutes avant qu'un chauffeur soit designe ?
 - 0:05-0:12 : Trois appels pour une course. Et le chauffeur d'a cote attend toujours.
 - 0:12-0:20 : Leopardo prend la reservation et dispatche au chauffeur le plus proche, calcule par le core geospatial.
 - 0:20-0:28 : Le tarif s'applique selon la course, et le suivi reste visible jusqu'a la fin.
@@ -6252,11 +6252,11 @@ Sortie : piste voix off separee + .srt et .vtt alignes sur les timecodes.
 Genere la shot-list des plans produit de la video VID-32.
 Chaque plan est une captation de l'application REELLEMENT livree, sur des donnees de demonstration fictives. Aucune maquette inventee.
 Plans a couvrir :
-- 0:00-0:05 : Plan serre : standard telephonique, carte papier annotee au feutre, deux telephones qui sonnent.
-- 0:05-0:12 : Cut rapide : doigt sur la carte, message vocal, chauffeur au volant qui hausse les epaules.
-- 0:12-0:20 : Capture verticale : reservation, carte, attribution automatique du chauffeur.
-- 0:20-0:28 : Capture verticale : tarification, puis suivi de course sur la carte.
-- 0:28-0:35 : Retour sur la carte papier froissee, logo Leopardo, CTA en bas de cadre.
+- 0:00-0:05 : Standard, trois telephones, une carte murale. Plan vertical.
+- 0:05-0:12 : Trois appels, puis un chauffeur immobile a deux rues.
+- 0:12-0:20 : Carte verticale, positions, designation du plus proche.
+- 0:20-0:28 : Tarif affiche, suivi de course jusqu'a l'arrivee.
+- 0:28-0:35 : Retour standard, plan vertical. Carton.
 Sortie : shot-list.csv (timecode, plan, source de la capture, statut).
 ```
 
@@ -6266,22 +6266,22 @@ Sortie : shot-list.csv (timecode, plan, source de la capture, statut).
 Genere les incrustations texte de la video VID-32.
 Le film doit rester comprehensible sans son : chaque plan porte son texte.
 Textes prevus :
-- 0:00-0:05 : Le dispatch a la main.
-- 0:05-0:12 : Une course, trois appels.
-- 0:12-0:20 : Dispatch au plus proche
-- 0:20-0:28 : Tarif & suivi
-- 0:28-0:35 : Film complet en bio
+- 0:00-0:05 : Combien de minutes ?
+- 0:05-0:12 : Il attend.
+- 0:12-0:20 : Le plus proche.
+- 0:20-0:28 : Tarif fixe. Suivi continu.
+- 0:28-0:35 : Film complet en bio.
 Typographie Inter, 2 graisses maximum par plan, palette fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, neutre #94A3B8 ; typographie Inter, 2 graisses maximum par plan.
 ```
 
 **Sous-titres (.srt / .vtt)**
 
 ```text
-Genere les sous-titres de la video VID-32 "VTC : la course, le chauffeur le plus proche, la marge (9:16 TikTok)".
+Genere les sous-titres de la video VID-32 "VTC 9:16 — le chauffeur d'a cote".
 Deux fichiers : .srt et .vtt, alignes a la seconde sur les timecodes.
 Version sociale : sous-titres brules. Version web : fichiers separes.
 Texte source :
-- 0:00-0:05 : Le client appelle. Vous cherchez qui est le plus proche. A la main.
+- 0:00-0:05 : Le client appelle. Combien de minutes avant qu'un chauffeur soit designe ?
 - 0:05-0:12 : Trois appels pour une course. Et le chauffeur d'a cote attend toujours.
 - 0:12-0:20 : Leopardo prend la reservation et dispatche au chauffeur le plus proche, calcule par le core geospatial.
 - 0:20-0:28 : Le tarif s'applique selon la course, et le suivi reste visible jusqu'a la fin.
@@ -6291,19 +6291,19 @@ Texte source :
 **Miniature (1280x720 + 1080x1920)**
 
 ```text
-Genere la miniature de la video VID-32 "VTC : la course, le chauffeur le plus proche, la marge (9:16 TikTok)".
+Genere la miniature de la video VID-32 "VTC 9:16 — le chauffeur d'a cote".
 Deux formats : 1280x720 (16:9) et 1080x1920 (9:16).
-Accroche lisible en petit : "Le client appelle. Vous cherchez qui est le plus proche. A la main."
+Accroche lisible en petit : "« Le client appelle. Combien de minutes avant qu'un chauffeur soit designe ? »"
 Palette fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, neutre #94A3B8 ; typographie Inter, 2 graisses maximum par plan. Aucun logo client reel, aucun chiffre non date.
 ```
 
 **Declinaisons sociales (9:16, 1:1)**
 
 ```text
-Decline la video VID-32 "VTC : la course, le chauffeur le plus proche, la marge (9:16 TikTok)" en formats sociaux.
+Decline la video VID-32 "VTC 9:16 — le chauffeur d'a cote" en formats sociaux.
 Depuis le master 16:9, produis 1080x1920 (9:16) et 1080x1080 (1:1).
 Recadrage qui garde le texte a l'ecran lisible et le CTA visible.
-CTA : Film complet (16:9) en bio - activer le pack VTC, sans frais de pack.
+CTA : Film complet (16:9) en bio — activer le pack VTC, sans frais de pack
 Sortie : leopardo_vid32_{lang}_9x16_v1.mp4 et _1x1_v1.mp4.
 ```
 

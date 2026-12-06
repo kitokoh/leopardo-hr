@@ -29,6 +29,9 @@ return [
         'currency_mismatch' => 'La devise du produit ne correspond pas à celle de la commande.',
         'quantity_invalid' => 'Quantité strictement positive requise.',
         'empty_order' => 'Le panier est vide.',
+        'delivery_zone_required' => 'Choisissez une zone de livraison pour être livré.',
+        'delivery_zone_invalid' => "Cette zone de livraison n'est pas desservie par cet établissement.",
+        'delivery_minimum_not_reached' => "Le montant minimum de commande de cette zone n'est pas atteint.",
     ],
     // RESTO-902 (#7747) — avis clients publics.
     'public_reviews' => [
@@ -39,5 +42,23 @@ return [
     'public_reservation' => [
         'slot_full' => 'Ce créneau est complet. Choisissez un autre horaire.',
         'invalid_date' => 'La date demandée est invalide.',
+    ],
+    // #10217 — libellés du référentiel d'allergènes (INCO 1169/2011).
+    'allergens' => [
+        'unknown_code' => "Code d'allergène inconnu.",
+        'gluten' => 'Gluten',
+        'crustaceans' => 'Crustacés',
+        'eggs' => 'Œufs',
+        'fish' => 'Poisson',
+        'peanuts' => 'Arachides',
+        'soybeans' => 'Soja',
+        'milk' => 'Lait',
+        'nuts' => 'Fruits à coque',
+        'celery' => 'Céleri',
+        'mustard' => 'Moutarde',
+        'sesame' => 'Sésame',
+        'sulphites' => 'Sulfites',
+        'lupin' => 'Lupin',
+        'molluscs' => 'Mollusques',
     ],
 ];

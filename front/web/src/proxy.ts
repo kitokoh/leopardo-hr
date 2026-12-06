@@ -97,6 +97,10 @@ const DASHBOARD_PREFIXES = [  '/dashboard',
   // activation de l'annuaire public (données de configuration du tenant).
   '/pharmacy',
   '/fuel',
+  // BC-37 FARM OS (#10256) — exploitation agricole (cheptel, parcelles,
+  // finance du tenant) : même gate cosmétique de session que le reste de la
+  // zone dashboard ; la garde réelle reste l'API (`module.farm_os`).
+  '/farm',
   // #8447 — « Mon Logiciel » (hub des apps du tenant) : zone dashboard.
   '/mon-logiciel',
   // ATS — pipeline recruteur : dossiers de candidature (données personnelles
@@ -128,6 +132,10 @@ const DASHBOARD_PREFIXES = [  '/dashboard',
   '/demandes-publiques',
   // #9333 — piste d'audit du tenant : traçabilité nominative, zone dashboard.
   '/audit-logs',
+  // SALON-001 (#10244) — espace salon : même gate cosmétique de session que
+  // le reste de la zone dashboard (la garde réelle reste l'API : policy +
+  // scope BelongsToCompany, 403 pour un client).
+  '/salon',
 ];
 
 export function proxy(request: NextRequest) {
@@ -351,6 +359,7 @@ export const config = {
     '/health/:path*', // BC-30 (#7792) HealthManager — gate session
     '/hospitality/:path*', // BC-32 (#7943) HospitalityManager — gate session
     '/fuel/:path*', // #7663 stations-service — gate session
+    '/farm/:path*', // BC-37 FARM OS (#10256) exploitation agricole — gate session
     '/mon-logiciel/:path*', // #8447 Mon Logiciel (hub apps tenant) — gate session
     '/recruitment/:path*', // ATS — pipeline recruteur (données candidats) — gate session
     '/commerce/:path*', // BC-17 espace vendeur — gate session (source unique #3377)
@@ -366,6 +375,7 @@ export const config = {
     '/demandes-publiques/:path*', // BOS-CHAT (#8760) boîte de réception publique — gate session
     '/library-admin/:path*', // BC-40 LIBRARY (#9224) back-office bibliothèque — gate session
     '/audit-logs/:path*', // #9333 piste d'audit du tenant — gate session
+    '/salon/:path*', // SALON-001 (#10244) espace salon — gate session
     // Vitrine BUSINESS — ?lang= → en-tête x-vitrine-lang (issue #4004).
     // Depuis #9358 la vitrine commerciale vit sous `/business` : une seule
     // entrée de matcher couvre ses 36 pages (l'ancienne liste énumérait

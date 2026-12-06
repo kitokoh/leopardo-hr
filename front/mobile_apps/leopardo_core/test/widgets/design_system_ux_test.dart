@@ -25,7 +25,9 @@ void main() {
 
   /// Le premier [Semantics] rencontré sous [finder] est celui que le widget
   /// pose lui-même (les `InkWell` internes en ajoutent d'autres plus bas).
-  SemanticsProperties propsOf(WidgetTester tester, Finder finder) {
+  // Le type de retour est inféré : `SemanticsProperties` n'est pas exporté par
+  // `material_ui`, et le nommer explicitement casserait l'analyse.
+  dynamic propsOf(WidgetTester tester, Finder finder) {
     final semantics = tester.widget<Semantics>(
       find.descendant(of: finder, matching: find.byType(Semantics)).first,
     );
