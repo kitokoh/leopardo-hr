@@ -11,7 +11,9 @@
       "beats.vo",
       "beats.text"
     ],
-    "updated_at": "2026-11-28"
+    "updated_at": "2026-12-05",
+    "source_version": "contenu ADR-GTM-002 (scripts-video.json v9)",
+    "note": "Traductions alignees sur la v10 (ADR-GTM-002) : CTA entreprise = pilote 12 semaines, plus aucun essai 14 jours hors segment self-serve. Les champs shot/music/notes restent en FR."
   },
   "categories": {
     "presentation-solution": {
@@ -69,1064 +71,1026 @@
   },
   "scripts": {
     "VID-01": {
-      "title": "Leopardo — one payroll for all your entities (flagship film)",
-      "objective": "Make people understand in 90 seconds that a group does not have an HR software problem but a fragmented payroll and unproven hours problem. The trio multi-entity payroll / time tracking / control fills the first 72 seconds; the business suite appears only at beat 6, as a catalogue. Master film from which the 30-second and 15-second cuts derive.",
-      "hook": "Six companies. Three countries. And consolidated payroll still runs on a spreadsheet.",
-      "cta": "Ask for a demo on your own data — kitokoh.github.io/leopardo-hr",
+      "title": "The flagship film — the question of the twelfth",
+      "objective": "Make a CFO say, in 90 seconds, that their problem is not payroll software but consolidation and proof of hours. The film must also cleanly disqualify accounts that require SOC 2: that is a shorter cycle, not a lost deal.",
+      "hook": "Six companies. Three countries. And one question nobody settles before the twelfth of the month: how much did the group actually pay?",
+      "cta": "Request the 12-week pilot — leopardo-rh.com/pilote (form: entity, site, headcount, IT lead to involve)",
       "beats": [
         {
-          "vo": "Your group has six companies and three countries. Each entity has its own payroll, its own software, its own spreadsheet. Nobody has the consolidated total before the end of the month.",
-          "text": "Six payrolls. No total."
+          "vo": "Six companies. Three countries. And one question nobody settles before the twelfth of the month: how much did the group actually pay?",
+          "text": "How much did the group pay?"
         },
         {
-          "vo": "Leopardo brings the payroll of all your entities into a single engine: one payroll per company, one group total.",
-          "text": "One payroll. All your entities."
+          "vo": "Three payrolls that do not talk to each other. Hours logged on paper, then retyped. And a consolidation that lands after the month is already closed.",
+          "text": "Three payrolls. No total."
         },
         {
-          "vo": "On every site, hours come from mobile, GPS or the biometric terminal. When the network drops, the terminal keeps running and resyncs as soon as the link returns.",
+          "vo": "Leopardo holds each entity's payroll in a single engine. One payroll per company, its rules, its agreements. And a group total, the day you ask for it.",
+          "text": "One payroll per entity. One group total."
+        },
+        {
+          "vo": "On every site, the hour is proven: mobile, biometric terminal, or fallback by employee number. If the network drops, the terminal keeps running and resyncs when the link returns.",
           "text": "Every hour is proven."
         },
         {
-          "vo": "Each country's payroll applies: IRG, CNAS, local agreements. The run is calculated, validated, locked. The payslip comes out as a PDF.",
-          "text": "Calculated, validated, locked."
+          "vo": "Each entity has its roles, its isolated data, its access. Every action leaves a trace, and the audit log exports for your IT team.",
+          "text": "Isolated. Traced. Exportable."
         },
         {
-          "vo": "Roles per entity, data segregation, audit exports, hosting at your premises. What your CIO asks for, documented.",
-          "text": "Controlled, auditable, hosted by you."
+          "vo": "What we do not promise: neither SOC 2 nor ISO 27001 today. Our payroll rule sets are in pilot status, and we say so before the technical review, not after.",
+          "text": "What we do not promise."
         },
         {
-          "vo": "And because a group does not stop at payroll: accounting, CRM, and thirty-nine modules you can activate when you need them.",
-          "text": "One core. 39 activatable modules."
-        },
-        {
-          "vo": "Twelve weeks, one entity, three written criteria. Ask for a demo on your own data.",
-          "text": "12-week pilot"
+          "vo": "Twelve weeks, one entity, one site. Three success criteria written before we start. The demo runs on your data, not ours.",
+          "text": "12-week pilot. One entity."
         }
-      ],
-      "audience": "CFOs and CIOs of multi-entity groups, 500 to 5,000 employees, Algeria, Morocco, Tunisia"
+      ]
     },
     "VID-02": {
-      "title": "Leopardo in 30 seconds (advertising cut)",
-      "objective": "Advertising version of the flagship film: one message (one payroll for all entities), one CTA. No new footage, only editing from VID-01.",
-      "hook": "Six companies. Three countries. And consolidated payroll on a spreadsheet.",
-      "cta": "Single button: Ask for a demo.",
+      "title": "The 30-second cut — LinkedIn and pre-roll",
+      "objective": "One message, one CTA, cut from VID-01. The cut must work without sound: the on-screen text has to be enough.",
+      "hook": "Six companies, three countries. Nobody has the total payroll before the twelfth.",
+      "cta": "Single button: Request the pilot — leopardo-rh.com/pilote",
       "beats": [
         {
-          "vo": "Six companies. Three countries. Consolidated payroll on a spreadsheet.",
-          "text": "That can stop."
+          "vo": "Six companies, three countries. Nobody has the total payroll before the twelfth.",
+          "text": "The total? Nobody has it."
         },
         {
-          "vo": "Leopardo brings the payroll of all your entities and the time tracking of every site into a single engine.",
+          "vo": "Leopardo brings the payroll of all your entities and the hours of every site into a single engine.",
           "text": "One payroll. All your entities."
         },
         {
-          "vo": "Control, audit, managed hosting. And thirty-nine activatable modules.",
-          "text": "Controlled and auditable."
+          "vo": "Roles per entity, exportable audit log, hosted by you or by us.",
+          "text": "Isolated. Traced."
         },
         {
-          "vo": "Twelve weeks, one entity, three criteria.",
+          "vo": "Twelve weeks, one entity, three written criteria. The demo runs on your data.",
           "text": "12-week pilot"
         }
-      ],
-      "audience": "Targeted outreach to group CFOs and CIOs, LinkedIn, pre-roll"
+      ]
     },
     "VID-03": {
-      "title": "15-second bumper (non-skippable pre-roll)",
-      "objective": "One word remembered: the name. Constrained format, no product explanation.",
-      "hook": "How many systems to pay six companies?",
-      "cta": "No button: the bumper installs the name, conversion happens on the 30-second film.",
+      "title": "The 15-second bumper — install the name",
+      "objective": "One word retained: the name. No product explanation, no CTA. The bumper does not convert; it makes the 30-second film recognisable.",
+      "hook": "How many systems does it take to pay six companies?",
+      "cta": "No button. The bumper installs the name; conversion happens on the 30-second film.",
       "beats": [
         {
-          "vo": "How many systems to pay six companies?",
+          "vo": "How many systems does it take to pay six companies?",
           "text": "How many systems?"
         },
         {
-          "vo": "One.",
+          "vo": "One. And a group total.",
           "text": "One."
         },
         {
-          "vo": "Leopardo. One payroll for all your entities.",
+          "vo": "Leopardo. The payroll of all your entities, in one engine.",
           "text": "Leopardo"
         }
-      ],
-      "audience": "Non-skippable pre-roll, video display"
+      ]
     },
     "VID-04": {
-      "title": "How Leopardo replaces Excel, WhatsApp and paper (3-minute explainer)",
-      "objective": "Answer objections before the sales call: migration, security, multi-country, price. Screen-capture format with commentary.",
-      "hook": "We are not asking you to change how you work. We are asking you to stop documenting it three times.",
-      "cta": "Download the comparison grid, then book 20 minutes of demo.",
+      "title": "The 3-minute explainer — answer the four objections before the call",
+      "objective": "The film that replaces the second meeting. It must handle four objections in the order they arrive: re-entry, migration, security, scope. Screen-capture format with commentary, no actor voice.",
+      "hook": "You do not need yet another piece of software. You need to stop entering the same information three times.",
+      "cta": "Download the security dossier (sections 1 to 3 written, gaps dated) — leopardo-rh.com/securite",
       "beats": [
         {
-          "vo": "We are not asking you to change how you work. We are asking you to stop documenting it three times.",
-          "text": "The problem is not the tool. It is triple entry."
+          "vo": "You do not need yet another piece of software. You need to stop entering the same information three times: once on site, once in payroll, once in accounting.",
+          "text": "Three times the same information."
         },
         {
-          "vo": "First step: the reference data. One employee, one record, one contract, documents. Entered once, used everywhere.",
-          "text": "Enter once."
+          "vo": "First, the master record. One employee, one contract, one file, its documents. Entered once, and only once. Time tracking, absences, payroll and accounting read the same source. When a contract changes, when an employee leaves, when an entity is added, everything else follows — no export, no retyping, no linking spreadsheet. That is what stops a wrong master record from silently producing a wrong payroll.",
+          "text": "One source. Four readers."
         },
         {
-          "vo": "Second step: the field. Attendance comes up from mobile or the kiosk. If the network drops, the terminal keeps working and resyncs when the link returns.",
-          "text": "The field does not stop when the network stops."
+          "vo": "Second, the field. The hour comes back from mobile, from the biometric terminal, or from the fallback by employee number. During a network outage, the terminal keeps clocking and resyncs when the link returns. Every clock-in keeps its original timestamp, not the sync timestamp — that is the difference between a proven hour and a declared hour. And that difference holds up before a labour inspector, or before a judge.",
+          "text": "The original time, not the return time."
         },
         {
-          "vo": "Third step: payroll. The country's rules apply, attendance and leave variables flow in, the payslip is generated and archived.",
-          "text": "21 countries of payroll rules in pilot."
+          "vo": "Third, payroll. The country's rules apply, time-tracking and leave variables flow in, the run calculates, is validated, is locked. The payslip comes out as a PDF and stays archived. And when a local rule has not yet been validated by a local counsel, the product says so — the rule set is in pilot status, and the screen shows it.",
+          "text": "Calculated. Validated. Locked."
         },
         {
-          "vo": "Fourth step: openness. 994 documented API endpoints, webhooks, and business packs you activate according to your sector.",
-          "text": "994 endpoints - activatable packs"
+          "vo": "Fourth, openness. A documented API, webhooks, and business packs you can activate for your sector. Your existing tools are not replaced by force: they are connected, or they stay. That is what lets you enter through payroll without touching the rest, then extend once the pilot has held.",
+          "text": "Connected, not replaced."
         },
         {
-          "vo": "Multi-tenant isolation, RBAC, audit log. Your data stays yours, in the cloud or self-hosted.",
-          "text": "Cloud or self-hosted."
+          "vo": "Isolation per tenant, roles per entity, audit log. Your data stays yours, in the cloud or self-hosted. The technical review happens with your IT team, security dossier in hand — including on what is not yet delivered.",
+          "text": "The technical review, with the dossier."
         }
-      ],
-      "audience": "Evaluating executives, product page, async demo"
+      ]
     },
     "VID-05": {
-      "title": "Restaurant: from the dining room to the evening margin",
-      "objective": "Show the RestaurantManager pack: POS and till, orders, reservations, stock and COGS, delivery, loyalty.",
-      "hook": "At 11 pm you do not know how much you earned. The Restaurant pack does.",
-      "cta": "Activate the Restaurant pack from the product site, with no pack fee.",
+      "title": "Restaurant — the margin of the service, not the revenue",
+      "objective": "A vertical film must keep a verifiable business promise, not list a pack. Here: margin per service, calculated on dining-room data.",
+      "hook": "At eleven at night, you know your revenue. Not your margin.",
+      "cta": "Request the pilot on one establishment — leopardo-rh.com/pilote",
       "beats": [
         {
-          "vo": "At eleven at night, you do not really know how much you earned tonight.",
-          "text": "Service is over. The maths begins."
+          "vo": "At eleven at night, you know your revenue. Not your margin.",
+          "text": "Revenue, yes. Margin, no."
         },
         {
-          "vo": "The Restaurant pack takes the order in the dining room, sends it to the kitchen, and takes payment on the same till.",
-          "text": "POS & till"
+          "vo": "The Restaurant pack takes the order in the dining room, sends it to the kitchen and takes payment on the same till. One gesture, three consequences.",
+          "text": "One gesture. Three consequences."
         },
         {
-          "vo": "Stock is decremented with every dish. Food cost is calculated on its own, dish by dish.",
-          "text": "Stock & COGS in real time"
+          "vo": "Stock is decremented with every dish, and food cost is calculated dish by dish. You finally see which dish earns you money, and which one costs you.",
+          "text": "Which dish earns. Which costs."
         },
         {
-          "vo": "Reservations, delivery and the loyalty programme sit in the same back office as your payroll and your teams.",
-          "text": "One single back office"
+          "vo": "Reservations, delivery and loyalty sit in the same back office as your payroll and your teams. The evening service and the monthly payroll finally speak the same language.",
+          "text": "The floor and the payroll. One back office."
         },
         {
-          "vo": "The Restaurant pack is included. You pay for the platform, not for the sector.",
-          "text": "Pack included"
+          "vo": "The Restaurant pack is free: you pay for the platform, not the sector. And it activates on one establishment before extending to the others.",
+          "text": "One establishment first."
         }
-      ],
-      "audience": "Restaurant owners, multi-site managers"
+      ]
     },
     "VID-06": {
-      "title": "Travel agency: sell, book, board",
-      "objective": "Show the Travel agency pack: public storefront, routes, bookings, tracking, check-in, cancellation.",
-      "hook": "Your customers book on WhatsApp. Your files live in a notebook. Your partners send you PDFs.",
-      "cta": "Activate the Travel agency pack and publish the storefront in one day.",
+      "title": "Travel agency — the file you can reopen",
+      "objective": "Show the Travel Agency pack: public storefront, trips, bookings, follow-up, check-in, cancellation.",
+      "hook": "How many files from last season can you reopen in ten seconds, without calling the agent who sold them?",
+      "cta": "Request the pilot on one agency — leopardo-rh.com/pilote",
       "beats": [
         {
-          "vo": "Your customers book on WhatsApp. Your files live in a notebook. Your partners send you PDFs.",
-          "text": "Three channels. Zero shared file."
+          "vo": "How many files from last season can you reopen in ten seconds, without calling the agent who sold them?",
+          "text": "Ten seconds. Without calling anyone."
         },
         {
-          "vo": "The Travel agency pack publishes your online storefront: routes, prices, availability.",
-          "text": "Public storefront"
+          "vo": "In most agencies the file lives in three places: a WhatsApp conversation, a booking notebook, and a PDF sent by the partner. None of the three is authoritative.",
+          "text": "Three places. No reference."
         },
         {
-          "vo": "A booking creates a single file: customer, passengers, payment, travel documents.",
-          "text": "One file per trip"
+          "vo": "The Travel Agency pack publishes your storefront: trips, prices, availability. A booking creates a single file — customer, passengers, payment, documents — and that file remains the reference.",
+          "text": "One file. One reference."
         },
         {
-          "vo": "Tracking and check-in happen from the same screen, and a cancellation leaves an auditable trace.",
-          "text": "Tracking & check-in"
+          "vo": "Follow-up and check-in happen on that same file. A cancellation leaves a dated trace, not a hole in the till.",
+          "text": "The cancellation leaves a trace."
         },
         {
-          "vo": "And your teams, your payroll and your accounting are already in Leopardo.",
-          "text": "Pack included"
+          "vo": "Your teams, their payroll and your accounting are already in Leopardo. The pack activates on one agency before extending to the others.",
+          "text": "One agency first."
         }
-      ],
-      "audience": "Travel agencies, tour operators"
+      ]
     },
     "VID-07": {
-      "title": "Pharmacy: the batch, the prescription, the traceability",
-      "objective": "Show the PharmaManager pack: product reference data, stock by batch, purchases, counter sales, prescription register.",
-      "hook": "In a pharmacy, a batch error is not a stock error. It is a public health problem.",
-      "cta": "Activate the PharmaManager pack from the product site.",
+      "title": "Pharmacy — the batch you can follow to the end",
+      "objective": "Show the PharmaManager pack: product master data, stock by batch, purchases, counter sales, prescription register.",
+      "hook": "A batch was recalled this morning: how long does it take you to know who it went to?",
+      "cta": "Request the pilot on one pharmacy — leopardo-rh.com/pilote",
       "beats": [
         {
-          "vo": "In a pharmacy, a batch error is not a stock error. It is a public health problem.",
-          "text": "The batch is not a detail."
+          "vo": "A batch was recalled this morning: how long does it take you to know who it went to?",
+          "text": "Who got that batch?"
         },
         {
-          "vo": "The PharmaManager pack holds the product reference data and the stock batch by batch, with expiry tracked.",
-          "text": "Stock by batch"
+          "vo": "Three notebooks, two spreadsheets, one till. The batch is somewhere in that set, and nobody can prove it before the inspection. In a pharmacy, a batch error is not a stock error.",
+          "text": "It is not a stock error."
         },
         {
-          "vo": "Purchases and counter sales are entered at the counter, with no double entry.",
-          "text": "Purchases & sales"
+          "vo": "The PharmaManager pack holds the product master data and stock batch by batch, with expiry tracked at the counter. An outgoing movement decrements the right batch, not stock in general.",
+          "text": "The right batch, not the stock."
         },
         {
-          "vo": "The prescription register is kept and searchable, with a trace of who dispensed what.",
-          "text": "Prescription register"
+          "vo": "The prescription register keeps who dispensed what, and when. Purchase and sale are entered at the counter, with no double entry, and the trace stays available.",
+          "text": "Who dispensed what, and when."
         },
         {
-          "vo": "The pack is included, and it shares the payroll and the teams of your pharmacy.",
-          "text": "Pack included"
+          "vo": "The PharmaManager pack is free: you pay for the platform, not the sector. It shares the payroll and teams of your pharmacy, and activates on one point of sale first.",
+          "text": "One pharmacy first."
         }
-      ],
-      "audience": "Pharmacies, pharmacy buying groups"
+      ]
     },
     "VID-08": {
-      "title": "Hospitality: properties, inventory, leases and rents",
+      "title": "Hospitality — the room sold twice",
       "objective": "Show the HospitalityManager pack: properties, inventory, reservations, leases and rents.",
-      "hook": "A hotel, residences, long-term rentals: three businesses, one single inventory.",
-      "cta": "Activate the HospitalityManager pack.",
+      "hook": "A room counted twice: how many nights did that cost you this season?",
+      "cta": "Request the pilot on one property — leopardo-rh.com/pilote",
       "beats": [
         {
-          "vo": "A hotel, residences, long-term rentals. Three businesses, one single inventory.",
-          "text": "Three businesses. One inventory."
+          "vo": "A room counted twice: how many nights did that cost you this season?",
+          "text": "How many nights lost?"
         },
         {
-          "vo": "The Hospitality pack manages your properties and their inventory: rooms, equipment, conditions.",
-          "text": "Properties & inventory"
+          "vo": "Reservations in a notebook, inventory in a spreadsheet, leases in a drawer. Three sources, and none knows what the other sold. An empty room costs nothing; a room sold twice costs the season.",
+          "text": "Three sources. None knows."
         },
         {
-          "vo": "Reservations sit on the real inventory, not on a parallel spreadsheet.",
-          "text": "Reservations"
+          "vo": "The Hospitality pack places reservations on real inventory: rooms, equipment, conditions. What is sold is removed, what is free stays visible.",
+          "text": "Sold, removed. Free, visible."
         },
         {
-          "vo": "For long-term rental, leases and rents are tracked in the same tool.",
-          "text": "Leases & rents"
+          "vo": "For long-term rental, leases and rents are tracked in the same tool, with due dates, unpaid amounts and equipment maintenance.",
+          "text": "Leases, rents, maintenance."
         },
         {
-          "vo": "And housekeeping, maintenance and teams feed into the same system.",
-          "text": "Pack included"
+          "vo": "The HospitalityManager pack is free: you pay for the platform, not the sector. It activates on one property, then extends to the group.",
+          "text": "One property first."
         }
-      ],
-      "audience": "Hoteliers, residence and rental managers"
+      ]
     },
     "VID-09": {
-      "title": "Healthcare: patients, appointments, admissions, care billing",
+      "title": "Healthcare — the invoice that knows what the care did",
       "objective": "Show the HealthManager pack: patients, appointments, admissions, care billing.",
-      "hook": "The patient record is often the one place where information arrives last.",
-      "cta": "Activate the HealthManager pack.",
+      "hook": "The care is done. How long before the invoice knows it, and the file is complete?",
+      "cta": "Request the pilot on one department — leopardo-rh.com/pilote",
       "beats": [
         {
-          "vo": "The patient record is often the one place where information arrives last.",
-          "text": "Information arrives last."
+          "vo": "The care is done. How long before the invoice knows it, and the file is complete?",
+          "text": "The care is done. And the invoice?"
         },
         {
-          "vo": "The HealthManager pack opens a single patient record, shared between reception, care and billing.",
-          "text": "One patient record"
+          "vo": "Reception notes the time. The caregiver notes the care. Billing reconstructs everything from memory, the next day. Three people, three versions of the same patient. And the file always arrives after the patient.",
+          "text": "Three versions of the same patient."
         },
         {
-          "vo": "Appointments are booked and rescheduled without calling the patient three times.",
-          "text": "Appointments"
+          "vo": "The HealthManager pack opens a single patient file, shared between reception, care and billing. One version, updated at the same moment.",
+          "text": "One single version."
         },
         {
-          "vo": "Admission and care billing follow the same flow, with no re-entry.",
-          "text": "Admission & billing"
+          "vo": "The appointment is rescheduled without calling the patient three times. Admission and care billing follow the same flow, with no re-entry.",
+          "text": "Care and invoice, one flow."
         },
         {
-          "vo": "Your care teams, their schedules and their payroll stay in Leopardo.",
-          "text": "Pack included"
+          "vo": "Your care teams, their schedules and their payroll stay in Leopardo. The pack is free, and it activates on one department before the whole facility.",
+          "text": "One department first."
         }
-      ],
-      "audience": "Private clinics, hospitals, care centres"
+      ]
     },
     "VID-10": {
-      "title": "School: institutions, classes, grades",
-      "objective": "Show the EduManager pack: institutions, classes, grades, and the link with the teams.",
-      "hook": "Grades arrive on a spreadsheet. Absences in a notebook. Parents call reception.",
-      "cta": "Activate the EduManager pack.",
+      "title": "School — the grade entered only once",
+      "objective": "Show the EduManager pack: schools, classes, grades, and the link with teams.",
+      "hook": "The grade is entered once. How many people retype it before the report card?",
+      "cta": "Request the pilot on one school — leopardo-rh.com/pilote",
       "beats": [
         {
-          "vo": "Grades arrive on a spreadsheet. Absences in a notebook. Parents call reception.",
-          "text": "Three sources."
+          "vo": "The grade is entered once. How many people retype it before the report card?",
+          "text": "How many times the same grade?"
         },
         {
-          "vo": "The EduManager pack structures your institutions and your classes in a single reference base.",
-          "text": "Institutions & classes"
+          "vo": "Grades in a spreadsheet, absences in a notebook, and parents calling reception. Three people retype the same information, and nobody knows which one is right.",
+          "text": "Nobody knows which is right."
         },
         {
-          "vo": "Grades are entered per class, and consolidated with no retyping.",
-          "text": "Grades"
+          "vo": "The EduManager pack holds schools and classes in a single master record. Grades are entered by class and consolidated with no retyping.",
+          "text": "No retyping."
         },
         {
-          "vo": "Teachers and administrative staff are in the same HR system as everyone else.",
-          "text": "Pack included"
+          "vo": "Teachers and administrative staff are in the same system as everything else: contracts, absences, payroll. The pack is free, and it activates on one school first.",
+          "text": "One school first."
         }
-      ],
-      "audience": "Private schools, school groups"
+      ]
     },
     "VID-11": {
-      "title": "Fuel station: the litre, the pump, the margin",
+      "title": "Fuel station — the takings attached to the right day",
       "objective": "Show the FuelStation pack: pump tracking, volumes and entries, with shift teams.",
-      "hook": "A station never closes. Your management does.",
-      "cta": "Activate the FuelStation pack.",
+      "hook": "The night reading is done. Which day did you attach it to, and who can prove it?",
+      "cta": "Request the pilot on one station — leopardo-rh.com/pilote",
       "beats": [
         {
-          "vo": "A station never closes. Your management does.",
-          "text": "24 hours a day."
-        },
-        {
-          "vo": "The FuelStation pack tracks pumps and volumes, and attaches entries to the right day.",
-          "text": "Pumps & volumes"
-        },
-        {
-          "vo": "Shift teams clock in on the kiosk, even when the network drops.",
-          "text": "Shift teams"
-        },
-        {
-          "vo": "And your night teams' payroll is calculated from the same data.",
-          "text": "Pack included"
-        }
-      ],
-      "audience": "Fuel station networks, independent operators"
-    },
-    "VID-12": {
-      "title": "Ride-hailing: book, dispatch to the nearest, track",
-      "objective": "Show the VTC pack: ride booking, dispatch to the nearest driver via the geospatial core, pricing and tracking.",
-      "hook": "The customer calls. You look for who is closest. By hand.",
-      "cta": "Activate the VTC pack.",
-      "beats": [
-        {
-          "vo": "The customer calls. You look for who is closest. By hand.",
-          "text": "Dispatch by hand."
-        },
-        {
-          "vo": "The VTC pack takes the booking and dispatches to the nearest driver, computed by the geospatial core.",
-          "text": "Dispatch to the nearest"
-        },
-        {
-          "vo": "Pricing applies per ride, and tracking is visible until the end.",
-          "text": "Pricing & tracking"
-        },
-        {
-          "vo": "Your drivers, their schedules and their payroll are in the same tool.",
-          "text": "Pack included"
-        }
-      ],
-      "audience": "Ride-hailing and taxi fleets, local platforms"
-    },
-    "VID-13": {
-      "title": "Employee: my day in Leopardo",
-      "objective": "Show employee self-service: clock in, request leave, view a payslip. No training needed.",
-      "hook": "Three things you already do. In thirty seconds, without calling HR.",
-      "cta": "No commercial CTA: onboarding film, to be embedded in the arrival journey.",
-      "beats": [
-        {
-          "vo": "Three things you already do. In thirty seconds, without calling HR.",
-          "text": "Without calling HR."
-        },
-        {
-          "vo": "You clock in from your phone, or on the kiosk at the entrance.",
-          "text": "Clock in"
-        },
-        {
-          "vo": "You request leave, and you see where the approval stands.",
-          "text": "Request leave"
-        },
-        {
-          "vo": "You view your payslip, archived and downloadable.",
-          "text": "View my payslip"
-        }
-      ],
-      "audience": "Employees, candidates, internal onboarding"
-    },
-    "VID-14": {
-      "title": "Manager: run the operation without waiting for Friday's report",
-      "objective": "Show the manager dashboard: teams, presence, approvals, CRM.",
-      "hook": "Friday's report describes a week that is already over.",
-      "cta": "Book a 20-minute manager demo.",
-      "beats": [
-        {
-          "vo": "Friday's report describes a week that is already over.",
-          "text": "Too late."
-        },
-        {
-          "vo": "The dashboard shows your teams' presence, today, right now.",
-          "text": "Today, right now"
-        },
-        {
-          "vo": "Leave requests and approvals arrive in a single queue.",
-          "text": "One single queue"
-        },
-        {
-          "vo": "And customer tracking is on the same screen as your teams.",
-          "text": "Teams & customers"
-        }
-      ],
-      "audience": "Operations managers, operations directors"
-    },
-    "VID-15": {
-      "title": "HR: the reference data that feeds everything else",
-      "objective": "Show the HR role: employee reference data, contracts, absences, roles, recruitment.",
-      "hook": "If the employee reference data is wrong, payroll is wrong. Everything else follows.",
-      "cta": "Book a 20-minute HR demo.",
-      "beats": [
-        {
-          "vo": "If the employee reference data is wrong, payroll is wrong. Everything else follows.",
-          "text": "Everything starts from the reference data."
-        },
-        {
-          "vo": "One record per employee: contract, documents, department, history.",
-          "text": "One record per employee"
-        },
-        {
-          "vo": "Absences and balances update without manual recalculation.",
-          "text": "Absences & balances"
-        },
-        {
-          "vo": "Roles and rights are assigned by profile, not by person.",
-          "text": "Roles & rights"
-        }
-      ],
-      "audience": "HR managers, HR directors of multi-site SMEs"
-    },
-    "VID-16": {
-      "title": "Accountant: from the payroll variable to the payslip",
-      "objective": "Show the accountant journey: salary structures, simulation, payslips, country compliance.",
-      "hook": "The payroll month should not start with a spreadsheet export.",
-      "cta": "Book a 20-minute payroll demo.",
-      "beats": [
-        {
-          "vo": "The payroll month should not start with a spreadsheet export.",
-          "text": "No export."
-        },
-        {
-          "vo": "Salary structures are defined once, per country and per category.",
-          "text": "Salary structures"
-        },
-        {
-          "vo": "The simulation shows the result before the month is locked.",
-          "text": "Simulate before locking"
-        },
-        {
-          "vo": "Payslips are generated, archived and stay auditable.",
-          "text": "Payslips & audit"
-        }
-      ],
-      "audience": "Accountants, firms, payroll managers"
-    },
-    "VID-17": {
-      "title": "Multi-country payroll: 21 countries of rules in pilot",
-      "objective": "Explain multi-country payroll: rules per country, structures, simulation, payslips, audit.",
-      "hook": "One group, five countries, five ways of calculating a payslip.",
-      "cta": "Ask for the list of covered countries and their status.",
-      "beats": [
-        {
-          "vo": "One group, five countries, five ways of calculating a payslip.",
-          "text": "Five countries. Five rule sets."
-        },
-        {
-          "vo": "Each country carries its payroll rules, its structures and its categories.",
-          "text": "Rules per country"
-        },
-        {
-          "vo": "Attendance and leave variables flow automatically into the calculation.",
-          "text": "Automatic variables"
-        },
-        {
-          "vo": "The simulation validates the month before issue, and every payslip stays auditable.",
-          "text": "Simulate, then issue"
-        },
-        {
-          "vo": "Twenty-one countries of payroll rules in pilot today.",
-          "text": "21 countries (pilot)"
-        }
-      ],
-      "audience": "Multi-country groups, HR directors, CFOs"
-    },
-    "VID-18": {
-      "title": "Attendance, kiosk and offline mode",
-      "objective": "Show the three attendance paths (mobile, biometric kiosk, fallback mode) and Edge resynchronisation.",
-      "hook": "The network drops. The teams still clock in.",
-      "cta": "Book a field demo with a simulated network outage.",
-      "beats": [
-        {
-          "vo": "The network drops. The teams still clock in.",
-          "text": "The network drops."
-        },
-        {
-          "vo": "Three paths: the employee's mobile, the ZKTeco biometric kiosk, and the fallback mode by staff number.",
-          "text": "Mobile - Kiosk - Staff number"
-        },
-        {
-          "vo": "Offline, punches queue locally, then sync when the link returns.",
-          "text": "Local queue, then sync"
-        },
-        {
-          "vo": "Every punch keeps its original timestamp, not the synchronisation one.",
-          "text": "Original timestamp kept"
-        },
-        {
-          "vo": "And that data feeds payroll directly.",
-          "text": "From punch to payroll"
-        }
-      ],
-      "audience": "Operations directors, site managers"
-    },
-    "VID-19": {
-      "title": "Accounting: journals, general ledger, trial balance, FEC",
-      "objective": "Show the accounting module: journals, general ledger, trial balance, FEC, reconciliation.",
-      "hook": "Accounting does not need a new tool. It needs the same data as payroll.",
-      "cta": "Book a 20-minute accounting demo.",
-      "beats": [
-        {
-          "vo": "Accounting does not need a new tool. It needs the same data as payroll.",
-          "text": "The same data."
-        },
-        {
-          "vo": "Journals, general ledger and trial balance are in the same tenant as your payroll entries.",
-          "text": "Journals - Ledger - Trial balance"
-        },
-        {
-          "vo": "The FEC exports in the format your accountant expects.",
-          "text": "FEC export"
-        },
-        {
-          "vo": "Reconciliation happens in the tool, with a trace of who matched what.",
-          "text": "Reconciliation & trace"
-        }
-      ],
-      "audience": "CFOs, chartered accountants, partner firms"
-    },
-    "VID-20": {
-      "title": "AI assistant and public storefront: be found, then answer",
-      "objective": "Show the one-click public storefront and the AI assistant (with GDPR minimisation and audit).",
-      "hook": "A customer looks for you. They find an empty page. They call a competitor.",
-      "cta": "Create a demo storefront, then book a demo.",
-      "beats": [
-        {
-          "vo": "A customer looks for you. They find an empty page. They call a competitor.",
-          "text": "Be found."
-        },
-        {
-          "vo": "The public storefront is created in one click: sections, theme, publication.",
-          "text": "Storefront in one click"
-        },
-        {
-          "vo": "The AI assistant answers common questions, with data minimisation and an audit log.",
-          "text": "AI with audit"
-        },
-        {
-          "vo": "Sending to a cloud provider remains an explicit decision, and can be switched off.",
-          "text": "Can be switched off"
-        },
-        {
-          "vo": "Be found, answer, and keep control of your data.",
-          "text": "Control of your data"
-        }
-      ],
-      "audience": "Executives, marketing managers"
-    },
-    "VID-21": {
-      "title": "3 signs your company has outgrown Excel (9:16 hook)",
-      "objective": "Discovery hook: three recognisable signals, one CTA. No product demonstration.",
-      "hook": "Three signs your company has outgrown Excel without knowing it.",
-      "cta": "Link in bio: 14-day trial, no card.",
-      "beats": [
-        {
-          "vo": "Three signs your company has outgrown Excel without knowing it.",
-          "text": "3 signs"
-        },
-        {
-          "vo": "One: your payroll depends on a single person.",
-          "text": "1. A single person"
-        },
-        {
-          "vo": "Two: your timesheets arrive as photos on WhatsApp.",
-          "text": "2. Photos"
-        },
-        {
-          "vo": "Three: you do not know what an hour of work really costs. Leopardo does.",
-          "text": "3. The real cost"
-        }
-      ],
-      "audience": "TikTok, Reels, Shorts, LinkedIn video"
-    },
-    "VID-22": {
-      "title": "Customer testimonial: before / after (9:16)",
-      "objective": "Reusable testimonial structure: before, trigger, after, advice. To be shot with a real customer.",
-      "hook": "Before, I spent Friday stitching spreadsheets back together.",
-      "cta": "See the full case study on the product site.",
-      "beats": [
-        {
-          "vo": "Before, I spent Friday stitching spreadsheets back together.",
-          "text": "Before"
-        },
-        {
-          "vo": "We started with attendance and payroll, because that is where mistakes cost the most.",
-          "text": "The trigger"
-        },
-        {
-          "vo": "Today, Friday is for something else.",
-          "text": "After"
-        },
-        {
-          "vo": "My advice: start with one module, not with everything.",
-          "text": "One module at a time"
-        }
-      ],
-      "audience": "Social, testimonials page, sales pitch"
-    },
-    "VID-23": {
-      "title": "Set-up in under 30 minutes (9:16)",
-      "objective": "Reduce the fear of migration: show the four real set-up steps.",
-      "hook": "You think migrating takes three months. Here are the four real steps.",
-      "cta": "Start the 14-day trial.",
-      "beats": [
-        {
-          "vo": "You think migrating takes three months. Here are the four real steps.",
-          "text": "4 steps"
-        },
-        {
-          "vo": "One: create the company and invite the managers.",
-          "text": "1. Create"
-        },
-        {
-          "vo": "Two: import the employees and the contracts.",
-          "text": "2. Import"
-        },
-        {
-          "vo": "Three: activate the business pack. Four: clock in. That is it.",
-          "text": "3. Activate - 4. Clock in"
-        },
-        {
-          "vo": "Under thirty minutes, with no credit card.",
-          "text": "30 minutes"
-        }
-      ],
-      "audience": "Trial prospects, onboarding"
-    },
-    "VID-24": {
-      "title": "Farm OS: the plot, the herd, the harvest, the margin",
-      "objective": "Show the Farm OS pack (BC-37): plots and crops, work calendar, inputs and stock, equipment, livestock, harvests and traceability, purchases and sales, costs and profitability.",
-      "hook": "You know what you sowed. Do you know what the plot brought in?",
-      "cta": "Activate the Farm OS pack from the product site, with no pack fee.",
-      "beats": [
-        {
-          "vo": "You know what you sowed. You rarely know what each plot actually brought in.",
-          "text": "Sowing is easy. Counting is not."
-        },
-        {
-          "vo": "Farm OS holds the plot register: each plot, its crop, its declared area, its crop cycle.",
-          "text": "Plots & crop cycles"
-        },
-        {
-          "vo": "The work calendar is filled in from the field, even without network. Every entry carries a unique identifier: nothing is counted twice.",
-          "text": "Field entries, offline"
-        },
-        {
-          "vo": "Inputs and stock, equipment, livestock, harvests and traceability: a harvest creates a single stock lot, and every issue is a typed movement.",
-          "text": "Stock, livestock, harvests"
-        },
-        {
-          "vo": "Purchases, sales, costs and profitability are calculated on the same data. The Farm OS pack is included: you pay for the platform, not for the sector.",
-          "text": "Costs & profitability - pack included"
-        }
-      ],
-      "audience": "Farmers, livestock breeders, farms and agricultural cooperatives"
-    },
-    "VID-25": {
-      "title": "International Trade OS: from RFQ to landed cost",
-      "objective": "Show the International Trade OS pack (BC-36): sourcing and counterparties, multi-supplier RFQ, quotes, orders, transport, landed cost and documentary assistance.",
-      "hook": "Your margin is not lost at the sale. It is lost between the quote and the container.",
-      "cta": "Activate the International Trade OS pack from the product site, with no pack fee.",
-      "beats": [
-        {
-          "vo": "Your margin is not lost at the moment of sale. It is lost between the quote and the container.",
-          "text": "The quote says yes. The container says no."
-        },
-        {
-          "vo": "Trade OS holds your counterparties and your product catalogue, on the buy side as well as the sell side. The same company can import and export: no fixed role.",
-          "text": "Buy and sell, no fixed role"
-        },
-        {
-          "vo": "You send a price request to several suppliers, compare the quotes, then turn the best one into an order.",
-          "text": "Multi-supplier RFQ"
-        },
-        {
-          "vo": "Transport, documents and costs attach to the order. Landed cost is calculated on real data, not on a corridor estimate.",
-          "text": "Landed cost, not an estimate"
-        },
-        {
-          "vo": "Documentary assistance prepares your papers. It replaces neither the forwarder nor customs: it gets you there prepared.",
-          "text": "Prepared, not cleared"
-        }
-      ],
-      "audience": "Importers, exporters, B2B wholesalers, freight forwarders"
-    },
-    "VID-26": {
-      "title": "Restaurant: the dinner rush, the evening margin (9:16 TikTok)",
-      "objective": "Decline the Restaurant vertical in native vertical format: show the dinner rush in the dining room and the evening margin, without a long product demonstration. Points to the 16:9 film VID-05 for the full version.",
-      "hook": "The dinner rush is over. Do you know what the service brought in?",
-      "cta": "Full film (16:9) in bio - 14-day trial, no card.",
-      "beats": [
-        {
-          "vo": "The dinner rush is over. Do you know what the service brought in?",
-          "text": "The dinner rush is over."
-        },
-        {
-          "vo": "Paid bills, tips, comped items, cancelled covers: it is all there, but in three different places.",
-          "text": "3 places. 0 overview."
-        },
-        {
-          "vo": "Leopardo holds the dining room: orders, payments, tips and discounts on the same day.",
-          "text": "Dining room, payments, tips"
-        },
-        {
-          "vo": "And in the evening, the real margin per service - not revenue, margin.",
-          "text": "Margin, not revenue"
-        },
-        {
-          "vo": "Restaurant: from the dining room to the evening margin. The full film is in bio.",
-          "text": "Full film in bio"
-        }
-      ],
-      "audience": "Restaurant owners, floor managers, restaurant chains — TikTok, Reels, Shorts"
-    },
-    "VID-27": {
-      "title": "Pharmacy: the recalled batch, the prescription (9:16 TikTok)",
-      "objective": "Decline the Pharmacy vertical in native vertical format: the recalled batch and the prescription register, without a long product demonstration. Points to the 16:9 film VID-07 for the full version.",
-      "hook": "A recalled batch. Do you know where it went?",
-      "cta": "Full film (16:9) in bio - activate the PharmaManager pack, with no pack fee.",
-      "beats": [
-        {
-          "vo": "A recalled batch. Do you know where it went?",
-          "text": "A recalled batch."
-        },
-        {
-          "vo": "Three notebooks, two spreadsheets, one till. And a box that should never have left.",
-          "text": "3 places. 0 traceability."
-        },
-        {
-          "vo": "Leopardo holds stock batch by batch, with expiry tracked at the counter.",
-          "text": "Stock by batch"
-        },
-        {
-          "vo": "The prescription register keeps who dispensed what, and when.",
-          "text": "Who dispensed what"
-        },
-        {
-          "vo": "Pharmacy: from the counter to the batch. The full film is in bio.",
-          "text": "Full film in bio"
-        }
-      ],
-      "audience": "Pharmacists, dispensary staff, pharmacy groups — TikTok, Reels, Shorts"
-    },
-    "VID-28": {
-      "title": "Hospitality: the room, the lease, the margin (9:16 TikTok)",
-      "objective": "Decline the Hospitality vertical in native vertical format: the real inventory and the leases, without a long product demonstration. Points to the 16:9 film VID-08 for the full version.",
-      "hook": "An empty room costs nothing. A room counted twice costs the season.",
-      "cta": "Full film (16:9) in bio - activate the HospitalityManager pack, with no pack fee.",
-      "beats": [
-        {
-          "vo": "An empty room costs nothing. A room counted twice costs the season.",
-          "text": "Counted twice."
-        },
-        {
-          "vo": "Reservations in a notebook, inventory on a spreadsheet, leases in a drawer.",
-          "text": "3 sources. 1 inventory."
-        },
-        {
-          "vo": "Leopardo places reservations on the real inventory: rooms, equipment, conditions.",
-          "text": "On the real inventory"
-        },
-        {
-          "vo": "And long-term rental tracks leases and rents in the same tool.",
-          "text": "Leases & rents"
-        },
-        {
-          "vo": "Hospitality: from the room to the margin. The full film is in bio.",
-          "text": "Full film in bio"
-        }
-      ],
-      "audience": "Hoteliers, residence and long-stay rental managers — TikTok, Reels, Shorts"
-    },
-    "VID-29": {
-      "title": "School: the grade, the absence, the parent's call (9:16 TikTok)",
-      "objective": "Decline the School vertical in native vertical format: the grade, the absence and the parent's call, without a long product demonstration. Points to the 16:9 film VID-10 for the full version.",
-      "hook": "The grade is in a spreadsheet. The absence is in a notebook. And the parent is calling the front desk.",
-      "cta": "Full film (16:9) in bio - activate the EduManager pack, with no pack fee.",
-      "beats": [
-        {
-          "vo": "The grade is in a spreadsheet. The absence is in a notebook. And the parent is calling the front desk.",
-          "text": "3 sources. 0 overview."
-        },
-        {
-          "vo": "Three people retype the same information. And nobody knows which version is right.",
-          "text": "Who has the right version?"
-        },
-        {
-          "vo": "Leopardo holds schools and classes in a single reference.",
-          "text": "Schools & classes"
-        },
-        {
-          "vo": "Grades are entered per class and consolidated with no retyping.",
-          "text": "Consolidated grades"
-        },
-        {
-          "vo": "School: from the classroom to the report card. The full film is in bio.",
-          "text": "Full film in bio"
-        }
-      ],
-      "audience": "Private school headteachers, school groups, administrative leads - TikTok, Reels, Shorts"
-    },
-    "VID-30": {
-      "title": "Fuel station: the night, the pump, the margin (9:16 TikTok)",
-      "objective": "Decline the Fuel station vertical in native vertical format: the night, the pump and the margin, without a long product demonstration. Points to the 16:9 film VID-11 for the full version.",
-      "hook": "A station never closes. Your management does.",
-      "cta": "Full film (16:9) in bio - activate the FuelStation pack, with no pack fee.",
-      "beats": [
-        {
-          "vo": "A station never closes. Your management does.",
-          "text": "24/7."
-        },
-        {
-          "vo": "The night reading goes into a notebook. The next day, nobody knows which day to attach it to.",
+          "vo": "The night reading is done. Which day did you attach it to, and who can prove it?",
           "text": "Which day?"
         },
         {
+          "vo": "A station never closes. The reading is done in a notebook, and the next day nobody knows which day to attach the takings to. The gap gets explained instead of calculated.",
+          "text": "The gap gets explained."
+        },
+        {
+          "vo": "The FuelStation pack tracks pumps and volumes, and attaches every entry to the right day. The gap is calculated, not explained.",
+          "text": "The gap is calculated."
+        },
+        {
+          "vo": "Shift teams clock in on the kiosk, even without a network. Night payroll is calculated on the same data. The pack is free, and activates on one station first.",
+          "text": "One station first."
+        }
+      ]
+    },
+    "VID-12": {
+      "title": "Ride-hailing — the driver assigned in one minute",
+      "objective": "Show the VTC pack: ride booking, dispatch to the nearest driver via the geospatial core, pricing and tracking.",
+      "hook": "The customer calls. How many minutes before a driver is assigned, and the price is fixed?",
+      "cta": "Request the pilot on one fleet — leopardo-rh.com/pilote",
+      "beats": [
+        {
+          "vo": "The customer calls. How many minutes before a driver is assigned, and the price is fixed?",
+          "text": "How many minutes?"
+        },
+        {
+          "vo": "Three calls for one ride. And the driver next door is still waiting. Dispatch is done from memory, and the price is negotiated on the phone.",
+          "text": "The driver next door waits."
+        },
+        {
+          "vo": "The VTC pack takes the booking and dispatches to the nearest driver, computed by the geospatial core. The fare applies per ride, with no negotiation.",
+          "text": "The nearest. The fixed fare."
+        },
+        {
+          "vo": "Tracking stays visible until the end of the ride. Your drivers, their schedules and their payroll are in the same tool. The pack is free, and activates on one fleet first.",
+          "text": "One fleet first."
+        }
+      ]
+    },
+    "VID-13": {
+      "title": "Employee — three gestures, no call to HR",
+      "objective": "Show employee self-service: clock in, request leave, view a payslip. No training required.",
+      "hook": "First day. Three gestures to know, and nobody to call.",
+      "cta": "No commercial CTA — onboarding film, to be embedded in the arrival journey",
+      "beats": [
+        {
+          "vo": "First day. Three gestures to know, and nobody to call.",
+          "text": "Three gestures. Nobody to call."
+        },
+        {
+          "vo": "You clock in from your phone, or on the terminal at the entrance. The gesture takes two seconds, and it is recorded.",
+          "text": "Clock in. Two seconds."
+        },
+        {
+          "vo": "You request leave, and you see where the approval stands. No email, no chasing.",
+          "text": "Request. Track."
+        },
+        {
+          "vo": "You view your payslip, archived and downloadable. That is all this film had to say.",
+          "text": "View. Download."
+        }
+      ]
+    },
+    "VID-14": {
+      "title": "Manager — the current week, not Friday's report",
+      "objective": "Show the manager dashboard: teams, attendance, approvals, CRM.",
+      "hook": "Friday's report tells you what happened. What does it tell you about what is happening now?",
+      "cta": "Request the pilot on one site — leopardo-rh.com/pilote",
+      "beats": [
+        {
+          "vo": "Friday's report tells you what happened. What does it tell you about what is happening now?",
+          "text": "And now?"
+        },
+        {
+          "vo": "Your teams' attendance, today, right now. Not last week's average.",
+          "text": "Today. Right now."
+        },
+        {
+          "vo": "Leave requests and approvals arrive in a single queue, with the time since the request.",
+          "text": "A single queue."
+        },
+        {
+          "vo": "And customer follow-up sits on the same screen as your teams. The manager sees the same thing as the salesperson, at the same moment.",
+          "text": "The same thing, at the same moment."
+        }
+      ]
+    },
+    "VID-15": {
+      "title": "HR — the master record payroll depends on",
+      "objective": "Show the HR role: employee master data, contracts, absences, roles, recruitment.",
+      "hook": "A contract entered wrong in January: how many wrong payslips in December?",
+      "cta": "No commercial CTA — HR adoption film, to be shown internally before a rollout",
+      "beats": [
+        {
+          "vo": "A contract entered wrong in January: how many wrong payslips in December?",
+          "text": "How many wrong payslips?"
+        },
+        {
+          "vo": "If the employee master record is wrong, the payroll is wrong. Everything else follows, and nobody notices before the complaint.",
+          "text": "The error propagates."
+        },
+        {
+          "vo": "One file per employee: contract, documents, department, history. Absences and balances update with no manual recalculation.",
+          "text": "One file. Up to date."
+        },
+        {
+          "vo": "Roles and rights are assigned by profile, not by person. The master record holds, and payroll follows.",
+          "text": "By profile, not by person."
+        }
+      ]
+    },
+    "VID-16": {
+      "title": "Accountant — the payroll month that starts with a simulation",
+      "objective": "Show the accountant journey: salary structures, simulation, payslips, country compliance.",
+      "hook": "The run is launched. How many errors do you find after locking, when it is too late?",
+      "cta": "Request the pilot on one payroll cycle — leopardo-rh.com/pilote",
+      "beats": [
+        {
+          "vo": "The run is launched. How many errors do you find after locking, when it is too late?",
+          "text": "Too late."
+        },
+        {
+          "vo": "The payroll month should not start with a spreadsheet export. It starts with a simulation, which shows the result before anything is frozen.",
+          "text": "Simulate before freezing."
+        },
+        {
+          "vo": "Salary structures are defined once, per country and per category. They are not re-entered every month.",
+          "text": "Defined once."
+        },
+        {
+          "vo": "Payslips are generated, archived and stay auditable. The run locks when you decide, not when the calendar demands it.",
+          "text": "Locked when you decide."
+        }
+      ]
+    },
+    "VID-17": {
+      "title": "Multi-country payroll — what \"21 countries\" actually means",
+      "objective": "Turn a brochure figure (21 countries) into a technical-review argument: what is covered, at what level of validation, and what the client must do on their side.",
+      "hook": "One group, five countries, five ways of calculating a payslip. And one place to check them all.",
+      "cta": "See the list of countries and their validation status — leopardo-rh.com/paie/pays",
+      "beats": [
+        {
+          "vo": "One group, five countries, five ways of calculating a payslip. And one place to check them all.",
+          "text": "Five countries. One place."
+        },
+        {
+          "vo": "Each country carries its rules, its structures and its categories. The engine resolves the country of the contract, not the country of the head office — a subsidiary in Dakar does not calculate like the parent in Algiers.",
+          "text": "The contract's country, not the head office's."
+        },
+        {
+          "vo": "Time-tracking and leave variables flow automatically into the calculation. You no longer copy a line: what was clocked on site is what gets paid.",
+          "text": "Clocked on site. Paid as is."
+        },
+        {
+          "vo": "The simulation validates the month before issue, and every payslip stays auditable. A validated run locks: nobody modifies it silently any more.",
+          "text": "Simulated. Validated. Locked."
+        },
+        {
+          "vo": "Twenty-one countries of rules today. They are not all at the same level of validation: the list and each one's status are public.",
+          "text": "21 countries. Public status."
+        }
+      ]
+    },
+    "VID-18": {
+      "title": "Time tracking — proof of the hour, not the declaration",
+      "objective": "Make time tracking a matter of audit and litigation, not of badges. It is criterion 2 of the pilot: 100% of the site's hours proven.",
+      "hook": "In a dispute, a declared hour is worth nothing. A timestamped hour is.",
+      "cta": "Request the time-tracking pilot on one site — leopardo-rh.com/pilote",
+      "beats": [
+        {
+          "vo": "In a dispute, a declared hour is worth nothing. A timestamped hour is.",
+          "text": "Declared. Or proven."
+        },
+        {
+          "vo": "Three ways to clock in: the employee's mobile, the site's biometric terminal, and the fallback by employee number when biometrics fail. One path per employee, chosen per site.",
+          "text": "Three paths. One per site."
+        },
+        {
+          "vo": "Offline, clock-ins queue on the terminal, then sync when the link returns. Nothing is lost, and nothing is invented: the terminal does not manufacture a time when it does not know one.",
+          "text": "The terminal does not invent a time."
+        },
+        {
+          "vo": "Every clock-in keeps its original timestamp, not the sync timestamp. That is what makes the register enforceable, and not merely consultable.",
+          "text": "The original time."
+        },
+        {
+          "vo": "And those hours feed payroll directly, with no intermediate export. The pilot verifies it on one site, over twelve weeks.",
+          "text": "From clock-in to payroll. No export."
+        }
+      ]
+    },
+    "VID-19": {
+      "title": "Accounting — the same data as payroll",
+      "objective": "Sell the absence of re-entry between payroll and accounting, not the presence of one more accounting module.",
+      "hook": "Your accountant does not ask you for software. They ask you for documents, on time.",
+      "cta": "Open an accounting-firm file — leopardo-rh.com/cabinet",
+      "beats": [
+        {
+          "vo": "Your accountant does not ask you for software. They ask you for documents, on time.",
+          "text": "Documents. On time."
+        },
+        {
+          "vo": "Journals, general ledger and trial balance live in the same tenant as your payroll entries. The payroll entry is not re-imported: it is already there.",
+          "text": "No re-import."
+        },
+        {
+          "vo": "The FEC exports in the format your firm expects. Reconciliation is done in the tool, with a trace of who matched what, and when.",
+          "text": "FEC. Traced reconciliation."
+        },
+        {
+          "vo": "And closing happens when the accounts are ready, not when the date demands it. The firm and its client work in the same tool, on the same documents.",
+          "text": "Ready. Not dated."
+        }
+      ]
+    },
+    "VID-20": {
+      "title": "Storefront and assistant — be found, then answer without exposing",
+      "objective": "Show the one-click public storefront and the AI assistant (with GDPR minimisation and audit).",
+      "hook": "A customer looks for you. They find an empty page. How many lost calls before you know?",
+      "cta": "Request the pilot on one entity — leopardo-rh.com/pilote",
+      "beats": [
+        {
+          "vo": "A customer looks for you. They find an empty page. How many lost calls before you know?",
+          "text": "How many lost calls?"
+        },
+        {
+          "vo": "The public storefront is created in one click: sections, theme, publication. It is yours, under your name, and it updates when you update it.",
+          "text": "One click. Yours."
+        },
+        {
+          "vo": "The assistant answers common questions, with data minimisation and an audit log. Every exchange leaves a consultable trace.",
+          "text": "Minimised. Logged."
+        },
+        {
+          "vo": "Sending to a cloud provider remains an explicit decision, which can be switched off. Nothing leaves without your decision.",
+          "text": "Nothing leaves without you."
+        },
+        {
+          "vo": "Be found, answer, and keep control of your data. The pack activates on one entity first.",
+          "text": "One entity first."
+        }
+      ]
+    },
+    "VID-21": {
+      "title": "The 9:16 hook — three signs, one diagnosis",
+      "objective": "Pure discovery format: no product, no argument. It must produce a scroll stop and a click to the long film. This is the only place where the 14-day trial is legitimate.",
+      "hook": "Three signs your company has outgrown Excel without knowing it.",
+      "cta": "Link in bio: 14-day trial, no card — leopardo-rh.com/essai",
+      "beats": [
+        {
+          "vo": "Three signs your company has outgrown Excel without knowing it.",
+          "text": "Three signs."
+        },
+        {
+          "vo": "One: your payroll depends on a single person. And they are on leave.",
+          "text": "1. Payroll hangs on one person."
+        },
+        {
+          "vo": "Two: your timesheets arrive as photos on WhatsApp, and someone retypes them.",
+          "text": "2. Hours arrive as photos."
+        },
+        {
+          "vo": "Three: you do not know what an hour of work costs. Leopardo does.",
+          "text": "3. The cost of an hour? Unknown."
+        }
+      ]
+    },
+    "VID-22": {
+      "title": "Testimonial — before, trigger, after, advice",
+      "objective": "Reusable testimonial structure: before, trigger, after, advice. To be shot with a real client.",
+      "hook": "Before, I spent Friday stitching spreadsheets back together.",
+      "cta": "See the full case study on the product site",
+      "beats": [
+        {
+          "vo": "Before, I spent Friday stitching spreadsheets back together.",
+          "text": "Before."
+        },
+        {
+          "vo": "We started with time tracking and payroll, because that is where errors cost the most.",
+          "text": "The trigger."
+        },
+        {
+          "vo": "Today, Friday is for something else. And the group total, I have it on Monday morning, not on the twelfth.",
+          "text": "The result, dated."
+        },
+        {
+          "vo": "My advice: start with one module, not with everything.",
+          "text": "One module first."
+        }
+      ]
+    },
+    "VID-23": {
+      "title": "The 12-week pilot — what happens, week by week",
+      "objective": "Fill a gap in the corpus: no film describes how the pilot runs. Yet it is the only question a CFO has left after the demo. The script changes segment: self-serve onboarding stays covered by VID-13 and VID-22.",
+      "hook": "Twelve weeks, one entity, one site. Here is what happens, and what must be true at the end.",
+      "cta": "Request the pilot framing — leopardo-rh.com/pilote",
+      "beats": [
+        {
+          "vo": "Twelve weeks, one entity, one site. Here is what happens.",
+          "text": "12 weeks. 1 entity."
+        },
+        {
+          "vo": "Weeks one and two: the master record is loaded, your IT team receives the security dossier.",
+          "text": "W1-W2: master record + dossier."
+        },
+        {
+          "vo": "Weeks three to ten: the site clocks in, payroll runs. Three payrolls with no error attributable to the tool.",
+          "text": "3 payrolls, no error."
+        },
+        {
+          "vo": "Weeks eleven and twelve: the hours are audited, the technical review is held on the results.",
+          "text": "100% of hours proven."
+        },
+        {
+          "vo": "Three criteria written beforehand. At the end, they are true or they are not.",
+          "text": "Written before. Verified after."
+        }
+      ]
+    },
+    "VID-24": {
+      "title": "Farm OS — what the plot brought in",
+      "objective": "Show the Farm OS pack (BC-37): plots and crops, work calendar, inputs and stock, equipment, livestock, harvests and traceability, purchases and sales, costs and profitability.",
+      "hook": "You know what you sowed. Do you know what each plot brought in?",
+      "cta": "Request the pilot on one farm — leopardo-rh.com/pilote",
+      "beats": [
+        {
+          "vo": "You know what you sowed. Do you know what each plot brought in?",
+          "text": "What the plot brought in?"
+        },
+        {
+          "vo": "Farm OS holds the plot register: each plot, its crop, its declared area, its growing cycle. It is not a plan, it is the reference for every calculation that follows.",
+          "text": "The plot register, reference for everything."
+        },
+        {
+          "vo": "The work calendar is filled from the field, even without a network. Every entry carries a unique identifier: nothing is counted twice.",
+          "text": "No network. No duplicate."
+        },
+        {
+          "vo": "Inputs and stock, equipment, livestock, harvests and traceability: a harvest creates a single stock lot, and every outgoing movement is a typed movement.",
+          "text": "One harvest, one lot."
+        },
+        {
+          "vo": "Purchases, sales, costs and profitability are calculated on the same data. The Farm OS pack is free: you pay for the platform, not the sector.",
+          "text": "Profitability, per plot."
+        }
+      ]
+    },
+    "VID-25": {
+      "title": "Trade OS — the landed cost, not the quote price",
+      "objective": "Show the International Trade OS pack (BC-36): sourcing and counterparties, multi-supplier RFQ, offers, orders, transport, landed cost and documentary assistance.",
+      "hook": "The quote is signed. Do you know your landed cost, or only your selling price?",
+      "cta": "Request the pilot on one flow — leopardo-rh.com/pilote",
+      "beats": [
+        {
+          "vo": "The quote is signed. Do you know your landed cost, or only your selling price?",
+          "text": "Landed cost, or selling price?"
+        },
+        {
+          "vo": "Your margin is not lost at the moment of sale. It is lost between the quote and the container: transport, documents, fees, and a corridor estimate that was never verified.",
+          "text": "Between the quote and the container."
+        },
+        {
+          "vo": "Trade OS holds your counterparties and your catalogue, on the buy side as on the sell side. The same company can import and export: no role is imposed.",
+          "text": "Buy and sell, no imposed role."
+        },
+        {
+          "vo": "You send a price request to several suppliers, compare the offers, then turn the best one into an order. Transport, documents and costs attach to that order.",
+          "text": "Compare, then order."
+        },
+        {
+          "vo": "Landed cost is calculated on real data. Documentary assistance prepares your documents: it replaces neither the freight forwarder nor customs, it gets you there prepared.",
+          "text": "Prepared, not replaced."
+        }
+      ]
+    },
+    "VID-26": {
+      "title": "Restaurant 9:16 — what the service brought in",
+      "objective": "Decline the Restaurant vertical in native vertical format: show the dinner rush and the evening margin, without a long product demo. Points to the 16:9 film VID-05 for the full version.",
+      "hook": "The rush is over. Do you know what the service brought in — or only what it took?",
+      "cta": "Full film (16:9) in bio — activate the Restaurant pack, no pack fee",
+      "beats": [
+        {
+          "vo": "The rush is over. Do you know what the service brought in — or only what it took?",
+          "text": "Brought in, or took?"
+        },
+        {
+          "vo": "Bills, tips, discounts, cancelled covers: it is all there, but in three different places.",
+          "text": "Three places."
+        },
+        {
+          "vo": "Leopardo holds the floor: orders, payments, tips and discounts on the same day.",
+          "text": "One single day."
+        },
+        {
+          "vo": "And in the evening, the real margin per service. Not the revenue. The margin.",
+          "text": "The margin, not the revenue."
+        },
+        {
+          "vo": "Restaurant: from the dining room to the evening margin. The full film is in bio.",
+          "text": "Full film in bio."
+        }
+      ]
+    },
+    "VID-27": {
+      "title": "Pharmacy 9:16 — the recalled batch",
+      "objective": "Decline the Pharmacy vertical in native vertical format: the recalled batch and the prescription register, without a long product demo. Points to the 16:9 film VID-07 for the full version.",
+      "hook": "A batch recalled this morning. Do you know where it went — and in how long?",
+      "cta": "Full film (16:9) in bio — activate the PharmaManager pack, no pack fee",
+      "beats": [
+        {
+          "vo": "A batch recalled this morning. Do you know where it went — and in how long?",
+          "text": "In how long?"
+        },
+        {
+          "vo": "Three notebooks, two spreadsheets, one till. And a box that should never have left.",
+          "text": "A box that should not have left."
+        },
+        {
+          "vo": "Leopardo holds stock batch by batch, with expiry tracked at the counter.",
+          "text": "Batch by batch."
+        },
+        {
+          "vo": "The prescription register keeps who dispensed what, and when.",
+          "text": "Who, what, when."
+        },
+        {
+          "vo": "Pharmacy: from the counter to the batch. The full film is in bio.",
+          "text": "Full film in bio."
+        }
+      ]
+    },
+    "VID-28": {
+      "title": "Hospitality 9:16 — the room sold twice",
+      "objective": "Decline the Hospitality vertical in native vertical format: real inventory and leases, without a long product demo. Points to the 16:9 film VID-08 for the full version.",
+      "hook": "A room counted twice. How many nights did that cost you this season?",
+      "cta": "Full film (16:9) in bio — activate the HospitalityManager pack, no pack fee",
+      "beats": [
+        {
+          "vo": "A room counted twice. How many nights did that cost you this season?",
+          "text": "How many nights lost?"
+        },
+        {
+          "vo": "Reservations in a notebook, inventory in a spreadsheet, leases in a drawer.",
+          "text": "Three sources."
+        },
+        {
+          "vo": "Leopardo places reservations on real inventory: rooms, equipment, conditions.",
+          "text": "The real inventory."
+        },
+        {
+          "vo": "And long-term rental tracks leases and rents in the same tool.",
+          "text": "Leases and rents."
+        },
+        {
+          "vo": "Hospitality: from the room to the margin. The full film is in bio.",
+          "text": "Full film in bio."
+        }
+      ]
+    },
+    "VID-29": {
+      "title": "School 9:16 — the grade entered three times",
+      "objective": "Decline the School vertical in native vertical format: the grade, the absence and the parents' call, without a long product demo. Points to the 16:9 film VID-10 for the full version.",
+      "hook": "The grade is entered once. How many people retype it before the report card?",
+      "cta": "Full film (16:9) in bio — activate the EduManager pack, no pack fee",
+      "beats": [
+        {
+          "vo": "The grade is entered once. How many people retype it before the report card?",
+          "text": "How many times?"
+        },
+        {
+          "vo": "Three people retype the same information. And nobody knows which one is right.",
+          "text": "Which one is right?"
+        },
+        {
+          "vo": "Leopardo holds schools and classes in a single master record.",
+          "text": "One single master record."
+        },
+        {
+          "vo": "Grades are entered by class and consolidated with no retyping.",
+          "text": "No retyping."
+        },
+        {
+          "vo": "School: from the classroom to the report card. The full film is in bio.",
+          "text": "Full film in bio."
+        }
+      ]
+    },
+    "VID-30": {
+      "title": "Fuel station 9:16 — the midnight takings",
+      "objective": "Decline the Fuel station vertical in native vertical format: the night, the pump and the margin, without a long product demo. Points to the 16:9 film VID-11 for the full version.",
+      "hook": "The night reading is done. Which day did you attach it to?",
+      "cta": "Full film (16:9) in bio — activate the FuelStation pack, no pack fee",
+      "beats": [
+        {
+          "vo": "The night reading is done. Which day did you attach it to?",
+          "text": "Which day?"
+        },
+        {
+          "vo": "The reading is done in a notebook. The next day, nobody knows which day to attach the takings to.",
+          "text": "Midnight, and nobody knows."
+        },
+        {
           "vo": "Leopardo tracks pumps and volumes, and attaches every entry to the right day.",
-          "text": "Pumps & volumes"
+          "text": "The right day."
         },
         {
           "vo": "Shift teams clock in on the kiosk, even when the network drops.",
-          "text": "Offline kiosk"
+          "text": "Even without a network."
         },
         {
           "vo": "Fuel station: from the litre to the night payroll. The full film is in bio.",
-          "text": "Full film in bio"
+          "text": "Full film in bio."
         }
-      ],
-      "audience": "Fuel station managers, fuel distribution networks - TikTok, Reels, Shorts"
+      ]
     },
     "VID-31": {
-      "title": "Health: the record, the appointment, the invoice (9:16 TikTok)",
-      "objective": "Decline the Health vertical in native vertical format: the patient record, the appointment and the care invoice, without a long product demonstration. Points to the 16:9 film VID-09 for the full version.",
-      "hook": "The patient's record always arrives after the patient.",
-      "cta": "Full film (16:9) in bio - activate the HealthManager pack, with no pack fee.",
-      "audience": "Private clinics, care centres, group practices - TikTok, Reels, Shorts",
+      "title": "Healthcare 9:16 — the invoice behind the care",
+      "objective": "Decline the Healthcare vertical in native vertical format: the patient file, the appointment and the care invoice, without a long product demo. Points to the 16:9 film VID-09 for the full version.",
+      "hook": "The care is done. How long before the invoice knows it?",
+      "cta": "Full film (16:9) in bio — activate the HealthManager pack, no pack fee",
       "beats": [
         {
-          "vo": "The patient's record always arrives after the patient.",
-          "text": "The record arrives last."
+          "vo": "The care is done. How long before the invoice knows it?",
+          "text": "How long?"
         },
         {
-          "vo": "The front desk notes the time. The carer notes the care. Billing rebuilds it all from memory.",
-          "text": "3 places. 1 patient."
+          "vo": "Reception notes the time. The caregiver notes the care. Billing reconstructs everything from memory.",
+          "text": "Three versions."
         },
         {
-          "vo": "Leopardo opens a single patient record, shared between the front desk, the care team and billing.",
-          "text": "One patient record"
+          "vo": "Leopardo opens a single patient file, shared between reception, care and billing.",
+          "text": "One single file."
         },
         {
           "vo": "The appointment is rescheduled without calling the patient three times. The invoice follows the care.",
-          "text": "Appointments & invoice"
+          "text": "The invoice follows the care."
         },
         {
-          "vo": "Health: from the corridor to the invoice. The full film is in bio.",
-          "text": "Full film in bio"
+          "vo": "Healthcare: from the corridor to the invoice. The full film is in bio.",
+          "text": "Full film in bio."
         }
       ]
     },
     "VID-32": {
-      "title": "Ride-hailing: the trip, the nearest driver, the margin (9:16 TikTok)",
-      "objective": "Decline the ride-hailing vertical in native vertical format: the booking, the nearest-driver dispatch and the trip tracking, without a long product demonstration. Points to the 16:9 film VID-12 for the full version.",
-      "hook": "The customer calls. You look for who is closest. By hand.",
-      "cta": "Full film (16:9) in bio - activate the ride-hailing pack, with no pack fee.",
-      "audience": "Ride-hailing and taxi fleets, local mobility platforms - TikTok, Reels, Shorts",
+      "title": "Ride-hailing 9:16 — the driver next door",
+      "objective": "Decline the Ride-hailing vertical in native vertical format: the booking, the nearest-driver dispatch and the ride tracking, without a long product demo. Points to the 16:9 film VID-12 for the full version.",
+      "hook": "The customer calls. How many minutes before a driver is assigned?",
+      "cta": "Full film (16:9) in bio — activate the VTC pack, no pack fee",
       "beats": [
         {
-          "vo": "The customer calls. You look for who is closest. By hand.",
-          "text": "Dispatch by hand."
+          "vo": "The customer calls. How many minutes before a driver is assigned?",
+          "text": "How many minutes?"
         },
         {
-          "vo": "Three calls for one trip. And the driver next door is still waiting.",
-          "text": "One trip, three calls."
+          "vo": "Three calls for one ride. And the driver next door is still waiting.",
+          "text": "He is still waiting."
         },
         {
           "vo": "Leopardo takes the booking and dispatches to the nearest driver, computed by the geospatial core.",
-          "text": "Nearest-driver dispatch"
+          "text": "The nearest."
         },
         {
-          "vo": "The fare applies per trip, and tracking stays visible to the end.",
-          "text": "Fare & tracking"
+          "vo": "The fare applies per ride, and tracking stays visible to the end.",
+          "text": "Fixed fare. Continuous tracking."
         },
         {
-          "vo": "Ride-hailing: from the call to the trip. The full film is in bio.",
-          "text": "Full film in bio"
+          "vo": "Ride-hailing: from the call to the ride. The full film is in bio.",
+          "text": "Full film in bio."
         }
       ]
     },
     "VID-33": {
-      "title": "Delivery: the route, the proof, the tracking",
-      "objective": "Show the Delivery module (BC-26): routes and stops, proof of delivery (POD), recipient tracking, and cash-on-delivery (COD) settlements reconciled with accounting.",
-      "hook": "A parcel delivered without proof is a dispute waiting to happen.",
-      "cta": "Activate the Delivery module from the product site, at no pack cost.",
-      "audience": "Carriers, delivery agencies, e-commerce sellers, restaurants that deliver",
+      "title": "Delivery — the proof, not the promise",
+      "objective": "Show the Delivery module (BC-26): rounds and stops, proof of delivery (POD), recipient tracking, cash on delivery (COD) reconciled with accounting.",
+      "hook": "The parcel is delivered. Can you prove it, or only claim it?",
+      "cta": "Request the pilot on one round — leopardo-rh.com/pilote",
       "beats": [
         {
-          "vo": "A parcel delivered without proof is a dispute waiting to happen.",
-          "text": "Delivered, or not?"
+          "vo": "The parcel is delivered. Can you prove it, or only claim it?",
+          "text": "Prove, or claim?"
         },
         {
-          "vo": "The Delivery module organises the route: pickups, stops, order of passage, and the status of every stop.",
-          "text": "Route & stops"
+          "vo": "A parcel delivered without proof is a dispute starting. And a dispute is always settled against the one with no trace.",
+          "text": "The dispute begins."
         },
         {
-          "vo": "At every stop, a proof of delivery: photo, signature, timestamp. The parcel has a trace, not a promise.",
-          "text": "Proof of delivery (POD)"
+          "vo": "The Delivery module organises the round: pickups, stops, order of passage, and the status of each stop.",
+          "text": "Each stop, its status."
         },
         {
-          "vo": "The recipient follows the delivery through a shared tracking link, and can opt out of notifications.",
-          "text": "Recipient tracking & opt-out"
+          "vo": "At each stop, a proof: photo, signature, timestamp. The parcel has a trace, not a promise. The recipient tracks the delivery through a link, and can opt out of notifications.",
+          "text": "Photo. Signature. Timestamp."
         },
         {
-          "vo": "Cash-on-delivery settlements reconcile with accounting. The Delivery module is included: you pay for the platform, not the sector.",
-          "text": "COD settlements - module included"
+          "vo": "Cash on delivery reconciles with accounting. The module is free: you pay for the platform, not the sector.",
+          "text": "Collected, reconciled."
         }
       ]
     },
     "VID-34": {
-      "title": "Library: the catalogue, the access, the reading",
-      "objective": "Show the Library module: a catalogue of digital resources (books, ebooks, guides, manuals, reports, articles), access models, per-unit purchase, reading progress and semantic search.",
-      "hook": "A resource catalogue that lives in a spreadsheet always ends up lying.",
-      "cta": "Activate the Library module from the product site, at no pack cost.",
-      "audience": "Training institutions, companies, organisations that publish resources",
+      "title": "Library — the catalogue that does not lie",
+      "objective": "Show the Library module: catalogue of digital resources (books, ebooks, guides, manuals, reports, articles), access models, single purchase, reading progress and semantic search.",
+      "hook": "How many resources in your catalogue are still accessible, and to whom?",
+      "cta": "Request the pilot on one catalogue — leopardo-rh.com/pilote",
       "beats": [
         {
-          "vo": "A resource catalogue that lives in a spreadsheet always ends up lying.",
-          "text": "The catalogue that drifts."
+          "vo": "How many resources in your catalogue are still accessible, and to whom?",
+          "text": "Accessible, and to whom?"
         },
         {
-          "vo": "The Library holds the catalogue: books, ebooks, guides, manuals, reports, articles, sorted by category and collection.",
-          "text": "Catalogue & collections"
+          "vo": "A catalogue that lives in a spreadsheet always ends up lying: a dead link, a forgotten access, a withdrawn resource nobody flagged.",
+          "text": "The catalogue ends up lying."
         },
         {
-          "vo": "Every resource has its access model: free, read-only, per-unit purchase, included in a subscription, or private to your organisation.",
-          "text": "Free - read-only - purchase - subscription - private"
+          "vo": "The Library holds the catalogue: books, ebooks, guides, manuals, reports, articles, sorted by category and by collection.",
+          "text": "Sorted, not piled."
         },
         {
-          "vo": "The reader picks up where they left off: reading progress is saved, resource by resource.",
-          "text": "Resume where you left off"
+          "vo": "Each resource has its access model: open, read-only, single purchase, included in a subscription, or private to your organisation. The right follows the resource, not the person.",
+          "text": "The right follows the resource."
         },
         {
-          "vo": "Search finds a resource by its meaning, not only by its title. The Library is included: you pay for the platform, not the sector.",
-          "text": "Search by meaning - module included"
+          "vo": "The reader picks up where they stopped, and search finds a resource by its meaning, not only by its title. The Library is free.",
+          "text": "Resume. Find."
         }
       ]
     },
     "VID-35": {
-      "title": "Fleet & cameras: what rolls, what films",
-      "objective": "Show the Fleet and Cameras modules: vehicles and assignments, due dates (insurance, roadworthiness) and alerts, supervised IP cameras with time-limited logged access, and deduplicated alerts.",
-      "hook": "A vehicle that breaks down is a route that stops. A silent camera is a doubt that lingers.",
-      "cta": "Activate the Fleet and Cameras modules from the product site, at no pack cost.",
-      "audience": "Companies with a vehicle fleet, sites to supervise, fleet managers",
+      "title": "Fleet and cameras — the deadline and the access",
+      "objective": "Show the Fleet and Cameras modules: vehicles and assignments, deadlines (insurance, roadworthiness) and alerts, supervised IP cameras with time-limited and logged access, deduplicated alerts.",
+      "hook": "A missed roadworthiness test: how many days off the road, and on what date did you find out?",
+      "cta": "Request the pilot on one fleet — leopardo-rh.com/pilote",
       "beats": [
         {
-          "vo": "A vehicle that breaks down is a route that stops. A silent camera is a doubt that lingers.",
-          "text": "What must roll. What must film."
+          "vo": "A missed roadworthiness test: how many days off the road, and on what date did you find out?",
+          "text": "On what date did you find out?"
         },
         {
-          "vo": "Fleet holds every vehicle: plate number, brand, mileage, assignment to a driver and a site.",
-          "text": "Vehicles & assignments"
+          "vo": "A vehicle that breaks down is a round that stops. A silent camera is a doubt that remains. In both cases the cost is not the equipment: it is the delay before someone knows.",
+          "text": "The cost is the delay."
         },
         {
-          "vo": "Insurance and roadworthiness have a due date. The system lists vehicles coming due and raises an alert before the date.",
-          "text": "Due dates & alerts"
+          "vo": "Fleet holds each vehicle: registration, make, mileage, assignment to a driver and to a site. Insurance and roadworthiness have a deadline, and the alert goes out before the date.",
+          "text": "The alert goes out before."
         },
         {
           "vo": "IP cameras are declared, supervised and viewed through a time-limited access link. Every access is logged.",
-          "text": "Cameras & logged access"
+          "text": "A link that expires. A logged access."
         },
         {
-          "vo": "Camera alerts are deduplicated: a burst of motion produces a single alert. Fleet and Cameras are included: you pay for the platform, not the sector.",
-          "text": "Deduplicated alerts - modules included"
+          "vo": "Alerts are deduplicated: a burst of motion produces a single alert. Fleet and Cameras are free: you pay for the platform, not the sector.",
+          "text": "One burst, one alert."
         }
       ]
     },
     "VID-36": {
-      "title": "Retail: the till, the stock, the online shop",
-      "objective": "Show the Retail module (BC-17): POS till with session and close-out, stock held by traced movements, online orders and the Leopardo Marche marketplace, sales reports.",
-      "hook": "The till says one thing, the stock another. At month end, nobody knows which is right.",
-      "cta": "Activate the Retail pack from the product site, at no pack cost.",
-      "audience": "Shopkeepers, stores, convenience stores, e-commerce sellers, point-of-sale managers",
+      "title": "Retail — the till gap calculated, not explained",
+      "objective": "Show the Retail module (BC-17): POS till with session and closing, stock held by traced movements, online orders and the Leopardo Marche marketplace, sales reports.",
+      "hook": "The till closes. The gap: do you calculate it or explain it?",
+      "cta": "Request the pilot on one point of sale — leopardo-rh.com/pilote",
       "beats": [
         {
-          "vo": "The till says one thing, the stock another. At month end, nobody knows which is right.",
-          "text": "Two numbers. No agreement."
+          "vo": "The till closes. The gap: do you calculate it or explain it?",
+          "text": "Calculated, or explained?"
         },
         {
-          "vo": "The till opens a session, takes payment, prints the receipt, and closes on a calculated variance. Not a variance you tell a story about.",
-          "text": "Session, payment, close-out"
+          "vo": "The till says one thing, the stock another. At the end of the month nobody knows who is right, and the gap gets explained instead of calculated.",
+          "text": "Who is right?"
         },
         {
-          "vo": "Every sale decrements stock. Every receipt, every loss, every transfer leaves a traced movement: stock can never go negative.",
-          "text": "Stock held by movements"
+          "vo": "The till opens a session, takes payment, prints the receipt, and closes on a calculated gap. Not an explained gap.",
+          "text": "A calculated gap."
         },
         {
-          "vo": "The online shop sells the same catalogue, and the Leopardo Marche marketplace only exposes sellers who have opted in.",
-          "text": "Online shop & marketplace"
+          "vo": "Every sale decrements stock. Every entry, every loss, every transfer leaves a traced movement: stock cannot go negative.",
+          "text": "A traced movement."
         },
         {
-          "vo": "Today's sales, best-selling products, till variance, stock value: reports are computed server-side. Retail is included: you pay for the platform, not the sector.",
-          "text": "Reports - module included"
+          "vo": "The online shop sells the same catalogue, and the marketplace only exposes sellers who have activated it. Retail is free: you pay for the platform, not the sector.",
+          "text": "The same catalogue."
         }
       ]
     },
     "VID-37": {
-      "title": "Solidarity fundraisers: the link, the donation, the payout",
-      "objective": "Show the Fundraising module: a fundraiser published through a short link, card and mobile money contributions, collection tracking, payout to the beneficiary.",
-      "hook": "A collection that lives in a notebook and a phone, nobody can verify it.",
-      "cta": "Activate the Solidarity Fundraisers pack from the product site, at no pack cost.",
-      "audience": "Associations, NGOs, mutuals, schools, civic-minded companies, community groups",
+      "title": "Fundraising — the verifiable collection",
+      "objective": "Show the Fundraising module: campaign published by short link, card and mobile money contributions, collection tracking, payout to the beneficiary.",
+      "hook": "The collection is closed. Can you show, donation by donation, where the money went?",
+      "cta": "Request the pilot on one collection — leopardo-rh.com/pilote",
       "beats": [
         {
-          "vo": "A collection that lives in a notebook and a phone, nobody can verify it.",
-          "text": "Who gave what?"
+          "vo": "The collection is closed. Can you show, donation by donation, where the money went?",
+          "text": "Donation by donation?"
         },
         {
-          "vo": "The fundraiser is published through a short link. You share it on WhatsApp, on social media, or as a QR code. Giving needs no account.",
-          "text": "One link, one donation page"
+          "vo": "A collection that lives in a notebook and a phone cannot be verified by anyone. And a collection that cannot be verified is not run again.",
+          "text": "Unverifiable, unrepeatable."
         },
         {
-          "vo": "Contributions arrive by bank card or mobile money. The amount is bounded by the fundraiser, and the donation can stay anonymous.",
-          "text": "Card & mobile money"
+          "vo": "The campaign is published through a short link. It is shared on WhatsApp, on social media, or by a QR code. Giving requires no account.",
+          "text": "Give without an account."
         },
         {
-          "vo": "The collection is tracked live: amount raised, number of contributions, supporters wall. The owner also confirms cash or bank-transfer donations.",
-          "text": "Live tracking"
+          "vo": "Contributions arrive by card or by mobile money. The amount is capped by the campaign, and the donation can stay anonymous. The organiser also confirms cash or bank-transfer donations.",
+          "text": "Card, mobile money, cash."
         },
         {
-          "vo": "The balance is paid out to the beneficiary, by mobile money or bank transfer, with a trace of every step. The Solidarity Fundraisers pack is included.",
-          "text": "Traced payout - pack included"
+          "vo": "The balance is paid out to the beneficiary, by mobile money or bank transfer, with a trace of every step. The Solidarity Fundraising pack is free.",
+          "text": "Every step traced."
         }
       ]
     },
     "VID-38": {
-      "title": "Accounting firm: the file, the share, the export",
-      "objective": "Show the accounting firm's journey: accounting documents shared through a time-limited link, entries and lettering, standardised FEC export, fiscal year close.",
-      "hook": "Every client has their own export format. Every month end starts with a hunt for documents.",
-      "cta": "Request a 20-minute accounting demo.",
-      "audience": "Chartered accountants, partner firms, CFOs, finance and admin managers",
+      "title": "Accounting firm — the document, the reconciliation, the export",
+      "objective": "Show the firm's journey: accounting documents shared by time-limited link, entries and reconciliation, standardised FEC export, financial-year closing.",
+      "hook": "End of month: how many hours spent chasing documents from your clients?",
+      "cta": "Request the pilot on one portfolio — leopardo-rh.com/pilote",
       "beats": [
         {
-          "vo": "Every client has their own export format. Every month end starts with a hunt for documents.",
-          "text": "The month starts with a document hunt."
+          "vo": "End of month: how many hours spent chasing documents from your clients?",
+          "text": "How many hours?"
+        },
+        {
+          "vo": "Every client has their own export format. Every month-end starts with a hunt for documents, and the firm pays that time twice: in hours and in closing delay.",
+          "text": "Time, paid twice."
         },
         {
           "vo": "Accounting documents are shared through a time-limited link. The recipient opens the document, and nothing else.",
-          "text": "Time-limited sharing"
+          "text": "One document, nothing else."
         },
         {
-          "vo": "Invoices, credit notes, quotes, delivery notes: every document has its status, from draft to paid, with its payments attached.",
-          "text": "Documents & statuses"
+          "vo": "Invoices, credit notes, quotes, delivery notes: each document has its status, from draft to payment, with the settlements attached. Entries are reconciled with a trace of who matched what.",
+          "text": "Each document, its status."
         },
         {
-          "vo": "Entries are lettered inside the tool, with a trace of who reconciled what. The FEC export comes out in the format the firm expects.",
-          "text": "Lettering & FEC export"
-        },
-        {
-          "vo": "The fiscal year closes when the accounts are ready, not when the date forces it. Leopardo, for the firm and its client, in the same tool.",
-          "text": "Controlled close"
+          "vo": "The FEC export comes out in the expected format. The financial year closes when the accounts are ready, not when the date demands it. Leopardo, for the firm and its client, in the same tool.",
+          "text": "Close when ready."
         }
       ]
     }

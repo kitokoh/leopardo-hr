@@ -10,6 +10,7 @@ use App\Modules\RestaurantManager\Domain\Enums\RestaurantRecordStatus;
 use App\Modules\RestaurantManager\Domain\Enums\RestaurantReviewStatus;
 use App\Modules\RestaurantManager\Domain\Models\RestaurantBranch;
 use App\Modules\RestaurantManager\Domain\Models\RestaurantCategory;
+use App\Modules\RestaurantManager\Domain\Models\RestaurantDeliveryZone;
 use App\Modules\RestaurantManager\Domain\Models\RestaurantHour;
 use App\Modules\RestaurantManager\Domain\Models\RestaurantProduct;
 use App\Modules\RestaurantManager\Domain\Models\RestaurantReview;
@@ -153,8 +154,38 @@ class RestaurantPublicDirectoryQueryService
                 'reviews_count' => $rating['reviews_count'],
                 'hours' => $this->publicHours($branch),
                 'menu' => $this->publishedMenu($branch),
+                // #10219 — zones de livraison actives : le client doit pouvoir
+                // choisir la sienne, sinon la commande livrée est impossible.
+                // Seuls le nom, le frais et le minimum sont exposés.
+                'delivery_zones' => $this->publicDeliveryZones($branch),
             ];
         });
+    }
+
+    /**
+     * #10219 — Zones de livraison actives de la branche, en DTO public.
+     *
+     * `id` est nécessaire au tunnel de commande (`delivery_zone_id`), mais il
+     * est borné à la branche par le serveur — une zone d'une autre branche est
+     * refusée en 422.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public function publicDeliveryZones(RestaurantBranch $branch): array
+    {
+        return RestaurantDeliveryZone::query()
+            ->where('branch_id', $branch->id)
+            ->where('status', RestaurantRecordStatus::ACTIVE)
+            ->orderBy('name')
+            ->get()
+            ->map(fn (RestaurantDeliveryZone $zone): array => [
+                'id' => (int) $zone->id,
+                'name' => $zone->name,
+                'fee_minor' => (int) $zone->fee_minor,
+                'min_order_minor' => $zone->min_order_minor === null ? null : (int) $zone->min_order_minor,
+            ])
+            ->values()
+            ->all();
     }
 
     /**
@@ -233,6 +264,10 @@ class RestaurantPublicDirectoryQueryService
             ->where(function ($query) use ($branch): void {
                 $query->where('branch_id', $branch->id)->orWhereNull('branch_id');
             })
+            // #10217 — les allergènes sont chargés avec le menu : sans eager
+            // loading, chaque produit déclencherait une requête (N+1) sur une
+            // carte de 60 à 120 produits.
+            ->with('allergens')
             ->orderBy('name')
             ->get()
             ->groupBy('category_id');
@@ -263,6 +298,17 @@ class RestaurantPublicDirectoryQueryService
                             'price_minor' => (int) $product->price_minor,
                             'currency' => $product->currency,
                             'image_asset_id' => $product->image_asset_id,
+                            // #10217 — codes du référentiel figé uniquement, avec
+                            // leur présence. Un produit sans allergène déclaré
+                            // renvoie `[]`, jamais `null` : le client n'a pas à
+                            // distinguer « pas d'allergène » de « pas de donnée ».
+                            'allergens' => $product->allergens
+                                ->map(fn ($allergen): array => [
+                                    'code' => (string) $allergen->allergen_code,
+                                    'presence' => (string) $allergen->presence,
+                                ])
+                                ->values()
+                                ->all(),
                         ])
                         ->values()
                         ->all(),

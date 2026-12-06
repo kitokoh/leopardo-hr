@@ -154,6 +154,16 @@ return [
             'killable' => true,
             'description' => 'Solution HealthManager (hôpitaux et cliniques privées : patients, rendez-vous, hospitalisations, facturation des soins).',
         ],
+        // SALON-001 (#10238) — verticale salon de coiffure. Fail-closed :
+        // désactivée par défaut, activable par tenant (`company.features`)
+        // ou par kill switch global.
+        'salon' => [
+            'scope' => 'solution',
+            'default' => false,
+            'since' => '4.35.0',
+            'killable' => true,
+            'description' => 'Solution Salon (salle de coiffure : prestations, équipe, horaires, agenda, fiches clients et espace client).',
+        ],
         'travelagency' => [
             'scope' => 'solution',
             'default' => false,

@@ -37,6 +37,13 @@ export interface PublicRestaurantHour {
   is_closed: boolean;
 }
 
+export interface PublicProductAllergen {
+  /** Code du référentiel figé (INCO 1169/2011) : `gluten`, `milk`… */
+  code: string;
+  /** `contains` (dans la recette) ou `may_contain` (traces possibles). */
+  presence: 'contains' | 'may_contain';
+}
+
 export interface PublicMenuProduct {
   code: string;
   name: string;
@@ -44,6 +51,16 @@ export interface PublicMenuProduct {
   price_minor: number;
   currency: string;
   image_asset_id?: number | null;
+  /** #10217 — toujours un tableau, jamais null (vide si rien n'est déclaré). */
+  allergens?: PublicProductAllergen[];
+}
+
+/** #10219 — zone de livraison proposée au client. */
+export interface PublicDeliveryZone {
+  id: number;
+  name: string;
+  fee_minor: number;
+  min_order_minor: number | null;
 }
 
 export interface PublicMenuCategory {
@@ -69,6 +86,8 @@ export interface PublicRestaurantProfile {
   timezone: string | null;
   hours: PublicRestaurantHour[];
   menu: PublicMenuCategory[];
+  /** #10219 — zones actives ; vide si la livraison n'est pas proposée. */
+  delivery_zones?: PublicDeliveryZone[];
   rating_avg: number | null;
   reviews_count: number;
 }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Middleware\Retail;
 
+use App\Modules\Retail\Domain\Support\RetailFeatures;
 use Closure;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -36,7 +37,7 @@ class EnsureRetailModuleMiddleware
             ], 403);
         }
 
-        if (! $company->hasFeature('retail')) {
+        if (! RetailFeatures::anyEnabled($company)) {
             return new JsonResponse([
                 'error' => 'FEATURE_NOT_ENABLED',
                 'message' => 'Your plan does not include the Retail module.',

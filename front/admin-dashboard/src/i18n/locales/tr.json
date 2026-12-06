@@ -1662,7 +1662,8 @@
     "audienceB2bDesc": "Şirketlere, toptancılara veya bayilere satış yapıyorum.",
     "progressAccount": "Hesap",
     "progressVerify": "Doğrulama",
-    "progressReady": "Alan hazır"
+    "progressReady": "Alan hazır",
+    "progressAria": "Kayıt ilerlemesi"
   },
   "companies": {
     "toast": {
@@ -5314,7 +5315,34 @@
       "reviewSubmitted": "Değerlendirme gönderildi, moderasyon bekliyor.",
       "reviewNotEligible": "Değerlendirme yalnızca servis edilen veya teslim edilen bir siparişten sonra yapılabilir.",
       "reviewDuplicate": "Bu sipariş için zaten bir değerlendirme gönderildi.",
-      "reviewError": "Değerlendirme gönderilemedi. Tekrar deneyin."
+      "reviewError": "Değerlendirme gönderilemedi. Tekrar deneyin.",
+      "deliveryAddressLabel": "Teslimat adresi",
+      "deliveryInstructionsLabel": "Teslimat talimatları (isteğe bağlı)",
+      "deliveryAddressRequired": "Teslimat için bir adres girin.",
+      "orderError": "Sipariş kaydedilemedi. Bilgilerinizi kontrol edip tekrar deneyin.",
+      "deliveryZoneLabel": "Teslimat bölgesi",
+      "deliveryZonePlaceholder": "Bölge seçin",
+      "deliveryZoneMinimum": "minimum",
+      "deliveryZoneRequired": "Teslimat için bölgenizi seçin.",
+      "deliveryMinimumNotReached": "Bu bölgenin minimum tutarına ulaşılmadı. Bir ürün ekleyin.",
+      "deliveryUnavailable": "Bu işletme teslimat yapmıyor. Teslim almayı seçin.",
+      "allergensTitle": "Alerjenler",
+      "allergenContains": "içerir",
+      "allergenMayContain": "eser miktarda içerebilir",
+      "gluten": "Gluten",
+      "crustaceans": "Kabuklular",
+      "eggs": "Yumurta",
+      "fish": "Balık",
+      "peanuts": "Yer fıstığı",
+      "soybeans": "Soya",
+      "milk": "Süt",
+      "nuts": "Sert kabuklu yemişler",
+      "celery": "Kereviz",
+      "mustard": "Hardal",
+      "sesame": "Susam",
+      "sulphites": "Sülfitler",
+      "lupin": "Acı bakla",
+      "molluscs": "Yumuşakçalar"
     },
     "payments": {
       "title": "Tahsilat",
@@ -7134,7 +7162,12 @@
       "loading": "Yükleniyor…",
       "edit": "Düzenle",
       "remove": "Sil",
-      "close": "Kapat"
+      "close": "Kapat",
+      "paginationPrevious": "Önceki",
+      "paginationNext": "Sonraki",
+      "paginationPage": "Sayfa",
+      "paginationOf": "/",
+      "paginationTotal": "toplam"
     },
     "stations": {
       "title": "İstasyonlar",
@@ -7460,7 +7493,15 @@
       "taskStatus_cancelled": "İptal",
       "taskAction_in_progress": "Başlat",
       "taskAction_done": "Tamamla",
-      "taskAction_cancelled": "İptal"
+      "taskAction_cancelled": "İptal",
+      "assignedToLabel": "Atanan",
+      "assign": "Ata",
+      "assignTitle": "Olayı ata",
+      "assignRequired": "Bir çalışan seçin.",
+      "assignFailed": "Atama başarısız oldu.",
+      "noEmployees": "Rehberde kullanılabilir çalışan yok.",
+      "unassigned": "Atanmamış",
+      "assignHint": "Bu olayı ele alacak çalışanı seçin."
     },
     "alerts": {
       "title": "Uyarılar",
@@ -7477,7 +7518,7 @@
       "resolve": "Çöz",
       "transitionFailed": "Uyarı üzerindeki işlem başarısız.",
       "preferencesTitle": "Bildirim tercihleri",
-      "preferencesSubtitle": "Sunucunun bu istasyon için sizi bilgilendirdiği kanallar.",
+      "preferencesSubtitle": "Sunucunun bu istasyon için size bildirim gönderdiği kanallar.",
       "preferencesEmpty": "Kayıtlı tercih yok.",
       "status_open": "Açık",
       "status_acknowledged": "Onaylandı",
@@ -7489,7 +7530,20 @@
       "channel": "Kanal",
       "enabled": "Etkin",
       "enabledYes": "Evet",
-      "enabledNo": "Hayır"
+      "enabledNo": "Hayır",
+      "preferencesSave": "Tercihleri kaydet",
+      "preferencesSaved": "Tercihler kaydedildi.",
+      "preferencesSaveFailed": "Tercihler kaydedilemedi.",
+      "preferencesEditHint": "Bildirim almak istediğiniz kanalları işaretleyin.",
+      "preferencesReadOnly": "Bu tercihleri değiştirme yetkiniz yok.",
+      "channel_in_app": "Uygulama içi",
+      "channel_email": "E-posta",
+      "channel_push": "Anlık bildirim",
+      "eventType_reading_anomaly": "Okuma anomalisi",
+      "eventType_stock_variance": "Stok farkı",
+      "eventType_missing_close": "Eksik kapanış",
+      "eventType_maintenance_due": "Bakım zamanı",
+      "eventType_incident": "Olay"
     },
     "reports": {
       "title": "Raporlar",

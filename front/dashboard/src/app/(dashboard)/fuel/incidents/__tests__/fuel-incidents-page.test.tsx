@@ -36,6 +36,13 @@ beforeEach(() => {
 
 const STATIONS = { data: [{ id: 1, name: 'Station A' }] };
 
+const EMPLOYEES = {
+  data: [
+    { id: 1, first_name: 'Moussa', last_name: 'Diallo' },
+    { id: 2, first_name: 'Awa', last_name: 'Ndiaye' },
+  ],
+};
+
 const INCIDENTS = {
   data: [
     {
@@ -102,6 +109,7 @@ function mockLoad(overrides: Record<string, unknown> = {}) {
     if (key) {
       return jsonResponse(overrides[key]);
     }
+    if (path.startsWith('/employees')) return jsonResponse(EMPLOYEES);
     if (path.startsWith('/fuel-station/stations')) return jsonResponse(STATIONS);
     if (path.startsWith('/fuel-station/incidents')) return jsonResponse(INCIDENTS);
     if (path.startsWith('/fuel-station/maintenance-tasks')) return jsonResponse(TASKS);
@@ -205,9 +213,6 @@ describe('Incidents & maintenance (FUEL-MGR-02)', () => {
 
   it('affiche l’erreur API telle quelle quand une transition est refusée', async () => {
     const user = userEvent.setup();
-    mockLoad({
-      '/fuel-station/incidents/7/transition': { message: 'Transition interdite par le workflow' },
-    });
     // La transition doit échouer : on force un 422 sur ce chemin précis.
     mockedApiFetch.mockImplementation(async (path: string, init?: RequestInit) => {
       if (path === '/fuel-station/incidents/7/transition' && init?.method === 'POST') {
@@ -222,9 +227,135 @@ describe('Incidents & maintenance (FUEL-MGR-02)', () => {
     render(<FuelIncidentsPage />);
     await screen.findByTestId('incident-row-7');
 
-    await user.click(screen.getByTestId('incident-7-to-assigned'));
+    await user.click(screen.getByTestId('incident-7-to-in_progress'));
 
     expect(await screen.findByText('Transition interdite par le workflow')).toBeInTheDocument();
+  });
+
+  it('assigne un incident à l’employé choisi (FUEL-MGR-06)', async () => {
+    const user = userEvent.setup();
+    mockLoad();
+
+    render(<FuelIncidentsPage />);
+    await screen.findByTestId('incident-row-7');
+
+    // Le bouton « Assigner » ouvre la modale : le serveur exige un `assigned_to`.
+    await user.click(screen.getByTestId('incident-7-to-assigned'));
+    const select = await screen.findByTestId('assign-employee');
+    await user.selectOptions(select, '2');
+    await user.click(screen.getByTestId('assign-submit'));
+
+    await waitFor(() => {
+      const call = mockedApiFetch.mock.calls.find(
+        ([path, init]) => path === '/fuel-station/incidents/7/assign' && init?.method === 'POST',
+      );
+      expect(call).toBeDefined();
+      const body = JSON.parse(String(call?.[1]?.body)) as Record<string, unknown>;
+      // Un entier, jamais une chaîne vide : le serveur rejette `assigned_to <= 0`.
+      expect(body.assigned_to).toBe(2);
+    });
+  });
+
+  it('refuse l’assignation sans employé sélectionné', async () => {
+    const user = userEvent.setup();
+    mockLoad();
+
+    render(<FuelIncidentsPage />);
+    await screen.findByTestId('incident-row-7');
+
+    await user.click(screen.getByTestId('incident-7-to-assigned'));
+    await screen.findByTestId('assign-employee');
+    await user.click(screen.getByTestId('assign-submit'));
+
+    expect(await screen.findByText('Sélectionnez un employé.')).toBeInTheDocument();
+    expect(
+      mockedApiFetch.mock.calls.some(
+        ([path, init]) => path === '/fuel-station/incidents/7/assign' && init?.method === 'POST',
+      ),
+    ).toBe(false);
+  });
+
+  it('affiche l’employé assigné dans la liste', async () => {
+    mockLoad();
+
+    render(<FuelIncidentsPage />);
+    await screen.findByTestId('incident-row-7');
+
+    // Incident 8 est assigné à l'employé 2 (Awa Ndiaye) : nom lisible, pas `#2`.
+    expect(await screen.findByTestId('incident-8-assignee')).toHaveTextContent('Awa Ndiaye');
+    expect(screen.getByTestId('incident-7-assignee')).toHaveTextContent('Non assigné');
+  });
+
+  it('dit honnêtement qu’aucun employé n’est disponible', async () => {
+    const user = userEvent.setup();
+    mockLoad({ '/employees': { data: [] } });
+
+    render(<FuelIncidentsPage />);
+    await screen.findByTestId('incident-row-7');
+
+    await user.click(screen.getByTestId('incident-7-to-assigned'));
+
+    expect(await screen.findByTestId('assign-no-employees')).toBeInTheDocument();
+    expect(screen.getByTestId('assign-submit')).toBeDisabled();
+  });
+
+  it('pagine les incidents côté serveur (FUEL-MGR-08)', async () => {
+    const user = userEvent.setup();
+    mockedApiFetch.mockImplementation(async (path: string) => {
+      if (path.startsWith('/employees')) return jsonResponse(EMPLOYEES);
+      if (path.startsWith('/fuel-station/stations')) return jsonResponse(STATIONS);
+      if (path.startsWith('/fuel-station/incidents')) {
+        const page = new URL(path, 'http://x').searchParams.get('page') ?? '1';
+        return jsonResponse({
+          data: page === '2' ? [{ ...INCIDENTS.data[0], id: 99, title: 'Incident page 2' }] : INCIDENTS.data,
+          meta: { current_page: Number(page), last_page: 2, total: 3 },
+        });
+      }
+      if (path.startsWith('/fuel-station/maintenance-tasks')) {
+        return jsonResponse({ data: TASKS.data, meta: { current_page: 1, last_page: 1, total: 1 } });
+      }
+      return jsonResponse({ data: [] });
+    });
+
+    render(<FuelIncidentsPage />);
+    await screen.findByTestId('incident-row-7');
+
+    expect(screen.getByTestId('incident-pagination-summary')).toHaveTextContent('1');
+    expect(screen.getByTestId('incident-pagination-prev')).toBeDisabled();
+
+    await user.click(screen.getByTestId('incident-pagination-next'));
+
+    expect(await screen.findByText('Incident page 2')).toBeInTheDocument();
+    expect(screen.getByTestId('incident-pagination-next')).toBeDisabled();
+  });
+
+  it('revient en page 1 quand un filtre change', async () => {
+    const user = userEvent.setup();
+    const requestedPages: string[] = [];
+    mockedApiFetch.mockImplementation(async (path: string) => {
+      if (path.startsWith('/employees')) return jsonResponse(EMPLOYEES);
+      if (path.startsWith('/fuel-station/stations')) return jsonResponse(STATIONS);
+      if (path.startsWith('/fuel-station/incidents')) {
+        const page = new URL(path, 'http://x').searchParams.get('page') ?? '1';
+        requestedPages.push(page);
+        return jsonResponse({ data: INCIDENTS.data, meta: { current_page: Number(page), last_page: 2, total: 3 } });
+      }
+      if (path.startsWith('/fuel-station/maintenance-tasks')) {
+        return jsonResponse({ data: [], meta: { current_page: 1, last_page: 1, total: 0 } });
+      }
+      return jsonResponse({ data: [] });
+    });
+
+    render(<FuelIncidentsPage />);
+    await screen.findByTestId('incident-row-7');
+
+    await user.click(screen.getByTestId('incident-pagination-next'));
+    await waitFor(() => expect(requestedPages).toContain('2'));
+
+    await user.selectOptions(screen.getByTestId('filter-severity'), 'critical');
+
+    // Un filtre change le jeu de résultats : rester en page 2 afficherait du vide.
+    await waitFor(() => expect(requestedPages[requestedPages.length - 1]).toBe('1'));
   });
 
   it('liste les tâches de maintenance et propose leurs transitions', async () => {

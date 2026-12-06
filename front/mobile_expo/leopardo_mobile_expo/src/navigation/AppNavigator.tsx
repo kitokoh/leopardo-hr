@@ -20,6 +20,8 @@ import { ProfileScreen } from '../screens/main/ProfileScreen';
 import { VerticalsScreen } from '../screens/modules/VerticalsScreen';
 import { ModuleScreen } from '../screens/modules/ModuleScreen';
 import { ProductionScreen } from '../screens/modules/ProductionScreen';
+// BC-37 FARM OS (#10261) — ecrans terrain de l'exploitation agricole.
+import { FarmModuleScreen } from '../screens/modules/FarmModuleScreen';
 import { ModuleActionScreen } from '../screens/modules/ModuleActionScreen';
 import { ModulesPlanScreen } from '../screens/modules/ModulesPlanScreen';
 import { MODULE_WRITES } from '../verticals/actions';
@@ -197,6 +199,12 @@ function MainNavigator() {
           // l'ecran generique de lecture ne suffit pas, d'ou l'ecran dedie.
           route.params.moduleKey === 'production' ? (
             <ProductionScreen onBack={() => navigation.goBack()} />
+          ) : route.params.moduleKey === 'farm' ? (
+            // BC-37 FARM OS (#10261) — l'eleveur consulte son exploitation
+            // depuis le terrain : effectif, travaux du jour, retards. Le
+            // registre declaratif ne sait afficher que des KPI generiques ;
+            // ces trois ecrans lisent les routes `/farm/*` reelles.
+            <FarmModuleScreen onBack={() => navigation.goBack()} />
           ) : (
             <ModuleScreen
               moduleKey={route.params.moduleKey}

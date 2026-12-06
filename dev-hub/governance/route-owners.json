@@ -54,6 +54,8 @@
     "api/routes/modules/restaurantmanager.php": "tenant",
     "api/routes/modules/retail.php": "tenant",
     "api/routes/modules/rh.php": "tenant",
+    "api/routes/modules/salon.php": "tenant",
+    "api/routes/modules/salon_public.php": "public",
     "api/routes/modules/search_intelligence.php": "mixed",
     "api/routes/modules/showcase.php": "mixed",
     "api/routes/modules/solutions.php": "mixed",
