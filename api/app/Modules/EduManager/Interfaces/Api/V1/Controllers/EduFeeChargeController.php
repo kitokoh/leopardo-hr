@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\EduManager\Interfaces\Api\V1\Controllers;
 
+use App\Shared\Support\Pagination;
 use App\Core\Auth\Domain\Models\Employee;
 use App\Http\Controllers\Controller;
 use App\Modules\EduManager\Application\Actions\CreateEduFeeChargeAction;
@@ -116,7 +117,7 @@ class EduFeeChargeController extends Controller
 
         $charges = $query->orderByDesc('created_at')
             ->orderByDesc('id')
-            ->paginate((int) ($request->input('per_page') ?? 15));
+            ->paginate(Pagination::perPage($request, 15));
 
         return response()->json([
             'data' => collect($charges->items())

@@ -59,7 +59,9 @@ PUBLIC_SURFACES_MODULE = WEB_SRC / "modules/public-surfaces"
 # Plafond gele : nombre de `page.tsx` sous `(dashboard)` au moment de la garde.
 # Il ne peut que DECROITRE. Le baisser quand une route migre vers
 # `front/dashboard` ; ne jamais le relever pour faire passer une PR.
-DASHBOARD_PAGE_CEILING = 131
+# 2026-12-06 : 135 -> 128 apres l'extraction de `(dashboard)` vers
+# `front/dashboard` (#10311 / #10346).
+DASHBOARD_PAGE_CEILING = 128
 
 # Surfaces publiques : repertoires de `src/app` servis anonymement.
 #
@@ -96,7 +98,24 @@ def public_app_dirs() -> list[str]:
 PUBLIC_APP_DIRS = [
     "restaurants", "retail", "hospitality", "trade", "travel",
     "pharmacy", "vtc", "careers", "decouvrir", "guardian-portal",
+    "salon",
 ]
+
+# Modules metier qui sont en fait des SOCLES DE SURFACE PUBLIQUE.
+#
+# `modules/salon` (constat 2026-12-06) porte les coquilles de la vitrine Salon
+# et de l'espace client par slug (`SalonPublicShell`, `ClientShell`,
+# `SalonAccessGate`, `ui`) : `src/app/salon/*` les importe de plein droit. Il
+# n'est pas pour autant public au sens de la garde : le sous-dossier
+# `components/` est du socle de surface, mais un import de `@/modules/salon`
+# qui atteindrait `(dashboard)` resterait detecte (regle 1, chemin relatif).
+#
+# Un module ne figure ici que s'il ne depend QUE de `@/lib` horizontaux et de
+# `next/*` — jamais d'un autre module metier.
+PUBLIC_SURFACE_MODULES = {
+    "public-surfaces", "public-surface", "vitrine", "toolbox", "library", "ui",
+    "salon",
+}
 
 # Modules metier prives : un import depuis une surface publique est une fuite.
 #
@@ -107,8 +126,11 @@ PUBLIC_APP_DIRS = [
 # (route publique, lien tokenise) : la garde affichait « 0 fuite » alors que
 # la fuite existait. Un chemin relatif est le contournement le plus naturel
 # de l'alias, donc il doit etre couvert en priorite.
+# La liste d'exceptions vient de PUBLIC_SURFACE_MODULES, pour qu'ajouter un socle
+# de surface (ex. `salon`) n'exige pas de reecrire la regex au caractere pres.
+_ALLOWED_MODULES_RX = "|".join(sorted(PUBLIC_SURFACE_MODULES, key=len, reverse=True))
 PRIVATE_MODULE_RX = re.compile(
-    r"from\s+['\"](?:@/modules/(?!public-surfaces|public-surface|vitrine|toolbox|library|ui)"
+    r"from\s+['\"](?:@/modules/(?!" + _ALLOWED_MODULES_RX + r")"
     r"|@/app/\(dashboard\))"
     r"|from\s+['\"](?:\.\.?/)+\(dashboard\)/"
 )

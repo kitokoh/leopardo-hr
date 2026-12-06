@@ -117,8 +117,12 @@ describe('cloisonnement strict des domaines vitrines', () => {
       },
     });
     const res = proxy(req);
+    // ADR-0039 §3 étape 1 (#10311) — l'espace authentifié a été extrait dans
+    // `front/dashboard` : l'hôte standard redirige INCONDITIONNELLEMENT vers
+    // l'application dédiée, quel que soit le cookie. L'en-tête falsifié ne doit
+    // pas transformer cette redirection en 404 de vitrine.
     expect(res.status).toBe(307);
-    expect(res.headers.get('location')).toContain('/auth/login');
+    expect(res.headers.get('location')).toBe('https://app.leopardo-rh.com/dashboard');
   });
 });
 

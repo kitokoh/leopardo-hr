@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\EduManager\Interfaces\Api\V1\Controllers;
 
+use App\Shared\Support\Pagination;
 use App\Core\Auth\Domain\Models\Employee;
 use App\Http\Controllers\Controller;
 use App\Modules\EduManager\Domain\Models\EduGuardian;
@@ -46,7 +47,7 @@ class EduGuardianController extends Controller
             ->withCount('students')
             ->orderBy('last_name')
             ->orderBy('first_name')
-            ->paginate((int) ($request->input('per_page') ?? 50));
+            ->paginate(Pagination::perPage($request, 50));
 
         return response()->json([
             'data' => $guardians->getCollection()->map(fn (EduGuardian $guardian): array => $this->payload($guardian))->all(),

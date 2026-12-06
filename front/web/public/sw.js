@@ -84,6 +84,9 @@ const PROTECTED_PREFIXES = [
   // SALON-001 (#10244) — espace salon (zone dashboard) : agenda, clients,
   // notes internes. Jamais pré-caché.
   '/salon',
+  // EVENTS (#10284) — espace organisateur (zone dashboard) : billetterie,
+  // invités, budget. Jamais pré-caché.
+  '/evenements',
 ];
 
 function isProtectedPath(url) {

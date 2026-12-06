@@ -105,6 +105,11 @@
       "model": "App\\Modules\\Connectors\\Domain\\Models\\PlatformConnectorConnection",
       "reason": "Table PLATEFORME (schema public) SANS colonne company_id : ces connexions appartiennent a l'editeur (banques et PSP qui recoivent les paiements des tenants), pas a un tenant. Le mot company_id n'apparait que dans le docblock qui documente justement son absence — la garde le detecte par grep textuel. Trait inapplicable : le scope global fail-closed exclurait tout, faute de contexte tenant sur la surface plateforme (#9846).",
       "added": "2026-11-23"
+    },
+    {
+      "model": "App\\Modules\\Events\\Domain\\Models\\EventPublicLink",
+      "reason": "Annuaire PUBLIC cross-tenant de resolution slug -> (company_id, event_id) : company_id est un pointeur de routage, pas une cle d'isolation. Acces garde par le slug publie + le flag tenant events (404 uniforme, #10287).",
+      "added": "2026-12-06"
     }
   ],
   "legacy_pending_review": [

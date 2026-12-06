@@ -126,7 +126,7 @@ dev-tools/phpstan-debt-report.sh --json   # JSON agrege
 - Alignement doc/code : `../docs/GESTION_PROJET/ALIGNEMENT_DOCUMENTATION_MAIN_2026-04-26.md`
 - ERD : `../docs/dossierdeConception/04_architecture_erd/03_ERD_COMPLET.md`
 - Regles metier : `../docs/dossierdeConception/05_regles_metier/05_REGLES_METIER.md`
-- Prompt MVP actif : `../docs/PROMPTS_EXECUTION/v3/MVP-05_DASHBOARD_WEB.md`
+- Prompt MVP actif : `../docs/archive/prompts-execution/v3/MVP-05_DASHBOARD_WEB.md`
 
 ## Healthcheck & opérations
 

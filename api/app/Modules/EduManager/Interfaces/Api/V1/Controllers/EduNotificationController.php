@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\EduManager\Interfaces\Api\V1\Controllers;
 
+use App\Shared\Support\Pagination;
 use App\Core\Auth\Domain\Models\Employee;
 use App\Http\Controllers\Controller;
 use App\Modules\Communication\Domain\Models\CommunicationEvent;
@@ -40,7 +41,7 @@ class EduNotificationController extends Controller
             $query->where('event_name', $request->input('event_name'));
         }
 
-        $events = $query->orderByDesc('occurred_at')->paginate((int) ($request->input('per_page') ?? 15));
+        $events = $query->orderByDesc('occurred_at')->paginate(Pagination::perPage($request, 15));
 
         return response()->json([
             'data' => collect($events->items())->map(fn (CommunicationEvent $event): array => [

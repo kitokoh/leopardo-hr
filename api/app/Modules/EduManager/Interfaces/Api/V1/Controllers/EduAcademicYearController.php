@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\EduManager\Interfaces\Api\V1\Controllers;
 
+use App\Shared\Support\Pagination;
 use App\Core\Auth\Domain\Models\Employee;
 use App\Http\Controllers\Controller;
 use App\Modules\EduManager\Domain\Models\EduAcademicYear;
@@ -40,7 +41,7 @@ class EduAcademicYearController extends Controller
             $query->where('status', $request->input('status'));
         }
 
-        $years = $query->orderByDesc('start_date')->paginate((int) ($request->input('per_page') ?? 15));
+        $years = $query->orderByDesc('start_date')->paginate(Pagination::perPage($request, 15));
 
         return response()->json([
             'data' => collect($years->items())->map(fn (EduAcademicYear $year): array => $this->payload($year)),

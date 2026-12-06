@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\EduManager\Interfaces\Api\V1\Controllers;
 
+use App\Shared\Support\Pagination;
 use App\Core\Auth\Domain\Models\Employee;
 use App\Http\Controllers\Controller;
 use App\Modules\EduManager\Application\Actions\EnrollEduStudentAction;
@@ -48,7 +49,7 @@ class EduClassEnrollmentController extends Controller
             ->where('class_id', $class->getAttribute('id'))
             ->where('status', EduClassEnrollment::STATUS_ACTIVE)
             ->orderByDesc('enrolled_at')
-            ->paginate((int) ($request->input('per_page') ?? 50));
+            ->paginate(Pagination::perPage($request, 50));
 
         return response()->json([
             'data' => [

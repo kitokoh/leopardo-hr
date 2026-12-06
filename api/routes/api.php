@@ -123,6 +123,9 @@ Route::prefix('v1')->group(function (): void {
     Route::get('/health', HealthController::class)->middleware('throttle:60,1');
     Route::get('/health/live', [HealthController::class, 'live'])->middleware('throttle:60,1');
     Route::get('/health/ready', [HealthController::class, 'ready'])->middleware('throttle:60,1');
+    // #10398 — sonde FRAÎCHE (mail incluse), réservée aux super admins : le
+    // chemin chaud de `/ready` lit un verdict mis en cache 30 s.
+    Route::get('/health/diagnostics', [HealthController::class, 'diagnostics'])->middleware('throttle:60,1');
     // Platform-wide metrics (versions PHP/Laravel, drivers, tenant/employee
     // counts) are business intelligence + version fingerprinting material:
     // they must not be served anonymously. See issue #1466.
@@ -664,6 +667,11 @@ Route::prefix('v1')->group(function (): void {
     // derrière le feature flag `production` (fail-closed) + surface publique
     // de prise de commande (404 uniforme si le flag est coupé).
     require __DIR__.'/modules/production.php';
+
+    // EVENTS (#10284) — verticale événements : API privée derrière le feature
+    // flag `events` (gate `module.events`, fail-closed) + surface publique
+    // isolée (page par événement, billetterie, RSVP — 404 uniforme).
+    require __DIR__.'/modules/events.php';
 
     // BC-34 GEO — core géospatial transverse (GEO-02/#8351), feature flag `geo` (fail-closed).
     require __DIR__.'/modules/geo.php';

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\EduManager\Interfaces\Api\V1\Controllers;
 
+use App\Shared\Support\Pagination;
 use App\Core\Auth\Domain\Models\Employee;
 use App\Http\Controllers\Controller;
 use App\Modules\EduManager\Domain\Models\EduSubject;
@@ -34,7 +35,7 @@ class EduSubjectController extends Controller
             $query->where('status', $request->input('status'));
         }
 
-        $subjects = $query->orderBy('name')->paginate((int) ($request->input('per_page') ?? 15));
+        $subjects = $query->orderBy('name')->paginate(Pagination::perPage($request, 15));
 
         return response()->json([
             'data' => collect($subjects->items())->map(fn (EduSubject $subject): array => $this->payload($subject)),
