@@ -3,7 +3,7 @@
     "title": "Bounded Context Registry — Leopardo HR",
     "description": "Registre canonique machine-readable des bounded contexts (MAT-001, issue #5859). Référence humaine : docs/architecture/BOUNDED-CONTEXT-REGISTRY-AGENT-PLAN.md (plan de gouvernance, PR agent-readiness).",
     "maintained_by": "dev-hub/tools/check-bounded-context-registry.sh (garde CI)",
-    "updated": "2026-11-29"
+    "updated": "2026-12-05"
   },
   "_shared_exceptions": [
     {
@@ -1305,6 +1305,35 @@
         "BC-03",
         "BC-17",
         "BC-26"
+      ]
+    },
+    {
+      "code": "BC-43",
+      "name": "SALON",
+      "context": "Salon",
+      "responsibility": "Verticale salon de coiffure (SALON-001) : prestations, coiffeurs et invitations, horaires d'ouverture, conges, rendez-vous (agenda, transitions de statut), fiches et notes clients, espace client (reservation, deplacement, annulation) et PWA publique. Deux publics dans le meme tenant : equipe du salon (owner/staff) et clientele (role client), isolation par company_id.",
+      "owner": "Agent 43 — BC-SALON",
+      "priority": "P1",
+      "status": "active",
+      "paths": [
+        {
+          "path": "api/app/Modules/Salon",
+          "status": "active"
+        }
+      ],
+      "routes": [
+        "api/routes/modules/salon.php",
+        "api/routes/modules/salon_public.php"
+      ],
+      "migrations": [
+        "api/database/migrations/tenant"
+      ],
+      "events": [
+        "App\\Modules\\Salon\\Domain\\Events"
+      ],
+      "dependencies": [
+        "BC-02",
+        "BC-04"
       ]
     }
   ]

@@ -6,6 +6,7 @@ import 'core/offline/retail_offline_queue.dart';
 import 'core/storage/retail_local_store.dart';
 import 'core/theme/retail_theme.dart';
 import 'features/pos/open_session_screen.dart';
+import 'features/pos/stock_only_home_screen.dart';
 
 /// Point d'entree de l'application tablette POS Retail (#9215).
 ///
@@ -24,26 +25,44 @@ Future<void> main() async {
         retailLocalStoreProvider.overrideWithValue(store),
         retailOfflineQueueProvider.overrideWithValue(queue),
       ],
-      child: const RetailPosApp(),
+      child: RetailPosApp(mode: RetailAppMode.fromEnvironment()),
     ),
   );
 }
 
 /// Application tablette POS Retail.
+///
+/// Deux modes d'exploitation, choisis au deploiement :
+///  - `pos` (defaut) : caisse complete, demarre sur l'ouverture de session ;
+///  - `stock` : **stock seul**, demarre sur le choix de l'emplacement et ne
+///    demande JAMAIS d'ouvrir une caisse. Une tablette d'entrepot n'a pas de
+///    tiroir-caisse : exiger une session pour receptionner un carton etait le
+///    blocage identifie a l'audit.
 class RetailPosApp extends StatelessWidget {
-  const RetailPosApp({super.key, this.locationId = 1});
+  const RetailPosApp({
+    super.key,
+    this.locationId = 1,
+    this.mode = RetailAppMode.pos,
+  });
 
   /// Emplacement (boutique) servi par cette tablette (injecte au deploiement).
   final int locationId;
 
+  /// Mode d'exploitation (caisse ou stock seul).
+  final RetailAppMode mode;
+
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Leopardo POS Retail',
+      title: mode == RetailAppMode.stock
+          ? 'Leopardo Stock'
+          : 'Leopardo POS Retail',
       debugShowCheckedModeBanner: false,
       theme: RetailTheme.light(),
       darkTheme: RetailTheme.dark(),
-      home: OpenSessionScreen(locationId: locationId),
+      home: mode == RetailAppMode.stock
+          ? const StockOnlyHomeScreen()
+          : OpenSessionScreen(locationId: locationId),
     );
   }
 }

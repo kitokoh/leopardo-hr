@@ -225,6 +225,7 @@ export default async function RestaurantPage({ params, searchParams }: Restauran
           menu={restaurant.menu}
           initialReviews={reviews?.items ?? []}
           initialReviewsMeta={reviews?.meta ?? null}
+          deliveryZones={restaurant.delivery_zones ?? []}
         />
       </div>
     </div>

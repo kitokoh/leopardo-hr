@@ -63886,6 +63886,34 @@ paths:
           $ref: '#/components/responses/Error403'
         '422':
           $ref: '#/components/responses/Validation422'
+  /retail/products/by-barcode/{code}:
+    get:
+      operationId: api_get_retail_products_by_barcode
+      tags:
+      - Retail
+      summary: Resolution exacte d'un produit par code-barres (#10160)
+      description: |
+        Compare le code EXACTEMENT dans le tenant de l'acteur (pas de recherche
+        partielle). Repond 404 quand aucun produit ne porte ce code, pour que
+        le client mobile affiche « produit inconnu » et propose la creation.
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: code
+        in: path
+        required: true
+        description: Code-barres exact (EAN-13, Code128, ...)
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Produit trouve
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
   /retail/products/{product}:
     get:
       operationId: api_get_retail_products_by_product

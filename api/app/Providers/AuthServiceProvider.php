@@ -291,20 +291,40 @@ use App\Modules\RestaurantManager\Policies\RestaurantTaxRatePolicy;
 use App\Modules\RestaurantManager\Policies\RestaurantUnitPolicy;
 use App\Modules\RestaurantManager\Policies\RestaurantZonePolicy;
 use App\Modules\Retail\Domain\Models\RetailCategory;
+use App\Modules\Retail\Domain\Models\RetailInventoryCount;
 use App\Modules\Retail\Domain\Models\RetailLocation;
 use App\Modules\Retail\Domain\Models\RetailOnlineSettings;
 use App\Modules\Retail\Domain\Models\RetailOrder;
 use App\Modules\Retail\Domain\Models\RetailPosSession;
 use App\Modules\Retail\Domain\Models\RetailProduct;
+use App\Modules\Retail\Domain\Models\RetailPurchaseOrder;
+use App\Modules\Retail\Domain\Models\RetailReceiving;
 use App\Modules\Retail\Domain\Models\RetailStockLevel;
+use App\Modules\Retail\Domain\Models\RetailSupplier;
+use App\Modules\Retail\Domain\Models\RetailUnit;
 use App\Modules\Retail\Domain\Permissions\RetailPermissions;
 use App\Modules\Retail\Domain\Policies\RetailCategoryPolicy;
+use App\Modules\Retail\Domain\Policies\RetailInventoryCountPolicy;
 use App\Modules\Retail\Domain\Policies\RetailLocationPolicy;
 use App\Modules\Retail\Domain\Policies\RetailOnlineSettingsPolicy;
 use App\Modules\Retail\Domain\Policies\RetailOrderPolicy;
 use App\Modules\Retail\Domain\Policies\RetailPosSessionPolicy;
 use App\Modules\Retail\Domain\Policies\RetailProductPolicy;
+use App\Modules\Retail\Domain\Policies\RetailPurchaseOrderPolicy;
+use App\Modules\Retail\Domain\Policies\RetailReceivingPolicy;
 use App\Modules\Retail\Domain\Policies\RetailStockLevelPolicy;
+use App\Modules\Retail\Domain\Policies\RetailSupplierPolicy;
+use App\Modules\Retail\Domain\Policies\RetailUnitPolicy;
+use App\Modules\Salon\Domain\Models\SalonAppointment;
+use App\Modules\Salon\Domain\Models\SalonHour;
+use App\Modules\Salon\Domain\Models\SalonService;
+use App\Modules\Salon\Domain\Models\SalonStaffMember;
+use App\Modules\Salon\Domain\Models\SalonTimeOff;
+use App\Modules\Salon\Domain\Policies\SalonAppointmentPolicy;
+use App\Modules\Salon\Domain\Policies\SalonHourPolicy;
+use App\Modules\Salon\Domain\Policies\SalonServicePolicy;
+use App\Modules\Salon\Domain\Policies\SalonStaffMemberPolicy;
+use App\Modules\Salon\Domain\Policies\SalonTimeOffPolicy;
 use App\Modules\Showcase\Domain\Models\CompanyShowcase;
 use App\Modules\Showcase\Domain\Policies\CompanyShowcasePolicy;
 use App\Modules\Trade\Domain\Models\TradeCompanyProfile;
@@ -466,6 +486,12 @@ class AuthServiceProvider extends ServiceProvider
         Gate::policy(HealthStaffRole::class, HealthStaffRolePolicy::class);
         Gate::policy(HealthPatient::class, HealthPatientPolicy::class);
         Gate::policy(HealthAppointment::class, HealthAppointmentPolicy::class);
+        // Salon (SALON-001 #10238) — deny-by-default.
+        Gate::policy(SalonAppointment::class, SalonAppointmentPolicy::class);
+        Gate::policy(SalonService::class, SalonServicePolicy::class);
+        Gate::policy(SalonStaffMember::class, SalonStaffMemberPolicy::class);
+        Gate::policy(SalonHour::class, SalonHourPolicy::class);
+        Gate::policy(SalonTimeOff::class, SalonTimeOffPolicy::class);
         Gate::policy(HealthConsultation::class, HealthConsultationPolicy::class);
         Gate::policy(HealthPrescription::class, HealthPrescriptionPolicy::class);
         Gate::policy(HealthPrescriptionItem::class, HealthPrescriptionItemPolicy::class);
@@ -557,6 +583,13 @@ class AuthServiceProvider extends ServiceProvider
         // — Retail (BC-17 #7673 : gestion de stock — emplacements, niveaux, mouvements)
         Gate::policy(RetailLocation::class, RetailLocationPolicy::class);
         Gate::policy(RetailStockLevel::class, RetailStockLevelPolicy::class);
+        // — Retail (BC-17 #10161 : chaine d'approvisionnement — fournisseurs,
+        // unites, bons de commande, receptions, inventaires physiques)
+        Gate::policy(RetailSupplier::class, RetailSupplierPolicy::class);
+        Gate::policy(RetailUnit::class, RetailUnitPolicy::class);
+        Gate::policy(RetailPurchaseOrder::class, RetailPurchaseOrderPolicy::class);
+        Gate::policy(RetailReceiving::class, RetailReceivingPolicy::class);
+        Gate::policy(RetailInventoryCount::class, RetailInventoryCountPolicy::class);
         // — Retail (BC-17 #7674 : POS v1 — sessions de caisse, commandes, paiements)
         Gate::policy(RetailPosSession::class, RetailPosSessionPolicy::class);
         Gate::policy(RetailOrder::class, RetailOrderPolicy::class);

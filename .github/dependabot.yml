@@ -70,6 +70,39 @@ updates:
         patterns:
           - "*"
 
+  # npm — application Expo « mobile » (React Native)
+  # Angle mort corrigé : ce package-lock.json n'était surveillé par AUCUN
+  # écosystème. 30 alertes Dependabot ouvertes au 2026-12-04.
+  - package-ecosystem: "npm"
+    directory: "/front/mobile_expo/leopardo_mobile_expo"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 10
+    ignore:
+      - dependency-name: "typescript"
+        # TS majeur = lot de migration dédié, pas un bump groupé (#8078)
+        update-types: ["version-update:semver-major"]
+    groups:
+      mobile-expo-dependencies:
+        patterns:
+          - "*"
+
+  # npm — application Expo « public » (React Native)
+  # Angle mort corrigé : 30 alertes Dependabot ouvertes au 2026-12-04.
+  - package-ecosystem: "npm"
+    directory: "/front/mobile_expo/leopardo_public_expo"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 10
+    ignore:
+      - dependency-name: "typescript"
+        # TS majeur = lot de migration dédié, pas un bump groupé (#8078)
+        update-types: ["version-update:semver-major"]
+    groups:
+      public-expo-dependencies:
+        patterns:
+          - "*"
+
   # pub — apps Flutter reelles du monorepo (front/mobile_apps/*)
   - package-ecosystem: "pub"
     directory: "/front/mobile_apps/leopardo_core"

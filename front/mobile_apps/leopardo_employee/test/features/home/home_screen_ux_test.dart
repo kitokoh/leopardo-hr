@@ -56,8 +56,12 @@ void main() {
 
   testWidgets('affiche un squelette pendant le chargement initial',
       (tester) async {
-    // Un repository qui ne répond jamais : l'écran reste en chargement.
-    await tester.pumpWidget(app(_FakeAuthRepository.pending()));
+    // Un repository qui ne repond pas tout de suite : l'ecran reste en
+    // chargement. On le complete en fin de test pour annuler le timer de
+    // `.timeout(12s)` de `checkAuth` — sinon le framework signale un timer
+    // encore pendant apres la destruction de l'arbre.
+    final repository = _FakeAuthRepository.pending();
+    await tester.pumpWidget(app(repository));
     await tester.pump();
 
     expect(find.byType(ShimmerLoading), findsWidgets);
@@ -183,22 +187,27 @@ Employee _employeeWith(MobileExperience experience) {
 /// `SecureStorage` et `Dio`) ; on étend donc la classe et on remplace la seule
 /// méthode que le démarrage appelle.
 class _FakeAuthRepository implements AuthRepository {
-  _FakeAuthRepository._(this._employee, this._neverCompletes);
+  _FakeAuthRepository._(this._employee, this._pending);
 
   factory _FakeAuthRepository.employee(Employee employee) =>
-      _FakeAuthRepository._(employee, false);
+      _FakeAuthRepository._(employee, null);
 
-  factory _FakeAuthRepository.pending() => _FakeAuthRepository._(null, true);
+  factory _FakeAuthRepository.pending() =>
+      _FakeAuthRepository._(null, Completer<Map<String, dynamic>?>());
 
   final Employee? _employee;
-  final bool _neverCompletes;
+  final Completer<Map<String, dynamic>?>? _pending;
+
+  /// Termine la reponse en attente (annule le timer de `.timeout`).
+  void complete() {
+    final pending = _pending;
+    if (pending != null && !pending.isCompleted) pending.complete(null);
+  }
 
   @override
   Future<Map<String, dynamic>?> checkAuth() async {
-    if (_neverCompletes) {
-      // Ne se termine jamais : l'écran reste dans son état de chargement.
-      return Completer<Map<String, dynamic>?>().future;
-    }
+    final pending = _pending;
+    if (pending != null) return pending.future;
     if (_employee == null) return null;
     return {'employee': _employee};
   }

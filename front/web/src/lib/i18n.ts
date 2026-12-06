@@ -148,6 +148,8 @@ export type CopyTree = {
       hospitality: string;
       /** BC-33 PHARMACY (#9621) — verticale officine (visibilité publique) */
       pharmacy: string;
+      /** BC-37 AGRICULTURE (#10256) — verticale Farm OS (exploitation agricole) */
+      farm: string;
     };
     /** #7225 — « Entreprise » (bandeau horizontal transverse) */
     sectionEnterprise: string;
@@ -863,6 +865,7 @@ const copy: Record<AppLocale, CopyTree> = {
         trade: 'Commerce international',
         hospitality: 'Hospitality',
         pharmacy: 'Pharmacie',
+        farm: 'Exploitation agricole',
       },
       sectionEnterprise: 'Entreprise',
       sectionModules: 'Modules & plan',
@@ -1603,6 +1606,7 @@ const copy: Record<AppLocale, CopyTree> = {
         trade: 'التجارة الدولية',
         hospitality: 'الضيافة',
         pharmacy: 'صيدلية',
+        farm: 'مزرعة',
       },
       sectionEnterprise: 'الشركة',
       sectionModules: 'الوحدات والخطة',
@@ -2339,6 +2343,7 @@ const copy: Record<AppLocale, CopyTree> = {
         trade: 'Uluslararası ticaret',
         hospitality: 'Konaklama',
         pharmacy: 'Eczane',
+        farm: 'Tarım işletmesi',
       },
       sectionEnterprise: 'Şirket',
       sectionModules: 'Modüller ve plan',
@@ -3075,6 +3080,7 @@ const copy: Record<AppLocale, CopyTree> = {
         trade: 'International trade',
         hospitality: 'Hospitality',
         pharmacy: 'Pharmacy',
+        farm: 'Farm',
       },
       sectionEnterprise: 'Company',
       sectionModules: 'Modules & plan',

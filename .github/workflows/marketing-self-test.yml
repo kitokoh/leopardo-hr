@@ -1,0 +1,58 @@
+name: Marketing Scripts Self-Test
+
+# Garde de la regle de segment (ADR-GTM-002).
+#
+# `build_marketing.py` porte `validate_scripts()` : un script `entreprise` ne peut
+# pas appeler a l'essai 14 jours, et son `cta_kind` doit etre `pilote`, `aucun` ou
+# `ressource`. La regle etait affirmee dans le README de DISTRIBUTION/ mais rien ne
+# l'executait : une PR pouvait reintroduire un CTA d'essai sur un film DAF sans
+# qu'aucun job ne rougisse. Ce workflow lance l'autotest sur chaque PR qui touche
+# `docs/marketing/`.
+#
+# Volontairement limite aux chemins concernes : les PR qui ne touchent pas le
+# marketing ne paient pas ce job.
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'docs/marketing/**'
+      - '.github/workflows/marketing-self-test.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'docs/marketing/**'
+      - '.github/workflows/marketing-self-test.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
+concurrency:
+  group: marketing-self-test-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  self-test:
+    timeout-minutes: 10
+    name: Marketing scripts segment rules (ADR-GTM-002)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          lfs: false
+
+      - name: Setup Python
+        uses: actions/setup-python@0b93645e9fea7318ecaed2b359559ac225c90a2b # v5
+        with:
+          python-version: '3.11'
+
+      - name: Run segment-rule self-test
+        run: python3 docs/marketing/build_marketing.py --self-test
+
+      - name: Validate scripts-video.json against the rules
+        run: python3 docs/marketing/build_marketing.py --out /tmp/marketing-build

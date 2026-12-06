@@ -26,21 +26,49 @@ import {
   EmptyState,
   ErrorBanner,
   Field,
+  Modal,
+  PaginationControls,
   Section,
   SelectInput,
   Toolbar,
   type BadgeTone,
 } from '../_components/fuel-ui';
 import {
+  EMPTY_PAGINATION,
   formatDateTime,
   readApiError,
   readCollection,
+  readCollectionPage,
   type FuelAlert,
   type FuelNotificationPreference,
   type FuelStationOption,
+  type PaginationMeta,
 } from '../_lib/fuel-api';
 
 const ALERT_STATUSES = ['open', 'acknowledged', 'resolved'] as const;
+
+/** Taille de page des listes de travail (le serveur plafonne a 100). */
+const PAGE_SIZE = 25;
+
+/**
+ * Matrice des préférences — miroir de `FuelNotificationPreference`.
+ *
+ * `EVENT_TYPES` et `CHANNELS` sont les constantes du domaine : le serveur
+ * rejette (422) toute valeur hors de ces listes, on ne propose donc que celles-là.
+ */
+const PREF_EVENT_TYPES = [
+  'reading_anomaly',
+  'stock_variance',
+  'missing_close',
+  'maintenance_due',
+  'incident',
+] as const;
+const PREF_CHANNELS = ['in_app', 'email', 'push'] as const;
+
+/** Clé stable d'une case de la matrice. */
+function prefKey(eventType: string, channel: string): string {
+  return `${eventType}|${channel}`;
+}
 
 function severityTone(severity: string): BadgeTone {
   switch (severity) {
@@ -89,7 +117,6 @@ export default function FuelAlertsPage() {
 
   const [stations, setStations] = useState<FuelStationOption[]>([]);
   const [alerts, setAlerts] = useState<FuelAlert[]>([]);
-  const [preferences, setPreferences] = useState<FuelNotificationPreference[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [working, setWorking] = useState(false);
@@ -98,30 +125,56 @@ export default function FuelAlertsPage() {
   const [filterStation, setFilterStation] = useState('');
   const [filterType, setFilterType] = useState('');
 
+  // FUEL-MGR-08 (#10254) — pagination serveur des alertes.
+  const [page, setPage] = useState(1);
+  const [meta, setMeta] = useState<PaginationMeta>(EMPTY_PAGINATION);
+
+  // FUEL-MGR-07 (#10253) — préférences éditables.
+  const [prefDraft, setPrefDraft] = useState<Record<string, boolean>>({});
+  const [prefSaving, setPrefSaving] = useState(false);
+  const [prefMessage, setPrefMessage] = useState('');
+  const [prefError, setPrefError] = useState('');
+
   const load = useCallback(async () => {
     setLoading(true);
     setError('');
     try {
-      const params = new URLSearchParams({ per_page: '100' });
+      const params = new URLSearchParams({ per_page: String(PAGE_SIZE), page: String(page) });
       if (filterStatus !== '') params.set('status', filterStatus);
       if (filterStation !== '') params.set('station_id', filterStation);
       if (filterType !== '') params.set('event_type', filterType);
 
-      const [stationRows, alertRows, prefs] = await Promise.all([
-        readCollection<FuelStationOption>('/fuel-station/stations?per_page=200'),
-        readCollection<FuelAlert>(`/fuel-station/alerts?${params.toString()}`),
+      const [stationRows, alertPage, prefs] = await Promise.all([
+        readCollection<FuelStationOption>('/fuel-station/stations?per_page=100'),
+        readCollectionPage<FuelAlert>(`/fuel-station/alerts?${params.toString()}`),
         readCollection<FuelNotificationPreference>('/fuel-station/notifications/preferences'),
       ]);
 
       setStations(stationRows);
-      setAlerts(alertRows);
-      setPreferences(prefs);
+      setAlerts(alertPage.data);
+      setMeta(alertPage.meta ?? EMPTY_PAGINATION);
+
+      // La matrice est initialisée depuis le serveur : une case absente est
+      // désactivée (le serveur ne notifie pas), jamais « activée par défaut ».
+      const draft: Record<string, boolean> = {};
+      for (const eventType of PREF_EVENT_TYPES) {
+        for (const channel of PREF_CHANNELS) {
+          draft[prefKey(eventType, channel)] = false;
+        }
+      }
+      for (const preference of prefs) {
+        const key = prefKey(preference.event_type, preference.channel);
+        if (key in draft) {
+          draft[key] = preference.enabled;
+        }
+      }
+      setPrefDraft(draft);
     } catch {
       setError(t(locale, 'fuel.alerts.loadError', 'Impossible de charger les alertes.'));
     } finally {
       setLoading(false);
     }
-  }, [filterStation, filterStatus, filterType, locale]);
+  }, [filterStation, filterStatus, filterType, locale, page]);
 
   useEffect(() => {
     void load();
@@ -164,6 +217,51 @@ export default function FuelAlertsPage() {
 
   const openCount = alerts.filter((alert) => alert.status === 'open').length;
 
+  /**
+   * Enregistre la matrice de préférences.
+   *
+   * `PUT /fuel-station/notifications/preferences` attend
+   * `{ preferences: [{ event_type, channel, enabled, station_id? }] }`
+   * (bulk upsert, 1 à 50 entrées). On envoie la matrice complète : c'est
+   * idempotent côté serveur (`updateOrCreate`) et cela évite de deviner quelles
+   * cases ont changé.
+   */
+  const savePreferences = async () => {
+    setPrefError('');
+    setPrefMessage('');
+    setPrefSaving(true);
+    try {
+      const payload = {
+        preferences: PREF_EVENT_TYPES.flatMap((eventType) =>
+          PREF_CHANNELS.map((channel) => ({
+            event_type: eventType,
+            channel,
+            enabled: prefDraft[prefKey(eventType, channel)] === true,
+          })),
+        ),
+      };
+      const res = await apiFetch('/fuel-station/notifications/preferences', {
+        method: 'PUT',
+        body: JSON.stringify(payload),
+      });
+      if (!res.ok) {
+        setPrefError(
+          await readApiError(
+            res,
+            t(locale, 'fuel.alerts.preferencesSaveFailed', "L'enregistrement des préférences a échoué."),
+          ),
+        );
+        return;
+      }
+      setPrefMessage(t(locale, 'fuel.alerts.preferencesSaved', 'Préférences enregistrées.'));
+      await load();
+    } catch {
+      setPrefError(t(locale, 'fuel.alerts.preferencesSaveFailed', "L'enregistrement des préférences a échoué."));
+    } finally {
+      setPrefSaving(false);
+    }
+  };
+
   return (
     <ModulePageShell
       icon={BellRing}
@@ -175,7 +273,14 @@ export default function FuelAlertsPage() {
       <Section title={t(locale, 'fuel.alerts.filtersTitle', 'Filtres')} testId="alert-filters">
         <Toolbar>
           <Field label={t(locale, 'fuel.alerts.status', 'Statut')}>
-            <SelectInput value={filterStatus} onChange={(e) => setFilterStatus(e.target.value)} data-testid="alert-filter-status">
+            <SelectInput
+              value={filterStatus}
+              onChange={(e) => {
+                setFilterStatus(e.target.value);
+                setPage(1);
+              }}
+              data-testid="alert-filter-status"
+            >
               <option value="">{t(locale, 'fuel.incidents.all', 'Tous')}</option>
               {ALERT_STATUSES.map((status) => (
                 <option key={status} value={status}>
@@ -185,7 +290,14 @@ export default function FuelAlertsPage() {
             </SelectInput>
           </Field>
           <Field label={t(locale, 'fuel.alerts.eventType', "Type d'événement")}>
-            <SelectInput value={filterType} onChange={(e) => setFilterType(e.target.value)} data-testid="alert-filter-type">
+            <SelectInput
+              value={filterType}
+              onChange={(e) => {
+                setFilterType(e.target.value);
+                setPage(1);
+              }}
+              data-testid="alert-filter-type"
+            >
               <option value="">{t(locale, 'fuel.incidents.all', 'Tous')}</option>
               {eventTypes.map((type) => (
                 <option key={type} value={type}>
@@ -195,7 +307,14 @@ export default function FuelAlertsPage() {
             </SelectInput>
           </Field>
           <Field label={t(locale, 'fuel.incidents.station', 'Station')}>
-            <SelectInput value={filterStation} onChange={(e) => setFilterStation(e.target.value)} data-testid="alert-filter-station">
+            <SelectInput
+              value={filterStation}
+              onChange={(e) => {
+                setFilterStation(e.target.value);
+                setPage(1);
+              }}
+              data-testid="alert-filter-station"
+            >
               <option value="">{t(locale, 'fuel.incidents.allStations', 'Toutes')}</option>
               {stations.map((station) => (
                 <option key={station.id} value={station.id}>
@@ -280,45 +399,97 @@ export default function FuelAlertsPage() {
                 ))}
               </tbody>
             </table>
+            <PaginationControls
+              meta={meta}
+              onPageChange={setPage}
+              testId="alert-pagination"
+              labels={{
+                previous: t(locale, 'fuel.common.paginationPrevious', 'Précédent'),
+                next: t(locale, 'fuel.common.paginationNext', 'Suivant'),
+                page: t(locale, 'fuel.common.paginationPage', 'Page'),
+                of: t(locale, 'fuel.common.paginationOf', 'sur'),
+                total: t(locale, 'fuel.common.paginationTotal', 'au total'),
+              }}
+            />
           </div>
         )}
       </Section>
 
       <Section
         title={t(locale, 'fuel.alerts.preferencesTitle', 'Préférences de notification')}
-        description={t(locale, 'fuel.alerts.preferencesSubtitle', 'Canaux sur lesquels le serveur vous notifie pour cette station.')}
+        description={t(locale, 'fuel.alerts.preferencesEditHint', 'Cochez les canaux sur lesquels vous voulez être notifié.')}
         testId="alert-preferences"
+        actions={
+          <button
+            type="button"
+            onClick={() => void savePreferences()}
+            disabled={prefSaving}
+            data-testid="preferences-save"
+            className="rounded-xl bg-amber-600 px-4 py-2 text-sm font-black text-white transition hover:bg-amber-700 disabled:opacity-50"
+          >
+            {prefSaving
+              ? t(locale, 'fuel.stations.saving', 'Enregistrement…')
+              : t(locale, 'fuel.alerts.preferencesSave', 'Enregistrer les préférences')}
+          </button>
+        }
       >
-        {preferences.length === 0 ? (
-          <EmptyState message={t(locale, 'fuel.alerts.preferencesEmpty', 'Aucune préférence enregistrée.')} />
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead>
-                <tr className="border-b border-slate-200 text-xs font-bold uppercase tracking-wide text-slate-500">
-                  <th scope="col" className="px-3 py-2">{t(locale, 'fuel.alerts.eventType', "Type d'événement")}</th>
-                  <th scope="col" className="px-3 py-2">{t(locale, 'fuel.alerts.channel', 'Canal')}</th>
-                  <th scope="col" className="px-3 py-2">{t(locale, 'fuel.alerts.enabled', 'Activé')}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {preferences.map((preference) => (
-                  <tr key={preference.id} className="border-b border-slate-100" data-testid={`preference-row-${preference.id}`}>
-                    <td className="px-3 py-2 font-semibold text-slate-800">{preference.event_type}</td>
-                    <td className="px-3 py-2 text-slate-600">{preference.channel}</td>
-                    <td className="px-3 py-2">
-                      <Badge tone={preference.enabled ? 'success' : 'neutral'}>
-                        {preference.enabled
-                          ? t(locale, 'fuel.alerts.enabledYes', 'Oui')
-                          : t(locale, 'fuel.alerts.enabledNo', 'Non')}
-                      </Badge>
-                    </td>
-                  </tr>
+        {prefError ? (
+          <p role="alert" className="mb-3 rounded-lg bg-red-50 px-3 py-2 text-sm font-semibold text-red-700">
+            {prefError}
+          </p>
+        ) : null}
+        {prefMessage ? (
+          <p role="status" className="mb-3 rounded-lg bg-emerald-50 px-3 py-2 text-sm font-semibold text-emerald-700">
+            {prefMessage}
+          </p>
+        ) : null}
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-sm">
+            <thead>
+              <tr className="border-b border-slate-200 text-xs font-bold uppercase tracking-wide text-slate-500">
+                <th scope="col" className="px-3 py-2">{t(locale, 'fuel.alerts.eventType', "Type d'événement")}</th>
+                {PREF_CHANNELS.map((channel) => (
+                  <th key={channel} scope="col" className="px-3 py-2 text-center">
+                    {t(locale, `fuel.alerts.channel_${channel}`, channel)}
+                  </th>
                 ))}
-              </tbody>
-            </table>
-          </div>
-        )}
+              </tr>
+            </thead>
+            <tbody>
+              {PREF_EVENT_TYPES.map((eventType) => (
+                <tr key={eventType} className="border-b border-slate-100" data-testid={`preference-row-${eventType}`}>
+                  <td className="px-3 py-2 font-semibold text-slate-800">
+                    {t(locale, `fuel.alerts.eventType_${eventType}`, eventType)}
+                  </td>
+                  {PREF_CHANNELS.map((channel) => {
+                    const key = prefKey(eventType, channel);
+                    return (
+                      <td key={channel} className="px-3 py-2 text-center">
+                        <input
+                          type="checkbox"
+                          checked={prefDraft[key] === true}
+                          onChange={(e) =>
+                            setPrefDraft((current) => ({ ...current, [key]: e.target.checked }))
+                          }
+                          aria-label={`${t(locale, `fuel.alerts.eventType_${eventType}`, eventType)} — ${t(
+                            locale,
+                            `fuel.alerts.channel_${channel}`,
+                            channel,
+                          )}`}
+                          data-testid={`pref-${eventType}-${channel}`}
+                          className="h-4 w-4 rounded border-slate-300 text-amber-600 focus:ring-amber-400"
+                        />
+                      </td>
+                    );
+                  })}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p className="mt-3 text-xs text-slate-400">
+          {t(locale, 'fuel.alerts.preferencesSubtitle')}
+        </p>
       </Section>
     </ModulePageShell>
   );

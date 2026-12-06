@@ -1,7 +1,8 @@
 # Positionnement vidéo — Leopardo
 
-**Statut** : document de travail marketing · **Version** : v9 (élargi) · **Date** : 2026-11-28 · **Portée** : les 38 scripts de `docs/marketing/`
-**Remplace** : la v8 du 2026-11-28, dont le cadrage était **trop étroit** (groupes multi-entités 500-5 000 salariés, DZ/MA/TN uniquement).
+**Statut** : document de travail marketing · **Version** : v10 (rangé sous l'ADR-GTM-001) · **Date** : 2026-12-05 · **Portée** : les 38 scripts de `docs/marketing/`
+**Remplace** : la v9 du 2026-11-28, qui plaçait trois publics à égalité et présentait le Free 0 € / Pilot 29 € comme porte d'entrée commerciale.
+**Arbitrage** : `docs/GOTO_MARKET/ADR_GTM_002_POSITIONNEMENT_VIDEO.md` (2026-12-05) — la cible commerciale est fixée par `ADR_GTM_001_STRATEGIE_UNIQUE.md`, pas par ce document.
 **Aligné sur** : `docs/REFERENTIEL_PRODUIT/MESSAGE.md` (P03), `POSITIONNEMENT_SUITE_METIER.md` (#7428), `docs/brand/BRAND_GUIDELINES.md`, `docs/REFERENTIEL_PRODUIT/METRIQUES_VITRINE.md`, `docs/architecture/adr/0014-plan-pricing-canonical-decisions.md`, `docs/architecture/adr/0034` et `0035` (surfaces publiques), `docs/specifications/SOLUTION_HOSPITALITY.md` + `docs/decisions/7947-hospitality-rentals.md` (gestion locative), `api/app/Modules/Payroll/Infrastructure/Services/CountryRulesResolver.php` (pays de paie).
 
 > Ce document ne crée **aucune** promesse nouvelle. Il reformule ce que le dépôt affirme déjà.
@@ -9,17 +10,33 @@
 
 ---
 
-## 0. Pourquoi la v8 est reprise
+## 0. Ce que la v10 change par rapport à la v9
+
+La v9 avait corrigé une erreur réelle de la v8 — réduire Leopardo à un seul segment amputait le produit — mais elle en a introduit une autre : elle a transformé **une capacité produit en priorité commerciale**. Trois publics à égalité, le Free 0 € et le Pilot 29 € présentés comme « porte d'entrée », et aucun CTA hiérarchisé. Résultat mesuré sur les 38 scripts : **13 appelaient à l'essai gratuit de 14 jours**, dont les trois films destinés au DAF et au DSI.
+
+La v10 garde l'apport de la v9 — le catalogue couvre bien trois publics — et le range sous la stratégie de distribution :
+
+| | v9 (2026-11-28) | v10 (2026-12-05) |
+|---|---|---|
+| Cible commerciale | Trois publics à égalité | **Groupe multi-entités 500-5 000 salariés** (ADR-GTM-001) |
+| Free 0 € / Pilot 29 € | « Porte d'entrée TPE » | Produits du **canal secondaire**, jamais le CTA d'un film `entreprise` |
+| Grand public | « Deuxième pilier » | Surface d'**acquisition organique**, pas une stratégie de distribution |
+| CTA | Non hiérarchisé | **Pilote 12 semaines** sur `entreprise`, essai 14 j sur `self-serve` |
+| Mot « tenants » | Ambiguïté laissée ouverte | **Tranché** : entreprise cliente hébergée (voir §2) |
+
+**Un catalogue n'est pas une stratégie de distribution.** Le fait que le produit sache servir un restaurateur, un voyageur et un entrepreneur de Dakar ne dit pas à qui l'équipe commerciale doit vendre en premier. C'est l'ADR-GTM-001 qui le dit, et il est postérieur de trois jours.
+
+### 0.1 Ce que la v9 avait raison de dire, et qui est conservé
 
 La v8 avait réduit Leopardo à un seul segment : **« groupes multi-entités de 500 à 5 000 salariés d'Algérie, du Maroc et de Tunisie »**. Ce cadrage est exact sur *un* de ses marchés, mais il **ampute le produit de deux tiers de sa réalité** :
 
 | Ce que la v8 disait | Ce que le dépôt montre |
 |---|---|
-| Une seule cible : le groupe multi-entités | Le produit sert aussi **les tenants** (voir §2 — mot ambigu, à arbitrer) et **le grand public** (portail public, 8 verticales, app `leopardo_public`) |
+| Une seule cible : le groupe multi-entités | Le produit sert aussi **les entreprises clientes** (voir §2 — mot tranché) et **le grand public** (portail public, 8 verticales, app `leopardo_public`) |
 | Trois pays : DZ, MA, TN | Le moteur de paie résout **21 pays**, dont **9 en Afrique francophone** (voir §4) |
-| Un ticket 30-80 k€/an, cycle 6-12 mois | Un plan **Free 0 €** public et un **Pilot à 29 €/mois** existent (ADR-0014) : l'entrée est aussi accessible à une TPE |
+| Un ticket 30-80 k€/an, cycle 6-12 mois | Un plan **Free 0 €** public et un **Pilot à 29 €/mois** existent (ADR-0014) : ils servent le **canal secondaire**, pas la cible entreprise |
 
-Un film qui ne parle qu'au DAF d'un groupe de 3 000 salariés laisse dehors le restaurateur, le pharmacien, le voyageur qui cherche un professionnel, et l'entrepreneur de Dakar ou d'Abidjan. **La v9 rétablit l'ampleur sans diluer le message** : chaque film garde *une* promesse, mais le catalogue couvre l'ensemble.
+Un film qui ne parle qu'au DAF d'un groupe de 3 000 salariés laisse dehors le restaurateur, le pharmacien, le voyageur qui cherche un professionnel, et l'entrepreneur de Dakar ou d'Abidjan. **La v9 rétablit l'ampleur sans diluer le message** : chaque film garde *une* promesse, mais le catalogue couvre l'ensemble. La v10 garde cette ampleur et lui rend sa hiérarchie : le catalogue est large, la cible commerciale est unique.
 
 ---
 
@@ -31,15 +48,23 @@ Un film qui ne parle qu'au DAF d'un groupe de 3 000 salariés laisse dehors le r
 
 Cette phrase est une **extension** du pitch canonique de `MESSAGE.md`, pas un remplacement : elle en reprend les termes exacts (« suite métier des entreprises de terrain », « RH & paie, pointage, absences, CRM, comptabilité et opérations, sur web, mobile et bornes ») et y ajoute les deux publics que la v8 avait perdus.
 
-### 1.2 Les trois publics, et ce que chacun achète
+### 1.2 Les trois publics du catalogue, et leur rang commercial
 
-| Public | Qui c'est | Ce qu'il vit | Ce que le film doit lui dire | Films concernés |
+**Un seul segment porte le chiffre d'affaires : le groupe multi-entités 500-5 000 salariés, entrée par le DAF, produit d'appel = pilote payant 12 semaines** (ADR-GTM-001). Les deux autres publics existent dans le catalogue et dans le canal secondaire ; ils ne pilotent ni le plan de distribution ni le CTA principal.
+
+| Public | Rang | Qui c'est | Ce que le film doit lui dire | Films concernés |
 |---|---|---|---|---|
-| **A — Les tenants** (voir §2 pour l'ambiguïté du mot) | Entreprises clientes de la plateforme : TPE, PME, groupes, et — dans une lecture possible — bailleurs/gestionnaires locatifs | Il gère des personnes, des heures, de l'argent, parfois des biens | « Un seul produit pour vos équipes, vos heures et vos comptes » | VID-01 à VID-04, VID-13 à VID-20, VID-33 à VID-38 |
-| **B — Le grand public** | Le client final du professionnel : le voyageur, le patient, le parent, le passager, l'acheteur | Il cherche un professionnel, un horaire, un prix, une disponibilité | « Trouvez, réservez, contactez — sans compte » | VID-05 à VID-12, VID-21 à VID-32 |
-| **C — Les entreprises d'Afrique francophone** | Dirigeants et DAF de Dakar, Abidjan, Douala, Cotonou, Lomé, Ouagadougou, Bamako, Niamey, Libreville… | Il paie avec des règles locales qu'aucune suite internationale ne connaît | « La paie de votre pays, dans le même produit » | VID-01, VID-04, VID-17, VID-22 |
+| **A — Le groupe multi-entités** | **Segment de référence** | Groupe 500-5 000 salariés, 3 entités juridiques minimum sur 2 pays ; entrée par le DAF puis le DSI | « Une paie pour toutes vos entités, et la preuve des heures » — CTA **pilote 12 semaines** | VID-01 à VID-04, VID-13 à VID-20, VID-33 à VID-38 |
+| **B — Le grand public** | Surface d'acquisition organique | Le client final du professionnel : le voyageur, le patient, le parent, le passager | « Trouvez, réservez, contactez — sans compte » | VID-05 à VID-12, VID-21 à VID-32 |
+| **C — Les entreprises d'Afrique francophone** | Extension du segment de référence | Dirigeants et DAF de Dakar, Abidjan, Douala, Cotonou, Lomé, Ouagadougou, Bamako, Niamey, Libreville… | « La paie de votre pays, dans le même produit » | VID-01, VID-04, VID-17, VID-22 |
+
+**Le public C n'est pas un troisième segment commercial** : c'est la même cible (entreprise de terrain, souvent multi-sites) sur un autre marché. Un groupe ivoirien de 800 salariés est un client `entreprise`, pas un public à part.
+
+**Le public B n'achète rien** : il utilise. Il n'a donc pas de stratégie de distribution propre — il alimente la découverte organique et sert d'argument de vente au professionnel (§3.2).
 
 **Règle d'or inchangée** : un film = **un** public = **une** promesse. C'est le *catalogue* qui couvre les trois, pas chaque film.
+
+**Règle de CTA, nouvelle en v10** : tout script classé `segment: entreprise` nomme le **pilote payant de 12 semaines**. L'essai gratuit de 14 jours est réservé aux scripts `segment: self-serve`. Le build refuse la combinaison inverse (`build_marketing.py --self-test`).
 
 ### 1.3 La catégorie, et pourquoi elle compte
 
@@ -54,23 +79,15 @@ Le dépôt s'appelle `leopardo-hr` et le domaine est `leopardo-rh.com` : ce sont
 
 ---
 
-## 2. ⚠️ Le mot « tenants » — ambiguïté à arbitrer, non tranchée ici
+## 2. Le mot « tenants » — tranché
 
-Le brief demande de couvrir « les besoins des tenants ». **Le dépôt donne au mot deux sens distincts, et ce document ne choisit pas à votre place.** Les deux lectures sont documentées ci-dessous ; l'arbitrage vous revient.
+**« Tenants » = les entreprises clientes hébergées sur la plateforme** (lecture 2, multi-tenant). Ce n'est pas un public : c'est le mot d'architecture qui désigne le client. La gestion locative (lecture 1) n'est pas un public non plus — c'est une **verticale** du catalogue, au même titre que la restauration ou la pharmacie.
 
-### Lecture 1 — « tenants » = locataires / gestion locative
+Arbitrage : `ADR_GTM_002_POSITIONNEMENT_VIDEO.md` (2026-12-05).
 
-Le dépôt porte une **verticale de gestion locative** complète et spécifiée :
+### Pourquoi cette lecture
 
-- `docs/specifications/SOLUTION_HOSPITALITY.md` §1 : « **Gestion locative** : baux (appartements / longue durée) et suivi des loyers (échéances, encaissements, retards). »
-- `docs/decisions/7947-hospitality-rentals.md` (D-7947, HOSP-005, BC-32) : modèles `HospitalityLease` / `HospitalityRentPayment`, arbitrages sur `billing_day`, statut `late` dérivé, refus d'un encaissement supérieur au dû (`422 RENT_AMOUNT_EXCEEDS_OUTSTANDING`).
-- Le script **VID-08** (« Hôtellerie : établissements, inventaire, baux et loyers ») et **VID-28** (« la chambre, le bail, la marge ») en parlent déjà.
-
-**Si c'est ce sens** : « les tenants » = les **bailleurs et gestionnaires de biens locatifs**, et le positionnement doit mettre en avant le bail, l'échéance, l'encaissement, la relance des impayés.
-
-### Lecture 2 — « tenants » = multi-tenant (architecture SaaS)
-
-Le dépôt est **multi-tenant par construction** :
+Le dépôt est multi-tenant par construction, et c'est cette acception que porte le vocabulaire produit :
 
 - `docs/REFERENTIEL_PRODUIT/TERMES.md` : « Statut produit : open-source, **multi-tenant**, mobile-first ».
 - `api/app/Core/Tenant/` : `TenantManager.php`, `TenantContextGuard.php`, `TenantCacheService.php`, `TenantScopedEvent.php`, `TenantContextMissingException.php`.
@@ -78,17 +95,23 @@ Le dépôt est **multi-tenant par construction** :
 - `docs/specifications/SOLUTION_HOSPITALITY.md` §2 : routes publiques où « le tenant est résolu **par la ressource** », « aucune donnée cross-tenant ».
 - `MESSAGE.md` : « isolation tenant » figure parmi les promesses autorisées.
 
-**Si c'est ce sens** : « les tenants » = les **entreprises clientes hébergées sur la plateforme**, et le positionnement doit mettre en avant l'isolation des données, le RBAC, l'audit, l'hébergement.
+### Ce que la gestion locative devient
 
-### Ce que ce document fait en attendant l'arbitrage
+Elle reste entièrement couverte — mais comme **verticale**, pas comme public :
 
-Il traite **les deux** : le §1.2 public A couvre les entreprises clientes (lecture 2) *et* les gestionnaires locatifs (lecture 1) ; le §3.1 autorise les deux familles de promesses, chacune avec sa preuve. **Aucun film ne dit « tenant » à l'écran** — le mot est un terme d'architecture, pas un mot de spectateur. Les scripts emploient « votre entreprise », « vos sociétés », « vos biens », « vos locataires » selon le contexte.
+- `docs/specifications/SOLUTION_HOSPITALITY.md` §1 : « **Gestion locative** : baux (appartements / longue durée) et suivi des loyers (échéances, encaissements, retards). »
+- `docs/decisions/7947-hospitality-rentals.md` (D-7947, HOSP-005, BC-32) : modèles `HospitalityLease` / `HospitalityRentPayment`, arbitrages sur `billing_day`, statut `late` dérivé, refus d'un encaissement supérieur au dû (`422 RENT_AMOUNT_EXCEEDS_OUTSTANDING`).
+- Les scripts **VID-08** (« Hôtellerie : établissements, inventaire, baux et loyers ») et **VID-28** (« la chambre, le bail, la marge ») en parlent déjà.
 
-> **Action requise de votre part** : indiquer laquelle des deux lectures (ou les deux) doit dominer le discours public. Tant que ce n'est pas tranché, les scripts restent écrits pour fonctionner dans les deux cas, sans jamais employer le mot « tenant » face caméra.
+Un bailleur qui gère un immeuble de 40 lots est un client `self-serve` ou `entreprise` selon sa taille — pas un public distinct.
+
+### Règle d'écriture, inchangée
+
+**Aucun film ne dit « tenant » à l'écran** — le mot est un terme d'architecture, pas un mot de spectateur. Les scripts emploient « votre entreprise », « vos sociétés », « vos biens », « vos locataires » selon le contexte.
 
 ---
 
-## 3. Le grand public — le deuxième pilier oublié par la v8
+## 3. Le grand public — surface d'acquisition organique
 
 Le dépôt ne sert pas seulement des entreprises : il sert **leurs clients**, sans compte.
 
@@ -172,9 +195,9 @@ Un film qui saute l'étape 1 ne crée pas de tension. Un film qui saute l'étape
 - **Export paie**, **isolation multi-tenant**, **RBAC**, **journal d'audit**, **auto-hébergement**.
 - **Packs métier offerts** : « vous payez la plateforme, pas le secteur ».
 - **21 pays de règles de paie en pilote** — le mot « pilote » est obligatoire.
-- **Plan Free 0 € (5 employés max)** et **Pilot 29 €/mois (30 employés max)** — ADR-0014. Utilisables pour parler aux TPE, jamais pour un groupe.
+- **Plan Free 0 € (5 employés max)** et **Pilot 29 €/mois (30 employés max)** — ADR-0014. **Canal secondaire uniquement** : nommables sur un script `self-serve`, jamais sur un script `entreprise`, jamais comme CTA d'un film destiné à un groupe.
 
-**Pour la gestion locative (lecture 1 de « tenants »)**
+**Pour la gestion locative (verticale du catalogue)**
 - **Baux, échéances, encaissements, retards** — `SOLUTION_HOSPITALITY.md` §1, D-7947.
 - **Multi-établissements** : hôtels, résidences, immeubles, maisons d'hôtes.
 
@@ -229,12 +252,12 @@ Un film qui saute l'étape 1 ne crée pas de tension. Un film qui saute l'étape
 
 ## 8. Application aux quatre films de la vague V1
 
-| Film | Rôle dans le positionnement | Ce qui change en v9 |
+| Film | Rôle dans le positionnement | Ce qui change en v10 |
 |---|---|---|
 | **VID-01** (90 s, pilier) | Fixe le vocabulaire : catégorie, publics, trio paie/pointage/contrôle, puis l'ampleur (packs, pays) | Cible élargie : entreprises et groupes multi-sites **et** Afrique francophone ; le beat 6 ouvre sur les packs et la vitrine publique, pas seulement « 39 modules » |
 | **VID-02** (30 s, cut) | Un seul message : une paie pour toutes vos entités | Cible élargie, CTA unique inchangé |
 | **VID-03** (15 s, bumper) | Installe le **nom** et la promesse | Inchangé sur le fond ; audience élargie |
-| **VID-04** (3 min, explainer) | Lève les objections : migration, sécurité, multi-pays, prix | Ajout explicite de l'Afrique francophone (pays nommés) et du plan Free/Pilot comme porte d'entrée TPE |
+| **VID-04** (3 min, explainer) | Lève les objections : migration, sécurité, multi-pays, prix | Ajout explicite de l'Afrique francophone (pays nommés) ; le Free/Pilot n'est **plus** présenté comme porte d'entrée — le CTA est le pilote 12 semaines |
 
 ### 8.1 Le fil rouge entre les quatre
 
@@ -285,7 +308,7 @@ Les commandes 1, 2 et 5 doivent renvoyer **rien** (hors lignes d'interdiction), 
 
 ## 10. Ce que ce document ne tranche pas
 
-- **⚠️ Le sens de « tenants »** — voir §2. Deux lectures documentées (gestion locative / multi-tenant), **arbitrage utilisateur requis**. Aucun film n'emploie le mot à l'écran.
+- **Le sens de « tenants »** — **tranché** (§2) : entreprise cliente hébergée. La gestion locative est une verticale, pas un public.
 - **Le prix affiché en vidéo** : l'ADR-0014 fixe Free 0 €, Pilot 29 €, Operations 79 €, Enterprise sur devis. Les films V1 ne citent **aucun prix** — décision volontaire, le prix vit sur la page tarifs. Une campagne prix demanderait une validation produit.
 - **L'URL du CTA** : `leopardo-rh.com` est l'identifiant figé (P03 §4) mais `PRODUCT_BRIEF.md` signale qu'il est **actuellement indisponible**. Les films affichent l'URL comme identifiant, jamais comme nom de produit ; une URL canonique stable doit être désignée avant tout lancement public.
 - **Le nombre exact de pays africains francophones** : non mesuré et non daté dans `METRIQUES_VITRINE.md`. Les scripts nomment les pays au lieu de les compter.

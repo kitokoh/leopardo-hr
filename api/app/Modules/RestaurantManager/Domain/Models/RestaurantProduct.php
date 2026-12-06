@@ -91,4 +91,14 @@ class RestaurantProduct extends Model
     {
         return $this->hasMany(RestaurantProductIngredient::class, 'product_id');
     }
+
+    /**
+     * #10217 (RESTO-PUB-01) - Allergenes declares sur le produit.
+     *
+     * @return HasMany<RestaurantProductAllergen, $this>
+     */
+    public function allergens(): HasMany
+    {
+        return $this->hasMany(RestaurantProductAllergen::class, 'product_id');
+    }
 }

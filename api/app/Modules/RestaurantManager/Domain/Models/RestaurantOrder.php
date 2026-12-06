@@ -69,6 +69,9 @@ class RestaurantOrder extends Model
         'note_redacted',
         'delivery_address',
         'delivery_instructions',
+        // #10219 / #10220 — frais figés et règlement attendu à la remise.
+        'delivery_fee_minor',
+        'payment_on_delivery',
         'idempotency_key',
         'version',
     ];
@@ -84,6 +87,9 @@ class RestaurantOrder extends Model
         'subtotal_minor' => 'integer',
         'tax_minor' => 'integer',
         'discount_minor' => 'integer',
+        // #10219 / #10220 — frais de livraison figés et règlement à la remise.
+        'delivery_fee_minor' => 'integer',
+        'payment_on_delivery' => 'boolean',
         'total_minor' => 'integer',
         'source' => OrderSource::class,
         'version' => 'integer',

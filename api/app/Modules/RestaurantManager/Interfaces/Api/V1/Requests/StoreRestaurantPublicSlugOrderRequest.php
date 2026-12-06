@@ -39,6 +39,9 @@ class StoreRestaurantPublicSlugOrderRequest extends FormRequest
             // emporter n'a pas d'adresse, et l'exiger la rendrait impossible.
             'delivery_address' => ['required_if:order_type,delivery', 'nullable', 'string', 'max:500'],
             'delivery_instructions' => ['sometimes', 'nullable', 'string', 'max:500'],
+            // #10219 — la zone porte le frais et le minimum de commande. Elle
+            // est exigée pour une livraison : sans elle, le total serait faux.
+            'delivery_zone_id' => ['required_if:order_type,delivery', 'nullable', 'integer', 'min:1'],
             'note' => ['sometimes', 'nullable', 'string', 'max:500'],
             'idempotency_key' => ['sometimes', 'nullable', 'string', 'max:64'],
             'items' => ['required', 'array', 'min:1', 'max:50'],
