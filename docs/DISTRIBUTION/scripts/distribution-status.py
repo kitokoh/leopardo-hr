@@ -47,6 +47,7 @@ DISTRIBUTION = Path(__file__).resolve().parents[1]
 SUIVI = DISTRIBUTION / "SUIVI.md"
 BRIEFS = DISTRIBUTION / "VIDEOS" / "briefs"
 PLATEFORMES = DISTRIBUTION / "REFERENCEMENT" / "PLATEFORMES.md"
+PLAN_REGISTRE = DISTRIBUTION / "plan-registre.json"
 
 # Issue #10158 — `PLATEFORMES.md` et `SUIVI.md` §2 decrivent les memes canaux.
 # La regle est ecrite dans PLATEFORMES.md (« toute plateforme listee ici a une
@@ -303,6 +304,183 @@ def p0_progress(rows: list[dict[str, str]]) -> tuple[int, int]:
     return len(green), len(prereqs)
 
 
+# ---------------------------------------------------------------------------
+# Issue #10366 — le PLAN de partage devient mesurable.
+#
+# `SUIVI.md` enregistre des ACTIONS (« la fiche G2 est-elle publiee ? »). Il ne
+# repond pas a « S3 est-il en retard ? » ni a « l'indicateur I3 a-t-il atteint
+# son seuil ? ». Le plan de partage (`PLAN_PARTAGE_ET_SUIVI.md` §2 et §4) decide
+# ces deux choses, mais rien ne les mesurait : le plan etait un document qu'on
+# lit une fois.
+#
+# `plan-registre.json` porte la forme machine du plan. Ce bloc le valide. Les
+# regles sont celles du plan lui-meme, rendues executables :
+#
+#   1. un jalon `fait` sans preuve est une declaration, pas un fait ;
+#   2. un jalon `en cours` dont une dependance n'est pas `fait` est un jalon
+#      lance trop tot — c'est exactement ce que §2.2 interdit (S8 avant P0) ;
+#   3. un indicateur sans date de mesure n'est pas mesure ;
+#   4. un statut hors vocabulaire, un proprietaire inconnu, une dependance
+#      inexistante sont des erreurs de registre.
+#
+# Le point 2 est le plus important : c'est la seule regle du plan qui protege
+# contre un pilote brule sur une revue DSI.
+# ---------------------------------------------------------------------------
+
+PLAN_STATUTS = ("à faire", "en cours", "fait", "bloqué", "abandonné")
+PLAN_OWNERS = ("Oui", "Humain")
+# Dependances qui ne sont pas des semaines : ce sont des etats du registre
+# d'actions. `P0` est le seul cas aujourd'hui, et il est resolu depuis
+# `SUIVI.md` §1.1 plutot que duplique dans le plan.
+PLAN_EXTERNAL_DEPS = ("P0",)
+
+
+def load_plan(path: Path) -> dict:
+    import json
+
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def check_plan(plan: dict, p0_green: int, p0_total: int) -> list[str]:
+    """Valide le registre du plan. Retourne la liste des incoherences."""
+    problems: list[str] = []
+    weeks = plan.get("semaines", [])
+    indicators = plan.get("indicateurs", [])
+
+    if not weeks:
+        problems.append("plan : aucune semaine declaree — le registre est vide")
+    if not indicators:
+        problems.append("plan : aucun indicateur declare — le plan n'est pas mesurable")
+
+    ids = [w.get("id", "") for w in weeks]
+    known = set(ids)
+
+    for dup in sorted({i for i in ids if ids.count(i) > 1}):
+        problems.append(f"plan : identifiant de semaine en doublon « {dup} »")
+
+    by_id = {w.get("id"): w for w in weeks}
+
+    for week in weeks:
+        wid = week.get("id", "(sans id)")
+        status = week.get("statut", "")
+        owner = week.get("owner", "")
+        proof = (week.get("preuve") or "").strip()
+        deps = week.get("depends_on", [])
+
+        if status not in PLAN_STATUTS:
+            problems.append(
+                f"plan : statut inconnu « {status} » pour {wid} "
+                f"(attendu : {', '.join(PLAN_STATUTS)})"
+            )
+            continue
+
+        if owner not in PLAN_OWNERS:
+            problems.append(
+                f"plan : proprietaire inconnu « {owner} » pour {wid} "
+                f"(attendu : {', '.join(PLAN_OWNERS)})"
+            )
+
+        # Regle 1 — un jalon `fait` sans preuve est une declaration.
+        if status == "fait" and proof in ("", "—", "-"):
+            problems.append(
+                f"plan : {wid} est « fait » sans preuve — un jalon sans preuve "
+                f"reste « à faire » (regle de verite du registre)"
+            )
+
+        # Regle 2 — un jalon lance avant ses dependances.
+        if status in ("en cours", "fait"):
+            for dep in deps:
+                if dep in PLAN_EXTERNAL_DEPS:
+                    if dep == "P0" and p0_green < p0_total:
+                        problems.append(
+                            f"plan : {wid} est « {status} » alors que P0 n'est pas vert "
+                            f"({p0_green}/{p0_total}) — §2.2 interdit de demarrer avant P0"
+                        )
+                    continue
+                if dep not in known:
+                    problems.append(
+                        f"plan : {wid} depend de « {dep} », qui n'existe pas dans le registre"
+                    )
+                    continue
+                dep_status = by_id[dep].get("statut")
+                if dep_status != "fait":
+                    problems.append(
+                        f"plan : {wid} est « {status} » alors que sa dependance "
+                        f"{dep} est « {dep_status} » — un jalon ne precede pas sa dependance"
+                    )
+
+    # Regle 3 — un indicateur sans date de mesure n'est pas mesure.
+    ind_ids = [i.get("id", "") for i in indicators]
+    for dup in sorted({i for i in ind_ids if ind_ids.count(i) > 1}):
+        problems.append(f"plan : identifiant d'indicateur en doublon « {dup} »")
+
+    for ind in indicators:
+        iid = ind.get("id", "(sans id)")
+        if not (ind.get("nom") or "").strip():
+            problems.append(f"plan : indicateur {iid} sans nom")
+        if not (ind.get("source") or "").strip():
+            problems.append(f"plan : indicateur {iid} sans source — non mesurable")
+        if not (ind.get("mesure_le") or "").strip():
+            problems.append(f"plan : indicateur {iid} sans date de mesure")
+        seuil = ind.get("seuil") or {}
+        if seuil.get("kind") not in ("min", "max"):
+            problems.append(
+                f"plan : indicateur {iid} a un seuil de type inconnu "
+                f"« {seuil.get('kind')} » (attendu : min ou max)"
+            )
+
+    return problems
+
+
+def plan_report(plan: dict, p0_green: int, p0_total: int) -> str:
+    """Rend le plan lisible : avancement, jalons bloques, indicateurs sous seuil."""
+    weeks = plan.get("semaines", [])
+    indicators = plan.get("indicateurs", [])
+    lines: list[str] = []
+
+    done = sum(1 for w in weeks if w.get("statut") == "fait")
+    lines.append(f"Plan de partage — {done}/{len(weeks)} jalons faits")
+    lines.append("")
+
+    for week in weeks:
+        status = week.get("statut", "?")
+        mark = {"fait": "OK  ", "en cours": ">>  ", "bloqué": "!!  "}.get(status, "    ")
+        lines.append(
+            f"  {mark}{week.get('id', '?'):<4} {week.get('objet', ''):<34} {status}"
+        )
+
+    blocked = [w for w in weeks if w.get("statut") == "bloqué"]
+    if blocked:
+        lines.append("")
+        lines.append("Jalons bloques :")
+        for week in blocked:
+            lines.append(f"  - {week.get('id')} : {week.get('preuve', '—')}")
+
+    lines.append("")
+    lines.append("Indicateurs :")
+    for ind in indicators:
+        seuil = ind.get("seuil") or {}
+        value = ind.get("valeur")
+        kind = seuil.get("kind")
+        target = seuil.get("value")
+        if value is None:
+            verdict = "non mesure"
+        elif kind == "min":
+            verdict = "OK" if value >= target else "SOUS LE SEUIL"
+        else:
+            verdict = "OK" if value <= target else "AU-DESSUS DU SEUIL"
+        shown = "—" if value is None else str(value)
+        lines.append(
+            f"  {ind.get('id', '?'):<3} {ind.get('nom', '')[:44]:<44} "
+            f"{shown:>4} / {kind} {target}  {verdict}"
+        )
+
+    lines.append("")
+    lines.append(f"Prerequis P0 : {p0_green}/{p0_total}")
+    return "\n".join(lines)
+
+
+
 def self_test() -> int:
     failures = 0
 
@@ -403,6 +581,108 @@ def self_test() -> int:
         if not ok:
             failures += 1
 
+    # Issue #10366 — auto-test du registre du plan de partage.
+    # On prouve chaque regle par un cas fautif : une regle qu'on n'a jamais vue
+    # echouer est une regle qu'on ne sait pas armee.
+    plan_ok = {
+        "semaines": [
+            {"id": "S1", "objet": "a", "depends_on": [], "owner": "Oui",
+             "statut": "fait", "preuve": "commit abc"},
+            {"id": "S2", "objet": "b", "depends_on": ["S1"], "owner": "Humain",
+             "statut": "à faire", "preuve": "—"},
+        ],
+        "indicateurs": [
+            {"id": "I1", "nom": "n", "source": "CRM", "mesure_le": "2026-12-02",
+             "seuil": {"kind": "min", "value": 1}, "valeur": 0},
+        ],
+    }
+    plan_no_proof = {
+        "semaines": [
+            {"id": "S1", "objet": "a", "depends_on": [], "owner": "Oui",
+             "statut": "fait", "preuve": "—"},
+        ],
+        "indicateurs": plan_ok["indicateurs"],
+    }
+    plan_early = {
+        "semaines": [
+            {"id": "S1", "objet": "a", "depends_on": [], "owner": "Oui",
+             "statut": "à faire", "preuve": "—"},
+            {"id": "S2", "objet": "b", "depends_on": ["S1"], "owner": "Oui",
+             "statut": "en cours", "preuve": "—"},
+        ],
+        "indicateurs": plan_ok["indicateurs"],
+    }
+    plan_p0 = {
+        "semaines": [
+            {"id": "S8", "objet": "outbound", "depends_on": ["P0"], "owner": "Humain",
+             "statut": "en cours", "preuve": "—"},
+        ],
+        "indicateurs": plan_ok["indicateurs"],
+    }
+    plan_no_date = {
+        "semaines": plan_ok["semaines"],
+        "indicateurs": [
+            {"id": "I1", "nom": "n", "source": "CRM", "mesure_le": "",
+             "seuil": {"kind": "min", "value": 1}, "valeur": 0},
+        ],
+    }
+    plan_bad_status = {
+        "semaines": [
+            {"id": "S1", "objet": "a", "depends_on": [], "owner": "Oui",
+             "statut": "termine", "preuve": "x"},
+        ],
+        "indicateurs": plan_ok["indicateurs"],
+    }
+    plan_bad_dep = {
+        "semaines": [
+            {"id": "S1", "objet": "a", "depends_on": ["S9"], "owner": "Oui",
+             "statut": "en cours", "preuve": "—"},
+        ],
+        "indicateurs": plan_ok["indicateurs"],
+    }
+
+    ok_p = check_plan(plan_ok, 7, 7)
+    checks += [
+        ("plan : registre conforme silencieux", ok_p == []),
+        (
+            "plan : jalon fait sans preuve signale",
+            any("sans preuve" in p for p in check_plan(plan_no_proof, 7, 7)),
+        ),
+        (
+            "plan : jalon lance avant sa dependance signale",
+            any("ne precede pas sa dependance" in p for p in check_plan(plan_early, 7, 7)),
+        ),
+        (
+            "plan : jalon lance avant P0 vert signale",
+            any("P0 n'est pas vert" in p for p in check_plan(plan_p0, 1, 7)),
+        ),
+        (
+            "plan : P0 vert leve le blocage",
+            not any("P0 n'est pas vert" in p for p in check_plan(plan_p0, 7, 7)),
+        ),
+        (
+            "plan : indicateur sans date de mesure signale",
+            any("sans date de mesure" in p for p in check_plan(plan_no_date, 7, 7)),
+        ),
+        (
+            "plan : statut hors vocabulaire signale",
+            any("statut inconnu" in p for p in check_plan(plan_bad_status, 7, 7)),
+        ),
+        (
+            "plan : dependance inexistante signalee",
+            any("n'existe pas" in p for p in check_plan(plan_bad_dep, 7, 7)),
+        ),
+        (
+            "plan : registre vide signale",
+            any("aucune semaine" in p for p in check_plan({"semaines": [], "indicateurs": []}, 7, 7)),
+        ),
+    ]
+
+    for name, ok in checks:
+        print(f"  [{'OK  ' if ok else 'FAIL'}] {name}")
+        if not ok:
+            failures += 1
+
     if failures:
         print(f"\nAUTOTEST ECHEC — {failures} cas sur {len(checks)}.", file=sys.stderr)
         return 1
@@ -414,8 +694,10 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true")
     parser.add_argument("--self-test", action="store_true")
+    parser.add_argument("--plan", action="store_true", help="affiche le plan de partage mesure")
     parser.add_argument("--suivi", default=str(SUIVI))
     parser.add_argument("--plateformes", default=str(PLATEFORMES))
+    parser.add_argument("--plan-registre", default=str(PLAN_REGISTRE))
     args = parser.parse_args()
 
     if args.self_test:
@@ -437,6 +719,18 @@ def main() -> int:
     if plateformes.is_file():
         problems.extend(
             check_platform_parity(rows, plateformes.read_text(encoding="utf-8"))
+        )
+
+    # Issue #10366 — le plan de partage devient mesurable.
+    plan_path = Path(args.plan_registre)
+    plan = None
+    if plan_path.is_file():
+        plan = load_plan(plan_path)
+        problems.extend(check_plan(plan, green, total))
+    elif args.check:
+        problems.append(
+            f"plan : registre introuvable ({plan_path.name}) — le plan de partage "
+            f"n'est plus mesurable"
         )
 
     print(f"Actions suivies : {data['total']}")
@@ -467,6 +761,10 @@ def main() -> int:
         print("Resultats declares :")
         for r in results:
             print(f"  {r['metrique']:<48} {r['valeur']:>6} / cible {r['cible']}")
+
+    if plan is not None and (args.plan or not args.check):
+        print("")
+        print(plan_report(plan, green, total))
 
     if problems:
         print("")
