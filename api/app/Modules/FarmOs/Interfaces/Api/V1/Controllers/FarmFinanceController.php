@@ -15,6 +15,7 @@ use App\Modules\FarmOs\Domain\Models\FarmSaleLink;
 use App\Modules\FarmOs\Domain\Services\FarmCapabilityGate;
 use App\Modules\FarmOs\Domain\Services\FarmProfitabilityService;
 use App\Modules\FarmOs\Infrastructure\Context\FarmCompanyContext;
+use App\Shared\Support\Pagination;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -100,7 +101,7 @@ final class FarmFinanceController
             ->when($request->filled('farm_campaign_id'), fn ($query) => $query->where('farm_campaign_id', $request->integer('farm_campaign_id')))
             ->when($request->filled('category'), fn ($query) => $query->where('category', $request->string('category')->toString()))
             ->orderByDesc('spent_on')
-            ->paginate((int) $request->integer('per_page', 25));
+            ->paginate(Pagination::perPage($request));
 
         return response()->json([
             'data' => $expenses->getCollection()->map(fn (FarmExpense $expense): array => $this->expensePayload($expense))->all(),
@@ -179,7 +180,7 @@ final class FarmFinanceController
             ->when($request->filled('farm_harvest_lot_id'), fn ($query) => $query->where('farm_harvest_lot_id', $request->integer('farm_harvest_lot_id')))
             ->when($request->filled('farm_livestock_batch_id'), fn ($query) => $query->where('farm_livestock_batch_id', $request->integer('farm_livestock_batch_id')))
             ->orderByDesc('sold_on')
-            ->paginate((int) $request->integer('per_page', 25));
+            ->paginate(Pagination::perPage($request));
 
         return response()->json([
             'data' => $links->getCollection()->map(fn (FarmSaleLink $link): array => $this->saleLinkPayload($link))->all(),

@@ -15,6 +15,7 @@ use App\Modules\FarmOs\Domain\Models\FarmStorageMovement;
 use App\Modules\FarmOs\Domain\Services\FarmCapabilityGate;
 use App\Modules\FarmOs\Domain\Services\FarmHarvestService;
 use App\Modules\FarmOs\Infrastructure\Context\FarmCompanyContext;
+use App\Shared\Support\Pagination;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -99,7 +100,7 @@ final class FarmHarvestController
             ->when($request->filled('status'), fn ($query) => $query->where('status', $request->string('status')->toString()))
             ->when($request->filled('crop_name'), fn ($query) => $query->where('crop_name', 'ilike', '%'.$request->string('crop_name')->toString().'%'))
             ->orderByDesc('harvested_at')
-            ->paginate((int) $request->integer('per_page', 25));
+            ->paginate(Pagination::perPage($request));
 
         return response()->json([
             'data' => $lots->getCollection()->map(fn (FarmHarvestLot $lot): array => $this->lotPayload($lot))->all(),
