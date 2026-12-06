@@ -60,7 +60,7 @@ class SalonSettingsController extends Controller
         $actor = $request->user();
         $this->assertTeamMember($actor);
 
-        $validated = $this->validateService($request);
+        $validated = $request->validated();
 
         /** @var SalonService $service */
         $service = SalonService::query()->create(array_merge($validated, [
@@ -70,7 +70,7 @@ class SalonSettingsController extends Controller
         return response()->json(['data' => $this->servicePayload($service)], 201);
     }
 
-    public function updateService(Request $request, int $service): JsonResponse
+    public function updateService(StoreSalonServiceRequest $request, int $service): JsonResponse
     {
         $this->assertSolutionActive();
         /** @var Employee $actor */
@@ -79,7 +79,7 @@ class SalonSettingsController extends Controller
 
         /** @var SalonService $model */
         $model = SalonService::query()->where('company_id', $actor->company_id)->findOrFail($service);
-        $model->update($this->validateService($request));
+        $model->update($request->validated());
 
         return response()->json(['data' => $this->servicePayload($model->refresh())]);
     }
@@ -377,14 +377,6 @@ class SalonSettingsController extends Controller
         if (! SalonAccess::isOwner($actor)) {
             abort(403);
         }
-    }
-
-    /**
-     * @return array<string, mixed>
-     */
-    private function validateService(Request $request): array
-    {
-        return $request->validated();
     }
 
     /**

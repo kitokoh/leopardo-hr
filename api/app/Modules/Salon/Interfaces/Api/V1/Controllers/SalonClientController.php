@@ -6,14 +6,15 @@ namespace App\Modules\Salon\Interfaces\Api\V1\Controllers;
 
 use App\Core\Auth\Domain\Models\User;
 use App\Http\Controllers\Controller;
-use App\Modules\Salon\Application\Services\SalonAppointmentService;
-use App\Modules\Salon\Application\Services\SalonAvailabilityService;
+use App\Modules\Salon\Application\Actions\RescheduleSalonAppointmentAction;
 use App\Modules\Salon\Domain\Access\SalonAccess;
 use App\Modules\Salon\Domain\Models\Salon;
 use App\Modules\Salon\Domain\Models\SalonAppointment;
 use App\Modules\Salon\Domain\Models\SalonProfile;
 use App\Modules\Salon\Domain\Models\SalonService;
 use App\Modules\Salon\Domain\Models\SalonStaffMember;
+use App\Modules\Salon\Infrastructure\Services\SalonAppointmentService;
+use App\Modules\Salon\Infrastructure\Services\SalonAvailabilityService;
 use App\Modules\Salon\Interfaces\Api\V1\Requests\RescheduleSalonAppointmentRequest;
 use App\Modules\Salon\Interfaces\Api\V1\Requests\SalonRescheduleSlotsRequest;
 use App\Modules\Salon\Interfaces\Api\V1\Requests\UpdateSalonClientProfileRequest;
@@ -36,6 +37,7 @@ class SalonClientController extends Controller
     public function __construct(
         private readonly SalonAppointmentService $appointments,
         private readonly SalonAvailabilityService $availability,
+        private readonly RescheduleSalonAppointmentAction $rescheduleAppointment,
     ) {}
 
     /**
@@ -187,19 +189,7 @@ class SalonClientController extends Controller
 
         $validated = $request->validated();
 
-        /** @var SalonService $service */
-        $service = SalonService::query()->forCompany($salon->company_id)->findOrFail((int) $model->service_id);
-
-        $start = Carbon::parse((string) $validated['start_at'], $salon->timezone);
-        $end = $start->copy()->addMinutes((int) $service->duration_min);
-
-        $staffId = isset($validated['staff_id']) ? (int) $validated['staff_id'] : null;
-
-        if ($staffId !== null) {
-            SalonStaffMember::query()->forCompany($salon->company_id)->where('active', true)->findOrFail($staffId);
-        }
-
-        $updated = $this->appointments->reschedule($model, $start, $end, $staffId);
+        $updated = $this->rescheduleAppointment->execute($model, $validated, (string) $salon->timezone);
 
         return response()->json(['data' => $this->payload($updated)]);
     }

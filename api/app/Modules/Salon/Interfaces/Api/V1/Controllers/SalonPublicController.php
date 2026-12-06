@@ -4,15 +4,14 @@ declare(strict_types=1);
 
 namespace App\Modules\Salon\Interfaces\Api\V1\Controllers;
 
-use App\Core\Tenant\Domain\Models\Company;
 use App\Http\Controllers\Controller;
-use App\Modules\Salon\Application\Services\SalonAppointmentService;
-use App\Modules\Salon\Application\Services\SalonAvailabilityService;
+use App\Modules\Salon\Application\Actions\BookSalonAppointmentAction;
 use App\Modules\Salon\Domain\Models\Salon;
 use App\Modules\Salon\Domain\Models\SalonAppointment;
 use App\Modules\Salon\Domain\Models\SalonHour;
 use App\Modules\Salon\Domain\Models\SalonService;
 use App\Modules\Salon\Domain\Models\SalonStaffMember;
+use App\Modules\Salon\Infrastructure\Services\SalonAvailabilityService;
 use App\Modules\Salon\Interfaces\Api\V1\Requests\SalonPublicAvailabilityRequest;
 use App\Modules\Salon\Interfaces\Api\V1\Requests\StoreSalonPublicBookingRequest;
 use Illuminate\Http\JsonResponse;
@@ -36,7 +35,7 @@ class SalonPublicController extends Controller
 {
     public function __construct(
         private readonly SalonAvailabilityService $availability,
-        private readonly SalonAppointmentService $appointments,
+        private readonly BookSalonAppointmentAction $bookAppointment,
     ) {}
 
     /**
@@ -167,39 +166,14 @@ class SalonPublicController extends Controller
 
         $validated = $request->validated();
 
-        /** @var SalonService|null $service */
-        $service = SalonService::query()
-            ->forCompany($salon->company_id)
-            ->where('active', true)
-            ->find((int) $validated['service_id']);
-
-        /** @var SalonStaffMember|null $staff */
-        $staff = SalonStaffMember::query()
-            ->forCompany($salon->company_id)
-            ->where('active', true)
-            ->find((int) $validated['staff_id']);
-
-        if ($service === null || $staff === null) {
-            abort(404);
-        }
-
-        $start = Carbon::parse((string) $validated['start_at'], $salon->timezone);
-        $end = $start->copy()->addMinutes((int) $service->duration_min);
-
-        $appointment = $this->appointments->create((string) $salon->company_id, [
-            'client_user_id' => $this->optionalClientId($request),
-            'client_name' => $validated['client_name'],
-            'client_phone' => $validated['client_phone'] ?? null,
-            'client_email' => $validated['client_email'] ?? null,
-            'service_id' => $service->id,
-            'staff_id' => $staff->id,
-            'start_at' => $start,
-            'end_at' => $end,
-            'status' => SalonAppointment::STATUS_PENDING,
-            'price_cents' => $service->price_cents,
-            'notes' => $validated['notes'] ?? null,
-            'created_by' => SalonAppointment::CREATED_BY_CLIENT,
-        ]);
+        $appointment = $this->bookAppointment->execute(
+            (string) $salon->company_id,
+            array_merge($validated, ['client_user_id' => $this->optionalClientId($request)]),
+            SalonAppointment::STATUS_PENDING,
+            SalonAppointment::CREATED_BY_CLIENT,
+            (string) $salon->timezone,
+            true,
+        )->load(['service', 'staff']);
 
         return response()->json([
             'data' => [
@@ -207,8 +181,8 @@ class SalonPublicController extends Controller
                 'status' => $appointment->status,
                 'start_at' => $appointment->start_at->toIso8601String(),
                 'end_at' => $appointment->end_at->toIso8601String(),
-                'service' => ['id' => $service->id, 'name' => $service->name],
-                'staff' => ['id' => $staff->id, 'name' => $staff->name],
+                'service' => ['id' => $appointment->service_id, 'name' => $appointment->service?->name],
+                'staff' => ['id' => $appointment->staff_id, 'name' => $appointment->staff?->name],
                 'price_cents' => $appointment->price_cents,
             ],
         ], 201);

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Modules\Salon\Application\Services;
+namespace App\Modules\Salon\Infrastructure\Services;
 
 use App\Modules\Salon\Domain\Models\SalonAppointment;
 use App\Modules\Salon\Domain\Models\SalonHour;

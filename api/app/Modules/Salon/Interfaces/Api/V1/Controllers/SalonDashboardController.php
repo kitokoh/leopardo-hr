@@ -11,14 +11,14 @@ use App\Modules\Salon\Domain\Models\Salon;
 use App\Modules\Salon\Domain\Models\SalonAppointment;
 use App\Modules\Salon\Domain\Models\SalonClientNote;
 use App\Modules\Salon\Domain\Models\SalonProfile;
-use App\Modules\Salon\Domain\Models\SalonService;
-use App\Modules\Salon\Domain\Models\SalonStaffMember;
+use App\Modules\Salon\Application\Actions\BookSalonAppointmentAction;
+use App\Modules\Salon\Infrastructure\Services\SalonAppointmentService;
+use App\Modules\Salon\Interfaces\Api\V1\Traits\ChecksSalonSolution;
 use App\Modules\Salon\Interfaces\Api\V1\Requests\SalonAgendaRequest;
 use App\Modules\Salon\Interfaces\Api\V1\Requests\StoreSalonAppointmentRequest;
 use App\Modules\Salon\Interfaces\Api\V1\Requests\StoreSalonClientNoteRequest;
 use App\Modules\Salon\Interfaces\Api\V1\Requests\TransitionSalonAppointmentRequest;
 use App\Modules\Salon\Interfaces\Api\V1\Requests\UpdateSalonSettingsRequest;
-use App\Modules\Salon\Interfaces\Api\V1\Traits\ChecksSalonSolution;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -38,6 +38,11 @@ use Illuminate\Support\Facades\DB;
 class SalonDashboardController extends Controller
 {
     use ChecksSalonSolution;
+
+    public function __construct(
+        private readonly SalonAppointmentService $appointments,
+        private readonly BookSalonAppointmentAction $bookAppointment,
+    ) {}
 
     /**
      * Tableau de bord : RDV du jour, CA prévisionnel, remplissage, prochains RDV.
@@ -169,28 +174,12 @@ class SalonDashboardController extends Controller
 
         $validated = $request->validated();
 
-        /** @var SalonService $service */
-        $service = SalonService::query()->where('company_id', $actor->company_id)->findOrFail((int) $validated['service_id']);
-        SalonStaffMember::query()->where('company_id', $actor->company_id)->findOrFail((int) $validated['staff_id']);
-
-        $start = Carbon::parse((string) $validated['start_at']);
-        $end = $start->copy()->addMinutes((int) $service->duration_min);
-
-        $appointment = app(\App\Modules\Salon\Application\Services\SalonAppointmentService::class)
-            ->create((string) $actor->company_id, [
-                'client_user_id' => $validated['client_user_id'] ?? null,
-                'client_name' => $validated['client_name'],
-                'client_phone' => $validated['client_phone'] ?? null,
-                'client_email' => $validated['client_email'] ?? null,
-                'service_id' => $service->id,
-                'staff_id' => (int) $validated['staff_id'],
-                'start_at' => $start,
-                'end_at' => $end,
-                'status' => SalonAppointment::STATUS_CONFIRMED,
-                'price_cents' => $service->price_cents,
-                'notes' => $validated['notes'] ?? null,
-                'created_by' => SalonAppointment::CREATED_BY_SALON,
-            ]);
+        $appointment = $this->bookAppointment->execute(
+            (string) $actor->company_id,
+            $validated,
+            SalonAppointment::STATUS_CONFIRMED,
+            SalonAppointment::CREATED_BY_SALON,
+        );
 
         return response()->json(['data' => $this->appointmentPayload($appointment->load(['service', 'staff']))], 201);
     }
@@ -214,8 +203,7 @@ class SalonDashboardController extends Controller
             ->with(['service', 'staff'])
             ->findOrFail($appointment);
 
-        $updated = app(\App\Modules\Salon\Application\Services\SalonAppointmentService::class)
-            ->transition($model, (string) $validated['status']);
+        $updated = $this->appointments->transition($model, (string) $validated['status']);
 
         return response()->json(['data' => $this->appointmentPayload($updated->load(['service', 'staff']))]);
     }

@@ -6,7 +6,7 @@ namespace App\Modules\Retail\Interfaces\Api\V1\Controllers;
 
 use App\Core\Auth\Domain\Models\Employee;
 use App\Http\Controllers\Controller;
-use App\Modules\Retail\Application\Services\RetailReceivingService;
+use App\Modules\Retail\Infrastructure\Services\RetailReceivingService;
 use App\Modules\Retail\Domain\Models\RetailLocation;
 use App\Modules\Retail\Domain\Models\RetailPurchaseOrder;
 use App\Modules\Retail\Domain\Models\RetailReceiving;

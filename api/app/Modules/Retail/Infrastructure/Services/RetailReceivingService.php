@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Modules\Retail\Application\Services;
+namespace App\Modules\Retail\Infrastructure\Services;
 
 use App\Core\Auth\Domain\Models\Employee;
 use App\Modules\Retail\Domain\Enums\RetailStockReasonCode;
