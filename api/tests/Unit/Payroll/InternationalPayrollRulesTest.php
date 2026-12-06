@@ -67,7 +67,16 @@ class InternationalPayrollRulesTest extends TestCase
         $this->assertSame(1.0, $rules->severanceMonthsPerYear(7.0));
     }
 
-    public function test_nigeria_paye_uses_consolidated_relief_allowance(): void
+    /**
+     * Nigeria Tax Act 2025, en vigueur au 1er janvier 2026 : la CRA est
+     * ABOLIE et remplacée par la rent relief (20 % du loyer annuel, plafonnée
+     * à 500 000 NGN). Barème 0 % jusqu'à 800 000 puis 15/18/21/23/25 %.
+     *
+     * Issue #10303 — le référentiel implémentait encore l'ancien PITA
+     * (7→24 % + CRA), ce qui produisait un impôt faux pour tout salarié
+     * nigérian depuis le 1er janvier 2026.
+     */
+    public function test_nigeria_paye_follows_nigeria_tax_act_2025(): void
     {
         $rules = new NigeriaPayrollRules;
 
@@ -75,21 +84,46 @@ class InternationalPayrollRulesTest extends TestCase
         $this->assertSame('NGN', $rules->currency());
         $this->assertSame(70000.0, $rules->minimumWage());
 
+        // Sans loyer déclaré, aucune rent relief : base = brut annuel.
         // Brut mensuel 1 000 000 NGN → 12 000 000/an.
-        // CRA = max(200 000 ; 120 000) + 20 % × 12 000 000 = 200 000 + 2 400 000
-        //     = 2 600 000 → base imposable 9 400 000.
-        $annualBase = $rules->effectiveAnnualTaxableBase(1000000.0);
-        $this->assertSame(9400000.0, $annualBase);
+        $this->assertSame(12000000.0, $rules->effectiveAnnualTaxableBase(1000000.0));
 
-        // Impôt annuel sur 9 400 000 :
-        //   300 000 × 7 %   = 21 000
-        //   300 000 × 11 %  = 33 000
-        //   500 000 × 15 %  = 75 000
-        //   500 000 × 19 %  = 95 000
-        // 1 600 000 × 21 %  = 336 000
-        // 6 200 000 × 24 %  = 1 488 000
-        // total = 2 048 000 → 170 666,67/mois
-        $this->assertSame(170666.67, $rules->calculateIncomeTax(1000000.0));
+        // Impôt annuel sur 12 000 000 (NTA 2025) :
+        //         800 000 ×  0 % =        0
+        //       2 200 000 × 15 % =  330 000
+        //       9 000 000 × 18 % = 1 620 000
+        // total = 1 950 000 → 162 500/mois
+        $this->assertSame(162500.0, $rules->calculateIncomeTax(1000000.0));
+    }
+
+    public function test_nigeria_rent_relief_replaces_consolidated_relief_allowance(): void
+    {
+        $rules = new NigeriaPayrollRules;
+
+        // Loyer annuel 1 500 000 → relief = 20 % = 300 000 (sous le plafond).
+        $withRent = $rules->withAnnualRent(1500000.0);
+        $this->assertSame(11700000.0, $withRent->effectiveAnnualTaxableBase(1000000.0));
+        // 330 000 + 8 700 000 × 18 % = 1 896 000 → 158 000/mois.
+        $this->assertSame(158000.0, $withRent->calculateIncomeTax(1000000.0));
+
+        // Loyer annuel 3 000 000 → 20 % = 600 000, PLAFONNÉ à 500 000.
+        $capped = $rules->withAnnualRent(3000000.0);
+        $this->assertSame(11500000.0, $capped->effectiveAnnualTaxableBase(1000000.0));
+        // 330 000 + 8 500 000 × 18 % = 1 860 000 → 155 000/mois.
+        $this->assertSame(155000.0, $capped->calculateIncomeTax(1000000.0));
+
+        // La règle d'origine n'est pas mutée par withAnnualRent().
+        $this->assertSame(12000000.0, $rules->effectiveAnnualTaxableBase(1000000.0));
+    }
+
+    public function test_nigeria_low_income_is_tax_free_under_the_zero_band(): void
+    {
+        $rules = new NigeriaPayrollRules;
+
+        // 60 000 NGN/mois → 720 000/an, sous le seuil de 800 000 : 0 %.
+        $this->assertSame(0.0, $rules->calculateIncomeTax(60000.0));
+        // Exactement au seuil : toujours 0.
+        $this->assertSame(0.0, $rules->calculateIncomeTax(800000.0 / 12));
     }
 
     public function test_nigeria_social_charges_split(): void

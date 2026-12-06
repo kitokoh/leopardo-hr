@@ -8,17 +8,32 @@ namespace App\Modules\Payroll\Infrastructure\Services\CountryRules;
  * Nigeria (NG) — NGN.
  *
  * Références légales (audit 2026-12) :
- *  - **PAYE** — Personal Income Tax Act, barème progressif ANNUEL :
- *      7 %  jusqu'à 300 000
- *     11 %  300 001 – 600 000
- *     15 %  600 001 – 1 100 000
- *     19 %  1 100 001 – 1 600 000
- *     21 %  1 600 001 – 3 200 000
- *     24 %  au-delà de 3 200 000
- *  - **Consolidated Relief Allowance (CRA)** — max(200 000 NGN, 1 % du revenu
- *    brut) + 20 % du revenu brut, déduite AVANT le barème. C'est le mécanisme
- *    qui rend le taux effectif bien inférieur au taux marginal.
+ *  - **Nigeria Tax Act 2025 (NTA 2025)** — signé le 26 juin 2025, EN VIGUEUR
+ *    depuis le 1er janvier 2026. Il abroge le Personal Income Tax Act (PITA)
+ *    et remplace intégralement l'ancien mécanisme CRA + barème 7→24 %.
+ *
+ *    Barème progressif ANNUEL sur le revenu imposable :
+ *        0 %  jusqu'à 800 000
+ *       15 %  800 001 – 3 000 000
+ *       18 %  3 000 001 – 12 000 000
+ *       21 %  12 000 001 – 25 000 000
+ *       23 %  25 000 001 – 50 000 000
+ *       25 %  au-delà de 50 000 000
+ *
+ *  - **Consolidated Relief Allowance (CRA) : ABOLIE.** L'ancien
+ *    max(200 000 ; 1 % du brut) + 20 % du brut n'existe plus. Ne jamais la
+ *    réintroduire : c'est l'erreur corrigée par l'issue #10303.
+ *
+ *  - **Rent Relief** — remplace la CRA. Déduction de 20 % du loyer annuel
+ *    effectivement payé, PLAFONNÉE à 500 000 NGN/an. Elle n'est PAS
+ *    automatique : le salarié doit produire son contrat de bail et ses
+ *    quittances. Le moteur ne l'applique donc que si l'employeur la déclare
+ *    via withAnnualRent() — par défaut 0, aucun allègement.
+ *
  *  - **Pension** — Pension Reform Act 2014 : 8 % salarié / 10 % employeur.
+ *    La part salariale est déduite de l'assiette par le moteur
+ *    (PaySlipValueCalculator passe le brut net de cotisations salariales),
+ *    ce qui est conforme au NTA 2025 (la pension est une déduction admise).
  *  - **NHF** — National Housing Fund : 2,5 % salarié (revenu mensuel ≥ 3 000).
  *  - **NSITF** — 1 % employeur (accidents du travail).
  *  - **ITF** — 1 % employeur, assujetti au-delà de 5 salariés ou 50 M NGN de CA.
@@ -30,8 +45,29 @@ namespace App\Modules\Payroll\Infrastructure\Services\CountryRules;
  */
 class NigeriaPayrollRules extends AbstractCountryRules
 {
-    /** Plancher de la CRA (NGN/an). */
-    private const CRA_FLOOR = 200000.0;
+    /** Plafond annuel de la rent relief (NGN/an) — NTA 2025. */
+    private const RENT_RELIEF_CAP = 500000.0;
+
+    /** Taux de la rent relief sur le loyer annuel effectivement payé. */
+    private const RENT_RELIEF_RATE = 0.20;
+
+    /**
+     * Loyer annuel déclaré par le salarié (NGN). 0 = aucune déclaration,
+     * donc aucun allègement — la rent relief n'est pas automatique.
+     */
+    private float $annualRent = 0.0;
+
+    /**
+     * Déclare le loyer annuel du salarié pour l'application de la rent relief
+     * (NTA 2025). Retourne un clone : la règle partagée n'est pas mutée.
+     */
+    public function withAnnualRent(float $annualRent): static
+    {
+        $clone = clone $this;
+        $clone->annualRent = max(0.0, $annualRent);
+
+        return $clone;
+    }
 
     public function countryCode(): string
     {
@@ -64,24 +100,27 @@ class NigeriaPayrollRules extends AbstractCountryRules
     }
 
     /**
-     * Barème PAYE ANNUEL (PITA, tel que modifié par la loi de finances 2024).
+     * Barème PAYE ANNUEL — Nigeria Tax Act 2025, en vigueur au 1er janvier 2026.
      *
      * @return array<int, array{min: float, max: float|null, rate: float, fixed_deduction: float}>
      */
     protected function defaultTaxSlabs(): array
     {
         return [
-            ['min' => 0,        'max' => 300000,  'rate' => 7,  'fixed_deduction' => 0],
-            ['min' => 300001,   'max' => 600000,  'rate' => 11, 'fixed_deduction' => 0],
-            ['min' => 600001,   'max' => 1100000, 'rate' => 15, 'fixed_deduction' => 0],
-            ['min' => 1100001,  'max' => 1600000, 'rate' => 19, 'fixed_deduction' => 0],
-            ['min' => 1600001,  'max' => 3200000, 'rate' => 21, 'fixed_deduction' => 0],
-            ['min' => 3200001,  'max' => null,    'rate' => 24, 'fixed_deduction' => 0],
+            ['min' => 0,         'max' => 800000,   'rate' => 0,  'fixed_deduction' => 0],
+            ['min' => 800001,    'max' => 3000000,  'rate' => 15, 'fixed_deduction' => 0],
+            ['min' => 3000001,   'max' => 12000000, 'rate' => 18, 'fixed_deduction' => 0],
+            ['min' => 12000001,  'max' => 25000000, 'rate' => 21, 'fixed_deduction' => 0],
+            ['min' => 25000001,  'max' => 50000000, 'rate' => 23, 'fixed_deduction' => 0],
+            ['min' => 50000001,  'max' => null,     'rate' => 25, 'fixed_deduction' => 0],
         ];
     }
 
     /**
-     * CRA = max(200 000, 1 % du brut annuel) + 20 % du brut annuel.
+     * Base imposable annuelle = brut annuel − rent relief.
+     *
+     * Rent relief = min(20 % du loyer annuel déclaré ; 500 000 NGN).
+     * Aucune CRA : elle a été abolie par le NTA 2025.
      *
      * Exposée via effectiveAnnualTaxableBase() pour que le détail par tranche
      * du simulateur (`income_tax_by_slab`) converge vers l'impôt réel — même
@@ -90,9 +129,9 @@ class NigeriaPayrollRules extends AbstractCountryRules
     public function effectiveAnnualTaxableBase(float $grossTaxable, float $annualBasis = 12, ?float $grossForAbatement = null): float
     {
         $annualGross = max(0.0, $grossTaxable) * $annualBasis;
-        $cra = max(self::CRA_FLOOR, $annualGross * 0.01) + $annualGross * 0.20;
+        $rentRelief = min($this->annualRent * self::RENT_RELIEF_RATE, self::RENT_RELIEF_CAP);
 
-        return max(0.0, $annualGross - $cra);
+        return max(0.0, $annualGross - $rentRelief);
     }
 
     public function calculateIncomeTax(float $grossTaxable, float $annualBasis = 12, ?float $grossForAbatement = null): float
@@ -158,7 +197,7 @@ class NigeriaPayrollRules extends AbstractCountryRules
 
     public function complianceWarning(): string
     {
-        return 'Pilot ruleset for Nigeria: PAYE bands, the Consolidated Relief Allowance formula, pension (8%/10%), NHF (2.5%), NSITF (1%) and ITF (1%) are sourced from public FIRS/PenCom/NHF guidance but are NOT validated by a local tax practitioner. State-level PAYE administration and the ITF exemption threshold (5+ employees or NGN 50M turnover) are not modelled. Do not rely on this for statutory remittances without local validation.';
+        return 'Pilot ruleset for Nigeria, aligned on the Nigeria Tax Act 2025 in force since 1 January 2026: 0% up to NGN 800,000 then 15/18/21/23/25%, the Consolidated Relief Allowance is ABOLISHED, and rent relief (20% of annual rent, capped at NGN 500,000) replaces it. Rent relief is NOT automatic: it is applied only when the employer declares the employee\'s annual rent via withAnnualRent(). Pension (8%/10%), NHF (2.5%), NSITF (1%) and ITF (1%) are sourced from public PenCom/NHF/NSITF guidance but are NOT validated by a local tax practitioner. State-level PAYE administration and the ITF exemption threshold (5+ employees or NGN 50M turnover) are not modelled. Do not rely on this for statutory remittances without local validation.';
     }
 
     /**
