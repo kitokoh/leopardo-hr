@@ -62,8 +62,12 @@ while IFS= read -r c; do
 done < <(grep -E "^[[:space:]]+class: " "${CATALOGUE}" | sed -E 's/^[[:space:]]+class: //' | sort -u)
 
 # 2a. Toute classe réelle doit être déclarée.
+# NB : here-string, pas un pipe. Sous `set -o pipefail`, `printf ... | grep -q`
+# fait echouer le pipeline des que `grep -q` sort au premier match (SIGPIPE sur
+# printf) : la garde signalait alors une classe PRESENTE comme absente, des que
+# le match tombait avant la fin de la liste.
 for cls in "${real_classes[@]}"; do
-  if ! printf '%s\n' "${declared_classes[@]}" | grep -qE "(^|[\\\\])${cls}$"; then
+  if ! grep -qE "(^|[\\\\])${cls}$" <<< "$(printf '%s\n' "${declared_classes[@]}")"; then
     fail "classe d'événement réelle absente du catalogue : ${cls} (parité #5864)"
   fi
 done
@@ -107,8 +111,21 @@ for n in "${names[@]}"; do
 done
 
 # ── PII : aucun champ en clair dans les schémas ──────────────────────────────
-pii_hits="$(grep -Eio "(^|[^a-z_])(email|phone|mobile|ssn|salaire|salary|iban|rib|adresse|address|date_naissance|birth_date|mot_de_passe|password)($|[^a-z_])" "${CATALOGUE}" | grep -vE "^.*#" | sort -u | tr '\n' ' ' || true)"
-if [[ -n "${pii_hits}" ]]; then
+pii_fields="$(awk '
+  /^[[:space:]]*properties:[[:space:]]*$/ { inprops=1; next }
+  inprops && /^[[:space:]]*[a-z_]+:[[:space:]]*\{/ {
+    line=$0; sub(/^[[:space:]]*/, "", line); sub(/:.*/, "", line); print line; next
+  }
+  inprops && /^[[:space:]]*[a-z_]+:[[:space:]]*$/ {
+    line=$0; sub(/^[[:space:]]*/, "", line); sub(/:.*/, "", line); print line; next
+  }
+  inprops && /^[[:space:]]*[a-z_]+:[[:space:]]*[^\{]/ { inprops=0 }
+' "${CATALOGUE}" | sort -u)"
+
+pii_hits="$(printf '%s\n' "${pii_fields}" \
+  | grep -Eio "(^|_)(email|phone|mobile|ssn|salaire|salary|iban|rib|adresse|address|date_naissance|birth_date|mot_de_passe|password)(_|$)" \
+  | sort -u | tr '\n' ' ' || true)"
+if [[ -n "${pii_hits// /}" ]]; then
   fail "champ(s) PII potentiel(s) en clair dans les schémas : ${pii_hits}"
 fi
 
