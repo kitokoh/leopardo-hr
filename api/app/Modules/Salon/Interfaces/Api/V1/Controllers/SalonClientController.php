@@ -57,8 +57,10 @@ class SalonClientController extends Controller
             ->where('user_id', $actor->id)
             ->get();
 
+        // #10406 — resolution par slug : le salon n'appartient a aucun tenant
+        // courant (surface publique / client). Wrapper explicite #7960.
         $salons = Salon::query()
-            ->withoutGlobalScope('company')
+            ->crossTenantForSystemTask('resolution des salons d un client par slug #10406')
             ->whereIn('company_id', $profiles->pluck('company_id')->all())
             ->get()
             ->keyBy('company_id');
@@ -292,7 +294,10 @@ class SalonClientController extends Controller
     private function resolveSalon(string $slug): Salon
     {
         /** @var Salon|null $salon */
-        $salon = Salon::query()->withoutGlobalScope('company')->where('slug', $slug)->first();
+        $salon = Salon::query()
+            ->crossTenantForSystemTask('resolution du salon par slug cote client #10406')
+            ->where('slug', $slug)
+            ->first();
 
         if ($salon === null) {
             abort(404);
