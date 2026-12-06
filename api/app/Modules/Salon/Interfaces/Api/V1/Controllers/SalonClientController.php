@@ -58,7 +58,7 @@ class SalonClientController extends Controller
             ->get();
 
         $salons = Salon::query()
-            ->crossTenantForSystemTask('Client storefront - salons of the user profiles, #7960')
+            ->crossTenantForPublicSurface('Client storefront - salons of the user profiles, #10377')
             ->whereIn('company_id', $profiles->pluck('company_id')->all())
             ->get()
             ->keyBy('company_id');
@@ -298,7 +298,7 @@ class SalonClientController extends Controller
     {
         /** @var Salon|null $salon */
         $salon = Salon::query()
-            ->crossTenantForSystemTask('Public salon storefront - resolve by slug, #7960')
+            ->crossTenantForPublicSurface('Public salon storefront - resolve by slug, #10377')
             ->where('slug', $slug)
             ->first();
 

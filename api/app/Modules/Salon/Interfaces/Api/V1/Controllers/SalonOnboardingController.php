@@ -32,7 +32,7 @@ class SalonOnboardingController extends Controller
     {
         /** @var Salon|null $salon */
         $salon = Salon::query()
-            ->crossTenantForSystemTask('Salon onboarding - resolve by slug, #7960')
+            ->crossTenantForPublicSurface('Salon onboarding - resolve by slug, #10377')
             ->where('slug', $slug)
             ->first();
 
