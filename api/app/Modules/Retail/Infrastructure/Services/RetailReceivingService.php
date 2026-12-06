@@ -151,7 +151,9 @@ final class RetailReceivingService
             ]);
         }
 
-        $unitCostMinor = isset($line['unit_cost_minor']) && $line['unit_cost_minor'] !== null
+        // `isset()` exclut deja `null` : la comparaison `!== null` etait
+        // toujours vraie (PHPStan `notIdentical.alwaysTrue`).
+        $unitCostMinor = isset($line['unit_cost_minor'])
             ? (int) $line['unit_cost_minor']
             : null;
 
