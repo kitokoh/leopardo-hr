@@ -7,66 +7,54 @@ namespace App\Shared\Support;
 use Illuminate\Http\Request;
 
 /**
- * #10330 — bornage UNIQUE de `per_page` pour les listes paginées.
+ * Bornage centralisé de la pagination exposée par l'API.
  *
- * Avant ce helper, chaque contrôleur lisait l'entrée client telle quelle :
+ * Un `per_page` non borné est un défaut de robustesse : `per_page=0` fait
+ * lever `LengthAwarePaginator` (division par zéro → 500), et une valeur
+ * arbitrairement grande permet à un client de demander toute la table en une
+ * requête (pression mémoire / base, vecteur de déni de service applicatif).
  *
- *     ->paginate((int) $request->integer('per_page', 25));
- *
- * Deux défauts mesurés sur `main` :
- *
- * 1. `per_page=0` → `LengthAwarePaginator` calcule `ceil($total / $perPage)`
- *    et PHP lève `DivisionByZeroError`, converti en **500 INTERNAL_ERROR**
- *    par le handler global — sur une entrée parfaitement valide
- *    syntaxiquement.
- * 2. `per_page=100000` demande toute la table en une requête : pression
- *    mémoire / base, vecteur de déni de service applicatif.
- *
- * `perPage()` borne donc dans `[1, 100]` et retombe sur le défaut pour toute
- * valeur non numérique ou `< 1`. Le plafond de 100 est celui déjà appliqué à
- * la main par une vingtaine de contrôleurs (`max(1, min(100, …))`) : ce helper
- * ne change pas la politique, il la rend unique et impossible à oublier.
+ * Toutes les listes paginées doivent passer par ce helper plutôt que de
+ * consommer directement `$request->integer('per_page')`.
  */
 final class Pagination
 {
-    /** Plafond dur d'une page — au-delà, la requête est refusée par bornage. */
-    public const MAX_PER_PAGE = 100;
-
-    /** Défaut quand le client ne demande rien. */
     public const DEFAULT_PER_PAGE = 25;
 
+    public const MAX_PER_PAGE = 100;
+
     /**
-     * Borne une valeur de `per_page` dans `[1, MAX_PER_PAGE]`.
+     * Borne une valeur `per_page` dans [1, MAX_PER_PAGE].
      *
-     * Toute valeur non numérique, nulle ou négative retombe sur `$default`
-     * (lui-même borné) : une entrée invalide ne doit jamais produire un 500.
+     * Accepte une valeur brute (string/int/null) telle que fournie par le
+     * client : tout ce qui n'est pas un entier strictement positif retombe
+     * sur la valeur par défaut, et tout dépassement est plafonné.
      */
-    public static function clamp(mixed $value, int $default = self::DEFAULT_PER_PAGE): int
+    public static function clamp(mixed $value, int $default = self::DEFAULT_PER_PAGE, int $max = self::MAX_PER_PAGE): int
     {
-        $default = max(1, min(self::MAX_PER_PAGE, $default));
-
-        if (is_bool($value) || $value === null || $value === '') {
-            return $default;
+        if ($value === null || $value === '' || ! is_numeric($value)) {
+            return self::bound($default, $max);
         }
 
-        if (! is_numeric($value)) {
-            return $default;
+        $int = (int) $value;
+
+        if ($int < 1) {
+            return self::bound($default, $max);
         }
 
-        $perPage = (int) $value;
-
-        if ($perPage < 1) {
-            return $default;
-        }
-
-        return min($perPage, self::MAX_PER_PAGE);
+        return min($int, max(1, $max));
     }
 
     /**
-     * `per_page` borné lu depuis la requête.
+     * Raccourci pour les contrôleurs : borne `per_page` depuis la requête.
      */
-    public static function perPage(Request $request, int $default = self::DEFAULT_PER_PAGE): int
+    public static function perPage(Request $request, int $default = self::DEFAULT_PER_PAGE, int $max = self::MAX_PER_PAGE): int
     {
-        return self::clamp($request->input('per_page'), $default);
+        return self::clamp($request->input('per_page'), $default, $max);
+    }
+
+    private static function bound(int $default, int $max): int
+    {
+        return max(1, min($default, max(1, $max)));
     }
 }

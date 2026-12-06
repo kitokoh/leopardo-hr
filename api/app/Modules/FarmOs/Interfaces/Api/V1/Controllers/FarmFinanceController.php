@@ -101,7 +101,7 @@ final class FarmFinanceController
             ->when($request->filled('farm_campaign_id'), fn ($query) => $query->where('farm_campaign_id', $request->integer('farm_campaign_id')))
             ->when($request->filled('category'), fn ($query) => $query->where('category', $request->string('category')->toString()))
             ->orderByDesc('spent_on')
-            ->paginate(Pagination::perPage($request, 25));
+            ->paginate(Pagination::perPage($request));
 
         return response()->json([
             'data' => $expenses->getCollection()->map(fn (FarmExpense $expense): array => $this->expensePayload($expense))->all(),
@@ -180,7 +180,7 @@ final class FarmFinanceController
             ->when($request->filled('farm_harvest_lot_id'), fn ($query) => $query->where('farm_harvest_lot_id', $request->integer('farm_harvest_lot_id')))
             ->when($request->filled('farm_livestock_batch_id'), fn ($query) => $query->where('farm_livestock_batch_id', $request->integer('farm_livestock_batch_id')))
             ->orderByDesc('sold_on')
-            ->paginate(Pagination::perPage($request, 25));
+            ->paginate(Pagination::perPage($request));
 
         return response()->json([
             'data' => $links->getCollection()->map(fn (FarmSaleLink $link): array => $this->saleLinkPayload($link))->all(),

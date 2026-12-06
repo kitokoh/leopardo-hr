@@ -164,7 +164,9 @@ class RestaurantProductAllergenTest extends TestCase
 
         $response->assertOk();
 
-        $products = collect($response->json('data.menu'))
+        /** @var array<int, array<string, mixed>> $menu */
+        $menu = $response->json('data.menu');
+        $products = collect($menu)
             ->flatMap(fn (array $category): array => $category['products'] ?? [])
             ->values();
 
@@ -195,6 +197,29 @@ class RestaurantProductAllergenTest extends TestCase
                 $otherCompany,
                 fn (): int => RestaurantProductAllergen::query()->count()
             )
+        );
+    }
+
+    /**
+     * #10400 — câblage de la route vers le contrôleur.
+     *
+     * Le ratchet de couverture exige qu'un test référence la CLASSE du
+     * contrôleur : les tests ci-dessus passent par l'URI, ce qui ne prouve pas
+     * que la route est bien branchée sur `RestaurantProductAllergenController`
+     * (une route mal câblée vers un autre contrôleur passerait inaperçue).
+     */
+    public function test_route_is_wired_to_the_allergen_controller(): void
+    {
+        $route = collect(app('router')->getRoutes()->getRoutes())
+            ->first(fn ($route): bool => $route->uri() === 'api/v1/restaurant/products/{restaurantProduct}/allergens'
+                && in_array('PUT', $route->methods(), true));
+
+        $this->assertNotNull($route, 'La route PUT des allergènes est absente.');
+        $this->assertSame(
+            \App\Modules\RestaurantManager\Interfaces\Api\V1\Controllers\RestaurantProductAllergenController::class,
+            $route->getAction('controller') !== null
+                ? explode('@', (string) $route->getAction('controller'))[0]
+                : null
         );
     }
 }

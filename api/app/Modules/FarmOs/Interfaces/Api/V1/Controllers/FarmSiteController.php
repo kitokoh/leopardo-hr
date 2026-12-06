@@ -24,7 +24,7 @@ final class FarmSiteController
         $sites = FarmSite::query()
             ->when($request->filled('status'), fn ($query) => $query->where('status', $request->string('status')->toString()))
             ->orderBy('name')
-            ->paginate(Pagination::perPage($request, 25));
+            ->paginate(Pagination::perPage($request));
 
         return response()->json([
             'data' => $sites->getCollection()->map(fn (FarmSite $site): array => $this->payload($site))->all(),
