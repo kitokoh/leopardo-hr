@@ -492,6 +492,15 @@ jobs:
       - name: Couverture paie coherente avec le code
         shell: bash
         run: python3 dev-hub/tools/check-payroll-coverage.py --check
+      # #10369 — la coherence marques <-> code n'est plus un controle humain
+      # mensuel : le tableau de MARQUES_ET_IDENTITES.md ne peut plus deriver de
+      # brand-line.ts ni des *-identity.ts.
+      - name: Auto-test de la garde marques
+        shell: bash
+        run: python3 dev-hub/tools/check-distribution-brands.py --self-test
+      - name: Marques coherentes avec le code
+        shell: bash
+        run: python3 dev-hub/tools/check-distribution-brands.py --check
 
   docs-hygiene:
     name: Proprete documentaire (ADR + docs/) — issue #9772

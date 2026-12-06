@@ -155,6 +155,24 @@ problème nommé.
 Elle a un `--self-test` : une duplication injectée doit être détectée, sinon la
 garde est cassée et le dit.
 
-**Ce que la garde ne couvre pas :** la cohérence entre ce document et le code.
-C'est un contrôle humain, à faire à chaque revue mensuelle
-(`PLAN_PARTAGE_ET_SUIVI.md` §5.2).
+### 8.1 La cohérence document ↔ code (fermée par #10369)
+
+Ce que la garde ci-dessus ne couvrait pas — la cohérence entre **ce document**
+et le **code** — était un contrôle humain mensuel. Un contrôle humain sur un
+tableau de 9 marques × 6 colonnes ne tient pas : il dérive au premier renommage
+de domaine, et personne ne le voit.
+
+`dev-hub/tools/check-distribution-brands.py` ferme ce trou :
+
+1. dérive du code `brand-line.ts` (clé, domaine, rôle, verticale,
+   `attribution.source`, statut) et chaque `*-identity.ts` (`canonicalDomain`,
+   `basePath`) ;
+2. vérifie que ce document contient **chaque** domaine et **chaque**
+   `utm_source` du code, et qu'aucun domaine du document n'est absent du code ;
+3. vérifie que le nombre de marques annoncé ici est le nombre réel ;
+4. `--self-test` : une marque retirée du document doit être signalée.
+
+Elle est câblée dans le job `distribution-status` de `guards-fast.yml` (budget
+CI saturé : aucun nouveau job). Le contrôle humain mensuel reste utile pour ce
+qu'aucune garde ne peut lire — la pertinence commerciale du message — mais il
+n'est plus le seul rempart contre la dérive du tableau.
