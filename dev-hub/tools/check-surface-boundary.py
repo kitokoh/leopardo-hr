@@ -62,15 +62,31 @@ PUBLIC_SURFACES_MODULE = WEB_SRC / "modules/public-surfaces"
 DASHBOARD_PAGE_CEILING = 131
 
 # Surfaces publiques : repertoires de `src/app` servis anonymement.
+#
+# #10273 (constat 2026-12-06) : `guardian-portal` manquait. C'est une route
+# PUBLIQUE (acces par lien tokenise a usage unique, hors auth employe) et elle
+# importait `../(dashboard)/edu-manager/_components/edu-ui` — la fuite que
+# cette garde existe pour empecher. Une surface publique oubliee de cette
+# liste est une surface non surveillee : la liste doit couvrir tout `src/app`
+# hors `(dashboard)`, `api`, `auth` et les groupes de routes prives.
 PUBLIC_APP_DIRS = [
     "restaurants", "retail", "hospitality", "trade", "travel",
-    "pharmacy", "vtc", "careers", "decouvrir",
+    "pharmacy", "vtc", "careers", "decouvrir", "guardian-portal",
 ]
 
 # Modules metier prives : un import depuis une surface publique est une fuite.
+#
+# #10273 (constat 2026-12-06) : la premiere version ne reconnaissait que
+# l'alias `@/app/(dashboard)`. Or une surface publique peut atteindre l'espace
+# authentifie par un chemin RELATIF — `../(dashboard)/edu-manager/_components/...`
+# — et c'est exactement ce que faisait `src/app/guardian-portal/page.tsx`
+# (route publique, lien tokenise) : la garde affichait « 0 fuite » alors que
+# la fuite existait. Un chemin relatif est le contournement le plus naturel
+# de l'alias, donc il doit etre couvert en priorite.
 PRIVATE_MODULE_RX = re.compile(
     r"from\s+['\"](?:@/modules/(?!public-surfaces|public-surface|vitrine|toolbox|library|ui)"
     r"|@/app/\(dashboard\))"
+    r"|from\s+['\"](?:\.\.?/)+\(dashboard\)/"
 )
 
 IMPORT_RX = re.compile(r"^\s*(?:import|export)\b.*?from\s+['\"]([^'\"]+)['\"]", re.M)
@@ -131,11 +147,17 @@ def self_test() -> int:
     if not any("plafond gele" in e for e in bad):
         print("::error::auto-test en echec : un depassement de plafond n'a pas ete detecte")
         return 1
+    # #10273 : le contournement par chemin RELATIF doit etre vu. C'est la
+    # fuite reelle de `guardian-portal` que la v1 laissait passer.
+    relative = "import { StatusBadge } from '../(dashboard)/edu-manager/_components/edu-ui';"
+    if not PRIVATE_MODULE_RX.search(relative):
+        print("::error::auto-test en echec : un import relatif vers (dashboard) n'a pas ete detecte")
+        return 1
     clean = analyse([], 120, 131)
     if clean:
         print(f"::error::auto-test en echec : un cas conforme a ete signale : {clean}")
         return 1
-    print("auto-test OK : fuite et depassement signales, cas conforme accepte")
+    print("auto-test OK : fuite alias, fuite relative et depassement signales, cas conforme accepte")
     return 0
 
 
