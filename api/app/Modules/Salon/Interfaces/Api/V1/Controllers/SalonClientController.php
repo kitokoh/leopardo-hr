@@ -57,6 +57,8 @@ class SalonClientController extends Controller
             ->where('user_id', $actor->id)
             ->get();
 
+        // #10406 — resolution par slug : le salon n'appartient a aucun tenant
+        // courant (surface publique / client). Wrapper explicite #7960.
         $salons = Salon::query()
             ->crossTenantForSystemTask('Client storefront - salons of the user profiles, #7960')
             ->whereIn('company_id', $profiles->pluck('company_id')->all())
