@@ -80,78 +80,12 @@
 # repondent 404 fail-closed (aucune fuite d'existence, aucune PII).
 
 # modules/inventory.php
-GET /v1/inventory/consolidated
 
 # modules/restaurantmanager.php
-PUT /v1/restaurant/products/{param}/allergens
 
 # modules/retail.php
-GET /v1/retail/stock/oversells
-GET /v1/retail/suppliers
-POST /v1/retail/suppliers
-GET /v1/retail/suppliers/{param}
-PUT /v1/retail/suppliers/{param}
-DELETE /v1/retail/suppliers/{param}
-GET /v1/retail/units
-POST /v1/retail/units
-GET /v1/retail/units/{param}
-PUT /v1/retail/units/{param}
-DELETE /v1/retail/units/{param}
-GET /v1/retail/purchase-orders
-POST /v1/retail/purchase-orders
-GET /v1/retail/purchase-orders/{param}
-PUT /v1/retail/purchase-orders/{param}
-DELETE /v1/retail/purchase-orders/{param}
-POST /v1/retail/purchase-orders/{param}/send
-POST /v1/retail/purchase-orders/{param}/cancel
-GET /v1/retail/receivings
-POST /v1/retail/receivings
-GET /v1/retail/receivings/{param}
-GET /v1/retail/inventory-counts
-POST /v1/retail/inventory-counts
-GET /v1/retail/inventory-counts/{param}
-PUT /v1/retail/inventory-counts/{param}/items/{param}
-POST /v1/retail/inventory-counts/{param}/submit
-POST /v1/retail/inventory-counts/{param}/approve
 
 # modules/salon.php
-GET /v1/salon/me/salons
-GET /v1/salon/me/{param}/context
-GET /v1/salon/me/{param}/appointments
-POST /v1/salon/me/{param}/appointments/{param}/cancel
-POST /v1/salon/me/{param}/appointments/{param}/reschedule
-GET /v1/salon/me/{param}/appointments/{param}/slots
-GET /v1/salon/me/{param}/profile
-PUT /v1/salon/me/{param}/profile
-GET /v1/salon/dashboard
-GET /v1/salon/agenda
-POST /v1/salon/appointments
-POST /v1/salon/appointments/{param}/status
-GET /v1/salon/clients
-GET /v1/salon/clients/{param}
-POST /v1/salon/clients/{param}/notes
-GET /v1/salon/services
-POST /v1/salon/services
-PUT /v1/salon/services/{param}
-DELETE /v1/salon/services/{param}
-GET /v1/salon/staff
-POST /v1/salon/staff
-PUT /v1/salon/staff/{param}
-DELETE /v1/salon/staff/{param}
-GET /v1/salon/invites
-POST /v1/salon/invites
-DELETE /v1/salon/invites/{param}
-GET /v1/salon/hours
-PUT /v1/salon/hours
-GET /v1/salon/time-off
-POST /v1/salon/time-off
-DELETE /v1/salon/time-off/{param}
-GET /v1/salon/settings
-PUT /v1/salon/settings
 
 # modules/salon_public.php
-POST /v1/public/salon/{param}/join
-GET /v1/public/salon/{param}
-GET /v1/public/salon/{param}/availability
-POST /v1/public/salon/{param}/appointments
 
