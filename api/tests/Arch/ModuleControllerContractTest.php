@@ -95,7 +95,14 @@ final class ModuleControllerContractTest extends TestCase
     }
 
     /**
-     * @param  list<string>  $stack
+     * `$stack` vient de `Route::gatherMiddleware()`, qui rend des entrees
+     * heterogenes : des noms de middleware en chaine, mais aussi des Closure
+     * pour les middleware inline. Declarer `list<string>` serait donc faux
+     * (PHPStan le prouve : `is_string()` y « vaudrait toujours vrai ») et le
+     * garde ci-dessous deviendrait une redondance trompeuse. Le type honnete
+     * est `mixed`, et la verification `is_string()` reste indispensable.
+     *
+     * @param  array<array-key, mixed>  $stack
      */
     private function stackHas(array $stack, string $needle): bool
     {
