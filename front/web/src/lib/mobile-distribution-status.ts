@@ -159,6 +159,19 @@ export const MOBILE_DISTRIBUTION_STATUS: Record<string, MobileChannelState> = {
   // n'affiche plus de bouton d'installation vers un build inexistant
   // (règle d'honnêteté #6697). On ne sur-promet jamais un canal rouge.
   'hr-mobile': 'failed',
+  // Observation du run `47746426043` (2026-12-07T04:02) : le job
+  // « Distribute employee to Firebase » est lui aussi EN ÉCHEC sur le même
+  // run de référence. La table ne déclarait plus `employee` (retiré sur la
+  // base du run `47489216285` du 2026-12-05, vert) : c'est cette absence qui
+  // est devenue fausse, pas le canal — la garde
+  // `mobile-distribution-status-guard.yml` le signalait (« canal EN ÉCHEC en
+  // CI mais déclaré ok »).
+  //
+  // Conséquence assumée : `isDistributionHealthy()` rend `false` pour
+  // `employee`, donc le catalogue le requalifie en `not_distributed` et
+  // n'affiche plus de bouton d'installation vers un build inexistant
+  // (règle d'honnêteté #6697). On ne sur-promet jamais un canal rouge.
+  'employee': 'failed',
 };
 
 /** Référence du run CI qui a produit l'état ci-dessus (traçabilité). */
