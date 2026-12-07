@@ -186,4 +186,33 @@ class HealthController extends Controller
             'timestamp' => now()->toIso8601String(),
         ], $ok ? 200 : 503);
     }
+
+    /**
+     * GET /api/v1/health/diagnostics — sonde FRAÎCHE de toutes les dépendances.
+     *
+     * #10398 — `/health/ready` lit un verdict mail mis en cache 60 s pour rester
+     * locale et bon marché. Cette surface exécute la sonde réelle (SMTP/API) à
+     * la demande : c'est là qu'un opérateur vérifie un mailer, pas sur le
+     * chemin chaud de l'orchestrateur.
+     *
+     * #10425 — la méthode avait été perdue lors d'un merge ultérieur alors que
+     * la route `routes/api.php` continuait de la référencer : `/health/diagnostics`
+     * répondait donc 500 sur une méthode inexistante. Restaurée à l'identique
+     * (garde `super_admin_api`, sonde mail fraîche, 200 + `degraded` si le
+     * mailer est en panne).
+     */
+    public function diagnostics(Request $request): JsonResponse
+    {
+        if (! $request->user('super_admin_api') instanceof SuperAdmin) {
+            return new JsonResponse(['error' => 'FORBIDDEN'], 403);
+        }
+
+        $mail = $this->probes->checkMail();
+
+        return new JsonResponse([
+            'status' => $mail['ok'] ? 'ok' : 'degraded',
+            'checks' => ['mail' => $mail],
+            'timestamp' => now()->toIso8601String(),
+        ], 200);
+    }
 }
