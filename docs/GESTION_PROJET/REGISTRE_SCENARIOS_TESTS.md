@@ -3886,3 +3886,38 @@ existants (`ConversationMessagesTest`, `ConversationModerationTest`).
 - Unicité : deux produits du même tenant ne peuvent porter le même code-barres ; les lignes sans code restent multiples.
 
 **Non couvert** — suite Pest complète non exécutée localement (PHP 8.4 + PostgreSQL absents du sandbox) : la mesure est le run CI sur la PR.
+
+## Consolidation 2026-12-06 — surfaces API ramenées dans `main` (#10403)
+
+**Pourquoi** — la consolidation `mission/final-merge-2026-12-06` ramène dans `main`
+des surfaces API qui n'y étaient pas : verticale **Events** (#10283–#10292),
+**Salon** (espace client, onboarding, page publique), **Retail** (inventaire,
+réceptions, bons de commande, fournisseurs, unités), **Restaurant** (allergènes,
+commande publique par slug) et **Inventory** (stock consolidé). Le gate
+`Governance Gates` exige que toute évolution de surface API soit consignée ici.
+
+**Surfaces ajoutées** (documentées dans `api/openapi.yaml`, 2743/2743 routes
+couvertes par la garde `Route → OpenAPI coverage`) :
+
+- **Events** — `/v1/events/*` : événements, types de billets, commandes,
+  émission et validation de billets, page publique par événement, budget,
+  prestataires, checklist, invités/RSVP. Schémas ajoutés dans
+  `scripts/events_schemas.yaml` (15 refs auparavant non résolues).
+- **Salon** — `/v1/salon/*` (agenda, rendez-vous, statuts, clients, notes,
+  horaires, invitations, dashboard) et `/v1/salon/me/*` (espace client :
+  contexte, profil, rendez-vous, créneaux, annulation, déplacement) ;
+  `/v1/public/salon/{slug}` (vitrine, disponibilités, réservation, inscription).
+- **Retail** — `/v1/retail/*` : inventaires (`inventory-counts` + items,
+  submit, approve), bons de commande (`purchase-orders` + send/cancel),
+  réceptions (`receivings`), fournisseurs, unités, surventes (`stock/oversells`).
+- **Restaurant** — `/v1/restaurant/products/{product}/allergens`,
+  `/v1/public/restaurant/{slug}/orders`.
+- **Inventory** — `/v1/inventory/consolidated`.
+
+**Scénarios couverts** — les tests de ces verticales sont ramenés par la même
+consolidation (`api/tests/Feature/Events`, `Salon`, `Retail`, `Restaurant`).
+La garde `Route → OpenAPI coverage` (2743/2743) et `Lint OpenAPI contract`
+(0 ref non résolue) sont les mesures machine de cette section.
+
+**Non couvert** — PHPUnit/PHPStan ne sont pas exécutés dans le sandbox de
+l'agent (PHP absent) : la mesure est le run CI de la PR #10403.

@@ -11964,5 +11964,14 @@
       "orderFailed": "Sipariş kaydedilemedi.",
       "networkError": "Ağ kullanılamıyor. Lütfen tekrar deneyin."
     }
-  }
+  },
+  "stockMobileLabel": "Stok",
+  "stockMobileScan": "Tara",
+  "stockMobileScanHint": "Ürün bulmak için barkod tarayın",
+  "stockMobileCreateProduct": "Ürün oluştur",
+  "stockMobileNewProductName": "Ürün adı",
+  "stockMobileBarcode": "Barkod",
+  "stockMobileCreate": "Oluştur",
+  "stockMobileUnitCostHint": "Birim maliyet",
+  "stockMobileNoProducts": "Henüz ürün yok"
 }

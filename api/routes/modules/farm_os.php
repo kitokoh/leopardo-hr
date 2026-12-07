@@ -9,6 +9,14 @@ declare(strict_types=1);
  * Chargé depuis routes/api.php à l'intérieur du groupe /v1 (jamais de
  * re-préfixe `v1`).
  *
+ * Pile de middlewares (#10329) : `ModuleRoutes::tenantModuleWith()` — la pile
+ * tenant commune (`throttle:api`, `auth:sanctum`, `token.refresh`, `tenant`,
+ * `throttle:api-plan`) PLUS le gate `module.farm_os`. Avant ce correctif le
+ * groupe ne portait QUE le gate : `TenantMiddleware` n'était jamais exécuté,
+ * `current_company` restait absent et `EnsureFarmOsModuleMiddleware` répondait
+ * `403 COMPANY_NOT_FOUND` sur les 83 routes — module inutilisable, et surface
+ * non authentifiée dès qu'un contexte tenant aurait été posé en amont.
+ *
  * Gate `module.farm_os` : feature flag companies.features.farm_os posé par
  * `SolutionActivator` à l'activation de la solution (fail-closed — tenant sans
  * le flag ⇒ 403). Les capacités (13 outils activables) sont contrôlées PLUS FIN
@@ -65,8 +73,8 @@ ModuleRoutes::tenantModuleWith('farm', ['module.farm_os'], function (): void {
             Route::post('/provision', [FarmSettingsController::class, 'provision']);
         });
 
-        // ── Tableau de bord de l'exploitation ──
-        Route::get('/dashboard', [FarmDashboardController::class, 'index']);
+    // ── Tableau de bord de l'exploitation ──
+    Route::get('/dashboard', [FarmDashboardController::class, 'index']);
 
         // ── Exploitations / sites ──
         Route::get('/sites', [FarmSiteController::class, 'index']);
@@ -190,10 +198,10 @@ ModuleRoutes::tenantModuleWith('farm', ['module.farm_os'], function (): void {
         Route::get('/sync/conflicts', [FarmAppsController::class, 'syncConflicts']);
         Route::post('/sync/conflicts/{conflict}/resolve', [FarmAppsController::class, 'resolveConflict'])->middleware('api.manager:principal,rh,module:farm_os');
 
-        // ── T6.1 Assistant agricole (orchestrateur IA EXISTANT) ──
-        Route::get('/assistant/context', [FarmAppsController::class, 'assistantContext']);
-        Route::get('/assistant/advisor-questions', [FarmAppsController::class, 'advisorQuestions']);
+    // ── T6.1 Assistant agricole (orchestrateur IA EXISTANT) ──
+    Route::get('/assistant/context', [FarmAppsController::class, 'assistantContext']);
+    Route::get('/assistant/advisor-questions', [FarmAppsController::class, 'advisorQuestions']);
 
-        // ── T6.2 Integrations externes (aucune API payante activee) ──
-        Route::get('/integrations', [FarmAppsController::class, 'integrations']);
-    });
+    // ── T6.2 Integrations externes (aucune API payante activee) ──
+    Route::get('/integrations', [FarmAppsController::class, 'integrations']);
+});

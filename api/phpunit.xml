@@ -2408,6 +2408,7 @@
             <file>tests/Feature/Modules/FarmOs/FarmOsRouteMiddlewareTest.php</file>
             <file>tests/Feature/Modules/FarmOs/FarmOsRouteProtectionTest.php</file>
             <file>tests/Feature/Modules/FarmOs/FarmOsRouteSurfaceTest.php</file>
+            <file>tests/Feature/Modules/FarmOs/FarmOsRouteProtectionTest.php</file>
             <file>tests/Feature/Modules/FarmOs/FarmProvisioningTest.php</file>
             <file>tests/Feature/Modules/FarmOs/FarmTenantIsolationTest.php</file>
             <file>tests/Feature/Modules/RestaurantManager/RestaurantOfflineSyncTest.php</file>

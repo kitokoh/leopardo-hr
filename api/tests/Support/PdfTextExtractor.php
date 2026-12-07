@@ -147,6 +147,7 @@ final class PdfTextExtractor
 
                     continue;
                 }
+
                 [$hex, $i] = self::readHexString($data, $i);
                 $text .= self::decodeHexRun($hex, $cmap).' ';
 
@@ -188,6 +189,7 @@ final class PdfTextExtractor
 
                 continue;
             }
+
             if ($ch === ')') {
                 return [$buf, $i + 1];
             }
@@ -244,6 +246,7 @@ final class PdfTextExtractor
                     $code = substr($hex, $i, $width);
                     if (isset($cmap[$code]) === false) {
                         $complete = false;
+
                         break;
                     }
                     $out .= $cmap[$code];

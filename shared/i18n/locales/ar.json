@@ -10148,5 +10148,14 @@
       "orderFailed": "تعذر تسجيل الطلب.",
       "networkError": "الشبكة غير متاحة. يرجى المحاولة مرة أخرى."
     }
-  }
+  },
+  "stockMobileLabel": "المخزون",
+  "stockMobileScan": "مسح",
+  "stockMobileScanHint": "امسح الباركود للعثور على منتج",
+  "stockMobileCreateProduct": "إنشاء منتج",
+  "stockMobileNewProductName": "اسم المنتج",
+  "stockMobileBarcode": "الباركود",
+  "stockMobileCreate": "إنشاء",
+  "stockMobileUnitCostHint": "تكلفة الوحدة",
+  "stockMobileNoProducts": "لا توجد منتجات بعد"
 }

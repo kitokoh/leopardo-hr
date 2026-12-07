@@ -8218,5 +8218,14 @@
   "eventsmodulePublicChoosecategory": "Choose a ticket category.",
   "eventsmodulePublicNamerequired": "Please enter your name.",
   "eventsmodulePublicOrderfailed": "The order could not be recorded.",
-  "eventsmodulePublicNetworkerror": "Network unavailable. Please try again."
+  "eventsmodulePublicNetworkerror": "Network unavailable. Please try again.",
+  "stockMobileLabel": "Stock",
+  "stockMobileScan": "Scan",
+  "stockMobileScanHint": "Scan a barcode to find a product",
+  "stockMobileCreateProduct": "Create a product",
+  "stockMobileNewProductName": "Product name",
+  "stockMobileBarcode": "Barcode",
+  "stockMobileCreate": "Create",
+  "stockMobileUnitCostHint": "Unit cost",
+  "stockMobileNoProducts": "No products yet"
 }

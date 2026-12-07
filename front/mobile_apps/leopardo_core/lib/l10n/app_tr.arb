@@ -8218,5 +8218,14 @@
   "eventsmodulePublicChoosecategory": "Bir bilet kategorisi seçin.",
   "eventsmodulePublicNamerequired": "Lütfen adınızı girin.",
   "eventsmodulePublicOrderfailed": "Sipariş kaydedilemedi.",
-  "eventsmodulePublicNetworkerror": "Ağ kullanılamıyor. Lütfen tekrar deneyin."
+  "eventsmodulePublicNetworkerror": "Ağ kullanılamıyor. Lütfen tekrar deneyin.",
+  "stockMobileLabel": "Stok",
+  "stockMobileScan": "Tara",
+  "stockMobileScanHint": "Ürün bulmak için barkod tarayın",
+  "stockMobileCreateProduct": "Ürün oluştur",
+  "stockMobileNewProductName": "Ürün adı",
+  "stockMobileBarcode": "Barkod",
+  "stockMobileCreate": "Oluştur",
+  "stockMobileUnitCostHint": "Birim maliyet",
+  "stockMobileNoProducts": "Henüz ürün yok"
 }

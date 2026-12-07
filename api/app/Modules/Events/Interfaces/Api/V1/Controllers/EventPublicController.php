@@ -14,6 +14,8 @@ use App\Modules\Events\Domain\Models\EventTicketOrder;
 use App\Modules\Events\Domain\Models\EventTicketType;
 use App\Modules\Events\Infrastructure\Services\EventPublicationService;
 use App\Modules\Events\Infrastructure\Services\TicketIssuingService;
+use App\Modules\Events\Interfaces\Api\V1\Requests\PublicEventOrderRequest;
+use App\Modules\Events\Interfaces\Api\V1\Requests\PublicEventRsvpRequest;
 use App\Modules\Events\Interfaces\Api\V1\Resources\PublicEventResource;
 use App\Modules\Events\Interfaces\Api\V1\Resources\PublicTicketTypeResource;
 use Illuminate\Http\JsonResponse;
@@ -101,16 +103,9 @@ final class EventPublicController extends Controller
      * envoie la `key` servie par `show()`. On la resout ICI, dans le
      * perimetre de l'evenement — jamais en acceptant un id arbitraire.
      */
-    public function storeOrder(Request $request, string $slug): JsonResponse
+    public function storeOrder(PublicEventOrderRequest $request, string $slug): JsonResponse
     {
-        $validated = $request->validate([
-            'ticket_type_key' => ['required', 'integer', 'min:1'],
-            'quantity' => ['required', 'integer', 'min:1', 'max:100'],
-            'buyer_name' => ['required', 'string', 'max:190'],
-            'buyer_email' => ['nullable', 'email', 'max:190'],
-            'buyer_phone' => ['nullable', 'string', 'max:40'],
-            'idempotency_key' => ['nullable', 'string', 'max:120'],
-        ]);
+        $validated = $request->validated();
 
         return $this->publication->withPublicEvent($slug, function (Event $event) use ($validated): JsonResponse {
             if (! $event->ticketing_mode->hasTickets()) {
@@ -202,12 +197,9 @@ final class EventPublicController extends Controller
      * Un jeton inconnu repond 404 uniforme : la liste des invites n'est pas
      * enumerable.
      */
-    public function rsvp(Request $request, string $slug, string $token): JsonResponse
+    public function rsvp(PublicEventRsvpRequest $request, string $slug, string $token): JsonResponse
     {
-        $validated = $request->validate([
-            'response' => ['required', 'string', 'in:accepted,declined,maybe'],
-            'seats' => ['nullable', 'integer', 'min:1', 'max:50'],
-        ]);
+        $validated = $request->validated();
 
         return $this->publication->withPublicEvent($slug, function (Event $event) use ($validated, $token): JsonResponse {
             if (! $event->rsvp_public && ! $event->ticketing_mode->hasRsvp()) {

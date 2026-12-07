@@ -396,9 +396,9 @@ jobs:
             git diff -z --diff-filter=ACMR --name-only HEAD^ HEAD -- '*.dart' > /tmp/changed-dart-files
           else
             # #10324 : ni base explicite ni parent (commit racine, ou checkout
-            # superficiel malgré `fetch-depth: 0`). On ne casse pas le job :
-            # on analyse tout, ce qui est le comportement sûr.
-            echo "::warning::Aucune base de diff (BASE_SHA vide, pas de HEAD^) — analyse complète."
+            # superficiel malgre `fetch-depth: 0`). On ne casse pas le job :
+            # on analyse tout, ce qui est le comportement sur.
+            echo "::warning::Aucune base de diff (BASE_SHA vide, pas de HEAD^) - analyse complete."
             git ls-files -z -- '*.dart' > /tmp/changed-dart-files
           fi
           project_prefix="${{ matrix.project.path }}/"
