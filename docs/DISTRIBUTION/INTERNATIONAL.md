@@ -79,7 +79,7 @@ tout document de `docs/DISTRIBUTION/` qui affirme un ordre de marché le
 |---|---|---|
 | 4 locales produit (fr, en, tr, ar) | `livré` | `shared/i18n/locales/` |
 | Arabe en RTL | `livré` | locales `ar` |
-| Moteur de paie multi-pays | `livré` — **26 codes pays résolus** | `CountryRulesResolver::defaultRulesMap()` |
+| Moteur de paie multi-pays | `livré` — **26 pays résolus** (26 codes ISO) | `CountryRulesResolver::defaultRulesMap()` |
 | Paiement international | `livré` | Stripe |
 | Paiement Maghreb | `livré` | Chargily |
 | Auto-hébergement | `livré` | MIT, Docker, Render |
@@ -108,7 +108,7 @@ est **dérivé du code**, pas d'une intention : chaque ligne est vérifiable dan
 **Total : 26 codes, dont 1 en `production` (SN) et 25 en `pilot`.**
 
 **Ce que cette mesure corrige.** Une version antérieure de ce document annonçait
-« 21 pays résolus » et marquait `[à vérifier]` la couverture de SN, CI, TR, du
+« 21 pays couverts » et marquait `[à vérifier]` la couverture de SN, CI, TR, du
 Golfe et de l'Afrique anglophone. C'était **faux dans les deux sens** : le
 moteur couvre 5 codes de plus que ce qui était annoncé, et le Sénégal est en
 `production` — le seul pays dans ce cas. Un commercial qui lisait ce document
@@ -121,6 +121,37 @@ Sénégal. On peut donc vendre « un moteur qui gère 26 pays », et « une paie
 sénégalaise validée ». Pour les 25 autres, on vend le moteur, jamais la
 conformité — la différence est la même qu'entre « un moteur de calcul » et « un
 calcul validé par un expert ».
+
+<!-- payroll-coverage:start -->
+| Code | Classe de règles | Confiance |
+|---|---|---|
+| `AE` | `UnitedArabEmiratesPayrollRules` | `pilot` |
+| `BF` | `CedeaoPayrollRules` | `pilot` |
+| `BJ` | `CedeaoPayrollRules` | `pilot` |
+| `CA` | `CanadaPayrollRules` | `pilot` |
+| `CF` | `CemacPayrollRules` | `pilot` |
+| `CG` | `CemacPayrollRules` | `pilot` |
+| `CI` | `CedeaoPayrollRules` | `pilot` |
+| `CM` | `CemacPayrollRules` | `pilot` |
+| `DZ` | `AlgeriaPayrollRules` | `pilot` |
+| `FR` | `FrancePayrollRules` | `pilot` |
+| `GA` | `CemacPayrollRules` | `pilot` |
+| `GB` | `UnitedKingdomPayrollRules` | `pilot` |
+| `GH` | `GhanaPayrollRules` | `pilot` |
+| `GQ` | `CemacPayrollRules` | `pilot` |
+| `KE` | `KenyaPayrollRules` | `pilot` |
+| `MA` | `MoroccoPayrollRules` | `pilot` |
+| `ML` | `CedeaoPayrollRules` | `pilot` |
+| `NE` | `CedeaoPayrollRules` | `pilot` |
+| `NG` | `NigeriaPayrollRules` | `pilot` |
+| `SA` | `SaudiArabiaPayrollRules` | `pilot` |
+| `SN` | `SenegalPayrollRules` | `production` |
+| `TD` | `CemacPayrollRules` | `pilot` |
+| `TG` | `CedeaoPayrollRules` | `pilot` |
+| `TN` | `TunisiaPayrollRules` | `pilot` |
+| `TR` | `TurkeyPayrollRules` | `pilot` |
+| `US` | `UnitedStatesPayrollRules` | `pilot` |
+<!-- payroll-coverage:end -->
 
 **La garde :** `dev-hub/tools/check-distribution-brands.py` vérifie que ce
 tableau ne peut plus diverger du résolveur (issue #10369).

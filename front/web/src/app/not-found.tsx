@@ -53,7 +53,7 @@ export default async function NotFound() {
             de chaine en dur (PA2-I18N-014). */}
         {/* eslint-disable-next-line @next/next/no-img-element -- illustration de marque statique */}
         <img
-          src="/brand/leopard-404.png"
+          src="/brand/leopard-404.webp"
           alt={t(locale, 'vitrine.notFound.mascotAlt')}
           width={200}
           height={200}

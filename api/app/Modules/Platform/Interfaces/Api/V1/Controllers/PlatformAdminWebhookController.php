@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Modules\Platform\Interfaces\Api\V1\Controllers;
 
-use App\Shared\Support\Pagination;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Api\V1\WebhookDeliveryResource;
 use App\Http\Resources\Api\V1\WebhookEndpointResource;
@@ -13,6 +12,7 @@ use App\Modules\Billing\Domain\Models\WebhookDelivery;
 use App\Modules\Billing\Domain\Models\WebhookEndpoint;
 use App\Modules\Platform\Interfaces\Api\V1\Requests\StorePlatformWebhookRequest;
 use App\Modules\Platform\Interfaces\Api\V1\Requests\UpdatePlatformWebhookRequest;
+use App\Shared\Support\Pagination;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
