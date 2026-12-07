@@ -576,10 +576,23 @@ jobs:
           GATE_OUTCOME: ${{ needs.prepare.outputs.gate_outcome }}
           SHOULD_DEPLOY: ${{ needs.prepare.outputs.should_deploy }}
           DEPLOY_SHA: ${{ needs.prepare.outputs.sha }}
+          PREPARE_CONCLUSION: ${{ needs.prepare.result }}
         run: |
           set -euo pipefail
           outcome="${GATE_OUTCOME:-unknown}"
           sha="${DEPLOY_SHA:-n/a}"
+
+          # #10273 (constat 2026-12-06) — `prepare` peut être ANNULÉ (concurrence
+          # par SHA, `cancel-in-progress: true`, ou annulation manuelle) : il ne
+          # produit alors aucun output, `gate_outcome` est vide, et ce job
+          # `always()` rendait `unknown` → exit 1. Un run annulé n'est pas une
+          # indécision du gate : c'est un run qui n'a pas eu lieu. On le nomme
+          # `cancelled` et on sort en succès, sans jamais prétendre qu'un
+          # déploiement a été décidé.
+          if [[ "${outcome}" == "unknown" && "${PREPARE_CONCLUSION:-}" == "cancelled" ]]; then
+            outcome="cancelled"
+          fi
+
           echo "gate_outcome=${outcome} should_deploy=${SHOULD_DEPLOY:-n/a} sha=${sha}"
 
           {
@@ -602,6 +615,9 @@ jobs:
               ;;
             not-required)
               echo "::notice::Aucun déploiement attendu pour ce run (contexte court-circuité : dispatch hors \`main\`, run parent non concluant)."
+              ;;
+            cancelled)
+              echo "::notice::Run annulé avant que le gate ne conclue (concurrence par SHA ou annulation manuelle) — aucun déploiement décidé, et ce n'est pas une indécision."
               ;;
             pending)
               # #7559 — budget d'attente épuisé ALORS QUE des workflows requis

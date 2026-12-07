@@ -89,6 +89,7 @@ jobs:
   changes:
     name: Detect mobile changes
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     outputs:
       mobile: ${{ steps.filter.outputs.mobile }}
     steps:

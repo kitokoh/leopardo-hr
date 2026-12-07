@@ -67,7 +67,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
   Completer<void>? _startupCompleter;
 
   AuthNotifier(this._repository, this._pushNotifications, this._apiClient)
-    : super(AuthState(isLoading: true)) {
+      : super(AuthState(isLoading: true)) {
     Future.microtask(checkAuth);
   }
 

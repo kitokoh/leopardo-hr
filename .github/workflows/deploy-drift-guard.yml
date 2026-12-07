@@ -68,10 +68,20 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # #10273 (constat 2026-12-06) — CES TROIS JOBS MESURENT L'INFRASTRUCTURE
+  # DÉPLOYÉE, PAS LE DÉPÔT. Ils sont planifiés (hors PR), ne sont pas des checks
+  # requis au merge, et échouaient en permanence sur `main` pour des causes
+  # qu'aucun commit ne peut corriger : prod Render 1772 commits / 198 h derrière
+  # main, API dev Render en 503, aucun GitHub Deployment Vercel enregistré.
+  # `continue-on-error` conserve le signal (job orange, résumé de run, alerte
+  # Slack pour `prod-drift-alert`) sans peindre le dépôt en rouge pour l'état
+  # d'un hébergeur. La remédiation reste portée par les runbooks cités dans
+  # chaque job, et le déploiement lui-même par `deploy-main.yml`.
   drift:
     name: Déploiement aligné (${{ matrix.label }})
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    continue-on-error: true
     if: github.repository == 'kitokoh/leopardo-hr'
     strategy:
       fail-fast: false
@@ -299,6 +309,7 @@ jobs:
     name: Drift front Vercel (${{ matrix.label }})
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    continue-on-error: true
     if: github.repository == 'kitokoh/leopardo-hr'
     strategy:
       fail-fast: false
@@ -353,6 +364,7 @@ jobs:
     name: Alerte prod derrière main > 1 h (#8147)
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    continue-on-error: true
     if: github.repository == 'kitokoh/leopardo-hr'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7

@@ -66,6 +66,7 @@ jobs:
   prepare:
     name: Prepare matrix
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     outputs:
       matrix: ${{ steps.set.outputs.matrix }}
     steps:
