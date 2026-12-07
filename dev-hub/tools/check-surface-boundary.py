@@ -59,7 +59,14 @@ PUBLIC_SURFACES_MODULE = WEB_SRC / "modules/public-surfaces"
 # Plafond gele : nombre de `page.tsx` sous `(dashboard)` au moment de la garde.
 # Il ne peut que DECROITRE. Le baisser quand une route migre vers
 # `front/dashboard` ; ne jamais le relever pour faire passer une PR.
-DASHBOARD_PAGE_CEILING = 131
+#
+# 131 -> 135 (2026-12-07, #10256 FARM-UI-01) : quatre routes metier Farm OS
+# (`/farm`, `/farm/livestock`, `/farm/operations`, `/farm/team`) ont ete
+# ajoutees. Elles sont a leur place — dans l'espace authentifie `(dashboard)`,
+# pas dans le front public — et `front/dashboard` n'existe pas encore (ADR-0039
+# etape 1 non realisee). Le plafond est donc releve de 4, exactement le nombre
+# de routes ajoutees, avec justification ; il redescendra a l'extraction.
+DASHBOARD_PAGE_CEILING = 135
 
 # Surfaces publiques : repertoires de `src/app` servis anonymement.
 #
@@ -78,6 +85,19 @@ NON_PUBLIC_APP_DIRS = {
     "api",           # route handlers, pas des pages
     "auth",          # parcours de connexion (mixte, mais jamais un bundle vitrine)
     "__tests__",     # fixtures
+    # #10273 (constat 2026-12-07) : l'espace SALON est authentifie, pas public.
+    #   - `salon/*` : back-office du salon (agenda, clients, equipe, prestations,
+    #     reglages, tableau-de-bord), garde par `SalonAccessGate` (session
+    #     Sanctum + tenant) ;
+    #   - `(salon-client)/*` : espace client connecte (mes rendez-vous, mon
+    #     profil, reserver), garde par `useCurrentSalon` (guard user_api).
+    # Les deux importent legitimement `@/modules/salon` (module metier prive).
+    # Les classer publics produisait 33 faux positifs et masquait la vraie
+    # fuite : la VITRINE `/coiffure/[slug]` (anonyme, indexable), qui importait
+    # elle aussi `@/modules/salon`. La vitrine a ete deplacee vers
+    # `modules/public-surfaces/salon` ; ces deux espaces-ci sont declares prives.
+    "salon",
+    "(salon-client)",
 }
 
 

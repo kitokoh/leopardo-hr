@@ -19,8 +19,8 @@ import Link from 'next/link';
 import { ApiError, apiFetch } from '@/lib/api-client';
 import { storeAuthSession, type StoredAuthUser } from '@/lib/i18n';
 import { joinSalon } from '@/lib/salon-api';
-import { SalonPublicShell } from '@/modules/salon/components/SalonPublicShell';
-import { ErrorNote, Field, SalonButton, SalonCard, inputClass } from '@/modules/salon/components/ui';
+import { SalonPublicShell } from '@/modules/public-surfaces/salon/components/SalonPublicShell';
+import { ErrorNote, Field, SalonButton, SalonCard, inputClass } from '@/modules/public-surfaces/salon/components/ui';
 
 type Mode = 'login' | 'register';
 

@@ -34,8 +34,8 @@ import {
   type SalonSlot,
   type SalonStaff,
 } from '@/lib/salon-api';
-import { SalonPublicShell } from '@/modules/salon/components/SalonPublicShell';
-import { EmptyState, ErrorNote, Field, SalonButton, SalonCard, Spinner, inputClass } from '@/modules/salon/components/ui';
+import { SalonPublicShell } from '@/modules/public-surfaces/salon/components/SalonPublicShell';
+import { EmptyState, ErrorNote, Field, SalonButton, SalonCard, Spinner, inputClass } from '@/modules/public-surfaces/salon/components/ui';
 
 type Payload = { salon: SalonPublic; services: SalonService[]; staff: SalonStaff[]; hours: SalonHour[] };
 
