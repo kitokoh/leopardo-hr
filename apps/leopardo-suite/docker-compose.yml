@@ -1,0 +1,58 @@
+# Déploiement de production — Leopardo Business Suite
+#
+# `docker compose up -d --build` suffit à lancer la pile complète.
+#
+# ⚠️ Avant la première mise en production, définir LEOPARDO_JWT_SECRET dans un
+# fichier `.env` à côté de ce fichier (voir `.env.example`). Sans lui,
+# l'application démarre avec un secret de développement connu : n'importe qui
+# pourrait forger un cookie de session.
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: leopardo-suite:latest
+    container_name: leopardo-suite
+    restart: unless-stopped
+    ports:
+      - "${LEOPARDO_PORT:-3000}:3000"
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      HOST: 0.0.0.0
+      LEOPARDO_DATA_DIR: /data
+      # Obligatoire : le conteneur refuse de démarrer sans (voir entrypoint).
+      LEOPARDO_JWT_SECRET: ${LEOPARDO_JWT_SECRET:?LEOPARDO_JWT_SECRET doit être défini}
+      # Optionnel : sans SMTP, les notifications restent dans la boîte d'envoi.
+      LEOPARDO_SMTP_URL: ${LEOPARDO_SMTP_URL:-}
+      LEOPARDO_MAIL_FROM: ${LEOPARDO_MAIL_FROM:-no-reply@leopardo.local}
+    volumes:
+      # Base SQLite + fichiers téléversés. Un volume nommé survit aux
+      # redéploiements ; un bind mount est possible pour sauvegarder facilement.
+      - leopardo-data:/data
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3000/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+      interval: 30s
+      timeout: 5s
+      start_period: 15s
+      retries: 3
+    # Garde-fous : l'application est légère (1 vCPU / 512 Mo suffisent).
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 512M
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  leopardo-data:
+    driver: local

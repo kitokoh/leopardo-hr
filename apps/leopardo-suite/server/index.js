@@ -4,12 +4,17 @@ const express = require('express');
 const cookieParser = require('cookie-parser');
 const db = require('./db');
 const api = require('./api');
+const mailer = require('./mailer');
+const auth = require('./auth');
 
 const PORT = Number(process.env.PORT) || 3000;
 const HOST = process.env.HOST || '0.0.0.0';
 
 async function createApp() {
+  // Refuse de démarrer en production avec un secret JWT par défaut.
+  auth.assertProductionSecret();
   await db.init();
+  mailer.init();
 
   const app = express();
   app.disable('x-powered-by');

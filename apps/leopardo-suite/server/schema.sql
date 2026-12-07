@@ -186,6 +186,20 @@ CREATE TABLE IF NOT EXISTS documents (
   created_at    TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
+-- Boîte d'envoi des notifications. Chaque message est tracé ici, qu'il ait été
+-- réellement expédié par SMTP (`sent`), qu'il ait échoué (`failed`) ou qu'il
+-- attende un serveur de messagerie non configuré (`queued`).
+CREATE TABLE IF NOT EXISTS email_outbox (
+  id            INTEGER PRIMARY KEY AUTOINCREMENT,
+  tenant_id     INTEGER NOT NULL REFERENCES tenants(id) ON DELETE CASCADE,
+  recipient     TEXT NOT NULL,
+  subject       TEXT NOT NULL,
+  body          TEXT NOT NULL,
+  status        TEXT NOT NULL DEFAULT 'queued' CHECK (status IN ('queued','sent','failed')),
+  error         TEXT,
+  created_at    TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
 CREATE TABLE IF NOT EXISTS activity_log (
   id            INTEGER PRIMARY KEY AUTOINCREMENT,
   tenant_id     INTEGER NOT NULL REFERENCES tenants(id) ON DELETE CASCADE,
@@ -209,4 +223,5 @@ CREATE INDEX IF NOT EXISTS idx_leave_tenant      ON leave_requests(tenant_id);
 CREATE INDEX IF NOT EXISTS idx_tickets_tenant    ON tickets(tenant_id);
 CREATE INDEX IF NOT EXISTS idx_documents_tenant  ON documents(tenant_id);
 CREATE INDEX IF NOT EXISTS idx_activity_tenant   ON activity_log(tenant_id);
+CREATE INDEX IF NOT EXISTS idx_outbox_tenant     ON email_outbox(tenant_id);
 CREATE INDEX IF NOT EXISTS idx_project_members   ON project_members(user_id);

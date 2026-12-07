@@ -115,6 +115,7 @@ const NAV = {
     { id: 'documents', label: 'Documents', ico: '▣' },
     { section: 'Administration' },
     { id: 'settings', label: 'Paramètres', ico: '⚙' },
+    { id: 'notifications', label: 'Notifications', ico: '✉' },
     { id: 'activity', label: 'Journal', ico: '≡' },
   ],
   staff: [
@@ -672,6 +673,7 @@ PAGES.invoices = async (view) => {
               <td>${badge(i.status)}${i.converted_invoice_id ? ' <span class="tag">Facturé</span>' : ''}</td>
               <td><div class="td-actions">
                 <button class="btn btn-sm" data-view="${i.id}">Voir</button>
+                <a class="btn btn-sm" href="/api/invoices/${i.id}/pdf" target="_blank" rel="noopener" title="Ouvrir le PDF">PDF</a>
                 ${canEdit ? `<button class="btn btn-sm" data-edit="${i.id}">Modifier</button>` : ''}
                 ${canEdit && i.kind === 'quote' && !i.converted_invoice_id ? `<button class="btn btn-sm btn-primary" data-convert="${i.id}">→ Facturer</button>` : ''}
               </div></td>
@@ -719,6 +721,10 @@ function invoiceView(inv) {
         <div class="row" style="justify-content:flex-end;gap:20px;margin-top:6px;font-size:16px"><span>Total TTC</span><strong class="kpi-accent">${fmtMoney(inv.totalWithVat)}</strong></div>
       </div>
       ${inv.notes ? `<div class="msg"><div class="tag">Notes</div><div class="msg-body">${esc(inv.notes)}</div></div>` : ''}
+      <div class="form-actions">
+        <button type="button" class="btn" data-close>Fermer</button>
+        <a class="btn btn-primary" href="/api/invoices/${inv.id}/pdf" target="_blank" rel="noopener">Télécharger le PDF</a>
+      </div>
     </div>`);
 }
 
@@ -1320,6 +1326,42 @@ PAGES.settings = async (view) => {
       toast('Mot de passe modifié', 'success');
     } catch (err) { toast(err.message, 'error'); }
   });
+};
+
+/* ============================================================
+   PAGE : Notifications (boîte d'envoi)
+   ============================================================ */
+PAGES.notifications = async (view) => {
+  setHeader('Notifications', 'Ce qui a été envoyé aux clients');
+  const data = await api('/notifications');
+  const modeLabel = data.mode === 'smtp'
+    ? 'Envoi réel par SMTP'
+    : 'Aucun serveur de messagerie configuré — les messages sont conservés ici';
+  const statusLabel = { sent: 'Envoyé', queued: 'En attente', failed: 'Échec' };
+
+  view.innerHTML = `
+    <div class="card" style="margin-bottom:16px">
+      <div class="kpi-label">Mode d'envoi</div>
+      <div class="row" style="gap:10px;align-items:center;margin-top:6px">
+        <span class="badge ${data.mode === 'smtp' ? 'badge-green' : 'badge-gray'}">${data.mode === 'smtp' ? 'SMTP' : 'Boîte d’envoi'}</span>
+        <span class="muted">${esc(modeLabel)}</span>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Date</th><th>Destinataire</th><th>Sujet</th><th>Statut</th></tr></thead>
+        <tbody>
+          ${data.messages.length ? data.messages.map((m) => `
+            <tr>
+              <td class="muted small">${fmtDate(m.created_at)}</td>
+              <td>${esc(m.recipient)}</td>
+              <td>${esc(m.subject)}</td>
+              <td>${badge(m.status === 'sent' ? 'paid' : m.status === 'failed' ? 'overdue' : 'draft')}
+                <span class="muted small">${esc(statusLabel[m.status] || m.status)}</span></td>
+            </tr>`).join('') : '<tr><td colspan="4" class="empty">Aucune notification pour le moment.</td></tr>'}
+        </tbody>
+      </table>
+    </div>`;
 };
 
 /* ============================================================

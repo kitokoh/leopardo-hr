@@ -9,6 +9,8 @@ const path = require('path');
 const multer = require('multer');
 const db = require('./db');
 const auth = require('./auth');
+const pdf = require('./pdf');
+const mailer = require('./mailer');
 
 const router = express.Router();
 
@@ -586,6 +588,31 @@ router.delete('/invoices/:id', auth.requireAuth, auth.requireRole('owner'), (req
   res.json({ ok: true });
 });
 
+/**
+ * Export PDF d'une facture ou d'un devis.
+ *
+ * Le PDF est produit à la volée depuis les données en base (jamais depuis un
+ * fichier stocké) : il reflète donc toujours l'état courant du document, et
+ * aucun fichier n'est à nettoyer. Le contrôle d'accès est le même que pour
+ * `GET /invoices/:id` — un client ne peut exporter que ses propres documents.
+ */
+router.get('/invoices/:id/pdf', auth.requireAuth, (req, res) => {
+  const t = req.user.tenant_id;
+  const inv = invoiceWithItems(req.params.id, t);
+  if (!inv) return bad(res, 'Document introuvable', 404);
+  if (req.user.role === 'client' && inv.client_id !== req.user.client_id) {
+    return bad(res, 'Accès refusé', 403);
+  }
+  const tenant = db.get('SELECT * FROM tenants WHERE id = ?', [t]);
+  const buffer = pdf.renderInvoicePdf(inv, tenant);
+  const filename = `${inv.number || 'document'}.pdf`;
+  res.setHeader('Content-Type', 'application/pdf');
+  res.setHeader('Content-Disposition', `inline; filename="${filename}"`);
+  res.setHeader('Content-Length', buffer.length);
+  res.setHeader('Cache-Control', 'private, no-store');
+  res.end(buffer);
+});
+
 /* ------------------------------------------------------------------ */
 /* Notes de frais                                                      */
 /* ------------------------------------------------------------------ */
@@ -735,6 +762,14 @@ router.post('/tickets/:id/messages', auth.requireAuth, (req, res) => {
   if (!body) return bad(res, 'Message vide');
   db.run('INSERT INTO ticket_messages (ticket_id,author_id,body) VALUES (?,?,?)', [tk.id, req.user.id, body]);
   db.run(`UPDATE tickets SET updated_at = datetime('now'), status = CASE WHEN status='closed' THEN 'open' ELSE status END WHERE id = ?`, [tk.id]);
+  // Une réponse sur un ticket fermé le rouvre : c'est un changement de statut,
+  // le client doit en être informé comme pour toute autre transition.
+  if (tk.status === 'closed') {
+    const reopened = db.get('SELECT * FROM tickets WHERE id = ?', [tk.id]);
+    mailer.notifyTicketStatus({
+      tenantId: t, ticket: reopened, previousStatus: 'closed', actorName: req.user.full_name,
+    }).catch((e) => console.error('[tickets] notification :', e.message));
+  }
   res.status(201).json({ ok: true });
 });
 
@@ -742,12 +777,24 @@ router.put('/tickets/:id', auth.requireAuth, auth.requireRole('owner', 'staff'),
   const t = req.user.tenant_id;
   const tk = owned('tickets', req.params.id, t);
   if (!tk) return bad(res, 'Ticket introuvable', 404);
+  const nextStatus = str(req.body.status) || tk.status;
   db.run(
     `UPDATE tickets SET status=?, priority=?, assignee_id=?, updated_at=datetime('now') WHERE id=?`,
-    [str(req.body.status) || tk.status, str(req.body.priority) || tk.priority,
+    [nextStatus, str(req.body.priority) || tk.priority,
      req.body.assignee_id ? num(req.body.assignee_id) : tk.assignee_id, tk.id]
   );
-  logActivity(t, req.user.id, 'update', 'ticket', tk.id, str(req.body.status) || tk.status);
+  logActivity(t, req.user.id, 'update', 'ticket', tk.id, nextStatus);
+
+  // Notification du client : uniquement si le statut a réellement changé.
+  // Volontairement non bloquante — un serveur SMTP en panne ne doit pas faire
+  // échouer la mise à jour du ticket.
+  if (nextStatus !== tk.status) {
+    const updated = db.get('SELECT * FROM tickets WHERE id = ?', [tk.id]);
+    mailer.notifyTicketStatus({
+      tenantId: t, ticket: updated, previousStatus: tk.status, actorName: req.user.full_name,
+    }).catch((e) => console.error('[tickets] notification :', e.message));
+  }
+
   res.json(db.get('SELECT * FROM tickets WHERE id = ?', [tk.id]));
 });
 
@@ -922,6 +969,22 @@ router.get('/activity', auth.requireAuth, auth.requireRole('owner', 'staff'), (r
        LEFT JOIN users u ON u.id = a.user_id
       WHERE a.tenant_id = ? ORDER BY a.id DESC LIMIT 200`, [req.user.tenant_id]
   ));
+});
+
+/**
+ * Boîte d'envoi des notifications (responsable uniquement).
+ * Permet de vérifier ce qui a été notifié, et dans quel mode : `sent` (SMTP
+ * configuré), `queued` (aucun SMTP — le message attend) ou `failed`.
+ */
+router.get('/notifications', auth.requireAuth, auth.requireRole('owner'), (req, res) => {
+  res.json({
+    mode: mailer.kind(),
+    messages: db.all(
+      `SELECT id, recipient, subject, body, status, error, created_at
+         FROM email_outbox WHERE tenant_id = ? ORDER BY id DESC LIMIT 100`,
+      [req.user.tenant_id]
+    ),
+  });
 });
 
 /* ------------------------------------------------------------------ */
