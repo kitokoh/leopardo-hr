@@ -82,26 +82,10 @@
 # modules/inventory.php
 
 # modules/restaurantmanager.php
-PUT /v1/restaurant/products/{param}/allergens
 
 # modules/retail.php
-PUT /v1/retail/suppliers/{param}
-PUT /v1/retail/units/{param}
-PUT /v1/retail/purchase-orders/{param}
-PUT /v1/retail/inventory-counts/{param}/items/{param}
 
 # modules/salon.php
-POST /v1/salon/me/{param}/appointments/{param}/cancel
-POST /v1/salon/me/{param}/appointments/{param}/reschedule
-PUT /v1/salon/me/{param}/profile
-POST /v1/salon/services
-PUT /v1/salon/services/{param}
-POST /v1/salon/staff
-PUT /v1/salon/staff/{param}
-POST /v1/salon/invites
-PUT /v1/salon/hours
-POST /v1/salon/time-off
-PUT /v1/salon/settings
 
 # modules/salon_public.php
 
