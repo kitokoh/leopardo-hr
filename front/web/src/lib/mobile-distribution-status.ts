@@ -85,7 +85,11 @@ export const MOBILE_DISTRIBUTION_STATUS: Record<string, MobileChannelState> = {
   // `manager`, donc le catalogue le requalifie en `not_distributed` et
   // n'affiche plus de bouton d'installation vers un build inexistant
   // (règle d'honnêteté #6697). On ne sur-promet jamais un canal rouge.
-  'manager': 'failed',
+  //
+  // Observation du run `47849880102` (2026-12-07T15:06, main `182031425`) :
+  // « Distribute manager to Firebase » est de nouveau VERT (les 19 canaux du
+  // run sont `success`). L'entrée `manager` est donc retirée — la déclaration
+  // `failed` était devenue périmée, et la garde le signalait à juste titre.
   // Observation du run `45984755280` (2026-11-27T10:45) : les ONZE canaux sont
   // VERTS, `hr` compris (« Distribute hr to Firebase » → success). La table
   // déclarait encore `hr-mobile` en `failed` sur la base d'un échec transitoire
@@ -164,12 +168,24 @@ export const MOBILE_DISTRIBUTION_STATUS: Record<string, MobileChannelState> = {
   // #6697). On ne sur-promet jamais un canal rouge. Les entrées seront retirées
   // dès que le correctif de compilation aura rendu les canaux verts — c'est la
   // garde qui le signalera (« canal VERT en CI mais déclaré failed »).
-  'hr-mobile': 'failed',
-  'employee': 'failed',
+  // Observation du run `47849880102` (2026-12-07T15:06, main `182031425`) : les
+  // 19 canaux « Distribute … to Firebase » sont `success`, y compris « hr »,
+  // « employee » et « manager », vérifiés job par job sur l'API Actions. Le
+  // correctif de `auth_provider.dart` (#10312) a rendu la compilation Dart verte
+  // pour les trois apps. La déclaration `failed` de `hr-mobile` et `employee`,
+  // posée sur la base du run antérieur `47746426043`, est donc périmée : la
+  // garde `mobile-distribution-status-guard.yml` le signalait à juste titre
+  // (« canal VERT en CI mais déclaré failed »).
+  //
+  // Conséquence : les entrées sont RETIRÉES — un slug absent de la table n'est
+  // pas en échec, il n'a simplement pas de canal suivi. La règle d'honnêteté
+  // #6697 reste respectée : le canal est réellement vert, vérifié sur le run de
+  // référence. Le jour où il repassera au rouge, la garde exigera de nouveau une
+  // déclaration `failed`.
 };
 
 /** Référence du run CI qui a produit l'état ci-dessus (traçabilité). */
-export const MOBILE_DISTRIBUTION_STATUS_SOURCE = 'mobile-distribute-main.yml@47746426043';
+export const MOBILE_DISTRIBUTION_STATUS_SOURCE = 'mobile-distribute-main.yml@47849880102';
 
 /**
  * Le canal de distribution de cette application est-il en échec connu ?

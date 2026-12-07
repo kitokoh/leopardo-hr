@@ -19,7 +19,7 @@
     "Tasks",
     "Travel"
   ],
-  "include_actions": false,
+  "include_actions": true,
   "tools": [
     {
       "name": "api_delete_announcements_by_announcement",
@@ -1489,6 +1489,36 @@
       }
     },
     {
+      "name": "api_get_bank_exports_by_bankexport_download",
+      "description": "Telecharger un export bancaire — GET /api/v1/bank-exports/{bankExport}/download. Action métier — PROPOSITION uniquement, confirmation humaine requise. Outil généré depuis api/openapi.yaml (issue #9746) : ne pas éditer à la main, régénérer avec `python3 dev-hub/tools/generate-mcp-openapi-tools.py`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "bankExport": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "bankExport"
+        ]
+      },
+      "outputSchema": {},
+      "permission": "api:write",
+      "sensitivity": "write",
+      "bc": "BC-23",
+      "version": 1,
+      "route": {
+        "method": "GET",
+        "path": "/api/v1/bank-exports/{bankExport}/download",
+        "pathParams": [
+          "bankExport"
+        ],
+        "queryParams": [],
+        "hasBody": false,
+        "action": true
+      }
+    },
+    {
       "name": "api_get_communication_analytics",
       "description": "Analytics communication tenant — GET /api/v1/communication/analytics. Lecture. Outil généré depuis api/openapi.yaml (issue #9746) : ne pas éditer à la main, régénérer avec `python3 dev-hub/tools/generate-mcp-openapi-tools.py`.",
       "inputSchema": {
@@ -1826,6 +1856,36 @@
         ],
         "queryParams": [],
         "hasBody": false
+      }
+    },
+    {
+      "name": "api_get_employees_by_employee_departure",
+      "description": "Lire le depart d'un employe (manager : entreprise ; employe : le sien) — GET /api/v1/employees/{employee}/departure. Action métier — PROPOSITION uniquement, confirmation humaine requise. Outil généré depuis api/openapi.yaml (issue #9746) : ne pas éditer à la main, régénérer avec `python3 dev-hub/tools/generate-mcp-openapi-tools.py`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "employee": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "employee"
+        ]
+      },
+      "outputSchema": {},
+      "permission": "api:write",
+      "sensitivity": "write",
+      "bc": "BC-23",
+      "version": 1,
+      "route": {
+        "method": "GET",
+        "path": "/api/v1/employees/{employee}/departure",
+        "pathParams": [
+          "employee"
+        ],
+        "queryParams": [],
+        "hasBody": false,
+        "action": true
       }
     },
     {
@@ -3111,6 +3171,60 @@
       }
     },
     {
+      "name": "api_get_fuel_station_reports_by_type_export",
+      "description": "Exporter un rapport FuelStation (CSV) — GET /api/v1/fuel-station/reports/{type}/export. Action métier — PROPOSITION uniquement, confirmation humaine requise. Outil généré depuis api/openapi.yaml (issue #9746) : ne pas éditer à la main, régénérer avec `python3 dev-hub/tools/generate-mcp-openapi-tools.py`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "period_end": {
+            "type": "string",
+            "format": "date"
+          },
+          "period_start": {
+            "type": "string",
+            "format": "date"
+          },
+          "station_id": {
+            "type": "integer"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "pump_volumes",
+              "sales",
+              "shifts",
+              "variances",
+              "stock",
+              "station_performance"
+            ]
+          }
+        },
+        "required": [
+          "station_id",
+          "type"
+        ]
+      },
+      "outputSchema": {},
+      "permission": "api:write",
+      "sensitivity": "write",
+      "bc": "BC-23",
+      "version": 1,
+      "route": {
+        "method": "GET",
+        "path": "/api/v1/fuel-station/reports/{type}/export",
+        "pathParams": [
+          "type"
+        ],
+        "queryParams": [
+          "period_end",
+          "period_start",
+          "station_id"
+        ],
+        "hasBody": false,
+        "action": true
+      }
+    },
+    {
       "name": "api_get_fuel_station_reports_daily_sales",
       "description": "Rapport des ventes du jour — GET /api/v1/fuel-station/reports/daily-sales. Lecture. Outil généré depuis api/openapi.yaml (issue #9746) : ne pas éditer à la main, régénérer avec `python3 dev-hub/tools/generate-mcp-openapi-tools.py`.",
       "inputSchema": {
@@ -3211,6 +3325,37 @@
           "status"
         ],
         "hasBody": false
+      }
+    },
+    {
+      "name": "api_get_fuel_station_reports_exports_by_export_download",
+      "description": "Telecharger un export — GET /api/v1/fuel-station/reports/exports/{export}/download. Action métier — PROPOSITION uniquement, confirmation humaine requise. Outil généré depuis api/openapi.yaml (issue #9746) : ne pas éditer à la main, régénérer avec `python3 dev-hub/tools/generate-mcp-openapi-tools.py`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "export": {
+            "type": "integer",
+            "description": "Identifiant numerique de l'export."
+          }
+        },
+        "required": [
+          "export"
+        ]
+      },
+      "outputSchema": {},
+      "permission": "api:write",
+      "sensitivity": "write",
+      "bc": "BC-23",
+      "version": 1,
+      "route": {
+        "method": "GET",
+        "path": "/api/v1/fuel-station/reports/exports/{export}/download",
+        "pathParams": [
+          "export"
+        ],
+        "queryParams": [],
+        "hasBody": false,
+        "action": true
       }
     },
     {
@@ -4554,6 +4699,36 @@
       }
     },
     {
+      "name": "api_get_me_payment_documents_by_paymentdocument_download",
+      "description": "Telecharger un document de paiement — GET /api/v1/me/payment-documents/{paymentDocument}/download. Action métier — PROPOSITION uniquement, confirmation humaine requise. Outil généré depuis api/openapi.yaml (issue #9746) : ne pas éditer à la main, régénérer avec `python3 dev-hub/tools/generate-mcp-openapi-tools.py`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "paymentDocument": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "paymentDocument"
+        ]
+      },
+      "outputSchema": {},
+      "permission": "api:write",
+      "sensitivity": "write",
+      "bc": "BC-23",
+      "version": 1,
+      "route": {
+        "method": "GET",
+        "path": "/api/v1/me/payment-documents/{paymentDocument}/download",
+        "pathParams": [
+          "paymentDocument"
+        ],
+        "queryParams": [],
+        "hasBody": false,
+        "action": true
+      }
+    },
+    {
       "name": "api_get_me_qr_profile",
       "description": "Generer le QR profil employe — GET /api/v1/me/qr-profile. Lecture. Outil généré depuis api/openapi.yaml (issue #9746) : ne pas éditer à la main, régénérer avec `python3 dev-hub/tools/generate-mcp-openapi-tools.py`.",
       "inputSchema": {
@@ -4984,6 +5159,50 @@
       }
     },
     {
+      "name": "api_get_payroll_cycles_preview",
+      "description": "Previsualiser un cycle de paie candidat — GET /api/v1/payroll/cycles/preview. Action métier — PROPOSITION uniquement, confirmation humaine requise. Outil généré depuis api/openapi.yaml (issue #9746) : ne pas éditer à la main, régénérer avec `python3 dev-hub/tools/generate-mcp-openapi-tools.py`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "pay_cycle": {
+            "type": "string",
+            "enum": [
+              "daily",
+              "weekly",
+              "monthly"
+            ]
+          },
+          "pay_day": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 31
+          },
+          "week_start": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 7
+          }
+        }
+      },
+      "outputSchema": {},
+      "permission": "api:write",
+      "sensitivity": "write",
+      "bc": "BC-23",
+      "version": 1,
+      "route": {
+        "method": "GET",
+        "path": "/api/v1/payroll/cycles/preview",
+        "pathParams": [],
+        "queryParams": [
+          "pay_cycle",
+          "pay_day",
+          "week_start"
+        ],
+        "hasBody": false,
+        "action": true
+      }
+    },
+    {
       "name": "api_get_payroll_mobile_summary",
       "description": "Resume mobile des soldes paie equipe — GET /api/v1/payroll/mobile-summary. Lecture. Outil généré depuis api/openapi.yaml (issue #9746) : ne pas éditer à la main, régénérer avec `python3 dev-hub/tools/generate-mcp-openapi-tools.py`.",
       "inputSchema": {
@@ -5183,6 +5402,36 @@
         ],
         "queryParams": [],
         "hasBody": false
+      }
+    },
+    {
+      "name": "api_get_payroll_runs_by_payrollrun_export",
+      "description": "Export comptable du run (CSV/Excel streamé) — GET /api/v1/payroll-runs/{payrollRun}/export. Action métier — PROPOSITION uniquement, confirmation humaine requise. Outil généré depuis api/openapi.yaml (issue #9746) : ne pas éditer à la main, régénérer avec `python3 dev-hub/tools/generate-mcp-openapi-tools.py`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "payrollRun": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "payrollRun"
+        ]
+      },
+      "outputSchema": {},
+      "permission": "api:write",
+      "sensitivity": "write",
+      "bc": "BC-23",
+      "version": 1,
+      "route": {
+        "method": "GET",
+        "path": "/api/v1/payroll-runs/{payrollRun}/export",
+        "pathParams": [
+          "payrollRun"
+        ],
+        "queryParams": [],
+        "hasBody": false,
+        "action": true
       }
     },
     {
@@ -5677,6 +5926,36 @@
           "branch_id"
         ],
         "hasBody": false
+      }
+    },
+    {
+      "name": "api_get_restaurant_printing_bridge_jobs_by_restaurantp_15b8093f",
+      "description": "Previsualisation TEXTE d'un ticket (bridge local, REST-OS-3) — GET /api/v1/restaurant/printing/bridge/jobs/{restaurantPrintJob}/preview. Action métier — PROPOSITION uniquement, confirmation humaine requise. Outil généré depuis api/openapi.yaml (issue #9746) : ne pas éditer à la main, régénérer avec `python3 dev-hub/tools/generate-mcp-openapi-tools.py`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "restaurantPrintJob": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "restaurantPrintJob"
+        ]
+      },
+      "outputSchema": {},
+      "permission": "api:write",
+      "sensitivity": "write",
+      "bc": "BC-23",
+      "version": 1,
+      "route": {
+        "method": "GET",
+        "path": "/api/v1/restaurant/printing/bridge/jobs/{restaurantPrintJob}/preview",
+        "pathParams": [
+          "restaurantPrintJob"
+        ],
+        "queryParams": [],
+        "hasBody": false,
+        "action": true
       }
     },
     {
@@ -8998,6 +9277,66 @@
       }
     },
     {
+      "name": "api_post_announcements_by_announcement_cancel",
+      "description": "Annuler une annonce programmee ou publiee (moderation PA2-COMM-011) — POST /api/v1/announcements/{announcement}/cancel. Action métier — PROPOSITION uniquement, confirmation humaine requise. Outil généré depuis api/openapi.yaml (issue #9746) : ne pas éditer à la main, régénérer avec `python3 dev-hub/tools/generate-mcp-openapi-tools.py`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "announcement": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "announcement"
+        ]
+      },
+      "outputSchema": {},
+      "permission": "api:write",
+      "sensitivity": "write",
+      "bc": "BC-23",
+      "version": 1,
+      "route": {
+        "method": "POST",
+        "path": "/api/v1/announcements/{announcement}/cancel",
+        "pathParams": [
+          "announcement"
+        ],
+        "queryParams": [],
+        "hasBody": false,
+        "action": true
+      }
+    },
+    {
+      "name": "api_post_announcements_by_announcement_publish",
+      "description": "Publier immediatement une annonce (moderation PA2-COMM-011) — POST /api/v1/announcements/{announcement}/publish. Action métier — PROPOSITION uniquement, confirmation humaine requise. Outil généré depuis api/openapi.yaml (issue #9746) : ne pas éditer à la main, régénérer avec `python3 dev-hub/tools/generate-mcp-openapi-tools.py`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "announcement": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "announcement"
+        ]
+      },
+      "outputSchema": {},
+      "permission": "api:write",
+      "sensitivity": "write",
+      "bc": "BC-23",
+      "version": 1,
+      "route": {
+        "method": "POST",
+        "path": "/api/v1/announcements/{announcement}/publish",
+        "pathParams": [
+          "announcement"
+        ],
+        "queryParams": [],
+        "hasBody": false,
+        "action": true
+      }
+    },
+    {
       "name": "api_post_attendance_check_in",
       "description": "Check-in — POST /api/v1/attendance/check-in. Écriture (confirmation requise). Outil généré depuis api/openapi.yaml (issue #9746) : ne pas éditer à la main, régénérer avec `python3 dev-hub/tools/generate-mcp-openapi-tools.py`.",
       "inputSchema": {
@@ -9172,6 +9511,66 @@
       }
     },
     {
+      "name": "api_post_attendance_corrections_by_correction_approve",
+      "description": "Appliquer une demande de correction de pointage — POST /api/v1/attendance/corrections/{correction}/approve. Action métier — PROPOSITION uniquement, confirmation humaine requise. Outil généré depuis api/openapi.yaml (issue #9746) : ne pas éditer à la main, régénérer avec `python3 dev-hub/tools/generate-mcp-openapi-tools.py`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "correction": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "correction"
+        ]
+      },
+      "outputSchema": {},
+      "permission": "api:write",
+      "sensitivity": "write",
+      "bc": "BC-23",
+      "version": 1,
+      "route": {
+        "method": "POST",
+        "path": "/api/v1/attendance/corrections/{correction}/approve",
+        "pathParams": [
+          "correction"
+        ],
+        "queryParams": [],
+        "hasBody": false,
+        "action": true
+      }
+    },
+    {
+      "name": "api_post_attendance_corrections_by_correction_reject",
+      "description": "Refuser une demande de correction de pointage — POST /api/v1/attendance/corrections/{correction}/reject. Action métier — PROPOSITION uniquement, confirmation humaine requise. Outil généré depuis api/openapi.yaml (issue #9746) : ne pas éditer à la main, régénérer avec `python3 dev-hub/tools/generate-mcp-openapi-tools.py`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "correction": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "correction"
+        ]
+      },
+      "outputSchema": {},
+      "permission": "api:write",
+      "sensitivity": "write",
+      "bc": "BC-23",
+      "version": 1,
+      "route": {
+        "method": "POST",
+        "path": "/api/v1/attendance/corrections/{correction}/reject",
+        "pathParams": [
+          "correction"
+        ],
+        "queryParams": [],
+        "hasBody": false,
+        "action": true
+      }
+    },
+    {
       "name": "api_post_attendance_day_closures",
       "description": "Verrouiller la journée d'un employé (manager/RH/principal) — POST /api/v1/attendance/day-closures. Écriture (confirmation requise). Outil généré depuis api/openapi.yaml (issue #9746) : ne pas éditer à la main, régénérer avec `python3 dev-hub/tools/generate-mcp-openapi-tools.py`.",
       "inputSchema": {
@@ -9215,6 +9614,45 @@
         "pathParams": [],
         "queryParams": [],
         "hasBody": true
+      }
+    },
+    {
+      "name": "api_post_attendance_day_closures_by_id_validate",
+      "description": "Valider une journée verrouillée (manager/RH/principal) — POST /api/v1/attendance/day-closures/{id}/validate. Action métier — PROPOSITION uniquement, confirmation humaine requise. Outil généré depuis api/openapi.yaml (issue #9746) : ne pas éditer à la main, régénérer avec `python3 dev-hub/tools/generate-mcp-openapi-tools.py`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "body": {
+            "type": "object",
+            "properties": {
+              "note": {
+                "type": "string",
+                "nullable": true
+              }
+            }
+          },
+          "id": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "outputSchema": {},
+      "permission": "api:write",
+      "sensitivity": "write",
+      "bc": "BC-23",
+      "version": 1,
+      "route": {
+        "method": "POST",
+        "path": "/api/v1/attendance/day-closures/{id}/validate",
+        "pathParams": [
+          "id"
+        ],
+        "queryParams": [],
+        "hasBody": true,
+        "action": true
       }
     },
     {
@@ -9272,6 +9710,66 @@
       }
     },
     {
+      "name": "api_post_attendance_geo_sessions_by_id_approve",
+      "description": "Approuver une session GPS (manager/RH) — POST /api/v1/attendance/geo-sessions/{id}/approve. Action métier — PROPOSITION uniquement, confirmation humaine requise. Outil généré depuis api/openapi.yaml (issue #9746) : ne pas éditer à la main, régénérer avec `python3 dev-hub/tools/generate-mcp-openapi-tools.py`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "outputSchema": {},
+      "permission": "api:write",
+      "sensitivity": "write",
+      "bc": "BC-23",
+      "version": 1,
+      "route": {
+        "method": "POST",
+        "path": "/api/v1/attendance/geo-sessions/{id}/approve",
+        "pathParams": [
+          "id"
+        ],
+        "queryParams": [],
+        "hasBody": false,
+        "action": true
+      }
+    },
+    {
+      "name": "api_post_attendance_geo_sessions_by_id_reject",
+      "description": "Rejeter une session GPS (manager/RH) — POST /api/v1/attendance/geo-sessions/{id}/reject. Action métier — PROPOSITION uniquement, confirmation humaine requise. Outil généré depuis api/openapi.yaml (issue #9746) : ne pas éditer à la main, régénérer avec `python3 dev-hub/tools/generate-mcp-openapi-tools.py`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "outputSchema": {},
+      "permission": "api:write",
+      "sensitivity": "write",
+      "bc": "BC-23",
+      "version": 1,
+      "route": {
+        "method": "POST",
+        "path": "/api/v1/attendance/geo-sessions/{id}/reject",
+        "pathParams": [
+          "id"
+        ],
+        "queryParams": [],
+        "hasBody": false,
+        "action": true
+      }
+    },
+    {
       "name": "api_post_bank_exports",
       "description": "Creer un export bancaire pour un run valide/paye (asynchrone) — POST /api/v1/bank-exports. Écriture (confirmation requise). Outil généré depuis api/openapi.yaml (issue #9746) : ne pas éditer à la main, régénérer avec `python3 dev-hub/tools/generate-mcp-openapi-tools.py`.",
       "inputSchema": {
@@ -9318,6 +9816,136 @@
         "pathParams": [],
         "queryParams": [],
         "hasBody": true
+      }
+    },
+    {
+      "name": "api_post_company_modules_by_module_activate",
+      "description": "Activer un module horizontal de l'entreprise (#7322) — POST /api/v1/company/modules/{module}/activate. Action métier — PROPOSITION uniquement, confirmation humaine requise. Outil généré depuis api/openapi.yaml (issue #9746) : ne pas éditer à la main, régénérer avec `python3 dev-hub/tools/generate-mcp-openapi-tools.py`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "module": {
+            "type": "string",
+            "pattern": "^[a-z_]{1,40}$",
+            "description": "Cle du module horizontal a activer (ex. accounting, crm, company_showcase)."
+          }
+        },
+        "required": [
+          "module"
+        ]
+      },
+      "outputSchema": {},
+      "permission": "api:write",
+      "sensitivity": "write",
+      "bc": "BC-23",
+      "version": 1,
+      "route": {
+        "method": "POST",
+        "path": "/api/v1/company/modules/{module}/activate",
+        "pathParams": [
+          "module"
+        ],
+        "queryParams": [],
+        "hasBody": false,
+        "action": true
+      }
+    },
+    {
+      "name": "api_post_company_qr_onboarding_create_employee",
+      "description": "Creer un employe depuis QR — POST /api/v1/company/qr-onboarding/create-employee. Action métier — PROPOSITION uniquement, confirmation humaine requise. Outil généré depuis api/openapi.yaml (issue #9746) : ne pas éditer à la main, régénérer avec `python3 dev-hub/tools/generate-mcp-openapi-tools.py`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "body": {
+            "type": "object",
+            "properties": {
+              "contract_start": {
+                "type": "string",
+                "format": "date"
+              },
+              "email": {
+                "type": "string",
+                "format": "email"
+              },
+              "hourly_rate": {
+                "type": "number"
+              },
+              "qr_token": {
+                "type": "string"
+              },
+              "salary_base": {
+                "type": "number"
+              },
+              "salary_type": {
+                "type": "string",
+                "enum": [
+                  "fixed",
+                  "hourly",
+                  "daily"
+                ]
+              },
+              "schedule_id": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "email",
+              "qr_token"
+            ]
+          }
+        },
+        "required": [
+          "body"
+        ]
+      },
+      "outputSchema": {},
+      "permission": "api:write",
+      "sensitivity": "write",
+      "bc": "BC-23",
+      "version": 1,
+      "route": {
+        "method": "POST",
+        "path": "/api/v1/company/qr-onboarding/create-employee",
+        "pathParams": [],
+        "queryParams": [],
+        "hasBody": true,
+        "action": true
+      }
+    },
+    {
+      "name": "api_post_company_qr_onboarding_scan_employee",
+      "description": "Lire un QR employe pour pre-remplir l'ajout manager — POST /api/v1/company/qr-onboarding/scan-employee. Action métier — PROPOSITION uniquement, confirmation humaine requise. Outil généré depuis api/openapi.yaml (issue #9746) : ne pas éditer à la main, régénérer avec `python3 dev-hub/tools/generate-mcp-openapi-tools.py`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "body": {
+            "type": "object",
+            "properties": {
+              "qr_token": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "qr_token"
+            ]
+          }
+        },
+        "required": [
+          "body"
+        ]
+      },
+      "outputSchema": {},
+      "permission": "api:write",
+      "sensitivity": "write",
+      "bc": "BC-23",
+      "version": 1,
+      "route": {
+        "method": "POST",
+        "path": "/api/v1/company/qr-onboarding/scan-employee",
+        "pathParams": [],
+        "queryParams": [],
+        "hasBody": true,
+        "action": true
       }
     },
     {
@@ -9654,6 +10282,36 @@
       }
     },
     {
+      "name": "api_post_employees_by_employee_archive",
+      "description": "Archiver un employe — POST /api/v1/employees/{employee}/archive. Action métier — PROPOSITION uniquement, confirmation humaine requise. Outil généré depuis api/openapi.yaml (issue #9746) : ne pas éditer à la main, régénérer avec `python3 dev-hub/tools/generate-mcp-openapi-tools.py`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "employee": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "employee"
+        ]
+      },
+      "outputSchema": {},
+      "permission": "api:write",
+      "sensitivity": "write",
+      "bc": "BC-23",
+      "version": 1,
+      "route": {
+        "method": "POST",
+        "path": "/api/v1/employees/{employee}/archive",
+        "pathParams": [
+          "employee"
+        ],
+        "queryParams": [],
+        "hasBody": false,
+        "action": true
+      }
+    },
+    {
       "name": "api_post_employees_by_employee_assign_role",
       "description": "Assigner un role manager a un employe (principal) — POST /api/v1/employees/{employee}/assign-role. Écriture (confirmation requise). Outil généré depuis api/openapi.yaml (issue #9746) : ne pas éditer à la main, régénérer avec `python3 dev-hub/tools/generate-mcp-openapi-tools.py`.",
       "inputSchema": {
@@ -9697,6 +10355,117 @@
         ],
         "queryParams": [],
         "hasBody": true
+      }
+    },
+    {
+      "name": "api_post_employees_by_employee_departure",
+      "description": "Enregistrer le depart d'un employe (offboarding, issue #5324) — POST /api/v1/employees/{employee}/departure. Action métier — PROPOSITION uniquement, confirmation humaine requise. Outil généré depuis api/openapi.yaml (issue #9746) : ne pas éditer à la main, régénérer avec `python3 dev-hub/tools/generate-mcp-openapi-tools.py`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "body": {
+            "type": "object",
+            "properties": {
+              "departed_at": {
+                "type": "string",
+                "format": "date",
+                "nullable": true
+              },
+              "departure_type": {
+                "type": "string",
+                "enum": [
+                  "resignation",
+                  "termination",
+                  "end_of_contract",
+                  "retirement"
+                ]
+              },
+              "last_work_day": {
+                "type": "string",
+                "format": "date"
+              },
+              "notice_days_served": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 365,
+                "nullable": true
+              },
+              "notice_served": {
+                "type": "boolean",
+                "default": false
+              },
+              "reason": {
+                "type": "string",
+                "maxLength": 500,
+                "nullable": true
+              }
+            },
+            "required": [
+              "departure_type",
+              "last_work_day"
+            ],
+            "description": "Schéma StoreDepartureRequest (api/openapi.yaml)."
+          },
+          "employee": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "body",
+          "employee"
+        ]
+      },
+      "outputSchema": {},
+      "permission": "api:write",
+      "sensitivity": "write",
+      "bc": "BC-23",
+      "version": 1,
+      "route": {
+        "method": "POST",
+        "path": "/api/v1/employees/{employee}/departure",
+        "pathParams": [
+          "employee"
+        ],
+        "queryParams": [],
+        "hasBody": true,
+        "action": true
+      }
+    },
+    {
+      "name": "api_post_employees_import",
+      "description": "Importer des employes par CSV — POST /api/v1/employees/import. Action métier — PROPOSITION uniquement, confirmation humaine requise. Outil généré depuis api/openapi.yaml (issue #9746) : ne pas éditer à la main, régénérer avec `python3 dev-hub/tools/generate-mcp-openapi-tools.py`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "body": {
+            "type": "object",
+            "properties": {
+              "file": {
+                "type": "string",
+                "format": "binary"
+              }
+            },
+            "required": [
+              "file"
+            ]
+          }
+        },
+        "required": [
+          "body"
+        ]
+      },
+      "outputSchema": {},
+      "permission": "api:write",
+      "sensitivity": "write",
+      "bc": "BC-23",
+      "version": 1,
+      "route": {
+        "method": "POST",
+        "path": "/api/v1/employees/import",
+        "pathParams": [],
+        "queryParams": [],
+        "hasBody": true,
+        "action": true
       }
     },
     {
@@ -9906,6 +10675,37 @@
       }
     },
     {
+      "name": "api_post_fuel_station_alerts_by_alert_acknowledge",
+      "description": "Prendre en compte une alerte — POST /api/v1/fuel-station/alerts/{alert}/acknowledge. Action métier — PROPOSITION uniquement, confirmation humaine requise. Outil généré depuis api/openapi.yaml (issue #9746) : ne pas éditer à la main, régénérer avec `python3 dev-hub/tools/generate-mcp-openapi-tools.py`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "alert": {
+            "type": "integer",
+            "description": "Identifiant numerique de l'alerte."
+          }
+        },
+        "required": [
+          "alert"
+        ]
+      },
+      "outputSchema": {},
+      "permission": "api:write",
+      "sensitivity": "write",
+      "bc": "BC-23",
+      "version": 1,
+      "route": {
+        "method": "POST",
+        "path": "/api/v1/fuel-station/alerts/{alert}/acknowledge",
+        "pathParams": [
+          "alert"
+        ],
+        "queryParams": [],
+        "hasBody": false,
+        "action": true
+      }
+    },
+    {
       "name": "api_post_fuel_station_alerts_by_alert_resolve",
       "description": "Resoudre une alerte — POST /api/v1/fuel-station/alerts/{alert}/resolve. Écriture (confirmation requise). Outil généré depuis api/openapi.yaml (issue #9746) : ne pas éditer à la main, régénérer avec `python3 dev-hub/tools/generate-mcp-openapi-tools.py`.",
       "inputSchema": {
@@ -10011,6 +10811,79 @@
         "pathParams": [],
         "queryParams": [],
         "hasBody": true
+      }
+    },
+    {
+      "name": "api_post_fuel_station_cash_sessions_by_session_approve",
+      "description": "Approuver une cloture (manager, verrouille l'ecart) — POST /api/v1/fuel-station/cash-sessions/{session}/approve. Action métier — PROPOSITION uniquement, confirmation humaine requise. Outil généré depuis api/openapi.yaml (issue #9746) : ne pas éditer à la main, régénérer avec `python3 dev-hub/tools/generate-mcp-openapi-tools.py`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "session": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "session"
+        ]
+      },
+      "outputSchema": {},
+      "permission": "api:write",
+      "sensitivity": "write",
+      "bc": "BC-23",
+      "version": 1,
+      "route": {
+        "method": "POST",
+        "path": "/api/v1/fuel-station/cash-sessions/{session}/approve",
+        "pathParams": [
+          "session"
+        ],
+        "queryParams": [],
+        "hasBody": false,
+        "action": true
+      }
+    },
+    {
+      "name": "api_post_fuel_station_cash_sessions_by_session_close",
+      "description": "Cloturer une session (proprietaire, idempotente) — POST /api/v1/fuel-station/cash-sessions/{session}/close. Action métier — PROPOSITION uniquement, confirmation humaine requise. Outil généré depuis api/openapi.yaml (issue #9746) : ne pas éditer à la main, régénérer avec `python3 dev-hub/tools/generate-mcp-openapi-tools.py`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "body": {
+            "type": "object",
+            "properties": {
+              "closing_balance": {
+                "type": "number",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "closing_balance"
+            ]
+          },
+          "session": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "body",
+          "session"
+        ]
+      },
+      "outputSchema": {},
+      "permission": "api:write",
+      "sensitivity": "write",
+      "bc": "BC-23",
+      "version": 1,
+      "route": {
+        "method": "POST",
+        "path": "/api/v1/fuel-station/cash-sessions/{session}/close",
+        "pathParams": [
+          "session"
+        ],
+        "queryParams": [],
+        "hasBody": true,
+        "action": true
       }
     },
     {
@@ -10444,6 +11317,36 @@
       }
     },
     {
+      "name": "api_post_fuel_station_imports_by_import_cancel",
+      "description": "Annuler un import FuelStation prévisualisé — POST /api/v1/fuel-station/imports/{import}/cancel. Action métier — PROPOSITION uniquement, confirmation humaine requise. Outil généré depuis api/openapi.yaml (issue #9746) : ne pas éditer à la main, régénérer avec `python3 dev-hub/tools/generate-mcp-openapi-tools.py`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "import": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "import"
+        ]
+      },
+      "outputSchema": {},
+      "permission": "api:write",
+      "sensitivity": "write",
+      "bc": "BC-23",
+      "version": 1,
+      "route": {
+        "method": "POST",
+        "path": "/api/v1/fuel-station/imports/{import}/cancel",
+        "pathParams": [
+          "import"
+        ],
+        "queryParams": [],
+        "hasBody": false,
+        "action": true
+      }
+    },
+    {
       "name": "api_post_fuel_station_imports_by_import_commit",
       "description": "Confirmer un import FuelStation prévisualisé — POST /api/v1/fuel-station/imports/{import}/commit. Écriture (confirmation requise). Outil généré depuis api/openapi.yaml (issue #9746) : ne pas éditer à la main, régénérer avec `python3 dev-hub/tools/generate-mcp-openapi-tools.py`.",
       "inputSchema": {
@@ -10470,6 +11373,54 @@
         ],
         "queryParams": [],
         "hasBody": false
+      }
+    },
+    {
+      "name": "api_post_fuel_station_imports_preview",
+      "description": "Prévisualiser un import CSV FuelStation (aucune écriture) — POST /api/v1/fuel-station/imports/preview. Action métier — PROPOSITION uniquement, confirmation humaine requise. Outil généré depuis api/openapi.yaml (issue #9746) : ne pas éditer à la main, régénérer avec `python3 dev-hub/tools/generate-mcp-openapi-tools.py`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "body": {
+            "type": "object",
+            "properties": {
+              "entity_type": {
+                "type": "string",
+                "enum": [
+                  "products",
+                  "pumps",
+                  "tanks",
+                  "shifts",
+                  "readings"
+                ]
+              },
+              "file": {
+                "type": "string",
+                "format": "binary"
+              }
+            },
+            "required": [
+              "entity_type",
+              "file"
+            ]
+          }
+        },
+        "required": [
+          "body"
+        ]
+      },
+      "outputSchema": {},
+      "permission": "api:write",
+      "sensitivity": "write",
+      "bc": "BC-23",
+      "version": 1,
+      "route": {
+        "method": "POST",
+        "path": "/api/v1/fuel-station/imports/preview",
+        "pathParams": [],
+        "queryParams": [],
+        "hasBody": true,
+        "action": true
       }
     },
     {
@@ -10655,6 +11606,47 @@
         ],
         "queryParams": [],
         "hasBody": true
+      }
+    },
+    {
+      "name": "api_post_fuel_station_incidents_by_incident_close",
+      "description": "Cloturer un incident — POST /api/v1/fuel-station/incidents/{incident}/close. Action métier — PROPOSITION uniquement, confirmation humaine requise. Outil généré depuis api/openapi.yaml (issue #9746) : ne pas éditer à la main, régénérer avec `python3 dev-hub/tools/generate-mcp-openapi-tools.py`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "body": {
+            "type": "object",
+            "description": "Corps optionnel : les notes de cloture ne sont pas exigees sur ce chemin rapide.",
+            "properties": {
+              "closure_notes": {
+                "type": "string",
+                "maxLength": 5000,
+                "nullable": true
+              }
+            }
+          },
+          "incident": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "incident"
+        ]
+      },
+      "outputSchema": {},
+      "permission": "api:write",
+      "sensitivity": "write",
+      "bc": "BC-23",
+      "version": 1,
+      "route": {
+        "method": "POST",
+        "path": "/api/v1/fuel-station/incidents/{incident}/close",
+        "pathParams": [
+          "incident"
+        ],
+        "queryParams": [],
+        "hasBody": true,
+        "action": true
       }
     },
     {
@@ -11097,6 +12089,27 @@
       }
     },
     {
+      "name": "api_post_fuel_station_readings_sync",
+      "description": "Synchroniser hors-ligne un lot de releves de compteur (idempotent) — POST /api/v1/fuel-station/readings/sync. Action métier — PROPOSITION uniquement, confirmation humaine requise. Outil généré depuis api/openapi.yaml (issue #9746) : ne pas éditer à la main, régénérer avec `python3 dev-hub/tools/generate-mcp-openapi-tools.py`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "outputSchema": {},
+      "permission": "api:write",
+      "sensitivity": "write",
+      "bc": "BC-23",
+      "version": 1,
+      "route": {
+        "method": "POST",
+        "path": "/api/v1/fuel-station/readings/sync",
+        "pathParams": [],
+        "queryParams": [],
+        "hasBody": false,
+        "action": true
+      }
+    },
+    {
       "name": "api_post_fuel_station_reconciliations",
       "description": "Lancer un rapprochement — POST /api/v1/fuel-station/reconciliations. Écriture (confirmation requise). Outil généré depuis api/openapi.yaml (issue #9746) : ne pas éditer à la main, régénérer avec `python3 dev-hub/tools/generate-mcp-openapi-tools.py`.",
       "inputSchema": {
@@ -11269,6 +12282,50 @@
         "pathParams": [],
         "queryParams": [],
         "hasBody": true
+      }
+    },
+    {
+      "name": "api_post_fuel_station_sales_by_sale_cancel",
+      "description": "Annuler une vente (manager) - ecriture compensatoire, jamais destructive — POST /api/v1/fuel-station/sales/{sale}/cancel. Action métier — PROPOSITION uniquement, confirmation humaine requise. Outil généré depuis api/openapi.yaml (issue #9746) : ne pas éditer à la main, régénérer avec `python3 dev-hub/tools/generate-mcp-openapi-tools.py`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "body": {
+            "type": "object",
+            "properties": {
+              "reason": {
+                "type": "string",
+                "minLength": 3,
+                "maxLength": 500
+              }
+            },
+            "required": [
+              "reason"
+            ]
+          },
+          "sale": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "body",
+          "sale"
+        ]
+      },
+      "outputSchema": {},
+      "permission": "api:write",
+      "sensitivity": "write",
+      "bc": "BC-23",
+      "version": 1,
+      "route": {
+        "method": "POST",
+        "path": "/api/v1/fuel-station/sales/{sale}/cancel",
+        "pathParams": [
+          "sale"
+        ],
+        "queryParams": [],
+        "hasBody": true,
+        "action": true
       }
     },
     {
@@ -12410,6 +13467,76 @@
       }
     },
     {
+      "name": "api_post_kiosks_devicecode_enrollments_enrollment_activate",
+      "description": "POST /kiosks/{deviceCode}/enrollments/{enrollment}/activate — POST /api/v1/kiosks/{deviceCode}/enrollments/{enrollment}/activate. Action métier — PROPOSITION uniquement, confirmation humaine requise. Outil généré depuis api/openapi.yaml (issue #9746) : ne pas éditer à la main, régénérer avec `python3 dev-hub/tools/generate-mcp-openapi-tools.py`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "deviceCode": {
+            "type": "string"
+          },
+          "enrollment": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "deviceCode",
+          "enrollment"
+        ]
+      },
+      "outputSchema": {},
+      "permission": "api:write",
+      "sensitivity": "write",
+      "bc": "BC-23",
+      "version": 1,
+      "route": {
+        "method": "POST",
+        "path": "/api/v1/kiosks/{deviceCode}/enrollments/{enrollment}/activate",
+        "pathParams": [
+          "deviceCode",
+          "enrollment"
+        ],
+        "queryParams": [],
+        "hasBody": false,
+        "action": true
+      }
+    },
+    {
+      "name": "api_post_kiosks_devicecode_enrollments_enrollment_revoke",
+      "description": "POST /kiosks/{deviceCode}/enrollments/{enrollment}/revoke — POST /api/v1/kiosks/{deviceCode}/enrollments/{enrollment}/revoke. Action métier — PROPOSITION uniquement, confirmation humaine requise. Outil généré depuis api/openapi.yaml (issue #9746) : ne pas éditer à la main, régénérer avec `python3 dev-hub/tools/generate-mcp-openapi-tools.py`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "deviceCode": {
+            "type": "string"
+          },
+          "enrollment": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "deviceCode",
+          "enrollment"
+        ]
+      },
+      "outputSchema": {},
+      "permission": "api:write",
+      "sensitivity": "write",
+      "bc": "BC-23",
+      "version": 1,
+      "route": {
+        "method": "POST",
+        "path": "/api/v1/kiosks/{deviceCode}/enrollments/{enrollment}/revoke",
+        "pathParams": [
+          "deviceCode",
+          "enrollment"
+        ],
+        "queryParams": [],
+        "hasBody": false,
+        "action": true
+      }
+    },
+    {
       "name": "api_post_me_company_qr_scan",
       "description": "Soumettre une demande d'integration via QR entreprise — POST /api/v1/me/company-qr/scan. Écriture (confirmation requise). Outil généré depuis api/openapi.yaml (issue #9746) : ne pas éditer à la main, régénérer avec `python3 dev-hub/tools/generate-mcp-openapi-tools.py`.",
       "inputSchema": {
@@ -12559,6 +13686,80 @@
       }
     },
     {
+      "name": "api_post_payment_batches_by_paymentbatch_mark_paid",
+      "description": "Declarer un lot de paiement comme envoye — POST /api/v1/payment-batches/{paymentBatch}/mark-paid. Action métier — PROPOSITION uniquement, confirmation humaine requise. Outil généré depuis api/openapi.yaml (issue #9746) : ne pas éditer à la main, régénérer avec `python3 dev-hub/tools/generate-mcp-openapi-tools.py`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "paymentBatch": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "paymentBatch"
+        ]
+      },
+      "outputSchema": {},
+      "permission": "api:write",
+      "sensitivity": "write",
+      "bc": "BC-23",
+      "version": 1,
+      "route": {
+        "method": "POST",
+        "path": "/api/v1/payment-batches/{paymentBatch}/mark-paid",
+        "pathParams": [
+          "paymentBatch"
+        ],
+        "queryParams": [],
+        "hasBody": false,
+        "action": true
+      }
+    },
+    {
+      "name": "api_post_payment_confirmations_by_paymentitem_confirm",
+      "description": "Confirmer la reception d'un paiement — POST /api/v1/payment-confirmations/{paymentItem}/confirm. Action métier — PROPOSITION uniquement, confirmation humaine requise. Outil généré depuis api/openapi.yaml (issue #9746) : ne pas éditer à la main, régénérer avec `python3 dev-hub/tools/generate-mcp-openapi-tools.py`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "body": {
+            "type": "object",
+            "properties": {
+              "device_signature": {
+                "type": "string"
+              },
+              "document_version": {
+                "type": "string"
+              },
+              "metadata": {
+                "type": "object"
+              }
+            }
+          },
+          "paymentItem": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "paymentItem"
+        ]
+      },
+      "outputSchema": {},
+      "permission": "api:write",
+      "sensitivity": "write",
+      "bc": "BC-23",
+      "version": 1,
+      "route": {
+        "method": "POST",
+        "path": "/api/v1/payment-confirmations/{paymentItem}/confirm",
+        "pathParams": [
+          "paymentItem"
+        ],
+        "queryParams": [],
+        "hasBody": true,
+        "action": true
+      }
+    },
+    {
       "name": "api_post_payment_orders_by_paymentorder_execute",
       "description": "Executer un ordre de virement prepare (comptable) — POST /api/v1/payment-orders/{paymentOrder}/execute. Écriture (confirmation requise). Outil généré depuis api/openapi.yaml (issue #9746) : ne pas éditer à la main, régénérer avec `python3 dev-hub/tools/generate-mcp-openapi-tools.py`.",
       "inputSchema": {
@@ -12676,6 +13877,36 @@
         "pathParams": [],
         "queryParams": [],
         "hasBody": true
+      }
+    },
+    {
+      "name": "api_post_payroll_runs_by_payrollrun_accounting_entries_63d9e41f",
+      "description": "Regenerer les ecritures comptables d'un run (comptable, idempotent) — POST /api/v1/payroll-runs/{payrollRun}/accounting-entries/regenerate. Action métier — PROPOSITION uniquement, confirmation humaine requise. Outil généré depuis api/openapi.yaml (issue #9746) : ne pas éditer à la main, régénérer avec `python3 dev-hub/tools/generate-mcp-openapi-tools.py`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "payrollRun": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "payrollRun"
+        ]
+      },
+      "outputSchema": {},
+      "permission": "api:write",
+      "sensitivity": "write",
+      "bc": "BC-23",
+      "version": 1,
+      "route": {
+        "method": "POST",
+        "path": "/api/v1/payroll-runs/{payrollRun}/accounting-entries/regenerate",
+        "pathParams": [
+          "payrollRun"
+        ],
+        "queryParams": [],
+        "hasBody": false,
+        "action": true
       }
     },
     {
@@ -12797,6 +14028,66 @@
       }
     },
     {
+      "name": "api_post_payroll_runs_by_payrollrun_cancel",
+      "description": "Annuler une session de paie — POST /api/v1/payroll-runs/{payrollRun}/cancel. Action métier — PROPOSITION uniquement, confirmation humaine requise. Outil généré depuis api/openapi.yaml (issue #9746) : ne pas éditer à la main, régénérer avec `python3 dev-hub/tools/generate-mcp-openapi-tools.py`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "payrollRun": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "payrollRun"
+        ]
+      },
+      "outputSchema": {},
+      "permission": "api:write",
+      "sensitivity": "write",
+      "bc": "BC-23",
+      "version": 1,
+      "route": {
+        "method": "POST",
+        "path": "/api/v1/payroll-runs/{payrollRun}/cancel",
+        "pathParams": [
+          "payrollRun"
+        ],
+        "queryParams": [],
+        "hasBody": false,
+        "action": true
+      }
+    },
+    {
+      "name": "api_post_payroll_runs_by_payrollrun_lock",
+      "description": "Verrouiller la session de paie (cloture comptable, F-11) — POST /api/v1/payroll-runs/{payrollRun}/lock. Action métier — PROPOSITION uniquement, confirmation humaine requise. Outil généré depuis api/openapi.yaml (issue #9746) : ne pas éditer à la main, régénérer avec `python3 dev-hub/tools/generate-mcp-openapi-tools.py`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "payrollRun": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "payrollRun"
+        ]
+      },
+      "outputSchema": {},
+      "permission": "api:write",
+      "sensitivity": "write",
+      "bc": "BC-23",
+      "version": 1,
+      "route": {
+        "method": "POST",
+        "path": "/api/v1/payroll-runs/{payrollRun}/lock",
+        "pathParams": [
+          "payrollRun"
+        ],
+        "queryParams": [],
+        "hasBody": false,
+        "action": true
+      }
+    },
+    {
       "name": "api_post_payroll_runs_by_payrollrun_payment_order",
       "description": "Preparer un ordre de virement pour un run valide (comptable) — POST /api/v1/payroll-runs/{payrollRun}/payment-order. Écriture (confirmation requise). Outil généré depuis api/openapi.yaml (issue #9746) : ne pas éditer à la main, régénérer avec `python3 dev-hub/tools/generate-mcp-openapi-tools.py`.",
       "inputSchema": {
@@ -12871,6 +14162,89 @@
         ],
         "queryParams": [],
         "hasBody": false
+      }
+    },
+    {
+      "name": "api_post_payroll_runs_by_payrollrun_unlock",
+      "description": "Deverrouiller une session cloturee (raison obligatoire, F-11) — POST /api/v1/payroll-runs/{payrollRun}/unlock. Action métier — PROPOSITION uniquement, confirmation humaine requise. Outil généré depuis api/openapi.yaml (issue #9746) : ne pas éditer à la main, régénérer avec `python3 dev-hub/tools/generate-mcp-openapi-tools.py`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "body": {
+            "type": "object",
+            "properties": {
+              "reason": {
+                "type": "string",
+                "maxLength": 1000,
+                "description": "Raison du deverrouillage (audit trail)"
+              }
+            },
+            "required": [
+              "reason"
+            ]
+          },
+          "payrollRun": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "body",
+          "payrollRun"
+        ]
+      },
+      "outputSchema": {},
+      "permission": "api:write",
+      "sensitivity": "write",
+      "bc": "BC-23",
+      "version": 1,
+      "route": {
+        "method": "POST",
+        "path": "/api/v1/payroll-runs/{payrollRun}/unlock",
+        "pathParams": [
+          "payrollRun"
+        ],
+        "queryParams": [],
+        "hasBody": true,
+        "action": true
+      }
+    },
+    {
+      "name": "api_post_payroll_runs_by_payrollrun_validate",
+      "description": "Valider la session de paie — POST /api/v1/payroll-runs/{payrollRun}/validate. Action métier — PROPOSITION uniquement, confirmation humaine requise. Outil généré depuis api/openapi.yaml (issue #9746) : ne pas éditer à la main, régénérer avec `python3 dev-hub/tools/generate-mcp-openapi-tools.py`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "body": {
+            "type": "object",
+            "properties": {
+              "confirm_placeholder": {
+                "type": "boolean",
+                "description": "Confirmation explicite pour valider une paie dont les baremes pays sont 'placeholder' (indicatifs)"
+              }
+            }
+          },
+          "payrollRun": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "payrollRun"
+        ]
+      },
+      "outputSchema": {},
+      "permission": "api:write",
+      "sensitivity": "write",
+      "bc": "BC-23",
+      "version": 1,
+      "route": {
+        "method": "POST",
+        "path": "/api/v1/payroll-runs/{payrollRun}/validate",
+        "pathParams": [
+          "payrollRun"
+        ],
+        "queryParams": [],
+        "hasBody": true,
+        "action": true
       }
     },
     {
@@ -12959,6 +14333,52 @@
         "pathParams": [],
         "queryParams": [],
         "hasBody": true
+      }
+    },
+    {
+      "name": "api_post_push_notifications_send",
+      "description": "Envoyer une notification push de test a un employe — POST /api/v1/push-notifications/send. Action métier — PROPOSITION uniquement, confirmation humaine requise. Outil généré depuis api/openapi.yaml (issue #9746) : ne pas éditer à la main, régénérer avec `python3 dev-hub/tools/generate-mcp-openapi-tools.py`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "body": {
+            "type": "object",
+            "properties": {
+              "body": {
+                "type": "string",
+                "maxLength": 500
+              },
+              "employee_id": {
+                "type": "integer"
+              },
+              "title": {
+                "type": "string",
+                "maxLength": 200
+              }
+            },
+            "required": [
+              "body",
+              "employee_id",
+              "title"
+            ]
+          }
+        },
+        "required": [
+          "body"
+        ]
+      },
+      "outputSchema": {},
+      "permission": "api:write",
+      "sensitivity": "write",
+      "bc": "BC-23",
+      "version": 1,
+      "route": {
+        "method": "POST",
+        "path": "/api/v1/push-notifications/send",
+        "pathParams": [],
+        "queryParams": [],
+        "hasBody": true,
+        "action": true
       }
     },
     {
@@ -13765,6 +15185,71 @@
       }
     },
     {
+      "name": "api_post_restaurant_orders_by_restaurantorder_pay",
+      "description": "Encaisser une commande — POST /api/v1/restaurant/orders/{restaurantOrder}/pay. Action métier — PROPOSITION uniquement, confirmation humaine requise. Outil généré depuis api/openapi.yaml (issue #9746) : ne pas éditer à la main, régénérer avec `python3 dev-hub/tools/generate-mcp-openapi-tools.py`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "body": {
+            "type": "object",
+            "properties": {
+              "amount_minor": {
+                "type": "integer",
+                "minimum": 1,
+                "description": "Doit couvrir le total recalculé côté serveur (422 sinon)."
+              },
+              "idempotency_key": {
+                "type": "string",
+                "format": "uuid",
+                "nullable": true
+              },
+              "method": {
+                "type": "string",
+                "enum": [
+                  "cash",
+                  "card",
+                  "mobile_money",
+                  "transfer"
+                ]
+              },
+              "reference": {
+                "type": "string",
+                "maxLength": 120,
+                "nullable": true
+              }
+            },
+            "required": [
+              "amount_minor",
+              "method"
+            ],
+            "description": "Schéma RestaurantOrderPaymentInput (api/openapi.yaml)."
+          },
+          "restaurantOrder": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "body",
+          "restaurantOrder"
+        ]
+      },
+      "outputSchema": {},
+      "permission": "api:write",
+      "sensitivity": "write",
+      "bc": "BC-23",
+      "version": 1,
+      "route": {
+        "method": "POST",
+        "path": "/api/v1/restaurant/orders/{restaurantOrder}/pay",
+        "pathParams": [
+          "restaurantOrder"
+        ],
+        "queryParams": [],
+        "hasBody": true,
+        "action": true
+      }
+    },
+    {
       "name": "api_post_restaurant_orders_by_restaurantorder_print_jobs",
       "description": "Mettre un ticket de cuisine en file d'impression (REST-OS-1/2) — POST /api/v1/restaurant/orders/{restaurantOrder}/print-jobs. Écriture (confirmation requise). Outil généré depuis api/openapi.yaml (issue #9746) : ne pas éditer à la main, régénérer avec `python3 dev-hub/tools/generate-mcp-openapi-tools.py`.",
       "inputSchema": {
@@ -13892,6 +15377,36 @@
         ],
         "queryParams": [],
         "hasBody": false
+      }
+    },
+    {
+      "name": "api_post_restaurant_printing_bridge_jobs_by_restaurant_843e7aa8",
+      "description": "Signaler un echec d'impression (bridge local, REST-OS-3) — POST /api/v1/restaurant/printing/bridge/jobs/{restaurantPrintJob}/fail. Action métier — PROPOSITION uniquement, confirmation humaine requise. Outil généré depuis api/openapi.yaml (issue #9746) : ne pas éditer à la main, régénérer avec `python3 dev-hub/tools/generate-mcp-openapi-tools.py`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "restaurantPrintJob": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "restaurantPrintJob"
+        ]
+      },
+      "outputSchema": {},
+      "permission": "api:write",
+      "sensitivity": "write",
+      "bc": "BC-23",
+      "version": 1,
+      "route": {
+        "method": "POST",
+        "path": "/api/v1/restaurant/printing/bridge/jobs/{restaurantPrintJob}/fail",
+        "pathParams": [
+          "restaurantPrintJob"
+        ],
+        "queryParams": [],
+        "hasBody": false,
+        "action": true
       }
     },
     {
@@ -14180,6 +15695,66 @@
         "pathParams": [],
         "queryParams": [],
         "hasBody": true
+      }
+    },
+    {
+      "name": "api_post_restaurant_reviews_by_review_publish",
+      "description": "Publier un avis client (moderation gerant) — POST /api/v1/restaurant/reviews/{review}/publish. Action métier — PROPOSITION uniquement, confirmation humaine requise. Outil généré depuis api/openapi.yaml (issue #9746) : ne pas éditer à la main, régénérer avec `python3 dev-hub/tools/generate-mcp-openapi-tools.py`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "review": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "review"
+        ]
+      },
+      "outputSchema": {},
+      "permission": "api:write",
+      "sensitivity": "write",
+      "bc": "BC-23",
+      "version": 1,
+      "route": {
+        "method": "POST",
+        "path": "/api/v1/restaurant/reviews/{review}/publish",
+        "pathParams": [
+          "review"
+        ],
+        "queryParams": [],
+        "hasBody": false,
+        "action": true
+      }
+    },
+    {
+      "name": "api_post_restaurant_reviews_by_review_reject",
+      "description": "Rejeter un avis client (moderation gerant) — POST /api/v1/restaurant/reviews/{review}/reject. Action métier — PROPOSITION uniquement, confirmation humaine requise. Outil généré depuis api/openapi.yaml (issue #9746) : ne pas éditer à la main, régénérer avec `python3 dev-hub/tools/generate-mcp-openapi-tools.py`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "review": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "review"
+        ]
+      },
+      "outputSchema": {},
+      "permission": "api:write",
+      "sensitivity": "write",
+      "bc": "BC-23",
+      "version": 1,
+      "route": {
+        "method": "POST",
+        "path": "/api/v1/restaurant/reviews/{review}/reject",
+        "pathParams": [
+          "review"
+        ],
+        "queryParams": [],
+        "hasBody": false,
+        "action": true
       }
     },
     {
@@ -14676,6 +16251,66 @@
       }
     },
     {
+      "name": "api_post_retail_inventory_counts_inventorycount_approve",
+      "description": "POST /retail/inventory-counts/{inventoryCount}/approve — POST /api/v1/retail/inventory-counts/{inventoryCount}/approve. Action métier — PROPOSITION uniquement, confirmation humaine requise. Outil généré depuis api/openapi.yaml (issue #9746) : ne pas éditer à la main, régénérer avec `python3 dev-hub/tools/generate-mcp-openapi-tools.py`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "inventoryCount": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "inventoryCount"
+        ]
+      },
+      "outputSchema": {},
+      "permission": "api:write",
+      "sensitivity": "write",
+      "bc": "BC-23",
+      "version": 1,
+      "route": {
+        "method": "POST",
+        "path": "/api/v1/retail/inventory-counts/{inventoryCount}/approve",
+        "pathParams": [
+          "inventoryCount"
+        ],
+        "queryParams": [],
+        "hasBody": false,
+        "action": true
+      }
+    },
+    {
+      "name": "api_post_retail_inventory_counts_inventorycount_submit",
+      "description": "POST /retail/inventory-counts/{inventoryCount}/submit — POST /api/v1/retail/inventory-counts/{inventoryCount}/submit. Action métier — PROPOSITION uniquement, confirmation humaine requise. Outil généré depuis api/openapi.yaml (issue #9746) : ne pas éditer à la main, régénérer avec `python3 dev-hub/tools/generate-mcp-openapi-tools.py`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "inventoryCount": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "inventoryCount"
+        ]
+      },
+      "outputSchema": {},
+      "permission": "api:write",
+      "sensitivity": "write",
+      "bc": "BC-23",
+      "version": 1,
+      "route": {
+        "method": "POST",
+        "path": "/api/v1/retail/inventory-counts/{inventoryCount}/submit",
+        "pathParams": [
+          "inventoryCount"
+        ],
+        "queryParams": [],
+        "hasBody": false,
+        "action": true
+      }
+    },
+    {
       "name": "api_post_retail_locations",
       "description": "Creer un emplacement de stock (gestion principal/rh) — POST /api/v1/retail/locations. Écriture (confirmation requise). Outil généré depuis api/openapi.yaml (issue #9746) : ne pas éditer à la main, régénérer avec `python3 dev-hub/tools/generate-mcp-openapi-tools.py`.",
       "inputSchema": {
@@ -14725,6 +16360,85 @@
         "pathParams": [],
         "queryParams": [],
         "hasBody": true
+      }
+    },
+    {
+      "name": "api_post_retail_online_orders_by_order_cancel",
+      "description": "Annuler une commande en ligne (gestion principal/rh) — POST /api/v1/retail/online/orders/{order}/cancel. Action métier — PROPOSITION uniquement, confirmation humaine requise. Outil généré depuis api/openapi.yaml (issue #9746) : ne pas éditer à la main, régénérer avec `python3 dev-hub/tools/generate-mcp-openapi-tools.py`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "body": {
+            "type": "object",
+            "properties": {
+              "note": {
+                "type": "string",
+                "maxLength": 2000,
+                "nullable": true
+              }
+            }
+          },
+          "order": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "order"
+        ]
+      },
+      "outputSchema": {},
+      "permission": "api:write",
+      "sensitivity": "write",
+      "bc": "BC-23",
+      "version": 1,
+      "route": {
+        "method": "POST",
+        "path": "/api/v1/retail/online/orders/{order}/cancel",
+        "pathParams": [
+          "order"
+        ],
+        "queryParams": [],
+        "hasBody": true,
+        "action": true
+      }
+    },
+    {
+      "name": "api_post_retail_online_orders_by_order_confirm",
+      "description": "Confirmer une commande en ligne (pending vers confirmed, gestion principal/rh) — POST /api/v1/retail/online/orders/{order}/confirm. Action métier — PROPOSITION uniquement, confirmation humaine requise. Outil généré depuis api/openapi.yaml (issue #9746) : ne pas éditer à la main, régénérer avec `python3 dev-hub/tools/generate-mcp-openapi-tools.py`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "body": {
+            "type": "object",
+            "properties": {
+              "location_id": {
+                "type": "integer",
+                "nullable": true
+              }
+            }
+          },
+          "order": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "order"
+        ]
+      },
+      "outputSchema": {},
+      "permission": "api:write",
+      "sensitivity": "write",
+      "bc": "BC-23",
+      "version": 1,
+      "route": {
+        "method": "POST",
+        "path": "/api/v1/retail/online/orders/{order}/confirm",
+        "pathParams": [
+          "order"
+        ],
+        "queryParams": [],
+        "hasBody": true,
+        "action": true
       }
     },
     {
@@ -14906,6 +16620,46 @@
         "pathParams": [],
         "queryParams": [],
         "hasBody": true
+      }
+    },
+    {
+      "name": "api_post_retail_pos_orders_by_order_cancel",
+      "description": "Annuler une commande POS (gestion principal/rh) — POST /api/v1/retail/pos/orders/{order}/cancel. Action métier — PROPOSITION uniquement, confirmation humaine requise. Outil généré depuis api/openapi.yaml (issue #9746) : ne pas éditer à la main, régénérer avec `python3 dev-hub/tools/generate-mcp-openapi-tools.py`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "body": {
+            "type": "object",
+            "properties": {
+              "note": {
+                "type": "string",
+                "maxLength": 2000,
+                "nullable": true
+              }
+            }
+          },
+          "order": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "order"
+        ]
+      },
+      "outputSchema": {},
+      "permission": "api:write",
+      "sensitivity": "write",
+      "bc": "BC-23",
+      "version": 1,
+      "route": {
+        "method": "POST",
+        "path": "/api/v1/retail/pos/orders/{order}/cancel",
+        "pathParams": [
+          "order"
+        ],
+        "queryParams": [],
+        "hasBody": true,
+        "action": true
       }
     },
     {
@@ -15151,6 +16905,54 @@
       }
     },
     {
+      "name": "api_post_retail_pos_sessions_by_session_close",
+      "description": "Cloturer une session de caisse POS (gestion principal/rh) — POST /api/v1/retail/pos/sessions/{session}/close. Action métier — PROPOSITION uniquement, confirmation humaine requise. Outil généré depuis api/openapi.yaml (issue #9746) : ne pas éditer à la main, régénérer avec `python3 dev-hub/tools/generate-mcp-openapi-tools.py`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "body": {
+            "type": "object",
+            "properties": {
+              "counted_cash_minor": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "variance_reason": {
+                "type": "string",
+                "maxLength": 255,
+                "nullable": true
+              }
+            },
+            "required": [
+              "counted_cash_minor"
+            ]
+          },
+          "session": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "body",
+          "session"
+        ]
+      },
+      "outputSchema": {},
+      "permission": "api:write",
+      "sensitivity": "write",
+      "bc": "BC-23",
+      "version": 1,
+      "route": {
+        "method": "POST",
+        "path": "/api/v1/retail/pos/sessions/{session}/close",
+        "pathParams": [
+          "session"
+        ],
+        "queryParams": [],
+        "hasBody": true,
+        "action": true
+      }
+    },
+    {
       "name": "api_post_retail_products",
       "description": "Creer un produit (gestion principal/rh) — POST /api/v1/retail/products. Écriture (confirmation requise). Outil généré depuis api/openapi.yaml (issue #9746) : ne pas éditer à la main, régénérer avec `python3 dev-hub/tools/generate-mcp-openapi-tools.py`.",
       "inputSchema": {
@@ -15241,6 +17043,36 @@
         "pathParams": [],
         "queryParams": [],
         "hasBody": true
+      }
+    },
+    {
+      "name": "api_post_retail_products_by_product_publish",
+      "description": "Publier un produit (statut published) — POST /api/v1/retail/products/{product}/publish. Action métier — PROPOSITION uniquement, confirmation humaine requise. Outil généré depuis api/openapi.yaml (issue #9746) : ne pas éditer à la main, régénérer avec `python3 dev-hub/tools/generate-mcp-openapi-tools.py`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "product": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "product"
+        ]
+      },
+      "outputSchema": {},
+      "permission": "api:write",
+      "sensitivity": "write",
+      "bc": "BC-23",
+      "version": 1,
+      "route": {
+        "method": "POST",
+        "path": "/api/v1/retail/products/{product}/publish",
+        "pathParams": [
+          "product"
+        ],
+        "queryParams": [],
+        "hasBody": false,
+        "action": true
       }
     },
     {
@@ -15348,6 +17180,66 @@
         "pathParams": [],
         "queryParams": [],
         "hasBody": false
+      }
+    },
+    {
+      "name": "api_post_retail_purchase_orders_purchaseorder_cancel",
+      "description": "POST /retail/purchase-orders/{purchaseOrder}/cancel — POST /api/v1/retail/purchase-orders/{purchaseOrder}/cancel. Action métier — PROPOSITION uniquement, confirmation humaine requise. Outil généré depuis api/openapi.yaml (issue #9746) : ne pas éditer à la main, régénérer avec `python3 dev-hub/tools/generate-mcp-openapi-tools.py`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "purchaseOrder": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "purchaseOrder"
+        ]
+      },
+      "outputSchema": {},
+      "permission": "api:write",
+      "sensitivity": "write",
+      "bc": "BC-23",
+      "version": 1,
+      "route": {
+        "method": "POST",
+        "path": "/api/v1/retail/purchase-orders/{purchaseOrder}/cancel",
+        "pathParams": [
+          "purchaseOrder"
+        ],
+        "queryParams": [],
+        "hasBody": false,
+        "action": true
+      }
+    },
+    {
+      "name": "api_post_retail_purchase_orders_purchaseorder_send",
+      "description": "POST /retail/purchase-orders/{purchaseOrder}/send — POST /api/v1/retail/purchase-orders/{purchaseOrder}/send. Action métier — PROPOSITION uniquement, confirmation humaine requise. Outil généré depuis api/openapi.yaml (issue #9746) : ne pas éditer à la main, régénérer avec `python3 dev-hub/tools/generate-mcp-openapi-tools.py`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "purchaseOrder": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "purchaseOrder"
+        ]
+      },
+      "outputSchema": {},
+      "permission": "api:write",
+      "sensitivity": "write",
+      "bc": "BC-23",
+      "version": 1,
+      "route": {
+        "method": "POST",
+        "path": "/api/v1/retail/purchase-orders/{purchaseOrder}/send",
+        "pathParams": [
+          "purchaseOrder"
+        ],
+        "queryParams": [],
+        "hasBody": false,
+        "action": true
       }
     },
     {
@@ -15672,6 +17564,51 @@
         "pathParams": [],
         "queryParams": [],
         "hasBody": true
+      }
+    },
+    {
+      "name": "api_post_schedules_by_schedule_assign_employees",
+      "description": "Affecter un horaire/regle entreprise a des employes — POST /api/v1/schedules/{schedule}/assign-employees. Action métier — PROPOSITION uniquement, confirmation humaine requise. Outil généré depuis api/openapi.yaml (issue #9746) : ne pas éditer à la main, régénérer avec `python3 dev-hub/tools/generate-mcp-openapi-tools.py`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "body": {
+            "type": "object",
+            "properties": {
+              "employee_ids": {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                }
+              }
+            },
+            "required": [
+              "employee_ids"
+            ]
+          },
+          "schedule": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "body",
+          "schedule"
+        ]
+      },
+      "outputSchema": {},
+      "permission": "api:write",
+      "sensitivity": "write",
+      "bc": "BC-23",
+      "version": 1,
+      "route": {
+        "method": "POST",
+        "path": "/api/v1/schedules/{schedule}/assign-employees",
+        "pathParams": [
+          "schedule"
+        ],
+        "queryParams": [],
+        "hasBody": true,
+        "action": true
       }
     },
     {
@@ -16019,6 +17956,37 @@
       }
     },
     {
+      "name": "api_post_travel_community_articles_by_article_publish",
+      "description": "Publier un article — POST /api/v1/travel/community/articles/{travelArticle}/publish. Action métier — PROPOSITION uniquement, confirmation humaine requise. Outil généré depuis api/openapi.yaml (issue #9746) : ne pas éditer à la main, régénérer avec `python3 dev-hub/tools/generate-mcp-openapi-tools.py`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "travelArticle": {
+            "type": "integer",
+            "description": "Identifiant de l'article (resolution tenant-scoped)."
+          }
+        },
+        "required": [
+          "travelArticle"
+        ]
+      },
+      "outputSchema": {},
+      "permission": "api:write",
+      "sensitivity": "write",
+      "bc": "BC-23",
+      "version": 1,
+      "route": {
+        "method": "POST",
+        "path": "/api/v1/travel/community/articles/{travelArticle}/publish",
+        "pathParams": [
+          "travelArticle"
+        ],
+        "queryParams": [],
+        "hasBody": false,
+        "action": true
+      }
+    },
+    {
       "name": "api_post_travel_community_articles_by_article_rate",
       "description": "Noter un article — POST /api/v1/travel/community/articles/{travelArticle}/rate. Écriture (confirmation requise). Outil généré depuis api/openapi.yaml (issue #9746) : ne pas éditer à la main, régénérer avec `python3 dev-hub/tools/generate-mcp-openapi-tools.py`.",
       "inputSchema": {
@@ -16181,6 +18149,68 @@
       }
     },
     {
+      "name": "api_post_travel_community_comments_by_comment_approve",
+      "description": "Approuver un commentaire — POST /api/v1/travel/community/comments/{travelComment}/approve. Action métier — PROPOSITION uniquement, confirmation humaine requise. Outil généré depuis api/openapi.yaml (issue #9746) : ne pas éditer à la main, régénérer avec `python3 dev-hub/tools/generate-mcp-openapi-tools.py`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "travelComment": {
+            "type": "integer",
+            "description": "Identifiant du commentaire."
+          }
+        },
+        "required": [
+          "travelComment"
+        ]
+      },
+      "outputSchema": {},
+      "permission": "api:write",
+      "sensitivity": "write",
+      "bc": "BC-23",
+      "version": 1,
+      "route": {
+        "method": "POST",
+        "path": "/api/v1/travel/community/comments/{travelComment}/approve",
+        "pathParams": [
+          "travelComment"
+        ],
+        "queryParams": [],
+        "hasBody": false,
+        "action": true
+      }
+    },
+    {
+      "name": "api_post_travel_community_comments_by_comment_reject",
+      "description": "Rejeter un commentaire — POST /api/v1/travel/community/comments/{travelComment}/reject. Action métier — PROPOSITION uniquement, confirmation humaine requise. Outil généré depuis api/openapi.yaml (issue #9746) : ne pas éditer à la main, régénérer avec `python3 dev-hub/tools/generate-mcp-openapi-tools.py`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "travelComment": {
+            "type": "integer",
+            "description": "Identifiant du commentaire."
+          }
+        },
+        "required": [
+          "travelComment"
+        ]
+      },
+      "outputSchema": {},
+      "permission": "api:write",
+      "sensitivity": "write",
+      "bc": "BC-23",
+      "version": 1,
+      "route": {
+        "method": "POST",
+        "path": "/api/v1/travel/community/comments/{travelComment}/reject",
+        "pathParams": [
+          "travelComment"
+        ],
+        "queryParams": [],
+        "hasBody": false,
+        "action": true
+      }
+    },
+    {
       "name": "api_post_travel_community_comments_by_comment_report",
       "description": "Signaler un commentaire — POST /api/v1/travel/community/comments/{travelComment}/report. Écriture (confirmation requise). Outil généré depuis api/openapi.yaml (issue #9746) : ne pas éditer à la main, régénérer avec `python3 dev-hub/tools/generate-mcp-openapi-tools.py`.",
       "inputSchema": {
@@ -16238,6 +18268,37 @@
         ],
         "queryParams": [],
         "hasBody": false
+      }
+    },
+    {
+      "name": "api_post_travel_community_quizzes_by_quiz_publish",
+      "description": "Publier un quiz — POST /api/v1/travel/community/quizzes/{travelQuiz}/publish. Action métier — PROPOSITION uniquement, confirmation humaine requise. Outil généré depuis api/openapi.yaml (issue #9746) : ne pas éditer à la main, régénérer avec `python3 dev-hub/tools/generate-mcp-openapi-tools.py`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "travelQuiz": {
+            "type": "integer",
+            "description": "Identifiant du quiz."
+          }
+        },
+        "required": [
+          "travelQuiz"
+        ]
+      },
+      "outputSchema": {},
+      "permission": "api:write",
+      "sensitivity": "write",
+      "bc": "BC-23",
+      "version": 1,
+      "route": {
+        "method": "POST",
+        "path": "/api/v1/travel/community/quizzes/{travelQuiz}/publish",
+        "pathParams": [
+          "travelQuiz"
+        ],
+        "queryParams": [],
+        "hasBody": false,
+        "action": true
       }
     },
     {
@@ -16406,6 +18467,66 @@
       }
     },
     {
+      "name": "api_post_travel_distributor_keys_by_traveldistributorkey_revoke",
+      "description": "Revoquer une cle distributeur — POST /api/v1/travel/distributor-keys/{travelDistributorKey}/revoke. Action métier — PROPOSITION uniquement, confirmation humaine requise. Outil généré depuis api/openapi.yaml (issue #9746) : ne pas éditer à la main, régénérer avec `python3 dev-hub/tools/generate-mcp-openapi-tools.py`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "travelDistributorKey": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "travelDistributorKey"
+        ]
+      },
+      "outputSchema": {},
+      "permission": "api:write",
+      "sensitivity": "write",
+      "bc": "BC-23",
+      "version": 1,
+      "route": {
+        "method": "POST",
+        "path": "/api/v1/travel/distributor-keys/{travelDistributorKey}/revoke",
+        "pathParams": [
+          "travelDistributorKey"
+        ],
+        "queryParams": [],
+        "hasBody": false,
+        "action": true
+      }
+    },
+    {
+      "name": "api_post_travel_distributor_keys_by_traveldistributorkey_rotate",
+      "description": "Rotation d'une cle distributeur — POST /api/v1/travel/distributor-keys/{travelDistributorKey}/rotate. Action métier — PROPOSITION uniquement, confirmation humaine requise. Outil généré depuis api/openapi.yaml (issue #9746) : ne pas éditer à la main, régénérer avec `python3 dev-hub/tools/generate-mcp-openapi-tools.py`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "travelDistributorKey": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "travelDistributorKey"
+        ]
+      },
+      "outputSchema": {},
+      "permission": "api:write",
+      "sensitivity": "write",
+      "bc": "BC-23",
+      "version": 1,
+      "route": {
+        "method": "POST",
+        "path": "/api/v1/travel/distributor-keys/{travelDistributorKey}/rotate",
+        "pathParams": [
+          "travelDistributorKey"
+        ],
+        "queryParams": [],
+        "hasBody": false,
+        "action": true
+      }
+    },
+    {
       "name": "api_post_travel_hotel_room_bookings",
       "description": "Réserve une chambre sur un intervalle de dates (M4) — POST /api/v1/travel/hotels/{travelHotel}/rooms/{travelHotelRoom}/bookings. Écriture (confirmation requise). Outil généré depuis api/openapi.yaml (issue #9746) : ne pas éditer à la main, régénérer avec `python3 dev-hub/tools/generate-mcp-openapi-tools.py`.",
       "inputSchema": {
@@ -16543,6 +18664,36 @@
         "pathParams": [],
         "queryParams": [],
         "hasBody": true
+      }
+    },
+    {
+      "name": "api_post_travel_staff_assignments_by_travelstaffassign_fbe1a991",
+      "description": "Revoquer une affectation d'equipage — POST /api/v1/travel/staff-assignments/{travelStaffAssignment}/revoke. Action métier — PROPOSITION uniquement, confirmation humaine requise. Outil généré depuis api/openapi.yaml (issue #9746) : ne pas éditer à la main, régénérer avec `python3 dev-hub/tools/generate-mcp-openapi-tools.py`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "travelStaffAssignment": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "travelStaffAssignment"
+        ]
+      },
+      "outputSchema": {},
+      "permission": "api:write",
+      "sensitivity": "write",
+      "bc": "BC-23",
+      "version": 1,
+      "route": {
+        "method": "POST",
+        "path": "/api/v1/travel/staff-assignments/{travelStaffAssignment}/revoke",
+        "pathParams": [
+          "travelStaffAssignment"
+        ],
+        "queryParams": [],
+        "hasBody": false,
+        "action": true
       }
     },
     {
@@ -17127,6 +19278,66 @@
         ],
         "queryParams": [],
         "hasBody": true
+      }
+    },
+    {
+      "name": "api_put_evaluations_by_evaluation_acknowledge",
+      "description": "Accuser reception d'une evaluation — PUT /api/v1/evaluations/{evaluation}/acknowledge. Action métier — PROPOSITION uniquement, confirmation humaine requise. Outil généré depuis api/openapi.yaml (issue #9746) : ne pas éditer à la main, régénérer avec `python3 dev-hub/tools/generate-mcp-openapi-tools.py`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "evaluation": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "evaluation"
+        ]
+      },
+      "outputSchema": {},
+      "permission": "api:write",
+      "sensitivity": "write",
+      "bc": "BC-23",
+      "version": 1,
+      "route": {
+        "method": "PUT",
+        "path": "/api/v1/evaluations/{evaluation}/acknowledge",
+        "pathParams": [
+          "evaluation"
+        ],
+        "queryParams": [],
+        "hasBody": false,
+        "action": true
+      }
+    },
+    {
+      "name": "api_put_evaluations_by_evaluation_submit",
+      "description": "Soumettre une evaluation — PUT /api/v1/evaluations/{evaluation}/submit. Action métier — PROPOSITION uniquement, confirmation humaine requise. Outil généré depuis api/openapi.yaml (issue #9746) : ne pas éditer à la main, régénérer avec `python3 dev-hub/tools/generate-mcp-openapi-tools.py`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "evaluation": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "evaluation"
+        ]
+      },
+      "outputSchema": {},
+      "permission": "api:write",
+      "sensitivity": "write",
+      "bc": "BC-23",
+      "version": 1,
+      "route": {
+        "method": "PUT",
+        "path": "/api/v1/evaluations/{evaluation}/submit",
+        "pathParams": [
+          "evaluation"
+        ],
+        "queryParams": [],
+        "hasBody": false,
+        "action": true
       }
     },
     {

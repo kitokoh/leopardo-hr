@@ -117,6 +117,10 @@
 # BC-37@@FARM@@ — verticale agricole Farm OS (spec docs/specifications/SOLUTION_FARM_OS.md)
 /api/app/Modules/FarmOs/ @kitokoh
 
+# BC-44 EVENTS — verticale evenements (#10284 a #10290, spec docs/specifications/SOLUTION_EVENTS.md)
+/api/app/Modules/Events/ @kitokoh
+/api/routes/modules/events.php @kitokoh
+
 # BC-43 SALON — verticale salon de coiffure (spec docs/specifications/SALON_SOLUTION.md)
 /api/app/Modules/Salon/ @kitokoh
 /api/routes/modules/salon.php @kitokoh

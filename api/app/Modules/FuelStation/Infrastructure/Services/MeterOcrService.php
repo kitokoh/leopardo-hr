@@ -59,8 +59,6 @@ use Throwable;
 final class MeterOcrService
 {
     /** Borne haute d'un relevé en unités mineures (parité StoreMeterReadingRequest). */
-    private const MAX_READING_VALUE_MINOR = 99999999999999;
-
     public function __construct(
         private readonly ModelInferencePort $inference,
         private readonly MeterReadingService $readings,
