@@ -97,12 +97,15 @@ class FarmOsRouteProtectionTest extends TestCase
     /**
      * Routes Farm OS indexées par « VERBE uri ».
      *
-     * Une même URI porte souvent plusieurs verbes (GET + POST sur `/sites`,
-     * `/inputs`, `/equipment`, ...) avec des middlewares DIFFÉRENTS : le GET est
-     * ouvert à tout collaborateur, le POST est réservé au responsable. Indexer
-     * par URI seule faisait donc lire le GET à la place du POST et rendait le
-     * test incapable de distinguer les deux — il ne pouvait que produire des
-     * faux positifs. On indexe par couple (verbe, URI).
+     * Une même URI peut porter plusieurs verbes (GET + POST sur `/sites`,
+     * `/inputs`, `/equipment`, ...) et les middlewares DIFFÈRENT d'un verbe à
+     * l'autre : le GET est ouvert à tout membre du tenant, le POST est réservé
+     * au manager. Indexer par URI seule et garder la première route rencontrée
+     * faisait donc lire le GET pour une assertion d'écriture — le test
+     * signalait un faux manque de RBAC sur des routes correctement gardées.
+     *
+     * On indexe par couple (verbe, URI) et on résout explicitement le verbe
+     * attendu : POST pour une écriture, GET pour une lecture.
      *
      * @return array<string, RoutingRoute>
      */
@@ -111,24 +114,24 @@ class FarmOsRouteProtectionTest extends TestCase
         $routes = [];
 
         foreach ($this->farmRouteList() as $route) {
-            $routes[$route->methods()[0].' '.$route->uri()] ??= $route;
+            foreach ($route->methods() as $method) {
+                if ($method === 'HEAD') {
+                    continue;
+                }
+
+                $routes[$method.' '.$route->uri()] ??= $route;
+            }
         }
 
         return $routes;
     }
 
     /**
-     * Route d'écriture (POST/PUT/PATCH/DELETE) pour une URI donnée.
+     * Route d'écriture (POST) pour une URI donnée.
      */
     private function writeRoute(array $routes, string $uri): ?RoutingRoute
     {
-        foreach (['POST', 'PUT', 'PATCH', 'DELETE'] as $method) {
-            if (isset($routes[$method.' '.$uri])) {
-                return $routes[$method.' '.$uri];
-            }
-        }
-
-        return null;
+        return $routes['POST '.$uri] ?? $routes['PUT '.$uri] ?? $routes['PATCH '.$uri] ?? null;
     }
 
     /**

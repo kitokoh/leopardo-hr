@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Modules\CRM\Interfaces\Api\V1\Controllers;
 
-use App\Shared\Support\Pagination;
 use App\Http\Controllers\Controller;
 use App\Modules\CRM\Application\Actions\SendChannelMessage;
 use App\Modules\CRM\Application\DTOs\SendChannelMessageDTO;
@@ -20,6 +19,7 @@ use App\Modules\CRM\Interfaces\Api\V1\Requests\SendChannelMessageRequest;
 use App\Modules\CRM\Interfaces\Api\V1\Resources\CrmChannelConversationResource;
 use App\Modules\CRM\Interfaces\Api\V1\Resources\CrmChannelMessageResource;
 use App\Modules\CRM\Interfaces\Api\V1\Resources\CrmChannelResource;
+use App\Shared\Support\Pagination;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;

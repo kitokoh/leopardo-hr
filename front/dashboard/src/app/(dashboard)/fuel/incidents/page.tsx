@@ -32,6 +32,7 @@ import {
   ErrorBanner,
   Field,
   Modal,
+  Pagination,
   PaginationControls,
   Section,
   SelectInput,

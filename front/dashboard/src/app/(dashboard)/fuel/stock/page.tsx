@@ -13,7 +13,7 @@ import { ModulePageShell } from '@/components/module-page-shell';
 import { apiFetch } from '@/lib/api-client';
 import { getPreferredLocale } from '@/lib/i18n';
 import { t } from '@/lib/i18n/locale-catalog';
-import { PaginationControls } from '../_components/fuel-ui';
+import { Pagination, PaginationControls } from '../_components/fuel-ui';
 import { EMPTY_PAGINATION, readCollectionPage, type PaginationMeta } from '../_lib/fuel-api';
 
 /** Taille de page des listes de travail (le serveur plafonne a 100). */

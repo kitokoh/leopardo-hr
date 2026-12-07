@@ -25,9 +25,12 @@ import {
   ClipboardList,
   MapPin,
   PackageSearch,
+  Settings2,
   Sprout,
+  Tractor,
   UsersRound,
   Wallet,
+  Warehouse,
 } from 'lucide-react';
 import { ModulePageShell } from '@/components/module-page-shell';
 import { getPreferredLocale } from '@/lib/i18n';
@@ -278,6 +281,24 @@ export default function FarmHubPage() {
                 </Link>
                 <Link href="/farm/team#catalogue" className="flex items-center gap-2 rounded-xl border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-700 hover:border-emerald-300 hover:bg-emerald-50/40">
                   <Wallet className="h-4 w-4 text-emerald-600" /> {c.shortcutSoftware}
+                </Link>
+                <Link href="/farm/crop-cycles" className="flex items-center gap-2 rounded-xl border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-700 hover:border-emerald-300 hover:bg-emerald-50/40">
+                  <MapPin className="h-4 w-4 text-emerald-600" /> {c.cyclesTitle}
+                </Link>
+                <Link href="/farm/inputs" className="flex items-center gap-2 rounded-xl border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-700 hover:border-emerald-300 hover:bg-emerald-50/40">
+                  <PackageSearch className="h-4 w-4 text-emerald-600" /> {c.inputsPageTitle}
+                </Link>
+                <Link href="/farm/equipment" className="flex items-center gap-2 rounded-xl border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-700 hover:border-emerald-300 hover:bg-emerald-50/40">
+                  <Tractor className="h-4 w-4 text-emerald-600" /> {c.equipmentPageTitle}
+                </Link>
+                <Link href="/farm/harvests" className="flex items-center gap-2 rounded-xl border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-700 hover:border-emerald-300 hover:bg-emerald-50/40">
+                  <Warehouse className="h-4 w-4 text-emerald-600" /> {c.harvestPageTitle}
+                </Link>
+                <Link href="/farm/finance" className="flex items-center gap-2 rounded-xl border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-700 hover:border-emerald-300 hover:bg-emerald-50/40">
+                  <Wallet className="h-4 w-4 text-emerald-600" /> {c.financePageTitle}
+                </Link>
+                <Link href="/farm/settings" className="flex items-center gap-2 rounded-xl border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-700 hover:border-emerald-300 hover:bg-emerald-50/40">
+                  <Settings2 className="h-4 w-4 text-emerald-600" /> {c.settingsPageTitle}
                 </Link>
               </div>
             </Section>

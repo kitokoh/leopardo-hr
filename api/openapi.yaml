@@ -35894,6 +35894,33 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/HealthResponse'
+  /health/diagnostics:
+    get:
+      operationId: api_get_health_diagnostics
+      tags:
+      - Health
+      summary: Diagnostics — sonde fraîche des dépendances (super admin)
+      description: 'Exécute la sonde mail réelle (SMTP/API) à la demande, sans passer par le verdict mis en cache 60 s de `/health/ready` (#10398). Réservé aux super admins plateforme : 403 sinon. Toujours 200 — un mailer en panne rend `status: degraded` sans faire échouer la requête.'
+      security:
+      - BearerAuth: []
+      responses:
+        '200':
+          description: Résultat de la sonde fraîche
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: ok
+                  checks:
+                    type: object
+                    additionalProperties: true
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
   /health-manager/admissions:
     get:
       operationId: api_get_health_manager_admissions

@@ -11962,7 +11962,18 @@
       "chooseCategory": "Bir bilet kategorisi seçin.",
       "nameRequired": "Lütfen adınızı girin.",
       "orderFailed": "Sipariş kaydedilemedi.",
-      "networkError": "Ağ kullanılamıyor. Lütfen tekrar deneyin."
+      "networkError": "Ağ kullanılamıyor. Lütfen tekrar deneyin.",
+      "searchPlaceholder": "Etkinlik ara",
+      "filterAction": "Filtrele",
+      "emptyBody": "Aramanızla eşleşen yayınlanmış etkinlik yok.",
+      "soldOut": "Dolu",
+      "aboutTitle": "Hakkında",
+      "programTitle": "Program",
+      "remaining": "kalan yer",
+      "free": "Ücretsiz",
+      "orderHint": "Rezervasyon etkinlik sayfasından, hesap açmadan yapılır.",
+      "rsvpHint": "Bu etkinlik davetiyelidir: organizatörden aldığınız kişisel bağlantıdan yanıtlayın.",
+      "contact": "İletişim"
     }
   },
   "stockMobileLabel": "Stok",

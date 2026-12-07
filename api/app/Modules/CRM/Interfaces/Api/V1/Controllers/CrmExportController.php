@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Modules\CRM\Interfaces\Api\V1\Controllers;
 
-use App\Shared\Support\Pagination;
 use App\Http\Controllers\Controller;
 use App\Modules\CRM\Application\Actions\CreateCrmExport;
 use App\Modules\CRM\Application\DTOs\CreateCrmExportDTO;
@@ -16,6 +15,7 @@ use App\Modules\CRM\Domain\Models\CrmExportJob;
 use App\Modules\CRM\Infrastructure\Services\CrmReadModelService;
 use App\Modules\CRM\Interfaces\Api\V1\Requests\StoreCrmExportRequest;
 use App\Modules\CRM\Interfaces\Api\V1\Resources\CrmExportJobResource;
+use App\Shared\Support\Pagination;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;

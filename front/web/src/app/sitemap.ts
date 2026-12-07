@@ -2,6 +2,7 @@ import type { MetadataRoute } from 'next';
 import { headers } from 'next/headers';
 import { getBlogPosts, type BlogPost } from '@/modules/vitrine/data/blog';
 import { getAllPublicRestaurantSlugs } from '@/lib/restaurants-public-api';
+import { getAllPublicEventSlugs } from '@/lib/events-public-api';
 import { collectVerticalProfilePages } from '@/lib/public-discovery-api';
 import { getPublicCareersDirectory } from '@/lib/careers-directory-api';
 import { getPublicJobPostings, isExternalOffer, type PublicJobPosting } from '@/lib/careers-api';
@@ -137,6 +138,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     page('/billets', 'daily', 0.7),
     page('/pharmacies', 'daily', 0.7),
     page('/emploi', 'daily', 0.7),
+    // EVT-08 (#10291) — annuaire public des événements (SSR indexable).
+    page('/evenements', 'daily', 0.8),
     page('/privacy', 'yearly', 0.4, false),
     page('/terms', 'yearly', 0.4, false),
     // #7593 — mentions légales (page FR, comme privacy/terms).
@@ -195,8 +198,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       }),
     ]);
 
-  const [restaurantSlugs, verticalPages, careersDirectory] = await Promise.all([
+  const [restaurantSlugs, eventSlugs, verticalPages, careersDirectory] = await Promise.all([
     budget(getAllPublicRestaurantSlugs(), [] as string[]),
+    // EVT-08 (#10291) — fiches publiques /evenements/{slug}. Best-effort et
+    // sous budget, comme les restaurants : une API indisponible ne casse
+    // jamais le sitemap.
+    budget(getAllPublicEventSlugs(), [] as string[]),
     budget<MetadataRoute.Sitemap>(collectVerticalProfilePages(siteUrl), []),
     budget(
       getPublicCareersDirectory(),
@@ -206,6 +213,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const restaurantPages: MetadataRoute.Sitemap = restaurantSlugs.map((slug) => ({
     url: `${siteUrl}/restaurants/${slug}`,
+    changeFrequency: 'daily' as const,
+    priority: 0.7,
+  }));
+
+  // EVT-08 (#10291) — fiches publiques d'événements. Pas de variantes ?lang= :
+  // le contenu (titre, description, programme) vient de l'organisateur et
+  // n'est pas localisé par le catalogue.
+  const eventPages: MetadataRoute.Sitemap = eventSlugs.map((slug) => ({
+    url: `${siteUrl}/evenements/${slug}`,
     changeFrequency: 'daily' as const,
     priority: 0.7,
   }));
@@ -345,6 +361,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...staticPages,
     ...caseStudyPages,
     ...restaurantPages,
+    ...eventPages,
     ...verticalPages,
     ...alternativePages,
     ...toolboxPages,

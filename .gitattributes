@@ -65,6 +65,16 @@ front/web/public/surfaces/**/*.png !filter !diff !merge -text
 # un pointeur LFS (Vercel ne résout pas LFS, et `validate-and-sync` compare
 # le checkout CI au contenu commité).
 front/web/public/**/*.png       !filter !diff !merge -text
+# #10324 (constat 2026-12-07) : l'extraction de `(dashboard)` dans
+# `front/dashboard` (ADR-0039 etape 1) a apporte ses propres PNG d'installation
+# (`front/dashboard/public/apple-touch-icon.png`), qui restaient sous le filtre
+# LFS global `*.png` et etaient commites en octets reels. Au checkout CI
+# (`lfs: false`) git-lfs les reecrit en pointeurs : « Encountered 1 file that
+# should have been a pointer, but wasn't », donc « Lint OpenAPI contract »
+# echouait avant meme de lire le contrat. Meme regle que `front/web/public/**` :
+# TOUT PNG sous `public/` d'une app front est un binaire reel, jamais un pointeur.
+front/dashboard/public/**/*.png !filter !diff !merge -text
+front/dashboard/public/*.png    !filter !diff !merge -text
 # #10277 (constat 2026-12-05) : le glob `front/web/public/*.png` ne franchit
 # pas `/`, donc les 5 PNG d'installation de chaque vitrine
 # (`public/surfaces/<vertical>/*.png`, #10272) restaient sous le filtre LFS

@@ -110,8 +110,9 @@ class AuthNotifier extends StateNotifier<AuthState> {
         state = state.copyWith(isLoading: false);
       }
     } catch (e) {
-      _startupAuthTimer?.cancel();
-      _startupAuthTimer = null;
+      // #10312 — le timer de démarrage est annulé dans le `finally` ci-dessous
+      // (champ `_startupTimer`) ; ne jamais référencer un `_startupAuthTimer`
+      // inexistant, qui cassait la compilation Dart des builds Flutter.
       if (!mounted) return;
       state = state.copyWith(isLoading: false);
     } finally {

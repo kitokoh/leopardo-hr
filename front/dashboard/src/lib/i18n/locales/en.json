@@ -10146,7 +10146,27 @@
       "chooseCategory": "Choose a ticket category.",
       "nameRequired": "Please enter your name.",
       "orderFailed": "The order could not be recorded.",
-      "networkError": "Network unavailable. Please try again."
+      "networkError": "Network unavailable. Please try again.",
+      "searchPlaceholder": "Search an event",
+      "filterAction": "Filter",
+      "emptyBody": "No published event matches your search yet.",
+      "soldOut": "Sold out",
+      "aboutTitle": "About",
+      "programTitle": "Programme",
+      "remaining": "seats left",
+      "free": "Free",
+      "orderHint": "Booking happens on the event page, no account needed.",
+      "rsvpHint": "This event is invitation-only: reply from the personal link you received from the organiser.",
+      "contact": "Contact"
     }
-  }
+  },
+  "stockMobileLabel": "Stock",
+  "stockMobileScan": "Scan",
+  "stockMobileScanHint": "Scan a barcode to find a product",
+  "stockMobileCreateProduct": "Create a product",
+  "stockMobileNewProductName": "Product name",
+  "stockMobileBarcode": "Barcode",
+  "stockMobileCreate": "Create",
+  "stockMobileUnitCostHint": "Unit cost",
+  "stockMobileNoProducts": "No products yet"
 }
