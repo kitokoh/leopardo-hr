@@ -49,7 +49,6 @@ class RetailSupplyChainTest extends TestCase
 
     private Employee $employeeA;
 
-
     private RetailLocation $locationA;
 
     private RetailProduct $productA;

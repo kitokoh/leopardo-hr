@@ -47,7 +47,6 @@ class SalonControllersTest extends TestCase
 
     private Company $companyB;
 
-
     private SalonService $serviceA;
 
     private SalonStaffMember $staffA;
