@@ -105,11 +105,11 @@ api/app/Modules/Billing/Interfaces/Api/V1/Controllers/PlatformPlanAdminControlle
 api/app/Modules/Billing/Interfaces/Api/V1/Controllers/TenantPaymentProfileController.php:45
 api/app/Modules/Billing/Interfaces/Api/V1/Controllers/TenantPaymentProfileController.php:66
 api/app/Modules/Branding/Interfaces/Api/V1/Controllers/BrandController.php:100
-api/app/Modules/CRM/Interfaces/Api/V1/Controllers/CrmCampaignController.php:32
-api/app/Modules/CRM/Interfaces/Api/V1/Controllers/CrmConsentController.php:38
+api/app/Modules/CRM/Interfaces/Api/V1/Controllers/CrmCampaignController.php:33
+api/app/Modules/CRM/Interfaces/Api/V1/Controllers/CrmConsentController.php:39
 api/app/Modules/CRM/Interfaces/Api/V1/Controllers/CrmEmailWebhookController.php:36
-api/app/Modules/CRM/Interfaces/Api/V1/Controllers/CrmSegmentController.php:154
-api/app/Modules/CRM/Interfaces/Api/V1/Controllers/CrmSegmentController.php:31
+api/app/Modules/CRM/Interfaces/Api/V1/Controllers/CrmSegmentController.php:155
+api/app/Modules/CRM/Interfaces/Api/V1/Controllers/CrmSegmentController.php:32
 api/app/Modules/Cabinet/Interfaces/Api/V1/Controllers/CabinetDocumentController.php:31
 api/app/Modules/Communication/Interfaces/Api/V1/Controllers/CommunicationCategoryController.php:56
 api/app/Modules/Communication/Interfaces/Api/V1/Controllers/CommunicationCategoryController.php:93
@@ -124,8 +124,6 @@ api/app/Modules/Communication/Interfaces/Api/V1/Controllers/CommunicationReplyPo
 api/app/Modules/EdgeSync/Interfaces/Api/V1/Controllers/EdgeController.php:169
 api/app/Modules/EdgeSync/Interfaces/Api/V1/Controllers/EdgeNodeController.php:151
 api/app/Modules/EdgeSync/Interfaces/Api/V1/Controllers/EdgeNodeController.php:62
-api/app/Modules/Events/Interfaces/Api/V1/Controllers/EventPublicController.php:106
-api/app/Modules/Events/Interfaces/Api/V1/Controllers/EventPublicController.php:207
 api/app/Modules/Expense/Interfaces/Api/V1/Controllers/ExpenseClaimController.php:116
 api/app/Modules/Expense/Interfaces/Api/V1/Controllers/ExpenseClaimController.php:230
 api/app/Modules/Expense/Interfaces/Api/V1/Controllers/ExpenseClaimController.php:47
@@ -196,7 +194,7 @@ api/app/Modules/HR/Interfaces/Api/V1/Controllers/PrivacyController.php:41
 api/app/Modules/HR/Interfaces/Api/V1/Controllers/PrivacyController.php:69
 api/app/Modules/HR/Interfaces/Api/V1/Controllers/RoleAssignmentController.php:39
 api/app/Modules/HR/Interfaces/Api/V1/Controllers/UserEmployeeLinkController.php:18
-api/app/Modules/HealthManager/Interfaces/Api/V1/Controllers/HealthAdmissionController.php:50
+api/app/Modules/HealthManager/Interfaces/Api/V1/Controllers/HealthAdmissionController.php:51
 api/app/Modules/HospitalityManager/Interfaces/Api/V1/Controllers/HospitalityAvailabilityController.php:36
 api/app/Modules/HospitalityManager/Interfaces/Api/V1/Controllers/HospitalityLeaseController.php:133
 api/app/Modules/HospitalityManager/Interfaces/Api/V1/Controllers/HospitalityLeaseController.php:166

@@ -1,7 +1,7 @@
 {
   "_meta": {
     "title": "Budget de workflows CI (#9979)",
-    "description": "Gelé sur la mesure du 2026-11-27 : 89 workflows, dont 62 mono-job et 35 mono-job déclenchés sur pull_request. Le budget ne peut que descendre ; le relever exige une PR qui explique pourquoi. Modèle de regroupement : guards-fast.yml (41 runs → 12 pour dix gardes, -71 %).",
+    "description": "Gelé sur la mesure du 2026-11-27 : 89 workflows, dont 62 mono-job et 35 mono-job déclenchés sur pull_request. Le budget ne peut que descendre ; le relever exige une PR qui explique pourquoi. Modèle de regroupement : guards-fast.yml (41 runs → 12 pour dix gardes, -71 %). Relevé 89 → 90 le 2026-12-07 : ADR-0039 étape 1 (#10311) a extrait `front/dashboard` de `front/web` dans sa propre application, avec son `package.json`, son origine et son déploiement. `Web CI - Leopardo Dashboard` (dashboard-ci.yml) vérifie lint/typecheck/build/tests de cette application : sans lui, une régression TypeScript du dashboard n'est plus détectée avant Vercel. Ce n'est pas un découpage d'un workflow existant mais une surface nouvellement indépendante ; la cible 60 reste inchangée et ce workflow rejoint le lot « web » à regrouper.",
     "guard": "dev-hub/tools/check-ci-workflow-budget.py",
     "measured_on": "2026-11-27",
     "measured": {
@@ -11,7 +11,9 @@
       "mono_job_on_pull_request": 35
     },
     "target_workflows": 60,
-    "target_note": "Regrouper les 35 mono-job/PR par surface (mobile, web, edge, gouvernance, verticales) : 89 → ~60 sans perdre de couverture."
+    "target_note": "Regrouper les 35 mono-job/PR par surface (mobile, web, edge, gouvernance, verticales) : 89 → ~60 sans perdre de couverture.",
+    "raised_on": "2026-12-07",
+    "raid_reason": "ADR-0039 étape 1 (#10311) : nouvelle surface front/dashboard autonome"
   },
-  "max_workflows": 89
+  "max_workflows": 90
 }

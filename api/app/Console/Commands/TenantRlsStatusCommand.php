@@ -107,6 +107,20 @@ final class TenantRlsStatusCommand extends Command
         'production_material_requirements' => 'etape 7 (#10051)',
         'production_material_orders' => 'etape 7 (#10051)',
         'production_material_order_lines' => 'etape 7 (#10051)',
+
+        // #10284 — verticale Evenements. Les 9 tables portent `company_id`
+        // (uuid, non nul) et recoivent `ENABLE`/`FORCE` + politique des leur
+        // creation ; sans cette entree elles seraient annoncees protegees
+        // sans etre mesurees par la sonde.
+        'events' => 'etape 8 (#10284)',
+        'event_ticket_types' => 'etape 8 (#10284)',
+        'event_ticket_orders' => 'etape 8 (#10284)',
+        'event_tickets' => 'etape 8 (#10284)',
+        'event_guests' => 'etape 8 (#10284)',
+        'event_tasks' => 'etape 8 (#10284)',
+        'event_budget_lines' => 'etape 8 (#10284)',
+        'event_vendors' => 'etape 8 (#10284)',
+        'event_check_ins' => 'etape 8 (#10284)',
     ];
 
     public function handle(): int

@@ -79,7 +79,7 @@ tout document de `docs/DISTRIBUTION/` qui affirme un ordre de marché le
 |---|---|---|
 | 4 locales produit (fr, en, tr, ar) | `livré` | `shared/i18n/locales/` |
 | Arabe en RTL | `livré` | locales `ar` |
-| Moteur de paie multi-pays | `livré` — **26 codes pays résolus** | `CountryRulesResolver::defaultRulesMap()` |
+| Moteur de paie multi-pays | `livré` — **26 pays résolus** (26 codes ISO) | `CountryRulesResolver::defaultRulesMap()` |
 | Paiement international | `livré` | Stripe |
 | Paiement Maghreb | `livré` | Chargily |
 | Auto-hébergement | `livré` | MIT, Docker, Render |
@@ -106,6 +106,37 @@ est **dérivé du code**, pas d'une intention : chaque ligne est vérifiable dan
 | Expansion #10296 | AE, SA, NG, KE, GH | `*PayrollRules` par pays | `pilot` |
 
 **Total : 26 codes, dont 1 en `production` (SN) et 25 en `pilot`.**
+
+<!-- payroll-coverage:start -->
+| Code | Classe de règles | Confiance |
+|---|---|---|
+| `AE` | `UnitedArabEmiratesPayrollRules` | `pilot` |
+| `BF` | `CedeaoPayrollRules` | `pilot` |
+| `BJ` | `CedeaoPayrollRules` | `pilot` |
+| `CA` | `CanadaPayrollRules` | `pilot` |
+| `CF` | `CemacPayrollRules` | `pilot` |
+| `CG` | `CemacPayrollRules` | `pilot` |
+| `CI` | `CedeaoPayrollRules` | `pilot` |
+| `CM` | `CemacPayrollRules` | `pilot` |
+| `DZ` | `AlgeriaPayrollRules` | `pilot` |
+| `FR` | `FrancePayrollRules` | `pilot` |
+| `GA` | `CemacPayrollRules` | `pilot` |
+| `GB` | `UnitedKingdomPayrollRules` | `pilot` |
+| `GH` | `GhanaPayrollRules` | `pilot` |
+| `GQ` | `CemacPayrollRules` | `pilot` |
+| `KE` | `KenyaPayrollRules` | `pilot` |
+| `MA` | `MoroccoPayrollRules` | `pilot` |
+| `ML` | `CedeaoPayrollRules` | `pilot` |
+| `NE` | `CedeaoPayrollRules` | `pilot` |
+| `NG` | `NigeriaPayrollRules` | `pilot` |
+| `SA` | `SaudiArabiaPayrollRules` | `pilot` |
+| `SN` | `SenegalPayrollRules` | `production` |
+| `TD` | `CemacPayrollRules` | `pilot` |
+| `TG` | `CedeaoPayrollRules` | `pilot` |
+| `TN` | `TunisiaPayrollRules` | `pilot` |
+| `TR` | `TurkeyPayrollRules` | `pilot` |
+| `US` | `UnitedStatesPayrollRules` | `pilot` |
+<!-- payroll-coverage:end -->
 
 **Ce que cette mesure corrige.** Une version antérieure de ce document annonçait
 « 21 pays résolus » et marquait `[à vérifier]` la couverture de SN, CI, TR, du
