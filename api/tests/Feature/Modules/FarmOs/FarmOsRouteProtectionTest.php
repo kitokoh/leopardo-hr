@@ -95,12 +95,14 @@ class FarmOsRouteProtectionTest extends TestCase
     ];
 
     /**
-     * Routes Farm OS indexées par URI.
+     * Routes Farm OS indexées par « VERBE uri ».
      *
-     * Une même URI peut porter plusieurs verbes (GET + POST sur `/sites`,
-     * `/inputs`, `/equipment`, ...) : on garde la première rencontrée pour les
-     * assertions de middleware, qui sont identiques pour tous les verbes d'une
-     * URI donnée.
+     * Une même URI porte souvent plusieurs verbes (GET + POST sur `/sites`,
+     * `/inputs`, `/equipment`, ...) avec des middlewares DIFFÉRENTS : le GET est
+     * ouvert à tout collaborateur, le POST est réservé au responsable. Indexer
+     * par URI seule faisait donc lire le GET à la place du POST et rendait le
+     * test incapable de distinguer les deux — il ne pouvait que produire des
+     * faux positifs. On indexe par couple (verbe, URI).
      *
      * @return array<string, RoutingRoute>
      */
@@ -109,10 +111,24 @@ class FarmOsRouteProtectionTest extends TestCase
         $routes = [];
 
         foreach ($this->farmRouteList() as $route) {
-            $routes[$route->uri()] ??= $route;
+            $routes[$route->methods()[0].' '.$route->uri()] ??= $route;
         }
 
         return $routes;
+    }
+
+    /**
+     * Route d'écriture (POST/PUT/PATCH/DELETE) pour une URI donnée.
+     */
+    private function writeRoute(array $routes, string $uri): ?RoutingRoute
+    {
+        foreach (['POST', 'PUT', 'PATCH', 'DELETE'] as $method) {
+            if (isset($routes[$method.' '.$uri])) {
+                return $routes[$method.' '.$uri];
+            }
+        }
+
+        return null;
     }
 
     /**
@@ -147,12 +163,12 @@ class FarmOsRouteProtectionTest extends TestCase
     {
         $missing = [];
 
-        foreach ($this->farmRoutes() as $uri => $route) {
+        foreach ($this->farmRoutes() as $key => $route) {
             $middlewares = $route->gatherMiddleware();
 
             foreach (self::REQUIRED as $required) {
                 if (! in_array($required, $middlewares, true)) {
-                    $missing[] = "{$uri} → {$required}";
+                    $missing[] = "{$key} → {$required}";
                 }
             }
         }
@@ -166,9 +182,10 @@ class FarmOsRouteProtectionTest extends TestCase
         $missing = [];
 
         foreach (self::MANAGER_WRITES as $uri) {
-            $this->assertArrayHasKey($uri, $routes, "Route d'écriture absente : {$uri}");
+            $route = $this->writeRoute($routes, $uri);
+            $this->assertNotNull($route, "Route d'écriture absente : {$uri}");
 
-            $middlewares = $routes[$uri]->gatherMiddleware();
+            $middlewares = $route->gatherMiddleware();
             $guarded = false;
 
             foreach ($middlewares as $middleware) {
@@ -191,9 +208,10 @@ class FarmOsRouteProtectionTest extends TestCase
         $overGuarded = [];
 
         foreach (self::FIELD_WRITES as $uri) {
-            $this->assertArrayHasKey($uri, $routes, "Route terrain absente : {$uri}");
+            $route = $this->writeRoute($routes, $uri);
+            $this->assertNotNull($route, "Route terrain absente : {$uri}");
 
-            foreach ($routes[$uri]->gatherMiddleware() as $middleware) {
+            foreach ($route->gatherMiddleware() as $middleware) {
                 if (is_string($middleware) && str_starts_with($middleware, 'api.manager')) {
                     $overGuarded[] = $uri;
                 }
