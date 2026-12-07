@@ -8,7 +8,7 @@
 
 <!-- BEGIN GENERATED ARCHITECTURE STATUS S1 -->
 
-## 1. Tableau de l'etat DDD — 45 modules actifs
+## 1. Tableau de l'etat DDD — 44 modules actifs
 
 | Module | Domain | Contracts | Exceptions | Application | DTOs | Infra | Interfaces | Providers | Tests |
 |---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
@@ -26,7 +26,6 @@
 | **Delivery** | ✅ | ✅ | ✅ | ✅ | — | ✅ | ✅ | ✅ | ✅ |
 | **EdgeSync** | ✅ | — | — | ✅ | — | ✅ | ✅ | ✅ | ✅ |
 | **EduManager** | ✅ | ✅ | ✅ | ✅ | — | ✅ | ✅ | ✅ | ✅ |
-| **Events** | ✅ | — | ✅ | — | — | ✅ | ✅ | ✅ | ✅ |
 | **Expense** | ✅ | — | ✅ | ✅ | — | ✅ | ✅ | ✅ | ✅ |
 | **FarmOs** | ✅ | — | ✅ | ✅ | — | ✅ | ✅ | ✅ | ⚠️ |
 | **Fleet** | ✅ | — | ✅ | ✅ | — | ✅ | ✅ | ✅ | ✅ |
