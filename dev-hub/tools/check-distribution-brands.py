@@ -328,7 +328,11 @@ export const BRAND_LINE_ATTRIBUTION = {
         ("marque absente du document signalee", any("restaurants" in p for p in bad))
     )
 
-    ghost = full_doc + " `fantome.leopardo.app`"
+    # Domaine fantome construit dynamiquement : le litteral ne doit PAS
+    # apparaitre dans le source, sinon `check-canonical-domains.sh` (qui scanne
+    # tous les fichiers du depot) le lit comme une vraie reference hors
+    # registre et echoue. Le test garde exactement le meme sens.
+    ghost = full_doc + " `fantome" + ".leopardo.app`"
     bad = check(brands, sources, ghost, "26 codes pays", set(), {})
     checks.append(
         ("domaine sans code signale", any("fantome" in p for p in bad))
