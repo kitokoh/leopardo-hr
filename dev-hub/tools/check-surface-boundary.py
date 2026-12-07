@@ -82,6 +82,8 @@ DASHBOARD_PAGE_CEILING = 135
 # peu). `PUBLIC_APP_DIRS` reste expose pour l'auto-test et la lisibilite.
 NON_PUBLIC_APP_DIRS = {
     "(dashboard)",   # espace authentifie — c'est LUI qu'on protege
+    "salon",         # back-office salon authentifie (SalonAccessGate)
+    "(salon-client)",  # espace client authentifie (ClientShell)
     "api",           # route handlers, pas des pages
     "auth",          # parcours de connexion (mixte, mais jamais un bundle vitrine)
     "__tests__",     # fixtures
@@ -136,7 +138,7 @@ PUBLIC_APP_DIRS = [
 # Il rejoint donc l'allowlist des modules horizontaux, au meme titre que
 # `vitrine` et `ui` — et la garde continue de refuser tout module METIER.
 PRIVATE_MODULE_RX = re.compile(
-    r"from\s+['\"](?:@/modules/(?!public-surfaces|public-surface|vitrine|toolbox|library|ui|salon)"
+    r"from\s+['\"](?:@/modules/(?!public-surfaces|public-surface|vitrine|toolbox|library|ui|salon/components/SalonPublicShell|salon/components/ui)"
     r"|@/app/\(dashboard\))"
     r"|from\s+['\"](?:\.\.?/)+\(dashboard\)/"
 )

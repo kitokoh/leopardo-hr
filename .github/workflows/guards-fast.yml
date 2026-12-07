@@ -383,6 +383,9 @@ jobs:
               - "front/web/src/modules/public-surfaces/**"
               - "dev-hub/tools/check-surface-typography.sh"
               - ".github/workflows/guards-fast.yml"
+            marketing:
+              - "docs/marketing/**"
+              - ".github/workflows/guards-fast.yml"
 
   # ---------------------------------------------------------------------------
   # 1/10 — Nommage produit (ex content-naming-guard.yml)

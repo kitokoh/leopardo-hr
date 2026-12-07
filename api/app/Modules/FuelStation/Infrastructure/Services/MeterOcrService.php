@@ -57,13 +57,11 @@ use Throwable;
  */
 final class MeterOcrService
 {
-    /** Borne haute d'un relevé en unités mineures (parité StoreMeterReadingRequest). */
-    private const MAX_READING_VALUE_MINOR = 99999999999999;
-
     public function __construct(
         private readonly ModelInferencePort $inference,
         private readonly MeterReadingService $readings,
         private readonly TenantManager $tenantManager,
+        private readonly MeterOcrValueParser $valueParser,
     ) {}
 
     /**
@@ -315,7 +313,7 @@ final class MeterOcrService
         /** @var array<string, mixed> $payload */
         $payload = $result->payload;
 
-        $valueMinor = $this->toMinorUnits($payload['value'] ?? null, (int) $meter->getAttribute('precision_scale'));
+        $valueMinor = $this->valueParser->toMinorUnits($payload['value'] ?? null, (int) $meter->getAttribute('precision_scale'));
 
         if ($valueMinor === null) {
             // Valeur absente, non numérique, non finie, non positive, trop
@@ -584,79 +582,5 @@ final class MeterOcrService
         }
 
         return $stored;
-    }
-
-    /**
-     * Convertit strictement une valeur de compteur lue par OCR en unités
-     * mineures entières (échelle du compteur).
-     *
-     * - int : valeur entière (aucune décimale) ;
-     * - string : décimale exacte (`1234.56`), jamais d'exposant ;
-     * - float : repris via sa représentation JSON (round-trip le plus court),
-     *   puis décimale exacte.
-     *
-     * Rejet (null → INVALID_OCR_VALUE) : valeur absente/non numérique/non
-     * finie/non positive, plus de décimales que precision_scale, ou hors
-     * bornes [1, 99999999999999] unités mineures.
-     */
-    private function toMinorUnits(mixed $value, int $scale): ?int
-    {
-        if (is_int($value)) {
-            $decimal = (string) $value;
-        } elseif (is_string($value)) {
-            $decimal = trim($value);
-        } elseif (is_float($value)) {
-            if (! is_finite($value)) {
-                return null;
-            }
-
-            // json_encode produit la représentation décimale la plus courte
-            // qui encode fidèlement le flottant (ex. 1234.56 → "1234.56").
-            $encoded = json_encode($value);
-            $decimal = is_string($encoded) ? $encoded : null;
-
-            if ($decimal === null) {
-                return null;
-            }
-        } else {
-            return null;
-        }
-
-        if (preg_match('/^([0-9]+)(?:\.([0-9]+))?$/', $decimal, $matches) !== 1) {
-            return null;
-        }
-
-        $intPart = ltrim($matches[1], '0');
-        $intPart = $intPart === '' ? '0' : $intPart;
-
-        $fracPart = rtrim($matches[2] ?? '', '0');
-
-        // Borne : 14 chiffres max dans la partie entière (parité
-        // StoreMeterReadingRequest) — évite tout débordement d'entier PHP.
-        if (strlen($intPart) > 14) {
-            return null;
-        }
-
-        if (strlen($fracPart) > $scale) {
-            // Trop de décimales pour la précision du compteur : refuser
-            // plutôt que d'arrondir silencieusement un relevé.
-            return null;
-        }
-
-        $factor = 10 ** $scale;
-
-        $integer = (int) $intPart;
-
-        if ($integer > intdiv(PHP_INT_MAX, $factor)) {
-            return null;
-        }
-
-        $valueMinor = $integer * $factor + (int) str_pad($fracPart, $scale, '0');
-
-        if ($valueMinor < 1 || $valueMinor > self::MAX_READING_VALUE_MINOR) {
-            return null;
-        }
-
-        return $valueMinor;
     }
 }

@@ -73,6 +73,9 @@ class RetailSupplyChainTest extends TestCase
 
         $this->principalA = $this->employee($this->companyA, 'principal');
         $this->employeeA = $this->employee($this->companyA, 'employee');
+        // Employe cree pour peupler le tenant B (isolation) ; jamais lu
+        // directement par un test, donc pas de propriete dediee.
+        $this->employee($this->companyB, 'principal');
 
         /** @var RetailLocation $location */
         $location = RetailLocation::query()->create([
