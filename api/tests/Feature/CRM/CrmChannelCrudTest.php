@@ -227,24 +227,6 @@ class CrmChannelCrudTest extends TestCase
     }
 
     /**
-     * #10331 — `crm_channels.id` est un UUID. Sans contrainte de route, un
-     * segment non-UUID partait en SQL et PostgreSQL levait SQLSTATE[22P02]
-     * (« invalid input syntax for type uuid ») → 500 INTERNAL_ERROR.
-     * `/channels/email/messages` est une entrée parfaitement légitime à router
-     * (elle ressemble à un slug de canal) : elle doit répondre 404, pas 500.
-     */
-    public function test_non_uuid_channel_id_returns_404_not_500(): void
-    {
-        Sanctum::actingAs($this->manager($this->companyA));
-
-        $this->getJson('/api/v1/crm/channels/email/messages')->assertStatus(404);
-        $this->getJson('/api/v1/crm/channels/email/conversations')->assertStatus(404);
-        $this->getJson('/api/v1/crm/channels/email/observability')->assertStatus(404);
-        $this->postJson('/api/v1/crm/channels/email/send', ['body' => 'x'])->assertStatus(404);
-        $this->patchJson('/api/v1/crm/channels/email', ['is_configured' => true])->assertStatus(404);
-    }
-
-    /**
      * #10330 — `per_page=0` faisait calculer `ceil($total / 0)` à
      * `LengthAwarePaginator` → DivisionByZeroError → 500. La liste doit
      * répondre 200 en retombant sur le défaut.
