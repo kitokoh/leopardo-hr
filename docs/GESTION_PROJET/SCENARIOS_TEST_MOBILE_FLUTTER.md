@@ -512,3 +512,18 @@ L'application `leopardo_marketing` n'avait **aucun** dossier `test/`. C'était l
 4. naviguer directement vers `/post/abc` → repli sur la liste, jamais un « Publication #null ».
 
 **Invariant verrouillé** : `test/navigation/marketing_router_test.dart` vérifie que **toute** chaîne littérale passée à `context.push(...)` / `context.go(...)` correspond à une route déclarée, par analyse du source — il couvre donc aussi les écrans ajoutés plus tard, sans qu'il faille y penser.
+
+## 2026-12-07 — `main` verte : correctifs de compilation et de formatage mobile (#10416)
+
+Deux fichiers Flutter ont été touchés pour faire passer `Mobile Apps CI` au vert sur `main`. **Aucune surface fonctionnelle nouvelle** : ce sont des correctifs de compilation et de style, sans changement de comportement observable.
+
+- `leopardo_core/lib/features/auth/providers/auth_provider.dart` — le timer de démarrage de `AuthNotifier` est annulé dans `dispose()` (correctif #10312, branche `fix/auth-notifier-timer`). Sans cela, un `AuthNotifier` détruit continuait d'émettre après la fin de vie de son écouteur : `setState() called after dispose()` en debug, et un timer orphelin en release.
+- `leopardo_pos_retail/lib/features/pos/stock_only_home_screen.dart` — import inutilisé retiré (`dart analyze` le signalait comme erreur, pas comme warning : le job `Analyze` échouait).
+
+**Scénarios à re-vérifier à la main** (aucun test automatisé ne couvre le cycle de vie du provider) :
+
+1. se connecter sur `leopardo_employee`, puis se déconnecter immédiatement → aucune exception `setState() after dispose()` dans la console ;
+2. laisser l'app sur l'écran de connexion plus longtemps que le délai de démarrage, puis naviguer → l'écran ne se fige pas et ne se rafraîchit pas tout seul ;
+3. sur `leopardo_pos_retail`, ouvrir l'écran « stock seul » → il s'affiche normalement (l'import retiré n'était référencé nulle part).
+
+**Vérifié** : `dart analyze` et `dart format --set-exit-if-changed` sur les deux paquets → verts. **Non vérifié ici** : le build APK complet (le sandbox n'a ni Flutter ni Android SDK) — la mesure est le job `Mobile Apps CI` de la PR.
