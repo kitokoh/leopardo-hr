@@ -604,6 +604,9 @@ class AuthServiceProvider extends ServiceProvider
         Gate::policy(\App\Modules\Production\Domain\Models\ProductionWorkOrder::class, \App\Modules\Production\Domain\Policies\ProductionWorkOrderPolicy::class);
         // — Production (BC-42 #10053 : demandes de commande sur mesure)
         Gate::policy(\App\Modules\Production\Domain\Models\ProductionOrderRequest::class, \App\Modules\Production\Domain\Policies\ProductionOrderRequestPolicy::class);
+        // — Events (BC-43 #10284 : événements, billetterie, budget, invités —
+        //   périmètre tenant, deny-by-default)
+        Gate::policy(\App\Modules\Events\Domain\Models\Event::class, \App\Modules\Events\Domain\Policies\EventPolicy::class);
         Gate::policy(Department::class, DepartmentPolicy::class);
         Gate::policy(Position::class, PositionPolicy::class);
         Gate::policy(Schedule::class, SchedulePolicy::class);

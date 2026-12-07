@@ -254,6 +254,12 @@ class Company extends Model
         // Fail-closed conserve (defaut false) ; gate serveur
         // `module.production` sur /api/v1/production/*.
         'production',
+        // EVENTS (#10284) — verticale « Événements » (organisation de mariages,
+        // cérémonies, concerts) : enregistrée ici DÈS la création (leçon
+        // #7220/#7235 : catalogue + feature-flags + KNOWN_MODULES = les 3 points
+        // obligatoires, sinon l'admin plateforme ne peut jamais activer la
+        // verticale). Fail-closed (défaut false), gate `module.events`.
+        'events',
     ];
 
     /**

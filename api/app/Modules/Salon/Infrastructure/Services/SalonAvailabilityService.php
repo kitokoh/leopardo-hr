@@ -150,7 +150,7 @@ final class SalonAvailabilityService
     }
 
     /**
-     * @param  list<array{0:int,1:int}>  $ranges
+     * @param  array<int, array{0:int,1:int}>  $ranges
      */
     private function overlapsAny(int $start, int $end, array $ranges): bool
     {

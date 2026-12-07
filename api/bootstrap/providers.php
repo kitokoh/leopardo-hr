@@ -16,6 +16,9 @@ use App\Modules\CRM\Providers\CrmServiceProvider;
 use App\Modules\Delivery\Providers\DeliveryServiceProvider;
 use App\Modules\EdgeSync\Providers\EdgeSyncServiceProvider;
 use App\Modules\EduManager\Providers\EduManagerServiceProvider;
+use App\Modules\Events\Providers\EventsServiceProvider;
+// EVENTS (#10284) — verticale organisation d'événements (billetterie, page
+// publique par événement, budget, prestataires, invites et RSVP).
 use App\Modules\Expense\Providers\ExpenseServiceProvider;
 use App\Modules\FarmOs\Providers\FarmOsServiceProvider;
 use App\Modules\Fleet\Providers\FleetServiceProvider;
@@ -138,4 +141,8 @@ return [
     // BC-42 PRODUCTION (#10051) — verticale fabrication sur commande :
     // manifest `production` + liaison du port de stock vers l'adaptateur Retail.
     ProductionServiceProvider::class,
+    // EVENTS (#10284) — verticale organisation d'événements : enregistre le
+    // manifest `events` au catalogue des solutions (sans lui, SolutionActivator
+    // refuse l'activation au provisioning, fail-closed).
+    EventsServiceProvider::class,
 ];
