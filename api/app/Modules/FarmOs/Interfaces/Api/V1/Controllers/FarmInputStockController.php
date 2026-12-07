@@ -16,7 +16,6 @@ use App\Modules\FarmOs\Domain\Models\FarmInputStockMovement;
 use App\Modules\FarmOs\Domain\Services\FarmCapabilityGate;
 use App\Modules\FarmOs\Domain\Services\FarmInputStockService;
 use App\Modules\FarmOs\Infrastructure\Context\FarmCompanyContext;
-use App\Shared\Support\Pagination;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
