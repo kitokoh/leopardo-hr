@@ -366,16 +366,25 @@ class HealthProbeService
      *
      * Si le cache lui-même est indisponible, on sonde directement : une sonde
      * de santé ne doit jamais échouer parce que son cache est tombé.
+     *
+     * @return array{ok: bool, status: string, mailer?: string, port?: int, latency_ms?: int, error?: string}
      */
     public function checkMailCached(int $ttlSeconds = 60): array
     {
         try {
-            // Sonde d'INFRASTRUCTURE : la cle est fixe, ne contient aucune donnee
-            // tenant, et le verdict est identique pour tous les tenants.
+            // Sonde d'INFRASTRUCTURE : la cle ne contient aucune donnee tenant,
+            // et le verdict est identique pour tous les tenants.
             // tenant-cache:shared (#8058)
-            /** @var array<string, mixed> $cached */
+            //
+            // #10398 \u2014 la cle inclut la CIBLE sondee (mailer + hote:port). Une
+            // cle fixe servait un verdict perime apres un changement de
+            // configuration (bascule de mailer, port SMTP corrige) : la
+            // readiness continuait d'annoncer l'ancienne cible pendant 60 s.
+            // Inclure la cible garde le cache utile (meme cible = meme verdict)
+            // sans jamais mentir sur la configuration courante.
+            /** @var array{ok: bool, status: string, mailer?: string, port?: int, latency_ms?: int, error?: string} $cached */
             $cached = Cache::remember(
-                'health:mail-probe',
+                'health:mail-probe:'.$this->mailProbeCacheKey(),
                 $ttlSeconds,
                 fn (): array => $this->checkMail(),
             );
@@ -386,6 +395,24 @@ class HealthProbeService
         }
     }
 
+    /**
+     * #10398 \u2014 empreinte de la cible mail sondee, pour la cle de cache.
+     *
+     * Ne contient que des valeurs de configuration non sensibles (nom du
+     * mailer, hote, port) : jamais de mot de passe ni de cle d'API.
+     */
+    private function mailProbeCacheKey(): string
+    {
+        $mailer = (string) config('mail.default', 'smtp');
+        $host = (string) config('mail.mailers.'.$mailer.'.host', '');
+        $port = (string) config('mail.mailers.'.$mailer.'.port', '');
+
+        return substr(hash('sha256', $mailer.'|'.$host.'|'.$port), 0, 16);
+    }
+
+    /**
+     * @return array{ok: bool, status: string, mailer?: string, port?: int, latency_ms?: int, error?: string}
+     */
     public function checkMail(): array
     {
         $diagnostics = app(MailTransportDiagnostics::class);

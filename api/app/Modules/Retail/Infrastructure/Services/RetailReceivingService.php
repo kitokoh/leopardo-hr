@@ -14,7 +14,6 @@ use App\Modules\Retail\Domain\Models\RetailPurchaseOrder;
 use App\Modules\Retail\Domain\Models\RetailPurchaseOrderItem;
 use App\Modules\Retail\Domain\Models\RetailReceiving;
 use App\Modules\Retail\Domain\Models\RetailReceivingItem;
-use App\Modules\Retail\Application\Services\RetailStockService;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Validation\ValidationException;
 
