@@ -150,6 +150,25 @@ class CrmChannelCrudTest extends TestCase
         $this->getJson('/api/v1/crm/channels/'.$channel->id.'/conversations')->assertStatus(404);
     }
 
+    /**
+     * #10331 — un identifiant non-UUID ne doit pas atteindre SQL.
+     *
+     * `crm_channels.id` est une colonne UUID : sans contrainte de route,
+     * `/channels/email/messages` (un slug de canal parfaitement légitime à
+     * router) partait en SQL et PostgreSQL rejetait la comparaison
+     * (`SQLSTATE[22P02]`), rendant un 500 au lieu d'un 404.
+     */
+    public function test_non_uuid_channel_id_returns_404_not_500(): void
+    {
+        Sanctum::actingAs($this->manager($this->companyA));
+
+        $this->getJson('/api/v1/crm/channels/email/messages')->assertStatus(404);
+        $this->getJson('/api/v1/crm/channels/email/conversations')->assertStatus(404);
+        $this->getJson('/api/v1/crm/channels/email/observability')->assertStatus(404);
+        $this->patchJson('/api/v1/crm/channels/email', [])->assertStatus(404);
+        $this->postJson('/api/v1/crm/channels/email/send', [])->assertStatus(404);
+    }
+
     public function test_messages_are_listed_without_pii(): void
     {
         Sanctum::actingAs($this->manager($this->companyA));
@@ -205,6 +224,24 @@ class CrmChannelCrudTest extends TestCase
             ->assertOk()
             ->assertJsonCount(1, 'data')
             ->assertJsonPath('data.0.status', 'open');
+    }
+
+    /**
+     * #10331 — `crm_channels.id` est un UUID. Sans contrainte de route, un
+     * segment non-UUID partait en SQL et PostgreSQL levait SQLSTATE[22P02]
+     * (« invalid input syntax for type uuid ») → 500 INTERNAL_ERROR.
+     * `/channels/email/messages` est une entrée parfaitement légitime à router
+     * (elle ressemble à un slug de canal) : elle doit répondre 404, pas 500.
+     */
+    public function test_non_uuid_channel_id_returns_404_not_500(): void
+    {
+        Sanctum::actingAs($this->manager($this->companyA));
+
+        $this->getJson('/api/v1/crm/channels/email/messages')->assertStatus(404);
+        $this->getJson('/api/v1/crm/channels/email/conversations')->assertStatus(404);
+        $this->getJson('/api/v1/crm/channels/email/observability')->assertStatus(404);
+        $this->postJson('/api/v1/crm/channels/email/send', ['body' => 'x'])->assertStatus(404);
+        $this->patchJson('/api/v1/crm/channels/email', ['is_configured' => true])->assertStatus(404);
     }
 
     /**
