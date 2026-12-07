@@ -63,6 +63,12 @@ export default function FuelSalesPage() {
   const [saving, setSaving] = useState(false);
   const [approvingId, setApprovingId] = useState<number | null>(null);
 
+  // FUEL-MGR-08 (#10254) — pagination serveur des deux listes de travail.
+  const [sessionPage, setSessionPage] = useState(1);
+  const [sessionMeta, setSessionMeta] = useState<CollectionMeta>({ current_page: 1, last_page: 1, per_page: 0, total: 0 });
+  const [salePage, setSalePage] = useState(1);
+  const [saleMeta, setSaleMeta] = useState<CollectionMeta>({ current_page: 1, last_page: 1, per_page: 0, total: 0 });
+
   const load = useCallback(async () => {
     setLoading(true);
     setError('');
@@ -262,6 +268,22 @@ export default function FuelSalesPage() {
             />
           </div>
         )}
+        <Pagination
+          page={sessionMeta.current_page}
+          lastPage={sessionMeta.last_page}
+          total={sessionMeta.total}
+          onPageChange={setSessionPage}
+          disabled={loading}
+          testId="session-pagination"
+          labels={{
+            previous: t(locale, 'fuel.common.previous', 'Précédent'),
+            next: t(locale, 'fuel.common.next', 'Suivant'),
+            pageOf: (page, lastPage) => t(locale, 'fuel.common.pageOf', 'Page {page} sur {lastPage}')
+              .replace('{page}', String(page))
+              .replace('{lastPage}', String(lastPage)),
+            total: (total) => t(locale, 'fuel.common.total', '{total} au total').replace('{total}', String(total)),
+          }}
+        />
       </section>
 
       <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
@@ -312,6 +334,22 @@ export default function FuelSalesPage() {
             />
           </div>
         )}
+        <Pagination
+          page={saleMeta.current_page}
+          lastPage={saleMeta.last_page}
+          total={saleMeta.total}
+          onPageChange={setSalePage}
+          disabled={loading}
+          testId="sale-pagination"
+          labels={{
+            previous: t(locale, 'fuel.common.previous', 'Précédent'),
+            next: t(locale, 'fuel.common.next', 'Suivant'),
+            pageOf: (page, lastPage) => t(locale, 'fuel.common.pageOf', 'Page {page} sur {lastPage}')
+              .replace('{page}', String(page))
+              .replace('{lastPage}', String(lastPage)),
+            total: (total) => t(locale, 'fuel.common.total', '{total} au total').replace('{total}', String(total)),
+          }}
+        />
       </section>
     </ModulePageShell>
   );

@@ -7455,7 +7455,7 @@
       "titlePlaceholder": "مثال: المضخة 3 لا تضخ",
       "taskPlaceholder": "مثال: الفحص السنوي للخزانات",
       "taskType": "النوع",
-      "assignedTo": "مسند إلى",
+      "assignedTo": "مُسند إلى",
       "workflowHint": "تتبع دورة الحياة مخطط النطاق: مُبلَّغ → مُسند → قيد التنفيذ → محلول → مغلق.",
       "status_reported": "مُبلَّغ",
       "status_assigned": "مُسند",

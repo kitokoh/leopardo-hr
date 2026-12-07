@@ -110,6 +110,8 @@ class AuthNotifier extends StateNotifier<AuthState> {
         state = state.copyWith(isLoading: false);
       }
     } catch (e) {
+      _startupAuthTimer?.cancel();
+      _startupAuthTimer = null;
       if (!mounted) return;
       state = state.copyWith(isLoading: false);
     } finally {

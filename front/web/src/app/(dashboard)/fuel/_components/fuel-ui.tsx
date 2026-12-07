@@ -312,3 +312,64 @@ export function ActionButton({
     </button>
   );
 }
+
+/**
+ * Pagination partagée des listes de travail (FUEL-MGR-08 #10254).
+ *
+ * Les listes fuel étaient chargées en une seule page `per_page=100` et le bloc
+ * `meta` était jeté : au-delà de 100 lignes, les plus anciennes disparaissaient
+ * sans le dire. Ce composant rend la page courante, le total et les bornes
+ * visibles, et désactive précédent/suivant aux extrémités.
+ */
+export function Pagination({
+  page,
+  lastPage,
+  total,
+  onPageChange,
+  disabled,
+  testId = 'fuel-pagination',
+  labels,
+}: {
+  page: number;
+  lastPage: number;
+  total: number;
+  onPageChange: (page: number) => void;
+  disabled?: boolean;
+  testId?: string;
+  labels: { previous: string; next: string; pageOf: (page: number, lastPage: number) => string; total: (total: number) => string };
+}) {
+  const atStart = page <= 1;
+  const atEnd = page >= lastPage;
+
+  return (
+    <nav
+      className="mt-3 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-600"
+      aria-label={labels.pageOf(page, lastPage)}
+      data-testid={testId}
+    >
+      <p data-testid={`${testId}-summary`}>
+        {labels.pageOf(page, lastPage)} · {labels.total(total)}
+      </p>
+      <div className="flex items-center gap-2">
+        <button
+          type="button"
+          onClick={() => onPageChange(page - 1)}
+          disabled={disabled || atStart}
+          data-testid={`${testId}-previous`}
+          className="rounded-lg border border-slate-200 px-3 py-1.5 font-bold text-slate-600 transition hover:bg-slate-50 disabled:opacity-40"
+        >
+          {labels.previous}
+        </button>
+        <button
+          type="button"
+          onClick={() => onPageChange(page + 1)}
+          disabled={disabled || atEnd}
+          data-testid={`${testId}-next`}
+          className="rounded-lg border border-slate-200 px-3 py-1.5 font-bold text-slate-600 transition hover:bg-slate-50 disabled:opacity-40"
+        >
+          {labels.next}
+        </button>
+      </div>
+    </nav>
+  );
+}

@@ -5387,7 +5387,7 @@
   "fuelIncidentsTitleplaceholder": "Örn. 3 numaralı pompa yakıt vermiyor",
   "fuelIncidentsTaskplaceholder": "Örn. Yıllık tank kontrolü",
   "fuelIncidentsTasktype": "Tür",
-  "fuelIncidentsAssignedto": "Atanan",
+  "fuelIncidentsAssignedto": "Atanan kişi",
   "fuelIncidentsWorkflowhint": "Yaşam döngüsü alan grafiğini izler: bildirildi → atandı → sürüyor → çözüldü → kapandı.",
   "fuelIncidentsStatusReported": "Bildirildi",
   "fuelIncidentsStatusAssigned": "Atandı",

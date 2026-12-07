@@ -22,6 +22,53 @@ export type Paginated<T> = { data: T[]; meta?: PaginationMeta };
 /** Méta de pagination vide — jamais `undefined` dans un composant. */
 export const EMPTY_PAGINATION: PaginationMeta = { current_page: 1, last_page: 1, total: 0 };
 
+/** Métadonnées de pagination renvoyées par l'API Laravel. */
+export type CollectionMeta = {
+  current_page: number;
+  last_page: number;
+  per_page: number;
+  total: number;
+};
+
+/** Page d'une collection : les lignes ET le bloc `meta` que l'API renvoie déjà. */
+export type CollectionPage<T> = { data: T[]; meta: CollectionMeta };
+
+const EMPTY_META: CollectionMeta = { current_page: 1, last_page: 1, per_page: 0, total: 0 };
+
+/**
+ * Lit une collection paginée en conservant `meta` (FUEL-MGR-08 #10254).
+ *
+ * `readCollection` jetait le bloc `meta` : une liste plafonnée à `per_page=100`
+ * faisait donc disparaître silencieusement les lignes plus anciennes, et un
+ * responsable cherchant un incident de la semaine dernière concluait qu'il
+ * n'existait pas. Ici `meta` est rendu à l'appelant, qui peut paginer.
+ */
+export async function readCollectionPage<T>(path: string): Promise<CollectionPage<T>> {
+  try {
+    const res = await apiFetch(path);
+    if (!res.ok) {
+      return { data: [], meta: EMPTY_META };
+    }
+    const payload = (await res.json()) as {
+      data?: T[];
+      meta?: Partial<CollectionMeta> & { current_page?: number; last_page?: number };
+    };
+    const data = Array.isArray(payload.data) ? payload.data : [];
+    const meta = payload.meta ?? {};
+    return {
+      data,
+      meta: {
+        current_page: Number(meta.current_page ?? 1) || 1,
+        last_page: Math.max(1, Number(meta.last_page ?? 1) || 1),
+        per_page: Number(meta.per_page ?? data.length) || data.length,
+        total: Number(meta.total ?? data.length) || data.length,
+      },
+    };
+  } catch {
+    return { data: [], meta: EMPTY_META };
+  }
+}
+
 /** Lit une collection paginée ; renvoie `[]` si l'endpoint échoue. */
 export async function readCollection<T>(path: string): Promise<T[]> {
   const page = await readCollectionPage<T>(path);

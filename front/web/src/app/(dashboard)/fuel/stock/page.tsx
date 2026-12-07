@@ -62,6 +62,10 @@ export default function FuelStockPage() {
   const [formError, setFormError] = useState('');
   const [saving, setSaving] = useState(false);
 
+  // FUEL-MGR-08 (#10254) — pagination serveur des entrées de stock.
+  const [entryPage, setEntryPage] = useState(1);
+  const [entryMeta, setEntryMeta] = useState<CollectionMeta>({ current_page: 1, last_page: 1, per_page: 0, total: 0 });
+
   const load = useCallback(async () => {
     setLoading(true);
     setError('');
@@ -341,6 +345,22 @@ export default function FuelStockPage() {
             />
           </div>
         )}
+        <Pagination
+          page={entryMeta.current_page}
+          lastPage={entryMeta.last_page}
+          total={entryMeta.total}
+          onPageChange={setEntryPage}
+          disabled={loading}
+          testId="stock-pagination"
+          labels={{
+            previous: t(locale, 'fuel.common.previous', 'Précédent'),
+            next: t(locale, 'fuel.common.next', 'Suivant'),
+            pageOf: (page, lastPage) => t(locale, 'fuel.common.pageOf', 'Page {page} sur {lastPage}')
+              .replace('{page}', String(page))
+              .replace('{lastPage}', String(lastPage)),
+            total: (total) => t(locale, 'fuel.common.total', '{total} au total').replace('{total}', String(total)),
+          }}
+        />
       </section>
     </ModulePageShell>
   );

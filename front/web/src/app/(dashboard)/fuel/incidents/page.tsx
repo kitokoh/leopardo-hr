@@ -48,6 +48,7 @@ import {
   readCollection,
   readCollectionPage,
   todayIso,
+  type CollectionMeta,
   type FuelIncident,
   type FuelMaintenanceTask,
   type FuelStationOption,
@@ -121,6 +122,8 @@ export default function FuelIncidentsPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [working, setWorking] = useState(false);
+  /** Employé choisi par incident, avant assignation (`assigned_to`). */
+  const [assigneeDraft, setAssigneeDraft] = useState<Record<number, string>>({});
 
   // FUEL-MGR-08 (#10254) — pagination serveur des incidents.
   const [page, setPage] = useState(1);
@@ -348,6 +351,44 @@ export default function FuelIncidentsPage() {
   };
 
   /**
+   * Assigne un incident à un employé (FUEL-MGR-06 #10252).
+   *
+   * Le serveur exige `assigned_to` > 0 : on refuse une sélection vide côté
+   * client plutôt que d'envoyer `0` et de récolter un 422 `ASSIGNEE_REQUIRED`.
+   * La transition `reported → assigned` passe par ce même endpoint, parce que
+   * le serveur n'accepte pas `assigned` sans assigné.
+   */
+  const assignIncident = async (incident: FuelIncident, rawAssignee: string) => {
+    setError('');
+    const assigneeId = Number(rawAssignee);
+    if (!Number.isInteger(assigneeId) || assigneeId <= 0) {
+      setError(t(locale, 'fuel.incidents.assigneeRequired', 'Choisissez un employé avant d’assigner l’incident.'));
+      return;
+    }
+    setWorking(true);
+    try {
+      const res = await apiFetch(`/fuel-station/incidents/${incident.id}/assign`, {
+        method: 'POST',
+        body: JSON.stringify({ assigned_to: assigneeId }),
+      });
+      if (!res.ok) {
+        setError(await readApiError(res, t(locale, 'fuel.incidents.assignFailed', "L'assignation a échoué.")));
+        return;
+      }
+      setAssigneeDraft((draft) => {
+        const next = { ...draft };
+        delete next[incident.id];
+        return next;
+      });
+      await load();
+    } catch {
+      setError(t(locale, 'fuel.incidents.assignFailed', "L'assignation a échoué."));
+    } finally {
+      setWorking(false);
+    }
+  };
+
+  /**
    * Transition d'un incident.
    *
    * `resolved` exige des notes côté serveur : on les demande avant l'appel
@@ -355,6 +396,11 @@ export default function FuelIncidentsPage() {
    */
   const transitionIncident = async (incident: FuelIncident, target: string) => {
     setError('');
+    // `assigned` n'est pas une transition libre : le serveur exige un assigné.
+    if (target === 'assigned') {
+      await assignIncident(incident, assigneeDraft[incident.id] ?? '');
+      return;
+    }
     let notes: string | null = null;
     if (target === 'resolved') {
       notes = window.prompt(
@@ -418,6 +464,7 @@ export default function FuelIncidentsPage() {
       description={t(locale, 'fuel.incidents.subtitle', 'Signalez, assignez et clôturez les incidents ; planifiez la maintenance des équipements.')}
     >
       <ErrorBanner message={error} />
+      {employeesError ? <ErrorBanner message={employeesError} /> : null}
 
       <Section
         title={t(locale, 'fuel.incidents.filtersTitle', 'Filtres')}
@@ -597,6 +644,22 @@ export default function FuelIncidentsPage() {
             />
           </div>
         )}
+        <Pagination
+          page={incidentMeta.current_page}
+          lastPage={incidentMeta.last_page}
+          total={incidentMeta.total}
+          onPageChange={setIncidentPage}
+          disabled={loading}
+          testId="incident-pagination"
+          labels={{
+            previous: t(locale, 'fuel.common.previous', 'Précédent'),
+            next: t(locale, 'fuel.common.next', 'Suivant'),
+            pageOf: (page, lastPage) => t(locale, 'fuel.common.pageOf', 'Page {page} sur {lastPage}')
+              .replace('{page}', String(page))
+              .replace('{lastPage}', String(lastPage)),
+            total: (total) => t(locale, 'fuel.common.total', '{total} au total').replace('{total}', String(total)),
+          }}
+        />
       </Section>
 
       <Section
@@ -672,6 +735,22 @@ export default function FuelIncidentsPage() {
             </table>
           </div>
         )}
+        <Pagination
+          page={taskMeta.current_page}
+          lastPage={taskMeta.last_page}
+          total={taskMeta.total}
+          onPageChange={setTaskPage}
+          disabled={loading}
+          testId="task-pagination"
+          labels={{
+            previous: t(locale, 'fuel.common.previous', 'Précédent'),
+            next: t(locale, 'fuel.common.next', 'Suivant'),
+            pageOf: (page, lastPage) => t(locale, 'fuel.common.pageOf', 'Page {page} sur {lastPage}')
+              .replace('{page}', String(page))
+              .replace('{lastPage}', String(lastPage)),
+            total: (total) => t(locale, 'fuel.common.total', '{total} au total').replace('{total}', String(total)),
+          }}
+        />
       </Section>
 
       <Modal

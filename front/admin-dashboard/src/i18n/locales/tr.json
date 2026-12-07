@@ -7455,7 +7455,7 @@
       "titlePlaceholder": "Örn. 3 numaralı pompa yakıt vermiyor",
       "taskPlaceholder": "Örn. Yıllık tank kontrolü",
       "taskType": "Tür",
-      "assignedTo": "Atanan",
+      "assignedTo": "Atanan kişi",
       "workflowHint": "Yaşam döngüsü alan grafiğini izler: bildirildi → atandı → sürüyor → çözüldü → kapandı.",
       "status_reported": "Bildirildi",
       "status_assigned": "Atandı",
