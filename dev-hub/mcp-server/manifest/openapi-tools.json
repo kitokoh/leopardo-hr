@@ -521,6 +521,93 @@
       }
     },
     {
+      "name": "api_delete_retail_purchase_orders_purchaseorder",
+      "description": "DELETE /retail/purchase-orders/{purchaseOrder} — DELETE /api/v1/retail/purchase-orders/{purchaseOrder}. Écriture (confirmation requise). Outil généré depuis api/openapi.yaml (issue #9746) : ne pas éditer à la main, régénérer avec `python3 dev-hub/tools/generate-mcp-openapi-tools.py`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "purchaseOrder": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "purchaseOrder"
+        ]
+      },
+      "outputSchema": {},
+      "permission": "api:write",
+      "sensitivity": "write",
+      "bc": "BC-23",
+      "version": 1,
+      "route": {
+        "method": "DELETE",
+        "path": "/api/v1/retail/purchase-orders/{purchaseOrder}",
+        "pathParams": [
+          "purchaseOrder"
+        ],
+        "queryParams": [],
+        "hasBody": false
+      }
+    },
+    {
+      "name": "api_delete_retail_suppliers_supplier",
+      "description": "DELETE /retail/suppliers/{supplier} — DELETE /api/v1/retail/suppliers/{supplier}. Écriture (confirmation requise). Outil généré depuis api/openapi.yaml (issue #9746) : ne pas éditer à la main, régénérer avec `python3 dev-hub/tools/generate-mcp-openapi-tools.py`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "supplier": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "supplier"
+        ]
+      },
+      "outputSchema": {},
+      "permission": "api:write",
+      "sensitivity": "write",
+      "bc": "BC-23",
+      "version": 1,
+      "route": {
+        "method": "DELETE",
+        "path": "/api/v1/retail/suppliers/{supplier}",
+        "pathParams": [
+          "supplier"
+        ],
+        "queryParams": [],
+        "hasBody": false
+      }
+    },
+    {
+      "name": "api_delete_retail_units_unit",
+      "description": "DELETE /retail/units/{unit} — DELETE /api/v1/retail/units/{unit}. Écriture (confirmation requise). Outil généré depuis api/openapi.yaml (issue #9746) : ne pas éditer à la main, régénérer avec `python3 dev-hub/tools/generate-mcp-openapi-tools.py`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "unit": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "unit"
+        ]
+      },
+      "outputSchema": {},
+      "permission": "api:write",
+      "sensitivity": "write",
+      "bc": "BC-23",
+      "version": 1,
+      "route": {
+        "method": "DELETE",
+        "path": "/api/v1/retail/units/{unit}",
+        "pathParams": [
+          "unit"
+        ],
+        "queryParams": [],
+        "hasBody": false
+      }
+    },
+    {
       "name": "api_delete_schedules_by_schedule",
       "description": "Supprimer un horaire non defaut — DELETE /api/v1/schedules/{schedule}. Écriture (confirmation requise). Outil généré depuis api/openapi.yaml (issue #9746) : ne pas éditer à la main, régénérer avec `python3 dev-hub/tools/generate-mcp-openapi-tools.py`.",
       "inputSchema": {
@@ -6281,6 +6368,55 @@
       }
     },
     {
+      "name": "api_get_retail_inventory_counts",
+      "description": "GET /retail/inventory-counts — GET /api/v1/retail/inventory-counts. Lecture. Outil généré depuis api/openapi.yaml (issue #9746) : ne pas éditer à la main, régénérer avec `python3 dev-hub/tools/generate-mcp-openapi-tools.py`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "outputSchema": {},
+      "permission": "api:read",
+      "sensitivity": "read",
+      "bc": "BC-23",
+      "version": 1,
+      "route": {
+        "method": "GET",
+        "path": "/api/v1/retail/inventory-counts",
+        "pathParams": [],
+        "queryParams": [],
+        "hasBody": false
+      }
+    },
+    {
+      "name": "api_get_retail_inventory_counts_inventorycount",
+      "description": "GET /retail/inventory-counts/{inventoryCount} — GET /api/v1/retail/inventory-counts/{inventoryCount}. Lecture. Outil généré depuis api/openapi.yaml (issue #9746) : ne pas éditer à la main, régénérer avec `python3 dev-hub/tools/generate-mcp-openapi-tools.py`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "inventoryCount": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "inventoryCount"
+        ]
+      },
+      "outputSchema": {},
+      "permission": "api:read",
+      "sensitivity": "read",
+      "bc": "BC-23",
+      "version": 1,
+      "route": {
+        "method": "GET",
+        "path": "/api/v1/retail/inventory-counts/{inventoryCount}",
+        "pathParams": [
+          "inventoryCount"
+        ],
+        "queryParams": [],
+        "hasBody": false
+      }
+    },
+    {
       "name": "api_get_retail_locations",
       "description": "Lister les emplacements de stock (membres du tenant) — GET /api/v1/retail/locations. Lecture. Outil généré depuis api/openapi.yaml (issue #9746) : ne pas éditer à la main, régénérer avec `python3 dev-hub/tools/generate-mcp-openapi-tools.py`.",
       "inputSchema": {
@@ -6771,6 +6907,104 @@
       }
     },
     {
+      "name": "api_get_retail_purchase_orders",
+      "description": "GET /retail/purchase-orders — GET /api/v1/retail/purchase-orders. Lecture. Outil généré depuis api/openapi.yaml (issue #9746) : ne pas éditer à la main, régénérer avec `python3 dev-hub/tools/generate-mcp-openapi-tools.py`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "outputSchema": {},
+      "permission": "api:read",
+      "sensitivity": "read",
+      "bc": "BC-23",
+      "version": 1,
+      "route": {
+        "method": "GET",
+        "path": "/api/v1/retail/purchase-orders",
+        "pathParams": [],
+        "queryParams": [],
+        "hasBody": false
+      }
+    },
+    {
+      "name": "api_get_retail_purchase_orders_purchaseorder",
+      "description": "GET /retail/purchase-orders/{purchaseOrder} — GET /api/v1/retail/purchase-orders/{purchaseOrder}. Lecture. Outil généré depuis api/openapi.yaml (issue #9746) : ne pas éditer à la main, régénérer avec `python3 dev-hub/tools/generate-mcp-openapi-tools.py`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "purchaseOrder": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "purchaseOrder"
+        ]
+      },
+      "outputSchema": {},
+      "permission": "api:read",
+      "sensitivity": "read",
+      "bc": "BC-23",
+      "version": 1,
+      "route": {
+        "method": "GET",
+        "path": "/api/v1/retail/purchase-orders/{purchaseOrder}",
+        "pathParams": [
+          "purchaseOrder"
+        ],
+        "queryParams": [],
+        "hasBody": false
+      }
+    },
+    {
+      "name": "api_get_retail_receivings",
+      "description": "GET /retail/receivings — GET /api/v1/retail/receivings. Lecture. Outil généré depuis api/openapi.yaml (issue #9746) : ne pas éditer à la main, régénérer avec `python3 dev-hub/tools/generate-mcp-openapi-tools.py`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "outputSchema": {},
+      "permission": "api:read",
+      "sensitivity": "read",
+      "bc": "BC-23",
+      "version": 1,
+      "route": {
+        "method": "GET",
+        "path": "/api/v1/retail/receivings",
+        "pathParams": [],
+        "queryParams": [],
+        "hasBody": false
+      }
+    },
+    {
+      "name": "api_get_retail_receivings_receiving",
+      "description": "GET /retail/receivings/{receiving} — GET /api/v1/retail/receivings/{receiving}. Lecture. Outil généré depuis api/openapi.yaml (issue #9746) : ne pas éditer à la main, régénérer avec `python3 dev-hub/tools/generate-mcp-openapi-tools.py`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "receiving": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "receiving"
+        ]
+      },
+      "outputSchema": {},
+      "permission": "api:read",
+      "sensitivity": "read",
+      "bc": "BC-23",
+      "version": 1,
+      "route": {
+        "method": "GET",
+        "path": "/api/v1/retail/receivings/{receiving}",
+        "pathParams": [
+          "receiving"
+        ],
+        "queryParams": [],
+        "hasBody": false
+      }
+    },
+    {
       "name": "api_get_retail_reports_sales",
       "description": "Rapport de ventes POS (retail.reports) — GET /api/v1/retail/reports/sales. Lecture. Outil généré depuis api/openapi.yaml (issue #9746) : ne pas éditer à la main, régénérer avec `python3 dev-hub/tools/generate-mcp-openapi-tools.py`.",
       "inputSchema": {
@@ -7052,6 +7286,124 @@
           "product_id",
           "reason_code"
         ],
+        "hasBody": false
+      }
+    },
+    {
+      "name": "api_get_retail_stock_oversells",
+      "description": "GET /retail/stock/oversells — GET /api/v1/retail/stock/oversells. Lecture. Outil généré depuis api/openapi.yaml (issue #9746) : ne pas éditer à la main, régénérer avec `python3 dev-hub/tools/generate-mcp-openapi-tools.py`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "outputSchema": {},
+      "permission": "api:read",
+      "sensitivity": "read",
+      "bc": "BC-23",
+      "version": 1,
+      "route": {
+        "method": "GET",
+        "path": "/api/v1/retail/stock/oversells",
+        "pathParams": [],
+        "queryParams": [],
+        "hasBody": false
+      }
+    },
+    {
+      "name": "api_get_retail_suppliers",
+      "description": "GET /retail/suppliers — GET /api/v1/retail/suppliers. Lecture. Outil généré depuis api/openapi.yaml (issue #9746) : ne pas éditer à la main, régénérer avec `python3 dev-hub/tools/generate-mcp-openapi-tools.py`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "outputSchema": {},
+      "permission": "api:read",
+      "sensitivity": "read",
+      "bc": "BC-23",
+      "version": 1,
+      "route": {
+        "method": "GET",
+        "path": "/api/v1/retail/suppliers",
+        "pathParams": [],
+        "queryParams": [],
+        "hasBody": false
+      }
+    },
+    {
+      "name": "api_get_retail_suppliers_supplier",
+      "description": "GET /retail/suppliers/{supplier} — GET /api/v1/retail/suppliers/{supplier}. Lecture. Outil généré depuis api/openapi.yaml (issue #9746) : ne pas éditer à la main, régénérer avec `python3 dev-hub/tools/generate-mcp-openapi-tools.py`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "supplier": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "supplier"
+        ]
+      },
+      "outputSchema": {},
+      "permission": "api:read",
+      "sensitivity": "read",
+      "bc": "BC-23",
+      "version": 1,
+      "route": {
+        "method": "GET",
+        "path": "/api/v1/retail/suppliers/{supplier}",
+        "pathParams": [
+          "supplier"
+        ],
+        "queryParams": [],
+        "hasBody": false
+      }
+    },
+    {
+      "name": "api_get_retail_units",
+      "description": "GET /retail/units — GET /api/v1/retail/units. Lecture. Outil généré depuis api/openapi.yaml (issue #9746) : ne pas éditer à la main, régénérer avec `python3 dev-hub/tools/generate-mcp-openapi-tools.py`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "outputSchema": {},
+      "permission": "api:read",
+      "sensitivity": "read",
+      "bc": "BC-23",
+      "version": 1,
+      "route": {
+        "method": "GET",
+        "path": "/api/v1/retail/units",
+        "pathParams": [],
+        "queryParams": [],
+        "hasBody": false
+      }
+    },
+    {
+      "name": "api_get_retail_units_unit",
+      "description": "GET /retail/units/{unit} — GET /api/v1/retail/units/{unit}. Lecture. Outil généré depuis api/openapi.yaml (issue #9746) : ne pas éditer à la main, régénérer avec `python3 dev-hub/tools/generate-mcp-openapi-tools.py`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "unit": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "unit"
+        ]
+      },
+      "outputSchema": {},
+      "permission": "api:read",
+      "sensitivity": "read",
+      "bc": "BC-23",
+      "version": 1,
+      "route": {
+        "method": "GET",
+        "path": "/api/v1/retail/units/{unit}",
+        "pathParams": [
+          "unit"
+        ],
+        "queryParams": [],
         "hasBody": false
       }
     },
@@ -15879,6 +16231,86 @@
       }
     },
     {
+      "name": "api_post_retail_inventory_counts",
+      "description": "POST /retail/inventory-counts — POST /api/v1/retail/inventory-counts. Écriture (confirmation requise). Outil généré depuis api/openapi.yaml (issue #9746) : ne pas éditer à la main, régénérer avec `python3 dev-hub/tools/generate-mcp-openapi-tools.py`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "outputSchema": {},
+      "permission": "api:write",
+      "sensitivity": "write",
+      "bc": "BC-23",
+      "version": 1,
+      "route": {
+        "method": "POST",
+        "path": "/api/v1/retail/inventory-counts",
+        "pathParams": [],
+        "queryParams": [],
+        "hasBody": false
+      }
+    },
+    {
+      "name": "api_post_retail_inventory_counts_inventorycount_approve",
+      "description": "POST /retail/inventory-counts/{inventoryCount}/approve — POST /api/v1/retail/inventory-counts/{inventoryCount}/approve. Action métier — PROPOSITION uniquement, confirmation humaine requise. Outil généré depuis api/openapi.yaml (issue #9746) : ne pas éditer à la main, régénérer avec `python3 dev-hub/tools/generate-mcp-openapi-tools.py`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "inventoryCount": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "inventoryCount"
+        ]
+      },
+      "outputSchema": {},
+      "permission": "api:write",
+      "sensitivity": "write",
+      "bc": "BC-23",
+      "version": 1,
+      "route": {
+        "method": "POST",
+        "path": "/api/v1/retail/inventory-counts/{inventoryCount}/approve",
+        "pathParams": [
+          "inventoryCount"
+        ],
+        "queryParams": [],
+        "hasBody": false,
+        "action": true
+      }
+    },
+    {
+      "name": "api_post_retail_inventory_counts_inventorycount_submit",
+      "description": "POST /retail/inventory-counts/{inventoryCount}/submit — POST /api/v1/retail/inventory-counts/{inventoryCount}/submit. Action métier — PROPOSITION uniquement, confirmation humaine requise. Outil généré depuis api/openapi.yaml (issue #9746) : ne pas éditer à la main, régénérer avec `python3 dev-hub/tools/generate-mcp-openapi-tools.py`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "inventoryCount": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "inventoryCount"
+        ]
+      },
+      "outputSchema": {},
+      "permission": "api:write",
+      "sensitivity": "write",
+      "bc": "BC-23",
+      "version": 1,
+      "route": {
+        "method": "POST",
+        "path": "/api/v1/retail/inventory-counts/{inventoryCount}/submit",
+        "pathParams": [
+          "inventoryCount"
+        ],
+        "queryParams": [],
+        "hasBody": false,
+        "action": true
+      }
+    },
+    {
       "name": "api_post_retail_locations",
       "description": "Creer un emplacement de stock (gestion principal/rh) — POST /api/v1/retail/locations. Écriture (confirmation requise). Outil généré depuis api/openapi.yaml (issue #9746) : ne pas éditer à la main, régénérer avec `python3 dev-hub/tools/generate-mcp-openapi-tools.py`.",
       "inputSchema": {
@@ -16731,6 +17163,106 @@
       }
     },
     {
+      "name": "api_post_retail_purchase_orders",
+      "description": "POST /retail/purchase-orders — POST /api/v1/retail/purchase-orders. Écriture (confirmation requise). Outil généré depuis api/openapi.yaml (issue #9746) : ne pas éditer à la main, régénérer avec `python3 dev-hub/tools/generate-mcp-openapi-tools.py`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "outputSchema": {},
+      "permission": "api:write",
+      "sensitivity": "write",
+      "bc": "BC-23",
+      "version": 1,
+      "route": {
+        "method": "POST",
+        "path": "/api/v1/retail/purchase-orders",
+        "pathParams": [],
+        "queryParams": [],
+        "hasBody": false
+      }
+    },
+    {
+      "name": "api_post_retail_purchase_orders_purchaseorder_cancel",
+      "description": "POST /retail/purchase-orders/{purchaseOrder}/cancel — POST /api/v1/retail/purchase-orders/{purchaseOrder}/cancel. Action métier — PROPOSITION uniquement, confirmation humaine requise. Outil généré depuis api/openapi.yaml (issue #9746) : ne pas éditer à la main, régénérer avec `python3 dev-hub/tools/generate-mcp-openapi-tools.py`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "purchaseOrder": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "purchaseOrder"
+        ]
+      },
+      "outputSchema": {},
+      "permission": "api:write",
+      "sensitivity": "write",
+      "bc": "BC-23",
+      "version": 1,
+      "route": {
+        "method": "POST",
+        "path": "/api/v1/retail/purchase-orders/{purchaseOrder}/cancel",
+        "pathParams": [
+          "purchaseOrder"
+        ],
+        "queryParams": [],
+        "hasBody": false,
+        "action": true
+      }
+    },
+    {
+      "name": "api_post_retail_purchase_orders_purchaseorder_send",
+      "description": "POST /retail/purchase-orders/{purchaseOrder}/send — POST /api/v1/retail/purchase-orders/{purchaseOrder}/send. Action métier — PROPOSITION uniquement, confirmation humaine requise. Outil généré depuis api/openapi.yaml (issue #9746) : ne pas éditer à la main, régénérer avec `python3 dev-hub/tools/generate-mcp-openapi-tools.py`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "purchaseOrder": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "purchaseOrder"
+        ]
+      },
+      "outputSchema": {},
+      "permission": "api:write",
+      "sensitivity": "write",
+      "bc": "BC-23",
+      "version": 1,
+      "route": {
+        "method": "POST",
+        "path": "/api/v1/retail/purchase-orders/{purchaseOrder}/send",
+        "pathParams": [
+          "purchaseOrder"
+        ],
+        "queryParams": [],
+        "hasBody": false,
+        "action": true
+      }
+    },
+    {
+      "name": "api_post_retail_receivings",
+      "description": "POST /retail/receivings — POST /api/v1/retail/receivings. Écriture (confirmation requise). Outil généré depuis api/openapi.yaml (issue #9746) : ne pas éditer à la main, régénérer avec `python3 dev-hub/tools/generate-mcp-openapi-tools.py`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "outputSchema": {},
+      "permission": "api:write",
+      "sensitivity": "write",
+      "bc": "BC-23",
+      "version": 1,
+      "route": {
+        "method": "POST",
+        "path": "/api/v1/retail/receivings",
+        "pathParams": [],
+        "queryParams": [],
+        "hasBody": false
+      }
+    },
+    {
       "name": "api_post_retail_stock_movements",
       "description": "Enregistrer un mouvement de stock (gestion principal/rh) — POST /api/v1/retail/stock/movements. Écriture (confirmation requise). Outil généré depuis api/openapi.yaml (issue #9746) : ne pas éditer à la main, régénérer avec `python3 dev-hub/tools/generate-mcp-openapi-tools.py`.",
       "inputSchema": {
@@ -16852,6 +17384,46 @@
         "pathParams": [],
         "queryParams": [],
         "hasBody": true
+      }
+    },
+    {
+      "name": "api_post_retail_suppliers",
+      "description": "POST /retail/suppliers — POST /api/v1/retail/suppliers. Écriture (confirmation requise). Outil généré depuis api/openapi.yaml (issue #9746) : ne pas éditer à la main, régénérer avec `python3 dev-hub/tools/generate-mcp-openapi-tools.py`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "outputSchema": {},
+      "permission": "api:write",
+      "sensitivity": "write",
+      "bc": "BC-23",
+      "version": 1,
+      "route": {
+        "method": "POST",
+        "path": "/api/v1/retail/suppliers",
+        "pathParams": [],
+        "queryParams": [],
+        "hasBody": false
+      }
+    },
+    {
+      "name": "api_post_retail_units",
+      "description": "POST /retail/units — POST /api/v1/retail/units. Écriture (confirmation requise). Outil généré depuis api/openapi.yaml (issue #9746) : ne pas éditer à la main, régénérer avec `python3 dev-hub/tools/generate-mcp-openapi-tools.py`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "outputSchema": {},
+      "permission": "api:write",
+      "sensitivity": "write",
+      "bc": "BC-23",
+      "version": 1,
+      "route": {
+        "method": "POST",
+        "path": "/api/v1/retail/units",
+        "pathParams": [],
+        "queryParams": [],
+        "hasBody": false
       }
     },
     {
@@ -19799,6 +20371,35 @@
       }
     },
     {
+      "name": "api_put_restaurant_products_restaurantproduct_allergens",
+      "description": "PUT /restaurant/products/{restaurantProduct}/allergens — PUT /api/v1/restaurant/products/{restaurantProduct}/allergens. Écriture (confirmation requise). Outil généré depuis api/openapi.yaml (issue #9746) : ne pas éditer à la main, régénérer avec `python3 dev-hub/tools/generate-mcp-openapi-tools.py`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "restaurantProduct": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "restaurantProduct"
+        ]
+      },
+      "outputSchema": {},
+      "permission": "api:write",
+      "sensitivity": "write",
+      "bc": "BC-23",
+      "version": 1,
+      "route": {
+        "method": "PUT",
+        "path": "/api/v1/restaurant/products/{restaurantProduct}/allergens",
+        "pathParams": [
+          "restaurantProduct"
+        ],
+        "queryParams": [],
+        "hasBody": false
+      }
+    },
+    {
       "name": "api_put_retail_categories_by_category",
       "description": "Mettre a jour une categorie (gestion principal/rh) — PUT /api/v1/retail/categories/{category}. Écriture (confirmation requise). Outil généré depuis api/openapi.yaml (issue #9746) : ne pas éditer à la main, régénérer avec `python3 dev-hub/tools/generate-mcp-openapi-tools.py`.",
       "inputSchema": {
@@ -19850,6 +20451,40 @@
         ],
         "queryParams": [],
         "hasBody": true
+      }
+    },
+    {
+      "name": "api_put_retail_inventory_counts_inventorycount_items_item",
+      "description": "PUT /retail/inventory-counts/{inventoryCount}/items/{item} — PUT /api/v1/retail/inventory-counts/{inventoryCount}/items/{item}. Écriture (confirmation requise). Outil généré depuis api/openapi.yaml (issue #9746) : ne pas éditer à la main, régénérer avec `python3 dev-hub/tools/generate-mcp-openapi-tools.py`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "inventoryCount": {
+            "type": "string"
+          },
+          "item": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "inventoryCount",
+          "item"
+        ]
+      },
+      "outputSchema": {},
+      "permission": "api:write",
+      "sensitivity": "write",
+      "bc": "BC-23",
+      "version": 1,
+      "route": {
+        "method": "PUT",
+        "path": "/api/v1/retail/inventory-counts/{inventoryCount}/items/{item}",
+        "pathParams": [
+          "inventoryCount",
+          "item"
+        ],
+        "queryParams": [],
+        "hasBody": false
       }
     },
     {
@@ -20060,6 +20695,93 @@
         ],
         "queryParams": [],
         "hasBody": true
+      }
+    },
+    {
+      "name": "api_put_retail_purchase_orders_purchaseorder",
+      "description": "PUT /retail/purchase-orders/{purchaseOrder} — PUT /api/v1/retail/purchase-orders/{purchaseOrder}. Écriture (confirmation requise). Outil généré depuis api/openapi.yaml (issue #9746) : ne pas éditer à la main, régénérer avec `python3 dev-hub/tools/generate-mcp-openapi-tools.py`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "purchaseOrder": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "purchaseOrder"
+        ]
+      },
+      "outputSchema": {},
+      "permission": "api:write",
+      "sensitivity": "write",
+      "bc": "BC-23",
+      "version": 1,
+      "route": {
+        "method": "PUT",
+        "path": "/api/v1/retail/purchase-orders/{purchaseOrder}",
+        "pathParams": [
+          "purchaseOrder"
+        ],
+        "queryParams": [],
+        "hasBody": false
+      }
+    },
+    {
+      "name": "api_put_retail_suppliers_supplier",
+      "description": "PUT /retail/suppliers/{supplier} — PUT /api/v1/retail/suppliers/{supplier}. Écriture (confirmation requise). Outil généré depuis api/openapi.yaml (issue #9746) : ne pas éditer à la main, régénérer avec `python3 dev-hub/tools/generate-mcp-openapi-tools.py`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "supplier": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "supplier"
+        ]
+      },
+      "outputSchema": {},
+      "permission": "api:write",
+      "sensitivity": "write",
+      "bc": "BC-23",
+      "version": 1,
+      "route": {
+        "method": "PUT",
+        "path": "/api/v1/retail/suppliers/{supplier}",
+        "pathParams": [
+          "supplier"
+        ],
+        "queryParams": [],
+        "hasBody": false
+      }
+    },
+    {
+      "name": "api_put_retail_units_unit",
+      "description": "PUT /retail/units/{unit} — PUT /api/v1/retail/units/{unit}. Écriture (confirmation requise). Outil généré depuis api/openapi.yaml (issue #9746) : ne pas éditer à la main, régénérer avec `python3 dev-hub/tools/generate-mcp-openapi-tools.py`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "unit": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "unit"
+        ]
+      },
+      "outputSchema": {},
+      "permission": "api:write",
+      "sensitivity": "write",
+      "bc": "BC-23",
+      "version": 1,
+      "route": {
+        "method": "PUT",
+        "path": "/api/v1/retail/units/{unit}",
+        "pathParams": [
+          "unit"
+        ],
+        "queryParams": [],
+        "hasBody": false
       }
     },
     {
