@@ -417,6 +417,9 @@ class HealthProbeService
         $key = 'health:probe:mail';
 
         try {
+            // Verdict d'infrastructure GLOBAL : la sonde mail ne lit aucune
+            // donnee tenant, et le resultat est identique pour tous les tenants.
+            // tenant-cache:shared (#8058)
             /** @var array{ok: bool, status: string, mailer?: string, port?: int, latency_ms?: int, error?: string} $result */
             $result = Cache::remember($key, $ttlSeconds, fn (): array => $this->checkMail());
 
