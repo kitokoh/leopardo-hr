@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * FARM-UI-06 — page intrants et stocks.
+ * Farm OS — page intrants et stocks.
  *
  * Adossée aux routes livrées `GET /farm/inputs`, `GET /farm/inputs/alerts`.
  *

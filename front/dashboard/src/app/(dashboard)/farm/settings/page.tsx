@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * FARM-UI-10 — page réglages de l'exploitation.
+ * Farm OS — page réglages de l'exploitation.
  *
  * Adossée à la route livrée `GET /farm/settings`.
  *

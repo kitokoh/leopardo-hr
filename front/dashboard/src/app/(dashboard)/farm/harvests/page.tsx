@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * FARM-UI-08 — page récoltes et stockage.
+ * Farm OS — page récoltes et stockage.
  *
  * Adossée aux routes livrées `GET /farm/harvests/lots`,
  * `GET /farm/harvests/locations` et `GET /farm/harvests/summary`.

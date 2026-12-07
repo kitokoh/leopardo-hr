@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * FARM-UI-07 — page matériel agricole.
+ * Farm OS — page matériel agricole.
  *
  * Adossée aux routes livrées `GET /farm/equipment` et
  * `GET /farm/equipment/maintenance-due`.

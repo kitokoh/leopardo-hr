@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * FARM-UI-09 — page résultat économique.
+ * Farm OS — page résultat économique.
  *
  * Adossée aux routes livrées `GET /farm/finance/campaigns`,
  * `GET /farm/finance/expenses`, `GET /farm/finance/sale-links` et

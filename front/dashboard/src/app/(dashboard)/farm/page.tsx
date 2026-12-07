@@ -282,8 +282,8 @@ export default function FarmHubPage() {
                 <Link href="/farm/team#catalogue" className="flex items-center gap-2 rounded-xl border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-700 hover:border-emerald-300 hover:bg-emerald-50/40">
                   <Wallet className="h-4 w-4 text-emerald-600" /> {c.shortcutSoftware}
                 </Link>
-                <Link href="/farm/parcels" className="flex items-center gap-2 rounded-xl border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-700 hover:border-emerald-300 hover:bg-emerald-50/40">
-                  <MapPin className="h-4 w-4 text-emerald-600" /> {c.parcelsPageTitle}
+                <Link href="/farm/crop-cycles" className="flex items-center gap-2 rounded-xl border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-700 hover:border-emerald-300 hover:bg-emerald-50/40">
+                  <MapPin className="h-4 w-4 text-emerald-600" /> {c.cyclesTitle}
                 </Link>
                 <Link href="/farm/inputs" className="flex items-center gap-2 rounded-xl border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-700 hover:border-emerald-300 hover:bg-emerald-50/40">
                   <PackageSearch className="h-4 w-4 text-emerald-600" /> {c.inputsPageTitle}

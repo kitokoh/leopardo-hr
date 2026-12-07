@@ -1,5 +1,5 @@
 /**
- * FARM-UI-05..08 — accès données des surfaces web Farm OS encore absentes
+ * Accès données des surfaces web Farm OS encore absentes
  * (parcelles & cycles, intrants & stocks, matériel, récoltes & stockage,
  * finance, réglages).
  *
@@ -46,15 +46,26 @@ export type FarmParcelDetail = {
   created_at: string | null;
 };
 
+/**
+ * Forme exacte de `CropCycleController::payload` : noms de champs releves
+ * dans le controleur, pas devines. `is_closed` est calcule cote serveur a
+ * partir de `CropCycle::CLOSED_STATUSES` (harvested / failed / cancelled) :
+ * le web ne rejoue pas cette regle.
+ */
 export type FarmCropCycle = {
   id: number;
   parcel_id: number | null;
-  crop_name: string | null;
-  variety: string | null;
+  crop_code: string | null;
+  crop_variety: string | null;
+  season_label: string | null;
   status: string | null;
-  planted_on: string | null;
-  expected_harvest_on: string | null;
-  closed_on: string | null;
+  is_closed: boolean;
+  planned_sowing_on: string | null;
+  actual_sowing_on: string | null;
+  planned_harvest_on: string | null;
+  actual_harvest_on: string | null;
+  expected_yield: { value: string | number; unit: string } | null;
+  actual_yield: { value: string | number; unit: string } | null;
 };
 
 export async function fetchFarmParcelList(): Promise<FarmParcelDetail[]> {

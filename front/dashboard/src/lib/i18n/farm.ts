@@ -248,6 +248,10 @@ const FARM_FR = {
   colExpectedHarvest: 'Récolte prévue',
   colCycleStatus: 'Statut',
   emptyCycles: 'Aucun cycle cultural enregistré.',
+  cyclesErrorLoad: 'Impossible de charger les cycles culturaux.',
+  cyclesStatOpen: 'Cycles ouverts',
+  cyclesStatClosed: 'Cycles clos',
+  colYield: 'Rendement',
 
   inputsPageTitle: 'Intrants et stocks',
   inputsPageSubtitle: 'Catalogue, quantités disponibles et seuils d’alerte',
@@ -637,6 +641,10 @@ const FARM_EN: FarmCopy = {
   colExpectedHarvest: 'Expected harvest',
   colCycleStatus: 'Status',
   emptyCycles: 'No crop cycle recorded.',
+  cyclesErrorLoad: 'Could not load crop cycles.',
+  cyclesStatOpen: 'Open cycles',
+  cyclesStatClosed: 'Closed cycles',
+  colYield: 'Yield',
 
   inputsPageTitle: 'Inputs and stock',
   inputsPageSubtitle: 'Catalogue, available quantities and alert thresholds',
@@ -1021,6 +1029,10 @@ const FARM_AR: FarmCopy = {
   colExpectedHarvest: 'الحصاد المتوقع',
   colCycleStatus: 'الحالة',
   emptyCycles: 'لا توجد دورة زراعية مسجّلة.',
+  cyclesErrorLoad: 'تعذّر تحميل الدورات الزراعية.',
+  cyclesStatOpen: 'دورات مفتوحة',
+  cyclesStatClosed: 'دورات مغلقة',
+  colYield: 'المردود',
 
   inputsPageTitle: 'المدخلات والمخزون',
   inputsPageSubtitle: 'الكتالوج والكميات المتاحة وحدود التنبيه',
@@ -1407,6 +1419,10 @@ const FARM_TR: FarmCopy = {
   colExpectedHarvest: 'Beklenen hasat',
   colCycleStatus: 'Durum',
   emptyCycles: 'Kayıtlı ürün döngüsü yok.',
+  cyclesErrorLoad: 'Ürün döngüleri yüklenemedi.',
+  cyclesStatOpen: 'Açık döngüler',
+  cyclesStatClosed: 'Kapalı döngüler',
+  colYield: 'Verim',
 
   inputsPageTitle: 'Girdiler ve stok',
   inputsPageSubtitle: 'Katalog, mevcut miktarlar ve uyarı eşikleri',
