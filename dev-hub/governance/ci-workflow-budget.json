@@ -1,11 +1,11 @@
 {
   "_meta": {
     "title": "Budget de workflows CI (#9979)",
-    "description": "Gelé sur la mesure du 2026-11-27 : 89 workflows, dont 62 mono-job et 35 mono-job déclenchés sur pull_request. Le budget ne peut que descendre ; le relever exige une PR qui explique pourquoi. Modèle de regroupement : guards-fast.yml (41 runs → 12 pour dix gardes, -71 %).",
+    "description": "Gele sur la mesure du 2026-11-27 : 89 workflows, dont 62 mono-job et 35 mono-job declenches sur pull_request. Le budget ne peut que descendre ; le relever exige une PR qui explique pourquoi. Modele de regroupement : guards-fast.yml (41 runs -> 12 pour dix gardes, -71 %). Releve a 90 le 2026-12-07 : ADR-0039 etape 1 (#10311) a extrait l'espace entreprise authentifie de front/web vers front/dashboard, avec son propre package.json, son propre lockfile et sa propre origine (app.leopardo-rh.com). dashboard-ci.yml ne peut pas etre replie dans web-ci.yml : les deux apps ont des repertoires de travail, des caches npm et des builds Next distincts, et un job partage devrait dupliquer chaque etape derriere un `if` sur les chemins changes. Sans ce workflow, une regression TypeScript du dashboard ne serait plus detectee avant le deploiement Vercel. Le budget reste un plafond : la cible 60 par regroupement par surface est inchangee.",
     "guard": "dev-hub/tools/check-ci-workflow-budget.py",
-    "measured_on": "2026-11-27",
+    "measured_on": "2026-12-07",
     "measured": {
-      "workflows": 89,
+      "workflows": 90,
       "mono_job": 62,
       "on_pull_request": 50,
       "mono_job_on_pull_request": 35
@@ -13,5 +13,5 @@
     "target_workflows": 60,
     "target_note": "Regrouper les 35 mono-job/PR par surface (mobile, web, edge, gouvernance, verticales) : 89 → ~60 sans perdre de couverture."
   },
-  "max_workflows": 89
+  "max_workflows": 90
 }
