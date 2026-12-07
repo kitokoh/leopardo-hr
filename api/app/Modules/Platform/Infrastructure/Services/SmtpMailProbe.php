@@ -66,6 +66,9 @@ class SmtpMailProbe
 
         $cacheKey = self::MAIL_PROBE_CACHE_KEY.':'.sha1($host.':'.$port);
 
+        // Sonde d'INFRASTRUCTURE : la cle ne contient que hote:port SMTP, aucune
+        // donnee tenant, et le verdict est identique pour tous les tenants.
+        // tenant-cache:shared (#8058)
         /** @var array{ok: bool, status: string, mailer: string, port?: int, latency_ms?: int, error?: string}|null $cached */
         $cached = Cache::get($cacheKey);
 
@@ -73,6 +76,7 @@ class SmtpMailProbe
             return $cached;
         }
 
+        // tenant-cache:shared — verrou global de la sonde, pas de donnee tenant (#8058).
         // Verrou court : sous concurrence, un seul worker sonde, les autres
         // recoivent un verdict `probing` NON bloquant plutot que d'attendre :
         // la readiness ne doit jamais etre ralentie par la sonde mail.
@@ -90,6 +94,7 @@ class SmtpMailProbe
         try {
             // Re-verifier apres acquisition : un autre worker a pu remplir le
             // cache entre notre `get()` et le verrou.
+            // tenant-cache:shared — relecture de la meme cle d'infrastructure (#8058).
             /** @var array{ok: bool, status: string, mailer: string, port?: int, latency_ms?: int, error?: string}|null $cached */
             $cached = Cache::get($cacheKey);
 
@@ -99,6 +104,7 @@ class SmtpMailProbe
 
             $result = $this->probe($mailer, $host, $port);
 
+            // tenant-cache:shared — verdict reseau global, sans donnee tenant (#8058).
             Cache::put($cacheKey, $result, self::NETWORK_PROBE_CACHE_SECONDS);
 
             return $result;
