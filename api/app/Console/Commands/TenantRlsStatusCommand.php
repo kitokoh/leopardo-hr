@@ -108,7 +108,7 @@ final class TenantRlsStatusCommand extends Command
         'production_material_orders' => 'etape 7 (#10051)',
         'production_material_order_lines' => 'etape 7 (#10051)',
 
-        // #10284 — lot 8 : plateforme Evenements (BC-42). 9 tables ou une
+        // #10284 — lot 8 : plateforme Evenements (BC-44). 9 tables ou une
         // fuite inter-tenant exposerait la billetterie, les invites, les
         // prestataires et le budget d'un autre organisateur. Toutes portent
         // `company_id` (sans FK, conventions tenant §2.6) et une politique
