@@ -148,6 +148,17 @@ final class ModuleControllerContractTest extends TestCase
             $reflection = new ReflectionClass($controller);
 
             foreach ($reflection->getMethods(ReflectionMethod::IS_PUBLIC) as $method) {
+                // Les traits du noyau Laravel (`AuthorizesRequests`,
+                // `ValidatesRequests`) ajoutent des dizaines de methodes
+                // publiques (`authorize`, `validate`, `validateWithBag`, ...)
+                // heritees de `App\Http\Controllers\Controller`. Elles ne sont
+                // PAS des actions du controleur : exiger une route pour chacune
+                // rendrait le test structurellement impossible a satisfaire.
+                // Seules les methodes DECLAREES dans la classe sont des actions.
+                if ($method->getDeclaringClass()->getName() !== $controller) {
+                    continue;
+                }
+
                 if ($method->isConstructor() || $method->isStatic()) {
                     continue;
                 }
