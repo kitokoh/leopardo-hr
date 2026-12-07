@@ -1,7 +1,7 @@
 {
-  "_comment": "Garde #7960 — baseline des usages bruts de withoutGlobalScope(s) dans api/app. Régénérer via: bash dev-hub/tools/check-without-global-scope.sh --update-baseline. Le total ne doit jamais croître : le nouveau code passe par forCompany()/crossTenantForPlatformAdmin()/crossTenantForSystemTask().",
+  "_comment": "Garde #7960 â€” baseline des usages bruts de withoutGlobalScope(s) dans api/app. RÃ©gÃ©nÃ©rer via: bash dev-hub/tools/check-without-global-scope.sh --update-baseline. Le total ne doit jamais croÃ®tre : le nouveau code passe par forCompany()/crossTenantForPlatformAdmin()/crossTenantForSystemTask().",
   "issue": 7960,
-  "total": 252,
+  "total": 246,
   "files": {
     "app/AI/Jobs/ExportAiConversationJob.php": 2,
     "app/Console/Commands/AutoCloseAttendanceCommand.php": 1,
@@ -96,7 +96,6 @@
     "app/Modules/Pharmacy/Infrastructure/Services/PharmacyDashboardService.php": 8,
     "app/Modules/Pharmacy/Infrastructure/Services/PharmacyPurchaseOrderService.php": 3,
     "app/Modules/Pharmacy/Infrastructure/Services/PharmacySaleService.php": 4,
-    "app/Modules/Pharmacy/Infrastructure/Services/PharmacyStockMovementProvider.php": 2,
     "app/Modules/Pharmacy/Infrastructure/Services/PharmacyStockService.php": 5,
     "app/Modules/Pharmacy/Interfaces/Api/V1/Controllers/PharmacyControlledRegisterController.php": 2,
     "app/Modules/Platform/Infrastructure/Services/PlatformCompanyHealthService.php": 6,
@@ -108,9 +107,6 @@
     "app/Modules/Retail/Interfaces/Api/V1/Controllers/RetailMarketFavoriteController.php": 1,
     "app/Modules/Retail/Interfaces/Api/V1/Controllers/RetailMarketOrderPublicController.php": 2,
     "app/Modules/Retail/Interfaces/Api/V1/Controllers/RetailMarketPublicController.php": 2,
-    "app/Modules/Salon/Interfaces/Api/V1/Controllers/SalonClientController.php": 2,
-    "app/Modules/Salon/Interfaces/Api/V1/Controllers/SalonOnboardingController.php": 1,
-    "app/Modules/Salon/Interfaces/Api/V1/Controllers/SalonPublicController.php": 1,
     "app/Modules/TravelAgency/Console/Commands/TravelExpirePendingBookingsCommand.php": 1,
     "app/Modules/TravelAgency/Infrastructure/Jobs/DeliverTravelWebhookJob.php": 1,
     "app/Modules/TravelAgency/Infrastructure/Jobs/ExportTravelReportJob.php": 1,
