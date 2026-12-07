@@ -12,7 +12,7 @@ import { ModulePageShell } from '@/components/module-page-shell';
 import { apiFetch } from '@/lib/api-client';
 import { getPreferredLocale } from '@/lib/i18n';
 import { t } from '@/lib/i18n/locale-catalog';
-import { PaginationControls } from '../_components/fuel-ui';
+import { Pagination, PaginationControls } from '../_components/fuel-ui';
 import {
   EMPTY_PAGINATION,
   readCollectionPage,

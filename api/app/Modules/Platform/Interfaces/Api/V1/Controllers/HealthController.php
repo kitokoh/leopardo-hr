@@ -188,18 +188,16 @@ class HealthController extends Controller
     }
 
     /**
-     * GET /api/v1/health/diagnostics — sonde FRAÎCHE de toutes les dépendances.
+     * GET /api/v1/health/diagnostics — sonde FRAICHE de toutes les dependances.
      *
      * #10398 — `/health/ready` lit un verdict mail mis en cache 60 s pour rester
-     * locale et bon marché. Cette surface exécute la sonde réelle (SMTP/API) à
-     * la demande : c'est là qu'un opérateur vérifie un mailer, pas sur le
+     * locale et bon marche. Cette surface execute la sonde reelle (SMTP/API) a
+     * la demande : c'est la qu'un operateur verifie un mailer, pas sur le
      * chemin chaud de l'orchestrateur.
      *
-     * #10425 — la méthode avait été perdue lors d'un merge ultérieur alors que
-     * la route `routes/api.php` continuait de la référencer : `/health/diagnostics`
-     * répondait donc 500 sur une méthode inexistante. Restaurée à l'identique
-     * (garde `super_admin_api`, sonde mail fraîche, 200 + `degraded` si le
-     * mailer est en panne).
+     * La methode avait ete perdue lors d'un merge ulterieur alors que la route
+     * `routes/api.php` continuait de la referencer : `/health/diagnostics`
+     * repondait donc 500 sur une methode inexistante.
      */
     public function diagnostics(Request $request): JsonResponse
     {
