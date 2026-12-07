@@ -89,7 +89,6 @@ jobs:
   changes:
     name: Detect mobile changes
     runs-on: ubuntu-latest
-    timeout-minutes: 15
     outputs:
       mobile: ${{ steps.filter.outputs.mobile }}
     steps:
@@ -380,18 +379,8 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: |
           set -euo pipefail
-          if [[ -n "${BASE_SHA}" && "${BASE_SHA}" != "0000000000000000000000000000000000000000" ]]; then
-            if ! git cat-file -e "${BASE_SHA}^{commit}" 2>/dev/null; then
-              git fetch --no-tags --depth=1 origin "${BASE_SHA}"
-            fi
-          elif ! git rev-parse --verify --quiet HEAD^ >/dev/null; then
-            # `workflow_dispatch` (et tout evenement sans `before`) n'a pas de
-            # base : le repli documente plus bas est `HEAD^`, or le checkout
-            # par defaut est en `fetch-depth: 1` — `HEAD^` n'existe donc pas et
-            # `git diff HEAD^ HEAD` echouait en `fatal: bad revision 'HEAD^'`
-            # (exit 128), rendant TOUS les jobs `Analyze` rouges sur un simple
-            # dispatch. On approfondit d'un commit pour materialiser le parent.
-            git fetch --no-tags --deepen=1 origin HEAD
+          if [[ -n "${BASE_SHA}" && "${BASE_SHA}" != "0000000000000000000000000000000000000000" ]] && ! git cat-file -e "${BASE_SHA}^{commit}" 2>/dev/null; then
+            git fetch --no-tags --depth=1 origin "${BASE_SHA}"
           fi
 
       - name: Identify changed Dart files
@@ -407,9 +396,9 @@ jobs:
             git diff -z --diff-filter=ACMR --name-only HEAD^ HEAD -- '*.dart' > /tmp/changed-dart-files
           else
             # #10324 : ni base explicite ni parent (commit racine, ou checkout
-            # superficiel malgre `fetch-depth: 0`). On ne casse pas le job :
-            # on analyse tout, ce qui est le comportement sur.
-            echo "::warning::Aucune base de diff (BASE_SHA vide, pas de HEAD^) - analyse complete."
+            # superficiel malgré `fetch-depth: 0`). On ne casse pas le job :
+            # on analyse tout, ce qui est le comportement sûr.
+            echo "::warning::Aucune base de diff (BASE_SHA vide, pas de HEAD^) — analyse complète."
             git ls-files -z -- '*.dart' > /tmp/changed-dart-files
           fi
           project_prefix="${{ matrix.project.path }}/"
