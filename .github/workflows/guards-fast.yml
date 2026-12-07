@@ -231,6 +231,7 @@ jobs:
       codeowners: ${{ steps.filter.outputs.codeowners }}
       env_parity: ${{ steps.filter.outputs.env_parity }}
       typography: ${{ steps.filter.outputs.typography }}
+      marketing_selftest: ${{ steps.filter.outputs.marketing_selftest }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -375,6 +376,9 @@ jobs:
               - "front/web/src/lib/fonts.ts"
               - "front/web/src/modules/public-surfaces/**"
               - "dev-hub/tools/check-surface-typography.sh"
+              - ".github/workflows/guards-fast.yml"
+            marketing_selftest:
+              - "docs/marketing/**"
               - ".github/workflows/guards-fast.yml"
 
   # ---------------------------------------------------------------------------
@@ -1094,3 +1098,40 @@ jobs:
         shell: bash
         run: |
           echo "::notice::Règles et options : docs/architecture/adr/0038-doctrine-typographique.md. Échelle fermée : 12, 14, 16, 20, 28. Un fichier qui retire des littéraux doit resserrer dev-hub/governance/typography-baseline.json (--update)."
+
+  # ---------------------------------------------------------------------------
+  # Marketing scripts self-test (ADR-GTM-002) — absorbe depuis
+  # `marketing-self-test.yml` (2026-12-07).
+  #
+  # `build_marketing.py` porte `validate_scripts()` : un script `entreprise` ne
+  # peut pas appeler a l'essai 14 jours, et son `cta_kind` doit etre `pilote`,
+  # `aucun` ou `ressource`. La regle etait affirmee dans le README de
+  # DISTRIBUTION/ mais rien ne l'executait : une PR pouvait reintroduire un CTA
+  # d'essai sur un film DAF sans qu'aucun job ne rougisse.
+  #
+  # Ce job etait un workflow mono-job a filtre `paths: docs/marketing/**`. Il
+  # rejoint `guards-fast.yml` (modele de regroupement du budget CI, #9979) : le
+  # filtre `marketing_selftest` reproduit exactement le declencheur d'origine,
+  # et le budget de workflows redescend de 90 a 89.
+  # ---------------------------------------------------------------------------
+  marketing-selftest:
+    name: Marketing scripts segment rules (ADR-GTM-002)
+    needs: changes
+    if: github.event_name == 'workflow_dispatch' || needs.changes.outputs.marketing_selftest == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          lfs: false
+          fetch-depth: 1
+      - name: Setup Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: "3.11"
+      - name: Run segment-rule self-test
+        shell: bash
+        run: python3 docs/marketing/build_marketing.py --self-test
+      - name: Validate scripts-video.json against the rules
+        shell: bash
+        run: python3 docs/marketing/build_marketing.py --out /tmp/marketing-build

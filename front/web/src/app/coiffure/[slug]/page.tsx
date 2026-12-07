@@ -15,8 +15,8 @@ import { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import { fetchSalonPublic, formatPrice, minutesToLabel, WEEKDAYS, type SalonHour, type SalonPublic, type SalonService, type SalonStaff } from '@/lib/salon-api';
-import { SalonPublicShell } from '@/modules/salon/components/SalonPublicShell';
-import { EmptyState, ErrorNote, SalonButton, SalonCard, Spinner } from '@/modules/salon/components/ui';
+import { SalonPublicShell } from '@/modules/public-surfaces/salon/components/SalonPublicShell';
+import { EmptyState, ErrorNote, SalonButton, SalonCard, Spinner } from '@/modules/public-surfaces/salon/components/ui';
 
 type Payload = { salon: SalonPublic; services: SalonService[]; staff: SalonStaff[]; hours: SalonHour[] };
 
