@@ -136,6 +136,9 @@ const DASHBOARD_PREFIXES = [  '/dashboard',
   // le reste de la zone dashboard (la garde réelle reste l'API : policy +
   // scope BelongsToCompany, 403 pour un client).
   '/salon',
+  // EVENTS (#10284) — espace organisateur (création, billetterie, invités,
+  // budget, check-in) : zone dashboard, jamais servie sans session.
+  '/evenements',
 ];
 
 export function proxy(request: NextRequest) {
@@ -376,6 +379,7 @@ export const config = {
     '/library-admin/:path*', // BC-40 LIBRARY (#9224) back-office bibliothèque — gate session
     '/audit-logs/:path*', // #9333 piste d'audit du tenant — gate session
     '/salon/:path*', // SALON-001 (#10244) espace salon — gate session
+    '/evenements/:path*', // EVENTS (#10284) espace organisateur — gate session
     // Vitrine BUSINESS — ?lang= → en-tête x-vitrine-lang (issue #4004).
     // Depuis #9358 la vitrine commerciale vit sous `/business` : une seule
     // entrée de matcher couvre ses 36 pages (l'ancienne liste énumérait

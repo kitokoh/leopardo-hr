@@ -105,7 +105,7 @@
 | Modules DDD actifs | **44** |
 | Fichiers de test sur disque | 1578 |
 | Modules sans dossier de tests dedie | 5 (`Absence`, `FarmOs`, `HospitalityManager`, `RestaurantManager`, `TravelAgency`) |
-| Modules sans couche `Application` | 5 (`Absence`, `Connectors`, `Events`, `Geo`, `Restaurant`) |
+| Modules sans couche `Application` | 4 (`Absence`, `Connectors`, `Geo`, `Restaurant`) |
 
 > L'historique par phase (Phase 1→4, chantier clos 2026-07) est conserve ci-dessous a titre d'archive. Il ne decrit **pas** l'etat courant : le lire comme tel etait la source des trois comptages contradictoires releves par l'audit du 2026-11-22.
 

@@ -185,6 +185,10 @@ return Application::configure(basePath: dirname(__DIR__))
             // `retail.pos`, `retail.online`) : permet d'activer le stock sans
             // la caisse ni la boutique en ligne.
             'module.retail.cap' => \App\Http\Middleware\Retail\EnsureRetailCapabilityMiddleware::class,
+            // SALON-001 (#10238, #10400) — gate de la verticale Salon : tenant
+            // sans le flag `salon` → 403 (fail-closed). Le groupe d'équipe de
+            // routes/modules/salon.php n'avait AUCUN gate de module.
+            'module.salon' => \App\Http\Middleware\Salon\EnsureSalonModuleMiddleware::class,
             // BC-29 COMMUNICATION — gate feature flag communication (R0 #7685).
             'module.communication' => EnsureCommunicationModuleMiddleware::class,
             'module.fundraising' => \App\Modules\Fundraising\Interfaces\Http\Middleware\EnsureFundraisingModuleMiddleware::class,

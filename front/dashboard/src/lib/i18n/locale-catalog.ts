@@ -38,6 +38,20 @@ export function getCatalog(locale: AppLocale): LocaleCatalog {
  */
 export function t(locale: AppLocale, key: string, fallback = ''): string {
   const catalog = getCatalog(locale);
+
+  // Certains catalogues (dont la verticale travel) stockent la clé complète
+  // comme clé plate : { travel: { "travel.team.empty": "…" } }. On la résout
+  // avant la traversée pointée, sinon ces libellés retombent sur le repli.
+  // Même correctif que `front/web/src/lib/i18n/locale-catalog.ts` (#10311).
+  const flat = (catalog as Record<string, unknown>)[key];
+  if (typeof flat === 'string') return flat;
+  for (const value of Object.values(catalog)) {
+    if (value && typeof value === 'object') {
+      const nested = (value as Record<string, unknown>)[key];
+      if (typeof nested === 'string') return nested;
+    }
+  }
+
   const segments = key.split('.');
   let node: unknown = catalog;
 

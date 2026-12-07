@@ -18,6 +18,12 @@ describe('session token format vs proxy guard (#6679, ex-middleware #7305)', () 
     // Test comportemental (pattern proxy-session-token.test.ts #6726) :
     // on exécute le middleware avec le cookie au format réel posé par
     // login/route.ts, au lieu d'introspecter le source (fragile).
+    //
+    // ADR-0039 §3 étape 1 (#10311) — le gate de session local a été remplacé
+    // par une redirection inconditionnelle vers `front/dashboard` : le format
+    // du cookie n'est plus évalué ici. Ce qui reste vérifiable, c'est que le
+    // proxy ne REJETTE plus un token Sanctum (plus de 307 vers /auth/login) et
+    // qu'il transmet la requête à l'application cible.
     const { NextRequest } = await import('next/server');
     const { proxy } = await import('@/proxy');
 
@@ -25,7 +31,8 @@ describe('session token format vs proxy guard (#6679, ex-middleware #7305)', () 
       const req = new NextRequest('https://app.example.com/dashboard');
       req.cookies.set('leopardo_token', token);
       const res = proxy(req);
-      expect(res.status).toBe(200);
+      expect(res.status).toBe(307);
+      expect(res.headers.get('location')).toBe('https://app.leopardo-rh.com/dashboard');
     }
   });
 

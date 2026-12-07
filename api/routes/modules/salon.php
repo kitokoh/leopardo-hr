@@ -48,7 +48,7 @@ Route::middleware(['throttle:api', 'auth:user_api', 'account.active'])
     });
 
 // ── Espace SALON (guard sanctum + tenant) ──────────────────────────────────
-ModuleRoutes::tenantModule('salon', function (): void {
+ModuleRoutes::tenantModuleWith('salon', ['module.salon'], function (): void {
     // Tableau de bord & agenda
     Route::get('/dashboard', [SalonDashboardController::class, 'index']);
     Route::get('/agenda', [SalonDashboardController::class, 'agenda']);

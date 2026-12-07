@@ -118,7 +118,24 @@ def public_app_dirs() -> list[str]:
 PUBLIC_APP_DIRS = [
     "restaurants", "retail", "hospitality", "trade", "travel",
     "pharmacy", "vtc", "careers", "decouvrir", "guardian-portal",
+    "salon",
 ]
+
+# Modules metier qui sont en fait des SOCLES DE SURFACE PUBLIQUE.
+#
+# `modules/salon` (constat 2026-12-06) porte les coquilles de la vitrine Salon
+# et de l'espace client par slug (`SalonPublicShell`, `ClientShell`,
+# `SalonAccessGate`, `ui`) : `src/app/salon/*` les importe de plein droit. Il
+# n'est pas pour autant public au sens de la garde : le sous-dossier
+# `components/` est du socle de surface, mais un import de `@/modules/salon`
+# qui atteindrait `(dashboard)` resterait detecte (regle 1, chemin relatif).
+#
+# Un module ne figure ici que s'il ne depend QUE de `@/lib` horizontaux et de
+# `next/*` — jamais d'un autre module metier.
+PUBLIC_SURFACE_MODULES = {
+    "public-surfaces", "public-surface", "vitrine", "toolbox", "library", "ui",
+    "salon",
+}
 
 # Modules metier prives : un import depuis une surface publique est une fuite.
 #

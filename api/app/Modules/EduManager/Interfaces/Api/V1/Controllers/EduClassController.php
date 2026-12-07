@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\EduManager\Interfaces\Api\V1\Controllers;
 
+use App\Shared\Support\Pagination;
 use App\Core\Auth\Domain\Models\Employee;
 use App\Http\Controllers\Controller;
 use App\Modules\EduManager\Domain\Access\EduAccess;
@@ -55,7 +56,7 @@ class EduClassController extends Controller
             $query->where('status', $request->input('status'));
         }
 
-        $classes = $query->orderBy('name')->paginate((int) ($request->input('per_page') ?? 15));
+        $classes = $query->orderBy('name')->paginate(Pagination::perPage($request, 15));
 
         return response()->json([
             'data' => collect($classes->items())->map(fn (EduClass $class): array => $this->payload($class)),
