@@ -207,10 +207,12 @@ async function main() {
   assert.strictEqual(r.status, 400);
   ok('un responsable ne peut pas se retirer son propre rôle (verrouillage évité)');
 
-  // Limitation de débit sur la connexion
+  // Limitation de débit sur la connexion.
+  // On vise une adresse dédiée : le compteur est indexé par (email, IP), donc
+  // verrouiller `owner@test.fr` empêcherait les connexions suivantes du test.
   let lastStatus = 0;
   for (let i = 0; i < 12; i++) {
-    const res = await call('POST', '/api/auth/login', { email: 'owner@test.fr', password: 'faux' });
+    const res = await call('POST', '/api/auth/login', { email: 'ratelimit@test.fr', password: 'faux' });
     lastStatus = res.status;
   }
   assert.strictEqual(lastStatus, 429);
@@ -233,6 +235,83 @@ async function main() {
   r = await call('POST', '/api/auth/logout', null, 'owner');
   assert.strictEqual(r.status, 200);
   ok('la déconnexion fonctionne');
+
+  /* ---------- Export PDF, notifications, garde de production ---------- */
+
+  // Export PDF d'une facture : en-tête de fichier et type MIME.
+  // La déconnexion ci-dessus a effacé le cookie : on rouvre une session. Le
+  // verrou de débit porte sur une autre adresse, donc `owner@test.fr` répond.
+  r = await call('POST', '/api/auth/login', { email: 'owner@test.fr', password: 'Leopardo2026!' }, 'owner');
+  assert.strictEqual(r.status, 200);
+  const pdfRes = await fetch(base + `/api/invoices/${quoteId}/pdf`, { headers: { Cookie: jar.owner } });
+  assert.strictEqual(pdfRes.status, 200);
+  assert.strictEqual(pdfRes.headers.get('content-type'), 'application/pdf');
+  const pdfBuf = Buffer.from(await pdfRes.arrayBuffer());
+  assert.strictEqual(pdfBuf.subarray(0, 5).toString('latin1'), '%PDF-');
+  assert.ok(pdfBuf.length > 1000, 'le PDF doit contenir du contenu');
+  assert.ok(pdfBuf.subarray(-6).toString('latin1').includes('%%EOF'), 'le PDF doit être terminé');
+  ok('une facture s\'exporte en PDF valide');
+
+  // Le PDF est protégé : un anonyme est refusé.
+  const pdfAnon = await fetch(base + `/api/invoices/${quoteId}/pdf`);
+  assert.strictEqual(pdfAnon.status, 401);
+  ok('l\'export PDF exige une session (401)');
+
+  // Un client ne peut pas exporter la facture d'un autre client.
+  r = await call('POST', '/api/invoices', {
+    client_id: newClientId, kind: 'invoice', status: 'sent',
+    items: [{ description: 'Prestation', quantity: 1, unit_price: 100, vat_rate: 20 }],
+  }, 'owner');
+  const otherInvoiceId = r.data.id;
+  const pdfForbidden = await fetch(base + `/api/invoices/${otherInvoiceId}/pdf`, { headers: { Cookie: jar.client } });
+  assert.strictEqual(pdfForbidden.status, 403);
+  ok('un client ne peut pas exporter la facture d\'un autre client (403)');
+
+  // Notification : un changement de statut de ticket alimente la boîte d'envoi.
+  // On vise `partialId` (« Client partiel ») : il porte un e-mail, condition
+  // pour que le client puisse être notifié.
+  r = await call('POST', '/api/tickets', {
+    client_id: partialId, subject: 'Panne portail', priority: 'high', message: 'Le portail ne répond plus.',
+  }, 'owner');
+  assert.strictEqual(r.status, 201);
+  const ticketId = r.data.id;
+  r = await call('PUT', `/api/tickets/${ticketId}`, { status: 'resolved' }, 'owner');
+  assert.strictEqual(r.status, 200);
+  r = await call('GET', '/api/notifications', null, 'owner');
+  assert.strictEqual(r.status, 200);
+  assert.ok(['smtp', 'outbox'].includes(r.data.mode));
+  const notif = r.data.messages.find((m) => m.subject.includes(`#${ticketId}`));
+  assert.ok(notif, 'une notification doit être enregistrée pour le ticket');
+  assert.ok(notif.body.includes('Résolu'), 'le corps doit mentionner le nouveau statut');
+  ok('un changement de statut de ticket notifie le client');
+
+  // Un statut inchangé ne doit pas produire de nouvelle notification.
+  const before = r.data.messages.length;
+  await call('PUT', `/api/tickets/${ticketId}`, { status: 'resolved' }, 'owner');
+  r = await call('GET', '/api/notifications', null, 'owner');
+  assert.strictEqual(r.data.messages.length, before);
+  ok('un statut inchangé ne renvoie pas de notification');
+
+  // La boîte d'envoi est réservée au responsable.
+  r = await call('GET', '/api/notifications', null, 'staff');
+  assert.strictEqual(r.status, 403);
+  ok('la boîte d\'envoi est réservée au responsable (403)');
+
+  // Garde de production : refus de démarrer sans secret JWT explicite.
+  const authMod = require('../server/auth');
+  const savedEnv = process.env.NODE_ENV;
+  const savedSecret = process.env.LEOPARDO_JWT_SECRET;
+  process.env.NODE_ENV = 'production';
+  delete process.env.LEOPARDO_JWT_SECRET;
+  assert.throws(() => authMod.assertProductionSecret(), /LEOPARDO_JWT_SECRET/);
+  process.env.LEOPARDO_JWT_SECRET = 'trop-court';
+  assert.throws(() => authMod.assertProductionSecret(), /trop court/);
+  process.env.LEOPARDO_JWT_SECRET = 'x'.repeat(48);
+  assert.doesNotThrow(() => authMod.assertProductionSecret());
+  process.env.NODE_ENV = savedEnv;
+  if (savedSecret === undefined) delete process.env.LEOPARDO_JWT_SECRET;
+  else process.env.LEOPARDO_JWT_SECRET = savedSecret;
+  ok('la production refuse un secret JWT absent, par défaut ou trop court');
 
   server.close();
   db.flush();

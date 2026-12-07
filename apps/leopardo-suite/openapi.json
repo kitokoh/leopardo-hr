@@ -1,0 +1,852 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Leopardo Business Suite — API",
+    "version": "1.1.0",
+    "description": "API REST de la plateforme de gestion B2B Leopardo. Trois rôles : `owner` (responsable), `staff` (collaborateur), `client` (portail client).\n\n**Authentification** — `POST /api/auth/login` dépose un cookie de session `leopardo_session` (JWT, `httpOnly`, `SameSite=Lax`, 12 h). Toutes les routes protégées lisent ce cookie ; il n'y a pas d'en-tête `Authorization`.\n\n**Isolation** — chaque requête authentifiée est filtrée sur le `tenant_id` de l'utilisateur. Un identifiant appartenant à une autre entreprise renvoie `404`, jamais `403` (on ne révèle pas l'existence de la ressource).\n\n**Erreurs** — corps JSON `{\"error\": \"message\"}`. Codes : `400` entrée invalide, `401` non authentifié ou session expirée, `403` rôle insuffisant, `404` introuvable, `409` conflit d'état, `413` fichier trop volumineux, `429` trop de tentatives de connexion.",
+    "contact": { "name": "Leopardo", "url": "https://github.com/kitokoh/leopardo-hr" },
+    "license": { "name": "MIT" }
+  },
+  "servers": [
+    { "url": "http://localhost:3000", "description": "Développement local" }
+  ],
+  "tags": [
+    { "name": "Session", "description": "Connexion, déconnexion, mot de passe" },
+    { "name": "Tableau de bord", "description": "Indicateurs agrégés, filtrés selon le rôle" },
+    { "name": "Clients", "description": "Comptes clients B2B" },
+    { "name": "Projets", "description": "Projets et équipes affectées" },
+    { "name": "Tâches", "description": "Tâches et kanban" },
+    { "name": "Temps", "description": "Saisie des heures" },
+    { "name": "Facturation", "description": "Factures, devis, conversion, export PDF" },
+    { "name": "Notes de frais", "description": "Soumission et validation" },
+    { "name": "Congés", "description": "Demandes et validation" },
+    { "name": "Support", "description": "Tickets et messages" },
+    { "name": "Documents", "description": "Téléversement et téléchargement authentifiés" },
+    { "name": "Collaborateurs", "description": "Comptes utilisateurs" },
+    { "name": "Administration", "description": "Paramètres, journal, notifications" }
+  ],
+  "components": {
+    "securitySchemes": {
+      "cookieAuth": { "type": "apiKey", "in": "cookie", "name": "leopardo_session" }
+    },
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "properties": { "error": { "type": "string", "example": "Accès refusé" } }
+      },
+      "User": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer" },
+          "tenant_id": { "type": "integer" },
+          "email": { "type": "string", "format": "email" },
+          "full_name": { "type": "string" },
+          "role": { "type": "string", "enum": ["owner", "staff", "client"] },
+          "job_title": { "type": "string", "nullable": true },
+          "phone": { "type": "string", "nullable": true },
+          "client_id": { "type": "integer", "nullable": true, "description": "Renseigné pour un compte client" },
+          "hourly_rate": { "type": "number" },
+          "status": { "type": "string", "enum": ["active", "invited", "disabled"] },
+          "last_login_at": { "type": "string", "nullable": true }
+        }
+      },
+      "Client": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer" },
+          "name": { "type": "string" },
+          "contact_name": { "type": "string", "nullable": true },
+          "email": { "type": "string", "nullable": true },
+          "phone": { "type": "string", "nullable": true },
+          "address": { "type": "string", "nullable": true },
+          "vat_number": { "type": "string", "nullable": true },
+          "website": { "type": "string", "nullable": true },
+          "industry": { "type": "string", "nullable": true },
+          "status": { "type": "string", "enum": ["lead", "active", "inactive"] },
+          "notes": { "type": "string", "nullable": true }
+        }
+      },
+      "Project": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer" },
+          "client_id": { "type": "integer", "nullable": true },
+          "name": { "type": "string" },
+          "description": { "type": "string", "nullable": true },
+          "status": { "type": "string", "enum": ["planned", "active", "on_hold", "done", "cancelled"] },
+          "budget": { "type": "number" },
+          "start_date": { "type": "string", "format": "date", "nullable": true },
+          "end_date": { "type": "string", "format": "date", "nullable": true }
+        }
+      },
+      "Task": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer" },
+          "project_id": { "type": "integer", "nullable": true },
+          "title": { "type": "string" },
+          "description": { "type": "string", "nullable": true },
+          "assignee_id": { "type": "integer", "nullable": true },
+          "status": { "type": "string", "enum": ["todo", "in_progress", "review", "done"] },
+          "priority": { "type": "string", "enum": ["low", "normal", "high", "urgent"] },
+          "due_date": { "type": "string", "format": "date", "nullable": true }
+        }
+      },
+      "InvoiceItem": {
+        "type": "object",
+        "required": ["description"],
+        "properties": {
+          "description": { "type": "string" },
+          "quantity": { "type": "number", "default": 1 },
+          "unit_price": { "type": "number", "default": 0 },
+          "vat_rate": { "type": "number", "default": 20, "description": "Taux de TVA en pourcentage" }
+        }
+      },
+      "Invoice": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer" },
+          "client_id": { "type": "integer" },
+          "client_name": { "type": "string" },
+          "project_id": { "type": "integer", "nullable": true },
+          "number": { "type": "string", "example": "FAC-2026-0001" },
+          "kind": { "type": "string", "enum": ["invoice", "quote"] },
+          "status": {
+            "type": "string",
+            "enum": ["draft", "sent", "accepted", "paid", "overdue", "rejected", "cancelled"]
+          },
+          "issue_date": { "type": "string", "format": "date" },
+          "due_date": { "type": "string", "format": "date", "nullable": true },
+          "currency": { "type": "string", "example": "EUR" },
+          "notes": { "type": "string", "nullable": true },
+          "converted_invoice_id": { "type": "integer", "nullable": true, "description": "Facture issue de ce devis" },
+          "items": { "type": "array", "items": { "$ref": "#/components/schemas/InvoiceItem" } },
+          "total": { "type": "number", "description": "Total HT" },
+          "vat": { "type": "number" },
+          "totalWithVat": { "type": "number" }
+        }
+      },
+      "Ticket": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer" },
+          "client_id": { "type": "integer" },
+          "client_name": { "type": "string" },
+          "project_id": { "type": "integer", "nullable": true },
+          "subject": { "type": "string" },
+          "status": { "type": "string", "enum": ["open", "pending", "resolved", "closed"] },
+          "priority": { "type": "string", "enum": ["low", "normal", "high", "urgent"] },
+          "assignee_id": { "type": "integer", "nullable": true },
+          "message_count": { "type": "integer" },
+          "messages": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": { "type": "integer" },
+                "author_id": { "type": "integer", "nullable": true },
+                "author_name": { "type": "string", "nullable": true },
+                "author_role": { "type": "string", "nullable": true },
+                "body": { "type": "string" },
+                "created_at": { "type": "string" }
+              }
+            }
+          }
+        }
+      },
+      "Document": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer" },
+          "client_id": { "type": "integer", "nullable": true },
+          "name": { "type": "string" },
+          "category": { "type": "string", "example": "contract" },
+          "file_url": { "type": "string", "nullable": true, "description": "Nom opaque du fichier stocké, jamais exposé publiquement" },
+          "mime_type": { "type": "string", "nullable": true },
+          "size_bytes": { "type": "integer" },
+          "uploaded_by": { "type": "integer", "nullable": true }
+        }
+      },
+      "Dashboard": {
+        "type": "object",
+        "properties": {
+          "kpis": {
+            "type": "object",
+            "properties": {
+              "revenue": { "type": "number", "description": "CA encaissé — 0 pour un collaborateur" },
+              "outstanding": { "type": "number" },
+              "outstandingCount": { "type": "integer" },
+              "clients": { "type": "integer" },
+              "openTasks": { "type": "integer" },
+              "openTickets": { "type": "integer" },
+              "pendingLeave": { "type": "integer" },
+              "pendingExpenses": { "type": "integer" },
+              "hoursMonth": { "type": "number" }
+            }
+          },
+          "revenueByMonth": { "type": "array", "items": { "type": "object" } },
+          "tasksByStatus": { "type": "array", "items": { "type": "object" } },
+          "recentActivity": { "type": "array", "items": { "type": "object" } }
+        }
+      }
+    },
+    "responses": {
+      "Unauthorized": { "description": "Non authentifié", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
+      "Forbidden": { "description": "Rôle insuffisant", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
+      "NotFound": { "description": "Introuvable", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
+      "BadRequest": { "description": "Entrée invalide", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } }
+    }
+  },
+  "security": [{ "cookieAuth": [] }],
+  "paths": {
+    "/healthz": {
+      "get": {
+        "tags": ["Administration"],
+        "summary": "Sonde de disponibilité",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Le service répond",
+            "content": { "application/json": { "schema": { "type": "object", "properties": { "ok": { "type": "boolean" }, "uptime": { "type": "number" } } } } }
+          }
+        }
+      }
+    },
+    "/api/auth/login": {
+      "post": {
+        "tags": ["Session"],
+        "summary": "Connexion",
+        "description": "Dépose le cookie de session. Limité à 10 échecs par 15 minutes et par couple (email, IP).",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["email", "password"],
+                "properties": {
+                  "email": { "type": "string", "format": "email" },
+                  "password": { "type": "string", "format": "password" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Session ouverte",
+            "headers": { "Set-Cookie": { "schema": { "type": "string" }, "description": "leopardo_session=…; HttpOnly; SameSite=Lax" } },
+            "content": { "application/json": { "schema": { "type": "object", "properties": { "user": { "$ref": "#/components/schemas/User" } } } } }
+          },
+          "401": { "description": "Identifiants invalides" },
+          "403": { "description": "Compte désactivé" },
+          "429": { "description": "Trop de tentatives" }
+        }
+      }
+    },
+    "/api/auth/logout": {
+      "post": {
+        "tags": ["Session"],
+        "summary": "Déconnexion",
+        "responses": { "200": { "description": "Cookie effacé" } }
+      }
+    },
+    "/api/auth/me": {
+      "get": {
+        "tags": ["Session"],
+        "summary": "Utilisateur courant",
+        "responses": {
+          "200": { "description": "Profil", "content": { "application/json": { "schema": { "type": "object", "properties": { "user": { "$ref": "#/components/schemas/User" } } } } } },
+          "401": { "$ref": "#/components/responses/Unauthorized" }
+        }
+      }
+    },
+    "/api/auth/password": {
+      "post": {
+        "tags": ["Session"],
+        "summary": "Changer son mot de passe",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["current", "next"],
+                "properties": {
+                  "current": { "type": "string" },
+                  "next": { "type": "string", "minLength": 8 }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Mot de passe modifié" },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "401": { "$ref": "#/components/responses/Unauthorized" }
+        }
+      }
+    },
+    "/api/dashboard": {
+      "get": {
+        "tags": ["Tableau de bord"],
+        "summary": "Indicateurs agrégés",
+        "description": "Le contenu dépend du rôle : un collaborateur ne voit ni le chiffre d'affaires, ni le journal d'activité, ni les congés/frais de ses collègues ; un client ne voit que son périmètre.",
+        "responses": {
+          "200": { "description": "Indicateurs", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Dashboard" } } } },
+          "401": { "$ref": "#/components/responses/Unauthorized" }
+        }
+      }
+    },
+    "/api/clients": {
+      "get": {
+        "tags": ["Clients"],
+        "summary": "Lister les clients",
+        "description": "Un compte client ne reçoit que son propre compte.",
+        "parameters": [{ "name": "q", "in": "query", "schema": { "type": "string" }, "description": "Recherche sur le nom" }],
+        "responses": {
+          "200": { "description": "Liste", "content": { "application/json": { "schema": { "type": "array", "items": { "$ref": "#/components/schemas/Client" } } } } },
+          "401": { "$ref": "#/components/responses/Unauthorized" }
+        }
+      },
+      "post": {
+        "tags": ["Clients"],
+        "summary": "Créer un client",
+        "description": "Rôles : owner, staff.",
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "type": "object", "required": ["name"], "properties": { "name": { "type": "string" }, "contact_name": { "type": "string" }, "email": { "type": "string" }, "phone": { "type": "string" }, "address": { "type": "string" }, "vat_number": { "type": "string" }, "website": { "type": "string" }, "industry": { "type": "string" }, "status": { "type": "string", "enum": ["lead", "active", "inactive"] }, "notes": { "type": "string" } } } } }
+        },
+        "responses": {
+          "201": { "description": "Créé", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Client" } } } },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "403": { "$ref": "#/components/responses/Forbidden" }
+        }
+      }
+    },
+    "/api/clients/{id}": {
+      "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+      "put": {
+        "tags": ["Clients"],
+        "summary": "Modifier un client (partiel)",
+        "description": "Sémantique PATCH : un champ absent du corps conserve sa valeur actuelle.",
+        "responses": {
+          "200": { "description": "Modifié", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Client" } } } },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      },
+      "delete": {
+        "tags": ["Clients"],
+        "summary": "Supprimer un client",
+        "description": "Rôle : owner.",
+        "responses": {
+          "200": { "description": "Supprimé" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
+    "/api/projects": {
+      "get": {
+        "tags": ["Projets"],
+        "summary": "Lister les projets",
+        "responses": {
+          "200": { "description": "Liste", "content": { "application/json": { "schema": { "type": "array", "items": { "$ref": "#/components/schemas/Project" } } } } }
+        }
+      },
+      "post": {
+        "tags": ["Projets"],
+        "summary": "Créer un projet",
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "type": "object", "required": ["name"], "properties": { "name": { "type": "string" }, "client_id": { "type": "integer" }, "description": { "type": "string" }, "status": { "type": "string", "enum": ["planned", "active", "on_hold", "done", "cancelled"] }, "budget": { "type": "number" }, "start_date": { "type": "string", "format": "date" }, "end_date": { "type": "string", "format": "date" } } } } }
+        },
+        "responses": {
+          "201": { "description": "Créé", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Project" } } } },
+          "400": { "$ref": "#/components/responses/BadRequest" }
+        }
+      }
+    },
+    "/api/projects/{id}": {
+      "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+      "put": {
+        "tags": ["Projets"],
+        "summary": "Modifier un projet (partiel)",
+        "responses": { "200": { "description": "Modifié" }, "404": { "$ref": "#/components/responses/NotFound" } }
+      },
+      "delete": {
+        "tags": ["Projets"],
+        "summary": "Supprimer un projet",
+        "description": "Rôle : owner.",
+        "responses": { "200": { "description": "Supprimé" }, "403": { "$ref": "#/components/responses/Forbidden" } }
+      }
+    },
+    "/api/projects/{id}/members": {
+      "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+      "get": {
+        "tags": ["Projets"],
+        "summary": "Équipe affectée au projet",
+        "responses": {
+          "200": { "description": "Membres internes", "content": { "application/json": { "schema": { "type": "array", "items": { "$ref": "#/components/schemas/User" } } } } },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      },
+      "put": {
+        "tags": ["Projets"],
+        "summary": "Remplacer l'équipe du projet",
+        "description": "Les identifiants de comptes `client` sont ignorés : seuls des utilisateurs internes peuvent être membres.",
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "type": "object", "required": ["user_ids"], "properties": { "user_ids": { "type": "array", "items": { "type": "integer" } } } } } }
+        },
+        "responses": {
+          "200": { "description": "Équipe enregistrée", "content": { "application/json": { "schema": { "type": "object", "properties": { "ok": { "type": "boolean" }, "count": { "type": "integer" } } } } } }
+        }
+      }
+    },
+    "/api/tasks": {
+      "get": {
+        "tags": ["Tâches"],
+        "summary": "Lister les tâches",
+        "responses": {
+          "200": { "description": "Liste", "content": { "application/json": { "schema": { "type": "array", "items": { "$ref": "#/components/schemas/Task" } } } } }
+        }
+      },
+      "post": {
+        "tags": ["Tâches"],
+        "summary": "Créer une tâche",
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "type": "object", "required": ["title"], "properties": { "title": { "type": "string" }, "project_id": { "type": "integer" }, "description": { "type": "string" }, "assignee_id": { "type": "integer" }, "status": { "type": "string", "enum": ["todo", "in_progress", "review", "done"] }, "priority": { "type": "string", "enum": ["low", "normal", "high", "urgent"] }, "due_date": { "type": "string", "format": "date" } } } } }
+        },
+        "responses": { "201": { "description": "Créée", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Task" } } } } }
+      }
+    },
+    "/api/tasks/{id}": {
+      "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+      "put": {
+        "tags": ["Tâches"],
+        "summary": "Modifier une tâche",
+        "description": "Un collaborateur ne peut modifier que les tâches qui lui sont assignées ; un client ne peut rien modifier.",
+        "responses": {
+          "200": { "description": "Modifiée" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      },
+      "delete": {
+        "tags": ["Tâches"],
+        "summary": "Supprimer une tâche",
+        "responses": { "200": { "description": "Supprimée" } }
+      }
+    },
+    "/api/time": {
+      "get": {
+        "tags": ["Temps"],
+        "summary": "Lister les saisies de temps",
+        "description": "Un collaborateur ne voit que ses propres saisies.",
+        "responses": { "200": { "description": "Liste", "content": { "application/json": { "schema": { "type": "array", "items": { "type": "object" } } } } } }
+      },
+      "post": {
+        "tags": ["Temps"],
+        "summary": "Saisir du temps",
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "type": "object", "required": ["hours"], "properties": { "hours": { "type": "number", "minimum": 0, "maximum": 24 }, "entry_date": { "type": "string", "format": "date" }, "project_id": { "type": "integer" }, "task_id": { "type": "integer" }, "billable": { "type": "boolean", "default": true }, "note": { "type": "string" } } } } }
+        },
+        "responses": {
+          "201": { "description": "Enregistré" },
+          "400": { "description": "Heures invalides (0–24)" }
+        }
+      }
+    },
+    "/api/time/{id}": {
+      "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+      "delete": {
+        "tags": ["Temps"],
+        "summary": "Supprimer une saisie",
+        "responses": { "200": { "description": "Supprimée" }, "403": { "$ref": "#/components/responses/Forbidden" } }
+      }
+    },
+    "/api/invoices": {
+      "get": {
+        "tags": ["Facturation"],
+        "summary": "Lister factures et devis",
+        "description": "Un client ne reçoit que ses propres documents.",
+        "responses": {
+          "200": { "description": "Liste", "content": { "application/json": { "schema": { "type": "array", "items": { "$ref": "#/components/schemas/Invoice" } } } } }
+        }
+      },
+      "post": {
+        "tags": ["Facturation"],
+        "summary": "Créer une facture ou un devis",
+        "description": "Le numéro est généré automatiquement (`FAC-AAAA-NNNN` / `DEV-AAAA-NNNN`) sauf si `number` est fourni.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["client_id", "items"],
+                "properties": {
+                  "client_id": { "type": "integer" },
+                  "kind": { "type": "string", "enum": ["invoice", "quote"], "default": "invoice" },
+                  "status": { "type": "string", "default": "draft" },
+                  "issue_date": { "type": "string", "format": "date" },
+                  "due_date": { "type": "string", "format": "date" },
+                  "project_id": { "type": "integer" },
+                  "currency": { "type": "string" },
+                  "notes": { "type": "string" },
+                  "items": { "type": "array", "minItems": 1, "items": { "$ref": "#/components/schemas/InvoiceItem" } }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Créé", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Invoice" } } } },
+          "400": { "description": "Client invalide ou aucune ligne" }
+        }
+      }
+    },
+    "/api/invoices/{id}": {
+      "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+      "get": {
+        "tags": ["Facturation"],
+        "summary": "Détail d'un document",
+        "responses": {
+          "200": { "description": "Document avec lignes et totaux", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Invoice" } } } },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      },
+      "put": {
+        "tags": ["Facturation"],
+        "summary": "Modifier un document",
+        "description": "Si `items` est fourni, les lignes sont intégralement remplacées.",
+        "responses": { "200": { "description": "Modifié" }, "404": { "$ref": "#/components/responses/NotFound" } }
+      },
+      "delete": {
+        "tags": ["Facturation"],
+        "summary": "Supprimer un document",
+        "description": "Rôle : owner.",
+        "responses": { "200": { "description": "Supprimé" }, "403": { "$ref": "#/components/responses/Forbidden" } }
+      }
+    },
+    "/api/invoices/{id}/convert": {
+      "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+      "post": {
+        "tags": ["Facturation"],
+        "summary": "Convertir un devis en facture",
+        "description": "Le devis d'origine est conservé et marqué « Facturé ». Une seconde conversion renvoie 409.",
+        "requestBody": {
+          "required": false,
+          "content": { "application/json": { "schema": { "type": "object", "properties": { "due_date": { "type": "string", "format": "date" } } } } }
+        },
+        "responses": {
+          "201": { "description": "Facture créée", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Invoice" } } } },
+          "400": { "description": "Le document n'est pas un devis, ou n'a aucune ligne" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "409": { "description": "Devis déjà converti" }
+        }
+      }
+    },
+    "/api/invoices/{id}/pdf": {
+      "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+      "get": {
+        "tags": ["Facturation"],
+        "summary": "Exporter en PDF",
+        "description": "PDF A4 généré à la volée depuis les données courantes. Même contrôle d'accès que le détail : un client ne peut exporter que ses propres documents.",
+        "responses": {
+          "200": {
+            "description": "Document PDF",
+            "content": { "application/pdf": { "schema": { "type": "string", "format": "binary" } } }
+          },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
+    "/api/expenses": {
+      "get": {
+        "tags": ["Notes de frais"],
+        "summary": "Lister les notes de frais",
+        "description": "Un collaborateur ne voit que les siennes ; un client n'en voit aucune.",
+        "responses": { "200": { "description": "Liste", "content": { "application/json": { "schema": { "type": "array", "items": { "type": "object" } } } } } }
+      },
+      "post": {
+        "tags": ["Notes de frais"],
+        "summary": "Soumettre une note de frais",
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "type": "object", "required": ["amount"], "properties": { "amount": { "type": "number", "exclusiveMinimum": 0 }, "expense_date": { "type": "string", "format": "date" }, "category": { "type": "string" }, "currency": { "type": "string" }, "note": { "type": "string" }, "receipt_url": { "type": "string" } } } } }
+        },
+        "responses": { "201": { "description": "Soumise" }, "400": { "description": "Montant invalide" } }
+      }
+    },
+    "/api/expenses/{id}": {
+      "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+      "put": {
+        "tags": ["Notes de frais"],
+        "summary": "Valider ou refuser une note de frais",
+        "description": "Rôle : owner.",
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "type": "object", "required": ["status"], "properties": { "status": { "type": "string", "enum": ["draft", "submitted", "approved", "rejected", "reimbursed"] }, "note": { "type": "string" } } } } }
+        },
+        "responses": { "200": { "description": "Mise à jour" }, "403": { "$ref": "#/components/responses/Forbidden" } }
+      }
+    },
+    "/api/leave": {
+      "get": {
+        "tags": ["Congés"],
+        "summary": "Lister les demandes de congés",
+        "responses": { "200": { "description": "Liste", "content": { "application/json": { "schema": { "type": "array", "items": { "type": "object" } } } } } }
+      },
+      "post": {
+        "tags": ["Congés"],
+        "summary": "Demander un congé",
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "type": "object", "required": ["start_date"], "properties": { "start_date": { "type": "string", "format": "date" }, "end_date": { "type": "string", "format": "date" }, "type": { "type": "string", "enum": ["paid", "sick", "unpaid", "remote", "other"] }, "reason": { "type": "string" } } } } }
+        },
+        "responses": { "201": { "description": "Demande créée" }, "400": { "description": "Date de début manquante" } }
+      }
+    },
+    "/api/leave/{id}": {
+      "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+      "put": {
+        "tags": ["Congés"],
+        "summary": "Statuer sur une demande",
+        "description": "Rôle : owner.",
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "type": "object", "required": ["status"], "properties": { "status": { "type": "string", "enum": ["pending", "approved", "rejected", "cancelled"] } } } } }
+        },
+        "responses": { "200": { "description": "Mise à jour" }, "400": { "description": "Statut invalide" } }
+      }
+    },
+    "/api/tickets": {
+      "get": {
+        "tags": ["Support"],
+        "summary": "Lister les tickets",
+        "description": "Triés par priorité puis par dernière activité. Un client ne voit que ses tickets.",
+        "responses": {
+          "200": { "description": "Liste", "content": { "application/json": { "schema": { "type": "array", "items": { "$ref": "#/components/schemas/Ticket" } } } } }
+        }
+      },
+      "post": {
+        "tags": ["Support"],
+        "summary": "Ouvrir un ticket",
+        "description": "Un compte client ne peut ouvrir un ticket que pour son propre compte : `client_id` est ignoré et remplacé par le sien.",
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "type": "object", "required": ["subject"], "properties": { "subject": { "type": "string" }, "client_id": { "type": "integer" }, "project_id": { "type": "integer" }, "priority": { "type": "string", "enum": ["low", "normal", "high", "urgent"] }, "assignee_id": { "type": "integer" }, "message": { "type": "string", "description": "Premier message du fil" } } } } }
+        },
+        "responses": { "201": { "description": "Ticket créé" }, "400": { "description": "Sujet ou client invalide" } }
+      }
+    },
+    "/api/tickets/{id}": {
+      "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+      "get": {
+        "tags": ["Support"],
+        "summary": "Détail d'un ticket et son fil",
+        "responses": {
+          "200": { "description": "Ticket avec messages", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Ticket" } } } },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      },
+      "put": {
+        "tags": ["Support"],
+        "summary": "Mettre à jour un ticket",
+        "description": "Rôles : owner, staff. Un changement de statut déclenche une notification e-mail au contact du compte client (non bloquante).",
+        "requestBody": {
+          "required": false,
+          "content": { "application/json": { "schema": { "type": "object", "properties": { "status": { "type": "string", "enum": ["open", "pending", "resolved", "closed"] }, "priority": { "type": "string", "enum": ["low", "normal", "high", "urgent"] }, "assignee_id": { "type": "integer" } } } } }
+        },
+        "responses": { "200": { "description": "Ticket mis à jour" }, "403": { "$ref": "#/components/responses/Forbidden" } }
+      }
+    },
+    "/api/tickets/{id}/messages": {
+      "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+      "post": {
+        "tags": ["Support"],
+        "summary": "Répondre sur un ticket",
+        "description": "Une réponse sur un ticket fermé le rouvre et notifie le client.",
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "type": "object", "required": ["body"], "properties": { "body": { "type": "string" } } } } }
+        },
+        "responses": { "201": { "description": "Message ajouté" }, "400": { "description": "Message vide" } }
+      }
+    },
+    "/api/documents": {
+      "get": {
+        "tags": ["Documents"],
+        "summary": "Lister les documents",
+        "responses": {
+          "200": { "description": "Liste", "content": { "application/json": { "schema": { "type": "array", "items": { "$ref": "#/components/schemas/Document" } } } } }
+        }
+      },
+      "post": {
+        "tags": ["Documents"],
+        "summary": "Référencer un document (métadonnées seules)",
+        "description": "Pour téléverser un fichier, utiliser `/api/documents/upload`.",
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "type": "object", "required": ["name"], "properties": { "name": { "type": "string" }, "client_id": { "type": "integer" }, "category": { "type": "string" }, "file_url": { "type": "string" }, "mime_type": { "type": "string" }, "size_bytes": { "type": "integer" } } } } }
+        },
+        "responses": { "201": { "description": "Créé" }, "400": { "description": "Nom manquant" } }
+      }
+    },
+    "/api/documents/upload": {
+      "post": {
+        "tags": ["Documents"],
+        "summary": "Téléverser un fichier",
+        "description": "`multipart/form-data`, champ `file`. 10 Mo maximum, un seul fichier. Le fichier est stocké hors du dossier public et n'est servi que par `/api/documents/{id}/file`.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": ["file"],
+                "properties": {
+                  "file": { "type": "string", "format": "binary" },
+                  "name": { "type": "string" },
+                  "client_id": { "type": "integer" },
+                  "category": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Téléversé", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Document" } } } },
+          "400": { "description": "Aucun fichier, ou client invalide" },
+          "413": { "description": "Fichier trop volumineux (10 Mo maximum)" }
+        }
+      }
+    },
+    "/api/documents/{id}/file": {
+      "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+      "get": {
+        "tags": ["Documents"],
+        "summary": "Télécharger le fichier",
+        "description": "Contrôle du tenant et du rôle avant lecture. Un client ne peut lire que les documents de son compte.",
+        "responses": {
+          "200": { "description": "Contenu du fichier" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "description": "Document ou fichier introuvable" }
+        }
+      }
+    },
+    "/api/documents/{id}": {
+      "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+      "delete": {
+        "tags": ["Documents"],
+        "summary": "Supprimer un document",
+        "description": "Supprime aussi le fichier physique s'il est géré localement.",
+        "responses": { "200": { "description": "Supprimé" }, "404": { "$ref": "#/components/responses/NotFound" } }
+      }
+    },
+    "/api/users": {
+      "get": {
+        "tags": ["Collaborateurs"],
+        "summary": "Lister les utilisateurs de l'entreprise",
+        "description": "Un compte client reçoit une liste vide.",
+        "responses": {
+          "200": { "description": "Liste", "content": { "application/json": { "schema": { "type": "array", "items": { "$ref": "#/components/schemas/User" } } } } }
+        }
+      },
+      "post": {
+        "tags": ["Collaborateurs"],
+        "summary": "Créer un utilisateur",
+        "description": "Rôle : owner. Sans `password`, un mot de passe temporaire est généré et renvoyé une seule fois.",
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "type": "object", "required": ["email", "full_name"], "properties": { "email": { "type": "string", "format": "email" }, "full_name": { "type": "string" }, "role": { "type": "string", "enum": ["owner", "staff", "client"], "default": "staff" }, "password": { "type": "string" }, "job_title": { "type": "string" }, "phone": { "type": "string" }, "client_id": { "type": "integer" }, "hourly_rate": { "type": "number" } } } } }
+        },
+        "responses": {
+          "201": { "description": "Créé", "content": { "application/json": { "schema": { "type": "object", "properties": { "id": { "type": "integer" }, "email": { "type": "string" }, "full_name": { "type": "string" }, "role": { "type": "string" }, "temporary_password": { "type": "string" } } } } } },
+          "400": { "description": "Nom/email manquant, rôle invalide ou email déjà utilisé" },
+          "403": { "$ref": "#/components/responses/Forbidden" }
+        }
+      }
+    },
+    "/api/users/{id}": {
+      "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+      "put": {
+        "tags": ["Collaborateurs"],
+        "summary": "Modifier un utilisateur",
+        "description": "Rôle : owner. Un responsable ne peut pas retirer son propre rôle `owner` (400). Désactiver un compte invalide immédiatement sa session.",
+        "responses": {
+          "200": { "description": "Modifié" },
+          "400": { "description": "Tentative d'auto-verrouillage" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
+    "/api/settings": {
+      "get": {
+        "tags": ["Administration"],
+        "summary": "Paramètres de l'entreprise",
+        "responses": { "200": { "description": "Tenant courant", "content": { "application/json": { "schema": { "type": "object" } } } } }
+      },
+      "put": {
+        "tags": ["Administration"],
+        "summary": "Modifier les paramètres",
+        "description": "Rôle : owner. Mise à jour partielle.",
+        "responses": { "200": { "description": "Modifié" }, "403": { "$ref": "#/components/responses/Forbidden" } }
+      }
+    },
+    "/api/activity": {
+      "get": {
+        "tags": ["Administration"],
+        "summary": "Journal d'activité",
+        "description": "Rôles : owner, staff. 200 dernières entrées.",
+        "responses": { "200": { "description": "Entrées", "content": { "application/json": { "schema": { "type": "array", "items": { "type": "object" } } } } } }
+      }
+    },
+    "/api/notifications": {
+      "get": {
+        "tags": ["Administration"],
+        "summary": "Boîte d'envoi des notifications",
+        "description": "Rôle : owner. `mode` vaut `smtp` si un serveur de messagerie est configuré, `outbox` sinon. Statuts : `sent`, `queued` (aucun SMTP configuré), `failed`.",
+        "responses": {
+          "200": {
+            "description": "Mode et 100 derniers messages",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "mode": { "type": "string", "enum": ["smtp", "outbox"] },
+                    "messages": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": { "type": "integer" },
+                          "recipient": { "type": "string" },
+                          "subject": { "type": "string" },
+                          "body": { "type": "string" },
+                          "status": { "type": "string", "enum": ["queued", "sent", "failed"] },
+                          "error": { "type": "string", "nullable": true },
+                          "created_at": { "type": "string" }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": { "$ref": "#/components/responses/Forbidden" }
+        }
+      }
+    }
+  }
+}
