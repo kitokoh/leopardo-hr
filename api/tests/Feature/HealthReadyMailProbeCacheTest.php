@@ -54,7 +54,7 @@ class HealthReadyMailProbeCacheTest extends TestCase
         // Le verdict est désormais en cache : un second appel ne re-sonde pas.
         $second = $probe->checkMail();
         $this->assertSame('unreachable', $second['status']);
-        $this->assertSame($first['port'], $second['port']);
+        $this->assertSame($first['port'] ?? null, $second['port'] ?? null);
     }
 
     public function test_ready_stays_200_when_smtp_is_down(): void

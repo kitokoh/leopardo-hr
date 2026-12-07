@@ -128,6 +128,8 @@ on:
       - "front/web/src/lib/fonts.ts"
       - "front/web/src/modules/public-surfaces/**"
       - "dev-hub/tools/check-surface-typography.sh"
+      # --- marketing-self-test (ADR-GTM-002) ---
+      - "docs/marketing/**"
       # --- le workflow lui-même ---
       - ".github/workflows/guards-fast.yml"
   push:
@@ -231,6 +233,7 @@ jobs:
       codeowners: ${{ steps.filter.outputs.codeowners }}
       env_parity: ${{ steps.filter.outputs.env_parity }}
       typography: ${{ steps.filter.outputs.typography }}
+      marketing: ${{ steps.filter.outputs.marketing }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -375,6 +378,9 @@ jobs:
               - "front/web/src/lib/fonts.ts"
               - "front/web/src/modules/public-surfaces/**"
               - "dev-hub/tools/check-surface-typography.sh"
+              - ".github/workflows/guards-fast.yml"
+            marketing:
+              - "docs/marketing/**"
               - ".github/workflows/guards-fast.yml"
 
   # ---------------------------------------------------------------------------
@@ -1094,3 +1100,31 @@ jobs:
         shell: bash
         run: |
           echo "::notice::Règles et options : docs/architecture/adr/0038-doctrine-typographique.md. Échelle fermée : 12, 14, 16, 20, 28. Un fichier qui retire des littéraux doit resserrer dev-hub/governance/typography-baseline.json (--update)."
+
+  # ---------------------------------------------------------------------------
+  # Marketing scripts self-test (ex marketing-self-test.yml, ADR-GTM-002)
+  #
+  # Regroupe ici pour respecter le budget de workflows (#9979) : la garde
+  # refusait le 90e fichier. Le perimetre de declenchement est preserve
+  # (`docs/marketing/**`), donc les PR hors marketing ne paient pas ce job.
+  # ---------------------------------------------------------------------------
+  marketing:
+    name: Marketing scripts segment rules (ADR-GTM-002)
+    needs: changes
+    if: github.event_name == 'workflow_dispatch' || needs.changes.outputs.marketing == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          lfs: false
+      - name: Setup Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v5
+        with:
+          python-version: "3.11"
+      - name: Run segment-rule self-test
+        shell: bash
+        run: python3 docs/marketing/build_marketing.py --self-test
+      - name: Validate scripts-video.json against the rules
+        shell: bash
+        run: python3 docs/marketing/build_marketing.py --out /tmp/marketing-build

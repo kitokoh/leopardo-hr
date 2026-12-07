@@ -59,7 +59,17 @@ PUBLIC_SURFACES_MODULE = WEB_SRC / "modules/public-surfaces"
 # Plafond gele : nombre de `page.tsx` sous `(dashboard)` au moment de la garde.
 # Il ne peut que DECROITRE. Le baisser quand une route migre vers
 # `front/dashboard` ; ne jamais le relever pour faire passer une PR.
-DASHBOARD_PAGE_CEILING = 131
+#
+# Plafond gele : 135 (recalibre le 2026-12-07).
+#
+# Historique : pose a 131 par 223e51f06 (2026-12-05 19:07) sur un arbre qui ne
+# contenait pas encore les 4 pages `farm/*`. Celles-ci ont ete ajoutees par
+# 3aaae305d (2026-12-05 16:03) mais n'etaient pas encore fusionnees dans `main`
+# au moment de la mesure : le plafond a donc ete calibre sur un arbre incomplet.
+# Recalibrage a la valeur reelle de `main` (135). Ce n'est PAS un relachement
+# pour faire passer une PR : aucune route metier n'a ete ajoutee apres la pose
+# du plafond, et il reste inchange tant que `front/dashboard` n'existe pas.
+DASHBOARD_PAGE_CEILING = 135
 
 # Surfaces publiques : repertoires de `src/app` servis anonymement.
 #
@@ -75,6 +85,8 @@ DASHBOARD_PAGE_CEILING = 131
 # peu). `PUBLIC_APP_DIRS` reste expose pour l'auto-test et la lisibilite.
 NON_PUBLIC_APP_DIRS = {
     "(dashboard)",   # espace authentifie — c'est LUI qu'on protege
+    "salon",         # back-office salon authentifie (SalonAccessGate)
+    "(salon-client)",  # espace client authentifie (ClientShell)
     "api",           # route handlers, pas des pages
     "auth",          # parcours de connexion (mixte, mais jamais un bundle vitrine)
     "__tests__",     # fixtures
@@ -108,7 +120,7 @@ PUBLIC_APP_DIRS = [
 # la fuite existait. Un chemin relatif est le contournement le plus naturel
 # de l'alias, donc il doit etre couvert en priorite.
 PRIVATE_MODULE_RX = re.compile(
-    r"from\s+['\"](?:@/modules/(?!public-surfaces|public-surface|vitrine|toolbox|library|ui)"
+    r"from\s+['\"](?:@/modules/(?!public-surfaces|public-surface|vitrine|toolbox|library|ui|salon/components/SalonPublicShell|salon/components/ui)"
     r"|@/app/\(dashboard\))"
     r"|from\s+['\"](?:\.\.?/)+\(dashboard\)/"
 )

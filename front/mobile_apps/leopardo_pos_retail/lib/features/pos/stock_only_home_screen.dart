@@ -1,7 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:leopardo_core/features/stock/data/stock_repository.dart';
-
 import '../../core/api/retail_api_client.dart';
 import '../../core/theme/retail_theme.dart';
 import 'retail_pos_stock_screen.dart';

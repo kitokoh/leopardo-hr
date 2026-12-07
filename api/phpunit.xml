@@ -1609,7 +1609,7 @@
           et detruit le marqueur `__mvp_fixture_ready`.
 
           FeatureMvpFixture : 243 fichiers.
-          FeatureRest       : 1153 fichiers.
+          FeatureRest       : 1159 fichiers.
         -->
         <testsuite name="FeatureMvpFixture">
             <file>tests/Feature/AI/AIActionProposalHttpTest.php</file>
@@ -2110,6 +2110,8 @@
             <file>tests/Feature/Contracts/ExpiringContractsAlertTest.php</file>
             <file>tests/Feature/Contracts/FrontendJsonContractTest.php</file>
             <file>tests/Feature/Contracts/MobilePayloadContractTest.php</file>
+            <file>tests/Feature/Contracts/PaginationContractTest.php</file>
+            <file>tests/Feature/Contracts/PaginationHttpContractTest.php</file>
             <file>tests/Feature/Contracts/ProfilePermissionErrorContractTest.php</file>
             <file>tests/Feature/Core/Auth/PiiHmacLookupServiceTest.php</file>
             <file>tests/Feature/CotisationSimulationControllerTest.php</file>
@@ -2327,6 +2329,7 @@
             <file>tests/Feature/HealthManager/HealthReferentialTest.php</file>
             <file>tests/Feature/HealthQueuePendingVsScheduledTest.php</file>
             <file>tests/Feature/HealthReadyCriticalDepsTest.php</file>
+            <file>tests/Feature/HealthReadyMailProbeCacheTest.php</file>
             <file>tests/Feature/Hospitality/HospitalityModuleStatusTest.php</file>
             <file>tests/Feature/Hospitality/HospitalityPropertyStaffTest.php</file>
             <file>tests/Feature/Hospitality/HospitalityReferentialDeleteActionsTest.php</file>
@@ -2401,6 +2404,7 @@
             <file>tests/Feature/Modules/FarmOs/FarmInputConcurrencyTest.php</file>
             <file>tests/Feature/Modules/FarmOs/FarmLivestockTest.php</file>
             <file>tests/Feature/Modules/FarmOs/FarmOfflineSyncTest.php</file>
+            <file>tests/Feature/Modules/FarmOs/FarmOsRouteMiddlewareTest.php</file>
             <file>tests/Feature/Modules/FarmOs/FarmOsRouteProtectionTest.php</file>
             <file>tests/Feature/Modules/FarmOs/FarmOsRouteSurfaceTest.php</file>
             <file>tests/Feature/Modules/FarmOs/FarmProvisioningTest.php</file>
@@ -2738,11 +2742,13 @@
             <file>tests/Feature/Retail/RetailStockAuditTest.php</file>
             <file>tests/Feature/Retail/RetailStockOversellTest.php</file>
             <file>tests/Feature/Retail/RetailSupplierUnitTest.php</file>
+            <file>tests/Feature/Retail/RetailSupplyChainTest.php</file>
             <file>tests/Feature/Retail/StockMovementContractTest.php</file>
             <file>tests/Feature/RouteControllerMethodContractTest.php</file>
             <file>tests/Feature/SalaryAdvanceProofTest.php</file>
             <file>tests/Feature/Salon/SalonApiTest.php</file>
             <file>tests/Feature/Salon/SalonAvailabilityTest.php</file>
+            <file>tests/Feature/Salon/SalonControllersTest.php</file>
             <file>tests/Feature/SearchIntelligence/AeoQuestionTest.php</file>
             <file>tests/Feature/SearchIntelligence/CompetitorTest.php</file>
             <file>tests/Feature/SearchIntelligence/ContentItemTest.php</file>
