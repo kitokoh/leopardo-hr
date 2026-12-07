@@ -1,6 +1,6 @@
 {
     "generated_by": "#9876",
-    "total_controllers": 603,
+    "total_controllers": 612,
     "uncovered": [
         "app/Modules/Accounting/Interfaces/Api/V1/Controllers/AccountingActivationController.php",
         "app/Modules/Accounting/Interfaces/Api/V1/Controllers/AccountingAuditController.php",

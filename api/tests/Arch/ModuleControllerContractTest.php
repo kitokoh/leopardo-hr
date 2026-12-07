@@ -163,6 +163,16 @@ final class ModuleControllerContractTest extends TestCase
                     continue;
                 }
 
+                // #10425 — seules les actions DECLAREES par le controleur sont
+                // des routes potentielles. `Controller` apporte des helpers
+                // publics (`authorize`, `authorizeForUser`, `authorizeResource`,
+                // `validate`, `validateWith`, `validateWithBag`) via ses traits :
+                // ils ne sont jamais branches sur une route, et les compter
+                // faisait echouer ce test sur 11 controleurs sains.
+                if ($method->getDeclaringClass()->getName() !== $controller) {
+                    continue;
+                }
+
                 if (! in_array($method->getName(), $wired, true)) {
                     $unreachable[] = $controller.'@'.$method->getName();
                 }
