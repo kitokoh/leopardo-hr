@@ -117,11 +117,19 @@ export const MOBILE_DISTRIBUTION_STATUS: Record<string, MobileChannelState> = {
   // que le correctif des ARB aura rendu le canal vert — c'est la garde
   // `mobile-distribution-status-guard.yml` qui le signalera (« canal VERT en
   // CI mais déclaré failed »).
-  'manager': 'failed',
+  //
+  // Observation du run `47675096191` (2026-12-06T16:46) : le job
+  // « Distribute manager to Firebase » est de nouveau VERT — le correctif des
+  // 9 clés ARB manquantes a rétabli le build. La table le déclarait encore
+  // `failed` sur la base du run `47624909436` (2026-12-06T07:51) : c'est cette
+  // déclaration qui était devenue fausse, pas le canal — la garde
+  // `mobile-distribution-status-guard.yml` le signalait (« canal VERT en CI
+  // mais déclaré failed »). On retire donc l'entrée : `manager` est
+  // réellement vert, la fiche peut annoncer l'app (#6697).
 };
 
 /** Référence du run CI qui a produit l'état ci-dessus (traçabilité). */
-export const MOBILE_DISTRIBUTION_STATUS_SOURCE = 'mobile-distribute-main.yml@47624909436';
+export const MOBILE_DISTRIBUTION_STATUS_SOURCE = 'mobile-distribute-main.yml@47675096191';
 
 /**
  * Le canal de distribution de cette application est-il en échec connu ?
