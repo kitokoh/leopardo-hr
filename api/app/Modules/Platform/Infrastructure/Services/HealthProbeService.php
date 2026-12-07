@@ -7,6 +7,7 @@ namespace App\Modules\Platform\Infrastructure\Services;
 use App\Core\Mail\MailTransportDiagnostics;
 use App\Modules\Notification\Infrastructure\Services\ProductionDeliveryGuard;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Redis;
