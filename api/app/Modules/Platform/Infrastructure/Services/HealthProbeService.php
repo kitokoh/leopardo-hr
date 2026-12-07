@@ -370,6 +370,9 @@ class HealthProbeService
     public function checkMailCached(int $ttlSeconds = 60): array
     {
         try {
+            // Sonde d'INFRASTRUCTURE : la cle est fixe, ne contient aucune donnee
+            // tenant, et le verdict est identique pour tous les tenants.
+            // tenant-cache:shared (#8058)
             /** @var array<string, mixed> $cached */
             $cached = Cache::remember(
                 'health:mail-probe',
