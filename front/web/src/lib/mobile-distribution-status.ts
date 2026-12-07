@@ -81,11 +81,14 @@ export const MOBILE_DISTRIBUTION_STATUS: Record<string, MobileChannelState> = {
   // canal — la garde `mobile-distribution-status-guard.yml` le signalait
   // (« canal EN ÉCHEC en CI mais déclaré ok »).
   //
-  // Conséquence assumée : `isDistributionHealthy()` rend `false` pour
-  // `manager`, donc le catalogue le requalifie en `not_distributed` et
-  // n'affiche plus de bouton d'installation vers un build inexistant
-  // (règle d'honnêteté #6697). On ne sur-promet jamais un canal rouge.
-  'manager': 'failed',
+  // Observation du run `47849880102` (2026-12-07T15:06, sha `182031425`) : le
+  // correctif #10312 bis (`_startupAuthTimer` retiré du bloc `catch`) est en
+  // place et « Distribute manager to Firebase » est de nouveau VERT. La
+  // déclaration `failed` était devenue périmée, et la garde le signalait à
+  // juste titre. L'entrée est donc retirée : `isDistributionHealthy()` rend de
+  // nouveau `true` pour `manager`, le catalogue peut annoncer l'app. La règle
+  // d'honnêteté #6697 reste respectée — le canal est réellement vert, vérifié
+  // sur le run de référence.
   // Observation du run `45984755280` (2026-11-27T10:45) : les ONZE canaux sont
   // VERTS, `hr` compris (« Distribute hr to Firebase » → success). La table
   // déclarait encore `hr-mobile` en `failed` sur la base d'un échec transitoire
@@ -158,18 +161,19 @@ export const MOBILE_DISTRIBUTION_STATUS: Record<string, MobileChannelState> = {
   // `mobile-distribution-status-guard.yml` le signalait (« canal EN ÉCHEC en CI
   // mais déclaré ok »).
   //
-  // Conséquence assumée : `isDistributionHealthy()` rend `false` pour ces trois
-  // apps, donc le catalogue les requalifie en `not_distributed` et n'affiche
-  // plus de bouton d'installation vers un build inexistant (règle d'honnêteté
-  // #6697). On ne sur-promet jamais un canal rouge. Les entrées seront retirées
-  // dès que le correctif de compilation aura rendu les canaux verts — c'est la
-  // garde qui le signalera (« canal VERT en CI mais déclaré failed »).
-  'hr-mobile': 'failed',
-  'employee': 'failed',
+  // Observation du run `47849880102` (2026-12-07T15:06, sha `182031425`) : les
+  // jobs « Distribute hr to Firebase » et « Distribute employee to Firebase »
+  // sont de nouveau VERTS — les 19 canaux du run sont `success`, la cause
+  // racine (`auth_provider.dart`, reliquat #10312) ayant été corrigée. Les
+  // entrées `hr-mobile` et `employee` sont donc retirées : la déclaration
+  // `failed` était devenue périmée, et la garde le signalait à juste titre.
+  // `isDistributionHealthy()` rend de nouveau `true` pour ces deux apps, le
+  // catalogue peut les annoncer. La règle d'honnêteté #6697 reste respectée —
+  // les canaux sont réellement verts, vérifiés sur le run de référence.
 };
 
 /** Référence du run CI qui a produit l'état ci-dessus (traçabilité). */
-export const MOBILE_DISTRIBUTION_STATUS_SOURCE = 'mobile-distribute-main.yml@47746426043';
+export const MOBILE_DISTRIBUTION_STATUS_SOURCE = 'mobile-distribute-main.yml@47849880102';
 
 /**
  * Le canal de distribution de cette application est-il en échec connu ?
