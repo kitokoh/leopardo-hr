@@ -90,13 +90,13 @@ ModuleRoutes::tenantModuleWith('farm', ['module.farm_os'], function (): void {
         Route::get('/operations/late', [FarmOperationController::class, 'late']);
         Route::post('/sites/{site}/operations', [FarmOperationController::class, 'store'])->middleware('api.manager:principal,rh,module:farm_os');
         Route::get('/operations/{operation}', [FarmOperationController::class, 'show']);
-        Route::post('/operations/{operation}/start', [FarmOperationController::class, 'start']);
-        Route::post('/operations/{operation}/complete', [FarmOperationController::class, 'complete']);
-        Route::post('/operations/{operation}/skip', [FarmOperationController::class, 'skip']);
-        Route::post('/operations/{operation}/cancel', [FarmOperationController::class, 'cancel']);
+        Route::post('/operations/{operation}/start', [FarmOperationController::class, 'start'])->middleware('api.manager:principal,rh,module:farm_os');
+        Route::post('/operations/{operation}/complete', [FarmOperationController::class, 'complete'])->middleware('api.manager:principal,rh,module:farm_os');
+        Route::post('/operations/{operation}/skip', [FarmOperationController::class, 'skip'])->middleware('api.manager:principal,rh,module:farm_os');
+        Route::post('/operations/{operation}/cancel', [FarmOperationController::class, 'cancel'])->middleware('api.manager:principal,rh,module:farm_os');
         Route::post('/operations/{operation}/assign', [FarmOperationController::class, 'assign'])->middleware('api.manager:principal,rh,module:farm_os');
-        Route::post('/operations/{operation}/progress', [FarmOperationController::class, 'progress']);
-        Route::post('/operations/{operation}/report-problem', [FarmOperationController::class, 'reportProblem']);
+        Route::post('/operations/{operation}/progress', [FarmOperationController::class, 'progress'])->middleware('api.manager:principal,rh,module:farm_os');
+        Route::post('/operations/{operation}/report-problem', [FarmOperationController::class, 'reportProblem'])->middleware('api.manager:principal,rh,module:farm_os');
 
         // ── T2.1 Intrants et stocks agricoles ──
         // Le journal des mouvements est en LECTURE SEULE : on n'y écrit que par
@@ -184,7 +184,7 @@ ModuleRoutes::tenantModuleWith('farm', ['module.farm_os'], function (): void {
 
         // ── T5.2 Mode hors ligne ──
         // Registre FERME d'operations : tout le reste est refuse et conserve.
-        Route::post('/sync/operations', [FarmAppsController::class, 'submitOperations']);
+        Route::post('/sync/operations', [FarmAppsController::class, 'submitOperations'])->middleware('api.manager:principal,rh,module:farm_os');
         Route::get('/sync/status', [FarmAppsController::class, 'syncStatus']);
         Route::get('/sync/errors', [FarmAppsController::class, 'syncErrors']);
         Route::get('/sync/conflicts', [FarmAppsController::class, 'syncConflicts']);
