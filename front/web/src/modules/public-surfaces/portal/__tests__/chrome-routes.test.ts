@@ -29,10 +29,12 @@ function routeExists(href: string): boolean {
     );
   }
   const segment = clean.replace(/^\//, '');
+  // ADR-0039 §3 étape 1 (#10311) — `(dashboard)` a été extrait dans
+  // `front/dashboard` : un lien du portail public ne peut plus être « servi »
+  // par l'espace authentifié, qui vit désormais sur une autre origine.
   return [
     path.join(appRoot, segment, 'page.tsx'),
     path.join(appRoot, 'business', segment, 'page.tsx'),
-    path.join(appRoot, '(dashboard)', segment, 'page.tsx'),
   ].some((candidate) => fs.existsSync(candidate));
 }
 

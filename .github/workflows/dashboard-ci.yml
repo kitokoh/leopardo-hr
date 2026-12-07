@@ -1,0 +1,121 @@
+name: Web CI - Leopardo Dashboard
+
+# ADR-0039 §3 étape 1 (#10311) — l'espace entreprise authentifié a été extrait
+# de `front/web` dans `front/dashboard` (app.leopardo-rh.com). Il a désormais
+# son propre build, son propre `package.json` et sa propre origine : il lui faut
+# donc sa propre CI. Sans ce workflow, une régression TypeScript dans le
+# dashboard ne serait plus détectée avant le déploiement Vercel.
+#
+# Le workflow est volontairement calqué sur `web-marketing-ci.yml` (mêmes
+# versions d'actions, même politique de concurrence) : deux applications sœurs
+# ne doivent pas diverger sur la façon dont elles sont vérifiées.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'front/dashboard/**'
+      - '.github/workflows/dashboard-ci.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'front/dashboard/**'
+      - '.github/workflows/dashboard-ci.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dashboard-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
+jobs:
+  dashboard-lint:
+    timeout-minutes: 30
+    name: Dashboard Lint
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          lfs: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version: '20.x'
+          cache: 'npm'
+          cache-dependency-path: 'front/dashboard/package-lock.json'
+
+      - name: Install dependencies
+        working-directory: front/dashboard
+        run: npm ci
+
+      - name: Run ESLint
+        working-directory: front/dashboard
+        run: npm run lint
+
+      - name: TypeScript typecheck
+        working-directory: front/dashboard
+        run: npm run typecheck
+
+  dashboard-build:
+    timeout-minutes: 40
+    name: Dashboard Build
+    runs-on: ubuntu-latest
+    needs: dashboard-lint
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          lfs: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version: '20.x'
+          cache: 'npm'
+          cache-dependency-path: 'front/dashboard/package-lock.json'
+
+      - name: Install dependencies
+        working-directory: front/dashboard
+        run: npm ci
+
+      - name: Build
+        working-directory: front/dashboard
+        env:
+          NEXT_TELEMETRY_DISABLED: '1'
+          NEXT_BUILD_CPUS: '2'
+        run: npm run build
+
+  dashboard-tests:
+    timeout-minutes: 30
+    name: Dashboard Tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          lfs: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version: '20.x'
+          cache: 'npm'
+          cache-dependency-path: 'front/dashboard/package-lock.json'
+
+      - name: Install dependencies
+        working-directory: front/dashboard
+        run: npm ci
+
+      - name: Run Jest
+        working-directory: front/dashboard
+        run: npm test -- --ci --maxWorkers=2
