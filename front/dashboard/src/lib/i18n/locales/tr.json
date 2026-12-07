@@ -6706,7 +6706,7 @@
       "titlePlaceholder": "Örn. 3 numaralı pompa yakıt vermiyor",
       "taskPlaceholder": "Örn. Yıllık tank kontrolü",
       "taskType": "Tür",
-      "assignedTo": "Atanan",
+      "assignedTo": "Atanan kişi",
       "workflowHint": "Yaşam döngüsü alan grafiğini izler: bildirildi → atandı → sürüyor → çözüldü → kapandı.",
       "status_reported": "Bildirildi",
       "status_assigned": "Atandı",
@@ -10146,7 +10146,27 @@
       "chooseCategory": "Bir bilet kategorisi seçin.",
       "nameRequired": "Lütfen adınızı girin.",
       "orderFailed": "Sipariş kaydedilemedi.",
-      "networkError": "Ağ kullanılamıyor. Lütfen tekrar deneyin."
+      "networkError": "Ağ kullanılamıyor. Lütfen tekrar deneyin.",
+      "searchPlaceholder": "Etkinlik ara",
+      "filterAction": "Filtrele",
+      "emptyBody": "Aramanızla eşleşen yayınlanmış etkinlik yok.",
+      "soldOut": "Dolu",
+      "aboutTitle": "Hakkında",
+      "programTitle": "Program",
+      "remaining": "kalan yer",
+      "free": "Ücretsiz",
+      "orderHint": "Rezervasyon etkinlik sayfasından, hesap açmadan yapılır.",
+      "rsvpHint": "Bu etkinlik davetiyelidir: organizatörden aldığınız kişisel bağlantıdan yanıtlayın.",
+      "contact": "İletişim"
     }
-  }
+  },
+  "stockMobileLabel": "Stok",
+  "stockMobileScan": "Tara",
+  "stockMobileScanHint": "Ürün bulmak için barkod tarayın",
+  "stockMobileCreateProduct": "Ürün oluştur",
+  "stockMobileNewProductName": "Ürün adı",
+  "stockMobileBarcode": "Barkod",
+  "stockMobileCreate": "Oluştur",
+  "stockMobileUnitCostHint": "Birim maliyet",
+  "stockMobileNoProducts": "Henüz ürün yok"
 }

@@ -10146,7 +10146,18 @@
       "chooseCategory": "Choisissez une catégorie de billet.",
       "nameRequired": "Indiquez votre nom.",
       "orderFailed": "La commande n’a pas pu être enregistrée.",
-      "networkError": "Réseau indisponible. Merci de réessayer."
+      "networkError": "Réseau indisponible. Merci de réessayer.",
+      "searchPlaceholder": "Rechercher un événement",
+      "filterAction": "Filtrer",
+      "emptyBody": "Aucun événement publié ne correspond à votre recherche pour le moment.",
+      "soldOut": "Complet",
+      "aboutTitle": "À propos",
+      "programTitle": "Programme",
+      "remaining": "places restantes",
+      "free": "Gratuit",
+      "orderHint": "La réservation se fait depuis la page de l’événement, sans créer de compte.",
+      "rsvpHint": "Cet événement se gère sur invitation : répondez depuis le lien personnel reçu de l’organisateur.",
+      "contact": "Contact"
     }
   },
   "stockMobileLabel": "Stock",
