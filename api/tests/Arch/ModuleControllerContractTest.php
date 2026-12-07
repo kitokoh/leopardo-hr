@@ -152,6 +152,17 @@ final class ModuleControllerContractTest extends TestCase
                     continue;
                 }
 
+                // Seules les actions DECLAREES par le controleur sont des
+                // routes potentielles. `getMethods()` remonte aussi les
+                // helpers herites de `App\Http\Controllers\Controller`
+                // (`authorize`, `validate`, `authorizeResource`... fournis
+                // par les traits de Laravel) : ce ne sont pas des actions,
+                // elles ne peuvent pas etre routees, et les compter faisait
+                // echouer le test sur TOUT controleur du depot (#10400).
+                if ($method->getDeclaringClass()->getName() !== $reflection->getName()) {
+                    continue;
+                }
+
                 if (! in_array($method->getName(), $wired, true)) {
                     $unreachable[] = $controller.'@'.$method->getName();
                 }

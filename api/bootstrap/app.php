@@ -134,6 +134,26 @@ return Application::configure(basePath: dirname(__DIR__))
         // Defence-in-depth security headers on every response (issue #1469).
         $middleware->append(SecurityHeaders::class);
 
+        // #10400 (suite) — ORDRE `tenant` AVANT `SubstituteBindings`.
+        //
+        // Laravel resout les parametres de route (`{event}`, `{guest}`...) dans
+        // `SubstituteBindings`, qui figure dans la liste de priorite par defaut
+        // AVANT les middleware de route. Sans cette declaration, le modele etait
+        // charge AVANT que `TenantMiddleware` ne lie `current_company` : le
+        // scope global `BelongsToCompany` ne s'appliquait pas, la ligne d'un
+        // AUTRE tenant etait donc trouvee, puis la policy repondait 403 —
+        // confirmant l'existence de la ressource et permettant d'enumerer les
+        // identifiants d'un tenant voisin. Le contrat attendu est 404 uniforme.
+        //
+        // En placant `tenant` avant `SubstituteBindings`, le binding s'execute
+        // sous le scope tenant : une ressource d'un autre tenant n'existe
+        // simplement pas (404), et le fail-closed `tenant_scope_required` reste
+        // arme pour toute requete qui tenterait de contourner le scope.
+        $middleware->prependToPriorityList(
+            before: \Illuminate\Routing\Middleware\SubstituteBindings::class,
+            prepend: TenantMiddleware::class,
+        );
+
         $middleware->alias([
             'tenant' => TenantMiddleware::class,
             // BC-38 PAIEMENTS (#8689) — authentification service-a-service de
