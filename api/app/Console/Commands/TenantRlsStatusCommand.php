@@ -107,6 +107,21 @@ final class TenantRlsStatusCommand extends Command
         'production_material_requirements' => 'etape 7 (#10051)',
         'production_material_orders' => 'etape 7 (#10051)',
         'production_material_order_lines' => 'etape 7 (#10051)',
+
+        // #10284 — lot 8 : plateforme Evenements (BC-42). 9 tables ou une
+        // fuite inter-tenant exposerait la billetterie, les invites, les
+        // prestataires et le budget d'un autre organisateur. Toutes portent
+        // `company_id` (sans FK, conventions tenant §2.6) et une politique
+        // RLS `company_id::text = current_setting('app.current_company_id')`.
+        'events' => 'etape 8 (#10284)',
+        'event_ticket_types' => 'etape 8 (#10284)',
+        'event_ticket_orders' => 'etape 8 (#10284)',
+        'event_tickets' => 'etape 8 (#10284)',
+        'event_guests' => 'etape 8 (#10284)',
+        'event_tasks' => 'etape 8 (#10284)',
+        'event_budget_lines' => 'etape 8 (#10284)',
+        'event_vendors' => 'etape 8 (#10284)',
+        'event_check_ins' => 'etape 8 (#10284)',
     ];
 
     public function handle(): int

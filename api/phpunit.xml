@@ -729,6 +729,10 @@
         </testsuite>
         <testsuite name="Events">
             <file>tests/Feature/Events/EventCatalogueTest.php</file>
+            <file>tests/Feature/Events/EventsControllerContractTest.php</file>
+            <file>tests/Feature/Events/EventsInvariantsTest.php</file>
+            <file>tests/Feature/Events/EventsSolutionManifestTest.php</file>
+            <file>tests/Feature/Events/PublicEventSurfaceTest.php</file>
         </testsuite>
         <testsuite name="Expense">
             <file>tests/Feature/Expense/ExpenseAccountingEntriesFlowTest.php</file>
@@ -2212,6 +2216,10 @@
             <file>tests/Feature/EmployeeLoanControllerTest.php</file>
             <file>tests/Feature/EmployeesManagerRoleCheckTest.php</file>
             <file>tests/Feature/Events/EventCatalogueTest.php</file>
+            <file>tests/Feature/Events/EventsControllerContractTest.php</file>
+            <file>tests/Feature/Events/EventsInvariantsTest.php</file>
+            <file>tests/Feature/Events/EventsSolutionManifestTest.php</file>
+            <file>tests/Feature/Events/PublicEventSurfaceTest.php</file>
             <file>tests/Feature/ExampleTest.php</file>
             <file>tests/Feature/Expense/ExpenseAccountingEntriesFlowTest.php</file>
             <file>tests/Feature/FeatureManifestApiTest.php</file>
