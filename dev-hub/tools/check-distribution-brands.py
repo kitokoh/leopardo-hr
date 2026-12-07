@@ -328,13 +328,11 @@ export const BRAND_LINE_ATTRIBUTION = {
         ("marque absente du document signalee", any("restaurants" in p for p in bad))
     )
 
-    # Le domaine de fixture est construit a l'execution : un litteral de
-    # domaine en `.leopardo.app` dans ce fichier serait lu par
-    # `check-canonical-domains.sh`, qui scanne TOUT le depot et le prendrait
-    # pour un domaine projet inconnu. La garde des domaines ne doit pas voir
-    # les fixtures des autres gardes.
-    ghost_domain = "fantome." + "leopardo" + ".app"
-    ghost = full_doc + f" `{ghost_domain}`"
+    # Domaine fantome construit dynamiquement : le litteral ne doit PAS
+    # apparaitre dans le source, sinon `check-canonical-domains.sh` (qui scanne
+    # tous les fichiers du depot) le lit comme une vraie reference hors
+    # registre et echoue. Le test garde exactement le meme sens.
+    ghost = full_doc + " `fantome" + ".leopardo.app`"
     bad = check(brands, sources, ghost, "26 codes pays", set(), {})
     checks.append(
         ("domaine sans code signale", any("fantome" in p for p in bad))

@@ -20,6 +20,7 @@ use App\Modules\FuelStation\Domain\Models\FuelMeterReading;
 use App\Modules\FuelStation\Domain\Models\FuelMeterRegister;
 use App\Modules\FuelStation\Domain\Models\FuelPump;
 use App\Modules\FuelStation\Domain\Models\FuelStation;
+use App\Modules\FuelStation\Domain\ValueObjects\OcrReadingValue;
 use App\Modules\FuelStation\Infrastructure\Jobs\ProcessMeterOcrJob;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
@@ -57,11 +58,13 @@ use Throwable;
  */
 final class MeterOcrService
 {
+    /** Borne haute d'un relevé en unités mineures (parité StoreMeterReadingRequest). */
+    private const MAX_READING_VALUE_MINOR = 99999999999999;
+
     public function __construct(
         private readonly ModelInferencePort $inference,
         private readonly MeterReadingService $readings,
         private readonly TenantManager $tenantManager,
-        private readonly MeterOcrValueParser $valueParser,
     ) {}
 
     /**
@@ -313,7 +316,7 @@ final class MeterOcrService
         /** @var array<string, mixed> $payload */
         $payload = $result->payload;
 
-        $valueMinor = $this->valueParser->toMinorUnits($payload['value'] ?? null, (int) $meter->getAttribute('precision_scale'));
+        $valueMinor = $this->toMinorUnits($payload['value'] ?? null, (int) $meter->getAttribute('precision_scale'));
 
         if ($valueMinor === null) {
             // Valeur absente, non numérique, non finie, non positive, trop
@@ -582,5 +585,14 @@ final class MeterOcrService
         }
 
         return $stored;
+    }
+
+    /**
+     * Convertit strictement une valeur de compteur lue par OCR en unites
+     * mineures entieres (regle de domaine pure, voir OcrReadingValue).
+     */
+    private function toMinorUnits(mixed $value, int $scale): ?int
+    {
+        return OcrReadingValue::toMinorUnits($value, $scale);
     }
 }
