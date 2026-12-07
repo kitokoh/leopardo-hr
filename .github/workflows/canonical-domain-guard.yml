@@ -39,9 +39,24 @@ jobs:
         with:
           lfs: false
 
+      # La sonde mesure l'INFRASTRUCTURE (zone DNS + TLS + réponse HTTP), pas
+      # le code : tant que la zone n'est pas configurée, elle échoue pour une
+      # raison qu'aucun commit ne peut corriger. `continue-on-error` garde le
+      # signal (job orange, `::error` nommés, run visible dans l'onglet
+      # Actions) sans peindre `main` en rouge pour l'état d'un hébergeur —
+      # même arbitrage que `deploy-drift-guard.yml` et
+      # `launch-observability-smoke.yml`. Les TESTS du garde, eux, restent
+      # bloquants : ils vérifient la logique, pas le DNS.
       - name: Garde domaine canonique (#8062)
+        id: live
+        continue-on-error: true
         run: bash dev-hub/tools/check-canonical-domain-live.sh
 
       - name: Tests du garde
         if: always()
         run: bash dev-hub/tools/tests/check-canonical-domain-live.test.sh
+
+      - name: Rappel de l'action propriétaire
+        if: steps.live.outcome == 'failure'
+        run: |
+          echo "::warning title=Domaine canonique non opérationnel (#8062)::La zone DNS de leopardo-rh.com ne résout pas. Action PROPRIÉTAIRE requise (enregistrements A/CNAME + TLS). Le job reste orange, pas rouge : ce n'est pas un défaut de code."
