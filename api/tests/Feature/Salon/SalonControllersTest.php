@@ -79,6 +79,8 @@ class SalonControllersTest extends TestCase
         ]);
         $this->companyB = $companyB;
 
+        // Salon du tenant A cree pour peupler la base ; jamais lu directement
+        // par un test, donc pas de propriete dediee.
         $this->makeSalon($companyA, 'atelier-a', 'Atelier A');
         $this->makeSalon($companyB, 'atelier-b', 'Atelier B');
 
