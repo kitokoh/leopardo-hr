@@ -44,8 +44,18 @@ front/web/public/*.png          !filter !diff !merge -text
 # `validate-and-sync` (`git diff --exit-code`) rougissait sur main. Les deux
 # règles `brand/*.png` et `brand/*.webp` ci-dessous appliquent enfin au PNG la
 # parité voulue par #5698 (le webp de #7682 l'avait déjà, pas le PNG).
+# #10324 (constat 2026-12-06) : le glob `og/*.png` ne franchit pas `/`, donc
+# les 8 visuels Open Graph de vitrines (`og/surfaces/<vertical>.png`) restaient
+# sous le filtre LFS global `*.png` et étaient commités en POINTEURS. Même
+# trou que #10277 pour `surfaces/**` : on généralise à tout `og/**`.
+front/web/public/og/**/*.png    !filter !diff !merge -text
 front/web/public/og/*.png       !filter !diff !merge -text
 front/web/public/brand/*.png    !filter !diff !merge -text
+# #10324 — même trou pour les captures produit : `screenshots/*.png` ne
+# franchit pas `/`, donc `screenshots/web/*.png`, `screenshots/admin/*.png`,
+# `screenshots/kiosk/*.png` et `screenshots/web-offline/*.png` (32 fichiers
+# servis par la vitrine) restaient en pointeurs LFS.
+front/web/public/screenshots/**/*.png !filter !diff !merge -text
 front/web/public/screenshots/*.png !filter !diff !merge -text
 front/web/public/surfaces/**/*.png !filter !diff !merge -text
 # #10304 (constat 2026-12-05) : même trou pour les PNG d'installation d'une

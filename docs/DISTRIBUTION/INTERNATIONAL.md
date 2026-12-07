@@ -278,10 +278,20 @@ investit l'ingénierie (voir §0.1 pour l'arbitrage entre les deux).
 6. Golfe + Afrique anglophone — anglais, partenaires
 ```
 
-**Pourquoi cet ordre :** chaque étape réutilise la locale et le paiement de la
-précédente. On n'ouvre un marché que quand le coût marginal est proche de zéro.
-Ouvrir la Turquie en premier coûterait une locale, un canal et un support pour
-un seul marché.
+**Pourquoi cet ordre de vente :** chaque étape réutilise la locale et le
+paiement de la précédente. On n'ouvre un marché que quand le coût marginal est
+proche de zéro. Ouvrir la Turquie en premier coûterait une locale, un canal et
+un support pour un seul marché.
+
+**Règle de priorité quand les deux ordres se contredisent :** l'**ordre de
+vente** décide de l'allocation commerciale (où l'on prospecte, où l'on signe) ;
+l'**ordre d'investissement** décide de l'allocation d'ingénierie (quel
+référentiel de paie on valide en premier). Un désaccord entre les deux ne se
+tranche pas en choisissant un camp : il se tranche en vérifiant **laquelle des
+deux ressources est le goulot** — si l'ingénierie est le goulot, on suit l'ordre
+d'investissement ; si c'est le commercial, on suit l'ordre de vente. Aucun
+document ne peut donc plus contredire l'autre sans nommer la ressource qu'il
+privilégie.
 
 **Ce que cet ordre ne dit pas :** il ne dit pas où valider un référentiel de
 paie. Le Golfe et l'Afrique anglophone reçoivent l'effort d'ingénierie **avant**
