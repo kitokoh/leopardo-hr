@@ -115,14 +115,14 @@ en ligne de chaque vitrine, selon la règle 4 ci-dessus.
 
 | Domaine | Statut | Verticale | Surcharge d'environnement |
 |---|---|---|---|
-| `restaurants.leopardo.app` | target | Restaurant | `NEXT_PUBLIC_SURFACE_DOMAIN_RESTAURANT` |
-| `marche.leopardo.app` | target | Retail | `NEXT_PUBLIC_SURFACE_DOMAIN_RETAIL` |
-| `sejours.leopardo.app` | target | Hôtellerie | `NEXT_PUBLIC_SURFACE_DOMAIN_HOSPITALITY` |
-| `entreprises.leopardo.app` | target | B2B | `NEXT_PUBLIC_SURFACE_DOMAIN_TRADE` |
-| `billets.leopardo.app` | target | Billets | `NEXT_PUBLIC_SURFACE_DOMAIN_TRAVEL` |
-| `pharmacies.leopardo.app` | target | Pharmacie | `NEXT_PUBLIC_SURFACE_DOMAIN_PHARMACY` |
-| `mobilite.leopardo.app` | target | Mobilité (VTC / taxi) | `NEXT_PUBLIC_SURFACE_DOMAIN_VTC` |
-| `emploi.leopardo.app` | target | Emploi (Careers) | `NEXT_PUBLIC_SURFACE_DOMAIN_CAREERS` |
+| `tablo.app` | target | Restaurant (Tablo) | `NEXT_PUBLIC_SURFACE_DOMAIN_RESTAURANT` |
+| `soko.app` | target | Retail (Soko) | `NEXT_PUBLIC_SURFACE_DOMAIN_RETAIL` |
+| `sejora.com` | target | Hôtellerie (Sejora) | `NEXT_PUBLIC_SURFACE_DOMAIN_HOSPITALITY` |
+| `prosource.africa` | target | B2B (ProSource) | `NEXT_PUBLIC_SURFACE_DOMAIN_TRADE` |
+| `tikeo.app` | target | Billets (Tikeo) | `NEXT_PUBLIC_SURFACE_DOMAIN_TRAVEL` |
+| `officina.app` | target | Pharmacie (Officina) | `NEXT_PUBLIC_SURFACE_DOMAIN_PHARMACY` |
+| `korsa.app` | target | Mobilité (Korsa) | `NEXT_PUBLIC_SURFACE_DOMAIN_VTC` |
+| `postul.jobs` | target | Emploi (Postul) | `NEXT_PUBLIC_SURFACE_DOMAIN_CAREERS` |
 | `decouvrir.leopardo.app` | target | Portail tout-en-un (`/decouvrir`, marque « Leopardo Découvrir ») | `NEXT_PUBLIC_SURFACE_DOMAIN_HUB` |
 | `web.leopardo.app` | target | Front web (hôte du proxy API same-origin) | `VITE_API_PROXY_BASE_URL` |
 

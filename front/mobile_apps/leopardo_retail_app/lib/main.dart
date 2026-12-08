@@ -16,7 +16,7 @@ import 'package:url_strategy/url_strategy.dart';
 
 import 'app_router.dart';
 
-/// Entrée de **Leopardo Marché** — application dédiée à la verticale `retail`.
+/// Entrée de **Soko** — application dédiée à la verticale `retail`.
 ///
 /// ## Ce que cette app est
 ///
@@ -43,7 +43,7 @@ import 'app_router.dart';
 /// Par défaut, Flutter web rend chaque route en `/#/restaurants/le-bistrot` :
 /// le fragment n'est jamais envoyé au serveur, donc aucun crawler ne voit
 /// l'URL. `setPathUrlStrategy` fait lire/écrire le chemin réel, ce qui est la
-/// condition pour que `marche.leopardo.app` soit indexable.
+/// condition pour que `soko.app` soit indexable.
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
 
@@ -58,7 +58,7 @@ void main() {
   runApp(
     const ProviderScope(
       child: StartupGate(
-        appName: 'Leopardo Marché',
+        appName: 'Soko',
         initializer: _bootstrap,
         criticalInitializer: _criticalBootstrap,
         optionalInitializer: _optionalBootstrap,
@@ -98,7 +98,7 @@ class LeopardoRetailApp extends ConsumerWidget {
     final strings = ref.watch(appStringsProvider);
 
     return MaterialApp.router(
-      title: 'Leopardo Marché',
+      title: 'Soko',
       // Thème PROPRE à l'app grand public, aligné sur le portail web. Le thème
       // de la verticale (palette, contraste AA) est appliqué par les écrans du
       // socle via `surfaceTheme(identity)` — ici on pose la base commune.

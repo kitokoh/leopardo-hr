@@ -27,7 +27,7 @@ une app unique mais **neuf** :
   visiteur qui ne sait pas encore ce qu'il cherche, et qui doit pouvoir passer
 d'un restaurant à une pharmacie sans changer d'application ;
 - les **huit apps dédiées** servent le visiteur qui sait déjà — celui qui
-  arrive par `restaurants.leopardo.app` ou par un QR code de boutique.
+  arrive par `tablo.app` ou par un QR code de boutique.
 
 Le **moteur** (découverte, fiches, parcours des huit verticales, identités de
 vitrine, catalogue de chaînes, thème public) vit dans le package partagé
@@ -60,7 +60,7 @@ identité produit, son routeur et son `main.dart`. Huit copies d'un moteur de
 - la **couleur de marque** de la verticale est dans le manifeste web et
   `theme-color` (restaurant `#C2410C`, retail `#4338CA`, …) ;
 - le **domaine canonique** propre apparaît dans `og:url`
-  (`restaurants.leopardo.app`, …) ;
+  (`tablo.app`, …) ;
 - le **deep link** est `leopardo://<vertical>/…` : un QR code de restaurant
   n'ouvre pas l'app pharmacie ;
 - le **bootstrap social** ne connaît qu'UNE verticale : un chemin d'une autre

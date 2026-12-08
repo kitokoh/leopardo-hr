@@ -79,7 +79,7 @@ describe('adaptateur B2B', () => {
 describe('identité B2B', () => {
   it('est déclarée avec son propre domaine', () => {
     expect(surfaceRegistry.get('trade')).toBe(TRADE_SURFACE);
-    expect(TRADE_SURFACE.canonicalDomain).toBe('entreprises.leopardo.app');
+    expect(TRADE_SURFACE.canonicalDomain).toBe('prosource.africa');
     expect(TRADE_SURFACE.basePath).toBe('/entreprises');
   });
 });

@@ -32,19 +32,19 @@ celui de la locale `fr` ; les locales `en`, `tr`, `ar` portent leur propre nom.
 
 | Verticale | Marque (nom propre) | Domaine canonique | `basePath` | Fichier d'identité | Statut |
 |---|---|---|---|---|---|
-| `restaurant` | **Leopardo Restaurants** | `restaurants.leopardo.app` | `/restaurants` | `restaurants/identity/restaurant-identity.ts` | `implémenté` |
-| `retail` | **Leopardo Marché** | `marche.leopardo.app` | `/boutiques` | `retail/identity/retail-identity.ts` | `implémenté` |
-| `hospitality` | **Leopardo Séjours** | `sejours.leopardo.app` | `/stay` | `hospitality/identity/hospitality-identity.ts` | `implémenté` |
-| `trade` | **Leopardo Entreprises** | `entreprises.leopardo.app` | `/entreprises` | `trade/identity/trade-identity.ts` | `implémenté` |
-| `travel` | **Leopardo Billets** | `billets.leopardo.app` | `/billets` | `travel/identity/travel-identity.ts` | `implémenté` |
-| `pharmacy` | **Leopardo Pharmacies** | `pharmacies.leopardo.app` | `/pharmacies` | `pharmacy/identity/pharmacy-identity.ts` | `implémenté` |
-| `vtc` | **Leopardo Mobilité** | `mobilite.leopardo.app` | `/operateurs` | `vtc/identity/mobility-identity.ts` | `implémenté` |
-| `careers` | **Leopardo Emploi** | `emploi.leopardo.app` | `/emploi` | `careers/identity/careers-identity.ts` | `implémenté` |
+| `restaurant` | **Tablo** | `tablo.app` | `/restaurants` | `restaurants/identity/restaurant-identity.ts` | `implémenté` |
+| `retail` | **Soko** | `soko.app` | `/boutiques` | `retail/identity/retail-identity.ts` | `implémenté` |
+| `hospitality` | **Sejora** | `sejora.com` | `/stay` | `hospitality/identity/hospitality-identity.ts` | `implémenté` |
+| `trade` | **ProSource** | `prosource.africa` | `/entreprises` | `trade/identity/trade-identity.ts` | `implémenté` |
+| `travel` | **Tikeo** | `tikeo.app` | `/billets` | `travel/identity/travel-identity.ts` | `implémenté` |
+| `pharmacy` | **Officina** | `officina.app` | `/pharmacies` | `pharmacy/identity/pharmacy-identity.ts` | `implémenté` |
+| `vtc` | **Korsa** | `korsa.app` | `/operateurs` | `vtc/identity/mobility-identity.ts` | `implémenté` |
+| `careers` | **Postul** | `postul.jobs` | `/emploi` | `careers/identity/careers-identity.ts` | `implémenté` |
 | *(tout-en-un)* | **Leopardo Découvrir** | `decouvrir.leopardo.app` | `/decouvrir` | `portal/` + `brand-line.ts` | `implémenté` |
 
 **L'exemple demandé — les restaurateurs — est donc déjà une marque à part
-entière :** nom propre (`Leopardo Restaurants`), domaine propre
-(`restaurants.leopardo.app`), palette braise/ambre (`#C2410C`), icône propre,
+entière :** nom propre (`Tablo`), domaine propre
+(`tablo.app`), palette braise/ambre (`#C2410C`), icône propre,
 image Open Graph propre, quatre locales. Ce n'est pas une route du site
 principal : c'est une surface dont le cloisonnement par hôte est testé.
 
@@ -69,14 +69,14 @@ Chaque marque porte un `attribution.source` **unique**, posé en `utm_source` :
 | Marque | `utm_source` |
 |---|---|
 | Leopardo Découvrir | `leopardo-decouvrir` |
-| Leopardo Restaurants | `leopardo-restaurants` |
-| Leopardo Marché | `leopardo-marche` |
-| Leopardo Séjours | `leopardo-sejours` |
-| Leopardo Entreprises | `leopardo-entreprises` |
-| Leopardo Billets | `leopardo-billets` |
-| Leopardo Pharmacies | `leopardo-pharmacies` |
-| Leopardo Mobilité | `leopardo-mobilite` |
-| Leopardo Emploi | `leopardo-emploi` |
+| Tablo | `leopardo-restaurants` |
+| Soko | `leopardo-marche` |
+| Sejora | `leopardo-sejours` |
+| ProSource | `leopardo-entreprises` |
+| Tikeo | `leopardo-billets` |
+| Officina | `leopardo-pharmacies` |
+| Korsa | `leopardo-mobilite` |
+| Postul | `leopardo-emploi` |
 
 **Invariant opposé par le code :** deux marques ne peuvent pas partager un
 `source`. Si elles le partageaient, l'analytique ne pourrait plus dire par
@@ -84,7 +84,7 @@ quelle marque un client est arrivé — et toute la stratégie multi-marques
 deviendrait un coût sans mesure.
 
 **Règle de distribution :** un lien sortant d'une marque porte **son** `source`,
-jamais celui d'une autre. Un lien « Leopardo Restaurants » qui porte
+jamais celui d'une autre. Un lien « Tablo » qui porte
 `utm_source=leopardo-decouvrir` fausse la mesure des deux marques.
 
 ## 5. Ce qui est implémenté, et ce qui ne l'est pas
@@ -101,8 +101,8 @@ jamais celui d'une autre. Un lien « Leopardo Restaurants » qui porte
 
 | Manque | Impact distribution | Propriétaire |
 |---|---|---|
-| Les domaines `*.leopardo.app` sont en statut `target`, pas `live` | une marque sans domaine résolu n'est pas trouvable | Humain (DNS) |
-| `trade` attend son provisionnement de déploiement | la marque Entreprises n'est pas servie | Oui |
+| Les domaines dédiés (`tablo.app`, etc.) et `decouvrir.leopardo.app` sont en statut `target`, pas `live` | une marque sans domaine résolu n'est pas trouvable | Humain (DNS) |
+| `trade` attend son provisionnement de déploiement | la marque ProSource n'est pas servie | Oui |
 | L'espace authentifié `(dashboard)` partage encore l'origine des vitrines | un client d'une marque atterrit sur l'app principale | Oui (ADR-0039 étape 1) |
 | Aucune page de marque dans `docs/DISTRIBUTION/` avant ce document | le commercial ne savait pas quoi vendre sous quel nom | **fait ici** |
 
@@ -116,14 +116,14 @@ Chaque marque a son propre parcours d'achat, et c'est tout l'intérêt :
 
 | Marque | Qui achète | Ce qu'il cherche | Où il va |
 |---|---|---|---|
-| Leopardo Restaurants | restaurateur, groupe de restauration | planning, pourboires, pointage cuisine | `restaurants.leopardo.app` |
-| Leopardo Marché | commerçant, supérette | caisse, stock, équipe | `marche.leopardo.app` |
-| Leopardo Séjours | hôtelier, gestionnaire | planning saisonnier, extras | `sejours.leopardo.app` |
-| Leopardo Entreprises | PME B2B, négoce | devis, chantiers, paie | `entreprises.leopardo.app` |
-| Leopardo Billets | agence de voyage | réservations, commissions | `billets.leopardo.app` |
-| Leopardo Pharmacies | pharmacien | gardes, planning, paie | `pharmacies.leopardo.app` |
-| Leopardo Mobilité | opérateur VTC/taxi | courses, chauffeurs, paie | `mobilite.leopardo.app` |
-| Leopardo Emploi | recruteur, candidat | offres, candidatures | `emploi.leopardo.app` |
+| Tablo | restaurateur, groupe de restauration | planning, pourboires, pointage cuisine | `tablo.app` |
+| Soko | commerçant, supérette | caisse, stock, équipe | `soko.app` |
+| Sejora | hôtelier, gestionnaire | planning saisonnier, extras | `sejora.com` |
+| ProSource | PME B2B, négoce | devis, chantiers, paie | `prosource.africa` |
+| Tikeo | agence de voyage | réservations, commissions | `tikeo.app` |
+| Officina | pharmacien | gardes, planning, paie | `officina.app` |
+| Korsa | opérateur VTC/taxi | courses, chauffeurs, paie | `korsa.app` |
+| Postul | recruteur, candidat | offres, candidatures | `postul.jobs` |
 | Leopardo Découvrir | visiteur qui ne sait pas encore | la vue d'ensemble | `decouvrir.leopardo.app` |
 
 **Conséquence pour la distribution :** on ne fait pas une campagne « Leopardo ».
@@ -134,11 +134,11 @@ problème nommé.
 ## 7. Ce que la distribution doit faire de ce document
 
 1. **Nommer la marque dans chaque action de `SUIVI.md`.** Une action « vidéo
-   restauration » est une action de la marque *Leopardo Restaurants*, pas de
+   restauration » est une action de la marque *Tablo*, pas de
    « Leopardo ».
 2. **Utiliser le `utm_source` de la marque** dans tout lien sortant.
 3. **Ne pas promettre un domaine qui n'est pas `live`.** Tant que
-   `restaurants.leopardo.app` n'est pas résolu, on renvoie vers le `basePath`
+   `tablo.app` n'est pas résolu, on renvoie vers le `basePath`
    servi, pas vers le domaine cible.
 4. **Signaler tout écart** entre ce tableau et le code : c'est un bug de
    distribution, pas une nuance.

@@ -1,5 +1,5 @@
 /**
- * Enrichissement social des fiches de **Leopardo Pharmacies**.
+ * Enrichissement social des fiches de **Officina**.
  *
  * ## Le problème que ce script résout — et celui qu'il ne résout PAS
  *
@@ -30,9 +30,9 @@
 
   var VERTICAL = {
     prefix: '/pharmacies/',
-    title: '{name} — Pharmacies | Leopardo Pharmacies',
+    title: '{name} — Pharmacies | Officina',
     description:
-      'Trouvez une officine, ses horaires et sa garde, près de chez vous. {name} sur Leopardo Pharmacies.',
+      'Trouvez une officine, ses horaires et sa garde, près de chez vous. {name} sur Officina.',
     numeric: false
   };
 

@@ -17,7 +17,7 @@
 4. L'**espace entreprise authentifié** (`(dashboard)/*` : RH, paie, comptabilité, santé, CRM, POS, etc.).
 
 Bien que `public-surfaces-deploy.yml` déploie déjà 1 projet Vercel par verticale, tous utilisent `rootDirectory: front/web`. Sans cloisonnement strict côté proxy ni séparation physique à terme :
-- une requête hors périmètre sur `restaurants.leopardo.app/dashboard` pouvait être réécrite en `/restaurants/dashboard` (traitée comme un slug) ou déclencher une redirection vers `/auth/login` ;
+- une requête hors périmètre sur `tablo.app/dashboard` pouvait être réécrite en `/restaurants/dashboard` (traitée comme un slug) ou déclencher une redirection vers `/auth/login` ;
 - sur l'origine partagée, pages publiques et espace authentifié partagent le même bundle, le même layout racine et la même origine navigateur ;
 - un bug TypeScript/Next dans `(dashboard)` bloque le build des vitrines publiques.
 

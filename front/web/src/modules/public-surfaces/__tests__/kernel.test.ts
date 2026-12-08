@@ -18,10 +18,10 @@ import {
 function identity(overrides: Partial<SurfaceIdentity> = {}): SurfaceIdentity {
   return {
     vertical: 'restaurant',
-    displayName: 'Leopardo Restaurants',
-    shortName: 'Restaurants',
+    displayName: 'Tablo',
+    shortName: 'Tablo',
     tagline: 'Trouvez votre table, réservez en deux gestes.',
-    canonicalDomain: 'restaurants.leopardo.app',
+    canonicalDomain: 'tablo.app',
     basePath: '/restaurants',
     allowedPrefixes: ['/restaurants', '/shop', '/order'],
     discoveryType: 'restaurant',
@@ -89,7 +89,7 @@ describe('assertSurfaceIdentity', () => {
 
   it('refuse un domaine avec schéma', () => {
     expect(() =>
-      assertSurfaceIdentity(identity({ canonicalDomain: 'https://restaurants.leopardo.app' })),
+      assertSurfaceIdentity(identity({ canonicalDomain: 'https://tablo.app' })),
     ).toThrow(/canonicalDomain/);
   });
 
@@ -106,7 +106,7 @@ describe('registre', () => {
   it('résout une verticale déclarée', () => {
     const registry = createSurfaceRegistry([identity()]);
 
-    expect(resolveSurface(registry, 'restaurant')?.displayName).toBe('Leopardo Restaurants');
+    expect(resolveSurface(registry, 'restaurant')?.displayName).toBe('Tablo');
   });
 
   it('est fail-closed sur une verticale inconnue', () => {
@@ -136,7 +136,7 @@ describe('registre', () => {
 
 describe('domaine canonique', () => {
   it('utilise la valeur déclarée sans surcharge', () => {
-    expect(resolveSurfaceDomain(identity(), {})).toBe('restaurants.leopardo.app');
+    expect(resolveSurfaceDomain(identity(), {})).toBe('tablo.app');
   });
 
   it('accepte une surcharge par variable dédiée', () => {
@@ -152,12 +152,12 @@ describe('domaine canonique', () => {
       resolveSurfaceDomain(identity(), {
         NEXT_PUBLIC_SURFACE_DOMAIN_RESTAURANT: 'https://nope/x',
       }),
-    ).toBe('restaurants.leopardo.app');
+    ).toBe('tablo.app');
   });
 
   it('construit une URL absolue', () => {
     expect(surfaceUrl(identity(), '/restaurants/chez-nous', {})).toBe(
-      'https://restaurants.leopardo.app/restaurants/chez-nous',
+      'https://tablo.app/restaurants/chez-nous',
     );
   });
 });

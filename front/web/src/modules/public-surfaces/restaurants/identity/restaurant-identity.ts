@@ -22,7 +22,7 @@ export const RESTAURANT_SURFACE: SurfaceIdentity = {
   displayName: copy.displayName,
   shortName: copy.shortName,
   tagline: copy.tagline,
-  canonicalDomain: 'restaurants.leopardo.app',
+  canonicalDomain: 'tablo.app',
   basePath: '/restaurants',
   allowedPrefixes: ['/restaurants', '/shop', '/order'],
   discoveryType: 'restaurant',

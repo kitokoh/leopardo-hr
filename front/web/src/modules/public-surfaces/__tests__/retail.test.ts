@@ -72,7 +72,7 @@ describe('adaptateur retail', () => {
 describe('identité retail', () => {
   it('est déclarée avec son propre domaine', () => {
     expect(surfaceRegistry.get('retail')).toBe(RETAIL_SURFACE);
-    expect(RETAIL_SURFACE.canonicalDomain).toBe('marche.leopardo.app');
+    expect(RETAIL_SURFACE.canonicalDomain).toBe('soko.app');
     expect(RETAIL_SURFACE.basePath).toBe('/boutiques');
   });
 });

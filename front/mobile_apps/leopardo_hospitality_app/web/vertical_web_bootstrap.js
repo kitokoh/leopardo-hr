@@ -1,5 +1,5 @@
 /**
- * Enrichissement social des fiches de **Leopardo Séjours**.
+ * Enrichissement social des fiches de **Sejora**.
  *
  * ## Le problème que ce script résout — et celui qu'il ne résout PAS
  *
@@ -30,9 +30,9 @@
 
   var VERTICAL = {
     prefix: '/stay/',
-    title: '{name} — Séjours | Leopardo Séjours',
+    title: '{name} — Séjours | Sejora',
     description:
-      'Hôtels, résidences et maisons d'hôtes — réservation directe. {name} sur Leopardo Séjours.',
+      'Hôtels, résidences et maisons d'hôtes — réservation directe. {name} sur Sejora.',
     numeric: false
   };
 

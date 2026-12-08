@@ -145,7 +145,7 @@ describe('identité restaurant', () => {
   });
 
   it('porte son propre domaine et son propre chemin', () => {
-    expect(RESTAURANT_SURFACE.canonicalDomain).toBe('restaurants.leopardo.app');
+    expect(RESTAURANT_SURFACE.canonicalDomain).toBe('tablo.app');
     expect(RESTAURANT_SURFACE.basePath).toBe('/restaurants');
   });
 

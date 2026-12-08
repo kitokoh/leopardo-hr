@@ -33,7 +33,7 @@ type EnvLike = Readonly<Record<string, string | undefined>>;
 /**
  * Normalise un host de requête en hôte nu comparable.
  *
- * - retire le port (`restaurants.leopardo.app:3000` → `restaurants.leopardo.app`) ;
+ * - retire le port (`tablo.app:3000` → `tablo.app`) ;
  * - minuscules (les hôtes sont insensibles à la casse) ;
  * - retire un `www.` de tête (même site, pas une verticale différente) ;
  * - retire un point final (`example.com.` est un FQDN valide).
@@ -113,7 +113,7 @@ export function isSurfaceHost(
 /**
  * Chemin à servir pour une requête arrivée sur le domaine d'une vitrine.
  *
- * Sur `restaurants.leopardo.app/chez-marcel`, le visiteur ne doit pas voir
+ * Sur `tablo.app/chez-marcel`, le visiteur ne doit pas voir
  * `/restaurants/chez-marcel` : le domaine EST la verticale, donc le préfixe
  * est redondant. On le retire quand il est déjà là (un lien interne qui pointe
  * `/restaurants/x` depuis le domaine de la vitrine reste valide), et on
@@ -199,7 +199,7 @@ function isStaticOrSurfaceAsset(pathname: string, vertical: SurfaceVertical): bo
 
 /**
  * Décision fail-closed pour une requête reçue sur le domaine propre d'une
- * vitrine (`restaurants.leopardo.app`, etc.).
+ * vitrine (`tablo.app`, etc.).
  *
  * - `/` → réécriture vers `identity.basePath`
  * - préfixes de la verticale (`identity.allowedPrefixes`), mentions légales,

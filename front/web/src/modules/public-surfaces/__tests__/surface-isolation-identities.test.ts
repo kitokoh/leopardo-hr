@@ -88,18 +88,18 @@ describe('cloisonnement strict des domaines vitrines', () => {
   });
 
   it('retourne 404 sans fuite SaaS dans proxy() sur un hôte dédié', () => {
-    const reqRoot = new NextRequest('https://restaurants.leopardo.app/', {
-      headers: { host: 'restaurants.leopardo.app' },
+    const reqRoot = new NextRequest('https://tablo.app/', {
+      headers: { host: 'tablo.app' },
     });
     const resRoot = proxy(reqRoot);
     expect(resRoot.status).toBe(200);
     expect(resRoot.headers.get('x-middleware-rewrite')).toBe(
-      'https://restaurants.leopardo.app/restaurants',
+      'https://tablo.app/restaurants',
     );
 
     for (const path of ['/dashboard', '/employees', '/payroll', '/auth/login', '/business', '/boutiques']) {
-      const req = new NextRequest(`https://restaurants.leopardo.app${path}`, {
-        headers: { host: 'restaurants.leopardo.app' },
+      const req = new NextRequest(`https://tablo.app${path}`, {
+        headers: { host: 'tablo.app' },
       });
       const res = proxy(req);
       expect(res.status).toBe(404);
@@ -226,9 +226,9 @@ describe('identités complètes des 8 vitrines grand public', () => {
     const entries = buildVerticalSitemap(restaurant, { restaurantSlugs: ['chez-marcel'] });
     const urls = entries.map((e) => e.url);
 
-    expect(urls).toContain('https://restaurants.leopardo.app/');
-    expect(urls).toContain('https://restaurants.leopardo.app/chez-marcel');
-    expect(urls.every((u) => u.startsWith('https://restaurants.leopardo.app/'))).toBe(true);
+    expect(urls).toContain('https://tablo.app/');
+    expect(urls).toContain('https://tablo.app/chez-marcel');
+    expect(urls.every((u) => u.startsWith('https://tablo.app/'))).toBe(true);
     expect(urls.some((u) => u.includes('/business') || u.includes('/boutiques'))).toBe(false);
   });
 

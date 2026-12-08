@@ -15,7 +15,7 @@ export const HOSPITALITY_SURFACE: SurfaceIdentity = {
   displayName: copy.displayName,
   shortName: copy.shortName,
   tagline: copy.tagline,
-  canonicalDomain: 'sejours.leopardo.app',
+  canonicalDomain: 'sejora.com',
   basePath: '/stay',
   allowedPrefixes: ['/stay'],
   discoveryType: 'hospitality_property',

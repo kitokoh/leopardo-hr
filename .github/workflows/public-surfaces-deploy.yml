@@ -23,8 +23,8 @@ name: Deploy Public Surfaces - Vercel
 #
 # ## Pourquoi un projet Vercel par vitrine
 #
-# Chaque vitrine a son domaine canonique (`restaurants.leopardo.app`,
-# `pharmacies.leopardo.app`…) et son identité. Un seul projet Vercel partagé
+# Chaque vitrine a son domaine canonique (`tablo.app`,
+# `officina.app`…) et son identité. Un seul projet Vercel partagé
 # servirait six domaines depuis un même build : impossible de déployer la
 # pharmacie sans republier le restaurant, et impossible d'avoir un cache ou un
 # rollback indépendant. Un projet par vitrine est la seule topologie qui rende

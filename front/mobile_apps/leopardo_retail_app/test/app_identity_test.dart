@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:leopardo_surface/leopardo_surface.dart';
 
-/// Garde d'identite et de routeur de **Leopardo Marché**.
+/// Garde d'identite et de routeur de **Soko**.
 ///
 /// ## Le defaut que ces tests ferment
 ///
@@ -29,7 +29,7 @@ void main() {
       expect(manifest.existsSync(), isTrue, reason: 'manifeste absent');
 
       final json = manifest.readAsStringSync();
-      final hasName = json.contains('Leopardo Marché');
+      final hasName = json.contains('Soko');
       final hasPlaceholder = json.contains('A new Flutter project.');
 
       expect(hasName, isTrue, reason: 'nom incorrect');
@@ -41,9 +41,9 @@ void main() {
       expect(index.existsSync(), isTrue, reason: 'index.html absent');
 
       final html = index.readAsStringSync();
-      final hasTitle = html.contains('<title>Leopardo Marché');
+      final hasTitle = html.contains('<title>Soko');
       final hasPlaceholder = html.contains('A new Flutter project.');
-      final hasDomain = html.contains('marche.leopardo.app');
+      final hasDomain = html.contains('soko.app');
 
       expect(hasTitle, isTrue, reason: 'titre incorrect');
       expect(hasPlaceholder, isFalse, reason: 'placeholder Flutter');
@@ -55,7 +55,7 @@ void main() {
       expect(manifest.existsSync(), isTrue, reason: 'manifeste absent');
 
       final xml = manifest.readAsStringSync();
-      final hasLabel = xml.contains('android:label="Leopardo Marché"');
+      final hasLabel = xml.contains('android:label="Soko"');
       final hasAppId = xml.contains('com.leopardo.retail');
 
       expect(hasLabel, isTrue, reason: 'android:label incorrect');
@@ -80,7 +80,7 @@ void main() {
       expect(plist.existsSync(), isTrue, reason: 'Info.plist absent');
 
       final xml = plist.readAsStringSync();
-      final hasName = xml.contains('Leopardo Marché');
+      final hasName = xml.contains('Soko');
 
       expect(hasName, isTrue, reason: 'nom incorrect');
     });
@@ -124,7 +124,7 @@ void main() {
       expect(identity, isNotNull, reason: 'identite absente');
 
       final domain = identity!.canonicalDomain;
-      expect(domain, 'marche.leopardo.app', reason: 'domaine divergent');
+      expect(domain, 'soko.app', reason: 'domaine divergent');
     });
   });
 }

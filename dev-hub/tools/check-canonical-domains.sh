@@ -55,16 +55,16 @@ REGISTRY=(
   # Vitrines publiques verticales (#9577) — domaines canoniques déclarés par
   # chaque identité de surface. `target` : réservés, DNS à raccorder au moment
   # de la mise en ligne de chaque vitrine (même règle que les autres `target`).
-  $'restaurants.leopardo.app\ttarget'
-  $'marche.leopardo.app\ttarget'
-  $'sejours.leopardo.app\ttarget'
-  $'entreprises.leopardo.app\ttarget'
-  $'billets.leopardo.app\ttarget'
-  $'pharmacies.leopardo.app\ttarget'
+  $'tablo.app\ttarget'
+  $'soko.app\ttarget'
+  $'sejora.com\ttarget'
+  $'prosource.africa\ttarget'
+  $'tikeo.app\ttarget'
+  $'officina.app\ttarget'
   # #9622 — vitrine Mobilité (VTC / taxi), 7e surface grand public.
-  $'mobilite.leopardo.app\ttarget'
+  $'korsa.app\ttarget'
   # #9629 — vitrine Emploi (Careers), 8e surface grand public.
-  $'emploi.leopardo.app\ttarget'
+  $'postul.jobs\ttarget'
   # #10276 — portail tout-en-un de la gamme grand public (« Leopardo
   # Découvrir »), marque étalon de mesure du marketing. `target` : DNS à
   # raccorder à la mise en ligne de la marque.
@@ -124,7 +124,7 @@ for f in "${FILES[@]}"; do
       echo "::error::Domaine 'deprecated' référencé dans ${f} : ${domain}"
       errors=$((errors + 1))
     fi
-  done < <(grep -oE '([a-z0-9-]+\.)+(leopardo-rh\.com|leopardo\.app)|gestionemployerbackend\.onrender\.com|leo-admin\.pages\.dev' "${f}" 2>/dev/null || true)
+  done < <(grep -oE '([a-z0-9-]+\.)+(leopardo-rh\.com|leopardo\.app|tablo\.app|soko\.app|sejora\.com|prosource\.africa|tikeo\.app|officina\.app|korsa\.app|postul\.jobs)|tablo\.app|soko\.app|sejora\.com|prosource\.africa|tikeo\.app|officina\.app|korsa\.app|postul\.jobs|gestionemployerbackend\.onrender\.com|leo-admin\.pages\.dev' "${f}" 2>/dev/null || true)
 done
 
 # --- Cohérence registre garde <-> docs/ops/DOMAINS.md ------------------------

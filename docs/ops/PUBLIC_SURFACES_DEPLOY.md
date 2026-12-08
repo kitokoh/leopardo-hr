@@ -29,12 +29,12 @@ rollback indépendant.
 
 | Vitrine | Domaine canonique | Route |
 |---|---|---|
-| Restaurant | `restaurants.leopardo.app` | `/restaurants` |
-| Retail | `marche.leopardo.app` | `/boutiques` |
-| Hôtellerie | `sejours.leopardo.app` | `/stay` |
-| B2B | `entreprises.leopardo.app` | `/entreprises` |
-| Billets | `billets.leopardo.app` | `/billets` |
-| Pharmacie | `pharmacies.leopardo.app` | `/pharmacies` |
+| Restaurant | `tablo.app` | `/restaurants` |
+| Retail | `soko.app` | `/boutiques` |
+| Hôtellerie | `sejora.com` | `/stay` |
+| B2B | `prosource.africa` | `/entreprises` |
+| Billets | `tikeo.app` | `/billets` |
+| Pharmacie | `officina.app` | `/pharmacies` |
 
 Les domaines sont surchargeables par `NEXT_PUBLIC_SURFACE_DOMAIN_<VERTICAL>` et
 déclarés dans `docs/ops/DOMAINS.md` (garde `check-canonical-domains.sh`).

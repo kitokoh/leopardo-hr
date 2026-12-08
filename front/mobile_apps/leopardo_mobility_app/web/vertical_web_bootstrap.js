@@ -1,5 +1,5 @@
 /**
- * Enrichissement social des fiches de **Leopardo Mobilité**.
+ * Enrichissement social des fiches de **Korsa**.
  *
  * ## Le problème que ce script résout — et celui qu'il ne résout PAS
  *
@@ -30,9 +30,9 @@
 
   var VERTICAL = {
     prefix: '/operateurs/',
-    title: '{name} — Mobilité | Leopardo Mobilité',
+    title: '{name} — Mobilité | Korsa',
     description:
-      'Opérateurs de transport vérifiés — demandez un trajet. {name} sur Leopardo Mobilité.',
+      'Opérateurs de transport vérifiés — demandez un trajet. {name} sur Korsa.',
     numeric: false
   };
 

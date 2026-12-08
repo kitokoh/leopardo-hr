@@ -331,7 +331,7 @@ List<RouteBase> surfaceDetailRoutes(SurfaceVertical vertical) {
 ///
 /// ## `initialLocation`
 ///
-/// `/` par défaut : sur un domaine dédié (`restaurants.leopardo.app`), la
+/// `/` par défaut : sur un domaine dédié (`tablo.app`), la
 /// racine EST l'accueil de la verticale. L'app multi-verticales conserve
 /// `/home` pour ne pas changer ses liens existants.
 GoRouter buildSurfaceRouter({

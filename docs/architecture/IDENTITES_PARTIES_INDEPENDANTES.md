@@ -37,14 +37,14 @@ Chaque vitrine est un bounded context dans
 
 | Verticale | `basePath` | Domaine canonique | Palette | Icône |
 |---|---|---|---|---|
-| `restaurant` | `/restaurants` | `restaurants.leopardo.app` | `#C2410C` | `/surfaces/restaurant/icon.svg` |
-| `retail` | `/boutiques` | `marche.leopardo.app` | `#4338CA` | `/surfaces/retail/icon.svg` |
-| `hospitality` | `/stay` | `sejours.leopardo.app` | `#0F766E` | `/surfaces/hospitality/icon.svg` |
-| `trade` | `/entreprises` | `entreprises.leopardo.app` | `#1E3A8A` | `/surfaces/trade/icon.svg` |
-| `travel` | `/billets` | `billets.leopardo.app` | `#6D28D9` | `/surfaces/travel/icon.svg` |
-| `pharmacy` | `/pharmacies` | `pharmacies.leopardo.app` | `#047857` | `/surfaces/pharmacy/icon.svg` |
-| `vtc` | `/operateurs` | `mobilite.leopardo.app` | `#1F2937` | `/surfaces/vtc/icon.svg` |
-| `careers` | `/emploi` | `emploi.leopardo.app` | `#166534` | `/surfaces/careers/icon.svg` |
+| `restaurant` | `/restaurants` | `tablo.app` | `#C2410C` | `/surfaces/restaurant/icon.svg` |
+| `retail` | `/boutiques` | `soko.app` | `#4338CA` | `/surfaces/retail/icon.svg` |
+| `hospitality` | `/stay` | `sejora.com` | `#0F766E` | `/surfaces/hospitality/icon.svg` |
+| `trade` | `/entreprises` | `prosource.africa` | `#1E3A8A` | `/surfaces/trade/icon.svg` |
+| `travel` | `/billets` | `tikeo.app` | `#6D28D9` | `/surfaces/travel/icon.svg` |
+| `pharmacy` | `/pharmacies` | `officina.app` | `#047857` | `/surfaces/pharmacy/icon.svg` |
+| `vtc` | `/operateurs` | `korsa.app` | `#1F2937` | `/surfaces/vtc/icon.svg` |
+| `careers` | `/emploi` | `postul.jobs` | `#166534` | `/surfaces/careers/icon.svg` |
 
 Ce qui est **opposé par un test** :
 
@@ -87,14 +87,14 @@ existants et sont distincts deux à deux.
 
 | App | `applicationId` / bundle id | Nom visible | Verticale |
 |---|---|---|---|
-| `leopardo_restaurant_app` | `com.leopardo.restaurant` | Leopardo Restaurants | `restaurant` |
-| `leopardo_retail_app` | `com.leopardo.retail` | Leopardo Marché | `retail` |
-| `leopardo_hospitality_app` | `com.leopardo.hospitality` | Leopardo Séjours | `hospitality` |
-| `leopardo_trade_app` | `com.leopardo.trade` | Leopardo Entreprises | `trade` |
-| `leopardo_travel_app` | `com.leopardo.travel` | Leopardo Billets | `travel` |
-| `leopardo_pharmacy_app` | `com.leopardo.pharmacy` | Leopardo Pharmacies | `pharmacy` |
-| `leopardo_mobility_app` | `com.leopardo.mobility` | Leopardo Mobilité | `vtc` |
-| `leopardo_careers_app` | `com.leopardo.careers` | Leopardo Emploi | `careers` |
+| `leopardo_restaurant_app` | `com.leopardo.restaurant` | Tablo | `restaurant` |
+| `leopardo_retail_app` | `com.leopardo.retail` | Soko | `retail` |
+| `leopardo_hospitality_app` | `com.leopardo.hospitality` | Sejora | `hospitality` |
+| `leopardo_trade_app` | `com.leopardo.trade` | ProSource | `trade` |
+| `leopardo_travel_app` | `com.leopardo.travel` | Tikeo | `travel` |
+| `leopardo_pharmacy_app` | `com.leopardo.pharmacy` | Officina | `pharmacy` |
+| `leopardo_mobility_app` | `com.leopardo.mobility` | Korsa | `vtc` |
+| `leopardo_careers_app` | `com.leopardo.careers` | Postul | `careers` |
 
 Chaque app n'assemble que son identité, son routeur (`buildSurfaceRouter` avec
 **une seule** `SurfaceVertical`) et son `main.dart` ; le moteur vit dans

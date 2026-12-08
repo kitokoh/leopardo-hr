@@ -133,7 +133,7 @@ void main() {
           vertical: SurfaceVertical.restaurant,
           displayName: 'Test',
           tagline: 'Accroche',
-          canonicalDomain: 'restaurants.leopardo.app',
+          canonicalDomain: 'tablo.app',
           palette: const SurfacePalette(
             primary: '#C2410C',
             onPrimary: '#FFFFFF',
@@ -153,7 +153,7 @@ void main() {
         vertical: SurfaceVertical.restaurant,
         displayName: '   ',
         tagline: 'Accroche',
-        canonicalDomain: 'restaurants.leopardo.app',
+        canonicalDomain: 'tablo.app',
         palette: valid().palette,
       );
 
@@ -165,7 +165,7 @@ void main() {
         vertical: SurfaceVertical.restaurant,
         displayName: 'Test',
         tagline: 'Accroche',
-        canonicalDomain: 'https://restaurants.leopardo.app',
+        canonicalDomain: 'https://tablo.app',
         palette: valid().palette,
       );
 
@@ -177,7 +177,7 @@ void main() {
         vertical: SurfaceVertical.restaurant,
         displayName: 'Test',
         tagline: 'Accroche',
-        canonicalDomain: 'restaurants.leopardo.app',
+        canonicalDomain: 'tablo.app',
         palette: const SurfacePalette(
           primary: 'rouge',
           onPrimary: '#FFFFFF',
@@ -196,7 +196,7 @@ void main() {
         vertical: SurfaceVertical.restaurant,
         displayName: 'Test',
         tagline: 'Accroche',
-        canonicalDomain: 'restaurants.leopardo.app',
+        canonicalDomain: 'tablo.app',
         palette: const SurfacePalette(
           primary: '#FFFFFF',
           onPrimary: '#FFFFFF',
@@ -222,7 +222,7 @@ void main() {
         vertical: SurfaceVertical.retail,
         displayName: 'Autre',
         tagline: 'Accroche',
-        canonicalDomain: 'restaurants.leopardo.app',
+        canonicalDomain: 'tablo.app',
         palette: valid().palette,
       );
 

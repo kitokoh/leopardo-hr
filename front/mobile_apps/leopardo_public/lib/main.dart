@@ -32,7 +32,7 @@ import 'app_router.dart';
 /// visiteur qui ne sait pas encore ce qu'il cherche, et qui doit pouvoir
 /// passer d'un restaurant à une pharmacie sans changer d'application. Les huit
 /// apps dédiées servent le visiteur qui sait déjà — celui qui arrive par
-/// `restaurants.leopardo.app` ou par un QR code de boutique.
+/// `tablo.app` ou par un QR code de boutique.
 ///
 /// ## Le choix le plus important de ce fichier : aucun écran de connexion
 ///

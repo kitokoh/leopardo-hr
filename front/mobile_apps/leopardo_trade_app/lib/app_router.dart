@@ -2,7 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:leopardo_surface/leopardo_surface.dart';
 
-/// Routeur de **Leopardo Entreprises** — une seule verticale.
+/// Routeur de **ProSource** — une seule verticale.
 ///
 /// ## Ce que ce fichier ne fait pas
 ///
@@ -14,7 +14,7 @@ import 'package:leopardo_surface/leopardo_surface.dart';
 ///
 /// ## `initialLocation: '/'`
 ///
-/// Sur un domaine dédié (`entreprises.leopardo.app`), la racine EST l'accueil de la verticale.
+/// Sur un domaine dédié (`prosource.africa`), la racine EST l'accueil de la verticale.
 /// L'app multi-verticales conserve `/home` pour ne pas casser ses liens
 /// existants ; ici il n'y a rien à préserver.
 final appRouterProvider = Provider<GoRouter>((ref) {

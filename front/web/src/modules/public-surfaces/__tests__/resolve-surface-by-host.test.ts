@@ -32,14 +32,14 @@ const NO_ENV = {} as Readonly<Record<string, string | undefined>>;
 
 describe('normalizeHost', () => {
   it('retire le port, la casse, le www et le point final', () => {
-    expect(normalizeHost('Restaurants.Leopardo.App:3000')).toBe('restaurants.leopardo.app');
+    expect(normalizeHost('Tablo.App:3000')).toBe('tablo.app');
     // Les hôtes sont CONSTRUITS, jamais écrits en littéral : la garde
     // `check-canonical-domains.sh` refuse tout domaine projet inconnu dans le
     // code, et un hôte d'attaque n'a pas à figurer au registre des domaines.
     const canonical = surfaceRegistry.get('restaurant')!.canonicalDomain;
 
     expect(normalizeHost(`www.${canonical}`)).toBe(canonical);
-    expect(normalizeHost('restaurants.leopardo.app.')).toBe('restaurants.leopardo.app');
+    expect(normalizeHost('tablo.app.')).toBe('tablo.app');
   });
 
   it('rend une chaîne vide pour une entrée absente ou vide', () => {
@@ -118,7 +118,7 @@ describe('resolveVerticalByHost', () => {
     const env = { NEXT_PUBLIC_SURFACE_DOMAIN_RESTAURANT: 'restaurants.staging.exemple.tld' };
 
     expect(
-      resolveVerticalByHost('restaurants.leopardo.app', surfaceRegistry, env),
+      resolveVerticalByHost('tablo.app', surfaceRegistry, env),
     ).toBeNull();
   });
 
@@ -126,7 +126,7 @@ describe('resolveVerticalByHost', () => {
     const env = { NEXT_PUBLIC_SURFACE_DOMAIN_RESTAURANT: 'https://pas-un-host/' };
 
     expect(
-      resolveVerticalByHost('restaurants.leopardo.app', surfaceRegistry, env)?.vertical,
+      resolveVerticalByHost('tablo.app', surfaceRegistry, env)?.vertical,
     ).toBe('restaurant');
   });
 });

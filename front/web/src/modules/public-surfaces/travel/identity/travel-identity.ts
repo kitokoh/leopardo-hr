@@ -15,7 +15,7 @@ export const TRAVEL_SURFACE: SurfaceIdentity = {
   displayName: copy.displayName,
   shortName: copy.shortName,
   tagline: copy.tagline,
-  canonicalDomain: 'billets.leopardo.app',
+  canonicalDomain: 'tikeo.app',
   basePath: '/billets',
   allowedPrefixes: ['/billets', '/travel/contact'],
   discoveryType: 'travel',

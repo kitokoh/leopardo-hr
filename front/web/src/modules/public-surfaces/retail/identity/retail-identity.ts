@@ -16,7 +16,7 @@ export const RETAIL_SURFACE: SurfaceIdentity = {
   displayName: copy.displayName,
   shortName: copy.shortName,
   tagline: copy.tagline,
-  canonicalDomain: 'marche.leopardo.app',
+  canonicalDomain: 'soko.app',
   basePath: '/boutiques',
   allowedPrefixes: [
     '/boutiques',

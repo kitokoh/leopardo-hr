@@ -1,6 +1,6 @@
 {
-    "name": "Leopardo Restaurants",
-    "short_name": "Restaurants",
+    "name": "Tablo",
+    "short_name": "Tablo",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#C2410C",

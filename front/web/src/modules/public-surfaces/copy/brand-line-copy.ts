@@ -54,35 +54,35 @@ const FR: BrandLineCopyCatalog = {
       'Trouver un professionnel, un service ou une offre sans savoir à quelle verticale il appartient.',
   },
   restaurants: {
-    displayName: 'Leopardo Restaurants',
+    displayName: 'Tablo',
     problem: 'Trouver une table, consulter la carte et réserver en deux gestes.',
   },
   retail: {
-    displayName: 'Leopardo Marché',
+    displayName: 'Soko',
     problem: 'Voir le catalogue des boutiques près de chez soi et commander.',
   },
   hospitality: {
-    displayName: 'Leopardo Séjours',
+    displayName: 'Sejora',
     problem: 'Trouver une disponibilité et réserver un hébergement en direct.',
   },
   trade: {
-    displayName: 'Leopardo Entreprises',
+    displayName: 'ProSource',
     problem: 'Identifier des fournisseurs et négociants vérifiés et demander un devis.',
   },
   travel: {
-    displayName: 'Leopardo Billets',
+    displayName: 'Tikeo',
     problem: 'Comparer des trajets datés et réserver une place.',
   },
   pharmacy: {
-    displayName: 'Leopardo Pharmacies',
+    displayName: 'Officina',
     problem: 'Trouver une officine, ses horaires et sa garde.',
   },
   vtc: {
-    displayName: 'Leopardo Mobilité',
+    displayName: 'Korsa',
     problem: 'Comparer des opérateurs et obtenir un chauffeur maintenant.',
   },
   careers: {
-    displayName: 'Leopardo Emploi',
+    displayName: 'Postul',
     problem: 'Trouver les offres des entreprises qui recrutent et postuler.',
   },
 };
@@ -94,35 +94,35 @@ const EN: BrandLineCopyCatalog = {
       'Find a professional, a service or an offer without knowing which vertical it belongs to.',
   },
   restaurants: {
-    displayName: 'Leopardo Restaurants',
+    displayName: 'Tablo',
     problem: 'Find a table, browse the menu and book in two taps.',
   },
   retail: {
-    displayName: 'Leopardo Market',
+    displayName: 'Soko',
     problem: 'Browse nearby shops and order from their catalogue.',
   },
   hospitality: {
-    displayName: 'Leopardo Stays',
+    displayName: 'Sejora',
     problem: 'Check availability and book accommodation direct.',
   },
   trade: {
-    displayName: 'Leopardo Business',
+    displayName: 'ProSource',
     problem: 'Find verified suppliers and request a quote.',
   },
   travel: {
-    displayName: 'Leopardo Tickets',
+    displayName: 'Tikeo',
     problem: 'Compare dated journeys and book a seat.',
   },
   pharmacy: {
-    displayName: 'Leopardo Pharmacies',
+    displayName: 'Officina',
     problem: 'Find a pharmacy, its opening hours and on-call duty.',
   },
   vtc: {
-    displayName: 'Leopardo Mobility',
+    displayName: 'Korsa',
     problem: 'Compare operators and get a driver now.',
   },
   careers: {
-    displayName: 'Leopardo Jobs',
+    displayName: 'Postul',
     problem: 'Find openings from hiring companies and apply.',
   },
 };
@@ -134,35 +134,35 @@ const TR: BrandLineCopyCatalog = {
       'Hangi sektöre ait olduğunu bilmeden bir uzman, hizmet veya teklif bulun.',
   },
   restaurants: {
-    displayName: 'Leopardo Restoranlar',
+    displayName: 'Tablo',
     problem: 'Masa bulun, menüye bakın ve iki dokunuşla rezervasyon yapın.',
   },
   retail: {
-    displayName: 'Leopardo Pazar',
+    displayName: 'Soko',
     problem: 'Yakındaki mağazaların kataloğunu görün ve sipariş verin.',
   },
   hospitality: {
-    displayName: 'Leopardo Konaklama',
+    displayName: 'Sejora',
     problem: 'Müsaitliği görün ve konaklamayı doğrudan rezerve edin.',
   },
   trade: {
-    displayName: 'Leopardo İşletmeler',
+    displayName: 'ProSource',
     problem: 'Doğrulanmış tedarikçileri bulun ve teklif isteyin.',
   },
   travel: {
-    displayName: 'Leopardo Biletler',
+    displayName: 'Tikeo',
     problem: 'Tarihli yolculukları karşılaştırın ve yer ayırtın.',
   },
   pharmacy: {
-    displayName: 'Leopardo Eczaneler',
+    displayName: 'Officina',
     problem: 'Bir eczane, çalışma saatleri ve nöbet bilgisini bulun.',
   },
   vtc: {
-    displayName: 'Leopardo Ulaşım',
+    displayName: 'Korsa',
     problem: 'Operatörleri karşılaştırın ve hemen bir sürücü bulun.',
   },
   careers: {
-    displayName: 'Leopardo İş',
+    displayName: 'Postul',
     problem: 'İşe alan şirketlerin ilanlarını bulun ve başvurun.',
   },
 };
@@ -173,35 +173,35 @@ const AR: BrandLineCopyCatalog = {
     problem: 'اعثر على مهني أو خدمة أو عرض دون معرفة القطاع الذي ينتمي إليه.',
   },
   restaurants: {
-    displayName: 'ليوباردو مطاعم',
+    displayName: 'تابلو',
     problem: 'اعثر على طاولة واطّلع على القائمة واحجز بلمستين.',
   },
   retail: {
-    displayName: 'ليوباردو سوق',
+    displayName: 'سوكو',
     problem: 'اطّلع على كتالوج المتاجر القريبة واطلب منها.',
   },
   hospitality: {
-    displayName: 'ليوباردو إقامة',
+    displayName: 'سيجورا',
     problem: 'تحقّق من التوفّر واحجز الإقامة مباشرة.',
   },
   trade: {
-    displayName: 'ليوباردو أعمال',
+    displayName: 'برو سورس',
     problem: 'اعثر على موردين موثّقين واطلب عرض سعر.',
   },
   travel: {
-    displayName: 'ليوباردو تذاكر',
+    displayName: 'تيكيو',
     problem: 'قارن الرحلات المؤرّخة واحجز مقعدك.',
   },
   pharmacy: {
-    displayName: 'ليوباردو صيدليات',
+    displayName: 'أوفيسينا',
     problem: 'اعثر على صيدلية وساعات عملها ومناوبتها.',
   },
   vtc: {
-    displayName: 'ليوباردو تنقّل',
+    displayName: 'كورسا',
     problem: 'قارن المشغّلين واحصل على سائق الآن.',
   },
   careers: {
-    displayName: 'ليوباردو وظائف',
+    displayName: 'بوستول',
     problem: 'اعثر على عروض الشركات التي توظّف وتقدّم للوظيفة.',
   },
 };

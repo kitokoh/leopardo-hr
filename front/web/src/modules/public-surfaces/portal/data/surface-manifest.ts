@@ -26,7 +26,7 @@ const SURFACE_CATEGORIES: Readonly<Record<SurfaceVertical, readonly string[]>> =
 /**
  * Construit le manifeste PWA propre à une vitrine verticale.
  *
- * Sur son domaine dédié (`restaurants.leopardo.app`), l'app installée démarre
+ * Sur son domaine dédié (`tablo.app`), l'app installée démarre
  * à `/` et reste bornée à `/` (`scope: '/'`), avec son nom, son icône SVG et sa
  * couleur `theme_color` propres. Sur le portail partagé, elle reste bornée à
  * son `basePath`.

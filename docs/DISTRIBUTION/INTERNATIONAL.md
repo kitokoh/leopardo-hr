@@ -175,14 +175,14 @@ C'est l'angle le plus fort, parce qu'il parle du métier du client.
 
 | Marque | Marché naturel | Message d'entrée |
 |---|---|---|
-| Leopardo Restaurants | DZ, MA, TN, FR | « le planning de votre restaurant, sans tableur » |
-| Leopardo Pharmacies | DZ, MA, TN | « les gardes et le planning de votre officine » |
-| Leopardo Séjours | MA, TN, TR | « la saison, les extras, la paie » |
-| Leopardo Marché | DZ, MA, SN, CI | « votre caisse et votre équipe » |
-| Leopardo Entreprises | tous | « vos chantiers, vos devis, votre paie » |
-| Leopardo Billets | DZ, MA, TN | « vos réservations et vos commissions » |
-| Leopardo Mobilité | DZ, MA, SN, CI | « vos courses et vos chauffeurs » |
-| Leopardo Emploi | tous | « vos offres et vos candidatures » |
+| Tablo | DZ, MA, TN, FR | « le planning de votre restaurant, sans tableur » |
+| Officina | DZ, MA, TN | « les gardes et le planning de votre officine » |
+| Sejora | MA, TN, TR | « la saison, les extras, la paie » |
+| Soko | DZ, MA, SN, CI | « votre caisse et votre équipe » |
+| ProSource | tous | « vos chantiers, vos devis, votre paie » |
+| Tikeo | DZ, MA, TN | « vos réservations et vos commissions » |
+| Korsa | DZ, MA, SN, CI | « vos courses et vos chauffeurs » |
+| Postul | tous | « vos offres et vos candidatures » |
 
 **Pourquoi ça marche à l'international :** un restaurateur à Casablanca et un
 restaurateur à Lyon ont le même problème. La marque et le message sont

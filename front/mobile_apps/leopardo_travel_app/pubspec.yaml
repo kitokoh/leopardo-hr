@@ -1,5 +1,5 @@
 name: leopardo_travel_app
-description: "Leopardo Billets — application mobile grand public dédiée à la verticale travel."
+description: "Tikeo — application mobile grand public dédiée à la verticale travel."
 publish_to: 'none'
 
 version: 1.0.0+1
@@ -19,7 +19,7 @@ environment:
 #
 # `leopardo_public` reste l'app MULTI-VERTICALES : elle sert le visiteur qui ne
 # sait pas encore ce qu'il cherche. Cette app sert celui qui sait déjà — il
-# arrive par `billets.leopardo.app` ou par un QR code, et il ne doit pas se demander s'il
+# arrive par `tikeo.app` ou par un QR code, et il ne doit pas se demander s'il
 # est au bon endroit.
 dependencies:
   flutter:

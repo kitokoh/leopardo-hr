@@ -181,14 +181,14 @@ se noient dans un agrégat et l'on ne sait jamais quel message convertit.
 | Marque | Domaine | Rôle | Audience | Verticale | Problème résolu | `utm_source` |
 |---|---|---|---|---|---|---|
 | **Leopardo Découvrir** | `decouvrir.leopardo.app` | tout-en-un | grand public | — (toutes) | Trouver un professionnel, un service ou une offre sans savoir à quelle verticale il appartient | `leopardo-decouvrir` |
-| **Leopardo Restaurants** | `restaurants.leopardo.app` | spécialisée | grand public | restaurant | Trouver une table, consulter la carte et réserver en deux gestes | `leopardo-restaurants` |
-| **Leopardo Marché** | `marche.leopardo.app` | spécialisée | grand public | retail | Voir le catalogue des boutiques près de chez soi et commander | `leopardo-marche` |
-| **Leopardo Séjours** | `sejours.leopardo.app` | spécialisée | grand public | hospitality | Trouver une disponibilité et réserver un hébergement en direct | `leopardo-sejours` |
-| **Leopardo Entreprises** | `entreprises.leopardo.app` | spécialisée | professionnel | trade | Identifier des fournisseurs et négociants vérifiés et demander un devis | `leopardo-entreprises` |
-| **Leopardo Billets** | `billets.leopardo.app` | spécialisée | grand public | travel | Comparer des trajets datés et réserver une place | `leopardo-billets` |
-| **Leopardo Pharmacies** | `pharmacies.leopardo.app` | spécialisée | grand public | pharmacy | Trouver une officine, ses horaires et sa garde | `leopardo-pharmacies` |
-| **Leopardo Mobilité** | `mobilite.leopardo.app` | spécialisée | grand public | vtc | Comparer des opérateurs et obtenir un chauffeur maintenant | `leopardo-mobilite` |
-| **Leopardo Emploi** | `emploi.leopardo.app` | spécialisée | grand public | careers | Trouver les offres des entreprises qui recrutent et postuler | `leopardo-emploi` |
+| **Tablo** | `tablo.app` | spécialisée | grand public | restaurant | Trouver une table, consulter la carte et réserver en deux gestes | `leopardo-restaurants` |
+| **Soko** | `soko.app` | spécialisée | grand public | retail | Voir le catalogue des boutiques près de chez soi et commander | `leopardo-marche` |
+| **Sejora** | `sejora.com` | spécialisée | grand public | hospitality | Trouver une disponibilité et réserver un hébergement en direct | `leopardo-sejours` |
+| **ProSource** | `prosource.africa` | spécialisée | professionnel | trade | Identifier des fournisseurs et négociants vérifiés et demander un devis | `leopardo-entreprises` |
+| **Tikeo** | `tikeo.app` | spécialisée | grand public | travel | Comparer des trajets datés et réserver une place | `leopardo-billets` |
+| **Officina** | `officina.app` | spécialisée | grand public | pharmacy | Trouver une officine, ses horaires et sa garde | `leopardo-pharmacies` |
+| **Korsa** | `korsa.app` | spécialisée | grand public | vtc | Comparer des opérateurs et obtenir un chauffeur maintenant | `leopardo-mobilite` |
+| **Postul** | `postul.jobs` | spécialisée | grand public | careers | Trouver les offres des entreprises qui recrutent et postuler | `leopardo-emploi` |
 
 ---
 

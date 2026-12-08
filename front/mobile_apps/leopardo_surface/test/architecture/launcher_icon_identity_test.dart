@@ -10,8 +10,8 @@ import 'package:flutter_test/flutter_test.dart';
 /// une icône de lancement par verticale, à partir de l'icône SVG de cette
 /// verticale. Avant ce correctif, les huit `ic_launcher.png` des apps dédiées
 /// étaient **le même fichier** (`md5 d616acd6…`) : huit identités de store,
-/// une seule icône. Un utilisateur qui installait Leopardo Restaurants et
-/// Leopardo Pharmacies voyait deux fois la même vignette sur son écran
+/// une seule icône. Un utilisateur qui installait Tablo et
+/// Officina voyait deux fois la même vignette sur son écran
 /// d'accueil.
 ///
 /// ## Pourquoi un test et pas une convention

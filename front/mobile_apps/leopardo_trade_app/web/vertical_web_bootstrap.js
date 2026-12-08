@@ -1,5 +1,5 @@
 /**
- * Enrichissement social des fiches de **Leopardo Entreprises**.
+ * Enrichissement social des fiches de **ProSource**.
  *
  * ## Le problème que ce script résout — et celui qu'il ne résout PAS
  *
@@ -30,9 +30,9 @@
 
   var VERTICAL = {
     prefix: '/entreprises/',
-    title: '{name} — Entreprises | Leopardo Entreprises',
+    title: '{name} — Entreprises | ProSource',
     description:
-      'Fournisseurs et négociants vérifiés — import, export et marché domestique. {name} sur Leopardo Entreprises.',
+      'Fournisseurs et négociants vérifiés — import, export et marché domestique. {name} sur ProSource.',
     numeric: false
   };
 

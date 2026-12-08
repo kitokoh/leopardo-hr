@@ -7,7 +7,7 @@
  *
  * ## Pourquoi un domaine séparé de `travel`
  *
- * `billets.leopardo.app` vend un trajet **daté et réservé à l'avance**. La
+ * `tikeo.app` vend un trajet **daté et réservé à l'avance**. La
  * mobilité vend une **course immédiate** dans une ville. Deux temporalités,
  * deux publics, deux parcours : les réunir aurait forcé la vitrine Billets à
  * porter un mode de recherche qui n'est pas le sien.
@@ -23,7 +23,7 @@ export const MOBILITY_SURFACE: SurfaceIdentity = {
   displayName: copy.displayName,
   shortName: copy.shortName,
   tagline: copy.tagline,
-  canonicalDomain: 'mobilite.leopardo.app',
+  canonicalDomain: 'korsa.app',
   basePath: '/operateurs',
   allowedPrefixes: ['/operateurs'],
   discoveryType: 'vtc_operator',

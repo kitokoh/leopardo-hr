@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:leopardo_surface/leopardo_surface.dart';
 
-/// Garde d'identite et de routeur de **Leopardo Emploi**.
+/// Garde d'identite et de routeur de **Postul**.
 ///
 /// ## Le defaut que ces tests ferment
 ///
@@ -29,7 +29,7 @@ void main() {
       expect(manifest.existsSync(), isTrue, reason: 'manifeste absent');
 
       final json = manifest.readAsStringSync();
-      final hasName = json.contains('Leopardo Emploi');
+      final hasName = json.contains('Postul');
       final hasPlaceholder = json.contains('A new Flutter project.');
 
       expect(hasName, isTrue, reason: 'nom incorrect');
@@ -41,9 +41,9 @@ void main() {
       expect(index.existsSync(), isTrue, reason: 'index.html absent');
 
       final html = index.readAsStringSync();
-      final hasTitle = html.contains('<title>Leopardo Emploi');
+      final hasTitle = html.contains('<title>Postul');
       final hasPlaceholder = html.contains('A new Flutter project.');
-      final hasDomain = html.contains('emploi.leopardo.app');
+      final hasDomain = html.contains('postul.jobs');
 
       expect(hasTitle, isTrue, reason: 'titre incorrect');
       expect(hasPlaceholder, isFalse, reason: 'placeholder Flutter');
@@ -55,7 +55,7 @@ void main() {
       expect(manifest.existsSync(), isTrue, reason: 'manifeste absent');
 
       final xml = manifest.readAsStringSync();
-      final hasLabel = xml.contains('android:label="Leopardo Emploi"');
+      final hasLabel = xml.contains('android:label="Postul"');
       final hasAppId = xml.contains('com.leopardo.careers');
 
       expect(hasLabel, isTrue, reason: 'android:label incorrect');
@@ -80,7 +80,7 @@ void main() {
       expect(plist.existsSync(), isTrue, reason: 'Info.plist absent');
 
       final xml = plist.readAsStringSync();
-      final hasName = xml.contains('Leopardo Emploi');
+      final hasName = xml.contains('Postul');
 
       expect(hasName, isTrue, reason: 'nom incorrect');
     });
@@ -124,7 +124,7 @@ void main() {
       expect(identity, isNotNull, reason: 'identite absente');
 
       final domain = identity!.canonicalDomain;
-      expect(domain, 'emploi.leopardo.app', reason: 'domaine divergent');
+      expect(domain, 'postul.jobs', reason: 'domaine divergent');
     });
   });
 }

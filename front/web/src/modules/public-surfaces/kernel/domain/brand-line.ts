@@ -121,7 +121,7 @@ export const BRAND_LINE: readonly BrandLine[] = [
   },
   {
     key: 'restaurants',
-    domain: 'restaurants.leopardo.app',
+    domain: 'tablo.app',
     role: 'specialised',
     audience: 'consumer',
     vertical: 'restaurant',
@@ -130,7 +130,7 @@ export const BRAND_LINE: readonly BrandLine[] = [
   },
   {
     key: 'retail',
-    domain: 'marche.leopardo.app',
+    domain: 'soko.app',
     role: 'specialised',
     audience: 'consumer',
     vertical: 'retail',
@@ -139,7 +139,7 @@ export const BRAND_LINE: readonly BrandLine[] = [
   },
   {
     key: 'hospitality',
-    domain: 'sejours.leopardo.app',
+    domain: 'sejora.com',
     role: 'specialised',
     audience: 'consumer',
     vertical: 'hospitality',
@@ -148,7 +148,7 @@ export const BRAND_LINE: readonly BrandLine[] = [
   },
   {
     key: 'trade',
-    domain: 'entreprises.leopardo.app',
+    domain: 'prosource.africa',
     role: 'specialised',
     audience: 'business',
     vertical: 'trade',
@@ -157,7 +157,7 @@ export const BRAND_LINE: readonly BrandLine[] = [
   },
   {
     key: 'travel',
-    domain: 'billets.leopardo.app',
+    domain: 'tikeo.app',
     role: 'specialised',
     audience: 'consumer',
     vertical: 'travel',
@@ -166,7 +166,7 @@ export const BRAND_LINE: readonly BrandLine[] = [
   },
   {
     key: 'pharmacy',
-    domain: 'pharmacies.leopardo.app',
+    domain: 'officina.app',
     role: 'specialised',
     audience: 'consumer',
     vertical: 'pharmacy',
@@ -175,7 +175,7 @@ export const BRAND_LINE: readonly BrandLine[] = [
   },
   {
     key: 'vtc',
-    domain: 'mobilite.leopardo.app',
+    domain: 'korsa.app',
     role: 'specialised',
     audience: 'consumer',
     vertical: 'vtc',
@@ -184,7 +184,7 @@ export const BRAND_LINE: readonly BrandLine[] = [
   },
   {
     key: 'careers',
-    domain: 'emploi.leopardo.app',
+    domain: 'postul.jobs',
     role: 'specialised',
     audience: 'consumer',
     vertical: 'careers',

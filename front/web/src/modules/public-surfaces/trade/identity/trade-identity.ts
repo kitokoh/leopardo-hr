@@ -16,7 +16,7 @@ export const TRADE_SURFACE: SurfaceIdentity = {
   displayName: copy.displayName,
   shortName: copy.shortName,
   tagline: copy.tagline,
-  canonicalDomain: 'entreprises.leopardo.app',
+  canonicalDomain: 'prosource.africa',
   basePath: '/entreprises',
   allowedPrefixes: ['/entreprises'],
   discoveryType: 'trade_company',

@@ -132,14 +132,14 @@ pas.
 
 | Marque | `utm_source` | Canal principal | Canal secondaire | Marchés, dans l'ordre | Format de départ |
 |---|---|---|---|---|---|
-| **Leopardo Restaurants** | `leopardo-restaurants` | LinkedIn | TikTok / Reels | DZ, MA, TN, FR, BE | carrousel « le planning d'un service » + Reel pointage cuisine |
-| **Leopardo Marché** | `leopardo-marche` | SEO | LinkedIn | DZ, MA, SN, CI | page « logiciel de caisse supérette » + post inventaire |
-| **Leopardo Séjours** | `leopardo-sejours` | LinkedIn | YouTube | MA, TN, TR | post « la saison et les extras » + démo planning saisonnier |
-| **Leopardo Entreprises** | `leopardo-entreprises` | LinkedIn | Outbound DAF | tous, DZ/MA/FR d'abord | post « devis, chantiers, paie » + séquence nominative |
-| **Leopardo Billets** | `leopardo-billets` | SEO | Communautés d'agences | DZ, MA, TN | page « réservations et commissions » |
-| **Leopardo Pharmacies** | `leopardo-pharmacies` | SEO | LinkedIn | DZ, MA, TN | page « gardes et planning d'officine » |
-| **Leopardo Mobilité** | `leopardo-mobilite` | TikTok / Reels | Communautés | DZ, MA, SN, CI | Reel « la course et le chauffeur » |
-| **Leopardo Emploi** | `leopardo-emploi` | SEO | LinkedIn | tous | page « offres et candidatures » (trafic organique par nature) |
+| **Tablo** | `leopardo-restaurants` | LinkedIn | TikTok / Reels | DZ, MA, TN, FR, BE | carrousel « le planning d'un service » + Reel pointage cuisine |
+| **Soko** | `leopardo-marche` | SEO | LinkedIn | DZ, MA, SN, CI | page « logiciel de caisse supérette » + post inventaire |
+| **Sejora** | `leopardo-sejours` | LinkedIn | YouTube | MA, TN, TR | post « la saison et les extras » + démo planning saisonnier |
+| **ProSource** | `leopardo-entreprises` | LinkedIn | Outbound DAF | tous, DZ/MA/FR d'abord | post « devis, chantiers, paie » + séquence nominative |
+| **Tikeo** | `leopardo-billets` | SEO | Communautés d'agences | DZ, MA, TN | page « réservations et commissions » |
+| **Officina** | `leopardo-pharmacies` | SEO | LinkedIn | DZ, MA, TN | page « gardes et planning d'officine » |
+| **Korsa** | `leopardo-mobilite` | TikTok / Reels | Communautés | DZ, MA, SN, CI | Reel « la course et le chauffeur » |
+| **Postul** | `leopardo-emploi` | SEO | LinkedIn | tous | page « offres et candidatures » (trafic organique par nature) |
 | **Leopardo Découvrir** | `leopardo-decouvrir` | GitHub | X, annuaires open source | international (`en`) | README, topics, release, Show HN |
 
 **Pourquoi le hub n'a pas les mêmes canaux :** les huit marques spécialisées
@@ -152,13 +152,13 @@ et non de la marque a besoin de cette lecture :
 
 | Canal | Marques qui l'utilisent | Ce qui les sépare |
 |---|---|---|
-| LinkedIn | Restaurants, Marché, Séjours, Entreprises, Pharmacies, Emploi | le `utm_source` du lien, jamais le compte |
-| SEO | Marché, Billets, Pharmacies, Emploi | une page par marque, un domaine par marque |
-| TikTok / Reels | Restaurants, Mobilité | le geste métier montré |
-| YouTube | Séjours | le film pilier par verticale |
+| LinkedIn | Tablo, Soko, Sejora, ProSource, Officina, Postul | le `utm_source` du lien, jamais le compte |
+| SEO | Soko, Tikeo, Officina, Postul | une page par marque, un domaine par marque |
+| TikTok / Reels | Tablo, Korsa | le geste métier montré |
+| YouTube | Sejora | le film pilier par verticale |
 | GitHub, X, annuaires | Découvrir | le dépôt lui-même |
-| Outbound DAF | Entreprises | la séquence nominative |
-| Communautés | Billets, Mobilité | la réponse apportée, pas le lien |
+| Outbound DAF | ProSource | la séquence nominative |
+| Communautés | Tikeo, Korsa | la réponse apportée, pas le lien |
 
 **Les quatre règles d'exécution :**
 

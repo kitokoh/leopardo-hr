@@ -1,6 +1,6 @@
 {
-    "name": "Leopardo Pharmacies",
-    "short_name": "Pharmacies",
+    "name": "Officina",
+    "short_name": "Officina",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#047857",

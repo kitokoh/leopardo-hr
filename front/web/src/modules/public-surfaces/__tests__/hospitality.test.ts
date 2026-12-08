@@ -89,7 +89,7 @@ describe('adaptateur hôtellerie', () => {
 describe('identité hôtellerie', () => {
   it('est déclarée avec son propre domaine', () => {
     expect(surfaceRegistry.get('hospitality')).toBe(HOSPITALITY_SURFACE);
-    expect(HOSPITALITY_SURFACE.canonicalDomain).toBe('sejours.leopardo.app');
+    expect(HOSPITALITY_SURFACE.canonicalDomain).toBe('sejora.com');
     expect(HOSPITALITY_SURFACE.basePath).toBe('/stay');
   });
 });

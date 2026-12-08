@@ -1,5 +1,5 @@
 /**
- * Enrichissement social des fiches de **Leopardo Marché**.
+ * Enrichissement social des fiches de **Soko**.
  *
  * ## Le problème que ce script résout — et celui qu'il ne résout PAS
  *
@@ -30,9 +30,9 @@
 
   var VERTICAL = {
     prefix: '/boutiques/',
-    title: '{name} — Marché | Leopardo Marché',
+    title: '{name} — Marché | Soko',
     description:
-      'Les boutiques près de chez vous, leur catalogue et leurs nouveautés. {name} sur Leopardo Marché.',
+      'Les boutiques près de chez vous, leur catalogue et leurs nouveautés. {name} sur Soko.',
     numeric: false
   };
 

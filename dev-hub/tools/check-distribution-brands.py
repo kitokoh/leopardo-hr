@@ -218,7 +218,17 @@ def check(brands: list[dict[str, str]], sources: dict[str, str],
             )
 
     # 2. Chaque domaine du document existe dans le code.
+    # Capture tout domaine backticke en cellule de tableau (`tablo.app`,
+    # `sejora.com`, `decouvrir.leopardo.app`...), plus tout domaine `*.leopardo.app`
+    # cite dans le corps, afin qu'un domaine fantome hors sous-domaine Leopardo
+    # soit egalement attrape.
     doc_domains = set(re.findall(r"`([a-z0-9-]+\.leopardo\.app)`", doc))
+    doc_domains.update(
+        re.findall(r"\|\s*`([a-z0-9-]+(?:\.[a-z0-9-]+)+)`\s*\|", doc)
+    )
+    doc_domains.update(
+        re.findall(r"`([a-z0-9-]+(?:\.[a-z0-9-]+)*\.(?:app|com|africa|jobs|tld))`", doc)
+    )
     code_domains = {b["domain"] for b in brands if b["domain"]}
     for domain in sorted(doc_domains - code_domains):
         problems.append(
@@ -295,7 +305,7 @@ export const BRAND_LINE: readonly BrandLine[] = [
   },
   {
     key: 'restaurants',
-    domain: 'restaurants.leopardo.app',
+    domain: 'tablo.app',
     role: 'specialised',
     vertical: 'restaurant',
     attribution: BRAND_LINE_ATTRIBUTION.restaurants,
@@ -312,11 +322,11 @@ export const BRAND_LINE_ATTRIBUTION = {
     sources = parse_attribution_sources(sample_ts)
 
     checks.append(("parseur : 2 marques lues", len(brands) == 2))
-    checks.append(("parseur : domaine lu", brands[1]["domain"] == "restaurants.leopardo.app"))
+    checks.append(("parseur : domaine lu", brands[1]["domain"] == "tablo.app"))
     checks.append(("parseur : source lue", sources.get("restaurants") == "leopardo-restaurants"))
 
     full_doc = (
-        "`decouvrir.leopardo.app` `restaurants.leopardo.app` "
+        "`decouvrir.leopardo.app` `tablo.app` "
         "`leopardo-decouvrir` `leopardo-restaurants` 2 marques"
     )
     ok = check(brands, sources, full_doc, "26 codes pays", set(), {})
@@ -328,7 +338,7 @@ export const BRAND_LINE_ATTRIBUTION = {
         ("marque absente du document signalee", any("restaurants" in p for p in bad))
     )
 
-    ghost = full_doc + " `fantome.leopardo.app`"
+    ghost = full_doc + " `fantome.exemple.tld`"
     bad = check(brands, sources, ghost, "26 codes pays", set(), {})
     checks.append(
         ("domaine sans code signale", any("fantome" in p for p in bad))
@@ -362,7 +372,7 @@ export const BRAND_LINE_ATTRIBUTION = {
     # --- Matrice marque x canal x marche (#10370) ---
     good_matrix = (
         "| Marque | utm_source |\n"
-        "| **Leopardo Restaurants** | `leopardo-restaurants` |\n"
+        "| **Tablo** | `leopardo-restaurants` |\n"
         "| **Leopardo Decouvrir** | `leopardo-decouvrir` |\n"
     )
     ok_matrix = check_matrix(good_matrix, brands, sources)

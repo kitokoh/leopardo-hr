@@ -60,7 +60,7 @@ enum BrandVertical: string
     /**
      * Emploi / recrutement (#10275).
      *
-     * Ajoutée tardivement : la vitrine web `careers` (`emploi.leopardo.app`)
+     * Ajoutée tardivement : la vitrine web `careers` (`postul.jobs`)
      * et son app mobile existaient, mais la verticale n'était pas déclarée
      * côté API. Une Brand de cette verticale n'avait donc aucun profil de
      * surface et retombait sur `generic` en silence.

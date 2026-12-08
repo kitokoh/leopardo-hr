@@ -65,10 +65,10 @@ SurfacePalette paletteFrom({
 final List<SurfaceIdentity> declaredSurfaceIdentities = [
   SurfaceIdentity(
     vertical: SurfaceVertical.restaurant,
-    displayName: 'Leopardo Restaurants',
+    displayName: 'Tablo',
     tagline:
         'Trouvez votre table, découvrez la carte, réservez en deux gestes.',
-    canonicalDomain: 'restaurants.leopardo.app',
+    canonicalDomain: 'tablo.app',
     palette: paletteFrom(
       primary: AppColors.surfaceRestaurantPrimary,
       accent: AppColors.surfaceRestaurantAccent,
@@ -79,10 +79,10 @@ final List<SurfaceIdentity> declaredSurfaceIdentities = [
   ),
   SurfaceIdentity(
     vertical: SurfaceVertical.retail,
-    displayName: 'Leopardo Marché',
+    displayName: 'Soko',
     tagline:
         'Les boutiques près de chez vous, leur catalogue et leurs nouveautés.',
-    canonicalDomain: 'marche.leopardo.app',
+    canonicalDomain: 'soko.app',
     palette: paletteFrom(
       primary: AppColors.surfaceRetailPrimary,
       accent: AppColors.surfaceRetailAccent,
@@ -93,9 +93,9 @@ final List<SurfaceIdentity> declaredSurfaceIdentities = [
   ),
   SurfaceIdentity(
     vertical: SurfaceVertical.hospitality,
-    displayName: 'Leopardo Séjours',
+    displayName: 'Sejora',
     tagline: 'Hôtels, résidences et maisons d’hôtes — réservation directe.',
-    canonicalDomain: 'sejours.leopardo.app',
+    canonicalDomain: 'sejora.com',
     palette: paletteFrom(
       primary: AppColors.surfaceHospitalityPrimary,
       accent: AppColors.surfaceHospitalityAccent,
@@ -106,10 +106,10 @@ final List<SurfaceIdentity> declaredSurfaceIdentities = [
   ),
   SurfaceIdentity(
     vertical: SurfaceVertical.trade,
-    displayName: 'Leopardo Entreprises',
+    displayName: 'ProSource',
     tagline: 'Fournisseurs et négociants vérifiés — import, export et marché '
         'domestique.',
-    canonicalDomain: 'entreprises.leopardo.app',
+    canonicalDomain: 'prosource.africa',
     palette: paletteFrom(
       primary: AppColors.surfaceTradePrimary,
       accent: AppColors.surfaceTradeAccent,
@@ -120,10 +120,10 @@ final List<SurfaceIdentity> declaredSurfaceIdentities = [
   ),
   SurfaceIdentity(
     vertical: SurfaceVertical.travel,
-    displayName: 'Leopardo Billets',
+    displayName: 'Tikeo',
     tagline:
         'Comparez les trajets, réservez votre place, recevez votre billet.',
-    canonicalDomain: 'billets.leopardo.app',
+    canonicalDomain: 'tikeo.app',
     palette: paletteFrom(
       primary: AppColors.surfaceTravelPrimary,
       accent: AppColors.surfaceTravelAccent,
@@ -134,10 +134,10 @@ final List<SurfaceIdentity> declaredSurfaceIdentities = [
   ),
   SurfaceIdentity(
     vertical: SurfaceVertical.pharmacy,
-    displayName: 'Leopardo Pharmacies',
+    displayName: 'Officina',
     tagline:
         'Trouvez une officine, ses horaires et sa garde, près de chez vous.',
-    canonicalDomain: 'pharmacies.leopardo.app',
+    canonicalDomain: 'officina.app',
     palette: paletteFrom(
       primary: AppColors.surfacePharmacyPrimary,
       accent: AppColors.surfacePharmacyAccent,
@@ -148,9 +148,9 @@ final List<SurfaceIdentity> declaredSurfaceIdentities = [
   ),
   SurfaceIdentity(
     vertical: SurfaceVertical.vtc,
-    displayName: 'Leopardo Mobilité',
+    displayName: 'Korsa',
     tagline: 'Opérateurs de transport vérifiés — demandez un trajet.',
-    canonicalDomain: 'mobilite.leopardo.app',
+    canonicalDomain: 'korsa.app',
     palette: paletteFrom(
       primary: AppColors.surfaceMobilityPrimary,
       accent: AppColors.surfaceMobilityAccent,
@@ -161,10 +161,10 @@ final List<SurfaceIdentity> declaredSurfaceIdentities = [
   ),
   SurfaceIdentity(
     vertical: SurfaceVertical.careers,
-    displayName: 'Leopardo Emploi',
+    displayName: 'Postul',
     tagline: 'Les offres des entreprises près de chez vous, et comment '
         'postuler.',
-    canonicalDomain: 'emploi.leopardo.app',
+    canonicalDomain: 'postul.jobs',
     palette: paletteFrom(
       primary: AppColors.surfaceCareersPrimary,
       accent: AppColors.surfaceCareersAccent,

@@ -149,7 +149,7 @@ export function proxy(request: NextRequest) {
   // ## Ce que fait ce bloc, et ce qu'il ne fait pas
   //
   // Il RÉÉCRIT le chemin, il ne redirige pas. Sur
-  // `restaurants.leopardo.app/chez-marcel`, le visiteur voit `/chez-marcel` et
+  // `tablo.app/chez-marcel`, le visiteur voit `/chez-marcel` et
   // l'application sert `/restaurants/chez-marcel` : le domaine EST la
   // verticale, donc le préfixe est redondant dans la barre d'adresse. Une
   // redirection 308 aurait exposé le préfixe interne et cassé les liens
@@ -165,7 +165,7 @@ export function proxy(request: NextRequest) {
   // Un domaine de vitrine ne sert QUE des pages publiques. Réécrire d'abord
   // garantit que la garde de session ci-dessous s'évalue sur le chemin réel
   // (`/restaurants/...`), et non sur le chemin nu du domaine — sinon
-  // `restaurants.leopardo.app/dashboard` contournerait la garde en arrivant
+  // `tablo.app/dashboard` contournerait la garde en arrivant
   // comme `/dashboard` sur un host qui n'est pas censé le servir.
   const rawHost = request.headers.get('host');
   const surfaceIdentity = resolveVerticalByHost(rawHost, surfaceRegistry);
