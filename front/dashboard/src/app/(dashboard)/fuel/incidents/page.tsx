@@ -476,7 +476,6 @@ export default function FuelIncidentsPage() {
       description={t(locale, 'fuel.incidents.subtitle', 'Signalez, assignez et clôturez les incidents ; planifiez la maintenance des équipements.')}
     >
       <ErrorBanner message={error} />
-      {employeesError ? <ErrorBanner message={employeesError} /> : null}
 
       <Section
         title={t(locale, 'fuel.incidents.filtersTitle', 'Filtres')}
