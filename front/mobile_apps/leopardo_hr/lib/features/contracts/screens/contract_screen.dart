@@ -107,17 +107,23 @@ class ContractScreen extends ConsumerWidget {
               ),
             ),
           ),
-          error: (e, _) => SingleChildScrollView(
+          // #audit-mobile : l'etat d'erreur affichait `e.toString()` brut
+          // (message technique non traduit, aucune action possible). Il passe
+          // par EmptyState + une action de reprise, comme les autres ecrans.
+          error: (e, _) => ListView(
             physics: const AlwaysScrollableScrollPhysics(),
-            child: SizedBox(
-              height: 400,
-              child: Center(
-                child: Text(
-                  e.toString(),
-                  style: const TextStyle(color: AppColors.danger),
+            children: [
+              const SizedBox(height: 80),
+              EmptyState(
+                icon: Icons.cloud_off_outlined,
+                title: l10n.errorUnexpected,
+                action: FilledButton.icon(
+                  onPressed: () => ref.invalidate(contractsProvider),
+                  icon: const Icon(Icons.refresh),
+                  label: Text(l10n.retry),
                 ),
               ),
-            ),
+            ],
           ),
         ),
       ),

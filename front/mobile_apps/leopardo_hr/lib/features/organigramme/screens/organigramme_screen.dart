@@ -73,11 +73,22 @@ class OrganigrammeScreen extends ConsumerWidget {
               semanticsLabel: context.l10n.organigrammeLoading,
             ),
           ),
-          error: (e, _) => Center(
-            child: Text(
-              e.toString(),
-              style: const TextStyle(color: AppColors.danger),
-            ),
+          // #audit-mobile : etat d'erreur brut (`e.toString()`) remplace par
+          // un etat vide traduit avec une action de reprise.
+          error: (e, _) => ListView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            children: [
+              const SizedBox(height: 80),
+              EmptyState(
+                icon: Icons.cloud_off_outlined,
+                title: context.l10n.errorUnexpected,
+                action: FilledButton.icon(
+                  onPressed: () => ref.invalidate(orgChartProvider),
+                  icon: const Icon(Icons.refresh),
+                  label: Text(context.l10n.retry),
+                ),
+              ),
+            ],
           ),
         ),
       ),
