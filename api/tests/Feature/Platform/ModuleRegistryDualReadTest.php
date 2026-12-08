@@ -121,6 +121,11 @@ class ModuleRegistryDualReadTest extends TestCase
             'restaurantmanager' => false,
             'edumanager' => false,
             'healthmanager' => false,
+            // SALON-001 (#10238) : `salon` est `platform_exposable => true` et
+            // figure dans `KNOWN_MODULES` (position 11, juste après
+            // `restaurant`). Il était absent de ce snapshot, donc la parité
+            // legacy <-> registre échouait sur la clé servie par /auth/me.
+            'salon' => false,
             'travelagency' => false,
             'pharmacy' => false,
             // Dérive préexistante résorbée (TRADE-001/#8476) : `fundraising`
@@ -147,6 +152,11 @@ class ModuleRegistryDualReadTest extends TestCase
             // donc presente dans le snapshot /auth/me. Absente ici, elle
             // faisait echouer la parite legacy <-> registre.
             'production' => false,
+            // EVENTS (#10284) : `events` est le DERNIER module exposé
+            // (known_order 29 dans `ModuleRegistry`, après `production` et son
+            // doublon `salon` résorbé). Servi par /auth/me, il manquait au
+            // snapshot.
+            'events' => false,
         ];
 
         /** @var Company $company */
