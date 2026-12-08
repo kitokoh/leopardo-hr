@@ -6,7 +6,6 @@ import 'package:leopardo_hr/features/contracts/providers/contract_provider.dart'
 import 'package:leopardo_hr/features/contracts/screens/contract_screen.dart';
 import 'package:leopardo_hr/features/organigramme/data/organigramme_repository.dart';
 import 'package:leopardo_hr/features/organigramme/screens/organigramme_screen.dart';
-
 import '../helpers/mobile_test_harness.dart';
 
 /// #10453 — tests widget dédiés à `ContractScreen` et `OrganigrammeScreen`.
