@@ -19,6 +19,7 @@ import 'package:leopardo_core/features/company_branding/data/company_branding_re
 import 'package:leopardo_core/features/user_auth/data/user_auth_repository.dart';
 import 'package:leopardo_core/features/auth/data/auth_repository.dart';
 import 'package:leopardo_core/features/production/data/production_repository.dart';
+import 'package:leopardo_core/features/farm/data/farm_repository.dart';
 
 // ── Providers communs (apps leopardo_hr / leopardo_manager) ────────────────
 // Extrait de <app>/core/providers/core_providers.dart (issue #5279, lot 1) :
@@ -141,4 +142,14 @@ final authRepositoryProvider = Provider<AuthRepository>((ref) {
 final productionRepositoryProvider = Provider<ProductionRepository>((ref) {
   final apiClient = ref.watch(apiClientProvider);
   return ProductionRepository(apiClient);
+});
+
+/// Accès aux routes de la verticale FARM OS (BC-37).
+///
+/// Migré depuis `front/mobile_expo/leopardo_mobile_expo` : l'éleveur consulte
+/// son exploitation depuis le terrain, et aucune app Flutter ne portait ce
+/// parcours avant la suppression d'Expo.
+final farmRepositoryProvider = Provider<FarmRepository>((ref) {
+  final apiClient = ref.watch(apiClientProvider);
+  return FarmRepository(apiClient);
 });
