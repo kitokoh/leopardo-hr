@@ -64,7 +64,7 @@ export default function FuelStockPage() {
 
   // FUEL-MGR-08 (#10254) — pagination serveur des entrées de stock.
   const [entryPage, setEntryPage] = useState(1);
-  const [entryMeta, setEntryMeta] = useState<CollectionMeta>({ current_page: 1, last_page: 1, per_page: 0, total: 0 });
+  const [entryMeta, setEntryMeta] = useState<PaginationMeta>(EMPTY_PAGINATION);
 
   const load = useCallback(async () => {
     setLoading(true);

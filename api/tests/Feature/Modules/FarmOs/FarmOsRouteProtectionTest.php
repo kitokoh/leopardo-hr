@@ -128,6 +128,8 @@ class FarmOsRouteProtectionTest extends TestCase
 
     /**
      * Route d'écriture (POST) pour une URI donnée.
+     *
+     * @param  array<string, RoutingRoute>  $routes
      */
     /**
      * @param  array<string, RoutingRoute>  $routes

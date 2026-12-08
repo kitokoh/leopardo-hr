@@ -70,6 +70,9 @@ type PublicEvent = {
 async function loadEvent(slug: string): Promise<PublicEvent | null> {
   try {
     const response = await fetch(`${resolveApiBaseUrl()}/public/events/${encodeURIComponent(slug)}`, {
+      // Borne dure : une API injoignable au build ne doit pas bloquer la
+      // generation statique jusqu'au timeout de 60 s par tentative.
+      signal: AbortSignal.timeout(5000),
       headers: { Accept: 'application/json' },
       next: { revalidate: 60 },
     });

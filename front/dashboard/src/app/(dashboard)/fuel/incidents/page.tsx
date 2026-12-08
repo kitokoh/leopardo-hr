@@ -32,7 +32,6 @@ import {
   ErrorBanner,
   Field,
   Modal,
-  Pagination,
   PaginationControls,
   Section,
   SelectInput,
@@ -49,7 +48,6 @@ import {
   readCollection,
   readCollectionPage,
   todayIso,
-  type CollectionMeta,
   type FuelIncident,
   type FuelMaintenanceTask,
   type FuelStationOption,
@@ -118,6 +116,7 @@ export default function FuelIncidentsPage() {
 
   const [stations, setStations] = useState<FuelStationOption[]>([]);
   const [employees, setEmployees] = useState<EmployeeOption[]>([]);
+  const [employeesError, setEmployeesError] = useState('');
   const [incidents, setIncidents] = useState<FuelIncident[]>([]);
   const [tasks, setTasks] = useState<FuelMaintenanceTask[]>([]);
   const [loading, setLoading] = useState(true);
@@ -204,7 +203,14 @@ export default function FuelIncidentsPage() {
     void (async () => {
       try {
         const res = await apiFetch('/employees?per_page=100');
-        if (!res.ok) return;
+        if (!res.ok) {
+          if (!cancelled) {
+            setEmployeesError(
+              t(locale, 'fuel.incidents.employeesLoadError', 'Impossible de charger le référentiel employés : l\'assignation est indisponible.'),
+            );
+          }
+          return;
+        }
         const payload = (await res.json()) as {
           data?: { id: number; first_name?: string | null; last_name?: string | null; name?: string | null }[];
         };
@@ -220,12 +226,17 @@ export default function FuelIncidentsPage() {
         );
       } catch {
         // Référentiel optionnel : l'assignation reste indisponible, sans casser la page.
+        if (!cancelled) {
+          setEmployeesError(
+            t(locale, 'fuel.incidents.employeesLoadError', 'Impossible de charger le référentiel employés : l\'assignation est indisponible.'),
+          );
+        }
       }
     })();
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [locale]);
 
   const employeeName = useCallback(
     (id: number | null): string => {
@@ -645,22 +656,6 @@ export default function FuelIncidentsPage() {
             />
           </div>
         )}
-        <Pagination
-          page={incidentMeta.current_page}
-          lastPage={incidentMeta.last_page}
-          total={incidentMeta.total}
-          onPageChange={setIncidentPage}
-          disabled={loading}
-          testId="incident-pagination"
-          labels={{
-            previous: t(locale, 'fuel.common.previous', 'Précédent'),
-            next: t(locale, 'fuel.common.next', 'Suivant'),
-            pageOf: (page, lastPage) => t(locale, 'fuel.common.pageOf', 'Page {page} sur {lastPage}')
-              .replace('{page}', String(page))
-              .replace('{lastPage}', String(lastPage)),
-            total: (total) => t(locale, 'fuel.common.total', '{total} au total').replace('{total}', String(total)),
-          }}
-        />
       </Section>
 
       <Section
@@ -736,22 +731,6 @@ export default function FuelIncidentsPage() {
             </table>
           </div>
         )}
-        <Pagination
-          page={taskMeta.current_page}
-          lastPage={taskMeta.last_page}
-          total={taskMeta.total}
-          onPageChange={setTaskPage}
-          disabled={loading}
-          testId="task-pagination"
-          labels={{
-            previous: t(locale, 'fuel.common.previous', 'Précédent'),
-            next: t(locale, 'fuel.common.next', 'Suivant'),
-            pageOf: (page, lastPage) => t(locale, 'fuel.common.pageOf', 'Page {page} sur {lastPage}')
-              .replace('{page}', String(page))
-              .replace('{lastPage}', String(lastPage)),
-            total: (total) => t(locale, 'fuel.common.total', '{total} au total').replace('{total}', String(total)),
-          }}
-        />
       </Section>
 
       <Modal

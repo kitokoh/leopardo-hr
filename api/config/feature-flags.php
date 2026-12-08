@@ -352,7 +352,7 @@ return [
             'default' => false,
             'since' => '4.38.0',
             'killable' => true,
-            'description' => 'Verticale Événements (BC-43, #10284 ; gate `module.events`) : création et pilotage d\'événements (mariages, cérémonies, concerts), billetterie avec QR signé et contrôle d\'accès à l\'entrée, budget, prestataires et checklist de production, liste d\'invités et RSVP, page publique par événement publiable et supprimable en fin d\'événement, vitrine grand public.',
+            'description' => 'Verticale Événements (BC-44, #10284 ; gate `module.events`) : création et pilotage d’événements, billetterie avec QR signé et contrôle d’accès, budget, prestataires et checklist, invités et RSVP, page publique par événement et vitrine grand public.',
         ],
     ],
 ];

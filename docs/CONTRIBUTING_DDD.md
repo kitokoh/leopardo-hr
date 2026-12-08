@@ -46,6 +46,7 @@ Dossiers encore en coexistence partielle — ne pas y ajouter de nouveau code :
 | `Events` | Verticale événements BC-44 : événements, billetterie (types, commandes, billets, QR signé), check-in, invités/RSVP, budget, prestataires, checklist, page publique et vitrine `/evenements` (EVT-01→EVT-09, #10284→#10292) |
 | `SearchIntelligence` | Growth & Search Intelligence BC-33 : SEO technique, SEA, AEO, GEO, contenu marketing, veille concurrentielle, connecteurs GSC/GA4/Ads (GSI-1..GSI-12, #8512→#8523) |
 | `EdgeSync` | Synchronisation offline/mobile (structure spécialisée, hors squelette DDD standard) |
+| `Events` | Verticale Evenements (BC-44) : catalogue d'evenements, types de billets, commandes et billets, invites, taches, lignes budgetaires, fournisseurs, check-ins — 9 tables sous RLS tenant, surfaces publique et back-office (#10284) |
 | `Expense` | Notes de frais employés |
 | `Fleet` | Véhicules, trajets, affectations |
 | `FuelStation` | Verticale station-service — stations, pompes, cuves, compteurs, shifts, caisse, ventes (FUEL-001..008) |

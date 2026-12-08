@@ -60,12 +60,23 @@ class InternationalExpansionRulesUnitTest extends TestCase
     {
         $rules = new UnitedArabEmiratesPayrollRules;
 
-        // Régime NATIONAL (GPSSA) : 5 % salarié sur 50 000 plafonné = 2 500 ;
-        // 12,5 % employeur = 6 250. Le régime expatrié (GOSI 2,5 %) est
-        // mutuellement exclusif et n'est jamais additionné.
+        // Le moteur ne connaît pas la nationalité : il applique le régime
+        // EXPATRIÉ par défaut (GOSI employeur 2,5 %, aucune part salariale),
+        // cas majoritaire de la main-d'œuvre. Le régime NATIONAL (GPSSA :
+        // 5 % salarié / 12,5 % employeur, assiette plafonnée à 50 000) est
+        // déclaré dans socialContributions() mais n'est pas appliqué
+        // automatiquement — l'appliquer à tort surtaxerait l'employeur.
         $charges = $rules->calculateSocialCharges(80000.0);
-        self::assertSame(2500.0, $charges['employee']);
-        self::assertSame(6250.0, $charges['employer']);
+        self::assertSame(0.0, $charges['employee']);
+        self::assertSame(2000.0, $charges['employer']);
+
+        // Le plafond GPSSA reste déclaré et vaut 50 000 AED.
+        $gpssa = array_values(array_filter(
+            $rules->socialContributions(),
+            static fn (array $c): bool => $c['code'] === 'GPSSA_AE_EMP',
+        ));
+        self::assertCount(1, $gpssa);
+        self::assertSame(50000.0, $gpssa[0]['cap']);
     }
 
     public function test_saudi_gosi_national_rates(): void
@@ -73,25 +84,26 @@ class InternationalExpansionRulesUnitTest extends TestCase
         $rules = new SaudiArabiaPayrollRules;
         $charges = $rules->calculateSocialCharges(10000.0);
 
-        // Régime NATIONAL : 9,75 % salarié = 975 ; 11,75 % employeur = 1 175.
-        // Le régime expatrié (2 %) est mutuellement exclusif.
-        self::assertSame(975.0, $charges['employee']);
-        self::assertSame(1175.0, $charges['employer']);
+        // Régime EXPATRIÉ appliqué par défaut (2 % employeur, aucune part
+        // salariale) : le moteur ne connaît pas la nationalité. Le régime
+        // NATIONAL (9,75 % / 11,75 %) est déclaré mais non appliqué
+        // automatiquement.
+        self::assertSame(0.0, $charges['employee']);
+        self::assertSame(200.0, $charges['employer']);
     }
 
     public function test_nigeria_paye_uses_consolidated_relief_allowance(): void
     {
         $rules = new NigeriaPayrollRules;
 
-        // Brut mensuel 1 000 000 → annuel 12 000 000.
-        // CRA = max(200 000, 1 % × 12 000 000 = 120 000) + 20 % × 12 000 000
-        //     = 200 000 + 2 400 000 = 2 600 000.
-        // Base imposable = 9 400 000.
-        // Impôt annuel = 7 %×300k + 11 %×300k + 15 %×500k + 19 %×500k
-        //   + 21 %×1 600k + 24 %×(9 400k−3 200k)
-        //   = 21 000 + 33 000 + 75 000 + 95 000 + 336 000 + 1 488 000
-        //   = 2 048 000 → /12 = 170 666,67.
-        self::assertSame(170666.67, $rules->calculateIncomeTax(1000000.0));
+        // NTA 2025 (en vigueur depuis le 1er janvier 2026) : la CRA est
+        // ABOLIE et remplacée par un barème progressif annuel
+        // 0 % / 15 % / 18 % / 21 % / 23 % / 25 % (issue #10303).
+        // Brut mensuel 1 000 000 → annuel 12 000 000, sans rent relief
+        // déclarée (elle n'est pas automatique) :
+        //   0 %×800k + 15 %×2 200k + 18 %×9 000k
+        //   = 0 + 330 000 + 1 620 000 = 1 950 000 → /12 = 162 500.
+        self::assertSame(162500.0, $rules->calculateIncomeTax(1000000.0));
     }
 
     public function test_kenya_paye_applies_personal_relief(): void
