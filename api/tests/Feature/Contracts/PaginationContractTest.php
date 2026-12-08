@@ -69,6 +69,9 @@ final class PaginationContractTest extends TestCase
     {
         $dto = \App\Shared\DTOs\PaginationDTO::fromArray(['per_page' => 0]);
 
-        $this->assertSame(1, $dto->perPage);
+        // #10445 — le DTO retombe sur SON défaut (20), comme `PaginationBoundsTest`
+        // l'asserte pour les mêmes entrées. L'ancien `assertSame(1, ...)`
+        // contredisait le reste de la suite.
+        $this->assertSame(20, $dto->perPage);
     }
 }

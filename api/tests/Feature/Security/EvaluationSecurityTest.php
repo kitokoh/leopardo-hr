@@ -67,7 +67,9 @@ class EvaluationSecurityTest extends TestCase
 
         // BelongsToCompany trait scopes queries to actor's company_id
         // So EvaluationB is not found for ManagerA, returning 404 (ModelNotFound)
-        $response->assertStatus(403);
+        // #10447 — 404 est le comportement voulu : un 403 confirmerait
+        // l'existence de l'identifiant d'un autre tenant (énumération).
+        $response->assertStatus(404);
     }
 
     public function test_manager_cannot_update_evaluation_of_another_tenant(): void
@@ -92,7 +94,9 @@ class EvaluationSecurityTest extends TestCase
                 'score' => 5.0,
             ]);
 
-        $response->assertStatus(403);
+        // #10447 — scope tenant : la ressource d'un autre tenant n'est jamais
+        // chargée → 404 (et non 403, qui divulguerait son existence).
+        $response->assertStatus(404);
     }
 
     public function test_manager_cannot_delete_evaluation_of_another_tenant(): void
@@ -115,7 +119,8 @@ class EvaluationSecurityTest extends TestCase
         $response = $this->actingAs($managerA, 'sanctum')
             ->deleteJson("/api/v1/evaluations/{$evaluationB->id}");
 
-        $response->assertStatus(403);
+        // #10447 — 404 uniforme sur le cross-tenant (aucune fuite d'existence).
+        $response->assertStatus(404);
     }
 
     public function test_employee_cannot_view_evaluation_of_another_employee(): void
