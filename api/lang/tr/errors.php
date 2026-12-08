@@ -48,6 +48,7 @@ return [
     'SERVER_ERROR' => 'Bir hata oluştu. Lütfen tekrar deneyin.',
     'VALIDATION_ERROR' => 'Bazı alanlar hatalı.',
     'BAD_REQUEST' => 'Gecersiz istek.',
+    'METHOD_NOT_ALLOWED' => 'Bu HTTP yontemi bu kaynak tarafindan desteklenmiyor.',
     'CONFLICT' => 'Veri cakismasi bu islemi engelliyor.',
     'DUPLICATE_RESOURCE' => 'Bu kayit zaten mevcut (kod veya referans zaten kullaniliyor).',
     'VALIDATION_FAILED' => 'Bazi alanlar hatali.',
