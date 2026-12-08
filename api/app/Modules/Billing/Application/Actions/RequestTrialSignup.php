@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Billing\Application\Actions;
 
 use App\Core\Auth\Domain\Models\Employee;
+use App\Core\Mail\MailTransportDiagnostics;
 use App\Core\Tenant\Domain\Models\CompanyRequest;
 use App\Mail\TrialVerificationMail;
 use App\Support\CountryDefaults;
@@ -18,6 +19,10 @@ use Illuminate\Support\Facades\Mail;
  */
 class RequestTrialSignup
 {
+    public function __construct(
+        private readonly MailTransportDiagnostics $mailDiagnostics,
+    ) {}
+
     /**
      * @param  array<string, mixed>  $validated
      */
@@ -28,6 +33,28 @@ class RequestTrialSignup
         $otp = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
 
         $this->createPendingCompanyRequest($validated, $email, $otp);
+
+        // #10466 — `TrialVerificationMail` est `ShouldQueue` : `Mail::send()`
+        // ne fait que POUSSER un job, il ne touche jamais le transport et ne
+        // lève donc jamais d'exception quand le mailer est cassé. Le repli
+        // #9305 (`if (! $sent)`) était de ce fait du code mort : le prospect
+        // restait `pending` pour toujours, sans espace ni chemin de connexion.
+        //
+        // On décide donc AVANT la mise en file, sur la configuration
+        // réellement résolue (source unique : MailTransportDiagnostics #9317).
+        // Retourner `false` ici déclenche l'activation directe synchrone.
+        $undeliverable = $this->undeliverableReason();
+
+        if ($undeliverable !== null) {
+            Log::warning('trial.signup_otp_undeliverable', [
+                'email_hash' => $this->emailLogId($email),
+                'reason' => $undeliverable,
+                'mailer' => $this->mailDiagnostics->resolvedMailer(),
+                'transport' => $this->mailDiagnostics->resolvedTransport(),
+            ]);
+
+            return false;
+        }
 
         [$firstName, $lastName] = $this->managerNameParts($validated, $email);
         $managerName = trim($firstName.' '.$lastName);
@@ -270,5 +297,63 @@ class RequestTrialSignup
                 DB::statement("SET search_path TO {$previous}");
             }
         }
+    }
+
+    /**
+     * #10466 — le transport e-mail RÉELLEMENT résolu peut-il livrer ce message ?
+     *
+     * `TrialVerificationMail` est `ShouldQueue` : `Mail::send()` ne fait que
+     * pousser un job et ne lève jamais d'exception quand le mailer est cassé.
+     * Attendre un `Throwable` pour basculer sur l'activation directe (#9305)
+     * ne fonctionne donc pas. On interroge la configuration résolue AVANT la
+     * mise en file, via la source unique `MailTransportDiagnostics` (#9317).
+     *
+     * @return string|null slug machine de la raison, `null` si l'envoi est
+     *                     plausible (aucun secret n'est jamais journalisé)
+     */
+    private function undeliverableReason(): ?string
+    {
+        // `log`/`null` : le message n'est écrit que dans un fichier ou jeté —
+        // aucun e-mail ne part, quel que soit le destinataire.
+        //
+        // `array` est VOLONTAIREMENT exclu : c'est le transport de la suite de
+        // tests (`phpunit.xml` : MAIL_MAILER=array) et il n'est jamais utilisé
+        // par un déploiement réel. Le traiter comme indélivrable ferait basculer
+        // tous les tests self-service sur l'activation directe et masquerait le
+        // parcours OTP qu'ils vérifient. En production, le transport est
+        // `resend` : le cas « cassé » y est couvert par les credentials
+        // manquants ci-dessous, pas par ce test de transport local.
+        $transport = $this->mailDiagnostics->resolvedTransport();
+
+        if (in_array($transport, ['log', 'null'], true)) {
+            return 'MAILER_LOCAL_TRANSPORT';
+        }
+
+        // Credentials absents (`RESEND_KEY`, `MAIL_HOST`…) : le transport
+        // échouera à coup sûr, et le job resterait en file sans consommateur.
+        if ($this->mailDiagnostics->missingRequiredEnv() !== []) {
+            return $this->mailDiagnostics->missingCredentialSlug() ?? 'MAILER_CREDENTIALS_MISSING';
+        }
+
+        // Domaine d'envoi NXDOMAIN : impossible à vérifier chez le
+        // fournisseur, donc aucun envoi ne partira (cf. #8062 / #9317).
+        if ($this->mailDiagnostics->requiresVerifiedSendingDomain()) {
+            $domain = $this->mailDiagnostics->fromDomain();
+
+            if ($domain !== '' && ! $this->mailDiagnostics->domainResolves($domain)) {
+                return 'MAILER_FROM_DOMAIN_UNRESOLVED';
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Identifiant de corrélation pour les logs : jamais l'adresse en clair
+     * (donnée personnelle), un préfixe de hash suffit au triage.
+     */
+    private function emailLogId(string $email): string
+    {
+        return substr(hash('sha256', strtolower(trim($email))), 0, 16);
     }
 }
