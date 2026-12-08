@@ -503,6 +503,13 @@ return Application::configure(basePath: dirname(__DIR__))
                 400 => 'BAD_REQUEST',
                 401 => 'UNAUTHENTICATED',
                 403 => 'FORBIDDEN',
+                // #3810 (suite) — sans cette branche, un 405 sortait avec le
+                // message brut du framework (« The DELETE method is not
+                // supported for route api/v1/health… ») comme code machine :
+                // anglais non localisé, instable d'une route à l'autre, et
+                // révélant la liste des méthodes autorisées. Observé sur
+                // `DELETE /api/v1/health` — 200 sur `GET`, 405 sur `DELETE`.
+                405 => 'METHOD_NOT_ALLOWED',
                 409 => 'CONFLICT',
                 422 => 'VALIDATION_FAILED',
                 429 => 'TOO_MANY_REQUESTS',
@@ -531,6 +538,12 @@ return Application::configure(basePath: dirname(__DIR__))
             // stable FORBIDDEN + message localisé, comme tout 403 de l'API.
             if ($statusCode === 429
                 || ($statusCode === 403 && $rawMessage === 'This action is unauthorized.')
+                // #3810 (suite) — `MethodNotAllowedHttpException` porte le
+                // message du framework (« The DELETE method is not supported
+                // for route … »), pas un message volontaire de contrôleur. Il
+                // n'est ni localisé ni stable, et il énumère les méthodes
+                // autorisées : il prend donc la branche assainie.
+                || $statusCode === 405
                 || $leakSignature === 1
                 || trim($rawMessage) === '') {
 
