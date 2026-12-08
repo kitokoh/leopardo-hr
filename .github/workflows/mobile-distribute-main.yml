@@ -164,42 +164,9 @@ jobs:
           APP_NAME: ${{ matrix.app.name }}
           ANDROID_PACKAGE: ${{ matrix.app.android_package }}
           GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
-          # #9492 — `false` quand la vitrine n'a pas (encore) de client Firebase
-          # enregistré : le canal est alors ABSENT, pas en échec. Les entrées de
-          # matrice qui ne déclarent pas la clé rendent une chaîne vide (et non
-          # `null`) : on ne compare donc JAMAIS à un booléen dans l'expression
-          # GitHub (`null == false` y vaut `true`), seulement en bash.
-          FIREBASE_CHANNEL: ${{ matrix.app.firebase_channel }}
         run: |
           set -euo pipefail
           READY=true
-          if [[ "${FIREBASE_CHANNEL}" == "false" ]]; then
-            # #10457 — un `exit 0` produisait une COCHE VERTE identique a celle
-            # d'un canal qui a reellement compile et distribue. Mesure sur le
-            # run 47849880102 : 15 jobs sur 19 etaient verts avec TOUTES les
-            # etapes de build `skipped` — indistinguable d'une distribution
-            # reussie dans l'onglet Actions. On sort desormais en `neutral`
-            # (visible, non bloquant) et on ecrit une ligne de resume par canal
-            # absent, agregee en fin de run par `distribution-summary`.
-            echo "::warning::Canal Firebase ABSENT pour ${APP_NAME} (${ANDROID_PACKAGE}) — app non enregistrée dans le projet Firebase (#9492/#10450). Aucun APK construit, aucune distribution : ce job est NEUTRAL, pas vert."
-            {
-              echo "### Firebase — ${APP_NAME} : canal ABSENT (#9492/#10450)"
-              echo ""
-              echo "L'app Android \`${ANDROID_PACKAGE}\` n'est pas enregistrée dans le projet Firebase"
-              echo "qui sert les autres apps : le \`google-services.json\` restauré ne contient"
-              echo "aucun client pour ce package. Action propriétaire requise (console Firebase"
-              echo "+ rotation du secret \`GOOGLE_SERVICES_JSON\`), voir #10450."
-              echo ""
-              echo "**Aucun APK n'a été construit pour ce canal.** Le catalogue « Mon Logiciel »"
-              echo "requalifie déjà l'app en \`not_distributed\`."
-            } >> "$GITHUB_STEP_SUMMARY"
-            echo "MOBILE_DISTRIBUTE_READY=false" >> "$GITHUB_ENV"
-            # Defense en profondeur : le job est deja `skipped` par son `if:`
-            # (#10457). Si ce chemin est atteint, c'est que le drapeau a ete
-            # ajoute sans l'`if:` - on echoue plutot que de rendre un faux vert.
-            echo "::error::firebase_channel=false mais le job n'a pas ete skippe - incoherence de matrice (#10457)."
-            exit 1
-          fi
           if [[ -z "${FIREBASE_APP_ID}" ]]; then
             echo "Missing GitHub secret: ${FIREBASE_APP_ID_SECRET_NAME}. Skipping ${{ matrix.app.name }} Firebase distribution."
             READY=false
