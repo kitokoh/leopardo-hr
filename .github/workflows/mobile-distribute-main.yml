@@ -256,8 +256,43 @@ jobs:
           READY=true
           if [[ "${FIREBASE_CHANNEL}" == "false" ]]; then
             echo "::warning::Canal Firebase ABSENT pour ${APP_NAME} (${ANDROID_PACKAGE}) — app non enregistrée dans le projet Firebase (#9492). Distribution sautée, ce n'est pas un échec."
+            # #10457 — un `exit 0` nu produisait une coche verte indistinguable
+            # d'une distribution réelle, sans aucune trace exploitable. On écrit
+            # désormais un enregistrement machine-lisible (artefact) + une ligne
+            # de résumé, et on expose l'état via `GITHUB_STEP_SUMMARY` ET un
+            # output de job consommable par le garde de distribution.
+            SKIP_DIR="${RUNNER_TEMP}/distribution-skip"
+            mkdir -p "${SKIP_DIR}"
+            node -e '
+              const fs = require("fs");
+              const record = {
+                app: process.env.APP_NAME,
+                android_package: process.env.ANDROID_PACKAGE,
+                project_path: process.env.PROJECT_PATH,
+                status: "skipped",
+                reason: "firebase_channel_false",
+                issue: 9492,
+                run_id: process.env.GITHUB_RUN_ID,
+                run_number: process.env.GITHUB_RUN_NUMBER,
+                sha: process.env.GITHUB_SHA,
+                workflow: process.env.GITHUB_WORKFLOW,
+                recorded_at: new Date().toISOString(),
+              };
+              fs.writeFileSync(
+                `${process.env.RUNNER_TEMP}/distribution-skip/${process.env.APP_NAME}.json`,
+                JSON.stringify(record, null, 2) + "\n",
+              );
+            '
             {
               echo "### Firebase — ${APP_NAME} : canal ABSENT (#9492)"
+              echo ""
+              echo "| champ | valeur |"
+              echo "| --- | --- |"
+              echo "| statut | \`skipped\` |"
+              echo "| raison | \`firebase_channel_false\` |"
+              echo "| package | \`${ANDROID_PACKAGE}\` |"
+              echo "| run | \`${GITHUB_RUN_ID}\` (#${GITHUB_RUN_NUMBER}) |"
+              echo "| commit | \`${GITHUB_SHA}\` |"
               echo ""
               echo "L'app Android \`${ANDROID_PACKAGE}\` n'est pas enregistrée dans le projet Firebase"
               echo "qui sert les autres apps : le \`google-services.json\` restauré ne contient"
@@ -265,8 +300,10 @@ jobs:
               echo "+ rotation du secret \`GOOGLE_SERVICES_JSON\`), voir #9492."
               echo ""
               echo "Le catalogue « Mon Logiciel » requalifie déjà l'app en \`not_distributed\`."
+              echo "Enregistrement machine-lisible : artefact \`distribution-skip-${APP_NAME}-${GITHUB_RUN_NUMBER}\`."
             } >> "$GITHUB_STEP_SUMMARY"
             echo "MOBILE_DISTRIBUTE_READY=false" >> "$GITHUB_ENV"
+            echo "DISTRIBUTION_SKIPPED=true" >> "$GITHUB_ENV"
             exit 0
           fi
           if [[ -z "${FIREBASE_APP_ID}" ]]; then
@@ -298,6 +335,15 @@ jobs:
             } >> "$GITHUB_STEP_SUMMARY"
           fi
           echo "MOBILE_DISTRIBUTE_READY=${READY}" >> "$GITHUB_ENV"
+
+      - name: Upload distribution skip record (#10457)
+        if: env.DISTRIBUTION_SKIPPED == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: distribution-skip-${{ matrix.app.name }}-${{ github.run_number }}
+          path: ${{ runner.temp }}/distribution-skip/${{ matrix.app.name }}.json
+          if-no-files-found: error
+          retention-days: 90
 
       - name: Setup Flutter + Java
         if: env.MOBILE_DISTRIBUTE_READY == 'true' && env.SHOULD_BUILD == 'true'
