@@ -1,5 +1,8 @@
 import 'dart:async';
+import 'dart:ui' show PlatformDispatcher;
 
+// `kDebugMode` n'est pas re-exporte par `material_ui` : import explicite.
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/date_symbol_data_local.dart';
@@ -119,6 +122,25 @@ class _StartupRuntimeError extends StatelessWidget {
 
   final FlutterErrorDetails details;
 
+  /// Libelle de l'ecran de secours, dans la langue du device.
+  ///
+  /// `ErrorWidget.builder` est construit hors de l'arbre `MaterialApp` :
+  /// `context.l10n` n'existe pas ici. On lit donc la locale du device et on
+  /// choisit un libelle court, sans dependre du delegate de localisation.
+  String _startupErrorLabel() {
+    final languageCode =
+        PlatformDispatcher.instance.locale.languageCode.toLowerCase();
+    final label = switch (languageCode) {
+      'ar' => 'خطأ في عرض Leopardo RH',
+      'tr' => 'Leopardo RH görüntüleme hatası',
+      'en' => 'Leopardo RH display error',
+      _ => "Erreur d'affichage Leopardo RH",
+    };
+    // Le detail technique n'est utile qu'en debug : en release il exposerait
+    // des informations internes a l'utilisateur final.
+    return kDebugMode ? '$label\n${details.exceptionAsString()}' : label;
+  }
+
   @override
   Widget build(BuildContext context) {
     return ColoredBox(
@@ -127,7 +149,12 @@ class _StartupRuntimeError extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.all(24),
           child: Text(
-            'Erreur d affichage Leopardo RH\n${details.exceptionAsString()}',
+            // #audit-mobile : l'apostrophe avait ete perdue (« Erreur d
+            // affichage ») et l'exception brute etait affichee meme en release.
+            // `ErrorWidget.builder` s'execute HORS de l'arbre MaterialApp :
+            // `context.l10n` n'y est pas disponible, on lit donc la locale du
+            // device directement. Le detail technique reste en debug seulement.
+            _startupErrorLabel(),
             textAlign: TextAlign.center,
             style: const TextStyle(
               color: AppColors.mobileDarkText,
