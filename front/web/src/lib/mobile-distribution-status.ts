@@ -157,12 +157,40 @@ export const MOBILE_DISTRIBUTION_STATUS: Record<string, MobileChannelState> = {
   // `mobile-distribution-status-guard.yml` le signalait (« canal EN ÉCHEC en CI
   // mais déclaré ok »).
   //
-  // Conséquence assumée : `isDistributionHealthy()` rend `false` pour ces trois
-  // apps, donc le catalogue les requalifie en `not_distributed` et n'affiche
-  // plus de bouton d'installation vers un build inexistant (règle d'honnêteté
-  // #6697). On ne sur-promet jamais un canal rouge. Les entrées seront retirées
-  // dès que le correctif de compilation aura rendu les canaux verts — c'est la
-  // garde qui le signalera (« canal VERT en CI mais déclaré failed »).
+  // #10450 / #10457 — les 15 canaux SANS client Firebase.
+  //
+  // Mesure sur le run `47849880102` (2026-12-07T15:06) : 19 jobs verts, mais
+  // seuls 4 ont reellement execute `Build release APK for staging`. Les 15
+  // autres sortaient en `exit 0` avec TOUTES leurs etapes de build `skipped` :
+  // une coche verte identique a celle d'une distribution reussie.
+  //
+  // Ces apps n'ont ni `android/app/google-services.json` ni le plugin
+  // `com.google.gms.google-services` : le projet Firebase ne les connait pas.
+  // On les declare `unknown` (fail-closed, non publiables) plutot que de les
+  // laisser absentes — une absence vaut `ok` pour `isDistributionHealthy()`,
+  // donc le catalogue aurait continue d'annoncer un canal inexistant.
+  //
+  // Leur job sort desormais en `skipped` (gris) et non plus en succes vert.
+  // Pour activer un canal : enregistrer l'app dans Firebase, regenerer
+  // `GOOGLE_SERVICES_JSON`, committer le `google-services.json` + le plugin,
+  // puis retirer `firebase_channel: false` de la matrice. Suivi : #10450.
+  'travel-agent-mobile': 'unknown',
+  'public-mobile': 'unknown',
+  'pos-retail-mobile': 'unknown',
+  'pos-restaurant-mobile': 'unknown',
+  'restaurant-mobile': 'unknown',
+  'retail-mobile': 'unknown',
+  'hospitality-mobile': 'unknown',
+  'trade-mobile': 'unknown',
+  'travel-mobile': 'unknown',
+  'pharmacy-mobile': 'unknown',
+  'mobility-mobile': 'unknown',
+  'careers-mobile': 'unknown',
+  // `marketing-mobile` et `cameras-mobile` sont deja servis par le catalogue
+  // (`software-catalog.ts`) : sans cette declaration ils restaient annonces
+  // comme installables alors qu'aucun APK n'est produit.
+  'marketing-mobile': 'unknown',
+  'cameras-mobile': 'unknown',
 };
 
 /** Référence du run CI qui a produit l'état ci-dessus (traçabilité). */
