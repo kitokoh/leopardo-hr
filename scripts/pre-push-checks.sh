@@ -62,11 +62,11 @@ fi
 
 # ── Front (si npm install fait) ──────────────────────────────────────────────
 if $DO_FRONT; then
-  if [[ -d front/web/node_modules ]]; then
-    run "cd front/web && npx tsc --noEmit"
-    run "cd front/web && npx eslint src --max-warnings 0"
+  if [[ -d front/web-surfaces/web-tenant-showcase/node_modules ]]; then
+    run "cd front/web-surfaces/web-tenant-showcase && npx tsc --noEmit"
+    run "cd front/web-surfaces/web-tenant-showcase && npx eslint src --max-warnings 0"
   else
-    echo "⚠️  front/web/node_modules absent — lancez npm install dans front/web/."
+    echo "⚠️  front/web-surfaces/web-tenant-showcase/node_modules absent — lancez npm install dans front/web-surfaces/web-tenant-showcase/."
   fi
 fi
 

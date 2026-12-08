@@ -3,11 +3,11 @@
 - **Statut** : accepté
 - **Date** : 2026-11-17
 - **Périmètre** : `api/app/Modules/Branding/**`, `api/routes/modules/branding*.php`,
-  `api/database/migrations/tenant/*_brands_*`, `front/web/src/modules/public-surface/**`,
-  `front/web/src/app/s/**`, `front/mobile_apps/leopardo_public/lib/features/brand/**`
+  `api/database/migrations/tenant/*_brands_*`, `front/web-surfaces/web-tenant-showcase/src/modules/public-surface/**`,
+  `front/web-surfaces/web-tenant-showcase/src/app/s/**`, `front/mobile_apps/leopardo_public/lib/features/brand/**`
 - **Hors périmètre (intact)** : `api/app/Modules/Showcase/**` (BC-27 Vitrine),
   `api/app/Modules/Platform/**` (super admin), `front/zkteco-kiosk/**`,
-  `front/web-offline/**`, `api/app/Modules/EdgeSync/**`
+  `front/web-surfaces/web-offline/**`, `api/app/Modules/EdgeSync/**`
 - **Branche** : `feat/multibrand-public-surfaces`
 - **Documentation** : `docs/architecture/MULTIBRAND_PUBLIC_SURFACES.md`
 
@@ -98,7 +98,7 @@ Le front web rend le profil, il ne code pas une page par verticale.
 
 ### 4. Le front web consomme un contrat, pas une implémentation
 
-`front/web/src/modules/public-surface/` est structuré en couches :
+`front/web-surfaces/web-tenant-showcase/src/modules/public-surface/` est structuré en couches :
 
 ```
 domain/          entités, value objects, règles pures (aucun import réseau)

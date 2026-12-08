@@ -34,11 +34,11 @@ Les URLs finales devront etre remplacees par les domaines officiels apres achat 
 
 | Projet | Variable | Valeur attendue |
 | --- | --- | --- |
-| `front/web` | `NEXT_PUBLIC_API_URL` | `https://gestionemployerbackend.onrender.com/api/v1` |
-| `front/web` | `NEXT_PUBLIC_ADMIN_URL` | URL Cloudflare Pages admin |
-| `front/web` | `NEXT_PUBLIC_SITE_URL` | URL publique Vercel/domaine |
-| `front/admin-dashboard` | `VITE_API_URL` | `https://gestionemployerbackend.onrender.com/api/v1` |
-| `front/admin-dashboard` | `VITE_WEBSOCKET_URL` | `https://gestionemployerbackend.onrender.com` |
+| `front/web-surfaces/web-tenant-showcase` | `NEXT_PUBLIC_API_URL` | `https://gestionemployerbackend.onrender.com/api/v1` |
+| `front/web-surfaces/web-tenant-showcase` | `NEXT_PUBLIC_ADMIN_URL` | URL Cloudflare Pages admin |
+| `front/web-surfaces/web-tenant-showcase` | `NEXT_PUBLIC_SITE_URL` | URL publique Vercel/domaine |
+| `front/web-surfaces/web-admin-dashboard` | `VITE_API_URL` | `https://gestionemployerbackend.onrender.com/api/v1` |
+| `front/web-surfaces/web-admin-dashboard` | `VITE_WEBSOCKET_URL` | `https://gestionemployerbackend.onrender.com` |
 | `front/zkteco-kiosk` | `apiBaseUrl` | API avec ou sans `/api/v1`, normalisee par l'app |
 
 ## Serveurs et hebergeurs recommandes

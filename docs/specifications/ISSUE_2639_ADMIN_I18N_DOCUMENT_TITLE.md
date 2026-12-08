@@ -23,8 +23,8 @@ Le correctif ajoute les deux clés dans les quatre catalogues et traduit le titr
 
 ## Fichiers concernés
 
-- `front/admin-dashboard/src/i18n/locales/{fr,en,tr,ar}.json`
-- `front/admin-dashboard/src/router/index.js`
+- `front/web-surfaces/web-admin-dashboard/src/i18n/locales/{fr,en,tr,ar}.json`
+- `front/web-surfaces/web-admin-dashboard/src/router/index.js`
 - `docs/specifications/ISSUE_2639_ADMIN_I18N_DOCUMENT_TITLE.md`
 - `CHANGELOG.md`
 

@@ -9,7 +9,7 @@
   clé `discovery.offlineCacheNotice` ajoutée **côté web** (`shared/i18n/locales/*.json`) puis propagée
   mécaniquement par `shared/i18n/sync/sync-mobile.js`. **Aucune surface fonctionnelle mobile modifiée** :
   aucun écran Flutter ne consomme encore cette clé, aucun contrat d'API touché, aucune dépendance changée.
-  Le changement de fond est **web** (`front/web/src/lib/offline/public-discovery-cache.ts` : cache de la
+  Le changement de fond est **web** (`front/web-surfaces/web-tenant-showcase/src/lib/offline/public-discovery-cache.ts` : cache de la
   dernière recherche publique, restitué hors ligne et signalé à l'écran), traité dans
   `SCENARIOS_TEST_WEB_ADMIN_GITHUB_ACTIONS.md`. Aucun nouveau scénario mobile requis ; les scénarios
   existants restent valides. Vérifié : `I18N_SYNC_MOBILE_OK`, `I18N_VALIDATION_OK (4 locales)`,
@@ -21,7 +21,7 @@
   namespace `publicInbox` (33 clés) ajouté **côté web** (`shared/i18n/locales/*.json`) puis propagé
   mécaniquement par `shared/i18n/sync/sync-mobile.js`. **Aucune surface fonctionnelle mobile modifiée** :
   aucun écran Flutter ne consomme encore ces clés, aucun contrat d'API touché, aucune dépendance changée.
-  Le changement de fond est **web** (nouvelle page `front/web/src/app/(dashboard)/demandes-publiques/` :
+  Le changement de fond est **web** (nouvelle page `front/web-surfaces/web-tenant-showcase/src/app/(dashboard)/demandes-publiques/` :
   boîte de réception des demandes publiques, mobile-first), traité dans
   `SCENARIOS_TEST_WEB_ADMIN_GITHUB_ACTIONS.md`. Aucun nouveau scénario mobile requis ; les scénarios
   existants restent valides. Vérifié : `I18N_SYNC_MOBILE_OK`, `I18N_VALIDATION_OK (4 locales)`,
@@ -34,7 +34,7 @@
   (`shared/i18n/locales/*.json`) puis propagées mécaniquement par `shared/i18n/sync/sync-mobile.js`.
   **Aucune surface fonctionnelle mobile modifiée** : aucun écran Flutter ne consomme encore ces clés,
   aucun contrat d'API touché, aucune dépendance changée. Le changement de fond est **web**
-  (`front/web/src/lib/software-catalog.ts` : `offline: boolean` → `OfflineMode`), traité dans
+  (`front/web-surfaces/web-tenant-showcase/src/lib/software-catalog.ts` : `offline: boolean` → `OfflineMode`), traité dans
   `SCENARIOS_TEST_WEB_ADMIN_GITHUB_ACTIONS.md`. Aucun nouveau scénario mobile requis ; les scénarios
   existants restent valides. Vérifié : `I18N_SYNC_MOBILE_OK`, `I18N_VALIDATION_OK (4 locales)`,
   `check-i18n-catalog-parity.sh` → **vert**. Distinction importante : le statut hors-ligne mobile
@@ -49,7 +49,7 @@
   côté web/admin puis propagées à tous les targets du catalogue). **Aucune surface fonctionnelle
   mobile modifiée** : constantes purement additives, aucun écran Flutter ne consomme encore ces
   tokens ni ces clés ; le plan de sièges est livré côté web (`front/travel-web`) et admin
-  (`front/admin-dashboard`). Aucun nouveau scénario de test mobile requis — les scénarios
+  (`front/web-surfaces/web-admin-dashboard`). Aucun nouveau scénario de test mobile requis — les scénarios
   existants restent valides tels quels. Vérifié : `I18N_SYNC_MOBILE_OK`, `I18N_VALIDATION_OK (4 locales)`,
   parité ×4 (`check-i18n-catalog-parity.sh`) et `check-design-token-sync.py` → **verts**.
 - **2026-10-11 (#8394)** — `leopardo_core/lib/core/theme/app_colors.dart` : échelle

@@ -44,7 +44,7 @@ Votre API est maintenant disponible sur `http://localhost:8000/api/v1/health`.
 ### Admin Dashboard (Vue.js)
 
 ```bash
-cd front/admin-dashboard
+cd front/web-surfaces/web-admin-dashboard
 cp .env.example .env        # ou configurer VITE_API_URL si nécessaire
 npm install
 npm run dev                 # http://localhost:5173
@@ -55,7 +55,7 @@ npm run dev                 # http://localhost:5173
 Le build de production **refuse** de s'exécuter sans URL d'API :
 
 ```bash
-cd front/admin-dashboard
+cd front/web-surfaces/web-admin-dashboard
 cp .env.example .env
 # Renseigner l'une des deux variables (voir .env.example pour la priorité) :
 #   VITE_API_PROXY_BASE_URL  → recommandé (proxy stable, pas de rebuild à la bascule)
@@ -70,7 +70,7 @@ Sans cette variable, `npm run build` s'arrête sur
 ### Vitrine Web (Next.js)
 
 ```bash
-cd front/web
+cd front/web-surfaces/web-tenant-showcase
 cp .env.local.example .env.local   # #R11 : NEXT_PUBLIC_API_URL doit pointer sur http://localhost:8000
 npm install
 npm run dev                        # http://localhost:3000

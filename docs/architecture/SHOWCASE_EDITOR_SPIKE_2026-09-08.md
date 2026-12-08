@@ -9,7 +9,7 @@
 
 ## 1. Question posée
 
-Le tenant (admin/responsable, non technique) compose la page de sa vitrine par **sections typées** (v1 : `hero | features | produits | gallery | testimonials | contact | footer`), chacune validée par un **JSON Schema versionné** (#6866), rendue **côté serveur** par un moteur de thèmes maison (#6868). La seule inconnue d'UX : **quel outil d'édition** dans l'admin-dashboard (Vue 3.5 + Tailwind + Pinia, `front/admin-dashboard`) permet de composer/éditer/réordonner ces sections avec aperçu ?
+Le tenant (admin/responsable, non technique) compose la page de sa vitrine par **sections typées** (v1 : `hero | features | produits | gallery | testimonials | contact | footer`), chacune validée par un **JSON Schema versionné** (#6866), rendue **côté serveur** par un moteur de thèmes maison (#6868). La seule inconnue d'UX : **quel outil d'édition** dans l'admin-dashboard (Vue 3.5 + Tailwind + Pinia, `front/web-surfaces/web-admin-dashboard`) permet de composer/éditer/réordonner ces sections avec aperçu ?
 
 Deux familles :
 - **O1 — Builder open-source headless** (GrapeJS ou équivalent) intégré dans l'admin.
@@ -82,7 +82,7 @@ Dans l'admin-dashboard (`src/views/showcase/` à créer en V-EDITOR #6870) :
 - Vue `ShowcaseEditorView` : liste des sections + réordonnancement natif (pas de lib de drag) + panneau d'édition par type + aperçu via endpoint privé ;
 - **Aucune nouvelle dépendance** admin-dashboard (pas de GrapeJS, pas de drag-drop lib, pas de DOMPurify) — la politique « dépendance = décision » reste verte ;
 - Les formulaires par type consomment le même contrat JSON Schema que l'API #6866 (une seule source de vérité) ;
-- UI dans les catalogues i18n admin existants (`front/admin-dashboard/src/i18n/locales`) ; composants réutilisables (inputs, upload) depuis `src/components/common`.
+- UI dans les catalogues i18n admin existants (`front/web-surfaces/web-admin-dashboard/src/i18n/locales`) ; composants réutilisables (inputs, upload) depuis `src/components/common`.
 
 ## 7. Vérification du critère d'acceptation de #6869
 

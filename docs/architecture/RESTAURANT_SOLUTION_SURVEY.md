@@ -35,7 +35,7 @@ Vitrine web (/restaurant)                     API Laravel
 | Provider | `api/app/Modules/Restaurant/Providers/RestaurantServiceProvider.php` | Enregistre manifest + survey (avec garde `bound()`) |
 | Controller | `api/app/Core/Solutions/Interfaces/Api/V1/SolutionSurveyController.php` | Endpoints publics (index / questions / suggest) |
 | Routes | `api/routes/modules/solutions.php` | Publiques, `throttle:10,1` |
-| Front | `front/web/src/modules/vitrine/lib/solution-survey.ts` + `components/RestaurantSolutionWizard.tsx` | Wizard vitrine + page `(landing)/restaurant/page.tsx` |
+| Front | `front/web-surfaces/web-tenant-showcase/src/modules/vitrine/lib/solution-survey.ts` + `components/RestaurantSolutionWizard.tsx` | Wizard vitrine + page `(landing)/restaurant/page.tsx` |
 
 ## Endpoints
 
@@ -49,7 +49,7 @@ Vitrine web (/restaurant)                     API Laravel
 
 ## Capture du lead (#6692)
 
-Le wizard (étape téléchargement) propose « Recevez votre pack par email » : email + **consentement marketing explicite** (obligatoire, horodaté dans `payload.consented_at`). La route Next `front/web/src/app/api/forms/solution-survey/route.ts` valide (zod, rate-limit) puis persiste via `captureMarketingLead()` → `POST /marketing/leads` (secret partagé, idempotent) avec le pack sélectionné dans `payload`.
+Le wizard (étape téléchargement) propose « Recevez votre pack par email » : email + **consentement marketing explicite** (obligatoire, horodaté dans `payload.consented_at`). La route Next `front/web-surfaces/web-tenant-showcase/src/app/api/forms/solution-survey/route.ts` valide (zod, rate-limit) puis persiste via `captureMarketingLead()` → `POST /marketing/leads` (secret partagé, idempotent) avec le pack sélectionné dans `payload`.
 
 **RGPD** : aucun lead sans consentement ; le registre `docs/RGPD_REGISTRE_TRAITEMENTS.md` doit référencer ce traitement (follow-up).
 
@@ -115,7 +115,7 @@ commande console ou le dashboard (voir ci-dessous).
 ## Budget zéro — dépendances
 
 - Backend : aucune nouvelle dépendance (PHP pur).
-- Front : `qrcode` et `framer-motion` déjà présents dans `front/web/package.json`.
+- Front : `qrcode` et `framer-motion` déjà présents dans `front/web-surfaces/web-tenant-showcase/package.json`.
 - Distribution APK : GitHub Releases ou Firebase App Distribution (free tier) — liens branchés via `mobileDownloadTarget`.
 - Edge : commande `install.sh` existante (serveur Render).
 

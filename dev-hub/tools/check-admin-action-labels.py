@@ -35,7 +35,7 @@ import re
 import sys
 from pathlib import Path
 
-SRC_REL = "front/admin-dashboard/src"
+SRC_REL = "front/web-surfaces/web-admin-dashboard/src"
 
 # Libellés d'action historiquement écrits en dur (FR + EN).
 ACTION_WORDS = [

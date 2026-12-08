@@ -30,12 +30,12 @@
 
 ## 3. Audit 360° par surface (résumé)
 
-### Web vitrine (`front/web`)
+### Web vitrine (`front/web-surfaces/web-tenant-showcase`)
 - **P1** : CTA « Commencer gratuitement » → `/checkout?plan=free` → alias silencieux `free→pilot` 29 €/mois payant (#4183) ; checkout + success 100 % FR hardcodé (#4185).
 - **P2** : pages docs/modules/case-studies/contact/branding FR-only malgré metadata localisées (#4196).
 - **P3** : JSON-LD locale via accept-language seul + canonical sans `?lang=` (#4201) ; badge « 20 % » vs réel 17 % (#4202) ; dark mode cassé sur case-studies.
 
-### Admin dashboard (`front/admin-dashboard`)
+### Admin dashboard (`front/web-surfaces/web-admin-dashboard`)
 - **P1** : FleetView/VehicleDetailModal appellent `/v1/vehicles*` tenant-guardés → 401 → **session super-admin détruite** (#4189).
 - **P2/P3** : tokens legacy `rounded-lg bg-white shadow` dans ~10 fichiers + 4 MetricCard dupliqués (#4200) ; dizaines de vues FR hardcodé (#4206).
 

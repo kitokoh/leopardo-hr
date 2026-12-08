@@ -161,26 +161,26 @@ davantage ; les nouveaux parcours doivent passer par `routes/modules/`.
 
 | App | Techno | Volume | Rôle | État |
 |---|---|---|---|---|
-| `front/web` | Next.js App Router | 451 fichiers, **171 `page.tsx`** | Business OS + surfaces publiques | **Opérationnel** |
-| `front/admin-dashboard` | Vue | 106 fichiers, **0 `page.tsx`** (routing Vue) | Administration plateforme | **Opérationnel** |
+| `front/web-surfaces/web-tenant-showcase` | Next.js App Router | 451 fichiers, **171 `page.tsx`** | Business OS + surfaces publiques | **Opérationnel** |
+| `front/web-surfaces/web-admin-dashboard` | Vue | 106 fichiers, **0 `page.tsx`** (routing Vue) | Administration plateforme | **Opérationnel** |
 | `front/marketplace` | Next.js, Tailwind 4 | 42 fichiers, 13 pages | Vitrine marchande grand public BC-17 | **Opérationnel** |
 | `front/travel-web` | Next.js | 29 fichiers, 10 pages | Client final travel | **Opérationnel** |
-| `front/web-offline` | Next.js + nginx | 2 fichiers, 1 page | Repli hors-ligne | **Squelette** |
+| `front/web-surfaces/web-offline` | Next.js + nginx | 2 fichiers, 1 page | Repli hors-ligne | **Squelette** |
 | `front/zkteco-kiosk` | HTML/JS vanille | — | Pointeuse matérielle | **Opérationnel** (périmètre device) |
 
-Surfaces publiques existantes dans `front/web/src/app` **[V]** :
+Surfaces publiques existantes dans `front/web-surfaces/web-tenant-showcase/src/app` **[V]** :
 `(landing)`, `(dashboard)`, `[companySlug]`, `auth`, `cagnottes`, `conversations`,
 `decouvrir`, `documents`, `guardian-portal`, `kiosk`, `offline`, `order`,
 `restaurants`, `share`, `shop`, `status`, `stay`, `travel`, `view`, `vitrine`.
 
 **Constat structurant** : la « façade grand public » n'est pas un frontend unique.
-Elle est aujourd'hui éclatée entre `front/web` (profils, `/decouvrir`,
+Elle est aujourd'hui éclatée entre `front/web-surfaces/web-tenant-showcase` (profils, `/decouvrir`,
 `/conversations`), `front/marketplace` (achat BC-17) et `front/travel-web`
 (réservation BC-24). **C'est un choix assumé du dépôt, pas un oubli** — mais il
 signifie que toute nouvelle surface publique doit décider explicitement où elle
 vit, au risque de dupliquer la navigation et l'authentification grand public.
 
-Ségrégation par persona dans `front/web` : `(dashboard)` = manager/employé,
+Ségrégation par persona dans `front/web-surfaces/web-tenant-showcase` : `(dashboard)` = manager/employé,
 `(landing)` = marketing, racine = public/anonyme. Le cloisonnement est porté par
 `src/protected-prefixes.ts` + `src/proxy.ts` **[V]**.
 
@@ -404,7 +404,7 @@ enregistré** : elle ne peut rien retourner en l'état.
 
 ### 7.4 Fichiers / stockage **[?]**
 
-`BC-20 DOCUMENTS` (Cabinet, 17 routes) et la surface `documents` de `front/web`
+`BC-20 DOCUMENTS` (Cabinet, 17 routes) et la surface `documents` de `front/web-surfaces/web-tenant-showcase`
 existent **[V]**. Le disque utilisé (S3 ? local ?), les policies d'accès aux
 pièces jointes et la rétention **n'ont pas été vérifiés** dans cette session.
 Aucune conclusion n'est tirée. C'est un prérequis direct des pièces jointes dans
@@ -424,7 +424,7 @@ les fils publics (§9, G-07).
 | Contrat catalogue | `App\Shared\Contracts\Catalog\PublishedProductsProvider` | Opérationnel |
 | Vitrine marchande grand public | `front/marketplace` (13 pages) | Opérationnel — BC-17 |
 | Client final travel | `front/travel-web` (10 pages) | Opérationnel — BC-24 |
-| Pages publiques BC-25 | `front/web/restaurants`, `stay`, `order` | Opérationnel |
+| Pages publiques BC-25 | `front/web-surfaces/web-tenant-showcase/restaurants`, `stay`, `order` | Opérationnel |
 
 ### 8.2 Le contrat de découverte est bien conçu **[V]**
 

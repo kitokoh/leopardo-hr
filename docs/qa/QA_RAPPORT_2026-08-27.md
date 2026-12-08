@@ -40,7 +40,7 @@ Migrations multi-tenant (`leopardo:migrate`, schémas `public` + `shared_tenants
 | Pint (style) | ⚠️ ~360 fichiers sur ~1 200 non conformes | Le garde CI ne vérifie que le diff (les PR sont donc OK), mais la dette de style existe |
 | Couverture | CI: gate ≥ 65 % (71 % annoncé) | La gate est rouge sur main à cause des tests en échec |
 
-## 2. Frontend web (`front/web`, Next.js) — testé localement
+## 2. Frontend web (`front/web-surfaces/web-tenant-showcase`, Next.js) — testé localement
 
 | Check | Résultat | Détail |
 |---|---|---|
@@ -50,7 +50,7 @@ Migrations multi-tenant (`leopardo:migrate`, schémas `public` + `shared_tenants
 | `next build` | ✅ (avec `NEXT_PUBLIC_SITE_URL`) | Échoue sans la var (garde volontaire #3452/#4600 — `leopardo-rh.com` est NXDOMAIN) |
 | `jest` (unit/component) | ❌ **12 échecs / 619 passés** | **Jamais exécuté en CI** (gap) : ① littéraux FR en dur dans `src/app/api/v1/auth/login/route.ts` (3 messages) ; ② `OnboardingWizard` : tests attendent « Ajoutez vos équipes » mais l'i18n dit « employés » ; ③ `sw.js` : préfixe `/attendance/geo` non déclaré dans la source de vérité ; ④ `AccountingActivationPage` : tests attendent le wizard, la page rend « Activer la Comptabilité » (tests périmés) |
 
-## 3. Admin dashboard (`front/admin-dashboard`, Vue 3)
+## 3. Admin dashboard (`front/web-surfaces/web-admin-dashboard`, Vue 3)
 
 | Check | Résultat |
 |---|---|
@@ -64,9 +64,9 @@ Migrations multi-tenant (`leopardo:migrate`, schémas `public` + `shared_tenants
 - `kiosk-ci.yml` rouge depuis le 26/08 18:22 (2 jours) — reproduit localement (`node --check app.js`).
 - Le test i18n du kiosk passe (142 clés ×4) mais le lint échoue.
 
-## 5. PWA offline (`front/web-offline`) — ❌ CASSÉ
+## 5. PWA offline (`front/web-surfaces/web-offline`) — ❌ CASSÉ
 
-- `package.json` = `typescript ^7.0.2` incompatible avec `typescript-eslint@8.67.0` → `npm ci` **ERESOLVE** (reproduit localement). Le fix TypeScript 7→5.9 (#5565) n'a été appliqué qu'à `front/web`, pas à `web-offline`.
+- `package.json` = `typescript ^7.0.2` incompatible avec `typescript-eslint@8.67.0` → `npm ci` **ERESOLVE** (reproduit localement). Le fix TypeScript 7→5.9 (#5565) n'a été appliqué qu'à `front/web-surfaces/web-tenant-showcase`, pas à `web-offline`.
 - CI `web-offline-ci.yml` rouge depuis le 26/08 18:16.
 
 ## 6. Mobile (Flutter, 7 packages) — ⚠️ CI morte, code propre
@@ -131,7 +131,7 @@ i18n).
 | 3 | 🔴 P0 | **Merger/verdir #5697** (Gate docs 403 + i18n bank_* + cast PHPStan → débloque les 2 checks requis) | déjà écrit |
 | 4 | 🟠 P1 | **web-offline** : aligner `typescript` sur `^5.9.3` + re-verdir la CI | 10 min |
 | 5 | 🟠 P1 | **CI mobile** : définir `PROD_API_BASE_URL` (repo var) ; **Queue supervision** : remplir les secrets DB (#5306) | config |
-| 6 | 🟠 P1 | **front/web** : corriger les 3 littéraux FR de `auth/login/route.ts` + rafraîchir les tests périmés (OnboardingWizard, AccountingActivationPage, sw.js) ; **ajouter `npm test` à la CI** | 1-2 h |
+| 6 | 🟠 P1 | **front/web-surfaces/web-tenant-showcase** : corriger les 3 littéraux FR de `auth/login/route.ts` + rafraîchir les tests périmés (OnboardingWizard, AccountingActivationPage, sw.js) ; **ajouter `npm test` à la CI** | 1-2 h |
 | 7 | 🟡 P2 | Ajouter `EDGE_TTS_BINARY` à `.env.example` | 5 min |
 | 8 | 🟡 P2 | Détailler `ProcessBulkPaymentJob`/controller : les tests bulk-payment passent, mais le fail-closed Redis mérite un runback (documenté) | — |
 | 9 | 🟡 P2 | Décider du sort des placeholders Firebase + documenter le chemin de mise en place FCM | — |
@@ -161,7 +161,7 @@ re-exécutés avec Redis et passent : seuls les 2 échecs listés §1 sont réel
 | `.env.example` | `EDGE_TTS_BINARY` ajouté (garde #1487) | parité 286 clés, 0 manquante ✅ |
 | Kiosk ZKTeco | 127 apostrophes échappées `\'` corrigées (`app.js`) | node --check + i18n tests ✅ |
 | web-offline (PWA) | `typescript ^7.0.2 → ^5.9.3` (ERESOLVE npm ci) | npm ci/lint/23 tests/build ✅ |
-| front/web jest (12 échecs) | garde #4863 multi-lignes, OnboardingWizard sur DEFAULT_STEPS, clés `accountingActivation.wizard*` ×4, `/attendance/geo` #3377 | **jest 633/633** ✅ |
+| front/web-surfaces/web-tenant-showcase jest (12 échecs) | garde #4863 multi-lignes, OnboardingWizard sur DEFAULT_STEPS, clés `accountingActivation.wizard*` ×4, `/attendance/geo` #3377 | **jest 633/633** ✅ |
 | OpenAPI | 11 routes documentées (activation POST, personal-statuses, integration-requests ×6, voice/tts, banking ×2) | **couverture 859/859**, Redocly valide, SDKs régénérés ✅ |
 | Mobile CI (chaîne complète) | passerelles ré-export manager (location/branding/auth/notifications), guards core-aware (#5279), plan28, workflow-contracts tokens réels, Hygiene fetch-depth 0, `.gitattributes` LFS | **guards tous verts** ✅ |
 | Mobile l10n (bloquant compilation) | **190 clés i18n manquantes ajoutées ×4** (twoFa ×37, settingsTheme ×5, settings ×110, companies/companydetail/dashboard ×40, 8 paramétrées) + keyAliases sync-mobile + gen-l10n | **flutter analyze 0 issue sur les 7 apps** ✅ |

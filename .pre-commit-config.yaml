@@ -46,7 +46,7 @@ repos:
       - id: eslint-admin
         name: ESLint (admin-dashboard staged)
         language: system
-        entry: bash -c 'cd front/admin-dashboard && files=$(git diff --cached --name-only --diff-filter=ACM | grep "^front/admin-dashboard/" | sed "s#^front/admin-dashboard/##" | grep -E "\.(vue|js|jsx|ts|tsx)$" || true); if [ -n "$files" ]; then npx eslint --max-warnings=0 $files; fi'
+        entry: bash -c 'cd front/web-surfaces/web-admin-dashboard && files=$(git diff --cached --name-only --diff-filter=ACM | grep "^front/web-surfaces/web-admin-dashboard/" | sed "s#^front/web-surfaces/web-admin-dashboard/##" | grep -E "\.(vue|js|jsx|ts|tsx)$" || true); if [ -n "$files" ]; then npx eslint --max-warnings=0 $files; fi'
         pass_filenames: false
         stages: [pre-commit]
 

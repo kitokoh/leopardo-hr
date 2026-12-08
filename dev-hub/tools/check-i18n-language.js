@@ -36,7 +36,7 @@ const flag = (name, fallback) => {
 };
 const root = path.resolve(flag('--root', repoRoot));
 const allowlistPath = path.resolve(flag('--allowlist', path.join(root, 'dev-hub/tools/i18n-language-allowlist.txt')));
-const localesDir = path.join(root, 'front/admin-dashboard/src/i18n/locales');
+const localesDir = path.join(root, 'front/web-surfaces/web-admin-dashboard/src/i18n/locales');
 const LOCALES = ['fr', 'en', 'ar', 'tr'];
 const TARGETS = ['en', 'ar', 'tr'];
 

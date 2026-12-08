@@ -37,7 +37,7 @@ docs-only → les erreurs hors PR sont des erreurs de main.
 ### 3. `validate-and-sync` = catalogues i18n
 Le job régénère les catalogues (`shared/i18n/sync/sync-*.js`) et exige `git diff --exit-code`.
 Les catalogues admin sont des **catalogues UNION** (clés partagées + clés admin-only) : ajouter les
-clés admin-only directement dans `front/admin-dashboard/src/i18n/locales/{fr,en,tr,ar}.json` puis
+clés admin-only directement dans `front/web-surfaces/web-admin-dashboard/src/i18n/locales/{fr,en,tr,ar}.json` puis
 relancer `node shared/i18n/sync/sync-web.js` pour normaliser.
 
 ### 4. CI Actions congestionné

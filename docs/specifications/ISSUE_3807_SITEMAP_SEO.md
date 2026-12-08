@@ -2,7 +2,7 @@
 
 ## Problème
 
-L'audit 360° 2026-08-15 (expert QA) a relevé des signaux SEO contradictoires et des canonicals invalides sur la vitrine `front/web` :
+L'audit 360° 2026-08-15 (expert QA) a relevé des signaux SEO contradictoires et des canonicals invalides sur la vitrine `front/web-surfaces/web-tenant-showcase` :
 
 1. `sitemap.ts` publiait `/signup` et `/checkout` alors que `pageMetadata.signup/checkout.robots = "noindex, follow"` — signaux contradictoires pour les crawlers.
 2. Les études de cas individuelles `/case-studies/{slug}` (pages indexables) étaient absentes du sitemap malgré `getAllCaseStudySlugs()`.

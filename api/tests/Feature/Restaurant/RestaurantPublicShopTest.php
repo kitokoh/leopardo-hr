@@ -28,7 +28,7 @@ use Tests\TestCase;
  * Ce fichier ciblait `/api/v1/public/restaurant/menu` et
  * `/api/v1/public/restaurant/orders`, deux chemins qui n'existent plus : la
  * surface publique a été scindée en `/public/restaurant/shop/*` (boutique) et
- * `/public/restaurant/kiosk/*` (kiosque), et le front (`front/web/src/app/
+ * `/public/restaurant/kiosk/*` (kiosque), et le front (`front/web-surfaces/web-tenant-showcase/src/app/
  * shop/page.tsx`) consomme bien `/public/restaurant/shop/*`. Les 7 tests
  * échouaient donc en 404 — ils ne testaient plus rien, ils constataient une
  * URL morte. Réécrits contre le contrat servi.

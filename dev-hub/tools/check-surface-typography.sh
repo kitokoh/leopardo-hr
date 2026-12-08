@@ -36,7 +36,7 @@
 set -uo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-WEB_DIR="$ROOT/front/web"
+WEB_DIR="$ROOT/front/web-surfaces/web-tenant-showcase"
 IDENTITY_DIR="$WEB_DIR/src/modules/public-surfaces"
 KERNEL_IDENTITY="$IDENTITY_DIR/kernel/domain/surface-identity.ts"
 FONTS_FILE="$WEB_DIR/src/lib/surface-fonts.ts"

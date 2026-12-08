@@ -20,7 +20,7 @@ use Tests\TestCase;
  *     navigateur. Chaque résultat Restaurant de `/decouvrir` pointait donc vers
  *     une page inexistante. Les quatre autres providers étaient corrects, ce qui
  *     rendait le défaut invisible à la lecture : il fallait comparer la valeur
- *     au répertoire de routes réel de `front/web`.
+ *     au répertoire de routes réel de `front/web-surfaces/web-tenant-showcase`.
  *
  *  2. `supportedActions()`. Restaurant déclarait `booking` alors qu'AUCUNE route
  *     publique de réservation n'existe (les contrôleurs de réservation ne sont
@@ -33,7 +33,7 @@ use Tests\TestCase;
  * la boucle ne s'exécute pas, et le test reste VERT avec le bug réintroduit
  * (vérifié en le remettant en place). Un garde qui ne peut pas échouer ne garde
  * rien. La convention `type ⇒ segment de route` est donc déclarée ici, et c'est
- * l'EXISTENCE du répertoire `front/web/src/app/{segment}/[slug]/page.tsx` qui
+ * l'EXISTENCE du répertoire `front/web-surfaces/web-tenant-showcase/src/app/{segment}/[slug]/page.tsx` qui
  * est vérifiée — un fait statique du dépôt, toujours observable.
  *
  * La contrepartie : ajouter une verticale découvrable exige d'ajouter une ligne
@@ -46,7 +46,7 @@ class PublicDiscoverableProviderContractTest extends TestCase
      * Type canonique du provider ⇒ segment de route du navigateur.
      *
      * Source de vérité du contrat public : chaque provider met ce segment dans
-     * `url`, et `front/web/src/app/{segment}/[slug]/page.tsx` doit exister.
+     * `url`, et `front/web-surfaces/web-tenant-showcase/src/app/{segment}/[slug]/page.tsx` doit exister.
      *
      * @var array<string, string>
      */
@@ -57,11 +57,11 @@ class PublicDiscoverableProviderContractTest extends TestCase
         'showcase' => 'vitrine',
         'vtc_operator' => 'operateurs',
         // P2-01 (#8802) — première verticale dotée d'un opt-in public a
-        // posteriori. La page `front/web/src/app/entreprises/[slug]/page.tsx`
+        // posteriori. La page `front/web-surfaces/web-tenant-showcase/src/app/entreprises/[slug]/page.tsx`
         // doit exister ET ne pas être sous un préfixe dashboard.
         'trade_company' => 'entreprises',
         // #9592 — vitrine publique Pharmacie. La page
-        // `front/web/src/app/pharmacies/[slug]/page.tsx` doit exister.
+        // `front/web-surfaces/web-tenant-showcase/src/app/pharmacies/[slug]/page.tsx` doit exister.
         'pharmacy' => 'pharmacies',
     ];
 
@@ -100,11 +100,11 @@ class PublicDiscoverableProviderContractTest extends TestCase
 
     private function appDir(): string
     {
-        return dirname(base_path()).'/front/web/src/app';
+        return dirname(base_path()).'/front/web-surfaces/web-tenant-showcase/src/app';
     }
 
     /**
-     * Préfixes DASHBOARD déclarés dans `front/web/src/proxy.ts`.
+     * Préfixes DASHBOARD déclarés dans `front/web-surfaces/web-tenant-showcase/src/proxy.ts`.
      *
      * La source de vérité est le fichier lui-même : recopier la liste ici
      * ferait diverger la garde du produit au premier ajout de préfixe. On lit
@@ -120,7 +120,7 @@ class PublicDiscoverableProviderContractTest extends TestCase
      */
     private function dashboardPrefixes(): array
     {
-        $path = dirname(base_path()).'/front/web/src/proxy.ts';
+        $path = dirname(base_path()).'/front/web-surfaces/web-tenant-showcase/src/proxy.ts';
 
         if (! is_file($path)) {
             return [];
@@ -199,7 +199,7 @@ class PublicDiscoverableProviderContractTest extends TestCase
 
     /**
      * Garde n°1 — chaque type découvrable a un segment DÉCLARÉ, et ce segment
-     * existe réellement dans `front/web`.
+     * existe réellement dans `front/web-surfaces/web-tenant-showcase`.
      */
     public function test_every_discoverable_type_has_a_declared_browser_segment(): void
     {
@@ -207,7 +207,7 @@ class PublicDiscoverableProviderContractTest extends TestCase
 
         $this->assertDirectoryExists(
             $appDir,
-            "Répertoire front/web introuvable depuis l'API ({$appDir}). Ce garde ne peut pas prouver que les URL publiques existent : "
+            "Répertoire front/web-surfaces/web-tenant-showcase introuvable depuis l'API ({$appDir}). Ce garde ne peut pas prouver que les URL publiques existent : "
             .'il doit être déplacé côté frontend plutôt que supprimé.'
         );
 
@@ -221,7 +221,7 @@ class PublicDiscoverableProviderContractTest extends TestCase
                 self::TYPE_SEGMENTS,
                 sprintf(
                     "Le provider `%s` est découvrable mais aucun segment de route navigateur n'est déclaré dans TYPE_SEGMENTS. "
-                    ."Ajouter la ligne `'%s' => '<segment>'` après avoir créé `front/web/src/app/<segment>/[slug]/page.tsx` (#8794).",
+                    ."Ajouter la ligne `'%s' => '<segment>'` après avoir créé `front/web-surfaces/web-tenant-showcase/src/app/<segment>/[slug]/page.tsx` (#8794).",
                     $type,
                     $type
                 )
@@ -232,7 +232,7 @@ class PublicDiscoverableProviderContractTest extends TestCase
             $this->assertFileExists(
                 "{$appDir}/{$segment}/[slug]/page.tsx",
                 sprintf(
-                    'Le type `%s` pointe vers `/%s/{slug}`, mais `front/web/src/app/%s/[slug]/page.tsx` n\'existe pas : '
+                    'Le type `%s` pointe vers `/%s/{slug}`, mais `front/web-surfaces/web-tenant-showcase/src/app/%s/[slug]/page.tsx` n\'existe pas : '
                     .'tout lien de résultat pour cette verticale est MORT pour un visiteur public (#8794).',
                     $type,
                     $segment,
@@ -254,7 +254,7 @@ class PublicDiscoverableProviderContractTest extends TestCase
                 $segment,
                 $this->dashboardPrefixes(),
                 sprintf(
-                    'Le segment `%s` (type `%s`) est déclaré comme préfixe DASHBOARD dans `front/web/src/proxy.ts` : '
+                    'Le segment `%s` (type `%s`) est déclaré comme préfixe DASHBOARD dans `front/web-surfaces/web-tenant-showcase/src/proxy.ts` : '
                     .'la fiche sera redirigée vers `/auth/login` (307) pour tout visiteur public, donc inatteignable. '
                     .'Choisir un segment public distinct (ex. `/entreprises` plutôt que `/commerce`).',
                     $segment,

@@ -178,7 +178,7 @@ New `api.manager` middleware (`EnsureApiManagerMiddleware`) enforces route-level
 | Accounting `/accounting/documents*` (#5223) | R | - | - | RW | - | - | Comptabilité Phase A : documents (facture, proforma, devis, avoir, irsaliye, reçu) — liste/création/workflow (send, payments, cancel, credit-note, next-number) réservés aux managers principal/comptable ; isolation tenant 404 ; audit `accounting.document_*`. Tests : `AccountingDocumentWorkflowTest`, `AccountingDocumentNumberingTest`. |
 ### Console super-admin vs routes tenant — décision #4189 (2026-08-16)
 
-Le dashboard super-admin (`front/admin-dashboard`) utilise un token `super_admin_api`
+Le dashboard super-admin (`front/web-surfaces/web-admin-dashboard`) utilise un token `super_admin_api`
 qui ne s'authentifie PAS sur les routes tenant (`auth:sanctum` + `tenant` +
 `sanctum` super_admin_api). Conséquence historique : un 401 tenant déclenchait la
 destruction de session admin (intercepteur `services/api.js`).
@@ -191,7 +191,7 @@ destruction de session admin (intercepteur `services/api.js`).
 - Le listing véhicules `/v1/vehicles` (tenant) reste affiché en état « non
   disponible » pour le super-admin — un endpoint `/admin/fleet/vehicles`
   cross-tenant pourra être ajouté quand la donnée agrégée existera côté plateforme.
-- Test de régression : `front/admin-dashboard/e2e/fleet-no-session-kill.spec.js`
+- Test de régression : `front/web-surfaces/web-admin-dashboard/e2e/fleet-no-session-kill.spec.js`
   (ouvrir /fleet connecté → pas de redirect /login).
 
 | FuelStation relevés `/api/v1/fuel-station/stations/{station}/pumps/{pump}/meters/{meter}/readings` (+ intervals), corrections `/fuel-station/meter-readings/{reading}/corrections`, revues `/fuel-station/meter-intervals/{interval}/review` (FUEL-004, #5798) | `throttle:api`, `auth:sanctum`, `token.refresh`, `tenant`, `throttle:api-plan` ; corrections/revues : `api.manager` | P, RH, opérateur (lecture relevés /me) | Relevés cumulés idempotents (idempotency_key, delta, rollover, anomalie), corrections versionnées et auditables. Solution inactive → 403. Tests : `FuelMeterReadingTest`. |

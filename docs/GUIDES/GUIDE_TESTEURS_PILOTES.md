@@ -39,7 +39,7 @@ Distribution (liens publics, pas besoin de compte Firebase pour installer) :
 | Leopardo Platform Admin | Super Admin | <https://appdistribution.firebase.dev/i/f37b128b1c89a006> |
 
 Ces memes liens sont exposes publiquement sur la page vitrine
-`front/web/src/app/(landing)/download/page.tsx` (bouton "Installer la version
+`front/web-surfaces/web-tenant-showcase/src/app/(landing)/download/page.tsx` (bouton "Installer la version
 testeur" / "Install tester build" selon la langue) — utiliser cette page si un
 lien ci-dessus a expire ou a ete renouvele, elle reste la source la plus a
 jour cote produit.

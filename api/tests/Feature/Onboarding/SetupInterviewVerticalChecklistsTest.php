@@ -99,7 +99,7 @@ class SetupInterviewVerticalChecklistsTest extends TestCase
         //
         // Ce test affirmait auparavant qu'un flag `fuel` suffisait. C'était
         // faux : `'fuel'` n'existe que dans le catalogue FRONTEND
-        // (`front/web/src/lib/client-features.ts`) et n'est jamais une clé du
+        // (`front/web-surfaces/web-tenant-showcase/src/lib/client-features.ts`) et n'est jamais une clé du
         // `ModuleRegistry` backend, qui ne connaît que `fuel_station`. La
         // branche `hasFeature('fuel')` était donc toujours fausse — du code
         // mort retiré par l'audit du 2026-10-21 (commit cbb43bed6), qui a

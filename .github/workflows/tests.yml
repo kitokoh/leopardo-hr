@@ -6,14 +6,14 @@ on:
     branches: [main]
     paths:
       - 'api/**'
-      - 'front/admin-dashboard/**'
+      - 'front/web-surfaces/web-admin-dashboard/**'
       - '.github/workflows/tests.yml'
       - '.github/workflows/phpstan-baseline.yml'
   push:
     branches: [main]
     paths:
       - 'api/**'
-      - 'front/admin-dashboard/**'
+      - 'front/web-surfaces/web-admin-dashboard/**'
       - '.github/workflows/tests.yml'
       - '.github/workflows/phpstan-baseline.yml'
 

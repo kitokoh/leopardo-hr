@@ -77,7 +77,7 @@ Personas d'acquisition :
 Le levier au meilleur ratio effort/impact. Les requêtes « alternative à [concurrent] » et
 « [concurrent] avis/prix » ont une intention d'achat maximale et une concurrence SEO modérée.
 
-### 3.1 Architecture sur la vitrine (`front/web`)
+### 3.1 Architecture sur la vitrine (`front/web-surfaces/web-tenant-showcase`)
 
 - **Hub** : `/alternatives` — page pilier listant tous les comparatifs, maillage interne.
 - **Pages** : `/alternatives/[slug]` — une page par concurrent, rendue serveur avec
@@ -156,8 +156,8 @@ Lots suivants (une issue GROWTH par article, même gabarit que le lot 1) :
 
 Règles communes : chiffres datés (« relevé AAAA-MM ») ; statut **pilot** explicite,
 jamais « conformité validée » (MESSAGE.md) ; contenu dans
-`front/web/src/modules/vitrine/data/blog.ts` (posts FR + overrides en/tr/ar) ;
-visuel SVG dédié dans `front/web/public/blog/`.
+`front/web-surfaces/web-tenant-showcase/src/modules/vitrine/data/blog.ts` (posts FR + overrides en/tr/ar) ;
+visuel SVG dédié dans `front/web-surfaces/web-tenant-showcase/public/blog/`.
 
 ---
 

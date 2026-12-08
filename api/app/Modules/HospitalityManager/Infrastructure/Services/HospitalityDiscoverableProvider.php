@@ -38,7 +38,7 @@ final class HospitalityDiscoverableProvider implements PublicDiscoverableProvide
     }
 
     /**
-     * #8761 — la réservation est servie dans `front/web/src/app/stay/[slug]/
+     * #8761 — la réservation est servie dans `front/web-surfaces/web-tenant-showcase/src/app/stay/[slug]/
      * stay-booking-panel.tsx` (disponibilités → `POST /api/v1/public/
      * hospitality/properties/{slug}/reservations` → suivi par référence).
      *

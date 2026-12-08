@@ -186,7 +186,7 @@ Plan détaillé : `docs/archive/PLAN_ACTION/74_PLAN_MARKETING_PHASE4_WEB_UI.md`.
     `SocialPostPolicy`.
   - Pas d'upload média : les posts sont texte + plateformes uniquement
     (l'API accepte `media_paths` en URLs déjà hébergées, aucun
-    composant d'upload direct existant dans `front/web` — hors scope,
+    composant d'upload direct existant dans `front/web-surfaces/web-tenant-showcase` — hors scope,
     lot ultérieur si demandé).
   - Réutilise `apiFetch` (`src/lib/api-client.ts`) et `ModulePageShell`
     tels quels, pas de nouveau client HTTP ni design system.

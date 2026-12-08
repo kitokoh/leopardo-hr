@@ -266,7 +266,7 @@ class PublicCareerController extends Controller
     }
 
     /**
-     * Issue #1325 — the public careers page (front/web) needs the tenant's
+     * Issue #1325 — the public careers page (front/web-surfaces/web-tenant-showcase) needs the tenant's
      * display name, logo and brand colors to render itself, without
      * exposing any authenticated-only branding fields (logo_path/logo_disk
      * are internal storage details). Falls back to sane defaults when the

@@ -44,7 +44,7 @@ Chaque fichier locale suit ces regles:
   - genere `api/lang/{locale}/shared.php`
   - genere `api/lang/{locale}/emails.enterprise.php`
 - `sync-web.js`
-  - genere `front/admin-dashboard/src/i18n/locales/{locale}.json`
+  - genere `front/web-surfaces/web-admin-dashboard/src/i18n/locales/{locale}.json`
 - `sync-mobile.js`
   - genere `front/mobile_apps/leopardo_core/lib/l10n/app_{locale}.arb`
 
@@ -108,7 +108,7 @@ Workflow recommande:
 
 ## 11. Plan de migration web
 
-1. brancher `front/admin-dashboard/src/i18n/index.js`
+1. brancher `front/web-surfaces/web-admin-dashboard/src/i18n/index.js`
 2. remplacer les literals UI critiques
 3. introduire gestion `locale + dir`
 4. ajouter tests RTL et snapshot

@@ -5,8 +5,8 @@
 - **Épic** : #10283
 - **ADR** : [`docs/adr/BC-42-001-verticale-events.md`](../adr/BC-42-001-verticale-events.md)
 - **Périmètre** : `api/app/Modules/Events/**`, `api/routes/modules/events.php`,
-  `api/database/migrations/tenant/*_events_*`, `front/dashboard/src/app/(dashboard)/evenements/**`,
-  `front/web/src/app/evenements/**`, `front/web/src/lib/events-public-api.ts`,
+  `api/database/migrations/tenant/*_events_*`, `front/web-surfaces/web-tenant-dashboard/src/app/(dashboard)/evenements/**`,
+  `front/web-surfaces/web-tenant-showcase/src/app/evenements/**`, `front/web-surfaces/web-tenant-showcase/src/lib/events-public-api.ts`,
   `shared/i18n/locales/{fr,en,ar,tr}.json` (bloc `eventsModule`)
 
 ## 1. Objectif
@@ -105,17 +105,17 @@ draft ──publish──> published ──archive──> archived (terminal)
 
 | Surface | Emplacement | Nature |
 |---|---|---|
-| Espace organisateur | `front/dashboard/src/app/(dashboard)/evenements/**` | Hub, liste, détail (onglets : vue d'ensemble, billetterie, commandes, invités, budget, prestataires, checklist, check-in) |
-| Vitrine publique | `front/web/src/app/evenements/page.tsx` | Annuaire SSR indexable |
-| Fiche publique | `front/web/src/app/evenements/[slug]/page.tsx` | SSR + JSON-LD `schema.org/Event` |
-| Accès public (données) | `front/web/src/lib/events-public-api.ts` | Fetch serveur, 404 fail-closed, cache 60 s |
-| Sitemap | `front/web/src/app/sitemap.ts` | `/evenements` + fiches, sous budget 15 s |
+| Espace organisateur | `front/web-surfaces/web-tenant-dashboard/src/app/(dashboard)/evenements/**` | Hub, liste, détail (onglets : vue d'ensemble, billetterie, commandes, invités, budget, prestataires, checklist, check-in) |
+| Vitrine publique | `front/web-surfaces/web-tenant-showcase/src/app/evenements/page.tsx` | Annuaire SSR indexable |
+| Fiche publique | `front/web-surfaces/web-tenant-showcase/src/app/evenements/[slug]/page.tsx` | SSR + JSON-LD `schema.org/Event` |
+| Accès public (données) | `front/web-surfaces/web-tenant-showcase/src/lib/events-public-api.ts` | Fetch serveur, 404 fail-closed, cache 60 s |
+| Sitemap | `front/web-surfaces/web-tenant-showcase/src/app/sitemap.ts` | `/evenements` + fiches, sous budget 15 s |
 
 ## 6. i18n
 
 Toutes les chaînes d'interface vivent dans `shared/i18n/locales/*.json`, bloc
 `eventsModule`, décliné en **fr / en / ar / tr** avec de vraies traductions
-(pas de copie du français — leçon #10071). `front/web` consomme le catalogue
+(pas de copie du français — leçon #10071). `front/web-surfaces/web-tenant-showcase` consomme le catalogue
 via `t(locale, 'eventsModule.…')` après `node shared/i18n/sync/sync-web.js`.
 
 Aucun littéral français n'est codé en dur dans une réponse d'API exposée.

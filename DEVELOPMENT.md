@@ -278,8 +278,11 @@ leopardo-hr/
 │   ├── routes/
 │   └── tests/
 ├── front/
-│   ├── admin-dashboard/    # Vue.js 3.4 + Pinia + Tailwind (plateforme admin)
-│   ├── web/                # Next.js 16 (vitrine + blog + SEO)
+│   ├── web-surfaces/
+│   │   ├── web-admin-dashboard/  # Vue.js 3.4 + Pinia + Tailwind (administration plateforme)
+│   │   ├── web-tenant-dashboard/ # Next.js 16 (espace privé/authentifié des tenants)
+│   │   ├── web-tenant-showcase/  # Next.js 16 (vitrine + blog + SEO + parcours publics)
+│   │   └── web-offline/          # Next.js (PWA offline-first, bridge Edge)
 │   └── mobile_apps/        # Apps Flutter (leopardo_core, leopardo_employee, leopardo_manager, leopardo_hr, leopardo_marketing, leopardo_accounting, leopardo_platform_admin, leopardo_travel_agent)
 ├── docker-compose.yml
 ├── Makefile
@@ -339,7 +342,7 @@ Key variables for `api/.env`:
 ## Admin Dashboard (Vue.js)
 
 ```bash
-cd front/admin-dashboard
+cd front/web-surfaces/web-admin-dashboard
 
 npm install
 npm run dev       # http://localhost:5173
@@ -359,7 +362,7 @@ npm run lint      # ESLint
 ## Vitrine (Next.js)
 
 ```bash
-cd front/web
+cd front/web-surfaces/web-tenant-showcase
 
 npm install
 npm run dev       # http://localhost:3000
@@ -411,7 +414,7 @@ make test
 # Or: cd api && php artisan test
 
 # Admin dashboard
-cd front/admin-dashboard && npm test
+cd front/web-surfaces/web-admin-dashboard && npm test
 
 # Mobile (par app, ex. leopardo_employee)
 cd front/mobile_apps/leopardo_employee && flutter test
@@ -426,8 +429,8 @@ GitHub Actions workflows:
 | `tests.yml` | `api/**` changes | PHPUnit/Pest, PHPStan, Pint, sécurité backend (pas de job front — admin-dashboard couvert par `web-ci.yml`) |
 | `coverage-gate.yml` | `api/**` changes | Coverage >= threshold — informatif, **non requis au merge** depuis #6928 (reste exigé à la release, voir `BRANCH_PROTECTION_REQUIRED.md`) |
 | `mobile-apps-ci.yml` | `front/mobile_apps/**` changes | Flutter analyze + test + APK |
-| `web-ci.yml` | `front/admin-dashboard/**` changes | ESLint + Vite build |
-| `web-marketing-ci.yml` | `front/web/**` changes | Lint + Next.js build |
+| `web-ci.yml` | `front/web-surfaces/web-admin-dashboard/**` changes | ESLint + Vite build |
+| `web-marketing-ci.yml` | `front/web-surfaces/web-tenant-showcase/**` changes | Lint + Next.js build |
 | `deploy-staging.yml` | Merge to `main` | Auto deploy staging |
 | `e2e-staging.yml` | `workflow_run` après « Deploy - Leopardo » (`deploy-main.yml`) | Smoke E2E Playwright (nom historique ; contenu « Prod Smoke ») |
 | `release.yml` | Git tag `v*` | GitHub Release (mobile APKs are built/distributed separately by `mobile-distribute.yml`) |

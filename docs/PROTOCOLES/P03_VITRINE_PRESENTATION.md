@@ -26,7 +26,7 @@ Le coût d'une vitrine inexacte est la confiance — ce protocole la protège.
 
 | Surface | Emplacement | Message canonique source |
 |---|---|---|
-| Site produit (marketing) | `front/web/` (Next.js, Vercel) | `README.md` + APV (positionnement, fonctionnalités, tarifs) |
+| Site produit (marketing) | `front/web-surfaces/web-tenant-showcase/` (Next.js, Vercel) | `README.md` + APV (positionnement, fonctionnalités, tarifs) |
 | Vitrines tenants | BC-27 SHOWCASE (`api/app/Modules/Showcase`, `/vitrine/{slug}`) | Sections/thèmes du tenant — ne contient **aucune** donnée interne |
 | Dépôt GitHub | `README.md`, description repo, topics | `README.md` (badges, product map, « One platform. Several business domains ») |
 | Stores mobiles + Firebase App Distribution | fiches stores, notes de version | `docs/validation/MOBILE_STORE_READINESS.md`, CHANGELOG |

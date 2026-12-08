@@ -26,7 +26,7 @@ use Symfony\Component\HttpFoundation\Response;
  *                                          plain HTTP local/dev)
  *
  * Kept deliberately minimal and non-breaking; CSP is handled at the
- * application layer where content is known (front/web next.config.ts).
+ * application layer where content is known (front/web-surfaces/web-tenant-showcase next.config.ts).
  */
 class SecurityHeaders
 {

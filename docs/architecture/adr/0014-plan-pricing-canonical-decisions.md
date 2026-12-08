@@ -68,9 +68,9 @@ Le plan Free (0 €/5 employés) est **visible et sélectionnable** dans la vitr
 
 ### Ce qui change
 
-- `front/web/src/modules/vitrine/data/pricing.ts` — noms Free/Pilot/Operations/Enterprise, ajout du plan Free, Operations à 79 €
+- `front/web-surfaces/web-tenant-showcase/src/modules/vitrine/data/pricing.ts` — noms Free/Pilot/Operations/Enterprise, ajout du plan Free, Operations à 79 €
 - `api/database/seeders/PlanSeeder.php` — `price_monthly` Operations = 79.00 (était 99.00)
-- `front/web/src/app/(landing)/checkout/page.tsx` — codes plan canoniques
+- `front/web-surfaces/web-tenant-showcase/src/app/(landing)/checkout/page.tsx` — codes plan canoniques
 - FAQ, locales, copy vitrine — références aux nouveaux noms
 
 ### Ce qui ne change pas

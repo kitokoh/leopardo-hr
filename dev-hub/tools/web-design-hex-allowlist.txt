@@ -1,4 +1,4 @@
-# Allowlist des hex hors palette — front/web & front/admin-dashboard (issue #7062)
+# Allowlist des hex hors palette — front/web-surfaces/web-tenant-showcase & front/web-surfaces/web-admin-dashboard (issue #7062)
 # Règle : toute nouvelle couleur DOIT d'abord aller dans COULEURS.md (L.07).
 # Une tolérance ici est un constat de dette design, pas une permission durable :
 # chaque entrée indique pourquoi elle existe et où elle vit.
@@ -7,12 +7,12 @@
 # Échelle Teal par défaut (globals.css web) — vars CSS du thème teal, non couvertes
 # par COULEURS.md (palette domaines). Si le teal devient un token produit, le
 # déclarer dans COULEURS.md (L.07) puis retirer ces lignes.
-#f0fdfa — teal-50 par défaut Tailwind (front/web/src/app/globals.css)
+#f0fdfa — teal-50 par défaut Tailwind (front/web-surfaces/web-tenant-showcase/src/app/globals.css)
 #ccfbf1 — teal-100 par défaut (globals.css)
 #99f6e4 — teal-200 par défaut (globals.css)
 #5eead4 — teal-300 par défaut (globals.css)
 #2dd4bf — teal-400 par défaut (globals.css)
-#14b8a6 — teal-500 par défaut (globals.css + front/admin-dashboard/src/style.css)
+#14b8a6 — teal-500 par défaut (globals.css + front/web-surfaces/web-admin-dashboard/src/style.css)
 #0d9488 — teal-600 par défaut (globals.css)
 #0f766e — teal-700 par défaut (globals.css)
 #115e59 — teal-800 par défaut (globals.css)
@@ -27,7 +27,7 @@
 
 # Palette « branding » (page démo branding) et dark mode provisoire — à migrer
 # vers les tokens tenant quand le module branding sera tokenisé (P05).
-#db2777 — pink-600, démo branding (front/web/src/app/(landing)/branding/page.tsx)
+#db2777 — pink-600, démo branding (front/web-surfaces/web-tenant-showcase/src/app/(landing)/branding/page.tsx)
 
 # #9627/#9628 — reprise de front/marketplace et front/travel-web dans
 # `modules/public-surfaces`. Ces composants portaient leurs couleurs en dur
@@ -46,10 +46,10 @@
 #fff1f2 — rose-50, fond d'erreur (retail/components/BuyerAccountSurface.tsx)
 #fffbeb — amber-50, avertissement (travel/components/BookingSurface.tsx)
 #b42318 — rouge d'erreur de formulaire (careers/components/ApplyForm.tsx, TrackApplicationsForm.tsx)
-#06b6d4 — cyan-500, vars dark provisoires (front/web/src/components/DarkModeProvider.tsx)
+#06b6d4 — cyan-500, vars dark provisoires (front/web-surfaces/web-tenant-showcase/src/components/DarkModeProvider.tsx)
 #475569 — slate-600, vars dark provisoires (DarkModeProvider.tsx)
-#cbd5e1 — slate-300, vars claires (front/admin-dashboard/src/App.vue)
-#0891b2 — cyan-600 (front/admin-dashboard/src/style.css)
+#cbd5e1 — slate-300, vars claires (front/web-surfaces/web-admin-dashboard/src/App.vue)
+#0891b2 — cyan-600 (front/web-surfaces/web-admin-dashboard/src/style.css)
 
 # Couleurs de marques tierces (boutons de paiement) — hors palette produit
 #4285f4 — Google bleu (checkout)
@@ -58,29 +58,29 @@
 #ea4335 — Google rouge (checkout)
 
 # Fixtures de tests — couleurs arbitraires de parsing (jamais rendues)
-#ff0000 — fixture test (front/web/src/lib/__tests__/careers-api.test.ts)
+#ff0000 — fixture test (front/web-surfaces/web-tenant-showcase/src/lib/__tests__/careers-api.test.ts)
 #00ff00 — fixture test (careers-api.test.ts)
 
 # Image de marque du tenant (#7713) — défauts alignés sur l'API company/branding
 # (CompanyBrandingController normalise accent_color à #2563EB). À migrer vers
 # les tokens tenant quand le module branding sera tokenisé (P05).
-#2563eb — blue-600, couleur d'accent PAR DÉFAUT renvoyée par l'API company/branding (front/web/src/app/(dashboard)/settings/branding/page.tsx)
-#000000 — repli purement technique de l'input type=color quand le champ hex est invalide (front/web/src/app/(dashboard)/settings/branding/page.tsx)
+#2563eb — blue-600, couleur d'accent PAR DÉFAUT renvoyée par l'API company/branding (front/web-surfaces/web-tenant-showcase/src/app/(dashboard)/settings/branding/page.tsx)
+#000000 — repli purement technique de l'input type=color quand le champ hex est invalide (front/web-surfaces/web-tenant-showcase/src/app/(dashboard)/settings/branding/page.tsx)
 # Héro WebGL vitrine (#8382, merge 2026-10-11) — emerald-900, déjà déclaré comme
-# primary.900 dans les deux configs tailwind (front/web + admin-dashboard) mais
+# primary.900 dans les deux configs tailwind (front/web-surfaces/web-tenant-showcase + admin-dashboard) mais
 # utilisé en littéral dans la scène 3D ; dette vitrine à résorber quand la scène
 # consommera les tokens (garde rouge sur main 89e7e8dde, constatée en merge #8349 ;
 # présent sur main avant FUND-070, toléré comme emerald-700 #047857 ci-dessus).
-#064e3b — emerald-900, héro WebGL vitrine (front/web/src/modules/vitrine/components/hero/HeroBusinessOS3D.tsx, site/gh-pages/index.html ; configs tailwind front/admin-dashboard + front/web)
+#064e3b — emerald-900, héro WebGL vitrine (front/web-surfaces/web-tenant-showcase/src/modules/vitrine/components/hero/HeroBusinessOS3D.tsx, site/gh-pages/index.html ; configs tailwind front/web-surfaces/web-admin-dashboard + front/web-surfaces/web-tenant-showcase)
 
 # Effets 3D décoratifs (glow/nébuleuses) — pas des tokens d'UI ; si la palette
 # héro devient produit, la déclarer dans COULEURS.md (L.07) et retirer ces lignes.
-#6366f1 — indigo-500, nébuleuse additive du héro constellation (front/web/src/modules/vitrine/components/hero/HeroBusinessOS3D.tsx, #8438)
+#6366f1 — indigo-500, nébuleuse additive du héro constellation (front/web-surfaces/web-tenant-showcase/src/modules/vitrine/components/hero/HeroBusinessOS3D.tsx, #8438)
 
 # Couleurs de nœuds de la constellation 3D « Mon Logiciel » (#8447) — une teinte
 # par app pour distinguer les orbites ; ce sont des couleurs de SCÈNE 3D (three.js),
 # pas des tokens d'UI. À migrer vers les tokens quand la scène les consommera.
-#0ea5e9 — sky-500, nœud app « employee » (front/web/src/app/(dashboard)/mon-logiciel/page.tsx)
+#0ea5e9 — sky-500, nœud app « employee » (front/web-surfaces/web-tenant-showcase/src/app/(dashboard)/mon-logiciel/page.tsx)
 #f97316 — orange-500, nœud app « restaurant-pos » (mon-logiciel/page.tsx)
 #f43f5e — rose-500, nœud app « restaurant-kds » (mon-logiciel/page.tsx)
 #8b5cf6 — violet-500, nœud app « restaurant-server » (mon-logiciel/page.tsx)
@@ -110,13 +110,13 @@
 # sur le brand mark (LeopardoBrandMark.tsx) ; pas un token d'UI.
 #fef08a
 # #a3e635 — lime-400, couleur de FIXTURE dans les tests du module
-# `public-surface` (front/web/src/modules/public-surface/__tests__/*) : elle
+# `public-surface` (front/web-surfaces/web-tenant-showcase/src/modules/public-surface/__tests__/*) : elle
 # sert à vérifier que la palette d'un tenant est bien propagée en variables CSS.
 # Ce n'est pas une couleur de marque, et elle n'est jamais rendue en production.
 #a3e635
 
 # Palette « salon / coiffure » (#10273, constat 2026-12-06) — dette design
-# ACCEPTÉE, pas une permission durable. Les surfaces salon (front/web/src/app/
+# ACCEPTÉE, pas une permission durable. Les surfaces salon (front/web-surfaces/web-tenant-showcase/src/app/
 # salon, app/(salon-client), app/coiffure, modules/salon) ont été livrées avec
 # une palette chaude codée en dur (brun/cuivre/crème) au lieu des tokens du
 # design system. La garde les tolérait déjà de fait sur main ; les nommer ici

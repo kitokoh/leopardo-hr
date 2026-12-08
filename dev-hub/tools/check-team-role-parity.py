@@ -8,7 +8,7 @@ La source de verite est UNIQUE, et c'est le PHP :
 
 Les deux clients doivent proposer EXACTEMENT cet ensemble :
 
-    front/web/src/lib/i18n/team-roles.ts
+    front/web-surfaces/web-tenant-showcase/src/lib/i18n/team-roles.ts
         TEAM_ASSIGNABLE_MANAGER_ROLES
     front/mobile_apps/leopardo_core/lib/features/team/manager_roles.dart
         kAssignableManagerRoles
@@ -35,7 +35,7 @@ import re
 import sys
 
 PHP = 'api/app/Modules/HR/Infrastructure/Services/RoleInvitationService.php'
-WEB = 'front/web/src/lib/i18n/team-roles.ts'
+WEB = 'front/web-surfaces/web-tenant-showcase/src/lib/i18n/team-roles.ts'
 DART = 'front/mobile_apps/leopardo_core/lib/features/team/manager_roles.dart'
 STORE = 'api/app/Modules/HR/Interfaces/Api/V1/Requests/StoreEmployeeRequest.php'
 UPDATE = 'api/app/Modules/HR/Interfaces/Api/V1/Requests/UpdateEmployeeRequest.php'

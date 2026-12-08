@@ -4,7 +4,7 @@ name: Deploy Admin Dashboard - Cloudflare Pages
 # l'intégration Git Cloudflare Pages, qui ne redéployait pas main (header CSP
 # obsolète servi 17 h après le merge du fix #1783, aucun build déclenché).
 # Ce workflow donne un chemin de déploiement indépendant via GitHub Actions :
-# build `front/admin-dashboard` (Vite → dist/) puis `wrangler pages deploy`
+# build `front/web-surfaces/web-admin-dashboard` (Vite → dist/) puis `wrangler pages deploy`
 # sur le projet Cloudflare Pages `leo-admin`.
 #
 # Prérequis (une seule fois, dashboard repo → Settings → Secrets) :
@@ -27,7 +27,7 @@ on:
   push:
     branches: [main]
     paths:
-      - 'front/admin-dashboard/**'
+      - 'front/web-surfaces/web-admin-dashboard/**'
       - '.github/workflows/deploy-admin-dashboard.yml'
 
 permissions:
@@ -59,10 +59,10 @@ jobs:
         with:
           node-version: '20.x'
           cache: 'npm'
-          cache-dependency-path: 'front/admin-dashboard/package-lock.json'
+          cache-dependency-path: 'front/web-surfaces/web-admin-dashboard/package-lock.json'
 
       - name: Build admin dashboard
-        working-directory: front/admin-dashboard
+        working-directory: front/web-surfaces/web-admin-dashboard
         env:
           # QA 2026-08-15 (#2659) : sans cette variable, le défaut du code
           # (production) s'applique — l'expliciter protège contre toute
@@ -91,7 +91,7 @@ jobs:
         with:
           apiToken: ${{ env.CF_API_TOKEN }}
           accountId: ${{ env.CF_ACCOUNT_ID }}
-          command: pages deploy front/admin-dashboard/dist --project-name=leo-admin --branch=main
+          command: pages deploy front/web-surfaces/web-admin-dashboard/dist --project-name=leo-admin --branch=main
 
       - name: Skip — secrets Cloudflare absents
         if: ${{ env.CF_API_TOKEN == '' || env.CF_ACCOUNT_ID == '' }}

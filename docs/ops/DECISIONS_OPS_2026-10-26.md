@@ -14,7 +14,7 @@
 ### Le problème réel
 
 `www.leopardo-rh.com` est l'URL canonique **déclarée par le code**
-(`front/web/src/lib/site.ts` → `DEFAULT_SITE_URL`) mais ne résout pas. Le seul
+(`front/web-surfaces/web-tenant-showcase/src/lib/site.ts` → `DEFAULT_SITE_URL`) mais ne résout pas. Le seul
 accès fonctionnel est `gestionemployer-backend.vercel.app` — un nom de projet
 Vercel qui n'inspire aucune confiance en barre d'adresse. Metadata OG, sitemap,
 JSON-LD et liens partagés pointent donc vers un domaine mort.

@@ -226,7 +226,7 @@ YAML
 version: 2
 updates:
   - package-ecosystem: "npm"
-    directory: "/front/web"
+    directory: "/front/web-surfaces/web-tenant-showcase"
     schedule:
       interval: "weekly"
     groups:

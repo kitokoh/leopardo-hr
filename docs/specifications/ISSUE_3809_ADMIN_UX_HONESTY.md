@@ -2,7 +2,7 @@
 
 ## Problème
 
-Audit 360° 2026-08-15 (expert QA), cockpit `front/admin-dashboard` :
+Audit 360° 2026-08-15 (expert QA), cockpit `front/web-surfaces/web-admin-dashboard` :
 
 1. `LogoutView.vue` — barre de progression factice : `setTimeout(() => progress = 100, 100)`
    indépendant de l'état réel du logout, puis redirection après un délai fixe

@@ -9,7 +9,7 @@ name: Deploy Production - Leopardo
 # Réutilise la même logique de vérification que release.yml (checks requis
 # verts) AVANT de déclencher les trois surfaces prod :
 #   1. API Laravel      → Render prod  (service leopardo-prod)
-#   2. Web client       → Vercel prod  (projet leopardo-prod, front/web)
+#   2. Web client       → Vercel prod  (projet leopardo-prod, front/web-surfaces/web-tenant-showcase)
 #   3. Admin dashboard  → Cloudflare Pages prod (projet leo-admin-prod)
 # Les jobs web/admin sont exécutés seulement après le job API (l'admin et le
 # portail web pointent vers l'API prod ; un échec API ne doit pas promouvoir
@@ -532,7 +532,7 @@ jobs:
           echo "::error::Stack B deploy ${DEPLOY_ID} n'a pas atteint 'live' à temps."
           exit 1
 
-  # Web client (front/web, Next.js) — Vercel PROD (compte ibrahimkoubaye).
+  # Web client (front/web-surfaces/web-tenant-showcase, Next.js) — Vercel PROD (compte ibrahimkoubaye).
   # Projet : leopardo-prod (prj_Q2UQ7h5SeozRB2fVttHRAAq8PTdc, équipe
   # team_EWSaydzjiTNOT4JlQEXRyrpa). Les variables de prod du projet pointent
   # vers l'API prod (NEXT_PUBLIC_API_URL/LEOPARDO_API_URL →
@@ -567,7 +567,7 @@ jobs:
         with:
           node-version: '20.x'
           cache: 'npm'
-          cache-dependency-path: 'front/web/package-lock.json'
+          cache-dependency-path: 'front/web-surfaces/web-tenant-showcase/package-lock.json'
 
       - name: Validate Vercel prod secrets
         shell: bash
@@ -586,9 +586,9 @@ jobs:
         run: npm install --global vercel@59.11.2
 
       # Commandes lancées depuis la racine du repo (sans --cwd) : le projet
-      # Vercel leopardo-prod a rootDirectory: front/web, la CLI l'applique
-      # donc une seule fois. Avec --cwd front/web le chemin était doublé
-      # (front/web/front/web/package.json, ENOENT — fix #6810).
+      # Vercel leopardo-prod a rootDirectory: front/web-surfaces/web-tenant-showcase, la CLI l'applique
+      # donc une seule fois. Avec --cwd front/web-surfaces/web-tenant-showcase le chemin était doublé
+      # (front/web-surfaces/web-tenant-showcase/front/web-surfaces/web-tenant-showcase/package.json, ENOENT — fix #6810).
       - name: Pull Vercel environment (production)
         run: vercel pull --yes --environment=production
 
@@ -606,7 +606,7 @@ jobs:
           echo "::notice::Vercel prod deploy: ${URL}"
 
       # Le portail Next.js proxy /api/v1/* vers le backend (route handler
-      # front/web/src/app/api/v1/[...path]) : le healthcheck passe par ce
+      # front/web-surfaces/web-tenant-showcase/src/app/api/v1/[...path]) : le healthcheck passe par ce
       # proxy et valide donc web + API prod en une fois.
       - name: Wait for web prod healthcheck
         shell: bash
@@ -626,7 +626,7 @@ jobs:
           exit 1
 
   # ──────────────────────────────────────────────────────────────────────────
-  # Admin dashboard (front/admin-dashboard, Vue) — Cloudflare Pages PROD
+  # Admin dashboard (front/web-surfaces/web-admin-dashboard, Vue) — Cloudflare Pages PROD
   # (compte Cloudflare prod). Projet Pages : leo-admin-prod (créé 2026-09-04,
   # domaine leo-admin-prod.pages.dev) — voir docs/ops/RENDER_DEV_PROD_TOPOLOGY.md.
   # Même mécanique que le chemin dev (deploy-admin-dashboard.yml, projet
@@ -657,7 +657,7 @@ jobs:
         with:
           node-version: '20.x'
           cache: 'npm'
-          cache-dependency-path: 'front/admin-dashboard/package-lock.json'
+          cache-dependency-path: 'front/web-surfaces/web-admin-dashboard/package-lock.json'
 
       - name: Validate Cloudflare prod secrets
         shell: bash
@@ -675,7 +675,7 @@ jobs:
           fi
 
       - name: Build admin dashboard (prod API)
-        working-directory: front/admin-dashboard
+        working-directory: front/web-surfaces/web-admin-dashboard
         env:
           # QA 2026-08-15 (#2659) : sans VITE_API_URL explicite, le fallback
           # du code pointe l'API dev — on cible ici le proxy STABLE du web prod.
@@ -698,7 +698,7 @@ jobs:
         with:
           apiToken: ${{ env.CF_API_TOKEN }}
           accountId: ${{ env.CF_ACCOUNT_ID }}
-          command: pages deploy front/admin-dashboard/dist --project-name=leo-admin-prod --branch=main
+          command: pages deploy front/web-surfaces/web-admin-dashboard/dist --project-name=leo-admin-prod --branch=main
 
       # Un échec de build/upload laisse l'ancien déploiement prod en place
       # (l'upload direct ne remplace la production qu'en cas de succès).

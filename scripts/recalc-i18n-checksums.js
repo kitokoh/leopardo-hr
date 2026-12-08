@@ -30,8 +30,8 @@ const vp = 'shared/i18n/versions/versions.json';
 const versions = JSON.parse(fs.readFileSync(vp, 'utf8'));
 
 for (const [surface, dir] of Object.entries({
-  web: 'front/web/src/lib/i18n/locales',
-  admin: 'front/admin-dashboard/src/i18n/locales',
+  web: 'front/web-surfaces/web-tenant-showcase/src/lib/i18n/locales',
+  admin: 'front/web-surfaces/web-admin-dashboard/src/i18n/locales',
 })) {
   const expected = versions.surfaces && versions.surfaces[surface] && versions.surfaces[surface].checksums;
   if (!expected) continue;

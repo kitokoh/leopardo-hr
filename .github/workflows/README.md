@@ -28,11 +28,11 @@ depuis les steps des workflows ci-dessous, pas declenchees directement.
 
 | Fichier | Déclencheur | Rôle |
 |---|---|---|
-| `tests.yml` | PR → main + push (api/**, front/admin-dashboard/**) | Tests backend (PHPUnit/Pest, sécurité, qualité, gouvernance) — aucun job front/mobile |
+| `tests.yml` | PR → main + push (api/**, front/web-surfaces/web-admin-dashboard/**) | Tests backend (PHPUnit/Pest, sécurité, qualité, gouvernance) — aucun job front/mobile |
 | `coverage-gate.yml` | PR + merge_group (required check — filtre `paths` retiré, PA2-OPS-003) | Seuil de couverture PHP (65 %) |
 | `backend-jobs-ci.yml` | PR → Jobs/Listeners | Tests des Jobs/Queues Laravel |
-| `web-ci.yml` | PR → front/admin-dashboard | Lint + test + E2E Vue.js |
-| `web-marketing-ci.yml` | PR → front/web | Lint + test + E2E Next.js |
+| `web-ci.yml` | PR → front/web-surfaces/web-admin-dashboard | Lint + test + E2E Vue.js |
+| `web-marketing-ci.yml` | PR → front/web-surfaces/web-tenant-showcase | Lint + test + E2E Next.js |
 | `mobile-apps-ci.yml` | PR → `front/mobile_apps/**` | Build + lint + tests Flutter (8 apps, matrix) |
 | `architecture-check.yml` | PR → api | Vérifie les règles d'architecture DDD |
 | `openapi-ci.yml` | PR → openapi | Validation spec OpenAPI + preuve de génération miroir/SDK (#7654 : artefacts non committés) |
@@ -63,7 +63,7 @@ depuis les steps des workflows ci-dessous, pas declenchees directement.
 | Fichier | Déclencheur | Rôle |
 |---|---|---|
 | `phpstan-baseline.yml` | Manuel | Régénère phpstan-baseline.neon |
-| `lighthouse.yml` | PR/push → front/web + hebdomadaire | Audit Lighthouse (perf, a11y, SEO) + budget d'assets (`front/web/budget.json`), non bloquant (PA2-QA-008) |
+| `lighthouse.yml` | PR/push → front/web-surfaces/web-tenant-showcase + hebdomadaire | Audit Lighthouse (perf, a11y, SEO) + budget d'assets (`front/web-surfaces/web-tenant-showcase/budget.json`), non bloquant (PA2-QA-008) |
 | `owasp-zap.yml` | Manuel + `workflow_run` de « Deploy - Leopardo » | Scan OWASP ZAP (sécurité API) |
 | `k6-load-smoke.yml` | Manuel | Load test k6 |
 | `i18n-enterprise.yml` | PR → shared/i18n | Validation et sync traductions |
@@ -138,7 +138,7 @@ ci-dessous.
 | `payroll-ci.yml` | PR → api (Payroll) | Tests + qualité du BC Payroll |
 | `queue-supervision.yml` | Schedule | Supervision des files (sonde HTTP `/api/v1/health`, sans credentials — #7694) |
 | `secret-history-scan.yml` | Schedule | Scan d'historique git pour secrets |
-| `web-offline-ci.yml` | PR → front/web-offline | Lint + test + build PWA offline + manifest |
+| `web-offline-ci.yml` | PR → front/web-surfaces/web-offline | Lint + test + build PWA offline + manifest |
 
 ## Règles de contribution CI
 

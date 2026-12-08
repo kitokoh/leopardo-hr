@@ -50,7 +50,7 @@ Voir `docs/REFERENTIEL_PRODUIT/STATUTS.md` pour l'association statut ↔ couleur
 ## Échelle emerald — couleur de marque RH (documentée le 2026-10-11)
 
 > Référence actée : **palette emerald par défaut de Tailwind**, identique sur la vitrine
-> web (`front/web/tailwind.config.ts`) et l'admin (`front/admin-dashboard/tailwind.config.js`).
+> web (`front/web-surfaces/web-tenant-showcase/tailwind.config.ts`) et l'admin (`front/web-surfaces/web-admin-dashboard/tailwind.config.js`).
 > Le step 500 (`#10B981`) est la couleur RH/Succès (tableaux ci-dessus) ; le step 900
 > (`#064E3B`) sert d'émissif sombre dans les scènes 3D de la vitrine
 > (`HeroBusinessOS3D`, `site/gh-pages/index.html`) et de fond profond aux surfaces emerald.
@@ -72,7 +72,7 @@ Voir `docs/REFERENTIEL_PRODUIT/STATUTS.md` pour l'association statut ↔ couleur
 ## Échelle cyan — surface secondaire / liens (décision 2026-09-09, issue #7129)
 
 > Référence actée : **palette cyan par défaut de Tailwind**, identique sur la vitrine web
-> (`front/web/tailwind.config.ts`) et l'admin (`front/admin-dashboard/tailwind.config.js`).
+> (`front/web-surfaces/web-tenant-showcase/tailwind.config.ts`) et l'admin (`front/web-surfaces/web-admin-dashboard/tailwind.config.js`).
 > Les valeurs 50/100/200/300 du web (cyan custom désaturé) ont été alignées sur cette
 > référence le 2026-09-09. Tokens Flutter déclarés dans `AppColors` (`cyan50`…`cyan950`)
 > pour la parité L.07 (garde check-design-token-sync.py) — usage mobile si besoin, sinon
@@ -134,7 +134,7 @@ Voir `docs/REFERENTIEL_PRODUIT/STATUTS.md` pour l'association statut ↔ couleur
 
 ## Tokens de marque officiels (kit #9194)
 
-> Source de vérité **code** : `front/web/src/modules/vitrine/lib/brand-tokens.ts`.
+> Source de vérité **code** : `front/web-surfaces/web-tenant-showcase/src/modules/vitrine/lib/brand-tokens.ts`.
 > Guide d'usage : `docs/brand/BRAND_GUIDELINES.md`.
 > Ces valeurs sont déclarées ici parce que le garde `check-web-design-tokens.sh`
 > (#7062) refuse tout hexadécimal absent de ce fichier.
@@ -175,7 +175,7 @@ Voir `docs/REFERENTIEL_PRODUIT/STATUTS.md` pour l'association statut ↔ couleur
 
 ## Portail grand public — surfaces sombres et erreur (Couloir 16, M1, documentée le 2026-11-10)
 
-Le portail grand public (`front/web/src/modules/public-portal/data/design-tokens.ts`)
+Le portail grand public (`front/web-surfaces/web-tenant-showcase/src/modules/public-portal/data/design-tokens.ts`)
 est la seule surface bi-thème du produit. Son mode sombre a besoin de deux
 surfaces plus profondes que `slate-900` et d'une couleur d'erreur lisible sur
 fond sombre, absentes de la palette ci-dessus.
@@ -196,7 +196,7 @@ doivent jamais être réécrites en littéral dans un composant : la garde
 
 ## Vitrines publiques verticales — palettes par verticale (#9577, documentée le 2026-11-17)
 
-Chaque vitrine publique de verticale (`front/web/src/modules/public-surfaces/<vertical>/identity/`)
+Chaque vitrine publique de verticale (`front/web-surfaces/web-tenant-showcase/src/modules/public-surfaces/<vertical>/identity/`)
 porte **sa propre palette**, parce qu'elle s'adresse à un public différent : un visiteur qui cherche
 une table ne doit pas atterrir sur l'identité visuelle d'une pharmacie.
 

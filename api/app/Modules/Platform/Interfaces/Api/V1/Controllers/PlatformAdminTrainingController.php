@@ -15,7 +15,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 /**
- * Training — vue cross-tenant super-admin (contrat SPA front/admin-dashboard,
+ * Training — vue cross-tenant super-admin (contrat SPA front/web-surfaces/web-admin-dashboard,
  * issue #2634 : TrainingView appelait /v1/training/sessions et
  * /v1/training/enrollments qui sont scopées tenant api.manager → 401).
  */

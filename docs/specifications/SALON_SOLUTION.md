@@ -207,7 +207,7 @@ cd api && php artisan test --filter=Salon
 # 32 tests : moteur de disponibilité (10) + API (22)
 
 # Front
-cd front/web && npm run typecheck && npm run lint && next build
+cd front/web-surfaces/web-tenant-showcase && npm run typecheck && npm run lint && next build
 ```
 
 Couverture des tests :

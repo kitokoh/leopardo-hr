@@ -24,9 +24,9 @@
 | #4419 | **P1** — billing dashboard : boutons « Payer en ligne » Starter/Business → 422 permanent (`Rule::in(PlanCode)` = free/pilot/operations/enterprise ; `StripeService` ne connaît que pilot/operations/enterprise) | Issue + fix en PR #4421 |
 
 ### Baselines locaux (tous verts sur main)
-- `front/web` : lint ✓ tsc ✓ **496 tests** ✓
-- `front/web-offline` : lint ✓ tsc ✓ 22 tests ✓
-- `front/admin-dashboard` : lint ✓ build ✓
+- `front/web-surfaces/web-tenant-showcase` : lint ✓ tsc ✓ **496 tests** ✓
+- `front/web-surfaces/web-offline` : lint ✓ tsc ✓ 22 tests ✓
+- `front/web-surfaces/web-admin-dashboard` : lint ✓ build ✓
 - `front/zkteco-kiosk` : pytest **27 tests** ✓
 - Scan statique API : pas de TODO/FIXME, pas de catch muets, requêtes tenant-scopées OK (SocialDeclaration etc.), proxy Next.js durci (hop-by-hop, timeout 15s, 502 JSON).
 

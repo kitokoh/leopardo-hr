@@ -147,11 +147,11 @@ Conservée pour les clients existants ; le contrat canonique est
 > **Correction #7300.** La section précédente décrivait un composant **Vue.js**
 > (`OnboardingWizard.vue`, propriétés `onboarding.completed`,
 > `trial_days_remaining`, « 4 étapes rapides ») qui **n'existe pas** : le
-> composant réel est **React** et vit dans `front/web/src/modules/onboarding/`.
+> composant réel est **React** et vit dans `front/web-surfaces/web-tenant-showcase/src/modules/onboarding/`.
 > Un développeur suivant l'ancienne spec implémentait un contrat mort.
 
-- **Composant** : `front/web/src/modules/onboarding/components/OnboardingWizard.tsx`
-  (assistant client, modale), consommé par `front/web/src/app/(dashboard)/layout.tsx`.
+- **Composant** : `front/web-surfaces/web-tenant-showcase/src/modules/onboarding/components/OnboardingWizard.tsx`
+  (assistant client, modale), consommé par `front/web-surfaces/web-tenant-showcase/src/app/(dashboard)/layout.tsx`.
 - **Mobile** : `front/mobile_apps/leopardo_core/lib/features/onboarding/` — même
   endpoint canonique `/onboarding-setup/checklist`.
 - **Données** : `GET /onboarding-setup/checklist` pour la progression et les
@@ -173,7 +173,7 @@ Conservée pour les clients existants ; le contrat canonique est
 
 Le déclenchement réel :
 
-1. `front/web/src/app/(dashboard)/layout.tsx` ouvre l'assistant si
+1. `front/web-surfaces/web-tenant-showcase/src/app/(dashboard)/layout.tsx` ouvre l'assistant si
    `user.company.metadata.onboarding_completed !== true`
    (champ renvoyé par `/auth/me`, `EmployeeResource`).
 2. Le serveur est **seul juge** de la fin de parcours : dès que toutes les

@@ -178,7 +178,7 @@ Le test est **antérieur** à la règle de sécurité : c'est un mot de passe de
 
 | Manque | Preuve du manque | Impact |
 |---|---|---|
-| **Pages `/activites` et `/profil`** | aucune route dans `front/web/src/app/` ; les API existent (`routes/modules/user.php:121-146`) | les onglets 3 et 4 du couloir **n'ont pas de surface** ; la nav basse de #9419 pointerait vers des 404 |
+| **Pages `/activites` et `/profil`** | aucune route dans `front/web-surfaces/web-tenant-showcase/src/app/` ; les API existent (`routes/modules/user.php:121-146`) | les onglets 3 et 4 du couloir **n'ont pas de surface** ; la nav basse de #9419 pointerait vers des 404 |
 | **Surface Léa séparée** | aucune occurrence de `Léa`/assistant dans `public-portal` ni `decouvrir` | l'onglet Messages doit séparer Léa du fil commerçant — non fait |
 | **`public.profiles`** | aucune migration (`database/migrations/public/` : aucun fichier `profile`) | `PUBLIC_PROFILE_DATA_MODEL.md` §11 la déclare « à créer » ; la langue de la PWA suit l'appareil, pas le compte |
 | **Piste d'audit du rattachement** (ADR §8.3-3) | `PublicIdentityBridge` n'écrit aucun `AuditLog` | une écriture de `user_id` n'est pas traçable → exigence RGPD |
@@ -208,7 +208,7 @@ Environnement : **PHP 8.2.35** (le projet déclare `^8.4.1` ; `composer install 
 
 **Non exécuté, et donc non affirmé** :
 
-- **Tests front (`jest`)** — `front/web/node_modules` absent ; installer le front n'entre pas dans le budget de ce lot. Les tests front cités en §3.2 sont **lus**, pas exécutés.
+- **Tests front (`jest`)** — `front/web-surfaces/web-tenant-showcase/node_modules` absent ; installer le front n'entre pas dans le budget de ce lot. Les tests front cités en §3.2 sont **lus**, pas exécutés.
 - **Tests Flutter** — Flutter absent de l'environnement.
 - **`PublicParcoursEndToEndTest`** — cité pour situer le parcours, **non relancé** dans ce lot.
 - **Seuils de qualité** (premier écran < 3 s, poids d'images, Lighthouse mobile, zéro plantage sur 20 e2e) — **aucun mesuré ici**. Ils restent **en attente**.

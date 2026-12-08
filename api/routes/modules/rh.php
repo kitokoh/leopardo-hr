@@ -259,7 +259,7 @@ ModuleRoutes::tenantModule('', function (): void {
     Route::delete('/notifications/purge-old', [NotificationController::class, 'purgeOld']);
     // #7481 — le flux SSE (`/notifications/stream` + `/notifications/sse-token`)
     // est RETIRÉ : aucun client ne le consommait (`0 EventSource` dans
-    // `front/web` et `front/mobile_apps`, le mobile polle toutes les 30 s), et
+    // `front/web-surfaces/web-tenant-showcase` et `front/mobile_apps`, le mobile polle toutes les 30 s), et
     // une surface morte coûte de la maintenance et trompe les audits de
     // sécurité. La boîte de réception est servie par `GET /notifications`
     // (mêmes données, store canonique). Le temps réel est un lot produit à

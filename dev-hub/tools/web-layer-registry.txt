@@ -1,6 +1,6 @@
 # Registre des modules du front web — etat de decoupage en couches (#9652).
 #
-# Chaque module de `front/web/src/modules` DOIT figurer ici. Un module present
+# Chaque module de `front/web-surfaces/web-tenant-showcase/src/modules` DOIT figurer ici. Un module present
 # sur disque et absent de ce fichier fait echouer `check-web-layer-guard.sh` :
 # un nouveau module doit etre classe explicitement, jamais heriter d'un defaut
 # par oubli.

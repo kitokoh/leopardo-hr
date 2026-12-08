@@ -1,7 +1,7 @@
 # 05 — UI Design System
 
 **Source de vérité amont :** `docs/REFERENTIEL_PRODUIT/COULEURS.md` (tokens partagés
-Flutter ↔ Tailwind, règle L.07) et `front/web/tailwind.config.ts`.
+Flutter ↔ Tailwind, règle L.07) et `front/web-surfaces/web-tenant-showcase/tailwind.config.ts`.
 Ce document **ne redéfinit aucun token** : il en fixe l'usage et l'articulation pour les
 surfaces concernées par la mission. Toute modification de couleur passe par COULEURS.md +
 `AppColors.dart` + `tailwind.config.ts` dans le **même commit** (garde `web-design-tokens.yml`).
@@ -207,6 +207,6 @@ Chaque page porte le logo (global ou tenant) et respecte les tokens ci-dessus.
 - Un nouveau jeu de couleurs par verticale : une verticale n'a **pas** de palette propre,
   elle a une **icône et un dégradé** dans les limites des tokens existants.
 - Une seconde bibliothèque de composants : tout composant nouveau vit dans
-  `front/web/src/components` ou `front/web/src/modules/vitrine/components` et réutilise
+  `front/web-surfaces/web-tenant-showcase/src/components` ou `front/web-surfaces/web-tenant-showcase/src/modules/vitrine/components` et réutilise
   les tokens ci-dessus.
 - Un composant implémenté uniquement en `hover` : tout état doit être atteignable au clavier.

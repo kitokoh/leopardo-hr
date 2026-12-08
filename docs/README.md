@@ -172,9 +172,9 @@ Création de `domains/`, `platforms/`, `quality/`… et déplacement des dossier
 | `ARCHITECTURE_STATUS.md` | `dev-hub/tools/` | `architecture/` |
 | `DEMO_ACCOUNTS.md` | `.github/`/`dev-hub/tools/` | `ops/` |
 | `DEMO_KIT_DZ.md` | `api/database/seeders/DemoDzSeeder.php` (api/ = scope critique) | `pilotes/` |
-| `DEPLOYMENT_PRODUCTION.md` | `front/web/src/lib/site-url.ts`, `.specify/` | `ops/` (avec `DEPLOYMENT_STAGING.md`) |
+| `DEPLOYMENT_PRODUCTION.md` | `front/web-surfaces/web-tenant-showcase/src/lib/site-url.ts`, `.specify/` | `ops/` (avec `DEPLOYMENT_STAGING.md`) |
 | `DEPLOYMENT_STAGING.md` | paire de `DEPLOYMENT_PRODUCTION.md` | `ops/` |
-| `RGPD_REGISTRE_TRAITEMENTS.md` | `front/web/src/app/api/forms/solution-survey/route.ts` | `security/` |
+| `RGPD_REGISTRE_TRAITEMENTS.md` | `front/web-surfaces/web-tenant-showcase/src/app/api/forms/solution-survey/route.ts` | `security/` |
 | `JOURNAL_RACINE.md` | `docs/GESTION_PROJET/RUNBOOK_ROLLBACK.md`, `docs/notes/archive/*` (scope critique garde) | `archive/` |
 | `QUICKSTART.md` | multiples (doc canonique) | **reste à la racine** (exception §1) |
 

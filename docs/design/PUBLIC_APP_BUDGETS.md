@@ -1,7 +1,7 @@
 # Couloir 16 — Budgets de l'application grand public
 
 - **Livrable** : complément M0 (`COULOIR16_PLAN.md` §8.4, `COULOIR16_CARTOGRAPHIE.md` §2.1)
-- **Portée** : PWA (`front/web`, routes `/decouvrir`) et app Flutter (`front/mobile_apps/leopardo_public`)
+- **Portée** : PWA (`front/web-surfaces/web-tenant-showcase`, routes `/decouvrir`) et app Flutter (`front/mobile_apps/leopardo_public`)
 - **Statut** : **proposition chiffrée, non encore calibrée par mesure.** Voir §7 — c'est le point le plus important de ce document.
 - **Langues** : `fr`, `en`, `ar` (RTL), `tr`
 

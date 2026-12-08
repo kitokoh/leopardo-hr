@@ -36,8 +36,8 @@ ko() {
 
 # ── Faux dépôt : la source de vérité du front ────────────────────────────────
 FAKE_REPO="${TMP}/repo"
-mkdir -p "${FAKE_REPO}/front/web/src/lib"
-cat > "${FAKE_REPO}/front/web/src/lib/site.ts" <<'EOF'
+mkdir -p "${FAKE_REPO}/front/web-surfaces/web-tenant-showcase/src/lib"
+cat > "${FAKE_REPO}/front/web-surfaces/web-tenant-showcase/src/lib/site.ts" <<'EOF'
 export const DEFAULT_SITE_URL = 'https://www.leopardo-rh.com';
 EOF
 

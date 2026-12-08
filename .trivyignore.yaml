@@ -30,8 +30,8 @@ misconfigurations:
   # DS-0002 (HIGH) — « Specify at least 1 USER command with non-root user ».
   - id: AVD-DS-0002
     paths:
-      - front/web/Dockerfile.dev
-      - front/admin-dashboard/Dockerfile.dev
+      - front/web-surfaces/web-tenant-showcase/Dockerfile.dev
+      - front/web-surfaces/web-admin-dashboard/Dockerfile.dev
     statement: >-
       Images de développement local uniquement (suffixe .dev), jamais
       publiées ni déployées — surface d'attaque bornée au poste développeur.
@@ -41,7 +41,7 @@ misconfigurations:
 
   - id: AVD-DS-0002
     paths:
-      - front/web-offline/Dockerfile
+      - front/web-surfaces/web-offline/Dockerfile
     statement: >-
       DETTE RÉELLE acquittée à court terme : cette image EST publiée en
       production (leopardo/edge-ui, construite par edge/publish.sh et scannée

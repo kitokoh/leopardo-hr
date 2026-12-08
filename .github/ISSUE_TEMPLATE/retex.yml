@@ -16,7 +16,7 @@ body:
     attributes:
       label: Domaine / BC
       description: Bounded context concerné (registre dev-hub/governance/bounded-context-registry.json) ou surface.
-      placeholder: "BC-XX / api / front/web / docs / CI"
+      placeholder: "BC-XX / api / front/web-surfaces/web-tenant-showcase / docs / CI"
     validations:
       required: true
   - type: dropdown

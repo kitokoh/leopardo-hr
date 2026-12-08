@@ -104,9 +104,9 @@ seeds, feature flags) sans copier les modules transversaux.
 
 | Surface | Stack | Rôle |
 |---|---|---|
-| `front/web` | Next.js 16 (App Router), React, Tailwind, framer-motion | Vitrine + dashboard tenant (tous les espaces métier : restaurant, fuel, travel, VTC…) |
-| `front/web-offline` | Next.js PWA | Interface servie par le bridge Edge en local, offline-first |
-| `front/admin-dashboard` | Vue 3, Pinia, composables | Super-admin plateforme (tenants, solutions, subscriptions, support) |
+| `front/web-surfaces/web-tenant-showcase` | Next.js 16 (App Router), React, Tailwind, framer-motion | Vitrine + dashboard tenant (tous les espaces métier : restaurant, fuel, travel, VTC…) |
+| `front/web-surfaces/web-offline` | Next.js PWA | Interface servie par le bridge Edge en local, offline-first |
+| `front/web-surfaces/web-admin-dashboard` | Vue 3, Pinia, composables | Super-admin plateforme (tenants, solutions, subscriptions, support) |
 | `front/marketplace` | Next.js | Marketplace publique |
 | `front/travel-web` | Next.js | Front TravelAgency |
 | `front/mobile_apps` | Flutter (melos), `leopardo_core` partagé | 8 apps : employee, manager, hr, marketing, accounting, cameras, platform_admin, travel_agent |
@@ -122,7 +122,7 @@ Le terrain doit fonctionner **sans internet** :
 - `edge/` : bridge on-prem (Caddy, supervisord, `install.sh`) exposant
   `http://leopardo.local`, synchronisé avec le cloud dès que le réseau
   revient (module `EdgeSync`).
-- `front/web-offline/` : PWA servie par l'Edge.
+- `front/web-surfaces/web-offline/` : PWA servie par l'Edge.
 - Files d'attente locales + sync **idempotente** (déduplication par clé) :
   pointages biométriques ZKTeco aujourd'hui ; ventes POS et tickets cuisine
   en extension (#8448, #8449).

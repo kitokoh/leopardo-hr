@@ -96,6 +96,6 @@ eu lieu).
 
 | Garde | Où | Ce qu'elle empêche |
 |---|---|---|
-| `assertProductionInvariant()` | `front/admin-dashboard/src/services/api-base-url.js` | un build de prod qui appelle un fournisseur en direct (dérogation : `VITE_ALLOW_DIRECT_API_IN_PROD=true`) |
-| `resolveBackendBaseUrl()` fail-fast | `front/web/src/lib/backend-url.ts` | un build/runtime sans URL configurée (aucun repli silencieux) |
-| Liste CORS fermée | `front/web/src/app/api/v1/[...path]/route.ts` | un préflight admin sans `Access-Control-Allow-Origin` (appel bloqué par le navigateur) |
+| `assertProductionInvariant()` | `front/web-surfaces/web-admin-dashboard/src/services/api-base-url.js` | un build de prod qui appelle un fournisseur en direct (dérogation : `VITE_ALLOW_DIRECT_API_IN_PROD=true`) |
+| `resolveBackendBaseUrl()` fail-fast | `front/web-surfaces/web-tenant-showcase/src/lib/backend-url.ts` | un build/runtime sans URL configurée (aucun repli silencieux) |
+| Liste CORS fermée | `front/web-surfaces/web-tenant-showcase/src/app/api/v1/[...path]/route.ts` | un préflight admin sans `Access-Control-Allow-Origin` (appel bloqué par le navigateur) |

@@ -42,15 +42,15 @@ identité produit, son routeur et son `main.dart`. Huit copies d'un moteur de
 
 | Persona | App | Identifiant | Plateformes | Contrepartie web | État mesuré |
 |---|---|---|---|---|---|
-| Visiteur / client final / candidat (multi-verticales) | `leopardo_public` | `com.leopardo.publicapp` | Android + iOS + **web** | `front/web/src/app/decouvrir`, `(public)`, `[companySlug]`, 8 verticales `public-surfaces` | `main.dart` + `app_router.dart` (le moteur est dans `leopardo_surface`) ; 13 tests |
-| Client restaurant | `leopardo_restaurant_app` | `com.leopardo.restaurant` | Android + iOS + **web** | `front/web/src/app/restaurants` | identité + routeur + `main.dart` ; 8 tests |
-| Client boutique | `leopardo_retail_app` | `com.leopardo.retail` | Android + iOS + **web** | `front/web/src/app/boutiques` | identité + routeur + `main.dart` ; 8 tests |
-| Client séjour | `leopardo_hospitality_app` | `com.leopardo.hospitality` | Android + iOS + **web** | `front/web/src/app/stay` | identité + routeur + `main.dart` ; 8 tests |
-| Acheteur B2B | `leopardo_trade_app` | `com.leopardo.trade` | Android + iOS + **web** | `front/web/src/app/entreprises` | identité + routeur + `main.dart` ; 8 tests |
-| Voyageur | `leopardo_travel_app` | `com.leopardo.travel` | Android + iOS + **web** | `front/web/src/app/billets` | identité + routeur + `main.dart` ; 8 tests |
-| Patient / client officine | `leopardo_pharmacy_app` | `com.leopardo.pharmacy` | Android + iOS + **web** | `front/web/src/app/pharmacies` | identité + routeur + `main.dart` ; 8 tests |
-| Client transport | `leopardo_mobility_app` | `com.leopardo.mobility` | Android + iOS + **web** | `front/web/src/app/operateurs` | identité + routeur + `main.dart` ; 8 tests |
-| Candidat | `leopardo_careers_app` | `com.leopardo.careers` | Android + iOS + **web** | `front/web/src/app/emploi` | identité + routeur + `main.dart` ; 8 tests |
+| Visiteur / client final / candidat (multi-verticales) | `leopardo_public` | `com.leopardo.publicapp` | Android + iOS + **web** | `front/web-surfaces/web-tenant-showcase/src/app/decouvrir`, `(public)`, `[companySlug]`, 8 verticales `public-surfaces` | `main.dart` + `app_router.dart` (le moteur est dans `leopardo_surface`) ; 13 tests |
+| Client restaurant | `leopardo_restaurant_app` | `com.leopardo.restaurant` | Android + iOS + **web** | `front/web-surfaces/web-tenant-showcase/src/app/restaurants` | identité + routeur + `main.dart` ; 8 tests |
+| Client boutique | `leopardo_retail_app` | `com.leopardo.retail` | Android + iOS + **web** | `front/web-surfaces/web-tenant-showcase/src/app/boutiques` | identité + routeur + `main.dart` ; 8 tests |
+| Client séjour | `leopardo_hospitality_app` | `com.leopardo.hospitality` | Android + iOS + **web** | `front/web-surfaces/web-tenant-showcase/src/app/stay` | identité + routeur + `main.dart` ; 8 tests |
+| Acheteur B2B | `leopardo_trade_app` | `com.leopardo.trade` | Android + iOS + **web** | `front/web-surfaces/web-tenant-showcase/src/app/entreprises` | identité + routeur + `main.dart` ; 8 tests |
+| Voyageur | `leopardo_travel_app` | `com.leopardo.travel` | Android + iOS + **web** | `front/web-surfaces/web-tenant-showcase/src/app/billets` | identité + routeur + `main.dart` ; 8 tests |
+| Patient / client officine | `leopardo_pharmacy_app` | `com.leopardo.pharmacy` | Android + iOS + **web** | `front/web-surfaces/web-tenant-showcase/src/app/pharmacies` | identité + routeur + `main.dart` ; 8 tests |
+| Client transport | `leopardo_mobility_app` | `com.leopardo.mobility` | Android + iOS + **web** | `front/web-surfaces/web-tenant-showcase/src/app/operateurs` | identité + routeur + `main.dart` ; 8 tests |
+| Candidat | `leopardo_careers_app` | `com.leopardo.careers` | Android + iOS + **web** | `front/web-surfaces/web-tenant-showcase/src/app/emploi` | identité + routeur + `main.dart` ; 8 tests |
 
 **Ce qui distingue réellement une app dédiée** (et non une copie de
 `leopardo_public`) :
@@ -117,7 +117,7 @@ seul `contact` reste vrai.
 | RH | `leopardo_hr` | `com.leopardo.rh` | Android + iOS | `(dashboard)` RH | 10 Dart, 3 écrans, 11 tests |
 | Comptabilité | `leopardo_accounting` | `com.leopardo.accounting` | Android + iOS | `(dashboard)` facturation | 14 Dart, 5 écrans, 3 tests — écran stats encore mock (déclaré) |
 | Marketing / communication | `leopardo_marketing` | `com.leopardo.marketing` | Android + iOS | `modules/marketing` | 11 Dart, 5 écrans, **2 fichiers de test (11 cas)** (#9963) — écran stats encore mock (déclaré) |
-| Super-admin plateforme | `leopardo_platform_admin` | `com.leopardo.platformadmin` | Android + iOS | `front/admin-dashboard` + `/platform/*` | 15 Dart, 9 écrans, 1 test |
+| Super-admin plateforme | `leopardo_platform_admin` | `com.leopardo.platformadmin` | Android + iOS | `front/web-surfaces/web-admin-dashboard` + `/platform/*` | 15 Dart, 9 écrans, 1 test |
 | Agent / vendeur TravelAgency | `leopardo_travel_agent` | `com.leopardo.travel_agent` | **Android** | `(dashboard)` travel, `/billets` | 18 Dart, 8 écrans, 3 tests |
 | Responsable caméras (BC-19) | `leopardo_cameras` | `com.leopardo.cameras` | **Android** | `(dashboard)` caméras | 16 Dart, 5 écrans, 3 tests |
 | Caissier retail (BC-17) | `leopardo_pos_retail` | `com.leopardo.posretail` | Android + iOS | `commerce/pos` | 15 Dart, 3 écrans, 4 tests |
@@ -207,7 +207,7 @@ Les étapes 3, 4 et 6 sont **vérifiées par la CI** : en oublier une fait écho
 ## 7. Décision A/B — une app par verticale, ou une app + 8 parcours ? (#9964)
 
 Le web a **8 vitrines** (`SURFACE_VERTICALS` dans
-`front/web/src/modules/public-surfaces/kernel/domain/surface-identity.ts`), le
+`front/web-surfaces/web-tenant-showcase/src/modules/public-surfaces/kernel/domain/surface-identity.ts`), le
 mobile a **1 app** qui sert les 8 verticales. La parité **fonctionnelle** est
 atteinte (§2) ; ce qui reste ouvert est la parité **produit**.
 

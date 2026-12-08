@@ -1,7 +1,7 @@
 name: Canonical Domain Guard
 
 # #8062 — le domaine canonique `www.leopardo-rh.com` (déclaré par
-# `front/web/src/lib/site.ts` → `DEFAULT_SITE_URL`) ne résout pas (NXDOMAIN,
+# `front/web-surfaces/web-tenant-showcase/src/lib/site.ts` → `DEFAULT_SITE_URL`) ne résout pas (NXDOMAIN,
 # constaté 2026-09-22 puis re-vérifié 2026-10-26). Conséquence : metadata Open
 # Graph, sitemap, JSON-LD et liens partagés pointent vers un domaine mort, et le
 # seul accès fonctionnel est un nom de projet Vercel.

@@ -9,7 +9,7 @@
 # `d7e11294`) — dans les deux cas, deux causes racines distinctes :
 #
 #  #7511 — le gate ne mesurait pas `api_changed` : sur un SHA hors `api/**` et
-#          `front/admin-dashboard/**`, les workflows requis sont filtrés par
+#          `front/web-surfaces/web-admin-dashboard/**`, les workflows requis sont filtrés par
 #          chemin, donc aucun run n'existe — et le gate concluait « indécision »
 #          (`no-runs`, rouge) au lieu de « rien à déployer » (`not-required`).
 #  #7528 — `web_changed` était déduit de la liste `web` de
@@ -47,7 +47,7 @@
 #  6. **pas de relâchement** : aucun chemin ne peut être couvert par les DEUX
 #     prédicats (une PR ne doit pas pouvoir élargir un prédicat pour faire
 #     passer son merge), et `isApiPath` ne doit JAMAIS couvrir
-#     `front/admin-dashboard/**` — régression connue de la PR de #7533 :
+#     `front/web-surfaces/web-admin-dashboard/**` — régression connue de la PR de #7533 :
 #     `api_changed` pilote le redéploiement Render, l'élargir aurait
 #     redéployé l'API sur chaque merge front-only (le CHANGELOG de #7530
 #     documente l'exclusion inverse).
@@ -250,12 +250,12 @@ check_gate_paths() {
   done <<< "$(printf '%s\n%s\n' "${tests_paths}" "${web_paths}" | sort -u)"
 
   # #7577 (3, cas documenté) — régression connue de la PR de #7533 : élargir
-  # `isApiPath` à `front/admin-dashboard/**` ferait `api_changed=true` sur un
+  # `isApiPath` à `front/web-surfaces/web-admin-dashboard/**` ferait `api_changed=true` sur un
   # merge front-only, donc un REDÉPLOIEMENT RENDER de l'API sans changement
   # d'API (le CHANGELOG de #7530 documente l'exclusion inverse). Interdit
   # explicitement, même si la disjonction ci-dessus l'attrape déjà.
-  if js_covers_path "${api_body}" 'front/admin-dashboard/**'; then
-    fail "${DEPLOY_PATH} : isApiPath couvre front/admin-dashboard/** — régression connue (#7533) : un merge front-only redéploierait Render (#7530 documente l'exclusion inverse)."
+  if js_covers_path "${api_body}" 'front/web-surfaces/web-admin-dashboard/**'; then
+    fail "${DEPLOY_PATH} : isApiPath couvre front/web-surfaces/web-admin-dashboard/** — régression connue (#7533) : un merge front-only redéploierait Render (#7530 documente l'exclusion inverse)."
   fi
 }
 
@@ -461,10 +461,10 @@ import sys
 p = sys.argv[1]
 s = open(p, encoding='utf-8').read()
 s = s.replace("""            const isWebPath = (p) =>
-              p.startsWith('front/admin-dashboard/') ||
+              p.startsWith('front/web-surfaces/web-admin-dashboard/') ||
               p === '.github/workflows/web-ci.yml';""",
 """            const isWebPath = (p) =>
-              p.startsWith('front/admin-dashboard/') ||
+              p.startsWith('front/web-surfaces/web-admin-dashboard/') ||
               p === '.github/workflows/web-ci.yml' ||
               p === '.github/workflows/deploy-main.yml';""", 1)
 open(p, 'w', encoding='utf-8').write(s)
@@ -531,13 +531,13 @@ old = """            const isApiPath = (p) =>
               p.startsWith('api/') ||"""
 new = """            const isApiPath = (p) =>
               p.startsWith('api/') ||
-              p.startsWith('front/admin-dashboard/') ||"""
+              p.startsWith('front/web-surfaces/web-admin-dashboard/') ||"""
 assert old in s, 'prédicat isApiPath attendu'
 s = s.replace(old, new, 1)
 open(p, 'w', encoding='utf-8').write(s)
 PYSELFTEST
   if ( check_filters_parity "${tmp}" ) 2>/dev/null; then
-    echo "::error::[deploy-gate --self-test] le relâchement d'isApiPath vers front/admin-dashboard/** (#7533/#7577, mutation 7) n'est pas détecté." >&2
+    echo "::error::[deploy-gate --self-test] le relâchement d'isApiPath vers front/web-surfaces/web-admin-dashboard/** (#7533/#7577, mutation 7) n'est pas détecté." >&2
     return 1
   fi
   cp "${DEPLOY_PATH}" "${tmp}/${DEPLOY_PATH}"
@@ -548,9 +548,9 @@ import sys
 p = sys.argv[1]
 s = open(p, encoding='utf-8').read()
 old = """            const isWebPath = (p) =>
-              p.startsWith('front/admin-dashboard/') ||"""
+              p.startsWith('front/web-surfaces/web-admin-dashboard/') ||"""
 new = """            const isWebPath = (p) =>
-              p.startsWith('front/admin-dashboard/') ||
+              p.startsWith('front/web-surfaces/web-admin-dashboard/') ||
               p.startsWith('mobile/apps/') ||"""
 assert old in s, 'prédicat isWebPath attendu'
 s = s.replace(old, new, 1)

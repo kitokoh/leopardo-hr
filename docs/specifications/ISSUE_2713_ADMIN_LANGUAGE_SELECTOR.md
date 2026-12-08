@@ -26,11 +26,11 @@ Le changement ajoute un sélecteur global dans `Header.vue`, relié au store exi
 - Le sélecteur propose FR, AR, TR et EN et reflète la locale active.
 - Le changement vers AR applique la direction RTL via le store existant; les autres locales restent en LTR.
 - Le choix est persistant après rechargement via `admin_locale`.
-- `npm run lint` et `npm run build` passent dans `front/admin-dashboard`.
+- `npm run lint` et `npm run build` passent dans `front/web-surfaces/web-admin-dashboard`.
 
 ## Fichiers concernés
 
-- `front/admin-dashboard/src/components/layout/Header.vue`
+- `front/web-surfaces/web-admin-dashboard/src/components/layout/Header.vue`
 - `docs/specifications/ISSUE_2713_ADMIN_LANGUAGE_SELECTOR.md`
 - `CHANGELOG.md`
 

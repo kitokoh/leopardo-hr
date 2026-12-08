@@ -47,7 +47,7 @@ Conclusion : la valeur se concentre sur **ergonomie de saisie + impression**, pa
 - App cible : `front/mobile_apps/leopardo_accounting` (déclarée Android uniquement aujourd'hui).
 - Les 5 autres apps du monorepo disposent déjà des runners `windows/` + `macos/` ; **accounting doit
   d'abord générer ses scaffolds desktop** (c'est l'objet de #7106).
-- Console/back-office déjà disponible via `front/admin-dashboard` (Vue) — à ne pas dupliquer.
+- Console/back-office déjà disponible via `front/web-surfaces/web-admin-dashboard` (Vue) — à ne pas dupliquer.
 
 ### 2.4 Coûts acceptés ? → **À trancher par le PM (poste non technique)**
 

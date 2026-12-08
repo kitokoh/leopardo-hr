@@ -24,7 +24,7 @@ facturation, comptabilité, géospatial, hors-ligne).
 1. **Réutilisation avant création.** Aucun nouveau système de tenants, rôles, permissions ni
    provisioning. Farmer utilise `TenantManager`, `EmployeeModuleGrant`, `SolutionActivator`,
    `ModuleRegistry`, `Planning`, `Notification`, `Cabinet`, `Billing`, `Accounting`, `Expense`,
-   `Fleet`, `Geo`, l'orchestrateur `AI` et la file hors-ligne `front/web/src/lib/offline`.
+   `Fleet`, `Geo`, l'orchestrateur `AI` et la file hors-ligne `front/web-surfaces/web-tenant-showcase/src/lib/offline`.
 2. **Modularité par capacités, pas par flags** (ADR-FARM-0001). Un seul flag de solution ; les
    13 outils sont des *capacités* persistées dans `farm_capabilities` et gardées côté serveur par
    `FarmCapabilityGate`. L'utilisateur accepte, refuse ou modifie — un refus est respecté.

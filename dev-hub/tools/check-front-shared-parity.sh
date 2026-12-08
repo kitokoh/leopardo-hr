@@ -2,14 +2,14 @@
 # check-front-shared-parity.sh — issue #7964 (précédent mobile : #7652).
 #
 # Plusieurs fichiers dupliqués VOLONTAIREMENT entre les fronts Next.js du
-# monorepo (front/web, front/travel-web, front/marketplace) doivent rester
+# monorepo (front/web-surfaces/web-tenant-showcase, front/travel-web, front/marketplace) doivent rester
 # BYTE-IDENTIQUES : ce sont des fichiers de sécurité/infrastructure partagés
 # (résolution d'URL backend, proxy CSP à nonce) — un correctif appliqué à
 # une seule copie ne se propage pas aux autres (dérive déjà constatée sur
 # les proxies auth dans l'audit 2026-09-20).
 #
 # #9630 — `front/travel-web` et `front/marketplace` ont été retirés : leur
-# contenu vit dans `front/web/src/modules/public-surfaces`. `front/web` est
+# contenu vit dans `front/web-surfaces/web-tenant-showcase/src/modules/public-surfaces`. `front/web-surfaces/web-tenant-showcase` est
 # désormais le seul front Next.js du dépôt, donc la liste de paires est vide.
 # La garde est conservée (et non supprimée) : elle reste le point d'ancrage
 # si un second front Next.js réapparaît, et son en-tête documente la règle.
@@ -38,12 +38,12 @@ cd "$(git rev-parse --show-toplevel)"
 # message d'erreur la désigne comme référence de resynchronisation).
 PAIRS=(
   # #9630 — `front/travel-web` et `front/marketplace` ont été retirés : leur
-  # contenu vit dans `front/web/src/modules/public-surfaces`. Les deux paires
+  # contenu vit dans `front/web-surfaces/web-tenant-showcase/src/modules/public-surfaces`. Les deux paires
   # qui les impliquaient sont donc supprimées plutôt que laissées « dormantes » :
   # une paire dont les deux membres ont disparu ne protège plus rien, et la
   # garde doit refléter l'arborescence réelle.
   #
-  # Il ne reste aucune copie dupliquée entre fronts Next.js : `front/web` est
+  # Il ne reste aucune copie dupliquée entre fronts Next.js : `front/web-surfaces/web-tenant-showcase` est
   # le seul front Next.js du dépôt.
 )
 

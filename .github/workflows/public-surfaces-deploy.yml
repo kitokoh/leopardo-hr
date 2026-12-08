@@ -5,7 +5,7 @@ name: Deploy Public Surfaces - Vercel
 # ## Le principe (déjà en place ailleurs dans le dépôt)
 #
 # La Vitrine, l'API et les apps mobiles ne se redéploient que si du code qui les
-# concerne a changé. Les vitrines verticales n'avaient rien : `front/web` partait
+# concerne a changé. Les vitrines verticales n'avaient rien : `front/web-surfaces/web-tenant-showcase` partait
 # en bloc, donc un correctif dans `modules/public-surfaces/pharmacy/**`
 # reconstruisait les six surfaces.
 #
@@ -42,26 +42,26 @@ name: Deploy Public Surfaces - Vercel
 on:
   pull_request:
     paths:
-      - 'front/web/src/modules/public-surfaces/**'
-      - 'front/web/src/app/restaurants/**'
-      - 'front/web/src/app/boutiques/**'
-      - 'front/web/src/app/stay/**'
-      - 'front/web/src/app/entreprises/**'
-      - 'front/web/src/app/billets/**'
-      - 'front/web/src/app/pharmacies/**'
+      - 'front/web-surfaces/web-tenant-showcase/src/modules/public-surfaces/**'
+      - 'front/web-surfaces/web-tenant-showcase/src/app/restaurants/**'
+      - 'front/web-surfaces/web-tenant-showcase/src/app/boutiques/**'
+      - 'front/web-surfaces/web-tenant-showcase/src/app/stay/**'
+      - 'front/web-surfaces/web-tenant-showcase/src/app/entreprises/**'
+      - 'front/web-surfaces/web-tenant-showcase/src/app/billets/**'
+      - 'front/web-surfaces/web-tenant-showcase/src/app/pharmacies/**'
       - 'dev-hub/tools/detect-changed-surfaces.sh'
       - 'dev-hub/tools/check-public-surfaces-deploy-parity.sh'
       - '.github/workflows/public-surfaces-deploy.yml'
   push:
     branches: [main]
     paths:
-      - 'front/web/src/modules/public-surfaces/**'
-      - 'front/web/src/app/restaurants/**'
-      - 'front/web/src/app/boutiques/**'
-      - 'front/web/src/app/stay/**'
-      - 'front/web/src/app/entreprises/**'
-      - 'front/web/src/app/billets/**'
-      - 'front/web/src/app/pharmacies/**'
+      - 'front/web-surfaces/web-tenant-showcase/src/modules/public-surfaces/**'
+      - 'front/web-surfaces/web-tenant-showcase/src/app/restaurants/**'
+      - 'front/web-surfaces/web-tenant-showcase/src/app/boutiques/**'
+      - 'front/web-surfaces/web-tenant-showcase/src/app/stay/**'
+      - 'front/web-surfaces/web-tenant-showcase/src/app/entreprises/**'
+      - 'front/web-surfaces/web-tenant-showcase/src/app/billets/**'
+      - 'front/web-surfaces/web-tenant-showcase/src/app/pharmacies/**'
       - 'dev-hub/tools/detect-changed-surfaces.sh'
       - 'dev-hub/tools/check-public-surfaces-deploy-parity.sh'
       - '.github/workflows/public-surfaces-deploy.yml'
@@ -158,7 +158,7 @@ jobs:
 
           # `surfaces` = toutes les verticales touchées (information).
           # `deployable` = celles qui ont un projet Vercel à déployer (#9638) :
-          # une verticale servie par `front/web` (Emploi) n'a pas de secrets
+          # une verticale servie par `front/web-surfaces/web-tenant-showcase` (Emploi) n'a pas de secrets
           # `VERCEL_SURFACE_<V>_*` et ne doit pas faire échouer `push main`.
           SURFACES="$(python3 -c 'import json,sys; print(json.dumps(json.loads(sys.argv[1])["surfaces"]))' "${RESULT}")"
           DEPLOYABLE="$(python3 -c 'import json,sys; print(json.dumps(json.loads(sys.argv[1]).get("deployable", json.loads(sys.argv[1])["surfaces"])))' "${RESULT}")"
@@ -241,13 +241,13 @@ jobs:
         with:
           node-version: '20.x'
           cache: 'npm'
-          cache-dependency-path: 'front/web/package-lock.json'
+          cache-dependency-path: 'front/web-surfaces/web-tenant-showcase/package-lock.json'
 
       - name: Install Vercel CLI (pinned)
         if: steps.secrets.outputs.configured == 'true'
         run: npm install --global vercel@59.11.2
 
-      # Le projet Vercel de la vitrine porte `rootDirectory: front/web` : les
+      # Le projet Vercel de la vitrine porte `rootDirectory: front/web-surfaces/web-tenant-showcase` : les
       # commandes partent de la RACINE du dépôt, sans `--cwd` (sinon le chemin
       # serait doublé — fix #6810).
       - name: Pull Vercel environment

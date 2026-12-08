@@ -20,10 +20,10 @@ GUARD="$HERE/check-admin-action-labels.py"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 
-mkdir -p "$TMP/front/admin-dashboard/src/components"
+mkdir -p "$TMP/front/web-surfaces/web-admin-dashboard/src/components"
 
 write_view() {
-  cat > "$TMP/front/admin-dashboard/src/components/X.vue" <<<"$1"
+  cat > "$TMP/front/web-surfaces/web-admin-dashboard/src/components/X.vue" <<<"$1"
 }
 
 expect_fail() {

@@ -9,13 +9,13 @@ on:
       - 'front/mobile_apps/leopardo_manager/lib/**'
       - 'front/mobile_apps/leopardo_platform_admin/lib/**'
       - 'front/mobile_apps/leopardo_hr/lib/**'
-      - 'front/admin-dashboard/src/**'
-      - 'front/web/src/lib/i18n/**'             # client Next.js
-      - 'front/web/src/app/**'
-      - 'front/web/src/modules/**'
+      - 'front/web-surfaces/web-admin-dashboard/src/**'
+      - 'front/web-surfaces/web-tenant-showcase/src/lib/i18n/**'             # client Next.js
+      - 'front/web-surfaces/web-tenant-showcase/src/app/**'
+      - 'front/web-surfaces/web-tenant-showcase/src/modules/**'
       # #10098 : la PWA Edge a un mecanisme i18n (ui-copy.ts) mais n'etait pas
       # surveillee — la page /kitchen est restee 100% FR code en dur.
-      - 'front/web-offline/src/**'
+      - 'front/web-surfaces/web-offline/src/**'
       - 'front/zkteco-kiosk/**'
       - 'api/lang/**'
       - 'api/resources/views/pdf/**'
@@ -40,13 +40,13 @@ on:
       - 'front/mobile_apps/leopardo_manager/lib/**'
       - 'front/mobile_apps/leopardo_platform_admin/lib/**'
       - 'front/mobile_apps/leopardo_hr/lib/**'
-      - 'front/admin-dashboard/src/**'
-      - 'front/web/src/lib/i18n/**'
-      - 'front/web/src/app/**'
-      - 'front/web/src/modules/**'
+      - 'front/web-surfaces/web-admin-dashboard/src/**'
+      - 'front/web-surfaces/web-tenant-showcase/src/lib/i18n/**'
+      - 'front/web-surfaces/web-tenant-showcase/src/app/**'
+      - 'front/web-surfaces/web-tenant-showcase/src/modules/**'
       # #10098 : la PWA Edge a un mecanisme i18n (ui-copy.ts) mais n'etait pas
       # surveillee — la page /kitchen est restee 100% FR code en dur.
-      - 'front/web-offline/src/**'
+      - 'front/web-surfaces/web-offline/src/**'
       - 'front/zkteco-kiosk/**'
       - 'api/lang/**'
       - 'api/resources/views/pdf/**'

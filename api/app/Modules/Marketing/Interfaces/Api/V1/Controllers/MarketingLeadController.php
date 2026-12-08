@@ -19,7 +19,7 @@ use Illuminate\Support\Facades\Log;
  * PA2-MKT-007 — Funnel CRM marketing.
  *
  * `store()` is called server-to-server by the public vitrine's Next.js API
- * routes (`front/web/src/app/api/forms/{signup,demo,contact,newsletter}`)
+ * routes (`front/web-surfaces/web-tenant-showcase/src/app/api/forms/{signup,demo,contact,newsletter}`)
  * right after `captureMarketingLead()` logs the event and best-effort
  * forwards it to the external CRM/email webhooks — it persists the same
  * lead durably so nothing is lost if the external forwarders are down, and
@@ -33,7 +33,7 @@ use Illuminate\Support\Facades\Log;
  * `docs/validation/LAUNCH_OBSERVABILITY_DASHBOARD.md` — mirrors
  * `EmailBounceWebhookController`. La vitrine envoie
  * `Authorization: Bearer $MARKETING_LEAD_WEBHOOK_TOKEN`
- * (`front/web/src/app/api/forms/_lib/lead-capture.ts:buildForwardHeaders`).
+ * (`front/web-surfaces/web-tenant-showcase/src/app/api/forms/_lib/lead-capture.ts:buildForwardHeaders`).
  *
  * #7301 — secret ABSENT ≠ lead refusé : quand le secret partagé n'est pas
  * configuré, l'endpoint ne peut pas authentifier l'appelant (#3888 prévoyait

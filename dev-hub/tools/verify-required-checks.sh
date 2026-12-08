@@ -59,11 +59,11 @@ for cmd in \
 done
 
 echo "== 3/4 Frontend — ESLint + TypeScript [check requis] =="
-if [[ -d front/web/node_modules ]]; then
-  ( cd front/web && npx tsc --noEmit ) && ok "front/web tsc" || ko "front/web tsc"
-  ( cd front/web && npx eslint src --ext .ts,.tsx --max-warnings 0 ) && ok "front/web eslint" || ko "front/web eslint"
+if [[ -d front/web-surfaces/web-tenant-showcase/node_modules ]]; then
+  ( cd front/web-surfaces/web-tenant-showcase && npx tsc --noEmit ) && ok "front/web-surfaces/web-tenant-showcase tsc" || ko "front/web-surfaces/web-tenant-showcase tsc"
+  ( cd front/web-surfaces/web-tenant-showcase && npx eslint src --ext .ts,.tsx --max-warnings 0 ) && ok "front/web-surfaces/web-tenant-showcase eslint" || ko "front/web-surfaces/web-tenant-showcase eslint"
 else
-  skip "front/web/node_modules absent — 'npm ci' requis si la PR touche front/**"
+  skip "front/web-surfaces/web-tenant-showcase/node_modules absent — 'npm ci' requis si la PR touche front/**"
 fi
 
 echo "== 4/4 actionlint (+ shellcheck) [check requis] =="

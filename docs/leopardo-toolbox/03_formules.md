@@ -1,6 +1,6 @@
 # LEOPARDO TOOLBOX — Documentation des formules
 
-> Chaque formule est implémentée dans `front/web/src/modules/toolbox/tools/<slug>/logic.ts`
+> Chaque formule est implémentée dans `front/web-surfaces/web-tenant-showcase/src/modules/toolbox/tools/<slug>/logic.ts`
 > et couverte par `logic.test.ts`. Unités, hypothèses et références sont
 > documentées ci-dessous **et** en commentaire d'en-tête du fichier de logique.
 

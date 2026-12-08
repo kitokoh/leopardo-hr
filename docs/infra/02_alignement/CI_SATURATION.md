@@ -44,7 +44,7 @@ des runs utiles) :
   3 workflows requis inconditionnels (coverage-gate, actionlint,
   architecture-check) + gardes légères → **≈ 5 runs** (contre 12+ avant).
 - **PR backend réelle** : + Tests, Payroll CI, coverage jobs → **≤ 12 runs**.
-- **PR front/web** : + web-marketing-ci, lighthouse (filtres `paths:` déjà
+- **PR front/web-surfaces/web-tenant-showcase** : + web-marketing-ci, lighthouse (filtres `paths:` déjà
   présents) → **≤ 12 runs**.
 - **Merge sur `main`** : les runs `push main` des checks requis ne sont plus
   annulés → les 5 checks requis sont verts ≤ 15 min après le merge (constat

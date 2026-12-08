@@ -119,7 +119,7 @@ else:
 # de scenario de test pour une simple regeneration de checksums, ce qui vide
 # le registre de son sens (#9901).
 generated_i18n = re.compile(
-    r"^(front/admin-dashboard/src/i18n/locales/|front/web/src/lib/i18n/locales/"
+    r"^(front/web-surfaces/web-admin-dashboard/src/i18n/locales/|front/web-surfaces/web-tenant-showcase/src/lib/i18n/locales/"
     r"|front/mobile_apps/[^/]+/lib/l10n/)"
 )
 feature_changed = [c for c in changed if not generated_i18n.match(c)]
@@ -130,7 +130,7 @@ api_feature = any(
 )
 mobile_feature = any(re.match(r"^(front/mobile_apps/)", c) for c in feature_changed)
 web_feature = any(
-    re.match(r"^(front/admin-dashboard/src/|front/admin-dashboard/e2e/|front/admin-dashboard/playwright\.config\.js)", c)
+    re.match(r"^(front/web-surfaces/web-admin-dashboard/src/|front/web-surfaces/web-admin-dashboard/e2e/|front/web-surfaces/web-admin-dashboard/playwright\.config\.js)", c)
     for c in feature_changed
 )
 

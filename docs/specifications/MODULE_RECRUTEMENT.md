@@ -24,7 +24,7 @@ pour le compte d'une entreprise cliente (tenant) de Leopardo :
 Rattachement à la cartographie applicative d'`AGENTS.md` : le suivi du recrutement est l'une
 des responsabilités de l'application mobile **`leopardo_hr`** (« Suivi des employés,
 présences/absences, tâches, et gestion du recrutement (ATS) ») ; côté web, la gestion se fait
-depuis le portail admin unique (`front/admin-dashboard`, vue `RecruitmentView.vue`), avec RBAC
+depuis le portail admin unique (`front/web-surfaces/web-admin-dashboard`, vue `RecruitmentView.vue`), avec RBAC
 appliqué dynamiquement selon le rôle (voir section 4).
 
 ## 2. Modèle de données (`api/database/migrations/tenant/2026_05_10_000005_create_recruitment_tables.php`)
@@ -148,8 +148,8 @@ sur cette surface intentionnellement anonyme.
 
 | Surface | Chemin | Rôle |
 |---|---|---|
-| Portail admin (Vue) | `front/admin-dashboard/src/views/recruitment/RecruitmentView.vue` + `src/components/recruitment/ApplicantDetailModal.vue` + `src/components/common/KanbanBoard.vue` (partagé) | Kanban drag & drop par statut candidat, publication/fermeture d'offre, création d'offre. E2E : `front/admin-dashboard/e2e/recruitment-flow.spec.js` |
-| Portail carrières public (Next.js) | `front/web/src/app/[companySlug]/careers/` (+ `careers/jobs/[jobId]/`, `ApplyForm.tsx`) et `front/web/src/app/(landing)/careers/` | Liste/détail des offres publiées, formulaire de candidature, consomme `careers-api.ts` |
+| Portail admin (Vue) | `front/web-surfaces/web-admin-dashboard/src/views/recruitment/RecruitmentView.vue` + `src/components/recruitment/ApplicantDetailModal.vue` + `src/components/common/KanbanBoard.vue` (partagé) | Kanban drag & drop par statut candidat, publication/fermeture d'offre, création d'offre. E2E : `front/web-surfaces/web-admin-dashboard/e2e/recruitment-flow.spec.js` |
+| Portail carrières public (Next.js) | `front/web-surfaces/web-tenant-showcase/src/app/[companySlug]/careers/` (+ `careers/jobs/[jobId]/`, `ApplyForm.tsx`) et `front/web-surfaces/web-tenant-showcase/src/app/(landing)/careers/` | Liste/détail des offres publiées, formulaire de candidature, consomme `careers-api.ts` |
 | Mobile `leopardo_hr` | (voir cartographie `AGENTS.md`) | Suivi du recrutement côté RH, sans duplication du portail public |
 
 ## 6. Tests
@@ -158,8 +158,8 @@ sur cette surface intentionnellement anonyme.
 |---|---|
 | `api/tests/Feature/RecruitmentControllerTest.php` | CRUD authentifié offres/candidats/entretiens, RBAC |
 | `api/tests/Feature/PublicCareerControllerTest.php` | Isolation tenant (une offre d'une entreprise ne fuite jamais vers une autre), visibilité draft/closed (404/absent de la liste), contenu du flux XML, soumission/validation de candidature |
-| `front/admin-dashboard/e2e/recruitment-flow.spec.js` | Parcours Kanban drag & drop, publication/fermeture depuis l'UI |
-| `front/web/src/lib/__tests__/careers-api.test.ts` | Client API du portail carrières public |
+| `front/web-surfaces/web-admin-dashboard/e2e/recruitment-flow.spec.js` | Parcours Kanban drag & drop, publication/fermeture depuis l'UI |
+| `front/web-surfaces/web-tenant-showcase/src/lib/__tests__/careers-api.test.ts` | Client API du portail carrières public |
 
 ## 7. Écarts connus / hors périmètre actuel
 

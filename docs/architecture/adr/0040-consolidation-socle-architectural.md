@@ -19,7 +19,7 @@ Les écarts mesurés, chacun avec sa preuve :
 
 | # | Écart | Preuve |
 |---|---|---|
-| 1 | `typographyStyle` déclaré sur les 8 vitrines, **consommé nulle part** | `grep -rn typographyStyle front/web/src` → déclarations + validateur seulement ; rendu réel = Inter partout |
+| 1 | `typographyStyle` déclaré sur les 8 vitrines, **consommé nulle part** | `grep -rn typographyStyle front/web-surfaces/web-tenant-showcase/src` → déclarations + validateur seulement ; rendu réel = Inter partout |
 | 2 | `careers` a une vitrine et une app mobile, **aucun profil de surface API** | `SurfaceProfileRegistry` sans `CareersSurfaceProfile` → repli silencieux sur `generic` |
 | 3 | **Aucun provider ne tagge `branding.surface_profiles`** | `$app->tagged(...)` vide → le registre ne contenait que `generic` en production ; les 10 profils étaient du code mort |
 | 4 | `fuel`, `health`, `ticketing` ont un profil API, **aucune vitrine** | écart non déclaré, donc invisible |
@@ -92,7 +92,7 @@ différents, sans agrégat qui noie la mesure.
 
 ### 5. La frontière public/privé est gelée, pas encore extraite
 
-L'extraction physique de `(dashboard)` vers `front/dashboard` (ADR-0039 §3
+L'extraction physique de `(dashboard)` vers `front/web-surfaces/web-tenant-dashboard` (ADR-0039 §3
 étape 1) reste un chantier de plusieurs semaines. En attendant,
 `check-surface-boundary.py` :
 
@@ -100,7 +100,7 @@ L'extraction physique de `(dashboard)` vers `front/dashboard` (ADR-0039 §3
 - refuse tout import de module métier privé depuis `modules/public-surfaces` ;
 - **gèle le compte de routes de `(dashboard)` à 131** : il ne peut que
   décroître. Une nouvelle route métier dans `(dashboard)` fait échouer la CI et
-  force la décision — la mettre dans le futur `front/dashboard`.
+  force la décision — la mettre dans le futur `front/web-surfaces/web-tenant-dashboard`.
 
 **Conséquence** : la dette est visible et ne peut pas grossir en silence, selon
 la doctrine d'ADR-0034 §5.
@@ -140,7 +140,7 @@ repli silencieux est le défaut, pas la solution.
 ### Ce qui devient plus difficile
 
 - Ajouter une route métier dans `(dashboard)` : la CI refuse au-delà de 131.
-  C'est voulu — la route doit aller dans `front/dashboard`.
+  C'est voulu — la route doit aller dans `front/web-surfaces/web-tenant-dashboard`.
 - Déclarer un style de vitrine sans le servir : la CI refuse.
 
 ### Ce qui reste à faire
@@ -157,7 +157,7 @@ repli silencieux est le défaut, pas la solution.
 # Annexe — Gamme de marques grand public
 
 > Registre de référence (issue #10276). Source de vérité machine :
-> `front/web/src/modules/public-surfaces/kernel/domain/brand-line.ts`.
+> `front/web-surfaces/web-tenant-showcase/src/modules/public-surfaces/kernel/domain/brand-line.ts`.
 > Garde : `dev-hub/tools/check-brand-line.py`.
 
 ## Pourquoi une gamme, et pas une marque

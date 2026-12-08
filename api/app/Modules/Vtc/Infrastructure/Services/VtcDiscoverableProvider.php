@@ -118,7 +118,7 @@ final class VtcDiscoverableProvider implements PublicDiscoverableProvider
             'latitude' => null,
             'longitude' => null,
             // P1-02 — la fiche publique de l'opérateur est servie par
-            // `front/web` (`/operateurs/{slug}`), qui consomme
+            // `front/web-surfaces/web-tenant-showcase` (`/operateurs/{slug}`), qui consomme
             // `GET /public/vtc/marketplace/operators/{slug}` (même DTO et même
             // périmètre fail-closed que l'annuaire).
             'url' => '/operateurs/'.$slug,

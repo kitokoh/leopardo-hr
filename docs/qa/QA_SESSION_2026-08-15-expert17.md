@@ -112,7 +112,7 @@ implémentation des issues non verrouillées, `main` VERT.
 
 ### Nouveau : #4124 [P1][CI] — root cause validate-and-sync LFS (PR #4129)
 `.gitattributes` déclarait `*.png filter=lfs` mais les médias vitrine
-(`front/web/public/og/*.png` ×26, web-offline icons, screenshots, videos) sont
+(`front/web-surfaces/web-tenant-showcase/public/og/*.png` ×26, web-offline icons, screenshots, videos) sont
 commités en **blobs pleins** : git-lfs ≥3.7 les réécrit au checkout CI →
 `git diff --exit-code` rougit (validate-and-sync) sur main et TOUTES les PRs
 (y compris docs-only). Correctif : bloc dupliqué supprimé + exemptions larges

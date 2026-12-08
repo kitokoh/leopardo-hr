@@ -132,5 +132,5 @@ vers le dossier `Restaurant`, pas vers celui-ci).
 
 ## Liens
 
-- Surfaces publiques à auditer : `README.md` (badges), `site/gh-pages/index.html`, vitrines Next.js (`front/web/src/`), `docs/REFERENTIEL_PRODUIT/APV.md` (wording).
+- Surfaces publiques à auditer : `README.md` (badges), `site/gh-pages/index.html`, vitrines Next.js (`front/web-surfaces/web-tenant-showcase/src/`), `docs/REFERENTIEL_PRODUIT/APV.md` (wording).
 - Issu de la moisson 2026-09-09 (issue #7081).

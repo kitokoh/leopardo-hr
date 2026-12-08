@@ -77,7 +77,7 @@ Rejoindre une 2ᵉ company = créer une nouvelle ligne `employees` + une nouvell
 |---|---|---|
 | 1 | Endpoint switch + réémission/révocation token + audit + tests (fail-closed, cross-tenant, idempotence) | 2–3 j |
 | 2 | Flux d'invitation : réutilisation du compte existant + création de lien (transaction, tests d'acceptation) | 2 j |
-| 3 | Sélecteur de company web (`front/web`) + appel switch | 2 j |
+| 3 | Sélecteur de company web (`front/web-surfaces/web-tenant-showcase`) + appel switch | 2 j |
 | 4 | Sélecteur mobile (`leopardo_core`) | 2–3 j |
 | 5 | Docs (RBAC_ROUTE_MATRIX, guide auth) + OpenAPI | 1 j |
 

@@ -76,7 +76,7 @@ Cette section liste explicitement tous les fichiers du dossier, classes par sous
 |---|---|
 | `REGISTRE_SCENARIOS_TESTS.md` | Source de verite transversale : quels scenarios/workflows/artefacts conditionnent le deploiement |
 | `SCENARIOS_TEST_API_GITHUB_ACTIONS.md` | Couverture backend API en CI |
-| `SCENARIOS_TEST_WEB_ADMIN_GITHUB_ACTIONS.md` | Couverture `front/admin-dashboard/` (Playwright) en CI |
+| `SCENARIOS_TEST_WEB_ADMIN_GITHUB_ACTIONS.md` | Couverture `front/web-surfaces/web-admin-dashboard/` (Playwright) en CI |
 | `SCENARIOS_TEST_MOBILE_FLUTTER.md` | Couverture complete des apps mobiles Flutter |
 | `BETA_VALIDATION_REPORT_TEMPLATE.md` | Gabarit vierge de rapport de validation beta |
 

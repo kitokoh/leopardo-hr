@@ -1,12 +1,12 @@
 # SCENARIOS DE TEST WEB ADMIN POUR GITHUB ACTIONS
 
-## Journal des mises à jour de surface (`front/web/`)
+## Journal des mises à jour de surface (`front/web-surfaces/web-tenant-showcase/`)
 
-- **2026-11-15 (#9508, POS Parité Web/Tablette Restaurant et Retail)** — synchronisation des catalogues de traduction i18n web/admin (`front/admin-dashboard/src/i18n/locales/`) et alignement des fonctionnalités de caisse (recherche, filtres, clôture, mouvements).
+- **2026-11-15 (#9508, POS Parité Web/Tablette Restaurant et Retail)** — synchronisation des catalogues de traduction i18n web/admin (`front/web-surfaces/web-admin-dashboard/src/i18n/locales/`) et alignement des fonctionnalités de caisse (recherche, filtres, clôture, mouvements).
 
 - **2026-11-08 (#9106, mission Couloir 16 / M4 hors ligne)** — surface **PWA publique** modifiée :
-  `front/web/src/app/decouvrir/discovery-explorer.tsx` (restitution hors ligne) et nouveau
-  `front/web/src/lib/offline/public-discovery-cache.ts`. Aucun contrat d'API touché : le cache ne
+  `front/web-surfaces/web-tenant-showcase/src/app/decouvrir/discovery-explorer.tsx` (restitution hors ligne) et nouveau
+  `front/web-surfaces/web-tenant-showcase/src/lib/offline/public-discovery-cache.ts`. Aucun contrat d'API touché : le cache ne
   persiste que la **dernière recherche réussie** (`GET /public/discover`), déjà couverte côté API.
   - **Scénarios à couvrir** : une recherche réussie puis une coupure réseau affiche les résultats
     **en cache** et **le dit** (« Réseau indisponible — voici votre dernière recherche »), jamais
@@ -23,10 +23,10 @@
     `leopardo-public-parcours.spec.ts` → « hors ligne : la dernière recherche réussie est restituée
     depuis le cache » (1 passed, chromium). **Aucune surface admin/manager existante n'est modifiée.**
   - **Poids** : nouveau job CI **bloquant** `image-budget` (`lighthouse.yml`) — mesure les images
-    versionnées de `front/web/public/**` (17 fichiers, 650,3 Ko) et échoue au-delà des plafonds.
+    versionnées de `front/web-surfaces/web-tenant-showcase/public/**` (17 fichiers, 650,3 Ko) et échoue au-delà des plafonds.
 
 - **2026-10-20 (#8760, mission Leopardo Public / BC-13 COMMS)** — nouvelle surface **web dashboard** :
-  `front/web/src/app/(dashboard)/demandes-publiques/` (boîte de réception des demandes publiques du
+  `front/web-surfaces/web-tenant-showcase/src/app/(dashboard)/demandes-publiques/` (boîte de réception des demandes publiques du
   tenant). Elle consomme le contrat pro `/api/v1/conversations/public` (`auth:sanctum` + `tenant`),
   déjà couvert côté API par `PublicConversationTest` (18 cas).
   - **Scénarios à couvrir** : la liste n'affiche que les demandes du **tenant courant** (un fil d'une
@@ -46,7 +46,7 @@
 
 ## Objectif
 
-Donner une base de scenarios stable pour le dashboard `front/admin-dashboard/`, avec une execution automatique dans Playwright et des artefacts exploitables en CI.
+Donner une base de scenarios stable pour le dashboard `front/web-surfaces/web-admin-dashboard/`, avec une execution automatique dans Playwright et des artefacts exploitables en CI.
 
 ## Perimetre
 
@@ -386,7 +386,7 @@ venaient donc du repli codé en dur dans le composant (`Centre de Formation`,
 `Ressources Humaines`…), non traduisibles. Les 8 clés réellement référencées
 (`rh`, `finance`, `ai`, `cameras`, `tracking`, `planning`, `training`, `cabinet`)
 sont désormais dans la source de vérité `shared/i18n/locales/{fr,en,ar,tr}.json`
-puis propagées à `front/admin-dashboard/src/i18n/locales/` par
+puis propagées à `front/web-surfaces/web-admin-dashboard/src/i18n/locales/` par
 `node shared/i18n/sync/sync-web.js`.
 
 Côté back-office, l'interrupteur « Formation » de la fiche entreprise était un
@@ -486,14 +486,14 @@ En revanche, elles doivent etre conservees automatiquement en cas d'echec Playwr
 
 ### Locales enterprise (extension)
 
-- Les dictionnaires generes dans `front/admin-dashboard/src/i18n/locales/` restent synchronises avec `shared/i18n/locales/`
+- Les dictionnaires generes dans `front/web-surfaces/web-admin-dashboard/src/i18n/locales/` restent synchronises avec `shared/i18n/locales/`
 - Une locale variante (`fr-CA`, `en-GB`, `ar-SA`) est normalisee sans casser le rendu
 - La direction `rtl` est resolue correctement pour l'arabe
 - Aucun import ou helper i18n ne doit casser le build quand la surface web change avec `shared/i18n/**`
 
 ## Ecran « Assistant IA » (Parametres) — configuration et suivi
 
-Nouvel ecran `front/admin-dashboard/src/views/settings/AiAssistantView.vue`, route
+Nouvel ecran `front/web-surfaces/web-admin-dashboard/src/views/settings/AiAssistantView.vue`, route
 `/settings/ai` (nom `settings-ai-assistant`), entree de menu « Parametres ».
 
 ### Onglet Configuration
@@ -522,7 +522,7 @@ Nouvel ecran `front/admin-dashboard/src/views/settings/AiAssistantView.vue`, rou
 ## Note de conservation — propagation i18n (PR #7350, Refs #7351, 2026-09-14)
 
 **Aucun scénario de l'admin plateforme n'est modifié.** Le diff touche
-`front/admin-dashboard/src/i18n/locales/{fr,en,tr,ar}.json` uniquement parce que
+`front/web-surfaces/web-admin-dashboard/src/i18n/locales/{fr,en,tr,ar}.json` uniquement parce que
 ces fichiers sont **générés** par `shared/i18n/sync/sync-web.js` : trois clés de
 l'écran « Mon compte » du **client web** (`settingsPage.company`,
 `settingsPage.manage2fa`, `settingsPage.tenantSubtitle`) sont propagées
@@ -549,7 +549,7 @@ Le panneau « ACCES DEMO — CHOISIR UN PROFIL » de `/login` change de **conten
 
 ## Scenario — Liste des entreprises : recherche, filtre, pagination et actions rapides (#7431)
 
-Ecran `front/admin-dashboard/src/views/companies/CompaniesView.vue` (route `/companies`).
+Ecran `front/web-surfaces/web-admin-dashboard/src/views/companies/CompaniesView.vue` (route `/companies`).
 Le contrat d'API est **inchange** : `GET /platform/companies` accepte deja `search`, `status`,
 `per_page` et pagine via `page` (`PlatformCompanyController::index`). Ce qui change, c'est que la
 vue **lit enfin `meta`** et n'est plus limitee a une page demandee en dur (`per_page=100`), donc
@@ -613,7 +613,7 @@ plus de troncature silencieuse au-dela de 100 societes.
 ## Note de conservation — propagation i18n du module Caméras (#7425, 2026-09-15)
 
 **Aucun scénario de l'admin plateforme n'est modifié.** Le diff touche
-`front/admin-dashboard/src/i18n/locales/{fr,en,tr,ar}.json` uniquement parce que
+`front/web-surfaces/web-admin-dashboard/src/i18n/locales/{fr,en,tr,ar}.json` uniquement parce que
 ces fichiers sont **générés** par `shared/i18n/sync/sync-web.js` : le nouveau
 bloc `cameras.*` (mur de caméras, détail, permissions, jetons tiers, viewer
 public) est propagé mécaniquement du catalogue partagé vers tous ses targets.
@@ -631,7 +631,7 @@ propagation i18n du 2026-09-14 (PR #7350).
   ar : « ليوباردو — حزمة الأعمال » ; tr : « Leopardo — İşletme Yönetimi Paketi »).
 - Le namespace partage **`seoRoot`** (5 cles : titre / description canoniques de la racine, du
   manifeste PWA et de l'image OG) arrive dans le dashboard par la **synchronisation** du catalogue
-  partage : `front/admin-dashboard/src/i18n/locales/*.json` sont des fichiers **generes**
+  partage : `front/web-surfaces/web-admin-dashboard/src/i18n/locales/*.json` sont des fichiers **generes**
   (`shared/i18n/sync/sync-web.js`, cible 1, union semantique #3853) — jamais edites a la main.
 - **Aucun** changement de composant, de route, d'etat ni de contrat d'API : ni le `vite build`,
   ni les parcours Playwright existants ne sont touches par ce lot.
@@ -660,7 +660,7 @@ propagation i18n du 2026-09-14 (PR #7350).
 > est consigne ici parce que le **libelle produit** est une surface visible d'administration (donc
 > une attente de recette) et parce que la garde de gouvernance
 > (`dev-hub/tools/check-governance.ps1`) exige qu'une modification de
-> `front/admin-dashboard/src/**` soit accompagnee de la mise a jour de ce fichier **ou** de
+> `front/web-surfaces/web-admin-dashboard/src/**` soit accompagnee de la mise a jour de ce fichier **ou** de
 > `docs/GESTION_PROJET/REGISTRE_SCENARIOS_TESTS.md`.
 
 ## Scenario — securite session : token super-admin en memoire volatile + CSP durcie du build (#7695, 2026-09-19)
@@ -668,7 +668,7 @@ propagation i18n du 2026-09-14 (PR #7350).
 ### Ce qui change
 
 - Le bearer super-admin ne vit plus en `sessionStorage` pendant la session active : il est tenu
-  en **memoire volatile** par `front/admin-dashboard/src/services/token-storage.js`.
+  en **memoire volatile** par `front/web-surfaces/web-admin-dashboard/src/services/token-storage.js`.
   `sessionStorage` n'est plus qu'un hand-off ephemere de rechargement (consomme — lu puis
   supprime — au boot du module et au retour bfcache `pageshow`, reecrit uniquement a
   `pagehide`/`beforeunload`).
@@ -692,7 +692,7 @@ propagation i18n du 2026-09-14 (PR #7350).
 
 ### Verification automatique
 
-- Test de garde `front/admin-dashboard/scripts/check-csp-guard.mjs` chaine a `npm run build`
+- Test de garde `front/web-surfaces/web-admin-dashboard/scripts/check-csp-guard.mjs` chaine a `npm run build`
   (execute par `web-ci.yml` et `deploy-admin-dashboard.yml`) : echec si la CSP du build
   contient `'unsafe-inline'` dans script-src, un scheme nu (`https:`, `wss:`, `http:`, `ws:`)
   ou `*` dans connect-src, ou le placeholder non remplace.
@@ -701,7 +701,7 @@ propagation i18n du 2026-09-14 (PR #7350).
 
 ## Note de conservation — catalogues i18n régénérés, étape 2 positionnement (PR #7714, issue #7708, 2026-09-19)
 
-**Aucun changement de comportement de la console admin.** Le diff touche `front/admin-dashboard/src/i18n/locales/{fr,en,tr,ar}.json` uniquement parce que ces catalogues sont **générés** par `shared/i18n/sync/sync-web.js` (union clés partagées + admin-only, checksums #4805) : le débrandage des clés partagées à la source (`seo.llms.summary`, `systemPage`, `partnerPage`, `signupPage`, `welcome`, `marketing` — phrases canoniques P03 ×4 locales) est propagé mécaniquement. Les clés admin-only ne changent pas ici (étape 5, PR #7715). Scénarios existants valides tels quels.
+**Aucun changement de comportement de la console admin.** Le diff touche `front/web-surfaces/web-admin-dashboard/src/i18n/locales/{fr,en,tr,ar}.json` uniquement parce que ces catalogues sont **générés** par `shared/i18n/sync/sync-web.js` (union clés partagées + admin-only, checksums #4805) : le débrandage des clés partagées à la source (`seo.llms.summary`, `systemPage`, `partnerPage`, `signupPage`, `welcome`, `marketing` — phrases canoniques P03 ×4 locales) est propagé mécaniquement. Les clés admin-only ne changent pas ici (étape 5, PR #7715). Scénarios existants valides tels quels.
 ## Note de conservation — marque « Leopardo » dans la console (PR #7715, issue #7709, 2026-09-19)
 
 **Aucun changement de comportement de la console admin.** Le diff ne touche que des chaînes d'affichage (title `index.html`, suffixe de `document.title` du routeur, en-têtes Login/Logout, fallback Growth, catalogues i18n fr/en/tr/ar, aria-labels SVG) : la marque affichée devient « Leopardo » seul (positionnement P03 étape 5, `docs/REFERENTIEL_PRODUIT/POSITIONNEMENT_SUITE_METIER.md`). Les scénarios existants restent valides tels quels, à une exception près : toute assertion e2e qui verrouillait le libellé « Leopardo RH » (titre de page, heading de connexion) doit attendre « Leopardo » — les regex des specs ont été mises à jour dans la même PR. URLs, clés de storage et identifiants inchangés (§4).
@@ -725,7 +725,7 @@ propagation i18n du 2026-09-14 (PR #7350).
 
 ## Addendum 2026-10-11 — espace tenant de gestion des cagnottes (PR #8413, issue #8412, FUND-090)
 
-**Surface** : nouvelle page protégée `/fundraising` du portail client (`front/web/src/app/(dashboard)/fundraising/`) — gestion de la verticale « Cagnottes solidaires » par le responsable du tenant (API privée `/fundraising/*`, gate `module.fundraising` + `api.manager:principal,rh`). Distincte de la page PUBLIQUE `/cagnottes/{slug}` (FUND-100).
+**Surface** : nouvelle page protégée `/fundraising` du portail client (`front/web-surfaces/web-tenant-showcase/src/app/(dashboard)/fundraising/`) — gestion de la verticale « Cagnottes solidaires » par le responsable du tenant (API privée `/fundraising/*`, gate `module.fundraising` + `api.manager:principal,rh`). Distincte de la page PUBLIQUE `/cagnottes/{slug}` (FUND-100).
 
 ### Scénarios de recette
 
@@ -742,7 +742,7 @@ propagation i18n du 2026-09-14 (PR #7350).
 - Parité i18n (`validate.js`), catalogues mobiles `.arb` régénérés (`sync-mobile.js`, garde `validate-and-sync`).
 ## Addendum 2026-10-11 — contributions visibles et confirmables dans l'espace tenant cagnottes (PR #8429, issue #8428)
 
-**Surface** : extension de la page protégée `/fundraising` (`front/web/src/app/(dashboard)/fundraising/page.tsx`, FUND-090) — section **Contributions** par cagnotte adossée aux endpoints existants `GET /fundraising/fundraisers/{id}/contributions` et `POST /fundraising/contributions/{id}/confirm`. Motif : recette UX E2E 2026-10-11 — sans cette surface, un don espèces/virement restait `pending` à vie (API seule consommable).
+**Surface** : extension de la page protégée `/fundraising` (`front/web-surfaces/web-tenant-showcase/src/app/(dashboard)/fundraising/page.tsx`, FUND-090) — section **Contributions** par cagnotte adossée aux endpoints existants `GET /fundraising/fundraisers/{id}/contributions` et `POST /fundraising/contributions/{id}/confirm`. Motif : recette UX E2E 2026-10-11 — sans cette surface, un don espèces/virement restait `pending` à vie (API seule consommable).
 
 ### Scénarios de recette
 
@@ -758,7 +758,7 @@ propagation i18n du 2026-09-14 (PR #7350).
 
 ## Addendum 2026-10-11 — page publique de don « cagnotte » (PR #8411, issue #8402, FUND-100)
 
-**Surface** : nouvelle page PUBLIQUE vitrine `/cagnottes/{slug}` (`front/web/src/app/cagnottes/[slug]/`) — surface d'encaissement de la verticale « Cagnottes solidaires », adossée à l'API publique isolée (`throttle:shop-public`, DTO zéro donnée interne).
+**Surface** : nouvelle page PUBLIQUE vitrine `/cagnottes/{slug}` (`front/web-surfaces/web-tenant-showcase/src/app/cagnottes/[slug]/`) — surface d'encaissement de la verticale « Cagnottes solidaires », adossée à l'API publique isolée (`throttle:shop-public`, DTO zéro donnée interne).
 
 ### Scénarios de recette
 
@@ -823,7 +823,7 @@ propagation i18n du 2026-09-14 (PR #7350).
 
 ## Addendum 2026-10-17 — plan de sièges Travel OS (BC-24, issues #8600/#8601/#8602)
 
-**Surface** : nouveau composant back-office `front/admin-dashboard/src/components/travel/TravelSeatMap.vue`
+**Surface** : nouveau composant back-office `front/web-surfaces/web-admin-dashboard/src/components/travel/TravelSeatMap.vue`
 (plan de sièges du véhicule), alimenté par les sièges **réels** du trajet et la
 disposition du véhicule affecté. Même source de vérité que le plan grand public
 (`front/travel-web/src/components/seat-map.tsx`) via le helper pur partagé
@@ -891,13 +891,13 @@ explicite en production si aucune n'est posée.
 
 ## Note de conservation — propagation i18n des clés `discovery.*` (PR #8790, issue #8792, 2026-10-21)
 
-**Aucun changement de comportement du back-office.** Le diff sur `front/admin-dashboard/src/i18n/locales/{fr,en,ar,tr}.json` est uniquement la régénération mécanique (`shared/i18n/sync/sync-web.js`) des 18 clés partagées `discovery.*` introduites pour les **fiches publiques web** `/boutiques/{slug}` (Retail) et `/operateurs/{slug}` (VTC) : libellés de type (`typeRetailShop`, `typeVtcOperator`), titres de section, compteurs et états « introuvable ». Aucun écran de la console ne consomme ces clés — elles sont servies par le catalogue partagé, comme les lots i18n précédents. Scénarios existants valides tels quels.
+**Aucun changement de comportement du back-office.** Le diff sur `front/web-surfaces/web-admin-dashboard/src/i18n/locales/{fr,en,ar,tr}.json` est uniquement la régénération mécanique (`shared/i18n/sync/sync-web.js`) des 18 clés partagées `discovery.*` introduites pour les **fiches publiques web** `/boutiques/{slug}` (Retail) et `/operateurs/{slug}` (VTC) : libellés de type (`typeRetailShop`, `typeVtcOperator`), titres de section, compteurs et états « introuvable ». Aucun écran de la console ne consomme ces clés — elles sont servies par le catalogue partagé, comme les lots i18n précédents. Scénarios existants valides tels quels.
 
 Vérifié : `node shared/i18n/sync/sync-web.js` → `I18N_SYNC_WEB_OK`, `node shared/i18n/validators/validate.js` → `I18N_VALIDATION_OK (4 locales)`, parité ×4 (`check-i18n-catalog-parity.sh`) **verte**, `git diff --exit-code` **propre** après les trois syncs (web, mobile, backend).
 
 ## Note de conservation 2026-10-21 — clés i18n `discovery.company*` (fiche publique `/commerce/[slug]`, Trade) propagées aux catalogues du back-office
 
-**Aucun changement de comportement.** Le diff sur `front/admin-dashboard/src/i18n/locales/{fr,en,ar,tr}.json` est uniquement la régénération mécanique (`shared/i18n/sync/sync-web.js`) des **6 clés partagées** `discovery.company*` introduites pour la **fiche publique web** `/commerce/[slug]` de la verticale Trade (P2-01, #8802) : `companyTitle`, `companyAboutTitle`, `companyImport`, `companyExport`, `companyDomestic`, `companyNotFoundTitle`. Aucun écran de la console ne consomme ces clés — elles sont servies par le catalogue partagé, comme les lots i18n précédents. Scénarios existants valides tels quels.
+**Aucun changement de comportement.** Le diff sur `front/web-surfaces/web-admin-dashboard/src/i18n/locales/{fr,en,ar,tr}.json` est uniquement la régénération mécanique (`shared/i18n/sync/sync-web.js`) des **6 clés partagées** `discovery.company*` introduites pour la **fiche publique web** `/commerce/[slug]` de la verticale Trade (P2-01, #8802) : `companyTitle`, `companyAboutTitle`, `companyImport`, `companyExport`, `companyDomestic`, `companyNotFoundTitle`. Aucun écran de la console ne consomme ces clés — elles sont servies par le catalogue partagé, comme les lots i18n précédents. Scénarios existants valides tels quels.
 
 Vérifié : `node shared/i18n/sync/sync-web.js` → `I18N_SYNC_WEB_OK`, `node shared/i18n/validators/validate.js` → `I18N_VALIDATION_OK (4 locales)`, et `git diff --exit-code` **propre** après les trois syncs (web, mobile, backend).
 
@@ -923,11 +923,11 @@ Vérifié : `node shared/i18n/sync/sync-web.js` → `I18N_SYNC_WEB_OK`, `node sh
 
 **Aucun scénario existant invalidé ; la surface ne change pas, elle retrouve ses libellés.**
 
-Le merge `8890f8ba3` a écrasé `front/admin-dashboard/src/i18n/locales/*.json` : le catalogue admin est passé de **8 202 à 7 502 clés en `fr`**, soit **1 272 libellés perdus** — dont `accounting.dashboard.title` (« Tableau de bord comptable »), `companies.totalCount` (`:count sociétés`), l'ensemble de `accounting.activation.*` (31 clés), `accounting.settings.*` (31), `team.platform.*` (52), `travel.common.*` (38), `travel.network.*` (35), `sa.settings.*` (31), `fundraising.settings.*` (30), `travel.reports.*` (27), `travel.catalog.*` (26). À l'écran, `translate()` rendait une chaîne vide : titres de page, libellés de boutons et intitulés de colonnes disparaissaient **sans erreur ni trace**.
+Le merge `8890f8ba3` a écrasé `front/web-surfaces/web-admin-dashboard/src/i18n/locales/*.json` : le catalogue admin est passé de **8 202 à 7 502 clés en `fr`**, soit **1 272 libellés perdus** — dont `accounting.dashboard.title` (« Tableau de bord comptable »), `companies.totalCount` (`:count sociétés`), l'ensemble de `accounting.activation.*` (31 clés), `accounting.settings.*` (31), `team.platform.*` (52), `travel.common.*` (38), `travel.network.*` (35), `sa.settings.*` (31), `fundraising.settings.*` (30), `travel.reports.*` (27), `travel.catalog.*` (26). À l'écran, `translate()` rendait une chaîne vide : titres de page, libellés de boutons et intitulés de colonnes disparaissaient **sans erreur ni trace**.
 
 **Cause, et pourquoi les gardes existantes ne l'ont pas vu.** `sync-web.js` écrit `deepMerge(adminCurrent, sharedData)` : la valeur **partagée gagne** sur la valeur locale. Toute clé absente de `shared` mais présente côté admin survit à un merge récursif — sauf si un merge de branche remplace le fichier entier, ce qui est exactement ce qui s'est produit. `validate.js` et `check-i18n-catalog-parity.sh` sont restés **verts tout du long** : ils vérifient la parité entre locales et la cohérence des checksums, pas la conservation d'un catalogue dans le temps. Le défaut a donc passé les 4 gardes i18n sans être vu, et n'a été révélé que par l'E2E Playwright (locator introuvable).
 
-**Décision — restauration côté admin uniquement, jamais côté `shared`.** Les 1 272 clés sont **admin-only** : vérifié, aucune n'existe dans `shared/i18n/locales/*`, ni avant ni après le merge. Les remonter dans la source canonique les aurait diffusées au portail client (`front/web`) et au mobile par les syncs dérivés — une fuite de surface pour un correctif de surface.
+**Décision — restauration côté admin uniquement, jamais côté `shared`.** Les 1 272 clés sont **admin-only** : vérifié, aucune n'existe dans `shared/i18n/locales/*`, ni avant ni après le merge. Les remonter dans la source canonique les aurait diffusées au portail client (`front/web-surfaces/web-tenant-showcase`) et au mobile par les syncs dérivés — une fuite de surface pour un correctif de surface.
 
 **Décision — complétude vérifiée par diff de clés, pas par relecture.** La restauration est un merge récursif dont l'état courant gagne et l'état pré-merge ne remplit que les manques, appliqué aux **4 locales**, puis `sync-web.js` officiel pour régénérer `versions.json`. Elle est **idempotente** : `sync-web.js` rejoué deux fois laisse les fichiers identiques (hash SHA-256 stable), ce qui garantit qu'aucun run ultérieur ne re-supprimera ces clés.
 
@@ -951,7 +951,7 @@ Le merge `8890f8ba3` a écrasé `front/admin-dashboard/src/i18n/locales/*.json` 
 
 ## Note de conservation 2026-11-02 — couloir 16 M3 : aucune surface admin modifiée (issue #9105, PR #9108)
 
-**Aucun écran du dashboard admin n'est touché par ce lot.** La note est requise parce que le diff contient des fichiers sous `front/web` (l'onglet Activités de la PWA publique et les catalogues i18n partagés), et que la garde de gouvernance ne distingue pas la PWA publique du dashboard admin.
+**Aucun écran du dashboard admin n'est touché par ce lot.** La note est requise parce que le diff contient des fichiers sous `front/web-surfaces/web-tenant-showcase` (l'onglet Activités de la PWA publique et les catalogues i18n partagés), et que la garde de gouvernance ne distingue pas la PWA publique du dashboard admin.
 
 - **Ce qui change côté web** : uniquement la PWA publique du couloir 16 (`/decouvrir`, `/conversations`) et les catalogues `shared/i18n/locales/*.json` (23 clés `publicApp.*` ajoutées, propagées par `sync-web.js`). Aucune route `/admin`, aucun composant du dashboard, aucune permission `settings.manage` n'est modifiée.
 - **Le seuil de catégories par ville** reste éditable via `GET`/`PUT /admin/platform/discovery/settings` livré en M1 (#9102) : ce lot ne le touche pas, il ne fait que consommer les catégories déjà exposées.
@@ -974,16 +974,16 @@ Le merge `8890f8ba3` a écrasé `front/admin-dashboard/src/i18n/locales/*.json` 
 3. **Connecteur sans offre visible** — un connecteur `connected` qui n'a importé aucune offre est distinguable à l'écran (c'est la raison d'être de `ImportedOffersView`).
 4. **Synchronisation idempotente** — relancer une synchronisation n'affiche pas de doublons dans la liste des offres importées.
 5. **Panne fournisseur** — un connecteur en `error` reste affiché avec son état, sans casser les autres écrans.
-6. **Aucune régression de surface** — les écrans existants du dashboard ne sont pas touchés ; `git diff` sur `front/admin-dashboard/src/` ne contient que des additions (les deux nouvelles vues et leurs routes).
+6. **Aucune régression de surface** — les écrans existants du dashboard ne sont pas touchés ; `git diff` sur `front/web-surfaces/web-admin-dashboard/src/` ne contient que des additions (les deux nouvelles vues et leurs routes).
 
-**Vérification** : `npx tsc --noEmit` exit 0 sur `front/web` ; les deux vues sont en Vue 3 + TypeScript et n'introduisent aucune dépendance nouvelle.
+**Vérification** : `npx tsc --noEmit` exit 0 sur `front/web-surfaces/web-tenant-showcase` ; les deux vues sont en Vue 3 + TypeScript et n'introduisent aucune dépendance nouvelle.
 
 ## Note de surface 2026-11-10 — ouverture d'espace d'essai (issues #9305/#9306, PR #9310)
 
 **Aucun écran du dashboard super admin n'est ajouté, retiré ou modifié.** La
-surface `front/admin-dashboard/src/` ne change que par la propagation i18n
+surface `front/web-surfaces/web-admin-dashboard/src/` ne change que par la propagation i18n
 standard : `node shared/i18n/sync/sync-web.js` a réécrit les quatre catalogues
-`front/admin-dashboard/src/i18n/locales/*.json` après l'ajout d'une clé
+`front/web-surfaces/web-admin-dashboard/src/i18n/locales/*.json` après l'ajout d'une clé
 `signup.activateElsewhere` dans `shared/i18n/locales/*.json`. Ces catalogues sont
 des unions (le merge préserve les clés admin-only), donc aucune clé existante ne
 disparaît.
@@ -1000,7 +1000,7 @@ Le lot corrige le parcours d'ouverture d'un espace d'essai côté vitrine et API
 **Scénarios à vérifier** :
 
 1. **Non-régression de la surface admin** — `git diff` sur
-   `front/admin-dashboard/src/` ne contient que les quatre fichiers de locales
+   `front/web-surfaces/web-admin-dashboard/src/` ne contient que les quatre fichiers de locales
    réécrits par le sync, aucune vue, aucun routeur, aucune permission.
 2. **Parité i18n ×4** — `check-i18n-catalog-parity.sh` reste vert et
    `node shared/i18n/validators/validate.js` renvoie `I18N_VALIDATION_OK`.
@@ -1013,12 +1013,12 @@ Le lot corrige le parcours d'ouverture d'un espace d'essai côté vitrine et API
    `pending_verification` avec `workflow: self_service` et `otp_sent: true`.
 
 **Vérification** : `Pint --test` PASS sur les fichiers PHP touchés ;
-`npx tsc --noEmit` et `npx eslint --max-warnings 0` verts sur `front/web` ;
+`npx tsc --noEmit` et `npx eslint --max-warnings 0` verts sur `front/web-surfaces/web-tenant-showcase` ;
 `npx jest` 33 tests passés ; `validate.js` OK sur 4 locales.
 
 ## Note de scénario 2026-11-13 — page Factures comptables (#9380, lot #9397)
 
-La page `/accounting/invoices` (`front/web/src/app/(dashboard)/accounting/invoices/page.tsx`)
+La page `/accounting/invoices` (`front/web-surfaces/web-tenant-showcase/src/app/(dashboard)/accounting/invoices/page.tsx`)
 est la première surface web du lot comptable. Quatre scénarios sont verrouillés
 par `__tests__/invoices-page.test.tsx` :
 
@@ -1034,6 +1034,6 @@ par `__tests__/invoices-page.test.tsx` :
 
 **À retenir** : les 37 clés `accountingModule.invoices*` doivent exister dans
 `shared/i18n/locales/*.json` (4 locales) — `sync-web.js` les propage vers
-`front/web` et `front/admin-dashboard`. Une clé utilisée dans le JSX mais
+`front/web-surfaces/web-tenant-showcase` et `front/web-surfaces/web-admin-dashboard`. Une clé utilisée dans le JSX mais
 absente du catalogue partagé casse à la fois `validate-and-sync` et le nom
 accessible du contrôle, donc le test.

@@ -32,7 +32,7 @@ Spec Kit : `.specify/features/qa-expert-2026-08-15/{spec,plan,tasks}.md`.
 
 ## Bilan des surfaces testées (findings déjà couverts par le swarm — non dupliqués)
 
-### Vitrine (front/web) — live `gestionemployer-backend.vercel.app`
+### Vitrine (front/web-surfaces/web-tenant-showcase) — live `gestionemployer-backend.vercel.app`
 - ✅ Fonctionnelle : /, /pricing, /docs, /signup (parcours guidé OTP complet testé bout en bout),
   /demo, /contact, /download, /checkout, /faq, /guides, /employes, /documents, /comptabilite…
 - ✅ Formulaires : signup/demo/contact → 200/201 avec lead id ; validation FR champs requis OK
@@ -42,7 +42,7 @@ Spec Kit : `.specify/features/qa-expert-2026-08-15/{spec,plan,tasks}.md`.
 - ⚠️ Déploiements prod périmés : API v4.23.5 (main 4.24+) → /i18n/catalog/* 500, /health non routé
   (#2627/#2632/#2654)
 
-### Admin (front/admin-dashboard) — live `leo-admin.pages.dev`
+### Admin (front/web-surfaces/web-admin-dashboard) — live `leo-admin.pages.dev`
 - ✅ Login + modale démo fonctionnels (erreur propre si démo désactivée)
 - ⚠️ Déjà couverts : bouton Acces Demo inutilisable en prod (#2646/#2730), EditUserModal factice
   (#2610/#2641), composants orphelins (#2612/#2658), command palette (#2640/#2703), pagination

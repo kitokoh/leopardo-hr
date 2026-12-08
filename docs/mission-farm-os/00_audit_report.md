@@ -15,9 +15,9 @@ Monorepo multi-stack :
 | Zone | Techno | Role |
 |---|---|---|
 | `api/` | Laravel (PHP 8.4), DDD modulaire | Coeur metier — modules sous `api/app/Modules/` |
-| `front/web` | Next.js — vitrine + portail client (RBAC, un seul portail qui s'adapte au role) | Espace tenant web |
-| `front/web-offline` | Next.js — PWA offline-first | Mode terrain sans reseau |
-| `front/admin-dashboard` | Vue.js 3 | Super-admin plateforme |
+| `front/web-surfaces/web-tenant-showcase` | Next.js — vitrine + portail client (RBAC, un seul portail qui s'adapte au role) | Espace tenant web |
+| `front/web-surfaces/web-offline` | Next.js — PWA offline-first | Mode terrain sans reseau |
+| `front/web-surfaces/web-admin-dashboard` | Vue.js 3 | Super-admin plateforme |
 | `front/mobile_apps/*` | Flutter | Mobile |
 | `edge/` | Caddy + supervisord | Bridge on-prem ↔ cloud |
 | `shared/i18n` | ARB + JSON `fr/en/ar/tr` | i18n transversal |
@@ -112,7 +112,7 @@ Legende : **OK** = existante et operationnelle · **PART** = partielle · **ABS*
 | F20 | Provisioning idempotent/rejouable/audite | PART | Chemin reel : signup → entretien → `SolutionActivator::activateWithDependencies` | Reutiliser le chemin reel ; **ne pas** creer un second orchestrateur |
 | F21 | Etablissements / sites multiples | ABS | Aucun modele `Establishment` dans `api/app` | **Cree dans Farm OS** (`farm_sites`) |
 | F22 | Provisioning des sites et parametres regionaux | PART | `CompleteSetupInterview` + `CompanyActivationSurfaceWriter` | Etendre cote Farm OS |
-| F23 | Espace tenant « Mon Logiciel » | OK | `front/web/src/lib/software-catalog.ts`, regle `link`/`pilot`/`soon` | **Ajouter** les entrees Farm OS (jamais de faux lien) |
+| F23 | Espace tenant « Mon Logiciel » | OK | `front/web-surfaces/web-tenant-showcase/src/lib/software-catalog.ts`, regle `link`/`pilot`/`soon` | **Ajouter** les entrees Farm OS (jamais de faux lien) |
 
 ### 2.3 Domaines metier agricoles
 

@@ -7,7 +7,7 @@ rendaient le parcours impossible ; les correctifs sont livrés par la PR #9310.
 ## Ce qui change côté web admin
 
 **Rien sur les routes `/admin`.** Aucune vue du dashboard super admin n'est
-ajoutée, retirée ou modifiée. Les catalogues `front/admin-dashboard/src/i18n/locales/*.json`
+ajoutée, retirée ou modifiée. Les catalogues `front/web-surfaces/web-admin-dashboard/src/i18n/locales/*.json`
 sont réécrits par `node shared/i18n/sync/sync-web.js` (procédure standard du
 dépôt) parce qu'une clé `signup.activateElsewhere` a été ajoutée aux quatre
 locales de `shared/i18n/locales/*.json`. Cette propagation est mécanique et
@@ -40,7 +40,7 @@ merge union de `sync-web.js`.
    dédiée tant que le mot de passe n'est pas défini ; la page relit le token
    depuis le stockage local si l'état React l'a perdu.
 6. **Aucune régression de surface** — les écrans existants du dashboard et de la
-   vitrine ne sont pas touchés ; sur `front/web/src/`, le diff ne contient que
+   vitrine ne sont pas touchés ; sur `front/web-surfaces/web-tenant-showcase/src/`, le diff ne contient que
    le proxy `trial-status`, le composant `SignupForm` et les catalogues.
 
 ## Vérification
@@ -48,7 +48,7 @@ merge union de `sync-web.js`.
 - `php -l` sur les fichiers PHP touchés : OK
 - `php /tmp/pint.phar --test` (fichiers touchés) : PASS
 - `node shared/i18n/validators/validate.js` : `I18N_VALIDATION_OK (4 locales)`
-- `npx tsc --noEmit` sur `front/web` : exit 0
+- `npx tsc --noEmit` sur `front/web-surfaces/web-tenant-showcase` : exit 0
 - `npx eslint --max-warnings 0` (fichiers touchés) : exit 0
 - `npx jest` sur `trial-status` + `SignupForm` : 33 tests passés
 - `api/tests/Feature/TrialOnboardingAccessTest.php` : 3 tests couvrant les

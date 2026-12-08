@@ -139,4 +139,4 @@ Mention **[existant]** = déjà satisfait par le code sur `main` (référence de
 | APP-05..06 | `lib/software-catalog.ts`, `mon-logiciel/page.tsx` |
 | OFF-01..05 | `web-offline/lib/*`, `useOfflineSync`, `ConnectionIndicator`, `EdgeSync/SyncQueue` |
 | SUP-02..05 | `Modules/Platform/*`, `admin-dashboard/src/views/*` |
-| BRD-03 | `front/web/src/app/{error,not-found}.tsx` |
+| BRD-03 | `front/web-surfaces/web-tenant-showcase/src/app/{error,not-found}.tsx` |

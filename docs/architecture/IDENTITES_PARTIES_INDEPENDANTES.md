@@ -32,7 +32,7 @@ store uniques) ; seul le visuel de lancement restait partagé — corrigé par
 ## 2. Web — ce qui est séparé
 
 Chaque vitrine est un bounded context dans
-`front/web/src/modules/public-surfaces/<vertical>/` avec sa couche
+`front/web-surfaces/web-tenant-showcase/src/modules/public-surfaces/<vertical>/` avec sa couche
 `identity/` :
 
 | Verticale | `basePath` | Domaine canonique | Palette | Icône |
@@ -60,7 +60,7 @@ Ce qui est **opposé par un test** :
 Déploiement : un projet Vercel par vitrine
 (`.github/workflows/public-surfaces-deploy.yml`), sélectionné par
 `dev-hub/tools/detect-changed-surfaces.sh`. `careers` est servie par
-`front/web` lui-même (pas de projet dédié) ; `trade` attend son
+`front/web-surfaces/web-tenant-showcase` lui-même (pas de projet dédié) ; `trade` attend son
 provisionnement (#9384).
 
 ## 3. Web — ce qui ne l'était pas (corrigé par #10268)
@@ -118,7 +118,7 @@ md5 web/icons/Icon-192.png          → ac9a721a12bbc803b44f645561ecb1e1  (ident
 
 L'utilisateur ne pouvait pas distinguer les apps sur son écran d'accueil.
 Correction : les icônes natives sont générées depuis l'icône SVG de la
-verticale (`front/web/public/surfaces/<v>/icon.svg`) — **source unique déjà
+verticale (`front/web-surfaces/web-tenant-showcase/public/surfaces/<v>/icon.svg`) — **source unique déjà
 utilisée par le web**, donc web et mobile ne peuvent plus diverger. Android
 (5 densités, `ic_launcher` + `launch_image`), iOS (15 tailles, opaques) et web
 (192/512 + maskable) sont couverts.
@@ -127,10 +127,10 @@ utilisée par le web**, donc web et mobile ne peuvent plus diverger. Android
 
 | Zone | Raison |
 |---|---|
-| ~~`(dashboard)/*` (espace authentifié)~~ | **Fait** (#10311, ADR-0039 étape 1) : extrait dans `front/dashboard`, servi sur `app.leopardo-rh.com`, avec son propre `package.json`, son propre build et sa propre origine. `front/web` ne contient plus `(dashboard)` ; ses anciens chemins y répondent par une redirection 307 vers l'app dédiée. |
+| ~~`(dashboard)/*` (espace authentifié)~~ | **Fait** (#10311, ADR-0039 étape 1) : extrait dans `front/web-surfaces/web-tenant-dashboard`, servi sur `app.leopardo-rh.com`, avec son propre `package.json`, son propre build et sa propre origine. `front/web-surfaces/web-tenant-showcase` ne contient plus `(dashboard)` ; ses anciens chemins y répondent par une redirection 307 vers l'app dédiée. |
 | `leopardo_public` (mobile) | Multi-verticales **par conception** : elle sert le visiteur qui ne sait pas encore ce qu'il cherche. Elle applique l'identité de la verticale sur les fiches, pas au niveau de l'app. |
 | Apps mobiles professionnelles | Portent la marque de leur tenant (`TenantTheme`), pas une identité de surface publique (ADR-0035 §Périmètre). |
-| `Modules/Showcase` (BC-27), `Modules/Platform`, `front/zkteco-kiosk`, `front/web-offline` | Hors périmètre, laissés intacts. |
+| `Modules/Showcase` (BC-27), `Modules/Platform`, `front/zkteco-kiosk`, `front/web-surfaces/web-offline` | Hors périmètre, laissés intacts. |
 
 ## 7. La garde
 

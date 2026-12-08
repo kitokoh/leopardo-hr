@@ -64,12 +64,12 @@ par la PR [#9441](https://github.com/kitokoh/leopardo-hr/pull/9441), mergée au 
 | Issues GitHub proposées (prêtes à créer) | `docs/leopardo-toolbox/02_issues_proposees.md` |
 | Documentation des formules | `docs/leopardo-toolbox/03_formules.md` |
 | Décision d'architecture (ADR) | `docs/adr/TOOLBOX-001-categorie-autonome-client-side.md` |
-| Règles du module | `front/web/src/modules/toolbox/AGENTS.md` |
-| Mode d'emploi du module | `front/web/src/modules/toolbox/README.md` |
+| Règles du module | `front/web-surfaces/web-tenant-showcase/src/modules/toolbox/AGENTS.md` |
+| Mode d'emploi du module | `front/web-surfaces/web-tenant-showcase/src/modules/toolbox/README.md` |
 
 ## 3. Fichiers créés / modifiés (implémentation)
 
-### Créés — module `front/web/src/modules/toolbox/`
+### Créés — module `front/web-surfaces/web-tenant-showcase/src/modules/toolbox/`
 
 ```
 types/index.ts                       # ToolDefinition, ToolCategory, ToolWarningId
@@ -101,7 +101,7 @@ index.ts                             # exports publics
 AGENTS.md, README.md
 ```
 
-### Créés — routes publiques `front/web/src/app/toolbox/`
+### Créés — routes publiques `front/web-surfaces/web-tenant-showcase/src/app/toolbox/`
 
 ```
 layout.tsx                           # chrome autonome (en-tête + pied)
@@ -113,9 +113,9 @@ page.tsx                             # catalogue /toolbox (SSG, SEO, hreflang)
 ### Modifiés (zone vitrine — branche `vitrine-` conforme au verrou)
 
 ```
-front/web/src/app/sitemap.ts                          # + /toolbox et 5 slugs
-front/web/src/modules/vitrine/components/Footer.tsx   # route '1-11' → /toolbox
-front/web/src/modules/vitrine/lib/vitrine-locale.ts   # libellé « Outils » ×4 locales
+front/web-surfaces/web-tenant-showcase/src/app/sitemap.ts                          # + /toolbox et 5 slugs
+front/web-surfaces/web-tenant-showcase/src/modules/vitrine/components/Footer.tsx   # route '1-11' → /toolbox
+front/web-surfaces/web-tenant-showcase/src/modules/vitrine/lib/vitrine-locale.ts   # libellé « Outils » ×4 locales
 ```
 
 ## 4. Tests réellement exécutés (preuves)

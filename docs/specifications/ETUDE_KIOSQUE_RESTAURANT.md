@@ -67,7 +67,7 @@ v1.1 (recommandé, hors périmètre de cette issue) :
 
 | # | Décision | Justification |
 |---|---|---|
-| D1 | Kiosque = page web du portail client (`front/web/src/app/kiosk`) | Réutilise i18n/RTL/design system, testable (Jest + Playwright) |
+| D1 | Kiosque = page web du portail client (`front/web-surfaces/web-tenant-showcase/src/app/kiosk`) | Réutilise i18n/RTL/design system, testable (Jest + Playwright) |
 | D2 | Consomme exclusivement l'API publique RESTO-805 | Aucun chemin authentifié sur un terminal public |
 | D3 | `order_type` par défaut = `takeaway` (choix possible : livraison) | Cohérent avec le flux self-service |
 | D4 | Hors-ligne différé v1.1 | Réduit le périmètre critique (paiements hors-ligne) |

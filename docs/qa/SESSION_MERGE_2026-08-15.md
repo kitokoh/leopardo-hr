@@ -34,7 +34,7 @@
 1. **`config/queue.php` ne doit JAMAIS appeler `app()`** — les configs sont
    chargées avant le conteneur ; utiliser `env()` (régression #3693, garde
    Governance Gates).
-2. **Ne pas mélanger jest et vitest** dans `front/web` — le projet est 100%
+2. **Ne pas mélanger jest et vitest** dans `front/web-surfaces/web-tenant-showcase` — le projet est 100%
    jest (`package.json test` + `jest.config.ts`).
 3. **`company_id` est un UUID (string) partout** (même `departments`,
    `cameras.*`) — les docblocks `int` sont faux et cassent PHPStan strict.

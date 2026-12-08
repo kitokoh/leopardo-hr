@@ -13,7 +13,7 @@ use Illuminate\Foundation\Http\FormRequest;
  * QA onboarding 2026-09-14 — longueur minimale portée à 12 (la politique
  * vivait à 8 côté API alors qu'un helper front, jamais appelé, annonçait
  * 8 + majuscule + chiffre + spécial : `abc12345` était accepté en production).
- * Toute modification ici doit être répercutée dans `front/web/src/lib/
+ * Toute modification ici doit être répercutée dans `front/web-surfaces/web-tenant-showcase/src/lib/
  * password-policy.ts` (source unique côté client).
  *
  * #5620 — renforcement : Password::min(12)->numbers() exige au moins un

@@ -72,7 +72,7 @@ Conforme à l'ordre imposé (§11.B de la mission) :
 
 | Test | Cible | Résultat |
 |---|---|---|
-| Typecheck | `tsc --noEmit` (front/web) | **voir rapport de clôture** |
+| Typecheck | `tsc --noEmit` (front/web-surfaces/web-tenant-showcase) | **voir rapport de clôture** |
 | Jest ciblé | `app/(landing)/packs`, `components/hero`, `components/sections` | **voir rapport de clôture** |
 | Jest Intégration | `navigation-routing`, `landing-page`, `conversion-flows` | **voir rapport de clôture** |
 | Gardes du dépôt | i18n, copie FR, tokens de design, mojibake | **voir rapport de clôture** |

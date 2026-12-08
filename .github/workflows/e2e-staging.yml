@@ -194,14 +194,14 @@ jobs:
         with:
           node-version: '20.x'
           cache: 'npm'
-          cache-dependency-path: 'front/admin-dashboard/package-lock.json'
+          cache-dependency-path: 'front/web-surfaces/web-admin-dashboard/package-lock.json'
 
       - name: Install dependencies
-        working-directory: front/admin-dashboard
+        working-directory: front/web-surfaces/web-admin-dashboard
         run: npm ci
 
       - name: Install Playwright
-        working-directory: front/admin-dashboard
+        working-directory: front/web-surfaces/web-admin-dashboard
         run: |
                     npx playwright install --with-deps chromium
 
@@ -211,7 +211,7 @@ jobs:
       # instance qui dort après inactivité. Aucun warm-up n'est nécessaire
       # avant la suite Playwright.
       - name: Run Playwright E2E tests
-        working-directory: front/admin-dashboard
+        working-directory: front/web-surfaces/web-admin-dashboard
         env:
           CI: true
           BASE_URL: ${{ github.event.inputs.staging_url || env.DEFAULT_ADMIN_STAGING_URL }}
@@ -223,8 +223,8 @@ jobs:
         with:
           name: e2e-admin-playwright-report
           path: |
-            front/admin-dashboard/playwright-report/
-            front/admin-dashboard/test-results/
+            front/web-surfaces/web-admin-dashboard/playwright-report/
+            front/web-surfaces/web-admin-dashboard/test-results/
           if-no-files-found: ignore
           retention-days: 14
 
@@ -252,14 +252,14 @@ jobs:
         with:
           node-version: '20.x'
           cache: 'npm'
-          cache-dependency-path: 'front/admin-dashboard/package-lock.json'
+          cache-dependency-path: 'front/web-surfaces/web-admin-dashboard/package-lock.json'
 
       - name: Install dependencies
-        working-directory: front/admin-dashboard
+        working-directory: front/web-surfaces/web-admin-dashboard
         run: npm ci
 
       - name: Install Playwright
-        working-directory: front/admin-dashboard
+        working-directory: front/web-surfaces/web-admin-dashboard
         run: |
                     npx playwright install --with-deps chromium
 
@@ -269,7 +269,7 @@ jobs:
       # (premières requêtes plus lentes : cache/connexions DB pas encore
       # établies), d'où la boucle de retry ci-dessous.
       - name: Warm up API after fresh deploy (issue #1725)
-        working-directory: front/admin-dashboard
+        working-directory: front/web-surfaces/web-admin-dashboard
         env:
           BASE_URL: ${{ github.event.inputs.staging_url || env.DEFAULT_STAGING_URL }}
         run: |
@@ -290,7 +290,7 @@ jobs:
           exit 1
 
       - name: Run Playwright E2E tests
-        working-directory: front/admin-dashboard
+        working-directory: front/web-surfaces/web-admin-dashboard
         env:
           CI: true
           BASE_URL: ${{ github.event.inputs.staging_url || env.DEFAULT_STAGING_URL }}
@@ -302,8 +302,8 @@ jobs:
         with:
           name: e2e-blade-portal-playwright-report
           path: |
-            front/admin-dashboard/playwright-report/
-            front/admin-dashboard/test-results/
+            front/web-surfaces/web-admin-dashboard/playwright-report/
+            front/web-surfaces/web-admin-dashboard/test-results/
           if-no-files-found: ignore
           retention-days: 14
 
@@ -325,25 +325,25 @@ jobs:
         with:
           node-version: '20.x'
           cache: 'npm'
-          cache-dependency-path: 'front/web/package-lock.json'
+          cache-dependency-path: 'front/web-surfaces/web-tenant-showcase/package-lock.json'
 
       - name: Install dependencies
-        working-directory: front/web
+        working-directory: front/web-surfaces/web-tenant-showcase
         run: npm ci
 
       - name: Install Playwright
-        working-directory: front/web
+        working-directory: front/web-surfaces/web-tenant-showcase
         run: |
                     npx playwright install --with-deps chromium
 
       # Issue #5146 : la suite funnel prospect (e2e/funnel.spec.ts) poll la
       # VRAIE API trial (provisioning). L'API (gestionemployerbackend) est en
       # plan Render `starter` (ne dort pas comme le free tier) ; la vitrine
-      # `front/web` est sur Vercel (pas Render, cf. docs/CI_CD_SECRETS.md).
+      # `front/web-surfaces/web-tenant-showcase` est sur Vercel (pas Render, cf. docs/CI_CD_SECRETS.md).
       # Ce warm-up reste utile juste après un déploiement frais des deux
       # services (premières requêtes plus lentes), d'où la boucle de retry.
       - name: Warm up API + vitrine after fresh deploy (issue #1725)
-        working-directory: front/web
+        working-directory: front/web-surfaces/web-tenant-showcase
         env:
           API_URL: ${{ github.event.inputs.staging_url || env.DEFAULT_STAGING_URL }}
           WEB_URL: ${{ github.event.inputs.web_staging_url || env.DEFAULT_WEB_STAGING_URL }}
@@ -372,7 +372,7 @@ jobs:
           sleep 20
 
       - name: Run Playwright E2E tests
-        working-directory: front/web
+        working-directory: front/web-surfaces/web-tenant-showcase
         env:
           CI: true
           BASE_URL: ${{ github.event.inputs.web_staging_url || env.DEFAULT_WEB_STAGING_URL }}
@@ -389,7 +389,7 @@ jobs:
       # Fail-closed conservé : pas de continue-on-error — un échec de test
       # rend le run rouge (garde #1833, aucun faux vert).
       - name: Run Playwright funnel prospect E2E (issue #5146)
-        working-directory: front/web
+        working-directory: front/web-surfaces/web-tenant-showcase
         env:
           CI: true
           BASE_URL: ${{ github.event.inputs.web_staging_url || env.DEFAULT_WEB_STAGING_URL }}
@@ -403,7 +403,7 @@ jobs:
         with:
           name: e2e-web-playwright-report
           path: |
-            front/web/playwright-report/
-            front/web/test-results/
+            front/web-surfaces/web-tenant-showcase/playwright-report/
+            front/web-surfaces/web-tenant-showcase/test-results/
           if-no-files-found: ignore
           retention-days: 14

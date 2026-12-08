@@ -11,7 +11,7 @@ name: Web Layer Guard
 #
 # `modules/public-surfaces` (173 fichiers, 8 verticales) et `modules/vitrine`
 # (188 fichiers) n'avaient aucune garde. Ce workflow-ci a ses propres `paths`,
-# volontairement larges sur `front/web/src/modules/**`, et n'installe **ni
+# volontairement larges sur `front/web-surfaces/web-tenant-showcase/src/modules/**`, et n'installe **ni
 # Node ni SDK** : le script est du bash pur, il tourne en secondes.
 #
 # ## Ce que la garde refuse
@@ -37,14 +37,14 @@ on:
   pull_request:
     branches: [main]
     paths:
-      - 'front/web/src/modules/**'
+      - 'front/web-surfaces/web-tenant-showcase/src/modules/**'
       - 'dev-hub/tools/check-web-layer-guard.sh'
       - 'dev-hub/tools/web-layer-registry.txt'
       - '.github/workflows/web-layer-guard.yml'
   push:
     branches: [main]
     paths:
-      - 'front/web/src/modules/**'
+      - 'front/web-surfaces/web-tenant-showcase/src/modules/**'
       - 'dev-hub/tools/check-web-layer-guard.sh'
       - 'dev-hub/tools/web-layer-registry.txt'
       - '.github/workflows/web-layer-guard.yml'

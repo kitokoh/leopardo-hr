@@ -78,7 +78,7 @@ elle n'est pas prioritaire, soit elle bloque tout le reste.
 | Prix et plans | ADR-0014 | `docs/architecture/adr/0014-*` |
 | Séquence de distribution | `PLAN_DISTRIBUTION.md` | `docs/DISTRIBUTION/` |
 | Économie, revenus, coûts | `BUSINESS_PLAN.md` | `docs/DISTRIBUTION/` |
-| Marques et domaines | `MARQUES_ET_IDENTITES.md` + code | `docs/DISTRIBUTION/` + `front/web` |
+| Marques et domaines | `MARQUES_ET_IDENTITES.md` + code | `docs/DISTRIBUTION/` + `front/web-surfaces/web-tenant-showcase` |
 | Canaux et messages | `ACQUISITION.md` | `docs/DISTRIBUTION/` |
 | Marchés et angles | `INTERNATIONAL.md` | `docs/DISTRIBUTION/` |
 | État de chaque action | `SUIVI.md` | `docs/DISTRIBUTION/` |

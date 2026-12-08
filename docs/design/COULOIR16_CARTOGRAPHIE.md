@@ -70,9 +70,9 @@ la séparation demandée par le propriétaire est déjà en place, pas à créer
 
 ### 1.4 PWA web (V0) — ✅ fait
 
-`front/web/src/app/decouvrir/` : page SSR indexable, `discovery-explorer.tsx`,
+`front/web-surfaces/web-tenant-showcase/src/app/decouvrir/` : page SSR indexable, `discovery-explorer.tsx`,
 `contact-dialog.tsx`, `public-contact-cta.tsx`, `public-discovery-api.ts`.
-`front/web/src/app/conversations/` : espace de conversation public.
+`front/web-surfaces/web-tenant-showcase/src/app/conversations/` : espace de conversation public.
 `PWAProvider.tsx` : enregistrement du service worker, prompt d'installation,
 background sync (`leopardo-sync`), gestion online/offline.
 
@@ -126,10 +126,10 @@ vente RH — exactement ce que la spécification interdit.
 
 | Fichier | Rôle |
 |---|---|
-| `front/web/src/app/decouvrir/manifest.webmanifest/route.ts` | manifeste dédié : `start_url`/`scope` = `/decouvrir`, catégories `food`/`shopping`/`travel`, 3 raccourcis publics, localisé ×4 avec `dir` correct |
-| `front/web/src/app/decouvrir/layout.tsx` | la route publique déclare **son** manifeste via `metadata`, sans toucher au layout racine |
+| `front/web-surfaces/web-tenant-showcase/src/app/decouvrir/manifest.webmanifest/route.ts` | manifeste dédié : `start_url`/`scope` = `/decouvrir`, catégories `food`/`shopping`/`travel`, 3 raccourcis publics, localisé ×4 avec `dir` correct |
+| `front/web-surfaces/web-tenant-showcase/src/app/decouvrir/layout.tsx` | la route publique déclare **son** manifeste via `metadata`, sans toucher au layout racine |
 | `shared/i18n/locales/*.json` | bloc `publicApp` (4 locales), propagé par `sync-web.js` / `sync-mobile.js` |
-| `front/web/src/app/decouvrir/__tests__/public-manifest.test.ts` | 8 tests : contrat public + **non-régression de `/manifest`** |
+| `front/web-surfaces/web-tenant-showcase/src/app/decouvrir/__tests__/public-manifest.test.ts` | 8 tests : contrat public + **non-régression de `/manifest`** |
 
 `/manifest` (produit RH) est **inchangé** — c'est l'objet du test de non-régression.
 
@@ -236,7 +236,7 @@ Ce n'est **pas** causé par le couloir 16 (aucun fichier iOS touché), et les
 
 | Contrôle | Résultat |
 |---|---|
-| `tsc --noEmit` (front/web) | ✅ |
+| `tsc --noEmit` (front/web-surfaces/web-tenant-showcase) | ✅ |
 | `eslint src/app/decouvrir src/app/manifest` | ✅ |
 | `jest src/app/decouvrir` | ✅ 31/31 |
 | `check-i18n-catalog-parity.sh` | ✅ parité 4 langues |

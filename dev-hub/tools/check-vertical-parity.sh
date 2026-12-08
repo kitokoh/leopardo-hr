@@ -37,7 +37,7 @@
 set -uo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-WEB_KERNEL="$ROOT/front/web/src/modules/public-surfaces/kernel/domain/surface-identity.ts"
+WEB_KERNEL="$ROOT/front/web-surfaces/web-tenant-showcase/src/modules/public-surfaces/kernel/domain/surface-identity.ts"
 BRAND_VERTICAL="$ROOT/api/app/Modules/Branding/Domain/Enums/BrandVertical.php"
 PROFILES_DIR="$ROOT/api/app/Modules/Branding/Domain/Surface/Profiles"
 

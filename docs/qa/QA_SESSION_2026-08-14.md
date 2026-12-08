@@ -4,7 +4,7 @@ Mission : tester la plateforme (workflows API, vues, boutons, logique), document
 les manquements, et les corriger via la technique spec kit.
 
 ## Méthode
-1. Revue statique ciblée (4 agents) : Payroll, Auth/Sécurité/Tenant, front/web, admin-dashboard
+1. Revue statique ciblée (4 agents) : Payroll, Auth/Sécurité/Tenant, front/web-surfaces/web-tenant-showcase, admin-dashboard
 2. Exécution locale : PHP 8.4 + PostgreSQL + Redis, migrations multi-tenant OK
 3. Suite de tests complète en cours
 4. Vérification manuelle des findings critiques
@@ -50,7 +50,7 @@ les manquements, et les corriger via la technique spec kit.
 
 ### FRONT WEB
 - [WEB-1 MAJEUR] Bouton télécharger contrat cassé : GET /contracts/{id}/pdf → backend expose
-  /contracts/{contract}/generate-pdf (front/web/src/app/(dashboard)/contracts/page.tsx:81)
+  /contracts/{contract}/generate-pdf (front/web-surfaces/web-tenant-showcase/src/app/(dashboard)/contracts/page.tsx:81)
 - [WEB-2 MINEUR] /edge-nodes orpheline (aucune entrée menu)
 - [WEB-3 MINEUR] Routes Next mortes : /api/analytics/track, /api/csrf-token, /api/downloads
 

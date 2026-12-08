@@ -181,18 +181,18 @@ def main():
             root, "front/mobile_apps/leopardo_core/lib/core/theme/app_colors.dart"))
         problems += p; infos += i
     if not args.no_web:
-        p, i = check_tailwind(rows, os.path.join(root, "front/web/tailwind.config.ts"), "Web")
+        p, i = check_tailwind(rows, os.path.join(root, "front/web-surfaces/web-tenant-showcase/tailwind.config.ts"), "Web")
         problems += p; infos += i
     if not args.no_admin:
-        p, i = check_tailwind(rows, os.path.join(root, "front/admin-dashboard/tailwind.config.js"),
+        p, i = check_tailwind(rows, os.path.join(root, "front/web-surfaces/web-admin-dashboard/tailwind.config.js"),
                               "Admin")
         problems += p; infos += i
 
     # Comparaison inter-surfaces (issue #7149) : palettes partagées web ↔ admin
     if not args.no_web and not args.no_admin:
         p = check_cross_surface(
-            os.path.join(root, "front/web/tailwind.config.ts"),
-            os.path.join(root, "front/admin-dashboard/tailwind.config.js"))
+            os.path.join(root, "front/web-surfaces/web-tenant-showcase/tailwind.config.ts"),
+            os.path.join(root, "front/web-surfaces/web-admin-dashboard/tailwind.config.js"))
         problems += p
         if not p:
             infos.append("Web ↔ Admin : palettes partagées cohérentes")

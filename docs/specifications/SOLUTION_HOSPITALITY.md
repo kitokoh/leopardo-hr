@@ -118,7 +118,7 @@ CRUD + actions, Requests validées, Resources JSON, pagination standard :
 Expiration : commande `hospitality:expire-pending-reservations` schedulée (pattern
 `travel:expire-pending-bookings`).
 
-## 7. Web (front/web)
+## 7. Web (front/web-surfaces/web-tenant-showcase)
 
 - Entrée catalogue `client-features.ts` : module `hospitality`, `vertical: 'hospitality'`,
   `featureKeys: ['hospitality']`, href `/hospitality`.
@@ -126,7 +126,7 @@ Expiration : commande `hospitality:expire-pending-reservations` schedulée (patt
   `inventory/` (types + unités, CRUD config-driven pattern `RestaurantCrudTable`),
   `reservations/` (liste, filtres, transitions), `team/` (pattern `restaurant/team` #7909),
   `rentals/` (baux + loyers).
-- Vitrine publique : `front/web/src/app/stay/[slug]/page.tsx` — SSR indexable (pattern
+- Vitrine publique : `front/web-surfaces/web-tenant-showcase/src/app/stay/[slug]/page.tsx` — SSR indexable (pattern
   `/vitrine/[slug]`), fiche + formulaire de réservation + page de confirmation avec référence
   et code de suivi. `/stay` reste HORS `PROTECTED_PREFIXES` ; `/hospitality` y entre (×3
   fichiers).

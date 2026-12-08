@@ -2,7 +2,7 @@
 
 Date: 2026-05-14
 
-Scope: `front/admin-dashboard/src`, `front/admin-dashboard/e2e`, admin API client configuration, and backend CORS/Sanctum posture relevant to the admin dashboard.
+Scope: `front/web-surfaces/web-admin-dashboard/src`, `front/web-surfaces/web-admin-dashboard/e2e`, admin API client configuration, and backend CORS/Sanctum posture relevant to the admin dashboard.
 
 ## Executive Result
 
@@ -35,13 +35,13 @@ Note: an initial broad scan including `node_modules` timed out locally; the effe
 | HTML injection sinks | No active sink found | Vue templates use mustache rendering and bindings; no `v-html` in reviewed source. |
 | Script execution sinks | No active sink found | No `eval`, `new Function`, or `document.write` in reviewed source. |
 | Admin forms | No CSRF form issue found | Forms use Vue `@submit.prevent` and call the API client; no browser-native cross-site form POST to cookie-auth endpoints. |
-| API auth transport | CSRF low, XSS impact medium | `front/admin-dashboard/src/services/api.js` sends `Authorization: Bearer <token>` from `sessionStorage`. |
+| API auth transport | CSRF low, XSS impact medium | `front/web-surfaces/web-admin-dashboard/src/services/api.js` sends `Authorization: Bearer <token>` from `sessionStorage`. |
 | CORS | Acceptable current posture | `api/config/cors.php` limits credentialed origins to `FRONTEND_URL` and `APP_URL`; `supports_credentials` is enabled for Sanctum-compatible flows. |
 | Toast/error rendering | No sink found | API errors are passed as strings to toast; avoid rendering server messages as HTML in future UI libraries. |
 
 ## Hardening Added
 
-`front/admin-dashboard/eslint.config.js` now blocks the risky primitives that would reopen this class of issue:
+`front/web-surfaces/web-admin-dashboard/eslint.config.js` now blocks the risky primitives that would reopen this class of issue:
 
 - `vue/no-v-html`
 - `no-eval`

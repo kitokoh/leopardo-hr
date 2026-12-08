@@ -4,7 +4,7 @@
 
 **Acceptée** — 2026-11-19
 
-**Remplace** : ADR-0030 (surfaces publiques `front/web` vs `front/marketplace`), dont la prémisse — deux apps publiques coexistent — n'est plus vraie.
+**Remplace** : ADR-0030 (surfaces publiques `front/web-surfaces/web-tenant-showcase` vs `front/marketplace`), dont la prémisse — deux apps publiques coexistent — n'est plus vraie.
 
 **Décideurs** : owner (validation) — rédigée par l'agent Dev
 **Liens** : #9630 (cette décision) · #9627 (reprise marketplace) · #9628 (reprise travel-web) · #9629 (verticale Emploi) · ADR-0004 (open core / marketplace, borne supérieure) · BOS-050 (#8208, plumbing public mutualisé)
@@ -15,11 +15,11 @@
 
 ### Ce qui a changé depuis ADR-0030
 
-ADR-0030 (2026-09-28, statut « Proposée ») posait une règle de **répartition entre deux applications** : `front/web` pour le mono-tenant, `front/marketplace` pour l'agrégation cross-tenant, avec `front/travel-web` en exception documentée. Elle ne disait rien de la **structure interne** du code public.
+ADR-0030 (2026-09-28, statut « Proposée ») posait une règle de **répartition entre deux applications** : `front/web-surfaces/web-tenant-showcase` pour le mono-tenant, `front/marketplace` pour l'agrégation cross-tenant, avec `front/travel-web` en exception documentée. Elle ne disait rien de la **structure interne** du code public.
 
-Entre-temps, une architecture DDD est apparue dans `front/web` sans décision qui la ratifie :
+Entre-temps, une architecture DDD est apparue dans `front/web-surfaces/web-tenant-showcase` sans décision qui la ratifie :
 
-- `front/web/src/modules/public-surfaces/` — créé le 2026-11-17 (`f0ec23c9b`, #9577), 79 fichiers, un noyau + 7 verticales.
+- `front/web-surfaces/web-tenant-showcase/src/modules/public-surfaces/` — créé le 2026-11-17 (`f0ec23c9b`, #9577), 79 fichiers, un noyau + 7 verticales.
 - Chaque verticale suit la même découpe : `domain/`, `application/`, `infrastructure/`, `components/`, `identity/`.
 - `registry.ts` déclare les verticales ; `kernel/domain/surface-registry.ts` impose trois invariants (doublon → `throw` au démarrage, identité validée, `get()` fail-closed).
 - `__tests__/layer-guard.test.ts` **fait échouer la CI** si un fichier de `domain/` importe `next/*`, `react`, `@/lib/*`, `@/components/*`, `@/modules/*` ou une couche supérieure.
@@ -38,13 +38,13 @@ La structure était donc réelle et opposable, mais **non décidée**. C'est exa
 
 Et une huitième verticale a été ajoutée : `careers` (#9629), qui expose enfin `GET /public/careers` — l'annuaire cross-tenant qui n'alimentait jusqu'ici que le sitemap.
 
-**Conséquence directe** : `front/web` est désormais le **seul** front Next.js du dépôt. La règle de répartition d'ADR-0030 n'a plus d'objet — il n'y a plus deux apps entre lesquelles répartir. La question qui reste ouverte est celle qu'ADR-0030 n'a jamais traitée : **comment le code public est-il structuré à l'intérieur de `front/web` ?**
+**Conséquence directe** : `front/web-surfaces/web-tenant-showcase` est désormais le **seul** front Next.js du dépôt. La règle de répartition d'ADR-0030 n'a plus d'objet — il n'y a plus deux apps entre lesquelles répartir. La question qui reste ouverte est celle qu'ADR-0030 n'a jamais traitée : **comment le code public est-il structuré à l'intérieur de `front/web-surfaces/web-tenant-showcase` ?**
 
 ---
 
 ## Décision
 
-**`front/web/src/modules/public-surfaces` est la norme unique du front grand public. Toute surface publique nouvelle y entre comme une verticale ; aucune surface publique ne vit ailleurs.**
+**`front/web-surfaces/web-tenant-showcase/src/modules/public-surfaces` est la norme unique du front grand public. Toute surface publique nouvelle y entre comme une verticale ; aucune surface publique ne vit ailleurs.**
 
 ### 1. Le périmètre de la norme
 
@@ -56,7 +56,7 @@ Est « front grand public » tout ce qu'un visiteur non authentifié peut attein
 
 - le front vitrine destiné aux professionnels et à leurs entreprises (`modules/vitrine`, `/business/*`) ;
 - le front Super admin et les consoles du dashboard tenant (`(dashboard)/*`), y compris `/recruitment` qui **publie** les offres — publier est un acte authentifié, chercher est un acte public ;
-- `front/admin-dashboard`, `front/web-offline`, `front/zkteco-kiosk`, `front/mobile_apps` — autres produits, autres stacks.
+- `front/web-surfaces/web-admin-dashboard`, `front/web-surfaces/web-offline`, `front/zkteco-kiosk`, `front/mobile_apps` — autres produits, autres stacks.
 
 ### 2. La structure obligatoire d'une verticale
 

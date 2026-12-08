@@ -2,9 +2,9 @@
 
 - **Statut** : accepté
 - **Date** : 2026-11-05
-- **Périmètre** : `front/web/src/modules/toolbox/**`, `front/web/src/app/toolbox/**`,
-  `front/web/src/app/sitemap.ts`, `front/web/src/modules/vitrine/components/Footer.tsx`,
-  `front/web/src/modules/vitrine/lib/vitrine-locale.ts`
+- **Périmètre** : `front/web-surfaces/web-tenant-showcase/src/modules/toolbox/**`, `front/web-surfaces/web-tenant-showcase/src/app/toolbox/**`,
+  `front/web-surfaces/web-tenant-showcase/src/app/sitemap.ts`, `front/web-surfaces/web-tenant-showcase/src/modules/vitrine/components/Footer.tsx`,
+  `front/web-surfaces/web-tenant-showcase/src/modules/vitrine/lib/vitrine-locale.ts`
 - **Branche** : `feat/vitrine-toolbox` (préfixe `vitrine-` requis par le verrou vitrine CI)
 - **Documentation** : `docs/leopardo-toolbox/`
 
@@ -28,7 +28,7 @@ Contraintes imposées par la mission :
 
 ## Décision
 
-1. **Module frontend autonome** `front/web/src/modules/toolbox/` — **aucun module
+1. **Module frontend autonome** `front/web-surfaces/web-tenant-showcase/src/modules/toolbox/` — **aucun module
    backend, aucun Bounded Context, aucune migration, aucun endpoint API**.
 2. **Calcul 100 % côté client** — les formules sont des fonctions pures TypeScript.
 3. **Catalogue déclaratif** : `data/catalog.ts` (métadonnées pures) séparé de la

@@ -39,7 +39,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 
 const API_MODEL = 'api/app/Core/Tenant/Domain/Models/Company.php';
-const FRONT_CATALOG = 'front/web/src/lib/client-features.ts';
+const FRONT_CATALOG = 'front/web-surfaces/web-tenant-showcase/src/lib/client-features.ts';
 const FEATURE_FLAGS = 'api/config/feature-flags.php';
 
 /** Extrait les chaînes `'clé'` d'un littéral de tableau PHP `const NAME = [...]`. */

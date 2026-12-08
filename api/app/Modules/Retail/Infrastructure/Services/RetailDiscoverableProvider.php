@@ -146,7 +146,7 @@ final class RetailDiscoverableProvider implements PublicDiscoverableProvider
             'latitude' => null,
             'longitude' => null,
             // P1-02 — la fiche publique de la boutique est désormais servie par
-            // `front/web` (`/boutiques/{slug}`), qui consomme le contrat public
+            // `front/web-surfaces/web-tenant-showcase` (`/boutiques/{slug}`), qui consomme le contrat public
             // déjà opérationnel `GET /public/market/sellers/{sellerSlug}`
             // (même périmètre opt-in que ce provider). Le chemin est relatif à
             // l'origine de la passerelle publique, comme pour Restaurant.

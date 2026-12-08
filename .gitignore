@@ -84,7 +84,7 @@ backend-test-reports/
 storage/test-results/
 api/storage/test-results/
 api/storage/test-results-*/
-front/web/test-results/
+front/web-surfaces/web-tenant-showcase/test-results/
 playwright-report/
 *.test-results/
 
@@ -135,7 +135,7 @@ api/phpstan.ci.neon
 api/dump.rdb
 
 # Core dumps d'un processus plante (jamais committes — un `tsc --noEmit` tue
-# par OOM a laisse un ELF de 87 Mo dans front/web/, #10061)
+# par OOM a laisse un ELF de 87 Mo dans front/web-surfaces/web-tenant-showcase/, #10061)
 core
 core.[0-9]*
 *.core

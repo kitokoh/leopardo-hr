@@ -18,7 +18,7 @@
 #
 # L'image embarque :
 #   - L'API Laravel (FrankenPHP + PHP 8.4)
-#   - La PWA web offline (front/web-offline) servie en statique par Caddy
+#   - La PWA web offline (front/web-surfaces/web-offline) servie en statique par Caddy
 #   - SQLite pour la base de données locale (pas de Postgres requis)
 #   - Un scheduler intégré (cron interne) pour edge:detect-silent-nodes
 # =============================================================================
@@ -80,15 +80,15 @@ RUN chown -R www-data:www-data storage bootstrap/cache
 
 # ---------------------------------------------------------------------------
 # PWA web offline — build stage (issue #3965)
-# front/web-offline est un Next.js en static export (`output: 'export'` → out/) :
+# front/web-surfaces/web-offline est un Next.js en static export (`output: 'export'` → out/) :
 # copier l'arbre source brut livrait des routes 404 et des .tsx en texte brut
 # (aucun index.html dans le source ; out/ est gitignoré).
 # ---------------------------------------------------------------------------
 FROM node:20-alpine AS pwa-build
 WORKDIR /pwa
-COPY front/web-offline/package.json front/web-offline/package-lock.json ./
+COPY front/web-surfaces/web-offline/package.json front/web-surfaces/web-offline/package-lock.json ./
 RUN npm ci --no-audit --no-fund
-COPY front/web-offline/ ./
+COPY front/web-surfaces/web-offline/ ./
 RUN npm run build
 
 # ---------------------------------------------------------------------------

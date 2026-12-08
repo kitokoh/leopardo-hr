@@ -2,7 +2,7 @@
 
 - **Version** : 1.0 (proposition)
 - **Date** : 31 octobre 2026 · **HEAD** : `31ef78e04`
-- **Destinataire** : application mobile grand public, front `travel-web`, `front/web`
+- **Destinataire** : application mobile grand public, front `travel-web`, `front/web-surfaces/web-tenant-showcase`
 - **Guard** : `user_api` (provider `users`) — **jamais** `sanctum` (employés)
 
 > ⚠️ **Statut** : ce document décrit **l'existant vérifié** et les **ajouts proposés**.

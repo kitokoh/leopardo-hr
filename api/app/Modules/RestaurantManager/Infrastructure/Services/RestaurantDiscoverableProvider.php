@@ -37,7 +37,7 @@ final class RestaurantDiscoverableProvider implements PublicDiscoverableProvider
      * dans le groupe `auth:sanctum` du dashboard (`routes/modules/
      * restaurantmanager.php`), et aucune route `public/.../reservation` n'est
      * déclarée. Déclarer `booking` produisait un bouton inopérant côté
-     * `front/web`. La capacité est donc retirée tant qu'un contrat public
+     * `front/web-surfaces/web-tenant-showcase`. La capacité est donc retirée tant qu'un contrat public
      * (P3-01) n'est pas livré : `supportedActions()` doit rester la vérité.
      *
      * @return list<string>
@@ -49,7 +49,7 @@ final class RestaurantDiscoverableProvider implements PublicDiscoverableProvider
 
     /**
      * #8761 — la commande est servie DANS le parcours public de la verticale :
-     * `front/web/src/app/restaurants/[slug]/restaurant-order-panel.tsx` (menu →
+     * `front/web-surfaces/web-tenant-showcase/src/app/restaurants/[slug]/restaurant-order-panel.tsx` (menu →
      * panier → `POST /api/v1/restaurant/public/orders` → suivi). `contact` n'a
      * pas de destination propre : il ouvre le formulaire de la passerelle.
      *
@@ -129,7 +129,7 @@ final class RestaurantDiscoverableProvider implements PublicDiscoverableProvider
             'latitude' => self::asFloat($row['latitude'] ?? null),
             'longitude' => self::asFloat($row['longitude'] ?? null),
             // AUDIT PHASE 1 (2026-10-21) — la fiche publique est servie par
-            // `front/web` sous `/restaurants/{slug}` (`src/app/restaurants/
+            // `front/web-surfaces/web-tenant-showcase` sous `/restaurants/{slug}` (`src/app/restaurants/
             // [slug]/page.tsx`, RESTO-903/#7748). L'ancienne valeur
             // `/public/restaurants/{slug}` désignait le préfixe de l'API
             // (`/api/v1/public/restaurants`), pas une route du navigateur :

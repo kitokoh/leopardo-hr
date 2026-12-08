@@ -59,7 +59,7 @@
 
 | Secret | Used by | Purpose | Required? |
 |---|---|---|---|
-| `CLOUDFLARE_API_TOKEN` | `deploy-admin-dashboard.yml` | Déploiement Cloudflare Pages/Workers de l'admin (la vitrine `front/web` est sur Vercel, pas Cloudflare — voir note corrigée ci-dessous, 2026-08-29) | Required for Cloudflare deploys |
+| `CLOUDFLARE_API_TOKEN` | `deploy-admin-dashboard.yml` | Déploiement Cloudflare Pages/Workers de l'admin (la vitrine `front/web-surfaces/web-tenant-showcase` est sur Vercel, pas Cloudflare — voir note corrigée ci-dessous, 2026-08-29) | Required for Cloudflare deploys |
 | `CLOUDFLARE_ACCOUNT_ID` | `deploy-admin-dashboard.yml` | Compte Cloudflare cible | Required for Cloudflare deploys |
 | `GOOGLE_SERVICES_JSON` | `mobile-distribute*.yml` | `google-services.json` injecté dans les builds Android (employee/manager/hr/platform_admin) | Required for mobile distribution |
 | `VITE_WEBSOCKET_URL` | `deploy-admin-dashboard.yml` | URL WebSocket de l'admin (sans elle, le socket retombe sur `ws://localhost:6001` — #3392) | Optional (fallback) |
@@ -68,9 +68,9 @@
 | `BRANCH_PROTECTION_TOKEN` | `branch-protection-guard.yml` | Lecture de la protection de branche (check cron) | Required for the guard |
 
 > **Déploiement de la vitrine** (corrigé le 2026-08-29 — l'affirmation précédente citant
-> Cloudflare Pages était fausse, contredite par `front/web/vercel.json` qui existe bien dans le
+> Cloudflare Pages était fausse, contredite par `front/web-surfaces/web-tenant-showcase/vercel.json` qui existe bien dans le
 > repo et contient des clés spécifiques à Vercel, ex. `ignoreCommand` s'appuyant sur
-> `$VERCEL_GIT_COMMIT_REF`/`$VERCEL_GIT_PREVIOUS_SHA`) : la vitrine `front/web` (Next.js) est
+> `$VERCEL_GIT_COMMIT_REF`/`$VERCEL_GIT_PREVIOUS_SHA`) : la vitrine `front/web-surfaces/web-tenant-showcase` (Next.js) est
 > déployée via l'intégration Git native **Vercel** — aucun workflow de déploiement vitrine dédié
 > n'existe côté GitHub Actions (le workflow CI vitrine s'appelle `web-marketing-ci.yml`), donc
 > aucun secret GitHub n'est requis pour ce déploiement. Note : cette intégration Git native a le
@@ -176,7 +176,7 @@ Ils ne sont donc pas nécessaires pour contribuer.
 | `PROD_RENDER_API_BASE_URL` | `deploy-prod.yml` | Base URL de l'API de production, utilisée par le healthcheck post-déploiement | Required for production deploys |
 | `VERCEL_PROD_TOKEN` | `deploy-prod.yml` | Token CLI Vercel pour déployer la vitrine de production (`--prebuilt --prod`) | Required for production web deploys |
 | `VERCEL_PROD_ORG_ID` | `deploy-prod.yml` | Organisation Vercel cible | Required for production web deploys |
-| `VERCEL_PROD_PROJECT_ID` | `deploy-prod.yml` | Projet Vercel cible (`front/web`) | Required for production web deploys |
+| `VERCEL_PROD_PROJECT_ID` | `deploy-prod.yml` | Projet Vercel cible (`front/web-surfaces/web-tenant-showcase`) | Required for production web deploys |
 | `CLOUDFLARE_PROD_API_TOKEN` | `deploy-prod.yml` | Token Cloudflare Pages pour déployer l'admin plateforme de production | Required for production admin deploys |
 | `CLOUDFLARE_PROD_ACCOUNT_ID` | `deploy-prod.yml` | Compte Cloudflare cible | Required for production admin deploys |
 | `NEON_API_KEY` | `stack-consumption-report.yml` | Clé API Neon : lecture des CU-h et du transfert du projet de production (rapport de quotas #9059) | Optional (section « non mesuré » si absent) |
@@ -221,7 +221,7 @@ le retard de déploiement doit être visible. Runbook : `docs/ops/travel-web-ver
 
 ### Vitrines publiques verticales (#9591)
 
-Un projet Vercel **par vitrine** grand public, `rootDirectory: front/web`. Le
+Un projet Vercel **par vitrine** grand public, `rootDirectory: front/web-surfaces/web-tenant-showcase`. Le
 workflow `public-surfaces-deploy.yml` ne déploie que les vitrines dont le code a
 changé (`dev-hub/tools/detect-changed-surfaces.sh`). Runbook :
 `docs/ops/PUBLIC_SURFACES_DEPLOY.md`.

@@ -15,7 +15,7 @@ use App\Modules\Branding\Domain\Surface\SurfaceProfileProvider;
  * ## Le defaut que ce profil ferme
  *
  * La verticale `careers` avait une vitrine web grand public
- * (`front/web/src/modules/public-surfaces/careers`, `emploi.leopardo.app`) et
+ * (`front/web-surfaces/web-tenant-showcase/src/modules/public-surfaces/careers`, `emploi.leopardo.app`) et
  * une app mobile dediee, mais **aucun profil de surface cote API** : une Brand
  * de cette verticale retombait silencieusement sur le profil `generic` — hero,
  * atouts, contact — sans jamais exposer le parcours de candidature. Le repli

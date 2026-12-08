@@ -1,6 +1,6 @@
 # Rôles internes de la plateforme — conception (issue #7553)
 
-Date : 2026-09-16 · Statut : implémenté (backend) + consommé par `front/admin-dashboard` (#7557)
+Date : 2026-09-16 · Statut : implémenté (backend) + consommé par `front/web-surfaces/web-admin-dashboard` (#7557)
 
 ## Problème
 
@@ -106,7 +106,7 @@ chemin explicite (console `/platform/team`, seeder, SQL d'exploitation).
 
 `GET /api/v1/platform/auth/me` expose `platform_role` et `permissions` **en plus**
 de `role: "super_admin"` conservé tel quel : les clients existants
-(`front/admin-dashboard`) ne cassent pas au déploiement.
+(`front/web-surfaces/web-admin-dashboard`) ne cassent pas au déploiement.
 
 ## Traçabilité
 
@@ -115,4 +115,4 @@ de `role: "super_admin"` conservé tel quel : les clients existants
 - Middleware : `api/app/Http/Middleware/EnsurePlatformPermissionMiddleware.php` (alias `platform.permission`)
 - Contrôleur : `api/app/Modules/Platform/Interfaces/Api/V1/Controllers/PlatformTeamController.php`
 - Tests : `api/tests/Feature/Platform/PlatformTeamApiTest.php`
-- Console : `front/admin-dashboard/src/views/team/PlatformTeamView.vue` (#7557)
+- Console : `front/web-surfaces/web-admin-dashboard/src/views/team/PlatformTeamView.vue` (#7557)

@@ -22,7 +22,7 @@
 | Backend core (senior) | BOS-011, 012, 013, 023, 027 | `api/app/Core`, `api/app/Shared` — **exclusivité séquentielle** |
 | Backend modules | BOS-020, 021, 024a–g, 026 | `api/app/Modules/<un seul module>` à la fois |
 | Backend/AI | BOS-001, 004, 031, 032, 034, 041, 042 | `api/app/AI`, `config/ai.php` — 1 agent à la fois |
-| Frontend | BOS-035, 043 | `front/web` uniquement |
+| Frontend | BOS-035, 043 | `front/web-surfaces/web-tenant-showcase` uniquement |
 | Mobile | BOS-033 (partie client) | `front/mobile_apps` |
 | DevOps | BOS-003 | `render*.yaml`, workflows, scripts |
 | QA | BOS-022, 044 | `api/tests`, plans de test |

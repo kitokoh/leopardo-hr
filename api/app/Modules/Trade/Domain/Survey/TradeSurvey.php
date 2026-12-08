@@ -26,7 +26,7 @@ use App\Core\Solutions\Survey\Contracts\SolutionSurvey;
  * PARTAGE D'AUTORITE — le backend ne sert QUE de source de verite des
  * questions et des regles ; il n'embarque aucun libelle :
  *   - questions + options -> catalogue FRONT `SOLUTION_LABELS`
- *     (front/web/src/modules/vitrine/data/solution-survey-labels.ts, ×4) ;
+ *     (front/web-surfaces/web-tenant-showcase/src/modules/vitrine/data/solution-survey-labels.ts, ×4) ;
  *   - packages + raisons  -> catalogue LARAVEL `lang/{fr,en,tr,ar}/solutions.php`
  *     (rendu du PDF pack par SolutionPackPdfGenerator).
  *

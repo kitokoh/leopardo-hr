@@ -21,8 +21,8 @@ Please provide a clear and concise description of the changes introduced by this
 Cocher toutes les surfaces reellement modifiees par cette PR (aide au triage) :
 
 -   [ ] API (`api/app`)
--   [ ] Web (`front/web`)
--   [ ] Admin dashboard (`front/admin-dashboard`)
+-   [ ] Web (`front/web-surfaces/web-tenant-showcase`)
+-   [ ] Admin dashboard (`front/web-surfaces/web-admin-dashboard`)
 -   [ ] Mobile (`front/mobile_apps/*`)
 -   [ ] Kiosk (`front/zkteco-kiosk`)
 -   [ ] CI / GitHub Actions (`.github/workflows`)

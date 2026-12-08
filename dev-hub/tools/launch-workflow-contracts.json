@@ -10,19 +10,19 @@
   "surfaces": [
     {
       "name": "web_vitrine",
-      "root": "front/web",
-      "searchRoots": ["front/web/src"],
+      "root": "front/web-surfaces/web-tenant-showcase",
+      "searchRoots": ["front/web-surfaces/web-tenant-showcase/src"],
       "forbiddenTokens": ["/auth/signup"],
       "workflows": [
         {
           "name": "guided_trial_signup",
           "files": [
-            "front/web/src/modules/vitrine/components/HeroSection.tsx",
-            "front/web/src/app/(landing)/signup/page.tsx",
-            "front/web/src/modules/vitrine/components/forms/SignupForm.tsx",
-            "front/web/src/app/api/forms/signup/route.ts",
-            "front/web/src/app/api/forms/trial-status/route.ts",
-            "front/web/e2e/marketing-funnel.spec.ts"
+            "front/web-surfaces/web-tenant-showcase/src/modules/vitrine/components/HeroSection.tsx",
+            "front/web-surfaces/web-tenant-showcase/src/app/(landing)/signup/page.tsx",
+            "front/web-surfaces/web-tenant-showcase/src/modules/vitrine/components/forms/SignupForm.tsx",
+            "front/web-surfaces/web-tenant-showcase/src/app/api/forms/signup/route.ts",
+            "front/web-surfaces/web-tenant-showcase/src/app/api/forms/trial-status/route.ts",
+            "front/web-surfaces/web-tenant-showcase/e2e/marketing-funnel.spec.ts"
           ],
           "requiredTokens": [
             "guided_trial",
@@ -37,12 +37,12 @@
         {
           "name": "commercial_routes",
           "files": [
-            "front/web/src/modules/vitrine/components/Navbar.tsx",
-            "front/web/src/app/(landing)/guides/rh-startup/page.tsx",
-            "front/web/src/app/(landing)/guides/planning-employes/page.tsx",
-            "front/web/src/app/(landing)/guides/checklist-paie/page.tsx",
-            "front/web/src/app/(landing)/demo/page.tsx",
-            "front/web/src/app/(landing)/pricing/page.tsx"
+            "front/web-surfaces/web-tenant-showcase/src/modules/vitrine/components/Navbar.tsx",
+            "front/web-surfaces/web-tenant-showcase/src/app/(landing)/guides/rh-startup/page.tsx",
+            "front/web-surfaces/web-tenant-showcase/src/app/(landing)/guides/planning-employes/page.tsx",
+            "front/web-surfaces/web-tenant-showcase/src/app/(landing)/guides/checklist-paie/page.tsx",
+            "front/web-surfaces/web-tenant-showcase/src/app/(landing)/demo/page.tsx",
+            "front/web-surfaces/web-tenant-showcase/src/app/(landing)/pricing/page.tsx"
           ],
           "requiredTokens": [
             "/signup",
@@ -55,15 +55,15 @@
     },
     {
       "name": "web_admin_dashboard",
-      "root": "front/admin-dashboard",
-      "searchRoots": ["front/admin-dashboard/src"],
+      "root": "front/web-surfaces/web-admin-dashboard",
+      "searchRoots": ["front/web-surfaces/web-admin-dashboard/src"],
       "workflows": [
         {
           "name": "admin_auth_navigation",
           "files": [
-            "front/admin-dashboard/src/router/index.js",
-            "front/admin-dashboard/src/services/api.js",
-            "front/admin-dashboard/src/views/auth/LoginView.vue"
+            "front/web-surfaces/web-admin-dashboard/src/router/index.js",
+            "front/web-surfaces/web-admin-dashboard/src/services/api.js",
+            "front/web-surfaces/web-admin-dashboard/src/views/auth/LoginView.vue"
           ],
           "requiredTokens": [
             "path: '/login'",
@@ -77,11 +77,11 @@
         {
           "name": "admin_operational_modules",
           "files": [
-            "front/admin-dashboard/src/router/index.js",
-            "front/admin-dashboard/src/views/companies/CompaniesView.vue",
-            "front/admin-dashboard/src/views/companies/CompanyDetailView.vue",
-            "front/admin-dashboard/src/views/payroll/PayrollView.vue",
-            "front/admin-dashboard/src/views/users/UsersView.vue"
+            "front/web-surfaces/web-admin-dashboard/src/router/index.js",
+            "front/web-surfaces/web-admin-dashboard/src/views/companies/CompaniesView.vue",
+            "front/web-surfaces/web-admin-dashboard/src/views/companies/CompanyDetailView.vue",
+            "front/web-surfaces/web-admin-dashboard/src/views/payroll/PayrollView.vue",
+            "front/web-surfaces/web-admin-dashboard/src/views/users/UsersView.vue"
           ],
           "requiredTokens": [
             "path: '/companies'",

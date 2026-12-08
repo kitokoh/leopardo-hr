@@ -25,7 +25,7 @@ WORKDIR /var/www/html
 # corrigibles dans `libxml2` 2.13.9-r2 (CVE-2026-11979, -86138, -86139, -86140,
 # -86142, -86143, -86144), toutes corrigées en 2.13.9-r3..r5. Monter les
 # paquets OS au build rend l'image auto-cicatrisante entre deux reconstructions
-# upstream — même remède que `front/web-offline/Dockerfile` (#8267).
+# upstream — même remède que `front/web-surfaces/web-offline/Dockerfile` (#8267).
 RUN apk upgrade --no-cache
 
 # ── System Dependencies ────────────────────────────────────

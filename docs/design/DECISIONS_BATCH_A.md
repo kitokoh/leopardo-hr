@@ -99,15 +99,15 @@ juridiquement.
 
 ## D4 — Application mobile grand public (issues #8800, #8807)
 
-**Décision : Option A — pas d'app grand public ; `front/web` mobile-first.**
+**Décision : Option A — pas d'app grand public ; `front/web-surfaces/web-tenant-showcase` mobile-first.**
 
 Le parcours public (découverte → fiche → conversation) est **déjà** fonctionnel
-sur `front/web` en viewport mobile (vérifié par Playwright). L'absence d'app
+sur `front/web-surfaces/web-tenant-showcase` en viewport mobile (vérifié par Playwright). L'absence d'app
 n'est donc **pas** un blocage fonctionnel.
 
 - Aucun coût store, un seul parcours à maintenir, cohérent avec la stratégie B
-  de l'audit (expérience publique commune dans `front/web`).
-- Contrainte de qualité reportée sur `front/web` : **mobile-first** est une
+  de l'audit (expérience publique commune dans `front/web-surfaces/web-tenant-showcase`).
+- Contrainte de qualité reportée sur `front/web-surfaces/web-tenant-showcase` : **mobile-first** est une
   exigence, pas une option.
 - Une app grand public reste possible **après P2**, à condition que le web
   expose déjà la conversation et la découverte de façon stable — sinon l'app

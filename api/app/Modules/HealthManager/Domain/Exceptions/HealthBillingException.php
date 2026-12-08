@@ -9,7 +9,7 @@ use App\Exceptions\DomainException;
 /**
  * HC-007 (#7791) — refus métier du flux de facturation des soins.
  *
- * Codes stables consommés par le client web (`front/web/src/lib/health-api.ts`)
+ * Codes stables consommés par le client web (`front/web-surfaces/web-tenant-showcase/src/lib/health-api.ts`)
  * et les tests de recette. Le code est porté par `errorCode()` (rendu JSON
  * `error`) — passer par `abort()` ne suffit pas : le renderer générique
  * remplacerait le message par un code mappé par statut (pattern EduFeeException).

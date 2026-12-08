@@ -53,7 +53,7 @@ Mesuré sur le dépôt le 2026-09-20 : `rg -c 'leopardo-hr' --no-ignore --hidden
 | Workflows CI (`.github/workflows/`) | 10 | 9 | **HAUTE** — dont **3 gardes** `if: github.repository == 'kitokoh/leopardo-hr'` (`queue-supervision.yml`, `pr-external-checks-report.yml`, `deploy-drift-guard.yml`) qui deviendraient **silencieusement fausses** après renommage → jobs désactivés sans erreur |
 | API (`api/` : `openapi.yaml`, `config/cors.php`, migrations, lang) | 15 | 13 | Moyenne — `cors.php` référence l'origine Pages (voir risque Pages ci-dessous) |
 | Site produit (`site/gh-pages/index.html` : canonical, og:url, og:image) | 11 | 1 | **HAUTE** — l'URL Pages change **sans redirection** |
-| Front (`front/web`, `front/admin-dashboard` : footer, JSON-LD, tests) | 6 | 6 | Moyenne — liens publics et SEO |
+| Front (`front/web-surfaces/web-tenant-showcase`, `front/web-surfaces/web-admin-dashboard` : footer, JSON-LD, tests) | 6 | 6 | Moyenne — liens publics et SEO |
 | `scripts/README.md` | 2 | 1 | Faible |
 | **Total** | **378** | **202** | |
 
@@ -67,7 +67,7 @@ Hors dépôt (non mesurable par `rg`, à traiter manuellement) :
   Render** pointe vers le dépôt — à vérifier/reconnecter après renommage
   (Render suit généralement le renommage via l'id GitHub du repo, à confirmer
   dans le dashboard).
-- **Vercel** (`front/web`, `front/travel-web`, `front/marketplace`) : même
+- **Vercel** (`front/web-surfaces/web-tenant-showcase`, `front/travel-web`, `front/marketplace`) : même
   situation — les `vercel.json` ne citent pas le repo, mais la liaison Git des
   projets Vercel doit être vérifiée.
 - Éventuels liens externes (issues d'autres dépôts, favoris, articles) —
@@ -184,7 +184,7 @@ estimée : ≤ 2 h, dont renommage effectif ~5 min.
    `leopardo-hr` sous `kitokoh` (cela tuerait les redirections).
 5. **J+7 — Vague 2 (opportuniste, non bloquante)** : `docs/` actifs
    (QUICKSTART, ops runbooks, contributing), `dev-hub/prompts/`,
-   `front/web` (footer, JSON-LD). Les archives datées (`docs/archive/`,
+   `front/web-surfaces/web-tenant-showcase` (footer, JSON-LD). Les archives datées (`docs/archive/`,
    `docs/audits/`, migrations SQL, QA reports) ne sont **pas** réécrites.
 6. **Amender** `docs/REFERENTIEL_PRODUIT/POSITIONNEMENT_SUITE_METIER.md` §4 :
    retirer la ligne « Dépôt, badges, canonical » du tableau « non renommable »
@@ -215,14 +215,14 @@ estimée : ≤ 2 h, dont renommage effectif ~5 min.
 - [ ] **Post-renommage immédiat**
   - [ ] Run manuel des 3 workflows gardés — verts et non skippés
   - [ ] Render : 2 blueprints / services connectés + deploy de contrôle
-  - [ ] Vercel : 3 projets (`front/web`, `front/travel-web`, `front/marketplace`) connectés
+  - [ ] Vercel : 3 projets (`front/web-surfaces/web-tenant-showcase`, `front/travel-web`, `front/marketplace`) connectés
   - [ ] Pages re-publié sur la nouvelle URL
   - [ ] Pulumi ESC : décision consignée
   - [ ] Remotes locaux / machines CI auto-hébergées mis à jour
 - [ ] **Vague 2 (opportuniste)**
   - [ ] `docs/` actifs (~235 occurrences / 113 fichiers, hors archives datées)
   - [ ] `dev-hub/prompts/` : 13 fichiers
-  - [ ] `front/web` + `front/admin-dashboard` : 6 occurrences
+  - [ ] `front/web-surfaces/web-tenant-showcase` + `front/web-surfaces/web-admin-dashboard` : 6 occurrences
   - [ ] `AGENTS.md`, `DEVELOPMENT.md`, `CONVENTIONS.md`, `SUPPORT.md`, `SECURITY.md`, `ARCHITECTURE.md`, `scripts/README.md`
   - [ ] `POSITIONNEMENT_SUITE_METIER.md` §4 amendé (réf. cet ADR)
 - [ ] **Jamais** : réécrire les archives datées (`docs/archive/`, `docs/audits/`, migrations SQL `api/database/migrations/`, QA reports) — l'historique reste tel quel.

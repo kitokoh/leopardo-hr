@@ -9,21 +9,21 @@ on:
   # runner pour rejouer exactement les mêmes gardes sur un code identique à
   # `main`. Le filtre est aligné sur celui du `push` : même couverture, coût
   # supprimé. `api/database/migrations/**` reste déclencheur (la garde #6604
-  # vérifie le placement des migrations edge) et `front/web-offline/**` aussi
+  # vérifie le placement des migrations edge) et `front/web-surfaces/web-offline/**` aussi
   # (contrat de synchronisation offline).
   pull_request:
     branches: [main]
     paths:
       - "edge/**"
       - "api/database/migrations/**"
-      - "front/web-offline/**"
+      - "front/web-surfaces/web-offline/**"
       - ".github/workflows/edge-ci.yml"
   push:
     branches: [main]
     paths:
       - "edge/**"
       - "api/database/migrations/**"
-      - "front/web-offline/**"
+      - "front/web-surfaces/web-offline/**"
       - ".github/workflows/edge-ci.yml"
 
 # CodeQL #33 (actions/missing-workflow-permissions) : le workflow n'avait aucun

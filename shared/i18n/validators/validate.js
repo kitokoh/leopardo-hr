@@ -190,8 +190,8 @@ function validate() {
   // #4805 — drift silencieux des catalogues GÉNÉRÉS (web/admin) : si
   // versions.json.surfaces.<surface>.checksums existe (écrit par le sync),
   // chaque checksum doit correspondre au fichier généré committé.
-  const webLocalesDir = path.join(rootDir, '..', '..', 'front', 'web', 'src', 'lib', 'i18n', 'locales');
-  const adminLocalesDir = path.join(rootDir, '..', '..', 'front', 'admin-dashboard', 'src', 'i18n', 'locales');
+  const webLocalesDir = path.join(rootDir, '..', '..', 'front', 'web-surfaces', 'web-tenant-showcase', 'src', 'lib', 'i18n', 'locales');
+  const adminLocalesDir = path.join(rootDir, '..', '..', 'front', 'web-surfaces', 'web-admin-dashboard', 'src', 'i18n', 'locales');
   for (const [surface, dir] of Object.entries({ web: webLocalesDir, admin: adminLocalesDir })) {
     const expected = versions.surfaces?.[surface]?.checksums;
     if (!expected) {

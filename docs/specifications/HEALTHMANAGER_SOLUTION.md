@@ -79,7 +79,7 @@ token.refresh, tenant, throttle:api-plan`. Surface complète :
 endpoint : 401 non authentifié / 403 solution inactive / 403 employé lambda /
 happy path / 404 cross-tenant.
 
-## 6. Web (front/web)
+## 6. Web (front/web-surfaces/web-tenant-showcase)
 
 Entrée `healthmanager` dans `client-features.ts` (scope `business`,
 vertical `health`, non self-activatable) ; pages

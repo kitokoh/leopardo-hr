@@ -119,7 +119,7 @@ Le dépôt ne sert pas seulement des entreprises : il sert **leurs clients**, sa
 
 | Preuve | Fichier |
 |---|---|
-| Portail public grand public, 4 locales (fr/en/tr/ar, arabe RTL) | `front/web/src/modules/public-surfaces/portal/data/copy.ts` |
+| Portail public grand public, 4 locales (fr/en/tr/ar, arabe RTL) | `front/web-surfaces/web-tenant-showcase/src/modules/public-surfaces/portal/data/copy.ts` |
 | Accueil : « Trouvez un professionnel près de chez vous » — restaurants, boutiques, hébergements, VTC, entreprises | `copy.ts` L186-189 |
 | Recherche par métier, par ville, ou **autour de vous** | `copy.ts` L194-195 |
 | Compte public : activités, favoris, historique, export RGPD | `portal/data/account-copy.ts` |

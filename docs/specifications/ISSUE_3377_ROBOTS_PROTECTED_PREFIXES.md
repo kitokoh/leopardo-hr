@@ -24,9 +24,9 @@ Empêcher Googlebot/Bingbot de crawler les routes session-protégées servies à
 
 ## Fichiers concernés
 
-- `front/web/src/lib/protected-prefixes.ts` (nouveau)
-- `front/web/src/app/robots.ts`
-- `front/web/src/lib/__tests__/protected-prefixes.test.ts` (nouveau)
+- `front/web-surfaces/web-tenant-showcase/src/lib/protected-prefixes.ts` (nouveau)
+- `front/web-surfaces/web-tenant-showcase/src/app/robots.ts`
+- `front/web-surfaces/web-tenant-showcase/src/lib/__tests__/protected-prefixes.test.ts` (nouveau)
 - `CHANGELOG.md`
 
 ## Plan de retour arrière

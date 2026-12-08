@@ -15,7 +15,7 @@
 - **Tenant** : entreprise DZ (`country = DZ`, devise `DZD`). Le `country_code`
   d'un run est verrouillé sur le pays du tenant (422 `PAYROLL_RUN_COUNTRY_MISMATCH` sinon).
 - **Périmètre** : les étapes ci-dessous sont identiques par API et par l'UI
-  web (`front/web` — écran Paie, workflow #5017 : Calculer / Valider /
+  web (`front/web-surfaces/web-tenant-showcase` — écran Paie, workflow #5017 : Calculer / Valider /
   Verrouiller / Déverrouiller).
 
 Conventions ci-dessous :
@@ -289,7 +289,7 @@ curl -s -X POST "$API/payroll-runs/{run}/cancel" -H "$AUTH"
 
 ## 12. UI web (alternative sans curl)
 
-Écran **Paie** de l'app web (`front/web`, workflow #5017) : liste des runs
+Écran **Paie** de l'app web (`front/web-surfaces/web-tenant-showcase`, workflow #5017) : liste des runs
 avec statut, actions **Calculer / Valider / Verrouiller / Déverrouiller**
 (confirmation modale pour verrouiller/déverrouiller), export journal/bulletins.
 Les états et transitions sont identiques à l'API.

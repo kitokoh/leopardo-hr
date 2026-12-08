@@ -95,7 +95,7 @@ Ces trois points sont **documentés et signalés**, pas construits ici : ce lot 
 
 ### 4.1 Routes PWA `/activites` et `/profil` absentes → **liens de navigation morts**
 
-`front/web/src/modules/public-portal/components/PublicBottomNav.tsx:62-67` déclare :
+`front/web-surfaces/web-tenant-showcase/src/modules/public-portal/components/PublicBottomNav.tsx:62-67` déclare :
 
 ```ts
 const TAB_HREF = {
@@ -104,7 +104,7 @@ const TAB_HREF = {
 };
 ```
 
-Or `front/web/src/app/activites/` et `front/web/src/app/profil/` **n'existent pas** (vérifié : `test -d` → MISSING). Un client qui touche « Activités » ou « Profil » dans la barre basse tombe sur un 404.
+Or `front/web-surfaces/web-tenant-showcase/src/app/activites/` et `front/web-surfaces/web-tenant-showcase/src/app/profil/` **n'existent pas** (vérifié : `test -d` → MISSING). Un client qui touche « Activités » ou « Profil » dans la barre basse tombe sur un 404.
 
 C'est exactement le « bouton mort » que la règle du couloir interdit. **Correctif attendu** : deux routes PWA consommant les API déjà livrées (`/user/activities`, `/user/favorites`, `/user/me`, `/user/account`). **Non fait ici** — mérite son propre lot.
 

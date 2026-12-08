@@ -11,9 +11,11 @@
 leopardo-hr/
 ├── api/                    # Backend Laravel (PHP 8.4+)
 ├── front/
-│   ├── admin-dashboard/    # Dashboard admin (Vue.js / Vite)
-│   ├── web/                # Vitrine (Next.js)
-│   ├── web-offline/        # PWA offline-first (bridge Edge)
+│   ├── web-surfaces/           # Les 4 surfaces web (apps INDÉPENDANTES)
+│   │   ├── web-admin-dashboard/   # Administration de la plateforme (Vue.js 3 / Vite)
+│   │   ├── web-tenant-dashboard/  # Espace authentifié des entreprises clientes (Next.js)
+│   │   ├── web-tenant-showcase/   # Surfaces web publiques : vitrines, découverte, tunnels (Next.js)
+│   │   └── web-offline/           # PWA offline-first (bridge Edge)
 │   ├── zkteco-kiosk/       # Kiosque HTML/JS (pointage biométrique)
 │   └── mobile_apps/        # Apps Flutter (melos.yaml) : leopardo_core (package partagé), leopardo_employee, leopardo_manager, leopardo_hr, leopardo_marketing, leopardo_accounting, leopardo_platform_admin, leopardo_travel_agent
 ├── docs/                   # Documentation technique
@@ -271,8 +273,8 @@ $this->artisan('my:command')->assertSuccessful();
 
 ### 3.2 Frontend E2E (Playwright)
 
-- Specs dans `front/admin-dashboard/e2e/`
-- Config : `front/admin-dashboard/playwright.config.js`
+- Specs dans `front/web-surfaces/web-admin-dashboard/e2e/`
+- Config : `front/web-surfaces/web-admin-dashboard/playwright.config.js`
 - Tester : navigation, login, workflows critiques (paie, conges, recrutement)
 
 ### 3.3 Mobile (Flutter)
@@ -322,7 +324,7 @@ $this->artisan('my:command')->assertSuccessful();
 - **Vue 3 + Composition API** — pas Options API
 - **Vite** comme bundler
 - Code splitting deja actif
-- Composants dans `front/admin-dashboard/src/components/`
+- Composants dans `front/web-surfaces/web-admin-dashboard/src/components/`
 - i18n : utiliser le systeme de traduction centralise
 
 ## 6. Mobile (Flutter)

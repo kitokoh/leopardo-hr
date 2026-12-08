@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\Validator;
  * #7496 — Ingestion des événements d'étape du funnel d'acquisition.
  *
  * Appelé serveur-à-serveur par la route Next.js de la vitrine
- * (`front/web/src/app/api/forms/funnel-event/route.ts`), elle-même alimentée
+ * (`front/web-surfaces/web-tenant-showcase/src/app/api/forms/funnel-event/route.ts`), elle-même alimentée
  * par `trackFunnelStep()` (consentement mesure d'audience requis, #7593).
  * Public et non authentifié par nature (le prospect n'a pas encore de
  * tenant) : protégé par le même secret partagé que les leads marketing
@@ -32,7 +32,7 @@ class AcquisitionFunnelEventController extends Controller
 {
     private const TABLE = 'acquisition_funnel_events';
 
-    /** Miroir de FUNNEL_EVENTS (front/web/src/modules/vitrine/lib/funnel.ts). */
+    /** Miroir de FUNNEL_EVENTS (front/web-surfaces/web-tenant-showcase/src/modules/vitrine/lib/funnel.ts). */
     public const EVENTS = [
         'signup_view',
         'signup_email_submitted',

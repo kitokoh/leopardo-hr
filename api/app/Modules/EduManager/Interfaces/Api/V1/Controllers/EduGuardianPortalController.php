@@ -217,7 +217,7 @@ class EduGuardianPortalController extends Controller
     /**
      * Échange un lien d'accès parents contre le contenu du portail.
      *
-     * CONTRAT ATTENDU PAR LA VITRINE (`front/web/src/app/guardian-portal/page.tsx`) :
+     * CONTRAT ATTENDU PAR LA VITRINE (`front/web-surfaces/web-tenant-showcase/src/app/guardian-portal/page.tsx`) :
      * `POST /edu-manager/guardian-portal/access-links/{token}/consume` →
      * `{ data: { guardian, children[] } }`, avec 404 (lien inconnu) et 410
      * (expiré ou déjà utilisé) — indistinguables côté client, l'audit serveur
@@ -361,7 +361,7 @@ class EduGuardianPortalController extends Controller
      * Émission par CHEMIN (`POST /edu-manager/guardians/{guardian}/access-links`).
      *
      * Forme attendue par la vitrine livrée (cf. en-tête de
-     * `front/web/src/app/guardian-portal/page.tsx`) : le backend n'exposait que
+     * `front/web-surfaces/web-tenant-showcase/src/app/guardian-portal/page.tsx`) : le backend n'exposait que
      * la variante « guardian_id en body », d'où un 404 côté écran direction.
      * Même RBAC et même TTL que `issueLink`.
      */

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * check-vercel-config.js — garde sur `front/web/vercel.json` (incident 2026-09-10).
+ * check-vercel-config.js — garde sur `front/web-surfaces/web-tenant-showcase/vercel.json` (incident 2026-09-10).
  *
  * Deux pièges ont coûté la disponibilité du web public ; cette garde les couvre :
  *
@@ -11,9 +11,9 @@
  *    following message: `ignoreCommand` should NOT be longer than 256
  *    characters »).
  *
- * 2. **Répertoire d'exécution.** Le projet Vercel a `rootDirectory: front/web`,
- *    donc `ignoreCommand` s'exécute **depuis `front/web/`**. Un pathspec
- *    `-- front/web` y devient `front/web/front/web` : il ne matche rien,
+ * 2. **Répertoire d'exécution.** Le projet Vercel a `rootDirectory: front/web-surfaces/web-tenant-showcase`,
+ *    donc `ignoreCommand` s'exécute **depuis `front/web-surfaces/web-tenant-showcase/`**. Un pathspec
+ *    `-- front/web-surfaces/web-tenant-showcase` y devient `front/web-surfaces/web-tenant-showcase/front/web-surfaces/web-tenant-showcase` : il ne matche rien,
  *    `git diff --quiet` renvoie 0, Vercel interprète `exit 0` comme
  *    « build ignoré » et **tous** les builds étaient sautés (web public figé
  *    du 2026-08-19 au 2026-09-10, 100 % des déploiements `CANCELED`, CI verte).
@@ -28,7 +28,7 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const CONFIG_PATH = path.join(ROOT, 'front', 'web', 'vercel.json');
+const CONFIG_PATH = path.join(ROOT, 'front', 'web-surfaces', 'web-tenant-showcase', 'vercel.json');
 const MAX_IGNORE_COMMAND = 256; // limite du schéma vercel.json (Vercel)
 
 const errors = [];
@@ -38,7 +38,7 @@ try {
   config = JSON.parse(fs.readFileSync(CONFIG_PATH, 'utf8'));
 } catch (error) {
   console.error('❌ VERIF_CONFIG_VERCEL_FAILED');
-  console.error(`- front/web/vercel.json illisible ou JSON invalide : ${error.message}`);
+  console.error(`- front/web-surfaces/web-tenant-showcase/vercel.json illisible ou JSON invalide : ${error.message}`);
   process.exit(1);
 }
 
@@ -54,17 +54,17 @@ if (typeof command !== 'string' || command.trim() === '') {
     );
   }
 
-  // Exécuté depuis `front/web` (rootDirectory) : sans résolution de la racine,
-  // un pathspec `front/web` ne matche rien et le build est toujours sauté.
+  // Exécuté depuis `front/web-surfaces/web-tenant-showcase` (rootDirectory) : sans résolution de la racine,
+  // un pathspec `front/web-surfaces/web-tenant-showcase` ne matche rien et le build est toujours sauté.
   if (!/--show-toplevel|-C\s/.test(command)) {
     errors.push(
       '`ignoreCommand` ne résout pas la racine du dépôt (`git rev-parse --show-toplevel` ' +
-        'ou `git -C <racine>`) : exécuté depuis front/web, le pathspec `front/web` ne matche rien',
+        'ou `git -C <racine>`) : exécuté depuis front/web-surfaces/web-tenant-showcase, le pathspec `front/web-surfaces/web-tenant-showcase` ne matche rien',
     );
   }
 
-  if (!command.includes('front/web')) {
-    errors.push("`ignoreCommand` ne restreint pas le diff à `front/web` (garde de quota absent)");
+  if (!command.includes('front/web-surfaces/web-tenant-showcase')) {
+    errors.push("`ignoreCommand` ne restreint pas le diff à `front/web-surfaces/web-tenant-showcase` (garde de quota absent)");
   }
 }
 

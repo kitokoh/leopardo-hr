@@ -11,7 +11,7 @@ Deux familles produites :
     supprimées (union) : l'Afrique est UN continent, pas 51 pays juxtaposés ;
   • COUNTRIES  — le pays seul.
 
-Sortie : front/web/src/modules/vitrine/data/geo/map-paths.ts
+Sortie : front/web-surfaces/web-tenant-showcase/src/modules/vitrine/data/geo/map-paths.ts
 
 Régénérer :  python3 tools/cartography/make_maps.py
 """

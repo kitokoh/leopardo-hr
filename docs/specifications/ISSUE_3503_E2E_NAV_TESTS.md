@@ -2,7 +2,7 @@
 
 ## Objectif
 
-Réaligner 2 tests e2e Playwright périmés de `front/web/e2e/navigation-and-links.spec.ts` (35/37 verts en local, 2 échouent par sélecteur/assomption obsolète, pas par régression produit).
+Réaligner 2 tests e2e Playwright périmés de `front/web-surfaces/web-tenant-showcase/e2e/navigation-and-links.spec.ts` (35/37 verts en local, 2 échouent par sélecteur/assomption obsolète, pas par régression produit).
 
 ## Constat
 

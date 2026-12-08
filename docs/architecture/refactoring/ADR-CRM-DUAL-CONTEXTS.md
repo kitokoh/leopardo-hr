@@ -23,7 +23,7 @@ Le terme « CRM » recouvre aujourd'hui deux besoins fondamentalement différent
 | Pipeline plateforme | `PlatformCrmPipelineController` — `GET /api/v1/platform/crm/pipeline` (admin plateforme) |
 | Lead marketing | `MarketingLead` — table `public.marketing_leads` (schéma public, non-tenant) |
 | Demandes d'essai | `CompanyRequest` — table `public.company_requests` |
-| UI admin | `front/admin-dashboard/src/views/crm/CrmPipelineView.vue` (`/crm/pipeline`) |
+| UI admin | `front/web-surfaces/web-admin-dashboard/src/views/crm/CrmPipelineView.vue` (`/crm/pipeline`) |
 
 Le CRM client n'existe **pas encore** : aucune table tenant, aucun module DDD, aucune route API tenant. C'est l'objet du programme V0/V1 décrit dans `PLAN-V0-V1-CRM-CLIENT-SQL-INTEGRATIONS.md`.
 
@@ -37,7 +37,7 @@ Le CRM client n'existe **pas encore** : aucune table tenant, aucun module DDD, a
 | Owner | Équipe Plateforme/Marketing Leopardo | L'entreprise cliente (tenant) + équipe Leopardo pour la plateforme produit |
 | Schéma PostgreSQL | `public` | schéma tenant (via `search_path` / `BelongsToCompany`) |
 | Isolation | Non-tenant par nature (leads ≠ entreprise) | Tenant strict — `company_id` non nullable sur toute donnée |
-| UI | `front/admin-dashboard` (admin Leopardo) | Espaces client (web + mobile terrain) |
+| UI | `front/web-surfaces/web-admin-dashboard` (admin Leopardo) | Espaces client (web + mobile terrain) |
 | Cycle de vie | Pipeline d'acquisition Leopardo | Cycle de vente de l'entreprise cliente |
 
 Le module `CRM` **n'importe jamais** les agrégats de `Platform`/`Marketing` (interdit par la garde d'isolation #5584). Le CRM commercial **n'est pas étendu** par le programme client : les deux contextes restent des produits séparés qui ne partagent que le tenant (la société cliente) comme clé de rattachement, jamais comme structure de données.

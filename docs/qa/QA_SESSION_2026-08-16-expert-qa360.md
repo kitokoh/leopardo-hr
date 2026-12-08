@@ -21,7 +21,7 @@ Le durcissement `$fillable` #3677 a rendu la suite Feature rouge sur main (~280 
 ## 3. Constats CI
 
 - **Saturation CI** : 30+ PRs ouvertes simultanément × ~20 checks chacune → file d'attente profonde ; les merges sont bloqués sur les checks requis (état `blocked`). La famine #3545 (PR #4113) est le correctif structurant.
-- **validate-and-sync rouge sur PRs web** : `front/web/public/og/*.png` régénérés non déterministes (issue #3846) — le correctif LFS #4129 (PR #4129) doit être mergé avant de réévaluer.
+- **validate-and-sync rouge sur PRs web** : `front/web-surfaces/web-tenant-showcase/public/og/*.png` régénérés non déterministes (issue #3846) — le correctif LFS #4129 (PR #4129) doit être mergé avant de réévaluer.
 - **Mobile apps split guard rouge** : drift du contrat mobile (`platform_admin` expose `/attendance`) — traité par #4166/#4167/#4141.
 
 ## 4. Constats runtime (API locale, v4.24.0)

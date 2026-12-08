@@ -1,6 +1,6 @@
 # Audit de l'espace marketing — état réel, écarts, corrections
 
-> **Date** : 2026-11-27 · **Périmètre** : `docs/marketing/` (espace scripts vidéo) + `docs/GOTO_MARKET/ASSETS_PRODUCTION/` (supports) + `front/web/src/modules/vitrine/data/videos.ts` (page publique).
+> **Date** : 2026-11-27 · **Périmètre** : `docs/marketing/` (espace scripts vidéo) + `docs/GOTO_MARKET/ASSETS_PRODUCTION/` (supports) + `front/web-surfaces/web-tenant-showcase/src/modules/vitrine/data/videos.ts` (page publique).
 > **Méthode** : lecture des sources de vérité, comptage sur les fichiers, rendu réel de la page générée (Chromium, desktop 1440 px et mobile 390 px), et exécution du générateur.
 > **Issue liée** : #10002.
 
@@ -46,7 +46,7 @@ Les 8 manquantes ne sont pas un oubli de rédaction : ce sont les étages **G (a
 
 ### 2.3 🟠 La page publique `/videos` ne reflète pas le travail
 
-`front/web/src/modules/vitrine/data/videos.ts` liste **4 vidéos « à venir »** par locale, dont « Paie multi-pays : Algérie, Maroc, France » — alors que le moteur couvre **21 pays** (vérifié en exécution, §4). La vitrine sous-vend le produit et ne pointe vers aucun des 32 scripts.
+`front/web-surfaces/web-tenant-showcase/src/modules/vitrine/data/videos.ts` liste **4 vidéos « à venir »** par locale, dont « Paie multi-pays : Algérie, Maroc, France » — alors que le moteur couvre **21 pays** (vérifié en exécution, §4). La vitrine sous-vend le produit et ne pointe vers aucun des 32 scripts.
 
 **À faire** : brancher la page publique sur `scripts-video.json` (ou au minimum corriger le libellé « Algérie, Maroc, France » → « 21 pays »).
 

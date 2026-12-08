@@ -14,7 +14,7 @@
 // ⚠️ Ce que ce test prouve : la reprise par curseur ne perd ni ne duplique de
 // message, et l'idempotence tient. Ce qu'il ne prouve PAS : le comportement
 // d'un vrai navigateur (DevTools ▸ Offline), qui relève d'un test E2E — voir
-// `front/web/src/components/chat/` et le test jest du client.
+// `front/web-surfaces/web-tenant-showcase/src/components/chat/` et le test jest du client.
 //
 // Usage :
 //   BASE_URL=... TOKEN=<employé A> PEER_TOKEN=<employé B> THREAD_ID=<id> \

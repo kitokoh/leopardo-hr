@@ -21,8 +21,8 @@ class RoleInvitationService
 }
 PHP
 
-mk front/web/src/lib/i18n/team-roles.ts
-cat > "$tmp/front/web/src/lib/i18n/team-roles.ts" <<'TS'
+mk front/web-surfaces/web-tenant-showcase/src/lib/i18n/team-roles.ts
+cat > "$tmp/front/web-surfaces/web-tenant-showcase/src/lib/i18n/team-roles.ts" <<'TS'
 export const TEAM_ASSIGNABLE_MANAGER_ROLES: readonly TeamManagerRole[] = [
   'rh',
   'dept',

@@ -50,7 +50,7 @@ surface + sondes live. Résultats :
 - 🟡 **Dette i18n résiduelle** : littéraux FR dans `SelfServiceTrialController`
   (`next_steps`), `AuthController` (Google SSO), `PlatformUserController` —
   **déjà corrigés sur main** par le batch #4292 (issues fermées avec preuve).
-- 🔴 **Portail client web** `front/web/src/app/(dashboard)/**` : **100 % FR**,
+- 🔴 **Portail client web** `front/web-surfaces/web-tenant-showcase/src/app/(dashboard)/**` : **100 % FR**,
   aucune infra i18n, ~13 sections concernées — aucune doc ne spécifie FR-only →
   incohérence produit face à vitrine ×4, admin ×4 (en cours), mobile ×4.
 

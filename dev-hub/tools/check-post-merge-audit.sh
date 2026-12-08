@@ -24,7 +24,7 @@
 #      modeles) ou si le commit ne touche aucun controller/route.
 #   3. Un catalogue i18n pertinent doit avoir change si le diff touche une
 #      surface frontend qui a deja un catalogue centralise
-#      (front/web/src/lib/i18n, front/admin-dashboard/src/i18n,
+#      (front/web-surfaces/web-tenant-showcase/src/lib/i18n, front/web-surfaces/web-admin-dashboard/src/i18n,
 #      front/mobile_apps/*/lib/l10n, api/lang, shared/i18n) — verifie
 #      independamment par surface, une PR qui ne touche que le web ne doit
 #      pas exiger un changement du catalogue mobile.
@@ -97,8 +97,8 @@ fi
 
 # --- 3. Catalogues i18n --------------------------------------------------
 declare -A I18N_SURFACES=(
-  ["front/web/src"]="front/web/src/lib/i18n/locales"
-  ["front/admin-dashboard/src"]="front/admin-dashboard/src/i18n/locales"
+  ["front/web-surfaces/web-tenant-showcase/src"]="front/web-surfaces/web-tenant-showcase/src/lib/i18n/locales"
+  ["front/web-surfaces/web-admin-dashboard/src"]="front/web-surfaces/web-admin-dashboard/src/i18n/locales"
   ["front/mobile_apps/leopardo_employee/lib"]="front/mobile_apps/leopardo_employee/lib/l10n"
   ["front/mobile_apps/leopardo_manager/lib"]="front/mobile_apps/leopardo_manager/lib/l10n"
   ["front/mobile_apps/leopardo_hr/lib"]="front/mobile_apps/leopardo_hr/lib/l10n"

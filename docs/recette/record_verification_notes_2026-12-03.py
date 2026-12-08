@@ -23,7 +23,7 @@ Ce qui a ete REELLEMENT exerce pendant ce run :
          6 etapes de boucle, 7 indicateurs.
 
   Tunnel d'acquisition (e2e)
-         `front/web/e2e/auth-client-smoke.spec.ts` — « expired dashboard session
+         `front/web-surfaces/web-tenant-showcase/e2e/auth-client-smoke.spec.ts` — « expired dashboard session
          clears storage and returns to login » : reproduit en echec sur main
          (runs 47009879954 et 46848113525), corrige (#10144) et rejoue en local
          en mode dev : 1 passed. Le test ne depend plus d'un backend absent.

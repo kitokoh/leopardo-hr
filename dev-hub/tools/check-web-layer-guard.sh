@@ -4,7 +4,7 @@
 #
 # ## Pourquoi ce script existe
 #
-# ADR-0034 fait de `front/web/src/modules/public-surfaces` la norme du front
+# ADR-0034 fait de `front/web-surfaces/web-tenant-showcase/src/modules/public-surfaces` la norme du front
 # grand public : découpe en cinq couches, `domain/` sans dépendance vers le
 # haut. Mais la règle n'était opposable NULLE PART :
 #
@@ -61,7 +61,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "${ROOT}"
 
-MODULES_DIR="front/web/src/modules"
+MODULES_DIR="front/web-surfaces/web-tenant-showcase/src/modules"
 REGISTRY="dev-hub/tools/web-layer-registry.txt"
 VERBOSE=0
 [[ "${1:-}" == "--verbose" ]] && VERBOSE=1

@@ -23,7 +23,7 @@ fait plus que consommer `router`. Aucun changement de logique.
 
 ## Validation
 
-`npm run lint` et `npm run build` verts sur front/admin-dashboard (pas de
+`npm run lint` et `npm run build` verts sur front/web-surfaces/web-admin-dashboard (pas de
 framework de tests unitaires dans cette SPA — couverture e2e Playwright).
 
 Closes #3931

@@ -37,7 +37,7 @@ API Laravel 12                              API Laravel (inchangé)             
 ```
 ┌──────────────────────────────────────────────────────────────────────────────┐
 │                              SURFACES (inchangées)                            │
-│  front/web (portail tenant+vitines) · marketplace · travel-web ·              │
+│  front/web-surfaces/web-tenant-showcase (portail tenant+vitines) · marketplace · travel-web ·              │
 │  admin-dashboard (super-admin) · 8 apps Flutter · kiosk · web-offline (edge)  │
 └──────────────────────────────────┬───────────────────────────────────────────┘
                                    │ HTTPS /api/v1 (Sanctum) · /api/v1/public/* (invité)

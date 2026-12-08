@@ -3,7 +3,7 @@
 - **Statut :** implémentée (branche `perf/7339-companies-health-pagination`).
 - **BC :** BC-01 PLATFORM (super-admin), surface API `api/app/Modules/Platform/`.
 - **Issues :** #7339 (ce lot) — suite de #7302 (livré par la PR #7340, mergée `c3cc25c`).
-- **Consommateurs :** `front/admin-dashboard` (`CompaniesView.vue`, `DashboardView.vue`,
+- **Consommateurs :** `front/web-surfaces/web-admin-dashboard` (`CompaniesView.vue`, `DashboardView.vue`,
   `SubscriptionsView.vue`) et l'app mobile `front/mobile_apps/leopardo_platform_admin`.
 
 ---
@@ -117,7 +117,7 @@ L'annuaire est paginé à **20 par défaut** (`PlatformCompanyController::index(
 `per_page` max 100) et c'était **implicite**. La réponse expose désormais
 `meta.per_page` (et `meta.current_page`/`meta.total`/`meta.last_page` déjà présents) :
 un client qui demande « toutes les sociétés » peut **détecter** qu'il n'en reçoit que 20
-et paginer. `front/admin-dashboard` demande déjà explicitement `?per_page=100`.
+et paginer. `front/web-surfaces/web-admin-dashboard` demande déjà explicitement `?per_page=100`.
 
 ## 4. Critères d'acceptation (#7339)
 

@@ -36,7 +36,7 @@ jobs:
   # Strict, Module Structure Validator, Frontend ESLint+TS) qui doivent
   # tourner sur CHAQUE PR (leçon #1125/#2032). Mais les jobs lourds
   # (composer install + analyse complète PHPStan, npm ci + tsc) sont inutiles
-  # quand le PR ne touche ni api/ ni front/web/ (docs, gouvernance,
+  # quand le PR ne touche ni api/ ni front/web-surfaces/web-tenant-showcase/ (docs, gouvernance,
   # workflows) : ils sont alors SKIPPÉS (job skip dans un workflow qui tourne
   # = succès pour le check requis) et le statut est posté en ~1 min. Le job
   # hygiene-guards reste TOUJOURS exécuté (gardes migrations #1962/#5437
@@ -70,7 +70,7 @@ jobs:
           else
             echo "api_changed=false" >> "$GITHUB_OUTPUT"
           fi
-          if grep -qE '^front/web/' /tmp/changed.txt; then
+          if grep -qE '^front/web-surfaces/web-tenant-showcase/' /tmp/changed.txt; then
             echo "web_changed=true" >> "$GITHUB_OUTPUT"
           else
             echo "web_changed=false" >> "$GITHUB_OUTPUT"
@@ -873,7 +873,7 @@ jobs:
             exit 1
           fi
           if [[ "${CHANGED}" == "false" ]]; then
-            echo "::notice::Aucun chemin front/web/ modifié — analyse non applicable, verdict du gate explicitement vérifié (issue #7269)."
+            echo "::notice::Aucun chemin front/web-surfaces/web-tenant-showcase/ modifié — analyse non applicable, verdict du gate explicitement vérifié (issue #7269)."
           fi
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -890,21 +890,21 @@ jobs:
         with:
           node-version: '20'
           cache: 'npm'
-          cache-dependency-path: front/web/package-lock.json
+          cache-dependency-path: front/web-surfaces/web-tenant-showcase/package-lock.json
 
       - name: Install dependencies
         if: needs.detect-changes.outputs.web_changed == 'true'
-        working-directory: front/web
+        working-directory: front/web-surfaces/web-tenant-showcase
         run: npm ci
 
       - name: TypeScript check
         if: needs.detect-changes.outputs.web_changed == 'true'
-        working-directory: front/web
+        working-directory: front/web-surfaces/web-tenant-showcase
         run: npx tsc --noEmit
 
       - name: ESLint
         if: needs.detect-changes.outputs.web_changed == 'true'
-        working-directory: front/web
+        working-directory: front/web-surfaces/web-tenant-showcase
         run: npx eslint src --ext .ts,.tsx --max-warnings 0
 
       # La suite jest du web n'était exécutée par AUCUN workflow : 5 tests
@@ -914,13 +914,13 @@ jobs:
       # silencieuse de la suite unitaire.
       - name: Jest unit tests
         if: needs.detect-changes.outputs.web_changed == 'true'
-        working-directory: front/web
+        working-directory: front/web-surfaces/web-tenant-showcase
         run: npx jest --ci
 
       # Garde config Vercel (incident 2026-09-10) : un `ignoreCommand` de plus
       # de 256 caractères fait échouer la validation du schéma et met TOUS les
-      # déploiements en ERROR ; un pathspec relatif au cwd (`front/web` alors que
-      # le cwd vaut déjà `front/web`) saute TOUS les builds. Les deux sont
+      # déploiements en ERROR ; un pathspec relatif au cwd (`front/web-surfaces/web-tenant-showcase` alors que
+      # le cwd vaut déjà `front/web-surfaces/web-tenant-showcase`) saute TOUS les builds. Les deux sont
       # arrivés — cette étape les attrape avant la production.
       - name: Vercel config guard (ignoreCommand)
         if: needs.detect-changes.outputs.web_changed == 'true'

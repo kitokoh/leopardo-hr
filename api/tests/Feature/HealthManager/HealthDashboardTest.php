@@ -25,7 +25,7 @@ use Tests\TestCase;
  * Couvre : matrice 401 / 403 flag inactif / 403 lambda ; agrégats corrects
  * (1 rendez-vous du jour, 1 admission avec lit occupé, 1 encaissement du
  * mois, patients récents) — contrat champ-à-champ du type `HealthDashboard`
- * de `front/web/src/lib/health-api.ts` ; accès praticien.
+ * de `front/web-surfaces/web-tenant-showcase/src/lib/health-api.ts` ; accès praticien.
  */
 class HealthDashboardTest extends TestCase
 {

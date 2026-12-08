@@ -92,7 +92,7 @@ filtres suffisent — reporté en v2 sans bloquer).
 Permissions réutilisées (`crm.view`) : c'est du suivi de leads investisseurs,
 même famille que le pipeline CRM — aucune permission nouvelle à seeder.
 
-## 5. Vitrine (`front/web`)
+## 5. Vitrine (`front/web-surfaces/web-tenant-showcase`)
 
 - **Page** `/investir` (`app/(landing)/investir/page.tsx` + client) :
   hero sobre, 3 blocs (pourquoi nous, ce que signifie manifester son intérêt,
@@ -109,7 +109,7 @@ même famille que le pipeline CRM — aucune permission nouvelle à seeder.
   et `forms.validation.required` (messages zod) — propagées par
   `sync-web.js` ; checksums `versions.json` recalculés.
 
-## 6. Admin plateforme (`front/admin-dashboard`)
+## 6. Admin plateforme (`front/web-surfaces/web-admin-dashboard`)
 
 - **Écran** `views/equity/EquityInterestsView.vue` : tableau (date, nom,
   email, téléphone, tranche, statut, message), filtre par statut, recherche

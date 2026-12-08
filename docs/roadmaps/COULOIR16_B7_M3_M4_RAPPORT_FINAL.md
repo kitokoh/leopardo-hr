@@ -97,7 +97,7 @@ Les 4 échecs n'étaient pas des « tests à réparer » : **trois défauts rée
 
 `PUBLIC_APP_BUDGETS.md` §4 fixe des budgets par image (tuile ≤ 40 Ko, en-tête ≤ 120 Ko). **Aucun contrôle de poids n'existait** : le budget était écrit, jamais mesuré.
 
-**Correctif** : `front/web/scripts/check-public-image-budget.mjs` — mesure les images **versionnées** (`front/web/public/**`), échoue au-delà du plafond par fichier (300 Ko) ou du total (1,5 Mo). Nouveau job `image-budget` **BLOQUANT** dans `lighthouse.yml`, séparé du job `lighthouse` (non bloquant, PA2-QA-008) : un poids est une contrainte dure, un score non.
+**Correctif** : `front/web-surfaces/web-tenant-showcase/scripts/check-public-image-budget.mjs` — mesure les images **versionnées** (`front/web-surfaces/web-tenant-showcase/public/**`), échoue au-delà du plafond par fichier (300 Ko) ou du total (1,5 Mo). Nouveau job `image-budget` **BLOQUANT** dans `lighthouse.yml`, séparé du job `lighthouse` (non bloquant, PA2-QA-008) : un poids est une contrainte dure, un score non.
 
 **Pourquoi des plafonds et non les cibles du document** : les valeurs de §4 sont des **propositions non calibrées** (§7). Les figer fermerait des lots sur des chiffres inventés.
 
@@ -117,7 +117,7 @@ Les 4 échecs n'étaient pas des « tests à réparer » : **trois défauts rée
 
 `DiscoveryExplorer.fetchResults()` basculait **directement** sur l'état d'erreur : une recherche réussie puis une coupure réseau affichaient « Impossible de charger les résultats » — alors que la réponse précédente était encore en mémoire.
 
-**Correctif** : `front/web/src/lib/offline/public-discovery-cache.ts` — persiste la dernière recherche réussie, la restitue hors ligne, et l'écran **le dit** (« Réseau indisponible — voici votre dernière recherche »).
+**Correctif** : `front/web-surfaces/web-tenant-showcase/src/lib/offline/public-discovery-cache.ts` — persiste la dernière recherche réussie, la restitue hors ligne, et l'écran **le dit** (« Réseau indisponible — voici votre dernière recherche »).
 
 **Décisions de conception** :
 - **La position n'est jamais mise en cache** : une recherche par proximité (`near`) n'écrit ni ne lit le cache ; un test vérifie l'absence de `near`/`latitude`/`longitude` dans l'entrée persistée.
@@ -198,13 +198,13 @@ Clé `discovery.offlineCacheNotice` ajoutée aux **4 langues** (fr, en, ar RTL, 
 |---|---|
 | `.github/workflows/backend-feature-shards.yml` | découpage → diagnostic manuel, `max-parallel: 6` |
 | `api/dev-tools/generate-feature-shards.php` | générateur, avertissement contention |
-| `front/web/scripts/check-public-image-budget.mjs` | garde de poids des images publiques |
+| `front/web-surfaces/web-tenant-showcase/scripts/check-public-image-budget.mjs` | garde de poids des images publiques |
 | `.github/workflows/lighthouse.yml` | job `image-budget` bloquant + `/decouvrir` auditée |
-| `front/web/src/lib/offline/public-discovery-cache.ts` | cache de la dernière recherche |
-| `front/web/src/app/decouvrir/discovery-explorer.tsx` | restitution hors ligne + avis de cache |
-| `front/web/src/lib/offline/__tests__/public-discovery-cache.test.ts` | 8 tests |
-| `front/web/src/app/decouvrir/__tests__/discovery-explorer.test.tsx` | 14 tests |
-| `front/web/e2e/leopardo-public-parcours.spec.ts` | parcours hors ligne e2e |
+| `front/web-surfaces/web-tenant-showcase/src/lib/offline/public-discovery-cache.ts` | cache de la dernière recherche |
+| `front/web-surfaces/web-tenant-showcase/src/app/decouvrir/discovery-explorer.tsx` | restitution hors ligne + avis de cache |
+| `front/web-surfaces/web-tenant-showcase/src/lib/offline/__tests__/public-discovery-cache.test.ts` | 8 tests |
+| `front/web-surfaces/web-tenant-showcase/src/app/decouvrir/__tests__/discovery-explorer.test.tsx` | 14 tests |
+| `front/web-surfaces/web-tenant-showcase/e2e/leopardo-public-parcours.spec.ts` | parcours hors ligne e2e |
 | `shared/i18n/locales/{fr,en,ar,tr}.json` | clé `discovery.offlineCacheNotice` |
 | `CHANGELOG.md` | entrées des trois correctifs |
 

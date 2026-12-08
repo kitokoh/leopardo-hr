@@ -49,7 +49,7 @@
 | Recherche de tout module de communication | `grep -rilE "messag\|chat\|conversation\|thread"` sur `api/app`, `api/routes` |
 | Recherche temps réel | `grep -rn "reverb\|websocket\|pusher\|broadcast"`, lecture `api/config/broadcasting.php` |
 | Lecture du code | modèles, service, contrôleur, requests, resources, migration, tests |
-| Frontends | `grep -rn "conversations"` sur `front/web`, `front/admin-dashboard`, `front/mobile_apps` |
+| Frontends | `grep -rn "conversations"` sur `front/web-surfaces/web-tenant-showcase`, `front/web-surfaces/web-admin-dashboard`, `front/mobile_apps` |
 | Configuration réelle | `render.yaml`, `render.prod.yaml`, `docker-compose.yml`, `api/.env.example` |
 
 Aucune conclusion de cet audit ne repose sur la documentation seule : chaque constat a
@@ -225,9 +225,9 @@ restreint aux subordonnés du manager.
 | Blocage / signalement / modération chat | 0 |
 | Rate limiting sur `/conversations` | 0 |
 | Idempotence sur l'envoi de message | 0 (le middleware `IdempotencyMiddleware` existe pour d'autres surfaces) |
-| Présence dans `front/web` | 0 (seul l'assistant IA consomme des « conversations ») |
+| Présence dans `front/web-surfaces/web-tenant-showcase` | 0 (seul l'assistant IA consomme des « conversations ») |
 | Présence dans `front/mobile_apps` | 0 |
-| Présence dans `front/admin-dashboard` | `views/chat/ChatView.vue` = **chat IA super-admin, désactivé** (501 `ADMIN_CHAT_UNAVAILABLE`) |
+| Présence dans `front/web-surfaces/web-admin-dashboard` | `views/chat/ChatView.vue` = **chat IA super-admin, désactivé** (501 `ADMIN_CHAT_UNAVAILABLE`) |
 
 ---
 
@@ -787,7 +787,7 @@ Deux échecs non requis (`CrmChannelCrudTest`, `PlatformAdminAiChatTest` via un 
 |---|---|---|
 | Écrans **Vue** (console) | `views/chat/ChatHubView.vue`, `components/chat/conversation-list.vue`, `components/chat/conversation-panel.vue` | compilés (`vite build` ✓), ESLint 0 erreur |
 | Polling **Vue** | `composables/useChatPolling.js` | miroir de `use-conversation-polling.ts` |
-| Client **Vue** | `lib/chat-api.js` | miroir de `front/web/src/lib/chat.ts` |
+| Client **Vue** | `lib/chat-api.js` | miroir de `front/web-surfaces/web-tenant-showcase/src/lib/chat.ts` |
 | Écrans **Flutter** | `leopardo_core/lib/features/chat/**`, `models/chat_thread.dart` | ⚠️ **non compilés** (voir §20.4) |
 | Navigation Flutter | `leopardo_employee/lib/app.dart`, `leopardo_manager/lib/app.dart` (routes `/chat`, `/chat/:threadId`) | idem |
 | Runbook R1 | `docs/mission-business-os/17_chat_attachments_runbook.md` | livré |
@@ -810,7 +810,7 @@ existence).
 |---|---|
 | `ConversationAttachmentPersistenceTest` (R1) | **4 passed / 19 assertions** |
 | `--filter=Conversation` (tous les tests du chat) | **88 passed / 392 assertions** |
-| `front/web` — `jest src/lib/__tests__/chat.test.ts` | **6 passed** |
+| `front/web-surfaces/web-tenant-showcase` — `jest src/lib/__tests__/chat.test.ts` | **6 passed** |
 | PHPStan level 8 — `app/Modules/Notification` + test R1 | **`[OK] No errors`** |
 | Pint — fichiers de ce lot | **PASS** |
 | ESLint — fichiers Vue de ce lot | **0 erreur** |

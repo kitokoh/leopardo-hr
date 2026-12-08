@@ -43,7 +43,7 @@ body:
     attributes:
       label: Surface / BC
       description: Partie du dépôt concernée et label BC si connu (registre dev-hub/governance/bounded-context-registry.json).
-      placeholder: "api, front/web, docs, .github/workflows..."
+      placeholder: "api, front/web-surfaces/web-tenant-showcase, docs, .github/workflows..."
     validations:
       required: true
   - type: dropdown

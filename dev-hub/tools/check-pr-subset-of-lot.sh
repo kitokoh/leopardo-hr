@@ -5,7 +5,7 @@
 #
 # Le constat
 # ----------
-# Au drain #7562, deux PR qui corrigeaient un vrai bug (`front/web` :
+# Au drain #7562, deux PR qui corrigeaient un vrai bug (`front/web-surfaces/web-tenant-showcase` :
 # `optimizeCss` exige `critters`, absent de `package.json` ET du
 # `package-lock.json` -> install propre = web cassé) ont été **fermées** au
 # motif « couvert par le lot #7524 ». Le lot ne l'a jamais couvert : le bug

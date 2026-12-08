@@ -64,7 +64,7 @@ aucun `App\Modules\*` (garde #5584 vérifiée : `check-layer-purity` → 0 viola
 
 1. **`url` = `null`** pour les deux verticales. La fiche boutique vit dans
    `front/marketplace`, dont l'origine n'est pas connue du backend ; un chemin
-   relatif produirait un lien mort depuis `front/web`. On ne publie pas d'URL
+   relatif produirait un lien mort depuis `front/web-surfaces/web-tenant-showcase`. On ne publie pas d'URL
    plutôt qu'une fausse.
 2. **`latitude`/`longitude` = `null`** : ni l'opt-in VTC ni celui de Retail ne
    portent d'adresse géolocalisée. Une recherche `near` les exclut donc
@@ -103,7 +103,7 @@ recherche ↔ résolution, filtres `q`/`city`, et acceptation du nouveau
   et d'une ligne de tag.
 - **Aucun écran front dédié.** Les résultats apparaissent dans `/decouvrir`
   avec `url: null`, donc sans lien de fiche. Une fiche publique VTC reste à
-  concevoir côté `front/web` ; la fiche boutique existe déjà dans
+  concevoir côté `front/web-surfaces/web-tenant-showcase` ; la fiche boutique existe déjà dans
   `front/marketplace` mais son origine doit être exposée au backend pour être
   publiée dans `url`.
 - **`eligibleOperators()` est appelé à chaque recherche** (pas de cache).

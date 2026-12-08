@@ -140,11 +140,11 @@ constellation ni l'identité de Leopardo. Audit préalable fait avant toute modi
 
 ## Fichiers principaux
 
-`front/web/src/modules/vitrine/data/solution-catalog.ts` (nouveau) ·
+`front/web-surfaces/web-tenant-showcase/src/modules/vitrine/data/solution-catalog.ts` (nouveau) ·
 `.../hero/{SolutionCard,HeroSolutionsCTA,GeoBackdrop}.tsx` (nouveaux) ·
 `.../data/geo/map-paths.ts` (nouveau) · `.../hero/{HeroBusinessOS3D,HeroScene3D,HeroScene3DPanel}.tsx` ·
-`.../components/Navbar.tsx` · `.../components/sections/HeroSection.tsx` · `front/web/src/app/globals.css` ·
-`front/web/src/app/(landing)/packs/page.tsx` · tests `.../hero/__tests__/mission-leopardo.test.tsx` (nouveau).
+`.../components/Navbar.tsx` · `.../components/sections/HeroSection.tsx` · `front/web-surfaces/web-tenant-showcase/src/app/globals.css` ·
+`front/web-surfaces/web-tenant-showcase/src/app/(landing)/packs/page.tsx` · tests `.../hero/__tests__/mission-leopardo.test.tsx` (nouveau).
 
 ## Tests réellement exécutés
 

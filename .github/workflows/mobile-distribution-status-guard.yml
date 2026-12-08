@@ -1,7 +1,7 @@
 name: Mobile Distribution Status Guard
 
 # BOS-A-05 / #8628 — la table versionnée
-# `front/web/src/lib/mobile-distribution-status.ts` déclare l'état réel des
+# `front/web-surfaces/web-tenant-showcase/src/lib/mobile-distribution-status.ts` déclare l'état réel des
 # canaux de distribution mobile ; le catalogue « Mon Logiciel » s'en sert pour
 # requalifier une app en `not_distributed` quand son canal est en échec.
 #

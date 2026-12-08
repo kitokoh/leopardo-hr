@@ -10,9 +10,11 @@ Leopardo est un monorepo multi-stack couvrant :
 leopardo-hr/
 ├── api/                    # Backend Laravel (PHP 8.4) — cœur métier HRMS
 ├── front/
-│   ├── web/                # Next.js 16 — landing page + dashboard SaaS (déployé sur Vercel)
-│   ├── web-offline/        # Next.js — PWA offline-first pour le bridge Edge (http://leopardo.local)
-│   ├── admin-dashboard/    # Vue.js 3 — interface super-admin plateforme
+│   ├── web-surfaces/             # 4 apps web indépendantes (aucun code partagé à l'exécution)
+│   │   ├── web-tenant-showcase/      # Next.js 16 — surfaces publiques : vitrines, découverte, tunnels (Vercel)
+│   │   ├── web-tenant-dashboard/     # Next.js — espace privé/authentifié du tenant (Vercel)
+│   │   ├── web-admin-dashboard/      # Vue.js 3 — administration de la plateforme (Cloudflare Pages)
+│   │   └── web-offline/              # Next.js — PWA offline-first pour le bridge Edge (http://leopardo.local)
 │   ├── mobile_apps/        # Flutter — apps + packages partagés (21 packages, voir melos.yaml)
 │   ├── mobile_expo/        # Expo / React Native — doctrine Expo exécutable (#10038)
 │   │   ├── leopardo_core/            # Package partagé (design system, services)
@@ -141,9 +143,9 @@ Des scripts de synchronisation (`shared/i18n/sync/`) propagent les clés vers le
 Voir `.github/workflows/` et `docs/architecture/ARCHITECTURE_CICD.md`.
 
 Les pipelines principaux :
-- `tests.yml` — tests backend PHPUnit/Pest + lint/build `front/admin-dashboard`
-- `web-ci.yml` — lint + build `front/admin-dashboard` (Vue.js/Vite, dashboard plateforme)
-- `web-marketing-ci.yml` — lint + build `front/web` (Next.js, vitrine publique)
+- `tests.yml` — tests backend PHPUnit/Pest + lint/build `front/web-surfaces/web-admin-dashboard`
+- `web-ci.yml` — lint + build `front/web-surfaces/web-admin-dashboard` (Vue.js/Vite, dashboard plateforme)
+- `web-marketing-ci.yml` — lint + build `front/web-surfaces/web-tenant-showcase` (Next.js, vitrine publique)
 - `mobile-apps-ci.yml` — build Flutter (`front/mobile_apps/*`)
 - `deploy-main.yml` — déploiement production
 

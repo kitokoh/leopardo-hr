@@ -15,8 +15,8 @@ failures=0
 write_case() {
   # $1 = nom du cas, $2 = contenu en.json, $3 = contenu ar.json, $4 = contenu tr.json
   local case_dir="$tmp/$1"
-  mkdir -p "$case_dir/front/admin-dashboard/src/i18n/locales"
-  cat > "$case_dir/front/admin-dashboard/src/i18n/locales/fr.json" <<'JSON'
+  mkdir -p "$case_dir/front/web-surfaces/web-admin-dashboard/src/i18n/locales"
+  cat > "$case_dir/front/web-surfaces/web-admin-dashboard/src/i18n/locales/fr.json" <<'JSON'
 {
   "_locale": "fr",
   "_version": "1.0.0",
@@ -25,9 +25,9 @@ write_case() {
   "common": { "countries": { "CI": "Côte d'Ivoire" } }
 }
 JSON
-  printf '%s' "$2" > "$case_dir/front/admin-dashboard/src/i18n/locales/en.json"
-  printf '%s' "$3" > "$case_dir/front/admin-dashboard/src/i18n/locales/ar.json"
-  printf '%s' "$4" > "$case_dir/front/admin-dashboard/src/i18n/locales/tr.json"
+  printf '%s' "$2" > "$case_dir/front/web-surfaces/web-admin-dashboard/src/i18n/locales/en.json"
+  printf '%s' "$3" > "$case_dir/front/web-surfaces/web-admin-dashboard/src/i18n/locales/ar.json"
+  printf '%s' "$4" > "$case_dir/front/web-surfaces/web-admin-dashboard/src/i18n/locales/tr.json"
   cp "$root_dir/dev-hub/tools/i18n-language-allowlist.txt" "$case_dir/allowlist.txt"
 }
 

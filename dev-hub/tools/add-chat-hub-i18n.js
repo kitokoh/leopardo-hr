@@ -5,7 +5,7 @@
  *
  * Pourquoi un script plutôt qu'une édition manuelle : les quatre fichiers font
  * plusieurs milliers de lignes, et `sync-web.js` propage ensuite vers
- * `front/admin-dashboard/src/i18n/locales/*` et `front/web/src/lib/i18n/locales/*`
+ * `front/web-surfaces/web-admin-dashboard/src/i18n/locales/*` et `front/web-surfaces/web-tenant-showcase/src/lib/i18n/locales/*`
  * avec une sémantique d'union qu'il faut laisser faire (il préserve les clés
  * admin-only). Réécrire les JSON à la main risquerait de casser cette union.
  *

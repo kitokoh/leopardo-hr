@@ -1,7 +1,7 @@
 # ISSUE 3850 — Alignement du catalogue de plans vitrine / checkout / backend
 
 > Statut : **Audité** (2026-08-15) — prêt pour `/speckit-plan` / `/speckit-tasks`.
-> Périmètre : `front/web` (checkout, pricing, JsonLd) — aucun changement backend prévu.
+> Périmètre : `front/web-surfaces/web-tenant-showcase` (checkout, pricing, JsonLd) — aucun changement backend prévu.
 
 ## 1. Problème
 
@@ -11,8 +11,8 @@ plans sur `PlanSeeder`. Trois sources de vérité divergentes coexistent sur `ma
 
 | Source | Fichier | Plans (mensuel) | Annuel/mois |
 |---|---|---|---|
-| Vitrine /pricing | `front/web/src/modules/vitrine/data/pricing.ts` | Starter 29 / Business 79 / Enterprise 199 | 24 / 66 / 166 |
-| Checkout UI | `front/web/src/app/(landing)/checkout/page.tsx` (`PLAN_CONFIG`) | Free 0 / Pilot 29 / Operations 99 / Enterprise 299 | 0 / 24 / 79 / 239 |
+| Vitrine /pricing | `front/web-surfaces/web-tenant-showcase/src/modules/vitrine/data/pricing.ts` | Starter 29 / Business 79 / Enterprise 199 | 24 / 66 / 166 |
+| Checkout UI | `front/web-surfaces/web-tenant-showcase/src/app/(landing)/checkout/page.tsx` (`PLAN_CONFIG`) | Free 0 / Pilot 29 / Operations 99 / Enterprise 299 | 0 / 24 / 79 / 239 |
 | Backend (vérité billing) | `api/database/seeders/PlanSeeder.php` | Free 0 / Pilot 29 / Operations 99 / Enterprise sur devis | 0 / 290 / 948 / 0 |
 
 Conséquence directe : le CTA « Business 79€ » de /pricing ouvre un checkout
@@ -48,7 +48,7 @@ fictif, le backend facturant 0€ / sur devis).
 - `/checkout?plan=business` affiche Business 79€/mois ; `/checkout?plan=scale`
   (et enterprise) affiche Enterprise 199€ ou « Sur devis » cohérent avec /pricing.
 - `npx tsc --noEmit`, `npm run lint`, `npx next build`, `npm test` verts.
-- Aucune occurrence de `gestionemployer-backend.vercel.app` dans `front/web/src`.
+- Aucune occurrence de `gestionemployer-backend.vercel.app` dans `front/web-surfaces/web-tenant-showcase/src`.
 - Entrée CHANGELOG.md sous `## [Unreleased]`.
 
 ## 5. Tests

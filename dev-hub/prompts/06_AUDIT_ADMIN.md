@@ -7,7 +7,7 @@
 ```
 Agis en tant qu'auditeur frontend senior pour le projet Leopardo RH situé dans leopardo-hr (racine du dépôt, dossier courant).
 Commence par lire AGENTS.md (notamment les sections sur admin-dashboard et les tokens glass-*/premium-text).
-Audite le dashboard admin dans front/admin-dashboard/.
+Audite le dashboard admin dans front/web-surfaces/web-admin-dashboard/.
 Vérifie ces 8 axes :
 1. VUES : Liste toutes les vues dans src/views/. Vérifie qu'elles correspondent à des routes dans le router. Identifie les vues orphelines ou les routes sans vue.
 2. COMPOSANTS : Liste les composants dans src/components/. Vérifie la réutilisabilité, les props typées, les composants dupliqués.

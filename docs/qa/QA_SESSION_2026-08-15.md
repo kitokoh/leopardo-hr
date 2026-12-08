@@ -8,7 +8,7 @@ les tickets/tasks/incidences selon la méthode spec kit, puis implémenter les c
 1. Tests **live** des surfaces déployées : vitrine (Vercel), console admin (Cloudflare
    Pages), API (Render) — curl + navigateur.
 2. Revue **statique** parallèle (4 agents) : API Laravel (auth/onboarding/tenancy),
-   front/web Next.js, admin-dashboard Vue, apps Flutter (cross-check des 407 appels
+   front/web-surfaces/web-tenant-showcase Next.js, admin-dashboard Vue, apps Flutter (cross-check des 407 appels
    Dart vs routes backend).
 3. Chaque constat confirmé → issue GitHub (`[QA][P#]`) + feature spec kit
    `.specify/features/qa-wave-2026-08-15/` (plan/spec/tasks).

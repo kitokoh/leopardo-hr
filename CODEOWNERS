@@ -55,13 +55,13 @@
 /api/app/Core/AI/           @kitokoh
 
 # Frontend web (Next.js)
-/front/web/                 @kitokoh
+/front/web-surfaces/web-tenant-showcase/                 @kitokoh
 # Zone reservee Vitrine -- seul l'Agent Vitrine Dedie (@kitokoh) est habilite
-/front/web/src/modules/vitrine/ @kitokoh
-/front/web/src/app/(landing)/   @kitokoh
+/front/web-surfaces/web-tenant-showcase/src/modules/vitrine/ @kitokoh
+/front/web-surfaces/web-tenant-showcase/src/app/(landing)/   @kitokoh
 
 # Admin dashboard (Vue.js)
-/front/admin-dashboard/     @kitokoh
+/front/web-surfaces/web-admin-dashboard/     @kitokoh
 
 # Mobile apps (Flutter)
 /front/mobile_apps/         @kitokoh
@@ -143,7 +143,7 @@
 /api/app/Modules/Branding/ @kitokoh
 /api/routes/modules/branding.php @kitokoh
 /api/routes/modules/branding_public.php @kitokoh
-/front/web/src/modules/public-surface/ @kitokoh
+/front/web-surfaces/web-tenant-showcase/src/modules/public-surface/ @kitokoh
 /front/mobile_apps/leopardo_public/lib/features/brand/ @kitokoh
 
 # ---------------------------------------------------------------------------

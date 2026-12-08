@@ -27,7 +27,7 @@ L'endpoint `POST /api/v1/public/market/orders` existe bien (checkout invité, id
 `RetailMarketOrderPublicController`). Mais le parcours d'achat vit dans
 **`front/marketplace`** — une application Next.js séparée (`/boutiques/{slug}`, `/panier`,
 `/commande`), déployée sur une **autre origine** (`leopardo-marche`, cf.
-`docs/ops/DEPLOYMENT_URLS.md`). Elle n'est pas atteignable depuis `front/web`.
+`docs/ops/DEPLOYMENT_URLS.md`). Elle n'est pas atteignable depuis `front/web-surfaces/web-tenant-showcase`.
 
 Le bouton « Commander » de `/decouvrir` menait donc à une fiche sans moyen d'acheter :
 **exactement le bouton inopérant interdit par #8761**, déguisé en lien valide.
@@ -75,11 +75,11 @@ lisent plus `item.url` ; sans destination ⇒ « commande non disponible » /
 | `api/app/Modules/Retail/.../RetailDiscoverableProvider.php` | **aucune destination `order`** |
 | `api/app/Modules/{Vtc,Showcase,Trade}/.../*DiscoverableProvider.php` | contact seul |
 | `api/tests/Feature/LeopardoPublic/PublicDiscoverableProviderContractTest.php` | gardes n°6 et n°7 |
-| `front/web/src/lib/public-discovery-api.ts` | type `action_urls` |
-| `front/web/src/app/decouvrir/discovery-explorer.tsx` | `actionHref()`, CTA recâblés |
-| `front/web/src/app/decouvrir/__tests__/discovery-explorer.test.tsx` | 3 tests (dont Retail indisponible) |
-| `front/web/src/app/restaurants/[slug]/restaurant-order-panel.tsx` | ancre `#commander` |
-| `front/web/src/app/stay/[slug]/stay-booking-panel.tsx` | ancre `#reserver` |
+| `front/web-surfaces/web-tenant-showcase/src/lib/public-discovery-api.ts` | type `action_urls` |
+| `front/web-surfaces/web-tenant-showcase/src/app/decouvrir/discovery-explorer.tsx` | `actionHref()`, CTA recâblés |
+| `front/web-surfaces/web-tenant-showcase/src/app/decouvrir/__tests__/discovery-explorer.test.tsx` | 3 tests (dont Retail indisponible) |
+| `front/web-surfaces/web-tenant-showcase/src/app/restaurants/[slug]/restaurant-order-panel.tsx` | ancre `#commander` |
+| `front/web-surfaces/web-tenant-showcase/src/app/stay/[slug]/stay-booking-panel.tsx` | ancre `#reserver` |
 
 **Aucun fichier des surfaces employé / manager / administration n'est touché.**
 

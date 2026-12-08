@@ -4,7 +4,7 @@
 
 ## Correctif
 
-1. `front/web/src/modules/vitrine/lib/seo.ts` : dictionnaire `pageMetadataI18n`
+1. `front/web-surfaces/web-tenant-showcase/src/modules/vitrine/lib/seo.ts` : dictionnaire `pageMetadataI18n`
    (27 pages × EN/TR/AR, title + description) + `getPageMetadata(page, lang)`
    (override → FR par défaut ; keywords/ogImage restent partagés).
 2. Les 27 layouts `(landing)/*/layout.tsx` : `export const metadata` statique →

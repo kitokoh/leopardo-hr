@@ -6,8 +6,8 @@
 > dit exactement ce qui existe, et nomme ce qui reste à faire.
 >
 > **Sources de vérité (ne pas recopier, y renvoyer) :**
-> - code des identités : `front/web/src/modules/public-surfaces/<verticale>/identity/*-identity.ts`
-> - registre de gamme : `front/web/src/modules/public-surfaces/kernel/domain/brand-line.ts`
+> - code des identités : `front/web-surfaces/web-tenant-showcase/src/modules/public-surfaces/<verticale>/identity/*-identity.ts`
+> - registre de gamme : `front/web-surfaces/web-tenant-showcase/src/modules/public-surfaces/kernel/domain/brand-line.ts`
 > - état mesuré : [`docs/architecture/IDENTITES_PARTIES_INDEPENDANTES.md`](../architecture/IDENTITES_PARTIES_INDEPENDANTES.md)
 > - garde exécutable : `dev-hub/tools/check-independent-identities.sh`
 

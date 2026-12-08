@@ -15,9 +15,9 @@ Remplace la version d'origine (#9650), qui ne pouvait plus rien capturer :
 Les patterns d'authentification réutilisés sont ceux des suites e2e du dépôt :
 
 - admin-dashboard : `add_init_script` + `sessionStorage.admin_token`, consommé
-  au boot du module de stockage (cf. `front/admin-dashboard/e2e/*.spec.js`) ;
+  au boot du module de stockage (cf. `front/web-surfaces/web-admin-dashboard/e2e/*.spec.js`) ;
 - front web (dashboard) : cookie `leopardo_token` + `localStorage.auth_user`
-  (cf. `front/web/e2e/session-helpers.ts` et `src/lib/auth-session.ts`).
+  (cf. `front/web-surfaces/web-tenant-showcase/e2e/session-helpers.ts` et `src/lib/auth-session.ts`).
 
 Usage
 -----
@@ -30,7 +30,7 @@ Usage
     # Un seul front :
     python3 scripts/capture_screenshots.py --front admin
 
-Sortie : `front/web/public/screenshots/<front>/<ecran>.png` — seul chemin PNG
+Sortie : `front/web-surfaces/web-tenant-showcase/public/screenshots/<front>/<ecran>.png` — seul chemin PNG
 exempté de Git LFS (cf. `.gitattributes`), donc les captures restent des
 binaires réels dans le dépôt.
 

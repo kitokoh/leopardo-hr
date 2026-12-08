@@ -1,7 +1,7 @@
 name: Web CI - Leopardo Dashboard
 
 # ADR-0039 §3 étape 1 (#10311) — l'espace entreprise authentifié a été extrait
-# de `front/web` dans `front/dashboard` (app.leopardo-rh.com). Il a désormais
+# de `front/web-surfaces/web-tenant-showcase` dans `front/web-surfaces/web-tenant-dashboard` (app.leopardo-rh.com). Il a désormais
 # son propre build, son propre `package.json` et sa propre origine : il lui faut
 # donc sa propre CI. Sans ce workflow, une régression TypeScript dans le
 # dashboard ne serait plus détectée avant le déploiement Vercel.
@@ -15,12 +15,12 @@ on:
   push:
     branches: [main]
     paths:
-      - 'front/dashboard/**'
+      - 'front/web-surfaces/web-tenant-dashboard/**'
       - '.github/workflows/dashboard-ci.yml'
   pull_request:
     branches: [main]
     paths:
-      - 'front/dashboard/**'
+      - 'front/web-surfaces/web-tenant-dashboard/**'
       - '.github/workflows/dashboard-ci.yml'
 
 permissions:
@@ -50,18 +50,18 @@ jobs:
         with:
           node-version: '20.x'
           cache: 'npm'
-          cache-dependency-path: 'front/dashboard/package-lock.json'
+          cache-dependency-path: 'front/web-surfaces/web-tenant-dashboard/package-lock.json'
 
       - name: Install dependencies
-        working-directory: front/dashboard
+        working-directory: front/web-surfaces/web-tenant-dashboard
         run: npm ci
 
       - name: Run ESLint
-        working-directory: front/dashboard
+        working-directory: front/web-surfaces/web-tenant-dashboard
         run: npm run lint
 
       - name: TypeScript typecheck
-        working-directory: front/dashboard
+        working-directory: front/web-surfaces/web-tenant-dashboard
         run: npm run typecheck
 
   dashboard-build:
@@ -81,14 +81,14 @@ jobs:
         with:
           node-version: '20.x'
           cache: 'npm'
-          cache-dependency-path: 'front/dashboard/package-lock.json'
+          cache-dependency-path: 'front/web-surfaces/web-tenant-dashboard/package-lock.json'
 
       - name: Install dependencies
-        working-directory: front/dashboard
+        working-directory: front/web-surfaces/web-tenant-dashboard
         run: npm ci
 
       - name: Build
-        working-directory: front/dashboard
+        working-directory: front/web-surfaces/web-tenant-dashboard
         env:
           NEXT_TELEMETRY_DISABLED: '1'
           NEXT_BUILD_CPUS: '2'
@@ -110,12 +110,12 @@ jobs:
         with:
           node-version: '20.x'
           cache: 'npm'
-          cache-dependency-path: 'front/dashboard/package-lock.json'
+          cache-dependency-path: 'front/web-surfaces/web-tenant-dashboard/package-lock.json'
 
       - name: Install dependencies
-        working-directory: front/dashboard
+        working-directory: front/web-surfaces/web-tenant-dashboard
         run: npm ci
 
       - name: Run Jest
-        working-directory: front/dashboard
+        working-directory: front/web-surfaces/web-tenant-dashboard
         run: npm test -- --ci --maxWorkers=2

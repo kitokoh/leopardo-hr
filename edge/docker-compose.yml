@@ -9,7 +9,7 @@
 # install identique livre donc le même logiciel, quelle que soit la date.
 # ⚠️ Depuis #6604, le compose construit localement (clés `build:`) :
 #    edge-api/edge-sync via edge/Dockerfile.edge, edge-ui via
-#    front/web-offline/Dockerfile (l'image publiée leopardo/edge-ui n'existait
+#    front/web-surfaces/web-offline/Dockerfile (l'image publiée leopardo/edge-ui n'existait
 #    pas — fantôme). Les tags image: restent pour le pinning de version.
 # ============================================================
 
@@ -59,7 +59,7 @@ services:
   edge-ui:
     image: leopardo/edge-ui:${EDGE_VERSION:-1.0.0}
     build:
-      context: ../front/web-offline
+      context: ../front/web-surfaces/web-offline
       dockerfile: Dockerfile
     container_name: leopardo-edge-ui
     restart: unless-stopped
@@ -72,7 +72,7 @@ services:
     depends_on:
       - edge-api
     # #7996 : nginx:1.27-alpine embarque wget (busybox) — on sonde la page
-    # d'accueil servie sur :3000 (cf. front/web-offline/nginx.conf).
+    # d'accueil servie sur :3000 (cf. front/web-surfaces/web-offline/nginx.conf).
     healthcheck:
       test: ["CMD", "wget", "-qO", "/dev/null", "http://localhost:3000/"]
       interval: 30s

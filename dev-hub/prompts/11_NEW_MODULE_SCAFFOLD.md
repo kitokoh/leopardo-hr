@@ -22,11 +22,11 @@ Ton objectif est de créer un nouveau module métier complet nommé [NOM_MODULE]
 - Enregistre le module dans le ServiceProvider
 - Ajoute les endpoints dans api/openapi.yaml
 - Crée au moins un test fonctionnel dans api/tests/
-ÉTAPE 2 — WEB (front/web/)
-- Crée le layout dans front/web/src/app/(dashboard)/([nom_module])/layout.tsx
-- Crée la page principale dans front/web/src/app/(dashboard)/([nom_module])/page.tsx
-- Crée les types TypeScript dans front/web/src/modules/[nom_module]/types.ts
-- Crée les composants dans front/web/src/modules/[nom_module]/components/
+ÉTAPE 2 — WEB (front/web-surfaces/web-tenant-showcase/)
+- Crée le layout dans front/web-surfaces/web-tenant-showcase/src/app/(dashboard)/([nom_module])/layout.tsx
+- Crée la page principale dans front/web-surfaces/web-tenant-showcase/src/app/(dashboard)/([nom_module])/page.tsx
+- Crée les types TypeScript dans front/web-surfaces/web-tenant-showcase/src/modules/[nom_module]/types.ts
+- Crée les composants dans front/web-surfaces/web-tenant-showcase/src/modules/[nom_module]/components/
 ÉTAPE 3 — MOBILE (front/mobile_apps/)
 - Crée l'app Flutter front/mobile_apps/leopardo_[nom_module]/ avec `flutter create`
 - Configure pubspec.yaml avec la dépendance leopardo_core (SDK >=3.3.0 <4.0.0)

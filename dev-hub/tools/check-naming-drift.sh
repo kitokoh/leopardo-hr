@@ -34,13 +34,13 @@ BASELINE="${ROOT}/dev-hub/tools/naming-baseline.json"
 # Surfaces publiques à surveiller (chemins relatifs au dépôt).
 SCAN_PATHS=(
   "README.md"
-  "front/web/src/app/layout.tsx"
-  "front/web/src/app/manifest/route.ts"
-  "front/web/src/lib/i18n.ts"
-  "front/web/src/lib/i18n/locales"
-  "front/web/src/modules/vitrine"
-  "front/admin-dashboard/index.html"
-  "front/admin-dashboard/src/i18n/locales"
+  "front/web-surfaces/web-tenant-showcase/src/app/layout.tsx"
+  "front/web-surfaces/web-tenant-showcase/src/app/manifest/route.ts"
+  "front/web-surfaces/web-tenant-showcase/src/lib/i18n.ts"
+  "front/web-surfaces/web-tenant-showcase/src/lib/i18n/locales"
+  "front/web-surfaces/web-tenant-showcase/src/modules/vitrine"
+  "front/web-surfaces/web-admin-dashboard/index.html"
+  "front/web-surfaces/web-admin-dashboard/src/i18n/locales"
   "site/gh-pages/index.html"
   "api/lang"
 )
@@ -100,11 +100,11 @@ run_self_test() {
   trap 'rm -rf "${tmp}"' RETURN
 
   # Fixture 1 — une phrase de présentation interdite DOIT être détectée.
-  mkdir -p "${tmp}/dirty/front/web/src/app"
+  mkdir -p "${tmp}/dirty/front/web-surfaces/web-tenant-showcase/src/app"
   printf '%s\n' "Leopardo RH, le logiciel RH le plus complet." > "${tmp}/dirty/README.md"
-  printf '%s\n' "export const t = 'HR SaaS for field teams';" > "${tmp}/dirty/front/web/src/app/layout.tsx"
+  printf '%s\n' "export const t = 'HR SaaS for field teams';" > "${tmp}/dirty/front/web-surfaces/web-tenant-showcase/src/app/layout.tsx"
   local dirty
-  dirty="$(count_occurrences "${tmp}/dirty" README.md front/web/src/app/layout.tsx)"
+  dirty="$(count_occurrences "${tmp}/dirty" README.md front/web-surfaces/web-tenant-showcase/src/app/layout.tsx)"
   if [[ "$(printf '%s' "${dirty}" | awk -F'\t' '{s+=$2} END{print s+0}')" != "2" ]]; then
     echo "FAIL self-test : le détecteur a manqué une phrase interdite → ${dirty}" >&2
     rc=1
@@ -113,14 +113,14 @@ run_self_test() {
   # Fixture 2 — les usages LÉGITIMES ne doivent PAS déclencher :
   #   - « RH & paie » comme contenu, « suite métier » comme catégorie ;
   #   - un identifiant technique figé (dépôt/domaine) hors phrase de présentation.
-  mkdir -p "${tmp}/clean/front/web/src/app"
+  mkdir -p "${tmp}/clean/front/web-surfaces/web-tenant-showcase/src/app"
   {
     printf '%s\n' "Leopardo est la suite métier des entreprises de terrain — RH & paie, pointage, CRM."
     printf '%s\n' "cd kitokoh/leopardo-hr && git remote -v  # identifiant technique figé"
   } > "${tmp}/clean/README.md"
-  printf '%s\n' "export const NAME = 'Leopardo'; export const CATEGORY = 'business suite';" > "${tmp}/clean/front/web/src/app/layout.tsx"
+  printf '%s\n' "export const NAME = 'Leopardo'; export const CATEGORY = 'business suite';" > "${tmp}/clean/front/web-surfaces/web-tenant-showcase/src/app/layout.tsx"
   local clean total
-  clean="$(count_occurrences "${tmp}/clean" README.md front/web/src/app/layout.tsx)"
+  clean="$(count_occurrences "${tmp}/clean" README.md front/web-surfaces/web-tenant-showcase/src/app/layout.tsx)"
   total="$(printf '%s' "${clean}" | awk -F'\t' '{s+=$2} END{print s+0}')"
   if [[ "${total}" != "0" ]]; then
     echo "FAIL self-test : faux positif sur un usage légitime → ${clean}" >&2

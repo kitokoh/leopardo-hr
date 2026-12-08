@@ -2,7 +2,7 @@
 #
 # check-web-design-tokens.sh — Garde tokens design web/admin (issue #7062, protocole P05 §3)
 #
-# Vérifie que les surfaces front/web et front/admin-dashboard n'introduisent pas
+# Vérifie que les surfaces front/web-surfaces/web-tenant-showcase et front/web-surfaces/web-admin-dashboard n'introduisent pas
 # de couleur hors palette ni d'utilitaires legacy contournant le design system.
 #
 #   - HEX HORS PALETTE (BLOQUANT)  : tout `#rrggbb` hors de
@@ -20,7 +20,7 @@ cd "$REPO_ROOT"
 
 PALETTE_FILE="docs/REFERENTIEL_PRODUIT/COULEURS.md"
 ALLOWLIST_FILE="dev-hub/tools/web-design-hex-allowlist.txt"
-SCAN_DIRS="front/web/src front/admin-dashboard/src"
+SCAN_DIRS="front/web-surfaces/web-tenant-showcase/src front/web-surfaces/web-admin-dashboard/src"
 EXT_RE='\.(ts|tsx|js|jsx|vue|css|html)$'
 
 # Palette : hex documentés dans COULEURS.md

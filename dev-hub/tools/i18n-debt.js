@@ -67,13 +67,13 @@ const surfaces = [
   },
   {
     name: 'web_client',
-    dir: 'front/web/src',
+    dir: 'front/web-surfaces/web-tenant-showcase/src',
     extensions: ['.ts', '.tsx'],
     priority: ['login', 'pricing', 'demo', 'contact', 'account'],
   },
   {
     name: 'admin_dashboard',
-    dir: 'front/admin-dashboard/src',
+    dir: 'front/web-surfaces/web-admin-dashboard/src',
     extensions: ['.js', '.vue'],
     priority: ['login', 'dashboard', 'companies', 'users', 'settings'],
   },
@@ -88,7 +88,7 @@ const surfaces = [
     // etait absente du scanner — la page /kitchen est restee 100% FR code en
     // dur sans que la dette n'apparaisse nulle part.
     name: 'web_offline',
-    dir: 'front/web-offline/src',
+    dir: 'front/web-surfaces/web-offline/src',
     extensions: ['.ts', '.tsx'],
     priority: ['kitchen', 'page', 'edge'],
   },

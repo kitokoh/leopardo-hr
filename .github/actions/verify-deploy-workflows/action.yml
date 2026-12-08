@@ -17,7 +17,7 @@ inputs:
     required: false
     default: 'false'
   # Issue #7511 — un push sur `main` qui ne touche NI `api/**` NI
-  # `front/admin-dashboard/**` ne déclenche AUCUN des workflows requis
+  # `front/web-surfaces/web-admin-dashboard/**` ne déclenche AUCUN des workflows requis
   # (`tests.yml` et `web-ci.yml` sont filtrés par `.github/paths-filters.yml`) :
   # le gate ne trouvait alors aucun run pour le SHA et concluait « indécision »
   # (`no-runs`) → le job « Deploy gate verdict » échouait et `main` était rouge
@@ -189,7 +189,7 @@ runs:
                 consecutiveEmpty += 1;
                 if (consecutiveEmpty >= 5) {
                   // Issue #7511 — rien n'a changé côté `api/**` ni
-                  // `front/admin-dashboard/**` (filtres de chemins) : l'absence
+                  // `front/web-surfaces/web-admin-dashboard/**` (filtres de chemins) : l'absence
                   // de run requis n'est pas une indécision mais la décision
                   // « aucun déploiement attendu ». Sans ce cas, `main` devenait
                   // rouge après chaque merge hors API (constat : merge #7498).

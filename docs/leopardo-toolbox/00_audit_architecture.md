@@ -17,7 +17,7 @@
 | `.github/workflows/` | 72 pipelines CI/CD (README de cartographie), dont `web-marketing-ci.yml` (vitrine), `tests.yml`, `deploy-main.yml`, `vitrine-lock-guard.yml`. |
 | Déploiement | Render (`render*.yaml`), Vercel pour les fronts Next.js, GitHub Pages (`site/gh-pages/` + `pages-deploy.yml`). |
 
-## 2. Vitrine publique (front/web) — détail
+## 2. Vitrine publique (front/web-surfaces/web-tenant-showcase) — détail
 
 ### 2.1 Stack (package.json vérifié)
 Next.js **16.4.3**, React 19.3.1, TypeScript 5.9.3, Tailwind 4 (postcss), framer-motion 14, gsap, lucide-react, zod 4, react-hook-form. Scripts : `lint` (ESLint `--max-warnings 0`), `typecheck` (tsc --noEmit), `test` (Jest 30, jsdom, Testing Library), `test:e2e` (Playwright), gardes `check:mojibake`, `check:assets`, `check:orphans`, `check:french-copy`, `build`.
@@ -45,7 +45,7 @@ Next.js **16.4.3**, React 19.3.1, TypeScript 5.9.3, Tailwind 4 (postcss), framer
 - Pages publiques existantes servant de référence : `/decouvrir` (SSR indexable, métadonnées SEO par `generateMetadata`), `/restaurants`.
 
 ### 2.6 Tests vitrine
-Jest (jsdom) sous `src/**/__tests__/` + intégration `modules/vitrine/__tests__/integration/*` (conversion, landing, navigation-routing), Playwright e2e dans `front/web/e2e/`. CI `web-marketing-ci.yml` : lint, mojibake, assets, orphelins, accents FR, build (avec `NEXT_PUBLIC_API_URL` + `NEXT_PUBLIC_SITE_URL`), funnel e2e.
+Jest (jsdom) sous `src/**/__tests__/` + intégration `modules/vitrine/__tests__/integration/*` (conversion, landing, navigation-routing), Playwright e2e dans `front/web-surfaces/web-tenant-showcase/e2e/`. CI `web-marketing-ci.yml` : lint, mojibake, assets, orphelins, accents FR, build (avec `NEXT_PUBLIC_API_URL` + `NEXT_PUBLIC_SITE_URL`), funnel e2e.
 
 ## 3. Authentification, permissions, tenants
 
@@ -59,7 +59,7 @@ Jest (jsdom) sous `src/**/__tests__/` + intégration `modules/vitrine/__tests__/
 
 ## 4. Gouvernance qui s'applique à cette mission (vérifié)
 
-1. **Verrou vitrine** (`vitrine-lock-guard.yml` + `check-vitrine-agent-lock.sh`) : toute PR touchant `front/web/src/modules/vitrine/**` ou `front/web/src/app/(landing)/**` doit venir d'une branche `(feat|fix|chore|mkt|agent)/vitrine-*`, de l'auteur `kitokoh`, ou porter le label `vitrine-authorized`. → **contrainte directe** pour l'intégration navbar/footer.
+1. **Verrou vitrine** (`vitrine-lock-guard.yml` + `check-vitrine-agent-lock.sh`) : toute PR touchant `front/web-surfaces/web-tenant-showcase/src/modules/vitrine/**` ou `front/web-surfaces/web-tenant-showcase/src/app/(landing)/**` doit venir d'une branche `(feat|fix|chore|mkt|agent)/vitrine-*`, de l'auteur `kitokoh`, ou porter le label `vitrine-authorized`. → **contrainte directe** pour l'intégration navbar/footer.
 2. **Freeze Scope 60j** (#5147) : **expiré** (gate J60 `held` au 2026-10-26, pas de reconduction) — n'est plus une règle de revue ; conservé comme contexte.
 3. **Constitution** (`.specify/constitution.md`) : spec d'abord ; pas de nouvelle table tenant sans `company_id` ; multi-tenant inviolable ; DDD obligatoire pour tout code API ; PHPStan level max bloquant.
 4. **Spec-First** : toute feature significative = spec + issue GitHub avant implémentation.
@@ -76,7 +76,7 @@ Jest (jsdom) sous `src/**/__tests__/` + intégration `modules/vitrine/__tests__/
 | i18n web | `src/lib/i18n/locale-catalog.ts`, `shared/i18n/locales/*.json`, `sync-web.js` | Chaîne de traduction à étendre |
 | Catalogue frontend | `src/modules/vitrine/data/*.ts`, `src/lib/client-features.ts` | Pattern « catalogue déclaratif » (métadonnées séparées) déjà utilisé |
 | Sitemap | `src/app/sitemap.ts` | À étendre pour indexer `/outils` |
-| Garde orphelins | `front/web/scripts/check-orphan-pages.mjs` | Toute nouvelle page (landing) doit être liée (navbar/footer) |
+| Garde orphelins | `front/web-surfaces/web-tenant-showcase/scripts/check-orphan-pages.mjs` | Toute nouvelle page (landing) doit être liée (navbar/footer) |
 | RBAC/perms | `api/app/Modules/*/Domain/Policies/`, `Shared/Attributes/RequiresPermission` | Non touché au périmètre 1 (aucun endpoint) |
 
 ## 6. Risques & points d'attention relevés

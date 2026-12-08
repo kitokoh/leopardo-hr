@@ -25,7 +25,7 @@ porte d'entrée. C'est ce que cette mission livre.
 | Équipe & outils | `/farm/team` | Outils réellement activés, matrice rôle → outils, état de l'app mobile. |
 
 Le module apparaît dans la navigation **uniquement** si `farm_os` est actif
-(`front/web/src/lib/client-features.ts`), et disparaît sinon.
+(`front/web-surfaces/web-tenant-showcase/src/lib/client-features.ts`), et disparaît sinon.
 
 ### 2. Collaborateurs — mobile (Expo)
 

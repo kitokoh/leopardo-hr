@@ -132,4 +132,4 @@ quand) → `SUIVI.md` (où on en est).
 
 **Règle de non-duplication :** ces cinq documents **décident**. Ils ne
 recopient ni le pitch (`MESSAGE.md`), ni les UTM (`CONVENTION_UTM.md`), ni
-l'état (`SUIVI.md`), ni le code des identités (`front/web/.../identity/`).
+l'état (`SUIVI.md`), ni le code des identités (`front/web-surfaces/web-tenant-showcase/.../identity/`).

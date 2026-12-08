@@ -56,7 +56,7 @@ Inventaire canonique : `docs/CI_CD_SECRETS.md` (garde de parité #7271).
 > Les `orgId`/`projectId` ne sont pas des secrets au sens strict côté Vercel,
 > mais le repo a décidé de ne pas les committer (hygiène PR #7835 — retrait de
 > `front/travel-web/.vercel/project.json`, `.vercel/` ignoré) : ils vivent donc
-> en secrets, comme `VERCEL_PROD_ORG_ID`/`VERCEL_PROD_PROJECT_ID` (front/web).
+> en secrets, comme `VERCEL_PROD_ORG_ID`/`VERCEL_PROD_PROJECT_ID` (front/web-surfaces/web-tenant-showcase).
 
 Pour récupérer les IDs sans rien committer :
 

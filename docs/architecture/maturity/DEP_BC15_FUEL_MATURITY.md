@@ -23,7 +23,7 @@
 | D9 i18n | ✅ | Templates notifications `fuel_*` fr/en/tr/ar |
 | D10 Sécurité | ✅ | Audit `docs/security/AUDIT_SECURITE_FUELSTATION_2026-08-30.md` (16 contrôles) |
 | D11 Observabilité | ✅ | Channel log `fuel-station` + événements outbox tracés |
-| D12 Golden journey | ✅ | GJ-06 couvert par `front/web/e2e/fuel-golden-journey.spec.ts` (#10255) : cockpit → station → pompe → relevé → vente → écart expliqué, 4 specs vertes sur Chromium |
+| D12 Golden journey | ✅ | GJ-06 couvert par `front/web-surfaces/web-tenant-showcase/e2e/fuel-golden-journey.spec.ts` (#10255) : cockpit → station → pompe → relevé → vente → écart expliqué, 4 specs vertes sur Chromium |
 
 ### Issues livrées (batch A)
 

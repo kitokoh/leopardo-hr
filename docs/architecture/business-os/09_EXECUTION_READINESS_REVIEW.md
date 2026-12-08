@@ -86,9 +86,9 @@ Colonne « CA précis ? » : critères d'acceptation — ✅ = rédigés dans `0
 | **BOS-031** ResilientLLMClient (incl. spec) | Aucun retry/fallback/circuit breaker ; tarifs coûts en dur ; pas de `response_format` | Décorateur `LLMClient` : retry 2× backoff, chaîne fallback config, circuit breaker/provider, tarifs en config, respect `AiCloudPolicy` par candidat, `response_format` optionnel ; **spec d'abord (livrable 1)** | BOS-001 | Fallback vers cloud interdit | M | Backend/AI senior | ❌ (fichiers AI) | 🔧 §2.3 | Failover démontré staging (A down → B répond) ; CB ouvre/ferme ; `ai_cloud_allowed=false` → jamais de fallback cloud ; budgets intacts | Config `AI_LLM_DRIVER` direct (décorateur désactivable par flag) |
 | **BOS-032** Idempotence write-tools | Pas de clé métier ; PendingActionStore sur Cache | Clés idempotence + table `ai_write_idempotency` ; décision PendingActionStore→DB | BOS-001 | Faible | S | Backend/AI | ⚠️ | ✅ | Double confirmation = 1 effet (test par write critique) | Migration additive |
 | **BOS-034** Anti-injection + outputSchema | Chat principal sans anti-injection ; `outputSchema` jamais validé | Délimiteurs contenus métier + validation JSON-schema args/sorties, fail-closed + audit | BOS-001 | Faux positifs bloquants | M | Security/AI | ⚠️ | ✅ | Injection via motif d'absence hostile → aucun write non demandé | Revert (validation en mode warn 1 semaine puis strict) |
-| **BOS-035** Assistant web portail (P2) | Aucun front web ; confirm/reject sans client → écritures IA dormantes | Panneau assistant `front/web` + cartes de confirmation | aucune (API existante) | Faible | M | Frontend | ✅ | ✅ | E2E Playwright : question→tool→réponse ; write→confirmation→exécution | Feature flag UI |
+| **BOS-035** Assistant web portail (P2) | Aucun front web ; confirm/reject sans client → écritures IA dormantes | Panneau assistant `front/web-surfaces/web-tenant-showcase` + cartes de confirmation | aucune (API existante) | Faible | M | Frontend | ✅ | ✅ | E2E Playwright : question→tool→réponse ; write→confirmation→exécution | Feature flag UI |
 | **BOS-036** ADR multi-org (P2) | Cas B/D/G-multi/H non couverts (email unique global, pas de switch) | ADR go/no-go/go-limité + POC ; scénarios explicites : propriétaire multi-entreprises, employé multi-employeurs, **cabinet comptable**, holding | aucune | Décision prématurée | M | Architecte+Backend senior | ✅ | 🔧 §2.3 | ADR avec matrice d'impact (kiosk, invitations, OTP, mobile) + estimation migration ; **0 code prod** | N/A |
-| **BOS-051** ADR surfaces publiques (P2) | Chevauchement front/web (shop/restaurants/vitrine) vs front/marketplace | Arbitrage produit documenté, lié ADR-0004 | aucune | Faible | XS | PM | ✅ | ✅ | ADR validé owner | N/A |
+| **BOS-051** ADR surfaces publiques (P2) | Chevauchement front/web-surfaces/web-tenant-showcase (shop/restaurants/vitrine) vs front/marketplace | Arbitrage produit documenté, lié ADR-0004 | aucune | Faible | XS | PM | ✅ | ✅ | ADR validé owner | N/A |
 
 **Exit Gate BLOCK 3** :
 - [ ] `solutions:["retail"]` et `["edumanager"]` provisionnent un workspace **amorcé** en staging (E2E verts)
@@ -176,7 +176,7 @@ Colonne « CA précis ? » : critères d'acceptation — ✅ = rédigés dans `0
 | 3 | Demo kit sans trajet vendable | BOS-009 |
 | 4 | Survey travel 404 (pas de mesure conversion) | BOS-009 |
 | 5 | Pas d'E2E trial-signup travel (+assert seed) | BOS-009 |
-| 6 | App guichet Flutter quasi vide (21 fichiers) | **Hors pilote** — guichet validé via `front/web` ; l'app Flutter est un chantier produit séparé, non bloquant pour déclarer le pilote réussi |
+| 6 | App guichet Flutter quasi vide (21 fichiers) | **Hors pilote** — guichet validé via `front/web-surfaces/web-tenant-showcase` ; l'app Flutter est un chantier produit séparé, non bloquant pour déclarer le pilote réussi |
 
 ### Critères de succès du pilote
 

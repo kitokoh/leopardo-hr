@@ -15,14 +15,14 @@
 
 ## Audit 360° — surface par surface
 
-### Landing Page (Vitrine `front/web`)
+### Landing Page (Vitrine `front/web-surfaces/web-tenant-showcase`)
 - `next build` : **exit 0** (73 pages SSG) — l'échec initial ENOENT font
   `NotoSansArabic-Regular.ttf` était transitoire (fichier LFS matérialisé
   ensuite), build re-passé vert.
 - Anti-régression : 0 `href="#"`, 0 `leopardo.local`, 0 résidu « 30 jours »
   (fix #3687 vérifié), 0 mojibake (i18n-debt 0 nouveau).
 
-### Web App / Admin (`front/admin-dashboard`)
+### Web App / Admin (`front/web-surfaces/web-admin-dashboard`)
 - 🔴 **P1 régression merge** : route `/users/:id` → `UserDetailView.vue`
   réintroduite alors que la vue avait été supprimée (17541e5c, #3280) →
   `vite build` cassé sur main. Corrigé (PR #3711 mergé).
@@ -32,7 +32,7 @@
 - `npm run lint` admin : 0 erreur après fixes (9 warnings pré-existants
   hors périmètre).
 - **Le check requis CI « Frontend — ESLint + TypeScript » ne couvre que
-  `front/web`** — la casse du build admin n'est pas détectée par les checks
+  `front/web-surfaces/web-tenant-showcase`** — la casse du build admin n'est pas détectée par les checks
   requis (constat #3708 connexe).
 
 ### API (`api/` Laravel)

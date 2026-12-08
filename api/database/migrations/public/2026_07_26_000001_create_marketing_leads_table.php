@@ -11,11 +11,11 @@ use Illuminate\Support\Facades\Schema;
  * PA2-MKT-007 — Marketing acquisition funnel leads.
  *
  * Persists every lead captured by the public vitrine forms (signup, demo
- * request, contact, newsletter — see `front/web/src/app/api/forms/*`) so the
+ * request, contact, newsletter — see `front/web-surfaces/web-tenant-showcase/src/app/api/forms/*`) so the
  * platform CRM pipeline (PA2-ADM-004, `PlatformCrmPipelineController`) has a
  * durable, queryable source of truth beyond best-effort external CRM/email
  * webhook forwarding (`captureMarketingLead()` in
- * `front/web/src/app/api/forms/_lib/lead-capture.ts`).
+ * `front/web-surfaces/web-tenant-showcase/src/app/api/forms/_lib/lead-capture.ts`).
  *
  * Intentionally global (lives in the `public` schema, not per-tenant): a
  * lead does not belong to any company yet — it is pre-tenant acquisition

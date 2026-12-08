@@ -28,9 +28,9 @@ if [[ -z "${ROOT}" ]]; then
 fi
 cd "${ROOT}"
 
-IDENTITY_FILE="front/web/src/modules/public-surfaces/kernel/domain/surface-identity.ts"
+IDENTITY_FILE="front/web-surfaces/web-tenant-showcase/src/modules/public-surfaces/kernel/domain/surface-identity.ts"
 DETECTOR="dev-hub/tools/detect-changed-surfaces.sh"
-MODULE_DIR="front/web/src/modules/public-surfaces"
+MODULE_DIR="front/web-surfaces/web-tenant-showcase/src/modules/public-surfaces"
 
 errors=0
 fail() { echo "::error::$*"; errors=$((errors + 1)); }
@@ -136,8 +136,8 @@ while IFS= read -r vertical; do
   fi
 
   # La route doit exister : un basePath sans page ne déploie rien d'utile.
-  if [[ ! -d "front/web/src/app${declared_path}" ]]; then
-    fail "verticale '${vertical}' : aucune route 'front/web/src/app${declared_path}' — la vitrine n'est pas servie"
+  if [[ ! -d "front/web-surfaces/web-tenant-showcase/src/app${declared_path}" ]]; then
+    fail "verticale '${vertical}' : aucune route 'front/web-surfaces/web-tenant-showcase/src/app${declared_path}' — la vitrine n'est pas servie"
   fi
 done <<< "${CODE_VERTICALS}"
 

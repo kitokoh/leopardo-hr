@@ -4,7 +4,7 @@
 
 ## Le risque que cette garde rend visible
 
-`front/web` heberge deux mondes qui n'ont ni la meme audience, ni le meme
+`front/web-surfaces/web-tenant-showcase` heberge deux mondes qui n'ont ni la meme audience, ni le meme
 domaine, ni la meme frontiere de confiance :
 
   - les **surfaces publiques** (`src/app/<vertical>/`, `src/app/decouvrir/`) :
@@ -12,7 +12,7 @@ domaine, ni la meme frontiere de confiance :
   - l'**espace authentifie** (`src/app/(dashboard)/`) : session Sanctum,
     donnees de tenant, jamais indexable.
 
-ADR-0039 §3 etape 1 prevoit d'extraire `(dashboard)/*` dans `front/dashboard`
+ADR-0039 §3 etape 1 prevoit d'extraire `(dashboard)/*` dans `front/web-surfaces/web-tenant-dashboard`
 sur `app.leopardo-rh.com`. Tant que ce n'est pas fait, les deux mondes
 partagent le meme build, le meme `package.json` et la meme origine navigateur.
 Cette garde ne realise pas l'extraction (c'est un chantier de plusieurs
@@ -32,7 +32,7 @@ decroitre).
   3. **Le compte de routes de `(dashboard)` ne depasse pas le plafond gele.**
      Le plafond est le compte mesure a la creation de la garde ; il ne peut que
      decroitre. Une nouvelle route metier dans `(dashboard)` fait echouer la CI
-     et force la decision : la mettre dans le futur `front/dashboard`, pas dans
+     et force la decision : la mettre dans le futur `front/web-surfaces/web-tenant-dashboard`, pas dans
      le front public.
 
 ## Auto-test
@@ -51,19 +51,19 @@ import re
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-WEB_SRC = ROOT / "front/web/src"
+WEB_SRC = ROOT / "front/web-surfaces/web-tenant-showcase/src"
 APP_DIR = WEB_SRC / "app"
 DASHBOARD_DIR = APP_DIR / "(dashboard)"
 PUBLIC_SURFACES_MODULE = WEB_SRC / "modules/public-surfaces"
 
 # Plafond gele : nombre de `page.tsx` sous `(dashboard)` au moment de la garde.
 # Il ne peut que DECROITRE. Le baisser quand une route migre vers
-# `front/dashboard` ; ne jamais le relever pour faire passer une PR.
+# `front/web-surfaces/web-tenant-dashboard` ; ne jamais le relever pour faire passer une PR.
 #
 # 131 -> 135 (2026-12-07, #10256 FARM-UI-01) : quatre routes metier Farm OS
 # (`/farm`, `/farm/livestock`, `/farm/operations`, `/farm/team`) ont ete
 # ajoutees. Elles sont a leur place — dans l'espace authentifie `(dashboard)`,
-# pas dans le front public — et `front/dashboard` n'existe pas encore (ADR-0039
+# pas dans le front public — et `front/web-surfaces/web-tenant-dashboard` n'existe pas encore (ADR-0039
 # etape 1 non realisee). Le plafond est donc releve de 4, exactement le nombre
 # de routes ajoutees, avec justification ; il redescendra a l'extraction.
 DASHBOARD_PAGE_CEILING = 135
@@ -170,7 +170,7 @@ IMPORT_RX = re.compile(r"^\s*(?:import|export)\b.*?from\s+['\"]([^'\"]+)['\"]", 
 # 2026-12-05 (commit 3aaae305d, surfaces web Farm OS) AVANT que le plafond ne
 # soit fige sur la mesure du meme jour — le plafond etait donc deja perime a
 # sa creation. Les nommer ici rend la dette visible et auditable, au lieu de
-# la diluer dans un compteur. Les deplacer vers `front/dashboard` (ADR-0039)
+# la diluer dans un compteur. Les deplacer vers `front/web-surfaces/web-tenant-dashboard` (ADR-0039)
 # les retirera de cette liste ; aucune autre page ne peut y entrer sans la
 # meme justification explicite.
 ACCEPTED_DASHBOARD_PAGES = frozenset({
@@ -227,7 +227,7 @@ def analyse(leaks: list[str], pages: int, ceiling: int) -> list[str]:
     if pages > ceiling:
         errors.append(
             f"(dashboard) contient {pages} pages, plafond gele {ceiling} — "
-            "une route metier ajoutee au front public doit aller dans front/dashboard (ADR-0039)"
+            "une route metier ajoutee au front public doit aller dans front/web-surfaces/web-tenant-dashboard (ADR-0039)"
         )
     return errors
 

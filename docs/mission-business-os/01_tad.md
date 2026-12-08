@@ -194,11 +194,11 @@ doublon reste une source de confusion côté catalogue/onboarding (§ gap C-02).
 
 | Application | Surface | Canal réel de distribution (vérifié) |
 |---|---|---|
-| Portail web (dashboard) | `front/web` | servi par le déploiement web |
-| Mon Logiciel / fiches apps | `front/web/(dashboard)/mon-logiciel` | — |
-| Admin plateforme | `front/admin-dashboard` | déploiement admin |
+| Portail web (dashboard) | `front/web-surfaces/web-tenant-showcase` | servi par le déploiement web |
+| Mon Logiciel / fiches apps | `front/web-surfaces/web-tenant-showcase/(dashboard)/mon-logiciel` | — |
+| Admin plateforme | `front/web-surfaces/web-admin-dashboard` | déploiement admin |
 | Marketplace voyage | `front/marketplace` | déploiement |
-| PWA hors-ligne | `front/web-offline` | PWA installable |
+| PWA hors-ligne | `front/web-surfaces/web-offline` | PWA installable |
 | Kiosque pointage | `front/zkteco-kiosk` | accès pilote accompagné (`/download`) |
 | Android manager / employee / hr / platform_admin | Flutter | **Firebase App Distribution** (secrets `FIREBASE_*_APP_ID`) |
 | Android accounting / marketing / cameras / travel_agent | Flutter | **aucun** canal public (`soon`) |
@@ -218,7 +218,7 @@ Firebase » en échec, cf. § `14_audit_baseline.md`) : le canal « build testeu
 ```
 Poste terrain (PWA / kiosque / POS)
   ├─ cache applicatif (Service Worker, `sw-strategies.js` : /api/* → network-first,
-  │   assets → cache-first, testé par `front/web-offline/tests/sw-strategies.test.mjs`)
+  │   assets → cache-first, testé par `front/web-surfaces/web-offline/tests/sw-strategies.test.mjs`)
   ├─ file locale + clé d'idempotence stable (`useOfflineSync`, `dispatch()`)
   └─ Edge node (LAN) ── /api/v1/edge/health ──► sync
                                                │
@@ -245,7 +245,7 @@ aujourd'hui. Le hors-ligne ne doit donc pas être annoncé comme « validé terr
 outbox (`PlatformOutboxPublisher` + registry de consumers), observabilité notifications et
 queues, supports/tickets, annonces, répertoire utilisateurs plateforme, suppression de
 tenant inventorée (`TenantDeletionInventory`), feature kill-switch, réglages IA, leads
-marketing, funnel d'acquisition. Console Vue : `front/admin-dashboard/src/views/{companies,
+marketing, funnel d'acquisition. Console Vue : `front/web-surfaces/web-admin-dashboard/src/views/{companies,
 solutions,subscriptions,edge,support,users,system,…}`.
 
 **Permissions :** toutes les routes sensibles portent `platform.permission:<domaine>.<action>` ;

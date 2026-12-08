@@ -109,7 +109,7 @@ le sous-domaine (suivi #6918/#6920).
 ## Vitrines publiques verticales (#9577, ajoutées le 2026-11-17)
 
 Chaque vitrine publique de verticale déclare son **domaine canonique** dans son
-`identity/` (`front/web/src/modules/public-surfaces/<vertical>/identity/`). Ces
+`identity/` (`front/web-surfaces/web-tenant-showcase/src/modules/public-surfaces/<vertical>/identity/`). Ces
 domaines sont **réservés** (`target`) : le DNS sera raccordé au moment de la mise
 en ligne de chaque vitrine, selon la règle 4 ci-dessus.
 

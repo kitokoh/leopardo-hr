@@ -29,9 +29,9 @@ b) Web vitrine — patterns interdits :
    - Liens `href="#"` ou `href="#android` → liens morts
    - `/auth/signup` → doit être /signup ou /demo
    - Mojibake : `???`, `Ø`, `Ù` dans les textes localisés
-   - `grep -rn 'href="#' front/web/src/ --include="*.tsx" --include="*.ts"`
-   - `grep -rn '/auth/signup' front/web/src/`
-   - `grep -rn '???\|[ØÙ]' front/web/src/`
+   - `grep -rn 'href="#' front/web-surfaces/web-tenant-showcase/src/ --include="*.tsx" --include="*.ts"`
+   - `grep -rn '/auth/signup' front/web-surfaces/web-tenant-showcase/src/`
+   - `grep -rn '???\|[ØÙ]' front/web-surfaces/web-tenant-showcase/src/`
 c) Admin dashboard — patterns interdits :
    - `rounded-lg bg-white shadow` → doit utiliser les tokens glass-*
    - Composants sans props typées

@@ -256,7 +256,7 @@ final class SeedDefaultSteps
         // AUDIT PHASE 1 (2026-10-21) — `hasFeature('fuel')` RETIRÉ. La condition
         // citait « le flag opérationnel `fuel` (featureKeys du catalogue front) »,
         // mais `'fuel'` n'existe QUE dans le catalogue frontend
-        // (`front/web/src/lib/client-features.ts`, namespaces `capabilityKeys` /
+        // (`front/web-surfaces/web-tenant-showcase/src/lib/client-features.ts`, namespaces `capabilityKeys` /
         // `featureKeys` / `vertical`) — **jamais** comme clé du `ModuleRegistry`
         // backend, qui ne connait que `fuel_station`. La branche était donc
         // TOUJOURS fausse côté backend : du code mort qui faisait échouer

@@ -20,7 +20,7 @@ AR : « ليوباردو حزمة الأعمال للشركات الميداني
 - **Toujours « Leopardo »** comme nom de produit ; la **catégorie** est « suite métier » (FR) / « business suite » (EN) / « işletme yönetimi paketi » (TR) / « حزمة الأعمال » (AR).
 - **Jamais** « logiciel RH », « SaaS RH », « HR SaaS », « HR software » comme *catégorie* — « RH & paie » reste nommable comme **contenu** de la suite.
 - Le nom complet historique **« Leopardo RH »** n'est plus une dénomination : il ne subsiste que comme **identifiant technique figé** (dépôt, domaine, bundle ids, paquets Dart, commandes `leopardo:*`, clés de stockage). Liste exhaustive : `POSITIONNEMENT_SUITE_METIER.md` §4 — et un renommage de ces identifiants est **explicitement écarté**.
-- « Vitrine » = site marketing (`front/web`, Vercel). « Portail client » = dashboard des tenants. « Plateforme » = super-admin.
+- « Vitrine » = site marketing (`front/web-surfaces/web-tenant-showcase`, Vercel). « Portail client » = dashboard des tenants. « Plateforme » = super-admin.
 - Voir `docs/REFERENTIEL_PRODUIT/TERMES.md` pour le lexique complet.
 
 ## Révision

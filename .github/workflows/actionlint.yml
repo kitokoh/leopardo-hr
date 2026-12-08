@@ -69,7 +69,7 @@ jobs:
 
       - name: Deploy gate verdict guard (issue #7511)
         # Échoue si le gate de déploiement redevient incapable de distinguer
-        # « rien à déployer » (SHA hors api/** et front/admin-dashboard/**,
+        # « rien à déployer » (SHA hors api/** et front/web-surfaces/web-admin-dashboard/**,
         # aucun run requis) d'une vraie indécision — et si les filtres
         # api/web de deploy-main.yml divergent de .github/paths-filters.yml.
         # Constat #7511 : main était rouge après chaque merge hors API.

@@ -75,7 +75,7 @@ curl -sS -H "Authorization: Bearer $GH_TOKEN" \
 
 # 3. Se resynchroniser si main a encore avancé
 git merge origin/main --no-edit
-cd front/web && npx tsc --noEmit && npm run lint \
+cd front/web-surfaces/web-tenant-showcase && npx tsc --noEmit && npm run lint \
   && npx jest src/modules/vitrine --maxWorkers=2
 
 # 4. Pousser

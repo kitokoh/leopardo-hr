@@ -130,15 +130,15 @@ Constats :
 
 | Front | Stack | Rôle | Maturité |
 |---|---|---|---|
-| `front/web` | Next.js 16 | Landing + **portail tenant** (36 pages) + vitrines/shop/restaurants publics | Le plus gros (631 fichiers) |
+| `front/web-surfaces/web-tenant-showcase` | Next.js 16 | Landing + **portail tenant** (36 pages) + vitrines/shop/restaurants publics | Le plus gros (631 fichiers) |
 | `front/marketplace` | Next.js 16 | **Marketplace publique retail** (catalogue, boutiques, checkout invité, suivi, avis) | Fonctionnelle (#7809) |
 | `front/travel-web` | Next.js 16 | **Billetterie publique inter-agences** (résa invitée, e-billet PDF signé, compte client) | Fonctionnelle (#7736) |
-| `front/admin-dashboard` | Vue 3 + **JS pur** | Cockpit super-admin plateforme (~33 kLOC) | Mature, dette typage (ADR-0023) |
+| `front/web-surfaces/web-admin-dashboard` | Vue 3 + **JS pur** | Cockpit super-admin plateforme (~33 kLOC) | Mature, dette typage (ADR-0023) |
 | `front/mobile_apps` | Flutter (melos) | **8 apps métier** + package `leopardo_core` | Mature |
-| `front/web-offline` | Next.js PWA | UI du nœud Edge on-prem | Petit, contractualisé |
+| `front/web-surfaces/web-offline` | Next.js PWA | UI du nœud Edge on-prem | Petit, contractualisé |
 | `front/zkteco-kiosk` | HTML/JS + bridge Python | Pointage biométrique offline-first | Minimal, testé |
 
-**Le commerce public existe déjà, en trois exemplaires** (marketplace retail, travel-web, vitrines dans web) — y compris l'agrégation inter-tenants par verticale (boutiques de plusieurs companies retail ; trajets de plusieurs agences). Frontières produit entre `front/web` (shop/restaurants/vitrine) et `front/marketplace` à arbitrer.
+**Le commerce public existe déjà, en trois exemplaires** (marketplace retail, travel-web, vitrines dans web) — y compris l'agrégation inter-tenants par verticale (boutiques de plusieurs companies retail ; trajets de plusieurs agences). Frontières produit entre `front/web-surfaces/web-tenant-showcase` (shop/restaurants/vitrine) et `front/marketplace` à arbitrer.
 
 **Edge** = nœud on-premise (sync offline, kiosk, vidéo caméras RTSP) — **aucune IA au edge**, aucun Cloudflare Workers. L'idée « Cloudflare Workers AI » de la mission n'a pas de base existante.
 

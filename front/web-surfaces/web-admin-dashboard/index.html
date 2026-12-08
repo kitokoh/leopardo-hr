@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="fr" class="h-full bg-gray-50">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Leopardo - Administration</title>
+    <meta name="description" content="Dashboard d'administration Leopardo - Gestion interne de la plateforme" />
+    <!-- #10086 — Inter est AUTO-HÉBERGÉE (public/fonts/inter-latin-var.woff2).
+         L'ancien <link> chargeait Inter depuis Google Fonts en runtime : appel
+         externe, transfert d'IP vers Google (RGPD), et politique opposée à
+         celle de front/web-surfaces/web-tenant-showcase (next/font self-host, zéro appel externe, CSP).
+         Le @font-face vit dans src/style.css, avec la même famille que le web. -->
+    <link rel="preload" href="/fonts/inter-latin-var.woff2" as="font" type="font/woff2" crossorigin>
+  </head>
+  <body class="h-full">
+    <div id="app" class="h-full"></div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

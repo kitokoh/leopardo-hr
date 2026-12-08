@@ -234,14 +234,14 @@ services:
 
   dashboard:
     build:
-      context: ./front/admin-dashboard
+      context: ./front/web-surfaces/web-admin-dashboard
       dockerfile: Dockerfile.dev
     container_name: leopardo-dashboard
     # #7996 : publication sur 127.0.0.1 uniquement (cf. postgres/redis #7847).
     ports:
       - "127.0.0.1:3000:3000"
     volumes:
-      - ./front/admin-dashboard:/app
+      - ./front/web-surfaces/web-admin-dashboard:/app
       - /app/node_modules
     profiles:
       - full
@@ -256,14 +256,14 @@ services:
 
   web:
     build:
-      context: ./front/web
+      context: ./front/web-surfaces/web-tenant-showcase
       dockerfile: Dockerfile.dev
     container_name: leopardo-web
     # #7996 : publication sur 127.0.0.1 uniquement (cf. postgres/redis #7847).
     ports:
       - "127.0.0.1:3001:3001"
     volumes:
-      - ./front/web:/app
+      - ./front/web-surfaces/web-tenant-showcase:/app
       - /app/node_modules
     profiles:
       - full

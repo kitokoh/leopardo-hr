@@ -5,7 +5,7 @@ Ce document décrit comment Leopardo acquiert, convertit et fidélise ses client
 ## 1. Moteur d'Acquisition (Comment on trouve des clients)
 
 ### A. Inbound (SEO & Contenu)
-**Outil :** Vitrine Web (Next.js - `front/web`)
+**Outil :** Vitrine Web (Next.js - `front/web-surfaces/web-tenant-showcase`)
 **Objectif :** Attirer les clients qui cherchent une solution RH sur Google.
 **Implémentation Technique :**
 - Les pages doivent être statiques (SSG) ou Server-Side Rendered (SSR) pour un SEO parfait.

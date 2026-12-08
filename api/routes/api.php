@@ -160,7 +160,7 @@ Route::prefix('v1')->group(function (): void {
         // Le state anti-CSRF (#2619) et l'intention de parcours
         // (`google_oauth_intent` / `google_oauth_plan`) vivent dans la session,
         // et le callback de la vitrine relaie le cookie
-        // (front/web/src/app/api/v1/auth/google/callback/route.ts). Or le groupe
+        // (front/web-surfaces/web-tenant-showcase/src/app/api/v1/auth/google/callback/route.ts). Or le groupe
         // `api` ne comporte AUCUN middleware de session : mesuré en dev ET en
         // prod, `GET /auth/google` échouait en
         // `auth.google.redirect_failed { "Session store not set on request." }`
@@ -227,7 +227,7 @@ Route::prefix('v1')->group(function (): void {
     Route::middleware(['throttle:trial-status'])->get('/trial/status', [SelfServiceTrialController::class, 'status']);
 
     // PA2-MKT-007 - Public vitrine lead capture (signup/demo/contact/
-    // newsletter), called server-to-server from front/web's Next.js API
+    // newsletter), called server-to-server from front/web-surfaces/web-tenant-showcase's Next.js API
     // routes right after captureMarketingLead() logs + forwards the lead.
     // Protected by a shared secret (see services.marketing_lead_webhook),
     // not Sanctum, since the caller has no tenant yet.
@@ -961,7 +961,7 @@ Route::prefix('v1')->group(function (): void {
             Route::post('/stack-switch', [\App\Modules\Platform\Interfaces\Api\V1\Controllers\PlatformInfraController::class, 'switch']);
         });
     });
-    // Admin cockpit (super-admin) — contrat SPA front/admin-dashboard.
+    // Admin cockpit (super-admin) — contrat SPA front/web-surfaces/web-admin-dashboard.
     // Endpoints appelés par le SPA sans exister côté API (issue #1764) :
     // création côté API des routes manquantes (décision produit).
     Route::middleware(['auth:super_admin_api', 'platform.mfa', 'throttle:platform-sensitive'])->prefix('admin')->group(function (): void {

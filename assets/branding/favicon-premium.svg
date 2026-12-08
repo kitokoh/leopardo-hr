@@ -2,7 +2,7 @@
   <!--
     Favicon premium Leopardo (#8446) — même monogramme LT que l'existant,
     géométrie resserrée, fond en dégradé, lisible de 16 à 64 px.
-    Remplacement proposé de front/web/public/favicon.svg (voir BRANDING_NOTES.md).
+    Remplacement proposé de front/web-surfaces/web-tenant-showcase/public/favicon.svg (voir BRANDING_NOTES.md).
   -->
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">

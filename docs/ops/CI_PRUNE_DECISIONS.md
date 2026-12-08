@@ -99,10 +99,10 @@ y compris celles qui ne bougent presque plus.
 
 | Surface | Commits 30 j | Dernier commit | CI dédiée | Minutes CI / 30 j |
 |---|---:|---|---|---:|
-| `front/web` | 100+ | 2026-12-04 | `web-marketing-ci.yml` | — |
+| `front/web-surfaces/web-tenant-showcase` | 100+ | 2026-12-04 | `web-marketing-ci.yml` | — |
 | `front/mobile_apps` | 100+ | 2026-12-04 | `mobile-apps-ci.yml` | — |
-| `front/admin-dashboard` | 74 | 2026-12-04 | `web-ci.yml` | — |
-| `front/web-offline` | 10 | 2026-12-04 | `web-offline-ci.yml` | 105 |
+| `front/web-surfaces/web-admin-dashboard` | 74 | 2026-12-04 | `web-ci.yml` | — |
+| `front/web-surfaces/web-offline` | 10 | 2026-12-04 | `web-offline-ci.yml` | 105 |
 | `front/zkteco-kiosk` | 3 | 2026-12-01 | `kiosk-ci.yml` | 58 |
 | `front/mobile_expo` | 3 | 2026-12-03 | **aucune** | 0 |
 
@@ -121,7 +121,7 @@ mention « gelé, pas de support ») ou **archivée** (sortie du monorepo).
 | Surface | Décision | Date | Par |
 |---|---|---|---|
 | `front/zkteco-kiosk` | _à trancher_ | | |
-| `front/web-offline` | _à trancher_ | | |
+| `front/web-surfaces/web-offline` | _à trancher_ | | |
 | `front/mobile_expo` | _à trancher_ | | |
 
 Non tranché ici volontairement : c'est un arbitrage **produit** (ce que l'équipe

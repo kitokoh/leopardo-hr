@@ -8,8 +8,8 @@
 | Vérification | Résultat |
 |---|---|
 | PHPStan strict level 8 (`phpstan-strict.neon`) sur main | **0 erreur** ✅ |
-| `front/web` — ESLint + `next build` + `check:mojibake` | verts ✅ |
-| `front/admin-dashboard` — ESLint + `vite build` | verts ✅ |
+| `front/web-surfaces/web-tenant-showcase` — ESLint + `next build` + `check:mojibake` | verts ✅ |
+| `front/web-surfaces/web-admin-dashboard` — ESLint + `vite build` | verts ✅ |
 | Web jest (16 suites) | **305/305** ✅ |
 | Kiosk ZKTeco — `node --check` + tests i18n/feedback | verts ✅ |
 | Env parity (config ↔ .env.example) | 271 clés, 0 manquante ✅ |

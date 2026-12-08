@@ -41,7 +41,7 @@ self-assign → checkout → claim marker → push immédiat.
 
 ## Phase 1 — Audit 360° (constats vérifiés)
 
-### Vitrine (front/web)
+### Vitrine (front/web-surfaces/web-tenant-showcase)
 
 | Constat | Preuve | Statut |
 |---|---|---|
@@ -53,7 +53,7 @@ self-assign → checkout → claim marker → push immédiat.
 | A11y landing : zéro `<img>` sans alt, zéro bouton icône-only sans aria-label | script python | ✅ |
 | `/signup` localisé ×4 | signupCopy Record | ✅ |
 
-### Back-office admin (front/admin-dashboard)
+### Back-office admin (front/web-surfaces/web-admin-dashboard)
 
 | Constat | Preuve | Statut |
 |---|---|---|

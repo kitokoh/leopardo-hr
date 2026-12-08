@@ -33,7 +33,7 @@ PR → merge sur main (push)
 | `tests.yml` | PR + push main | Tests PHP + couverture |
 | `coverage-gate.yml` | PR main (api/) | Gate couverture min (voir "Gates de qualité") |
 | `mobile-apps-ci.yml` | PR + push (front/mobile_apps/) | Tests Flutter + analyze |
-| `web-ci.yml` | PR + push (front/admin-dashboard/) | Build + lint admin-dashboard (Vue/Vite) |
+| `web-ci.yml` | PR + push (front/web-surfaces/web-admin-dashboard/) | Build + lint admin-dashboard (Vue/Vite) |
 | `openapi-ci.yml` | PR + push (api/openapi.yaml, dev-hub/openapi/) | Validation spec OpenAPI |
 | `architecture-check.yml` | PR | Vérification DDD boundaries + PHPStan modules/strict |
 | `deploy-staging.yml` | `push: main` (unique déclencheur depuis #3545/#4359) | Deploy staging Render |

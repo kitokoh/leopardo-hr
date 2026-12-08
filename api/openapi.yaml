@@ -4436,7 +4436,7 @@ paths:
       tags:
       - Platform
       summary: Statistiques globales du cockpit super-admin
-      description: 'Agregats plateforme pour le dashboard admin (contrat SPA front/admin-dashboard, issue #1764) : utilisateurs, companies, abonnements actifs, revenu mensuel, tickets support et sante systeme.'
+      description: 'Agregats plateforme pour le dashboard admin (contrat SPA front/web-surfaces/web-admin-dashboard, issue #1764) : utilisateurs, companies, abonnements actifs, revenu mensuel, tickets support et sante systeme.'
       security:
       - SuperAdminBearerAuth: []
       responses:
@@ -55998,7 +55998,7 @@ paths:
         chambres actifs avec prix (base_price_minor + currency). 404
         fail-closed uniforme : slug inconnu, établissement dé-publié ou
         inactif, verticale désactivée. Throttle dédié (pattern
-        /public/restaurants). Consommée en SSR par /stay/{slug} (front/web).
+        /public/restaurants). Consommée en SSR par /stay/{slug} (front/web-surfaces/web-tenant-showcase).
       security: []
       parameters:
       - name: slug

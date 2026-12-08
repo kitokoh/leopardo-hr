@@ -31,7 +31,7 @@ réduites à 1 par la PR #9169 (`follow-redirects` 1.16.1 → 1.16.2 pour les de
 | Version installée | **4.3.1** |
 | Plage vulnérable | `>= 4.2.0, <= 4.3.1` |
 | Version corrigée | **aucune** (`first_patched_version: null`) |
-| Manifeste | `front/web/package-lock.json` |
+| Manifeste | `front/web-surfaces/web-tenant-showcase/package-lock.json` |
 | Type de dépendance | **`dev: true`** — outillage de test uniquement |
 | Chaîne | `jest` → `jest-config` → `deepmerge ^4.3.1` |
 
@@ -43,7 +43,7 @@ réduites à 1 par la PR #9169 (`follow-redirects` 1.16.1 → 1.16.2 pour les de
    Il n'y a donc **rien à monter** : un bump ne ferait que réinstaller la version
    vulnérable.
 2. **La dépendance est `dev` uniquement.** Elle n'est pas présente dans le bundle
-   applicatif : `front/web/package-lock.json` la marque `dev: true`, et elle n'est
+   applicatif : `front/web-surfaces/web-tenant-showcase/package-lock.json` la marque `dev: true`, et elle n'est
    atteinte que par `jest-config`, c'est-à-dire par la commande `npm test`. Aucun
    chemin d'exécution de production ne la charge.
 3. **Le vecteur d'attaque est hors de portée.** La vulnérabilité est une
@@ -55,7 +55,7 @@ réduites à 1 par la PR #9169 (`follow-redirects` 1.16.1 → 1.16.2 pour les de
    dépôt, auquel cas la pollution de prototype n'est pas le problème.
 4. **Remplacer `jest-config` n'est pas faisable sans casser les tests.** Il n'est
    pas une dépendance directe : il est tiré par `jest` 30.5.2, qui est le runner
-   de test du projet (`"test": "jest"` dans `front/web/package.json`). Le retirer
+   de test du projet (`"test": "jest"` dans `front/web-surfaces/web-tenant-showcase/package.json`). Le retirer
    imposerait de changer de runner de test — un lot de migration à part entière,
    sans rapport avec une alerte faible sur une dépendance de développement.
 

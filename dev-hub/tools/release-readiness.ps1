@@ -29,7 +29,7 @@ function Count-Files([string]$Path, [string]$Filter) {
 }
 
 $backendTests = Count-Files "api/tests" "*.php"
-$adminE2e = Count-Files "front/admin-dashboard/e2e" "*.spec.js"
+$adminE2e = Count-Files "front/web-surfaces/web-admin-dashboard/e2e" "*.spec.js"
 $mobileAppsTests = Count-Files "front/mobile_apps" "*_test.dart"
 $workflowCount = Count-Files ".github/workflows" "*.yml"
 
@@ -38,7 +38,7 @@ Add-Check "Backend API" "Laravel app present" (Test-PathExists "api/artisan") "a
 Add-Check "Backend API" "Backend tests present" ($backendTests -ge 100) "$backendTests PHP test files under api/tests" "Add or restore backend Feature/Unit/Security tests."
 Add-Check "Backend API" "OpenAPI canonical spec present" (Test-PathExists "api/openapi.yaml") "api/openapi.yaml" "Restore api/openapi.yaml."
 Add-Check "Backend API" "Swagger UI publication covered" ((Test-PathExists "api/resources/views/docs/openapi.blade.php") -and (Test-PathExists "api/tests/Feature/OpenApiDocsTest.php")) "/docs view and OpenApiDocsTest" "Add Swagger UI route/view and feature test."
-Add-Check "Admin Dashboard" "Admin frontend package present" (Test-PathExists "front/admin-dashboard/package.json") "front/admin-dashboard/package.json" "Restore admin-dashboard package."
+Add-Check "Admin Dashboard" "Admin frontend package present" (Test-PathExists "front/web-surfaces/web-admin-dashboard/package.json") "front/web-surfaces/web-admin-dashboard/package.json" "Restore admin-dashboard package."
 Add-Check "Admin Dashboard" "Admin E2E suite present" ($adminE2e -ge 10) "$adminE2e Playwright specs" "Add Playwright coverage for critical admin flows."
 Add-Check "Mobile" "Flutter project present" (Test-PathExists "front/mobile_apps/leopardo_core/pubspec.yaml") "front/mobile_apps/leopardo_core/pubspec.yaml" "Restore the canonical mobile_apps Flutter project."
 Add-Check "Mobile" "Mobile test suite present" ($mobileAppsTests -ge 20) "$mobileAppsTests Dart tests under front/mobile_apps" "Add widget/model tests for principal mobile flows (front/mobile_apps)."
@@ -46,7 +46,7 @@ Add-Check "Mobile Apps" "Launch mobile apps present" ((Test-PathExists "front/mo
 Add-Check "Mobile Apps" "Launch mobile apps tests present" ($mobileAppsTests -ge 20) "$mobileAppsTests Dart tests under front/mobile_apps" "Add or restore tests for core, employee, manager and platform admin."
 Add-Check "Mobile Apps" "Runtime and release guards present" ((Test-PathExists "dev-hub/tools/validate-mobile-runtime-smoke.ps1") -and (Test-PathExists "dev-hub/tools/validate-mobile-location-readiness.ps1") -and (Test-PathExists "dev-hub/tools/validate-mobile-tenant-branding.ps1") -and (Test-PathExists "dev-hub/tools/validate-mobile-notification-production-proof.ps1") -and (Test-PathExists "dev-hub/tools/validate-mobile-workflow-contracts.ps1")) "Plan 67 runtime/location/branding/notifications + workflow contracts" "Restore mobile launch readiness guard scripts."
 Add-Check "Mobile Apps" "CI and Firebase distribution workflows present" ((Test-PathExists ".github/workflows/mobile-apps-ci.yml") -and (Test-PathExists ".github/workflows/mobile-distribute.yml")) "mobile-apps-ci.yml + mobile-distribute.yml" "Restore multi-app CI and Firebase distribution workflows."
-Add-Check "Web Vitrine" "Marketing frontend present" (Test-PathExists "front/web/package.json") "front/web/package.json" "Restore the public marketing/client web frontend."
+Add-Check "Web Vitrine" "Marketing frontend present" (Test-PathExists "front/web-surfaces/web-tenant-showcase/package.json") "front/web-surfaces/web-tenant-showcase/package.json" "Restore the public marketing/client web frontend."
 Add-Check "Kiosk" "ZKTeco kiosk frontend present" (Test-PathExists "front/zkteco-kiosk/app.js") "front/zkteco-kiosk/app.js" "Restore the kiosk frontend entrypoint."
 Add-Check "Security" "Security docs present" ((Test-PathExists "docs/security/RBAC_ROUTE_MATRIX.md") -and (Test-PathExists "docs/security/SQL_INJECTION_AUDIT.md") -and (Test-PathExists "docs/security/ADMIN_CSRF_XSS_AUDIT.md")) "RBAC, SQLi and CSRF/XSS audits" "Add missing security audit docs."
 Add-Check "Operations" "Backup and operations runbooks present" ((Test-PathExists "docs/GESTION_PROJET/RUNBOOK_BACKUP_RESTORE.md") -and (Test-PathExists "docs/GESTION_PROJET/RUNBOOK_OPERATIONS.md")) "Backup + operations runbooks" "Add operations/backup runbooks."

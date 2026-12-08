@@ -15,14 +15,14 @@ sélection est faite par `dev-hub/tools/detect-changed-surfaces.sh`.
 | `app/pharmacies/**` | pharmacie seule |
 | `modules/public-surfaces/kernel/**` | **les six** (noyau partagé) |
 | `modules/public-surfaces/copy/**` | **les six** (catalogue de copie) |
-| `api/**`, `front/admin-dashboard/**` | aucune |
+| `api/**`, `front/web-surfaces/web-admin-dashboard/**` | aucune |
 
 Le noyau et la copie sont partagés : les modifier change le rendu de chaque
 surface, donc les six partent. Le nier produirait des vitrines désynchronisées.
 
 ## Topologie
 
-Un **projet Vercel par vitrine**, `rootDirectory: front/web`. Un projet partagé
+Un **projet Vercel par vitrine**, `rootDirectory: front/web-surfaces/web-tenant-showcase`. Un projet partagé
 servirait six domaines depuis un même build : impossible de déployer la
 pharmacie sans republier le restaurant, et impossible d'avoir un cache ou un
 rollback indépendant.
@@ -61,9 +61,9 @@ Comportement en l'absence de secrets :
 ## Verticales sans projet Vercel dédié (#9638)
 
 Toutes les verticales n'ont pas leur propre projet Vercel. Une verticale peut
-être **servie par `front/web` lui-même** : même build, même projet, même
+être **servie par `front/web-surfaces/web-tenant-showcase` lui-même** : même build, même projet, même
 déploiement. C'est le cas d'**Emploi** (`careers`) : `/emploi` est une route de
-`front/web`, pas un déploiement séparé.
+`front/web-surfaces/web-tenant-showcase`, pas un déploiement séparé.
 
 Ces verticales sont déclarées dans `NO_VERCEL_SURFACES` de
 `dev-hub/tools/detect-changed-surfaces.sh`. Elles restent dans `SURFACES` — la
@@ -83,7 +83,7 @@ le comportement voulu par #7994 §4.
 ## Verticales en attente de provisionnement Vercel (#9384)
 
 Entre les deux extrêmes — « projet Vercel dédié, secrets posés » et « jamais de
-projet, servie par `front/web` » — il y a un état réel : la vitrine **aura** son
+projet, servie par `front/web-surfaces/web-tenant-showcase` » — il y a un état réel : la vitrine **aura** son
 projet Vercel, mais les secrets ne sont pas encore posés. C'est une action
 propriétaire en cours, pas un choix d'architecture.
 
@@ -110,10 +110,10 @@ serait plus jamais déployée, silencieusement.
 
 ## Ajouter une septième vitrine
 
-1. Créer `front/web/src/modules/public-surfaces/<vertical>/` (domain,
+1. Créer `front/web-surfaces/web-tenant-showcase/src/modules/public-surfaces/<vertical>/` (domain,
    application, infrastructure, identity, components) et l'ajouter à
    `SURFACE_VERTICALS`.
-2. Créer la route `front/web/src/app/<basePath>/page.tsx`.
+2. Créer la route `front/web-surfaces/web-tenant-showcase/src/app/<basePath>/page.tsx`.
 3. Ajouter la ligne `$'<vertical>\t<basePath>'` dans la table `SURFACES` de
    `detect-changed-surfaces.sh`.
 4. Ajouter le domaine dans `docs/ops/DOMAINS.md`.

@@ -108,7 +108,7 @@ return [
     ],
 
     'marketing_lead_webhook' => [
-        // PA2-MKT-007 - Shared secret the public vitrine (front/web Next.js
+        // PA2-MKT-007 - Shared secret the public vitrine (front/web-surfaces/web-tenant-showcase Next.js
         // API routes) sends in `X-Marketing-Lead-Token` (or as a Bearer
         // token) on every call to POST /api/v1/marketing/leads. Reuses the
         // same value as `MARKETING_LEAD_WEBHOOK_TOKEN`, already documented

@@ -13,8 +13,8 @@
 | Authentification | Sanctum + `Employee` (RBAC `hasManagerRole`) | Surface tenant authentifiée ; surface publique sans auth |
 | Paiement | **BC-38 Paiements** (wallets, ledger, providers) | Modèle d'accès `purchase`/`subscription` **prévu** mais non branché (pas de paiement fictif) |
 | Recherche | Recherche SQL simple ; SearchIntelligence (AEO, interne) | Recherche déclarative (titre/auteur/mots-clés) ; sémantique = évolution |
-| Espace public (vitrine) | **BC-27 Showcase** (`front/web/src/modules/vitrine`) : footer, i18n fr/en/tr/ar, RTL, sitemap | Lien footer « Bibliothèque » + sitemap |
-| Composants UI | `front/web/src/components/ui`, Tailwind, lucide-react | Réutilisés (cartes, badges, boutons) |
+| Espace public (vitrine) | **BC-27 Showcase** (`front/web-surfaces/web-tenant-showcase/src/modules/vitrine`) : footer, i18n fr/en/tr/ar, RTL, sitemap | Lien footer « Bibliothèque » + sitemap |
+| Composants UI | `front/web-surfaces/web-tenant-showcase/src/components/ui`, Tailwind, lucide-react | Réutilisés (cartes, badges, boutons) |
 | Droits d'accès | `BelongsToCompany` (scope tenant), Policies | Isolation tenant stricte + `LibraryAccessPolicy` |
 | Lecture / téléchargement | Aucun lecteur existant | Lecteur numérique neuf (navigation, zoom, recherche, reprise) |
 

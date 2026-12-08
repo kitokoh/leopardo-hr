@@ -8,8 +8,8 @@
 | Flutter (mobile) | **Melos** | Analyse, test, build, l10n, codegen |
 | Backend (Laravel) | Makefile (existant) | Tests, migrations, qualité |
 
-> **Note** : ce dépôt n'utilise pas npm workspaces — `front/web` et
-> `front/admin-dashboard` gardent chacun leur propre `package-lock.json`.
+> **Note** : ce dépôt n'utilise pas npm workspaces — `front/web-surfaces/web-tenant-showcase` et
+> `front/web-surfaces/web-admin-dashboard` gardent chacun leur propre `package-lock.json`.
 > Turbo a été retiré (2026-07) : il n'était pas réellement invoqué par la CI
 > (`web-ci.yml` utilise `npm run lint`/`npm ci && npm run build`, pas `turbo`)
 > et sans workspaces son graphe de dépendances/cache n'apportait aucun
@@ -31,8 +31,8 @@ npm  >= 10
 ```bash
 # Depuis la racine : installe seulement les deps racine (aucune, hors engines).
 # Chaque app gère son propre npm install :
-npm install --prefix front/web
-npm install --prefix front/admin-dashboard
+npm install --prefix front/web-surfaces/web-tenant-showcase
+npm install --prefix front/web-surfaces/web-admin-dashboard
 ```
 
 ### Commandes racine

@@ -73,7 +73,7 @@ restantes ». Résumé :
    sur https://search.google.com/search-console.
 2. **Sitemap** : soumettre `https://<domaine-vitrine>/sitemap.xml` dans Search Console
    (menu « Sitemaps »).
-3. **Analytics vitrine** : brancher une solution d'analytics sur `front/web` (décision
+3. **Analytics vitrine** : brancher une solution d'analytics sur `front/web-surfaces/web-tenant-showcase` (décision
    d'outil + variable d'env Vercel) pour lire sessions et trials par `utm_source`.
 4. À la bascule vers `leopardo-rh.com` (#3452) : re-vérifier la propriété et re-soumettre
    le sitemap sur le domaine définitif.

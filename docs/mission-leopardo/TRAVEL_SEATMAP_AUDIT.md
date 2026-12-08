@@ -1,6 +1,6 @@
 # Mission Leopardo — Travel OS : plan des sièges et réservations
 
-> **Audit d'existant + correctifs ciblés** (`front/travel-web`, `front/admin-dashboard`,
+> **Audit d'existant + correctifs ciblés** (`front/travel-web`, `front/web-surfaces/web-admin-dashboard`,
 > `api/app/Modules/TravelAgency`).
 > Branche de travail : `mission/leopardo-travel-os`.
 > Statut : audit terminé, deux correctifs ciblés livrés (états de siège enrichis + composant
@@ -12,7 +12,7 @@
 
 Le module Travel existe déjà et il est mature : **384 fichiers PHP** répartis en couches
 `Domain` / `Application` / `Infrastructure` / `Interfaces`, plus deux fronts
-(`front/travel-web` grand public, `front/admin-dashboard` back-office). La consigne est
+(`front/travel-web` grand public, `front/web-surfaces/web-admin-dashboard` back-office). La consigne est
 explicite — **ne pas reconstruire, compléter**. L'audit a donc commencé par localiser les
 composants réels (modèles, migrations, actions, contrôleurs, routes, tests, composants front)
 avant toute écriture de code.
@@ -69,7 +69,7 @@ cette mission n'existait (branches distantes : `main`, `bc/bc-36-trade-os`, `bc/
 | Surface | Emplacement | Constat |
 |---|---|---|
 | Grand public (Next.js) | `front/travel-web` | recherche, détail, réservation, confirmation, suivi, compte client, VTC |
-| Back-office (Vue) | `front/admin-dashboard/src/views/travel/*.vue` (15 vues) | réservations, check-in, billets, réseau, référentiel, rapports… |
+| Back-office (Vue) | `front/web-surfaces/web-admin-dashboard/src/views/travel/*.vue` (15 vues) | réservations, check-in, billets, réseau, référentiel, rapports… |
 
 ### 1.5 Tests
 
@@ -149,7 +149,7 @@ simples/doubles), et la légende repose uniquement sur la couleur.
 | Surface | Fichier | Rend |
 |---|---|---|
 | Grand public | `front/travel-web/src/components/seat-map.tsx` | React — grille par rangées, couloir central, sièges simples/doubles, légende **icône + texte** |
-| Back-office | `front/admin-dashboard/src/components/travel/TravelSeatMap.vue` | Vue — même grille, mêmes états, mêmes règles |
+| Back-office | `front/web-surfaces/web-admin-dashboard/src/components/travel/TravelSeatMap.vue` | Vue — même grille, mêmes états, mêmes règles |
 
 Les deux composants :
 - dérivent la disposition de `total_seats` (+ option de configuration `seats_per_row` /

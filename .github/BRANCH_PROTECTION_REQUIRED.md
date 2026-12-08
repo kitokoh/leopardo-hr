@@ -150,7 +150,7 @@ Vérifié via l'API branche protection le **2026-11-26** : **6 contexts requis**
 ### Sémantique exacte d'un check requis vert (#7269)
 
 Les 3 checks portés par `architecture-check.yml` sont **pilotés par les chemins modifiés**
-(`detect-changes` : `^api/` → `api_changed`, `^front/web/` → `web_changed`). Un vert ne signifie
+(`detect-changes` : `^api/` → `api_changed`, `^front/web-surfaces/web-tenant-showcase/` → `web_changed`). Un vert ne signifie
 donc pas toujours « l'analyse a tourné » :
 
 | Situation | Analyse exécutée | Ce que garantit le vert |

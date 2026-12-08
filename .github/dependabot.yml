@@ -27,7 +27,7 @@ updates:
 
   # npm — vitrine publique Next.js
   - package-ecosystem: "npm"
-    directory: "/front/web"
+    directory: "/front/web-surfaces/web-tenant-showcase"
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 10
@@ -42,7 +42,7 @@ updates:
 
   # npm — admin dashboard Vue.js
   - package-ecosystem: "npm"
-    directory: "/front/admin-dashboard"
+    directory: "/front/web-surfaces/web-admin-dashboard"
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 10
@@ -57,7 +57,7 @@ updates:
 
   # npm — web offline (PWA/offline-first companion app)
   - package-ecosystem: "npm"
-    directory: "/front/web-offline"
+    directory: "/front/web-surfaces/web-offline"
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 10

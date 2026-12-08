@@ -14,7 +14,7 @@ namespace App\Shared\Establishments;
  * contrat d'API, pas un d\u00e9tail d'impl\u00e9mentation.
  *
  * Les liens `href_stats` / `href_team` pointent vers des pages R\u00c9ELLES de la
- * verticale (v\u00e9rifi\u00e9es dans `front/web/src/app/(dashboard)/`), avec le
+ * verticale (v\u00e9rifi\u00e9es dans `front/web-surfaces/web-tenant-showcase/src/app/(dashboard)/`), avec le
  * filtre d'\u00e9tablissement pr\u00e9-s\u00e9lectionn\u00e9 en query string. Un lien vers une
  * page inexistante serait exactement le bouton inop\u00e9rant que le hub doit
  * \u00e9viter.

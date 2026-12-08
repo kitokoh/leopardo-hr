@@ -1,8 +1,8 @@
-# Audit statique — Frontend vitrine Leopardo HR (front/web)
+# Audit statique — Frontend vitrine Leopardo HR (front/web-surfaces/web-tenant-showcase)
 
 **Date** : 2026-08-15 · **Repo** : /home/user/.workspace/leopardo-hr (HEAD `0285edc7`, Next.js 16.3.0)
 **Méthode** : lecture du code + vérification live de `https://gestionemployer-backend.vercel.app` (domaine réellement en ligne, HTTP 200) + DNS `leopardo-rh.com` / `www.leopardo-rh.com` (NXDOMAIN).
-**Périmètre** : front/web/src — aucun fichier modifié.
+**Périmètre** : front/web-surfaces/web-tenant-showcase/src — aucun fichier modifié.
 **Légende** : P1 = visible/live et nuisible · P2 = réel, vérifiable dans le code · P3 = cosmétique/mort.
 
 ---

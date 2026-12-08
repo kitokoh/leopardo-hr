@@ -14,7 +14,7 @@
 | Feature flags | `api/config/` + `company.features` + `FeatureFlagPolicy` + `PlatformCompanyFeatureController` | mécanisme existant |
 | Provisioning | `CompanyProvisioningService` + `ActivateCompany` (Application/Actions) | services dédiés |
 | Admin plateforme (API) | `api/routes/api.php` § `prefix('platform')` / `prefix('admin')` (auth `super_admin_api`) | ~90 routes |
-| Admin plateforme (Web) | `api/routes/web.php` § `platform/*` (auth `super_admin_web`) + `front/admin-dashboard` | SPA dédiée |
+| Admin plateforme (Web) | `api/routes/web.php` § `platform/*` (auth `super_admin_web`) + `front/web-surfaces/web-admin-dashboard` | SPA dédiée |
 | Tests | `api/tests/Feature/Platform/*` (10+), `Onboarding/*` (3+), `CrmPlatformIsolationTest` | couverture existante |
 
 ## 2. Scorecard des 12 dimensions (définition du backlog de profondeur)
@@ -29,7 +29,7 @@
 | 6 | Transactions | 🟡 Partiel | Activation tenant transactionnelle ; à auditer sur les chemins multi-étapes (provisioning) |
 | 7 | Asynchronisme | 🟡 Partiel | Jobs plateforme (DispatchWebhook, PlatformAnnouncement…) idempotents (garde backend-jobs-ci) ; outbox CRM à généraliser |
 | 8 | Sécurité | ✅ Présent | Gardes secret-scan/TruffleHog, threat models (MAT-017 #5933), revue 2026-08-23 |
-| 9 | Frontend | ✅ Présent | `front/admin-dashboard` (Vue, tokens glass-*) + vitrine ; guards web-ci |
+| 9 | Frontend | ✅ Présent | `front/web-surfaces/web-admin-dashboard` (Vue, tokens glass-*) + vitrine ; guards web-ci |
 | 10 | Performance | 🟡 Partiel | Budgets définis (MAT-014 #5932) ; mesures k6 à systématiser sur l'admin |
 | 11 | Exploitation | ✅ Présent | Runbooks (DEPLOY, ROLLBACK, OPERATIONS, BACKUP_RESTORE) + registre MAT-015 #5930 |
 | 12 | Produit | ✅ Présent | CRM commercial Leopardo isolé du CRM client (ADR-CRM-002) ; pilotage par issues/Projects |

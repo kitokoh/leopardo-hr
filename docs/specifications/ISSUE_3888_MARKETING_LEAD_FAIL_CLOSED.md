@@ -5,7 +5,7 @@
 ## Contexte
 
 `POST /api/v1/marketing/leads` est un endpoint **public et non authentifié** appelé
-server-to-server par la vitrine Next.js (`front/web/src/app/api/forms/*`) pour
+server-to-server par la vitrine Next.js (`front/web-surfaces/web-tenant-showcase/src/app/api/forms/*`) pour
 persister durablement les leads signup/demo/contact/newsletter.
 
 État historique : #2688 (T027, P3) a introduit un fail-open **documenté** —
@@ -23,7 +23,7 @@ Passer en **fail-closed** (#3888) : secret non configuré → `503`
 ## Impact & prérequis de déploiement
 
 - La vitrine envoie déjà `Authorization: Bearer ${MARKETING_LEAD_WEBHOOK_TOKEN}`
-  (`front/web/src/app/api/forms/_lib/lead-capture.ts:buildForwardHeaders`).
+  (`front/web-surfaces/web-tenant-showcase/src/app/api/forms/_lib/lead-capture.ts:buildForwardHeaders`).
 - **Prérequis prod** : `MARKETING_LEAD_WEBHOOK_TOKEN` doit être renseigné dans
   l'environnement Render avant/avec ce déploiement, sinon les formulaires
   vitrine ne persisteront plus (les forwarders CRM/email, eux, sont indépendants).

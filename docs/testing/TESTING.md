@@ -8,8 +8,8 @@ Leopardo maintains high reliability through a comprehensive multi-layered testin
 |-------|------|---------------|----------------|
 | **Unit / Feature** | Pest PHP (`api/`) | Backend ≥ 65 % (gate CI), 80 %+ sur la logique métier | API Contracts, RBAC, calculs |
 | **Widget / Unit** | Flutter (`front/mobile_apps/*`, via Melos) | Écrans et logique core | Mobile Experience |
-| **Unit** | Jest (`front/web`), Vitest (`front/web-offline`) | Logique vitrine/PWA | Contenus & offline |
-| **E2E** | Playwright (`front/web/e2e`, `front/admin-dashboard/e2e`) | Parcours critiques (funnel, admin) | Browser Integration |
+| **Unit** | Jest (`front/web-surfaces/web-tenant-showcase`), Vitest (`front/web-surfaces/web-offline`) | Logique vitrine/PWA | Contenus & offline |
+| **E2E** | Playwright (`front/web-surfaces/web-tenant-showcase/e2e`, `front/web-surfaces/web-admin-dashboard/e2e`) | Parcours critiques (funnel, admin) | Browser Integration |
 | **Unit** | JS/Python (`front/zkteco-kiosk`, `edge`) | Kiosk & edge-sync | Surfaces terrain |
 
 Pyramide alignée sur les surfaces réelles du monorepo (backend Laravel, vitrine
@@ -30,12 +30,12 @@ DB_CONNECTION=sqlite DB_DATABASE=:memory: ./vendor/bin/pest
 ### 2. Frontend (Web & Admin)
 ```bash
 # Vitrine Next.js
-cd front/web
+cd front/web-surfaces/web-tenant-showcase
 npm run lint
 npx jest  # suite vitrine (633 tests) — à exécuter en local en attendant le job CI
 
 # Admin dashboard (Vue)
-cd front/admin-dashboard
+cd front/web-surfaces/web-admin-dashboard
 npm run lint
 npx playwright test  # E2E admin
 ```

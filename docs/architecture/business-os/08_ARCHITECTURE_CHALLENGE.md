@@ -258,7 +258,7 @@ BOS-019 et suivants : non créés — la dette de typage PHPStan (M3), les god c
 | Convergence (BOS-020, 021, 050) | **PARALLEL WITH COORDINATION** — zones `app/Shared` et middlewares publics communes ; séquencer : 050 (plumbing) peut précéder 020 sans conflit si répertoires distincts |
 | BOS-024a–g (Application layer) | **PARALLEL SAFE** — 7 modules disjoints (confirmé) |
 | BOS-016, 017, 018, 022, 023, 025 | **PARALLEL SAFE** entre elles (modules disjoints) ; BOS-016 (manifests Retail/Edu) **avec coordination** avec BOS-013/014 (même contrat manifest) |
-| Fronts (BOS-035, 043) | **PARALLEL SAFE** (pages distinctes de `front/web`) avec design system partagé |
+| Fronts (BOS-035, 043) | **PARALLEL SAFE** (pages distinctes de `front/web-surfaces/web-tenant-showcase`) avec design system partagé |
 | Migrations tenant | **SEQUENTIAL** — pipeline unique, additives, garde CI anti-duplication (renforcée par BOS-018) |
 | Léa (BOS-040→041→042→044) | **SEQUENTIAL** par nature ; BOS-043 en parallèle sur contrat mocké (confirmé) |
 

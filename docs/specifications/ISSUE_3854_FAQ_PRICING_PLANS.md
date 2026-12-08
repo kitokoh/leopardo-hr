@@ -15,4 +15,4 @@ catalogue Starter 29€ / Business 79€ / Enterprise 199€ (#3247) :
 - Résiduel corrigé ici : `seo.ts:444` (fallback FR « Selectionnez… plan »)
   citait encore Free/Pilot/Operations → Starter/Business/Enterprise.
 - Vérifié : `tsc --noEmit` OK ; plus aucune référence aux anciens noms dans
-  `front/web/src` (hors commentaires historiques).
+  `front/web-surfaces/web-tenant-showcase/src` (hors commentaires historiques).

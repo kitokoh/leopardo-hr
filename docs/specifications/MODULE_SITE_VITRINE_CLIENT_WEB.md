@@ -3,7 +3,7 @@
 - **Statut :** implémenté (branche `feat/6862-showcase-client-web`), à valider par le propriétaire.
 - **BC :** BC-27 SHOWCASE (déjà inscrit au registre).
 - **Issues liées :** EPIC #6862 (socle BC-27 : #6864 → #6876, mergés). Ce lot **étend** le module livré, il ne le remplace pas.
-- **Références :** `docs/specifications/SOLUTION_SITE_VITRINE.md` (spec canonique BC-27), `AGENTS.md` (règle « nouveau module »), `front/web/src/lib/client-features.ts`.
+- **Références :** `docs/specifications/SOLUTION_SITE_VITRINE.md` (spec canonique BC-27), `AGENTS.md` (règle « nouveau module »), `front/web-surfaces/web-tenant-showcase/src/lib/client-features.ts`.
 
 ---
 
@@ -17,12 +17,12 @@ Le module vitrine BC-27 est **livré** côté API :
 | API privée `/api/v1/showcase/*` (création 1-clic, sections, médias, publication, aperçu) | Livré (#6866/#6871) |
 | API publique isolée `/api/v1/public/vitrine/{slug}` (DTO public, sitemap, robots, médias) | Livré (#6867/#6873) |
 | Thèmes v1 (`industrie`/`service`/`commerce`), i18n, RGPD | Livré (#6868/#6874/#6875) |
-| Éditeur visuel | Livré dans **`front/admin-dashboard`** (Vue, app admin plateforme) |
-| **Surface client web (`front/web`)** | **Absente** |
+| Éditeur visuel | Livré dans **`front/web-surfaces/web-admin-dashboard`** (Vue, app admin plateforme) |
+| **Surface client web (`front/web-surfaces/web-tenant-showcase`)** | **Absente** |
 
 Deux trous empêchaient un client (manager principal/rh d'un tenant) d'utiliser le module :
 
-1. **Aucune entrée d'espace client** : `front/web` n'avait ni route `/showcase`, ni entrée de navigation, ni service API — la vitrine n'était atteignable que par l'admin plateforme.
+1. **Aucune entrée d'espace client** : `front/web-surfaces/web-tenant-showcase` n'avait ni route `/showcase`, ni entrée de navigation, ni service API — la vitrine n'était atteignable que par l'admin plateforme.
 2. **Flag non enregistré** : `Company::hasFeature('company_showcase')` fonctionnait si la clé était posée à la main, mais `company_showcase` était **absent** de `config/feature-flags.php` **et** de `Company::KNOWN_MODULES`. Conséquence : l'admin plateforme ne pouvait pas l'activer (la reconstruction des features depuis `KNOWN_MODULES` l'ignorait) et `/auth/me` ne remontait jamais la clé — exactement la classe de défaut corrigée par #7235 pour `accounting`/`crm`/`travelagency`.
 
 ## 2. Objectif
@@ -39,14 +39,14 @@ Faire du site vitrine un **module horizontal** de l'espace client : tout respons
   - `HORIZONTAL_TOOLS` reçoit `showcase` (outil transverse sélectionnable à l'inscription).
 - `api/app/Modules/Billing/Application/Actions/ProvisionGuidedTrial.php` : `mirroredFeatures()` mappe la clé de sélection `showcase` vers le flag `company_showcase` (table de correspondance littérale — **pas d'import cross-BC** Billing → Showcase).
 
-### 3.2 Espace client (front/web)
+### 3.2 Espace client (front/web-surfaces/web-tenant-showcase)
 
 - `src/lib/client-features.ts` : clé `showcase`, entrée `CLIENT_MODULES` (`href: /showcase`, `featureKeys: ['showcase','company_showcase']`), mapping `ROUTE_TO_MODULE`, et règle RBAC manager `principal|rh` (miroir du middleware API `api.manager:principal,rh`).
 - `src/lib/protected-prefixes.ts` + `src/middleware.ts` : `/showcase` rejoint la zone session-protégée (gate middleware + `robots.txt`).
 - `src/lib/showcase.ts` : service typé des endpoints privés + amorçage `defaultShowcaseSections()` (hero/contact/footer conformes aux JSON Schemas v1).
 - `src/app/(dashboard)/showcase/page.tsx` : création 1-clic, thème, édition des sections, publication, aperçu brouillon, URL publique.
 
-### 3.3 Rendu public (front/web)
+### 3.3 Rendu public (front/web-surfaces/web-tenant-showcase)
 
 - `src/lib/showcase-public-api.ts` : accès SSR au DTO public (`GET /public/vitrine/{slug}`, `?lang=`, `?token=`).
 - `src/app/vitrine/[slug]/page.tsx` : page SSR indexable, thème appliqué en variables CSS, sections v1 rendues, noindex si aperçu.
@@ -69,6 +69,6 @@ Faire du site vitrine un **module horizontal** de l'espace client : tout respons
 
 ## 6. Validation
 
-- `front/web` : `tsc --noEmit` 0 erreur, `eslint --max-warnings 0` 0, tests Jest `client-features-showcase` + `showcase-defaults` verts.
+- `front/web-surfaces/web-tenant-showcase` : `tsc --noEmit` 0 erreur, `eslint --max-warnings 0` 0, tests Jest `client-features-showcase` + `showcase-defaults` verts.
 - PHP : `php -l` OK sur les 3 fichiers modifiés (pas de runtime PHP complet localement — les tests API de BC-27 restent la référence CI).
 - i18n : `node shared/i18n/validators/validate.js` → `I18N_VALIDATION_OK (4 locales)` ; parité des clés garantie par les 3 syncs.

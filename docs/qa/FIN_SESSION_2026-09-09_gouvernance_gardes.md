@@ -8,7 +8,7 @@
 1. **Lot « gouvernance & gardes » livré** : PR #7100 (branche `chore/lot-gouvernance-gardes-2026-09-09`, 8 commits) qui ferme **#7097** (RELEASE_PROCESS.md obsolète), **#7096** (protection main = 4 checks, coverage à la release), **#7092** (règle RET-1 : contourner une garde = issue RETEX immédiate), **#7089** (garde i18n consolidée fr/en/ar/tr branchée sur i18n-enterprise), **#7091** (garde anti-dérive mojibake sur fichiers dupliqués mobiles), **#7090** (rapport mensuel saturation CI). Aucun changement runtime ; gardes vertes sur main + auto-tests.
 2. **#6923 diagnostiqué avec preuve** : web DEV en retard = **quota Vercel épuisé** (`payment_required api-deployments-free-per-day`) — dernier déploiement prod READY `63d90b8` (2026-08-19) ; `/auth/2fa/challenge` 404 DEV vs 200 PROD. Retry automatique programmé après reset (~24 h).
 3. **QA funnel onboarding DEV** : signup trial guidé OK (`provisioning_sandbox`), mais statut **`pending` indéfini** (> 4 min) → worker de queue DEV absent/mort (#7041, fix PR #7042 ouverte) et provisioning #6958 non résolu sur DEV.
-4. **Bug vitrine PROD ouvert (#7101)** : `localizedAlternates` génère des hreflang `/fr /ar /tr /en` → **404** (soft-404 SEO) ; les routes locales n'existent pas (`front/web/src/app` sans `[locale]`). Lié #6874/#6873.
+4. **Bug vitrine PROD ouvert (#7101)** : `localizedAlternates` génère des hreflang `/fr /ar /tr /en` → **404** (soft-404 SEO) ; les routes locales n'existent pas (`front/web-surfaces/web-tenant-showcase/src/app` sans `[locale]`). Lié #6874/#6873.
 5. **État infra sain** : API Render DEV (`015f16c`) et PROD (`4.24.0`) health/live/ready **200** ; vitrine PROD pages principales 200 ; login manager API DEV → `/auth/me` → `/employees` OK.
 
 ## 2. État des artefacts

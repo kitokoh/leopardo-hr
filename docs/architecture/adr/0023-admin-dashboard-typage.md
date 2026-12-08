@@ -14,14 +14,14 @@ Proposée.
 
 ## Contexte
 
-Audit externe 2026-09-20 (issue #7849) : `front/admin-dashboard` est la
+Audit externe 2026-09-20 (issue #7849) : `front/web-surfaces/web-admin-dashboard` est la
 **console super-admin plateforme** (RBAC plateforme, tenants,
 billing/subscriptions) — la surface front la plus sensible — et c'est la
 seule app web du repo en **JavaScript pur**, alors que `web`, `travel-web`
 et `web-offline` sont en TypeScript `strict: true`. La stack n'était pas
 documentée (l'auditeur croyait le projet en React/TS).
 
-Constat mesuré (voir `front/admin-dashboard/STACK.md`) :
+Constat mesuré (voir `front/web-surfaces/web-admin-dashboard/STACK.md`) :
 
 - Vue 3.5 + Vite 8 + Pinia 4, ESLint 10 flat config, Prettier.
 - **96 `.vue` + 18 `.js`, ≈ 32 800 LOC** ; les `.js` (≈ 3 500 LOC)
@@ -81,11 +81,11 @@ phase 3** :
 ```yaml
 # .github/workflows/web-ci.yml (extrait — à intégrer par un mainteneur)
 - name: Typecheck admin-dashboard (vue-tsc, checkJs progressif)
-  working-directory: front/admin-dashboard
+  working-directory: front/web-surfaces/web-admin-dashboard
   run: npm run typecheck   # vue-tsc --noEmit
 
 - name: Gel du JS nouveau (no-new-js)
-  working-directory: front/admin-dashboard
+  working-directory: front/web-surfaces/web-admin-dashboard
   run: |
     # Tout .js de src/ doit être opt-in @ts-check (liste d'exemptions gelée
     # dans scripts/legacy-js-allowlist.txt, jamais étendue).

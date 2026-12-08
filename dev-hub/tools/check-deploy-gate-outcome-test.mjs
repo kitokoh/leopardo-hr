@@ -27,7 +27,7 @@
  * Périmètre (#7577) : ce test couvre le VERDICT du gate. Les invariants
  * STRUCTURELS — parité stricte `push:` ↔ `pull_request:` des workflows
  * requis, couverture des préfixes `startsWith`, interdiction d'élargir un
- * prédicat (dont `isApiPath` → `front/admin-dashboard/**`, régression connue
+ * prédicat (dont `isApiPath` → `front/web-surfaces/web-admin-dashboard/**`, régression connue
  * de #7533 : redéploiement Render sur merge front-only) — sont vérifiés par
  * `check-deploy-gate-outcome.sh` et ses mutations d'auto-test. Rappel :
  * `.github/paths-filters.yml` est la source de dorny/paths-filter dans

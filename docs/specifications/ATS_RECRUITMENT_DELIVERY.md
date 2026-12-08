@@ -18,7 +18,7 @@ par l'exécution des tests, pas à le supposer.
 | Dépôt de candidature | `POST .../jobs/{id}/apply` | OK |
 | Flux XML (Google Jobs / Indeed) | `GET .../feed.xml` | OK |
 | Annuaire des portails | `GET /api/v1/public/careers` | OK |
-| Page liste + recherche + filtres | `front/web/src/app/[companySlug]/careers/page.tsx` | OK |
+| Page liste + recherche + filtres | `front/web-surfaces/web-tenant-showcase/src/app/[companySlug]/careers/page.tsx` | OK |
 | Page détail + formulaire | `.../careers/jobs/[jobId]/page.tsx` + `ApplyForm.tsx` | OK |
 
 Le formulaire gère déjà : upload de CV (5 Mo max, PDF/DOC/DOCX), consentement
@@ -37,8 +37,8 @@ de la violation d'index unique PostgreSQL (`23505`).
 2. **Aucun moteur de filtrage.** Les candidatures ne pouvaient être listées que
    par offre, sans filtre par statut, note, ancienneté ou recherche.
 3. **Aucun écran recruteur.** Le back-office n'avait ni route ni vue pour le
-   pipeline : `front/admin-dashboard/src/views/recruitment/` ne contenait que
-   l'import d'offres, et `front/web` n'avait aucune page `/recruitment`.
+   pipeline : `front/web-surfaces/web-admin-dashboard/src/views/recruitment/` ne contenait que
+   l'import d'offres, et `front/web-surfaces/web-tenant-showcase` n'avait aucune page `/recruitment`.
 4. **`ApplicantResource` exposait deux champs fantômes** : `stage` et
    `resume_url`, qui n'existent ni en base ni sur le modèle. La clé `stage`
    sortait donc toujours à `null` — un écran branché dessus n'aurait jamais pu
@@ -107,7 +107,7 @@ pas l'existence d'un dossier qu'on n'a pas le droit de voir.
 
 ### 2.4 Interface recruteur
 
-`front/web/src/app/(dashboard)/recruitment/page.tsx` — entrée « Recrutement »
+`front/web-surfaces/web-tenant-showcase/src/app/(dashboard)/recruitment/page.tsx` — entrée « Recrutement »
 dans le groupe RH de la navigation.
 
 - 6 compteurs cliquables (nouveaux, présélection, entretiens, offres, recrutés,
@@ -129,7 +129,7 @@ pas au-delà de la première page et donnerait un compteur faux.
 | PHPUnit — module recrutement complet | **60 tests, 210 assertions, 0 échec** |
 | dont `AtsControllerTest` (nouveau) | 15 tests, 51 assertions |
 | Jest — parcours candidat | 23 tests, 0 échec |
-| `tsc --noEmit` (front/web) | 0 erreur |
+| `tsc --noEmit` (front/web-surfaces/web-tenant-showcase) | 0 erreur |
 | ESLint sur la nouvelle page | 0 erreur |
 | Pint (style PHP) | 71 fichiers, PASS |
 | `php -l` sur tous les fichiers créés | 0 erreur de syntaxe |
@@ -411,6 +411,6 @@ utilisateur. Aucune OCR sur les CV scannés en image (choix assumé).
    texte (`resume_text = null`), et le score retombe alors sur la lettre et les
    notes. L'API expose `sources` pour que l'écran puisse le dire — mais aucune
    OCR n'est faite, volontairement (coût et faux positifs).
-3. **`front/admin-dashboard` n'a pas été modifié.** L'écran recruteur vit dans
-   `front/web` (le dashboard principal). Si l'admin-dashboard doit aussi
+3. **`front/web-surfaces/web-admin-dashboard` n'a pas été modifié.** L'écran recruteur vit dans
+   `front/web-surfaces/web-tenant-showcase` (le dashboard principal). Si l'admin-dashboard doit aussi
    exposer le pipeline, il faudra y dupliquer la vue — l'API est prête.

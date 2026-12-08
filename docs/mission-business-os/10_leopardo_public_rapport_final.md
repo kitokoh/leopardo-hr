@@ -75,7 +75,7 @@ d'agent écrasé.**
 
 ## 3. Fonctionnalités effectivement implémentées dans **ce** run
 
-1. **Correctif `Permissions-Policy`** (`front/web/next.config.ts`) — `geolocation=(self)`.
+1. **Correctif `Permissions-Policy`** (`front/web-surfaces/web-tenant-showcase/next.config.ts`) — `geolocation=(self)`.
    Le seul en-tête modifié ; microphone/caméra restent totalement bloqués.
 2. **Spec E2E `e2e/leopardo-public-geolocation.spec.ts`** (nouveau, 5 scénarios) :
    autorisation accordée (`near=36.75380,3.05880`, `radius_km` borné 0–50, position
@@ -88,8 +88,8 @@ d'agent écrasé.**
 
 | Fichier | Nature |
 |---|---|
-| `front/web/next.config.ts` | modifié (+9 / −1) |
-| `front/web/e2e/leopardo-public-geolocation.spec.ts` | nouveau (203 lignes) |
+| `front/web-surfaces/web-tenant-showcase/next.config.ts` | modifié (+9 / −1) |
+| `front/web-surfaces/web-tenant-showcase/e2e/leopardo-public-geolocation.spec.ts` | nouveau (203 lignes) |
 
 ## 5. Migrations et configuration
 
@@ -229,11 +229,11 @@ Sa couverture est assurée par deux suites réelles, toutes deux vertes :
 
 Les deux specs existent déjà sur `main` et couvrent exactement le périmètre demandé :
 
-- `front/web/e2e/leopardo-public-geolocation.spec.ts` (203 lignes, **5 scénarios**) :
+- `front/web-surfaces/web-tenant-showcase/e2e/leopardo-public-geolocation.spec.ts` (203 lignes, **5 scénarios**) :
   autorisation accordée (`near=36.75380,3.05880`, `radius_km` borné 0–50, position jamais
   dans l'URL partageable), effacement de la position, **refus** (message explicite, aucun
   `near` émis), **repli manuel ville/zone après refus**, navigateur sans API géoloc.
-- `front/web/e2e/leopardo-public-parcours.spec.ts` (263 lignes) : découverte SSR, type
+- `front/web-surfaces/web-tenant-showcase/e2e/leopardo-public-parcours.spec.ts` (263 lignes) : découverte SSR, type
   inconnu → 422, aucun faux lien de fiche, DTO sans champ interne, état vide, fiches
   Retail/VTC fail-closed, conversation (401 → connexion, fil d'un autre client → 404).
 

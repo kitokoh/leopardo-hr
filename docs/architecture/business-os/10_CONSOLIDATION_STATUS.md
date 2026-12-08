@@ -39,7 +39,7 @@ verticales, centre d'applications et branding. Aucune n'a été recréée.
 
 ### #8597 (BOS-045) — Fiches applications du centre « Mon Logiciel »
 
-**Écart constaté (vérifié sur `main`) :** le hub `front/web/src/app/(dashboard)/mon-logiciel`
+**Écart constaté (vérifié sur `main`) :** le hub `front/web-surfaces/web-tenant-showcase/src/app/(dashboard)/mon-logiciel`
 (#8447) listait les applications du tenant et leurs canaux de distribution, mais
 n'exposait **aucune** des métadonnées exigées par la Partie 6.1 de la mission :
 rôle, profils concernés, fonctionnalités principales, prérequis, méthode de
@@ -48,20 +48,20 @@ disponibilité explicite.
 
 **Livré :**
 
-- `front/web/src/lib/software-catalog.ts`
+- `front/web-surfaces/web-tenant-showcase/src/lib/software-catalog.ts`
   - `SOFTWARE_DETAIL_KEYS` + `SoftwareDetailKey` : sections de la fiche.
   - `SoftwareApp.details` : sections déclarées par application.
   - `softwareAvailability(app)` : statut **dérivé** des cibles réelles —
     `published` (≥1 cible `link`), `pilot` (cible `pilot`),
     `not_distributed` (uniquement `soon`). Jamais déclaré à la main, donc
     jamais menteur.
-- `front/web/src/app/(dashboard)/mon-logiciel/page.tsx`
+- `front/web-surfaces/web-tenant-showcase/src/app/(dashboard)/mon-logiciel/page.tsx`
   - Badge de disponibilité par application.
   - Fiche dépliable accessible (`aria-expanded` / `aria-controls`), texte
     intégralement résolu via i18n.
 - `shared/i18n/locales/{fr,en,ar,tr}.json` : libellés des fiches (7 sections ×
   16 applications) + libellés de statut, propagés par `shared/i18n/sync/*` vers
-  `front/web`, `front/admin-dashboard`, `api/lang` et les ARB mobile.
+  `front/web-surfaces/web-tenant-showcase`, `front/web-surfaces/web-admin-dashboard`, `api/lang` et les ARB mobile.
 - Tests : `software-catalog.test.ts` (statut dérivé, complétude des fiches,
   absence de cible cliquable pour une app non distribuée) et
   `mon-logiciel/__tests__/page.test.tsx` (rendu de la fiche, badge).

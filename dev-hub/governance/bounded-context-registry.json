@@ -773,11 +773,11 @@
           "status": "active"
         },
         {
-          "path": "front/web/src/app/restaurant",
+          "path": "front/web-surfaces/web-tenant-showcase/src/app/restaurant",
           "status": "planned"
         },
         {
-          "path": "front/admin-dashboard/src/views/restaurant",
+          "path": "front/web-surfaces/web-admin-dashboard/src/views/restaurant",
           "status": "planned"
         }
       ],
@@ -1002,7 +1002,7 @@
           "status": "active"
         },
         {
-          "path": "front/web/src/app/(dashboard)/hospitality",
+          "path": "front/web-surfaces/web-tenant-showcase/src/app/(dashboard)/hospitality",
           "status": "planned"
         }
       ],
@@ -1255,7 +1255,7 @@
           "status": "active"
         },
         {
-          "path": "front/web/src/modules/public-surface",
+          "path": "front/web-surfaces/web-tenant-showcase/src/modules/public-surface",
           "status": "active"
         },
         {

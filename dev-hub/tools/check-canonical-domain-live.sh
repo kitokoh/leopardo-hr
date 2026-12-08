@@ -2,7 +2,7 @@
 # check-canonical-domain-live.sh — garde de disponibilité du domaine canonique (#8062).
 #
 # Contexte : le domaine canonique déclaré par le front
-# (`front/web/src/lib/site.ts` → `DEFAULT_SITE_URL`) ne résout pas (NXDOMAIN,
+# (`front/web-surfaces/web-tenant-showcase/src/lib/site.ts` → `DEFAULT_SITE_URL`) ne résout pas (NXDOMAIN,
 # constaté 2026-09-22 puis re-vérifié 2026-10-26). Conséquence : metadata Open
 # Graph, sitemap, JSON-LD et liens partagés pointent vers un domaine mort, et le
 # seul accès fonctionnel est un nom de projet Vercel
@@ -44,7 +44,7 @@ fail() {
 }
 
 # --- 1. Source de vérité : le domaine que le front ANNONCE -------------------
-SITE_TS="front/web/src/lib/site.ts"
+SITE_TS="front/web-surfaces/web-tenant-showcase/src/lib/site.ts"
 declared=""
 if [[ -f "${SITE_TS}" ]]; then
   declared="$(grep -oE "DEFAULT_SITE_URL = 'https?://[^']+'" "${SITE_TS}" | head -1 | sed -E "s#.*'https?://([^']+)'.*#\1#")"

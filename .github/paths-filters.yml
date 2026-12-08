@@ -20,7 +20,7 @@ api:
   - '.github/workflows/tests.yml'
   - '.github/workflows/phpstan-baseline.yml'
 web:
-  - 'front/admin-dashboard/**'
+  - 'front/web-surfaces/web-admin-dashboard/**'
   - '.github/workflows/web-ci.yml'
   - '.github/workflows/deploy-main.yml'
   - 'docs/GESTION_PROJET/SCENARIOS_TEST_WEB_ADMIN_GITHUB_ACTIONS.md'

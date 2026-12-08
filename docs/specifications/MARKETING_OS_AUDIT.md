@@ -84,10 +84,10 @@ sécurité sont exactement ceux qu'exige la section J.
 
 ### A.4 Front existant
 
-- `front/admin-dashboard` (Vue 3) : `navigation/navigation.js` = **source de
+- `front/web-surfaces/web-admin-dashboard` (Vue 3) : `navigation/navigation.js` = **source de
   vérité unique** de la navigation (permission + groupe + sous-menu `children`),
   router `src/router/index.js`, client `services/api.js`, i18n fr/en/ar/tr.
-- `front/web` (Next.js) : module marketing réel (`PostEditor.tsx`,
+- `front/web-surfaces/web-tenant-showcase` (Next.js) : module marketing réel (`PostEditor.tsx`,
   `PostInteractions.tsx`, `WeeklyReportCard.tsx`, `MediaUrlsInput.tsx`,
   `types.ts`) + page `(dashboard)/(marketing)/social` (calendrier mensuel) et
   `/social-marketing`.
@@ -103,7 +103,7 @@ sécurité sont exactement ceux qu'exige la section J.
 | `MarketingAiService` | 3 usages : `suggestPost`, `suggestReply`, `weeklyReport` | Étendre aux **briefs** (script, storyboard, prompts vidéo/image) et au **résumé de campagne**. Garder la règle « humain dans la boucle », **jamais de publication automatique**. |
 | `showcase_media` | Concentré sur la vitrine (`showcase_id` obligatoire) | Extraire une **médiathèque marketing** générique (campagne, objectif, produit, plateformes, langue, tags, version, statut de validation, droits/expiration). Ne pas détruire l'existant : nouvelles colonnes + rattachement optionnel. |
 | `SocialPost` | Contenu + plateformes + dates, sans notion d'idée/campagne | Relier un post à une **idée/campagne** et à une **ressource** de la médiathèque sans casser les routes existantes. |
-| Calendrier | Vue mensuelle côté `front/web` seulement | Fournir les mêmes vues (calendrier / tableau / campagne) dans le **Super Admin**. |
+| Calendrier | Vue mensuelle côté `front/web-surfaces/web-tenant-showcase` seulement | Fournir les mêmes vues (calendrier / tableau / campagne) dans le **Super Admin**. |
 | Aperçus médias | Aucun redimensionnement (pas de GD/Imagick dans `composer.json`) | Génération de **miniatures** à évaluer séparément (dépendance absente — cf. risques). |
 | Bilan hebdo | Agrégats 7 jours glissants | Ajouter les **métriques par publication** lorsque la plateforme les fournit, et marquer explicitement le reste comme estimation. |
 

@@ -15,7 +15,7 @@ sur l'état des fonctionnalités : chaque affirmation porte une référence de f
 | Registre BC | `dev-hub/governance/bounded-context-registry.json` — **37 BC** (BC-01 → BC-38, BC-37 absent du registre, BC-22 `planned`) |
 | Multi-tenant | Schémas `public` + `shared_tenants`, scope `BelongsToCompany`, `TenantManager`, `PublicTenantResolver` (invariant public mutualisé) |
 | Identité | Sanctum, 2FA, RBAC `api.manager:*` / `platform.permission:*`, policies par ressource, comptes acheteurs plateforme (`MarketplaceBuyer`, jeton `mkb_` + cookie HttpOnly) |
-| Frontends | `front/web` (Next.js — landing + dashboard + verticales publiques), `front/marketplace`, `front/travel-web`, `front/admin-dashboard`, `front/web-offline`, `front/zkteco-kiosk`, 9 apps Flutter |
+| Frontends | `front/web-surfaces/web-tenant-showcase` (Next.js — landing + dashboard + verticales publiques), `front/marketplace`, `front/travel-web`, `front/web-surfaces/web-admin-dashboard`, `front/web-surfaces/web-offline`, `front/zkteco-kiosk`, 9 apps Flutter |
 | Paiements | BC-38 `Modules/Paiements` + `Billing` + webhooks signés idempotents (Retail, Travel, Fundraising) |
 | Notifications | `Modules/Notification` + contrats `Shared/Contracts/Notification/*` |
 | Chat | `Modules/Notification` : `ConversationThread`, `ConversationMessage`, `ConversationParticipant`, `ConversationBlock`, `ConversationReport` (routes dans `api/routes/modules/rh.php`) |
@@ -57,7 +57,7 @@ verticale « Public » à inventer**. Le bon emplacement architectural est celui
    déjà exposés côté Business OS.
 5. **Notifications** — `Modules/Notification` + préférences.
 6. **Géo** — `GeoServiceContract` (jamais de haversine ré-implémentée).
-7. **Design system / i18n** — `front/web/src/lib/i18n.ts` (fr/en/ar/tr, RTL), tokens
+7. **Design system / i18n** — `front/web-surfaces/web-tenant-showcase/src/lib/i18n.ts` (fr/en/ar/tr, RTL), tokens
    `docs/specifications/DESIGN_SYSTEM_TOKENS.md`.
 
 ---
@@ -110,9 +110,9 @@ la couche de composition manque, pas la couche de données.
 
 | Étape | Contenu | Fichiers |
 |---|---|---|
-| 1 | Client API public + types | `front/web/src/lib/public-discovery-api.ts` |
-| 2 | Accueil public (recherche, catégories, géoloc + repli ville, résultats) | `front/web/src/app/decouvrir/page.tsx` + composants |
-| 3 | Tests frontend (rendu, états, filtres, liens) | `front/web/src/app/decouvrir/__tests__/` |
+| 1 | Client API public + types | `front/web-surfaces/web-tenant-showcase/src/lib/public-discovery-api.ts` |
+| 2 | Accueil public (recherche, catégories, géoloc + repli ville, résultats) | `front/web-surfaces/web-tenant-showcase/src/app/decouvrir/page.tsx` + composants |
+| 3 | Tests frontend (rendu, états, filtres, liens) | `front/web-surfaces/web-tenant-showcase/src/app/decouvrir/__tests__/` |
 | 4 | Traçabilité (CHANGELOG, registre de scénarios) | `CHANGELOG.md`, `docs/GESTION_PROJET/REGISTRE_SCENARIOS_TESTS.md` |
 
 **Aucune migration. Aucun changement de configuration. Aucun secret.**

@@ -157,7 +157,7 @@ PATCH …/publications/{id}/status   action=failed   error_message requis
 
 ### 4.1 Emplacement
 
-Le Marketing OS est un **espace de la console Super Admin** (`front/admin-dashboard`), rattaché à la fiche de l'entreprise consultée : les données marketing sont celles d'un tenant, pas de la plateforme.
+Le Marketing OS est un **espace de la console Super Admin** (`front/web-surfaces/web-admin-dashboard`), rattaché à la fiche de l'entreprise consultée : les données marketing sont celles d'un tenant, pas de la plateforme.
 
 - Entrée de navigation : groupe **Marketing**, libellé « Marketing OS », icône cohérente avec le groupe.
 - La navigation est déclarée dans `src/navigation/navigation.js` (**source de vérité unique** : permission + groupe + sous-menu `children`), le routeur dans `src/router/index.js`.

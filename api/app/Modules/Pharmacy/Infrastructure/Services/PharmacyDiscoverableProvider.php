@@ -168,7 +168,7 @@ final class PharmacyDiscoverableProvider implements PublicDiscoverableProvider
             // recherche `near` faussement pertinente.
             'latitude' => null,
             'longitude' => null,
-            // Fiche publique servie par `front/web` sous `/pharmacies/{slug}`.
+            // Fiche publique servie par `front/web-surfaces/web-tenant-showcase` sous `/pharmacies/{slug}`.
             'url' => '/pharmacies/'.$slug,
         ];
     }

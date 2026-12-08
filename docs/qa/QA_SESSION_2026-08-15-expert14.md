@@ -14,7 +14,7 @@
 | Constat | Preuve | Statut |
 |---|---|---|
 | **SignupForm.test.tsx flaky sur main** — « polls pending → ready » échoue ~1 run/8 en suite complète | `npx jest` ×8 (instrumentation : `startTracking` s'exécute mais l'étape tracking ne monte jamais) | NOUVEAU → issue **#4035** + fix |
-| **web-offline zéro test** — workflow « lint + build + tests » sans test, `package.json` sans script test | `.github/workflows/web-offline-ci.yml` + `front/web-offline/package.json` | NOUVEAU → issue **#3971** + fix |
+| **web-offline zéro test** — workflow « lint + build + tests » sans test, `package.json` sans script test | `.github/workflows/web-offline-ci.yml` + `front/web-surfaces/web-offline/package.json` | NOUVEAU → issue **#3971** + fix |
 | Vitrine lint/tsc/tests : verts sur main après fix #4035 | `npm run lint`, `npx tsc --noEmit`, `npm test` (351 tests) | ✅ positif |
 | Admin lint/build : verts | `npm run lint`, `npm run build` | ✅ positif |
 | web-offline lint/tsc/build : verts | idem | ✅ positif |

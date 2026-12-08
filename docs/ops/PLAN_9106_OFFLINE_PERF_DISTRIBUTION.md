@@ -12,13 +12,13 @@ est **faisable en code maintenant** de ce qui exige un **accord explicite**
 
 | Élément | Fichier | État |
 |---|---|---|
-| File d'attente hors ligne | `front/web/src/lib/offline/offline-queue.ts` | ✅ |
-| Stockage persistant | `front/web/src/lib/offline/persistent-offline-storage.ts` | ✅ |
-| État de connexion | `front/web/src/lib/offline/connection-state.ts` | ✅ |
-| Synchronisation au retour | `front/web/src/lib/offline/use-offline-sync.ts` | ✅ |
-| Cache de découverte publique | `front/web/src/lib/offline/public-discovery-cache.ts` | ✅ |
-| POS hors ligne | `front/web/src/lib/offline/pos-offline.ts` | ✅ |
-| État réel des canaux mobiles | `front/web/src/lib/mobile-distribution-status.ts` | ✅ (alimenté par la CI) |
+| File d'attente hors ligne | `front/web-surfaces/web-tenant-showcase/src/lib/offline/offline-queue.ts` | ✅ |
+| Stockage persistant | `front/web-surfaces/web-tenant-showcase/src/lib/offline/persistent-offline-storage.ts` | ✅ |
+| État de connexion | `front/web-surfaces/web-tenant-showcase/src/lib/offline/connection-state.ts` | ✅ |
+| Synchronisation au retour | `front/web-surfaces/web-tenant-showcase/src/lib/offline/use-offline-sync.ts` | ✅ |
+| Cache de découverte publique | `front/web-surfaces/web-tenant-showcase/src/lib/offline/public-discovery-cache.ts` | ✅ |
+| POS hors ligne | `front/web-surfaces/web-tenant-showcase/src/lib/offline/pos-offline.ts` | ✅ |
+| État réel des canaux mobiles | `front/web-surfaces/web-tenant-showcase/src/lib/mobile-distribution-status.ts` | ✅ (alimenté par la CI) |
 | Garde de fraîcheur des canaux | `.github/workflows/mobile-distribution-status-guard.yml` | ✅ |
 
 **Conclusion** : le socle hors ligne existe et est testé. Ce qui manque n'est
@@ -44,7 +44,7 @@ pas le mécanisme, c'est la **preuve mesurée** (Lighthouse avant/après) et la
 
 1. **Écrire le budget** dans `docs/ops/PERF_BUDGET.md` (tableau ci-dessus).
 2. **Vérifier en CI** : un script `scripts/check-image-budget.mjs` qui parcourt
-   `front/web/public/**/*.{jpg,png,webp,avif}` et échoue si un fichier dépasse
+   `front/web-surfaces/web-tenant-showcase/public/**/*.{jpg,png,webp,avif}` et échoue si un fichier dépasse
    son budget de catégorie. Branché sur le workflow `lighthouse` existant.
 3. **Convertir** les images hors budget en AVIF/WebP via `next/image` (déjà en
    place) — le format est choisi à la volée, seule la source doit être

@@ -9,8 +9,8 @@ ERRORS=0
 
 # Cibles : contenu marketing vitrine + README racine (pas les pages légales).
 TARGETS=(
-  "$ROOT/front/web/src/modules/vitrine"
-  "$ROOT/front/web/src/app/(landing)"
+  "$ROOT/front/web-surfaces/web-tenant-showcase/src/modules/vitrine"
+  "$ROOT/front/web-surfaces/web-tenant-showcase/src/app/(landing)"
   "$ROOT/README.md"
 )
 

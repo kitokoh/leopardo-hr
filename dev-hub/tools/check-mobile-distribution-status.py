@@ -3,7 +3,7 @@
 
 Le catalogue « Mon Logiciel » ne peut pas annoncer une application comme
 publiée/pilote si son canal de distribution est en échec. Cette garde compare
-la table versionnée `front/web/src/lib/mobile-distribution-status.ts` au
+la table versionnée `front/web-surfaces/web-tenant-showcase/src/lib/mobile-distribution-status.ts` au
 dernier run de `mobile-distribute-main.yml` sur `main` et échoue si :
 
   - un canal déclaré `ok` (ou absent) est en réalité en échec ;
@@ -27,7 +27,7 @@ import urllib.request
 
 REPO = os.environ.get("GITHUB_REPOSITORY", "kitokoh/leopardo-hr")
 TOKEN = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN") or ""
-STATUS_FILE = "front/web/src/lib/mobile-distribution-status.ts"
+STATUS_FILE = "front/web-surfaces/web-tenant-showcase/src/lib/mobile-distribution-status.ts"
 WORKFLOW = "mobile-distribute-main.yml"
 
 # Nom du job CI -> slug du catalogue.

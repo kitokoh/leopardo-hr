@@ -149,7 +149,7 @@ $webFeatureChanged = $false
 # catalogue n'est pas regenere. Les compter ici obligeait a ecrire une entree
 # de scenario de test pour une simple regeneration de checksums, ce qui vide
 # le registre de son sens (#9901).
-$generatedI18nPattern = '^(front/admin-dashboard/src/i18n/locales/|front/web/src/lib/i18n/locales/|front/mobile_apps/[^/]+/lib/l10n/)'
+$generatedI18nPattern = '^(front/web-surfaces/web-admin-dashboard/src/i18n/locales/|front/web-surfaces/web-tenant-showcase/src/lib/i18n/locales/|front/mobile_apps/[^/]+/lib/l10n/)'
 
 foreach ($line in $changedList) {
     if ($line -match $generatedI18nPattern) {
@@ -161,7 +161,7 @@ foreach ($line in $changedList) {
     if ($line -match '^(front/mobile_apps/)') {
         $mobileFeatureChanged = $true
     }
-    if ($line -match '^(front/admin-dashboard/src/|front/admin-dashboard/e2e/|front/admin-dashboard/playwright\.config\.js)') {
+    if ($line -match '^(front/web-surfaces/web-admin-dashboard/src/|front/web-surfaces/web-admin-dashboard/e2e/|front/web-surfaces/web-admin-dashboard/playwright\.config\.js)') {
         $webFeatureChanged = $true
     }
 }

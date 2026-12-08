@@ -1,6 +1,6 @@
 # Audit statique — Console admin Vue (Leopardo HR)
 
-- **Cible** : `front/admin-dashboard` (Vue 3 + Vite + Pinia + vue-router 5)
+- **Cible** : `front/web-surfaces/web-admin-dashboard` (Vue 3 + Vite + Pinia + vue-router 5)
 - **Repo** : `/home/user/.workspace/leopardo-hr` (branche courante, commit vérifié au 2026-08-15)
 - **Backend de référence** : `api/routes/api.php` + modules (`routes/modules/*.php`) — préfixe global `/api/v1`
 - **Méthode** : lecture statique croisée front ↔ routes/contrôleurs backend. Aucune modification effectuée.

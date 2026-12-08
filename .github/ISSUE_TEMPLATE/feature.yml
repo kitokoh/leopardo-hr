@@ -25,8 +25,8 @@ body:
   - type: input
     id: surface
     attributes:
-      label: "Surface (ex: api, front/web)"
-      description: Which part of the codebase does this feature touch? (e.g. api, front/web, front/admin-dashboard, front/mobile_apps/leopardo_employee, front/zkteco-kiosk, .github/workflows, docs)
+      label: "Surface (ex: api, front/web-surfaces/web-tenant-showcase)"
+      description: Which part of the codebase does this feature touch? (e.g. api, front/web-surfaces/web-tenant-showcase, front/web-surfaces/web-admin-dashboard, front/mobile_apps/leopardo_employee, front/zkteco-kiosk, .github/workflows, docs)
       placeholder: "api"
     validations:
       required: true

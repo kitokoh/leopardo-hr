@@ -21,7 +21,7 @@ use Illuminate\Http\Request;
 /**
  * Tableau de bord clinique — HC-008 (#7792, BC-31).
  *
- * Contrat consommé par `front/web/src/lib/health-api.ts` (type
+ * Contrat consommé par `front/web-surfaces/web-tenant-showcase/src/lib/health-api.ts` (type
  * `HealthDashboard`) : les noms de champs sont contractuels
  * (appointments_today, patients_count, admissions_active, occupancy,
  * month_revenue, currency, recent_patients).

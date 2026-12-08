@@ -14,11 +14,11 @@ jamais au checkout (leçon #2907 : « Start for free » → paywall 24 €/mois)
 
 | Fichier | Changement |
 |---|---|
-| `front/web/src/modules/vitrine/data/pricing.ts` | Plan Free ajouté ×4 locales (price/annual 0, 5 employés) |
-| `front/web/src/app/(landing)/pricing/page.tsx` | `getPlanHref` : `price === '0'` → `/signup?source=pricing_free` |
-| `front/web/src/modules/vitrine/components/PricingSection.tsx` | CTA Free + grille 4 colonnes (home) |
-| `front/web/src/modules/vitrine/data/pricing-faq.ts` | FAQ « Free » ×4 + plafonds 5/30/250/illimité |
-| `front/web/src/modules/vitrine/components/__tests__/pricing-checkout-alignment.test.ts` | 4 plans, Free ↔ 0/0 |
+| `front/web-surfaces/web-tenant-showcase/src/modules/vitrine/data/pricing.ts` | Plan Free ajouté ×4 locales (price/annual 0, 5 employés) |
+| `front/web-surfaces/web-tenant-showcase/src/app/(landing)/pricing/page.tsx` | `getPlanHref` : `price === '0'` → `/signup?source=pricing_free` |
+| `front/web-surfaces/web-tenant-showcase/src/modules/vitrine/components/PricingSection.tsx` | CTA Free + grille 4 colonnes (home) |
+| `front/web-surfaces/web-tenant-showcase/src/modules/vitrine/data/pricing-faq.ts` | FAQ « Free » ×4 + plafonds 5/30/250/illimité |
+| `front/web-surfaces/web-tenant-showcase/src/modules/vitrine/components/__tests__/pricing-checkout-alignment.test.ts` | 4 plans, Free ↔ 0/0 |
 | `CHANGELOG.md` | Entrée `[Unreleased]` |
 
 ## Pourquoi pas le checkout pour Free

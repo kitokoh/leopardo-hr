@@ -33,8 +33,8 @@ Corrigé en local puis re-fix mergé via #4584 (agent concurrent) + artefact ope
 ### Suites locales rendues vertes (avant/après)
 | Surface | Avant | Après |
 |---|---|---|
-| front/web jest | 14 failed | **534 passed** |
-| front/web tsc/eslint | 1 erreur TS | **0** |
+| front/web-surfaces/web-tenant-showcase jest | 14 failed | **534 passed** |
+| front/web-surfaces/web-tenant-showcase tsc/eslint | 1 erreur TS | **0** |
 | admin eslint | 4 erreurs | **0** |
 | admin vite build | — | **OK** |
 

@@ -11,7 +11,7 @@
 
 **Révision 2026-11-19 (#9648)** : le périmètre de la **règle de couche** est élargi à toutes les apps de `front/mobile_apps`. La **doctrine de surface** reste grand public. Voir « Révision — élargissement de la règle de couche ».
 
-**Révision 2026-11-19 (#9652-#9654)** : la règle de couche s'étend au **front web** (`front/web/src/modules`), avec `copy/` traité comme une couche dont le domaine ne dépend jamais. Voir « Révision — élargissement au front web ».
+**Révision 2026-11-19 (#9652-#9654)** : la règle de couche s'étend au **front web** (`front/web-surfaces/web-tenant-showcase/src/modules`), avec `copy/` traité comme une couche dont le domaine ne dépend jamais. Voir « Révision — élargissement au front web ».
 
 **Révision 2026-11-19 (#9657-#9659)** : `modules/vitrine` passe de `flat` à **`layered`**. La révision précédente l'avait explicitement laissé hors périmètre ; cette exclusion est levée. Voir « Révision — `vitrine` passe en `layered` ».
 
@@ -21,7 +21,7 @@
 
 ### Ce qu'ADR-0034 a établi, et ce qu'elle n'a pas couvert
 
-ADR-0034 fait de `front/web/src/modules/public-surfaces` la norme du front **web** grand public : découpe en cinq couches, `domain/` sans import framework, registre de verticales fail-closed, règle de couche opposée par un test.
+ADR-0034 fait de `front/web-surfaces/web-tenant-showcase/src/modules/public-surfaces` la norme du front **web** grand public : découpe en cinq couches, `domain/` sans import framework, registre de verticales fail-closed, règle de couche opposée par un test.
 
 Elle ne dit rien du **mobile**. Or `front/mobile_apps/leopardo_public` est la même surface produit, sur un autre canal : un visiteur qui scanne le QR code d'un commerce arrive sur la même fiche, avec la même promesse (consulter sans compte). Deux canaux, une seule doctrine — sinon la même verticale finit par porter deux identités visuelles et deux vocabulaires.
 
@@ -93,7 +93,7 @@ Une identité qui n'est consommée par aucun écran ne satisfait pas cette ADR. 
 
 ### 7. Les chemins et domaines sont alignés sur le registre web
 
-`basePath` et `canonicalDomain` d'une verticale mobile sont identiques à ceux de `front/web/src/modules/public-surfaces/<vertical>/identity/`. Un test verrouille les huit chemins. Une vitrine mobile et sa vitrine web ne peuvent pas se retrouver sur deux hôtes différents.
+`basePath` et `canonicalDomain` d'une verticale mobile sont identiques à ceux de `front/web-surfaces/web-tenant-showcase/src/modules/public-surfaces/<vertical>/identity/`. Un test verrouille les huit chemins. Une vitrine mobile et sa vitrine web ne peuvent pas se retrouver sur deux hôtes différents.
 
 ---
 
@@ -200,7 +200,7 @@ Ces cas sont documentés ici plutôt que corrigés : les « corriger » reviendr
 
 ### Le constat
 
-ADR-0034 fait de `front/web/src/modules/public-surfaces` la norme du front grand public, mais la règle de couche n'était **opposable nulle part** :
+ADR-0034 fait de `front/web-surfaces/web-tenant-showcase/src/modules/public-surfaces` la norme du front grand public, mais la règle de couche n'était **opposable nulle part** :
 
 | Garde existante | Périmètre réel | Ce qu'elle ne couvre pas |
 |---|---|---|
@@ -210,7 +210,7 @@ ADR-0034 fait de `front/web/src/modules/public-surfaces` la norme du front grand
 
 Une règle qui n'a pas de garde est une intention de revue. Elle ne survit pas à trois mois de pression produit.
 
-### Décision 1 — la règle de couche s'applique à tout `front/web/src/modules`
+### Décision 1 — la règle de couche s'applique à tout `front/web-surfaces/web-tenant-showcase/src/modules`
 
 `dev-hub/tools/check-web-layer-guard.sh` vérifie chaque `**/domain/` d'un module déclaré `layered`. Il refuse :
 
@@ -329,7 +329,7 @@ Quatre cas négatifs ont été vérifiés en exécution réelle, chacun échoue 
 
 ## Alternatives écartées
 
-**Étendre ADR-0034 par un paragraphe.** Écartée : ADR-0034 est une décision sur le **web** (elle remplace ADR-0030 et son périmètre est `front/web`). Y ajouter le mobile rendrait son périmètre flou et sa portée difficile à citer. Une ADR qui **étend** explicitement est plus lisible qu'une ADR qui grossit.
+**Étendre ADR-0034 par un paragraphe.** Écartée : ADR-0034 est une décision sur le **web** (elle remplace ADR-0030 et son périmètre est `front/web-surfaces/web-tenant-showcase`). Y ajouter le mobile rendrait son périmètre flou et sa portée difficile à citer. Une ADR qui **étend** explicitement est plus lisible qu'une ADR qui grossit.
 
 **Laisser l'ébauche en l'état.** Écartée : le registre n'était branché nulle part et `domain/` importait le framework. Ce n'était pas une architecture incomplète, c'était une architecture absente avec l'apparence d'une architecture présente — le pire des deux états.
 
@@ -344,12 +344,12 @@ Quatre cas négatifs ont été vérifiés en exécution réelle, chacun échoue 
 - `front/mobile_apps/leopardo_public/lib/features/surface/infrastructure/surface_theme.dart`
 - `front/mobile_apps/leopardo_public/test/architecture/layer_guard_test.dart`
 - `front/mobile_apps/leopardo_public/test/surface_identity_test.dart`
-- `front/web/src/modules/public-surfaces/__tests__/layer-guard.test.ts` (équivalent web)
+- `front/web-surfaces/web-tenant-showcase/src/modules/public-surfaces/__tests__/layer-guard.test.ts` (équivalent web)
 - `dev-hub/tools/check-mobile-layer-guard.sh` (garde partagée, sans Flutter)
 - `dev-hub/tools/mobile-layer-registry.txt` (état déclaré de chaque app)
 - `dev-hub/tools/check-web-layer-guard.sh` (garde web, sans Node)
 - `dev-hub/tools/web-layer-registry.txt` (état déclaré de chaque module web)
 - `.github/workflows/web-layer-guard.yml` (exécution CI web)
-- `front/web/src/modules/public-surfaces/copy/seat-labels.ts` (pont copie ↔ domaine)
+- `front/web-surfaces/web-tenant-showcase/src/modules/public-surfaces/copy/seat-labels.ts` (pont copie ↔ domaine)
 - `.github/workflows/mobile-layer-guard.yml` (exécution CI)
 - ADR-0034, ADR-0026

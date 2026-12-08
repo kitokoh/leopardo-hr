@@ -27,7 +27,7 @@ catégorie autonome d'outils numériques universels, accessible sans authentific
 depuis la vitrine publique, extensible et légère.
 
 ### Objectif
-Créer la fondation du module `front/web/src/modules/toolbox/` :
+Créer la fondation du module `front/web-surfaces/web-tenant-showcase/src/modules/toolbox/` :
 - types du catalogue (`ToolDefinition`, `ToolCategory`, `ToolWarningId`) ;
 - catalogue déclaratif `data/catalog.ts` (métadonnées pures, **aucune logique**) ;
 - registre `lib/registry.ts` (résolution slug, recherche, `generateStaticParams`) ;

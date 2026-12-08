@@ -9,8 +9,8 @@
 # ## Périmètre d'une vitrine
 #
 # Une vitrine verticale est concernée par un diff dès qu'il touche :
-#   - son bounded context  : front/web/src/modules/public-surfaces/<v>/**
-#   - sa route publique    : front/web/src/app/<basePath>/**
+#   - son bounded context  : front/web-surfaces/web-tenant-showcase/src/modules/public-surfaces/<v>/**
+#   - sa route publique    : front/web-surfaces/web-tenant-showcase/src/app/<basePath>/**
 #   - ou le NOYAU partagé  : kernel/**, copy/**, registry.ts, index.ts
 #
 # Une modification du noyau concerne TOUTES les vitrines — c'est le prix de la
@@ -72,9 +72,9 @@ SURFACES=(
 )
 
 # --- Verticales SANS projet Vercel dédié -------------------------------------
-# #9638. Une verticale peut être servie par `front/web` lui-même (même build,
+# #9638. Une verticale peut être servie par `front/web-surfaces/web-tenant-showcase` lui-même (même build,
 # même projet Vercel) au lieu d'avoir son propre projet. C'est le cas d'Emploi :
-# `/emploi` est une route de `front/web`, pas un déploiement séparé.
+# `/emploi` est une route de `front/web-surfaces/web-tenant-showcase`, pas un déploiement séparé.
 #
 # Ces verticales restent dans `SURFACES` (la garde de parité et la détection les
 # connaissent, et un diff qui les touche est bien signalé), mais elles sont
@@ -90,7 +90,7 @@ NO_VERCEL_SURFACES=(
 # --- Verticales EN ATTENTE de provisionnement Vercel --------------------------
 # Une verticale qui AURA son projet Vercel mais dont les secrets ne sont pas
 # encore posés. Différence avec `NO_VERCEL_SURFACES` : là-bas le projet
-# n'existera JAMAIS (la vitrine est servie par `front/web`) ; ici il existera,
+# n'existera JAMAIS (la vitrine est servie par `front/web-surfaces/web-tenant-showcase`) ; ici il existera,
 # c'est une action propriétaire en cours.
 #
 # Pourquoi cette liste existe : la règle #7994 §4 (« un push main qui touche une
@@ -131,10 +131,10 @@ while IFS= read -r path; do
 
   # Noyau partagé : toute la surface est concernée.
   case "${path}" in
-    front/web/src/modules/public-surfaces/kernel/*|\
-    front/web/src/modules/public-surfaces/copy/*|\
-    front/web/src/modules/public-surfaces/registry.ts|\
-    front/web/src/modules/public-surfaces/index.ts|\
+    front/web-surfaces/web-tenant-showcase/src/modules/public-surfaces/kernel/*|\
+    front/web-surfaces/web-tenant-showcase/src/modules/public-surfaces/copy/*|\
+    front/web-surfaces/web-tenant-showcase/src/modules/public-surfaces/registry.ts|\
+    front/web-surfaces/web-tenant-showcase/src/modules/public-surfaces/index.ts|\
     .github/workflows/public-surfaces-deploy.yml|\
     dev-hub/tools/detect-changed-surfaces.sh)
       SHARED=1
@@ -147,13 +147,13 @@ while IFS= read -r path; do
     base_path="${entry##*$'\t'}"
 
     # Bounded context de la verticale.
-    if [[ "${path}" == "front/web/src/modules/public-surfaces/${vertical}/"* ]]; then
+    if [[ "${path}" == "front/web-surfaces/web-tenant-showcase/src/modules/public-surfaces/${vertical}/"* ]]; then
       HIT["${vertical}"]=1
       continue 2
     fi
 
     # Route publique de la verticale (`/stay` couvre `/stay/**`).
-    if [[ "${path}" == "front/web/src/app${base_path}" || "${path}" == "front/web/src/app${base_path}/"* ]]; then
+    if [[ "${path}" == "front/web-surfaces/web-tenant-showcase/src/app${base_path}" || "${path}" == "front/web-surfaces/web-tenant-showcase/src/app${base_path}/"* ]]; then
       HIT["${vertical}"]=1
       continue 2
     fi

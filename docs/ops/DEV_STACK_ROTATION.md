@@ -168,7 +168,7 @@ faire. Seul l'échec du hook de la stack ACTIVE fait échouer le pipeline.
    `main`, la stack B se déploie toute seule (fan-out, § 6).
 4. **Secrets CI** (optionnels mais recommandés) : `DEV_STACK_B_RENDER_API_KEY`
    (reseed à distance), front Vercel B : déployer une fois
-   (`vercel deploy --prod` depuis `front/web`, projet du compte B, avec
+   (`vercel deploy --prod` depuis `front/web-surfaces/web-tenant-showcase`, projet du compte B, avec
    l'env qui pointe sur l'API B — cf. la note travel-web de
    `DEPLOYMENT_URLS.md` pour le déploiement CLI sans « Login Connection »).
 5. **Registre** : PR qui renseigne les URLs/ids réels de `b` dans

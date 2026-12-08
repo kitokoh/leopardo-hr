@@ -3,7 +3,7 @@
 ## Problème
 
 L'audit 360° 2026-08-15 (expert QA) a relevé ~700 lignes de modules morts dans la
-vitrine `front/web` — zéro import dans `src/` (hors barrels qui ne sont eux-mêmes
+vitrine `front/web-surfaces/web-tenant-showcase` — zéro import dans `src/` (hors barrels qui ne sont eux-mêmes
 jamais consommés) :
 
 - `components/animations/` : `AnimatedCounter.tsx`, `GradientOrbs.tsx`,

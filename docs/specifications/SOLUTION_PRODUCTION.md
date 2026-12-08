@@ -109,7 +109,7 @@ Deux ports isolent l'infrastructure :
   signalée, tâches affectées avec bouton « Terminer », état « pas encore producteur » avec le
   geste de déclaration.
 - Module `production` dans le catalogue mobile, la verticale, `MANAGER_MODULE_ROLES` et les types ;
-  parité stricte avec `front/web/src/lib/client-features.ts`.
+  parité stricte avec `front/web-surfaces/web-tenant-showcase/src/lib/client-features.ts`.
 
 ### 3.6 Enregistrements
 

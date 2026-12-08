@@ -29,10 +29,10 @@ Le francais reste la langue de developpement. Les langues cible prioritaires son
 
 ### Admin dashboard
 
-- `front/admin-dashboard/src/i18n/locales/fr.json`
-- `front/admin-dashboard/src/i18n/locales/en.json`
-- `front/admin-dashboard/src/i18n/locales/ar.json`
-- `front/admin-dashboard/src/i18n/locales/tr.json`
+- `front/web-surfaces/web-admin-dashboard/src/i18n/locales/fr.json`
+- `front/web-surfaces/web-admin-dashboard/src/i18n/locales/en.json`
+- `front/web-surfaces/web-admin-dashboard/src/i18n/locales/ar.json`
+- `front/web-surfaces/web-admin-dashboard/src/i18n/locales/tr.json`
 
 ## Fichiers a eviter
 
@@ -78,7 +78,7 @@ Mission :
 - Traduire/reviser uniquement les fichiers anglais autorises :
   - shared/i18n/locales/en.json
   - front/mobile_apps/leopardo_core/lib/l10n/app_en.arb
-  - front/admin-dashboard/src/i18n/locales/en.json
+  - front/web-surfaces/web-admin-dashboard/src/i18n/locales/en.json
 - Utiliser le francais comme langue source.
 - Garder exactement les memes cles, structure JSON/ARB et placeholders.
 - Ne pas modifier les composants, controllers, routes, tests ou fichiers generes.
@@ -107,7 +107,7 @@ Mission :
 - Traduire/reviser uniquement les fichiers arabes autorises :
   - shared/i18n/locales/ar.json
   - front/mobile_apps/leopardo_core/lib/l10n/app_ar.arb
-  - front/admin-dashboard/src/i18n/locales/ar.json
+  - front/web-surfaces/web-admin-dashboard/src/i18n/locales/ar.json
 - Utiliser le francais comme langue source.
 - Garder exactement les memes cles, structure JSON/ARB et placeholders.
 - Ne pas modifier les composants, controllers, routes, tests ou fichiers generes.
@@ -137,7 +137,7 @@ Mission :
 - Traduire/reviser uniquement les fichiers turcs autorises :
   - shared/i18n/locales/tr.json
   - front/mobile_apps/leopardo_core/lib/l10n/app_tr.arb
-  - front/admin-dashboard/src/i18n/locales/tr.json
+  - front/web-surfaces/web-admin-dashboard/src/i18n/locales/tr.json
 - Utiliser le francais comme langue source.
 - Garder exactement les memes cles, structure JSON/ARB et placeholders.
 - Ne pas modifier les composants, controllers, routes, tests ou fichiers generes.

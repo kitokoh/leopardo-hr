@@ -33,7 +33,7 @@ SOURCE = ROOT / "leopardo_public"
 
 # ── Les huit verticales ─────────────────────────────────────────────────────
 # `vertical` est le code canonique du registre (`SurfaceVertical.code`), donc
-# identique au web (`front/web/src/modules/public-surfaces/<vertical>/`).
+# identique au web (`front/web-surfaces/web-tenant-showcase/src/modules/public-surfaces/<vertical>/`).
 APPS = [
     {
         "vertical": "restaurant",
@@ -636,7 +636,7 @@ BOOTSTRAP = """/**
  * n'exécutent pas JavaScript verront encore les balises statiques
  * d'`index.html`. Pour une vraie carte sociale par établissement, il faut un
  * rendu serveur du `<head>` — c'est le rôle de la vitrine Next.js
- * (`front/web/src/app/{web_path}`), déjà en place. Ce script améliore le titre
+ * (`front/web-surfaces/web-tenant-showcase/src/app/{web_path}`), déjà en place. Ce script améliore le titre
  * côté navigateur et l'aperçu des crawlers qui exécutent JS.
  *
  * ## Pourquoi une seule verticale ici

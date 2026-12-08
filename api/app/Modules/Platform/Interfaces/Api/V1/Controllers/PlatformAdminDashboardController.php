@@ -12,7 +12,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Cockpit super-admin — contrat SPA front/admin-dashboard (issue #1764).
+ * Cockpit super-admin — contrat SPA front/web-surfaces/web-admin-dashboard (issue #1764).
  *
  * Les endpoints /admin/dashboard/* étaient appelés par le SPA admin sans
  * exister côté API (404 en production). Implémentation côté API (décision

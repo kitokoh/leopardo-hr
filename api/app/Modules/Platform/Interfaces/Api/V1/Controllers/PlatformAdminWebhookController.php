@@ -19,7 +19,7 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Str;
 
 /**
- * Webhooks — vue cross-tenant super-admin (contrat SPA front/admin-dashboard,
+ * Webhooks — vue cross-tenant super-admin (contrat SPA front/web-surfaces/web-admin-dashboard,
  * issue #2634 : WebhooksView appelait /v1/webhooks* scopées tenant → 401).
  *
  * Lecture/actions cross-tenant (console plateforme) : la mutation reste

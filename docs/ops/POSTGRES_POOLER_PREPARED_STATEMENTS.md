@@ -39,7 +39,7 @@ déjà chauds du pooler.
 |---|---|---|
 | **Rejeu ciblé** | `api/app/Http/Middleware/RetryTransientDatabaseErrors.php` (branché en tête du groupe `api`) | sur erreur Postgres **transitoire** et méthode **idempotente** (GET/HEAD/OPTIONS) : fermeture de la connexion + **un** rejeu. Les méthodes non idempotentes ne sont **jamais** rejouées (pas de double écriture). |
 | **Réponse dégradée documentée** | même middleware | si le rejeu échoue aussi : **503** `{"error":"SERVICE_UNAVAILABLE","code":"DB_TRANSIENT","retryable":true}` + `Retry-After` — au lieu d'un 500 nu. Une vraie erreur applicative (`42703`, etc.) n'est **pas** masquée. |
-| **Côté client** | `front/web/src/app/auth/login/page.tsx` | un échec de `/auth/me` **après** un login réussi n'affiche plus un message d'identifiants : état « session créée, espace indisponible » + bouton de reprise qui **recharge le profil** (jamais les identifiants). i18n ×4. |
+| **Côté client** | `front/web-surfaces/web-tenant-showcase/src/app/auth/login/page.tsx` | un échec de `/auth/me` **après** un login réussi n'affiche plus un message d'identifiants : état « session créée, espace indisponible » + bouton de reprise qui **recharge le profil** (jamais les identifiants). i18n ×4. |
 
 ## 4. Le levier de fond (à arbitrer côté hébergeur)
 
@@ -81,6 +81,6 @@ dev-hub/tools/check-deploy-drift.sh --url "$DEV_API_BASE_URL" --expect origin/ma
 
 - Issue #7479 · middleware `api/app/Http/Middleware/RetryTransientDatabaseErrors.php`
 - Tests : `api/tests/Feature/Auth/RetryTransientDatabaseErrorsTest.php`,
-  `front/web/src/app/auth/login/__tests__/login-session-recovery.test.tsx`
+  `front/web-surfaces/web-tenant-showcase/src/app/auth/login/__tests__/login-session-recovery.test.tsx`
 - Migrations au boot et hôte direct : `docs/ops/RENDER_DEV_PROD_TOPOLOGY.md` (§ migrations)
 - Vérifications d'environnement : `docs/ops/RENDER_DEV_ALIGNMENT.md`

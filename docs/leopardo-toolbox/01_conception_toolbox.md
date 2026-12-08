@@ -8,7 +8,7 @@
 
 ## 0. Résumé exécutif
 
-Leopardo Toolbox est livré comme **module frontend autonome** dans la vitrine Next.js (`front/web`), à calcul **100 % côté client**, sans backend dédié dans le premier périmètre. Trois principes :
+Leopardo Toolbox est livré comme **module frontend autonome** dans la vitrine Next.js (`front/web-surfaces/web-tenant-showcase`), à calcul **100 % côté client**, sans backend dédié dans le premier périmètre. Trois principes :
 
 1. **Autonome** : pas un module RH ni une sous-catégorie métier — catégorie à part entière de la vitrine publique.
 2. **Extensible** : catalogue d'outils déclaratif (métadonnées JSON/TS) découplé de la logique de calcul pure (fonctions pures testées).
@@ -21,12 +21,12 @@ Leopardo Toolbox est livré comme **module frontend autonome** dans la vitrine N
 | Composant | Stack | Rôle |
 |---|---|---|
 | `api/` | Laravel PHP 8.4, PostgreSQL multi-tenant | Backend métier (39 modules DDD sous `app/Modules/`, socle `Core/Auth`, `Core/Tenant`, `Core/Feature`) |
-| `front/web/` | Next.js 16 (App Router), React 19, TypeScript 5.9, Tailwind 4, Framer Motion | **Vitrine publique** + dashboard SaaS (déployé Vercel) |
+| `front/web-surfaces/web-tenant-showcase/` | Next.js 16 (App Router), React 19, TypeScript 5.9, Tailwind 4, Framer Motion | **Vitrine publique** + dashboard SaaS (déployé Vercel) |
 | `front/mobile_apps/` | Flutter (9 apps) | Apps mobiles |
-| `front/admin-dashboard/` | Vue 3 | Console super-admin plateforme |
+| `front/web-surfaces/web-admin-dashboard/` | Vue 3 | Console super-admin plateforme |
 | `shared/i18n/` | JSON 4 langues (fr, en, ar, tr) | Source unique des traductions, propagée vers web/backend/mobile |
 
-### 1.2 Vitrine publique (`front/web`)
+### 1.2 Vitrine publique (`front/web-surfaces/web-tenant-showcase`)
 
 - **Routes** : groupe `(landing)` pour les pages marketing (pricing, employes, comptabilite, marketing, decouvrir, blog, guides, …) ; groupe `(dashboard)` pour les zones connectées ; routes publiques racine (`/vitrine/[slug]`, `/restaurants`, `/decouvrir`, `/packs`, `/trade`, …).
 - **Navigation** : `Navbar.tsx` (≤ 7 entrées, libellés i18n `vitrine.nav.*`) et `Footer.tsx` (route map `getFooterHref()`).
@@ -42,7 +42,7 @@ Leopardo Toolbox est livré comme **module frontend autonome** dans la vitrine N
 
 ### 1.4 Contraintes de gouvernance (critiques pour cette mission)
 
-- **Verrou vitrine (2026-10-28)** : `.github/workflows/vitrine-lock-guard.yml` + `dev-hub/tools/check-vitrine-agent-lock.sh` bloquent toute PR touchant `front/web/src/modules/vitrine/**` ou `front/web/src/app/(landing)/**` **sauf si** : branche préfixée `feat|fix|chore|mkt|agent)/vitrine-`, auteur `kitokoh`, ou label `vitrine-authorized`.
+- **Verrou vitrine (2026-10-28)** : `.github/workflows/vitrine-lock-guard.yml` + `dev-hub/tools/check-vitrine-agent-lock.sh` bloquent toute PR touchant `front/web-surfaces/web-tenant-showcase/src/modules/vitrine/**` ou `front/web-surfaces/web-tenant-showcase/src/app/(landing)/**` **sauf si** : branche préfixée `feat|fix|chore|mkt|agent)/vitrine-`, auteur `kitokoh`, ou label `vitrine-authorized`.
   → **Notre branche devra donc être préfixée `vitrine-`** (ex. `feat/vitrine-toolbox`) pour intégrer la Toolbox dans la navbar/footer de la vitrine.
 - **Freeze Scope 60j (#5147)** : expiré (gate J60 `held` le 2026-10-26) — plus de contrainte de revue, mais prudence de non-régression.
 - **Registre BC (#5859)** : nouveau bounded context = enregistrement dans `dev-hub/governance/bounded-context-registry.json` + label. Notre position : **pas de BC backend** (aucune logique côté API au premier périmètre), la Toolbox vit dans le frontend vitrine ; un registre « BC-Toolbox » n'est requis que si on ajoute un module backend plus tard — et il faudra alors une décision explicite (exigence mission : « pas de Bounded Context supplémentaire sans justification architecturale »).
@@ -58,7 +58,7 @@ Leopardo Toolbox est livré comme **module frontend autonome** dans la vitrine N
 
 | # | Décision | Justification | Statut |
 |---|---|---|---|
-| D1 | Toolbox = **module frontend autonome** `front/web/src/modules/toolbox/**` (pas de BC backend) | Calculs purs côté client (exigence mission), zéro risque pour le Business OS, coût minimal | ✅ posée |
+| D1 | Toolbox = **module frontend autonome** `front/web-surfaces/web-tenant-showcase/src/modules/toolbox/**` (pas de BC backend) | Calculs purs côté client (exigence mission), zéro risque pour le Business OS, coût minimal | ✅ posée |
 | D2 | **Calcul 100 % client** au premier périmètre ; **aucun endpoint API dédié** | « Calculs côté client quand c'est approprié ; pas d'API backend par calculatrice » | ✅ posée |
 | D3 | Catalogue **déclaratif** : `data/catalog.ts` (métadonnées) + un module par outil (`tools/<slug>/logic.ts` + `tool-page.tsx` + `form.tsx`) | « métadonnées séparées de la logique » ; ajout d'un outil = 1 dossier + 1 entrée catalogue | ✅ posée |
 | D4 | Accès **sans authentification** sur `/outils` + `/outils/[slug]` (hors `PROTECTED_PREFIXES`) | Exigence mission | ✅ posée |
@@ -74,7 +74,7 @@ Leopardo Toolbox est livré comme **module frontend autonome** dans la vitrine N
 ### 3.1 Placement dans le monorepo
 
 ```
-front/web/src/modules/toolbox/
+front/web-surfaces/web-tenant-showcase/src/modules/toolbox/
 ├── AGENTS.md                  # Règles du module (autonomie, interdictions)
 ├── README.md                  # Mode d'emploi de contribution
 ├── index.ts                   # Exports publics du module

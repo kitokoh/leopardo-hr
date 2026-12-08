@@ -9,7 +9,7 @@
 
 ## 1. Contexte
 
-Leopardo a deux espaces web : `front/admin-dashboard` (super-admin plateforme) et `front/web`
+Leopardo a deux espaces web : `front/web-surfaces/web-admin-dashboard` (super-admin plateforme) et `front/web-surfaces/web-tenant-showcase`
 (portail unique du client/tenant — fondateur de PME et ses collaborateurs). Le fondateur veut
 garantir quatre capacités côté client :
 
@@ -33,7 +33,7 @@ garantir quatre capacités côté client :
 | Invitations collaborateurs | `user_invitations`, `UserInvitationService`, mail d'activation par lien (choix du mot de passe par l'invité — plus sûr que des identifiants en clair), UI `settings/team` (#7555) | pas de révocation d'invitation ; rôles proposés limités |
 | Accès par module | `api.manager:<roles>` (enum `manager_role`), `hasRoleAccess()` front | 1 seul rôle par collaborateur, pas de composition multi-modules ; front autorise par défaut hors modules listés ; rien pour « support » |
 | Billing | Module `Billing` complet (plans, souscription, factures PDF, checkout/portal Stripe, webhooks idempotents) | aucun email de facture/reçu ; `stripe_invoice_id` jamais rapproché ; prix dupliqués (env / plans admin / `GenerateMonthlyInvoices`) |
-| Tickets | API tenant complète (`/support-tickets`), UI admin plateforme (`SupportTicketsView.vue`), permission plateforme `support.manage` | **aucune UI tenant** dans front/web (i18n déjà prête) ; zéro notification email ; pas de délégation tenant |
+| Tickets | API tenant complète (`/support-tickets`), UI admin plateforme (`SupportTicketsView.vue`), permission plateforme `support.manage` | **aucune UI tenant** dans front/web-surfaces/web-tenant-showcase (i18n déjà prête) ; zéro notification email ; pas de délégation tenant |
 | Crédits IA | Budgets techniques (`TokenBudgetGuard`), quotas en cache **volatils** avec plan codé en dur `'starter'` | tout est à créer : ledger, achat one-shot Stripe, décompte persistant, UI billing |
 
 ## 3. Cible
@@ -56,7 +56,7 @@ garantir quatre capacités côté client :
 
 ### 3.2 Tickets côté client + notifications (BC-01 PLATFORM)
 
-- Page `front/web` `(dashboard)/support` : liste (statut, catégorie, priorité), création,
+- Page `front/web-surfaces/web-tenant-showcase` `(dashboard)/support` : liste (statut, catégorie, priorité), création,
   fil de messages, réponse, clôture — consomme l'API existante `/api/v1/support-tickets`,
   réutilise les clés i18n `support_tickets` déjà présentes.
 - Accès : visible pour `principal` + collaborateurs ayant le grant `support` (cf. 3.1).

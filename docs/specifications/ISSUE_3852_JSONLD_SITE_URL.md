@@ -4,7 +4,7 @@
 
 ## Constat
 
-`front/web/src/components/JsonLd.tsx` utilisait
+`front/web-surfaces/web-tenant-showcase/src/components/JsonLd.tsx` utilisait
 `https://gestionemployer-backend.vercel.app` comme fallback — le domaine
 explicitement interdit par #1775 (entreprise US sans rapport) — alors que
 `getSiteUrl()` (#2656) est la source canonique.

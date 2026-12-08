@@ -2,8 +2,8 @@
 
 > **Statut** : Spécification de référence (lot BC-10 RECRUITMENT).
 > **Bounded context** : BC-10 RECRUITMENT (`dev-hub/governance/bounded-context-registry.json`).
-> **Surfaces** : `api/` (Laravel), `front/web/` (Next.js — portail public),
-> `front/admin-dashboard/` (Vue — console plateforme).
+> **Surfaces** : `api/` (Laravel), `front/web-surfaces/web-tenant-showcase/` (Next.js — portail public),
+> `front/web-surfaces/web-admin-dashboard/` (Vue — console plateforme).
 > **Règle d'or AGENTS.md** : ce document précède la création des issues GitHub
 > et l'implémentation. Il est la référence unique du lot.
 

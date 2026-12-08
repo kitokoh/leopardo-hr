@@ -19,7 +19,7 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/e2e-isolated.yml'
-      - 'front/admin-dashboard/e2e/**'
+      - 'front/web-surfaces/web-admin-dashboard/e2e/**'
 
 permissions:
   contents: read
@@ -124,10 +124,10 @@ jobs:
         with:
           node-version: '20.x'
           cache: 'npm'
-          cache-dependency-path: 'front/admin-dashboard/package-lock.json'
+          cache-dependency-path: 'front/web-surfaces/web-admin-dashboard/package-lock.json'
 
       - name: Install admin-dashboard dependencies
-        working-directory: front/admin-dashboard
+        working-directory: front/web-surfaces/web-admin-dashboard
         run: npm ci
 
       # #9230 — le build DOIT porter la dérogation `VITE_ALLOW_DIRECT_API_IN_PROD`.
@@ -142,18 +142,18 @@ jobs:
       # job, et ce bundle n'est jamais déployé — figer son URL n'a aucune
       # conséquence. C'est exactement le cas d'usage prévu par la garde.
       - name: Build admin-dashboard (API isolée embarquée)
-        working-directory: front/admin-dashboard
+        working-directory: front/web-surfaces/web-admin-dashboard
         env:
           VITE_API_URL: http://127.0.0.1:8000/api/v1
           VITE_ALLOW_DIRECT_API_IN_PROD: 'true'
         run: npm run build
 
       - name: Install Playwright
-        working-directory: front/admin-dashboard
+        working-directory: front/web-surfaces/web-admin-dashboard
         run: npx playwright install --with-deps chromium
 
       - name: Serve admin build (vite preview, port 4173)
-        working-directory: front/admin-dashboard
+        working-directory: front/web-surfaces/web-admin-dashboard
         env:
           VITE_API_URL: http://127.0.0.1:8000/api/v1
           VITE_ALLOW_DIRECT_API_IN_PROD: 'true'
@@ -171,7 +171,7 @@ jobs:
           exit 1
 
       - name: Run the 10 previously-skipped E2E workflows (issue #4101)
-        working-directory: front/admin-dashboard
+        working-directory: front/web-surfaces/web-admin-dashboard
         env:
           CI: 'true'
           BASE_URL: http://127.0.0.1:4173
@@ -186,7 +186,7 @@ jobs:
         with:
           name: e2e-isolated-playwright-report
           path: |
-            front/admin-dashboard/playwright-report/
-            front/admin-dashboard/test-results/
+            front/web-surfaces/web-admin-dashboard/playwright-report/
+            front/web-surfaces/web-admin-dashboard/test-results/
           if-no-files-found: ignore
           retention-days: 14

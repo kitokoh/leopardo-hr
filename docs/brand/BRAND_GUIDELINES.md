@@ -1,7 +1,7 @@
 # Leopardo — Guide de marque officiel
 
-> Issue #9194 · Source de vérité des tokens : `front/web/src/modules/vitrine/lib/brand-tokens.ts`
-> Assets : `front/web/public/brand/`
+> Issue #9194 · Source de vérité des tokens : `front/web-surfaces/web-tenant-showcase/src/modules/vitrine/lib/brand-tokens.ts`
+> Assets : `front/web-surfaces/web-tenant-showcase/public/brand/`
 
 Ce document est destiné au département marketing **et** aux développeurs. Il
 décrit l'identité visuelle officielle de Leopardo et les règles d'usage des

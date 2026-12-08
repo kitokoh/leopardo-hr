@@ -17,7 +17,7 @@ CHANGELOG.md merge=union
 # utiliser actions/checkout avec lfs: true (fait sur tous les workflows).
 *.png   filter=lfs diff=lfs merge=lfs -text
 # assets/branding : PNG commités en binaire (pas de pointers LFS) — même
-# exception que front/web/public/*.png (#5698, valide-and-sync git diff).
+# exception que front/web-surfaces/web-tenant-showcase/public/*.png (#5698, valide-and-sync git diff).
 assets/branding/*.png !filter !diff !merge -text
 *.jpg   filter=lfs diff=lfs merge=lfs -text
 *.jpeg  filter=lfs diff=lfs merge=lfs -text
@@ -36,9 +36,9 @@ assets/branding/*.png !filter !diff !merge -text
 # cassées), et git-lfs ≥3.7 les réécrit au checkout CI (devraient être des
 # pointeurs) → la garde `validate-and-sync` (`git diff --exit-code`) rougissait
 # sur main et toutes les PRs. Exemptés du filtre LFS : binaires réels stables.
-front/web/public/*.png          !filter !diff !merge -text
+front/web-surfaces/web-tenant-showcase/public/*.png          !filter !diff !merge -text
 # #8528 (constat 2026-10-16) : l'exception ci-dessus est un glob `*` de git —
-# il NE franchit PAS `/`, donc `front/web/public/brand/*.png` (mascotte 404 de
+# il NE franchit PAS `/`, donc `front/web-surfaces/web-tenant-showcase/public/brand/*.png` (mascotte 404 de
 # la PR branding #8526) restait sous le filtre LFS global `*.png`. Commité en
 # pointeur, il est réécrit en binaire réel par git-lfs ≥ 3.7 au checkout CI →
 # `validate-and-sync` (`git diff --exit-code`) rougissait sur main. Les deux
@@ -48,47 +48,47 @@ front/web/public/*.png          !filter !diff !merge -text
 # les 8 visuels Open Graph de vitrines (`og/surfaces/<vertical>.png`) restaient
 # sous le filtre LFS global `*.png` et étaient commités en POINTEURS. Même
 # trou que #10277 pour `surfaces/**` : on généralise à tout `og/**`.
-front/web/public/og/**/*.png    !filter !diff !merge -text
-front/web/public/og/*.png       !filter !diff !merge -text
-front/web/public/brand/*.png    !filter !diff !merge -text
+front/web-surfaces/web-tenant-showcase/public/og/**/*.png    !filter !diff !merge -text
+front/web-surfaces/web-tenant-showcase/public/og/*.png       !filter !diff !merge -text
+front/web-surfaces/web-tenant-showcase/public/brand/*.png    !filter !diff !merge -text
 # #10324 — même trou pour les captures produit : `screenshots/*.png` ne
 # franchit pas `/`, donc `screenshots/web/*.png`, `screenshots/admin/*.png`,
 # `screenshots/kiosk/*.png` et `screenshots/web-offline/*.png` (32 fichiers
 # servis par la vitrine) restaient en pointeurs LFS.
-front/web/public/screenshots/**/*.png !filter !diff !merge -text
-front/web/public/screenshots/*.png !filter !diff !merge -text
-front/web/public/surfaces/**/*.png !filter !diff !merge -text
+front/web-surfaces/web-tenant-showcase/public/screenshots/**/*.png !filter !diff !merge -text
+front/web-surfaces/web-tenant-showcase/public/screenshots/*.png !filter !diff !merge -text
+front/web-surfaces/web-tenant-showcase/public/surfaces/**/*.png !filter !diff !merge -text
 # #10304 (constat 2026-12-05) : même trou pour les PNG d'installation d'une
-# vitrine posée à la racine (`front/web/public/salon/*.png`, #10238). Plutôt
+# vitrine posée à la racine (`front/web-surfaces/web-tenant-showcase/public/salon/*.png`, #10238). Plutôt
 # que d'ajouter une exception par dossier à chaque nouvelle vitrine, on
-# généralise : TOUT PNG sous `front/web/public/` est un binaire réel, jamais
+# généralise : TOUT PNG sous `front/web-surfaces/web-tenant-showcase/public/` est un binaire réel, jamais
 # un pointeur LFS (Vercel ne résout pas LFS, et `validate-and-sync` compare
 # le checkout CI au contenu commité).
-front/web/public/**/*.png       !filter !diff !merge -text
+front/web-surfaces/web-tenant-showcase/public/**/*.png       !filter !diff !merge -text
 # #10324 (constat 2026-12-07) : l'extraction de `(dashboard)` dans
-# `front/dashboard` (ADR-0039 etape 1) a apporte ses propres PNG d'installation
-# (`front/dashboard/public/apple-touch-icon.png`), qui restaient sous le filtre
+# `front/web-surfaces/web-tenant-dashboard` (ADR-0039 etape 1) a apporte ses propres PNG d'installation
+# (`front/web-surfaces/web-tenant-dashboard/public/apple-touch-icon.png`), qui restaient sous le filtre
 # LFS global `*.png` et etaient commites en octets reels. Au checkout CI
 # (`lfs: false`) git-lfs les reecrit en pointeurs : « Encountered 1 file that
 # should have been a pointer, but wasn't », donc « Lint OpenAPI contract »
-# echouait avant meme de lire le contrat. Meme regle que `front/web/public/**` :
+# echouait avant meme de lire le contrat. Meme regle que `front/web-surfaces/web-tenant-showcase/public/**` :
 # TOUT PNG sous `public/` d'une app front est un binaire reel, jamais un pointeur.
-front/dashboard/public/**/*.png !filter !diff !merge -text
-front/dashboard/public/*.png    !filter !diff !merge -text
-# #10277 (constat 2026-12-05) : le glob `front/web/public/*.png` ne franchit
+front/web-surfaces/web-tenant-dashboard/public/**/*.png !filter !diff !merge -text
+front/web-surfaces/web-tenant-dashboard/public/*.png    !filter !diff !merge -text
+# #10277 (constat 2026-12-05) : le glob `front/web-surfaces/web-tenant-showcase/public/*.png` ne franchit
 # pas `/`, donc les 5 PNG d'installation de chaque vitrine
 # (`public/surfaces/<vertical>/*.png`, #10272) restaient sous le filtre LFS
 # global `*.png`. Au checkout CI (`lfs: false`), git-lfs les réécrit en
 # pointeurs : `git diff --exit-code` de `validate-and-sync` voyait 40 binaires
 # modifiés et I18N Enterprise rougissait sur main. Même exception que
-# `front/web/public/*.png` (#5698).
+# `front/web-surfaces/web-tenant-showcase/public/*.png` (#5698).
 
-front/web/public/videos/*       !filter !diff !merge -text
+front/web-surfaces/web-tenant-showcase/public/videos/*       !filter !diff !merge -text
 # Mascotte Leo (#7682) : webp vitrine commités en binaires réels — même
-# exception que front/web/public/*.png (Vercel ne résout pas LFS, et le
+# exception que front/web-surfaces/web-tenant-showcase/public/*.png (Vercel ne résout pas LFS, et le
 # filtre lfs ferait rougir validate-and-sync via git diff --exit-code).
-front/web/public/brand/*.webp   !filter !diff !merge -text
-front/web-offline/public/*.png  !filter !diff !merge -text
+front/web-surfaces/web-tenant-showcase/public/brand/*.webp   !filter !diff !merge -text
+front/web-surfaces/web-offline/public/*.png  !filter !diff !merge -text
 front/mobile_apps/**/*.png        !filter !diff !merge -text
 # #10064 (constat 2026-12-01) : `front/mobile_expo/` (app Expo ajoutée en
 # #10022) n'était couvert par AUCUNE exception — ses 4 PNG (icon, favicon,
@@ -99,7 +99,7 @@ front/mobile_apps/**/*.png        !filter !diff !merge -text
 # que `front/mobile_apps/**/*.png` ci-dessus (#5698).
 front/mobile_expo/**/*.png        !filter !diff !merge -text
 # site/gh-pages (Pages #6827) : images commitées en binaire — même exception
-# que assets/branding et front/web/public (#5698). Doit venir APRÈS les règles
+# que assets/branding et front/web-surfaces/web-tenant-showcase/public (#5698). Doit venir APRÈS les règles
 # globales *.png/*.jpg/*.webp filter=lfs : dans .gitattributes la dernière
 # règle gagnante prime (sans cela validate-and-sync reste rouge sur les jpg).
 site/gh-pages/assets/*.png !filter !diff !merge -text
@@ -109,7 +109,7 @@ site/gh-pages/assets/*.webp !filter !diff !merge -text
 site/gh-pages/assets/*.gif !filter !diff !merge -text
 # Captures de mission (docs/mission-leopardo/captures/) : JPG commités en
 # binaires réels, pas en pointeurs LFS — même exception que site/gh-pages et
-# front/web/public (#5698, #8528, #8526). Sans cette règle, `validate-and-sync`
+# front/web-surfaces/web-tenant-showcase/public (#5698, #8528, #8526). Sans cette règle, `validate-and-sync`
 # (`git diff --exit-code` après les sync i18n) rougit sur TOUTE PR qui ajoute
 # une capture : git-lfs réécrit le pointeur au checkout CI alors que le dépôt
 # contient le binaire réel. La règle doit venir APRÈS les globs *.jpg

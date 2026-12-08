@@ -1,7 +1,7 @@
 # assets/ — Zone d'archives visuelles (non déployée)
 
 > Statut : **archive**. Rien sous `assets/` n'est déployé par les pipelines
-> (vitrine = `front/web/public/`). Les seules références vivantes sont
+> (vitrine = `front/web-surfaces/web-tenant-showcase/public/`). Les seules références vivantes sont
 > `README.md:21` (`branding/og-banner.png`) et
 > `docs/design/REFONTE_PREMIUM_STATUT.md` (4 mockups `design/mockups/`).
 
@@ -24,7 +24,7 @@
 
 | Zone | Rôle | Déployée |
 |---|---|---|
-| `front/web/public/` | Visuels de la vitrine (binaires réels, hors LFS) | ✅ Vercel/Render |
+| `front/web-surfaces/web-tenant-showcase/public/` | Visuels de la vitrine (binaires réels, hors LFS) | ✅ Vercel/Render |
 | `assets/branding/` | Logos/OG (LFS) référencés par README | ❌ |
 | `assets/design/mockups/` | Maquettes de référence (LFS) | ❌ |
 | `assets/screenshots/` | Captures d'archive (LFS, dédupées) | ❌ |

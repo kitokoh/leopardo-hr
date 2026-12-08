@@ -9,7 +9,7 @@
 
 ## Contexte (vérifié 2026-08-14)
 
-- Le site vitrine `front/web` est déployé sur Vercel via l'**intégration Git
+- Le site vitrine `front/web-surfaces/web-tenant-showcase` est déployé sur Vercel via l'**intégration Git
   Vercel** (app GitHub « Vercel »), qui crée le check « Vercel Preview
   Comments » sur chaque PR et un déploiement par push.
 - Le quota du **plan gratuit** est de **100 déploiements/jour** :
@@ -20,15 +20,15 @@
   (Backend Coverage, PHPStan Strict, Module Structure Validator, Frontend
   ESLint+TS, actionlint) : un rouge Vercel ne bloque pas le merge — mais il
   masque les vraies erreurs et bloque les déploiements réels.
-- Côté repo, le garde `front/web/vercel.json` existe déjà :
-  - `ignoreCommand` (fix #1724) : saute le build quand `front/web/` n'a pas
+- Côté repo, le garde `front/web-surfaces/web-tenant-showcase/vercel.json` existe déjà :
+  - `ignoreCommand` (fix #1724) : saute le build quand `front/web-surfaces/web-tenant-showcase/` n'a pas
     changé (SHA précédent `$VERCEL_GIT_PREVIOUS_SHA`, fallback `HEAD~1`) ;
   - `git.deploymentEnabled` : `main` et `staging` = true, `develop` = false.
 
 > ⚠️ **Piège corrigé (2026-09-10)** — le projet Vercel a pour
-> `rootDirectory: front/web`. La commande `ignoreCommand` s'exécute donc
-> **depuis `front/web/`**, et un pathspec `-- front/web` y devient
-> `front/web/front/web` : il ne matche rien, `git diff --quiet` renvoie 0 et
+> `rootDirectory: front/web-surfaces/web-tenant-showcase`. La commande `ignoreCommand` s'exécute donc
+> **depuis `front/web-surfaces/web-tenant-showcase/`**, et un pathspec `-- front/web-surfaces/web-tenant-showcase` y devient
+> `front/web-surfaces/web-tenant-showcase/front/web-surfaces/web-tenant-showcase` : il ne matche rien, `git diff --quiet` renvoie 0 et
 > **tous** les builds étaient sautés (web public gelé du 19/08 au 10/09, 100 %
 > des déploiements `CANCELED`, CI verte). La commande doit donc toujours
 > résoudre la racine du dépôt (`git rev-parse --show-toplevel`) et lancer le
@@ -61,7 +61,7 @@
 
 ## Leviers côté repo (déjà en place / à ne pas casser)
 
-- `front/web/vercel.json` :
+- `front/web-surfaces/web-tenant-showcase/vercel.json` :
   - `ignoreCommand` (fix #1724) — **ne pas** le simplifier vers `exit 1`
     (build systématique) : c'est lui qui évite un build par push backend/docs ;
   - `git.deploymentEnabled` — garder `develop: false`.
@@ -76,5 +76,5 @@
   pas le merge (il n'est pas requis), puis **le signaler** avec un lien vers
   ce runbook. Ne pas retenter un push juste pour « re-déclencher » Vercel —
   chaque push consomme du quota.
-- Toute modification de `front/web/vercel.json` doit garder les gardes
+- Toute modification de `front/web-surfaces/web-tenant-showcase/vercel.json` doit garder les gardes
   ci-dessus verts (voir les pièges Vercel dans `AGENTS.md`).

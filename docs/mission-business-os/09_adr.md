@@ -26,7 +26,7 @@ quatre surfaces où une divergence devient une faille.
 - *Un déploiement par verticale* : 12 bases à migrer, 12 CI, 12 jeux de permissions.
 - *Micro-frontends par verticale* : aucun besoin de déploiement indépendant constaté.
 
-**Conséquences.** Les écrans spécifiques vivent sous `front/web/src/app/(dashboard)/<verticale>/`
+**Conséquences.** Les écrans spécifiques vivent sous `front/web-surfaces/web-tenant-showcase/src/app/(dashboard)/<verticale>/`
 et partagent les tokens (`05_ui_design_system.md`). Toute divergence de permission doit être
 traitée dans le manifest, pas dans l'écran.
 

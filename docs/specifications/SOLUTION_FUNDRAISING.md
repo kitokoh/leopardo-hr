@@ -369,7 +369,7 @@ Enregistrements : `bootstrap/providers.php`, alias middleware dans
 | Phase | Contenu |
 |---|---|
 | **v1 (ce lot)** | Backend complet : domaine, API publique/privée, sandbox Stripe + mobile money, reversements manuels, tests. |
-| v1.1 | Front public Next.js (`front/web` ou app dédiée) : page cagnotte, partage OG, QR du lien. |
+| v1.1 | Front public Next.js (`front/web-surfaces/web-tenant-showcase` ou app dédiée) : page cagnotte, partage OG, QR du lien. |
 | v1.2 | Adaptateurs production mobile money (CinetPay/PayDunya/PVIT selon pays) + re-conciliation planifiée. |
 | v1.3 | KYC bénéficiaire, reversements automatisés via provider, remboursements, dons récurrents, reçus PDF. |
 | v2 | App Flutter `leopardo_fundraising`, notifications temps réel, cagnottes multi-bénéficiaires, frais de plateforme optionnels. |

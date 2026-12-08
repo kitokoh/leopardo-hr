@@ -37,7 +37,7 @@ Résolution (comme VTC) : managers `principal`/`manager` → tous rôles trade ;
 
 ## 3. Parcours d'entrée « Trade » (vitrine + onboarding)
 
-### 3.1 Vitrine (front/web)
+### 3.1 Vitrine (front/web-surfaces/web-tenant-showcase)
 
 - **Point d'entrée « Trade » sur la première page** : carte dans `VerticalsSection` (×4 locales) + entrée du menu `Packs` de la `Navbar` — surface additive minimale (PR #8472 concurrente sur ces fichiers : insertion en blocs distincts, rebase si besoin).
 - **Page hub `/packs/trade`** (data `pack-pages.ts` ×4 locales, servie par la route dynamique existante) présentant **deux choix** :
@@ -49,7 +49,7 @@ Résolution (comme VTC) : managers `principal`/`manager` → tous rôles trade ;
 
 ### 3.2 Mapping signup (existant, extension)
 
-`front/web/src/modules/vitrine/lib/pack-signup.ts` (fail-closed) : ajout de slugs → codes SolutionCatalogue :
+`front/web-surfaces/web-tenant-showcase/src/modules/vitrine/lib/pack-signup.ts` (fail-closed) : ajout de slugs → codes SolutionCatalogue :
 
 | Slug pack | Solutions[] | Profil |
 |---|---|---|

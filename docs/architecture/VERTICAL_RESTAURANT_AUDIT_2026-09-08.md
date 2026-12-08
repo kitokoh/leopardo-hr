@@ -31,10 +31,10 @@ optionnel (`X-Captcha-Token`) si `restaurantmanager.public_shop.captcha_secret` 
 
 - **Aucune app verticale autonome** : les sous-domaines Vercel (`leopardo-resto.vercel.app`
   dev/prod) servent des **pages de validation statiques** (#6918).
-- Le **web central** (`front/web`, Next.js App Router) héberge les pages tenant
+- Le **web central** (`front/web-surfaces/web-tenant-showcase`, Next.js App Router) héberge les pages tenant
   authentifiées (`(dashboard)/restaurant/**` : POS, cuisine, stock, livraison…) et
   quelques pages **publiques slug** : `[companySlug]/careers/**` (portail ATS public —
-  SSR) et `(landing)/careers`. Il existe aussi `shop`, `order`, `kiosk` dans `front/web/src/app`
+  SSR) et `(landing)/careers`. Il existe aussi `shop`, `order`, `kiosk` dans `front/web-surfaces/web-tenant-showcase/src/app`
   (surfaces publiques à confirmer/cartographier dans la spec).
 
 ### 1.3 Personnalisation tenant (branding public)
@@ -52,7 +52,7 @@ optionnel (`X-Captcha-Token`) si `restaurantmanager.public_shop.captcha_secret` 
 | Isolation/dette | Forte : 1 app = 1 verticale, pas de couplage au bundle central | Faible : grossit le bundle central, risque de régressions croisées |
 | Déploiement | Indépendant (projet Vercel dédié = le sous-domaine #6918 existe déjà) | Couplé au déploiement du web central |
 | SSR/SEO public | Natif App Router, propre au domaine | Possible mais mêlé aux routes du hub |
-| Partage design-system | Consomme `front/web` ? non — doit embarquer les tokens (design-system) | Réutilise directement les composants |
+| Partage design-system | Consomme `front/web-surfaces/web-tenant-showcase` ? non — doit embarquer les tokens (design-system) | Réutilise directement les composants |
 | Coût initial | Nouveau projet (setup, CI, i18n) | Faible (pages nouvelles) |
 | Scaling verticales suivantes | Template réutilisable Travel/Fuel/Edu/Delivery (#6920 point 4) | Chaque verticale ajoute des pages au hub |
 
@@ -92,4 +92,4 @@ Précédents internes à réutiliser :
 *Sources : `api/routes/api.php` (groupes publics 157-227), `api/routes/modules/restaurantmanager.php:335-361`,
 `api/app/Http/Middleware/Restaurant/EnsureRestaurantPublicShopAccess.php`,
 `api/app/Modules/RestaurantManager/Domain/Models/RestaurantPublicShopToken.php`,
-`front/web/src/app/[companySlug]/careers`, `docs/ops/DOMAINS.md` (§ Surfaces verticales).*
+`front/web-surfaces/web-tenant-showcase/src/app/[companySlug]/careers`, `docs/ops/DOMAINS.md` (§ Surfaces verticales).*

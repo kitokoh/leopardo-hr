@@ -10,7 +10,7 @@
 
 ## 1. Constat (vérifié code + prod, 2026-08-20, QA #F1/#F2 + re-vérifié code le 2026-08-24)
 
-1. **Front** : aucun bouton « Sign up with Google » — login (`front/web/src/app/auth/login/page.tsx:494`)
+1. **Front** : aucun bouton « Sign up with Google » — login (`front/web-surfaces/web-tenant-showcase/src/app/auth/login/page.tsx:494`)
    et checkout (`.../checkout/page.tsx:314`) utilisent la même fonction `googleAuthHref()` qui pointe
    vers le même flux (« Continue with Google »).
 2. **Backend** : tout email Google **inconnu** → `401 UNKNOWN_ACCOUNT`

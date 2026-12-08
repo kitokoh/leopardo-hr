@@ -32,8 +32,8 @@ Toute modification passe par `shared/i18n/locales/*.json` puis sync.
 # Sync tous les targets en une fois
 node shared/i18n/sync/sync-backend.js   # → api/lang/*/shared.php + emails.enterprise.php
 node shared/i18n/sync/sync-mobile.js    # → front/mobile_apps/leopardo_core/lib/l10n/app_*.arb
-node shared/i18n/sync/sync-web.js       # → front/admin-dashboard/src/i18n/locales/*.json
-                                        # → front/web/src/lib/i18n/locales/*.json
+node shared/i18n/sync/sync-web.js       # → front/web-surfaces/web-admin-dashboard/src/i18n/locales/*.json
+                                        # → front/web-surfaces/web-tenant-showcase/src/lib/i18n/locales/*.json
 ```
 
 > Le CI `i18n-enterprise.yml` exécute ces 3 syncs et échoue si des fichiers générés n'ont pas été committés.
@@ -65,7 +65,7 @@ node shared/i18n/sync/sync-web.js       # → front/admin-dashboard/src/i18n/loc
 | **Init** | `auth_repository._persistEmployeeContext()` après chaque login/me |
 | **Changement** | `UserAuthRepository.updateProfile(preferredLanguage: ...)` → persist local + header |
 
-### Web client Next.js (`front/web/`)
+### Web client Next.js (`front/web-surfaces/web-tenant-showcase/`)
 
 | Mécanisme | Détail |
 |-----------|--------|
@@ -76,7 +76,7 @@ node shared/i18n/sync/sync-web.js       # → front/admin-dashboard/src/i18n/loc
 | **Init DOM** | `<LocaleSync />` dans layout : applique `dir` et `lang` au `<html>` |
 | **Changement** | `PATCH /api/v1/auth/language` + `storePreferredLocale()` |
 
-### Admin Dashboard Vue (`front/admin-dashboard/`)
+### Admin Dashboard Vue (`front/web-surfaces/web-admin-dashboard/`)
 
 | Mécanisme | Détail |
 |-----------|--------|
@@ -107,7 +107,7 @@ node shared/i18n/sync/sync-web.js       # → front/admin-dashboard/src/i18n/loc
 [ ] shared/i18n/locales/*.json — toutes les clés identiques par locale
 [ ] api/lang/{fr,ar,tr,en}/*.php — même ensemble de fichiers (pas de dashboard.php manquant)
 [ ] front/mobile_apps/leopardo_core/lib/l10n/app_*.arb — clés synchronisées
-[ ] front/admin-dashboard/src/i18n/locales/*.json — à jour
-[ ] front/web/src/lib/i18n/locales/*.json — à jour
+[ ] front/web-surfaces/web-admin-dashboard/src/i18n/locales/*.json — à jour
+[ ] front/web-surfaces/web-tenant-showcase/src/lib/i18n/locales/*.json — à jour
 [ ] node shared/i18n/validators/validate.js → 0 erreur
 ```

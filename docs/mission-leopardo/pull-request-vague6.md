@@ -29,13 +29,13 @@ ajustée. Trois décisions structurent le résultat :
 
 | Fichier | Nature |
 |---|---|
-| `front/web/src/app/globals.css` | couche de profondeur, voile du titre, arc géographique recalé, variantes responsive |
-| `front/web/src/modules/vitrine/components/sections/HeroSection.tsx` | plans de profondeur, titre repositionné, indicateur de défilement retiré du layout `stage` |
-| `front/web/src/modules/vitrine/components/hero/HeroBusinessOS3D.tsx` | échelle/éclat de la constellation, étiquettes en verre sombre, anti-chevauchement |
-| `front/web/src/modules/vitrine/components/hero/HeroScene3DPanel.tsx` | scène à 86 % de la hauteur pour rapprocher le CTA |
-| `front/web/src/modules/vitrine/components/hero/HeroSolutionsCTA.tsx` | CTA unique : cible tactile ≥ 56 px, contour de focus, halo sobre |
-| `front/web/.../sections/__tests__/HeroStageDepth.test.tsx` | **nouveau** — 9 cas de non-régression de composition |
-| `front/web/src/modules/vitrine/lib/vitrine-locale.ts` | copy anglaise : derniers « free pack » / « no credit card » retirés |
+| `front/web-surfaces/web-tenant-showcase/src/app/globals.css` | couche de profondeur, voile du titre, arc géographique recalé, variantes responsive |
+| `front/web-surfaces/web-tenant-showcase/src/modules/vitrine/components/sections/HeroSection.tsx` | plans de profondeur, titre repositionné, indicateur de défilement retiré du layout `stage` |
+| `front/web-surfaces/web-tenant-showcase/src/modules/vitrine/components/hero/HeroBusinessOS3D.tsx` | échelle/éclat de la constellation, étiquettes en verre sombre, anti-chevauchement |
+| `front/web-surfaces/web-tenant-showcase/src/modules/vitrine/components/hero/HeroScene3DPanel.tsx` | scène à 86 % de la hauteur pour rapprocher le CTA |
+| `front/web-surfaces/web-tenant-showcase/src/modules/vitrine/components/hero/HeroSolutionsCTA.tsx` | CTA unique : cible tactile ≥ 56 px, contour de focus, halo sobre |
+| `front/web-surfaces/web-tenant-showcase/.../sections/__tests__/HeroStageDepth.test.tsx` | **nouveau** — 9 cas de non-régression de composition |
+| `front/web-surfaces/web-tenant-showcase/src/modules/vitrine/lib/vitrine-locale.ts` | copy anglaise : derniers « free pack » / « no credit card » retirés |
 | `CHANGELOG.md` | entrée `[Unreleased]` |
 | `docs/GESTION_PROJET/REGISTRE_SCENARIOS_TESTS.md` | surface touchée + scénarios couverts |
 

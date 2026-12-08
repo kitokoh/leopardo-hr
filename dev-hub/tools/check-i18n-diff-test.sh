@@ -71,12 +71,12 @@ expect_flagged() { # <libellé> — doit apparaître dans le rapport
 
 # ── Cas 1 : que du code de template → VERT ───────────────────────────────────
 REPO_TECH="$(new_repo technique)"
-mkdir -p "$REPO_TECH/front/admin-dashboard/src/components"
+mkdir -p "$REPO_TECH/front/web-surfaces/web-admin-dashboard/src/components"
 # Cas 1bis — commentaires JSX/TSX : un commentaire français avec apostrophes
 # n'est pas une chaîne utilisateur (constaté sur #7562 : « d'indicateur
 # d'étapes » lu comme un littéral). Issue #7482 — motif ajouté comme fixture.
-mkdir -p "$REPO_TECH/front/web/src/modules/vitrine/components"
-cat > "$REPO_TECH/front/web/src/modules/vitrine/components/Commentaires.tsx" <<'TSX'
+mkdir -p "$REPO_TECH/front/web-surfaces/web-tenant-showcase/src/modules/vitrine/components"
+cat > "$REPO_TECH/front/web-surfaces/web-tenant-showcase/src/modules/vitrine/components/Commentaires.tsx" <<'TSX'
 export function Commentaires() {
   return (
     <div>
@@ -96,7 +96,7 @@ git -C "$REPO_TECH" commit -q -m "commentaires JSX avec apostrophes (#7482)"
 # « l'écran ») — faux positif mesuré sur HeroSection.tsx. La phase cas 1
 # ci-dessous exige un garde VERT sur ce dépôt : le fixture seul suffit donc à
 # verrouiller la non-régression.
-cat > "$REPO_TECH/front/web/src/modules/vitrine/components/CommentaireMultiLignes.tsx" <<'TSX'
+cat > "$REPO_TECH/front/web-surfaces/web-tenant-showcase/src/modules/vitrine/components/CommentaireMultiLignes.tsx" <<'TSX'
 export function CommentaireMultiLignes() {
   return (
     <div>
@@ -111,7 +111,7 @@ TSX
 git -C "$REPO_TECH" add -A
 git -C "$REPO_TECH" commit -q -m "commentaire JSX multi-lignes avec apostrophes (#8469)"
 
-cat > "$REPO_TECH/front/admin-dashboard/src/components/PatternsTechniques.vue" <<'VUE'
+cat > "$REPO_TECH/front/web-surfaces/web-admin-dashboard/src/components/PatternsTechniques.vue" <<'VUE'
 <template>
   <div>
     <input v-model="form[key]" />
@@ -146,8 +146,8 @@ git -C "$REPO_TECH" commit -q -m "motifs techniques du constat #7482"
 # `t(locale, 'clé', 'Texte de repli FR')` est un appel de catalogue
 # (src/lib/i18n/locale-catalog.ts) — le repli français n'est PAS une chaîne
 # hors i18n (200 faux positifs mesurés sur le diff BC-24 #7643).
-mkdir -p "$REPO_TECH/front/web/src/app/(dashboard)/commerce"
-cat > "$REPO_TECH/front/web/src/app/(dashboard)/commerce/page.tsx" <<'TSX'
+mkdir -p "$REPO_TECH/front/web-surfaces/web-tenant-showcase/src/app/(dashboard)/commerce"
+cat > "$REPO_TECH/front/web-surfaces/web-tenant-showcase/src/app/(dashboard)/commerce/page.tsx" <<'TSX'
 export default function CommerceHomePage() {
   const locale = getPreferredLocale();
   const config = { endpoint: '/retail/categories', listQuery: 'per_page=100' };
@@ -163,8 +163,8 @@ git -C "$REPO_TECH" commit -q -m "repli FR d'un appel t(locale, ...) (#7675)"
 # ci-dessus — le repli FR est le 3e argument d'un appel de catalogue, pas une
 # chaîne hors i18n (constat mesuré sur le diff de l'espace tenant #8447 :
 # `i18nT(locale, 'software.title', 'Mon Logiciel')` était signalé).
-mkdir -p "$REPO_TECH/front/web/src/app/(dashboard)/dashboard"
-cat > "$REPO_TECH/front/web/src/app/(dashboard)/dashboard/page.tsx" <<'TSX'
+mkdir -p "$REPO_TECH/front/web-surfaces/web-tenant-showcase/src/app/(dashboard)/dashboard"
+cat > "$REPO_TECH/front/web-surfaces/web-tenant-showcase/src/app/(dashboard)/dashboard/page.tsx" <<'TSX'
 export default function DashboardPage() {
   const locale = getPreferredLocale();
   return (
@@ -178,8 +178,8 @@ git -C "$REPO_TECH" commit -q -m "repli FR d'un appel i18nT(locale, ...) (#8447)
 # noreferrer"` (attribut statique) et `{ target: '_blank', rel: 'noopener
 # noreferrer' }` (propriété d'objet) ne sont jamais du texte utilisateur
 # (constat mesuré sur le diff de l'espace tenant #8447).
-mkdir -p "$REPO_TECH/front/web/src/app/(dashboard)/mon-logiciel"
-cat > "$REPO_TECH/front/web/src/app/(dashboard)/mon-logiciel/page.tsx" <<'TSX'
+mkdir -p "$REPO_TECH/front/web-surfaces/web-tenant-showcase/src/app/(dashboard)/mon-logiciel"
+cat > "$REPO_TECH/front/web-surfaces/web-tenant-showcase/src/app/(dashboard)/mon-logiciel/page.tsx" <<'TSX'
 export default function MonLogicielPage() {
   const target = { href: 'https://example.com', target: '_blank', rel: 'noopener noreferrer' };
   return (
@@ -208,8 +208,8 @@ git -C "$REPO_TECH" commit -q -m "catalogue kiosk i18n.js (#7651)"
 # module (catalogues inline ×4 fr/en/tr/ar) — même cas que vitrine-locale.ts et
 # le catalogue kiosk ci-dessus. La Toolbox est une surface publique de la
 # vitrine : elle suit la convention vitrine (catalogue inline dans data/).
-mkdir -p "$REPO_TECH/front/web/src/modules/toolbox/data"
-cat > "$REPO_TECH/front/web/src/modules/toolbox/data/copy.ts" <<'TS'
+mkdir -p "$REPO_TECH/front/web-surfaces/web-tenant-showcase/src/modules/toolbox/data"
+cat > "$REPO_TECH/front/web-surfaces/web-tenant-showcase/src/modules/toolbox/data/copy.ts" <<'TS'
 export const TOOLBOX_LOCALES = ['fr', 'en', 'tr', 'ar'] as const;
 const fr = { title: 'Boite a outils Leopardo', subtitle: 'Des calculateurs gratuits, sans compte.' };
 const en = { title: 'Leopardo Toolbox', subtitle: 'Free calculators, no account needed.' };
@@ -243,8 +243,8 @@ git -C "$REPO_TECH" commit -q -m "registres declaratifs Expo verticals (#10260)"
 # Cas 1quinquies — données structurées JSON-LD (#7748) : les clés du
 # vocabulaire schema.org ('@context', '@type'…) sont des constantes
 # techniques, pas du texte utilisateur.
-mkdir -p "$REPO_TECH/front/web/src/app/restaurants"
-cat > "$REPO_TECH/front/web/src/app/restaurants/jsonld.tsx" <<'TSX'
+mkdir -p "$REPO_TECH/front/web-surfaces/web-tenant-showcase/src/app/restaurants"
+cat > "$REPO_TECH/front/web-surfaces/web-tenant-showcase/src/app/restaurants/jsonld.tsx" <<'TSX'
 export function restaurantJsonLd(name: string) {
   return {
     '@context': 'https://schema.org',
@@ -261,8 +261,8 @@ git -C "$REPO_TECH" commit -q -m "clés JSON-LD schema.org (#7748)"
 # (fail-fast VITE_API_URL du dashboard) ne sont pas du texte utilisateur —
 # seules les lignes portant `console.warn(` étaient exemptées, pas le throw
 # ni les lignes de continuation.
-mkdir -p "$REPO_TECH/front/admin-dashboard/src/services"
-cat > "$REPO_TECH/front/admin-dashboard/src/services/failfast.js" <<'JS'
+mkdir -p "$REPO_TECH/front/web-surfaces/web-admin-dashboard/src/services"
+cat > "$REPO_TECH/front/web-surfaces/web-admin-dashboard/src/services/failfast.js" <<'JS'
 function resolveApiBaseUrl() {
   if (import.meta.env.PROD) {
     throw new Error(
@@ -281,8 +281,8 @@ git -C "$REPO_TECH" commit -q -m "diagnostics développeur préfixés [composant
 # le focus-trap d'une modale (`a[href], button:not([disabled]), ...`) et la
 # media query `(prefers-reduced-motion: reduce)` sont des constantes de style,
 # pas du texte utilisateur — même famille que #7482/#8000.
-mkdir -p "$REPO_TECH/front/web/src/modules/vitrine/components/hero"
-cat > "$REPO_TECH/front/web/src/modules/vitrine/components/hero/Modal.tsx" <<'TSX'
+mkdir -p "$REPO_TECH/front/web-surfaces/web-tenant-showcase/src/modules/vitrine/components/hero"
+cat > "$REPO_TECH/front/web-surfaces/web-tenant-showcase/src/modules/vitrine/components/hero/Modal.tsx" <<'TSX'
 const FOCUSABLE =
   'a[href], button:not([disabled]), textarea, input, select, [tabindex]:not([tabindex="-1"])';
 const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
@@ -336,8 +336,8 @@ expect_clean '\r\n' "separateur de lignes CRLF de l'export CSV (RFC 4180) — #9
 # signalé comme texte utilisateur, alors que c'est une commande de tracé. Un
 # attribut SVG ne porte jamais de texte affiché (le libellé reste hors du SVG).
 REPO_SVG="$(new_repo svg)"
-mkdir -p "$REPO_SVG/front/web/src/components"
-cat > "$REPO_SVG/front/web/src/components/Glyphes.tsx" <<'TSX'
+mkdir -p "$REPO_SVG/front/web-surfaces/web-tenant-showcase/src/components"
+cat > "$REPO_SVG/front/web-surfaces/web-tenant-showcase/src/components/Glyphes.tsx" <<'TSX'
 export function Glyphes() {
   return (
     <div className="flex items-center">
@@ -364,8 +364,8 @@ echo "ok: cas 1bis vert (tracés SVG non signalés)"
 
 # ── Cas 2 : code technique + vrais textes utilisateur → ROUGE ────────────────
 REPO_TEXT="$(new_repo mixte)"
-mkdir -p "$REPO_TEXT/front/admin-dashboard/src/components" "$REPO_TEXT/front/web/src/app/checkout"
-cat > "$REPO_TEXT/front/admin-dashboard/src/components/TextesUtilisateur.vue" <<'VUE'
+mkdir -p "$REPO_TEXT/front/web-surfaces/web-admin-dashboard/src/components" "$REPO_TEXT/front/web-surfaces/web-tenant-showcase/src/app/checkout"
+cat > "$REPO_TEXT/front/web-surfaces/web-admin-dashboard/src/components/TextesUtilisateur.vue" <<'VUE'
 <template>
   <div>
     <input v-model="form[key]" />
@@ -378,7 +378,7 @@ cat > "$REPO_TEXT/front/admin-dashboard/src/components/TextesUtilisateur.vue" <<
   </div>
 </template>
 VUE
-cat > "$REPO_TEXT/front/web/src/app/checkout/Checkout.client.tsx" <<'TSX'
+cat > "$REPO_TEXT/front/web-surfaces/web-tenant-showcase/src/app/checkout/Checkout.client.tsx" <<'TSX'
 export function Checkout() {
   const message = 'Votre espace est pret'
   // Contre-contrôle #8000 : un texte à virgule SANS famille générique CSS
@@ -393,8 +393,8 @@ export function Checkout() {
 TSX
 # Contre-contrôle : l'exemption Toolbox est limitée à data/ — un composant du
 # module qui porte une chaîne utilisateur en dur reste signalé.
-mkdir -p "$REPO_TEXT/front/web/src/modules/toolbox/components"
-cat > "$REPO_TEXT/front/web/src/modules/toolbox/components/ToolboxForm.tsx" <<'TSX'
+mkdir -p "$REPO_TEXT/front/web-surfaces/web-tenant-showcase/src/modules/toolbox/components"
+cat > "$REPO_TEXT/front/web-surfaces/web-tenant-showcase/src/modules/toolbox/components/ToolboxForm.tsx" <<'TSX'
 export function ToolboxForm() {
   const label = 'Calculer le montant total';
   return <span>{label}</span>;
@@ -439,8 +439,8 @@ done
 # Le contre-contrôle ci-dessous vérifie que l'exception ne s'ouvre PAS à une
 # énumération de mots quelconques — sinon on aurait remplacé un faux positif par
 # une fuite silencieuse.
-mkdir -p "$REPO_TEXT/front/web/src/app/api/status"
-cat > "$REPO_TEXT/front/web/src/app/api/status/route.ts" <<'TSX'
+mkdir -p "$REPO_TEXT/front/web-surfaces/web-tenant-showcase/src/app/api/status"
+cat > "$REPO_TEXT/front/web-surfaces/web-tenant-showcase/src/app/api/status/route.ts" <<'TSX'
 export async function GET() {
   const cacheDirective = 'no-store, max-age=0'
   const revalidation = 'public, max-age=60'
@@ -464,8 +464,8 @@ expect_flagged 'Bonjour, le monde' "contre-contrôle : énumération à virgule 
 #   transition: 'box-shadow 120ms ease, transform 120ms ease'
 # Ce sont des valeurs de style, jamais du texte utilisateur. Le contre-contrôle
 # vérifie que l'exception ne s'ouvre pas à une phrase quelconque.
-mkdir -p "$REPO_TEXT/front/web/src/modules/public-surfaces/kernel/components"
-cat > "$REPO_TEXT/front/web/src/modules/public-surfaces/kernel/components/SurfacePrimitives.tsx" <<'TSX'
+mkdir -p "$REPO_TEXT/front/web-surfaces/web-tenant-showcase/src/modules/public-surfaces/kernel/components"
+cat > "$REPO_TEXT/front/web-surfaces/web-tenant-showcase/src/modules/public-surfaces/kernel/components/SurfacePrimitives.tsx" <<'TSX'
 export function SurfaceCard() {
   const shadow = '0 1px 2px rgba(15, 23, 42, 0.04)'
   const transition = 'box-shadow 120ms ease, transform 120ms ease'
@@ -488,8 +488,8 @@ expect_flagged 'Réserver maintenant votre séjour' "contre-contrôle : phrase u
 #   t.kdsMissingBranchHint('?branch_id=<id>')
 # C'est un nom de paramètre, jamais du texte utilisateur. Le contre-contrôle
 # vérifie que l'exception ne s'ouvre pas à une phrase commençant par « ? ».
-mkdir -p "$REPO_TEXT/front/web-offline/src/app/kitchen"
-cat > "$REPO_TEXT/front/web-offline/src/app/kitchen/page.tsx" <<'TSX'
+mkdir -p "$REPO_TEXT/front/web-surfaces/web-offline/src/app/kitchen"
+cat > "$REPO_TEXT/front/web-surfaces/web-offline/src/app/kitchen/page.tsx" <<'TSX'
 const BRANCH_ID_PARAM = '?branch_id=<id>'
 const PAGED = '?page={n}&size=20'
 // Contre-contrôle : une vraie phrase utilisateur reste détectée.

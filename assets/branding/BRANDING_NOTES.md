@@ -20,7 +20,7 @@ personnage des états hors parcours (404, offline, empty states).
 ### 1. Loader de page (`logo-loader.svg`)
 
 - Affiché pendant les transitions lourdes du dashboard et au boot des PWA
-  (`front/web-offline`).
+  (`front/web-surfaces/web-offline`).
 - Durée plafonnée (~1,6 s de boucle) ; jamais de spinner générique en plus.
 - **`prefers-reduced-motion`** : SMIL ne lit pas la media query — servir
   alors `favicon-premium.svg` (statique). Implémentation : wrapper React qui
@@ -30,15 +30,15 @@ personnage des états hors parcours (404, offline, empty states).
 
 ### 2. Favicon
 
-- Remplacer `front/web/public/favicon.svg` par `favicon-premium.svg` après
+- Remplacer `front/web-surfaces/web-tenant-showcase/public/favicon.svg` par `favicon-premium.svg` après
   validation visuelle (mêmes couleurs, géométrie resserrée).
 - Décliner en `.ico` 32/16 pour les navigateurs legacy
-  (`front/web/src/app/favicon.ico`) et en PNG 192/512 pour les manifests PWA
+  (`front/web-surfaces/web-tenant-showcase/src/app/favicon.ico`) et en PNG 192/512 pour les manifests PWA
   (`front/mobile_apps/*/web/favicon.png` à régénérer depuis le même master).
 
 ### 3. Page 404 (`leopard-404.png`)
 
-- `front/web/src/app/not-found.tsx` : illustration en haut de page (avec
+- `front/web-surfaces/web-tenant-showcase/src/app/not-found.tsx` : illustration en haut de page (avec
   `alt` i18n), titre et chemins de retour existants conservés.
 - Message suggéré (clés i18n à créer ×4 langues) :
   « Cette page s'est égarée. Pendant ce temps, votre entreprise tourne. »
@@ -53,5 +53,5 @@ personnage des états hors parcours (404, offline, empty states).
 
 ## Hors périmètre de cette livraison
 
-- Remplacement effectif dans `front/web` (attend validation sur cette PR).
+- Remplacement effectif dans `front/web-surfaces/web-tenant-showcase` (attend validation sur cette PR).
 - Refonte du logotype wordmark « Leopardo » (inutile : l'existant est sain).

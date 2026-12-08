@@ -20,7 +20,7 @@ typographie Inter).
 
 ## État d'avancement réel (audit 2026-08-09)
 
-### Pilier A — Portail Web Admin (`front/admin-dashboard/`, Vue.js) — #1625
+### Pilier A — Portail Web Admin (`front/web-surfaces/web-admin-dashboard/`, Vue.js) — #1625
 
 - [x] **Surfaces `glass-*` et ombres `shadow-glass`** : tokens dans
   `src/style.css` (`.glass-card`, `.glass-effect`, `.glass-light`,
@@ -36,7 +36,7 @@ typographie Inter).
 - [ ] **Maquettes Stitch** : remplacées par le pack de référence ci-dessus
   (pipeline Stitch à reconnecter si souhaité).
 
-### Pilier B — Vitrine Commerciale (`front/web/`, Next.js) — #1626
+### Pilier B — Vitrine Commerciale (`front/web-surfaces/web-tenant-showcase/`, Next.js) — #1626
 
 - [x] **Hero Banner spectaculaire** : `HeroSection.tsx` + `HeroProductVisual.tsx`
   (aurora gradients, produit flottant, formulaire email rapide

@@ -388,7 +388,7 @@ avant tout lancement public, conformément au plan de bascule ci-dessus.
 
 - **Web client (Vercel)** — projet `leopardo-prod`
   (`prj_Q2UQ7h5SeozRB2fVttHRAAq8PTdc`, équipe `ibrahimkoubaye-6514`,
-  `team_EWSaydzjiTNOT4JlQEXRyrpa`, racine `front/web`). Variables posées
+  `team_EWSaydzjiTNOT4JlQEXRyrpa`, racine `front/web-surfaces/web-tenant-showcase`). Variables posées
   (target production) : `NEXT_PUBLIC_API_URL=https://leopardo-prod.onrender.com/api/v1`,
   `LEOPARDO_API_URL=https://leopardo-prod.onrender.com`,
   `NEXT_PUBLIC_SITE_URL=https://leopardo-prod.vercel.app`,

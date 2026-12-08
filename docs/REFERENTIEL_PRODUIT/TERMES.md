@@ -48,7 +48,7 @@ deux chemins différents — et l'un des deux n'était lu par **aucun** client.
 
 **Temps réel** : le flux SSE (`GET /notifications/stream` +
 `POST /notifications/sse-token`) est **retiré** — aucun client ne le consommait
-(`0 EventSource` dans `front/web` et `front/mobile_apps` ; le mobile polle
+(`0 EventSource` dans `front/web-surfaces/web-tenant-showcase` et `front/mobile_apps` ; le mobile polle
 toutes les 30 s). Une surface morte coûte de la maintenance et trompe les audits
 de sécurité. S'il revient, ce sera un lot produit à part entière : il faudra un
 **client** (reconnexion, backoff, i18n) et pas seulement un contrôleur.

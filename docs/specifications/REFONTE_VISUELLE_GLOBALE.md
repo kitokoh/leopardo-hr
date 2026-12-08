@@ -16,11 +16,11 @@ Le processus s'appuiera systématiquement sur **Google Stitch (MCP)** pour valid
 La refonte touchera 4 surfaces distinctes. Chaque surface fera l'objet d'un lot (Issue) séparé. L'Issue ne sera considérée comme clôturée que lorsque **toutes les pages** de la surface auront été traitées via le pipeline `Stitch -> Code`.
 
 ### Pilier A : Le portail Web Client (Dashboard Admin & Employé)
-- **Cible :** `front/admin-dashboard/` (Vue.js) et potentiellement le portail Next.js.
+- **Cible :** `front/web-surfaces/web-admin-dashboard/` (Vue.js) et potentiellement le portail Next.js.
 - **Actions :** Remplacement des cartes plates basiques par des surfaces `glass-*`. Implémentation du mode sombre natif. Modernisation des tableaux de bord (Cockpit) et de la navigation latérale.
 
 ### Pilier B : La Vitrine Commerciale (Site Public)
-- **Cible :** `front/web/` (Next.js).
+- **Cible :** `front/web-surfaces/web-tenant-showcase/` (Next.js).
 - **Actions :** Création d'un Hero Banner spectaculaire. Intégration de micro-animations au scroll. Mise en valeur visuelle des 3 applications mobiles (Employé, Manager, Admin) et du Kiosque. Refonte des formulaires (Signup/Demo) pour qu'ils paraissent ultra-fluides.
 
 ### Pilier C : La Suite d'Applications Mobiles

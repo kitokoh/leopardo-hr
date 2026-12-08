@@ -22,7 +22,7 @@ La recommandation est de ne pas lancer un grand « rewrite ». Il faut procéder
 | `front/mobile_apps` | 1 115 fichiers ; écrans homonymes dupliqués entre apps | Divergence UX, logique dupliquée, corrections incomplètes | P1 |
 | `leopardo_core` | Fichiers l10n générés très volumineux et bases offline générées | Temps de build, conflits générés, bruit de revue | P2 |
 | Écrans Flutter | `attendance_screen.dart`, `team_screen.dart`, `settings_screen.dart` et autres très volumineux | UI, état, appels API et règles métier mélangés | P1 |
-| `front/web/src` | `i18n.ts` et contenus vitrine très volumineux | Couplage contenu / rendu / SEO / localisation | P2 |
+| `front/web-surfaces/web-tenant-showcase/src` | `i18n.ts` et contenus vitrine très volumineux | Couplage contenu / rendu / SEO / localisation | P2 |
 | Dashboard admin | 90 fichiers repérés avec appels API ou wrappers | Contrats réseau et gestion d’erreur dispersés | P1 |
 | CI/CD | 44 workflows actifs | Annulations, queues, duplication des gates, feedback lent | P1 |
 | Documentation | Environ 850 fichiers sous `docs/` | Décisions difficiles à retrouver, contrats contradictoires | P2 |
@@ -152,4 +152,4 @@ Les métriques à suivre sont le nombre de violations de dépendances nouvelles,
 
 La conception actuelle ne justifie pas un remplacement global. Elle justifie une **stabilisation architecturale progressive**, organisée autour de contrats explicites et de petits lots verticaux. La priorité absolue est de protéger l’isolation tenant et l’exactitude de la paie ; la réduction de duplication et la simplification de la CI viennent ensuite comme moyens de rendre ces garanties durables.
 
-Les fichiers et zones de référence utilisés pour cette analyse sont notamment `api/app/Modules/Payroll/Infrastructure/Services/PayrollCalculator.php`, `api/app/Modules/HR`, `front/mobile_apps/leopardo_core`, `front/mobile_apps/leopardo_employee`, `front/mobile_apps/leopardo_manager`, `front/admin-dashboard/e2e`, `front/web/e2e`, `shared/i18n` et `.github/workflows`.
+Les fichiers et zones de référence utilisés pour cette analyse sont notamment `api/app/Modules/Payroll/Infrastructure/Services/PayrollCalculator.php`, `api/app/Modules/HR`, `front/mobile_apps/leopardo_core`, `front/mobile_apps/leopardo_employee`, `front/mobile_apps/leopardo_manager`, `front/web-surfaces/web-admin-dashboard/e2e`, `front/web-surfaces/web-tenant-showcase/e2e`, `shared/i18n` et `.github/workflows`.

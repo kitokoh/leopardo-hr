@@ -9,7 +9,7 @@
 ## 1. Carte des surfaces
 
 ```
-Vitrine (front/web)          Espace tenant (front/web)        Super-admin (admin-dashboard)
+Vitrine (front/web-surfaces/web-tenant-showcase)          Espace tenant (front/web-surfaces/web-tenant-showcase)        Super-admin (admin-dashboard)
    │  landing, pricing            │  dashboard métier               │  tenants, solutions,
    │  signup/login          ──►   │  onboarding gérant        ──►   │  subscriptions, support
    │  /download (apps)            │  mon logiciel 🔜                │
@@ -70,7 +70,7 @@ prétend jamais qu'un espace est prêt avant que le provisioning ait abouti.
 | Défaut | `b2c` |
 | Persistance | `companies.metadata.audience` |
 | Règle | **fail-closed** : toute valeur inconnue ou absente → `b2c`, jamais de 422 bloquant |
-| Miroirs | `Company::AUDIENCES` (API) · `front/web/src/modules/vitrine/domain/audience.ts` (web) |
+| Miroirs | `Company::AUDIENCES` (API) · `front/web-surfaces/web-tenant-showcase/src/modules/vitrine/domain/audience.ts` (web) |
 
 **Préréglages d'outils par segment** (`SetupInterviewPlanner`) — appliqués
 uniquement si l'utilisateur n'a déclaré **aucune** priorité :

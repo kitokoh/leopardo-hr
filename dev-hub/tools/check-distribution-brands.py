@@ -59,7 +59,7 @@ import re
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-BRAND_LINE = ROOT / "front/web/src/modules/public-surfaces/kernel/domain/brand-line.ts"
+BRAND_LINE = ROOT / "front/web-surfaces/web-tenant-showcase/src/modules/public-surfaces/kernel/domain/brand-line.ts"
 MARQUES_DOC = ROOT / "docs/DISTRIBUTION/MARQUES_ET_IDENTITES.md"
 INTERNATIONAL_DOC = ROOT / "docs/DISTRIBUTION/INTERNATIONAL.md"
 ACQUISITION_DOC = ROOT / "docs/DISTRIBUTION/ACQUISITION.md"

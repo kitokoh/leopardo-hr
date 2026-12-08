@@ -178,7 +178,7 @@ jobs:
             // donnait web_changed=true, aucun run Web CI ne pouvait exister, et
             // le gate concluait « no-runs » → rouge par construction.
             const isWebPath = (p) =>
-              p.startsWith('front/admin-dashboard/') ||
+              p.startsWith('front/web-surfaces/web-admin-dashboard/') ||
               p === '.github/workflows/web-ci.yml';
             // Issue #7511 — parité STRICTE avec les `paths:` de `tests.yml`
             // (identiques au filtre `api` de .github/paths-filters.yml) : sans

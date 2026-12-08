@@ -14,7 +14,7 @@ Rendre l’installation Edge déterministe : tous les fichiers montés par Docke
 
 ## Critères d’acceptation
 
-L’installation ne démarre pas si le compose ou le Caddyfile ne sont pas téléchargés. Le Caddyfile réellement monté par `edge-proxy` est fourni par le backend. Le compose téléchargé ne tente plus de construire depuis `..` ou `../front/web`, chemins qui n’existent pas dans une installation autonome.
+L’installation ne démarre pas si le compose ou le Caddyfile ne sont pas téléchargés. Le Caddyfile réellement monté par `edge-proxy` est fourni par le backend. Le compose téléchargé ne tente plus de construire depuis `..` ou `../front/web-surfaces/web-tenant-showcase`, chemins qui n’existent pas dans une installation autonome.
 
 ## Validation
 

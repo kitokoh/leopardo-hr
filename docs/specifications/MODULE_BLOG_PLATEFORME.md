@@ -2,8 +2,8 @@
 
 - **Statut :** proposition — à valider par le propriétaire avant implémentation (règle d'or AGENTS.md)
 - **Issue de dépôt :** #7773
-- **Périmètre :** blog **plateforme** (contenu éditorial Leopardo, rédigé par les administrateurs plateforme, affiché sur la vitrine `front/web`). Le blog **côté tenant** est explicitement hors v1 (voir §13 et `SOLUTION_SITE_VITRINE.md` §11).
-- **Références :** `front/web/src/modules/vitrine/data/blog.ts` (source actuelle en dur), `front/web/src/app/(landing)/blog/{page.tsx,[slug]/page.tsx}`, `front/web/src/app/sitemap.ts`, `front/web/src/app/llms.txt/route.ts`, routes cockpit `api/routes/api.php` (groupe `auth:super_admin_api` + prefix `admin`), `front/admin-dashboard/src/views/settings/EmailTemplatesView.vue` (pattern éditeur admin multilingue), `docs/specifications/SOLUTION_SITE_VITRINE.md` (BC-27 Showcase)
+- **Périmètre :** blog **plateforme** (contenu éditorial Leopardo, rédigé par les administrateurs plateforme, affiché sur la vitrine `front/web-surfaces/web-tenant-showcase`). Le blog **côté tenant** est explicitement hors v1 (voir §13 et `SOLUTION_SITE_VITRINE.md` §11).
+- **Références :** `front/web-surfaces/web-tenant-showcase/src/modules/vitrine/data/blog.ts` (source actuelle en dur), `front/web-surfaces/web-tenant-showcase/src/app/(landing)/blog/{page.tsx,[slug]/page.tsx}`, `front/web-surfaces/web-tenant-showcase/src/app/sitemap.ts`, `front/web-surfaces/web-tenant-showcase/src/app/llms.txt/route.ts`, routes cockpit `api/routes/api.php` (groupe `auth:super_admin_api` + prefix `admin`), `front/web-surfaces/web-admin-dashboard/src/views/settings/EmailTemplatesView.vue` (pattern éditeur admin multilingue), `docs/specifications/SOLUTION_SITE_VITRINE.md` (BC-27 Showcase)
 
 ---
 
@@ -11,7 +11,7 @@
 
 Aujourd'hui, le blog de la vitrine est **100 % statique** : ~10 articles markdown inline dans `blog.ts` (~1300 lignes), avec surcharges EN/TR/AR dans le même fichier et un flag `archived` posé à la main. Publier ou corriger un article exige un commit + un déploiement du front.
 
-Objectif : les administrateurs de la plateforme **rédigent, éditent, traduisent, publient et archivent** des articles depuis le cockpit `front/admin-dashboard`, et la vitrine les affiche via l'API **sans redéploiement**, sans dégrader le SEO ni la disponibilité de la vitrine si l'API est indisponible.
+Objectif : les administrateurs de la plateforme **rédigent, éditent, traduisent, publient et archivent** des articles depuis le cockpit `front/web-surfaces/web-admin-dashboard`, et la vitrine les affiche via l'API **sans redéploiement**, sans dégrader le SEO ni la disponibilité de la vitrine si l'API est indisponible.
 
 ## 2. Objectifs et non-objectifs (v1)
 
@@ -141,11 +141,11 @@ Pattern des routes publiques existantes (`throttle:public-careers`) : groupe `th
 
 ## 6. Migration du contenu existant (seed depuis `blog.ts`)
 
-1. **Export** : script one-shot `front/web/scripts/export-blog-json.ts` (exécuté via `tsx`) qui importe `blogPosts` + `localizedBlogPosts` de `blog.ts` et écrit `api/database/seeders/data/platform_blog_posts.json` (posts FR canoniques + traductions partielles + `archived` + dates). On **exporte depuis le module TS lui-même** (pas de parsing regex) pour fiabilité.
+1. **Export** : script one-shot `front/web-surfaces/web-tenant-showcase/scripts/export-blog-json.ts` (exécuté via `tsx`) qui importe `blogPosts` + `localizedBlogPosts` de `blog.ts` et écrit `api/database/seeders/data/platform_blog_posts.json` (posts FR canoniques + traductions partielles + `archived` + dates). On **exporte depuis le module TS lui-même** (pas de parsing regex) pour fiabilité.
 2. **Seed** : `PlatformBlogPostSeeder` (Laravel, base centrale) lisant ce JSON. **Idempotent par slug** (upsert, ne touche pas un article déjà modifié en base — garde `updated_by IS NULL` comme critère « jamais édité »). Mapping : `date` → `published_at` (dates historiques conservées, fidèles au contenu), `archived: true` → `status='archived'`, sinon `status='published'` ; images `/blog/*.svg` et avatars : copiés vers le storage plateforme par le seeder (ou, repli v1 acceptable, chemins absolus vers la vitrine conservés — à trancher en implémentation).
 3. **Décommissionnement progressif** : `blog.ts` **n'est pas supprimé en v1** — il devient le **jeu de fallback** de la vitrine (§7). Sa suppression est une tâche v1.1 une fois le fallback jugé superflu.
 
-## 7. Intégration vitrine (`front/web`)
+## 7. Intégration vitrine (`front/web-surfaces/web-tenant-showcase`)
 
 Changement structurel : les deux pages blog sont aujourd'hui `'use client'`. Elles passent en **Server Components + ISR** :
 
@@ -157,7 +157,7 @@ Changement structurel : les deux pages blog sont aujourd'hui `'use client'`. Ell
 - **`llms.txt`** : consomme la même couche `blog-api.ts` (même fallback, même gate).
 - Locale : la vitrine passe `?locale=` résolue par la mécanique existante ; les libellés d'UI restent dans les pages, seuls les **contenus** viennent de l'API.
 
-## 8. UI admin (`front/admin-dashboard`, Vue 3, design system `glass-*`)
+## 8. UI admin (`front/web-surfaces/web-admin-dashboard`, Vue 3, design system `glass-*`)
 
 - **`views/content/BlogPostsView.vue`** : liste (titre, statut en badge, catégorie, `published_at`, complétude des traductions EN/TR/AR), filtres statut/catégorie, actions publier/dépublier/archiver, bouton « Nouvel article ». Entrée de navigation + route SPA + i18n des catalogues admin (aucune chaîne dure).
 - **`views/content/BlogPostEditorView.vue`** : pattern `EmailTemplatesView.vue` — **onglets de langue FR/EN/TR/AR** (FR = canonique obligatoire ; EN/TR/AR = surcharges optionnelles, placeholder = valeur FR) ; champs titre/slug/extrait/catégorie/tags/auteur/SEO ; **éditeur markdown côte à côte avec prévisualisation** (rendu local sanitisé ou appel `POST /admin/blog/preview` — la preview serveur est la référence) ; upload de couverture avec aperçu ; sauvegarde brouillon vs publication distinctes ; garde « modifications non sauvegardées ».

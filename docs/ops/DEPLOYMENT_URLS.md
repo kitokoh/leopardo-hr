@@ -98,8 +98,8 @@ verts, tag ancêtre de `main`). Registre : `docs/ops/DOMAINS.md`.
 | Surface | URL | Service | Déployé par |
 |---|---|---|---|
 | API Laravel prod (base `/api/v1`) | `https://leopardo-prod.onrender.com` | Render prod (web service `leopardo-prod`, `srv-dacsr6gae00c73ddk150`) + Neon (projet `LEOPARDO`, branche `production`) | HTTP 200, DB ok, redis pong, queue database (0 job, 0 failed) — 2026-09-05 |
-| Vitrine / portail web prod | `https://leopardo-prod.vercel.app` | Vercel prod (projet `leopardo-prod`, équipe ibrahimkoubaye-6514) — `front/web` buildé avec `NEXT_PUBLIC_API_URL` → API prod | **indisponible** — HTTP 402 `DEPLOYMENT_DISABLED` 2026-12-04 (#10182) |
-| Admin plateforme prod | `https://leo-admin-prod.pages.dev` | Cloudflare Pages prod (projet `leo-admin-prod`, compte prod) — `front/admin-dashboard` buildé avec `VITE_API_URL` → API prod | HTTP 200 2026-09-05 |
+| Vitrine / portail web prod | `https://leopardo-prod.vercel.app` | Vercel prod (projet `leopardo-prod`, équipe ibrahimkoubaye-6514) — `front/web-surfaces/web-tenant-showcase` buildé avec `NEXT_PUBLIC_API_URL` → API prod | **indisponible** — HTTP 402 `DEPLOYMENT_DISABLED` 2026-12-04 (#10182) |
+| Admin plateforme prod | `https://leo-admin-prod.pages.dev` | Cloudflare Pages prod (projet `leo-admin-prod`, compte prod) — `front/web-surfaces/web-admin-dashboard` buildé avec `VITE_API_URL` → API prod | HTTP 200 2026-09-05 |
 
 Dernière livraison prod des 3 surfaces : workflow_dispatch `deploy-prod.yml`
 du 2026-09-04 06:05 (recette). La chaîne automatique par Release (tag

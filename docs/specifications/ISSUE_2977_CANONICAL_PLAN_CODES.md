@@ -39,8 +39,8 @@ Les alias historiques `trial`, `starter`, `business` et `scale` sont acceptés u
 - `api/app/Console/Commands/GenerateMonthlyInvoices.php`
 - `api/app/Providers/AppServiceProvider.php`
 - `api/config/security.php`, `api/config/services.php`
-- `front/web/src/app/(landing)/pricing/page.tsx`
-- `front/web/src/app/api/billing/checkout/route.ts`
+- `front/web-surfaces/web-tenant-showcase/src/app/(landing)/pricing/page.tsx`
+- `front/web-surfaces/web-tenant-showcase/src/app/api/billing/checkout/route.ts`
 
 ## Plan de retour arrière
 

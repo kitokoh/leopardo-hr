@@ -31,7 +31,7 @@ La mission demandait de **terminer** le travail là où il s'était arrêté, sa
 
 ## 2. Preuves exécutées
 
-Un environnement complet a été monté : PHP 8.2 + `pdo_pgsql`, PostgreSQL 15.19 + PostGIS, `composer install`, migrations complètes, `.env` local, `npm ci` sur `front/web`.
+Un environnement complet a été monté : PHP 8.2 + `pdo_pgsql`, PostgreSQL 15.19 + PostGIS, `composer install`, migrations complètes, `.env` local, `npm ci` sur `front/web-surfaces/web-tenant-showcase`.
 
 ### 2.1 Générateur de données synthétiques — 11 tests, 65 assertions
 

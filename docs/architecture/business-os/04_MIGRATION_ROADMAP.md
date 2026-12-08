@@ -100,7 +100,7 @@ Phase 5  Commerce public convergé        [2-3 sem]   PublicOffer contract, arbi
 | Spec Léa (constitution : IA propose, moteur décide) | BOS-040 |
 | `BusinessIntent` DTO + JSON schema + validation déterministe + mapping capabilities→solutions | BOS-041 |
 | Endpoint `/onboarding/lea/interpret` + rounds de clarification + fallback interview | BOS-042 |
-| UI onboarding Léa (front/web), parcours hybride NL ↔ formulaire | BOS-043 |
+| UI onboarding Léa (front/web-surfaces/web-tenant-showcase), parcours hybride NL ↔ formulaire | BOS-043 |
 | Pilote mesuré : complétion, fallback, audit | BOS-044 |
 
 **Critère de sortie** : un tenant « école » et un tenant « restaurant » provisionnés de bout en bout via NL en pilote, avec plan identique en structure à l'interview déterministe ; taux de fallback < 30 %.
@@ -110,7 +110,7 @@ Phase 5  Commerce public convergé        [2-3 sem]   PublicOffer contract, arbi
 | Livrable | Issue |
 |---|---|
 | `PublicOfferContract` + conventions `/public/<vertical>/marketplace/*` | BOS-050 |
-| ADR produit frontières front/web vs front/marketplace | BOS-051 |
+| ADR produit frontières front/web-surfaces/web-tenant-showcase vs front/marketplace | BOS-051 |
 
 **Critère de sortie** : une nouvelle verticale peut exposer une offre publique en implémentant 1 contrat ; décision documentée sur les surfaces.
 

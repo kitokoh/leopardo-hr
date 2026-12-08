@@ -1,17 +1,17 @@
 name: Web Offline CI — PWA Edge
 
-# Issue #1486 : front/web-offline n'avait aucun pipeline (non stylé, non
+# Issue #1486 : front/web-surfaces/web-offline n'avait aucun pipeline (non stylé, non
 # linté, TS incohérent). Ce workflow couvre lint + build + tests.
 
 on:
   pull_request:
     branches: [main]
     paths:
-      - 'front/web-offline/**'
+      - 'front/web-surfaces/web-offline/**'
   push:
     branches: [main]
     paths:
-      - 'front/web-offline/**'
+      - 'front/web-surfaces/web-offline/**'
   workflow_dispatch:
 
 permissions:
@@ -41,32 +41,32 @@ jobs:
           # webidl.util.markAsUncloneable — see issue #4829.
           node-version: '22'
           cache: npm
-          cache-dependency-path: front/web-offline/package-lock.json
+          cache-dependency-path: front/web-surfaces/web-offline/package-lock.json
 
       - name: Install
-        working-directory: front/web-offline
+        working-directory: front/web-surfaces/web-offline
         run: npm ci
 
       - name: Lint
-        working-directory: front/web-offline
+        working-directory: front/web-surfaces/web-offline
         run: npm run lint
 
       - name: Test (issue #3971)
         # La machine à états du health-check et les stratégies de cache SW
         # sont désormais couvertes — le workflow annonçait « lint + build +
         # tests » sans exécuter aucun test.
-        working-directory: front/web-offline
+        working-directory: front/web-surfaces/web-offline
         run: npm test
 
       - name: Build
-        working-directory: front/web-offline
+        working-directory: front/web-surfaces/web-offline
         run: npm run build
 
       - name: Manifest assets guard (issue #3963)
         # Les icônes déclarées par public/manifest.json doivent exister dans
         # public/ — sinon l'installabilité PWA est silencieusement cassée
         # (404 sur chaque icône, « Add to Home Screen » absent).
-        working-directory: front/web-offline
+        working-directory: front/web-surfaces/web-offline
         run: |
           node -e '
             const fs = require("fs");

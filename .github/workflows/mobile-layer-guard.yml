@@ -49,8 +49,8 @@ on:
     branches: [main]
     paths:
       - 'front/mobile_apps/**'
-      - 'front/web/public/surfaces/**'
-      - 'front/web/src/modules/public-surfaces/**'
+      - 'front/web-surfaces/web-tenant-showcase/public/surfaces/**'
+      - 'front/web-surfaces/web-tenant-showcase/src/modules/public-surfaces/**'
       - 'dev-hub/tools/check-mobile-layer-guard.sh'
       - 'dev-hub/tools/mobile-layer-registry.txt'
       - 'dev-hub/tools/check-mobile-app-identities.sh'

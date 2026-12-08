@@ -278,7 +278,7 @@ class Company extends Model
      * mais elles mouraient dans le `sessionStorage` du navigateur.
      *
      * Allowlist de RÉFÉRENCE : le front en a un miroir
-     * (`front/web/src/modules/vitrine/lib/trade-intent.ts`) et le test de
+     * (`front/web-surfaces/web-tenant-showcase/src/modules/vitrine/lib/trade-intent.ts`) et le test de
      * parité échoue si les deux divergent. Aucune valeur hors de ces listes ne
      * peut être persistée (validation API + CHECK en base).
      */
@@ -345,7 +345,7 @@ class Company extends Model
      *         revendeurs…).
      *
      * Allowlist de RÉFÉRENCE : le front en a un miroir
-     * (`front/web/src/modules/vitrine/domain/audience.ts`) et le test de
+     * (`front/web-surfaces/web-tenant-showcase/src/modules/vitrine/domain/audience.ts`) et le test de
      * parité échoue si les deux divergent. Toute valeur hors de cette liste
      * est ramenée au défaut `b2c` (fail-closed, jamais de 422 bloquant).
      */
@@ -379,7 +379,7 @@ class Company extends Model
     /**
      * #7235 — Outils HORIZONTAUX (transverses, utiles quel que soit le
      * secteur) proposés à l'inscription et pilotables par le client. Les
-     * clés sont celles du catalogue client (`front/web/src/lib/client-features.ts`)
+     * clés sont celles du catalogue client (`front/web-surfaces/web-tenant-showcase/src/lib/client-features.ts`)
      * pour que la sélection soit directement résolvable côté interface.
      *
      * Les VERTICALES (restaurant, fuel_station, edumanager, travelagency…)
@@ -571,7 +571,7 @@ class Company extends Model
      *
      * Source de vérité : cette constante est appliquée côté serveur
      * (`HorizontalToolSelection::resolve`, `CompanyModuleController::activate`)
-     * — un client ne se garde pas lui-même ; `front/web/src/lib/client-features.ts`
+     * — un client ne se garde pas lui-même ; `front/web-surfaces/web-tenant-showcase/src/lib/client-features.ts`
      * ne fait que la refléter pour l'affichage.
      */
     public const SOLO_FLOOR_TOOLS = [

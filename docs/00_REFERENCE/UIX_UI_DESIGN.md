@@ -19,11 +19,11 @@
 
 | Élément | État | Référence |
 |---|---|---|
-| Logotype « Leopardo » | existant | `front/web/public/logo.png`, `assets/branding/logo-240.png` |
-| Favicon | existant (basique), refonte premium proposée | `front/web/public/favicon.svg`, `assets/branding/` |
+| Logotype « Leopardo » | existant | `front/web-surfaces/web-tenant-showcase/public/logo.png`, `assets/branding/logo-240.png` |
+| Favicon | existant (basique), refonte premium proposée | `front/web-surfaces/web-tenant-showcase/public/favicon.svg`, `assets/branding/` |
 | Logo animé de chargement | **proposé** (#8446) | `assets/branding/logo-loader.svg` |
 | Bannière OG | existante | `assets/branding/og-banner.png` |
-| Pages 404 | existantes, i18n, sobres — enrichissement proposé | `front/web/src/app/not-found.tsx` |
+| Pages 404 | existantes, i18n, sobres — enrichissement proposé | `front/web-surfaces/web-tenant-showcase/src/app/not-found.tsx` |
 
 Palette de référence (à consolider dans le design system) : fond ardoise
 profonde `#0f172a`, texte clair `#ecfeff`, accent émeraude `#34d399`. Le
@@ -32,11 +32,11 @@ illustrations (404, empty states, loader).
 
 ## 3. Design system
 
-- **Web** : Tailwind + composants partagés `front/web/src/modules/vitrine/`
+- **Web** : Tailwind + composants partagés `front/web-surfaces/web-tenant-showcase/src/modules/vitrine/`
   (Navbar, Footer, hooks de reveal) ; animations framer-motion.
 - **Mobile** : package Flutter `leopardo_core` (design system, services,
   l10n arb).
-- **Super-admin** : Vue 3 + composables (`front/admin-dashboard/src/`).
+- **Super-admin** : Vue 3 + composables (`front/web-surfaces/web-admin-dashboard/src/`).
 - Wireframes historiques : `docs/dossierdeConception/11_ux_wireframes/`.
 
 Règles : tokens de couleurs/espacements centralisés ; un composant = une

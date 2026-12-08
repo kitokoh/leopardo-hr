@@ -120,8 +120,8 @@ For detailed implementation, see [Multi-Tenancy Documentation](MULTITENANCY.md).
 - **Laravel 12 / PHP 8.4:** Robust ecosystem for rapid enterprise development.
 - **PostgreSQL 16:** Advanced JSONB support and schema-based multi-tenancy.
 - **Redis:** cache & sessions — the job queue runs on the PostgreSQL `database` driver since #5578 (see `ARCHITECTURE.md` §Infrastructure).
-- **Next.js 16:** Server-side rendering for optimal dashboard performance (`front/web`, deployed on Vercel).
-- **Vue 3 / Vite:** Platform admin dashboard (`front/admin-dashboard`).
+- **Next.js 16:** Server-side rendering for optimal dashboard performance (`front/web-surfaces/web-tenant-showcase`, deployed on Vercel).
+- **Vue 3 / Vite:** Platform admin dashboard (`front/web-surfaces/web-admin-dashboard`).
 - **Flutter:** Single codebase for native-performance mobile apps (`front/mobile_apps/*`).
 
 ---

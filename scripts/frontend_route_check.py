@@ -73,7 +73,7 @@ def scan_file(path: Path, routes, findings):
 
 
 def main():
-    dirs = [ROOT / "front/admin-dashboard/src", ROOT / "front/web/src"] + \
+    dirs = [ROOT / "front/web-surfaces/web-admin-dashboard/src", ROOT / "front/web-surfaces/web-tenant-showcase/src"] + \
            list((ROOT / "front/mobile_apps").glob("*/lib"))
     routes = load_php_routes()
     findings = []

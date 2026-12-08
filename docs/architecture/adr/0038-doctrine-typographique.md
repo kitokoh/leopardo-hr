@@ -9,7 +9,7 @@
 ## Contexte
 
 Le dépôt avait une doctrine typographique **de fait** — Inter verrouillée, self-host,
-budget de 150 kB dans `front/web/budget.json` — mais **aucun document qui la rende
+budget de 150 kB dans `front/web-surfaces/web-tenant-showcase/budget.json` — mais **aucun document qui la rende
 opposable**. L'audit typographique de décembre 2026 a mesuré ce que coûte cette
 absence de point de passage obligé :
 
@@ -19,7 +19,7 @@ absence de point de passage obligé :
 | `assets/fonts/` listé dans `assets:` **et** `fonts:` de `leopardo_core` | TTF embarqués deux fois dans l'APK |
 | 16 apps Flutter sur 21 sans déclaration de police | Contrat implicite : renommer la famille dans core bascule 16 apps sur Roboto en silence |
 | `--font-jetbrains-mono` ne contenant pas JetBrains Mono | Token mensonger, protégé par un test qui vérifiait la chaîne |
-| `admin-dashboard` chargeant Inter depuis Google Fonts en runtime | Appel tiers, transfert d'IP (RGPD), politique opposée à `front/web` |
+| `admin-dashboard` chargeant Inter depuis Google Fonts en runtime | Appel tiers, transfert d'IP (RGPD), politique opposée à `front/web-surfaces/web-tenant-showcase` |
 | `zkteco-kiosk` déclarant Inter sans jamais la charger | Rendu réel Roboto sur une surface physique |
 | `web-offline` sans Inter | Rupture de marque sur la PWA Edge |
 | 368 `fontSize:` littéraux sur 22 valeurs pour une échelle de 6 | Design system contourné plus souvent que respecté |
@@ -30,7 +30,7 @@ Le point commun : **respecter la doctrine était facultatif, la contourner étai
 Aucun lint, aucun test, aucun check CI ne s'y opposait.
 
 Deux implémentations étaient déjà exemplaires et servent de référence à cette ADR :
-`front/web/src/lib/fonts.ts` (`next/font`, self-host au build, zéro appel runtime) et
+`front/web-surfaces/web-tenant-showcase/src/lib/fonts.ts` (`next/font`, self-host au build, zéro appel runtime) et
 le rendu PDF arabe (Almarai embarquée dans dompdf, avec un test qui vérifie l'embedding
 binaire dans le PDF produit).
 
@@ -70,7 +70,7 @@ réellement rendue, le test vérifie cette pile.
 
 | Plateforme | Police | Où elle est déclarée | Où elle est servie |
 |---|---|---|---|
-| Web Next.js (`front/web`) | Inter | `src/lib/fonts.ts` (`next/font`) | self-host au build |
+| Web Next.js (`front/web-surfaces/web-tenant-showcase`) | Inter | `src/lib/fonts.ts` (`next/font`) | self-host au build |
 | Admin dashboard (Vue) | Inter | `src/style.css` (`@font-face`) | `public/fonts/inter-latin-var.woff2` |
 | Kiosque ZKTeco | Inter | `index.html` / `admin.html` (`@font-face`) | `fonts/inter-latin-var.woff2` |
 | PWA Edge (`web-offline`) | Inter | `src/app/globals.css` (`@font-face`) | `public/fonts/inter-latin-var.woff2` |

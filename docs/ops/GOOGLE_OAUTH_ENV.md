@@ -31,7 +31,7 @@ par le blueprint : il faut les saisir à la main dans le dashboard (elles ne son
 
 ## 2. Valeur attendue de `GOOGLE_REDIRECT_URL` (#2277, #3452)
 
-- **#2277 (QA)** : le callback doit atterrir sur la **vitrine** — le proxy Next.js (`front/web`, Vercel)
+- **#2277 (QA)** : le callback doit atterrir sur la **vitrine** — le proxy Next.js (`front/web-surfaces/web-tenant-showcase`, Vercel)
   route `/api/v1/[...path]` vers l'API et pose le cookie de session sur le domaine vitrine.
   `gestionemployer-backend.vercel.app` est le domaine vitrine `live` du registre canonique
   (`docs/ops/DOMAINS.md`).

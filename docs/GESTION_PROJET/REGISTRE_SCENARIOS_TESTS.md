@@ -1,6 +1,6 @@
 ## 2026-12-07 — Remise au vert de `main` : gardes, structure, PHPStan, budget CI
 
-**Surface** : `dev-hub/tools/check-distribution-brands.py`, `check-surface-boundary.py` ; `api/app/Modules/FuelStation/Infrastructure/Services/MeterOcrService.php` + `MeterOcrValueParser.php` (nouveau) ; `api/tests/Feature/{Salon/SalonControllersTest,Retail/RetailSupplyChainTest,HealthReadyMailProbeCacheTest}.php` ; `api/phpunit.xml` ; `.github/workflows/guards-fast.yml` ; `front/mobile_apps/leopardo_core/lib/features/auth/providers/auth_provider.dart` ; `front/mobile_apps/leopardo_pos_retail/lib/features/pos/stock_only_home_screen.dart` ; `front/web/src/lib/mobile-distribution-status.ts`.
+**Surface** : `dev-hub/tools/check-distribution-brands.py`, `check-surface-boundary.py` ; `api/app/Modules/FuelStation/Infrastructure/Services/MeterOcrService.php` + `MeterOcrValueParser.php` (nouveau) ; `api/tests/Feature/{Salon/SalonControllersTest,Retail/RetailSupplyChainTest,HealthReadyMailProbeCacheTest}.php` ; `api/phpunit.xml` ; `.github/workflows/guards-fast.yml` ; `front/mobile_apps/leopardo_core/lib/features/auth/providers/auth_provider.dart` ; `front/mobile_apps/leopardo_pos_retail/lib/features/pos/stock_only_home_screen.dart` ; `front/web-surfaces/web-tenant-showcase/src/lib/mobile-distribution-status.ts`.
 
 **Pourquoi c'est un scénario de test** — sept gates étaient rouges sur `main` pour des causes distinctes, dont trois checks **requis** par la protection de branche. Aucun n'était couvert par un test qui aurait échoué au moment de l'introduction du défaut.
 
@@ -101,7 +101,7 @@
 
 ## 2026-12-01 — Doctrine typographique opposable (#10082..#10094)
 
-**Surface** : `front/mobile_apps/leopardo_core/lib/core/theme/app_typography.dart` (famille `packages/leopardo_core/Inter`), `leopardo_core/pubspec.yaml` (double bundling retiré), 6 `pubspec.yaml` d'apps (déclarations de police redondantes supprimées), 11 écrans Dart (17 `fontSize:` littéraux remplacés par l'échelle), `front/admin-dashboard/src/style.css` + `index.html` (Inter auto-hébergée), `front/zkteco-kiosk/index.html` (Inter réellement chargée), `front/web-offline/src/app/globals.css` (Inter auto-hébergée), `front/web/src/app/globals.css` (token mono honnête), `dev-hub/tools/check-typography.py` (nouvelle garde), `docs/architecture/adr/0038-doctrine-typographique.md`.
+**Surface** : `front/mobile_apps/leopardo_core/lib/core/theme/app_typography.dart` (famille `packages/leopardo_core/Inter`), `leopardo_core/pubspec.yaml` (double bundling retiré), 6 `pubspec.yaml` d'apps (déclarations de police redondantes supprimées), 11 écrans Dart (17 `fontSize:` littéraux remplacés par l'échelle), `front/web-surfaces/web-admin-dashboard/src/style.css` + `index.html` (Inter auto-hébergée), `front/zkteco-kiosk/index.html` (Inter réellement chargée), `front/web-surfaces/web-offline/src/app/globals.css` (Inter auto-hébergée), `front/web-surfaces/web-tenant-showcase/src/app/globals.css` (token mono honnête), `dev-hub/tools/check-typography.py` (nouvelle garde), `docs/architecture/adr/0038-doctrine-typographique.md`.
 
 **Pourquoi c'est un scénario de test** — la doctrine typographique n'était jusqu'ici qu'une convention : rien ne rendait son contournement coûteux. Trois surfaces web déclaraient une police qu'elles ne servaient pas, et le mobile portait 10,2 Mo de doublons. Sans scénario, la prochaine app réintroduit sa variante.
 
@@ -198,7 +198,7 @@ Surface : `api/database/migrations/tenant/2026_11_23_000200_add_min_connection_m
 
 ## 2026-11-23 — Mobile : le placeholder `{class}` cassait la génération l10n (#9872)
 
-Surface : `shared/i18n/locales/{fr,en,tr,ar}.json` (clé `eduFeechargesBatchclassbanner`), catalogues générés `front/mobile_apps/leopardo_core/lib/l10n/app_*.arb`, `front/web/src/locales/*`, `api/lang/*`.
+Surface : `shared/i18n/locales/{fr,en,tr,ar}.json` (clé `eduFeechargesBatchclassbanner`), catalogues générés `front/mobile_apps/leopardo_core/lib/l10n/app_*.arb`, `front/web-surfaces/web-tenant-showcase/src/locales/*`, `api/lang/*`.
 
 **Pourquoi c'est un scénario de test** : le build Flutter échouait à la génération des localisations, avant toute compilation, avec `'class' can't be used as an identifier because it's a keyword`. La clé `eduFeechargesBatchclassbanner` (#9792) portait un placeholder nommé `{class}` ; `gen-l10n` le transforme en **paramètre Dart** nommé `class`, qui est un mot réservé du langage. Le message d'erreur ne nomme ni la clé ni la locale : sans ce scénario, la cause se cherche dans le code Dart alors qu'elle est dans un catalogue JSON.
 
@@ -215,7 +215,7 @@ Surface : `shared/i18n/locales/{fr,en,tr,ar}.json` (clé `eduFeechargesBatchclas
 
 ## 2026-11-23 — École : reçu PDF par encaissement de lot et lot depuis la fiche d'un élève (#9793)
 
-Surface : `api/database/migrations/tenant/2026_11_23_000100_9793_add_batch_id_to_edu_fee_payments.php` (nouveau), `.../Infrastructure/Services/EduFeeBatchReceiptPdfRenderer.php` (nouveau), `api/resources/views/pdf/edu-fee-batch-receipt.blade.php` (nouveau), `.../Application/Actions/RecordEduFeeBatchPaymentsAction.php` (`batch_id`), `.../Infrastructure/Services/EduFeeService.php` (`batch_id` à l'écriture), `.../Domain/Models/EduFeePayment.php` (`batch_id` fillable), `.../Controllers/EduFeePaymentController.php` (`batchReceipt`), `.../Controllers/EduFeeChargeController.php` (`forStudent`), `api/routes/modules/edu_manager.php` (`GET /fee-payments/batches/{batch}/receipt.pdf`, `GET /students/{student}/fee-charges`), `api/lang/{fr,en,ar,tr}/pdf.php`, `api/tests/Feature/EduManager/EduFeeBatchReceiptTest.php` (nouveau, 6 tests), `front/web/src/app/(dashboard)/edu-manager/fee-charges/batch/page.tsx` (lot depuis un élève + lien reçu), `.../students/page.tsx` (action « encaisser en lot »), `.../__tests__/edu-fee-student-batch-receipt.test.tsx` (nouveau, 2 tests), `shared/i18n/locales/{fr,en,ar,tr}.json` + catalogues générés.
+Surface : `api/database/migrations/tenant/2026_11_23_000100_9793_add_batch_id_to_edu_fee_payments.php` (nouveau), `.../Infrastructure/Services/EduFeeBatchReceiptPdfRenderer.php` (nouveau), `api/resources/views/pdf/edu-fee-batch-receipt.blade.php` (nouveau), `.../Application/Actions/RecordEduFeeBatchPaymentsAction.php` (`batch_id`), `.../Infrastructure/Services/EduFeeService.php` (`batch_id` à l'écriture), `.../Domain/Models/EduFeePayment.php` (`batch_id` fillable), `.../Controllers/EduFeePaymentController.php` (`batchReceipt`), `.../Controllers/EduFeeChargeController.php` (`forStudent`), `api/routes/modules/edu_manager.php` (`GET /fee-payments/batches/{batch}/receipt.pdf`, `GET /students/{student}/fee-charges`), `api/lang/{fr,en,ar,tr}/pdf.php`, `api/tests/Feature/EduManager/EduFeeBatchReceiptTest.php` (nouveau, 6 tests), `front/web-surfaces/web-tenant-showcase/src/app/(dashboard)/edu-manager/fee-charges/batch/page.tsx` (lot depuis un élève + lien reçu), `.../students/page.tsx` (action « encaisser en lot »), `.../__tests__/edu-fee-student-batch-receipt.test.tsx` (nouveau, 2 tests), `shared/i18n/locales/{fr,en,ar,tr}.json` + catalogues générés.
 
 **Pourquoi c'est un scénario de test** : le guichet encaissait une classe entière en une saisie, puis devait remettre une pièce au payeur — le caissier recopiait la liste des élèves et le total à la main, et un parent n'avait rien à produire en cas de contestation. Un lot n'était d'ailleurs identifiable que par le préfixe de `external_id`, et seulement quand l'appelant en fournissait un : deux dépôts anonymes étaient indistinguables, donc le reçu introuvable. Par ailleurs l'encaissement en lot partait d'une classe, jamais d'un élève, alors qu'un parent règle scolarité + cantine + transport en une fois.
 
@@ -237,7 +237,7 @@ Surface : `api/database/migrations/tenant/2026_11_23_000100_9793_add_batch_id_to
 **Non couvert** — la suite Feature complète n'a pas été relancée (blocage de migration PostGIS dans le sandbox, cf. entrées précédentes) : la mesure reste le run CI. Le rendu navigateur du reçu PDF n'a pas été ouvert dans un lecteur : le test vérifie l'en-tête `application/pdf` et la signature `%PDF`, pas la mise en page.
 ## 2026-11-23 — Trade OS : vérifier et archiver une contrepartie depuis l'écran vendeur (PR #9798, #9780)
 
-Surface : `front/web/src/app/(dashboard)/trade-os/components/CounterpartyList.tsx`, `types.ts`, `front/web/src/app/(dashboard)/trade-os/page.tsx`, `front/web/src/app/(dashboard)/trade-os/__tests__/counterparties.test.tsx`, `shared/i18n/locales/{fr,en,tr,ar}.json`.
+Surface : `front/web-surfaces/web-tenant-showcase/src/app/(dashboard)/trade-os/components/CounterpartyList.tsx`, `types.ts`, `front/web-surfaces/web-tenant-showcase/src/app/(dashboard)/trade-os/page.tsx`, `front/web-surfaces/web-tenant-showcase/src/app/(dashboard)/trade-os/__tests__/counterparties.test.tsx`, `shared/i18n/locales/{fr,en,tr,ar}.json`.
 
 **Pourquoi c'est un scénario de test** : deux opérations existaient côté API sans aucun point d'entrée à l'écran. `POST /v1/trade/counterparties/{id}/verify` est derrière `trade.role:admin` et exige un motif — le bouton était monté pour personne (`canVerify={false}` en dur). Et l'action de la liste s'appelait « Supprimer » alors que le serveur fait une suppression **douce** (`deleted_at`) : le mot promettait une destruction qui n'a pas lieu.
 
@@ -298,7 +298,7 @@ Surface : `api/database/migrations/public/2026_11_22_000100_9806_align_public_in
 
 ## 2026-11-22 — École : encaissement en lot et exports CSV du guichet (PR #9792, #9791)
 
-Surface : `api/app/Modules/EduManager/Application/Actions/RecordEduFeeBatchPaymentsAction.php` (nouveau), `.../Interfaces/Api/V1/Requests/StoreEduFeeBatchPaymentRequest.php` (nouveau), `.../Infrastructure/Exports/FeePaymentsCsvExporter.php` (nouveau), `.../FeeAccountingEntriesCsvExporter.php` (nouveau), `.../Controllers/EduFeeChargeController.php` (`batchPayment`), `.../EduFeePaymentController.php` (`export` + requête filtrée partagée), `.../EduAccountingEntryController.php` (`export` + requête filtrée partagée), `api/routes/modules/edu_manager.php` (`POST /fee-charges/batch-payments`, `GET /fee-payments/export.csv`, `GET /fee-accounting-entries/export.csv`), `api/tests/Feature/EduManager/EduFeeBatchAndExportTest.php` (nouveau, 9 tests), `front/web/src/app/(dashboard)/edu-manager/fee-charges/batch/page.tsx` (nouveau), `.../fee-charges/page.tsx` (export + lien lot), `.../fee-accounting-entries/page.tsx` (export), `.../__tests__/edu-fee-batch-export.test.tsx` (nouveau, 5 tests), `shared/i18n/locales/{fr,en,ar,tr}.json` + catalogues générés.
+Surface : `api/app/Modules/EduManager/Application/Actions/RecordEduFeeBatchPaymentsAction.php` (nouveau), `.../Interfaces/Api/V1/Requests/StoreEduFeeBatchPaymentRequest.php` (nouveau), `.../Infrastructure/Exports/FeePaymentsCsvExporter.php` (nouveau), `.../FeeAccountingEntriesCsvExporter.php` (nouveau), `.../Controllers/EduFeeChargeController.php` (`batchPayment`), `.../EduFeePaymentController.php` (`export` + requête filtrée partagée), `.../EduAccountingEntryController.php` (`export` + requête filtrée partagée), `api/routes/modules/edu_manager.php` (`POST /fee-charges/batch-payments`, `GET /fee-payments/export.csv`, `GET /fee-accounting-entries/export.csv`), `api/tests/Feature/EduManager/EduFeeBatchAndExportTest.php` (nouveau, 9 tests), `front/web-surfaces/web-tenant-showcase/src/app/(dashboard)/edu-manager/fee-charges/batch/page.tsx` (nouveau), `.../fee-charges/page.tsx` (export + lien lot), `.../fee-accounting-entries/page.tsx` (export), `.../__tests__/edu-fee-batch-export.test.tsx` (nouveau, 5 tests), `shared/i18n/locales/{fr,en,ar,tr}.json` + catalogues générés.
 
 **Pourquoi c'est un scénario de test** : le guichet encaissait une charge à la fois et ne sortait rien du produit. À la rentrée, une classe entière règle le même jour — le caissier rouvrait la modale trente fois, et rien ne garantissait que le moyen de paiement ou la référence de bordereau fussent identiques d'une ligne à l'autre. Côté comptabilité, l'écran de rapprochement affichait un contrôle d'équilibre mais aucun fichier ne sortait : l'expert-comptable ne pouvait pas récupérer les lignes, et le contrôle n'était vérifiable qu'à l'œil, page par page.
 
@@ -328,7 +328,7 @@ Surface : `api/app/Modules/EduManager/Application/Actions/RecordEduFeeBatchPayme
 
 ## 2026-11-22 — École : facturation et encaissement (PR #9792, #9790)
 
-Surface : `api/app/Modules/EduManager/Interfaces/Api/V1/Controllers/EduFeeChargeController.php` (index + show ajoutés), `.../EduFeePaymentController.php` (nouveau), `api/routes/modules/edu_manager.php` (`GET /fee-charges`, `GET /fee-charges/{charge}`, `GET /fee-payments`), `api/tests/Feature/EduManager/EduFeeTest.php` (3 tests), `front/web/src/app/(dashboard)/edu-manager/fee-charges/page.tsx` (nouveau), `.../fees/page.tsx` (nouveau), `.../fee-accounting-entries/page.tsx` (nouveau), `.../edu-manager/page.tsx` (raccourcis), `.../__tests__/edu-tools-journey.test.tsx` (5 tests), `shared/i18n/locales/{fr,en,ar,tr}.json` + catalogues générés.
+Surface : `api/app/Modules/EduManager/Interfaces/Api/V1/Controllers/EduFeeChargeController.php` (index + show ajoutés), `.../EduFeePaymentController.php` (nouveau), `api/routes/modules/edu_manager.php` (`GET /fee-charges`, `GET /fee-charges/{charge}`, `GET /fee-payments`), `api/tests/Feature/EduManager/EduFeeTest.php` (3 tests), `front/web-surfaces/web-tenant-showcase/src/app/(dashboard)/edu-manager/fee-charges/page.tsx` (nouveau), `.../fees/page.tsx` (nouveau), `.../fee-accounting-entries/page.tsx` (nouveau), `.../edu-manager/page.tsx` (raccourcis), `.../__tests__/edu-tools-journey.test.tsx` (5 tests), `shared/i18n/locales/{fr,en,ar,tr}.json` + catalogues générés.
 
 **Pourquoi c'est un scénario de test** : les endpoints de frais existaient (EDU-016, #5832) mais **seules les routes d'ÉCRITURE** étaient câblées — `POST /fee-charges`, `POST /fee-charges/{id}/payments`, `POST /fee-charges/{id}/waive`. Aucune lecture : l'écran de facturation ne pouvait ni lister les charges, ni connaître le solde restant d'une charge (le service ne l'expose nulle part), ni relire les encaissements du guichet. Un directeur pouvait donc facturer à l'aveugle, sans jamais vérifier ce qu'il restait à encaisser.
 
@@ -352,7 +352,7 @@ Surface : `api/app/Modules/EduManager/Interfaces/Api/V1/Controllers/EduFeeCharge
 
 ## 2026-11-22 — École : espace, collaborateurs, public, élèves (PR #9792, #9785 #9786 #9787 #9788 #9789)
 
-Surface : `front/web/src/app/(dashboard)/edu-manager/fee-types/page.tsx` (nouveau), `.../guardians/page.tsx` (nouveau), `.../reports/page.tsx` (nouveau), `.../edu-manager/page.tsx` (raccourcis), `front/web/src/app/business/ecole/page.tsx` (nouveau), `front/web/src/modules/vitrine/components/pack/PackLandingPage.tsx` (nouveau), `front/web/src/modules/vitrine/data/pack-pages.ts`, `front/web/src/modules/vitrine/domain/pack-signup.ts`, `front/web/src/modules/vitrine/components/Navbar.tsx`, `api/app/Modules/EduManager/Application/Actions/SeedMinimalEduManagerAction.php`, `api/app/Modules/EduManager/Infrastructure/Services/EduDemoDataKit.php` (nouveau), `api/app/Modules/EduManager/Infrastructure/Services/EduOnboardingStepPredicate.php` (nouveau), `api/app/Shared/Onboarding/StepPredicateRegistry.php` (nouveau), `api/lang/{fr,en,ar,tr}/edu.php` (nouveau).
+Surface : `front/web-surfaces/web-tenant-showcase/src/app/(dashboard)/edu-manager/fee-types/page.tsx` (nouveau), `.../guardians/page.tsx` (nouveau), `.../reports/page.tsx` (nouveau), `.../edu-manager/page.tsx` (raccourcis), `front/web-surfaces/web-tenant-showcase/src/app/business/ecole/page.tsx` (nouveau), `front/web-surfaces/web-tenant-showcase/src/modules/vitrine/components/pack/PackLandingPage.tsx` (nouveau), `front/web-surfaces/web-tenant-showcase/src/modules/vitrine/data/pack-pages.ts`, `front/web-surfaces/web-tenant-showcase/src/modules/vitrine/domain/pack-signup.ts`, `front/web-surfaces/web-tenant-showcase/src/modules/vitrine/components/Navbar.tsx`, `api/app/Modules/EduManager/Application/Actions/SeedMinimalEduManagerAction.php`, `api/app/Modules/EduManager/Infrastructure/Services/EduDemoDataKit.php` (nouveau), `api/app/Modules/EduManager/Infrastructure/Services/EduOnboardingStepPredicate.php` (nouveau), `api/app/Shared/Onboarding/StepPredicateRegistry.php` (nouveau), `api/lang/{fr,en,ar,tr}/edu.php` (nouveau).
 
 **Pourquoi c'est un scénario de test** : la promesse « une école crée son espace et dispose de tous ses outils » n'était tenue qu'à moitié — l'amorçage ne créait ni matière ni type de frais (une classe ne pouvait pas être affectée, aucune facture émise), trois étapes d'onboarding étaient purement déclaratives (le bouton « Suivant » les validait sans action réelle, faussant `go_live_ready`), et trois écrans existaient côté API sans page (tarifs, responsables légaux, rapports).
 
@@ -375,7 +375,7 @@ Surface : `front/web/src/app/(dashboard)/edu-manager/fee-types/page.tsx` (nouvea
 
 ## 2026-11-22 — Trade OS : édition d'une contrepartie depuis l'écran vendeur (PR #9798, #9780)
 
-Surface : `front/web/src/app/(dashboard)/trade-os/components/CounterpartyForm.tsx`, `CounterpartyList.tsx`, `front/web/src/app/(dashboard)/trade-os/page.tsx`, `front/web/src/app/(dashboard)/trade-os/__tests__/counterparties.test.tsx`.
+Surface : `front/web-surfaces/web-tenant-showcase/src/app/(dashboard)/trade-os/components/CounterpartyForm.tsx`, `CounterpartyList.tsx`, `front/web-surfaces/web-tenant-showcase/src/app/(dashboard)/trade-os/page.tsx`, `front/web-surfaces/web-tenant-showcase/src/app/(dashboard)/trade-os/__tests__/counterparties.test.tsx`.
 
 **Pourquoi c'est un scénario de test** : l'UI vendeur des contreparties ne savait que créer. Corriger une faute de frappe, un email ou un rôle imposait de supprimer la fiche et de la recréer — or la fiche recréée est une AUTRE fiche, avec un autre identifiant : les dossiers, RFQ et offres passés restaient rattachés à l'ancienne. `PUT /v1/trade/counterparties/{counterparty}` existait depuis #9780 et n'était appelé par aucun écran.
 
@@ -439,7 +439,7 @@ Surface : `api/routes/modules/trade.php` (`GET|POST /v1/trade/counterparties`, `
 
 ## 2026-11-22 — Vendeur B2B : pipeline CRM en écriture et 13 routes Trade sans contrat (PR #9784, issues #9777, #9778, #9779, #9790)
 
-Surface : `api/routes/modules/crm.php` (`PATCH /v1/crm/opportunities/{opportunity}/stage`, `whereNumber`), `api/routes/modules/trade.php` (contreparties, commandes, documents — 13 opérations), `api/app/Modules/CRM/Interfaces/Api/V1/Controllers/CrmOpportunityController.php`, `api/app/Modules/Trade/Interfaces/Api/V1/Controllers/{TradeCounterpartyController,TradeOrderController,TradeDocumentController}.php`, `api/openapi.yaml`, `front/web/src/app/(dashboard)/trade-os/page.tsx` (onglets Commandes, Contreparties).
+Surface : `api/routes/modules/crm.php` (`PATCH /v1/crm/opportunities/{opportunity}/stage`, `whereNumber`), `api/routes/modules/trade.php` (contreparties, commandes, documents — 13 opérations), `api/app/Modules/CRM/Interfaces/Api/V1/Controllers/CrmOpportunityController.php`, `api/app/Modules/Trade/Interfaces/Api/V1/Controllers/{TradeCounterpartyController,TradeOrderController,TradeDocumentController}.php`, `api/openapi.yaml`, `front/web-surfaces/web-tenant-showcase/src/app/(dashboard)/trade-os/page.tsx` (onglets Commandes, Contreparties).
 
 **Pourquoi c'est un scénario de test** : `GET /crm/opportunities` alimentait un kanban par `stage`, mais hors `ConvertLeadAction` **aucune route n'écrivait** dans `crm_opportunities` — le pipeline était en lecture seule, une affaire convertie restait figée et rien ne pouvait être marqué gagné ou perdu. Côté Trade, trois outils vendeur (contreparties, commandes, documents) avaient table + modèle + factory et **aucune route** : sans contreparties créables, `POST /trade/rfqs/{rfq}/send` (qui exige `counterparty_ids`) était inutilisable par un tenant réel.
 
@@ -495,7 +495,7 @@ Surface : `api/tests/Feature/PlatformWebAuthValidationContractTest.php` uniqueme
 
 ## 2026-11-22 — Trade : catalogue produits B2B (API interne + catalogue public + UI vendeur) (PR #9769, #9767, #9768)
 
-Surface : `api/routes/modules/trade.php` (`GET|POST /v1/trade/products`, `GET|PUT /v1/trade/products/{product}`, `POST /v1/trade/products/{product}/archive`), `api/routes/modules/trade_public.php` (`GET /v1/public/trade/companies/{slug}/products`), `api/app/Modules/Trade/Interfaces/Api/V1/Controllers/TradeProductController.php`, `TradePublicProfileController::products()`, `Requests/StoreTradeProductRequest.php`, `Requests/UpdateTradeProductRequest.php`, `Resources/TradeProductResource.php`, `Resources/PublicTradeProductResource.php`, `front/web/src/app/(dashboard)/trade-os/page.tsx` (onglet Catalogue), `front/web/src/app/entreprises/[slug]/page.tsx` (section Produits), `front/web/src/lib/trade-public-api.ts`.
+Surface : `api/routes/modules/trade.php` (`GET|POST /v1/trade/products`, `GET|PUT /v1/trade/products/{product}`, `POST /v1/trade/products/{product}/archive`), `api/routes/modules/trade_public.php` (`GET /v1/public/trade/companies/{slug}/products`), `api/app/Modules/Trade/Interfaces/Api/V1/Controllers/TradeProductController.php`, `TradePublicProfileController::products()`, `Requests/StoreTradeProductRequest.php`, `Requests/UpdateTradeProductRequest.php`, `Resources/TradeProductResource.php`, `Resources/PublicTradeProductResource.php`, `front/web-surfaces/web-tenant-showcase/src/app/(dashboard)/trade-os/page.tsx` (onglet Catalogue), `front/web-surfaces/web-tenant-showcase/src/app/entreprises/[slug]/page.tsx` (section Produits), `front/web-surfaces/web-tenant-showcase/src/lib/trade-public-api.ts`.
 
 **Pourquoi c'est un scénario de test** : `TradeProduct`, sa table (`2026_10_14_000102_8477`) et sa factory existaient depuis TRADE-002/#8477, mais **aucune route ne les exposait** — un modèle orphelin. Un vendeur activé sur la verticale `trade` pouvait émettre des offres et répondre à des RFQ sans jamais pouvoir créer un produit, et les lignes de RFQ/offres acceptent un `trade_product_id` qui ne pouvait jamais être renseigné. Côté public, la fiche n'affichait que des **catégories** : un acheteur professionnel ne voyait jamais ce que le vendeur vend.
 
@@ -666,7 +666,7 @@ Surface : `api/routes/api.php` (routes marketing réenregistrées vers 4 contrô
 
 ## 2026-11-21 — RestaurantManager : observabilité, modération des avis, kit de recette R2–R11 (PR #9727)
 
-Surface : `api/routes/modules/restaurantmanager.php` (4 routes), `api/app/Modules/RestaurantManager/` (contrôleurs métriques + modération, modèle `RestaurantReview`), `api/database/migrations/tenant/2026_11_21_000100_9713_add_reply_to_restaurant_reviews.php`, `api/database/seeders/RestaurantUatSeeder.php`, `front/web/src/app/(dashboard)/restaurant/online/page.tsx`, `front/admin-dashboard/src/i18n/locales/`, `front/mobile_apps/leopardo_core/lib/l10n/`, `shared/i18n/locales/`.
+Surface : `api/routes/modules/restaurantmanager.php` (4 routes), `api/app/Modules/RestaurantManager/` (contrôleurs métriques + modération, modèle `RestaurantReview`), `api/database/migrations/tenant/2026_11_21_000100_9713_add_reply_to_restaurant_reviews.php`, `api/database/seeders/RestaurantUatSeeder.php`, `front/web-surfaces/web-tenant-showcase/src/app/(dashboard)/restaurant/online/page.tsx`, `front/web-surfaces/web-admin-dashboard/src/i18n/locales/`, `front/mobile_apps/leopardo_core/lib/l10n/`, `shared/i18n/locales/`.
 
 **Pourquoi c'est un scénario de test** : trois manquements du pilote, dont deux où la documentation affirmait une couverture qui n'existait pas, et un bug bloquant que la suite complète a révélé.
 
@@ -698,7 +698,7 @@ Surface : `api/routes/modules/restaurantmanager.php` (4 routes), `api/app/Module
 
 ## 2026-11-21 — Fiches détail des 8 verticales : pagination + recherche, et guards RBAC du router admin (PR #9716)
 
-Surface : `front/web/src/modules/public-surfaces/` (noyau `kernel/domain/list-filter.ts`, 6 fiches détail, 3 composants de verticale), `front/admin-dashboard/src/router/` (`guards.js`, `index.js`), `front/admin-dashboard/src/views/auth/ForbiddenView.vue`. Aucune route backend, aucune migration, aucun contrat d'API modifié.
+Surface : `front/web-surfaces/web-tenant-showcase/src/modules/public-surfaces/` (noyau `kernel/domain/list-filter.ts`, 6 fiches détail, 3 composants de verticale), `front/web-surfaces/web-admin-dashboard/src/router/` (`guards.js`, `index.js`), `front/web-surfaces/web-admin-dashboard/src/views/auth/ForbiddenView.vue`. Aucune route backend, aucune migration, aucun contrat d'API modifié.
 
 **Pourquoi c'est un scénario de test** : deux défauts de la même famille — un contrôle qui existe mais n'est monté nulle part, et une garde qui existe mais n'est jamais lue.
 
@@ -817,7 +817,7 @@ Surface : écran Équipe mobile (`leopardo_core/lib/features/team/`), formulaire
 
 ## 2026-11-10 — BC-02 TENANT : audit de l'espace locataire — navigation des verticales, panneau verrouillé, hub Paramètres (issues #9328/#9329/#9330, PR #9335)
 
-**Surface** : `front/web/src/lib/client-features.ts` (matrice `MANAGER_MODULE_ROLES`), `front/web/src/app/(dashboard)/layout.tsx` (`FeatureLockedPanel`), `front/web/src/app/(dashboard)/settings/page.tsx` (ex-redirection), `front/web/src/components/layout/Sidebar.tsx`, plus le namespace i18n `settingsHub` propagé aux 4 catalogues `shared/i18n/locales` et régénéré vers le web, le backend et les ARB mobile. **Aucune route, aucun contrôleur, aucune migration.**
+**Surface** : `front/web-surfaces/web-tenant-showcase/src/lib/client-features.ts` (matrice `MANAGER_MODULE_ROLES`), `front/web-surfaces/web-tenant-showcase/src/app/(dashboard)/layout.tsx` (`FeatureLockedPanel`), `front/web-surfaces/web-tenant-showcase/src/app/(dashboard)/settings/page.tsx` (ex-redirection), `front/web-surfaces/web-tenant-showcase/src/components/layout/Sidebar.tsx`, plus le namespace i18n `settingsHub` propagé aux 4 catalogues `shared/i18n/locales` et régénéré vers le web, le backend et les ARB mobile. **Aucune route, aucun contrôleur, aucune migration.**
 
 **Pourquoi ce sont des scénarios de test et pas une simple retouche d'UI** : les trois défauts partagent la même forme — un invariant est **écrit** quelque part (une matrice, un commentaire, une redirection) et le **comportement réel** s'en écarte silencieusement, sans erreur ni test rouge. C'est exactement la classe de régression qu'une suite de tests doit intercepter, parce qu'aucune ne se voit à l'écran d'un développeur qui a les droits.
 
@@ -837,7 +837,7 @@ Surface : écran Équipe mobile (`leopardo_core/lib/features/team/`), formulaire
 | les 11 tuiles ont des destinations distinctes | deux tuiles vers la même route = doublon découvert depuis deux endroits |
 | `/settings/*` marque l'entrée sidebar active | aucune entrée n'était active sur `/settings/branding` : l'utilisateur perd le fil |
 
-**Automatisé** : `front/web/src/lib/__tests__/client-features-manager-matrix.test.ts` (10 cas — garde anti-orphelin, verticales direction fermées, flag tenant comme seconde barrière) ; `front/web/src/app/(dashboard)/__tests__/layout-feature-locked-panel.test.tsx` (3 cas — branche rôle, branche plan, distinction analytics) ; `front/web/src/lib/i18n/__tests__/settings-hub.test.ts` (7 cas — filtrage par rôle, pas de groupe vide, pas de doublon) ; `check-i18n-catalog-parity.sh`, `shared/i18n/validators/validate.js` et `check-i18n-diff.js` (parité ×4 et zéro chaîne en dur).
+**Automatisé** : `front/web-surfaces/web-tenant-showcase/src/lib/__tests__/client-features-manager-matrix.test.ts` (10 cas — garde anti-orphelin, verticales direction fermées, flag tenant comme seconde barrière) ; `front/web-surfaces/web-tenant-showcase/src/app/(dashboard)/__tests__/layout-feature-locked-panel.test.tsx` (3 cas — branche rôle, branche plan, distinction analytics) ; `front/web-surfaces/web-tenant-showcase/src/lib/i18n/__tests__/settings-hub.test.ts` (7 cas — filtrage par rôle, pas de groupe vide, pas de doublon) ; `check-i18n-catalog-parity.sh`, `shared/i18n/validators/validate.js` et `check-i18n-diff.js` (parité ×4 et zéro chaîne en dur).
 
 **Non couvert** : aucun test d'intégration bout-en-bout sur les 4 verticales réelles (il faudrait un tenant de chaque type provisionné) ; la suite Flutter ne tourne pas dans le sandbox — la parité des sous-rôles web/mobile est spécifiée en #9334 mais pas encore verrouillée par un test.
 ## 2026-11-10 — BC-HR ONBOARDING : lien d'activation collaborateur exposé quand le mailer échoue (issue #9322)
@@ -856,7 +856,7 @@ Surface : écran Équipe mobile (`leopardo_core/lib/features/team/`), formulaire
 | `GET /invitations` porte `mail_delivered: false` après un échec | l'UI affiche un envoi réussi et le manager ne relaie rien |
 | `metadata.last_mail_delivered` écrit à chaque tentative | la liste mentirait indéfiniment sur l'état réel |
 
-**Automatisé** : `api/tests/Feature/HR/InvitationActivationLinkExposureTest.php` (6 cas : lien à la création, absence de lien sur succès, lien au renvoi avec rotation du jeton, absence de lien sur renvoi réussi, invitation consommée sans rien, `mail_delivered` dans la liste) ; `front/web/src/app/(dashboard)/employees/__tests__/employees-page.test.tsx` (bannière affichée quand le mail échoue, aucune sur succès — 13 tests).
+**Automatisé** : `api/tests/Feature/HR/InvitationActivationLinkExposureTest.php` (6 cas : lien à la création, absence de lien sur succès, lien au renvoi avec rotation du jeton, absence de lien sur renvoi réussi, invitation consommée sans rien, `mail_delivered` dans la liste) ; `front/web-surfaces/web-tenant-showcase/src/app/(dashboard)/employees/__tests__/employees-page.test.tsx` (bannière affichée quand le mail échoue, aucune sur succès — 13 tests).
 
 **Non couvert** : la suite PHPUnit ne tourne pas dans le sandbox (ni `vendor/`, ni `composer`, ni PostgreSQL) — elle est exécutée par la CI. Le transport réel (`resend`) n'est jamais appelé : le test provoque l'échec par configuration, pas par un vrai refus fournisseur.
 
@@ -902,7 +902,7 @@ Surface : écran Équipe mobile (`leopardo_core/lib/features/team/`), formulaire
 
 ## 2026-11-09 — BC-17 STOCK multi-tenant : clés i18n du stock mobile dans le catalogue admin (refs #9272–#9275, PR #9277)
 
-**Surface Web admin** : `front/admin-dashboard/src/i18n/locales/{fr,en,ar,tr}.json` — ajout du bloc `stockMobile*` (46 clés par locale). Aucune route, aucun composant, aucun contrat API modifié : c'est un **catalogue de libellés**, pas une vue.
+**Surface Web admin** : `front/web-surfaces/web-admin-dashboard/src/i18n/locales/{fr,en,ar,tr}.json` — ajout du bloc `stockMobile*` (46 clés par locale). Aucune route, aucun composant, aucun contrat API modifié : c'est un **catalogue de libellés**, pas une vue.
 
 **Pourquoi c'est un scénario de test et pas un simple ajout de traductions** : ces clés sont la contrepartie web de l'écran stock mobile. La règle produit du lot est que **le mobile reste une option** — chaque opération de stock exposée sur mobile doit avoir une surface web documentée. Si une clé `stockMobile*` disparaît ou se désynchronise d'une locale, la parité web/mobile se casse silencieusement : l'écran mobile retombe sur la clé brute (ou sur l'anglais) sans qu'aucun test d'écran ne le voie.
 
@@ -913,7 +913,7 @@ Surface : écran Équipe mobile (`leopardo_core/lib/features/team/`), formulaire
 | arabe toujours RTL avec les nouvelles clés | la mise en page du stock se casse en arabe |
 | `check-mobile-stock-parity.sh` voit chaque endpoint mobile documenté | un endpoint mobile de stock sans surface web passe inaperçu |
 
-**Automatisé** : `shared/i18n` — parité ×4 (littéraux + clés) ; `front/admin-dashboard` — `eslint .` et `vite build` ; `dev-hub/tools/check-mobile-stock-parity.sh` (parité web/mobile du stock).
+**Automatisé** : `shared/i18n` — parité ×4 (littéraux + clés) ; `front/web-surfaces/web-admin-dashboard` — `eslint .` et `vite build` ; `dev-hub/tools/check-mobile-stock-parity.sh` (parité web/mobile du stock).
 
 **Non couvert** : revue visuelle des libellés par un locuteur natif — l'audit reste statique.
 
@@ -960,9 +960,9 @@ rapports, isolation tenant) ; `phpstan-strict.neon` niveau 8 : **0 erreur** ;
 côté tablette retail — les deux apps encaissent hors ligne et impriment via le
 pont existant, mais le scan caméra reste à câbler.
 
-## 2026-11-07 — #9150 : correctifs UX (accessibilité, états, typographie) — front/web et front/admin-dashboard
+## 2026-11-07 — #9150 : correctifs UX (accessibilité, états, typographie) — front/web-surfaces/web-tenant-showcase et front/web-surfaces/web-admin-dashboard
 
-**Surface Web admin** : composants et vues de `front/admin-dashboard/src/` modifiés
+**Surface Web admin** : composants et vues de `front/web-surfaces/web-admin-dashboard/src/` modifiés
 (sémantique de tableau, états de chargement/vide/erreur, hiérarchie de titres,
 plancher typographique, `overflow-x-auto`). Aucune route ni contrat API modifié.
 
@@ -984,8 +984,8 @@ revue visuelle — elles doivent être verrouillées par des scénarios.
 | tableau large → conteneur `overflow-x-auto` | le tableau déborde et casse la mise en page mobile |
 | texte d'interface → taille ≥ 12 px | micro-polices illisibles (8-11 px) |
 
-**Automatisé** : `front/admin-dashboard` — `eslint .` et `vite build` (garde CSP) ;
-`front/web` — `tsc --noEmit`, `eslint src --max-warnings 0`, `jest --ci`
+**Automatisé** : `front/web-surfaces/web-admin-dashboard` — `eslint .` et `vite build` (garde CSP) ;
+`front/web-surfaces/web-tenant-showcase` — `tsc --noEmit`, `eslint src --max-warnings 0`, `jest --ci`
 (198 suites, 1688 tests), gardes `check:mojibake`, `check:french-copy`,
 `check:orphans`, `check:assets`.
 
@@ -1091,7 +1091,7 @@ verrouillent donc les transitions, pas le rendu :
 | sortie formulaire a **chaque** etape | un modele qui se trompe enfermerait l'utilisateur |
 | `lea_enabled` absent -> `false` | un parcours IA s'activerait par omission de configuration |
 
-**Automatise** : `front/web/src/modules/onboarding/components/__tests__/LeaOnboarding.test.tsx`
+**Automatise** : `front/web-surfaces/web-tenant-showcase/src/modules/onboarding/components/__tests__/LeaOnboarding.test.tsx`
 (7 tests), `api/tests/Feature/Onboarding/LeaFlagExposureTest.php` (3 tests, dont le **defaut ferme**).
 
 > **MAJ 2026-10-28 — Architecture backend, ARK-02 (#7959, point 4) : pile de middlewares tenant unique.** 
@@ -1207,17 +1207,17 @@ verrouillent donc les transitions, pas le rendu :
 > et n'est pas inclus dans ce lot backend.
 
 > **MAJ 2026-10-24 — Restaurant OS, REST-OS-5 : UI impression de l'écran cuisine (issue #8607).**
-> Surface **front/web** (`src/app/(dashboard)/restaurant/kitchen/page.tsx`) : l'écran cuisine affiche désormais un **bandeau d'état
+> Surface **front/web-surfaces/web-tenant-showcase** (`src/app/(dashboard)/restaurant/kitchen/page.tsx`) : l'écran cuisine affiche désormais un **bandeau d'état
 > d'imprimante** (prête / hors ligne / non configurée) et permet la **réimpression** d'un ticket.
 > L'état est **dérivé des travaux d'impression** de la branche (`GET /restaurant/print-jobs?branch_id=X`) — le bridge
 > `GET /restaurant/printing/bridge/health` est authentifié par jeton d'appareil et n'est pas exposé au navigateur. Dérivation
-> dans `front/web/src/lib/restaurant/printer-status.ts` : `ready` (au moins un `printer_ref`, aucun ticket bloqué), `offline`
+> dans `front/web-surfaces/web-tenant-showcase/src/lib/restaurant/printer-status.ts` : `ready` (au moins un `printer_ref`, aucun ticket bloqué), `offline`
 > (ticket `pending`/`claimed` > 5 min sans accusé), `not_configured` (aucun `printer_ref`) — **fail-closed**, jamais `ready`
 > sans preuve. Réimpression = `POST /restaurant/print-jobs/{id}/requeue` → **nouvelle révision** côté serveur (jamais
 > automatique). i18n : 22 clés `restaurant.printing.*` dans les 4 catalogues partagés (fr/en/ar/tr), propagées aux cibles
 > web, admin-dashboard, mobile (ARB) et backend.
-> Scénarios automatisés : `front/web/src/lib/restaurant/__tests__/printer-status.test.ts` (10 cas) et
-> `front/web/src/app/(dashboard)/restaurant/kitchen/__tests__/restaurant-kitchen-page.test.tsx` (9 cas, dont les 3 états et
+> Scénarios automatisés : `front/web-surfaces/web-tenant-showcase/src/lib/restaurant/__tests__/printer-status.test.ts` (10 cas) et
+> `front/web-surfaces/web-tenant-showcase/src/app/(dashboard)/restaurant/kitchen/__tests__/restaurant-kitchen-page.test.tsx` (9 cas, dont les 3 états et
 > les deux actions de réimpression). Preuve : `jest` 19/19, `tsc --noEmit` exit 0, `eslint` exit 0,
 > `shared/i18n/validators/validate.js` → `I18N_VALIDATION_OK (4 locales)`.
 
@@ -1265,7 +1265,7 @@ verrouillent donc les transitions, pas le rendu :
 > `meta.actions`, le frontend n'affiche **aucune** action métier ; un type sans action déclarée affiche l'état explicite
 > « indisponible » jamais un bouton mort. Ajout d'un CTA `order` distinct du `booking`.
 > Scénarios automatisés : `api/tests/Feature/Platform/PublicDiscoveryTest.php` (+2 cas : `meta.actions` réel par type ;
-> couverture de tous les `meta.types`) ; `front/web/src/app/decouvrir/__tests__/discovery-explorer.test.tsx`
+> couverture de tous les `meta.types`) ; `front/web-surfaces/web-tenant-showcase/src/app/decouvrir/__tests__/discovery-explorer.test.tsx`
 > (+4 cas : CTA depuis les actions serveur, aucun CTA si actions vides, **fail-closed sans `meta.actions`**, réservation
 > limitée aux verticales qui la déclarent).
 > **Résultats réels** : `php artisan test --filter=PublicDiscovery` **9/9 (47 assertions)** ; `jest src/app/decouvrir`
@@ -1273,7 +1273,7 @@ verrouillent donc les transitions, pas le rendu :
 > `check:french-copy` **OK** ; `validate.js` → `I18N_VALIDATION_OK (4 locales)`.
 
 > **MAJ 2026-10-20 (#2) — passerelle publique : contact client → professionnel `POST /api/v1/public/contact-requests` (PR #8763, issue #8760).**
-> Surface **backend (`api`) + web grand public (`front/web`)** : le CTA « Contacter » de `/decouvrir` ouvre un formulaire
+> Surface **backend (`api`) + web grand public (`front/web-surfaces/web-tenant-showcase`)** : le CTA « Contacter » de `/decouvrir` ouvre un formulaire
 > public qui route vers le **tenant propriétaire** du profil. Réutilisation stricte de l'existant — aucun moteur nouveau :
 > contrat `PublicProfileResolver` + `PublicProfileLocator` (même inversion de dépendance que `PublicDiscoverableProvider`),
 > gardes fail-closed **identiques** à la découverte (`status=published`, `is_public`, société non `suspended`/`expired`,
@@ -1286,7 +1286,7 @@ verrouillent donc les transitions, pas le rendu :
 > tenant-scopé, notification manager, **404 uniforme** pour profil `draft`/feature absente/slug inexistant, société
 > suspendue, **isolation cross-tenant** (2 tenants, aucun lead ni notification chez le non-visé), **aucune écriture `ai_*`**,
 > rejeu idempotent sans doublon, `target_type` inconnu → 422, consentement manquant → 422, honeypot → succès factice sans
-> persistance) ; `front/web/src/app/decouvrir/__tests__/contact-dialog.test.tsx` (**4 cas** : envoi avec **seuls**
+> persistance) ; `front/web-surfaces/web-tenant-showcase/src/app/decouvrir/__tests__/contact-dialog.test.tsx` (**4 cas** : envoi avec **seuls**
 > `target_type`/`target_slug` (aucun `company_id`), 404 → état indisponible **sans faux succès**, panne réseau → erreur
 > réessayable, **même clé d'idempotence** conservée entre deux tentatives).
 > **Résultats réels** : `php artisan test --filter=PublicContactRequestTest` **10/10 (37 assertions)** ;
@@ -1295,7 +1295,7 @@ verrouillent donc les transitions, pas le rendu :
 > `check-i18n-catalog-parity.sh` **OK** ; `check-i18n-diff.js main HEAD` **aucune chaîne hardcodée nouvelle**.
 
 > **MAJ 2026-10-20 — passerelle publique « Leopardo Public » : page `/decouvrir` sur `GET /api/v1/public/discover` — PR #8763.**
-> Surface **web grand public (`front/web`)** : nouvelle page SSR indexable `/decouvrir` (recherche métier/service/nom,
+> Surface **web grand public (`front/web-surfaces/web-tenant-showcase`)** : nouvelle page SSR indexable `/decouvrir` (recherche métier/service/nom,
 > ville, catégorie, pagination) consommant l'agrégateur cross-verticale **déjà existant** (`PublicDiscoveryService`,
 > SUPERAPP-P0 #8611) — **aucun BC créé, aucun fichier backend modifié**. Catégories dérivées de `meta.types` ;
 > géolocalisation **sur action explicite** avec repli saisie manuelle ville/zone (aucune collecte en arrière-plan,
@@ -1304,11 +1304,11 @@ verrouillent donc les transitions, pas le rendu :
 > Surface **i18n** : 31 clés `discovery.*` dans `shared/i18n/locales/{fr,en,ar,tr}.json`, propagées par
 > `sync-web`/`sync-mobile`/`sync-backend` — **aucun catalogue généré modifié à la main** ; les ARB mobile reçoivent
 > les mêmes clés par propagation automatique (d'où la mise à jour de ce registre, exigée par la garde de gouvernance
-> dès qu'une surface `front/mobile_apps/` ou `front/admin-dashboard/` bouge).
-> Scénarios automatisés : `front/web/src/app/decouvrir/__tests__/public-discovery-api.test.ts` (**7 cas** : query vide,
+> dès qu'une surface `front/mobile_apps/` ou `front/web-surfaces/web-admin-dashboard/` bouge).
+> Scénarios automatisés : `front/web-surfaces/web-tenant-showcase/src/app/decouvrir/__tests__/public-discovery-api.test.ts` (**7 cas** : query vide,
 > encodage `q`/`city`, `type` inconnu **jamais transmis** (l'API répond 422), type canonique transmis, rayon borné et
 > envoyé seulement avec une position, `per_page` plafonné à 50, `page=1` omis) ;
-> `front/web/src/app/decouvrir/__tests__/discovery-explorer.test.tsx` (**6 cas** : rendu multi-verticales, lien de sortie
+> `front/web-surfaces/web-tenant-showcase/src/app/decouvrir/__tests__/discovery-explorer.test.tsx` (**6 cas** : rendu multi-verticales, lien de sortie
 > propre à chaque verticale, état vide, état erreur + réessai, **aucun identifiant interne** dans le HTML rendu,
 > action de réservation présente uniquement pour les verticales qui la supportent). **Résultats réels** :
 > `jest src/app/decouvrir` **13/13** ; `jest src/modules/vitrine src/app/restaurants src/app/__tests__`
@@ -1346,7 +1346,7 @@ verrouillent donc les transitions, pas le rendu :
 > `booking-flow.tsx` rafraîchit périodiquement le plan (30 s), annule au démontage, et **désélectionne + signale**
 > un siège devenu indisponible — aucun temps réel simulé, la disponibilité définitive reste tranchée par le
 > serveur à la confirmation.
-> Surface **web admin (`front/admin-dashboard`)** : `TravelSeatMap.vue` rend les sièges absents (case non
+> Surface **web admin (`front/web-surfaces/web-admin-dashboard`)** : `TravelSeatMap.vue` rend les sièges absents (case non
 > cliquable, légende conditionnelle) ; `TravelBookingsView.vue` affiche un bandeau `role="note"` signalant qu'un
 > changement de disposition **ne déplace pas** les passagers déjà réservés.
 > Surface **i18n** : sources `shared/i18n/locales/{fr,en,tr,ar}.json` éditées puis propagées par
@@ -1363,7 +1363,7 @@ verrouillent donc les transitions, pas le rendu :
 > `origin/main` → **16 erreurs / 83 échecs des deux côtés**, +12 tests (les nouveaux) : **0 régression**.
 
 > **MAJ 2026-10-17 — vague 6 (correctif a11y), vitrine : constellation atteignable au clavier, focus restitué à l'étoile.**
-> Surface **web (`front/web/src/modules/vitrine/components/hero`)** : les étiquettes d'étoiles de `HeroBusinessOS3D`
+> Surface **web (`front/web-surfaces/web-tenant-showcase/src/modules/vitrine/components/hero`)** : les étiquettes d'étoiles de `HeroBusinessOS3D`
 > passent de `<div>` décoratifs (`pointer-events-none`, aucun `tabindex`) à de **vrais `<button>` focusables**
 > (`aria-label`, `tabindex 0`, anneau `focus-visible`) — la fiche s'ouvre au clavier (Entrée/Espace) comme à la
 > souris ; le survol souris **ou** le focus clavier allume l'étoile ; une étiquette hors cadre passe en
@@ -1372,12 +1372,12 @@ verrouillent donc les transitions, pas le rendu :
 > scène, cible de restitution du focus quand la fiche a été ouverte à la souris (l'étoile est un pixel de canvas).
 > **Défaut mesuré en navigateur sur `main` (7859b93c4)** : aucun chemin clavier vers la fiche, focus retombant sur
 > `<body>` à la fermeture. Scénarios automatisés : nouveau
-> `front/web/src/modules/vitrine/components/hero/__tests__/HeroScene3DPanel-a11y.test.tsx` (**4 cas** : étiquette
+> `front/web-surfaces/web-tenant-showcase/src/modules/vitrine/components/hero/__tests__/HeroScene3DPanel-a11y.test.tsx` (**4 cas** : étiquette
 > focusable par solution, ouverture clavier + fermeture Échap, scène `tabindex -1`, `role=dialog` + `aria-modal`).
 > Suite vitrine complète : **57 suites / 662 tests** verts. Aucune clé i18n ajoutée, aucun catalogue généré modifié.
 
 > **MAJ 2026-10-17 — vague 6, vitrine : direction artistique premium du héros `stage`.**
-> Surface **web (`front/web/src/modules/vitrine` + `front/web/src/app/globals.css`)** : couche de profondeur
+> Surface **web (`front/web-surfaces/web-tenant-showcase/src/modules/vitrine` + `front/web-surfaces/web-tenant-showcase/src/app/globals.css`)** : couche de profondeur
 > (`.hero-stage-base` bleu nuit/graphite, `.hero-stage-halo` derrière la scène, `.hero-stage-vignette`, voile
 > `.hero-stage-title-scrim`) ; pile inchangée et explicite — cartes `z-[1]` < titre `z-[5]` < constellation `z-10`
 > < vignettage `z-[11]` < CTA `z-20` ; arc géographique recalé (`--geo-r: min(30vw, 21vh)`, `--geo-apex: 54%`)
@@ -1390,7 +1390,7 @@ verrouillent donc les transitions, pas le rendu :
 > complète : **56 suites / 658 tests** verts. Aucune clé i18n ajoutée, aucun catalogue généré modifié.
 
 > **MAJ 2026-10-17 — #8638, vitrine : retours vague 5 (fiche accessible, CTA unique, cartes derrière la constellation) — PR #8637.**
-> Surface **web (`front/web/src/modules/vitrine`)** : `HeroSolutionsCTA` ne rend plus qu'**un seul** lien
+> Surface **web (`front/web-surfaces/web-tenant-showcase/src/modules/vitrine`)** : `HeroSolutionsCTA` ne rend plus qu'**un seul** lien
 > (« Découvrir nos solutions » → `/packs`, `?lang=` préservé), rendu par `HeroScene3DPanel` donc **sous** la
 > scène ; `SolutionCard` passe en `createPortal(document.body)` avec overlay `fixed inset-0 z-[100]`
 > (fermeture X / fond / Échap, focus piégé puis restitué à l'étoile) ; `GeoBackdrop` passe en `z-[1]`
@@ -1400,7 +1400,7 @@ verrouillent donc les transitions, pas le rendu :
 > titre/sous-titre CTA et réassurance commerciale retirés ; `nav.packs` → « Pack ».
 > Surface **i18n** : sources `shared/i18n/locales/{fr,en,tr,ar}.json` éditées puis propagées aux cibles
 > générées (`sync-web`, `sync-mobile`, `sync-backend`) — **aucun catalogue généré modifié à la main**.
-> Scénarios automatisés : `front/web/src/modules/vitrine/components/hero/__tests__/mission-leopardo.test.tsx`
+> Scénarios automatisés : `front/web-surfaces/web-tenant-showcase/src/modules/vitrine/components/hero/__tests__/mission-leopardo.test.tsx`
 > (fiche : ouverture, fermeture X/fond/Échap, focus piégé et restitué ; CTA unique ; cartes derrière la
 > constellation) — **55 suites / 649 tests verts** sur `src/modules/vitrine`.
 > Vérifié localement : `npx tsc --noEmit` exit 0, `npx eslint src/modules/vitrine --max-warnings 0` exit 0,
@@ -1438,7 +1438,7 @@ verrouillent donc les transitions, pas le rendu :
 > Surface **docs** : `CHANGELOG.md` (entree dans `[Unreleased]` existant, aucun nouveau header).
 >
 > **MAJ 2026-10-17 — #8633, mission Business OS : statut hors-ligne honnête dans le centre « Mes logiciels » (gap F-01).**
-> Surface **web (`front/web/src/lib/software-catalog.ts`)** : le booléen `offline` purement déclaratif
+> Surface **web (`front/web-surfaces/web-tenant-showcase/src/lib/software-catalog.ts`)** : le booléen `offline` purement déclaratif
 > est remplacé par `OfflineMode = 'verified' | 'implemented' | 'absent'`. Vérification du câblage réel :
 > `/restaurant/kitchen` et `/commerce/pos` passent par `dispatch()` de `useOfflineSync` (file réelle),
 > le kiosque ZKTeco possède un pont local `/local/punch` ; en revanche `/restaurant/pos`, `/kiosk` et
@@ -1446,11 +1446,11 @@ verrouillent donc les transitions, pas le rendu :
 > `verified` exige une référence de scénario CI, sinon retombe fail-closed sur `implemented` ;
 > `absent` n'affiche **aucun** badge (`isOfflineClaimed()` centralise la règle, consommée par
 > `/mon-logiciel`). Résultat : 3 apps `implemented`, 9 `absent` — **recul de promesse assumé**.
-> Scénarios automatisés : `front/web/src/lib/__tests__/software-offline-honesty.test.ts`
+> Scénarios automatisés : `front/web-surfaces/web-tenant-showcase/src/lib/__tests__/software-offline-honesty.test.ts`
 > (6 cas : aucun badge pour `absent`, `verified` sans preuve refusé, liste fermée des apps revendiquant
 > le hors-ligne = `commerce-pos`, `desktop-attendance`, `restaurant-kds`, et les trois surfaces à POST
 > directs ne revendiquent rien) plus `software-catalog.test.ts` (10 cas) et
-> `front/web/src/app/(dashboard)/mon-logiciel/__tests__/page.test.tsx` (6 cas) — **16/16 + 6/6 verts**.
+> `front/web-surfaces/web-tenant-showcase/src/app/(dashboard)/mon-logiciel/__tests__/page.test.tsx` (6 cas) — **16/16 + 6/6 verts**.
 > Vérifié localement : `npx tsc --noEmit` exit 0, `npx eslint` exit 0 sur les 3 fichiers touchés,
 > `check-web-design-tokens.sh` vert, `check-i18n-catalog-parity.sh` vert (4 langues).
 > Surface **i18n** : clés `software.offlineBadgeVerified` et `software.offlineImplementedHint` ajoutées
@@ -1587,7 +1587,7 @@ verrouillent donc les transitions, pas le rendu :
 > contre un baseline de **246 / 974 / 13** — liste d'échecs strictement identique
 > (0 régression) ; PHPStan strict niveau 8 → `[OK] No errors`.
 > **MAJ 2026-10-17 — #8597 (BOS-045), fiches applications du centre « Mon Logiciel ».**
-> Surface **web (front/web)** : le hub `/mon-logiciel` expose désormais, pour
+> Surface **web (front/web-surfaces/web-tenant-showcase)** : le hub `/mon-logiciel` expose désormais, pour
 > chaque application, une fiche complète (rôle, profils concernés,
 > fonctionnalités principales, prérequis, méthode de connexion, permissions
 > nécessaires, étapes de mise en service) et un **statut de disponibilité
@@ -1602,7 +1602,7 @@ verrouillent donc les transitions, pas le rendu :
 > `shared/i18n/sync/*` (web, admin, `api/lang`, ARB mobile) — parité #7089
 > vérifiée.
 > **MAJ 2026-10-16 — Mission vitrine : constellation, fiche solution, CTA, cartes géo (LEO-VIT-01→05).**
-> Surface **web vitrine (front/web)** : constellation = solutions métier réelles
+> Surface **web vitrine (front/web-surfaces/web-tenant-showcase)** : constellation = solutions métier réelles
 > (`modules/vitrine/data/solution-catalog.ts`, source unique réutilisant `PACK_PAGES`),
 > fiche interactive au clic (`hero/SolutionCard.tsx`, `role="dialog"` + focus piégé),
 > CTA sous la constellation (`hero/HeroSolutionsCTA.tsx`), cartes géographiques animées
@@ -1637,11 +1637,11 @@ verrouillent donc les transitions, pas le rendu :
 > et `GET /platform/trade/integrations` (état des adaptateurs + identité du
 > manifest). **Compteurs uniquement** : aucun contenu commercial privé (prix,
 > offres, messages, documents) n'est exposé à l'administration plateforme.
-> Surface **web tenant** (`front/web`) : route protégée `/trade` — onglets
+> Surface **web tenant** (`front/web-surfaces/web-tenant-showcase`) : route protégée `/trade` — onglets
 > « Vue d'ensemble », « Sourcing & demandes de prix » (acheteur),
 > « Ventes & offres » (vendeur), « Coûts & douane » (avec disclaimer de
 > non-responsabilité douanière) ; 403 `MODULE_DISABLED` → état dédié.
-> Surface **web admin** (`front/admin-dashboard`) : `views/trade/TradeOverviewView.vue`
+> Surface **web admin** (`front/web-surfaces/web-admin-dashboard`) : `views/trade/TradeOverviewView.vue`
 > (route `/trade`, nav groupe « Clients & croissance », perm `companies.view`),
 > tableau des intégrations avec badge « Opérationnelle » / « Non configurée ».
 > Couverture : `api/tests/Unit/Trade/TradeSurveyTest.php` (11 tests — les 3
@@ -1654,7 +1654,7 @@ verrouillent donc les transitions, pas le rendu :
 > les 4 adaptateurs sont en mode dégradé explicite (`manual`/`null`) et déclarés
 > non configurés — voir `docs/architecture/TradeIntegrationAdapters.md`.
 > **MAJ 2026-10-13 — #8447 + #8451, « Mon Logiciel » et checklists par profil métier.**
-> Surface **web (front/web)** : nouvelle route protégée `/mon-logiciel` (hub
+> Surface **web (front/web-surfaces/web-tenant-showcase)** : nouvelle route protégée `/mon-logiciel` (hub
 > d'installation des apps du tenant, filtrée par solutions activées via
 > `lib/software-catalog.ts` + `getClientModuleAccess`), scène 3D
 > `SoftwareConstellation3D` (dynamic import ssr:false), QR d'installation
@@ -1691,14 +1691,14 @@ verrouillent donc les transitions, pas le rendu :
 > `PlatformFundraisingSettingsApiTest` (6 tests — défauts sans persistance,
 > écriture dans le schema cible, isolation réelle entre deux entreprises,
 > 403/404, RBAC).
-> Surface **web vitrine** (`front/web`) : page `(landing)/investir` (×4 locales
+> Surface **web vitrine** (`front/web-surfaces/web-tenant-showcase`) : page `(landing)/investir` (×4 locales
 > inline + SEO `getPageMetadata('investir')`, cadrage non-offre-publique,
 > formulaire zod `equityFormSchema`, honeypot + `/api/forms/equity`) ; entrée
 > footer discrète « Devenir actionnaire » (`getFooterHref(3,3)`, libellés ×4
 > `vitrine-locale.ts`). Scénarios Jest : `validation.test.ts` (equityFormSchema
 > ×4 locales : tranche liste fermée, consentement, messages localisés) et
 > `footer-links.test.ts` (href 3-3).
-> Surface **web admin** (`front/admin-dashboard`) : écran
+> Surface **web admin** (`front/web-surfaces/web-admin-dashboard`) : écran
 > `views/equity/EquityInterestsView.vue` (route `/equity-interests`, nav groupe
 > « Entreprises », perm `crm.view`) — onglets statut à compteurs scopés type,
 > recherche email, lignes extensibles (message, note interne, transitions) ;
@@ -1707,9 +1707,9 @@ verrouillent donc les transitions, pas le rendu :
 > + bloc `equityInterests.*`). Parité i18n vérifiée par sync-web/sync-mobile +
 > `versions.json` recalculé.
 > **MAJ 2026-10-13 — #8435, espace station-service (BC-15 FUEL) : hub web + CRUD responsable.**
-> Surface **web (front/web)** : nouvelle route protégée `/fuel` (hub) et sous-routes
+> Surface **web (front/web-surfaces/web-tenant-showcase)** : nouvelle route protégée `/fuel` (hub) et sous-routes
 > `/fuel/stations`, `/fuel/team`, `/fuel/rotations`, `/fuel/stock`, `/fuel/sales`
-> (`front/web/src/app/(dashboard)/fuel/**`), branchées sur l'API existante
+> (`front/web-surfaces/web-tenant-showcase/src/app/(dashboard)/fuel/**`), branchées sur l'API existante
 > `/fuel-station/*` (stations, shifts + affectations, stock, caisse/ventes) ;
 > `/fuel/pump` (poste pompiste) conservé. Scénarios Jest : `fuel-home-page.test.tsx`
 > (tuiles + état vide ; KPIs stations/shifts/incidents), `fuel-pump-page.test.tsx`
@@ -1737,14 +1737,14 @@ verrouillent donc les transitions, pas le rendu :
 > propagées par `sync-mobile.js` uniquement (`vtcDrivernotlinked`,
 > `vtcMarketplacetrackingcoderequired` ×4 locales — catalogue partagé), aucun contrat ni
 > parcours mobile modifié — **aucun scénario mobile nouveau requis**.
-> Surface **web admin** (`front/admin-dashboard/src/i18n/locales/*.json`) : catalogues
+> Surface **web admin** (`front/web-surfaces/web-admin-dashboard/src/i18n/locales/*.json`) : catalogues
 > resynchronisés après ajout de la clé navbar `vitrine.nav.comparer` et passage de la
 > baseline à « Business OS » seule (×4 locales) — aucun parcours admin modifié, aucun
 > nouveau scénario requis (clés de traduction additives, parité ×4 vérifiée par la
 > garde i18n). Surface **mobile** (`leopardo_core`) : tokens `emerald50…emerald950`
 > ajoutés dans `app_colors.dart` (parité L.07 avec COULEURS.md) — constantes additives,
 > détail dans le journal de `SCENARIOS_TEST_MOBILE_FLUTTER.md`. Surface **vitrine
-> (front/web)** : hors périmètre de cette garde — vérifications dédiées dans la PR
+> (front/web-surfaces/web-tenant-showcase)** : hors périmètre de cette garde — vérifications dédiées dans la PR
 > (typecheck, 621 tests vitrine, build 163 routes, E2E funnel, captures navigateur).
 > **MAJ 2026-10-10 — #8349 (épic, PR #8377), core géospatial `geo` (BC-34) + verticale VTC/taxi `vtc` (BC-35).**
 > Surface **API HTTP** : deux modules nouveaux, chacun derrière son middleware de feature
@@ -1925,10 +1925,10 @@ verrouillent donc les transitions, pas le rendu :
 > proposables, « Plus tard » sans persistance, « Non merci » persisté (`POST dismiss`).
 > Surface **API** : aucune dans cette PR (contrat #7865 livré séparément). Surfaces **web
 > admin** et **mobile** : aucun écran ni parcours modifié — seules les **valeurs traduites**
-> des catalogues (`front/admin-dashboard/src/i18n/locales/*.json`, ARB `leopardo_core`) sont
+> des catalogues (`front/web-surfaces/web-admin-dashboard/src/i18n/locales/*.json`, ARB `leopardo_core`) sont
 > propagées depuis le catalogue partagé (`shared/i18n`, clés `demoDataPrompt.*`).
 > Non-régression :
-> `front/web/src/modules/onboarding/components/__tests__/DemoDataPrompt.test.tsx` (10 cas —
+> `front/web-surfaces/web-tenant-showcase/src/modules/onboarding/components/__tests__/DemoDataPrompt.test.tsx` (10 cas —
 > table de vérité de la pré-garde, rien sans kit serveur, import + succès, import multiple
 > séquentiel, dismiss persisté, « Plus tard » sans appel serveur, erreur d'import non
 > bloquante).
@@ -2001,13 +2001,13 @@ verrouillent donc les transitions, pas le rendu :
 > mobile touchée par propagation i18n uniquement.** La PR ajoute les clés `brandingPage.*` ×4
 > locales au catalogue partagé (`shared/i18n/locales/*.json`) ; elles sont propagées par
 > `sync-mobile.js` aux catalogues `front/mobile_apps/leopardo_core/lib/l10n/app_*.arb` et par
-> `sync-web.js` à `front/admin-dashboard/src/i18n/locales/*.json` — **aucun écran, aucune route
+> `sync-web.js` à `front/web-surfaces/web-admin-dashboard/src/i18n/locales/*.json` — **aucun écran, aucune route
 > ni aucun parcours mobile ou admin n'est modifié** (détection par chemin `front/mobile_apps/`
-> et `front/admin-dashboard/src/`). L'écran mobile `company_branding` existant reste inchangé
+> et `front/web-surfaces/web-admin-dashboard/src/`). L'écran mobile `company_branding` existant reste inchangé
 > et ses scénarios (`SCENARIOS_TEST_MOBILE_FLUTTER.md`) restent valides. La surface
 > fonctionnelle réellement livrée est **web client** (`/settings/branding`, thème tenant du
 > shell) et **PDF API** (helper `App\Support\PdfBranding`, vues invoice/receipt/payslip).
-> Non-régression : Jest front/web complet (127 suites) vert, nouveau
+> Non-régression : Jest front/web-surfaces/web-tenant-showcase complet (127 suites) vert, nouveau
 > `api/tests/Feature/PdfBrandingTest.php` (5 cas : logo + couleur rendus, rendu inchangé sans
 > branding, repli silencieux fichier manquant/couleur invalide, génération payslip binaire).
 
@@ -2079,7 +2079,7 @@ verrouillent donc les transitions, pas le rendu :
 > vitrine** (#7495) : reformulation des écrans du tunnel ×4 locales (`shared/i18n`, propagée par
 > les 3 synchronisations), renvoi de code OTP en 1 clic (anti-spam 30 s, annonces `aria-live`),
 > focus géré à chaque transition, `prefers-reduced-motion` respecté ; e2e bloquants
-> `front/web/e2e/funnel-tracking.spec.ts` exécutés par `.github/workflows/funnel-e2e-gate.yml`.
+> `front/web-surfaces/web-tenant-showcase/e2e/funnel-tracking.spec.ts` exécutés par `.github/workflows/funnel-e2e-gate.yml`.
 > Surface **web admin** : nouvelle vue `/crm/acquisition-funnel` (admin-dashboard, nav + palette,
 > clés `funnelStats.*`). Surface **mobile** : aucune — seules les valeurs traduites des catalogues
 > ARB sont propagées depuis le catalogue partagé (détection par chemin). Non-régression :
@@ -2107,7 +2107,7 @@ verrouillent donc les transitions, pas le rendu :
 > parcours mobile n'est modifié** : la garde de gouvernance exige néanmoins la mise à jour de ce
 > registre (détection par chemin `front/mobile_apps/`). Les scénarios mobile Flutter existants
 > (`SCENARIOS_TEST_MOBILE_FLUTTER.md`) restent inchangés et valides ; la surface fonctionnelle
-> réellement ajoutée est **web** (`front/web`, page `/showcase` + rendu public `/vitrine/{slug}`).
+> réellement ajoutée est **web** (`front/web-surfaces/web-tenant-showcase`, page `/showcase` + rendu public `/vitrine/{slug}`).
 
 
 > **MAJ 2026-09-14 — #7339, pagination du portefeuille clients.** Le lot « paginer /
@@ -2140,8 +2140,8 @@ verrouillent donc les transitions, pas le rendu :
 > **mobile** : aucun parcours modifié — propagation des seules valeurs traduites depuis
 > `shared/i18n` (clés `setPassword.*`, `loginCode.*`). Non-régression :
 > `api/tests/Feature/FirstLoginPasswordlessTest.php`,
-> `front/web/src/app/api/v1/auth/__tests__/login-code-verify.route.test.ts`,
-> `front/web/src/app/auth/set-password/__tests__/SetPasswordForm.test.tsx`.
+> `front/web-surfaces/web-tenant-showcase/src/app/api/v1/auth/__tests__/login-code-verify.route.test.ts`,
+> `front/web-surfaces/web-tenant-showcase/src/app/auth/set-password/__tests__/SetPasswordForm.test.tsx`.
 
 > **MAJ 2026-09-17 — tranche #7490 (lot #7604), écran de bienvenue de première connexion,
 > affiché une seule fois (persisté serveur).** Surface **API** (module Onboarding) :
@@ -2151,10 +2151,10 @@ verrouillent donc les transitions, pas le rendu :
 > layout dashboard, affiché uniquement tant que l'acquittement n'est pas persisté côté serveur
 > (un rechargement ou un autre poste ne le re-montre pas). Surfaces **web admin** et **mobile** :
 > aucun écran ni parcours modifié — seules les **valeurs traduites** des catalogues
-> (`front/admin-dashboard/src/i18n/locales/*.json`, ARB `leopardo_core`) sont propagées depuis le
+> (`front/web-surfaces/web-admin-dashboard/src/i18n/locales/*.json`, ARB `leopardo_core`) sont propagées depuis le
 > catalogue partagé (`shared/i18n`, clés `onboarding.welcome.*`). Non-régression :
 > `api/tests/Feature/Onboarding/WelcomeScreenAckTest.php` et
-> `front/web/src/modules/onboarding/components/__tests__/WelcomeScreen.test.tsx`.
+> `front/web-surfaces/web-tenant-showcase/src/modules/onboarding/components/__tests__/WelcomeScreen.test.tsx`.
 
 > **MAJ 2026-09-17 — tranche #7595, les leads vitrine deviennent lisibles par l'admin.**
 > Nouvelle lecture **API** (module Platform) : `GET /platform/marketing/leads` et son miroir
@@ -2208,9 +2208,9 @@ verrouillent donc les transitions, pas le rendu :
 > d'information.** Surface **web client (vitrine)** uniquement : bandeau de consentement
 > (`ConsentBanner`/`ConsentProvider`/`ConsentScripts`), bouton de réglage persistant, notice
 > `FormDataNotice` sous les formulaires publics, pages légales et sitemap — scénarios
-> `front/web/e2e/consent.spec.ts` et `front/web/e2e/legal-pages.spec.ts`. Surfaces **web
+> `front/web-surfaces/web-tenant-showcase/e2e/consent.spec.ts` et `front/web-surfaces/web-tenant-showcase/e2e/legal-pages.spec.ts`. Surfaces **web
 > admin** et **mobile** : aucun écran ni parcours modifié — seules les **valeurs traduites**
-> des catalogues (`front/admin-dashboard/src/i18n/locales/*.json`, ARB `leopardo_core`) sont
+> des catalogues (`front/web-surfaces/web-admin-dashboard/src/i18n/locales/*.json`, ARB `leopardo_core`) sont
 > propagées depuis le catalogue partagé (`shared/i18n`, clés `consent.*`/`legal.*`), la garde
 > de gouvernance exigeant néanmoins cette entrée (détection par chemin).
 
@@ -2232,7 +2232,7 @@ verrouillent donc les transitions, pas le rendu :
 > `GET /platform/companies/health` (674 requêtes → 12 pour 45 sociétés) et met le résultat en
 > cache 60 s. Le découplage de **l'affichage** (annuaire d'abord, scoring en tâche de fond) a
 > déjà été livré par ailleurs — ce lot n'y revient pas, il ne fait que :
-> `front/admin-dashboard/src/views/companies/CompaniesView.vue` transmet `?refresh=1` au clic sur
+> `front/web-surfaces/web-admin-dashboard/src/views/companies/CompaniesView.vue` transmet `?refresh=1` au clic sur
 > « Actualiser » (un rafraîchissement explicite ne doit pas resservir une valeur mise en cache) et
 > rafraîchit un commentaire devenu faux (« ~25 s à chaud »). Scénario détaillé :
 > `SCENARIOS_TEST_WEB_ADMIN_GITHUB_ACTIONS.md`, section 12. Non-régression API :
@@ -2245,14 +2245,14 @@ verrouillent donc les transitions, pas le rendu :
 > collaborateur depuis la page Équipe + lien d'action depuis l'assistant »
 > ajoute 4 clés `employees.*` au catalogue **partagé**
 > (`shared/i18n/locales/*.json`). Ces clés sont propagées par `sync-web.js` aux
-> dictionnaires `front/admin-dashboard/src/i18n/locales/` — **aucun écran,
+> dictionnaires `front/web-surfaces/web-admin-dashboard/src/i18n/locales/` — **aucun écran,
 > aucune route ni aucun parcours admin n'est modifié** : la garde de gouvernance
 > exige néanmoins la mise à jour de ce registre (détection par chemin
-> `front/admin-dashboard/src/`). Les scénarios web admin existants
+> `front/web-surfaces/web-admin-dashboard/src/`). Les scénarios web admin existants
 > (`SCENARIOS_TEST_WEB_ADMIN_GITHUB_ACTIONS.md`, section « Extension i18n
 > enterprise ») restent inchangés et valides. La surface fonctionnelle
-> réellement modifiée est **web client** (`front/web/src/app/(dashboard)/employees`
-> et `front/web/src/modules/onboarding`).
+> réellement modifiée est **web client** (`front/web-surfaces/web-tenant-showcase/src/app/(dashboard)/employees`
+> et `front/web-surfaces/web-tenant-showcase/src/modules/onboarding`).
 
 
 > **MAJ 2026-09-13 — #7300, alignement des progressions d'onboarding.** Le
@@ -2286,7 +2286,7 @@ Toute nouvelle fonctionnalite, extension de parcours critique ou changement de c
 
 - `api/`
 - `front/mobile_apps/`
-- `front/admin-dashboard/`
+- `front/web-surfaces/web-admin-dashboard/`
 
 doit mettre a jour:
 
@@ -2301,8 +2301,8 @@ Le workflow `Governance Gates` bloque la PR si la surface fonctionnelle change s
 |---|---|---|---|---|
 | API backend | `docs/GESTION_PROJET/SCENARIOS_TEST_API_GITHUB_ACTIONS.md` | `Tests - Leopardo RH` | JUnit unit/feature, logs, quality summary, coverage clover + HTML | Obligatoire |
 | Mobile Flutter | `docs/GESTION_PROJET/SCENARIOS_TEST_MOBILE_FLUTTER.md` | `Tests - Leopardo RH` | `test-results.json`, `lcov.info`, quality summary, smoke APK | Obligatoire si `front/mobile_apps/**` change |
-| Web admin | `docs/GESTION_PROJET/SCENARIOS_TEST_WEB_ADMIN_GITHUB_ACTIONS.md` | `Web CI - Leopardo Admin` | rapport Playwright HTML, JUnit Playwright, traces, screenshots, videos en echec | Obligatoire si `front/admin-dashboard/**` change |
-| Web vitrine / manager | `front/web/src/modules/vitrine/` + `CHANGELOG.md` | `Web Marketing CI - Leopardo Public` | lint Next.js, build Next.js, locale rail valide, metadata stables | Obligatoire si `front/web/**` change |
+| Web admin | `docs/GESTION_PROJET/SCENARIOS_TEST_WEB_ADMIN_GITHUB_ACTIONS.md` | `Web CI - Leopardo Admin` | rapport Playwright HTML, JUnit Playwright, traces, screenshots, videos en echec | Obligatoire si `front/web-surfaces/web-admin-dashboard/**` change |
+| Web vitrine / manager | `front/web-surfaces/web-tenant-showcase/src/modules/vitrine/` + `CHANGELOG.md` | `Web Marketing CI - Leopardo Public` | lint Next.js, build Next.js, locale rail valide, metadata stables | Obligatoire si `front/web-surfaces/web-tenant-showcase/**` change |
 | Gouvernance repo | `tools/check-governance.ps1` + ce registre | `Tests - Leopardo RH` | journal CI, verifications changelog/scenarios | Obligatoire |
 | Deploiement main | `docs/GESTION_PROJET/RUNBOOK_DEPLOY.md` | `Deploy - Leopardo RH` | healthcheck post-deploy, rollback hook si echec | Strictement bloque tant que les workflows requis ne sont pas verts |
 | EduManager BC-16 | `docs/GESTION_PROJET/SCENARIOS_TEST_API_GITHUB_ACTIONS.md` (Note 2026-08-31) | `Tests - Leopardo RH` | `api/tests/Feature/EduManager/*` (JUnit) | Obligatoire |
@@ -2313,8 +2313,8 @@ Le workflow `Governance Gates` bloque la PR si la surface fonctionnelle change s
 Un SHA est deployable seulement si:
 
 1. `Tests - Leopardo RH` est `success`
-2. `Web CI - Leopardo Admin` est `success` si le SHA touche `front/admin-dashboard/**`
-3. `Web Marketing CI - Leopardo Public` est `success` si le SHA touche `front/web/**`
+2. `Web CI - Leopardo Admin` est `success` si le SHA touche `front/web-surfaces/web-admin-dashboard/**`
+3. `Web Marketing CI - Leopardo Public` est `success` si le SHA touche `front/web-surfaces/web-tenant-showcase/**`
 4. les artefacts minimums du domaine existent
 5. aucun job critique n'est `failure`, `cancelled` ou `timed_out`
 
@@ -2384,8 +2384,8 @@ Quand un domaine gagne une feature significative, ajouter:
 - v4.16.47 : Les benchmarks performance Plan 14 ajoutent des scripts k6 pour 100 employes simultanes, paie 500 employes et dashboard 10k employes. Les scenarios API doivent garder l'organigramme scope par tenant et le rapport mensuel attendance groupe par employe pour eviter les regressions de scans repetes.
 - v4.16.61 : Le sitemap Next `/api/sitemap` liste aussi `/changelog`, `/privacy` et `/terms` pour suivre les routes publiques FR/EN/TR/AR.
 - v4.16.60 : La vitrine expose `/changelog` (extrait public du changelog produit) ; le footer pointe vers `/pricing`, `/changelog`, `/blog`, `/privacy`, `/terms`. Le Web Marketing CI doit continuer a valider lint + build ; ajouter un smoke manuel ou E2E du lien « Changelog » si une suite Playwright vitrine est introduite.
-- v4.16.29 : La vitrine `front/web` expose maintenant les pages legales `/privacy` et `/terms` en FR/EN/TR/AR avec RTL arabe. Les scenarios Web Marketing doivent verifier les liens footer, le rendu des routes et le changement de langue sur ces pages.
-- v4.16.8 : Le cockpit `front/admin-dashboard` consomme maintenant `/platform/metrics/overview` pour les chiffres financiers globaux. Les scenarios web admin doivent verifier MRR, ARR, encaissements 30 jours, impayes et subscriptions sans recalculer ces agregats depuis des listes partielles.
+- v4.16.29 : La vitrine `front/web-surfaces/web-tenant-showcase` expose maintenant les pages legales `/privacy` et `/terms` en FR/EN/TR/AR avec RTL arabe. Les scenarios Web Marketing doivent verifier les liens footer, le rendu des routes et le changement de langue sur ces pages.
+- v4.16.8 : Le cockpit `front/web-surfaces/web-admin-dashboard` consomme maintenant `/platform/metrics/overview` pour les chiffres financiers globaux. Les scenarios web admin doivent verifier MRR, ARR, encaissements 30 jours, impayes et subscriptions sans recalculer ces agregats depuis des listes partielles.
 - v4.16.7 : Le contrat `GET /api/v1/platform/metrics/overview` devient une surface plateforme critique pour le cockpit super-admin. Il doit rester protege par `super_admin_api`, exposer uniquement des agregats non nominatifs et rester tolerant aux tables billing absentes pendant les migrations progressives.
 - v4.16.0 : Les annotations PHPDoc `@property`, `@return` et `@var Employee` ajoutees dans les modeles, services et controllers ne modifient aucun comportement runtime. Le helper `currentCompany()` est un remplacement fonctionnellement identique de `app('current_company')`. Le binding `LLMClient` dans AppServiceProvider preserve le meme comportement de selection provider. Aucun nouveau endpoint ni modification de contrat API.
 - v4.16.1 : Extraction des appels inline `$request->user()->` dans 8 controllers supplementaires. Aucun changement de comportement ni de contrat API.
@@ -2403,7 +2403,7 @@ Quand un domaine gagne une feature significative, ajouter:
 - La vue portefeuille health (`/api/v1/platform/companies/health`) est critique pour le pilotage commercial : elle doit garder MRR, repartition des risques et next action par client dans la CI backend.
 - Le contrat abonnement plateforme (`/api/v1/platform/companies/{company}/subscription`) est critique pour la commercialisation : il doit rester fournisseur-agnostique et valider plan, statut et dates avant toute integration paiement.
 - Le catalogue plans plateforme (`/api/v1/platform/plans`) doit rester teste afin que l'admin-dashboard ne hardcode jamais les `plan_id` ou les limites de packaging.
-- Le cockpit admin v5.0 doit afficher les donnees reelles du portefeuille, du detail health, des abonnements et des plans. Toute regression `front/admin-dashboard/**` sur ces vues doit rester couverte par build/Playwright.
+- Le cockpit admin v5.0 doit afficher les donnees reelles du portefeuille, du detail health, des abonnements et des plans. Toute regression `front/web-surfaces/web-admin-dashboard/**` sur ces vues doit rester couverte par build/Playwright.
 - L'intake demandes clients de l'admin-dashboard doit rester branche sur `/api/v1/platform/company-requests` : filtres statut, compteurs et actions approuver/rejeter font partie du parcours commercial critique.
 - L'accueil admin v5.0 ne doit plus dependre d'endpoints mockes `/admin/dashboard/*`; il synthetise les contrats plateforme existants pour garder un premier ecran exploitable.
 - L'approbation d'une demande client doit verifier le provisioning complet : company publique, manager principal tenant, invitation et `approved_company_id`.
@@ -2470,7 +2470,7 @@ Quand un domaine gagne une feature significative, ajouter:
 - v4.30.0 (BC-28 C-RGPD #6889) : protection données acheteur devis — `DELETE /catalog/inquiries/{inquiry}` (effacement + propagation leads CRM via `catalog.inquiry_erased`), purge rétention expirée (`catalog:purge-expired-inquiries`), revue non-fuite routes publiques, registre RGPD §10. Scénarios couverts par `tests/Feature/Catalog/CatalogRgpdTest.php`.
 | Catalog RGPD devis | docs/GESTION_PROJET/SCENARIOS_TEST_API_GITHUB_ACTIONS.md | Tests - Leopardo RH | tests/Feature/Catalog/CatalogRgpdTest.php | backend-tests |
 
-- v4.31.0 (BC-27 SHOWCASE v1 #6870 #6871 #6873 #6874 #6875 #6876 #6891) : vitrine publique — publication/dépublication + aperçu par jeton (`?token=`), SEO (meta SSR, `sitemap.xml`, `robots.txt`), i18n fr/en/ar/tr par locale, thèmes v1, bloc RGPD, section `products` (contrat Shared résolu par le catalogue BC-28), éditeur admin `/showcase` + parcours E2E Playwright. Scénarios couverts par `api/tests/Feature/Showcase/ShowcasePublishWorkflowTest.php`, `ShowcaseI18nThemesProductsTest.php` et `front/admin-dashboard/e2e/showcase-flow.spec.js`.
+- v4.31.0 (BC-27 SHOWCASE v1 #6870 #6871 #6873 #6874 #6875 #6876 #6891) : vitrine publique — publication/dépublication + aperçu par jeton (`?token=`), SEO (meta SSR, `sitemap.xml`, `robots.txt`), i18n fr/en/ar/tr par locale, thèmes v1, bloc RGPD, section `products` (contrat Shared résolu par le catalogue BC-28), éditeur admin `/showcase` + parcours E2E Playwright. Scénarios couverts par `api/tests/Feature/Showcase/ShowcasePublishWorkflowTest.php`, `ShowcaseI18nThemesProductsTest.php` et `front/web-surfaces/web-admin-dashboard/e2e/showcase-flow.spec.js`.
 | Vitrine BC-27 | docs/GESTION_PROJET/SCENARIOS_TEST_API_GITHUB_ACTIONS.md | Tests - Leopardo RH | tests/Feature/Showcase/ShowcasePublishWorkflowTest.php | backend-tests |
 
 - v4.32.0 (BC-28 CATALOG #6883 #6888 #6890) : fiche produit publique (`GET /public/catalog/{companySlug}/products/{productSlug}` — photos, `meta` SEO dérivées du contenu, `related` produits publiés, CTA devis) + SEO catalogue (`meta` du snapshot + `GET /public/catalog/sitemap.xml` des produits publiés, brouillons jamais exposés) + parcours E2E création → publication produit → fiche publique + devis. Scénarios couverts par `api/tests/Feature/Catalog/CatalogPublicPageSeoTest.php` et `CatalogEndToEndJourneyTest.php`.
@@ -2510,7 +2510,7 @@ et de la veracite des termes employes. La correction a entraine :
 
 - `shared/i18n/locales/{fr,tr}.json` : prix public Operations corrige (99 € -> 79 €,
   prix canonique ADR-0014 / `PlanSeeder`), puis chaine de sync rejouee — les
-  catalogues **admin** (`front/admin-dashboard/src/i18n/locales/*`) et **mobile**
+  catalogues **admin** (`front/web-surfaces/web-admin-dashboard/src/i18n/locales/*`) et **mobile**
   (`front/mobile_apps/leopardo_core/lib/l10n/*.arb`) ont donc ete regeneres
   mecaniquement, sans changement fonctionnel.
 - Surface **web admin** : aucun scenario n'est invalide (catalogues uniquement).
@@ -2532,7 +2532,7 @@ restent les gates applicables.
 - **#7223 — Web E2E admin : rôle `super_admin` + init carte flotte.** Les specs `accounting-dashboard-golden`, `travel-content`, `travel-contacts` et `fleet-no-session-kill` ont été réalignées sur le garde-fou de rôle introduit par #7205 (le backend plateforme renvoie toujours `super_admin`) ; `FleetView.vue` n'initialise plus Leaflet sans conteneur monté (`await nextTick()` + garde). Aucun changement de parcours fonctionnel.
 - **#6872 (V-MEDIA, BC-27 SHOWCASE) — médias de vitrine.** Upload/suppression/liste des médias (logo, images de sections) : types et taille validés (`StoreShowcaseMediaRequest`), isolation tenant, rendu public des médias publiés avec en-têtes de cache, UI d'upload dans l'éditeur de vitrine (`ShowcaseMediaUploader.vue`). Scénarios API : `docs/GESTION_PROJET/SCENARIOS_TEST_API_GITHUB_ACTIONS.md` ; UI : `docs/GESTION_PROJET/SCENARIOS_TEST_WEB_ADMIN_GITHUB_ACTIONS.md`.
 - **#7235 / #7234 — inscription par profil + vitrine.** Surface **mobile** : aucun comportement modifié ; seules les **valeurs traduites** des ARB (`front/mobile_apps/leopardo_core/lib/l10n/app_{fr,en,ar,tr}.arb`) sont propagées depuis le catalogue partagé — nouvelles clés `signup.*` (profil d'activité, outils, métier), `signupPage.*` (récit de la page d'inscription) et `trial.*` (jours d'essai restants), et mise à jour des libellés `signup.badge/title/subtitle/submitLabel` + `pricing.plans.*.cta` (fin du discours « essai 14 jours » à l'inscription). Aucun parcours mobile n'est modifié : les gates applicables restent le lint, le build et les suites web/vitrine (`e2e/client-company-profile.spec.ts`, `e2e/marketing-funnel.spec.ts`).
-- **#7238 / #7240 — inscription : le tunnel s'ouvre sur le choix de l'OFFRE (et l'offre pilote la création du compte).** Le parcours `/signup` gagne une **étape 0 « Offre »** (les 4 offres du catalogue tarifaire, pré-sélectionnées par `?plan=` des CTA `/pricing`, `Continuer` bloqué sans sélection) et le tunnel passe à 4 temps (offre → profil → outils/métier → coordonnées). L'offre choisie est désormais **réellement appliquée** : `POST /trial/signup` restreint `plan` aux codes connus (`Rule::in`) et `VerifyTrialSignup::resolveTrialPlan($code)` crée la société sur l'offre **demandée** (au lieu du premier plan actif, soit Free). Surface **web client** : scénarios `e2e/marketing-funnel.spec.ts`, `e2e/client-company-profile.spec.ts`. Surface **web admin** : aucun comportement modifié — seules les **valeurs traduites** des catalogues (`front/admin-dashboard/src/i18n/locales/*.json`) sont propagées depuis le catalogue partagé (4 clés `signup.stepPlanLabel`/`planTitle`/`planSubtitle`/`planContinue`). Surface **mobile** : seules les ARB (`front/mobile_apps/leopardo_core/lib/l10n/app_{fr,en,ar,tr}.arb`) sont régénérées, aucun parcours modifié.
+- **#7238 / #7240 — inscription : le tunnel s'ouvre sur le choix de l'OFFRE (et l'offre pilote la création du compte).** Le parcours `/signup` gagne une **étape 0 « Offre »** (les 4 offres du catalogue tarifaire, pré-sélectionnées par `?plan=` des CTA `/pricing`, `Continuer` bloqué sans sélection) et le tunnel passe à 4 temps (offre → profil → outils/métier → coordonnées). L'offre choisie est désormais **réellement appliquée** : `POST /trial/signup` restreint `plan` aux codes connus (`Rule::in`) et `VerifyTrialSignup::resolveTrialPlan($code)` crée la société sur l'offre **demandée** (au lieu du premier plan actif, soit Free). Surface **web client** : scénarios `e2e/marketing-funnel.spec.ts`, `e2e/client-company-profile.spec.ts`. Surface **web admin** : aucun comportement modifié — seules les **valeurs traduites** des catalogues (`front/web-surfaces/web-admin-dashboard/src/i18n/locales/*.json`) sont propagées depuis le catalogue partagé (4 clés `signup.stepPlanLabel`/`planTitle`/`planSubtitle`/`planContinue`). Surface **mobile** : seules les ARB (`front/mobile_apps/leopardo_core/lib/l10n/app_{fr,en,ar,tr}.arb`) sont régénérées, aucun parcours modifié.
 
 ## Mise a jour 2026-09-13 — inscription sans friction (PR #7275, issues #7273/#7274)
 
@@ -2545,7 +2545,7 @@ restent les gates applicables.
   **entreprise / independant** est conserve. Apres le code de verification, la session est
   ouverte automatiquement (cookie httpOnly) et l'utilisateur entre directement dans son espace.
   L'offre choisie (`?plan=`) est rappelee sur le formulaire. Scenarios applicables :
-  `front/web/e2e/marketing-funnel.spec.ts`, `front/web/e2e/client-company-profile.spec.ts`,
+  `front/web-surfaces/web-tenant-showcase/e2e/marketing-funnel.spec.ts`, `front/web-surfaces/web-tenant-showcase/e2e/client-company-profile.spec.ts`,
   et la suite unitaire `jest` (desormais executee par le job requis
   « Frontend — ESLint + TypeScript »).
 - **Surface API** : `POST /api/v1/trial/signup` accepte un champ optionnel `locale`
@@ -2559,7 +2559,7 @@ restent les gates applicables.
   catalogue partage — 3 nouvelles cles `signup.planSelected`, `signup.planChange`,
   `signup.countryDetectionFailed`. Aucun parcours mobile n'est modifie.
 - **Surface web admin** : aucun comportement modifie ; seules les **valeurs traduites** des
-  catalogues (`front/admin-dashboard/src/i18n/locales/*.json`) sont propagees depuis le
+  catalogues (`front/web-surfaces/web-admin-dashboard/src/i18n/locales/*.json`) sont propagees depuis le
   catalogue partage (memes 3 cles). Gates applicables : lint, build et suites web/admin.
 - **Suite unitaire web remise au vert** : les 5 tests rouges sur `main` (boutique, travel
   portal, absences, lettering) sont corriges — aucun n'etait un « timeout jsdom » : selecteur
@@ -2594,7 +2594,7 @@ restent les gates applicables.
   ete retiree par #7249 et l'etape « vous definissez votre mot de passe » est remplacee par
   l'auto-connexion apres verification. Le sous-titre du hero est aligne.
 - **Surface web client / vitrine** : aucun changement de contrat API. Scenarios applicables :
-  `front/web/e2e/marketing-funnel.spec.ts` et la suite unitaire `jest`
+  `front/web-surfaces/web-tenant-showcase/e2e/marketing-funnel.spec.ts` et la suite unitaire `jest`
   (`src/app/api/forms/signup/__tests__/route.test.ts`, 8 cas).
 - **Surface API** : aucun changement de code dans ce lot. Le correctif d'auto-connexion
   (`data.token`) et de langue de l'e-mail de verification est deja sur `main` (PR #7275).
@@ -2635,7 +2635,7 @@ restent les gates applicables.
   liens x4 locales.
 - **Surface API** : aucun changement de code. Aucune route, aucun payload modifie.
 - **Surface mobile / web admin** : **aucun comportement modifie**. Les catalogues
-  `front/admin-dashboard/src/i18n/locales/*.json` et `front/mobile_apps/leopardo_core/lib/l10n/*.arb`
+  `front/web-surfaces/web-admin-dashboard/src/i18n/locales/*.json` et `front/mobile_apps/leopardo_core/lib/l10n/*.arb`
   evoluent uniquement comme **artefacts generes** par les syncs i18n
   (`shared/i18n/sync/sync-{web,backend,mobile}.js`), du fait de l'ajout des cles partagees
   `seo.llms.*` et `seo.breadcrumb.*` (20 cles x 4 langues). Ces cles n'ont pas d'ecran admin :
@@ -2670,10 +2670,10 @@ restent les gates applicables.
 
 - **Surface web client / vitrine — proxy serveur renomme (aucun changement de comportement)** : la convention
   de fichier Next 16 est passee de `middleware` (depreciee : « The "middleware" file convention is deprecated.
-  Please use "proxy" instead. ») a `proxy`. `front/web/src/middleware.ts` -> `front/web/src/proxy.ts`, fonction
+  Please use "proxy" instead. ») a `proxy`. `front/web-surfaces/web-tenant-showcase/src/middleware.ts` -> `front/web-surfaces/web-tenant-showcase/src/proxy.ts`, fonction
   exportee `middleware` -> `proxy`. Les **trois responsabilites critiques portees par ce fichier sont
   inchangees** et couvertes individuellement par le nouveau test unitaire
-  `front/web/src/lib/__tests__/proxy-responsibilities.test.ts` : (1) gate d'auth de la zone dashboard (sans
+  `front/web-surfaces/web-tenant-showcase/src/lib/__tests__/proxy-responsibilities.test.ts` : (1) gate d'auth de la zone dashboard (sans
   cookie `leopardo_token` valide -> `/auth/login`) ; (2) `/signup` sans offre souscriptible -> `/pricing#plans` ;
   (3) normalisation de la locale vitrine (`?lang=` puis `Accept-Language`) -> en-tete `x-vitrine-lang`. Les
   suites existantes sont realignees (`proxy-session-token.test.ts`, `session-token-format.test.ts`,
@@ -2684,7 +2684,7 @@ restent les gates applicables.
   de `/pricing` recevait une **liste mappee** (`filteredFaq.map(...)`) donc plusieurs enfants par passe ;
   c'est la page servie par la redirection `/signup` sans `?plan=`, d'ou le constat d'audit « reproduit sur
   `/signup` ». Le mode est retire (mode par defaut = liste qui filtre). Garde de non-regression :
-  `front/web/src/lib/__tests__/animate-presence-mode-wait.test.ts` (analyse AST : aucune `AnimatePresence`
+  `front/web-surfaces/web-tenant-showcase/src/lib/__tests__/animate-presence-mode-wait.test.ts` (analyse AST : aucune `AnimatePresence`
   `mode="wait"` ne recoit un `xxx.map(...)` comme enfant direct ; reste rouge avant le correctif). Les
   transitions d'etapes du tunnel (`SignupForm`, `checkout`, `RestaurantSolutionWizard`) sont inchangees : leurs
   blocs conditionnels sont mutuellement exclusifs (un seul enfant par passe), verifie par la meme garde.
@@ -2705,7 +2705,7 @@ restent les gates applicables.
   « ليوباردو — حزمة الأعمال » ; tr : « Leopardo — İşletme Yönetimi Paketi »), et le namespace
   partage **`seoRoot`** (5 cles de phrases canoniques : racine, manifeste PWA, image OG) est
   propage aux cibles du catalogue par `shared/i18n/sync/sync-web.js`.
-  `front/admin-dashboard/src/i18n/locales/*.json` sont des fichiers **generes** (union
+  `front/web-surfaces/web-admin-dashboard/src/i18n/locales/*.json` sont des fichiers **generes** (union
   semantique #3853) : le diff du dashboard est mecanique, aucun composant / route / contrat d'API
   n'est touche. Scenario de non-regression : charger une vue connectee du back-office dans les
   **4 locales** et verifier le titre applicatif (« suite metier » localise, jamais
@@ -2732,7 +2732,7 @@ restent les gates applicables.
   `api/tests/Feature/Onboarding/SetupInterviewSeedingTest.php` (profils restaurateur/solo vitrine,
   convergence des etapes `pending` apres entretien).
 - **Surface web** : nouveau parcours `setupInterview` (catalogue `shared/i18n/locales/*.json`,
-  synchronise vers `front/web` et `front/admin-dashboard` par `sync-web.js`) — questions
+  synchronise vers `front/web-surfaces/web-tenant-showcase` et `front/web-surfaces/web-admin-dashboard` par `sync-web.js`) — questions
   passables une a une, recapitulatif d'activation, reprise ulterieure.
 - **Surface mobile** : cles ARB synchronisees par `sync-mobile.js` (cibles generees), aucun
   contrat modifie.
@@ -2745,7 +2745,7 @@ restent les gates applicables.
   (2 nouveaux tests de garde dans `protected-prefixes.test.ts`), 404 globale localisée
   (`vitrine.notFound.*` ×4) et Navbar pilotée par le catalogue (`vitrine.nav.*` ×4 —
   fin des libellés FR sans accents / TR sans diacritiques). Scénarios automatisés :
-  Jest front/web complet (127 suites), garde funnel e2e (proxy touché).
+  Jest front/web-surfaces/web-tenant-showcase complet (127 suites), garde funnel e2e (proxy touché).
 - **Surface API / mobile** : aucun changement de code. `api/lang/*/shared.php` et les ARB
   mobiles ne bougent que par la **synchronisation** du catalogue partagé (`sync-backend`,
   `sync-mobile`) — clés additives `vitrine.notFound.*` / `vitrine.nav.*`, aucun contrat modifié,
@@ -2774,14 +2774,14 @@ restent les gates applicables.
   hospitalisations, facturation, référentiel) gatés par le flag `healthmanager`
   (catalogue `client-features.ts`, non self-activatable) ; `/health` ajouté aux préfixes
   protégés (session + proxy + sw.js — couvert par les gardes `protected-prefixes.test.ts`).
-  Jest front/web complet vert (135 suites / 1198 tests).
+  Jest front/web-surfaces/web-tenant-showcase complet vert (135 suites / 1198 tests).
 - **Surface mobile** : aucun contrat modifié — clés `health.*` additives propagées par la
   synchronisation du catalogue partagé, aucun scénario mobile nouveau requis (app dédiée
   éventuelle = lot V1).
 
 ## Mise à jour 2026-09-20 — fail-fast sur URL backend manquante en production (PR #7881, issue #7842)
 
-- **Surface web admin** : `front/admin-dashboard/src/services/api.js` ne se replie plus en
+- **Surface web admin** : `front/web-surfaces/web-admin-dashboard/src/services/api.js` ne se replie plus en
   silence sur l'API dev Render (`gestionemployerbackend.onrender.com`) quand `VITE_API_URL`
   est absente. Scénarios : (1) build de production (`import.meta.env.PROD`) **sans**
   `VITE_API_URL` → erreur explicite au chargement de l'application (message technique
@@ -2791,12 +2791,12 @@ restent les gates applicables.
   conservé mais signalé par un `console.warn`. Aucun composant / route / contrat d'API
   modifié — le changement est un durcissement de la résolution de configuration.
 - **Surface web (vitrine / travel-web)** : même durcissement dans
-  `front/web/src/lib/backend-url.ts`, `front/travel-web/src/lib/backend-url.ts` (copies
-  synchronisées) et `front/web/src/lib/csp.ts` — throw au **runtime** de production
+  `front/web-surfaces/web-tenant-showcase/src/lib/backend-url.ts`, `front/travel-web/src/lib/backend-url.ts` (copies
+  synchronisées) et `front/web-surfaces/web-tenant-showcase/src/lib/csp.ts` — throw au **runtime** de production
   (résolution d'URL lors d'une requête, et côté client), jamais pendant la phase de build
   Next (`NEXT_PHASE === PHASE_PRODUCTION_BUILD`, cas du job CI lighthouse qui build sans
-  secrets backend). Scénarios automatisés : `front/web/src/lib/__tests__/backend-url.test.ts`
-  et `front/web/src/lib/__tests__/proxy-csp.test.ts` (repli + warn en dev/test et en phase de
+  secrets backend). Scénarios automatisés : `front/web-surfaces/web-tenant-showcase/src/lib/__tests__/backend-url.test.ts`
+  et `front/web-surfaces/web-tenant-showcase/src/lib/__tests__/proxy-csp.test.ts` (repli + warn en dev/test et en phase de
   build ; erreur actionnable au runtime prod ; aucun warn quand la variable est posée).
 - **Surface API / mobile** : aucun changement de code, aucun scénario nouveau requis.
 
@@ -2846,10 +2846,10 @@ restent les gates applicables.
 
 ## Mise à jour 2026-09-28 — assistant IA du portail web (PR #8253, issue #8224, BOS-035)
 
-- **Surface web** : nouvelle page protégée `/assistant` (module `front/web/src/modules/assistant/`)
+- **Surface web** : nouvelle page protégée `/assistant` (module `front/web-surfaces/web-tenant-showcase/src/modules/assistant/`)
   — panneau de chat, badges `tools_used`, cartes de confirmation write (confirm/reject),
   historique des conversations ; préfixe protégé `/assistant` ajouté (`protected-prefixes.ts`,
-  `proxy.ts`, `sw.js`). Scénarios : e2e Playwright `front/web/e2e/assistant.spec.ts` (question →
+  `proxy.ts`, `sw.js`). Scénarios : e2e Playwright `front/web-surfaces/web-tenant-showcase/e2e/assistant.spec.ts` (question →
   tool → réponse ; write → confirmation → exécution) + Jest `assistant-panel.test.tsx`.
 - **Surface mobile** : clés ARB propagées par `sync-mobile.js` uniquement (catalogue partagé
   `assistant*`), aucun contrat mobile modifié — aucun scénario mobile nouveau requis.
@@ -2879,11 +2879,11 @@ restent les gates applicables.
   conformité (contrat `LoggerInterface` dans `CompleteSetupInterview` à la place de la
   façade `Log` ; `SolutionActivator` non `final` pour rester mockable) — les scénarios API
   existants restent valables, aucun scénario nouveau requis.
-- **Surface web admin** : catalogues `front/admin-dashboard/src/i18n/locales/*.json`
+- **Surface web admin** : catalogues `front/web-surfaces/web-admin-dashboard/src/i18n/locales/*.json`
   resynchronisés (clés `restaurant.rotations.*` et `restaurant.home.rotations/mobileServer`)
   — clés additives uniquement, aucune interaction admin modifiée, aucun scénario admin nouveau
   requis.
-- **Surface web (front/web)** : nouvelle page protégée `/restaurant/rotations` (préfixe
+- **Surface web (front/web-surfaces/web-tenant-showcase)** : nouvelle page protégée `/restaurant/rotations` (préfixe
   `/restaurant` déjà couvert par `protected-prefixes.ts`) et deux nouvelles tuiles du hub
   `/restaurant` — hors périmètre de la présente garde ; vérifications dédiées dans la PR
   (tsc, eslint, tsc vitrine).
@@ -2893,7 +2893,7 @@ restent les gates applicables.
 ## Mise à jour 2026-10-13 — héro immersif vague 3 : constellation 12 modules, nuit permanente (PR #8443, issues #8437, #8438, #8439)
 
 - **Surface API** : aucun changement backend — aucun scénario nouveau requis.
-- **Surface web (front/web)** : héro d'accueil retravaillé (constellation pleine scène
+- **Surface web (front/web-surfaces/web-tenant-showcase)** : héro d'accueil retravaillé (constellation pleine scène
   à 12 modules en orbite, nébuleuses additives, « Pile Leopardo » 3D retirée, trame du
   héro stage déplacée en globals.css) — UI/i18n uniquement, les suites Jest vitrine
   existantes couvrent le périmètre (HeroBusinessOS3D, HeroSection) ; tolérance
@@ -2910,7 +2910,7 @@ restent les gates applicables.
   `TrialSolutionsActivationTest` (suites PHP/PHPStan déléguées à la CI, pas de runtime PHP
   dans le sandbox) ; aucune route, aucun contrôleur, aucun contrat modifié — aucun
   scénario API nouveau requis.
-- **Surface web (front/web)** : héro enrichi (France en constellation en toile de fond,
+- **Surface web (front/web-surfaces/web-tenant-showcase)** : héro enrichi (France en constellation en toile de fond,
   étoiles filantes, scintillement de la poussière, responsive mobile du premier écran) et
   inscription pack-aware (`/signup?pack=<slug>` → `solutions[]`, bandeau i18n ×4,
   question secteur exclue de l'entretien si verticale connue) — 13 tests Jest ajoutés
@@ -2933,11 +2933,11 @@ restent les gates applicables.
   (12 cas — isolation tenant, promotion idée → tâche, ressource reliée à
   plusieurs publications, suivi par plateforme/statut, distinction
   direct/assisté, conservation de l'URL et de la date réelles, RBAC).
-- **Surface web (front/admin-dashboard)** : espace « Marketing OS »
+- **Surface web (front/web-surfaces/web-admin-dashboard)** : espace « Marketing OS »
   (`views/marketing/MarketingOsView.vue` + panneaux `MarketingOsDashboardPanel`,
   `MarketingOsStrategyPanel`, `MarketingOsCompanyPicker`, `MarketingOsStatusBadge`),
   service `services/marketingOs.js`, entrée de navigation et route protégée —
-  clés i18n ×4 (`front/admin-dashboard/src/i18n/locales/*.json`).
+  clés i18n ×4 (`front/web-surfaces/web-admin-dashboard/src/i18n/locales/*.json`).
 - **Surface mobile** : aucun contrat mobile modifié — aucun scénario mobile
   nouveau requis.
 
@@ -2960,7 +2960,7 @@ restent les gates applicables.
   `error_message` + `attempt_history` sans écraser l'historique) et
   `MarketingAiProductionBriefTest` (`media_generated` toujours `false`, aucun statut de
   publication modifié par un appel IA).
-- **Surface web (front/admin-dashboard)** : `front/admin-dashboard/src/services/marketingOs.js`
+- **Surface web (front/web-surfaces/web-admin-dashboard)** : `front/web-surfaces/web-admin-dashboard/src/services/marketingOs.js`
   étendu aux nouveaux endpoints (statistiques, visibilité, capacités) — clés i18n ×4
   inchangées côté service.
 - **Surface mobile** : aucun contrat mobile modifié — aucun scénario mobile
@@ -2969,7 +2969,7 @@ restent les gates applicables.
 ## Mise à jour 2026-10-16 — KDS/POS branchés sur la file hors-ligne (PR #8535, issues #8493, #8494)
 
 - **Surface API** : aucun changement backend — aucun scénario API nouveau requis.
-- **Surface web (front/web)** : les écrans cuisine (KDS) et caisse (POS) passent par la
+- **Surface web (front/web-surfaces/web-tenant-showcase)** : les écrans cuisine (KDS) et caisse (POS) passent par la
   file hors-ligne partagée. Nouveaux : hook `useOfflineSync` (câblage DOM online/offline,
   rejeu à la reconnexion, erreurs conservées) et composant `ConnectionIndicator`
   (état de connexion + opérations en attente + « Réessayer »). Scénarios Jest :
@@ -2989,7 +2989,7 @@ restent les gates applicables.
   (dernière position connue, source obligatoire `gps`/`app`/`estimated`, permission
   `travel.manage`, cross-tenant → 404). Scénarios détaillés :
   `docs/GESTION_PROJET/SCENARIOS_TEST_API_GITHUB_ACTIONS.md`.
-- **Surface web (front/travel-web, front/admin-dashboard)** : aucun contrat modifié —
+- **Surface web (front/travel-web, front/web-surfaces/web-admin-dashboard)** : aucun contrat modifié —
   aucun scénario web nouveau requis. Le QR est rendu dans le PDF du billet existant
   (`api/resources/views/travel/ticket.blade.php`), l'application mobile de scan n'est
   pas modifiée (l'endpoint accepte le contenu scanné **ou** une saisie manuelle).
@@ -3012,7 +3012,7 @@ restent les gates applicables.
   et `POST /{nodeId}/sync` restent inchangées). Scénario : couvert par le test
   d'écran `devices-page.test.tsx` (appel `DELETE /edge/{id}`) ; le test d'intégration
   backend d'isolation inter-tenant est suivi par #8496.
-- **Surface web (front/web)** : nouvelle page protégée `/settings/devices` — enrôlement
+- **Surface web (front/web-surfaces/web-tenant-showcase)** : nouvelle page protégée `/settings/devices` — enrôlement
   (nom, établissement, poste), affichage du jeton UNE SEULE FOIS avec avertissement,
   liste des appareils (état en ligne / dernière synchro), révocation. Scénarios Jest :
   `devices-page.test.tsx` (3 cas : chargement de la liste, jeton affiché une fois +
@@ -3373,10 +3373,10 @@ existants (`ConversationMessagesTest`, `ConversationModerationTest`).
 ## Lot 2026-10-31 — Vitrine Blog Enrichi, Infographies SVG, Calculateur ROI et Gestion Blog Super Admin (refs #8708)
 
 - **Composants concernes** :
-  - `front/web/src/modules/vitrine/components/sections/BlogArticle.tsx` (barre de progression scroll, callouts `[!TIP]`/`[!WARNING]`/`[!NOTE]`, support images markdown)
-  - `front/web/src/modules/vitrine/components/sections/RoiCalculator.tsx` (simulateur ROI interactif sur `/pricing`)
-  - `front/web/src/modules/vitrine/data/blog.ts` (enrichissement 5 articles avec infographies SVG)
-  - `front/admin-dashboard/src/views/marketing/BlogManagerView.vue` (interface double volet redaction + previsualisation)
+  - `front/web-surfaces/web-tenant-showcase/src/modules/vitrine/components/sections/BlogArticle.tsx` (barre de progression scroll, callouts `[!TIP]`/`[!WARNING]`/`[!NOTE]`, support images markdown)
+  - `front/web-surfaces/web-tenant-showcase/src/modules/vitrine/components/sections/RoiCalculator.tsx` (simulateur ROI interactif sur `/pricing`)
+  - `front/web-surfaces/web-tenant-showcase/src/modules/vitrine/data/blog.ts` (enrichissement 5 articles avec infographies SVG)
+  - `front/web-surfaces/web-admin-dashboard/src/views/marketing/BlogManagerView.vue` (interface double volet redaction + previsualisation)
   - `api/app/Modules/Marketing/Interfaces/Api/V1/Controllers/PlatformBlogController.php` (CRUD API `/platform/blog/posts`)
 - **Cas couverts** :
   1. Affichage article vitrine : progression de lecture calculée dynamiquement au scroll ;
@@ -3458,7 +3458,7 @@ existants (`ConversationMessagesTest`, `ConversationModerationTest`).
 **Isolation** — les offres vivent dans le schéma partagé `shared_tenants` (ADR-0028) et sont filtrées par `company_id` via `TenantManager::withinTenant`, jamais par une requête non qualifiée dépendant du `search_path` courant. Un tenant dont le contexte ne peut pas être résolu (migration en cours, schéma incohérent) est **ignoré** sans casser l'annuaire entier.
 
 - Scénarios à vérifier : **offre publiée** — l'entreprise apparaît dans l'annuaire ; **aucune offre publiée** — l'entreprise est absente ; **offre clôturée** — l'entreprise disparaît si c'était sa seule offre ; **tenant suspendu ou expiré** — absent ; **contexte irrésoluble** — ignoré, les autres restent déclarés ; **`lastmod` stable** — deux requêtes consécutives sans nouvelle publication rendent la même date.
-- Couverture : `api/tests/Feature/PublicCareerControllerTest.php` (19 tests sur le lot BC-10), `front/web/src/app/__tests__/sitemap.test.ts`.
+- Couverture : `api/tests/Feature/PublicCareerControllerTest.php` (19 tests sur le lot BC-10), `front/web-surfaces/web-tenant-showcase/src/app/__tests__/sitemap.test.ts`.
 
 ## 2026-11-09 — BC-10 RECRUITMENT (suite #9222) : purge RGPD, antivirus des CV, connecteurs reels, E2E admin
 
@@ -3467,20 +3467,20 @@ existants (`ConversationMessagesTest`, `ConversationModerationTest`).
 - **Purge RGPD** — efface les candidatures dont la date d'expiration est depassee et **rien d'autre** : candidatures en cours, offres publiees et comptes candidats restent intacts. La commande est idempotente (deux passes consecutives ne suppriment pas davantage).
 - **Antivirus** — un CV infecte est refuse (422) sous la politique `reject` (defaut) et le fichier est supprime ; sous `quarantine` il est conserve et la candidature acceptee. Un scanner **indisponible** n'est jamais un motif de rejet : le verdict `unavailable` est persiste et le recruteur voit que le fichier n'a pas ete analyse. Un driver inconnu retombe sur `none` (jamais sur `clean`).
 - **Connecteurs** — la synchronisation est idempotente (rejouer ne duplique aucune offre, ne supprime aucune offre existante) et met a jour `last_synced_at` / `last_error` de facon honnete ; les identifiants chiffres ne sont jamais serialises (`has_credentials` booleen).
-- **E2E admin** — `front/admin-dashboard/e2e/recruitment-job-sources.spec.js` : creation, test de connexion, edition, suppression. Les mocks n'interceptent plus que `**/api/**` — un mock global capturait la navigation SPA elle-meme et la page affichait du JSON brut.
+- **E2E admin** — `front/web-surfaces/web-admin-dashboard/e2e/recruitment-job-sources.spec.js` : creation, test de connexion, edition, suppression. Les mocks n'interceptent plus que `**/api/**` — un mock global capturait la navigation SPA elle-meme et la page affichait du JSON brut.
 - Couverture : `PurgeExpiredApplicantsTest`, `ResumeScanTest`, `PlatformRecruitmentPortalTest`, `JobBoardClientsTest` (unit), `recruitment-job-sources.spec.js` (7/7 en local).
 - Non couvert : l'analyse contre un vrai ClamAV (faux scanner dans les tests) et l'envoi reel vers les agregateurs (reponses HTTP simulees).
 
 ## 2026-11-09 — Kit de marque (#9194) : tokens officiels synchronisés web + mobile
 
-**Surface concernée** — `front/mobile_apps/leopardo_core/lib/core/theme/app_colors.dart` (thème partagé de toutes les apps Flutter) et `front/web/src/modules/vitrine/lib/brand-tokens.ts`.
+**Surface concernée** — `front/mobile_apps/leopardo_core/lib/core/theme/app_colors.dart` (thème partagé de toutes les apps Flutter) et `front/web-surfaces/web-tenant-showcase/src/modules/vitrine/lib/brand-tokens.ts`.
 
 **Pourquoi** — la règle APV **L.07** impose que `docs/REFERENTIEL_PRODUIT/COULEURS.md`, `app_colors.dart` et les configurations Tailwind bougent **ensemble** : un token déclaré côté web mais absent du mobile produit deux rendus divergents de la même marque. Le garde `check-design-token-sync.sh` échoue dans ce cas.
 
 **Ce qui est ajouté** — quatre tokens de surface sombre (`brandSurfaceVariant`, `brandOnSurfaceVariant`, `brandAmberLight`, `brandAmberDeep`), alignés sur les valeurs déjà déclarées dans `COULEURS.md` et `brand-tokens.ts`. Aucune couleur existante n'est modifiée : les accents historiques des écrans de pointage restent à l'identique.
 
 - Scénarios à vérifier : **parité des hexadécimaux** — chaque token de `brand-tokens.ts` a son équivalent dans `app_colors.dart` et dans `COULEURS.md` ; **aucune régression visuelle** — les constantes préexistantes (`mobileMint`, `mobileLavender`, accents de statut) sont inchangées ; **thème sombre** — les nouveaux tokens sont consommés via `Theme.of(context).brightness`, jamais en dur dans un widget.
-- Couverture : `front/web/src/modules/vitrine/lib/brand-tokens.test.ts` (parité et valeurs), `dev-hub/tools/check-design-token-sync.sh` (garde CI), `dev-hub/tools/check-web-design-tokens.sh` (tout hexadécimal doit être déclaré dans `COULEURS.md`).
+- Couverture : `front/web-surfaces/web-tenant-showcase/src/modules/vitrine/lib/brand-tokens.test.ts` (parité et valeurs), `dev-hub/tools/check-design-token-sync.sh` (garde CI), `dev-hub/tools/check-web-design-tokens.sh` (tout hexadécimal doit être déclaré dans `COULEURS.md`).
 - Non couvert : le rendu visuel réel des apps Flutter (pas de golden test sur ces quatre tokens) — la vérification est statique.
 
 ## 2026-11-10 — Audit approfondi du stock multi-tenant + accès téléchargement mobile depuis le profil (PR #9302, issues #9293–#9300)
@@ -3509,7 +3509,7 @@ existants (`ConversationMessagesTest`, `ConversationModerationTest`).
 - **Restriction de l'accès mobile** — un tenant sans verticale de stock (voyage, santé, éducation, carburant, indépendant) ne voit aucune carte ; un tenant Commerce n'en voit pas non plus (`commerce-pos` n'a aucune cible mobile, `leopardo_pos_retail` n'a aucun canal public) ; un canal en échec ne produit aucun bouton.
 - **Parité i18n** — les 5 clés `settingsPage.mobile.*` existent dans les 4 langues (fr/en/tr/ar) côté web **et** dans les catalogues mobiles `app_*.arb` régénérés par `sync-mobile.js`.
 
-**Couverture** — `front/web/src/lib/__tests__/tenant-mobile-download.test.ts` (filtrage par tenant, canal sain/échoué), `front/web/src/app/(dashboard)/settings/account/__tests__/account-mobile-download.test.tsx` (rendu conditionnel de la carte), `front/web/src/lib/__tests__/software-catalog.test.ts` (requalification pilotée par la table), `dev-hub/tools/check-mobile-distribution-status.py`, `dev-hub/tools/check-mobile-stock-parity.sh`, `dev-hub/tools/check-hardcoded-accented-messages.sh`.
+**Couverture** — `front/web-surfaces/web-tenant-showcase/src/lib/__tests__/tenant-mobile-download.test.ts` (filtrage par tenant, canal sain/échoué), `front/web-surfaces/web-tenant-showcase/src/app/(dashboard)/settings/account/__tests__/account-mobile-download.test.tsx` (rendu conditionnel de la carte), `front/web-surfaces/web-tenant-showcase/src/lib/__tests__/software-catalog.test.ts` (requalification pilotée par la table), `dev-hub/tools/check-mobile-distribution-status.py`, `dev-hub/tools/check-mobile-stock-parity.sh`, `dev-hub/tools/check-hardcoded-accented-messages.sh`.
 
 **Non couvert** — les suites PHPUnit et Flutter ne tournent pas dans le sandbox (ni `vendor/` PHP ni SDK Flutter) : elles sont exécutées par la CI. Le rendu visuel réel de la carte de profil n'a pas de test de snapshot.
 
@@ -3771,7 +3771,7 @@ existants (`ConversationMessagesTest`, `ConversationModerationTest`).
 
 ## 2026-11-18 — Vitrines grand public : écran de publication pharmacie + vitrine Mobilité (#9621, #9622)
 
-**Surfaces** : page `front/web/src/app/(dashboard)/pharmacy/publication/page.tsx` (espace professionnel, consomme `GET|PUT /v1/pharmacy/public-profile`), bounded context `front/web/src/modules/public-surfaces/vtc/**` (vitrine Mobilité, consomme `GET /v1/public/discover?type=vtc_operator` et `POST /v1/public/vtc/marketplace/rides`), registre `public-surfaces/registry.ts`, détecteur `dev-hub/tools/detect-changed-surfaces.sh`, workflow `.github/workflows/public-surfaces-deploy.yml`.
+**Surfaces** : page `front/web-surfaces/web-tenant-showcase/src/app/(dashboard)/pharmacy/publication/page.tsx` (espace professionnel, consomme `GET|PUT /v1/pharmacy/public-profile`), bounded context `front/web-surfaces/web-tenant-showcase/src/modules/public-surfaces/vtc/**` (vitrine Mobilité, consomme `GET /v1/public/discover?type=vtc_operator` et `POST /v1/public/vtc/marketplace/rides`), registre `public-surfaces/registry.ts`, détecteur `dev-hub/tools/detect-changed-surfaces.sh`, workflow `.github/workflows/public-surfaces-deploy.yml`.
 
 **Pourquoi ce sont des scenarios de test** : la route pharmacie existait depuis #9617 mais **aucun ecran ne l'appelait** — `enabled` restait `false` pour tout le monde et `/pharmacies` affichait « bientot disponible » en permanence, sans erreur ni log. Et la verticale Mobilité etait la seule verticale decouvrable du backend sans vitrine : `/operateurs` rendait encore `buildDirectoryPage`.
 
@@ -3788,7 +3788,7 @@ existants (`ConversationMessagesTest`, `ConversationModerationTest`).
 | la vitrine Mobilité n'affiche **ni prix ni note** | le provider ne publie ni l'un ni l'autre : afficher « 0,0 » serait un mensonge |
 | palette Mobilité declaree dans `COULEURS.md` **et** `app_colors.dart` **et** l'identite web | regle L.07 : une palette produit doit exister dans les trois, sinon le guard de tokens echoue |
 
-**Couverture executee** — Jest `front/web` 287 suites / 2639 tests PASS (2 shards) ; `tsc --noEmit` PASS ; eslint PASS ; `check-public-surfaces-deploy-parity.sh` PASS (7 verticales) ; `check-canonical-domains.sh` PASS ; `check-web-design-tokens.sh` PASS ; `check-design-token-sync.sh` PASS ; parite i18n 4 locales PASS ; `php -l` PASS.
+**Couverture executee** — Jest `front/web-surfaces/web-tenant-showcase` 287 suites / 2639 tests PASS (2 shards) ; `tsc --noEmit` PASS ; eslint PASS ; `check-public-surfaces-deploy-parity.sh` PASS (7 verticales) ; `check-canonical-domains.sh` PASS ; `check-web-design-tokens.sh` PASS ; `check-design-token-sync.sh` PASS ; parite i18n 4 locales PASS ; `php -l` PASS.
 
 **Non couvert** — aucun test PHPUnit execute (PHP >= 8.4 indisponible dans le sandbox) ; aucun rendu visuel capture (pas de serveur Next lance) ; parcours tenant -> publication -> vitrine non clique de bout en bout.
 ## COULOIR 19 — Amortissements : immobilisations et dotations (#9377)
@@ -3829,9 +3829,9 @@ existants (`ConversationMessagesTest`, `ConversationModerationTest`).
 
 **Ce qui est ajouté**
 
-- `front/admin-dashboard/src/views/DashboardView.vue` — normalisation de la charge : chaque agrégat absent retombe sur une valeur vide sûre, le cockpit rend les tuiles disponibles.
-- `front/admin-dashboard/src/components/dashboard/StatsCard.vue` — la carte accepte une valeur absente sans lever (`—` plutôt qu'un `undefined` rendu).
-- `scripts/capture_screenshots.py` — ports et routes réels, patterns d'authentification e2e, mocks API, contexte anonyme pour les écrans de connexion, sortie `front/web/public/screenshots/`.
+- `front/web-surfaces/web-admin-dashboard/src/views/DashboardView.vue` — normalisation de la charge : chaque agrégat absent retombe sur une valeur vide sûre, le cockpit rend les tuiles disponibles.
+- `front/web-surfaces/web-admin-dashboard/src/components/dashboard/StatsCard.vue` — la carte accepte une valeur absente sans lever (`—` plutôt qu'un `undefined` rendu).
+- `scripts/capture_screenshots.py` — ports et routes réels, patterns d'authentification e2e, mocks API, contexte anonyme pour les écrans de connexion, sortie `front/web-surfaces/web-tenant-showcase/public/screenshots/`.
 - 32 captures PNG (web, admin, web-offline, kiosk).
 
 **Scénarios à vérifier**

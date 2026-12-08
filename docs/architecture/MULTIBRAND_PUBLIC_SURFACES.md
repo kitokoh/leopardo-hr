@@ -141,7 +141,7 @@ ou `Interfaces`. `Interfaces` ne contient aucune règle métier.
 ## 7. Couches — front web
 
 ```
-front/web/src/modules/public-surface/
+front/web-surfaces/web-tenant-showcase/src/modules/public-surface/
 ├── domain/
 │   ├── brand.ts              Brand, BrandPalette, BrandIdentity (types + gardes)
 │   ├── surface-profile.ts    SurfaceProfile, SurfaceCapability
@@ -213,7 +213,7 @@ Par host (`GET /api/public/brands/by-host`) : même chaîne, le host remplace le
 | `Modules/Showcase` (BC-27 Vitrine) | mission : laisser intact |
 | `Modules/Platform` (super admin) | mission : laisser intact |
 | `front/zkteco-kiosk` | mission : laisser intact |
-| `front/web-offline`, `Modules/EdgeSync` | mission : laisser intact |
+| `front/web-surfaces/web-offline`, `Modules/EdgeSync` | mission : laisser intact |
 | Applications mobiles verticales existantes | non-régression : on ajoute, on ne modifie pas |
 
 ## 12. Critères d'acceptation de la mission

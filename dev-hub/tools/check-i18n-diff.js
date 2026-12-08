@@ -47,12 +47,12 @@ const watchedPathPrefixes = [
   'front/mobile_apps/leopardo_platform_admin/lib/',
     'front/mobile_apps/leopardo_hr/lib/',
   'front/zkteco-kiosk/',
-  'front/admin-dashboard/src/',
-  'front/web/src/app/',
-  'front/web/src/modules/',
+  'front/web-surfaces/web-admin-dashboard/src/',
+  'front/web-surfaces/web-tenant-showcase/src/app/',
+  'front/web-surfaces/web-tenant-showcase/src/modules/',
   // #10098 : la PWA Edge a un mecanisme i18n (ui-copy.ts) mais n'etait pas
   // surveillee — la page /kitchen est restee 100% FR code en dur.
-  'front/web-offline/src/',
+  'front/web-surfaces/web-offline/src/',
   // #10101 : les deux apps Expo (RH interne + grand public) ont desormais
   // leur catalogue i18n typé x4 — toute nouvelle chaine codee en dur dans
   // les ecrans/composants/modeles doit etre bloquee ici.
@@ -129,12 +129,12 @@ const ignorePathFragments = [
   // La parité des 4 langues reste couverte par tests/i18n.test.mjs (Lint +
   // i18n tests, bloquant).
   'front/zkteco-kiosk/i18n.js',
-  // Catalogue i18n de la PWA Edge (#10098) : `front/web-offline/src/lib/ui-copy.ts`
+  // Catalogue i18n de la PWA Edge (#10098) : `front/web-surfaces/web-offline/src/lib/ui-copy.ts`
   // EST le mécanisme de localisation de l'app (catalogue inline ×4 fr/en/tr/ar,
   // typé, accédé via getUiCopy) — exactement le même cas que
   // front/zkteco-kiosk/i18n.js ci-dessus. La parité des 4 langues reste couverte
   // par tests/kitchen-i18n.test.tsx (Web Offline CI, bloquant).
-  'front/web-offline/src/lib/ui-copy.ts',
+  'front/web-surfaces/web-offline/src/lib/ui-copy.ts',
   // Catalogues i18n des apps Expo (#10101) : `src/i18n/` EST le mécanisme de
   // localisation (catalogues typés ×4 fr/en/tr/ar). Exemption scopée à `/i18n/`
   // — toute chaîne codée en dur dans un écran ou composant reste bloquée.
@@ -153,9 +153,9 @@ const ignorePathFragments = [
   // le sous-titre technique "BUSINESS OS" (non localisable), et des valeurs CSS
   // drop-shadow (techniques). Aucune chaîne utilisateur à localiser.
   '/vitrine/components/LeopardoBrandMark.tsx',
-  'front/admin-dashboard/src/views/marketing/BlogManagerView.vue',
+  'front/web-surfaces/web-admin-dashboard/src/views/marketing/BlogManagerView.vue',
   // Catalogue i18n du module autonome Leopardo Toolbox (mission Toolbox) :
-  // `front/web/src/modules/toolbox/data/copy.ts` et `tool-options.ts` SONT le
+  // `front/web-surfaces/web-tenant-showcase/src/modules/toolbox/data/copy.ts` et `tool-options.ts` SONT le
   // mécanisme de localisation du module (catalogues inline ×4 fr/en/tr/ar,
   // typés, accédés via getToolboxCopy(locale)) — exactement le même cas que
   // vitrine-locale.ts et /vitrine/data/ ci-dessus. La Toolbox est une surface
@@ -167,7 +167,7 @@ const ignorePathFragments = [
   // 4 langues reste couverte par les tests du module.
   '/toolbox/data/',
   // Catalogue i18n du module autonome Leopardo Library (mission Leopardo
-  // Library) : `front/web/src/modules/library/data/copy.ts` EST le mécanisme de
+  // Library) : `front/web-surfaces/web-tenant-showcase/src/modules/library/data/copy.ts` EST le mécanisme de
   // localisation du module (catalogue inline ×4 fr/en/tr/ar, typé, accédé via
   // getLibraryCopy(locale)) et `data/catalog.ts` porte les DONNÉES du catalogue
   // (titres, auteurs, descriptions de livres — contenu, pas des chaînes d'UI à
@@ -178,7 +178,7 @@ const ignorePathFragments = [
   // complétude des 4 langues reste couverte par les tests du module.
   '/library/data/',
   // Catalogue i18n des vitrines publiques verticales (#9577) :
-  // `front/web/src/modules/public-surfaces/copy/surfaces-copy.ts` EST le
+  // `front/web-surfaces/web-tenant-showcase/src/modules/public-surfaces/copy/surfaces-copy.ts` EST le
   // mécanisme de localisation du module (catalogue inline ×4 fr/en/tr/ar, typé
   // fermé, accédé via getSurfaceCopy). Les vitrines sont des surfaces PUBLIQUES
   // autonomes : elles suivent la convention vitrine/toolbox/library (catalogue
@@ -188,7 +188,7 @@ const ignorePathFragments = [
   // couverte par les tests du module.
   '/public-surfaces/copy/',
   // Catalogue i18n du module autonome Leopardo Public Portal (mission portail
-  // grand public) : `front/web/src/modules/public-surfaces/portal/data/copy.ts`
+  // grand public) : `front/web-surfaces/web-tenant-showcase/src/modules/public-surfaces/portal/data/copy.ts`
   // EST le mécanisme de localisation du module (catalogue inline ×4 fr/en/tr/ar,
   // typé, accédé via getPublicPortalCopy(locale)) — exactement le même cas que
   // /toolbox/data/ et /library/data/ ci-dessus. Le portail est une surface
@@ -213,7 +213,7 @@ const ignorePathFragments = [
   // localisation de ces messages de réponse est un follow-up documenté.
   '/library/[slug]/download/route.ts',
   // Registres declaratifs de l'app Expo (#10260) : `verticals/catalog.ts` est le
-  // MIROIR de `front/web/src/lib/client-features.ts` (catalogue des modules :
+  // MIROIR de `front/web-surfaces/web-tenant-showcase/src/lib/client-features.ts` (catalogue des modules :
   // label/upgradeLabel par module) et `verticals/screens.ts` est le registre
   // declaratif des ecrans de module (titres de listes, colonnes, etats vides).
   // Ce sont des DONNEES de catalogue, pas des chaines d'UI codees en dur dans
@@ -600,7 +600,7 @@ function classifyLiteral(rawValue) {
   // convention du dépôt pour les messages de console/exception destinés aux
   // développeurs et opérateurs, jamais rendus dans l'UI — donc hors
   // catalogue i18n par conception. Constat #7842 : le fail-fast VITE_API_URL
-  // de front/admin-dashboard/src/services/api.js (throw + console.warn
+  // de front/web-surfaces/web-admin-dashboard/src/services/api.js (throw + console.warn
   // multi-lignes, seules les lignes portant `console.warn(` étant exemptées
   // par devLogLinePattern) était signalé comme texte utilisateur.
   if (/^\[[a-z][a-z0-9-]*\]\s/.test(value)) return null;
@@ -613,7 +613,7 @@ function classifyLiteral(rawValue) {
 // même diff. Un commentaire français multi-lignes dont la suite porte des
 // apostrophes ASCII (« … n'est rendu QUE si l'appelant … ») était donc lu comme
 // des littéraux utilisateur — faux positif mesuré sur
-// front/web/src/modules/vitrine/components/sections/HeroSection.tsx (#8469).
+// front/web-surfaces/web-tenant-showcase/src/modules/vitrine/components/sections/HeroSection.tsx (#8469).
 // Un commentaire n'est jamais du texte utilisateur : on mémorise l'état
 // « dans un bloc » par fichier (le diff est parcouru dans l'ordre des lignes).
 const commentBlockState = new Map();
@@ -808,8 +808,8 @@ function main() {
     console.error('');
     console.error('Route new user-visible text through the i18n catalog instead of a literal:');
     console.error('  - Flutter: context.l10n.xxx (front/mobile_apps/leopardo_core/lib/l10n)');
-    console.error('  - Vue admin: $t(\'xxx\') (front/admin-dashboard/src/i18n/locales)');
-    console.error('  - Next.js web: shared/i18n or front/web/src/lib/i18n catalog');
+    console.error('  - Vue admin: $t(\'xxx\') (front/web-surfaces/web-admin-dashboard/src/i18n/locales)');
+    console.error('  - Next.js web: shared/i18n or front/web-surfaces/web-tenant-showcase/src/lib/i18n catalog');
     console.error('  - Kiosk: data-i18n / shared/i18n catalog (front/zkteco-kiosk)');
     console.error('  - API Blade PDF/emails: __(\'catalog.key\') (api/lang/*.php)');
     console.error('');

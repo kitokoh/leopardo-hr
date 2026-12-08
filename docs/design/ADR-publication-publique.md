@@ -18,7 +18,7 @@ fait quoi :
 1. **La publication par verticale** — chaque module métier porte son propre opt-in
    (`is_public` + `public_slug`, ou `status = active`, ou `enabled`), un `*DiscoverableProvider`
    pour la recherche, un `*ProfileResolver` pour la résolution slug → tenant, un contrôleur
-   public et une page SSR dans `front/web`.
+   public et une page SSR dans `front/web-surfaces/web-tenant-showcase`.
 2. **Les Pages** (chantier à venir) — une entité `Page` rattachée à un Établissement
    (`Site`), avec blocs de contenu, SEO éditable, états `draft`/`published`/`verified`/`suspended`,
    et un site autonome premium.
@@ -123,7 +123,7 @@ Trois garanties rendent la migration sûre :
 - Le DTO minimal : un item de découverte ne doit **jamais** transporter un bloc de contenu
   de Page, seulement les champs nécessaires à l'affichage d'un résultat.
 - Le rejet des préfixes dashboard : une surface publique ne peut pas vivre sous un
-  `DASHBOARD_PREFIXES` (`front/web/src/proxy.ts`) — leçon de #8808, où `/commerce` rendait
+  `DASHBOARD_PREFIXES` (`front/web-surfaces/web-tenant-showcase/src/proxy.ts`) — leçon de #8808, où `/commerce` rendait
   la fiche Trade inaccessible (307 → `/auth/login`) alors que tous les tests passaient.
 
 ## 5. Ce que cet ADR **interdit** jusqu'à validation

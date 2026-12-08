@@ -55,7 +55,7 @@ final class LeadQualificationScorer
 
     /**
      * Effectif → points. Les tranches reprennent celles du formulaire
-     * (`front/web/src/app/api/forms/demo/route.ts`), étendues au-delà de
+     * (`front/web-surfaces/web-tenant-showcase/src/app/api/forms/demo/route.ts`), étendues au-delà de
      * `500+` : sans `1001-5000` et `5000+`, un groupe de 5 000 salariés était
      * indistinguable d'une PME de 600 — la cible entreprise était
      * statistiquement invisible dans nos propres données.

@@ -28,8 +28,8 @@ Leopardo est la **suite métier** des entreprises de terrain — RH & paie, poin
 - `leopardo_core` : package Flutter partagé (design system, API client, modèles, l10n) — consommé par les 7 apps (pas une app autonome).
 
 ### Surfaces web & autres
-- `front/web` : vitrine/portail client web.
-- `front/admin-dashboard` : dashboard plateforme web (super-admin).
+- `front/web-surfaces/web-tenant-showcase` : vitrine/portail client web.
+- `front/web-surfaces/web-admin-dashboard` : dashboard plateforme web (super-admin).
 - `api` : backend Laravel.
 - `front/zkteco-kiosk` : kiosque terrain — **web app offline-first, PAS une app Flutter** (pointage local + bridge ZKTeco, cf. `front/zkteco-kiosk/README.md`).
 - `edge/` : brique edge-sync (synchronisation offline).

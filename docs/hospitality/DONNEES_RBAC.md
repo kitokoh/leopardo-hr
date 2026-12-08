@@ -58,7 +58,7 @@ sont bornés aux établissements accessibles à l'acteur (#8019).
   son hash est stocké), suivi et annulation par référence + code (404
   uniforme, anti-énumération). Contrat documenté dans `api/openapi.yaml`
   (**contract-first** — routes livrées par HOSP-006 #7948).
-- Vitrine `front/web/src/app/stay/[slug]/` (HOSP-008 #7950) : page SSR
+- Vitrine `front/web-surfaces/web-tenant-showcase/src/app/stay/[slug]/` (HOSP-008 #7950) : page SSR
   indexable (metadata + JSON-LD `LodgingBusiness`/`Hotel`), fiche + parcours
   de réservation (`StayBookingPanel`, appels via le proxy same-origin
   `/api/v1`, aucun jeton). `/stay` reste HORS `PROTECTED_PREFIXES` (public par

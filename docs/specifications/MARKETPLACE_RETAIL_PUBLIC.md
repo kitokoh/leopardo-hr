@@ -135,7 +135,7 @@ Transitions invalides → 422 `INVALID_TRANSITION`. Toutes les actions passent p
 
 ## 4. Web client dédié — `front/marketplace`
 
-Nouvelle application Next.js (App Router) **indépendante de `front/web`** — c'est le « web client grand
+Nouvelle application Next.js (App Router) **indépendante de `front/web-surfaces/web-tenant-showcase`** — c'est le « web client grand
 public » : aucune session tenant, aucun cookie d'auth, direct-to-API (`NEXT_PUBLIC_MARKET_API_BASE`).
 
 Pages v1 : accueil (héros + nouveautés + boutiques), `/produits` (recherche/filtres/tri/pagination),
@@ -150,7 +150,7 @@ avis vérifiés sur `/produits/[id]`.
 Exigences : FR par défaut, mobile-first, SEO (metadata + OG), design soigné (Tailwind 4), états
 vides/erreurs/chargement traités, accessibilité (focus visibles, aria), zéro dépendance lourde.
 
-## 5. Espace vendeur `/commerce` (front/web)
+## 5. Espace vendeur `/commerce` (front/web-surfaces/web-tenant-showcase)
 
 Nouvelle page `commerce/boutique` : activation + réglages de la boutique en ligne, bascule
 « En ligne » par produit, liste des commandes web avec actions (confirmer, prête, expédiée, livrée,

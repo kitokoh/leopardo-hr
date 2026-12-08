@@ -43,9 +43,9 @@ import re
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-BRAND_LINE_FILE = ROOT / "front/web/src/modules/public-surfaces/kernel/domain/brand-line.ts"
-BRAND_COPY_FILE = ROOT / "front/web/src/modules/public-surfaces/copy/brand-line-copy.ts"
-SURFACE_IDENTITY = ROOT / "front/web/src/modules/public-surfaces/kernel/domain/surface-identity.ts"
+BRAND_LINE_FILE = ROOT / "front/web-surfaces/web-tenant-showcase/src/modules/public-surfaces/kernel/domain/brand-line.ts"
+BRAND_COPY_FILE = ROOT / "front/web-surfaces/web-tenant-showcase/src/modules/public-surfaces/copy/brand-line-copy.ts"
+SURFACE_IDENTITY = ROOT / "front/web-surfaces/web-tenant-showcase/src/modules/public-surfaces/kernel/domain/surface-identity.ts"
 DOMAINS_DOC = ROOT / "docs/ops/DOMAINS.md"
 
 # Une entree de marque = un bloc `{ ... }` du tableau BRAND_LINE. On lit champ

@@ -18,7 +18,7 @@ surfaces. Garde CI associée : `dev-hub/tools/check-design-token-sync.py`
 
 | Famille | Centralisation | Fichiers cibles | Statut | Vérifié CI |
 |---|---|---|---|---|
-| Couleurs | ✅ centralisé | `COULEURS.md` ↔ `leopardo_core/lib/core/theme/app_colors.dart` ↔ `front/web/tailwind.config.ts` + `front/admin-dashboard/tailwind.config.js` | ✅ ok (dérive détectée le 2026-09-09 : échelle `emerald` du config web ≠ COULEURS.md — suivi issue dédiée) | `check-design-token-sync.py` (nouveau) + `validate-mobile-color-tokens.ps1` (anti-hardcode mobile) |
+| Couleurs | ✅ centralisé | `COULEURS.md` ↔ `leopardo_core/lib/core/theme/app_colors.dart` ↔ `front/web-surfaces/web-tenant-showcase/tailwind.config.ts` + `front/web-surfaces/web-admin-dashboard/tailwind.config.js` | ✅ ok (dérive détectée le 2026-09-09 : échelle `emerald` du config web ≠ COULEURS.md — suivi issue dédiée) | `check-design-token-sync.py` (nouveau) + `validate-mobile-color-tokens.ps1` (anti-hardcode mobile) |
 | Typographie | ⚠️ partiel | `leopardo_core/lib/core/theme/app_typography.dart` (mobile) ; pas d'équivalent partagé documenté pour web/admin | famille mobile centralisée ; mapping Tailwind (`fontFamily`, tailles) à documenter | à vérifier (revue mensuelle) |
 | Espacements / grille | ⚠️ partiel | conventions visuelles (design system PDF) ; pas de tokens partagés versionnés | à extraire | non |
 | Radius / ombres / élévation | ⚠️ partiel | tokens `glass-*`, `shadow-glass-*` côté admin (Vue/Tailwind) ; Flutter : défauts theme | à unifier + documenter | non |

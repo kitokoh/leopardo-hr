@@ -1,7 +1,7 @@
 name: Lighthouse CI
 
 # PA2-QA-008: run Lighthouse automatically on every change to the vitrine
-# (front/web) instead of manual-only, so score/asset-weight regressions are
+# (front/web-surfaces/web-tenant-showcase) instead of manual-only, so score/asset-weight regressions are
 # actually surfaced during review — but deliberately non-blocking
 # (continue-on-error on the audit step) so a score dip on marketing/content
 # pages never blocks an unrelated merge. The signal stays visible in the job
@@ -12,15 +12,15 @@ on:
   pull_request:
     branches: [main]
     paths:
-      - 'front/web/**'
+      - 'front/web-surfaces/web-tenant-showcase/**'
       - '.github/workflows/lighthouse.yml'
   push:
     branches: [main]
     paths:
-      - 'front/web/**'
+      - 'front/web-surfaces/web-tenant-showcase/**'
       - '.github/workflows/lighthouse.yml'
   schedule:
-    # Weekly baseline even without a front/web change, to catch drift caused
+    # Weekly baseline even without a front/web-surfaces/web-tenant-showcase change, to catch drift caused
     # by third-party/CDN content rather than a code change (e.g. a heavier
     # embed, an unoptimized CMS asset).
     - cron: "0 6 * * 1"
@@ -52,7 +52,7 @@ jobs:
   # score : c'est une contrainte dure sur les marchés à forfait data limité
   # (PUBLIC_APP_BUDGETS.md §4). Il est donc vérifié ici, séparément, et BLOQUE.
   #
-  # Ce job ne mesure que les images VERSIONNÉES (front/web/public/**). Les
+  # Ce job ne mesure que les images VERSIONNÉES (front/web-surfaces/web-tenant-showcase/public/**). Les
   # images de commerces viennent de l'API à l'exécution et relèvent du pipeline
   # d'images côté service, pas d'un contrôle de fichiers.
   image-budget:
@@ -71,7 +71,7 @@ jobs:
           node-version: '20.x'
 
       - name: Check public image weight budget
-        working-directory: front/web
+        working-directory: front/web-surfaces/web-tenant-showcase
         run: node scripts/check-public-image-budget.mjs --report
 
   lighthouse:
@@ -88,14 +88,14 @@ jobs:
         with:
           node-version: '20.x'
           cache: 'npm'
-          cache-dependency-path: 'front/web/package-lock.json'
+          cache-dependency-path: 'front/web-surfaces/web-tenant-showcase/package-lock.json'
 
       - name: Install dependencies
-        working-directory: front/web
+        working-directory: front/web-surfaces/web-tenant-showcase
         run: npm ci
 
       - name: Build Next.js
-        working-directory: front/web
+        working-directory: front/web-surfaces/web-tenant-showcase
         env:
           # #OOM — `next build` était tué par l'OOM du runner (phase TypeScript)
           # alors que `tsc --noEmit` passait seul. Le tas Node par défaut
@@ -104,7 +104,7 @@ jobs:
         run: npm run build
 
       - name: Start Next.js server
-        working-directory: front/web
+        working-directory: front/web-surfaces/web-tenant-showcase
         run: |
           npm run start &
           sleep 5
@@ -114,8 +114,8 @@ jobs:
         continue-on-error: true
         uses: treosh/lighthouse-ci-action@3e7e23fb74242897f95c0ba9cabad3d0227b9b18 # v12.6.2
         with:
-          configPath: './front/web/lighthouserc.json'
-          budgetPath: './front/web/budget.json'
+          configPath: './front/web-surfaces/web-tenant-showcase/lighthouserc.json'
+          budgetPath: './front/web-surfaces/web-tenant-showcase/budget.json'
           uploadArtifacts: true
           temporaryPublicStorage: true
 
@@ -134,5 +134,5 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: lighthouse-reports
-          path: front/web/.lighthouseci/
+          path: front/web-surfaces/web-tenant-showcase/.lighthouseci/
           retention-days: 30

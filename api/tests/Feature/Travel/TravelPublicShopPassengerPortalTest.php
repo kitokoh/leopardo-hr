@@ -26,7 +26,7 @@ use Tests\TestCase;
 /**
  * #7395 — Espace voyageur : le portail passager consomme la surface PUBLIQUE.
  *
- * Constat d'origine : `front/web/src/app/(dashboard)/travel/portal/page.tsx`
+ * Constat d'origine : `front/web-surfaces/web-tenant-showcase/src/app/(dashboard)/travel/portal/page.tsx`
  * appelait les endpoints STAFF (`/travel/shop/bookings/{ref}`,
  * `/travel/tickets/{id}/pdf`, `POST /travel/shop/bookings/{ref}/cancel`) →
  * 401 pour un passager (aucun compte), et le paramètre `code` était ignoré par

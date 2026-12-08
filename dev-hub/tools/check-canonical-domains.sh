@@ -48,7 +48,7 @@ REGISTRY=(
   $'api-staging.leopardo-rh.com\ttarget'
   $'demo.leopardo.app\ttarget'
   # #9721 — base proxy API de l'admin dashboard (VITE_API_PROXY_BASE_URL),
-  # référencée par front/admin-dashboard/src/services/__tests__/api-base-url.test.js.
+  # référencée par front/web-surfaces/web-admin-dashboard/src/services/__tests__/api-base-url.test.js.
   $'web.leopardo.app\ttarget'
   $'client-a.leopardo-rh.com\ttarget'
   $'mail.leopardo-rh.com\ttarget'
@@ -70,7 +70,7 @@ REGISTRY=(
   # raccorder à la mise en ligne de la marque.
   $'decouvrir.leopardo.app\ttarget'
   # #9704 — hôte du front web (proxy API same-origin). Référencé par les tests
-  # de `front/admin-dashboard` (`VITE_API_PROXY_BASE_URL`) : le proxy stable
+  # de `front/web-surfaces/web-admin-dashboard` (`VITE_API_PROXY_BASE_URL`) : le proxy stable
   # gagne toujours sur l'URL directe (#8707).
   $'web.leopardo.app\ttarget'
 )

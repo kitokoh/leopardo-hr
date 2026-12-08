@@ -3,11 +3,11 @@ name: Vitrine Lock Guard
 on:
   pull_request:
     paths:
-      - 'front/web/src/modules/vitrine/**'
+      - 'front/web-surfaces/web-tenant-showcase/src/modules/vitrine/**'
       # #9358 : la vitrine a été déplacée de `(landing)` vers `business/`
       # (le portail grand public occupe désormais la racine). L'ancien chemin
       # ne matchait plus aucun fichier — le workflow ne se déclenchait jamais.
-      - 'front/web/src/app/business/**'
+      - 'front/web-surfaces/web-tenant-showcase/src/app/business/**'
 
 permissions:
   contents: read
@@ -54,6 +54,6 @@ jobs:
             exit 0
           fi
 
-          echo "::error::⛔ VIOLATION DU VERROU VITRINE : Seul l'Agent Vitrine Dédié est autorisé à modifier front/web/src/modules/vitrine/** et front/web/src/app/(landing)/**."
+          echo "::error::⛔ VIOLATION DU VERROU VITRINE : Seul l'Agent Vitrine Dédié est autorisé à modifier front/web-surfaces/web-tenant-showcase/src/modules/vitrine/** et front/web-surfaces/web-tenant-showcase/src/app/(landing)/**."
           echo "La PR doit soit provenir d'une branche préfixée 'feat/vitrine-*', soit être soumise par l'agent autorisé, soit porter le label 'vitrine-authorized'."
           exit 1

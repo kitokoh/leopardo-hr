@@ -36,6 +36,6 @@
 
 1. **`git pull --rebase` peut échouer silencieusement** quand `.git/rebase-merge` traîne (rebase interrompu) : `rm -rf .git/rebase-merge` puis rebaser proprement ; toujours comparer le SHA avant/après.
 2. **Le checksum i18n n'est que la partie émergée** : `I18N Enterprise validate-and-sync` exige aussi que les *sorties* des syncs (admin union, ARB, api/lang) soient committées — vérifier avec la séquence complète `validate + sync-mobile + sync-web + sync-backend + git diff --exit-code`.
-3. **`sync-web.js` cible admin = UNION** (jamais écraser) — toute PR qui réécrit `front/admin-dashboard/src/i18n/locales/*.json` avec le catalogue partagé pur est destructive (~40 clés admin par locale).
+3. **`sync-web.js` cible admin = UNION** (jamais écraser) — toute PR qui réécrit `front/web-surfaces/web-admin-dashboard/src/i18n/locales/*.json` avec le catalogue partagé pur est destructive (~40 clés admin par locale).
 4. **Pricing : la vérité canonique web = `pricing.ts`** (Starter/Business/Enterprise 29/79/199, #3247) ; les codes checkout free/pilot/operations/enterprise restent canoniques (#2977) — ne pas mélanger labels/codes.
 5. **CI saturée** : les checks restent queued indéfiniment ; la validation locale (scripts Node, build, lint, tests) est le seul signal fiable en session.

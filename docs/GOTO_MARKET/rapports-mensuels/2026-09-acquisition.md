@@ -18,7 +18,7 @@
 
 | Métrique | Valeur | Méthode de collecte |
 |---|---|---|
-| Sessions totales vitrine | à relever (owner — analytics non branché) | Analytics vitrine (`front/web`, Vercel) : total sessions du mois. Outil à brancher — cf. §6.3. En attendant : Vercel → projet vitrine → onglet « Analytics » (si activé) donne au minimum les visiteurs. |
+| Sessions totales vitrine | à relever (owner — analytics non branché) | Analytics vitrine (`front/web-surfaces/web-tenant-showcase`, Vercel) : total sessions du mois. Outil à brancher — cf. §6.3. En attendant : Vercel → projet vitrine → onglet « Analytics » (si activé) donne au minimum les visiteurs. |
 | Sessions organiques (SEO) | à relever (owner) | Analytics : filtre canal `organic` ; recoupé avec Search Console → « Performances » → clics du mois. |
 | Sessions par `utm_source` | à relever (owner) | Analytics : dimension `utm_source` (convention `CONVENTION_UTM.md`). Sans analytics, aucune session UTM n'est mesurable ce mois-ci. |
 
@@ -75,7 +75,7 @@ Photo du registre (`REGISTRE_CANAUX.md`) au 2026-09-20 :
    - `https://gestionemployer-backend.vercel.app` (vitrine live actuelle — `docs/ops/DOMAINS.md`)
    - `https://leopardo-prod.vercel.app` (vitrine prod — même procédure)
 3. Méthode de validation recommandée : **balise HTML** (meta `google-site-verification`
-   dans le `<head>` du layout `front/web`) ou fichier HTML à la racine ; commit + déploiement
+   dans le `<head>` du layout `front/web-surfaces/web-tenant-showcase`) ou fichier HTML à la racine ; commit + déploiement
    Vercel, puis « Valider ».
 4. À la mise en service de `leopardo-rh.com` (#3452) : ajouter une propriété **Domaine**
    (validation DNS TXT) et re-faire §6.2.
@@ -92,7 +92,7 @@ Photo du registre (`REGISTRE_CANAUX.md`) au 2026-09-20 :
 1. Choisir l'outil (décision owner ; candidats compatibles UTM : Vercel Web Analytics —
    activation 1 clic dans le dashboard Vercel du projet, Plausible ou Umami si l'on veut
    les rapports par `utm_source` en standard).
-2. Ajouter le script/composant dans `front/web` + variables d'env dans Vercel ; déployer.
+2. Ajouter le script/composant dans `front/web-surfaces/web-tenant-showcase` + variables d'env dans Vercel ; déployer.
 3. Vérifier qu'une visite avec `?utm_source=x&utm_medium=social&utm_campaign=growth-2026`
    apparaît bien dans l'outil avec ses UTM.
 4. (Pour §3) Décider et planifier la propagation des UTM jusqu'au signup trial (issue à

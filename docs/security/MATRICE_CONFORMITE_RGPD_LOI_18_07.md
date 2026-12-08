@@ -15,7 +15,7 @@ Documents connexes :
 - `docs/security/REGISTRE_TRAITEMENTS_DONNEES_RH.md` — registre des traitements
 - `docs/dossierdeConception/07_securite_rbac/12_SECURITY_SPEC_COMPLETE.md` — specifications securite
 - `docs/security/RBAC_ROUTE_MATRIX.md` — matrice RBAC
-- `front/web/src/app/privacy/` et `front/web/src/app/terms/` — pages publiques
+- `front/web-surfaces/web-tenant-showcase/src/app/privacy/` et `front/web-surfaces/web-tenant-showcase/src/app/terms/` — pages publiques
 
 ---
 
@@ -151,7 +151,7 @@ La loi 09-08 du 18 fevrier 2009 et ses decrets d'application introduisent des ob
 | Slack alertes | `api/app/Notifications/SlackAlertNotification.php` | Webhook monitoring |
 | Slow queries | `api/app/Console/Commands/MonitorSlowQueries.php` | Detection pg_stat_statements |
 | Rate limiting | `api/config/security.php` | Limiters `auth-sensitive`, `privacy-sensitive`, `api-plan` |
-| Pages legales | `front/web/src/app/privacy/`, `front/web/src/app/terms/` | FR/EN/TR/AR |
+| Pages legales | `front/web-surfaces/web-tenant-showcase/src/app/privacy/`, `front/web-surfaces/web-tenant-showcase/src/app/terms/` | FR/EN/TR/AR |
 
 ---
 

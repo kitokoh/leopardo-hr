@@ -94,7 +94,7 @@ return [
         //  - localhost:5173 : admin dashboard Vite dev server (port documenté
         //    de `npm run dev` dans DEVELOPMENT.md — issue #6687)
         //  - 127.0.0.1:4173 : admin dashboard E2E Playwright local (port par
-        //    défaut de front/admin-dashboard/playwright.config.js) — sans lui,
+        //    défaut de front/web-surfaces/web-admin-dashboard/playwright.config.js) — sans lui,
         //    le job Web E2E échoue en masse sur le health-check CORS bloqué.
         'http://localhost:3000',
         'http://localhost:3001',
@@ -107,7 +107,7 @@ return [
         'https://gestionemployerbackend.onrender.com',
         // Real vitrine origin (leopardo-hr.vercel.app returns 404 — the live
         // deployment is gestionemployer-backend.vercel.app, see
-        // front/web/.env.local.example). See issue #1468.
+        // front/web-surfaces/web-tenant-showcase/.env.local.example). See issue #1468.
         'https://gestionemployer-backend.vercel.app',
         'https://leopardo-hr.vercel.app',
         // Issue #2333 : le panneau admin est déployé sur Cloudflare Pages

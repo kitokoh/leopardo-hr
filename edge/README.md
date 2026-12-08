@@ -127,7 +127,7 @@ This directory has three Dockerfiles with distinct roles — do not assume they 
 | File                  | Used by                          | Purpose                                                        |
 |-----------------------|-----------------------------------|-----------------------------------------------------------------|
 | `Dockerfile.edge`     | edge-api + edge-sync                | Image PHP 8.4 Alpine + SQLite — buildé par `docker compose up --build` (#6604). 100% non-root : `USER www-data`, nginx en :8080 (#7966) |
-| `front/web-offline/Dockerfile` | edge-ui            | PWA Next.js static export — buildé localement par le compose (#6604) |
+| `front/web-surfaces/web-offline/Dockerfile` | edge-ui            | PWA Next.js static export — buildé localement par le compose (#6604) |
 | `Dockerfile.publish`  | `edge/publish.sh`                 | Production image published to Docker Hub as `leopardo/edge-api`. 100% non-root : `USER www-data`, nginx en :8080 (#7966) |
 | `Dockerfile`          | *(not currently wired in)*        | Standalone FrankenPHP + embedded PWA reference image; build manually if needed |
 
@@ -152,4 +152,4 @@ This directory has three Dockerfiles with distinct roles — do not assume they 
 - Clé publique de licence : **`edge/keys/edge_license_public.pem`** (source
   unique ; `edge/license.pub` supprimé en #6698). Le mount compose pointe dessus.
 - Build des images : `edge/publish.sh` (edge-api) ; l'UI offline vit dans
-  `front/web-offline` (surface edge-ui — voir `docs/architecture/OFFLINE_SURFACES.md`).
+  `front/web-surfaces/web-offline` (surface edge-ui — voir `docs/architecture/OFFLINE_SURFACES.md`).

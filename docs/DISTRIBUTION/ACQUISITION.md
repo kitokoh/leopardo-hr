@@ -124,7 +124,7 @@ marque, le canal par lequel on la pousse, les marchés dans l'ordre, et le
 
 **Les `utm_source` de cette table ne sont pas recopiés à la main.** Ils sont
 dérivés de `BRAND_LINE_ATTRIBUTION` dans
-`front/web/src/modules/public-surfaces/kernel/domain/brand-line.ts`, et
+`front/web-surfaces/web-tenant-showcase/src/modules/public-surfaces/kernel/domain/brand-line.ts`, et
 `dev-hub/tools/check-distribution-brands.py` échoue si un `source` du code
 manque ici, ou si un `source` cité ici n'existe pas dans le code (issue #10370).
 Un tableau recopié à la main dérive au premier renommage ; celui-ci ne le peut

@@ -4,7 +4,7 @@
 
 ## Correctif
 
-`front/web-offline/public/sw.js` : `.catch()` ajouté sur la branche statique —
+`front/web-surfaces/web-offline/public/sw.js` : `.catch()` ajouté sur la branche statique —
 navigation hors-ligne vers une route non visitée → `caches.match('/index.html')`
 (app shell pré-cachée), sinon 503 gracieux. Cache bumpé v1 → v2 (invalidation).
 Vérifié : `node --check` OK.

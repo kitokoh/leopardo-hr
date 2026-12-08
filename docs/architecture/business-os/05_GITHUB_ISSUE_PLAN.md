@@ -185,7 +185,7 @@
 
 ### BOS-035 — [frontend][ai] Assistant dans le portail web + UI de confirmation
 - **Contexte** : seul le mobile manager consomme `/ai/chat` ; aucun client pour confirm/reject → capacités d'écriture dormantes.
-- **Objectif** : panneau assistant dans `front/web` (portail tenant) : chat, affichage `tools_used`, cartes de confirmation (pending_confirmations → `/ai/actions/{id}/confirm|reject`), historique.
+- **Objectif** : panneau assistant dans `front/web-surfaces/web-tenant-showcase` (portail tenant) : chat, affichage `tools_used`, cartes de confirmation (pending_confirmations → `/ai/actions/{id}/confirm|reject`), historique.
 - **Critères** : parcours complet question → tool read → réponse ; parcours write → confirmation → exécution → audit visible ; respect RBAC (l'UI n'affiche que ce que l'API autorise) ; tests e2e Playwright du flux de confirmation.
 - **Agent** : Frontend (Next.js) · **Parallèle** : Oui · **Taille** : M · **Dépendances** : aucune (API existante)
 
@@ -215,7 +215,7 @@
 - **Critères** : provisioning de bout en bout en staging pour « école » et « restaurant » ; plan Léa == plan interview pour le même besoin (test de parité) ; audit `lea.intent.*` ; flag OFF = comportement actuel inchangé.
 - **Agent** : Backend/AI · **Parallèle** : Non · **Taille** : M · **Dépendances** : BOS-041, BOS-031
 
-### BOS-043 — [frontend] UI onboarding Léa (front/web)
+### BOS-043 — [frontend] UI onboarding Léa (front/web-surfaces/web-tenant-showcase)
 - **Objectif** : écran d'accueil onboarding : champ libre « Décrivez votre activité » → résumé structuré éditable (industrie, capacités détectées) → confirmation → provisioning ; possibilité permanente de basculer vers le formulaire classique ; états de clarification conversationnels.
 - **Critères** : l'utilisateur valide toujours le plan avant exécution (jamais de provisioning silencieux) ; e2e Playwright (NL → résumé → modification → provisioning) ; i18n fr/en/ar/tr via `shared/`.
 - **Agent** : Frontend · **Parallèle** : Oui (avec BOS-042 sur contrat d'API mocké) · **Taille** : M · **Dépendances** : BOS-041 (contrat)
@@ -234,8 +234,8 @@
 - **Critères** : les 2 marketplaces existantes peuvent adopter la convention sans breaking change (adaptateurs) ; une 3e verticale (hospitality) a un guide d'implémentation complet ; **aucun portail unifié construit**.
 - **Agent** : Architecte + Backend · **Parallèle** : Oui · **Taille** : M · **Dépendances** : aucune
 
-### BOS-051 — [product][documentation] ADR surfaces publiques : front/web vs front/marketplace
-- **Objectif** : arbitrage produit documenté : ce qui relève de la vitrine tenant (front/web) vs de la marketplace agrégée (front/marketplace) ; règles pour les futures verticales ; lien avec ADR-0004.
+### BOS-051 — [product][documentation] ADR surfaces publiques : front/web-surfaces/web-tenant-showcase vs front/marketplace
+- **Objectif** : arbitrage produit documenté : ce qui relève de la vitrine tenant (front/web-surfaces/web-tenant-showcase) vs de la marketplace agrégée (front/marketplace) ; règles pour les futures verticales ; lien avec ADR-0004.
 - **Critères** : ADR validé par le owner ; redirections/fusion éventuelle planifiée en issues filles si décidé.
 - **Agent** : PM · **Parallèle** : Oui · **Taille** : XS · **Dépendances** : aucune
 
