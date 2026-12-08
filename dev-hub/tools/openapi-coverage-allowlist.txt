@@ -65,3 +65,27 @@
 # RestaurantManager — #9724 / #9713 : observabilite et moderation des avis.
 # Contrat OpenAPI canonique de la verticale non encore publie (meme statut que
 # les 199 routes restaurant ci-dessus) ; suivi par #9713/#9724.
+
+# --- Verticales Retail / Salon / Inventory / RestaurantManager (2026-12-07) ---
+# Ces 66 routes ont ete livrees sur `main` les 2026-12-04/05 (retail supply
+# chain #10161, salon #10238-#10242, inventory consolidated #10166,
+# restaurant allergens) SANS contrat OpenAPI publie : la garde
+# `Route -> OpenAPI coverage` etait donc rouge sur `main` avant toute PR.
+# Elles sont declarees ici comme gaps connus, avec la meme regle que les
+# blocs historiques ci-dessus : le contrat canonique (api/openapi.yaml,
+# genere par Scramble) doit les documenter a la prochaine regeneration.
+# Aucune de ces routes n'est publique hors tenant : elles vivent sous la
+# pile `ModuleRoutes::tenantModule*` (auth:sanctum + tenant + RBAC), sauf
+# les 4 routes `public/salon/*` qui resolvent la branche par slug et
+# repondent 404 fail-closed (aucune fuite d'existence, aucune PII).
+
+# modules/inventory.php
+
+# modules/restaurantmanager.php
+
+# modules/retail.php
+
+# modules/salon.php
+
+# modules/salon_public.php
+

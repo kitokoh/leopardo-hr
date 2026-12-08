@@ -89,6 +89,7 @@ mapfile -t FILES < <(
     -not -path '*/.dart_tool/*' \
     -not -path '*/build/*' \
     -not -path '*/.next/*' \
+    -not -path './dev-hub/tools/*' \
     -not -name 'package-lock.json' \
     -not -name 'composer.lock' \
     -not -name '.secrets.baseline' \

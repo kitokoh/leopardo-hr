@@ -225,4 +225,25 @@ class CrmChannelCrudTest extends TestCase
             ->assertJsonCount(1, 'data')
             ->assertJsonPath('data.0.status', 'open');
     }
+
+    /**
+     * #10330 — `per_page=0` faisait calculer `ceil($total / 0)` à
+     * `LengthAwarePaginator` → DivisionByZeroError → 500. La liste doit
+     * répondre 200 en retombant sur le défaut.
+     */
+    public function test_zero_per_page_does_not_500(): void
+    {
+        Sanctum::actingAs($this->manager($this->companyA));
+
+        $channel = CrmChannel::query()->forceCreate([
+            'company_id' => $this->companyA->id,
+            'type' => 'whatsapp',
+            'provider' => 'whatsapp_cloud_api',
+            'status' => 'active',
+            'is_configured' => true,
+        ]);
+
+        $this->getJson('/api/v1/crm/channels/'.$channel->id.'/messages?per_page=0')->assertOk();
+        $this->getJson('/api/v1/crm/channels/'.$channel->id.'/messages?per_page=100000')->assertOk();
+    }
 }

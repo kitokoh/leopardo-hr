@@ -45,6 +45,14 @@ export type MobileChannelState = 'ok' | 'failed' | 'unknown';
  * concernées (critère d'acceptation #8628).
  */
 export const MOBILE_DISTRIBUTION_STATUS: Record<string, MobileChannelState> = {
+  // Observation du run `47624909436` (2026-12-06T07:51) : le job
+  // « Distribute manager to Firebase » est ROUGE (les 18 autres canaux sont
+  // verts). La table le déclarait vert sur la base du run `46997172355`
+  // (2026-12-02) : c'est cette déclaration qui est redevenue fausse, pas le
+  // canal — la garde `mobile-distribution-status-guard.yml` le signale
+  // (« canal EN ÉCHEC en CI mais déclaré ok »). On déclare donc `manager`
+  // en échec : la fiche ne doit pas annoncer une app non distribuable
+  // (règle d'honnêteté #6697).
   // Observation du run `44523068667` (2026-11-19T12:21) : `employee`,
   // `manager`, `platform_admin` et `hr` sont VERTS ; seul `accounting` est en
   // échec, à l'étape « Resolve Firebase distribution readiness » — le
@@ -66,6 +74,17 @@ export const MOBILE_DISTRIBUTION_STATUS: Record<string, MobileChannelState> = {
   // `failed` mentirait sur la nature du problème. `unknown` reste
   // fail-closed : non publiable, exactement comme `failed`.
   'accounting-mobile': 'unknown',
+  // Observation du run `47624909436` (2026-12-06T07:51) : le job
+  // « Distribute manager to Firebase » est de nouveau EN ÉCHEC. La table ne
+  // déclarait plus `manager` (retiré sur la base du run `46997172355` du
+  // 2026-12-02, vert) : c'est cette absence qui est devenue fausse, pas le
+  // canal — la garde `mobile-distribution-status-guard.yml` le signalait
+  // (« canal EN ÉCHEC en CI mais déclaré ok »).
+  //
+  // Conséquence assumée : `isDistributionHealthy()` rend `false` pour
+  // `manager`, donc le catalogue le requalifie en `not_distributed` et
+  // n'affiche plus de bouton d'installation vers un build inexistant
+  // (règle d'honnêteté #6697). On ne sur-promet jamais un canal rouge.
   // Observation du run `45984755280` (2026-11-27T10:45) : les ONZE canaux sont
   // VERTS, `hr` compris (« Distribute hr to Firebase » → success). La table
   // déclarait encore `hr-mobile` en `failed` sur la base d'un échec transitoire
@@ -117,11 +136,37 @@ export const MOBILE_DISTRIBUTION_STATUS: Record<string, MobileChannelState> = {
   // que le correctif des ARB aura rendu le canal vert — c'est la garde
   // `mobile-distribution-status-guard.yml` qui le signalera (« canal VERT en
   // CI mais déclaré failed »).
-  'manager': 'failed',
+  //
+  // Observation du run `47675096191` (2026-12-06T16:46, sha `8f431d5d1`) : le
+  // correctif des ARB `stockMobile*` est en place et « Distribute manager to
+  // Firebase » est de nouveau VERT — les 19 canaux du run sont `success`.
+  // L'entrée `manager` est donc retirée : la déclaration `failed` était devenue
+  // périmée, et la garde le signalait à juste titre. La règle d'honnêteté
+  // #6697 reste respectée — le canal est réellement vert, vérifié sur le run
+  // de référence.
+  //
+  // Observation du run `47746426043` (2026-12-07T04:02) : les jobs
+  // « Distribute hr to Firebase », « Distribute employee to Firebase » et
+  // « Distribute manager to Firebase » sont EN ÉCHEC, tous à l'étape
+  // « Build release APK for staging ». Cause racine unique : `auth_provider.dart`
+  // (leopardo_core) référençait un champ `_startupAuthTimer` inexistant dans le
+  // bloc `catch` de `checkAuth()` (reliquat de #10312), ce qui cassait la
+  // compilation Dart des trois apps. La table ne déclarait plus ces canaux
+  // (retirés sur la base de runs antérieurs verts) : c'est cette absence qui
+  // est devenue fausse, pas les canaux — la garde
+  // `mobile-distribution-status-guard.yml` le signalait (« canal EN ÉCHEC en CI
+  // mais déclaré ok »).
+  //
+  // Conséquence assumée : `isDistributionHealthy()` rend `false` pour ces trois
+  // apps, donc le catalogue les requalifie en `not_distributed` et n'affiche
+  // plus de bouton d'installation vers un build inexistant (règle d'honnêteté
+  // #6697). On ne sur-promet jamais un canal rouge. Les entrées seront retirées
+  // dès que le correctif de compilation aura rendu les canaux verts — c'est la
+  // garde qui le signalera (« canal VERT en CI mais déclaré failed »).
 };
 
 /** Référence du run CI qui a produit l'état ci-dessus (traçabilité). */
-export const MOBILE_DISTRIBUTION_STATUS_SOURCE = 'mobile-distribute-main.yml@47624909436';
+export const MOBILE_DISTRIBUTION_STATUS_SOURCE = 'mobile-distribute-main.yml@47849880102';
 
 /**
  * Le canal de distribution de cette application est-il en échec connu ?

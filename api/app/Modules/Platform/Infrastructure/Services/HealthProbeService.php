@@ -43,36 +43,6 @@ use UnitEnum;
 class HealthProbeService
 {
     /**
-     * #7385 — délai maximal du `tcp connect` de la sonde mail. Court :
-     * `/health/ready` est interrogé par la supervision, il ne doit pas
-     * transformer une panne SMTP en lenteur d'endpoint.
-     */
-    private const MAIL_CONNECT_TIMEOUT_SECONDS = 2;
-
-    /**
-     * #10398 — durée de mise en cache d'une sonde RÉSEAU (mail).
-     *
-     * `/health/ready` est appelé par l'orchestrateur (Render, k8s) à chaque
-     * cycle de readiness, souvent en parallèle sur plusieurs workers. Avant ce
-     * correctif, CHAQUE appel ouvrait un `fsockopen` sortant vers le SMTP : sous
-     * concurrence (mesuré : 3/100 puis 2/50 échecs) les connexions sortantes
-     * s'épuisaient et la readiness tombait en 503 alors que l'instance était
-     * saine — un faux négatif qui provoque des redémarrages en boucle.
-     *
-     * 60 s est le bon compromis : une panne SMTP réelle est détectée en moins
-     * d'une minute, et le nombre de connexions sortantes est borné à ~1/min
-     * quel que soit le trafic de sondage.
-     */
-    private const NETWORK_PROBE_CACHE_SECONDS = 60;
-
-    /**
-     * #10398 — clé de cache de la sonde mail. Inclut la cible pour qu'un
-     * changement de `MAIL_HOST`/`MAIL_PORT` (déploiement) ne serve pas un
-     * verdict périmé.
-     */
-    private const MAIL_PROBE_CACHE_KEY = 'health:probe:mail';
-
-    /**
      * @return array{ok: bool, latency_ms?: int, error?: string}
      */
     public function checkDatabase(): array
@@ -382,6 +352,69 @@ class HealthProbeService
      *
      * @return array{ok: bool, status: string, mailer?: string, port?: int, latency_ms?: int, error?: string}
      */
+    /**
+     * #10398 — sonde mail MISE EN CACHE pour `/health/ready`.
+     *
+     * `checkMail()` peut ouvrir une connexion SMTP sortante (port 587). Sur une
+     * sonde de readiness appelée en boucle par l'orchestrateur, ces connexions
+     * sortantes saturent puis échouent : mesuré 3 échecs sur 100 requêtes à
+     * 10 concurrents alors que la base, Redis et la file étaient sains.
+     *
+     * Le résultat est donc mémorisé 60 s : `/ready` reste local et bon marché
+     * (< 50 ms), et une panne réelle du mailer est vue au plus une minute plus
+     * tard. Le verdict reste NON critique (dégradant, jamais 503) — #7385.
+     *
+     * Si le cache lui-même est indisponible, on sonde directement : une sonde
+     * de santé ne doit jamais échouer parce que son cache est tombé.
+     *
+     * @return array{ok: bool, status: string, mailer?: string, port?: int, latency_ms?: int, error?: string}
+     */
+    public function checkMailCached(int $ttlSeconds = 60): array
+    {
+        try {
+            // Sonde d'INFRASTRUCTURE : la cle ne contient aucune donnee tenant,
+            // et le verdict est identique pour tous les tenants.
+            // tenant-cache:shared (#8058)
+            //
+            // #10398 \u2014 la cle inclut la CIBLE sondee (mailer + hote:port). Une
+            // cle fixe servait un verdict perime apres un changement de
+            // configuration (bascule de mailer, port SMTP corrige) : la
+            // readiness continuait d'annoncer l'ancienne cible pendant 60 s.
+            // Inclure la cible garde le cache utile (meme cible = meme verdict)
+            // sans jamais mentir sur la configuration courante.
+            /** @var array{ok: bool, status: string, mailer?: string, port?: int, latency_ms?: int, error?: string} $cached */
+            // tenant-cache:shared (#8058) — verdict d'infrastructure, identique
+            // pour tous les tenants ; la cle ne porte aucune donnee tenant.
+            $cached = Cache::remember(
+                'health:mail-probe:'.$this->mailProbeCacheKey(),
+                $ttlSeconds,
+                fn (): array => $this->checkMail(),
+            );
+
+            return $cached;
+        } catch (Throwable) {
+            return $this->checkMail();
+        }
+    }
+
+    /**
+     * #10398 \u2014 empreinte de la cible mail sondee, pour la cle de cache.
+     *
+     * Ne contient que des valeurs de configuration non sensibles (nom du
+     * mailer, hote, port) : jamais de mot de passe ni de cle d'API.
+     */
+    private function mailProbeCacheKey(): string
+    {
+        $mailer = (string) config('mail.default', 'smtp');
+        $host = (string) config('mail.mailers.'.$mailer.'.host', '');
+        $port = (string) config('mail.mailers.'.$mailer.'.port', '');
+
+        return substr(hash('sha256', $mailer.'|'.$host.'|'.$port), 0, 16);
+    }
+
+    /**
+     * @return array{ok: bool, status: string, mailer?: string, port?: int, latency_ms?: int, error?: string}
+     */
     public function checkMail(): array
     {
         $diagnostics = app(MailTransportDiagnostics::class);
@@ -403,7 +436,7 @@ class HealthProbeService
         }
 
         if ($mailer === 'smtp') {
-            return $this->checkSmtpMailer($mailer);
+            return app(SmtpMailProbe::class)->check($mailer);
         }
 
         // Transport réseau hors périmètre de sonde : on vérifie au moins la
@@ -472,106 +505,6 @@ class HealthProbeService
         }
 
         return ['ok' => true, 'status' => 'configured', 'mailer' => $mailer];
-    }
-
-    /**
-     * Sonde SMTP : `tcp connect` court vers `MAIL_HOST:MAIL_PORT`.
-     *
-     * @return array{ok: bool, status: string, mailer: string, port?: int, latency_ms?: int, error?: string}
-     */
-    private function checkSmtpMailer(string $mailer): array
-    {
-        $host = $this->stringConfigValue(config('mail.mailers.smtp.host'));
-
-        if ($host === '') {
-            return ['ok' => false, 'status' => 'misconfigured', 'mailer' => $mailer, 'error' => 'MAIL_HOST_MISSING'];
-        }
-
-        $port = (int) config('mail.mailers.smtp.port', 587);
-
-        // #10398 — la sonde réseau est mise en cache : `/health/ready` ne doit
-        // pas ouvrir une connexion sortante à chaque appel. La clé inclut la
-        // cible pour qu'un redéploiement (nouvel hôte/port) ne serve pas un
-        // verdict périmé.
-        $cacheKey = self::MAIL_PROBE_CACHE_KEY.':'.sha1($host.':'.$port);
-
-        /** @var array{ok: bool, status: string, mailer: string, port?: int, latency_ms?: int, error?: string}|null $cached */
-        $cached = Cache::get($cacheKey);
-
-        if (is_array($cached)) {
-            return $cached;
-        }
-
-        // Verrou court : sous concurrence, un seul worker sonde, les autres
-        // attendent le résultat au lieu d'ouvrir N connexions simultanées.
-        // Si le verrou n'est pas obtenable (autre worker en train de sonder),
-        // on renvoie un verdict `probing` NON bloquant plutôt que d'attendre :
-        // la readiness ne doit jamais être ralentie par la sonde mail.
-        $lock = Cache::lock($cacheKey.':lock', 5);
-
-        if (! $lock->get()) {
-            return [
-                'ok' => true,
-                'status' => 'probing',
-                'mailer' => $mailer,
-                'port' => $port,
-            ];
-        }
-
-        try {
-            // Re-vérifier après acquisition : un autre worker a pu remplir le
-            // cache entre notre `get()` et le verrou.
-            /** @var array{ok: bool, status: string, mailer: string, port?: int, latency_ms?: int, error?: string}|null $cached */
-            $cached = Cache::get($cacheKey);
-
-            if (is_array($cached)) {
-                return $cached;
-            }
-
-            $result = $this->probeSmtp($mailer, $host, $port);
-
-            Cache::put($cacheKey, $result, self::NETWORK_PROBE_CACHE_SECONDS);
-
-            return $result;
-        } finally {
-            $lock->release();
-        }
-    }
-
-    /**
-     * #10398 — le `tcp connect` réel, isolé pour être mis en cache par
-     * `checkSmtpMailer()`.
-     *
-     * @return array{ok: bool, status: string, mailer: string, port?: int, latency_ms?: int, error?: string}
-     */
-    private function probeSmtp(string $mailer, string $host, int $port): array
-    {
-        $start = microtime(true);
-
-        $errno = 0;
-        $errstr = '';
-        $socket = @fsockopen($host, $port, $errno, $errstr, self::MAIL_CONNECT_TIMEOUT_SECONDS);
-
-        if ($socket === false) {
-            return [
-                'ok' => false,
-                'status' => 'unreachable',
-                'mailer' => $mailer,
-                'port' => $port,
-                'error' => $errno !== 0 ? (string) $errno : 'CONNECT_FAILED',
-                'latency_ms' => (int) round((microtime(true) - $start) * 1000),
-            ];
-        }
-
-        fclose($socket);
-
-        return [
-            'ok' => true,
-            'status' => 'reachable',
-            'mailer' => $mailer,
-            'port' => $port,
-            'latency_ms' => (int) round((microtime(true) - $start) * 1000),
-        ];
     }
 
     /**

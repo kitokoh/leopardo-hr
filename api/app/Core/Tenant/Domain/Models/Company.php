@@ -148,6 +148,14 @@ class Company extends Model
         // l'activer → toute la verticale en 403. Fail-closed conservé
         // (défaut false, `rh` seul actif par défaut).
         'restaurantmanager',
+        // SALON-001 (#10238, #10397) — verticale Salon (salle de coiffure :
+        // prestations, équipe, horaires, agenda, fiches clients). Le registre
+        // la déclare `platform_exposable => true` mais elle était ABSENTE de
+        // ce registre : l'admin plateforme (`PATCH /platform/companies/{company}/features`)
+        // reconstruit `features` à partir de KNOWN_MODULES et ne pouvait donc
+        // jamais activer la verticale — même défaut que `travelagency` (#7220)
+        // et `accounting` (#7235). Position 11, juste après `restaurant`.
+        'salon',
         // #7220 (audit 2026-09-10) : verticale Agence de voyage. `travelagency`
         // est le code du TravelAgencyManifest et le flag posé par
         // `ActivateTravelAgencyAction`, mais il était ABSENT de ce registre :
@@ -254,6 +262,12 @@ class Company extends Model
         // Fail-closed conserve (defaut false) ; gate serveur
         // `module.production` sur /api/v1/production/*.
         'production',
+        // EVENTS (#10284) — verticale « Événements » (organisation de mariages,
+        // cérémonies, concerts) : enregistrée ici DÈS la création (leçon
+        // #7220/#7235 : catalogue + feature-flags + KNOWN_MODULES = les 3 points
+        // obligatoires, sinon l'admin plateforme ne peut jamais activer la
+        // verticale). Fail-closed (défaut false), gate `module.events`.
+        'events',
     ];
 
     /**

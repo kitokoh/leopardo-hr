@@ -114,3 +114,30 @@
 # sert à vérifier que la palette d'un tenant est bien propagée en variables CSS.
 # Ce n'est pas une couleur de marque, et elle n'est jamais rendue en production.
 #a3e635
+
+# Palette « salon / coiffure » (#10273, constat 2026-12-06) — dette design
+# ACCEPTÉE, pas une permission durable. Les surfaces salon (front/web/src/app/
+# salon, app/(salon-client), app/coiffure, modules/salon) ont été livrées avec
+# une palette chaude codée en dur (brun/cuivre/crème) au lieu des tokens du
+# design system. La garde les tolérait déjà de fait sur main ; les nommer ici
+# rend la dette visible et auditable. À retirer au fur et à mesure que ces
+# surfaces migrent vers COULEURS.md (règle L.07).
+#14110f — encre salon (texte principal)
+#2a241f — encre salon (variante foncée)
+#5c4f41 — texte secondaire salon
+#6b5d4d — texte tertiaire salon
+#8a6a45 — cuivre atténué salon
+#8a7a66 — gris chaud salon
+#a2652c — cuivre foncé salon
+#a99a87 — gris chaud clair salon
+#b7a894 — gris chaud clair salon
+#b87333 — cuivre de marque salon (accent principal)
+#c9bba8 — crème foncé salon
+#d8c9b4 — bordure crème salon
+#e4d9c8 — bordure crème claire salon
+#e9dfd0 — fond crème salon
+#efe5d6 — fond crème clair salon
+#f1e6d6 — fond crème salon
+#f7f1e8 — fond crème salon (clair)
+#fbf3e9 — fond crème salon (très clair)
+#fbf7f0 — fond crème salon (le plus clair)

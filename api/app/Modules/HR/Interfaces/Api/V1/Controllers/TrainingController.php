@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\HR\Interfaces\Api\V1\Controllers;
 
+use App\Shared\Support\Pagination;
 use App\Core\Auth\Domain\Models\Employee;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Api\V1\TrainingCourseResource;
@@ -130,7 +131,7 @@ class TrainingController extends Controller
             $trainingCourse->sessions()
                 ->with('trainer:id,first_name,last_name')
                 ->orderByDesc('start_date')
-                ->paginate((int) ($request->input('per_page', 20)))
+                ->paginate(Pagination::perPage($request, 20))
         )
             ->response();
     }

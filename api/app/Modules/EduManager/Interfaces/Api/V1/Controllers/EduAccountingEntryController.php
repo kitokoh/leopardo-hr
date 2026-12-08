@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\EduManager\Interfaces\Api\V1\Controllers;
 
+use App\Shared\Support\Pagination;
 use App\Core\Auth\Domain\Models\Employee;
 use App\Http\Controllers\Controller;
 use App\Modules\EduManager\Domain\Access\EduAccess;
@@ -45,7 +46,7 @@ class EduAccountingEntryController extends Controller
         $entries = $this->filteredQuery($request, $actor)
             ->orderByDesc('entry_date')
             ->orderByDesc('id')
-            ->paginate((int) ($request->input('per_page') ?? 15));
+            ->paginate(Pagination::perPage($request, 15));
 
         return response()->json([
             'data' => collect($entries->items())->map(fn (EduAccountingEntry $entry): array => [

@@ -104,4 +104,28 @@ jobs:
 
       - name: Build debug APK (smoke)
         working-directory: front/mobile_apps/leopardo_employee
-        run: flutter build apk --debug --dart-define=API_BASE_URL=${{ env.API_BASE_URL }}
+        # Maven Central renvoie regulierement `429 Too Many Requests` aux
+        # runners GitHub (IP partagees) : le build echoue alors sur la
+        # resolution de `kotlin-gradle-plugins-bom`, sans qu'aucune ligne du
+        # depot ne soit en cause. Le retry interne de Flutter attend 100 ms,
+        # ce qui ne laisse pas passer un 429. On reessaie donc ici avec un
+        # backoff reel (30 s, 90 s, 180 s) et on ne declare l'echec qu'apres
+        # la derniere tentative : un vrai defaut de compilation echoue aux
+        # quatre essais, un 429 transitoire passe au deuxieme ou troisieme.
+        shell: bash
+        run: |
+          set -o pipefail
+          delays=(0 30 90 180)
+          for i in "${!delays[@]}"; do
+            if [[ "${delays[$i]}" -gt 0 ]]; then
+              echo "::notice::Nouvelle tentative $((i+1))/4 dans ${delays[$i]}s (dependances Maven)."
+              sleep "${delays[$i]}"
+            fi
+            if flutter build apk --debug --dart-define=API_BASE_URL="${{ env.API_BASE_URL }}"; then
+              echo "Build APK OK (tentative $((i+1))/4)."
+              exit 0
+            fi
+            echo "::warning::Tentative $((i+1))/4 echouee."
+          done
+          echo "::error::Build APK echoue apres 4 tentatives — verifier le log ci-dessus (429 Maven ou vraie erreur de compilation)."
+          exit 1

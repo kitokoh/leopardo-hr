@@ -128,6 +128,12 @@ on:
       - "front/web/src/lib/fonts.ts"
       - "front/web/src/modules/public-surfaces/**"
       - "dev-hub/tools/check-surface-typography.sh"
+      # --- marketing-self-test (ADR-GTM-002, replié depuis marketing-self-test.yml) ---
+      - "docs/marketing/**"
+      # --- public-promises-guard (#7986, replié depuis public-promises-guard.yml) ---
+      - "front/web/**"
+      - "README.md"
+      - "dev-hub/tools/check-public-promises.sh"
       # --- le workflow lui-même ---
       - ".github/workflows/guards-fast.yml"
   push:
@@ -174,6 +180,10 @@ on:
       - "front/web/src/lib/surface-fonts.ts"
       - "front/web/src/modules/public-surfaces/**"
       - "dev-hub/tools/check-surface-typography.sh"
+      - "docs/marketing/**"
+      - "front/web/**"
+      - "README.md"
+      - "dev-hub/tools/check-public-promises.sh"
       - ".github/workflows/guards-fast.yml"
   workflow_dispatch:
     inputs:
@@ -231,6 +241,8 @@ jobs:
       codeowners: ${{ steps.filter.outputs.codeowners }}
       env_parity: ${{ steps.filter.outputs.env_parity }}
       typography: ${{ steps.filter.outputs.typography }}
+      marketing: ${{ steps.filter.outputs.marketing }}
+      public_promises: ${{ steps.filter.outputs.public_promises }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -362,6 +374,14 @@ jobs:
               - "api/config/**"
               - "dev-hub/tools/check-env-example-parity.py"
               - ".github/workflows/guards-fast.yml"
+            marketing:
+              - "docs/marketing/**"
+              - ".github/workflows/guards-fast.yml"
+            public_promises:
+              - "front/web/**"
+              - "README.md"
+              - "dev-hub/tools/check-public-promises.sh"
+              - ".github/workflows/guards-fast.yml"
             typography:
               - "front/mobile_apps/**"
               - "front/web/src/app/globals.css"
@@ -482,6 +502,25 @@ jobs:
       - name: Registre de distribution sans incoherence
         shell: bash
         run: python3 docs/DISTRIBUTION/scripts/distribution-status.py --check
+      # #10368 — la couverture paie annoncée dans INTERNATIONAL.md ne peut plus
+      # diverger de CountryRulesResolver::defaultRulesMap() ni des
+      # confidenceLevel() des classes de règles. Rejoint le job existant
+      # (budget CI saturé : aucun nouveau job).
+      - name: Auto-test de la garde couverture paie
+        shell: bash
+        run: python3 dev-hub/tools/check-payroll-coverage.py --self-test
+      - name: Couverture paie coherente avec le code
+        shell: bash
+        run: python3 dev-hub/tools/check-payroll-coverage.py --check
+      # #10369 — la coherence marques <-> code n'est plus un controle humain
+      # mensuel : le tableau de MARQUES_ET_IDENTITES.md ne peut plus deriver de
+      # brand-line.ts ni des *-identity.ts.
+      - name: Auto-test de la garde marques
+        shell: bash
+        run: python3 dev-hub/tools/check-distribution-brands.py --self-test
+      - name: Marques coherentes avec le code
+        shell: bash
+        run: python3 dev-hub/tools/check-distribution-brands.py --check
 
   docs-hygiene:
     name: Proprete documentaire (ADR + docs/) — issue #9772
@@ -1094,3 +1133,52 @@ jobs:
         shell: bash
         run: |
           echo "::notice::Règles et options : docs/architecture/adr/0038-doctrine-typographique.md. Échelle fermée : 12, 14, 16, 20, 28. Un fichier qui retire des littéraux doit resserrer dev-hub/governance/typography-baseline.json (--update)."
+
+  # ---------------------------------------------------------------------------
+  # Replié depuis `marketing-self-test.yml` (budget de workflows #9979 : le
+  # fichier ajouté le 2026-12-05 faisait passer le dépôt à 90 workflows pour un
+  # budget gelé à 89). Même nom de check, mêmes filtres de chemins, même
+  # auto-test : la couverture est identique, le run est mutualisé.
+  # ---------------------------------------------------------------------------
+  marketing:
+    name: Marketing scripts segment rules (ADR-GTM-002)
+    needs: changes
+    if: github.event_name == 'workflow_dispatch' || needs.changes.outputs.marketing == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          lfs: false
+          fetch-depth: 1
+      - name: Setup Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: "3.11"
+      - name: Run segment-rule self-test
+        shell: bash
+        run: python3 docs/marketing/build_marketing.py --self-test
+      - name: Validate scripts-video.json against the rules
+        shell: bash
+        run: python3 docs/marketing/build_marketing.py --out /tmp/marketing-build
+
+  # ---------------------------------------------------------------------------
+  # 11/11 — Anti-sur-promesse de la copie publique (#7058 / P03 §5, #7986)
+  # Replié depuis `public-promises-guard.yml` (budget de workflows #9979).
+  # Même nom de check, mêmes filtres de chemins, même commande : la couverture
+  # est identique, le run est mutualisé.
+  # ---------------------------------------------------------------------------
+  public-promises:
+    name: Anti-over-promise (MESSAGE registry)
+    needs: changes
+    if: github.event_name == 'workflow_dispatch' || needs.changes.outputs.public_promises == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          lfs: false
+          fetch-depth: 1
+      - name: Scan public copy for forbidden promises
+        shell: bash
+        run: bash dev-hub/tools/check-public-promises.sh

@@ -134,6 +134,26 @@ return Application::configure(basePath: dirname(__DIR__))
         // Defence-in-depth security headers on every response (issue #1469).
         $middleware->append(SecurityHeaders::class);
 
+        // #10400 (suite) — ORDRE `tenant` AVANT `SubstituteBindings`.
+        //
+        // Laravel resout les parametres de route (`{event}`, `{guest}`...) dans
+        // `SubstituteBindings`, qui figure dans la liste de priorite par defaut
+        // AVANT les middleware de route. Sans cette declaration, le modele etait
+        // charge AVANT que `TenantMiddleware` ne lie `current_company` : le
+        // scope global `BelongsToCompany` ne s'appliquait pas, la ligne d'un
+        // AUTRE tenant etait donc trouvee, puis la policy repondait 403 —
+        // confirmant l'existence de la ressource et permettant d'enumerer les
+        // identifiants d'un tenant voisin. Le contrat attendu est 404 uniforme.
+        //
+        // En placant `tenant` avant `SubstituteBindings`, le binding s'execute
+        // sous le scope tenant : une ressource d'un autre tenant n'existe
+        // simplement pas (404), et le fail-closed `tenant_scope_required` reste
+        // arme pour toute requete qui tenterait de contourner le scope.
+        $middleware->prependToPriorityList(
+            before: \Illuminate\Routing\Middleware\SubstituteBindings::class,
+            prepend: TenantMiddleware::class,
+        );
+
         $middleware->alias([
             'tenant' => TenantMiddleware::class,
             // BC-38 PAIEMENTS (#8689) — authentification service-a-service de
@@ -185,12 +205,20 @@ return Application::configure(basePath: dirname(__DIR__))
             // `retail.pos`, `retail.online`) : permet d'activer le stock sans
             // la caisse ni la boutique en ligne.
             'module.retail.cap' => \App\Http\Middleware\Retail\EnsureRetailCapabilityMiddleware::class,
+            // SALON-001 (#10238, #10400) — gate de la verticale Salon : tenant
+            // sans le flag `salon` → 403 (fail-closed). Le groupe d'équipe de
+            // routes/modules/salon.php n'avait AUCUN gate de module.
+            'module.salon' => \App\Http\Middleware\Salon\EnsureSalonModuleMiddleware::class,
             // BC-29 COMMUNICATION — gate feature flag communication (R0 #7685).
             'module.communication' => EnsureCommunicationModuleMiddleware::class,
             'module.fundraising' => \App\Modules\Fundraising\Interfaces\Http\Middleware\EnsureFundraisingModuleMiddleware::class,
             // BC-42 PRODUCTION (#10051) — gate de la verticale fabrication sur
             // commande : tenant sans le flag `production` → 403 (fail-closed).
             'module.production' => \App\Modules\Production\Interfaces\Http\Middleware\EnsureProductionModuleMiddleware::class,
+            // EVENTS (#10284) — gate de la verticale événements : tenant sans le
+            // flag `events` → 403 (fail-closed). La surface publique n'emprunte
+            // pas ce gate : elle répond 404 uniforme (anti-énumération).
+            'module.events' => \App\Modules\Events\Interfaces\Http\Middleware\EnsureEventsModuleMiddleware::class,
             // C-PUBLIC #6882 — accès public par slug (catalogue vitrine).
             'catalog.public' => \App\Http\Middleware\Catalog\EnsureCatalogPublicAccess::class,
             // BC-17 #7807 — marketplace publique Leopardo Marché (slug vendeur, fail-closed 404).

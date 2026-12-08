@@ -1,3 +1,23 @@
+## 2026-12-07 — Remise au vert de `main` : gardes, structure, PHPStan, budget CI
+
+**Surface** : `dev-hub/tools/check-distribution-brands.py`, `check-surface-boundary.py` ; `api/app/Modules/FuelStation/Infrastructure/Services/MeterOcrService.php` + `MeterOcrValueParser.php` (nouveau) ; `api/tests/Feature/{Salon/SalonControllersTest,Retail/RetailSupplyChainTest,HealthReadyMailProbeCacheTest}.php` ; `api/phpunit.xml` ; `.github/workflows/guards-fast.yml` ; `front/mobile_apps/leopardo_core/lib/features/auth/providers/auth_provider.dart` ; `front/mobile_apps/leopardo_pos_retail/lib/features/pos/stock_only_home_screen.dart` ; `front/web/src/lib/mobile-distribution-status.ts`.
+
+**Pourquoi c'est un scénario de test** — sept gates étaient rouges sur `main` pour des causes distinctes, dont trois checks **requis** par la protection de branche. Aucun n'était couvert par un test qui aurait échoué au moment de l'introduction du défaut.
+
+| Scénario | Ce qui serait cassé sans lui |
+|---|---|
+| `check-canonical-domains.sh` ne voit aucun domaine de fixture dans `check-distribution-brands.py` | un littéral de domaine de test est lu comme un domaine projet inconnu : `Hygiene Guards` (requis) reste rouge |
+| `context-coupling-report.py --check` tient le budget de 16 fichiers > 25 Ko | `MeterOcrService.php` regrossit au-delà de 25 Ko et `Module Structure Validator` (requis) échoue |
+| PHPStan strict niveau 8 passe sur les trois fichiers de test | un accès de clé optionnelle, une propriété morte ou un `getContent()` non casté font échouer `PHPStan — Strict` (requis) |
+| `check-phpunit-file-paths.py` résout les 2 788 entrées `<file>` et couvre les 1 576 fichiers de test | un fichier de test absent de toute suite n'est jamais exécuté en CI — c'est ainsi que les trois fichiers PHPStan ci-dessus sont restés invisibles |
+| `check-ci-workflow-budget.py` tient 89 workflows | un workflow ajouté sans regroupement fait échouer `Budget CI` |
+| `check-surface-boundary.py` ne signale aucune fuite et tient le plafond `(dashboard)` | la verticale Salon est reprise pour une fuite public→privé, et le plafond calibré sur un arbre incomplet bloque toute PR |
+| `check-mobile-distribution-status.py` confronte la table au dernier run `mobile-distribute-main.yml` | un canal redevenu vert reste déclaré `failed` : `Statut de distribution cohérent` (requis) échoue, et la fiche annonce — ou cache — une app à tort (#6697) |
+
+**Couverture exécutée** — `check-canonical-domains.sh`, `context-coupling-report.py --check` (16/16), `check-phpunit-file-paths.py` (A 2 788 + B 1 576), `check-ci-workflow-budget.py` (89/89), `check-surface-boundary.py` (+ auto-test), `check-typography.py`, `check-surface-typography.sh`, `check-vertical-parity.sh`, `check-brand-line.py`, `check-search-path-guard.py`, `check-form-request-guard.py`, `check-mobile-distribution-status.py` (4 canaux).
+
+**Non couvert** — PHPStan n'a pas pu être exécuté dans le sandbox de rédaction (ni `php` ni `vendor/`) : la mesure est le run CI de la PR. Les checks de déploiement (`Alerte prod derrière main > 1 h`, `Déploiement aligné (dev/prod)`, `Drift front Vercel`) ne dépendent pas du code et aucun n'est requis par la protection de branche.
+
 ## 2026-12-06 — Farm OS : pile tenant, RBAC des écritures, pagination bornée, canal CRM (#10329, #10330, #10331)
 
 **Surface** : `api/routes/modules/farm_os.php` (83 déclarations, 73 URI) ; `App\Shared\Support\Pagination` (nouveau) et `PaginationDTO` ; 15 sites d'appel `per_page` ; `api/routes/modules/crm.php` (5 routes à paramètre `{channel}`).
@@ -3866,3 +3886,38 @@ existants (`ConversationMessagesTest`, `ConversationModerationTest`).
 - Unicité : deux produits du même tenant ne peuvent porter le même code-barres ; les lignes sans code restent multiples.
 
 **Non couvert** — suite Pest complète non exécutée localement (PHP 8.4 + PostgreSQL absents du sandbox) : la mesure est le run CI sur la PR.
+
+## Consolidation 2026-12-06 — surfaces API ramenées dans `main` (#10403)
+
+**Pourquoi** — la consolidation `mission/final-merge-2026-12-06` ramène dans `main`
+des surfaces API qui n'y étaient pas : verticale **Events** (#10283–#10292),
+**Salon** (espace client, onboarding, page publique), **Retail** (inventaire,
+réceptions, bons de commande, fournisseurs, unités), **Restaurant** (allergènes,
+commande publique par slug) et **Inventory** (stock consolidé). Le gate
+`Governance Gates` exige que toute évolution de surface API soit consignée ici.
+
+**Surfaces ajoutées** (documentées dans `api/openapi.yaml`, 2743/2743 routes
+couvertes par la garde `Route → OpenAPI coverage`) :
+
+- **Events** — `/v1/events/*` : événements, types de billets, commandes,
+  émission et validation de billets, page publique par événement, budget,
+  prestataires, checklist, invités/RSVP. Schémas ajoutés dans
+  `scripts/events_schemas.yaml` (15 refs auparavant non résolues).
+- **Salon** — `/v1/salon/*` (agenda, rendez-vous, statuts, clients, notes,
+  horaires, invitations, dashboard) et `/v1/salon/me/*` (espace client :
+  contexte, profil, rendez-vous, créneaux, annulation, déplacement) ;
+  `/v1/public/salon/{slug}` (vitrine, disponibilités, réservation, inscription).
+- **Retail** — `/v1/retail/*` : inventaires (`inventory-counts` + items,
+  submit, approve), bons de commande (`purchase-orders` + send/cancel),
+  réceptions (`receivings`), fournisseurs, unités, surventes (`stock/oversells`).
+- **Restaurant** — `/v1/restaurant/products/{product}/allergens`,
+  `/v1/public/restaurant/{slug}/orders`.
+- **Inventory** — `/v1/inventory/consolidated`.
+
+**Scénarios couverts** — les tests de ces verticales sont ramenés par la même
+consolidation (`api/tests/Feature/Events`, `Salon`, `Retail`, `Restaurant`).
+La garde `Route → OpenAPI coverage` (2743/2743) et `Lint OpenAPI contract`
+(0 ref non résolue) sont les mesures machine de cette section.
+
+**Non couvert** — PHPUnit/PHPStan ne sont pas exécutés dans le sandbox de
+l'agent (PHP absent) : la mesure est le run CI de la PR #10403.

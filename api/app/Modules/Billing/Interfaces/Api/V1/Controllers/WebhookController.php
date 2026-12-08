@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Billing\Interfaces\Api\V1\Controllers;
 
+use App\Shared\Support\Pagination;
 use App\Core\Auth\Domain\Models\Employee;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Api\V1\WebhookDeliveryResource;
@@ -54,7 +55,7 @@ class WebhookController extends Controller
         return WebhookEndpointResource::collection(
             WebhookEndpoint::query()
                 ->orderByDesc('created_at')
-                ->paginate((int) ($request->input('per_page', 20)))
+                ->paginate(Pagination::perPage($request, 20))
         );
     }
 

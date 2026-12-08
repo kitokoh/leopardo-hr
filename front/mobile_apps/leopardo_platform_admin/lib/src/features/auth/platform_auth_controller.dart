@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:leopardo_core/core/api/api_exceptions.dart';
 
@@ -48,18 +50,36 @@ final platformAuthControllerProvider =
 class PlatformAuthController extends Notifier<PlatformAuthState> {
   static const _startupAuthTimeout = Duration(seconds: 12);
 
+  /// #10312 — timer de démarrage ANNULABLE. `Future.timeout` arme un timer
+  /// non annulable qui survit à la destruction du provider et fait échouer
+  /// les tests sur « A Timer is still pending even after the widget tree was
+  /// disposed ».
+  Timer? _startupTimer;
+
   @override
   PlatformAuthState build() {
+    ref.onDispose(() {
+      _startupTimer?.cancel();
+      _startupTimer = null;
+    });
     Future.microtask(_hydrate);
     return const PlatformAuthState();
   }
 
   Future<void> _hydrate() async {
+    final completer = Completer<PlatformAdminUser?>();
+    _startupTimer?.cancel();
+    _startupTimer = Timer(_startupAuthTimeout, () {
+      if (!completer.isCompleted) {
+        completer.completeError(TimeoutException('_hydrate timeout'));
+      }
+    });
+
     try {
-      final user = await ref
-          .read(platformRepositoryProvider)
-          .me()
-          .timeout(_startupAuthTimeout);
+      final user = await Future.any<PlatformAdminUser?>([
+        ref.read(platformRepositoryProvider).me(),
+        completer.future,
+      ]);
       state = state.copyWith(user: user, isBootstrapping: false);
     } catch (_) {
       state = state.copyWith(
@@ -68,6 +88,9 @@ class PlatformAuthController extends Notifier<PlatformAuthState> {
         clearError: true,
         requiresTwoFactor: false,
       );
+    } finally {
+      _startupTimer?.cancel();
+      _startupTimer = null;
     }
   }
 

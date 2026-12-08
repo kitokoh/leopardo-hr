@@ -67,7 +67,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
   Completer<void>? _startupCompleter;
 
   AuthNotifier(this._repository, this._pushNotifications, this._apiClient)
-    : super(AuthState(isLoading: true)) {
+      : super(AuthState(isLoading: true)) {
     Future.microtask(checkAuth);
   }
 
@@ -110,6 +110,9 @@ class AuthNotifier extends StateNotifier<AuthState> {
         state = state.copyWith(isLoading: false);
       }
     } catch (e) {
+      // #10312 — le timer de démarrage est annulé dans le `finally` ci-dessous
+      // (champ `_startupTimer`) ; ne jamais référencer un `_startupAuthTimer`
+      // inexistant, qui cassait la compilation Dart des builds Flutter.
       if (!mounted) return;
       state = state.copyWith(isLoading: false);
     } finally {

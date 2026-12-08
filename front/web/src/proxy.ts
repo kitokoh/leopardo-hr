@@ -48,6 +48,13 @@ import { surfaceRegistry } from '@/modules/public-surfaces/registry';
 
 const SESSION_COOKIE_NAME = 'leopardo_token';
 
+/**
+ * ADR-0039 §3 étape 1 (#10311) — origine de l'application dashboard dédiée.
+ * Surchargeable par environnement pour les déploiements de préproduction.
+ */
+const DASHBOARD_APP_ORIGIN =
+  process.env.NEXT_PUBLIC_DASHBOARD_APP_URL ?? 'https://app.leopardo-rh.com';
+
 const DASHBOARD_PREFIXES = [  '/dashboard',
   '/absences',
   '/attendance',
@@ -129,6 +136,9 @@ const DASHBOARD_PREFIXES = [  '/dashboard',
   // le reste de la zone dashboard (la garde réelle reste l'API : policy +
   // scope BelongsToCompany, 403 pour un client).
   '/salon',
+  // EVENTS (#10284) — espace organisateur (création, billetterie, invités,
+  // budget, check-in) : zone dashboard, jamais servie sans session.
+  '/evenements',
 ];
 
 export function proxy(request: NextRequest) {
@@ -250,9 +260,24 @@ export function proxy(request: NextRequest) {
       return NextResponse.redirect(marketingUrl);
     }
 
-    if (isDashboard && !isValidToken) {
-      const loginUrl = new URL('/auth/login', request.url);
-      return NextResponse.redirect(loginUrl);
+    // ADR-0039 §3 étape 1 (#10311) — l'espace entreprise authentifié a été
+    // EXTRAIT dans `front/dashboard` (app.leopardo-rh.com). Ces chemins
+    // n'existent plus dans cette application : ils ne doivent donc plus être
+    // rendus ici (ni 404, ni gate de session locale). On redirige vers
+    // l'application dédiée en conservant chemin et query, pour que les liens
+    // déjà partagés et les favoris continuent de fonctionner.
+    //
+    // La redirection est INCONDITIONNELLE (avec ou sans cookie) : le cookie
+    // `leopardo_token` est posé sur le domaine parent `.leopardo-rh.com`, donc
+    // l'app cible le reçoit et applique sa propre garde. Décider ici, sur une
+    // origine qui ne sert plus ces routes, ne ferait que dupliquer une règle
+    // d'authentification dans une application qui n'en a plus la charge.
+    if (isDashboard) {
+      const target = new URL(
+        `${effectivePathname}${request.nextUrl.search}`,
+        DASHBOARD_APP_ORIGIN,
+      );
+      return NextResponse.redirect(target, 307);
     }
 
     if (effectivePathname === '/signup' && isValidToken) {
@@ -354,6 +379,7 @@ export const config = {
     '/library-admin/:path*', // BC-40 LIBRARY (#9224) back-office bibliothèque — gate session
     '/audit-logs/:path*', // #9333 piste d'audit du tenant — gate session
     '/salon/:path*', // SALON-001 (#10244) espace salon — gate session
+    '/evenements/:path*', // EVENTS (#10284) espace organisateur — gate session
     // Vitrine BUSINESS — ?lang= → en-tête x-vitrine-lang (issue #4004).
     // Depuis #9358 la vitrine commerciale vit sous `/business` : une seule
     // entrée de matcher couvre ses 36 pages (l'ancienne liste énumérait

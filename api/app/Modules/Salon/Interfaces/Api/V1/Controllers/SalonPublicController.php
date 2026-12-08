@@ -199,7 +199,7 @@ class SalonPublicController extends Controller
     {
         /** @var Salon|null $salon */
         $salon = Salon::query()
-            ->crossTenantForSystemTask('Public salon storefront - resolve by slug, #7960')
+            ->crossTenantForPublicSurface('Public salon storefront - resolve by slug, #10377')
             ->where('slug', $slug)
             ->first();
 

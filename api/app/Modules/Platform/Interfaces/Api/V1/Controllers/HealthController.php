@@ -145,7 +145,14 @@ class HealthController extends Controller
         $redis = $this->probes->checkRedis();
         $queue = $this->probes->checkQueue();
         $scheduler = $this->probes->checkScheduler();
-        $mail = $this->probes->checkMail();
+        // #10398 — le mail est sondé par une connexion SORTANTE (SMTP/DNS).
+        // Sur le chemin chaud de la readiness, appelée à intervalle court par
+        // l'orchestrateur, ces connexions échouent sous concurrence et
+        // produisaient des 503 alors que les dépendances critiques étaient
+        // saines. Le verdict est mémorisé 60 s : le mail reste dégradant (il
+        // ne provoque jamais de 503), et un mailer tombé est vu au plus une
+        // minute plus tard.
+        $mail = $this->probes->checkMailCached();
 
         $checks = [
             'database' => $database,
@@ -178,5 +185,32 @@ class HealthController extends Controller
             'degraded_checks' => $degraded,
             'timestamp' => now()->toIso8601String(),
         ], $ok ? 200 : 503);
+    }
+
+    /**
+     * GET /api/v1/health/diagnostics — sonde FRAICHE de toutes les dependances.
+     *
+     * #10398 — `/health/ready` lit un verdict mail mis en cache 60 s pour rester
+     * locale et bon marche. Cette surface execute la sonde reelle (SMTP/API) a
+     * la demande : c'est la qu'un operateur verifie un mailer, pas sur le
+     * chemin chaud de l'orchestrateur.
+     *
+     * La methode avait ete perdue lors d'un merge ulterieur alors que la route
+     * `routes/api.php` continuait de la referencer : `/health/diagnostics`
+     * repondait donc 500 sur une methode inexistante.
+     */
+    public function diagnostics(Request $request): JsonResponse
+    {
+        if (! $request->user('super_admin_api') instanceof SuperAdmin) {
+            return new JsonResponse(['error' => 'FORBIDDEN'], 403);
+        }
+
+        $mail = $this->probes->checkMail();
+
+        return new JsonResponse([
+            'status' => $mail['ok'] ? 'ok' : 'degraded',
+            'checks' => ['mail' => $mail],
+            'timestamp' => now()->toIso8601String(),
+        ], 200);
     }
 }

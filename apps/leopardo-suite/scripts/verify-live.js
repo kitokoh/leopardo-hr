@@ -62,6 +62,26 @@ async function main() {
   const cdash = await call('GET', '/api/dashboard', null, 'client');
   const cinv = await call('GET', '/api/invoices', null, 'client');
   console.log('dashboard client — factures visibles :', cinv.data.length, '| CA :', cdash.data.kpis.revenue);
+
+  // Export PDF d'une facture (en-tête de fichier + type MIME)
+  const target = cinv.data.find((x) => x.kind === 'invoice');
+  if (target) {
+    const pdfRes = await fetch(BASE + `/api/invoices/${target.id}/pdf`, { headers: { Cookie: jar.client } });
+    const buf = Buffer.from(await pdfRes.arrayBuffer());
+    console.log('export PDF', target.number, ':', pdfRes.status, pdfRes.headers.get('content-type'),
+      buf.subarray(0, 5).toString('latin1'), buf.length, 'octets');
+  }
+
+  // Notification de changement de statut de ticket
+  const tickets = await call('GET', '/api/tickets', null, 'owner');
+  const openTicket = tickets.data.find((x) => x.status !== 'resolved');
+  if (openTicket) {
+    const upd = await call('PUT', `/api/tickets/${openTicket.id}`, { status: 'resolved' }, 'owner');
+    console.log('ticket', openTicket.id, '→', upd.data.status);
+    const notifs = await call('GET', '/api/notifications', null, 'owner');
+    const n = notifs.data.messages.find((m) => m.subject.includes(`#${openTicket.id}`));
+    console.log('notification :', notifs.data.mode, '|', n ? n.recipient + ' — ' + n.status : 'aucune');
+  }
 }
 
 main().catch((e) => { console.error('ÉCHEC :', e.message); process.exit(1); });

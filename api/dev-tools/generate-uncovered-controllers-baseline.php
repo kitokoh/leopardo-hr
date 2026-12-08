@@ -12,7 +12,6 @@ declare(strict_types=1);
  * assumée et documentée. Le test `ControllerCoverageRatchetTest` échoue si
  * la baseline grossit sans que ce script ait été relancé — c'est voulu.
  */
-
 $root = dirname(__DIR__);
 
 $controllers = [];
@@ -52,7 +51,13 @@ foreach ($testFinder as $file) {
 
 $uncovered = array_values(array_filter(
     $controllers,
-    static fn (string $c): bool => ! str_contains($corpus, basename($c, '.php'))
+    // #10400 — frontière de mot, comme `ControllerCoverageRatchetTest` :
+    // `str_contains($corpus, 'SiteController')` matche `FarmSiteController`
+    // et déclarerait couvert un contrôleur que rien ne référence.
+    static fn (string $c): bool => preg_match(
+        '/\b'.preg_quote(basename($c, '.php'), '/').'\b/',
+        $corpus
+    ) !== 1
 ));
 
 $dir = $root.'/tests/Arch/baselines';

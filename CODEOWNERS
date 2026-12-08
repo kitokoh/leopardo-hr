@@ -195,6 +195,7 @@
 # ordres de production et taches, approvisionnement matiere, controle qualite,
 # relais livraison. Dossier de module (MAT-001 : une ligne par BC actif).
 /api/app/Modules/Production/ @kitokoh
+/api/app/Modules/Events/ @kitokoh
 
 # Blueprints de déploiement : topologie, plans, gates de démarrage.
 /render.yaml                    @kitokoh

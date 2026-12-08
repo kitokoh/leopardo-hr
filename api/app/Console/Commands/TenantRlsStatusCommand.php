@@ -107,6 +107,21 @@ final class TenantRlsStatusCommand extends Command
         'production_material_requirements' => 'etape 7 (#10051)',
         'production_material_orders' => 'etape 7 (#10051)',
         'production_material_order_lines' => 'etape 7 (#10051)',
+
+        // Lot 8 — verticale Evenements. Les migrations RLS existaient deja
+        // (ENABLE + FORCE + politique), mais aucune de ces tables n'etait
+        // mesuree : la sonde annoncait une protection qu'elle ne verifiait
+        // pas. Une fuite inter-tenant exposerait ici les invites, les
+        // commandes de billets et les budgets d'un autre organisateur.
+        'events' => 'etape 8 (verticale Evenements)',
+        'event_vendors' => 'etape 8 (verticale Evenements)',
+        'event_tickets' => 'etape 8 (verticale Evenements)',
+        'event_ticket_types' => 'etape 8 (verticale Evenements)',
+        'event_ticket_orders' => 'etape 8 (verticale Evenements)',
+        'event_tasks' => 'etape 8 (verticale Evenements)',
+        'event_guests' => 'etape 8 (verticale Evenements)',
+        'event_check_ins' => 'etape 8 (verticale Evenements)',
+        'event_budget_lines' => 'etape 8 (verticale Evenements)',
     ];
 
     public function handle(): int

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\CRM\Interfaces\Api\V1\Controllers;
 
+use App\Shared\Support\Pagination;
 use App\Http\Controllers\Controller;
 use App\Modules\CRM\Application\Services\SegmentService;
 use App\Modules\CRM\Domain\Models\CrmSegment;
@@ -34,7 +35,7 @@ class CrmSegmentController extends Controller
             'per_page' => ['nullable', 'integer', 'min:1', 'max:100'],
         ]);
 
-        $perPage = $request->integer('per_page', 20);
+        $perPage = Pagination::perPage($request, 20);
         $search = $request->string('search')->toString();
 
         $query = CrmSegment::query()
@@ -156,7 +157,7 @@ class CrmSegmentController extends Controller
             'per_page' => ['nullable', 'integer', 'min:1', 'max:100'],
         ]);
 
-        $perPage = $request->integer('per_page', 50);
+        $perPage = Pagination::perPage($request, 50);
         $source = $request->string('source')->toString();
 
         $query = CrmSegmentMember::query()

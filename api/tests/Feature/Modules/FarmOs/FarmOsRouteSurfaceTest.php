@@ -143,4 +143,51 @@ final class FarmOsRouteSurfaceTest extends TestCase
             "Routes Farm OS sans gate `module.farm_os` :\n - ".implode("\n - ", $ungated)
         );
     }
+
+    /**
+     * #10329 — le groupe ne portait QUE `module.farm_os`. Sans `auth:sanctum`
+     * ni `tenant`, `current_company` n'était jamais lié : le gate résolvait
+     * `$company === null` et répondait 403 COMPANY_NOT_FOUND sur les 83 routes,
+     * y compris pour un tenant abonné et un utilisateur authentifié. Le module
+     * était donc inutilisable, et — plus grave — aucune route n'exigeait
+     * d'authentification.
+     *
+     * Ce test verrouille la convention de toutes les verticales : chaque route
+     * Farm OS doit porter `auth:sanctum` ET `tenant`.
+     */
+    public function test_every_farm_route_requires_authentication_and_tenant(): void
+    {
+        $unauthenticated = [];
+        $untenanted = [];
+
+        foreach ($this->routes() as $route) {
+            $uri = $route->uri();
+
+            if (! str_starts_with($uri, 'api/v1/farm/')) {
+                continue;
+            }
+
+            $middleware = $route->gatherMiddleware();
+
+            if (! in_array('auth:sanctum', $middleware, true)) {
+                $unauthenticated[] = $uri;
+            }
+
+            if (! in_array('tenant', $middleware, true)) {
+                $untenanted[] = $uri;
+            }
+        }
+
+        $this->assertSame(
+            [],
+            $unauthenticated,
+            "Routes Farm OS sans `auth:sanctum` (surface non authentifiée) :\n - ".implode("\n - ", $unauthenticated)
+        );
+
+        $this->assertSame(
+            [],
+            $untenanted,
+            "Routes Farm OS sans `tenant` (current_company jamais lié → 403 permanent) :\n - ".implode("\n - ", $untenanted)
+        );
+    }
 }

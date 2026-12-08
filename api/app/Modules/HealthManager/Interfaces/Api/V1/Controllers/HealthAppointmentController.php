@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\HealthManager\Interfaces\Api\V1\Controllers;
 
+use App\Shared\Support\Pagination;
 use App\Core\Auth\Domain\Models\Employee;
 use App\Http\Controllers\Controller;
 use App\Modules\HealthManager\Application\Actions\ScheduleHealthAppointmentAction;
@@ -69,7 +70,7 @@ class HealthAppointmentController extends Controller
             $query->where('status', $request->input('status'));
         }
 
-        $appointments = $query->orderBy('starts_at')->paginate((int) ($request->input('per_page') ?? 15));
+        $appointments = $query->orderBy('starts_at')->paginate(Pagination::perPage($request, 15));
 
         return response()->json([
             'data' => collect($appointments->items())->map(fn (HealthAppointment $appointment): array => $this->payload($appointment)),

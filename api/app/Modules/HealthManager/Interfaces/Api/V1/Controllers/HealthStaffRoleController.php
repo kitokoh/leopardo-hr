@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\HealthManager\Interfaces\Api\V1\Controllers;
 
+use App\Shared\Support\Pagination;
 use App\Core\Auth\Domain\Models\Employee;
 use App\Http\Controllers\Controller;
 use App\Modules\HealthManager\Domain\Models\HealthStaffRole;
@@ -38,7 +39,7 @@ class HealthStaffRoleController extends Controller
             $query->where('employee_id', (int) $request->input('employee_id'));
         }
 
-        $staffRoles = $query->orderBy('id')->paginate((int) ($request->input('per_page') ?? 15));
+        $staffRoles = $query->orderBy('id')->paginate(Pagination::perPage($request, 15));
 
         return response()->json([
             'data' => collect($staffRoles->items())->map(fn (HealthStaffRole $staffRole): array => $this->payload($staffRole)),

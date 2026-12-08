@@ -57,21 +57,19 @@ void main() {
   testWidgets('affiche un squelette pendant le chargement initial',
       (tester) async {
     // Un repository qui ne repond pas tout de suite : l'ecran reste en
-    // chargement. On le complete en fin de test pour annuler le timer de
-    // `.timeout(12s)` de `checkAuth` — sinon le framework signale un timer
-    // encore pendant apres la destruction de l'arbre.
+    // chargement.
+    //
+    // #10312 — plus besoin d'avancer l'horloge de 13 s pour « consommer » le
+    // timer de demarrage : `AuthNotifier` garde une reference a son timer et
+    // l'annule dans `dispose()`. Laisser le test se terminer avec un timer
+    // encore arme est desormais sans consequence — c'est precisement ce que
+    // ce test verifie implicitement (aucun « Timer is still pending »).
     final repository = _FakeAuthRepository.pending();
     await tester.pumpWidget(app(repository));
     await tester.pump();
 
     expect(find.byType(ShimmerLoading), findsWidgets);
     expect(find.text('Actions rapides'), findsNothing);
-
-    // `AuthNotifier.checkAuth` arme un `timeout(12 s)` : laisser ce timer
-    // pendant après la destruction de l'arbre fait échouer le test
-    // (« A Timer is still pending even after the widget tree was disposed »,
-    // #10280). On avance l'horloge au-delà du délai pour qu'il se résolve.
-    await tester.pump(const Duration(seconds: 13));
   });
 
   testWidgets('affiche les actions rapides quand elles existent',

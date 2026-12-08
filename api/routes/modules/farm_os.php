@@ -70,31 +70,37 @@ ModuleRoutes::tenantModuleWith('farm', ['module.farm_os'], function (): void {
 
         // ── Exploitations / sites ──
         Route::get('/sites', [FarmSiteController::class, 'index']);
-        Route::post('/sites', [FarmSiteController::class, 'store']);
+        Route::post('/sites', [FarmSiteController::class, 'store'])->middleware('api.manager:principal,rh,module:farm_os');
         Route::get('/sites/{site}', [FarmSiteController::class, 'show']);
 
         // ── Parcelles ──
         Route::get('/parcels', [ParcelController::class, 'index']);
-        Route::post('/sites/{site}/parcels', [ParcelController::class, 'store']);
+        Route::post('/sites/{site}/parcels', [ParcelController::class, 'store'])->middleware('api.manager:principal,rh,module:farm_os');
         Route::get('/parcels/{parcel}', [ParcelController::class, 'show']);
         Route::get('/parcels/{parcel}/history', [ParcelController::class, 'history']);
 
         // ── Cycles culturaux ──
         Route::get('/crop-cycles', [CropCycleController::class, 'index']);
-        Route::post('/parcels/{parcel}/crop-cycles', [CropCycleController::class, 'store']);
-        Route::post('/crop-cycles/{cycle}/close', [CropCycleController::class, 'close']);
+        Route::post('/parcels/{parcel}/crop-cycles', [CropCycleController::class, 'store'])->middleware('api.manager:principal,rh,module:farm_os');
+        Route::post('/crop-cycles/{cycle}/close', [CropCycleController::class, 'close'])->middleware('api.manager:principal,rh,module:farm_os');
 
         // ── Opérations agricoles (interventions) ──
         Route::get('/operations', [FarmOperationController::class, 'index']);
         Route::get('/operations/today', [FarmOperationController::class, 'today']);
         Route::get('/operations/late', [FarmOperationController::class, 'late']);
-        Route::post('/sites/{site}/operations', [FarmOperationController::class, 'store']);
+        Route::post('/sites/{site}/operations', [FarmOperationController::class, 'store'])->middleware('api.manager:principal,rh,module:farm_os');
         Route::get('/operations/{operation}', [FarmOperationController::class, 'show']);
+
+        // Exécution terrain (#10329) : démarrer / terminer / sauter / annuler /
+        // avancer / signaler un problème est le travail quotidien de l'ouvrier
+        // agricole. Ces routes restent donc ouvertes à tout collaborateur
+        // authentifié du tenant — seul `assign` (réaffectation d'une opération à
+        // quelqu'un d'autre) reste réservé au responsable.
         Route::post('/operations/{operation}/start', [FarmOperationController::class, 'start']);
         Route::post('/operations/{operation}/complete', [FarmOperationController::class, 'complete']);
         Route::post('/operations/{operation}/skip', [FarmOperationController::class, 'skip']);
         Route::post('/operations/{operation}/cancel', [FarmOperationController::class, 'cancel']);
-        Route::post('/operations/{operation}/assign', [FarmOperationController::class, 'assign']);
+        Route::post('/operations/{operation}/assign', [FarmOperationController::class, 'assign'])->middleware('api.manager:principal,rh,module:farm_os');
         Route::post('/operations/{operation}/progress', [FarmOperationController::class, 'progress']);
         Route::post('/operations/{operation}/report-problem', [FarmOperationController::class, 'reportProblem']);
 
@@ -102,13 +108,13 @@ ModuleRoutes::tenantModuleWith('farm', ['module.farm_os'], function (): void {
         // Le journal des mouvements est en LECTURE SEULE : on n'y écrit que par
         // les actions de stock (receive / issue / adjust), jamais par un PUT.
         Route::get('/inputs', [FarmInputStockController::class, 'index']);
-        Route::post('/inputs', [FarmInputStockController::class, 'store']);
+        Route::post('/inputs', [FarmInputStockController::class, 'store'])->middleware('api.manager:principal,rh,module:farm_os');
         Route::get('/inputs/alerts', [FarmInputStockController::class, 'alerts']);
         Route::get('/inputs/{input}', [FarmInputStockController::class, 'show']);
         Route::get('/inputs/{input}/movements', [FarmInputStockController::class, 'movements']);
-        Route::post('/inputs/{input}/receive', [FarmInputStockController::class, 'receive']);
-        Route::post('/inputs/{input}/issue', [FarmInputStockController::class, 'issue']);
-        Route::post('/inputs/{input}/adjust', [FarmInputStockController::class, 'adjust']);
+        Route::post('/inputs/{input}/receive', [FarmInputStockController::class, 'receive'])->middleware('api.manager:principal,rh,module:farm_os');
+        Route::post('/inputs/{input}/issue', [FarmInputStockController::class, 'issue'])->middleware('api.manager:principal,rh,module:farm_os');
+        Route::post('/inputs/{input}/adjust', [FarmInputStockController::class, 'adjust'])->middleware('api.manager:principal,rh,module:farm_os');
 
         // ── T2.2 Materiel agricole ──
         // Les releves de compteur et l'historique de maintenance sont en LECTURE
@@ -116,16 +122,16 @@ ModuleRoutes::tenantModuleWith('farm', ['module.farm_os'], function (): void {
         // breakdown), jamais par un PUT. Aucune telemetrie : `meter_source` ne
         // peut valoir que `manual` ou `imported`.
         Route::get('/equipment', [FarmEquipmentController::class, 'index']);
-        Route::post('/equipment', [FarmEquipmentController::class, 'store']);
+        Route::post('/equipment', [FarmEquipmentController::class, 'store'])->middleware('api.manager:principal,rh,module:farm_os');
         Route::get('/equipment/maintenance-due', [FarmEquipmentController::class, 'maintenanceDue']);
         Route::get('/equipment/{equipment}', [FarmEquipmentController::class, 'show']);
-        Route::post('/equipment/{equipment}/usage', [FarmEquipmentController::class, 'recordUsage']);
-        Route::post('/equipment/{equipment}/meter-reset', [FarmEquipmentController::class, 'resetMeter']);
-        Route::post('/equipment/{equipment}/maintenances', [FarmEquipmentController::class, 'storeMaintenance']);
-        Route::post('/equipment/{equipment}/breakdowns', [FarmEquipmentController::class, 'storeBreakdown']);
-        Route::post('/equipment/{equipment}/documents', [FarmEquipmentController::class, 'storeDocument']);
-        Route::post('/equipment/maintenances/{maintenance}/complete', [FarmEquipmentController::class, 'completeMaintenance']);
-        Route::post('/equipment/breakdowns/{breakdown}/resolve', [FarmEquipmentController::class, 'resolveBreakdown']);
+        Route::post('/equipment/{equipment}/usage', [FarmEquipmentController::class, 'recordUsage'])->middleware('api.manager:principal,rh,module:farm_os');
+        Route::post('/equipment/{equipment}/meter-reset', [FarmEquipmentController::class, 'resetMeter'])->middleware('api.manager:principal,rh,module:farm_os');
+        Route::post('/equipment/{equipment}/maintenances', [FarmEquipmentController::class, 'storeMaintenance'])->middleware('api.manager:principal,rh,module:farm_os');
+        Route::post('/equipment/{equipment}/breakdowns', [FarmEquipmentController::class, 'storeBreakdown'])->middleware('api.manager:principal,rh,module:farm_os');
+        Route::post('/equipment/{equipment}/documents', [FarmEquipmentController::class, 'storeDocument'])->middleware('api.manager:principal,rh,module:farm_os');
+        Route::post('/equipment/maintenances/{maintenance}/complete', [FarmEquipmentController::class, 'completeMaintenance'])->middleware('api.manager:principal,rh,module:farm_os');
+        Route::post('/equipment/breakdowns/{breakdown}/resolve', [FarmEquipmentController::class, 'resolveBreakdown'])->middleware('api.manager:principal,rh,module:farm_os');
 
         // ── T3.1 Elevage ──
         // L'effectif present n'est JAMAIS modifie directement : il decoule du
@@ -133,15 +139,15 @@ ModuleRoutes::tenantModuleWith('farm', ['module.farm_os'], function (): void {
         // duree de gestation, aucun dosage et aucun delai d'attente ne sont
         // calcules par Farm OS.
         Route::get('/livestock/batches', [FarmLivestockController::class, 'indexBatches']);
-        Route::post('/livestock/batches', [FarmLivestockController::class, 'storeBatch']);
+        Route::post('/livestock/batches', [FarmLivestockController::class, 'storeBatch'])->middleware('api.manager:principal,rh,module:farm_os');
         Route::get('/livestock/batches/{batch}', [FarmLivestockController::class, 'showBatch']);
-        Route::post('/livestock/batches/{batch}/events', [FarmLivestockController::class, 'recordEvent']);
-        Route::post('/livestock/batches/{batch}/health-events', [FarmLivestockController::class, 'storeHealthEvent']);
-        Route::post('/livestock/batches/{batch}/reproduction-events', [FarmLivestockController::class, 'storeReproductionEvent']);
-        Route::post('/livestock/batches/{batch}/production', [FarmLivestockController::class, 'storeProduction']);
-        Route::post('/livestock/batches/{batch}/feed', [FarmLivestockController::class, 'storeFeed']);
+        Route::post('/livestock/batches/{batch}/events', [FarmLivestockController::class, 'recordEvent'])->middleware('api.manager:principal,rh,module:farm_os');
+        Route::post('/livestock/batches/{batch}/health-events', [FarmLivestockController::class, 'storeHealthEvent'])->middleware('api.manager:principal,rh,module:farm_os');
+        Route::post('/livestock/batches/{batch}/reproduction-events', [FarmLivestockController::class, 'storeReproductionEvent'])->middleware('api.manager:principal,rh,module:farm_os');
+        Route::post('/livestock/batches/{batch}/production', [FarmLivestockController::class, 'storeProduction'])->middleware('api.manager:principal,rh,module:farm_os');
+        Route::post('/livestock/batches/{batch}/feed', [FarmLivestockController::class, 'storeFeed'])->middleware('api.manager:principal,rh,module:farm_os');
         Route::get('/livestock/animals', [FarmLivestockController::class, 'indexAnimals']);
-        Route::post('/livestock/animals', [FarmLivestockController::class, 'storeAnimal']);
+        Route::post('/livestock/animals', [FarmLivestockController::class, 'storeAnimal'])->middleware('api.manager:principal,rh,module:farm_os');
         Route::get('/livestock/summary', [FarmLivestockController::class, 'summary']);
 
         // ── T3.2 Recoltes, entreposage et tracabilite ──
@@ -150,11 +156,11 @@ ModuleRoutes::tenantModuleWith('farm', ['module.farm_os'], function (): void {
         // mouvements. Une vente doit referencer un document du service de ventes
         // EXISTANT (sale_document_id) : Farm OS ne cree aucun document commercial.
         Route::get('/harvests/locations', [FarmHarvestController::class, 'indexLocations']);
-        Route::post('/harvests/locations', [FarmHarvestController::class, 'storeLocation']);
+        Route::post('/harvests/locations', [FarmHarvestController::class, 'storeLocation'])->middleware('api.manager:principal,rh,module:farm_os');
         Route::get('/harvests/lots', [FarmHarvestController::class, 'indexLots']);
-        Route::post('/harvests/lots', [FarmHarvestController::class, 'storeLot']);
+        Route::post('/harvests/lots', [FarmHarvestController::class, 'storeLot'])->middleware('api.manager:principal,rh,module:farm_os');
         Route::get('/harvests/lots/{lot}', [FarmHarvestController::class, 'showLot']);
-        Route::post('/harvests/lots/{lot}/movements', [FarmHarvestController::class, 'recordMovement']);
+        Route::post('/harvests/lots/{lot}/movements', [FarmHarvestController::class, 'recordMovement'])->middleware('api.manager:principal,rh,module:farm_os');
         Route::get('/harvests/summary', [FarmHarvestController::class, 'summary']);
 
         // ── T4.1 Achats, ventes, depenses et rentabilite ──
@@ -184,11 +190,15 @@ ModuleRoutes::tenantModuleWith('farm', ['module.farm_os'], function (): void {
 
         // ── T5.2 Mode hors ligne ──
         // Registre FERME d'operations : tout le reste est refuse et conserve.
+
+        // La synchronisation hors-ligne pousse des opérations DÉJÀ exécutées sur
+        // le terrain : elle doit rester ouverte à l'ouvrier, comme les actions
+        // `operations/{operation}/*` qu'elle rejoue (#10329).
         Route::post('/sync/operations', [FarmAppsController::class, 'submitOperations']);
         Route::get('/sync/status', [FarmAppsController::class, 'syncStatus']);
         Route::get('/sync/errors', [FarmAppsController::class, 'syncErrors']);
         Route::get('/sync/conflicts', [FarmAppsController::class, 'syncConflicts']);
-        Route::post('/sync/conflicts/{conflict}/resolve', [FarmAppsController::class, 'resolveConflict']);
+        Route::post('/sync/conflicts/{conflict}/resolve', [FarmAppsController::class, 'resolveConflict'])->middleware('api.manager:principal,rh,module:farm_os');
 
         // ── T6.1 Assistant agricole (orchestrateur IA EXISTANT) ──
         Route::get('/assistant/context', [FarmAppsController::class, 'assistantContext']);

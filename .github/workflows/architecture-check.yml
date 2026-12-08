@@ -45,6 +45,7 @@ jobs:
   detect-changes:
     name: Detect changed paths (fast-path CI)
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     outputs:
       api_changed: ${{ steps.diff.outputs.api_changed }}
       web_changed: ${{ steps.diff.outputs.web_changed }}
