@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Catalog;
 
-use App\Core\Auth\Infrastructure\Services\PiiHmacLookupService;
 use App\Core\Tenant\Domain\Models\Company;
 use App\Events\CatalogInquiryErased;
 use App\Events\CatalogInquiryReceived;
