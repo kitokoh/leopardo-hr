@@ -42,7 +42,7 @@ export default async function Forbidden() {
             (vitrine.forbidden.mascotAlt, ×4) — jamais de chaîne en dur. */}
         {/* eslint-disable-next-line @next/next/no-img-element -- illustration de marque statique */}
         <img
-          src="/brand/leopard-404.png"
+          src="/brand/leopard-404.webp"
           alt={t(locale, 'vitrine.forbidden.mascotAlt')}
           width={200}
           height={200}

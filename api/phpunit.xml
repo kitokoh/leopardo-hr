@@ -1609,7 +1609,7 @@
           et detruit le marqueur `__mvp_fixture_ready`.
 
           FeatureMvpFixture : 243 fichiers.
-          FeatureRest       : 1160 fichiers.
+          FeatureRest       : 1164 fichiers.
         -->
         <testsuite name="FeatureMvpFixture">
             <file>tests/Feature/AI/AIActionProposalHttpTest.php</file>
@@ -2212,6 +2212,10 @@
             <file>tests/Feature/EmployeeLoanControllerTest.php</file>
             <file>tests/Feature/EmployeesManagerRoleCheckTest.php</file>
             <file>tests/Feature/Events/EventCatalogueTest.php</file>
+            <file>tests/Feature/Events/EventsControllerContractTest.php</file>
+            <file>tests/Feature/Events/EventsInvariantsTest.php</file>
+            <file>tests/Feature/Events/EventsSolutionManifestTest.php</file>
+            <file>tests/Feature/Events/PublicEventSurfaceTest.php</file>
             <file>tests/Feature/ExampleTest.php</file>
             <file>tests/Feature/Expense/ExpenseAccountingEntriesFlowTest.php</file>
             <file>tests/Feature/FeatureManifestApiTest.php</file>
@@ -2408,7 +2412,6 @@
             <file>tests/Feature/Modules/FarmOs/FarmOsRouteMiddlewareTest.php</file>
             <file>tests/Feature/Modules/FarmOs/FarmOsRouteProtectionTest.php</file>
             <file>tests/Feature/Modules/FarmOs/FarmOsRouteSurfaceTest.php</file>
-            <file>tests/Feature/Modules/FarmOs/FarmOsRouteProtectionTest.php</file>
             <file>tests/Feature/Modules/FarmOs/FarmProvisioningTest.php</file>
             <file>tests/Feature/Modules/FarmOs/FarmTenantIsolationTest.php</file>
             <file>tests/Feature/Modules/RestaurantManager/RestaurantOfflineSyncTest.php</file>

@@ -4,11 +4,11 @@
 > par `dev-hub/tools/generate-architecture-status.py` (issue #9801) : ne pas les éditer à la main,
 > la CI échoue si le fichier diverge du disque. Les sections 2 et 4 restent rédigées.
 >
-> Dernière régénération : voir `git log -- docs/ARCHITECTURE_STATUS.md` — 44 modules mesurés, 1578 fichiers de test.
+> Dernière régénération : voir `git log -- docs/ARCHITECTURE_STATUS.md` — 45 modules mesurés, 1584 fichiers de test.
 
 <!-- BEGIN GENERATED ARCHITECTURE STATUS S1 -->
 
-## 1. Tableau de l'etat DDD — 44 modules actifs
+## 1. Tableau de l'etat DDD — 45 modules actifs
 
 | Module | Domain | Contracts | Exceptions | Application | DTOs | Infra | Interfaces | Providers | Tests |
 |---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
@@ -26,6 +26,7 @@
 | **Delivery** | ✅ | ✅ | ✅ | ✅ | — | ✅ | ✅ | ✅ | ✅ |
 | **EdgeSync** | ✅ | — | — | ✅ | — | ✅ | ✅ | ✅ | ✅ |
 | **EduManager** | ✅ | ✅ | ✅ | ✅ | — | ✅ | ✅ | ✅ | ✅ |
+| **Events** | ✅ | — | ✅ | — | — | ✅ | ✅ | ✅ | ✅ |
 | **Expense** | ✅ | — | ✅ | ✅ | — | ✅ | ✅ | ✅ | ✅ |
 | **FarmOs** | ✅ | — | ✅ | ✅ | — | ✅ | ✅ | ✅ | ⚠️ |
 | **Fleet** | ✅ | — | ✅ | ✅ | — | ✅ | ✅ | ✅ | ✅ |
@@ -102,10 +103,10 @@
 
 | Indicateur | Valeur |
 |---|---|
-| Modules DDD actifs | **44** |
-| Fichiers de test sur disque | 1578 |
+| Modules DDD actifs | **45** |
+| Fichiers de test sur disque | 1584 |
 | Modules sans dossier de tests dedie | 5 (`Absence`, `FarmOs`, `HospitalityManager`, `RestaurantManager`, `TravelAgency`) |
-| Modules sans couche `Application` | 4 (`Absence`, `Connectors`, `Geo`, `Restaurant`) |
+| Modules sans couche `Application` | 5 (`Absence`, `Connectors`, `Events`, `Geo`, `Restaurant`) |
 
 > L'historique par phase (Phase 1→4, chantier clos 2026-07) est conserve ci-dessous a titre d'archive. Il ne decrit **pas** l'etat courant : le lire comme tel etait la source des trois comptages contradictoires releves par l'audit du 2026-11-22.
 
