@@ -33,9 +33,8 @@ use App\Http\Middleware\Travel\EnsureTravelAgencyModuleMiddleware;
 use App\Http\Middleware\Travel\TravelPartnerAuthMiddleware;
 use App\Http\Middleware\Web\EnsureEmployeeMiddleware;
 use App\Http\Middleware\Web\EnsureManagerMiddleware;
+use App\Http\Middleware\SetLocale;
 use App\Http\Middleware\Web\EnsureManagerRoleMiddleware;
-use App\Support\I18nCatalog;
-use App\Shared\Models\Language;
 use App\Modules\RestaurantManager\Domain\Exceptions\PaymentGatewayException as RestaurantPaymentGatewayException;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Auth\AuthenticationException;
@@ -270,33 +269,11 @@ return Application::configure(basePath: dirname(__DIR__))
         // #10442 — `SetLocale` est déclaré dans le groupe `api` : il ne s'exécute
         // QUE si une route a été trouvée. Les 404 (route inconnue) et 405
         // (méthode non supportée) sont rendus AVANT lui, donc avec
-        // `config('app.locale')` = 'en' : la même API répondait 401 en français
-        // et 404/405 en anglais. Le renderer rejoue la même résolution que
-        // `SetLocale` (préférence utilisateur → Accept-Language → défaut).
-        $resolveErrorLocale = static function (Request $request): string {
-            if ($user = $request->user()) {
-                $userLocale = $user->preferred_language
-                    ?? $user->company?->language
-                    ?? null;
-
-                if ($userLocale && Language::isSupported($userLocale)) {
-                    return I18nCatalog::normalizeLocale($userLocale);
-                }
-            }
-
-            // `I18nCatalog::normalizeLocale('')` retombe sur SON défaut ('en'),
-            // pas sur celui de l'application : le cas « aucun en-tête » est
-            // traité explicitement.
-            $header = trim((string) $request->header('Accept-Language', ''));
-            if ($header !== '') {
-                $lang = I18nCatalog::normalizeLocale($header);
-                if (Language::isSupported($lang)) {
-                    return $lang;
-                }
-            }
-
-            return Language::DEFAULT;
-        };
+        // `config('app.locale')` : la même API répondait 401 en français et
+        // 404/405 en anglais. On rejoue la résolution du middleware elle-même
+        // (préférence utilisateur → Accept-Language → défaut), sans dupliquer
+        // la logique.
+        $resolveErrorLocale = static fn (Request $request): string => SetLocale::resolveLocale($request);
 
         // BC-23-D10 (issue #6238) : budget de tokens AI dépassé → 422
         // fail-closed avec code stable AI_TOKEN_BUDGET_EXCEEDED. Le message

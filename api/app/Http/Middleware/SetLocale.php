@@ -14,7 +14,7 @@ class SetLocale
 {
     public function handle(Request $request, Closure $next): Response
     {
-        $locale = $this->resolveLocale($request);
+        $locale = self::resolveLocale($request);
 
         App::setLocale($locale);
         Carbon::setLocale($locale);
@@ -22,7 +22,13 @@ class SetLocale
         return $next($request);
     }
 
-    private function resolveLocale(Request $request): string
+    /**
+     * #10442 — rendue publique pour que le renderer d'exceptions rejoue
+     * EXACTEMENT la même résolution sur les 404/405, qui sont produits avant
+     * ce middleware (déclaré dans le groupe `api`, il ne s'exécute que si une
+     * route a été trouvée). Une seule implémentation = pas de dérive possible.
+     */
+    public static function resolveLocale(Request $request): string
     {
         // 1. Authenticated user preference
         if ($user = $request->user()) {
