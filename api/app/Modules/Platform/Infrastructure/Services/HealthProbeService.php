@@ -383,6 +383,8 @@ class HealthProbeService
             // Inclure la cible garde le cache utile (meme cible = meme verdict)
             // sans jamais mentir sur la configuration courante.
             /** @var array{ok: bool, status: string, mailer?: string, port?: int, latency_ms?: int, error?: string} $cached */
+            // tenant-cache:shared (#8058) — verdict d'infrastructure, identique
+            // pour tous les tenants ; la cle ne porte aucune donnee tenant.
             $cached = Cache::remember(
                 'health:mail-probe:'.$this->mailProbeCacheKey(),
                 $ttlSeconds,

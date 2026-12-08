@@ -70,6 +70,9 @@ final class PaginationBoundsTest extends TestCase
         $this->assertSame(20, PaginationDTO::fromArray([])->perPage);
     }
 
+    /**
+     * @param  array<string, mixed>  $query
+     */
     private function request(array $query): Request
     {
         return Request::create('/api/v1/test', 'GET', $query);

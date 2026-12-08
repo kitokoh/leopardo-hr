@@ -130,6 +130,10 @@ on:
       - "dev-hub/tools/check-surface-typography.sh"
       # --- marketing-self-test (ADR-GTM-002, replié depuis marketing-self-test.yml) ---
       - "docs/marketing/**"
+      # --- public-promises-guard (#7986, replié depuis public-promises-guard.yml) ---
+      - "front/web/**"
+      - "README.md"
+      - "dev-hub/tools/check-public-promises.sh"
       # --- le workflow lui-même ---
       - ".github/workflows/guards-fast.yml"
   push:
@@ -177,6 +181,9 @@ on:
       - "front/web/src/modules/public-surfaces/**"
       - "dev-hub/tools/check-surface-typography.sh"
       - "docs/marketing/**"
+      - "front/web/**"
+      - "README.md"
+      - "dev-hub/tools/check-public-promises.sh"
       - ".github/workflows/guards-fast.yml"
   workflow_dispatch:
     inputs:
@@ -235,6 +242,7 @@ jobs:
       env_parity: ${{ steps.filter.outputs.env_parity }}
       typography: ${{ steps.filter.outputs.typography }}
       marketing: ${{ steps.filter.outputs.marketing }}
+      public_promises: ${{ steps.filter.outputs.public_promises }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -368,6 +376,11 @@ jobs:
               - ".github/workflows/guards-fast.yml"
             marketing:
               - "docs/marketing/**"
+              - ".github/workflows/guards-fast.yml"
+            public_promises:
+              - "front/web/**"
+              - "README.md"
+              - "dev-hub/tools/check-public-promises.sh"
               - ".github/workflows/guards-fast.yml"
             typography:
               - "front/mobile_apps/**"
@@ -1148,3 +1161,24 @@ jobs:
       - name: Validate scripts-video.json against the rules
         shell: bash
         run: python3 docs/marketing/build_marketing.py --out /tmp/marketing-build
+
+  # ---------------------------------------------------------------------------
+  # 11/11 — Anti-sur-promesse de la copie publique (#7058 / P03 §5, #7986)
+  # Replié depuis `public-promises-guard.yml` (budget de workflows #9979).
+  # Même nom de check, mêmes filtres de chemins, même commande : la couverture
+  # est identique, le run est mutualisé.
+  # ---------------------------------------------------------------------------
+  public-promises:
+    name: Anti-over-promise (MESSAGE registry)
+    needs: changes
+    if: github.event_name == 'workflow_dispatch' || needs.changes.outputs.public_promises == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          lfs: false
+          fetch-depth: 1
+      - name: Scan public copy for forbidden promises
+        shell: bash
+        run: bash dev-hub/tools/check-public-promises.sh

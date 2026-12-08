@@ -1,9 +1,9 @@
 # Inventaire CI
 
 - Workflows : **89**
-- Mono-job : **62**
+- Mono-job : **60**
 - Déclenchés sur `pull_request` : **50**
-- Mono-job ET sur `pull_request` (candidats au regroupement) : **35**
+- Mono-job ET sur `pull_request` (candidats au regroupement) : **34**
 
 ## Mono-job sur pull_request
 
@@ -34,7 +34,6 @@
 | `platform-mfa-coverage-guard.yml` | pull_request, push, workflow_dispatch |
 | `pr-external-checks-report.yml` | pull_request, workflow_run |
 | `pr-issue-guard.yml` | pull_request |
-| `public-promises-guard.yml` | pull_request, workflow_dispatch |
 | `public-surfaces-deploy-parity-guard.yml` | pull_request, push, workflow_dispatch |
 | `repo-hygiene-guard.yml` | pull_request, push |
 | `resource-rbac-guards.yml` | pull_request, push |
@@ -69,6 +68,7 @@
 | `country-catalog-check.yml` | 1 | pull_request, push | oui |
 | `coverage-gate.yml` | 2 | merge_group, pull_request, push, workflow_dispatch | oui |
 | `crm-branch-protocol.yml` | 1 | schedule, workflow_dispatch | non |
+| `dashboard-ci.yml` | 3 | pull_request, push, workflow_dispatch | oui |
 | `database-backup.yml` | 3 | schedule, workflow_dispatch | non |
 | `db-standby-failover.yml` | 3 | push, schedule, workflow_dispatch | non |
 | `deploy-admin-dashboard.yml` | 1 | push, workflow_dispatch | oui |
@@ -87,7 +87,7 @@
 | `fix-feat-ratio-guard.yml` | 1 | pull_request, workflow_dispatch | non |
 | `fix-feat-ratio-report.yml` | 1 | schedule, workflow_dispatch | non |
 | `funnel-e2e-gate.yml` | 1 | pull_request, workflow_dispatch | oui |
-| `guards-fast.yml` | 17 | pull_request, push, workflow_dispatch | oui |
+| `guards-fast.yml` | 26 | pull_request, push, workflow_dispatch | oui |
 | `i18n-enterprise.yml` | 2 | pull_request, push | oui |
 | `image-scan.yml` | 2 | pull_request, schedule, workflow_dispatch | oui |
 | `issue-governance-guard.yml` | 1 | schedule, workflow_dispatch | non |
@@ -99,7 +99,7 @@
 | `mcp-server-ci.yml` | 1 | pull_request, push | oui |
 | `merge-health-ci.yml` | 1 | pull_request, push, workflow_dispatch | non |
 | `merge-quota-guard.yml` | 1 | pull_request, schedule, workflow_dispatch | non |
-| `mobile-apps-ci.yml` | 4 | pull_request, push, workflow_dispatch | oui |
+| `mobile-apps-ci.yml` | 6 | pull_request, push, workflow_dispatch | oui |
 | `mobile-core-duplication-guard.yml` | 1 | pull_request, push | oui |
 | `mobile-distribute-main.yml` | 1 | push, workflow_dispatch | oui |
 | `mobile-distribute.yml` | 1 | push, workflow_dispatch | non |
@@ -117,12 +117,11 @@
 | `pr-external-checks-report.yml` | 1 | pull_request, workflow_run | non |
 | `pr-issue-guard.yml` | 1 | pull_request | non |
 | `prod-keepalive.yml` | 1 | schedule, workflow_dispatch | non |
-| `public-promises-guard.yml` | 1 | pull_request, workflow_dispatch | oui |
 | `public-surfaces-deploy-parity-guard.yml` | 1 | pull_request, push, workflow_dispatch | oui |
 | `public-surfaces-deploy.yml` | 2 | pull_request, push, workflow_dispatch | oui |
 | `queue-supervision.yml` | 1 | schedule, workflow_dispatch | non |
 | `release-drift.yml` | 1 | schedule, workflow_dispatch | non |
-| `release.yml` | 1 | push, workflow_dispatch | non |
+| `release.yml` | 2 | push, workflow_dispatch | non |
 | `repo-hygiene-guard.yml` | 1 | pull_request, push | non |
 | `resource-rbac-guards.yml` | 1 | pull_request, push | oui |
 | `route-owner-and-orphan-interfaces-guard.yml` | 1 | pull_request, push, workflow_dispatch | oui |

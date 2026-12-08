@@ -105,7 +105,7 @@ est **dérivé du code**, pas d'une intention : chaque ligne est vérifiable dan
 | Packs EN | CA, GB, US | `Canada` / `UnitedKingdom` / `UnitedStates` | `pilot` |
 | Expansion #10296 | AE, SA, NG, KE, GH | `*PayrollRules` par pays | `pilot` |
 
-**Total : 26 codes, dont 1 en `production` (SN) et 25 en `pilot`.**
+**Total : 26 pays résolus, dont 1 en `production` (SN) et 25 en `pilot`.**
 
 **Ce que cette mesure corrige.** Une version antérieure de ce document annonçait
 « 21 pays couverts » et marquait `[à vérifier]` la couverture de SN, CI, TR, du
@@ -465,3 +465,42 @@ conquis.
 - Il ne prétend pas que les 9 marchés sont ouverts : un seul est le marché
   d'origine.
 - Il ne fixe pas de prix par marché : c'est une décision ouverte, nommée au §5.
+
+## 9. Couverture du moteur de paie par pays
+
+Cette section est generee par `dev-hub/tools/check-payroll-coverage.py` :
+le bloc ci-dessous liste, pour chaque code pays present dans le moteur,
+la classe de regles et le niveau de confiance. Un code retire du moteur
+et laisse dans le tableau fait echouer la garde `--check` (et son
+`--self-test`).
+
+<!-- payroll-coverage:start -->
+| Code | Classe de règles | Confiance |
+|---|---|---|
+| `AE` | `UnitedArabEmiratesPayrollRules` | `pilot` |
+| `BF` | `CedeaoPayrollRules` | `pilot` |
+| `BJ` | `CedeaoPayrollRules` | `pilot` |
+| `CA` | `CanadaPayrollRules` | `pilot` |
+| `CF` | `CemacPayrollRules` | `pilot` |
+| `CG` | `CemacPayrollRules` | `pilot` |
+| `CI` | `CedeaoPayrollRules` | `pilot` |
+| `CM` | `CemacPayrollRules` | `pilot` |
+| `DZ` | `AlgeriaPayrollRules` | `pilot` |
+| `FR` | `FrancePayrollRules` | `pilot` |
+| `GA` | `CemacPayrollRules` | `pilot` |
+| `GB` | `UnitedKingdomPayrollRules` | `pilot` |
+| `GH` | `GhanaPayrollRules` | `pilot` |
+| `GQ` | `CemacPayrollRules` | `pilot` |
+| `KE` | `KenyaPayrollRules` | `pilot` |
+| `MA` | `MoroccoPayrollRules` | `pilot` |
+| `ML` | `CedeaoPayrollRules` | `pilot` |
+| `NE` | `CedeaoPayrollRules` | `pilot` |
+| `NG` | `NigeriaPayrollRules` | `pilot` |
+| `SA` | `SaudiArabiaPayrollRules` | `pilot` |
+| `SN` | `SenegalPayrollRules` | `production` |
+| `TD` | `CemacPayrollRules` | `pilot` |
+| `TG` | `CedeaoPayrollRules` | `pilot` |
+| `TN` | `TunisiaPayrollRules` | `pilot` |
+| `TR` | `TurkeyPayrollRules` | `pilot` |
+| `US` | `UnitedStatesPayrollRules` | `pilot` |
+<!-- payroll-coverage:end -->
