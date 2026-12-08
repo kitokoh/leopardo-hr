@@ -67,7 +67,11 @@ class EvaluationSecurityTest extends TestCase
 
         // BelongsToCompany trait scopes queries to actor's company_id
         // So EvaluationB is not found for ManagerA, returning 404 (ModelNotFound)
-        $response->assertStatus(403);
+        // #10447 — l'assertion exigeait 403 alors que le commentaire ci-dessus
+        // décrit le 404 : le test se contredisait. Le 404 est aussi le
+        // comportement SOUHAITÉ (ne pas révéler l'existence d'une ressource
+        // d'un autre tenant) ; c'est donc le test qui était faux.
+        $response->assertStatus(404);
     }
 
     public function test_manager_cannot_update_evaluation_of_another_tenant(): void
@@ -92,7 +96,11 @@ class EvaluationSecurityTest extends TestCase
                 'score' => 5.0,
             ]);
 
-        $response->assertStatus(403);
+        // #10447 — même doctrine que le GET : le scope tenant rend la
+        // ressource invisible (404), il ne l'autorise pas puis ne la refuse
+        // pas (403). Le 404 évite de confirmer l'existence d'un id d'un
+        // autre tenant.
+        $response->assertStatus(404);
     }
 
     public function test_manager_cannot_delete_evaluation_of_another_tenant(): void
@@ -115,7 +123,8 @@ class EvaluationSecurityTest extends TestCase
         $response = $this->actingAs($managerA, 'sanctum')
             ->deleteJson("/api/v1/evaluations/{$evaluationB->id}");
 
-        $response->assertStatus(403);
+        // #10447 — idem GET/PUT : scope tenant → 404, pas 403.
+        $response->assertStatus(404);
     }
 
     public function test_employee_cannot_view_evaluation_of_another_employee(): void
