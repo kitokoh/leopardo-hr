@@ -4,9 +4,20 @@ import 'package:go_router/go_router.dart';
 import 'package:leopardo_core/core/theme/app_colors.dart';
 import 'package:leopardo_core/core/theme/app_typography.dart';
 import 'package:leopardo_core/core/widgets/empty_state.dart';
+import 'package:leopardo_core/core/i18n/device_locale.dart';
 import 'package:leopardo_core/l10n/l10n.dart';
+import 'package:intl/intl.dart';
 import 'package:leopardo_hr/features/contracts/providers/contract_provider.dart';
 
+/// #10454 — l'écran suit le thème (clair/sombre) et la marque du tenant :
+/// les couleurs passent par les accesseurs sensibles au thème de `AppColors`
+/// (`backgroundFor`/`surfaceFor`/`textPrimaryFor`/`textSecondaryFor`) au lieu
+/// de la palette sombre codée en dur, qui cassait `ThemeMode.system` et
+/// écrasait `TenantTheme.apply`.
+///
+/// #10451 — l'état d'erreur n'expose plus `e.toString()` (URL d'API, code
+/// HTTP, détail serveur) : il affiche `EmptyState` + un bouton de reprise
+/// traduit, comme le reste du dépôt.
 class ContractScreen extends ConsumerWidget {
   const ContractScreen({super.key});
 
@@ -16,16 +27,21 @@ class ContractScreen extends ConsumerWidget {
     final l10n = context.l10n;
 
     return Scaffold(
-      backgroundColor: AppColors.bgDark,
+      backgroundColor: AppColors.backgroundFor(context),
       appBar: AppBar(
-        backgroundColor: AppColors.bgDark,
+        backgroundColor: AppColors.backgroundFor(context),
         elevation: 0,
         title: Text(
           l10n.contractsMobileTitle,
-          style: AppTypography.subtitle.copyWith(color: AppColors.textDark),
+          style: AppTypography.subtitle.copyWith(
+            color: AppColors.textPrimaryFor(context),
+          ),
         ),
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: AppColors.textDark),
+          icon: Icon(
+            Icons.arrow_back,
+            color: AppColors.textPrimaryFor(context),
+          ),
           tooltip: l10n.contractsBackTooltip,
           onPressed: () => context.pop(),
         ),
@@ -52,7 +68,7 @@ class ContractScreen extends ConsumerWidget {
                   itemBuilder: (context, index) {
                     final contract = contracts[index];
                     return Card(
-                      color: AppColors.cardDark,
+                      color: AppColors.surfaceFor(context),
                       margin: const EdgeInsets.only(bottom: 12),
                       child: Padding(
                         padding: const EdgeInsets.all(16),
@@ -65,7 +81,7 @@ class ContractScreen extends ConsumerWidget {
                                 Text(
                                   contract.reference,
                                   style: AppTypography.subtitle.copyWith(
-                                    color: AppColors.textDark,
+                                    color: AppColors.textPrimaryFor(context),
                                   ),
                                 ),
                                 _StatusChip(status: contract.status),
@@ -87,8 +103,10 @@ class ContractScreen extends ConsumerWidget {
                             ),
                             _InfoRow(
                               label: l10n.contractsLabelBaseSalary,
+                              // #10452 — montant locale-aware : `toStringAsFixed`
+                              // ignore le séparateur de milliers de l'utilisateur.
                               value:
-                                  '${contract.baseSalary.toStringAsFixed(2)} ${contract.currency}',
+                                  '${NumberFormat.decimalPattern(deviceIntlNumberLocale).format(contract.baseSalary)} ${contract.currency}',
                             ),
                           ],
                         ),
@@ -107,17 +125,20 @@ class ContractScreen extends ConsumerWidget {
               ),
             ),
           ),
-          error: (e, _) => SingleChildScrollView(
+          error: (_, __) => ListView(
             physics: const AlwaysScrollableScrollPhysics(),
-            child: SizedBox(
-              height: 400,
-              child: Center(
-                child: Text(
-                  e.toString(),
-                  style: const TextStyle(color: AppColors.danger),
+            children: [
+              const SizedBox(height: 80),
+              EmptyState(
+                icon: Icons.cloud_off_outlined,
+                title: l10n.errorUnexpected,
+                action: FilledButton.icon(
+                  onPressed: () => ref.invalidate(contractsProvider),
+                  icon: const Icon(Icons.refresh),
+                  label: Text(l10n.retry),
                 ),
               ),
-            ),
+            ],
           ),
         ),
       ),
@@ -135,7 +156,7 @@ class _StatusChip extends StatelessWidget {
     final color = switch (status) {
       'active' => AppColors.success,
       'expired' => AppColors.danger,
-      'draft' => AppColors.textMuted,
+      'draft' => AppColors.textSecondaryFor(context),
       _ => AppColors.warning,
     };
     final label = switch (status) {
@@ -177,12 +198,14 @@ class _InfoRow extends StatelessWidget {
           Text(
             label,
             style: AppTypography.bodySmall.copyWith(
-              color: AppColors.textMutedDark,
+              color: AppColors.textSecondaryFor(context),
             ),
           ),
           Text(
             value,
-            style: AppTypography.bodySmall.copyWith(color: AppColors.textDark),
+            style: AppTypography.bodySmall.copyWith(
+              color: AppColors.textPrimaryFor(context),
+            ),
           ),
         ],
       ),

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:ui' show PlatformDispatcher;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -119,15 +120,39 @@ class _StartupRuntimeError extends StatelessWidget {
 
   final FlutterErrorDetails details;
 
+  /// #10458 — `ErrorWidget.builder` s'exécute HORS de l'arbre `MaterialApp` :
+  /// `context.l10n` n'y est pas disponible. On lit donc la locale du device
+  /// (`PlatformDispatcher.instance.locale`) et on choisit un libellé déjà
+  /// traduit dans les 4 langues servies (`supportedLocales` de `app.dart`).
+  /// Avant ce correctif la chaîne était française en dur (`Erreur d affichage`,
+  /// apostrophe perdue) pour un utilisateur arabophone ou turcophone.
+  static String labelFor(Locale locale) {
+    switch (locale.languageCode) {
+      case 'fr':
+        return "Erreur d'affichage Leopardo RH";
+      case 'ar':
+        return 'خطأ في عرض Leopardo RH';
+      case 'tr':
+        return 'Leopardo RH görüntüleme hatası';
+      default:
+        return 'Leopardo RH display error';
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    final label = labelFor(PlatformDispatcher.instance.locale);
+    // #10458 — le détail technique de l'exception n'est affiché qu'en debug :
+    // en release l'écran de secours reste neutre et ne fuit rien.
+    final text = kDebugMode ? '$label\n${details.exceptionAsString()}' : label;
+
     return ColoredBox(
       color: AppColors.mobileDarkBg,
       child: Center(
         child: Padding(
           padding: const EdgeInsets.all(24),
           child: Text(
-            'Erreur d affichage Leopardo RH\n${details.exceptionAsString()}',
+            text,
             textAlign: TextAlign.center,
             style: const TextStyle(
               color: AppColors.mobileDarkText,

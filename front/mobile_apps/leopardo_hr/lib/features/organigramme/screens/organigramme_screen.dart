@@ -21,17 +21,25 @@ class OrganigrammeScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final orgChartAsync = ref.watch(orgChartProvider);
 
+    // #10454 — thème clair/sombre et marque tenant respectés : les couleurs
+    // passent par les accesseurs sensibles au thème, pas par la palette
+    // sombre codée en dur.
     return Scaffold(
-      backgroundColor: AppColors.bgDark,
+      backgroundColor: AppColors.backgroundFor(context),
       appBar: AppBar(
-        backgroundColor: AppColors.bgDark,
+        backgroundColor: AppColors.backgroundFor(context),
         elevation: 0,
         title: Text(
           context.l10n.organigrammeTitle,
-          style: AppTypography.subtitle.copyWith(color: AppColors.textDark),
+          style: AppTypography.subtitle.copyWith(
+            color: AppColors.textPrimaryFor(context),
+          ),
         ),
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: AppColors.textDark),
+          icon: Icon(
+            Icons.arrow_back,
+            color: AppColors.textPrimaryFor(context),
+          ),
           tooltip: context.l10n.organigrammeBackTooltip,
           onPressed: () => context.pop(),
         ),
@@ -73,11 +81,22 @@ class OrganigrammeScreen extends ConsumerWidget {
               semanticsLabel: context.l10n.organigrammeLoading,
             ),
           ),
-          error: (e, _) => Center(
-            child: Text(
-              e.toString(),
-              style: const TextStyle(color: AppColors.danger),
-            ),
+          // #10451 — état d'erreur traduit avec action de reprise, au lieu de
+          // l'exception brute (`e.toString()` exposait URL d'API et code HTTP).
+          error: (_, __) => ListView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            children: [
+              const SizedBox(height: 80),
+              EmptyState(
+                icon: Icons.cloud_off_outlined,
+                title: context.l10n.errorUnexpected,
+                action: FilledButton.icon(
+                  onPressed: () => ref.invalidate(orgChartProvider),
+                  icon: const Icon(Icons.refresh),
+                  label: Text(context.l10n.retry),
+                ),
+              ),
+            ],
           ),
         ),
       ),
@@ -115,7 +134,7 @@ class _OrgTreeWidgetState extends State<_OrgTreeWidget> {
                 Container(
                   width: 24,
                   height: 2,
-                  color: AppColors.textMutedDark.withValues(alpha: 0.3),
+                  color: AppColors.textSecondaryFor(context).withValues(alpha: 0.3),
                   margin: const EdgeInsets.only(right: 4),
                 ),
               GestureDetector(
@@ -132,12 +151,12 @@ class _OrgTreeWidgetState extends State<_OrgTreeWidget> {
                   decoration: BoxDecoration(
                     color: widget.depth == 0
                         ? AppColors.rh.withValues(alpha: 0.15)
-                        : AppColors.cardDark,
+                        : AppColors.surfaceFor(context),
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
                       color: widget.depth == 0
                           ? AppColors.rh.withValues(alpha: 0.4)
-                          : AppColors.textMutedDark.withValues(alpha: 0.2),
+                          : AppColors.textSecondaryFor(context).withValues(alpha: 0.2),
                     ),
                   ),
                   child: Row(
@@ -168,7 +187,7 @@ class _OrgTreeWidgetState extends State<_OrgTreeWidget> {
                             Text(
                               node.name,
                               style: AppTypography.subtitle.copyWith(
-                                color: AppColors.textDark,
+                                color: AppColors.textPrimaryFor(context),
                                 fontSize: AppTypography.sizeBodyCompact,
                               ),
                               overflow: TextOverflow.ellipsis,
@@ -177,7 +196,7 @@ class _OrgTreeWidgetState extends State<_OrgTreeWidget> {
                               Text(
                                 node.position!,
                                 style: AppTypography.bodySmall.copyWith(
-                                  color: AppColors.textMutedDark,
+                                  color: AppColors.textSecondaryFor(context),
                                   fontSize: AppTypography.sizeCaption,
                                 ),
                                 overflow: TextOverflow.ellipsis,
@@ -198,7 +217,7 @@ class _OrgTreeWidgetState extends State<_OrgTreeWidget> {
                         const SizedBox(width: 4),
                         Icon(
                           _expanded ? Icons.expand_less : Icons.expand_more,
-                          color: AppColors.textMutedDark,
+                          color: AppColors.textSecondaryFor(context),
                           size: 18,
                           semanticLabel: _expanded
                               ? context.l10n.orgChartCollapse
