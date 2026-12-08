@@ -27,7 +27,6 @@ import {
   ErrorBanner,
   Field,
   Modal,
-  Pagination,
   PaginationControls,
   Section,
   SelectInput,
@@ -414,22 +413,6 @@ export default function FuelAlertsPage() {
             />
           </div>
         )}
-        <Pagination
-          page={alertMeta.current_page}
-          lastPage={alertMeta.last_page}
-          total={alertMeta.total}
-          onPageChange={setAlertPage}
-          disabled={loading}
-          testId="alert-pagination"
-          labels={{
-            previous: t(locale, 'fuel.common.previous', 'Précédent'),
-            next: t(locale, 'fuel.common.next', 'Suivant'),
-            pageOf: (page, lastPage) => t(locale, 'fuel.common.pageOf', 'Page {page} sur {lastPage}')
-              .replace('{page}', String(page))
-              .replace('{lastPage}', String(lastPage)),
-            total: (total) => t(locale, 'fuel.common.total', '{total} au total').replace('{total}', String(total)),
-          }}
-        />
       </Section>
 
       <Section
