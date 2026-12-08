@@ -1,3 +1,22 @@
+## 2026-12-08 — Remise au vert de `main` : registre de modules, parité flags, tests payroll, docblocks
+
+**Surface** : `api/app/Core/Tenant/Domain/Models/Company.php` (`KNOWN_MODULES`) ; `api/config/feature-flags.php` (description `events`) ; `api/tests/Unit/Payroll/InternationalExpansionRulesUnitTest.php` ; `api/tests/Feature/Modules/FarmOs/FarmOsRouteProtectionTest.php` ; `api/tests/Feature/Catalog/CatalogApplicationActionsTest.php` ; `api/tests/Feature/CRM/CrmChannelCrudTest.php` ; `api/app/Modules/FuelStation/Infrastructure/Services/MeterOcrService.php` ; `api/routes/modules/farm_os.php` ; `front/dashboard/src/app/(dashboard)/fuel/**` ; `front/web/src/app/agenda/**`.
+
+**Pourquoi c'est un scénario de test** — quatre défauts de surface, aucun couvert : `salon` était déclaré **deux fois** dans `KNOWN_MODULES` (résidu de merge), ce qui décalait les positions contractuelles des 16 modules suivants ; la description `events` de `config/feature-flags.php` était restée à **BC-43** alors que `ModuleRegistry` et les trois documents d'architecture disent **BC-44** ; trois assertions payroll figeaient l'ancien régime (GPSSA/GOSI national, CRA nigériane) alors que le code documente le **régime expatrié par défaut** et le **barème NTA 2025** ; deux docblocks consécutifs avant `writeRoute()` laissaient le premier ignoré par PHPStan.
+
+| Scénario | Ce qui serait cassé sans lui |
+|---|---|
+| `ModuleRegistryTest::test_known_modules_derivation_matches_legacy_const` compare `Company::KNOWN_MODULES` au registre | un doublon dans `KNOWN_MODULES` décale les positions contractuelles et l'admin plateforme reconstruit `features` sur une liste fausse |
+| `ModuleRegistryTest::test_flags_projection_is_byte_identical_to_legacy_config` compare `config/feature-flags.php` au registre | une description qui dérive (BC-43 vs BC-44) casse la parité dual-read sans qu'aucun test ne le voie |
+| `InternationalExpansionRulesUnitTest` vérifie le régime expatrié par défaut et le barème NTA 2025 | une assertion figée sur l'ancien régime rend `main` rouge en permanence et masque une vraie régression de calcul |
+| `check-double-docblock.py --base origin/main` refuse toute nouvelle annotation désarmée | un `@param` placé dans un docblock séparé est ignoré par PHPStan : `PHPStan — Strict` (requis) échoue sans cause lisible |
+| `pint --test` sur `CatalogApplicationActionsTest` | un import inutilisé fait échouer `Backend Quality` |
+| `CrmChannelCrudTest` ne déclare chaque méthode qu'une fois | une méthode dupliquée est un PHP fatal : la suite s'arrête avant d'écrire `clover.xml` |
+
+**Couverture exécutée** — `ModuleRegistryTest` (8 tests), `InternationalExpansionRulesUnitTest` (10 tests), `PaginationBoundsTest`, `CrmChannelCrudTest` (10 tests), `CatalogApplicationActionsTest` + `FarmOsRouteProtectionTest` (31 tests), suite **Unit** complète (1406 passés / 4 skipped / 0 échec), suite **Arch** (17 passés), `pint --test`, `check-double-docblock.py --base origin/main`, dashboard `tsc` + `eslint --max-warnings 0` + Jest (334 tests) + `next build`.
+
+**Non couvert** — la suite Feature complète (~9000 tests, >2 h) ne tourne pas dans le sandbox de rédaction : la mesure est le run CI de la PR #10460.
+
 ## 2026-12-07 — Remise au vert de `main` : gardes, structure, PHPStan, budget CI
 
 **Surface** : `dev-hub/tools/check-distribution-brands.py`, `check-surface-boundary.py` ; `api/app/Modules/FuelStation/Infrastructure/Services/MeterOcrService.php` + `MeterOcrValueParser.php` (nouveau) ; `api/tests/Feature/{Salon/SalonControllersTest,Retail/RetailSupplyChainTest,HealthReadyMailProbeCacheTest}.php` ; `api/phpunit.xml` ; `.github/workflows/guards-fast.yml` ; `front/mobile_apps/leopardo_core/lib/features/auth/providers/auth_provider.dart` ; `front/mobile_apps/leopardo_pos_retail/lib/features/pos/stock_only_home_screen.dart` ; `front/web/src/lib/mobile-distribution-status.ts`.
