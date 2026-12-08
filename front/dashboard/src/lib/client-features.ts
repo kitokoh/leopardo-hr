@@ -94,7 +94,10 @@ export type ClientModuleKey =
   // BC-42 PRODUCTION (#10051/#10058) — verticale fabrication sur commande.
   // Meme cle que le mobile (`verticals/types.ts`) : la parite des cles est
   // verifiee par la garde de parite front.
-  | 'production';
+  | 'production'
+  // BC-42 EVENTS (#10288) — verticale evenementiel (mariages, ceremonies,
+  // concerts). Entree de navigation du hub organisateur `/evenements`.
+  | 'events';
 export type FeatureState = 'available' | 'trial' | 'locked';
 
 /**
@@ -390,6 +393,21 @@ export const CLIENT_MODULES: ClientModule[] = [
     featureKeys: ['showcase', 'company_showcase'],
     allowedRoles: ['super_admin', 'admin', 'manager'],
     upgradeLabel: 'Site vitrine public de l\'entreprise',
+  },
+  {
+    // BC-42 EVENTS (#10288) — hub organisateur de la verticale evenementiel :
+    // cockpit, fiche de pilotage, boutique de billets et controle d'entree.
+    // Le module est garde cote serveur par le feature flag `events`
+    // (`module.events`) : le masquage UI ne protege rien, l'API repond 403.
+    key: 'events',
+    href: '/evenements',
+    label: 'Evenements',
+    group: 'growth',
+    icon: Ticket,
+    capabilityKeys: ['events', 'can_view_events', 'can_manage_events'],
+    featureKeys: ['events'],
+    allowedRoles: ['super_admin', 'admin', 'manager'],
+    upgradeLabel: 'Evenements — billetterie, invites et controle d\'entree',
   },
   // BC-40 LIBRARY (#9241) — administration de la bibliothèque du tenant :
   // création, édition des métadonnées, upload du fichier et workflow

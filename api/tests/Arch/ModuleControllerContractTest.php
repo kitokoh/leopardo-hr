@@ -163,13 +163,14 @@ final class ModuleControllerContractTest extends TestCase
                     continue;
                 }
 
-                // #10425 — seules les actions DECLAREES par le controleur sont
-                // des routes potentielles. `Controller` apporte des helpers
-                // publics (`authorize`, `authorizeForUser`, `authorizeResource`,
-                // `validate`, `validateWith`, `validateWithBag`) via ses traits :
-                // ils ne sont jamais branches sur une route, et les compter
-                // faisait echouer ce test sur 11 controleurs sains.
-                if ($method->getDeclaringClass()->getName() !== $controller) {
+                // Seules les actions DECLAREES par le controleur sont des
+                // routes potentielles. `getMethods()` remonte aussi les
+                // helpers herites de `App\Http\Controllers\Controller`
+                // (`authorize`, `validate`, `authorizeResource`... fournis
+                // par les traits de Laravel) : ce ne sont pas des actions,
+                // elles ne peuvent pas etre routees, et les compter faisait
+                // echouer le test sur TOUT controleur du depot (#10400).
+                if ($method->getDeclaringClass()->getName() !== $reflection->getName()) {
                     continue;
                 }
 

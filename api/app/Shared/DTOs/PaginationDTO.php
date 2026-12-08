@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Shared\DTOs;
 
+use App\Shared\Support\Pagination;
+
 final readonly class PaginationDTO
 {
     public function __construct(

@@ -90,13 +90,19 @@ ModuleRoutes::tenantModuleWith('farm', ['module.farm_os'], function (): void {
         Route::get('/operations/late', [FarmOperationController::class, 'late']);
         Route::post('/sites/{site}/operations', [FarmOperationController::class, 'store'])->middleware('api.manager:principal,rh,module:farm_os');
         Route::get('/operations/{operation}', [FarmOperationController::class, 'show']);
-        Route::post('/operations/{operation}/start', [FarmOperationController::class, 'start'])->middleware('api.manager:principal,rh,module:farm_os');
-        Route::post('/operations/{operation}/complete', [FarmOperationController::class, 'complete'])->middleware('api.manager:principal,rh,module:farm_os');
-        Route::post('/operations/{operation}/skip', [FarmOperationController::class, 'skip'])->middleware('api.manager:principal,rh,module:farm_os');
-        Route::post('/operations/{operation}/cancel', [FarmOperationController::class, 'cancel'])->middleware('api.manager:principal,rh,module:farm_os');
+
+        // Exécution terrain (#10329) : démarrer / terminer / sauter / annuler /
+        // avancer / signaler un problème est le travail quotidien de l'ouvrier
+        // agricole. Ces routes restent donc ouvertes à tout collaborateur
+        // authentifié du tenant — seul `assign` (réaffectation d'une opération à
+        // quelqu'un d'autre) reste réservé au responsable.
+        Route::post('/operations/{operation}/start', [FarmOperationController::class, 'start']);
+        Route::post('/operations/{operation}/complete', [FarmOperationController::class, 'complete']);
+        Route::post('/operations/{operation}/skip', [FarmOperationController::class, 'skip']);
+        Route::post('/operations/{operation}/cancel', [FarmOperationController::class, 'cancel']);
         Route::post('/operations/{operation}/assign', [FarmOperationController::class, 'assign'])->middleware('api.manager:principal,rh,module:farm_os');
-        Route::post('/operations/{operation}/progress', [FarmOperationController::class, 'progress'])->middleware('api.manager:principal,rh,module:farm_os');
-        Route::post('/operations/{operation}/report-problem', [FarmOperationController::class, 'reportProblem'])->middleware('api.manager:principal,rh,module:farm_os');
+        Route::post('/operations/{operation}/progress', [FarmOperationController::class, 'progress']);
+        Route::post('/operations/{operation}/report-problem', [FarmOperationController::class, 'reportProblem']);
 
         // ── T2.1 Intrants et stocks agricoles ──
         // Le journal des mouvements est en LECTURE SEULE : on n'y écrit que par
@@ -184,7 +190,11 @@ ModuleRoutes::tenantModuleWith('farm', ['module.farm_os'], function (): void {
 
         // ── T5.2 Mode hors ligne ──
         // Registre FERME d'operations : tout le reste est refuse et conserve.
-        Route::post('/sync/operations', [FarmAppsController::class, 'submitOperations'])->middleware('api.manager:principal,rh,module:farm_os');
+
+        // La synchronisation hors-ligne pousse des opérations DÉJÀ exécutées sur
+        // le terrain : elle doit rester ouverte à l'ouvrier, comme les actions
+        // `operations/{operation}/*` qu'elle rejoue (#10329).
+        Route::post('/sync/operations', [FarmAppsController::class, 'submitOperations']);
         Route::get('/sync/status', [FarmAppsController::class, 'syncStatus']);
         Route::get('/sync/errors', [FarmAppsController::class, 'syncErrors']);
         Route::get('/sync/conflicts', [FarmAppsController::class, 'syncConflicts']);

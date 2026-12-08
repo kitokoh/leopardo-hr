@@ -95,7 +95,7 @@ class FarmOsRouteProtectionTest extends TestCase
     ];
 
     /**
-     * Routes Farm OS indexées par URI.
+     * Routes Farm OS indexées par « VERBE uri ».
      *
      * Une même URI peut porter plusieurs verbes (GET + POST sur `/sites`,
      * `/inputs`, `/equipment`, ...) et les middlewares DIFFÈRENT d'un verbe à
@@ -166,12 +166,12 @@ class FarmOsRouteProtectionTest extends TestCase
     {
         $missing = [];
 
-        foreach ($this->farmRoutes() as $uri => $route) {
+        foreach ($this->farmRoutes() as $key => $route) {
             $middlewares = $route->gatherMiddleware();
 
             foreach (self::REQUIRED as $required) {
                 if (! in_array($required, $middlewares, true)) {
-                    $missing[] = "{$uri} → {$required}";
+                    $missing[] = "{$key} → {$required}";
                 }
             }
         }
