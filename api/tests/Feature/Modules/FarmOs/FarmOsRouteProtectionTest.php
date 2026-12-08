@@ -127,11 +127,8 @@ class FarmOsRouteProtectionTest extends TestCase
     }
 
     /**
-     * Route d'écriture (POST) pour une URI donnée.
+     * Route d'écriture (POST/PUT/PATCH) pour une URI donnée.
      *
-     * @param  array<string, RoutingRoute>  $routes
-     */
-    /**
      * @param  array<string, RoutingRoute>  $routes
      */
     private function writeRoute(array $routes, string $uri): ?RoutingRoute
