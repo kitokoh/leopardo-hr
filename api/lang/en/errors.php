@@ -52,6 +52,7 @@ return [
     'CONFLICT' => 'A data conflict prevents this operation.',
     'VALIDATION_FAILED' => 'Some fields are incorrect.',
     'TOO_MANY_REQUESTS' => 'Too many requests. Try again later.',
+    'METHOD_NOT_ALLOWED' => 'This HTTP method is not supported by this resource.',
     'AI_QUOTA_EXCEEDED' => 'Monthly AI quota reached. Try again next month.',
     'AI_TOKEN_BUDGET_EXCEEDED' => 'AI token budget exceeded. Shorten the message or start a new conversation.',
     'AI_CREDITS_EXHAUSTED' => 'AI credits exhausted. Purchase a credit pack from the Billing area to continue.',

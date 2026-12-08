@@ -34,6 +34,8 @@ use App\Http\Middleware\Travel\TravelPartnerAuthMiddleware;
 use App\Http\Middleware\Web\EnsureEmployeeMiddleware;
 use App\Http\Middleware\Web\EnsureManagerMiddleware;
 use App\Http\Middleware\Web\EnsureManagerRoleMiddleware;
+use App\Support\I18nCatalog;
+use App\Shared\Models\Language;
 use App\Modules\RestaurantManager\Domain\Exceptions\PaymentGatewayException as RestaurantPaymentGatewayException;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Auth\AuthenticationException;
@@ -265,6 +267,37 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withExceptions(function (Exceptions $exceptions) {
         Integration::handles($exceptions);
 
+        // #10442 — `SetLocale` est déclaré dans le groupe `api` : il ne s'exécute
+        // QUE si une route a été trouvée. Les 404 (route inconnue) et 405
+        // (méthode non supportée) sont rendus AVANT lui, donc avec
+        // `config('app.locale')` = 'en' : la même API répondait 401 en français
+        // et 404/405 en anglais. Le renderer rejoue la même résolution que
+        // `SetLocale` (préférence utilisateur → Accept-Language → défaut).
+        $resolveErrorLocale = static function (Request $request): string {
+            if ($user = $request->user()) {
+                $userLocale = $user->preferred_language
+                    ?? $user->company?->language
+                    ?? null;
+
+                if ($userLocale && Language::isSupported($userLocale)) {
+                    return I18nCatalog::normalizeLocale($userLocale);
+                }
+            }
+
+            // `I18nCatalog::normalizeLocale('')` retombe sur SON défaut ('en'),
+            // pas sur celui de l'application : le cas « aucun en-tête » est
+            // traité explicitement.
+            $header = trim((string) $request->header('Accept-Language', ''));
+            if ($header !== '') {
+                $lang = I18nCatalog::normalizeLocale($header);
+                if (Language::isSupported($lang)) {
+                    return $lang;
+                }
+            }
+
+            return Language::DEFAULT;
+        };
+
         // BC-23-D10 (issue #6238) : budget de tokens AI dépassé → 422
         // fail-closed avec code stable AI_TOKEN_BUDGET_EXCEEDED. Le message
         // interne (détails de service) ne fuite jamais : il est tracé en logs
@@ -483,7 +516,7 @@ return Application::configure(basePath: dirname(__DIR__))
                 return new JsonResponse([
                     'error' => 'RESOURCE_NOT_FOUND',
                     'message' => 'RESOURCE_NOT_FOUND',
-                    'localized_message' => __('errors.NOT_FOUND'),
+                    'localized_message' => __('errors.NOT_FOUND', [], $resolveErrorLocale($request)),
                 ], 404);
             }
 
@@ -503,6 +536,12 @@ return Application::configure(basePath: dirname(__DIR__))
                 400 => 'BAD_REQUEST',
                 401 => 'UNAUTHENTICATED',
                 403 => 'FORBIDDEN',
+                // #10441 — 405 était absent du match : il tombait dans
+                // `default => 'HTTP_ERROR'` puis exposait le message brut du
+                // framework (« The DELETE method is not supported for route
+                // api/v1/health. Supported methods: GET, HEAD. »), qui fuit le
+                // chemin et l'énumération des méthodes autorisées.
+                405 => 'METHOD_NOT_ALLOWED',
                 409 => 'CONFLICT',
                 422 => 'VALIDATION_FAILED',
                 429 => 'TOO_MANY_REQUESTS',
@@ -530,6 +569,7 @@ return Application::configure(basePath: dirname(__DIR__))
             // Ce message générique ne doit pas servir de code machine : code
             // stable FORBIDDEN + message localisé, comme tout 403 de l'API.
             if ($statusCode === 429
+                || $statusCode === 405
                 || ($statusCode === 403 && $rawMessage === 'This action is unauthorized.')
                 || $leakSignature === 1
                 || trim($rawMessage) === '') {
@@ -545,7 +585,7 @@ return Application::configure(basePath: dirname(__DIR__))
                 $response = new JsonResponse([
                     'error' => $code,
                     'message' => $code,
-                    'localized_message' => __("errors.{$code}", [], $request->getLocale()),
+                    'localized_message' => __("errors.{$code}", [], $resolveErrorLocale($request)),
                 ], $statusCode);
 
                 // Issue #1774 : préserver les headers du throttling
@@ -566,7 +606,7 @@ return Application::configure(basePath: dirname(__DIR__))
                 // porte désormais localized_message (forme standard API) —
                 // error/message gardent le contrat existant (messages
                 // statiques volontaires exposés, cf. #3810).
-                'localized_message' => __("errors.{$code}", [], $request->getLocale()),
+                'localized_message' => __("errors.{$code}", [], $resolveErrorLocale($request)),
             ], $statusCode);
 
             // Issue #1774 : préserver les headers du throttling
