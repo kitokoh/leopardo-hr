@@ -8229,5 +8229,6 @@
   "stockMobileBarcode": "الباركود",
   "stockMobileCreate": "إنشاء",
   "stockMobileUnitCostHint": "تكلفة الوحدة",
-  "stockMobileNoProducts": "لا توجد منتجات بعد"
+  "stockMobileNoProducts": "لا توجد منتجات بعد",
+  "startupDisplayError": "خطأ في عرض Leopardo RH"
 }
