@@ -121,6 +121,12 @@ class ModuleRegistryDualReadTest extends TestCase
             'restaurantmanager' => false,
             'edumanager' => false,
             'healthmanager' => false,
+            // #10443 (audit contrat API 2026-12-08) — `salon` (SALON-001/#10238)
+            // est servi dans la carte `features` depuis #10397 mais était absent
+            // de ce snapshot : échec latent masqué par le fast-path CI #6928.
+            // Le doublon de `Company::KNOWN_MODULES` le maintenait hors du
+            // snapshot ; il est désormais à sa position contractuelle (15e).
+            'salon' => false,
             'travelagency' => false,
             'pharmacy' => false,
             // Dérive préexistante résorbée (TRADE-001/#8476) : `fundraising`
@@ -147,6 +153,10 @@ class ModuleRegistryDualReadTest extends TestCase
             // donc presente dans le snapshot /auth/me. Absente ici, elle
             // faisait echouer la parite legacy <-> registre.
             'production' => false,
+            // #10443 (audit contrat API 2026-12-08) — `events` (BC-43/#10284)
+            // est le 28e module de `Company::KNOWN_MODULES` et était absent de
+            // ce snapshot pour la même raison que `salon` ci-dessus.
+            'events' => false,
         ];
 
         /** @var Company $company */

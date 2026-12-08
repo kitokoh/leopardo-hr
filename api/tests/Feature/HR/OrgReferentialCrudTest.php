@@ -129,11 +129,12 @@ class OrgReferentialCrudTest extends TestCase
 
         Sanctum::actingAs($managerA);
 
-        // Convention repo (EvaluationSecurityTest) : sans current_company
-        // liée en test, le scope global n'est pas actif → la ressource est
-        // trouvée et la POLICY refuse → 403 fail-closed (jamais de fuite).
-        $this->getJson("/api/v1/departments/{$departmentB->id}")->assertForbidden();
-        $this->putJson("/api/v1/departments/{$departmentB->id}", ['name' => 'Intrusion'])->assertForbidden();
+        // #10447 (audit contrat API 2026-12-08) — le scope global
+        // `BelongsToCompany` est actif et filtre sur le `company_id` de
+        // l'acteur : le département d'un autre tenant n'est jamais chargé →
+        // 404. Un 403 confirmerait l'existence de l'identifiant.
+        $this->getJson("/api/v1/departments/{$departmentB->id}")->assertNotFound();
+        $this->putJson("/api/v1/departments/{$departmentB->id}", ['name' => 'Intrusion'])->assertNotFound();
     }
 
     // ── Fixtures ────────────────────────────────────────────────────────────

@@ -175,7 +175,10 @@ class HospitalityRentalsTest extends TestCase
         Sanctum::actingAs($this->manager($disabled));
 
         $this->getJson('/api/v1/hospitality/properties/'.$this->property->getKey().'/leases')
-            ->assertStatus(403);
+            // #10447 (audit contrat API 2026-12-08) — l'établissement appartient
+            // à `$this->company`, pas à `$disabled` : le scope tenant ne le
+            // charge pas → 404. Un 403 confirmerait l'existence de l'id.
+            ->assertStatus(404);
     }
 
     public function test_lambda_cannot_create_lease(): void

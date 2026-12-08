@@ -94,12 +94,13 @@ class EmployeeDepartureTest extends TestCase
             'last_work_day' => now()->addDays(5)->toDateString(),
         ])->assertForbidden();
 
-        // …ni pour un collègue (pas de rôle manager).
+        // …ni pour un collègue d'un AUTRE tenant : le scope global
+        // `BelongsToCompany` ne charge pas l'employé → 404 (#10447).
         [, , $otherEmployee] = $this->createActors('other');
         $this->postJson("/api/v1/employees/{$otherEmployee->id}/departure", [
             'departure_type' => 'resignation',
             'last_work_day' => now()->addDays(5)->toDateString(),
-        ])->assertForbidden();
+        ])->assertNotFound();
     }
 
     public function test_cross_tenant_departure_is_forbidden(): void
@@ -109,13 +110,14 @@ class EmployeeDepartureTest extends TestCase
 
         Sanctum::actingAs($managerA);
 
-        // Convention repo (EvaluationSecurityTest) : sans current_company
-        // liée en test, le scope global est inactif → la POLICY refuse →
-        // 403 fail-closed (jamais de fuite cross-tenant).
+        // #10447 (audit contrat API 2026-12-08) — le scope global
+        // `BelongsToCompany` est actif et filtre sur le `company_id` de
+        // l'acteur : l'employé d'un autre tenant n'est jamais chargé → 404.
+        // Un 403 confirmerait l'existence de l'identifiant.
         $this->postJson("/api/v1/employees/{$employeeB->id}/departure", [
             'departure_type' => 'termination',
             'last_work_day' => now()->toDateString(),
-        ])->assertForbidden();
+        ])->assertNotFound();
     }
 
     public function test_departure_rejects_invalid_type(): void

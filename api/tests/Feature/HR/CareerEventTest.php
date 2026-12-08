@@ -318,14 +318,14 @@ class CareerEventTest extends TestCase
 
         Sanctum::actingAs($managerA);
 
-        // Convention repo (EvaluationSecurityTest) : en environnement de test
-        // le scope global BelongsToCompany n'est pas actif (pas de
-        // current_company liée) → la ressource est trouvée et la POLICY
-        // refuse → 403 fail-closed (jamais de fuite de données). Le 404 du
-        // scope s'applique aux endpoints à garde explicite (cf. Payroll).
-        $this->getJson("/api/v1/career-events/{$event->id}")->assertForbidden();
-        $this->putJson("/api/v1/career-events/{$event->id}", ['reason' => 'Intrusion'])->assertForbidden();
-        $this->deleteJson("/api/v1/career-events/{$event->id}")->assertForbidden();
+        // #10447 (audit contrat API 2026-12-08) — le scope global
+        // `BelongsToCompany` est actif (TenantMiddleware lie `current_company`)
+        // et filtre sur le `company_id` de l'acteur : l'événement d'un autre
+        // tenant n'est jamais chargé → `ModelNotFoundException` → 404. Un 403
+        // confirmerait l'EXISTENCE de l'identifiant ; le 404 ne divulgue rien.
+        $this->getJson("/api/v1/career-events/{$event->id}")->assertNotFound();
+        $this->putJson("/api/v1/career-events/{$event->id}", ['reason' => 'Intrusion'])->assertNotFound();
+        $this->deleteJson("/api/v1/career-events/{$event->id}")->assertNotFound();
     }
 
     public function test_store_rejects_cross_tenant_position_target(): void

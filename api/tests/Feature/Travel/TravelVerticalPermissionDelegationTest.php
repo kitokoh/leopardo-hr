@@ -354,7 +354,12 @@ class TravelVerticalPermissionDelegationTest extends TestCase
 
         $this->putJson("/api/v1/employees/{$employeeB->id}/vertical-permissions", [
             'permission_keys' => ['travel.agent'],
-        ])->assertStatus(403);
+            // #10447 (audit contrat API 2026-12-08) — le trait `BelongsToCompany`
+            // filtre la requête sur le `company_id` de l'acteur : l'employé d'un
+            // autre tenant n'est jamais chargé, donc `ModelNotFoundException` →
+            // 404. Un 403 confirmerait l'EXISTENCE de l'identifiant (un principal
+            // de A pourrait sonder les ids de B) ; le 404 ne divulgue rien.
+        ])->assertStatus(404);
 
         self::assertSame(0, EmployeeModuleGrant::query()
             ->where('employee_id', $employeeB->id)

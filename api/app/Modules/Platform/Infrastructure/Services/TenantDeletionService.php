@@ -137,6 +137,14 @@ final class TenantDeletionService
         // physique restait rattaché à une société supprimée, et pouvait encore
         // pousser des synchronisations. C'est une donnée DU tenant : purgée.
         'edge_nodes',
+        // #10445 (audit contrat API 2026-12-08) — `event_public_links` porte
+        // `company_id` sans FK ni cascade : la garde d'exhaustivité de
+        // `PlatformCompanyDeletionApiTest::test_public_tenant_scope_is_fully_classified`
+        // la signalait. En mode `purge`, la suppression de la société laissait
+        // donc les liens publics des événements du tenant intacts — une page
+        // publique d'événement restait servie pour une société supprimée, ce
+        // que la purge RGPD interdit. C'est une donnée DU tenant : purgée.
+        'event_public_links',
     ];
 
     /**
