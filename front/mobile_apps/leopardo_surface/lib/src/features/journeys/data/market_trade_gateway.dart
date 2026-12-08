@@ -3,7 +3,7 @@ import 'journey_http.dart';
 
 /// Parcours public **Boutiques** — annuaire des vendeurs opt-in.
 ///
-/// Migré depuis `front/mobile_expo/leopardo_public_expo` (`fetchSellers`).
+/// Migré depuis l ancienne application Expo publique (`fetchSellers`).
 /// Le catalogue et le checkout existaient déjà dans `RetailOrderGateway` ;
 /// seul l'ANNUAIRE manquait, ce qui rendait les boutiques inaccessibles
 /// depuis Flutter.
@@ -43,7 +43,7 @@ class MarketSellerGateway {
 
 /// Parcours public **Commerce international** (B2B).
 ///
-/// Migré depuis `front/mobile_expo/leopardo_public_expo`
+/// Migré depuis l ancienne application Expo publique
 /// (`fetchTradeCompany` + `fetchTradeProducts`).
 ///
 /// ## Deux endpoints, pas un

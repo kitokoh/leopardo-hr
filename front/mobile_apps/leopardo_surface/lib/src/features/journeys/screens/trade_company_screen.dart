@@ -10,7 +10,7 @@ import '../widgets/journey_widgets.dart';
 
 /// Fiche publique d'une **entreprise B2B** + son catalogue.
 ///
-/// Migré depuis `front/mobile_expo/leopardo_public_expo`
+/// Migré depuis l ancienne application Expo publique
 /// (`screens/trade/TradeScreen.tsx`). L'annuaire `trade` existait déjà via
 /// `VerticalDirectoryScreen`, mais la fiche détaillée et le catalogue produits
 /// n'avaient aucun équivalent Flutter.

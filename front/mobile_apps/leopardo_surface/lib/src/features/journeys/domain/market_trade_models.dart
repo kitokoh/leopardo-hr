@@ -1,6 +1,6 @@
 /// Modèles des parcours publics **Boutiques** et **Commerce international**.
 ///
-/// Migrés depuis `front/mobile_expo/leopardo_public_expo` (`api/public.ts`) :
+/// Migrés depuis l ancienne application Expo publique (`api/public.ts`) :
 /// l'annuaire des vendeurs opt-in et la fiche/catalogue d'une entreprise B2B
 /// n'avaient aucun équivalent Flutter.
 ///

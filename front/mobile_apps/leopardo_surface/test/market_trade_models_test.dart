@@ -3,7 +3,7 @@ import 'package:leopardo_surface/src/features/journeys/domain/market_trade_model
 
 /// Modèles des parcours publics Boutiques et Commerce international.
 ///
-/// Migrés depuis `leopardo_public_expo` : ces tests verrouillent les règles de
+/// Migrés depuis l ancienne application Expo publique : ces tests verrouillent les règles de
 /// parsing qui évitent d'afficher une donnée inventée (note sans avis, prix
 /// nul, produit sans nom).
 void main() {

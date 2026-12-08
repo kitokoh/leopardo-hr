@@ -9,7 +9,7 @@ import 'package:leopardo_core/models/production.dart';
 
 /// Écran **Production** — le producteur terrain agit sur ses ordres.
 ///
-/// Migré depuis `front/mobile_expo/leopardo_mobile_expo`
+/// Migré depuis l ancienne application Expo interne
 /// (`screens/modules/ProductionScreen.tsx`). Aucune app Flutter ne portait ce
 /// parcours avant la suppression d'Expo.
 ///

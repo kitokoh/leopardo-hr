@@ -8,7 +8,7 @@ import 'package:leopardo_core/models/farm.dart';
 
 /// Écran **Farm OS** — tableau de bord de l'exploitation.
 ///
-/// Migré depuis `front/mobile_expo/leopardo_mobile_expo`
+/// Migré depuis l ancienne application Expo interne
 /// (`screens/modules/FarmDashboardScreen.tsx`). Aucune app Flutter ne portait
 /// ce parcours avant la suppression d'Expo.
 ///

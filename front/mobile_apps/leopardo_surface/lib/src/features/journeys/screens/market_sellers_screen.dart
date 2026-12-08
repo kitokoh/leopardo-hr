@@ -10,7 +10,7 @@ import '../widgets/journey_widgets.dart';
 
 /// Annuaire des **boutiques** publiées.
 ///
-/// Migré depuis `front/mobile_expo/leopardo_public_expo`
+/// Migré depuis l ancienne application Expo publique
 /// (`screens/shop/SellersScreen.tsx`). Le catalogue et le checkout existaient
 /// déjà dans `RetailOrderScreen` ; sans cet annuaire, aucune boutique n'était
 /// atteignable depuis Flutter.

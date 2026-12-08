@@ -136,7 +136,7 @@ final authRepositoryProvider = Provider<AuthRepository>((ref) {
 
 /// Accès aux routes de la verticale PRODUCTION (BC-42).
 ///
-/// Migré depuis `front/mobile_expo/leopardo_mobile_expo` : le producteur
+/// Migré depuis l ancienne application Expo interne : le producteur
 /// terrain termine ses tâches depuis son téléphone, et aucune app Flutter ne
 /// portait ce parcours avant la suppression d'Expo.
 final productionRepositoryProvider = Provider<ProductionRepository>((ref) {
@@ -146,7 +146,7 @@ final productionRepositoryProvider = Provider<ProductionRepository>((ref) {
 
 /// Accès aux routes de la verticale FARM OS (BC-37).
 ///
-/// Migré depuis `front/mobile_expo/leopardo_mobile_expo` : l'éleveur consulte
+/// Migré depuis l ancienne application Expo interne : l'éleveur consulte
 /// son exploitation depuis le terrain, et aucune app Flutter ne portait ce
 /// parcours avant la suppression d'Expo.
 final farmRepositoryProvider = Provider<FarmRepository>((ref) {

@@ -72,7 +72,7 @@ final restaurantOrderGatewayProvider = Provider<RestaurantOrderGateway>(
 
 /// Verticale Boutiques — annuaire des vendeurs opt-in.
 ///
-/// Migré depuis `leopardo_public_expo` : le catalogue et le checkout
+/// Migré depuis l ancienne application Expo publique : le catalogue et le checkout
 /// existaient déjà (`RetailOrderGateway`), seul l'annuaire manquait.
 final marketSellerGatewayProvider = Provider<MarketSellerGateway>(
   (ref) => MarketSellerGateway(ref.watch(journeyApiProvider)),
@@ -80,7 +80,7 @@ final marketSellerGatewayProvider = Provider<MarketSellerGateway>(
 
 /// Verticale Commerce international (B2B) — fiche + catalogue public.
 ///
-/// Migré depuis `leopardo_public_expo` : deux endpoints distincts, la fiche
+/// Migré depuis l ancienne application Expo publique : deux endpoints distincts, la fiche
 /// n'exposant que des catégories, pas des produits.
 final tradeGatewayProvider = Provider<TradeGateway>(
   (ref) => TradeGateway(ref.watch(journeyApiProvider)),
