@@ -978,6 +978,18 @@
       "to": "BC-01",
       "baseline": false,
       "note": "SALON -> PLATFORM — le trait ChecksSalonSolution lit le FeatureFlag plateforme pour verifier que la solution Salon est activee pour le tenant avant d'exposer les surfaces du module. Lecture seule d'un flag, aucun acces aux donnees plateforme. Arete identique aux autres verticales qui verifient leur flag de solution."
+    },
+    {
+      "from": "BC-44",
+      "to": "BC-03",
+      "baseline": false,
+      "note": "EVENTS -> IDENTITY — les policies et controleurs Events s'appuient sur l'Employe comme acteur RBAC (qui a le droit de publier un evenement, d'inviter, de scanner un billet). Aucune donnee d'identite n'est exposee : la policy ne lit que le role et le company_id. Arere identique a BC-36/BC-39/BC-40 -> BC-03."
+    },
+    {
+      "from": "BC-44",
+      "to": "BC-02",
+      "baseline": false,
+      "note": "EVENTS -> TENANT — EventPublicationService resout le Company du tenant courant pour publier le fait d'evenement (nom d'organisateur, fuseau). Lecture seule du tenant, aucune ecriture dans Core/Tenant."
     }
   ]
 }

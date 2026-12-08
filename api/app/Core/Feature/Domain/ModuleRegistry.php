@@ -613,6 +613,20 @@ final class ModuleRegistry
             'known_order' => 27,
             'description' => 'Verticale Production sur commande (BC-42, #10051 ; gate `module.production`) : commandes sur mesure (grand public ou collaborateur), ordres de production et tâches affectées, approvisionnement matière, contrôle qualité bloquant, relais livraison.',
         ],
+        'events' => [
+            'kind' => 'solution',
+            'scope' => 'solution',
+            'default' => false,
+            'since' => '4.38.0',
+            'killable' => true,
+            'platform_flag' => true,
+            'exposed_in_flags' => true,
+            'platform_exposable' => true,
+            'metadata_mirror' => null,
+            'horizontal_order' => null,
+            'known_order' => 29,
+            'description' => 'Verticale Événements (BC-44, #10284 ; gate `module.events`) : création et pilotage d’événements, billetterie avec QR signé et contrôle d’accès, budget, prestataires et checklist, invités et RSVP, page publique par événement et vitrine grand public.',
+        ],
     ];
 
     /**

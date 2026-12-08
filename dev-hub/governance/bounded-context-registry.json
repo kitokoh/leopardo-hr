@@ -1335,6 +1335,34 @@
         "BC-02",
         "BC-04"
       ]
+    },
+    {
+      "code": "BC-44",
+      "name": "EVENTS",
+      "context": "Events",
+      "responsibility": "Plateforme evenementielle (EVT-01..09, #10284) : creation et publication d'un evenement, grille de billets et commandes avec places, invitations et reponses, plan de taches et prestataires, budget par ligne, puis controle d'acces a l'entree (check-in) a partir d'un billet valide. Le module tient son propre referentiel (billets, invites, prestataires, budget) et n'ecrit dans aucune table d'un autre contexte. Hors perimetre : paiement en ligne de la billetterie (BC-14 Paiements, appele par port), comptabilite des recettes d'evenement (BC-05).",
+      "owner": "Agent BC-EVENTS",
+      "priority": "P1",
+      "status": "active",
+      "paths": [
+        {
+          "path": "api/app/Modules/Events",
+          "status": "active"
+        }
+      ],
+      "routes": [
+        "api/routes/modules/events.php"
+      ],
+      "migrations": [
+        "api/database/migrations/tenant"
+      ],
+      "events": [
+        "App\\Modules\\Events\\Domain\\Events"
+      ],
+      "dependencies": [
+        "BC-01",
+        "BC-02"
+      ]
     }
   ]
 }

@@ -104,6 +104,13 @@ final class IdentityLayerBoundariesArchitectureTest extends TestCase
         'App\Core\Auth\Infrastructure\Services\LastAdministratorGuard',
         'App\Core\Auth\Infrastructure\Services\DataAccessAuditLogger',
         'App\Core\Auth\Infrastructure\Services\SensitiveDataEncryptor',
+        // RGPD — l'effacement d'une demande catalogue
+        // (`EraseCatalogInquiryAction`) doit retrouver la ligne a anonymiser a
+        // partir de l'e-mail en clair sans jamais stocker cet e-mail : le
+        // lookup passe par l'HMAC (index aveugle). C'est le meme service concret
+        // que `PiiRegistry`/`SensitiveDataEncryptor` ci-dessus, et un contrat
+        // dedie dupliquerait la cle HMAC, donc la garantie elle-meme.
+        'App\Core\Auth\Infrastructure\Services\PiiHmacLookupService',
         'App\Core\Auth\Interfaces\Api\V1\Requests\UpdateProfileRequest',
         'App\Core\Feature\Infrastructure\Services\FeatureFlag',
         'App\Core\Feature\Infrastructure\Services\FeatureFlagAuditRecorder',
