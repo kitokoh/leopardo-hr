@@ -63,12 +63,6 @@ export default function FuelSalesPage() {
   const [saving, setSaving] = useState(false);
   const [approvingId, setApprovingId] = useState<number | null>(null);
 
-  // FUEL-MGR-08 (#10254) — pagination serveur des deux listes de travail.
-  const [sessionPage, setSessionPage] = useState(1);
-  const [sessionMeta, setSessionMeta] = useState<CollectionMeta>({ current_page: 1, last_page: 1, per_page: 0, total: 0 });
-  const [salePage, setSalePage] = useState(1);
-  const [saleMeta, setSaleMeta] = useState<CollectionMeta>({ current_page: 1, last_page: 1, per_page: 0, total: 0 });
-
   const load = useCallback(async () => {
     setLoading(true);
     setError('');
