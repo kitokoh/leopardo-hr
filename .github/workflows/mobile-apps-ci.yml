@@ -31,6 +31,7 @@ on:
       - 'dev-hub/tools/validate-mobile-plan28.ps1'
       - 'dev-hub/tools/validate-mobile-plan29.ps1'
       - 'dev-hub/tools/validate-mobile-color-tokens.ps1'
+      - 'dev-hub/tools/check-mobile-hr-theme-tokens.sh'
       - 'dev-hub/tools/check-mobile-number-locale.sh'
       - 'dev-hub/tools/check-mobile-l10n-sync.sh'
       - 'dev-hub/tools/check-mobile-manifest-routes.sh'
@@ -56,6 +57,7 @@ on:
       - 'dev-hub/tools/validate-mobile-plan28.ps1'
       - 'dev-hub/tools/validate-mobile-plan29.ps1'
       - 'dev-hub/tools/validate-mobile-color-tokens.ps1'
+      - 'dev-hub/tools/check-mobile-hr-theme-tokens.sh'
       - 'dev-hub/tools/check-mobile-number-locale.sh'
       - 'dev-hub/tools/check-mobile-l10n-sync.sh'
       - 'dev-hub/tools/check-mobile-manifest-routes.sh'
@@ -211,6 +213,16 @@ jobs:
       - name: Validate mobile color tokens (no hardcoded hex outside AppColors)
         shell: pwsh
         run: '& ./dev-hub/tools/validate-mobile-color-tokens.ps1'
+
+      - name: Validate screen theme tokens (no hardcoded dark palette)
+        # #10454 : `validate-mobile-color-tokens.ps1` n'attrape que les
+        # litteraux `Color(0x...)`. Il laissait donc passer l'usage direct de
+        # `AppColors.bgDark` / `cardDark` / `textDark` dans un ecran, qui rend
+        # l'ecran sombre en mode clair et ecrase le theme tenant.
+        # Bloquant sur `leopardo_hr` (app de l'issue) ; les autres apps portent
+        # encore la dette #10478 et sortent en `::warning::` chiffre.
+        shell: bash
+        run: 'bash ./dev-hub/tools/check-mobile-hr-theme-tokens.sh . leopardo_hr'
 
       - name: Validate manifest routes exist in app GoRouter routers
         # #2212 : chaque route servie par MobileExperienceService doit exister

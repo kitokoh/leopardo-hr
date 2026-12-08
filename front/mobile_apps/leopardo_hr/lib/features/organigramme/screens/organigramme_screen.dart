@@ -22,16 +22,23 @@ class OrganigrammeScreen extends ConsumerWidget {
     final orgChartAsync = ref.watch(orgChartProvider);
 
     return Scaffold(
-      backgroundColor: AppColors.bgDark,
+      // #10454 : palette sensible au theme (le fond `bgDark` en dur ignorait
+      // `ThemeMode.system` et le theme tenant applique par `app.dart`).
+      backgroundColor: AppColors.backgroundFor(context),
       appBar: AppBar(
-        backgroundColor: AppColors.bgDark,
+        backgroundColor: AppColors.backgroundFor(context),
         elevation: 0,
         title: Text(
           context.l10n.organigrammeTitle,
-          style: AppTypography.subtitle.copyWith(color: AppColors.textDark),
+          style: AppTypography.subtitle.copyWith(
+            color: AppColors.textPrimaryFor(context),
+          ),
         ),
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: AppColors.textDark),
+          icon: Icon(
+            Icons.arrow_back,
+            color: AppColors.textPrimaryFor(context),
+          ),
           tooltip: context.l10n.organigrammeBackTooltip,
           onPressed: () => context.pop(),
         ),
@@ -126,7 +133,7 @@ class _OrgTreeWidgetState extends State<_OrgTreeWidget> {
                 Container(
                   width: 24,
                   height: 2,
-                  color: AppColors.textMutedDark.withValues(alpha: 0.3),
+                  color: AppColors.borderFor(context).withValues(alpha: 0.6),
                   margin: const EdgeInsets.only(right: 4),
                 ),
               GestureDetector(
@@ -143,12 +150,12 @@ class _OrgTreeWidgetState extends State<_OrgTreeWidget> {
                   decoration: BoxDecoration(
                     color: widget.depth == 0
                         ? AppColors.rh.withValues(alpha: 0.15)
-                        : AppColors.cardDark,
+                        : AppColors.surfaceFor(context),
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
                       color: widget.depth == 0
                           ? AppColors.rh.withValues(alpha: 0.4)
-                          : AppColors.textMutedDark.withValues(alpha: 0.2),
+                          : AppColors.borderFor(context),
                     ),
                   ),
                   child: Row(
@@ -179,7 +186,7 @@ class _OrgTreeWidgetState extends State<_OrgTreeWidget> {
                             Text(
                               node.name,
                               style: AppTypography.subtitle.copyWith(
-                                color: AppColors.textDark,
+                                color: AppColors.textPrimaryFor(context),
                                 fontSize: AppTypography.sizeBodyCompact,
                               ),
                               overflow: TextOverflow.ellipsis,
@@ -188,7 +195,7 @@ class _OrgTreeWidgetState extends State<_OrgTreeWidget> {
                               Text(
                                 node.position!,
                                 style: AppTypography.bodySmall.copyWith(
-                                  color: AppColors.textMutedDark,
+                                  color: AppColors.textSecondaryFor(context),
                                   fontSize: AppTypography.sizeCaption,
                                 ),
                                 overflow: TextOverflow.ellipsis,
@@ -209,7 +216,7 @@ class _OrgTreeWidgetState extends State<_OrgTreeWidget> {
                         const SizedBox(width: 4),
                         Icon(
                           _expanded ? Icons.expand_less : Icons.expand_more,
-                          color: AppColors.textMutedDark,
+                          color: AppColors.textSecondaryFor(context),
                           size: 18,
                           semanticLabel: _expanded
                               ? context.l10n.orgChartCollapse
@@ -232,10 +239,19 @@ class _OrgTreeWidgetState extends State<_OrgTreeWidget> {
   }
 
   String _initials(String name) {
-    final parts = name.trim().split(' ');
+    // #10453 : `name.trim()` etait calcule puis JETE — le repli testait
+    // `name.isNotEmpty` sur la chaine NON rognee. Un nom fait uniquement
+    // d'espaces (`' '`, `'   '`) passait donc le test et `name[0]` renvoyait
+    // l'espace lui-meme : l'avatar affichait un caractere invisible au lieu
+    // du repli `'?'`. On ne travaille plus que sur la valeur rognee.
+    final trimmed = name.trim();
+    if (trimmed.isEmpty) return '?';
+    // `split(' ')` peut produire des segments vides sur une suite d'espaces
+    // (« A  B ») : on filtre pour ne garder que les mots reels.
+    final parts = trimmed.split(' ').where((p) => p.isNotEmpty).toList();
     if (parts.length >= 2) {
       return '${parts.first[0]}${parts.last[0]}'.toUpperCase();
     }
-    return name.isNotEmpty ? name[0].toUpperCase() : '?';
+    return trimmed[0].toUpperCase();
   }
 }

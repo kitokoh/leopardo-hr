@@ -4,8 +4,11 @@ import 'package:go_router/go_router.dart';
 import 'package:leopardo_core/core/theme/app_colors.dart';
 import 'package:leopardo_core/core/theme/app_typography.dart';
 import 'package:leopardo_core/core/widgets/empty_state.dart';
+import 'package:leopardo_core/core/i18n/device_locale.dart';
+import 'package:leopardo_core/core/utils/currency_format.dart';
 import 'package:leopardo_core/l10n/l10n.dart';
 import 'package:leopardo_hr/features/contracts/providers/contract_provider.dart';
+import 'package:intl/intl.dart';
 
 class ContractScreen extends ConsumerWidget {
   const ContractScreen({super.key});
@@ -16,16 +19,23 @@ class ContractScreen extends ConsumerWidget {
     final l10n = context.l10n;
 
     return Scaffold(
-      backgroundColor: AppColors.bgDark,
+      // #10454 : palette sensible au theme. `AppColors.bgDark` en dur rendait
+      // l'ecran sombre meme en mode clair et ecrasait le theme tenant.
+      backgroundColor: AppColors.backgroundFor(context),
       appBar: AppBar(
-        backgroundColor: AppColors.bgDark,
+        backgroundColor: AppColors.backgroundFor(context),
         elevation: 0,
         title: Text(
           l10n.contractsMobileTitle,
-          style: AppTypography.subtitle.copyWith(color: AppColors.textDark),
+          style: AppTypography.subtitle.copyWith(
+            color: AppColors.textPrimaryFor(context),
+          ),
         ),
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: AppColors.textDark),
+          icon: Icon(
+            Icons.arrow_back,
+            color: AppColors.textPrimaryFor(context),
+          ),
           tooltip: l10n.contractsBackTooltip,
           onPressed: () => context.pop(),
         ),
@@ -52,7 +62,7 @@ class ContractScreen extends ConsumerWidget {
                   itemBuilder: (context, index) {
                     final contract = contracts[index];
                     return Card(
-                      color: AppColors.cardDark,
+                      color: AppColors.surfaceFor(context),
                       margin: const EdgeInsets.only(bottom: 12),
                       child: Padding(
                         padding: const EdgeInsets.all(16),
@@ -65,7 +75,7 @@ class ContractScreen extends ConsumerWidget {
                                 Text(
                                   contract.reference,
                                   style: AppTypography.subtitle.copyWith(
-                                    color: AppColors.textDark,
+                                    color: AppColors.textPrimaryFor(context),
                                   ),
                                 ),
                                 _StatusChip(status: contract.status),
@@ -87,8 +97,11 @@ class ContractScreen extends ConsumerWidget {
                             ),
                             _InfoRow(
                               label: l10n.contractsLabelBaseSalary,
+                              // #10452 / #10453 : formatage locale-aware.
+                              // `toStringAsFixed(2)` ignorait le separateur de
+                              // milliers et forcait le point decimal.
                               value:
-                                  '${contract.baseSalary.toStringAsFixed(2)} ${contract.currency}',
+                                  '${NumberFormat.decimalPattern(deviceIntlNumberLocale).format(contract.baseSalary)}${currencySuffix(contract.currency)}',
                             ),
                           ],
                         ),
@@ -141,7 +154,8 @@ class _StatusChip extends StatelessWidget {
     final color = switch (status) {
       'active' => AppColors.success,
       'expired' => AppColors.danger,
-      'draft' => AppColors.textMuted,
+      // #10454 : couleur du theme, pas la constante sombre.
+      'draft' => AppColors.textSecondaryFor(context),
       _ => AppColors.warning,
     };
     final label = switch (status) {
@@ -183,12 +197,14 @@ class _InfoRow extends StatelessWidget {
           Text(
             label,
             style: AppTypography.bodySmall.copyWith(
-              color: AppColors.textMutedDark,
+              color: AppColors.textSecondaryFor(context),
             ),
           ),
           Text(
             value,
-            style: AppTypography.bodySmall.copyWith(color: AppColors.textDark),
+            style: AppTypography.bodySmall.copyWith(
+              color: AppColors.textPrimaryFor(context),
+            ),
           ),
         ],
       ),
