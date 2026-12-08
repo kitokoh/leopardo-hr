@@ -421,10 +421,16 @@ class CatalogApplicationActionsTest extends TestCase
 
         $this->assertDatabaseMissing('catalog_inquiries', ['id' => $inquiry->id]);
 
+        // L'evenement ne transporte que le DIGEST HMAC de l'email, jamais
+        // l'email en clair (C-RGPD #6889) : on verifie donc le digest, pas la
+        // PII. `buyerEmail` n'existe pas sur le contrat.
+        $expectedDigest = app(\App\Core\Auth\Infrastructure\Services\PiiHmacLookupService::class)
+            ->hash('acheteur@exemple.dz');
+
         Event::assertDispatched(
             CatalogInquiryErased::class,
             fn (CatalogInquiryErased $event): bool => $event->companyId === (string) $this->companyA->id
-                && $event->buyerEmail === 'acheteur@exemple.dz'
+                && $event->buyerEmailDigest === $expectedDigest
                 && $event->inquiryId === (int) $inquiry->id
         );
     }
