@@ -220,7 +220,19 @@ class PublicPortalEndToEndTest extends TestCase
         $listing = $this->getJson("/api/v1/public/careers/{$company->slug}");
         $listing->assertOk();
         $listing->assertJsonPath('meta.counts.company', 0);
-        $listing->assertJsonMissing(['id' => $job->id]);
+
+        // #10445 — `assertJsonMissing(['id' => $job->id])` est un test de
+        // SOUS-ENSEMBLE : il échoue dès qu'un AUTRE élément de la charge porte
+        // la même clé `id` avec la même valeur. Or `data` mélange les offres du
+        // tenant et le catalogue plateforme (`externalOffers`), dont les ids
+        // sont des entiers auto-incrémentés indépendants — une offre externe
+        // `id: 1` suffisait à faire échouer le test alors que l'offre du tenant
+        // avait bien disparu. On cible donc explicitement l'origine tenant.
+        $ids = collect($listing->json('data'))
+            ->where('origin', '!=', 'external')
+            ->pluck('id')
+            ->all();
+        $this->assertNotContains($job->id, $ids, "L'offre fermée ne doit plus figurer parmi les offres du tenant.");
 
         // …mais la candidature reste consultable par le recruteur.
         $this->getJson("/api/v1/recruitment/jobs/{$job->id}/applicants")
