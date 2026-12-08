@@ -486,6 +486,7 @@
             <file>tests/Feature/Billing/TrialRestaurantSolutionActivationTest.php</file>
             <file>tests/Feature/Billing/TrialSignupLocalizationTest.php</file>
             <file>tests/Feature/Billing/TrialSignupLogsPiiTest.php</file>
+            <file>tests/Feature/Billing/TrialSignupMailerFallbackTest.php</file>
             <file>tests/Feature/Billing/TrialSignupSlugRaceTest.php</file>
             <file>tests/Feature/Billing/TrialTravelSolutionActivationTest.php</file>
         </testsuite>
@@ -2043,6 +2044,7 @@
             <file>tests/Feature/Billing/TrialRestaurantSolutionActivationTest.php</file>
             <file>tests/Feature/Billing/TrialSignupLocalizationTest.php</file>
             <file>tests/Feature/Billing/TrialSignupLogsPiiTest.php</file>
+            <file>tests/Feature/Billing/TrialSignupMailerFallbackTest.php</file>
             <file>tests/Feature/Billing/TrialSignupSlugRaceTest.php</file>
             <file>tests/Feature/Billing/TrialTravelSolutionActivationTest.php</file>
             <file>tests/Feature/BiometricPurgeExpiredTest.php</file>
