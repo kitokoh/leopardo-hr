@@ -67,7 +67,7 @@
 |---|---|---|
 | `check-design-token-sync.sh` (+ workflow `design-token-sync.yml`) | COULEURS.md ↔ AppColors ↔ Tailwind (L.07) | bloque |
 | `check-web-design-tokens.sh` (+ workflow `web-design-tokens.yml`) | hex hors palette web/admin (allowlist documentée), classes legacy (V1 : avertissement) | bloque (hex) / rapporte (legacy) |
-| `public-promises-guard.yml` + `check-public-promises.sh` | sur-promesses vitrine (termes à risque) | bloque/rapporte |
+| `check-public-promises.sh` (job `public-promises` de `guards-fast.yml`, replié depuis `public-promises-guard.yml` — budget CI #9979) | sur-promesses vitrine (termes à risque) | bloque/rapporte |
 
 ## 7. i18n & contenu
 
