@@ -263,6 +263,7 @@ jobs:
             # output de job consommable par le garde de distribution.
             SKIP_DIR="${RUNNER_TEMP}/distribution-skip"
             mkdir -p "${SKIP_DIR}"
+            # shellcheck disable=SC2016
             node -e '
               const fs = require("fs");
               const record = {
