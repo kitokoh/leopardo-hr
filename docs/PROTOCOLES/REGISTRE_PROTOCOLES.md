@@ -16,7 +16,7 @@
 |---|---|---|---|---|---|---|
 | **P01** | Validation & mise sur le marché | PM (décision) + gardien technique (preuves) | À chaque palier externe | ratifié v1.0 | ~95 % | `recette_version.yml`, `release-readiness.ps1`, `RELEASE_READINESS_GATE.md`, `release.yml`/`deploy-prod.yml` |
 | **P02** | Onboarding agent | gardien technique + PM (affectation) | À chaque arrivée + reprise > 7 j | ratifié v1.0 | ~85 % | `00_AGENT_QUICK_CARD.md`, `14_ONBOARDING_AGENT.md`, `16_FIN_DE_SESSION.md`, `AGENT-START-HERE.md` |
-| **P03** | Vitrine & présentation | PM (message) + gardiens de surface | Mensuelle (dernier jour ouvré) | ratifié v1.0 | 100 % | `MESSAGE.md`, `TERMES.md`, `METRIQUES_VITRINE.md`, `check-public-promises.sh` + `public-promises-guard.yml` |
+| **P03** | Vitrine & présentation | PM (message) + gardiens de surface | Mensuelle (dernier jour ouvré) | ratifié v1.0 | 100 % | `MESSAGE.md`, `TERMES.md`, `METRIQUES_VITRINE.md`, `check-public-promises.sh` (job `public-promises` de `guards-fast.yml`) |
 | **P04** | Issues & tâches par expérience | PM (affectation) + gardien technique | Continue + moisson 1er du mois | ratifié v1.0 | ~90 % | `constat_lecon.yml`, `retex.yml`, `RETEX_FLUX.md`, `MOISSON_LECONS.md`, `issue-governance-guard.yml` |
 | **P05** | Harmonisation design | gardien design (PM valide) | Mensuelle + à chaque PR UI | ratifié v1.0 | ~80 % | `check-design-token-sync.sh` + `design-token-sync.yml`, `web-design-tokens.yml`, goldens Flutter, APV L.05/L.07 |
 | **P06** | Desktop Windows/macOS par BC | gardien mobile/desktop + PM | À chaque tranche verticale | ratifié v1.0 | 100 % | `melos.yaml` (`build:windows/macos`), `desktop-ci.yml`, `desktop-distribute.yml`, `DESKTOP_BC_ACCOUNTING_DECISION.md`, `RUNBOOK_DESKTOP_ACCOUNTING.md` |
