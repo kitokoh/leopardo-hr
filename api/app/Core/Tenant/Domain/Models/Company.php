@@ -148,14 +148,14 @@ class Company extends Model
         // l'activer → toute la verticale en 403. Fail-closed conservé
         // (défaut false, `rh` seul actif par défaut).
         'restaurantmanager',
-        // SALON-001 (#10238, #10397) — verticale Salon (salle de coiffure :
-        // prestations, équipe, horaires, agenda, fiches clients). Le registre
-        // la déclare `platform_exposable => true` mais elle était ABSENTE de
-        // ce registre : l'admin plateforme (`PATCH /platform/companies/{company}/features`)
-        // reconstruit `features` à partir de KNOWN_MODULES et ne pouvait donc
-        // jamais activer la verticale — même défaut que `travelagency` (#7220)
-        // et `accounting` (#7235). Position 11, juste après `restaurant`.
-        'salon',
+        // NOTE (#10397) — `salon` NE doit PAS être répété ici : il est déjà
+        // enregistré plus haut (position 11, juste après `restaurant`). Le
+        // doublon ajouté par #10397 faisait dériver `KNOWN_MODULES` de la
+        // projection du registre (`ModuleRegistry::knownModules()`), qui ne
+        // peut pas produire deux fois la même clé : la parité testée par
+        // `ModuleRegistryTest::test_known_modules_derivation_matches_legacy_const`
+        // échouait, et la position de toutes les clés suivantes était décalée
+        // de 1 (le contrat /auth/me dépend de l'ordre).
         // #7220 (audit 2026-09-10) : verticale Agence de voyage. `travelagency`
         // est le code du TravelAgencyManifest et le flag posé par
         // `ActivateTravelAgencyAction`, mais il était ABSENT de ce registre :
