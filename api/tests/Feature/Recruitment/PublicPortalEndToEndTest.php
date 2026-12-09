@@ -228,7 +228,9 @@ class PublicPortalEndToEndTest extends TestCase
         // sont des entiers auto-incrémentés indépendants — une offre externe
         // `id: 1` suffisait à faire échouer le test alors que l'offre du tenant
         // avait bien disparu. On cible donc explicitement l'origine tenant.
-        $ids = collect($listing->json('data'))
+        /** @var array<int, array<string, mixed>> $payload */
+        $payload = $listing->json('data');
+        $ids = collect($payload)
             ->where('origin', '!=', 'external')
             ->pluck('id')
             ->all();
