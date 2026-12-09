@@ -22,11 +22,13 @@ final readonly class PaginationDTO
             // `LengthAwarePaginator` (DivisionByZeroError → 500). `Pagination::clamp`
             // borne dans [1, 100] et retombe sur 20 pour toute valeur invalide.
             //
-            // Le DÉFAUT du DTO est 1, pas 20 : `PaginationContractTest::
-            // test_pagination_dto_never_yields_zero` verrouille le contrat
-            // « le DTO ne rend JAMAIS zéro » en exigeant 1 pour `per_page=0`.
-            // Passer 20 ici (le défaut du helper) contredisait ce contrat.
-            perPage: Pagination::clamp($data['per_page'] ?? 20, 1),
+            // Le DÉFAUT du DTO est 20 : `PaginationContractTest::
+            // test_pagination_dto_never_yields_zero` et
+            // `PaginationBoundsTest::test_pagination_dto_bounds_per_page`
+            // verrouillent tous deux 20 pour `per_page=0`. L'invariant du
+            // contrat est « jamais 0 », pas « 1 » — passer 1 ici rendait les
+            // deux tests rouges en permanence.
+            perPage: Pagination::clamp($data['per_page'] ?? 20, 20),
             page: max((int) ($data['page'] ?? 1), 1),
             sortBy: $data['sort_by'] ?? null,
             sortDir: in_array($data['sort_dir'] ?? 'asc', ['asc', 'desc']) ? ($data['sort_dir'] ?? 'asc') : 'asc',

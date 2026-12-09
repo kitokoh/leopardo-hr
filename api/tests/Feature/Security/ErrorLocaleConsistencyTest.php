@@ -7,69 +7,92 @@ namespace Tests\Feature\Security;
 use Tests\TestCase;
 
 /**
- * Issue #10442 — localisation cohérente des erreurs de l'API.
+ * #10442 — cohérence de localisation des erreurs rendues SANS route matchée.
  *
- * `SetLocale` est déclaré dans le groupe `api` : il ne s'exécute QUE si une
- * route a été trouvée. Les 404 (route inconnue) et 405 (méthode non
- * supportée) sont rendus AVANT lui, donc avec `config('app.locale')` ('en'),
- * alors qu'un 401 (route trouvée, middleware exécuté) sortait en français
- * (`Language::DEFAULT` = 'fr'). Trois erreurs de la même API répondaient dans
- * deux langues différentes.
+ * `SetLocale` est déclaré dans le groupe `api` (bootstrap/app.php) : il ne
+ * s'exécute que si une route a été trouvée. Un 404 (route inconnue) et un 405
+ * (méthode non supportée) sont donc rendus avant lui, avec
+ * `config('app.locale')` = 'en', alors qu'un 401 — route trouvée, middleware
+ * exécuté — sortait en français (`Language::DEFAULT` = 'fr').
  *
- * Le renderer rejoue désormais la résolution de `SetLocale` pour que TOUTE
- * réponse d'erreur soit localisée de façon cohérente.
+ * Mesuré sur l'API servie (sans en-tête Accept-Language) avant correction :
+ *   401 -> "Connexion requise."   (fr)
+ *   404 -> "Resource not found."  (en)
+ *   405 -> "This HTTP method is not supported…" (en)
+ *
+ * Note : `Symfony\Component\HttpFoundation\Request::create()` — utilisé par le
+ * client de test — injecte par défaut `Accept-Language: en-us,en;q=0.5`. Les
+ * tests ci-dessous posent donc TOUJOURS l'en-tête explicitement, sinon ils
+ * mesureraient cette valeur par défaut de Symfony et non le comportement de
+ * l'application.
  */
-class ErrorLocaleConsistencyTest extends TestCase
+final class ErrorLocaleConsistencyTest extends TestCase
 {
-    public function test_401_and_404_share_the_same_locale_without_any_header(): void
+    public function test_unknown_route_404_is_localized(): void
     {
-        $unauth = $this->getJson('/api/v1/employees');
-        $notFound = $this->getJson('/api/v1/nexistepas');
-
-        $unauth->assertStatus(401);
-        $notFound->assertStatus(404);
-
-        // Sans en-tête, les deux doivent tomber sur la locale par défaut de
-        // l'application (fr) — pas l'une en fr et l'autre en en.
-        $this->assertSame(
-            __('errors.UNAUTHENTICATED', [], 'fr'),
-            $unauth->json('localized_message'),
-        );
-        $this->assertSame(
-            __('errors.NOT_FOUND', [], 'fr'),
-            $notFound->json('localized_message'),
-        );
+        $this->getJson('/api/v1/route-qui-nexiste-pas', ['Accept-Language' => 'fr'])
+            ->assertStatus(404)
+            ->assertJsonPath('error', 'RESOURCE_NOT_FOUND')
+            ->assertJsonPath('localized_message', __('errors.NOT_FOUND', [], 'fr'));
     }
 
-    public function test_404_follows_the_accept_language_header(): void
+    public function test_method_not_allowed_405_is_localized(): void
+    {
+        $this->deleteJson('/api/v1/health', [], ['Accept-Language' => 'fr'])
+            ->assertStatus(405)
+            ->assertJsonPath('error', 'METHOD_NOT_ALLOWED')
+            ->assertJsonPath('localized_message', __('errors.METHOD_NOT_ALLOWED', [], 'fr'));
+    }
+
+    public function test_405_never_leaks_the_framework_message(): void
+    {
+        $response = $this->deleteJson('/api/v1/health', [], ['Accept-Language' => 'fr']);
+
+        $response->assertStatus(405);
+
+        $body = (string) $response->getContent();
+
+        // Le message du framework énumère les méthodes autorisées et n'est
+        // pas localisé : il ne doit apparaître nulle part dans la réponse.
+        $this->assertStringNotContainsString('The DELETE method is not supported', $body);
+        $this->assertStringNotContainsString('Supported methods', $body);
+        $this->assertStringNotContainsString('api/v1/health', $body);
+    }
+
+    public function test_accept_language_is_honoured_without_a_matched_route(): void
+    {
+        $this->getJson('/api/v1/route-qui-nexiste-pas', ['Accept-Language' => 'tr'])
+            ->assertStatus(404)
+            ->assertJsonPath('localized_message', __('errors.NOT_FOUND', [], 'tr'));
+
+        $this->deleteJson('/api/v1/health', [], ['Accept-Language' => 'ar'])
+            ->assertStatus(405)
+            ->assertJsonPath('localized_message', __('errors.METHOD_NOT_ALLOWED', [], 'ar'));
+    }
+
+    /**
+     * L'invariant réellement mesuré avant correction : pour un MÊME en-tête,
+     * un 401 (route trouvée) et un 404 (route inconnue) doivent répondre dans
+     * la MÊME langue. Avant, le 401 sortait en français et le 404 en anglais.
+     */
+    public function test_401_and_404_share_the_same_locale_for_the_same_header(): void
     {
         foreach (['fr', 'en', 'tr', 'ar'] as $locale) {
-            $response = $this->getJson('/api/v1/nexistepas', ['Accept-Language' => $locale]);
+            $unauthorized = $this->getJson('/api/v1/employees', ['Accept-Language' => $locale]);
+            $notFound = $this->getJson('/api/v1/route-qui-nexiste-pas', ['Accept-Language' => $locale]);
 
-            $response->assertStatus(404);
+            $unauthorized->assertStatus(401);
+            $notFound->assertStatus(404);
+
+            $this->assertSame(
+                __('errors.UNAUTHENTICATED', [], $locale),
+                $unauthorized->json('localized_message'),
+                "401 non localisé en [{$locale}]",
+            );
             $this->assertSame(
                 __('errors.NOT_FOUND', [], $locale),
-                $response->json('localized_message'),
-                "Le 404 doit être servi en {$locale}.",
-            );
-        }
-    }
-
-    public function test_405_follows_the_accept_language_header(): void
-    {
-        // `DELETE /api/v1/health` n'est pas supporté : 405 rendu avant
-        // `SetLocale`, donc c'est le renderer qui doit localiser.
-        foreach (['fr', 'en', 'tr', 'ar'] as $locale) {
-            $response = $this->call('DELETE', '/api/v1/health', [], [], [], [
-                'HTTP_ACCEPT' => 'application/json',
-                'HTTP_ACCEPT_LANGUAGE' => $locale,
-            ]);
-
-            $response->assertStatus(405);
-            $this->assertSame(
-                __('errors.METHOD_NOT_ALLOWED', [], $locale),
-                $response->json('localized_message'),
-                "Le 405 doit être servi en {$locale}.",
+                $notFound->json('localized_message'),
+                "404 non localisé en [{$locale}]",
             );
         }
     }

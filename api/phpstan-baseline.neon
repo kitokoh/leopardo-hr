@@ -397,48 +397,6 @@ parameters:
 			path: app/Http/Middleware/RequestIdMiddleware.php
 
 		-
-			message: '#^Cannot access property \$company on mixed\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: app/Http/Middleware/SetLocale.php
-
-		-
-			message: '#^Cannot access property \$language on mixed\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: app/Http/Middleware/SetLocale.php
-
-		-
-			message: '#^Cannot access property \$preferred_language on mixed\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: app/Http/Middleware/SetLocale.php
-
-		-
-			message: '#^Method App\\Http\\Middleware\\SetLocale\:\:handle\(\) should return Symfony\\Component\\HttpFoundation\\Response but returns mixed\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Http/Middleware/SetLocale.php
-
-		-
-			message: '#^Parameter \#1 \$code of static method App\\Models\\Language\:\:isSupported\(\) expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Http/Middleware/SetLocale.php
-
-		-
-			message: '#^Parameter \#1 \$locale of static method App\\Support\\I18nCatalog\:\:normalizeLocale\(\) expects string\|null, array\|string\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Http/Middleware/SetLocale.php
-
-		-
-			message: '#^Parameter \#1 \$locale of static method App\\Support\\I18nCatalog\:\:normalizeLocale\(\) expects string\|null, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Http/Middleware/SetLocale.php
-
-		-
 			message: '#^Using nullsafe property access "\?\-\>language" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
 			identifier: nullsafe.neverNull
 			count: 1
