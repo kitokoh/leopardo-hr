@@ -42,6 +42,7 @@ return [
     'PAYROLL_BALANCE_UNAVAILABLE' => 'Çalışan bakiyesi geçici olarak kullanılamıyor. Lütfen biraz sonra tekrar deneyin.',
     // Général
     'NOT_FOUND' => 'Kaynak bulunamadı.',
+    'METHOD_NOT_ALLOWED' => 'Bu HTTP yöntemi bu kaynak tarafından desteklenmiyor.',
     'FORBIDDEN' => 'Bu işlem için yetkiniz yok.',
     'ACCOUNT_LOCKED' => 'Hesap :date tarihine kadar kilitlendi. Lütfen daha sonra tekrar deneyin.',
     'ACCOUNT_LOCKED_TEMPORARILY' => 'Hesabınız çok sayıda denemeden sonra geçici olarak kilitlendi. Birkaç dakika sonra tekrar deneyin.',

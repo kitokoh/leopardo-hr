@@ -526,12 +526,14 @@ return Application::configure(basePath: dirname(__DIR__))
                 400 => 'BAD_REQUEST',
                 401 => 'UNAUTHENTICATED',
                 403 => 'FORBIDDEN',
-                // #10441 — sans cette branche, un 405 sortait avec le message
-                // brut du framework (« The DELETE method is not supported for
-                // route api/v1/health… ») comme code machine : anglais non
-                // localisé, instable d'une route à l'autre, et révélant la
-                // liste des méthodes autorisées. Observé sur
-                // `DELETE /api/v1/health` — 200 sur `GET`, 405 sur `DELETE`.
+                // #10441 — 405 était absent du match : il tombait dans
+                // `default => 'HTTP_ERROR'` puis exposait le message brut du
+                // framework (« The DELETE method is not supported for route
+                // api/v1/health. Supported methods: GET, HEAD. ») comme code
+                // machine : anglais non localisé, instable d'une route à
+                // l'autre, et révélant le chemin + l'énumération des méthodes
+                // autorisées. Observé sur `DELETE /api/v1/health` — 200 sur
+                // `GET`, 405 sur `DELETE`.
                 405 => 'METHOD_NOT_ALLOWED',
                 409 => 'CONFLICT',
                 422 => 'VALIDATION_FAILED',
@@ -559,12 +561,12 @@ return Application::configure(basePath: dirname(__DIR__))
             // le renderer AuthorizationException dédié ne se déclenche jamais.
             // Ce message générique ne doit pas servir de code machine : code
             // stable FORBIDDEN + message localisé, comme tout 403 de l'API.
+            // #10441 — le 405 de Symfony porte TOUJOURS un message construit
+            // par le framework (méthode + chemin + méthodes autorisées), jamais
+            // un message volontaire de contrôleur : ni localisé ni stable, et
+            // il énumère les méthodes autorisées. Il rejoint donc
+            // systématiquement la branche assainie, comme le 429.
             if ($statusCode === 429
-                // #10441 — `MethodNotAllowedHttpException` porte le message du
-                // framework (« The DELETE method is not supported for route … »),
-                // pas un message volontaire de contrôleur : ni localisé ni
-                // stable, et il énumère les méthodes autorisées. Il prend donc
-                // la branche assainie (code stable + message localisé).
                 || $statusCode === 405
                 || ($statusCode === 403 && $rawMessage === 'This action is unauthorized.')
                 || $leakSignature === 1

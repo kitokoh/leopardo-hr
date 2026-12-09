@@ -43,6 +43,7 @@ return [
     'PAYROLL_BALANCE_UNAVAILABLE' => 'Le solde employé est temporairement indisponible. Veuillez réessayer dans quelques instants.',
     // Général
     'NOT_FOUND' => 'Ressource introuvable.',
+    'METHOD_NOT_ALLOWED' => 'Cette méthode HTTP n\'est pas supportée par cette ressource.',
     'FORBIDDEN' => 'Vous n\'avez pas les droits pour cette action.',
     'ACCOUNT_LOCKED' => 'Compte verrouillé jusqu\'au :date. Réessayez plus tard.',
     'SERVER_ERROR' => 'Une erreur est survenue. Veuillez réessayer.',

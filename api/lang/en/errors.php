@@ -43,6 +43,7 @@ return [
     'PAYROLL_BALANCE_UNAVAILABLE' => 'Employee balance is temporarily unavailable. Please try again in a moment.',
     // General
     'NOT_FOUND' => 'Resource not found.',
+    'METHOD_NOT_ALLOWED' => 'This HTTP method is not supported by this resource.',
     'FORBIDDEN' => 'You do not have permission for this action.',
     'ACCOUNT_LOCKED' => 'Account locked until :date. Please try again later.',
     'SERVER_ERROR' => 'An error occurred. Please try again.',

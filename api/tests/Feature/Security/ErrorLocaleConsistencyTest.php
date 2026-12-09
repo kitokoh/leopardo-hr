@@ -7,13 +7,20 @@ namespace Tests\Feature\Security;
 use Tests\TestCase;
 
 /**
- * #10442 — cohérence de localisation des erreurs rendues SANS route matchée.
+ * Issues #10441 et #10442 — cohérence de localisation des erreurs rendues
+ * SANS route matchée.
  *
  * `SetLocale` est déclaré dans le groupe `api` (bootstrap/app.php) : il ne
  * s'exécute que si une route a été trouvée. Un 404 (route inconnue) et un 405
  * (méthode non supportée) sont donc rendus avant lui, avec
  * `config('app.locale')` = 'en', alors qu'un 401 — route trouvée, middleware
  * exécuté — sortait en français (`Language::DEFAULT` = 'fr').
+ *
+ * #10441 : un 405 exposait en plus le message brut du framework
+ * (« The DELETE method is not supported for route api/v1/health. Supported
+ * methods: GET, HEAD. ») comme code machine : anglais non localisé, instable
+ * d'une route à l'autre, et révélant le chemin + l'énumération des méthodes
+ * autorisées. Il sort désormais en `METHOD_NOT_ALLOWED` assaini.
  *
  * Mesuré sur l'API servie (sans en-tête Accept-Language) avant correction :
  *   401 -> "Connexion requise."   (fr)
