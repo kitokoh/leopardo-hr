@@ -19,6 +19,26 @@
 
 import { resolveBackendBaseUrl } from '@/lib/backend-url';
 
+/**
+ * Borne de temps des appels publics du module événements.
+ *
+ * Ces lectures se font en SSR : un fetch sans borne bloque le pré-rendu
+ * jusqu'au plafond de Next (60 s) et fait échouer la page quand l'API est
+ * lente. Les fonctions rendent déjà `null`/vide sur erreur réseau, donc une
+ * borne courte transforme une panne en état vide honnête.
+ */
+export const EVENTS_FETCH_TIMEOUT_MS = 8000;
+
+/**
+ * Signal de timeout à passer à `fetch`. Une constante `AbortSignal` ne peut
+ * pas être partagée entre appels : un `AbortSignal` déjà déclenché reste
+ * déclenché, donc le second appel échouerait systématiquement. On fabrique
+ * donc un signal neuf par requête.
+ */
+export function eventsFetchSignal(): AbortSignal {
+  return AbortSignal.timeout(EVENTS_FETCH_TIMEOUT_MS);
+}
+
 /** Item public de l'annuaire (PublicEventResource + organisateur). */
 export interface PublicEventSummary {
   slug: string;
@@ -113,6 +133,7 @@ export async function searchPublicEvents(
         // Annuaire public : cache court côté serveur (les publications sont
         // rares, la fraîcheur à la minute suffit au SEO).
         next: { revalidate: 60 },
+        signal: eventsFetchSignal(),
       },
     );
 
@@ -141,6 +162,7 @@ export async function getPublicEvent(slug: string): Promise<PublicEventProfile |
       {
         headers: { Accept: 'application/json' },
         next: { revalidate: 60 },
+        signal: eventsFetchSignal(),
       },
     );
 
