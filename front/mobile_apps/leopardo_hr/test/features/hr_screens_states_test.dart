@@ -111,7 +111,8 @@ void main() {
       expect(find.byType(EmptyState), findsOneWidget);
     });
 
-    testWidgets('erreur → EmptyState + bouton de reprise, sans exception brute', (
+    testWidgets('erreur → EmptyState + bouton de reprise, sans exception brute',
+        (
       tester,
     ) async {
       await pumpMobile(
@@ -149,7 +150,9 @@ void main() {
       await pumpMobile(
         tester,
         const OrganigrammeScreen(),
-        overrides: [orgChartProvider.overrideWith((ref) async => [tree()])],
+        overrides: [
+          orgChartProvider.overrideWith((ref) async => [tree()])
+        ],
         surfaceSize: const Size(430, 1200),
       );
       await tester.pumpAndSettle();

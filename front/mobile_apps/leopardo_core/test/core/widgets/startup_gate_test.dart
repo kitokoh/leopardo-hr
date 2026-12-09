@@ -49,12 +49,14 @@ void main() {
     await tester.pump(const Duration(milliseconds: 20));
 
     expect(find.text('Leopardo Test'), findsOneWidget);
-    expect(find.text('Demarrage en mode securise'), findsOneWidget);
+    // #10458 — le libelle vient desormais du catalogue i18n (`deviceL10n`),
+    // donc avec ses accents : `startupSecureMode` = « Demarrage en mode securise ».
+    expect(find.text('Démarrage en mode sécurisé'), findsOneWidget);
     expect(find.text('Continuer'), findsOneWidget);
 
     await tester.pump(const Duration(milliseconds: 1300));
 
-    expect(find.text('Demarrage en mode securise'), findsNothing);
+    expect(find.text('Démarrage en mode sécurisé'), findsNothing);
     expect(find.text('Real app screen'), findsOneWidget);
   });
 }
