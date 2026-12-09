@@ -130,7 +130,7 @@ class _StartupRuntimeError extends StatelessWidget {
   /// helper du catalogue qui resout la locale de l'appareil sans
   /// `BuildContext` (pattern #5278) — aucune chaine en dur.
   String _startupErrorLabel() {
-    final label = deviceL10n.startupDisplayError;
+    final label = deviceL10n.startupErrorTitle;
     // Le detail technique n'est utile qu'en debug : en release il exposerait
     // des informations internes a l'utilisateur final.
     return kDebugMode ? '$label\n${details.exceptionAsString()}' : label;

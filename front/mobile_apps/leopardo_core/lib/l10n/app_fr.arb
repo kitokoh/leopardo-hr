@@ -8230,5 +8230,7 @@
   "stockMobileCreate": "Créer",
   "stockMobileUnitCostHint": "Coût unitaire",
   "stockMobileNoProducts": "Aucun produit pour le moment",
-  "startupDisplayError": "Erreur d'affichage Leopardo RH"
+  "startupErrorTitle": "Erreur d'affichage Leopardo RH",
+  "startupSecureMode": "Démarrage en mode sécurisé",
+  "startupPartialInit": "Initialisation partielle"
 }

@@ -4,6 +4,9 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:leopardo_core/core/theme/app_colors.dart';
 import 'package:leopardo_core/core/theme/app_typography.dart';
+// #10458 - les libelles de l'ecran de demarrage passent par le catalogue i18n
+// (`deviceL10n`, pattern #5278) : plus aucune chaine francaise codee en dur.
+import 'package:leopardo_core/l10n/l10n.dart';
 
 typedef StartupInitializer = Future<void> Function();
 
@@ -57,11 +60,11 @@ class _StartupGateState extends State<StartupGate> {
     } on TimeoutException catch (error, stackTrace) {
       debugPrint('${widget.appName} critical startup timed out: $error');
       debugPrintStack(stackTrace: stackTrace);
-      warning = 'Demarrage en mode securise';
+      warning = deviceL10n.startupSecureMode;
     } catch (error, stackTrace) {
       debugPrint('${widget.appName} critical startup failed: $error');
       debugPrintStack(stackTrace: stackTrace);
-      warning = 'Initialisation partielle';
+      warning = deviceL10n.startupPartialInit;
     }
 
     if (mounted) {
