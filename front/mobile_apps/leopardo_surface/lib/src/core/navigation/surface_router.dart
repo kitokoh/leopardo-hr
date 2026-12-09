@@ -13,6 +13,8 @@ import '../../features/journeys/screens/retail_order_screen.dart';
 import '../../features/journeys/screens/stay_reservation_screen.dart';
 import '../../features/journeys/screens/travel_journey_screen.dart';
 import '../../features/journeys/screens/vertical_directory_screen.dart';
+import '../../features/journeys/screens/market_sellers_screen.dart';
+import '../../features/journeys/screens/trade_company_screen.dart';
 import '../../features/journeys/screens/vtc_journey_screen.dart';
 import '../../features/surface/domain/surface_identity.dart';
 import '../../features/tabs/secondary_tabs.dart';
@@ -196,6 +198,12 @@ List<RouteBase> surfaceDetailRoutes(SurfaceVertical vertical) {
     case SurfaceVertical.retail:
       return [
         GoRoute(
+          path: '/boutiques',
+          builder: (context, state) => MarketSellersScreen(
+            onOpenSeller: (seller) => context.push('/boutiques/${seller.slug}'),
+          ),
+        ),
+        GoRoute(
           path: '/boutiques/:slug',
           builder: (context, state) => RetailOrderScreen(
             sellerSlug: state.pathParameters['slug'] ?? '',
@@ -224,15 +232,20 @@ List<RouteBase> surfaceDetailRoutes(SurfaceVertical vertical) {
         ),
       ];
     case SurfaceVertical.trade:
-      // La verticale B2B n'a pas d'écran transactionnel : sa fiche est
-      // l'annuaire lui-même, avec une demande de contact. Le chemin public
-      // `/entreprises/{slug}` ouvre donc l'annuaire pré-filtré.
+      // La verticale B2B a une fiche publique dediee (profil + catalogue
+      // produits, deux endpoints distincts). L'annuaire reste servi par
+      // `/entreprises` pour la recherche.
       return [
         GoRoute(
-          path: '/entreprises/:slug',
+          path: '/entreprises',
           builder: (context, state) => VerticalDirectoryScreen(
             verticalCode: vertical.code,
-            initialSlug: state.pathParameters['slug'],
+          ),
+        ),
+        GoRoute(
+          path: '/entreprises/:slug',
+          builder: (context, state) => TradeCompanyScreen(
+            slug: state.pathParameters['slug'] ?? '',
           ),
         ),
       ];

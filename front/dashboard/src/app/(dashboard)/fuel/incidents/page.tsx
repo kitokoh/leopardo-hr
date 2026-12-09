@@ -49,7 +49,6 @@ import {
   readCollection,
   readCollectionPage,
   todayIso,
-  type CollectionMeta,
   type FuelIncident,
   type FuelMaintenanceTask,
   type FuelStationOption,
@@ -465,7 +464,6 @@ export default function FuelIncidentsPage() {
       description={t(locale, 'fuel.incidents.subtitle', 'Signalez, assignez et clôturez les incidents ; planifiez la maintenance des équipements.')}
     >
       <ErrorBanner message={error} />
-      {employeesError ? <ErrorBanner message={employeesError} /> : null}
 
       <Section
         title={t(locale, 'fuel.incidents.filtersTitle', 'Filtres')}
@@ -645,22 +643,6 @@ export default function FuelIncidentsPage() {
             />
           </div>
         )}
-        <Pagination
-          page={incidentMeta.current_page}
-          lastPage={incidentMeta.last_page}
-          total={incidentMeta.total}
-          onPageChange={setIncidentPage}
-          disabled={loading}
-          testId="incident-pagination"
-          labels={{
-            previous: t(locale, 'fuel.common.previous', 'Précédent'),
-            next: t(locale, 'fuel.common.next', 'Suivant'),
-            pageOf: (page, lastPage) => t(locale, 'fuel.common.pageOf', 'Page {page} sur {lastPage}')
-              .replace('{page}', String(page))
-              .replace('{lastPage}', String(lastPage)),
-            total: (total) => t(locale, 'fuel.common.total', '{total} au total').replace('{total}', String(total)),
-          }}
-        />
       </Section>
 
       <Section
@@ -736,22 +718,6 @@ export default function FuelIncidentsPage() {
             </table>
           </div>
         )}
-        <Pagination
-          page={taskMeta.current_page}
-          lastPage={taskMeta.last_page}
-          total={taskMeta.total}
-          onPageChange={setTaskPage}
-          disabled={loading}
-          testId="task-pagination"
-          labels={{
-            previous: t(locale, 'fuel.common.previous', 'Précédent'),
-            next: t(locale, 'fuel.common.next', 'Suivant'),
-            pageOf: (page, lastPage) => t(locale, 'fuel.common.pageOf', 'Page {page} sur {lastPage}')
-              .replace('{page}', String(page))
-              .replace('{lastPage}', String(lastPage)),
-            total: (total) => t(locale, 'fuel.common.total', '{total} au total').replace('{total}', String(total)),
-          }}
-        />
       </Section>
 
       <Modal

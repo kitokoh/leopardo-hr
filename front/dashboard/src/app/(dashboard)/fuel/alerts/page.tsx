@@ -415,10 +415,10 @@ export default function FuelAlertsPage() {
           </div>
         )}
         <Pagination
-          page={alertMeta.current_page}
-          lastPage={alertMeta.last_page}
-          total={alertMeta.total}
-          onPageChange={setAlertPage}
+          page={meta.current_page}
+          lastPage={meta.last_page}
+          total={meta.total}
+          onPageChange={setPage}
           disabled={loading}
           testId="alert-pagination"
           labels={{
