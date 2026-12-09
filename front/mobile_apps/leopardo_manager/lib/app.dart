@@ -64,6 +64,13 @@ import 'package:leopardo_core/features/company_branding/providers/tenant_brandin
 import 'package:leopardo_core/features/schedules/screens/schedule_list_screen.dart';
 import 'package:leopardo_core/features/attendance_geo/screens/attendance_geo_dashboard_screen.dart';
 import 'package:leopardo_core/features/attendance_geo/screens/pending_sessions_screen.dart';
+// #10469 (suivi) — écrans Production (BC-42) et Farm OS migrés depuis Expo :
+// ils vivaient dans `leopardo_core` mais n'étaient branchés dans AUCUN routeur
+// (code mort). Le manifeste mobile les sert désormais (MobileExperienceService)
+// et ces routes les rendent atteignables — sans quoi la suppression d'Expo
+// retirait le seul accès mobile à ces deux verticales.
+import 'package:leopardo_core/features/production/screens/production_screen.dart';
+import 'package:leopardo_core/features/farm/screens/farm_dashboard_screen.dart';
 
 import 'package:leopardo_core/l10n/l10n.dart';
 
@@ -407,6 +414,21 @@ final routerProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: '/attendance/geo/pending',
             builder: (context, state) => const PendingGeoSessionsScreen(),
+          ),
+          // ── Verticales terrain migrées depuis Expo (#10469 suivi) ────────────
+          // Production (BC-42) — le producteur terrain agit sur ses ordres.
+          // Entrée pilotée par le manifeste backend (`mobileExperience`,
+          // module `production`, flag tenant `production`) comme /ai-chat ou
+          // /vehicle-map : la carte n'est cliquable que si le flag est actif.
+          GoRoute(
+            path: '/production',
+            builder: (context, state) => const ProductionScreen(),
+          ),
+          // Farm OS — tableau de bord de l'exploitation (élevage, opérations,
+          // parcelles). Même mécanique : module `farm_os`, flag `farm_os`.
+          GoRoute(
+            path: '/farm',
+            builder: (context, state) => const FarmDashboardScreen(),
           ),
         ],
       ),
