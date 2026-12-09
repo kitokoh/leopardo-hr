@@ -3,7 +3,6 @@ import 'dart:async';
 // `kDebugMode` n'est pas re-exporte par `material_ui` : import explicite.
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:hive_flutter/hive_flutter.dart';
@@ -19,7 +18,6 @@ import 'package:leopardo_core/core/i18n/device_locale.dart';
 import 'package:leopardo_core/l10n/l10n.dart';
 import 'package:leopardo_core/core/theme/app_typography.dart';
 // `deviceL10n` : libelles hors BuildContext (pattern #5278).
-import 'package:leopardo_core/l10n/l10n.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();

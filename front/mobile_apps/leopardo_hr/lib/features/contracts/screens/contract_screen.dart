@@ -9,7 +9,6 @@ import 'package:leopardo_core/core/utils/currency_format.dart';
 import 'package:leopardo_core/l10n/l10n.dart';
 import 'package:intl/intl.dart';
 import 'package:leopardo_hr/features/contracts/providers/contract_provider.dart';
-import 'package:intl/intl.dart';
 
 /// #10454 — l'écran suit le thème (clair/sombre) et la marque du tenant :
 /// les couleurs passent par les accesseurs sensibles au thème de `AppColors`
