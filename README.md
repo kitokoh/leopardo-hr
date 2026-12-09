@@ -69,7 +69,7 @@ Leopardo is a suite, not a single undifferentiated application. Each module has 
 | **Platform Administration** | Leopardo admin | Core | Platform configuration, tenant lifecycle, support and commercial operations. |
 | **Commercial CRM** | Leopardo admin only | Existing / evolving | Leopardo’s own acquisition, trials, onboarding and customer conversion pipeline. |
 | **Vertical solutions** | Tenant-activable sector packs | Pilot | Travel agencies, restaurants & delivery, fuel stations, schools, healthcare, pharmacies, retail, hospitality, VTC, farm, international trade and made-to-order production — see below. |
-| **Mobile suite** | Flutter apps and Expo apps | Core / evolving | Employee, manager, HR, marketing, platform administration, plus sector apps (restaurant, retail, pharmacy, travel, mobility, careers, hospitality, trade, cameras, accounting, public surface). The Expo app also carries the **Production** producer workspace (work orders, assigned tasks, quality and material status). |
+| **Mobile suite** | Flutter apps | Core / evolving | Employee, manager, HR, marketing, platform administration, plus sector apps (restaurant, retail, pharmacy, travel, mobility, careers, hospitality, trade, cameras, accounting, public surface). The **Production** producer workspace (work orders, assigned tasks, quality and material status) and **Farm OS** field workspace live in `leopardo_core` and are surfaced by the manager app. |
 | **Desktop clients** | Future targeted clients | Planned | Only justified desktop workflows such as intensive accounting or kiosk operation. |
 
 ### Vertical solutions — sector packs on a shared foundation
@@ -106,7 +106,6 @@ The table above describes product intent. The inventory below is measured on the
 | Tenant migrations | 537 | `ls api/database/migrations/tenant \| wc -l` |
 | Backend test files (`*Test.php`) | 1,544 | `find api/tests -name '*Test.php' \| wc -l` |
 | Flutter apps (`front/mobile_apps/leopardo_*`) | 21 | `ls -d front/mobile_apps/leopardo_* \| wc -l` |
-| Expo apps (`front/mobile_expo/*`) | 2 | `ls -d front/mobile_expo/*/ \| wc -l` |
 | CI workflows (`.github/workflows/*.yml`) | 89 | `ls .github/workflows/*.yml \| wc -l` |
 | Governance and quality guards (`dev-hub/tools/*.sh`) | 148 | `ls dev-hub/tools/*.sh \| wc -l` |
 | Documentation files (`docs/**/*.md`) | 1,293 | `find docs -name '*.md' \| wc -l` |
