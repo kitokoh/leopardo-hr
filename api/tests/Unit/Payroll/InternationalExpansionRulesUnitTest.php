@@ -114,19 +114,29 @@ class InternationalExpansionRulesUnitTest extends TestCase
         self::assertSame(162500.0, $rules->calculateIncomeTax(1000000.0));
     }
 
-    public function test_nigeria_rent_relief_is_declared_not_automatic(): void
+    /**
+     * Couverture manquante : la rent relief du NTA 2025 (20 % du loyer annuel
+     * déclaré, plafonnée à 500 000 NGN/an) n'était assertée nulle part.
+     * Elle ne doit jamais être déduite sans déclaration de loyer.
+     */
+    public function test_nigeria_rent_relief_is_capped_at_500000(): void
     {
-        // #10445 — la rent relief du NTA 2025 (20 % du loyer annuel, plafonnée
-        // à 500 000 NGN/an) n'était assertée nulle part. Elle n'est PAS
-        // automatique : sans déclaration, l'impôt reste 162 500,00.
-        $withoutRent = new NigeriaPayrollRules;
-        self::assertSame(162500.0, $withoutRent->calculateIncomeTax(1000000.0));
+        $rules = new NigeriaPayrollRules;
 
-        // Avec 10 000 000 de loyer annuel : relief = min(2 000 000 ; 500 000)
-        // = 500 000 → base 11 500 000 → 330 000 + 8 500 000 × 18 % = 1 860 000
-        // → /12 = 155 000,00.
-        $withRent = (new NigeriaPayrollRules)->withAnnualRent(10000000.0);
-        self::assertSame(155000.0, $withRent->calculateIncomeTax(1000000.0));
+        // Loyer annuel 10 000 000 → 20 % = 2 000 000, plafonné à 500 000.
+        // Base imposable = 12 000 000 − 500 000 = 11 500 000.
+        //   0 %  ×    800 000 =         0
+        //   15 % ×  2 200 000 =   330 000
+        //   18 % ×  8 500 000 = 1 530 000
+        //   total annuel       = 1 860 000 → /12 = 155 000.
+        self::assertSame(
+            155000.0,
+            $rules->withAnnualRent(10000000.0)->calculateIncomeTax(1000000.0),
+        );
+
+        // Sans déclaration de loyer, aucun allègement : la rent relief n'est
+        // pas automatique (contrat de bail + quittances exigés).
+        self::assertSame(162500.0, $rules->calculateIncomeTax(1000000.0));
     }
 
     public function test_kenya_paye_applies_personal_relief(): void

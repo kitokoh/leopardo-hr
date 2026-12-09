@@ -85,7 +85,7 @@ export default function FuelSalesPage() {
     } finally {
       setLoading(false);
     }
-  }, [locale, salePage, sessionPage]);
+  }, [locale, salePage, sessionPage, setSaleMeta, setSessionMeta]);
 
   useEffect(() => {
     void load();

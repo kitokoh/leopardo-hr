@@ -1349,6 +1349,7 @@
             <file>tests/Feature/Security/EmployeeEncryptionTest.php</file>
             <file>tests/Feature/Security/EmployeeExtraDataMaskingTest.php</file>
             <file>tests/Feature/Security/EmployeeTwoFaSecretsHiddenTest.php</file>
+            <file>tests/Feature/Security/ErrorLocaleConsistencyTest.php</file>
             <file>tests/Feature/Security/EvaluationSecurityTest.php</file>
             <file>tests/Feature/Security/ExceptionRendererSanitizationTest.php</file>
             <file>tests/Feature/Security/FkChainTenantIsolationTest.php</file>
@@ -2804,6 +2805,7 @@
             <file>tests/Feature/Security/DomainExceptionFallbackSanitizationTest.php</file>
             <file>tests/Feature/Security/EmployeeExtraDataMaskingTest.php</file>
             <file>tests/Feature/Security/EmployeeTwoFaSecretsHiddenTest.php</file>
+            <file>tests/Feature/Security/ErrorLocaleConsistencyTest.php</file>
             <file>tests/Feature/Security/ExceptionRendererSanitizationTest.php</file>
             <file>tests/Feature/Security/HttpErrorLocalizedMessageTest.php</file>
             <file>tests/Feature/Security/HttpPageFetcherSsrfTest.php</file>

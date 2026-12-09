@@ -352,13 +352,12 @@ return [
             'default' => false,
             'since' => '4.38.0',
             'killable' => true,
-            // BC-44 (et non BC-43 : `BC-43` est le Salon, cf.
-            // docs/CONTRIBUTING_DDD.md). La description est reprise MOT POUR MOT
-            // de `ModuleRegistry::ENTRIES['events']` : `ModuleRegistryTest::
+            // La description est reprise MOT POUR MOT de
+            // `ModuleRegistry::ENTRIES['events']` : `ModuleRegistryTest::
             // test_flags_projection_is_byte_identical_to_legacy_config` compare
             // les deux tableaux avec `assertSame`, donc une seule virgule de
-            // différence fait échouer la parité registre <-> legacy.
-            'description' => 'Verticale Événements (BC-44, #10284 ; gate `module.events`) : création et pilotage d’événements, billetterie avec QR signé et contrôle d’accès, budget, prestataires et checklist, invités et RSVP, page publique par événement et vitrine grand public.',
+            // difference fait echouer la parite registre <-> legacy.
+            'description' => 'Verticale Événements (BC-43, #10284 ; gate `module.events`) : création et pilotage d\'événements (mariages, cérémonies, concerts), billetterie avec QR signé et contrôle d\'accès à l\'entrée, budget, prestataires et checklist de production, liste d\'invités et RSVP, page publique par événement publiable et supprimable en fin d\'événement, vitrine grand public.',
         ],
     ],
 ];

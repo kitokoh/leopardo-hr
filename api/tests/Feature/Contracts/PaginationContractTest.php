@@ -65,13 +65,34 @@ final class PaginationContractTest extends TestCase
         $this->assertSame(10, Pagination::perPage(Request::create('/?per_page=10', 'GET')));
     }
 
+    /**
+     * L'invariant du contrat n'est pas « 1 » mais « jamais 0 » : le DTO
+     * retombe sur SON défaut (20, cf. `PaginationDTO::$perPage`) pour toute
+     * valeur invalide, exactement comme `Pagination::clamp(0, 20)`.
+     * L'assertion précédente (`assertSame(1, …)`) contredisait à la fois le
+     * DTO et `PaginationBoundsTest::test_pagination_dto_*` (qui asserte 20)
+     * et était donc rouge en permanence.
+     */
     public function test_pagination_dto_never_yields_zero(): void
     {
         $dto = \App\Shared\DTOs\PaginationDTO::fromArray(['per_page' => 0]);
 
-        // #10445 — le DTO retombe sur SON défaut (20), comme `PaginationBoundsTest`
-        // l'asserte pour les mêmes entrées. L'ancien `assertSame(1, ...)`
-        // contredisait le reste de la suite.
         $this->assertSame(20, $dto->perPage);
+        $this->assertGreaterThanOrEqual(1, $dto->perPage);
+    }
+
+    /**
+     * Le vrai risque de la régression #10330 : `per_page=0` atteignant
+     * `LengthAwarePaginator` (DivisionByZeroError → 500). Aucune valeur
+     * d'entrée ne doit produire un `perPage` nul.
+     */
+    public function test_pagination_dto_never_yields_zero_for_any_input(): void
+    {
+        foreach ([0, '0', -1, '-5', '', null, 'abc', 1, 100, 100000] as $input) {
+            $dto = \App\Shared\DTOs\PaginationDTO::fromArray(['per_page' => $input]);
+
+            $this->assertGreaterThanOrEqual(1, $dto->perPage, 'per_page='.var_export($input, true));
+            $this->assertLessThanOrEqual(Pagination::MAX_PER_PAGE, $dto->perPage);
+        }
     }
 }

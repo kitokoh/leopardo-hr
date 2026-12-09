@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:ui' show PlatformDispatcher;
 
 // `kDebugMode` n'est pas re-exporte par `material_ui` : import explicite.
 import 'package:flutter/foundation.dart' show kDebugMode;
@@ -17,6 +16,7 @@ import 'package:sentry_flutter/sentry_flutter.dart';
 import 'app.dart';
 
 import 'package:leopardo_core/core/i18n/device_locale.dart';
+import 'package:leopardo_core/l10n/l10n.dart';
 import 'package:leopardo_core/core/theme/app_typography.dart';
 // `deviceL10n` : libelles hors BuildContext (pattern #5278).
 import 'package:leopardo_core/l10n/l10n.dart';
@@ -128,17 +128,11 @@ class _StartupRuntimeError extends StatelessWidget {
   /// Libelle de l'ecran de secours, dans la langue du device.
   ///
   /// `ErrorWidget.builder` est construit hors de l'arbre `MaterialApp` :
-  /// `context.l10n` n'existe pas ici. On passe donc par [deviceL10n], le
-  /// helper prevu exactement pour ce cas (pattern #5278 : providers,
-  /// repositories, callbacks sans BuildContext) — il derive la locale de
-  /// l'appareil et retombe sur le francais.
-  ///
-  /// Les libelles vivaient EN DUR dans un `switch` sur `languageCode` :
-  /// la garde `check-i18n-diff.js` les a signales comme du texte
-  /// utilisateur hors catalogue (4 chaines, #10453). La cle
-  /// `startupErrorTitle` existe desormais dans les 4 ARB.
+  /// `context.l10n` n'existe pas ici. On passe donc par `deviceL10n`, le
+  /// helper du catalogue qui resout la locale de l'appareil sans
+  /// `BuildContext` (pattern #5278) — aucune chaine en dur.
   String _startupErrorLabel() {
-    final label = deviceL10n.startupErrorTitle;
+    final label = deviceL10n.startupDisplayError;
     // Le detail technique n'est utile qu'en debug : en release il exposerait
     // des informations internes a l'utilisateur final.
     return kDebugMode ? '$label\n${details.exceptionAsString()}' : label;
@@ -160,8 +154,9 @@ class _StartupRuntimeError extends StatelessWidget {
             // #audit-mobile : l'apostrophe avait ete perdue (« Erreur d
             // affichage ») et l'exception brute etait affichee meme en release.
             // `ErrorWidget.builder` s'execute HORS de l'arbre MaterialApp :
-            // `context.l10n` n'y est pas disponible, on lit donc la locale du
-            // device directement. Le detail technique reste en debug seulement.
+            // `context.l10n` n'y est pas disponible : `deviceL10n` resout la
+            // locale du device via le catalogue. Le detail technique reste en
+            // debug seulement.
             _startupErrorLabel(),
             textAlign: TextAlign.center,
             style: const TextStyle(

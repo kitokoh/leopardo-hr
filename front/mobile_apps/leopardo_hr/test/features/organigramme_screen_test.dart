@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:leopardo_core/core/widgets/empty_state.dart';
 import 'package:leopardo_hr/features/organigramme/data/organigramme_repository.dart';
@@ -96,7 +96,9 @@ void main() {
       await pumpMobile(
         tester,
         const OrganigrammeScreen(),
-        overrides: [orgChartProvider.overrideWith((ref) async => [tree])],
+        overrides: [
+          orgChartProvider.overrideWith((ref) async => [tree])
+        ],
       );
       await tester.pumpAndSettle();
 
@@ -117,7 +119,9 @@ void main() {
       await pumpMobile(
         tester,
         const OrganigrammeScreen(),
-        overrides: [orgChartProvider.overrideWith((ref) async => [tree])],
+        overrides: [
+          orgChartProvider.overrideWith((ref) async => [tree])
+        ],
       );
       await tester.pumpAndSettle();
 
@@ -154,7 +158,9 @@ void main() {
       await pumpMobile(
         tester,
         const OrganigrammeScreen(),
-        overrides: [orgChartProvider.overrideWith((ref) async => [tree])],
+        overrides: [
+          orgChartProvider.overrideWith((ref) async => [tree])
+        ],
       );
       await tester.pumpAndSettle();
 
@@ -175,7 +181,8 @@ void main() {
   });
 
   group('OrgNode.fromJson — nom manquant', () {
-    test('compose le nom depuis first_name / last_name quand name est absent', () {
+    test('compose le nom depuis first_name / last_name quand name est absent',
+        () {
       final n = OrgNode.fromJson({
         'id': 1,
         'first_name': 'Samia',
