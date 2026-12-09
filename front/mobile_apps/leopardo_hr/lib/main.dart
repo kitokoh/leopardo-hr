@@ -138,11 +138,6 @@ class _StartupRuntimeError extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final label = labelFor(PlatformDispatcher.instance.locale);
-    // #10458 — le détail technique de l'exception n'est affiché qu'en debug :
-    // en release l'écran de secours reste neutre et ne fuit rien.
-    final text = kDebugMode ? '$label\n${details.exceptionAsString()}' : label;
-
     return ColoredBox(
       color: AppColors.mobileDarkBg,
       child: Center(
