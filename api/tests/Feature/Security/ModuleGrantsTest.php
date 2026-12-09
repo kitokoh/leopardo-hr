@@ -202,9 +202,10 @@ class ModuleGrantsTest extends TestCase
         $this->grant($employee, 'support');
 
         // Le principal d'une AUTRE société ne lit ni n'écrit la composition.
+        // #10400 — binding sous scope tenant → 404 uniforme (anti-énumération).
         Sanctum::actingAs($otherPrincipal);
-        $this->getJson("/api/v1/employees/{$employee->id}/module-grants")->assertStatus(403);
-        $this->putJson("/api/v1/employees/{$employee->id}/module-grants", ['module_keys' => []])->assertStatus(403);
+        $this->getJson("/api/v1/employees/{$employee->id}/module-grants")->assertNotFound();
+        $this->putJson("/api/v1/employees/{$employee->id}/module-grants", ['module_keys' => []])->assertNotFound();
 
         // Un grant posé dans la société A n'ouvre rien à un employé de B.
         $otherEmployee = $this->makeEmployee($otherCompany->id);

@@ -364,7 +364,19 @@ class RlsTenantIsolationTest extends TestCase
         $connection = $this->probeConnection($tenantId);
 
         try {
-            $row = $connection->selectOne('SELECT count(*) AS c FROM shared_tenants.employees');
+            // Le comptage est SCOPÉ aux deux lignes sonde de ce test.
+            //
+            // Compter toute la table rendait le test non hermétique : il
+            // n'utilise pas RefreshDatabase (il a besoin de vraies connexions
+            // multi-rôles, hors transaction), donc les employés créés par
+            // d'autres classes du même worker restent visibles. Une seule
+            // ligne résiduelle portant `company_id = TENANT_A` faisait
+            // échouer l'assertion « RLS doit masquer l'employé du tenant B »
+            // alors que la politique fonctionnait — le test mesurait le
+            // contenu de la base, pas l'isolation.
+            $row = $connection->selectOne(
+                "SELECT count(*) AS c FROM shared_tenants.employees WHERE email IN ('rls-a@probe.test', 'rls-b@probe.test')"
+            );
 
             return (int) ($row->c ?? 0);
         } finally {
