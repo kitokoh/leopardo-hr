@@ -272,7 +272,7 @@ jobs:
           # Attente de santé (best effort : le spin-up Render gratuit peut être lent).
           if [[ -n "${HEALTH_URL:-}" ]]; then
             for attempt in $(seq 1 15); do
-              if curl -fsS --max-time 15 "${HEALTH_URL}" | grep -q '"status":"ok"'; then
+              if grep -q '"status":"ok"' <<< "$(curl -fsS --max-time 15 "${HEALTH_URL}")"; then
                 echo "API prod saine après bascule (tentative ${attempt})."
                 healthy=1; break
               fi

@@ -498,7 +498,7 @@ jobs:
           for attempt in {1..60}; do
             main_sha7="$(git ls-remote "https://github.com/${GITHUB_REPOSITORY}.git" refs/heads/main 2>/dev/null | awk '{print substr($1,1,7)}' || true)"
             body="$(curl --silent --show-error --max-time 20 "${URL}" || true)"
-            if echo "${body}" | grep -q '"status":"ok"'; then
+            if grep -q '"status":"ok"' <<< "${body}"; then
               version="$(echo "${body}" | sed -n 's/.*"version":"\([^"]*\)".*/\1/p' || echo '')"
               uptime="$(echo "${body}" | sed -n 's/.*"uptime_seconds":\([0-9]*\).*/\1/p' || echo 0)"
               echo "  [${attempt}/60] instance version=${version:-inconnue} (main=${main_sha7:-?}, baseline=${baseline}, uptime=${uptime}s)"
