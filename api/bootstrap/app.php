@@ -479,11 +479,20 @@ return Application::configure(basePath: dirname(__DIR__))
                 return null;
             }
 
+            // #10442 — `SetLocale` est déclaré dans le groupe `api` : il ne
+            // s'exécute QUE si une route a été trouvée. Les 404 (route
+            // inconnue) et 405 (méthode non supportée) sont rendus AVANT lui,
+            // donc avec `config('app.locale')` : la même API répondait 401 en
+            // français et 404/405 en anglais. On rejoue la résolution du
+            // middleware elle-même (préférence utilisateur → Accept-Language
+            // → défaut), sans dupliquer la logique.
+            $errorLocale = SetLocale::resolveLocale($request);
+
             if ($exception->getStatusCode() === 404) {
                 return new JsonResponse([
                     'error' => 'RESOURCE_NOT_FOUND',
                     'message' => 'RESOURCE_NOT_FOUND',
-                    'localized_message' => __('errors.NOT_FOUND'),
+                    'localized_message' => __('errors.NOT_FOUND', [], $errorLocale),
                 ], 404);
             }
 
@@ -545,7 +554,7 @@ return Application::configure(basePath: dirname(__DIR__))
                 $response = new JsonResponse([
                     'error' => $code,
                     'message' => $code,
-                    'localized_message' => __("errors.{$code}", [], $request->getLocale()),
+                    'localized_message' => __("errors.{$code}", [], $errorLocale),
                 ], $statusCode);
 
                 // Issue #1774 : préserver les headers du throttling
@@ -566,7 +575,7 @@ return Application::configure(basePath: dirname(__DIR__))
                 // porte désormais localized_message (forme standard API) —
                 // error/message gardent le contrat existant (messages
                 // statiques volontaires exposés, cf. #3810).
-                'localized_message' => __("errors.{$code}", [], $request->getLocale()),
+                'localized_message' => __("errors.{$code}", [], $errorLocale),
             ], $statusCode);
 
             // Issue #1774 : préserver les headers du throttling
