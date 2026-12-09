@@ -143,9 +143,8 @@ class FarmDashboard {
         : const <String, dynamic>{};
 
     final livestock = map['livestock'];
-    final livestockMap = livestock is Map
-        ? livestock.cast<String, dynamic>()
-        : null;
+    final livestockMap =
+        livestock is Map ? livestock.cast<String, dynamic>() : null;
     final today = FarmSectionCount.fromJson(
       map['today_operations'] is Map
           ? (map['today_operations'] as Map).cast<String, dynamic>()
@@ -170,12 +169,10 @@ class FarmDashboard {
       enabledCapabilities: capabilities is List
           ? capabilities.whereType<String>().toList()
           : const [],
-      livestockBatches: livestockMap == null
-          ? null
-          : _int(livestockMap['batches']),
-      presentHead: livestockMap == null
-          ? null
-          : _int(livestockMap['present_head']),
+      livestockBatches:
+          livestockMap == null ? null : _int(livestockMap['batches']),
+      presentHead:
+          livestockMap == null ? null : _int(livestockMap['present_head']),
       healthRemindersDue: livestockMap == null
           ? null
           : _int(livestockMap['health_reminders_due']),
@@ -183,9 +180,8 @@ class FarmDashboard {
       lateOperations: late.count,
       parcels: parcels.count,
       emptyStateCode: emptyMap == null ? null : _str(emptyMap['code']),
-      emptyStateNextAction: emptyMap == null
-          ? null
-          : _str(emptyMap['next_action']),
+      emptyStateNextAction:
+          emptyMap == null ? null : _str(emptyMap['next_action']),
     );
   }
 }
@@ -218,18 +214,17 @@ class FarmLivestockSummary {
           : const {},
       production: production is List
           ? production
-                .whereType<Map>()
-                .map(
-                  (e) =>
-                      FarmProductionRecord.fromJson(e.cast<String, dynamic>()),
-                )
-                .toList()
+              .whereType<Map>()
+              .map(
+                (e) => FarmProductionRecord.fromJson(e.cast<String, dynamic>()),
+              )
+              .toList()
           : const [],
       alerts: alerts is List
           ? alerts
-                .whereType<Map>()
-                .map((e) => FarmAlert.fromJson(e.cast<String, dynamic>()))
-                .toList()
+              .whereType<Map>()
+              .map((e) => FarmAlert.fromJson(e.cast<String, dynamic>()))
+              .toList()
           : const [],
       costsComplete: costs is Map ? costs['is_complete'] == true : null,
     );

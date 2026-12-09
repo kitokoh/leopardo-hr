@@ -25,6 +25,6 @@ final productionWorkOrdersProvider = FutureProvider<List<ProductionWorkOrder>>((
 /// Détail d'un ordre de production (tâches + besoins matière).
 final productionWorkOrderProvider =
     FutureProvider.family<ProductionWorkOrder, int>((ref, id) async {
-      final repo = ref.watch(productionRepositoryProvider);
-      return repo.getWorkOrder(id);
-    });
+  final repo = ref.watch(productionRepositoryProvider);
+  return repo.getWorkOrder(id);
+});

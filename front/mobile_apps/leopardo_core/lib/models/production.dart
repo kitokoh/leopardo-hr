@@ -296,19 +296,19 @@ class ProductionWorkOrder {
           : const [],
       tasks: tasks is List
           ? tasks
-                .whereType<Map>()
-                .map((e) => ProductionTask.fromJson(e.cast<String, dynamic>()))
-                .toList()
+              .whereType<Map>()
+              .map((e) => ProductionTask.fromJson(e.cast<String, dynamic>()))
+              .toList()
           : const [],
       materialRequirements: materials is List
           ? materials
-                .whereType<Map>()
-                .map(
-                  (e) => ProductionMaterialRequirement.fromJson(
-                    e.cast<String, dynamic>(),
-                  ),
-                )
-                .toList()
+              .whereType<Map>()
+              .map(
+                (e) => ProductionMaterialRequirement.fromJson(
+                  e.cast<String, dynamic>(),
+                ),
+              )
+              .toList()
           : const [],
       dueAt: _str(json['due_at']),
       releasedAt: _str(json['released_at']),
@@ -357,11 +357,11 @@ class ProductionAvailability {
       reason: _str(json['reason']) ?? '',
       shortages: shortages is List
           ? shortages
-                .whereType<Map>()
-                .map(
-                  (e) => ProductionShortage.fromJson(e.cast<String, dynamic>()),
-                )
-                .toList()
+              .whereType<Map>()
+              .map(
+                (e) => ProductionShortage.fromJson(e.cast<String, dynamic>()),
+              )
+              .toList()
           : const [],
     );
   }

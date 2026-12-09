@@ -58,7 +58,8 @@ class ProductionScreen extends ConsumerWidget {
                 EmptyState(
                   icon: Icons.precision_manufacturing_outlined,
                   title: 'Vous n etes pas producteur',
-                  description: 'Cet espace sert aux producteurs d atelier. Demandez a votre responsable de vous declarer producteur pour voir vos ordres de production.',
+                  description:
+                      'Cet espace sert aux producteurs d atelier. Demandez a votre responsable de vous declarer producteur pour voir vos ordres de production.',
                 ),
               ],
             );
@@ -100,7 +101,8 @@ class _WorkOrderList extends ConsumerWidget {
                 EmptyState(
                   icon: Icons.inventory_2_outlined,
                   title: 'Aucun ordre de production',
-                  description: 'Aucun ordre ne vous est affecte pour le moment. Les nouveaux ordres apparaitront ici.',
+                  description:
+                      'Aucun ordre ne vous est affecte pour le moment. Les nouveaux ordres apparaitront ici.',
                 ),
               ],
             );

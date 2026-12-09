@@ -64,8 +64,7 @@ class FarmDashboardScreen extends ConsumerWidget {
                   EmptyState(
                     icon: Icons.agriculture_outlined,
                     title: 'Exploitation non configuree',
-                    description:
-                        dashboard.emptyStateNextAction ??
+                    description: dashboard.emptyStateNextAction ??
                         'Aucune donnee d exploitation pour le moment.',
                   ),
                 ],

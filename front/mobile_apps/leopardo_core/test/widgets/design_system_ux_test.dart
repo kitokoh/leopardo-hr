@@ -18,9 +18,9 @@ import 'package:leopardo_core/core/widgets/mobile_surface.dart';
 /// l'autre, et elle décrit exactement ce que le widget déclare.
 void main() {
   Widget wrap(Widget child) => MaterialApp(
-    theme: ThemeData.dark(useMaterial3: true),
-    home: Scaffold(body: child),
-  );
+        theme: ThemeData.dark(useMaterial3: true),
+        home: Scaffold(body: child),
+      );
 
   /// Le premier [Semantics] rencontré sous [finder] est celui que le widget
   /// pose lui-même (les `InkWell` internes en ajoutent d'autres plus bas).
