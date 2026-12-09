@@ -53,7 +53,7 @@
         "fr": "820b58e1f079f5568781988e5a9c0a3a652f19f51e87c324e48f339491c2f080",
         "tr": "3c979d28d1cdf496b371a7607ffb77e6a6538edea9da47d846aadf956e053124"
       },
-      "updated_at": "2026-12-09T14:34:30.448Z"
+      "updated_at": "2026-12-09T15:05:42.040Z"
     },
     "admin": {
       "checksums": {
@@ -62,7 +62,7 @@
         "fr": "8f91630a92d063505b5159c042abab22078f3dc591a116398eacd503ad2bfe6b",
         "tr": "a0738b14ee23f804212ee6e42e58f9ce8d5c27effd0aa2912a6d0802ddd84243"
       },
-      "updated_at": "2026-12-09T14:34:30.551Z"
+      "updated_at": "2026-12-09T15:05:42.120Z"
     },
     "dashboard": {
       "checksums": {
@@ -71,7 +71,7 @@
         "fr": "820b58e1f079f5568781988e5a9c0a3a652f19f51e87c324e48f339491c2f080",
         "tr": "3c979d28d1cdf496b371a7607ffb77e6a6538edea9da47d846aadf956e053124"
       },
-      "updated_at": "2026-12-09T14:34:30.665Z"
+      "updated_at": "2026-12-09T15:05:42.215Z"
     }
   }
 }

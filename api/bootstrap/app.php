@@ -265,11 +265,11 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withExceptions(function (Exceptions $exceptions) {
         Integration::handles($exceptions);
 
-        // #10442 / #3810 (suite) — `SetLocale` vit dans le groupe `api`, donc il
-        // ne s'exécute JAMAIS quand aucune route ne matche : un 404 ou un 405
-        // était rendu avec `config('app.locale')` ('en') alors qu'un 401
-        // (route trouvée, middleware exécuté) sortait en français
-        // (`Language::DEFAULT` = 'fr'). Mesuré sur l'API servie :
+        // #10442 — `SetLocale` vit dans le groupe `api`, donc il ne s'exécute
+        // JAMAIS quand aucune route ne matche : un 404 ou un 405 était rendu
+        // avec `config('app.locale')` ('en') alors qu'un 401 (route trouvée,
+        // middleware exécuté) sortait en français (`Language::DEFAULT` = 'fr').
+        // Mesuré sur l'API servie :
         //   401 -> "Connexion requise."   (fr)
         //   404 -> "Resource not found."  (en)
         //   405 -> "This HTTP method…"    (en)
@@ -493,13 +493,10 @@ return Application::configure(basePath: dirname(__DIR__))
                 return null;
             }
 
-            // #10442 / #3810 (suite) — `SetLocale` est déclaré dans le groupe
-            // `api` : il ne s'exécute QUE si une route a été trouvée. Les 404
-            // (route inconnue) et 405 (méthode non supportée) sont rendus AVANT
-            // lui, donc avec `config('app.locale')` : la même API répondait 401
-            // en français et 404/405 en anglais. On rejoue la résolution du
-            // middleware lui-même (préférence utilisateur → Accept-Language →
-            // défaut), sans dupliquer la logique.
+            // #3810 (suite) / #10442 — localisation cohérente même sans route
+            // matchée : `SetLocale` vit dans le groupe `api` et ne s'exécute
+            // donc pas pour un 404/405. `$resolveErrorLocale` rejoue la même
+            // résolution (préférence utilisateur → Accept-Language → défaut).
             $errorLocale = $resolveErrorLocale($request);
 
             if ($exception->getStatusCode() === 404) {
@@ -526,14 +523,12 @@ return Application::configure(basePath: dirname(__DIR__))
                 400 => 'BAD_REQUEST',
                 401 => 'UNAUTHENTICATED',
                 403 => 'FORBIDDEN',
-                // #3810 (suite) / #10441 — sans cette branche, un 405 tombait
-                // dans `default => 'HTTP_ERROR'` et sortait avec le message brut
-                // du framework (« The DELETE method is not supported for route
-                // api/v1/health. Supported methods: GET, HEAD. ») comme code
-                // machine : anglais non localisé, instable d'une route à
-                // l'autre, et révélant le chemin + l'énumération des méthodes
-                // autorisées. Observé sur `DELETE /api/v1/health` — 200 sur
-                // `GET`, 405 sur `DELETE`.
+                // #10441 — sans cette branche, un 405 sortait avec le message
+                // brut du framework (« The DELETE method is not supported for
+                // route api/v1/health… ») comme code machine : anglais non
+                // localisé, instable d'une route à l'autre, et révélant la
+                // liste des méthodes autorisées. Observé sur
+                // `DELETE /api/v1/health` — 200 sur `GET`, 405 sur `DELETE`.
                 405 => 'METHOD_NOT_ALLOWED',
                 409 => 'CONFLICT',
                 422 => 'VALIDATION_FAILED',
@@ -561,12 +556,14 @@ return Application::configure(basePath: dirname(__DIR__))
             // le renderer AuthorizationException dédié ne se déclenche jamais.
             // Ce message générique ne doit pas servir de code machine : code
             // stable FORBIDDEN + message localisé, comme tout 403 de l'API.
-            // #10441 — le 405 de Symfony porte TOUJOURS un message construit
-            // par le framework (méthode + chemin + méthodes autorisées), jamais
-            // un message volontaire de contrôleur : ni localisé ni stable, et
-            // il énumère les méthodes autorisées. Il rejoint donc
-            // systématiquement la branche assainie, comme le 429.
             if ($statusCode === 429
+                // #10441 — `MethodNotAllowedHttpException` porte le message du
+                // framework (« The DELETE method is not supported for route … »),
+                // pas un message volontaire de contrôleur : ni localisé ni
+                // stable, et il énumère les méthodes autorisées. Il prend donc
+                // la branche assainie (code stable + message localisé).
+                || $statusCode === 405
+                || ($statusCode === 403 && $rawMessage === 'This action is unauthorized.')
                 // #3810 (suite) — `MethodNotAllowedHttpException` porte le
                 // message du framework (« The DELETE method is not supported
                 // for route … »), pas un message volontaire de contrôleur. Il
