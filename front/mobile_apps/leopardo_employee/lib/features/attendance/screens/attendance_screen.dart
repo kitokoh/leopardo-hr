@@ -918,7 +918,7 @@ class _AttendanceScreenState extends ConsumerState<AttendanceScreen> {
           ),
           _WeekStat(
             value:
-                '${totalEarnings.toStringAsFixed(0)}${currencySuffix(currency)}',
+                '${NumberFormat.decimalPattern(deviceIntlNumberLocale).format(totalEarnings)}${currencySuffix(currency)}',
             label: context.l10n.attendanceEstimatedEarnings,
             color: AppColors.rh,
           ),

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+import 'package:leopardo_core/core/i18n/device_locale.dart';
 import 'package:leopardo_core/core/widgets/glass_card.dart';
 import 'package:leopardo_core/l10n/l10n.dart';
 
@@ -185,7 +186,7 @@ class _EmployeeDayDetailSheet extends ConsumerWidget {
                       const SizedBox(width: 10),
                       MobileMetricTile(
                         value:
-                            '${day.totalEstimated.toStringAsFixed(0)} ${day.currency}',
+                            '${NumberFormat.decimalPattern(deviceIntlNumberLocale).format(day.totalEstimated)} ${day.currency}',
                         label: context.l10n.attendanceEstimatedEarnings,
                         color: AppColors.rh,
                       ),

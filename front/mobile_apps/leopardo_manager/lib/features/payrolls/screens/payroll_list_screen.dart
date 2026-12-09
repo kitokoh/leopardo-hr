@@ -528,7 +528,9 @@ class _SummaryCard extends StatelessWidget {
                     ),
                   ),
                   Text(
-                    summary.overtimePay.toStringAsFixed(0),
+                    // #10452 — montant locale-aware (séparateur de milliers).
+                    NumberFormat.decimalPattern(deviceIntlNumberLocale)
+                        .format(summary.overtimePay),
                     style: AppTypography.bodySmall.copyWith(
                       color: AppColors.info,
                       fontWeight: FontWeight.w800,
@@ -657,7 +659,9 @@ class _MoneyLine extends StatelessWidget {
           ),
         ),
         Text(
-          value.toStringAsFixed(0),
+          // #10452 — montant locale-aware (séparateur de milliers), même
+          // convention que le reste de l'écran.
+          NumberFormat.decimalPattern(deviceIntlNumberLocale).format(value),
           style: AppTypography.bodySmall.copyWith(
             color: color,
             fontWeight: FontWeight.w800,

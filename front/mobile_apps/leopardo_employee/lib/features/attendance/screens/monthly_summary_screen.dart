@@ -539,7 +539,9 @@ class _BreakdownRow extends StatelessWidget {
             ),
           ),
           Text(
-            entry.total.toStringAsFixed(0),
+            // #10452 — montant locale-aware (séparateur de milliers).
+            NumberFormat.decimalPattern(deviceIntlNumberLocale)
+                .format(entry.total),
             style: const TextStyle(
               color: AppColors.rh,
               fontWeight: FontWeight.w700,

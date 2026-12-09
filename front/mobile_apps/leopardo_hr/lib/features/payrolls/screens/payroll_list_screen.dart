@@ -516,7 +516,12 @@ class _SummaryCard extends StatelessWidget {
                     ),
                   ),
                   Text(
-                    summary.overtimePay.toStringAsFixed(0),
+                    // #10452 — `toStringAsFixed` ignorait le séparateur de
+                    // milliers de l'utilisateur (régression #4197). Le montant
+                    // suit le reste de l'écran : `decimalPattern` de la locale
+                    // de NOMBRE de l'appareil.
+                    NumberFormat.decimalPattern(deviceIntlNumberLocale)
+                        .format(summary.overtimePay),
                     style: AppTypography.bodySmall.copyWith(
                       color: AppColors.info,
                       fontWeight: FontWeight.w800,
@@ -609,7 +614,9 @@ class _MoneyLine extends StatelessWidget {
           ),
         ),
         Text(
-          value.toStringAsFixed(0),
+          // #10452 — montant locale-aware (même convention que `netSalary`
+          // et `remaining` plus haut dans ce fichier).
+          NumberFormat.decimalPattern(deviceIntlNumberLocale).format(value),
           style: AppTypography.bodySmall.copyWith(
             color: color,
             fontWeight: FontWeight.w800,

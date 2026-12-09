@@ -221,8 +221,15 @@ jobs:
       - name: Validate no hardcoded FR number formats (locale-aware)
         # #4197 : NumberFormat.decimalPattern('fr') / deviceIntlDateLocale
         # sur des montants = locale forcée FR pour les utilisateurs AR/TR/EN.
+        # #10452 : un montant formaté par `toStringAsFixed` ignore le séparateur
+        # de milliers de l'utilisateur — la garde le détecte désormais aussi.
         shell: bash
         run: 'bash ./dev-hub/tools/check-mobile-number-locale.sh'
+
+      - name: Self-test the number-locale guard (#10452)
+        # Une garde n'existe que si on l'a vue ROUGE : 2 cas verts + 4 mutations.
+        shell: bash
+        run: 'bash ./dev-hub/tools/check-mobile-number-locale.sh --self-test'
 
       # Note #6590 : le check l10n (check-mobile-l10n-sync.sh) a été déplacé
       # dans le job flutter-analyze, APRÈS `flutter gen-l10n` : les fichiers

@@ -3,8 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:leopardo_core/core/theme/app_colors.dart';
 import 'package:leopardo_core/core/theme/app_typography.dart';
+import 'package:leopardo_core/core/i18n/device_locale.dart';
 import 'package:leopardo_core/core/widgets/empty_state.dart';
 import 'package:leopardo_core/l10n/l10n.dart';
+import 'package:intl/intl.dart';
 import 'package:leopardo_hr/features/contracts/providers/contract_provider.dart';
 
 class ContractScreen extends ConsumerWidget {
@@ -87,8 +89,11 @@ class ContractScreen extends ConsumerWidget {
                             ),
                             _InfoRow(
                               label: l10n.contractsLabelBaseSalary,
+                              // #10452 — montant locale-aware : `toStringAsFixed`
+                              // ignorait le séparateur de milliers de
+                              // l'utilisateur (régression #4197).
                               value:
-                                  '${contract.baseSalary.toStringAsFixed(2)} ${contract.currency}',
+                                  '${NumberFormat.decimalPattern(deviceIntlNumberLocale).format(contract.baseSalary)} ${contract.currency}',
                             ),
                           ],
                         ),
