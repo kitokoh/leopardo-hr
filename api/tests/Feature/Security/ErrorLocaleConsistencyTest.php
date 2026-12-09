@@ -60,23 +60,23 @@ class ErrorLocaleConsistencyTest extends TestCase
         $this->assertNotSame('METHOD_NOT_ALLOWED', $response->json('localized_message'));
     }
 
-    public function test_401_and_404_share_the_same_locale_for_the_same_header(): void
+    public function test_401_and_404_share_the_same_locale_without_any_header(): void
     {
-        // Sans en-tête Accept-Language : les deux doivent tomber sur la locale
-        // par défaut de l'application (fr), pas l'une en fr et l'autre en en.
         $unauth = $this->getJson('/api/v1/employees');
         $notFound = $this->getJson('/api/v1/nexistepas');
 
         $unauth->assertStatus(401);
         $notFound->assertStatus(404);
 
+        // Sans en-tête, les deux doivent tomber sur la locale par défaut de
+        // l'application (fr) — pas l'une en fr et l'autre en en.
         $this->assertSame(
-            $unauth->json('localized_message'),
             __('errors.UNAUTHENTICATED', [], 'fr'),
+            $unauth->json('localized_message'),
         );
         $this->assertSame(
-            $notFound->json('localized_message'),
             __('errors.NOT_FOUND', [], 'fr'),
+            $notFound->json('localized_message'),
         );
     }
 
@@ -90,6 +90,25 @@ class ErrorLocaleConsistencyTest extends TestCase
                 __('errors.NOT_FOUND', [], $locale),
                 $response->json('localized_message'),
                 "Le 404 doit être servi en {$locale}.",
+            );
+        }
+    }
+
+    public function test_405_follows_the_accept_language_header(): void
+    {
+        // `DELETE /api/v1/health` n'est pas supporté : 405 rendu avant
+        // `SetLocale`, donc c'est le renderer qui doit localiser.
+        foreach (['fr', 'en', 'tr', 'ar'] as $locale) {
+            $response = $this->call('DELETE', '/api/v1/health', [], [], [], [
+                'HTTP_ACCEPT' => 'application/json',
+                'HTTP_ACCEPT_LANGUAGE' => $locale,
+            ]);
+
+            $response->assertStatus(405);
+            $this->assertSame(
+                __('errors.METHOD_NOT_ALLOWED', [], $locale),
+                $response->json('localized_message'),
+                "Le 405 doit être servi en {$locale}.",
             );
         }
     }
