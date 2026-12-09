@@ -31,11 +31,36 @@ STATUS_FILE = "front/web/src/lib/mobile-distribution-status.ts"
 WORKFLOW = "mobile-distribute-main.yml"
 
 # Nom du job CI -> slug du catalogue.
+#
+# #10457 — cette table ne couvrait que 4 canaux sur 19 : les 15 autres
+# n'etaient JAMAIS compares a la realite, donc la garde #8628 ne protegeait
+# que 4 apps sur 19. Les 19 entrees de la matrice de
+# `mobile-distribute-main.yml` sont desormais mappees.
+#
+# Les 15 canaux sans client Firebase sont declares `unknown` dans
+# `mobile-distribution-status.ts` (fail-closed : non publiables) et leur job
+# sort en `skipped` — `observed_states()` ignore `skipped`, donc ils ne
+# produisent aucun verdict et ne peuvent pas faire echouer la garde a tort.
 JOB_TO_SLUG = {
     "employee": "employee",
     "manager": "manager",
     "platform_admin": "platform-admin",
     "hr": "hr-mobile",
+    "accounting": "accounting-mobile",
+    "marketing": "marketing-mobile",
+    "cameras": "cameras-mobile",
+    "travel_agent": "travel-agent-mobile",
+    "public": "public-mobile",
+    "pos_retail": "pos-retail-mobile",
+    "pos_restaurant": "pos-restaurant-mobile",
+    "restaurant": "restaurant-mobile",
+    "retail": "retail-mobile",
+    "hospitality": "hospitality-mobile",
+    "trade": "trade-mobile",
+    "travel": "travel-mobile",
+    "pharmacy": "pharmacy-mobile",
+    "mobility": "mobility-mobile",
+    "careers": "careers-mobile",
 }
 
 

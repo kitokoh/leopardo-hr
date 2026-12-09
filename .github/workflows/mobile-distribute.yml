@@ -432,6 +432,50 @@ jobs:
           echo "BUILD_FILE=${RENAMED_FILE}" >> "$GITHUB_ENV"
           echo "Renamed build output to $(basename "${RENAMED_FILE}")"
 
+      # #10455 - l'AAB de prod etait construit puis JETE : aucune etape ne le
+      # consommait, il ne finissait que dans les artefacts GitHub (30 jours).
+      # Un tag `vX.Y.Z` declenchait donc un build AAB qui n'atteignait jamais
+      # le Play Store : le chemin prod etait declare mais mort.
+      #
+      # Publication sur la piste `internal` par defaut. Elle est conditionnee a
+      # la PRESENCE du secret de service account : sans lui, aucune publication
+      # n'est tentee et le run le dit explicitement (pas de faux succes).
+      - name: Guard Play publication credentials (#10455)
+        if: env.SHOULD_BUILD == 'true' && env.TARGET == 'prod'
+        shell: bash
+        env:
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+        run: |
+          set -euo pipefail
+          if [[ -z "${PLAY_SERVICE_ACCOUNT_JSON}" ]]; then
+            {
+              echo "### Play Store - ${APP_NAME} : publication NON CONFIGUREE (#10455)"
+              echo ""
+              echo "L'AAB de prod a bien ete construit, mais **il n'a PAS ete publie** :"
+              echo "le secret \`PLAY_SERVICE_ACCOUNT_JSON\` n'existe pas dans ce depot."
+              echo ""
+              echo "Procedure : creer un compte de service Google Play Console, lui donner"
+              echo "les droits de publication sur l'app \`${ANDROID_PACKAGE}\`, telecharger"
+              echo "sa cle JSON et la deposer dans \`PLAY_SERVICE_ACCOUNT_JSON\`."
+              echo "Voir docs/CI_CD_SECRETS.md."
+            } >> "$GITHUB_STEP_SUMMARY"
+            echo "::warning::PLAY_SERVICE_ACCOUNT_JSON absent - l'AAB de prod reste un artefact GitHub, il n'est PAS publie sur le Play Store (#10455)."
+          fi
+          echo "PLAY_READY=$([[ -n "${PLAY_SERVICE_ACCOUNT_JSON}" ]] && echo true || echo false)" >> "$GITHUB_ENV"
+
+      - name: Publish AAB to Google Play (prod)
+        if: env.SHOULD_BUILD == 'true' && env.TARGET == 'prod' && env.PLAY_READY == 'true'
+        uses: r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5 # v1.1.5
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: ${{ matrix.app.android_package }}
+          releaseFiles: ${{ env.BUILD_FILE }}
+          # `internal` par defaut : on ne pousse jamais directement en
+          # production. Promouvoir une piste est une decision humaine.
+          track: ${{ vars.PLAY_TRACK || 'internal' }}
+          status: ${{ vars.PLAY_RELEASE_STATUS || 'completed' }}
+          whatsNewDirectory: ''
+
       - name: Upload mobile artifact
         if: env.SHOULD_BUILD == 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
