@@ -31,6 +31,7 @@ on:
       - 'dev-hub/tools/validate-mobile-plan28.ps1'
       - 'dev-hub/tools/validate-mobile-plan29.ps1'
       - 'dev-hub/tools/validate-mobile-color-tokens.ps1'
+      - 'dev-hub/tools/check-mobile-hr-theme-tokens.sh'
       - 'dev-hub/tools/check-mobile-number-locale.sh'
       - 'dev-hub/tools/check-mobile-l10n-sync.sh'
       - 'dev-hub/tools/check-mobile-manifest-routes.sh'
@@ -56,6 +57,7 @@ on:
       - 'dev-hub/tools/validate-mobile-plan28.ps1'
       - 'dev-hub/tools/validate-mobile-plan29.ps1'
       - 'dev-hub/tools/validate-mobile-color-tokens.ps1'
+      - 'dev-hub/tools/check-mobile-hr-theme-tokens.sh'
       - 'dev-hub/tools/check-mobile-number-locale.sh'
       - 'dev-hub/tools/check-mobile-l10n-sync.sh'
       - 'dev-hub/tools/check-mobile-manifest-routes.sh'
@@ -124,14 +126,24 @@ jobs:
           lfs: false
           fetch-depth: 0
 
-      - name: Guard DEV_API_BASE_URL (#4524)
+      # #10456 - ce job ne fait que des validations STRUCTURELLES (ps1 sur le
+      # depot) : il ne compile rien et ne passe aucune URL a Flutter. Y placer
+      # une garde bloquante rendait toute la chaine mobile non reproductible
+      # hors du depot d'origine : `DEV_API_BASE_URL` est une `vars.` de depot,
+      # donc absente d'un fork ou d'un clone neuf, et le `exit 1` bloquait
+      # `flutter-analyze` / `build-debug` via `needs: [changes, mobile-apps-guard]`.
+      # Le controle vit desormais la ou l'URL est REELLEMENT consommee
+      # (`flutter-build-debug`, `flutter-build-web`), en fail-closed : un APK
+      # de release sans API_BASE_URL leve un StateError dans api_client.dart
+      # (#4524), donc on refuse de produire un artefact qui ne demarrera pas.
+      - name: Report DEV_API_BASE_URL status (non-blocking)
         shell: bash
         run: |
           if [[ -z "${{ vars.DEV_API_BASE_URL }}" ]]; then
-            echo "::error::DEV_API_BASE_URL must be set (fail-open fallback removed, issue #4524)."
-            exit 1
+            echo "::warning::DEV_API_BASE_URL absent (vars. de depot) - les jobs de BUILD echoueront, les jobs d'analyse non (#10456)."
+          else
+            echo "DEV_API_BASE_URL=${{ vars.DEV_API_BASE_URL }}"
           fi
-          echo "DEV_API_BASE_URL=${{ vars.DEV_API_BASE_URL }}"
 
       - name: Validate mobile apps boundaries
         shell: pwsh
@@ -211,6 +223,16 @@ jobs:
       - name: Validate mobile color tokens (no hardcoded hex outside AppColors)
         shell: pwsh
         run: '& ./dev-hub/tools/validate-mobile-color-tokens.ps1'
+
+      - name: Validate screen theme tokens (no hardcoded dark palette)
+        # #10454 : `validate-mobile-color-tokens.ps1` n'attrape que les
+        # litteraux `Color(0x...)`. Il laissait donc passer l'usage direct de
+        # `AppColors.bgDark` / `cardDark` / `textDark` dans un ecran, qui rend
+        # l'ecran sombre en mode clair et ecrase le theme tenant.
+        # Bloquant sur `leopardo_hr` (app de l'issue) ; les autres apps portent
+        # encore la dette #10478 et sortent en `::warning::` chiffre.
+        shell: bash
+        run: 'bash ./dev-hub/tools/check-mobile-hr-theme-tokens.sh . leopardo_hr'
 
       - name: Validate manifest routes exist in app GoRouter routers
         # #2212 : chaque route servie par MobileExperienceService doit exister
@@ -559,6 +581,18 @@ jobs:
         env:
           GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
 
+      - name: Guard DEV_API_BASE_URL (consumed by this build)
+        # #10456 - fail-closed ICI seulement : c'est ce job qui injecte l'URL
+        # dans le binaire via --dart-define. Un artefact sans URL demarre puis
+        # leve un StateError au premier appel (#4524) : mieux vaut ne pas le
+        # produire.
+        shell: bash
+        run: |
+          if [[ -z "${{ env.API_BASE_URL }}" ]]; then
+            echo "::error::DEV_API_BASE_URL must be set to build a runnable APK (fail-open fallback removed, #4524; guard relocated by #10456)."
+            exit 1
+          fi
+
       - name: Build debug APK
         working-directory: ${{ matrix.project.path }}
         run: flutter build apk --debug --dart-define=API_BASE_URL=${{ env.API_BASE_URL }}
@@ -670,6 +704,17 @@ jobs:
         # build web échoue sur `leopardo_core/lib/l10n/l10n.dart`.
         working-directory: front/mobile_apps/leopardo_core
         run: flutter gen-l10n
+
+      - name: Guard DEV_API_BASE_URL (consumed by this build)
+        # #10456 - meme raison que dans `flutter-build-debug` : la cible web
+        # est compilee en release, donc `resolveBaseUrl()` leve si le define
+        # est vide.
+        shell: bash
+        run: |
+          if [[ -z "${{ env.API_BASE_URL }}" ]]; then
+            echo "::error::DEV_API_BASE_URL must be set to build the web target (fail-open fallback removed, #4524; guard relocated by #10456)."
+            exit 1
+          fi
 
       - name: Build web (release)
         working-directory: ${{ matrix.project.path }}

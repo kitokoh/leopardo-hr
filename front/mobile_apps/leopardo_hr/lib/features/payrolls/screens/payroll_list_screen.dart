@@ -262,15 +262,22 @@ class _PayrollListScreenState extends ConsumerState<PayrollListScreen> {
               ),
             ],
           ),
+          // #audit-mobile : etat d'erreur brut (`e.toString()`) remplace par
+          // un etat vide traduit avec une action de reprise.
           error: (e, _) => ListView(
             physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.all(20),
             children: [
               _SummaryCard(summaryAsync: summaryAsync),
-              const SizedBox(height: 120),
-              Text(
-                e.toString(),
-                style: const TextStyle(color: AppColors.danger),
+              const SizedBox(height: 40),
+              EmptyState(
+                icon: Icons.cloud_off_outlined,
+                title: context.l10n.errorUnexpected,
+                action: FilledButton.icon(
+                  onPressed: _refresh,
+                  icon: const Icon(Icons.refresh),
+                  label: Text(context.l10n.retry),
+                ),
               ),
             ],
           ),
@@ -516,7 +523,10 @@ class _SummaryCard extends StatelessWidget {
                     ),
                   ),
                   Text(
-                    summary.overtimePay.toStringAsFixed(0),
+                    // #4197 : formatage locale-aware (jamais `toStringAsFixed`
+                    // qui ignore le separateur de milliers de l'utilisateur).
+                    NumberFormat.decimalPattern(deviceIntlNumberLocale)
+                        .format(summary.overtimePay),
                     style: AppTypography.bodySmall.copyWith(
                       color: AppColors.info,
                       fontWeight: FontWeight.w800,
@@ -609,7 +619,8 @@ class _MoneyLine extends StatelessWidget {
           ),
         ),
         Text(
-          value.toStringAsFixed(0),
+          // #4197 : formatage locale-aware (jamais `toStringAsFixed`).
+          NumberFormat.decimalPattern(deviceIntlNumberLocale).format(value),
           style: AppTypography.bodySmall.copyWith(
             color: color,
             fontWeight: FontWeight.w800,
