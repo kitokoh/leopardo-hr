@@ -193,10 +193,8 @@ class _CompanyHeader extends StatelessWidget {
             Wrap(
               spacing: 6,
               children: [
-                if (company.importEnabled)
-                  const _Badge(label: 'Import'),
-                if (company.exportEnabled)
-                  const _Badge(label: 'Export'),
+                if (company.importEnabled) const _Badge(label: 'Import'),
+                if (company.exportEnabled) const _Badge(label: 'Export'),
               ],
             ),
           ],

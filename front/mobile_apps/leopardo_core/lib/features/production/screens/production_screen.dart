@@ -57,8 +57,7 @@ class ProductionScreen extends ConsumerWidget {
                 EmptyState(
                   icon: Icons.precision_manufacturing_outlined,
                   title: 'Vous n etes pas producteur',
-                  description:
-                      'Cet espace sert aux producteurs d atelier. Demandez a votre responsable de vous declarer producteur pour voir vos ordres de production.',
+                  description: 'Cet espace sert aux producteurs d atelier. Demandez a votre responsable de vous declarer producteur pour voir vos ordres de production.',
                 ),
               ],
             );
@@ -100,8 +99,7 @@ class _WorkOrderList extends ConsumerWidget {
                 EmptyState(
                   icon: Icons.inventory_2_outlined,
                   title: 'Aucun ordre de production',
-                  description:
-                      'Aucun ordre ne vous est affecte pour le moment. Les nouveaux ordres apparaitront ici.',
+                  description: 'Aucun ordre ne vous est affecte pour le moment. Les nouveaux ordres apparaitront ici.',
                 ),
               ],
             );
@@ -132,21 +130,18 @@ class _WorkOrderCardState extends ConsumerState<_WorkOrderCard> {
   Future<void> _completeTask(ProductionTask task) async {
     setState(() => _busy = true);
     try {
-      await ref.read(productionRepositoryProvider).completeTask(
-            workOrderId: widget.order.id,
-            taskId: task.id,
-          );
+      await ref
+          .read(productionRepositoryProvider)
+          .completeTask(workOrderId: widget.order.id, taskId: task.id);
       ref.invalidate(productionWorkOrdersProvider);
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Tache terminee')),
-        );
+        ScaffoldMessenger.of(context)
+            .showSnackBar(const SnackBar(content: Text('Tache terminee')));
       }
     } catch (error) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Echec : $error')),
-        );
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text('Echec : $error')));
       }
     } finally {
       if (mounted) setState(() => _busy = false);

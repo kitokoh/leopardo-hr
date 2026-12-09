@@ -26,7 +26,9 @@ class FarmRepository {
   }
 
   /// `GET /farm/livestock/batches`.
-  Future<List<FarmLivestockBatch>> listLivestockBatches({int perPage = 50}) async {
+  Future<List<FarmLivestockBatch>> listLivestockBatches({
+    int perPage = 50,
+  }) async {
     final response = await apiClient.requestWithRetry(
       '/farm/livestock/batches',
       queryParameters: {'per_page': perPage},

@@ -44,7 +44,8 @@ class FarmDashboardScreen extends ConsumerWidget {
           ref.invalidate(farmParcelsProvider);
         },
         child: dashboardAsync.when(
-          loading: () => const MobileEmptyLoading(label: 'Chargement exploitation'),
+          loading: () =>
+              const MobileEmptyLoading(label: 'Chargement exploitation'),
           error: (error, _) => ListView(
             padding: const EdgeInsets.all(20),
             children: [
@@ -62,7 +63,8 @@ class FarmDashboardScreen extends ConsumerWidget {
                   EmptyState(
                     icon: Icons.agriculture_outlined,
                     title: 'Exploitation non configuree',
-                    description: dashboard.emptyStateNextAction ??
+                    description:
+                        dashboard.emptyStateNextAction ??
                         'Aucune donnee d exploitation pour le moment.',
                   ),
                 ],

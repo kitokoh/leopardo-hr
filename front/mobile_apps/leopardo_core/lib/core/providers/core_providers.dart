@@ -41,8 +41,11 @@ final apiClientProvider = Provider<ApiClient>((ref) {
   // Issue #2737 — un 401 (session révoquée, mot de passe changé) doit sortir
   // l'utilisateur de l'état « authentifié » fantôme. Lecture différée du
   // notifier pour éviter la dépendance circulaire apiClient ↔ authProvider.
-  return ApiClient(storage, preferences,
-      onUnauthorized: sessionExpiredHandler.call);
+  return ApiClient(
+    storage,
+    preferences,
+    onUnauthorized: sessionExpiredHandler.call,
+  );
 });
 
 final pushNotificationServiceProvider = Provider<PushNotificationService>((

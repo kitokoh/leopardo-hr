@@ -27,7 +27,8 @@ class MarketSellersScreen extends ConsumerStatefulWidget {
   final void Function(MarketSeller seller)? onOpenSeller;
 
   @override
-  ConsumerState<MarketSellersScreen> createState() => _MarketSellersScreenState();
+  ConsumerState<MarketSellersScreen> createState() =>
+      _MarketSellersScreenState();
 }
 
 class _MarketSellersScreenState extends ConsumerState<MarketSellersScreen> {

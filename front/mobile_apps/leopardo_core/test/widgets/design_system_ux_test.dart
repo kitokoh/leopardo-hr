@@ -18,9 +18,9 @@ import 'package:leopardo_core/core/widgets/mobile_surface.dart';
 /// l'autre, et elle décrit exactement ce que le widget déclare.
 void main() {
   Widget wrap(Widget child) => MaterialApp(
-        theme: ThemeData.dark(useMaterial3: true),
-        home: Scaffold(body: child),
-      );
+    theme: ThemeData.dark(useMaterial3: true),
+    home: Scaffold(body: child),
+  );
 
   /// Le premier [Semantics] rencontré sous [finder] est celui que le widget
   /// pose lui-même (les `InkWell` internes en ajoutent d'autres plus bas).
@@ -106,8 +106,9 @@ void main() {
       expect(tapped, isTrue);
     });
 
-    testWidgets('une tuile sans onTap n\'est pas annoncée comme bouton',
-        (tester) async {
+    testWidgets('une tuile sans onTap n\'est pas annoncée comme bouton', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         wrap(
           const SizedBox(
@@ -269,9 +270,7 @@ void main() {
       );
       final compactHeight = tester.getSize(find.byType(EmptyState)).height;
 
-      await tester.pumpWidget(
-        wrap(const EmptyState(title: 'Aucun module')),
-      );
+      await tester.pumpWidget(wrap(const EmptyState(title: 'Aucun module')));
       final fullHeight = tester.getSize(find.byType(EmptyState)).height;
 
       expect(compactHeight, lessThan(fullHeight));
@@ -279,8 +278,9 @@ void main() {
   });
 
   group('États loading / error (#10210)', () {
-    testWidgets('MobileEmptyLoading affiche un squelette par défaut',
-        (tester) async {
+    testWidgets('MobileEmptyLoading affiche un squelette par défaut', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         wrap(const MobileEmptyLoading(label: 'Chargement des absences')),
       );
@@ -289,19 +289,19 @@ void main() {
       expect(find.text('Chargement des absences'), findsOneWidget);
     });
 
-    testWidgets('MobileEmptyLoading conserve le spinner en repli',
-        (tester) async {
+    testWidgets('MobileEmptyLoading conserve le spinner en repli', (
+      tester,
+    ) async {
       await tester.pumpWidget(
-        wrap(
-          const MobileEmptyLoading(label: 'Chargement', skeleton: false),
-        ),
+        wrap(const MobileEmptyLoading(label: 'Chargement', skeleton: false)),
       );
 
       expect(find.byType(CircularProgressIndicator), findsOneWidget);
     });
 
-    testWidgets('MobileErrorPanel accepte un titre personnalisé',
-        (tester) async {
+    testWidgets('MobileErrorPanel accepte un titre personnalisé', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         wrap(
           const MobileErrorPanel(
@@ -325,9 +325,7 @@ void main() {
 
     testWidgets('MobileErrorPanel expose une action de 48dp', (tester) async {
       await tester.pumpWidget(
-        wrap(
-          MobileErrorPanel(message: 'Pas de reseau.', onRetry: _noop),
-        ),
+        wrap(MobileErrorPanel(message: 'Pas de reseau.', onRetry: _noop)),
       );
 
       final button = tester.getSize(find.byType(OutlinedButton));

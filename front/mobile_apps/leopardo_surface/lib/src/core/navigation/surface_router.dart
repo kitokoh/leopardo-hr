@@ -79,8 +79,9 @@ class SurfaceShell extends ConsumerWidget {
             NavigationDestination(
               icon: Icon(surfaceHomeIcon(vertical, selected: false)),
               selectedIcon: Icon(surfaceHomeIcon(vertical, selected: true)),
-              label:
-                  labelKey == null ? strings.t('tabHome') : strings.t(labelKey),
+              label: labelKey == null
+                  ? strings.t('tabHome')
+                  : strings.t(labelKey),
             ),
             NavigationDestination(
               icon: const Icon(Icons.forum_outlined),
@@ -184,15 +185,13 @@ List<RouteBase> surfaceDetailRoutes(SurfaceVertical vertical) {
       return [
         GoRoute(
           path: '/restaurants/:slug',
-          builder: (context, state) => RestaurantOrderScreen(
-            slug: state.pathParameters['slug'] ?? '',
-          ),
+          builder: (context, state) =>
+              RestaurantOrderScreen(slug: state.pathParameters['slug'] ?? ''),
         ),
         GoRoute(
           path: '/journey/restaurant/:slug',
-          builder: (context, state) => RestaurantOrderScreen(
-            slug: state.pathParameters['slug'] ?? '',
-          ),
+          builder: (context, state) =>
+              RestaurantOrderScreen(slug: state.pathParameters['slug'] ?? ''),
         ),
       ];
     case SurfaceVertical.retail:
@@ -205,30 +204,26 @@ List<RouteBase> surfaceDetailRoutes(SurfaceVertical vertical) {
         ),
         GoRoute(
           path: '/boutiques/:slug',
-          builder: (context, state) => RetailOrderScreen(
-            sellerSlug: state.pathParameters['slug'] ?? '',
-          ),
+          builder: (context, state) =>
+              RetailOrderScreen(sellerSlug: state.pathParameters['slug'] ?? ''),
         ),
         GoRoute(
           path: '/journey/order/:slug',
-          builder: (context, state) => RetailOrderScreen(
-            sellerSlug: state.pathParameters['slug'] ?? '',
-          ),
+          builder: (context, state) =>
+              RetailOrderScreen(sellerSlug: state.pathParameters['slug'] ?? ''),
         ),
       ];
     case SurfaceVertical.hospitality:
       return [
         GoRoute(
           path: '/stay/:slug',
-          builder: (context, state) => StayReservationScreen(
-            slug: state.pathParameters['slug'] ?? '',
-          ),
+          builder: (context, state) =>
+              StayReservationScreen(slug: state.pathParameters['slug'] ?? ''),
         ),
         GoRoute(
           path: '/journey/stay/:slug',
-          builder: (context, state) => StayReservationScreen(
-            slug: state.pathParameters['slug'] ?? '',
-          ),
+          builder: (context, state) =>
+              StayReservationScreen(slug: state.pathParameters['slug'] ?? ''),
         ),
       ];
     case SurfaceVertical.trade:
@@ -238,24 +233,21 @@ List<RouteBase> surfaceDetailRoutes(SurfaceVertical vertical) {
       return [
         GoRoute(
           path: '/entreprises',
-          builder: (context, state) => VerticalDirectoryScreen(
-            verticalCode: vertical.code,
-          ),
+          builder: (context, state) =>
+              VerticalDirectoryScreen(verticalCode: vertical.code),
         ),
         GoRoute(
           path: '/entreprises/:slug',
-          builder: (context, state) => TradeCompanyScreen(
-            slug: state.pathParameters['slug'] ?? '',
-          ),
+          builder: (context, state) =>
+              TradeCompanyScreen(slug: state.pathParameters['slug'] ?? ''),
         ),
       ];
     case SurfaceVertical.pharmacy:
       return [
         GoRoute(
           path: '/pharmacies/:slug',
-          builder: (context, state) => PharmacyJourneyScreen(
-            initialSlug: state.pathParameters['slug'],
-          ),
+          builder: (context, state) =>
+              PharmacyJourneyScreen(initialSlug: state.pathParameters['slug']),
         ),
         GoRoute(
           path: '/journey/pharmacy',
@@ -297,8 +289,9 @@ List<RouteBase> surfaceDetailRoutes(SurfaceVertical vertical) {
         GoRoute(
           path: '/journey/travel',
           builder: (context, state) => TravelJourneyScreen(
-            initialTripId:
-                int.tryParse(state.uri.queryParameters['trip'] ?? ''),
+            initialTripId: int.tryParse(
+              state.uri.queryParameters['trip'] ?? '',
+            ),
           ),
         ),
       ];
@@ -355,10 +348,8 @@ GoRouter buildSurfaceRouter({
     initialLocation: initialLocation,
     routes: [
       StatefulShellRoute.indexedStack(
-        builder: (context, state, navigationShell) => SurfaceShell(
-          navigationShell: navigationShell,
-          vertical: vertical,
-        ),
+        builder: (context, state, navigationShell) =>
+            SurfaceShell(navigationShell: navigationShell, vertical: vertical),
         branches: [
           StatefulShellBranch(
             routes: [

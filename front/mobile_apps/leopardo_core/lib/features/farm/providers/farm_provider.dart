@@ -9,29 +9,33 @@ final farmDashboardProvider = FutureProvider<FarmDashboard>((ref) async {
 });
 
 /// Lots d'élevage (`GET /farm/livestock/batches`).
-final farmLivestockBatchesProvider =
-    FutureProvider<List<FarmLivestockBatch>>((ref) async {
+final farmLivestockBatchesProvider = FutureProvider<List<FarmLivestockBatch>>((
+  ref,
+) async {
   final repo = ref.watch(farmRepositoryProvider);
   return repo.listLivestockBatches();
 });
 
 /// Synthèse de l'élevage (`GET /farm/livestock/summary`).
-final farmLivestockSummaryProvider =
-    FutureProvider<FarmLivestockSummary>((ref) async {
+final farmLivestockSummaryProvider = FutureProvider<FarmLivestockSummary>((
+  ref,
+) async {
   final repo = ref.watch(farmRepositoryProvider);
   return repo.getLivestockSummary();
 });
 
 /// Opérations du jour (`GET /farm/operations/today`).
-final farmOperationsTodayProvider =
-    FutureProvider<List<FarmOperation>>((ref) async {
+final farmOperationsTodayProvider = FutureProvider<List<FarmOperation>>((
+  ref,
+) async {
   final repo = ref.watch(farmRepositoryProvider);
   return repo.listOperationsToday();
 });
 
 /// Opérations en retard (`GET /farm/operations/late`).
-final farmOperationsLateProvider =
-    FutureProvider<List<FarmOperation>>((ref) async {
+final farmOperationsLateProvider = FutureProvider<List<FarmOperation>>((
+  ref,
+) async {
   final repo = ref.watch(farmRepositoryProvider);
   return repo.listOperationsLate();
 });
