@@ -27,7 +27,10 @@ const scripts = pkg.scripts ?? {};
 const errors = [];
 
 // 1. Tout `--prefix front/<x>` doit exister.
-const prefixRe = /--prefix\s+(front\/[A-Za-z0-9._-]+)/g;
+// #10465 : les surfaces web vivent desormais sous `front/web-surfaces/<x>`,
+// donc le chemin peut contenir plusieurs segments. Sans `(?:\/...)*` la regex
+// ne capturait que `front/web-surfaces` et le controle devenait un no-op.
+const prefixRe = /--prefix\s+(front\/[A-Za-z0-9._-]+(?:\/[A-Za-z0-9._-]+)*)/g;
 for (const [name, cmd] of Object.entries(scripts)) {
   for (const match of cmd.matchAll(prefixRe)) {
     const dir = match[1];
