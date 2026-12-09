@@ -11984,5 +11984,6 @@
   "stockMobileBarcode": "Barkod",
   "stockMobileCreate": "Oluştur",
   "stockMobileUnitCostHint": "Birim maliyet",
-  "stockMobileNoProducts": "Henüz ürün yok"
+  "stockMobileNoProducts": "Henüz ürün yok",
+  "startupErrorTitle": "Leopardo RH görüntüleme hatası"
 }

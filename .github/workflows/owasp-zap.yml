@@ -100,7 +100,7 @@ jobs:
           set -euo pipefail
           URL="${{ steps.target.outputs.url }}/api/v1/health"
           for attempt in {1..6}; do
-            if curl --fail --silent --show-error "${URL}" | grep -q '"status"'; then
+            if grep -q '"status"' <<< "$(curl --fail --silent --show-error "${URL}")"; then
               echo "API health endpoint is ready."
               exit 0
             fi

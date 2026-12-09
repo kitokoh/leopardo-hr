@@ -613,7 +613,7 @@ jobs:
           for MODULE in $MODULES; do
             BASE="api/app/Modules/$MODULE"
             for LAYER in Application Domain Infrastructure Interfaces Providers; do
-              if echo "$FACADE_ONLY_MODULES" | grep -qw "$MODULE" && echo "$FACADE_ONLY_EXEMPT_LAYERS" | grep -qw "$LAYER"; then
+              if grep -qw "$MODULE" <<< "$FACADE_ONLY_MODULES" && grep -qw "$LAYER" <<< "$FACADE_ONLY_EXEMPT_LAYERS"; then
                 continue
               fi
               if [ ! -d "$BASE/$LAYER" ]; then

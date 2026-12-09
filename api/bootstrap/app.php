@@ -265,43 +265,19 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withExceptions(function (Exceptions $exceptions) {
         Integration::handles($exceptions);
 
-        // #3810 (suite) — `SetLocale` vit dans le groupe `api`, donc il ne
-        // s'exécute JAMAIS quand aucune route ne matche : un 404 ou un 405
-        // était rendu avec `config('app.locale')` ('en') alors qu'un 401
-        // (route trouvée, middleware exécuté) sortait en français
-        // (`Language::DEFAULT` = 'fr'). Mesuré sur l'API servie :
+        // #10442 — `SetLocale` vit dans le groupe `api`, donc il ne s'exécute
+        // JAMAIS quand aucune route ne matche : un 404 ou un 405 était rendu
+        // avec `config('app.locale')` ('en') alors qu'un 401 (route trouvée,
+        // middleware exécuté) sortait en français (`Language::DEFAULT` = 'fr').
+        // Mesuré sur l'API servie :
         //   401 -> "Connexion requise."   (fr)
         //   404 -> "Resource not found."  (en)
         //   405 -> "This HTTP method…"    (en)
-        // On rejoue ici la même résolution que SetLocale (préférence
-        // utilisateur si déjà authentifié, puis Accept-Language, puis défaut)
-        // pour que TOUTE réponse d'erreur soit localisée de façon cohérente.
-        $resolveErrorLocale = static function (Request $request): string {
-            if ($user = $request->user()) {
-                $userLocale = $user->preferred_language
-                    ?? $user->company?->language
-                    ?? null;
-
-                if ($userLocale && \App\Shared\Models\Language::isSupported($userLocale)) {
-                    return \App\Support\I18nCatalog::normalizeLocale($userLocale);
-                }
-            }
-
-            $lang = \App\Support\I18nCatalog::normalizeLocale(
-                $request->header('Accept-Language', '')
-            );
-
-            // `I18nCatalog::normalizeLocale('')` retombe sur SON défaut ('en'),
-            // pas sur `Language::DEFAULT` ('fr') : sans en-tête, on doit
-            // explicitement servir la locale par défaut de l'application.
-            if ($request->header('Accept-Language', '') === '') {
-                return \App\Shared\Models\Language::DEFAULT;
-            }
-
-            return \App\Shared\Models\Language::isSupported($lang)
-                ? $lang
-                : \App\Shared\Models\Language::DEFAULT;
-        };
+        // On rejoue ici la MÊME résolution que le middleware — en déléguant à
+        // `SetLocale::resolveLocale()` plutôt qu'en dupliquant la logique
+        // (préférence utilisateur → Accept-Language → défaut) — pour que TOUTE
+        // réponse d'erreur soit localisée de façon cohérente.
+        $resolveErrorLocale = static fn (Request $request): string => SetLocale::resolveLocale($request);
 
         // BC-23-D10 (issue #6238) : budget de tokens AI dépassé → 422
         // fail-closed avec code stable AI_TOKEN_BUDGET_EXCEEDED. Le message
@@ -547,11 +523,11 @@ return Application::configure(basePath: dirname(__DIR__))
                 400 => 'BAD_REQUEST',
                 401 => 'UNAUTHENTICATED',
                 403 => 'FORBIDDEN',
-                // #3810 (suite) — sans cette branche, un 405 sortait avec le
-                // message brut du framework (« The DELETE method is not
-                // supported for route api/v1/health… ») comme code machine :
-                // anglais non localisé, instable d'une route à l'autre, et
-                // révélant la liste des méthodes autorisées. Observé sur
+                // #10441 — sans cette branche, un 405 sortait avec le message
+                // brut du framework (« The DELETE method is not supported for
+                // route api/v1/health… ») comme code machine : anglais non
+                // localisé, instable d'une route à l'autre, et révélant la
+                // liste des méthodes autorisées. Observé sur
                 // `DELETE /api/v1/health` — 200 sur `GET`, 405 sur `DELETE`.
                 405 => 'METHOD_NOT_ALLOWED',
                 409 => 'CONFLICT',
@@ -581,6 +557,12 @@ return Application::configure(basePath: dirname(__DIR__))
             // Ce message générique ne doit pas servir de code machine : code
             // stable FORBIDDEN + message localisé, comme tout 403 de l'API.
             if ($statusCode === 429
+                // #10441 — `MethodNotAllowedHttpException` porte le message du
+                // framework (« The DELETE method is not supported for route … »),
+                // pas un message volontaire de contrôleur : ni localisé ni
+                // stable, et il énumère les méthodes autorisées. Il prend donc
+                // la branche assainie (code stable + message localisé).
+                || $statusCode === 405
                 || ($statusCode === 403 && $rawMessage === 'This action is unauthorized.')
                 // #3810 (suite) — `MethodNotAllowedHttpException` porte le
                 // message du framework (« The DELETE method is not supported
@@ -642,15 +624,20 @@ return Application::configure(basePath: dirname(__DIR__))
         // (avec ou sans header `Accept: application/json`). Sans ce renderer,
         // Laravel redirige vers /login en HTML — inutilisable pour kiosk,
         // edge et scripts.
-        $exceptions->render(function (AuthenticationException $exception, Request $request) {
+        $exceptions->render(function (AuthenticationException $exception, Request $request) use ($resolveErrorLocale) {
             if (! ($request->expectsJson() || $request->is('api/*'))) {
                 return null;
             }
 
+            // #10442 — le 401 est rendu par ce renderer, AVANT que le middleware
+            // `SetLocale` (groupe `api`) n'ait posé la locale : sans cette
+            // résolution explicite, il sortait en français alors que le 404/405
+            // sortait en anglais. On rejoue la résolution du middleware pour que
+            // les trois erreurs partagent la même langue.
             return new JsonResponse([
                 'error' => 'UNAUTHENTICATED',
                 'message' => 'UNAUTHENTICATED',
-                'localized_message' => __('errors.UNAUTHENTICATED'),
+                'localized_message' => __('errors.UNAUTHENTICATED', [], $resolveErrorLocale($request)),
             ], 401);
         });
 

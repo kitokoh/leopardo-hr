@@ -388,7 +388,7 @@ jobs:
           echo "Waiting for prod to be healthy at ${URL}..."
           for attempt in {1..30}; do
             echo "Healthcheck attempt ${attempt}/30 on ${URL}"
-            if curl --fail --silent --show-error --max-time 10 "${URL}" | grep -q '"status":"ok"'; then
+            if grep -q '"status":"ok"' <<< "$(curl --fail --silent --show-error --max-time 10 "${URL}")"; then
               echo "Render prod deployment healthy."
               exit 0
             fi
@@ -616,7 +616,7 @@ jobs:
           echo "Waiting for prod web to be healthy at ${URL}..."
           for attempt in {1..30}; do
             echo "Healthcheck attempt ${attempt}/30 on ${URL}"
-            if curl --fail --silent --show-error --max-time 15 "${URL}" | grep -q '"status":"ok"'; then
+            if grep -q '"status":"ok"' <<< "$(curl --fail --silent --show-error --max-time 15 "${URL}")"; then
               echo "Vercel prod web healthy (proxy API OK)."
               exit 0
             fi

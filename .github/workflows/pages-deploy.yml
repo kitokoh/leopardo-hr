@@ -55,13 +55,13 @@ jobs:
         run: |
           set -euo pipefail
           rm -rf _site
-          cp -r site/gh-pages _site
+          cp -R site/gh-pages _site
           # Régénère le portail depuis la taxonomie (source de vérité) puis le publie.
           # `build_portal.py` lit `docs/recette/notes-humaines.json` (notes humaines
           # versionnées) et les intègre au rendu statique ; il ne l'écrase jamais.
           python3 docs/recette/build_portal.py --out docs/recette
           mkdir -p _site/recette
-          cp -r docs/recette/. _site/recette/
+          cp -R docs/recette/. _site/recette/
           # Le fichier de notes humaines doit être publié : le portail le lit en
           # `fetch()` pour rafraîchir les colonnes « Note humaine » côté navigateur.
           test -f _site/recette/notes-humaines.json || {
@@ -99,7 +99,7 @@ jobs:
           python3 docs/marketing/generate_ai_prompts.py --check
           python3 docs/marketing/build_marketing.py --out docs/marketing
           mkdir -p _site/marketing
-          cp -r docs/marketing/. _site/marketing/
+          cp -R docs/marketing/. _site/marketing/
           test -f _site/marketing/index.html || {
             echo "::error::index.html manquant dans l'artefact /marketing/"; exit 1; }
           test -f _site/marketing/scripts-video.json || {

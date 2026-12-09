@@ -286,7 +286,7 @@ jobs:
           # le rapport rouge alors que la mesure avait réussi. On le crée s'il
           # manque, et on retombe sur une création SANS label plutôt que de
           # perdre le rapport.
-          if ! gh label list --repo "${{ github.repository }}" --limit 200 --json name --jq '.[].name' 2>/dev/null | grep -qx "ops:consumption"; then
+          if ! grep -qx "ops:consumption" <<< "$(gh label list --repo "${{ github.repository }}" --limit 200 --json name --jq '.[].name' 2>/dev/null)"; then
             gh label create "ops:consumption" --repo "${{ github.repository }}" \
               --color "0e8a16" \
               --description "Suivi quotidien des quotas Render / Vercel / Neon / Pages" 2>/dev/null \
