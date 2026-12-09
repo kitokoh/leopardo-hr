@@ -87,6 +87,7 @@
 | `RENDER_ROLLBACK_HOOK_URL` | `deploy-main.yml` | Render rollback webhook, triggered on production deploy failure | Optional (warns if missing, no auto-rollback) |
 | `API_HEALTHCHECK_URL` | `deploy-main.yml` | Overrides the default production healthcheck URL | Optional (has a hardcoded default) |
 | `FIREBASE_TOKEN` | `deploy-main.yml`, `mobile-distribute.yml` | Firebase CLI auth token for App Distribution uploads | Required for mobile staging distribution |
+| `PLAY_SERVICE_ACCOUNT_JSON` | `mobile-distribute.yml` (TARGET=prod) | Cle JSON du **compte de service Google Play** (#10455). Sert a publier l'AAB de prod sur le Play Store. Le compte de service doit avoir les droits de publication sur chaque app | **Optionnel mais alors la publication Play est SAUTEE** : l'AAB de prod reste un simple artefact GitHub, il n'atteint pas le store. Le run ecrit un avertissement explicite dans son resume |
 | `FIREBASE_EMPLOYEE_ANDROID_APP_ID` | `deploy-main.yml`, `mobile-distribute.yml` | Firebase Android app id — `leopardo_employee` | Required for that app's distribution (skipped gracefully if missing) |
 | `FIREBASE_MANAGER_ANDROID_APP_ID` | `deploy-main.yml`, `mobile-distribute.yml` | Firebase Android app id — `leopardo_manager` | Same as above |
 | `FIREBASE_PLATFORM_ADMIN_ANDROID_APP_ID` | `deploy-main.yml`, `mobile-distribute.yml` | Firebase Android app id — `leopardo_platform_admin` | Same as above |
@@ -259,6 +260,8 @@ donc listés ici explicitement.
 | Variable | Used by | Purpose | Default if unset |
 |---|---|---|---|
 | `DEV_API_BASE_URL` | `deploy-main.yml`, `deploy-web-prod`… (14 workflows) | Base URL de l'API du tier dev/continu. ⚠️ **Dette de nommage** : elle est aussi lue par `deploy-prod.yml` comme référence de comparaison | URL dev codée en dur dans certains workflows |
+| `PLAY_TRACK` | `mobile-distribute.yml` (TARGET=prod) | Piste Play à laquelle l'AAB est livré (#10455) : `internal` (défaut), `alpha`, `beta`, `production` | `internal` — on ne pousse **jamais** directement en production : promouvoir une piste reste une décision humaine |
+| `PLAY_RELEASE_STATUS` | `mobile-distribute.yml` (TARGET=prod) | Statut du release Play (#10455) : `draft`, `completed`, `inProgress` | `completed` |
 | `DEV_API_PROXY_BASE_URL` | `deploy-admin-dashboard.yml` | **URL du proxy STABLE du front web dev** injectée comme `VITE_API_PROXY_BASE_URL` dans le build du dashboard admin (#8707). Le dashboard appelle ce proxy au lieu d'une URL Render brute : la cible d'API est choisie au runtime (`API_PROXY_TARGET` > `BACKEND_API_URL` > `NEXT_PUBLIC_API_URL`), donc une bascule de stack ne demande plus aucun rebuild du front. Variable optionnelle : à défaut, le workflow retombe sur `https://gestionemployer-backend.vercel.app/api/v1` | Changer cette valeur n'a de sens que si le proxy lui-même déménage — pour changer d'API, modifier `API_PROXY_TARGET` côté Vercel |
 | `DEV_WEB_URL` / `DEV_ADMIN_URL` | `launch-observability-smoke.yml`, `e2e-staging.yml`, `admin-pages-deploy-guard.yml` | URLs du portail et de l'admin du tier dev pour les sondes | Valeurs codées en dur |
 | `PROD_API_BASE_URL` | `desktop-distribute.yml` | Base URL de l'API prod pour les builds desktop | — |

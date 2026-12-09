@@ -90,14 +90,6 @@ front/web-surfaces/web-tenant-showcase/public/videos/*       !filter !diff !merg
 front/web-surfaces/web-tenant-showcase/public/brand/*.webp   !filter !diff !merge -text
 front/web-surfaces/web-offline/public/*.png  !filter !diff !merge -text
 front/mobile_apps/**/*.png        !filter !diff !merge -text
-# #10064 (constat 2026-12-01) : `front/mobile_expo/` (app Expo ajoutée en
-# #10022) n'était couvert par AUCUNE exception — ses 4 PNG (icon, favicon,
-# adaptive-icon, splash-icon) sont commités en binaires réels mais restaient
-# sous le filtre LFS global `*.png`. Au checkout CI, git-lfs les réécrit en
-# pointeurs, `git diff --exit-code` voit 4 binaires modifiés et
-# `validate-and-sync` rougit — sur main comme sur toute PR. Même exception
-# que `front/mobile_apps/**/*.png` ci-dessus (#5698).
-front/mobile_expo/**/*.png        !filter !diff !merge -text
 # site/gh-pages (Pages #6827) : images commitées en binaire — même exception
 # que assets/branding et front/web-surfaces/web-tenant-showcase/public (#5698). Doit venir APRÈS les règles
 # globales *.png/*.jpg/*.webp filter=lfs : dans .gitattributes la dernière

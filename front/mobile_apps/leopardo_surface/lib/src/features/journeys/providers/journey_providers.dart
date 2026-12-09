@@ -10,6 +10,7 @@ import '../data/travel_gateway.dart';
 import '../data/careers_gateway.dart';
 import '../data/pharmacy_gateway.dart';
 import '../data/vertical_directory_gateway.dart';
+import '../data/market_trade_gateway.dart';
 import '../../discovery/providers/discovery_providers.dart';
 
 /// Client HTTP des parcours — un seul par application, comme la découverte.
@@ -67,4 +68,20 @@ final vtcGatewayProvider = Provider<VtcGateway>(
 /// qui ne demande aucun jeton.
 final restaurantOrderGatewayProvider = Provider<RestaurantOrderGateway>(
   (ref) => RestaurantOrderGateway(ref.watch(journeyApiProvider)),
+);
+
+/// Verticale Boutiques — annuaire des vendeurs opt-in.
+///
+/// Migré depuis l ancienne application Expo publique : le catalogue et le checkout
+/// existaient déjà (`RetailOrderGateway`), seul l'annuaire manquait.
+final marketSellerGatewayProvider = Provider<MarketSellerGateway>(
+  (ref) => MarketSellerGateway(ref.watch(journeyApiProvider)),
+);
+
+/// Verticale Commerce international (B2B) — fiche + catalogue public.
+///
+/// Migré depuis l ancienne application Expo publique : deux endpoints distincts, la fiche
+/// n'exposant que des catégories, pas des produits.
+final tradeGatewayProvider = Provider<TradeGateway>(
+  (ref) => TradeGateway(ref.watch(journeyApiProvider)),
 );

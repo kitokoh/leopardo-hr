@@ -22,12 +22,17 @@ class OrgNode {
 
   factory OrgNode.fromJson(Map<String, dynamic> json) {
     final childrenJson = json['children'] as List? ?? [];
+    // #10453 : `json['name'] ?? '${first} ${last}'` ne se declenche que si
+    // `name` est ABSENT — un `name` present mais vide (`""` ou `"   "`)
+    // restait vide et l'avatar affichait silencieusement `'?'`. On rogne
+    // d'abord, puis on compose a partir de first_name/last_name si le
+    // resultat est vide, afin de ne jamais perdre un nom disponible.
+    final candidate = (json['name'] ?? '').toString().trim();
+    final composed =
+        '${json['first_name'] ?? ''} ${json['last_name'] ?? ''}'.trim();
     return OrgNode(
       id: json['id'] as int,
-      name: (json['name'] ??
-              '${json['first_name'] ?? ''} ${json['last_name'] ?? ''}')
-          .toString()
-          .trim(),
+      name: candidate.isNotEmpty ? candidate : composed,
       position: json['position']?.toString(),
       department: json['department']?.toString(),
       photoUrl: json['photo_url']?.toString(),

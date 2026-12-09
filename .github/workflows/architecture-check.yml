@@ -133,13 +133,14 @@ jobs:
         # epinglee (sync: false) dans tous les blueprints.
         run: bash dev-hub/tools/check-render-app-key-pinned.sh .
 
-      - name: Mobile Expo doctrine guard (issue #10038)
-        # La doctrine « app non-Flutter » n'existait que sous forme de prose dans
-        # deux README : rien ne l'appliquait. Une app Expo ajoutee par erreur a
-        # melos.yaml ou a une matrice Flutter cassait la CI mobile sans qu'aucun
-        # garde ne nomme la cause, et une app Expo pouvait reutiliser un
-        # applicationId Flutter sans que la garde d'identites (Flutter only) le voie.
-        run: bash dev-hub/tools/check-mobile-expo-doctrine.sh
+      - name: Mobile Flutter-only guard
+        # Flutter est la SEULE pile mobile officielle. Les deux apps Expo
+        # Expo ont ete supprimees apres migration de leurs fonctionnalites
+        # utiles vers front/mobile_apps/. Cette garde empeche leur
+        # reintroduction : dossier Expo, package.json React Native sous front/,
+        # dossier mobile hors mobile_apps/, distribution EAS, ou app mobile
+        # hors Melos.
+        run: bash dev-hub/tools/check-mobile-flutter-only.sh
 
       - name: Dev stack registry coherence guard (issue #10043)
         # Le registre deploy/dev-stacks.json declarait la stack B `active` avec

@@ -352,9 +352,10 @@ class TravelVerticalPermissionDelegationTest extends TestCase
 
         Sanctum::actingAs($principalA);
 
+        // #10400 — binding sous scope tenant → 404 uniforme (autre tenant).
         $this->putJson("/api/v1/employees/{$employeeB->id}/vertical-permissions", [
             'permission_keys' => ['travel.agent'],
-        ])->assertStatus(403);
+        ])->assertNotFound();
 
         self::assertSame(0, EmployeeModuleGrant::query()
             ->where('employee_id', $employeeB->id)

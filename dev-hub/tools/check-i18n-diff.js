@@ -53,11 +53,6 @@ const watchedPathPrefixes = [
   // #10098 : la PWA Edge a un mecanisme i18n (ui-copy.ts) mais n'etait pas
   // surveillee — la page /kitchen est restee 100% FR code en dur.
   'front/web-surfaces/web-offline/src/',
-  // #10101 : les deux apps Expo (RH interne + grand public) ont desormais
-  // leur catalogue i18n typé x4 — toute nouvelle chaine codee en dur dans
-  // les ecrans/composants/modeles doit etre bloquee ici.
-  'front/mobile_expo/leopardo_mobile_expo/src/',
-  'front/mobile_expo/leopardo_public_expo/src/',
   'api/resources/views/pdf/',
   'api/resources/views/emails/',
 ];
@@ -135,11 +130,6 @@ const ignorePathFragments = [
   // front/zkteco-kiosk/i18n.js ci-dessus. La parité des 4 langues reste couverte
   // par tests/kitchen-i18n.test.tsx (Web Offline CI, bloquant).
   'front/web-surfaces/web-offline/src/lib/ui-copy.ts',
-  // Catalogues i18n des apps Expo (#10101) : `src/i18n/` EST le mécanisme de
-  // localisation (catalogues typés ×4 fr/en/tr/ar). Exemption scopée à `/i18n/`
-  // — toute chaîne codée en dur dans un écran ou composant reste bloquée.
-  'front/mobile_expo/leopardo_mobile_expo/src/i18n/',
-  'front/mobile_expo/leopardo_public_expo/src/i18n/',
   // Composants vitrine et blog (#8708) : RoiCalculator, enrichissements visuels
   // du blog et interface de redaction BlogManagerView.
   '/vitrine/components/sections/RoiCalculator.tsx',
@@ -212,18 +202,6 @@ const ignorePathFragments = [
   // pré-existantes (contact/signup/newsletter/demo, PA2-MKT-007) — la
   // localisation de ces messages de réponse est un follow-up documenté.
   '/library/[slug]/download/route.ts',
-  // Registres declaratifs de l'app Expo (#10260) : `verticals/catalog.ts` est le
-  // MIROIR de `front/web-surfaces/web-tenant-showcase/src/lib/client-features.ts` (catalogue des modules :
-  // label/upgradeLabel par module) et `verticals/screens.ts` est le registre
-  // declaratif des ecrans de module (titres de listes, colonnes, etats vides).
-  // Ce sont des DONNEES de catalogue, pas des chaines d'UI codees en dur dans
-  // un ecran : le rendu (`ModuleScreen`, `VerticalsScreen`) les affiche telles
-  // quelles, exactement comme le web lit `CLIENT_MODULES`. Le web n'est pas
-  // surveille sur `client-features.ts` pour la meme raison. L'exemption est
-  // SCOPEE a ces deux fichiers : une chaine en dur dans un ecran ou composant
-  // reste signalee (contre-controle dans check-i18n-diff-test.sh).
-  'front/mobile_expo/leopardo_mobile_expo/src/verticals/catalog.ts',
-  'front/mobile_expo/leopardo_mobile_expo/src/verticals/screens.ts',
 ];
 
 // Lines that already route text through a translation mechanism — never

@@ -104,15 +104,8 @@ y compris celles qui ne bougent presque plus.
 | `front/web-surfaces/web-admin-dashboard` | 74 | 2026-12-04 | `web-ci.yml` | — |
 | `front/web-surfaces/web-offline` | 10 | 2026-12-04 | `web-offline-ci.yml` | 105 |
 | `front/zkteco-kiosk` | 3 | 2026-12-01 | `kiosk-ci.yml` | 58 |
-| `front/mobile_expo` | 3 | 2026-12-03 | **aucune** | 0 |
 
-Les trois premières sont clairement actives. Les trois dernières posent question.
-
-**Le cas `front/mobile_expo` est le plus coûteux** : seule surface sans CI
-dédiée, et celle qui concentre **60 des 61 alertes Dependabot** (46 high,
-2 critical). L'absence de CI et l'absence de couverture Dependabot ont la même
-cause — la surface n'est déclarée nulle part. Le correctif `dependabot.yml`
-comble la seconde moitié ; la première reste ouverte.
+Les deux premières sont clairement actives. Les deux dernières posent question.
 
 Décision à prendre, par surface : **maintenue** (CI + dépendances à jour,
 figure au README), **gelée** (`workflow_dispatch` seul, dépendances figées,
@@ -121,8 +114,7 @@ mention « gelé, pas de support ») ou **archivée** (sortie du monorepo).
 | Surface | Décision | Date | Par |
 |---|---|---|---|
 | `front/zkteco-kiosk` | _à trancher_ | | |
-| `front/web-surfaces/web-offline` | _à trancher_ | | |
-| `front/mobile_expo` | _à trancher_ | | |
+| `front/web-offline` | _à trancher_ | | |
 
 Non tranché ici volontairement : c'est un arbitrage **produit** (ce que l'équipe
 veut supporter commercialement), pas technique. Le coût de l'inaction est en

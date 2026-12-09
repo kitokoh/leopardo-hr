@@ -27,15 +27,15 @@ porte d'entrée. C'est ce que cette mission livre.
 Le module apparaît dans la navigation **uniquement** si `farm_os` est actif
 (`front/web-surfaces/web-tenant-showcase/src/lib/client-features.ts`), et disparaît sinon.
 
-### 2. Collaborateurs — mobile (Expo)
+### 2. Collaborateurs — mobile (Flutter)
 
-`front/mobile_expo/leopardo_mobile_expo` :
+`front/mobile_apps/leopardo_core` :
 
-- `src/api/verticals.ts` — client `/farm/*` (dashboard, lots, synthèse, travaux).
-- `src/verticals/{types,catalog,screens}.ts` — clé `farm`, verticale
-  `agriculture`, gating `farm: 'any'`, repli déclaratif.
-- `src/screens/modules/FarmModuleScreen.tsx` — coquille à trois vues.
-- `FarmDashboardScreen`, `FarmLivestockScreen`, `FarmOperationsScreen`.
+- `lib/features/farm/data/farm_repository.dart` — client `/farm/*` (dashboard,
+  lots, synthèse, travaux, parcelles).
+- `lib/models/farm.dart` — modèles des sections du dashboard.
+- `lib/features/farm/screens/farm_dashboard_screen.dart` — tableau de bord et
+  listes (lots, travaux du jour, travaux en retard, parcelles).
 
 Le mobile est en **consultation** : la saisie d'exécution et la clôture des
 interventions restent sur le web, où la machine à états du serveur valide chaque
