@@ -50,6 +50,16 @@ jobs:
     timeout-minutes: 120
     name: Distribute ${{ matrix.app.name }} to Firebase
     runs-on: ubuntu-latest
+    # #10457 - la matrice ne contient QUE les canaux reellement servis par
+    # Firebase. Les 15 apps sans client Firebase ne produisent plus de job du
+    # tout : avant, elles produisaient un job VERT dont toutes les etapes de
+    # build etaient `skipped` (mesure sur le run 47849880102 : 19 jobs verts,
+    # 4 builds reels). Elles sont listees et expliquees par le job
+    # `absent-channels` ci-dessous.
+    #
+    # ⚠️ `matrix` n'est PAS disponible dans le `if:` d'un JOB (seulement dans
+    # ceux des STEPS) : actionlint le refuse. D'ou le filtrage en amont, dans
+    # la matrice elle-meme, plutot qu'un `if:` par job.
     # #4622 : filtre workflow_dispatch réellement bloquant (l'ancien step
     # « exit 0 » ne sautait rien : les 4 apps étaient buildées ET distribuées
     # Firebase même avec app=employee).
@@ -93,102 +103,12 @@ jobs:
           # #9381 — parité avec mobile-distribute.yml : l'app comptable doit
           # aussi être distribuée en staging, sinon elle reste invisible aux
           # testeurs et aucune régression tablette n'est détectée.
-          - name: accounting
-            project_path: front/mobile_apps/leopardo_accounting
-            artifact_name: leopardo-accounting-staging
-            version_prefix: accounting
-            firebase_secret: FIREBASE_ACCOUNTING_ANDROID_APP_ID
-            android_package: com.leopardo.accounting
           # #9883 — six apps existaient sur disque, etaient analysees et testees
           # par `mobile-apps-ci.yml`, mais n'etaient dans AUCUNE matrice de
           # distribution : aucun APK n'etait donc jamais construit pour elles.
           # Le defaut etait invisible parce que chaque app est analysee
           # ISOLEMENT : rien ne comparait la liste des apps du disque a celle
           # des matrices. `check-mobile-app-identities.sh` le compare desormais.
-          - name: marketing
-            project_path: front/mobile_apps/leopardo_marketing
-            artifact_name: leopardo-marketing-staging
-            version_prefix: marketing
-            firebase_secret: FIREBASE_MARKETING_ANDROID_APP_ID
-            android_package: com.leopardo.marketing
-          - name: travel_agent
-            project_path: front/mobile_apps/leopardo_travel_agent
-            artifact_name: leopardo-travel-agent-staging
-            version_prefix: travel-agent
-            firebase_secret: FIREBASE_TRAVEL_AGENT_ANDROID_APP_ID
-            android_package: com.leopardo.travel_agent
-          - name: cameras
-            project_path: front/mobile_apps/leopardo_cameras
-            artifact_name: leopardo-cameras-staging
-            version_prefix: cameras
-            firebase_secret: FIREBASE_CAMERAS_ANDROID_APP_ID
-            android_package: com.leopardo.cameras
-          - name: public
-            project_path: front/mobile_apps/leopardo_public
-            artifact_name: leopardo-public-staging
-            version_prefix: public
-            firebase_secret: FIREBASE_PUBLIC_ANDROID_APP_ID
-            android_package: com.leopardo.publicapp
-          - name: pos_retail
-            project_path: front/mobile_apps/leopardo_pos_retail
-            artifact_name: leopardo-pos-retail-staging
-            version_prefix: pos-retail
-            firebase_secret: FIREBASE_POS_RETAIL_ANDROID_APP_ID
-            android_package: com.leopardo.posretail
-          - name: pos_restaurant
-            project_path: front/mobile_apps/leopardo_pos_restaurant
-            artifact_name: leopardo-pos-restaurant-staging
-            version_prefix: pos-restaurant
-            firebase_secret: FIREBASE_POS_RESTAURANT_ANDROID_APP_ID
-            android_package: com.leopardo.posrestaurant
-          - name: restaurant
-            project_path: front/mobile_apps/leopardo_restaurant_app
-            artifact_name: leopardo-restaurant-staging
-            version_prefix: restaurant
-            firebase_secret: FIREBASE_RESTAURANT_ANDROID_APP_ID
-            android_package: com.leopardo.restaurant
-          - name: retail
-            project_path: front/mobile_apps/leopardo_retail_app
-            artifact_name: leopardo-retail-staging
-            version_prefix: retail
-            firebase_secret: FIREBASE_RETAIL_ANDROID_APP_ID
-            android_package: com.leopardo.retail
-          - name: hospitality
-            project_path: front/mobile_apps/leopardo_hospitality_app
-            artifact_name: leopardo-hospitality-staging
-            version_prefix: hospitality
-            firebase_secret: FIREBASE_HOSPITALITY_ANDROID_APP_ID
-            android_package: com.leopardo.hospitality
-          - name: trade
-            project_path: front/mobile_apps/leopardo_trade_app
-            artifact_name: leopardo-trade-staging
-            version_prefix: trade
-            firebase_secret: FIREBASE_TRADE_ANDROID_APP_ID
-            android_package: com.leopardo.trade
-          - name: travel
-            project_path: front/mobile_apps/leopardo_travel_app
-            artifact_name: leopardo-travel-staging
-            version_prefix: travel
-            firebase_secret: FIREBASE_TRAVEL_ANDROID_APP_ID
-            android_package: com.leopardo.travel
-          - name: pharmacy
-            project_path: front/mobile_apps/leopardo_pharmacy_app
-            artifact_name: leopardo-pharmacy-staging
-            version_prefix: pharmacy
-            firebase_secret: FIREBASE_PHARMACY_ANDROID_APP_ID
-            android_package: com.leopardo.pharmacy
-          - name: mobility
-            project_path: front/mobile_apps/leopardo_mobility_app
-            artifact_name: leopardo-mobility-staging
-            version_prefix: mobility
-            firebase_secret: FIREBASE_MOBILITY_ANDROID_APP_ID
-            android_package: com.leopardo.mobility
-          - name: careers
-            project_path: front/mobile_apps/leopardo_careers_app
-            artifact_name: leopardo-careers-staging
-            version_prefix: careers
-            firebase_secret: FIREBASE_CAREERS_ANDROID_APP_ID
-            android_package: com.leopardo.careers
             # #9492 — l'app Android `com.leopardo.accounting` n'est PAS encore
             # enregistrée dans le projet Firebase qui sert les quatre autres
             # apps : le `google-services.json` restauré depuis le secret
@@ -202,7 +122,6 @@ jobs:
             # autres canaux. Le catalogue « Mon Logiciel » requalifie déjà
             # l'app en `not_distributed` (mobile-distribution-status.ts), donc
             # aucune fiche n'annonce un build inexistant (#6697).
-            firebase_channel: false
 
     steps:
       - name: Guard DEV_API_BASE_URL (#4524)
@@ -245,68 +164,9 @@ jobs:
           APP_NAME: ${{ matrix.app.name }}
           ANDROID_PACKAGE: ${{ matrix.app.android_package }}
           GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
-          # #9492 — `false` quand la vitrine n'a pas (encore) de client Firebase
-          # enregistré : le canal est alors ABSENT, pas en échec. Les entrées de
-          # matrice qui ne déclarent pas la clé rendent une chaîne vide (et non
-          # `null`) : on ne compare donc JAMAIS à un booléen dans l'expression
-          # GitHub (`null == false` y vaut `true`), seulement en bash.
-          FIREBASE_CHANNEL: ${{ matrix.app.firebase_channel }}
         run: |
           set -euo pipefail
           READY=true
-          if [[ "${FIREBASE_CHANNEL}" == "false" ]]; then
-            echo "::warning::Canal Firebase ABSENT pour ${APP_NAME} (${ANDROID_PACKAGE}) — app non enregistrée dans le projet Firebase (#9492). Distribution sautée, ce n'est pas un échec."
-            # #10457 — un `exit 0` nu produisait une coche verte indistinguable
-            # d'une distribution réelle, sans aucune trace exploitable. On écrit
-            # désormais un enregistrement machine-lisible (artefact) + une ligne
-            # de résumé, et on expose l'état via `GITHUB_STEP_SUMMARY` ET un
-            # output de job consommable par le garde de distribution.
-            SKIP_DIR="${RUNNER_TEMP}/distribution-skip"
-            mkdir -p "${SKIP_DIR}"
-            # shellcheck disable=SC2016
-            node -e '
-              const fs = require("fs");
-              const record = {
-                app: process.env.APP_NAME,
-                android_package: process.env.ANDROID_PACKAGE,
-                project_path: process.env.PROJECT_PATH,
-                status: "skipped",
-                reason: "firebase_channel_false",
-                issue: 9492,
-                run_id: process.env.GITHUB_RUN_ID,
-                run_number: process.env.GITHUB_RUN_NUMBER,
-                sha: process.env.GITHUB_SHA,
-                workflow: process.env.GITHUB_WORKFLOW,
-                recorded_at: new Date().toISOString(),
-              };
-              fs.writeFileSync(
-                `${process.env.RUNNER_TEMP}/distribution-skip/${process.env.APP_NAME}.json`,
-                JSON.stringify(record, null, 2) + "\n",
-              );
-            '
-            {
-              echo "### Firebase — ${APP_NAME} : canal ABSENT (#9492)"
-              echo ""
-              echo "| champ | valeur |"
-              echo "| --- | --- |"
-              echo "| statut | \`skipped\` |"
-              echo "| raison | \`firebase_channel_false\` |"
-              echo "| package | \`${ANDROID_PACKAGE}\` |"
-              echo "| run | \`${GITHUB_RUN_ID}\` (#${GITHUB_RUN_NUMBER}) |"
-              echo "| commit | \`${GITHUB_SHA}\` |"
-              echo ""
-              echo "L'app Android \`${ANDROID_PACKAGE}\` n'est pas enregistrée dans le projet Firebase"
-              echo "qui sert les autres apps : le \`google-services.json\` restauré ne contient"
-              echo "aucun client pour ce package. Action propriétaire requise (console Firebase"
-              echo "+ rotation du secret \`GOOGLE_SERVICES_JSON\`), voir #9492."
-              echo ""
-              echo "Le catalogue « Mon Logiciel » requalifie déjà l'app en \`not_distributed\`."
-              echo "Enregistrement machine-lisible : artefact \`distribution-skip-${APP_NAME}-${GITHUB_RUN_NUMBER}\`."
-            } >> "$GITHUB_STEP_SUMMARY"
-            echo "MOBILE_DISTRIBUTE_READY=false" >> "$GITHUB_ENV"
-            echo "DISTRIBUTION_SKIPPED=true" >> "$GITHUB_ENV"
-            exit 0
-          fi
           if [[ -z "${FIREBASE_APP_ID}" ]]; then
             echo "Missing GitHub secret: ${FIREBASE_APP_ID_SECRET_NAME}. Skipping ${{ matrix.app.name }} Firebase distribution."
             READY=false
@@ -334,6 +194,56 @@ jobs:
               echo "- Native config: \`${CONFIG_FILE}\`"
               echo "- Console: https://console.firebase.google.com/project/leopardo-rh/appdistribution/app/android:${ANDROID_PACKAGE}/releases"
             } >> "$GITHUB_STEP_SUMMARY"
+          fi
+          # #10457 — un `READY=false` silencieux produisait une coche verte
+          # indistinguable d'une distribution réelle, sans aucune trace
+          # exploitable. On écrit désormais un enregistrement machine-lisible
+          # (artefact) + un tableau de résumé, et on expose l'état via
+          # `GITHUB_STEP_SUMMARY` ET un output de job consommable par le garde
+          # de distribution.
+          if [[ "${READY}" != "true" ]]; then
+            SKIP_DIR="${RUNNER_TEMP}/distribution-skip"
+            mkdir -p "${SKIP_DIR}"
+            # shellcheck disable=SC2016
+            node -e '
+              const fs = require("fs");
+              const record = {
+                app: process.env.APP_NAME,
+                android_package: process.env.ANDROID_PACKAGE,
+                project_path: process.env.PROJECT_PATH,
+                status: "skipped",
+                reason: "firebase_not_ready",
+                issue: 9492,
+                run_id: process.env.GITHUB_RUN_ID,
+                run_number: process.env.GITHUB_RUN_NUMBER,
+                sha: process.env.GITHUB_SHA,
+                workflow: process.env.GITHUB_WORKFLOW,
+                recorded_at: new Date().toISOString(),
+              };
+              fs.writeFileSync(
+                `${process.env.RUNNER_TEMP}/distribution-skip/${process.env.APP_NAME}.json`,
+                JSON.stringify(record, null, 2) + "\n",
+              );
+            '
+            {
+              echo "### Firebase — ${APP_NAME} : distribution SAUTÉE (#9492)"
+              echo ""
+              echo "| champ | valeur |"
+              echo "| --- | --- |"
+              echo "| statut | \`skipped\` |"
+              echo "| raison | \`firebase_not_ready\` |"
+              echo "| package | \`${ANDROID_PACKAGE}\` |"
+              echo "| run | \`${GITHUB_RUN_ID}\` (#${GITHUB_RUN_NUMBER}) |"
+              echo "| commit | \`${GITHUB_SHA}\` |"
+              echo ""
+              echo "Un secret Firebase manque ou le \`google-services.json\` ne couvre pas"
+              echo "ce package : la distribution est sautée, ce n'est pas un échec."
+              echo "Action propriétaire requise (console Firebase + rotation du secret"
+              echo "\`GOOGLE_SERVICES_JSON\`), voir #9492."
+              echo ""
+              echo "Enregistrement machine-lisible : artefact \`distribution-skip-${APP_NAME}-${GITHUB_RUN_NUMBER}\`."
+            } >> "$GITHUB_STEP_SUMMARY"
+            echo "DISTRIBUTION_SKIPPED=true" >> "$GITHUB_ENV"
           fi
           echo "MOBILE_DISTRIBUTE_READY=${READY}" >> "$GITHUB_ENV"
 
@@ -414,3 +324,91 @@ jobs:
           APP_NAME: ${{ matrix.app.name }}
           BUILD_NUMBER: ${{ github.run_number }}
         run: bash dev-hub/tools/verify-firebase-readback.sh
+
+  # #10457 - les canaux ABSENTS sont declares ici, explicitement.
+  #
+  # Avant ce correctif, ces 15 apps produisaient un job VERT dont toutes les
+  # etapes de build etaient `skipped` : une coche verte identique a celle
+  # d'une distribution reussie (mesure : run 47849880102, 19 jobs verts pour
+  # 4 builds reels). Elles ne font desormais plus partie de la matrice du
+  # tout ; ce job existe pour que leur absence reste VISIBLE et documentee
+  # plutot que de disparaitre silencieusement de l'onglet Actions.
+  #
+  # Ce job est volontairement non bloquant : l'absence de client Firebase est
+  # une action PROPRIETAIRE (console Firebase + rotation du secret), pas une
+  # regression de code. Suivi : #10450.
+  absent-channels:
+    name: Absent Firebase channels (15)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Report channels with no Firebase client
+        shell: bash
+        run: |
+          set -euo pipefail
+          for entry in \
+            "accounting|com.leopardo.accounting" \
+            "marketing|com.leopardo.marketing" \
+            "travel_agent|com.leopardo.travel_agent" \
+            "cameras|com.leopardo.cameras" \
+            "public|com.leopardo.publicapp" \
+            "pos_retail|com.leopardo.posretail" \
+            "pos_restaurant|com.leopardo.posrestaurant" \
+            "restaurant|com.leopardo.restaurant" \
+            "retail|com.leopardo.retail" \
+            "hospitality|com.leopardo.hospitality" \
+            "trade|com.leopardo.trade" \
+            "travel|com.leopardo.travel" \
+            "pharmacy|com.leopardo.pharmacy" \
+            "mobility|com.leopardo.mobility" \
+            "careers|com.leopardo.careers" \
+          ; do
+            echo "::notice::Canal Firebase ABSENT : ${entry%%|*} (${entry##*|}) - aucun APK construit, aucune distribution (#10450)."
+          done
+
+          {
+            echo "## Distribution mobile - canaux"
+            echo ""
+            echo "### Distribues : 4 canaux"
+            echo ""
+            echo "| Canal | Package | Etat |"
+            echo "| :--- | :--- | :--- |"
+            echo "| employee | \`com.leopardo.employee\` | APK + Firebase App Distribution |"
+            echo "| manager | \`com.leopardo.manager\` | APK + Firebase App Distribution |"
+            echo "| platform_admin | \`com.leopardo.platformadmin\` | APK + Firebase App Distribution |"
+            echo "| hr | \`com.leopardo.rh\` | APK + Firebase App Distribution |"
+            echo ""
+            echo "### Absents (15) - aucun artefact produit"
+            echo ""
+            echo "| Canal | Package |"
+            echo "| :--- | :--- |"
+            for entry in \
+            "accounting|com.leopardo.accounting" \
+            "marketing|com.leopardo.marketing" \
+            "travel_agent|com.leopardo.travel_agent" \
+            "cameras|com.leopardo.cameras" \
+            "public|com.leopardo.publicapp" \
+            "pos_retail|com.leopardo.posretail" \
+            "pos_restaurant|com.leopardo.posrestaurant" \
+            "restaurant|com.leopardo.restaurant" \
+            "retail|com.leopardo.retail" \
+            "hospitality|com.leopardo.hospitality" \
+            "trade|com.leopardo.trade" \
+            "travel|com.leopardo.travel" \
+            "pharmacy|com.leopardo.pharmacy" \
+            "mobility|com.leopardo.mobility" \
+            "careers|com.leopardo.careers" \
+            ; do
+              echo "| ${entry%%|*} | \`${entry##*|}\` |"
+            done
+            echo ""
+            echo "**Pourquoi** : ces apps n'ont ni \`android/app/google-services.json\`"
+            echo "ni le plugin \`com.google.gms.google-services\`. Le projet Firebase ne"
+            echo "les connait pas, donc aucun client a qui distribuer."
+            echo ""
+            echo "**Pour activer un canal** : enregistrer l'app Android dans le projet"
+            echo "Firebase, regenerer \`GOOGLE_SERVICES_JSON\`, committer le"
+            echo "\`google-services.json\` + le plugin, puis ajouter son entree a la"
+            echo "matrice de \`distribute-mobile\`. Suivi : #10450."
+          } >> "$GITHUB_STEP_SUMMARY"

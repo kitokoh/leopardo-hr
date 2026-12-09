@@ -5,9 +5,11 @@ import 'package:leopardo_core/core/theme/app_colors.dart';
 import 'package:leopardo_core/core/theme/app_typography.dart';
 import 'package:leopardo_core/core/widgets/empty_state.dart';
 import 'package:leopardo_core/core/i18n/device_locale.dart';
+import 'package:leopardo_core/core/utils/currency_format.dart';
 import 'package:leopardo_core/l10n/l10n.dart';
 import 'package:intl/intl.dart';
 import 'package:leopardo_hr/features/contracts/providers/contract_provider.dart';
+import 'package:intl/intl.dart';
 
 /// #10454 — l'écran suit le thème (clair/sombre) et la marque du tenant :
 /// les couleurs passent par les accesseurs sensibles au thème de `AppColors`
@@ -27,6 +29,8 @@ class ContractScreen extends ConsumerWidget {
     final l10n = context.l10n;
 
     return Scaffold(
+      // #10454 : palette sensible au theme. `AppColors.bgDark` en dur rendait
+      // l'ecran sombre meme en mode clair et ecrasait le theme tenant.
       backgroundColor: AppColors.backgroundFor(context),
       appBar: AppBar(
         backgroundColor: AppColors.backgroundFor(context),
@@ -103,10 +107,11 @@ class ContractScreen extends ConsumerWidget {
                             ),
                             _InfoRow(
                               label: l10n.contractsLabelBaseSalary,
-                              // #10452 — montant locale-aware : `toStringAsFixed`
-                              // ignore le séparateur de milliers de l'utilisateur.
+                              // #10452 / #10453 : formatage locale-aware.
+                              // `toStringAsFixed(2)` ignorait le separateur de
+                              // milliers et forcait le point decimal.
                               value:
-                                  '${NumberFormat.decimalPattern(deviceIntlNumberLocale).format(contract.baseSalary)} ${contract.currency}',
+                                  '${NumberFormat.decimalPattern(deviceIntlNumberLocale).format(contract.baseSalary)}${currencySuffix(contract.currency)}',
                             ),
                           ],
                         ),
@@ -125,7 +130,10 @@ class ContractScreen extends ConsumerWidget {
               ),
             ),
           ),
-          error: (_, __) => ListView(
+          // #audit-mobile : l'etat d'erreur affichait `e.toString()` brut
+          // (message technique non traduit, aucune action possible). Il passe
+          // par EmptyState + une action de reprise, comme les autres ecrans.
+          error: (e, _) => ListView(
             physics: const AlwaysScrollableScrollPhysics(),
             children: [
               const SizedBox(height: 80),
@@ -156,6 +164,7 @@ class _StatusChip extends StatelessWidget {
     final color = switch (status) {
       'active' => AppColors.success,
       'expired' => AppColors.danger,
+      // #10454 : couleur du theme, pas la constante sombre.
       'draft' => AppColors.textSecondaryFor(context),
       _ => AppColors.warning,
     };

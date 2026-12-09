@@ -174,7 +174,13 @@ class HospitalityRentalsTest extends TestCase
         $disabled = Company::factory()->create(['country' => 'SN', 'currency' => 'XOF']);
         Sanctum::actingAs($this->manager($disabled));
 
-        $this->getJson('/api/v1/hospitality/properties/'.$this->property->getKey().'/leases')
+        // La propriété doit appartenir à la société DÉSACTIVÉE : viser celle de
+        // `$this->company` (autre tenant) mesurerait l'isolation tenant (404
+        // depuis #10400), pas le gate de solution. Ici le binding réussit
+        // (même tenant) et c'est le middleware `module.hospitality` qui refuse.
+        $disabledProperty = $this->createProperty($disabled);
+
+        $this->getJson('/api/v1/hospitality/properties/'.$disabledProperty->getKey().'/leases')
             ->assertStatus(403);
     }
 

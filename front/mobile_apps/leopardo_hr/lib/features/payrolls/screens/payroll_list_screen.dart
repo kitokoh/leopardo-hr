@@ -264,19 +264,19 @@ class _PayrollListScreenState extends ConsumerState<PayrollListScreen> {
               ),
             ],
           ),
-          // #10451 — l'exception brute n'est plus affichée : message traduit
-          // + bouton de reprise (aucune fuite d'URL/code HTTP à l'utilisateur).
-          error: (_, __) => ListView(
+          // #audit-mobile : etat d'erreur brut (`e.toString()`) remplace par
+          // un etat vide traduit avec une action de reprise.
+          error: (e, _) => ListView(
             physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.all(20),
             children: [
               _SummaryCard(summaryAsync: summaryAsync),
-              const SizedBox(height: 80),
+              const SizedBox(height: 40),
               EmptyState(
                 icon: Icons.cloud_off_outlined,
                 title: context.l10n.errorUnexpected,
                 action: FilledButton.icon(
-                  onPressed: () => ref.invalidate(payrollsProvider),
+                  onPressed: _refresh,
                   icon: const Icon(Icons.refresh),
                   label: Text(context.l10n.retry),
                 ),
@@ -525,7 +525,8 @@ class _SummaryCard extends StatelessWidget {
                     ),
                   ),
                   Text(
-                    // #10452 — montant locale-aware (séparateur de milliers).
+                    // #4197 : formatage locale-aware (jamais `toStringAsFixed`
+                    // qui ignore le separateur de milliers de l'utilisateur).
                     NumberFormat.decimalPattern(deviceIntlNumberLocale)
                         .format(summary.overtimePay),
                     style: AppTypography.bodySmall.copyWith(
@@ -620,7 +621,7 @@ class _MoneyLine extends StatelessWidget {
           ),
         ),
         Text(
-          // #10452 — montant locale-aware (séparateur de milliers).
+          // #4197 : formatage locale-aware (jamais `toStringAsFixed`).
           NumberFormat.decimalPattern(deviceIntlNumberLocale).format(value),
           style: AppTypography.bodySmall.copyWith(
             color: color,

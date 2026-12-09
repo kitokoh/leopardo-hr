@@ -25,6 +25,8 @@ class OrganigrammeScreen extends ConsumerWidget {
     // passent par les accesseurs sensibles au thème, pas par la palette
     // sombre codée en dur.
     return Scaffold(
+      // #10454 : palette sensible au theme (le fond `bgDark` en dur ignorait
+      // `ThemeMode.system` et le theme tenant applique par `app.dart`).
       backgroundColor: AppColors.backgroundFor(context),
       appBar: AppBar(
         backgroundColor: AppColors.backgroundFor(context),
@@ -81,9 +83,9 @@ class OrganigrammeScreen extends ConsumerWidget {
               semanticsLabel: context.l10n.organigrammeLoading,
             ),
           ),
-          // #10451 — état d'erreur traduit avec action de reprise, au lieu de
-          // l'exception brute (`e.toString()` exposait URL d'API et code HTTP).
-          error: (_, __) => ListView(
+          // #audit-mobile : etat d'erreur brut (`e.toString()`) remplace par
+          // un etat vide traduit avec une action de reprise.
+          error: (e, _) => ListView(
             physics: const AlwaysScrollableScrollPhysics(),
             children: [
               const SizedBox(height: 80),
@@ -134,7 +136,7 @@ class _OrgTreeWidgetState extends State<_OrgTreeWidget> {
                 Container(
                   width: 24,
                   height: 2,
-                  color: AppColors.textSecondaryFor(context).withValues(alpha: 0.3),
+                  color: AppColors.borderFor(context).withValues(alpha: 0.6),
                   margin: const EdgeInsets.only(right: 4),
                 ),
               GestureDetector(
@@ -156,7 +158,7 @@ class _OrgTreeWidgetState extends State<_OrgTreeWidget> {
                     border: Border.all(
                       color: widget.depth == 0
                           ? AppColors.rh.withValues(alpha: 0.4)
-                          : AppColors.textSecondaryFor(context).withValues(alpha: 0.2),
+                          : AppColors.borderFor(context),
                     ),
                   ),
                   child: Row(
@@ -240,10 +242,19 @@ class _OrgTreeWidgetState extends State<_OrgTreeWidget> {
   }
 
   String _initials(String name) {
-    final parts = name.trim().split(' ');
+    // #10453 : `name.trim()` etait calcule puis JETE — le repli testait
+    // `name.isNotEmpty` sur la chaine NON rognee. Un nom fait uniquement
+    // d'espaces (`' '`, `'   '`) passait donc le test et `name[0]` renvoyait
+    // l'espace lui-meme : l'avatar affichait un caractere invisible au lieu
+    // du repli `'?'`. On ne travaille plus que sur la valeur rognee.
+    final trimmed = name.trim();
+    if (trimmed.isEmpty) return '?';
+    // `split(' ')` peut produire des segments vides sur une suite d'espaces
+    // (« A  B ») : on filtre pour ne garder que les mots reels.
+    final parts = trimmed.split(' ').where((p) => p.isNotEmpty).toList();
     if (parts.length >= 2) {
       return '${parts.first[0]}${parts.last[0]}'.toUpperCase();
     }
-    return name.isNotEmpty ? name[0].toUpperCase() : '?';
+    return trimmed[0].toUpperCase();
   }
 }

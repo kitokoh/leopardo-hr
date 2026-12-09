@@ -18,6 +18,8 @@ import 'package:leopardo_core/features/schedules/data/schedule_repository.dart';
 import 'package:leopardo_core/features/company_branding/data/company_branding_repository.dart';
 import 'package:leopardo_core/features/user_auth/data/user_auth_repository.dart';
 import 'package:leopardo_core/features/auth/data/auth_repository.dart';
+import 'package:leopardo_core/features/production/data/production_repository.dart';
+import 'package:leopardo_core/features/farm/data/farm_repository.dart';
 
 // ── Providers communs (apps leopardo_hr / leopardo_manager) ────────────────
 // Extrait de <app>/core/providers/core_providers.dart (issue #5279, lot 1) :
@@ -130,4 +132,24 @@ final authRepositoryProvider = Provider<AuthRepository>((ref) {
   final storage = ref.watch(secureStorageProvider);
   final preferences = ref.watch(appPreferencesProvider);
   return AuthRepository(apiClient, storage, preferences);
+});
+
+/// Accès aux routes de la verticale PRODUCTION (BC-42).
+///
+/// Migré depuis l ancienne application Expo interne : le producteur
+/// terrain termine ses tâches depuis son téléphone, et aucune app Flutter ne
+/// portait ce parcours avant la suppression d'Expo.
+final productionRepositoryProvider = Provider<ProductionRepository>((ref) {
+  final apiClient = ref.watch(apiClientProvider);
+  return ProductionRepository(apiClient);
+});
+
+/// Accès aux routes de la verticale FARM OS (BC-37).
+///
+/// Migré depuis l ancienne application Expo interne : l'éleveur consulte
+/// son exploitation depuis le terrain, et aucune app Flutter ne portait ce
+/// parcours avant la suppression d'Expo.
+final farmRepositoryProvider = Provider<FarmRepository>((ref) {
+  final apiClient = ref.watch(apiClientProvider);
+  return FarmRepository(apiClient);
 });

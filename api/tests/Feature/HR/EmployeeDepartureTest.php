@@ -99,7 +99,7 @@ class EmployeeDepartureTest extends TestCase
         $this->postJson("/api/v1/employees/{$otherEmployee->id}/departure", [
             'departure_type' => 'resignation',
             'last_work_day' => now()->addDays(5)->toDateString(),
-        ])->assertForbidden();
+        ])->assertNotFound();
     }
 
     public function test_cross_tenant_departure_is_forbidden(): void
@@ -109,13 +109,15 @@ class EmployeeDepartureTest extends TestCase
 
         Sanctum::actingAs($managerA);
 
-        // Convention repo (EvaluationSecurityTest) : sans current_company
-        // liée en test, le scope global est inactif → la POLICY refuse →
-        // 403 fail-closed (jamais de fuite cross-tenant).
+        // #10400 — `TenantMiddleware` est désormais exécuté AVANT
+        // `SubstituteBindings` : le binding du modèle s'exécute sous le scope
+        // tenant, donc l'employé d'un AUTRE tenant n'est pas trouvé → 404
+        // uniforme (anti-énumération d'identifiants). Le 403 fail-closed reste
+        // réservé aux refus de POLICY sur une ressource du tenant courant.
         $this->postJson("/api/v1/employees/{$employeeB->id}/departure", [
             'departure_type' => 'termination',
             'last_work_day' => now()->toDateString(),
-        ])->assertForbidden();
+        ])->assertNotFound();
     }
 
     public function test_departure_rejects_invalid_type(): void

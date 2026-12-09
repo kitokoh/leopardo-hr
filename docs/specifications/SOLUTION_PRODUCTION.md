@@ -33,7 +33,7 @@ Vérifié dans le code, pas supposé :
 | `production_order`, `work_order`, `manufacturing`, `bill_of_material` dans `api/app` | aucune occurrence |
 | Route contenant `production` dans `api/routes/modules/*.php` | aucune (hors `marketing/ai/suggest-production-brief`, sans rapport) |
 | Entrée `production` dans `ModuleRegistry` | absente |
-| Écran ou module `production` dans `front/mobile_expo` | absent |
+| Écran ou module `production` dans le mobile Flutter | absent |
 | Référentiel fournisseur/matière réutilisable | absent (Pharmacy a ses achats, Retail son stock — aucun n'est un ordre de fabrication) |
 
 Les verticales existantes (Restaurant, Retail, Pharmacy, Trade, Farm OS) gèrent des **produits
@@ -102,14 +102,14 @@ Deux ports isolent l'infrastructure :
 - Un producteur ne voit que les ordres de son atelier ; un employé non producteur reçoit 403.
 - `api.manager` n'est **pas** appliqué au groupe : un producteur n'est pas un manager.
 
-### 3.5 Outil mobile (`front/mobile_expo/leopardo_mobile_expo`)
+### 3.5 Outil mobile (`front/mobile_apps/leopardo_core`)
 
-- `src/api/production.ts` — 13 appels aux endpoints réels, champs recopiés des FormRequests.
-- `src/screens/modules/ProductionScreen.tsx` — « Mes ordres » : avancement, matière incomplète
-  signalée, tâches affectées avec bouton « Terminer », état « pas encore producteur » avec le
-  geste de déclaration.
-- Module `production` dans le catalogue mobile, la verticale, `MANAGER_MODULE_ROLES` et les types ;
-  parité stricte avec `front/web/src/lib/client-features.ts`.
+- `lib/features/production/data/production_repository.dart` — appels aux
+  endpoints réels, champs recopiés des FormRequests.
+- `lib/features/production/screens/production_screen.dart` — « Mes ordres » :
+  avancement, matière incomplète signalée, tâches affectées avec bouton
+  « Terminer », état « pas encore producteur ».
+- `lib/models/production.dart` — modèles des ordres, tâches et besoins matière.
 
 ### 3.6 Enregistrements
 
@@ -156,4 +156,4 @@ Manifest, `ModuleRegistry`, `config/feature-flags.php`, `Company::KNOWN_MODULES`
 | Matrice de dépendances | `dev-hub/tools/check-bounded-context-dependencies.sh .` | vert |
 | Route owners | `dev-hub/tools/check-route-owner-guard.sh .` | vert |
 | Parité front | `dev-hub/tools/check-front-shared-parity.sh .` | vert |
-| Typecheck mobile | `npx tsc --noEmit` (dans `leopardo_mobile_expo`) | vert |
+| Analyse mobile | `flutter analyze` (dans `front/mobile_apps/leopardo_core`) | vert |

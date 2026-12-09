@@ -65,10 +65,9 @@ class EvaluationSecurityTest extends TestCase
         $response = $this->actingAs($managerA, 'sanctum')
             ->getJson("/api/v1/evaluations/{$evaluationB->id}");
 
-        // BelongsToCompany trait scopes queries to actor's company_id
-        // So EvaluationB is not found for ManagerA, returning 404 (ModelNotFound)
-        // #10447 — 404 est le comportement voulu : un 403 confirmerait
-        // l'existence de l'identifiant d'un autre tenant (énumération).
+        // #10400 — `TenantMiddleware` s'exécute AVANT `SubstituteBindings` :
+        // le binding s'exécute sous le scope tenant, donc EvaluationB (autre
+        // tenant) n'est pas trouvée → 404 uniforme (anti-énumération).
         $response->assertStatus(404);
     }
 
@@ -94,8 +93,7 @@ class EvaluationSecurityTest extends TestCase
                 'score' => 5.0,
             ]);
 
-        // #10447 — scope tenant : la ressource d'un autre tenant n'est jamais
-        // chargée → 404 (et non 403, qui divulguerait son existence).
+        // #10400 — binding sous scope tenant → 404 uniforme (autre tenant).
         $response->assertStatus(404);
     }
 
@@ -119,7 +117,7 @@ class EvaluationSecurityTest extends TestCase
         $response = $this->actingAs($managerA, 'sanctum')
             ->deleteJson("/api/v1/evaluations/{$evaluationB->id}");
 
-        // #10447 — 404 uniforme sur le cross-tenant (aucune fuite d'existence).
+        // #10400 — binding sous scope tenant → 404 uniforme (autre tenant).
         $response->assertStatus(404);
     }
 
