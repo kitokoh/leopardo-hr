@@ -56,53 +56,61 @@ class InternationalExpansionRulesUnitTest extends TestCase
         }
     }
 
-    public function test_uae_gpssa_is_capped_at_50000(): void
+    public function test_uae_applies_the_expatriate_gosi_regime_by_default(): void
     {
         $rules = new UnitedArabEmiratesPayrollRules;
 
-        // Le moteur ne connaît pas la nationalité : il applique le régime
-        // EXPATRIÉ par défaut (GOSI employeur 2,5 %, aucune part salariale),
-        // cas majoritaire de la main-d'œuvre. Le régime NATIONAL (GPSSA :
-        // 5 % salarié / 12,5 % employeur, assiette plafonnée à 50 000) est
-        // déclaré dans socialContributions() mais n'est pas appliqué
-        // automatiquement — l'appliquer à tort surtaxerait l'employeur.
+        // Le moteur ne connaît PAS la nationalité du salarié : il applique le
+        // régime EXPATRIÉ (GOSI employeur 2,5 %, aucune part salariale), qui est
+        // le cas majoritaire de la main-d'œuvre aux Émirats — décision
+        // documentée dans `UnitedArabEmiratesPayrollRules::calculateSocialCharges()`
+        // (« l'appliquer à tort surtaxerait l'employeur de 12,5 % »).
+        //
+        // Le régime NATIONAL (GPSSA 5 % / 12,5 %, plafonné à 50 000) est
+        // DÉCLARÉ dans `socialContributions()` mais volontairement non appliqué
+        // automatiquement. Ce test verrouille donc le comportement réel, pas le
+        // régime national : 80 000 × 2,5 % = 2 000 employeur, 0 salarié.
         $charges = $rules->calculateSocialCharges(80000.0);
         self::assertSame(0.0, $charges['employee']);
         self::assertSame(2000.0, $charges['employer']);
 
-        // Le plafond GPSSA reste déclaré et vaut 50 000 AED.
+        // Le régime national reste déclaré et plafonné à 50 000 AED.
         $gpssa = array_values(array_filter(
             $rules->socialContributions(),
-            static fn (array $c): bool => $c['code'] === 'GPSSA_AE_EMP',
+            static fn (array $line): bool => $line['code'] === 'GPSSA_AE_EMP',
         ));
         self::assertCount(1, $gpssa);
         self::assertSame(50000.0, $gpssa[0]['cap']);
     }
 
-    public function test_saudi_gosi_national_rates(): void
+    public function test_saudi_applies_the_expatriate_gosi_regime_by_default(): void
     {
         $rules = new SaudiArabiaPayrollRules;
         $charges = $rules->calculateSocialCharges(10000.0);
 
-        // Régime EXPATRIÉ appliqué par défaut (2 % employeur, aucune part
-        // salariale) : le moteur ne connaît pas la nationalité. Le régime
-        // NATIONAL (9,75 % / 11,75 %) est déclaré mais non appliqué
-        // automatiquement.
+        // Même décision que pour AE : régime EXPATRIÉ appliqué par défaut
+        // (2 % employeur, aucune part salariale). Le régime national
+        // (9,75 % / 11,75 %) est déclaré mais non appliqué faute de connaître
+        // la nationalité — cf. `SaudiArabiaPayrollRules::calculateSocialCharges()`.
         self::assertSame(0.0, $charges['employee']);
         self::assertSame(200.0, $charges['employer']);
     }
 
-    public function test_nigeria_paye_uses_consolidated_relief_allowance(): void
+    public function test_nigeria_paye_follows_the_2025_tax_act(): void
     {
         $rules = new NigeriaPayrollRules;
 
-        // NTA 2025 (en vigueur depuis le 1er janvier 2026) : la CRA est
-        // ABOLIE et remplacée par un barème progressif annuel
-        // 0 % / 15 % / 18 % / 21 % / 23 % / 25 % (issue #10303).
-        // Brut mensuel 1 000 000 → annuel 12 000 000, sans rent relief
-        // déclarée (elle n'est pas automatique) :
-        //   0 %×800k + 15 %×2 200k + 18 %×9 000k
-        //   = 0 + 330 000 + 1 620 000 = 1 950 000 → /12 = 162 500.
+        // Nigeria Tax Act 2025 (en vigueur au 1er janvier 2026) : la
+        // Consolidated Relief Allowance est ABROGÉE, remplacée par la rent
+        // relief (20 % du loyer annuel déclaré, plafonnée à 500 000 NGN) qui
+        // n'est PAS automatique. Sans loyer déclaré, la base imposable est le
+        // brut annuel.
+        //
+        // Brut mensuel 1 000 000 → annuel 12 000 000.
+        //   0 %  ×    800 000 =        0
+        //   15 % ×  2 200 000 =  330 000
+        //   18 % ×  9 000 000 = 1 620 000
+        //   total annuel      = 1 950 000 → /12 = 162 500.
         self::assertSame(162500.0, $rules->calculateIncomeTax(1000000.0));
     }
 

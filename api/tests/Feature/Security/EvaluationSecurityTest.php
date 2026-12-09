@@ -65,9 +65,10 @@ class EvaluationSecurityTest extends TestCase
         $response = $this->actingAs($managerA, 'sanctum')
             ->getJson("/api/v1/evaluations/{$evaluationB->id}");
 
-        // BelongsToCompany trait scopes queries to actor's company_id
-        // So EvaluationB is not found for ManagerA, returning 404 (ModelNotFound)
-        $response->assertStatus(403);
+        // #10400 — `TenantMiddleware` s'exécute AVANT `SubstituteBindings` :
+        // le binding s'exécute sous le scope tenant, donc EvaluationB (autre
+        // tenant) n'est pas trouvée → 404 uniforme (anti-énumération).
+        $response->assertStatus(404);
     }
 
     public function test_manager_cannot_update_evaluation_of_another_tenant(): void
@@ -92,7 +93,8 @@ class EvaluationSecurityTest extends TestCase
                 'score' => 5.0,
             ]);
 
-        $response->assertStatus(403);
+        // #10400 — binding sous scope tenant → 404 uniforme (autre tenant).
+        $response->assertStatus(404);
     }
 
     public function test_manager_cannot_delete_evaluation_of_another_tenant(): void
@@ -115,7 +117,8 @@ class EvaluationSecurityTest extends TestCase
         $response = $this->actingAs($managerA, 'sanctum')
             ->deleteJson("/api/v1/evaluations/{$evaluationB->id}");
 
-        $response->assertStatus(403);
+        // #10400 — binding sous scope tenant → 404 uniforme (autre tenant).
+        $response->assertStatus(404);
     }
 
     public function test_employee_cannot_view_evaluation_of_another_employee(): void

@@ -22,12 +22,6 @@ export type Paginated<T> = { data: T[]; meta?: PaginationMeta };
 /** Méta de pagination vide — jamais `undefined` dans un composant. */
 export const EMPTY_PAGINATION: PaginationMeta = { current_page: 1, last_page: 1, total: 0 };
 
-/** Lit une collection paginée ; renvoie `[]` si l'endpoint échoue. */
-export async function readCollection<T>(path: string): Promise<T[]> {
-  const page = await readCollectionPage<T>(path);
-  return page.data;
-}
-
 /**
  * Lit une collection paginée **avec son bloc `meta`**.
  *
@@ -60,6 +54,12 @@ export async function readCollectionPage<T>(path: string): Promise<Paginated<T>>
   } catch {
     return { data: [], meta: { ...EMPTY_PAGINATION } };
   }
+}
+
+/** Lit une collection paginée ; renvoie `[]` si l'endpoint échoue. */
+export async function readCollection<T>(path: string): Promise<T[]> {
+  const page = await readCollectionPage<T>(path);
+  return page.data;
 }
 
 /** Lit un objet unique (`{ data: {...} }`) ; renvoie `null` en cas d'échec. */

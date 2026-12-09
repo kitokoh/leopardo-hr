@@ -14,16 +14,6 @@ leopardo-hr/
 │   ├── web-offline/        # Next.js — PWA offline-first pour le bridge Edge (http://leopardo.local)
 │   ├── admin-dashboard/    # Vue.js 3 — interface super-admin plateforme
 │   ├── mobile_apps/        # Flutter — apps + packages partagés (21 packages, voir melos.yaml)
-│   ├── mobile_expo/        # Expo / React Native — doctrine Expo exécutable (#10038)
-│   │   ├── leopardo_core/            # Package partagé (design system, services)
-│   │   ├── leopardo_employee/        # App employé
-│   │   ├── leopardo_manager/         # App manager/RH
-│   │   ├── leopardo_hr/              # App RH dédiée
-│   │   ├── leopardo_marketing/       # App marketing/communication
-│   │   ├── leopardo_accounting/      # App comptabilité
-│   │   ├── leopardo_cameras/         # App caméras/surveillance (module Cameras)
-│   │   ├── leopardo_platform_admin/  # App admin plateforme
-│   │   └── leopardo_travel_agent/    # App agent/vendeur TravelAgency (TRAVEL-701/810)
 │   └── zkteco-kiosk/       # Kiosque HTML/JS pour pointage biométrique
 ├── edge/                   # Bridge on-prem ZKTeco <-> cloud (Caddy, supervisord, install.sh)
 ├── shared/

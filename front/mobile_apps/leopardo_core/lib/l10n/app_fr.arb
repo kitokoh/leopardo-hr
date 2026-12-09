@@ -8229,5 +8229,6 @@
   "stockMobileBarcode": "Code-barres",
   "stockMobileCreate": "Créer",
   "stockMobileUnitCostHint": "Coût unitaire",
-  "stockMobileNoProducts": "Aucun produit pour le moment"
+  "stockMobileNoProducts": "Aucun produit pour le moment",
+  "startupErrorTitle": "Erreur d'affichage Leopardo RH"
 }
