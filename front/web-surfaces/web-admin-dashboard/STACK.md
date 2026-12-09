@@ -4,7 +4,7 @@
 > stack non documentée, l'auditeur croyait ce projet en React/TS).
 > **Réalité : Vue 3 + JavaScript pur (pas de TypeScript).**
 > Décision de typage : voir l'ADR
-> [`docs/architecture/adr/0023-admin-dashboard-typage.md`](../../docs/architecture/adr/0023-admin-dashboard-typage.md).
+> [`docs/architecture/adr/0023-admin-dashboard-typage.md`](../../../docs/architecture/adr/0023-admin-dashboard-typage.md).
 
 ## Vue d'ensemble
 

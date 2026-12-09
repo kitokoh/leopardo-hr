@@ -12,7 +12,7 @@ Dashboard d'administration interne pour la plateforme Leopardo. Interface modern
 > TypeScript) est documentée dans [`STACK.md`](./STACK.md). La décision de
 > migration TS **incrémentale** (JSDoc + `checkJs` progressif, services/stores
 > d'abord, gel du JS nouveau) est actée dans
-> [`docs/architecture/adr/0023-admin-dashboard-typage.md`](../../docs/architecture/adr/0023-admin-dashboard-typage.md).
+> [`docs/architecture/adr/0023-admin-dashboard-typage.md`](../../../docs/architecture/adr/0023-admin-dashboard-typage.md).
 > Nouveaux composants : `<script setup lang="ts">` dès acceptation de l'ADR.
 
 ## 🚀 Fonctionnalités Implémentées
