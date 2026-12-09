@@ -109,14 +109,14 @@ Retail (catégories, lieux, POS sessions/orders, produits, stock), Santé (patie
 
 | Feature | Contrat API | Décision |
 |---|---|---|
-| Production (producteur terrain) | `/production/*` (privé, `module.production`) | **migrée** vers `leopardo_manager` + `leopardo_core` |
-| Farm OS (terrain) | `/farm/*` (privé, `module:farm_os`) | **migrée** vers `leopardo_manager` + `leopardo_core` |
+| Production (producteur terrain) | `/production/*` (privé, `module.production`) | **migrée** vers `leopardo_core` + routée dans les 3 apps (§7) |
+| Farm OS (terrain) | `/farm/*` (privé, `module:farm_os`) | **migrée** vers `leopardo_core` + routée dans les 3 apps (§7) |
 | Boutiques — annuaire vendeurs | `GET /public/market/sellers` | **migrée** vers `leopardo_surface` |
 | Trade — fiche + catalogue | `GET /public/trade/companies/{slug}[/products]` | **migrée** vers `leopardo_surface` |
 | Santé (back-office) | `/health-manager/*` | **non migrée** — aucun écran Flutter, hors périmètre RH ; documentée comme reste connu |
 | Pharmacie (back-office) | `/pharmacy/*` | **non migrée** — idem |
 | Trade (back-office) | `/trade/rfqs|orders|quotes` | **non migrée** — idem |
-| VTC (dispatch) | `/vtc/dispatch/*` | **non migrée** — idem |
+| VTC (dispatch) | `/vtc/dispatch/*` | **non migrée côté mobile** — **repli web existant** : console dispatch `front/dashboard` (`/vtc`, `/vtc/drivers`, VTC-07/#8363) |
 | Éducation (back-office) | `/edu-manager/*` | **non migrée** — idem |
 | Bibliothèque, Cagnottes, Communication, Flotte, Vitrine | `/library/*`, `/fundraising/*`, `/communication/*`, `/fleet/*`, `/showcase` | **non migrées** — idem |
 
@@ -125,8 +125,42 @@ Retail (catégories, lieux, POS sessions/orders, produits, stock), Santé (patie
 > Les migrer supposerait de créer de nouvelles applications, ce qui dépasse le périmètre
 > « supprimer Expo sans perte de fonctionnalité produit nécessaire ». Ils sont listés
 > explicitement dans la PR comme reste connu, avec leurs routes, pour arbitrage produit.
+>
+> **Correction (suivi #10469)** : la version initiale de cet inventaire indiquait que
+> VTC dispatch n'avait « aucun écran web ». C'est inexact — la console dispatch web
+> existe dans `front/dashboard/src/app/(dashboard)/vtc/` (page + `/vtc/drivers`,
+> adossée aux endpoints VTC-06 `GET /vtc/dispatch/rides|drivers`). La perte est donc
+> **mobile-only**, comme les 9 autres verticales, et non « sans repli ». Le repli web
+> est un back-office dashboard, pas une surface mobile.
 
 ## 6. Ce qui n'est PAS migré (infrastructure, pas produit)
 
 React Navigation, React hooks, composants React Native, thème Expo, EAS Build,
 `app.json`/`eas.json`, `package-lock.json` Expo, catalogues i18n Expo.
+
+## 7. Suivi post-fusion (#10469) — verticales terrain routées
+
+La PR #10469 a fusionné la suppression d'Expo, mais deux écrans Flutter migrés
+(`ProductionScreen` BC-42, `FarmDashboardScreen` Farm OS) étaient présents dans
+`leopardo_core` **sans être branchés dans aucun routeur** : la suppression avait
+donc retiré le seul accès mobile à ces deux parcours en laissant du code mort.
+
+Correctif (branche `fix/mobile-expo-removal-followup`) :
+
+| Élément | Avant | Après |
+|---|---|---|
+| `ProductionScreen` | défini, non routé | route `/production` dans `leopardo_employee`, `leopardo_manager`, `leopardo_hr` |
+| `FarmDashboardScreen` | défini, non routé | route `/farm` dans les 3 apps |
+| Manifeste mobile | modules absents | modules `production` / `farm_os` exposés (section `base`), **feature-flagged** (`production`, `farm_os`) — fail-closed |
+| Icônes | — | `production` → `precision_manufacturing`, `farm_os` → `agriculture` |
+| Test | — | `leopardo_manager/test/features/verticals/terrain_verticals_navigation_test.dart` |
+
+Place dans le socle commun du manifeste (liste plate, **avant** la branche
+`isPrincipal()`) et non dans le bloc principal : le producteur terrain et le
+responsable d'exploitation sont des **collaborateurs**, pas forcément des
+managers — le web
+les autorise déjà (`client-features.ts`, `allowedRoles` inclut `employee`) et la
+Policy serveur (`ProductionWorkOrderPolicy`) vérifie la fonction et le périmètre
+d'atelier, pas le rôle manager. Un employé non producteur voit un état explicite
+dans l'écran, pas une erreur.
+
