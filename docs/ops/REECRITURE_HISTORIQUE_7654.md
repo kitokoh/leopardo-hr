@@ -35,8 +35,8 @@ Objectif post-purge : **repo < 15 MiB**.
   - `api/openapi.yaml` : contrat canonique **servi au runtime** par Laravel
     (`routes/web.php` → `GET /docs/openapi.yaml` lit `base_path('openapi.yaml')`) et lu
     par `scripts/route_openapi_compare.py`. Il reste versionné.
-  - Catalogues i18n cibles (`front/web-surfaces/web-admin-dashboard/src/i18n/locales/*.json`,
-    `front/web-surfaces/web-tenant-showcase/src/lib/i18n/locales/*.json`, `front/mobile_apps/leopardo_core/lib/l10n/app_*.arb`) :
+  - Catalogues i18n cibles (`front/admin-dashboard/src/i18n/locales/*.json`,
+    `front/web/src/lib/i18n/locales/*.json`, `front/mobile_apps/leopardo_core/lib/l10n/app_*.arb`) :
     **importés au build** par Next.js/Vue/Flutter sans étape de génération préalable dans
     les workflows de build. Les dé-tracker exige d'insérer `shared/i18n/sync/sync-*.js`
     (et `flutter gen-l10n`) dans CHAQUE pipeline de build + le setup dev local — chantier
