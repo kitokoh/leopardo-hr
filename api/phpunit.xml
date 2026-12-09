@@ -956,6 +956,7 @@
             <file>tests/Feature/Modules/FarmOs/FarmTenantIsolationTest.php</file>
             <file>tests/Feature/Modules/RestaurantManager/RestaurantOfflineSyncTest.php</file>
             <file>tests/Feature/Modules/RestaurantManager/RestaurantSyncRoutesTest.php</file>
+            <file>tests/Feature/Modules/Verticales/VerticalesRouteContractTest.php</file>
         </testsuite>
         <testsuite name="MultiCountry">
             <file>tests/Feature/MultiCountry/ProvisioningCountryStrictTest.php</file>
