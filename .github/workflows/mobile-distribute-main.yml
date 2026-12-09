@@ -195,7 +195,67 @@ jobs:
               echo "- Console: https://console.firebase.google.com/project/leopardo-rh/appdistribution/app/android:${ANDROID_PACKAGE}/releases"
             } >> "$GITHUB_STEP_SUMMARY"
           fi
+          # #10457 — un `READY=false` silencieux produisait une coche verte
+          # indistinguable d'une distribution réelle, sans aucune trace
+          # exploitable : ni APK, ni artefact, ni raison lisible dans le run.
+          # On écrit désormais un enregistrement machine-lisible (artefact
+          # 90 j) + un tableau de résumé, et on expose l'état via
+          # `GITHUB_STEP_SUMMARY` ET un marqueur d'environnement consommable
+          # par le garde de distribution.
+          if [[ "${READY}" != "true" ]]; then
+            SKIP_DIR="${RUNNER_TEMP}/distribution-skip"
+            mkdir -p "${SKIP_DIR}"
+            # shellcheck disable=SC2016
+            node -e '
+              const fs = require("fs");
+              const record = {
+                app: process.env.APP_NAME,
+                android_package: process.env.ANDROID_PACKAGE,
+                project_path: process.env.PROJECT_PATH,
+                status: "skipped",
+                reason: "firebase_not_ready",
+                issue: 9492,
+                run_id: process.env.GITHUB_RUN_ID,
+                run_number: process.env.GITHUB_RUN_NUMBER,
+                sha: process.env.GITHUB_SHA,
+                workflow: process.env.GITHUB_WORKFLOW,
+                recorded_at: new Date().toISOString(),
+              };
+              fs.writeFileSync(
+                `${process.env.RUNNER_TEMP}/distribution-skip/${process.env.APP_NAME}.json`,
+                JSON.stringify(record, null, 2) + "\n",
+              );
+            '
+            {
+              echo "### Firebase — ${APP_NAME} : distribution SAUTÉE (#9492)"
+              echo ""
+              echo "| champ | valeur |"
+              echo "| --- | --- |"
+              echo "| statut | \`skipped\` |"
+              echo "| raison | \`firebase_not_ready\` |"
+              echo "| package | \`${ANDROID_PACKAGE}\` |"
+              echo "| run | \`${GITHUB_RUN_ID}\` (#${GITHUB_RUN_NUMBER}) |"
+              echo "| commit | \`${GITHUB_SHA}\` |"
+              echo ""
+              echo "Un secret Firebase manque ou le \`google-services.json\` ne couvre pas"
+              echo "ce package : la distribution est sautée, ce n'est pas un échec."
+              echo "Action propriétaire requise (console Firebase + rotation du secret"
+              echo "\`GOOGLE_SERVICES_JSON\`), voir #9492."
+              echo ""
+              echo "Enregistrement machine-lisible : artefact \`distribution-skip-${APP_NAME}-${GITHUB_RUN_NUMBER}\`."
+            } >> "$GITHUB_STEP_SUMMARY"
+            echo "DISTRIBUTION_SKIPPED=true" >> "$GITHUB_ENV"
+          fi
           echo "MOBILE_DISTRIBUTE_READY=${READY}" >> "$GITHUB_ENV"
+
+      - name: Upload distribution skip record (#10457)
+        if: env.DISTRIBUTION_SKIPPED == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: distribution-skip-${{ matrix.app.name }}-${{ github.run_number }}
+          path: ${{ runner.temp }}/distribution-skip/${{ matrix.app.name }}.json
+          if-no-files-found: error
+          retention-days: 90
 
       - name: Setup Flutter + Java
         if: env.MOBILE_DISTRIBUTE_READY == 'true' && env.SHOULD_BUILD == 'true'
