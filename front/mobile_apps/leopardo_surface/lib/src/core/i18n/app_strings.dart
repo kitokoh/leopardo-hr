@@ -556,6 +556,21 @@ class AppStrings {
       'pharmacyContactUnavailable':
           'La prise de contact depuis l’app n’est pas encore disponible pour les pharmacies. Appelez l’officine directement.',
       'pharmacyBackToDirectory': 'Retour à l’annuaire',
+      // Boutiques & Commerce international (migres depuis Expo)
+      'marketSellersTitle': 'Boutiques',
+      'marketSellersEmptyTitle': 'Aucune boutique publiee',
+      'marketSellersEmptyBody':
+          'Les boutiques apparaissent ici des qu elles publient leur catalogue.',
+      'tradeCompanyTitle': 'Entreprise',
+      'tradeCompanyNotFoundTitle': 'Entreprise introuvable',
+      'tradeCompanyNotFoundBody':
+          'Cette entreprise n est pas publiee. Elle a peut-etre cesse son activite ou desactive sa vitrine.',
+      'tradeProductsTitle': 'Catalogue',
+      'tradeProductsEmpty': 'Aucun produit publie pour le moment.',
+      'tradePriceOnRequest': 'Prix sur demande',
+      'tradeMoq': 'Minimum de commande',
+      'tradeImports': 'Import',
+      'tradeExports': 'Export',
     },
 
     // ───────────────────────────── EN ─────────────────────────────
@@ -1022,6 +1037,21 @@ class AppStrings {
       'pharmacyContactUnavailable':
           'Contacting pharmacies from the app is not available yet. Call the pharmacy directly.',
       'pharmacyBackToDirectory': 'Back to the directory',
+      // Shops & International trade (migrated from Expo)
+      'marketSellersTitle': 'Shops',
+      'marketSellersEmptyTitle': 'No shop published yet',
+      'marketSellersEmptyBody':
+          'Shops appear here as soon as they publish their catalogue.',
+      'tradeCompanyTitle': 'Company',
+      'tradeCompanyNotFoundTitle': 'Company not found',
+      'tradeCompanyNotFoundBody':
+          'This company is not published. It may have closed or unpublished its profile.',
+      'tradeProductsTitle': 'Catalogue',
+      'tradeProductsEmpty': 'No product published yet.',
+      'tradePriceOnRequest': 'Price on request',
+      'tradeMoq': 'Minimum order',
+      'tradeImports': 'Import',
+      'tradeExports': 'Export',
     },
 
     // ───────────────────────────── AR (RTL) ─────────────────────────────
@@ -1465,6 +1495,21 @@ class AppStrings {
       'pharmacyContactUnavailable':
           'التواصل مع الصيدليات من التطبيق غير متاح بعد. اتصل بالصيدلية مباشرة.',
       'pharmacyBackToDirectory': 'العودة إلى الدليل',
+      // المتاجر والتجارة الدولية (مُرحّل من Expo)
+      'marketSellersTitle': 'المتاجر',
+      'marketSellersEmptyTitle': 'لا يوجد متجر منشور بعد',
+      'marketSellersEmptyBody':
+          'تظهر المتاجر هنا بمجرد نشر كتالوجها.',
+      'tradeCompanyTitle': 'الشركة',
+      'tradeCompanyNotFoundTitle': 'الشركة غير موجودة',
+      'tradeCompanyNotFoundBody':
+          'هذه الشركة غير منشورة. ربما أغلقت أو أوقفت واجهتها.',
+      'tradeProductsTitle': 'الكتالوج',
+      'tradeProductsEmpty': 'لا يوجد منتج منشور بعد.',
+      'tradePriceOnRequest': 'السعر عند الطلب',
+      'tradeMoq': 'الحد الأدنى للطلب',
+      'tradeImports': 'استيراد',
+      'tradeExports': 'تصدير',
     },
 
     // ───────────────────────────── TR ─────────────────────────────
@@ -1930,6 +1975,21 @@ class AppStrings {
       'pharmacyContactUnavailable':
           'Eczanelerle uygulamadan iletişim henüz kullanılamıyor. Eczaneyi doğrudan arayın.',
       'pharmacyBackToDirectory': 'Dizine dön',
+      // Magazalar ve uluslararasi ticaret (Expo'dan tasindi)
+      'marketSellersTitle': 'Magazalar',
+      'marketSellersEmptyTitle': 'Henuz magaza yayinlanmadi',
+      'marketSellersEmptyBody':
+          'Magazalar kataloglarini yayinlar yayinlamaz burada gorunur.',
+      'tradeCompanyTitle': 'Sirket',
+      'tradeCompanyNotFoundTitle': 'Sirket bulunamadi',
+      'tradeCompanyNotFoundBody':
+          'Bu sirket yayinlanmamis. Kapatilmis veya vitrinini kapatmis olabilir.',
+      'tradeProductsTitle': 'Katalog',
+      'tradeProductsEmpty': 'Henuz urun yayinlanmadi.',
+      'tradePriceOnRequest': 'Fiyat talep uzerine',
+      'tradeMoq': 'Minimum siparis',
+      'tradeImports': 'Ithalat',
+      'tradeExports': 'Ihracat',
     },
   };
 }
