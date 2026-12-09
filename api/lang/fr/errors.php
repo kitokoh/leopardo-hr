@@ -49,16 +49,19 @@ return [
     'SERVER_ERROR' => 'Une erreur est survenue. Veuillez réessayer.',
     'VALIDATION_ERROR' => 'Certains champs sont incorrects.',
     'BAD_REQUEST' => 'Requête invalide.',
-    // #10441 — une méthode HTTP non supportée sur une route existante répondait
-    // le message brut du framework dans `error`/`message` (« The DELETE method
-    // is not supported for route … ») : code machine instable, anglais non
-    // localisé, et énumération des méthodes autorisées. Code stable + message
-    // localisé, sans fuite du chemin ni des méthodes.
+    // #3810 (suite) / #10441 — une méthode HTTP non supportée sur une route
+    // existante répondait le message brut du framework dans `error`/`message`
+    // (« The DELETE method is not supported for route … ») : code machine
+    // instable, anglais non localisé, et énumération des méthodes autorisées.
+    // Code stable + message localisé, sans fuite du chemin ni des méthodes.
     'METHOD_NOT_ALLOWED' => 'Cette méthode HTTP n\'est pas supportée par cette ressource.',
     'CONFLICT' => 'Le conflit de données empêche cette opération.',
     'DUPLICATE_RESOURCE' => 'Cet enregistrement existe déjà (code ou référence déjà utilisé).',
     'VALIDATION_FAILED' => 'Certains champs sont incorrects.',
     'TOO_MANY_REQUESTS' => 'Trop de requêtes. Réessayez plus tard.',
+    // #10441 — 405 : code stable, message localisé, aucune énumération des
+    // méthodes autorisées ni du chemin de route.
+    'METHOD_NOT_ALLOWED' => 'Cette méthode HTTP n\'est pas supportée par cette ressource.',
     'AI_QUOTA_EXCEEDED' => 'Quota IA du mois atteint. Réessayez le mois prochain.',
     'AI_TOKEN_BUDGET_EXCEEDED' => 'Budget de jetons IA dépassé. Réduisez la longueur du message ou démarrez une nouvelle conversation.',
     'AI_CREDITS_EXHAUSTED' => 'Crédits IA épuisés. Achetez un pack de crédits depuis l\'espace Facturation pour continuer.',

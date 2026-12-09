@@ -8230,5 +8230,5 @@
   "stockMobileCreate": "إنشاء",
   "stockMobileUnitCostHint": "تكلفة الوحدة",
   "stockMobileNoProducts": "لا توجد منتجات بعد",
-  "startupErrorTitle": "خطأ في عرض Leopardo RH"
+  "startupDisplayError": "خطأ في عرض Leopardo RH"
 }

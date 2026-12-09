@@ -7,10 +7,10 @@ namespace Tests\Feature\Security;
 use Tests\TestCase;
 
 /**
- * Issues #10441 et #10442 — cohérence de localisation des erreurs rendues
- * SANS route matchée.
+ * Issues #10441, #10442 et #3810 (suite) — cohérence de localisation des
+ * erreurs rendues SANS route matchée.
  *
- * `SetLocale` est déclaré dans le groupe `api` (bootstrap/app.php) : il ne
+ * `SetLocale` est déclaré dans le groupe `api` (bootstrap/app.php:115) : il ne
  * s'exécute que si une route a été trouvée. Un 404 (route inconnue) et un 405
  * (méthode non supportée) sont donc rendus avant lui, avec
  * `config('app.locale')` = 'en', alors qu'un 401 — route trouvée, middleware

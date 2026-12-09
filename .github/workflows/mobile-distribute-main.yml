@@ -200,8 +200,8 @@ jobs:
           # exploitable : ni APK, ni artefact, ni raison lisible dans le run.
           # On écrit désormais un enregistrement machine-lisible (artefact
           # 90 j) + un tableau de résumé, et on expose l'état via
-          # `GITHUB_STEP_SUMMARY` ET un marqueur d'environnement consommable
-          # par le garde de distribution.
+          # `GITHUB_STEP_SUMMARY` ET un output de job consommable par le garde
+          # de distribution.
           if [[ "${READY}" != "true" ]]; then
             SKIP_DIR="${RUNNER_TEMP}/distribution-skip"
             mkdir -p "${SKIP_DIR}"

@@ -29,7 +29,7 @@ class SetLocale
      * Publique et statique depuis #10442 : le renderer d'exceptions doit
      * rejouer EXACTEMENT cette résolution pour les 404/405, rendus avant que
      * le middleware `SetLocale` (déclaré dans le groupe `api`) ne s'exécute.
-     * Dupliquer la logique aurait fait diverger les deux chemins.
+     * Une seule implémentation = pas de dérive possible entre les deux chemins.
      */
     public static function resolveLocale(Request $request): string
     {

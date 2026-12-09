@@ -8230,5 +8230,5 @@
   "stockMobileCreate": "Create",
   "stockMobileUnitCostHint": "Unit cost",
   "stockMobileNoProducts": "No products yet",
-  "startupErrorTitle": "Leopardo RH display error"
+  "startupDisplayError": "Leopardo RH display error"
 }
