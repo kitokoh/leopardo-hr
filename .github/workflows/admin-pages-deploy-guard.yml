@@ -63,7 +63,7 @@ jobs:
           # Le fichier _headers du repo ne contient plus upgrade-insecure-requests
           # (fix #1783, cf. #4804) : si le header servi le contient encore,
           # l'intégration Git Cloudflare Pages n'a pas redéployé main.
-          if echo "${SERVED_CSP}" | grep -q "upgrade-insecure-requests"; then
+          if grep -q "upgrade-insecure-requests" <<< "${SERVED_CSP}"; then
             echo "::error::Header CSP servi obsolète : contient encore upgrade-insecure-requests (issue #1834, #4804)."
             echo "L'intégration Git Cloudflare Pages (leo-admin) ne redéploie pas main — vérifier le dashboard CF (branche de production = main, build command, logs de build)."
             exit 1

@@ -48,6 +48,9 @@ return [
     'SERVER_ERROR' => 'An error occurred. Please try again.',
     'VALIDATION_ERROR' => 'Some fields are incorrect.',
     'BAD_REQUEST' => 'Bad request.',
+    // #10441 — stable code + localized message for a 405 (no framework message,
+    // no route path, no allowed-methods enumeration).
+    'METHOD_NOT_ALLOWED' => 'This HTTP method is not supported by this resource.',
     'DUPLICATE_RESOURCE' => 'This record already exists (code or reference already in use).',
     'CONFLICT' => 'A data conflict prevents this operation.',
     'VALIDATION_FAILED' => 'Some fields are incorrect.',

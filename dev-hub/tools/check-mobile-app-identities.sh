@@ -110,6 +110,41 @@ matrix_pairs() {
   awk '/^ {10}- name: /{name=$3} /^ {12}firebase_secret: /{if(name!=""){print name" "$2; name=""}}' "$1" | tr -d ''
 }
 
+# Packages Android des canaux declares ABSENTS de Firebase par le job
+# `absent-channels`.
+#
+# #10457 a volontairement reduit la matrice de distribution aux 4 canaux
+# reellement servis par Firebase (employee, manager, platform_admin, hr) et
+# liste les 15 autres dans un job dedie `absent-channels`, avec leur package
+# et la procedure d'activation. Ces apps existent sur disque mais ne peuvent
+# produire aucun APK : le projet Firebase ne les connait pas.
+#
+# Sans cette reconnaissance, la garde exigeait leur presence dans la matrice
+# et sortait donc ROUGE en permanence sur main — une garde qui ne peut pas
+# etre verte ne protege plus rien (meme famille que #9222). On accepte donc
+# un canal absent SEULEMENT s'il est nomme dans `absent-channels` : une app
+# qui disparaitrait de la matrice SANS y etre declaree reste une erreur.
+#
+# On compare sur le PACKAGE Android, pas sur le nom de dossier : le job nomme
+# les canaux `retail`, `careers`, … alors que le disque porte
+# `leopardo_retail_app`, `leopardo_careers_app` — aucune regle de prefixe ne
+# relie les deux de facon fiable. Le package, lui, est l'identite meme que
+# cette garde protege.
+absent_channel_packages() {
+  local wf="$1"
+  [[ -f "$wf" ]] || return 0
+  # Les entrees du job sont de la forme "canal|com.leopardo.package".
+  awk '/^  absent-channels:/{inside=1} inside && /^  [a-z][a-z-]*:$/ && !/^  absent-channels:/{inside=0} inside' "$wf" \
+    | sed -n 's/^[[:space:]]*"[a-z_]*|\([^"]*\)".*/\1/p' | sort -u | tr -d '\r'
+}
+
+# Vrai si le package Android de l'app est declare absent de Firebase.
+is_declared_absent() {
+  local package="$1" wf="$2"
+  [[ -n "$package" ]] || return 1
+  absent_channel_packages "$wf" | grep -qx "$package"
+}
+
 # Verifie UNE ligne de ternaire d'app id contre les paires de la matrice.
 check_ternary_line() {
   local line="$1" pairs="$2" name secret
@@ -257,7 +292,14 @@ while read -r app; do
     if [[ ! -f "$wf" ]]; then
       error "workflow introuvable : ${wf#"$ROOT"/}"
     elif ! grep -q "front/mobile_apps/$app\([^a-z_]\|$\)" "$wf"; then
-      error "$app : absent de la matrice ${wf#"$ROOT"/} — l'app existe sur disque mais n'est ni analysee ni distribuee par la CI"
+      # #10457 — un canal declare ABSENT de Firebase (job `absent-channels`)
+      # n'a pas a figurer dans la matrice : il ne peut produire aucun APK.
+      # Il doit en revanche y etre NOMME, sinon l'app disparait en silence.
+      if is_declared_absent "$aid" "$wf"; then
+        info "$app : canal declare absent de Firebase dans ${wf#"$ROOT"/} (aucun APK attendu)"
+      else
+        error "$app : absent de la matrice ${wf#"$ROOT"/} — l'app existe sur disque mais n'est ni analysee ni distribuee par la CI"
+      fi
     fi
   done
 done < <(apps_in_disk)
