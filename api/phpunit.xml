@@ -1634,7 +1634,7 @@
           et detruit le marqueur `__mvp_fixture_ready`.
 
           FeatureMvpFixture : 243 fichiers.
-          FeatureRest       : 1166 fichiers.
+          FeatureRest       : 1167 fichiers.
         -->
         <testsuite name="FeatureMvpFixture">
             <file>tests/Feature/AI/AIActionProposalHttpTest.php</file>
@@ -2804,6 +2804,7 @@
             <file>tests/Feature/Security/DomainExceptionFallbackSanitizationTest.php</file>
             <file>tests/Feature/Security/EmployeeExtraDataMaskingTest.php</file>
             <file>tests/Feature/Security/EmployeeTwoFaSecretsHiddenTest.php</file>
+            <file>tests/Feature/Security/ErrorLocaleConsistencyTest.php</file>
             <file>tests/Feature/Security/ExceptionRendererSanitizationTest.php</file>
             <file>tests/Feature/Security/HttpErrorLocalizedMessageTest.php</file>
             <file>tests/Feature/Security/HttpPageFetcherSsrfTest.php</file>
