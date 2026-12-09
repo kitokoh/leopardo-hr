@@ -72,6 +72,8 @@ async function loadEvent(slug: string): Promise<PublicEvent | null> {
     const response = await fetch(`${resolveApiBaseUrl()}/public/events/${encodeURIComponent(slug)}`, {
       headers: { Accept: 'application/json' },
       next: { revalidate: 60 },
+      // Même borne que /agenda : un pré-rendu ne doit pas attendre 60 s.
+      signal: AbortSignal.timeout(8000),
     });
     if (!response.ok) return null;
     const payload = (await response.json()) as { data?: PublicEvent };

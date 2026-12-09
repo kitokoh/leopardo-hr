@@ -76,6 +76,9 @@ async function loadEvents(): Promise<{ events: PublicEvent[]; failed: boolean }>
     const response = await fetch(`${resolveApiBaseUrl()}/public/events?limit=60`, {
       headers: { Accept: 'application/json' },
       next: { revalidate: 60 },
+      // Borne le pré-rendu : sans signal, une API lente bloque le build
+      // jusqu'au plafond de 60 s de Next et fait échouer la page.
+      signal: AbortSignal.timeout(8000),
     });
     if (!response.ok) return { events: [], failed: true };
     const payload = (await response.json()) as { data?: PublicEvent[] };
