@@ -265,6 +265,44 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withExceptions(function (Exceptions $exceptions) {
         Integration::handles($exceptions);
 
+        // #3810 (suite) — `SetLocale` vit dans le groupe `api`, donc il ne
+        // s'exécute JAMAIS quand aucune route ne matche : un 404 ou un 405
+        // était rendu avec `config('app.locale')` ('en') alors qu'un 401
+        // (route trouvée, middleware exécuté) sortait en français
+        // (`Language::DEFAULT` = 'fr'). Mesuré sur l'API servie :
+        //   401 -> "Connexion requise."   (fr)
+        //   404 -> "Resource not found."  (en)
+        //   405 -> "This HTTP method…"    (en)
+        // On rejoue ici la même résolution que SetLocale (préférence
+        // utilisateur si déjà authentifié, puis Accept-Language, puis défaut)
+        // pour que TOUTE réponse d'erreur soit localisée de façon cohérente.
+        $resolveErrorLocale = static function (Request $request): string {
+            if ($user = $request->user()) {
+                $userLocale = $user->preferred_language
+                    ?? $user->company?->language
+                    ?? null;
+
+                if ($userLocale && \App\Shared\Models\Language::isSupported($userLocale)) {
+                    return \App\Support\I18nCatalog::normalizeLocale($userLocale);
+                }
+            }
+
+            $lang = \App\Support\I18nCatalog::normalizeLocale(
+                $request->header('Accept-Language', '')
+            );
+
+            // `I18nCatalog::normalizeLocale('')` retombe sur SON défaut ('en'),
+            // pas sur `Language::DEFAULT` ('fr') : sans en-tête, on doit
+            // explicitement servir la locale par défaut de l'application.
+            if ($request->header('Accept-Language', '') === '') {
+                return \App\Shared\Models\Language::DEFAULT;
+            }
+
+            return \App\Shared\Models\Language::isSupported($lang)
+                ? $lang
+                : \App\Shared\Models\Language::DEFAULT;
+        };
+
         // BC-23-D10 (issue #6238) : budget de tokens AI dépassé → 422
         // fail-closed avec code stable AI_TOKEN_BUDGET_EXCEEDED. Le message
         // interne (détails de service) ne fuite jamais : il est tracé en logs
@@ -474,19 +512,16 @@ return Application::configure(basePath: dirname(__DIR__))
             ], 403);
         });
 
-        $exceptions->render(function (HttpExceptionInterface $exception, Request $request) {
+        $exceptions->render(function (HttpExceptionInterface $exception, Request $request) use ($resolveErrorLocale) {
             if (! ($request->expectsJson() || $request->is('api/*'))) {
                 return null;
             }
 
-            // #10442 — `SetLocale` est déclaré dans le groupe `api` : il ne
-            // s'exécute QUE si une route a été trouvée. Les 404 (route
-            // inconnue) et 405 (méthode non supportée) sont rendus AVANT lui,
-            // donc avec `config('app.locale')` : la même API répondait 401 en
-            // français et 404/405 en anglais. On rejoue la résolution du
-            // middleware elle-même (préférence utilisateur → Accept-Language
-            // → défaut), sans dupliquer la logique.
-            $errorLocale = SetLocale::resolveLocale($request);
+            // #3810 (suite) / #10442 — localisation cohérente même sans route
+            // matchée : `SetLocale` vit dans le groupe `api` et ne s'exécute
+            // donc pas pour un 404/405. `$resolveErrorLocale` rejoue la même
+            // résolution (préférence utilisateur → Accept-Language → défaut).
+            $errorLocale = $resolveErrorLocale($request);
 
             if ($exception->getStatusCode() === 404) {
                 return new JsonResponse([
@@ -512,6 +547,13 @@ return Application::configure(basePath: dirname(__DIR__))
                 400 => 'BAD_REQUEST',
                 401 => 'UNAUTHENTICATED',
                 403 => 'FORBIDDEN',
+                // #3810 (suite) — sans cette branche, un 405 sortait avec le
+                // message brut du framework (« The DELETE method is not
+                // supported for route api/v1/health… ») comme code machine :
+                // anglais non localisé, instable d'une route à l'autre, et
+                // révélant la liste des méthodes autorisées. Observé sur
+                // `DELETE /api/v1/health` — 200 sur `GET`, 405 sur `DELETE`.
+                405 => 'METHOD_NOT_ALLOWED',
                 409 => 'CONFLICT',
                 422 => 'VALIDATION_FAILED',
                 429 => 'TOO_MANY_REQUESTS',
@@ -540,6 +582,12 @@ return Application::configure(basePath: dirname(__DIR__))
             // stable FORBIDDEN + message localisé, comme tout 403 de l'API.
             if ($statusCode === 429
                 || ($statusCode === 403 && $rawMessage === 'This action is unauthorized.')
+                // #3810 (suite) — `MethodNotAllowedHttpException` porte le
+                // message du framework (« The DELETE method is not supported
+                // for route … »), pas un message volontaire de contrôleur. Il
+                // n'est ni localisé ni stable, et il énumère les méthodes
+                // autorisées : il prend donc la branche assainie.
+                || $statusCode === 405
                 || $leakSignature === 1
                 || trim($rawMessage) === '') {
 
