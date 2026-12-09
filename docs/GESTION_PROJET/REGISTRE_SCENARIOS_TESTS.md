@@ -1,3 +1,25 @@
+## 2026-12-08 — Contrat d'erreur API : 405 stable et localisé, locale 401/404/405 cohérente, registre de modules réaligné (#10441, #10442, #10443, #10444, #10445, #10447, #10448)
+
+**Surface** : `api/bootstrap/app.php` (renderer `HttpExceptionInterface`) ; `api/lang/{fr,en,ar,tr}/errors.php` ; `api/app/Core/Tenant/Domain/Models/Company.php` (`KNOWN_MODULES`) ; `api/app/Core/Feature/Domain/ModuleRegistry.php` (`known_order` + description `events`) ; `api/app/Modules/Platform/Infrastructure/Services/TenantDeletionService.php` (`PUBLIC_TENANT_TABLES`) ; `api/tests/Feature/Security/ErrorLocaleConsistencyTest.php` (nouveau) ; `api/tests/Feature/Platform/ModuleRegistryDualReadTest.php` ; `api/tests/Feature/Solutions/SolutionManifestConformanceTest.php` ; `api/tests/Feature/{Travel/TravelVerticalPermissionDelegationTest,Hospitality/HospitalityRentalsTest,HR/CareerEventTest,HR/OrgReferentialCrudTest,HR/EmployeeDepartureTest}.php` ; `front/mobile_apps/leopardo_core/test/widgets/design_system_ux_test.dart`.
+
+**Pourquoi c'est un scénario de test** — sept défauts de contrat, aucun couvert par un test qui aurait échoué au moment de l'introduction.
+
+| Scénario | Ce qui serait cassé sans lui |
+|---|---|
+| un 405 porte `error`/`message` = `METHOD_NOT_ALLOWED` et un `localized_message` traduit | 405 absent du `match` du renderer : il tombait dans `default => 'HTTP_ERROR'` et le message brut du framework (« The DELETE method is not supported for route api/v1/health. Supported methods: GET, HEAD. ») était **exposé tel quel** — code machine instable, message non localisé, et fuite des méthodes autorisées + du chemin de route (reconnaissance) |
+| un 405 ne contient ni `Supported methods` ni le chemin de la route | la réponse énumère la surface d'API à un client non authentifié |
+| 401 et 404 répondent dans la même langue pour un même `Accept-Language` (`fr`/`en`/`tr`/`ar`) | `SetLocale` est dans le groupe `api` et ne s'exécute que si une route est trouvée : 404 et 405 étaient rendus **avant** lui, donc en anglais, alors que le 401 répondait en français |
+| un 404 sans `Accept-Language` retombe sur `fr` (défaut applicatif) | `I18nCatalog::normalizeLocale('')` retombe sur **son** défaut, pas sur celui de l'application : le renderer doit traiter le cas explicitement |
+| `Company::KNOWN_MODULES` ne contient aucun doublon et `ModuleRegistry::knownModules()` en dérive 28 entrées dans le même ordre | `'salon'` figurait deux fois (artefact de conflit #10397/#10399) : `known_order` était décalé d'un rang pour tout ce qui suivait (`travelagency` 12→13, `events` 28→29) |
+| la projection `ModuleRegistry::flags()` est identique octet par octet à `config/feature-flags.php` (29 clés, même ordre) | la description `events` divergeait (`BC-44` vs `BC-43`, texte court vs long, apostrophes typographiques vs droites) : `test_flags_projection_is_byte_identical_to_legacy_config` échoue |
+| `event_public_links` est classée dans `PUBLIC_TENANT_TABLES` | la table porte `company_id` sans FK ni cascade : en mode `purge`, les liens publics d'événements survivaient à la suppression du tenant — une page publique restait servie pour une société supprimée (interdit par la purge RGPD) |
+| une ressource d'un autre tenant rend 404, jamais 403 | le scope global `BelongsToCompany` ne charge pas la ressource (`ModelNotFoundException`) : un 403 confirmerait l'**existence** de l'identifiant, un 404 ne divulgue rien. Cinq tests exigeaient encore 403 |
+| `flutter analyze` strict passe sur `design_system_ux_test.dart` | import `package:flutter/semantics.dart` inutilisé (#10448) |
+
+**Couverture exécutée** — `php -l` sur les 8 fichiers PHP modifiés ; dérivation `knownModules()` recalculée hors Laravel (28 modules, ordre identique à `Company::KNOWN_MODULES`) ; projection `flags()` recalculée (29 clés, ordre et contenu identiques à `config/feature-flags.php`) ; description `events` comparée caractère par caractère. `ErrorLocaleConsistencyTest` couvre les 5 cas de contrat d'erreur.
+
+**Non couvert** — la suite Pest et PHPStan ne tournent pas dans le sandbox de rédaction (ni `php` ni `vendor/`) : la mesure est le run CI de la PR #10446.
+
 ## 2026-12-07 — Remise au vert de `main` : gardes, structure, PHPStan, budget CI
 
 **Surface** : `dev-hub/tools/check-distribution-brands.py`, `check-surface-boundary.py` ; `api/app/Modules/FuelStation/Infrastructure/Services/MeterOcrService.php` + `MeterOcrValueParser.php` (nouveau) ; `api/tests/Feature/{Salon/SalonControllersTest,Retail/RetailSupplyChainTest,HealthReadyMailProbeCacheTest}.php` ; `api/phpunit.xml` ; `.github/workflows/guards-fast.yml` ; `front/mobile_apps/leopardo_core/lib/features/auth/providers/auth_provider.dart` ; `front/mobile_apps/leopardo_pos_retail/lib/features/pos/stock_only_home_screen.dart` ; `front/web/src/lib/mobile-distribution-status.ts`.

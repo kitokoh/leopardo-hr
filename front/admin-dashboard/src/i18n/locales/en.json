@@ -11984,5 +11984,6 @@
   "stockMobileBarcode": "Barcode",
   "stockMobileCreate": "Create",
   "stockMobileUnitCostHint": "Unit cost",
-  "stockMobileNoProducts": "No products yet"
+  "stockMobileNoProducts": "No products yet",
+  "startupErrorTitle": "Leopardo RH display error"
 }

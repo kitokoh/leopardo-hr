@@ -488,19 +488,16 @@ return Application::configure(basePath: dirname(__DIR__))
             ], 403);
         });
 
-        $exceptions->render(function (HttpExceptionInterface $exception, Request $request) {
+        $exceptions->render(function (HttpExceptionInterface $exception, Request $request) use ($resolveErrorLocale) {
             if (! ($request->expectsJson() || $request->is('api/*'))) {
                 return null;
             }
 
-            // #10442 — `SetLocale` est déclaré dans le groupe `api` : il ne
-            // s'exécute QUE si une route a été trouvée. Les 404 (route
-            // inconnue) et 405 (méthode non supportée) sont rendus AVANT lui,
-            // donc avec `config('app.locale')` : la même API répondait 401 en
-            // français et 404/405 en anglais. On rejoue la résolution du
-            // middleware elle-même (préférence utilisateur → Accept-Language
-            // → défaut), sans dupliquer la logique.
-            $errorLocale = SetLocale::resolveLocale($request);
+            // #3810 (suite) / #10442 — localisation cohérente même sans route
+            // matchée : `SetLocale` vit dans le groupe `api` et ne s'exécute
+            // donc pas pour un 404/405. `$resolveErrorLocale` rejoue la même
+            // résolution (préférence utilisateur → Accept-Language → défaut).
+            $errorLocale = $resolveErrorLocale($request);
 
             if ($exception->getStatusCode() === 404) {
                 return new JsonResponse([
@@ -567,6 +564,12 @@ return Application::configure(basePath: dirname(__DIR__))
                 // la branche assainie (code stable + message localisé).
                 || $statusCode === 405
                 || ($statusCode === 403 && $rawMessage === 'This action is unauthorized.')
+                // #3810 (suite) — `MethodNotAllowedHttpException` porte le
+                // message du framework (« The DELETE method is not supported
+                // for route … »), pas un message volontaire de contrôleur. Il
+                // n'est ni localisé ni stable, et il énumère les méthodes
+                // autorisées : il prend donc la branche assainie.
+                || $statusCode === 405
                 || $leakSignature === 1
                 || trim($rawMessage) === '') {
 
