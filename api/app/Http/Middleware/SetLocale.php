@@ -14,7 +14,7 @@ class SetLocale
 {
     public function handle(Request $request, Closure $next): Response
     {
-        $locale = $this->resolveLocale($request);
+        $locale = self::resolveLocale($request);
 
         App::setLocale($locale);
         Carbon::setLocale($locale);
@@ -22,7 +22,16 @@ class SetLocale
         return $next($request);
     }
 
-    private function resolveLocale(Request $request): string
+    /**
+     * Résout la locale d'une requête : préférence utilisateur → en-tête
+     * `Accept-Language` → défaut de l'application.
+     *
+     * Publique et statique depuis #10442 : le renderer d'exceptions doit
+     * rejouer EXACTEMENT cette résolution pour les 404/405, rendus avant que
+     * le middleware `SetLocale` (déclaré dans le groupe `api`) ne s'exécute.
+     * Dupliquer la logique aurait fait diverger les deux chemins.
+     */
+    public static function resolveLocale(Request $request): string
     {
         // 1. Authenticated user preference
         if ($user = $request->user()) {

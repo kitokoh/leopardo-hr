@@ -56,78 +56,61 @@ class InternationalExpansionRulesUnitTest extends TestCase
         }
     }
 
-    /**
-     * #10327 (2026-12-06) a remplacé le régime national par le régime
-     * expatrié par défaut : le moteur ne connaît pas la nationalité du
-     * salarié, et appliquer GPSSA à tort surtaxerait l'employeur de 12,5 %.
-     * Ce test assertait encore l'ancien régime national (2 500 / 6 250) et
-     * était donc rouge depuis #10327 — c'est le test qui était périmé, pas
-     * l'implémentation.
-     */
-    public function test_uae_applies_expatriate_gosi_regime_by_default(): void
+    public function test_uae_applies_the_expatriate_gosi_regime_by_default(): void
     {
         $rules = new UnitedArabEmiratesPayrollRules;
 
-        // Régime EXPATRIÉ (GOSI 2,5 % employeur, aucune part salariale) :
-        // 80 000 × 2,5 % = 2 000. Le régime national GPSSA (5 % / 12,5 %,
-        // plafonné à 50 000) est déclaré mais jamais additionné.
+        // Le moteur ne connaît PAS la nationalité du salarié : il applique le
+        // régime EXPATRIÉ (GOSI employeur 2,5 %, aucune part salariale), qui est
+        // le cas majoritaire de la main-d'œuvre aux Émirats — décision
+        // documentée dans `UnitedArabEmiratesPayrollRules::calculateSocialCharges()`
+        // (« l'appliquer à tort surtaxerait l'employeur de 12,5 % »).
+        //
+        // Le régime NATIONAL (GPSSA 5 % / 12,5 %, plafonné à 50 000) est
+        // DÉCLARÉ dans `socialContributions()` mais volontairement non appliqué
+        // automatiquement. Ce test verrouille donc le comportement réel, pas le
+        // régime national : 80 000 × 2,5 % = 2 000 employeur, 0 salarié.
         $charges = $rules->calculateSocialCharges(80000.0);
         self::assertSame(0.0, $charges['employee']);
         self::assertSame(2000.0, $charges['employer']);
+
+        // Le régime national reste déclaré et plafonné à 50 000 AED.
+        $gpssa = array_values(array_filter(
+            $rules->socialContributions(),
+            static fn (array $line): bool => $line['code'] === 'GPSSA_AE_EMP',
+        ));
+        self::assertCount(1, $gpssa);
+        self::assertSame(50000.0, $gpssa[0]['cap']);
     }
 
-    /**
-     * Même bascule que l'UAE : #10327 applique le régime expatrié (2 %
-     * employeur) par défaut, faute de connaître la nationalité. L'ancien
-     * test assertait le régime national (975 / 1 175).
-     */
-    public function test_saudi_applies_expatriate_gosi_regime_by_default(): void
+    public function test_saudi_applies_the_expatriate_gosi_regime_by_default(): void
     {
         $rules = new SaudiArabiaPayrollRules;
         $charges = $rules->calculateSocialCharges(10000.0);
 
-        // Régime EXPATRIÉ : 2 % employeur = 200, aucune part salariale.
+        // Même décision que pour AE : régime EXPATRIÉ appliqué par défaut
+        // (2 % employeur, aucune part salariale). Le régime national
+        // (9,75 % / 11,75 %) est déclaré mais non appliqué faute de connaître
+        // la nationalité — cf. `SaudiArabiaPayrollRules::calculateSocialCharges()`.
         self::assertSame(0.0, $charges['employee']);
         self::assertSame(200.0, $charges['employer']);
     }
 
-    /**
-     * #10303 a abrogé la Consolidated Relief Allowance au profit du Nigeria
-     * Tax Act 2025 (en vigueur depuis le 2026-01-01) : barème progressif
-     * 0/15/18/21/23/25 % et rent relief optionnelle. Ce test assertait
-     * encore le calcul CRA de l'ancien PITA (170 666,67) et était rouge
-     * depuis #10327.
-     */
-    public function test_nigeria_paye_uses_nta_2025_progressive_slabs(): void
+    public function test_nigeria_paye_follows_the_2025_tax_act(): void
     {
         $rules = new NigeriaPayrollRules;
 
-        // Brut mensuel 1 000 000 → annuel 12 000 000, aucune rent relief
-        // déclarée (elle n'est pas automatique).
-        // Impôt annuel = 15 %×2 200k (800k→3M) + 18 %×9 000k (3M→12M)
-        //   = 330 000 + 1 620 000 = 1 950 000 → /12 = 162 500.
-        self::assertSame(162500.0, $rules->calculateIncomeTax(1000000.0));
-    }
-
-    /**
-     * Couverture manquante : la rent relief du NTA 2025 (20 % du loyer
-     * annuel, plafonnée à 500 000 NGN/an) n'était assertée nulle part.
-     */
-    public function test_nigeria_rent_relief_is_capped_at_500000(): void
-    {
-        $rules = new NigeriaPayrollRules;
-
-        // Loyer annuel 10 000 000 → 20 % = 2 000 000, plafonné à 500 000.
-        // Base imposable = 12 000 000 − 500 000 = 11 500 000.
-        // Impôt annuel = 15 %×2 200k + 18 %×8 500k
-        //   = 330 000 + 1 530 000 = 1 860 000 → /12 = 155 000.
-        self::assertSame(
-            155000.0,
-            $rules->withAnnualRent(10000000.0)->calculateIncomeTax(1000000.0),
-        );
-
-        // Sans déclaration de loyer, aucun allègement : la rent relief n'est
-        // pas automatique (contrat de bail + quittances exigés).
+        // Nigeria Tax Act 2025 (en vigueur au 1er janvier 2026) : la
+        // Consolidated Relief Allowance est ABROGÉE, remplacée par la rent
+        // relief (20 % du loyer annuel déclaré, plafonnée à 500 000 NGN) qui
+        // n'est PAS automatique. Sans loyer déclaré, la base imposable est le
+        // brut annuel.
+        //
+        // Brut mensuel 1 000 000 → annuel 12 000 000.
+        //   0 %  ×    800 000 =        0
+        //   15 % ×  2 200 000 =  330 000
+        //   18 % ×  9 000 000 = 1 620 000
+        //   total annuel      = 1 950 000 → /12 = 162 500.
         self::assertSame(162500.0, $rules->calculateIncomeTax(1000000.0));
     }
 

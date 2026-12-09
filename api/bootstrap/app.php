@@ -517,7 +517,10 @@ return Application::configure(basePath: dirname(__DIR__))
                 return null;
             }
 
-            // #3810 (suite) — localisation cohérente même sans route matchée.
+            // #3810 (suite) / #10442 — localisation cohérente même sans route
+            // matchée : `SetLocale` vit dans le groupe `api` et ne s'exécute
+            // donc pas pour un 404/405. `$resolveErrorLocale` rejoue la même
+            // résolution (préférence utilisateur → Accept-Language → défaut).
             $errorLocale = $resolveErrorLocale($request);
 
             if ($exception->getStatusCode() === 404) {

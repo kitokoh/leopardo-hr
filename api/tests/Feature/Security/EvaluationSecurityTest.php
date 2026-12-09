@@ -65,12 +65,9 @@ class EvaluationSecurityTest extends TestCase
         $response = $this->actingAs($managerA, 'sanctum')
             ->getJson("/api/v1/evaluations/{$evaluationB->id}");
 
-        // BelongsToCompany trait scopes queries to actor's company_id
-        // So EvaluationB is not found for ManagerA, returning 404 (ModelNotFound)
-        // #10447 — l'assertion exigeait 403 alors que le commentaire ci-dessus
-        // décrit le 404 : le test se contredisait. Le 404 est aussi le
-        // comportement SOUHAITÉ (ne pas révéler l'existence d'une ressource
-        // d'un autre tenant) ; c'est donc le test qui était faux.
+        // #10400 — `TenantMiddleware` s'exécute AVANT `SubstituteBindings` :
+        // le binding s'exécute sous le scope tenant, donc EvaluationB (autre
+        // tenant) n'est pas trouvée → 404 uniforme (anti-énumération).
         $response->assertStatus(404);
     }
 
@@ -96,10 +93,7 @@ class EvaluationSecurityTest extends TestCase
                 'score' => 5.0,
             ]);
 
-        // #10447 — même doctrine que le GET : le scope tenant rend la
-        // ressource invisible (404), il ne l'autorise pas puis ne la refuse
-        // pas (403). Le 404 évite de confirmer l'existence d'un id d'un
-        // autre tenant.
+        // #10400 — binding sous scope tenant → 404 uniforme (autre tenant).
         $response->assertStatus(404);
     }
 
@@ -123,7 +117,7 @@ class EvaluationSecurityTest extends TestCase
         $response = $this->actingAs($managerA, 'sanctum')
             ->deleteJson("/api/v1/evaluations/{$evaluationB->id}");
 
-        // #10447 — idem GET/PUT : scope tenant → 404, pas 403.
+        // #10400 — binding sous scope tenant → 404 uniforme (autre tenant).
         $response->assertStatus(404);
     }
 

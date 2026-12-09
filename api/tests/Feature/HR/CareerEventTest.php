@@ -318,11 +318,9 @@ class CareerEventTest extends TestCase
 
         Sanctum::actingAs($managerA);
 
-        // #10447 (audit contrat API 2026-12-08) — le scope global
-        // `BelongsToCompany` est actif (TenantMiddleware lie `current_company`)
-        // et filtre sur le `company_id` de l'acteur : l'événement d'un autre
-        // tenant n'est jamais chargé → `ModelNotFoundException` → 404. Un 403
-        // confirmerait l'EXISTENCE de l'identifiant ; le 404 ne divulgue rien.
+        // #10400 — `TenantMiddleware` s'exécute AVANT `SubstituteBindings` :
+        // le binding s'exécute sous le scope tenant, donc l'événement d'un
+        // AUTRE tenant n'est pas trouvé → 404 uniforme (anti-énumération).
         $this->getJson("/api/v1/career-events/{$event->id}")->assertNotFound();
         $this->putJson("/api/v1/career-events/{$event->id}", ['reason' => 'Intrusion'])->assertNotFound();
         $this->deleteJson("/api/v1/career-events/{$event->id}")->assertNotFound();

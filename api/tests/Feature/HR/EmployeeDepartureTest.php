@@ -94,8 +94,7 @@ class EmployeeDepartureTest extends TestCase
             'last_work_day' => now()->addDays(5)->toDateString(),
         ])->assertForbidden();
 
-        // …ni pour un collègue d'un AUTRE tenant : le scope global
-        // `BelongsToCompany` ne charge pas l'employé → 404 (#10447).
+        // …ni pour un collègue (pas de rôle manager).
         [, , $otherEmployee] = $this->createActors('other');
         $this->postJson("/api/v1/employees/{$otherEmployee->id}/departure", [
             'departure_type' => 'resignation',
@@ -110,10 +109,11 @@ class EmployeeDepartureTest extends TestCase
 
         Sanctum::actingAs($managerA);
 
-        // #10447 (audit contrat API 2026-12-08) — le scope global
-        // `BelongsToCompany` est actif et filtre sur le `company_id` de
-        // l'acteur : l'employé d'un autre tenant n'est jamais chargé → 404.
-        // Un 403 confirmerait l'existence de l'identifiant.
+        // #10400 — `TenantMiddleware` est désormais exécuté AVANT
+        // `SubstituteBindings` : le binding du modèle s'exécute sous le scope
+        // tenant, donc l'employé d'un AUTRE tenant n'est pas trouvé → 404
+        // uniforme (anti-énumération d'identifiants). Le 403 fail-closed reste
+        // réservé aux refus de POLICY sur une ressource du tenant courant.
         $this->postJson("/api/v1/employees/{$employeeB->id}/departure", [
             'departure_type' => 'termination',
             'last_work_day' => now()->toDateString(),

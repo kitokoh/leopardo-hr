@@ -33,7 +33,7 @@ class SolutionManifestConformanceTest extends TestCase
 {
     use RefreshTenantDatabase;
 
-    /** Les 17 codes de solution de l'allowlist (triés) — `fundraising` ajouté (FUND-080, #8400), `vtc` ajouté (VTC-01, #8377), `trade` ajouté (TRADE-001, #8476), `farm_os` ajouté (BC-37), `production` ajouté (BC-42, #10051), `events` ajouté (BC-43, #10284) et `salon` ajouté (SALON-001, #10238). */
+    /** Les 17 codes de solution de l'allowlist (triés) — `fundraising` ajouté (FUND-080, #8400), `vtc` ajouté (VTC-01, #8377), `trade` ajouté (TRADE-001, #8476), `farm_os` ajouté (BC-37), `production` ajouté (BC-42, #10051), `salon` ajouté (SALON-001, #10238) et `events` ajouté (BC-44, #10284). */
     private const EXPECTED_CODES = [
         'delivery',
         'edumanager',
