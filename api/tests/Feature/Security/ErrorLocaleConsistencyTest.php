@@ -41,7 +41,9 @@ class ErrorLocaleConsistencyTest extends TestCase
 
         $response->assertStatus(405);
 
-        $body = $response->getContent();
+        // `getContent()` est typé `string|false` : PHPStan level 8 refuse de le
+        // passer tel quel à `assertStringNotContainsString()`.
+        $body = (string) $response->getContent();
 
         // Le code machine est stable, plus une phrase du framework.
         $this->assertSame('METHOD_NOT_ALLOWED', $response->json('error'));
