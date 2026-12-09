@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:leopardo_core/core/providers/core_providers.dart';
 import 'package:leopardo_core/core/theme/app_colors.dart';
+import 'package:leopardo_core/core/theme/app_typography.dart';
 import 'package:leopardo_core/core/widgets/empty_state.dart';
 import 'package:leopardo_core/core/widgets/mobile_surface.dart';
 import 'package:leopardo_core/features/production/providers/production_provider.dart';
@@ -170,7 +171,7 @@ class _WorkOrderCardState extends ConsumerState<_WorkOrderCard> {
                 child: Text(
                   order.productLabel,
                   style: const TextStyle(
-                    fontSize: 16,
+                    fontSize: AppTypography.sizeBody,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -181,7 +182,10 @@ class _WorkOrderCardState extends ConsumerState<_WorkOrderCard> {
           const SizedBox(height: 4),
           Text(
             '${order.reference} · x${_qty(order.quantity)}',
-            style: const TextStyle(fontSize: 12, color: AppColors.textMuted),
+            style: const TextStyle(
+              fontSize: AppTypography.sizeCaptionLarge,
+              color: AppColors.textMuted,
+            ),
           ),
           if (order.progress?.percent != null) ...[
             const SizedBox(height: 10),
@@ -195,14 +199,20 @@ class _WorkOrderCardState extends ConsumerState<_WorkOrderCard> {
             const SizedBox(height: 8),
             const Text(
               'Matiere incomplete : demarrage bloque par le serveur.',
-              style: TextStyle(fontSize: 12, color: AppColors.warning),
+              style: TextStyle(
+                fontSize: AppTypography.sizeCaptionLarge,
+                color: AppColors.warning,
+              ),
             ),
           ],
           if (myTasks.isNotEmpty) ...[
             const SizedBox(height: 12),
             const Text(
               'Mes taches',
-              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+              style: TextStyle(
+                fontSize: AppTypography.sizeBodyCompact,
+                fontWeight: FontWeight.w600,
+              ),
             ),
             const SizedBox(height: 6),
             ...myTasks.map(
@@ -213,7 +223,9 @@ class _WorkOrderCardState extends ConsumerState<_WorkOrderCard> {
                     Expanded(
                       child: Text(
                         task.label,
-                        style: const TextStyle(fontSize: 13),
+                        style: const TextStyle(
+                          fontSize: AppTypography.sizeBodyCompact,
+                        ),
                       ),
                     ),
                     TextButton(
@@ -250,7 +262,7 @@ class _StatusChip extends StatelessWidget {
       child: Text(
         status.apiValue.replaceAll('_', ' '),
         style: const TextStyle(
-          fontSize: 11,
+          fontSize: AppTypography.sizeCaption,
           fontWeight: FontWeight.w600,
           color: AppColors.rh,
         ),

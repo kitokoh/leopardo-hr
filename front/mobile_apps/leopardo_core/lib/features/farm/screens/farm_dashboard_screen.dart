@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:leopardo_core/core/theme/app_colors.dart';
+import 'package:leopardo_core/core/theme/app_typography.dart';
 import 'package:leopardo_core/core/widgets/empty_state.dart';
 import 'package:leopardo_core/core/widgets/mobile_surface.dart';
 import 'package:leopardo_core/features/farm/providers/farm_provider.dart';
@@ -146,12 +147,18 @@ class _Kpi extends StatelessWidget {
         children: [
           Text(
             value?.toString() ?? '—',
-            style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700),
+            style: const TextStyle(
+              fontSize: AppTypography.sizeTitleLarge,
+              fontWeight: FontWeight.w700,
+            ),
           ),
           const SizedBox(height: 2),
           Text(
             label,
-            style: const TextStyle(fontSize: 12, color: AppColors.textMuted),
+            style: const TextStyle(
+              fontSize: AppTypography.sizeCaptionLarge,
+              color: AppColors.textMuted,
+            ),
           ),
         ],
       ),
@@ -170,7 +177,10 @@ class _SectionTitle extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 8),
       child: Text(
         text,
-        style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+        style: const TextStyle(
+          fontSize: AppTypography.sizeBodyMedium,
+          fontWeight: FontWeight.w700,
+        ),
       ),
     );
   }
@@ -194,13 +204,19 @@ class _OperationsList extends ConsumerWidget {
       ),
       error: (error, _) => Text(
         'Indisponible : $error',
-        style: const TextStyle(fontSize: 12, color: AppColors.textMuted),
+        style: const TextStyle(
+          fontSize: AppTypography.sizeCaptionLarge,
+          color: AppColors.textMuted,
+        ),
       ),
       data: (operations) {
         if (operations.isEmpty) {
           return const Text(
             'Aucune operation.',
-            style: TextStyle(fontSize: 12, color: AppColors.textMuted),
+            style: TextStyle(
+              fontSize: AppTypography.sizeCaptionLarge,
+              color: AppColors.textMuted,
+            ),
           );
         }
         return Column(
@@ -219,14 +235,16 @@ class _OperationsList extends ConsumerWidget {
                       Expanded(
                         child: Text(
                           op.title,
-                          style: const TextStyle(fontSize: 13),
+                          style: const TextStyle(
+                            fontSize: AppTypography.sizeBodyCompact,
+                          ),
                         ),
                       ),
                       if (op.priority != null)
                         Text(
                           op.priority!,
                           style: const TextStyle(
-                            fontSize: 11,
+                            fontSize: AppTypography.sizeCaption,
                             color: AppColors.textMuted,
                           ),
                         ),
@@ -255,13 +273,19 @@ class _BatchesList extends ConsumerWidget {
       ),
       error: (error, _) => Text(
         'Indisponible : $error',
-        style: const TextStyle(fontSize: 12, color: AppColors.textMuted),
+        style: const TextStyle(
+          fontSize: AppTypography.sizeCaptionLarge,
+          color: AppColors.textMuted,
+        ),
       ),
       data: (batches) {
         if (batches.isEmpty) {
           return const Text(
             'Aucun lot.',
-            style: TextStyle(fontSize: 12, color: AppColors.textMuted),
+            style: TextStyle(
+              fontSize: AppTypography.sizeCaptionLarge,
+              color: AppColors.textMuted,
+            ),
           );
         }
         return Column(
@@ -283,13 +307,15 @@ class _BatchesList extends ConsumerWidget {
                           children: [
                             Text(
                               batch.name,
-                              style: const TextStyle(fontSize: 13),
+                              style: const TextStyle(
+                                fontSize: AppTypography.sizeBodyCompact,
+                              ),
                             ),
                             if (batch.species != null)
                               Text(
                                 batch.species!,
                                 style: const TextStyle(
-                                  fontSize: 11,
+                                  fontSize: AppTypography.sizeCaption,
                                   color: AppColors.textMuted,
                                 ),
                               ),
@@ -298,7 +324,9 @@ class _BatchesList extends ConsumerWidget {
                       ),
                       Text(
                         '${batch.headCount} tetes',
-                        style: const TextStyle(fontSize: 12),
+                        style: const TextStyle(
+                          fontSize: AppTypography.sizeCaptionLarge,
+                        ),
                       ),
                     ],
                   ),
@@ -325,13 +353,19 @@ class _ParcelsList extends ConsumerWidget {
       ),
       error: (error, _) => Text(
         'Indisponible : $error',
-        style: const TextStyle(fontSize: 12, color: AppColors.textMuted),
+        style: const TextStyle(
+          fontSize: AppTypography.sizeCaptionLarge,
+          color: AppColors.textMuted,
+        ),
       ),
       data: (parcels) {
         if (parcels.isEmpty) {
           return const Text(
             'Aucune parcelle.',
-            style: TextStyle(fontSize: 12, color: AppColors.textMuted),
+            style: TextStyle(
+              fontSize: AppTypography.sizeCaptionLarge,
+              color: AppColors.textMuted,
+            ),
           );
         }
         return Wrap(
