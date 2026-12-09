@@ -48,6 +48,10 @@ permissions:
 
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+  # #10456 - repli explicite quand la `vars.` de depot est absente (fork,
+  # clone neuf). Meme valeur que la procedure de bascule
+  # (docs/ops/BASCULE_PROCEDURE.md) : tier dev continu.
+  DEFAULT_API_BASE_URL: ${{ vars.DEV_API_BASE_URL || 'https://leopardo-dev-b.onrender.com/api/v1' }}
 
 concurrency:
   group: mobile-distribute-${{ github.ref }}
@@ -185,14 +189,22 @@ jobs:
             android_package: com.leopardo.careers
 
     steps:
-      - name: Guard DEV_API_BASE_URL (#4524)
+      - name: Resolve API base URL (#4524, #10456)
+        # #10456 - `DEV_API_BASE_URL` est une `vars.` de depot : elle n'existe
+        # ni dans un fork ni dans un clone neuf. Un `exit 1` ici rendait la
+        # chaine de distribution non reproductible hors du depot d'origine.
+        # On degrade proprement : valeur par defaut explicite + `::warning::`,
+        # et le build reste fail-closed plus bas s'il produit un artefact
+        # reellement distribue (un APK sans API_BASE_URL leve un StateError
+        # au premier appel, #4524).
         shell: bash
         run: |
           if [[ -z "${{ vars.DEV_API_BASE_URL }}" ]]; then
-            echo "::error::DEV_API_BASE_URL must be set (fail-open fallback removed, issue #4524)."
-            exit 1
+            echo "::warning::DEV_API_BASE_URL absent (vars. de depot) - repli sur l'URL dev par defaut (#10456)."
+            echo "DEV_API_BASE_URL=${{ env.DEFAULT_API_BASE_URL }}" >> "$GITHUB_ENV"
+          else
+            echo "DEV_API_BASE_URL=${{ vars.DEV_API_BASE_URL }}" >> "$GITHUB_ENV"
           fi
-          echo "DEV_API_BASE_URL=${{ vars.DEV_API_BASE_URL }}"
 
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -389,14 +401,14 @@ jobs:
             # les builds prod pointaient vers un backend mort. URL canonique
             # partagée (api_client.dart, deploy-main.yml, docs/DEMO_ACCOUNTS.md).
             # À basculer vers le domaine acheté une fois résolu (épic #3766).
-            echo "API_BASE_URL=${{ vars.DEV_API_BASE_URL }}" > .env.build
+            echo "API_BASE_URL=${DEV_API_BASE_URL}" > .env.build
             flutter build appbundle --release \
               --dart-define-from-file=.env.build \
               --build-name="${BUILD_NAME}" \
               --build-number="${BUILD_NUMBER}"
             echo "BUILD_FILE=${{ matrix.app.project_path }}/build/app/outputs/bundle/release/app-release.aab" >> "$GITHUB_ENV"
           else
-            echo "API_BASE_URL=${{ vars.DEV_API_BASE_URL }}" > .env.build
+            echo "API_BASE_URL=${DEV_API_BASE_URL}" > .env.build
             flutter build apk --release \
               --dart-define-from-file=.env.build \
               --build-name="${BUILD_NAME}" \
@@ -501,7 +513,7 @@ jobs:
             Leopardo ${{ matrix.app.name }} ${{ env.BUILD_NAME }}
             Ref: ${{ github.ref_name }}
             Notes: ${{ github.event.inputs.release_notes || 'Tag build' }}
-            Backend: ${{ vars.DEV_API_BASE_URL }}
+            Backend: ${{ env.DEV_API_BASE_URL }}
 
       - name: Verify Firebase App Distribution release is visible
         if: env.SHOULD_BUILD == 'true' && env.TARGET == 'staging' && env.FIREBASE_READY == 'true'

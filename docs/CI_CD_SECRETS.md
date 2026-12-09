@@ -291,3 +291,32 @@ donc listés ici explicitement.
 | `E2E_API_BASE_URL` (variable) | `mobile-apps-ci.yml` (job `maestro-restaurant-e2e`) | URL du backend de démonstration contre lequel les flows Maestro pilotent l'app. **Tant qu'elle est vide, le job est SKIPPED** : les flows ont besoin d'un serveur joignable, et un échec réseau ne dit rien sur le code. La définir active le job | Optional (job désactivé si absente) |
 | `E2E_RESTO_SLUG` (variable) | `mobile-apps-ci.yml` (job `maestro-restaurant-e2e`) | Slug de l'établissement de démonstration sur lequel tournent les flows Maestro du parcours commande. Défaut `le-bistrot` si absente. La changer ne demande aucune modification des flows : ils lisent l'environnement, jamais une valeur codée en dur | Optional (défaut `le-bistrot`) |
 | `E2E_RESTO_PRODUCT_CODE` (variable) | `mobile-apps-ci.yml` (job `maestro-restaurant-e2e`) | Code catalogue d'un produit réellement commandable chez cet établissement. C'est le code, pas le nom, qui sert de sélecteur : un plat renommé ne casse pas le flow. Défaut `demo-1` | Optional (défaut `demo-1`) |
+
+## Complément 2026-12-09 — chaîne mobile : `DEV_API_BASE_URL` (#10456)
+
+`DEV_API_BASE_URL` est une **variable de dépôt** (`vars.`), pas un secret. Elle
+n'est donc **pas héritée** par un fork, un dépôt cloné ou un environnement neuf.
+
+| Variable | Utilisée par | Rôle | Requise ? |
+|---|---|---|---|
+| `DEV_API_BASE_URL` | `mobile-apps-ci.yml` (jobs de **build** uniquement), `mobile-distribute.yml`, `mobile-distribute-main.yml` | Base URL de l'API injectée dans le binaire via `--dart-define=API_BASE_URL`. Un APK de release sans cette valeur lève un `StateError` au premier appel (#4524) | **Non bloquante** : repli explicite sur `https://leopardo-dev-b.onrender.com/api/v1` + `::warning::` (#10456) |
+
+### Comportement depuis #10456
+
+- Le job structurel `mobile-apps-guard` **ne porte plus** de garde bloquante : il
+  ne compile rien et ne passe aucune URL à Flutter. Il émet seulement un
+  `::warning::` quand la variable est absente.
+- Les jobs qui **consomment réellement** l'URL (`flutter-build-debug`,
+  `flutter-build-web`) restent **fail-closed** : produire un artefact qui ne
+  démarrera pas serait pire que ne rien produire.
+- `mobile-distribute.yml` et `mobile-distribute-main.yml` **dégradent
+  proprement** : `DEFAULT_API_BASE_URL` porte le repli, un `::warning::` est
+  émis, et le build utilise `env.DEV_API_BASE_URL` (jamais `vars.` directement).
+
+Pour rétablir l'URL réelle du tier dev actif :
+
+```bash
+gh variable set DEV_API_BASE_URL --body https://leopardo-dev-b.onrender.com/api/v1
+```
+
+Voir `docs/ops/BASCULE_PROCEDURE.md` et `docs/ops/DEV_STACK_ROTATION.md`.
