@@ -45,7 +45,8 @@ void main() {
         const ContractScreen(),
         overrides: [
           // Un FutureProvider jamais complete = etat loading stable.
-          contractsProvider.overrideWith((ref) => Completer<List<Contract>>().future),
+          contractsProvider
+              .overrideWith((ref) => Completer<List<Contract>>().future),
         ],
       );
 
@@ -58,7 +59,9 @@ void main() {
       await pumpMobile(
         tester,
         const ContractScreen(),
-        overrides: [contractsProvider.overrideWith((ref) async => <Contract>[])],
+        overrides: [
+          contractsProvider.overrideWith((ref) async => <Contract>[])
+        ],
       );
       await tester.pumpAndSettle();
 
@@ -91,7 +94,8 @@ void main() {
       final before = attempts;
       await tester.tap(find.text('Réessayer'));
       await tester.pumpAndSettle();
-      expect(attempts, greaterThan(before), reason: 'le retry doit relancer le provider');
+      expect(attempts, greaterThan(before),
+          reason: 'le retry doit relancer le provider');
     });
   });
 
@@ -119,7 +123,8 @@ void main() {
         tester,
         const ContractScreen(),
         overrides: [
-          contractsProvider.overrideWith((ref) async => [contract(endDate: null)]),
+          contractsProvider
+              .overrideWith((ref) async => [contract(endDate: null)]),
         ],
       );
       await tester.pumpAndSettle();
