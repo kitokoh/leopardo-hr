@@ -8230,5 +8230,9 @@
   "stockMobileCreate": "Oluştur",
   "stockMobileUnitCostHint": "Birim maliyet",
   "stockMobileNoProducts": "Henüz ürün yok",
-  "startupErrorTitle": "Leopardo RH görüntüleme hatası"
+  "startupErrorTitle": "Leopardo RH görüntüleme hatası",
+  "startupOpeningWorkspace": "Çalışma alanınız açılıyor…",
+  "startupSafeModeWarning": "Güvenli modda başlatılıyor",
+  "startupPartialInitWarning": "Kısmi başlatma",
+  "startupContinue": "Devam et"
 }
