@@ -3051,6 +3051,7 @@
             <file>tests/Feature/WeeklyManagerDigestTest.php</file>
             <file>tests/Feature/ZktecoControllerTest.php</file>
             <file>tests/Feature/ZktecoSyncMethodEnforcementTest.php</file>
+            <file>tests/Feature/Modules/Verticales/VerticalesRouteContractTest.php</file>
         </testsuite>
         <!-- END GENERATED FEATURE MVP SPLIT -->
     </testsuites>
