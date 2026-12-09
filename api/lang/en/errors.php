@@ -43,20 +43,21 @@ return [
     'PAYROLL_BALANCE_UNAVAILABLE' => 'Employee balance is temporarily unavailable. Please try again in a moment.',
     // General
     'NOT_FOUND' => 'Resource not found.',
+    // #10441 / #3810 (suite) — une méthode HTTP non supportée sur une route
+    // existante répondait le message brut du framework dans `error`/`message`
+    // (« The DELETE method is not supported for route … ») : code machine
+    // instable, anglais non localisé, et énumération des méthodes autorisées.
+    // Code stable + message localisé, sans fuite du chemin ni des méthodes.
     'METHOD_NOT_ALLOWED' => 'This HTTP method is not supported by this resource.',
     'FORBIDDEN' => 'You do not have permission for this action.',
     'ACCOUNT_LOCKED' => 'Account locked until :date. Please try again later.',
     'SERVER_ERROR' => 'An error occurred. Please try again.',
     'VALIDATION_ERROR' => 'Some fields are incorrect.',
     'BAD_REQUEST' => 'Bad request.',
-    // #10441 — stable code + localized message for a 405 (no framework message,
-    // no route path, no allowed-methods enumeration).
-    'METHOD_NOT_ALLOWED' => 'This HTTP method is not supported by this resource.',
     'DUPLICATE_RESOURCE' => 'This record already exists (code or reference already in use).',
     'CONFLICT' => 'A data conflict prevents this operation.',
     'VALIDATION_FAILED' => 'Some fields are incorrect.',
     'TOO_MANY_REQUESTS' => 'Too many requests. Try again later.',
-    'METHOD_NOT_ALLOWED' => 'This HTTP method is not supported by this resource.',
     'AI_QUOTA_EXCEEDED' => 'Monthly AI quota reached. Try again next month.',
     'AI_TOKEN_BUDGET_EXCEEDED' => 'AI token budget exceeded. Shorten the message or start a new conversation.',
     'AI_CREDITS_EXHAUSTED' => 'AI credits exhausted. Purchase a credit pack from the Billing area to continue.',

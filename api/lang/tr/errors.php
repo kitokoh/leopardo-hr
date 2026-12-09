@@ -42,6 +42,11 @@ return [
     'PAYROLL_BALANCE_UNAVAILABLE' => 'Çalışan bakiyesi geçici olarak kullanılamıyor. Lütfen biraz sonra tekrar deneyin.',
     // Général
     'NOT_FOUND' => 'Kaynak bulunamadı.',
+    // #10441 / #3810 (suite) — une méthode HTTP non supportée sur une route
+    // existante répondait le message brut du framework dans `error`/`message`
+    // (« The DELETE method is not supported for route … ») : code machine
+    // instable, anglais non localisé, et énumération des méthodes autorisées.
+    // Code stable + message localisé, sans fuite du chemin ni des méthodes.
     'METHOD_NOT_ALLOWED' => 'Bu HTTP yöntemi bu kaynak tarafından desteklenmiyor.',
     'FORBIDDEN' => 'Bu işlem için yetkiniz yok.',
     'ACCOUNT_LOCKED' => 'Hesap :date tarihine kadar kilitlendi. Lütfen daha sonra tekrar deneyin.',
@@ -49,12 +54,10 @@ return [
     'SERVER_ERROR' => 'Bir hata oluştu. Lütfen tekrar deneyin.',
     'VALIDATION_ERROR' => 'Bazı alanlar hatalı.',
     'BAD_REQUEST' => 'Gecersiz istek.',
-    'METHOD_NOT_ALLOWED' => 'Bu HTTP yontemi bu kaynak tarafindan desteklenmiyor.',
     'CONFLICT' => 'Veri cakismasi bu islemi engelliyor.',
     'DUPLICATE_RESOURCE' => 'Bu kayit zaten mevcut (kod veya referans zaten kullaniliyor).',
     'VALIDATION_FAILED' => 'Bazi alanlar hatali.',
     'TOO_MANY_REQUESTS' => 'Cok fazla istek. Lutfen daha sonra tekrar deneyin.',
-    'METHOD_NOT_ALLOWED' => 'Bu HTTP yontemi bu kaynak tarafindan desteklenmiyor.',
     'AI_QUOTA_EXCEEDED' => 'Aylık yapay zeka kotası doldu. Gelecek ay tekrar deneyin.',
     'AI_TOKEN_BUDGET_EXCEEDED' => 'Yapay zeka token bütçesi aşıldı. Mesajı kısaltın veya yeni bir görüşme başlatın.',
     'AI_CREDITS_EXHAUSTED' => 'Yapay zeka kredileri tükendi. Devam etmek için Faturalama alanından bir kredi paketi satın alın.',
