@@ -3961,3 +3961,41 @@ La garde `Route → OpenAPI coverage` (2743/2743) et `Lint OpenAPI contract`
 
 **Non couvert** — PHPUnit/PHPStan ne sont pas exécutés dans le sandbox de
 l'agent (PHP absent) : la mesure est le run CI de la PR #10403.
+
+---
+
+## 2026-12-09 — `main` verte : doctrine typographique, format Dart, pré-rendu `/agenda` (#10489)
+
+Lot **sans changement de comportement** : il ne fait que rendre `main` verte. Il est
+consigné ici parce que la garde `Governance Gates` exige qu'une modification de surface
+mobile (fichiers `front/mobile_apps/**`) soit accompagnée d'une mise à jour du registre de
+scénarios — et deux écrans Flutter sont bien modifiés.
+
+**Surfaces modifiées**
+
+- `leopardo_core` — `lib/features/farm/screens/farm_dashboard_screen.dart` (14 littéraux
+  `fontSize:`) et `lib/features/production/screens/production_screen.dart` (6) : les
+  tailles passent par l'échelle fermée `AppTypography.size*` (ADR-0038), **mêmes valeurs**
+  (22/15/13/12/11 et 16/13/12/11) donc **rendu identique**. Baseline
+  `dev-hub/governance/typography-baseline.json` à 0 : la garde `check-typography.py` est
+  le scénario machine de cette contrainte.
+- `leopardo_core` / `leopardo_surface` — formatage `dart format` (9 fichiers) exigé par
+  l'étape « Check formatting of changed Dart files » des jobs `Analyze leopardo_*`.
+- `front/web` — `/agenda` et `/agenda/{slug}` : borne de 8 s sur les `fetch` SSR via
+  `eventsFetchSignal()` (`front/web/src/lib/events-public-api.ts`), étendue aux deux
+  fetch du module (`searchPublicEvents`, `getPublicEvent`). Un `AbortSignal` neuf par
+  requête : un signal partagé aurait fait échouer tous les appels après le premier.
+
+**Scénarios de vérification**
+
+| Garde / étape | Mesure attendue |
+|---|---|
+| `Guards Fast` → Doctrine typographique (ADR-0038) | `check-typography.py` : 0 littéral, baseline 0 |
+| `Mobile Apps CI` → `Analyze leopardo_core` | `dart format --set-exit-if-changed` : exit 0 |
+| `Mobile Apps CI` → `Analyze leopardo_surface` | `dart format --set-exit-if-changed` : exit 0 |
+| `Web Marketing Build` → pré-rendu `/agenda` | build sous 60 s, page `ƒ` (dynamique) avant comme après |
+| `Governance Gates` | `_local_governance_check.py` → RESULT: PASS |
+
+**Non couvert** — aucun test widget nouveau : la modification mobile est un remplacement
+de constantes à valeurs identiques, sans nouveau chemin de code. Les tests existants de
+`leopardo_core` (333) et `leopardo_surface` (298) restent la mesure du rendu.

@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { CalendarDays, MapPin, Ticket, Users } from 'lucide-react';
 import { resolveApiBaseUrl } from '@/lib/api-client';
+import { eventsFetchSignal } from '@/lib/events-public-api';
 import { SITE_URL } from '@/lib/site-url';
 import { t } from '@/lib/i18n/locale-catalog';
 
@@ -76,10 +77,7 @@ async function loadEvents(): Promise<{ events: PublicEvent[]; failed: boolean }>
     const response = await fetch(`${resolveApiBaseUrl()}/public/events?limit=60`, {
       headers: { Accept: 'application/json' },
       next: { revalidate: 60 },
-      // Borne dure : sans elle, une API injoignable au build (CI, preview)
-      // bloque la generation statique jusqu'au timeout de 60 s par tentative
-      // et fait echouer `next build`. On prefere l'etat honnete « indisponible ».
-      signal: AbortSignal.timeout(5000),
+      signal: eventsFetchSignal(),
     });
     if (!response.ok) return { events: [], failed: true };
     const payload = (await response.json()) as { data?: PublicEvent[] };

@@ -104,8 +104,13 @@ Assert-Contains $startupGate "addPostFrameCallback" "StartupGate"
 Assert-Contains $startupGate "criticalTimeout" "StartupGate"
 Assert-Contains $startupGate "TimeoutException" "StartupGate"
 Assert-Contains $startupGate "_degradedAutoContinueDelay" "StartupGate"
-Assert-Contains $startupGate "Continuer" "StartupGate"
-Assert-Contains $startupGate "Ouverture de votre espace..." "StartupGate"
+# #10458 : le contrat porte sur les CLES l10n, pas sur le texte francais.
+# Verifier le litteral "Continuer" revenait a interdire la traduction de
+# l'ecran de demarrage : la garde exigeait que le texte reste en francais.
+Assert-Contains $startupGate "startupContinue" "StartupGate"
+Assert-Contains $startupGate "startupOpeningWorkspace" "StartupGate"
+Assert-Contains $startupGate "startupSafeModeWarning" "StartupGate"
+Assert-Contains $startupGate "startupPartialInitWarning" "StartupGate"
 
 $startupGateTest = Read-RepoFile "front/mobile_apps/leopardo_core/test/core/widgets/startup_gate_test.dart"
 Assert-Contains $startupGateTest "renders a visible startup guard" "StartupGate tests"
