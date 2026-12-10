@@ -357,7 +357,7 @@ return [
             // de `ModuleRegistry::ENTRIES['events']` : `ModuleRegistryTest::
             // test_flags_projection_is_byte_identical_to_legacy_config` compare
             // les deux tableaux avec `assertSame`, donc une seule virgule de
-            // différence fait échouer la parité registre <-> legacy.
+            // difference fait echouer la parite registre <-> legacy.
             'description' => 'Verticale Événements (BC-44, #10284 ; gate `module.events`) : création et pilotage d’événements, billetterie avec QR signé et contrôle d’accès, budget, prestataires et checklist, invités et RSVP, page publique par événement et vitrine grand public.',
         ],
     ],

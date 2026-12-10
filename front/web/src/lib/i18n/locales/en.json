@@ -10169,5 +10169,9 @@
   "stockMobileCreate": "Create",
   "stockMobileUnitCostHint": "Unit cost",
   "stockMobileNoProducts": "No products yet",
-  "startupErrorTitle": "Leopardo RH display error"
+  "startupErrorTitle": "Leopardo RH display error",
+  "startupOpeningWorkspace": "Opening your workspace…",
+  "startupSafeModeWarning": "Starting in safe mode",
+  "startupPartialInitWarning": "Partial initialization",
+  "startupContinue": "Continue"
 }
