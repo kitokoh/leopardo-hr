@@ -42,13 +42,18 @@ return [
     'PAYROLL_BALANCE_UNAVAILABLE' => 'رصيد الموظف غير متوفر مؤقتًا. يرجى المحاولة مرة أخرى بعد قليل.',
     // Général
     'NOT_FOUND' => 'المورد غير موجود.',
+    // #10441 / #3810 (suite) — une méthode HTTP non supportée sur une route
+    // existante répondait le message brut du framework dans `error`/`message`
+    // (« The DELETE method is not supported for route … ») : code machine
+    // instable, anglais non localisé, et énumération des méthodes autorisées.
+    // Code stable + message localisé, sans fuite du chemin ni des méthodes.
+    'METHOD_NOT_ALLOWED' => 'طريقة HTTP هذه غير مدعومة لهذا المورد.',
     'FORBIDDEN' => 'ليس لديك صلاحية لهذا الإجراء.',
     'ACCOUNT_LOCKED' => 'تم قفل الحساب حتى :date. حاول مرة أخرى لاحقاً.',
     'ACCOUNT_LOCKED_TEMPORARILY' => 'تم قفل حسابك مؤقتًا بعد عدة محاولات فاشلة. يرجى المحاولة مرة أخرى بعد بضع دقائق.',
     'SERVER_ERROR' => 'حدث خطأ. يرجى المحاولة مجدداً.',
     'VALIDATION_ERROR' => 'بعض الحقول غير صحيحة.',
     'BAD_REQUEST' => 'طلب غير صالح.',
-    'METHOD_NOT_ALLOWED' => 'طريقة HTTP هذه غير مدعومة على هذا المورد.',
     'CONFLICT' => 'تعارض في البيانات يمنع هذه العملية.',
     'DUPLICATE_RESOURCE' => 'هذا السجل موجود بالفعل (الرمز أو المرجع مستخدم بالفعل).',
     'VALIDATION_FAILED' => 'بعض الحقول غير صحيحة.',
