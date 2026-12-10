@@ -14,7 +14,7 @@ Leopardo is the business suite for field-based companies — HR & payroll, atten
 
 **HR & Payroll · Workforce · Accounting · Customer CRM · Marketing · Vertical Solutions · Mobile · Open API**
 
-[Product site](https://kitokoh.github.io/leopardo-hr) · [Local dev portal](LOCAL_DEV.html) · [Documentation](docs/README.md) · [Architecture](ARCHITECTURE.md) · [API](api/openapi.yaml) · [Distribution](docs/DISTRIBUTION/README.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
+[Product site](https://kitokoh.github.io/leopardo-hr) · [Documentation](docs/README.md) · [Architecture](ARCHITECTURE.md) · [API](api/openapi.yaml) · [Distribution](docs/DISTRIBUTION/README.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
 
 </div>
 
