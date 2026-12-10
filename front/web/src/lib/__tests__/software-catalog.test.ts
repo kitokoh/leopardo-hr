@@ -202,6 +202,32 @@ describe('software-catalog (#8447)', () => {
     }
   });
 
+  // #10495 — la table ne couvrait que les canaux EN ECHEC ou INCONNUS.
+  //
+  // Une app saine mais ABSENTE de la table valait `ok` par defaut, donc
+  // `isDistributionHealthy()` repondait `true` sans qu'aucune declaration ne
+  // porte cet etat : le catalogue annoncait l'installation sur la base d'un
+  // silence. `employee` et `manager` etaient dans ce cas (4 canaux Firebase
+  // verts, 0 declaration), et `hr-mobile`/`platform-admin` n'etaient meme pas
+  // mappes par `check-mobile-distribution-status.py` — la garde #8628 ne les
+  // comparait jamais a la realite.
+  //
+  // La regle opposee : tout slug mobile servi par `mobileTargets()` doit
+  // porter une declaration EXPLICITE. Ce test est pilote par le catalogue, pas
+  // par une liste figee (meme raison que les tests ci-dessus).
+  it('tout canal mobile distribue porte une declaration explicite (#10495)', () => {
+    const mobileSlugs = TENANT_SOFTWARE.filter((app) =>
+      app.targets.some((target) => target.platform === 'android' || target.platform === 'ios'),
+    ).map((app) => app.slug);
+
+    // Garde anti-vacuite : si l'extraction ne trouvait plus rien, le test
+    // passerait sans rien prouver.
+    expect(mobileSlugs.length).toBeGreaterThan(0);
+
+    const undeclared = mobileSlugs.filter((slug) => !(slug in MOBILE_DISTRIBUTION_STATUS));
+    expect(undeclared).toEqual([]);
+  });
+
   it('la requalification ne touche pas les apps servies par un simple lien web', () => {
     // Non-régression : un canal `link` valide reste `published`.
     const pos = TENANT_SOFTWARE.find((app) => app.slug === 'restaurant-pos');
