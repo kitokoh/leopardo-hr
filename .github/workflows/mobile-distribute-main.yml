@@ -289,10 +289,40 @@ jobs:
         run: |
           set -euo pipefail
           echo "API_BASE_URL=${DEFAULT_API_BASE_URL}" > .env.build
-          flutter build apk --release \
-            --dart-define-from-file=.env.build \
-            --build-name="${{ matrix.app.version_prefix }}-main-${GITHUB_RUN_NUMBER}" \
-            --build-number="${GITHUB_RUN_NUMBER}"
+
+          # #10455/#10450 — un incident reseau Maven (HTTP 429 « Too Many
+          # Requests », `Could not resolve`/`Could not download`, connexion
+          # coupee) faisait echouer ce job, donc le canal etait declare en
+          # echec, donc la garde `Statut de distribution coherent` devenait
+          # rouge sur TOUTES les PR (observe sur le run 48510448332 :
+          # `platform_admin` seul, `429` sur kotlin-gradle-plugins-bom).
+          #
+          # On retente ces pannes-la, et SEULEMENT celles-la : une erreur de
+          # compilation sort tout de suite en echec, sans nouvelle tentative.
+          attempt=1
+          max_attempts=3
+          while true; do
+            if flutter build apk --release \
+              --dart-define-from-file=.env.build \
+              --build-name="${{ matrix.app.version_prefix }}-main-${GITHUB_RUN_NUMBER}" \
+              --build-number="${GITHUB_RUN_NUMBER}" 2>&1 | tee flutter-build.log; then
+              break
+            fi
+
+            if [ "${attempt}" -ge "${max_attempts}" ]; then
+              echo "::error::Build release APK en echec apres ${max_attempts} tentatives."
+              exit 1
+            fi
+            if ! grep -Eiq 'status code 42[0-9]|too many requests|could not (get|resolve|download)|while downloading artifacts|connection (reset|refused)|timed out|temporary failure in name resolution' flutter-build.log; then
+              echo "::error::Build release APK en echec — cause locale au code, pas de nouvelle tentative."
+              exit 1
+            fi
+
+            attempt=$((attempt + 1))
+            delay=$((attempt * 15))
+            echo "::warning::Echec reseau (tentative $((attempt - 1))/${max_attempts}) — nouvelle tentative dans ${delay}s."
+            sleep "${delay}"
+          done
 
       - name: Upload mobile artifact
         if: env.MOBILE_DISTRIBUTE_READY == 'true' && env.SHOULD_BUILD == 'true'
