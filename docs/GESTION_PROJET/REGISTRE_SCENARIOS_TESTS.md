@@ -4017,3 +4017,37 @@ scénarios — et deux écrans Flutter sont bien modifiés.
 **Non couvert** — aucun test widget nouveau : la modification mobile est un remplacement
 de constantes à valeurs identiques, sans nouveau chemin de code. Les tests existants de
 `leopardo_core` (333) et `leopardo_surface` (298) restent la mesure du rendu.
+
+---
+
+## 2026-12-10 — `main` verte : audit Composer, test `StartupGate` (#10498)
+
+Lot **sans changement de comportement** : il ne fait que rendre `main` verte après la
+fusion de #10485/#10487. Consigné ici parce que la garde `Governance Gates` exige qu'une
+modification de surface mobile (`front/mobile_apps/**`) soit accompagnée d'une mise à jour
+du registre — et un test Flutter de `leopardo_core` est bien modifié.
+
+**Surfaces modifiées**
+
+- `api/composer.lock` — `nesbot/carbon` **3.15.1 → 3.15.2**. La 3.15.1 était affectée par
+  `CVE-2026-141398` (PKSA-f7y1-63y2-26n7) et `CVE-2026-140253` (PKSA-4m8w-st5d-6d84),
+  toutes deux `<=3.15.1`. Aucun changement de contrainte : `laravel/framework ^12.60`
+  autorisait déjà 3.15.2. Aucun code applicatif touché.
+- `leopardo_core` — `test/core/widgets/startup_gate_test.dart` : le test pompait
+  `StartupGate` sans `Localizations` ancêtre. #10458 a remplacé les chaînes FR codées en
+  dur par `context.l10n`, donc `AppLocalizations.of` levait
+  `_TypeError: Null check operator used on a null value` sur les 2 tests. Le test enveloppe
+  désormais le widget dans un `MaterialApp` porteur des 4 délégués (même montage que
+  `welcome_screen_test.dart`) et attend les libellés de `app_fr.arb`.
+
+**Scénarios de vérification**
+
+| Garde / étape | Mesure attendue |
+|---|---|
+| `Tests - Leopardo` → `Backend Security (Composer Audit)` | `composer audit` : 0 avis sur `nesbot/carbon` |
+| `Mobile Apps CI` → `Analyze leopardo_core` | 333 tests, 0 échec (dont les 2 de `startup_gate_test.dart`) |
+| `Governance Gates` | `_local_governance_check.py` → RESULT: PASS |
+
+**Non couvert** — aucun test nouveau : la modification mobile répare un montage de test
+existant, elle n'ajoute pas de chemin de code. La suite Flutter complète n'est pas
+exécutable dans le sandbox (SDK `flutter` absent) : la mesure est le run CI de la PR.
