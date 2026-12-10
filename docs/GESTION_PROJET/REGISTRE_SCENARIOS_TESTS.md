@@ -4051,3 +4051,41 @@ du registre — et un test Flutter de `leopardo_core` est bien modifié.
 **Non couvert** — aucun test nouveau : la modification mobile répare un montage de test
 existant, elle n'ajoute pas de chemin de code. La suite Flutter complète n'est pas
 exécutable dans le sandbox (SDK `flutter` absent) : la mesure est le run CI de la PR.
+
+---
+
+## 2026-12-10 — essai `pending` : le `provisioning_token` ouvre l'espace (#10502)
+
+Correctif backend **sans changement de contrat HTTP** : `POST /trial/set-password`
+accepte désormais un token dont la ligne est encore `pending`, et
+`GET /trial/status` expose `activation_url` dans cet état.
+
+**Surfaces modifiées**
+
+- `api/app/Modules/Billing/Application/Actions/SetTrialPassword.php` — nouvelle
+  dépendance `ActivateTrialDirectly` ; branche `pending` qui provisionne
+  **synchrone** (même `ProvisionGuidedTrial` que le job) avant de poser le mot
+  de passe. Échec de provisioning ⇒ `409`, ligne laissée `pending` pour le
+  balayage (#3600) — jamais de faux succès (#9308).
+- `api/app/Modules/Billing/Application/Actions/GetTrialStatus.php` —
+  `activation_url` exposé aussi en `pending` ; `login_url` reste réservé à
+  `ready`.
+- `api/tests/Feature/Billing/TrialPendingPasswordProvisioningTest.php` (nouveau,
+  4 tests) — parcours complet `pending` → `set-password` → `login`, idempotence
+  du token (un seul tenant créé), token inconnu toujours refusé, `activation_url`
+  exposé en `pending` et `login_url` absent.
+- `api/phpunit.xml` — le nouveau fichier est rattaché à la suite `FeatureRest`
+  (seules `Arch`, `Unit`, `FeatureMvpFixture` et `FeatureRest` sont exécutées en
+  CI).
+
+**Scénarios de vérification**
+
+| Garde / étape | Mesure attendue |
+|---|---|
+| `Chaque <file> de phpunit.xml designe un fichier reel` | `check-phpunit-file-paths.py` → OK A 2823 / OK B 1590 |
+| `Tests - Leopardo` → `FeatureRest` | 4 tests / 26 assertions verts sur `TrialPendingPasswordProvisioningTest` |
+| `PHPStan — Strict (level 8)` | 0 erreur sur les deux Actions modifiées |
+| `Governance Gates` | `_local_governance_check.py` → RESULT: PASS |
+
+**Non couvert** — la suite PHPUnit et PHPStan ne sont pas exécutables dans le
+sandbox (ni `php` ni `vendor/`) : la mesure est le run CI de la PR.
