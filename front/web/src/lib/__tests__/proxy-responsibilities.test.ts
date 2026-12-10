@@ -89,6 +89,24 @@ describe('proxy — convention Next 16 + responsabilités préservées (#7305)',
       }
     });
 
+    // #10496 — garde anti-boucle. Si la cible EST l'application courante, le
+    // 307 revient sur la même route et le proxy la redirige encore : le
+    // navigateur abandonne en `net::ERR_TOO_MANY_REDIRECTS`. Mesuré en CI sur
+    // le E2E de `front/web` (serveur `http://localhost:3000`, surcharge
+    // `NEXT_PUBLIC_DASHBOARD_APP_URL=http://localhost:3000`) : 53 occurrences.
+    // Même origine = pas de redirection, on laisse le handler local répondre.
+    // `DASHBOARD_APP_ORIGIN` est lu AU CHARGEMENT du module : un `import()`
+    // dynamique ne le recalcule pas (cache de modules). Le cas « cible =
+    // application courante » ne peut donc pas être simulé par un changement de
+    // `process.env` dans un test unitaire ; il est vérifié en exécution par le
+    // E2E de `front/web`, dont le serveur EST la cible. Ce test verrouille la
+    // présence de la garde, pour qu'une réécriture ne la supprime pas en
+    // silence et ne ramène pas la boucle `net::ERR_TOO_MANY_REDIRECTS`.
+    it('porte une garde anti-boucle (#10496) comparant origine de requête et cible', () => {
+      const src = readFileSync(join(__dirname, '../../proxy.ts'), 'utf-8');
+      expect(src).toMatch(/request\.nextUrl\.origin\s*!==\s*dashboardOrigin/);
+    });
+
     it('ne bloque pas la vitrine (hors zone dashboard)', () => {
       const res = proxy(request('/pricing'));
       expect(res.status).toBe(200);

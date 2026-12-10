@@ -31,6 +31,14 @@ publiées sont taguées selon le [Semantic Versioning](https://semver.org/lang/f
   posent désormais `NEXT_PUBLIC_DASHBOARD_APP_URL: http://localhost:3000`, pour que la
   redirection revienne sur le serveur de test et que les specs authentifiés vérifient
   de nouveau quelque chose.
+- **#10496 — la redirection dashboard ne boucle plus quand sa cible est l'application
+  courante.** La redirection de #10311 est inconditionnelle : en pointant
+  `NEXT_PUBLIC_DASHBOARD_APP_URL` sur le serveur de test, le 307 revenait sur la même
+  route et le proxy la redirigeait encore. Mesure du run sur `92c0fdf276` :
+  **53 `net::ERR_TOO_MANY_REDIRECTS`** (contre 57 `net::ERR_NAME_NOT_RESOLVED` avant la
+  surcharge, mêmes 20 tests, mêmes chemins) — la destination avait changé, la cause était
+  bien la redirection. `proxy.ts` compare désormais l'origine de la requête à la cible et
+  ne redirige que si elles diffèrent ; la redirection inter-applications est inchangée.
 
 - **fix(web) : le catalogue ne peut plus annoncer une app mobile sur la base d'un silence (#10495).** `MOBILE_DISTRIBUTION_STATUS` ne declarait que les canaux **en echec** ou **inconnus** ; une app saine mais **absente** de la table valait `ok` par defaut, donc `isDistributionHealthy()` repondait `true` sans qu'aucune declaration ne porte cet etat. Mesure : le run `48393022533` (2026-12-09) sort **4 jobs verts** (`Distribute employee/manager/hr/platform_admin to Firebase`) et la table n'en declarait **aucun** ; `hr-mobile` et `platform-admin` n'etaient meme pas mappes par `check-mobile-distribution-status.py`, donc la garde #8628 ne les comparait **jamais** a la realite. Correctif : les 21 canaux sont declares explicitement (4 `ok` mesures, 17 `unknown` fail-closed), `MOBILE_DISTRIBUTION_STATUS_SOURCE` passe au run de reference, et un **test pilote par le catalogue** (`tout canal mobile distribue porte une declaration explicite`) refuse tout slug servi par `mobileTargets()`/`nativeSoon()` qui n'aurait pas de declaration — il trouve `restaurant-server` et `travel-agent`, absents de la table ET d'aucun job de distribution. **Verifie** : `check-mobile-distribution-status.py` -> « Statut de distribution cohérent (4 canaux vérifiés) », `git grep` des 8 slugs mobiles -> 0 non declare. **Non verifie ici** : la suite Jest (pas de `node_modules` dans cet environnement).
 
