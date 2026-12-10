@@ -114,14 +114,20 @@ Derniere mise a jour : 2026-10-29 (#8396 — defauts SQL non hydrates cote Eloqu
 
 Derniere mise a jour : 2026-10-28 (#8708 — exclusivite et verrou agent sur la vitrine marketing)
 
-> 🔒 Règle opposable 2026-10-28 : **VERROU D'EXCLUSIVITÉ VITRINE MARKETING**
-> Les répertoires `front/web/src/modules/vitrine/**` et `front/web/src/app/(landing)/**`
+> 🔒 Règle opposable 2026-10-28 (chemins corrigés 2026-12-10) : **VERROU D'EXCLUSIVITÉ VITRINE MARKETING**
+> Les répertoires `front/web/src/modules/vitrine/**` et `front/web/src/app/business/**`
 > sont désormais **STRICTEMENT RÉSERVÉS À L'AGENT VITRINE DÉDIÉ**.
 > **INTERDICTION FORMELLE À TOUT AUTRE AGENT DE MODIFIER, RENOMMER OU TOUCHER À LA VITRINE.**
 > Mécanismes actifs : `front/web/src/modules/vitrine/AGENTS.md`, garde CI bloquante
-> `.github/workflows/vitrine-lock-guard.yml`, script `dev-hub/tools/check-vitrine-agent-lock.sh`,
-> et entrées `CODEOWNERS`. Toute tâche ou issue externe touchant la vitrine doit être refusée
+> `.github/workflows/vitrine-lock-guard.yml` (règle portée en ligne dans le workflow, avec les
+> `paths` du déclencheur aux deux répertoires ci-dessus), script local
+> `dev-hub/tools/check-vitrine-agent-lock.sh` (mêmes deux chemins), et entrées `CODEOWNERS`
+> (`/front/web/src/modules/vitrine/` + `/front/web/src/app/business/`). Toute tâche ou issue externe
+> touchant la vitrine doit être refusée
 > ou transférée à l'Agent Vitrine Dédié.
+> Piège mesuré : ce texte et le workflow ont divergé — l'ancien chemin `front/web/src/app/(landing)/**`
+> a été remplacé par `front/web/src/app/business/**` (#9358), et le workflow ne se déclenchait plus.
+> Un chemin écrit dans une règle doit être vérifié sur le disque (`ls front/web/src/app`), jamais recopié.
 
 Derniere mise a jour : 2026-09-29 (#8247 — contrat d'erreur : abort() vs renderer)
 
@@ -630,7 +636,7 @@ Le projet est une **Suite d'Applications** (1 App = 1 Metier). Voici les roles d
 - **`leopardo_travel_agent`** : Application dediee aux agents/vendeurs de la verticale TravelAgency — vente guichet multi-passagers, encaissement cash, check-in QR, manifeste, caisse PDV (TRAVEL-701 #6088 / TRAVEL-810 #6100).
 - **`leopardo_cameras`** : Application dediee a la surveillance video « Leopardo Cameras » (BC-19 DEVICE, #7426) — mur des cameras du tenant, visionnage direct via stream-token (chaine video MediaMTX #7424), evenements et alertes (#7427). Reservee aux responsables (module `cameras` + `api.manager`) ; integree a melos et a la CI mobile.
 
-> `leopardo_core` est le package partage (design system, API client, modeles, l10n) consomme par les 8 apps.
+> `leopardo_core` est le package partage (design system, API client, modeles, l10n) consomme par les 11 apps metier ; `leopardo_surface` porte le moteur des 8 apps grand public. Compte mesure : 21 packages dans `melos.yaml`.
 > La liste canonique des apps mobiles est `front/mobile_apps/README.md` (a jour avec melos.yaml).
 > Le **kiosk/biometrie n'est PAS une app Flutter** : c'est une web app offline-first (`front/zkteco-kiosk`,
 > pointage local `/local/punch` + bridge ZKTeco) — cf. `front/zkteco-kiosk/README.md`.

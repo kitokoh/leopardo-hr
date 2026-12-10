@@ -115,10 +115,21 @@ def module_layers(api_root: Path, module: str) -> list[bool]:
     return result
 
 
+def count_test_files(path: Path) -> int:
+    """Test files only, CASE-SENSITIVE suffix.
+
+    `Path.rglob("*Test.php")` is case-insensitive on Windows: it counts
+    `api/tests/k6/seed-load-test.php` as a test file, which gives 1590 there and
+    1589 on Linux. A committed counter must not depend on the contributor's OS.
+    """
+    if not path.is_dir():
+        return 0
+    return sum(1 for f in path.rglob("*") if f.is_file() and f.name.endswith("Test.php"))
+
+
 def module_has_tests(api_root: Path, module: str) -> bool:
     for kind in ("Feature", "Unit"):
-        target = api_root / "tests" / kind / module
-        if target.is_dir() and any(target.rglob("*Test.php")):
+        if count_test_files(api_root / "tests" / kind / module):
             return True
     return False
 
@@ -145,7 +156,7 @@ def measure(api_root: Path) -> dict:
         "rows": rows,
         "no_tests": [r["name"] for r in rows if not r["tests"]],
         "no_application": [r["name"] for r in rows if not r["layers"][3]],
-        "total_tests": sum(1 for _ in (api_root / "tests").rglob("*Test.php")),
+        "total_tests": count_test_files(api_root / "tests"),
     }
 
 
