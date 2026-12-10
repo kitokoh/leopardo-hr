@@ -92,101 +92,6 @@ jobs:
             # générique conservé tant que FIREBASE_APP_ID_HR n'existe pas.
             firebase_secret: FIREBASE_APP_ID_HR
             android_package: com.leopardo.rh
-          # #9381 — l'app comptable existait dans le dépôt mais était ABSENTE de
-          # la matrice : aucun APK n'était donc jamais construit ni distribué.
-          - name: accounting
-            project_path: front/mobile_apps/leopardo_accounting
-            artifact_name: leopardo-accounting
-            version_prefix: accounting
-            firebase_secret: FIREBASE_ACCOUNTING_ANDROID_APP_ID
-            android_package: com.leopardo.accounting
-          # #9883 — six apps existaient sur disque et etaient analysees par la CI
-          # mais n'etaient dans AUCUNE matrice de distribution : aucun APK release
-          # n'etait jamais produit pour elles (cf. #9381 pour accounting).
-          - name: marketing
-            project_path: front/mobile_apps/leopardo_marketing
-            artifact_name: leopardo-marketing
-            version_prefix: marketing
-            firebase_secret: FIREBASE_MARKETING_ANDROID_APP_ID
-            android_package: com.leopardo.marketing
-          - name: travel_agent
-            project_path: front/mobile_apps/leopardo_travel_agent
-            artifact_name: leopardo-travel-agent
-            version_prefix: travel-agent
-            firebase_secret: FIREBASE_TRAVEL_AGENT_ANDROID_APP_ID
-            android_package: com.leopardo.travel_agent
-          - name: cameras
-            project_path: front/mobile_apps/leopardo_cameras
-            artifact_name: leopardo-cameras
-            version_prefix: cameras
-            firebase_secret: FIREBASE_CAMERAS_ANDROID_APP_ID
-            android_package: com.leopardo.cameras
-          - name: public
-            project_path: front/mobile_apps/leopardo_public
-            artifact_name: leopardo-public
-            version_prefix: public
-            firebase_secret: FIREBASE_PUBLIC_ANDROID_APP_ID
-            android_package: com.leopardo.publicapp
-          - name: pos_retail
-            project_path: front/mobile_apps/leopardo_pos_retail
-            artifact_name: leopardo-pos-retail
-            version_prefix: pos-retail
-            firebase_secret: FIREBASE_POS_RETAIL_ANDROID_APP_ID
-            android_package: com.leopardo.posretail
-          - name: pos_restaurant
-            project_path: front/mobile_apps/leopardo_pos_restaurant
-            artifact_name: leopardo-pos-restaurant
-            version_prefix: pos-restaurant
-            firebase_secret: FIREBASE_POS_RESTAURANT_ANDROID_APP_ID
-            android_package: com.leopardo.posrestaurant
-          - name: restaurant
-            project_path: front/mobile_apps/leopardo_restaurant_app
-            artifact_name: leopardo-restaurant
-            version_prefix: restaurant
-            firebase_secret: FIREBASE_RESTAURANT_ANDROID_APP_ID
-            android_package: com.leopardo.restaurant
-          - name: retail
-            project_path: front/mobile_apps/leopardo_retail_app
-            artifact_name: leopardo-retail
-            version_prefix: retail
-            firebase_secret: FIREBASE_RETAIL_ANDROID_APP_ID
-            android_package: com.leopardo.retail
-          - name: hospitality
-            project_path: front/mobile_apps/leopardo_hospitality_app
-            artifact_name: leopardo-hospitality
-            version_prefix: hospitality
-            firebase_secret: FIREBASE_HOSPITALITY_ANDROID_APP_ID
-            android_package: com.leopardo.hospitality
-          - name: trade
-            project_path: front/mobile_apps/leopardo_trade_app
-            artifact_name: leopardo-trade
-            version_prefix: trade
-            firebase_secret: FIREBASE_TRADE_ANDROID_APP_ID
-            android_package: com.leopardo.trade
-          - name: travel
-            project_path: front/mobile_apps/leopardo_travel_app
-            artifact_name: leopardo-travel
-            version_prefix: travel
-            firebase_secret: FIREBASE_TRAVEL_ANDROID_APP_ID
-            android_package: com.leopardo.travel
-          - name: pharmacy
-            project_path: front/mobile_apps/leopardo_pharmacy_app
-            artifact_name: leopardo-pharmacy
-            version_prefix: pharmacy
-            firebase_secret: FIREBASE_PHARMACY_ANDROID_APP_ID
-            android_package: com.leopardo.pharmacy
-          - name: mobility
-            project_path: front/mobile_apps/leopardo_mobility_app
-            artifact_name: leopardo-mobility
-            version_prefix: mobility
-            firebase_secret: FIREBASE_MOBILITY_ANDROID_APP_ID
-            android_package: com.leopardo.mobility
-          - name: careers
-            project_path: front/mobile_apps/leopardo_careers_app
-            artifact_name: leopardo-careers
-            version_prefix: careers
-            firebase_secret: FIREBASE_CAREERS_ANDROID_APP_ID
-            android_package: com.leopardo.careers
 
     steps:
       - name: Resolve API base URL (#4524, #10456)
@@ -535,3 +440,34 @@ jobs:
           APP_NAME: ${{ matrix.app.name }}
           BUILD_NUMBER: ${{ env.BUILD_NUMBER }}
         run: bash dev-hub/tools/verify-firebase-readback.sh
+
+  # #10450 — canaux ABSENTS : memes 15 apps que mobile-distribute-main.yml.
+  absent-channels:
+    name: Absent Firebase channels (15)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Report channels with no Firebase client
+        shell: bash
+        run: |
+          set -euo pipefail
+          for entry in \
+            "accounting|com.leopardo.accounting" \
+            "marketing|com.leopardo.marketing" \
+            "travel_agent|com.leopardo.travel_agent" \
+            "cameras|com.leopardo.cameras" \
+            "public|com.leopardo.publicapp" \
+            "pos_retail|com.leopardo.posretail" \
+            "pos_restaurant|com.leopardo.posrestaurant" \
+            "restaurant|com.leopardo.restaurant" \
+            "retail|com.leopardo.retail" \
+            "hospitality|com.leopardo.hospitality" \
+            "trade|com.leopardo.trade" \
+            "travel|com.leopardo.travel" \
+            "pharmacy|com.leopardo.pharmacy" \
+            "mobility|com.leopardo.mobility" \
+            "careers|com.leopardo.careers" \
+          ; do
+            echo "::notice::Canal Firebase ABSENT : ${entry%%|*} (${entry##*|}) - aucun APK construit, aucune distribution (#10450)."
+          done
