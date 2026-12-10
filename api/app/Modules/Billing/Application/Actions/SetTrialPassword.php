@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Billing\Application\Actions;
 
 use App\Core\Auth\Domain\Models\Employee;
+use App\Core\Tenant\Domain\Models\CompanyRequest;
 use Illuminate\Contracts\Hashing\Hasher;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Support\Carbon;
@@ -61,6 +62,7 @@ final class SetTrialPassword
         private readonly ConnectionInterface $db,
         private readonly Hasher $hasher,
         private readonly LoggerInterface $logger,
+        private readonly ActivateTrialDirectly $activateTrialDirectly,
     ) {}
 
     /**
@@ -73,11 +75,36 @@ final class SetTrialPassword
             return $this->failure('PROVISIONING_TOKEN_INVALID', 'billing.trial_status_token_invalid', 404);
         }
 
+        /** @var object{id: int|string, email: string, provisioning_token: string, status: string, company_id: string|null, login_url: string|null, password_set_at: string|null, provisioned_at: string|null, company_name?: string|null, country?: string|null}|null $row */
         $row = $this->db->table('trial_provisionings')
             ->where('provisioning_token', $token)
             ->first();
 
-        if ($row === null || $row->status !== 'ready' || $row->company_id === null) {
+        if ($row === null) {
+            return $this->failure('PROVISIONING_NOT_READY', 'billing.trial_password_not_ready', 409);
+        }
+
+        // #10468 — un essai self-service reste `pending` tant que l'OTP n'a pas
+        // ete verifie. Quand le mailer est muet (transport `log`, credentials
+        // absents, domaine d'envoi non resolu), le code ne part JAMAIS : le
+        // prospect detient un `provisioning_token` valide mais n'a aucun moyen
+        // d'aller plus loin — `set-password` repondait 409 PROVISIONING_NOT_READY
+        // et `/auth/login` 401. C'etait une impasse totale, mesuree en direct
+        // sur la stack dev.
+        //
+        // Le token est deja un secret a usage unique : il autorise donc le
+        // provisioning SYNCHRONE de l'espace (meme code que l'activation
+        // directe #9323, donc aucune divergence de comportement), puis la
+        // definition du mot de passe. L'e-mail redevient un simple bonus.
+        if ($row->status === 'pending') {
+            $row = $this->provisionPendingRow($row);
+
+            if ($row === null) {
+                return $this->failure('TRIAL_ACTIVATION_UNAVAILABLE', 'errors.TRIAL_SIGNUP_UNAVAILABLE', 503);
+            }
+        }
+
+        if ($row->status !== 'ready' || $row->company_id === null) {
             return $this->failure('PROVISIONING_NOT_READY', 'billing.trial_password_not_ready', 409);
         }
 
@@ -124,6 +151,115 @@ final class SetTrialPassword
                     : '/auth/login',
             ],
         ];
+    }
+
+    /**
+     * #10468 — provisionne SYNCHRONEMENT un essai reste `pending`.
+     *
+     * Le token de provisioning est deja un secret a usage unique detenu par le
+     * prospect : il suffit a prouver l'intention. On rejoue donc le meme
+     * provisioning que l'activation directe (#9323) — `ProvisionGuidedTrial`,
+     * donc aucune divergence avec le chemin file — puis on relit la ligne, qui
+     * est desormais `ready` avec son `company_id`.
+     *
+     * Le mot de passe n'est PAS applique ici : l'appelant le pose juste apres,
+     * en un seul endroit, pour que la regle « usage unique » reste lisible.
+     *
+     * @param  object{id: int|string, email: string, provisioning_token: string, company_name?: string|null, country?: string|null}  $row
+     * @return object{id: int|string, email: string, provisioning_token: string, status: string, company_id: string|null, login_url: string|null, password_set_at: string|null, provisioned_at: string|null}|null
+     */
+    private function provisionPendingRow(object $row): ?object
+    {
+        $email = (string) $row->email;
+        $companyName = (string) ($row->company_name ?? '');
+        $country = (string) ($row->country ?? '');
+
+        // Le payload d'inscription porte les verticales et les outils choisis :
+        // sans lui, l'espace naitrait sans sa configuration (BOS-009 / #8227).
+        $payload = [];
+        $request = CompanyRequest::query()
+            ->where('email', $email)
+            ->where('status', 'pending')
+            ->orderByDesc('id')
+            ->first();
+
+        if ($request !== null) {
+            $stored = $request->signup_payload;
+            $payload = is_array($stored) ? $stored : [];
+            if ($companyName === '') {
+                $companyName = (string) $request->company_name;
+            }
+            if ($country === '') {
+                $country = (string) $request->country;
+            }
+        }
+
+        if ($companyName === '' || $country === '') {
+            $this->logger->error('trial.set_password_pending_row_incomplete', [
+                'provisioning_id' => $row->id,
+            ]);
+
+            return null;
+        }
+
+        try {
+            $this->activateTrialDirectly->execute(
+                $email,
+                $companyName,
+                $country,
+                (string) $row->provisioning_token,
+                $this->listOfStrings($payload['solutions'] ?? null),
+                isset($payload['company_type']) && is_string($payload['company_type']) ? $payload['company_type'] : null,
+                $this->listOfStrings($payload['modules'] ?? null),
+                isset($payload['locale']) && is_string($payload['locale']) ? $payload['locale'] : null,
+                isset($payload['market_type']) && is_string($payload['market_type']) ? $payload['market_type'] : null,
+                isset($payload['trade_profile']) && is_string($payload['trade_profile']) ? $payload['trade_profile'] : null,
+                // Le mot de passe est pose par l'appelant, apres la relecture.
+                null,
+            );
+        } catch (\Throwable $e) {
+            // Aucun faux succes : l'espace n'existe pas, on le dit (lecon #9308).
+            $this->logger->error('trial.set_password_pending_provisioning_failed', [
+                'provisioning_id' => $row->id,
+                'exception' => $e::class,
+                'error' => $e->getMessage(),
+            ]);
+
+            return null;
+        }
+
+        $this->logger->info('trial.set_password_pending_provisioned', [
+            'provisioning_id' => $row->id,
+        ]);
+
+        /** @var object{id: int|string, email: string, provisioning_token: string, status: string, company_id: string|null, login_url: string|null, password_set_at: string|null, provisioned_at: string|null}|null $reloaded */
+        $reloaded = $this->db->table('trial_provisionings')
+            ->where('id', $row->id)
+            ->first();
+
+        return $reloaded;
+    }
+
+    /**
+     * Normalise une valeur de payload en `list<string>` (PHPStan niveau 8 :
+     * `array<mixed>` n'est pas une liste de chaines).
+     *
+     * @return list<string>
+     */
+    private function listOfStrings(mixed $value): array
+    {
+        if (! is_array($value)) {
+            return [];
+        }
+
+        $out = [];
+        foreach ($value as $item) {
+            if (is_string($item) && trim($item) !== '') {
+                $out[] = $item;
+            }
+        }
+
+        return $out;
     }
 
     /**

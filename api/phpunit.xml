@@ -480,6 +480,7 @@
             <file>tests/Feature/Billing/PlatformPlanAdminApiTest.php</file>
             <file>tests/Feature/Billing/PublicInvoicesSchemaParityTest.php</file>
             <file>tests/Feature/Billing/SetTrialPasswordActionTest.php</file>
+            <file>tests/Feature/Billing/TrialPendingPasswordProvisioningTest.php</file>
             <file>tests/Feature/Billing/SweepStaleTrialProvisioningsCommandTest.php</file>
             <file>tests/Feature/Billing/TenantPaymentProfileApiTest.php</file>
             <file>tests/Feature/Billing/TrialProvisioningSweepTest.php</file>
@@ -2039,6 +2040,7 @@
             <file>tests/Feature/Billing/MailCheckConfigCommandTest.php</file>
             <file>tests/Feature/Billing/PublicInvoicesSchemaParityTest.php</file>
             <file>tests/Feature/Billing/SetTrialPasswordActionTest.php</file>
+            <file>tests/Feature/Billing/TrialPendingPasswordProvisioningTest.php</file>
             <file>tests/Feature/Billing/SweepStaleTrialProvisioningsCommandTest.php</file>
             <file>tests/Feature/Billing/TenantPaymentProfileApiTest.php</file>
             <file>tests/Feature/Billing/TrialProvisioningSweepTest.php</file>
