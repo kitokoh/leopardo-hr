@@ -14,8 +14,11 @@ import '../storage/retail_local_store.dart';
 /// L'interface peut ainsi afficher honnetement « hors ligne » au lieu de
 /// laisser croire que le catalogue est a jour.
 class RetailApiClient {
-  RetailApiClient(
-      {required this.dio, required this.store, required this.queue});
+  RetailApiClient({
+    required this.dio,
+    required this.store,
+    required this.queue,
+  });
 
   final Dio dio;
   final RetailLocalStore store;
@@ -70,7 +73,7 @@ class RetailApiClient {
         '/retail/pos/sessions',
         data: {
           'location_id': locationId,
-          'opening_cash_minor': openingCashMinor
+          'opening_cash_minor': openingCashMinor,
         },
       );
 
@@ -82,7 +85,9 @@ class RetailApiClient {
       return session;
     } on DioException catch (error) {
       throw RetailOfflineException(
-          'Ouverture de caisse impossible hors ligne.', error);
+        'Ouverture de caisse impossible hors ligne.',
+        error,
+      );
     }
   }
 
@@ -109,7 +114,9 @@ class RetailApiClient {
       return session;
     } on DioException catch (error) {
       throw RetailOfflineException(
-          'Cloture de caisse impossible hors ligne.', error);
+        'Cloture de caisse impossible hors ligne.',
+        error,
+      );
     }
   }
 
@@ -125,7 +132,9 @@ class RetailApiClient {
       );
     } on DioException catch (error) {
       throw RetailOfflineException(
-          'Mouvement de caisse impossible hors ligne.', error);
+        'Mouvement de caisse impossible hors ligne.',
+        error,
+      );
     }
   }
 
@@ -156,7 +165,9 @@ class RetailApiClient {
           .toInt();
     } on DioException catch (error) {
       throw RetailOfflineException(
-          'Creation de commande impossible hors ligne.', error);
+        'Creation de commande impossible hors ligne.',
+        error,
+      );
     }
   }
 
@@ -283,8 +294,10 @@ class RetailApiClient {
       }
 
       try {
-        await dio.post<Map<String, dynamic>>(operation.endpoint,
-            data: operation.payload);
+        await dio.post<Map<String, dynamic>>(
+          operation.endpoint,
+          data: operation.payload,
+        );
         await queue.remove(operation.idempotencyKey);
         synced++;
         operations.add(
@@ -353,12 +366,14 @@ class RetailOfflineException implements Exception {
 /// Providers Riverpod du POS Retail tablette.
 final retailLocalStoreProvider = Provider<RetailLocalStore>((ref) {
   throw UnimplementedError(
-      'RetailLocalStore doit etre surcharge au bootstrap.');
+    'RetailLocalStore doit etre surcharge au bootstrap.',
+  );
 });
 
 final retailOfflineQueueProvider = Provider<RetailOfflineQueue>((ref) {
   throw UnimplementedError(
-      'RetailOfflineQueue doit etre surcharge au bootstrap.');
+    'RetailOfflineQueue doit etre surcharge au bootstrap.',
+  );
 });
 
 final retailApiClientProvider = Provider<RetailApiClient>((ref) {

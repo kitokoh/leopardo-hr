@@ -181,17 +181,26 @@ void main() {
 
     test('calcule l\'ecart de comptage', () {
       expect(
-          RetailSession.variance(
-              countedCashMinor: 8500, expectedCashMinor: 8500),
-          0);
+        RetailSession.variance(
+          countedCashMinor: 8500,
+          expectedCashMinor: 8500,
+        ),
+        0,
+      );
       expect(
-          RetailSession.variance(
-              countedCashMinor: 8400, expectedCashMinor: 8500),
-          -100);
+        RetailSession.variance(
+          countedCashMinor: 8400,
+          expectedCashMinor: 8500,
+        ),
+        -100,
+      );
       expect(
-          RetailSession.variance(
-              countedCashMinor: 8600, expectedCashMinor: 8500),
-          100);
+        RetailSession.variance(
+          countedCashMinor: 8600,
+          expectedCashMinor: 8500,
+        ),
+        100,
+      );
     });
   });
 
@@ -274,9 +283,15 @@ void main() {
   group('RetailOfflineQueue', () {
     test('la cle d\'encaissement est stable pour les memes arguments', () {
       final first = RetailOfflineQueue.paymentKey(
-          orderId: 42, amountMinor: 3700, method: 'cash');
+        orderId: 42,
+        amountMinor: 3700,
+        method: 'cash',
+      );
       final second = RetailOfflineQueue.paymentKey(
-          orderId: 42, amountMinor: 3700, method: 'cash');
+        orderId: 42,
+        amountMinor: 3700,
+        method: 'cash',
+      );
 
       expect(first, second);
     });
@@ -284,25 +299,40 @@ void main() {
     test('la cle d\'encaissement differe quand le montant ou le moyen change',
         () {
       final base = RetailOfflineQueue.paymentKey(
-          orderId: 42, amountMinor: 3700, method: 'cash');
+        orderId: 42,
+        amountMinor: 3700,
+        method: 'cash',
+      );
 
       expect(
         RetailOfflineQueue.paymentKey(
-            orderId: 42, amountMinor: 3800, method: 'cash'),
+          orderId: 42,
+          amountMinor: 3800,
+          method: 'cash',
+        ),
         isNot(base),
       );
       expect(
         RetailOfflineQueue.paymentKey(
-            orderId: 42, amountMinor: 3700, method: 'card'),
+          orderId: 42,
+          amountMinor: 3700,
+          method: 'card',
+        ),
         isNot(base),
       );
     });
 
     test('la cle de remboursement est distincte de celle d\'encaissement', () {
       final pay = RetailOfflineQueue.paymentKey(
-          orderId: 42, amountMinor: 1000, method: 'cash');
+        orderId: 42,
+        amountMinor: 1000,
+        method: 'cash',
+      );
       final refund = RetailOfflineQueue.refundKey(
-          orderId: 42, amountMinor: 1000, method: 'cash');
+        orderId: 42,
+        amountMinor: 1000,
+        method: 'cash',
+      );
 
       expect(pay, isNot(refund));
     });

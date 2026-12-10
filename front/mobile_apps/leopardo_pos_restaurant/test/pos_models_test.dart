@@ -13,8 +13,10 @@ void main() {
 
   group('Cart', () {
     test('ajoute un produit et incrémente la ligne existante', () {
-      final cart =
-          const Cart().addProduct(bissap).addProduct(bissap).addProduct(the);
+      final cart = const Cart()
+          .addProduct(bissap)
+          .addProduct(bissap)
+          .addProduct(the);
 
       expect(cart.lines.length, 2);
       expect(cart.lines.first.quantity, 2);
@@ -22,8 +24,10 @@ void main() {
     });
 
     test('calcule le sous-total en unités mineures', () {
-      final cart =
-          const Cart().addProduct(bissap).addProduct(bissap).addProduct(the);
+      final cart = const Cart()
+          .addProduct(bissap)
+          .addProduct(bissap)
+          .addProduct(the);
 
       // 2 * 1500 + 1 * 700 = 3700
       expect(cart.subtotalMinor, 3700);
@@ -71,8 +75,14 @@ void main() {
     });
 
     test('survit à un aller-retour JSON', () {
-      final cart = const Cart().addProduct(bissap).addProduct(the).copyWith(
-          orderType: OrderType.delivery, covers: 3, note: 'Sans sucre');
+      final cart = const Cart()
+          .addProduct(bissap)
+          .addProduct(the)
+          .copyWith(
+            orderType: OrderType.delivery,
+            covers: 3,
+            note: 'Sans sucre',
+          );
 
       final restored = Cart.fromJson(cart.toJson());
 
@@ -87,25 +97,40 @@ void main() {
   group('PosOfflineQueue.paymentKey', () {
     test('est stable pour les mêmes arguments', () {
       final first = PosOfflineQueue.paymentKey(
-          orderId: 42, amountMinor: 3700, method: 'cash');
+        orderId: 42,
+        amountMinor: 3700,
+        method: 'cash',
+      );
       final second = PosOfflineQueue.paymentKey(
-          orderId: 42, amountMinor: 3700, method: 'cash');
+        orderId: 42,
+        amountMinor: 3700,
+        method: 'cash',
+      );
 
       expect(first, second);
     });
 
     test('diffère quand le montant ou le moyen change', () {
       final base = PosOfflineQueue.paymentKey(
-          orderId: 42, amountMinor: 3700, method: 'cash');
+        orderId: 42,
+        amountMinor: 3700,
+        method: 'cash',
+      );
 
       expect(
         PosOfflineQueue.paymentKey(
-            orderId: 42, amountMinor: 3800, method: 'cash'),
+          orderId: 42,
+          amountMinor: 3800,
+          method: 'cash',
+        ),
         isNot(base),
       );
       expect(
         PosOfflineQueue.paymentKey(
-            orderId: 42, amountMinor: 3700, method: 'card'),
+          orderId: 42,
+          amountMinor: 3700,
+          method: 'card',
+        ),
         isNot(base),
       );
     });

@@ -27,22 +27,22 @@ class QueuedOperation {
   final String? lastError;
 
   QueuedOperation withFailure(String error) => QueuedOperation(
-        idempotencyKey: idempotencyKey,
-        endpoint: endpoint,
-        payload: payload,
-        createdAt: createdAt,
-        attempts: attempts + 1,
-        lastError: error,
-      );
+    idempotencyKey: idempotencyKey,
+    endpoint: endpoint,
+    payload: payload,
+    createdAt: createdAt,
+    attempts: attempts + 1,
+    lastError: error,
+  );
 
   Map<String, dynamic> toJson() => {
-        'idempotency_key': idempotencyKey,
-        'endpoint': endpoint,
-        'payload': payload,
-        'created_at': createdAt.toIso8601String(),
-        'attempts': attempts,
-        'last_error': lastError,
-      };
+    'idempotency_key': idempotencyKey,
+    'endpoint': endpoint,
+    'payload': payload,
+    'created_at': createdAt.toIso8601String(),
+    'attempts': attempts,
+    'last_error': lastError,
+  };
 
   factory QueuedOperation.fromJson(Map<String, dynamic> json) =>
       QueuedOperation(
@@ -81,8 +81,7 @@ class PosOfflineQueue {
     required int orderId,
     required int amountMinor,
     required String method,
-  }) =>
-      'pos-pay-$orderId-$amountMinor-$method';
+  }) => 'pos-pay-$orderId-$amountMinor-$method';
 
   Future<void> enqueue(QueuedOperation operation) async {
     await _box.put(operation.idempotencyKey, jsonEncode(operation.toJson()));
@@ -98,7 +97,8 @@ class PosOfflineQueue {
 
       try {
         result.add(
-            QueuedOperation.fromJson(jsonDecode(raw) as Map<String, dynamic>));
+          QueuedOperation.fromJson(jsonDecode(raw) as Map<String, dynamic>),
+        );
       } catch (_) {
         // Entrée corrompue : ignorée, la file reste utilisable.
       }
@@ -127,7 +127,9 @@ class PosOfflineQueue {
     }
 
     await _box.put(
-        idempotencyKey, jsonEncode(existing.withFailure(error).toJson()));
+      idempotencyKey,
+      jsonEncode(existing.withFailure(error).toJson()),
+    );
   }
 
   Future<void> clear() async {

@@ -66,9 +66,13 @@ class RetailLocalStore {
     required List<RetailProduct> products,
   }) async {
     await _catalog.put(
-        'categories', jsonEncode(categories.map((c) => c.toJson()).toList()));
+      'categories',
+      jsonEncode(categories.map((c) => c.toJson()).toList()),
+    );
     await _catalog.put(
-        'products', jsonEncode(products.map((p) => p.toJson()).toList()));
+      'products',
+      jsonEncode(products.map((p) => p.toJson()).toList()),
+    );
     await _catalog.put('cached_at', DateTime.now().toIso8601String());
   }
 
@@ -180,7 +184,8 @@ class RetailLocalStore {
 
     try {
       return PosAffinityRegistry.fromJson(
-          jsonDecode(raw) as Map<String, dynamic>);
+        jsonDecode(raw) as Map<String, dynamic>,
+      );
     } catch (_) {
       return const PosAffinityRegistry();
     }

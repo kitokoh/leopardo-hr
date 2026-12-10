@@ -465,7 +465,8 @@ class RetailPosController extends Notifier<RetailPosState> {
   bool parkCurrentTicket(String label) {
     if (state.cart.isEmpty) {
       state = state.copyWith(
-          error: 'Le panier est vide : rien a mettre en attente.');
+        error: 'Le panier est vide : rien a mettre en attente.',
+      );
 
       return false;
     }
@@ -534,7 +535,8 @@ class RetailPosController extends Notifier<RetailPosState> {
 
     if (session == null) {
       state = state.copyWith(
-          error: 'La caisse doit etre ouverte avant d\'encaisser.');
+        error: 'La caisse doit etre ouverte avant d\'encaisser.',
+      );
 
       return false;
     }
@@ -618,7 +620,8 @@ class RetailPosController extends Notifier<RetailPosState> {
 
     if (!refund.isValid) {
       state = state.copyWith(
-          error: 'Un remboursement exige un montant et un motif.');
+        error: 'Un remboursement exige un montant et un motif.',
+      );
 
       return false;
     }
@@ -691,4 +694,5 @@ class RetailPosController extends Notifier<RetailPosState> {
 
 final retailPosControllerProvider =
     NotifierProvider<RetailPosController, RetailPosState>(
-        RetailPosController.new);
+  RetailPosController.new,
+);

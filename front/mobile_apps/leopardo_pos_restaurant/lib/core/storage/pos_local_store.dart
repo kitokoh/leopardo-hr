@@ -51,8 +51,7 @@ class PosLocalStore {
     required Box<dynamic> floor,
     required Box<dynamic> cart,
     required Box<dynamic> meta,
-  }) =>
-      PosLocalStore._(catalog, floor, cart, meta);
+  }) => PosLocalStore._(catalog, floor, cart, meta);
 
   // ── Configuration runtime (#9263) ────────────────────────────────────────
 
@@ -137,21 +136,25 @@ class PosLocalStore {
     required List<PosProduct> products,
   }) async {
     await _catalog.put(
-        'categories', jsonEncode(categories.map((c) => c.toJson()).toList()));
+      'categories',
+      jsonEncode(categories.map((c) => c.toJson()).toList()),
+    );
     await _catalog.put(
-        'products', jsonEncode(products.map((p) => p.toJson()).toList()));
+      'products',
+      jsonEncode(products.map((p) => p.toJson()).toList()),
+    );
     await _catalog.put('cached_at', DateTime.now().toIso8601String());
   }
 
   List<PosCategory> readCategories() => _decodeList(
-        _catalog.get('categories'),
-        (json) => PosCategory.fromJson(json),
-      );
+    _catalog.get('categories'),
+    (json) => PosCategory.fromJson(json),
+  );
 
   List<PosProduct> readProducts() => _decodeList(
-        _catalog.get('products'),
-        (json) => PosProduct.fromJson(json),
-      );
+    _catalog.get('products'),
+    (json) => PosProduct.fromJson(json),
+  );
 
   DateTime? get catalogCachedAt {
     final raw = _catalog.get('cached_at');
@@ -175,13 +178,13 @@ class PosLocalStore {
 
   Future<void> saveTables(List<PosTable> tables) async {
     await _floor.put(
-        'tables', jsonEncode(tables.map((t) => t.toJson()).toList()));
+      'tables',
+      jsonEncode(tables.map((t) => t.toJson()).toList()),
+    );
   }
 
-  List<PosTable> readTables() => _decodeList(
-        _floor.get('tables'),
-        (json) => PosTable.fromJson(json),
-      );
+  List<PosTable> readTables() =>
+      _decodeList(_floor.get('tables'), (json) => PosTable.fromJson(json));
 
   // ── Panier ───────────────────────────────────────────────────────────────
 
@@ -226,7 +229,8 @@ class PosLocalStore {
 
     try {
       return PosAffinityRegistry.fromJson(
-          jsonDecode(raw) as Map<String, dynamic>);
+        jsonDecode(raw) as Map<String, dynamic>,
+      );
     } catch (_) {
       return const PosAffinityRegistry();
     }

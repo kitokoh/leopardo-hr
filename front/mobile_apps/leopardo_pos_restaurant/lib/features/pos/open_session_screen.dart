@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/theme/pos_theme.dart';
 import 'pos_controller.dart';
 import 'pos_screen.dart';
+
 import 'package:leopardo_core/core/theme/app_typography.dart';
 
 /// Écran d'ouverture de caisse (#9214).
@@ -189,8 +190,9 @@ class FloorPlanScreen extends ConsumerWidget {
                           table.occupied ? 'Occupée' : 'Libre',
                           style: TextStyle(
                             fontWeight: FontWeight.w600,
-                            color:
-                                table.occupied ? scheme.error : scheme.primary,
+                            color: table.occupied
+                                ? scheme.error
+                                : scheme.primary,
                           ),
                         ),
                       ],

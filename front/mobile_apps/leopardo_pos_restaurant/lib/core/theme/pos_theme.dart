@@ -145,11 +145,12 @@ class PosTheme {
   /// illisibles sur une tablette posee a 60 cm. On releve le plancher sans
   /// toucher aux tailles deja grandes.
   static TextTheme _scaledTextTheme(TextTheme base) => base.copyWith(
-        bodySmall:
-            base.bodySmall?.copyWith(fontSize: AppTypography.sizeBodyMedium),
-        labelSmall:
-            base.labelSmall?.copyWith(fontSize: AppTypography.sizeBodyMedium),
-        labelMedium:
-            base.labelMedium?.copyWith(fontSize: AppTypography.sizeBodyMedium),
-      );
+    bodySmall: base.bodySmall?.copyWith(fontSize: AppTypography.sizeBodyMedium),
+    labelSmall: base.labelSmall?.copyWith(
+      fontSize: AppTypography.sizeBodyMedium,
+    ),
+    labelMedium: base.labelMedium?.copyWith(
+      fontSize: AppTypography.sizeBodyMedium,
+    ),
+  );
 }

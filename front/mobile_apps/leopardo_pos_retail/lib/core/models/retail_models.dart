@@ -359,8 +359,10 @@ class RetailSession {
   }
 
   /// Ecart de comptage : compte - attendu. Positif = excedent.
-  static int variance(
-          {required int countedCashMinor, required int expectedCashMinor}) =>
+  static int variance({
+    required int countedCashMinor,
+    required int expectedCashMinor,
+  }) =>
       countedCashMinor - expectedCashMinor;
 
   factory RetailSession.fromJson(Map<String, dynamic> json) => RetailSession(

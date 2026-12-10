@@ -13,7 +13,11 @@ void main() {
     barcode: '6001234567890',
   );
   const the = RetailProduct(
-      id: 2, name: 'The a la menthe', priceMinor: 700, categoryId: 3);
+    id: 2,
+    name: 'The a la menthe',
+    priceMinor: 700,
+    categoryId: 3,
+  );
 
   group('RetailCart.setQuantity', () {
     test('fixe la quantite d une ligne existante', () {

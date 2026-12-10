@@ -26,26 +26,34 @@ void main() {
   setUp(() async {
     store = RetailLocalStore.fromBoxes(
       catalog: await Hive.openBox<dynamic>(
-          'catalog_${DateTime.now().microsecondsSinceEpoch}'),
+        'catalog_${DateTime.now().microsecondsSinceEpoch}',
+      ),
       cart: await Hive.openBox<dynamic>(
-          'cart_${DateTime.now().microsecondsSinceEpoch}'),
+        'cart_${DateTime.now().microsecondsSinceEpoch}',
+      ),
       session: await Hive.openBox<dynamic>(
-          'session_${DateTime.now().microsecondsSinceEpoch}'),
+        'session_${DateTime.now().microsecondsSinceEpoch}',
+      ),
       meta: await Hive.openBox<dynamic>(
-          'meta_${DateTime.now().microsecondsSinceEpoch}'),
+        'meta_${DateTime.now().microsecondsSinceEpoch}',
+      ),
     );
   });
 
-  PosSaleRecord sale(
-          {String id = 'sale-1', int quantity = 2, int unitPrice = 1500}) =>
+  PosSaleRecord sale({
+    String id = 'sale-1',
+    int quantity = 2,
+    int unitPrice = 1500,
+  }) =>
       PosSaleRecord(
         id: id,
         receipt: PosReceipt(
           lines: [
             PosReceiptLine(
-                name: 'Jus de bissap',
-                quantity: quantity,
-                unitPriceMinor: unitPrice),
+              name: 'Jus de bissap',
+              quantity: quantity,
+              unitPriceMinor: unitPrice,
+            ),
           ],
         ),
         paidAt: DateTime(2026, 11, 9, 14, 30),
@@ -83,7 +91,9 @@ void main() {
     test('persiste la configuration et la relit', () async {
       await store.saveConfig(
         const PosAppConfig(
-            apiBaseUrl: 'https://api.leopardo.app/api/v1', locationId: 7),
+          apiBaseUrl: 'https://api.leopardo.app/api/v1',
+          locationId: 7,
+        ),
       );
 
       final config = store.readConfig();
@@ -127,7 +137,9 @@ void main() {
     test('expose la configuration et l historique au demarrage', () async {
       await store.saveConfig(
         const PosAppConfig(
-            apiBaseUrl: 'https://api.leopardo.app/api/v1', locationId: 3),
+          apiBaseUrl: 'https://api.leopardo.app/api/v1',
+          locationId: 3,
+        ),
       );
       await store.saveSalesHistory(const PosSalesHistory().add(sale()));
 

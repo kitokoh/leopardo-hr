@@ -14,9 +14,9 @@ class PosCategory {
   final String name;
 
   factory PosCategory.fromJson(Map<String, dynamic> json) => PosCategory(
-        id: (json['id'] as num).toInt(),
-        name: (json['name'] as String?) ?? 'Sans nom',
-      );
+    id: (json['id'] as num).toInt(),
+    name: (json['name'] as String?) ?? 'Sans nom',
+  );
 
   Map<String, dynamic> toJson() => {'id': id, 'name': name};
 }
@@ -54,27 +54,28 @@ class PosProduct {
   final PosProductOptions options;
 
   factory PosProduct.fromJson(Map<String, dynamic> json) => PosProduct(
-        id: (json['id'] as num).toInt(),
-        name: (json['name'] as String?) ?? 'Produit',
-        priceMinor: (json['price_minor'] as num?)?.toInt() ?? 0,
-        categoryId: (json['category_id'] as num?)?.toInt(),
-        available: (json['available'] as bool?) ?? true,
-        sku: json['sku'] as String?,
-        barcode: json['barcode'] as String?,
-        options: PosProductOptions.fromJson(
-            json['options'] as Map<String, dynamic>?),
-      );
+    id: (json['id'] as num).toInt(),
+    name: (json['name'] as String?) ?? 'Produit',
+    priceMinor: (json['price_minor'] as num?)?.toInt() ?? 0,
+    categoryId: (json['category_id'] as num?)?.toInt(),
+    available: (json['available'] as bool?) ?? true,
+    sku: json['sku'] as String?,
+    barcode: json['barcode'] as String?,
+    options: PosProductOptions.fromJson(
+      json['options'] as Map<String, dynamic>?,
+    ),
+  );
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'name': name,
-        'price_minor': priceMinor,
-        'category_id': categoryId,
-        'available': available,
-        'sku': sku,
-        'barcode': barcode,
-        if (options.groups.isNotEmpty) 'options': options.toJson(),
-      };
+    'id': id,
+    'name': name,
+    'price_minor': priceMinor,
+    'category_id': categoryId,
+    'available': available,
+    'sku': sku,
+    'barcode': barcode,
+    if (options.groups.isNotEmpty) 'options': options.toJson(),
+  };
 }
 
 /// Une table du plan de salle.
@@ -92,18 +93,18 @@ class PosTable {
   final bool occupied;
 
   factory PosTable.fromJson(Map<String, dynamic> json) => PosTable(
-        id: (json['id'] as num).toInt(),
-        label: (json['label'] as String?) ?? 'Table',
-        seats: (json['seats'] as num?)?.toInt() ?? 2,
-        occupied: (json['occupied'] as bool?) ?? false,
-      );
+    id: (json['id'] as num).toInt(),
+    label: (json['label'] as String?) ?? 'Table',
+    seats: (json['seats'] as num?)?.toInt() ?? 2,
+    occupied: (json['occupied'] as bool?) ?? false,
+  );
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'label': label,
-        'seats': seats,
-        'occupied': occupied,
-      };
+    'id': id,
+    'label': label,
+    'seats': seats,
+    'occupied': occupied,
+  };
 }
 
 /// Une ligne du panier en cours.
@@ -160,21 +161,19 @@ class CartLine {
       CartLine(product: product, quantity: quantity, selections: newSelections);
 
   Map<String, dynamic> toJson() => {
-        'product': product.toJson(),
-        'quantity': quantity,
-        if (selections.isNotEmpty)
-          'selections':
-              selections.map((selection) => selection.toJson()).toList(),
-      };
+    'product': product.toJson(),
+    'quantity': quantity,
+    if (selections.isNotEmpty)
+      'selections': selections.map((selection) => selection.toJson()).toList(),
+  };
 
   factory CartLine.fromJson(Map<String, dynamic> json) => CartLine(
-        product: PosProduct.fromJson(json['product'] as Map<String, dynamic>),
-        quantity: (json['quantity'] as num).toInt(),
-        selections: ((json['selections'] as List<dynamic>?) ?? [])
-            .map((raw) =>
-                PosOptionSelection.fromJson(raw as Map<String, dynamic>))
-            .toList(),
-      );
+    product: PosProduct.fromJson(json['product'] as Map<String, dynamic>),
+    quantity: (json['quantity'] as num).toInt(),
+    selections: ((json['selections'] as List<dynamic>?) ?? [])
+        .map((raw) => PosOptionSelection.fromJson(raw as Map<String, dynamic>))
+        .toList(),
+  );
 }
 
 /// Le panier : lignes + type de commande + table + couverts.
@@ -256,16 +255,15 @@ class Cart {
     String? note,
     int? discountMinor,
     int? tipMinor,
-  }) =>
-      Cart(
-        lines: lines ?? this.lines,
-        orderType: orderType ?? this.orderType,
-        tableId: tableId ?? this.tableId,
-        covers: covers ?? this.covers,
-        note: note ?? this.note,
-        discountMinor: discountMinor ?? this.discountMinor,
-        tipMinor: tipMinor ?? this.tipMinor,
-      );
+  }) => Cart(
+    lines: lines ?? this.lines,
+    orderType: orderType ?? this.orderType,
+    tableId: tableId ?? this.tableId,
+    covers: covers ?? this.covers,
+    note: note ?? this.note,
+    discountMinor: discountMinor ?? this.discountMinor,
+    tipMinor: tipMinor ?? this.tipMinor,
+  );
 
   /// Ajoute un produit (ou incrémente la ligne existante).
   Cart addProduct(PosProduct product) {
@@ -273,7 +271,11 @@ class Cart {
 
     if (index == -1) {
       return copyWith(
-          lines: [...lines, CartLine(product: product, quantity: 1)]);
+        lines: [
+          ...lines,
+          CartLine(product: product, quantity: 1),
+        ],
+      );
     }
 
     final updated = [...lines];
@@ -325,29 +327,29 @@ class Cart {
   }
 
   Map<String, dynamic> toJson() => {
-        'lines': lines.map((line) => line.toJson()).toList(),
-        'order_type': orderType.wireValue,
-        'table_id': tableId,
-        'covers': covers,
-        'note': note,
-        'discount_minor': discountMinor,
-        'tip_minor': tipMinor,
-      };
+    'lines': lines.map((line) => line.toJson()).toList(),
+    'order_type': orderType.wireValue,
+    'table_id': tableId,
+    'covers': covers,
+    'note': note,
+    'discount_minor': discountMinor,
+    'tip_minor': tipMinor,
+  };
 
   factory Cart.fromJson(Map<String, dynamic> json) => Cart(
-        lines: ((json['lines'] as List<dynamic>?) ?? [])
-            .map((raw) => CartLine.fromJson(raw as Map<String, dynamic>))
-            .toList(),
-        orderType: OrderType.values.firstWhere(
-          (type) => type.wireValue == json['order_type'],
-          orElse: () => OrderType.dineIn,
-        ),
-        tableId: (json['table_id'] as num?)?.toInt(),
-        covers: (json['covers'] as num?)?.toInt() ?? 1,
-        note: json['note'] as String?,
-        discountMinor: (json['discount_minor'] as num?)?.toInt() ?? 0,
-        tipMinor: (json['tip_minor'] as num?)?.toInt() ?? 0,
-      );
+    lines: ((json['lines'] as List<dynamic>?) ?? [])
+        .map((raw) => CartLine.fromJson(raw as Map<String, dynamic>))
+        .toList(),
+    orderType: OrderType.values.firstWhere(
+      (type) => type.wireValue == json['order_type'],
+      orElse: () => OrderType.dineIn,
+    ),
+    tableId: (json['table_id'] as num?)?.toInt(),
+    covers: (json['covers'] as num?)?.toInt() ?? 1,
+    note: json['note'] as String?,
+    discountMinor: (json['discount_minor'] as num?)?.toInt() ?? 0,
+    tipMinor: (json['tip_minor'] as num?)?.toInt() ?? 0,
+  );
 }
 
 /// Un **moyen de paiement** accepte en salle.
@@ -379,17 +381,17 @@ class PaymentSplit {
   bool get isValid => amountMinor > 0;
 
   Map<String, dynamic> toJson() => {
-        'method': method.wireValue,
-        'amount_minor': amountMinor,
-      };
+    'method': method.wireValue,
+    'amount_minor': amountMinor,
+  };
 
   factory PaymentSplit.fromJson(Map<String, dynamic> json) => PaymentSplit(
-        method: PosPaymentMethod.values.firstWhere(
-          (method) => method.wireValue == json['method'],
-          orElse: () => PosPaymentMethod.cash,
-        ),
-        amountMinor: (json['amount_minor'] as num?)?.toInt() ?? 0,
-      );
+    method: PosPaymentMethod.values.firstWhere(
+      (method) => method.wireValue == json['method'],
+      orElse: () => PosPaymentMethod.cash,
+    ),
+    amountMinor: (json['amount_minor'] as num?)?.toInt() ?? 0,
+  );
 }
 
 /// Repartition d'une addition entre plusieurs moyens de paiement.
@@ -458,12 +460,12 @@ class SplitPayment {
   }
 
   Map<String, dynamic> toJson() => {
-        'splits': splits.map((split) => split.toJson()).toList(),
-      };
+    'splits': splits.map((split) => split.toJson()).toList(),
+  };
 
   factory SplitPayment.fromJson(Map<String, dynamic> json) => SplitPayment(
-        splits: ((json['splits'] as List<dynamic>?) ?? [])
-            .map((raw) => PaymentSplit.fromJson(raw as Map<String, dynamic>))
-            .toList(),
-      );
+    splits: ((json['splits'] as List<dynamic>?) ?? [])
+        .map((raw) => PaymentSplit.fromJson(raw as Map<String, dynamic>))
+        .toList(),
+  );
 }

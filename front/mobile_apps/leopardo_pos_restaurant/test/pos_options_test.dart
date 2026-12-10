@@ -93,15 +93,17 @@ void main() {
         ],
       );
 
-      expect(line.optionLabels,
-          ['Cuisson : Saignant', 'Supplements : Fromage x2']);
+      expect(line.optionLabels, [
+        'Cuisson : Saignant',
+        'Supplements : Fromage x2',
+      ]);
     });
 
     test('withSelections conserve la quantite', () {
       const line = CartLine(product: poulet, quantity: 4);
-      final updated = line.withSelections(
-        const [PosOptionSelection(groupId: 1, optionId: 12)],
-      );
+      final updated = line.withSelections(const [
+        PosOptionSelection(groupId: 1, optionId: 12),
+      ]);
 
       expect(updated.quantity, 4);
       expect(updated.selections.length, 1);
