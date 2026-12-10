@@ -1,7 +1,7 @@
 import 'dart:async';
 
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:leopardo_core/core/widgets/empty_state.dart';
 import 'package:leopardo_core/models/contract.dart';
 import 'package:leopardo_hr/features/contracts/providers/contract_provider.dart';
@@ -45,7 +45,8 @@ void main() {
         const ContractScreen(),
         overrides: [
           // Un FutureProvider jamais complete = etat loading stable.
-          contractsProvider.overrideWith((ref) => Completer<List<Contract>>().future),
+          contractsProvider
+              .overrideWith((ref) => Completer<List<Contract>>().future),
         ],
       );
 
@@ -58,7 +59,9 @@ void main() {
       await pumpMobile(
         tester,
         const ContractScreen(),
-        overrides: [contractsProvider.overrideWith((ref) async => <Contract>[])],
+        overrides: [
+          contractsProvider.overrideWith((ref) async => <Contract>[])
+        ],
       );
       await tester.pumpAndSettle();
 
@@ -91,7 +94,8 @@ void main() {
       final before = attempts;
       await tester.tap(find.text('Réessayer'));
       await tester.pumpAndSettle();
-      expect(attempts, greaterThan(before), reason: 'le retry doit relancer le provider');
+      expect(attempts, greaterThan(before),
+          reason: 'le retry doit relancer le provider');
     });
   });
 
@@ -119,7 +123,8 @@ void main() {
         tester,
         const ContractScreen(),
         overrides: [
-          contractsProvider.overrideWith((ref) async => [contract(endDate: null)]),
+          contractsProvider
+              .overrideWith((ref) async => [contract(endDate: null)]),
         ],
       );
       await tester.pumpAndSettle();

@@ -32,7 +32,6 @@ import {
   ErrorBanner,
   Field,
   Modal,
-  Pagination,
   PaginationControls,
   Section,
   SelectInput,
@@ -117,6 +116,7 @@ export default function FuelIncidentsPage() {
 
   const [stations, setStations] = useState<FuelStationOption[]>([]);
   const [employees, setEmployees] = useState<EmployeeOption[]>([]);
+  const [employeesError, setEmployeesError] = useState('');
   const [incidents, setIncidents] = useState<FuelIncident[]>([]);
   const [tasks, setTasks] = useState<FuelMaintenanceTask[]>([]);
   const [loading, setLoading] = useState(true);
@@ -203,7 +203,14 @@ export default function FuelIncidentsPage() {
     void (async () => {
       try {
         const res = await apiFetch('/employees?per_page=100');
-        if (!res.ok) return;
+        if (!res.ok) {
+          if (!cancelled) {
+            setEmployeesError(
+              t(locale, 'fuel.incidents.employeesLoadError', 'Impossible de charger le référentiel employés : l\'assignation est indisponible.'),
+            );
+          }
+          return;
+        }
         const payload = (await res.json()) as {
           data?: { id: number; first_name?: string | null; last_name?: string | null; name?: string | null }[];
         };
@@ -219,12 +226,17 @@ export default function FuelIncidentsPage() {
         );
       } catch {
         // Référentiel optionnel : l'assignation reste indisponible, sans casser la page.
+        if (!cancelled) {
+          setEmployeesError(
+            t(locale, 'fuel.incidents.employeesLoadError', 'Impossible de charger le référentiel employés : l\'assignation est indisponible.'),
+          );
+        }
       }
     })();
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [locale]);
 
   const employeeName = useCallback(
     (id: number | null): string => {

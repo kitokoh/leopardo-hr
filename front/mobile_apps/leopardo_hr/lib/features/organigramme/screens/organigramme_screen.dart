@@ -21,6 +21,9 @@ class OrganigrammeScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final orgChartAsync = ref.watch(orgChartProvider);
 
+    // #10454 — thème clair/sombre et marque tenant respectés : les couleurs
+    // passent par les accesseurs sensibles au thème, pas par la palette
+    // sombre codée en dur.
     return Scaffold(
       // #10454 : palette sensible au theme (le fond `bgDark` en dur ignorait
       // `ThemeMode.system` et le theme tenant applique par `app.dart`).

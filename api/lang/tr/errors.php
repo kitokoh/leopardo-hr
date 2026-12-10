@@ -42,13 +42,18 @@ return [
     'PAYROLL_BALANCE_UNAVAILABLE' => 'Çalışan bakiyesi geçici olarak kullanılamıyor. Lütfen biraz sonra tekrar deneyin.',
     // Général
     'NOT_FOUND' => 'Kaynak bulunamadı.',
+    // #10441 / #3810 (suite) — une méthode HTTP non supportée sur une route
+    // existante répondait le message brut du framework dans `error`/`message`
+    // (« The DELETE method is not supported for route … ») : code machine
+    // instable, anglais non localisé, et énumération des méthodes autorisées.
+    // Code stable + message localisé, sans fuite du chemin ni des méthodes.
+    'METHOD_NOT_ALLOWED' => 'Bu HTTP yöntemi bu kaynak tarafından desteklenmiyor.',
     'FORBIDDEN' => 'Bu işlem için yetkiniz yok.',
     'ACCOUNT_LOCKED' => 'Hesap :date tarihine kadar kilitlendi. Lütfen daha sonra tekrar deneyin.',
     'ACCOUNT_LOCKED_TEMPORARILY' => 'Hesabınız çok sayıda denemeden sonra geçici olarak kilitlendi. Birkaç dakika sonra tekrar deneyin.',
     'SERVER_ERROR' => 'Bir hata oluştu. Lütfen tekrar deneyin.',
     'VALIDATION_ERROR' => 'Bazı alanlar hatalı.',
     'BAD_REQUEST' => 'Gecersiz istek.',
-    'METHOD_NOT_ALLOWED' => 'Bu HTTP yontemi bu kaynak tarafindan desteklenmiyor.',
     'CONFLICT' => 'Veri cakismasi bu islemi engelliyor.',
     'DUPLICATE_RESOURCE' => 'Bu kayit zaten mevcut (kod veya referans zaten kullaniliyor).',
     'VALIDATION_FAILED' => 'Bazi alanlar hatali.',

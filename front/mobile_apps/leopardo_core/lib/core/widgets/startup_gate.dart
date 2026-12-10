@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:leopardo_core/core/theme/app_colors.dart';
 import 'package:leopardo_core/core/theme/app_typography.dart';
+import 'package:leopardo_core/l10n/l10n.dart';
 
 typedef StartupInitializer = Future<void> Function();
 
@@ -37,7 +38,11 @@ class _StartupGateState extends State<StartupGate> {
   );
 
   bool _showStartupGuard = true;
-  String? _startupWarning;
+  /// #10458 : la raison du repli est portée par une valeur, jamais par un
+  /// texte. Le libellé est résolu au rendu (`context.l10n`) : une chaîne
+  /// française codée en dur ici s'affichait telle quelle à un utilisateur
+  /// anglophone, arabophone ou turcophone.
+  _StartupWarning? _startupWarning;
 
   @override
   void initState() {
@@ -50,18 +55,18 @@ class _StartupGateState extends State<StartupGate> {
 
   Future<void> _runStartup() async {
     final critical = widget.criticalInitializer ?? widget.initializer;
-    String? warning;
+    _StartupWarning? warning;
 
     try {
       await critical().timeout(widget.criticalTimeout);
     } on TimeoutException catch (error, stackTrace) {
       debugPrint('${widget.appName} critical startup timed out: $error');
       debugPrintStack(stackTrace: stackTrace);
-      warning = 'Demarrage en mode securise';
+      warning = _StartupWarning.safeMode;
     } catch (error, stackTrace) {
       debugPrint('${widget.appName} critical startup failed: $error');
       debugPrintStack(stackTrace: stackTrace);
-      warning = 'Initialisation partielle';
+      warning = _StartupWarning.partialInit;
     }
 
     if (mounted) {
@@ -189,10 +194,10 @@ class _StartupGateState extends State<StartupGate> {
                                 ),
                               ),
                               const SizedBox(height: 12),
-                              const Text(
-                                'Ouverture de votre espace...',
+                              Text(
+                                context.l10n.startupOpeningWorkspace,
                                 textAlign: TextAlign.center,
-                                style: TextStyle(
+                                style: const TextStyle(
                                   color: AppColors
                                       .brandOnSurfaceVariant, // on-surface-variant
                                   fontSize: AppTypography.sizeBodySmall,
@@ -201,7 +206,12 @@ class _StartupGateState extends State<StartupGate> {
                               ),
                             ] else
                               Text(
-                                _startupWarning!,
+                                switch (_startupWarning!) {
+                                  _StartupWarning.safeMode =>
+                                    context.l10n.startupSafeModeWarning,
+                                  _StartupWarning.partialInit =>
+                                    context.l10n.startupPartialInitWarning,
+                                },
                                 textAlign: TextAlign.center,
                                 style: const TextStyle(
                                   color: AppColors
@@ -231,9 +241,11 @@ class _StartupGateState extends State<StartupGate> {
                                     vertical: 12,
                                   ),
                                 ),
-                                child: const Text(
-                                  'Continuer',
-                                  style: TextStyle(fontWeight: FontWeight.w600),
+                                child: Text(
+                                  context.l10n.startupContinue,
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.w600,
+                                  ),
                                 ),
                               ),
                             ],
@@ -250,3 +262,7 @@ class _StartupGateState extends State<StartupGate> {
     );
   }
 }
+
+/// #10458 : raison du repli du démarrage. Un texte résolu au rendu plutôt
+/// qu'une chaîne stockée permet d'ajouter une langue sans toucher la logique.
+enum _StartupWarning { safeMode, partialInit }

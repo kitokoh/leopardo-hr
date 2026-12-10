@@ -43,7 +43,9 @@ concurrency:
 
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
-  DEFAULT_API_BASE_URL: ${{ vars.DEV_API_BASE_URL }}
+  # #10456 - repli explicite quand la `vars.` de depot est absente (fork,
+  # clone neuf) : la chaine mobile reste reproductible hors du depot d'origine.
+  DEFAULT_API_BASE_URL: ${{ vars.DEV_API_BASE_URL || 'https://leopardo-dev-b.onrender.com/api/v1' }}
 
 jobs:
   distribute-mobile:
@@ -124,14 +126,18 @@ jobs:
             # aucune fiche n'annonce un build inexistant (#6697).
 
     steps:
-      - name: Guard DEV_API_BASE_URL (#4524)
+      - name: Resolve API base URL (#4524, #10456)
+        # #10456 - degrade proprement au lieu de `exit 1` : la `vars.` de depot
+        # est absente d'un fork / clone neuf, ce qui bloquait CHAQUE push sur
+        # `main` touchant front/mobile_apps/**.
         shell: bash
         run: |
           if [[ -z "${{ vars.DEV_API_BASE_URL }}" ]]; then
-            echo "::error::DEV_API_BASE_URL must be set (fail-open fallback removed, issue #4524)."
-            exit 1
+            echo "::warning::DEV_API_BASE_URL absent (vars. de depot) - repli sur l'URL dev par defaut (#10456)."
+            echo "DEV_API_BASE_URL=${{ env.DEFAULT_API_BASE_URL }}" >> "$GITHUB_ENV"
+          else
+            echo "DEV_API_BASE_URL=${{ vars.DEV_API_BASE_URL }}" >> "$GITHUB_ENV"
           fi
-          echo "DEV_API_BASE_URL=${{ vars.DEV_API_BASE_URL }}"
 
       # Security note (CodeQL actions/untrusted-checkout fix):
       # `github.sha` here is always the verified commit on the protected `main` branch —
@@ -200,8 +206,8 @@ jobs:
           # exploitable : ni APK, ni artefact, ni raison lisible dans le run.
           # On écrit désormais un enregistrement machine-lisible (artefact
           # 90 j) + un tableau de résumé, et on expose l'état via
-          # `GITHUB_STEP_SUMMARY` ET un marqueur d'environnement consommable
-          # par le garde de distribution.
+          # `GITHUB_STEP_SUMMARY` ET un output de job consommable par le garde
+          # de distribution.
           if [[ "${READY}" != "true" ]]; then
             SKIP_DIR="${RUNNER_TEMP}/distribution-skip"
             mkdir -p "${SKIP_DIR}"
@@ -312,7 +318,7 @@ jobs:
             Build: ${{ matrix.app.version_prefix }}-main-${{ github.run_number }}
             Commit: ${{ github.sha }}
             Workflow: ${{ github.workflow }}
-            Backend: ${{ vars.DEV_API_BASE_URL }}
+            Backend: ${{ env.DEV_API_BASE_URL }}
 
       - name: Verify Firebase App Distribution release is visible
         if: env.MOBILE_DISTRIBUTE_READY == 'true' && env.SHOULD_BUILD == 'true'

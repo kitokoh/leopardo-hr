@@ -7,9 +7,18 @@ import 'package:leopardo_core/core/widgets/empty_state.dart';
 import 'package:leopardo_core/core/i18n/device_locale.dart';
 import 'package:leopardo_core/core/utils/currency_format.dart';
 import 'package:leopardo_core/l10n/l10n.dart';
-import 'package:leopardo_hr/features/contracts/providers/contract_provider.dart';
 import 'package:intl/intl.dart';
+import 'package:leopardo_hr/features/contracts/providers/contract_provider.dart';
 
+/// #10454 — l'écran suit le thème (clair/sombre) et la marque du tenant :
+/// les couleurs passent par les accesseurs sensibles au thème de `AppColors`
+/// (`backgroundFor`/`surfaceFor`/`textPrimaryFor`/`textSecondaryFor`) au lieu
+/// de la palette sombre codée en dur, qui cassait `ThemeMode.system` et
+/// écrasait `TenantTheme.apply`.
+///
+/// #10451 — l'état d'erreur n'expose plus `e.toString()` (URL d'API, code
+/// HTTP, détail serveur) : il affiche `EmptyState` + un bouton de reprise
+/// traduit, comme le reste du dépôt.
 class ContractScreen extends ConsumerWidget {
   const ContractScreen({super.key});
 
