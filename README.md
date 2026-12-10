@@ -105,7 +105,7 @@ The table above describes product intent. The inventory below is measured on the
 | Module route files (`api/routes/modules/*.php`) | 55 | `ls api/routes/modules \| wc -l` |
 | OpenAPI paths | 2,085 | `grep -c '^  /' api/openapi.yaml` |
 | Tenant migrations | 547 | `ls api/database/migrations/tenant \| wc -l` |
-| Backend test files (`*Test.php`) | 1,589 | `find api/tests -name '*Test.php' \| wc -l` |
+| Backend test files (`*Test.php`) | 1,590 | `find api/tests -name '*Test.php' \| wc -l` |
 | Flutter packages (`melos.yaml`) | 21 | `grep -c '^  - front/mobile_apps/' melos.yaml` |
 | CI workflows (`.github/workflows/*.yml`) | 89 | `ls .github/workflows/*.yml \| wc -l` |
 | Governance and quality guards (`dev-hub/tools/*.sh`) | 156 | `ls dev-hub/tools/*.sh \| wc -l` |
