@@ -146,6 +146,15 @@ jobs:
           # #4600/#3452 : le build production échoue sans URL de marque réelle
           # (leopardo-rh.com NXDOMAIN) — la var pointe la vitrine live.
           NEXT_PUBLIC_SITE_URL: ${{ vars.NEXT_PUBLIC_SITE_URL }}
+          # ADR-0039 §3 étape 1 (#10311) — `front/web` ne sert plus la zone
+          # dashboard : `src/proxy.ts` redirige EN 307 tout `DASHBOARD_PREFIXES`
+          # vers `NEXT_PUBLIC_DASHBOARD_APP_URL` (défaut : app.leopardo-rh.com).
+          # En CI ce domaine ne résout pas, d'où 57 `net::ERR_NAME_NOT_RESOLVED`
+          # sur /dashboard, /payroll, /reports, /employees, /restaurant/*… et
+          # 20 tests rouges. Le E2E teste cette application-ci : la redirection
+          # doit revenir sur le serveur de test, sinon les specs authentifiés ne
+          # peuvent plus rien vérifier.
+          NEXT_PUBLIC_DASHBOARD_APP_URL: http://localhost:3000
           PLAYWRIGHT_WEB_SERVER_COMMAND: npm run build && npm run start
         run: npx playwright test e2e/dashboard-mobile-nav.spec.ts e2e/auth-client-smoke.spec.ts e2e/client-feature-gates.spec.ts e2e/client-visual-smoke.spec.ts e2e/kiosk.spec.ts e2e/manager-workday-smoke.spec.ts e2e/marketing-funnel.spec.ts e2e/home-scroll-visibility.spec.ts e2e/payroll-compliance.spec.ts e2e/restaurant-kitchen.spec.ts e2e/restaurant-reservations.spec.ts e2e/restaurant-stock.spec.ts e2e/shop-order.spec.ts --project=chromium --workers=1
 
@@ -156,6 +165,10 @@ jobs:
           # #4600/#3452 : le build production échoue sans URL de marque réelle
           # (leopardo-rh.com NXDOMAIN) — la var pointe la vitrine live.
           NEXT_PUBLIC_SITE_URL: ${{ vars.NEXT_PUBLIC_SITE_URL }}
+          # #10311 — cf. étape « Run preview funnel tests » : la redirection
+          # dashboard doit revenir sur le serveur de test, pas sur
+          # app.leopardo-rh.com (NXDOMAIN en CI).
+          NEXT_PUBLIC_DASHBOARD_APP_URL: http://localhost:3000
           PLAYWRIGHT_WEB_SERVER_COMMAND: npm run start
         run: npx playwright test e2e/dashboard-mobile-nav.spec.ts e2e/auth-client-smoke.spec.ts e2e/manager-workday-smoke.spec.ts e2e/client-feature-gates.spec.ts e2e/client-visual-smoke.spec.ts e2e/payroll-compliance.spec.ts e2e/restaurant-reservations.spec.ts e2e/restaurant-stock.spec.ts e2e/kiosk.spec.ts e2e/shop-order.spec.ts e2e/restaurant-kitchen.spec.ts --project=chromium --workers=1
 
@@ -182,6 +195,10 @@ jobs:
         env:
           NEXT_PUBLIC_API_URL: ${{ vars.DEV_API_BASE_URL }}
           NEXT_PUBLIC_SITE_URL: ${{ vars.NEXT_PUBLIC_SITE_URL }}
+          # #10311 — cf. étape « Run preview funnel tests » : la redirection
+          # dashboard doit revenir sur le serveur de test, pas sur
+          # app.leopardo-rh.com (NXDOMAIN en CI).
+          NEXT_PUBLIC_DASHBOARD_APP_URL: http://localhost:3000
           PLAYWRIGHT_WEB_SERVER_COMMAND: npm run start
         run: npx playwright test e2e/trade-os-visual-check.spec.ts --project=chromium --workers=1
 

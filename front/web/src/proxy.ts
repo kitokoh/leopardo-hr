@@ -272,12 +272,26 @@ export function proxy(request: NextRequest) {
     // l'app cible le reçoit et applique sa propre garde. Décider ici, sur une
     // origine qui ne sert plus ces routes, ne ferait que dupliquer une règle
     // d'authentification dans une application qui n'en a plus la charge.
+    //
+    // #10496 — GARDE ANTI-BOUCLE. La redirection est inconditionnelle, donc si
+    // `NEXT_PUBLIC_DASHBOARD_APP_URL` pointe sur CETTE application, le 307
+    // revient sur la même route et le proxy la redirige encore : le navigateur
+    // abandonne en `net::ERR_TOO_MANY_REDIRECTS`. Cas réel : le E2E de
+    // `front/web` (dont le serveur est `http://localhost:3000`) reçoit la
+    // surcharge `NEXT_PUBLIC_DASHBOARD_APP_URL=http://localhost:3000` — la
+    // redirection doit alors revenir sur le serveur de test, pas boucler.
+    // On compare donc l'origine de la requête à la cible : même origine = pas
+    // de redirection, la requête continue vers le handler local (qui répondra
+    // 404 si la route n'existe plus, comme avant #10311).
     if (isDashboard) {
-      const target = new URL(
-        `${effectivePathname}${request.nextUrl.search}`,
-        DASHBOARD_APP_ORIGIN,
-      );
-      return NextResponse.redirect(target, 307);
+      const dashboardOrigin = new URL(DASHBOARD_APP_ORIGIN).origin;
+      if (request.nextUrl.origin !== dashboardOrigin) {
+        const target = new URL(
+          `${effectivePathname}${request.nextUrl.search}`,
+          DASHBOARD_APP_ORIGIN,
+        );
+        return NextResponse.redirect(target, 307);
+      }
     }
 
     if (effectivePathname === '/signup' && isValidToken) {
