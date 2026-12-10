@@ -54,7 +54,9 @@ void main() {
       // `_StatusChip` mappe `active` sur un libellé traduit, pas sur le code brut.
       expect(find.text('Actif'), findsOneWidget);
       // `_InfoRow` retombe sur `contractsStatusCdi` quand `endDate` est null.
-      expect(find.text('CDI'), findsOneWidget);
+      // Deux occurrences : la ligne « Type » (`cdi` -> `CDI`) et la ligne
+      // « Date de fin » qui retombe sur le meme libelle.
+      expect(find.text('CDI'), findsNWidgets(2));
     });
 
     testWidgets('affiche le statut expiré et la date de fin fournie', (
