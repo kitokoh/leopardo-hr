@@ -179,6 +179,48 @@ class MobileExperienceService
             ),
         ];
 
+        // #10469 (suivi) — verticales terrain migrees depuis Expo.
+        //
+        // Les ecrans Flutter `ProductionScreen` (BC-42) et
+        // `FarmDashboardScreen` (Farm OS) existaient dans `leopardo_core` mais
+        // AUCUN routeur ne les servait : la suppression d'Expo avait donc
+        // retire le seul acces mobile a ces deux parcours en laissant du code
+        // mort a la place. Ils sont desormais routes dans les trois apps
+        // distribuees (`/production`, `/farm`) et exposes ici.
+        //
+        // Place dans le socle commun (liste plate, AVANT la branche
+        // `isPrincipal()`) et non dans le bloc principal : le producteur
+        // terrain et le responsable d'exploitation sont des COLLABORATEURS,
+        // pas forcement des managers. Le web les autorise deja (`client-features.ts`,
+        // `allowedRoles` inclut `employee`) ; la Policy serveur
+        // (`ProductionWorkOrderPolicy`) verifie la fonction et le perimetre
+        // d'atelier, pas le role manager. Un employe non producteur voit un
+        // etat explicite dans l'ecran, pas une erreur.
+        //
+        // Fail-closed : la carte n'apparait que si le flag tenant est actif
+        // (l'API repond de toute facon 403 MODULE_DISABLED sans le flag).
+        $terrainCompany = app()->bound('current_company') ? currentCompany() : $employee->company;
+        if ($terrainCompany !== null && FeatureFlag::enabled('production', $terrainCompany)) {
+            $modules[] = $this->module(
+                key: 'production',
+                title: 'Production',
+                description: 'Vos ordres de production, taches et matieres.',
+                domain: 'production',
+                route: '/production',
+                status: 'active',
+            );
+        }
+        if ($terrainCompany !== null && FeatureFlag::enabled('farm_os', $terrainCompany)) {
+            $modules[] = $this->module(
+                key: 'farm_os',
+                title: 'Exploitation',
+                description: 'Elevage, operations du jour et parcelles.',
+                domain: 'farm',
+                route: '/farm',
+                status: 'active',
+            );
+        }
+
         if ($employee->isPrincipal()) {
             // Principal (Manager app) — full access + role management
             $modules[] = $this->module(

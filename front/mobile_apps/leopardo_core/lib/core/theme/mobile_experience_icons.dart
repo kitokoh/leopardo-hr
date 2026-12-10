@@ -29,6 +29,11 @@ class MobileExperienceIcons {
         return Icons.shield_outlined;
       case 'cabinet':
         return Icons.door_sliding_outlined;
+      // #10469 (suivi) — verticales terrain migrees depuis Expo.
+      case 'production':
+        return Icons.precision_manufacturing_outlined;
+      case 'farm_os':
+        return Icons.agriculture_outlined;
       case 'leo_ai':
         return Icons.auto_awesome;
       default:

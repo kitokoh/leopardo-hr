@@ -4078,6 +4078,25 @@ accepte désormais un token dont la ligne est encore `pending`, et
   (seules `Arch`, `Unit`, `FeatureMvpFixture` et `FeatureRest` sont exécutées en
   CI).
 
+---
+
+## 2026-12-10 — écrans terrain Production et Farm OS routés (#10469 suivi)
+
+Les écrans `ProductionScreen` (BC-42) et `FarmDashboardScreen` (Farm OS) ont été
+migrés d'Expo vers `leopardo_core`, mais aucun routeur ne les servait : la
+suppression d'Expo avait retiré le seul accès mobile à ces deux verticales.
+
+**Surfaces modifiées**
+
+- `front/mobile_apps/leopardo_{employee,hr,manager}/lib/app.dart` — routes
+  `/production` et `/farm` ajoutées dans les trois apps, avec l'entrée de
+  navigation correspondante.
+- `front/mobile_apps/leopardo_core/lib/core/theme/mobile_experience_icons.dart`
+  — icône des deux verticales.
+- `front/mobile_apps/leopardo_manager/test/features/verticals/terrain_verticals_navigation_test.dart`
+  (nouveau) — navigation réelle : un manager authentifié monte l'app et atteint
+  les deux écrans par leur route.
+
 **Scénarios de vérification**
 
 | Garde / étape | Mesure attendue |
@@ -4089,3 +4108,12 @@ accepte désormais un token dont la ligne est encore `pending`, et
 
 **Non couvert** — la suite PHPUnit et PHPStan ne sont pas exécutables dans le
 sandbox (ni `php` ni `vendor/`) : la mesure est le run CI de la PR.
+
+---
+
+| `Analyze leopardo_{employee,hr,manager}` | `flutter analyze` : 0 issue ; formatage des fichiers modifiés conforme |
+| `Analyze leopardo_manager` | `terrain_verticals_navigation_test.dart` vert |
+| `Governance Gates` | `_local_governance_check.py` → RESULT: PASS |
+
+**Non couvert** — `check-mobile-manifest-routes.sh` vérifie l'alignement
+manifeste ↔ routeur, pas la navigation ; c'est ce test qui la couvre.
