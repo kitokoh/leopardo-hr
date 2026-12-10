@@ -47,11 +47,13 @@ class _PayrollListScreenState extends ConsumerState<PayrollListScreen> {
           ),
         );
       }
-    } catch (e) {
+    } catch (_) {
       if (!mounted) return;
+      // #10451 — ne jamais exposer `e.toString()` (URL d'API, code HTTP,
+      // détail serveur) à l'utilisateur : message traduit et stable.
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(context.l10n.payrollError(e.toString())),
+          content: Text(context.l10n.errorUnexpected),
           backgroundColor: AppColors.danger,
         ),
       );
@@ -81,11 +83,12 @@ class _PayrollListScreenState extends ConsumerState<PayrollListScreen> {
           ),
         );
       }
-    } catch (e) {
+    } catch (_) {
       if (!mounted) return;
+      // #10451 — message traduit, sans détail technique de l'exception.
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(context.l10n.payrollDocumentUnavailable(e.toString())),
+          content: Text(context.l10n.payrollDocsUnavailable),
           backgroundColor: AppColors.danger,
         ),
       );

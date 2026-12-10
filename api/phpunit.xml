@@ -956,6 +956,7 @@
             <file>tests/Feature/Modules/FarmOs/FarmTenantIsolationTest.php</file>
             <file>tests/Feature/Modules/RestaurantManager/RestaurantOfflineSyncTest.php</file>
             <file>tests/Feature/Modules/RestaurantManager/RestaurantSyncRoutesTest.php</file>
+            <file>tests/Feature/Modules/Verticales/VerticalesRouteContractTest.php</file>
         </testsuite>
         <testsuite name="MultiCountry">
             <file>tests/Feature/MultiCountry/ProvisioningCountryStrictTest.php</file>
@@ -3050,6 +3051,7 @@
             <file>tests/Feature/WeeklyManagerDigestTest.php</file>
             <file>tests/Feature/ZktecoControllerTest.php</file>
             <file>tests/Feature/ZktecoSyncMethodEnforcementTest.php</file>
+            <file>tests/Feature/Modules/Verticales/VerticalesRouteContractTest.php</file>
         </testsuite>
         <!-- END GENERATED FEATURE MVP SPLIT -->
     </testsuites>

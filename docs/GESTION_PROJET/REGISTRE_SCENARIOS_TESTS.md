@@ -1,3 +1,21 @@
+## 2026-12-09 — Erreurs payroll sans `e.toString()`, premier test `HrMainShell`, contrat de routes des verticales (#10451, #10453, #10400)
+
+**Surface** : `front/mobile_apps/leopardo_hr/lib/features/payrolls/screens/payroll_list_screen.dart` ; `front/mobile_apps/leopardo_hr/test/features/hr_main_shell_test.dart` (nouveau) ; `api/tests/Feature/Modules/Verticales/VerticalesRouteContractTest.php` (nouveau) ; `api/phpunit.xml` (suite `Modules`).
+
+**Pourquoi c'est un scénario de test** — trois surfaces livrées sans garde qui aurait échoué au moment du défaut.
+
+| Scénario | Ce qui serait cassé sans lui |
+|---|---|
+| une erreur de chargement de paie affiche un message traduit, jamais `e.toString()` | l'URL d'API, le code HTTP et le détail serveur étaient rendus à l'utilisateur dans le `SnackBar` (#10451) |
+| `HrMainShell` rend ses cinq onglets, monte son enfant et résout l'onglet actif depuis la route | le shell de navigation de l'app RH n'avait aucun test : une régression de navigation passait inaperçue (#10453) |
+| chaque contrôleur Salon/Retail/RestaurantProductAllergen est atteignable et porte la pile tenant commune | onze contrôleurs fusionnés sans test : une route perdant `tenant` répond `403 COMPANY_NOT_FOUND` sur toute la surface, et le ratchet de couverture les voyait comme dette (#10400) |
+| l'espace client Salon reste sur `user_api` sans contexte tenant, la vitrine publique est throttlée et non authentifiée | un client rattaché à un tenant, ou une vitrine publique exigeant une authentification, cassait le parcours public |
+
+**Couverture exécutée** — équilibre syntaxique des fichiers PHP/Dart, `yaml.safe_load` des workflows touchés.
+
+**Non couvert** — `flutter test`/`flutter analyze` et la suite PHPUnit ne tournent pas dans le sandbox de rédaction (ni Flutter ni `php`/`vendor/`) : la mesure est le run CI de la PR #10487.
+
+
 ## 2026-12-08 — Remise au vert de `main` : registre de modules, parité flags, tests payroll, docblocks
 
 **Surface** : `api/app/Core/Tenant/Domain/Models/Company.php` (`KNOWN_MODULES`) ; `api/config/feature-flags.php` (description `events`) ; `api/tests/Unit/Payroll/InternationalExpansionRulesUnitTest.php` ; `api/tests/Feature/Modules/FarmOs/FarmOsRouteProtectionTest.php` ; `api/tests/Feature/Catalog/CatalogApplicationActionsTest.php` ; `api/tests/Feature/CRM/CrmChannelCrudTest.php` ; `api/app/Modules/FuelStation/Infrastructure/Services/MeterOcrService.php` ; `api/routes/modules/farm_os.php` ; `front/dashboard/src/app/(dashboard)/fuel/**` ; `front/web/src/app/agenda/**`.
