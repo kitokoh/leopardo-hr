@@ -76,7 +76,14 @@ final class GetTrialStatus
         // #9306 — tant que le manager n'a pas choisi son mot de passe, on
         // expose le lien d'activation pour que l'ecran de suivi puisse
         // l'afficher immediatement, sans dependre d'un e-mail.
-        if ($row->status === 'ready' && $data['password_set'] === false) {
+        //
+        // #10468 — ce lien est aussi expose en `pending`. Un essai self-service
+        // reste `pending` tant que l'OTP n'a pas ete verifie ; quand le mailer
+        // est muet, ce code ne part jamais et le prospect n'avait AUCUNE issue
+        // (409 sur set-password, 401 sur login). Le token qu'il detient suffit
+        // desormais a provisionner l'espace : le lien doit donc etre visible
+        // des le signup, pas seulement une fois `ready`.
+        if (in_array($row->status, ['pending', 'ready'], true) && $data['password_set'] === false) {
             // `/auth/set-password?token=` est l'ecran qui consomme le
             // `provisioning_token` (POST /trial/set-password). `/auth/activate`
             // est reserve au flux d'invitation collaborateur.
