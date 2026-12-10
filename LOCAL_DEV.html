@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#111827">
+    <title>Leopardo — environnement local</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        font-family: "Segoe UI", system-ui, sans-serif;
+        background: #0b1120;
+        color: #e5e7eb;
+      }
+
+      * { box-sizing: border-box; }
+
+      body { margin: 0; }
+
+      a { color: #93c5fd; }
+
+      .shell { width: min(1120px, calc(100% - 32px)); margin: 0 auto; }
+
+      header {
+        padding: 38px 0 28px;
+        background: linear-gradient(130deg, #172554, #111827 64%);
+        border-bottom: 1px solid #293548;
+      }
+
+      h1 { margin: 0; font-size: clamp(2rem, 5vw, 3.2rem); }
+
+      h2 { margin: 0; font-size: 1.4rem; }
+
+      p { line-height: 1.6; }
+
+      .muted { color: #aab6c8; }
+
+      .intro { max-width: 760px; }
+
+      .setup {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+        gap: 12px;
+        margin-top: 24px;
+      }
+
+      .panel, .card {
+        border: 1px solid #344155;
+        border-radius: 12px;
+        background: #151f30;
+      }
+
+      .panel { padding: 16px; }
+
+      .panel h2 { font-size: 1rem; }
+
+      .host-control { display: flex; gap: 8px; align-items: center; margin-top: 12px; }
+
+      input {
+        min-width: 0;
+        padding: 9px 10px;
+        color: inherit;
+        background: #0b1120;
+        border: 1px solid #52627a;
+        border-radius: 7px;
+      }
+
+      button {
+        padding: 9px 12px;
+        color: #eff6ff;
+        background: #1d4ed8;
+        border: 0;
+        border-radius: 7px;
+        font: inherit;
+        cursor: pointer;
+      }
+
+      button:hover { background: #2563eb; }
+
+      main { padding: 28px 0; }
+
+      section { margin: 0 0 32px; }
+
+      .section-head { margin-bottom: 14px; }
+
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 12px;
+      }
+
+      .card { padding: 16px; }
+
+      .card h3 { margin: 0 0 8px; font-size: 1.05rem; }
+
+      .card p { min-height: 48px; margin: 0 0 12px; font-size: .92rem; }
+
+      .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+      .url { overflow-wrap: anywhere; font-family: ui-monospace, monospace; font-size: .86rem; }
+
+      code {
+        display: block;
+        margin-top: 12px;
+        padding: 10px;
+        overflow-wrap: anywhere;
+        color: #d1d5db;
+        background: #0b1120;
+        border-radius: 7px;
+        font-size: .78rem;
+      }
+
+      details { margin-top: 16px; }
+
+      footer { padding: 0 0 36px; }
+
+      #status { min-height: 1.5em; color: #bbf7d0; }
+
+      @media (max-width: 600px) {
+        header { padding-top: 28px; }
+        .host-control { align-items: stretch; flex-direction: column; }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="shell">
+        <p class="muted">Leopardo · poste de développement</p>
+        <h1>Liens de test locaux</h1>
+        <p class="intro muted">
+          Démarrez la stack avec Docker Compose, puis ouvrez les surfaces ci-dessous.
+          Cette page ne démarre pas les serveurs et n'effectue pas de sondes réseau.
+          Les aperçus Flutter doivent être démarrés avant de les ouvrir.
+        </p>
+        <div class="setup">
+          <article class="panel">
+            <h2>Premier démarrage — PowerShell</h2>
+            <p class="muted">À la racine du dépôt. La migration et les données de démo ne s'exécutent qu'à la première installation.</p>
+            <button type="button" data-copy="firstBoot">Copier les commandes</button>
+          </article>
+          <article class="panel">
+            <h2>Démarrage suivant</h2>
+            <p class="muted">Démarre API, outils et fronts web/admin/tenant sans reconstruire les images.</p>
+            <button type="button" data-copy="start">Copier la commande</button>
+          </article>
+          <article class="panel">
+            <h2>Hôte des liens</h2>
+            <p class="muted">Par défaut, tous les services tournent sur ce même ordinateur.</p>
+            <div class="host-control">
+              <label for="host">Nom ou IP</label>
+              <input id="host" value="localhost" autocomplete="off" spellcheck="false">
+              <button type="button" id="update-host">Appliquer</button>
+            </div>
+          </article>
+        </div>
+        <p id="status" role="status" aria-live="polite"></p>
+      </div>
+    </header>
+
+    <main class="shell" id="surfaces"></main>
+
+    <footer class="shell">
+      <p class="muted">
+        Les ports Docker sont liés à 127.0.0.1. Pour l'émulateur Android, l'API
+        locale est joignable via <code>10.0.2.2:8000</code>. Pour ouvrir la stack
+        depuis un autre appareil du réseau, configurez explicitement une adresse
+        et des règles réseau de confiance ; ne publiez pas ces services par défaut.
+      </p>
+      <details>
+        <summary>Préparer et ajouter un aperçu Flutter</summary>
+        <p class="muted">Une fois par clone : installer Flutter et Melos, activer Flutter Web puis générer les dépendances partagées. Sous Windows, activer Developer Mode si Flutter exige les liens symboliques.</p>
+        <button type="button" data-copy="flutterSetup">Copier la préparation Flutter</button>
+        <p class="muted">Pour ajouter un lien, ajoutez une entrée dans <code>GROUPS</code> ci-dessous ; les cartes et leurs commandes sont générées depuis cette liste.</p>
+      </details>
+    </footer>
+
+    <script>
+      const FIRST_BOOT = [
+        "if (-not (Test-Path 'api/.env')) { Copy-Item 'api/.env.example' 'api/.env' }",
+        "docker compose --profile full up -d --build",
+        "docker compose exec api composer install --no-interaction --prefer-dist --optimize-autoloader",
+        "docker compose exec api php artisan key:generate --force",
+        "docker compose restart api queue scheduler",
+        "docker compose exec api php artisan leopardo:migrate --seed --demo",
+        "docker compose ps"
+      ].join("\n");
+      const START = "docker compose --profile full up -d";
+      const FLUTTER_SETUP = [
+        "dart pub global activate melos",
+        "Set-Location 'front\\mobile_apps'",
+        "melos bootstrap",
+        "melos run gen",
+        "melos run l10n"
+      ].join("\n");
+
+      // Add links here; each entry drives the visible URL and optional run command.
+      const GROUPS = [
+        {
+          title: "API et outils",
+          description: "Services lancés par le profil Docker Compose full.",
+          items: [
+            { name: "API — readiness", detail: "État applicatif de l'API locale.", port: 8000, path: "/api/v1/health/ready" },
+            { name: "Mailpit", detail: "Boîte de réception des courriels de développement.", port: 8025, path: "/" }
+          ]
+        },
+        {
+          title: "Applications web",
+          description: "Vitrine, console d'administration et espace entreprise.",
+          items: [
+            { name: "Site public", detail: "Accueil de la vitrine Leopardo.", port: 3000, path: "/" },
+            { name: "Connexion", detail: "Page de connexion du site web.", port: 3000, path: "/auth/login" },
+            { name: "Console admin", detail: "Administration de la plateforme.", port: 3001, path: "/" },
+            { name: "Portail tenant", detail: "Espace authentifié de l'entreprise.", port: 3002, path: "/dashboard" }
+          ]
+        },
+        {
+          title: "Vitrines publiques",
+          description: "Routes des verticales exposées par la vitrine web.",
+          items: [
+            { name: "Restaurants", detail: "Découverte des établissements.", port: 3000, path: "/restaurants" },
+            { name: "Boutiques", detail: "Vitrine commerce et retail.", port: 3000, path: "/boutiques" },
+            { name: "Hébergement", detail: "Séjours et établissements.", port: 3000, path: "/stay" },
+            { name: "Entreprises", detail: "Découverte des entreprises.", port: 3000, path: "/entreprises" },
+            { name: "Billetterie", detail: "Événements et billets.", port: 3000, path: "/billets" },
+            { name: "Pharmacies", detail: "Annuaire des pharmacies.", port: 3000, path: "/pharmacies" },
+            { name: "Opérateurs", detail: "Mobilité et opérateurs.", port: 3000, path: "/operateurs" },
+            { name: "Emploi", detail: "Offres et carrières.", port: 3000, path: "/emploi" }
+          ]
+        },
+        {
+          title: "Applications Flutter",
+          description: "Chaque commande lance un aperçu web sur le port indiqué. Le support Web dépend des plugins de l'app.",
+          items: [
+            { name: "Leopardo Public", package: "leopardo_public", port: 8080 },
+            { name: "Restaurant", package: "leopardo_restaurant_app", port: 8081 },
+            { name: "Retail", package: "leopardo_retail_app", port: 8082 },
+            { name: "Hospitality", package: "leopardo_hospitality_app", port: 8083 },
+            { name: "Trade", package: "leopardo_trade_app", port: 8084 },
+            { name: "Travel", package: "leopardo_travel_app", port: 8085 },
+            { name: "Pharmacy", package: "leopardo_pharmacy_app", port: 8086 },
+            { name: "Mobility", package: "leopardo_mobility_app", port: 8087 },
+            { name: "Careers", package: "leopardo_careers_app", port: 8088 },
+            { name: "Employee", package: "leopardo_employee", port: 8089 },
+            { name: "Manager", package: "leopardo_manager", port: 8090 },
+            { name: "HR", package: "leopardo_hr", port: 8091 },
+            { name: "Marketing", package: "leopardo_marketing", port: 8092 },
+            { name: "Platform Admin", package: "leopardo_platform_admin", port: 8093 },
+            { name: "Accounting — Android", package: "leopardo_accounting", nativeOnly: true },
+            { name: "Travel Agent", package: "leopardo_travel_agent", port: 8095 },
+            { name: "Cameras", package: "leopardo_cameras", port: 8096 },
+            { name: "POS Restaurant", package: "leopardo_pos_restaurant", port: 8097 },
+            { name: "POS Retail", package: "leopardo_pos_retail", port: 8098 }
+          ]
+        }
+      ];
+
+      const hostInput = document.getElementById("host");
+      const surfaces = document.getElementById("surfaces");
+      const status = document.getElementById("status");
+
+      function flutterCommand(item) {
+        const directory = `front\\mobile_apps\\${item.package}`;
+        if (item.nativeOnly) {
+          return `Set-Location '${directory}'; flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8000/api/v1`;
+        }
+        return `Set-Location '${directory}'; flutter run -d web-server --web-hostname localhost --web-port ${item.port} --dart-define=API_BASE_URL=http://localhost:8000/api/v1`;
+      }
+
+      function createCard(item, host) {
+        const card = document.createElement("article");
+        card.className = "card";
+
+        const heading = document.createElement("h3");
+        heading.textContent = item.name;
+        card.append(heading);
+
+        const description = document.createElement("p");
+        description.className = "muted";
+        description.textContent = item.detail || (item.nativeOnly
+          ? "App Android ; l'émulateur joint l'API via 10.0.2.2."
+          : `Aperçu local à démarrer avant ouverture · port ${item.port}.`);
+        card.append(description);
+
+        const actions = document.createElement("div");
+        actions.className = "actions";
+        if (!item.nativeOnly) {
+          const link = document.createElement("a");
+          link.href = `http://${host}:${item.port}${item.path || "/"}`;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          link.textContent = "Ouvrir";
+          actions.append(link);
+
+          const url = document.createElement("span");
+          url.className = "url muted";
+          url.textContent = `http://${host}:${item.port}${item.path || "/"}`;
+          actions.append(url);
+        }
+        card.append(actions);
+
+        if (item.package) {
+          const command = document.createElement("code");
+          command.textContent = flutterCommand(item);
+          card.append(command);
+          const copy = document.createElement("button");
+          copy.type = "button";
+          copy.textContent = "Copier la commande";
+          copy.addEventListener("click", () => copyText(flutterCommand(item)));
+          card.append(copy);
+        }
+        return card;
+      }
+
+      function render() {
+        const host = hostInput.value.trim();
+        if (!/^[a-zA-Z0-9.-]{1,253}$/.test(host)) {
+          hostInput.setCustomValidity("Entrez un nom d'hôte ou une adresse IPv4 sans schéma ni port.");
+          hostInput.reportValidity();
+          return;
+        }
+        hostInput.setCustomValidity("");
+        surfaces.replaceChildren();
+
+        for (const group of GROUPS) {
+          const section = document.createElement("section");
+          const head = document.createElement("div");
+          head.className = "section-head";
+          const title = document.createElement("h2");
+          title.textContent = group.title;
+          head.append(title);
+          const description = document.createElement("p");
+          description.className = "muted";
+          description.textContent = group.description;
+          head.append(description);
+          section.append(head);
+
+          const grid = document.createElement("div");
+          grid.className = "grid";
+          for (const item of group.items) grid.append(createCard(item, host));
+          section.append(grid);
+          surfaces.append(section);
+        }
+      }
+
+      async function copyText(text) {
+        try {
+          await navigator.clipboard.writeText(text);
+          status.textContent = "Copié dans le presse-papiers.";
+        } catch {
+          const textarea = document.createElement("textarea");
+          textarea.value = text;
+          textarea.style.position = "fixed";
+          textarea.style.opacity = "0";
+          document.body.append(textarea);
+          textarea.select();
+          const copied = document.execCommand("copy");
+          textarea.remove();
+          status.textContent = copied
+            ? "Copié dans le presse-papiers."
+            : "Copie impossible : sélectionnez la commande affichée.";
+        }
+      }
+
+      document.querySelectorAll("[data-copy]").forEach((button) => {
+        button.addEventListener("click", () => {
+          const commands = {
+            firstBoot: FIRST_BOOT,
+            start: START,
+            flutterSetup: FLUTTER_SETUP
+          };
+          copyText(commands[button.dataset.copy]);
+        });
+      });
+      document.getElementById("update-host").addEventListener("click", render);
+      hostInput.addEventListener("keydown", (event) => {
+        if (event.key === "Enter") render();
+      });
+      render();
+    </script>
+  </body>
+</html>

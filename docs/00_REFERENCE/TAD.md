@@ -30,18 +30,17 @@ Principes directeurs :
 leopardo-hr/
 ├── api/                  Laravel (PHP 8.4) — cœur métier, API REST v1
 ├── front/
-│   ├── web/              Next.js 16 — vitrine + dashboard tenant (Vercel)
+│   ├── web/              Next.js 16 — vitrine marketing + espaces metier (Vercel)
 │   ├── web-offline/      Next.js — PWA offline-first du bridge Edge (leopardo.local)
 │   ├── admin-dashboard/  Vue 3 — super-admin plateforme
-│   ├── marketplace/      Next.js — marketplace publique
-│   ├── travel-web/       Next.js — front TravelAgency
-│   ├── mobile_apps/      Flutter — 8 apps + package leopardo_core (melos)
+│   ├── dashboard/        Next.js — espace entreprise authentifie (app.leopardo-rh.com)
+│   ├── mobile_apps/      Flutter — 21 packages (melos) : leopardo_core, leopardo_surface, 11 apps métier, 8 apps grand public
 │   └── zkteco-kiosk/     Kiosque HTML/JS — pointage biométrique ZKTeco
 ├── edge/                 Bridge on-prem ↔ cloud (Caddy, supervisord, install.sh)
 ├── shared/i18n/          Traductions partagées (fr, en, ar, tr)
 ├── dev-hub/              SDK + OpenAPI (openapi/v1.yaml généré, vérifié en CI)
 ├── docs/                 Documentation (dont ce référentiel)
-└── .github/workflows/    ~72 pipelines CI/CD
+└── .github/workflows/    89 workflows CI/CD
 ```
 
 ## 3. Backend — Laravel DDD
@@ -104,12 +103,11 @@ seeds, feature flags) sans copier les modules transversaux.
 
 | Surface | Stack | Rôle |
 |---|---|---|
-| `front/web` | Next.js 16 (App Router), React, Tailwind, framer-motion | Vitrine + dashboard tenant (tous les espaces métier : restaurant, fuel, travel, VTC…) |
+| `front/web` | Next.js 16 (App Router), React, Tailwind, framer-motion | Vitrine marketing + espaces métier tenant (restaurant, fuel, travel, VTC…) |
 | `front/web-offline` | Next.js PWA | Interface servie par le bridge Edge en local, offline-first |
 | `front/admin-dashboard` | Vue 3, Pinia, composables | Super-admin plateforme (tenants, solutions, subscriptions, support) |
-| `front/marketplace` | Next.js | Marketplace publique |
-| `front/travel-web` | Next.js | Front TravelAgency |
-| `front/mobile_apps` | Flutter (melos), `leopardo_core` partagé | 8 apps : employee, manager, hr, marketing, accounting, cameras, platform_admin, travel_agent |
+| `front/dashboard` | Next.js 16 (App Router) | Espace entreprise authentifié, extrait de `front/web` (ADR-0039 §3, #10311) — CI propre : `dashboard-ci.yml` |
+| `front/mobile_apps` | Flutter (melos), `leopardo_core` + `leopardo_surface` partagés | 21 packages (source unique : `melos.yaml`) — 11 apps métier (employee, manager, hr, marketing, accounting, cameras, platform_admin, travel_agent, pos_retail, pos_restaurant, public) et 8 apps grand public dédiées par verticale (assemblage du moteur `leopardo_surface`) |
 | `front/zkteco-kiosk` | HTML/JS | Pointage biométrique sur kiosque |
 
 Internationalisation : catalogues JSON partagés (`shared/i18n/`,

@@ -60,7 +60,7 @@ const copyByLocale: Record<AppLocale, Copy> = {
     ],
     cta: 'Voir le pointage en action',
     ctaSecondary: 'Découvrir les apps mobiles',
-    visualAlt: 'Application mobile Leopardo : pointage et présence en temps réel',
+    visualAlt: 'Écran du kiosque de pointage Leopardo',
     visualChips: ['ZKTeco', 'NFC', 'QR', 'GPS', 'Hors ligne'],
   },
   en: {
@@ -87,7 +87,7 @@ const copyByLocale: Record<AppLocale, Copy> = {
     ],
     cta: 'See attendance in action',
     ctaSecondary: 'Discover the mobile apps',
-    visualAlt: 'Leopardo mobile app: clock-in and real-time attendance',
+    visualAlt: 'Leopardo attendance kiosk screen',
     visualChips: ['ZKTeco', 'NFC', 'QR', 'GPS', 'Offline'],
   },
   tr: {
@@ -114,7 +114,7 @@ const copyByLocale: Record<AppLocale, Copy> = {
     ],
     cta: 'Yoklamayı canlı görün',
     ctaSecondary: 'Mobil uygulamaları keşfedin',
-    visualAlt: 'Leopardo mobil uygulaması: giriş-çıkış ve gerçek zamanlı yoklama',
+    visualAlt: 'Leopardo yoklama kiosku ekranı',
     visualChips: ['ZKTeco', 'NFC', 'QR', 'GPS', 'Çevrimdışı'],
   },
   ar: {
@@ -141,7 +141,7 @@ const copyByLocale: Record<AppLocale, Copy> = {
     ],
     cta: 'شاهد الحضور أثناء العمل',
     ctaSecondary: 'اكتشف تطبيقات الجوال',
-    visualAlt: 'تطبيق Leopardo على الجوال: تسجيل الحضور في الوقت الفعلي',
+    visualAlt: 'شاشة كشك تسجيل الحضور من ليوباردو',
     visualChips: ['ZKTeco', 'NFC', 'QR', 'GPS', 'دون اتصال'],
   },
 };
@@ -228,13 +228,13 @@ export function ZKTecoHookSection({ locale = 'fr' }: ZKTecoHookSectionProps) {
             className="relative"
           >
             <div className="absolute -inset-4 rounded-3xl bg-gradient-to-r from-emerald-500/20 to-cyan-500/20 blur-2xl" aria-hidden="true" />
-            <div className="relative mx-auto max-w-sm overflow-hidden rounded-3xl border border-slate-200/80 bg-white p-2 shadow-2xl shadow-emerald-950/15 dark:border-slate-700/80 dark:bg-slate-900">
+            <div className="relative mx-auto w-full max-w-2xl overflow-hidden rounded-3xl border border-slate-200/80 bg-white p-2 shadow-2xl shadow-emerald-950/15 dark:border-slate-700/80 dark:bg-slate-900">
               <div className="overflow-hidden rounded-2xl">
                 <Image
-                  src="/screenshots/mobile-attendance.png"
+                  src="/screenshots/kiosk/pointage.png"
                   alt={copy.visualAlt}
-                  width={390}
-                  height={844}
+                  width={1440}
+                  height={1080}
                   className="h-auto w-full"
                 />
               </div>

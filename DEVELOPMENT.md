@@ -5,7 +5,7 @@ Guide pour les nouveaux contributeurs. Pour les regles agent/CI, voir `AGENTS.md
 ## Prerequisites
 
 - **Docker** >= 24 + **Docker Compose** v2
-- **Node.js** >= 20 (pour le dashboard admin et la vitrine Next.js)
+- **Node.js** >= 22.13 + **npm** >= 10 (requis par les dépendances PDF/Next.js)
 - **PHP** >= 8.4.1 + Composer >= 2.6 (pour le backend Laravel — le lock Composer contient des composants Symfony 8.x qui exigent PHP 8.4.1+, cf. issue #3819)
 - **Flutter** >= 3.22 (pour l'application mobile)
 - **PostGIS** (obligatoire pour le backend) — la migration `enable_postgis_extension`
@@ -51,24 +51,64 @@ Deux points valent d'être connus avant de déboguer ce script :
 ## Quick Start (Docker)
 
 ```bash
-# 1. Clone the repo
+# 1. Cloner le dépôt
 git clone https://github.com/kitokoh/leopardo-hr.git
 cd leopardo-hr
 
-# 2. Copy environment
-cp api/.env.example api/.env
+# 2. Copier l'environnement API sans écraser un fichier existant
+if (-not (Test-Path 'api/.env')) { Copy-Item 'api/.env.example' 'api/.env' }
 
-# 3. Start all services
-make install      # = docker compose up -d --build + migrate + seed
-# OR manually:
-docker compose up -d --build
-docker compose exec api php artisan leopardo:migrate --seed
+# 3. Construire et démarrer API, PostgreSQL/PostGIS, Redis, workers,
+#    Mailpit et les trois fronts web
+docker compose --profile full up -d --build
 
-# 4. Access
-# Backend API:      http://localhost:8000/api/v1/health
-# Admin dashboard:  http://localhost:5173 (after npm run dev)
-# Vitrine Next.js:  http://localhost:3000 (after npm run dev)
+# 4. Première installation API (les commandes survivent au démarrage à froid)
+docker compose exec api composer install --no-interaction --prefer-dist --optimize-autoloader
+docker compose exec api php artisan key:generate --force
+docker compose restart api queue scheduler
+docker compose exec api php artisan leopardo:migrate --seed --demo
+
+# 5. Vérifier les services et ouvrir LOCAL_DEV.html
+docker compose ps
 ```
+
+| Surface | Adresse locale |
+|---|---|
+| API (readiness) | <http://localhost:8000/api/v1/health/ready> |
+| Site public et vitrines | <http://localhost:3000> |
+| Console admin | <http://localhost:3001> |
+| Portail tenant | <http://localhost:3002/dashboard> |
+| Mailpit | <http://localhost:8025> |
+
+Le portail [`LOCAL_DEV.html`](LOCAL_DEV.html) contient les routes des vitrines
+publiques et les commandes prêtes à copier pour les aperçus Flutter. Les
+services Docker publient leurs ports sur `127.0.0.1` uniquement ; l'émulateur
+Android peut joindre l'API sur `10.0.2.2:8000`.
+
+### Démarrage web natif (sans conteneurs front)
+
+Après avoir démarré l'API et les dépendances avec Docker, les trois fronts
+peuvent aussi tourner directement sous Windows :
+
+```powershell
+npm ci --prefix front/web
+npm ci --prefix front/admin-dashboard
+npm ci --prefix front/dashboard
+if (-not (Test-Path 'front/web/.env.local')) {
+    Copy-Item 'front/web/.env.local.example' 'front/web/.env.local'
+}
+if (-not (Test-Path 'front/dashboard/.env.local')) {
+    Copy-Item 'front/dashboard/.env.local.example' 'front/dashboard/.env.local'
+}
+
+# Dans des terminaux séparés, depuis la racine du dépôt :
+npm run web:dev       # http://localhost:3000
+npm run admin:dev     # http://localhost:3001
+npm run tenant:dev     # http://localhost:3002
+```
+
+Le profil `full` et les commandes npm utilisent le même plan de ports ; ne les
+exécutez pas simultanément si les ports 3000–3002 sont déjà occupés.
 
 > **Recette sur un environnement déployé (issue #7304)** : un environnement peut
 > répondre `200` en servant un commit vieux de 50 PR. Avant toute campagne QA,
@@ -341,8 +381,8 @@ Key variables for `api/.env`:
 ```bash
 cd front/admin-dashboard
 
-npm install
-npm run dev       # http://localhost:5173
+npm ci
+npm run dev       # http://localhost:3001
 npm run build     # Production build
 npm run lint      # ESLint
 ```
@@ -361,9 +401,17 @@ npm run lint      # ESLint
 ```bash
 cd front/web
 
-npm install
+npm ci
 npm run dev       # http://localhost:3000
 npm run build
+```
+
+## Portail tenant (Next.js)
+
+```powershell
+npm ci --prefix front/dashboard
+Copy-Item 'front/dashboard/.env.local.example' 'front/dashboard/.env.local'
+npm run tenant:dev       # http://localhost:3002
 ```
 
 ### Blog Articles
@@ -384,17 +432,24 @@ Content here...
 
 ## Mobile (Flutter)
 
-Voir [`front/mobile_apps/README.md`](front/mobile_apps/README.md) pour le detail par app
-(`leopardo_core`, `leopardo_employee`, `leopardo_manager`, `leopardo_hr`, `leopardo_marketing`, `leopardo_platform_admin`).
+Voir [`front/mobile_apps/README.md`](front/mobile_apps/README.md) pour le détail
+des apps. Pour un premier démarrage, activer le support web Flutter, puis
+préparer les dépendances et le code généré depuis la racine du dépôt :
 
 ```bash
-cd front/mobile_apps/leopardo_employee
-
+cd front/mobile_apps
+melos bootstrap
+melos run gen
+melos run l10n
+cd leopardo_employee
 flutter pub get
-flutter analyze
-flutter test
-flutter build apk --release
+flutter run -d web-server --web-hostname localhost --web-port 8089
 ```
+
+Sous Windows, si Flutter demande les liens symboliques, activer **Developer
+Mode** dans les paramètres système puis relancer le terminal. Certains plugins
+et l'app `leopardo_accounting` nécessitent Android ; une machine virtuelle
+Android/SDK est facultative pour les aperçus web.
 
 ### Architecture
 

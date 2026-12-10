@@ -4,7 +4,6 @@ import { motion } from 'framer-motion';
 import { Building2, Globe2, Layers, ShieldCheck } from 'lucide-react';
 import type { AppLocale } from '@/lib/i18n';
 import { HeroTrustBadge } from '../hero/HeroProductShowcase';
-import { AnimatedCounter } from '../AnimatedCounter';
 
 /**
  * PA2-MKT-006: this section previously showed "500+ active companies",
@@ -16,13 +15,12 @@ import { AnimatedCounter } from '../AnimatedCounter';
  * is a fabricated number, exactly the "chiffres non trompeurs" risk this
  * ticket flags.
  *
- * Replaced with 4 claims that are true today and checkable directly in
+ * Replaced with product facts that are true today and checkable directly in
  * the repository, none of which imply a customer count or an SLA that
  * was never measured: number of country-specific payroll rule engines
- * actually implemented, number of supported product locales, number of
- * mobile/web/kiosk surfaces that make up the product, and the size of
- * the automated backend test suite (a real engineering signal a
- * technical evaluator can verify, unlike a marketing number).
+ * actually implemented, number of supported product locales, and number of
+ * mobile/web/kiosk surfaces that make up the product. Internal test-suite
+ * size is not a customer benefit, so it is intentionally not shown here.
  */
 type MetricItem = {
   icon: React.ReactNode;
@@ -35,25 +33,21 @@ const metricsByLocale: Record<AppLocale, MetricItem[]> = {
     { icon: <Globe2 className="w-6 h-6" />, value: '21', label: 'Pays au catalogue de paie' },
     { icon: <Layers className="w-6 h-6" />, value: '4', label: 'Langues produit (FR/EN/TR/AR)' },
     { icon: <Building2 className="w-6 h-6" />, value: '7', label: 'Surfaces produit (web, mobile, kiosk)' },
-    { icon: <ShieldCheck className="w-6 h-6" />, value: '1000+', label: 'Fichiers de tests backend' },
   ],
   en: [
     { icon: <Globe2 className="w-6 h-6" />, value: '21', label: 'Countries in the payroll catalog' },
     { icon: <Layers className="w-6 h-6" />, value: '4', label: 'Product languages (FR/EN/TR/AR)' },
     { icon: <Building2 className="w-6 h-6" />, value: '7', label: 'Product surfaces (web, mobile, kiosk)' },
-    { icon: <ShieldCheck className="w-6 h-6" />, value: '1000+', label: 'Backend test files' },
   ],
   tr: [
     { icon: <Globe2 className="w-6 h-6" />, value: '21', label: 'Bordro kataloğundaki ülke' },
     { icon: <Layers className="w-6 h-6" />, value: '4', label: 'Ürün dili (FR/EN/TR/AR)' },
     { icon: <Building2 className="w-6 h-6" />, value: '7', label: 'Ürün yüzeyi (web, mobil, kiosk)' },
-    { icon: <ShieldCheck className="w-6 h-6" />, value: '1000+', label: 'Backend test dosyası' },
   ],
   ar: [
     { icon: <Globe2 className="w-6 h-6" />, value: '21', label: 'دولة في كتالوج الرواتب' },
     { icon: <Layers className="w-6 h-6" />, value: '4', label: 'لغات المنتج (FR/EN/TR/AR)' },
     { icon: <Building2 className="w-6 h-6" />, value: '7', label: 'واجهات المنتج (ويب، موبايل، كشك)' },
-    { icon: <ShieldCheck className="w-6 h-6" />, value: '1000+', label: 'ملف اختبار للخلفية' },
   ],
 };
 
@@ -87,7 +81,7 @@ export function SocialProofMetrics({ locale = 'fr' }: SocialProofMetricsProps) {
       <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHZpZXdCb3g9IjAgMCA0MCA0MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48Y2lyY2xlIGN4PSIyMCIgY3k9IjIwIiByPSIxIiBmaWxsPSJyZ2JhKDI1NSwyNTUsMjU1LDAuMSkiLz48L3N2Zz4=')] opacity-50" />
 
       <div className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-3 sm:gap-8">
           {metrics.map((metric, index) => (
             <motion.div
               key={metric.label}
@@ -101,7 +95,7 @@ export function SocialProofMetrics({ locale = 'fr' }: SocialProofMetricsProps) {
                 {metric.icon}
               </div>
               <div className="text-3xl sm:text-4xl font-black text-white tracking-tight mb-1 drop-shadow-sm">
-                <AnimatedCounter value={metric.value} />
+                {metric.value}
               </div>
               <div className="text-sm text-white/80 font-medium">
                 {metric.label}

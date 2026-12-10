@@ -30,6 +30,9 @@ describe('SocialProofMetrics', () => {
     expect(screen.getByText('Countries in the payroll catalog')).toBeInTheDocument();
     expect(screen.getByText('Product languages (FR/EN/TR/AR)')).toBeInTheDocument();
     expect(screen.getByText('Product surfaces (web, mobile, kiosk)')).toBeInTheDocument();
-    expect(screen.getByText('Backend test files')).toBeInTheDocument();
+    expect(screen.queryByText('Backend test files')).not.toBeInTheDocument();
+    expect(screen.getByText('21')).toBeInTheDocument();
+    expect(screen.getByText('4')).toBeInTheDocument();
+    expect(screen.getByText('7')).toBeInTheDocument();
   });
 });

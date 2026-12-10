@@ -1,131 +1,114 @@
-# Quick Start Guide — Leopardo
+# Démarrage rapide — Leopardo
 
-Welcome to Leopardo! This guide will help you get your environment set up and make your first API call in minutes.
+Le parcours recommandé utilise Docker Compose et fonctionne depuis un clone
+neuf sous Windows, macOS ou Linux. Le portail local [`LOCAL_DEV.html`](../LOCAL_DEV.html)
+rassemble ensuite les liens des surfaces et les commandes Flutter.
 
-## Fast Track (Docker) — recommandé
+## Prérequis
 
-**Prérequis** : Docker >= 24 + Docker Compose v2 (`docker compose`, pas `docker-compose`)
+- Docker Desktop ou Docker Engine avec Docker Compose v2.
+- Git.
+- Node.js >= 22.13 et npm >= 10 pour lancer les fronts sur l'hôte.
+- Flutter/Dart et Melos uniquement pour lancer les applications Flutter.
 
-```bash
-# 1. Cloner le dépôt
+## Démarrer toute la stack
+
+Depuis PowerShell à la racine du dépôt :
+
+```powershell
 git clone https://github.com/kitokoh/leopardo-hr.git
-cd leopardo-hr
+Set-Location leopardo-hr
 
-# 2. Copier l'environnement (comme documenté dans DEVELOPMENT.md)
-cp api/.env.example api/.env
+if (-not (Test-Path 'api/.env')) {
+    Copy-Item 'api/.env.example' 'api/.env'
+}
 
-# 3. Démarrer les services
-docker compose up -d --build postgres redis api
-
-# 4. Installer les dépendances + générer la clé APP_KEY
-docker compose exec api composer install --no-interaction --prefer-dist
+docker compose --profile full up -d --build
+docker compose exec api composer install --no-interaction --prefer-dist --optimize-autoloader
 docker compose exec api php artisan key:generate --force
+docker compose restart api queue scheduler
+docker compose exec api php artisan leopardo:migrate --seed --demo
+docker compose ps
+```
 
-# 5. Redémarrer l'API pour qu'elle prenne en compte la nouvelle APP_KEY
-#    (php artisan serve lit .env une seule fois au démarrage — cf. issue #1591)
-docker compose restart api
+Le bind-mount de `api/` ne contient pas `vendor/` sur un nouveau clone. C'est
+pourquoi `composer install` est une étape obligatoire avant les migrations.
+La clé générée est locale et ne doit pas être partagée.
 
-# 6. Lancer les migrations (schema public + shared_tenants) et le seed de démo
+| Surface | URL |
+|---|---|
+| API — readiness | <http://localhost:8000/api/v1/health/ready> |
+| Site public / vitrines | <http://localhost:3000> |
+| Console admin | <http://localhost:3001> |
+| Portail tenant | <http://localhost:3002/dashboard> |
+| Mailpit | <http://localhost:8025> |
+
+Compose publie les ports sur `127.0.0.1` uniquement. L'émulateur Android peut
+joindre l'API sur `10.0.2.2:8000`. Pour les routes publiques disponibles,
+ouvrir `LOCAL_DEV.html` ou consulter le [README web](../front/web/README.md).
+
+## Démarrer uniquement l'API
+
+Pour travailler sans les conteneurs front :
+
+```powershell
+docker compose up -d postgres redis api queue scheduler
+docker compose exec api composer install --no-interaction --prefer-dist --optimize-autoloader
+docker compose exec api php artisan key:generate --force
+docker compose restart api queue scheduler
 docker compose exec api php artisan leopardo:migrate --seed --demo
 ```
 
-Votre API est maintenant disponible sur `http://localhost:8000/api/v1/health`.
+L'API répond sur <http://localhost:8000/api/v1/health/ready>.
 
-> **Pourquoi `leopardo:migrate` et pas `artisan migrate` ?**
-> Leopardo utilise un modèle multi-tenant hybride à deux schemas PostgreSQL.
-> La commande custom `leopardo:migrate` bascule le `search_path` et joue les
-> migrations `database/migrations/public/` puis `database/migrations/tenant/`
-> dans le bon ordre. Voir `docs/architecture/MULTITENANCY.md`.
+## Démarrer les fronts sur l'hôte
 
----
+Après avoir démarré l'API, installer les dépendances une fois :
 
-## Frontend (optionnel)
-
-### Admin Dashboard (Vue.js)
-
-```bash
-cd front/admin-dashboard
-cp .env.example .env        # ou configurer VITE_API_URL si nécessaire
-npm install
-npm run dev                 # http://localhost:5173
+```powershell
+npm ci --prefix front/web
+npm ci --prefix front/admin-dashboard
+npm ci --prefix front/dashboard
+if (-not (Test-Path 'front/web/.env.local')) {
+    Copy-Item 'front/web/.env.local.example' 'front/web/.env.local'
+}
+if (-not (Test-Path 'front/dashboard/.env.local')) {
+    Copy-Item 'front/dashboard/.env.local.example' 'front/dashboard/.env.local'
+}
 ```
 
-#### Build de production (obligatoire avant tout déploiement)
+Lancer chaque front dans son propre terminal, depuis la racine :
 
-Le build de production **refuse** de s'exécuter sans URL d'API :
-
-```bash
-cd front/admin-dashboard
-cp .env.example .env
-# Renseigner l'une des deux variables (voir .env.example pour la priorité) :
-#   VITE_API_PROXY_BASE_URL  → recommandé (proxy stable, pas de rebuild à la bascule)
-#   VITE_API_URL             → appel direct, réservé au dev local
-echo 'VITE_API_URL=http://localhost:8000/api/v1' >> .env
-npm run build
+```powershell
+npm run web:dev       # http://localhost:3000
+npm run admin:dev     # http://localhost:3001
+npm run tenant:dev    # http://localhost:3002
 ```
 
-Sans cette variable, `npm run build` s'arrête sur
-« URL d'API manquante : le build production exige `VITE_API_PROXY_BASE_URL` ou `VITE_API_URL` ».
+Ne pas lancer les fronts natifs et le profil Compose `full` simultanément :
+ils utilisent les mêmes ports locaux.
 
-### Vitrine Web (Next.js)
+## Applications Flutter
 
-```bash
-cd front/web
-cp .env.local.example .env.local   # #R11 : NEXT_PUBLIC_API_URL doit pointer sur http://localhost:8000
-npm install
-npm run dev                        # http://localhost:3000
+Installer Flutter, activer le support Web et Melos, puis préparer une fois les
+dépendances et les fichiers générés :
+
+```powershell
+dart pub global activate melos
+Set-Location front/mobile_apps
+melos bootstrap
+melos run gen
+melos run l10n
 ```
 
----
+Ensuite lancer l'app choisie avec la commande affichée dans le portail local.
+Les aperçus web sont optionnels et peuvent dépendre du support Web de chaque
+plugin. `leopardo_accounting` est Android uniquement. Sous Windows, activer le
+**Developer Mode** si Flutter signale que les liens symboliques sont requis.
+Un SDK/émulateur Android n'est nécessaire que pour les apps ou plugins natifs.
 
-## Installation manuelle (PHP/Laravel sans Docker)
+## Migrations tenant
 
-**Prérequis** : PHP >= 8.4.1, Composer >= 2.6, PostgreSQL.
-
-```bash
-cd api
-
-# 1. Dépendances
-composer install
-
-# 2. Environnement
-cp .env.example .env
-php artisan key:generate          # obligatoire avant la migration
-
-# 3. Migrations
-php artisan leopardo:migrate --seed
-
-# 4. Serveur de développement
-php artisan serve
-```
-
----
-
-## App Mobile (Flutter)
-
-> Les apps mobiles sont dans `front/mobile_apps/` (`leopardo_employee`, `leopardo_manager`, `leopardo_hr`, `leopardo_platform_admin`).
-
-```bash
-cd front/mobile_apps/leopardo_employee
-flutter pub get
-flutter run
-```
-
----
-
-## Comptes démo
-
-Après `--seed --demo`, les comptes suivants sont disponibles :
-
-| Rôle | Email | Mot de passe |
-|------|-------|-------------|
-| Manager principal | `ahmed.benali@techcorp-algerie.dz` | `password123` |
-
----
-
-## Prochaines étapes
-
-- [Architecture du système](architecture/ARCHITECTURE.md)
-- [Guide de développement complet](../DEVELOPMENT.md)
-- [Directives de contribution](contributing/GUIDELINES.md)
-- [Référence API](api/README.md)
+Utiliser `leopardo:migrate`, et non `artisan migrate` : la commande orchestre
+les migrations publiques et tenant dans le bon ordre et avec le bon
+`search_path`. Voir [l'architecture multi-tenant](../docs/architecture/MULTITENANCY.md).

@@ -152,7 +152,7 @@ export function HeroSection({
             titre ne peut plus « flotter » au-dessus des cartes. Le titre reste
             lisible sur le ciel étoilé grâce au voile radial et au liseré
             (`.hero-stage-title-scrim` / `.hero-stage-title-text`). */}
-        <div className="relative z-10 flex min-h-0 flex-1 flex-col px-4 pt-[6vh] sm:px-6 sm:pt-[5vh]">
+        <div className="relative z-10 flex min-h-0 flex-1 flex-col px-4 pt-24 sm:px-6 sm:pt-28">
           <div className="relative mx-auto w-full max-w-5xl shrink-0">
             <div aria-hidden="true" className="hero-stage-title-scrim absolute -inset-x-8 -inset-y-10 sm:-inset-x-16" />
             <motion.h1

@@ -14,6 +14,8 @@ __pycache__/
 .venv/
 venv/
 node_modules/
+# Store pnpm local (cache de paquets, peut peser des Go — jamais committe)
+.pnpm-store/
 .mypy_cache/
 .pytest_cache/
 target/

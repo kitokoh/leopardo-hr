@@ -36,7 +36,7 @@ const screensByLocale: Record<AppLocale, { badge: string; title: string; titleHi
         features: ['KPI temps reel', 'Gestion paie multi-pays', 'Pipeline recrutement', 'Exports CSV/PDF'],
         gradient: 'from-emerald-500 to-cyan-500',
         mockup: 'desktop',
-        screenshotSrc: '/screenshots/web-dashboard.png',
+        screenshotSrc: '/screenshots/web/dashboard.png',
         screenshotAlt: 'Capture du dashboard admin Leopardo',
       },
       {
@@ -46,8 +46,7 @@ const screensByLocale: Record<AppLocale, { badge: string; title: string; titleHi
         features: ['Pointage GPS/biometrique', 'Bulletins de paie', 'Demandes de conges', 'Notifications push'],
         gradient: 'from-violet-500 to-purple-500',
         mockup: 'mobile',
-        screenshotSrc: '/screenshots/mobile-attendance.png',
-        screenshotAlt: "Capture de l'ecran de pointage de l'app mobile employe",
+        screenshotAlt: "Aperçu illustratif de l'application mobile employé",
       },
       {
         icon: <TabletSmartphone className="w-6 h-6" />,
@@ -71,7 +70,7 @@ const screensByLocale: Record<AppLocale, { badge: string; title: string; titleHi
         features: ['Real-time KPIs', 'Multi-country payroll', 'Recruitment pipeline', 'CSV/PDF exports'],
         gradient: 'from-emerald-500 to-cyan-500',
         mockup: 'desktop',
-        screenshotSrc: '/screenshots/web-dashboard.png',
+        screenshotSrc: '/screenshots/web/dashboard.png',
         screenshotAlt: 'Leopardo admin dashboard screenshot',
       },
       {
@@ -81,8 +80,7 @@ const screensByLocale: Record<AppLocale, { badge: string; title: string; titleHi
         features: ['GPS/biometric check-in', 'Pay slips', 'Leave requests', 'Push notifications'],
         gradient: 'from-violet-500 to-purple-500',
         mockup: 'mobile',
-        screenshotSrc: '/screenshots/mobile-attendance.png',
-        screenshotAlt: 'Employee mobile app attendance screen screenshot',
+        screenshotAlt: 'Illustrative preview of the employee mobile app',
       },
       {
         icon: <TabletSmartphone className="w-6 h-6" />,
@@ -106,7 +104,7 @@ const screensByLocale: Record<AppLocale, { badge: string; title: string; titleHi
         features: ['Gercek zamanli KPI', 'Cok ulkeli bordro', 'Ise alim hatti', 'CSV/PDF ihracat'],
         gradient: 'from-emerald-500 to-cyan-500',
         mockup: 'desktop',
-        screenshotSrc: '/screenshots/web-dashboard.png',
+        screenshotSrc: '/screenshots/web/dashboard.png',
         screenshotAlt: 'Leopardo IK yonetici paneli ekran goruntusu',
       },
       {
@@ -116,8 +114,7 @@ const screensByLocale: Record<AppLocale, { badge: string; title: string; titleHi
         features: ['GPS/biyometrik giris', 'Maas bordrolari', 'Izin talepleri', 'Push bildirimler'],
         gradient: 'from-violet-500 to-purple-500',
         mockup: 'mobile',
-        screenshotSrc: '/screenshots/mobile-attendance.png',
-        screenshotAlt: 'Calisan mobil uygulamasi puantaj ekrani goruntusu',
+        screenshotAlt: 'Calisan mobil uygulamasinin temsili gorunumu',
       },
       {
         icon: <TabletSmartphone className="w-6 h-6" />,
@@ -141,7 +138,7 @@ const screensByLocale: Record<AppLocale, { badge: string; title: string; titleHi
         features: ['مؤشرات فورية', 'رواتب متعددة البلدان', 'خط أنابيب التوظيف', 'تصدير CSV/PDF'],
         gradient: 'from-emerald-500 to-cyan-500',
         mockup: 'desktop',
-        screenshotSrc: '/screenshots/web-dashboard.png',
+        screenshotSrc: '/screenshots/web/dashboard.png',
         screenshotAlt: 'لقطة شاشة للوحة تحكم الإدارة في ليوباردو للموارد البشرية',
       },
       {
@@ -151,8 +148,7 @@ const screensByLocale: Record<AppLocale, { badge: string; title: string; titleHi
         features: ['تسجيل GPS/بيومتري', 'كشوف الرواتب', 'طلبات الإجازة', 'إشعارات فورية'],
         gradient: 'from-violet-500 to-purple-500',
         mockup: 'mobile',
-        screenshotSrc: '/screenshots/mobile-attendance.png',
-        screenshotAlt: 'لقطة شاشة لشاشة الحضور في تطبيق الموظف المحمول',
+        screenshotAlt: 'معاينة توضيحية لتطبيق الموظف على الهاتف',
       },
       {
         icon: <TabletSmartphone className="w-6 h-6" />,

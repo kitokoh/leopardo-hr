@@ -54,15 +54,16 @@ services:
         condition: service_healthy
       redis:
         condition: service_started
-    # #7996 : sonde HTTP réelle (ni curl ni wget dans php:8.4-cli-bookworm —
-    # on passe par PHP). /api/v1/health renvoie 503 si la base tombe : la
-    # sonde reflète alors l'indisponibilité. Tant que `composer install`
-    # n'a pas tourné (voir `command:` ci-dessous), le conteneur est
-    # « unhealthy » — c'est honnête : il ne sert encore rien.
+    # #7996 : liveness TCP via PHP (ni curl ni wget dans php:8.4-cli-bookworm).
+    # Ne pas appeler `/api/v1/health` ici : sous Docker Desktop/Windows avec le
+    # bind-mount du dépôt, le bootstrap Laravel dépasse régulièrement 5 s et
+    # chaque sonde occupe le serveur PHP mono-processus. PostgreSQL et Redis
+    # ont leurs propres healthchecks ; la readiness applicative reste exposée
+    # par `/api/v1/health/ready`.
     healthcheck:
-      test: ["CMD", "php", "-r", "exit(@file_get_contents('http://127.0.0.1:8000/api/v1/health') !== false ? 0 : 1);"]
+      test: ["CMD", "php", "-r", "exit(@fsockopen('127.0.0.1', 8000, timeout: 2) !== false ? 0 : 1);"]
       interval: 30s
-      timeout: 5s
+      timeout: 3s
       retries: 3
       start_period: 30s
     # `./api` is bind-mounted over the image's /var/www/html, so a fresh clone
@@ -80,6 +81,7 @@ services:
   postgres:
     image: postgis/postgis:16-3.5-alpine
     container_name: leopardo-postgres
+    restart: unless-stopped
     environment:
       POSTGRES_DB: leopardo
       POSTGRES_USER: leopardo
@@ -107,6 +109,7 @@ services:
   redis:
     image: redis:7-alpine
     container_name: leopardo-redis
+    restart: unless-stopped
     # #7847 : port publié sur 127.0.0.1 uniquement (pas d'exposition LAN).
     ports:
       - "127.0.0.1:6379:6379"
@@ -224,6 +227,7 @@ services:
   mailpit:
     image: axllent/mailpit:v1.31.2 # pinné (règle #3972 : jamais de latest flottant)
     container_name: leopardo-mailpit
+    restart: unless-stopped
     # #7996 : publication sur 127.0.0.1 uniquement (cf. postgres/redis #7847)
     # — l'UI web et le SMTP de dev ne quittent pas la loopback.
     ports:
@@ -239,14 +243,17 @@ services:
     container_name: leopardo-dashboard
     # #7996 : publication sur 127.0.0.1 uniquement (cf. postgres/redis #7847).
     ports:
-      - "127.0.0.1:3000:3000"
+      - "127.0.0.1:3001:3000"
     volumes:
       - ./front/admin-dashboard:/app
       - /app/node_modules
+    restart: unless-stopped
+    environment:
+      VITE_API_URL: http://localhost:8000/api/v1
     profiles:
       - full
     # #7996 : le dev server Vite est sondé en HTTP via le node de l'image
-    # (node:20-alpine — ni curl installé, fetch est natif depuis Node 18).
+    # (node:22-alpine — ni curl installé, fetch est natif depuis Node 18).
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
       interval: 30s
@@ -261,10 +268,18 @@ services:
     container_name: leopardo-web
     # #7996 : publication sur 127.0.0.1 uniquement (cf. postgres/redis #7847).
     ports:
-      - "127.0.0.1:3001:3001"
+      - "127.0.0.1:3000:3001"
     volumes:
       - ./front/web:/app
       - /app/node_modules
+    restart: unless-stopped
+    environment:
+      API_PROXY_TARGET: http://api:8000/api/v1
+      BACKEND_API_URL: http://api:8000/api/v1
+      NEXT_PUBLIC_API_URL: http://localhost:8000/api/v1
+      NEXT_PUBLIC_API_DIRECT: "false"
+      NEXT_PUBLIC_SITE_URL: http://localhost:3000
+      NEXT_PUBLIC_ADMIN_URL: http://localhost:3001
     profiles:
       - full
     # #7996 : dev server Next.js sondé en HTTP via le node de l'image
@@ -275,6 +290,34 @@ services:
       timeout: 5s
       retries: 3
       start_period: 60s
+
+  tenant:
+    build:
+      context: ./front/dashboard
+      dockerfile: Dockerfile.dev
+    container_name: leopardo-tenant
+    ports:
+      - "127.0.0.1:3002:3000"
+    volumes:
+      - ./front/dashboard:/app
+      - /app/node_modules
+      - /app/.next
+    restart: unless-stopped
+    environment:
+      API_PROXY_TARGET: http://api:8000/api/v1
+      BACKEND_API_URL: http://api:8000/api/v1
+      NEXT_PUBLIC_API_URL: http://localhost:8000/api/v1
+      NEXT_PUBLIC_API_DIRECT: "false"
+      NEXT_PUBLIC_SITE_URL: http://localhost:3002
+      NODE_ENV: development
+    profiles:
+      - full
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/dashboard').then(r=>process.exit(r.status<500?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 90s
 
 volumes:
   pgdata:

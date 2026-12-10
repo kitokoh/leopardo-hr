@@ -99,6 +99,14 @@ return [
         'http://localhost:3000',
         'http://localhost:3001',
         'http://localhost:5173',
+        // Local tenant portal, isolated public vitrines (3011-3018) and
+        // Flutter web previews (8080-8098) stay explicit and loopback-only.
+        ... (in_array(env('APP_ENV', 'production'), ['local', 'testing'], true)
+            ? array_map(
+                static fn (int $port): string => 'http://localhost:'.$port,
+                array_merge([3002], range(3011, 3018), range(8080, 8098)),
+            )
+            : []),
         // Isolated admin E2E preview (Vite preview on loopback).
         'http://127.0.0.1:4173',
         env('FRONTEND_URL', 'http://localhost:3000'),
