@@ -6,6 +6,7 @@ import 'package:leopardo_core/core/widgets/empty_state.dart';
 import 'package:leopardo_core/models/contract.dart';
 import 'package:leopardo_hr/features/contracts/providers/contract_provider.dart';
 import 'package:leopardo_hr/features/contracts/screens/contract_screen.dart';
+import 'package:material_ui/material_ui.dart' show CircularProgressIndicator;
 
 import '../helpers/mobile_test_harness.dart';
 
