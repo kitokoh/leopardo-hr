@@ -5,7 +5,11 @@
 #
 # Périmètre protégé :
 #   - front/web/src/modules/vitrine/**
-#   - front/web/src/app/(landing)/**
+#   - front/web/src/app/business/**
+#
+# NB (2026-12-10) : la vitrine a été déplacée de `app/(landing)/` vers `app/business/`
+# (#9358). L'ancien motif ne matchait plus aucun fichier modifié : la garde rendait
+# toujours « aucun fichier vitrine modifié », donc elle ne pouvait pas échouer.
 #
 # Conditions d'autorisation :
 #   - Variable d'environnement VITRINE_AGENT_AUTHORIZED=1
@@ -30,7 +34,7 @@ fi
 # Récupérer les fichiers modifiés entre BASE_REF et HEAD_REF
 CHANGED_FILES=$(git diff --name-only "$BASE_REF" "$HEAD_REF" 2>/dev/null || true)
 
-VITRINE_CHANGED=$(echo "$CHANGED_FILES" | grep -E '^front/web/src/(modules/vitrine/|\(landing\)/)' || true)
+VITRINE_CHANGED=$(echo "$CHANGED_FILES" | grep -E '^front/web/src/(modules/vitrine/|app/business/)' || true)
 
 if [ -z "$VITRINE_CHANGED" ]; then
   echo "✅ Aucun fichier vitrine modifié. Garde franchie."
@@ -58,7 +62,7 @@ if echo "$CURRENT_AUTHOR" | grep -qi "kitokoh"; then
   exit 0
 fi
 
-echo "::error::⛔ VIOLATION DU VERROU VITRINE : Seul l'Agent Vitrine Dédié est autorisé à modifier front/web/src/modules/vitrine/** et front/web/src/app/(landing)/**."
+echo "::error::⛔ VIOLATION DU VERROU VITRINE : Seul l'Agent Vitrine Dédié est autorisé à modifier front/web/src/modules/vitrine/** et front/web/src/app/business/**."
 echo "Pour modifier la vitrine :"
 echo "  1. Travailler sur une branche 'feat/vitrine-*' ou 'fix/vitrine-*'"
 echo "  2. Ou exporter VITRINE_AGENT_AUTHORIZED=1"

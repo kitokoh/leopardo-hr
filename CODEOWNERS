@@ -56,9 +56,11 @@
 
 # Frontend web (Next.js)
 /front/web/                 @kitokoh
-# Zone reservee Vitrine -- seul l'Agent Vitrine Dedie (@kitokoh) est habilite
+# Zone reservee Vitrine -- seul l'Agent Vitrine Dedie (@kitokoh) est habilite.
+# Deux chemins depuis #9358 : le moteur dans modules/ et les routes dans app/business/.
+# L'ancien `app/(landing)/` n'existe plus (verrou vitrine, workflow vitrine-lock-guard.yml).
 /front/web/src/modules/vitrine/ @kitokoh
-/front/web/src/app/(landing)/   @kitokoh
+/front/web/src/app/business/    @kitokoh
 
 # Admin dashboard (Vue.js)
 /front/admin-dashboard/     @kitokoh

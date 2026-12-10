@@ -282,6 +282,16 @@ jobs:
           python3 dev-hub/tools/generate-architecture-status.py --self-test
           python3 dev-hub/tools/generate-architecture-status.py --check
 
+      # Meme modele que la garde #9801 ci-dessus, applique au README : son tableau
+      # de metriques etait redige a la main et avait derive (43 modules annonces
+      # contre 45 sur le disque, 537 migrations tenant contre 547...). Il est
+      # desormais genere depuis le disque ; cette garde rend la derive bloquante
+      # au lieu d'attendre le prochain audit.
+      - name: README metrics table is up to date (same model as #9801)
+        run: |
+          python3 dev-hub/tools/generate-readme-metrics.py --self-test
+          python3 dev-hub/tools/generate-readme-metrics.py --check
+
       - name: Migrations tenant — convention #1613 (search_path, audit PM 2026-08-17)
         run: bash dev-hub/tools/check-migrations-tenant-schema.sh
       - name: Migrations BC conventions guard (MAT-005 #5863)

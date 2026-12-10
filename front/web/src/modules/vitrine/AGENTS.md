@@ -11,7 +11,8 @@
 
 La zone réservée de l'Agent Vitrine comprend :
 - `front/web/src/modules/vitrine/**` (composants, sections, lib, hooks)
-- `front/web/src/app/(landing)/**` (routes marketing Next.js, pages vitrine)
+- `front/web/src/app/business/**` (routes marketing Next.js, pages vitrine — ancien
+  `front/web/src/app/(landing)/**`, déplacé par #9358 ; ne pas réintroduire le chemin mort)
 - Les catalogues multilingues spécifiques à la vitrine (`front/web/src/modules/vitrine/lib/vitrine-locale.ts`)
 
 ---
