@@ -16,6 +16,20 @@ publiées sont taguées selon le [Semantic Versioning](https://semver.org/lang/f
 
 ## [Unreleased]
 
+### Fixed
+
+- **Parité registre ↔ legacy de la verticale Événements : `BC-44`, pas `BC-43`.** Le merge de
+  #10485 a supprimé le commentaire de `api/config/feature-flags.php` qui rappelait « BC-44 (et non
+  BC-43 : `BC-43` est le Salon, cf. `docs/CONTRIBUTING_DDD.md`) » — et la description du flag
+  `events` est restée sur `BC-43` alors que `ModuleRegistry::ENTRIES['events']` porte `BC-44`. La
+  divergence allait au-delà du numéro : le registre écrit « QR signé et contrôle d'accès », le
+  legacy « … à l'entrée », et la fin de phrase différait. `ModuleRegistry::flags()` étant dérivé du
+  registre, `ModuleRegistryTest::test_flags_projection_is_byte_identical_to_legacy_config`
+  (`assertSame`) ne pouvait que rougir. Le legacy est réaligné **mot pour mot** sur le registre
+  (source de vérité : `docs/CONTRIBUTING_DDD.md` ligne 45 Salon = BC-43, ligne 46 Events = BC-44) et
+  le commentaire est rétabli. Mesure : les 29 descriptions de `feature-flags.php` se retrouvent
+  littéralement dans `ModuleRegistry.php` (0 divergence).
+
 - **fix(mobile) + test(api) : erreurs payroll sans `e.toString()`, premier test `HrMainShell`, contrat de routes des verticales (#10451, #10453, #10400).** Aucun changement de comportement produit hors le message d'erreur. **(1) #10451** — les deux `SnackBar` d'erreur de `payroll_list_screen` exposaient `e.toString()` (URL d'API, code HTTP, détail serveur) à l'utilisateur ; remplacés par les messages traduits et stables `errorUnexpected` / `payrollDocsUnavailable`. **(2) #10453** — `HrMainShell` n'avait aucun test dédié : `test/features/hr_main_shell_test.dart` vérifie les cinq onglets rendus, le montage de l'enfant et la résolution de l'onglet actif depuis la route (`GoRouter`). `ContractScreen` (7 tests) et `OrganigrammeScreen` (11 tests, dont repli/dépli et `_initials`) étaient déjà couverts sur `main`. **(3) #10400** — `api/tests/Feature/Modules/Verticales/VerticalesRouteContractTest.php` : contrat de routes **statique, sans base**, pour les onze contrôleurs Salon (×5), Retail supply chain (×5) et `RestaurantProductAllergen` fusionnés sans test. Vérifie l'atteignabilité de chaque contrôleur, la pile tenant commune (`auth:sanctum`, `token.refresh`, `tenant`, throttles) sur les surfaces d'équipe, le guard `user_api` sans contexte tenant de l'espace client Salon, la vitrine publique throttlée et non authentifiée, et l'authentification des écritures Retail. Le ratchet `ControllerCoverageRatchetTest` voit désormais ces classes couvertes. **Vérifié** : équilibre syntaxique des fichiers, `yaml.safe_load` des workflows touchés. **Non vérifié ici** : `flutter test`/`flutter analyze` et la suite PHPUnit (ni Flutter ni `php`/`vendor/` dans le sandbox) — la mesure est le run CI de la PR #10487.
 - **fix(api) : un `405` ne fuit plus le message du framework et sort en `METHOD_NOT_ALLOWED` localisé (#10441).** Le renderer `HttpExceptionInterface` mappait 400/401/403/409/422/429/500/503 vers un code stable, mais **405 était absent du `match`** : il tombait dans `default => 'HTTP_ERROR'` puis exposait le message brut du framework — `The DELETE method is not supported for route api/v1/health. Supported methods: GET, HEAD.` — comme code machine. Trois défauts : code instable (phrase anglaise qui change avec la route), message non localisé, et fuite du chemin + de l'énumération des méthodes autorisées. `405 => 'METHOD_NOT_ALLOWED'` est ajouté au `match`, le 405 rejoint la branche assainie (comme le 429 et le 403 de Policy), et la clé `METHOD_NOT_ALLOWED` est ajoutée aux 4 catalogues (`fr`, `en`, `ar`, `tr`). **Vérifié** : `ErrorLocaleConsistencyTest::test_405_never_leaks_the_framework_message` asserte que ni `The DELETE method is not supported`, ni `Supported methods`, ni le chemin de route n'apparaissent dans le corps. **Non vérifié ici** : la suite PHPUnit complète (aucun `php` ni `vendor/` dans le sandbox) — la mesure est le run CI de la PR.
 ### Fixed
