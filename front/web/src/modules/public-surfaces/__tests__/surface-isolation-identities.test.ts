@@ -110,17 +110,21 @@ describe('cloisonnement strict des domaines vitrines', () => {
   });
 
   it('ignore un en-tête x-surface-vertical falsifié sur l’hôte standard', () => {
-    const req = new NextRequest('https://app.leopardo-rh.com/dashboard', {
+    // #10496 — le cas se juge depuis un hôte qui N'EST PAS l'application
+    // dashboard : `front/web` y redirige en 307. Le cas « hôte = application
+    // dashboard » ne redirige plus (garde anti-boucle) et ne prouverait donc
+    // plus rien sur l'en-tête falsifié.
+    const req = new NextRequest('https://gestionemployer-backend.vercel.app/dashboard', {
       headers: {
-        host: 'app.leopardo-rh.com',
+        host: 'gestionemployer-backend.vercel.app',
         'x-surface-vertical': 'restaurant',
       },
     });
     const res = proxy(req);
     // ADR-0039 §3 étape 1 (#10311) — l'espace authentifié a été extrait dans
-    // `front/dashboard` : l'hôte standard redirige INCONDITIONNELLEMENT vers
-    // l'application dédiée, quel que soit le cookie. L'en-tête falsifié ne doit
-    // pas transformer cette redirection en 404 de vitrine.
+    // `front/dashboard` : l'hôte standard redirige vers l'application dédiée,
+    // quel que soit le cookie. L'en-tête falsifié ne doit pas transformer cette
+    // redirection en 404 de vitrine.
     expect(res.status).toBe(307);
     expect(res.headers.get('location')).toBe('https://app.leopardo-rh.com/dashboard');
   });
