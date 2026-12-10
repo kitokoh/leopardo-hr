@@ -51,7 +51,12 @@ final class VerticalesRouteContractTest extends TestCase
     private const TENANT_CONTROLLERS = [
         SalonDashboardController::class,
         SalonSettingsController::class,
-        SalonOnboardingController::class,
+        // `SalonOnboardingController` n'est PAS ici : sa seule route
+        // (`POST /public/salon/{slug}/join`) vit dans l'espace client, derriere
+        // `auth:user_api`, parce qu'un client rattache son compte a un salon
+        // sans appartenir a un tenant (voir CLIENT_CONTROLLERS et le 3e test).
+        // Il figurait dans les deux listes, d'ou un rouge permanent sur `main`
+        // qui exigeait `auth:sanctum` d'une surface concue sans tenant.
         RetailSupplierController::class,
         RetailUnitController::class,
         RetailPurchaseOrderController::class,
