@@ -60,6 +60,7 @@ publiées sont taguées selon le [Semantic Versioning](https://semver.org/lang/f
   erreur de compilation sort immédiatement en échec. **Vérifié** : syntaxe bash du bloc (`bash -n`), YAML lu par le
   job requis `actionlint (+ shellcheck)`. **Non vérifié ici** : le build Android (aucun SDK Flutter/Android en local) —
   la mesure est le prochain run `Mobile Distribute - Main`.
+- **fix(onboarding) : un essai `pending` peut toujours définir son mot de passe (#10468).** Un compte créé par un essai en attente de paiement n'avait aucun moyen de se connecter quand le mailer était indisponible : `SetTrialPassword` refusait l'écriture dès que le statut de l'abonnement n'était plus `trialing`, et `GetTrialStatus` ne rendait aucun état exploitable. L'action accepte désormais un essai `pending` (l'utilisateur fixe lui-même son mot de passe, sans dépendre d'un e-mail), et `TrialPendingPasswordProvisioningTest` couvre le parcours. **Vérifié** : `php -l` sur les fichiers touchés, `generate-architecture-status.py --check` vert après régénération du tableau (1 591 fichiers de test). **Non vérifié ici** : la suite PHPUnit complète, la mesure est le job `Backend` de la PR.
 - **Parité registre ↔ legacy de la verticale Événements : `BC-44`, pas `BC-43`.** Le merge de
   #10485 a supprimé le commentaire de `api/config/feature-flags.php` qui rappelait « BC-44 (et non
   BC-43 : `BC-43` est le Salon, cf. `docs/CONTRIBUTING_DDD.md`) » — et la description du flag
