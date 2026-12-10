@@ -26,7 +26,9 @@ void main() {
     return GoRouterAccess(container.read(routerProvider));
   }
 
-  testWidgets('manager authentifié atteint l\'écran Production', (tester) async {
+  testWidgets('manager authentifié atteint l\'écran Production', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       appRouterHarness(
         overrides: [
@@ -44,8 +46,9 @@ void main() {
     expect(find.byType(ProductionScreen), findsOneWidget);
   });
 
-  testWidgets('manager authentifié atteint le tableau de bord Farm OS',
-      (tester) async {
+  testWidgets('manager authentifié atteint le tableau de bord Farm OS', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       appRouterHarness(
         overrides: [
@@ -61,8 +64,9 @@ void main() {
     expect(find.byType(FarmDashboardScreen), findsOneWidget);
   });
 
-  testWidgets('route terrain inconnue → errorBuilder (pas de crash)',
-      (tester) async {
+  testWidgets('route terrain inconnue → errorBuilder (pas de crash)', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       appRouterHarness(
         overrides: [
