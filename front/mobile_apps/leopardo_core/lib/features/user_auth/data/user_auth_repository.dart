@@ -20,7 +20,8 @@ class UserAuthRepository {
   }) async {
     final response = await apiClient.requestWithRetry(
       '/user/register',
-      method: 'POST', maxRetriesOverride: 0,
+      method: 'POST',
+      maxRetriesOverride: 0,
       isLoginRequest: true,
       data: {
         'first_name': firstName,
@@ -45,7 +46,8 @@ class UserAuthRepository {
   }) async {
     final response = await apiClient.requestWithRetry(
       '/user/login',
-      method: 'POST', maxRetriesOverride: 0,
+      method: 'POST',
+      maxRetriesOverride: 0,
       isLoginRequest: true,
       data: {'email': email, 'password': password, 'device_name': 'Mobile App'},
     );
@@ -61,7 +63,8 @@ class UserAuthRepository {
   Future<Map<String, dynamic>> googleSignIn({required String idToken}) async {
     final response = await apiClient.requestWithRetry(
       '/user/google-signin',
-      method: 'POST', maxRetriesOverride: 0,
+      method: 'POST',
+      maxRetriesOverride: 0,
       isLoginRequest: true,
       data: {'id_token': idToken},
     );
@@ -96,7 +99,8 @@ class UserAuthRepository {
     try {
       await apiClient.requestWithRetry(
         '/user/logout',
-        method: 'POST', maxRetriesOverride: 0,
+        method: 'POST',
+        maxRetriesOverride: 0,
         useUserSession: true,
         timeoutOverride: const Duration(seconds: 8),
       );
@@ -118,7 +122,8 @@ class UserAuthRepository {
   }) async {
     final response = await apiClient.requestWithRetry(
       '/user/company-requests',
-      method: 'POST', maxRetriesOverride: 0,
+      method: 'POST',
+      maxRetriesOverride: 0,
       useUserSession: true,
       timeoutOverride: const Duration(seconds: 15),
       data: {
@@ -139,8 +144,7 @@ class UserAuthRepository {
   /// Met à jour les statuts personnels cumulables de l'utilisateur.
   ///
   /// Valeurs acceptées : student, employee, entrepreneur, seeking_employment.
-  Future<AppUser> updatePersonalStatuses(
-      List<PersonalStatus> statuses) async {
+  Future<AppUser> updatePersonalStatuses(List<PersonalStatus> statuses) async {
     final response = await apiClient.requestWithRetry(
       '/user/personal-statuses',
       method: 'PATCH',

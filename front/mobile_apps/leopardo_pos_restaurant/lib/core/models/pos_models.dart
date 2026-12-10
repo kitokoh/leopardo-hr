@@ -61,7 +61,8 @@ class PosProduct {
         available: (json['available'] as bool?) ?? true,
         sku: json['sku'] as String?,
         barcode: json['barcode'] as String?,
-        options: PosProductOptions.fromJson(json['options'] as Map<String, dynamic>?),
+        options: PosProductOptions.fromJson(
+            json['options'] as Map<String, dynamic>?),
       );
 
   Map<String, dynamic> toJson() => {
@@ -162,14 +163,16 @@ class CartLine {
         'product': product.toJson(),
         'quantity': quantity,
         if (selections.isNotEmpty)
-          'selections': selections.map((selection) => selection.toJson()).toList(),
+          'selections':
+              selections.map((selection) => selection.toJson()).toList(),
       };
 
   factory CartLine.fromJson(Map<String, dynamic> json) => CartLine(
         product: PosProduct.fromJson(json['product'] as Map<String, dynamic>),
         quantity: (json['quantity'] as num).toInt(),
         selections: ((json['selections'] as List<dynamic>?) ?? [])
-            .map((raw) => PosOptionSelection.fromJson(raw as Map<String, dynamic>))
+            .map((raw) =>
+                PosOptionSelection.fromJson(raw as Map<String, dynamic>))
             .toList(),
       );
 }
@@ -269,7 +272,8 @@ class Cart {
     final index = lines.indexWhere((line) => line.product.id == product.id);
 
     if (index == -1) {
-      return copyWith(lines: [...lines, CartLine(product: product, quantity: 1)]);
+      return copyWith(
+          lines: [...lines, CartLine(product: product, quantity: 1)]);
     }
 
     final updated = [...lines];

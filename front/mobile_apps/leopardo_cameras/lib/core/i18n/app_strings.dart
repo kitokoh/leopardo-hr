@@ -191,16 +191,14 @@ class AppStrings {
       'homeTitle': 'جدار الكاميرات',
       'homeSubtitle': 'نظرة عامة على كاميرات الموقع.',
       'camerasEmpty': 'لا توجد كاميرا مسجلة.',
-      'camerasEmptyHint':
-          'أضف كاميرا من مساحة العميل على الويب لتظهر هنا.',
+      'camerasEmptyHint': 'أضف كاميرا من مساحة العميل على الويب لتظهر هنا.',
       'cameraInactive': 'غير نشطة',
       'cameraActive': 'نشطة',
       'featureLockedTitle': 'وحدة الكاميرات غير مفعّلة',
       'featureLockedBody':
           'شركتك لا تملك وحدة مراقبة الكاميرات. اطلب تفعيلها من مسؤول المساحة.',
       'forbiddenTitle': 'تم رفض الوصول',
-      'forbiddenBody':
-          'دورك لا يسمح بمشاهدة الكاميرات. تواصل مع مسؤول مساحتك.',
+      'forbiddenBody': 'دورك لا يسمح بمشاهدة الكاميرات. تواصل مع مسؤول مساحتك.',
       'eventsTitle': 'الأحداث',
       'eventsSubtitle': 'اكتشافات سلسلة الفيديو (حركة، شخص…).',
       'eventsEmpty': 'لا يوجد حدث مسجل.',

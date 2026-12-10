@@ -77,7 +77,8 @@ class GlassTile extends StatelessWidget {
         Widget fit(Widget child) => bounded ? Flexible(child: child) : child;
 
         return Padding(
-          padding: tight ? const EdgeInsets.all(AppSpacing.sm) : AppSpacing.card,
+          padding:
+              tight ? const EdgeInsets.all(AppSpacing.sm) : AppSpacing.card,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisAlignment: MainAxisAlignment.center,

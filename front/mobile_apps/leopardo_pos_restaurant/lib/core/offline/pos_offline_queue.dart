@@ -44,7 +44,8 @@ class QueuedOperation {
         'last_error': lastError,
       };
 
-  factory QueuedOperation.fromJson(Map<String, dynamic> json) => QueuedOperation(
+  factory QueuedOperation.fromJson(Map<String, dynamic> json) =>
+      QueuedOperation(
         idempotencyKey: json['idempotency_key'] as String,
         endpoint: json['endpoint'] as String,
         payload: (json['payload'] as Map<String, dynamic>?) ?? const {},
@@ -96,7 +97,8 @@ class PosOfflineQueue {
       }
 
       try {
-        result.add(QueuedOperation.fromJson(jsonDecode(raw) as Map<String, dynamic>));
+        result.add(
+            QueuedOperation.fromJson(jsonDecode(raw) as Map<String, dynamic>));
       } catch (_) {
         // Entrée corrompue : ignorée, la file reste utilisable.
       }
@@ -116,13 +118,16 @@ class PosOfflineQueue {
   }
 
   Future<void> recordFailure(String idempotencyKey, String error) async {
-    final existing = pending().where((op) => op.idempotencyKey == idempotencyKey).firstOrNull;
+    final existing = pending()
+        .where((op) => op.idempotencyKey == idempotencyKey)
+        .firstOrNull;
 
     if (existing == null) {
       return;
     }
 
-    await _box.put(idempotencyKey, jsonEncode(existing.withFailure(error).toJson()));
+    await _box.put(
+        idempotencyKey, jsonEncode(existing.withFailure(error).toJson()));
   }
 
   Future<void> clear() async {

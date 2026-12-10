@@ -190,7 +190,8 @@ class StockRepository implements StockDataSource {
   /// produit comparable, on retourne une liste vide plutot que d'inventer un
   /// chemin qui n'existe pas.
   @override
-  Future<List<StockProduct>> products({String? query, int perPage = 100}) async {
+  Future<List<StockProduct>> products(
+      {String? query, int perPage = 100}) async {
     if (vertical != StockVertical.retail) {
       return const [];
     }

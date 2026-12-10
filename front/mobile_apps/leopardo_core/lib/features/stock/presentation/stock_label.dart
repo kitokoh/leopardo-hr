@@ -109,7 +109,9 @@ class StockLabelEscPos {
     bytes.addAll(_encodeText(label.code));
     bytes.add(0x0A);
 
-    if (label.sku != null && label.sku!.trim().isNotEmpty && label.sku != label.code) {
+    if (label.sku != null &&
+        label.sku!.trim().isNotEmpty &&
+        label.sku != label.code) {
       bytes.addAll(_encodeText('SKU ${label.sku!.trim()}'));
       bytes.add(0x0A);
     }
@@ -221,12 +223,12 @@ class StockLabelPreview extends StatelessWidget {
           ),
           const SizedBox(height: 10),
           Text(
-            label.isScannable ? label.code : 'Aucun code : renseignez un code-barres ou un SKU',
+            label.isScannable
+                ? label.code
+                : 'Aucun code : renseignez un code-barres ou un SKU',
             textAlign: TextAlign.center,
             style: AppTypography.caption.copyWith(
-              color: label.isScannable
-                  ? MobileSurface.text
-                  : AppColors.danger,
+              color: label.isScannable ? MobileSurface.text : AppColors.danger,
               fontWeight: FontWeight.w600,
             ),
           ),

@@ -105,7 +105,8 @@ class RetailOfflineQueue {
 
       try {
         result.add(
-          QueuedRetailOperation.fromJson(jsonDecode(raw) as Map<String, dynamic>),
+          QueuedRetailOperation.fromJson(
+              jsonDecode(raw) as Map<String, dynamic>),
         );
       } catch (_) {
         // Entree corrompue : ignoree, la file reste utilisable.
@@ -139,7 +140,8 @@ class RetailOfflineQueue {
       return;
     }
 
-    await _box.put(idempotencyKey, jsonEncode(existing.withFailure(error).toJson()));
+    await _box.put(
+        idempotencyKey, jsonEncode(existing.withFailure(error).toJson()));
   }
 
   Future<void> clear() async {

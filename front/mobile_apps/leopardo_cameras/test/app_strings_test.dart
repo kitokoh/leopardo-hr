@@ -57,7 +57,9 @@ void main() {
       );
     });
 
-    test('chaque type d\'événement et statut d\'alerte du contrat API a un libellé', () {
+    test(
+        'chaque type d\'événement et statut d\'alerte du contrat API a un libellé',
+        () {
       const types = ['motion', 'person', 'vehicle', 'line_crossing', 'tamper'];
       const severities = ['info', 'warning', 'high', 'critical'];
       const statuses = ['open', 'acknowledged', 'resolved'];

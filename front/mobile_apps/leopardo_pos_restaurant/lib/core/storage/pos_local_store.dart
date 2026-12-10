@@ -136,8 +136,10 @@ class PosLocalStore {
     required List<PosCategory> categories,
     required List<PosProduct> products,
   }) async {
-    await _catalog.put('categories', jsonEncode(categories.map((c) => c.toJson()).toList()));
-    await _catalog.put('products', jsonEncode(products.map((p) => p.toJson()).toList()));
+    await _catalog.put(
+        'categories', jsonEncode(categories.map((c) => c.toJson()).toList()));
+    await _catalog.put(
+        'products', jsonEncode(products.map((p) => p.toJson()).toList()));
     await _catalog.put('cached_at', DateTime.now().toIso8601String());
   }
 
@@ -172,7 +174,8 @@ class PosLocalStore {
   // ── Plan de salle ────────────────────────────────────────────────────────
 
   Future<void> saveTables(List<PosTable> tables) async {
-    await _floor.put('tables', jsonEncode(tables.map((t) => t.toJson()).toList()));
+    await _floor.put(
+        'tables', jsonEncode(tables.map((t) => t.toJson()).toList()));
   }
 
   List<PosTable> readTables() => _decodeList(
@@ -222,7 +225,8 @@ class PosLocalStore {
     }
 
     try {
-      return PosAffinityRegistry.fromJson(jsonDecode(raw) as Map<String, dynamic>);
+      return PosAffinityRegistry.fromJson(
+          jsonDecode(raw) as Map<String, dynamic>);
     } catch (_) {
       return const PosAffinityRegistry();
     }

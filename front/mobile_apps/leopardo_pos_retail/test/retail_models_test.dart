@@ -27,7 +27,10 @@ void main() {
 
   group('RetailCart', () {
     test('ajoute un produit et incremente la ligne existante', () {
-      final cart = const RetailCart().addProduct(bissap).addProduct(bissap).addProduct(the);
+      final cart = const RetailCart()
+          .addProduct(bissap)
+          .addProduct(bissap)
+          .addProduct(the);
 
       expect(cart.lines.length, 2);
       expect(cart.lines.first.quantity, 2);
@@ -35,7 +38,10 @@ void main() {
     });
 
     test('calcule le sous-total en unites mineures', () {
-      final cart = const RetailCart().addProduct(bissap).addProduct(bissap).addProduct(the);
+      final cart = const RetailCart()
+          .addProduct(bissap)
+          .addProduct(bissap)
+          .addProduct(the);
 
       // 2 * 1500 + 1 * 700 = 3700
       expect(cart.subtotalMinor, 3700);
@@ -52,33 +58,38 @@ void main() {
     });
 
     test('ne rend jamais un total negatif', () {
-      final cart = const RetailCart().addProduct(the).copyWith(discountMinor: 5000);
+      final cart =
+          const RetailCart().addProduct(the).copyWith(discountMinor: 5000);
 
       expect(cart.totalMinor, 0);
     });
 
     test('refuse une remise superieure au sous-total', () {
-      final cart = const RetailCart().addProduct(the).copyWith(discountMinor: 5000);
+      final cart =
+          const RetailCart().addProduct(the).copyWith(discountMinor: 5000);
 
       expect(cart.isValid, isFalse);
     });
 
     test('retire une ligne quand la quantite tombe a zero', () {
-      final cart = const RetailCart().addProduct(bissap).removeProduct(bissap.id);
+      final cart =
+          const RetailCart().addProduct(bissap).removeProduct(bissap.id);
 
       expect(cart.isEmpty, isTrue);
       expect(cart.subtotalMinor, 0);
     });
 
     test('setQuantity fixe la quantite saisie au pave numerique', () {
-      final cart = const RetailCart().addProduct(bissap).setQuantity(bissap.id, 12);
+      final cart =
+          const RetailCart().addProduct(bissap).setQuantity(bissap.id, 12);
 
       expect(cart.lines.single.quantity, 12);
       expect(cart.subtotalMinor, 18000);
     });
 
     test('setQuantity a zero retire la ligne', () {
-      final cart = const RetailCart().addProduct(bissap).setQuantity(bissap.id, 0);
+      final cart =
+          const RetailCart().addProduct(bissap).setQuantity(bissap.id, 0);
 
       expect(cart.isEmpty, isTrue);
     });
@@ -128,7 +139,8 @@ void main() {
     test('calcule la marge unitaire sans jamais la rendre negative', () {
       expect(bissap.marginMinor, 600);
 
-      const loss = RetailProduct(id: 3, name: 'Solde', priceMinor: 100, costMinor: 500);
+      const loss =
+          RetailProduct(id: 3, name: 'Solde', priceMinor: 100, costMinor: 500);
 
       expect(loss.marginMinor, 0);
     });
@@ -168,9 +180,18 @@ void main() {
     });
 
     test('calcule l\'ecart de comptage', () {
-      expect(RetailSession.variance(countedCashMinor: 8500, expectedCashMinor: 8500), 0);
-      expect(RetailSession.variance(countedCashMinor: 8400, expectedCashMinor: 8500), -100);
-      expect(RetailSession.variance(countedCashMinor: 8600, expectedCashMinor: 8500), 100);
+      expect(
+          RetailSession.variance(
+              countedCashMinor: 8500, expectedCashMinor: 8500),
+          0);
+      expect(
+          RetailSession.variance(
+              countedCashMinor: 8400, expectedCashMinor: 8500),
+          -100);
+      expect(
+          RetailSession.variance(
+              countedCashMinor: 8600, expectedCashMinor: 8500),
+          100);
     });
   });
 
@@ -252,28 +273,36 @@ void main() {
 
   group('RetailOfflineQueue', () {
     test('la cle d\'encaissement est stable pour les memes arguments', () {
-      final first = RetailOfflineQueue.paymentKey(orderId: 42, amountMinor: 3700, method: 'cash');
-      final second = RetailOfflineQueue.paymentKey(orderId: 42, amountMinor: 3700, method: 'cash');
+      final first = RetailOfflineQueue.paymentKey(
+          orderId: 42, amountMinor: 3700, method: 'cash');
+      final second = RetailOfflineQueue.paymentKey(
+          orderId: 42, amountMinor: 3700, method: 'cash');
 
       expect(first, second);
     });
 
-    test('la cle d\'encaissement differe quand le montant ou le moyen change', () {
-      final base = RetailOfflineQueue.paymentKey(orderId: 42, amountMinor: 3700, method: 'cash');
+    test('la cle d\'encaissement differe quand le montant ou le moyen change',
+        () {
+      final base = RetailOfflineQueue.paymentKey(
+          orderId: 42, amountMinor: 3700, method: 'cash');
 
       expect(
-        RetailOfflineQueue.paymentKey(orderId: 42, amountMinor: 3800, method: 'cash'),
+        RetailOfflineQueue.paymentKey(
+            orderId: 42, amountMinor: 3800, method: 'cash'),
         isNot(base),
       );
       expect(
-        RetailOfflineQueue.paymentKey(orderId: 42, amountMinor: 3700, method: 'card'),
+        RetailOfflineQueue.paymentKey(
+            orderId: 42, amountMinor: 3700, method: 'card'),
         isNot(base),
       );
     });
 
     test('la cle de remboursement est distincte de celle d\'encaissement', () {
-      final pay = RetailOfflineQueue.paymentKey(orderId: 42, amountMinor: 1000, method: 'cash');
-      final refund = RetailOfflineQueue.refundKey(orderId: 42, amountMinor: 1000, method: 'cash');
+      final pay = RetailOfflineQueue.paymentKey(
+          orderId: 42, amountMinor: 1000, method: 'cash');
+      final refund = RetailOfflineQueue.refundKey(
+          orderId: 42, amountMinor: 1000, method: 'cash');
 
       expect(pay, isNot(refund));
     });

@@ -61,9 +61,33 @@ void main() {
         'quantity': 1,
         'status': 'planned',
         'tasks': [
-          {'id': 1, 'work_order_id': 1, 'label': 'A', 'kind': 'x', 'status': 'todo', 'is_required': true, 'is_mine': true},
-          {'id': 2, 'work_order_id': 1, 'label': 'B', 'kind': 'x', 'status': 'done', 'is_required': true, 'is_mine': true},
-          {'id': 3, 'work_order_id': 1, 'label': 'C', 'kind': 'x', 'status': 'todo', 'is_required': true, 'is_mine': false},
+          {
+            'id': 1,
+            'work_order_id': 1,
+            'label': 'A',
+            'kind': 'x',
+            'status': 'todo',
+            'is_required': true,
+            'is_mine': true
+          },
+          {
+            'id': 2,
+            'work_order_id': 1,
+            'label': 'B',
+            'kind': 'x',
+            'status': 'done',
+            'is_required': true,
+            'is_mine': true
+          },
+          {
+            'id': 3,
+            'work_order_id': 1,
+            'label': 'C',
+            'kind': 'x',
+            'status': 'todo',
+            'is_required': true,
+            'is_mine': false
+          },
         ],
       });
 
@@ -112,7 +136,13 @@ void main() {
         'requires_purchasing': true,
         'reason': 'Matiere manquante',
         'shortages': [
-          {'material': 'Chene', 'required': 8, 'available': 3, 'shortfall': 5, 'unit': 'm2'},
+          {
+            'material': 'Chene',
+            'required': 8,
+            'available': 3,
+            'shortfall': 5,
+            'unit': 'm2'
+          },
         ],
       });
 

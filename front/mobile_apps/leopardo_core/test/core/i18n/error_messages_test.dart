@@ -21,13 +21,15 @@ void main() {
         for (final locale in ['fr', 'en', 'tr', 'ar']) {
           final msg = localizedErrorCode(code, locale);
           expect(msg, isNotEmpty, reason: '$code/$locale should resolve');
-          expect(msg, isNot(equals(code)), reason: '$code/$locale should be translated');
+          expect(msg, isNot(equals(code)),
+              reason: '$code/$locale should be translated');
         }
       }
     });
 
     test('falls back to fr for unknown locale or unknown code', () {
-      expect(localizedErrorCode('CONNECTION', 'xx'), 'Impossible de se connecter au serveur');
+      expect(localizedErrorCode('CONNECTION', 'xx'),
+          'Impossible de se connecter au serveur');
       expect(localizedErrorCode('UNKNOWN_CODE'), 'UNKNOWN_CODE');
     });
 

@@ -93,7 +93,8 @@ void main() {
         ],
       );
 
-      expect(line.optionLabels, ['Cuisson : Saignant', 'Supplements : Fromage x2']);
+      expect(line.optionLabels,
+          ['Cuisson : Saignant', 'Supplements : Fromage x2']);
     });
 
     test('withSelections conserve la quantite', () {

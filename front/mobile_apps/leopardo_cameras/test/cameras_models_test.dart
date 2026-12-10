@@ -93,8 +93,7 @@ void main() {
       expect(event.hasSnapshot, isTrue);
     });
 
-    test('replis sûrs sur payload minimal (RGPD : pas de chemin snapshot)',
-        () {
+    test('replis sûrs sur payload minimal (RGPD : pas de chemin snapshot)', () {
       final event = CameraEvent.fromJson(const {'id': 1});
 
       expect(event.type, 'motion');

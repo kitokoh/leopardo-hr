@@ -120,7 +120,8 @@ class RetailCartLine {
       };
 
   factory RetailCartLine.fromJson(Map<String, dynamic> json) => RetailCartLine(
-        product: RetailProduct.fromJson(json['product'] as Map<String, dynamic>),
+        product:
+            RetailProduct.fromJson(json['product'] as Map<String, dynamic>),
         quantity: (json['quantity'] as num).toInt(),
       );
 }
@@ -188,7 +189,8 @@ class RetailCart {
     }
 
     final updated = [...lines];
-    updated[index] = updated[index].withQuantity(updated[index].quantity + quantity);
+    updated[index] =
+        updated[index].withQuantity(updated[index].quantity + quantity);
 
     return copyWith(lines: updated);
   }
@@ -357,7 +359,8 @@ class RetailSession {
   }
 
   /// Ecart de comptage : compte - attendu. Positif = excedent.
-  static int variance({required int countedCashMinor, required int expectedCashMinor}) =>
+  static int variance(
+          {required int countedCashMinor, required int expectedCashMinor}) =>
       countedCashMinor - expectedCashMinor;
 
   factory RetailSession.fromJson(Map<String, dynamic> json) => RetailSession(

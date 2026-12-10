@@ -21,7 +21,9 @@ enum RetailAppMode {
   static RetailAppMode fromEnvironment() {
     const raw = String.fromEnvironment('APP_MODE', defaultValue: 'pos');
 
-    return raw.toLowerCase() == 'stock' ? RetailAppMode.stock : RetailAppMode.pos;
+    return raw.toLowerCase() == 'stock'
+        ? RetailAppMode.stock
+        : RetailAppMode.pos;
   }
 }
 

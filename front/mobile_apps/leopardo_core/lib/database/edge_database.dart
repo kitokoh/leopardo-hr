@@ -45,9 +45,8 @@ class AttendanceLogs extends Table {
   TextColumn get syncStatus =>
       text().named('sync_status').withDefault(const Constant('pending'))();
 
-  DateTimeColumn get createdAt => dateTime()
-      .named('created_at')
-      .withDefault(currentDateAndTime)();
+  DateTimeColumn get createdAt =>
+      dateTime().named('created_at').withDefault(currentDateAndTime)();
 
   @override
   Set<Column> get primaryKey => {localId};
@@ -104,12 +103,10 @@ class SyncQueue extends Table {
   TextColumn get lastError => text().named('last_error').nullable()();
 
   /// 'pending' | 'processing' | 'done' | 'failed'
-  TextColumn get status =>
-      text().withDefault(const Constant('pending'))();
+  TextColumn get status => text().withDefault(const Constant('pending'))();
 
-  DateTimeColumn get createdAt => dateTime()
-      .named('created_at')
-      .withDefault(currentDateAndTime)();
+  DateTimeColumn get createdAt =>
+      dateTime().named('created_at').withDefault(currentDateAndTime)();
 
   DateTimeColumn get processedAt =>
       dateTime().named('processed_at').nullable()();
@@ -122,9 +119,8 @@ class SyncQueue extends Table {
 class EdgeConfig extends Table {
   TextColumn get key => text()();
   TextColumn get value => text()();
-  DateTimeColumn get updatedAt => dateTime()
-      .named('updated_at')
-      .withDefault(currentDateAndTime)();
+  DateTimeColumn get updatedAt =>
+      dateTime().named('updated_at').withDefault(currentDateAndTime)();
 
   @override
   Set<Column> get primaryKey => {key};
@@ -156,11 +152,10 @@ class EdgeDatabase extends _$EdgeDatabase {
   // Helpers — AttendanceLogs
   // -------------------------------------------------------------------------
 
-  Future<List<AttendanceLog>> pendingLogs() =>
-      (select(attendanceLogs)
-            ..where((t) => t.syncStatus.equals('pending'))
-            ..orderBy([(t) => OrderingTerm.asc(t.createdAt)]))
-          .get();
+  Future<List<AttendanceLog>> pendingLogs() => (select(attendanceLogs)
+        ..where((t) => t.syncStatus.equals('pending'))
+        ..orderBy([(t) => OrderingTerm.asc(t.createdAt)]))
+      .get();
 
   Future<int> upsertLog(AttendanceLogsCompanion entry) =>
       into(attendanceLogs).insertOnConflictUpdate(entry);
@@ -169,9 +164,9 @@ class EdgeDatabase extends _$EdgeDatabase {
     final count = await (update(attendanceLogs)
           ..where((t) => t.localId.equals(localId)))
         .write(AttendanceLogsCompanion(
-          remoteId: Value(remoteId),
-          syncStatus: const Value('synced'),
-        ));
+      remoteId: Value(remoteId),
+      syncStatus: const Value('synced'),
+    ));
     return count > 0;
   }
 
@@ -180,9 +175,7 @@ class EdgeDatabase extends _$EdgeDatabase {
   // -------------------------------------------------------------------------
 
   Future<List<EmployeeCacheData>> allActiveEmployees() =>
-      (select(employeeCache)
-            ..where((t) => t.isActive.equals(true)))
-          .get();
+      (select(employeeCache)..where((t) => t.isActive.equals(true))).get();
 
   Future<EmployeeCacheData?> employeeByBadge(String qr) =>
       (select(employeeCache)..where((t) => t.badgeQr.equals(qr)))
@@ -211,9 +204,9 @@ class EdgeDatabase extends _$EdgeDatabase {
   Future<bool> markQueueDone(int id) async {
     final count = await (update(syncQueue)..where((t) => t.id.equals(id)))
         .write(SyncQueueCompanion(
-          status: const Value('done'),
-          processedAt: Value(DateTime.now()),
-        ));
+      status: const Value('done'),
+      processedAt: Value(DateTime.now()),
+    ));
     return count > 0;
   }
 
@@ -222,10 +215,10 @@ class EdgeDatabase extends _$EdgeDatabase {
         await (select(syncQueue)..where((t) => t.id.equals(id))).getSingle();
     final count = await (update(syncQueue)..where((t) => t.id.equals(id)))
         .write(SyncQueueCompanion(
-          status: const Value('failed'),
-          retryCount: Value(existing.retryCount + 1),
-          lastError: Value(error),
-        ));
+      status: const Value('failed'),
+      retryCount: Value(existing.retryCount + 1),
+      lastError: Value(error),
+    ));
     return count > 0;
   }
 
@@ -234,8 +227,7 @@ class EdgeDatabase extends _$EdgeDatabase {
   // -------------------------------------------------------------------------
 
   Future<String?> getConfig(String key) async {
-    final row = await (select(edgeConfig)
-          ..where((t) => t.key.equals(key)))
+    final row = await (select(edgeConfig)..where((t) => t.key.equals(key)))
         .getSingleOrNull();
     return row?.value;
   }

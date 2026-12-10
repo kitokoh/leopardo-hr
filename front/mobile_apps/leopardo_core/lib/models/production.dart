@@ -359,7 +359,8 @@ class ProductionAvailability {
       shortages: shortages is List
           ? shortages
               .whereType<Map>()
-              .map((e) => ProductionShortage.fromJson(e.cast<String, dynamic>()))
+              .map(
+                  (e) => ProductionShortage.fromJson(e.cast<String, dynamic>()))
               .toList()
           : const [],
     );

@@ -44,13 +44,15 @@ void main() {
     });
 
     test('le net ne devient jamais negatif', () {
-      final cart = const Cart().addProduct(boisson).copyWith(discountMinor: 9000);
+      final cart =
+          const Cart().addProduct(boisson).copyWith(discountMinor: 9000);
 
       expect(cart.netMinor, 0);
     });
 
     test('une remise superieure au sous-total invalide le panier', () {
-      final cart = const Cart().addProduct(boisson).copyWith(discountMinor: 9000);
+      final cart =
+          const Cart().addProduct(boisson).copyWith(discountMinor: 9000);
 
       expect(cart.discountValid, isFalse);
       expect(cart.isValid, isFalse);
@@ -83,8 +85,10 @@ void main() {
   group('SplitPayment', () {
     test('couvre exactement le total', () {
       final split = const SplitPayment()
-          .add(const PaymentSplit(method: PosPaymentMethod.cash, amountMinor: 2000))
-          .add(const PaymentSplit(method: PosPaymentMethod.card, amountMinor: 3000));
+          .add(const PaymentSplit(
+              method: PosPaymentMethod.cash, amountMinor: 2000))
+          .add(const PaymentSplit(
+              method: PosPaymentMethod.card, amountMinor: 3000));
 
       expect(split.paidMinor, 5000);
       expect(split.covers(5000), isTrue);
@@ -92,16 +96,16 @@ void main() {
     });
 
     test('ne couvre pas un total superieur', () {
-      final split = const SplitPayment()
-          .add(const PaymentSplit(method: PosPaymentMethod.cash, amountMinor: 2000));
+      final split = const SplitPayment().add(
+          const PaymentSplit(method: PosPaymentMethod.cash, amountMinor: 2000));
 
       expect(split.covers(5000), isFalse);
       expect(split.remainingMinor(5000), 3000);
     });
 
     test('signale un excedent', () {
-      final split = const SplitPayment()
-          .add(const PaymentSplit(method: PosPaymentMethod.cash, amountMinor: 6000));
+      final split = const SplitPayment().add(
+          const PaymentSplit(method: PosPaymentMethod.cash, amountMinor: 6000));
 
       expect(split.exceeds(5000), isTrue);
       expect(split.covers(5000), isFalse);
@@ -115,8 +119,10 @@ void main() {
 
     test('retire une part', () {
       final split = const SplitPayment()
-          .add(const PaymentSplit(method: PosPaymentMethod.cash, amountMinor: 2000))
-          .add(const PaymentSplit(method: PosPaymentMethod.card, amountMinor: 3000))
+          .add(const PaymentSplit(
+              method: PosPaymentMethod.cash, amountMinor: 2000))
+          .add(const PaymentSplit(
+              method: PosPaymentMethod.card, amountMinor: 3000))
           .removeAt(0);
 
       expect(split.splits.length, 1);
@@ -124,8 +130,8 @@ void main() {
     });
 
     test('retirer un index hors bornes ne change rien', () {
-      final split = const SplitPayment()
-          .add(const PaymentSplit(method: PosPaymentMethod.cash, amountMinor: 2000));
+      final split = const SplitPayment().add(
+          const PaymentSplit(method: PosPaymentMethod.cash, amountMinor: 2000));
 
       expect(split.removeAt(5).paidMinor, 2000);
       expect(split.removeAt(-1).paidMinor, 2000);
@@ -150,13 +156,14 @@ void main() {
     });
 
     test('un nombre de parts invalide rend un partage vide', () {
-      expect(SplitPayment.equalParts(totalMinor: 1000, parts: 0).splits, isEmpty);
+      expect(
+          SplitPayment.equalParts(totalMinor: 1000, parts: 0).splits, isEmpty);
       expect(SplitPayment.equalParts(totalMinor: 0, parts: 3).splits, isEmpty);
     });
 
     test('survit a un aller-retour JSON', () {
-      final split = const SplitPayment()
-          .add(const PaymentSplit(method: PosPaymentMethod.mobileMoney, amountMinor: 1500));
+      final split = const SplitPayment().add(const PaymentSplit(
+          method: PosPaymentMethod.mobileMoney, amountMinor: 1500));
 
       final restored = SplitPayment.fromJson(split.toJson());
 

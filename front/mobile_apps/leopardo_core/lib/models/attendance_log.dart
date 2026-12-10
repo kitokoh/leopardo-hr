@@ -46,41 +46,38 @@ class AttendanceLog {
     final lateRaw = json['late_minutes'];
 
     final employeeJson = json['employee'];
-    final String? employeeName =
-        employeeJson is Map
-            ? employeeJson['name']?.toString()
-            : json['name']?.toString();
-    final String? employeePhotoUrl =
-        employeeJson is Map
-            ? (employeeJson['photo_url'] ?? employeeJson['photo_path'])
-                ?.toString()
-            : (json['photo_url'] ?? json['photo_path'])?.toString();
+    final String? employeeName = employeeJson is Map
+        ? employeeJson['name']?.toString()
+        : json['name']?.toString();
+    final String? employeePhotoUrl = employeeJson is Map
+        ? (employeeJson['photo_url'] ?? employeeJson['photo_path'])?.toString()
+        : (json['photo_url'] ?? json['photo_path'])?.toString();
 
     return AttendanceLog(
       id: int.tryParse(json['id']?.toString() ?? '') ?? 0,
-      employeeId:
-          int.tryParse(
+      employeeId: int.tryParse(
             (json['employee_id'] ?? json['employeeId'])?.toString() ?? '',
           ) ??
           0,
       // #3433 : date nullable/malformée → tryParse avec repli sur maintenant.
-      date: DateTime.tryParse((json['date'] ?? '').toString()) ?? DateTime.now(),
-      sessionNumber:
-          int.tryParse(
+      date:
+          DateTime.tryParse((json['date'] ?? '').toString()) ?? DateTime.now(),
+      sessionNumber: int.tryParse(
             (json['session_number'] ?? json['sessionNumber'])?.toString() ?? '',
           ) ??
           1,
-      checkIn:
-          json['check_in'] != null ? DateTime.tryParse(json['check_in'] as String? ?? '') : null,
-      checkOut:
-          json['check_out'] != null ? DateTime.tryParse(json['check_out'] as String? ?? '') : null,
+      checkIn: json['check_in'] != null
+          ? DateTime.tryParse(json['check_in'] as String? ?? '')
+          : null,
+      checkOut: json['check_out'] != null
+          ? DateTime.tryParse(json['check_out'] as String? ?? '')
+          : null,
       status: (json['status'] ?? 'incomplete') as String,
       workType: (json['work_type'] ?? json['workType'] ?? 'normal').toString(),
       punchNote: json['punch_note']?.toString(),
-      punchMeta:
-          json['punch_meta'] is Map
-              ? (json['punch_meta'] as Map).cast<String, dynamic>()
-              : null,
+      punchMeta: json['punch_meta'] is Map
+          ? (json['punch_meta'] as Map).cast<String, dynamic>()
+          : null,
       workedHours:
           hoursRaw != null ? double.tryParse(hoursRaw.toString()) : null,
       overtimeHours:
@@ -88,10 +85,9 @@ class AttendanceLog {
       lateMinutes: lateRaw != null ? int.tryParse(lateRaw.toString()) : null,
       timezone: json['timezone']?.toString(),
       deviceTimezone: json['device_timezone']?.toString(),
-      geofence:
-          json['geofence'] is Map
-              ? (json['geofence'] as Map).cast<String, dynamic>()
-              : null,
+      geofence: json['geofence'] is Map
+          ? (json['geofence'] as Map).cast<String, dynamic>()
+          : null,
       employeeName: employeeName,
       employeePhotoUrl: employeePhotoUrl,
     );

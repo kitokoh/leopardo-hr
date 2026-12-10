@@ -37,7 +37,8 @@ void main() {
       edgeNodeId: 'node-1',
       edgeToken: 'token-1',
     );
-    service = AttendanceOfflineService(db: db, syncService: syncService, dio: dio);
+    service =
+        AttendanceOfflineService(db: db, syncService: syncService, dio: dio);
   });
 
   tearDown(() async {
@@ -71,13 +72,15 @@ void main() {
       expect(pending.single.operation, 'create');
     });
 
-    test('online mode with a successful API call does not touch local DB', () async {
+    test('online mode with a successful API call does not touch local DB',
+        () async {
       syncServiceSetMode(syncService, SyncMode.cloud);
       adapter.queueSuccess(data: {
         'data': {'id': 'remote-log-1'},
       });
 
-      final result = await service.checkIn(employeeId: 'emp-2', companyId: 'co-1');
+      final result =
+          await service.checkIn(employeeId: 'emp-2', companyId: 'co-1');
 
       expect(result.id, 'remote-log-1');
       expect(result.savedLocally, isFalse);
@@ -89,11 +92,13 @@ void main() {
       expect(logs, isEmpty);
     });
 
-    test('online mode with a failing API call falls back to local storage', () async {
+    test('online mode with a failing API call falls back to local storage',
+        () async {
       syncServiceSetMode(syncService, SyncMode.cloud);
       adapter.queueFailure();
 
-      final result = await service.checkIn(employeeId: 'emp-3', companyId: 'co-1');
+      final result =
+          await service.checkIn(employeeId: 'emp-3', companyId: 'co-1');
 
       expect(result.savedLocally, isTrue);
       expect(result.synced, isFalse);
@@ -138,7 +143,8 @@ void main() {
       expect(adapter.requests, isEmpty);
     });
 
-    test('online mode with a failing API call falls back to local checkout', () async {
+    test('online mode with a failing API call falls back to local checkout',
+        () async {
       syncServiceSetMode(syncService, SyncMode.cloud);
       final id = await db.insertAttendanceLog(
         LocalAttendanceLogsCompanion.insert(
@@ -156,7 +162,8 @@ void main() {
       expect(logs.single.checkOut, isNotNull);
     });
 
-    test('check-in online + check-out pendant une coupure : pas de crash, '
+    test(
+        'check-in online + check-out pendant une coupure : pas de crash, '
         'update minimal mis en file (#4960)', () async {
       syncServiceSetMode(syncService, SyncMode.cloud);
 

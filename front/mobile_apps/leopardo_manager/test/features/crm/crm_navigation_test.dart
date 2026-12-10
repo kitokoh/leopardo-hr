@@ -24,7 +24,9 @@ void main() {
   testWidgets('manager authentifié atteint le hub CRM', (tester) async {
     await tester.pumpWidget(
       appRouterHarness(
-        overrides: [authOverride(testEmployee(role: 'manager', managerRole: 'principal'))],
+        overrides: [
+          authOverride(testEmployee(role: 'manager', managerRole: 'principal'))
+        ],
       ),
     );
     await tester.pumpAndSettle();
@@ -35,10 +37,13 @@ void main() {
     expect(find.byType(CrmHubScreen), findsOneWidget);
   });
 
-  testWidgets('la route /crm/accounts rend la liste des comptes', (tester) async {
+  testWidgets('la route /crm/accounts rend la liste des comptes',
+      (tester) async {
     await tester.pumpWidget(
       appRouterHarness(
-        overrides: [authOverride(testEmployee(role: 'manager', managerRole: 'principal'))],
+        overrides: [
+          authOverride(testEmployee(role: 'manager', managerRole: 'principal'))
+        ],
       ),
     );
     await tester.pumpAndSettle();
@@ -51,10 +56,13 @@ void main() {
     expect(find.byType(CrmAccountsScreen), findsOneWidget);
   });
 
-  testWidgets('la route /crm/opportunities rend les opportunités', (tester) async {
+  testWidgets('la route /crm/opportunities rend les opportunités',
+      (tester) async {
     await tester.pumpWidget(
       appRouterHarness(
-        overrides: [authOverride(testEmployee(role: 'manager', managerRole: 'principal'))],
+        overrides: [
+          authOverride(testEmployee(role: 'manager', managerRole: 'principal'))
+        ],
       ),
     );
     await tester.pumpAndSettle();
@@ -65,10 +73,13 @@ void main() {
     expect(find.byType(CrmOpportunitiesScreen), findsOneWidget);
   });
 
-  testWidgets('route CRM inconnue → errorBuilder (pas de crash)', (tester) async {
+  testWidgets('route CRM inconnue → errorBuilder (pas de crash)',
+      (tester) async {
     await tester.pumpWidget(
       appRouterHarness(
-        overrides: [authOverride(testEmployee(role: 'manager', managerRole: 'principal'))],
+        overrides: [
+          authOverride(testEmployee(role: 'manager', managerRole: 'principal'))
+        ],
       ),
     );
     await tester.pumpAndSettle();

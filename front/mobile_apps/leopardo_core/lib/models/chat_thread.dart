@@ -40,7 +40,8 @@ class ChatAttachment {
 
 /// Référence courte vers le message auquel celui-ci répond.
 class ChatReplyTo {
-  const ChatReplyTo({required this.id, required this.body, required this.deleted});
+  const ChatReplyTo(
+      {required this.id, required this.body, required this.deleted});
 
   final int id;
   final String body;
@@ -116,8 +117,7 @@ class ChatMessage {
   factory ChatMessage.fromJson(Map<String, dynamic> json) {
     return ChatMessage(
       id: (json['id'] as num?)?.toInt() ?? 0,
-      threadId:
-          (json['conversation_thread_id'] as num?)?.toInt() ??
+      threadId: (json['conversation_thread_id'] as num?)?.toInt() ??
           (json['thread_id'] as num?)?.toInt() ??
           0,
       seq: (json['seq'] as num?)?.toInt() ?? 0,
@@ -210,7 +210,9 @@ class ChatThread {
   String displayTitle(String Function(String key, String fallback) tr) {
     if (title.trim().isNotEmpty) return title;
 
-    return isGroup ? tr('chatHub.list.kindGroup', 'Groupe') : tr('chatHub.list.conversation', 'Conversation');
+    return isGroup
+        ? tr('chatHub.list.kindGroup', 'Groupe')
+        : tr('chatHub.list.conversation', 'Conversation');
   }
 
   factory ChatThread.fromJson(Map<String, dynamic> json) {
@@ -223,12 +225,13 @@ class ChatThread {
       unread: json['unread'] == true,
       subjectType: json['subject_type'] as String?,
       subjectId: (json['subject_id'] as num?)?.toInt(),
-      lastMessageAt: DateTime.tryParse(json['last_message_at']?.toString() ?? ''),
+      lastMessageAt:
+          DateTime.tryParse(json['last_message_at']?.toString() ?? ''),
       participants: rawParticipants is List
           ? rawParticipants
-                .map(ChatParticipant.fromJson)
-                .whereType<ChatParticipant>()
-                .toList(growable: false)
+              .map(ChatParticipant.fromJson)
+              .whereType<ChatParticipant>()
+              .toList(growable: false)
           : const <ChatParticipant>[],
     );
   }

@@ -33,12 +33,16 @@ void main() {
     );
   });
 
-  PosSaleRecord sale({String id = 'sale-1', int quantity = 2, int unitPrice = 2000}) =>
+  PosSaleRecord sale(
+          {String id = 'sale-1', int quantity = 2, int unitPrice = 2000}) =>
       PosSaleRecord(
         id: id,
         receipt: PosReceipt(
           lines: [
-            PosReceiptLine(name: 'Poulet braise', quantity: quantity, unitPriceMinor: unitPrice),
+            PosReceiptLine(
+                name: 'Poulet braise',
+                quantity: quantity,
+                unitPriceMinor: unitPrice),
           ],
           tableLabel: 'Table 4',
           covers: 2,
@@ -79,7 +83,8 @@ void main() {
 
     test('persiste la succursale et la relit', () async {
       await store.saveConfig(
-        const PosAppConfig(apiBaseUrl: 'https://api.leopardo.app/api/v1', branchId: 12),
+        const PosAppConfig(
+            apiBaseUrl: 'https://api.leopardo.app/api/v1', branchId: 12),
       );
 
       final config = store.readConfig();
@@ -118,7 +123,8 @@ void main() {
   group('Restaurant — providers', () {
     test('expose la configuration et l historique au demarrage', () async {
       await store.saveConfig(
-        const PosAppConfig(apiBaseUrl: 'https://api.leopardo.app/api/v1', branchId: 5),
+        const PosAppConfig(
+            apiBaseUrl: 'https://api.leopardo.app/api/v1', branchId: 5),
       );
       await store.saveSalesHistory(const PosSalesHistory().add(sale()));
 

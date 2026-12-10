@@ -67,9 +67,8 @@ class StockLevel {
     // manque, et seulement quand le seuil est connu (sinon on affirmerait
     // « au-dessus du seuil » sans aucune donnee).
     final below = json['is_below_threshold'];
-    final isBelow = below is bool
-        ? below
-        : (threshold != null && quantity <= threshold);
+    final isBelow =
+        below is bool ? below : (threshold != null && quantity <= threshold);
 
     return StockLevel(
       id: _asInt(json['id']) ?? 0,

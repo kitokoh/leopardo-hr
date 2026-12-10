@@ -65,7 +65,8 @@ void main() {
     expect(
       missing,
       isEmpty,
-      reason: 'Apps dédiées absentes de front/mobile_apps : ${missing.join(', ')}. '
+      reason:
+          'Apps dédiées absentes de front/mobile_apps : ${missing.join(', ')}. '
           'La liste de ce test doit rester alignée sur '
           'docs/architecture/IDENTITES_PARTIES_INDEPENDANTES.md §4.',
     );
@@ -140,7 +141,8 @@ void main() {
       expect(
         collisions,
         isEmpty,
-        reason: 'Icônes identiques en $density :\n - ${collisions.join('\n - ')}',
+        reason:
+            'Icônes identiques en $density :\n - ${collisions.join('\n - ')}',
       );
     }
   });

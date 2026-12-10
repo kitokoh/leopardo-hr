@@ -36,6 +36,7 @@ class AppUser {
   final String status;
   final String accountType;
   final bool hasCompany;
+
   /// #5540 — Statuts personnels cumulables
   final List<PersonalStatus> personalStatuses;
   final List<CompanyRequestSummary> companyRequests;
@@ -78,16 +79,14 @@ class AppUser {
               .whereType<PersonalStatus>()
               .toList() ??
           [],
-      companyRequests:
-          (json['company_requests'] as List<dynamic>?)
+      companyRequests: (json['company_requests'] as List<dynamic>?)
               ?.map(
                 (e) =>
                     CompanyRequestSummary.fromJson(e as Map<String, dynamic>),
               )
               .toList() ??
           [],
-      employeeLinks:
-          (json['employee_links'] as List<dynamic>?)
+      employeeLinks: (json['employee_links'] as List<dynamic>?)
               ?.map(
                 (e) => EmployeeLinkSummary.fromJson(e as Map<String, dynamic>),
               )

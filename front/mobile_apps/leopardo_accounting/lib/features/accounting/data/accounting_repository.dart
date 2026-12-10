@@ -41,11 +41,12 @@ class AccountingRepository {
   /// Documents en attente de paiement (envoyés + en retard).
   Future<List<AccountingDocument>> listUnpaid() async {
     final documents = await listDocuments();
-    return documents.where((doc) => doc.isUnpaid).toList()..sort((a, b) {
-      final aDate = a.dueDate ?? '';
-      final bDate = b.dueDate ?? '';
-      return aDate.compareTo(bDate);
-    });
+    return documents.where((doc) => doc.isUnpaid).toList()
+      ..sort((a, b) {
+        final aDate = a.dueDate ?? '';
+        final bDate = b.dueDate ?? '';
+        return aDate.compareTo(bDate);
+      });
   }
 
   /// Crée un document de type facture (POST /accounting/documents).

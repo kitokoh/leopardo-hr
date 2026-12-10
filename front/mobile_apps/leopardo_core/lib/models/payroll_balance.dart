@@ -1,4 +1,5 @@
 import 'package:leopardo_core/models/payroll.dart';
+
 class PayrollBalance {
   final int employeeId;
   final String employeeName;

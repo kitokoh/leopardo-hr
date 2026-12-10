@@ -12,7 +12,8 @@ void main() {
     sku: 'SKU-BISSAP-50',
     barcode: '6001234567890',
   );
-  const the = RetailProduct(id: 2, name: 'The a la menthe', priceMinor: 700, categoryId: 3);
+  const the = RetailProduct(
+      id: 2, name: 'The a la menthe', priceMinor: 700, categoryId: 3);
 
   group('RetailCart.setQuantity', () {
     test('fixe la quantite d une ligne existante', () {

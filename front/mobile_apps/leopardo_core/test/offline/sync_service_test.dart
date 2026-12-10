@@ -40,7 +40,8 @@ void main() {
     await db.close();
   });
 
-  test('defaults: Dio injected without options gets connect/receive timeouts', () async {
+  test('defaults: Dio injected without options gets connect/receive timeouts',
+      () async {
     // Issue #4406 : les providers passent `Dio()` nu — SyncService doit
     // garantir des bornes par défaut pour qu'une requête pendante ne bloque
     // jamais la sync (le ping garde son propre timeout court par requête).
@@ -48,7 +49,8 @@ void main() {
     expect(dio.options.receiveTimeout, const Duration(seconds: 30));
   });
 
-  test('syncNow() short-circuits while offline and never calls the API', () async {
+  test('syncNow() short-circuits while offline and never calls the API',
+      () async {
     final result = await service.syncNow();
 
     expect(result.offline, isTrue);
@@ -56,7 +58,8 @@ void main() {
     expect(adapter.requests, isEmpty);
   });
 
-  test('syncNow() with nothing pending succeeds with zero sent/failed', () async {
+  test('syncNow() with nothing pending succeeds with zero sent/failed',
+      () async {
     service.debugSetModeForTesting(SyncMode.cloud);
     // Pull delta call still happens; queue an empty successful response.
     adapter.queueSuccess(data: {'entities': <String, dynamic>{}});
@@ -68,7 +71,8 @@ void main() {
     expect(result.failed, 0);
   });
 
-  test('syncNow() pushes pending items and marks them synced on success', () async {
+  test('syncNow() pushes pending items and marks them synced on success',
+      () async {
     service.debugSetModeForTesting(SyncMode.cloud);
     await db.insertAttendanceLog(
       LocalAttendanceLogsCompanion.insert(
@@ -95,7 +99,8 @@ void main() {
     expect(pending, isEmpty);
   });
 
-  test('syncNow() marks items failed for retry on a transient push error', () async {
+  test('syncNow() marks items failed for retry on a transient push error',
+      () async {
     service.debugSetModeForTesting(SyncMode.cloud);
     await db.insertAttendanceLog(
       LocalAttendanceLogsCompanion.insert(
@@ -124,7 +129,8 @@ void main() {
     expect(pending.first.attemptCount, 1);
   });
 
-  test('syncNow() stops retrying an item after maxSyncAttempts failures', () async {
+  test('syncNow() stops retrying an item after maxSyncAttempts failures',
+      () async {
     service.debugSetModeForTesting(SyncMode.cloud);
     await db.insertAttendanceLog(
       LocalAttendanceLogsCompanion.insert(

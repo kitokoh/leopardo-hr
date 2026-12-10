@@ -351,8 +351,7 @@ class PlatformSupportTicket {
   final String? assignedTo;
 
   factory PlatformSupportTicket.fromJson(Map<String, dynamic> json) {
-    final company =
-        (json['company'] as Map?)?.cast<String, dynamic>() ?? {};
+    final company = (json['company'] as Map?)?.cast<String, dynamic>() ?? {};
     final assigned =
         (json['assigned_super_admin'] as Map?)?.cast<String, dynamic>();
     return PlatformSupportTicket(
@@ -360,9 +359,12 @@ class PlatformSupportTicket {
       subject: json['subject']?.toString() ?? '-',
       status: json['status']?.toString() ?? 'open',
       priority: json['priority']?.toString() ?? 'normal',
-      companyName: company['name']?.toString() ?? json['company_id']?.toString() ?? '-',
+      companyName:
+          company['name']?.toString() ?? json['company_id']?.toString() ?? '-',
       messagesCount: (json['messages_count'] as num?)?.toInt() ?? 0,
-      lastMessageAt: json['last_message_at']?.toString() ?? json['created_at']?.toString() ?? '',
+      lastMessageAt: json['last_message_at']?.toString() ??
+          json['created_at']?.toString() ??
+          '',
       createdAt: json['created_at']?.toString() ?? '',
       assignedTo: assigned?['name']?.toString(),
     );
@@ -387,7 +389,8 @@ class PlatformSupportTicketDetail {
       messages: msgs is List
           ? msgs
               .whereType<Map>()
-              .map((m) => PlatformTicketMessage.fromJson(m.cast<String, dynamic>()))
+              .map((m) =>
+                  PlatformTicketMessage.fromJson(m.cast<String, dynamic>()))
               .toList()
           : const [],
     );
@@ -448,14 +451,16 @@ class PlatformEdgeNode {
   bool get isOnline => status == 'online' || status == 'active';
 
   factory PlatformEdgeNode.fromJson(Map<String, dynamic> json) {
-    final company =
-        (json['company'] as Map?)?.cast<String, dynamic>() ?? {};
+    final company = (json['company'] as Map?)?.cast<String, dynamic>() ?? {};
     return PlatformEdgeNode(
       id: json['node_id']?.toString() ?? json['id']?.toString() ?? '-',
-      companyName: company['name']?.toString() ?? json['company_id']?.toString() ?? '-',
+      companyName:
+          company['name']?.toString() ?? json['company_id']?.toString() ?? '-',
       status: json['status']?.toString() ?? 'unknown',
       version: json['version']?.toString() ?? '-',
-      lastSyncAt: json['last_sync_at']?.toString() ?? json['updated_at']?.toString() ?? '',
+      lastSyncAt: json['last_sync_at']?.toString() ??
+          json['updated_at']?.toString() ??
+          '',
       employeesCount: (json['employees_count'] as num?)?.toInt() ?? 0,
     );
   }

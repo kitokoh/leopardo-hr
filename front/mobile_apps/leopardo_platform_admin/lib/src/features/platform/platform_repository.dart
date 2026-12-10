@@ -285,7 +285,8 @@ class PlatformRepository {
     final items = extractDataList(response.data);
     return items
         .whereType<Map>()
-        .map((item) => PlatformSupportTicket.fromJson(item.cast<String, dynamic>()))
+        .map((item) =>
+            PlatformSupportTicket.fromJson(item.cast<String, dynamic>()))
         .toList();
   }
 

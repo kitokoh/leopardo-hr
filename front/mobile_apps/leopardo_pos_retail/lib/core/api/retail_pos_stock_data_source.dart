@@ -113,7 +113,8 @@ class RetailPosStockDataSource implements StockDataSource {
   /// donc absent du selecteur — impossible a receptionner pour la premiere
   /// fois. Le catalogue, lui, le contient.
   @override
-  Future<List<StockProduct>> products({String? query, int perPage = 100}) async {
+  Future<List<StockProduct>> products(
+      {String? query, int perPage = 100}) async {
     final response = await dio.get<Map<String, dynamic>>(
       '/retail/products',
       queryParameters: {

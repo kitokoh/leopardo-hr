@@ -147,8 +147,7 @@ class ManifestDiff {
       newFeatures.length + removedFeatures.length + modifiedFeatures.length;
 
   @override
-  String toString() =>
-      'ManifestDiff(new: ${newFeatures.length}, '
+  String toString() => 'ManifestDiff(new: ${newFeatures.length}, '
       'removed: ${removedFeatures.length}, '
       'modified: ${modifiedFeatures.length})';
 }

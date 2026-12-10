@@ -17,7 +17,8 @@ import 'dart:ui' show PlatformDispatcher;
 /// Locale UI de l'appareil (fr/en/tr/ar, repli fr) — miroir de
 /// [deviceIntlDateLocale]/[deviceIntlNumberLocale].
 String get deviceUiLocale {
-  final language = PlatformDispatcher.instance.locale.languageCode.toLowerCase();
+  final language =
+      PlatformDispatcher.instance.locale.languageCode.toLowerCase();
   return switch (language) {
     'ar' => 'ar',
     'tr' => 'tr',
@@ -80,7 +81,5 @@ const Map<String, Map<String, String>> _errorCatalog = {
 /// Message localisé pour un code d'erreur connu (locale appareil sinon fr).
 String localizedErrorCode(String code, [String? locale]) {
   final lang = (locale ?? deviceUiLocale).toLowerCase();
-  return _errorCatalog[code]?[lang] ??
-      _errorCatalog[code]?['fr'] ??
-      code;
+  return _errorCatalog[code]?[lang] ?? _errorCatalog[code]?['fr'] ?? code;
 }

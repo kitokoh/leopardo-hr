@@ -329,14 +329,16 @@ class ChatThreadController extends StateNotifier<ChatThreadState> {
 
   /// Fusion par `id` + tri sur `seq` : les messages manqués s'insèrent au bon
   /// endroit, sans doublon, quel que soit l'ordre d'arrivée.
-  List<ChatMessage> _merge(List<ChatMessage> existing, List<ChatMessage> incoming) {
+  List<ChatMessage> _merge(
+      List<ChatMessage> existing, List<ChatMessage> incoming) {
     final byId = <int, ChatMessage>{
       for (final message in existing) message.id: message,
       for (final message in incoming) message.id: message,
     };
 
     final merged = byId.values.toList()
-      ..sort((a, b) => a.seq == b.seq ? a.id.compareTo(b.id) : a.seq.compareTo(b.seq));
+      ..sort((a, b) =>
+          a.seq == b.seq ? a.id.compareTo(b.id) : a.seq.compareTo(b.seq));
 
     return merged;
   }

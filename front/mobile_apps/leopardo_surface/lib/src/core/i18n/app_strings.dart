@@ -1498,8 +1498,7 @@ class AppStrings {
       // المتاجر والتجارة الدولية (مُرحّل من Expo)
       'marketSellersTitle': 'المتاجر',
       'marketSellersEmptyTitle': 'لا يوجد متجر منشور بعد',
-      'marketSellersEmptyBody':
-          'تظهر المتاجر هنا بمجرد نشر كتالوجها.',
+      'marketSellersEmptyBody': 'تظهر المتاجر هنا بمجرد نشر كتالوجها.',
       'tradeCompanyTitle': 'الشركة',
       'tradeCompanyNotFoundTitle': 'الشركة غير موجودة',
       'tradeCompanyNotFoundBody':

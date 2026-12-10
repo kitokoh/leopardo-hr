@@ -97,7 +97,9 @@ class RetailPosState {
     var pool = products;
 
     if (selectedCategoryId != null) {
-      pool = pool.where((product) => product.categoryId == selectedCategoryId).toList();
+      pool = pool
+          .where((product) => product.categoryId == selectedCategoryId)
+          .toList();
     }
 
     if (showFavouritesOnly) {
@@ -105,7 +107,8 @@ class RetailPosState {
     }
 
     // 1. Ordre d'affinite (favoris, puis usage, puis recence).
-    final ordered = affinity.order([for (final product in pool) RetailSearchable(product)]);
+    final ordered =
+        affinity.order([for (final product in pool) RetailSearchable(product)]);
 
     // 2. Classement par pertinence pour la saisie courante.
     final ranked = rankPosItems(items: ordered, query: searchQuery);
@@ -187,8 +190,9 @@ class RetailPosState {
         session: session ?? this.session,
         locationId: locationId ?? this.locationId,
         searchQuery: searchQuery ?? this.searchQuery,
-        selectedCategoryId:
-            clearCategory ? null : (selectedCategoryId ?? this.selectedCategoryId),
+        selectedCategoryId: clearCategory
+            ? null
+            : (selectedCategoryId ?? this.selectedCategoryId),
         offline: offline ?? this.offline,
         pendingOperations: pendingOperations ?? this.pendingOperations,
         loading: loading ?? this.loading,
@@ -215,7 +219,8 @@ class RetailPosController extends Notifier<RetailPosState> {
 
   /// Charge catalogue + session locale (reseau, puis cache).
   Future<void> bootstrap({required int locationId}) async {
-    state = state.copyWith(loading: true, locationId: locationId, clearError: true);
+    state =
+        state.copyWith(loading: true, locationId: locationId, clearError: true);
 
     final catalog = await _api.loadCatalog(locationId: locationId);
     final cachedSession = _api.store.readSession();
@@ -309,7 +314,8 @@ class RetailPosController extends Notifier<RetailPosState> {
     }
 
     if (!movement.isValid) {
-      state = state.copyWith(error: 'Un mouvement exige un montant et un motif.');
+      state =
+          state.copyWith(error: 'Un mouvement exige un montant et un motif.');
 
       return false;
     }
@@ -392,7 +398,8 @@ class RetailPosController extends Notifier<RetailPosState> {
   }
 
   void setDiscount(int discountMinor) {
-    final cart = state.cart.copyWith(discountMinor: discountMinor < 0 ? 0 : discountMinor);
+    final cart = state.cart
+        .copyWith(discountMinor: discountMinor < 0 ? 0 : discountMinor);
 
     state = state.copyWith(cart: cart);
     _persistCart(cart);
@@ -413,7 +420,8 @@ class RetailPosController extends Notifier<RetailPosState> {
     required PosVoidReason reason,
     String? comment,
   }) {
-    final index = state.cart.lines.indexWhere((line) => line.product.id == productId);
+    final index =
+        state.cart.lines.indexWhere((line) => line.product.id == productId);
 
     if (index == -1) {
       state = state.copyWith(error: 'Cette ligne n\'est plus dans le panier.');
@@ -456,7 +464,8 @@ class RetailPosController extends Notifier<RetailPosState> {
   /// Retourne `false` si le panier est vide ou si la file est pleine.
   bool parkCurrentTicket(String label) {
     if (state.cart.isEmpty) {
-      state = state.copyWith(error: 'Le panier est vide : rien a mettre en attente.');
+      state = state.copyWith(
+          error: 'Le panier est vide : rien a mettre en attente.');
 
       return false;
     }
@@ -524,7 +533,8 @@ class RetailPosController extends Notifier<RetailPosState> {
     final session = state.session;
 
     if (session == null) {
-      state = state.copyWith(error: 'La caisse doit etre ouverte avant d\'encaisser.');
+      state = state.copyWith(
+          error: 'La caisse doit etre ouverte avant d\'encaisser.');
 
       return false;
     }
@@ -542,7 +552,8 @@ class RetailPosController extends Notifier<RetailPosState> {
     state = state.copyWith(loading: true, clearError: true);
 
     try {
-      final orderId = await _api.createOrder(sessionId: session.id, cart: state.cart);
+      final orderId =
+          await _api.createOrder(sessionId: session.id, cart: state.cart);
 
       final outcome = await _api.pay(
         orderId: orderId,
@@ -606,7 +617,8 @@ class RetailPosController extends Notifier<RetailPosState> {
     }
 
     if (!refund.isValid) {
-      state = state.copyWith(error: 'Un remboursement exige un montant et un motif.');
+      state = state.copyWith(
+          error: 'Un remboursement exige un montant et un motif.');
 
       return false;
     }
@@ -656,7 +668,8 @@ class RetailPosController extends Notifier<RetailPosState> {
     final progress = await _api.flushQueueWithProgress(
       onProgress: (synced, total) {
         state = state.copyWith(
-          sync: state.sync.copyWith(total: total, synced: synced, running: true),
+          sync:
+              state.sync.copyWith(total: total, synced: synced, running: true),
         );
       },
     );
@@ -677,4 +690,5 @@ class RetailPosController extends Notifier<RetailPosState> {
 }
 
 final retailPosControllerProvider =
-    NotifierProvider<RetailPosController, RetailPosState>(RetailPosController.new);
+    NotifierProvider<RetailPosController, RetailPosState>(
+        RetailPosController.new);

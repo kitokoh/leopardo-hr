@@ -111,8 +111,7 @@ class ConversationRepository {
           filename: attachmentName,
         ),
       if (clientMessageId != null) 'client_message_id': clientMessageId,
-      if (replyToMessageId != null)
-        'reply_to_message_id': '$replyToMessageId',
+      if (replyToMessageId != null) 'reply_to_message_id': '$replyToMessageId',
     });
 
     final response = await apiClient.requestWithRetry<dynamic>(
@@ -128,7 +127,8 @@ class ConversationRepository {
     return ChatMessage.fromJson(extractDataMap(response.data));
   }
 
-  Future<ChatMessage> editMessage(int threadId, int messageId, String body) async {
+  Future<ChatMessage> editMessage(
+      int threadId, int messageId, String body) async {
     final response = await apiClient.requestWithRetry<dynamic>(
       '/conversations/$threadId/messages/$messageId',
       method: 'PATCH',

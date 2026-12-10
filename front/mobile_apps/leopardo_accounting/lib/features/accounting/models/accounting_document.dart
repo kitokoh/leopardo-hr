@@ -57,9 +57,8 @@ class AccountingDocument {
       issueDate: json['issue_date'] as String?,
       dueDate: json['due_date'] as String?,
       currency: json['currency'] as String?,
-      tvaRate: json['tva_rate'] is num
-          ? (json['tva_rate'] as num).toDouble()
-          : null,
+      tvaRate:
+          json['tva_rate'] is num ? (json['tva_rate'] as num).toDouble() : null,
       subtotalHt: _asDouble(json['subtotal_ht']),
       taxAmount: _asDouble(json['tax_amount']),
       totalTtc: _asDouble(json['total_ttc']),

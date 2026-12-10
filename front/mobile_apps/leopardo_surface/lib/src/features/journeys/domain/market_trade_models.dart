@@ -98,9 +98,8 @@ class TradeCompany {
       country: _str(raw['country']),
       description: _str(raw['description']),
       currency: _str(raw['currency']),
-      productCategories: categories is List
-          ? categories.whereType<String>().toList()
-          : null,
+      productCategories:
+          categories is List ? categories.whereType<String>().toList() : null,
     );
   }
 }

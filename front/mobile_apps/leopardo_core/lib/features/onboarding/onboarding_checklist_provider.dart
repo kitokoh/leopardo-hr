@@ -8,8 +8,8 @@ import 'package:leopardo_core/models/onboarding_step.dart';
 /// changeait). Chaque app injecte son loader (son `onboardingRepositoryProvider`
 /// local — le repository reste dupliqué par app, résiduel #4529) et reçoit le
 /// provider canonique.
-typedef OnboardingChecklistLoader =
-    Future<List<OnboardingStep>> Function(Ref ref);
+typedef OnboardingChecklistLoader = Future<List<OnboardingStep>> Function(
+    Ref ref);
 
 FutureProvider<List<OnboardingStep>> onboardingChecklistProviderFor(
   OnboardingChecklistLoader load,

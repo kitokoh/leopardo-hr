@@ -67,8 +67,8 @@ class BackgroundLocationService {
   BackgroundLocationService({
     required AttendanceGeoRepository repository,
     required GeofenceService geofenceService,
-  }) : _repository = repository,
-       _geofenceService = geofenceService;
+  })  : _repository = repository,
+        _geofenceService = geofenceService;
 
   /// Démarre la surveillance de position.
   ///
@@ -227,7 +227,8 @@ class BackgroundLocationService {
       );
     } catch (error, stackTrace) {
       // ignore: avoid_print — dev/ops diagnostic, not user-visible (#5510)
-      debugPrint('[BackgroundLocationService] sendGeoEvent($eventType) failed — queued for retry: $error');
+      debugPrint(
+          '[BackgroundLocationService] sendGeoEvent($eventType) failed — queued for retry: $error');
       _enqueueGeoEvent(
         eventType: eventType,
         latitude: position.latitude,

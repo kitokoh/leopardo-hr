@@ -38,6 +38,7 @@ class _StartupGateState extends State<StartupGate> {
   );
 
   bool _showStartupGuard = true;
+
   /// #10458 : la raison du repli est portée par une valeur, jamais par un
   /// texte. Le libellé est résolu au rendu (`context.l10n`) : une chaîne
   /// française codée en dur ici s'affichait telle quelle à un utilisateur

@@ -15,7 +15,8 @@ void main() {
     expect(preferences.edgeBaseUrl, isEmpty);
   });
 
-  test('saveEdgeEnrollment persists trimmed values and can be cleared', () async {
+  test('saveEdgeEnrollment persists trimmed values and can be cleared',
+      () async {
     final preferences = AppPreferences();
 
     await preferences.saveEdgeEnrollment(

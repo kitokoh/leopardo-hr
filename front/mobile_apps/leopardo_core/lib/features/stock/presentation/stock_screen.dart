@@ -513,7 +513,8 @@ class _RecordMovementSheetState extends State<_RecordMovementSheet> {
 
   Future<void> _save() async {
     final l10n = context.l10n;
-    final quantity = double.tryParse(_quantityController.text.replaceAll(',', '.'));
+    final quantity =
+        double.tryParse(_quantityController.text.replaceAll(',', '.'));
 
     if (quantity == null || quantity <= 0) {
       ScaffoldMessenger.of(context).showSnackBar(
