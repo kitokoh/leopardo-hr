@@ -1,10 +1,10 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:leopardo_core/core/widgets/empty_state.dart';
 import 'package:leopardo_hr/features/organigramme/data/organigramme_repository.dart';
 import 'package:leopardo_hr/features/organigramme/screens/organigramme_screen.dart';
+import 'package:material_ui/material_ui.dart' show CircularProgressIndicator;
 
 import '../helpers/mobile_test_harness.dart';
 

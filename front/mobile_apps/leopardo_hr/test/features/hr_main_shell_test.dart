@@ -1,7 +1,7 @@
 import 'package:cupertino_ui/cupertino_ui.dart'
     show GlobalCupertinoLocalizations;
 import 'package:flutter_localizations/flutter_localizations.dart'
-    hide GlobalMaterialLocalizations, GlobalCupertinoLocalizations;
+    hide GlobalCupertinoLocalizations, GlobalMaterialLocalizations;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -18,9 +18,9 @@ import '../helpers/mobile_test_harness.dart';
 /// (Accueil, Pointage, Absences, Équipe, Réglages) et la mise en évidence de
 /// l'onglet actif à partir de la route courante. Un test de fumée
 /// (`find.byType`) ne prouverait rien de tout cela ; on vérifie ici les
-/// libellés réellement rendus, le nombre d'items et l'onglet actif.
+/// libellés réellement rendus et la résolution de la route.
 void main() {
-  /// Construit un routeur minimal dont la route `/` rend [HrMainShell].
+  /// Construit un routeur minimal dont la route rend [HrMainShell].
   ///
   /// `HrMainShell` lit `GoRouterState.of(context)` : il exige donc un
   /// `GoRouter` dans l'arbre, ce que `pumpMobile` (MaterialApp simple) ne
