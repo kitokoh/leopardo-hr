@@ -191,10 +191,28 @@ export const MOBILE_DISTRIBUTION_STATUS: Record<string, MobileChannelState> = {
   // comme installables alors qu'aucun APK n'est produit.
   'marketing-mobile': 'unknown',
   'cameras-mobile': 'unknown',
+  // #10495 — les 4 canaux qui ONT un client Firebase et dont le job sort en
+  // `success` (run `48393022533`, 2026-12-09 : `Distribute employee/manager/hr/
+  // platform_admin to Firebase` tous verts). Absents de cette table, ils
+  // valaient `ok` PAR DEFAUT : le catalogue pouvait annoncer leur installation
+  // sans qu'aucune déclaration ne porte cet etat, et `hr-mobile`/
+  // `platform-admin` n'etaient meme pas mappes par
+  // `check-mobile-distribution-status.py` — la garde #8628 ne les comparait
+  // donc jamais a la realite. On les declare explicitement.
+  employee: 'ok',
+  manager: 'ok',
+  'hr-mobile': 'ok',
+  'platform-admin': 'ok',
+  // Apps mobiles servies par `mobileTargets()` mais qui n'ont AUCUN job dans
+  // `mobile-distribute-main.yml` : aucune mesure n'existe, donc `unknown`
+  // (fail-closed, non publiable). Les declarer evite que le catalogue annonce
+  // leur installation sur la base d'un silence.
+  'restaurant-server': 'unknown',
+  'travel-agent': 'unknown',
 };
 
 /** Référence du run CI qui a produit l'état ci-dessus (traçabilité). */
-export const MOBILE_DISTRIBUTION_STATUS_SOURCE = 'mobile-distribute-main.yml@47849880102';
+export const MOBILE_DISTRIBUTION_STATUS_SOURCE = 'mobile-distribute-main.yml@48393022533';
 
 /**
  * Le canal de distribution de cette application est-il en échec connu ?
