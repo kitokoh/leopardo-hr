@@ -16,6 +16,22 @@ publiées sont taguées selon le [Semantic Versioning](https://semver.org/lang/f
 
 ## [Unreleased]
 
+### Fixed
+
+- **Web Marketing Funnel E2E : 20 tests rouges depuis #10311 (#10311).** ADR-0039
+  §3 étape 1 a extrait la zone dashboard dans `front/dashboard` : `front/web/src/proxy.ts`
+  redirige désormais EN 307 tout `DASHBOARD_PREFIXES` vers `NEXT_PUBLIC_DASHBOARD_APP_URL`
+  (défaut `https://app.leopardo-rh.com`), y compris quand le cookie de session est posé.
+  Le E2E de `front/web` démarre un serveur sur `localhost:3000` et attend ces chemins :
+  il recevait la redirection vers un domaine qui ne résout pas en CI — 57
+  `net::ERR_NAME_NOT_RESOLVED` sur `/dashboard`, `/payroll`, `/reports`, `/employees`,
+  `/restaurant/*`, `/social*`. Mesure : `20 failed / 15 passed / 4 did not run`, et les
+  15 survivants sont exactement les specs **publics** (marketing-funnel, home-scroll,
+  kiosk, shop-order) — aucun spec authentifié ne passait. Les 4 étapes Playwright du job
+  posent désormais `NEXT_PUBLIC_DASHBOARD_APP_URL: http://localhost:3000`, pour que la
+  redirection revienne sur le serveur de test et que les specs authentifiés vérifient
+  de nouveau quelque chose.
+
 - **fix(web) : le catalogue ne peut plus annoncer une app mobile sur la base d'un silence (#10495).** `MOBILE_DISTRIBUTION_STATUS` ne declarait que les canaux **en echec** ou **inconnus** ; une app saine mais **absente** de la table valait `ok` par defaut, donc `isDistributionHealthy()` repondait `true` sans qu'aucune declaration ne porte cet etat. Mesure : le run `48393022533` (2026-12-09) sort **4 jobs verts** (`Distribute employee/manager/hr/platform_admin to Firebase`) et la table n'en declarait **aucun** ; `hr-mobile` et `platform-admin` n'etaient meme pas mappes par `check-mobile-distribution-status.py`, donc la garde #8628 ne les comparait **jamais** a la realite. Correctif : les 21 canaux sont declares explicitement (4 `ok` mesures, 17 `unknown` fail-closed), `MOBILE_DISTRIBUTION_STATUS_SOURCE` passe au run de reference, et un **test pilote par le catalogue** (`tout canal mobile distribue porte une declaration explicite`) refuse tout slug servi par `mobileTargets()`/`nativeSoon()` qui n'aurait pas de declaration — il trouve `restaurant-server` et `travel-agent`, absents de la table ET d'aucun job de distribution. **Verifie** : `check-mobile-distribution-status.py` -> « Statut de distribution cohérent (4 canaux vérifiés) », `git grep` des 8 slugs mobiles -> 0 non declare. **Non verifie ici** : la suite Jest (pas de `node_modules` dans cet environnement).
 
 - **fix(i18n) : les 4 cles de `startup_gate` sont posees dans `shared/i18n/locales/`, la source de verite (#10494).** Le lot #10493 les avait ecrites **directement dans les ARB** ; or `shared/i18n/sync/sync-mobile.js` **regenere** les ARB depuis `shared/` et les a donc effacees au run suivant, ce qui a fait echouer l'etape `git diff --exit-code` de `I18N Enterprise` sur `main` (lecon #10100 : traduire la source, puis resynchroniser). Les 4 cles (`startupOpeningWorkspace`, `startupSafeModeWarning`, `startupPartialInitWarning`, `startupContinue`) sont desormais dans les 4 locales de `shared/` avec de vraies traductions `en`/`ar`/`tr`, et les ARB + les 3 catalogues web sont regeneres par les syncs (idempotents : 2e run = 0 diff). **Second correctif** : `dev-hub/tools/validate-mobile-runtime-smoke.ps1` exigeait les **litteraux francais** `Continuer` et `Ouverture de votre espace...` dans `startup_gate.dart` — la garde du contrat « anti ecran noir » **interdisait** de traduire l'ecran de demarrage. Le contrat porte maintenant sur les **4 cles l10n** (plus strict : 4 marqueurs au lieu de 2, et la langue n'est plus gelee). **Verifie** : `validate.js` OK, `check-i18n-language.js` OK, les deux syncs idempotents, `Mobile apps split guard` **vert** sur la PR, les 6 checks requis verts. **Non verifie ici** : `flutter analyze` (pas de SDK Flutter dans cet environnement).
