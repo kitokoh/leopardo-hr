@@ -127,8 +127,10 @@ void main() {
 
       expect(find.text('Samia RH'), findsOneWidget);
 
-      // L'icone est le seul element tappable qui porte le semanticLabel.
-      await tester.tap(find.bySemanticsLabel('Réduire'));
+      // #10453 : on vise l'icone elle-meme. `bySemanticsLabel` dependait du
+      // noeud de semantique fusionne par le `GestureDetector` parent, qui ne
+      // l'expose pas de facon stable en test ; l'icone, elle, est unique.
+      await tester.tap(find.byIcon(Icons.expand_less));
       await tester.pumpAndSettle();
 
       expect(find.text('Samia RH'), findsNothing);
@@ -136,7 +138,7 @@ void main() {
       // Le parent reste visible : c'est bien un repli, pas une suppression.
       expect(find.text('Direction'), findsOneWidget);
 
-      await tester.tap(find.bySemanticsLabel('Développer'));
+      await tester.tap(find.byIcon(Icons.expand_more));
       await tester.pumpAndSettle();
 
       expect(find.text('Samia RH'), findsOneWidget);
@@ -169,7 +171,7 @@ void main() {
 
       // Deux noeuds sont developpables ici (1 et 2) : `first` vise la racine.
       // On vise la sous-branche en repliant le DERNIER declencheur visible.
-      final collapseTargets = find.bySemanticsLabel('Réduire');
+      final collapseTargets = find.byIcon(Icons.expand_less);
       await tester.tap(collapseTargets.last);
       await tester.pumpAndSettle();
 

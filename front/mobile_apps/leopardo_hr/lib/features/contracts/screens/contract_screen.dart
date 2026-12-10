@@ -203,16 +203,28 @@ class _InfoRow extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(
-            label,
-            style: AppTypography.bodySmall.copyWith(
-              color: AppColors.textSecondaryFor(context),
+          // #10453 : les deux `Text` etaient non flexibles. Un libelle long
+          // (ou une valeur large : montant localise, date) depassait la
+          // largeur de la carte et levait `RenderFlex overflowed` — l'ecran
+          // cassait sur petit ecran. Chaque cote prend sa part et tronque.
+          Flexible(
+            child: Text(
+              label,
+              style: AppTypography.bodySmall.copyWith(
+                color: AppColors.textSecondaryFor(context),
+              ),
+              overflow: TextOverflow.ellipsis,
             ),
           ),
-          Text(
-            value,
-            style: AppTypography.bodySmall.copyWith(
-              color: AppColors.textPrimaryFor(context),
+          const SizedBox(width: 12),
+          Flexible(
+            child: Text(
+              value,
+              textAlign: TextAlign.end,
+              style: AppTypography.bodySmall.copyWith(
+                color: AppColors.textPrimaryFor(context),
+              ),
+              overflow: TextOverflow.ellipsis,
             ),
           ),
         ],
