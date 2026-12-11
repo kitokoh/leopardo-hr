@@ -112,6 +112,13 @@ jobs:
           NODE_OPTIONS: --max-old-space-size=6144
         run: npm run build
 
+      - name: Smoke test global marketing routes
+        working-directory: front/web
+        env:
+          NEXT_PUBLIC_API_URL: ${{ vars.DEV_API_BASE_URL }}
+          NEXT_PUBLIC_SITE_URL: ${{ vars.NEXT_PUBLIC_SITE_URL }}
+        run: npm run smoke:marketing
+
   web-marketing-funnel-e2e:
     timeout-minutes: 45
     name: Web Marketing Funnel E2E

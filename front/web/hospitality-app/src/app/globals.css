@@ -1,0 +1,4 @@
+@import "../../../src/app/globals.css";
+
+/* Tailwind scans the shared surface components as well as this app shell. */
+@source "../../../src/**/*.{js,ts,jsx,tsx,mdx}";

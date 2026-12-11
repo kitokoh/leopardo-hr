@@ -222,9 +222,11 @@ le retard de déploiement doit être visible. Runbook : `docs/ops/travel-web-ver
 
 ### Vitrines publiques verticales (#9591)
 
-Un projet Vercel **par vitrine** grand public, `rootDirectory: front/web`. Le
-workflow `public-surfaces-deploy.yml` ne déploie que les vitrines dont le code a
-changé (`dev-hub/tools/detect-changed-surfaces.sh`). Runbook :
+Un projet Vercel **par vitrine** grand public. Les huit apps ont une racine
+indépendante `front/web/<vertical>-app`; configure la même racine dans Vercel.
+Chaque app importe encore le code partagé du workspace `front/web/src`. Le workflow
+`public-surfaces-deploy.yml` ne déploie que les vitrines dont le code a changé
+(`dev-hub/tools/detect-changed-surfaces.sh`). Runbook :
 `docs/ops/PUBLIC_SURFACES_DEPLOY.md`.
 
 Les noms sont construits par `format('VERCEL_SURFACE_{0}_TOKEN', <vertical>)` :
@@ -233,12 +235,14 @@ donc listés ici explicitement.
 
 | Secret | Used by | Purpose | Required? |
 |---|---|---|---|
-| `VERCEL_SURFACE_RESTAURANT_TOKEN` / `_ORG_ID` / `_PROJECT_ID` | `public-surfaces-deploy.yml` | Projet Vercel de la vitrine Restaurant (`/restaurants`) | Optional — skip BLOQUANT sur push main (#7994 §4) |
-| `VERCEL_SURFACE_RETAIL_TOKEN` / `_ORG_ID` / `_PROJECT_ID` | `public-surfaces-deploy.yml` | Projet Vercel de la vitrine Retail (`/boutiques`) | Optional (idem) |
-| `VERCEL_SURFACE_HOSPITALITY_TOKEN` / `_ORG_ID` / `_PROJECT_ID` | `public-surfaces-deploy.yml` | Projet Vercel de la vitrine Hôtellerie (`/stay`) | Optional (idem) |
-| `VERCEL_SURFACE_TRADE_TOKEN` / `_ORG_ID` / `_PROJECT_ID` | `public-surfaces-deploy.yml` | Projet Vercel de la vitrine B2B (`/entreprises`) | Optional (idem) |
-| `VERCEL_SURFACE_TRAVEL_TOKEN` / `_ORG_ID` / `_PROJECT_ID` | `public-surfaces-deploy.yml` | Projet Vercel de la vitrine Billets (`/travel`) | Optional (idem) |
-| `VERCEL_SURFACE_PHARMACY_TOKEN` / `_ORG_ID` / `_PROJECT_ID` | `public-surfaces-deploy.yml` | Projet Vercel de la vitrine Pharmacie (`/pharmacies`) | Optional (idem) |
+| `VERCEL_SURFACE_RESTAURANT_TOKEN` / `_ORG_ID` / `_PROJECT_ID` | `public-surfaces-deploy.yml` | Projet Restaurant, racine `front/web/restaurant-app`; vérifier l'ancien projet avant réutilisation | Optional — skip BLOQUANT sur push main (#7994 §4) |
+| `VERCEL_SURFACE_RETAIL_TOKEN` / `_ORG_ID` / `_PROJECT_ID` | `public-surfaces-deploy.yml` | Projet Retail, racine `front/web/retail-app` | Optional (idem) |
+| `VERCEL_SURFACE_HOSPITALITY_TOKEN` / `_ORG_ID` / `_PROJECT_ID` | `public-surfaces-deploy.yml` | Projet Hospitality, racine `front/web/hospitality-app` | Optional (idem) |
+| `VERCEL_SURFACE_TRADE_TOKEN` / `_ORG_ID` / `_PROJECT_ID` | `public-surfaces-deploy.yml` | Projet Trade, racine `front/web/trade-app` | Optional (idem) |
+| `VERCEL_SURFACE_TRAVEL_TOKEN` / `_ORG_ID` / `_PROJECT_ID` | `public-surfaces-deploy.yml` | Projet Travel, racine `front/web/travel-app`; réconcilier les anciens projets au déploiement | Optional (idem) |
+| `VERCEL_SURFACE_PHARMACY_TOKEN` / `_ORG_ID` / `_PROJECT_ID` | `public-surfaces-deploy.yml` | Projet Pharmacy, racine `front/web/pharmacy-app` | Optional (idem) |
+| `VERCEL_SURFACE_VTC_TOKEN` / `_ORG_ID` / `_PROJECT_ID` | `public-surfaces-deploy.yml` | Projet VTC, racine `front/web/vtc-app` | Optional (idem) |
+| `VERCEL_SURFACE_CAREERS_TOKEN` / `_ORG_ID` / `_PROJECT_ID` | `public-surfaces-deploy.yml` | Projet Careers, racine `front/web/careers-app` | Optional (idem) |
 
 ### Secrets de supervision de la queue (sonde HTTP via GitHub Actions)
 

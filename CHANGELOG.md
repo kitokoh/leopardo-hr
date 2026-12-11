@@ -18,6 +18,11 @@ publiées sont taguées selon le [Semantic Versioning](https://semver.org/lang/f
 
 ### Changed
 
+- **Les huit identités publiques ont leur app web indépendante.** `front/web/{restaurant,retail,hospitality,trade,travel,pharmacy,vtc,careers}-app` ont chacune un shell Next, proxy d'identité, routes de verticale, metadata, robots, sitemap et scripts locaux. `front/web` reste la vitrine globale Découvrir/Business. Les apps réutilisent les modules partagés depuis `front/web/src` dans un workspace npm commun; le script `create-surface-apps.mjs` reproduit les sept shells hors Restaurant.
+- **Une CI en matrice vérifie le build et les routes des huit apps.** `.github/workflows/surface-apps-ci.yml` exécute `npm ci`, le build isolé et le smoke test de frontière pour chaque verticale. Le détecteur et la garde de parité couvrent tous les nouveaux roots; les huit déploiements restent en attente de leur configuration Vercel, reportée à la phase suivante.
+- **Le workflow de déploiement demeure paramétré par verticale.** Chaque futur projet utilisera `front/web/<vertical>-app`; le workflow garde ses contrôles post-déploiement, mais aucun projet vertical n'est publié dans cette mission.
+- **La vitrine globale conserve un smoke HTTP après séparation de Restaurant.** `web-marketing-ci.yml` vérifie après build que `/business` et `/decouvrir` répondent toujours en HTTP 200 avec titre et H1 rendus.
+
 - **Le tableau de métriques du `README.md` est désormais GÉNÉRÉ, plus rédigé.** Il annonçait
   « measured on 2026-12-01 (`d51e42a0`) » et avait dérivé : 43 modules contre 45 sur le disque,
   51 fichiers de routes contre 55, 537 migrations tenant contre 547, 148 gardes contre 156,

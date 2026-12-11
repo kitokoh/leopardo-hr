@@ -49,18 +49,33 @@ services:
       CACHE_STORE: redis
       QUEUE_CONNECTION: redis
       SESSION_DRIVER: redis
+      MAIL_MAILER: smtp
+      MAIL_URL: ""
+      MAIL_SCHEME: smtp
+      MAIL_HOST: mailpit
+      MAIL_PORT: "1025"
+      MAIL_USERNAME: ""
+      MAIL_PASSWORD: ""
+      MAIL_ENCRYPTION: ""
+      MAIL_FROM_ADDRESS: no-reply@leopardo.test
+      MAIL_FROM_NAME: Leopardo Local
+      MAIL_EHLO_DOMAIN: localhost
     depends_on:
       postgres:
         condition: service_healthy
       redis:
         condition: service_started
-    # #7996 : sonde HTTP réelle (ni curl ni wget dans php:8.4-cli-bookworm —
-    # on passe par PHP). /api/v1/health renvoie 503 si la base tombe : la
-    # sonde reflète alors l'indisponibilité. Tant que `composer install`
+      mailpit:
+        condition: service_started
+    # #7996 : liveness TCP du serveur PHP intégré. Une sonde HTTP bootstrappe
+    # toute l'application à chaque contrôle et peut monopoliser le worker
+    # unique pendant 10–40 s sur le bind-mount Windows. PostgreSQL et Redis ont
+    # leurs propres healthchecks ; /api/v1/health/ready reste disponible pour
+    # un contrôle ponctuel de readiness. Tant que `composer install`
     # n'a pas tourné (voir `command:` ci-dessous), le conteneur est
     # « unhealthy » — c'est honnête : il ne sert encore rien.
     healthcheck:
-      test: ["CMD", "php", "-r", "exit(@file_get_contents('http://127.0.0.1:8000/api/v1/health') !== false ? 0 : 1);"]
+      test: ["CMD", "php", "-r", "exit(@fsockopen('127.0.0.1', 8000) !== false ? 0 : 1);"]
       interval: 30s
       timeout: 5s
       retries: 3
@@ -145,11 +160,24 @@ services:
       CACHE_STORE: redis
       QUEUE_CONNECTION: redis
       SESSION_DRIVER: redis
+      MAIL_MAILER: smtp
+      MAIL_URL: ""
+      MAIL_SCHEME: smtp
+      MAIL_HOST: mailpit
+      MAIL_PORT: "1025"
+      MAIL_USERNAME: ""
+      MAIL_PASSWORD: ""
+      MAIL_ENCRYPTION: ""
+      MAIL_FROM_ADDRESS: no-reply@leopardo.test
+      MAIL_FROM_NAME: Leopardo Local
+      MAIL_EHLO_DOMAIN: localhost
     depends_on:
       postgres:
         condition: service_healthy
       redis:
         condition: service_healthy
+      mailpit:
+        condition: service_started
     # #7996 : ni curl/wget ni pgrep dans l'image — on sonde /proc. Le cmdline
     # du `sh -c` de `command:` contient « queue:work » en permanence ; la
     # présence de vendor/autoload.php distingue la phase d'attente
@@ -200,11 +228,24 @@ services:
       CACHE_STORE: redis
       QUEUE_CONNECTION: redis
       SESSION_DRIVER: redis
+      MAIL_MAILER: smtp
+      MAIL_URL: ""
+      MAIL_SCHEME: smtp
+      MAIL_HOST: mailpit
+      MAIL_PORT: "1025"
+      MAIL_USERNAME: ""
+      MAIL_PASSWORD: ""
+      MAIL_ENCRYPTION: ""
+      MAIL_FROM_ADDRESS: no-reply@leopardo.test
+      MAIL_FROM_NAME: Leopardo Local
+      MAIL_EHLO_DOMAIN: localhost
     depends_on:
       postgres:
         condition: service_healthy
       redis:
         condition: service_healthy
+      mailpit:
+        condition: service_started
     # #7996 : même logique que le service queue — la boucle schedule:run
     # porte la chaîne « schedule:run » dans son cmdline en permanence (le
     # `php artisan schedule:run` réel ne tourne qu'une minute sur deux), et
@@ -229,9 +270,6 @@ services:
     ports:
       - "127.0.0.1:8025:8025"
       - "127.0.0.1:1025:1025"
-    profiles:
-      - full
-
   dashboard:
     build:
       context: ./front/admin-dashboard
@@ -275,6 +313,37 @@ services:
       timeout: 5s
       retries: 3
       start_period: 60s
+
+  restaurant-web:
+    image: leopardo-hr-web:latest
+    build:
+      context: ./front/web
+      dockerfile: Dockerfile.dev
+    container_name: leopardo-restaurant-web
+    working_dir: /app
+    command: ["npm", "run", "start", "--workspace", "leopardo-restaurant-web", "--", "--hostname", "0.0.0.0"]
+    ports:
+      - "127.0.0.1:3010:3010"
+    volumes:
+      - ./front/web:/app
+      - /app/node_modules
+    environment:
+      API_PROXY_TARGET: http://api:8000/api/v1
+      API_PROXY_TIMEOUT_MS: "45000"
+      NEXT_PUBLIC_API_URL: http://localhost:8000/api/v1
+      NEXT_PUBLIC_SITE_URL: http://localhost:3010
+    depends_on:
+      api:
+        condition: service_healthy
+    profiles:
+      - restaurant
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3010/shop').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    restart: unless-stopped
 
 volumes:
   pgdata:

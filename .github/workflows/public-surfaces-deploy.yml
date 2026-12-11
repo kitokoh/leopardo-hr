@@ -16,7 +16,9 @@ name: Deploy Public Surfaces - Vercel
 #   - bounded context  : `modules/public-surfaces/<v>/**`
 #   - route publique   : `app/<basePath>/**`
 #   - noyau partagé    : `kernel/**`, `copy/**`, `registry.ts`, `index.ts`
-#     → TOUTES les vitrines (le noyau porte le contraste et le rendu communs).
+#   - identités        : `modules/public-surfaces/<v>/identity/**`
+#     → TOUTES les vitrines (les proxys importent le registre complet pour
+#       refuser les préfixes de toutes les autres verticales).
 #
 # Le job `detect` produit une matrice ; `deploy` ne déploie QUE ces verticales.
 # Aucune verticale touchée ⇒ aucun déploiement (pas de rebuild inutile).
@@ -43,12 +45,38 @@ on:
   pull_request:
     paths:
       - 'front/web/src/modules/public-surfaces/**'
+      - 'front/web/src/modules/vitrine/**'
+      - 'front/web/*-app/**'
       - 'front/web/src/app/restaurants/**'
+      - 'front/web/src/app/shop/**'
+      - 'front/web/src/app/order/**'
+      - 'front/web/src/app/api/v1/**'
+      - 'front/web/src/app/sitemap.ts'
+      - 'front/web/src/app/terms/**'
+      - 'front/web/src/app/privacy/**'
+      - 'front/web/src/app/mentions-legales/**'
+      - 'front/web/src/app/globals.css'
+      - 'front/web/src/components/JsonLd.tsx'
+      - 'front/web/src/lib/**'
+      - 'front/web/package.json'
+      - 'front/web/package-lock.json'
+      - 'front/web/public/surfaces/restaurant/**'
+      - 'front/web/public/og/surfaces/restaurant.png'
       - 'front/web/src/app/boutiques/**'
       - 'front/web/src/app/stay/**'
       - 'front/web/src/app/entreprises/**'
       - 'front/web/src/app/billets/**'
       - 'front/web/src/app/pharmacies/**'
+      - 'front/web/src/app/operateurs/**'
+      - 'front/web/src/app/emploi/**'
+      - 'front/web/src/app/produits/**'
+      - 'front/web/src/app/panier/**'
+      - 'front/web/src/app/commande/**'
+      - 'front/web/src/app/confirmation/**'
+      - 'front/web/src/app/suivi/**'
+      - 'front/web/src/app/paiement/**'
+      - 'front/web/src/app/compte/**'
+      - 'front/web/src/app/travel/contact/**'
       - 'dev-hub/tools/detect-changed-surfaces.sh'
       - 'dev-hub/tools/check-public-surfaces-deploy-parity.sh'
       - '.github/workflows/public-surfaces-deploy.yml'
@@ -56,19 +84,45 @@ on:
     branches: [main]
     paths:
       - 'front/web/src/modules/public-surfaces/**'
+      - 'front/web/src/modules/vitrine/**'
+      - 'front/web/*-app/**'
       - 'front/web/src/app/restaurants/**'
+      - 'front/web/src/app/shop/**'
+      - 'front/web/src/app/order/**'
+      - 'front/web/src/app/api/v1/**'
+      - 'front/web/src/app/sitemap.ts'
+      - 'front/web/src/app/terms/**'
+      - 'front/web/src/app/privacy/**'
+      - 'front/web/src/app/mentions-legales/**'
+      - 'front/web/src/app/globals.css'
+      - 'front/web/src/components/JsonLd.tsx'
+      - 'front/web/src/lib/**'
+      - 'front/web/package.json'
+      - 'front/web/package-lock.json'
+      - 'front/web/public/surfaces/restaurant/**'
+      - 'front/web/public/og/surfaces/restaurant.png'
       - 'front/web/src/app/boutiques/**'
       - 'front/web/src/app/stay/**'
       - 'front/web/src/app/entreprises/**'
       - 'front/web/src/app/billets/**'
       - 'front/web/src/app/pharmacies/**'
+      - 'front/web/src/app/operateurs/**'
+      - 'front/web/src/app/emploi/**'
+      - 'front/web/src/app/produits/**'
+      - 'front/web/src/app/panier/**'
+      - 'front/web/src/app/commande/**'
+      - 'front/web/src/app/confirmation/**'
+      - 'front/web/src/app/suivi/**'
+      - 'front/web/src/app/paiement/**'
+      - 'front/web/src/app/compte/**'
+      - 'front/web/src/app/travel/contact/**'
       - 'dev-hub/tools/detect-changed-surfaces.sh'
       - 'dev-hub/tools/check-public-surfaces-deploy-parity.sh'
       - '.github/workflows/public-surfaces-deploy.yml'
   workflow_dispatch:
     inputs:
       vertical:
-        description: "Vitrine à déployer (all = les six)"
+        description: "Vitrine à déployer (all = toutes les déployables)"
         required: true
         type: choice
         options:
@@ -80,6 +134,7 @@ on:
           - travel
           - pharmacy
           - vtc
+          - careers
         default: all
       environment:
         description: "Environnement cible"
@@ -142,9 +197,9 @@ jobs:
 
           if [[ "${EVENT_NAME}" == "workflow_dispatch" ]]; then
             if [[ "${DISPATCH_VERTICAL}" == "all" ]]; then
-              RESULT='{"surfaces":["restaurant","retail","hospitality","trade","travel","pharmacy"],"deployable":["restaurant","retail","hospitality","trade","travel","pharmacy"],"shared":true,"all":true}'
+              RESULT="$(echo 'front/web/src/modules/public-surfaces/kernel/domain/contrast.ts' | bash dev-hub/tools/detect-changed-surfaces.sh --stdin)"
             else
-              RESULT="{\"surfaces\":[\"${DISPATCH_VERTICAL}\"],\"deployable\":[\"${DISPATCH_VERTICAL}\"],\"shared\":false,\"all\":false}"
+              RESULT="$(printf 'front/web/src/modules/public-surfaces/%s/identity/dispatch-trigger.ts\n' "${DISPATCH_VERTICAL}" | bash dev-hub/tools/detect-changed-surfaces.sh --stdin)"
             fi
           elif [[ "${EVENT_NAME}" == "pull_request" ]]; then
             git fetch --no-tags --quiet origin "${BASE_REF}"
@@ -157,9 +212,8 @@ jobs:
           echo "Détection : ${RESULT}"
 
           # `surfaces` = toutes les verticales touchées (information).
-          # `deployable` = celles qui ont un projet Vercel à déployer (#9638) :
-          # une verticale servie par `front/web` (Emploi) n'a pas de secrets
-          # `VERCEL_SURFACE_<V>_*` et ne doit pas faire échouer `push main`.
+          # `deployable` = celles qui ont un projet Vercel à déployer : les
+          # huit verticales ont désormais un shell et des secrets propres.
           SURFACES="$(python3 -c 'import json,sys; print(json.dumps(json.loads(sys.argv[1])["surfaces"]))' "${RESULT}")"
           DEPLOYABLE="$(python3 -c 'import json,sys; print(json.dumps(json.loads(sys.argv[1]).get("deployable", json.loads(sys.argv[1])["surfaces"])))' "${RESULT}")"
           PENDING="$(python3 -c 'import json,sys; print(json.dumps(json.loads(sys.argv[1]).get("pending", [])))' "${RESULT}")"
@@ -182,19 +236,18 @@ jobs:
             echo "- Déploiements à lancer : **${COUNT}**"
           } >> "$GITHUB_STEP_SUMMARY"
 
-          # #9384 — une verticale touchée dont le projet Vercel n'est pas encore
-          # provisionné ne lance AUCUN job (il échouerait à chaque push et
+          # Une verticale touchée dont le déploiement Vercel n'est pas encore
+          # vérifié ne lance AUCUN job (il échouerait à chaque push et
           # rendrait `main` rouge en permanence, ce qui masque les vraies
           # régressions). Le retard reste visible : warning + step summary.
           if [[ "${PENDING}" != "[]" ]]; then
-            echo "::warning::vitrines touchées SANS projet Vercel provisionné : ${PENDING} — aucun déploiement possible tant que les secrets VERCEL_SURFACE_<V>_* ne sont pas posés (#9384)."
+            echo "::warning::vitrines touchées en attente de configuration Vercel vérifiée : ${PENDING} — aucun déploiement lancé. Vérifier racine, sources partagées, variables, domaine et secrets."
             {
               echo ""
-              echo "### ⚠️ Vitrines en attente de provisionnement Vercel"
+              echo "### ⚠️ Vitrines en attente de configuration Vercel vérifiée"
               echo ""
               echo "Touchées par ce diff mais **non déployables** : \`${PENDING}\`."
-              echo "Les secrets \`VERCEL_SURFACE_<V>_TOKEN/_ORG_ID/_PROJECT_ID\` ne sont pas posés"
-              echo "(action propriétaire, #9384). Aucun job n'est lancé pour ces verticales."
+              echo "Aucun job n'est lancé tant que le projet, sa racine, ses variables, son domaine et ses secrets ne sont pas vérifiés."
             } >> "$GITHUB_STEP_SUMMARY"
           fi
 
@@ -247,9 +300,9 @@ jobs:
         if: steps.secrets.outputs.configured == 'true'
         run: npm install --global vercel@59.11.2
 
-      # Le projet Vercel de la vitrine porte `rootDirectory: front/web` : les
-      # commandes partent de la RACINE du dépôt, sans `--cwd` (sinon le chemin
-      # serait doublé — fix #6810).
+      # Chaque projet Vercel doit utiliser rootDirectory front/web/<vertical>-app.
+      # La racine est un workspace npm qui importe les sources partagées depuis
+      # front/web/src. Les commandes partent de la racine du dépôt, sans --cwd.
       - name: Pull Vercel environment
         if: steps.secrets.outputs.configured == 'true'
         shell: bash
@@ -314,7 +367,18 @@ jobs:
           VERTICAL: ${{ matrix.surface }}
         run: |
           set -euo pipefail
-          URL="${DEPLOY_URL%/}/"
+          case "${VERTICAL}" in
+            restaurant) BASE_PATH="/restaurants" ;;
+            retail) BASE_PATH="/boutiques" ;;
+            hospitality) BASE_PATH="/stay" ;;
+            trade) BASE_PATH="/entreprises" ;;
+            travel) BASE_PATH="/billets" ;;
+            pharmacy) BASE_PATH="/pharmacies" ;;
+            vtc) BASE_PATH="/operateurs" ;;
+            careers) BASE_PATH="/emploi" ;;
+            *) echo "::error::Vitrine inconnue : ${VERTICAL}"; exit 1 ;;
+          esac
+          URL="${DEPLOY_URL%/}${BASE_PATH}"
           echo "Attente de la vitrine ${VERTICAL} sur ${URL}…"
           for _attempt in {1..12}; do
             OUT="$(curl --silent --output /dev/null --max-time 15 --write-out '%{http_code} %{redirect_url}' "${URL}" || echo '000 ')"
@@ -335,6 +399,74 @@ jobs:
           done
           echo "::error::vitrine ${VERTICAL} ne répond pas — build en échec ou env manquante côté Vercel."
           exit 1
+
+      # La CI locale et ce contrôle revalident la frontière de chaque verticale.
+      - name: Surface route boundary smoke
+        if: steps.secrets.outputs.configured == 'true'
+        shell: bash
+        env:
+          DEPLOY_URL: ${{ steps.deploy.outputs.url }}
+          VERTICAL: ${{ matrix.surface }}
+        run: |
+          set -euo pipefail
+          BASE_URL="${DEPLOY_URL%/}"
+          UNVERIFIED_REASON=""
+          case "${VERTICAL}" in
+            restaurant) ROUTES="/restaurants 200 /shop 200 /order 200 /business 404 /boutiques 404" ;;
+            retail) ROUTES="/boutiques 200 /business 404 /restaurants 404" ;;
+            hospitality) ROUTES="/stay 200 /business 404 /entreprises 404" ;;
+            trade) ROUTES="/entreprises 200 /business 404 /stay 404" ;;
+            travel) ROUTES="/billets 200 /business 404 /pharmacies 404" ;;
+            pharmacy) ROUTES="/pharmacies 200 /business 404 /operateurs 404" ;;
+            vtc) ROUTES="/operateurs 200 /business 404 /emploi 404" ;;
+            careers) ROUTES="/emploi 200 /business 404 /billets 404" ;;
+            *) echo "::error::Vitrine inconnue : ${VERTICAL}"; exit 1 ;;
+          esac
+
+          while read -r PATH_TO_CHECK EXPECTED; do
+            [[ -z "${PATH_TO_CHECK}" ]] && continue
+            OUT="$(curl --silent --output /dev/null --max-time 15 --write-out '%{http_code} %{redirect_url}' "${BASE_URL}${PATH_TO_CHECK}" || echo '000 ')"
+            CODE="${OUT%% *}"
+            LOCATION="${OUT#* }"
+
+            case "${CODE}" in
+              401|403)
+                UNVERIFIED_REASON="HTTP ${CODE} protégé par l'accès au déploiement"
+                break
+                ;;
+              302)
+                case "${LOCATION}" in
+                  https://vercel.com/sso-api*|https://vercel.com/login*)
+                    UNVERIFIED_REASON="routes protégées par Vercel SSO"
+                    break
+                    ;;
+                esac
+                ;;
+            esac
+
+            if [[ "${CODE}" != "${EXPECTED}" ]]; then
+              echo "::error::Surface ${VERTICAL} ${PATH_TO_CHECK}: HTTP ${CODE}, attendu ${EXPECTED}."
+              exit 1
+            fi
+            echo "OK ${PATH_TO_CHECK} → HTTP ${CODE}"
+          done < <(echo "${ROUTES}" | xargs -n 2)
+
+          if [[ -n "${UNVERIFIED_REASON}" ]]; then
+            echo "::warning::Frontière des routes ${VERTICAL} non vérifiée sur l'URL de déploiement : ${UNVERIFIED_REASON}. La CI locale surface-apps-ci.yml garde le contrôle."
+            {
+              echo ""
+              echo "### Frontière ${VERTICAL} non vérifiée sur l'URL unique"
+              echo ""
+              echo "Les vérifications HTTP de routes ont été masquées par ${UNVERIFIED_REASON}. Le smoke local surface-apps-ci.yml a validé les routes de cette verticale."
+            } >> "$GITHUB_STEP_SUMMARY"
+          else
+            {
+              echo ""
+              echo "### Frontière ${VERTICAL} vérifiée sur l'URL unique"
+              echo ""
+              echo "Les routes propres à ${VERTICAL} répondent en HTTP 200 et les routes d'une autre identité répondent en HTTP 404."
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
 
       - name: Enregistrer le GitHub Deployment (traçabilité drift)
         if: success() && steps.secrets.outputs.configured == 'true' && (github.event_name == 'push' || inputs.environment == 'production')

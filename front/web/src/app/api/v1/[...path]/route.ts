@@ -12,6 +12,23 @@ const SESSION_COOKIE_NAME = 'leopardo_token';
 // (TokenAutoRefreshMiddleware), le nouveau token est re-posé en cookie
 // httpOnly avec la même durée que le login.
 const ROTATED_COOKIE_MAX_AGE = 60 * 60 * 24 * 30;
+const DEFAULT_BACKEND_TIMEOUT_MS = 15_000;
+
+/**
+ * Le délai par défaut protège les appels de production contre un backend
+ * bloqué. Le profil Docker local peut l'augmenter : sur un bind-mount Windows,
+ * le démarrage Laravel peut dépasser 15 s même lorsque ses dépendances sont
+ * saines. La borne haute évite qu'une configuration ne laisse une requête
+ * serveur ouverte sans limite raisonnable.
+ */
+function backendTimeoutMs(): number {
+  const configured = Number(process.env.API_PROXY_TIMEOUT_MS);
+  if (!Number.isInteger(configured) || configured < 1_000) {
+    return DEFAULT_BACKEND_TIMEOUT_MS;
+  }
+
+  return Math.min(configured, 60_000);
+}
 
 const HOP_BY_HOP_HEADERS = new Set([
   'connection',
@@ -91,7 +108,7 @@ async function proxy(request: NextRequest, context: { params: Promise<{ path: st
       body,
       redirect: 'manual',
       cache: 'no-store',
-      signal: AbortSignal.timeout(15_000),
+      signal: AbortSignal.timeout(backendTimeoutMs()),
     });
   } catch (error) {
     console.error('[api-proxy] backend unreachable', {
