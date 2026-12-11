@@ -254,6 +254,16 @@ optionnels tant que la vitrine correspondante n'est pas provisionnée. Les noms
 du contrat `workflow_call`, alimentés par le jeu d'une seule verticale; ils ne
 sont pas des secrets supplémentaires à créer dans le dépôt.
 
+Les identifiants explicitement utilisés par le workflow sont :
+`VERCEL_SURFACE_RESTAURANT_ORG_ID`, `VERCEL_SURFACE_RESTAURANT_PROJECT_ID`,
+`VERCEL_SURFACE_RETAIL_ORG_ID`, `VERCEL_SURFACE_RETAIL_PROJECT_ID`,
+`VERCEL_SURFACE_HOSPITALITY_ORG_ID`, `VERCEL_SURFACE_HOSPITALITY_PROJECT_ID`,
+`VERCEL_SURFACE_TRADE_ORG_ID`, `VERCEL_SURFACE_TRADE_PROJECT_ID`,
+`VERCEL_SURFACE_TRAVEL_ORG_ID`, `VERCEL_SURFACE_TRAVEL_PROJECT_ID`,
+`VERCEL_SURFACE_PHARMACY_ORG_ID`, `VERCEL_SURFACE_PHARMACY_PROJECT_ID`,
+`VERCEL_SURFACE_VTC_ORG_ID`, `VERCEL_SURFACE_VTC_PROJECT_ID`,
+`VERCEL_SURFACE_CAREERS_ORG_ID` et `VERCEL_SURFACE_CAREERS_PROJECT_ID`.
+
 ### Secrets de supervision de la queue (sonde HTTP via GitHub Actions)
 
 > 🔒 **#7694 (audit 2026-09-19)** : les secrets `DB_HOST` / `DB_PORT` / `DB_DATABASE` /
