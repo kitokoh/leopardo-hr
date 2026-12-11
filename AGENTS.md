@@ -771,6 +771,22 @@ Le poste local peut avoir un `main` divergent (`ahead`/`behind`). Dans ce cas :
 8. Verifier que le PR est `MERGED` avec `gh pr view <numero> --json state,mergedAt,mergeCommit`.
 9. Verifier que la branche distante est supprimee avec `git ls-remote --heads origin <branche>`.
 
+### Identités des vitrines et fichiers publics
+
+- Le nom officiel d'une marque est identique dans les quatre locales; seuls les
+  libellés de catégorie et les textes éditoriaux sont traduits. Les icônes,
+  palettes et images Open Graph restent propres à chaque verticale.
+- Un domaine marqué `target` est une cible de gamme, pas une preuve de DNS,
+  certificat ou déploiement actif. Vérifier la disponibilité avant de le
+  présenter comme une URL publique.
+- Les uploads restent privés jusqu'à validation serveur (taille, MIME, signature
+  du contenu et antivirus), avec clés aléatoires tenant-scoped et liens courts.
+  Aucun chemin ne doit dériver du nom transmis par un utilisateur.
+- Aucun secret dans `NEXT_PUBLIC_*`, `public/` ou `.env.example`; garder les
+  scans secrets et dépendances comme checks CI.
+- Runbook associé : `docs/ops/PUBLIC_SURFACES_DEPLOY.md`, section « Gestion des
+  fichiers et sécurité ».
+
 ## Nettoyage branches
 
 Objectif demande le 2026-05-06 : en local, ne garder que `main` aligne sur `origin/main`.

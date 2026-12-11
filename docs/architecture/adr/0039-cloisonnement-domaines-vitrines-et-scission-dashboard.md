@@ -8,8 +8,16 @@
 `front/dashboard`, servi sur `app.leopardo-rh.com`, avec son propre
 `package.json`, son propre build et sa propre origine. `front/web` ne contient
 plus `(dashboard)` ; ses anciens chemins y répondent par une redirection 307
-vers l'application dédiée. L'étape 2 (extraction de `modules/vitrine`) reste
-optionnelle et non planifiée.
+vers l'application dédiée.
+
+**Etape 2 EN COURS** — 2026-12-11 : séparation progressive des identités web
+publiques, avec Restaurant comme pilote dans `front/web/restaurant-app`. La
+vitrine globale garde `/business` et `/decouvrir`. Le build autonome et le
+contrôle HTTP de frontière des routes passent. Le proxy local répond pour les
+contrôles de santé et le menu public ; la suite backend `RestaurantPublicSlugOrder`
+passe sur la base dédiée avec 8 tests et 34 assertions (création, idempotence et
+suivi). La configuration Vercel, le domaine et le parcours sur le déploiement
+réel restent à valider avant d'extraire une autre identité.
 
 **Complète** : ADR-0034 (`public-surfaces` norme du front grand public) et ADR-0035 (règle de couche et identités mobiles).
 
@@ -47,15 +55,47 @@ Chaque vitrine porte désormais dans `SurfaceIdentity` + `surfaces-copy.ts` :
 - `iconPath`, `ogImagePath` et manifeste PWA dédié par verticale ;
 - `sitemap.xml`, `layout` et chrome adaptés lorsque la requête arrive sur le domaine canonique de la verticale.
 
-### 3. Trajectoire de scission physique en 3 apps web (moyen terme)
+### 3. Séparer les apps sans perdre l'expérience globale
 
-À mesure que le trafic et les équipes par verticale grandissent, la séparation physique recommandée sur le modèle Flutter (`leopardo_surface` + coquilles dédiées) suit 2 étapes :
-1. **Étape 1 (Prioritaire — Frontière de confiance) — ✅ FAITE (#10311)** : `(dashboard)/*` est extrait dans une application dédiée (`front/dashboard` sur `app.leopardo-rh.com`), afin que l'espace entreprise authentifié (données RH/paie/santé, cookies Sanctum) ne partage plus jamais le même build, ni le même `package.json`, ni la même origine qu'une surface publique ou marketing. La nouvelle app a sa propre CI (`dashboard-ci.yml`) et son propre `vercel.json` ; `front/web` redirige les anciens chemins protégés vers elle.
-2. **Étape 2 (Optionnelle par volume)** : extraire `modules/vitrine` (`/business`) et, si une verticale grand public (ex. `retail` ou `travel`) nécessite un cycle de release ou des dépendances propres, l'extraire en micro-app Next.js consommant un module partagé `@leopardo/public-surfaces`.
+La topologie cible comprend l'espace authentifié, la vitrine marketing globale
+et une app déployable par identité publique. La séparation des vitrines est
+progressive : `front/web` reste l'expérience multi-identités et conserve
+`/business` et `/decouvrir`, tandis que les identités extraites obtiennent un
+build, une racine de déploiement et un domaine propres.
+
+1. **Étape 1 (frontière de confiance) — ✅ LIVRÉE (#10311)** : `(dashboard)/*`
+   est extrait dans `front/dashboard` sur `app.leopardo-rh.com`. Il a son propre
+   `package.json`, son build, sa CI (`dashboard-ci.yml`) et son `vercel.json` ;
+   `front/web` redirige les anciens chemins protégés vers cette app.
+2. **Étape 2 (identités publiques) — EN COURS, pilote Restaurant** :
+   `front/web/restaurant-app` porte son shell Next, son proxy fail-closed, ses
+   routes, son build autonome et son smoke test HTTP. Il réutilise encore le
+   moteur et certains composants depuis `front/web/src`, avec le lockfile du
+   workspace `front/web` : cette dépendance transitoire est suivie par les
+   déclencheurs CI et de déploiement. Le projet `leopardo-resto-prod` est déjà
+   répertorié dans `docs/ops/DOMAINS.md`; sa racine Vercel, ses variables et son
+   raccordement de domaine restent à vérifier.
+3. **Porte de sortie du pilote** : la validation locale du build, des frontières
+   HTTP, du menu via le proxy et des tests backend de commande (8/8) est acquise.
+   Il reste à vérifier les réglages du projet Vercel sous
+   `front/web/restaurant-app`, ses variables et secrets CI, le domaine attendu,
+   puis les parcours sur ce déploiement réel. Ne commencer l'extraction de
+   l'identité suivante qu'après ces preuves.
+4. **Répétition** : pour chaque identité suivante, créer une app Next dédiée
+   avec les mêmes frontières de routes, une CI de build et un smoke test des
+   routes permises/interdites ; déclarer explicitement ses sources partagées,
+   variables, domaine et projet Vercel. Garder chaque extraction indépendante
+   afin que le marketing global continue de fonctionner durant la migration.
 
 ---
 
 ## Conséquences
 
 - **Sécurité** : zéro fuite de routes privées ou B2B depuis les domaines `*.leopardo.app` ; zéro spoofing d'en-tête `x-surface-*`.
-- **Évolutivité** : les déploiements conditionnels Vercel existants restent 100 % compatibles aujourd'hui tout en préparant proprement l'extraction de `(dashboard)`.
+- **Évolutivité** : chaque identité extraite a un cycle de build et de rollback
+  indépendant ; les identités non extraites continuent de fonctionner dans
+  `front/web`, qui garde aussi la vitrine marketing globale.
+- **Migration progressive** : l'app Restaurant dépend encore de sources partagées
+  dans `front/web/src`. Les modifications de ces sources déclenchent les builds
+  concernés jusqu'à ce que les frontières de packages soient davantage
+  autonomes.

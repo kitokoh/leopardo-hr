@@ -1,8 +1,6 @@
-import {
-  PublicPortalLayout,
-  RESTAURANT_SURFACE,
-  resolveSurfaceLayoutMetadata,
-} from '@/modules/public-surfaces';
+import PublicPortalLayout from '@/modules/public-surfaces/portal/components/PublicPortalLayout';
+import { RESTAURANT_SURFACE } from '@/modules/public-surfaces/restaurants';
+import { resolveSurfaceLayoutMetadata } from '@/modules/public-surfaces/portal/data/surface-layout-metadata';
 
 /**
  * Chrome du portail public pour l'annuaire `/restaurants`.

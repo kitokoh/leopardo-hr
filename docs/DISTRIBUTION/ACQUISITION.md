@@ -136,10 +136,10 @@ pas.
 | **Leopardo Marché** | `leopardo-marche` | SEO | LinkedIn | DZ, MA, SN, CI | page « logiciel de caisse supérette » + post inventaire |
 | **Leopardo Séjours** | `leopardo-sejours` | LinkedIn | YouTube | MA, TN, TR | post « la saison et les extras » + démo planning saisonnier |
 | **Leopardo Entreprises** | `leopardo-entreprises` | LinkedIn | Outbound DAF | tous, DZ/MA/FR d'abord | post « devis, chantiers, paie » + séquence nominative |
-| **Leopardo Billets** | `leopardo-billets` | SEO | Communautés d'agences | DZ, MA, TN | page « réservations et commissions » |
-| **Leopardo Pharmacies** | `leopardo-pharmacies` | SEO | LinkedIn | DZ, MA, TN | page « gardes et planning d'officine » |
+| **Leopardo Voyages** | `leopardo-voyages` | SEO | Communautés d'agences | DZ, MA, TN | page « réservations et commissions » |
+| **Pharmax** | `leopardo-pharmax` | SEO | LinkedIn | DZ, MA, TN | page « gardes et planning d'officine » |
 | **Leopardo Mobilité** | `leopardo-mobilite` | TikTok / Reels | Communautés | DZ, MA, SN, CI | Reel « la course et le chauffeur » |
-| **Leopardo Emploi** | `leopardo-emploi` | SEO | LinkedIn | tous | page « offres et candidatures » (trafic organique par nature) |
+| **Leopardo Carrières** | `leopardo-carrieres` | SEO | LinkedIn | tous | page « offres et candidatures » (trafic organique par nature) |
 | **Leopardo Découvrir** | `leopardo-decouvrir` | GitHub | X, annuaires open source | international (`en`) | README, topics, release, Show HN |
 
 **Pourquoi le hub n'a pas les mêmes canaux :** les huit marques spécialisées
@@ -271,10 +271,10 @@ ne correspond à aucune marque du code fait échouer la garde.
 | Leopardo Marché | `leopardo-marche` | DZ, MA, TN, SN/CI | ○ | ● | ● | | ● | ● | ● | ○ | |
 | Leopardo Séjours | `leopardo-sejours` | MA, TN, FR/BE, TR | ● | ● | ● | ○ | ● | ● | ○ | ● | |
 | Leopardo Entreprises | `leopardo-entreprises` | DZ, MA, TN, FR/BE, Golfe | ● | ○ | | ○ | ● | ○ | | ● | ● |
-| Leopardo Billets | `leopardo-billets` | DZ, MA, TN, FR/BE, TR | ○ | ● | ● | | ● | ● | ○ | ● | |
-| Leopardo Pharmacies | `leopardo-pharmacies` | DZ, MA, TN, SN/CI | ● | ○ | | | ● | ● | ● | ○ | ○ |
+| Leopardo Voyages | `leopardo-voyages` | DZ, MA, TN, FR/BE, TR | ○ | ● | ● | | ● | ● | ○ | ● | |
+| Pharmax | `leopardo-pharmax` | DZ, MA, TN, SN/CI | ● | ○ | | | ● | ● | ● | ○ | ○ |
 | Leopardo Mobilité | `leopardo-mobilite` | DZ, MA, TN, SN/CI | ○ | ● | ● | | ● | ● | ● | ○ | |
-| Leopardo Emploi | `leopardo-emploi` | DZ, MA, TN, FR/BE, SN/CI | ● | ○ | ● | | ● | ● | ● | ○ | |
+| Leopardo Carrières | `leopardo-carrieres` | DZ, MA, TN, FR/BE, SN/CI | ● | ○ | ● | | ● | ● | ● | ○ | |
 
 **Comment lire une ligne :** « Leopardo Restaurants, au Maghreb, se prospecte sur
 LinkedIn et dans les communautés de restaurateurs, avec

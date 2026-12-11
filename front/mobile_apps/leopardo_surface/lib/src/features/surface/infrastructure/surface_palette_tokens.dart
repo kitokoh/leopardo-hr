@@ -123,7 +123,7 @@ final List<SurfaceIdentity> declaredSurfaceIdentities = [
     displayName: 'Leopardo Billets',
     tagline:
         'Comparez les trajets, réservez votre place, recevez votre billet.',
-    canonicalDomain: 'billets.leopardo.app',
+    canonicalDomain: 'voyages.leopardo.app',
     palette: paletteFrom(
       primary: AppColors.surfaceTravelPrimary,
       accent: AppColors.surfaceTravelAccent,
@@ -137,7 +137,7 @@ final List<SurfaceIdentity> declaredSurfaceIdentities = [
     displayName: 'Leopardo Pharmacies',
     tagline:
         'Trouvez une officine, ses horaires et sa garde, près de chez vous.',
-    canonicalDomain: 'pharmacies.leopardo.app',
+    canonicalDomain: 'pharmax.leopardo.app',
     palette: paletteFrom(
       primary: AppColors.surfacePharmacyPrimary,
       accent: AppColors.surfacePharmacyAccent,
@@ -164,7 +164,7 @@ final List<SurfaceIdentity> declaredSurfaceIdentities = [
     displayName: 'Leopardo Emploi',
     tagline: 'Les offres des entreprises près de chez vous, et comment '
         'postuler.',
-    canonicalDomain: 'emploi.leopardo.app',
+    canonicalDomain: 'carrieres.leopardo.app',
     palette: paletteFrom(
       primary: AppColors.surfaceCareersPrimary,
       accent: AppColors.surfaceCareersAccent,

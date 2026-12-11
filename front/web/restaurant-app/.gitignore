@@ -1,0 +1,7 @@
+.next/
+node_modules/
+.vercel/
+*.tsbuildinfo
+next-env.d.ts
+public/surfaces/restaurant/
+public/og/surfaces/restaurant.png

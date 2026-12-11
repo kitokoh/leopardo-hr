@@ -141,6 +141,28 @@ while IFS= read -r vertical; do
   fi
 done <<< "${CODE_VERTICALS}"
 
+# --- 4bis. Applications verticales indépendantes ----------------------------
+for vertical in ${CODE_VERTICALS}; do
+  app="front/web/${vertical}-app"
+  for required in "${app}/package.json" "${app}/next.config.ts" "${app}/vercel.json" \
+    "${app}/scripts/smoke-routes.mjs" "${app}/src/proxy.ts" "${app}/src/app/layout.tsx" \
+    "${app}/src/app/robots.ts" "${app}/src/app/sitemap.ts"; do
+    [[ -f "${required}" ]] || fail "application '${vertical}' incomplète : fichier absent ${required}"
+  done
+done
+
+if ! grep -qF 'run: npm run smoke' .github/workflows/surface-apps-ci.yml; then
+  fail "la CI des surfaces doit exécuter les smoke tests des applications autonomes"
+fi
+
+if ! grep -qF 'front/web/src/modules/public-surfaces/**' .github/workflows/surface-apps-ci.yml; then
+  fail "la CI doit reconstruire les apps quand un module ou une identité du registre partagé change"
+fi
+
+if [[ ! -d 'front/web/src/app/business' || ! -d 'front/web/src/app/decouvrir' ]]; then
+  fail "la vitrine globale doit conserver /business et /decouvrir pendant l'extraction Restaurant"
+fi
+
 # --- 5. Domaine canonique déclaré dans le registre ops -----------------------
 DOMAINS_DOC="docs/ops/DOMAINS.md"
 if [[ -f "${DOMAINS_DOC}" ]]; then
@@ -159,17 +181,13 @@ if [[ -f "${DOMAINS_DOC}" ]]; then
   done <<< "${CODE_VERTICALS}"
 fi
 
-# --- 6. Verticales en attente de provisionnement Vercel (#9384) ----------------
-# `PENDING_VERCEL_SURFACES` existe pour qu'une vitrine non provisionnée ne rende
-# pas `main` rouge en permanence. Le risque de cette liste est qu'elle pourrisse :
-# une verticale dont les secrets ont FINI d'être posés resterait « en attente »
-# et ne serait plus jamais déployée — silencieusement. Cette section l'interdit.
-#
-# Elle vérifie deux choses, sans réseau (les secrets ne sont pas lisibles ici) :
-#   1. chaque entrée est une verticale connue du détecteur (pas de faute de frappe
-#      qui ne matcherait jamais et laisserait la vraie verticale échouer) ;
-#   2. chaque entrée est documentée dans le runbook avec son issue de
-#      provisionnement — une entrée non documentée est une dette invisible.
+# --- 6. Verticales en attente de configuration Vercel -------------------------
+# `PENDING_VERCEL_SURFACES` évite qu'une vitrine dont le déploiement n'est pas
+# vérifié rende `main` rouge en permanence. Cette garde ne peut pas lire les
+# secrets GitHub ni interroger Vercel : elle vérifie uniquement, hors réseau,
+# que chaque entrée est une verticale connue et que son état est documenté dans
+# le runbook. Le propriétaire doit confirmer les paramètres et retirer l'entrée
+# quand le déploiement indépendant peut être lancé.
 PENDING_BLOCK="$(sed -n '/^PENDING_VERCEL_SURFACES=(/,/^)/p' "${DETECTOR}")"
 if [[ -n "${PENDING_BLOCK}" ]]; then
   PENDING_VERTICALS="$(
@@ -185,7 +203,7 @@ if [[ -n "${PENDING_BLOCK}" ]]; then
     fi
 
     if [[ -f "${RUNBOOK}" ]] && ! grep -qF "${vertical}" "${RUNBOOK}"; then
-      fail "verticale '${vertical}' déclarée EN ATTENTE de provisionnement mais absente de ${RUNBOOK} — le retard doit être documenté, pas seulement codé (#9384)"
+      fail "verticale '${vertical}' déclarée EN ATTENTE de configuration Vercel mais absente de ${RUNBOOK} — l'état doit être documenté, pas seulement codé"
     fi
   done <<< "${PENDING_VERTICALS}"
 fi

@@ -7,7 +7,7 @@
  *
  * ## Pourquoi un domaine séparé de `travel`
  *
- * `billets.leopardo.app` vend un trajet **daté et réservé à l'avance**. La
+ * `voyages.leopardo.app` vend un trajet **daté et réservé à l'avance**. La
  * mobilité vend une **course immédiate** dans une ville. Deux temporalités,
  * deux publics, deux parcours : les réunir aurait forcé la vitrine Billets à
  * porter un mode de recherche qui n'est pas le sien.

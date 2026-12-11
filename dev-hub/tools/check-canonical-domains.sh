@@ -59,12 +59,12 @@ REGISTRY=(
   $'marche.leopardo.app\ttarget'
   $'sejours.leopardo.app\ttarget'
   $'entreprises.leopardo.app\ttarget'
-  $'billets.leopardo.app\ttarget'
-  $'pharmacies.leopardo.app\ttarget'
+  $'voyages.leopardo.app\ttarget'
+  $'pharmax.leopardo.app\ttarget'
   # #9622 — vitrine Mobilité (VTC / taxi), 7e surface grand public.
   $'mobilite.leopardo.app\ttarget'
   # #9629 — vitrine Emploi (Careers), 8e surface grand public.
-  $'emploi.leopardo.app\ttarget'
+  $'carrieres.leopardo.app\ttarget'
   # #10276 — portail tout-en-un de la gamme grand public (« Leopardo
   # Découvrir »), marque étalon de mesure du marketing. `target` : DNS à
   # raccorder à la mise en ligne de la marque.

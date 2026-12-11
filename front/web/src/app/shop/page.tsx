@@ -1,4 +1,4 @@
-import { ShopOrderSurface } from '@/modules/public-surfaces';
+import ShopOrderSurface from '@/modules/public-surfaces/restaurants/components/ShopOrderSurface';
 
 /**
  * RESTO-805-front (#6404) — commande en ligne publique (`/shop`).

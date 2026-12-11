@@ -185,10 +185,10 @@ se noient dans un agrégat et l'on ne sait jamais quel message convertit.
 | **Leopardo Marché** | `marche.leopardo.app` | spécialisée | grand public | retail | Voir le catalogue des boutiques près de chez soi et commander | `leopardo-marche` |
 | **Leopardo Séjours** | `sejours.leopardo.app` | spécialisée | grand public | hospitality | Trouver une disponibilité et réserver un hébergement en direct | `leopardo-sejours` |
 | **Leopardo Entreprises** | `entreprises.leopardo.app` | spécialisée | professionnel | trade | Identifier des fournisseurs et négociants vérifiés et demander un devis | `leopardo-entreprises` |
-| **Leopardo Billets** | `billets.leopardo.app` | spécialisée | grand public | travel | Comparer des trajets datés et réserver une place | `leopardo-billets` |
-| **Leopardo Pharmacies** | `pharmacies.leopardo.app` | spécialisée | grand public | pharmacy | Trouver une officine, ses horaires et sa garde | `leopardo-pharmacies` |
+| **Leopardo Voyages** | `voyages.leopardo.app` | spécialisée | grand public | travel | Comparer des trajets datés et réserver une place | `leopardo-voyages` |
+| **Pharmax** | `pharmax.leopardo.app` | spécialisée | grand public | pharmacy | Trouver une officine, ses horaires et sa garde | `leopardo-pharmax` |
 | **Leopardo Mobilité** | `mobilite.leopardo.app` | spécialisée | grand public | vtc | Comparer des opérateurs et obtenir un chauffeur maintenant | `leopardo-mobilite` |
-| **Leopardo Emploi** | `emploi.leopardo.app` | spécialisée | grand public | careers | Trouver les offres des entreprises qui recrutent et postuler | `leopardo-emploi` |
+| **Leopardo Carrières** | `carrieres.leopardo.app` | spécialisée | grand public | careers | Trouver les offres des entreprises qui recrutent et postuler | `leopardo-carrieres` |
 
 ---
 

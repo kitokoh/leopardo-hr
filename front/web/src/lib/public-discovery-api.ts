@@ -144,8 +144,8 @@ function normalizeMeta(
 
 /**
  * Recherche SSR de la découverte publique. Retourne `null` sur erreur
- * réseau/5xx (la page affiche alors un état d'erreur propre — jamais de throw
- * en SSR).
+ * réseau/5xx ou délai dépassé (la page affiche alors un état d'erreur propre
+ * — jamais de throw ni d'attente réseau illimitée en SSR).
  */
 export async function searchPublicDiscovery(
   params: PublicDiscoveryParams = {},
@@ -161,12 +161,10 @@ export async function searchPublicDiscovery(
         // Découverte publique : cache court côté serveur (les publications de
         // profils sont rares, la fraîcheur à la minute suffit au SEO).
         next: { revalidate: 60 },
-        // #9357 — sans signal, un backend injoignable bloque jusqu'au timeout
-        // TCP du runtime : le sitemap dépassait alors les 60 s de Next et le
-        // build échouait (`Failed to build /sitemap.xml/route`). Le signal est
-        // fourni par l'appelant (collecte sitemap) ; absent, comportement
-        // inchangé pour les pages SSR.
-        ...(options.signal ? { signal: options.signal } : {}),
+        // Borne également les pages SSR interactives lorsque l'API publique
+        // est lente ou indisponible. Le sitemap fournit son propre budget
+        // partagé à l'ensemble de ses requêtes.
+        signal: options.signal ?? AbortSignal.timeout(5_000),
       },
     );
 

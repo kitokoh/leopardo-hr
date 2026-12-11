@@ -15,12 +15,37 @@ on:
   pull_request:
     paths:
       - 'front/web/src/modules/public-surfaces/**'
+      - 'front/web/src/app/**'
+      - 'front/web/restaurant-app/**'
+      - 'front/web/*-app/**'
+      - 'front/web/scripts/create-surface-apps.mjs'
+      - '.github/workflows/surface-apps-ci.yml'
       - 'front/web/src/app/restaurants/**'
+      - 'front/web/src/app/shop/**'
+      - 'front/web/src/app/order/**'
+      - 'front/web/src/app/api/v1/**'
+      - 'front/web/src/app/globals.css'
+      - 'front/web/src/components/JsonLd.tsx'
+      - 'front/web/src/lib/**'
+      - 'front/web/package.json'
+      - 'front/web/package-lock.json'
+      - 'front/web/public/surfaces/restaurant/**'
+      - 'front/web/public/og/surfaces/restaurant.png'
       - 'front/web/src/app/boutiques/**'
       - 'front/web/src/app/stay/**'
       - 'front/web/src/app/entreprises/**'
       - 'front/web/src/app/billets/**'
       - 'front/web/src/app/pharmacies/**'
+      - 'front/web/src/app/operateurs/**'
+      - 'front/web/src/app/emploi/**'
+      - 'front/web/src/app/produits/**'
+      - 'front/web/src/app/panier/**'
+      - 'front/web/src/app/commande/**'
+      - 'front/web/src/app/confirmation/**'
+      - 'front/web/src/app/suivi/**'
+      - 'front/web/src/app/paiement/**'
+      - 'front/web/src/app/compte/**'
+      - 'front/web/src/app/travel/contact/**'
       - 'dev-hub/tools/detect-changed-surfaces.sh'
       - 'dev-hub/tools/check-public-surfaces-deploy-parity.sh'
       - 'docs/ops/DOMAINS.md'
@@ -30,6 +55,22 @@ on:
     branches: [main]
     paths:
       - 'front/web/src/modules/public-surfaces/**'
+      - 'front/web/src/app/**'
+      - 'front/web/restaurant-app/**'
+      - 'front/web/*-app/**'
+      - 'front/web/scripts/create-surface-apps.mjs'
+      - '.github/workflows/surface-apps-ci.yml'
+      - 'front/web/src/app/restaurants/**'
+      - 'front/web/src/app/shop/**'
+      - 'front/web/src/app/order/**'
+      - 'front/web/src/app/api/v1/**'
+      - 'front/web/src/app/globals.css'
+      - 'front/web/src/components/JsonLd.tsx'
+      - 'front/web/src/lib/**'
+      - 'front/web/package.json'
+      - 'front/web/package-lock.json'
+      - 'front/web/public/surfaces/restaurant/**'
+      - 'front/web/public/og/surfaces/restaurant.png'
       - 'dev-hub/tools/detect-changed-surfaces.sh'
       - 'dev-hub/tools/check-public-surfaces-deploy-parity.sh'
   workflow_dispatch:
@@ -91,3 +132,34 @@ jobs:
           # 4. Route publique seule ⇒ la verticale correspondante.
           out="$(echo 'front/web/src/app/stay/page.tsx' | bash "${DETECT}" --stdin)"
           assert_eq "route /stay" '["hospitality"]' "$(python3 -c 'import json,sys;print(json.dumps(json.loads(sys.argv[1])["surfaces"]))' "${out}")"
+
+          # 5. L'app Restaurant autonome ne redéploie que Restaurant.
+          out="$(echo 'front/web/restaurant-app/src/proxy.ts' | bash "${DETECT}" --stdin)"
+          assert_eq "app Restaurant standalone" '["restaurant"]' "$(python3 -c 'import json,sys;print(json.dumps(json.loads(sys.argv[1])["surfaces"]))' "${out}")"
+          assert_eq "Restaurant attend la vérification Vercel" '["restaurant"]' "$(python3 -c 'import json,sys;print(json.dumps(json.loads(sys.argv[1])["pending"]))' "${out}")"
+
+          # 5bis. Une autre app autonome est classée comme sa propre verticale.
+          out="$(echo 'front/web/travel-app/src/proxy.ts' | bash "${DETECT}" --stdin)"
+          assert_eq "app Travel autonome" '["travel"]' "$(python3 -c 'import json,sys;print(json.dumps(json.loads(sys.argv[1])["surfaces"]))' "${out}")"
+          assert_eq "Travel attend la phase de déploiement" '["travel"]' "$(python3 -c 'import json,sys;print(json.dumps(json.loads(sys.argv[1])["pending"]))' "${out}")"
+
+          # 6. Boutique et commande sont des parcours de la même verticale.
+          out="$(printf 'front/web/src/app/shop/page.tsx\nfront/web/src/app/order/page.tsx\n' | bash "${DETECT}" --stdin)"
+          assert_eq "shop + order → restaurant" '["restaurant"]' "$(python3 -c 'import json,sys;print(json.dumps(json.loads(sys.argv[1])["surfaces"]))' "${out}")"
+
+          # 7. Une dépendance réellement partagée reconstruit toutes les vitrines.
+          out="$(echo 'front/web/src/lib/csp.ts' | bash "${DETECT}" --stdin)"
+          assert_eq "lib partagée → all" 'true' "$(python3 -c 'import json,sys;print(str(json.loads(sys.argv[1])["all"]).lower())' "${out}")"
+
+          # 8. Le verrou workspace pilote les dépendances partagées.
+          out="$(echo 'front/web/package-lock.json' | bash "${DETECT}" --stdin)"
+          assert_eq "lockfile partagé → all" 'true' "$(python3 -c 'import json,sys;print(str(json.loads(sys.argv[1])["all"]).lower())' "${out}")"
+
+          # 9. Restaurant importe LegalPageShell depuis le module vitrine partagé.
+          out="$(echo 'front/web/src/modules/vitrine/components/LegalPageShell.tsx' | bash "${DETECT}" --stdin)"
+          assert_eq "module vitrine partagé → all" 'true' "$(python3 -c 'import json,sys;print(str(json.loads(sys.argv[1])["all"]).lower())' "${out}")"
+
+          # 10. Chaque proxy importe le registre statique pour refuser les
+          # préfixes des autres identités ; une identité change donc toutes les surfaces.
+          out="$(echo 'front/web/src/modules/public-surfaces/trade/identity/trade-identity.ts' | bash "${DETECT}" --stdin)"
+          assert_eq "identité partagée → all" 'true' "$(python3 -c 'import json,sys;print(str(json.loads(sys.argv[1])["all"]).lower())' "${out}")"
