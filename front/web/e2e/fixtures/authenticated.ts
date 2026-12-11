@@ -180,6 +180,13 @@ export async function installAuthenticatedSession(
     await fulfillJson(route, { success: true });
   });
 
+  // The login shell fetches demo accounts before the test installs its session.
+  // Keep authenticated E2E setup hermetic: this endpoint is irrelevant to the
+  // protected page under test and must not depend on the development API.
+  await page.route('**/api/v1/demo-users', async (route) => {
+    await fulfillJson(route, { data: [] });
+  });
+
   await page.route('**/api/v1/notifications**', async (route) => {
     if (options.mockNotifications === false) {
       await route.fallback();
