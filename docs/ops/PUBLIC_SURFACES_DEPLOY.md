@@ -67,16 +67,25 @@ L'app globale `front/web` reste la vitrine marketing — **Leopardo Découvrir**
 avec `/decouvrir` et `/business`. Elle ne remplace pas les domaines propres aux
 identités verticales.
 
-| Verticale | Nom public FR | Domaine canonique | Route de base | Build géré ici |
+| Verticale | Nom public FR | Domaine canonique | Route de base | App / port local |
 |---|---|---|---|---|
-| Restaurant | Leopardo Restaurants | `restaurants.leopardo.app` | `/restaurants`, `/shop`, `/order` | `front/web/restaurant-app` |
-| Retail | Leopardo Marché | `marche.leopardo.app` | `/boutiques`, `/produits`, `/panier`, `/commande`, `/compte` | `front/web/retail-app` |
-| Hospitality | Leopardo Séjours | `sejours.leopardo.app` | `/stay` | `front/web/hospitality-app` |
-| Trade | Leopardo Entreprises | `entreprises.leopardo.app` | `/entreprises` | `front/web/trade-app` |
-| Travel | Leopardo Billets | `billets.leopardo.app` | `/billets`, `/travel/contact` | `front/web/travel-app` |
-| Pharmacy | Leopardo Pharmacies | `pharmacies.leopardo.app` | `/pharmacies` | `front/web/pharmacy-app` |
-| VTC | Leopardo Mobilité | `mobilite.leopardo.app` | `/operateurs` | `front/web/vtc-app` |
-| Careers | Leopardo Emploi | `emploi.leopardo.app` | `/emploi` | `front/web/careers-app` |
+| Restaurant | Leopardo Restaurants | `restaurants.leopardo.app` | `/restaurants`, `/shop`, `/order` | `restaurant-app`, `3010` |
+| Retail | Leopardo Marché | `marche.leopardo.app` | `/boutiques`, `/produits`, `/panier`, `/commande`, `/compte` | `retail-app`, `3011` |
+| Hospitality | Leopardo Séjours | `sejours.leopardo.app` | `/stay` | `hospitality-app`, `3012` |
+| Trade | Leopardo Entreprises | `entreprises.leopardo.app` | `/entreprises` | `trade-app`, `3013` |
+| Travel | Leopardo Billets | `billets.leopardo.app` | `/billets`, `/travel/contact` | `travel-app`, `3014` |
+| Pharmacy | Leopardo Pharmacies | `pharmacies.leopardo.app` | `/pharmacies` | `pharmacy-app`, `3015` |
+| VTC | Leopardo Mobilité | `mobilite.leopardo.app` | `/operateurs` | `vtc-app`, `3016` |
+| Careers | Leopardo Emploi | `emploi.leopardo.app` | `/emploi` | `careers-app`, `3017` |
+
+### Démarrer une vitrine en local
+
+Depuis `front/web`, exécuter `npm ci` une seule fois. Copier le `.env.example`
+de l'application choisie en `.env.local`, puis lancer son workspace, par
+exemple `npm run dev --workspace=leopardo-travel-web`. Les noms des workspaces
+sont `leopardo-<verticale>-web`. Les apps utilisent l'API locale sur le port
+8000 par défaut. Le build Vercel se fait depuis chaque répertoire d'app; sa
+commande d'installation `cd .. && npm ci` rejoint le lockfile workspace commun.
 
 Les domaines sont surchargeables par `NEXT_PUBLIC_SURFACE_DOMAIN_<VERTICAL>` et
 déclarés dans `docs/ops/DOMAINS.md` (garde `check-canonical-domains.sh`).
