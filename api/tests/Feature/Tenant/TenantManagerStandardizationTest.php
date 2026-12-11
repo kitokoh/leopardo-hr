@@ -236,13 +236,20 @@ class TenantManagerStandardizationTest extends TestCase
     {
         app()->instance('tenant_scope_required', true);
 
+        $connection = DB::connection();
+        $connection->flushQueryLog();
+        $connection->enableQueryLog();
+
         try {
+            $this->expectException(TenantContextMissingException::class);
             (new TenantlessCrmProbeJob)->handle();
-            $this->fail('Le job CRM sans tenant aurait dû être rejeté.');
-        } catch (TenantContextMissingException) {
-            // Attendu : rejet fail-closed AVANT qu'aucune ligne ne soit lue.
         } finally {
+            $queries = $connection->getQueryLog();
+            $connection->disableQueryLog();
+            $connection->flushQueryLog();
             app()->forgetInstance('tenant_scope_required');
+
+            $this->assertSame([], $queries);
         }
     }
 

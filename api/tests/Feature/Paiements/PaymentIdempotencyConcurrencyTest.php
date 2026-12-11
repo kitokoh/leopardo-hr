@@ -14,6 +14,7 @@ use App\Modules\Paiements\Infrastructure\Services\Rails\SimulatorRail;
 use Illuminate\Support\Facades\DB;
 use Symfony\Component\Process\Process;
 use Tests\RefreshTenantDatabase;
+use Tests\Support\Fixtures\CountingCashInSimulator;
 use Tests\TestCase;
 
 final class PaymentIdempotencyConcurrencyTest extends TestCase
@@ -37,8 +38,10 @@ final class PaymentIdempotencyConcurrencyTest extends TestCase
         $session = 'payment-race-'.$companyId;
         $connection = DB::connection();
         $database = $connection->getDatabaseName();
+        $railCalls = tempnam(sys_get_temp_dir(), 'payment-rail-');
+        $this->assertIsString($railCalls);
         $worker = new Process(
-            [PHP_BINARY, base_path('tests/Support/payment_cash_in_race_worker.php'), $companyId, $key, $session, $database],
+            [PHP_BINARY, base_path('tests/Support/payment_cash_in_race_worker.php'), $companyId, $key, $session, $database, $railCalls],
             base_path(),
             [
                 'APP_ENV' => 'testing',
@@ -60,7 +63,8 @@ final class PaymentIdempotencyConcurrencyTest extends TestCase
         $manager = app(TenantManager::class);
 
         try {
-            $manager->withinTenant($company, function () use ($companyId, $key, $session, $worker): void {
+            app()->instance(SimulatorRail::class, new CountingCashInSimulator($railCalls));
+            $manager->withinTenant($company, function () use ($companyId, $key, $session, $worker, $railCalls): void {
                 PaymentProviderInstance::query()->create([
                     'company_id' => $companyId,
                     'type_code' => SimulatorRail::CODE,
@@ -85,6 +89,7 @@ final class PaymentIdempotencyConcurrencyTest extends TestCase
                 $this->assertSame(0, $worker->wait(), $worker->getErrorOutput());
                 $result = json_decode(trim($worker->getOutput()), true, flags: JSON_THROW_ON_ERROR);
                 $this->assertSame((int) $first->id, $result['id']);
+                $this->assertSame("cash-in\n", file_get_contents($railCalls));
 
                 $transactions = PaymentTransaction::query()->where('company_id', $companyId)->where('idempotency_key', $key);
                 $this->assertSame(1, $transactions->count());
@@ -96,6 +101,8 @@ final class PaymentIdempotencyConcurrencyTest extends TestCase
             });
         } finally {
             $worker->stop();
+            app()->forgetInstance(SimulatorRail::class);
+            unlink($railCalls);
             $manager->withinTenant($company, function () use ($companyId): void {
                 foreach (['payment_ledger_entries', 'payment_transactions', 'payment_wallets', 'payment_provider_instances'] as $table) {
                     DB::table($table)->where('company_id', $companyId)->delete();

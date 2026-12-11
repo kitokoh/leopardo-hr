@@ -5,14 +5,17 @@ declare(strict_types=1);
 use App\Core\Tenant\Domain\Models\Company;
 use App\Core\Tenant\TenantManager;
 use App\Modules\Paiements\Infrastructure\Services\PaymentService;
+use App\Modules\Paiements\Infrastructure\Services\Rails\SimulatorRail;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Support\Facades\DB;
+use Tests\Support\Fixtures\CountingCashInSimulator;
 
 require __DIR__.'/../../vendor/autoload.php';
 
-[, $companyId, $key, $session, $database] = $argv;
+[, $companyId, $key, $session, $database, $railCalls] = $argv;
 $app = require __DIR__.'/../../bootstrap/app.php';
 $app->make(Kernel::class)->bootstrap();
+$app->instance(SimulatorRail::class, new CountingCashInSimulator($railCalls));
 
 if (DB::connection()->getDatabaseName() !== $database) {
     throw new RuntimeException('Race worker must use the parent test database.');

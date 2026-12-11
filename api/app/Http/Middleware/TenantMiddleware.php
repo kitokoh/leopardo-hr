@@ -115,21 +115,18 @@ class TenantMiddleware
             abort(403);
         }
 
-        $request->attributes->set('company', $company);
-        $this->tenantManager->setTenant($company);
+        return $this->tenantManager->withinTenant($company, function () use ($request, $next, $company): Response {
+            $request->attributes->set('company', $company);
 
-        if (class_exists('\Sentry\State\HubAdapter') || class_exists('\Sentry\Laravel\Facade')) {
-            \Sentry\configureScope(function (Scope $scope) use ($company) {
-                $scope->setTag('company_id', $company->id);
-                $scope->setTag('company_slug', $company->slug);
-            });
-        }
+            if (class_exists('\Sentry\State\HubAdapter') || class_exists('\Sentry\Laravel\Facade')) {
+                \Sentry\configureScope(function (Scope $scope) use ($company) {
+                    $scope->setTag('company_id', $company->id);
+                    $scope->setTag('company_slug', $company->slug);
+                });
+            }
 
-        try {
             return $next($request);
-        } finally {
-            $this->tenantManager->resetToPrevious();
-        }
+        });
     }
 
     private function hydrateTenantEmployee(Employee $employee, Request $request): ?Employee
