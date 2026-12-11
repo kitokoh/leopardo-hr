@@ -94,7 +94,7 @@ export const BRAND_LINE_ATTRIBUTION: Readonly<Record<string, BrandLineAttributio
   hospitality: { source: 'leopardo-sejours', medium: 'referral', campaign: 'gamme-grand-public' },
   trade: { source: 'leopardo-entreprises', medium: 'referral', campaign: 'gamme-grand-public' },
   travel: { source: 'leopardo-voyages', medium: 'referral', campaign: 'gamme-grand-public' },
-  pharmacy: { source: 'pharmax', medium: 'referral', campaign: 'gamme-grand-public' },
+  pharmacy: { source: 'leopardo-pharmax', medium: 'referral', campaign: 'gamme-grand-public' },
   vtc: { source: 'leopardo-mobilite', medium: 'referral', campaign: 'gamme-grand-public' },
   careers: { source: 'leopardo-carrieres', medium: 'referral', campaign: 'gamme-grand-public' },
   // La marque tout-en-un porte un `source` PROPRE : c'est ce qui permet de
