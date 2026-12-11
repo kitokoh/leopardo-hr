@@ -35,16 +35,16 @@ Chaque vitrine est un bounded context dans
 `front/web/src/modules/public-surfaces/<vertical>/` avec sa couche
 `identity/` :
 
-| Verticale | `basePath` | Domaine canonique | Palette | Icône |
-|---|---|---|---|---|
-| `restaurant` | `/restaurants` | `restaurants.leopardo.app` | `#C2410C` | `/surfaces/restaurant/icon.svg` |
-| `retail` | `/boutiques` | `marche.leopardo.app` | `#4338CA` | `/surfaces/retail/icon.svg` |
-| `hospitality` | `/stay` | `sejours.leopardo.app` | `#0F766E` | `/surfaces/hospitality/icon.svg` |
-| `trade` | `/entreprises` | `entreprises.leopardo.app` | `#1E3A8A` | `/surfaces/trade/icon.svg` |
-| `travel` | `/billets` | `billets.leopardo.app` | `#6D28D9` | `/surfaces/travel/icon.svg` |
-| `pharmacy` | `/pharmacies` | `pharmacies.leopardo.app` | `#047857` | `/surfaces/pharmacy/icon.svg` |
-| `vtc` | `/operateurs` | `mobilite.leopardo.app` | `#1F2937` | `/surfaces/vtc/icon.svg` |
-| `careers` | `/emploi` | `emploi.leopardo.app` | `#166534` | `/surfaces/careers/icon.svg` |
+| Marque | Verticale | `basePath` | Domaine cible | Palette | Icône |
+|---|---|---|---|---|---|
+| Leopardo Restaurants | `restaurant` | `/restaurants` | `restaurants.leopardo.app` | `#C2410C` | `/surfaces/restaurant/icon.svg` |
+| Leopardo Marché | `retail` | `/boutiques` | `marche.leopardo.app` | `#4338CA` | `/surfaces/retail/icon.svg` |
+| Leopardo Séjours | `hospitality` | `/stay` | `sejours.leopardo.app` | `#0F766E` | `/surfaces/hospitality/icon.svg` |
+| Leopardo Entreprises | `trade` | `/entreprises` | `entreprises.leopardo.app` | `#1E3A8A` | `/surfaces/trade/icon.svg` |
+| Leopardo Voyages | `travel` | `/billets` | `voyages.leopardo.app` | `#6D28D9` | `/surfaces/travel/icon.svg` |
+| Pharmax | `pharmacy` | `/pharmacies` | `pharmax.leopardo.app` | `#047857` | `/surfaces/pharmacy/icon.svg` |
+| Leopardo Mobilité | `vtc` | `/operateurs` | `mobilite.leopardo.app` | `#1F2937` | `/surfaces/vtc/icon.svg` |
+| Leopardo Carrières | `careers` | `/emploi` | `carrieres.leopardo.app` | `#166534` | `/surfaces/careers/icon.svg` |
 
 Ce qui est **opposé par un test** :
 
@@ -57,11 +57,13 @@ Ce qui est **opposé par un test** :
 - `dev-hub/tools/check-public-surfaces-deploy-parity.sh` — le registre, le
   détecteur de déploiement et les identités ne peuvent pas diverger.
 
-Déploiement : un projet Vercel par vitrine
+Déploiement cible : un projet Vercel par vitrine
 (`.github/workflows/public-surfaces-deploy.yml`), sélectionné par
-`dev-hub/tools/detect-changed-surfaces.sh`. `careers` est servie par
-`front/web` lui-même (pas de projet dédié) ; `trade` attend son
-provisionnement (#9384).
+`dev-hub/tools/detect-changed-surfaces.sh`. Les huit racines sont désormais
+`front/web/<vertical>-app/`; les noms affichés côté mobile/store restent ceux
+des applications Flutter jusqu'à une tranche d'harmonisation multiplateforme.
+Tous les domaines restent au statut `target` tant que DNS, projets Vercel et
+secrets ne sont pas configurés.
 
 ## 3. Web — ce qui ne l'était pas (corrigé par #10268)
 

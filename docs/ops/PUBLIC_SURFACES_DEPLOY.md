@@ -73,10 +73,10 @@ identités verticales.
 | Retail | Leopardo Marché | `marche.leopardo.app` | `/boutiques`, `/produits`, `/panier`, `/commande`, `/compte` | `retail-app`, `3011` |
 | Hospitality | Leopardo Séjours | `sejours.leopardo.app` | `/stay` | `hospitality-app`, `3012` |
 | Trade | Leopardo Entreprises | `entreprises.leopardo.app` | `/entreprises` | `trade-app`, `3013` |
-| Travel | Leopardo Billets | `billets.leopardo.app` | `/billets`, `/travel/contact` | `travel-app`, `3014` |
-| Pharmacy | Leopardo Pharmacies | `pharmacies.leopardo.app` | `/pharmacies` | `pharmacy-app`, `3015` |
+| Travel | Leopardo Voyages | `voyages.leopardo.app` | `/billets`, `/travel/contact` | `travel-app`, `3014` |
+| Pharmacy | Pharmax | `pharmax.leopardo.app` | `/pharmacies` | `pharmacy-app`, `3015` |
 | VTC | Leopardo Mobilité | `mobilite.leopardo.app` | `/operateurs` | `vtc-app`, `3016` |
-| Careers | Leopardo Emploi | `emploi.leopardo.app` | `/emploi` | `careers-app`, `3017` |
+| Careers | Leopardo Carrières | `carrieres.leopardo.app` | `/emploi` | `careers-app`, `3017` |
 
 ### Démarrer une vitrine en local
 
@@ -207,3 +207,43 @@ Une vitrine n'affiche que ce que le tenant a explicitement publié :
 
 Tous sont **fail-closed** : sans opt-in, l'entité n'apparaît nulle part côté
 public. Un profil à moitié rempli n'est jamais publié.
+
+## Gestion des fichiers et sécurité
+
+### Sources et ressources de marque
+
+- Garder le shell Next et ses réglages dans `front/web/<vertical>-app/`.
+  Le code métier reste dans `front/web/src/modules/public-surfaces/` : ne pas
+  recopier les composants ou les règles métier dans chaque app.
+- Ranger chaque icône installable dans `front/web/public/surfaces/<vertical>/`
+  et chaque image de partage dans `front/web/public/og/surfaces/`. Le script
+  `sync-public-assets.mjs` copie les ressources dédiées au build; ne pas faire
+  pointer une marque vers l'icône d'une autre verticale.
+- Ne jamais versionner `.next`, les rapports de test, les clés ou les fichiers
+  locaux. Les fichiers d'environnement committés sont des modèles `.env.example`
+  sans valeurs secrètes.
+
+### Fichiers envoyés par les utilisateurs
+
+Les surfaces web publiques ne doivent pas rendre un upload public par défaut.
+Le backend doit le stocker en quarantaine privée, vérifier taille, extension,
+type MIME et signature réelle du contenu, puis appliquer l'analyse antivirus
+appropriée avant publication. Générer une clé de stockage aléatoire et la
+scoper au tenant; ne jamais construire un chemin à partir du nom fourni par le
+client. Les liens de téléchargement privés doivent expirer rapidement et
+respecter l'accès du tenant à chaque lecture. Définir une politique de
+rétention et d'effacement avec le produit avant d'activer un nouveau flux.
+
+### Secrets et contrôles
+
+- Ne jamais placer un secret dans une variable `NEXT_PUBLIC_*`, un asset de
+  `public/`, un exemple d'environnement ou un log navigateur.
+- Garder les secrets côté serveur et les limiter au projet, à l'environnement
+  et à la verticale qui en ont besoin. Un nom de domaine ou un secret déclaré
+  dans un registre ne prouve pas qu'il est configuré.
+- Conserver le lockfile npm commun, `npm ci`, l'analyse des secrets et les
+  scans d'images dans les checks CI; traiter toute exception comme temporaire,
+  justifiée et suivie d'une issue.
+- Pour toute nouvelle route de fichiers, vérifier l'autorisation tenant,
+  l'isolation des réponses, le type/poids acceptés et l'absence de fuite dans
+  les erreurs; les tests ne doivent jamais dépendre de données privées réelles.

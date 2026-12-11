@@ -41,7 +41,7 @@ describe('domaine pharmacie — services', () => {
 describe('identité pharmacie', () => {
   it('est déclarée avec son propre domaine', () => {
     expect(surfaceRegistry.get('pharmacy')).toBe(PHARMACY_SURFACE);
-    expect(PHARMACY_SURFACE.canonicalDomain).toBe('pharmacies.leopardo.app');
+    expect(PHARMACY_SURFACE.canonicalDomain).toBe('pharmax.leopardo.app');
     expect(PHARMACY_SURFACE.basePath).toBe('/pharmacies');
   });
 });

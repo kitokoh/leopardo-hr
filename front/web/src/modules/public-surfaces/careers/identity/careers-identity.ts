@@ -16,7 +16,7 @@ export const CAREERS_SURFACE: SurfaceIdentity = {
   displayName: copy.displayName,
   shortName: copy.shortName,
   tagline: copy.tagline,
-  canonicalDomain: 'emploi.leopardo.app',
+  canonicalDomain: 'carrieres.leopardo.app',
   basePath: '/emploi',
   allowedPrefixes: ['/emploi'],
   discoveryType: 'careers',

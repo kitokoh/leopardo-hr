@@ -93,10 +93,10 @@ export const BRAND_LINE_ATTRIBUTION: Readonly<Record<string, BrandLineAttributio
   retail: { source: 'leopardo-marche', medium: 'referral', campaign: 'gamme-grand-public' },
   hospitality: { source: 'leopardo-sejours', medium: 'referral', campaign: 'gamme-grand-public' },
   trade: { source: 'leopardo-entreprises', medium: 'referral', campaign: 'gamme-grand-public' },
-  travel: { source: 'leopardo-billets', medium: 'referral', campaign: 'gamme-grand-public' },
-  pharmacy: { source: 'leopardo-pharmacies', medium: 'referral', campaign: 'gamme-grand-public' },
+  travel: { source: 'leopardo-voyages', medium: 'referral', campaign: 'gamme-grand-public' },
+  pharmacy: { source: 'pharmax', medium: 'referral', campaign: 'gamme-grand-public' },
   vtc: { source: 'leopardo-mobilite', medium: 'referral', campaign: 'gamme-grand-public' },
-  careers: { source: 'leopardo-emploi', medium: 'referral', campaign: 'gamme-grand-public' },
+  careers: { source: 'leopardo-carrieres', medium: 'referral', campaign: 'gamme-grand-public' },
   // La marque tout-en-un porte un `source` PROPRE : c'est ce qui permet de
   // comparer « le portail tout-en-un » aux marques spécialisées, plutôt que de
   // noyer la mesure dans un agrégat.
@@ -157,7 +157,7 @@ export const BRAND_LINE: readonly BrandLine[] = [
   },
   {
     key: 'travel',
-    domain: 'billets.leopardo.app',
+    domain: 'voyages.leopardo.app',
     role: 'specialised',
     audience: 'consumer',
     vertical: 'travel',
@@ -166,7 +166,7 @@ export const BRAND_LINE: readonly BrandLine[] = [
   },
   {
     key: 'pharmacy',
-    domain: 'pharmacies.leopardo.app',
+    domain: 'pharmax.leopardo.app',
     role: 'specialised',
     audience: 'consumer',
     vertical: 'pharmacy',
@@ -184,7 +184,7 @@ export const BRAND_LINE: readonly BrandLine[] = [
   },
   {
     key: 'careers',
-    domain: 'emploi.leopardo.app',
+    domain: 'carrieres.leopardo.app',
     role: 'specialised',
     audience: 'consumer',
     vertical: 'careers',

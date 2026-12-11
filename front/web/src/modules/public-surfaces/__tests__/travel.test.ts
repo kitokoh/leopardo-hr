@@ -91,7 +91,7 @@ describe('adaptateur billets', () => {
 describe('identité billets', () => {
   it('est déclarée avec son propre domaine', () => {
     expect(surfaceRegistry.get('travel')).toBe(TRAVEL_SURFACE);
-    expect(TRAVEL_SURFACE.canonicalDomain).toBe('billets.leopardo.app');
+    expect(TRAVEL_SURFACE.canonicalDomain).toBe('voyages.leopardo.app');
     expect(TRAVEL_SURFACE.basePath).toBe('/billets');
   });
 });

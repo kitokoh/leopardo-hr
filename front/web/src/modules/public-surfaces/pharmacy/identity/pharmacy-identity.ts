@@ -15,7 +15,7 @@ export const PHARMACY_SURFACE: SurfaceIdentity = {
   displayName: copy.displayName,
   shortName: copy.shortName,
   tagline: copy.tagline,
-  canonicalDomain: 'pharmacies.leopardo.app',
+  canonicalDomain: 'pharmax.leopardo.app',
   basePath: '/pharmacies',
   allowedPrefixes: ['/pharmacies'],
   discoveryType: 'pharmacy',

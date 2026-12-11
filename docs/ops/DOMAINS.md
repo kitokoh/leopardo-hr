@@ -119,10 +119,10 @@ en ligne de chaque vitrine, selon la règle 4 ci-dessus.
 | `marche.leopardo.app` | target | Retail | `NEXT_PUBLIC_SURFACE_DOMAIN_RETAIL` |
 | `sejours.leopardo.app` | target | Hôtellerie | `NEXT_PUBLIC_SURFACE_DOMAIN_HOSPITALITY` |
 | `entreprises.leopardo.app` | target | B2B | `NEXT_PUBLIC_SURFACE_DOMAIN_TRADE` |
-| `billets.leopardo.app` | target | Billets | `NEXT_PUBLIC_SURFACE_DOMAIN_TRAVEL` |
-| `pharmacies.leopardo.app` | target | Pharmacie | `NEXT_PUBLIC_SURFACE_DOMAIN_PHARMACY` |
+| `voyages.leopardo.app` | target | Leopardo Voyages | `NEXT_PUBLIC_SURFACE_DOMAIN_TRAVEL` |
+| `pharmax.leopardo.app` | target | Pharmax | `NEXT_PUBLIC_SURFACE_DOMAIN_PHARMACY` |
 | `mobilite.leopardo.app` | target | Mobilité (VTC / taxi) | `NEXT_PUBLIC_SURFACE_DOMAIN_VTC` |
-| `emploi.leopardo.app` | target | Emploi (Careers) | `NEXT_PUBLIC_SURFACE_DOMAIN_CAREERS` |
+| `carrieres.leopardo.app` | target | Leopardo Carrières | `NEXT_PUBLIC_SURFACE_DOMAIN_CAREERS` |
 | `decouvrir.leopardo.app` | target | Portail tout-en-un (`/decouvrir`, marque « Leopardo Découvrir ») | `NEXT_PUBLIC_SURFACE_DOMAIN_HUB` |
 | `web.leopardo.app` | target | Front web (hôte du proxy API same-origin) | `VITE_API_PROXY_BASE_URL` |
 
