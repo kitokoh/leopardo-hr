@@ -60,10 +60,10 @@ Ce qui est **opposé par un test** :
 Déploiement cible : un projet Vercel par vitrine
 (`.github/workflows/public-surfaces-deploy.yml`), sélectionné par
 `dev-hub/tools/detect-changed-surfaces.sh`. Les huit racines sont désormais
-`front/web/<vertical>-app/`; les noms affichés côté mobile/store restent ceux
-des applications Flutter jusqu'à une tranche d'harmonisation multiplateforme.
-Tous les domaines restent au statut `target` tant que DNS, projets Vercel et
-secrets ne sont pas configurés.
+`front/web/<vertical>-app/`. Les labels natifs web et mobiles sont générés depuis
+le même registre d'identité ; les fiches de store restent à mettre à jour au
+moment de la publication. Tous les domaines restent au statut `target` tant que
+DNS, projets Vercel et secrets ne sont pas configurés.
 
 ## 3. Web — ce qui ne l'était pas (corrigé par #10268)
 
