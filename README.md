@@ -107,7 +107,7 @@ The table above describes product intent. The inventory below is measured on the
 | Tenant migrations | 547 | `ls api/database/migrations/tenant \| wc -l` |
 | Backend test files (`*Test.php`) | 1,590 | `find api/tests -name '*Test.php' \| wc -l` |
 | Flutter packages (`melos.yaml`) | 21 | `grep -c '^  - front/mobile_apps/' melos.yaml` |
-| CI workflows (`.github/workflows/*.yml`) | 89 | `ls .github/workflows/*.yml \| wc -l` |
+| CI workflows (`.github/workflows/*.yml`) | 90 | `ls .github/workflows/*.yml \| wc -l` |
 | Governance and quality guards (`dev-hub/tools/*.sh`) | 156 | `ls dev-hub/tools/*.sh \| wc -l` |
 | Documentation files (`docs/**/*.md`) | 1,307 | `find docs -name '*.md' \| wc -l` |
 
