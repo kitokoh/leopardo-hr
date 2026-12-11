@@ -244,6 +244,16 @@ donc listés ici explicitement.
 | `VERCEL_SURFACE_VTC_TOKEN` / `_ORG_ID` / `_PROJECT_ID` | `public-surfaces-deploy.yml` | Projet VTC, racine `front/web/vtc-app` | Optional (idem) |
 | `VERCEL_SURFACE_CAREERS_TOKEN` / `_ORG_ID` / `_PROJECT_ID` | `public-surfaces-deploy.yml` | Projet Careers, racine `front/web/careers-app` | Optional (idem) |
 
+Depuis le workflow à appels réutilisables, les trois secrets sont transmis
+explicitement pour chaque verticale : `VERCEL_SURFACE_<VERTICAL>_TOKEN`,
+`VERCEL_SURFACE_<VERTICAL>_ORG_ID` et
+`VERCEL_SURFACE_<VERTICAL>_PROJECT_ID` (verticales `RESTAURANT`, `RETAIL`,
+`HOSPITALITY`, `TRADE`, `TRAVEL`, `PHARMACY`, `VTC`, `CAREERS`). Ils restent
+optionnels tant que la vitrine correspondante n'est pas provisionnée. Les noms
+`VERCEL_TOKEN`, `VERCEL_ORG_ID` et `VERCEL_PROJECT_ID` sont des alias internes
+du contrat `workflow_call`, alimentés par le jeu d'une seule verticale; ils ne
+sont pas des secrets supplémentaires à créer dans le dépôt.
+
 ### Secrets de supervision de la queue (sonde HTTP via GitHub Actions)
 
 > 🔒 **#7694 (audit 2026-09-19)** : les secrets `DB_HOST` / `DB_PORT` / `DB_DATABASE` /
