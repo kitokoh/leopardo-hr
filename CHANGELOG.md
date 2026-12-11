@@ -11,6 +11,8 @@ Toutes les évolutions notables de ce projet sont documentées dans ce fichier.
 - La réservation de la clé d'idempotence de paiement précède l'appel au rail. Le test concurrent vérifie deux connexions, un seul appel au simulateur et une seule paire d'écritures.
 - La sonde CRM sans tenant affirme explicitement qu'aucune requête n'accède aux données.
 
+- `ext-pdo_pgsql` est un prérequis Composer bloquant, aligné sur les images API et les runners CI; le README précise les dépendances PostgreSQL/PostGIS en installation native.
+
 ### Documentation
 
 - `docs/architecture/TENANT_RUNTIME_CONTRACT.md` décrit le cycle de scope HTTP, le nettoyage après échec, la frontière de garantie entre PostgreSQL et un rail distant, ainsi que la mesure requise pour la concurrence.
