@@ -1,0 +1,92 @@
+name: Public Surface Apps - Build and Route Boundaries
+
+on:
+  pull_request:
+    paths:
+      - 'front/web/*-app/**'
+      - 'front/web/src/app/**'
+      - 'front/web/src/modules/public-surfaces/**'
+      - 'front/web/src/modules/vitrine/**'
+      - 'front/web/src/lib/**'
+      - 'front/web/src/components/JsonLd.tsx'
+      - 'front/web/src/app/globals.css'
+      - 'front/web/public/surfaces/**'
+      - 'front/web/public/og/surfaces/**'
+      - 'front/web/package.json'
+      - 'front/web/package-lock.json'
+      - 'front/web/scripts/create-surface-apps.mjs'
+      - '.github/workflows/surface-apps-ci.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'front/web/*-app/**'
+      - 'front/web/src/app/**'
+      - 'front/web/src/modules/public-surfaces/**'
+      - 'front/web/src/modules/vitrine/**'
+      - 'front/web/src/lib/**'
+      - 'front/web/src/components/JsonLd.tsx'
+      - 'front/web/src/app/globals.css'
+      - 'front/web/public/surfaces/**'
+      - 'front/web/public/og/surfaces/**'
+      - 'front/web/package.json'
+      - 'front/web/package-lock.json'
+      - 'front/web/scripts/create-surface-apps.mjs'
+      - '.github/workflows/surface-apps-ci.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
+concurrency:
+  group: surface-apps-ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    name: Build and smoke ${{ matrix.vertical }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { vertical: restaurant, workspace: leopardo-restaurant-web, app: restaurant-app, domain: restaurants.leopardo.app }
+          - { vertical: retail, workspace: leopardo-retail-web, app: retail-app, domain: marche.leopardo.app }
+          - { vertical: hospitality, workspace: leopardo-hospitality-web, app: hospitality-app, domain: sejours.leopardo.app }
+          - { vertical: trade, workspace: leopardo-trade-web, app: trade-app, domain: entreprises.leopardo.app }
+          - { vertical: travel, workspace: leopardo-travel-web, app: travel-app, domain: voyages.leopardo.app }
+          - { vertical: pharmacy, workspace: leopardo-pharmacy-web, app: pharmacy-app, domain: pharmax.leopardo.app }
+          - { vertical: vtc, workspace: leopardo-vtc-web, app: vtc-app, domain: mobilite.leopardo.app }
+          - { vertical: careers, workspace: leopardo-careers-web, app: careers-app, domain: carrieres.leopardo.app }
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          lfs: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: '22.x'
+          cache: npm
+          cache-dependency-path: front/web/package-lock.json
+
+      - name: Install shared dependencies
+        working-directory: front/web
+        run: npm ci
+
+      - name: Build isolated vertical app
+        working-directory: front/web
+        env:
+          NEXT_PUBLIC_API_URL: http://localhost:8000/api/v1
+          NEXT_PUBLIC_SITE_URL: https://${{ matrix.domain }}
+        run: npm run build --workspace=${{ matrix.workspace }}
+
+      - name: Smoke test route boundary
+        working-directory: front/web/${{ matrix.app }}
+        env:
+          NEXT_PUBLIC_API_URL: http://localhost:8000/api/v1
+        run: npm run smoke

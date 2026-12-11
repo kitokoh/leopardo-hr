@@ -5,6 +5,17 @@
 
 ## Journal des mises à jour de surface (`front/mobile_apps/`)
 
+- **2026-12-11 (PR #10515 — identités des vitrines)** — les noms officiels
+  **Leopardo Voyages**, **Pharmax** et **Leopardo Carrières** sont alignés entre
+  le registre du générateur, les libellés Android/iOS, Flutter Web, les
+  manifestes et les domaines canoniques (`voyages`, `pharmax`, `carrieres`).
+  Scénario de non-régression : `test/app_identity_test.dart` vérifie le nom et
+  le domaine de chaque app ; `leopardo_surface` garde les mêmes domaines dans
+  son registre de palette. Les icônes existantes restent propres à chaque app.
+  CI : `Mobile apps split guard`, analyse et builds Flutter ciblés. Le test
+  Flutter local n'a pas pu démarrer : le SDK a tenté de rafraîchir ses tags Git
+  et l'environnement ne disposait pas d'identifiants pour cette opération.
+
 - **2026-11-08 (#9106, mission Couloir 16 / M4 hors ligne)** — `leopardo_core/lib/l10n/app_{fr,en,ar,tr}.arb` :
   clé `discovery.offlineCacheNotice` ajoutée **côté web** (`shared/i18n/locales/*.json`) puis propagée
   mécaniquement par `shared/i18n/sync/sync-mobile.js`. **Aucune surface fonctionnelle mobile modifiée** :

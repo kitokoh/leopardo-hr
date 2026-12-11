@@ -1,4 +1,4 @@
-import { RestaurantOrderTrackingSurface } from '@/modules/public-surfaces';
+import RestaurantOrderTrackingSurface from '@/modules/public-surfaces/restaurants/components/RestaurantOrderTrackingSurface';
 
 /**
  * RESTO-903 (#7748) — suivi de commande publique (`/order`).

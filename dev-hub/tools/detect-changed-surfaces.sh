@@ -11,12 +11,16 @@
 # Une vitrine verticale est concernée par un diff dès qu'il touche :
 #   - son bounded context  : front/web/src/modules/public-surfaces/<v>/**
 #   - sa route publique    : front/web/src/app/<basePath>/**
-#   - ou le NOYAU partagé  : kernel/**, copy/**, registry.ts, index.ts
+#   - ou le NOYAU partagé  : kernel/**, copy/**, portal/**, registry.ts, index.ts
+#   - toute identité       : modules/public-surfaces/<v>/identity/**
+#   - le runtime partagé   : src/lib/**, API proxy, feuille de style globale
 #
 # Une modification du noyau concerne TOUTES les vitrines — c'est le prix de la
 # factorisation : le noyau porte le contraste, l'identité et le rendu communs,
 # donc le corriger change le rendu de chaque surface. Le nier produirait des
 # vitrines désynchronisées.
+# Les identités sont aussi partagées : `surfaceRegistry` les importe toutes et
+# chaque proxy compare leurs préfixes pour refuser les routes des autres hôtes.
 #
 # ## Sortie
 #
@@ -71,42 +75,36 @@ SURFACES=(
   $'careers\t/emploi'
 )
 
-# --- Verticales SANS projet Vercel dédié -------------------------------------
-# #9638. Une verticale peut être servie par `front/web` lui-même (même build,
-# même projet Vercel) au lieu d'avoir son propre projet. C'est le cas d'Emploi :
-# `/emploi` est une route de `front/web`, pas un déploiement séparé.
-#
-# Ces verticales restent dans `SURFACES` (la garde de parité et la détection les
-# connaissent, et un diff qui les touche est bien signalé), mais elles sont
-# retirées de `deployable` : le workflow ne peut pas exiger des secrets
-# `VERCEL_SURFACE_<V>_*` qui n'existent pas et n'ont pas à exister.
-#
-# Les ajouter ici est un acte explicite : une verticale oubliée dans cette liste
-# ferait échouer `push main` faute de secrets (#7994 §4), ce qui est visible.
-NO_VERCEL_SURFACES=(
-  $'careers'
-)
+# Toutes les identités ont maintenant un répertoire d'application. Aucun alias
+# n'est servi uniquement par le build marketing global.
+NO_VERCEL_SURFACES=()
 
-# --- Verticales EN ATTENTE de provisionnement Vercel --------------------------
-# Une verticale qui AURA son projet Vercel mais dont les secrets ne sont pas
-# encore posés. Différence avec `NO_VERCEL_SURFACES` : là-bas le projet
-# n'existera JAMAIS (la vitrine est servie par `front/web`) ; ici il existera,
-# c'est une action propriétaire en cours.
+# --- Verticales EN ATTENTE de configuration Vercel ----------------------------
+# Une verticale dont le déploiement séparé n'est pas encore vérifié : projet,
+# racine, sources hors racine, variables, secrets ou domaine. Différence avec
+# `NO_VERCEL_SURFACES` : là-bas aucun projet dédié n'est prévu ; ici un projet
+# dédié existe ou est prévu, mais le déploiement n'est pas encore sûr.
 #
 # Pourquoi cette liste existe : la règle #7994 §4 (« un push main qui touche une
 # vitrine sans déploiement possible doit être visible ») rendait `main` ROUGE en
-# permanence dès qu'une vitrine non provisionnée était touchée — et un `main`
+# permanence dès qu'une vitrine sans configuration validée était touchée — et un `main`
 # rouge en permanence ne rend plus visible la régression qu'il devait signaler.
 # Ces verticales sortent donc de `deployable` (pas de job qui échoue) mais
 # restent dans `surfaces`, et le workflow émet un `::warning::` + une entrée de
-# step summary qui nomme l'issue de provisionnement.
+# step summary qui nomme les vitrines en attente.
 #
-# Anti-pourrissement : `check-public-surfaces-deploy-parity.sh` échoue si une
-# verticale listée ici a en réalité ses trois secrets posés (il faut alors la
-# retirer de cette liste), et si l'issue référencée n'est pas un nombre.
+# `check-public-surfaces-deploy-parity.sh` vérifie que les verticales listées
+# sont connues et documentées. Il ne peut pas lire les secrets GitHub ni
+# confirmer les paramètres Vercel : cette vérification reste une étape ops.
 PENDING_VERCEL_SURFACES=(
-  # #9384 — provisionnement des projets Vercel des vitrines verticales.
+  $'restaurant'
+  $'retail'
+  $'hospitality'
   $'trade'
+  $'travel'
+  $'pharmacy'
+  $'vtc'
+  $'careers'
 )
 
 if [[ "${FROM_STDIN}" -eq 1 ]]; then
@@ -129,12 +127,28 @@ SHARED=0
 while IFS= read -r path; do
   [[ -z "${path}" ]] && continue
 
-  # Noyau partagé : toute la surface est concernée.
+  # Noyau partagé : toute la surface est concernée. Le registre importe
+  # statiquement toutes les identités ; chaque proxy s'en sert pour refuser
+  # les préfixes des autres verticales. Modifier une identité change donc la
+  # frontière de routes de toutes les surfaces, pas seulement de son module.
   case "${path}" in
     front/web/src/modules/public-surfaces/kernel/*|\
     front/web/src/modules/public-surfaces/copy/*|\
+    front/web/src/modules/public-surfaces/portal/*|\
     front/web/src/modules/public-surfaces/registry.ts|\
     front/web/src/modules/public-surfaces/index.ts|\
+    front/web/src/modules/public-surfaces/*/identity/*|\
+    front/web/src/modules/vitrine/*|\
+    front/web/src/lib/*|\
+    front/web/src/app/api/v1/*|\
+    front/web/src/app/sitemap.ts|\
+    front/web/src/app/terms/*|\
+    front/web/src/app/privacy/*|\
+    front/web/src/app/mentions-legales/*|\
+    front/web/src/app/globals.css|\
+    front/web/src/components/JsonLd.tsx|\
+    front/web/package.json|\
+    front/web/package-lock.json|\
     .github/workflows/public-surfaces-deploy.yml|\
     dev-hub/tools/detect-changed-surfaces.sh)
       SHARED=1
@@ -148,6 +162,25 @@ while IFS= read -r path; do
 
     # Bounded context de la verticale.
     if [[ "${path}" == "front/web/src/modules/public-surfaces/${vertical}/"* ]]; then
+      HIT["${vertical}"]=1
+      continue 2
+    fi
+
+    # Chaque surface possède son propre projet Next.js, tout en important les
+    # modules partagés depuis front/web/src via Turbopack.
+    if [[ "${path}" == "front/web/${vertical}-app/"* ]]; then
+      HIT["${vertical}"]=1
+      continue 2
+    fi
+
+    # Ses parcours boutique et commande ne sont pas sous /restaurants.
+    if [[ "${vertical}" == "restaurant" && ( "${path}" == "front/web/src/app/shop/"* || "${path}" == "front/web/src/app/order/"* ) ]]; then
+      HIT["${vertical}"]=1
+      continue 2
+    fi
+
+    # Ressources copiées dans chaque build standalone.
+    if [[ "${path}" == "front/web/public/surfaces/${vertical}/"* || "${path}" == "front/web/public/og/surfaces/${vertical}.png" ]]; then
       HIT["${vertical}"]=1
       continue 2
     fi

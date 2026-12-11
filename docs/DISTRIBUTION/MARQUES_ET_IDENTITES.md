@@ -36,10 +36,10 @@ celui de la locale `fr` ; les locales `en`, `tr`, `ar` portent leur propre nom.
 | `retail` | **Leopardo Marché** | `marche.leopardo.app` | `/boutiques` | `retail/identity/retail-identity.ts` | `implémenté` |
 | `hospitality` | **Leopardo Séjours** | `sejours.leopardo.app` | `/stay` | `hospitality/identity/hospitality-identity.ts` | `implémenté` |
 | `trade` | **Leopardo Entreprises** | `entreprises.leopardo.app` | `/entreprises` | `trade/identity/trade-identity.ts` | `implémenté` |
-| `travel` | **Leopardo Billets** | `billets.leopardo.app` | `/billets` | `travel/identity/travel-identity.ts` | `implémenté` |
-| `pharmacy` | **Leopardo Pharmacies** | `pharmacies.leopardo.app` | `/pharmacies` | `pharmacy/identity/pharmacy-identity.ts` | `implémenté` |
+| `travel` | **Leopardo Voyages** | `voyages.leopardo.app` | `/billets` | `travel/identity/travel-identity.ts` | `implémenté` |
+| `pharmacy` | **Pharmax** | `pharmax.leopardo.app` | `/pharmacies` | `pharmacy/identity/pharmacy-identity.ts` | `implémenté` |
 | `vtc` | **Leopardo Mobilité** | `mobilite.leopardo.app` | `/operateurs` | `vtc/identity/mobility-identity.ts` | `implémenté` |
-| `careers` | **Leopardo Emploi** | `emploi.leopardo.app` | `/emploi` | `careers/identity/careers-identity.ts` | `implémenté` |
+| `careers` | **Leopardo Carrières** | `carrieres.leopardo.app` | `/emploi` | `careers/identity/careers-identity.ts` | `implémenté` |
 | *(tout-en-un)* | **Leopardo Découvrir** | `decouvrir.leopardo.app` | `/decouvrir` | `portal/` + `brand-line.ts` | `implémenté` |
 
 **L'exemple demandé — les restaurateurs — est donc déjà une marque à part
@@ -73,10 +73,10 @@ Chaque marque porte un `attribution.source` **unique**, posé en `utm_source` :
 | Leopardo Marché | `leopardo-marche` |
 | Leopardo Séjours | `leopardo-sejours` |
 | Leopardo Entreprises | `leopardo-entreprises` |
-| Leopardo Billets | `leopardo-billets` |
-| Leopardo Pharmacies | `leopardo-pharmacies` |
+| Leopardo Voyages | `leopardo-voyages` |
+| Pharmax | `leopardo-pharmax` |
 | Leopardo Mobilité | `leopardo-mobilite` |
-| Leopardo Emploi | `leopardo-emploi` |
+| Leopardo Carrières | `leopardo-carrieres` |
 
 **Invariant opposé par le code :** deux marques ne peuvent pas partager un
 `source`. Si elles le partageaient, l'analytique ne pourrait plus dire par
@@ -120,10 +120,10 @@ Chaque marque a son propre parcours d'achat, et c'est tout l'intérêt :
 | Leopardo Marché | commerçant, supérette | caisse, stock, équipe | `marche.leopardo.app` |
 | Leopardo Séjours | hôtelier, gestionnaire | planning saisonnier, extras | `sejours.leopardo.app` |
 | Leopardo Entreprises | PME B2B, négoce | devis, chantiers, paie | `entreprises.leopardo.app` |
-| Leopardo Billets | agence de voyage | réservations, commissions | `billets.leopardo.app` |
-| Leopardo Pharmacies | pharmacien | gardes, planning, paie | `pharmacies.leopardo.app` |
+| Leopardo Voyages | agence de voyage | réservations, commissions | `voyages.leopardo.app` |
+| Pharmax | pharmacien | gardes, planning, paie | `pharmax.leopardo.app` |
 | Leopardo Mobilité | opérateur VTC/taxi | courses, chauffeurs, paie | `mobilite.leopardo.app` |
-| Leopardo Emploi | recruteur, candidat | offres, candidatures | `emploi.leopardo.app` |
+| Leopardo Carrières | recruteur, candidat | offres, candidatures | `carrieres.leopardo.app` |
 | Leopardo Découvrir | visiteur qui ne sait pas encore | la vue d'ensemble | `decouvrir.leopardo.app` |
 
 **Conséquence pour la distribution :** on ne fait pas une campagne « Leopardo ».

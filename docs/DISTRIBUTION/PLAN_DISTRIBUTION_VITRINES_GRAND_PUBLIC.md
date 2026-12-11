@@ -34,10 +34,10 @@ Le réseau grand public fonctionne sur une boucle **offre activée → trafic or
 | 2 | **Marché (Retail)** | `marche.leopardo.app` | `leopardo_retail_app` | `com.leopardo.retail` | `Store` | Catalogue, `/produits`, `/panier`, `/commande`, `/paiement`, `/suivi` |
 | 3 | **Séjours (Hôtellerie)** | `sejours.leopardo.app` | `leopardo_hospitality_app` | `com.leopardo.hospitality` | `LodgingBusiness` | Hébergements, chambres, demande de séjour |
 | 4 | **Entreprises (Trade)** | `entreprises.leopardo.app` | `leopardo_trade_app` | `com.leopardo.trade` | `Organization` | Annuaire B2B, demandes de devis |
-| 5 | **Billets (Voyage)** | `billets.leopardo.app` | `leopardo_travel_app` | `com.leopardo.travel` | `TravelAgency` | Trajets datés, `/travel/contact`, `/confirmation` |
-| 6 | **Pharmacies** | `pharmacies.leopardo.app` | `leopardo_pharmacy_app` | `com.leopardo.pharmacy` | `Pharmacy` | Officines de garde, horaires et localisation |
+| 5 | **Leopardo Voyages** | `voyages.leopardo.app` | `leopardo_travel_app` | `com.leopardo.travel` | `TravelAgency` | Trajets datés, `/travel/contact`, `/confirmation` |
+| 6 | **Pharmax** | `pharmax.leopardo.app` | `leopardo_pharmacy_app` | `com.leopardo.pharmacy` | `Pharmacy` | Officines de garde, horaires et localisation |
 | 7 | **Mobilité (VTC)** | `mobilite.leopardo.app` | `leopardo_mobility_app` | `com.leopardo.mobility` | `LocalBusiness` | Opérateurs VTC et mise en relation |
-| 8 | **Emploi (Carrières)** | `emploi.leopardo.app` | `leopardo_careers_app` | `com.leopardo.careers` | `EmploymentAgency` | Entreprises qui recrutent, offres, candidature, `/emploi/suivi` |
+| 8 | **Leopardo Carrières** | `carrieres.leopardo.app` | `leopardo_careers_app` | `com.leopardo.careers` | `EmploymentAgency` | Entreprises qui recrutent, offres, candidature, `/emploi/suivi` |
 | — | **Portail unifié** | `/decouvrir` | `leopardo_public` | `com.leopardo.publicapp` | Hub multi-verticales | Point d'entrée transversal des 8 verticales |
 
 ---
@@ -169,31 +169,31 @@ Le réseau grand public fonctionne sur une boucle **offre activée → trafic or
 
 ---
 
-## SURF-05 — Billets (`billets.leopardo.app` · `leopardo_travel_app`) — *« Horaires datés, places disponibles, confirmation immédiate »*
+## SURF-05 — Leopardo Voyages (`voyages.leopardo.app` · `leopardo_travel_app`) — *« Horaires datés, places disponibles, confirmation immédiate »*
 
 - **Formats** : `9:16` (`30 s`) · **Palette** : Bleu ciel `#0369A1` / Ambre `#F59E0B`
 - **Accroche (0–3 s)** : *« Faire la queue au guichet juste pour savoir s'il reste une place demain ? »*
 - **Découpage** :
   - `0:00–0:05` | **Plan** : Voyageur devant un guichet fermé avec sa valise. | **Texte écran** : `Encore une place sur le départ de 8 h ?` | **Voix off** : *« Se déplacer ne devrait pas commencer par l'incertitude sur les horaires. »*
-  - `0:05–0:15` | **Plan** : Recherche sur `billets.leopardo.app` par ville de départ, arrivée et date. | **Texte écran** : `Départs datés en temps réel` | **Voix off** : *« Sur Billets, comparez les départs publiés par les agences et transporteurs à la date voulue. »*
+  - `0:05–0:15` | **Plan** : Recherche sur `voyages.leopardo.app` par ville de départ, arrivée et date. | **Texte écran** : `Départs datés en temps réel` | **Voix off** : *« Sur Leopardo Voyages, comparez les départs publiés par les agences et transporteurs à la date voulue. »*
   - `0:15–0:24` | **Plan** : Choix du trajet, sélection du siège / passage à `/travel/contact` et `/confirmation`. | **Texte écran** : `Places · Réservation · Billet prêt` | **Voix off** : *« Choisissez votre départ, confirmez vos coordonnées et retrouvez votre référence de billet. »*
-  - `0:24–0:30` | **Plan** : Écran `/confirmation` + logo `billets.leopardo.app`. | **Texte écran** : `billets.leopardo.app` | **Voix off** : *« Votre trajet, réservé avant même d'arriver en gare. »*
+  - `0:24–0:30` | **Plan** : Écran `/confirmation` + logo `voyages.leopardo.app`. | **Texte écran** : `voyages.leopardo.app` | **Voix off** : *« Votre trajet, réservé avant même d'arriver en gare. »*
 - **Musique** : Rythme dynamique voyage, 116 BPM.
-- **CTA** : *« Réservez votre trajet sur billets.leopardo.app ou Leopardo Billets. »*
+- **CTA** : *« Réservez votre trajet sur voyages.leopardo.app ou Leopardo Voyages. »*
 - **Prompt IA** : Spot 9:16 30 s ultra lisible (`#F0F9FF` / `#0369A1`), mettant en avant le sélecteur de trajets, le plan de sièges et la confirmation.
 
 ---
 
-## SURF-06 — Pharmacies (`pharmacies.leopardo.app` · `leopardo_pharmacy_app`) — *« L'officine ouverte ou de garde la plus proche, tout de suite »*
+## SURF-06 — Pharmax (`pharmax.leopardo.app` · `leopardo_pharmacy_app`) — *« L'officine ouverte ou de garde la plus proche, tout de suite »*
 
 - **Formats** : `9:16` (`25 s`) · **Palette** : Vert médical `#15803D` / Menthe `#10B981`
 - **Accroche (0–3 s)** : *« 22 heures. Une ordonnance urgente. Quelle pharmacie est vraiment de garde ce soir ? »*
 - **Découpage** :
   - `0:00–0:05` | **Plan** : Voiture garée la nuit devant un rideau baissé, personne cherchant sur son téléphone. | **Texte écran** : `Quelle pharmacie est ouverte maintenant ?` | **Voix off** : *« La nuit ou le week-end, trouver une pharmacie ouverte devient vite une course. »*
-  - `0:05–0:15` | **Plan** : Ouverture de `pharmacies.leopardo.app`, filtre **De garde / Ouverte**, fiche fictive (*Pharmacie Ennour*). | **Texte écran** : `De garde · Horaires vérifiés` | **Voix off** : *« Sur Pharmacies, consultez les officines publiées avec leurs horaires et leur statut de garde. »*
-  - `0:15–0:25` | **Plan** : Vue adresse + itinéraire/contact direct + marque `pharmacies.leopardo.app`. | **Texte écran** : `pharmacies.leopardo.app` | **Voix off** : *« Adresse exacte, contact direct : allez directement au bon endroit. »*
+  - `0:05–0:15` | **Plan** : Ouverture de `pharmax.leopardo.app`, filtre **De garde / Ouverte**, fiche fictive (*Pharmacie Ennour*). | **Texte écran** : `De garde · Horaires vérifiés` | **Voix off** : *« Sur Pharmax, consultez les officines publiées avec leurs horaires et leur statut de garde. »*
+  - `0:15–0:25` | **Plan** : Vue adresse + itinéraire/contact direct + marque `pharmax.leopardo.app`. | **Texte écran** : `pharmax.leopardo.app` | **Voix off** : *« Adresse exacte, contact direct : allez directement au bon endroit. »*
 - **Musique** : Calme et rassurante, 90 BPM.
-- **CTA** : *« Gardez pharmacies.leopardo.app en raccourci ou installez Leopardo Pharmacies. »*
+- **CTA** : *« Gardez pharmax.leopardo.app en raccourci ou installez Pharmax. »*
 - **Prompt IA** : Spot court utilitaire 25 s en 9:16 (`#F4FBF7` / `#15803D`), badge « De garde » mis en valeur sans aucune promesse médicale exagérée.
 
 ---
@@ -213,15 +213,15 @@ Le réseau grand public fonctionne sur une boucle **offre activée → trafic or
 
 ---
 
-## SURF-08 — Emploi (`emploi.leopardo.app` · `leopardo_careers_app`) — *« Les vraies offres des entreprises qui recrutent, avec suivi transparent »*
+## SURF-08 — Leopardo Carrières (`carrieres.leopardo.app` · `leopardo_careers_app`) — *« Les vraies offres des entreprises qui recrutent, avec suivi transparent »*
 
 - **Formats** : `9:16` (`35 s`) & `16:9` (`45 s`) · **Palette** : Marine `#1E3A8A` / Émeraude `#059669`
 - **Accroche (0–3 s)** : *« Envoyer son CV dans un trou noir sans jamais savoir si quelqu'un l'a lu ? »*
 - **Découpage** :
   - `0:00–0:06` | **Plan** : Candidat actualisant sa boîte mail vide après plusieurs candidatures envoyées. | **Texte écran** : `Aucune nouvelle après votre CV ?` | **Voix off** : *« Postuler sans jamais connaître le statut de sa candidature décourage les meilleurs profils. »*
-  - `0:06–0:16` | **Plan** : Navigation sur `emploi.leopardo.app`, découverte de l'annuaire des entreprises qui recrutent. | **Texte écran** : `emploi.leopardo.app` | **Voix off** : *« Sur Emploi, explorez directement les entreprises actives qui publient leurs postes ouverts. »*
+  - `0:06–0:16` | **Plan** : Navigation sur `carrieres.leopardo.app`, découverte de l'annuaire des entreprises qui recrutent. | **Texte écran** : `carrieres.leopardo.app` | **Voix off** : *« Sur Leopardo Carrières, explorez directement les entreprises actives qui publient leurs postes ouverts. »*
   - `0:16–0:26` | **Plan** : Dépôt de candidature avec code de suivi généré, puis ouverture de `/emploi/suivi`. | **Texte écran** : `Code de suivi unique · Statut réel` | **Voix off** : *« Chaque candidature génère votre code de suivi pour consulter son avancement réel. »*
-  - `0:26–0:35` | **Plan** : Écran `/emploi/suivi` + icône Emploi `emploi.leopardo.app`. | **Texte écran** : `Votre candidature, enfin visible.` | **Voix off** : *« Postulez directement auprès des employeurs, avec visibilité du premier jour. »*
+  - `0:26–0:35` | **Plan** : Écran `/emploi/suivi` + icône Carrières `carrieres.leopardo.app`. | **Texte écran** : `Votre candidature, enfin visible.` | **Voix off** : *« Postulez directement auprès des employeurs, avec visibilité du premier jour. »*
 - **Musique** : Percussions claires et motivantes, 110 BPM.
-- **CTA** : *« Consultez les offres sur emploi.leopardo.app ou l'app Leopardo Emploi. »*
+- **CTA** : *« Consultez les offres sur carrieres.leopardo.app ou l'app Leopardo Carrières. »*
 - **Prompt IA** : Vidéo 9:16 35 s (`#F8FAFC` / `#1E3A8A` + `#059669`), démontrant `/emploi`, le dépôt de candidature et la saisie du jeton sur `/emploi/suivi`.

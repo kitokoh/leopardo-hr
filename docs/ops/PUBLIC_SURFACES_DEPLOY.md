@@ -1,7 +1,7 @@
 # Déploiement des vitrines publiques verticales
 
 Issue #9591. Ce document décrit le déploiement **conditionnel par vitrine** des
-six surfaces grand public, et la procédure d'ajout d'une septième.
+surfaces grand public, et la procédure d'ajout d'une verticale.
 
 ## Principe
 
@@ -13,28 +13,79 @@ sélection est faite par `dev-hub/tools/detect-changed-surfaces.sh`.
 |---|---|
 | `modules/public-surfaces/pharmacy/**` | pharmacie seule |
 | `app/pharmacies/**` | pharmacie seule |
-| `modules/public-surfaces/kernel/**` | **les six** (noyau partagé) |
-| `modules/public-surfaces/copy/**` | **les six** (catalogue de copie) |
+| `modules/public-surfaces/*/identity/**` | toutes les vitrines : `surfaceRegistry` importe ces identités pour définir les frontières de routes par hôte |
+| `modules/public-surfaces/kernel/**`, `copy/**`, `portal/**` | toutes les vitrines (socle public partagé) |
+| `front/web/src/lib/**`, `JsonLd`, API publique, CSS globale | toutes les vitrines (runtime partagé) |
+| `front/web/src/modules/vitrine/**` | toutes les vitrines (composants et contenus partagés, dont les pages légales importées par Restaurant) |
+| `front/web/package.json`, `package-lock.json` | toutes les vitrines (dépendances du workspace partagé) |
+| `front/web/restaurant-app/**` | Restaurant seul (app autonome) |
+| `front/web/src/app/shop/**`, `order/**` | Restaurant seul |
 | `api/**`, `front/admin-dashboard/**` | aucune |
 
 Le noyau et la copie sont partagés : les modifier change le rendu de chaque
-surface, donc les six partent. Le nier produirait des vitrines désynchronisées.
+surface, donc toutes les vitrines déployables partent. Le nier produirait des
+vitrines désynchronisées.
 
 ## Topologie
 
-Un **projet Vercel par vitrine**, `rootDirectory: front/web`. Un projet partagé
-servirait six domaines depuis un même build : impossible de déployer la
-pharmacie sans republier le restaurant, et impossible d'avoir un cache ou un
-rollback indépendant.
+Un projet Vercel indépendant par vitrine, avec `rootDirectory:
+front/web/<vertical>-app`. Les huit racines Next existent désormais. Elles
+partagent les dépendances du workspace `front/web` et importent les modules
+métier communs depuis `front/web/src`; chaque projet conserve son domaine, son
+cache et son rollback. La configuration Vercel de production est reportée à
+une phase ultérieure, comme prévu pour cette mission.
 
-| Vitrine | Domaine canonique | Route |
-|---|---|---|
-| Restaurant | `restaurants.leopardo.app` | `/restaurants` |
-| Retail | `marche.leopardo.app` | `/boutiques` |
-| Hôtellerie | `sejours.leopardo.app` | `/stay` |
-| B2B | `entreprises.leopardo.app` | `/entreprises` |
-| Billets | `billets.leopardo.app` | `/billets` |
-| Pharmacie | `pharmacies.leopardo.app` | `/pharmacies` |
+**Exception à réconcilier avant le déploiement Travel.** `docs/ops/DOMAINS.md`
+consigne deux anciens projets Travel avec `rootDirectory: front/travel-web`,
+mais ce répertoire et son workflow dédié sont absents du checkout courant.
+Les réglages Vercel de ces projets n'ont pas été vérifiés dans cette session :
+leur présence dans le registre ne prouve donc ni que le code source existe
+encore, ni que ces projets utilisent le modèle du workspace courant. Vérifier
+les anciens projets et leur dépôt au moment de configurer le déploiement Travel.
+
+Pour chaque projet, activer **Include source files outside of the Root
+Directory** : les apps importent encore le noyau, les pages et les composants
+partagés depuis `front/web/src`. La CI couvre les huit builds et leurs tests de
+frontière; le détecteur relance les surfaces concernées quand du code partagé
+change.
+
+Indépendamment des secrets Vercel, `.github/workflows/surface-apps-ci.yml`
+installe le lockfile du workspace web, compile chaque app et vérifie ses routes
+sans API sur les PR et les pushes `main` concernés. Le workflow
+`web-marketing-ci.yml` vérifie aussi en HTTP `/business` et `/decouvrir` après le
+build de l'app globale. Ces contrôles permettent de suivre les deux expériences
+avant le raccordement des projets verticaux et de leurs domaines.
+
+Après chaque futur déploiement, `public-surfaces-deploy.yml` vérifiera aussi
+sur l'URL unique de la nouvelle instance que `/shop` et `/order` répondent en
+HTTP 200, et que `/business` et `/boutiques` répondent en HTTP 404. Si cette URL
+est protégée par Vercel SSO, le workflow marque la frontière distante comme
+« non vérifiée » au lieu de confondre le contrôle d'accès avec un résultat de
+route ; les smoke tests locaux sont exécutés par `surface-apps-ci.yml`.
+
+L'app globale `front/web` reste la vitrine marketing — **Leopardo Découvrir** —
+avec `/decouvrir` et `/business`. Elle ne remplace pas les domaines propres aux
+identités verticales.
+
+| Verticale | Nom public FR | Domaine canonique | Route de base | App / port local |
+|---|---|---|---|---|
+| Restaurant | Leopardo Restaurants | `restaurants.leopardo.app` | `/restaurants`, `/shop`, `/order` | `restaurant-app`, `3010` |
+| Retail | Leopardo Marché | `marche.leopardo.app` | `/boutiques`, `/produits`, `/panier`, `/commande`, `/compte` | `retail-app`, `3011` |
+| Hospitality | Leopardo Séjours | `sejours.leopardo.app` | `/stay` | `hospitality-app`, `3012` |
+| Trade | Leopardo Entreprises | `entreprises.leopardo.app` | `/entreprises` | `trade-app`, `3013` |
+| Travel | Leopardo Voyages | `voyages.leopardo.app` | `/billets`, `/travel/contact` | `travel-app`, `3014` |
+| Pharmacy | Pharmax | `pharmax.leopardo.app` | `/pharmacies` | `pharmacy-app`, `3015` |
+| VTC | Leopardo Mobilité | `mobilite.leopardo.app` | `/operateurs` | `vtc-app`, `3016` |
+| Careers | Leopardo Carrières | `carrieres.leopardo.app` | `/emploi` | `careers-app`, `3017` |
+
+### Démarrer une vitrine en local
+
+Depuis `front/web`, exécuter `npm ci` une seule fois. Copier le `.env.example`
+de l'application choisie en `.env.local`, puis lancer son workspace, par
+exemple `npm run dev --workspace=leopardo-travel-web`. Les noms des workspaces
+sont `leopardo-<verticale>-web`. Les apps utilisent l'API locale sur le port
+8000 par défaut. Le build Vercel se fait depuis chaque répertoire d'app; sa
+commande d'installation `cd .. && npm ci` rejoint le lockfile workspace commun.
 
 Les domaines sont surchargeables par `NEXT_PUBLIC_SURFACE_DOMAIN_<VERTICAL>` et
 déclarés dans `docs/ops/DOMAINS.md` (garde `check-canonical-domains.sh`).
@@ -50,6 +101,8 @@ VERCEL_SURFACE_HOSPITALITY_TOKEN/ _ORG_ID / _PROJECT_ID
 VERCEL_SURFACE_TRADE_TOKEN      / _ORG_ID / _PROJECT_ID
 VERCEL_SURFACE_TRAVEL_TOKEN     / _ORG_ID / _PROJECT_ID
 VERCEL_SURFACE_PHARMACY_TOKEN   / _ORG_ID / _PROJECT_ID
+VERCEL_SURFACE_VTC_TOKEN       / _ORG_ID / _PROJECT_ID
+VERCEL_SURFACE_CAREERS_TOKEN   / _ORG_ID / _PROJECT_ID
 ```
 
 Comportement en l'absence de secrets :
@@ -60,10 +113,9 @@ Comportement en l'absence de secrets :
 
 ## Verticales sans projet Vercel dédié (#9638)
 
-Toutes les verticales n'ont pas leur propre projet Vercel. Une verticale peut
-être **servie par `front/web` lui-même** : même build, même projet, même
-déploiement. C'est le cas d'**Emploi** (`careers`) : `/emploi` est une route de
-`front/web`, pas un déploiement séparé.
+Toutes les verticales disposent maintenant d'une racine d'application dédiée.
+Cette section n'est conservée que pour l'historique de la décision précédente;
+`NO_VERCEL_SURFACES` est vide.
 
 Ces verticales sont déclarées dans `NO_VERCEL_SURFACES` de
 `dev-hub/tools/detect-changed-surfaces.sh`. Elles restent dans `SURFACES` — la
@@ -71,21 +123,19 @@ garde de parité et la détection les connaissent, un diff qui les touche est bi
 signalé — mais elles sont retirées de `deployable`, la liste que le workflow
 transforme en matrice.
 
-Conséquence : un push sur `main` qui ne touche que `careers` ne lance **aucun**
-job de déploiement et n'échoue pas faute de secrets. Un push qui touche le noyau
-partagé déploie les sept verticales qui ont un projet Vercel, et ignore
-`careers`.
+Conséquence : aucune verticale n'est écartée parce qu'elle partagerait le build
+marketing. Les huit projets restent toutefois en attente de configuration.
 
 Ajouter une verticale à cette liste est un acte explicite : une verticale
 oubliée ferait échouer `push main` faute de secrets, ce qui est visible — c'est
 le comportement voulu par #7994 §4.
 
-## Verticales en attente de provisionnement Vercel (#9384)
+## Verticales temporairement non déployées
 
-Entre les deux extrêmes — « projet Vercel dédié, secrets posés » et « jamais de
-projet, servie par `front/web` » — il y a un état réel : la vitrine **aura** son
-projet Vercel, mais les secrets ne sont pas encore posés. C'est une action
-propriétaire en cours, pas un choix d'architecture.
+Les huit verticales figurent dans `PENDING_VERCEL_SURFACES` jusqu'à la phase de
+déploiement : projets Vercel, racines, variables, domaines et secrets doivent
+être configurés et vérifiés. Ainsi cette mission prépare la livraison sans
+publier en production.
 
 Ces verticales sont déclarées dans `PENDING_VERCEL_SURFACES` de
 `dev-hub/tools/detect-changed-surfaces.sh`. Elles restent dans `surfaces` (le
@@ -98,14 +148,22 @@ rend plus visible la régression qu'il devait signaler — le signal se noie. Le
 retard reste néanmoins **visible** : le job `detect` émet un `::warning::` et une
 entrée de step summary qui nomme les verticales concernées.
 
-| Vitrine | Verticale | Issue de provisionnement |
+| Vitrine | Verticale | Condition de sortie de l'attente |
 |---|---|---|
-| B2B | `trade` | #9384 |
+| Restaurant | `restaurant` | Vérifier le projet existant, sa racine `front/web/restaurant-app`, les variables, les secrets CI et le domaine |
+| Retail | `retail` | Créer/configurer le projet à la racine `front/web/retail-app` |
+| Hospitality | `hospitality` | Créer/configurer le projet à la racine `front/web/hospitality-app` |
+| Trade | `trade` | Créer/configurer le projet à la racine `front/web/trade-app` |
+| Travel | `travel` | Réconcilier les projets historiques, puis choisir `front/web/travel-app` comme racine |
+| Pharmacy | `pharmacy` | Créer/configurer le projet à la racine `front/web/pharmacy-app` |
+| VTC | `vtc` | Créer/configurer le projet à la racine `front/web/vtc-app` |
+| Careers | `careers` | Créer/configurer le projet à la racine `front/web/careers-app` |
 
 **Anti-pourrissement.** `check-public-surfaces-deploy-parity.sh` (job requis)
 échoue si une entrée de `PENDING_VERCEL_SURFACES` n'est pas une verticale connue
 du détecteur, ou si elle n'est pas documentée dans ce tableau. Quand les secrets
-d'une verticale sont posés, il faut la **retirer** de cette liste : sinon elle ne
+d'une verticale sont posés et, pour Restaurant, que la racine et le domaine
+autonomes sont vérifiés, il faut la **retirer** de cette liste : sinon elle ne
 serait plus jamais déployée, silencieusement.
 
 ## Ajouter une septième vitrine
@@ -149,3 +207,43 @@ Une vitrine n'affiche que ce que le tenant a explicitement publié :
 
 Tous sont **fail-closed** : sans opt-in, l'entité n'apparaît nulle part côté
 public. Un profil à moitié rempli n'est jamais publié.
+
+## Gestion des fichiers et sécurité
+
+### Sources et ressources de marque
+
+- Garder le shell Next et ses réglages dans `front/web/<vertical>-app/`.
+  Le code métier reste dans `front/web/src/modules/public-surfaces/` : ne pas
+  recopier les composants ou les règles métier dans chaque app.
+- Ranger chaque icône installable dans `front/web/public/surfaces/<vertical>/`
+  et chaque image de partage dans `front/web/public/og/surfaces/`. Le script
+  `sync-public-assets.mjs` copie les ressources dédiées au build; ne pas faire
+  pointer une marque vers l'icône d'une autre verticale.
+- Ne jamais versionner `.next`, les rapports de test, les clés ou les fichiers
+  locaux. Les fichiers d'environnement committés sont des modèles `.env.example`
+  sans valeurs secrètes.
+
+### Fichiers envoyés par les utilisateurs
+
+Les surfaces web publiques ne doivent pas rendre un upload public par défaut.
+Le backend doit le stocker en quarantaine privée, vérifier taille, extension,
+type MIME et signature réelle du contenu, puis appliquer l'analyse antivirus
+appropriée avant publication. Générer une clé de stockage aléatoire et la
+scoper au tenant; ne jamais construire un chemin à partir du nom fourni par le
+client. Les liens de téléchargement privés doivent expirer rapidement et
+respecter l'accès du tenant à chaque lecture. Définir une politique de
+rétention et d'effacement avec le produit avant d'activer un nouveau flux.
+
+### Secrets et contrôles
+
+- Ne jamais placer un secret dans une variable `NEXT_PUBLIC_*`, un asset de
+  `public/`, un exemple d'environnement ou un log navigateur.
+- Garder les secrets côté serveur et les limiter au projet, à l'environnement
+  et à la verticale qui en ont besoin. Un nom de domaine ou un secret déclaré
+  dans un registre ne prouve pas qu'il est configuré.
+- Conserver le lockfile npm commun, `npm ci`, l'analyse des secrets et les
+  scans d'images dans les checks CI; traiter toute exception comme temporaire,
+  justifiée et suivie d'une issue.
+- Pour toute nouvelle route de fichiers, vérifier l'autorisation tenant,
+  l'isolation des réponses, le type/poids acceptés et l'absence de fuite dans
+  les erreurs; les tests ne doivent jamais dépendre de données privées réelles.

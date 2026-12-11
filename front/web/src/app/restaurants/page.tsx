@@ -5,14 +5,18 @@ import { searchPublicRestaurants } from '@/lib/restaurants-public-api';
 import {
   RESTAURANT_SURFACE,
   RestaurantExplorer,
+  loadRestaurantSurface,
+} from '@/modules/public-surfaces/restaurants';
+import {
   SurfaceCta,
   SurfaceHero,
   SurfaceShell,
-  buildSurfacePageMetadata,
-  loadRestaurantSurface,
+} from '@/modules/public-surfaces/kernel';
+import {
+  getSurfaceCopy,
   localizeSurfaceIdentity,
-} from '@/modules/public-surfaces';
-import { getSurfaceCopy } from '@/modules/public-surfaces/copy/surfaces-copy';
+} from '@/modules/public-surfaces/copy/surfaces-copy';
+import { buildSurfacePageMetadata } from '@/modules/public-surfaces/portal/data/surface-metadata';
 
 /**
  * RESTO-903 (#7748) — annuaire public des restaurants (`/restaurants`).

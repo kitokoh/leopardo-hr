@@ -30,5 +30,16 @@
     ".next/types/**/*.ts",
     ".next/dev/types/**/*.ts"
   ],
-  "exclude": ["node_modules", ".next"]
+  "exclude": [
+    "node_modules",
+    ".next",
+    "careers-app",
+    "hospitality-app",
+    "pharmacy-app",
+    "restaurant-app",
+    "retail-app",
+    "trade-app",
+    "travel-app",
+    "vtc-app"
+  ]
 }

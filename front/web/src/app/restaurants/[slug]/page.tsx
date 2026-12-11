@@ -16,8 +16,8 @@ import {
   dayOfWeekName,
   establishmentTypeLabel,
   formatRating,
-  surfaceUrl,
-} from '@/modules/public-surfaces';
+} from '@/modules/public-surfaces/restaurants';
+import { surfaceUrl } from '@/modules/public-surfaces/kernel';
 
 /**
  * RESTO-903 (#7748) — page publique SEO d'un restaurant (`/restaurants/{slug}`).

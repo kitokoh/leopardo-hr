@@ -2,9 +2,20 @@
   "name": "web",
   "version": "0.1.0",
   "private": true,
+  "workspaces": [
+    "restaurant-app",
+    "retail-app",
+    "hospitality-app",
+    "trade-app",
+    "travel-app",
+    "pharmacy-app",
+    "vtc-app",
+    "careers-app"
+  ],
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "smoke:marketing": "node scripts/smoke-marketing-routes.mjs",
     "start": "next start",
     "lint": "eslint src --max-warnings 0",
     "typecheck": "tsc --noEmit",
@@ -19,7 +30,8 @@
     "test:coverage": "jest --coverage",
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui",
-    "test:e2e:debug": "playwright test --debug"
+    "test:e2e:debug": "playwright test --debug",
+    "typecheck:surfaces": "npm run typecheck --workspaces --if-present"
   },
   "dependencies": {
     "@hookform/resolvers": "^7.0.10",

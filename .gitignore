@@ -145,3 +145,6 @@ vgcore.*
 # #10211) disparaissait silencieusement de `git add`. On les re-inclut
 # explicitement — un core dump ne s'appelle jamais `lib/core/`.
 !**/lib/core/
+
+# Next.js agent instructions generated locally in the Restaurant standalone app.
+/front/web/restaurant-app/AGENTS.md
