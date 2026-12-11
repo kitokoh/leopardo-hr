@@ -84,6 +84,34 @@ class TenantManagerStandardizationTest extends TestCase
         $this->assertStringContainsString('shared_tenants', $this->searchPath());
     }
 
+    public function test_within_tenant_restores_previous_context_when_activation_fails(): void
+    {
+        $previous = Company::factory()->create();
+        $next = Company::factory()->enterprise()->make();
+        $manager = $this->manager();
+        $failure = new \RuntimeException('Could not initialise the PostgreSQL company setting');
+
+        $manager->withinTenant($previous, function () use ($failure, $manager, $next, $previous): void {
+            $previousPath = $this->searchPath();
+            DB::connection()->beforeExecuting(static function (string $query, array $bindings) use ($failure, $next): void {
+                if (str_contains($query, "set_config('app.current_company_id'") && ($bindings[0] ?? null) === (string) $next->id) {
+                    throw $failure;
+                }
+            });
+
+            try {
+                $manager->withinTenant($next, fn () => $this->fail('The callback must not run when activation fails.'));
+                $this->fail('The activation error must be propagated.');
+            } catch (\RuntimeException $exception) {
+                $this->assertSame($failure, $exception);
+            }
+
+            $this->assertSame($previous->id, $manager->current()?->id);
+            $this->assertSame($previousPath, $this->searchPath());
+            $this->assertSame((string) $previous->id, DB::selectOne("SELECT current_setting('app.current_company_id', true) AS company")->company);
+        });
+    }
+
     public function test_within_tenant_restores_context_after_exception(): void
     {
         /** @var Company $company */

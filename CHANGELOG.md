@@ -48,6 +48,8 @@ publiées sont taguées selon le [Semantic Versioning](https://semver.org/lang/f
 
 ### Fixed
 
+- Le contexte de société est restauré si son activation PostgreSQL échoue. Le rejeu d'un encaissement est vérifié avec deux connexions PostgreSQL en concurrence réelle.
+
 - **chore(ci) : la distribution mobile ne prend plus un incident réseau Maven pour une panne de livraison (#10455, #10450).**
   Le run `48510448332` (2026-12-10) a un seul job rouge, `Distribute platform_admin to Firebase`, et le job n'a pas
   échoué sur le code : Maven Central a répondu **HTTP 429 (Too Many Requests)** sur

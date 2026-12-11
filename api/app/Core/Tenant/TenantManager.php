@@ -197,9 +197,9 @@ final class TenantManager
             $oldPath = $this->currentSearchPath();
         }
 
-        $this->setTenant($company);
-
         try {
+            $this->setTenant($company);
+
             return $cb();
         } finally {
             if ($this->isPostgres()) {

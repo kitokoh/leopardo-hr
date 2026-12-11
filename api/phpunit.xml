@@ -1014,6 +1014,7 @@
             <file>tests/Feature/Paiements/PaymentCurrencyResolverTest.php</file>
             <file>tests/Feature/Paiements/PaymentDomainEventsTest.php</file>
             <file>tests/Feature/Paiements/PaymentDomainTest.php</file>
+            <file>tests/Feature/Paiements/PaymentIdempotencyConcurrencyTest.php</file>
             <file>tests/Feature/Paiements/PaymentIdempotencyTest.php</file>
             <file>tests/Feature/Paiements/PaymentPoliciesTest.php</file>
             <file>tests/Feature/Paiements/PaymentProviderInstanceSecretMaskingTest.php</file>
@@ -1637,7 +1638,7 @@
           et detruit le marqueur `__mvp_fixture_ready`.
 
           FeatureMvpFixture : 243 fichiers.
-          FeatureRest       : 1167 fichiers.
+          FeatureRest       : 1168 fichiers.
         -->
         <testsuite name="FeatureMvpFixture">
             <file>tests/Feature/AI/AIActionProposalHttpTest.php</file>
@@ -2498,6 +2499,7 @@
             <file>tests/Feature/Paiements/PaymentCurrencyResolverTest.php</file>
             <file>tests/Feature/Paiements/PaymentDomainEventsTest.php</file>
             <file>tests/Feature/Paiements/PaymentDomainTest.php</file>
+            <file>tests/Feature/Paiements/PaymentIdempotencyConcurrencyTest.php</file>
             <file>tests/Feature/Paiements/PaymentIdempotencyTest.php</file>
             <file>tests/Feature/Paiements/PaymentPoliciesTest.php</file>
             <file>tests/Feature/Paiements/PaymentProviderResolverTest.php</file>
