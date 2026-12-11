@@ -57,10 +57,10 @@ jobs:
           - { vertical: retail, workspace: leopardo-retail-web, app: retail-app, domain: marche.leopardo.app }
           - { vertical: hospitality, workspace: leopardo-hospitality-web, app: hospitality-app, domain: sejours.leopardo.app }
           - { vertical: trade, workspace: leopardo-trade-web, app: trade-app, domain: entreprises.leopardo.app }
-          - { vertical: travel, workspace: leopardo-travel-web, app: travel-app, domain: billets.leopardo.app }
-          - { vertical: pharmacy, workspace: leopardo-pharmacy-web, app: pharmacy-app, domain: pharmacies.leopardo.app }
+          - { vertical: travel, workspace: leopardo-travel-web, app: travel-app, domain: voyages.leopardo.app }
+          - { vertical: pharmacy, workspace: leopardo-pharmacy-web, app: pharmacy-app, domain: pharmax.leopardo.app }
           - { vertical: vtc, workspace: leopardo-vtc-web, app: vtc-app, domain: mobilite.leopardo.app }
-          - { vertical: careers, workspace: leopardo-careers-web, app: careers-app, domain: emploi.leopardo.app }
+          - { vertical: careers, workspace: leopardo-careers-web, app: careers-app, domain: carrieres.leopardo.app }
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
