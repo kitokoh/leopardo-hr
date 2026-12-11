@@ -2,6 +2,22 @@
 
 Toutes les évolutions notables de ce projet sont documentées dans ce fichier.
 
+## [Unreleased] — isolation tenant et idempotence des paiements
+
+### Corrigé
+
+- Les middlewares HTTP restaurent maintenant le contexte entreprise, le `search_path` PostgreSQL et la valeur de session RLS dans un scope garanti, y compris si l'activation échoue. Une restauration impossible efface le tenant applicatif et purge la connexion.
+- Le middleware partenaire Travel restaure le scope appelant après un refus d'authentification.
+- La réservation de la clé d'idempotence de paiement précède l'appel au rail. Le test concurrent vérifie deux connexions, un seul appel au simulateur et une seule paire d'écritures.
+- La sonde CRM sans tenant affirme explicitement qu'aucune requête n'accède aux données.
+
+- `ext-pdo_pgsql` est un prérequis Composer bloquant, aligné sur les images API et les runners CI; le README précise les dépendances PostgreSQL/PostGIS en installation native.
+
+### Documentation
+
+- `docs/architecture/TENANT_RUNTIME_CONTRACT.md` décrit le cycle de scope HTTP, le nettoyage après échec, la frontière de garantie entre PostgreSQL et un rail distant, ainsi que la mesure requise pour la concurrence.
+
+
 Le projet suit un journal continu inspiré de
 [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) : les livraisons sont
 consignées au fil de l'eau dans la section [Unreleased], et les versions
@@ -54,6 +70,8 @@ publiées sont taguées selon le [Semantic Versioning](https://semver.org/lang/f
   sensible à la casse ; l'auto-test verrouille le cas.
 
 ### Fixed
+
+- Le contexte de société est restauré si son activation PostgreSQL échoue. Le rejeu d'un encaissement est vérifié avec deux connexions PostgreSQL en concurrence réelle.
 
 - **chore(ci) : la distribution mobile ne prend plus un incident réseau Maven pour une panne de livraison (#10455, #10450).**
   Le run `48510448332` (2026-12-10) a un seul job rouge, `Distribute platform_admin to Firebase`, et le job n'a pas

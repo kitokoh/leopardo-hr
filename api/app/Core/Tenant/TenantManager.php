@@ -89,22 +89,11 @@ final class TenantManager
      */
     public function resetToPrevious(): void
     {
-        if ($this->isPostgres()) {
-            try {
-                $this->applySearchPath($this->previousPath);
-            } catch (QueryException $exception) {
-                // PostgreSQL rejects every statement after a failed query in
-                // the current transaction. Do not let this cleanup 25P02
-                // replace the original provisioning exception; the outer
-                // transaction/test teardown will rollback the failed scope.
-                if ($exception->getCode() !== '25P02') {
-                    throw $exception;
-                }
-            }
+        try {
+            $this->restoreTenantState($this->previousPath, $this->previousCompany);
+        } finally {
+            $this->previousCompany = null;
         }
-
-        $this->restoreCompanyContext($this->previousCompany);
-        $this->previousCompany = null;
     }
 
     /**
@@ -197,31 +186,16 @@ final class TenantManager
             $oldPath = $this->currentSearchPath();
         }
 
-        $this->setTenant($company);
-
         try {
+            $this->setTenant($company);
+
             return $cb();
         } finally {
-            if ($this->isPostgres()) {
-                try {
-                    $this->applySearchPath($oldPath);
-                } catch (QueryException $exception) {
-                    // Même garde que resetToPrevious() et withinSearchPath() :
-                    // après une requête en échec, PostgreSQL rejette TOUTE
-                    // instruction de la transaction courante (25P02). Sans ce
-                    // garde, le `SET search_path` de nettoyage REMPLAÇAIT
-                    // l'exception d'origine — un `23502` (NOT NULL) devenait un
-                    // `25P02` illisible, masquant la vraie cause. La transaction
-                    // est déjà morte : le scope amont (test/teardown) la
-                    // rollbackera. On ne relance donc que les autres erreurs.
-                    if ($exception->getCode() !== '25P02') {
-                        throw $exception;
-                    }
-                }
+            try {
+                $this->restoreTenantState($oldPath, $oldCompany);
+            } finally {
+                $this->previousCompany = null;
             }
-
-            $this->restoreCompanyContext($oldCompany);
-            $this->previousCompany = null;
         }
     }
 
@@ -250,20 +224,21 @@ final class TenantManager
         }
 
         $previous = $this->currentSearchPath();
-        $this->applySearchPath($this->assertSafeSearchPath($searchPath));
+        $target = $this->assertSafeSearchPath($searchPath);
 
         try {
+            $this->applySearchPath($target);
+
             return $cb();
         } finally {
             try {
-                $this->applySearchPath($previous);
-            } catch (QueryException $exception) {
-                // Même garde que resetToPrevious() : ne pas laisser un 25P02 de
-                // nettoyage masquer l'exception d'origine — la transaction est
-                // déjà morte et sera rollbackée par le scope amont.
-                if ($exception->getCode() !== '25P02') {
-                    throw $exception;
+                if (! $this->restoreSearchPath($previous)) {
+                    $this->discardTenantContext();
                 }
+            } catch (\Throwable $exception) {
+                $this->discardTenantContext();
+
+                throw $exception;
             }
         }
     }
@@ -302,6 +277,51 @@ final class TenantManager
     }
 
     // ── Helpers internes ──────────────────────────────────────────────────────
+
+    private function restoreTenantState(string $searchPath, ?Company $company): void
+    {
+        try {
+            if ($this->isPostgres() && ! $this->restoreSearchPath($searchPath)) {
+                // The transaction is aborted, so neither search_path nor RLS
+                // state can be repaired on this PDO session. Drop both pieces
+                // of tenant context and let the transaction owner roll back.
+                $this->discardTenantContext();
+
+                return;
+            }
+
+            $this->restoreCompanyContext($company);
+        } catch (\Throwable $exception) {
+            $this->discardTenantContext();
+
+            throw $exception;
+        }
+    }
+
+    private function restoreSearchPath(string $searchPath): bool
+    {
+        try {
+            $this->applySearchPath($searchPath);
+
+            return true;
+        } catch (QueryException $exception) {
+            // An aborted transaction rejects SET too; the caller must discard
+            // the connection so the previous tenant's path cannot leak.
+            if ($exception->getCode() === '25P02') {
+                return false;
+            }
+
+            throw $exception;
+        }
+    }
+
+    private function discardTenantContext(): void
+    {
+        app()->forgetInstance('current_company');
+        $this->previousCompany = null;
+        $this->previousPath = 'public';
+        DB::purge();
+    }
 
     private function restoreCompanyContext(?Company $company): void
     {

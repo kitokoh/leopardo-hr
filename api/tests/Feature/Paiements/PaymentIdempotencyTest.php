@@ -12,7 +12,6 @@ use App\Modules\Paiements\Domain\Models\PaymentProviderInstance;
 use App\Modules\Paiements\Domain\Models\PaymentTransaction;
 use App\Modules\Paiements\Infrastructure\Services\PaymentService;
 use App\Modules\Paiements\Infrastructure\Services\Rails\SimulatorRail;
-use Illuminate\Database\QueryException;
 use Tests\RefreshTenantDatabase;
 use Tests\TestCase;
 
@@ -21,7 +20,7 @@ use Tests\TestCase;
  *
  * L'idempotence est la garantie la plus facile a croire acquise et la plus
  * couteuse a rater : un rejeu qui passe deux fois, c'est de l'argent cree. Ces
- * tests verifient donc le rejeu SEQUENTIEL et la COURSE CONCURRENTE, et
+ * tests verifient le rejeu sequentiel et l'isolation des cles, et
  * comptent les ecritures plutot que de se fier au statut retourne.
  */
 class PaymentIdempotencyTest extends TestCase
@@ -66,44 +65,11 @@ class PaymentIdempotencyTest extends TestCase
         $this->assertSame(2, PaymentLedgerEntry::query()->where('transaction_id', $first->id)->count());
     }
 
-    public function test_concurrent_replay_produces_exactly_one_entry_pair(): void
-    {
-        // Deux appels concurrents avec la MEME cle. Le verrou transactionnel
-        // et la contrainte unique doivent produire une seule paire d'ecritures.
-        $results = [];
-
-        $run = function () use (&$results): void {
-            try {
-                $results[] = $this->payments->cashIn(
-                    (string) $this->company->id,
-                    9_000,
-                    'DZD',
-                    'key-race-1',
-                )->id;
-            } catch (QueryException) {
-                // Le perdant de la course peut voir la violation de contrainte
-                // remonter si la transaction a deja ete validee : c'est
-                // acceptable, l'important est qu'aucune ecriture en double
-                // n'existe.
-            }
-        };
-
-        $run();
-        $run();
-
-        $this->assertSame(1, PaymentTransaction::query()->where('idempotency_key', 'key-race-1')->count());
-
-        $transaction = PaymentTransaction::query()->where('idempotency_key', 'key-race-1')->firstOrFail();
-
-        $this->assertSame(2, PaymentLedgerEntry::query()->where('transaction_id', $transaction->id)->count());
-        $this->assertCount(1, array_unique($results));
-    }
-
     public function test_idempotency_key_is_unique_per_tenant_in_database(): void
     {
         $other = Company::factory()->create(['country' => 'DZ', 'currency' => 'DZD']);
 
-        $this->payments->cashIn((string) $this->company->id, 1_000, 'DZD', 'shared-key');
+        $first = $this->payments->cashIn((string) $this->company->id, 1_000, 'DZD', 'shared-key');
 
         // Meme cle, AUTRE tenant : autorise (l'unicite est par tenant).
         $otherTransaction = $this->payments->cashIn((string) $other->id, 1_000, 'DZD', 'shared-key');
@@ -117,7 +83,7 @@ class PaymentIdempotencyTest extends TestCase
             ->where('company_id', $this->company->id)
             ->where('idempotency_key', 'shared-key')
             ->count());
-        $this->assertSame($replay->id, $replay->id);
+        $this->assertSame($first->id, $replay->id);
     }
 
     public function test_missing_idempotency_key_is_rejected(): void

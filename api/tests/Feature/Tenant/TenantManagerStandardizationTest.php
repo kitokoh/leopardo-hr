@@ -84,6 +84,42 @@ class TenantManagerStandardizationTest extends TestCase
         $this->assertStringContainsString('shared_tenants', $this->searchPath());
     }
 
+    public function test_within_tenant_restores_previous_context_when_activation_fails(): void
+    {
+        $previous = Company::factory()->create();
+        $next = Company::factory()->enterprise()->make();
+        $manager = $this->manager();
+        $failure = new \RuntimeException('Could not initialise the PostgreSQL company setting');
+
+        $manager->withinTenant($previous, function () use ($failure, $manager, $next, $previous): void {
+            $previousPath = $this->searchPath();
+            DB::connection()->beforeExecuting(static function (string $query, array $bindings) use ($failure, $next): void {
+                if (str_contains($query, "set_config('app.current_company_id'") && ($bindings[0] ?? null) === (string) $next->id) {
+                    throw $failure;
+                }
+            });
+
+            $callbackRan = false;
+            $caughtFailure = null;
+            try {
+                $manager->withinTenant($next, function () use (&$callbackRan): void {
+                    $callbackRan = true;
+                });
+            } catch (\RuntimeException $exception) {
+                $caughtFailure = $exception;
+            }
+
+            $this->assertFalse($callbackRan, 'The callback must not run when activation fails.');
+            $this->assertSame($failure, $caughtFailure, 'The activation error must be propagated.');
+
+            $this->assertSame($previous->id, $manager->current()?->id);
+            $this->assertSame($previousPath, $this->searchPath());
+            $companySetting = DB::connection()->selectOne("SELECT current_setting('app.current_company_id', true) AS company");
+            $this->assertInstanceOf(\stdClass::class, $companySetting);
+            $this->assertSame((string) $previous->id, $companySetting->company);
+        });
+    }
+
     public function test_within_tenant_restores_context_after_exception(): void
     {
         /** @var Company $company */
@@ -208,13 +244,20 @@ class TenantManagerStandardizationTest extends TestCase
     {
         app()->instance('tenant_scope_required', true);
 
+        $connection = DB::connection();
+        $connection->flushQueryLog();
+        $connection->enableQueryLog();
+
         try {
+            $this->expectException(TenantContextMissingException::class);
             (new TenantlessCrmProbeJob)->handle();
-            $this->fail('Le job CRM sans tenant aurait dû être rejeté.');
-        } catch (TenantContextMissingException) {
-            // Attendu : rejet fail-closed AVANT qu'aucune ligne ne soit lue.
         } finally {
+            $queries = $connection->getQueryLog();
+            $connection->disableQueryLog();
+            $connection->flushQueryLog();
             app()->forgetInstance('tenant_scope_required');
+
+            $this->assertSame([], $queries);
         }
     }
 

@@ -70,6 +70,9 @@ docker compose exec app php artisan test
 ## Setup manuel hors Docker
 
 Possible pour developpeur experimente, mais non prioritaire pour l'equipe.
+Le runtime PHP doit fournir `pdo_pgsql` (dépendance Composer obligatoire) ; le serveur doit
+fournir PostgreSQL avec PostGIS. Sous Windows, activez
+`extension=php_pdo_pgsql.dll` dans le `php.ini` utilisé par `php --ini`.
 
 ```bash
 composer install

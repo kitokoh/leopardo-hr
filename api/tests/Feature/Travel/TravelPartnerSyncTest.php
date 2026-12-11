@@ -7,12 +7,15 @@ namespace Tests\Feature\Travel;
 use App\Core\Auth\Domain\Models\Employee;
 use App\Core\Tenant\Domain\Models\Company;
 use App\Core\Tenant\TenantManager;
+use App\Http\Middleware\Travel\TravelPartnerAuthMiddleware;
 use App\Modules\TravelAgency\Domain\Models\TravelCarrier;
 use App\Modules\TravelAgency\Domain\Models\TravelCarrierApiKey;
 use App\Modules\TravelAgency\Domain\Models\TravelCity;
 use App\Modules\TravelAgency\Domain\Models\TravelClass;
 use App\Modules\TravelAgency\Domain\Models\TravelRoute;
 use App\Modules\TravelAgency\Domain\Models\TravelTrip;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Laravel\Sanctum\Sanctum;
 use Tests\RefreshTenantDatabase;
 use Tests\TestCase;
@@ -39,6 +42,25 @@ class TravelPartnerSyncTest extends TestCase
         Sanctum::actingAs($employee);
 
         return $employee;
+    }
+
+    public function test_partner_auth_failure_restores_the_callers_tenant_context(): void
+    {
+        $company = Company::factory()->create();
+        $manager = app(TenantManager::class);
+
+        $manager->withinTenant($company, function () use ($company, $manager): void {
+            $path = DB::scalar('SHOW search_path');
+            $response = app(TravelPartnerAuthMiddleware::class)->handle(
+                Request::create('/api/v1/travel/partner/sync', 'POST'),
+                fn () => throw new \RuntimeException('The unauthenticated request must not reach the handler.'),
+            );
+
+            $this->assertSame(401, $response->getStatusCode());
+            $this->assertSame($company->id, $manager->current()?->id);
+            $this->assertSame($path, DB::scalar('SHOW search_path'));
+            $this->assertSame((string) $company->id, DB::scalar("SELECT current_setting('app.current_company_id', true)"));
+        });
     }
 
     private function activateTravel(Company $company): void

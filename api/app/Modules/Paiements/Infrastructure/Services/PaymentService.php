@@ -30,11 +30,9 @@ use Illuminate\Support\Facades\DB;
  * concentrees, parce qu'elles ne peuvent pas etre deleguees :
  *
  * 1. **Idempotence** — la cle est unique en base `(company_id, idempotency_key)`.
- *    Un rejeu retourne la transaction existante sans rien rejouer. Le verrou
- *    `lockForUpdate()` serialise les appels concurrents, et la violation de
- *    contrainte unique (23505) est rattrapee : c'est la base, pas un `if`, qui
- *    garantit l'unicite. Un rejeu concurrent produit donc exactement une paire
- *    d'ecritures.
+ *    L'insertion sous cette contrainte réserve la clé avant l'appel au rail.
+ *    Un rejeu concurrent attend cette insertion et retourne la transaction
+ *    existante après le conflit d'unicité (23505).
  *
  * 2. **Partie double** — toute ecriture passe par `LedgerService::post()`, qui
  *    cree les deux ecritures liees. Aucun chemin ne contourne le ledger.
@@ -234,12 +232,6 @@ class PaymentService implements PaymentOperationsInterface
                         $companyId,
                     );
 
-                    $rail = $this->registry->make($providerInstance->type_code);
-                    $config = $providerInstance->config ?? [];
-
-                    $railResult = $type === PaymentTransactionType::CashIn
-                        ? $rail->initierCashIn(new CashInRequest($companyId, $amount, $currency, $idempotencyKey, $config, $metadata))
-                        : $rail->initierCashOut(new CashOutRequest($companyId, $amount, $currency, $idempotencyKey, $config, $metadata));
                 }
 
                 $fee = $this->fees->feeFor(
@@ -249,6 +241,7 @@ class PaymentService implements PaymentOperationsInterface
                     $providerInstance?->id,
                 );
 
+                // PostgreSQL arbitre le conflit sur la clé avant tout appel au prestataire.
                 $transaction = $this->createTransaction(
                     companyId: $companyId,
                     type: $type,
@@ -261,6 +254,15 @@ class PaymentService implements PaymentOperationsInterface
                     metadata: $metadata,
                     feeAmount: $fee,
                 );
+
+                if ($providerInstance !== null) {
+                    $rail = $this->registry->make($providerInstance->type_code);
+                    $config = $providerInstance->config ?? [];
+
+                    $railResult = $type === PaymentTransactionType::CashIn
+                        ? $rail->initierCashIn(new CashInRequest($companyId, $amount, $currency, $idempotencyKey, $config, $metadata))
+                        : $rail->initierCashOut(new CashOutRequest($companyId, $amount, $currency, $idempotencyKey, $config, $metadata));
+                }
 
                 // BC-38 (#8712) — un retrait est signale des sa CREATION, avant
                 // toute ecriture comptable : le consommateur peut notifier

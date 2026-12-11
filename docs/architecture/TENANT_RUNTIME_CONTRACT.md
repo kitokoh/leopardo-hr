@@ -101,3 +101,20 @@ final class MonJob implements ShouldQueue, TenantScopedJob
   404, jobs, events, garde générique.
 - `api/tests/Feature/CrossTenantIndexIsolationTest.php` — #3231 : contrôleurs
   sensibles re-scopés `where('company_id', ...)` en tête.
+
+
+## Scoped HTTP tenant activation and restoration
+
+HTTP middleware that selects a company must wrap the complete downstream request in `TenantManager::withinTenant()`. This pairs the application context (`current_company`), PostgreSQL `search_path`, and `app.current_company_id` session setting in one `try/finally` scope. The scope captures its caller's state before activation, so a failed activation still restores the prior tenant and does not execute the handler. Travel partner authentication first uses `withinSearchPath('shared_tenants,public', ...)` to resolve the credential, then enters the resolved company's tenant scope; missing or invalid credentials must leave a caller's pre-existing scope intact.
+
+If restoration itself fails, `TenantManager` clears the Laravel tenant binding and purges the default database connection before propagating the restoration error. A PostgreSQL `25P02` during cleanup is treated as an already-aborted transaction; its owning transaction boundary must roll back. Never continue tenant work on a connection whose context could not be restored.
+
+Regression coverage: `api/tests/Feature/Tenant/TenantManagerStandardizationTest.php` checks restoration following activation failure and nested scopes; `api/tests/Feature/Travel/TravelPartnerSyncTest.php` checks that failed partner authentication restores the caller's company, search path, and RLS session value.
+
+## Payment idempotency and external rails
+
+`payment_transactions` reserves `(company_id, idempotency_key)` under its database unique constraint before `PaymentService` invokes a payment rail. A concurrent request with the same tenant/key blocks on that reservation; after the winner commits, the loser returns the existing transaction and must not invoke the rail or post a second ledger pair. The guarantee is tenant-scoped: another company may use the same key.
+
+The external call currently runs inside the database transaction to keep the reservation uncommitted until its outcome and ledger entries are committed together. This serializes duplicate requests but holds a database transaction open for the rail's duration. It cannot make a remote provider atomic with PostgreSQL: on a real rail, the adapter must submit the stable idempotency key to the provider (or reconcile by that key) to cover a process/network failure after remote success but before local commit. Do not claim exactly-once remote execution without that provider contract.
+
+`api/tests/Feature/Paiements/PaymentIdempotencyConcurrencyTest.php` uses two independent PHP processes/connections and counts simulator invocations as well as transaction and ledger rows. A test that only observes one final transaction does not prove the external rail was called once.

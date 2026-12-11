@@ -14,6 +14,7 @@
     "license": "MIT",
     "require": {
         "php": "^8.4.1",
+        "ext-pdo_pgsql": "*",
         "bacon/bacon-qr-code": "^3.0",
         "barryvdh/laravel-dompdf": "^3.1",
         "dedoc/scramble": "^0.13.42",
@@ -93,7 +94,6 @@
     "minimum-stability": "stable",
     "prefer-stable": true,
     "suggest": {
-        "ext-pdo_pgsql": "Requis : le backend ne supporte que PostgreSQL (pgsql).",
         "postgis/postgis": "Requis : extension PostgreSQL PostGIS (geography(Point,4326), index GIST, fonctions ST_*). Image Docker postgis/postgis:16-3.5-alpine ou paquet postgresql-16-postgis-3. Voir DEVELOPMENT.md § Prerequisites."
     }
 }
