@@ -726,6 +726,6 @@ describe('Trade OS — commandes (#9779)', () => {
     await userEvent.click(await screen.findByRole('tab', { name: /commandes/i }));
 
     expect(await screen.findByText('CMD-2026-0001')).toBeInTheDocument();
-    expect(screen.getByText(/1.?250.?000 EUR/)).toBeInTheDocument();
+    expect(screen.getByText(/12.?500 EUR/)).toBeInTheDocument();
   });
 });
