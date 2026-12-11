@@ -291,9 +291,8 @@ final routerProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: 'mode',
                 builder: (context, state) => AttendanceModePickerScreen(
-                  currentMode: state.extra is String
-                      ? state.extra as String
-                      : 'gps',
+                  currentMode:
+                      state.extra is String ? state.extra as String : 'gps',
                 ),
               ),
             ],
