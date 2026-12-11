@@ -254,249 +254,101 @@ jobs:
   # ───────────────────────────────────────────────────────────────────────────
   # DÉPLOIEMENT — une instance par vitrine touchée, jamais les autres.
   # ───────────────────────────────────────────────────────────────────────────
-  deploy:
-    name: Déployer ${{ matrix.surface }}
+  # Each job passes only the three secrets for its fixed vertical.
+  # Static references prevent dynamic access to repository and organization secrets.
+  deploy-restaurant:
+    name: Deploy restaurant (scoped secrets)
     needs: detect
-    if: needs.detect.outputs.count != '0'
-    runs-on: ubuntu-latest
-    timeout-minutes: 45
-    strategy:
-      fail-fast: false
-      matrix: ${{ fromJson(needs.detect.outputs.matrix) }}
-    steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          lfs: false
-          fetch-depth: 1
-
-      # Les secrets ne sont pas lisibles dans un `if:` — pattern env-detour
-      # éprouvé du dépôt (deploy-admin-dashboard.yml, travel-web-deploy.yml).
-      - name: Résoudre les secrets de la vitrine
-        id: secrets
-        shell: bash
-        env:
-          VERTICAL: ${{ matrix.surface }}
-          TOKEN: ${{ secrets[format('VERCEL_SURFACE_{0}_TOKEN', matrix.surface)] }}
-          ORG_ID: ${{ secrets[format('VERCEL_SURFACE_{0}_ORG_ID', matrix.surface)] }}
-          PROJECT_ID: ${{ secrets[format('VERCEL_SURFACE_{0}_PROJECT_ID', matrix.surface)] }}
-        run: |
-          set -euo pipefail
-          if [[ -n "${TOKEN}" && -n "${ORG_ID}" && -n "${PROJECT_ID}" ]]; then
-            echo "configured=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "configured=false" >> "$GITHUB_OUTPUT"
-          fi
-
-      - name: Setup Node.js
-        if: steps.secrets.outputs.configured == 'true'
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
-        with:
-          node-version: '20.x'
-          cache: 'npm'
-          cache-dependency-path: 'front/web/package-lock.json'
-
-      - name: Install Vercel CLI (pinned)
-        if: steps.secrets.outputs.configured == 'true'
-        run: npm install --global vercel@59.11.2
-
-      # Chaque projet Vercel doit utiliser rootDirectory front/web/<vertical>-app.
-      # La racine est un workspace npm qui importe les sources partagées depuis
-      # front/web/src. Les commandes partent de la racine du dépôt, sans --cwd.
-      - name: Pull Vercel environment
-        if: steps.secrets.outputs.configured == 'true'
-        shell: bash
-        env:
-          VERCEL_TOKEN: ${{ secrets[format('VERCEL_SURFACE_{0}_TOKEN', matrix.surface)] }}
-          VERCEL_ORG_ID: ${{ secrets[format('VERCEL_SURFACE_{0}_ORG_ID', matrix.surface)] }}
-          VERCEL_PROJECT_ID: ${{ secrets[format('VERCEL_SURFACE_{0}_PROJECT_ID', matrix.surface)] }}
-          TARGET_ENV: ${{ github.event_name == 'push' && 'production' || inputs.environment || 'preview' }}
-        run: vercel pull --yes --environment="${TARGET_ENV}"
-
-      - name: Build
-        if: steps.secrets.outputs.configured == 'true'
-        shell: bash
-        env:
-          VERCEL_TOKEN: ${{ secrets[format('VERCEL_SURFACE_{0}_TOKEN', matrix.surface)] }}
-          VERCEL_ORG_ID: ${{ secrets[format('VERCEL_SURFACE_{0}_ORG_ID', matrix.surface)] }}
-          VERCEL_PROJECT_ID: ${{ secrets[format('VERCEL_SURFACE_{0}_PROJECT_ID', matrix.surface)] }}
-          TARGET_ENV: ${{ github.event_name == 'push' && 'production' || inputs.environment || 'preview' }}
-        run: |
-          set -euo pipefail
-          if [[ "${TARGET_ENV}" == "production" ]]; then
-            vercel build --prod
-          else
-            vercel build
-          fi
-
-      - name: Deploy
-        id: deploy
-        if: steps.secrets.outputs.configured == 'true'
-        shell: bash
-        env:
-          VERCEL_TOKEN: ${{ secrets[format('VERCEL_SURFACE_{0}_TOKEN', matrix.surface)] }}
-          VERCEL_ORG_ID: ${{ secrets[format('VERCEL_SURFACE_{0}_ORG_ID', matrix.surface)] }}
-          VERCEL_PROJECT_ID: ${{ secrets[format('VERCEL_SURFACE_{0}_PROJECT_ID', matrix.surface)] }}
-          TARGET_ENV: ${{ github.event_name == 'push' && 'production' || inputs.environment || 'preview' }}
-          VERTICAL: ${{ matrix.surface }}
-        run: |
-          set -euo pipefail
-          if [[ "${TARGET_ENV}" == "production" ]]; then
-            URL="$(vercel deploy --prebuilt --prod | tail -n 1)"
-          else
-            URL="$(vercel deploy --prebuilt | tail -n 1)"
-          fi
-          echo "::notice::Vercel ${TARGET_ENV} deploy (${VERTICAL}) : ${URL}"
-          echo "url=${URL}" >> "$GITHUB_OUTPUT"
-          {
-            echo "## Vitrine ${VERTICAL} — ${TARGET_ENV}"
-            echo ""
-            echo "- Déploiement : ${URL}"
-            echo "- Déclenché par : ${GITHUB_EVENT_NAME} (${GITHUB_SHA})"
-          } >> "$GITHUB_STEP_SUMMARY"
-
-      # Healthcheck sur l'URL UNIQUE de l'instance que CE run vient de déployer
-      # (règle AGENTS.md : prouver qu'une NOUVELLE instance répond, jamais un
-      # alias partagé). 401/403/302→SSO = déploiement vivant mais protégé par
-      # Vercel Authentication — accepté comme sain (#8423).
-      - name: Healthcheck
-        if: steps.secrets.outputs.configured == 'true'
-        shell: bash
-        env:
-          DEPLOY_URL: ${{ steps.deploy.outputs.url }}
-          VERTICAL: ${{ matrix.surface }}
-        run: |
-          set -euo pipefail
-          case "${VERTICAL}" in
-            restaurant) BASE_PATH="/restaurants" ;;
-            retail) BASE_PATH="/boutiques" ;;
-            hospitality) BASE_PATH="/stay" ;;
-            trade) BASE_PATH="/entreprises" ;;
-            travel) BASE_PATH="/billets" ;;
-            pharmacy) BASE_PATH="/pharmacies" ;;
-            vtc) BASE_PATH="/operateurs" ;;
-            careers) BASE_PATH="/emploi" ;;
-            *) echo "::error::Vitrine inconnue : ${VERTICAL}"; exit 1 ;;
-          esac
-          URL="${DEPLOY_URL%/}${BASE_PATH}"
-          echo "Attente de la vitrine ${VERTICAL} sur ${URL}…"
-          for _attempt in {1..12}; do
-            OUT="$(curl --silent --output /dev/null --max-time 15 --write-out '%{http_code} %{redirect_url}' "${URL}" || echo '000 ')"
-            CODE="${OUT%% *}"
-            LOCATION="${OUT#* }"
-            case "${CODE}" in
-              2*) echo "Vitrine ${VERTICAL} répond (HTTP ${CODE})."; exit 0 ;;
-              401|403) echo "Vitrine ${VERTICAL} déployée et protégée par Vercel Authentication (HTTP ${CODE}) — sain."; exit 0 ;;
-              302)
-                case "${LOCATION}" in
-                  https://vercel.com/sso-api*|https://vercel.com/login*)
-                    echo "Vitrine ${VERTICAL} déployée et protégée par Vercel SSO (HTTP 302) — sain."; exit 0 ;;
-                esac
-                echo "HTTP 302 inattendu (→ ${LOCATION}) — retry" ;;
-              *) echo "HTTP ${CODE} — retry" ;;
-            esac
-            sleep 10
-          done
-          echo "::error::vitrine ${VERTICAL} ne répond pas — build en échec ou env manquante côté Vercel."
-          exit 1
-
-      # La CI locale et ce contrôle revalident la frontière de chaque verticale.
-      - name: Surface route boundary smoke
-        if: steps.secrets.outputs.configured == 'true'
-        shell: bash
-        env:
-          DEPLOY_URL: ${{ steps.deploy.outputs.url }}
-          VERTICAL: ${{ matrix.surface }}
-        run: |
-          set -euo pipefail
-          BASE_URL="${DEPLOY_URL%/}"
-          UNVERIFIED_REASON=""
-          case "${VERTICAL}" in
-            restaurant) ROUTES="/restaurants 200 /shop 200 /order 200 /business 404 /boutiques 404" ;;
-            retail) ROUTES="/boutiques 200 /business 404 /restaurants 404" ;;
-            hospitality) ROUTES="/stay 200 /business 404 /entreprises 404" ;;
-            trade) ROUTES="/entreprises 200 /business 404 /stay 404" ;;
-            travel) ROUTES="/billets 200 /business 404 /pharmacies 404" ;;
-            pharmacy) ROUTES="/pharmacies 200 /business 404 /operateurs 404" ;;
-            vtc) ROUTES="/operateurs 200 /business 404 /emploi 404" ;;
-            careers) ROUTES="/emploi 200 /business 404 /billets 404" ;;
-            *) echo "::error::Vitrine inconnue : ${VERTICAL}"; exit 1 ;;
-          esac
-
-          while read -r PATH_TO_CHECK EXPECTED; do
-            [[ -z "${PATH_TO_CHECK}" ]] && continue
-            OUT="$(curl --silent --output /dev/null --max-time 15 --write-out '%{http_code} %{redirect_url}' "${BASE_URL}${PATH_TO_CHECK}" || echo '000 ')"
-            CODE="${OUT%% *}"
-            LOCATION="${OUT#* }"
-
-            case "${CODE}" in
-              401|403)
-                UNVERIFIED_REASON="HTTP ${CODE} protégé par l'accès au déploiement"
-                break
-                ;;
-              302)
-                case "${LOCATION}" in
-                  https://vercel.com/sso-api*|https://vercel.com/login*)
-                    UNVERIFIED_REASON="routes protégées par Vercel SSO"
-                    break
-                    ;;
-                esac
-                ;;
-            esac
-
-            if [[ "${CODE}" != "${EXPECTED}" ]]; then
-              echo "::error::Surface ${VERTICAL} ${PATH_TO_CHECK}: HTTP ${CODE}, attendu ${EXPECTED}."
-              exit 1
-            fi
-            echo "OK ${PATH_TO_CHECK} → HTTP ${CODE}"
-          done < <(echo "${ROUTES}" | xargs -n 2)
-
-          if [[ -n "${UNVERIFIED_REASON}" ]]; then
-            echo "::warning::Frontière des routes ${VERTICAL} non vérifiée sur l'URL de déploiement : ${UNVERIFIED_REASON}. La CI locale surface-apps-ci.yml garde le contrôle."
-            {
-              echo ""
-              echo "### Frontière ${VERTICAL} non vérifiée sur l'URL unique"
-              echo ""
-              echo "Les vérifications HTTP de routes ont été masquées par ${UNVERIFIED_REASON}. Le smoke local surface-apps-ci.yml a validé les routes de cette verticale."
-            } >> "$GITHUB_STEP_SUMMARY"
-          else
-            {
-              echo ""
-              echo "### Frontière ${VERTICAL} vérifiée sur l'URL unique"
-              echo ""
-              echo "Les routes propres à ${VERTICAL} répondent en HTTP 200 et les routes d'une autre identité répondent en HTTP 404."
-            } >> "$GITHUB_STEP_SUMMARY"
-          fi
-
-      - name: Enregistrer le GitHub Deployment (traçabilité drift)
-        if: success() && steps.secrets.outputs.configured == 'true' && (github.event_name == 'push' || inputs.environment == 'production')
-        shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
-          VERTICAL: ${{ matrix.surface }}
-        run: |
-          set -euo pipefail
-          bash dev-hub/tools/register-github-deployment.sh \
-            --environment "Production – surface-${VERTICAL}" \
-            --sha "${GITHUB_SHA}" \
-            --url "${{ steps.deploy.outputs.url }}" \
-            --description "Vitrine ${VERTICAL} déployée par public-surfaces-deploy.yml"
-
-      - name: Skip — secrets Vercel absents
-        if: steps.secrets.outputs.configured != 'true'
-        shell: bash
-        env:
-          VERTICAL: ${{ matrix.surface }}
-        run: |
-          {
-            echo "## Vitrine ${VERTICAL} — SKIP"
-            echo ""
-            echo "Secrets \`VERCEL_SURFACE_${VERTICAL^^}_*\` absents (SHA ${GITHUB_SHA})."
-            echo "Voir docs/ops/PUBLIC_SURFACES_DEPLOY.md."
-          } >> "$GITHUB_STEP_SUMMARY"
-
-          if [[ "${GITHUB_EVENT_NAME}" == "push" ]]; then
-            echo "::error::secrets VERCEL_SURFACE_${VERTICAL^^}_* absents — push main touchant la vitrine ${VERTICAL} SANS déploiement possible (#7994 §4 : le retard doit être visible)."
-            exit 1
-          fi
-          echo "::warning::secrets VERCEL_SURFACE_${VERTICAL^^}_* absents — déploiement ${VERTICAL} sauté (PR/dispatch)."
+    if: needs.detect.outputs.count != '0' && contains(fromJSON(needs.detect.outputs.matrix).surface, 'restaurant')
+    uses: ./.github/workflows/public-surface-deploy-single.yml
+    with:
+      vertical: restaurant
+      target_environment: ${{ github.event_name == 'push' && 'production' || inputs.environment || 'preview' }}
+    secrets:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_SURFACE_RESTAURANT_TOKEN }}
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_SURFACE_RESTAURANT_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_SURFACE_RESTAURANT_PROJECT_ID }}
+  deploy-retail:
+    name: Deploy retail (scoped secrets)
+    needs: detect
+    if: needs.detect.outputs.count != '0' && contains(fromJSON(needs.detect.outputs.matrix).surface, 'retail')
+    uses: ./.github/workflows/public-surface-deploy-single.yml
+    with:
+      vertical: retail
+      target_environment: ${{ github.event_name == 'push' && 'production' || inputs.environment || 'preview' }}
+    secrets:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_SURFACE_RETAIL_TOKEN }}
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_SURFACE_RETAIL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_SURFACE_RETAIL_PROJECT_ID }}
+  deploy-hospitality:
+    name: Deploy hospitality (scoped secrets)
+    needs: detect
+    if: needs.detect.outputs.count != '0' && contains(fromJSON(needs.detect.outputs.matrix).surface, 'hospitality')
+    uses: ./.github/workflows/public-surface-deploy-single.yml
+    with:
+      vertical: hospitality
+      target_environment: ${{ github.event_name == 'push' && 'production' || inputs.environment || 'preview' }}
+    secrets:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_SURFACE_HOSPITALITY_TOKEN }}
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_SURFACE_HOSPITALITY_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_SURFACE_HOSPITALITY_PROJECT_ID }}
+  deploy-trade:
+    name: Deploy trade (scoped secrets)
+    needs: detect
+    if: needs.detect.outputs.count != '0' && contains(fromJSON(needs.detect.outputs.matrix).surface, 'trade')
+    uses: ./.github/workflows/public-surface-deploy-single.yml
+    with:
+      vertical: trade
+      target_environment: ${{ github.event_name == 'push' && 'production' || inputs.environment || 'preview' }}
+    secrets:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_SURFACE_TRADE_TOKEN }}
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_SURFACE_TRADE_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_SURFACE_TRADE_PROJECT_ID }}
+  deploy-travel:
+    name: Deploy travel (scoped secrets)
+    needs: detect
+    if: needs.detect.outputs.count != '0' && contains(fromJSON(needs.detect.outputs.matrix).surface, 'travel')
+    uses: ./.github/workflows/public-surface-deploy-single.yml
+    with:
+      vertical: travel
+      target_environment: ${{ github.event_name == 'push' && 'production' || inputs.environment || 'preview' }}
+    secrets:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_SURFACE_TRAVEL_TOKEN }}
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_SURFACE_TRAVEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_SURFACE_TRAVEL_PROJECT_ID }}
+  deploy-pharmacy:
+    name: Deploy pharmacy (scoped secrets)
+    needs: detect
+    if: needs.detect.outputs.count != '0' && contains(fromJSON(needs.detect.outputs.matrix).surface, 'pharmacy')
+    uses: ./.github/workflows/public-surface-deploy-single.yml
+    with:
+      vertical: pharmacy
+      target_environment: ${{ github.event_name == 'push' && 'production' || inputs.environment || 'preview' }}
+    secrets:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_SURFACE_PHARMACY_TOKEN }}
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_SURFACE_PHARMACY_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_SURFACE_PHARMACY_PROJECT_ID }}
+  deploy-vtc:
+    name: Deploy vtc (scoped secrets)
+    needs: detect
+    if: needs.detect.outputs.count != '0' && contains(fromJSON(needs.detect.outputs.matrix).surface, 'vtc')
+    uses: ./.github/workflows/public-surface-deploy-single.yml
+    with:
+      vertical: vtc
+      target_environment: ${{ github.event_name == 'push' && 'production' || inputs.environment || 'preview' }}
+    secrets:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_SURFACE_VTC_TOKEN }}
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_SURFACE_VTC_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_SURFACE_VTC_PROJECT_ID }}
+  deploy-careers:
+    name: Deploy careers (scoped secrets)
+    needs: detect
+    if: needs.detect.outputs.count != '0' && contains(fromJSON(needs.detect.outputs.matrix).surface, 'careers')
+    uses: ./.github/workflows/public-surface-deploy-single.yml
+    with:
+      vertical: careers
+      target_environment: ${{ github.event_name == 'push' && 'production' || inputs.environment || 'preview' }}
+    secrets:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_SURFACE_CAREERS_TOKEN }}
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_SURFACE_CAREERS_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_SURFACE_CAREERS_PROJECT_ID }}

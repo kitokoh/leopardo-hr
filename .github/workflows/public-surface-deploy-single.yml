@@ -1,0 +1,267 @@
+name: Deploy one public surface - Vercel
+
+on:
+  workflow_call:
+    inputs:
+      vertical:
+        description: Public surface vertical to deploy
+        required: true
+        type: string
+      target_environment:
+        description: Vercel target environment
+        required: true
+        type: string
+    secrets:
+      VERCEL_TOKEN:
+        required: false
+      VERCEL_ORG_ID:
+        required: false
+      VERCEL_PROJECT_ID:
+        required: false
+
+permissions:
+  contents: read
+  deployments: write
+
+jobs:
+  deploy:
+    name: Deploy ${{ inputs.vertical }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          lfs: false
+          fetch-depth: 1
+
+      # Les secrets ne sont pas lisibles dans un `if:` — pattern env-detour
+      # éprouvé du dépôt (deploy-admin-dashboard.yml, travel-web-deploy.yml).
+      - name: Résoudre les secrets de la vitrine
+        id: secrets
+        shell: bash
+        env:
+          VERTICAL: ${{ inputs.vertical }}
+          TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+        run: |
+          set -euo pipefail
+          if [[ -n "${TOKEN}" && -n "${ORG_ID}" && -n "${PROJECT_ID}" ]]; then
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Setup Node.js
+        if: steps.secrets.outputs.configured == 'true'
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: '20.x'
+          cache: 'npm'
+          cache-dependency-path: 'front/web/package-lock.json'
+
+      - name: Install Vercel CLI (pinned)
+        if: steps.secrets.outputs.configured == 'true'
+        run: npm install --global vercel@59.11.2
+
+      # Chaque projet Vercel doit utiliser rootDirectory front/web/<vertical>-app.
+      # La racine est un workspace npm qui importe les sources partagées depuis
+      # front/web/src. Les commandes partent de la racine du dépôt, sans --cwd.
+      - name: Pull Vercel environment
+        if: steps.secrets.outputs.configured == 'true'
+        shell: bash
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+          TARGET_ENV: ${{ inputs.target_environment }}
+        run: vercel pull --yes --environment="${TARGET_ENV}"
+
+      - name: Build
+        if: steps.secrets.outputs.configured == 'true'
+        shell: bash
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+          TARGET_ENV: ${{ inputs.target_environment }}
+        run: |
+          set -euo pipefail
+          if [[ "${TARGET_ENV}" == "production" ]]; then
+            vercel build --prod
+          else
+            vercel build
+          fi
+
+      - name: Deploy
+        id: deploy
+        if: steps.secrets.outputs.configured == 'true'
+        shell: bash
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+          TARGET_ENV: ${{ inputs.target_environment }}
+          VERTICAL: ${{ inputs.vertical }}
+        run: |
+          set -euo pipefail
+          if [[ "${TARGET_ENV}" == "production" ]]; then
+            URL="$(vercel deploy --prebuilt --prod | tail -n 1)"
+          else
+            URL="$(vercel deploy --prebuilt | tail -n 1)"
+          fi
+          echo "::notice::Vercel ${TARGET_ENV} deploy (${VERTICAL}) : ${URL}"
+          echo "url=${URL}" >> "$GITHUB_OUTPUT"
+          {
+            echo "## Vitrine ${VERTICAL} — ${TARGET_ENV}"
+            echo ""
+            echo "- Déploiement : ${URL}"
+            echo "- Déclenché par : ${GITHUB_EVENT_NAME} (${GITHUB_SHA})"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      # Healthcheck sur l'URL UNIQUE de l'instance que CE run vient de déployer
+      # (règle AGENTS.md : prouver qu'une NOUVELLE instance répond, jamais un
+      # alias partagé). 401/403/302→SSO = déploiement vivant mais protégé par
+      # Vercel Authentication — accepté comme sain (#8423).
+      - name: Healthcheck
+        if: steps.secrets.outputs.configured == 'true'
+        shell: bash
+        env:
+          DEPLOY_URL: ${{ steps.deploy.outputs.url }}
+          VERTICAL: ${{ inputs.vertical }}
+        run: |
+          set -euo pipefail
+          case "${VERTICAL}" in
+            restaurant) BASE_PATH="/restaurants" ;;
+            retail) BASE_PATH="/boutiques" ;;
+            hospitality) BASE_PATH="/stay" ;;
+            trade) BASE_PATH="/entreprises" ;;
+            travel) BASE_PATH="/billets" ;;
+            pharmacy) BASE_PATH="/pharmacies" ;;
+            vtc) BASE_PATH="/operateurs" ;;
+            careers) BASE_PATH="/emploi" ;;
+            *) echo "::error::Vitrine inconnue : ${VERTICAL}"; exit 1 ;;
+          esac
+          URL="${DEPLOY_URL%/}${BASE_PATH}"
+          echo "Attente de la vitrine ${VERTICAL} sur ${URL}…"
+          for _attempt in {1..12}; do
+            OUT="$(curl --silent --output /dev/null --max-time 15 --write-out '%{http_code} %{redirect_url}' "${URL}" || echo '000 ')"
+            CODE="${OUT%% *}"
+            LOCATION="${OUT#* }"
+            case "${CODE}" in
+              2*) echo "Vitrine ${VERTICAL} répond (HTTP ${CODE})."; exit 0 ;;
+              401|403) echo "Vitrine ${VERTICAL} déployée et protégée par Vercel Authentication (HTTP ${CODE}) — sain."; exit 0 ;;
+              302)
+                case "${LOCATION}" in
+                  https://vercel.com/sso-api*|https://vercel.com/login*)
+                    echo "Vitrine ${VERTICAL} déployée et protégée par Vercel SSO (HTTP 302) — sain."; exit 0 ;;
+                esac
+                echo "HTTP 302 inattendu (→ ${LOCATION}) — retry" ;;
+              *) echo "HTTP ${CODE} — retry" ;;
+            esac
+            sleep 10
+          done
+          echo "::error::vitrine ${VERTICAL} ne répond pas — build en échec ou env manquante côté Vercel."
+          exit 1
+
+      # La CI locale et ce contrôle revalident la frontière de chaque verticale.
+      - name: Surface route boundary smoke
+        if: steps.secrets.outputs.configured == 'true'
+        shell: bash
+        env:
+          DEPLOY_URL: ${{ steps.deploy.outputs.url }}
+          VERTICAL: ${{ inputs.vertical }}
+        run: |
+          set -euo pipefail
+          BASE_URL="${DEPLOY_URL%/}"
+          UNVERIFIED_REASON=""
+          case "${VERTICAL}" in
+            restaurant) ROUTES="/restaurants 200 /shop 200 /order 200 /business 404 /boutiques 404" ;;
+            retail) ROUTES="/boutiques 200 /business 404 /restaurants 404" ;;
+            hospitality) ROUTES="/stay 200 /business 404 /entreprises 404" ;;
+            trade) ROUTES="/entreprises 200 /business 404 /stay 404" ;;
+            travel) ROUTES="/billets 200 /business 404 /pharmacies 404" ;;
+            pharmacy) ROUTES="/pharmacies 200 /business 404 /operateurs 404" ;;
+            vtc) ROUTES="/operateurs 200 /business 404 /emploi 404" ;;
+            careers) ROUTES="/emploi 200 /business 404 /billets 404" ;;
+            *) echo "::error::Vitrine inconnue : ${VERTICAL}"; exit 1 ;;
+          esac
+
+          while read -r PATH_TO_CHECK EXPECTED; do
+            [[ -z "${PATH_TO_CHECK}" ]] && continue
+            OUT="$(curl --silent --output /dev/null --max-time 15 --write-out '%{http_code} %{redirect_url}' "${BASE_URL}${PATH_TO_CHECK}" || echo '000 ')"
+            CODE="${OUT%% *}"
+            LOCATION="${OUT#* }"
+
+            case "${CODE}" in
+              401|403)
+                UNVERIFIED_REASON="HTTP ${CODE} protégé par l'accès au déploiement"
+                break
+                ;;
+              302)
+                case "${LOCATION}" in
+                  https://vercel.com/sso-api*|https://vercel.com/login*)
+                    UNVERIFIED_REASON="routes protégées par Vercel SSO"
+                    break
+                    ;;
+                esac
+                ;;
+            esac
+
+            if [[ "${CODE}" != "${EXPECTED}" ]]; then
+              echo "::error::Surface ${VERTICAL} ${PATH_TO_CHECK}: HTTP ${CODE}, attendu ${EXPECTED}."
+              exit 1
+            fi
+            echo "OK ${PATH_TO_CHECK} → HTTP ${CODE}"
+          done < <(echo "${ROUTES}" | xargs -n 2)
+
+          if [[ -n "${UNVERIFIED_REASON}" ]]; then
+            echo "::warning::Frontière des routes ${VERTICAL} non vérifiée sur l'URL de déploiement : ${UNVERIFIED_REASON}. La CI locale surface-apps-ci.yml garde le contrôle."
+            {
+              echo ""
+              echo "### Frontière ${VERTICAL} non vérifiée sur l'URL unique"
+              echo ""
+              echo "Les vérifications HTTP de routes ont été masquées par ${UNVERIFIED_REASON}. Le smoke local surface-apps-ci.yml a validé les routes de cette verticale."
+            } >> "$GITHUB_STEP_SUMMARY"
+          else
+            {
+              echo ""
+              echo "### Frontière ${VERTICAL} vérifiée sur l'URL unique"
+              echo ""
+              echo "Les routes propres à ${VERTICAL} répondent en HTTP 200 et les routes d'une autre identité répondent en HTTP 404."
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Enregistrer le GitHub Deployment (traçabilité drift)
+        if: success() && steps.secrets.outputs.configured == 'true' && (github.event_name == 'push' || inputs.target_environment == 'production')
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERTICAL: ${{ inputs.vertical }}
+        run: |
+          set -euo pipefail
+          bash dev-hub/tools/register-github-deployment.sh \
+            --environment "Production – surface-${VERTICAL}" \
+            --sha "${GITHUB_SHA}" \
+            --url "${{ steps.deploy.outputs.url }}" \
+            --description "Vitrine ${VERTICAL} déployée par public-surfaces-deploy.yml"
+
+      - name: Skip — secrets Vercel absents
+        if: steps.secrets.outputs.configured != 'true'
+        shell: bash
+        env:
+          VERTICAL: ${{ inputs.vertical }}
+        run: |
+          {
+            echo "## Vitrine ${VERTICAL} — SKIP"
+            echo ""
+            echo "Secrets \`VERCEL_SURFACE_${VERTICAL^^}_*\` absents (SHA ${GITHUB_SHA})."
+            echo "Voir docs/ops/PUBLIC_SURFACES_DEPLOY.md."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          if [[ "${GITHUB_EVENT_NAME}" == "push" ]]; then
+            echo "::error::secrets VERCEL_SURFACE_${VERTICAL^^}_* absents — push main touchant la vitrine ${VERTICAL} SANS déploiement possible (#7994 §4 : le retard doit être visible)."
+            exit 1
+          fi
+          echo "::warning::secrets VERCEL_SURFACE_${VERTICAL^^}_* absents — déploiement ${VERTICAL} sauté (PR/dispatch)."

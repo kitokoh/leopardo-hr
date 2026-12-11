@@ -208,6 +208,35 @@ if [[ -n "${PENDING_BLOCK}" ]]; then
   done <<< "${PENDING_VERTICALS}"
 fi
 
+# --- 7. Secrets Vercel à portée minimale --------------------------------------
+# CodeQL signalait l'indexation dynamique de `secrets` par matrix.surface :
+# une valeur issue du job détecteur pouvait sélectionner n'importe quel secret
+# du dépôt/de l'organisation. Chaque verticale doit avoir un appel réutilisable
+# fixe qui ne transmet que ses trois secrets dédiés.
+DEPLOY_WORKFLOW=".github/workflows/public-surfaces-deploy.yml"
+SINGLE_DEPLOY_WORKFLOW=".github/workflows/public-surface-deploy-single.yml"
+if grep -Eq 'secrets[[:space:]]*\[' "${DEPLOY_WORKFLOW}" "${SINGLE_DEPLOY_WORKFLOW}"; then
+  fail "un workflow de vitrines indexe le contexte secrets dynamiquement — transmettre uniquement des secrets nommés et fixes"
+fi
+
+for vertical in ${CODE_VERTICALS}; do
+  upper="$(tr '[:lower:]' '[:upper:]' <<< "${vertical}")"
+  if ! grep -qF "deploy-${vertical}:" "${DEPLOY_WORKFLOW}"; then
+    fail "verticale '${vertical}' sans job de déploiement à secrets minimaux"
+  fi
+  for suffix in TOKEN ORG_ID PROJECT_ID; do
+    if ! grep -qF "secrets.VERCEL_SURFACE_${upper}_${suffix}" "${DEPLOY_WORKFLOW}"; then
+      fail "verticale '${vertical}' sans référence explicite au secret VERCEL_SURFACE_${upper}_${suffix}"
+    fi
+  done
+done
+
+for secret_name in VERCEL_TOKEN VERCEL_ORG_ID VERCEL_PROJECT_ID; do
+  if ! grep -qF "secrets.${secret_name}" "${SINGLE_DEPLOY_WORKFLOW}"; then
+    fail "le workflow réutilisable ne consomme pas le secret minimal '${secret_name}'"
+  fi
+done
+
 if [[ "${errors}" -gt 0 ]]; then
   echo ""
   echo "Parité vitrines ↔ déploiement : ${errors} écart(s) (#9591)."
