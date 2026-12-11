@@ -500,7 +500,7 @@ jobs:
           fi
 
           mapfile -t changed_php_files < <(
-            git diff --name-only "${base_sha}" "${head_sha}" \
+            git -C .. diff --name-only "${base_sha}" "${head_sha}" \
               | grep -E '^api/(app|bootstrap|config|database|public|routes|tests|lang)/.*\.php$|^api/config/app\.php$|^api/routes/.*\.php$' \
               | sort -u || true
           )
@@ -641,7 +641,7 @@ jobs:
           fi
 
           diff_file=storage/test-results/phpstan-diff.txt
-          if ! git diff --name-only "${base_sha}" "${head_sha}" > "${diff_file}"; then
+          if ! git -C .. diff --name-only "${base_sha}" "${head_sha}" > "${diff_file}"; then
             echo "❌ diff ${base_sha}..${head_sha} illisible : impossible de savoir quels fichiers analyser." >&2
             exit 1
           fi
