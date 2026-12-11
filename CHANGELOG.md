@@ -6,7 +6,7 @@ Toutes les évolutions notables de ce projet sont documentées dans ce fichier.
 
 ### Corrigé
 
-- Les déploiements des vitrines transmettent uniquement les secrets Vercel de leur verticale; les dépendances exposées aux alertes CodeQL et Dependabot sont mises à niveau.
+- Les déploiements des vitrines transmettent uniquement les secrets Vercel de leur verticale; les dépendances exposées aux alertes CodeQL et Dependabot sont mises à niveau. Les tests Playwright authentifiés ne sollicitent plus le backend dev pour charger les comptes de démonstration.
 
 - Les middlewares HTTP restaurent maintenant le contexte entreprise, le `search_path` PostgreSQL et la valeur de session RLS dans un scope garanti, y compris si l'activation échoue. Une restauration impossible efface le tenant applicatif et purge la connexion.
 - Le middleware partenaire Travel restaure le scope appelant après un refus d'authentification.
