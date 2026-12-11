@@ -698,3 +698,34 @@ describe('Trade OS — contreparties (#9780)', () => {
     });
   });
 });
+
+describe('Trade OS — commandes (#9779)', () => {
+  it('affiche les commandes dans l’application Dashboard qui porte la route', async () => {
+    mockedApiFetch.mockImplementation(async (url: string) => {
+      if (url === '/trade/orders') {
+        return {
+          json: async () => ({
+            data: [
+              {
+                id: 1,
+                reference: 'CMD-2026-0001',
+                direction: 'sale',
+                status: 'confirmed',
+                currency: 'EUR',
+                incoterm: 'FOB',
+                total_minor: 1250000,
+              },
+            ],
+          }),
+        } as Response;
+      }
+      return { json: async () => ({ data: [] }) } as Response;
+    });
+
+    render(<TradeDashboardPage />);
+    await userEvent.click(await screen.findByRole('tab', { name: /commandes/i }));
+
+    expect(await screen.findByText('CMD-2026-0001')).toBeInTheDocument();
+    expect(screen.getByText(/1.?250.?000 EUR/)).toBeInTheDocument();
+  });
+});
