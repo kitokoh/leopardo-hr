@@ -99,16 +99,24 @@ class TenantManagerStandardizationTest extends TestCase
                 }
             });
 
+            $callbackRan = false;
+            $caughtFailure = null;
             try {
-                $manager->withinTenant($next, fn () => $this->fail('The callback must not run when activation fails.'));
-                $this->fail('The activation error must be propagated.');
+                $manager->withinTenant($next, function () use (&$callbackRan): void {
+                    $callbackRan = true;
+                });
             } catch (\RuntimeException $exception) {
-                $this->assertSame($failure, $exception);
+                $caughtFailure = $exception;
             }
+
+            $this->assertFalse($callbackRan, 'The callback must not run when activation fails.');
+            $this->assertSame($failure, $caughtFailure, 'The activation error must be propagated.');
 
             $this->assertSame($previous->id, $manager->current()?->id);
             $this->assertSame($previousPath, $this->searchPath());
-            $this->assertSame((string) $previous->id, DB::selectOne("SELECT current_setting('app.current_company_id', true) AS company")->company);
+            $companySetting = DB::connection()->selectOne("SELECT current_setting('app.current_company_id', true) AS company");
+            $this->assertInstanceOf(\stdClass::class, $companySetting);
+            $this->assertSame((string) $previous->id, $companySetting->company);
         });
     }
 

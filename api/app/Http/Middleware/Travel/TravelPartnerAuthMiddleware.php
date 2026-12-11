@@ -26,6 +26,9 @@ use Symfony\Component\HttpFoundation\Response;
  */
 class TravelPartnerAuthMiddleware
 {
+    /**
+     * @param Closure(Request): Response $next
+     */
     public function handle(Request $request, Closure $next): Response
     {
         try {
@@ -89,7 +92,8 @@ class TravelPartnerAuthMiddleware
         }
 
         return app(TenantManager::class)->withinTenant($company, function () use ($apiKey, $request, $next, $carrier, $company): Response {
-            $previousRequirement = app()->bound('tenant_scope_required') ? app('tenant_scope_required') : null;
+            $hadPreviousRequirement = app()->bound('tenant_scope_required');
+            $previousRequirement = $hadPreviousRequirement && app('tenant_scope_required') === true;
             app()->instance('tenant_scope_required', true);
 
             try {
@@ -97,9 +101,14 @@ class TravelPartnerAuthMiddleware
                 $request->attributes->set('travel_partner_carrier', $carrier);
                 $request->attributes->set('travel_partner_company', $company);
 
-                return $next($request);
+                $response = $next($request);
+                if (! $response instanceof Response) {
+                    throw new \UnexpectedValueException('Travel partner middleware must return an HTTP response.');
+                }
+
+                return $response;
             } finally {
-                if ($previousRequirement === null) {
+                if (! $hadPreviousRequirement) {
                     app()->forgetInstance('tenant_scope_required');
                 } else {
                     app()->instance('tenant_scope_required', $previousRequirement);
