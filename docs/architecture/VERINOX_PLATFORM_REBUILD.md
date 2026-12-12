@@ -1,6 +1,6 @@
 # Refonte complète de Verinox
 
-> Statut : architecture proposée, à confirmer par l’inventaire des systèmes et fournisseurs existants. Périmètre public dérivé de verinox.com.tr, consulté le 12 décembre 2026. Pas d’autorisation implicite de bascule en production.
+> Statut au 12 décembre 2026 : socle architecture, vitrine, BFF client, console opérateur sans actions métier et registre/contrat d’appartenance client implémentés sur `codex/verinox-rebuild`. L’API liste uniquement les comptes Verinox actifs liés à l’utilisateur courant; les comptes sont distincts des tenants employeur Leopardo. Tests et builds sont encore en cours de validation. Domaines, commandes, paiements, provisioning fournisseur, facturation, support opérationnel et gestion des comptes par opérateur ne sont pas livrés. Aucun déploiement/bascule production n’est autorisé par cette tranche.
 
 ## Décision
 
@@ -62,9 +62,9 @@ Le site expose recherche/achat de domaines, DNS, renouvellement, transfert EPP, 
 
 ~~~mermaid
 flowchart LR
-  U[Client / opérateur] --> W[front/verinox-site (Next.js)]
-  U --> P[front/verinox-console (Next.js)]
-  U --> M[front/verinox-admin (Next.js)]
+  U[Client / opérateur] --> W[front/web/verinox-app (Next.js)]
+  U --> P[front/web/verinox-console-app (Next.js)]
+  U --> M[front/web/verinox-admin-app (Next.js)]
   W --> A[API Laravel 12]
   P --> A
   M --> A
@@ -90,8 +90,8 @@ flowchart LR
 ### Frontends
 
 - Garder front/web (Next.js 16, React 19, TypeScript) pour Leopardo et ses verticales. Le déploiement est rattaché à leopardo-rh.com; ne pas y servir la marque ou les sessions Verinox.
-- Créer front/verinox-site, application Next.js indépendante pour www.verinox.com.tr : rendu serveur, SEO, métadonnées canoniques, contenu turc, routes rapides, redirections permanentes, sitemap XML, robots.txt, données structurées pertinentes, package/lockfile, CI et cycle de livraison propres. Seules les pages publiques indexables sont dans le sitemap; compte, checkout et données client sont `noindex`.
-- Créer front/verinox-console, application Next.js indépendante pour panel.verinox.com.tr, et front/verinox-admin pour l’administration opérateur. Ils peuvent partager des composants visuels, mais gardent origines, audiences, rôles, sessions, cookies, CSP et politiques de déploiement distincts. L’admin utilise MFA et des permissions opérateur; le portail client ne reçoit aucun privilège d’administration. Isoler les origines protège aussi les actions VDS.
+- Créer `front/web/verinox-app`, workspace Next.js indépendant pour www.verinox.com.tr, aligné sur les applications autonomes déjà présentes dans Leopardo : rendu serveur, SEO, métadonnées canoniques, contenu turc, sitemap XML, robots.txt, données structurées, package/lockfile, CI et livraison propres. Seules les pages publiques approuvées sont dans le sitemap; espace client, checkout et données de compte sont `noindex`.
+- Créer `front/web/verinox-console-app`, application Next.js indépendante pour panel.verinox.com.tr, et `front/web/verinox-admin-app` pour l’administration opérateur. Ils suivent le modèle des applications autonomes déjà présentes sous `front/web`. Ils peuvent partager des composants visuels, mais gardent origines, audiences, rôles, sessions, cookies, CSP et politiques de déploiement distincts. L’admin utilise MFA et des permissions opérateur; le portail client ne reçoit aucun privilège d’administration. Isoler les origines protège aussi les actions VDS.
 - Locale initiale tr-TR. Servir prix et devise depuis le backend, avec durée, prix initial, prix de renouvellement et KDV distingués. Ajouter des traductions avec catalogues traduits et vérifiés.
 
 ### Identité client et rattachement au tenant

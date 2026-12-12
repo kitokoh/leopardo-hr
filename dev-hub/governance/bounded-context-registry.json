@@ -1375,11 +1375,15 @@
       "paths": [
         {
           "path": "api/app/Modules/VerinoxCommerce",
-          "status": "planned"
+          "status": "active"
         }
       ],
-      "routes": [],
-      "migrations": [],
+      "routes": [
+        "api/routes/modules/verinox_commerce.php"
+      ],
+      "migrations": [
+        "api/database/migrations/public"
+      ],
       "events": [],
       "dependencies": [
         "BC-02",

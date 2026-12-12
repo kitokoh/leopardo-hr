@@ -51,6 +51,7 @@ Ce dossier capture les decisions structurantes qui doivent rester stables pour L
 | [0038](0038-doctrine-typographique.md) | **Acceptee** | Doctrine typographique : une police par plateforme (Inter web/mobile, Almarai arabe PDF), un point de declaration unique par plateforme (`leopardo_core` pour le mobile, `@font-face`/`next/font` pour le web), echelle fermee 12/14/16/20/28 avec ratchet sur la dette existante, self-host obligatoire (aucune police depuis un domaine tiers), regle RTL avec Almarai testee par embedding PDF. Ferme 10,2 Mo de polices dupliquees, un token mono mensonger et 3 surfaces web servant une police qu'elles ne chargeaient pas — issues #10082 a #10094 |
 | [0039](0039-cloisonnement-domaines-vitrines-et-scission-dashboard.md) | Proposee | Cloisonnement fail-closed des 8 domaines vitrines grand public dans `proxy.ts` (`404` hors périmètre) et trajectoire d'extraction physique du back-office `(dashboard)` et du site B2B `vitrine` |
 | [0040](0040-consolidation-socle-architectural.md) | Acceptee | Consolidation du socle : identités de surface réellement servies (typographie, profils), parité des verticales web ↔ API, gamme de marques grand public mesurable, frontière public/privé gelée |
+| [0041](0041-verinox-customer-account-vs-leopardo-tenant.md) | Acceptee | Verinox : appartenance client distincte du tenant employeur Leopardo; liaison explicite, auditée et autorisée |
 
 ## Format
 

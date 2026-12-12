@@ -10,12 +10,17 @@
     "travel-app",
     "pharmacy-app",
     "vtc-app",
-    "careers-app"
+    "careers-app",
+    "verinox-app",
+    "verinox-console-app",
+    "verinox-admin-app"
   ],
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "smoke:marketing": "node scripts/smoke-marketing-routes.mjs",
+    "build:verinox": "npm run build --workspace=verinox-public-web",
+    "typecheck:verinox": "npm run typecheck --workspace=verinox-public-web",
     "start": "next start",
     "lint": "eslint src --max-warnings 0",
     "typecheck": "tsc --noEmit",
