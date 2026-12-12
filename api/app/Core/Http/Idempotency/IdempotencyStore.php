@@ -11,11 +11,9 @@ use Throwable;
 /**
  * BOS-O-05 / #8626 — magasin d'idempotence des écritures PUBLIQUES.
  *
- * Complète `IdempotencyMiddleware` (#5277), qui ne couvre que les requêtes
- * authentifiées (clé de cache scopée par le token). Ici la clé est CLIENTE
- * (`Idempotency-Key`) et persistée en base : elle survit à un redémarrage du
- * cache et la contrainte unique `(scope, idempotency_key)` est la garantie de
- * non-duplication, y compris sous requêtes concurrentes.
+ * Les routes publiques gèrent ici la réservation et la finalisation de leur clé.
+ * Le pointage authentifié utilise la même table dans un espace de clés distinct,
+ * avec une transaction commune pour la clé, l’écriture et la réponse.
  *
  * Cycle de vie d'une clé :
  *   begin()    → 'started' (la clé est réservée, statut in_progress)

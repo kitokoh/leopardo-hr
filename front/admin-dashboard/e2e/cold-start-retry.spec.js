@@ -1,17 +1,8 @@
 import { expect, test } from '@playwright/test'
 
-// PA2-QA-007 — Render cold-start: the free/starter API instance can return a
-// transient 502/503/504 while it wakes up from idle. The Next.js vitrine
-// (`front/web/src/lib/api-client.ts`) and the mobile apps
-// (`leopardo_core/lib/core/api/api_client.dart`) already retry those
-// specific statuses with a progressive backoff instead of surfacing the
-// error immediately; the admin dashboard's axios client
-// (`front/admin-dashboard/src/services/api.js`) previously only showed a
-// "try again" toast on 502/503/504 with no automatic retry. This test
-// exercises the retry end-to-end: the login call fails with a transient 503
-// once, then succeeds, and the user should land on the dashboard without
-// ever seeing an error toast for the retried attempt.
-test('login transparently retries a transient 503 (Render cold-start) and succeeds', async ({ page }) => {
+// A failed login POST may already have issued a session. The user decides
+// when to submit another attempt after a transient interruption.
+test('login requires a new submission after a transient 503', async ({ page }) => {
   let loginAttempts = 0
 
   await page.route('**/api/v1/platform/auth/login', async (route) => {
@@ -64,8 +55,13 @@ test('login transparently retries a transient 503 (Render cold-start) and succee
   await page.locator('#password').fill('e2e-fixture-password')
   await page.getByRole('button', { name: /Se connecter/i }).click()
 
+  await expect(page.getByRole('alert')).toBeVisible()
+  await expect(page).toHaveURL(/\/login$/)
+  expect(loginAttempts).toBe(1)
+
+  await page.getByRole('button', { name: /Se connecter/i }).click()
   await expect(page).not.toHaveURL(/\/login$/, { timeout: 15_000 })
-  expect(loginAttempts).toBeGreaterThanOrEqual(2)
+  expect(loginAttempts).toBe(2)
 })
 
 test('a non-transient error (e.g. 401) is never retried', async ({ page }) => {
