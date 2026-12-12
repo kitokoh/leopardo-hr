@@ -1,0 +1,59 @@
+name: Verinox Public Web
+
+on:
+  pull_request:
+    paths:
+      - 'front/web/verinox-app/**'
+      - 'front/web/package.json'
+      - 'front/web/package-lock.json'
+      - '.github/workflows/verinox-public-web.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'front/web/verinox-app/**'
+      - 'front/web/package.json'
+      - 'front/web/package-lock.json'
+      - '.github/workflows/verinox-public-web.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: verinox-public-web-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: '22.x'
+          cache: npm
+          cache-dependency-path: front/web/package-lock.json
+
+      - name: Install locked dependencies
+        working-directory: front/web
+        run: npm ci
+
+      - name: Build public website
+        working-directory: front/web
+        env:
+          VERINOX_PUBLIC_URL: https://www.verinox.com.tr
+        run: npm run build --workspace=verinox-public-web
+
+      - name: Smoke test public routes and SEO files
+        working-directory: front/web/verinox-app
+        env:
+          VERINOX_PUBLIC_URL: https://www.verinox.com.tr
+        run: npm run smoke
+
+      - name: Type check public website
+        working-directory: front/web
+        run: npm run typecheck --workspace=verinox-public-web
