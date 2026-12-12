@@ -2,6 +2,8 @@
 
 Pour le tournage et le montage, ouvrir l’édition révisée correspondant au film. Les lecteurs autonomes fonctionnent après téléchargement du HTML depuis GitHub. Ils suivent les plans au timecode et proposent un cadre seul pour la future conversion.
 
+[Télécharger les 117 vidéos MP4 de préproduction](VIDEOS_MP4.md), par film ou en une archive.
+
 | Programme | Scripts de montage | Animatiques |
 |---|---|---|
 | Production suite, formats sociaux, activation et partenaires | [53 scripts](SCRIPTS_MONTAGE.md) | [Lecteur](ANIMATIQUES_VIDEOS.html) |
@@ -12,6 +14,8 @@ Pour le tournage et le montage, ouvrir l’édition révisée correspondant au f
 Les documents suivants donnent le contexte, les publics, les prompts et les détails de tournage. En cas d’écart, suivre l’édition de montage pour l’accroche, les cartons et les conditions de démonstration.
 
 Les angles révisés sont maintenus dans [angles.tsv](../../../marketing/animatiques/angles.tsv). Régénérer les lecteurs et les scripts de montage avec `node docs/marketing/animatiques/build.mjs` depuis la racine du dépôt. Ajouter `--check` pour vérifier que les fichiers publiés sont synchronisés.
+
+Pour reproduire les MP4, exécuter `node docs/marketing/animatiques/render.mjs <dossier-sortie>` depuis la racine du dépôt avec Node.js, Edge et FFmpeg. Ajouter l’identifiant après le dossier pour rendre un seul film. Le rendu peut reprendre les fichiers terminés d’une même édition. Utiliser un nouveau dossier après modification des animatiques.
 
 | Document | Rôle | Quand l'ouvrir |
 |---|---|---|
