@@ -63,7 +63,9 @@ RUN apk add --no-cache python3 py3-pip \
 #
 # Le DOCX ne demande rien : il est lu par `ZipArchive` + `DOMDocument`.
 # Vérification : `php artisan recruitment:check-extractors`.
-RUN apk add --no-cache poppler-utils antiword catdoc
+RUN apk add --no-cache poppler-utils \
+    && (apk add --no-cache antiword || echo 'WARN: antiword absent') \
+    && (apk add --no-cache catdoc || echo 'WARN: catdoc absent (repli optionnel)')
 
 WORKDIR /app
 
