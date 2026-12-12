@@ -216,6 +216,9 @@ jobs:
           tests/Feature/Platform/PlatformPermissionMatrixDeploymentTest.php
           tests/Feature/Auth/LastAdministratorAndPlatformMfaTest.php
           tests/Feature/Paiements/PaymentCrossTenantIsolationTest.php
+          tests/Feature/Security/RlsTenantIsolationTest.php
+          tests/Feature/Security/RlsSensitiveTablesLot6Test.php
+          tests/Feature/Tenant/TenantManagerStandardizationTest.php
           tests/Feature/Salon/SalonApiTest.php
           tests/Feature/Restaurant/RestaurantPublicSlugOrderTest.php
 

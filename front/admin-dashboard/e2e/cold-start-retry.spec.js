@@ -55,7 +55,7 @@ test('login requires a new submission after a transient 503', async ({ page }) =
   await page.locator('#password').fill('e2e-fixture-password')
   await page.getByRole('button', { name: /Se connecter/i }).click()
 
-  await expect(page.getByRole('alert')).toBeVisible()
+  await expect(page.locator('form').getByRole('alert')).toBeVisible()
   await expect(page).toHaveURL(/\/login$/)
   expect(loginAttempts).toBe(1)
 
