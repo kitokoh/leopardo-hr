@@ -109,7 +109,7 @@ The table above describes product intent. The inventory below is measured on the
 | Flutter packages (`melos.yaml`) | 21 | `grep -c '^  - front/mobile_apps/' melos.yaml` |
 | CI workflows (`.github/workflows/*.yml`) | 91 | `ls .github/workflows/*.yml \| wc -l` |
 | Governance and quality guards (`dev-hub/tools/*.sh`) | 156 | `ls dev-hub/tools/*.sh \| wc -l` |
-| Documentation files (`docs/**/*.md`) | 1,307 | `find docs -name '*.md' \| wc -l` |
+| Documentation files (`docs/**/*.md`) | 1,308 | `find docs -name '*.md' \| wc -l` |
 
 > Table **regenerated from disk** by `dev-hub/tools/generate-readme-metrics.py` (same model as `docs/ARCHITECTURE_STATUS.md`, #9801). Do not edit it by hand: the CI fails when the committed table diverges from disk.
 >

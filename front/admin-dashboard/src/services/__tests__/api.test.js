@@ -13,8 +13,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
  *     requêtes **rejouables** : #4620 a montré qu'un retry de POST peut exécuter
  *     deux fois une mutation (webhook dupliqué, impersonation en double).
  *  2. **L'idempotence RTMX** (#5446) — une mutation porte une `Idempotency-Key`
- *     stable par action logique, ce qui rend le retry cold-start sûr pour
- *     POST/PUT/PATCH : le serveur rejoue la première 2xx au lieu de dupliquer.
+ *     stable par action logique. Les écritures restent exclues du retry cold-start.
  *  3. **Le cache ETag** (#5446) — un GET conditionnel (`If-None-Match`) dont le
  *     304 est un SUCCÈS, le corps étant servi depuis le cache de session.
  *  4. **La destruction de session sur 401** (#3929) — sans remise à zéro du
@@ -184,7 +183,7 @@ describe('api — intercepteur de requête', () => {
     const first = h.handlers.request(requestConfig({ method: 'post', data: { name: 'X' } }))
     const second = h.handlers.request(requestConfig({ method: 'post', data: { name: 'X' } }))
 
-    // C'est ce qui rend le retry cold-start sûr : un double-clic ou un rejeu
+    // La clé reste stable pour une même intention : un double-clic ou un rejeu
     // porte la MÊME clé, donc le serveur rejoue la première réponse au lieu
     // d'exécuter la mutation deux fois.
     expect(second.headers['Idempotency-Key']).toBe(first.headers['Idempotency-Key'])
@@ -532,18 +531,13 @@ describe('api — retry cold-start Render', () => {
     expect(h.instance).not.toHaveBeenCalled()
   })
 
-  it('rejoue un POST porteur d’une clé d’idempotence (#5446)', async () => {
+  it('refuse le rejeu automatique même si le POST porte une clé', async () => {
     await loadApi()
-    // Le serveur rejoue la première 2xx au lieu d'exécuter deux fois : le retry
-    // devient sûr pour les mutations.
-    const config = requestConfig({ method: 'post', data: { name: 'X' } })
-    const prepared = h.handlers.request(config)
+    const prepared = h.handlers.request(requestConfig({ method: 'post', data: { name: 'X' } }))
+    expect(prepared.headers['Idempotency-Key']).toBeTruthy()
 
-    const promise = h.handlers.responseError(httpError(502, prepared))
-    await vi.advanceTimersByTimeAsync(10_000)
-    await promise
-
-    expect(h.instance).toHaveBeenCalled()
+    await expect(h.handlers.responseError(httpError(502, prepared))).rejects.toBeTruthy()
+    expect(h.instance).not.toHaveBeenCalled()
   })
 
   it('abandonne après le nombre maximal de tentatives', async () => {

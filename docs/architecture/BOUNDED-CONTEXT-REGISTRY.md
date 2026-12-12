@@ -13,7 +13,8 @@ nouveau module, chemin ou propriétaire soit déclaré — et que l'oubli fasse
 échouer la CI avec un message actionnable.
 
 Référence humaine de gouvernance : `docs/architecture/BOUNDED-CONTEXT-REGISTRY-AGENT-PLAN.md`
-(plan d'exécution agents, 23 BC numérotés BC-01 → BC-23).
+(plan d'exécution historique). Le registre déclare 44 contextes, de BC-01 à BC-44.
+Le [tableau de vérification API par contexte](AUDIT-API-44-BC.md) indique le périmètre livré et la preuve observée.
 
 ## Structure du registre
 
@@ -71,6 +72,10 @@ Référence humaine de gouvernance : `docs/architecture/BOUNDED-CONTEXT-REGISTRY
   chemin cible ; passer à `active` quand le répertoire est créé.
 - **Infrastructure partagée** : ajouter le chemin à `_shared_exceptions` avec
   une raison explicite (pas de BC propriétaire unique).
+
+## Interprétation des statuts
+
+Le statut `active` du registre décrit le rattachement de code au contexte. L’[index de maturité](BOUNDED-DEPTH-ISSUES-INDEX.json) distingue rapport indexé et absence de rapport indexé. Une preuve fonctionnelle précise le scénario, le rôle, l’entreprise et le SHA testé.
 
 ## Validation locale
 

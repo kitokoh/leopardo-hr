@@ -1,5 +1,11 @@
 ## 2026-12-09 — Erreurs payroll sans `e.toString()`, premier test `HrMainShell`, contrat de routes des verticales (#10451, #10453, #10400)
 
+## 2026-12-12 — Rejeu du pointage et permissions des surfaces
+
+- Pointage mobile : conserver la clé pour la même tentative. Après une réponse perdue, le serveur doit renvoyer le premier résultat et conserver une seule écriture. Si le compte est suspendu entre les deux appels, la route doit retourner 403 sans ancien résultat.
+- Restaurant grand public : commander sur une fiche publiée via le slug, sans jeton boutique. Les tests HTTP couvrent l’appartenance des articles à la branche, le suivi par secret et le rejeu de la commande. La modification du registre Flutter actualise l’explication du contrat existant.
+- Administration, Salon et Paiements : une étape CI dédiée exécute les matrices d’autorisation et les tests d’isolation. Les résultats vérifiés et le périmètre par domaine figurent dans le [tableau des 44 BC](../architecture/AUDIT-API-44-BC.md).
+
 **Surface** : `front/mobile_apps/leopardo_hr/lib/features/payrolls/screens/payroll_list_screen.dart` ; `front/mobile_apps/leopardo_hr/test/features/hr_main_shell_test.dart` (nouveau) ; `api/tests/Feature/Modules/Verticales/VerticalesRouteContractTest.php` (nouveau) ; `api/phpunit.xml` (suite `Modules`).
 
 **Pourquoi c'est un scénario de test** — trois surfaces livrées sans garde qui aurait échoué au moment du défaut.

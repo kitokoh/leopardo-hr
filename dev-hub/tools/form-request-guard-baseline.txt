@@ -76,9 +76,9 @@ api/app/Modules/Attendance/Interfaces/Api/V1/Controllers/ApprovalController.php:
 api/app/Modules/Attendance/Interfaces/Api/V1/Controllers/ApprovalController.php:179
 api/app/Modules/Attendance/Interfaces/Api/V1/Controllers/ApprovalController.php:46
 api/app/Modules/Attendance/Interfaces/Api/V1/Controllers/ApprovalController.php:78
-api/app/Modules/Attendance/Interfaces/Api/V1/Controllers/AttendanceController.php:281
-api/app/Modules/Attendance/Interfaces/Api/V1/Controllers/AttendanceController.php:321
-api/app/Modules/Attendance/Interfaces/Api/V1/Controllers/AttendanceController.php:415
+api/app/Modules/Attendance/Interfaces/Api/V1/Controllers/AttendanceController.php:286
+api/app/Modules/Attendance/Interfaces/Api/V1/Controllers/AttendanceController.php:326
+api/app/Modules/Attendance/Interfaces/Api/V1/Controllers/AttendanceController.php:420
 api/app/Modules/Attendance/Interfaces/Api/V1/Controllers/AttendanceExportController.php:52
 api/app/Modules/Attendance/Interfaces/Api/V1/Controllers/BiometricEnrollmentController.php:109
 api/app/Modules/Attendance/Interfaces/Api/V1/Controllers/BiometricEnrollmentController.php:59
