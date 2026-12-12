@@ -6,6 +6,8 @@
 > `entreprise` = pilote payant 12 semaines, `self-serve` = essai 14 jours.
 > Un brief de verticale est toujours en `entreprise`.
 
+Pour la production vidéo, consulter les [scripts de montage révisés](SCRIPTS_MONTAGE.md) et les [animatiques HTML](ANIMATIQUES_VIDEOS.html). Les briefs ci-dessous donnent le canal, le segment et le contexte de diffusion.
+
 | Brief | Categorie | Objet | Cible | Segment | Statut |
 |---|---|---|---|---|---|
 | [demonstration__paie__youtube](briefs/demonstration__paie__youtube.md) | demonstration | paie | youtube | self-serve | a faire |

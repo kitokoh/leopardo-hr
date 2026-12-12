@@ -1,0 +1,569 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Vitrines grand public · Animatiques Leopardo</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #14161b; color: #f3f1ec; font: 1rem/1.5 system-ui, sans-serif; }
+  main { max-width: 1120px; padding: clamp(1rem, 4vw, 3rem); margin: auto; }
+  h1 { margin: 0; font: 600 clamp(2rem, 6vw, 4rem)/1.05 Georgia, serif; }
+  h2 { margin-top: 0; }
+  header p, .muted { color: #cecdd2; }
+  a { color: #eee4ae; }
+  fieldset { margin: 1.5rem 0; border: 1px solid #5c606b; padding: .75rem; min-width: 0; }
+  label { display: inline-block; margin-right: .4rem; }
+  button, select { font: inherit; color: inherit; background: #242730; border: 1px solid #777b89; border-radius: .35rem; padding: .42rem .7rem; }
+  button { cursor: pointer; }
+  select { max-width: 100%; }
+  :focus-visible { outline: 3px solid #ffdc80; outline-offset: 3px; }
+  .layout { display: grid; grid-template-columns: minmax(0, 370px) minmax(0, 1fr); gap: clamp(1rem, 4vw, 3rem); }
+  #frame {
+    position: relative; isolation: isolate; overflow: hidden; display: grid;
+    grid-template-rows: auto 1fr auto; aspect-ratio: 9/16; width: 100%;
+    background: #16161c; color: #fff9ed; padding: 8%; container-type: inline-size;
+    font-family: system-ui, sans-serif;
+  }
+  #frame::before {
+    content: ""; position: absolute; z-index: -1; inset: 0;
+    background: linear-gradient(150deg, var(--brand, #3444a3), #171720 75%);
+  }
+  #frame[data-plan="2"]::before { background: linear-gradient(45deg, var(--brand), #171720 78%); }
+  #frame[data-plan="3"]::before { background: linear-gradient(165deg, #171720 26%, var(--brand)); }
+  #frame[data-plan="4"]::before { background: var(--brand); }
+  #brand { font-size: 6cqw; font-weight: 750; letter-spacing: -.03em; }
+  .image { align-self: center; text-align: center; }
+  #symbol { display: inline-grid; place-items: center; border: 1px solid #ffffff60; border-radius: 50%;
+    width: 75cqw; aspect-ratio: 1; font-size: 39cqw; line-height: 1;
+    box-shadow: 0 0 0 4cqw #ffffff15, 0 0 0 8cqw #ffffff0e; }
+  #frame[data-plan="2"] #symbol { border-radius: 11%; width: 61cqw; }
+  #frame[data-plan="3"] #symbol { border-radius: 20% 50% 20% 50%; width: 58cqw; }
+  #frame[data-plan="4"] #symbol { border: 0; box-shadow: none; }
+  #headline { font: 700 11cqw/.97 Georgia, serif; margin: 0 0 3cqw; overflow-wrap: anywhere; }
+  #caption { font-size: 5.5cqw; min-height: 2.4em; margin: 0; }
+  #timeline { width: 100%; accent-color: #ffdc80; }
+  .transport { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
+  #plans { padding-left: 1.15rem; }
+  #plans li { margin-block: .5rem; }
+  #plans button { text-align: left; width: 100%; }
+  #plans button[aria-pressed="true"] { border-color: #ffdc80; color: #ffdc80; }
+  blockquote { margin: 0; border-left: 2px solid #ffdc80; padding-left: .9rem; }
+  @media (max-width: 650px) {
+    .layout { grid-template-columns: 1fr; }
+    #frame { max-width: 370px; margin-inline: auto; }
+  }
+  body.capture { background: #16161c; }
+  .capture main { padding: 0; max-width: none; }
+  .capture .layout { display: block; }
+  .capture header, .capture fieldset, .capture aside, .capture footer { display: none; }
+  .capture #frame { width: min(100vw, 56.25vh); max-width: none; margin: 0 auto; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Vitrines grand public</h1>
+    <p>Animatiques 9:16 en français. Les visuels de repérage seront remplacés par les captures des parcours validés.</p>
+  </header>
+  <fieldset>
+    <label for="film">Film</label>
+    <select id="film"></select>
+  </fieldset>
+  <div class="layout">
+    <section id="frame" aria-label="Aperçu du plan">
+      <div id="brand"></div>
+      <div class="image" aria-hidden="true"><span id="symbol"></span></div>
+      <div><p id="headline"></p><p id="caption"></p></div>
+    </section>
+    <aside aria-label="Lecture et script">
+      <h2 id="title"></h2>
+      <p id="context" class="muted"></p>
+      <div class="transport">
+        <button type="button" id="play">Lire</button>
+        <span id="time"></span>
+      </div>
+      <label for="timeline">Position dans le film</label>
+      <input id="timeline" type="range" min="0" step="0.05" value="0">
+      <ol id="plans" aria-label="Plans du film"></ol>
+      <h3>À l’image</h3>
+      <p id="direction"></p>
+      <h3>Voix off proposée</h3>
+      <blockquote id="voice"></blockquote>
+    </aside>
+  </div>
+  <footer><p><a href="PLAN_DISTRIBUTION_VITRINES_GRAND_PUBLIC.md">Plan de distribution et scripts de tournage</a></p></footer>
+</main>
+<noscript>Activez JavaScript pour lire les animatiques et parcourir les plans.</noscript>
+<script>
+const films = [
+  {
+    "id": "SURF-00",
+    "brand": "Leopardo Découvrir",
+    "host": "decouvrir.leopardo.app",
+    "path": "/decouvrir",
+    "color": "#3444a3",
+    "symbol": "◆",
+    "category": "Portail",
+    "title": "Trouvez le bon service",
+    "duration": 35,
+    "scenes": [
+      {
+        "start": 0,
+        "headline": "Une sortie à organiser ?",
+        "caption": "Un besoin, plusieurs pistes",
+        "direction": "Animer trois cartes illustrant un repas, un achat et un séjour.",
+        "voice": "Pour organiser votre journée, commencez par choisir ce que vous cherchez."
+      },
+      {
+        "start": 6,
+        "headline": "Explorez les univers",
+        "caption": "Restaurants · Marché · Séjours",
+        "direction": "Capter l’entrée du portail et les cartes effectivement affichées.",
+        "voice": "Repérez les univers qui vous intéressent depuis le portail."
+      },
+      {
+        "start": 15,
+        "headline": "Ouvrez la bonne vitrine",
+        "caption": "Une adresse pour chaque service",
+        "direction": "Capter le passage du portail vers une vitrine et conserver son identité à l’image.",
+        "voice": "Choisissez un service et retrouvez-le dans son univers."
+      },
+      {
+        "start": 27,
+        "headline": "Explorer les services",
+        "caption": "Choisissez un univers",
+        "direction": "Carton Découvrir. Ajouter l’adresse après validation.",
+        "voice": "Commencez sur Leopardo Découvrir."
+      }
+    ]
+  },
+  {
+    "id": "SURF-01",
+    "brand": "Leopardo Restaurants",
+    "host": "restaurants.leopardo.app",
+    "path": "/restaurants",
+    "color": "#C2410C",
+    "symbol": "◉",
+    "category": "Tables et cuisines",
+    "title": "Où manger ce soir ?",
+    "duration": 30,
+    "scenes": [
+      {
+        "start": 0,
+        "headline": "Où manger ce soir ?",
+        "caption": "Une envie, un quartier",
+        "direction": "Ouvrir sur une table et un choix de cuisine, avec un geste simple.",
+        "voice": "Vous cherchez une table pour ce soir ?"
+      },
+      {
+        "start": 5,
+        "headline": "Explorez les restaurants",
+        "caption": "Choisissez une adresse",
+        "direction": "Capter l’annuaire puis ouvrir une fiche publiée avec des données fictives.",
+        "voice": "Parcourez les restaurants et choisissez une adresse qui vous tente."
+      },
+      {
+        "start": 13,
+        "headline": "Consultez la fiche",
+        "caption": "Les informations de l’établissement",
+        "direction": "Capter les informations présentes sur la fiche. Montrer la carte si elle est publiée.",
+        "voice": "Ouvrez la fiche et consultez les informations publiées par l’établissement."
+      },
+      {
+        "start": 24,
+        "headline": "Trouver un restaurant",
+        "caption": "Explorez les adresses",
+        "direction": "Carton Restaurants. Ajouter l’adresse après validation.",
+        "voice": "Retrouvez les adresses sur Leopardo Restaurants."
+      }
+    ]
+  },
+  {
+    "id": "SURF-02",
+    "brand": "Leopardo Marché",
+    "host": "marche.leopardo.app",
+    "path": "/boutiques",
+    "color": "#4338CA",
+    "symbol": "▦",
+    "category": "Boutiques et produits",
+    "title": "Explorez les boutiques",
+    "duration": 30,
+    "scenes": [
+      {
+        "start": 0,
+        "headline": "Qu’y a-t-il en boutique ?",
+        "caption": "Une idée d’achat",
+        "direction": "Ouvrir sur un sac de courses et un produit fictif.",
+        "voice": "Envie de découvrir ce que proposent les boutiques ?"
+      },
+      {
+        "start": 5,
+        "headline": "Choisissez une boutique",
+        "caption": "Explorez son catalogue",
+        "direction": "Capter la liste des boutiques puis le catalogue d’une boutique fictive publiée.",
+        "voice": "Choisissez une boutique et parcourez son catalogue."
+      },
+      {
+        "start": 13,
+        "headline": "Préparez votre panier",
+        "caption": "Produit · Prix · Panier",
+        "direction": "Capter le prix affiché sur une fiche et l’ajout de l’article au panier.",
+        "voice": "Ouvrez la fiche pour voir le prix et ajoutez l’article au panier."
+      },
+      {
+        "start": 24,
+        "headline": "Explorer les boutiques",
+        "caption": "Parcourez les produits",
+        "direction": "Carton Marché. Ajouter l’adresse après validation.",
+        "voice": "Retrouvez les boutiques sur Leopardo Marché."
+      }
+    ]
+  },
+  {
+    "id": "SURF-03",
+    "brand": "Leopardo Séjours",
+    "host": "sejours.leopardo.app",
+    "path": "/stay",
+    "color": "#0F766E",
+    "symbol": "◒",
+    "category": "Hébergements",
+    "title": "Où passer la nuit ?",
+    "duration": 30,
+    "scenes": [
+      {
+        "start": 0,
+        "headline": "Où passer la nuit ?",
+        "caption": "Un séjour à préparer",
+        "direction": "Ouvrir sur une valise et un calendrier.",
+        "voice": "Une escapade se prépare ?"
+      },
+      {
+        "start": 5,
+        "headline": "Explorez les hébergements",
+        "caption": "Choisissez un lieu",
+        "direction": "Capter la liste des hébergements puis une fiche fictive.",
+        "voice": "Explorez les hébergements et ouvrez celui qui vous plaît."
+      },
+      {
+        "start": 13,
+        "headline": "Préparez votre demande",
+        "caption": "Dates · Voyageurs",
+        "direction": "Montrer le formulaire de demande et les champs réellement proposés.",
+        "voice": "Indiquez vos dates et le nombre de voyageurs pour préparer votre demande."
+      },
+      {
+        "start": 24,
+        "headline": "Trouver un hébergement",
+        "caption": "Choisissez votre séjour",
+        "direction": "Carton Séjours. Ajouter l’adresse après validation.",
+        "voice": "Explorez les hébergements sur Leopardo Séjours."
+      }
+    ]
+  },
+  {
+    "id": "SURF-04",
+    "brand": "Leopardo Entreprises",
+    "host": "entreprises.leopardo.app",
+    "path": "/entreprises",
+    "color": "#1E3A8A",
+    "symbol": "▤",
+    "category": "Annuaire professionnel",
+    "title": "Trouvez un prestataire",
+    "duration": 30,
+    "scenes": [
+      {
+        "start": 0,
+        "headline": "Qui peut réaliser votre projet ?",
+        "caption": "Un prestataire à trouver",
+        "direction": "Ouvrir sur une liste de besoins pour un projet fictif.",
+        "voice": "Votre projet avance. Il vous faut le bon prestataire."
+      },
+      {
+        "start": 5,
+        "headline": "Explorez l’annuaire",
+        "caption": "Repérez une entreprise",
+        "direction": "Capter l’annuaire et ses filtres disponibles.",
+        "voice": "Parcourez l’annuaire pour repérer une entreprise adaptée à votre besoin."
+      },
+      {
+        "start": 13,
+        "headline": "Consultez son profil",
+        "caption": "Activité · Coordonnées publiées",
+        "direction": "Capter la fiche fictive et les informations effectivement publiées.",
+        "voice": "Ouvrez son profil pour découvrir son activité et les coordonnées qu’elle publie."
+      },
+      {
+        "start": 24,
+        "headline": "Explorer l’annuaire",
+        "caption": "Trouvez une entreprise",
+        "direction": "Carton Entreprises. Ajouter l’adresse après validation.",
+        "voice": "Cherchez votre prochain prestataire sur Leopardo Entreprises."
+      }
+    ]
+  },
+  {
+    "id": "SURF-05",
+    "brand": "Leopardo Voyages",
+    "host": "voyages.leopardo.app",
+    "path": "/billets",
+    "color": "#6D28D9",
+    "symbol": "↗",
+    "category": "Trajets",
+    "title": "Préparez votre départ",
+    "duration": 30,
+    "scenes": [
+      {
+        "start": 0,
+        "headline": "Vous partez quand ?",
+        "caption": "Une destination en tête",
+        "direction": "Ouvrir sur un calendrier et une ligne de trajet.",
+        "voice": "Une destination en tête ? Regardez les départs proposés."
+      },
+      {
+        "start": 5,
+        "headline": "Explorez les départs",
+        "caption": "Consultez les trajets publiés",
+        "direction": "Capter la liste des départs sur un jeu de trajets fictifs.",
+        "voice": "Parcourez les trajets publiés pour trouver un départ qui vous convient."
+      },
+      {
+        "start": 13,
+        "headline": "Ouvrez un trajet",
+        "caption": "Date · Horaire · Opérateur",
+        "direction": "Capter les informations disponibles sur la fiche du trajet.",
+        "voice": "Vérifiez la date, l’horaire et les informations de l’opérateur sur la fiche."
+      },
+      {
+        "start": 24,
+        "headline": "Voir les départs",
+        "caption": "Préparez votre trajet",
+        "direction": "Carton Voyages. Ajouter l’adresse après validation.",
+        "voice": "Retrouvez les départs sur Leopardo Voyages."
+      }
+    ]
+  },
+  {
+    "id": "SURF-06",
+    "brand": "Pharmax",
+    "host": "pharmax.leopardo.app",
+    "path": "/pharmacies",
+    "color": "#047857",
+    "symbol": "✚",
+    "category": "Pharmacies",
+    "title": "Trouvez une pharmacie",
+    "duration": 30,
+    "scenes": [
+      {
+        "start": 0,
+        "headline": "Quelle pharmacie chercher ?",
+        "caption": "Un quartier, une adresse",
+        "direction": "Ouvrir sur un repère de carte et une rue fictive.",
+        "voice": "Vous cherchez une pharmacie dans votre quartier ?"
+      },
+      {
+        "start": 5,
+        "headline": "Explorez les officines",
+        "caption": "Repérez une adresse",
+        "direction": "Capter l’annuaire avec une officine fictive.",
+        "voice": "Parcourez les officines référencées et ouvrez celle que vous cherchez."
+      },
+      {
+        "start": 13,
+        "headline": "Vérifiez avant de partir",
+        "caption": "Adresse · Horaires affichés",
+        "direction": "Capter les horaires et coordonnées effectivement publiés. Afficher la consigne de vérification au montage.",
+        "voice": "Consultez l’adresse et vérifiez les horaires auprès de l’officine avant de vous déplacer."
+      },
+      {
+        "start": 24,
+        "headline": "Consulter l’annuaire",
+        "caption": "Retrouvez les pharmacies",
+        "direction": "Carton Pharmax. Ajouter l’adresse après validation.",
+        "voice": "Retrouvez les officines référencées sur Pharmax."
+      }
+    ]
+  },
+  {
+    "id": "SURF-07",
+    "brand": "Leopardo Mobilité",
+    "host": "mobilite.leopardo.app",
+    "path": "/operateurs",
+    "color": "#1F2937",
+    "symbol": "↝",
+    "category": "Opérateurs VTC",
+    "title": "Explorez vos options",
+    "duration": 30,
+    "scenes": [
+      {
+        "start": 0,
+        "headline": "Un déplacement à prévoir ?",
+        "caption": "Choisissez comment partir",
+        "direction": "Ouvrir sur des points de départ et d’arrivée fictifs.",
+        "voice": "Vous préparez un déplacement ? Regardez les opérateurs référencés."
+      },
+      {
+        "start": 5,
+        "headline": "Choisissez un opérateur",
+        "caption": "Explorez les fiches VTC",
+        "direction": "Capter l’annuaire puis une fiche opérateur fictive.",
+        "voice": "Parcourez les opérateurs et ouvrez une fiche pour en savoir plus."
+      },
+      {
+        "start": 13,
+        "headline": "Consultez la fiche",
+        "caption": "Services · Zone indiquée",
+        "direction": "Capter uniquement les informations de service et de zone réellement présentes.",
+        "voice": "Consultez la zone et les services indiqués par l’opérateur."
+      },
+      {
+        "start": 24,
+        "headline": "Voir les opérateurs",
+        "caption": "Préparez votre déplacement",
+        "direction": "Carton Mobilité. Ajouter l’adresse après validation.",
+        "voice": "Retrouvez les opérateurs sur Leopardo Mobilité."
+      }
+    ]
+  },
+  {
+    "id": "SURF-08",
+    "brand": "Leopardo Carrières",
+    "host": "carrieres.leopardo.app",
+    "path": "/emploi",
+    "color": "#166534",
+    "symbol": "▣",
+    "category": "Offres d’emploi",
+    "title": "Cherchez votre prochain poste",
+    "duration": 30,
+    "scenes": [
+      {
+        "start": 0,
+        "headline": "Quel poste vous intéresse ?",
+        "caption": "Une recherche d’emploi",
+        "direction": "Ouvrir sur un carnet avec un métier et une ville fictifs.",
+        "voice": "À la recherche de votre prochain poste ?"
+      },
+      {
+        "start": 5,
+        "headline": "Explorez les offres",
+        "caption": "Choisissez une annonce",
+        "direction": "Capter la liste des offres et en ouvrir une avec des données fictives.",
+        "voice": "Parcourez les offres publiées et ouvrez celle qui vous intéresse."
+      },
+      {
+        "start": 13,
+        "headline": "Lisez les conditions",
+        "caption": "Missions · Profil · Candidature",
+        "direction": "Capter la fiche et les consignes de candidature affichées.",
+        "voice": "Lisez les missions, le profil recherché et les consignes pour candidater."
+      },
+      {
+        "start": 24,
+        "headline": "Voir les offres",
+        "caption": "Poursuivez votre recherche",
+        "direction": "Carton Carrières. Ajouter l’adresse après validation.",
+        "voice": "Retrouvez les offres sur Leopardo Carrières."
+      }
+    ]
+  }
+];
+
+const element = (id) => document.getElementById(id);
+const select = element('film');
+const timeline = element('timeline');
+const play = element('play');
+const frame = element('frame');
+const query = new URLSearchParams(location.search);
+let film;
+let position = 0;
+let activePlan = -1;
+let animation = null;
+let planButtons = [];
+
+function clock(seconds) {
+  return '0:' + String(Math.floor(seconds)).padStart(2, '0');
+}
+
+function seek(seconds) {
+  position = Math.max(0, Math.min(seconds, film.duration));
+  timeline.value = position;
+  const time = clock(position) + ' / ' + clock(film.duration);
+  timeline.setAttribute('aria-valuetext', time);
+  element('time').textContent = time;
+  const plan = film.scenes.findLastIndex((scene) => scene.start <= position);
+  if (plan === activePlan) return;
+  activePlan = plan;
+  const scene = film.scenes[plan];
+  frame.dataset.plan = plan + 1;
+  element('headline').textContent = scene.headline;
+  element('caption').textContent = scene.caption;
+  element('direction').textContent = scene.direction;
+  element('voice').textContent = scene.voice;
+  planButtons.forEach((button, index) => button.setAttribute('aria-pressed', index === plan));
+}
+
+function pause() {
+  cancelAnimationFrame(animation);
+  animation = null;
+  play.textContent = 'Lire';
+}
+
+function loadFilm() {
+  pause();
+  film = films.find(({ id }) => id === select.value) || films[0];
+  activePlan = -1;
+  timeline.max = film.duration;
+  frame.style.setProperty('--brand', film.color);
+  element('brand').textContent = film.brand;
+  element('symbol').textContent = film.symbol;
+  element('title').textContent = film.title;
+  element('context').textContent = film.category + ' · cible web ' + film.host + film.path;
+
+  planButtons = film.scenes.map((scene, index) => {
+    const item = document.createElement('li');
+    const button = document.createElement('button');
+    const end = film.scenes[index + 1]?.start ?? film.duration;
+    button.type = 'button';
+    button.textContent = clock(scene.start) + '–' + clock(end) + ' · ' + scene.headline;
+    button.addEventListener('click', () => {
+      pause();
+      seek(scene.start);
+    });
+    item.append(button);
+    return button;
+  });
+  element('plans').replaceChildren(...planButtons.map((button) => button.parentElement));
+  seek(0);
+}
+
+play.addEventListener('click', () => {
+  if (animation !== null) {
+    pause();
+    return;
+  }
+  if (position === film.duration) seek(0);
+  const start = performance.now() - position * 1000;
+  function tick(now) {
+    seek((now - start) / 1000);
+    if (position === film.duration) pause();
+    else animation = requestAnimationFrame(tick);
+  }
+  play.textContent = 'Pause';
+  animation = requestAnimationFrame(tick);
+});
+
+timeline.addEventListener('input', () => {
+  pause();
+  seek(Number(timeline.value));
+});
+select.addEventListener('change', loadFilm);
+for (const { id, brand } of films) select.add(new Option(id + ' · ' + brand, id));
+if (films.some(({ id }) => id === query.get('film'))) select.value = query.get('film');
+loadFilm();
+const at = Number(query.get('at'));
+if (Number.isFinite(at)) seek(at);
+if (query.get('capture') === '1') document.body.classList.add('capture');
+</script>
+</body>
+</html>

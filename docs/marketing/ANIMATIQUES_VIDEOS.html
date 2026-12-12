@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Campagne Leopardo · Animatiques</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; color: #eef0f5; background: #101319; font: 1rem/1.5 system-ui, sans-serif; }
+  main { max-width: 1260px; margin: auto; padding: clamp(1rem, 4vw, 3rem); }
+  h1 { font: 600 clamp(2rem, 6vw, 3.8rem)/1.05 Georgia, serif; margin: 0; }
+  a { color: #f9d695; }
+  .controls { display: grid; gap: .35rem; margin: 1.6rem 0; max-width: 42rem; }
+  select, button { font: inherit; color: inherit; border: 1px solid #777e90; background: #202631; border-radius: .35rem; padding: .45rem .7rem; }
+  select { max-width: 100%; min-width: 0; text-overflow: ellipsis; width: 100%; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 3px solid #f9d695; outline-offset: 2px; }
+  .layout { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: clamp(1rem, 3vw, 2.5rem); align-items: start; }
+  #frame {
+    --width: 16; --height: 9;
+    position: relative; isolation: isolate; overflow: hidden;
+    display: grid; grid-template-rows: auto 1fr; container-type: size;
+    width: 100%; aspect-ratio: var(--width) / var(--height);
+    color: #fff8e9; background: #182130;
+  }
+  #frame[data-ratio="9:16"] { --width: 9; --height: 16; max-width: 340px; margin-inline: auto; }
+  #frame[data-ratio="1:1"] { --width: 1; --height: 1; max-width: 500px; margin-inline: auto; }
+  #frame::before { content: ""; position: absolute; z-index: -1; inset: 0; background: radial-gradient(ellipse at 83% 20%, #253e56, transparent 68%); }
+  #frame[data-phase="geste"] { background: #202b3d; }
+  #frame[data-phase="preuve"] { background: #163b3a; }
+  #frame[data-phase="sortie"] { background: #2e2437; }
+  .brand { align-self: start; margin: 5cqh 7cqw; font-size: clamp(.75rem, 3.5cqw, 2.5rem); font-weight: 750; }
+  #frame[data-ratio="9:16"] .brand { font-size: 6cqw; }
+  .carton { align-self: center; margin: 0 8cqw 7cqh; min-width: 0; }
+  .repere { width: 14cqmin; aspect-ratio: 1; margin-bottom: 5cqh; border: 1px solid #f9d695; border-radius: 50%; box-shadow: 0 0 0 2cqmin #f9d6951c, 0 0 0 4cqmin #f9d69512; }
+  #frame[data-phase="geste"] .repere { border-radius: 12%; transform: rotate(15deg); }
+  #frame[data-phase="preuve"] .repere { border-radius: 50% 12% 50% 12%; }
+  #label { margin: 0; font: 700 9.2cqmin/1.04 Georgia, serif; overflow-wrap: anywhere; }
+  #frame[data-ratio="9:16"] #label { font-size: 12cqw; }
+  .transport { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+  #timeline { width: 100%; accent-color: #f9d695; }
+  #plans { padding-left: 1.5rem; }
+  #plans li { margin-block: .4rem; }
+  #plans button { width: 100%; text-align: left; }
+  #plans button[aria-pressed="true"] { border-color: #f9d695; color: #f9d695; }
+  @media (max-width: 750px) { .layout { grid-template-columns: minmax(0, 1fr); } }
+  body.capture { background: #101319; }
+  .capture main { max-width: none; padding: 0; }
+  .capture .layout { display: block; }
+  .capture header, .capture .controls, .capture aside { display: none; }
+  .capture #frame { max-width: none; margin: 0 auto; width: min(100vw, calc(100dvh * var(--width) / var(--height))); }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Campagne Leopardo</h1>
+    <p>Animatiques de montage. Les cartons textuels cadrent les plans à tourner.</p>
+    <a href="SCRIPTS_MONTAGE.md">Scripts de montage et sources</a>
+  </header>
+  <div class="controls">
+    <label for="film">Film</label>
+    <select id="film"></select>
+  </div>
+  <div class="layout">
+    <section id="frame" aria-label="Aperçu du plan" data-ratio="16:9">
+      <div class="brand">Leopardo</div>
+      <div class="carton"><div class="repere" aria-hidden="true"></div><p id="label"></p></div>
+    </section>
+    <aside aria-label="Lecteur et notes de tournage">
+      <h2 id="title"></h2>
+      <div class="transport">
+        <button type="button" id="play">Lire</button>
+        <span id="time"></span>
+      </div>
+      <label for="timeline">Position dans le film</label>
+      <input id="timeline" type="range" min="0" step="0.05" value="0">
+      <ol id="plans" aria-label="Plans du film"></ol>
+      <h3>À l’image</h3>
+      <p id="direction"></p>
+      <h3>À vérifier avant tournage</h3>
+      <p id="validation"></p>
+    </aside>
+  </div>
+</main>
+<noscript>Activez JavaScript pour parcourir les plans.</noscript>
+<script type="application/json" id="films">[{"id":"VID-01","title":"Le film pilier — la question du douze du mois","ratio":"16:9","duration":90,"validation":"Valider les exports et les référentiels de chaque pays montré. Présenter le pilote par entité et site.","scenes":[{"start":0,"label":"Combien le groupe a-t-il payé ?","direction":"Poser le contexte par un plan ou un carton lisible."},{"start":9,"label":"Le geste à l’écran","direction":"Comparer deux cycles de paie fictifs, puis ouvrir le récapitulatif groupe et revenir à un élément de pointage."},{"start":43,"label":"De l’entité au total groupe","direction":"Laisser le résultat à l’écran et montrer où le lire."},{"start":77,"label":"Préparer un pilote de 12 semaines","direction":"Vérifier la destination avant d’incruster une adresse ou un QR."}]},{"id":"VID-02","title":"Le cut 30 s — LinkedIn et pre-roll","ratio":"16:9","duration":30,"validation":"Afficher les critères discutés pour le pilote, sans annoncer de délai de consolidation.","scenes":[{"start":0,"label":"Le mois est clos. Et le total ?","direction":"Poser le contexte par un plan ou un carton lisible."},{"start":6,"label":"Le geste à l’écran","direction":"Ouvrir le récapitulatif groupe puis isoler l’une des entités."},{"start":15,"label":"Comprendre le total groupe","direction":"Laisser le résultat à l’écran et montrer où le lire."},{"start":24,"label":"Préparer un pilote de 12 semaines","direction":"Vérifier la destination avant d’incruster une adresse ou un QR."}]},{"id":"VID-03","title":"Le bumper 15 s — installer le nom","ratio":"16:9","duration":15,"validation":"Rejouer le changement de périmètre avec le rôle de la démonstration.","scenes":[{"start":0,"label":"Plusieurs entités. Une vue groupe.","direction":"Poser le contexte par un plan ou un carton lisible."},{"start":5,"label":"Le geste à l’écran","direction":"Passer d’une entité fictive au récapitulatif et terminer sur la marque."},{"start":8,"label":"Paie multi-entités","direction":"Laisser le résultat à l’écran et montrer où le lire."},{"start":10,"label":"Leopardo","direction":"Terminer sur la signature seule."}]},{"id":"VID-04","title":"L'explainer 3 min — repondre aux quatre objections avant l'appel","ratio":"16:9","duration":180,"validation":"Confirmer les pays, les intégrations et les exports retenus avec l’équipe pilote.","scenes":[{"start":0,"label":"Qu’est-ce qui entre dans le pilote ?","direction":"Poser le contexte par un plan ou un carton lisible."},{"start":14,"label":"Définir le périmètre","direction":"Parcourir le périmètre, les sources d’heures, la revue paie et les accès avec un dossier fictif."},{"start":50,"label":"Retrouver la source des heures","direction":"Préparer la capture de ce chapitre dans le même scénario."},{"start":90,"label":"Relire la paie","direction":"Préparer la capture de ce chapitre dans le même scénario."},{"start":130,"label":"Vérifier les accès","direction":"Préparer la capture de ce chapitre dans le même scénario."},{"start":152,"label":"Critères écrits avant le pilote","direction":"Laisser le résultat à l’écran et montrer où le lire."},{"start":160,"label":"Consulter le dossier de sécurité","direction":"Vérifier la destination avant d’incruster une adresse ou un QR."}]},{"id":"VID-05","title":"Restaurant — la marge du service, pas le chiffre d'affaires","ratio":"16:9","duration":60,"validation":"Utiliser une recette et un coût renseignés. Faire relire le calcul.","scenes":[{"start":0,"label":"Qu’a rapporté ce service ?","direction":"Poser le contexte par un plan ou un carton lisible."},{"start":8,"label":"Le geste à l’écran","direction":"Ouvrir les ventes, puis rapprocher une ligne du coût matière saisi."},{"start":28,"label":"Ventes et coûts du service","direction":"Laisser le résultat à l’écran et montrer où le lire."},{"start":48,"label":"Préparer un pilote de 12 semaines","direction":"Vérifier la destination avant d’incruster une adresse ou un QR."}]},{"id":"VID-06","title":"Agence de voyage — le dossier qu'on peut rouvrir","ratio":"16:9","duration":60,"validation":"Montrer seulement les informations accessibles au rôle agence.","scenes":[{"start":0,"label":"Où en est ce dossier de voyage ?","direction":"Poser le contexte par un plan ou un carton lisible."},{"start":8,"label":"Le geste à l’écran","direction":"Rechercher une réservation fictive et retrouver ses pièces et son statut."},{"start":28,"label":"Une réservation que l’on peut rouvrir","direction":"Laisser le résultat à l’écran et montrer où le lire."},{"start":48,"label":"Préparer un pilote de 12 semaines","direction":"Vérifier la destination avant d’incruster une adresse ou un QR."}]},{"id":"VID-07","title":"Pharmacie — le lot qu'on peut suivre jusqu'au bout","ratio":"16:9","duration":60,"validation":"Rejouer le parcours sur des lots fictifs et garder la démo hors données patient.","scenes":[{"start":0,"label":"Dans quel stock se trouve ce lot ?","direction":"Poser le contexte par un plan ou un carton lisible."},{"start":8,"label":"Le geste à l’écran","direction":"Ouvrir la fiche d’un lot fictif et remonter à son mouvement de réception."},{"start":28,"label":"La trace du lot","direction":"Laisser le résultat à l’écran et montrer où le lire."},{"start":48,"label":"Préparer un pilote de 12 semaines","direction":"Vérifier la destination avant d’incruster une adresse ou un QR."}]},{"id":"VID-08","title":"Hotellerie — la chambre vendue deux fois","ratio":"16:9","duration":60,"validation":"Vérifier la source de disponibilité et le comportement du canal présenté.","scenes":[{"start":0,"label":"Cette chambre est-elle déjà attribuée ?","direction":"Poser le contexte par un plan ou un carton lisible."},{"start":8,"label":"Le geste à l’écran","direction":"Ouvrir le planning et la réservation qui occupe la chambre."},{"start":28,"label":"Dates et réservation visibles","direction":"Laisser le résultat à l’écran et montrer où le lire."},{"start":48,"label":"Préparer un pilote de 12 semaines","direction":"Vérifier la destination avant d’incruster une adresse ou un QR."}]},{"id":"VID-09","title":"Sante — la facture qui sait ce que le soin a fait","ratio":"16:9","duration":60,"validation":"Utiliser des dossiers entièrement fictifs et des rôles de démonstration.","scenes":[{"start":0,"label":"D’où vient cette ligne de facture ?","direction":"Poser le contexte par un plan ou un carton lisible."},{"start":8,"label":"Le geste à l’écran","direction":"Ouvrir un acte de démonstration et suivre son rattachement à la facture."},{"start":28,"label":"De l’acte à la facture","direction":"Laisser le résultat à l’écran et montrer où le lire."},{"start":48,"label":"Préparer un pilote de 12 semaines","direction":"Vérifier la destination avant d’incruster une adresse ou un QR."}]},{"id":"VID-10","title":"Ecole — la note saisie une seule fois","ratio":"16:9","duration":45,"validation":"Vérifier les conditions de publication et le compte parent de test.","scenes":[{"start":0,"label":"Où retrouver la note publiée ?","direction":"Poser le contexte par un plan ou un carton lisible."},{"start":7,"label":"Le geste à l’écran","direction":"Saisir une note fictive, la publier puis ouvrir la vue parent autorisée."},{"start":20,"label":"De la saisie au bulletin","direction":"Laisser le résultat à l’écran et montrer où le lire."},{"start":33,"label":"Préparer un pilote de 12 semaines","direction":"Vérifier la destination avant d’incruster une adresse ou un QR."}]},{"id":"VID-11","title":"Station-service — la recette rattachee a la bonne journee","ratio":"16:9","duration":45,"validation":"Montrer l’heure et le périmètre de clôture configurés.","scenes":[{"start":0,"label":"À quelle journée rattacher cette recette ?","direction":"Poser le contexte par un plan ou un carton lisible."},{"start":7,"label":"Le geste à l’écran","direction":"Ouvrir un relevé de fin de journée et retrouver une vente associée."},{"start":20,"label":"Recette et clôture de journée","direction":"Laisser le résultat à l’écran et montrer où le lire."},{"start":33,"label":"Préparer un pilote de 12 semaines","direction":"Vérifier la destination avant d’incruster une adresse ou un QR."}]},{"id":"VID-12","title":"VTC — affecter une course","ratio":"16:9","duration":45,"validation":"Vérifier le statut de l’affectation. Écarter le délai d’une minute.","scenes":[{"start":0,"label":"À qui attribuer cette course ?","direction":"Poser le contexte par un plan ou un carton lisible."},{"start":7,"label":"Le geste à l’écran","direction":"Ouvrir la demande et affecter un chauffeur de démonstration disponible."},{"start":20,"label":"Une course affectée","direction":"Laisser le résultat à l’écran et montrer où le lire."},{"start":33,"label":"Préparer un pilote de 12 semaines","direction":"Vérifier la destination avant d’incruster une adresse ou un QR."}]},{"id":"VID-13","title":"Employe — trois gestes, aucun appel aux RH","ratio":"16:9","duration":45,"validation":"Utiliser un compte salarié de démonstration.","scenes":[{"start":0,"label":"Que peut faire un salarié depuis son espace ?","direction":"Poser le contexte par un plan ou un carton lisible."},{"start":6,"label":"Le geste à l’écran","direction":"Filmer une demande d’absence puis l’accès à son statut dans l’espace salarié."},{"start":18,"label":"La demande et son statut","direction":"Laisser le résultat à l’écran et montrer où le lire."},{"start":30,"label":"Leopardo","direction":"Terminer sur la signature seule."}]},{"id":"VID-14","title":"Manager — la semaine en cours, pas le rapport du vendredi","ratio":"16:9","duration":45,"validation":"Vérifier le filtre du site et les droits du manager.","scenes":[{"start":0,"label":"Qu’est-ce qui a changé dans le planning ?","direction":"Poser le contexte par un plan ou un carton lisible."},{"start":6,"label":"Le geste à l’écran","direction":"Ouvrir la semaine et comparer deux états après une modification autorisée."},{"start":18,"label":"Le planning de la semaine","direction":"Laisser le résultat à l’écran et montrer où le lire."},{"start":30,"label":"Préparer un pilote de 12 semaines","direction":"Vérifier la destination avant d’incruster une adresse ou un QR."}]},{"id":"VID-15","title":"RH — le referentiel dont depend la paie","ratio":"16:9","duration":45,"validation":"Vérifier les champs effectivement repris pour le pays choisi.","scenes":[{"start":0,"label":"Quelle donnée préparer avant la paie ?","direction":"Poser le contexte par un plan ou un carton lisible."},{"start":6,"label":"Le geste à l’écran","direction":"Ouvrir un contrat fictif et montrer les champs repris dans la préparation."},{"start":18,"label":"Le dossier employé comme référence","direction":"Laisser le résultat à l’écran et montrer où le lire."},{"start":30,"label":"Leopardo","direction":"Terminer sur la signature seule."}]},{"id":"VID-16","title":"Comptable — le mois de paie qui commence par une simulation","ratio":"16:9","duration":45,"validation":"Confirmer le statut du référentiel pays et le jeu d’essai.","scenes":[{"start":0,"label":"Que vérifier avant de valider la paie ?","direction":"Poser le contexte par un plan ou un carton lisible."},{"start":6,"label":"Le geste à l’écran","direction":"Lancer une simulation sur une période de démonstration et ouvrir les contrôles visibles."},{"start":18,"label":"La simulation avant validation","direction":"Laisser le résultat à l’écran et montrer où le lire."},{"start":30,"label":"Préparer un pilote de 12 semaines","direction":"Vérifier la destination avant d’incruster une adresse ou un QR."}]},{"id":"VID-17","title":"Paie multi-pays — lire la couverture et le statut","ratio":"16:9","duration":60,"validation":"Vérifier le registre à la date du tournage. Éviter toute équivalence entre couverture et conformité.","scenes":[{"start":0,"label":"Que couvre le référentiel de ce pays ?","direction":"Poser le contexte par un plan ou un carton lisible."},{"start":8,"label":"Le geste à l’écran","direction":"Choisir un pays et rapprocher l’exemple des règles et du statut documentés."},{"start":29,"label":"Périmètre pays et statut pilote","direction":"Laisser le résultat à l’écran et montrer où le lire."},{"start":50,"label":"Consulter le périmètre pays","direction":"Vérifier la destination avant d’incruster une adresse ou un QR."}]},{"id":"VID-18","title":"Le pointage — la preuve de l'heure, pas la declaration","ratio":"16:9","duration":60,"validation":"Vérifier le mode, la connexion et les droits montrés.","scenes":[{"start":0,"label":"Où retrouver la trace d’un pointage ?","direction":"Poser le contexte par un plan ou un carton lisible."},{"start":8,"label":"Le geste à l’écran","direction":"Capter un pointage de test puis afficher son état et ses détails côté manager."},{"start":30,"label":"L’heure et son état de synchronisation","direction":"Laisser le résultat à l’écran et montrer où le lire."},{"start":52,"label":"Préparer un pilote de 12 semaines","direction":"Vérifier la destination avant d’incruster une adresse ou un QR."}]},{"id":"VID-19","title":"La comptabilite — les memes donnees que la paie","ratio":"16:9","duration":45,"validation":"Vérifier le paramétrage comptable et le statut de l’écriture.","scenes":[{"start":0,"label":"Comment cette paie arrive-t-elle au journal ?","direction":"Poser le contexte par un plan ou un carton lisible."},{"start":7,"label":"Le geste à l’écran","direction":"Ouvrir un lot de paie validé sur le jeu de test puis son écriture associée."},{"start":20,"label":"Le lien entre paie et journal","direction":"Laisser le résultat à l’écran et montrer où le lire."},{"start":33,"label":"Ouvrir un dossier cabinet","direction":"Vérifier la destination avant d’incruster une adresse ou un QR."}]},{"id":"VID-20","title":"Vitrine et assistant — etre trouve, puis repondre sans exposer","ratio":"16:9","duration":60,"validation":"Montrer l’assistant uniquement si le parcours autorisé est rejouable sur cette fiche.","scenes":[{"start":0,"label":"Que voit le visiteur sur la fiche publique ?","direction":"Poser le contexte par un plan ou un carton lisible."},{"start":8,"label":"Le geste à l’écran","direction":"Ouvrir la fiche publiée avec un navigateur déconnecté. Vérifier les informations que le visiteur peut consulter."},{"start":30,"label":"Un aperçu de la fiche publiée","direction":"Laisser le résultat à l’écran et montrer où le lire."},{"start":52,"label":"Préparer un pilote de 12 semaines","direction":"Vérifier la destination avant d’incruster une adresse ou un QR."}]},{"id":"VID-21","title":"Le hook 9:16 — trois signes, un seul diagnostic","ratio":"9:16","duration":20,"validation":"Garder un seul écran par coupe et des libellés lisibles sur téléphone.","scenes":[{"start":0,"label":"Où se perd le fil du mois ?","direction":"Poser le contexte par un plan ou un carton lisible."},{"start":4,"label":"Le geste à l’écran","direction":"Monter une feuille d’heures, une demande d’absence et un journal fictifs, puis ouvrir la vue groupe."},{"start":9,"label":"Retrouver les sources du mois","direction":"Laisser le résultat à l’écran et montrer où le lire."},{"start":14,"label":"Découvrir l’essai de 14 jours","direction":"Vérifier la destination avant d’incruster une adresse ou un QR."}]},{"id":"VID-22","title":"Témoignage — entretien à préparer","ratio":"9:16","duration":30,"validation":"Attendre l’accord écrit et la validation des citations. Garder l’animatique neutre jusque-là.","scenes":[{"start":0,"label":"Qu’est-ce qui a changé dans votre travail ?","direction":"Poser le contexte par un plan ou un carton lisible."},{"start":6,"label":"Le geste à l’écran","direction":"Préparer quatre questions ouvertes. Tourner les réponses de la personne autorisée et monter ses propres mots."},{"start":15,"label":"Un retour d’expérience documenté","direction":"Laisser le résultat à l’écran et montrer où le lire."},{"start":24,"label":"Voir l’étude de cas après validation","direction":"Vérifier la destination avant d’incruster une adresse ou un QR."}]},{"id":"VID-23","title":"Le pilote en 12 semaines — ce qui se passe, semaine par semaine","ratio":"9:16","duration":30,"validation":"Valider le calendrier de 12 semaines et le périmètre contractuel avant diffusion.","scenes":[{"start":0,"label":"Comment se déroule le pilote ?","direction":"Poser le contexte par un plan ou un carton lisible."},{"start":6,"label":"Le geste à l’écran","direction":"Animer le cadrage, la mise en service, les mesures et la restitution d’un pilote type."},{"start":16,"label":"Un périmètre et des critères écrits","direction":"Laisser le résultat à l’écran et montrer où le lire."},{"start":25,"label":"Préparer un pilote de 12 semaines","direction":"Vérifier la destination avant d’incruster une adresse ou un QR."}]},{"id":"VID-24","title":"Farm OS — ce que la parcelle a rapporte","ratio":"16:9","duration":60,"validation":"Utiliser un jeu fictif cohérent et préciser les coûts renseignés.","scenes":[{"start":0,"label":"Quelles opérations ont pesé sur cette parcelle ?","direction":"Poser le contexte par un plan ou un carton lisible."},{"start":8,"label":"Le geste à l’écran","direction":"Ouvrir l’historique de parcelle et rapprocher une intervention de son coût renseigné."},{"start":29,"label":"Interventions et coûts d’une parcelle","direction":"Laisser le résultat à l’écran et montrer où le lire."},{"start":50,"label":"Préparer un pilote de 12 semaines","direction":"Vérifier la destination avant d’incruster une adresse ou un QR."}]},{"id":"VID-25","title":"Trade OS — le cout rendu, pas le prix du devis","ratio":"16:9","duration":60,"validation":"Rejouer les affectations de frais et la devise utilisée.","scenes":[{"start":0,"label":"Que coûte cette commande à l’arrivée ?","direction":"Poser le contexte par un plan ou un carton lisible."},{"start":8,"label":"Le geste à l’écran","direction":"Ouvrir un dossier d’achat et isoler les frais inclus dans le coût rendu."},{"start":29,"label":"Prix d’achat et frais associés","direction":"Laisser le résultat à l’écran et montrer où le lire."},{"start":50,"label":"Préparer un pilote de 12 semaines","direction":"Vérifier la destination avant d’incruster une adresse ou un QR."}]},{"id":"VID-26","title":"Restaurant 9:16 — le service qui a rapporte quoi","ratio":"9:16","duration":35,"validation":"Cadrer les valeurs fictives et faire vérifier leur calcul.","scenes":[{"start":0,"label":"Un service plein. Quelle marge ?","direction":"Poser le contexte par un plan ou un carton lisible."},{"start":5,"label":"Le geste à l’écran","direction":"Filmer en gros plan les ventes, le coût matière et le récapitulatif du service."},{"start":17,"label":"Le service, ligne par ligne","direction":"Laisser le résultat à l’écran et montrer où le lire."},{"start":28,"label":"Découvrir l’essai de 14 jours","direction":"Vérifier la destination avant d’incruster une adresse ou un QR."}]},{"id":"VID-27","title":"Pharmacie 9:16 — le lot rappele","ratio":"9:16","duration":35,"validation":"Utiliser un lot fictif et montrer uniquement le statut observé.","scenes":[{"start":0,"label":"Quel lot faut-il retrouver ?","direction":"Poser le contexte par un plan ou un carton lisible."},{"start":5,"label":"Le geste à l’écran","direction":"Afficher la recherche par numéro de lot puis le mouvement correspondant."},{"start":17,"label":"Le lot et son mouvement","direction":"Laisser le résultat à l’écran et montrer où le lire."},{"start":28,"label":"Découvrir l’essai de 14 jours","direction":"Vérifier la destination avant d’incruster une adresse ou un QR."}]},{"id":"VID-28","title":"Hotellerie 9:16 — la chambre vendue deux fois","ratio":"9:16","duration":35,"validation":"Utiliser le canal démontré et éliminer la promesse de disponibilité universelle.","scenes":[{"start":0,"label":"La chambre est-elle libre à ces dates ?","direction":"Poser le contexte par un plan ou un carton lisible."},{"start":5,"label":"Le geste à l’écran","direction":"Recadrer le planning sur les dates puis ouvrir la réservation pertinente."},{"start":17,"label":"Dates et état de la chambre","direction":"Laisser le résultat à l’écran et montrer où le lire."},{"start":28,"label":"Découvrir l’essai de 14 jours","direction":"Vérifier la destination avant d’incruster une adresse ou un QR."}]},{"id":"VID-29","title":"Ecole 9:16 — la note saisie trois fois","ratio":"9:16","duration":35,"validation":"Contrôler le compte parent de test et masquer les données nominatives.","scenes":[{"start":0,"label":"La note est-elle publiée ?","direction":"Poser le contexte par un plan ou un carton lisible."},{"start":5,"label":"Le geste à l’écran","direction":"Montrer le changement d’état de la note puis le résultat dans la vue parent."},{"start":17,"label":"Brouillon puis publication","direction":"Laisser le résultat à l’écran et montrer où le lire."},{"start":28,"label":"Découvrir l’essai de 14 jours","direction":"Vérifier la destination avant d’incruster une adresse ou un QR."}]},{"id":"VID-30","title":"Station-service 9:16 — la recette de minuit","ratio":"9:16","duration":35,"validation":"Vérifier le fuseau et la période de clôture du scénario.","scenes":[{"start":0,"label":"Une vente après minuit. Quel relevé ?","direction":"Poser le contexte par un plan ou un carton lisible."},{"start":5,"label":"Le geste à l’écran","direction":"Montrer l’heure de la vente, puis le relevé où elle est rattachée."},{"start":17,"label":"L’heure sur le relevé","direction":"Laisser le résultat à l’écran et montrer où le lire."},{"start":28,"label":"Découvrir l’essai de 14 jours","direction":"Vérifier la destination avant d’incruster une adresse ou un QR."}]},{"id":"VID-31","title":"Sante 9:16 — la facture en retard sur le soin","ratio":"9:16","duration":35,"validation":"Utiliser un jeu de démonstration vide de données réelles.","scenes":[{"start":0,"label":"De quel acte vient la facture ?","direction":"Poser le contexte par un plan ou un carton lisible."},{"start":5,"label":"Le geste à l’écran","direction":"Recadrer la ligne d’acte fictive puis la ligne de facture correspondante."},{"start":17,"label":"L’origine de la ligne facturée","direction":"Laisser le résultat à l’écran et montrer où le lire."},{"start":28,"label":"Découvrir l’essai de 14 jours","direction":"Vérifier la destination avant d’incruster une adresse ou un QR."}]},{"id":"VID-32","title":"VTC 9:16 — le chauffeur d'a cote","ratio":"9:16","duration":35,"validation":"Éviter toute estimation de proximité automatique ou garantie de délai.","scenes":[{"start":0,"label":"Qui prend cette course ?","direction":"Poser le contexte par un plan ou un carton lisible."},{"start":5,"label":"Le geste à l’écran","direction":"Filmer la sélection d’un chauffeur puis l’état de la demande."},{"start":17,"label":"La course et son affectation","direction":"Laisser le résultat à l’écran et montrer où le lire."},{"start":28,"label":"Découvrir l’essai de 14 jours","direction":"Vérifier la destination avant d’incruster une adresse ou un QR."}]},{"id":"VID-33","title":"Livraison — la preuve, pas la promesse","ratio":"16:9","duration":60,"validation":"Utiliser une photo fictive et le mode de preuve réellement configuré.","scenes":[{"start":0,"label":"Comment vérifier la remise du colis ?","direction":"Poser le contexte par un plan ou un carton lisible."},{"start":8,"label":"Le geste à l’écran","direction":"Ouvrir un colis de test, son événement de remise et le justificatif disponible."},{"start":29,"label":"Le statut et sa preuve","direction":"Laisser le résultat à l’écran et montrer où le lire."},{"start":50,"label":"Préparer un pilote de 12 semaines","direction":"Vérifier la destination avant d’incruster une adresse ou un QR."}]},{"id":"VID-34","title":"Bibliotheque — le catalogue qui ne ment pas","ratio":"16:9","duration":60,"validation":"Rejouer prêt et retour avec un lecteur fictif.","scenes":[{"start":0,"label":"Cet exemplaire peut-il être emprunté ?","direction":"Poser le contexte par un plan ou un carton lisible."},{"start":8,"label":"Le geste à l’écran","direction":"Rechercher un ouvrage, ouvrir l’exemplaire et afficher le changement de statut du prêt."},{"start":29,"label":"Le statut de l’exemplaire","direction":"Laisser le résultat à l’écran et montrer où le lire."},{"start":50,"label":"Préparer un pilote de 12 semaines","direction":"Vérifier la destination avant d’incruster une adresse ou un QR."}]},{"id":"VID-35","title":"Flotte et cameras — l'echeance et l'acces","ratio":"16:9","duration":60,"validation":"Vérifier droits et disponibilité de la caméra de test avant de montrer le plan optionnel.","scenes":[{"start":0,"label":"Quel véhicule doit passer en maintenance ?","direction":"Poser le contexte par un plan ou un carton lisible."},{"start":8,"label":"Le geste à l’écran","direction":"Ouvrir une échéance véhicule et son justificatif. Présenter l’accès vidéo dans un plan distinct si prévu."},{"start":29,"label":"L’échéance et le véhicule concerné","direction":"Laisser le résultat à l’écran et montrer où le lire."},{"start":50,"label":"Préparer un pilote de 12 semaines","direction":"Vérifier la destination avant d’incruster une adresse ou un QR."}]},{"id":"VID-36","title":"Retail — l'ecart de caisse calcule, pas raconte","ratio":"16:9","duration":60,"validation":"Vérifier le calcul affiché et les moyens de paiement inclus.","scenes":[{"start":0,"label":"Quel est l’écart à la clôture ?","direction":"Poser le contexte par un plan ou un carton lisible."},{"start":8,"label":"Le geste à l’écran","direction":"Comparer le montant attendu et le comptage fictif, puis ouvrir la clôture."},{"start":29,"label":"Montant attendu, comptage, écart","direction":"Laisser le résultat à l’écran et montrer où le lire."},{"start":50,"label":"Préparer un pilote de 12 semaines","direction":"Vérifier la destination avant d’incruster une adresse ou un QR."}]},{"id":"VID-37","title":"Cagnottes — la collecte verifiable","ratio":"16:9","duration":60,"validation":"Vérifier les chiffres du jeu de test et les informations affichables au public.","scenes":[{"start":0,"label":"Où lire l’état de la collecte ?","direction":"Poser le contexte par un plan ou un carton lisible."},{"start":8,"label":"Le geste à l’écran","direction":"Ouvrir une collecte fictive puis consulter son récapitulatif publié."},{"start":29,"label":"Le récapitulatif de la collecte","direction":"Laisser le résultat à l’écran et montrer où le lire."},{"start":50,"label":"Préparer un pilote de 12 semaines","direction":"Vérifier la destination avant d’incruster une adresse ou un QR."}]},{"id":"VID-38","title":"Cabinet comptable — la piece, le lettrage, l'export","ratio":"16:9","duration":60,"validation":"Tester le format d’export avec un dossier fictif autorisé au cabinet.","scenes":[{"start":0,"label":"De quelle pièce vient cette écriture ?","direction":"Poser le contexte par un plan ou un carton lisible."},{"start":8,"label":"Le geste à l’écran","direction":"Ouvrir une pièce et l’écriture correspondante, puis cadrer l’export sélectionné."},{"start":29,"label":"Pièce, écriture et export","direction":"Laisser le résultat à l’écran et montrer où le lire."},{"start":50,"label":"Préparer un pilote de 12 semaines","direction":"Vérifier la destination avant d’incruster une adresse ou un QR."}]}]</script>
+<script>
+const element = (id) => document.getElementById(id);
+const films = JSON.parse(element('films').textContent);
+const query = new URLSearchParams(location.search);
+const select = element('film');
+const timeline = element('timeline');
+const play = element('play');
+const frame = element('frame');
+let film;
+let position = 0;
+let active = -1;
+let animation = null;
+let buttons = [];
+
+function time(seconds) {
+  const tenths = Math.floor(seconds * 10 + 0.0001);
+  return Math.floor(tenths / 600) + ':' + String((tenths % 600) / 10)
+    .replace('.', ',').padStart(tenths % 10 ? 4 : 2, '0');
+}
+
+function seek(seconds) {
+  position = Math.max(0, Math.min(seconds, film.duration));
+  timeline.value = position;
+  const label = time(position) + ' / ' + time(film.duration);
+  timeline.setAttribute('aria-valuetext', label);
+  element('time').textContent = label;
+  const index = film.scenes.findLastIndex(({ start }) => start <= position);
+  if (index === active) return;
+  active = index;
+  const scene = film.scenes[index];
+  frame.dataset.phase = index === 0 ? 'ouverture' : index === film.scenes.length - 1
+    ? 'sortie' : index === film.scenes.length - 2 ? 'preuve' : 'geste';
+  element('label').textContent = scene.label;
+  element('direction').textContent = scene.direction;
+  buttons.forEach((button, i) => button.setAttribute('aria-pressed', index === i));
+}
+
+function pause() {
+  cancelAnimationFrame(animation);
+  animation = null;
+  play.textContent = 'Lire';
+}
+
+function loadFilm() {
+  pause();
+  film = films.find(({ id }) => id === select.value);
+  active = -1;
+  timeline.max = film.duration;
+  frame.dataset.ratio = film.ratio;
+  element('title').textContent = film.title;
+  element('validation').textContent = film.validation;
+  buttons = film.scenes.map((scene, i) => {
+    const item = document.createElement('li');
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = time(scene.start) + '–' + time(film.scenes[i + 1]?.start ?? film.duration)
+      + ' · ' + (scene.label || 'Capture produit');
+    button.addEventListener('click', () => { pause(); seek(scene.start); });
+    item.append(button);
+    return button;
+  });
+  element('plans').replaceChildren(...buttons.map((button) => button.parentElement));
+  seek(0);
+}
+
+play.addEventListener('click', () => {
+  if (animation !== null) { pause(); return; }
+  if (position >= film.duration) seek(0);
+  const origin = performance.now() - position * 1000;
+  function tick(now) {
+    seek((now - origin) / 1000);
+    if (position >= film.duration) pause();
+    else animation = requestAnimationFrame(tick);
+  }
+  play.textContent = 'Pause';
+  animation = requestAnimationFrame(tick);
+});
+timeline.addEventListener('input', () => { pause(); seek(Number(timeline.value)); });
+select.addEventListener('change', loadFilm);
+for (const { id, title } of films) select.add(new Option(id + ' · ' + title, id));
+if (films.some(({ id }) => id === query.get('film'))) select.value = query.get('film');
+loadFilm();
+const at = Number(query.get('at'));
+if (Number.isFinite(at)) seek(at);
+if (query.get('capture') === '1') document.body.classList.add('capture');
+</script>
+</body>
+</html>
