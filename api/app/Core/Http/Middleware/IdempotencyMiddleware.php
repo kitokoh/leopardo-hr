@@ -37,7 +37,6 @@ class IdempotencyMiddleware
             throw new DomainException('INVALID_IDEMPOTENCY_KEY', 422, 'INVALID_IDEMPOTENCY_KEY');
         }
 
-
         $scope = 'rtmx:'.substr(hash('sha256', serialize([
             $company->getKey(),
             $actor::class,
@@ -81,7 +80,7 @@ class IdempotencyMiddleware
 
                 return new JsonResponse($snapshot['body'], (int) $existing->response_status, [
                     'Idempotent-Replayed' => 'true',
-                ], true);
+                ], json: true);
             }
 
             $response = $write();
@@ -113,7 +112,7 @@ class IdempotencyMiddleware
     }
 
     /**
-     * @param array<array-key, array<mixed>|UploadedFile|null> $files
+     * @param  array<array-key, array<mixed>|UploadedFile|null>  $files
      * @return array<array-key, mixed>
      */
     private function fileFingerprints(array $files): array

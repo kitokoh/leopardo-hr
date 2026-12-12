@@ -201,6 +201,8 @@ jobs:
         run: composer validate --no-check-publish --strict
 
       - name: Verify write replay, roles and tenant isolation
+        id: api_access_tests
+        continue-on-error: true
         working-directory: ./api
         env:
           DB_CONNECTION: pgsql
@@ -216,6 +218,14 @@ jobs:
           tests/Feature/Paiements/PaymentCrossTenantIsolationTest.php
           tests/Feature/Salon/SalonApiTest.php
           tests/Feature/Restaurant/RestaurantPublicSlugOrderTest.php
+
+      - name: Upload targeted API access results
+        if: steps.api_access_tests.outcome == 'success' || steps.api_access_tests.outcome == 'failure'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: api-access-test-results
+          path: api/storage/test-results/api-access.xml
+          if-no-files-found: error
 
       - name: Run backend unit tests
         id: backend_unit_tests
@@ -355,6 +365,10 @@ jobs:
             api/storage/test-results/triage-junit.md
             api/storage/logs/*.log
           if-no-files-found: ignore
+
+      - name: Fail backend job if targeted API access tests failed
+        if: always() && steps.api_access_tests.outcome == 'failure'
+        run: exit 1
 
       - name: Fail backend job if unit tests failed
         if: steps.backend_unit_tests.outcome == 'failure'
