@@ -1,6 +1,6 @@
 # Refonte complète de Verinox
 
-> Statut au 12 décembre 2026 : socle architecture, vitrine, BFF client, console opérateur sans actions métier et registre/contrat d’appartenance client implémentés sur `codex/verinox-rebuild`. L’API liste uniquement les comptes Verinox actifs liés à l’utilisateur courant; les comptes sont distincts des tenants employeur Leopardo. Tests et builds sont encore en cours de validation. Domaines, commandes, paiements, provisioning fournisseur, facturation, support opérationnel et gestion des comptes par opérateur ne sont pas livrés. Aucun déploiement/bascule production n’est autorisé par cette tranche.
+> Statut au 12 décembre 2026 : socle architecture, vitrine, BFF client, console opérateur en lecture seule sur l’annuaire client, et registre/contrat d’appartenance sont implémentés sur `codex/verinox-rebuild`. L’API client liste seulement les comptes actifs liés à l’utilisateur; l’API opérateur exige `verinox.accounts.view` et journalise chaque lecture. Les comptes restent distincts des tenants employeur Leopardo. Builds web validés; l’exécution du test d’isolation PostgreSQL est bloquée tant que le serveur de test local n’est pas démarré. Domaines, commandes, paiements, provisioning fournisseur, facturation, support opérationnel et mutations de comptes ne sont pas livrés. Aucun déploiement/bascule production n’est autorisé par cette tranche.
 
 ## Décision
 

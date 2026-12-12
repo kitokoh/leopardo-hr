@@ -27,8 +27,12 @@ d’une autre société ou empêcher un particulier d’accéder à ses services
    elle doit aussi utiliser le plan de données multi-tenant de Leopardo, un
    tenant explicitement provisionné. La liaison est créée par un cas d’usage
    audité avec invariants et compensation; jamais par égalité implicite d’ID.
-5. La console opérateur et la gestion des membres attendent des permissions
-   Verinox dédiées, MFA, journal d’audit et parcours d’invitation/revocation.
+5. L’annuaire opérateur des comptes est disponible en lecture seule derrière la
+   permission `verinox.accounts.view` et le middleware `platform.mfa`; chaque
+   consultation est inscrite au journal d’audit. Toute mutation des comptes ou
+   des membres reste bloquée jusqu’à la définition des permissions dédiées, de
+   la vérification MFA et des
+   parcours audités d’invitation/révocation.
 
 ## Conséquences
 
