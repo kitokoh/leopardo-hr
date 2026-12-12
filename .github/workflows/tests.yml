@@ -200,6 +200,23 @@ jobs:
         working-directory: ./api
         run: composer validate --no-check-publish --strict
 
+      - name: Verify write replay, roles and tenant isolation
+        working-directory: ./api
+        env:
+          DB_CONNECTION: pgsql
+          DB_HOST: 127.0.0.1
+          DB_DATABASE: leopardo_test
+          DB_SEARCH_PATH: public,shared_tenants
+        run: >-
+          php artisan test --fail-on-empty-test-suite --log-junit=storage/test-results/api-access.xml
+          tests/Feature/Attendance/CheckInTest.php
+          tests/Feature/Platform/IdempotencyMiddlewareTest.php
+          tests/Feature/Platform/PlatformPermissionMatrixDeploymentTest.php
+          tests/Feature/Auth/LastAdministratorAndPlatformMfaTest.php
+          tests/Feature/Paiements/PaymentCrossTenantIsolationTest.php
+          tests/Feature/Salon/SalonApiTest.php
+          tests/Feature/Restaurant/RestaurantPublicSlugOrderTest.php
+
       - name: Run backend unit tests
         id: backend_unit_tests
         continue-on-error: true

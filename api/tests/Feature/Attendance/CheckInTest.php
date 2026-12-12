@@ -63,19 +63,32 @@ class CheckInTest extends TestCase
 
         $this->travelTo(Carbon::parse('2026-04-04 08:00:00', 'UTC'));
 
-        $response = $this->postJson('/api/v1/attendance/check-in', [
+        $headers = ['Authorization' => 'Bearer check-in-test', 'Idempotency-Key' => 'check-in-test-replay'];
+        $payload = [
             'client_time' => '1999-01-01 00:00:00',
             'gps_lat' => 36.7538,
             'gps_lng' => 3.0588,
             'gps_accuracy' => 18.5,
             'device_timezone' => 'Africa/Algiers',
-        ]);
+        ];
 
+        $response = $this->postJson('/api/v1/attendance/check-in', $payload, $headers);
         $response->assertStatus(201);
         $response->assertJsonPath('data.status', 'ontime');
         $response->assertJsonPath('data.timezone', 'UTC');
         $response->assertJsonPath('data.device_timezone', 'Africa/Algiers');
         $response->assertJsonPath('data.gps.accuracy_m', 18.5);
+
+        $this->postJson('/api/v1/attendance/check-in', $payload, $headers)
+            ->assertCreated()
+            ->assertHeader('Idempotent-Replayed', 'true')
+            ->assertJsonPath('data.id', $response->json('data.id'));
+        $this->assertSame(1, AttendanceLog::query()->where('employee_id', $employee->id)->count());
+
+        $employee->forceFill(['status' => 'suspended'])->save();
+        $this->postJson('/api/v1/attendance/check-in', $payload, $headers)
+            ->assertForbidden()
+            ->assertHeaderMissing('Idempotent-Replayed');
 
         $log = AttendanceLog::query()->firstOrFail();
 

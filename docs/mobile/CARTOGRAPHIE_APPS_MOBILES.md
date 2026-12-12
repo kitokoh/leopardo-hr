@@ -88,7 +88,7 @@ passerelle de demande refuserait.
 
 | Verticale (`/…`) | Type `public.discover` | Parcours mobile | Ce qui reste bloqué, et pourquoi |
 |---|---|---|---|
-| `/restaurants` | `restaurant` | **annuaire + fiche + demande** natifs | la **commande** exige `X-Restaurant-Shop-Token`, un jeton par tenant émis au back-office |
+| `/restaurants` | `restaurant` | **annuaire + fiche + commande + suivi** natifs | Commande publique par slug sans jeton boutique. Suivi avec secret. Encaissement selon les moyens activés |
 | `/boutiques` | `retail_shop` | **annuaire + fiche + commande + suivi** natifs (catalogue → panier → `POST /public/market/orders` → suivi par référence + jeton) | — |
 | `/stay` | `hospitality_property` | **annuaire + fiche + réservation + suivi** natifs (dates → disponibilités → `POST …/reservations` → suivi par code) | — |
 | `/entreprises` | `trade_company` | **annuaire + fiche + demande de devis** natifs | le devis **structuré** (lignes, quantités, incoterm) n'existe pas dans le contrat public |
@@ -97,12 +97,7 @@ passerelle de demande refuserait.
 | `/billets` | `travel` | **recherche + fiche + passagers + réservation + paiement + suivi** natifs | — |
 | `/emploi` | `careers` | **annuaire + offres + candidature + suivi** natifs | — |
 
-Autrement dit : **les 8 verticales ont désormais un parcours natif**, et **6 sont
-couvertes de bout en bout**. Les 2 blocages restants ne sont pas des oublis : ils
-sont nommés à l'écran (clé i18n du registre) et listés ici pour la prochaine
-tranche serveur. Le blocage `pharmacy` a été réduit de 2 motifs à 1 : le motif
-`catalog` était **périmé** (le provider public sert bien les officines opt-in),
-seul `contact` reste vrai.
+Huit verticales disposent d’une interface native. La pharmacie reste en lecture seule pour ce parcours et le commerce B2B permet une demande commerciale sans devis structuré. Les contrats mobiles définissent ce que le client appelle. Les paiements et intégrations externes dépendent du prestataire et de la configuration de l’entreprise.
 
 **Historique des livraisons** : #9943 (travel), #9944 (careers), #9945 (pharmacy),
 #9948 (restaurant, retail, hospitality, trade, vtc), #9958 (paiement Billets),

@@ -20,12 +20,9 @@
 ///
 /// ## Ce que le registre ne décide PAS
 ///
-/// Il ne déclare jamais qu'une capacité existe parce qu'elle « devrait »
-/// exister. Les modes ci-dessous sont mesurés sur `api/routes` (voir issue
-/// #9907) : `restaurant` a une boutique publique mais derrière un jeton par
-/// tenant, `pharmacy` n'a ni catalogue ni resolver dans
-/// `PublicProfileLocator::types()`, `travel` et `careers` n'ont aucun provider
-/// `public.discoverable` donc aucune entrée depuis la découverte.
+/// Les modes décrivent les contrats appelés par chaque verticale. Voyage et
+/// emploi ont un point d’entrée dédié. Les motifs dans `blockers` décrivent
+/// les capacités indisponibles dans le parcours actif.
 library;
 
 /// Nature du parcours disponible depuis l'application grand public.

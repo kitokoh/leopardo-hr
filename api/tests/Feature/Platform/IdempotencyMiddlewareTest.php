@@ -4,243 +4,137 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Platform;
 
+use App\Core\Http\Middleware\IdempotencyMiddleware;
+use App\Core\Tenant\Domain\Models\Company;
+use App\Exceptions\DomainException;
+use Illuminate\Auth\GenericUser;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
 use Tests\TestCase;
 
-/**
- * RTMX (#5277) — IdempotencyMiddleware : rejeu sûr des écritures
- * (POST/PUT/PATCH) via le header `Idempotency-Key`.
- *
- * Couvre la spec `.specify/features/5277-rtmx/spec.md` (US2 + US3) :
- * - rejeu à l'identique d'une réponse 2xx pour une retentative (même clé,
- *   même corps, même token) ;
- * - corps différent → traitement frais (signature corps dans la clé) ;
- * - requêtes anonymes jamais dédupliquées ;
- * - échec (non-2xx) jamais mémorisé ;
- * - clé mal formée → 422 `INVALID_IDEMPOTENCY_KEY` localisé ;
- * - verrou anti-course → 409 `IDEMPOTENCY_IN_PROGRESS` ;
- * - clé de cache scopée par token (aucune fuite inter-utilisateur).
- */
 class IdempotencyMiddlewareTest extends TestCase
 {
-    private const KEY = 'rtmx-key-12345678';
+    /** @var array<string, string> */
+    private array $headers;
 
-    private const AUTH = 'Bearer test-rtmx-token-001';
+    private bool $allowed = true;
+
+    private bool $authenticated = true;
+
+    private string $company = 'company-a';
+
+    private int $actor = 1;
+
+    private int $writes = 0;
 
     protected function setUp(): void
     {
         parent::setUp();
+        $this->headers = ['Authorization' => 'Bearer test-replay-token', 'Idempotency-Key' => (string) Str::uuid()];
 
-        Route::prefix('api')->middleware('api')->group(function (): void {
-            Route::post('/_test/rtmx-idem', fn (Request $request) => response()->json([
-                'received' => $request->input('n'),
-                'id' => (string) Str::uuid(),
-            ]));
+        Gate::define('test-replay-write', fn (GenericUser $user): bool => $this->allowed);
+        Route::middleware('api')->post('/api/_test/replay', function (Request $request, IdempotencyMiddleware $replay): JsonResponse {
+            abort_unless($this->authenticated, 401);
+            $actor = new GenericUser(['id' => $this->actor]);
+            $request->setUserResolver(fn (): GenericUser => $actor);
+            $company = new Company;
+            $company->setAttribute('id', $this->company);
+            $request->attributes->set('company', $company);
+            Gate::forUser($actor)->authorize('test-replay-write');
 
-            $attempts = 0;
-            Route::post('/_test/rtmx-fail', function () use (&$attempts): JsonResponse {
-                $attempts++;
+            return $replay->runAfterAuthorization($request, function () use ($request, $replay): JsonResponse {
+                $this->writes++;
+                if ($request->boolean('concurrent')) {
+                    try {
+                        $replay->runAfterAuthorization($request, fn (): JsonResponse => response()->json(['unexpected' => ++$this->writes]));
+                        $this->fail('A duplicate entered the write callback while the first held the lock.');
+                    } catch (DomainException $e) {
+                        $this->assertSame('IDEMPOTENCY_IN_PROGRESS', $e->getMessage());
+                    }
+                }
 
-                return response()->json(['attempt' => $attempts], 422);
+                if ($request->boolean('abort') && $this->writes === 1) {
+                    abort(422);
+                }
+
+                if ($request->boolean('reject')) {
+                    return response()->json(['sequence' => $this->writes], 422);
+                }
+
+                return response()->json(['sequence' => $this->writes, '_auth' => ['token' => 'test-secret']], 201);
             });
-
-            // #8052 — simule la réponse d'une route derrière `token.refresh` :
-            // un token Sanctum EN CLAIR est injecté dans le corps (`_auth`).
-            Route::post('/_test/rtmx-auth-leak', fn (): JsonResponse => response()->json([
-                'ok' => true,
-                'id' => (string) Str::uuid(),
-                '_auth' => [
-                    'token_refreshed' => true,
-                    'token' => 'plain-secret-token-8052',
-                    'expires_at' => '2030-01-01T00:00:00+00:00',
-                ],
-            ]));
         });
     }
 
-    public function test_degraded_cache_does_not_block_writes_or_500(): void
+    public function test_replays_only_after_current_access_checks(): void
     {
-        // #6557 — Redis injoignable : les erreurs cache sont avalées
-        // (fail-open journalisé) — la requête est traitée normalement, pas de
-        // 500 ni de 409 permanent.
-        Cache::shouldReceive('get')->andThrow(new \RuntimeException('redis down'));
-        Cache::shouldReceive('add')->andThrow(new \RuntimeException('redis down'));
-        Cache::shouldReceive('put')->andThrow(new \RuntimeException('redis down'));
-        Cache::shouldReceive('forget')->andThrow(new \RuntimeException('redis down'));
+        $this->postJson('/api/_test/replay', [], $this->headers)->assertCreated()->assertJsonPath('sequence', 1);
+        $this->postJson('/api/_test/replay', [], $this->headers)->assertCreated()
+            ->assertHeader('Idempotent-Replayed', 'true')->assertJsonPath('sequence', 1)->assertJsonMissingPath('_auth');
 
-        $response = $this->postJson('/api/_test/rtmx-idem', ['n' => 42], [
-            'Authorization' => self::AUTH,
-            'Idempotency-Key' => 'rtmx-degraded-key-001',
-        ]);
+        $this->allowed = false;
+        $this->postJson('/api/_test/replay', [], $this->headers)->assertForbidden()->assertHeaderMissing('Idempotent-Replayed');
 
-        $response->assertOk();
-        $this->assertSame(42, $response->json('received'));
+        $this->authenticated = false;
+        $this->postJson('/api/_test/replay', [], $this->headers)->assertUnauthorized()->assertHeaderMissing('Idempotent-Replayed');
+        $this->assertSame(1, $this->writes);
     }
 
-    public function test_without_key_every_request_is_processed(): void
+    public function test_scopes_replay_to_resolved_company_and_actor(): void
     {
-        $first = $this->postJson('/api/_test/rtmx-idem', ['n' => 1], ['Authorization' => self::AUTH]);
-        $second = $this->postJson('/api/_test/rtmx-idem', ['n' => 1], ['Authorization' => self::AUTH]);
-
-        $first->assertOk();
-        $second->assertOk();
-        $this->assertNotSame(
-            $first->json('id'),
-            $second->json('id'),
-            'Sans Idempotency-Key, chaque requête doit être exécutée.'
-        );
+        $this->postJson('/api/_test/replay', [], $this->headers)->assertCreated()->assertJsonPath('sequence', 1);
+        $this->company = 'company-b';
+        $this->postJson('/api/_test/replay', [], $this->headers)->assertCreated()
+            ->assertHeaderMissing('Idempotent-Replayed')->assertJsonPath('sequence', 2);
+        $this->company = 'company-a';
+        $this->actor = 2;
+        $this->postJson('/api/_test/replay', [], $this->headers)->assertCreated()
+            ->assertHeaderMissing('Idempotent-Replayed')->assertJsonPath('sequence', 3);
+        $this->actor = 1;
+        $this->postJson('/api/_test/replay', [], $this->headers)->assertCreated()->assertJsonPath('sequence', 1);
     }
 
-    public function test_same_key_and_body_replays_stored_response(): void
+    public function test_writes_once_while_locked_and_replays_after_release(): void
     {
-        $first = $this->postJson(
-            '/api/_test/rtmx-idem',
-            ['n' => 7],
-            ['Authorization' => self::AUTH, 'Idempotency-Key' => self::KEY]
-        );
-        $first->assertOk()->assertHeaderMissing('Idempotent-Replayed');
-
-        $second = $this->postJson(
-            '/api/_test/rtmx-idem',
-            ['n' => 7],
-            ['Authorization' => self::AUTH, 'Idempotency-Key' => self::KEY]
-        );
-
-        $second->assertOk();
-        $second->assertHeader('Idempotent-Replayed', 'true');
-        $this->assertSame($first->json('id'), $second->json('id'), 'La réponse doit être rejouée à l\'identique.');
-        $this->assertSame(200, $second->getStatusCode());
+        $body = ['concurrent' => true];
+        $this->postJson('/api/_test/replay', $body, $this->headers)->assertCreated()->assertJsonPath('sequence', 1);
+        $this->postJson('/api/_test/replay', $body, $this->headers)->assertCreated()
+            ->assertHeader('Idempotent-Replayed', 'true')->assertJsonPath('sequence', 1);
+        $this->assertSame(1, $this->writes);
     }
 
-    public function test_same_key_with_different_body_is_processed_freshly(): void
+    public function test_different_body_and_failed_responses_are_processed(): void
     {
-        $first = $this->postJson(
-            '/api/_test/rtmx-idem',
-            ['n' => 1],
-            ['Authorization' => self::AUTH, 'Idempotency-Key' => self::KEY]
-        );
-        $second = $this->postJson(
-            '/api/_test/rtmx-idem',
-            ['n' => 2],
-            ['Authorization' => self::AUTH, 'Idempotency-Key' => self::KEY]
-        );
-
-        $first->assertOk();
-        $second->assertOk()->assertHeaderMissing('Idempotent-Replayed');
-        $this->assertSame(1, $first->json('received'));
-        $this->assertSame(2, $second->json('received'));
-        $this->assertNotSame($first->json('id'), $second->json('id'));
+        $this->postJson('/api/_test/replay', ['value' => 1], $this->headers)->assertCreated()->assertJsonPath('sequence', 1);
+        $this->postJson('/api/_test/replay', ['value' => 2], $this->headers)->assertCreated()->assertJsonPath('sequence', 2);
+        $this->postJson('/api/_test/replay', ['reject' => true], $this->headers)->assertUnprocessable()->assertJsonPath('sequence', 3);
+        $this->postJson('/api/_test/replay', ['reject' => true], $this->headers)->assertUnprocessable()->assertJsonPath('sequence', 4);
     }
 
-    public function test_anonymous_requests_are_never_deduplicated(): void
+    public function test_requests_without_a_key_continue_and_malformed_keys_are_rejected(): void
     {
-        $first = $this->postJson('/api/_test/rtmx-idem', ['n' => 5], ['Idempotency-Key' => self::KEY]);
-        $second = $this->postJson('/api/_test/rtmx-idem', ['n' => 5], ['Idempotency-Key' => self::KEY]);
-
-        $first->assertOk();
-        $second->assertOk();
-        $this->assertNotSame($first->json('id'), $second->json('id'));
+        $this->postJson('/api/_test/replay')->assertCreated()->assertJsonPath('sequence', 1);
+        $this->postJson('/api/_test/replay')->assertCreated()->assertJsonPath('sequence', 2);
+        $this->postJson('/api/_test/replay', [], array_replace($this->headers, ['Idempotency-Key' => 'bad']))
+            ->assertUnprocessable()->assertJsonPath('error', 'INVALID_IDEMPOTENCY_KEY');
+        $this->assertSame(2, $this->writes);
     }
 
-    public function test_failed_responses_are_not_cached(): void
+    public function test_exception_rolls_back_the_reservation(): void
     {
-        $headers = ['Authorization' => self::AUTH, 'Idempotency-Key' => self::KEY];
-
-        $this->postJson('/api/_test/rtmx-fail', ['n' => 1], $headers)->assertStatus(422)->assertJsonPath('attempt', 1);
-        $this->postJson('/api/_test/rtmx-fail', ['n' => 1], $headers)->assertStatus(422)->assertJsonPath('attempt', 2);
+        $body = ['abort' => true];
+        $this->postJson('/api/_test/replay', $body, $this->headers)->assertUnprocessable();
+        $this->postJson('/api/_test/replay', $body, $this->headers)->assertCreated()->assertJsonPath('sequence', 2);
+        $this->postJson('/api/_test/replay', $body, $this->headers)->assertHeader('Idempotent-Replayed', 'true');
     }
 
-    public function test_malformed_key_returns_localized_422(): void
+    public function test_key_does_not_enable_replay_on_a_route_that_has_not_opted_in(): void
     {
-        $this->postJson('/api/_test/rtmx-idem', ['n' => 1], [
-            'Authorization' => self::AUTH,
-            'Idempotency-Key' => 'abc',
-        ])
-            ->assertStatus(422)
-            ->assertJsonPath('error', 'INVALID_IDEMPOTENCY_KEY')
-            ->assertJsonPath('message', 'INVALID_IDEMPOTENCY_KEY')
-            ->assertJsonPath('localized_message', __('errors.INVALID_IDEMPOTENCY_KEY'));
-    }
-
-    public function test_concurrent_identical_request_returns_409(): void
-    {
-        $body = '{"n":7}';
-        $signature = sha1('POST|/api/_test/rtmx-idem|'.sha1($body));
-        $lockKey = 'rtmx:idem:'.sha1(self::AUTH).':'.self::KEY.':'.$signature.':lock';
-        Cache::add($lockKey, (string) time(), 60);
-
-        $this->postJson('/api/_test/rtmx-idem', ['n' => 7], [
-            'Authorization' => self::AUTH,
-            'Idempotency-Key' => self::KEY,
-        ])
-            ->assertStatus(409)
-            ->assertJsonPath('error', 'IDEMPOTENCY_IN_PROGRESS')
-            ->assertJsonPath('message', 'IDEMPOTENCY_IN_PROGRESS')
-            ->assertJsonPath('localized_message', __('errors.IDEMPOTENCY_IN_PROGRESS'));
-    }
-
-    public function test_cache_key_is_scoped_per_token(): void
-    {
-        $headersA = ['Authorization' => self::AUTH, 'Idempotency-Key' => self::KEY];
-        $headersB = ['Authorization' => 'Bearer test-rtmx-token-002', 'Idempotency-Key' => self::KEY];
-
-        $first = $this->postJson('/api/_test/rtmx-idem', ['n' => 9], $headersA);
-        $second = $this->postJson('/api/_test/rtmx-idem', ['n' => 9], $headersB);
-
-        $first->assertOk();
-        $second->assertOk()->assertHeaderMissing('Idempotent-Replayed');
-        $this->assertNotSame(
-            $first->json('id'),
-            $second->json('id'),
-            'Deux tokens différents ne doivent jamais partager la réponse idempotente.'
-        );
-    }
-
-    public function test_snapshot_never_persists_auth_token_8052(): void
-    {
-        // #8052 — la réponse DIRECTE livre `_auth` au client (canal sûr,
-        // cf. #5581), mais le snapshot mémorisé dans le cache ne doit JAMAIS
-        // contenir le token en clair, et un rejeu ne doit pas le renvoyer.
-        $headers = ['Authorization' => self::AUTH, 'Idempotency-Key' => 'rtmx-auth-strip-001'];
-
-        $first = $this->postJson('/api/_test/rtmx-auth-leak', [], $headers);
-        $first->assertOk();
-        $first->assertHeaderMissing('Idempotent-Replayed');
-        $this->assertSame('plain-secret-token-8052', $first->json('_auth.token'));
-
-        $second = $this->postJson('/api/_test/rtmx-auth-leak', [], $headers);
-        $second->assertOk();
-        $second->assertHeader('Idempotent-Replayed', 'true');
-        $this->assertSame($first->json('id'), $second->json('id'), 'Le corps métier est bien rejoué à l\'identique.');
-        $this->assertNull($second->json('_auth'), 'Le rejeu ne doit jamais contenir `_auth`.');
-        $this->assertStringNotContainsString(
-            'plain-secret-token-8052',
-            (string) $second->getContent(),
-            'Aucun token en clair ne doit être persisté ni rejoué depuis le cache.'
-        );
-    }
-
-    public function test_cache_store_outage_degrades_gracefully_instead_of_500(): void
-    {
-        // #6557 — une panne du stockage de cache (Redis injoignable, store
-        // dégradé) ne doit JAMAIS transformer une requête légitime en 500 :
-        // le middleware journalise et laisse la requête s'exécuter.
-        Cache::shouldReceive('get')
-            ->once()
-            ->andThrow(new \RuntimeException('Connection refused — Redis down'));
-
-        $response = $this->postJson(
-            '/api/_test/rtmx-idem',
-            ['n' => 3],
-            ['Authorization' => self::AUTH, 'Idempotency-Key' => self::KEY]
-        );
-
-        $response->assertOk();
-        $response->assertHeaderMissing('Idempotent-Replayed');
-        $this->assertNotNull($response->json('id'));
+        Route::middleware('api')->post('/api/_test/ordinary-write', fn (): JsonResponse => response()->json(['sequence' => ++$this->writes]));
+        $this->postJson('/api/_test/ordinary-write', [], $this->headers)->assertOk()->assertJsonPath('sequence', 1);
+        $this->postJson('/api/_test/ordinary-write', [], $this->headers)->assertOk()->assertJsonPath('sequence', 2);
     }
 }

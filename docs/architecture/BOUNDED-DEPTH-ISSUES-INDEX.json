@@ -2,17 +2,17 @@
   "_meta": {
     "title": "Bounded context deep-maturity index",
     "repository": "kitokoh/leopardo-hr",
-    "updated": "2026-10-20",
-    "authority": "docs/architecture/BC-CARTOGRAPHY-AUDIT.md (état constaté)",
+    "updated": "2026-12-12",
+    "authority": "dev-hub/governance/bounded-context-registry.json (inventaire) ; reports (preuve documentaire historique)",
     "rules": [
-      "status=audited : au moins un rapport de maturité existe dans docs/architecture/maturity/",
-      "status=not_started : aucun rapport et aucune issue DEP dédiée",
-      "issue_state reflète l'état GitHub réel vérifié le 2026-10-20 (les 26 issues DEP-BC01..BC26 sont fermées)"
+      "audited : au moins un rapport est référencé dans docs/architecture/maturity/ ; le statut décrit la documentation historique, y compris pour un contexte planifié",
+      "not_started : aucun rapport de maturité référencé dans cet index ; du code ou des tickets de livraison peuvent exister",
+      "L’état de livraison et les résultats CI sont documentés dans docs/architecture/AUDIT-API-44-BC.md."
     ],
     "counts": {
-      "bounded_contexts": 37,
+      "bounded_contexts": 44,
       "audited": 26,
-      "not_started": 11,
+      "not_started": 18,
       "reports_on_disk": 33
     }
   },
@@ -474,9 +474,86 @@
       "reports": []
     },
     {
+      "key": "DEP-BC37",
+      "bc": "BC-37",
+      "title": "[DEP-BC37] Deep maturity — BC-37 FARM OS",
+      "priority": "P1",
+      "number": null,
+      "url": null,
+      "issue_state": "none",
+      "status": "not_started",
+      "reports": []
+    },
+    {
       "key": "DEP-BC38",
       "bc": "BC-38",
       "title": "[DEP-BC38] Deep maturity — BC-38 PAIEMENTS",
+      "priority": "P1",
+      "number": null,
+      "url": null,
+      "issue_state": "none",
+      "status": "not_started",
+      "reports": []
+    },
+    {
+      "key": "DEP-BC39",
+      "bc": "BC-39",
+      "title": "[DEP-BC39] Deep maturity — BC-39 PAGES",
+      "priority": "P1",
+      "number": null,
+      "url": null,
+      "issue_state": "none",
+      "status": "not_started",
+      "reports": []
+    },
+    {
+      "key": "DEP-BC40",
+      "bc": "BC-40",
+      "title": "[DEP-BC40] Deep maturity — BC-40 LIBRARY",
+      "priority": "P1",
+      "number": null,
+      "url": null,
+      "issue_state": "none",
+      "status": "not_started",
+      "reports": []
+    },
+    {
+      "key": "DEP-BC41",
+      "bc": "BC-41",
+      "title": "[DEP-BC41] Deep maturity — BC-41 BRANDING",
+      "priority": "P1",
+      "number": null,
+      "url": null,
+      "issue_state": "none",
+      "status": "not_started",
+      "reports": []
+    },
+    {
+      "key": "DEP-BC42",
+      "bc": "BC-42",
+      "title": "[DEP-BC42] Deep maturity — BC-42 PRODUCTION",
+      "priority": "P1",
+      "number": null,
+      "url": null,
+      "issue_state": "none",
+      "status": "not_started",
+      "reports": []
+    },
+    {
+      "key": "DEP-BC43",
+      "bc": "BC-43",
+      "title": "[DEP-BC43] Deep maturity — BC-43 SALON",
+      "priority": "P1",
+      "number": null,
+      "url": null,
+      "issue_state": "none",
+      "status": "not_started",
+      "reports": []
+    },
+    {
+      "key": "DEP-BC44",
+      "bc": "BC-44",
+      "title": "[DEP-BC44] Deep maturity — BC-44 EVENTS",
       "priority": "P1",
       "number": null,
       "url": null,

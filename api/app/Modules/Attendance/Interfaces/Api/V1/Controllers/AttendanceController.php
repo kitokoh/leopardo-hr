@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Attendance\Interfaces\Api\V1\Controllers;
 
 use App\Core\Auth\Domain\Models\Employee;
+use App\Core\Http\Middleware\IdempotencyMiddleware;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Api\V1\AttendanceLogResource;
 use App\Http\Resources\Api\V1\AttendanceTodayResource;
@@ -53,36 +54,40 @@ class AttendanceController extends Controller
         private readonly AttendanceCorrectionPresenter $presenter,
     ) {}
 
-    public function checkIn(CheckInRequest $request): JsonResponse
+    public function checkIn(CheckInRequest $request, IdempotencyMiddleware $replay): JsonResponse
     {
         $this->authorize('checkIn', AttendanceLog::class);
 
         /** @var Employee $employee */
         $employee = $request->user();
 
-        $log = $this->attendanceService->checkIn(
-            employee: $employee,
-            dto: CheckInDTO::fromRequest($request),
-        );
+        return $replay->runAfterAuthorization($request, function () use ($employee, $request): JsonResponse {
+            $log = $this->attendanceService->checkIn(
+                employee: $employee,
+                dto: CheckInDTO::fromRequest($request),
+            );
 
-        return (new AttendanceLogResource($log))
-            ->response()
-            ->setStatusCode(201);
+            return (new AttendanceLogResource($log))
+                ->response()
+                ->setStatusCode(201);
+        });
     }
 
-    public function checkOut(CheckOutRequest $request): JsonResponse
+    public function checkOut(CheckOutRequest $request, IdempotencyMiddleware $replay): JsonResponse
     {
         $this->authorize('checkOut', AttendanceLog::class);
 
         /** @var Employee $employee */
         $employee = $request->user();
 
-        $log = $this->attendanceService->checkOut(
-            employee: $employee,
-            dto: CheckInDTO::fromRequest($request),
-        );
+        return $replay->runAfterAuthorization($request, function () use ($employee, $request): JsonResponse {
+            $log = $this->attendanceService->checkOut(
+                employee: $employee,
+                dto: CheckInDTO::fromRequest($request),
+            );
 
-        return (new AttendanceLogResource($log))->response();
+            return (new AttendanceLogResource($log))->response();
+        });
     }
 
     public function today(AttendanceTodayRequest $request): JsonResponse

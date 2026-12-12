@@ -3,7 +3,7 @@
     "title": "Bounded Context Registry — Leopardo HR",
     "description": "Registre canonique machine-readable des bounded contexts (MAT-001, issue #5859). Référence humaine : docs/architecture/BOUNDED-CONTEXT-REGISTRY-AGENT-PLAN.md (plan de gouvernance, PR agent-readiness).",
     "maintained_by": "dev-hub/tools/check-bounded-context-registry.sh (garde CI)",
-    "updated": "2026-12-05"
+    "updated": "2026-12-12"
   },
   "_shared_exceptions": [
     {
@@ -1340,7 +1340,7 @@
       "code": "BC-44",
       "name": "EVENTS",
       "context": "Events",
-      "responsibility": "Plateforme evenementielle (EVT-01..09, #10284) : creation et publication d'un evenement, grille de billets et commandes avec places, invitations et reponses, plan de taches et prestataires, budget par ligne, puis controle d'acces a l'entree (check-in) a partir d'un billet valide. Le module tient son propre referentiel (billets, invites, prestataires, budget) et n'ecrit dans aucune table d'un autre contexte. Hors perimetre : paiement en ligne de la billetterie (BC-14 Paiements, appele par port), comptabilite des recettes d'evenement (BC-05).",
+      "responsibility": "Plateforme evenementielle (EVT-01..09, #10284) : creation et publication d'un evenement, grille de billets et commandes avec places, invitations et reponses, plan de taches et prestataires, budget par ligne, puis controle d'acces a l'entree (check-in) a partir d'un billet valide. Le module tient son propre referentiel (billets, invites, prestataires, budget) et n'ecrit dans aucune table d'un autre contexte. Hors perimetre : paiement en ligne de la billetterie (BC-38 Paiements, via un port), comptabilite des recettes d'evenement (BC-08).",
       "owner": "Agent BC-EVENTS",
       "priority": "P1",
       "status": "active",
