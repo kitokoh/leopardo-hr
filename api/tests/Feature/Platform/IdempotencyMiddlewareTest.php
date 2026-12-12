@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Platform;
 
-use App\Core\Http\Middleware\IdempotencyMiddleware;
+use App\Core\Http\Contracts\AuthorizedWriteReplay;
 use App\Core\Tenant\Domain\Models\Company;
 use App\Exceptions\DomainException;
 use Illuminate\Auth\GenericUser;
@@ -36,7 +36,7 @@ class IdempotencyMiddlewareTest extends TestCase
         $this->headers = ['Authorization' => 'Bearer test-replay-token', 'Idempotency-Key' => (string) Str::uuid()];
 
         Gate::define('test-replay-write', fn (GenericUser $user): bool => $this->allowed);
-        Route::middleware('api')->post('/api/_test/replay', function (Request $request, IdempotencyMiddleware $replay): JsonResponse {
+        Route::middleware('api')->post('/api/_test/replay', function (Request $request, AuthorizedWriteReplay $replay): JsonResponse {
             abort_unless($this->authenticated, 401);
             $actor = new GenericUser(['id' => $this->actor]);
             $request->setUserResolver(fn (): GenericUser => $actor);

@@ -1,7 +1,9 @@
 <?php
 
 use App\AI\Exceptions\TokenBudgetExceededException;
+use App\Core\Http\Contracts\AuthorizedWriteReplay;
 use App\Core\Http\Middleware\HttpCacheMiddleware;
+use App\Core\Http\Middleware\IdempotencyMiddleware;
 use App\Exceptions\AccountLockedException;
 use App\Exceptions\DomainException;
 use App\Http\Middleware\AdminMiddleware;
@@ -52,6 +54,7 @@ use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 
 return Application::configure(basePath: dirname(__DIR__))
+    ->withBindings([AuthorizedWriteReplay::class => IdempotencyMiddleware::class])
     // #9741 — `Application::configure()` active la DÉCOUVERTE d'événements par
     // défaut (Laravel 11). Ce dépôt enregistre tous ses listeners
     // explicitement dans `App\Providers\EventServiceProvider::$listen`, donc

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Core\Http\Middleware;
 
+use App\Core\Http\Contracts\AuthorizedWriteReplay;
 use App\Core\Tenant\Domain\Models\Company;
 use App\Exceptions\DomainException;
 use Closure;
@@ -15,7 +16,7 @@ use Illuminate\Support\Facades\DB;
 /**
  * Rejoue une écriture explicitement inscrite par le contrôleur après validation et autorisation.
  */
-class IdempotencyMiddleware
+class IdempotencyMiddleware implements AuthorizedWriteReplay
 {
     private const TTL_SECONDS = 86400;
 

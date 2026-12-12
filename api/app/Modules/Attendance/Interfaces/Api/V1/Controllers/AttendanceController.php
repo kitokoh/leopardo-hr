@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Attendance\Interfaces\Api\V1\Controllers;
 
 use App\Core\Auth\Domain\Models\Employee;
-use App\Core\Http\Middleware\IdempotencyMiddleware;
+use App\Core\Http\Contracts\AuthorizedWriteReplay;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Api\V1\AttendanceLogResource;
 use App\Http\Resources\Api\V1\AttendanceTodayResource;
@@ -54,7 +54,7 @@ class AttendanceController extends Controller
         private readonly AttendanceCorrectionPresenter $presenter,
     ) {}
 
-    public function checkIn(CheckInRequest $request, IdempotencyMiddleware $replay): JsonResponse
+    public function checkIn(CheckInRequest $request, AuthorizedWriteReplay $replay): JsonResponse
     {
         $this->authorize('checkIn', AttendanceLog::class);
 
@@ -73,7 +73,7 @@ class AttendanceController extends Controller
         });
     }
 
-    public function checkOut(CheckOutRequest $request, IdempotencyMiddleware $replay): JsonResponse
+    public function checkOut(CheckOutRequest $request, AuthorizedWriteReplay $replay): JsonResponse
     {
         $this->authorize('checkOut', AttendanceLog::class);
 

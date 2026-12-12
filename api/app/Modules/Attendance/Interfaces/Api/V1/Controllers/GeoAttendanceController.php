@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Attendance\Interfaces\Api\V1\Controllers;
 
 use App\Core\Auth\Domain\Models\Employee;
-use App\Core\Http\Middleware\IdempotencyMiddleware;
+use App\Core\Http\Contracts\AuthorizedWriteReplay;
 use App\Http\Controllers\Controller;
 use App\Modules\Attendance\Application\Actions\ProcessGeoEntry;
 use App\Modules\Attendance\Application\Actions\ProcessGeoExit;
@@ -32,7 +32,7 @@ class GeoAttendanceController extends Controller
      *
      * Reçoit un événement zone_enter ou zone_exit depuis le mobile.
      */
-    public function event(GeoEventRequest $request, IdempotencyMiddleware $replay): JsonResponse
+    public function event(GeoEventRequest $request, AuthorizedWriteReplay $replay): JsonResponse
     {
         return $replay->runAfterAuthorization($request, fn (): JsonResponse => $this->processEvent($request));
     }

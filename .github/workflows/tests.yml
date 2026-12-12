@@ -211,6 +211,7 @@ jobs:
           DB_SEARCH_PATH: public,shared_tenants
         run: >-
           php artisan test --fail-on-empty-test-suite --log-junit=storage/test-results/api-access.xml
+          tests/Unit/Architecture/IdentityLayerBoundariesArchitectureTest.php
           tests/Feature/Attendance/CheckInTest.php
           tests/Feature/Platform/IdempotencyMiddlewareTest.php
           tests/Feature/Platform/PlatformPermissionMatrixDeploymentTest.php
