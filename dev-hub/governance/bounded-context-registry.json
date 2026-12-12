@@ -1363,6 +1363,185 @@
         "BC-01",
         "BC-02"
       ]
+    },
+    {
+      "code": "BC-45",
+      "name": "VERINOX_COMMERCE",
+      "context": "Verinox Commerce & Orders",
+      "responsibility": "Offres Verinox, panier, commande, instantané immuable des prix et conditions acceptées, coupons, checkout et orchestration du fulfillment. Ne possède ni le ledger de paiement, ni les factures officielles, ni l'état des ressources provisionnées.",
+      "owner": "À affecter — Verinox",
+      "priority": "P1",
+      "status": "planned",
+      "paths": [
+        {
+          "path": "api/app/Modules/VerinoxCommerce",
+          "status": "planned"
+        }
+      ],
+      "routes": [],
+      "migrations": [],
+      "events": [],
+      "dependencies": [
+        "BC-02",
+        "BC-03",
+        "BC-11",
+        "BC-13",
+        "BC-14",
+        "BC-21",
+        "BC-28",
+        "BC-38"
+      ]
+    },
+    {
+      "code": "BC-46",
+      "name": "DOMAIN_SERVICES",
+      "context": "Domain registration, transfer & DNS",
+      "responsibility": "Recherche de disponibilité, enregistrement, transfert EPP, identité du titulaire, renouvellement, verrou, DNS et cycle d'état registrar. Ne possède ni les commandes ni le paiement.",
+      "owner": "À affecter — Verinox",
+      "priority": "P1",
+      "status": "planned",
+      "paths": [
+        {
+          "path": "api/app/Modules/DomainServices",
+          "status": "planned"
+        }
+      ],
+      "routes": [],
+      "migrations": [],
+      "events": [],
+      "dependencies": [
+        "BC-02",
+        "BC-03",
+        "BC-13",
+        "BC-14",
+        "BC-45"
+      ]
+    },
+    {
+      "code": "BC-47",
+      "name": "HOSTING_SERVICES",
+      "context": "Shared hosting & business email lifecycle",
+      "responsibility": "Comptes d'hébergement partagé et d'e-mail, quotas, activation, changement d'offre, suspension, réactivation et résiliation via adaptateurs fournisseur. Exclut la vente, le paiement et les VDS.",
+      "owner": "À affecter — Verinox",
+      "priority": "P1",
+      "status": "planned",
+      "paths": [
+        {
+          "path": "api/app/Modules/HostingServices",
+          "status": "planned"
+        }
+      ],
+      "routes": [],
+      "migrations": [],
+      "events": [],
+      "dependencies": [
+        "BC-02",
+        "BC-03",
+        "BC-13",
+        "BC-14",
+        "BC-45"
+      ]
+    },
+    {
+      "code": "BC-48",
+      "name": "COMPUTE_SERVICES",
+      "context": "VDS/VPS compute control plane",
+      "responsibility": "Instances VDS/VPS, tailles, images, démarrage/arrêt, réinstallation, snapshots, pare-feu, consoles éphémères, quotas et opérations privilégiées via adaptateur hyperviseur. Ne conserve aucun secret hyperviseur dans le frontend.",
+      "owner": "À affecter — Verinox",
+      "priority": "P1",
+      "status": "planned",
+      "paths": [
+        {
+          "path": "api/app/Modules/ComputeServices",
+          "status": "planned"
+        }
+      ],
+      "routes": [],
+      "migrations": [],
+      "events": [],
+      "dependencies": [
+        "BC-02",
+        "BC-03",
+        "BC-14",
+        "BC-45"
+      ]
+    },
+    {
+      "code": "BC-49",
+      "name": "CUSTOMER_SUPPORT",
+      "context": "Customer support & knowledge base",
+      "responsibility": "Tickets de support, files, SLA, pièces jointes protégées, articles d'aide, escalade et liaison aux incidents/status. Ne possède ni les ressources d'infrastructure ni les conversations CRM génériques.",
+      "owner": "À affecter — Verinox",
+      "priority": "P1",
+      "status": "planned",
+      "paths": [
+        {
+          "path": "api/app/Modules/CustomerSupport",
+          "status": "planned"
+        }
+      ],
+      "routes": [],
+      "migrations": [],
+      "events": [],
+      "dependencies": [
+        "BC-02",
+        "BC-03",
+        "BC-11",
+        "BC-13",
+        "BC-14",
+        "BC-20"
+      ]
+    },
+    {
+      "code": "BC-50",
+      "name": "BACKUP_SERVICES",
+      "context": "Backup policies, retention & restoration",
+      "responsibility": "Client-visible backup plans, schedules, retention, restore points, integrity verification and restore jobs for hosting files, databases, mail and managed VDS backups. Compute retains only short-lived operational snapshots; backup copies and restore state are owned here.",
+      "owner": "À affecter — Verinox",
+      "priority": "P1",
+      "status": "planned",
+      "paths": [
+        {
+          "path": "api/app/Modules/BackupServices",
+          "status": "planned"
+        }
+      ],
+      "routes": [],
+      "migrations": [],
+      "events": [],
+      "dependencies": [
+        "BC-02",
+        "BC-03",
+        "BC-14",
+        "BC-45",
+        "BC-47",
+        "BC-48"
+      ]
+    },
+    {
+      "code": "BC-51",
+      "name": "RESELLER_CHANNEL",
+      "context": "Reseller accounts & delegated customer access",
+      "responsibility": "Reseller enrollment, delegated sub-customer scopes, wholesale offers and limits, linked service orders and reseller lifecycle. Commissions and white-label branding stay out of scope until commercial and legal rules are confirmed.",
+      "owner": "À affecter — Verinox",
+      "priority": "P1",
+      "status": "planned",
+      "paths": [
+        {
+          "path": "api/app/Modules/ResellerChannel",
+          "status": "planned"
+        }
+      ],
+      "routes": [],
+      "migrations": [],
+      "events": [],
+      "dependencies": [
+        "BC-02",
+        "BC-03",
+        "BC-11",
+        "BC-45",
+        "BC-47"
+      ]
     }
   ]
 }
