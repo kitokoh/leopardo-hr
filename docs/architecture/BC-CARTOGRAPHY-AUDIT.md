@@ -1,6 +1,6 @@
 # Cartographie historique des Bounded Contexts
 
-> Cet audit historique est conservé pour ses constats datés. Pour les 44 contextes actuels, voir le [tableau vérifié](AUDIT-API-44-BC.md). Farm OS a depuis été fusionné ([PR #8572](https://github.com/kitokoh/leopardo-hr/pull/8572)) et reste classé en cours dans le registre.
+> Cet audit historique est conservé pour ses constats datés. Pour les 44 contextes actuels, voir le [tableau vérifié](#7-vérification-des-api-par-domaine-métier-2026-12-12) en section 7. Farm OS a depuis été fusionné ([PR #8572](https://github.com/kitokoh/leopardo-hr/pull/8572)) et reste classé en cours dans le registre.
 
 **Dépôt :** `kitokoh/leopardo-hr`
 **Date de l'audit :** 2026-10-20

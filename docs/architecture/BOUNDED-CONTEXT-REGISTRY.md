@@ -14,7 +14,7 @@ nouveau module, chemin ou propriétaire soit déclaré — et que l'oubli fasse
 
 Référence humaine de gouvernance : `docs/architecture/BOUNDED-CONTEXT-REGISTRY-AGENT-PLAN.md`
 (plan d'exécution historique). Le registre déclare 44 contextes, de BC-01 à BC-44.
-Le [tableau de vérification API par contexte](AUDIT-API-44-BC.md) indique le périmètre livré et la preuve observée.
+Le [tableau de vérification API par contexte](BC-CARTOGRAPHY-AUDIT.md#7-vérification-des-api-par-domaine-métier-2026-12-12) indique le périmètre livré et la preuve observée.
 
 ## Structure du registre
 
