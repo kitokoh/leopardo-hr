@@ -1,6 +1,7 @@
 import { cookies } from 'next/headers';
 import { NextResponse } from 'next/server';
 import { getApiUrl, isSameOriginRequest, SESSION_COOKIE } from '@/lib/session';
+import { JsonBodyError, readJsonBody } from '@/lib/request';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -29,7 +30,8 @@ export async function GET() {
 export async function POST(request: Request) {
   if (!isSameOriginRequest(request)) return json({ error: 'İstek reddedildi.' }, 403);
   let body: unknown;
-  try { body = await request.json(); } catch { return json({ error: 'İstek verisi geçersiz.' }, 400); }
+  try { body = await readJsonBody(request, 1024); }
+  catch (error) { return json({ error: 'İstek verisi geçersiz veya çok büyük.' }, error instanceof JsonBodyError ? error.status : 400); }
   if (!body || typeof body !== 'object') return json({ error: 'İstek verisi geçersiz.' }, 400);
   const input = body as Record<string, unknown>;
   const endpointPath = input.operation === 'read-all'
