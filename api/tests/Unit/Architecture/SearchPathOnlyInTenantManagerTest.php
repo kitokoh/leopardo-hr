@@ -67,7 +67,6 @@ class SearchPathOnlyInTenantManagerTest extends TestCase
         'app/Http/Middleware/ResolveKioskDevice.php',
         'app/Http/Middleware/TenantMiddleware.php',
         'app/Http/Middleware/Travel/TravelDistributorAuthMiddleware.php',
-        'app/Http/Middleware/Travel/TravelPartnerAuthMiddleware.php',
         'app/Listeners/NotifyTaxRateValidation.php',
         'app/Modules/Billing/Application/Actions/RequestTrialSignup.php',
         'app/Modules/Billing/Application/Actions/VerifyTrialSignup.php',

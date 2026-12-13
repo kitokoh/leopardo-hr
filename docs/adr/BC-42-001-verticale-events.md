@@ -1,4 +1,6 @@
-# ADR BC-42-001 — Verticale Événements : module DDD autonome et surface publique séparée
+# ADR BC-44-001 — Verticale Événements : module DDD autonome et surface publique séparée
+
+> Le chemin historique est conservé pour les liens existants. Événements est BC-44 et Production est BC-42.
 
 - **Statut** : accepté
 - **Date** : 2026-12-07

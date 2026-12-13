@@ -200,6 +200,37 @@ jobs:
         working-directory: ./api
         run: composer validate --no-check-publish --strict
 
+      - name: Verify write replay, roles and tenant isolation
+        id: api_access_tests
+        continue-on-error: true
+        working-directory: ./api
+        env:
+          DB_CONNECTION: pgsql
+          DB_HOST: 127.0.0.1
+          DB_DATABASE: leopardo_test
+          DB_SEARCH_PATH: public,shared_tenants
+        run: >-
+          php artisan test --fail-on-empty-test-suite --log-junit=storage/test-results/api-access.xml
+          tests/Unit/Architecture/IdentityLayerBoundariesArchitectureTest.php
+          tests/Feature/Attendance/CheckInTest.php
+          tests/Feature/Platform/IdempotencyMiddlewareTest.php
+          tests/Feature/Platform/PlatformPermissionMatrixDeploymentTest.php
+          tests/Feature/Auth/LastAdministratorAndPlatformMfaTest.php
+          tests/Feature/Paiements/PaymentCrossTenantIsolationTest.php
+          tests/Feature/Security/RlsTenantIsolationTest.php
+          tests/Feature/Security/RlsSensitiveTablesLot6Test.php
+          tests/Feature/Tenant/TenantManagerStandardizationTest.php
+          tests/Feature/Salon/SalonApiTest.php
+          tests/Feature/Restaurant/RestaurantPublicSlugOrderTest.php
+
+      - name: Upload targeted API access results
+        if: steps.api_access_tests.outcome == 'success' || steps.api_access_tests.outcome == 'failure'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: api-access-test-results
+          path: api/storage/test-results/api-access.xml
+          if-no-files-found: error
+
       - name: Run backend unit tests
         id: backend_unit_tests
         continue-on-error: true
@@ -338,6 +369,10 @@ jobs:
             api/storage/test-results/triage-junit.md
             api/storage/logs/*.log
           if-no-files-found: ignore
+
+      - name: Fail backend job if targeted API access tests failed
+        if: always() && steps.api_access_tests.outcome == 'failure'
+        run: exit 1
 
       - name: Fail backend job if unit tests failed
         if: steps.backend_unit_tests.outcome == 'failure'

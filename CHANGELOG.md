@@ -6,6 +6,8 @@ Toutes les évolutions notables de ce projet sont documentées dans ce fichier.
 
 ### Corrigé
 
+- Le pointage authentifié rejoue ses écritures après validation et autorisation. Les instantanés sont cloisonnés par entreprise et la lecture s’effectue sous verrou. L’administration ne relance automatiquement que les lectures lors d’un redémarrage du service.
+
 - Les déploiements des vitrines transmettent uniquement les secrets Vercel de leur verticale; les dépendances exposées aux alertes CodeQL et Dependabot sont mises à niveau. Les tests Playwright authentifiés ne sollicitent plus le backend dev pour charger les comptes de démonstration.
 - Le contrôle des commandes Trade s’exécute maintenant dans la suite Dashboard, qui possède `/trade-os`; le workflow marketing ne lance plus un test de route sur une application qui ne la sert pas.
 

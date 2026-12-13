@@ -44,22 +44,13 @@ class ProbeAvailabilityCommand extends Command
 
         $redisUp = $this->redisIsReachable();
 
-        // #6557 (audit fiabilité) : le repli CACHE_STORE=file ci-dessous est
-        // VOLONTAIRE et documenté — en mode dégradé Redis injoignable, la
-        // déduplication idempotente (IdempotencyMiddleware) n'est plus
-        // garantie ENTRE instances (store local par instance) ; le middleware
-        // absorbe la panne en mode dégradé (jamais de 500) et la fenêtre est
-        // documentée dans son docblock. Ne pas retirer ce repli : sans lui,
-        // un quota Upstash épuisé gèlerait le boot (cf. incident 2026-08-19).
-
+        // En cas de panne Redis, le cache local reste disponible au démarrage.
+        // Le rejeu authentifié du pointage est transactionnel dans PostgreSQL.
         $result = [
             'redis' => $redisUp ? 'up' : 'down',
             // Meilleur → pire : Redis si dispo (perf), sinon file (0 quota).
             'CACHE_STORE' => $redisUp ? 'redis' : 'file',
-            // #6557 — la déduplication d'idempotence (RTMX #5277) repose sur un
-            // cache PARTAGÉ : CACHE_STORE=file la casse silencieusement en
-            // multi-instance. Le flag explicite permet au boot/ops de détecter
-            // la dégradation au lieu d'un fallback discret.
+            // Signale le repli vers un cache local par instance.
             'CACHE_DEGRADED' => $redisUp ? '0' : '1',
             'SESSION_DRIVER' => $redisUp ? 'redis' : 'file',
             // Queue : database volontairement FIXE (voir docblock).
@@ -67,7 +58,7 @@ class ProbeAvailabilityCommand extends Command
         ];
 
         if (! $redisUp) {
-            $message = '[infra] Redis injoignable — CACHE_STORE=file : la déduplication idempotence est DÉSACTIVÉE (multi-instance).';
+            $message = '[infra] Redis injoignable — CACHE_STORE=file : le cache est local à chaque instance.';
 
             // ⚠️ En mode `env`, la sortie EST un fichier shell sourcé par
             // `docker-entrypoint.sh` (`. "$PROBE_ENV"`). Y écrire un message
