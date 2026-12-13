@@ -96,3 +96,36 @@ export async function getVerifiedCustomerAccounts(): Promise<{ accounts: Custome
     return { accounts: accounts as CustomerAccount[], unavailable: false };
   } catch { return { accounts: null, unavailable: true }; }
 }
+
+export async function getVerifiedCustomerAccount(accountId: string): Promise<{ account: CustomerAccount | null; unavailable: boolean; notFound: boolean }> {
+  const token = await getSessionToken();
+  if (!token) return { account: null, unavailable: false, notFound: true };
+  const endpoint = getApiUrl(`/verinox/customer-accounts/${encodeURIComponent(accountId)}`);
+  if (!endpoint) return { account: null, unavailable: true, notFound: false };
+  try {
+    const response = await fetch(endpoint, {
+      headers: { Accept: 'application/json', Authorization: `Bearer ${token}` },
+      cache: 'no-store',
+      redirect: 'error',
+      signal: AbortSignal.timeout(10000),
+    });
+    if (response.status === 404 || response.status === 401 || response.status === 403) return { account: null, unavailable: false, notFound: true };
+    if (!response.ok) return { account: null, unavailable: true, notFound: false };
+    const payload: unknown = await response.json();
+    const value = payload && typeof payload === 'object' ? (payload as Record<string, unknown>).data : null;
+    if (!value || typeof value !== 'object') return { account: null, unavailable: true, notFound: false };
+    const account = value as Record<string, unknown>;
+    if (typeof account.id !== 'string' || typeof account.display_name !== 'string' || typeof account.currency !== 'string' || typeof account.role !== 'string') return { account: null, unavailable: true, notFound: false };
+    return {
+      account: {
+        id: account.id,
+        displayName: account.display_name.slice(0, 160),
+        legalName: typeof account.legal_name === 'string' ? account.legal_name.slice(0, 200) : null,
+        currency: account.currency.slice(0, 3),
+        role: account.role.slice(0, 32),
+      },
+      unavailable: false,
+      notFound: false,
+    };
+  } catch { return { account: null, unavailable: true, notFound: false }; }
+}

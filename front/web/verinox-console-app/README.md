@@ -19,4 +19,6 @@ The screen authenticates the Leopardo public-user identity, then reads customer 
 
 This tranche proves account membership isolation only. Domain, hosting, order, invoice, support and server resources remain unavailable until their owning BCs expose membership-scoped contracts and tests. No provider operation is implied by the account list.
 
+The account list links to `/hesap/{account}`. The detail page requests the account from the API again for every server render; the API applies the same active membership check and returns an indistinguishable 404 for unknown or inaccessible accounts. The account UUID is a locator only, never an authorization token. The detail page currently shows account identity, the member's role and currency; it does not imply access to domains, orders or infrastructure.
+
 All routes are `noindex` and `robots.txt` disallows crawling. Do not attach this application to the public website deployment or share its cookie scope with the operator console.

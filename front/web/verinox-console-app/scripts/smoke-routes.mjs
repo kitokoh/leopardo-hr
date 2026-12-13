@@ -29,9 +29,11 @@ try {
   if (!page.ok || !html.includes('Güvenli müşteri paneli') || !html.includes('name="robots"')) throw new Error('Login route or noindex metadata is missing');
   const robots = await fetch(`${origin}/robots.txt`).then((response) => response.text());
   if (!robots.includes('Disallow: /')) throw new Error('robots.txt must block the private customer portal');
+  const privateAccount = await fetch(`${origin}/hesap/00000000-0000-4000-8000-000000000000`, { redirect: 'manual' });
+  if (privateAccount.status !== 307 || privateAccount.headers.get('location') !== '/giris') throw new Error('Customer account detail must require an authenticated session');
   const login = await fetch(`${origin}/api/session`, { method: 'POST', headers: { 'Content-Type': 'application/json', Origin: 'https://attacker.invalid' }, body: JSON.stringify({ email: 'a@example.com', password: 'invalid' }) });
   if (login.status !== 403) throw new Error('BFF login must reject a foreign Origin');
-  console.log('Verinox console smoke passed: login noindex, robots, cross-origin mutation blocked');
+  console.log('Verinox console smoke passed: login noindex, robots, private account authentication, cross-origin mutation blocked');
 } finally {
   if (server.exitCode === null) {
     await new Promise((resolve) => {
