@@ -15,6 +15,8 @@ final class VerinoxCustomerAccountMember extends Model
 
     protected $guarded = ['id'];
 
+    protected $casts = ['joined_at' => 'datetime'];
+
     public function account(): BelongsTo
     {
         return $this->belongsTo(VerinoxCustomerAccount::class, 'customer_account_id');

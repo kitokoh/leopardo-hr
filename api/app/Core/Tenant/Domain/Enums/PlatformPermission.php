@@ -199,6 +199,7 @@ enum PlatformPermission: string
     /** Verinox customer-account directory; management remains a separate grant. */
     case VerinoxAccountsView = 'verinox.accounts.view';
     case VerinoxAccountsManage = 'verinox.accounts.manage';
+    case VerinoxSupportManage = 'verinox.support.manage';
 
     /**
      * @return list<string>
@@ -252,6 +253,7 @@ enum PlatformPermission: string
             self::RecruitmentManage => 'Publier des offres et administrer les connecteurs d’agrégateurs',
             self::VerinoxAccountsView => 'Consulter les comptes clients Verinox',
             self::VerinoxAccountsManage => 'Gérer les comptes clients Verinox',
+            self::VerinoxSupportManage => 'Traiter les demandes de support Verinox',
         };
     }
 }

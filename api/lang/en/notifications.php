@@ -71,6 +71,8 @@ return [
     'public_merchant_reply_title' => 'New reply',
     'public_merchant_reply_body' => ':merchant replied to you.',
     'public_activity_status_title' => 'Your order moved forward',
+    'verinox_support_reply_title' => 'Your support request has a reply',
+    'verinox_support_reply_body' => 'The Verinox support team added a new reply to your request.',
     'public_activity_status_body' => ':merchant — :reference: :status.',
     'public_merchant_fallback' => 'The merchant',
     // Real `OrderStatus` values (BC-25) — an unknown status is returned as-is.

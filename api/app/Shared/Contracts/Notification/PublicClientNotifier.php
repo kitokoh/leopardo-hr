@@ -56,4 +56,10 @@ interface PublicClientNotifier
         string $externalRef,
         string $status,
     ): bool;
+
+    /**
+     * Notifie le propriétaire d’un ticket Verinox d’une nouvelle réponse opérateur.
+     * Le corps du ticket n’est jamais passé à la boîte de notifications.
+     */
+    public function notifyVerinoxSupportReply(int $clientId, string $accountId, string $ticketId, int $messageId): bool;
 }

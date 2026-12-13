@@ -9,7 +9,7 @@ export default function LoginPage() {
     <Link className="logo" href="https://www.verinox.com.tr">verinox<span style={{ color: '#0b796d' }}>.</span></Link>
     <p>Güvenli müşteri paneli</p>
     <h1 id="login-heading">Hesabınıza giriş yapın</h1>
-    <p>Verinox hizmetlerinizi ve destek taleplerinizi yönetmek için oturum açın.</p>
+    <p>Müşteri hesaplarınızı görüntülemek ve profil/güvenlik ayarlarınızı yönetmek için oturum açın.</p>
     <LoginForm />
     <div className="notice">Parolanızı veya ödeme kartınızın tam bilgilerini destek ekibiyle paylaşmayın. Oturum açarken adres çubuğunda panel.verinox.com.tr olduğunu doğrulayın.</div>
     <Link className="home-link" href="https://www.verinox.com.tr">← Verinox ana sayfası</Link>

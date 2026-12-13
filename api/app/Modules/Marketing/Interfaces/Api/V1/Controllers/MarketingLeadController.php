@@ -79,12 +79,13 @@ class MarketingLeadController extends Controller
             }
         }
 
-        // #5444 : idempotence persistée — pas d'identifiant d'événement dans
-        // #5740 — frontière hostile : bornes d'entrée AVANT le registre
+        // #5444 : idempotence persistée — l'external_id validé sert
+        // d'identifiant d'événement stable. #5740 — frontière hostile :
+        // bornes d'entrée AVANT le registre
         // d'idempotence (taille max, JSON valide, fenêtre de rejeu
-        // optionnelle si l'en-tête est présent). La clé reste le hash du
-        // payload brut : une redelivrance identique (retry vitrine/réseau)
-        // ne crée pas de lead en double.
+        // optionnelle si l'en-tête est présent). Le hash du payload permet
+        // d'observer le corps original, tandis que l'external_id rend les
+        // retries stables même si l'horodatage de transport change.
         $payload = $request->getContent();
 
         if (! InboundWebhookVerifier::payloadWithinLimit($payload)) {
@@ -107,7 +108,11 @@ class MarketingLeadController extends Controller
             return new JsonResponse(['error' => 'Expired timestamp'], 400);
         }
 
-        $eventId = $this->registry->eventId($payload);
+        $validated = $request->validated();
+        // The caller-provided external ID is the stable idempotency key. A
+        // payload hash alone changes when transport metadata (timestamp) is
+        // refreshed during a retry and can persist the same lead twice.
+        $eventId = $this->registry->eventId($payload, (string) $validated['external_id']);
         $replay = $this->registry->begin('marketing-lead', $eventId, hash('sha256', $payload));
 
         if ($replay !== null) {
@@ -120,7 +125,7 @@ class MarketingLeadController extends Controller
         }
 
         try {
-            $dto = CreateMarketingLeadDTO::fromArray($request->validated());
+            $dto = CreateMarketingLeadDTO::fromArray($validated);
             $lead = $this->captureMarketingLead->execute($dto);
 
             $body = json_encode([

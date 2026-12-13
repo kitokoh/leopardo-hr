@@ -8,6 +8,9 @@
  */
 
 use App\Core\Auth\Interfaces\Api\V1\Controllers\PublicAccountController;
+use App\Core\Auth\Interfaces\Api\V1\Controllers\VerinoxUserPasswordResetController;
+use App\Core\Auth\Interfaces\Api\V1\Controllers\VerinoxRegistrationController;
+use App\Core\Auth\Interfaces\Api\V1\Controllers\VerinoxEmailChangeController;
 use App\Core\Auth\Interfaces\Api\V1\Controllers\PublicDeviceTokenController;
 use App\Core\Auth\Interfaces\Api\V1\Controllers\PublicPhoneOtpController;
 use App\Core\Auth\Interfaces\Api\V1\Controllers\UserAuthController;
@@ -26,6 +29,10 @@ Route::middleware(['throttle:auth-sensitive'])->prefix('user')->group(function (
     Route::post('/register', [UserAuthController::class, 'register']);
     Route::post('/login', [UserAuthController::class, 'login']);
     Route::post('/google-signin', [UserAuthController::class, 'googleSignIn']);
+    Route::post('/password/forgot', [VerinoxUserPasswordResetController::class, 'requestReset']);
+    Route::post('/password/reset', [VerinoxUserPasswordResetController::class, 'reset']);
+    Route::post('/registration/start', [VerinoxRegistrationController::class, 'start']);
+    Route::post('/registration/verify', [VerinoxRegistrationController::class, 'verify']);
 
     // COULOIR 16 — M2 (#9104) · OTP par TELEPHONE (parcours critique « Contacter »).
     //
@@ -43,6 +50,8 @@ Route::middleware(['throttle:auth-sensitive'])->prefix('user')->group(function (
 Route::middleware(['throttle:api', 'auth:user_api', 'account.active'])->prefix('user')->group(function (): void {
     Route::get('/me', [UserAuthController::class, 'me']);
     Route::patch('/profile', [UserAuthController::class, 'updateProfile']);
+    Route::post('/email/change/start', [VerinoxEmailChangeController::class, 'start'])->middleware('throttle:auth-sensitive');
+    Route::post('/email/change/verify', [VerinoxEmailChangeController::class, 'verify'])->middleware('throttle:auth-sensitive');
     Route::post('/change-password', [UserAuthController::class, 'changePassword']);
     Route::post('/logout', [UserAuthController::class, 'logout']);
 

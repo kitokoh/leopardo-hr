@@ -8,10 +8,15 @@ const appDir = path.dirname(fileURLToPath(new URL('../package.json', import.meta
 const nextBin = createRequire(import.meta.url).resolve('next/dist/bin/next');
 const port = Number(process.env.VERINOX_SMOKE_PORT ?? 3020);
 const baseUrl = `http://127.0.0.1:${port}`;
-const routes = ['/', '/alan-adi', '/web-hosting', '/vds-sunucu', '/kurumsal-e-posta', '/yedekleme', '/destek', '/hakkimizda'];
+const routes = [
+  '/', '/alan-adi', '/domain-sorgulama', '/domain/domain-fiyatlari', '/hosting/web-hosting', '/sunucu/vds-sunucu', '/e-posta/kurumsal-e-posta', '/yedekleme', '/destek', '/hakkimizda',
+  '/blog', '/blog/kvm-nedir-sanallastirma', '/blog/yazar/atacan-cengiz',
+  '/bilgi-bankasi', '/bilgi-bankasi/dns-yayilma-suresi', '/bilgi-bankasi/destek-talebi-acma', '/duyurular', '/duyurular/planli-altyapi-bakimi-7-kasim-2026',
+  '/kurumsal', '/kurumsal/hakkimizda', '/kurumsal/ticari-bilgiler', '/kurumsal/iletisim', '/kurumsal/altyapimiz',
+];
 const server = spawn(process.execPath, [nextBin, 'start', '-p', String(port), '-H', '127.0.0.1'], {
   cwd: appDir,
-  env: { ...process.env, VERINOX_PUBLIC_URL: baseUrl },
+  env: { ...process.env, VERINOX_PUBLIC_URL: baseUrl, VERINOX_PUBLIC_ORIGIN: baseUrl },
   stdio: 'ignore',
   windowsHide: true,
 });
@@ -39,35 +44,26 @@ try {
 
   const sitemapResponse = await fetch(`${baseUrl}/sitemap.xml`);
   const sitemap = await sitemapResponse.text();
-  if (!sitemapResponse.ok || !sitemap.includes('https://www.verinox.com.tr/alan-adi')) throw new Error('sitemap does not contain canonical public service URLs');
+  if (!sitemapResponse.ok || !sitemap.includes('https://www.verinox.com.tr/alan-adi') || !sitemap.includes('https://www.verinox.com.tr/hosting/web-hosting') || !sitemap.includes('https://www.verinox.com.tr/sunucu/vds-sunucu') || !sitemap.includes('https://www.verinox.com.tr/blog/kvm-nedir-sanallastirma') || !sitemap.includes('https://www.verinox.com.tr/bilgi-bankasi/dns-yayilma-suresi') || !sitemap.includes('https://www.verinox.com.tr/kurumsal/ticari-bilgiler')) throw new Error('sitemap does not contain canonical public service and editorial URLs');
   if (sitemap.includes('/gizlilik') || sitemap.includes('/kullanim-kosullari')) throw new Error('unreviewed legal copy must not be indexed');
+  if (sitemap.includes('/duyurular/planli-altyapi-bakimi-7-kasim-2026')) throw new Error('archived notice must not be indexed as current information');
 
   const legacyRedirects = [
-    ['/domain-sorgulama', '/alan-adi'],
-    ['/domain/domain-fiyatlari', '/alan-adi'],
     ['/domain/whois-sorgulama', '/alan-adi'],
     ['/domain/dns-yonetimi', '/alan-adi'],
     ['/domain/com-domain', '/alan-adi'],
     ['/domain/alan-adi-pazari', '/alan-adi'],
-    ['/hosting/web-hosting', '/web-hosting'],
-    ['/hosting/linux-hosting', '/web-hosting'],
-    ['/sunucu/vds-sunucu', '/vds-sunucu'],
-    ['/sunucu/yonetilen-sunucu', '/vds-sunucu'],
-    ['/sunucu/vps-sunucu', '/vds-sunucu'],
-    ['/sunucu/ddos-korumasi', '/vds-sunucu'],
+    ['/hosting/linux-hosting', '/hosting/web-hosting'],
+    ['/sunucu/yonetilen-sunucu', '/sunucu/vds-sunucu'],
+    ['/sunucu/vps-sunucu', '/sunucu/vds-sunucu'],
+    ['/sunucu/ddos-korumasi', '/sunucu/vds-sunucu'],
     ['/sunucu/yedekleme-alani', '/yedekleme'],
-    ['/e-posta', '/kurumsal-e-posta'],
-    ['/e-posta/kurumsal-e-posta', '/kurumsal-e-posta'],
-    ['/e-posta/mail-hosting', '/kurumsal-e-posta'],
-    ['/e-posta/e-posta-tasima', '/kurumsal-e-posta'],
-    ['/kurumsal', '/hakkimizda'],
-    ['/kurumsal/altyapimiz', '/hakkimizda'],
-    ['/kurumsal/iletisim', '/destek'],
-    ['/bilgi-bankasi', '/destek'],
-    ['/bilgi-bankasi/vds-root-sifresi-sifirlama', '/destek'],
-    ['/bilgi-bankasi/destek-talebi-acma', '/destek'],
-    ['/duyurular', '/destek'],
-    ['/duyurular/planli-altyapi-bakimi-7-kasim-2026', '/destek'],
+    ['/web-hosting', '/hosting/web-hosting'],
+    ['/vds-sunucu', '/sunucu/vds-sunucu'],
+    ['/kurumsal-e-posta', '/e-posta/kurumsal-e-posta'],
+    ['/e-posta', '/e-posta/kurumsal-e-posta'],
+    ['/e-posta/mail-hosting', '/e-posta/kurumsal-e-posta'],
+    ['/e-posta/e-posta-tasima', '/e-posta/kurumsal-e-posta'],
   ];
   for (const [legacy, destination] of legacyRedirects) {
     const response = await fetch(new URL(legacy, baseUrl), { redirect: 'manual' });
@@ -75,11 +71,13 @@ try {
   }
   const legacyLogin = await fetch(new URL('/panel/giris', baseUrl), { redirect: 'manual' });
   if (legacyLogin.status !== 308 || legacyLogin.headers.get('location') !== 'https://panel.verinox.com.tr/giris') throw new Error('/panel/giris must redirect to the customer portal');
+  const foreignContact = await fetch(`${baseUrl}/api/contact`, { method: 'POST', headers: { 'Content-Type': 'application/json', Origin: 'https://attacker.invalid' }, body: JSON.stringify({ name: 'Test User', email: 'test@example.com', subject: 'other', message: 'Foreign origin probe', consent: true }) });
+  if (foreignContact.status !== 403) throw new Error('Contact BFF must reject a foreign Origin');
 
   const robotsResponse = await fetch(`${baseUrl}/robots.txt`);
   const robots = await robotsResponse.text();
   if (!robotsResponse.ok || !robots.includes('Sitemap:') || !robots.includes('/siparis/')) throw new Error('robots.txt is missing sitemap or private-route rules');
-  console.log(`Verinox public smoke passed: ${routes.length} routes, ${legacyRedirects.length + 1} legacy redirects, sitemap, robots`);
+  console.log(`Verinox public smoke passed: ${routes.length} routes, ${legacyRedirects.length + 1} legacy redirects, contact origin guard, sitemap, robots`);
 } finally {
   if (server.exitCode === null) {
     await new Promise((resolve) => {

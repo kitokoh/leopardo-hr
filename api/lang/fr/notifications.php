@@ -72,6 +72,8 @@ return [
     'public_merchant_reply_title' => 'Nouvelle réponse',
     'public_merchant_reply_body' => ':merchant vous a répondu.',
     'public_activity_status_title' => 'Votre commande a avancé',
+    'verinox_support_reply_title' => 'Votre demande d’assistance a reçu une réponse',
+    'verinox_support_reply_body' => 'L’équipe Verinox a ajouté une réponse à votre demande.',
     'public_activity_status_body' => ':merchant — :reference : :status.',
     'public_merchant_fallback' => 'Le commerçant',
     // Statuts réels de `OrderStatus` (BC-25) — un statut inconnu est renvoyé

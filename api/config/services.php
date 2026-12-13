@@ -2,6 +2,14 @@
 
 return [
 
+    'verinox' => [
+        'console_url' => env('VERINOX_CONSOLE_URL', 'https://panel.verinox.com.tr'),
+        'mail_from_address' => env('VERINOX_MAIL_FROM_ADDRESS', ''),
+        'registration_enabled' => env('VERINOX_CUSTOMER_REGISTRATION_ENABLED', false),
+        'email_change_enabled' => env('VERINOX_EMAIL_CHANGE_ENABLED', false),
+        'account_invitations_enabled' => env('VERINOX_ACCOUNT_INVITATIONS_ENABLED', false),
+    ],
+
     'postmark' => [
         'token' => env('POSTMARK_TOKEN'),
     ],

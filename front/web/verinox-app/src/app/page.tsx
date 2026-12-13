@@ -7,12 +7,12 @@ export const metadata: Metadata = {
 };
 
 const services = [
-  { icon: '↗', title: 'Alan adı', href: '/alan-adi', body: 'Markanıza uygun alan adını bulun; DNS, transfer ve yenileme süreçlerinizi tek yerden yönetin.' },
-  { icon: '⌂', title: 'Web hosting', href: '/web-hosting', body: 'Linux, WordPress ve bayi hosting seçenekleriyle sitenizi güvenilir altyapıda yayınlayın.' },
-  { icon: '▣', title: 'VDS sunucu', href: '/vds-sunucu', body: 'Kaynakları size ayrılmış sanal sunucularla uygulamalarınıza alan açın.' },
-  { icon: '✉', title: 'Kurumsal e-posta', href: '/kurumsal-e-posta', body: 'Alan adınızla uyumlu iş e-postaları ve ekip iletişimi için doğru temeli kurun.' },
-  { icon: '⟳', title: 'Yedekleme', href: '/yedekleme', body: 'Yedekleme planları ve geri yükleme seçenekleri hakkında ekibimizden bilgi alın.' },
-  { icon: '◌', title: 'Destek', href: '/destek', body: 'Hesabınız, hizmetleriniz ve teknik konular için doğru destek kanalına ulaşın.' },
+  { icon: '↗', title: 'Alan adı', href: '/alan-adi', body: 'Alan adı arama, tescil, transfer ve DNS yönetimi.' },
+  { icon: '⌂', title: 'Web hosting', href: '/hosting/web-hosting', body: 'cPanel hosting paketleri, NVMe alanı ve site sayısı.' },
+  { icon: '▣', title: 'VDS sunucu', href: '/sunucu/vds-sunucu', body: 'İstanbul lokasyonlu KVM sunucular ve ayrılmış kaynaklar.' },
+  { icon: '✉', title: 'Kurumsal e-posta', href: '/e-posta/kurumsal-e-posta', body: 'Posta kutusu, ekip kapasitesi ve alan adı e-postası.' },
+  { icon: '◇', title: 'SSL sertifikası', href: '/bilgi-bankasi/ucretsiz-ssl-ve-https-yonlendirme', body: 'HTTPS, TLS ve sertifika yönetimi hakkında bilgi alın.' },
+  { icon: '◌', title: 'Destek merkezi', href: '/destek', body: 'Teknik rehberler, iletişim ve müşteri yardımı.' },
 ];
 
 export default function HomePage() {
@@ -28,16 +28,17 @@ export default function HomePage() {
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, '\\u003c') }} />
     <section className="hero">
       <div>
-        <div className="eyebrow">İşletmeler için dijital altyapı</div>
-        <h1>Dijital dünyada<br />sağlam bir <em>yeriniz</em> olsun.</h1>
-        <p className="hero-copy">Alan adından web hosting’e ve sanal sunuculara kadar, çevrimiçi işinizi büyütmek için gereken altyapıyı sade ve güvenilir biçimde yönetin.</p>
-        <div className="hero-actions"><a className="button button-dark" href="#hizmetler">Hizmetleri keşfedin <span aria-hidden="true">→</span></a><Link className="text-link" href="/destek">Uzmanımıza danışın</Link></div>
-        <div className="trust-row"><span className="trust-item"><span className="trust-icon">✓</span>Güvenilir altyapı</span><span className="trust-item"><span className="trust-icon">↻</span>Kolay yönetim</span><span className="trust-item"><span className="trust-icon">♡</span>İnsan odaklı destek</span></div>
+        <div className="eyebrow">İşletmeniz için dijital altyapı</div>
+        <h1>Dijital dünyadaki<br />yerinizi <em>kurun.</em></h1>
+        <p className="hero-copy">Alan adından sunucuya, web siteniz ve ekibiniz için ihtiyaç duyduğunuz altyapıyı tek yerde keşfedin.</p>
+        <form className="home-domain-search" action="/domain-sorgulama" method="get"><label htmlFor="home-domain">Alan adınızı arayın</label><div><input id="home-domain" name="q" placeholder="markaniz.com"/><button aria-label="Alan adını incele" type="submit">→</button></div><small>Yeni kayıt · Transfer · DNS</small></form>
+        <div className="hero-actions"><a className="button button-dark" href="#hizmetler">Tüm ürünleri keşfedin <span aria-hidden="true">→</span></a><Link className="text-link" href="/destek">Uzmanımıza danışın</Link></div>
+        <div className="trust-row"><span className="trust-item"><span className="trust-icon">✓</span>Açık hizmet kapsamı</span><span className="trust-item"><span className="trust-icon">↻</span>Güvenli hesap sınırları</span><span className="trust-item"><span className="trust-icon">♡</span>İnsan odaklı iletişim</span></div>
       </div>
-      <div className="hero-art" aria-hidden="true"><div className="orb"/><div className="orbit"/><div className="orbit two"/><div className="server-card"><div className="server-top"><span>VERINOX CLOUD</span><span className="status">Sistem durumu</span></div><h3>Altyapınız hazır.</h3><div className="server-metric"><span>Alan adı</span><b>Kolay yönetim</b></div><div className="server-metric"><span>Hosting</span><b>Esnek kaynaklar</b></div><div className="server-metric"><span>Destek</span><b>Yanınızda</b></div></div></div>
+      <div className="hero-art" aria-hidden="true"><div className="orb"/><div className="orbit"/><div className="orbit two"/><div className="server-card"><div className="server-top"><span>VERINOX</span><span>Altyapı hizmetleri</span></div><h3>İşinizi büyütün.</h3><div className="server-metric"><span>Domain</span><b>Kimliğinizi oluşturun</b></div><div className="server-metric"><span>Hosting</span><b>Sitenizi yayınlayın</b></div><div className="server-metric"><span>VDS</span><b>İş yükünüzü yönetin</b></div></div></div>
     </section>
-    <section className="section" id="hizmetler"><div className="section-heading"><div className="eyebrow" style={{ justifyContent: 'center' }}>Tek yerde, ihtiyacınız olanlar</div><h2>İşinizi ileri taşıyan<br/>hizmetleri seçin.</h2><p>İhtiyacınız olan hizmeti bulun ve özelliklerini inceleyin. Güncel fiyat ve uygunluk bilgileri müşteri panelinde görüntülenir.</p></div><div className="service-grid">{services.map((service) => <Link className="service-card" key={service.href} href={service.href}><span className="service-icon">{service.icon}</span><span className="card-arrow" aria-hidden="true">↗</span><h3>{service.title}</h3><p>{service.body}</p></Link>)}</div></section>
-    <section className="band"><div><div className="eyebrow">Daha az karmaşa, daha çok odak</div><h2>Tek panelden<br/>kontrol sizde.</h2><p>Alan adlarınızı ve Verinox hizmetlerinizi müşteri panelinde bir arada görüntüleyin. Sipariş ve yenileme adımlarını onaylamadan önce koşulları inceleyin.</p><a className="button button-dark" href={consoleUrl}>Müşteri paneline gidin <span aria-hidden="true">↗</span></a></div><div className="band-list"><div><span className="check">✓</span> Alan adı ve hizmetlerinizi görüntüleyin</div><div><span className="check">✓</span> Destek taleplerinizi takip edin</div><div><span className="check">✓</span> Yenileme ve hesap bilgilerinizi yönetin</div><div><span className="check">✓</span> Yeni hizmetler hakkında bilgi alın</div></div></section>
+    <section className="section" id="hizmetler"><div className="section-heading"><div className="eyebrow" style={{ justifyContent: 'center' }}>Dijital altyapı tek yerde</div><h2>İşletmenize gereken<br/>hizmetleri seçin.</h2><p>Alan adı, hosting, VDS ve kurumsal e-posta seçeneklerini inceleyin; paket kapsamını ve koşullarını satın almadan önce karşılaştırın.</p></div><div className="service-grid">{services.map((service) => <Link className="service-card" key={service.href} href={service.href}><span className="service-icon">{service.icon}</span><span className="card-arrow" aria-hidden="true">↗</span><h3>{service.title}</h3><p>{service.body}</p></Link>)}</div></section>
+    <section className="band"><div><div className="eyebrow">Müşteri hesabı</div><h2>Üyelikleriniz,<br/>güvenli erişimle.</h2><p>Müşteri panelinden profilinizi ve parolanızı yönetin, ayrıca size bağlı müşteri hesaplarını görüntüleyin. Alan adı işlemleri, siparişler, faturalar ve destek kayıtları ilgili API ve sağlayıcı işlevleri geliştikçe açılacaktır.</p><a className="button button-dark" href={consoleUrl}>Müşteri paneline gidin <span aria-hidden="true">↗</span></a></div><div className="band-list"><div><span className="check">✓</span> Üyelikler API tarafından sunucu tarafında doğrulanır</div><div><span className="check">✓</span> Profil ve parola panelden yönetilir</div><div><span className="check">✓</span> Ürün koşulları sağlayıcı doğrulanmadan satış vaadi taşımaz</div><div><span className="check">✓</span> Genel sorular için iletişim formu kullanılabilir</div></div></section>
     <section className="cta"><h2>İşiniz için doğru başlangıcı yapın.</h2><p>Hangi altyapının size uygun olduğundan emin değil misiniz? İhtiyacınızı anlatın, ekibimiz birlikte değerlendirsin.</p><Link className="button button-light" href="/destek">Verinox ile iletişime geçin <span aria-hidden="true">→</span></Link></section>
   </main>;
 }

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Core\Auth\Interfaces\Api\V1\Controllers;
 
 use App\Core\Auth\Domain\Models\User;
+use App\Core\Auth\Domain\Models\AuditLog;
 use App\Core\Auth\Infrastructure\Services\UserAuthService;
 use App\Core\Auth\Interfaces\Api\V1\Requests\ChangeUserPasswordRequest;
 use App\Core\Auth\Interfaces\Api\V1\Requests\GoogleSignInRequest;
@@ -17,6 +18,7 @@ use App\Core\Tenant\Domain\Models\Company;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 
 class UserAuthController extends Controller
@@ -99,12 +101,20 @@ class UserAuthController extends Controller
         /** @var array<string, mixed> $validated */
         $validated = $request->validated();
 
-        /** @var User $user */
-        $user = $request->user('user_api');
-        $user->update($validated);
+        /** @var User $authenticatedUser */
+        $authenticatedUser = $request->user('user_api');
+        $fresh = DB::transaction(function () use ($request, $authenticatedUser, $validated): User {
+            /** @var User $locked */
+            $locked = User::query()->whereKey($authenticatedUser->getKey())->lockForUpdate()->firstOrFail();
+            $locked->fill($validated);
+            $changedFields = array_values(array_intersect(array_keys($locked->getDirty()), ['first_name', 'last_name', 'phone', 'preferred_language']));
+            if ($changedFields !== []) {
+                $locked->save();
+                $this->auditPublicIdentityChange($request, $locked, 'auth.public_profile.updated', $changedFields);
+            }
 
-        /** @var User $fresh */
-        $fresh = $user->fresh();
+            return $locked;
+        }, 3);
 
         return new JsonResponse([
             'data' => $this->formatUser($fresh),
@@ -129,10 +139,18 @@ class UserAuthController extends Controller
         // Déduplique et réindexe
         $statuses = array_values(array_unique($validated['statuses']));
 
-        $user->update(['personal_statuses' => $statuses]);
+        $fresh = DB::transaction(function () use ($request, $user, $statuses): User {
+            /** @var User $locked */
+            $locked = User::query()->whereKey($user->getKey())->lockForUpdate()->firstOrFail();
+            $current = array_values(array_unique($locked->personal_statuses ?? []));
+            if ($current !== $statuses) {
+                $locked->personal_statuses = $statuses;
+                $locked->save();
+                $this->auditPublicIdentityChange($request, $locked, 'auth.public_personal_statuses.updated', ['personal_statuses']);
+            }
 
-        /** @var User $fresh */
-        $fresh = $user->fresh();
+            return $locked;
+        }, 3);
 
         return new JsonResponse([
             'data' => $this->formatUser($fresh),
@@ -178,19 +196,32 @@ class UserAuthController extends Controller
         /** @var array<string, mixed> $validated */
         $validated = $request->validated();
 
-        /** @var User $user */
-        $user = $request->user('user_api');
+        /** @var User $authenticatedUser */
+        $authenticatedUser = $request->user('user_api');
 
         /** @var array{current_password: string, new_password: string} $validated */
-        if ($user->password_hash && ! Hash::check($validated['current_password'], $user->password_hash)) {
+        $changed = DB::transaction(function () use ($authenticatedUser, $validated): bool {
+            /** @var User|null $user */
+            $user = User::query()->whereKey($authenticatedUser->getKey())->lockForUpdate()->first();
+            if (! $user instanceof User || ($user->password_hash && ! Hash::check($validated['current_password'], $user->password_hash))) {
+                return false;
+            }
+
+            // #4695 : password_hash hors $fillable — assignation explicite.
+            $user->forceFill(['password_hash' => Hash::make($validated['new_password'])])->save();
+            // A password change invalidates every bearer token, including the
+            // current one. The console must clear its HttpOnly cookie.
+            $user->tokens()->delete();
+            DB::table('public.verinox_user_password_reset_tokens')->where('user_id', $user->getKey())->delete();
+            return true;
+        });
+
+        if (! $changed) {
             return new JsonResponse([
                 'error' => 'INVALID_CURRENT_PASSWORD',
                 'message' => __('errors.INVALID_CURRENT_PASSWORD'),
             ], 422);
         }
-
-        // #4695 : password_hash hors $fillable — assignation explicite.
-        $user->forceFill(['password_hash' => Hash::make($validated['new_password'])])->save();
 
         return new JsonResponse(['status' => 'ok']);
     }
@@ -240,5 +271,19 @@ class UserAuthController extends Controller
                     'employee_id' => $link->employee_id,
                 ]),
         ];
+    }
+
+    /** Audit the field names only; public identity data must not be copied into audit JSON. */
+    private function auditPublicIdentityChange(Request $request, User $user, string $action, array $changedFields): void
+    {
+        AuditLog::query()->create([
+            'company_id' => null, 'user_id' => null, 'action' => $action, 'module' => 'auth',
+            'request_id' => function_exists('correlation_id') ? correlation_id() : null,
+            'auditable_type' => User::class, 'auditable_id' => $user->getKey(),
+            'old_values' => [], 'new_values' => [],
+            'ip_address' => $request->ip(), 'user_agent' => $request->userAgent() !== null ? substr($request->userAgent(), 0, 500) : null,
+            'metadata' => ['customer_user_id' => $user->getKey(), 'changed_fields' => $changedFields],
+            'created_at' => now(),
+        ]);
     }
 }

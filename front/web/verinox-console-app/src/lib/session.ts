@@ -1,6 +1,6 @@
 import { cookies } from 'next/headers';
 
-export type ConsoleUser = { id: string; email: string; firstName: string; lastName: string };
+export type ConsoleUser = { id: string; email: string; firstName: string; lastName: string; preferredLanguage: 'tr' | 'en' | 'fr' | 'ar' };
 export type CustomerAccount = { id: string; displayName: string; legalName: string | null; currency: string; role: string };
 
 export const SESSION_COOKIE = process.env.NODE_ENV === 'production'
@@ -36,6 +36,7 @@ export function normalizeUser(value: unknown): ConsoleUser | null {
     email: user.email.slice(0, 254),
     firstName: typeof user.first_name === 'string' ? user.first_name.slice(0, 100) : '',
     lastName: typeof user.last_name === 'string' ? user.last_name.slice(0, 100) : '',
+    preferredLanguage: user.preferred_language === 'en' || user.preferred_language === 'fr' || user.preferred_language === 'ar' ? user.preferred_language : 'tr',
   };
 }
 
