@@ -42,15 +42,28 @@ try {
   if (!sitemapResponse.ok || !sitemap.includes('https://www.verinox.com.tr/alan-adi')) throw new Error('sitemap does not contain canonical public service URLs');
   if (sitemap.includes('/gizlilik') || sitemap.includes('/kullanim-kosullari')) throw new Error('unreviewed legal copy must not be indexed');
 
-  for (const [legacy, destination] of [['/domain-sorgulama', '/alan-adi'], ['/hosting/web-hosting', '/web-hosting'], ['/sunucu/vds-sunucu', '/vds-sunucu']]) {
+  for (const [legacy, destination] of [
+    ['/domain-sorgulama', '/alan-adi'],
+    ['/domain/domain-fiyatlari', '/alan-adi'],
+    ['/domain/whois-sorgulama', '/alan-adi'],
+    ['/domain/dns-yonetimi', '/alan-adi'],
+    ['/hosting/web-hosting', '/web-hosting'],
+    ['/sunucu/vds-sunucu', '/vds-sunucu'],
+    ['/sunucu/yonetilen-sunucu', '/vds-sunucu'],
+    ['/e-posta/kurumsal-e-posta', '/kurumsal-e-posta'],
+    ['/e-posta/mail-hosting', '/kurumsal-e-posta'],
+    ['/bilgi-bankasi/destek-talebi-acma', '/destek'],
+  ]) {
     const response = await fetch(new URL(legacy, baseUrl), { redirect: 'manual' });
     if (response.status !== 308 || response.headers.get('location') !== destination) throw new Error(`${legacy}: expected permanent redirect to ${destination}`);
   }
+  const legacyLogin = await fetch(new URL('/panel/giris', baseUrl), { redirect: 'manual' });
+  if (legacyLogin.status !== 308 || legacyLogin.headers.get('location') !== 'https://panel.verinox.com.tr/giris') throw new Error('/panel/giris must redirect to the customer portal');
 
   const robotsResponse = await fetch(`${baseUrl}/robots.txt`);
   const robots = await robotsResponse.text();
   if (!robotsResponse.ok || !robots.includes('Sitemap:') || !robots.includes('/siparis/')) throw new Error('robots.txt is missing sitemap or private-route rules');
-  console.log(`Verinox public smoke passed: ${routes.length} routes, sitemap, robots`);
+  console.log(`Verinox public smoke passed: ${routes.length} routes, 11 legacy redirects, sitemap, robots`);
 } finally {
   if (server.exitCode === null) {
     await new Promise((resolve) => {

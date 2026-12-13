@@ -7,10 +7,19 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   compress: true,
   async redirects() {
+    const consoleUrl = (process.env.VERINOX_CONSOLE_URL ?? 'https://panel.verinox.com.tr').replace(/\/+$/, '');
     return [
       { source: '/domain-sorgulama', destination: '/alan-adi', permanent: true },
+      { source: '/domain/domain-fiyatlari', destination: '/alan-adi', permanent: true },
+      { source: '/domain/whois-sorgulama', destination: '/alan-adi', permanent: true },
+      { source: '/domain/dns-yonetimi', destination: '/alan-adi', permanent: true },
       { source: '/hosting/web-hosting', destination: '/web-hosting', permanent: true },
       { source: '/sunucu/vds-sunucu', destination: '/vds-sunucu', permanent: true },
+      { source: '/sunucu/yonetilen-sunucu', destination: '/vds-sunucu', permanent: true },
+      { source: '/e-posta/kurumsal-e-posta', destination: '/kurumsal-e-posta', permanent: true },
+      { source: '/e-posta/mail-hosting', destination: '/kurumsal-e-posta', permanent: true },
+      { source: '/bilgi-bankasi/destek-talebi-acma', destination: '/destek', permanent: true },
+      { source: '/panel/giris', destination: `${consoleUrl}/giris`, permanent: true },
     ];
   },
   async headers() {

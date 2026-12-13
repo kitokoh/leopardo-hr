@@ -56,6 +56,8 @@ Les dépendances effectives seront déclarées dans bounded-context-dependencies
 | Aide / demande support | https://www.verinox.com.tr/bilgi-bankasi/destek-talebi-acma |
 | Connexion client | https://www.verinox.com.tr/panel/giris |
 
+Les 11 anciennes routes ci-dessus sont désormais couvertes par des redirections permanentes vers leur page canonique ou le portail client : recherche/prix/Whois/DNS de domaines → `/alan-adi`, hosting → `/web-hosting`, VDS/serveur géré → `/vds-sunucu`, e-mail/mail hosting → `/kurumsal-e-posta`, demande support → `/destek`, connexion → `https://panel.verinox.com.tr/giris`. Le smoke test vérifie le statut 308 et la destination exacte. Cette couverture porte sur l’échantillon documenté uniquement; elle ne remplace pas le crawl exhaustif, l’analyse des backlinks et la cartographie des URLs de production avant la bascule.
+
 Le site expose recherche/achat de domaines, DNS, renouvellement, transfert EPP, hébergement/VDS, e-mail, support, connaissances et services gérés. Les prix de vitrine et règles de renouvellement changent : l’application doit les lire depuis leur source métier, sans les coder en dur. [Domaines](https://www.verinox.com.tr/domain-sorgulama), [hébergement](https://www.verinox.com.tr/hosting/web-hosting), [VDS](https://www.verinox.com.tr/sunucu/vds-sunucu), [support](https://www.verinox.com.tr/bilgi-bankasi/destek-talebi-acma).
 
 ## Architecture applicative
