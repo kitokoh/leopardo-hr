@@ -42,18 +42,34 @@ try {
   if (!sitemapResponse.ok || !sitemap.includes('https://www.verinox.com.tr/alan-adi')) throw new Error('sitemap does not contain canonical public service URLs');
   if (sitemap.includes('/gizlilik') || sitemap.includes('/kullanim-kosullari')) throw new Error('unreviewed legal copy must not be indexed');
 
-  for (const [legacy, destination] of [
+  const legacyRedirects = [
     ['/domain-sorgulama', '/alan-adi'],
     ['/domain/domain-fiyatlari', '/alan-adi'],
     ['/domain/whois-sorgulama', '/alan-adi'],
     ['/domain/dns-yonetimi', '/alan-adi'],
+    ['/domain/com-domain', '/alan-adi'],
+    ['/domain/alan-adi-pazari', '/alan-adi'],
     ['/hosting/web-hosting', '/web-hosting'],
+    ['/hosting/linux-hosting', '/web-hosting'],
     ['/sunucu/vds-sunucu', '/vds-sunucu'],
     ['/sunucu/yonetilen-sunucu', '/vds-sunucu'],
+    ['/sunucu/vps-sunucu', '/vds-sunucu'],
+    ['/sunucu/ddos-korumasi', '/vds-sunucu'],
+    ['/sunucu/yedekleme-alani', '/yedekleme'],
+    ['/e-posta', '/kurumsal-e-posta'],
     ['/e-posta/kurumsal-e-posta', '/kurumsal-e-posta'],
     ['/e-posta/mail-hosting', '/kurumsal-e-posta'],
+    ['/e-posta/e-posta-tasima', '/kurumsal-e-posta'],
+    ['/kurumsal', '/hakkimizda'],
+    ['/kurumsal/altyapimiz', '/hakkimizda'],
+    ['/kurumsal/iletisim', '/destek'],
+    ['/bilgi-bankasi', '/destek'],
+    ['/bilgi-bankasi/vds-root-sifresi-sifirlama', '/destek'],
     ['/bilgi-bankasi/destek-talebi-acma', '/destek'],
-  ]) {
+    ['/duyurular', '/destek'],
+    ['/duyurular/planli-altyapi-bakimi-7-kasim-2026', '/destek'],
+  ];
+  for (const [legacy, destination] of legacyRedirects) {
     const response = await fetch(new URL(legacy, baseUrl), { redirect: 'manual' });
     if (response.status !== 308 || response.headers.get('location') !== destination) throw new Error(`${legacy}: expected permanent redirect to ${destination}`);
   }
@@ -63,7 +79,7 @@ try {
   const robotsResponse = await fetch(`${baseUrl}/robots.txt`);
   const robots = await robotsResponse.text();
   if (!robotsResponse.ok || !robots.includes('Sitemap:') || !robots.includes('/siparis/')) throw new Error('robots.txt is missing sitemap or private-route rules');
-  console.log(`Verinox public smoke passed: ${routes.length} routes, 11 legacy redirects, sitemap, robots`);
+  console.log(`Verinox public smoke passed: ${routes.length} routes, ${legacyRedirects.length + 1} legacy redirects, sitemap, robots`);
 } finally {
   if (server.exitCode === null) {
     await new Promise((resolve) => {

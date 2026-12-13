@@ -39,7 +39,7 @@ Les dépendances effectives seront déclarées dans bounded-context-dependencies
 
 ## Inventaire initial des URL
 
-Échantillon des liens publics observés, non exhaustif. Le sitemap n’a pas été accessible par l’outil de consultation utilisé. Avant tout changement de route, crawler la production et relever URL, canonical, hreflang, trafic et backlinks.
+Inventaire établi le 13 décembre 2026 : `robots.txt` et `sitemap.xml` de production ont répondu HTTP 200 par accès direct; le sitemap déclarait 100 URLs. Le tableau ci-dessous reste un échantillon des parcours principaux, pas l’inventaire détaillé de chaque entrée. Le sitemap est un instantané qui peut changer; avant bascule, comparer une nouvelle extraction avec toutes les anciennes routes, canonical, hreflang, trafic et backlinks.
 
 | Parcours | URL observée |
 | --- | --- |
@@ -56,7 +56,7 @@ Les dépendances effectives seront déclarées dans bounded-context-dependencies
 | Aide / demande support | https://www.verinox.com.tr/bilgi-bankasi/destek-talebi-acma |
 | Connexion client | https://www.verinox.com.tr/panel/giris |
 
-Les 11 anciennes routes ci-dessus sont désormais couvertes par des redirections permanentes vers leur page canonique ou le portail client : recherche/prix/Whois/DNS de domaines → `/alan-adi`, hosting → `/web-hosting`, VDS/serveur géré → `/vds-sunucu`, e-mail/mail hosting → `/kurumsal-e-posta`, demande support → `/destek`, connexion → `https://panel.verinox.com.tr/giris`. Le smoke test vérifie le statut 308 et la destination exacte. Cette couverture porte sur l’échantillon documenté uniquement; elle ne remplace pas le crawl exhaustif, l’analyse des backlinks et la cartographie des URLs de production avant la bascule.
+Les anciennes familles de routes domaines, hosting, serveurs, e-mail, aide et annonces ont des redirections permanentes vers leurs pages canoniques; `/panel/giris` pointe vers `https://panel.verinox.com.tr/giris`. Le smoke test vérifie 25 routes historiques représentatives, plus l’ancienne connexion, avec statut 308 et destination exacte. Ce n’est pas une migration complète des 100 entrées du sitemap : les articles de blog, l’auteur et les informations commerciales de l’entreprise nécessitent encore des décisions de contenu/destination; ils ne sont pas rabattus arbitrairement sur une page sans rapport.
 
 Le site expose recherche/achat de domaines, DNS, renouvellement, transfert EPP, hébergement/VDS, e-mail, support, connaissances et services gérés. Les prix de vitrine et règles de renouvellement changent : l’application doit les lire depuis leur source métier, sans les coder en dur. [Domaines](https://www.verinox.com.tr/domain-sorgulama), [hébergement](https://www.verinox.com.tr/hosting/web-hosting), [VDS](https://www.verinox.com.tr/sunucu/vds-sunucu), [support](https://www.verinox.com.tr/bilgi-bankasi/destek-talebi-acma).
 
