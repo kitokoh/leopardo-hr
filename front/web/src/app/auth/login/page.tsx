@@ -76,6 +76,17 @@ function resolvePostLoginTarget(user: StoredAuthUser): string {
     return process.env.NEXT_PUBLIC_ADMIN_URL || ADMIN_FALLBACK_PATH;
   }
 
+  // ADR-0039 — l'espace client vit sur une origine dédiée. `/dashboard` est
+  // servi par le proxy Next qui répond 307 vers cette origine : une navigation
+  // CLIENT (`router.push`) ne peut pas suivre une redirection cross-origin et
+  // retombait sur l'écran `/offline`. On renvoie donc l'URL absolue pour que
+  // `goToPostLoginTarget` fasse une navigation PLEINE PAGE (window.location),
+  // que le navigateur redirige correctement.
+  const dashboardOrigin = process.env.NEXT_PUBLIC_DASHBOARD_APP_URL;
+  if (dashboardOrigin) {
+    return `${dashboardOrigin.replace(/\/$/, '')}/dashboard`;
+  }
+
   return '/dashboard';
 }
 

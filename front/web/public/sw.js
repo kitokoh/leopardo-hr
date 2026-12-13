@@ -3,7 +3,7 @@
 // Provides offline support for the web dashboard
 // ============================================================
 
-const CACHE_NAME = 'leopardo-edge-v1';
+const CACHE_NAME = 'leopardo-edge-v2';
 const OFFLINE_URL = '/offline';
 
 // Préfixes session-protégés — miroir de src/lib/protected-prefixes.ts (#3377).
@@ -136,6 +136,13 @@ self.addEventListener('fetch', (event) => {
   // Skip non-GET and non-HTTP requests
   if (event.request.method !== 'GET') return;
   if (!event.request.url.startsWith('http')) return;
+
+  // Navigations : laisser le navigateur gérer la requête.
+  // Le proxy Next.js répond 307 vers l'app dashboard dédiée (origine
+  // différente) ; un `fetch()` intercepté par le SW ne peut pas suivre une
+  // redirection cross-origin et retombait dans le `.catch()` → `/offline`
+  // (« Pas de connexion Internet ») alors que le réseau était disponible.
+  if (event.request.mode === 'navigate') return;
 
   // API calls: network only (don't cache API responses in SW)
   if (event.request.url.includes('/api/')) {
