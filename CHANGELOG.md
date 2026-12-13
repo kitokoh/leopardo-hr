@@ -37,6 +37,17 @@ publiées sont taguées selon le [Semantic Versioning](https://semver.org/lang/f
 
 ## [Unreleased]
 
+### Fixed
+
+- **Le garde de liens markdown déclarait morts 149 liens valides de la documentation vidéo.** Un lien
+  vers une page HTML paramétrée (`ANIMATIQUES_VIDEOS.html?film=demonstration__paie__youtube`) était
+  résolu **avec sa query string**, donc comparé à un nom de fichier qui n'existe pas : le fichier
+  existe, c'est le paramètre qui fait partie du **lien** et non du **chemin**. `check-markdown-links.py`
+  retire désormais la query string avant de résoudre le chemin. Mesure : sur la branche de #10521, les
+  149 erreurs `ANIMATIQUES_VIDEOS.html?film=…` disparaissent et le garde redevient utilisable sur ces
+  pages ; un lien réellement mort (`absent.html?film=x`) reste signalé — vérifié sur un arbre de test
+  à deux liens, 1 valide accepté, 1 mort refusé.
+
 ### Changed
 
 - **Les marques des huit vitrines sont stables dans les quatre langues.** La gamme utilise désormais *Leopardo Voyages*, *Pharmax* et *Leopardo Carrières* pour les identités auparavant libellées Billets, Pharmacies et Emploi; les sept icônes dédiées, palettes et domaines cibles restent propres à chaque verticale. *Pharmax* est un nom de travail à vérifier juridiquement avant lancement public.
