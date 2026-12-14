@@ -1,12 +1,12 @@
 # Inventaire documentaire
 
-Total `.md` : **1922**
+Total `.md` : **1919**
 
 | Catégorie | Nombre | Sens |
 |---|---:|---|
-| `verified` | 275 | vivant, couvert par une garde de parité |
-| `living` | 1488 | vivant, non vérifié |
-| `archived` | 159 | historique, non maintenu |
+| `verified` | 279 | vivant, couvert par une garde de parité |
+| `living` | 1445 | vivant, non vérifié |
+| `archived` | 195 | historique, non maintenu |
 | `stale` | 0 | candidat à la suppression (décision PM) |
 
 ## `stale` — propositions, jamais supprimées automatiquement
@@ -61,4 +61,4 @@ Sinon il dérive — c'est l'incident `BRANCH_PROTECTION_REQUIRED.md`.
 | `.specify/features/5289-legal-leaves-by-country/tasks.md` | modules |
 | `.specify/features/5325-departure-notice/spec.md` | modules |
 | `.specify/features/5353-geofence-unify/spec.md` | modules |
-| … | 343 autre(s) |
+| … | 347 autre(s) |

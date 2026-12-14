@@ -135,6 +135,14 @@ GENERATED_PREFIXES = (
     "docs/DISTRIBUTION/VIDEOS/briefs/",
 )
 
+# README de lancement iOS : ecrit par `dev-hub/tools/generate-vertical-mobile-apps.py`
+# (ligne 552) dans CHAQUE app Flutter generee. C'est du boilerplate de template
+# (« You can customize the launch screen ... »), jamais une decision editoriale :
+# le compter revenait a interdire d'ajouter une verticale, et le gel du 2026-12-06
+# l'avait fait sans le vouloir (9 fichiers pour 9 apps). Il ne designe aucun
+# document du depot et n'est reference par aucune garde de parite.
+GENERATED_IOS_TEMPLATE_README = "/ios/Runner/Assets.xcassets/LaunchImage.imageset/README.md"
+
 
 # Répertoires de dépendances : leur contenu n'est pas de la documentation du
 # dépôt. `vendor/` doit être exclu à TOUTE profondeur, pas seulement à la
@@ -150,15 +158,22 @@ def _in_dependency_dir(rel: str) -> bool:
     return any(part in DEPENDENCY_DIRS for part in rel.split("/")[:-1])
 
 
+def is_generated(rel: str) -> bool:
+    """Vrai si ce `.md` est recalcule par un script, donc hors budget."""
+    if rel in GENERATED_DOCS:
+        return True
+    if rel.startswith(GENERATED_PREFIXES):
+        return True
+    return rel.endswith(GENERATED_IOS_TEMPLATE_README)
+
+
 def all_docs() -> list[pathlib.Path]:
     out = []
     for p in ROOT.rglob("*.md"):
         rel = p.relative_to(ROOT).as_posix()
         if _in_dependency_dir(rel):
             continue
-        if rel in GENERATED_DOCS:
-            continue
-        if rel.startswith(GENERATED_PREFIXES):
+        if is_generated(rel):
             continue
         out.append(p)
     return sorted(out)
@@ -314,6 +329,16 @@ def self_test() -> int:
     # « placeholder » : c'est le défaut corrigé.
     expect("pas de marqueur de contenu", not hasattr(sys.modules[__name__], "STALE_MARKERS"))
     expect("inventaire généré exclu du budget", "docs/governance/DOCS_INVENTORY.md" in GENERATED_DOCS)
+    expect(
+        "readme template iOS exclu du budget",
+        is_generated(
+            "front/mobile_apps/leopardo_hr" + GENERATED_IOS_TEMPLATE_README
+        ),
+    )
+    expect(
+        "readme ecrit a la main NON exclu",
+        not is_generated("front/mobile_apps/leopardo_hr/README.md"),
+    )
 
     # Détection d'affirmation machine-vérifiable.
     expect(
@@ -336,7 +361,7 @@ def self_test() -> int:
     if failures:
         print(f"❌ self-test : {failures} échec(s).")
         return 1
-    print("✅ self-test : 7/7.")
+    print("✅ self-test : 9/9.")
     return 0
 
 

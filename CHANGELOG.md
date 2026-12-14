@@ -6,6 +6,8 @@ Toutes les évolutions notables de ce projet sont documentées dans ce fichier.
 
 ### Corrigé
 
+- Le budget documentaire mesure 1 919 `.md` pour un plafond de 1 923. La mesure valait 1 928 : neuf README de lancement iOS, écrits par `dev-hub/tools/generate-vertical-mobile-apps.py` dans chaque app Flutter, étaient comptés comme des documents du dépôt. La garde les exclut maintenant, comme les briefs vidéo générés. Aucun document n'a été supprimé et le plafond ne monte pas.
+
 - Le pointage authentifié rejoue ses écritures après validation et autorisation. Les instantanés sont cloisonnés par entreprise et la lecture s’effectue sous verrou. L’administration ne relance automatiquement que les lectures lors d’un redémarrage du service.
 
 - Les déploiements des vitrines transmettent uniquement les secrets Vercel de leur verticale; les dépendances exposées aux alertes CodeQL et Dependabot sont mises à niveau. Les tests Playwright authentifiés ne sollicitent plus le backend dev pour charger les comptes de démonstration.
