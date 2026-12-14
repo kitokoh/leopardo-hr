@@ -33,10 +33,6 @@ return [
         'public_careers_apply_per_minute' => (int) env('RATE_LIMIT_PUBLIC_CAREERS_APPLY_PER_MINUTE', 5),
         // Audit fiabilité #6555 — bucket ZKTeco par device (serial_number + IP).
         'zkteco_device_per_minute' => (int) env('RATE_LIMIT_ZKTECO_DEVICE_PER_MINUTE', 120),
-        // #6557 — durée du verrou anti-course de l'idempotence (RTMX #5277) :
-        // alignée sur la durée max de requête raisonnable (défaut 300 s) pour
-        // éviter qu'une requête longue relance la course après expiration du lock.
-        'idempotency_lock_ttl_seconds' => (int) env('IDEMPOTENCY_LOCK_TTL_SECONDS', 300),
         // PA2-API-005: web (session-based) login forms and kiosk punch endpoints
         // sit outside the API 'auth-sensitive'/'api' limiters, so they need their
         // own dedicated buckets to stay protected against brute-force attempts.

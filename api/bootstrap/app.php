@@ -1,6 +1,7 @@
 <?php
 
 use App\AI\Exceptions\TokenBudgetExceededException;
+use App\Core\Http\Contracts\AuthorizedWriteReplay;
 use App\Core\Http\Middleware\HttpCacheMiddleware;
 use App\Core\Http\Middleware\IdempotencyMiddleware;
 use App\Exceptions\AccountLockedException;
@@ -53,6 +54,7 @@ use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 
 return Application::configure(basePath: dirname(__DIR__))
+    ->withBindings([AuthorizedWriteReplay::class => IdempotencyMiddleware::class])
     // #9741 — `Application::configure()` active la DÉCOUVERTE d'événements par
     // défaut (Laravel 11). Ce dépôt enregistre tous ses listeners
     // explicitement dans `App\Providers\EventServiceProvider::$listen`, donc
@@ -114,18 +116,8 @@ return Application::configure(basePath: dirname(__DIR__))
         // `GET /auth/me`), le middleware tenant et le contrôleur.
         $middleware->api(prepend: [RetryTransientDatabaseErrors::class, RequestIdMiddleware::class, ApiVersionMiddleware::class, SetLocale::class, StructuredLogging::class, SentryContextMiddleware::class, CompressResponse::class]);
 
-        // RTMX (#5277) — socle plateforme temps réel / réseau faible :
-        // GET conditionnels (ETag/304) + rejeu idempotent des écritures.
-        // Append : sur la requête, ces middleware s'exécutent après les
-        // prepend du groupe mais avant les middleware de route (auth:sanctum,
-        // tenant) — l'IdempotencyMiddleware ne lit que le header Authorization
-        // brut (jamais l'utilisateur résolu) ; en sortie, ils voient la réponse
-        // AVANT CompressResponse → ETag calculé sur le corps non compressé
-        // (stable quelle que soit l'encodage).
-        $middleware->api(append: [
-            IdempotencyMiddleware::class,
-            HttpCacheMiddleware::class,
-        ]);
+        // Le rejeu des écritures intervient après les autorisations du contrôleur.
+        $middleware->api(append: [HttpCacheMiddleware::class]);
 
         $middleware->web(append: [
             PartnerLinkMiddleware::class,

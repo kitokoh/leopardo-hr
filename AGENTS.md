@@ -712,6 +712,10 @@ pour les résoudre au checkout.
 - Toute bascule `SET search_path` passe par `TenantManager::withinSearchPath()` (try/finally garanti, validation fail-closed de la chaîne), ou par `App\Support\SearchPathGuard::run()` quand on bascule en dehors du cycle de vie tenant (action web, commande, service plateforme) : le helper capture `SHOW search_path` et le restaure en `finally`, y compris sur exception. Jamais de `DB::statement('SET search_path …')` nu — la garde `dev-hub/tools/check-search-path-guard.py` (job requis `Module Structure Validator`, baseline ratchet) fait échouer toute occurrence nouvelle. Le middleware `EnsureKioskSearchPathReset` (#3368) reste un filet, pas une permission.
 - Le mode « un schéma par tenant » est MORT (garde `Company::booted()` conservée) : aucune nouvelle branche `tenancy_type === 'schema'` — inventaire borné des références legacy dans `docs/architecture/adr/0028-shared-schema-definitif.md`.
 
+### Rejeu des écritures API
+
+Le rejeu d’une réponse doit intervenir après validation et contrôle des droits courants. Inscrire le rejeu dans le point d’entrée métier qui peut affirmer ces contrôles et utiliser le contexte entreprise résolu côté serveur. Pour le pointage, la clé, l’écriture et la réponse partagent la transaction PostgreSQL. Une clé ajoutée par un client générique n’autorise pas un retry automatique. Mesurer les refus après révocation et l’isolation par entreprise dans les tests HTTP.
+
 ### Frontieres routes modules
 
 - `routes/modules/rh.php` porte le socle RH transverse (employes, contrats, absences, rapports courants) alors que `routes/modules/hr_extended.php` porte les extensions post-MVP. Avant de deplacer une route, verifier le controller et le scenario de test associe.
