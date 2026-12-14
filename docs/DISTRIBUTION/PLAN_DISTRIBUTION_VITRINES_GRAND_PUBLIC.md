@@ -31,10 +31,10 @@ Le réseau grand public fonctionne sur une boucle **offre activée → trafic or
 | # | Verticale | Domaine web dédié | App Flutter dédiée | Application ID | Schema.org cible | Point d'entrée transactionnel |
 |---|---|---|---|---|---|---|
 | 1 | **Restaurants** | `restaurants.leopardo.app` | `leopardo_restaurant_app` | `com.leopardo.restaurant` | `FoodEstablishment` | Annuaire, fiches, `/shop`, `/order` |
-| 2 | **Marché (Retail)** | `marche.leopardo.app` | `leopardo_retail_app` | `com.leopardo.retail` | `Store` | Catalogue, `/produits`, `/panier`, `/commande`, `/paiement`, `/suivi` |
+| 2 | **Marché (Retail)** | `marche.leopardo.app` | `leopardo_retail_app` | `com.leopardo.retail` | `Store` | Catalogue, `/produits`, `/panier`, `/commande`, `/suivi` |
 | 3 | **Séjours (Hôtellerie)** | `sejours.leopardo.app` | `leopardo_hospitality_app` | `com.leopardo.hospitality` | `LodgingBusiness` | Hébergements, chambres, demande de séjour |
 | 4 | **Entreprises (Trade)** | `entreprises.leopardo.app` | `leopardo_trade_app` | `com.leopardo.trade` | `Organization` | Annuaire B2B, demandes de devis |
-| 5 | **Leopardo Voyages** | `voyages.leopardo.app` | `leopardo_travel_app` | `com.leopardo.travel` | `TravelAgency` | Trajets datés, `/travel/contact`, `/confirmation` |
+| 5 | **Leopardo Voyages** | `voyages.leopardo.app` | `leopardo_travel_app` | `com.leopardo.travel` | `TravelAgency` | Trajets datés, `/billets` |
 | 6 | **Pharmax** | `pharmax.leopardo.app` | `leopardo_pharmacy_app` | `com.leopardo.pharmacy` | `Pharmacy` | Officines de garde, horaires et localisation |
 | 7 | **Mobilité (VTC)** | `mobilite.leopardo.app` | `leopardo_mobility_app` | `com.leopardo.mobility` | `LocalBusiness` | Opérateurs VTC et mise en relation |
 | 8 | **Leopardo Carrières** | `carrieres.leopardo.app` | `leopardo_careers_app` | `com.leopardo.careers` | `EmploymentAgency` | Entreprises qui recrutent, offres, candidature, `/emploi/suivi` |
@@ -49,7 +49,7 @@ Le réseau grand public fonctionne sur une boucle **offre activée → trafic or
 | **A. SEO vertical cloisonné** | Un `sitemap.xml` dédié par hôte, balises `hreflang` (`fr`/`en`/`tr`/`ar`), données structurées Schema.org, zéro mélange avec `/business/*`. | Toutes (8) | URL indexées dans Search Console par domaine |
 | **B. Terrain & QR en point de vente** | QR code posé en caisse, sur table, sur ticket ou en vitrine physique pointant directement vers `restaurants.leopardo.app/<slug>` ou `marche.leopardo.app/<slug>` + bannière d'installation PWA. | Restaurants, Marché, Séjours, Pharmacies | Scans + installations PWA / sessions |
 | **C. App Stores (ASO dédié)** | 8 fiches séparées sur Google Play et App Store + app compagnon `leopardo_public`, utilisant des noms courts distincts, icônes propres et Deep Links `*.leopardo.app`. | Toutes (8 + hub) | Pages Store publiées et liens vérifiés |
-| **D. Vidéos courtes & démos consommateurs** | 9 scripts dédiés (`SURF-00` à `SURF-08`, annexe de ce document) diffusés en Reels / TikTok / Shorts / YouTube avec CTA vers le domaine dédié. | Toutes (8 + hub) | URL de publication dans `SUIVI.md` |
+| **D. Vidéos courtes & démos consommateurs** | 9 scripts et animatiques HTML (`SURF-00` à `SURF-08`, voir annexe) diffusés en Reels / TikTok / Shorts / YouTube avec CTA vers le domaine dédié. | Toutes (8 + hub) | URL de publication dans `SUIVI.md` |
 | **E. Rétention par suivi & compte public** | Suivi de commande (`/suivi`, `/order`), suivi de candidature (`/emploi/suivi`) et espace public favoris/historique incitant au retour direct sur le domaine ou l'app. | Marché, Restaurants, Emploi, Billets | Taux de retour et réachat mesuré |
 
 ---
@@ -61,7 +61,7 @@ Le réseau grand public fonctionne sur une boucle **offre activée → trafic or
    - Identités complètes (icônes SVG, images OG 1200×630, manifestes PWA, métadonnées 4 locales).
    - **Infrastructure active** : API Render active (sortir des suspensions free tier `#10062` / `#10063`), domaine DNS `*.leopardo.app` configuré, secrets Vercel complets (y compris `trade` `#9384`).
 2. **Vague 1 — Verticales transactionnelles immédiates (`Restaurants`, `Marché`, `Emploi`)** :
-   - Parcours complet bout-en-bout disponible ; activation du kit QR terrain + fiches SEO locales + vidéos `SURF-01`, `SURF-02`, `SURF-08`.
+   - Après validation des parcours filmés et des adresses, activation du kit QR terrain + fiches SEO locales + vidéos `SURF-01`, `SURF-02`, `SURF-08`.
 3. **Vague 2 — Verticales mobilité & hébergement (`Billets`, `Séjours`, `Pharmacies`, `Mobilité`)** :
    - Publication continue des trajets, chambres et officines de garde ; diffusion des vidéos `SURF-03`, `SURF-05`, `SURF-06`, `SURF-07`.
 4. **Vague 3 — Hub B2B & Portail unifié (`Entreprises`, `/decouvrir`, `leopardo_public`)** :
@@ -81,147 +81,127 @@ Le réseau grand public fonctionne sur une boucle **offre activée → trafic or
 
 ---
 
-# Annexe — scripts vidéo des 9 surfaces (SURF-00 à SURF-08)
+# Annexe — scripts de tournage des 9 surfaces (SURF-00 à SURF-08)
 
-> **Usage** : scripts prêts à produire pour présenter chacune des **8 vitrines grand public**
-> (`*.leopardo.app` + applications mobiles dédiées `leopardo_*_app`) côté consommateur final.
-> Complète les scripts suite métier B2B de `docs/marketing/scripts-video.json`.
->
-> **Règles communes** :
-> - Compréhensible **sans le son** (chaque plan porte son texte incrusté à l'écran).
-> - Captations réelles des écrans web (`*.leopardo.app`) et mobiles Flutter correspondants.
-> - Établissements et personnes d'exemple strictement fictifs.
-> - Aucun chiffre de performance non mesuré ni promesse non vérifiée.
+[Ouvrir le fichier HTML des animatiques](ANIMATIQUES_VITRINES_GRAND_PUBLIC.html). Depuis le dépôt GitHub, récupérer le fichier puis l’ouvrir dans un navigateur. Le lecteur fonctionne localement et permet de lire chaque film, d’accéder à un plan et de relire la voix off. Les repères illustrés servent au montage. Le master vidéo utilisera des captures réelles avec des données fictives.
 
-## SURF-00 — Portail unifié (`/decouvrir` & `leopardo_public`) — *« Tout votre quotidien local, sans compte imposé »*
+Chaque film présente une intention, un parcours web et un appel à l’action. Les cartons sont lisibles sans son. Les adresses ci-dessous sont des cibles éditoriales à valider avant leur incrustation et la diffusion.
 
-- **Formats** : `9:16` (TikTok / Reels / Shorts, `35 s`) et `16:9` (YouTube)
-- **Public** : Grand public urbain (clients restaurants, acheteurs retail, voyageurs, candidats)
-- **Accroche (0–3 s)** : *« Huit applis à télécharger juste pour réserver une table, un billet et trouver une pharmacie ? »*
-- **Découpage** :
-  - `0:00–0:05` | **Plan** : Pouce qui défile sur 8 dossiers encombrés d'un téléphone. | **Texte écran** : `Trop d'applis pour votre quotidien ?` | **Voix off** : *« Entre manger, acheter, se déplacer et postuler, votre téléphone déborde d'applis. »*
-  - `0:05–0:14` | **Plan** : Ouverture du portail `/decouvrir` et de `leopardo_public`, les 8 cartes verticales colorées apparaissent. | **Texte écran** : `8 services locaux. 1 portail clair.` | **Voix off** : *« Sur le portail public, chaque besoin ouvre son univers dédié : restaurants, marché, séjours, billets, pharmacies, mobilité, entreprises et emploi. »*
-  - `0:14–0:26` | **Plan** : Tap sur Restaurants → fiche menu, retour → tap sur Pharmacies de garde, puis Emploi. | **Texte écran** : `Directement en web ou app dédiée.` | **Voix off** : *« Chaque vitrine a son adresse dédiée, son thème, sa PWA installable ou son app mobile si vous n'utilisez qu'un seul service. »*
-  - `0:26–0:35` | **Plan** : Logo + mosaïque des 8 domaines `*.leopardo.app`. | **Texte écran** : `Essayez sans friction.` | **Voix off** : *« Choisissez votre service, agissez en deux gestes. »*
-- **Musique** : Électro-acoustique lumineuse, 108 BPM.
-- **CTA** : *« Explorer le portail grand public ou choisir votre vitrine verticale dédiée. »*
-- **Prompt IA** : Réalise un film dynamique 9:16 de 35 s montrant la mosaïque des 8 vitrines `public-surfaces`, transition fluide vers des captures réelles web/mobile en palette contrastée, sous-titres synchronisés FR/EN, zéro fausse métrique.
+## SURF-00 — Leopardo Découvrir
 
----
+**Trouvez le bon service** · 35 s · 9:16 · `decouvrir.leopardo.app/decouvrir`
 
-## SURF-01 — Restaurants (`restaurants.leopardo.app` · `leopardo_restaurant_app`) — *« Voir la vraie carte, commander ou réserver en deux gestes »*
+| Temps | À l’image | Texte à l’écran | Voix off |
+|---|---|---|---|
+| 0:00–0:06 | Animer trois cartes illustrant un repas, un achat et un séjour. | Une sortie à organiser ? · Un besoin, plusieurs pistes | Pour organiser votre journée, commencez par choisir ce que vous cherchez. |
+| 0:06–0:15 | Capter l’entrée du portail et les cartes effectivement affichées. | Explorez les univers · Restaurants · Marché · Séjours | Repérez les univers qui vous intéressent depuis le portail. |
+| 0:15–0:27 | Capter le passage du portail vers une vitrine et conserver son identité à l’image. | Ouvrez la bonne vitrine · Une adresse pour chaque service | Choisissez un service et retrouvez-le dans son univers. |
+| 0:27–0:35 | Carton Découvrir. Ajouter l’adresse après validation. | Explorer les services · Choisissez un univers | Commencez sur Leopardo Découvrir. |
 
-- **Formats** : `9:16` (`30 s`) · **Palette** : Terre cuite `#C2410C` / Ambre `#F59E0B`
-- **Accroche (0–3 s)** : *« Scanner un PDF flou pour choisir son plat, c'est fini. »*
-- **Découpage** :
-  - `0:00–0:05` | **Plan** : Gros plan sur un client qui zoome laborieusement un PDF illisible au restaurant. | **Texte écran** : `Un PDF flou en guise de menu ?` | **Voix off** : *« Encore un menu en PDF impossible à lire sur mobile ? »*
-  - `0:05–0:15` | **Plan** : Accès à `restaurants.leopardo.app`, recherche par ville/cuisine, ouverture d'une fiche fictive (*Chez Marcel*). | **Texte écran** : `restaurants.leopardo.app` | **Voix off** : *« Sur Restaurants, parcourez les cartes vivantes près de chez vous, filtres clairs et plats disponibles en direct. »*
-  - `0:15–0:24` | **Plan** : Sélection d'un plat, passage au panier `/shop`, validation de commande `/order`. | **Texte écran** : `Carte directe · Commande en ligne` | **Voix off** : *« Commandez sur place, à emporter ou en livraison, avec suivi immédiat de votre commande. »*
-  - `0:24–0:30` | **Plan** : Écran de confirmation + icône SVG Restaurants et lien vers l'app dédiée. | **Texte écran** : `restaurants.leopardo.app` | **Voix off** : *« Vos meilleures tables, à portée de main. »*
-- **Musique** : Guitare acoustique chaleureuse, 112 BPM.
-- **CTA** : *« Trouvez votre table sur restaurants.leopardo.app ou téléchargez Leopardo Restaurants. »*
-- **Prompt IA** : Vidéo 9:16 30 s, tonalité chaleureuse éditoriale (`#FFFBF5` / `#C2410C`), enchaînement scan QR → annuaire `/restaurants` → commande `/shop` → suivi `/order`.
+## SURF-01 — Leopardo Restaurants
 
----
+**Où manger ce soir ?** · 30 s · 9:16 · `restaurants.leopardo.app/restaurants`
 
-## SURF-02 — Marché (`marche.leopardo.app` · `leopardo_retail_app`) — *« Achetez local en ligne avec un vrai suivi de commande »*
+| Temps | À l’image | Texte à l’écran | Voix off |
+|---|---|---|---|
+| 0:00–0:05 | Ouvrir sur une table et un choix de cuisine, avec un geste simple. | Où manger ce soir ? · Une envie, un quartier | Vous cherchez une table pour ce soir ? |
+| 0:05–0:13 | Capter l’annuaire puis ouvrir une fiche publiée avec des données fictives. | Explorez les restaurants · Choisissez une adresse | Parcourez les restaurants et choisissez une adresse qui vous tente. |
+| 0:13–0:24 | Capter les informations présentes sur la fiche. Montrer la carte si elle est publiée. | Consultez la fiche · Les informations de l’établissement | Ouvrez la fiche et consultez les informations publiées par l’établissement. |
+| 0:24–0:30 | Carton Restaurants. Ajouter l’adresse après validation. | Trouver un restaurant · Explorez les adresses | Retrouvez les adresses sur Leopardo Restaurants. |
 
-- **Formats** : `9:16` (`30 s`) · **Palette** : Bleu commerce `#1D4ED8` / Cyan `#06B6D4`
-- **Accroche (0–3 s)** : *« Commander sur un message DM et croiser les doigts pour la livraison ? »*
-- **Découpage** :
-  - `0:00–0:05` | **Plan** : Messagerie confuse avec captures d'écran de virements sans confirmation. | **Texte écran** : `« C'est disponible ? C'est envoyé ? »` | **Voix off** : *« Plus besoin d'envoyer dix messages pour savoir si un article est en stock. »*
-  - `0:05–0:15` | **Plan** : Ouverture de `marche.leopardo.app`, filtre boutiques et fiches produits. | **Texte écran** : `Stock affiché. Prix clair.` | **Voix off** : *« Sur Marché, chaque commerçant publie son catalogue vérifié avec ses disponibilités. »*
-  - `0:15–0:24` | **Plan** : Ajout au `/panier`, tunnel `/commande` + `/paiement`, puis page `/suivi`. | **Texte écran** : `Panier · Paiement · Suivi en direct` | **Voix off** : *« Validez votre panier et suivez votre colis étape par étape jusqu'à la livraison. »*
-  - `0:24–0:30` | **Plan** : Écran `/suivi` validé + badge domaine `marche.leopardo.app`. | **Texte écran** : `marche.leopardo.app` | **Voix off** : *« Le commerce de proximité, simple et traçable. »*
-- **Musique** : Beat pop clair, 118 BPM.
-- **CTA** : *« Découvrez les boutiques sur marche.leopardo.app ou l'app Leopardo Marché. »*
-- **Prompt IA** : Vidéo 9:16 30 s propre et géométrique (`#F8FAFC` / `#1D4ED8`), captures réelles `/boutiques` → `/panier` → `/commande` → `/suivi`.
+## SURF-02 — Leopardo Marché
 
----
+**Explorez les boutiques** · 30 s · 9:16 · `marche.leopardo.app/boutiques`
 
-## SURF-03 — Séjours (`sejours.leopardo.app` · `leopardo_hospitality_app`) — *« Réservez directement auprès de l'établissement »*
+| Temps | À l’image | Texte à l’écran | Voix off |
+|---|---|---|---|
+| 0:00–0:05 | Ouvrir sur un sac de courses et un produit fictif. | Qu’y a-t-il en boutique ? · Une idée d’achat | Envie de découvrir ce que proposent les boutiques ? |
+| 0:05–0:13 | Capter la liste des boutiques puis le catalogue d’une boutique fictive publiée. | Choisissez une boutique · Explorez son catalogue | Choisissez une boutique et parcourez son catalogue. |
+| 0:13–0:24 | Capter le prix affiché sur une fiche et l’ajout de l’article au panier. | Préparez votre panier · Produit · Prix · Panier | Ouvrez la fiche pour voir le prix et ajoutez l’article au panier. |
+| 0:24–0:30 | Carton Marché. Ajouter l’adresse après validation. | Explorer les boutiques · Parcourez les produits | Retrouvez les boutiques sur Leopardo Marché. |
 
-- **Formats** : `9:16` (`30 s`) · **Palette** : Émeraude profond `#0F766E` / Or `#D97706`
-- **Accroche (0–3 s)** : *« Et si vous réserviez votre séjour directement, sans intermédiaire opaque ? »*
-- **Découpage** :
-  - `0:00–0:06` | **Plan** : Voyageur comparant plusieurs onglets avec frais cachés en fin de tunnel. | **Texte écran** : `Des frais surprises au dernier clic ?` | **Voix off** : *« Sur les plateformes classiques, la facture change toujours à la dernière page. »*
-  - `0:06–0:17` | **Plan** : Navigation sur `sejours.leopardo.app`, fiche hôtel / résidence fictive (*Riad Atlas*), choix de chambre. | **Texte écran** : `sejours.leopardo.app` | **Voix off** : *« Sur Séjours, découvrez hôtels et résidences en direct, avec leurs vrais tarifs et disponibilités. »*
-  - `0:17–0:25` | **Plan** : Formulaire de demande de séjour simple et confirmation. | **Texte écran** : `Lien direct établissement` | **Voix off** : *« Votre demande arrive directement à la réception, sans détour. »*
-  - `0:25–0:30` | **Plan** : Icône Séjours + domaine canonique `sejours.leopardo.app`. | **Texte écran** : `sejours.leopardo.app` | **Voix off** : *« Préparez votre prochain départ sereinement. »*
-- **Musique** : Piano ambient posé, 92 BPM.
-- **CTA** : *« Explorez les établissements sur sejours.leopardo.app ou Leopardo Séjours. »*
-- **Prompt IA** : Film court éditorial apaisant (`#F6FAF9` / `#0F766E`), transition claire de la fiche hébergement à la confirmation de séjour.
+## SURF-03 — Leopardo Séjours
 
----
+**Où passer la nuit ?** · 30 s · 9:16 · `sejours.leopardo.app/stay`
 
-## SURF-04 — Entreprises / B2B (`entreprises.leopardo.app` · `leopardo_trade_app`) — *« Trouvez vos fournisseurs vérifiés et demandez un devis structuré »*
+| Temps | À l’image | Texte à l’écran | Voix off |
+|---|---|---|---|
+| 0:00–0:05 | Ouvrir sur une valise et un calendrier. | Où passer la nuit ? · Un séjour à préparer | Une escapade se prépare ? |
+| 0:05–0:13 | Capter la liste des hébergements puis une fiche fictive. | Explorez les hébergements · Choisissez un lieu | Explorez les hébergements et ouvrez celui qui vous plaît. |
+| 0:13–0:24 | Montrer le formulaire de demande et les champs réellement proposés. | Préparez votre demande · Dates · Voyageurs | Indiquez vos dates et le nombre de voyageurs pour préparer votre demande. |
+| 0:24–0:30 | Carton Séjours. Ajouter l’adresse après validation. | Trouver un hébergement · Choisissez votre séjour | Explorez les hébergements sur Leopardo Séjours. |
 
-- **Formats** : `16:9` (`45 s`) & `9:16` (`30 s`) · **Palette** : Indigo `#3730A3` / Slate `#0F172A`
-- **Accroche (0–3 s)** : *« Trouver un fournisseur fiable prend encore trois coups de fil et quatre fichiers Excel ? »*
-- **Découpage** :
-  - `0:00–0:07` | **Plan** : Acheteur B2B jonglant entre cartes de visite et PDF sans réponse. | **Texte écran** : `Des demandes de devis sans suivi ?` | **Voix off** : *« En B2B, qualifier un fournisseur et suivre un devis reste souvent artisanal. »*
-  - `0:07–0:22` | **Plan** : Ouverture de `entreprises.leopardo.app`, recherche par secteur/ville, consultation d'une fiche entreprise publique. | **Texte écran** : `Profils publiés & vérifiables` | **Voix off** : *« Entreprises réunit les catalogues professionnels publiés par les fournisseurs actifs : spécialités, contacts et zones couvertes. »*
-  - `0:22–0:36` | **Plan** : Envoi d'une demande commerciale structurée depuis la fiche publique. | **Texte écran** : `Devis clair. Réponse suivie.` | **Voix off** : *« Envoyez votre besoin structuré en quelques clics et recevez une réponse suivie. »*
-  - `0:36–0:45` | **Plan** : Écran récapitulatif + domaine `entreprises.leopardo.app`. | **Texte écran** : `entreprises.leopardo.app` | **Voix off** : *« Sourcer vos partenaires pro devient aussi simple qu'une recherche. »*
-- **Musique** : Synthé corporate sobre, 100 BPM.
-- **CTA** : *« Consultez l'annuaire pro sur entreprises.leopardo.app. »*
-- **Prompt IA** : Vidéo B2B sobre (`#F8FAFC` / `#3730A3`), captations de l'annuaire `/entreprises` et d'une fiche fournisseur + formulaire de devis.
+## SURF-04 — Leopardo Entreprises
 
----
+**Trouvez un prestataire** · 30 s · 9:16 · `entreprises.leopardo.app/entreprises`
 
-## SURF-05 — Leopardo Voyages (`voyages.leopardo.app` · `leopardo_travel_app`) — *« Horaires datés, places disponibles, confirmation immédiate »*
+| Temps | À l’image | Texte à l’écran | Voix off |
+|---|---|---|---|
+| 0:00–0:05 | Ouvrir sur une liste de besoins pour un projet fictif. | Qui peut réaliser votre projet ? · Un prestataire à trouver | Votre projet avance. Il vous faut le bon prestataire. |
+| 0:05–0:13 | Capter l’annuaire et ses filtres disponibles. | Explorez l’annuaire · Repérez une entreprise | Parcourez l’annuaire pour repérer une entreprise adaptée à votre besoin. |
+| 0:13–0:24 | Capter la fiche fictive et les informations effectivement publiées. | Consultez son profil · Activité · Coordonnées publiées | Ouvrez son profil pour découvrir son activité et les coordonnées qu’elle publie. |
+| 0:24–0:30 | Carton Entreprises. Ajouter l’adresse après validation. | Explorer l’annuaire · Trouvez une entreprise | Cherchez votre prochain prestataire sur Leopardo Entreprises. |
 
-- **Formats** : `9:16` (`30 s`) · **Palette** : Bleu ciel `#0369A1` / Ambre `#F59E0B`
-- **Accroche (0–3 s)** : *« Faire la queue au guichet juste pour savoir s'il reste une place demain ? »*
-- **Découpage** :
-  - `0:00–0:05` | **Plan** : Voyageur devant un guichet fermé avec sa valise. | **Texte écran** : `Encore une place sur le départ de 8 h ?` | **Voix off** : *« Se déplacer ne devrait pas commencer par l'incertitude sur les horaires. »*
-  - `0:05–0:15` | **Plan** : Recherche sur `voyages.leopardo.app` par ville de départ, arrivée et date. | **Texte écran** : `Départs datés en temps réel` | **Voix off** : *« Sur Leopardo Voyages, comparez les départs publiés par les agences et transporteurs à la date voulue. »*
-  - `0:15–0:24` | **Plan** : Choix du trajet, sélection du siège / passage à `/travel/contact` et `/confirmation`. | **Texte écran** : `Places · Réservation · Billet prêt` | **Voix off** : *« Choisissez votre départ, confirmez vos coordonnées et retrouvez votre référence de billet. »*
-  - `0:24–0:30` | **Plan** : Écran `/confirmation` + logo `voyages.leopardo.app`. | **Texte écran** : `voyages.leopardo.app` | **Voix off** : *« Votre trajet, réservé avant même d'arriver en gare. »*
-- **Musique** : Rythme dynamique voyage, 116 BPM.
-- **CTA** : *« Réservez votre trajet sur voyages.leopardo.app ou Leopardo Voyages. »*
-- **Prompt IA** : Spot 9:16 30 s ultra lisible (`#F0F9FF` / `#0369A1`), mettant en avant le sélecteur de trajets, le plan de sièges et la confirmation.
+## SURF-05 — Leopardo Voyages
 
----
+**Préparez votre départ** · 30 s · 9:16 · `voyages.leopardo.app/billets`
 
-## SURF-06 — Pharmax (`pharmax.leopardo.app` · `leopardo_pharmacy_app`) — *« L'officine ouverte ou de garde la plus proche, tout de suite »*
+| Temps | À l’image | Texte à l’écran | Voix off |
+|---|---|---|---|
+| 0:00–0:05 | Ouvrir sur un calendrier et une ligne de trajet. | Vous partez quand ? · Une destination en tête | Une destination en tête ? Regardez les départs proposés. |
+| 0:05–0:13 | Capter la liste des départs sur un jeu de trajets fictifs. | Explorez les départs · Consultez les trajets publiés | Parcourez les trajets publiés pour trouver un départ qui vous convient. |
+| 0:13–0:24 | Capter les informations disponibles sur la fiche du trajet. | Ouvrez un trajet · Date · Horaire · Opérateur | Vérifiez la date, l’horaire et les informations de l’opérateur sur la fiche. |
+| 0:24–0:30 | Carton Voyages. Ajouter l’adresse après validation. | Voir les départs · Préparez votre trajet | Retrouvez les départs sur Leopardo Voyages. |
 
-- **Formats** : `9:16` (`25 s`) · **Palette** : Vert médical `#15803D` / Menthe `#10B981`
-- **Accroche (0–3 s)** : *« 22 heures. Une ordonnance urgente. Quelle pharmacie est vraiment de garde ce soir ? »*
-- **Découpage** :
-  - `0:00–0:05` | **Plan** : Voiture garée la nuit devant un rideau baissé, personne cherchant sur son téléphone. | **Texte écran** : `Quelle pharmacie est ouverte maintenant ?` | **Voix off** : *« La nuit ou le week-end, trouver une pharmacie ouverte devient vite une course. »*
-  - `0:05–0:15` | **Plan** : Ouverture de `pharmax.leopardo.app`, filtre **De garde / Ouverte**, fiche fictive (*Pharmacie Ennour*). | **Texte écran** : `De garde · Horaires vérifiés` | **Voix off** : *« Sur Pharmax, consultez les officines publiées avec leurs horaires et leur statut de garde. »*
-  - `0:15–0:25` | **Plan** : Vue adresse + itinéraire/contact direct + marque `pharmax.leopardo.app`. | **Texte écran** : `pharmax.leopardo.app` | **Voix off** : *« Adresse exacte, contact direct : allez directement au bon endroit. »*
-- **Musique** : Calme et rassurante, 90 BPM.
-- **CTA** : *« Gardez pharmax.leopardo.app en raccourci ou installez Pharmax. »*
-- **Prompt IA** : Spot court utilitaire 25 s en 9:16 (`#F4FBF7` / `#15803D`), badge « De garde » mis en valeur sans aucune promesse médicale exagérée.
+## SURF-06 — Pharmax
 
----
+**Trouvez une pharmacie** · 30 s · 9:16 · `pharmax.leopardo.app/pharmacies`
 
-## SURF-07 — Mobilité / VTC (`mobilite.leopardo.app` · `leopardo_mobility_app`) — *« Vos opérateurs locaux de mobilité en contact direct »*
+| Temps | À l’image | Texte à l’écran | Voix off |
+|---|---|---|---|
+| 0:00–0:05 | Ouvrir sur un repère de carte et une rue fictive. | Quelle pharmacie chercher ? · Un quartier, une adresse | Vous cherchez une pharmacie dans votre quartier ? |
+| 0:05–0:13 | Capter l’annuaire avec une officine fictive. | Explorez les officines · Repérez une adresse | Parcourez les officines référencées et ouvrez celle que vous cherchez. |
+| 0:13–0:24 | Capter les horaires et coordonnées effectivement publiés. Afficher la consigne de vérification au montage. | Vérifiez avant de partir · Adresse · Horaires affichés | Consultez l’adresse et vérifiez les horaires auprès de l’officine avant de vous déplacer. |
+| 0:24–0:30 | Carton Pharmax. Ajouter l’adresse après validation. | Consulter l’annuaire · Retrouvez les pharmacies | Retrouvez les officines référencées sur Pharmax. |
 
-- **Formats** : `9:16` (`30 s`) · **Palette** : Graphite `#0F172A` / Violet `#6D28D9`
-- **Accroche (0–3 s)** : *« Besoin d'un transfert aéroport ou d'un chauffeur local fiable à l'heure prévue ? »*
-- **Découpage** :
-  - `0:00–0:06` | **Plan** : Voyageur attendant devant le terminal d'arrivée avec ses bagages. | **Texte écran** : `Un chauffeur confirmé à l'arrivée ?` | **Voix off** : *« Pour un transfert ou un trajet urbain, le plus dur est de trouver un opérateur fiable à l'avance. »*
-  - `0:06–0:17` | **Plan** : Accès à `mobilite.leopardo.app`, affichage des flottes/opérateurs publiés et zones couvertes. | **Texte écran** : `Flottes locales publiées` | **Voix off** : *« Sur Mobilité, retrouvez les opérateurs et flottes locales publiés sur la plateforme. »*
-  - `0:17–0:25` | **Plan** : Consultation fiche opérateur et prise de contact directe. | **Texte écran** : `Contact direct opérateur` | **Voix off** : *« Contactez directement l'opérateur adapté à votre besoin de trajet. »*
-  - `0:25–0:30` | **Plan** : Icône Mobilité + `mobilite.leopardo.app`. | **Texte écran** : `mobilite.leopardo.app` | **Voix off** : *« Votre mobilité, directement avec les pros locaux. »*
-- **Musique** : Urbain fluide minimal, 114 BPM.
-- **CTA** : *« Trouvez un opérateur sur mobilite.leopardo.app ou Leopardo Mobilité. »*
-- **Prompt IA** : Film moderne 9:16 30 s (`#F8FAFC` / `#6D28D9`), typographie moderne contrastée, captation des fiches `/operateurs`.
+## SURF-07 — Leopardo Mobilité
 
----
+**Explorez vos options** · 30 s · 9:16 · `mobilite.leopardo.app/operateurs`
 
-## SURF-08 — Leopardo Carrières (`carrieres.leopardo.app` · `leopardo_careers_app`) — *« Les vraies offres des entreprises qui recrutent, avec suivi transparent »*
+| Temps | À l’image | Texte à l’écran | Voix off |
+|---|---|---|---|
+| 0:00–0:05 | Ouvrir sur des points de départ et d’arrivée fictifs. | Un déplacement à prévoir ? · Choisissez comment partir | Vous préparez un déplacement ? Regardez les opérateurs référencés. |
+| 0:05–0:13 | Capter l’annuaire puis une fiche opérateur fictive. | Choisissez un opérateur · Explorez les fiches VTC | Parcourez les opérateurs et ouvrez une fiche pour en savoir plus. |
+| 0:13–0:24 | Capter uniquement les informations de service et de zone réellement présentes. | Consultez la fiche · Services · Zone indiquée | Consultez la zone et les services indiqués par l’opérateur. |
+| 0:24–0:30 | Carton Mobilité. Ajouter l’adresse après validation. | Voir les opérateurs · Préparez votre déplacement | Retrouvez les opérateurs sur Leopardo Mobilité. |
 
-- **Formats** : `9:16` (`35 s`) & `16:9` (`45 s`) · **Palette** : Marine `#1E3A8A` / Émeraude `#059669`
-- **Accroche (0–3 s)** : *« Envoyer son CV dans un trou noir sans jamais savoir si quelqu'un l'a lu ? »*
-- **Découpage** :
-  - `0:00–0:06` | **Plan** : Candidat actualisant sa boîte mail vide après plusieurs candidatures envoyées. | **Texte écran** : `Aucune nouvelle après votre CV ?` | **Voix off** : *« Postuler sans jamais connaître le statut de sa candidature décourage les meilleurs profils. »*
-  - `0:06–0:16` | **Plan** : Navigation sur `carrieres.leopardo.app`, découverte de l'annuaire des entreprises qui recrutent. | **Texte écran** : `carrieres.leopardo.app` | **Voix off** : *« Sur Leopardo Carrières, explorez directement les entreprises actives qui publient leurs postes ouverts. »*
-  - `0:16–0:26` | **Plan** : Dépôt de candidature avec code de suivi généré, puis ouverture de `/emploi/suivi`. | **Texte écran** : `Code de suivi unique · Statut réel` | **Voix off** : *« Chaque candidature génère votre code de suivi pour consulter son avancement réel. »*
-  - `0:26–0:35` | **Plan** : Écran `/emploi/suivi` + icône Carrières `carrieres.leopardo.app`. | **Texte écran** : `Votre candidature, enfin visible.` | **Voix off** : *« Postulez directement auprès des employeurs, avec visibilité du premier jour. »*
-- **Musique** : Percussions claires et motivantes, 110 BPM.
-- **CTA** : *« Consultez les offres sur carrieres.leopardo.app ou l'app Leopardo Carrières. »*
-- **Prompt IA** : Vidéo 9:16 35 s (`#F8FAFC` / `#1E3A8A` + `#059669`), démontrant `/emploi`, le dépôt de candidature et la saisie du jeton sur `/emploi/suivi`.
+## SURF-08 — Leopardo Carrières
+
+**Cherchez votre prochain poste** · 30 s · 9:16 · `carrieres.leopardo.app/emploi`
+
+| Temps | À l’image | Texte à l’écran | Voix off |
+|---|---|---|---|
+| 0:00–0:05 | Ouvrir sur un carnet avec un métier et une ville fictifs. | Quel poste vous intéresse ? · Une recherche d’emploi | À la recherche de votre prochain poste ? |
+| 0:05–0:13 | Capter la liste des offres et en ouvrir une avec des données fictives. | Explorez les offres · Choisissez une annonce | Parcourez les offres publiées et ouvrez celle qui vous intéresse. |
+| 0:13–0:24 | Capter la fiche et les consignes de candidature affichées. | Lisez les conditions · Missions · Profil · Candidature | Lisez les missions, le profil recherché et les consignes pour candidater. |
+| 0:24–0:30 | Carton Carrières. Ajouter l’adresse après validation. | Voir les offres · Poursuivez votre recherche | Retrouvez les offres sur Leopardo Carrières. |
+
+## Revue des identités et des parcours avant tournage
+
+Au 12 décembre 2026, le [registre de gamme](../../front/web/src/modules/public-surfaces/kernel/domain/brand-line.ts) déclare neuf marques et neuf domaines. Les huit vitrines possèdent des applications Next.js dédiées et des ressources de marque propres. Le [portail Découvrir](../../front/web/src/app/decouvrir/page.tsx) reste une entrée commune dans l’application web principale. Les neuf hôtes de cette annexe ont renvoyé une erreur de résolution DNS depuis le poste de vérification. La qualité visuelle et l’exécution des parcours restent à mesurer sur un environnement accessible.
+
+| Film | Intention à vérifier avec un visiteur | Condition pour étendre le film |
+|---|---|---|
+| SURF-00 | Identifier le bon service et reconnaître sa marque à l’ouverture | Vérifier chaque destination et son contenu avant de montrer la mosaïque complète. |
+| SURF-01 | Choisir un restaurant en consultant sa fiche | Vérifier une boutique activée et un accès autorisé avant toute scène de commande ou de suivi. |
+| SURF-02 | Reconnaître la boutique, le produit et le panier | Rejouer le paiement configuré et la récupération du suivi avant de les filmer. |
+| SURF-03 | Comprendre que le formulaire prépare une demande de séjour | Vérifier le libellé et le résultat retourné avant toute scène de confirmation. |
+| SURF-04 | Comprendre l’activité d’un prestataire à partir de son profil | Vérifier l’envoi et la réception d’une demande avant de filmer un devis. |
+| SURF-05 | Identifier un départ, sa date et son opérateur | Rejouer billet, paiement et confirmation avant de filmer ces étapes. |
+| SURF-06 | Vérifier l’adresse et les horaires d’une officine | Valider la source et la fraîcheur des données avant toute mention de garde. |
+| SURF-07 | Identifier un opérateur et les services qu’il propose | Vérifier le traitement réel d’une demande avant de filmer réservation ou suivi. |
+| SURF-08 | Comprendre le poste et les consignes pour candidater | Rejouer une candidature et la récupération du suivi avant de filmer ces étapes. |
+
+Pour valider chaque vitrine sur mobile et ordinateur, ouvrir sa page d’entrée, puis rejouer le geste du script avec une donnée fictive. Vérifier que le nom, l’icône, la palette et l’aperçu de partage lui sont propres, que la page se comprend dès le premier écran et que le parcours arrive à l’état montré au montage. Tester aussi l’accès direct à la vitrine depuis son adresse cible. Consigner l’URL, la date et le résultat dans le [suivi de distribution](SUIVI.md).
+
+Pour cadrer un plan avant conversion, ouvrir le fichier HTML avec une fenêtre au format 9:16 et les paramètres `?film=SURF-01&at=13&capture=1`. `at` fixe la position en secondes et `capture=1` affiche uniquement le cadre du film.

@@ -39,6 +39,16 @@ publiées sont taguées selon le [Semantic Versioning](https://semver.org/lang/f
 
 ### Fixed
 
+- **Le garde de liens markdown déclarait morts 130 liens dont la cible existe, sous Windows.** Le script
+  combine `os.path.relpath` (qui rend des **antislashs** sous Windows) avec `posixpath.join`, qui ne
+  traite pas `\` comme séparateur : depuis `docs\GOTO_MARKET\…`, le lien `../../../marketing/x.html`
+  ne résolvait pas, alors que `docs/marketing/x.html` existe. `check-markdown-links.py` normalise
+  désormais le dossier source (`replace("\\", "/")`). Mesure : **130 erreurs → 0** sur un arbre de
+  1427 fichiers et 837 liens ; un fichier pris seul passe de 7 erreurs à 0. Sur un runner Linux le
+  défaut ne se voyait pas — c'est un faux rouge local, donc un garde qu'on n'ose plus lancer.
+
+### Fixed
+
 - **Le garde de liens markdown déclarait morts 149 liens valides de la documentation vidéo.** Un lien
   vers une page HTML paramétrée (`ANIMATIQUES_VIDEOS.html?film=demonstration__paie__youtube`) était
   résolu **avec sa query string**, donc comparé à un nom de fichier qui n'existe pas : le fichier

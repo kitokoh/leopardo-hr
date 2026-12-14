@@ -1,5 +1,7 @@
 # SCRIPTS VIDÉOS COURTES — LEOPARDO
 
+Les éditions F1 à F8 sont disponibles dans les [scripts de montage révisés](SCRIPTS_MONTAGE.md#f1--enregistrer-un-pointage) et le [lecteur HTML](ANIMATIQUES_VIDEOS.html?film=F1). Utiliser ces cartons et les états réellement observés pour la version de cinq secondes.
+
 ## 8 vidéos de 5 secondes pour TikTok, Reels, Shorts, YouTube
 
 > **Catégorie** : Leopardo est une **suite métier des entreprises de terrain** — jamais un « logiciel RH » (décision P03, `docs/REFERENTIEL_PRODUIT/MESSAGE.md`). Le nom « Leopardo HR » ne subsiste que comme identifiant technique figé du dépôt.

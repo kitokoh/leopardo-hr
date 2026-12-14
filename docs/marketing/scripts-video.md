@@ -2,6 +2,8 @@
 
 _38 scripts video, 5 categories. Source de verite : `docs/marketing/scripts-video.json`._
 
+Pour la production vidéo, utiliser les [scripts de montage révisés](SCRIPTS_MONTAGE.md) et leurs [animatiques HTML](ANIMATIQUES_VIDEOS.html) pour les plans, les textes à l’écran et les conditions de tournage.
+
 ## Strategie de distribution
 
 **Le cycle entreprise, avec un canal self-serve delimite** — La strategie de reference est le cycle entreprise : un groupe multi-entites de 500 a 5 000 salaries, entree par le DAF, produit d'appel = pilote payant de 12 semaines. Le self-serve (annuaires, essai 14 jours, Product Hunt) est un canal secondaire, qui sert les leads cold et warm arrives par recherche organique.
@@ -120,6 +122,8 @@ Couvrir les verticales ajoutees apres la grille initiale : livraison, bibliotheq
 Films de marque : presenter Leopardo au grand public, du film pilier de 90 s aux formats publicitaires courts.
 
 ### VID-01 — Le film pilier — la question du douze du mois
+
+[Ouvrir l’animatique VID-01](ANIMATIQUES_VIDEOS.html?film=VID-01)
 
 - **Format :** 16:9 · **Duree :** 90 s · **Audience :** DAF puis DSI d'un groupe multi-entites, 500 a 5 000 salaries, 3 entites juridiques minimum sur 2 pays
 - **Statut de production :** Redige
@@ -297,6 +301,8 @@ Sortie : leopardo_vid01_{lang}_9x16_v1.mp4 et _1x1_v1.mp4.
 
 ### VID-02 — Le cut 30 s — LinkedIn et pre-roll
 
+[Ouvrir l’animatique VID-02](ANIMATIQUES_VIDEOS.html?film=VID-02)
+
 - **Format :** 16:9 · **Duree :** 30 s · **Audience :** DAF et DSI de groupes, LinkedIn video, pre-roll cible
 - **Statut de production :** Redige
 - **Objectif :** Un seul message, un seul CTA, monte dans VID-01. Le cut doit fonctionner sans son : le texte a l'ecran doit suffire.
@@ -455,6 +461,8 @@ Sortie : leopardo_vid02_{lang}_9x16_v1.mp4 et _1x1_v1.mp4.
 
 ### VID-03 — Le bumper 15 s — installer le nom
 
+[Ouvrir l’animatique VID-03](ANIMATIQUES_VIDEOS.html?film=VID-03)
+
 - **Format :** 16:9 · **Duree :** 15 s · **Audience :** Pre-roll non skippable, display video
 - **Statut de production :** Redige
 - **Objectif :** Un seul mot retenu : le nom. Aucune explication produit, aucun CTA. Le bumper ne convertit pas, il rend le film 30 s reconnaissable.
@@ -606,6 +614,8 @@ Sortie : leopardo_vid03_{lang}_9x16_v1.mp4 et _1x1_v1.mp4.
 ```
 
 ### VID-04 — L'explainer 3 min — repondre aux quatre objections avant l'appel
+
+[Ouvrir l’animatique VID-04](ANIMATIQUES_VIDEOS.html?film=VID-04)
 
 - **Format :** 16:9 · **Duree :** 3 min · **Audience :** DAF et DSI en evaluation, envoye apres le premier echange, page produit
 - **Statut de production :** Redige
@@ -781,6 +791,8 @@ Un film par pack metier activable : restaurant, agence de voyage, pharmacie, hot
 
 ### VID-05 — Restaurant — la marge du service, pas le chiffre d'affaires
 
+[Ouvrir l’animatique VID-05](ANIMATIQUES_VIDEOS.html?film=VID-05)
+
 - **Format :** 16:9 · **Duree :** 60 s · **Audience :** Restaurateurs et gerants de plusieurs etablissements — verticale retenue comme critere de selection de compte
 - **Statut de production :** Redige
 - **Objectif :** Un film de verticale doit tenir une promesse metier verifiable, pas enumerer un pack. Ici : la marge par service, calculee sur des donnees de salle.
@@ -944,6 +956,8 @@ Sortie : leopardo_vid05_{lang}_9x16_v1.mp4 et _1x1_v1.mp4.
 ```
 
 ### VID-06 — Agence de voyage — le dossier qu'on peut rouvrir
+
+[Ouvrir l’animatique VID-06](ANIMATIQUES_VIDEOS.html?film=VID-06)
 
 - **Format :** 16:9 · **Duree :** 60 s · **Audience :** Agences de voyage, tour-operateurs
 - **Statut de production :** Redige
@@ -1109,6 +1123,8 @@ Sortie : leopardo_vid06_{lang}_9x16_v1.mp4 et _1x1_v1.mp4.
 
 ### VID-07 — Pharmacie — le lot qu'on peut suivre jusqu'au bout
 
+[Ouvrir l’animatique VID-07](ANIMATIQUES_VIDEOS.html?film=VID-07)
+
 - **Format :** 16:9 · **Duree :** 60 s · **Audience :** Pharmacies, groupements officinaux
 - **Statut de production :** Redige
 - **Objectif :** Montrer le pack PharmaManager : referentiel produits, stock par lots, achats, ventes comptoir, ordonnancier.
@@ -1272,6 +1288,8 @@ Sortie : leopardo_vid07_{lang}_9x16_v1.mp4 et _1x1_v1.mp4.
 ```
 
 ### VID-08 — Hotellerie — la chambre vendue deux fois
+
+[Ouvrir l’animatique VID-08](ANIMATIQUES_VIDEOS.html?film=VID-08)
 
 - **Format :** 16:9 · **Duree :** 60 s · **Audience :** Hoteliers, gestionnaires de residences et de locations
 - **Statut de production :** Redige
@@ -1437,6 +1455,8 @@ Sortie : leopardo_vid08_{lang}_9x16_v1.mp4 et _1x1_v1.mp4.
 
 ### VID-09 — Sante — la facture qui sait ce que le soin a fait
 
+[Ouvrir l’animatique VID-09](ANIMATIQUES_VIDEOS.html?film=VID-09)
+
 - **Format :** 16:9 · **Duree :** 60 s · **Audience :** Cliniques privees, hopitaux, centres de soins
 - **Statut de production :** Redige
 - **Objectif :** Montrer le pack HealthManager : patients, rendez-vous, hospitalisations, facturation des soins.
@@ -1601,6 +1621,8 @@ Sortie : leopardo_vid09_{lang}_9x16_v1.mp4 et _1x1_v1.mp4.
 
 ### VID-10 — Ecole — la note saisie une seule fois
 
+[Ouvrir l’animatique VID-10](ANIMATIQUES_VIDEOS.html?film=VID-10)
+
 - **Format :** 16:9 · **Duree :** 45 s · **Audience :** Ecoles privees, groupes scolaires
 - **Statut de production :** Redige
 - **Objectif :** Montrer le pack EduManager : etablissements, classes, notes, et le lien avec les equipes.
@@ -1758,6 +1780,8 @@ Sortie : leopardo_vid10_{lang}_9x16_v1.mp4 et _1x1_v1.mp4.
 ```
 
 ### VID-11 — Station-service — la recette rattachee a la bonne journee
+
+[Ouvrir l’animatique VID-11](ANIMATIQUES_VIDEOS.html?film=VID-11)
 
 - **Format :** 16:9 · **Duree :** 45 s · **Audience :** Reseaux de stations-service, gerants independants
 - **Statut de production :** Redige
@@ -1917,6 +1941,8 @@ Sortie : leopardo_vid11_{lang}_9x16_v1.mp4 et _1x1_v1.mp4.
 
 ### VID-12 — VTC — le chauffeur designe en une minute
 
+[Ouvrir l’animatique VID-12](ANIMATIQUES_VIDEOS.html?film=VID-12)
+
 - **Format :** 16:9 · **Duree :** 45 s · **Audience :** Flottes VTC et taxi, plateformes locales
 - **Statut de production :** Redige
 - **Objectif :** Montrer le pack VTC : reservation de courses, dispatch au plus proche chauffeur via le core geospatial, tarification et suivi.
@@ -2074,6 +2100,8 @@ Sortie : leopardo_vid12_{lang}_9x16_v1.mp4 et _1x1_v1.mp4.
 ```
 
 ### VID-24 — Farm OS — ce que la parcelle a rapporte
+
+[Ouvrir l’animatique VID-24](ANIMATIQUES_VIDEOS.html?film=VID-24)
 
 - **Format :** 16:9 · **Duree :** 60 s · **Audience :** Agriculteurs, eleveurs, exploitations et cooperatives agricoles
 - **Statut de production :** Redige
@@ -2239,6 +2267,8 @@ Sortie : leopardo_vid24_{lang}_9x16_v1.mp4 et _1x1_v1.mp4.
 
 ### VID-25 — Trade OS — le cout rendu, pas le prix du devis
 
+[Ouvrir l’animatique VID-25](ANIMATIQUES_VIDEOS.html?film=VID-25)
+
 - **Format :** 16:9 · **Duree :** 60 s · **Audience :** Importateurs, exportateurs, grossistes B2B, transitaires
 - **Statut de production :** Redige
 - **Objectif :** Montrer le pack International Trade OS (BC-36) : sourcing et contreparties, RFQ multi-fournisseurs, offres, commandes, transport, cout rendu et aide documentaire.
@@ -2402,6 +2432,8 @@ Sortie : leopardo_vid25_{lang}_9x16_v1.mp4 et _1x1_v1.mp4.
 ```
 
 ### VID-33 — Livraison — la preuve, pas la promesse
+
+[Ouvrir l’animatique VID-33](ANIMATIQUES_VIDEOS.html?film=VID-33)
 
 - **Format :** 16:9 · **Duree :** 60 s · **Audience :** Transporteurs, agences de livraison, e-commercants, restaurants qui livrent
 - **Statut de production :** Redige
@@ -2567,6 +2599,8 @@ Sortie : leopardo_vid33_{lang}_9x16_v1.mp4 et _1x1_v1.mp4.
 
 ### VID-34 — Bibliotheque — le catalogue qui ne ment pas
 
+[Ouvrir l’animatique VID-34](ANIMATIQUES_VIDEOS.html?film=VID-34)
+
 - **Format :** 16:9 · **Duree :** 60 s · **Audience :** Etablissements de formation, entreprises, organisations qui diffusent des ressources
 - **Statut de production :** Redige
 - **Objectif :** Montrer le module Library : catalogue de ressources numeriques (livres, ebooks, guides, manuels, rapports, articles), modeles d'acces, achat a l'unite, progression de lecture et recherche par le sens.
@@ -2730,6 +2764,8 @@ Sortie : leopardo_vid34_{lang}_9x16_v1.mp4 et _1x1_v1.mp4.
 ```
 
 ### VID-35 — Flotte et cameras — l'echeance et l'acces
+
+[Ouvrir l’animatique VID-35](ANIMATIQUES_VIDEOS.html?film=VID-35)
 
 - **Format :** 16:9 · **Duree :** 60 s · **Audience :** Entreprises avec parc de vehicules, sites a superviser, gestionnaires de flotte
 - **Statut de production :** Redige
@@ -2895,6 +2931,8 @@ Sortie : leopardo_vid35_{lang}_9x16_v1.mp4 et _1x1_v1.mp4.
 
 ### VID-36 — Retail — l'ecart de caisse calcule, pas raconte
 
+[Ouvrir l’animatique VID-36](ANIMATIQUES_VIDEOS.html?film=VID-36)
+
 - **Format :** 16:9 · **Duree :** 60 s · **Audience :** Commercants, boutiques, superettes, e-commercants, gerants de point de vente
 - **Statut de production :** Redige
 - **Objectif :** Montrer le module Retail (BC-17) : caisse POS avec session et cloture, stock tenu par mouvements traces, commandes en ligne et marketplace Leopardo Marche, rapports de vente.
@@ -3059,6 +3097,8 @@ Sortie : leopardo_vid36_{lang}_9x16_v1.mp4 et _1x1_v1.mp4.
 
 ### VID-37 — Cagnottes — la collecte verifiable
 
+[Ouvrir l’animatique VID-37](ANIMATIQUES_VIDEOS.html?film=VID-37)
+
 - **Format :** 16:9 · **Duree :** 60 s · **Audience :** Associations, ONG, mutuelles, ecoles, entreprises citoyennes, collectifs
 - **Statut de production :** Redige
 - **Objectif :** Montrer le module Fundraising : cagnotte publiee par lien court, contributions par carte et mobile money, suivi de la collecte, reversement au beneficiaire.
@@ -3222,6 +3262,8 @@ Sortie : leopardo_vid37_{lang}_9x16_v1.mp4 et _1x1_v1.mp4.
 ```
 
 ### VID-38 — Cabinet comptable — la piece, le lettrage, l'export
+
+[Ouvrir l’animatique VID-38](ANIMATIQUES_VIDEOS.html?film=VID-38)
 
 - **Format :** 16:9 · **Duree :** 60 s · **Audience :** Experts-comptables, cabinets partenaires, DAF, responsables administratifs et financiers
 - **Statut de production :** Redige
@@ -3391,6 +3433,8 @@ Un film par role : ce que chaque personne fait concretement dans Leopardo, en 45
 
 ### VID-13 — Employe — trois gestes, aucun appel aux RH
 
+[Ouvrir l’animatique VID-13](ANIMATIQUES_VIDEOS.html?film=VID-13)
+
 - **Format :** 16:9 · **Duree :** 45 s · **Audience :** Collaborateurs, candidats, onboarding interne
 - **Statut de production :** Redige
 - **Objectif :** Montrer le self-service employe : pointer, demander un conge, consulter un bulletin. Aucune formation necessaire.
@@ -3548,6 +3592,8 @@ Sortie : leopardo_vid13_{lang}_9x16_v1.mp4 et _1x1_v1.mp4.
 ```
 
 ### VID-14 — Manager — la semaine en cours, pas le rapport du vendredi
+
+[Ouvrir l’animatique VID-14](ANIMATIQUES_VIDEOS.html?film=VID-14)
 
 - **Format :** 16:9 · **Duree :** 45 s · **Audience :** Managers operationnels, directeurs d'exploitation
 - **Statut de production :** Redige
@@ -3707,6 +3753,8 @@ Sortie : leopardo_vid14_{lang}_9x16_v1.mp4 et _1x1_v1.mp4.
 
 ### VID-15 — RH — le referentiel dont depend la paie
 
+[Ouvrir l’animatique VID-15](ANIMATIQUES_VIDEOS.html?film=VID-15)
+
 - **Format :** 16:9 · **Duree :** 45 s · **Audience :** Responsables RH, DRH de PME multi-sites
 - **Statut de production :** Redige
 - **Objectif :** Montrer le role RH : referentiel employes, contrats, absences, roles, recrutement.
@@ -3864,6 +3912,8 @@ Sortie : leopardo_vid15_{lang}_9x16_v1.mp4 et _1x1_v1.mp4.
 ```
 
 ### VID-16 — Comptable — le mois de paie qui commence par une simulation
+
+[Ouvrir l’animatique VID-16](ANIMATIQUES_VIDEOS.html?film=VID-16)
 
 - **Format :** 16:9 · **Duree :** 45 s · **Audience :** Comptables, cabinets, responsables paie
 - **Statut de production :** Redige
@@ -4026,6 +4076,8 @@ Sortie : leopardo_vid16_{lang}_9x16_v1.mp4 et _1x1_v1.mp4.
 Films produit : paie multi-pays, pointage et kiosque hors-ligne, comptabilite, assistant IA et vitrine publique.
 
 ### VID-17 — La paie multi-pays — ce que « 21 pays » veut dire exactement
+
+[Ouvrir l’animatique VID-17](ANIMATIQUES_VIDEOS.html?film=VID-17)
 
 - **Format :** 16:9 · **Duree :** 60 s · **Audience :** DAF, DRH groupe, DSI — groupes multi-pays
 - **Statut de production :** Redige
@@ -4191,6 +4243,8 @@ Sortie : leopardo_vid17_{lang}_9x16_v1.mp4 et _1x1_v1.mp4.
 
 ### VID-18 — Le pointage — la preuve de l'heure, pas la declaration
 
+[Ouvrir l’animatique VID-18](ANIMATIQUES_VIDEOS.html?film=VID-18)
+
 - **Format :** 16:9 · **Duree :** 60 s · **Audience :** Directeurs d'exploitation, responsables de site, DSI
 - **Statut de production :** Redige
 - **Objectif :** Faire du pointage un sujet d'audit et de contentieux, pas un sujet de badge. C'est le critere 2 du pilote : 100 % des heures du site prouvees.
@@ -4355,6 +4409,8 @@ Sortie : leopardo_vid18_{lang}_9x16_v1.mp4 et _1x1_v1.mp4.
 
 ### VID-19 — La comptabilite — les memes donnees que la paie
 
+[Ouvrir l’animatique VID-19](ANIMATIQUES_VIDEOS.html?film=VID-19)
+
 - **Format :** 16:9 · **Duree :** 45 s · **Audience :** DAF, experts-comptables, cabinets partenaires
 - **Statut de production :** Redige
 - **Objectif :** Vendre l'absence de ressaisie entre paie et comptabilite, pas la presence d'un module comptable de plus.
@@ -4512,6 +4568,8 @@ Sortie : leopardo_vid19_{lang}_9x16_v1.mp4 et _1x1_v1.mp4.
 ```
 
 ### VID-20 — Vitrine et assistant — etre trouve, puis repondre sans exposer
+
+[Ouvrir l’animatique VID-20](ANIMATIQUES_VIDEOS.html?film=VID-20)
 
 - **Format :** 16:9 · **Duree :** 60 s · **Audience :** Dirigeants, responsables marketing
 - **Statut de production :** Redige
@@ -4681,6 +4739,8 @@ Vertical 9:16 : hooks, temoignages et onboarding, pour TikTok, Reels, Shorts et 
 
 ### VID-21 — Le hook 9:16 — trois signes, un seul diagnostic
 
+[Ouvrir l’animatique VID-21](ANIMATIQUES_VIDEOS.html?film=VID-21)
+
 - **Format :** 9:16 · **Duree :** 20 s · **Audience :** TikTok, Reels, Shorts, LinkedIn video — leads cold et warm
 - **Statut de production :** Redige
 - **Objectif :** Format de decouverte pur : aucun produit, aucun argument. Il doit produire un arret de scroll et un clic vers le film long. C'est le seul endroit ou l'essai 14 jours est legitime.
@@ -4839,6 +4899,8 @@ Sortie : leopardo_vid21_{lang}_9x16_v1.mp4 et _1x1_v1.mp4.
 
 ### VID-22 — Temoignage — avant, declencheur, apres, conseil
 
+[Ouvrir l’animatique VID-22](ANIMATIQUES_VIDEOS.html?film=VID-22)
+
 - **Format :** 9:16 · **Duree :** 30 s · **Audience :** Social, page temoignages, argumentaire commercial
 - **Statut de production :** Redige
 - **Objectif :** Structure de temoignage reutilisable : avant, declencheur, apres, conseil. A tourner avec un client reel.
@@ -4996,6 +5058,8 @@ Sortie : leopardo_vid22_{lang}_9x16_v1.mp4 et _1x1_v1.mp4.
 ```
 
 ### VID-23 — Le pilote en 12 semaines — ce qui se passe, semaine par semaine
+
+[Ouvrir l’animatique VID-23](ANIMATIQUES_VIDEOS.html?film=VID-23)
 
 - **Format :** 9:16 · **Duree :** 30 s · **Audience :** DAF et DSI ayant accepte un premier echange — envoye avant la revue technique
 - **Statut de production :** Redige
@@ -5161,6 +5225,8 @@ Sortie : leopardo_vid23_{lang}_9x16_v1.mp4 et _1x1_v1.mp4.
 
 ### VID-26 — Restaurant 9:16 — le service qui a rapporte quoi
 
+[Ouvrir l’animatique VID-26](ANIMATIQUES_VIDEOS.html?film=VID-26)
+
 - **Format :** 9:16 · **Duree :** 35 s · **Audience :** Restaurateurs, gerants de salle, chaines de restauration — TikTok, Reels, Shorts
 - **Statut de production :** Redige
 - **Objectif :** Decliner la verticale Restaurant en format vertical natif : montrer le coup de feu en salle et la marge du soir, sans demonstration produit longue. Renvoi vers le film 16:9 VID-05 pour la version complete.
@@ -5324,6 +5390,8 @@ Sortie : leopardo_vid26_{lang}_9x16_v1.mp4 et _1x1_v1.mp4.
 ```
 
 ### VID-27 — Pharmacie 9:16 — le lot rappele
+
+[Ouvrir l’animatique VID-27](ANIMATIQUES_VIDEOS.html?film=VID-27)
 
 - **Format :** 9:16 · **Duree :** 35 s · **Audience :** Pharmaciens, prepares, groupements officinaux - TikTok, Reels, Shorts
 - **Statut de production :** Redige
@@ -5489,6 +5557,8 @@ Sortie : leopardo_vid27_{lang}_9x16_v1.mp4 et _1x1_v1.mp4.
 
 ### VID-28 — Hotellerie 9:16 — la chambre vendue deux fois
 
+[Ouvrir l’animatique VID-28](ANIMATIQUES_VIDEOS.html?film=VID-28)
+
 - **Format :** 9:16 · **Duree :** 35 s · **Audience :** Hoteliers, gestionnaires de residences et de locations longue duree - TikTok, Reels, Shorts
 - **Statut de production :** Redige
 - **Objectif :** Decliner la verticale Hotellerie en format vertical natif : l'inventaire reel et les baux, sans demonstration produit longue. Renvoi vers le film 16:9 VID-08 pour la version complete.
@@ -5652,6 +5722,8 @@ Sortie : leopardo_vid28_{lang}_9x16_v1.mp4 et _1x1_v1.mp4.
 ```
 
 ### VID-29 — Ecole 9:16 — la note saisie trois fois
+
+[Ouvrir l’animatique VID-29](ANIMATIQUES_VIDEOS.html?film=VID-29)
 
 - **Format :** 9:16 · **Duree :** 35 s · **Audience :** Directeurs d'ecoles privees, groupes scolaires, responsables administratifs - TikTok, Reels, Shorts
 - **Statut de production :** Redige
@@ -5817,6 +5889,8 @@ Sortie : leopardo_vid29_{lang}_9x16_v1.mp4 et _1x1_v1.mp4.
 
 ### VID-30 — Station-service 9:16 — la recette de minuit
 
+[Ouvrir l’animatique VID-30](ANIMATIQUES_VIDEOS.html?film=VID-30)
+
 - **Format :** 9:16 · **Duree :** 35 s · **Audience :** Gerants de stations-service, reseaux de distribution carburant - TikTok, Reels, Shorts
 - **Statut de production :** Redige
 - **Objectif :** Decliner la verticale Station-service en format vertical natif : la nuit, le poste et la marge, sans demonstration produit longue. Renvoi vers le film 16:9 VID-11 pour la version complete.
@@ -5981,6 +6055,8 @@ Sortie : leopardo_vid30_{lang}_9x16_v1.mp4 et _1x1_v1.mp4.
 
 ### VID-31 — Sante 9:16 — la facture en retard sur le soin
 
+[Ouvrir l’animatique VID-31](ANIMATIQUES_VIDEOS.html?film=VID-31)
+
 - **Format :** 9:16 · **Duree :** 35 s · **Audience :** Cliniques privees, centres de soins, cabinets de groupe - TikTok, Reels, Shorts
 - **Statut de production :** Redige
 - **Objectif :** Decliner la verticale Sante en format vertical natif : le dossier patient, le rendez-vous et la facture des soins, sans demonstration produit longue. Renvoi vers le film 16:9 VID-09 pour la version complete.
@@ -6144,6 +6220,8 @@ Sortie : leopardo_vid31_{lang}_9x16_v1.mp4 et _1x1_v1.mp4.
 ```
 
 ### VID-32 — VTC 9:16 — le chauffeur d'a cote
+
+[Ouvrir l’animatique VID-32](ANIMATIQUES_VIDEOS.html?film=VID-32)
 
 - **Format :** 9:16 · **Duree :** 35 s · **Audience :** Flottes VTC et taxi, plateformes locales de mobilite - TikTok, Reels, Shorts
 - **Statut de production :** Redige

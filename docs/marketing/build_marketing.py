@@ -1216,7 +1216,10 @@ def build_strategie_markdown() -> str:
 def build_markdown() -> str:
     lines = ["# Scripts marketing — leopardo-hr", "",
              f"_{len(SCRIPTS)} scripts video, {len(CATEGORIES)} categories. "
-             f"Source de verite : `{GITHUB_DATA_PATH}`._", ""]
+             f"Source de verite : `{GITHUB_DATA_PATH}`._", "",
+             "Pour la production vidéo, utiliser les [scripts de montage révisés](SCRIPTS_MONTAGE.md) "
+             "et leurs [animatiques HTML](ANIMATIQUES_VIDEOS.html) pour les plans, les textes à l’écran "
+             "et les conditions de tournage.", ""]
 
     # Strategie de distribution : rappel en tete, la source de verite reste
     # strategie-distribution.json (page HTML `strategie.html`).
@@ -1249,6 +1252,7 @@ def build_markdown() -> str:
         lines += [f"## {c['icon']} {c['name']}", "", c["desc"], ""]
         for s in items:
             lines += [f"### {s['id']} — {s['title']}", "",
+                      f"[Ouvrir l’animatique {s['id']}](ANIMATIQUES_VIDEOS.html?film={s['id']})", "",
                       f"- **Format :** {s['format']} · **Duree :** {s['duration']} · "
                       f"**Audience :** {s['audience']}",
                       f"- **Statut de production :** "

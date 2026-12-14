@@ -2,6 +2,8 @@
 
 **Programme vidéo complet : présenter, vendre et promouvoir la solution sur tous les projets.**
 
+Pour la version à monter, consulter les [scripts de montage révisés](SCRIPTS_MONTAGE.md) et le [lecteur HTML](ANIMATIQUES_VIDEOS.html). Les promesses, cartons et démonstrations sont cadrés par cette édition. Les détails de production ci-dessous servent au repérage.
+
 | | |
 |---|---|
 | **Statut** | Spécification de production (v1) |

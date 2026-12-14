@@ -1,5 +1,7 @@
 # VID-01 — Storyboard de tournage
 
+Pour le montage, suivre les [scripts révisés](../SCRIPTS_MONTAGE.md) et l’[animatique VID-01](../ANIMATIQUES_VIDEOS.html?film=VID-01). Les plans ci-dessous servent au repérage.
+
 **Film pilier — « la question du douze du mois »**
 Format 16:9 · 90 s · 25 fps · master 3840×2160
 Segment : `entreprise` · CTA : pilote 12 semaines

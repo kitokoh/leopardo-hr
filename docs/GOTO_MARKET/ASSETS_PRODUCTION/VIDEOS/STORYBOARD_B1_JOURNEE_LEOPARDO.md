@@ -1,5 +1,7 @@
 # STORYBOARD DÉTAILLÉ — B1 « Une journée avec Leopardo »
 
+Suivre la [version de montage révisée](SCRIPTS_MONTAGE.md) et l’[animatique de B1](ANIMATIQUES_VIDEOS.html?film=B1) pour les cartons et l’ordre des plans. Les détails ci-dessous servent au repérage.
+
 **Vidéo de démonstration · 2 min 30 · plan par plan, prête à tourner.**
 
 | | |
