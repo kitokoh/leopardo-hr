@@ -51,8 +51,8 @@ try {
   const legacyRedirects = [
     ['/domain/whois-sorgulama', '/alan-adi'],
     ['/domain/dns-yonetimi', '/alan-adi'],
-    ['/domain/com-domain', '/alan-adi'],
-    ['/domain/alan-adi-pazari', '/alan-adi'],
+    ['/domain/com-domain', '/domain-sorgulama'],
+    ['/domain/alan-adi-pazari', '/domain-sorgulama'],
     ['/hosting/linux-hosting', '/hosting/web-hosting'],
     ['/sunucu/yonetilen-sunucu', '/sunucu/vds-sunucu'],
     ['/sunucu/vps-sunucu', '/sunucu/vds-sunucu'],

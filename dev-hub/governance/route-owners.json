@@ -67,6 +67,7 @@
     "api/routes/modules/trade_public.php": "public",
     "api/routes/modules/travelagency.php": "mixed",
     "api/routes/modules/user.php": "tenant",
+    "api/routes/modules/verinox_commerce.php": "mixed",
     "api/routes/modules/vtc.php": "tenant",
     "api/routes/web.php": "web"
   },
