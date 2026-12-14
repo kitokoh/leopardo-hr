@@ -65,7 +65,7 @@ SurfacePalette paletteFrom({
 final List<SurfaceIdentity> declaredSurfaceIdentities = [
   SurfaceIdentity(
     vertical: SurfaceVertical.restaurant,
-    displayName: 'Leopardo Restaurants',
+    displayName: 'Zawqa',
     tagline:
         'Trouvez votre table, découvrez la carte, réservez en deux gestes.',
     canonicalDomain: 'restaurants.leopardo.app',
@@ -79,7 +79,7 @@ final List<SurfaceIdentity> declaredSurfaceIdentities = [
   ),
   SurfaceIdentity(
     vertical: SurfaceVertical.retail,
-    displayName: 'Leopardo Marché',
+    displayName: 'Tijaroq',
     tagline:
         'Les boutiques près de chez vous, leur catalogue et leurs nouveautés.',
     canonicalDomain: 'marche.leopardo.app',
@@ -93,7 +93,7 @@ final List<SurfaceIdentity> declaredSurfaceIdentities = [
   ),
   SurfaceIdentity(
     vertical: SurfaceVertical.hospitality,
-    displayName: 'Leopardo Séjours',
+    displayName: 'Rouvana',
     tagline: 'Hôtels, résidences et maisons d’hôtes — réservation directe.',
     canonicalDomain: 'sejours.leopardo.app',
     palette: paletteFrom(
@@ -106,7 +106,7 @@ final List<SurfaceIdentity> declaredSurfaceIdentities = [
   ),
   SurfaceIdentity(
     vertical: SurfaceVertical.trade,
-    displayName: 'Leopardo Entreprises',
+    displayName: 'Daryli',
     tagline: 'Fournisseurs et négociants vérifiés — import, export et marché '
         'domestique.',
     canonicalDomain: 'entreprises.leopardo.app',
@@ -120,7 +120,7 @@ final List<SurfaceIdentity> declaredSurfaceIdentities = [
   ),
   SurfaceIdentity(
     vertical: SurfaceVertical.travel,
-    displayName: 'Leopardo Billets',
+    displayName: 'Rihlo',
     tagline:
         'Comparez les trajets, réservez votre place, recevez votre billet.',
     canonicalDomain: 'voyages.leopardo.app',
@@ -134,7 +134,7 @@ final List<SurfaceIdentity> declaredSurfaceIdentities = [
   ),
   SurfaceIdentity(
     vertical: SurfaceVertical.pharmacy,
-    displayName: 'Leopardo Pharmacies',
+    displayName: 'Pharmax',
     tagline:
         'Trouvez une officine, ses horaires et sa garde, près de chez vous.',
     canonicalDomain: 'pharmax.leopardo.app',
@@ -148,7 +148,7 @@ final List<SurfaceIdentity> declaredSurfaceIdentities = [
   ),
   SurfaceIdentity(
     vertical: SurfaceVertical.vtc,
-    displayName: 'Leopardo Mobilité',
+    displayName: 'Rimaya',
     tagline: 'Opérateurs de transport vérifiés — demandez un trajet.',
     canonicalDomain: 'mobilite.leopardo.app',
     palette: paletteFrom(
@@ -161,7 +161,7 @@ final List<SurfaceIdentity> declaredSurfaceIdentities = [
   ),
   SurfaceIdentity(
     vertical: SurfaceVertical.careers,
-    displayName: 'Leopardo Emploi',
+    displayName: 'Khedma',
     tagline: 'Les offres des entreprises près de chez vous, et comment '
         'postuler.',
     canonicalDomain: 'carrieres.leopardo.app',

@@ -1,5 +1,5 @@
 /**
- * Enrichissement social des fiches de **Leopardo Carrières**.
+ * Enrichissement social des fiches de **Khedma**.
  *
  * ## Le problème que ce script résout — et celui qu'il ne résout PAS
  *
@@ -30,9 +30,9 @@
 
   var VERTICAL = {
     prefix: '/emploi/',
-    title: '{name} — Carrières | Leopardo Carrières',
+    title: '{name} — Carrières | Khedma',
     description:
-      'Les offres des entreprises près de chez vous, et comment postuler. {name} sur Leopardo Carrières.',
+      'Les offres des entreprises près de chez vous, et comment postuler. {name} sur Khedma.',
     numeric: false
   };
 

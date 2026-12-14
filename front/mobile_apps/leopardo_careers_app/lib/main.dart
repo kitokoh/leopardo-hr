@@ -16,7 +16,7 @@ import 'package:url_strategy/url_strategy.dart';
 
 import 'app_router.dart';
 
-/// Entrée de **Leopardo Carrières** — application dédiée à la verticale `careers`.
+/// Entrée de **Khedma** — application dédiée à la verticale `careers`.
 ///
 /// ## Ce que cette app est
 ///
@@ -58,7 +58,7 @@ void main() {
   runApp(
     const ProviderScope(
       child: StartupGate(
-        appName: 'Leopardo Carrières',
+        appName: 'Khedma',
         initializer: _bootstrap,
         criticalInitializer: _criticalBootstrap,
         optionalInitializer: _optionalBootstrap,
@@ -98,7 +98,7 @@ class LeopardoCareersApp extends ConsumerWidget {
     final strings = ref.watch(appStringsProvider);
 
     return MaterialApp.router(
-      title: 'Leopardo Carrières',
+      title: 'Khedma',
       // Thème PROPRE à l'app grand public, aligné sur le portail web. Le thème
       // de la verticale (palette, contraste AA) est appliqué par les écrans du
       // socle via `surfaceTheme(identity)` — ici on pose la base commune.

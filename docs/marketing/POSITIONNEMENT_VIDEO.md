@@ -127,6 +127,8 @@ Le dépôt ne sert pas seulement des entreprises : il sert **leurs clients**, sa
 | App mobile grand public dédiée | `front/mobile_apps/leopardo_public` (ADR-0035 : « une seule app est grand public ») |
 | Réservation en ligne **sans compte**, suivi par référence + code | `SOLUTION_HOSPITALITY.md` §1 |
 
+Les vitrines spécialisées utilisent maintenant ces noms de travail : **Zawqa** (restaurant), **Tijaroq** (retail), **Rouvana** (séjour), **Daryli** (commerce B2B), **Rihlo** (voyage), **Pharmax** (pharmacie), **Rimaya** (mobilité) et **Khedma** (emploi). La vitrine tout-en-un garde la marque **Leopardo Découvrir**. Les noms de travail ne sont pas une disponibilité juridique; ne pas publier de nouveau domaine, compte store ou campagne payante sous ces noms avant validation.
+
 ### 3.2 Ce que le grand public achète (et ce qu'il n'achète pas)
 
 Le grand public **n'achète rien** : il utilise. C'est le professionnel qui paie l'abonnement. Le film grand public a donc deux fonctions :

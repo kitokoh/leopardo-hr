@@ -1,5 +1,5 @@
 /**
- * Enrichissement social des fiches de **Leopardo Restaurants**.
+ * Enrichissement social des fiches de **Zawqa**.
  *
  * ## Le problème que ce script résout — et celui qu'il ne résout PAS
  *
@@ -30,9 +30,9 @@
 
   var VERTICAL = {
     prefix: '/restaurants/',
-    title: '{name} — Restaurants | Leopardo Restaurants',
+    title: '{name} — Restaurants | Zawqa',
     description:
-      'Trouvez votre table, découvrez la carte, commandez en deux gestes. {name} sur Leopardo Restaurants.',
+      'Trouvez votre table, découvrez la carte, commandez en deux gestes. {name} sur Zawqa.',
     numeric: false
   };
 

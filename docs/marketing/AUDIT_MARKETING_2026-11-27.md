@@ -164,34 +164,45 @@ Les prix que les tenants facturent à leurs clients sont des prix métier (produ
 
 **État d’application :** cette décision est une recommandation d’offre; aucun prix de production ni règle de facturation n’a été changé dans ce document.
 
-## Noms des vitrines : décision de prudence
+## Noms des vitrines : propositions de travail
 
-Objectif retenu : chaque verticale aura un nom autonome, sans préfixe « Leopardo », et gardera sa propre icône, palette, domaine, fiche store et pied de page légal. Le nom de la société opératrice peut rester dans les mentions légales, sans apparaître comme marque produit.
+Objectif : chaque verticale grand public porte une marque autonome, avec une icône, une palette et des parcours propres. La vitrine tout-en-un conserve la marque Leopardo afin de comparer son acquisition à celle des huit vitrines spécialisées. La société opératrice reste indiquée dans les mentions légales.
 
-Je ne verrouille pas de nouveaux noms de production sur la seule base d’une recherche web générale. Plusieurs pistes déjà évoquées sont occupées dans les secteurs voisins ou exacts : Pharmax/pharma, Stayvora/hébergement, Servora et Zestia/restauration, Talentry/Talora/emploi, Kivora/Souqly/commerce, Kargora/transport et Masari/Routiva/mobilité. L’interface web peut donc être autonome, mais les noms candidats doivent passer par une vérification ciblée des marques, sociétés, domaines et stores dans les marchés de lancement.
+| Verticale | Nom de travail appliqué | Source analytique |
+|---|---|---|
+| Restaurant | Zawqa | `zawqa` |
+| Retail / marché | Tijaroq | `tijaroq` |
+| Hôtellerie / séjour | Rouvana | `rouvana` |
+| Commerce B2B | Daryli | `daryli` |
+| Voyage | Rihlo | `rihlo` |
+| Pharmacie | Pharmax (nom proposé par le porteur) | `pharmax` |
+| Mobilité / VTC | Rimaya | `rimaya` |
+| Emploi | Khedma | `khedma` |
 
-Avant de remplacer les noms dans le code, préparer un registre validé pour les huit verticales, les apps mobile et les domaines. La migration doit ensuite changer ensemble les textes localisés, métadonnées SEO/OG, manifests PWA, noms et icônes Flutter, domaines autorisés/CORS, liens marketing et éventuels identifiants de stores. Les icônes actuelles sont distinctes par verticale, mais leur cohérence avec les futurs noms doit être revue par une personne design.
+Ces noms sont des propositions de marque, pas une validation juridique. Une recherche web générale peut révéler des collisions, mais ne remplace pas la vérification des marques, sociétés, domaines et stores dans les marchés de lancement. Pharmax, notamment, est déjà employé dans l’univers pharmaceutique et doit être traité comme provisoire tant qu’une recherche de disponibilité n’a pas été faite. Les noms visibles sont désormais alignés entre les copies web, le registre de gamme, les identités et manifests des huit apps Flutter, ainsi que le thème mobile partagé. Les références internes de packages et les domaines `*.leopardo.app` restent inchangés pour ne pas casser les builds ou le routage avant validation DNS et préparation des redirections.
+
+Les icônes restent distinctes par verticale; leur cohérence avec les nouveaux noms doit être revue par le design avant publication store. Les textes, titres SEO/OG, manifests et libellés natifs ont été renommés. Les noms de packages, identifiants de bundles, domaines et comptes éditeur des stores ne sont pas renommés par cette mise à jour.
 
 ## Organisation marketing et production vidéo
 
 Le dossier `docs/marketing/` du dépôt est la source éditoriale maintenue : 38 scripts vidéo (`scripts-video.json`), traductions, storyboards, calendrier et générateur de portail (`build_marketing.py`). L’export Markdown/HTML est dérivé des JSON; les JSON doivent être modifiés avant de régénérer les pages. Dans les dépôts GitHub consultés, `smmp` est un backend de planification sociale et `vitrineleopardo` un ancien site Firebase; aucun ne paraît être le référentiel maître du plan vidéo actuel. Je n’ai pas trouvé d’organisation GitHub séparée dans le compte consulté. Le référentiel interne ci-dessus est donc celui à mettre à jour pour ce contenu.
 
-## Brief et prompts vidéo à utiliser après validation des noms
+## Brief et prompts vidéo à utiliser avec les noms de travail
 
 ### Prompt maître
 
-> Tu es réalisateur et monteur pour une suite de produits métiers destinée aux entreprises de terrain. Produis une vidéo à partir du script et des captures réelles fournis. Respecte la marque autonome de la verticale indiquée, son logo officiel et sa palette extraite du dépôt; ne réutilise pas le nom Leopardo comme nom produit. N’invente aucune fonction, intégration, donnée, client, paiement ou notification. Toute interface doit être une capture du produit présent dans le dépôt ou une capture de démonstration explicitement marquée. Affiche un CTA vérifiable et l’URL/domain name après validation. Le master doit rester compréhensible sans son, avoir des sous-titres relus et garder les textes dans les zones sûres de chaque réseau. Livrer 16:9, 9:16 et 1:1, SRT/VTT, miniature, shot-list avec source de chaque capture et liste des promesses vérifiées. Si une fonction n’est pas activée dans le parcours filmé, la retirer du script.
+> Tu es réalisateur et monteur pour une suite de produits métiers destinée aux entreprises de terrain. Produis une vidéo à partir du script et des captures réelles fournis. Respecte le nom de travail et l’identité de la verticale indiquée; ne réutilise pas Leopardo comme nom de produit spécialisé. N’invente aucune fonction, intégration, donnée, client, paiement ou notification. Toute interface doit être une capture du produit présent dans le dépôt ou une capture de démonstration explicitement marquée. N’affiche un domaine qu’après validation DNS et juridique. Le master doit rester compréhensible sans son, avoir des sous-titres relus et garder les textes dans les zones sûres de chaque réseau. Livrer 16:9, 9:16 et 1:1, SRT/VTT, miniature, shot-list avec source de chaque capture et liste des promesses vérifiées. Si une fonction n’est pas activée dans le parcours filmé, la retirer du script.
 
 ### Prompts par verticale
 
-1. **Voyage** — Montre une agence qui publie une offre réelle, reçoit une demande et suit son dossier. Ne montre pas un paiement en ligne si le scénario de paiement voyage n’a pas été validé en bout en bout. CTA : découvrir les offres de l’agence.
-2. **Pharmacie** — Montre la recherche d’une pharmacie, la fiche et les informations réellement disponibles. Ne suggère ni diagnostic, ni prescription, ni vente en ligne de médicaments sans validation réglementaire et produit.
-3. **Emploi** — Montre la recherche d’une offre, le détail, la candidature et le suivi seulement si ces étapes sont raccordées sur la surface filmée. Flouter les CV et données personnelles.
-4. **Hôtellerie / séjours** — Montre la fiche établissement, les hébergements, disponibilités et demande de réservation. Ne qualifie pas une demande de réservation de réservation confirmée ou payée.
-5. **Restaurant** — Montrer le menu public et le parcours commande, puis la prise en charge en salle/cuisine uniquement depuis les écrans réels. Payer seulement dans l’environnement de démonstration si le PSP tenant est activé.
-6. **Retail / marché** — Montrer catalogue, produit et panier. Pour le checkout, préciser le moyen réellement activé sur la boutique filmée et montrer son état de paiement réel.
-7. **Commerce B2B / trade** — Montrer la découverte de sociétés et la prise de contact ou le parcours de demande existant. Ne simuler ni transaction internationale ni logistique automatisée non disponibles.
-8. **Mobilité / VTC** — Montrer la découverte d’opérateurs et la demande de trajet disponible. Ne promettre ni géolocalisation live, ni paiement intégré, ni assignation de chauffeur sans capture du flux fonctionnel.
+1. **Rihlo — Voyage** — Montre une agence qui publie une offre réelle, reçoit une demande et suit son dossier. Ne montre pas un paiement en ligne si le scénario de paiement voyage n’a pas été validé en bout en bout. CTA : découvrir les offres de l’agence.
+2. **Pharmax — Pharmacie** — Montre la recherche d’une pharmacie, la fiche et les informations réellement disponibles. Ne suggère ni diagnostic, ni prescription, ni vente en ligne de médicaments sans validation réglementaire et produit.
+3. **Khedma — Emploi** — Montre la recherche d’une offre, le détail, la candidature et le suivi seulement si ces étapes sont raccordées sur la surface filmée. Flouter les CV et données personnelles.
+4. **Rouvana — Hôtellerie / séjours** — Montre la fiche établissement, les hébergements, disponibilités et demande de réservation. Ne qualifie pas une demande de réservation de réservation confirmée ou payée.
+5. **Zawqa — Restaurant** — Montrer le menu public et le parcours commande, puis la prise en charge en salle/cuisine uniquement depuis les écrans réels. Payer seulement dans l’environnement de démonstration si le PSP tenant est activé.
+6. **Tijaroq — Retail / marché** — Montrer catalogue, produit et panier. Pour le checkout, préciser le moyen réellement activé sur la boutique filmée et montrer son état de paiement réel.
+7. **Daryli — Commerce B2B / trade** — Montrer la découverte de sociétés et la prise de contact ou le parcours de demande existant. Ne simuler ni transaction internationale ni logistique automatisée non disponibles.
+8. **Rimaya — Mobilité / VTC** — Montrer la découverte d’opérateurs et la demande de trajet disponible. Ne promettre ni géolocalisation live, ni paiement intégré, ni assignation de chauffeur sans capture du flux fonctionnel.
 
 ### Reprise des scripts existants
 

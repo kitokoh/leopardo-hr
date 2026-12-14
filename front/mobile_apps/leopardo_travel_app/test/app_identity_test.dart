@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:leopardo_surface/leopardo_surface.dart';
 
-/// Garde d'identite et de routeur de **Leopardo Voyages**.
+/// Garde d'identite et de routeur de **Rihlo**.
 ///
 /// ## Le defaut que ces tests ferment
 ///
@@ -29,7 +29,7 @@ void main() {
       expect(manifest.existsSync(), isTrue, reason: 'manifeste absent');
 
       final json = manifest.readAsStringSync();
-      final hasName = json.contains('Leopardo Voyages');
+      final hasName = json.contains('Rihlo');
       final hasPlaceholder = json.contains('A new Flutter project.');
 
       expect(hasName, isTrue, reason: 'nom incorrect');
@@ -41,7 +41,7 @@ void main() {
       expect(index.existsSync(), isTrue, reason: 'index.html absent');
 
       final html = index.readAsStringSync();
-      final hasTitle = html.contains('<title>Leopardo Voyages');
+      final hasTitle = html.contains('<title>Rihlo');
       final hasPlaceholder = html.contains('A new Flutter project.');
       final hasDomain = html.contains('voyages.leopardo.app');
 
@@ -55,7 +55,7 @@ void main() {
       expect(manifest.existsSync(), isTrue, reason: 'manifeste absent');
 
       final xml = manifest.readAsStringSync();
-      final hasLabel = xml.contains('android:label="Leopardo Voyages"');
+      final hasLabel = xml.contains('android:label="Rihlo"');
       final hasAppId = xml.contains('com.leopardo.travel');
 
       expect(hasLabel, isTrue, reason: 'android:label incorrect');
@@ -80,7 +80,7 @@ void main() {
       expect(plist.existsSync(), isTrue, reason: 'Info.plist absent');
 
       final xml = plist.readAsStringSync();
-      final hasName = xml.contains('Leopardo Voyages');
+      final hasName = xml.contains('Rihlo');
 
       expect(hasName, isTrue, reason: 'nom incorrect');
     });
