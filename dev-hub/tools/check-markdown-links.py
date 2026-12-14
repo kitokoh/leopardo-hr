@@ -68,6 +68,12 @@ def main() -> int:
                 if not t or t.startswith(("http://", "https://", "mailto:", "tel:")):
                     continue
                 target, _, frag = t.partition("#")
+                # Une query string fait partie du LIEN, pas du CHEMIN : un lien
+                # vers une page HTML parametree (ANIMATIQUES_VIDEOS.html?film=x)
+                # designe bien un fichier qui existe. Sans ce retrait, 149 liens
+                # valides de la documentation video etaient declares morts
+                # (#10521), ce qui rendait le garde inutilisable sur ces pages.
+                target = target.partition("?")[0]
                 if not target:
                     continue
                 c1 = posixpath.normpath(posixpath.join(filedir, target))
