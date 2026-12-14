@@ -37,6 +37,19 @@ publiées sont taguées selon le [Semantic Versioning](https://semver.org/lang/f
 
 ## [Unreleased]
 
+### Security
+
+- **`masterminds/html5` 2.11.0 → 2.13.0** (dépendance de `dompdf/dompdf`, qui exige `^2.0`). Le job
+  `Backend Security (Composer Audit)` échouait sur **2 avis** visant `<=2.11.0` : *« Quadratic
+  parse-error bookkeeping, unescaped xmlns:* serialization, xmlns TypeError and invalid UTF-8
+  deletion »*. Conséquence mesurée : `Tests - Leopardo` en `failure` sur `6bad761db7`, donc le gate de
+  `deploy-main.yml` n'ouvrait plus le déploiement dev — un CVE bloquait toute la chaîne de déploiement.
+
+- **`predis/predis` 3.8.0 → 3.8.1.** Un troisième avis, publié le 2026-12-14 après la correction
+  ci-dessus, vise `>=3.0.0-alpha1,<3.8.1` : *« Quadratic RESP3 set parsing causes CPU denial of
+  service »* (`GHSA-wv76-v8xg-gx83`). Le job restait donc rouge sur la version déjà installée ; la
+  montée en 3.8.1 ferme l'avis.
+
 ### Fixed
 
 - **Le garde de liens markdown déclarait morts 130 liens dont la cible existe, sous Windows.** Le script
