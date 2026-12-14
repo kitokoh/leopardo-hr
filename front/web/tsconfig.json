@@ -40,6 +40,9 @@
     "retail-app",
     "trade-app",
     "travel-app",
-    "vtc-app"
+    "vtc-app",
+    "verinox-app",
+    "verinox-console-app",
+    "verinox-admin-app"
   ]
 }
