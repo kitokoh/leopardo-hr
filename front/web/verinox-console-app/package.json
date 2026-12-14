@@ -5,7 +5,7 @@
   "description": "Espace client Verinox, session BFF et isolation par identité",
   "scripts": {
     "dev": "next dev -p 3021",
-    "build": "next build",
+    "build": "next build --webpack",
     "start": "next start -p 3021",
     "typecheck": "tsc --noEmit",
     "smoke": "node scripts/smoke-routes.mjs"
