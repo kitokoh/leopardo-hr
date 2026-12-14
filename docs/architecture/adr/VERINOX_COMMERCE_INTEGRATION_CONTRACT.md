@@ -1,7 +1,7 @@
 # Contrat d’intégration commerce Verinox
 
-Statut : **cible documentée, non implémentée**  
-Date : 13 décembre 2026  
+Statut : **cible documentée, non implémentée**
+Date : 13 décembre 2026
 Portée : catalogue, commandes, facturation, paiements et provisioning des produits Verinox.
 
 Ce document fixe les frontières techniques qui peuvent être décidées sans connaître le fournisseur. Il ne rend aucun produit achetable et ne remplace ni la validation financière/fiscale ni le choix du PSP, du registrar ou des panels.
@@ -59,4 +59,3 @@ Ces éléments doivent provenir d’une documentation fournisseur ou d’une dé
 - Tests de montants couvrant zéro, limites, quantité, KDV, arrondis et devise, alignés sur la règle signée par Finance.
 - Vérification de bout en bout sur un seul SHA : devis → commande → tentative → webhook vérifié → facture autorisée → provisioning ou reprise opérateur → remboursement/avoir si applicable.
 - Interface clairement désactivée tant que toute capacité correspondante n’a pas de configuration et de preuve de santé valides.
-
