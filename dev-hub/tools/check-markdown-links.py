@@ -61,7 +61,11 @@ def main() -> int:
     errors, warns, checked = [], [], 0
     for path in sorted(files):
         rel = os.path.relpath(path, root)
-        filedir = os.path.dirname(rel)
+        # Sous Windows, os.path.relpath rend des ANTISLASHES : posixpath.join ne
+        # les traite pas comme separateurs, donc 'docs\\GOTO_MARKET\\…' joint a
+        # '../../../marketing/x.html' ne resout pas. Le garde declarait morts des
+        # liens dont la cible existe (7 sur un seul fichier, #10521).
+        filedir = os.path.dirname(rel).replace("\\", "/")
         for i, ln in enumerate(open(path, encoding="utf-8", errors="ignore"), 1):
             for m in LINK_RE.finditer(ln):
                 t = m.group(2).strip()
