@@ -37,6 +37,14 @@ publiées sont taguées selon le [Semantic Versioning](https://semver.org/lang/f
 
 ## [Unreleased]
 
+### Security
+
+- **`masterminds/html5` 2.11.0 → 2.13.0** (dépendance de `dompdf/dompdf`, qui exige `^2.0`). Le job
+  `Backend Security (Composer Audit)` échouait sur **2 avis** visant `<=2.11.0` : *« Quadratic
+  parse-error bookkeeping, unescaped xmlns:* serialization, xmlns TypeError and invalid UTF-8
+  deletion »*. Conséquence mesurée : `Tests - Leopardo` en `failure` sur `6bad761db7`, donc le gate de
+  `deploy-main.yml` n'ouvrait plus le déploiement dev — un CVE bloquait toute la chaîne de déploiement.
+
 ### Fixed
 
 - **Le garde de liens markdown déclarait morts 130 liens dont la cible existe, sous Windows.** Le script
