@@ -1,0 +1,14 @@
+[data-video-review] { margin-block: 1.5rem; }
+.video-review-form { display: grid; gap: .5rem; }
+.video-review-form label { font-weight: 600; }
+.video-review-form select,
+.video-review-form textarea { width: 100%; max-width: 40rem; padding: .55rem .65rem; font: inherit; color: inherit; background: transparent; border: 1px solid currentColor; border-radius: .35rem; }
+.video-review-form select { width: fit-content; max-width: 100%; }
+.video-review-form select option { background: Canvas; color: CanvasText; }
+.video-review-form textarea { box-sizing: border-box; resize: vertical; }
+.video-review-form p { max-width: 68ch; margin: .25rem 0; }
+.video-review-form p[role="status"]:empty { display: none; }
+.video-review-actions { display: flex; flex-wrap: wrap; gap: .6rem; }
+.video-review-actions button { padding: .5rem .8rem; border: 1px solid currentColor; border-radius: .35rem; color: inherit; background: transparent; font: inherit; cursor: pointer; }
+.video-review-actions button:hover { text-decoration: underline; }
+.video-review-actions button:focus-visible { outline: .16rem solid currentColor; outline-offset: .15rem; }

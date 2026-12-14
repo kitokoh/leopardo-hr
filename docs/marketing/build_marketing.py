@@ -287,6 +287,8 @@ def layout(loc: str, title: str, depth: int, page_rel: str, body: str,
     p = rel(depth + (0 if loc == DEFAULT_LOCALE else 1))
     sub = f'<p class="page-sub">{esc(subtitle)}</p>' if subtitle else ""
     direction = "rtl" if loc in RTL_LOCALES else "ltr"
+    feedback_css = (f'<link rel="stylesheet" href="{p}assets/video-review.css">'
+                    if page_rel.startswith("scripts/") else "")
 
     # hreflang : chaque page declare ses 4 variantes + x-default (fr).
     alts = [f'<link rel="alternate" hreflang="{L}" href="{href(L, depth, page_rel, src=loc)}">'
@@ -311,6 +313,7 @@ def layout(loc: str, title: str, depth: int, page_rel: str, body: str,
 <title>{esc(title)} — {esc(t(loc, "brand"))} Leopardo</title>
 {chr(10).join(alts)}
 <link rel="stylesheet" href="{p}assets/marketing.css">
+{feedback_css}
 </head>
 <body class="loc-{loc}">
 <header class="topbar">
@@ -766,6 +769,101 @@ def distribution_panel(loc: str, s: dict) -> str:
 """
 
 
+# The dated release contains one French preproduction export per VID-01–38.
+# The first three additionally have French motion-design editions in ./media.
+VIDEO_RELEASE = "https://github.com/kitokoh/leopardo-hr/releases/download/media-catalogue-fr-2026-12-12/"
+VIDEO_RELEASE_FILMS = frozenset(f"VID-{n:02d}" for n in range(1, 39))
+LOCAL_MOTION_FILMS = frozenset(("VID-01", "VID-02", "VID-03"))
+VIDEO_UI = {
+    "fr": {
+        "title": "Vidéo du script",
+        "motion": "Version animée · narration et sous-titres en français",
+        "rough": "Animatique de préproduction · cartons en français · sans son",
+        "original": "Voir aussi l’animatique d’origine",
+        "open": "Ouvrir le fichier MP4",
+        "missing": "Cette vidéo n’est pas encore disponible.",
+    },
+    "en": {
+        "title": "Script video",
+        "motion": "Motion-design edition · French narration and captions",
+        "rough": "Preproduction animatic · French on-screen text · no audio",
+        "original": "Also watch the original animatic",
+        "open": "Open the MP4 file",
+        "missing": "This video is not available yet.",
+    },
+    "tr": {
+        "title": "Senaryo videosu",
+        "motion": "Hareketli grafik sürümü · Fransızca anlatım ve altyazı",
+        "rough": "Ön yapım animatiği · Fransızca ekran metni · sessiz",
+        "original": "Orijinal animatiği de izleyin",
+        "open": "MP4 dosyasını aç",
+        "missing": "Bu video henüz mevcut değil.",
+    },
+    "ar": {
+        "title": "فيديو السيناريو",
+        "motion": "نسخة رسوم متحركة · تعليق صوتي وتسميات توضيحية بالفرنسية",
+        "rough": "معاينة قبل الإنتاج · نص على الشاشة بالفرنسية · بلا صوت",
+        "original": "شاهد أيضًا المعاينة الأصلية",
+        "open": "فتح ملف MP4",
+        "missing": "هذا الفيديو غير متاح بعد.",
+    },
+}
+
+
+def video_panel(loc: str, script: dict, title: str) -> str:
+    """Append a native, opt-in player at the bottom of each script page."""
+    film_id = script["id"]
+    ui = VIDEO_UI[loc]
+    if film_id not in VIDEO_RELEASE_FILMS and film_id not in LOCAL_MOTION_FILMS:
+        return f"""
+  <section class="panel script-video" id="script-video" aria-labelledby="script-video-title">
+    <h3 id="script-video-title">{esc(ui["title"])}</h3>
+    <p>{esc(ui["missing"])}</p>
+  </section>
+"""
+    slug = vid_slug(film_id)
+    release = f"{VIDEO_RELEASE}{slug}.mp4"
+    local = site_href(loc, 1, f"media/{slug}")
+    video_format = str(script.get("format", "")).replace(" ", "")
+    css_ratio = {"9:16": "is-vertical", "1:1": "is-square"}.get(video_format, "")
+
+    def player(src: str, caption: str, *, motion: bool = False, key: str) -> str:
+        poster = f' poster="{esc(local)}.jpg"' if motion else ""
+        track = (f'<track kind="captions" label="Français" srclang="fr" '
+                 f'src="{esc(local)}.fr.vtt">') if motion else ""
+        ratio = "" if motion else css_ratio
+        return f"""
+    <p class="muted" id="{key}-description">{esc(caption)}</p>
+    <video controls playsinline preload="none" class="script-video-player {ratio}"{poster}
+           aria-label="{esc(title)}" aria-describedby="{key}-description">
+      <source src="{esc(src)}" type="video/mp4">
+      {track}
+      <a href="{esc(src)}">{esc(ui["open"])}</a>
+    </video>
+    <p class="small"><a href="{esc(src)}">{esc(ui["open"])}</a></p>
+"""
+
+    if film_id in LOCAL_MOTION_FILMS:
+        content = player(f"{local}.mp4", ui["motion"], motion=True, key="motion-video")
+        if film_id in VIDEO_RELEASE_FILMS:
+            content += f"""
+    <details class="script-video-original">
+      <summary>{esc(ui["original"])}</summary>
+      {player(release, ui["rough"], key="animatic-video")}
+    </details>
+"""
+    else:
+        content = player(release, ui["rough"], key="animatic-video")
+    return f"""
+  <section class="panel script-video" id="script-video" aria-labelledby="script-video-title">
+    <h3 id="script-video-title">{esc(ui["title"])} · <bdi>{esc(film_id)}</bdi></h3>
+    {content}
+    <div data-video-review data-film-id="{esc(film_id)}"></div>
+    <script defer src="{site_href(loc, 1, 'assets/video-review.js')}"></script>
+  </section>
+"""
+
+
 def page_script(loc: str, s: dict) -> str:
     sid = s["id"]
     c = CAT_BY_SLUG.get(s["category"], {"slug": s["category"], "color": "#0f766e", "icon": "🎬"})
@@ -810,6 +908,7 @@ def page_script(loc: str, s: dict) -> str:
     <div class="uc-id">{esc(sid)}</div>
     <div>
       <h2 class="uc-title">{esc(title)}</h2>
+      <p class="small"><a href="#script-video">{esc(VIDEO_UI[loc]["title"])} ↓</a></p>
       <div class="chips">{cat_badge(loc, s)}{fmt_badge(s['format'])}
         <span class="chip">⏱ {esc(s['duration'])}</span>
         <span class="chip">🎯 {esc(aud)}</span></div>
@@ -861,6 +960,8 @@ def page_script(loc: str, s: dict) -> str:
   {ai_prompt_panel(loc, s)}
 
   {ai_prompts_panel(loc, s)}
+
+  {video_panel(loc, s, title)}
 
   <div class="uc-nav">{''.join(nav)}</div>
 """)
@@ -1538,8 +1639,18 @@ body.loc-ar .status-steps .step{padding:5px 6px 5px 13px}
   .data-table{min-width:760px}
   .vague .data-table{min-width:0}
 }
+/* Video attached to a script: native controls, safe on mobile and in RTL. */
+.script-video{scroll-margin-block-start:130px}
+.script-video-player{display:block;width:min(100%,900px);aspect-ratio:16/9;
+  height:auto;object-fit:contain;background:#0b1220;border-radius:12px}
+.script-video-player.is-vertical{width:min(100%,360px);aspect-ratio:9/16}
+.script-video-player.is-square{width:min(100%,560px);aspect-ratio:1/1}
+.script-video-original{margin-block:1em}
+.script-video-original summary{cursor:pointer;font-weight:600;color:var(--brand)}
+.script-video :focus-visible,a[href="#script-video"]:focus-visible{
+  outline:3px solid var(--brand);outline-offset:3px}
 @media print{
-  .topbar,.footer,.toolbar,.uc-nav,.langswitch{display:none}
+  .topbar,.footer,.toolbar,.uc-nav,.langswitch,.script-video{display:none}
   body{background:#fff}
   .card,.panel,.table-wrap{box-shadow:none}
 }

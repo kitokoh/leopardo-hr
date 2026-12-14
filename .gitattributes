@@ -107,5 +107,14 @@ site/gh-pages/assets/*.gif !filter !diff !merge -text
 # contient le binaire réel. La règle doit venir APRÈS les globs *.jpg
 # filter=lfs ci-dessus (la dernière règle gagnante prime).
 docs/mission-leopardo/captures/*.jpg !filter !diff !merge -text
+# Médias vidéo des Pages marketing (#10536) : les 3 vidéos et leurs posters
+# sont committés en binaires RÉELS, pas en pointeurs LFS — même exception que
+# site/gh-pages/assets et docs/mission-leopardo/captures (#5698, #8528). Pages
+# déploie depuis un checkout `lfs: false` : un pointeur y serait écrit tel quel
+# et la vidéo ne se lirait pas. La règle doit venir APRÈS les globs *.jpg et
+# *.mp4 filter=lfs ci-dessus (la dernière règle gagnante prime), sinon
+# `git status` les réécrit au checkout (« should have been pointers »).
+docs/marketing/media/*.jpg !filter !diff !merge -text
+docs/marketing/media/*.mp4 !filter !diff !merge -text
 
 # Assets design/screenshots (assets/) : restent en VRAI Git LFS (pointeurs).
