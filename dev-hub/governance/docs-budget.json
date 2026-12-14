@@ -1,7 +1,7 @@
 {
   "_meta": {
     "title": "Budget documentaire (#9981)",
-    "description": "Gelé sur la mesure du 2026-12-06 : 1 923 fichiers .md. Le budget ne peut que descendre. Hausse exceptionnelle documentée (+1 sur 1 922) : specs et ADR produits par les verticales fusionnées (ADR-GTM-002, storyboard VID-01, Farm OS par rôle, solution Salon), dont les doublons avec l'expansion internationale de #10327 ont été archivés. Aucune autre hausse admise.",
+    "description": "Gelé sur la mesure du 2026-12-06 : 1 923 fichiers .md. Re-mesure du 2026-12-14 (#10532) : la mesure valait 1 928, dont 9 README de lancement iOS écrits par `dev-hub/tools/generate-vertical-mobile-apps.py` — du boilerplate de template, désormais exclu comme les briefs vidéo générés (1 919 comptés). Le plafond reste 1 923 : aucune hausse. Le budget ne peut que descendre. Hausse exceptionnelle documentée (+1 sur 1 922) : specs et ADR produits par les verticales fusionnées (ADR-GTM-002, storyboard VID-01, Farm OS par rôle, solution Salon), dont les doublons avec l'expansion internationale de #10327 ont été archivés. Aucune autre hausse admise.",
     "guard": "dev-hub/tools/check-docs-inventory.py",
     "measured_on": "2026-12-06",
     "measured": {
