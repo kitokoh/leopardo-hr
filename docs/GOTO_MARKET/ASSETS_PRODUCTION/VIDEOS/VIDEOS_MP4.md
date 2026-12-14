@@ -22,6 +22,8 @@
 
 ## Campagne marketing
 
+> **Préproduction à revalider avant diffusion :** les MP4 de la livraison du 12 décembre précèdent la mise à jour des identités du 14 décembre. Refaire ou vérifier particulièrement `VID-36` (Tijaroq pour la vitrine Retail, Leopardo pour l'espace professionnel) ainsi que les films de vitrines D1/Zawqa, D3/Rouvana, D4/Pharmax, D8/Rimaya et D10/Rihlo. Les scripts et prompts sources à jour sont dans `docs/marketing/` et `docs/DISTRIBUTION/VIDEOS/briefs/`; ces liens MP4 ne sont pas des versions finales approuvées.
+
 | Film | Durée | Cadre | MP4 |
 |---|---:|---|---|
 | `VID-01` · Le film pilier — la question du douze du mois | 1:30 | 16:9 | [Télécharger](https://github.com/kitokoh/leopardo-hr/releases/download/media-catalogue-fr-2026-12-12/vid-01.mp4) |

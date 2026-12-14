@@ -2935,7 +2935,7 @@ Sortie : leopardo_vid35_{lang}_9x16_v1.mp4 et _1x1_v1.mp4.
 
 - **Format :** 16:9 · **Duree :** 60 s · **Audience :** Commercants, boutiques, superettes, e-commercants, gerants de point de vente
 - **Statut de production :** Redige
-- **Objectif :** Montrer le module Retail (BC-17) : caisse POS avec session et cloture, stock tenu par mouvements traces, commandes en ligne et marketplace Leopardo Marche, rapports de vente.
+- **Objectif :** Montrer le module Retail (BC-17) : caisse POS avec session et cloture, stock tenu par mouvements traces, commandes en ligne et vitrine publique Tijaroq, rapports de vente.
 - **Hook :** « « La caisse ferme. L'ecart, vous le calculez ou vous l'expliquez ? » »
 
 | Temps | Voix off | Plan | Texte a l'ecran |
@@ -2944,7 +2944,7 @@ Sortie : leopardo_vid35_{lang}_9x16_v1.mp4 et _1x1_v1.mp4.
 | 0:08-0:22 | La caisse dit une chose, le stock une autre. A la fin du mois, personne ne sait qui a raison, et l'ecart se raconte au lieu de se calculer. | Ticket de caisse, puis fiche de stock. Deux chiffres differents pour le meme article. | Qui a raison ? |
 | 0:22-0:36 | La caisse ouvre une session, encaisse, imprime le ticket, et ferme sur un ecart calcule. Pas un ecart raconte. | Ouverture de session, encaissement, ticket, cloture avec ecart affiche. | Un ecart calcule. |
 | 0:36-0:50 | Chaque vente decremente le stock. Chaque entree, chaque perte, chaque transfert laisse un mouvement trace : le stock ne peut pas devenir negatif. | Mouvements de stock listes avec leur type. Une tentative de sortie impossible sur stock nul. | Un mouvement trace. |
-| 0:50-1:00 | La boutique en ligne vend le meme catalogue, et la marketplace n'expose que les vendeurs qui l'ont activee. Retail est offert : vous payez la plateforme, pas le secteur. | Boutique en ligne sur le meme catalogue. Marketplace avec vendeurs actifs seulement. | Le meme catalogue. |
+| 0:50-1:00 | La boutique en ligne vend le meme catalogue, et la vitrine publique Tijaroq ne presente que les vendeurs qui l'ont activee. Leopardo reste votre espace de gestion professionnel. | Boutique en ligne sur le meme catalogue avec l'identite visuelle Tijaroq. Vendeurs actifs seulement; Leopardo reste visible dans l'espace professionnel. | Tijaroq pour vos clients. Leopardo pour votre gestion. |
 
 **CTA :** Demander le pilote sur un point de vente — leopardo-rh.com/pilote
 
@@ -2959,6 +2959,8 @@ A coller tel quel dans un agent de production video. Le script est deja ecrit : 
 ```text
 ROLE : tu es realisateur-monteur video IA pour Leopardo, la suite metier des entreprises de terrain. Tu produis la video VID-36 a partir du script ci-dessous, sans rien inventer.
 
+IDENTITES : Leopardo est la suite professionnelle; Tijaroq est le nom de travail de la vitrine grand public Retail. Sur les ecrans consommateurs, afficher Tijaroq et son identite visuelle; dans l’espace professionnel, afficher Leopardo. Ne pas inventer de logo.
+
 LIVRABLE : VID-36 - "Retail — l'ecart de caisse calcule, pas raconte"
 - Format 16:9, duree cible 60 s, 25 fps, master 3840x2160 ; declinaisons 1920x1080, 1080x1920 (9:16), 1080x1080 (1:1)
 - Voix off FR, debit 150-165 mots/min, ton pose, jamais publicitaire criard
@@ -2967,7 +2969,7 @@ LIVRABLE : VID-36 - "Retail — l'ecart de caisse calcule, pas raconte"
 - Musique : Percussions seches, tempo de comptoir, 108 BPM. ; lit a -18 dB sous la voix, montee a -12 dB sur le CTA
 
 PUBLIC : Commercants, boutiques, superettes, e-commercants, gerants de point de vente
-OBJECTIF : Montrer le module Retail (BC-17) : caisse POS avec session et cloture, stock tenu par mouvements traces, commandes en ligne et marketplace Leopardo Marche, rapports de vente.
+OBJECTIF : Montrer le module Retail (BC-17) : caisse POS avec session et cloture, stock tenu par mouvements traces, commandes en ligne et vitrine publique Tijaroq, rapports de vente.
 ACCROCHE (0-3 s, doit tenir sans son) : "« La caisse ferme. L'ecart, vous le calculez ou vous l'expliquez ? »"
 
 DECOUPAGE A PRODUIRE (respecte les timecodes a la seconde) :
@@ -2977,7 +2979,7 @@ DECOUPAGE A PRODUIRE (respecte les timecodes a la seconde) :
 | 0:08-0:22 | La caisse dit une chose, le stock une autre. A la fin du mois, personne ne sait qui a raison, et l'ecart se raconte au lieu de se calculer. | Ticket de caisse, puis fiche de stock. Deux chiffres differents pour le meme article. | Qui a raison ? |
 | 0:22-0:36 | La caisse ouvre une session, encaisse, imprime le ticket, et ferme sur un ecart calcule. Pas un ecart raconte. | Ouverture de session, encaissement, ticket, cloture avec ecart affiche. | Un ecart calcule. |
 | 0:36-0:50 | Chaque vente decremente le stock. Chaque entree, chaque perte, chaque transfert laisse un mouvement trace : le stock ne peut pas devenir negatif. | Mouvements de stock listes avec leur type. Une tentative de sortie impossible sur stock nul. | Un mouvement trace. |
-| 0:50-1:00 | La boutique en ligne vend le meme catalogue, et la marketplace n'expose que les vendeurs qui l'ont activee. Retail est offert : vous payez la plateforme, pas le secteur. | Boutique en ligne sur le meme catalogue. Marketplace avec vendeurs actifs seulement. | Le meme catalogue. |
+| 0:50-1:00 | La boutique en ligne vend le meme catalogue, et la vitrine publique Tijaroq ne presente que les vendeurs qui l'ont activee. Leopardo reste votre espace de gestion professionnel. | Boutique en ligne sur le meme catalogue avec l'identite visuelle Tijaroq. Vendeurs actifs seulement; Leopardo reste visible dans l'espace professionnel. | Tijaroq pour vos clients. Leopardo pour votre gestion. |
 
 CTA FINAL : Demander le pilote sur un point de vente — leopardo-rh.com/pilote
 
@@ -3030,7 +3032,7 @@ Texte a lire, dans l'ordre des timecodes :
 - 0:08-0:22 : La caisse dit une chose, le stock une autre. A la fin du mois, personne ne sait qui a raison, et l'ecart se raconte au lieu de se calculer.
 - 0:22-0:36 : La caisse ouvre une session, encaisse, imprime le ticket, et ferme sur un ecart calcule. Pas un ecart raconte.
 - 0:36-0:50 : Chaque vente decremente le stock. Chaque entree, chaque perte, chaque transfert laisse un mouvement trace : le stock ne peut pas devenir negatif.
-- 0:50-1:00 : La boutique en ligne vend le meme catalogue, et la marketplace n'expose que les vendeurs qui l'ont activee. Retail est offert : vous payez la plateforme, pas le secteur.
+- 0:50-1:00 : La boutique en ligne vend le meme catalogue, et la vitrine publique Tijaroq ne presente que les vendeurs qui l'ont activee. Leopardo reste votre espace de gestion professionnel.
 Sortie : piste voix off separee + .srt et .vtt alignes sur les timecodes.
 ```
 
@@ -3044,7 +3046,7 @@ Plans a couvrir :
 - 0:08-0:22 : Ticket de caisse, puis fiche de stock. Deux chiffres differents pour le meme article.
 - 0:22-0:36 : Ouverture de session, encaissement, ticket, cloture avec ecart affiche.
 - 0:36-0:50 : Mouvements de stock listes avec leur type. Une tentative de sortie impossible sur stock nul.
-- 0:50-1:00 : Boutique en ligne sur le meme catalogue. Marketplace avec vendeurs actifs seulement.
+- 0:50-1:00 : Boutique en ligne sur le meme catalogue avec l'identite visuelle Tijaroq. Vendeurs actifs seulement; Leopardo reste visible dans l'espace professionnel.
 Sortie : shot-list.csv (timecode, plan, source de la capture, statut).
 ```
 
@@ -3058,7 +3060,7 @@ Textes prevus :
 - 0:08-0:22 : Qui a raison ?
 - 0:22-0:36 : Un ecart calcule.
 - 0:36-0:50 : Un mouvement trace.
-- 0:50-1:00 : Le meme catalogue.
+- 0:50-1:00 : Tijaroq pour vos clients. Leopardo pour votre gestion.
 Typographie Inter, 2 graisses maximum par plan, palette fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, neutre #94A3B8 ; typographie Inter, 2 graisses maximum par plan.
 ```
 
@@ -3073,7 +3075,7 @@ Texte source :
 - 0:08-0:22 : La caisse dit une chose, le stock une autre. A la fin du mois, personne ne sait qui a raison, et l'ecart se raconte au lieu de se calculer.
 - 0:22-0:36 : La caisse ouvre une session, encaisse, imprime le ticket, et ferme sur un ecart calcule. Pas un ecart raconte.
 - 0:36-0:50 : Chaque vente decremente le stock. Chaque entree, chaque perte, chaque transfert laisse un mouvement trace : le stock ne peut pas devenir negatif.
-- 0:50-1:00 : La boutique en ligne vend le meme catalogue, et la marketplace n'expose que les vendeurs qui l'ont activee. Retail est offert : vous payez la plateforme, pas le secteur.
+- 0:50-1:00 : La boutique en ligne vend le meme catalogue, et la vitrine publique Tijaroq ne presente que les vendeurs qui l'ont activee. Leopardo reste votre espace de gestion professionnel.
 ```
 
 **Miniature (1280x720 + 1080x1920)**

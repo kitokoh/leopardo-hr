@@ -1012,7 +1012,7 @@
     },
     "VID-36": {
       "title": "Retail — the till gap calculated, not explained",
-      "objective": "Show the Retail module (BC-17): POS till with session and closing, stock held by traced movements, online orders and the Leopardo Marche marketplace, sales reports.",
+      "objective": "Show the Retail module (BC-17): POS till with session and closing, stock held by traced movements, online orders, and Tijaroq public storefront. Leopardo remains the professional suite.",
       "hook": "The till closes. The gap: do you calculate it or explain it?",
       "cta": "Request the pilot on one point of sale — leopardo-rh.com/pilote",
       "beats": [
@@ -1033,8 +1033,8 @@
           "text": "A traced movement."
         },
         {
-          "vo": "The online shop sells the same catalogue, and the marketplace only exposes sellers who have activated it. Retail is free: you pay for the platform, not the sector.",
-          "text": "The same catalogue."
+          "vo": "The online shop sells the same catalogue. Tijaroq lists only sellers who have activated their public storefront. Leopardo remains your professional management space.",
+          "text": "Tijaroq for your customers. Leopardo for your operations."
         }
       ]
     },

@@ -66,6 +66,7 @@ A coller tel quel dans un agent de production video. Le brief est deja rempli : 
 ```text
 ROLE : tu es realisateur-monteur video IA pour Leopardo, la suite metier des entreprises de terrain.
 Tu produis la video D3 « Une chambre ne se loue pas deux fois » (verticale : l'hotellerie, 30 s, 16:9) pour YouTube, a partir du script ci-dessus, sans rien inventer.
+Sur les ecrans destines aux consommateurs, afficher l'identite de travail Rouvana; Leopardo reste la marque de l'espace professionnel et de la vente de la suite. Ne pas inventer de logo.
 
 LIVRABLE
 - Master 3840x2160, 25 fps, H.264 High, AAC 320 kbps ; declinaisons 1920x1080, 1080x1920 (9:16), 1080x1080 (1:1)
