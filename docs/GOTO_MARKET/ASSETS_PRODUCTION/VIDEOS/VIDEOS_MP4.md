@@ -6,6 +6,8 @@
 
 ## Vitrines grand public
 
+> **À ne pas publier comme version finale :** les neuf MP4 SURF de la livraison du 12 décembre 2026 précèdent les identités indépendantes Zawqa, Tijaroq, Rouvana, Daryli, Rihlo, Pharmax, Rimaya et Khedma. Ils restent des prévisualisations de production. Refaire les cartons, logos, palettes et voix off à partir du [plan et des prompts à jour](../../../DISTRIBUTION/PLAN_DISTRIBUTION_VITRINES_GRAND_PUBLIC.md), puis remplacer les fichiers de diffusion après validation juridique des noms et des domaines.
+
 | Film | Durée | Cadre | MP4 |
 |---|---:|---|---|
 | `SURF-00` · Trouvez le bon service | 0:35 | 9:16 | [Télécharger](https://github.com/kitokoh/leopardo-hr/releases/download/media-catalogue-fr-2026-12-12/surf-00.mp4) |
