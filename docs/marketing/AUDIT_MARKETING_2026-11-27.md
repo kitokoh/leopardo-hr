@@ -168,18 +168,18 @@ Les prix que les tenants facturent à leurs clients sont des prix métier (produ
 
 Objectif : chaque verticale grand public porte une marque autonome, avec une icône, une palette et des parcours propres. La vitrine tout-en-un conserve la marque Leopardo afin de comparer son acquisition à celle des huit vitrines spécialisées. La société opératrice reste indiquée dans les mentions légales.
 
-| Verticale | Nom de travail appliqué | Source analytique |
-|---|---|---|
-| Restaurant | Zawqa | `zawqa` |
-| Retail / marché | Tijaroq | `tijaroq` |
-| Hôtellerie / séjour | Rouvana | `rouvana` |
-| Commerce B2B | Daryli | `daryli` |
-| Voyage | Rihlo | `rihlo` |
-| Pharmacie | Pharmax (nom proposé par le porteur) | `pharmax` |
-| Mobilité / VTC | Rimaya | `rimaya` |
-| Emploi | Khedma | `khedma` |
+| Verticale | Nom de travail appliqué |
+|---|---|
+| Restaurant | Zawqa |
+| Retail / marché | Tijaroq |
+| Hôtellerie / séjour | Rouvana |
+| Commerce B2B | Daryli |
+| Voyage | Rihlo |
+| Pharmacie | Pharmax (nom proposé par le porteur) |
+| Mobilité / VTC | Rimaya |
+| Emploi | Khedma |
 
-Ces noms sont des propositions de marque, pas une validation juridique. Une recherche web générale peut révéler des collisions, mais ne remplace pas la vérification des marques, sociétés, domaines et stores dans les marchés de lancement. Pharmax, notamment, est déjà employé dans l’univers pharmaceutique et doit être traité comme provisoire tant qu’une recherche de disponibilité n’a pas été faite. Les noms visibles sont désormais alignés entre les copies web, le registre de gamme, les identités et manifests des huit apps Flutter, ainsi que le thème mobile partagé. Les références internes de packages et les domaines `*.leopardo.app` restent inchangés pour ne pas casser les builds ou le routage avant validation DNS et préparation des redirections.
+Ces noms sont des propositions de marque, pas une validation juridique. Une recherche web générale peut révéler des collisions, mais ne remplace pas la vérification des marques, sociétés, domaines et stores dans les marchés de lancement. Pharmax doit notamment être traité comme provisoire tant qu’une recherche de disponibilité n’a pas été faite. Les noms visibles sont désormais alignés entre les copies web, le registre de gamme, les identités et manifests des huit apps Flutter, ainsi que le thème mobile partagé. Les clés `utm_source` actuelles restent stables pour ne pas fragmenter les mesures déjà définies. Les références internes de packages et les domaines `*.leopardo.app` restent inchangés pour ne pas casser les builds ou le routage avant validation DNS et préparation des redirections.
 
 Les icônes restent distinctes par verticale; leur cohérence avec les nouveaux noms doit être revue par le design avant publication store. Les textes, titres SEO/OG, manifests et libellés natifs ont été renommés. Les noms de packages, identifiants de bundles, domaines et comptes éditeur des stores ne sont pas renommés par cette mise à jour.
 

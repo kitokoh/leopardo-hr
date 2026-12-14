@@ -50,7 +50,7 @@ export type BrandLineAudience = 'consumer' | 'business';
  * marque.
  */
 export interface BrandLineAttribution {
-  /** `utm_source` canonique de la marque (ex. `zawqa`). */
+  /** `utm_source` canonique de la marque (ex. `leopardo-restaurants`). */
   readonly source: string;
   /** `utm_medium` par défaut pour un lien sortant de la marque. */
   readonly medium: string;
@@ -89,14 +89,14 @@ export interface BrandLine {
  * deux indiscernables dans l'analytique — l'invariant l'interdit.
  */
 export const BRAND_LINE_ATTRIBUTION: Readonly<Record<string, BrandLineAttribution>> = {
-  restaurants: { source: 'zawqa', medium: 'referral', campaign: 'gamme-grand-public' },
-  retail: { source: 'tijaroq', medium: 'referral', campaign: 'gamme-grand-public' },
-  hospitality: { source: 'rouvana', medium: 'referral', campaign: 'gamme-grand-public' },
-  trade: { source: 'daryli', medium: 'referral', campaign: 'gamme-grand-public' },
-  travel: { source: 'rihlo', medium: 'referral', campaign: 'gamme-grand-public' },
-  pharmacy: { source: 'pharmax', medium: 'referral', campaign: 'gamme-grand-public' },
-  vtc: { source: 'rimaya', medium: 'referral', campaign: 'gamme-grand-public' },
-  careers: { source: 'khedma', medium: 'referral', campaign: 'gamme-grand-public' },
+  restaurants: { source: 'leopardo-restaurants', medium: 'referral', campaign: 'gamme-grand-public' },
+  retail: { source: 'leopardo-marche', medium: 'referral', campaign: 'gamme-grand-public' },
+  hospitality: { source: 'leopardo-sejours', medium: 'referral', campaign: 'gamme-grand-public' },
+  trade: { source: 'leopardo-entreprises', medium: 'referral', campaign: 'gamme-grand-public' },
+  travel: { source: 'leopardo-voyages', medium: 'referral', campaign: 'gamme-grand-public' },
+  pharmacy: { source: 'leopardo-pharmax', medium: 'referral', campaign: 'gamme-grand-public' },
+  vtc: { source: 'leopardo-mobilite', medium: 'referral', campaign: 'gamme-grand-public' },
+  careers: { source: 'leopardo-carrieres', medium: 'referral', campaign: 'gamme-grand-public' },
   // La marque tout-en-un porte un `source` PROPRE : c'est ce qui permet de
   // comparer « le portail tout-en-un » aux marques spécialisées, plutôt que de
   // noyer la mesure dans un agrégat.
