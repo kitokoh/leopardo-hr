@@ -16,7 +16,7 @@ import 'package:url_strategy/url_strategy.dart';
 
 import 'app_router.dart';
 
-/// Entrée de **Leopardo Voyages** — application dédiée à la verticale `travel`.
+/// Entrée de **Rihlo** — application dédiée à la verticale `travel`.
 ///
 /// ## Ce que cette app est
 ///
@@ -58,7 +58,7 @@ void main() {
   runApp(
     const ProviderScope(
       child: StartupGate(
-        appName: 'Leopardo Voyages',
+        appName: 'Rihlo',
         initializer: _bootstrap,
         criticalInitializer: _criticalBootstrap,
         optionalInitializer: _optionalBootstrap,
@@ -98,7 +98,7 @@ class LeopardoTravelApp extends ConsumerWidget {
     final strings = ref.watch(appStringsProvider);
 
     return MaterialApp.router(
-      title: 'Leopardo Voyages',
+      title: 'Rihlo',
       // Thème PROPRE à l'app grand public, aligné sur le portail web. Le thème
       // de la verticale (palette, contraste AA) est appliqué par les écrans du
       // socle via `surfaceTheme(identity)` — ici on pose la base commune.

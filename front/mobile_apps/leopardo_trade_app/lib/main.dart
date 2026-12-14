@@ -16,7 +16,7 @@ import 'package:url_strategy/url_strategy.dart';
 
 import 'app_router.dart';
 
-/// Entrée de **Leopardo Entreprises** — application dédiée à la verticale `trade`.
+/// Entrée de **Daryli** — application dédiée à la verticale `trade`.
 ///
 /// ## Ce que cette app est
 ///
@@ -58,7 +58,7 @@ void main() {
   runApp(
     const ProviderScope(
       child: StartupGate(
-        appName: 'Leopardo Entreprises',
+        appName: 'Daryli',
         initializer: _bootstrap,
         criticalInitializer: _criticalBootstrap,
         optionalInitializer: _optionalBootstrap,
@@ -98,7 +98,7 @@ class LeopardoTradeApp extends ConsumerWidget {
     final strings = ref.watch(appStringsProvider);
 
     return MaterialApp.router(
-      title: 'Leopardo Entreprises',
+      title: 'Daryli',
       // Thème PROPRE à l'app grand public, aligné sur le portail web. Le thème
       // de la verticale (palette, contraste AA) est appliqué par les écrans du
       // socle via `surfaceTheme(identity)` — ici on pose la base commune.

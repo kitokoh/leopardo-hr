@@ -34,7 +34,7 @@
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>Leopardo utilise votre position pour afficher les commerçants proches de vous. Vous pouvez choisir votre ville manuellement à tout moment.</string>
+	<string>Pharmax utilise votre position pour afficher les pharmacies proches de vous. Vous pouvez choisir votre ville manuellement à tout moment.</string>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
 	<key>UIBackgroundModes</key>

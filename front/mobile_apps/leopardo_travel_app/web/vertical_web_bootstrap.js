@@ -1,5 +1,5 @@
 /**
- * Enrichissement social des fiches de **Leopardo Voyages**.
+ * Enrichissement social des fiches de **Rihlo**.
  *
  * ## Le problème que ce script résout — et celui qu'il ne résout PAS
  *
@@ -30,9 +30,9 @@
 
   var VERTICAL = {
     prefix: '/billets/',
-    title: '{name} — Voyages | Leopardo Voyages',
+    title: '{name} — Voyages | Rihlo',
     description:
-      'Comparez les trajets, réservez votre place, recevez votre billet. {name} sur Leopardo Voyages.',
+      'Comparez les trajets, réservez votre place, recevez votre billet. {name} sur Rihlo.',
     numeric: true
   };
 

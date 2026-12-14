@@ -22,6 +22,7 @@ Toutes les évolutions notables de ce projet sont documentées dans ce fichier.
 
 ### Documentation
 
+- Les vitrines grand public spécialisées portent des noms de travail indépendants dans leurs copies web et mobiles; le portail tout-en-un conserve Leopardo. Domaines, packages et identifiants de stores restent stables jusqu’aux validations juridique et DNS.
 - `docs/architecture/TENANT_RUNTIME_CONTRACT.md` décrit le cycle de scope HTTP, le nettoyage après échec, la frontière de garantie entre PostgreSQL et un rail distant, ainsi que la mesure requise pour la concurrence.
 
 

@@ -2,7 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:leopardo_surface/leopardo_surface.dart';
 
-/// Routeur de **Leopardo Séjours** — une seule verticale.
+/// Routeur de **Rouvana** — une seule verticale.
 ///
 /// ## Ce que ce fichier ne fait pas
 ///
