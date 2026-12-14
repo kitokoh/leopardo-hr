@@ -202,18 +202,22 @@ une référence. **Le Sénégal est la seule exception** : sa paie est en
 
 ### 3.1 Angle 1 — Par verticale
 
-C'est l'angle le plus fort, parce qu'il parle du métier du client.
+C'est l'angle le plus fort, parce qu'il parle du métier du client. Les noms de
+ce tableau sont ceux des vitrines grand public (noms de travail, non encore
+libérés juridiquement). Les campagnes qui vendent le SaaS au professionnel
+gardent Leopardo comme marque du produit acheté; la vitrine nommée est la
+preuve de trafic et de service pour ses clients.
 
 | Marque | Marché naturel | Message d'entrée |
 |---|---|---|
-| Leopardo Restaurants | DZ, MA, TN, FR | « le planning de votre restaurant, sans tableur » |
+| Zawqa | DZ, MA, TN, FR | « le planning de votre restaurant, sans tableur » |
 | Pharmax | DZ, MA, TN | « les gardes et le planning de votre officine » |
-| Leopardo Séjours | MA, TN, TR | « la saison, les extras, la paie » |
-| Leopardo Marché | DZ, MA, SN, CI | « votre caisse et votre équipe » |
-| Leopardo Entreprises | tous | « vos chantiers, vos devis, votre paie » |
-| Leopardo Voyages | DZ, MA, TN | « vos réservations et vos commissions » |
-| Leopardo Mobilité | DZ, MA, SN, CI | « vos courses et vos chauffeurs » |
-| Leopardo Carrières | tous | « vos offres et vos candidatures » |
+| Rouvana | MA, TN, TR | « la saison, les extras, la paie » |
+| Tijaroq | DZ, MA, SN, CI | « votre caisse et votre équipe » |
+| Daryli | tous | « vos chantiers, vos devis, votre paie » |
+| Rihlo | DZ, MA, TN | « vos réservations et vos commissions » |
+| Rimaya | DZ, MA, SN, CI | « vos courses et vos chauffeurs » |
+| Khedma | tous | « vos offres et vos candidatures » |
 
 **Pourquoi ça marche à l'international :** un restaurateur à Casablanca et un
 restaurateur à Lyon ont le même problème. La marque et le message sont

@@ -519,6 +519,8 @@ AUTO-CONTROLE
 >
 > **Deux corrections de véracité dans le gabarit ci-dessus** : D12 ne parle plus de « prêt » ni de « rappels » (le module Bibliothèque gère des ressources **numériques**, pas des ouvrages papier) ; D13 ne promet plus que « les reçus partent seuls » (le reçu fiscal automatique n'est pas livré — le code le mentionne comme « reçu phase 2 »).
 
+> **Règle d'identité à appliquer à toute la série :** ces films vendent la suite professionnelle **Leopardo**. Lorsqu'un plan montre une vitrine destinée aux consommateurs, son nom et son identité visuelle indépendants doivent apparaître : Zawqa (restauration), Tijaroq (commerce de détail), Rouvana (hôtellerie), Daryli (annuaire B2B), Rihlo (voyage), Pharmax (pharmacie), Rimaya (VTC), Khedma (emploi), ou Leopardo Découvrir pour le portail général. Ne pas apposer le logo Leopardo sur ces vitrines. Noms de travail, à valider juridiquement avant diffusion.
+
 ---
 
 
@@ -527,6 +529,8 @@ AUTO-CONTROLE
 ```text
 ROLE : tu es realisateur-monteur video IA pour Leopardo, la suite metier des entreprises de terrain.
 Tu produis la serie D « Videos verticales » (15 x 30 s, 16:9, gabarit unique) a partir du script ci-dessus, sans rien inventer.
+
+IDENTITES : Leopardo reste la suite professionnelle. Si un plan montre une vitrine grand public, utiliser uniquement le nom et l'identite visuelle de travail correspondants : Zawqa (restaurant), Tijaroq (retail), Rouvana (hotellerie), Pharmax (pharmacie), Rimaya (VTC), Rihlo (voyage). Le logo Leopardo reste pour l'espace professionnel et le CTA au professionnel. Ne pas inventer de logo ou de fonction.
 
 LIVRABLE
 - Master 3840x2160, 25 fps, H.264 High, AAC 320 kbps ; declinaisons 1920x1080, 1080x1920 (9:16), 1080x1080 (1:1)

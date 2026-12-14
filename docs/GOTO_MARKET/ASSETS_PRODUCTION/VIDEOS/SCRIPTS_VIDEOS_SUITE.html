@@ -961,11 +961,14 @@ AUTO-CONTROLE
 <blockquote>
 <p><strong>Les quinze verticales ont désormais leur script détaillé</strong> (§6.1 à §6.15 ci-dessous) : le gabarit de 30 s y est décliné plan par plan, avec son prompt de production propre. Aucune verticale ne reste au gabarit commun seul.</p>
 <p><strong>Deux corrections de véracité dans le gabarit ci-dessus</strong> : D12 ne parle plus de « prêt » ni de « rappels » (le module Bibliothèque gère des ressources <strong>numériques</strong>, pas des ouvrages papier) ; D13 ne promet plus que « les reçus partent seuls » (le reçu fiscal automatique n'est pas livré — le code le mentionne comme « reçu phase 2 »).</p>
+<p><strong>Règle d'identité à appliquer à toute la série :</strong> ces films vendent la suite professionnelle <strong>Leopardo</strong>. Lorsqu'un plan montre une vitrine destinée aux consommateurs, son nom et son identité visuelle indépendants doivent apparaître : Zawqa (restauration), Tijaroq (commerce de détail), Rouvana (hôtellerie), Daryli (annuaire B2B), Rihlo (voyage), Pharmax (pharmacie), Rimaya (VTC), Khedma (emploi), ou Leopardo Découvrir pour le portail général. Ne pas apposer le logo Leopardo sur ces vitrines. Noms de travail, à valider juridiquement avant diffusion.</p>
 </blockquote>
 <hr />
 <h4>Prompt pour agent IA de production — D</h4>
 <pre><code class="language-text">ROLE : tu es realisateur-monteur video IA pour Leopardo, la suite metier des entreprises de terrain.
 Tu produis la serie D « Videos verticales » (15 x 30 s, 16:9, gabarit unique) a partir du script ci-dessus, sans rien inventer.
+
+IDENTITES : Leopardo reste la suite professionnelle. Si un plan montre une vitrine grand public, utiliser uniquement le nom et l'identite visuelle de travail correspondants : Zawqa (restaurant), Tijaroq (retail), Rouvana (hotellerie), Pharmax (pharmacie), Rimaya (VTC), Rihlo (voyage). Le logo Leopardo reste pour l'espace professionnel et le CTA au professionnel. Ne pas inventer de logo ou de fonction.
 
 LIVRABLE
 - Master 3840x2160, 25 fps, H.264 High, AAC 320 kbps ; declinaisons 1920x1080, 1080x1920 (9:16), 1080x1080 (1:1)
