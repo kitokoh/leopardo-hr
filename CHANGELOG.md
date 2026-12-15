@@ -40,6 +40,16 @@ publiées sont taguées selon le [Semantic Versioning](https://semver.org/lang/f
 
 ## [Unreleased]
 
+### Fixed
+
+- **Le budget documentaire ne se mesurait que sur les PR** (#10532). `guards-fast.yml` n'avait qu'un
+  declencheur `pull_request` : une derive de `main` restait invisible jusqu'a la PR SUIVANTE, sur le
+  dos d'un contributeur qui ne l'avait pas causee. Le workflow porte desormais un declencheur
+  `push: [main]` avec **exactement les memes `paths`** (aucune double execution sur une PR), et
+  `paths-filter` recoit `base: github.event.before` sur un push — sans quoi il n'aurait aucun
+  changement a comparer et la garde serait passee au vert **sans avoir rien mesure** (le faux vert de
+  #9222).
+
 ### Security
 
 - **`masterminds/html5` 2.11.0 → 2.13.0** (dépendance de `dompdf/dompdf`, qui exige `^2.0`). Le job
