@@ -35,6 +35,49 @@ readonly class UserAuthService
     }
 
     /**
+     * Create a public identity only after the caller has proved control of the e-mail.
+     * The generic legacy registration contract intentionally remains unchanged.
+     *
+     * @return array{user: User, token: string, token_type: string, token_expires_at: ?string}
+     */
+    public function registerVerifiedEmail(string $firstName, string $lastName, string $email, string $password, ?string $deviceName = null): array
+    {
+        $user = User::create([
+            'first_name' => $firstName,
+            'last_name' => $lastName,
+            'email' => $email,
+            'provider' => 'email',
+        ]);
+        $user->forceFill([
+            'password_hash' => Hash::make($password),
+            'email_verified_at' => now(),
+        ])->save();
+
+        return $this->issueToken($user, $deviceName ?? 'Verinox customer portal');
+    }
+
+    /**
+     * Complete proof-of-email for a legacy public identity that was created before
+     * the Verinox-specific registration flow. Replacing the password and revoking
+     * old sessions prevents a creator of an unverified identity from retaining it.
+     * The caller must hold the user row lock and must have validated the code.
+     *
+     * @return array{user: User, token: string, token_type: string, token_expires_at: ?string}
+     */
+    public function verifyExistingEmail(User $user, ?string $password = null, ?string $deviceName = null): array
+    {
+        $changes = ['email_verified_at' => now()];
+        if ($password !== null) {
+            $changes['password_hash'] = Hash::make($password);
+        }
+        $user->forceFill($changes)->save();
+        $user->tokens()->delete();
+        \Illuminate\Support\Facades\DB::table('public.verinox_user_password_reset_tokens')->where('user_id', $user->getKey())->delete();
+
+        return $this->issueToken($user, $deviceName ?? 'Verinox customer portal');
+    }
+
+    /**
      * @return array{user: User, token: string, token_type: string, token_expires_at: ?string}
      */
     public function login(string $email, string $password, ?string $deviceName = null): array

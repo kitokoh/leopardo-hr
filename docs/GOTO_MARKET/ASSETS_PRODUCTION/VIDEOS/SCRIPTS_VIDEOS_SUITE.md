@@ -519,7 +519,7 @@ AUTO-CONTROLE
 >
 > **Deux corrections de véracité dans le gabarit ci-dessus** : D12 ne parle plus de « prêt » ni de « rappels » (le module Bibliothèque gère des ressources **numériques**, pas des ouvrages papier) ; D13 ne promet plus que « les reçus partent seuls » (le reçu fiscal automatique n'est pas livré — le code le mentionne comme « reçu phase 2 »).
 
-> **Règle d'identité à appliquer à toute la série :** ces films vendent la suite professionnelle **Leopardo**. Lorsqu'un plan montre une vitrine destinée aux consommateurs, son nom et son identité visuelle indépendants doivent apparaître : Zawqa (restauration), Tijaroq (commerce de détail), Rouvana (hôtellerie), Daryli (annuaire B2B), Rihlo (voyage), Pharmax (pharmacie), Rimaya (VTC), Khedma (emploi), ou Leopardo Découvrir pour le portail général. Ne pas apposer le logo Leopardo sur ces vitrines. Noms de travail, à valider juridiquement avant diffusion.
+> **Règle d'identité à appliquer à toute la série :** ces films vendent la suite professionnelle **Leopardo**. Lorsqu'un plan montre une vitrine destinée aux consommateurs, son nom et son identité visuelle indépendants doivent apparaître : Zawqa (restauration), Tijaroq (commerce de détail), Rouvana (hôtellerie), Daryli (annuaire B2B), Rihlo (voyage), Pharmax (pharmacie), Rimaya (VTC), Khedma (emploi), ou Leopardo Découvrir pour le portail général. Ne pas apposer le logo Leopardo sur ces vitrines. Les identités sont présentes dans les applications; la publication juridique, les domaines et les stores restent à valider.
 
 ---
 

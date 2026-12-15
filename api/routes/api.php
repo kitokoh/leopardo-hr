@@ -586,6 +586,7 @@ Route::prefix('v1')->group(function (): void {
     require __DIR__.'/modules/cabinet.php';
     require __DIR__.'/modules/accounting.php';
     require __DIR__.'/modules/user.php';
+    require __DIR__.'/modules/verinox_commerce.php';
     require __DIR__.'/modules/tracking.php';
     require __DIR__.'/modules/dashboard.php';
     // #10166 — vue consolidee du stock multi-activites (transversale).

@@ -66,6 +66,7 @@
     "api/routes/modules/trade.php": "tenant",
     "api/routes/modules/trade_public.php": "public",
     "api/routes/modules/travelagency.php": "mixed",
+    "api/routes/modules/verinox_commerce.php": "mixed",
     "api/routes/modules/user.php": "tenant",
     "api/routes/modules/vtc.php": "tenant",
     "api/routes/web.php": "web"
@@ -74,6 +75,14 @@
     {
       "controller": "App\\Modules\\Platform\\Interfaces\\Api\\V1\\Controllers\\MetricsController",
       "reason": "Route /api/v1/metrics (super-admin) hors prefixes /platform et /admin — sonde platform historique, documentée issue #1466."
+    },
+    {
+      "controller": "App\\Modules\\VerinoxCommerce\\Interfaces\\Api\\V1\\Controllers\\PlatformVerinoxCustomerAccountController",
+      "reason": "Actions opérateur Verinox exposées sous /api/v1/platform/verinox avec auth:super_admin_api, MFA et permissions verinox.accounts.*."
+    },
+    {
+      "controller": "App\\Modules\\VerinoxCommerce\\Interfaces\\Api\\V1\\Controllers\\PlatformVerinoxSupportTicketController",
+      "reason": "Actions de support opérateur Verinox exposées sous /api/v1/platform/verinox avec auth:super_admin_api, MFA et permission verinox.support.manage."
     }
   ],
   "tenant_controller_exceptions": [

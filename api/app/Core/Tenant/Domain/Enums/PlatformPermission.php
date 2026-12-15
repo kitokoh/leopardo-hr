@@ -196,6 +196,11 @@ enum PlatformPermission: string
     case RecruitmentView = 'recruitment.view';
     case RecruitmentManage = 'recruitment.manage';
 
+    /** Verinox customer-account directory; management remains a separate grant. */
+    case VerinoxAccountsView = 'verinox.accounts.view';
+    case VerinoxAccountsManage = 'verinox.accounts.manage';
+    case VerinoxSupportManage = 'verinox.support.manage';
+
     /**
      * @return list<string>
      */
@@ -246,6 +251,9 @@ enum PlatformPermission: string
             self::PagesManage => 'Modérer les Pages (suspension, vérification)',
             self::RecruitmentView => 'Consulter le portail public d’offres d’emploi (offres, connecteurs)',
             self::RecruitmentManage => 'Publier des offres et administrer les connecteurs d’agrégateurs',
+            self::VerinoxAccountsView => 'Consulter les comptes clients Verinox',
+            self::VerinoxAccountsManage => 'Gérer les comptes clients Verinox',
+            self::VerinoxSupportManage => 'Traiter les demandes de support Verinox',
         };
     }
 }

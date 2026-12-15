@@ -136,7 +136,8 @@ api/dump.rdb
 
 # Core dumps d'un processus plante (jamais committes — un `tsc --noEmit` tue
 # par OOM a laisse un ELF de 87 Mo dans front/web/, #10061)
-core
+/core
+/front/web/core
 core.[0-9]*
 *.core
 vgcore.*
@@ -145,6 +146,8 @@ vgcore.*
 # #10211) disparaissait silencieusement de `git add`. On les re-inclut
 # explicitement — un core dump ne s'appelle jamais `lib/core/`.
 !**/lib/core/
+# Sur Windows, la regle core masque aussi ce repertoire PHP.
+!/api/app/Core/
 
 # Next.js agent instructions generated locally in the Restaurant standalone app.
 /front/web/restaurant-app/AGENTS.md

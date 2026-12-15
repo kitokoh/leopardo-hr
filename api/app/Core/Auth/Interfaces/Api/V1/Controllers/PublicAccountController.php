@@ -139,6 +139,7 @@ class PublicAccountController extends Controller
             // Tous les appareils sont deconnectes immediatement : un compte en
             // cours de suppression ne doit plus etre utilisable.
             $user->tokens()->delete();
+            DB::table('public.verinox_user_password_reset_tokens')->where('user_id', $user->getKey())->delete();
         });
 
         Log::info('auth.public_account_deletion_requested', [

@@ -37,4 +37,5 @@ return [
     'public_account_deletion_confirmation_required' => 'Enter the confirmation word to delete your account.',
     'audit_access_principal_only' => 'Access restricted to the principal',
     'audit_actor_system' => 'System',
+    'verinox_registration_code_invalid' => 'The code is invalid or may have expired.',
 ];

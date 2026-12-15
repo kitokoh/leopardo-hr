@@ -1,0 +1,25 @@
+{
+  "name": "verinox-public-web",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Site public Verinox avec rendu serveur et SEO indépendant",
+  "scripts": {
+    "dev": "next dev --webpack -p 3020",
+    "build": "next build --webpack",
+    "start": "next start -p 3020",
+    "typecheck": "tsc --noEmit",
+    "smoke": "node scripts/smoke-routes.mjs"
+  },
+  "dependencies": {
+    "next": "16.5.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "lucide-react": "^1.87.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "typescript": "^5.9.3"
+  }
+}

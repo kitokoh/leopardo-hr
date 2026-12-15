@@ -1,0 +1,60 @@
+# Matrice des capacités Verinox
+
+Dernière mise à jour : 13 décembre 2026. Cette matrice distingue une interface visible, un contrat API implémenté et une capacité réellement exploitable. Une page de présentation n'est pas une intégration fournisseur.
+
+## Espaces et responsabilités
+
+| Espace | Public visé | Propriétaire technique | Capacités présentes | Capacités bloquées ou absentes |
+| --- | --- | --- | --- | --- |
+| Site public `front/web/verinox-app` | Visiteurs et prospects | Vitrine, contenu et contact | Pages produit et institutionnelles, guides, annonces, catalogue de référence, contact derrière BFF et feature flag | Recherche registrar réelle, prix autoritatifs, commande, paiement, statut de service |
+| Compte client `front/web/verinox-console-app` | Identités publiques vérifiées | Authentification globale + VerinoxCommerce | Inscription vérifiée, connexion, récupération, profil, changement d’adresse vérifié, changement/révocation de sessions, comptes clients isolés, invitations de membres avec code e-mail, annulation propriétaire, export Verinox limité, tickets et boîte de notifications | Gestion des rôles et révocation des membres déjà acceptés, services, domaines, commandes, factures, paiements et export des produits futurs |
+| Opérations `front/web/verinox-admin-app` | Opérateurs plateforme | Platform permissions + VerinoxCommerce | Annuaire, création/suspension de compte, file de support, réponses et triage audités, MFA | Inviter/révoquer les membres, vue unifiée client, domaines, hébergement, VDS, sauvegardes, paiement, remboursement, facture |
+| API Laravel | Navigateur via BFF, workers et opérateurs | Modules et BC propriétaires | Identité, comptes Verinox, support texte, notifications in-app, journal d'audit | Commerce, domaines, hosting, compute et workflows de facturation/paiement Verinox |
+
+## Surfaces, contrôle d'accès et données
+
+| Surface | Contrôle obligatoire | Source d'autorité | État |
+| --- | --- | --- | --- |
+| Produit et catalogue public | Aucun secret; prix affiché explicitement indicatif jusqu'à confirmation | Pages produit publiques Verinox; pas une cotation serveur | Référence seulement |
+| Contact public | Origine BFF exacte, taille/champs validés, feature flag fermé, API Marketing et secret uniquement serveur | API Marketing | Implémenté; configuration/consentement à valider |
+| Session client | Cookie host-only `HttpOnly`; BFF même origine; bearer conservé côté serveur | API identité | Implémenté; e-mail/worker requis pour les flux de vérification |
+| Compte client | Authentification utilisateur, statut actif et adhésion active contrôlés à chaque lecture et mutation | Tables `public.verinox_customer_accounts` et memberships | Implémenté; mesure d'isolation à exécuter; export JSON Verinox traçable |
+| Support client | Compte du chemin revalidé; adhésion owner active; idempotence et audit | API VerinoxCommerce | Texte implémenté; capacité opérationnelle à compléter |
+| Support opérateur | Guard opérateur, MFA, permission `verinox.support.manage`, limite de débit et audit | API Platform | File paginée/filtrée par statut; notifications e-mail/SLA absentes |
+| Commande/finances | Membre autorisé, prix serveur versionné, clé idempotente, transaction, ledger/contrat Payments et facture propriétaire | BC-21 Billing et BC-38 Payments, puis VerinoxCommerce pour l'orchestration | Non implémenté |
+| Domaine/hosting/VDS | Propriétaire de ressource distinct, compte actif et adaptateur fournisseur derrière le serveur; aucun jeton dans le navigateur | Fournisseur via adaptateur dédié | Non implémenté |
+
+## Invariants d'architecture
+
+1. Une identité `users` peut ouvrir plusieurs comptes Verinox; l'identité ne confère pas automatiquement un accès à chaque compte.
+2. Un UUID de compte ou de ressource fourni par le navigateur est un sélecteur, jamais une preuve d'autorisation.
+3. Les comptes Verinox ne sont ni des entreprises employeur, ni des tenants de Leopardo. Aucune requête Verinox ne doit dépendre du middleware `tenant` employeur.
+4. L'activation d'une commande exige une offre publiable et une révision de prix serveur. Les valeurs marketing du catalogue ne sont jamais recopiées comme montant dû.
+5. Paiement confirmé par redirection navigateur est interdit : seule la preuve PSP vérifiée dans le BC propriétaire peut faire évoluer l'état financier.
+6. Un service n'est `active` qu'après confirmation fournisseur et écriture idempotente de provisioning. Timeout ou perte de webhook = résultat à réconcilier, pas nouvel achat.
+7. Les actions opérateur sensibles exigent permission dédiée, MFA récent, motif lorsque l'état change et audit sans texte de ticket ni secret.
+8. Les feature flags fermés ne sont ouverts qu'après préparation de transport e-mail, textes juridiques approuvés et vérification du comportement réel.
+
+## Décisions structurantes encore nécessaires
+
+- Membres : rôles et droits au-delà du membre lecture-seule, révocation d'un membre accepté, transfert du rôle owner et traitement des propriétaires qui quittent l'entreprise. Le premier flux d'invitation vérifiée est implémenté mais fermé par deux feature flags jusqu'à la préparation de l'e-mail.
+- Consentement et conformité : textes turcs approuvés, versions, responsable de traitement, durées par type de données, exports, suppression, sauvegardes et demandes d'exercice de droits.
+- Support : horaires, SLA par priorité, attribution, escalade, e-mail, pièces jointes et règles d'analyse antivirus/rétention. Aucun délai SLA n'est codé tant qu'il n'est pas décidé.
+- Finance : identité du vendeur, KDV, devise, règles d'arrondi, facture électronique, paiements, remboursements et rapprochement.
+- Fournisseurs : registrar, cPanel/hosting, e-mail, hyperviseur, stockage de sauvegarde, API/sandbox, politiques de reprise et limites.
+
+## Ordre de fermeture des écarts
+
+1. Finir les parcours locaux client/opérateur : gestion d'adhésions, préférences de notification, journal personnel, écrans d'état et procédures d'export/suppression conçus derrière validation métier.
+2. Implémenter les BC commerciaux avec des ports fournisseur, snapshots immuables, outbox et webhooks idempotents après obtention de contrats et règles financières.
+3. Revoir tous les contrôles d'accès au niveau API; ajouter les tests adversariaux, concurrence PostgreSQL et migrations.
+4. Vérifier chaque frontend, accessibilité, responsive, i18n, build Android si une app mobile Verinox fait partie du périmètre retenu; mesurer tous les résultats sur le même SHA.
+5. Préparer les secrets, sauvegarde/restauration, déploiement et rollback. Le déploiement est une étape distincte et reste différé.
+
+## Documents de contrat
+
+- [Plan de développement Verinox](VERINOX_DEVELOPMENT_PLAN.md)
+- [Contrat d'intégration du commerce Verinox](adr/VERINOX_COMMERCE_INTEGRATION_CONTRACT.md)
+- [Module VerinoxCommerce](../../api/app/Modules/VerinoxCommerce/README.md)
+- [Portail client Verinox](../../front/web/README.md#verinox-customer-console)
+- [Console opérateur Verinox](../../front/web/README.md#verinox-operator-console)

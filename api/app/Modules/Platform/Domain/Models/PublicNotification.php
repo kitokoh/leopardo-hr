@@ -48,8 +48,10 @@ class PublicNotification extends Model
     /** Le statut d'une commande ou d'une réservation a changé. */
     public const TYPE_ACTIVITY_STATUS = 'activity_status';
 
+    public const TYPE_VERINOX_SUPPORT_REPLY = 'verinox_support_reply';
+
     /** Types qu'un client peut recevoir. Sert de garde à l'écriture. */
-    public const TYPES = [self::TYPE_MERCHANT_REPLY, self::TYPE_ACTIVITY_STATUS];
+    public const TYPES = [self::TYPE_MERCHANT_REPLY, self::TYPE_ACTIVITY_STATUS, self::TYPE_VERINOX_SUPPORT_REPLY];
 
     protected $table = 'public_notifications';
 

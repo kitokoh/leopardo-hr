@@ -188,6 +188,10 @@ Schedule::command('contracts:alert-expiring')->daily()->at('07:00')->withoutOver
 // #7491) : sans cette purge, les hash de tokens expirés s'accumulent
 // indéfiniment dans personal_access_tokens.
 Schedule::command('sanctum:prune-expired --hours=24')->daily()->at('04:30');
+// # Verinox — erase expired reset hashes on a daily schedule; the table does
+// not retain addresses, but stale token metadata should not accumulate.
+Schedule::command('verinox:purge-expired-password-reset-tokens')->daily()->at('04:45')->withoutOverlapping();
+Schedule::command('verinox:purge-expired-pending-registrations')->daily()->at('04:46')->withoutOverlapping();
 // Digest hebdomadaire manager (issue #5695) — chaque lundi à 07:00.
 Schedule::command('manager:weekly-digest')->weeklyOn(1, '07:00');
 Schedule::command('fuel:alerts-dispatch')->daily()->at('06:30');
@@ -516,3 +520,7 @@ Schedule::command('recruitment:purge-expired-applications')
     ->dailyAt('03:30')
     ->withoutOverlapping()
     ->onOneServer();
+
+// Verinox email-change requests retain only keyed address/code hashes.
+Schedule::command('verinox:purge-expired-email-change-requests')->daily()->at('04:47')->withoutOverlapping();
+Schedule::command('verinox:purge-account-invitations')->everyFifteenMinutes()->withoutOverlapping()->onOneServer();

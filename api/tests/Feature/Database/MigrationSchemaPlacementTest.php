@@ -4,8 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Database;
 
+use App\Core\Tenant\TenantManager;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Testing\PendingCommand;
 use Tests\RefreshTenantDatabase;
 use Tests\TestCase;
 
@@ -139,14 +140,23 @@ class MigrationSchemaPlacementTest extends TestCase
 
     public function test_artisan_migrate_is_idempotent(): void
     {
-        // PHPStan Strict : artisan() retourne PendingCommand|int — annotation
-        // @var + assertExitCode (pattern BiometricPurgeExpiredTest).
-        /** @var PendingCommand $command */
-        $command = $this->artisan('migrate', ['--path' => 'database/migrations/public']);
-        $command->assertExitCode(0);
+        $searchPath = DB::selectOne('SHOW search_path')->search_path;
+        $tenantManager = app(TenantManager::class);
 
-        /** @var PendingCommand $command */
-        $command = $this->artisan('migrate', ['--path' => 'database/migrations/tenant']);
-        $command->assertExitCode(0);
+        foreach (['public' => 'public', 'shared_tenants' => 'tenant'] as $schema => $directory) {
+            // Select the same schema and ledger as the production migration runner.
+            $tenantManager->withinSearchPath($schema, function () use ($directory): void {
+                $count = DB::table('migrations')->count();
+                $exitCode = Artisan::call('migrate', [
+                    '--path' => 'database/migrations/'.$directory,
+                    '--no-interaction' => true,
+                ]);
+
+                $this->assertSame(0, $exitCode, Artisan::output());
+                $this->assertSame($count, DB::table('migrations')->count());
+            });
+        }
+
+        $this->assertSame($searchPath, DB::selectOne('SHOW search_path')->search_path);
     }
 }

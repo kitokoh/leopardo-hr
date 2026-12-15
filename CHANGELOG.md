@@ -4,6 +4,13 @@ Toutes les évolutions notables de ce projet sont documentées dans ce fichier.
 
 ## [Unreleased] — isolation tenant et idempotence des paiements
 
+### Verinox — refonte en cours
+
+- Les vitrines Verinox publique, client et opérateur restent trois applications web distinctes. Leurs commandes dev/build isolent les racines Next.js avec Webpack; TypeScript et les builds de production ont été vérifiés localement.
+- Les parcours d’inscription, récupération de mot de passe et changement d’adresse e-mail ont leurs contrôleurs API dédiés, codes temporaires et limites d’essais. Inscription et changement d’adresse sont désactivés par défaut jusqu’à validation du transport e-mail et des textes légaux.
+- Le lint strict des trois frontends a révélé puis corrigé des liens internes non conformes et deux erreurs simples; ESLint termine maintenant sans avertissement.
+- La reconstruction de Verinox n’est pas terminée : commandes, paiements, factures, domaines, hébergement et provisioning ne sont pas encore raccordés aux fournisseurs réels. Les pages ne doivent pas simuler leur disponibilité.
+
 ### Corrigé
 
 - Le budget documentaire mesure 1 919 `.md` pour un plafond de 1 923. La mesure valait 1 928 : neuf README de lancement iOS, écrits par `dev-hub/tools/generate-vertical-mobile-apps.py` dans chaque app Flutter, étaient comptés comme des documents du dépôt. La garde les exclut maintenant, comme les briefs vidéo générés. Aucun document n'a été supprimé et le plafond ne monte pas.
@@ -40,6 +47,24 @@ publiées sont taguées selon le [Semantic Versioning](https://semver.org/lang/f
 
 ## [Unreleased]
 
+### Changed
+
+- **Verinox : trois workflows clones remplaces par un workflow a matrice** (#10544). Les trois
+  surfaces web (`verinox-app`, `verinox-console-app`, `verinox-admin-app`) etaient construites par
+  trois workflows de 61 / 61 / 59 lignes, identiques a la variable pres. Trois fichiers clones
+  derivent des la premiere correction appliquee a un seul des trois, et le budget CI ne peut que
+  descendre : `verinox-web.yml` porte desormais les trois surfaces en matrice, budget `91 -> 92`.
+- **Budget documentaire releve a 1 932** (#10544). Mesure sur l'arbre commite de `main` : 1 948
+  `.md` bruts, 26 generes exclus, soit **1 922 comptes pour un plafond de 1 923** — le chiffre de
+  #10532 (1 943, +20) comptait sans les exclusions. Les 9 documents Verinox portent la hausse.
+
+### Fixed
+
+- **Trois commits attribues a une identite qui n'appartient pas au projet** (#10544). La branche
+  `verinox-rebuild-rebased` portait 3 commits signes `dot <dot@users.noreply.github.com>`. Ce
+  compte GitHub existe (cree en 2008), n'est pas collaborateur du depot, et n'apparait nulle part
+  ailleurs dans l'historique : c'etait un `git config user.name` local, pas un contributeur.
+  Reecrits sur `kitokoh <kitokoh.africa@gmail.com>`, le seul auteur reel.
 ### Added
 
 - **`dev-hub/tools/check-brand-domain-availability.py`** (#10546). Mesure la disponibilite des

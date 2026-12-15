@@ -636,7 +636,7 @@ def render_vertical(code: str, cible: str, segment: str = "entreprise") -> str:
                  f"pour {tgt['platform']}, a partir du script ci-dessus, sans rien inventer.")
     public_brand = PUBLIC_BRANDS.get(v["code"])
     if public_brand:
-        lines.append(f"Quand le plan montre la vitrine publique, utiliser exclusivement l'identite de travail {public_brand} (nom, logo et palette propres) ; l'espace professionnel et la signature commerciale restent Leopardo. Ne pas inventer de logo ni de parcours absent du produit.")
+        lines.append(f"Quand le plan montre la vitrine publique, utiliser exclusivement la marque {public_brand} et les ressources de son identite presentes dans le code ; son domaine est une cible non publiee et ne doit pas apparaitre comme actif. L'espace professionnel et la signature commerciale restent Leopardo. Ne pas inventer de logo ni de parcours absent du produit.")
     lines.append("")
     lines.append("LIVRABLE")
     lines.append(f"- Master 3840x2160, 25 fps, H.264 High, AAC 320 kbps ; declinaisons 1920x1080, "

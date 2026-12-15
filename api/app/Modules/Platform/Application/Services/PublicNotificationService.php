@@ -131,6 +131,35 @@ final class PublicNotificationService implements PublicClientNotifier
         ) instanceof PublicNotification;
     }
 
+    public function notifyVerinoxSupportReply(int $clientId, string $accountId, string $ticketId, int $messageId): bool
+    {
+        try {
+            /** @var User|null $client */
+            $client = User::query()->find($clientId);
+            if (! $client instanceof User) {
+                return false;
+            }
+
+            return $this->write(
+                client: $client,
+                type: PublicNotification::TYPE_VERINOX_SUPPORT_REPLY,
+                titleKey: 'notifications.verinox_support_reply_title',
+                bodyKey: 'notifications.verinox_support_reply_body',
+                replacements: [],
+                data: ['account_id' => $accountId, 'ticket_id' => $ticketId],
+                dedupeKey: 'verinox:support:reply:'.$messageId,
+            ) instanceof PublicNotification;
+        } catch (Throwable $e) {
+            $this->logger->warning('public_notification.verinox_support_reply_lookup_failed', [
+                'user_id' => $clientId,
+                'ticket_id' => $ticketId,
+                'error' => $e->getMessage(),
+            ]);
+
+            return false;
+        }
+    }
+
     /**
      * Notifications d'un client, les plus récentes d'abord.
      *
@@ -261,12 +290,12 @@ final class PublicNotificationService implements PublicClientNotifier
     /**
      * Langue du client, avec repli sur la locale applicative.
      *
-     * `users.locale` existe (#8736) ; une valeur absente ou inconnue ne doit
-     * pas produire une notification vide.
+     * `users.preferred_language` porte la préférence du client; une ancienne
+     * colonne `locale` peut être présente sur certains environnements.
      */
     private function localeFor(User $client): string
     {
-        $locale = $client->locale ?? null;
+        $locale = $client->preferred_language ?? $client->locale ?? null;
 
         if (! is_string($locale) || $locale === '') {
             return (string) config('app.locale', 'fr');

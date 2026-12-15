@@ -37,4 +37,5 @@ return [
     'public_account_deletion_confirmation_required' => 'Saisissez le mot de confirmation pour supprimer votre compte.',
     'audit_access_principal_only' => 'Accès réservé au principal',
     'audit_actor_system' => 'Système',
+    'verinox_registration_code_invalid' => 'Le code est invalide ou a peut-être expiré.',
 ];

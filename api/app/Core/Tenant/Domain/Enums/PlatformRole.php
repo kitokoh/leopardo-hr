@@ -67,6 +67,7 @@ enum PlatformRole: string
                 PlatformPermission::UsersView,
                 PlatformPermission::UsersManage,
                 PlatformPermission::SupportManage,
+                PlatformPermission::VerinoxSupportManage,
                 PlatformPermission::Impersonate,
                 // #9815 — le support traite les signalements d'abus : il peut
                 // couper l'accès d'un compte compromis. C'est un geste de

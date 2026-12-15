@@ -37,14 +37,14 @@ Chaque vitrine est un bounded context dans
 
 | Marque | Verticale | `basePath` | Domaine cible | Palette | Icône |
 |---|---|---|---|---|---|
-| Leopardo Restaurants | `restaurant` | `/restaurants` | `restaurants.leopardo.app` | `#C2410C` | `/surfaces/restaurant/icon.svg` |
-| Leopardo Marché | `retail` | `/boutiques` | `marche.leopardo.app` | `#4338CA` | `/surfaces/retail/icon.svg` |
-| Leopardo Séjours | `hospitality` | `/stay` | `sejours.leopardo.app` | `#0F766E` | `/surfaces/hospitality/icon.svg` |
-| Leopardo Entreprises | `trade` | `/entreprises` | `entreprises.leopardo.app` | `#1E3A8A` | `/surfaces/trade/icon.svg` |
-| Leopardo Voyages | `travel` | `/billets` | `voyages.leopardo.app` | `#6D28D9` | `/surfaces/travel/icon.svg` |
+| Zawqa | `restaurant` | `/restaurants` | `restaurants.leopardo.app` | `#C2410C` | `/surfaces/restaurant/icon.svg` |
+| Tijaroq | `retail` | `/boutiques` | `marche.leopardo.app` | `#4338CA` | `/surfaces/retail/icon.svg` |
+| Rouvana | `hospitality` | `/stay` | `sejours.leopardo.app` | `#0F766E` | `/surfaces/hospitality/icon.svg` |
+| Daryli | `trade` | `/entreprises` | `entreprises.leopardo.app` | `#1E3A8A` | `/surfaces/trade/icon.svg` |
+| Rihlo | `travel` | `/billets` | `voyages.leopardo.app` | `#6D28D9` | `/surfaces/travel/icon.svg` |
 | Pharmax | `pharmacy` | `/pharmacies` | `pharmax.leopardo.app` | `#047857` | `/surfaces/pharmacy/icon.svg` |
-| Leopardo Mobilité | `vtc` | `/operateurs` | `mobilite.leopardo.app` | `#1F2937` | `/surfaces/vtc/icon.svg` |
-| Leopardo Carrières | `careers` | `/emploi` | `carrieres.leopardo.app` | `#166534` | `/surfaces/careers/icon.svg` |
+| Rimaya | `vtc` | `/operateurs` | `mobilite.leopardo.app` | `#1F2937` | `/surfaces/vtc/icon.svg` |
+| Khedma | `careers` | `/emploi` | `carrieres.leopardo.app` | `#166534` | `/surfaces/careers/icon.svg` |
 
 Ce qui est **opposé par un test** :
 
@@ -89,14 +89,14 @@ existants et sont distincts deux à deux.
 
 | App | `applicationId` / bundle id | Nom visible | Verticale |
 |---|---|---|---|
-| `leopardo_restaurant_app` | `com.leopardo.restaurant` | Leopardo Restaurants | `restaurant` |
-| `leopardo_retail_app` | `com.leopardo.retail` | Leopardo Marché | `retail` |
-| `leopardo_hospitality_app` | `com.leopardo.hospitality` | Leopardo Séjours | `hospitality` |
-| `leopardo_trade_app` | `com.leopardo.trade` | Leopardo Entreprises | `trade` |
-| `leopardo_travel_app` | `com.leopardo.travel` | Leopardo Billets | `travel` |
-| `leopardo_pharmacy_app` | `com.leopardo.pharmacy` | Leopardo Pharmacies | `pharmacy` |
-| `leopardo_mobility_app` | `com.leopardo.mobility` | Leopardo Mobilité | `vtc` |
-| `leopardo_careers_app` | `com.leopardo.careers` | Leopardo Emploi | `careers` |
+| `leopardo_restaurant_app` | `com.leopardo.restaurant` | Zawqa | `restaurant` |
+| `leopardo_retail_app` | `com.leopardo.retail` | Tijaroq | `retail` |
+| `leopardo_hospitality_app` | `com.leopardo.hospitality` | Rouvana | `hospitality` |
+| `leopardo_trade_app` | `com.leopardo.trade` | Daryli | `trade` |
+| `leopardo_travel_app` | `com.leopardo.travel` | Rihlo | `travel` |
+| `leopardo_pharmacy_app` | `com.leopardo.pharmacy` | Pharmax | `pharmacy` |
+| `leopardo_mobility_app` | `com.leopardo.mobility` | Rimaya | `vtc` |
+| `leopardo_careers_app` | `com.leopardo.careers` | Khedma | `careers` |
 
 Chaque app n'assemble que son identité, son routeur (`buildSurfaceRouter` avec
 **une seule** `SurfaceVertical`) et son `main.dart` ; le moteur vit dans
