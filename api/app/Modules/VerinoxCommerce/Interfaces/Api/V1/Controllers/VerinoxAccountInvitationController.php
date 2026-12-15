@@ -24,6 +24,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
+use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 
 final class VerinoxAccountInvitationController extends Controller
 {
@@ -251,7 +252,7 @@ final class VerinoxAccountInvitationController extends Controller
             $idempotency->complete($reservation['id'], 200, $payload);
 
             return new JsonResponse($payload);
-        } catch (\Symfony\Component\HttpKernel\Exception\HttpExceptionInterface $exception) {
+        } catch (HttpExceptionInterface $exception) {
             $idempotency->release($reservation['id']);
             throw $exception;
         } catch (\Throwable $exception) {
@@ -318,7 +319,7 @@ final class VerinoxAccountInvitationController extends Controller
             $idempotency->complete($reservation['id'], 200, $payload);
 
             return new JsonResponse($payload);
-        } catch (\Symfony\Component\HttpKernel\Exception\HttpExceptionInterface $exception) {
+        } catch (HttpExceptionInterface $exception) {
             $idempotency->release($reservation['id']);
             throw $exception;
         } catch (\Throwable $exception) {
@@ -438,4 +439,3 @@ final class VerinoxAccountInvitationController extends Controller
         ]);
     }
 }
-
