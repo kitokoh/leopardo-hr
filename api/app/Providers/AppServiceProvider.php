@@ -18,9 +18,11 @@ use App\Core\AI\Infrastructure\Adapters\UnavailableSpeechToTextAdapter;
 use App\Core\Auth\Domain\Contracts\InvitationActivationContract;
 use App\Core\Auth\Domain\Contracts\SmsCodeSenderContract;
 use App\Core\Auth\Domain\Contracts\TokenRevocationContract;
+use App\Core\Auth\Domain\Contracts\VerinoxMailSettings;
 use App\Core\Auth\Domain\Models\Employee;
 use App\Core\Auth\Infrastructure\Services\AccountStatusGuard;
 use App\Core\Auth\Infrastructure\Services\TokenRevocationService;
+use App\Core\Auth\Infrastructure\Services\VerinoxMailConfig;
 use App\Core\Auth\Infrastructure\Sms\LogOnlySmsCodeSender;
 use App\Core\Notifications\Contracts\InAppNotifier;
 use App\Core\Outbox\Contracts\OutboxPublisher;
@@ -83,6 +85,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
+        $this->app->bind(VerinoxMailSettings::class, VerinoxMailConfig::class);
+
         // BOS-021 (#8210) — primitive unique de signature des webhooks
         // SORTANTS (BC-14 INTEGRATION). Les producteurs (Billing, Travel)
         // dépendent du contrat, pas de l'implémentation : une rotation de

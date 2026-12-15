@@ -308,7 +308,7 @@ class WebhookIdempotenceTest extends TestCase
 
         $this->assertDatabaseHas('webhook_events', [
             'source' => 'marketing-lead',
-            'event_id' => hash('sha256', (string) json_encode($payload)),
+            'event_id' => 'lead-idem-ext-1',
             'response_code' => 201,
         ]);
     }

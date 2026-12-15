@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Platform\Application\Services;
 
 use App\Core\Auth\Domain\Models\User;
+use App\Modules\Platform\Application\Contracts\VerinoxSupportReplyEmailSender;
 use App\Modules\Platform\Domain\Models\PublicNotification;
 use App\Shared\Contracts\Notification\PublicClientNotifier;
 use Psr\Log\LoggerInterface;
@@ -44,7 +45,10 @@ final class PublicNotificationService implements PublicClientNotifier
     /** Nombre maximal de notifications renvoyées (borne de charge utile). */
     public const MAX_NOTIFICATIONS = 50;
 
-    public function __construct(private readonly LoggerInterface $logger) {}
+    public function __construct(
+        private readonly LoggerInterface $logger,
+        private readonly VerinoxSupportReplyEmailSender $supportReplyEmailSender,
+    ) {}
 
     /**
      * Un commerçant a répondu sur un fil public.
@@ -140,7 +144,7 @@ final class PublicNotificationService implements PublicClientNotifier
                 return false;
             }
 
-            return $this->write(
+            $notification = $this->write(
                 client: $client,
                 type: PublicNotification::TYPE_VERINOX_SUPPORT_REPLY,
                 titleKey: 'notifications.verinox_support_reply_title',
@@ -148,9 +152,22 @@ final class PublicNotificationService implements PublicClientNotifier
                 replacements: [],
                 data: ['account_id' => $accountId, 'ticket_id' => $ticketId],
                 dedupeKey: 'verinox:support:reply:'.$messageId,
-            ) instanceof PublicNotification;
+            );
+
+            if (! $notification instanceof PublicNotification) {
+                return false;
+            }
+
+            // The unique in-app notification is the idempotency boundary for
+            // the matching email. A retried support reply must not send a
+            // second message to the customer.
+            if ($notification->wasRecentlyCreated) {
+                $this->supportReplyEmailSender->queue($client, $notification, $accountId);
+            }
+
+            return true;
         } catch (Throwable $e) {
-            $this->logger->warning('public_notification.verinox_support_reply_lookup_failed', [
+            $this->logger->warning('public_notification.verinox_support_reply_failed', [
                 'user_id' => $clientId,
                 'ticket_id' => $ticketId,
                 'error' => $e->getMessage(),

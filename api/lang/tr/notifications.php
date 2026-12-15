@@ -73,6 +73,7 @@ return [
     'public_activity_status_title' => 'Siparişiniz ilerledi',
     'verinox_support_reply_title' => 'Destek talebinize yanıt verildi',
     'verinox_support_reply_body' => 'Verinox destek ekibi talebinize yeni bir yanıt ekledi.',
+    'verinox_support_reply_cta' => 'Müşteri panelini açın',
     'public_activity_status_body' => ':merchant — :reference: :status.',
     'public_merchant_fallback' => 'Satıcı',
     // Gerçek `OrderStatus` değerleri (BC-25) — bilinmeyen durum olduğu gibi döner.

@@ -12,6 +12,7 @@ use App\Modules\Notification\Application\Services\PublicConversationService;
 use App\Modules\Notification\Domain\Models\ConversationThread;
 use App\Modules\Platform\Application\Services\PublicNotificationService;
 use App\Modules\Platform\Domain\Models\PublicNotification;
+use App\Modules\Platform\Infrastructure\Mail\VerinoxSupportReplyMail;
 use App\Modules\RestaurantManager\Application\Actions\TransitionOrderAction;
 use App\Modules\RestaurantManager\Domain\Enums\OrderStatus;
 use App\Modules\RestaurantManager\Domain\Models\RestaurantBranch;
@@ -21,6 +22,7 @@ use App\Modules\RestaurantManager\Domain\Models\RestaurantProduct;
 use App\Modules\RestaurantManager\Domain\Models\RestaurantTaxRate;
 use App\Shared\Contracts\Notification\PublicClientNotifier;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Mail;
 use Tests\RefreshTenantDatabase;
 use Tests\TestCase;
 
@@ -162,6 +164,59 @@ class PublicNotificationTest extends TestCase
                 ->where('type', PublicNotification::TYPE_MERCHANT_REPLY)
                 ->count(),
         );
+    }
+
+    public function test_a_verified_verinox_customer_gets_one_generic_email_for_a_support_reply(): void
+    {
+        Mail::fake();
+        config([
+            'services.verinox.mail_from_address' => 'support@verinox.test',
+            'services.verinox.console_url' => 'https://panel.verinox.test',
+        ]);
+
+        /** @var PublicNotificationService $service */
+        $service = $this->app->make(PublicNotificationService::class);
+        $accountId = 'cb368a45-d47a-4d8e-98ab-cfe9dfc774b4';
+        $ticketId = 'f55320c3-0ca6-412b-9eaf-4a4d11772e19';
+
+        $this->assertTrue($service->notifyVerinoxSupportReply((int) $this->client->id, $accountId, $ticketId, 8801));
+        $this->assertTrue($service->notifyVerinoxSupportReply((int) $this->client->id, $accountId, $ticketId, 8801));
+
+        Mail::assertQueuedCount(1);
+        Mail::assertQueued(VerinoxSupportReplyMail::class, function (VerinoxSupportReplyMail $mail) use ($accountId): bool {
+            $this->assertSame('https://panel.verinox.test/hesap/'.$accountId, $mail->portalUrl);
+            $this->assertStringContainsString('réponse', mb_strtolower($mail->title));
+            $this->assertStringNotContainsString('@', $mail->body);
+            $this->assertStringNotContainsString('f55320c3', $mail->portalUrl);
+
+            return true;
+        });
+    }
+
+    public function test_verinox_support_email_is_not_queued_for_an_unverified_address(): void
+    {
+        Mail::fake();
+        $this->client->forceFill(['email_verified_at' => null])->save();
+        config([
+            'services.verinox.mail_from_address' => 'support@verinox.test',
+            'services.verinox.console_url' => 'https://panel.verinox.test',
+        ]);
+
+        /** @var PublicNotificationService $service */
+        $service = $this->app->make(PublicNotificationService::class);
+
+        $this->assertTrue($service->notifyVerinoxSupportReply(
+            (int) $this->client->id,
+            'cb368a45-d47a-4d8e-98ab-cfe9dfc774b4',
+            'f55320c3-0ca6-412b-9eaf-4a4d11772e19',
+            8802,
+        ));
+
+        Mail::assertNothingOutgoing();
+        $this->assertDatabaseHas('public_notifications', [
+            'user_id' => $this->client->id,
+            'type' => PublicNotification::TYPE_VERINOX_SUPPORT_REPLY,
+        ]);
     }
 
     // ─────────────────────────────────────────────────────────────────────────

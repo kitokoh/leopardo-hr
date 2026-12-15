@@ -73,6 +73,7 @@ return [
     'public_activity_status_title' => 'تقدّم طلبك',
     'verinox_support_reply_title' => 'تم الرد على طلب الدعم',
     'verinox_support_reply_body' => 'أضاف فريق دعم Verinox ردًا جديدًا إلى طلبك.',
+    'verinox_support_reply_cta' => 'افتح بوابة العميل',
     'public_activity_status_body' => ':merchant — :reference: :status.',
     'public_merchant_fallback' => 'التاجر',
     // قيم `OrderStatus` الحقيقية (BC-25) — الحالة غير المعروفة تُعاد كما هي.

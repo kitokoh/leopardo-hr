@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace App\Core\Auth\Infrastructure\Services;
 
+use App\Core\Auth\Domain\Contracts\VerinoxMailSettings;
+
 /**
  * Configuration d'envoi des e-mails Verinox (inscription, reinitialisation,
  * changement d'adresse). Fail-closed : sans expéditeur verifie ni URL de
  * console valide, les parcours repondent 503 au lieu d'envoyer un lien casse.
  */
-final class VerinoxMailConfig
+final class VerinoxMailConfig implements VerinoxMailSettings
 {
     public function fromAddress(): ?string
     {
