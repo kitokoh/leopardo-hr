@@ -5,11 +5,9 @@ declare(strict_types=1);
 namespace App\Modules\Platform\Application\Services;
 
 use App\Core\Auth\Domain\Models\User;
-use App\Core\Auth\Infrastructure\Services\VerinoxMailConfig;
+use App\Modules\Platform\Application\Contracts\VerinoxSupportReplyEmailSender;
 use App\Modules\Platform\Domain\Models\PublicNotification;
-use App\Modules\Platform\Infrastructure\Mail\VerinoxSupportReplyMail;
 use App\Shared\Contracts\Notification\PublicClientNotifier;
-use Illuminate\Support\Facades\Mail;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -49,7 +47,7 @@ final class PublicNotificationService implements PublicClientNotifier
 
     public function __construct(
         private readonly LoggerInterface $logger,
-        private readonly VerinoxMailConfig $verinoxMailConfig,
+        private readonly VerinoxSupportReplyEmailSender $supportReplyEmailSender,
     ) {}
 
     /**
@@ -164,49 +162,18 @@ final class PublicNotificationService implements PublicClientNotifier
             // the matching email. A retried support reply must not send a
             // second message to the customer.
             if ($notification->wasRecentlyCreated) {
-                $this->queueVerinoxSupportEmail($client, $notification, $accountId);
+                $this->supportReplyEmailSender->queue($client, $notification, $accountId);
             }
 
             return true;
         } catch (Throwable $e) {
-            $this->logger->warning('public_notification.verinox_support_reply_lookup_failed', [
+            $this->logger->warning('public_notification.verinox_support_reply_failed', [
                 'user_id' => $clientId,
                 'ticket_id' => $ticketId,
                 'error' => $e->getMessage(),
             ]);
 
             return false;
-        }
-    }
-
-    private function queueVerinoxSupportEmail(User $client, PublicNotification $notification, string $accountId): void
-    {
-        $email = trim((string) $client->email);
-        if ($client->email_verified_at === null || filter_var($email, FILTER_VALIDATE_EMAIL) === false || ! $this->verinoxMailConfig->ready()) {
-            return;
-        }
-
-        $locale = $client->preferred_language;
-        if (! in_array($locale, ['ar', 'en', 'fr', 'tr'], true)) {
-            $locale = 'fr';
-        }
-
-        try {
-            Mail::to($email)
-                ->locale($locale)
-                ->queue(new VerinoxSupportReplyMail(
-                    title: $notification->title,
-                    body: $notification->body,
-                    portalUrl: $this->verinoxMailConfig->link('hesap/'.rawurlencode($accountId)),
-                ));
-        } catch (Throwable $e) {
-            // Email is a best-effort channel. The in-app notification remains
-            // available and the support reply itself must never be rolled back.
-            $this->logger->warning('public_notification.verinox_support_email_queue_failed', [
-                'user_id' => $client->getKey(),
-                'notification_id' => $notification->getKey(),
-                'error' => $e->getMessage(),
-            ]);
         }
     }
 
