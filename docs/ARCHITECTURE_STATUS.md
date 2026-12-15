@@ -178,4 +178,3 @@
 ✅ 4 couches `Infrastructure/` créées (Growth, Platform, Onboarding)
 ✅ 17 shims `app/Services/` supprimés (2026-08-11, #1728) — répertoire vide/supprimé, consommateurs sur les canoniques
 ✅ 51 fichiers consommateurs mis à jour (imports redirigés vers modules)
-

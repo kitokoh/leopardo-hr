@@ -371,4 +371,3 @@ final class VerinoxAccountInvitationController extends Controller
         ]);
     }
 }
-
