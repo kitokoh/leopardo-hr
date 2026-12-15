@@ -87370,6 +87370,55 @@ paths:
           $ref: '#/components/responses/Error401'
         '404':
           $ref: '#/components/responses/Error404'
+  /verinox/customer-accounts/{account}/members/{member}:
+    delete:
+      operationId: delete_verinox_customer_account_member
+      tags: [Verinox]
+      summary: Retirer l'acces d'un membre d'un compte
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: account
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: member
+        in: path
+        required: true
+        schema:
+          type: integer
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 8
+          maxLength: 255
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [reason]
+              properties:
+                reason:
+                  type: string
+                  minLength: 8
+                  maxLength: 300
+      responses:
+        '200':
+          description: Acces du membre retire
+        '401':
+          $ref: '#/components/responses/Error401'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '422':
+          $ref: '#/components/responses/Error422'
   /verinox/customer-accounts/{account}/support-tickets:
     get:
       operationId: get_verinox_customer_support_tickets
