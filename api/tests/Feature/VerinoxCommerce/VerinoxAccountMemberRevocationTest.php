@@ -74,4 +74,3 @@ final class VerinoxAccountMemberRevocationTest extends TestCase
         ]);
     }
 }
-
