@@ -17,7 +17,7 @@ dependencies:
   material_ui: ^1.12.0
   # #9433 : GlobalCupertinoLocalizations de flutter_localizations est
   # deprecie depuis v3.47.0-0.0.pre ; le delegate vient de cupertino_ui.
-  cupertino_ui: ^1.1.7
+  cupertino_ui: ^1.1.8
 
   cupertino_icons: ^2.0.0
   flutter_riverpod: ^3.5.0
@@ -39,7 +39,7 @@ dependencies:
   # Aligne sur leopardo_core (^23.0.0) : des contraintes divergentes sur
   # une dependance path commune cassent la resolution de TOUTES les apps.
   flutter_local_notifications: ^23.0.4
-  sentry_flutter: ^10.7.0
+  sentry_flutter: ^10.8.0
   graphview: ^1.2.1
   leopardo_core:
     path: ../leopardo_core
