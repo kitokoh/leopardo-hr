@@ -11,13 +11,13 @@ return new class extends Migration
 {
     public function up(): void
     {
-        if (! Schema::hasTable('verinox_support_tickets')) {
-            Schema::create('verinox_support_tickets', function (Blueprint $table): void {
+        if (! Schema::hasTable('public.verinox_support_tickets')) {
+            Schema::create('public.verinox_support_tickets', function (Blueprint $table): void {
                 $table->uuid('id')->primary();
-                $table->foreignUuid('customer_account_id')->constrained('verinox_customer_accounts')->cascadeOnDelete();
-                $table->foreignId('created_by_user_id')->constrained('users')->cascadeOnDelete();
+                $table->foreignUuid('customer_account_id')->constrained('public.verinox_customer_accounts')->cascadeOnDelete();
+                $table->foreignId('created_by_user_id')->constrained('public.users')->cascadeOnDelete();
                 $table->unsignedInteger('assigned_super_admin_id')->nullable();
-                $table->foreign('assigned_super_admin_id')->references('id')->on('super_admins')->nullOnDelete();
+                $table->foreign('assigned_super_admin_id')->references('id')->on('public.super_admins')->nullOnDelete();
                 $table->text('subject');
                 $table->string('category', 32)->default('general');
                 $table->string('status', 24)->default('open');
@@ -30,10 +30,10 @@ return new class extends Migration
             });
         }
 
-        if (! Schema::hasTable('verinox_support_messages')) {
-            Schema::create('verinox_support_messages', function (Blueprint $table): void {
+        if (! Schema::hasTable('public.verinox_support_messages')) {
+            Schema::create('public.verinox_support_messages', function (Blueprint $table): void {
                 $table->id();
-                $table->foreignUuid('ticket_id')->constrained('verinox_support_tickets')->cascadeOnDelete();
+                $table->foreignUuid('ticket_id')->constrained('public.verinox_support_tickets')->cascadeOnDelete();
                 $table->string('sender_type', 16);
                 $table->string('sender_id', 64);
                 $table->text('body');
@@ -44,9 +44,9 @@ return new class extends Migration
 
         if (DB::getDriverName() === 'pgsql') {
             $constraints = collect(DB::select(
-                "SELECT con.conname AS constraint_name FROM pg_constraint con "
-                ."JOIN pg_class rel ON rel.oid = con.conrelid "
-                ."JOIN pg_namespace nsp ON nsp.oid = rel.relnamespace "
+                'SELECT con.conname AS constraint_name FROM pg_constraint con '
+                .'JOIN pg_class rel ON rel.oid = con.conrelid '
+                .'JOIN pg_namespace nsp ON nsp.oid = rel.relnamespace '
                 ."WHERE nsp.nspname = 'public' AND rel.relname IN ('verinox_support_tickets', 'verinox_support_messages') AND con.contype = 'c'"
             ))->map(static fn (object $row): string => (string) $row->constraint_name)->all();
 
@@ -67,7 +67,7 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::dropIfExists('verinox_support_messages');
-        Schema::dropIfExists('verinox_support_tickets');
+        Schema::dropIfExists('public.verinox_support_messages');
+        Schema::dropIfExists('public.verinox_support_tickets');
     }
 };

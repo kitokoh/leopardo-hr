@@ -11,3 +11,11 @@ PATCH /v1/notifications/{param}/read
 #   est routes/modules/rh.php:202 `{notification}`, que la spec documente.
 #   L'URL est identique (le nom de placeholder n'impacte pas le routage) ;
 #   la spec suit le canonique. A supprimer quand l'alias sera retiré.
+DELETE /v1/verinox/customer-accounts/{param}/invitations/{param}
+#   Le parseur ne récupère pas `{account}` porté par le préfixe de groupe
+#   (`verinox/customer-accounts/{account}/invitations`) : il ne voit que
+#   `{invitation}`. La spec documente les deux noms réels (`account`, `invitation`).
+GET /v1/verinox/customer-accounts/{param}/support-tickets/{param}
+POST /v1/verinox/customer-accounts/{param}/support-tickets/{param}/reply
+POST /v1/verinox/customer-accounts/{param}/support-tickets/{param}/close
+#   Même limite : `{account}` vient du préfixe de groupe, `{ticket}` de la route.

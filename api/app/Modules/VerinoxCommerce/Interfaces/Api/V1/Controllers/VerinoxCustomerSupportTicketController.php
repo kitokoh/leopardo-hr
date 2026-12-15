@@ -9,29 +9,33 @@ use App\Core\Auth\Domain\Models\User;
 use App\Core\Http\Idempotency\IdempotencyStore;
 use App\Http\Controllers\Controller;
 use App\Modules\VerinoxCommerce\Domain\Enums\VerinoxCustomerAccountRole;
-use App\Modules\VerinoxCommerce\Domain\Models\VerinoxCustomerAccountMember;
 use App\Modules\VerinoxCommerce\Domain\Models\VerinoxCustomerAccount;
+use App\Modules\VerinoxCommerce\Domain\Models\VerinoxCustomerAccountMember;
 use App\Modules\VerinoxCommerce\Domain\Models\VerinoxSupportMessage;
 use App\Modules\VerinoxCommerce\Domain\Models\VerinoxSupportTicket;
+use App\Modules\VerinoxCommerce\Interfaces\Api\V1\Requests\ListVerinoxCustomerSupportTicketsRequest;
+use App\Modules\VerinoxCommerce\Interfaces\Api\V1\Requests\ReplyVerinoxCustomerSupportTicketRequest;
+use App\Modules\VerinoxCommerce\Interfaces\Api\V1\Requests\StoreVerinoxCustomerSupportTicketRequest;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Validation\Rule;
 
 /** Support conversations authenticated and isolated by active Verinox membership. */
 final class VerinoxCustomerSupportTicketController extends Controller
 {
-    public function index(Request $request, string $account): JsonResponse
+    public function index(ListVerinoxCustomerSupportTicketsRequest $request, string $account): JsonResponse
     {
         $user = $request->user('user_api');
         abort_unless($user instanceof User && $this->hasActiveMembership($user, $account), 404);
+        /** @var array{per_page?: int} $filters */
+        $filters = $request->validated();
         $tickets = VerinoxSupportTicket::query()
             ->where('customer_account_id', $account)
             ->whereHas('account', static fn (Builder $query): Builder => $query->where('status', 'active'))
             ->withCount('messages')
             ->orderByDesc('last_message_at')->orderByDesc('id')
-            ->paginate((int) $request->validate(['per_page' => ['sometimes', 'integer', 'min:1', 'max:50']])['per_page'] ?? 20);
+            ->paginate(isset($filters['per_page']) ? (int) $filters['per_page'] : 20);
 
         $this->auditRead($request, $user, $account, 'verinox.support_tickets.view', ['result_count' => $tickets->count(), 'page' => $tickets->currentPage()]);
 
@@ -47,19 +51,18 @@ final class VerinoxCustomerSupportTicketController extends Controller
         ]);
     }
 
-    public function store(Request $request, string $account, IdempotencyStore $idempotency): JsonResponse
+    public function store(StoreVerinoxCustomerSupportTicketRequest $request, string $account, IdempotencyStore $idempotency): JsonResponse
     {
         $user = $request->user('user_api');
         abort_unless($user instanceof User && $this->hasActiveMembership($user, $account), 404);
-        $input = $request->validate([
-            'subject' => ['required', 'string', 'min:3', 'max:200'],
-            'category' => ['required', 'string', Rule::in(VerinoxSupportTicket::CATEGORIES)],
-            'message' => ['required', 'string', 'min:10', 'max:5000'],
-        ]);
+        /** @var array{subject: string, category: string, message: string} $input */
+        $input = $request->validated();
         $input = array_map(static fn (string $value): string => trim($value), $input);
         abort_if(mb_strlen($input['subject']) < 3 || mb_strlen($input['message']) < 10, 422);
         $reservation = $this->reserve($request, $idempotency, 'create:'.$user->getKey().':'.$account, $input);
-        if ($reservation instanceof JsonResponse) return $reservation;
+        if ($reservation instanceof JsonResponse) {
+            return $reservation;
+        }
 
         try {
             $payload = DB::transaction(function () use ($request, $user, $account, $input): array {
@@ -97,22 +100,27 @@ final class VerinoxCustomerSupportTicketController extends Controller
         return new JsonResponse(['data' => $this->detail($record)]);
     }
 
-    public function reply(Request $request, string $account, string $ticket, IdempotencyStore $idempotency): JsonResponse
+    public function reply(ReplyVerinoxCustomerSupportTicketRequest $request, string $account, string $ticket, IdempotencyStore $idempotency): JsonResponse
     {
         $user = $request->user('user_api');
         abort_unless($user instanceof User && $this->hasActiveMembership($user, $account), 404);
-        $input = $request->validate(['message' => ['required', 'string', 'min:2', 'max:5000']]);
+        /** @var array{message: string} $input */
+        $input = $request->validated();
         $input['message'] = trim($input['message']);
         abort_if(mb_strlen($input['message']) < 2, 422);
         $record = $this->ticketQuery($account)->whereKey($ticket)->firstOrFail();
         $reservation = $this->reserve($request, $idempotency, 'reply:'.$user->getKey().':'.$account.':'.$ticket, $input);
-        if ($reservation instanceof JsonResponse) return $reservation;
+        if ($reservation instanceof JsonResponse) {
+            return $reservation;
+        }
 
         try {
             $payload = DB::transaction(function () use ($request, $user, $account, $ticket, $input): array {
                 $this->lockActiveMembership($user, $account);
                 $locked = $this->ticketQuery($account)->whereKey($ticket)->lockForUpdate()->firstOrFail();
-                if ($locked->status === 'closed') throw new \DomainException('Ticket closed.');
+                if ($locked->status === 'closed') {
+                    throw new \DomainException('Ticket closed.');
+                }
                 $locked->messages()->create(['sender_type' => 'customer', 'sender_id' => (string) $user->getKey(), 'body' => $input['message'], 'created_at' => now()]);
                 $locked->forceFill(['status' => 'open', 'resolved_at' => null, 'last_message_at' => now()])->save();
                 $this->audit($request, $user, $locked, 'verinox.support_ticket.customer_replied');
@@ -145,7 +153,9 @@ final class VerinoxCustomerSupportTicketController extends Controller
         abort_unless($user instanceof User && $this->hasActiveMembership($user, $account), 404);
         $record = $this->ticketQuery($account)->whereKey($ticket)->firstOrFail();
         $reservation = $this->reserve($request, $idempotency, 'close:'.$user->getKey().':'.$account.':'.$ticket, ['close' => true]);
-        if ($reservation instanceof JsonResponse) return $reservation;
+        if ($reservation instanceof JsonResponse) {
+            return $reservation;
+        }
 
         try {
             $payload = DB::transaction(function () use ($request, $user, $account, $ticket): array {
@@ -184,26 +194,41 @@ final class VerinoxCustomerSupportTicketController extends Controller
     private function lockActiveMembership(User $user, string $account): void
     {
         $activeAccount = VerinoxCustomerAccount::query()->whereKey($account)->where('status', 'active')->lockForUpdate()->first();
-        if (! $activeAccount instanceof VerinoxCustomerAccount) abort(404);
+        if (! $activeAccount instanceof VerinoxCustomerAccount) {
+            abort(404);
+        }
         $membership = VerinoxCustomerAccountMember::query()->where('customer_account_id', $account)
             ->where('user_id', $user->getKey())->where('status', 'active')->where('role', VerinoxCustomerAccountRole::Owner->value)->lockForUpdate()->first();
-        if (! $membership instanceof VerinoxCustomerAccountMember) abort(404);
+        if (! $membership instanceof VerinoxCustomerAccountMember) {
+            abort(404);
+        }
     }
 
+    /** @return Builder<VerinoxSupportTicket> */
     private function ticketQuery(string $account): Builder
     {
         return VerinoxSupportTicket::query()->where('customer_account_id', $account)
             ->whereHas('account', static fn (Builder $query): Builder => $query->where('status', 'active'));
     }
 
+    /** @param array<string, mixed> $input
+     *  @return array<string, mixed>|JsonResponse */
     private function reserve(Request $request, IdempotencyStore $store, string $scope, array $input): array|JsonResponse
     {
         $key = (string) $request->header('Idempotency-Key', '');
-        if (preg_match('/^[A-Za-z0-9._:-]{8,255}$/', $key) !== 1) return new JsonResponse(['error' => 'Clé Idempotency-Key invalide.'], 400);
+        if (preg_match('/^[A-Za-z0-9._:-]{8,255}$/', $key) !== 1) {
+            return new JsonResponse(['error' => 'Clé Idempotency-Key invalide.'], 400);
+        }
         $result = $store->begin('verinox.support.'.$scope, $key, hash('sha256', json_encode($input, JSON_THROW_ON_ERROR)));
-        if ($result['state'] === 'replay') return new JsonResponse($result['body'], $result['status']);
-        if ($result['state'] === 'in_progress') return new JsonResponse(['error' => 'La demande est en cours. Réessayez avec la même clé.'], 202, ['Retry-After' => '2']);
-        if ($result['state'] === 'conflict') return new JsonResponse(['error' => 'La clé a déjà servi à une autre demande.'], 409);
+        if ($result['state'] === 'replay') {
+            return new JsonResponse($result['body'], $result['status']);
+        }
+        if ($result['state'] === 'in_progress') {
+            return new JsonResponse(['error' => 'La demande est en cours. Réessayez avec la même clé.'], 202, ['Retry-After' => '2']);
+        }
+        if ($result['state'] === 'conflict') {
+            return new JsonResponse(['error' => 'La clé a déjà servi à une autre demande.'], 409);
+        }
 
         return $result;
     }
@@ -222,6 +247,7 @@ final class VerinoxCustomerSupportTicketController extends Controller
         ]);
     }
 
+    /** @param array<string, mixed> $details */
     private function auditRead(Request $request, User $user, string $account, string $action, array $details): void
     {
         AuditLog::query()->create([
@@ -235,6 +261,7 @@ final class VerinoxCustomerSupportTicketController extends Controller
         ]);
     }
 
+    /** @return array<string, mixed> */
     private function detail(VerinoxSupportTicket $ticket): array
     {
         return [

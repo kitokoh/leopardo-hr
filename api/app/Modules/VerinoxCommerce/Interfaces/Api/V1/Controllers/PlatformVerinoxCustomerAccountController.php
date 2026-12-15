@@ -13,11 +13,12 @@ use App\Modules\VerinoxCommerce\Domain\Enums\VerinoxCustomerAccountRole;
 use App\Modules\VerinoxCommerce\Domain\Models\VerinoxCustomerAccount;
 use App\Modules\VerinoxCommerce\Domain\Models\VerinoxCustomerAccountMember;
 use App\Modules\VerinoxCommerce\Interfaces\Api\V1\Requests\CreateVerinoxCustomerAccountRequest;
+use App\Modules\VerinoxCommerce\Interfaces\Api\V1\Requests\ListPlatformVerinoxCustomerAccountsRequest;
+use App\Modules\VerinoxCommerce\Interfaces\Api\V1\Requests\UpdateVerinoxCustomerAccountStatusRequest;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 /** MFA- and permission-gated Verinox account directory and provisioning entry point. */
 final class PlatformVerinoxCustomerAccountController extends Controller
@@ -145,15 +146,12 @@ final class PlatformVerinoxCustomerAccountController extends Controller
         }
     }
 
-    public function index(Request $request): JsonResponse
+    public function index(ListPlatformVerinoxCustomerAccountsRequest $request): JsonResponse
     {
         /** @var SuperAdmin $actor */
         $actor = $request->user('super_admin_api');
-        $filters = $request->validate([
-            'search' => ['sometimes', 'string', 'max:100'],
-            'status' => ['sometimes', 'in:active,suspended'],
-            'per_page' => ['sometimes', 'integer', 'min:1', 'max:100'],
-        ]);
+        /** @var array{search?: string, status?: string, per_page?: int} $filters */
+        $filters = $request->validated();
 
         return DB::transaction(function () use ($request, $actor, $filters): JsonResponse {
             $query = VerinoxCustomerAccount::query()
@@ -218,12 +216,10 @@ final class PlatformVerinoxCustomerAccountController extends Controller
         }, 1);
     }
 
-    public function updateStatus(Request $request, string $account, IdempotencyStore $idempotency): JsonResponse
+    public function updateStatus(UpdateVerinoxCustomerAccountStatusRequest $request, string $account, IdempotencyStore $idempotency): JsonResponse
     {
-        $input = $request->validate([
-            'status' => ['required', 'in:active,suspended'],
-            'reason' => ['required', 'string', 'min:8', 'max:500'],
-        ]);
+        /** @var array{status: string, reason: string} $input */
+        $input = $request->validated();
         $input['reason'] = trim($input['reason']);
         if (mb_strlen($input['reason']) < 8) {
             return new JsonResponse(['error' => 'A reason of at least 8 characters is required.'], 422);

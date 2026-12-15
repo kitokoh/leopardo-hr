@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Core\Auth\Interfaces\Api\V1\Controllers;
 
-use App\Core\Auth\Domain\Models\User;
 use App\Core\Auth\Domain\Models\AuditLog;
+use App\Core\Auth\Domain\Models\User;
 use App\Core\Auth\Infrastructure\Services\UserAuthService;
 use App\Core\Auth\Interfaces\Api\V1\Requests\ChangeUserPasswordRequest;
 use App\Core\Auth\Interfaces\Api\V1\Requests\GoogleSignInRequest;
@@ -213,6 +213,7 @@ class UserAuthController extends Controller
             // current one. The console must clear its HttpOnly cookie.
             $user->tokens()->delete();
             DB::table('public.verinox_user_password_reset_tokens')->where('user_id', $user->getKey())->delete();
+
             return true;
         });
 
@@ -274,6 +275,7 @@ class UserAuthController extends Controller
     }
 
     /** Audit the field names only; public identity data must not be copied into audit JSON. */
+    /** @param array<int, string> $changedFields */
     private function auditPublicIdentityChange(Request $request, User $user, string $action, array $changedFields): void
     {
         AuditLog::query()->create([

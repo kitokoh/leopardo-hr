@@ -10,24 +10,27 @@ use App\Http\Controllers\Controller;
 use App\Modules\VerinoxCommerce\Domain\Models\VerinoxCustomerAccountInvitation;
 use App\Modules\VerinoxCommerce\Domain\Models\VerinoxCustomerAccountMember;
 use App\Modules\VerinoxCommerce\Domain\Models\VerinoxSupportTicket;
+use App\Modules\VerinoxCommerce\Interfaces\Api\V1\Requests\ExportVerinoxCustomerDataRequest;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 
 /** Verinox-owned personal-data export; excludes global identity and Leopardo data. */
 final class VerinoxCustomerDataExportController extends Controller
 {
-    public function show(Request $request): JsonResponse
+    public function show(ExportVerinoxCustomerDataRequest $request): JsonResponse
     {
-        $input = $request->validate(['current_password' => ['required', 'string', 'max:1024']]);
+        /** @var array{current_password: string} $input */
+        $input = $request->validated();
         /** @var User $user */
         $user = $request->user('user_api');
         if (! is_string($user->password_hash) || $user->password_hash === '' || ! Hash::check($input['current_password'], $user->password_hash)) {
             return new JsonResponse(['error' => 'Current password is invalid or unavailable.'], 422);
         }
         $payload = DB::transaction(function () use ($request, $user): array {
-            if (DB::getDriverName() === 'pgsql') DB::statement('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ');
+            if (DB::getDriverName() === 'pgsql') {
+                DB::statement('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ');
+            }
             $memberships = VerinoxCustomerAccountMember::query()->with('account:id,display_name,legal_name,status,default_currency')
                 ->where('user_id', $user->getKey())->orderBy('customer_account_id')->get();
             $emailHash = $this->emailHash((string) $user->email);
@@ -50,6 +53,7 @@ final class VerinoxCustomerDataExportController extends Controller
                 ],
                 'customer_accounts' => $memberships->map(static function (VerinoxCustomerAccountMember $membership): array {
                     $account = $membership->account;
+
                     return [
                         'account_id' => $account?->getKey(), 'display_name' => $account?->display_name,
                         'legal_name' => $account?->legal_name, 'status' => $account?->status,
@@ -92,6 +96,7 @@ final class VerinoxCustomerDataExportController extends Controller
                 ],
                 'created_at' => now(),
             ]);
+
             return $data;
         }, 3);
 
@@ -106,8 +111,13 @@ final class VerinoxCustomerDataExportController extends Controller
     private function emailHash(string $email): string
     {
         $key = (string) config('app.key');
-        if (str_starts_with($key, 'base64:')) $key = base64_decode(substr($key, 7), true) ?: '';
-        if ($key === '') throw new \RuntimeException('Application key is unavailable.');
+        if (str_starts_with($key, 'base64:')) {
+            $key = base64_decode(substr($key, 7), true) ?: '';
+        }
+        if ($key === '') {
+            throw new \RuntimeException('Application key is unavailable.');
+        }
+
         return hash_hmac('sha256', mb_strtolower(trim($email)), $key);
     }
 }

@@ -87137,6 +87137,500 @@ paths:
           description: Aucune pointeuse enregistree avec ce numero de serie
         '422':
           $ref: '#/components/responses/Validation422'
+  /user/registration/start:
+    post:
+      operationId: post_user_registration_start
+      tags: [Verinox]
+      summary: Demarrer une inscription Verinox
+      security: []
+      responses:
+        '202':
+          description: Code de verification envoye
+        '422':
+          $ref: '#/components/responses/Error422'
+  /user/registration/verify:
+    post:
+      operationId: post_user_registration_verify
+      tags: [Verinox]
+      summary: Verifier une inscription Verinox
+      security: []
+      responses:
+        '201':
+          description: Compte verifie
+        '422':
+          $ref: '#/components/responses/Error422'
+  /user/password/forgot:
+    post:
+      operationId: post_user_password_forgot
+      tags: [Verinox]
+      summary: Demander une reinitialisation de mot de passe Verinox
+      security: []
+      responses:
+        '202':
+          description: Demande prise en compte
+        '422':
+          $ref: '#/components/responses/Error422'
+  /user/password/reset:
+    post:
+      operationId: post_user_password_reset
+      tags: [Verinox]
+      summary: Reinitialiser le mot de passe Verinox
+      security: []
+      responses:
+        '200':
+          description: Mot de passe reinitialise
+        '422':
+          $ref: '#/components/responses/Error422'
+  /user/email/change/start:
+    post:
+      operationId: post_user_email_change_start
+      tags: [Verinox]
+      summary: Demander un changement d'adresse e-mail
+      security:
+      - BearerAuth: []
+      responses:
+        '202':
+          description: Code de verification envoye
+        '401':
+          $ref: '#/components/responses/Error401'
+        '422':
+          $ref: '#/components/responses/Error422'
+  /user/email/change/verify:
+    post:
+      operationId: post_user_email_change_verify
+      tags: [Verinox]
+      summary: Verifier un changement d'adresse e-mail
+      security:
+      - BearerAuth: []
+      responses:
+        '200':
+          description: Adresse e-mail modifiee
+        '401':
+          $ref: '#/components/responses/Error401'
+        '422':
+          $ref: '#/components/responses/Error422'
+  /verinox/customer-accounts:
+    get:
+      operationId: get_verinox_customer_accounts
+      tags: [Verinox]
+      summary: Lister les comptes client du membre
+      security:
+      - BearerAuth: []
+      responses:
+        '200':
+          description: Comptes client actifs
+        '401':
+          $ref: '#/components/responses/Error401'
+    post:
+      operationId: post_verinox_customer_accounts
+      tags: [Verinox]
+      summary: Creer un compte client
+      security:
+      - BearerAuth: []
+      responses:
+        '201':
+          description: Compte client cree
+        '401':
+          $ref: '#/components/responses/Error401'
+        '409':
+          description: Cle d'idempotence deja utilisee avec un autre contenu
+        '422':
+          $ref: '#/components/responses/Error422'
+  /verinox/customer-accounts/{account}:
+    get:
+      operationId: get_verinox_customer_account
+      tags: [Verinox]
+      summary: Detail d'un compte client
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: account
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Compte client
+        '401':
+          $ref: '#/components/responses/Error401'
+        '404':
+          $ref: '#/components/responses/Error404'
+  /verinox/my-data-export:
+    post:
+      operationId: post_verinox_my_data_export
+      tags: [Verinox]
+      summary: Exporter les donnees personnelles Verinox
+      security:
+      - BearerAuth: []
+      responses:
+        '200':
+          description: Export JSON
+        '401':
+          $ref: '#/components/responses/Error401'
+        '422':
+          $ref: '#/components/responses/Error422'
+  /verinox/account-invitations:
+    get:
+      operationId: get_verinox_account_invitations
+      tags: [Verinox]
+      summary: Lister les invitations recues
+      security:
+      - BearerAuth: []
+      responses:
+        '200':
+          description: Invitations recues
+        '401':
+          $ref: '#/components/responses/Error401'
+  /verinox/account-invitations/{invitation}/accept:
+    post:
+      operationId: post_verinox_account_invitation_accept
+      tags: [Verinox]
+      summary: Accepter une invitation de compte
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: invitation
+        in: path
+        required: true
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: Invitation acceptee
+        '401':
+          $ref: '#/components/responses/Error401'
+        '422':
+          $ref: '#/components/responses/Error422'
+  /verinox/customer-accounts/{account}/invitations:
+    get:
+      operationId: get_verinox_customer_account_invitations
+      tags: [Verinox]
+      summary: Lister les invitations emises d'un compte
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: account
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Invitations et membres
+        '401':
+          $ref: '#/components/responses/Error401'
+        '404':
+          $ref: '#/components/responses/Error404'
+    post:
+      operationId: post_verinox_customer_account_invitation
+      tags: [Verinox]
+      summary: Inviter une adresse a un compte
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: account
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '202':
+          description: Invitation traitee
+        '401':
+          $ref: '#/components/responses/Error401'
+        '422':
+          $ref: '#/components/responses/Error422'
+  /verinox/customer-accounts/{account}/invitations/{invitation}:
+    delete:
+      operationId: delete_verinox_customer_account_invitation
+      tags: [Verinox]
+      summary: Revoquer une invitation
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: account
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: invitation
+        in: path
+        required: true
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: Invitation revoquee
+        '401':
+          $ref: '#/components/responses/Error401'
+        '404':
+          $ref: '#/components/responses/Error404'
+  /verinox/customer-accounts/{account}/support-tickets:
+    get:
+      operationId: get_verinox_customer_support_tickets
+      tags: [Verinox]
+      summary: Lister les tickets support d'un compte
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: account
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Tickets support
+        '401':
+          $ref: '#/components/responses/Error401'
+        '404':
+          $ref: '#/components/responses/Error404'
+    post:
+      operationId: post_verinox_customer_support_ticket
+      tags: [Verinox]
+      summary: Ouvrir un ticket support
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: account
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '201':
+          description: Ticket cree
+        '401':
+          $ref: '#/components/responses/Error401'
+        '422':
+          $ref: '#/components/responses/Error422'
+  /verinox/customer-accounts/{account}/support-tickets/{ticket}:
+    get:
+      operationId: get_verinox_customer_support_ticket
+      tags: [Verinox]
+      summary: Detail d'un ticket support
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: account
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: ticket
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Ticket support
+        '401':
+          $ref: '#/components/responses/Error401'
+        '404':
+          $ref: '#/components/responses/Error404'
+  /verinox/customer-accounts/{account}/support-tickets/{ticket}/reply:
+    post:
+      operationId: post_verinox_customer_support_ticket_reply
+      tags: [Verinox]
+      summary: Repondre a un ticket support
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: account
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: ticket
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Reponse enregistree
+        '401':
+          $ref: '#/components/responses/Error401'
+        '409':
+          description: Ticket ferme
+        '422':
+          $ref: '#/components/responses/Error422'
+  /verinox/customer-accounts/{account}/support-tickets/{ticket}/close:
+    post:
+      operationId: post_verinox_customer_support_ticket_close
+      tags: [Verinox]
+      summary: Fermer un ticket support
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: account
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: ticket
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Ticket ferme
+        '401':
+          $ref: '#/components/responses/Error401'
+        '404':
+          $ref: '#/components/responses/Error404'
+  /platform/verinox/customer-accounts:
+    get:
+      operationId: get_platform_verinox_customer_accounts
+      tags: [Verinox]
+      summary: Lister les comptes client Verinox
+      security:
+      - BearerAuth: []
+      responses:
+        '200':
+          description: Comptes client
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+    post:
+      operationId: post_platform_verinox_customer_account
+      tags: [Verinox]
+      summary: Creer un compte client Verinox
+      security:
+      - BearerAuth: []
+      responses:
+        '201':
+          description: Compte client cree
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '422':
+          $ref: '#/components/responses/Error422'
+  /platform/verinox/customer-accounts/{account}/status:
+    patch:
+      operationId: patch_platform_verinox_customer_account_status
+      tags: [Verinox]
+      summary: Changer le statut d'un compte client Verinox
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: account
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Statut mis a jour
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '422':
+          $ref: '#/components/responses/Error422'
+  /platform/verinox/support-tickets:
+    get:
+      operationId: get_platform_verinox_support_tickets
+      tags: [Verinox]
+      summary: Lister la file support Verinox
+      security:
+      - BearerAuth: []
+      responses:
+        '200':
+          description: Tickets support
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+  /platform/verinox/support-tickets/{ticket}:
+    get:
+      operationId: get_platform_verinox_support_ticket
+      tags: [Verinox]
+      summary: Detail d'un ticket support Verinox
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: ticket
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Ticket support
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+  /platform/verinox/support-tickets/{ticket}/reply:
+    post:
+      operationId: post_platform_verinox_support_ticket_reply
+      tags: [Verinox]
+      summary: Repondre a un ticket support Verinox
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: ticket
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Reponse enregistree
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '422':
+          $ref: '#/components/responses/Error422'
+  /platform/verinox/support-tickets/{ticket}/triage:
+    patch:
+      operationId: patch_platform_verinox_support_ticket_triage
+      tags: [Verinox]
+      summary: Trier un ticket support Verinox
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: ticket
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Ticket trie
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '422':
+          $ref: '#/components/responses/Error422'
 components:
   securitySchemes:
     BearerAuth:

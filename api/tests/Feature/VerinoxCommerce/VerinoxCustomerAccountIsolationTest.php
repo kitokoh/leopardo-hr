@@ -26,7 +26,7 @@ final class VerinoxCustomerAccountIsolationTest extends TestCase
 
         $this->membership($visible, $user, 'owner', 'active');
         $this->membership($other, $otherUser, 'owner', 'active');
-        $this->membership($inactiveMembership, $user, 'viewer', 'suspended');
+        $this->membership($inactiveMembership, $user, 'member', 'suspended');
         $this->membership($suspended, $user, 'owner', 'active');
         Sanctum::actingAs($user, [], 'user_api');
 

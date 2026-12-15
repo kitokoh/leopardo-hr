@@ -10,7 +10,9 @@ return new class extends Migration
 {
     public function up(): void
     {
-        if (Schema::hasTable('public.verinox_email_change_requests')) return;
+        if (Schema::hasTable('public.verinox_email_change_requests')) {
+            return;
+        }
 
         Schema::create('public.verinox_email_change_requests', function (Blueprint $table): void {
             $table->uuid('id')->primary();

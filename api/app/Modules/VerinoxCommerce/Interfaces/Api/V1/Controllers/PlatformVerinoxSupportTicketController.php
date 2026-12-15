@@ -10,28 +10,30 @@ use App\Core\Tenant\Domain\Models\SuperAdmin;
 use App\Http\Controllers\Controller;
 use App\Modules\VerinoxCommerce\Domain\Models\VerinoxSupportMessage;
 use App\Modules\VerinoxCommerce\Domain\Models\VerinoxSupportTicket;
+use App\Modules\VerinoxCommerce\Interfaces\Api\V1\Requests\ListPlatformVerinoxSupportTicketsRequest;
+use App\Modules\VerinoxCommerce\Interfaces\Api\V1\Requests\ReplyPlatformVerinoxSupportTicketRequest;
+use App\Modules\VerinoxCommerce\Interfaces\Api\V1\Requests\TriagePlatformVerinoxSupportTicketRequest;
 use App\Shared\Contracts\Notification\PublicClientNotifier;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Validation\Rule;
 
 /** Permission-gated operator queue for account-scoped customer support. */
 final class PlatformVerinoxSupportTicketController extends Controller
 {
-    public function index(Request $request): JsonResponse
+    public function index(ListPlatformVerinoxSupportTicketsRequest $request): JsonResponse
     {
         /** @var SuperAdmin $actor */
         $actor = $request->user('super_admin_api');
-        $filters = $request->validate([
-            'status' => ['sometimes', Rule::in(VerinoxSupportTicket::STATUSES)],
-            'per_page' => ['sometimes', 'integer', 'min:1', 'max:100'],
-        ]);
+        /** @var array{status?: string, per_page?: int} $filters */
+        $filters = $request->validated();
         $tickets = VerinoxSupportTicket::query()->with('account:id,display_name')->withCount('messages')
             ->orderByRaw("CASE status WHEN 'open' THEN 0 WHEN 'pending' THEN 1 WHEN 'resolved' THEN 2 ELSE 3 END")
             ->orderByRaw("CASE priority WHEN 'urgent' THEN 0 WHEN 'high' THEN 1 WHEN 'normal' THEN 2 ELSE 3 END")
             ->orderByDesc('last_message_at');
-        if (isset($filters['status'])) $tickets->where('status', $filters['status']);
+        if (isset($filters['status'])) {
+            $tickets->where('status', $filters['status']);
+        }
         $page = $tickets->paginate((int) ($filters['per_page'] ?? 25));
         $this->auditRead($request, $actor, 'verinox.support_queue.view', ['result_count' => $page->count(), 'page' => $page->currentPage(), 'status_filter' => $filters['status'] ?? null]);
 
@@ -57,28 +59,33 @@ final class PlatformVerinoxSupportTicketController extends Controller
         return new JsonResponse(['data' => $this->detail($record)]);
     }
 
-    public function reply(Request $request, string $ticket, IdempotencyStore $idempotency, PublicClientNotifier $notifier): JsonResponse
+    public function reply(ReplyPlatformVerinoxSupportTicketRequest $request, string $ticket, IdempotencyStore $idempotency, PublicClientNotifier $notifier): JsonResponse
     {
         /** @var SuperAdmin $actor */
         $actor = $request->user('super_admin_api');
-        $input = $request->validate(['message' => ['required', 'string', 'min:2', 'max:5000']]);
+        /** @var array{message: string} $input */
+        $input = $request->validated();
         $body = trim($input['message']);
         abort_if(mb_strlen($body) < 2, 422);
         $reservation = $this->reserve($request, $idempotency, $actor, $ticket, 'reply', ['message' => $body]);
-        if ($reservation instanceof JsonResponse) return $reservation;
+        if ($reservation instanceof JsonResponse) {
+            return $reservation;
+        }
 
         try {
             [$payload, $notification] = DB::transaction(function () use ($request, $actor, $ticket, $body): array {
-            $record = VerinoxSupportTicket::query()->whereKey($ticket)->lockForUpdate()->firstOrFail();
-            if ($record->status === 'closed') abort(409, 'Ticket closed.');
-            $message = $record->messages()->create(['sender_type' => 'platform', 'sender_id' => (string) $actor->getKey(), 'body' => $body, 'created_at' => now()]);
-            $record->forceFill(['status' => 'pending', 'resolved_at' => null, 'last_message_at' => now()])->save();
-            $this->audit($request, $actor, $record, 'verinox.support_ticket.platform_replied', ['status' => 'pending']);
+                $record = VerinoxSupportTicket::query()->whereKey($ticket)->lockForUpdate()->firstOrFail();
+                if ($record->status === 'closed') {
+                    abort(409, 'Ticket closed.');
+                }
+                $message = $record->messages()->create(['sender_type' => 'platform', 'sender_id' => (string) $actor->getKey(), 'body' => $body, 'created_at' => now()]);
+                $record->forceFill(['status' => 'pending', 'resolved_at' => null, 'last_message_at' => now()])->save();
+                $this->audit($request, $actor, $record, 'verinox.support_ticket.platform_replied', ['status' => 'pending']);
 
-            return [
-                ['data' => ['id' => $record->getKey(), 'status' => $record->status]],
-                ['client_id' => (int) $record->created_by_user_id, 'account_id' => (string) $record->customer_account_id, 'ticket_id' => (string) $record->getKey(), 'message_id' => (int) $message->getKey()],
-            ];
+                return [
+                    ['data' => ['id' => $record->getKey(), 'status' => $record->status]],
+                    ['client_id' => (int) $record->created_by_user_id, 'account_id' => (string) $record->customer_account_id, 'ticket_id' => (string) $record->getKey(), 'message_id' => (int) $message->getKey()],
+                ];
             }, 3);
             $notifier->notifyVerinoxSupportReply($notification['client_id'], $notification['account_id'], $notification['ticket_id'], $notification['message_id']);
             $idempotency->complete($reservation['id'], 200, $payload);
@@ -90,33 +97,32 @@ final class PlatformVerinoxSupportTicketController extends Controller
         }
     }
 
-    public function triage(Request $request, string $ticket, IdempotencyStore $idempotency): JsonResponse
+    public function triage(TriagePlatformVerinoxSupportTicketRequest $request, string $ticket, IdempotencyStore $idempotency): JsonResponse
     {
         /** @var SuperAdmin $actor */
         $actor = $request->user('super_admin_api');
-        $input = $request->validate([
-            'status' => ['required', Rule::in(VerinoxSupportTicket::STATUSES)],
-            'priority' => ['required', Rule::in(['low', 'normal', 'high', 'urgent'])],
-            'reason' => ['required', 'string', 'min:8', 'max:500'],
-        ]);
+        /** @var array{status: string, priority: string, reason: string} $input */
+        $input = $request->validated();
         $input['reason'] = trim($input['reason']);
         abort_if(mb_strlen($input['reason']) < 8, 422);
         $reservation = $this->reserve($request, $idempotency, $actor, $ticket, 'triage', $input);
-        if ($reservation instanceof JsonResponse) return $reservation;
+        if ($reservation instanceof JsonResponse) {
+            return $reservation;
+        }
 
         try {
             $payload = DB::transaction(function () use ($request, $actor, $ticket, $input): array {
-            $record = VerinoxSupportTicket::query()->whereKey($ticket)->lockForUpdate()->firstOrFail();
-            $old = ['status' => $record->status, 'priority' => $record->priority];
-            $record->forceFill([
-                'status' => $input['status'], 'priority' => $input['priority'],
-                'resolved_at' => in_array($input['status'], ['resolved', 'closed'], true) ? ($record->resolved_at ?? now()) : null,
-            ])->save();
-            $this->audit($request, $actor, $record, 'verinox.support_ticket.triaged', [
-                'old' => $old, 'new' => ['status' => $record->status, 'priority' => $record->priority], 'reason' => $input['reason'],
-            ]);
+                $record = VerinoxSupportTicket::query()->whereKey($ticket)->lockForUpdate()->firstOrFail();
+                $old = ['status' => $record->status, 'priority' => $record->priority];
+                $record->forceFill([
+                    'status' => $input['status'], 'priority' => $input['priority'],
+                    'resolved_at' => in_array($input['status'], ['resolved', 'closed'], true) ? ($record->resolved_at ?? now()) : null,
+                ])->save();
+                $this->audit($request, $actor, $record, 'verinox.support_ticket.triaged', [
+                    'old' => $old, 'new' => ['status' => $record->status, 'priority' => $record->priority], 'reason' => $input['reason'],
+                ]);
 
-            return ['data' => ['id' => $record->getKey(), 'status' => $record->status]];
+                return ['data' => ['id' => $record->getKey(), 'status' => $record->status]];
             }, 3);
             $idempotency->complete($reservation['id'], 200, $payload);
 
@@ -127,18 +133,29 @@ final class PlatformVerinoxSupportTicketController extends Controller
         }
     }
 
+    /** @param array<string, mixed> $input
+     *  @return array<string, mixed>|JsonResponse */
     private function reserve(Request $request, IdempotencyStore $store, SuperAdmin $actor, string $ticket, string $operation, array $input): array|JsonResponse
     {
         $key = (string) $request->header('Idempotency-Key', '');
-        if (preg_match('/^[A-Za-z0-9._:-]{8,255}$/', $key) !== 1) return new JsonResponse(['error' => 'A valid Idempotency-Key header is required.'], 400);
+        if (preg_match('/^[A-Za-z0-9._:-]{8,255}$/', $key) !== 1) {
+            return new JsonResponse(['error' => 'A valid Idempotency-Key header is required.'], 400);
+        }
         $result = $store->begin('verinox.support.operator:'.$operation.':'.$actor->getKey().':'.$ticket, $key, hash('sha256', json_encode($input, JSON_THROW_ON_ERROR)));
-        if ($result['state'] === 'replay') return new JsonResponse($result['body'], $result['status']);
-        if ($result['state'] === 'in_progress') return new JsonResponse(['error' => 'This support action is still processing. Retry with the same key.'], 202, ['Retry-After' => '2']);
-        if ($result['state'] === 'conflict') return new JsonResponse(['error' => 'This Idempotency-Key was used with different data.'], 409);
+        if ($result['state'] === 'replay') {
+            return new JsonResponse($result['body'], $result['status']);
+        }
+        if ($result['state'] === 'in_progress') {
+            return new JsonResponse(['error' => 'This support action is still processing. Retry with the same key.'], 202, ['Retry-After' => '2']);
+        }
+        if ($result['state'] === 'conflict') {
+            return new JsonResponse(['error' => 'This Idempotency-Key was used with different data.'], 409);
+        }
 
         return $result;
     }
 
+    /** @param array<string, mixed> $extra */
     private function audit(Request $request, SuperAdmin $actor, VerinoxSupportTicket $ticket, string $action, array $extra): void
     {
         AuditLog::query()->create([
@@ -152,6 +169,7 @@ final class PlatformVerinoxSupportTicketController extends Controller
         ]);
     }
 
+    /** @param array<string, mixed> $details */
     private function auditRead(Request $request, SuperAdmin $actor, string $action, array $details): void
     {
         AuditLog::query()->create([
@@ -165,6 +183,7 @@ final class PlatformVerinoxSupportTicketController extends Controller
         ]);
     }
 
+    /** @return array<string, mixed> */
     private function detail(VerinoxSupportTicket $ticket): array
     {
         return [

@@ -10,13 +10,13 @@ return new class extends Migration
 {
     public function up(): void
     {
-        if (Schema::hasTable('verinox_pending_registrations')) {
+        if (Schema::hasTable('public.verinox_pending_registrations')) {
             return;
         }
 
-        Schema::create('verinox_pending_registrations', function (Blueprint $table): void {
+        Schema::create('public.verinox_pending_registrations', function (Blueprint $table): void {
             $table->uuid('id')->primary();
-            $table->foreignId('existing_user_id')->nullable()->unique()->constrained('users')->cascadeOnDelete();
+            $table->foreignId('existing_user_id')->nullable()->unique()->constrained('public.users')->cascadeOnDelete();
             // HMAC of the normalized email (keyed by APP_KEY); no duplicate plaintext email.
             $table->char('email_hash', 64)->unique();
             $table->text('first_name');
@@ -33,6 +33,6 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::dropIfExists('verinox_pending_registrations');
+        Schema::dropIfExists('public.verinox_pending_registrations');
     }
 };

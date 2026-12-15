@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Modules\VerinoxCommerce\Interfaces\Api\V1\Controllers;
 
-use App\Core\Auth\Domain\Models\User;
 use App\Core\Auth\Domain\Models\AuditLog;
+use App\Core\Auth\Domain\Models\User;
 use App\Core\Http\Idempotency\IdempotencyStore;
 use App\Exceptions\DomainException;
 use App\Http\Controllers\Controller;
@@ -27,7 +27,9 @@ final class VerinoxCustomerAccountController extends Controller
         $input = $request->validated();
         $input['display_name'] = trim($input['display_name']);
         $input['legal_name'] = isset($input['legal_name']) && trim((string) $input['legal_name']) !== '' ? trim((string) $input['legal_name']) : null;
-        if (mb_strlen($input['display_name']) < 2) return new JsonResponse(['error' => 'Account name must contain at least two characters.'], 422);
+        if (mb_strlen($input['display_name']) < 2) {
+            return new JsonResponse(['error' => 'Account name must contain at least two characters.'], 422);
+        }
 
         $key = (string) $request->header('Idempotency-Key', '');
         if (preg_match('/^[A-Za-z0-9._:-]{8,255}$/', $key) !== 1) {
@@ -38,9 +40,15 @@ final class VerinoxCustomerAccountController extends Controller
             $key,
             hash('sha256', json_encode($input, JSON_THROW_ON_ERROR)),
         );
-        if ($reservation['state'] === 'replay') return new JsonResponse($reservation['body'], $reservation['status']);
-        if ($reservation['state'] === 'in_progress') return new JsonResponse(['error' => 'Account creation is still processing. Retry with the same key.'], 202, ['Retry-After' => '2']);
-        if ($reservation['state'] === 'conflict') return new JsonResponse(['error' => 'This Idempotency-Key was used with different account data.'], 409);
+        if ($reservation['state'] === 'replay') {
+            return new JsonResponse($reservation['body'], $reservation['status']);
+        }
+        if ($reservation['state'] === 'in_progress') {
+            return new JsonResponse(['error' => 'Account creation is still processing. Retry with the same key.'], 202, ['Retry-After' => '2']);
+        }
+        if ($reservation['state'] === 'conflict') {
+            return new JsonResponse(['error' => 'This Idempotency-Key was used with different account data.'], 409);
+        }
 
         try {
             $payload = DB::transaction(function () use ($request, $actor, $input): array {
@@ -106,6 +114,7 @@ final class VerinoxCustomerAccountController extends Controller
 
         return new JsonResponse([
             'data' => $memberships->map(static function (VerinoxCustomerAccountMember $membership): array {
+                /** @var VerinoxCustomerAccount $account */
                 $account = $membership->account;
 
                 return [
@@ -138,6 +147,9 @@ final class VerinoxCustomerAccountController extends Controller
         }
 
         $customerAccount = $membership->account;
+        if (! $customerAccount instanceof VerinoxCustomerAccount) {
+            return new JsonResponse(['message' => 'Not found.'], 404);
+        }
 
         return new JsonResponse([
             'data' => [

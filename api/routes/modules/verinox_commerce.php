@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 use App\Modules\VerinoxCommerce\Interfaces\Api\V1\Controllers\PlatformVerinoxCustomerAccountController;
 use App\Modules\VerinoxCommerce\Interfaces\Api\V1\Controllers\PlatformVerinoxSupportTicketController;
-use App\Modules\VerinoxCommerce\Interfaces\Api\V1\Controllers\VerinoxCustomerSupportTicketController;
-use App\Modules\VerinoxCommerce\Interfaces\Api\V1\Controllers\VerinoxCustomerAccountController;
 use App\Modules\VerinoxCommerce\Interfaces\Api\V1\Controllers\VerinoxAccountInvitationController;
+use App\Modules\VerinoxCommerce\Interfaces\Api\V1\Controllers\VerinoxCustomerAccountController;
 use App\Modules\VerinoxCommerce\Interfaces\Api\V1\Controllers\VerinoxCustomerDataExportController;
+use App\Modules\VerinoxCommerce\Interfaces\Api\V1\Controllers\VerinoxCustomerSupportTicketController;
 use Illuminate\Support\Facades\Route;
 
 // User identity is global; customer-account membership is checked independently
@@ -22,7 +22,7 @@ Route::middleware(['throttle:api', 'auth:user_api', 'account.active'])
     });
 
 Route::middleware(['throttle:api', 'auth:user_api', 'account.active', 'throttle:auth-sensitive'])
-    ->post('verinox/my-data-export', [VerinoxCustomerDataExportController::class, 'show']);
+    ->post('/verinox/my-data-export', [VerinoxCustomerDataExportController::class, 'show']);
 
 Route::middleware(['throttle:api', 'auth:user_api', 'account.active'])
     ->prefix('verinox/account-invitations')
