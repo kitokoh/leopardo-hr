@@ -7,13 +7,13 @@ namespace Tests\Feature\VerinoxCommerce;
 use App\Core\Auth\Domain\Models\User;
 use App\Modules\VerinoxCommerce\Domain\Models\VerinoxCustomerAccount;
 use App\Modules\VerinoxCommerce\Domain\Models\VerinoxCustomerAccountMember;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
+use Tests\RefreshTenantDatabase;
 use Tests\TestCase;
 
 final class VerinoxCustomerAccountIsolationTest extends TestCase
 {
-    use RefreshDatabase;
+    use RefreshTenantDatabase;
 
     public function test_customer_only_lists_active_accounts_where_they_have_active_membership(): void
     {
@@ -26,7 +26,7 @@ final class VerinoxCustomerAccountIsolationTest extends TestCase
 
         $this->membership($visible, $user, 'owner', 'active');
         $this->membership($other, $otherUser, 'owner', 'active');
-        $this->membership($inactiveMembership, $user, 'member', 'suspended');
+        $this->membership($inactiveMembership, $user, 'member', 'inactive');
         $this->membership($suspended, $user, 'owner', 'active');
         Sanctum::actingAs($user, [], 'user_api');
 
