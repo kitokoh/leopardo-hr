@@ -87,7 +87,11 @@ final class VerinoxAccountMemberController extends Controller
         }
     }
 
-    /** @param array<string, mixed> $metadata */
+    /**
+     * @param array<string, mixed> $metadata
+     * @param array<string, mixed> $oldValues
+     * @param array<string, mixed> $newValues
+     */
     private function audit(Request $request, User $user, VerinoxCustomerAccount $account, string $action, array $metadata, array $oldValues = [], array $newValues = ['membership_status' => 'active']): void
     {
         AuditLog::query()->create([

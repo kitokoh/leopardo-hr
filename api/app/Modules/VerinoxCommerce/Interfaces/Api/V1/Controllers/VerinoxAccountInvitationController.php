@@ -357,7 +357,11 @@ final class VerinoxAccountInvitationController extends Controller
         return hash_hmac('sha256', mb_strtolower(trim($email)), $key);
     }
 
-    /** @param array<string, mixed> $metadata */
+    /**
+     * @param array<string, mixed> $metadata
+     * @param array<string, mixed> $oldValues
+     * @param array<string, mixed> $newValues
+     */
     private function audit(Request $request, User $user, VerinoxCustomerAccount $account, string $action, array $metadata, array $oldValues = [], array $newValues = ['membership_status' => 'active']): void
     {
         AuditLog::query()->create([
