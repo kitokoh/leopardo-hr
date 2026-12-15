@@ -43,7 +43,10 @@ final class VerinoxAccountMemberRevocationTest extends TestCase
 
         self::assertDatabaseHas('verinox_customer_account_members', ['id' => $memberMembership->id, 'status' => 'revoked']);
         self::assertDatabaseHas('verinox_customer_account_members', ['id' => $ownerMembership->id, 'status' => 'active']);
-        self::assertSame(1, AuditLog::query()->where('action', 'verinox.customer_account.member_removed')->where('auditable_id', $account->id)->count());
+        $audit = AuditLog::query()->where('action', 'verinox.customer_account.member_removed')->first();
+        self::assertNotNull($audit);
+        self::assertNull($audit->auditable_id);
+        self::assertSame($account->id, $audit->metadata['customer_account_id']);
 
         Sanctum::actingAs($member, [], 'user_api');
         $this->getJson('/api/v1/verinox/customer-accounts')->assertOk()->assertJsonCount(0, 'data');

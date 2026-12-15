@@ -71,7 +71,8 @@ final class VerinoxCustomerAccountController extends Controller
                 AuditLog::query()->create([
                     'company_id' => null, 'user_id' => null, 'action' => 'verinox.customer_account.self_created', 'module' => 'verinox',
                     'request_id' => function_exists('correlation_id') ? correlation_id() : null,
-                    'auditable_type' => VerinoxCustomerAccount::class, 'auditable_id' => $account->getKey(),
+                    // The shared audit table uses a BIGINT morph ID; Verinox account IDs are UUIDs.
+                    'auditable_type' => null, 'auditable_id' => null,
                     'old_values' => [], 'new_values' => ['status' => 'active', 'currency' => 'TRY'],
                     'ip_address' => $request->ip(), 'user_agent' => $request->userAgent() !== null ? substr($request->userAgent(), 0, 500) : null,
                     'metadata' => ['customer_account_id' => $account->getKey(), 'customer_user_id' => $owner->getKey(), 'role' => VerinoxCustomerAccountRole::Owner->value],

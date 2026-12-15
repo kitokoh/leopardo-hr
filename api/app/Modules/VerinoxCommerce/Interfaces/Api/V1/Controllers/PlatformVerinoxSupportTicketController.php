@@ -161,10 +161,11 @@ final class PlatformVerinoxSupportTicketController extends Controller
         AuditLog::query()->create([
             'company_id' => null, 'user_id' => null, 'action' => $action, 'module' => 'verinox',
             'request_id' => function_exists('correlation_id') ? correlation_id() : null,
-            'auditable_type' => VerinoxSupportTicket::class, 'auditable_id' => $ticket->getKey(),
+            // The shared audit table uses a BIGINT morph ID; Verinox ticket IDs are UUIDs.
+            'auditable_type' => null, 'auditable_id' => null,
             'old_values' => [], 'new_values' => ['status' => $ticket->status],
             'ip_address' => $request->ip(), 'user_agent' => $request->userAgent() !== null ? substr($request->userAgent(), 0, 500) : null,
-            'metadata' => ['platform_super_admin_id' => $actor->getKey(), 'customer_account_id' => $ticket->customer_account_id] + $extra,
+            'metadata' => ['platform_super_admin_id' => $actor->getKey(), 'customer_account_id' => $ticket->customer_account_id, 'ticket_id' => $ticket->getKey()] + $extra,
             'created_at' => now(),
         ]);
     }
@@ -175,7 +176,8 @@ final class PlatformVerinoxSupportTicketController extends Controller
         AuditLog::query()->create([
             'company_id' => null, 'user_id' => null, 'action' => $action, 'module' => 'verinox',
             'request_id' => function_exists('correlation_id') ? correlation_id() : null,
-            'auditable_type' => VerinoxSupportTicket::class, 'auditable_id' => $details['ticket_id'] ?? null,
+            // Keep UUID subject IDs in metadata instead of the shared BIGINT morph column.
+            'auditable_type' => null, 'auditable_id' => null,
             'old_values' => [], 'new_values' => [], 'ip_address' => $request->ip(),
             'user_agent' => $request->userAgent() !== null ? substr($request->userAgent(), 0, 500) : null,
             'metadata' => ['platform_super_admin_id' => $actor->getKey()] + $details,

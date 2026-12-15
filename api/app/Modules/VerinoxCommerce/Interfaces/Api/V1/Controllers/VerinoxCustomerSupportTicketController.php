@@ -17,9 +17,11 @@ use App\Modules\VerinoxCommerce\Interfaces\Api\V1\Requests\ListVerinoxCustomerSu
 use App\Modules\VerinoxCommerce\Interfaces\Api\V1\Requests\ReplyVerinoxCustomerSupportTicketRequest;
 use App\Modules\VerinoxCommerce\Interfaces\Api\V1\Requests\StoreVerinoxCustomerSupportTicketRequest;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 
 /** Support conversations authenticated and isolated by active Verinox membership. */
 final class VerinoxCustomerSupportTicketController extends Controller
@@ -80,7 +82,7 @@ final class VerinoxCustomerSupportTicketController extends Controller
             $idempotency->complete($reservation['id'], 201, $payload);
 
             return new JsonResponse($payload, 201);
-        } catch (\Symfony\Component\HttpKernel\Exception\HttpExceptionInterface $exception) {
+        } catch (HttpExceptionInterface $exception) {
             $idempotency->release($reservation['id']);
             throw $exception;
         } catch (\Throwable) {
@@ -134,10 +136,10 @@ final class VerinoxCustomerSupportTicketController extends Controller
             $idempotency->release($reservation['id']);
 
             return new JsonResponse(['error' => 'Ticket kapatılmış; yanıt verilemez.'], 409);
-        } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $exception) {
+        } catch (ModelNotFoundException $exception) {
             $idempotency->release($reservation['id']);
             throw $exception;
-        } catch (\Symfony\Component\HttpKernel\Exception\HttpExceptionInterface $exception) {
+        } catch (HttpExceptionInterface $exception) {
             $idempotency->release($reservation['id']);
             throw $exception;
         } catch (\Throwable) {
@@ -171,10 +173,10 @@ final class VerinoxCustomerSupportTicketController extends Controller
             $idempotency->complete($reservation['id'], 200, $payload);
 
             return new JsonResponse($payload);
-        } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $exception) {
+        } catch (ModelNotFoundException $exception) {
             $idempotency->release($reservation['id']);
             throw $exception;
-        } catch (\Symfony\Component\HttpKernel\Exception\HttpExceptionInterface $exception) {
+        } catch (HttpExceptionInterface $exception) {
             $idempotency->release($reservation['id']);
             throw $exception;
         } catch (\Throwable) {
@@ -240,10 +242,11 @@ final class VerinoxCustomerSupportTicketController extends Controller
             // public Verinox identities stay in metadata and are never misattributed as employees.
             'company_id' => null, 'user_id' => null, 'action' => $action, 'module' => 'verinox',
             'request_id' => function_exists('correlation_id') ? correlation_id() : null,
-            'auditable_type' => VerinoxSupportTicket::class, 'auditable_id' => $ticket->getKey(),
+            // The shared audit table uses a BIGINT morph ID; Verinox ticket IDs are UUIDs.
+            'auditable_type' => null, 'auditable_id' => null,
             'old_values' => [], 'new_values' => ['status' => $ticket->status],
             'ip_address' => $request->ip(), 'user_agent' => $request->userAgent() !== null ? substr($request->userAgent(), 0, 500) : null,
-            'metadata' => ['customer_account_id' => $ticket->customer_account_id, 'customer_user_id' => $user->getKey()], 'created_at' => now(),
+            'metadata' => ['ticket_id' => $ticket->getKey(), 'customer_account_id' => $ticket->customer_account_id, 'customer_user_id' => $user->getKey()], 'created_at' => now(),
         ]);
     }
 
