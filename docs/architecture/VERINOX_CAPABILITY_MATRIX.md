@@ -7,7 +7,7 @@ Dernière mise à jour : 13 décembre 2026. Cette matrice distingue une interfac
 | Espace | Public visé | Propriétaire technique | Capacités présentes | Capacités bloquées ou absentes |
 | --- | --- | --- | --- | --- |
 | Site public `front/web/verinox-app` | Visiteurs et prospects | Vitrine, contenu et contact | Pages produit et institutionnelles, guides, annonces, catalogue de référence, contact derrière BFF et feature flag | Recherche registrar réelle, prix autoritatifs, commande, paiement, statut de service |
-| Compte client `front/web/verinox-console-app` | Identités publiques vérifiées | Authentification globale + VerinoxCommerce | Inscription vérifiée, connexion, récupération, profil, changement d’adresse vérifié, changement/révocation de sessions, comptes clients isolés, invitations de membres avec code e-mail, annulation propriétaire, export Verinox limité, tickets et boîte de notifications | Gestion des rôles et révocation des membres déjà acceptés, services, domaines, commandes, factures, paiements et export des produits futurs |
+| Compte client `front/web/verinox-console-app` | Identités publiques vérifiées | Authentification globale + VerinoxCommerce | Inscription vérifiée, connexion, récupération, profil, changement d’adresse vérifié, changement/révocation de sessions, comptes clients isolés, invitations de membres avec code e-mail, révocation propriétaire d’un membre accepté, annulation propriétaire, export Verinox limité, tickets et boîte de notifications | Gestion des rôles, transfert du propriétaire, services, domaines, commandes, factures, paiements et export des produits futurs |
 | Opérations `front/web/verinox-admin-app` | Opérateurs plateforme | Platform permissions + VerinoxCommerce | Annuaire, création/suspension de compte, file de support, réponses et triage audités, MFA | Inviter/révoquer les membres, vue unifiée client, domaines, hébergement, VDS, sauvegardes, paiement, remboursement, facture |
 | API Laravel | Navigateur via BFF, workers et opérateurs | Modules et BC propriétaires | Identité, comptes Verinox, support texte, notifications in-app, journal d'audit | Commerce, domaines, hosting, compute et workflows de facturation/paiement Verinox |
 
@@ -37,7 +37,7 @@ Dernière mise à jour : 13 décembre 2026. Cette matrice distingue une interfac
 
 ## Décisions structurantes encore nécessaires
 
-- Membres : rôles et droits au-delà du membre lecture-seule, révocation d'un membre accepté, transfert du rôle owner et traitement des propriétaires qui quittent l'entreprise. Le premier flux d'invitation vérifiée est implémenté mais fermé par deux feature flags jusqu'à la préparation de l'e-mail.
+- Membres : rôles et droits au-delà du membre lecture-seule, transfert du rôle owner et traitement des propriétaires qui quittent l'entreprise. Le propriétaire peut retirer un membre actif; l’invitation vérifiée reste derrière deux feature flags jusqu’à la préparation de l’e-mail.
 - Consentement et conformité : textes turcs approuvés, versions, responsable de traitement, durées par type de données, exports, suppression, sauvegardes et demandes d'exercice de droits.
 - Support : horaires, SLA par priorité, attribution, escalade, e-mail, pièces jointes et règles d'analyse antivirus/rétention. Aucun délai SLA n'est codé tant qu'il n'est pas décidé.
 - Finance : identité du vendeur, KDV, devise, règles d'arrondi, facture électronique, paiements, remboursements et rapprochement.
@@ -58,3 +58,4 @@ Dernière mise à jour : 13 décembre 2026. Cette matrice distingue une interfac
 - [Module VerinoxCommerce](../../api/app/Modules/VerinoxCommerce/README.md)
 - [Portail client Verinox](../../front/web/README.md#verinox-customer-console)
 - [Console opérateur Verinox](../../front/web/README.md#verinox-operator-console)
+
