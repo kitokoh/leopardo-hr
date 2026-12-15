@@ -10,9 +10,9 @@
         "axios": "^1.22.0",
         "concurrently": "^10.1.0",
         "laravel-vite-plugin": "^3.2.1",
-        "postcss": "^8.5.34",
+        "postcss": "^8.5.35",
         "tailwindcss": "^4.2.4",
-        "vite": "^8.4.1"
+        "vite": "^8.4.2"
     },
     "dependencies": {
         "@tailwindcss/postcss": "^4.3.5"
