@@ -990,6 +990,18 @@
       "to": "BC-02",
       "baseline": false,
       "note": "EVENTS -> TENANT — EventPublicationService resout le Company du tenant courant pour publier le fait d'evenement (nom d'organisateur, fuseau). Lecture seule du tenant, aucune ecriture dans Core/Tenant."
+    },
+    {
+      "from": "BC-45",
+      "to": "BC-03",
+      "baseline": false,
+      "note": "VERINOX_COMMERCE -> IDENTITY — les comptes client Verinox rattachent une appartenance a un Utilisateur (owner/member) et les tickets support lisent le demandeur et l'operateur comme acteurs. Les controleurs ecrivent aussi l'AuditLog des changements d'identite publique et des actions operateur. Aucune donnee d'identite n'est exposee au-dela du nom affiche : l'autorisation reste portee par l'appartenance Verinox. Arete identique a BC-36/BC-40/BC-44 -> BC-03."
+    },
+    {
+      "from": "BC-45",
+      "to": "BC-02",
+      "baseline": false,
+      "note": "VERINOX_COMMERCE -> TENANT — le triage operateur des tickets support est reserve aux SuperAdmin plateforme (relation operateur du modele VerinoxSupportTicket). Les comptes Verinox ne sont pas des tenants Leopardo : aucune table tenant n'est lue ni ecrite, seule l'identite de l'operateur est referencee."
     }
   ]
 }
