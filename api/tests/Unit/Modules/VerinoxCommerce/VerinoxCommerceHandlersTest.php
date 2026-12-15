@@ -7,6 +7,7 @@ namespace Tests\Unit\Modules\VerinoxCommerce;
 use App\Modules\VerinoxCommerce\Interfaces\Api\V1\Controllers\PlatformVerinoxCustomerAccountController;
 use App\Modules\VerinoxCommerce\Interfaces\Api\V1\Controllers\PlatformVerinoxSupportTicketController;
 use App\Modules\VerinoxCommerce\Interfaces\Api\V1\Controllers\VerinoxAccountInvitationController;
+use App\Modules\VerinoxCommerce\Interfaces\Api\V1\Controllers\VerinoxAccountMemberController;
 use App\Modules\VerinoxCommerce\Interfaces\Api\V1\Controllers\VerinoxCustomerAccountController;
 use App\Modules\VerinoxCommerce\Interfaces\Api\V1\Controllers\VerinoxCustomerDataExportController;
 use App\Modules\VerinoxCommerce\Interfaces\Api\V1\Controllers\VerinoxCustomerSupportTicketController;
@@ -77,7 +78,7 @@ final class VerinoxCommerceHandlersTest extends TestCase
         yield 'platform ticket triage' => [PlatformVerinoxSupportTicketController::class, 'triage', TriagePlatformVerinoxSupportTicketRequest::class];
         yield 'invitation invite' => [VerinoxAccountInvitationController::class, 'invite', InviteVerinoxAccountRequest::class];
         yield 'invitation revoke' => [VerinoxAccountInvitationController::class, 'revoke', RevokeVerinoxAccountInvitationRequest::class];
-        yield 'account member removal' => [VerinoxAccountInvitationController::class, 'removeMember', RemoveVerinoxAccountMemberRequest::class];
+        yield 'account member removal' => [VerinoxAccountMemberController::class, 'removeMember', RemoveVerinoxAccountMemberRequest::class];
         yield 'invitation accept' => [VerinoxAccountInvitationController::class, 'accept', AcceptVerinoxAccountInvitationRequest::class];
         yield 'data export' => [VerinoxCustomerDataExportController::class, 'show', ExportVerinoxCustomerDataRequest::class];
         yield 'customer tickets list' => [VerinoxCustomerSupportTicketController::class, 'index', ListVerinoxCustomerSupportTicketsRequest::class];
