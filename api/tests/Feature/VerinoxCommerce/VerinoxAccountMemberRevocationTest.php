@@ -63,6 +63,31 @@ final class VerinoxAccountMemberRevocationTest extends TestCase
         self::assertDatabaseMissing('audit_logs', ['action' => 'verinox.customer_account.member_removed']);
     }
 
+    public function test_member_and_owner_of_another_account_cannot_remove_the_membership(): void
+    {
+        $owner = User::factory()->create();
+        $otherOwner = User::factory()->create();
+        $member = User::factory()->create();
+        $account = VerinoxCustomerAccount::query()->create(['display_name' => 'First account', 'status' => 'active']);
+        $otherAccount = VerinoxCustomerAccount::query()->create(['display_name' => 'Other account', 'status' => 'active']);
+        $this->membership($account, $owner, 'owner');
+        $memberMembership = $this->membership($account, $member, 'member');
+        $this->membership($otherAccount, $otherOwner, 'owner');
+
+        Sanctum::actingAs($otherOwner, [], 'user_api');
+        $this->deleteJson('/api/v1/verinox/customer-accounts/'.$account->id.'/members/'.$memberMembership->id, [
+            'reason' => 'Owner of another account.',
+        ], ['Idempotency-Key' => 'verinox-cross-account-0001'])->assertNotFound();
+
+        Sanctum::actingAs($member, [], 'user_api');
+        $this->deleteJson('/api/v1/verinox/customer-accounts/'.$account->id.'/members/'.$memberMembership->id, [
+            'reason' => 'A member cannot remove self.',
+        ], ['Idempotency-Key' => 'verinox-member-self-0001'])->assertNotFound();
+
+        self::assertDatabaseHas('verinox_customer_account_members', ['id' => $memberMembership->id, 'status' => 'active']);
+        self::assertDatabaseMissing('audit_logs', ['action' => 'verinox.customer_account.member_removed']);
+    }
+
     private function membership(VerinoxCustomerAccount $account, User $user, string $role): VerinoxCustomerAccountMember
     {
         return VerinoxCustomerAccountMember::query()->create([
