@@ -136,7 +136,9 @@ final class PublicNotificationService implements PublicClientNotifier
         try {
             /** @var User|null $client */
             $client = User::query()->find($clientId);
-            if (! $client instanceof User) return false;
+            if (! $client instanceof User) {
+                return false;
+            }
 
             return $this->write(
                 client: $client,

@@ -65,7 +65,7 @@ final class VerinoxCustomerDataExportController extends Controller
                     'invitation_id' => $invitation->getKey(), 'account_name' => $invitation->account?->display_name,
                     'recipient_email' => (int) $invitation->invited_by_user_id === (int) $user->getKey() ? $invitation->recipient_email : null,
                     'role' => $invitation->role, 'created_at' => $invitation->created_at?->toIso8601String(),
-                    'expires_at' => $invitation->expires_at?->toIso8601String(),
+                    'expires_at' => $invitation->expires_at->toIso8601String(),
                     'accepted_at' => $invitation->accepted_at?->toIso8601String(), 'revoked_at' => $invitation->revoked_at?->toIso8601String(),
                 ])->values()->all(),
                 'support_tickets' => $tickets->map(static fn (VerinoxSupportTicket $ticket): array => [

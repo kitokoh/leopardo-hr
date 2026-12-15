@@ -67,7 +67,9 @@ readonly class UserAuthService
     public function verifyExistingEmail(User $user, ?string $password = null, ?string $deviceName = null): array
     {
         $changes = ['email_verified_at' => now()];
-        if ($password !== null) $changes['password_hash'] = Hash::make($password);
+        if ($password !== null) {
+            $changes['password_hash'] = Hash::make($password);
+        }
         $user->forceFill($changes)->save();
         $user->tokens()->delete();
         \Illuminate\Support\Facades\DB::table('public.verinox_user_password_reset_tokens')->where('user_id', $user->getKey())->delete();

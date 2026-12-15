@@ -7,12 +7,12 @@ namespace App\Modules\VerinoxCommerce\Infrastructure\Mail;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldBeEncrypted;
 use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Address;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
-use Illuminate\Mail\Mailable;
 
-final class VerinoxAccountInvitationMail extends Mailable implements ShouldQueue, ShouldBeEncrypted
+final class VerinoxAccountInvitationMail extends Mailable implements ShouldBeEncrypted, ShouldQueue
 {
     use Queueable;
 

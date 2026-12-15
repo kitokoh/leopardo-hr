@@ -30,8 +30,11 @@ use Illuminate\Support\Str;
 final class VerinoxRegistrationController extends Controller
 {
     private const CODE_TTL_MINUTES = 20;
+
     private const MAX_ATTEMPTS = 5;
+
     private const MAX_SENDS_PER_HOUR = 5;
+
     private const RESEND_DELAY_SECONDS = 60;
 
     public function __construct(

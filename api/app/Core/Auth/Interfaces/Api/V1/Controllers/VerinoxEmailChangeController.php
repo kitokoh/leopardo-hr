@@ -14,7 +14,6 @@ use App\Core\Auth\Interfaces\Api\V1\Requests\StartVerinoxEmailChangeRequest;
 use App\Core\Auth\Interfaces\Api\V1\Requests\VerifyVerinoxEmailChangeRequest;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -31,8 +30,11 @@ use Illuminate\Support\Str;
 final class VerinoxEmailChangeController extends Controller
 {
     private const CODE_TTL_MINUTES = 20;
+
     private const MAX_ATTEMPTS = 5;
+
     private const MAX_SENDS_PER_HOUR = 5;
+
     private const RESEND_DELAY_SECONDS = 60;
 
     public function __construct(

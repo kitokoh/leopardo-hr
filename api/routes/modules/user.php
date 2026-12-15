@@ -8,12 +8,12 @@
  */
 
 use App\Core\Auth\Interfaces\Api\V1\Controllers\PublicAccountController;
-use App\Core\Auth\Interfaces\Api\V1\Controllers\VerinoxUserPasswordResetController;
-use App\Core\Auth\Interfaces\Api\V1\Controllers\VerinoxRegistrationController;
-use App\Core\Auth\Interfaces\Api\V1\Controllers\VerinoxEmailChangeController;
 use App\Core\Auth\Interfaces\Api\V1\Controllers\PublicDeviceTokenController;
 use App\Core\Auth\Interfaces\Api\V1\Controllers\PublicPhoneOtpController;
 use App\Core\Auth\Interfaces\Api\V1\Controllers\UserAuthController;
+use App\Core\Auth\Interfaces\Api\V1\Controllers\VerinoxEmailChangeController;
+use App\Core\Auth\Interfaces\Api\V1\Controllers\VerinoxRegistrationController;
+use App\Core\Auth\Interfaces\Api\V1\Controllers\VerinoxUserPasswordResetController;
 use App\Modules\Billing\Interfaces\Api\V1\Controllers\CompanyRequestController;
 use App\Modules\HR\Interfaces\Api\V1\Controllers\CompanyIntegrationRequestController;
 use App\Modules\HR\Interfaces\Api\V1\Controllers\UserEmployeeLinkController;

@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\DB;
 final class PurgeVerinoxAccountInvitationsCommand extends Command
 {
     protected $signature = 'verinox:purge-account-invitations';
+
     protected $description = 'Remove expired, accepted and revoked Verinox invitation records';
 
     public function handle(): int
@@ -20,6 +21,7 @@ final class PurgeVerinoxAccountInvitationsCommand extends Command
             ->orWhereNotNull('revoked_at')
             ->delete();
         $this->info(sprintf('Verinox invitation records purged: %d.', $deleted));
+
         return self::SUCCESS;
     }
 }

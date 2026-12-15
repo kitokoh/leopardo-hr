@@ -22,8 +22,8 @@ use ReflectionNamedType;
 final class VerinoxPublicAccountHandlersTest extends TestCase
 {
     /**
-     * @param class-string $controller
-     * @param class-string<FormRequest> $request
+     * @param  class-string  $controller
+     * @param  class-string<FormRequest>  $request
      */
     #[DataProvider('handlers')]
     public function test_account_handler_and_form_request_are_loadable(string $controller, string $method, string $request): void

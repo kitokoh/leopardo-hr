@@ -45,7 +45,7 @@ final class VerinoxAccountInvitationController extends Controller
 
         return new JsonResponse(['data' => $invitations->map(static fn (VerinoxCustomerAccountInvitation $invitation): array => [
             'id' => $invitation->getKey(), 'account_name' => $invitation->account?->display_name,
-            'expires_at' => $invitation->expires_at?->toIso8601String(), 'created_at' => $invitation->created_at?->toIso8601String(),
+            'expires_at' => $invitation->expires_at->toIso8601String(), 'created_at' => $invitation->created_at?->toIso8601String(),
         ])->values()]);
     }
 
@@ -62,7 +62,7 @@ final class VerinoxAccountInvitationController extends Controller
 
         return new JsonResponse(['data' => $invitations->map(static fn (VerinoxCustomerAccountInvitation $invitation): array => [
             'id' => $invitation->getKey(), 'email' => $invitation->recipient_email,
-            'expires_at' => $invitation->expires_at?->toIso8601String(), 'created_at' => $invitation->created_at?->toIso8601String(),
+            'expires_at' => $invitation->expires_at->toIso8601String(), 'created_at' => $invitation->created_at?->toIso8601String(),
         ])->values(), 'members' => $members->map(static fn (VerinoxCustomerAccountMember $member): array => [
             'user_id' => $member->user_id, 'email' => $member->user?->email,
             'name' => trim(($member->user->first_name ?? '').' '.($member->user->last_name ?? '')),
@@ -289,7 +289,7 @@ final class VerinoxAccountInvitationController extends Controller
             $result = DB::transaction(function () use ($request, $user, $invitationId, $input): array {
                 $actor = User::query()->whereKey($user->getKey())->where('status', 'active')->whereNotNull('email_verified_at')->whereNull('deletion_requested_at')->lockForUpdate()->first();
                 $invitation = VerinoxCustomerAccountInvitation::query()->whereKey($invitationId)->lockForUpdate()->first();
-                if (! $actor || ! $invitation || $invitation->accepted_at || $invitation->revoked_at || ! $invitation->expires_at?->isFuture()
+                if (! $actor || ! $invitation || $invitation->accepted_at || $invitation->revoked_at || ! $invitation->expires_at->isFuture()
                     || ! hash_equals($invitation->email_hash, $this->emailHash((string) $actor->email)) || (int) $invitation->attempts >= self::MAX_ATTEMPTS) {
                     return ['state' => 'invalid'];
                 }

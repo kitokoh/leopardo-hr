@@ -53,6 +53,7 @@ use App\Modules\SearchIntelligence\Providers\SearchIntelligenceServiceProvider;
 use App\Modules\Showcase\Providers\ShowcaseServiceProvider;
 use App\Modules\Trade\Providers\TradeServiceProvider;
 use App\Modules\TravelAgency\Providers\TravelAgencyServiceProvider;
+use App\Modules\VerinoxCommerce\Providers\VerinoxCommerceServiceProvider;
 use App\Modules\Vtc\Providers\VtcServiceProvider;
 use App\Providers\AppServiceProvider;
 use App\Providers\AuthServiceProvider;
@@ -145,4 +146,6 @@ return [
     // manifest `events` au catalogue des solutions (sans lui, SolutionActivator
     // refuse l'activation au provisioning, fail-closed).
     EventsServiceProvider::class,
+    // VERINOX COMMERCE (#10533) — comptes client Verinox et file support.
+    VerinoxCommerceServiceProvider::class,
 ];
