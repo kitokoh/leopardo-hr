@@ -1,0 +1,77 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Feature\VerinoxCommerce;
+
+use App\Core\Auth\Domain\Models\AuditLog;
+use App\Core\Auth\Domain\Models\User;
+use App\Modules\VerinoxCommerce\Domain\Models\VerinoxCustomerAccount;
+use App\Modules\VerinoxCommerce\Domain\Models\VerinoxCustomerAccountMember;
+use Laravel\Sanctum\Sanctum;
+use Tests\RefreshTenantDatabase;
+use Tests\TestCase;
+
+final class VerinoxAccountMemberRevocationTest extends TestCase
+{
+    use RefreshTenantDatabase;
+
+    public function test_owner_can_revoke_an_accepted_member_and_the_action_is_audited(): void
+    {
+        $owner = User::factory()->create();
+        $member = User::factory()->create();
+        $account = VerinoxCustomerAccount::query()->create(['display_name' => 'Verinox team', 'status' => 'active']);
+        $ownerMembership = $this->membership($account, $owner, 'owner');
+        $memberMembership = $this->membership($account, $member, 'member');
+        Sanctum::actingAs($owner, [], 'user_api');
+
+        $path = '/api/v1/verinox/customer-accounts/'.$account->id.'/members/'.$memberMembership->id;
+        $body = [
+            'reason' => 'The customer requested access removal.',
+        ];
+        $headers = ['Idempotency-Key' => 'verinox-member-remove-001'];
+
+        $this->deleteJson($path, $body, $headers)
+            ->assertOk()
+            ->assertJsonPath('data.id', $memberMembership->id)
+            ->assertJsonPath('data.status', 'revoked');
+        $this->deleteJson($path, $body, $headers)
+            ->assertOk()
+            ->assertJsonPath('data.status', 'revoked');
+
+        self::assertDatabaseHas('verinox_customer_account_members', ['id' => $memberMembership->id, 'status' => 'revoked']);
+        self::assertDatabaseHas('verinox_customer_account_members', ['id' => $ownerMembership->id, 'status' => 'active']);
+        self::assertSame(1, AuditLog::query()->where('action', 'verinox.customer_account.member_removed')->where('auditable_id', $account->id)->count());
+
+        Sanctum::actingAs($member, [], 'user_api');
+        $this->getJson('/api/v1/verinox/customer-accounts')->assertOk()->assertJsonCount(0, 'data');
+    }
+
+    public function test_owner_cannot_remove_the_owner_membership(): void
+    {
+        $owner = User::factory()->create();
+        $account = VerinoxCustomerAccount::query()->create(['display_name' => 'Verinox owner', 'status' => 'active']);
+        $ownerMembership = $this->membership($account, $owner, 'owner');
+        Sanctum::actingAs($owner, [], 'user_api');
+
+        $this->deleteJson('/api/v1/verinox/customer-accounts/'.$account->id.'/members/'.$ownerMembership->id, [
+            'reason' => 'Owner transfer is not available.',
+        ], ['Idempotency-Key' => 'verinox-owner-remove-0001'])
+            ->assertConflict();
+
+        self::assertDatabaseHas('verinox_customer_account_members', ['id' => $ownerMembership->id, 'status' => 'active']);
+        self::assertDatabaseMissing('audit_logs', ['action' => 'verinox.customer_account.member_removed']);
+    }
+
+    private function membership(VerinoxCustomerAccount $account, User $user, string $role): VerinoxCustomerAccountMember
+    {
+        return VerinoxCustomerAccountMember::query()->create([
+            'customer_account_id' => $account->id,
+            'user_id' => $user->id,
+            'role' => $role,
+            'status' => 'active',
+            'joined_at' => now(),
+        ]);
+    }
+}
+
