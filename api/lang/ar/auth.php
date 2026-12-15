@@ -37,4 +37,5 @@ return [
     'public_account_deletion_confirmation_required' => 'أدخل كلمة التأكيد لحذف حسابك.',
     'audit_access_principal_only' => 'الوصول مقصور على المسؤول الرئيسي',
     'audit_actor_system' => 'النظام',
+    'verinox_registration_code_invalid' => 'الرمز غير صالح أو ربما انتهت صلاحيته.',
 ];

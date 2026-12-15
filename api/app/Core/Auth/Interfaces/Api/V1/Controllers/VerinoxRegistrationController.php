@@ -196,7 +196,7 @@ final class VerinoxRegistrationController extends Controller
         }, 3);
 
         if ($result['state'] !== 'created' || ! isset($result['result'])) {
-            return new JsonResponse(['error' => 'Kod geçersiz veya süresi dolmuş olabilir.'], 422);
+            return new JsonResponse(['error' => __('auth.verinox_registration_code_invalid')], 422);
         }
 
         $issued = $result['result'];

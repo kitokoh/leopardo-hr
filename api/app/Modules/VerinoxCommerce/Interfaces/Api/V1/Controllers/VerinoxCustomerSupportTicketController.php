@@ -86,7 +86,7 @@ final class VerinoxCustomerSupportTicketController extends Controller
         } catch (\Throwable) {
             $idempotency->release($reservation['id']);
 
-            return new JsonResponse(['error' => 'Le ticket n’a pas pu être créé. Réessayez plus tard.'], 503);
+            return new JsonResponse(['error' => __('verinox.support_ticket_create_failed')], 503);
         }
     }
 
@@ -143,7 +143,7 @@ final class VerinoxCustomerSupportTicketController extends Controller
         } catch (\Throwable) {
             $idempotency->release($reservation['id']);
 
-            return new JsonResponse(['error' => 'Yanıt gönderilemedi. Daha sonra tekrar deneyin.'], 503);
+            return new JsonResponse(['error' => __('verinox.support_ticket_reply_failed')], 503);
         }
     }
 
@@ -180,7 +180,7 @@ final class VerinoxCustomerSupportTicketController extends Controller
         } catch (\Throwable) {
             $idempotency->release($reservation['id']);
 
-            return new JsonResponse(['error' => 'Ticket kapatılamadı. Daha sonra tekrar deneyin.'], 503);
+            return new JsonResponse(['error' => __('verinox.support_ticket_close_failed')], 503);
         }
     }
 
@@ -217,17 +217,17 @@ final class VerinoxCustomerSupportTicketController extends Controller
     {
         $key = (string) $request->header('Idempotency-Key', '');
         if (preg_match('/^[A-Za-z0-9._:-]{8,255}$/', $key) !== 1) {
-            return new JsonResponse(['error' => 'Clé Idempotency-Key invalide.'], 400);
+            return new JsonResponse(['error' => __('verinox.idempotency_key_invalid')], 400);
         }
         $result = $store->begin('verinox.support.'.$scope, $key, hash('sha256', json_encode($input, JSON_THROW_ON_ERROR)));
         if ($result['state'] === 'replay') {
             return new JsonResponse($result['body'], $result['status']);
         }
         if ($result['state'] === 'in_progress') {
-            return new JsonResponse(['error' => 'La demande est en cours. Réessayez avec la même clé.'], 202, ['Retry-After' => '2']);
+            return new JsonResponse(['error' => __('verinox.request_in_progress')], 202, ['Retry-After' => '2']);
         }
         if ($result['state'] === 'conflict') {
-            return new JsonResponse(['error' => 'La clé a déjà servi à une autre demande.'], 409);
+            return new JsonResponse(['error' => __('verinox.idempotency_key_conflict')], 409);
         }
 
         return $result;

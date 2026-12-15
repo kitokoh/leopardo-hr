@@ -37,4 +37,5 @@ return [
     'public_account_deletion_confirmation_required' => 'Hesabınızı silmek için onay kelimesini girin.',
     'audit_access_principal_only' => 'Erişim yalnızca asıl yöneticiye açıktır',
     'audit_actor_system' => 'Sistem',
+    'verinox_registration_code_invalid' => 'Kod geçersiz veya süresi dolmuş olabilir.',
 ];
