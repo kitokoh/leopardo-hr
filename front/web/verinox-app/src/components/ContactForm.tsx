@@ -1,5 +1,7 @@
 'use client';
 
+import Link from 'next/link';
+
 import { useState, type FormEvent } from 'react';
 
 type FormState = { kind: 'success' | 'error'; message: string } | null;
@@ -62,7 +64,7 @@ export default function ContactForm() {
       <div className="contact-field contact-field-wide"><label htmlFor="contact-message">Mesajınız</label><textarea id="contact-message" name="message" required minLength={10} maxLength={5000} rows={6} /></div>
     </div>
     <div className="contact-honeypot" aria-hidden="true"><label htmlFor="contact-website">Web sitesi</label><input id="contact-website" name="website" tabIndex={-1} autoComplete="off" /></div>
-    <label className="contact-consent"><input name="consent" type="checkbox" required /><span><a href="/gizlilik">Aydınlatma metnini</a> okudum ve talebime yanıt verilmesi amacıyla bilgilerimin işlenmesini kabul ediyorum.</span></label>
+    <label className="contact-consent"><input name="consent" type="checkbox" required /><span><Link href="/gizlilik">Aydınlatma metnini</Link> okudum ve talebime yanıt verilmesi amacıyla bilgilerimin işlenmesini kabul ediyorum.</span></label>
     <button className="button button-dark" type="submit" disabled={pending}>{pending ? 'Gönderiliyor…' : 'Talep gönder'}</button>
     <p className={`contact-status ${state?.kind ?? ''}`} role="status" aria-live="polite">{state?.message ?? ''}</p>
   </form>;

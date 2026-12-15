@@ -65,7 +65,10 @@ LOCALE_SHORT = {"fr": "FR", "en": "EN", "tr": "TR", "ar": "AR"}
 
 
 def esc(s) -> str:
-    return html.escape(str(s), quote=True)
+    # Les prompts multi-lignes sont préformatés dans les fiches HTML. Retirer
+    # les espaces en fin de ligne évite d'ajouter du bruit aux sorties générées.
+    value = "\n".join(line.rstrip() for line in str(s).splitlines())
+    return html.escape(value, quote=True)
 
 
 # ---------------------------------------------------------------------------
@@ -1160,7 +1163,7 @@ def build_calendrier_csv() -> str:
     vagues = cal.get("vagues") or []
 
     buf = io.StringIO()
-    w = csv.writer(buf, delimiter=";", quoting=csv.QUOTE_MINIMAL, lineterminator="\r\n")
+    w = csv.writer(buf, delimiter=";", quoting=csv.QUOTE_MINIMAL, lineterminator="\n")
     w.writerow([
         "ordre", "vague", "vague_nom", "id", "titre", "categorie", "format",
         "duree", "statut", "statut_libelle", "audience", "objectif", "cta",
@@ -1759,16 +1762,20 @@ def write_locale(out: Path, loc: str) -> int:
     (root / "scripts").mkdir(parents=True, exist_ok=True)
     (root / "assets").mkdir(parents=True, exist_ok=True)
 
-    (root / "index.html").write_text(page_home(loc), encoding="utf-8")
-    (root / "recap.html").write_text(page_recap(loc), encoding="utf-8")
-    (root / "calendrier.html").write_text(page_calendrier(loc), encoding="utf-8")
-    (root / "strategie.html").write_text(page_strategie(loc), encoding="utf-8")
-    (root / "profils-modules.html").write_text(page_profils_modules(loc), encoding="utf-8")
-    (root / "categories" / "index.html").write_text(page_categories_index(loc), encoding="utf-8")
+    def write_html(path: Path, content: str) -> None:
+        cleaned = "\n".join(line.rstrip() for line in content.splitlines()) + "\n"
+        path.write_text(cleaned, encoding="utf-8")
+
+    write_html(root / "index.html", page_home(loc))
+    write_html(root / "recap.html", page_recap(loc))
+    write_html(root / "calendrier.html", page_calendrier(loc))
+    write_html(root / "strategie.html", page_strategie(loc))
+    write_html(root / "profils-modules.html", page_profils_modules(loc))
+    write_html(root / "categories" / "index.html", page_categories_index(loc))
     for c in CATEGORIES:
-        (root / "categories" / f"{c['slug']}.html").write_text(page_category(loc, c["slug"]), encoding="utf-8")
+        write_html(root / "categories" / f"{c['slug']}.html", page_category(loc, c["slug"]))
     for s in SCRIPTS:
-        (root / "scripts" / f"{vid_slug(s['id'])}.html").write_text(page_script(loc, s), encoding="utf-8")
+        write_html(root / "scripts" / f"{vid_slug(s['id'])}.html", page_script(loc, s))
 
     # Le CSV et le Markdown sont des livrables production : une seule copie, en
     # francais, a la racine. Les autres locales y renvoient par un lien relatif.

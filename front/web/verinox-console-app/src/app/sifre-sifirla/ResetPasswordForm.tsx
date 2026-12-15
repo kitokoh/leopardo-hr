@@ -1,5 +1,7 @@
 'use client';
 
+import Link from 'next/link';
+
 import { useState, type FormEvent } from 'react';
 
 export default function ResetPasswordForm() {
@@ -45,6 +47,6 @@ export default function ResetPasswordForm() {
     <div className="field"><label htmlFor="reset-confirmation">Yeni parolayı doğrulayın</label><input id="reset-confirmation" name="confirmation" type="password" autoComplete="new-password" required minLength={12} maxLength={255} disabled={complete} /></div>
     {!complete && <button className="submit" type="submit" disabled={busy}>{busy ? 'Güncelleniyor…' : 'Yeni parolayı kaydet'}</button>}
     <p className={complete ? 'form-status success' : 'form-status'} role="status" aria-live="polite">{message}</p>
-    {complete && <a className="home-link" href="/giris">Giriş sayfasına git</a>}
+    {complete && <Link className="home-link" href="/giris">Giriş sayfasına git</Link>}
   </form>;
 }

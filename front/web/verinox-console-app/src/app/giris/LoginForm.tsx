@@ -1,8 +1,12 @@
 'use client';
 
+import Link from 'next/link';
+
 import { useState, type FormEvent } from 'react';
+import { useRouter } from 'next/navigation';
 
 export default function LoginForm() {
+  const router = useRouter();
   const [pending, setPending] = useState(false);
   const [error, setError] = useState('');
 
@@ -20,7 +24,7 @@ export default function LoginForm() {
         body: JSON.stringify({ email: form.get('email'), password: form.get('password') }),
       });
       if (response.ok) {
-        window.location.assign('/hesap');
+        router.replace('/hesap');
         return;
       }
       const result: unknown = await response.json().catch(() => null);
@@ -38,7 +42,7 @@ export default function LoginForm() {
     <div className="field"><label htmlFor="password">Parola</label><input autoComplete="current-password" id="password" name="password" type="password" required maxLength={1024} /></div>
     <button className="submit" type="submit" disabled={pending}>{pending ? 'Kontrol ediliyor…' : 'Güvenli şekilde giriş yap'}</button>
     <p className="error" role="status" aria-live="polite">{error}</p>
-    <a className="home-link" href="/parola-yardim">Parolanızı mı unuttunuz?</a>
-    <a className="home-link" href="/kayit">Yeni müşteri misiniz? Hesap oluşturun</a>
+    <Link className="home-link" href="/parola-yardim">Parolanızı mı unuttunuz?</Link>
+    <Link className="home-link" href="/kayit">Yeni müşteri misiniz? Hesap oluşturun</Link>
   </form>;
 }

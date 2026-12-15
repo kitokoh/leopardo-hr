@@ -1,8 +1,10 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
+import { useRouter } from 'next/navigation';
 
 export default function LoginForm() {
+  const router = useRouter();
   const [pending, setPending] = useState(false);
   const [error, setError] = useState('');
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -16,7 +18,7 @@ export default function LoginForm() {
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify({ email: data.get('email'), password: data.get('password'), two_fa_code: data.get('two_fa_code') }),
       });
-      if (response.ok) { window.location.assign('/operations'); return; }
+      if (response.ok) { router.replace('/operations'); return; }
       const result: unknown = await response.json().catch(() => null);
       const message = result && typeof result === 'object' && typeof (result as Record<string, unknown>).error === 'string'
         ? String((result as Record<string, unknown>).error)

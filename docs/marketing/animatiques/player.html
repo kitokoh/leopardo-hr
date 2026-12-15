@@ -56,7 +56,7 @@
 <main>
   <header>
     <h1>{{TITLE}}</h1>
-    <p>Animatiques de montage. Leopardo désigne la suite professionnelle; toute vitrine grand public doit montrer son identité indépendante : Zawqa, Tijaroq, Rouvana, Daryli, Rihlo, Pharmax, Rimaya ou Khedma. Le portail multi-vertical reste Leopardo Découvrir. Pour Retail, montrer Tijaroq au public et Leopardo dans l’espace de gestion. Noms de travail, à valider juridiquement avant diffusion.</p>
+    <p>Animatiques de montage. Leopardo désigne la suite professionnelle; chaque vitrine grand public garde son identité indépendante : Zawqa, Tijaroq, Rouvana, Daryli, Rihlo, Pharmax, Rimaya ou Khedma. Le portail multi-vertical reste Leopardo Découvrir. Les domaines sont des cibles et ne doivent pas apparaître comme actifs avant publication vérifiée.</p>
     <a href="SCRIPTS_MONTAGE.md">Scripts de montage et sources</a>
   </header>
   <div class="controls">
@@ -136,6 +136,7 @@ function loadFilm() {
   timeline.max = film.duration;
   frame.dataset.ratio = film.ratio;
   element('title').textContent = film.title;
+  document.querySelector('.brand').textContent = film.brandName || 'Leopardo';
   element('validation').textContent = film.validation;
   buttons = film.scenes.map((scene, i) => {
     const item = document.createElement('li');

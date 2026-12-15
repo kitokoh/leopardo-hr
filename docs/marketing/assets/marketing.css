@@ -250,8 +250,18 @@ body.loc-ar .status-steps .step{padding:5px 6px 5px 13px}
   .data-table{min-width:760px}
   .vague .data-table{min-width:0}
 }
+/* Video attached to a script: native controls, safe on mobile and in RTL. */
+.script-video{scroll-margin-block-start:130px}
+.script-video-player{display:block;width:min(100%,900px);aspect-ratio:16/9;
+  height:auto;object-fit:contain;background:#0b1220;border-radius:12px}
+.script-video-player.is-vertical{width:min(100%,360px);aspect-ratio:9/16}
+.script-video-player.is-square{width:min(100%,560px);aspect-ratio:1/1}
+.script-video-original{margin-block:1em}
+.script-video-original summary{cursor:pointer;font-weight:600;color:var(--brand)}
+.script-video :focus-visible,a[href="#script-video"]:focus-visible{
+  outline:3px solid var(--brand);outline-offset:3px}
 @media print{
-  .topbar,.footer,.toolbar,.uc-nav,.langswitch{display:none}
+  .topbar,.footer,.toolbar,.uc-nav,.langswitch,.script-video{display:none}
   body{background:#fff}
   .card,.panel,.table-wrap{box-shadow:none}
 }

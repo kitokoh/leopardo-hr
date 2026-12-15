@@ -28,7 +28,7 @@ export default function AccountInviteForm({ account, enabled }: { account: strin
         setMembers(Array.isArray(responseData.members) ? responseData.members : []);
       }
     } catch (cause) { setQueueError(cause instanceof Error ? cause.message : 'Ekip erişimi geçici olarak alınamıyor.'); }
-  }, [account, enabled]);
+  }, [account]);
 
   useEffect(() => { void refresh(); }, [refresh]);
 

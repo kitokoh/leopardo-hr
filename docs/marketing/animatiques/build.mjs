@@ -45,6 +45,7 @@ const marketingEntries = marketingData.scripts.map((script) => ({
   source: resolve(marketing, 'scripts', script.id.toLowerCase() + '.html'),
   segment: script.segment,
   ctaKind: script.cta_kind,
+  brandName: script.brand_identity?.name || 'Leopardo',
   originalStarts: script.beats.map(({ t }) => seconds(t.split('-')[0])),
 }));
 
@@ -157,7 +158,9 @@ function revise(entry) {
   const { id, duration, segment, originalStarts } = entry;
   const action = resourceActions[id] || (entry.ctaKind === 'aucun' ? 'Leopardo' : actions[segment]);
   assert(action, 'Segment inconnu : ' + segment);
-  const opening = { start: 0, label: angle.hook, direction: 'Poser le contexte par un plan ou un carton lisible.' };
+  const opening = { start: 0, label: angle.hook, direction: entry.brandName !== 'Leopardo'
+    ? 'Ouvrir sous l’identité publique ' + entry.brandName + '; utiliser uniquement les ressources visuelles réelles de cette vitrine.'
+    : 'Poser le contexte par un plan ou un carton lisible.' };
   const closing = {
     label: segment === 'activation' ? angle.proof : action,
     direction: segment === 'activation' ? 'Terminer sur l’écran exact attendu.'
@@ -168,7 +171,7 @@ function revise(entry) {
     return { ...entry, ...angle, scenes: [opening,
       { start: 1, label: '', direction: angle.capture },
       { start: 2.5, label: angle.proof, direction: 'Tenir l’état de résultat.' },
-      { start: 4, label: 'Leopardo', direction: 'Signature seule pour tenir dans le format.' },
+      { start: 4, label: entry.brandName, direction: 'Signature de marque seule pour tenir dans le format.' },
     ] };
   }
 
@@ -210,7 +213,7 @@ function markdown(family, entries) {
     '',
     '[Ouvrir les animatiques HTML](ANIMATIQUES_VIDEOS.html).',
     '',
-    'Édition de montage en français. Les sources donnent les briefs complets et le contexte. Les cartons, les plans et les points à vérifier ci-dessous constituent la version de production HTML. Les textes à l’écran doivent rester lisibles sans son. Les interviews utilisent les paroles validées de la personne filmée. Leopardo désigne la suite professionnelle; les plans de vitrines publiques doivent montrer leur identité indépendante (Zawqa, Tijaroq, Rouvana, Daryli, Rihlo, Pharmax, Rimaya, Khedma ou Leopardo Découvrir). Noms de travail, sous réserve de validation juridique.',
+    'Édition de montage en français. Les sources donnent les briefs complets et le contexte. Les cartons, les plans et les points à vérifier ci-dessous constituent la version de production HTML. Les textes à l’écran doivent rester lisibles sans son. Les interviews utilisent les paroles validées de la personne filmée. Leopardo désigne la suite professionnelle; les vitrines grand public gardent leur identité indépendante : Zawqa, Tijaroq, Rouvana, Daryli, Rihlo, Pharmax, Rimaya, Khedma ou Leopardo Découvrir. Les domaines restent des cibles; ne les présenter comme actifs qu’après validation de leur publication.',
     '',
     'Les captures de démonstration, les URL et les conditions du pilote ou de l’essai sont à vérifier avant diffusion. Pour une capture image par image, ouvrir le HTML avec le format du film et les paramètres `?film=IDENTIFIANT&at=0&capture=1`.',
     '',
@@ -221,6 +224,8 @@ function markdown(family, entries) {
         + relativeLink(family.folder, entry.source) + ') · [Animatique](ANIMATIQUES_VIDEOS.html?film='
         + encodeURIComponent(entry.id) + ')',
       '',
+      ...(entry.brandName && entry.brandName !== 'Leopardo'
+        ? ['**Identité publique à montrer :** ' + entry.brandName + '. Domaine cible, publication à vérifier.', ''] : []),
       '**À vérifier avant tournage.** ' + entry.validation,
       '',
       '| Temps | Texte écran | À l’image |',
@@ -252,8 +257,12 @@ const results = families.map((family) => {
 });
 assert.equal(records.size, 0, 'Scripts sans source traçable : ' + [...records.keys()].join(', '));
 for (const { family, entries } of results) {
-  const reels = entries.map(({ id, title, ratio, duration, validation, scenes }) => ({
-    id, title, ratio, duration, validation, scenes,
+  const reels = entries.map(({ id, title, ratio, duration, validation, brandName, scenes }) => ({
+    id, title, ratio, duration,
+    validation: brandName && brandName !== 'Leopardo'
+      ? 'Identité publique : ' + brandName + '. Domaine cible, publication à vérifier. ' + validation
+      : validation,
+    brandName: brandName || 'Leopardo', scenes,
   }));
   emit(resolve(family.folder, family.scripts), markdown(family, entries));
   emit(resolve(family.folder, 'ANIMATIQUES_VIDEOS.html'), template

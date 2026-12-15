@@ -4,6 +4,13 @@
 > **Méthode** : lecture des sources de vérité, comptage sur les fichiers, rendu réel de la page générée (Chromium, desktop 1440 px et mobile 390 px), et exécution du générateur.
 > **Issue liée** : #10002.
 
+> **Mise à jour du 2026-12-15 :** cet audit est un instantané historique. Pour
+> les identités aujourd’hui affichées dans le web et le mobile, suivre le
+> registre [`docs/DISTRIBUTION/MARQUES_ET_IDENTITES.md`](../DISTRIBUTION/MARQUES_ET_IDENTITES.md)
+> et les scripts de production actualisés dans
+> [`IDENTITES_MARQUES_VIDEOS.md`](IDENTITES_MARQUES_VIDEOS.md). Les anciens
+> noms indiqués plus bas ne sont plus les références de production.
+
 ---
 
 ## 1. Ce qui est déjà fait — et c'est solide

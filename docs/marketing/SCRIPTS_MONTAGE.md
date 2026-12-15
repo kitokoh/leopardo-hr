@@ -2,7 +2,7 @@
 
 [Ouvrir les animatiques HTML](ANIMATIQUES_VIDEOS.html).
 
-Édition de montage en français. Les sources donnent les briefs complets et le contexte. Les cartons, les plans et les points à vérifier ci-dessous constituent la version de production HTML. Les textes à l’écran doivent rester lisibles sans son. Les interviews utilisent les paroles validées de la personne filmée. Leopardo désigne la suite professionnelle; les plans de vitrines publiques doivent montrer leur identité indépendante (Zawqa, Tijaroq, Rouvana, Daryli, Rihlo, Pharmax, Rimaya, Khedma ou Leopardo Découvrir). Noms de travail, sous réserve de validation juridique.
+Édition de montage en français. Les sources donnent les briefs complets et le contexte. Les cartons, les plans et les points à vérifier ci-dessous constituent la version de production HTML. Les textes à l’écran doivent rester lisibles sans son. Les interviews utilisent les paroles validées de la personne filmée. Leopardo désigne la suite professionnelle; les vitrines grand public gardent leur identité indépendante : Zawqa, Tijaroq, Rouvana, Daryli, Rihlo, Pharmax, Rimaya, Khedma ou Leopardo Découvrir. Les domaines restent des cibles; ne les présenter comme actifs qu’après validation de leur publication.
 
 Les captures de démonstration, les URL et les conditions du pilote ou de l’essai sont à vérifier avant diffusion. Pour une capture image par image, ouvrir le HTML avec le format du film et les paramètres `?film=IDENTIFIANT&at=0&capture=1`.
 
@@ -65,11 +65,13 @@ Les captures de démonstration, les URL et les conditions du pilote ou de l’es
 
 16:9 · 1:00 · [Script ou brief source](scripts/vid-05.html) · [Animatique](ANIMATIQUES_VIDEOS.html?film=VID-05)
 
+**Identité publique à montrer :** Zawqa. Domaine cible, publication à vérifier.
+
 **À vérifier avant tournage.** Utiliser une recette et un coût renseignés. Faire relire le calcul.
 
 | Temps | Texte écran | À l’image |
 |---|---|---|
-| 0:00–0:08 | Qu’a rapporté ce service ? | Poser le contexte par un plan ou un carton lisible. |
+| 0:00–0:08 | Qu’a rapporté ce service ? | Ouvrir sous l’identité publique Zawqa; utiliser uniquement les ressources visuelles réelles de cette vitrine. |
 | 0:08–0:28 | Le geste à l’écran | Ouvrir les ventes, puis rapprocher une ligne du coût matière saisi. |
 | 0:28–0:48 | Ventes et coûts du service | Laisser le résultat à l’écran et montrer où le lire. |
 | 0:48–1:00 | Préparer un pilote de 12 semaines | Vérifier la destination avant d’incruster une adresse ou un QR. |
@@ -78,11 +80,13 @@ Les captures de démonstration, les URL et les conditions du pilote ou de l’es
 
 16:9 · 1:00 · [Script ou brief source](scripts/vid-06.html) · [Animatique](ANIMATIQUES_VIDEOS.html?film=VID-06)
 
+**Identité publique à montrer :** Rihlo. Domaine cible, publication à vérifier.
+
 **À vérifier avant tournage.** Montrer seulement les informations accessibles au rôle agence.
 
 | Temps | Texte écran | À l’image |
 |---|---|---|
-| 0:00–0:08 | Où en est ce dossier de voyage ? | Poser le contexte par un plan ou un carton lisible. |
+| 0:00–0:08 | Où en est ce dossier de voyage ? | Ouvrir sous l’identité publique Rihlo; utiliser uniquement les ressources visuelles réelles de cette vitrine. |
 | 0:08–0:28 | Le geste à l’écran | Rechercher une réservation fictive et retrouver ses pièces et son statut. |
 | 0:28–0:48 | Une réservation que l’on peut rouvrir | Laisser le résultat à l’écran et montrer où le lire. |
 | 0:48–1:00 | Préparer un pilote de 12 semaines | Vérifier la destination avant d’incruster une adresse ou un QR. |
@@ -91,11 +95,13 @@ Les captures de démonstration, les URL et les conditions du pilote ou de l’es
 
 16:9 · 1:00 · [Script ou brief source](scripts/vid-07.html) · [Animatique](ANIMATIQUES_VIDEOS.html?film=VID-07)
 
+**Identité publique à montrer :** Pharmax. Domaine cible, publication à vérifier.
+
 **À vérifier avant tournage.** Rejouer le parcours sur des lots fictifs et garder la démo hors données patient.
 
 | Temps | Texte écran | À l’image |
 |---|---|---|
-| 0:00–0:08 | Dans quel stock se trouve ce lot ? | Poser le contexte par un plan ou un carton lisible. |
+| 0:00–0:08 | Dans quel stock se trouve ce lot ? | Ouvrir sous l’identité publique Pharmax; utiliser uniquement les ressources visuelles réelles de cette vitrine. |
 | 0:08–0:28 | Le geste à l’écran | Ouvrir la fiche d’un lot fictif et remonter à son mouvement de réception. |
 | 0:28–0:48 | La trace du lot | Laisser le résultat à l’écran et montrer où le lire. |
 | 0:48–1:00 | Préparer un pilote de 12 semaines | Vérifier la destination avant d’incruster une adresse ou un QR. |
@@ -104,11 +110,13 @@ Les captures de démonstration, les URL et les conditions du pilote ou de l’es
 
 16:9 · 1:00 · [Script ou brief source](scripts/vid-08.html) · [Animatique](ANIMATIQUES_VIDEOS.html?film=VID-08)
 
+**Identité publique à montrer :** Rouvana. Domaine cible, publication à vérifier.
+
 **À vérifier avant tournage.** Vérifier la source de disponibilité et le comportement du canal présenté.
 
 | Temps | Texte écran | À l’image |
 |---|---|---|
-| 0:00–0:08 | Cette chambre est-elle déjà attribuée ? | Poser le contexte par un plan ou un carton lisible. |
+| 0:00–0:08 | Cette chambre est-elle déjà attribuée ? | Ouvrir sous l’identité publique Rouvana; utiliser uniquement les ressources visuelles réelles de cette vitrine. |
 | 0:08–0:28 | Le geste à l’écran | Ouvrir le planning et la réservation qui occupe la chambre. |
 | 0:28–0:48 | Dates et réservation visibles | Laisser le résultat à l’écran et montrer où le lire. |
 | 0:48–1:00 | Préparer un pilote de 12 semaines | Vérifier la destination avant d’incruster une adresse ou un QR. |
@@ -156,11 +164,13 @@ Les captures de démonstration, les URL et les conditions du pilote ou de l’es
 
 16:9 · 0:45 · [Script ou brief source](scripts/vid-12.html) · [Animatique](ANIMATIQUES_VIDEOS.html?film=VID-12)
 
+**Identité publique à montrer :** Rimaya. Domaine cible, publication à vérifier.
+
 **À vérifier avant tournage.** Vérifier le statut de l’affectation. Écarter le délai d’une minute.
 
 | Temps | Texte écran | À l’image |
 |---|---|---|
-| 0:00–0:07 | À qui attribuer cette course ? | Poser le contexte par un plan ou un carton lisible. |
+| 0:00–0:07 | À qui attribuer cette course ? | Ouvrir sous l’identité publique Rimaya; utiliser uniquement les ressources visuelles réelles de cette vitrine. |
 | 0:07–0:20 | Le geste à l’écran | Ouvrir la demande et affecter un chauffeur de démonstration disponible. |
 | 0:20–0:33 | Une course affectée | Laisser le résultat à l’écran et montrer où le lire. |
 | 0:33–0:45 | Préparer un pilote de 12 semaines | Vérifier la destination avant d’incruster une adresse ou un QR. |
@@ -325,11 +335,13 @@ Les captures de démonstration, les URL et les conditions du pilote ou de l’es
 
 16:9 · 1:00 · [Script ou brief source](scripts/vid-25.html) · [Animatique](ANIMATIQUES_VIDEOS.html?film=VID-25)
 
+**Identité publique à montrer :** Daryli. Domaine cible, publication à vérifier.
+
 **À vérifier avant tournage.** Rejouer les affectations de frais et la devise utilisée.
 
 | Temps | Texte écran | À l’image |
 |---|---|---|
-| 0:00–0:08 | Que coûte cette commande à l’arrivée ? | Poser le contexte par un plan ou un carton lisible. |
+| 0:00–0:08 | Que coûte cette commande à l’arrivée ? | Ouvrir sous l’identité publique Daryli; utiliser uniquement les ressources visuelles réelles de cette vitrine. |
 | 0:08–0:29 | Le geste à l’écran | Ouvrir un dossier d’achat et isoler les frais inclus dans le coût rendu. |
 | 0:29–0:50 | Prix d’achat et frais associés | Laisser le résultat à l’écran et montrer où le lire. |
 | 0:50–1:00 | Préparer un pilote de 12 semaines | Vérifier la destination avant d’incruster une adresse ou un QR. |
@@ -338,11 +350,13 @@ Les captures de démonstration, les URL et les conditions du pilote ou de l’es
 
 9:16 · 0:35 · [Script ou brief source](scripts/vid-26.html) · [Animatique](ANIMATIQUES_VIDEOS.html?film=VID-26)
 
+**Identité publique à montrer :** Zawqa. Domaine cible, publication à vérifier.
+
 **À vérifier avant tournage.** Cadrer les valeurs fictives et faire vérifier leur calcul.
 
 | Temps | Texte écran | À l’image |
 |---|---|---|
-| 0:00–0:05 | Un service plein. Quelle marge ? | Poser le contexte par un plan ou un carton lisible. |
+| 0:00–0:05 | Un service plein. Quelle marge ? | Ouvrir sous l’identité publique Zawqa; utiliser uniquement les ressources visuelles réelles de cette vitrine. |
 | 0:05–0:17 | Le geste à l’écran | Filmer en gros plan les ventes, le coût matière et le récapitulatif du service. |
 | 0:17–0:28 | Le service, ligne par ligne | Laisser le résultat à l’écran et montrer où le lire. |
 | 0:28–0:35 | Découvrir l’essai de 14 jours | Vérifier la destination avant d’incruster une adresse ou un QR. |
@@ -351,11 +365,13 @@ Les captures de démonstration, les URL et les conditions du pilote ou de l’es
 
 9:16 · 0:35 · [Script ou brief source](scripts/vid-27.html) · [Animatique](ANIMATIQUES_VIDEOS.html?film=VID-27)
 
+**Identité publique à montrer :** Pharmax. Domaine cible, publication à vérifier.
+
 **À vérifier avant tournage.** Utiliser un lot fictif et montrer uniquement le statut observé.
 
 | Temps | Texte écran | À l’image |
 |---|---|---|
-| 0:00–0:05 | Quel lot faut-il retrouver ? | Poser le contexte par un plan ou un carton lisible. |
+| 0:00–0:05 | Quel lot faut-il retrouver ? | Ouvrir sous l’identité publique Pharmax; utiliser uniquement les ressources visuelles réelles de cette vitrine. |
 | 0:05–0:17 | Le geste à l’écran | Afficher la recherche par numéro de lot puis le mouvement correspondant. |
 | 0:17–0:28 | Le lot et son mouvement | Laisser le résultat à l’écran et montrer où le lire. |
 | 0:28–0:35 | Découvrir l’essai de 14 jours | Vérifier la destination avant d’incruster une adresse ou un QR. |
@@ -364,11 +380,13 @@ Les captures de démonstration, les URL et les conditions du pilote ou de l’es
 
 9:16 · 0:35 · [Script ou brief source](scripts/vid-28.html) · [Animatique](ANIMATIQUES_VIDEOS.html?film=VID-28)
 
+**Identité publique à montrer :** Rouvana. Domaine cible, publication à vérifier.
+
 **À vérifier avant tournage.** Utiliser le canal démontré et éliminer la promesse de disponibilité universelle.
 
 | Temps | Texte écran | À l’image |
 |---|---|---|
-| 0:00–0:05 | La chambre est-elle libre à ces dates ? | Poser le contexte par un plan ou un carton lisible. |
+| 0:00–0:05 | La chambre est-elle libre à ces dates ? | Ouvrir sous l’identité publique Rouvana; utiliser uniquement les ressources visuelles réelles de cette vitrine. |
 | 0:05–0:17 | Le geste à l’écran | Recadrer le planning sur les dates puis ouvrir la réservation pertinente. |
 | 0:17–0:28 | Dates et état de la chambre | Laisser le résultat à l’écran et montrer où le lire. |
 | 0:28–0:35 | Découvrir l’essai de 14 jours | Vérifier la destination avant d’incruster une adresse ou un QR. |
@@ -416,11 +434,13 @@ Les captures de démonstration, les URL et les conditions du pilote ou de l’es
 
 9:16 · 0:35 · [Script ou brief source](scripts/vid-32.html) · [Animatique](ANIMATIQUES_VIDEOS.html?film=VID-32)
 
+**Identité publique à montrer :** Rimaya. Domaine cible, publication à vérifier.
+
 **À vérifier avant tournage.** Éviter toute estimation de proximité automatique ou garantie de délai.
 
 | Temps | Texte écran | À l’image |
 |---|---|---|
-| 0:00–0:05 | Qui prend cette course ? | Poser le contexte par un plan ou un carton lisible. |
+| 0:00–0:05 | Qui prend cette course ? | Ouvrir sous l’identité publique Rimaya; utiliser uniquement les ressources visuelles réelles de cette vitrine. |
 | 0:05–0:17 | Le geste à l’écran | Filmer la sélection d’un chauffeur puis l’état de la demande. |
 | 0:17–0:28 | La course et son affectation | Laisser le résultat à l’écran et montrer où le lire. |
 | 0:28–0:35 | Découvrir l’essai de 14 jours | Vérifier la destination avant d’incruster une adresse ou un QR. |
@@ -468,11 +488,13 @@ Les captures de démonstration, les URL et les conditions du pilote ou de l’es
 
 16:9 · 1:00 · [Script ou brief source](scripts/vid-36.html) · [Animatique](ANIMATIQUES_VIDEOS.html?film=VID-36)
 
+**Identité publique à montrer :** Tijaroq. Domaine cible, publication à vérifier.
+
 **À vérifier avant tournage.** Vérifier le calcul affiché, l’activation volontaire des vendeurs et la séparation des deux identités.
 
 | Temps | Texte écran | À l’image |
 |---|---|---|
-| 0:00–0:08 | Quel est l’écart à la clôture ? | Poser le contexte par un plan ou un carton lisible. |
+| 0:00–0:08 | Quel est l’écart à la clôture ? | Ouvrir sous l’identité publique Tijaroq; utiliser uniquement les ressources visuelles réelles de cette vitrine. |
 | 0:08–0:29 | Le geste à l’écran | Comparer le montant attendu et le comptage fictif, puis ouvrir la clôture. Montrer ensuite la vitrine publique sous l’identité Tijaroq et l’espace de gestion sous Leopardo. |
 | 0:29–0:50 | Clôture Retail dans Leopardo; catalogue public Tijaroq | Laisser le résultat à l’écran et montrer où le lire. |
 | 0:50–1:00 | Préparer un pilote de 12 semaines | Vérifier la destination avant d’incruster une adresse ou un QR. |

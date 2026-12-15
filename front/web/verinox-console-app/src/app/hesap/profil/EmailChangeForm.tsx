@@ -1,5 +1,7 @@
 'use client';
 
+import Link from 'next/link';
+
 import { useState, type FormEvent } from 'react';
 
 export default function EmailChangeForm({ currentEmail, enabled }: { currentEmail: string; enabled: boolean }) {
@@ -54,7 +56,7 @@ export default function EmailChangeForm({ currentEmail, enabled }: { currentEmai
       <button className="submit" disabled={busy}>{busy ? 'Doğrulanıyor…' : 'Adresi doğrula ve değiştir'}</button>
       <button className="registration-back" type="button" disabled={busy} onClick={() => { setStep('start'); setError(''); setNotice(''); }}>Adres değiştir</button>
     </form>}
-    {step === 'done' && <a className="submit email-login-link" href="/giris">Yeni adresle giriş yap</a>}
+    {step === 'done' && <Link className="submit email-login-link" href="/giris">Yeni adresle giriş yap</Link>}
     </>}
   </div>;
 }

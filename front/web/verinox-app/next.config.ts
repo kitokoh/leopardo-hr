@@ -1,8 +1,7 @@
 import type { NextConfig } from 'next';
 
 const nextConfig: NextConfig = {
-  // package-lock.json lives at the monorepo root. Pin Turbopack to this app so
-  // the parent Leopardo `src/proxy.ts` cannot become an entry point here.
+  // Keep this app isolated from the parent Leopardo surface in src/.
   turbopack: { root: process.cwd() },
   poweredByHeader: false,
   compress: true,
@@ -14,8 +13,8 @@ const nextConfig: NextConfig = {
       { source: '/kurumsal-e-posta', destination: '/e-posta/kurumsal-e-posta', permanent: true },
       { source: '/domain/whois-sorgulama', destination: '/alan-adi', permanent: true },
       { source: '/domain/dns-yonetimi', destination: '/alan-adi', permanent: true },
-      { source: '/domain/com-domain', destination: '/domain-sorgulama', permanent: true },
-      { source: '/domain/alan-adi-pazari', destination: '/domain-sorgulama', permanent: true },
+      { source: '/domain/com-domain', destination: '/alan-adi', permanent: true },
+      { source: '/domain/alan-adi-pazari', destination: '/alan-adi', permanent: true },
       { source: '/hosting/linux-hosting', destination: '/hosting/web-hosting', permanent: true },
       { source: '/sunucu/yonetilen-sunucu', destination: '/sunucu/vds-sunucu', permanent: true },
       { source: '/sunucu/vps-sunucu', destination: '/sunucu/vds-sunucu', permanent: true },

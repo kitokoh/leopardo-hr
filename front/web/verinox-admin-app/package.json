@@ -4,7 +4,7 @@
   "private": true,
   "description": "Administration opérateur Verinox isolée et protégée par MFA",
   "scripts": {
-    "dev": "next dev -p 3022",
+    "dev": "next dev --webpack -p 3022",
     "build": "next build --webpack",
     "start": "next start -p 3022",
     "typecheck": "tsc --noEmit",

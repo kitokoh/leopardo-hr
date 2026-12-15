@@ -1,6 +1,9 @@
 'use client';
 
+import Link from 'next/link';
+
 import { useState, type FormEvent } from 'react';
+import { useRouter } from 'next/navigation';
 
 type Values = { firstName: string; lastName: string; email: string };
 
@@ -11,6 +14,7 @@ async function readError(response: Response, fallback: string): Promise<string> 
 }
 
 export default function RegistrationForm() {
+  const router = useRouter();
   const [step, setStep] = useState<'identity' | 'verify'>('identity');
   const [values, setValues] = useState<Values>({ firstName: '', lastName: '', email: '' });
   const [busy, setBusy] = useState(false);
@@ -43,7 +47,7 @@ export default function RegistrationForm() {
     try {
       const response = await fetch('/api/registration/verify', { method: 'POST', headers: { Accept: 'application/json', 'Content-Type': 'application/json' }, body: JSON.stringify({ email: values.email, code, password, passwordConfirmation }), cache: 'no-store' });
       if (!response.ok) { setError(await readError(response, 'Hesap oluşturulamadı.')); return; }
-      window.location.assign('/hesap');
+      router.replace('/hesap');
     } catch { setError('Bağlantı kesildi. Kod ve parola değişmediyse tekrar deneyin.'); }
     finally { setBusy(false); }
   }
@@ -76,6 +80,6 @@ export default function RegistrationForm() {
     <div className="field"><label htmlFor="registrationEmail">E-posta adresi</label><input id="registrationEmail" name="email" type="email" autoComplete="email" autoCapitalize="none" required maxLength={254} /></div>
     <button className="submit" type="submit" disabled={busy}>{busy ? 'İstek gönderiliyor…' : 'Doğrulama kodu iste'}</button>
     <p className="error" role="alert">{error}</p>
-    <p className="registration-hint">Bu adres için daha önce hesap oluşturduysanız <a href="/parola-yardim">parolanızı sıfırlayın</a>. E-posta adresi doğrulanmamış mevcut kimlikler, gelen kod ve yeni parola ile güvenli biçimde doğrulanabilir.</p>
+    <p className="registration-hint">Bu adres için daha önce hesap oluşturduysanız <Link href="/parola-yardim">parolanızı sıfırlayın</Link>. E-posta adresi doğrulanmamış mevcut kimlikler, gelen kod ve yeni parola ile güvenli biçimde doğrulanabilir.</p>
   </form>;
 }

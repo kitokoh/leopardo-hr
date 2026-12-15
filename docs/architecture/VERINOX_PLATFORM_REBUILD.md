@@ -1,12 +1,12 @@
 # Refonte complète de Verinox
 
-> Statut au 13 décembre 2026 : le site public expose les pages de services, l’index et les articles du blog, la base d’aide, les annonces, les pages d’entreprise et un formulaire de contact BFF conçu server-to-server avec clé de rejeu stable par soumission; il reste fermé par défaut via `VERINOX_CONTACT_FORM_ENABLED` jusqu’à validation juridique et opérationnelle. Les familles d’anciennes routes de services sont redirigées vers des pages canoniques. Le portail client fournit l’inscription Verinox à e-mail vérifié (code par e-mail; feature flag fermé par défaut), y compris la vérification d’identités préexistantes non vérifiées, la connexion, la récupération de mot de passe distincte des employés, l’annuaire/fiche des comptes avec vérification d’appartenance côté API, la création d’un compte par son propriétaire vérifié, la modification limitée du profil, le changement de mot de passe et la révocation de toutes les sessions via BFF à cookie HttpOnly. Les conditions et la confidentialité doivent encore être validées; la livraison e-mail et l’ensemble du code restent à vérifier par tests, aucune mesure n’a été lancée. La console opérateur expose l’annuaire sous permission `view`; création assistée, suspension et réactivation relèvent de `manage` avec MFA, contrôle du propriétaire actif à e-mail vérifié à la création, clé d’idempotence et audit motivé des transitions. Le centre de support Verinox fournit les tickets conversationnels pour le propriétaire authentifié du compte et une file opérateur distincte sous `verinox.support.manage`; les messages sont chiffrés au repos et chaque changement est audité. Pièces jointes et notifications e-mail de support ne sont pas encore intégrées. Invitations et gestion des membres restent absentes. Les comptes Verinox restent distincts des tenants employeur Leopardo. L’isolation PostgreSQL reste à mesurer. Commandes, paiements, fournisseurs, facturation officielle, changement d’adresse e-mail, invitations/gestion des membres et gestion des ressources ne sont pas livrés. Aucun déploiement/bascule production n’est autorisé par cette tranche.
+> Statut au 15 décembre 2026 : les trois applications web Verinox sont séparées (vitrine publique, console client et console opérateur) et leurs compilations, TypeScript et lint passent localement. La vitrine expose les pages de services, l’index et les articles du blog, l’aide, les annonces, les pages d’entreprise et un formulaire BFF server-to-server avec clé de rejeu; le formulaire reste fermé par défaut via `VERINOX_CONTACT_FORM_ENABLED`. Les anciennes familles de routes ont des redirections canoniques. Le portail client comprend une identité Verinox distincte des employés, l’inscription et le changement d’adresse vérifiés (flags fermés), récupération de mot de passe, profil limité, changement de mot de passe et révocation des sessions via cookie HttpOnly; les comptes et invitations de membres sont limités et vérifiés côté API. La console opérateur contient l’annuaire, les actions de compte MFA et la file de support paginée. Le support chiffre les messages au repos, audite les changements et notifie in-app le créateur après une réponse opérateur. Les tests d’intégration/concurrence et la livraison réelle des e-mails n’ont pas été validés. Il manque encore le checkout Verinox, les paiements/rapprochements propres au commerce Verinox, les ressources provisionnées, les adaptateurs fournisseur, la facturation officielle, les pièces jointes de support et les apps mobiles Verinox. L’isolation PostgreSQL doit être mesurée. Aucun déploiement/bascule production n’est autorisé par cette tranche.
 
-Le suivi exécutable, l’état de chaque phase, ses critères de sortie et ses dépendances figurent dans [VERINOX_DEVELOPMENT_PLAN.md](VERINOX_DEVELOPMENT_PLAN.md).
+Le suivi exécutable, l’état de chaque phase, ses critères de sortie et ses dépendances figurent dans le plan de développement intégré ci-dessous.
 
-Une réponse opérateur sur un ticket Verinox émet désormais, après commit, une notification in-app générique et dédupliquée vers son créateur via le contrat partagé de notification. La boîte du portail la liste, permet de marquer une notification comme lue et ouvre le ticket après nouvelle vérification de compte et d’adhésion. La notification ne contient ni sujet ni texte du ticket. La livraison e-mail reste à intégrer.
+Une réponse opérateur sur un ticket Verinox émet, après commit, une notification in-app générique et dédupliquée vers son créateur via le contrat partagé. La boîte du portail la liste, permet de marquer une notification comme lue et ouvre le ticket après nouvelle vérification de compte et d’adhésion. La notification ne contient ni sujet ni texte du ticket. La livraison e-mail reste à intégrer.
 
-Le changement d’adresse e-mail du portail est maintenant développé derrière `VERINOX_EMAIL_CHANGE_ENABLED=false` : mot de passe actuel, code à huit chiffres envoyé à la nouvelle adresse, HMAC de l’adresse en attente, tentatives/envois limités, avis à l’ancienne adresse et révocation de toutes les sessions et récupérations après validation. Il attend un expéditeur Verinox et un worker de file opérationnels; il n’a pas été mesuré par tests.
+Le changement d’adresse e-mail du portail est développé derrière `VERINOX_EMAIL_CHANGE_ENABLED=false` : mot de passe actuel, code à huit chiffres envoyé à la nouvelle adresse, HMAC de l’adresse en attente, tentatives/envois limités, avis à l’ancienne adresse et révocation de toutes les sessions et récupérations après validation. Il attend un expéditeur Verinox et un worker de file opérationnels; tests d’intégration non exécutés.
 
 Le [contrat d’intégration commerce Verinox](adr/VERINOX_COMMERCE_INTEGRATION_CONTRACT.md) précise la frontière entre commandes, paiements (BC-38), facturation (BC-21) et provisioning fournisseur. Il est une cible d’architecture, pas un parcours de paiement livré.
 
@@ -142,6 +142,9 @@ Pour chaque requête du portail, l’API déduit l’identité de la session vé
 - Backups/restaurations et revendeurs deviennent des BC planifiés, car ils ajoutent des états, autorisations et parcours métier propres.
 - Le contrôle d’infrastructure est une frontière de confiance : commandes typées, outbox, idempotence, compte fournisseur limité, réseau isolé, audit et réconciliation. Un worker Laravel isolé suffit d’abord; le contrat garde l’option d’extraction Go.
 - Réécrire les applications ne supprime pas la nécessité de préserver les comptes, domaines, commandes, factures et historiques légaux : l’import doit être répétable, réconcilié et réversible.
+- Modèle recommandé pour l’abonnement logiciel Verinox : première année offerte, puis facturation annuelle à partir du treizième mois. L’offre gratuite ne subventionne pas les domaines, hébergements, licences ou ressources de calcul refacturés par des tiers.
+- Pas d’option « lifetime » pour les domaines, l’hébergement, les e-mails ou les VDS : leurs coûts et engagements restent récurrents. Une licence perpétuelle d’un logiciel autonome ne pourra être envisagée qu’après mesure des coûts de support, maintenance et sécurité; aucun montant n’est fixé avant validation financière.
+- Le super-administrateur configure les canaux globaux de paiement et de notification dans l’administration web et mobile. Chaque compte client renseigne séparément son moyen de versement et ses préférences de notification. Les identifiants sont chiffrés et restent côté API; les connecteurs de plateforme sont séparés des connecteurs tenant Leopardo.
 
 ### Idées conditionnelles, pas des choix décidés
 
@@ -233,3 +236,114 @@ sequenceDiagram
 - Quels systèmes fournissent réellement registrar, hosting, mail, VDS/KVM, backups, support, paiements et factures ? Quelles API, sandbox, limites et contrats ?
 - Quelles sources font autorité pour clients, commandes, services actifs, prix de renouvellement, factures et données titulaires ?
 - Quelles règles contractuelles gouvernent domaines, langues, KDV, renouvellement, remboursement et rétention ?
+
+
+## Matrice des capacités Verinox
+
+Dernière mise à jour : 15 décembre 2026. Cette matrice distingue une interface visible, un contrat API implémenté et une capacité réellement exploitable. Une page de présentation n'est pas une intégration fournisseur.
+
+## Espaces et responsabilités
+
+| Espace | Public visé | Propriétaire technique | Capacités présentes | Capacités bloquées ou absentes |
+| --- | --- | --- | --- | --- |
+| Site public `front/web/verinox-app` | Visiteurs et prospects | Vitrine, contenu et contact | Pages produit et institutionnelles, guides, annonces, catalogue de référence, contact derrière BFF et feature flag | Recherche registrar réelle, prix autoritatifs, commande, paiement, statut de service |
+| Compte client `front/web/verinox-console-app` | Identités publiques vérifiées | Authentification globale + VerinoxCommerce | Inscription vérifiée, connexion, récupération, profil, changement d’adresse vérifié, changement/révocation de sessions, comptes clients isolés, invitations de membres avec code e-mail, annulation propriétaire, export Verinox limité, tickets et boîte de notifications | Gestion des rôles et révocation des membres déjà acceptés, services, domaines, commandes, factures, paiements et export des produits futurs |
+| Opérations `front/web/verinox-admin-app` | Opérateurs plateforme | Platform permissions + VerinoxCommerce | Annuaire, création/suspension de compte, file de support, réponses et triage audités, MFA | Inviter/révoquer les membres, vue unifiée client, domaines, hébergement, VDS, sauvegardes, paiement, remboursement, facture |
+| API Laravel | Navigateur via BFF, workers et opérateurs | Modules et BC propriétaires | Identité, comptes Verinox, support texte, notifications in-app, journal d'audit | Commerce, domaines, hosting, compute et workflows de facturation/paiement Verinox |
+
+## Surfaces, contrôle d'accès et données
+
+| Surface | Contrôle obligatoire | Source d'autorité | État |
+| --- | --- | --- | --- |
+| Produit et catalogue public | Aucun secret; prix affiché explicitement indicatif jusqu'à confirmation | Pages produit publiques Verinox; pas une cotation serveur | Référence seulement |
+| Contact public | Origine BFF exacte, taille/champs validés, feature flag fermé, API Marketing et secret uniquement serveur | API Marketing | Implémenté; configuration/consentement à valider |
+| Session client | Cookie host-only `HttpOnly`; BFF même origine; bearer conservé côté serveur | API identité | Implémenté; e-mail/worker requis pour les flux de vérification |
+| Compte client | Authentification utilisateur, statut actif et adhésion active contrôlés à chaque lecture et mutation | Tables `public.verinox_customer_accounts` et memberships | Implémenté; mesure d'isolation à exécuter; export JSON Verinox traçable |
+| Support client | Compte du chemin revalidé; adhésion owner active; idempotence et audit | API VerinoxCommerce | Texte implémenté; capacité opérationnelle à compléter |
+| Support opérateur | Guard opérateur, MFA, permission `verinox.support.manage`, limite de débit et audit | API Platform | File paginée/filtrée par statut; notifications e-mail/SLA absentes |
+| Commande/finances | Membre autorisé, prix serveur versionné, clé idempotente, transaction, ledger/contrat Payments et facture propriétaire | BC-21 Billing et BC-38 Payments, puis VerinoxCommerce pour l'orchestration | Non implémenté |
+| Domaine/hosting/VDS | Propriétaire de ressource distinct, compte actif et adaptateur fournisseur derrière le serveur; aucun jeton dans le navigateur | Fournisseur via adaptateur dédié | Non implémenté |
+
+## Invariants d'architecture
+
+1. Une identité `users` peut ouvrir plusieurs comptes Verinox; l'identité ne confère pas automatiquement un accès à chaque compte.
+2. Un UUID de compte ou de ressource fourni par le navigateur est un sélecteur, jamais une preuve d'autorisation.
+3. Les comptes Verinox ne sont ni des entreprises employeur, ni des tenants de Leopardo. Aucune requête Verinox ne doit dépendre du middleware `tenant` employeur.
+4. L'activation d'une commande exige une offre publiable et une révision de prix serveur. Les valeurs marketing du catalogue ne sont jamais recopiées comme montant dû.
+5. Paiement confirmé par redirection navigateur est interdit : seule la preuve PSP vérifiée dans le BC propriétaire peut faire évoluer l'état financier.
+6. Un service n'est `active` qu'après confirmation fournisseur et écriture idempotente de provisioning. Timeout ou perte de webhook = résultat à réconcilier, pas nouvel achat.
+7. Les actions opérateur sensibles exigent permission dédiée, MFA récent, motif lorsque l'état change et audit sans texte de ticket ni secret.
+8. Les feature flags fermés ne sont ouverts qu'après préparation de transport e-mail, textes juridiques approuvés et vérification du comportement réel.
+
+## Décisions structurantes encore nécessaires
+
+- Membres : rôles et droits au-delà du membre lecture-seule, révocation d'un membre accepté, transfert du rôle owner et traitement des propriétaires qui quittent l'entreprise. Le premier flux d'invitation vérifiée est implémenté mais fermé par deux feature flags jusqu'à la préparation de l'e-mail.
+- Consentement et conformité : textes turcs approuvés, versions, responsable de traitement, durées par type de données, exports, suppression, sauvegardes et demandes d'exercice de droits.
+- Support : horaires, SLA par priorité, attribution, escalade, e-mail, pièces jointes et règles d'analyse antivirus/rétention. Aucun délai SLA n'est codé tant qu'il n'est pas décidé.
+- Finance : identité du vendeur, KDV, devise, règles d'arrondi, facture électronique, paiements, remboursements et rapprochement.
+- Fournisseurs : registrar, cPanel/hosting, e-mail, hyperviseur, stockage de sauvegarde, API/sandbox, politiques de reprise et limites.
+
+## Ordre de fermeture des écarts
+
+1. Finir les parcours locaux client/opérateur : gestion d'adhésions, coordonnées de versement du compte client, préférences de notification et connecteurs tenant-scoped e-mail/WhatsApp, journal personnel, écrans d'état et procédures d'export/suppression conçus derrière validation métier. Ajouter côté super-admin la configuration globale des PSP et connecteurs de notification, distincte des connecteurs tenant.
+2. Implémenter les BC commerciaux avec des ports fournisseur, snapshots immuables, outbox et webhooks idempotents après obtention de contrats et règles financières.
+3. Revoir tous les contrôles d'accès au niveau API; ajouter les tests adversariaux, concurrence PostgreSQL et migrations.
+4. Construire deux apps Flutter Verinox séparées (client et opérateur), puis vérifier chaque frontend, accessibilité, responsive, i18n et builds Android/iOS; mesurer tous les résultats sur le même SHA.
+5. Préparer les secrets, sauvegarde/restauration, déploiement et rollback. Le déploiement est une étape distincte et reste différé.
+
+## Documents de contrat
+
+- [Plan de développement Verinox intégré](#ordre-des-phases)
+- [Contrat d'intégration du commerce Verinox](adr/VERINOX_COMMERCE_INTEGRATION_CONTRACT.md)
+- [Module VerinoxCommerce](../../api/app/Modules/VerinoxCommerce/README.md)
+- [Portail client Verinox](../../front/web/README.md#verinox-customer-console)
+- [Console opérateur Verinox](../../front/web/README.md#verinox-operator-console)
+
+
+## Plan d’exécution — refonte Verinox
+
+Dernière mise à jour : 15 décembre 2026. Branche PR : `pm/10544-verinox`.
+
+## Ordre des phases
+
+Le chantier suit l’ordre demandé : **développement complet → vérifications finales → déploiement**. Les builds, vérifications TypeScript, lint et contrôles ciblés utilisés pour corriger les tranches en cours sont exécutés au fil du développement; la suite complète et les contrôles finaux sur un même SHA restent après l’implémentation. Aucune ressource de déploiement n’est modifiée. Une phase n’est déclarée terminée qu’après ses critères vérifiés, pas à la seule présence de code.
+
+| Phase | Périmètre | État | Critère de sortie |
+| --- | --- | --- | --- |
+| 0. Architecture et limites | Monolithe modulaire, comptes Verinox séparés des tenants Leopardo, inventaire des URLs et frontières BFF/API | Documenté; code non encore mesuré | Registre des BC, contrats et risques cohérents avec les capacités réellement accessibles |
+| 1. Vitrine | Pages publiques turques, navigation par domaines, catalogue de référence, routes historiques, sitemap/SEO, contact fermé par défaut | Navigation et pages catalogue implémentées; tests non lancés | Routes, contenus, redirections, SEO et contact vérifiés; aucune disponibilité ou commande simulée |
+| 2. Identité client | Connexion, inscription et changement d’adresse à e-mail vérifié, récupération, profil limité/audité, changement de mot de passe, révocation de sessions | Code présent; inscription et changement d’adresse fermés par défaut; livraison de la file e-mail et tests non lancés | Inscription et changement vérifiés, récupération d’identités préexistantes, anti-énumération, consentement légal, sessions et identité globale vérifiés |
+| 3. Comptes clients | Compte Verinox, auto-création après vérification, invitations de membres vérifiées, adhésion, propriétaire, suspension/réactivation opérateur | Invitations code et membre lecture seule implémentés, deux flags fermés; tests non lancés | Deux comptes isolés; invitation/revocation/réutilisation code, adhésion, compte suspendu, concurrence et audit vérifiés |
+| 4. Support | Tickets authentifiés texte, centre client, file opérateur paginée/filtrée, permission dédiée et notification in-app au créateur après réponse opérateur | Code présent, filtres/pagination opérateur ajoutés; tests non lancés | Isolement, contenu chiffré, idempotence, audit, notification et permissions vérifiés; limites visibles |
+| 5. Catalogue, commandes et paiements | Offres réelles, panier, commande, échéances, KDV, paiements et rapprochement | Non développé | Sources de prix/renouvellement, règles fiscales/contractuelles et PSP décidés; parcours sandbox de bout en bout |
+| 6. Domaines | Recherche, disponibilité, enregistrement, transfert, renouvellement, DNS et titulaire | Non développé | Registrar/API/sandbox et règles de titulaire connus; outbox, webhooks, reprises et sécurité vérifiés |
+| 7. Hébergement et e-mail | Plans, activation, quotas, migration, boîtes, suspension et résiliation | Non développé | Panel/hoster, API et règles d’exploitation connus; provisioning isolé et reprise testés |
+| 8. VDS, sauvegardes et revendeurs | Compute, console éphémère, snapshots, pare-feu, backup/restauration, délégation | Non développé | Hyperviseur, stockage backup, tarifs, limites, droits revendeur et procédures de restauration spécifiés |
+| 9. Exploitation transverse | Notifications, SLA, incidents, légalité/KVKK, export/suppression, observabilité et migrations | Notifications in-app et export Verinox limité ajoutés; tests non lancés | Responsables, rétention, transport e-mail, secrets et procédure d’incident définis; export étendu aux futurs BC |
+| 10. Applications mobiles Verinox | Portail client et console opérateur Android/iOS, sessions mobiles protégées, parité des parcours utiles | À construire; aucun projet Flutter Verinox dédié n’existe | Applications distinctes avec identités, stockage sécurisé, permissions, parcours client/opérateur et contrats API testés; pas de duplication métier dans Flutter |
+| 11. Vérifications | Tests API adversariaux, PostgreSQL/concurrence, web/accessibilité, migrations, builds web et Android/iOS | Builds web, TypeScript, lint strict et PHPStan ciblé passés; tests d’intégration/concurrence et mobile non exécutés | Verdicts sur un même SHA; e-mail change vérifié (mauvais mot de passe/code, collision, limites, rejeu, révocation, avis à l’ancienne adresse); échecs corrigés et suites réellement exécutées |
+| 12. Livraison | CI, secrets, sauvegarde/restauration, rollback et préparation de bascule | Différé après vérifications et décision utilisateur | Revue du SHA final, CI verte, rollback répétable; mise en production reste une autorisation distincte |
+
+## Tranche en cours
+
+Le parcours d’inscription et d’auto-création du compte client sont maintenant implémentés sans faire confiance à une adresse non vérifiée. Le flux d’inscription utilise un code de confirmation de huit chiffres, ne délivre pas de session avant la preuve de contrôle de l’e-mail, conserve un HMAC de l’adresse et un hash du code (noms chiffrés), limite les essais à cinq et les envois à cinq par heure avec un délai entre envois, utilise l’expéditeur Verinox dédié, et fixe `email_verified_at` uniquement après vérification. Une identité existante non vérifiée passe par le même code; son profil est conservé et ses sessions/récupérations antérieures sont révoquées. Le changement d’adresse exige la session, le mot de passe actuel, un code envoyé à la nouvelle adresse, cinq essais au maximum et un avis à l’ancienne adresse. Il ne stocke que le HMAC de la nouvelle adresse et le hash du code; la réussite invalide tous les jetons et demandes de récupération et force une nouvelle connexion. `VERINOX_CUSTOMER_REGISTRATION_ENABLED` et `VERINOX_EMAIL_CHANGE_ENABLED` sont fermés par défaut jusqu’à validation juridique et opérationnelle de l’expéditeur/worker e-mail. Ces flux et l’identité globale restent à valider par tests et livraison e-mail. Le propriétaire vérifié peut ouvrir un compte TRY et son adhésion `owner` de façon idempotente et auditée; aucune commande ni ressource n’est créée. Le flux est Verinox-spécifique; l’inscription publique générique n’a pas été modifiée.
+
+## Dépendances externes à identifier avant les capacités commerciales
+
+### Catalogue public de référence
+
+Le catalogue public reprend les offres affichées sur les pages produit Verinox relevées le 13 décembre 2026 : [web hosting](https://www.verinox.com.tr/hosting/web-hosting), [VDS](https://www.verinox.com.tr/sunucu/vds-sunucu), [e-mail professionnel](https://www.verinox.com.tr/e-posta/kurumsal-e-posta), [recherche de domaine](https://www.verinox.com.tr/domain-sorgulama) et [tarifs domaine](https://www.verinox.com.tr/domain/domain-fiyatlari). Les valeurs Hosting, VDS et e-mail sont centralisées dans `front/web/verinox-app/src/content/catalog.ts`. Elles sont présentées comme offres de référence et portent une réserve de confirmation à l’achat; elles ne servent ni au calcul d’une commande, ni à l’émission d’une facture. Le crawler du site de référence a montré des valeurs domaine contradictoires entre pages et des promotions variables. C’est pourquoi la page domaine explique les catégories de frais sans publier un barème potentiellement faux.
+
+La page de recherche de domaine accepte la saisie et rend explicitement l’absence de contrôle de disponibilité en direct. Les CTA des offres ouvrent le contact commercial, pas un panier fictif. Les étapes de commerce ne seront activées qu’avec tarifs autoritatifs (enregistrement, renouvellement et transfert), taxes, conditions contractuelles et canal de commande confirmés. Toute évolution des montants publics doit être synchronisée avec la grille tarifaire du fournisseur et datée.
+
+Les phases 5 à 8 ne peuvent devenir achetables sans sources autoritatives : tarifs initiaux/renouvellements et KDV, contrats et remboursements, registrar, panel d’hébergement, mail, hyperviseur, stockage de sauvegardes, PSP/facturation et responsables d’exploitation. Le code peut préparer des ports et des états non achetables, mais ne doit inventer ni prix, ni fournisseur, ni faux état « actif ». Les identifiants sont configurés comme secrets hors du dépôt; aucun secret n’est demandé dans le chat.
+
+Le contrat cible des modules commerciaux et fournisseurs est détaillé dans [Contrat d’intégration commerce Verinox](adr/VERINOX_COMMERCE_INTEGRATION_CONTRACT.md). Ce document rend explicites l’instantané immuable de prix, les sommes en unité mineure, l’outbox, les webhooks idempotents, le provisioning asynchrone et les preuves qui bloquent l’activation. Il ne constitue pas une implémentation des phases 5 à 8 : ces dernières restent bloquées tant que les décisions listées ne sont pas fournies et approuvées.
+
+## Phase suivante après les fondations client
+
+Les surfaces publiques utilisent maintenant les URL produit historiques utiles, un catalogue de référence daté et une recherche domaine qui annonce clairement que la disponibilité réelle n’est pas encore connectée. Le support opérateur consomme les métadonnées de pagination de l’API et expose un filtre par état. Le propriétaire d’un compte peut inviter un membre lecture seule par code vérifié, voir les membres/demandes en attente et annuler une demande avant acceptation; les deux feature flags restent fermés tant que l’e-mail n’est pas prêt. Le portail offre aussi un export JSON Verinox limité, en instantané repeatable-read, privé, audité sans contenu et décrit avec ses exclusions. La matrice intégrée dans la section [Espaces et responsabilités](#espaces-et-responsabilités) recense les espaces, propriétaires d’autorité, invariants et décisions encore nécessaires. Les prochaines tranches poursuivent les capacités locales de conformité et d’exploitation sans présenter comme actif un service qui n’a pas été provisionné. Le checkout, les paiements, les domaines et le provisioning restent des travaux de code, bloqués à l’activation réelle par les contrats et décisions fournisseur listés ci-dessus. Les contrôles finaux seront lancés après les dernières tranches développables, sur le même SHA.
+
+## Règle de suivi
+
+Mettre à jour le statut et les critères de cette feuille à chaque tranche. Avant de quitter « développement », inventorier les écarts entre architecture cible et code et traiter les fonctionnalités locales terminables. Après développement seulement, exécuter les critères de la phase 10, corriger, puis re-mesurer le SHA final. La phase 11 reste en dernier et le déploiement reste différé tant qu’il n’est pas explicitement demandé.

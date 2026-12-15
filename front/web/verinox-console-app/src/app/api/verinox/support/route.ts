@@ -53,7 +53,7 @@ export async function POST(request: Request) {
   const ticket = typeof value.ticket === 'string' ? value.ticket : '';
   const operation = value.operation;
   if (!uuid.test(account)) return json({ error: 'Hesap geçersiz.' }, 400);
-  let method = 'POST'; let path = `/verinox/customer-accounts/${account}/support-tickets`; let body: Record<string, unknown>;
+  const method = 'POST'; let path = `/verinox/customer-accounts/${account}/support-tickets`; let body: Record<string, unknown>;
   if (operation === 'create') {
     const subject = typeof value.subject === 'string' ? value.subject.trim() : '';
     const message = typeof value.message === 'string' ? value.message.trim() : '';

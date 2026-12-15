@@ -1,5 +1,7 @@
 'use client';
 
+import Link from 'next/link';
+
 import { useState, type FormEvent } from 'react';
 
 export default function PasswordChangeForm() {
@@ -56,6 +58,6 @@ export default function PasswordChangeForm() {
     <div className="field"><label htmlFor="confirmation">Yeni parolayı doğrulayın</label><input id="confirmation" name="confirmation" type="password" autoComplete="new-password" required minLength={12} maxLength={255} /></div>
     <button className="submit" type="submit" disabled={busy}>{busy ? 'Güncelleniyor…' : 'Parolayı güncelle'}</button>
     <p className={success ? 'form-status success' : 'form-status'} role="status" aria-live="polite">{message}</p>
-    {success && <a className="home-link" href="/giris">Giriş sayfasına git</a>}
+    {success && <Link className="home-link" href="/giris">Giriş sayfasına git</Link>}
   </form>;
 }

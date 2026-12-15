@@ -4,6 +4,13 @@ Toutes les évolutions notables de ce projet sont documentées dans ce fichier.
 
 ## [Unreleased] — isolation tenant et idempotence des paiements
 
+### Verinox — refonte en cours
+
+- Les vitrines Verinox publique, client et opérateur restent trois applications web distinctes. Leurs commandes dev/build isolent les racines Next.js avec Webpack; TypeScript et les builds de production ont été vérifiés localement.
+- Les parcours d’inscription, récupération de mot de passe et changement d’adresse e-mail ont leurs contrôleurs API dédiés, codes temporaires et limites d’essais. Inscription et changement d’adresse sont désactivés par défaut jusqu’à validation du transport e-mail et des textes légaux.
+- Le lint strict des trois frontends a révélé puis corrigé des liens internes non conformes et deux erreurs simples; ESLint termine maintenant sans avertissement.
+- La reconstruction de Verinox n’est pas terminée : commandes, paiements, factures, domaines, hébergement et provisioning ne sont pas encore raccordés aux fournisseurs réels. Les pages ne doivent pas simuler leur disponibilité.
+
 ### Corrigé
 
 - Le budget documentaire mesure 1 919 `.md` pour un plafond de 1 923. La mesure valait 1 928 : neuf README de lancement iOS, écrits par `dev-hub/tools/generate-vertical-mobile-apps.py` dans chaque app Flutter, étaient comptés comme des documents du dépôt. La garde les exclut maintenant, comme les briefs vidéo générés. Aucun document n'a été supprimé et le plafond ne monte pas.

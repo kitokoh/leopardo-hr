@@ -1,8 +1,10 @@
 'use client';
 
 import { useState } from 'react';
+import { useRouter } from 'next/navigation';
 
 export default function LogoutAllButton() {
+  const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
@@ -18,7 +20,7 @@ export default function LogoutAllButton() {
         setError(typeof message === 'string' ? message : 'Oturumlar kapatılamadı. Daha sonra tekrar deneyin.');
         return;
       }
-      window.location.assign('/giris');
+      router.replace('/giris');
     } catch {
       setError('Bağlantı kurulamadı. Daha sonra tekrar deneyin.');
     } finally {

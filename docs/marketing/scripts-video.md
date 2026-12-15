@@ -819,6 +819,8 @@ A coller tel quel dans un agent de production video. Le script est deja ecrit : 
 ```text
 ROLE : tu es realisateur-monteur video IA pour Leopardo, la suite metier des entreprises de terrain. Tu produis la video VID-05 a partir du script ci-dessous, sans rien inventer.
 
+IDENTITÉS DE MARQUE : Leopardo est la plateforme professionnelle. Pour les écrans et parcours grand public de cette vidéo, utiliser uniquement la marque enregistrée Zawqa (restaurants.leopardo.app, domaine cible non publié) et les ressources officielles de cette identité. Ne pas présenter le domaine comme actif, ne pas inventer de logo, de palette ou de fonction. Le CTA de pilote reste sur le domaine professionnel déjà indiqué dans le script.
+
 LIVRABLE : VID-05 - "Restaurant — la marge du service, pas le chiffre d'affaires"
 - Format 16:9, duree cible 60 s, 25 fps, master 3840x2160 ; declinaisons 1920x1080, 1080x1920 (9:16), 1080x1080 (1:1)
 - Voix off FR, debit 150-165 mots/min, ton pose, jamais publicitaire criard
@@ -872,6 +874,7 @@ Un prompt autonome par tache de production. Collez celui dont vous avez besoin.
 
 ```text
 Genere le plan d'accroche de la video VID-05 "Restaurant — la marge du service, pas le chiffre d'affaires".
+IDENTITÉS DE MARQUE : Leopardo est la plateforme professionnelle. Pour les écrans et parcours grand public de cette vidéo, utiliser uniquement la marque enregistrée Zawqa (restaurants.leopardo.app, domaine cible non publié) et les ressources officielles de cette identité. Ne pas présenter le domaine comme actif, ne pas inventer de logo, de palette ou de fonction. Le CTA de pilote reste sur le domaine professionnel déjà indiqué dans le script.
 Le plan doit tenir SANS SON : il se comprend image + texte seul.
 Accroche a mettre a l'ecran : "« A vingt-trois heures, vous connaissez votre chiffre d'affaires. Pas votre marge. »"
 Plan prevu : Salle vide, chaises retournees, une caisse qui affiche un total. Un gerant assis, qui regarde un chiffre.
@@ -884,6 +887,7 @@ Contrainte : aucune promesse interdite, aucun chiffre non date.
 
 ```text
 Genere la voix off FR de la video VID-05 "Restaurant — la marge du service, pas le chiffre d'affaires".
+IDENTITÉS DE MARQUE : Leopardo est la plateforme professionnelle. Pour les écrans et parcours grand public de cette vidéo, utiliser uniquement la marque enregistrée Zawqa (restaurants.leopardo.app, domaine cible non publié) et les ressources officielles de cette identité. Ne pas présenter le domaine comme actif, ne pas inventer de logo, de palette ou de fonction. Le CTA de pilote reste sur le domaine professionnel déjà indiqué dans le script.
 Debit 150-165 mots/min, ton pose, jamais publicitaire criard.
 Texte a lire, dans l'ordre des timecodes :
 - 0:00-0:08 : A vingt-trois heures, vous connaissez votre chiffre d'affaires. Pas votre marge.
@@ -898,6 +902,7 @@ Sortie : piste voix off separee + .srt et .vtt alignes sur les timecodes.
 
 ```text
 Genere la shot-list des plans produit de la video VID-05.
+IDENTITÉS DE MARQUE : Leopardo est la plateforme professionnelle. Pour les écrans et parcours grand public de cette vidéo, utiliser uniquement la marque enregistrée Zawqa (restaurants.leopardo.app, domaine cible non publié) et les ressources officielles de cette identité. Ne pas présenter le domaine comme actif, ne pas inventer de logo, de palette ou de fonction. Le CTA de pilote reste sur le domaine professionnel déjà indiqué dans le script.
 Chaque plan est une captation de l'application REELLEMENT livree, sur des donnees de demonstration fictives. Aucune maquette inventee.
 Plans a couvrir :
 - 0:00-0:08 : Salle vide, chaises retournees, une caisse qui affiche un total. Un gerant assis, qui regarde un chiffre.
@@ -912,6 +917,7 @@ Sortie : shot-list.csv (timecode, plan, source de la capture, statut).
 
 ```text
 Genere les incrustations texte de la video VID-05.
+IDENTITÉS DE MARQUE : Leopardo est la plateforme professionnelle. Pour les écrans et parcours grand public de cette vidéo, utiliser uniquement la marque enregistrée Zawqa (restaurants.leopardo.app, domaine cible non publié) et les ressources officielles de cette identité. Ne pas présenter le domaine comme actif, ne pas inventer de logo, de palette ou de fonction. Le CTA de pilote reste sur le domaine professionnel déjà indiqué dans le script.
 Le film doit rester comprehensible sans son : chaque plan porte son texte.
 Textes prevus :
 - 0:00-0:08 : Le CA, oui. La marge, non.
@@ -926,6 +932,7 @@ Typographie Inter, 2 graisses maximum par plan, palette fond nuit #0B1220, accen
 
 ```text
 Genere les sous-titres de la video VID-05 "Restaurant — la marge du service, pas le chiffre d'affaires".
+IDENTITÉS DE MARQUE : Leopardo est la plateforme professionnelle. Pour les écrans et parcours grand public de cette vidéo, utiliser uniquement la marque enregistrée Zawqa (restaurants.leopardo.app, domaine cible non publié) et les ressources officielles de cette identité. Ne pas présenter le domaine comme actif, ne pas inventer de logo, de palette ou de fonction. Le CTA de pilote reste sur le domaine professionnel déjà indiqué dans le script.
 Deux fichiers : .srt et .vtt, alignes a la seconde sur les timecodes.
 Version sociale : sous-titres brules. Version web : fichiers separes.
 Texte source :
@@ -940,6 +947,7 @@ Texte source :
 
 ```text
 Genere la miniature de la video VID-05 "Restaurant — la marge du service, pas le chiffre d'affaires".
+IDENTITÉS DE MARQUE : Leopardo est la plateforme professionnelle. Pour les écrans et parcours grand public de cette vidéo, utiliser uniquement la marque enregistrée Zawqa (restaurants.leopardo.app, domaine cible non publié) et les ressources officielles de cette identité. Ne pas présenter le domaine comme actif, ne pas inventer de logo, de palette ou de fonction. Le CTA de pilote reste sur le domaine professionnel déjà indiqué dans le script.
 Deux formats : 1280x720 (16:9) et 1080x1920 (9:16).
 Accroche lisible en petit : "« A vingt-trois heures, vous connaissez votre chiffre d'affaires. Pas votre marge. »"
 Palette fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, neutre #94A3B8 ; typographie Inter, 2 graisses maximum par plan. Aucun logo client reel, aucun chiffre non date.
@@ -949,6 +957,7 @@ Palette fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, n
 
 ```text
 Decline la video VID-05 "Restaurant — la marge du service, pas le chiffre d'affaires" en formats sociaux.
+IDENTITÉS DE MARQUE : Leopardo est la plateforme professionnelle. Pour les écrans et parcours grand public de cette vidéo, utiliser uniquement la marque enregistrée Zawqa (restaurants.leopardo.app, domaine cible non publié) et les ressources officielles de cette identité. Ne pas présenter le domaine comme actif, ne pas inventer de logo, de palette ou de fonction. Le CTA de pilote reste sur le domaine professionnel déjà indiqué dans le script.
 Depuis le master 16:9, produis 1080x1920 (9:16) et 1080x1080 (1:1).
 Recadrage qui garde le texte a l'ecran lisible et le CTA visible.
 CTA : Demander le pilote sur un etablissement — leopardo-rh.com/pilote
@@ -984,6 +993,8 @@ A coller tel quel dans un agent de production video. Le script est deja ecrit : 
 
 ```text
 ROLE : tu es realisateur-monteur video IA pour Leopardo, la suite metier des entreprises de terrain. Tu produis la video VID-06 a partir du script ci-dessous, sans rien inventer.
+
+IDENTITÉS DE MARQUE : Leopardo est la plateforme professionnelle. Pour les écrans et parcours grand public de cette vidéo, utiliser uniquement la marque enregistrée Rihlo (voyages.leopardo.app, domaine cible non publié) et les ressources officielles de cette identité. Ne pas présenter le domaine comme actif, ne pas inventer de logo, de palette ou de fonction. Le CTA de pilote reste sur le domaine professionnel déjà indiqué dans le script.
 
 LIVRABLE : VID-06 - "Agence de voyage — le dossier qu'on peut rouvrir"
 - Format 16:9, duree cible 60 s, 25 fps, master 3840x2160 ; declinaisons 1920x1080, 1080x1920 (9:16), 1080x1080 (1:1)
@@ -1038,6 +1049,7 @@ Un prompt autonome par tache de production. Collez celui dont vous avez besoin.
 
 ```text
 Genere le plan d'accroche de la video VID-06 "Agence de voyage — le dossier qu'on peut rouvrir".
+IDENTITÉS DE MARQUE : Leopardo est la plateforme professionnelle. Pour les écrans et parcours grand public de cette vidéo, utiliser uniquement la marque enregistrée Rihlo (voyages.leopardo.app, domaine cible non publié) et les ressources officielles de cette identité. Ne pas présenter le domaine comme actif, ne pas inventer de logo, de palette ou de fonction. Le CTA de pilote reste sur le domaine professionnel déjà indiqué dans le script.
 Le plan doit tenir SANS SON : il se comprend image + texte seul.
 Accroche a mettre a l'ecran : "« Combien de dossiers de la saison derniere rouvrez-vous en dix secondes, sans appeler l'agent qui les a vendus ? »"
 Plan prevu : Agence en fin de journee. Un agent cherche dans son telephone, un autre ouvre un cahier. Le client attend au comptoir.
@@ -1050,6 +1062,7 @@ Contrainte : aucune promesse interdite, aucun chiffre non date.
 
 ```text
 Genere la voix off FR de la video VID-06 "Agence de voyage — le dossier qu'on peut rouvrir".
+IDENTITÉS DE MARQUE : Leopardo est la plateforme professionnelle. Pour les écrans et parcours grand public de cette vidéo, utiliser uniquement la marque enregistrée Rihlo (voyages.leopardo.app, domaine cible non publié) et les ressources officielles de cette identité. Ne pas présenter le domaine comme actif, ne pas inventer de logo, de palette ou de fonction. Le CTA de pilote reste sur le domaine professionnel déjà indiqué dans le script.
 Debit 150-165 mots/min, ton pose, jamais publicitaire criard.
 Texte a lire, dans l'ordre des timecodes :
 - 0:00-0:08 : Combien de dossiers de la saison derniere rouvrez-vous en dix secondes, sans appeler l'agent qui les a vendus ?
@@ -1064,6 +1077,7 @@ Sortie : piste voix off separee + .srt et .vtt alignes sur les timecodes.
 
 ```text
 Genere la shot-list des plans produit de la video VID-06.
+IDENTITÉS DE MARQUE : Leopardo est la plateforme professionnelle. Pour les écrans et parcours grand public de cette vidéo, utiliser uniquement la marque enregistrée Rihlo (voyages.leopardo.app, domaine cible non publié) et les ressources officielles de cette identité. Ne pas présenter le domaine comme actif, ne pas inventer de logo, de palette ou de fonction. Le CTA de pilote reste sur le domaine professionnel déjà indiqué dans le script.
 Chaque plan est une captation de l'application REELLEMENT livree, sur des donnees de demonstration fictives. Aucune maquette inventee.
 Plans a couvrir :
 - 0:00-0:08 : Agence en fin de journee. Un agent cherche dans son telephone, un autre ouvre un cahier. Le client attend au comptoir.
@@ -1078,6 +1092,7 @@ Sortie : shot-list.csv (timecode, plan, source de la capture, statut).
 
 ```text
 Genere les incrustations texte de la video VID-06.
+IDENTITÉS DE MARQUE : Leopardo est la plateforme professionnelle. Pour les écrans et parcours grand public de cette vidéo, utiliser uniquement la marque enregistrée Rihlo (voyages.leopardo.app, domaine cible non publié) et les ressources officielles de cette identité. Ne pas présenter le domaine comme actif, ne pas inventer de logo, de palette ou de fonction. Le CTA de pilote reste sur le domaine professionnel déjà indiqué dans le script.
 Le film doit rester comprehensible sans son : chaque plan porte son texte.
 Textes prevus :
 - 0:00-0:08 : Dix secondes. Sans appeler personne.
@@ -1092,6 +1107,7 @@ Typographie Inter, 2 graisses maximum par plan, palette fond nuit #0B1220, accen
 
 ```text
 Genere les sous-titres de la video VID-06 "Agence de voyage — le dossier qu'on peut rouvrir".
+IDENTITÉS DE MARQUE : Leopardo est la plateforme professionnelle. Pour les écrans et parcours grand public de cette vidéo, utiliser uniquement la marque enregistrée Rihlo (voyages.leopardo.app, domaine cible non publié) et les ressources officielles de cette identité. Ne pas présenter le domaine comme actif, ne pas inventer de logo, de palette ou de fonction. Le CTA de pilote reste sur le domaine professionnel déjà indiqué dans le script.
 Deux fichiers : .srt et .vtt, alignes a la seconde sur les timecodes.
 Version sociale : sous-titres brules. Version web : fichiers separes.
 Texte source :
@@ -1106,6 +1122,7 @@ Texte source :
 
 ```text
 Genere la miniature de la video VID-06 "Agence de voyage — le dossier qu'on peut rouvrir".
+IDENTITÉS DE MARQUE : Leopardo est la plateforme professionnelle. Pour les écrans et parcours grand public de cette vidéo, utiliser uniquement la marque enregistrée Rihlo (voyages.leopardo.app, domaine cible non publié) et les ressources officielles de cette identité. Ne pas présenter le domaine comme actif, ne pas inventer de logo, de palette ou de fonction. Le CTA de pilote reste sur le domaine professionnel déjà indiqué dans le script.
 Deux formats : 1280x720 (16:9) et 1080x1920 (9:16).
 Accroche lisible en petit : "« Combien de dossiers de la saison derniere rouvrez-vous en dix secondes, sans appeler l'agent qui les a vendus ? »"
 Palette fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, neutre #94A3B8 ; typographie Inter, 2 graisses maximum par plan. Aucun logo client reel, aucun chiffre non date.
@@ -1115,6 +1132,7 @@ Palette fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, n
 
 ```text
 Decline la video VID-06 "Agence de voyage — le dossier qu'on peut rouvrir" en formats sociaux.
+IDENTITÉS DE MARQUE : Leopardo est la plateforme professionnelle. Pour les écrans et parcours grand public de cette vidéo, utiliser uniquement la marque enregistrée Rihlo (voyages.leopardo.app, domaine cible non publié) et les ressources officielles de cette identité. Ne pas présenter le domaine comme actif, ne pas inventer de logo, de palette ou de fonction. Le CTA de pilote reste sur le domaine professionnel déjà indiqué dans le script.
 Depuis le master 16:9, produis 1080x1920 (9:16) et 1080x1080 (1:1).
 Recadrage qui garde le texte a l'ecran lisible et le CTA visible.
 CTA : Demander le pilote sur une agence — leopardo-rh.com/pilote
@@ -1150,6 +1168,8 @@ A coller tel quel dans un agent de production video. Le script est deja ecrit : 
 
 ```text
 ROLE : tu es realisateur-monteur video IA pour Leopardo, la suite metier des entreprises de terrain. Tu produis la video VID-07 a partir du script ci-dessous, sans rien inventer.
+
+IDENTITÉS DE MARQUE : Leopardo est la plateforme professionnelle. Pour les écrans et parcours grand public de cette vidéo, utiliser uniquement la marque enregistrée Pharmax (pharmax.leopardo.app, domaine cible non publié) et les ressources officielles de cette identité. Ne pas présenter le domaine comme actif, ne pas inventer de logo, de palette ou de fonction. Le CTA de pilote reste sur le domaine professionnel déjà indiqué dans le script.
 
 LIVRABLE : VID-07 - "Pharmacie — le lot qu'on peut suivre jusqu'au bout"
 - Format 16:9, duree cible 60 s, 25 fps, master 3840x2160 ; declinaisons 1920x1080, 1080x1920 (9:16), 1080x1080 (1:1)
@@ -1204,6 +1224,7 @@ Un prompt autonome par tache de production. Collez celui dont vous avez besoin.
 
 ```text
 Genere le plan d'accroche de la video VID-07 "Pharmacie — le lot qu'on peut suivre jusqu'au bout".
+IDENTITÉS DE MARQUE : Leopardo est la plateforme professionnelle. Pour les écrans et parcours grand public de cette vidéo, utiliser uniquement la marque enregistrée Pharmax (pharmax.leopardo.app, domaine cible non publié) et les ressources officielles de cette identité. Ne pas présenter le domaine comme actif, ne pas inventer de logo, de palette ou de fonction. Le CTA de pilote reste sur le domaine professionnel déjà indiqué dans le script.
 Le plan doit tenir SANS SON : il se comprend image + texte seul.
 Accroche a mettre a l'ecran : "« Un lot rappele ce matin : combien de temps vous faut-il pour savoir chez qui il est parti ? »"
 Plan prevu : Comptoir, un telephone sonne. Une boite posee sur le comptoir, numero de lot lisible. Personne ne repond tout de suite.
@@ -1216,6 +1237,7 @@ Contrainte : aucune promesse interdite, aucun chiffre non date.
 
 ```text
 Genere la voix off FR de la video VID-07 "Pharmacie — le lot qu'on peut suivre jusqu'au bout".
+IDENTITÉS DE MARQUE : Leopardo est la plateforme professionnelle. Pour les écrans et parcours grand public de cette vidéo, utiliser uniquement la marque enregistrée Pharmax (pharmax.leopardo.app, domaine cible non publié) et les ressources officielles de cette identité. Ne pas présenter le domaine comme actif, ne pas inventer de logo, de palette ou de fonction. Le CTA de pilote reste sur le domaine professionnel déjà indiqué dans le script.
 Debit 150-165 mots/min, ton pose, jamais publicitaire criard.
 Texte a lire, dans l'ordre des timecodes :
 - 0:00-0:08 : Un lot rappele ce matin : combien de temps vous faut-il pour savoir chez qui il est parti ?
@@ -1230,6 +1252,7 @@ Sortie : piste voix off separee + .srt et .vtt alignes sur les timecodes.
 
 ```text
 Genere la shot-list des plans produit de la video VID-07.
+IDENTITÉS DE MARQUE : Leopardo est la plateforme professionnelle. Pour les écrans et parcours grand public de cette vidéo, utiliser uniquement la marque enregistrée Pharmax (pharmax.leopardo.app, domaine cible non publié) et les ressources officielles de cette identité. Ne pas présenter le domaine comme actif, ne pas inventer de logo, de palette ou de fonction. Le CTA de pilote reste sur le domaine professionnel déjà indiqué dans le script.
 Chaque plan est une captation de l'application REELLEMENT livree, sur des donnees de demonstration fictives. Aucune maquette inventee.
 Plans a couvrir :
 - 0:00-0:08 : Comptoir, un telephone sonne. Une boite posee sur le comptoir, numero de lot lisible. Personne ne repond tout de suite.
@@ -1244,6 +1267,7 @@ Sortie : shot-list.csv (timecode, plan, source de la capture, statut).
 
 ```text
 Genere les incrustations texte de la video VID-07.
+IDENTITÉS DE MARQUE : Leopardo est la plateforme professionnelle. Pour les écrans et parcours grand public de cette vidéo, utiliser uniquement la marque enregistrée Pharmax (pharmax.leopardo.app, domaine cible non publié) et les ressources officielles de cette identité. Ne pas présenter le domaine comme actif, ne pas inventer de logo, de palette ou de fonction. Le CTA de pilote reste sur le domaine professionnel déjà indiqué dans le script.
 Le film doit rester comprehensible sans son : chaque plan porte son texte.
 Textes prevus :
 - 0:00-0:08 : Chez qui est parti ce lot ?
@@ -1258,6 +1282,7 @@ Typographie Inter, 2 graisses maximum par plan, palette fond nuit #0B1220, accen
 
 ```text
 Genere les sous-titres de la video VID-07 "Pharmacie — le lot qu'on peut suivre jusqu'au bout".
+IDENTITÉS DE MARQUE : Leopardo est la plateforme professionnelle. Pour les écrans et parcours grand public de cette vidéo, utiliser uniquement la marque enregistrée Pharmax (pharmax.leopardo.app, domaine cible non publié) et les ressources officielles de cette identité. Ne pas présenter le domaine comme actif, ne pas inventer de logo, de palette ou de fonction. Le CTA de pilote reste sur le domaine professionnel déjà indiqué dans le script.
 Deux fichiers : .srt et .vtt, alignes a la seconde sur les timecodes.
 Version sociale : sous-titres brules. Version web : fichiers separes.
 Texte source :
@@ -1272,6 +1297,7 @@ Texte source :
 
 ```text
 Genere la miniature de la video VID-07 "Pharmacie — le lot qu'on peut suivre jusqu'au bout".
+IDENTITÉS DE MARQUE : Leopardo est la plateforme professionnelle. Pour les écrans et parcours grand public de cette vidéo, utiliser uniquement la marque enregistrée Pharmax (pharmax.leopardo.app, domaine cible non publié) et les ressources officielles de cette identité. Ne pas présenter le domaine comme actif, ne pas inventer de logo, de palette ou de fonction. Le CTA de pilote reste sur le domaine professionnel déjà indiqué dans le script.
 Deux formats : 1280x720 (16:9) et 1080x1920 (9:16).
 Accroche lisible en petit : "« Un lot rappele ce matin : combien de temps vous faut-il pour savoir chez qui il est parti ? »"
 Palette fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, neutre #94A3B8 ; typographie Inter, 2 graisses maximum par plan. Aucun logo client reel, aucun chiffre non date.
@@ -1281,6 +1307,7 @@ Palette fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, n
 
 ```text
 Decline la video VID-07 "Pharmacie — le lot qu'on peut suivre jusqu'au bout" en formats sociaux.
+IDENTITÉS DE MARQUE : Leopardo est la plateforme professionnelle. Pour les écrans et parcours grand public de cette vidéo, utiliser uniquement la marque enregistrée Pharmax (pharmax.leopardo.app, domaine cible non publié) et les ressources officielles de cette identité. Ne pas présenter le domaine comme actif, ne pas inventer de logo, de palette ou de fonction. Le CTA de pilote reste sur le domaine professionnel déjà indiqué dans le script.
 Depuis le master 16:9, produis 1080x1920 (9:16) et 1080x1080 (1:1).
 Recadrage qui garde le texte a l'ecran lisible et le CTA visible.
 CTA : Demander le pilote sur une officine — leopardo-rh.com/pilote
@@ -1316,6 +1343,8 @@ A coller tel quel dans un agent de production video. Le script est deja ecrit : 
 
 ```text
 ROLE : tu es realisateur-monteur video IA pour Leopardo, la suite metier des entreprises de terrain. Tu produis la video VID-08 a partir du script ci-dessous, sans rien inventer.
+
+IDENTITÉS DE MARQUE : Leopardo est la plateforme professionnelle. Pour les écrans et parcours grand public de cette vidéo, utiliser uniquement la marque enregistrée Rouvana (sejours.leopardo.app, domaine cible non publié) et les ressources officielles de cette identité. Ne pas présenter le domaine comme actif, ne pas inventer de logo, de palette ou de fonction. Le CTA de pilote reste sur le domaine professionnel déjà indiqué dans le script.
 
 LIVRABLE : VID-08 - "Hotellerie — la chambre vendue deux fois"
 - Format 16:9, duree cible 60 s, 25 fps, master 3840x2160 ; declinaisons 1920x1080, 1080x1920 (9:16), 1080x1080 (1:1)
@@ -1370,6 +1399,7 @@ Un prompt autonome par tache de production. Collez celui dont vous avez besoin.
 
 ```text
 Genere le plan d'accroche de la video VID-08 "Hotellerie — la chambre vendue deux fois".
+IDENTITÉS DE MARQUE : Leopardo est la plateforme professionnelle. Pour les écrans et parcours grand public de cette vidéo, utiliser uniquement la marque enregistrée Rouvana (sejours.leopardo.app, domaine cible non publié) et les ressources officielles de cette identité. Ne pas présenter le domaine comme actif, ne pas inventer de logo, de palette ou de fonction. Le CTA de pilote reste sur le domaine professionnel déjà indiqué dans le script.
 Le plan doit tenir SANS SON : il se comprend image + texte seul.
 Accroche a mettre a l'ecran : "« Une chambre comptee deux fois : combien de nuits cela vous a-t-il coute cette saison ? »"
 Plan prevu : Reception, deux clients devant le meme comptoir avec la meme cle. Le receptionniste cherche a l'ecran.
@@ -1382,6 +1412,7 @@ Contrainte : aucune promesse interdite, aucun chiffre non date.
 
 ```text
 Genere la voix off FR de la video VID-08 "Hotellerie — la chambre vendue deux fois".
+IDENTITÉS DE MARQUE : Leopardo est la plateforme professionnelle. Pour les écrans et parcours grand public de cette vidéo, utiliser uniquement la marque enregistrée Rouvana (sejours.leopardo.app, domaine cible non publié) et les ressources officielles de cette identité. Ne pas présenter le domaine comme actif, ne pas inventer de logo, de palette ou de fonction. Le CTA de pilote reste sur le domaine professionnel déjà indiqué dans le script.
 Debit 150-165 mots/min, ton pose, jamais publicitaire criard.
 Texte a lire, dans l'ordre des timecodes :
 - 0:00-0:08 : Une chambre comptee deux fois : combien de nuits cela vous a-t-il coute cette saison ?
@@ -1396,6 +1427,7 @@ Sortie : piste voix off separee + .srt et .vtt alignes sur les timecodes.
 
 ```text
 Genere la shot-list des plans produit de la video VID-08.
+IDENTITÉS DE MARQUE : Leopardo est la plateforme professionnelle. Pour les écrans et parcours grand public de cette vidéo, utiliser uniquement la marque enregistrée Rouvana (sejours.leopardo.app, domaine cible non publié) et les ressources officielles de cette identité. Ne pas présenter le domaine comme actif, ne pas inventer de logo, de palette ou de fonction. Le CTA de pilote reste sur le domaine professionnel déjà indiqué dans le script.
 Chaque plan est une captation de l'application REELLEMENT livree, sur des donnees de demonstration fictives. Aucune maquette inventee.
 Plans a couvrir :
 - 0:00-0:08 : Reception, deux clients devant le meme comptoir avec la meme cle. Le receptionniste cherche a l'ecran.
@@ -1410,6 +1442,7 @@ Sortie : shot-list.csv (timecode, plan, source de la capture, statut).
 
 ```text
 Genere les incrustations texte de la video VID-08.
+IDENTITÉS DE MARQUE : Leopardo est la plateforme professionnelle. Pour les écrans et parcours grand public de cette vidéo, utiliser uniquement la marque enregistrée Rouvana (sejours.leopardo.app, domaine cible non publié) et les ressources officielles de cette identité. Ne pas présenter le domaine comme actif, ne pas inventer de logo, de palette ou de fonction. Le CTA de pilote reste sur le domaine professionnel déjà indiqué dans le script.
 Le film doit rester comprehensible sans son : chaque plan porte son texte.
 Textes prevus :
 - 0:00-0:08 : Combien de nuits perdues ?
@@ -1424,6 +1457,7 @@ Typographie Inter, 2 graisses maximum par plan, palette fond nuit #0B1220, accen
 
 ```text
 Genere les sous-titres de la video VID-08 "Hotellerie — la chambre vendue deux fois".
+IDENTITÉS DE MARQUE : Leopardo est la plateforme professionnelle. Pour les écrans et parcours grand public de cette vidéo, utiliser uniquement la marque enregistrée Rouvana (sejours.leopardo.app, domaine cible non publié) et les ressources officielles de cette identité. Ne pas présenter le domaine comme actif, ne pas inventer de logo, de palette ou de fonction. Le CTA de pilote reste sur le domaine professionnel déjà indiqué dans le script.
 Deux fichiers : .srt et .vtt, alignes a la seconde sur les timecodes.
 Version sociale : sous-titres brules. Version web : fichiers separes.
 Texte source :
@@ -1438,6 +1472,7 @@ Texte source :
 
 ```text
 Genere la miniature de la video VID-08 "Hotellerie — la chambre vendue deux fois".
+IDENTITÉS DE MARQUE : Leopardo est la plateforme professionnelle. Pour les écrans et parcours grand public de cette vidéo, utiliser uniquement la marque enregistrée Rouvana (sejours.leopardo.app, domaine cible non publié) et les ressources officielles de cette identité. Ne pas présenter le domaine comme actif, ne pas inventer de logo, de palette ou de fonction. Le CTA de pilote reste sur le domaine professionnel déjà indiqué dans le script.
 Deux formats : 1280x720 (16:9) et 1080x1920 (9:16).
 Accroche lisible en petit : "« Une chambre comptee deux fois : combien de nuits cela vous a-t-il coute cette saison ? »"
 Palette fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, neutre #94A3B8 ; typographie Inter, 2 graisses maximum par plan. Aucun logo client reel, aucun chiffre non date.
@@ -1447,6 +1482,7 @@ Palette fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, n
 
 ```text
 Decline la video VID-08 "Hotellerie — la chambre vendue deux fois" en formats sociaux.
+IDENTITÉS DE MARQUE : Leopardo est la plateforme professionnelle. Pour les écrans et parcours grand public de cette vidéo, utiliser uniquement la marque enregistrée Rouvana (sejours.leopardo.app, domaine cible non publié) et les ressources officielles de cette identité. Ne pas présenter le domaine comme actif, ne pas inventer de logo, de palette ou de fonction. Le CTA de pilote reste sur le domaine professionnel déjà indiqué dans le script.
 Depuis le master 16:9, produis 1080x1920 (9:16) et 1080x1080 (1:1).
 Recadrage qui garde le texte a l'ecran lisible et le CTA visible.
 CTA : Demander le pilote sur un etablissement — leopardo-rh.com/pilote
@@ -1968,6 +2004,8 @@ A coller tel quel dans un agent de production video. Le script est deja ecrit : 
 ```text
 ROLE : tu es realisateur-monteur video IA pour Leopardo, la suite metier des entreprises de terrain. Tu produis la video VID-12 a partir du script ci-dessous, sans rien inventer.
 
+IDENTITÉS DE MARQUE : Leopardo est la plateforme professionnelle. Pour les écrans et parcours grand public de cette vidéo, utiliser uniquement la marque enregistrée Rimaya (mobilite.leopardo.app, domaine cible non publié) et les ressources officielles de cette identité. Ne pas présenter le domaine comme actif, ne pas inventer de logo, de palette ou de fonction. Le CTA de pilote reste sur le domaine professionnel déjà indiqué dans le script.
+
 LIVRABLE : VID-12 - "VTC — le chauffeur designe en une minute"
 - Format 16:9, duree cible 45 s, 25 fps, master 3840x2160 ; declinaisons 1920x1080, 1080x1920 (9:16), 1080x1080 (1:1)
 - Voix off FR, debit 150-165 mots/min, ton pose, jamais publicitaire criard
@@ -2020,6 +2058,7 @@ Un prompt autonome par tache de production. Collez celui dont vous avez besoin.
 
 ```text
 Genere le plan d'accroche de la video VID-12 "VTC — le chauffeur designe en une minute".
+IDENTITÉS DE MARQUE : Leopardo est la plateforme professionnelle. Pour les écrans et parcours grand public de cette vidéo, utiliser uniquement la marque enregistrée Rimaya (mobilite.leopardo.app, domaine cible non publié) et les ressources officielles de cette identité. Ne pas présenter le domaine comme actif, ne pas inventer de logo, de palette ou de fonction. Le CTA de pilote reste sur le domaine professionnel déjà indiqué dans le script.
 Le plan doit tenir SANS SON : il se comprend image + texte seul.
 Accroche a mettre a l'ecran : "« Le client appelle. Combien de minutes avant qu'un chauffeur soit designe, et que le prix soit fixe ? »"
 Plan prevu : Standard d'une flotte. Trois telephones, une carte murale, un dispatcheur qui cherche a la main.
@@ -2032,6 +2071,7 @@ Contrainte : aucune promesse interdite, aucun chiffre non date.
 
 ```text
 Genere la voix off FR de la video VID-12 "VTC — le chauffeur designe en une minute".
+IDENTITÉS DE MARQUE : Leopardo est la plateforme professionnelle. Pour les écrans et parcours grand public de cette vidéo, utiliser uniquement la marque enregistrée Rimaya (mobilite.leopardo.app, domaine cible non publié) et les ressources officielles de cette identité. Ne pas présenter le domaine comme actif, ne pas inventer de logo, de palette ou de fonction. Le CTA de pilote reste sur le domaine professionnel déjà indiqué dans le script.
 Debit 150-165 mots/min, ton pose, jamais publicitaire criard.
 Texte a lire, dans l'ordre des timecodes :
 - 0:00-0:07 : Le client appelle. Combien de minutes avant qu'un chauffeur soit designe, et que le prix soit fixe ?
@@ -2045,6 +2085,7 @@ Sortie : piste voix off separee + .srt et .vtt alignes sur les timecodes.
 
 ```text
 Genere la shot-list des plans produit de la video VID-12.
+IDENTITÉS DE MARQUE : Leopardo est la plateforme professionnelle. Pour les écrans et parcours grand public de cette vidéo, utiliser uniquement la marque enregistrée Rimaya (mobilite.leopardo.app, domaine cible non publié) et les ressources officielles de cette identité. Ne pas présenter le domaine comme actif, ne pas inventer de logo, de palette ou de fonction. Le CTA de pilote reste sur le domaine professionnel déjà indiqué dans le script.
 Chaque plan est une captation de l'application REELLEMENT livree, sur des donnees de demonstration fictives. Aucune maquette inventee.
 Plans a couvrir :
 - 0:00-0:07 : Standard d'une flotte. Trois telephones, une carte murale, un dispatcheur qui cherche a la main.
@@ -2058,6 +2099,7 @@ Sortie : shot-list.csv (timecode, plan, source de la capture, statut).
 
 ```text
 Genere les incrustations texte de la video VID-12.
+IDENTITÉS DE MARQUE : Leopardo est la plateforme professionnelle. Pour les écrans et parcours grand public de cette vidéo, utiliser uniquement la marque enregistrée Rimaya (mobilite.leopardo.app, domaine cible non publié) et les ressources officielles de cette identité. Ne pas présenter le domaine comme actif, ne pas inventer de logo, de palette ou de fonction. Le CTA de pilote reste sur le domaine professionnel déjà indiqué dans le script.
 Le film doit rester comprehensible sans son : chaque plan porte son texte.
 Textes prevus :
 - 0:00-0:07 : Combien de minutes ?
@@ -2071,6 +2113,7 @@ Typographie Inter, 2 graisses maximum par plan, palette fond nuit #0B1220, accen
 
 ```text
 Genere les sous-titres de la video VID-12 "VTC — le chauffeur designe en une minute".
+IDENTITÉS DE MARQUE : Leopardo est la plateforme professionnelle. Pour les écrans et parcours grand public de cette vidéo, utiliser uniquement la marque enregistrée Rimaya (mobilite.leopardo.app, domaine cible non publié) et les ressources officielles de cette identité. Ne pas présenter le domaine comme actif, ne pas inventer de logo, de palette ou de fonction. Le CTA de pilote reste sur le domaine professionnel déjà indiqué dans le script.
 Deux fichiers : .srt et .vtt, alignes a la seconde sur les timecodes.
 Version sociale : sous-titres brules. Version web : fichiers separes.
 Texte source :
@@ -2084,6 +2127,7 @@ Texte source :
 
 ```text
 Genere la miniature de la video VID-12 "VTC — le chauffeur designe en une minute".
+IDENTITÉS DE MARQUE : Leopardo est la plateforme professionnelle. Pour les écrans et parcours grand public de cette vidéo, utiliser uniquement la marque enregistrée Rimaya (mobilite.leopardo.app, domaine cible non publié) et les ressources officielles de cette identité. Ne pas présenter le domaine comme actif, ne pas inventer de logo, de palette ou de fonction. Le CTA de pilote reste sur le domaine professionnel déjà indiqué dans le script.
 Deux formats : 1280x720 (16:9) et 1080x1920 (9:16).
 Accroche lisible en petit : "« Le client appelle. Combien de minutes avant qu'un chauffeur soit designe, et que le prix soit fixe ? »"
 Palette fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, neutre #94A3B8 ; typographie Inter, 2 graisses maximum par plan. Aucun logo client reel, aucun chiffre non date.
@@ -2093,6 +2137,7 @@ Palette fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, n
 
 ```text
 Decline la video VID-12 "VTC — le chauffeur designe en une minute" en formats sociaux.
+IDENTITÉS DE MARQUE : Leopardo est la plateforme professionnelle. Pour les écrans et parcours grand public de cette vidéo, utiliser uniquement la marque enregistrée Rimaya (mobilite.leopardo.app, domaine cible non publié) et les ressources officielles de cette identité. Ne pas présenter le domaine comme actif, ne pas inventer de logo, de palette ou de fonction. Le CTA de pilote reste sur le domaine professionnel déjà indiqué dans le script.
 Depuis le master 16:9, produis 1080x1920 (9:16) et 1080x1080 (1:1).
 Recadrage qui garde le texte a l'ecran lisible et le CTA visible.
 CTA : Demander le pilote sur une flotte — leopardo-rh.com/pilote
@@ -2295,6 +2340,8 @@ A coller tel quel dans un agent de production video. Le script est deja ecrit : 
 ```text
 ROLE : tu es realisateur-monteur video IA pour Leopardo, la suite metier des entreprises de terrain. Tu produis la video VID-25 a partir du script ci-dessous, sans rien inventer.
 
+IDENTITÉS DE MARQUE : Leopardo est la plateforme professionnelle. Pour les écrans et parcours grand public de cette vidéo, utiliser uniquement la marque enregistrée Daryli (entreprises.leopardo.app, domaine cible non publié) et les ressources officielles de cette identité. Ne pas présenter le domaine comme actif, ne pas inventer de logo, de palette ou de fonction. Le CTA de pilote reste sur le domaine professionnel déjà indiqué dans le script.
+
 LIVRABLE : VID-25 - "Trade OS — le cout rendu, pas le prix du devis"
 - Format 16:9, duree cible 60 s, 25 fps, master 3840x2160 ; declinaisons 1920x1080, 1080x1920 (9:16), 1080x1080 (1:1)
 - Voix off FR, debit 150-165 mots/min, ton pose, jamais publicitaire criard
@@ -2348,6 +2395,7 @@ Un prompt autonome par tache de production. Collez celui dont vous avez besoin.
 
 ```text
 Genere le plan d'accroche de la video VID-25 "Trade OS — le cout rendu, pas le prix du devis".
+IDENTITÉS DE MARQUE : Leopardo est la plateforme professionnelle. Pour les écrans et parcours grand public de cette vidéo, utiliser uniquement la marque enregistrée Daryli (entreprises.leopardo.app, domaine cible non publié) et les ressources officielles de cette identité. Ne pas présenter le domaine comme actif, ne pas inventer de logo, de palette ou de fonction. Le CTA de pilote reste sur le domaine professionnel déjà indiqué dans le script.
 Le plan doit tenir SANS SON : il se comprend image + texte seul.
 Accroche a mettre a l'ecran : "« Le devis est signe. Connaissez-vous votre cout rendu, ou seulement votre prix de vente ? »"
 Plan prevu : Devis signe sur un bureau. Un conteneur en arriere-plan, flou.
@@ -2360,6 +2408,7 @@ Contrainte : aucune promesse interdite, aucun chiffre non date.
 
 ```text
 Genere la voix off FR de la video VID-25 "Trade OS — le cout rendu, pas le prix du devis".
+IDENTITÉS DE MARQUE : Leopardo est la plateforme professionnelle. Pour les écrans et parcours grand public de cette vidéo, utiliser uniquement la marque enregistrée Daryli (entreprises.leopardo.app, domaine cible non publié) et les ressources officielles de cette identité. Ne pas présenter le domaine comme actif, ne pas inventer de logo, de palette ou de fonction. Le CTA de pilote reste sur le domaine professionnel déjà indiqué dans le script.
 Debit 150-165 mots/min, ton pose, jamais publicitaire criard.
 Texte a lire, dans l'ordre des timecodes :
 - 0:00-0:08 : Le devis est signe. Connaissez-vous votre cout rendu, ou seulement votre prix de vente ?
@@ -2374,6 +2423,7 @@ Sortie : piste voix off separee + .srt et .vtt alignes sur les timecodes.
 
 ```text
 Genere la shot-list des plans produit de la video VID-25.
+IDENTITÉS DE MARQUE : Leopardo est la plateforme professionnelle. Pour les écrans et parcours grand public de cette vidéo, utiliser uniquement la marque enregistrée Daryli (entreprises.leopardo.app, domaine cible non publié) et les ressources officielles de cette identité. Ne pas présenter le domaine comme actif, ne pas inventer de logo, de palette ou de fonction. Le CTA de pilote reste sur le domaine professionnel déjà indiqué dans le script.
 Chaque plan est une captation de l'application REELLEMENT livree, sur des donnees de demonstration fictives. Aucune maquette inventee.
 Plans a couvrir :
 - 0:00-0:08 : Devis signe sur un bureau. Un conteneur en arriere-plan, flou.
@@ -2388,6 +2438,7 @@ Sortie : shot-list.csv (timecode, plan, source de la capture, statut).
 
 ```text
 Genere les incrustations texte de la video VID-25.
+IDENTITÉS DE MARQUE : Leopardo est la plateforme professionnelle. Pour les écrans et parcours grand public de cette vidéo, utiliser uniquement la marque enregistrée Daryli (entreprises.leopardo.app, domaine cible non publié) et les ressources officielles de cette identité. Ne pas présenter le domaine comme actif, ne pas inventer de logo, de palette ou de fonction. Le CTA de pilote reste sur le domaine professionnel déjà indiqué dans le script.
 Le film doit rester comprehensible sans son : chaque plan porte son texte.
 Textes prevus :
 - 0:00-0:08 : Cout rendu, ou prix de vente ?
@@ -2402,6 +2453,7 @@ Typographie Inter, 2 graisses maximum par plan, palette fond nuit #0B1220, accen
 
 ```text
 Genere les sous-titres de la video VID-25 "Trade OS — le cout rendu, pas le prix du devis".
+IDENTITÉS DE MARQUE : Leopardo est la plateforme professionnelle. Pour les écrans et parcours grand public de cette vidéo, utiliser uniquement la marque enregistrée Daryli (entreprises.leopardo.app, domaine cible non publié) et les ressources officielles de cette identité. Ne pas présenter le domaine comme actif, ne pas inventer de logo, de palette ou de fonction. Le CTA de pilote reste sur le domaine professionnel déjà indiqué dans le script.
 Deux fichiers : .srt et .vtt, alignes a la seconde sur les timecodes.
 Version sociale : sous-titres brules. Version web : fichiers separes.
 Texte source :
@@ -2416,6 +2468,7 @@ Texte source :
 
 ```text
 Genere la miniature de la video VID-25 "Trade OS — le cout rendu, pas le prix du devis".
+IDENTITÉS DE MARQUE : Leopardo est la plateforme professionnelle. Pour les écrans et parcours grand public de cette vidéo, utiliser uniquement la marque enregistrée Daryli (entreprises.leopardo.app, domaine cible non publié) et les ressources officielles de cette identité. Ne pas présenter le domaine comme actif, ne pas inventer de logo, de palette ou de fonction. Le CTA de pilote reste sur le domaine professionnel déjà indiqué dans le script.
 Deux formats : 1280x720 (16:9) et 1080x1920 (9:16).
 Accroche lisible en petit : "« Le devis est signe. Connaissez-vous votre cout rendu, ou seulement votre prix de vente ? »"
 Palette fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, neutre #94A3B8 ; typographie Inter, 2 graisses maximum par plan. Aucun logo client reel, aucun chiffre non date.
@@ -2425,6 +2478,7 @@ Palette fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, n
 
 ```text
 Decline la video VID-25 "Trade OS — le cout rendu, pas le prix du devis" en formats sociaux.
+IDENTITÉS DE MARQUE : Leopardo est la plateforme professionnelle. Pour les écrans et parcours grand public de cette vidéo, utiliser uniquement la marque enregistrée Daryli (entreprises.leopardo.app, domaine cible non publié) et les ressources officielles de cette identité. Ne pas présenter le domaine comme actif, ne pas inventer de logo, de palette ou de fonction. Le CTA de pilote reste sur le domaine professionnel déjà indiqué dans le script.
 Depuis le master 16:9, produis 1080x1920 (9:16) et 1080x1080 (1:1).
 Recadrage qui garde le texte a l'ecran lisible et le CTA visible.
 CTA : Demander le pilote sur un flux — leopardo-rh.com/pilote
@@ -2935,7 +2989,7 @@ Sortie : leopardo_vid35_{lang}_9x16_v1.mp4 et _1x1_v1.mp4.
 
 - **Format :** 16:9 · **Duree :** 60 s · **Audience :** Commercants, boutiques, superettes, e-commercants, gerants de point de vente
 - **Statut de production :** Redige
-- **Objectif :** Montrer le module Retail (BC-17) : caisse POS avec session et cloture, stock tenu par mouvements traces, commandes en ligne et vitrine publique Tijaroq, rapports de vente.
+- **Objectif :** Montrer le module Retail (BC-17) : caisse POS avec session et cloture, stock tenu par mouvements traces, commandes en ligne et vitrine publique Tijaroq, rapports de vente. Leopardo reste le nom de la suite professionnelle.
 - **Hook :** « « La caisse ferme. L'ecart, vous le calculez ou vous l'expliquez ? » »
 
 | Temps | Voix off | Plan | Texte a l'ecran |
@@ -2959,7 +3013,8 @@ A coller tel quel dans un agent de production video. Le script est deja ecrit : 
 ```text
 ROLE : tu es realisateur-monteur video IA pour Leopardo, la suite metier des entreprises de terrain. Tu produis la video VID-36 a partir du script ci-dessous, sans rien inventer.
 
-IDENTITES : Leopardo est la suite professionnelle; Tijaroq est le nom de travail de la vitrine grand public Retail. Sur les ecrans consommateurs, afficher Tijaroq et son identite visuelle; dans l’espace professionnel, afficher Leopardo. Ne pas inventer de logo.
+
+IDENTITÉS DE MARQUE : Leopardo est la plateforme professionnelle. Pour les écrans et parcours grand public de cette vidéo, utiliser uniquement la marque enregistrée Tijaroq (marche.leopardo.app, domaine cible non publié) et les ressources officielles de cette identité. Ne pas présenter le domaine comme actif, ne pas inventer de logo, de palette ou de fonction. Le CTA de pilote reste sur le domaine professionnel déjà indiqué dans le script.
 
 LIVRABLE : VID-36 - "Retail — l'ecart de caisse calcule, pas raconte"
 - Format 16:9, duree cible 60 s, 25 fps, master 3840x2160 ; declinaisons 1920x1080, 1080x1920 (9:16), 1080x1080 (1:1)
@@ -3014,6 +3069,7 @@ Un prompt autonome par tache de production. Collez celui dont vous avez besoin.
 
 ```text
 Genere le plan d'accroche de la video VID-36 "Retail — l'ecart de caisse calcule, pas raconte".
+IDENTITÉS DE MARQUE : Leopardo est la plateforme professionnelle. Pour les écrans et parcours grand public de cette vidéo, utiliser uniquement la marque enregistrée Tijaroq (marche.leopardo.app, domaine cible non publié) et les ressources officielles de cette identité. Ne pas présenter le domaine comme actif, ne pas inventer de logo, de palette ou de fonction. Le CTA de pilote reste sur le domaine professionnel déjà indiqué dans le script.
 Le plan doit tenir SANS SON : il se comprend image + texte seul.
 Accroche a mettre a l'ecran : "« La caisse ferme. L'ecart, vous le calculez ou vous l'expliquez ? »"
 Plan prevu : Boutique en fin de journee, tiroir-caisse ouvert, un gerant qui compte.
@@ -3026,6 +3082,7 @@ Contrainte : aucune promesse interdite, aucun chiffre non date.
 
 ```text
 Genere la voix off FR de la video VID-36 "Retail — l'ecart de caisse calcule, pas raconte".
+IDENTITÉS DE MARQUE : Leopardo est la plateforme professionnelle. Pour les écrans et parcours grand public de cette vidéo, utiliser uniquement la marque enregistrée Tijaroq (marche.leopardo.app, domaine cible non publié) et les ressources officielles de cette identité. Ne pas présenter le domaine comme actif, ne pas inventer de logo, de palette ou de fonction. Le CTA de pilote reste sur le domaine professionnel déjà indiqué dans le script.
 Debit 150-165 mots/min, ton pose, jamais publicitaire criard.
 Texte a lire, dans l'ordre des timecodes :
 - 0:00-0:08 : La caisse ferme. L'ecart, vous le calculez ou vous l'expliquez ?
@@ -3033,13 +3090,13 @@ Texte a lire, dans l'ordre des timecodes :
 - 0:22-0:36 : La caisse ouvre une session, encaisse, imprime le ticket, et ferme sur un ecart calcule. Pas un ecart raconte.
 - 0:36-0:50 : Chaque vente decremente le stock. Chaque entree, chaque perte, chaque transfert laisse un mouvement trace : le stock ne peut pas devenir negatif.
 - 0:50-1:00 : La boutique en ligne vend le meme catalogue, et la vitrine publique Tijaroq ne presente que les vendeurs qui l'ont activee. Leopardo reste votre espace de gestion professionnel.
-Sortie : piste voix off separee + .srt et .vtt alignes sur les timecodes.
 ```
 
 **Plans produit (captations)**
 
 ```text
 Genere la shot-list des plans produit de la video VID-36.
+IDENTITÉS DE MARQUE : Leopardo est la plateforme professionnelle. Pour les écrans et parcours grand public de cette vidéo, utiliser uniquement la marque enregistrée Tijaroq (marche.leopardo.app, domaine cible non publié) et les ressources officielles de cette identité. Ne pas présenter le domaine comme actif, ne pas inventer de logo, de palette ou de fonction. Le CTA de pilote reste sur le domaine professionnel déjà indiqué dans le script.
 Chaque plan est une captation de l'application REELLEMENT livree, sur des donnees de demonstration fictives. Aucune maquette inventee.
 Plans a couvrir :
 - 0:00-0:08 : Boutique en fin de journee, tiroir-caisse ouvert, un gerant qui compte.
@@ -3054,6 +3111,7 @@ Sortie : shot-list.csv (timecode, plan, source de la capture, statut).
 
 ```text
 Genere les incrustations texte de la video VID-36.
+IDENTITÉS DE MARQUE : Leopardo est la plateforme professionnelle. Pour les écrans et parcours grand public de cette vidéo, utiliser uniquement la marque enregistrée Tijaroq (marche.leopardo.app, domaine cible non publié) et les ressources officielles de cette identité. Ne pas présenter le domaine comme actif, ne pas inventer de logo, de palette ou de fonction. Le CTA de pilote reste sur le domaine professionnel déjà indiqué dans le script.
 Le film doit rester comprehensible sans son : chaque plan porte son texte.
 Textes prevus :
 - 0:00-0:08 : Calcule, ou explique ?
@@ -3068,6 +3126,7 @@ Typographie Inter, 2 graisses maximum par plan, palette fond nuit #0B1220, accen
 
 ```text
 Genere les sous-titres de la video VID-36 "Retail — l'ecart de caisse calcule, pas raconte".
+IDENTITÉS DE MARQUE : Leopardo est la plateforme professionnelle. Pour les écrans et parcours grand public de cette vidéo, utiliser uniquement la marque enregistrée Tijaroq (marche.leopardo.app, domaine cible non publié) et les ressources officielles de cette identité. Ne pas présenter le domaine comme actif, ne pas inventer de logo, de palette ou de fonction. Le CTA de pilote reste sur le domaine professionnel déjà indiqué dans le script.
 Deux fichiers : .srt et .vtt, alignes a la seconde sur les timecodes.
 Version sociale : sous-titres brules. Version web : fichiers separes.
 Texte source :
@@ -3082,6 +3141,7 @@ Texte source :
 
 ```text
 Genere la miniature de la video VID-36 "Retail — l'ecart de caisse calcule, pas raconte".
+IDENTITÉS DE MARQUE : Leopardo est la plateforme professionnelle. Pour les écrans et parcours grand public de cette vidéo, utiliser uniquement la marque enregistrée Tijaroq (marche.leopardo.app, domaine cible non publié) et les ressources officielles de cette identité. Ne pas présenter le domaine comme actif, ne pas inventer de logo, de palette ou de fonction. Le CTA de pilote reste sur le domaine professionnel déjà indiqué dans le script.
 Deux formats : 1280x720 (16:9) et 1080x1920 (9:16).
 Accroche lisible en petit : "« La caisse ferme. L'ecart, vous le calculez ou vous l'expliquez ? »"
 Palette fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, neutre #94A3B8 ; typographie Inter, 2 graisses maximum par plan. Aucun logo client reel, aucun chiffre non date.
@@ -3091,6 +3151,7 @@ Palette fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, n
 
 ```text
 Decline la video VID-36 "Retail — l'ecart de caisse calcule, pas raconte" en formats sociaux.
+IDENTITÉS DE MARQUE : Leopardo est la plateforme professionnelle. Pour les écrans et parcours grand public de cette vidéo, utiliser uniquement la marque enregistrée Tijaroq (marche.leopardo.app, domaine cible non publié) et les ressources officielles de cette identité. Ne pas présenter le domaine comme actif, ne pas inventer de logo, de palette ou de fonction. Le CTA de pilote reste sur le domaine professionnel déjà indiqué dans le script.
 Depuis le master 16:9, produis 1080x1920 (9:16) et 1080x1080 (1:1).
 Recadrage qui garde le texte a l'ecran lisible et le CTA visible.
 CTA : Demander le pilote sur un point de vente — leopardo-rh.com/pilote
@@ -5255,6 +5316,8 @@ A coller tel quel dans un agent de production video. Le script est deja ecrit : 
 ```text
 ROLE : tu es realisateur-monteur video IA pour Leopardo, la suite metier des entreprises de terrain. Tu produis la video VID-26 a partir du script ci-dessous, sans rien inventer.
 
+IDENTITÉS DE MARQUE : Leopardo est la plateforme professionnelle. Pour les écrans et parcours grand public de cette vidéo, utiliser uniquement la marque enregistrée Zawqa (restaurants.leopardo.app, domaine cible non publié) et les ressources officielles de cette identité. Ne pas présenter le domaine comme actif, ne pas inventer de logo, de palette ou de fonction. Le CTA de pilote reste sur le domaine professionnel déjà indiqué dans le script.
+
 LIVRABLE : VID-26 - "Restaurant 9:16 — le service qui a rapporte quoi"
 - Format 9:16, duree cible 35 s, 25 fps, master 3840x2160 ; declinaisons 1920x1080, 1080x1920 (9:16), 1080x1080 (1:1)
 - Voix off FR, debit 150-165 mots/min, ton pose, jamais publicitaire criard
@@ -5308,6 +5371,7 @@ Un prompt autonome par tache de production. Collez celui dont vous avez besoin.
 
 ```text
 Genere le plan d'accroche de la video VID-26 "Restaurant 9:16 — le service qui a rapporte quoi".
+IDENTITÉS DE MARQUE : Leopardo est la plateforme professionnelle. Pour les écrans et parcours grand public de cette vidéo, utiliser uniquement la marque enregistrée Zawqa (restaurants.leopardo.app, domaine cible non publié) et les ressources officielles de cette identité. Ne pas présenter le domaine comme actif, ne pas inventer de logo, de palette ou de fonction. Le CTA de pilote reste sur le domaine professionnel déjà indiqué dans le script.
 Le plan doit tenir SANS SON : il se comprend image + texte seul.
 Accroche a mettre a l'ecran : "« Le coup de feu est fini. Vous savez combien le service vous a rapporte — ou seulement combien il a encaisse ? »"
 Plan prevu : Salle vide, chaises retournees, caisse qui affiche un total. Plan vertical serre.
@@ -5320,6 +5384,7 @@ Contrainte : aucune promesse interdite, aucun chiffre non date.
 
 ```text
 Genere la voix off FR de la video VID-26 "Restaurant 9:16 — le service qui a rapporte quoi".
+IDENTITÉS DE MARQUE : Leopardo est la plateforme professionnelle. Pour les écrans et parcours grand public de cette vidéo, utiliser uniquement la marque enregistrée Zawqa (restaurants.leopardo.app, domaine cible non publié) et les ressources officielles de cette identité. Ne pas présenter le domaine comme actif, ne pas inventer de logo, de palette ou de fonction. Le CTA de pilote reste sur le domaine professionnel déjà indiqué dans le script.
 Debit 150-165 mots/min, ton pose, jamais publicitaire criard.
 Texte a lire, dans l'ordre des timecodes :
 - 0:00-0:05 : Le coup de feu est fini. Vous savez combien le service vous a rapporte — ou seulement combien il a encaisse ?
@@ -5334,6 +5399,7 @@ Sortie : piste voix off separee + .srt et .vtt alignes sur les timecodes.
 
 ```text
 Genere la shot-list des plans produit de la video VID-26.
+IDENTITÉS DE MARQUE : Leopardo est la plateforme professionnelle. Pour les écrans et parcours grand public de cette vidéo, utiliser uniquement la marque enregistrée Zawqa (restaurants.leopardo.app, domaine cible non publié) et les ressources officielles de cette identité. Ne pas présenter le domaine comme actif, ne pas inventer de logo, de palette ou de fonction. Le CTA de pilote reste sur le domaine professionnel déjà indiqué dans le script.
 Chaque plan est une captation de l'application REELLEMENT livree, sur des donnees de demonstration fictives. Aucune maquette inventee.
 Plans a couvrir :
 - 0:00-0:05 : Salle vide, chaises retournees, caisse qui affiche un total. Plan vertical serre.
@@ -5348,6 +5414,7 @@ Sortie : shot-list.csv (timecode, plan, source de la capture, statut).
 
 ```text
 Genere les incrustations texte de la video VID-26.
+IDENTITÉS DE MARQUE : Leopardo est la plateforme professionnelle. Pour les écrans et parcours grand public de cette vidéo, utiliser uniquement la marque enregistrée Zawqa (restaurants.leopardo.app, domaine cible non publié) et les ressources officielles de cette identité. Ne pas présenter le domaine comme actif, ne pas inventer de logo, de palette ou de fonction. Le CTA de pilote reste sur le domaine professionnel déjà indiqué dans le script.
 Le film doit rester comprehensible sans son : chaque plan porte son texte.
 Textes prevus :
 - 0:00-0:05 : Rapporte, ou encaisse ?
@@ -5362,6 +5429,7 @@ Typographie Inter, 2 graisses maximum par plan, palette fond nuit #0B1220, accen
 
 ```text
 Genere les sous-titres de la video VID-26 "Restaurant 9:16 — le service qui a rapporte quoi".
+IDENTITÉS DE MARQUE : Leopardo est la plateforme professionnelle. Pour les écrans et parcours grand public de cette vidéo, utiliser uniquement la marque enregistrée Zawqa (restaurants.leopardo.app, domaine cible non publié) et les ressources officielles de cette identité. Ne pas présenter le domaine comme actif, ne pas inventer de logo, de palette ou de fonction. Le CTA de pilote reste sur le domaine professionnel déjà indiqué dans le script.
 Deux fichiers : .srt et .vtt, alignes a la seconde sur les timecodes.
 Version sociale : sous-titres brules. Version web : fichiers separes.
 Texte source :
@@ -5376,6 +5444,7 @@ Texte source :
 
 ```text
 Genere la miniature de la video VID-26 "Restaurant 9:16 — le service qui a rapporte quoi".
+IDENTITÉS DE MARQUE : Leopardo est la plateforme professionnelle. Pour les écrans et parcours grand public de cette vidéo, utiliser uniquement la marque enregistrée Zawqa (restaurants.leopardo.app, domaine cible non publié) et les ressources officielles de cette identité. Ne pas présenter le domaine comme actif, ne pas inventer de logo, de palette ou de fonction. Le CTA de pilote reste sur le domaine professionnel déjà indiqué dans le script.
 Deux formats : 1280x720 (16:9) et 1080x1920 (9:16).
 Accroche lisible en petit : "« Le coup de feu est fini. Vous savez combien le service vous a rapporte — ou seulement combien il a encaisse ? »"
 Palette fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, neutre #94A3B8 ; typographie Inter, 2 graisses maximum par plan. Aucun logo client reel, aucun chiffre non date.
@@ -5385,6 +5454,7 @@ Palette fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, n
 
 ```text
 Decline la video VID-26 "Restaurant 9:16 — le service qui a rapporte quoi" en formats sociaux.
+IDENTITÉS DE MARQUE : Leopardo est la plateforme professionnelle. Pour les écrans et parcours grand public de cette vidéo, utiliser uniquement la marque enregistrée Zawqa (restaurants.leopardo.app, domaine cible non publié) et les ressources officielles de cette identité. Ne pas présenter le domaine comme actif, ne pas inventer de logo, de palette ou de fonction. Le CTA de pilote reste sur le domaine professionnel déjà indiqué dans le script.
 Depuis le master 16:9, produis 1080x1920 (9:16) et 1080x1080 (1:1).
 Recadrage qui garde le texte a l'ecran lisible et le CTA visible.
 CTA : Film complet (16:9) en bio — activer le pack Restaurant, sans frais de pack
@@ -5420,6 +5490,8 @@ A coller tel quel dans un agent de production video. Le script est deja ecrit : 
 
 ```text
 ROLE : tu es realisateur-monteur video IA pour Leopardo, la suite metier des entreprises de terrain. Tu produis la video VID-27 a partir du script ci-dessous, sans rien inventer.
+
+IDENTITÉS DE MARQUE : Leopardo est la plateforme professionnelle. Pour les écrans et parcours grand public de cette vidéo, utiliser uniquement la marque enregistrée Pharmax (pharmax.leopardo.app, domaine cible non publié) et les ressources officielles de cette identité. Ne pas présenter le domaine comme actif, ne pas inventer de logo, de palette ou de fonction. Le CTA de pilote reste sur le domaine professionnel déjà indiqué dans le script.
 
 LIVRABLE : VID-27 - "Pharmacie 9:16 — le lot rappele"
 - Format 9:16, duree cible 35 s, 25 fps, master 3840x2160 ; declinaisons 1920x1080, 1080x1920 (9:16), 1080x1080 (1:1)
@@ -5474,6 +5546,7 @@ Un prompt autonome par tache de production. Collez celui dont vous avez besoin.
 
 ```text
 Genere le plan d'accroche de la video VID-27 "Pharmacie 9:16 — le lot rappele".
+IDENTITÉS DE MARQUE : Leopardo est la plateforme professionnelle. Pour les écrans et parcours grand public de cette vidéo, utiliser uniquement la marque enregistrée Pharmax (pharmax.leopardo.app, domaine cible non publié) et les ressources officielles de cette identité. Ne pas présenter le domaine comme actif, ne pas inventer de logo, de palette ou de fonction. Le CTA de pilote reste sur le domaine professionnel déjà indiqué dans le script.
 Le plan doit tenir SANS SON : il se comprend image + texte seul.
 Accroche a mettre a l'ecran : "« Un lot rappele ce matin. Vous savez ou il est parti — en combien de temps ? »"
 Plan prevu : Comptoir, une boite posee, numero de lot lisible en gros plan vertical.
@@ -5486,6 +5559,7 @@ Contrainte : aucune promesse interdite, aucun chiffre non date.
 
 ```text
 Genere la voix off FR de la video VID-27 "Pharmacie 9:16 — le lot rappele".
+IDENTITÉS DE MARQUE : Leopardo est la plateforme professionnelle. Pour les écrans et parcours grand public de cette vidéo, utiliser uniquement la marque enregistrée Pharmax (pharmax.leopardo.app, domaine cible non publié) et les ressources officielles de cette identité. Ne pas présenter le domaine comme actif, ne pas inventer de logo, de palette ou de fonction. Le CTA de pilote reste sur le domaine professionnel déjà indiqué dans le script.
 Debit 150-165 mots/min, ton pose, jamais publicitaire criard.
 Texte a lire, dans l'ordre des timecodes :
 - 0:00-0:05 : Un lot rappele ce matin. Vous savez ou il est parti — en combien de temps ?
@@ -5500,6 +5574,7 @@ Sortie : piste voix off separee + .srt et .vtt alignes sur les timecodes.
 
 ```text
 Genere la shot-list des plans produit de la video VID-27.
+IDENTITÉS DE MARQUE : Leopardo est la plateforme professionnelle. Pour les écrans et parcours grand public de cette vidéo, utiliser uniquement la marque enregistrée Pharmax (pharmax.leopardo.app, domaine cible non publié) et les ressources officielles de cette identité. Ne pas présenter le domaine comme actif, ne pas inventer de logo, de palette ou de fonction. Le CTA de pilote reste sur le domaine professionnel déjà indiqué dans le script.
 Chaque plan est une captation de l'application REELLEMENT livree, sur des donnees de demonstration fictives. Aucune maquette inventee.
 Plans a couvrir :
 - 0:00-0:05 : Comptoir, une boite posee, numero de lot lisible en gros plan vertical.
@@ -5514,6 +5589,7 @@ Sortie : shot-list.csv (timecode, plan, source de la capture, statut).
 
 ```text
 Genere les incrustations texte de la video VID-27.
+IDENTITÉS DE MARQUE : Leopardo est la plateforme professionnelle. Pour les écrans et parcours grand public de cette vidéo, utiliser uniquement la marque enregistrée Pharmax (pharmax.leopardo.app, domaine cible non publié) et les ressources officielles de cette identité. Ne pas présenter le domaine comme actif, ne pas inventer de logo, de palette ou de fonction. Le CTA de pilote reste sur le domaine professionnel déjà indiqué dans le script.
 Le film doit rester comprehensible sans son : chaque plan porte son texte.
 Textes prevus :
 - 0:00-0:05 : En combien de temps ?
@@ -5528,6 +5604,7 @@ Typographie Inter, 2 graisses maximum par plan, palette fond nuit #0B1220, accen
 
 ```text
 Genere les sous-titres de la video VID-27 "Pharmacie 9:16 — le lot rappele".
+IDENTITÉS DE MARQUE : Leopardo est la plateforme professionnelle. Pour les écrans et parcours grand public de cette vidéo, utiliser uniquement la marque enregistrée Pharmax (pharmax.leopardo.app, domaine cible non publié) et les ressources officielles de cette identité. Ne pas présenter le domaine comme actif, ne pas inventer de logo, de palette ou de fonction. Le CTA de pilote reste sur le domaine professionnel déjà indiqué dans le script.
 Deux fichiers : .srt et .vtt, alignes a la seconde sur les timecodes.
 Version sociale : sous-titres brules. Version web : fichiers separes.
 Texte source :
@@ -5542,6 +5619,7 @@ Texte source :
 
 ```text
 Genere la miniature de la video VID-27 "Pharmacie 9:16 — le lot rappele".
+IDENTITÉS DE MARQUE : Leopardo est la plateforme professionnelle. Pour les écrans et parcours grand public de cette vidéo, utiliser uniquement la marque enregistrée Pharmax (pharmax.leopardo.app, domaine cible non publié) et les ressources officielles de cette identité. Ne pas présenter le domaine comme actif, ne pas inventer de logo, de palette ou de fonction. Le CTA de pilote reste sur le domaine professionnel déjà indiqué dans le script.
 Deux formats : 1280x720 (16:9) et 1080x1920 (9:16).
 Accroche lisible en petit : "« Un lot rappele ce matin. Vous savez ou il est parti — en combien de temps ? »"
 Palette fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, neutre #94A3B8 ; typographie Inter, 2 graisses maximum par plan. Aucun logo client reel, aucun chiffre non date.
@@ -5551,6 +5629,7 @@ Palette fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, n
 
 ```text
 Decline la video VID-27 "Pharmacie 9:16 — le lot rappele" en formats sociaux.
+IDENTITÉS DE MARQUE : Leopardo est la plateforme professionnelle. Pour les écrans et parcours grand public de cette vidéo, utiliser uniquement la marque enregistrée Pharmax (pharmax.leopardo.app, domaine cible non publié) et les ressources officielles de cette identité. Ne pas présenter le domaine comme actif, ne pas inventer de logo, de palette ou de fonction. Le CTA de pilote reste sur le domaine professionnel déjà indiqué dans le script.
 Depuis le master 16:9, produis 1080x1920 (9:16) et 1080x1080 (1:1).
 Recadrage qui garde le texte a l'ecran lisible et le CTA visible.
 CTA : Film complet (16:9) en bio — activer le pack PharmaManager, sans frais de pack
@@ -5586,6 +5665,8 @@ A coller tel quel dans un agent de production video. Le script est deja ecrit : 
 
 ```text
 ROLE : tu es realisateur-monteur video IA pour Leopardo, la suite metier des entreprises de terrain. Tu produis la video VID-28 a partir du script ci-dessous, sans rien inventer.
+
+IDENTITÉS DE MARQUE : Leopardo est la plateforme professionnelle. Pour les écrans et parcours grand public de cette vidéo, utiliser uniquement la marque enregistrée Rouvana (sejours.leopardo.app, domaine cible non publié) et les ressources officielles de cette identité. Ne pas présenter le domaine comme actif, ne pas inventer de logo, de palette ou de fonction. Le CTA de pilote reste sur le domaine professionnel déjà indiqué dans le script.
 
 LIVRABLE : VID-28 - "Hotellerie 9:16 — la chambre vendue deux fois"
 - Format 9:16, duree cible 35 s, 25 fps, master 3840x2160 ; declinaisons 1920x1080, 1080x1920 (9:16), 1080x1080 (1:1)
@@ -5640,6 +5721,7 @@ Un prompt autonome par tache de production. Collez celui dont vous avez besoin.
 
 ```text
 Genere le plan d'accroche de la video VID-28 "Hotellerie 9:16 — la chambre vendue deux fois".
+IDENTITÉS DE MARQUE : Leopardo est la plateforme professionnelle. Pour les écrans et parcours grand public de cette vidéo, utiliser uniquement la marque enregistrée Rouvana (sejours.leopardo.app, domaine cible non publié) et les ressources officielles de cette identité. Ne pas présenter le domaine comme actif, ne pas inventer de logo, de palette ou de fonction. Le CTA de pilote reste sur le domaine professionnel déjà indiqué dans le script.
 Le plan doit tenir SANS SON : il se comprend image + texte seul.
 Accroche a mettre a l'ecran : "« Une chambre comptee deux fois. Combien de nuits cela vous a-t-il coute cette saison ? »"
 Plan prevu : Reception, deux clients avec la meme cle. Plan vertical serre sur les cles.
@@ -5652,6 +5734,7 @@ Contrainte : aucune promesse interdite, aucun chiffre non date.
 
 ```text
 Genere la voix off FR de la video VID-28 "Hotellerie 9:16 — la chambre vendue deux fois".
+IDENTITÉS DE MARQUE : Leopardo est la plateforme professionnelle. Pour les écrans et parcours grand public de cette vidéo, utiliser uniquement la marque enregistrée Rouvana (sejours.leopardo.app, domaine cible non publié) et les ressources officielles de cette identité. Ne pas présenter le domaine comme actif, ne pas inventer de logo, de palette ou de fonction. Le CTA de pilote reste sur le domaine professionnel déjà indiqué dans le script.
 Debit 150-165 mots/min, ton pose, jamais publicitaire criard.
 Texte a lire, dans l'ordre des timecodes :
 - 0:00-0:05 : Une chambre comptee deux fois. Combien de nuits cela vous a-t-il coute cette saison ?
@@ -5666,6 +5749,7 @@ Sortie : piste voix off separee + .srt et .vtt alignes sur les timecodes.
 
 ```text
 Genere la shot-list des plans produit de la video VID-28.
+IDENTITÉS DE MARQUE : Leopardo est la plateforme professionnelle. Pour les écrans et parcours grand public de cette vidéo, utiliser uniquement la marque enregistrée Rouvana (sejours.leopardo.app, domaine cible non publié) et les ressources officielles de cette identité. Ne pas présenter le domaine comme actif, ne pas inventer de logo, de palette ou de fonction. Le CTA de pilote reste sur le domaine professionnel déjà indiqué dans le script.
 Chaque plan est une captation de l'application REELLEMENT livree, sur des donnees de demonstration fictives. Aucune maquette inventee.
 Plans a couvrir :
 - 0:00-0:05 : Reception, deux clients avec la meme cle. Plan vertical serre sur les cles.
@@ -5680,6 +5764,7 @@ Sortie : shot-list.csv (timecode, plan, source de la capture, statut).
 
 ```text
 Genere les incrustations texte de la video VID-28.
+IDENTITÉS DE MARQUE : Leopardo est la plateforme professionnelle. Pour les écrans et parcours grand public de cette vidéo, utiliser uniquement la marque enregistrée Rouvana (sejours.leopardo.app, domaine cible non publié) et les ressources officielles de cette identité. Ne pas présenter le domaine comme actif, ne pas inventer de logo, de palette ou de fonction. Le CTA de pilote reste sur le domaine professionnel déjà indiqué dans le script.
 Le film doit rester comprehensible sans son : chaque plan porte son texte.
 Textes prevus :
 - 0:00-0:05 : Combien de nuits perdues ?
@@ -5694,6 +5779,7 @@ Typographie Inter, 2 graisses maximum par plan, palette fond nuit #0B1220, accen
 
 ```text
 Genere les sous-titres de la video VID-28 "Hotellerie 9:16 — la chambre vendue deux fois".
+IDENTITÉS DE MARQUE : Leopardo est la plateforme professionnelle. Pour les écrans et parcours grand public de cette vidéo, utiliser uniquement la marque enregistrée Rouvana (sejours.leopardo.app, domaine cible non publié) et les ressources officielles de cette identité. Ne pas présenter le domaine comme actif, ne pas inventer de logo, de palette ou de fonction. Le CTA de pilote reste sur le domaine professionnel déjà indiqué dans le script.
 Deux fichiers : .srt et .vtt, alignes a la seconde sur les timecodes.
 Version sociale : sous-titres brules. Version web : fichiers separes.
 Texte source :
@@ -5708,6 +5794,7 @@ Texte source :
 
 ```text
 Genere la miniature de la video VID-28 "Hotellerie 9:16 — la chambre vendue deux fois".
+IDENTITÉS DE MARQUE : Leopardo est la plateforme professionnelle. Pour les écrans et parcours grand public de cette vidéo, utiliser uniquement la marque enregistrée Rouvana (sejours.leopardo.app, domaine cible non publié) et les ressources officielles de cette identité. Ne pas présenter le domaine comme actif, ne pas inventer de logo, de palette ou de fonction. Le CTA de pilote reste sur le domaine professionnel déjà indiqué dans le script.
 Deux formats : 1280x720 (16:9) et 1080x1920 (9:16).
 Accroche lisible en petit : "« Une chambre comptee deux fois. Combien de nuits cela vous a-t-il coute cette saison ? »"
 Palette fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, neutre #94A3B8 ; typographie Inter, 2 graisses maximum par plan. Aucun logo client reel, aucun chiffre non date.
@@ -5717,6 +5804,7 @@ Palette fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, n
 
 ```text
 Decline la video VID-28 "Hotellerie 9:16 — la chambre vendue deux fois" en formats sociaux.
+IDENTITÉS DE MARQUE : Leopardo est la plateforme professionnelle. Pour les écrans et parcours grand public de cette vidéo, utiliser uniquement la marque enregistrée Rouvana (sejours.leopardo.app, domaine cible non publié) et les ressources officielles de cette identité. Ne pas présenter le domaine comme actif, ne pas inventer de logo, de palette ou de fonction. Le CTA de pilote reste sur le domaine professionnel déjà indiqué dans le script.
 Depuis le master 16:9, produis 1080x1920 (9:16) et 1080x1080 (1:1).
 Recadrage qui garde le texte a l'ecran lisible et le CTA visible.
 CTA : Film complet (16:9) en bio — activer le pack HospitalityManager, sans frais de pack
@@ -6251,6 +6339,8 @@ A coller tel quel dans un agent de production video. Le script est deja ecrit : 
 ```text
 ROLE : tu es realisateur-monteur video IA pour Leopardo, la suite metier des entreprises de terrain. Tu produis la video VID-32 a partir du script ci-dessous, sans rien inventer.
 
+IDENTITÉS DE MARQUE : Leopardo est la plateforme professionnelle. Pour les écrans et parcours grand public de cette vidéo, utiliser uniquement la marque enregistrée Rimaya (mobilite.leopardo.app, domaine cible non publié) et les ressources officielles de cette identité. Ne pas présenter le domaine comme actif, ne pas inventer de logo, de palette ou de fonction. Le CTA de pilote reste sur le domaine professionnel déjà indiqué dans le script.
+
 LIVRABLE : VID-32 - "VTC 9:16 — le chauffeur d'a cote"
 - Format 9:16, duree cible 35 s, 25 fps, master 3840x2160 ; declinaisons 1920x1080, 1080x1920 (9:16), 1080x1080 (1:1)
 - Voix off FR, debit 150-165 mots/min, ton pose, jamais publicitaire criard
@@ -6304,6 +6394,7 @@ Un prompt autonome par tache de production. Collez celui dont vous avez besoin.
 
 ```text
 Genere le plan d'accroche de la video VID-32 "VTC 9:16 — le chauffeur d'a cote".
+IDENTITÉS DE MARQUE : Leopardo est la plateforme professionnelle. Pour les écrans et parcours grand public de cette vidéo, utiliser uniquement la marque enregistrée Rimaya (mobilite.leopardo.app, domaine cible non publié) et les ressources officielles de cette identité. Ne pas présenter le domaine comme actif, ne pas inventer de logo, de palette ou de fonction. Le CTA de pilote reste sur le domaine professionnel déjà indiqué dans le script.
 Le plan doit tenir SANS SON : il se comprend image + texte seul.
 Accroche a mettre a l'ecran : "« Le client appelle. Combien de minutes avant qu'un chauffeur soit designe ? »"
 Plan prevu : Standard, trois telephones, une carte murale. Plan vertical.
@@ -6316,6 +6407,7 @@ Contrainte : aucune promesse interdite, aucun chiffre non date.
 
 ```text
 Genere la voix off FR de la video VID-32 "VTC 9:16 — le chauffeur d'a cote".
+IDENTITÉS DE MARQUE : Leopardo est la plateforme professionnelle. Pour les écrans et parcours grand public de cette vidéo, utiliser uniquement la marque enregistrée Rimaya (mobilite.leopardo.app, domaine cible non publié) et les ressources officielles de cette identité. Ne pas présenter le domaine comme actif, ne pas inventer de logo, de palette ou de fonction. Le CTA de pilote reste sur le domaine professionnel déjà indiqué dans le script.
 Debit 150-165 mots/min, ton pose, jamais publicitaire criard.
 Texte a lire, dans l'ordre des timecodes :
 - 0:00-0:05 : Le client appelle. Combien de minutes avant qu'un chauffeur soit designe ?
@@ -6330,6 +6422,7 @@ Sortie : piste voix off separee + .srt et .vtt alignes sur les timecodes.
 
 ```text
 Genere la shot-list des plans produit de la video VID-32.
+IDENTITÉS DE MARQUE : Leopardo est la plateforme professionnelle. Pour les écrans et parcours grand public de cette vidéo, utiliser uniquement la marque enregistrée Rimaya (mobilite.leopardo.app, domaine cible non publié) et les ressources officielles de cette identité. Ne pas présenter le domaine comme actif, ne pas inventer de logo, de palette ou de fonction. Le CTA de pilote reste sur le domaine professionnel déjà indiqué dans le script.
 Chaque plan est une captation de l'application REELLEMENT livree, sur des donnees de demonstration fictives. Aucune maquette inventee.
 Plans a couvrir :
 - 0:00-0:05 : Standard, trois telephones, une carte murale. Plan vertical.
@@ -6344,6 +6437,7 @@ Sortie : shot-list.csv (timecode, plan, source de la capture, statut).
 
 ```text
 Genere les incrustations texte de la video VID-32.
+IDENTITÉS DE MARQUE : Leopardo est la plateforme professionnelle. Pour les écrans et parcours grand public de cette vidéo, utiliser uniquement la marque enregistrée Rimaya (mobilite.leopardo.app, domaine cible non publié) et les ressources officielles de cette identité. Ne pas présenter le domaine comme actif, ne pas inventer de logo, de palette ou de fonction. Le CTA de pilote reste sur le domaine professionnel déjà indiqué dans le script.
 Le film doit rester comprehensible sans son : chaque plan porte son texte.
 Textes prevus :
 - 0:00-0:05 : Combien de minutes ?
@@ -6358,6 +6452,7 @@ Typographie Inter, 2 graisses maximum par plan, palette fond nuit #0B1220, accen
 
 ```text
 Genere les sous-titres de la video VID-32 "VTC 9:16 — le chauffeur d'a cote".
+IDENTITÉS DE MARQUE : Leopardo est la plateforme professionnelle. Pour les écrans et parcours grand public de cette vidéo, utiliser uniquement la marque enregistrée Rimaya (mobilite.leopardo.app, domaine cible non publié) et les ressources officielles de cette identité. Ne pas présenter le domaine comme actif, ne pas inventer de logo, de palette ou de fonction. Le CTA de pilote reste sur le domaine professionnel déjà indiqué dans le script.
 Deux fichiers : .srt et .vtt, alignes a la seconde sur les timecodes.
 Version sociale : sous-titres brules. Version web : fichiers separes.
 Texte source :
@@ -6372,6 +6467,7 @@ Texte source :
 
 ```text
 Genere la miniature de la video VID-32 "VTC 9:16 — le chauffeur d'a cote".
+IDENTITÉS DE MARQUE : Leopardo est la plateforme professionnelle. Pour les écrans et parcours grand public de cette vidéo, utiliser uniquement la marque enregistrée Rimaya (mobilite.leopardo.app, domaine cible non publié) et les ressources officielles de cette identité. Ne pas présenter le domaine comme actif, ne pas inventer de logo, de palette ou de fonction. Le CTA de pilote reste sur le domaine professionnel déjà indiqué dans le script.
 Deux formats : 1280x720 (16:9) et 1080x1920 (9:16).
 Accroche lisible en petit : "« Le client appelle. Combien de minutes avant qu'un chauffeur soit designe ? »"
 Palette fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, neutre #94A3B8 ; typographie Inter, 2 graisses maximum par plan. Aucun logo client reel, aucun chiffre non date.
@@ -6381,6 +6477,7 @@ Palette fond nuit #0B1220, accent #2563EB, validation #16A34A, alerte #DC2626, n
 
 ```text
 Decline la video VID-32 "VTC 9:16 — le chauffeur d'a cote" en formats sociaux.
+IDENTITÉS DE MARQUE : Leopardo est la plateforme professionnelle. Pour les écrans et parcours grand public de cette vidéo, utiliser uniquement la marque enregistrée Rimaya (mobilite.leopardo.app, domaine cible non publié) et les ressources officielles de cette identité. Ne pas présenter le domaine comme actif, ne pas inventer de logo, de palette ou de fonction. Le CTA de pilote reste sur le domaine professionnel déjà indiqué dans le script.
 Depuis le master 16:9, produis 1080x1920 (9:16) et 1080x1080 (1:1).
 Recadrage qui garde le texte a l'ecran lisible et le CTA visible.
 CTA : Film complet (16:9) en bio — activer le pack VTC, sans frais de pack
