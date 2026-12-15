@@ -40,11 +40,9 @@ Route::middleware(['throttle:api', 'auth:user_api', 'account.active', 'throttle:
         Route::delete('/{invitation}', [VerinoxAccountInvitationController::class, 'revoke'])->whereUuid('account')->whereNumber('invitation');
     });
 
-Route::middleware(['throttle:api', 'auth:user_api', 'account.active', 'throttle:auth-sensitive'])
-    ->prefix('verinox/customer-accounts/{account}/members')
-    ->group(function (): void {
-        Route::delete('/{member}', [VerinoxAccountInvitationController::class, 'removeMember'])->whereUuid('account')->whereNumber('member');
-    });
+Route::delete('/verinox/customer-accounts/{account}/members/{member}', [VerinoxAccountInvitationController::class, 'removeMember'])
+    ->whereUuid('account')->whereNumber('member')
+    ->middleware(['throttle:api', 'auth:user_api', 'account.active', 'throttle:auth-sensitive']);
 
 Route::middleware(['throttle:api', 'auth:user_api', 'account.active'])
     ->prefix('verinox/customer-accounts/{account}/support-tickets')
