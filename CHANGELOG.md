@@ -40,6 +40,24 @@ publiées sont taguées selon le [Semantic Versioning](https://semver.org/lang/f
 
 ## [Unreleased]
 
+### Added
+
+- **`dev-hub/tools/check-brand-domain-availability.py`** (#10546). Mesure la disponibilite des
+  domaines des marques verticales en interrogeant le **registre RDAP** de chaque TLD, avec un
+  **controle de validite obligatoire** (`--self-test`) : un endpoint RDAP faux rend 404 pour tout et
+  annonce donc « disponible » pour tout. Ce controle a trouve deux endpoints invalides pendant la
+  session (`registry.google` et `identitydigital` pour `.africa`), qui auraient fait passer chaque
+  domaine pour libre.
+
+### Removed
+
+- **Branche `feat/distinct-vertical-brands-and-domains` supprimee** (#10546). Elle portait le
+  renommage des 8 verticales en `Tablo` / `Soko` / `Sejora` / `Prosource` / `Tikeo` / `Officina` /
+  `Korsa` / `Postul.jobs`. `main` a tranche depuis (#10543) : `Zawqa` / `Tijaroq` / `Rouvana` /
+  `Daryli` / `Rihlo` / `Pharmax` / `Rimaya` / `Khedma`. Les deux jeux sont incompatibles — 50
+  conflits, tous de la forme « Tablo contre Zawqa ». Une branche de renommage produit dort pendant
+  que `main` prend la decision sans elle.
+
 ### Security
 
 - **`masterminds/html5` 2.11.0 → 2.13.0** (dépendance de `dompdf/dompdf`, qui exige `^2.0`). Le job
