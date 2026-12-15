@@ -250,6 +250,15 @@ TARGETS: dict[str, dict[str, str]] = {
 # invente, c'est la section 6.x du programme SUITE recopiee dans la structure
 # d'un brief. Les seules cases restant a remplir sont celles qui dependent du
 # tournage (nom du lieu, date), jamais celles qui dependent du produit.
+PUBLIC_BRANDS = {
+    "D1": "Zawqa",
+    "D2": "Tijaroq",
+    "D3": "Rouvana",
+    "D4": "Pharmax",
+    "D8": "Rimaya",
+    "D10": "Rihlo",
+}
+
 VERTICALS: dict[str, dict] = {
     "D1": {
         "code": "D1", "titre": "Le service ne s'arrete pas pour une saisie",
@@ -625,6 +634,9 @@ def render_vertical(code: str, cible: str, segment: str = "entreprise") -> str:
     lines.append("ROLE : tu es realisateur-monteur video IA pour Leopardo, la suite metier des entreprises de terrain.")
     lines.append(f"Tu produis la video {v['code']} « {v['titre']} » (verticale : {obj['label']}, 30 s, 16:9) "
                  f"pour {tgt['platform']}, a partir du script ci-dessus, sans rien inventer.")
+    public_brand = PUBLIC_BRANDS.get(v["code"])
+    if public_brand:
+        lines.append(f"Quand le plan montre la vitrine publique, utiliser exclusivement l'identite de travail {public_brand} (nom, logo et palette propres) ; l'espace professionnel et la signature commerciale restent Leopardo. Ne pas inventer de logo ni de parcours absent du produit.")
     lines.append("")
     lines.append("LIVRABLE")
     lines.append(f"- Master 3840x2160, 25 fps, H.264 High, AAC 320 kbps ; declinaisons 1920x1080, "

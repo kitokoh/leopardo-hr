@@ -11,6 +11,10 @@ Pour le tournage et le montage, ouvrir l’édition révisée correspondant au f
 | Briefs de distribution par canal | [17 scripts](../../../DISTRIBUTION/VIDEOS/SCRIPTS_MONTAGE.md) | [Lecteur](../../../DISTRIBUTION/VIDEOS/ANIMATIQUES_VIDEOS.html) |
 | Vitrines grand public SURF-00 à SURF-08 | [9 scripts](../../../DISTRIBUTION/PLAN_DISTRIBUTION_VITRINES_GRAND_PUBLIC.md) | [Lecteur 9:16](../../../DISTRIBUTION/ANIMATIQUES_VITRINES_GRAND_PUBLIC.html) |
 
+Les neuf MP4 SURF du catalogue daté du 12 décembre 2026 sont des prévisualisations antérieures aux identités grand public révisées. Ne pas les publier comme versions finales; consulter l’avertissement et les scripts à jour dans [VIDEOS_MP4.md](VIDEOS_MP4.md) avant tout montage.
+
+Pour les films de vente et de démonstration, **Leopardo** reste la marque professionnelle. Dès qu’un plan montre une vitrine grand public, le nom et l’identité de cette vitrine doivent apparaître : Zawqa, Tijaroq, Rouvana, Daryli, Rihlo, Pharmax, Rimaya, Khedma ou le portail Leopardo Découvrir. La règle complète et les noms provisoires sont dans [POSITIONNEMENT_VIDEO.md](../../../marketing/POSITIONNEMENT_VIDEO.md).
+
 Les documents suivants donnent le contexte, les publics, les prompts et les détails de tournage. En cas d’écart, suivre l’édition de montage pour l’accroche, les cartons et les conditions de démonstration.
 
 Les angles révisés sont maintenus dans [angles.tsv](../../../marketing/animatiques/angles.tsv). Régénérer les lecteurs et les scripts de montage avec `node docs/marketing/animatiques/build.mjs` depuis la racine du dépôt. Ajouter `--check` pour vérifier que les fichiers publiés sont synchronisés.

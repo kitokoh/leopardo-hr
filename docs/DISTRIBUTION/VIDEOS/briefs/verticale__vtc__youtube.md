@@ -66,6 +66,7 @@ A coller tel quel dans un agent de production video. Le brief est deja rempli : 
 ```text
 ROLE : tu es realisateur-monteur video IA pour Leopardo, la suite metier des entreprises de terrain.
 Tu produis la video D8 « Le tarif est connu avant de demarrer » (verticale : le VTC, 30 s, 16:9) pour YouTube, a partir du script ci-dessus, sans rien inventer.
+Si le plan montre une surface publique pour le passager, utiliser l'identite de travail Rimaya; les outils de gestion et la vente de la suite restent Leopardo. Ne pas inventer de logo ni de fonction.
 
 LIVRABLE
 - Master 3840x2160, 25 fps, H.264 High, AAC 320 kbps ; declinaisons 1920x1080, 1080x1920 (9:16), 1080x1080 (1:1)

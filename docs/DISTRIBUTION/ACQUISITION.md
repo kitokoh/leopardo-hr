@@ -122,6 +122,13 @@ C'est la seule table qu'un opérateur exécute sans réfléchir : pour chaque
 marque, le canal par lequel on la pousse, les marchés dans l'ordre, et le
 `utm_source` qui rend le résultat attribuable.
 
+Les noms de la table sont ceux des vitrines grand public. Quand le canal vise
+un professionnel (LinkedIn, outbound DAF ou partenaire), le contenu vend
+l'abonnement de la suite **Leopardo** et montre la marque verticale comme
+bénéfice côté clients finaux. Quand le canal vise des consommateurs (SEO local,
+TikTok/Reels), le nom de la vitrine est la marque principale affichée. Les noms
+restent des propositions de travail jusqu'à leur validation juridique.
+
 **Les `utm_source` de cette table ne sont pas recopiés à la main.** Ils sont
 dérivés de `BRAND_LINE_ATTRIBUTION` dans
 `front/web/src/modules/public-surfaces/kernel/domain/brand-line.ts`, et
@@ -132,20 +139,21 @@ pas.
 
 | Marque | `utm_source` | Canal principal | Canal secondaire | Marchés, dans l'ordre | Format de départ |
 |---|---|---|---|---|---|
-| **Leopardo Restaurants** | `leopardo-restaurants` | LinkedIn | TikTok / Reels | DZ, MA, TN, FR, BE | carrousel « le planning d'un service » + Reel pointage cuisine |
-| **Leopardo Marché** | `leopardo-marche` | SEO | LinkedIn | DZ, MA, SN, CI | page « logiciel de caisse supérette » + post inventaire |
-| **Leopardo Séjours** | `leopardo-sejours` | LinkedIn | YouTube | MA, TN, TR | post « la saison et les extras » + démo planning saisonnier |
-| **Leopardo Entreprises** | `leopardo-entreprises` | LinkedIn | Outbound DAF | tous, DZ/MA/FR d'abord | post « devis, chantiers, paie » + séquence nominative |
-| **Leopardo Voyages** | `leopardo-voyages` | SEO | Communautés d'agences | DZ, MA, TN | page « réservations et commissions » |
+| **Zawqa** | `leopardo-restaurants` | LinkedIn | TikTok / Reels | DZ, MA, TN, FR, BE | carrousel « le planning d'un service » + Reel pointage cuisine |
+| **Tijaroq** | `leopardo-marche` | SEO | LinkedIn | DZ, MA, SN, CI | page « logiciel de caisse supérette » + post inventaire |
+| **Rouvana** | `leopardo-sejours` | LinkedIn | YouTube | MA, TN, TR | post « la saison et les extras » + démo planning saisonnier |
+| **Daryli** | `leopardo-entreprises` | LinkedIn | Outbound DAF | tous, DZ/MA/FR d'abord | post « devis, chantiers, paie » + séquence nominative |
+| **Rihlo** | `leopardo-voyages` | SEO | Communautés d'agences | DZ, MA, TN | page « réservations et commissions » |
 | **Pharmax** | `leopardo-pharmax` | SEO | LinkedIn | DZ, MA, TN | page « gardes et planning d'officine » |
-| **Leopardo Mobilité** | `leopardo-mobilite` | TikTok / Reels | Communautés | DZ, MA, SN, CI | Reel « la course et le chauffeur » |
-| **Leopardo Carrières** | `leopardo-carrieres` | SEO | LinkedIn | tous | page « offres et candidatures » (trafic organique par nature) |
+| **Rimaya** | `leopardo-mobilite` | TikTok / Reels | Communautés | DZ, MA, SN, CI | Reel « la course et le chauffeur » |
+| **Khedma** | `leopardo-carrieres` | SEO | LinkedIn | tous | page « offres et candidatures » (trafic organique par nature) |
 | **Leopardo Découvrir** | `leopardo-decouvrir` | GitHub | X, annuaires open source | international (`en`) | README, topics, release, Show HN |
 
 **Pourquoi le hub n'a pas les mêmes canaux :** les huit marques spécialisées
-vendent à un métier, sur le réseau où ce métier lit. Le hub vend le produit
-lui-même à un public technique et open source — GitHub, X, annuaires. Lui donner
-LinkedIn serait payer le canal le plus cher pour l'audience la moins concernée.
+ont chacune une vitrine grand public; l'acquisition de leurs abonnements
+professionnels reste portée par Leopardo. Le hub multi-vertical sert d'entrée
+aux utilisateurs qui n'ont pas encore choisi de marque. La communication
+corporate de Leopardo garde ses propres canaux produit et open source.
 
 **La vue inverse — un canal, plusieurs marques.** Un opérateur qui part du canal
 et non de la marque a besoin de cette lecture :
@@ -267,23 +275,23 @@ ne correspond à aucune marque du code fait échouer la garde.
 | Marque | `utm_source` | Marchés (ordre de vente §4.3) | LI | YT | TT | X | SEO | ANN | COM | PAR | DAF |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | Leopardo Découvrir (tout-en-un) | `leopardo-decouvrir` | DZ → MA/TN → FR/BE → SN/CI → TR → Golfe | ○ | ● | ● | ○ | ● | ● | ○ | ○ | |
-| Leopardo Restaurants | `leopardo-restaurants` | DZ, MA, TN, FR/BE | ● | ● | ● | ○ | ● | ● | ● | ○ | ○ |
-| Leopardo Marché | `leopardo-marche` | DZ, MA, TN, SN/CI | ○ | ● | ● | | ● | ● | ● | ○ | |
-| Leopardo Séjours | `leopardo-sejours` | MA, TN, FR/BE, TR | ● | ● | ● | ○ | ● | ● | ○ | ● | |
-| Leopardo Entreprises | `leopardo-entreprises` | DZ, MA, TN, FR/BE, Golfe | ● | ○ | | ○ | ● | ○ | | ● | ● |
-| Leopardo Voyages | `leopardo-voyages` | DZ, MA, TN, FR/BE, TR | ○ | ● | ● | | ● | ● | ○ | ● | |
+| Zawqa | `leopardo-restaurants` | DZ, MA, TN, FR/BE | ● | ● | ● | ○ | ● | ● | ● | ○ | ○ |
+| Tijaroq | `leopardo-marche` | DZ, MA, TN, SN/CI | ○ | ● | ● | | ● | ● | ● | ○ | |
+| Rouvana | `leopardo-sejours` | MA, TN, FR/BE, TR | ● | ● | ● | ○ | ● | ● | ○ | ● | |
+| Daryli | `leopardo-entreprises` | DZ, MA, TN, FR/BE, Golfe | ● | ○ | | ○ | ● | ○ | | ● | ● |
+| Rihlo | `leopardo-voyages` | DZ, MA, TN, FR/BE, TR | ○ | ● | ● | | ● | ● | ○ | ● | |
 | Pharmax | `leopardo-pharmax` | DZ, MA, TN, SN/CI | ● | ○ | | | ● | ● | ● | ○ | ○ |
-| Leopardo Mobilité | `leopardo-mobilite` | DZ, MA, TN, SN/CI | ○ | ● | ● | | ● | ● | ● | ○ | |
-| Leopardo Carrières | `leopardo-carrieres` | DZ, MA, TN, FR/BE, SN/CI | ● | ○ | ● | | ● | ● | ● | ○ | |
+| Rimaya | `leopardo-mobilite` | DZ, MA, TN, SN/CI | ○ | ● | ● | | ● | ● | ● | ○ | |
+| Khedma | `leopardo-carrieres` | DZ, MA, TN, FR/BE, SN/CI | ● | ○ | ● | | ● | ● | ● | ○ | |
 
-**Comment lire une ligne :** « Leopardo Restaurants, au Maghreb, se prospecte sur
+**Comment lire une ligne :** « Zawqa, au Maghreb, se prospecte sur
 LinkedIn et dans les communautés de restaurateurs, avec
 `utm_source=leopardo-restaurants` ». Rien à décider.
 
 ### La règle d'exclusivité de source
 
 1. **Un lien porte le `utm_source` de la marque qui le publie**, jamais celui
-   d'une autre. Un post Leopardo Marché qui pointe vers la vitrine Restaurants
+   d'une autre. Un post Tijaroq qui pointe vers la vitrine Restaurants
    porte `leopardo-marche` : c'est le canal qui a produit le clic qui compte.
 2. **Deux marques ne partagent jamais un `utm_source`** — l'invariant est déjà
    vérifié dans le code (`assertBrandLine`), et la garde le re-vérifie sur ce

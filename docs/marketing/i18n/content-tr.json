@@ -1012,7 +1012,7 @@
     },
     "VID-36": {
       "title": "Perakende — anlatılan değil, hesaplanan kasa farkı",
-      "objective": "Perakende modülünü göster (BC-17): oturum ve kapanışlı POS kasası, izli hareketlerle tutulan stok, çevrimiçi siparişler ve Leopardo Marche pazar yeri, satış raporları.",
+      "objective": "Retail modülünü göster (BC-17): oturum ve kapanışlı POS kasası, izli hareketlerle tutulan stok, çevrimiçi siparişler ve Tijaroq halka açık vitrini. Profesyonel iş platformunun adı Leopardo olarak kalır.",
       "hook": "Kasa kapandı. Farkı hesaplıyor musunuz, yoksa açıklıyor musunuz?",
       "cta": "Tek satış noktasında pilot isteyin — leopardo-rh.com/pilote",
       "beats": [
@@ -1033,8 +1033,8 @@
           "text": "İzli bir hareket."
         },
         {
-          "vo": "Çevrimiçi mağaza aynı kataloğu satar ve pazar yeri yalnızca etkinleştiren satıcıları gösterir. Perakende ücretsizdir: sektörü değil, platformu ödersiniz.",
-          "text": "Aynı katalog."
+          "vo": "Çevrimiçi mağaza aynı kataloğu satar. Tijaroq yalnızca halka açık vitrini etkinleştiren satıcıları gösterir. Leopardo profesyonel yönetim alanınız olarak kalır.",
+          "text": "Müşterileriniz için Tijaroq. İşletmeniz için Leopardo."
         }
       ]
     },
