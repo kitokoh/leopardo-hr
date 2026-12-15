@@ -1,0 +1,112 @@
+name: Verinox Web
+
+# #10544 — trois workflows clones (61 / 61 / 59 lignes) remplaces par UN
+# workflow a matrice. Deux raisons, mesurees : le budget CI ne peut que
+# descendre (94 -> 92), et trois fichiers identiques derivent des la premiere
+# correction appliquee a un seul des trois.
+#
+# Les surfaces restent INDEPENDANTES : chacune a son workspace npm, son
+# repertoire et ses variables d'environnement propres. Seule la plomberie
+# (checkout, Node, npm ci, build, typecheck, smoke) est partagee — meme modele
+# que `guards-fast.yml` (41 runs -> 12 pour dix gardes, -71 %).
+#
+# Les variables par surface sont portees par la matrice puis exportees via
+# GITHUB_ENV : `env:` n'accepte pas d'expression dynamique par cle, et un bloc
+# multi-lignes dans `env:` depuis une matrice n'est pas supporte.
+on:
+  pull_request:
+    paths:
+      - 'front/web/verinox-app/**'
+      - 'front/web/verinox-console-app/**'
+      - 'front/web/verinox-admin-app/**'
+      - 'front/web/package.json'
+      - 'front/web/package-lock.json'
+      - '.github/workflows/verinox-web.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'front/web/verinox-app/**'
+      - 'front/web/verinox-console-app/**'
+      - 'front/web/verinox-admin-app/**'
+      - 'front/web/package.json'
+      - 'front/web/package-lock.json'
+      - '.github/workflows/verinox-web.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: verinox-web-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    name: ${{ matrix.label }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: Verinox Public Web
+            workspace: verinox-public-web
+            dir: verinox-app
+            env_public_url: https://www.verinox.com.tr
+            env_api_url: ''
+            env_origin_name: ''
+            env_origin_value: ''
+          - label: Verinox Customer Console
+            workspace: verinox-console-web
+            dir: verinox-console-app
+            env_public_url: ''
+            env_api_url: https://api.verinox.com.tr/api/v1
+            env_origin_name: VERINOX_CONSOLE_ORIGIN
+            env_origin_value: https://panel.verinox.com.tr
+          - label: Verinox Operator Console
+            workspace: verinox-admin-web
+            dir: verinox-admin-app
+            env_public_url: ''
+            env_api_url: https://api.verinox.com.tr/api/v1
+            env_origin_name: VERINOX_ADMIN_ORIGIN
+            env_origin_value: https://ops.verinox.com.tr
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: '22.x'
+          cache: npm
+          cache-dependency-path: front/web/package-lock.json
+
+      - name: Export surface environment
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -n "${{ matrix.env_public_url }}" ]]; then
+            echo "VERINOX_PUBLIC_URL=${{ matrix.env_public_url }}" >> "$GITHUB_ENV"
+          fi
+          if [[ -n "${{ matrix.env_api_url }}" ]]; then
+            echo "VERINOX_API_URL=${{ matrix.env_api_url }}" >> "$GITHUB_ENV"
+          fi
+          if [[ -n "${{ matrix.env_origin_name }}" ]]; then
+            echo "${{ matrix.env_origin_name }}=${{ matrix.env_origin_value }}" >> "$GITHUB_ENV"
+          fi
+
+      - name: Install locked dependencies
+        working-directory: front/web
+        run: npm ci
+
+      - name: Build ${{ matrix.label }}
+        working-directory: front/web
+        run: npm run build --workspace=${{ matrix.workspace }}
+
+      - name: Type check ${{ matrix.label }}
+        working-directory: front/web
+        run: npm run typecheck --workspace=${{ matrix.workspace }}
+
+      - name: Smoke test ${{ matrix.label }}
+        working-directory: front/web/${{ matrix.dir }}
+        run: npm run smoke

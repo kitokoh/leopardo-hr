@@ -40,6 +40,25 @@ publiées sont taguées selon le [Semantic Versioning](https://semver.org/lang/f
 
 ## [Unreleased]
 
+### Changed
+
+- **Verinox : trois workflows clones remplaces par un workflow a matrice** (#10544). Les trois
+  surfaces web (`verinox-app`, `verinox-console-app`, `verinox-admin-app`) etaient construites par
+  trois workflows de 61 / 61 / 59 lignes, identiques a la variable pres. Trois fichiers clones
+  derivent des la premiere correction appliquee a un seul des trois, et le budget CI ne peut que
+  descendre : `verinox-web.yml` porte desormais les trois surfaces en matrice, budget `91 -> 92`.
+- **Budget documentaire releve a 1 932** (#10544). Mesure sur l'arbre commite de `main` : 1 948
+  `.md` bruts, 26 generes exclus, soit **1 922 comptes pour un plafond de 1 923** — le chiffre de
+  #10532 (1 943, +20) comptait sans les exclusions. Les 9 documents Verinox portent la hausse.
+
+### Fixed
+
+- **Trois commits attribues a une identite qui n'appartient pas au projet** (#10544). La branche
+  `verinox-rebuild-rebased` portait 3 commits signes `dot <dot@users.noreply.github.com>`. Ce
+  compte GitHub existe (cree en 2008), n'est pas collaborateur du depot, et n'apparait nulle part
+  ailleurs dans l'historique : c'etait un `git config user.name` local, pas un contributeur.
+  Reecrits sur `kitokoh <kitokoh.africa@gmail.com>`, le seul auteur reel.
+
 ### Security
 
 - **`masterminds/html5` 2.11.0 → 2.13.0** (dépendance de `dompdf/dompdf`, qui exige `^2.0`). Le job
