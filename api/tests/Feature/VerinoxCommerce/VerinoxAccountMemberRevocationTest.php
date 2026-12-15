@@ -8,10 +8,12 @@ use App\Core\Auth\Domain\Models\AuditLog;
 use App\Core\Auth\Domain\Models\User;
 use App\Modules\VerinoxCommerce\Domain\Models\VerinoxCustomerAccount;
 use App\Modules\VerinoxCommerce\Domain\Models\VerinoxCustomerAccountMember;
+use App\Modules\VerinoxCommerce\Interfaces\Api\V1\Controllers\VerinoxAccountMemberController;
 use Laravel\Sanctum\Sanctum;
 use Tests\RefreshTenantDatabase;
 use Tests\TestCase;
 
+/** @see VerinoxAccountMemberController */
 final class VerinoxAccountMemberRevocationTest extends TestCase
 {
     use RefreshTenantDatabase;

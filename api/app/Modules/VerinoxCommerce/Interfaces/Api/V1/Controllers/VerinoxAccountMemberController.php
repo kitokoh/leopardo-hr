@@ -34,7 +34,8 @@ final class VerinoxAccountMemberController extends Controller
         if (preg_match('/^[A-Za-z0-9._:-]{8,255}$/', $key) !== 1) {
             return new JsonResponse(['error' => 'A valid Idempotency-Key header is required.'], 400);
         }
-        $reservation = $idempotency->begin('verinox.account_member.remove:'.$actor->getKey().':'.$account.':'.$memberId, $key, hash('sha256', $reason));
+        $scope = 'verinox.member.remove:'.substr(hash('sha256', $actor->getKey().':'.$account.':'.$memberId), 0, 32);
+        $reservation = $idempotency->begin($scope, $key, hash('sha256', $reason));
         if ($reservation['state'] === 'replay') {
             return new JsonResponse($reservation['body'], $reservation['status']);
         }
