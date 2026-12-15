@@ -77,4 +77,3 @@ Route::middleware(['auth:super_admin_api', 'platform.mfa', 'throttle:platform-se
         Route::post('/{ticket}/reply', [PlatformVerinoxSupportTicketController::class, 'reply'])->whereUuid('ticket');
         Route::patch('/{ticket}/triage', [PlatformVerinoxSupportTicketController::class, 'triage'])->whereUuid('ticket');
     });
-
