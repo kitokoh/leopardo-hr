@@ -56,5 +56,5 @@ Dernière mise à jour : 13 décembre 2026. Cette matrice distingue une interfac
 - [Plan de développement Verinox](VERINOX_DEVELOPMENT_PLAN.md)
 - [Contrat d'intégration du commerce Verinox](adr/VERINOX_COMMERCE_INTEGRATION_CONTRACT.md)
 - [Module VerinoxCommerce](../../api/app/Modules/VerinoxCommerce/README.md)
-- [Portail client Verinox](../../front/web/verinox-console-app/README.md)
-- [Console opérateur Verinox](../../front/web/verinox-admin-app/README.md)
+- [Portail client Verinox](../../front/web/README.md#verinox-customer-console)
+- [Console opérateur Verinox](../../front/web/README.md#verinox-operator-console)
