@@ -9,6 +9,7 @@ use App\Modules\VerinoxCommerce\Interfaces\Api\V1\Controllers\VerinoxAccountMemb
 use App\Modules\VerinoxCommerce\Interfaces\Api\V1\Controllers\VerinoxCustomerAccountController;
 use App\Modules\VerinoxCommerce\Interfaces\Api\V1\Controllers\VerinoxCustomerDataExportController;
 use App\Modules\VerinoxCommerce\Interfaces\Api\V1\Controllers\VerinoxCustomerSupportTicketController;
+use App\Modules\VerinoxCommerce\Interfaces\Api\V1\Controllers\VerinoxNotificationPreferenceController;
 use Illuminate\Support\Facades\Route;
 
 // User identity is global; customer-account membership is checked independently
@@ -20,6 +21,13 @@ Route::middleware(['throttle:api', 'auth:user_api', 'account.active'])
         Route::post('/', [VerinoxCustomerAccountController::class, 'store']);
         Route::get('/{account}', [VerinoxCustomerAccountController::class, 'show'])
             ->whereUuid('account');
+    });
+
+Route::middleware(['throttle:api', 'auth:user_api', 'account.active'])
+    ->prefix('verinox/notification-preferences')
+    ->group(function (): void {
+        Route::get('/', [VerinoxNotificationPreferenceController::class, 'show']);
+        Route::patch('/', [VerinoxNotificationPreferenceController::class, 'update']);
     });
 
 Route::middleware(['throttle:api', 'auth:user_api', 'account.active', 'throttle:auth-sensitive'])

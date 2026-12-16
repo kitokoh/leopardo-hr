@@ -1,6 +1,6 @@
 # Plan d’exécution — refonte Verinox
 
-Dernière mise à jour : 15 décembre 2026. Branche de travail : `feature/verinox-membership-revocation`.
+Dernière mise à jour : 16 décembre 2026. Branche de travail : `feature/verinox-notification-preferences`.
 
 ## Ordre des phases
 
@@ -17,7 +17,7 @@ Le chantier suit l’ordre demandé : **développement complet → vérification
 | 6. Domaines | Recherche, disponibilité, enregistrement, transfert, renouvellement, DNS et titulaire | Non développé | Registrar/API/sandbox et règles de titulaire connus; outbox, webhooks, reprises et sécurité vérifiés |
 | 7. Hébergement et e-mail | Plans, activation, quotas, migration, boîtes, suspension et résiliation | Non développé | Panel/hoster, API et règles d’exploitation connus; provisioning isolé et reprise testés |
 | 8. VDS, sauvegardes et revendeurs | Compute, console éphémère, snapshots, pare-feu, backup/restauration, délégation | Non développé | Hyperviseur, stockage backup, tarifs, limites, droits revendeur et procédures de restauration spécifiés |
-| 9. Exploitation transverse | Notifications, SLA, incidents, légalité/KVKK, export/suppression, observabilité et migrations | Notifications in-app et export Verinox limité ajoutés; tests non lancés | Responsables, rétention, transport e-mail, secrets et procédure d’incident définis; export étendu aux futurs BC |
+| 9. Exploitation transverse | Notifications, SLA, incidents, légalité/KVKK, export/suppression, observabilité et migrations | Boîte in-app, e-mail de réponse support avec préférence individuelle, export Verinox limité; WhatsApp et tests de bout en bout restent à faire | Responsables, rétention, transport e-mail, connecteur WhatsApp et consentements, secrets et procédure d’incident définis; export étendu aux futurs BC |
 | 10. Vérifications | Tests API adversariaux, PostgreSQL/concurrence, web/accessibilité, migrations, builds web et Android seulement si retenu | Différé jusqu’à fin du développement | Verdicts sur un même SHA; e-mail change vérifié (mauvais mot de passe/code, collision, limites, rejeu, révocation, avis à l’ancienne adresse); échecs corrigés et suites réellement exécutées |
 | 11. Livraison | CI, secrets, sauvegarde/restauration, rollback et préparation de bascule | Différé après vérifications et décision utilisateur | Revue du SHA final, CI verte, rollback répétable; mise en production reste une autorisation distincte |
 

@@ -87209,6 +87209,41 @@ paths:
           $ref: '#/components/responses/Error401'
         '422':
           $ref: '#/components/responses/Error422'
+  /verinox/notification-preferences:
+    get:
+      operationId: get_verinox_notification_preferences
+      tags: [Verinox]
+      summary: Lire ses preferences de notification Verinox
+      security:
+      - BearerAuth: []
+      responses:
+        '200':
+          description: Preference de notification du compte
+        '401':
+          $ref: '#/components/responses/Error401'
+    patch:
+      operationId: patch_verinox_notification_preferences
+      tags: [Verinox]
+      summary: Modifier la preference e-mail des reponses support
+      security:
+      - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [support_email_enabled]
+              properties:
+                support_email_enabled:
+                  type: boolean
+      responses:
+        '200':
+          description: Preference enregistree
+        '401':
+          $ref: '#/components/responses/Error401'
+        '422':
+          $ref: '#/components/responses/Error422'
   /verinox/customer-accounts:
     get:
       operationId: get_verinox_customer_accounts

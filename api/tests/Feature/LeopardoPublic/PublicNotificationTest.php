@@ -12,6 +12,7 @@ use App\Modules\Notification\Application\Services\PublicConversationService;
 use App\Modules\Notification\Domain\Models\ConversationThread;
 use App\Modules\Platform\Application\Services\PublicNotificationService;
 use App\Modules\Platform\Domain\Models\PublicNotification;
+use App\Modules\Platform\Domain\Models\VerinoxNotificationPreference;
 use App\Modules\Platform\Infrastructure\Mail\VerinoxSupportReplyMail;
 use App\Modules\RestaurantManager\Application\Actions\TransitionOrderAction;
 use App\Modules\RestaurantManager\Domain\Enums\OrderStatus;
@@ -210,6 +211,52 @@ class PublicNotificationTest extends TestCase
             'cb368a45-d47a-4d8e-98ab-cfe9dfc774b4',
             'f55320c3-0ca6-412b-9eaf-4a4d11772e19',
             8802,
+        ));
+
+        Mail::assertNothingOutgoing();
+        $this->assertDatabaseHas('public_notifications', [
+            'user_id' => $this->client->id,
+            'type' => PublicNotification::TYPE_VERINOX_SUPPORT_REPLY,
+        ]);
+    }
+
+    public function test_a_verinox_customer_can_update_their_support_email_preference(): void
+    {
+        $this->actingAsClient($this->client);
+
+        $this->getJson('/api/v1/verinox/notification-preferences')
+            ->assertOk()
+            ->assertJsonPath('data.support_email_enabled', true);
+
+        $this->patchJson('/api/v1/verinox/notification-preferences', ['support_email_enabled' => false])
+            ->assertOk()
+            ->assertJsonPath('data.support_email_enabled', false);
+
+        $this->assertDatabaseHas('verinox_notification_preferences', [
+            'user_id' => $this->client->id,
+            'support_email_enabled' => false,
+        ]);
+    }
+
+    public function test_customer_email_opt_out_keeps_the_in_app_support_notification(): void
+    {
+        Mail::fake();
+        VerinoxNotificationPreference::query()->create([
+            'user_id' => $this->client->id,
+            'support_email_enabled' => false,
+        ]);
+        config([
+            'services.verinox.mail_from_address' => 'support@verinox.test',
+            'services.verinox.console_url' => 'https://panel.verinox.test',
+        ]);
+
+        /** @var PublicNotificationService $service */
+        $service = $this->app->make(PublicNotificationService::class);
+        $this->assertTrue($service->notifyVerinoxSupportReply(
+            (int) $this->client->id,
+            'cb368a45-d47a-4d8e-98ab-cfe9dfc774b4',
+            'f55320c3-0ca6-412b-9eaf-4a4d11772e19',
+            8803,
         ));
 
         Mail::assertNothingOutgoing();
