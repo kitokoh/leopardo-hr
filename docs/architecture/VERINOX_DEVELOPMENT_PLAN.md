@@ -1,6 +1,6 @@
 # Plan d’exécution — refonte Verinox
 
-Dernière mise à jour : 16 décembre 2026. Branche de travail : `feature/verinox-notification-preferences`.
+Dernière mise à jour : 16 décembre 2026. Branche de travail : `feature/verinox-connectors-surfaces`.
 
 ## Ordre des phases
 
@@ -17,7 +17,7 @@ Le chantier suit l’ordre demandé : **développement complet → vérification
 | 6. Domaines | Recherche, disponibilité, enregistrement, transfert, renouvellement, DNS et titulaire | Non développé | Registrar/API/sandbox et règles de titulaire connus; outbox, webhooks, reprises et sécurité vérifiés |
 | 7. Hébergement et e-mail | Plans, activation, quotas, migration, boîtes, suspension et résiliation | Non développé | Panel/hoster, API et règles d’exploitation connus; provisioning isolé et reprise testés |
 | 8. VDS, sauvegardes et revendeurs | Compute, console éphémère, snapshots, pare-feu, backup/restauration, délégation | Non développé | Hyperviseur, stockage backup, tarifs, limites, droits revendeur et procédures de restauration spécifiés |
-| 9. Exploitation transverse | Notifications, SLA, incidents, légalité/KVKK, export/suppression, observabilité et migrations | Boîte in-app, e-mail de réponse support avec préférence individuelle, export Verinox limité; WhatsApp et tests de bout en bout restent à faire | Responsables, rétention, transport e-mail, connecteur WhatsApp et consentements, secrets et procédure d’incident définis; export étendu aux futurs BC |
+| 9. Exploitation transverse | Notifications, SLA, incidents, légalité/KVKK, export/suppression, observabilité et migrations | Boîte in-app, e-mail de réponse support avec préférence individuelle, export Verinox limité; connecteur WhatsApp tenant câblé aux notifications d’employés avec modèle Utility approuvé requis; WhatsApp de la plateforme et des clients publics, e-mail SMTP par tenant et tests de bout en bout restent à faire | Responsables, rétention, transport e-mail, consentements, secrets et procédure d’incident définis; export étendu aux futurs BC |
 | 10. Vérifications | Tests API adversariaux, PostgreSQL/concurrence, web/accessibilité, migrations, builds web et Android seulement si retenu | Différé jusqu’à fin du développement | Verdicts sur un même SHA; e-mail change vérifié (mauvais mot de passe/code, collision, limites, rejeu, révocation, avis à l’ancienne adresse); échecs corrigés et suites réellement exécutées |
 | 11. Livraison | CI, secrets, sauvegarde/restauration, rollback et préparation de bascule | Différé après vérifications et décision utilisateur | Revue du SHA final, CI verte, rollback répétable; mise en production reste une autorisation distincte |
 
@@ -40,6 +40,8 @@ Le contrat cible des modules commerciaux et fournisseurs est détaillé dans [Co
 ## Tranche en cours après les fondations client
 
 Les surfaces publiques utilisent maintenant les URL produit historiques utiles, un catalogue de référence daté et une recherche domaine qui annonce clairement que la disponibilité réelle n’est pas encore connectée. Le support opérateur consomme les métadonnées de pagination de l’API et expose un filtre par état. Le propriétaire d’un compte peut inviter un membre lecture seule par code vérifié, voir les membres/demandes en attente, annuler une demande et retirer l’accès d’un membre accepté; le transfert du propriétaire reste désactivé faute de contrat validé. Les deux feature flags d’invitation restent fermés tant que l’e-mail n’est pas prêt. Le portail offre aussi un export JSON Verinox limité, en instantané repeatable-read, privé, audité sans contenu et décrit avec ses exclusions. La matrice [VERINOX_CAPABILITY_MATRIX.md](VERINOX_CAPABILITY_MATRIX.md) recense les espaces, propriétaires d’autorité, invariants et décisions encore nécessaires. Les prochaines tranches poursuivent les capacités locales de conformité et d’exploitation sans présenter comme actif un service qui n’a pas été provisionné. Le checkout, les paiements, les domaines et le provisioning restent des travaux de code, bloqués à l’activation réelle par les contrats et décisions fournisseur listés ci-dessus. Après la dernière tranche développable, seulement, les tests et builds demandés seront lancés sur le même SHA.
+
+Le connecteur WhatsApp Business tenant est câblé aux notifications d’employés. Le dispatcher résout les secrets depuis la connexion active du tenant courant avec un scope d’entreprise explicite; les secrets restent chiffrés en base. Les tenants doivent renseigner un modèle Utility approuvé par Meta avec exactement deux paramètres texte (titre et message). La voie historique configurée par environnement reste inchangée. L’administration plateforme n’expose pas encore ce réglage et WhatsApp pour les clients finaux de la marketplace ou de Verinox reste à développer : téléphone vérifié, consentement, modèle et livraison adaptés à ces audiences sont nécessaires. Cette tranche n’a pas encore été mesurée par la CI.
 
 ## Règle de suivi
 

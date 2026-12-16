@@ -25,6 +25,8 @@ class WhatsappCloudApiMessageProvider implements MessageProviderInterface
         private readonly string $phoneNumberId,
         private readonly string $accessToken,
         private readonly string $apiBaseUrl = 'https://graph.facebook.com/v19.0',
+        private readonly ?string $templateName = null,
+        private readonly string $languageCode = 'en_US',
     ) {}
 
     /**
@@ -42,17 +44,38 @@ class WhatsappCloudApiMessageProvider implements MessageProviderInterface
             return 'skipped';
         }
 
-        $text = $title !== '' ? $title.PHP_EOL.PHP_EOL.$body : $body;
+        /** @var array<string, mixed> $payload */
+        $payload = [
+            'messaging_product' => 'whatsapp',
+            'recipient_type' => 'individual',
+            'to' => $recipient,
+        ];
+
+        if ($this->templateName !== null && $this->templateName !== '') {
+            // Tenant initiated notifications use a pre-approved Utility
+            // template; free-form text is limited to an open customer-service
+            // window and is not safe as a general notification transport.
+            $payload['type'] = 'template';
+            $payload['template'] = [
+                'name' => $this->templateName,
+                'language' => ['code' => $this->languageCode],
+                'components' => [[
+                    'type' => 'body',
+                    'parameters' => [
+                        ['type' => 'text', 'text' => $title],
+                        ['type' => 'text', 'text' => $body],
+                    ],
+                ]],
+            ];
+        } else {
+            $text = $title !== '' ? $title.PHP_EOL.PHP_EOL.$body : $body;
+            $payload['type'] = 'text';
+            $payload['text'] = ['body' => $text];
+        }
 
         try {
             $response = Http::withToken($this->accessToken)
-                ->post("{$this->apiBaseUrl}/{$this->phoneNumberId}/messages", [
-                    'messaging_product' => 'whatsapp',
-                    'recipient_type' => 'individual',
-                    'to' => $recipient,
-                    'type' => 'text',
-                    'text' => ['body' => $text],
-                ]);
+                ->post("{$this->apiBaseUrl}/{$this->phoneNumberId}/messages", $payload);
 
             if ($response->successful()) {
                 return 'queued';

@@ -16,6 +16,7 @@ use App\Modules\Notification\Infrastructure\Services\Providers\AuditMessageProvi
 use App\Modules\Notification\Infrastructure\Services\Providers\MailMessageProvider;
 use App\Modules\Notification\Infrastructure\Services\Providers\WhatsappCloudApiMessageProvider;
 use App\Shared\Contracts\Notification\EmployeeNotifier;
+use App\Shared\Contracts\Notification\TenantWhatsAppCredentialsProvider;
 use App\Support\I18nCatalog;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Carbon;
@@ -27,6 +28,7 @@ class CommunicationService implements CommunicationServiceInterface, EmployeeNot
     public function __construct(
         private readonly PushNotificationService $pushNotifications,
         private readonly NotificationPreferenceProvisioner $preferences,
+        private readonly TenantWhatsAppCredentialsProvider $tenantWhatsAppCredentials,
     ) {}
 
     /**
@@ -306,7 +308,7 @@ class CommunicationService implements CommunicationServiceInterface, EmployeeNot
         try {
             $status = match ($channel) {
                 'push' => $this->sendPush($employee, $title, $body, $metadata),
-                'email', 'sms', 'whatsapp' => $this->dispatchWithRetry($this->providerFor($channel), $employee, $title, $body, $metadata),
+                'email', 'sms', 'whatsapp' => $this->dispatchWithRetry($this->providerFor($channel, $employee->company_id), $employee, $title, $body, $metadata),
                 default => 'skipped',
             };
 
@@ -376,21 +378,33 @@ class CommunicationService implements CommunicationServiceInterface, EmployeeNot
         throw $lastException;
     }
 
-    private function providerFor(string $channel): MessageProviderInterface
+    private function providerFor(string $channel, ?string $companyId): MessageProviderInterface
     {
         $configured = config('communication.providers.'.$channel, 'audit');
 
-        if ($channel === 'whatsapp' && $configured !== 'audit') {
-            $provider = $this->whatsappCloudApiProvider();
+        if ($channel === 'whatsapp') {
+            $tenantCredentials = $companyId !== null && $companyId !== ''
+                ? $this->tenantWhatsAppCredentials->forCompany($companyId)
+                : null;
+            $provider = $tenantCredentials !== null
+                ? new WhatsappCloudApiMessageProvider(
+                    $tenantCredentials->phoneNumberId,
+                    $tenantCredentials->accessToken,
+                    templateName: $tenantCredentials->templateName,
+                    languageCode: $tenantCredentials->languageCode,
+                )
+                : ($configured !== 'audit' ? $this->whatsappCloudApiProvider() : null);
 
             if ($provider !== null) {
                 return $provider;
             }
 
-            Log::warning('WhatsApp provider configured but secrets are missing, falling back to audit-only provider', [
-                'channel' => $channel,
-                'provider' => $configured,
-            ]);
+            if ($configured !== 'audit') {
+                Log::warning('WhatsApp provider configured but secrets are missing, falling back to audit-only provider', [
+                    'channel' => $channel,
+                    'provider' => $configured,
+                ]);
+            }
 
             return new AuditMessageProvider;
         }
