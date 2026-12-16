@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Platform\Application\Services;
 
 use App\Core\Auth\Domain\Models\User;
+use App\Modules\Platform\Application\Contracts\VerinoxNotificationPreferenceReader;
 use App\Modules\Platform\Application\Contracts\VerinoxSupportReplyEmailSender;
 use App\Modules\Platform\Domain\Models\PublicNotification;
 use App\Shared\Contracts\Notification\PublicClientNotifier;
@@ -48,6 +49,7 @@ final class PublicNotificationService implements PublicClientNotifier
     public function __construct(
         private readonly LoggerInterface $logger,
         private readonly VerinoxSupportReplyEmailSender $supportReplyEmailSender,
+        private readonly VerinoxNotificationPreferenceReader $notificationPreferenceReader,
     ) {}
 
     /**
@@ -161,7 +163,7 @@ final class PublicNotificationService implements PublicClientNotifier
             // The unique in-app notification is the idempotency boundary for
             // the matching email. A retried support reply must not send a
             // second message to the customer.
-            if ($notification->wasRecentlyCreated) {
+            if ($notification->wasRecentlyCreated && $this->supportEmailEnabled($client)) {
                 $this->supportReplyEmailSender->queue($client, $notification, $accountId);
             }
 
@@ -175,6 +177,11 @@ final class PublicNotificationService implements PublicClientNotifier
 
             return false;
         }
+    }
+
+    private function supportEmailEnabled(User $client): bool
+    {
+        return $this->notificationPreferenceReader->supportEmailEnabled((int) $client->getKey());
     }
 
     /**

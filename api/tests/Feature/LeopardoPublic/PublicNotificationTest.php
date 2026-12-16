@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\LeopardoPublic;
 
+use App\Core\Auth\Domain\Models\AuditLog;
 use App\Core\Auth\Domain\Models\Employee;
 use App\Core\Auth\Domain\Models\User;
 use App\Core\Tenant\Domain\Models\Company;
@@ -20,9 +21,12 @@ use App\Modules\RestaurantManager\Domain\Models\RestaurantOrder;
 use App\Modules\RestaurantManager\Domain\Models\RestaurantOrderItem;
 use App\Modules\RestaurantManager\Domain\Models\RestaurantProduct;
 use App\Modules\RestaurantManager\Domain\Models\RestaurantTaxRate;
+use App\Modules\VerinoxCommerce\Interfaces\Api\V1\Controllers\VerinoxNotificationPreferenceController;
 use App\Shared\Contracts\Notification\PublicClientNotifier;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Route;
 use Tests\RefreshTenantDatabase;
 use Tests\TestCase;
 
@@ -79,6 +83,19 @@ class PublicNotificationTest extends TestCase
     // ─────────────────────────────────────────────────────────────────────────
     // Autorisation : vrai token, guards oubliés
     // ─────────────────────────────────────────────────────────────────────────
+
+    public function test_verinox_notification_preference_routes_use_the_expected_controller(): void
+    {
+        $actions = [];
+        foreach (Route::getRoutes()->getRoutes() as $route) {
+            if (str_contains($route->uri(), 'verinox/notification-preferences')) {
+                $actions[] = $route->getActionName();
+            }
+        }
+
+        $this->assertContains(VerinoxNotificationPreferenceController::class.'@show', $actions);
+        $this->assertContains(VerinoxNotificationPreferenceController::class.'@update', $actions);
+    }
 
     public function test_notifications_require_a_real_user_api_token(): void
     {
@@ -210,6 +227,60 @@ class PublicNotificationTest extends TestCase
             'cb368a45-d47a-4d8e-98ab-cfe9dfc774b4',
             'f55320c3-0ca6-412b-9eaf-4a4d11772e19',
             8802,
+        ));
+
+        Mail::assertNothingOutgoing();
+        $this->assertDatabaseHas('public_notifications', [
+            'user_id' => $this->client->id,
+            'type' => PublicNotification::TYPE_VERINOX_SUPPORT_REPLY,
+        ]);
+    }
+
+    public function test_a_verinox_customer_can_update_their_support_email_preference(): void
+    {
+        $this->actingAsClient($this->client);
+
+        $this->getJson('/api/v1/verinox/notification-preferences')
+            ->assertOk()
+            ->assertJsonPath('data.support_email_enabled', true);
+
+        $this->patchJson('/api/v1/verinox/notification-preferences', ['support_email_enabled' => false])
+            ->assertOk()
+            ->assertJsonPath('data.support_email_enabled', false);
+
+        $this->assertDatabaseHas('verinox_notification_preferences', [
+            'user_id' => $this->client->id,
+            'support_email_enabled' => false,
+        ]);
+        $audit = AuditLog::query()
+            ->where('action', 'verinox.notification_preferences.updated')
+            ->where('user_id', $this->client->id)
+            ->firstOrFail();
+        $this->assertSame(['support_email_enabled' => true], $audit->old_values);
+        $this->assertSame(['support_email_enabled' => false], $audit->new_values);
+    }
+
+    public function test_customer_email_opt_out_keeps_the_in_app_support_notification(): void
+    {
+        Mail::fake();
+        DB::table('verinox_notification_preferences')->insert([
+            'user_id' => $this->client->id,
+            'support_email_enabled' => false,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+        config([
+            'services.verinox.mail_from_address' => 'support@verinox.test',
+            'services.verinox.console_url' => 'https://panel.verinox.test',
+        ]);
+
+        /** @var PublicNotificationService $service */
+        $service = $this->app->make(PublicNotificationService::class);
+        $this->assertTrue($service->notifyVerinoxSupportReply(
+            (int) $this->client->id,
+            'cb368a45-d47a-4d8e-98ab-cfe9dfc774b4',
+            'f55320c3-0ca6-412b-9eaf-4a4d11772e19',
+            8803,
         ));
 
         Mail::assertNothingOutgoing();

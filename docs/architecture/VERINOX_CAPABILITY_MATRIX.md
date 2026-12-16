@@ -1,15 +1,15 @@
 # Matrice des capacités Verinox
 
-Dernière mise à jour : 13 décembre 2026. Cette matrice distingue une interface visible, un contrat API implémenté et une capacité réellement exploitable. Une page de présentation n'est pas une intégration fournisseur.
+Dernière mise à jour : 16 décembre 2026. Cette matrice distingue une interface visible, un contrat API implémenté et une capacité réellement exploitable. Une page de présentation n'est pas une intégration fournisseur.
 
 ## Espaces et responsabilités
 
 | Espace | Public visé | Propriétaire technique | Capacités présentes | Capacités bloquées ou absentes |
 | --- | --- | --- | --- | --- |
 | Site public `front/web/verinox-app` | Visiteurs et prospects | Vitrine, contenu et contact | Pages produit et institutionnelles, guides, annonces, catalogue de référence, contact derrière BFF et feature flag | Recherche registrar réelle, prix autoritatifs, commande, paiement, statut de service |
-| Compte client `front/web/verinox-console-app` | Identités publiques vérifiées | Authentification globale + VerinoxCommerce | Inscription vérifiée, connexion, récupération, profil, changement d’adresse vérifié, changement/révocation de sessions, comptes clients isolés, invitations de membres avec code e-mail, révocation propriétaire d’un membre accepté, annulation propriétaire, export Verinox limité, tickets et boîte de notifications | Gestion des rôles, transfert du propriétaire, services, domaines, commandes, factures, paiements et export des produits futurs |
+| Compte client `front/web/verinox-console-app` | Identités publiques vérifiées | Authentification globale + VerinoxCommerce | Inscription vérifiée, connexion, récupération, profil, changement d’adresse vérifié, changement/révocation de sessions, comptes clients isolés, invitations de membres avec code e-mail, révocation propriétaire d’un membre accepté, annulation propriétaire, export Verinox limité, tickets, boîte de notifications et préférence e-mail des réponses support | WhatsApp client, gestion des rôles, transfert du propriétaire, services, domaines, commandes, factures, paiements et export des produits futurs |
 | Opérations `front/web/verinox-admin-app` | Opérateurs plateforme | Platform permissions + VerinoxCommerce | Annuaire, création/suspension de compte, file de support, réponses et triage audités, MFA | Inviter/révoquer les membres, vue unifiée client, domaines, hébergement, VDS, sauvegardes, paiement, remboursement, facture |
-| API Laravel | Navigateur via BFF, workers et opérateurs | Modules et BC propriétaires | Identité, comptes Verinox, support texte, notifications in-app, journal d'audit | Commerce, domaines, hosting, compute et workflows de facturation/paiement Verinox |
+| API Laravel | Navigateur via BFF, workers et opérateurs | Modules et BC propriétaires | Identité, comptes Verinox, support texte, notifications in-app et e-mail avec préférence client, journal d'audit | WhatsApp Verinox, commerce, domaines, hosting, compute et workflows de facturation/paiement Verinox |
 
 ## Surfaces, contrôle d'accès et données
 
