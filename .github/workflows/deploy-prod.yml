@@ -532,12 +532,12 @@ jobs:
           echo "::error::Stack B deploy ${DEPLOY_ID} n'a pas atteint 'live' à temps."
           exit 1
 
-  # Web client (front/web, Next.js) — Vercel PROD (compte ibrahimkoubaye).
-  # Projet : leopardo-prod (prj_Q2UQ7h5SeozRB2fVttHRAAq8PTdc, équipe
-  # team_EWSaydzjiTNOT4JlQEXRyrpa). Les variables de prod du projet pointent
-  # vers l'API prod (NEXT_PUBLIC_API_URL/LEOPARDO_API_URL →
-  # https://leopardo-prod.onrender.com) — voir
-  # docs/ops/RENDER_DEV_PROD_TOPOLOGY.md.
+  # Web client (front/web, Next.js) — Vercel PROD (compte de remplacement
+  # semelsavunma, equipe team_6l9J4iJISa6u2f1nQ855i5FO).
+  # Projet : leopardo-prod (prj_CVrbk2N5GP4cscazqwxG1cyTXUuG, migre le
+  # 2026-12-16 depuis le compte ibrahimkoubaye bloque par les quotas Vercel).
+  # Les variables de prod du projet pointent vers l'API prod
+  # (NEXT_PUBLIC_API_URL/LEOPARDO_API_URL -> https://leopardo-prod.onrender.com).
   # Déploiement EXPLICITE via la CLI Vercel (pull → build → deploy
   # --prebuilt --prod) sur le commit du tag : l'intégration Git du projet
   # n'est pas utilisée pour la prod (politique : prod = tags validés
@@ -610,9 +610,15 @@ jobs:
       # proxy et valide donc web + API prod en une fois.
       - name: Wait for web prod healthcheck
         shell: bash
+        env:
+          PROD_WEB_URL: ${{ vars.PROD_WEB_PROD_URL }}
         run: |
           set -euo pipefail
-          URL="https://leopardo-prod.vercel.app/api/v1/health"
+          if [[ -z "${PROD_WEB_URL}" ]]; then
+            echo "::error::vars.PROD_WEB_PROD_URL must be set (Vercel prod web URL)."
+            exit 1
+          fi
+          URL="${PROD_WEB_URL}/api/v1/health"
           echo "Waiting for prod web to be healthy at ${URL}..."
           for attempt in {1..30}; do
             echo "Healthcheck attempt ${attempt}/30 on ${URL}"

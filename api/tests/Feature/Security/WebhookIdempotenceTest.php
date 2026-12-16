@@ -306,6 +306,8 @@ class WebhookIdempotenceTest extends TestCase
         $leadsAfterReplay = MarketingLead::query()->count();
         $this->assertSame(1, $leadsAfterReplay);
 
+        // #5444 : l'external_id stable est la clé d'idempotence (le hash du
+        // payload brut change si les métadonnées de transport changent).
         $this->assertDatabaseHas('webhook_events', [
             'source' => 'marketing-lead',
             'event_id' => 'lead-idem-ext-1',
