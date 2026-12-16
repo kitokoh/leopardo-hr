@@ -125,7 +125,8 @@ class CommunicationServiceTest extends TestCase
             'graph.facebook.com/*' => Http::response(['messages' => [['id' => 'wamid.test']]], 200),
         ]);
 
-        $employee = $this->employee(['personal_phone' => '+213 6 12 34 56 78']);
+        $employee = $this->employee();
+        $employee->forceFill(['personal_phone' => '+213 6 12 34 56 78'])->save();
         NotificationPreference::query()->create([
             'company_id' => $employee->company_id,
             'employee_id' => $employee->id,
