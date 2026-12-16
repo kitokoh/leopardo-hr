@@ -13,6 +13,7 @@ use App\Modules\Notification\Domain\Models\ConversationThread;
 use App\Modules\Platform\Application\Services\PublicNotificationService;
 use App\Modules\Platform\Domain\Models\PublicNotification;
 use App\Modules\Platform\Infrastructure\Mail\VerinoxSupportReplyMail;
+use App\Modules\VerinoxCommerce\Interfaces\Api\V1\Controllers\VerinoxNotificationPreferenceController;
 use App\Modules\RestaurantManager\Application\Actions\TransitionOrderAction;
 use App\Modules\RestaurantManager\Domain\Enums\OrderStatus;
 use App\Modules\RestaurantManager\Domain\Models\RestaurantBranch;
@@ -80,6 +81,17 @@ class PublicNotificationTest extends TestCase
     // ─────────────────────────────────────────────────────────────────────────
     // Autorisation : vrai token, guards oubliés
     // ─────────────────────────────────────────────────────────────────────────
+
+    public function test_verinox_notification_preference_routes_use_the_expected_controller(): void
+    {
+        $actions = collect(app('router')->getRoutes())
+            ->filter(fn ($route): bool => str_contains($route->uri(), 'verinox/notification-preferences'))
+            ->map(fn ($route): string => $route->getActionName())
+            ->all();
+
+        $this->assertContains(VerinoxNotificationPreferenceController::class.'@show', $actions);
+        $this->assertContains(VerinoxNotificationPreferenceController::class.'@update', $actions);
+    }
 
     public function test_notifications_require_a_real_user_api_token(): void
     {
