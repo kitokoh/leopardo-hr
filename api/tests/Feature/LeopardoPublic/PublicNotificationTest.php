@@ -12,7 +12,6 @@ use App\Modules\Notification\Application\Services\PublicConversationService;
 use App\Modules\Notification\Domain\Models\ConversationThread;
 use App\Modules\Platform\Application\Services\PublicNotificationService;
 use App\Modules\Platform\Domain\Models\PublicNotification;
-use App\Modules\Platform\Domain\Models\VerinoxNotificationPreference;
 use App\Modules\Platform\Infrastructure\Mail\VerinoxSupportReplyMail;
 use App\Modules\RestaurantManager\Application\Actions\TransitionOrderAction;
 use App\Modules\RestaurantManager\Domain\Enums\OrderStatus;
@@ -23,6 +22,7 @@ use App\Modules\RestaurantManager\Domain\Models\RestaurantProduct;
 use App\Modules\RestaurantManager\Domain\Models\RestaurantTaxRate;
 use App\Shared\Contracts\Notification\PublicClientNotifier;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Tests\RefreshTenantDatabase;
 use Tests\TestCase;
@@ -241,9 +241,11 @@ class PublicNotificationTest extends TestCase
     public function test_customer_email_opt_out_keeps_the_in_app_support_notification(): void
     {
         Mail::fake();
-        VerinoxNotificationPreference::query()->create([
+        DB::table('verinox_notification_preferences')->insert([
             'user_id' => $this->client->id,
             'support_email_enabled' => false,
+            'created_at' => now(),
+            'updated_at' => now(),
         ]);
         config([
             'services.verinox.mail_from_address' => 'support@verinox.test',
