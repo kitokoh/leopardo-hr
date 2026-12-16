@@ -44,3 +44,7 @@ leopardo_pharmacy_app      android,ios
 leopardo_mobility_app      android,ios
 leopardo_careers_app       android,ios
 
+# Applications Verinox séparées des identités Leopardo.
+verinox_customer           android,ios
+verinox_admin              android,ios
+

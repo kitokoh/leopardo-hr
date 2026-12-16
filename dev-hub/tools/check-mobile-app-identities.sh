@@ -115,7 +115,7 @@ matrix_pairs() {
 #
 # #10457 a volontairement reduit la matrice de distribution aux 4 canaux
 # reellement servis par Firebase (employee, manager, platform_admin, hr) et
-# liste les 15 autres dans un job dedie `absent-channels`, avec leur package
+# liste les 17 autres dans un job dedie `absent-channels`, avec leur package
 # et la procedure d'activation. Ces apps existent sur disque mais ne peuvent
 # produire aucun APK : le projet Firebase ne les connait pas.
 #
