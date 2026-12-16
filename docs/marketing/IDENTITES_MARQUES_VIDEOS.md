@@ -2,6 +2,8 @@
 
 Ce guide synchronise les scripts vidéo avec le registre de la gamme grand public de Leopardo. La source de vérité des identités est `front/web/src/modules/public-surfaces/kernel/domain/brand-line.ts`; la source de vérité éditoriale des vidéos reste `scripts-video.json`.
 
+La campagne Verinox est une production séparée de cette série Leopardo. Son brief, ses scripts turcs et ses prompts sont dans [`verinox/`](verinox/README.md). Verinox est la marque de son portail de services professionnels, tandis que Zawqa, Rihlo, Pharmax et les autres marques ci-dessous sont les vitrines grand public de Leopardo.
+
 ## Règles de production
 
 - Leopardo est la plateforme et la marque professionnelle. Verinox est le site et le portail de services reconstruits dans sa propre mission; ne pas présenter Verinox comme le nom des applications grand public de Leopardo.
