@@ -67,20 +67,18 @@ for idx in registry.get("required_indexes") or []:
 # ── 2. Signalements (warnings) ───────────────────────────────────────────────
 if api_dir.exists():
     # a) requêtes non paginées dans les contrôleurs API
+    controllers = sorted(api_dir.joinpath("app").rglob("*Controller.php"))
     query_re = re.compile(r"->(get|all)\(\)")
     paginate_re = re.compile(r"->paginate\(|->simplePaginate\(|->cursorPaginate\(|->limit\(|->take\(")
-    for ctrl in sorted(api_dir.joinpath("app").rglob("*Controller.php")):
+    n1_re = re.compile(r"(foreach|while)\s*\([^)]*\)\s*\{[^}]{0,600}?->(get|first|find|where)\(")
+    for ctrl in controllers:
         text = ctrl.read_text(encoding="utf-8", errors="replace")
         if query_re.search(text) and not paginate_re.search(text):
             warnings.append(f"{ctrl.relative_to(api_dir)} : requêtes non paginées (get/all) sans paginate/limit visible — scan lent potentiel")
 
-    # b) pattern N+1 : requête dans une boucle
-    n1_re = re.compile(r"(foreach|while)\s*\([^)]*\)\s*\{[^}]{0,600}?->(get|first|find|where)\(")
-    for ctrl in sorted(api_dir.joinpath("app").rglob("*Controller.php")):
-        text = ctrl.read_text(encoding="utf-8", errors="replace")
-        text_clean = re.sub(r"/\*.*?\*/", "", text, flags=re.DOTALL)
+        text_clean = re.sub(r"/\*.*?\*/", lambda match: "\n" * match[0].count("\n"), text, flags=re.DOTALL)
         for m in n1_re.finditer(text_clean):
-            line_no = text[: m.start()].count("\n") + 1
+            line_no = text_clean[: m.start()].count("\n") + 1
             warnings.append(f"{ctrl.relative_to(api_dir)}:{line_no} : requête Eloquent dans une boucle — pattern N+1 potentiel")
 
     # c) index obligatoires absents des migrations

@@ -298,18 +298,21 @@ class TravelBookingController extends Controller
             return (new TravelBookingResource($booking))->response();
         }
 
-        foreach ($passengerIds as $passengerId) {
-            /** @var TravelPassenger|null $passenger */
-            $passenger = TravelPassenger::query()
-                ->where('company_id', $travelBooking->company_id)
-                ->where('booking_id', $travelBooking->id)
-                ->find((int) $passengerId);
+        // Validate the entire selection before the first refund. Preserve request order.
+        $passengerIds = array_unique(array_map('intval', $passengerIds));
+        $passengers = TravelPassenger::query()
+            ->where('company_id', $travelBooking->company_id)
+            ->where('booking_id', $travelBooking->id)
+            ->whereKey($passengerIds)
+            ->get()
+            ->keyBy('id');
 
-            // 404 : l'existence d'un passager dans un autre dossier ne se
-            // divulgue pas.
-            if (! $passenger instanceof TravelPassenger) {
-                abort(404);
-            }
+        if ($passengers->count() !== count($passengerIds)) {
+            abort(404);
+        }
+
+        foreach ($passengerIds as $passengerId) {
+            $passenger = $passengers[$passengerId];
 
             if ($passenger->refunded_at !== null) {
                 // Rejeu : déjà remboursé, on n'encaisse pas deux fois.
