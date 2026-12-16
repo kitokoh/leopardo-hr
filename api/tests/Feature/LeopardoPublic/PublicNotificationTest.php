@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\LeopardoPublic;
 
+use App\Core\Auth\Domain\Models\AuditLog;
 use App\Core\Auth\Domain\Models\Employee;
 use App\Core\Auth\Domain\Models\User;
 use App\Core\Tenant\Domain\Models\Company;
@@ -248,6 +249,12 @@ class PublicNotificationTest extends TestCase
             'user_id' => $this->client->id,
             'support_email_enabled' => false,
         ]);
+        $audit = AuditLog::query()
+            ->where('action', 'verinox.notification_preferences.updated')
+            ->where('user_id', $this->client->id)
+            ->firstOrFail();
+        $this->assertSame(['support_email_enabled' => true], $audit->old_values);
+        $this->assertSame(['support_email_enabled' => false], $audit->new_values);
     }
 
     public function test_customer_email_opt_out_keeps_the_in_app_support_notification(): void

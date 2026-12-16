@@ -37,29 +37,38 @@ final class VerinoxNotificationPreferenceController extends Controller
         $validated = $request->validated();
         $enabled = (bool) $validated['support_email_enabled'];
         $now = now();
-        DB::table('verinox_notification_preferences')->upsert(
-            [[
+        DB::transaction(function () use ($user, $enabled, $now): void {
+            DB::table('verinox_notification_preferences')->insertOrIgnore([
                 'user_id' => $user->getKey(),
-                'support_email_enabled' => $enabled,
+                'support_email_enabled' => true,
                 'created_at' => $now,
                 'updated_at' => $now,
-            ]],
-            ['user_id'],
-            ['support_email_enabled', 'updated_at'],
-        );
+            ]);
+            $previousValue = DB::table('verinox_notification_preferences')
+                ->where('user_id', $user->getKey())
+                ->lockForUpdate()
+                ->value('support_email_enabled');
+            $previous = $previousValue === null
+                ? true
+                : filter_var($previousValue, FILTER_VALIDATE_BOOLEAN);
 
-        AuditLog::query()->create([
-            'company_id' => null,
-            'user_id' => $user->getKey(),
-            'action' => 'verinox.notification_preferences.updated',
-            'module' => 'verinox',
-            'auditable_type' => null,
-            'auditable_id' => null,
-            'old_values' => [],
-            'new_values' => ['support_email_enabled' => $enabled],
-            'metadata' => ['preference_owner_user_id' => $user->getKey()],
-            'created_at' => now(),
-        ]);
+            DB::table('verinox_notification_preferences')
+                ->where('user_id', $user->getKey())
+                ->update(['support_email_enabled' => $enabled, 'updated_at' => $now]);
+
+            AuditLog::query()->create([
+                'company_id' => null,
+                'user_id' => $user->getKey(),
+                'action' => 'verinox.notification_preferences.updated',
+                'module' => 'verinox',
+                'auditable_type' => null,
+                'auditable_id' => null,
+                'old_values' => ['support_email_enabled' => $previous],
+                'new_values' => ['support_email_enabled' => $enabled],
+                'metadata' => ['preference_owner_user_id' => $user->getKey()],
+                'created_at' => $now,
+            ]);
+        });
 
         return new JsonResponse(['data' => ['support_email_enabled' => $enabled]]);
     }
