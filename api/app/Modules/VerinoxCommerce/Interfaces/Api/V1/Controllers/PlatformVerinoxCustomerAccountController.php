@@ -101,8 +101,9 @@ final class PlatformVerinoxCustomerAccountController extends Controller
                     'action' => 'verinox.customer_account.create',
                     'module' => 'verinox',
                     'request_id' => function_exists('correlation_id') ? correlation_id() : null,
-                    'auditable_type' => VerinoxCustomerAccount::class,
-                    'auditable_id' => $account->getKey(),
+                    // The shared audit table uses a BIGINT morph ID; Verinox account IDs are UUIDs.
+                    'auditable_type' => null,
+                    'auditable_id' => null,
                     'old_values' => [],
                     'new_values' => [
                         'display_name' => $account->display_name,
@@ -262,8 +263,9 @@ final class PlatformVerinoxCustomerAccountController extends Controller
                         'action' => $input['status'] === 'suspended' ? 'verinox.customer_account.suspend' : 'verinox.customer_account.reactivate',
                         'module' => 'verinox',
                         'request_id' => function_exists('correlation_id') ? correlation_id() : null,
-                        'auditable_type' => VerinoxCustomerAccount::class,
-                        'auditable_id' => $customerAccount->getKey(),
+                        // The shared audit table uses a BIGINT morph ID; Verinox account IDs are UUIDs.
+                        'auditable_type' => null,
+                        'auditable_id' => null,
                         'old_values' => ['status' => $previousStatus],
                         'new_values' => ['status' => $input['status']],
                         'ip_address' => $request->ip(),

@@ -23,6 +23,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
+use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 
 final class VerinoxAccountInvitationController extends Controller
 {
@@ -250,7 +251,7 @@ final class VerinoxAccountInvitationController extends Controller
             $idempotency->complete($reservation['id'], 200, $payload);
 
             return new JsonResponse($payload);
-        } catch (\Symfony\Component\HttpKernel\Exception\HttpExceptionInterface $exception) {
+        } catch (HttpExceptionInterface $exception) {
             $idempotency->release($reservation['id']);
             throw $exception;
         } catch (\Throwable $exception) {
@@ -356,14 +357,19 @@ final class VerinoxAccountInvitationController extends Controller
         return hash_hmac('sha256', mb_strtolower(trim($email)), $key);
     }
 
-    /** @param array<string, mixed> $metadata */
-    private function audit(Request $request, User $user, VerinoxCustomerAccount $account, string $action, array $metadata): void
+    /**
+     * @param  array<string, mixed>  $metadata
+     * @param  array<string, mixed>  $oldValues
+     * @param  array<string, mixed>  $newValues
+     */
+    private function audit(Request $request, User $user, VerinoxCustomerAccount $account, string $action, array $metadata, array $oldValues = [], array $newValues = ['membership_status' => 'active']): void
     {
         AuditLog::query()->create([
             'company_id' => null, 'user_id' => null, 'action' => $action, 'module' => 'verinox',
             'request_id' => function_exists('correlation_id') ? correlation_id() : null,
-            'auditable_type' => VerinoxCustomerAccount::class, 'auditable_id' => $account->getKey(),
-            'old_values' => [], 'new_values' => ['membership_status' => 'active'],
+            // The shared audit table uses a BIGINT morph ID; Verinox account IDs are UUIDs.
+            'auditable_type' => null, 'auditable_id' => null,
+            'old_values' => $oldValues, 'new_values' => $newValues,
             'ip_address' => $request->ip(), 'user_agent' => $request->userAgent() !== null ? substr($request->userAgent(), 0, 500) : null,
             'metadata' => ['customer_account_id' => $account->getKey(), 'customer_user_id' => $user->getKey()] + $metadata,
             'created_at' => now(),

@@ -6,6 +6,9 @@ Toutes les évolutions notables de ce projet sont documentées dans ce fichier.
 
 ### Verinox — refonte en cours
 
+- Le propriétaire d’un compte peut maintenant retirer un membre accepté. L’action verrouille le compte et l’adhésion, interdit le retrait du propriétaire, exige une clé d’idempotence et une raison, puis journalise l’événement.
+- Le test de rejeu du webhook marketing vérifie l’identifiant externe stable réellement utilisé comme clé d’idempotence.
+
 - Les vitrines Verinox publique, client et opérateur restent trois applications web distinctes. Leurs commandes dev/build isolent les racines Next.js avec Webpack; TypeScript et les builds de production ont été vérifiés localement.
 - Une réponse opérateur Verinox ajoute une notification e-mail générique, chiffrée en file et adressée uniquement aux clients ayant vérifié leur e-mail; la livraison réelle SMTP/worker reste à valider.
 - Les parcours d’inscription, récupération de mot de passe et changement d’adresse e-mail ont leurs contrôleurs API dédiés, codes temporaires et limites d’essais. Inscription et changement d’adresse sont désactivés par défaut jusqu’à validation du transport e-mail et des textes légaux.

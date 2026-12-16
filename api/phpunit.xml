@@ -1641,7 +1641,7 @@
           et detruit le marqueur `__mvp_fixture_ready`.
 
           FeatureMvpFixture : 243 fichiers.
-          FeatureRest       : 1171 fichiers.
+          FeatureRest       : 1172 fichiers.
         -->
         <testsuite name="FeatureMvpFixture">
             <file>tests/Feature/Accounting/FacturXGeneratorTest.php</file>
@@ -3037,6 +3037,7 @@
             <file>tests/Feature/TrialStatusThrottleTest.php</file>
             <file>tests/Feature/User/CompanyIntegrationRequestTest.php</file>
             <file>tests/Feature/ValidationMessagesLocalizedTest.php</file>
+            <file>tests/Feature/VerinoxCommerce/VerinoxAccountMemberRevocationTest.php</file>
             <file>tests/Feature/VerinoxCommerce/VerinoxCustomerAccountIsolationTest.php</file>
             <file>tests/Feature/Vtc/VtcActivationTest.php</file>
             <file>tests/Feature/Vtc/VtcDispatchAdminApiTest.php</file>

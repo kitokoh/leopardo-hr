@@ -7,9 +7,23 @@ namespace Tests\Unit\Modules\VerinoxCommerce;
 use App\Modules\VerinoxCommerce\Interfaces\Api\V1\Controllers\PlatformVerinoxCustomerAccountController;
 use App\Modules\VerinoxCommerce\Interfaces\Api\V1\Controllers\PlatformVerinoxSupportTicketController;
 use App\Modules\VerinoxCommerce\Interfaces\Api\V1\Controllers\VerinoxAccountInvitationController;
+use App\Modules\VerinoxCommerce\Interfaces\Api\V1\Controllers\VerinoxAccountMemberController;
 use App\Modules\VerinoxCommerce\Interfaces\Api\V1\Controllers\VerinoxCustomerAccountController;
 use App\Modules\VerinoxCommerce\Interfaces\Api\V1\Controllers\VerinoxCustomerDataExportController;
 use App\Modules\VerinoxCommerce\Interfaces\Api\V1\Controllers\VerinoxCustomerSupportTicketController;
+use App\Modules\VerinoxCommerce\Interfaces\Api\V1\Requests\AcceptVerinoxAccountInvitationRequest;
+use App\Modules\VerinoxCommerce\Interfaces\Api\V1\Requests\ExportVerinoxCustomerDataRequest;
+use App\Modules\VerinoxCommerce\Interfaces\Api\V1\Requests\InviteVerinoxAccountRequest;
+use App\Modules\VerinoxCommerce\Interfaces\Api\V1\Requests\ListPlatformVerinoxCustomerAccountsRequest;
+use App\Modules\VerinoxCommerce\Interfaces\Api\V1\Requests\ListPlatformVerinoxSupportTicketsRequest;
+use App\Modules\VerinoxCommerce\Interfaces\Api\V1\Requests\ListVerinoxCustomerSupportTicketsRequest;
+use App\Modules\VerinoxCommerce\Interfaces\Api\V1\Requests\RemoveVerinoxAccountMemberRequest;
+use App\Modules\VerinoxCommerce\Interfaces\Api\V1\Requests\ReplyPlatformVerinoxSupportTicketRequest;
+use App\Modules\VerinoxCommerce\Interfaces\Api\V1\Requests\ReplyVerinoxCustomerSupportTicketRequest;
+use App\Modules\VerinoxCommerce\Interfaces\Api\V1\Requests\RevokeVerinoxAccountInvitationRequest;
+use App\Modules\VerinoxCommerce\Interfaces\Api\V1\Requests\StoreVerinoxCustomerSupportTicketRequest;
+use App\Modules\VerinoxCommerce\Interfaces\Api\V1\Requests\TriagePlatformVerinoxSupportTicketRequest;
+use App\Modules\VerinoxCommerce\Interfaces\Api\V1\Requests\UpdateVerinoxCustomerAccountStatusRequest;
 use Illuminate\Foundation\Http\FormRequest;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -57,17 +71,18 @@ final class VerinoxCommerceHandlersTest extends TestCase
     /** @return iterable<string, array{class-string, string, class-string<FormRequest>}> */
     public static function handlers(): iterable
     {
-        yield 'platform accounts list' => [PlatformVerinoxCustomerAccountController::class, 'index', \App\Modules\VerinoxCommerce\Interfaces\Api\V1\Requests\ListPlatformVerinoxCustomerAccountsRequest::class];
-        yield 'platform account status' => [PlatformVerinoxCustomerAccountController::class, 'updateStatus', \App\Modules\VerinoxCommerce\Interfaces\Api\V1\Requests\UpdateVerinoxCustomerAccountStatusRequest::class];
-        yield 'platform tickets list' => [PlatformVerinoxSupportTicketController::class, 'index', \App\Modules\VerinoxCommerce\Interfaces\Api\V1\Requests\ListPlatformVerinoxSupportTicketsRequest::class];
-        yield 'platform ticket reply' => [PlatformVerinoxSupportTicketController::class, 'reply', \App\Modules\VerinoxCommerce\Interfaces\Api\V1\Requests\ReplyPlatformVerinoxSupportTicketRequest::class];
-        yield 'platform ticket triage' => [PlatformVerinoxSupportTicketController::class, 'triage', \App\Modules\VerinoxCommerce\Interfaces\Api\V1\Requests\TriagePlatformVerinoxSupportTicketRequest::class];
-        yield 'invitation invite' => [VerinoxAccountInvitationController::class, 'invite', \App\Modules\VerinoxCommerce\Interfaces\Api\V1\Requests\InviteVerinoxAccountRequest::class];
-        yield 'invitation revoke' => [VerinoxAccountInvitationController::class, 'revoke', \App\Modules\VerinoxCommerce\Interfaces\Api\V1\Requests\RevokeVerinoxAccountInvitationRequest::class];
-        yield 'invitation accept' => [VerinoxAccountInvitationController::class, 'accept', \App\Modules\VerinoxCommerce\Interfaces\Api\V1\Requests\AcceptVerinoxAccountInvitationRequest::class];
-        yield 'data export' => [VerinoxCustomerDataExportController::class, 'show', \App\Modules\VerinoxCommerce\Interfaces\Api\V1\Requests\ExportVerinoxCustomerDataRequest::class];
-        yield 'customer tickets list' => [VerinoxCustomerSupportTicketController::class, 'index', \App\Modules\VerinoxCommerce\Interfaces\Api\V1\Requests\ListVerinoxCustomerSupportTicketsRequest::class];
-        yield 'customer ticket store' => [VerinoxCustomerSupportTicketController::class, 'store', \App\Modules\VerinoxCommerce\Interfaces\Api\V1\Requests\StoreVerinoxCustomerSupportTicketRequest::class];
-        yield 'customer ticket reply' => [VerinoxCustomerSupportTicketController::class, 'reply', \App\Modules\VerinoxCommerce\Interfaces\Api\V1\Requests\ReplyVerinoxCustomerSupportTicketRequest::class];
+        yield 'platform accounts list' => [PlatformVerinoxCustomerAccountController::class, 'index', ListPlatformVerinoxCustomerAccountsRequest::class];
+        yield 'platform account status' => [PlatformVerinoxCustomerAccountController::class, 'updateStatus', UpdateVerinoxCustomerAccountStatusRequest::class];
+        yield 'platform tickets list' => [PlatformVerinoxSupportTicketController::class, 'index', ListPlatformVerinoxSupportTicketsRequest::class];
+        yield 'platform ticket reply' => [PlatformVerinoxSupportTicketController::class, 'reply', ReplyPlatformVerinoxSupportTicketRequest::class];
+        yield 'platform ticket triage' => [PlatformVerinoxSupportTicketController::class, 'triage', TriagePlatformVerinoxSupportTicketRequest::class];
+        yield 'invitation invite' => [VerinoxAccountInvitationController::class, 'invite', InviteVerinoxAccountRequest::class];
+        yield 'invitation revoke' => [VerinoxAccountInvitationController::class, 'revoke', RevokeVerinoxAccountInvitationRequest::class];
+        yield 'account member removal' => [VerinoxAccountMemberController::class, 'removeMember', RemoveVerinoxAccountMemberRequest::class];
+        yield 'invitation accept' => [VerinoxAccountInvitationController::class, 'accept', AcceptVerinoxAccountInvitationRequest::class];
+        yield 'data export' => [VerinoxCustomerDataExportController::class, 'show', ExportVerinoxCustomerDataRequest::class];
+        yield 'customer tickets list' => [VerinoxCustomerSupportTicketController::class, 'index', ListVerinoxCustomerSupportTicketsRequest::class];
+        yield 'customer ticket store' => [VerinoxCustomerSupportTicketController::class, 'store', StoreVerinoxCustomerSupportTicketRequest::class];
+        yield 'customer ticket reply' => [VerinoxCustomerSupportTicketController::class, 'reply', ReplyVerinoxCustomerSupportTicketRequest::class];
     }
 }

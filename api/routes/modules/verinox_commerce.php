@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Modules\VerinoxCommerce\Interfaces\Api\V1\Controllers\PlatformVerinoxCustomerAccountController;
 use App\Modules\VerinoxCommerce\Interfaces\Api\V1\Controllers\PlatformVerinoxSupportTicketController;
 use App\Modules\VerinoxCommerce\Interfaces\Api\V1\Controllers\VerinoxAccountInvitationController;
+use App\Modules\VerinoxCommerce\Interfaces\Api\V1\Controllers\VerinoxAccountMemberController;
 use App\Modules\VerinoxCommerce\Interfaces\Api\V1\Controllers\VerinoxCustomerAccountController;
 use App\Modules\VerinoxCommerce\Interfaces\Api\V1\Controllers\VerinoxCustomerDataExportController;
 use App\Modules\VerinoxCommerce\Interfaces\Api\V1\Controllers\VerinoxCustomerSupportTicketController;
@@ -39,6 +40,10 @@ Route::middleware(['throttle:api', 'auth:user_api', 'account.active', 'throttle:
         Route::post('/', [VerinoxAccountInvitationController::class, 'invite'])->whereUuid('account');
         Route::delete('/{invitation}', [VerinoxAccountInvitationController::class, 'revoke'])->whereUuid('account')->whereNumber('invitation');
     });
+
+Route::delete('/verinox/customer-accounts/{account}/members/{member}', [VerinoxAccountMemberController::class, 'removeMember'])
+    ->whereUuid('account')->whereNumber('member')
+    ->middleware(['throttle:api', 'auth:user_api', 'account.active', 'throttle:auth-sensitive']);
 
 Route::middleware(['throttle:api', 'auth:user_api', 'account.active'])
     ->prefix('verinox/customer-accounts/{account}/support-tickets')
