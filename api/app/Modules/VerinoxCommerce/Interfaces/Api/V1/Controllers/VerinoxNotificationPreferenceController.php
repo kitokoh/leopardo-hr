@@ -7,10 +7,10 @@ namespace App\Modules\VerinoxCommerce\Interfaces\Api\V1\Controllers;
 use App\Core\Auth\Domain\Models\AuditLog;
 use App\Core\Auth\Domain\Models\User;
 use App\Http\Controllers\Controller;
-use App\Modules\Platform\Domain\Models\VerinoxNotificationPreference;
 use App\Modules\VerinoxCommerce\Interfaces\Api\V1\Requests\UpdateVerinoxNotificationPreferenceRequest;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 final class VerinoxNotificationPreferenceController extends Controller
 {
@@ -18,12 +18,16 @@ final class VerinoxNotificationPreferenceController extends Controller
     {
         /** @var User $user */
         $user = $request->user('user_api');
-        $preference = VerinoxNotificationPreference::query()->firstOrCreate(
-            ['user_id' => $user->getKey()],
-            ['support_email_enabled' => true],
-        );
+        DB::table('verinox_notification_preferences')->insertOrIgnore([
+            'user_id' => $user->getKey(),
+            'support_email_enabled' => true,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+        $enabled = filter_var(DB::table('verinox_notification_preferences')
+            ->where('user_id', $user->getKey())->value('support_email_enabled'), FILTER_VALIDATE_BOOLEAN);
 
-        return new JsonResponse(['data' => ['support_email_enabled' => $preference->support_email_enabled]]);
+        return new JsonResponse(['data' => ['support_email_enabled' => $enabled]]);
     }
 
     public function update(UpdateVerinoxNotificationPreferenceRequest $request): JsonResponse
@@ -31,9 +35,17 @@ final class VerinoxNotificationPreferenceController extends Controller
         /** @var User $user */
         $user = $request->user('user_api');
         $validated = $request->validated();
-        $preference = VerinoxNotificationPreference::query()->updateOrCreate(
-            ['user_id' => $user->getKey()],
-            ['support_email_enabled' => (bool) $validated['support_email_enabled']],
+        $enabled = (bool) $validated['support_email_enabled'];
+        $now = now();
+        DB::table('verinox_notification_preferences')->upsert(
+            [[
+                'user_id' => $user->getKey(),
+                'support_email_enabled' => $enabled,
+                'created_at' => $now,
+                'updated_at' => $now,
+            ]],
+            ['user_id'],
+            ['support_email_enabled', 'updated_at'],
         );
 
         AuditLog::query()->create([
@@ -44,11 +56,11 @@ final class VerinoxNotificationPreferenceController extends Controller
             'auditable_type' => null,
             'auditable_id' => null,
             'old_values' => [],
-            'new_values' => ['support_email_enabled' => $preference->support_email_enabled],
+            'new_values' => ['support_email_enabled' => $enabled],
             'metadata' => ['preference_owner_user_id' => $user->getKey()],
             'created_at' => now(),
         ]);
 
-        return new JsonResponse(['data' => ['support_email_enabled' => $preference->support_email_enabled]]);
+        return new JsonResponse(['data' => ['support_email_enabled' => $enabled]]);
     }
 }

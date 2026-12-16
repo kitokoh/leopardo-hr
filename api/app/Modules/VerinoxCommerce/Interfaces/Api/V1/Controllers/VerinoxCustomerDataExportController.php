@@ -7,7 +7,6 @@ namespace App\Modules\VerinoxCommerce\Interfaces\Api\V1\Controllers;
 use App\Core\Auth\Domain\Models\AuditLog;
 use App\Core\Auth\Domain\Models\User;
 use App\Http\Controllers\Controller;
-use App\Modules\Platform\Domain\Models\VerinoxNotificationPreference;
 use App\Modules\VerinoxCommerce\Domain\Models\VerinoxCustomerAccountInvitation;
 use App\Modules\VerinoxCommerce\Domain\Models\VerinoxCustomerAccountMember;
 use App\Modules\VerinoxCommerce\Domain\Models\VerinoxSupportTicket;
@@ -43,7 +42,8 @@ final class VerinoxCustomerDataExportController extends Controller
             $tickets = VerinoxSupportTicket::query()->with(['messages' => static fn ($query) => $query
                 ->where('sender_type', 'customer')->where('sender_id', (string) $user->getKey())->orderBy('id')])
                 ->where('created_by_user_id', $user->getKey())->orderBy('created_at')->get();
-            $notificationPreference = VerinoxNotificationPreference::query()->find($user->getKey());
+            $preferenceValue = DB::table('verinox_notification_preferences')
+                ->where('user_id', $user->getKey())->value('support_email_enabled');
 
             $data = [
                 'format_version' => '1.0',
@@ -72,7 +72,9 @@ final class VerinoxCustomerDataExportController extends Controller
                     'accepted_at' => $invitation->accepted_at?->toIso8601String(), 'revoked_at' => $invitation->revoked_at?->toIso8601String(),
                 ])->values()->all(),
                 'notification_preferences' => [
-                    'support_email_enabled' => $notificationPreference?->support_email_enabled ?? true,
+                    'support_email_enabled' => $preferenceValue === null
+                        ? true
+                        : filter_var($preferenceValue, FILTER_VALIDATE_BOOLEAN),
                 ],
                 'support_tickets' => $tickets->map(static fn (VerinoxSupportTicket $ticket): array => [
                     'ticket_id' => $ticket->getKey(), 'subject' => $ticket->subject, 'category' => $ticket->category,
