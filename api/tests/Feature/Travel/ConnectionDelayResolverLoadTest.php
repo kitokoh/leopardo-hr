@@ -80,8 +80,13 @@ class ConnectionDelayResolverLoadTest extends TestCase
             $rows = [];
 
             for ($i = 0; $i < self::CITIES; $i++) {
+                // Nom deterministe et unique par index : `faker->city()` peut tirer
+                // deux fois le meme nom dans une societe et violer
+                // travel_cities_company_country_name_unique (flake observe sur main).
                 /** @var TravelCity $city */
-                $city = TravelCity::factory()->create();
+                $city = TravelCity::factory()->create([
+                    'name' => sprintf('Ville test %02d', $i),
+                ]);
 
                 // Deux gares sans surcharge : elles ne doivent pas tirer le
                 // délai vers le bas (ni provoquer de requête supplémentaire).
