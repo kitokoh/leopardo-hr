@@ -5,6 +5,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:leopardo_core/core/api/api_client.dart';
+import 'package:leopardo_core/core/theme/app_typography.dart';
 import 'package:leopardo_core/core/storage/app_preferences.dart';
 import 'package:leopardo_core/core/storage/secure_storage.dart';
 
@@ -891,7 +892,7 @@ class _BrandMark extends StatelessWidget {
       const Text(
         'VERINOX',
         style: TextStyle(
-          fontSize: 18,
+          fontSize: AppTypography.sizeSubtitle,
           letterSpacing: 2.2,
           fontWeight: FontWeight.w800,
           color: Color(0xff183b3a),

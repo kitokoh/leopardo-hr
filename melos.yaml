@@ -28,6 +28,9 @@ packages:
   - front/mobile_apps/leopardo_pharmacy_app
   - front/mobile_apps/leopardo_mobility_app
   - front/mobile_apps/leopardo_careers_app
+  # Applications Verinox distinctes des identités Leopardo.
+  - front/mobile_apps/verinox_customer
+  - front/mobile_apps/verinox_admin
 
 command:
   bootstrap:
