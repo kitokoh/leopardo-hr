@@ -84,7 +84,10 @@ DEFAULTS_KEYS="$(sed -nE "s/^\\s*'([A-Z]{2})' => \\[.*/\\1/p" "${COUNTRY_DEFAULT
 MISSING_REGISTRY=0
 while IFS= read -r C; do
   [[ -z "${C}" ]] && continue
-  if ! echo "${DEFAULTS_KEYS}" | grep -qx "${C}"; then
+  # Éviter `echo | grep -q` sous `set -o pipefail` : grep peut s'arrêter
+  # avant que le producteur ait terminé, ce qui transforme une clé présente
+  # en faux négatif via SIGPIPE sur certains shells/runners.
+  if [[ " ${DEFAULTS_KEYS//$'\n'/ } " != *" ${C} "* ]]; then
     echo "::error::Pays ${C} : aucune entrée dans CountryDefaults (label/langue/devise/fuseau manquants — issue #1875)."
     MISSING_REGISTRY=1
   fi
