@@ -2,10 +2,12 @@ import 'package:material_ui/material_ui.dart';
 
 /// APV L.05 — Couleur = domaine. L.07 — Grille partagee.
 ///
-/// Source de verite cote mobile des couleurs Leopardo RH.
+/// Source de vérité mobile des palettes Leopardo et Verinox.
 /// Toute modification doit etre repercutee dans :
 ///   - la couche de tokens web
 ///   - docs/REFERENTIEL_PRODUIT/COULEURS.md (doc)
+/// Les tokens Verinox sont nommés par surface pour rester indépendants de la
+/// palette Leopardo et des couleurs entre les apps client et opérations.
 ///
 /// Jamais de valeur hex hardcodee dans les ecrans : toujours passer par
 /// AppColors.* pour garder l'alignement mobile <-> web.
@@ -526,4 +528,17 @@ class AppColors {
 
   /// Emploi — texte secondaire.
   static const Color surfaceCareersMuted = Color(0xFF5B6B62);
+
+  /// Verinox client — identité turquoise indépendante des surfaces Leopardo.
+  static const Color verinoxCustomerPrimary = Color(0xFF0B796D);
+  static const Color verinoxCustomerAccent = Color(0xFFD8F3E8);
+  static const Color verinoxCustomerBackground = Color(0xFFF7F9F7);
+  static const Color verinoxCustomerSurface = Color(0xFFE2E9E6);
+  static const Color verinoxCustomerText = Color(0xFF102B34);
+
+  /// Verinox operations — identité ardoise indépendante des surfaces client.
+  static const Color verinoxOperationsPrimary = Color(0xFF09232B);
+  static const Color verinoxOperationsAccent = Color(0xFFE2E9E6);
+  static const Color verinoxOperationsBackground = Color(0xFFF7F9F7);
+  static const Color verinoxOperationsText = Color(0xFF62767A);
 }

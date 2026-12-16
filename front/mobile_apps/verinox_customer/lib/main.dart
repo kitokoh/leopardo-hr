@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:leopardo_core/core/theme/app_colors.dart';
 import 'package:leopardo_core/core/api/api_client.dart';
 import 'package:leopardo_core/core/theme/app_typography.dart';
 import 'package:leopardo_core/core/storage/app_preferences.dart';
@@ -209,8 +210,10 @@ class VerinoxCustomerApp extends ConsumerWidget {
     title: 'Verinox',
     debugShowCheckedModeBanner: false,
     theme: ThemeData(
-      colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xff176b68)),
-      scaffoldBackgroundColor: const Color(0xfff6f8f7),
+      colorScheme: ColorScheme.fromSeed(
+        seedColor: AppColors.verinoxCustomerPrimary,
+      ),
+      scaffoldBackgroundColor: AppColors.verinoxCustomerBackground,
       useMaterial3: true,
       inputDecorationTheme: const InputDecorationTheme(
         border: OutlineInputBorder(),
@@ -558,10 +561,11 @@ class CustomerHomeScreen extends ConsumerWidget {
                             child: ListTile(
                               contentPadding: const EdgeInsets.all(16),
                               leading: const CircleAvatar(
-                                backgroundColor: Color(0xffe4f2ef),
+                                backgroundColor:
+                                    AppColors.verinoxCustomerAccent,
                                 child: Icon(
                                   Icons.business_outlined,
-                                  color: Color(0xff176b68),
+                                  color: AppColors.verinoxCustomerPrimary,
                                 ),
                               ),
                               title: Text(
@@ -883,7 +887,7 @@ class _BrandMark extends StatelessWidget {
         width: compact ? 38 : 48,
         height: compact ? 38 : 48,
         decoration: BoxDecoration(
-          color: const Color(0xff176b68),
+          color: AppColors.verinoxCustomerPrimary,
           borderRadius: BorderRadius.circular(14),
         ),
         child: const Icon(Icons.change_circle_outlined, color: Colors.white),
@@ -895,7 +899,7 @@ class _BrandMark extends StatelessWidget {
           fontSize: AppTypography.sizeSubtitle,
           letterSpacing: 2.2,
           fontWeight: FontWeight.w800,
-          color: Color(0xff183b3a),
+          color: AppColors.verinoxCustomerText,
         ),
       ),
     ],
@@ -915,7 +919,7 @@ class _EmptyAccounts extends StatelessWidget {
           const Icon(
             Icons.business_center_outlined,
             size: 34,
-            color: Color(0xff176b68),
+            color: AppColors.verinoxCustomerPrimary,
           ),
           const SizedBox(height: 14),
           Text(
@@ -950,13 +954,13 @@ class _SectionCard extends StatelessWidget {
   final String detail;
   @override
   Widget build(BuildContext context) => Card(
-    color: const Color(0xffeaf4f1),
+    color: AppColors.verinoxCustomerSurface,
     child: Padding(
       padding: const EdgeInsets.all(16),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, color: const Color(0xff176b68)),
+          Icon(icon, color: AppColors.verinoxCustomerPrimary),
           const SizedBox(width: 12),
           Expanded(
             child: Column(

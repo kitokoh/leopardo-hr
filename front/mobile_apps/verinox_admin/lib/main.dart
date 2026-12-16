@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:leopardo_core/core/theme/app_colors.dart';
 import 'package:leopardo_core/core/api/api_client.dart';
 import 'package:leopardo_core/core/storage/app_preferences.dart';
 import 'package:leopardo_core/core/storage/secure_storage.dart';
@@ -235,8 +236,10 @@ class VerinoxAdminApp extends ConsumerWidget {
     title: 'Verinox Operasyon',
     debugShowCheckedModeBanner: false,
     theme: ThemeData(
-      colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xff172f42)),
-      scaffoldBackgroundColor: const Color(0xfff4f6f8),
+      colorScheme: ColorScheme.fromSeed(
+        seedColor: AppColors.verinoxOperationsPrimary,
+      ),
+      scaffoldBackgroundColor: AppColors.verinoxOperationsBackground,
       useMaterial3: true,
       inputDecorationTheme: const InputDecorationTheme(
         border: OutlineInputBorder(),
@@ -730,7 +733,7 @@ class _AdminBrand extends StatelessWidget {
         width: 42,
         height: 42,
         decoration: BoxDecoration(
-          color: const Color(0xff172f42),
+          color: AppColors.verinoxOperationsPrimary,
           borderRadius: BorderRadius.circular(13),
         ),
         child: const Icon(Icons.shield_outlined, color: Colors.white),
@@ -741,7 +744,7 @@ class _AdminBrand extends StatelessWidget {
         style: TextStyle(
           letterSpacing: 2.2,
           fontWeight: FontWeight.w800,
-          color: Color(0xff172f42),
+          color: AppColors.verinoxOperationsPrimary,
         ),
       ),
     ],
@@ -753,10 +756,13 @@ class _AdminNotice extends StatelessWidget {
   final String text;
   @override
   Widget build(BuildContext context) => Card(
-    color: const Color(0xffeaf0f4),
+    color: AppColors.verinoxOperationsAccent,
     child: Padding(
       padding: const EdgeInsets.all(15),
-      child: Text(text, style: const TextStyle(color: Color(0xff354957))),
+      child: Text(
+        text,
+        style: const TextStyle(color: AppColors.verinoxOperationsText),
+      ),
     ),
   );
 }
