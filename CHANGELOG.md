@@ -49,6 +49,7 @@ publiées sont taguées selon le [Semantic Versioning](https://semver.org/lang/f
 
 ### Changed
 
+- **Web prod Vercel migre vers le compte de remplacement et test d'idempotence marketing aligne** (#10566). Le healthcheck prod lit `vars.PROD_WEB_PROD_URL`; le projet `leopardo-prod` vit sur le compte semelsavunma (`leopardo-prod-chi.vercel.app`). `WebhookIdempotenceTest` attend `external_id` comme cle stable, conformement au controleur (#5444).
 - **Verinox : trois workflows clones remplaces par un workflow a matrice** (#10544). Les trois
   surfaces web (`verinox-app`, `verinox-console-app`, `verinox-admin-app`) etaient construites par
   trois workflows de 61 / 61 / 59 lignes, identiques a la variable pres. Trois fichiers clones
