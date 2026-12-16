@@ -16,11 +16,11 @@
   "stacks": {
     "a": {
       "status": "ready",
-      "status_note": "Stack historique (compte ibrahimkoubaye). Prod live depuis v4.33.0 mais FIGÉE : le déploiement Vercel du 2026-09-20 a échoué sur 'api-deployments-free-per-day' (>100 déploiements/jour). Aucun tag depuis. Voir docs/ops/PROD_STACK_ROTATION.md § Incident.",
+      "status_note": "Stack historique. Le front web Vercel a été migré le 2026-12-16 vers le compte de remplacement semelsavunma (projet leopardo-prod, équipe team_6l9J4iJISa6u2f1nQ855i5FO) car le compte ibrahimkoubaye est bloqué par les quotas Vercel.",
       "accounts": {
         "render": "ibrahimkoubaye (ALI MAHADI's workspace, tea-da9svvpsrm7s73d8o2j0)",
         "neon": "ALI MAHADI (org-shiny-snow-15524747)",
-        "vercel": "ibrahimkoubaye-6514 (team_EWSaydzjiTNOT4JlQEXRyrpa)",
+        "vercel": "semelsavunma (team_6l9J4iJISa6u2f1nQ855i5FO)",
         "cloudflare": "compte principal (Account ID 30540c0bc96ca1925a0d4d041b98d098)"
       },
       "api": {
@@ -46,9 +46,9 @@
       "web": {
         "provider": "vercel",
         "project": "leopardo-prod",
-        "project_id": "prj_Q2UQ7h5SeozRB2fVttHRAAq8PTdc",
-        "team_id": "team_EWSaydzjiTNOT4JlQEXRyrpa",
-        "url": "https://leopardo-prod.vercel.app",
+        "project_id": "prj_CVrbk2N5GP4cscazqwxG1cyTXUuG",
+        "team_id": "team_6l9J4iJISa6u2f1nQ855i5FO",
+        "url": "https://leopardo-prod-chi.vercel.app",
         "secret_token": "VERCEL_PROD_TOKEN",
         "secret_org": "VERCEL_PROD_ORG_ID",
         "secret_project": "VERCEL_PROD_PROJECT_ID"

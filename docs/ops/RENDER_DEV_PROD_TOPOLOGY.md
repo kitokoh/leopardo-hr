@@ -340,9 +340,9 @@ rotation des clés Render déjà partagées en clair dans ce chat.
 | `RENDER_PROD_API_KEY` | Clé API Render du workspace prod ("ALI MAHADI's workspace") — utilisée pour déclencher le déploiement, interroger son statut et effectuer un rollback réel via l'API (pas un simple deploy hook) |
 | `RENDER_PROD_SERVICE_ID` | (ajout 2026-09-03, #6807) ID du service web `leopardo-prod` — lu en secret (l'onglet Variables ne l'avait pas) |
 | `PROD_RENDER_API_BASE_URL` | URL publique du service prod (`https://leopardo-prod.onrender.com`), healthcheck post-déploiement + base `VITE_API_URL` du build admin |
-| `VERCEL_PROD_TOKEN` | Jeton API Vercel du compte prod (ibrahimkoubaye) — CLI `vercel` (pull/build/deploy) |
-| `VERCEL_PROD_ORG_ID` | ID d'équipe Vercel prod (`team_EWSaydzjiTNOT4JlQEXRyrpa`) |
-| `VERCEL_PROD_PROJECT_ID` | Projet Vercel prod (`prj_Q2UQ7h5SeozRB2fVttHRAAq8PTdc`, `leopardo-prod`) |
+| `VERCEL_PROD_TOKEN` | Jeton API Vercel du compte prod de remplacement (semelsavunma) — CLI `vercel` (pull/build/deploy) |
+| `VERCEL_PROD_ORG_ID` | ID d'équipe Vercel prod (`team_6l9J4iJISa6u2f1nQ855i5FO`) |
+| `VERCEL_PROD_PROJECT_ID` | Projet Vercel prod (`prj_CVrbk2N5GP4cscazqwxG1cyTXUuG`, `leopardo-prod`) |
 | `CLOUDFLARE_PROD_API_TOKEN` | Jeton API Cloudflare du compte prod (Pages:Edit) |
 | `CLOUDFLARE_PROD_ACCOUNT_ID` | Compte Cloudflare prod (`30540c0bc96ca1925a0d4d041b98d098`) |
 | `CLOUDFLARE_API_TOKEN` / `CLOUDFLARE_ACCOUNT_ID` | (dev, ajout 2026-09-04) compte Cloudflare dev (`28a39f5640d9a5b9a5f0a86ec7ef5111`) — active le chemin GitHub Actions de `deploy-admin-dashboard.yml` (leo-admin) |
@@ -357,7 +357,7 @@ Actions) — valeur dans Pulumi ESC `solarnyxss/leopardo-hr/prod`
 | Variable | Rôle |
 |---|---|
 | `RENDER_PROD_SERVICE_ID` | (doublon historique, lu désormais en secret) ID du service web `leopardo-prod` (`srv-dacsr6gae00c73ddk150`) |
-| `PROD_WEB_PROD_URL` | URL web prod (`https://leopardo-prod.vercel.app`) — lien `environment.url` |
+| `PROD_WEB_PROD_URL` | URL web prod (`https://leopardo-prod-chi.vercel.app`) — lien `environment.url` |
 | `PROD_ADMIN_PROD_URL` | URL admin prod (`https://leo-admin-prod.pages.dev`) — lien `environment.url` |
 
 Ces noms sont volontairement distincts des secrets/variables déjà utilisés
@@ -387,11 +387,12 @@ avant tout lancement public, conformément au plan de bascule ci-dessus.
 ### Surfaces web prod provisionnées (2026-09-04, issue #6808)
 
 - **Web client (Vercel)** — projet `leopardo-prod`
-  (`prj_Q2UQ7h5SeozRB2fVttHRAAq8PTdc`, équipe `ibrahimkoubaye-6514`,
-  `team_EWSaydzjiTNOT4JlQEXRyrpa`, racine `front/web`). Variables posées
+  (`prj_CVrbk2N5GP4cscazqwxG1cyTXUuG`, équipe de remplacement semelsavunma,
+  `team_6l9J4iJISa6u2f1nQ855i5FO`, racine `front/web`), migré le 2026-12-16
+  depuis le compte ibrahimkoubaye bloqué. Variables posées
   (target production) : `NEXT_PUBLIC_API_URL=https://leopardo-prod.onrender.com/api/v1`,
   `LEOPARDO_API_URL=https://leopardo-prod.onrender.com`,
-  `NEXT_PUBLIC_SITE_URL=https://leopardo-prod.vercel.app`,
+  `NEXT_PUBLIC_SITE_URL=https://leopardo-prod-chi.vercel.app`,
   `NEXT_PUBLIC_ENVIRONMENT=production`, `NEXT_PUBLIC_ENABLE_BLOG=true`.
   Déploiement piloté par la CLI Vercel dans `deploy-prod.yml` (pull → build
   → deploy `--prebuilt --prod`) — l'intégration Git du projet n'est pas
