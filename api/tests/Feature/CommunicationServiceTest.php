@@ -4,8 +4,8 @@ namespace Tests\Feature;
 
 use App\Core\Auth\Domain\Models\Employee;
 use App\Core\Tenant\Domain\Models\Company;
-use App\Modules\Connectors\Domain\Models\ConnectorConnection;
 use App\Modules\Communication\Domain\Models\CommunicationEvent;
+use App\Modules\Connectors\Domain\Models\ConnectorConnection;
 use App\Modules\Notification\Domain\Models\Notification;
 use App\Modules\Notification\Domain\Models\NotificationPreference;
 use App\Modules\Notification\Infrastructure\Services\CommunicationService;

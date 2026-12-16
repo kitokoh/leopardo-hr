@@ -9,6 +9,7 @@ use App\Modules\Connectors\Infrastructure\Services\ConnectorCatalog;
 use App\Modules\Connectors\Infrastructure\Services\ConnectorConnectionTester;
 use App\Modules\Connectors\Infrastructure\Services\ConnectorIntegrationIndex;
 use App\Modules\Connectors\Infrastructure\Services\ConnectorSchemaValidator;
+use App\Modules\Connectors\Infrastructure\Services\TenantWhatsAppCredentialsResolver;
 use App\Shared\Contracts\Connectors\ConnectorIntegrationRegistry;
 use App\Shared\Contracts\Notification\TenantWhatsAppCredentialsProvider;
 use Illuminate\Support\ServiceProvider;
