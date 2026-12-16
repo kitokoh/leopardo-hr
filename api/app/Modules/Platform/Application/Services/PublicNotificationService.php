@@ -7,8 +7,8 @@ namespace App\Modules\Platform\Application\Services;
 use App\Core\Auth\Domain\Models\User;
 use App\Modules\Platform\Application\Contracts\VerinoxSupportReplyEmailSender;
 use App\Modules\Platform\Domain\Models\PublicNotification;
-use App\Modules\Platform\Domain\Models\VerinoxNotificationPreference;
 use App\Shared\Contracts\Notification\PublicClientNotifier;
+use Illuminate\Support\Facades\DB;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -180,7 +180,10 @@ final class PublicNotificationService implements PublicClientNotifier
 
     private function supportEmailEnabled(User $client): bool
     {
-        return VerinoxNotificationPreference::query()->find($client->getKey())?->support_email_enabled ?? true;
+        $enabled = DB::table('verinox_notification_preferences')
+            ->where('user_id', $client->getKey())->value('support_email_enabled');
+
+        return $enabled === null ? true : filter_var($enabled, FILTER_VALIDATE_BOOLEAN);
     }
 
     /**
