@@ -42,6 +42,8 @@ use Illuminate\Support\Carbon;
  */
 class PlatformSupportTicket extends Model
 {
+    // EXCEPTION TENANT-SCOPE (#7999) : File de support interentreprises du super administrateur. La société identifie le demandeur.
+
     // Issue #7711 (exceptions BelongsToCompany) — PAS de trait : ticket de
     // support PLATEFORME (table public), trié et traité par les super-admins
     // TOUTES sociétés confondues hors contexte tenant. company_id retiré du

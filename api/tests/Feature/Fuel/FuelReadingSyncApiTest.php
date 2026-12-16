@@ -137,6 +137,32 @@ class FuelReadingSyncApiTest extends TestCase
         ])->assertStatus(422);
     }
 
+    public function test_sync_rejects_a_meter_linked_to_another_pump_in_the_same_company(): void
+    {
+        [, $operator, $station, , $meter] = $this->seedFixture();
+        $other = FuelPump::query()->create([
+            'company_id' => $operator->company_id,
+            'station_id' => $station->id,
+            'code' => 'P-02',
+            'product_types' => ['essence'],
+            'status' => FuelPump::STATUS_ACTIVE,
+        ]);
+
+        Sanctum::actingAs($operator);
+        $this->postJson('/api/v1/fuel-station/readings/sync', [
+            'readings' => [[
+                'station_id' => $station->id,
+                'pump_id' => $other->id,
+                'meter_id' => $meter->id,
+                'reading_value_minor' => 10000,
+                'idempotency_key' => 'wrong-pump-001',
+            ]],
+        ])->assertOk()
+            ->assertJsonPath('meta.created', 0)
+            ->assertJsonPath('meta.skipped', 1)
+            ->assertJsonPath('data.0.error', 'REFERENCE_OUTSIDE_TENANT');
+    }
+
     public function test_sync_rejects_empty_batch(): void
     {
         [$company, $operator] = $this->seedFixture();

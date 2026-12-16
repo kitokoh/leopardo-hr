@@ -38,6 +38,8 @@ use Illuminate\Support\Carbon;
  */
 class PlatformAnnouncement extends Model
 {
+    // EXCEPTION TENANT-SCOPE (#7999) : Annonce globale. La clé company_id appartient à la table pivot des destinataires.
+
     // Issue #7711 (exceptions BelongsToCompany) — PAS de trait : annonce
     // PLATEFORME (table public, auteur super-admin), diffusée vers N sociétés
     // via la pivot platform_announcement_companies. Lue/écrite hors contexte

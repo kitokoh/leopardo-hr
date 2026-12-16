@@ -36,6 +36,8 @@ use Illuminate\Support\Carbon;
  */
 class Partner extends Model
 {
+    // EXCEPTION TENANT-SCOPE (#7999) : Candidature partenaire globale avec rattachement facultatif à une société.
+
     use HasFactory;
 
     // Issue #7711 (exceptions BelongsToCompany) — PAS de trait : partenaire

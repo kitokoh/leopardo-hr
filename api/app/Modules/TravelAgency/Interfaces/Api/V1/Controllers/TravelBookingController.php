@@ -307,13 +307,17 @@ class TravelBookingController extends Controller
             ->get()
             ->keyBy('id');
 
-        if ($passengers->count() !== count($passengerIds)) {
-            abort(404);
+        $selection = [];
+        foreach ($passengerIds as $passengerId) {
+            $passenger = $passengers->get($passengerId);
+            if (! $passenger instanceof TravelPassenger) {
+                abort(404);
+            }
+
+            $selection[] = $passenger;
         }
 
-        foreach ($passengerIds as $passengerId) {
-            $passenger = $passengers[$passengerId];
-
+        foreach ($selection as $passenger) {
             if ($passenger->refunded_at !== null) {
                 // Rejeu : déjà remboursé, on n'encaisse pas deux fois.
                 continue;

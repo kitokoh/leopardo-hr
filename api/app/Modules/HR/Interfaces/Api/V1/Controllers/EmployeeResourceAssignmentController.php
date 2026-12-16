@@ -78,17 +78,19 @@ class EmployeeResourceAssignmentController extends Controller
                 $desired
             );
 
+            $byResource = [];
             foreach ($employee->resourceAssignments()->get() as $existing) {
                 if (! in_array($existing->resource_type.':'.$existing->resource_id, $keep, true)) {
                     $existing->delete();
+
+                    continue;
                 }
+                $byResource[$existing->resource_type.':'.$existing->resource_id] = $existing;
             }
 
             foreach ($desired as $entry) {
-                $assignment = $employee->resourceAssignments()
-                    ->where('resource_type', $entry['resource_type'])
-                    ->where('resource_id', $entry['resource_id'])
-                    ->first();
+                $key = $entry['resource_type'].':'.$entry['resource_id'];
+                $assignment = $byResource[$key] ?? null;
 
                 if ($assignment === null) {
                     $assignment = new EmployeeResourceAssignment([
@@ -100,6 +102,7 @@ class EmployeeResourceAssignmentController extends Controller
                     $assignment->company_id = $companyId;
                     $assignment->created_by = $actor->id;
                     $assignment->save();
+                    $byResource[$key] = $assignment;
 
                     continue;
                 }

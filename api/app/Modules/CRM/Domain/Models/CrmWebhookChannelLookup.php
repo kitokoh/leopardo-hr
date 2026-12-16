@@ -27,6 +27,8 @@ use Illuminate\Support\Carbon;
  */
 class CrmWebhookChannelLookup extends Model
 {
+    // EXCEPTION TENANT-SCOPE (#7999) : Annuaire public des canaux. Le webhook doit résoudre le tenant avant toute ouverture de contexte.
+
     use HasUuids;
 
     protected $table = 'public.crm_webhook_channel_lookup';
