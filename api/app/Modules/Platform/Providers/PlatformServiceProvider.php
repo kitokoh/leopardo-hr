@@ -7,9 +7,11 @@ namespace App\Modules\Platform\Providers;
 use App\Core\Tenant\Domain\Models\Company;
 use App\Events\CompanyCreated;
 use App\Events\SubscriptionPaid;
+use App\Modules\Platform\Application\Contracts\VerinoxNotificationPreferenceReader;
 use App\Modules\Platform\Application\Contracts\VerinoxSupportReplyEmailSender;
 use App\Modules\Platform\Application\Services\PublicNotificationService;
 use App\Modules\Platform\Infrastructure\Mail\QueuedVerinoxSupportReplyEmailSender;
+use App\Modules\Platform\Infrastructure\Persistence\DatabaseVerinoxNotificationPreferenceReader;
 use App\Modules\Platform\Infrastructure\Services\Consumers\PlatformCompanyCreatedAuditConsumer;
 use App\Modules\Platform\Infrastructure\Services\Consumers\PlatformSubscriptionPaidAuditConsumer;
 use App\Modules\Platform\Infrastructure\Services\PlatformAiSettingsApplier;
@@ -41,6 +43,7 @@ class PlatformServiceProvider extends ServiceProvider
         // pas. Même inversion que `EmployeeNotifier` (BC-13).
         $this->app->bind(PublicClientNotifier::class, PublicNotificationService::class);
         $this->app->bind(VerinoxSupportReplyEmailSender::class, QueuedVerinoxSupportReplyEmailSender::class);
+        $this->app->bind(VerinoxNotificationPreferenceReader::class, DatabaseVerinoxNotificationPreferenceReader::class);
 
         // #7384 — réglages IA du cockpit : repository (secrets chiffrés) et
         // applier (surcharge de config). Singletons : le repository mémoïse sa
