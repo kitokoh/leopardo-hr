@@ -26,6 +26,7 @@ use App\Shared\Contracts\Notification\PublicClientNotifier;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Route;
 use Tests\RefreshTenantDatabase;
 use Tests\TestCase;
 
@@ -85,10 +86,12 @@ class PublicNotificationTest extends TestCase
 
     public function test_verinox_notification_preference_routes_use_the_expected_controller(): void
     {
-        $actions = collect(app('router')->getRoutes())
-            ->filter(fn ($route): bool => str_contains($route->uri(), 'verinox/notification-preferences'))
-            ->map(fn ($route): string => $route->getActionName())
-            ->all();
+        $actions = [];
+        foreach (Route::getRoutes()->getRoutes() as $route) {
+            if (str_contains($route->uri(), 'verinox/notification-preferences')) {
+                $actions[] = $route->getActionName();
+            }
+        }
 
         $this->assertContains(VerinoxNotificationPreferenceController::class.'@show', $actions);
         $this->assertContains(VerinoxNotificationPreferenceController::class.'@update', $actions);
