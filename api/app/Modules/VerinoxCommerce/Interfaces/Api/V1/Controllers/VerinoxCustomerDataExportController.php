@@ -12,6 +12,7 @@ use App\Modules\VerinoxCommerce\Domain\Models\VerinoxCustomerAccountInvitation;
 use App\Modules\VerinoxCommerce\Domain\Models\VerinoxCustomerAccountMember;
 use App\Modules\VerinoxCommerce\Domain\Models\VerinoxSupportTicket;
 use App\Modules\VerinoxCommerce\Interfaces\Api\V1\Requests\ExportVerinoxCustomerDataRequest;
+use Illuminate\Database\Connection;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -28,9 +29,9 @@ final class VerinoxCustomerDataExportController extends Controller
         if (! is_string($user->password_hash) || $user->password_hash === '' || ! Hash::check($input['current_password'], $user->password_hash)) {
             return new JsonResponse(['error' => 'Current password is invalid or unavailable.'], 422);
         }
-        $payload = DB::transaction(function () use ($request, $user): array {
-            if (DB::getDriverName() === 'pgsql') {
-                DB::statement('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ');
+        $payload = DB::connection()->transaction(function (Connection $connection) use ($request, $user): array {
+            if ($connection->getDriverName() === 'pgsql') {
+                $connection->statement('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ');
             }
             $memberships = VerinoxCustomerAccountMember::query()->with('account:id,display_name,legal_name,status,default_currency')
                 ->where('user_id', $user->getKey())->orderBy('customer_account_id')->get();
