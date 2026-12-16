@@ -2698,3 +2698,7 @@ Les scenarios existants restent valides tels quels : le perimetre des routes, le
 - **Hors périmètre de ce lot** : réservation de stock sur commande en attente, écran stock mobile pharmacie (lots FEFO) et carburant (jauge/rapprochement) — ces deux verticales restent web-only par choix.
 
 Note 2026-12-06 (PR #10328, mission consolidation) : **consolidation verticale Événements** — aucune route nouvelle ni renommée ; les routes `api/routes/modules/events.php` et les contrôleurs `App\Modules\Events\Http\Controllers\*` sont déjà couverts par `api/tests/Feature/Events/*`. Pint + PHPStan corrigés sur `Event.php`, `TicketSigner.php`, `bootstrap/providers.php`, `tests/Support/PdfTextExtractor.php`. Couverture des routes : **0 nouvelle non couverte**.
+Note 2026-12-16 (PR #10568, issue #10569, BC VERINOX) : **préférence client pour les e-mails de réponse support** — ajout de `GET|PATCH /api/v1/verinox/notification-preferences`, exposé au portail client via BFF authentifié.
+- **Contrat** : préférence individuelle `support_email_enabled`, active par défaut ; la désactivation coupe uniquement l'e-mail et conserve la notification in-app. Les modifications sont auditées et la préférence figure dans l'export personnel Verinox.
+- **Scénarios à vérifier** : accès authentifié seulement, valeur par défaut, mise à jour booléenne et audit, aucun e-mail après opt-out avec notification in-app conservée, non-envoi à l'adresse non vérifiée, export JSON incluant la préférence.
+- **Limites annoncées** : aucun canal WhatsApp n'est activé par cette tranche.
