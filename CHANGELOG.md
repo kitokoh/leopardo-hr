@@ -8,6 +8,8 @@ Toutes les évolutions notables de ce projet sont documentées dans ce fichier.
 
 - Les notifications WhatsApp des employés peuvent utiliser le connecteur actif du tenant avec un modèle Utility Meta approuvé; le connecteur reste tenant-only et les notifications clients publics restent à faire.
 - Le compte client peut désactiver les e-mails de réponse au support depuis sa boîte de notifications. La notification in-app reste disponible; WhatsApp aux clients finaux reste fermé tant que son flux, son connecteur et son consentement ne sont pas prêts.
+- Le contrat commerce recommande une première année offerte pour le seul abonnement SaaS Verinox, un renouvellement annuel à partir de l’année 2 et exclut le « à vie » pour les services hébergés ou facturés par un fournisseur; les prix et l’activation commerciale restent bloqués à la validation Finance/Produit.
+- Le compte client peut désactiver les e-mails de réponse au support depuis sa boîte de notifications. La notification in-app reste disponible; WhatsApp n’est pas proposé avant l’activation de son connecteur et du consentement associé.
 - Le propriétaire d’un compte peut maintenant retirer un membre accepté. L’action verrouille le compte et l’adhésion, interdit le retrait du propriétaire, exige une clé d’idempotence et une raison, puis journalise l’événement.
 - Le test de rejeu du webhook marketing vérifie l’identifiant externe stable réellement utilisé comme clé d’idempotence.
 
