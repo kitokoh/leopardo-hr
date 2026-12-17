@@ -1,0 +1,24 @@
+[
+  {
+    "AllowedOrigins": [
+      "https://leo-admin-prod.pages.dev",
+      "https://app.leopardo-rh.com",
+      "https://leopardo-rh.com",
+      "https://www.leopardo-rh.com",
+      "https://admin.leopardo-rh.com",
+      "https://restaurants.leopardo.app",
+      "https://marche.leopardo.app",
+      "https://sejours.leopardo.app",
+      "https://entreprises.leopardo.app",
+      "https://voyages.leopardo.app",
+      "https://pharmax.leopardo.app",
+      "https://mobilite.leopardo.app",
+      "https://carrieres.leopardo.app",
+      "https://decouvrir.leopardo.app"
+    ],
+    "AllowedMethods": ["GET", "PUT", "POST", "HEAD"],
+    "AllowedHeaders": ["Content-Type", "Content-Disposition", "x-amz-*"],
+    "ExposeHeaders": ["ETag"],
+    "MaxAgeSeconds": 3600
+  }
+]

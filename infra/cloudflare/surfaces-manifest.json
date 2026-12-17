@@ -1,0 +1,101 @@
+{
+  "version": 1,
+  "cloudflare_fronts_account_secret": "CLOUDFLARE_PROD_ACCOUNT_ID",
+  "cloudflare_r2_account_secret": "CLOUDFLARE_R2_ACCOUNT_ID",
+  "pages": [
+    {
+      "id": "admin-dashboard",
+      "project_name": "leo-admin-prod",
+      "dir": "front/admin-dashboard",
+      "dist_dir": "front/admin-dashboard/dist",
+      "url": "https://leo-admin-prod.pages.dev"
+    },
+    {
+      "id": "zkteco-kiosk",
+      "project_name": "leo-kiosk-prod",
+      "dir": "front/zkteco-kiosk",
+      "dist_dir": "front/zkteco-kiosk",
+      "url": "https://leo-kiosk-prod.pages.dev"
+    }
+  ],
+  "nextjs_workers": [
+    {
+      "id": "web",
+      "worker_name": "leopardo-web-prod",
+      "app_dir": "front/web",
+      "install_dir": "front/web",
+      "kind": "core"
+    },
+    {
+      "id": "dashboard",
+      "worker_name": "leopardo-dashboard-prod",
+      "app_dir": "front/dashboard",
+      "install_dir": "front/dashboard",
+      "kind": "core"
+    },
+    {
+      "id": "restaurant",
+      "worker_name": "leopardo-resto-prod",
+      "app_dir": "front/web/restaurant-app",
+      "install_dir": "front/web",
+      "kind": "surface",
+      "pre_build_script": "scripts/sync-public-assets.mjs"
+    },
+    {
+      "id": "retail",
+      "worker_name": "leopardo-retail-prod",
+      "app_dir": "front/web/retail-app",
+      "install_dir": "front/web",
+      "kind": "surface",
+      "pre_build_script": "scripts/sync-public-assets.mjs"
+    },
+    {
+      "id": "hospitality",
+      "worker_name": "leopardo-hospitality-prod",
+      "app_dir": "front/web/hospitality-app",
+      "install_dir": "front/web",
+      "kind": "surface",
+      "pre_build_script": "scripts/sync-public-assets.mjs"
+    },
+    {
+      "id": "trade",
+      "worker_name": "leopardo-trade-prod",
+      "app_dir": "front/web/trade-app",
+      "install_dir": "front/web",
+      "kind": "surface",
+      "pre_build_script": "scripts/sync-public-assets.mjs"
+    },
+    {
+      "id": "travel",
+      "worker_name": "leopardo-travel-prod",
+      "app_dir": "front/web/travel-app",
+      "install_dir": "front/web",
+      "kind": "surface",
+      "pre_build_script": "scripts/sync-public-assets.mjs"
+    },
+    {
+      "id": "pharmacy",
+      "worker_name": "leopardo-pharmacy-prod",
+      "app_dir": "front/web/pharmacy-app",
+      "install_dir": "front/web",
+      "kind": "surface",
+      "pre_build_script": "scripts/sync-public-assets.mjs"
+    },
+    {
+      "id": "vtc",
+      "worker_name": "leopardo-vtc-prod",
+      "app_dir": "front/web/vtc-app",
+      "install_dir": "front/web",
+      "kind": "surface",
+      "pre_build_script": "scripts/sync-public-assets.mjs"
+    },
+    {
+      "id": "careers",
+      "worker_name": "leopardo-careers-prod",
+      "app_dir": "front/web/careers-app",
+      "install_dir": "front/web",
+      "kind": "surface",
+      "pre_build_script": "scripts/sync-public-assets.mjs"
+    }
+  ]
+}

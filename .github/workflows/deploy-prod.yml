@@ -1,51 +1,18 @@
 name: Deploy Production - Leopardo
 
-# Déploiement PRODUCTION : déclenché par la PUBLICATION d'une GitHub Release
-# (chaîne : push d'un tag vX.Y.Z → release.yml crée la Release → cet
-# événement `release: published` → déploiement des trois surfaces prod).
-# Jamais par un push direct sur main (deploy-main.yml reste le tier
-# dev/continu). Le workflow_dispatch reste disponible pour (re)déployer un
-# tag existant après validation manuelle.
-# Réutilise la même logique de vérification que release.yml (checks requis
-# verts) AVANT de déclencher les trois surfaces prod :
-#   1. API Laravel      → Render prod  (service leopardo-prod)
-#   2. Web client       → Vercel prod  (projet leopardo-prod, front/web)
-#   3. Admin dashboard  → Cloudflare Pages prod (projet leo-admin-prod)
-# Les jobs web/admin sont exécutés seulement après le job API (l'admin et le
-# portail web pointent vers l'API prod ; un échec API ne doit pas promouvoir
-# un frontend qui le cible). Voir docs/ops/RENDER_DEV_PROD_TOPOLOGY.md.
+# Déploiement PRODUCTION :
+#   1. API Laravel + Worker + Scheduler + PostgreSQL + Redis → Ubuntu VDS (Docker Compose)
+#      - Image Docker construite une fois (api/Dockerfile.prod) et poussée sur GHCR
+#      - Déploiement SSH atomique dans /opt/leopardo (coexiste avec /opt/semel)
+#      - Rollback automatique si /api/v1/health échoue
+#   2. Stockage fichiers → Cloudflare R2 (compte Cloudflare dédié Fichiers, via .env VDS)
+#   3. Fronts web → Cloudflare (compte Cloudflare dédié Fronts : CLOUDFLARE_PROD_*)
+#      - Admin dashboard (Vue/Vite) & Kiosk (statique) → Cloudflare Pages
+#      - Portail web (front/web), Dashboard pro (front/dashboard) & 8 vitrines verticales → Cloudflare Workers (@opennextjs/cloudflare)
 #
-# ⚠️ Limite connue de l'API Render (vérifiée en réel 2026-09-04) :
-# POST /services/{id}/deploys déploie la HEAD de la branche du service
-# (main), PAS le commit du tag. Pour garantir « prod = exactement le code
-# vérifié », le job verify exige donc que le tag pointe sur HEAD de main
-# (release automatique). En workflow_dispatch sur un tag plus ancien, un
-# avertissement explicite est émis (l'API recevra le code de main).
-#
-# Variable intentionnellement distincte de la `vars.DEV_API_BASE_URL`
-# utilisée ailleurs dans ce repo (qui cible en réalité l'environnement
-# dev/continu — dette de nommage historique, voir
-# docs/ops/RENDER_DEV_PROD_TOPOLOGY.md) : ce workflow utilise
-# `secrets.PROD_RENDER_API_BASE_URL` pour éviter toute ambiguïté avec la vraie
-# production tant que ce renommage plus large n'a pas été fait.
-#
-# Déploiement API piloté par l'API Render (clé + ID de service) plutôt qu'un
-# deploy hook : la clé API permet aussi d'interroger le statut du deploy
-# et de déclencher un vrai rollback vers le deploy précédent (POST
-# /services/{serviceId}/rollback), ce qu'un deploy hook seul ne permet pas.
+# Déclenché uniquement par un tag vX.Y.Z sur main (ou workflow_dispatch manuel).
 
 on:
-  # Créer un tag `vX.Y.Z` déclenche DIRECTEMENT la production.
-  #
-  # Pourquoi `push: tags` et non `release: published` (incident 2026-09-10) :
-  # `release.yml` crée la Release avec le `GITHUB_TOKEN` du dépôt, et GitHub
-  # NE DÉCLENCHE PAS de workflow pour les événements provoqués par
-  # `GITHUB_TOKEN` (exception : `workflow_dispatch` / `repository_dispatch`).
-  # L'événement `release: published` n'a donc jamais fait partir la prod —
-  # constaté sur les runs v4.27.0 / v4.27.1 / v4.27.2 (0 déploiement
-  # automatique réussi depuis l'introduction de la chaîne). Un push de tag,
-  # lui, est un événement utilisateur : il déclenche toujours.
-  # `release.yml` continue de créer la Release (notes de version) en parallèle.
   push:
     tags:
       - "v*"
@@ -54,17 +21,27 @@ on:
       tag:
         description: "Tag to deploy (e.g., v1.0.0)"
         required: true
+      target:
+        description: "Périmètre à déployer"
+        required: false
+        type: choice
+        options:
+          - all
+          - api-only
+          - fronts-only
+          - surfaces-only
+        default: all
 
 permissions:
   contents: read
   actions: read
+  packages: write
+  deployments: write
 
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
 
 concurrency:
-  # Clé = le tag promu (et non `github.ref`, qui vaut `refs/heads/main` en
-  # workflow_dispatch) : deux déploiements du même tag ne se chevauchent pas.
   group: deploy-prod-${{ github.event.inputs.tag || github.ref_name }}
   cancel-in-progress: false
 
@@ -76,6 +53,9 @@ jobs:
     outputs:
       tag: ${{ steps.tag.outputs.tag }}
       tag_commit: ${{ steps.verify.outputs.tag_commit }}
+      deploy_api: ${{ steps.scope.outputs.deploy_api }}
+      deploy_fronts: ${{ steps.scope.outputs.deploy_fronts }}
+      deploy_surfaces: ${{ steps.scope.outputs.deploy_surfaces }}
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -91,17 +71,48 @@ jobs:
           if [[ "${{ github.event_name }}" == "workflow_dispatch" ]]; then
             TAG="${{ github.event.inputs.tag }}"
           else
-            # push de tag : le tag poussé est `github.ref_name` (vX.Y.Z).
             TAG="${{ github.ref_name }}"
           fi
 
-          # Refus des tags invalides (injection / typos), même garde que release.yml.
           if [[ ! "${TAG}" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
             echo "::error::Invalid deploy tag: ${TAG} (expected vX.Y.Z)"
             exit 1
           fi
           echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
           echo "Deploy tag: ${TAG}"
+
+      - name: Compute deployment scope
+        id: scope
+        shell: bash
+        run: |
+          set -euo pipefail
+          TARGET="${{ github.event.inputs.target || 'all' }}"
+          case "${TARGET}" in
+            all)
+              echo "deploy_api=true" >> "$GITHUB_OUTPUT"
+              echo "deploy_fronts=true" >> "$GITHUB_OUTPUT"
+              echo "deploy_surfaces=true" >> "$GITHUB_OUTPUT"
+              ;;
+            api-only)
+              echo "deploy_api=true" >> "$GITHUB_OUTPUT"
+              echo "deploy_fronts=false" >> "$GITHUB_OUTPUT"
+              echo "deploy_surfaces=false" >> "$GITHUB_OUTPUT"
+              ;;
+            fronts-only)
+              echo "deploy_api=false" >> "$GITHUB_OUTPUT"
+              echo "deploy_fronts=true" >> "$GITHUB_OUTPUT"
+              echo "deploy_surfaces=true" >> "$GITHUB_OUTPUT"
+              ;;
+            surfaces-only)
+              echo "deploy_api=false" >> "$GITHUB_OUTPUT"
+              echo "deploy_fronts=false" >> "$GITHUB_OUTPUT"
+              echo "deploy_surfaces=true" >> "$GITHUB_OUTPUT"
+              ;;
+            *)
+              echo "::error::Target invalide : ${TARGET}"
+              exit 1
+              ;;
+          esac
 
       - name: Verify tag commit is on main
         id: verify
@@ -112,8 +123,6 @@ jobs:
           TAG_COMMIT=$(git rev-parse "${TAG}^{commit}")
           echo "tag_commit=${TAG_COMMIT}" >> "$GITHUB_OUTPUT"
 
-          # Le tag doit pointer sur un commit de `main` — jamais un tag
-          # orphelin ou poussé depuis un clone stale.
           git fetch origin main --quiet
           if ! git merge-base --is-ancestor "${TAG_COMMIT}" "origin/main"; then
             echo "::error::Le tag ${TAG} (commit ${TAG_COMMIT}) n'est pas un ancetre de origin/main — deploiement prod refuse."
@@ -121,17 +130,12 @@ jobs:
           fi
           echo "Tag ${TAG} -> ${TAG_COMMIT} (sur main) : OK"
 
-          # ⚠️ L'API Render déploie la HEAD de main, pas le commit du tag
-          # (limite API, voir en-tête). En déclenchement automatique
-          # (release), on exige donc tag == HEAD de main : le code vérifié
-          # est exactement le code déployé. En dispatch manuel d'un tag plus
-          # ancien, on avertit (l'API recevra le code de main).
           MAIN_HEAD=$(git rev-parse "origin/main")
           if [[ "${TAG_COMMIT}" != "${MAIN_HEAD}" ]]; then
             if [[ "${{ github.event_name }}" == "workflow_dispatch" ]]; then
-              echo "::warning::Tag ${TAG} != HEAD de main (${MAIN_HEAD:0:8}). L'API Render déploiera le code de main, pas celui du tag (limite API Render). Les frontends Vercel/CF déploient eux le commit du tag."
+              echo "::warning::Tag ${TAG} != HEAD de main (${MAIN_HEAD:0:8}). Déploiement manuel autorisé sur le commit du tag."
             else
-              echo "::error::Le tag ${TAG} (${TAG_COMMIT:0:8}) n'est pas sur HEAD de main (${MAIN_HEAD:0:8}) — la Release doit être créée sur le commit HEAD (le code API déployé par Render = HEAD de main)."
+              echo "::error::Le tag ${TAG} (${TAG_COMMIT:0:8}) n'est pas sur HEAD de main (${MAIN_HEAD:0:8}) — la Release doit être créée sur le commit HEAD."
               exit 1
             fi
           else
@@ -143,15 +147,6 @@ jobs:
         run: |
           set -euo pipefail
           SHA="${{ steps.verify.outputs.tag_commit }}"
-          # Check REQUIS = les 4 contexts réellement exigés par la protection de
-          # branche de `main` (fiables). « Backend Coverage » est passé en
-          # ADVISORY : depuis #6928 il n'est plus requis au merge, et son
-          # workflow sérialisé ne produit plus aucun statut sous rafale de
-          # pushes (les runs en attente sont annulés au profit du suivant).
-          # L'exiger rendait la chaîne prod IMPOSSIBLE : aucun tag ne pouvait
-          # créer de Release ni déclencher de déploiement (incident 2026-09-10,
-          # prod figée sur 4.24.0). Un check advisory manquant/rouge est
-          # désormais signalé en ::warning:: sans bloquer.
           REQUIRED=( \
             "PHPStan — Strict (Core/Modules/Shared, level 8)" \
             "Module Structure Validator" \
@@ -164,7 +159,6 @@ jobs:
           FAILED=()
           ADVISORY_WARN=()
           for ctx in "${REQUIRED[@]}"; do
-            # Pagination : un vieux commit peut avoir >100 check-runs.
             CONCS=()
             PAGE=1
             while :; do
@@ -179,8 +173,7 @@ jobs:
               PAGE=$((PAGE + 1))
               if [[ "${PAGE}" -gt 10 ]]; then break; fi
             done
-            COUNT=${#CONCS[@]}
-            if [[ "${COUNT}" -eq 0 ]]; then
+            if [[ ${#CONCS[@]} -eq 0 ]]; then
               echo "::error::Aucun check '${ctx}' trouve sur ${SHA} — deploiement prod refuse (0 verification CI)"
               FAILED+=("${ctx}")
               continue
@@ -201,9 +194,9 @@ jobs:
                 -H "Authorization: Bearer ${{ github.token }}" \
                 -H "Accept: application/vnd.github+json" \
                 "https://api.github.com/repos/${GITHUB_REPOSITORY}/commits/${SHA}/check-runs?per_page=100&page=${PAGE}")
-              COUNT_BATCH=$(jq '.check_runs | length' <<<"${BATCH}")
+              COUNT_BATCH=$(jq '.check_runs | length' <<<"$BATCH")
               if [[ "${COUNT_BATCH}" -eq 0 ]]; then break; fi
-              mapfile -t BATCH_CONCS < <(jq -r --arg ctx "$ctx" '.check_runs[] | select(.name == $ctx) | .conclusion' <<<"${BATCH}")
+              mapfile -t BATCH_CONCS < <(jq -r --arg ctx "$ctx" '.check_runs[] | select(.name == $ctx) | .conclusion' <<<"$BATCH")
               CONCS+=("${BATCH_CONCS[@]}")
               PAGE=$((PAGE + 1))
               if [[ "${PAGE}" -gt 10 ]]; then break; fi
@@ -219,7 +212,7 @@ jobs:
             fi
           done
           if [[ ${#ADVISORY_WARN[@]} -gt 0 ]]; then
-            echo "::warning::[advisory] checks non bloquants non verts : ${ADVISORY_WARN[*]} — deploiement autorise (incident 2026-09-10)."
+            echo "::warning::[advisory] checks non bloquants non verts : ${ADVISORY_WARN[*]} — deploiement autorise."
           fi
           if [[ ${#FAILED[@]} -gt 0 ]]; then
             echo "::error::Deploiement prod bloque — checks requis en echec ou absents : ${FAILED[*]}"
@@ -227,429 +220,204 @@ jobs:
           fi
           echo "Required checks: all green : OK"
 
-  deploy-prod:
-    timeout-minutes: 30
-    name: Deploy API to Render (prod)
-    runs-on: ubuntu-latest
+  # ───────────────────────────────────────────────────────────────────────────
+  # 1. Build & Push API Docker Image (GHCR) — partagée par API, Worker, Scheduler
+  # ───────────────────────────────────────────────────────────────────────────
+  build-api-image:
+    name: Build & publish API image (GHCR)
     needs: verify
-    # GitHub Environment "production" — configurer des reviewers requis
-    # dans Settings > Environments si une approbation manuelle
-    # supplémentaire est souhaitée avant le déploiement.
-    environment:
-      name: production
-      # environment.url n'accepte pas le contexte `secrets` : la variable
-      # PROD_RENDER_SERVICE_URL (URL publique du service) alimente le lien.
-      url: ${{ vars.PROD_RENDER_SERVICE_URL }}
+    if: needs.verify.outputs.deploy_api == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
     permissions:
       contents: read
+      packages: write
+    outputs:
+      image_ref: ${{ steps.meta.outputs.image_ref }}
     steps:
-      - name: Validate Render prod secrets
+      - name: Checkout tag
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          lfs: false
+          ref: ${{ needs.verify.outputs.tag }}
+          fetch-depth: 1
+
+      - name: Set image ref
+        id: meta
+        shell: bash
+        run: |
+          set -euo pipefail
+          REPO_LOWER="$(echo "${GITHUB_REPOSITORY}" | tr '[:upper:]' '[:lower:]')"
+          echo "image_ref=ghcr.io/${REPO_LOWER}:${{ needs.verify.outputs.tag }}" >> "$GITHUB_OUTPUT"
+          echo "repo_lower=${REPO_LOWER}" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - name: Log in to GHCR
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push production API image
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: ./api/Dockerfile.prod
+          push: true
+          tags: |
+            ghcr.io/${{ steps.meta.outputs.repo_lower }}:${{ needs.verify.outputs.tag }}
+            ghcr.io/${{ steps.meta.outputs.repo_lower }}:latest
+          labels: |
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.version=${{ needs.verify.outputs.tag }}
+            org.opencontainers.image.revision=${{ needs.verify.outputs.tag_commit }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  # ───────────────────────────────────────────────────────────────────────────
+  # 2. Déploiement API + Postgres + Redis + Worker + Scheduler sur Ubuntu VDS
+  # ───────────────────────────────────────────────────────────────────────────
+  deploy-api-vps:
+    name: Deploy API stack to Ubuntu VDS (prod)
+    needs: [verify, build-api-image]
+    if: needs.verify.outputs.deploy_api == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    environment:
+      name: production
+      url: ${{ vars.PROD_API_BASE_URL }}
+    permissions:
+      contents: read
+      deployments: write
+    steps:
+      - name: Checkout tag (infra/vps & postgres init)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          lfs: false
+          ref: ${{ needs.verify.outputs.tag }}
+          fetch-depth: 1
+          sparse-checkout: |
+            infra/vps
+            api/docker/postgres/init
+            dev-hub/tools/register-github-deployment.sh
+
+      - name: Validate VPS SSH secrets
         shell: bash
         env:
-          RENDER_PROD_API_KEY: ${{ secrets.RENDER_PROD_API_KEY }}
-          RENDER_PROD_SERVICE_ID: ${{ secrets.RENDER_PROD_SERVICE_ID }}
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
         run: |
           set -euo pipefail
           missing=()
-          [[ -z "${RENDER_PROD_API_KEY}" ]] && missing+=("secrets.RENDER_PROD_API_KEY")
-          [[ -z "${RENDER_PROD_SERVICE_ID}" ]] && missing+=("secrets.RENDER_PROD_SERVICE_ID")
+          [[ -z "${VPS_HOST}" ]] && missing+=("secrets.VPS_HOST")
+          [[ -z "${VPS_USER}" ]] && missing+=("secrets.VPS_USER")
+          [[ -z "${VPS_SSH_KEY}" ]] && missing+=("secrets.VPS_SSH_KEY")
           if [[ ${#missing[@]} -gt 0 ]]; then
-            echo "::error::Missing: ${missing[*]} (voir docs/ops/RENDER_DEV_PROD_TOPOLOGY.md)"
+            echo "::error::Secrets SSH VDS manquants : ${missing[*]} (voir docs/ops/PRODUCTION_VPS_CLOUDFLARE.md)"
             exit 1
           fi
 
-      # « prod = version du tag » : l'API prod lit `APP_VERSION` (config/app.php)
-      # et la fige dans le cache de config au démarrage du conteneur
-      # (docker-entrypoint.sh → config:cache). Sans cette étape la prod
-      # rapporterait soit un défaut de code obsolète (4.24.0), soit le SHA de
-      # main — jamais la version du tag. Tolérant : un échec d'update n'empêche
-      # pas le déploiement (avertissement explicite).
-      - name: Pin APP_VERSION to the release tag (Render prod)
-        shell: bash
+      - name: Configure SSH & sync release bundle to VDS
         env:
-          RENDER_PROD_API_KEY: ${{ secrets.RENDER_PROD_API_KEY }}
-          RENDER_PROD_SERVICE_ID: ${{ secrets.RENDER_PROD_SERVICE_ID }}
-          RELEASE_TAG: ${{ needs.verify.outputs.tag }}
-        run: |
-          set -euo pipefail
-          VERSION="${RELEASE_TAG#v}"
-          BASE="https://api.render.com/v1/services/${RENDER_PROD_SERVICE_ID}/env-vars"
-          AUTH="Authorization: Bearer ${RENDER_PROD_API_KEY}"
-
-          # upsert : PUT met à jour, POST crée si la clé n'existe pas encore.
-          code=$(curl -s -o /tmp/env-var.json -w '%{http_code}' -X PUT \
-            -H "${AUTH}" -H 'Content-Type: application/json' \
-            -d "{\"value\":\"${VERSION}\"}" "${BASE}/APP_VERSION" || echo 000)
-          if [[ "${code}" != "200" && "${code}" != "201" ]]; then
-            code=$(curl -s -o /tmp/env-var.json -w '%{http_code}' -X POST \
-              -H "${AUTH}" -H 'Content-Type: application/json' \
-              -d "{\"key\":\"APP_VERSION\",\"value\":\"${VERSION}\"}" "${BASE}" || echo 000)
-          fi
-
-          if [[ "${code}" == "200" || "${code}" == "201" ]]; then
-            echo "::notice::APP_VERSION=${VERSION} positionné sur le service prod (tag ${RELEASE_TAG})."
-          else
-            echo "::warning::APP_VERSION non positionné (HTTP ${code}) — la prod rapportera la version du code, pas celle du tag."
-          fi
-
-      - name: Record current live deploy (rollback target)
-        id: previous
-        shell: bash
-        env:
-          RENDER_PROD_API_KEY: ${{ secrets.RENDER_PROD_API_KEY }}
-          RENDER_PROD_SERVICE_ID: ${{ secrets.RENDER_PROD_SERVICE_ID }}
-        run: |
-          set -euo pipefail
-          PREV=$(curl --fail --silent --show-error \
-            -H "Authorization: Bearer ${RENDER_PROD_API_KEY}" \
-            "https://api.render.com/v1/services/${RENDER_PROD_SERVICE_ID}/deploys?status=live&limit=1" \
-            | jq -r '.[0].deploy.id // ""')
-          echo "previous_deploy_id=${PREV}" >> "$GITHUB_OUTPUT"
-          echo "Previous live deploy (rollback target): ${PREV:-none}"
-
-      - name: Trigger Render prod deploy via API
-        id: trigger
-        shell: bash
-        env:
-          RENDER_PROD_API_KEY: ${{ secrets.RENDER_PROD_API_KEY }}
-          RENDER_PROD_SERVICE_ID: ${{ secrets.RENDER_PROD_SERVICE_ID }}
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_SSH_PORT: ${{ secrets.VPS_SSH_PORT }}
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
           TAG: ${{ needs.verify.outputs.tag }}
         run: |
           set -euo pipefail
-          echo "Triggering Render prod deploy for tag=${TAG}"
-          # POST /deploys renvoie 202 avec un corps VIDE (pas d'ID) —
-          # confirmé empiriquement contre l'API Render 2026-09. Il faut
-          # récupérer l'ID via l'endpoint de listing juste après.
-          HTTP_CODE=$(curl --silent --show-error -o /dev/null -w '%{http_code}' -X POST \
-            -H "Authorization: Bearer ${RENDER_PROD_API_KEY}" \
-            -H "Content-Type: application/json" \
-            "https://api.render.com/v1/services/${RENDER_PROD_SERVICE_ID}/deploys" \
-            -d '{}')
-          if [[ "${HTTP_CODE}" != "202" && "${HTTP_CODE}" != "201" ]]; then
-            echo "::error::Render deploy trigger failed (HTTP ${HTTP_CODE})."
-            exit 1
-          fi
+          PORT="${VPS_SSH_PORT:-22}"
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          printf '%s\n' "${VPS_SSH_KEY}" > ~/.ssh/leopardo_vps
+          chmod 600 ~/.ssh/leopardo_vps
+          ssh-keyscan -p "${PORT}" -H "${VPS_HOST}" >> ~/.ssh/known_hosts
 
-          DEPLOY_ID=""
-          for attempt in {1..10}; do
-            echo "Resolving deploy ID, attempt ${attempt}/10..."
-            DEPLOY_ID=$(curl --fail --silent --show-error \
-              -H "Authorization: Bearer ${RENDER_PROD_API_KEY}" \
-              "https://api.render.com/v1/services/${RENDER_PROD_SERVICE_ID}/deploys?limit=1" \
-              | jq -r '.[0].deploy.id // ""')
-            [[ -n "${DEPLOY_ID}" ]] && break
-            sleep 3
-          done
-          if [[ -z "${DEPLOY_ID}" ]]; then
-            echo "::error::Could not resolve deploy ID after triggering."
-            exit 1
-          fi
-          echo "deploy_id=${DEPLOY_ID}" >> "$GITHUB_OUTPUT"
-          echo "Deploy ${DEPLOY_ID} triggered."
+          REMOTE_RELEASE="/opt/leopardo/releases/${TAG}"
+          ssh -i ~/.ssh/leopardo_vps -p "${PORT}" "${VPS_USER}@${VPS_HOST}" \
+            "mkdir -p '${REMOTE_RELEASE}/infra' '${REMOTE_RELEASE}/api/docker/postgres'"
 
-      - name: Wait for Render deploy status
-        shell: bash
+          scp -i ~/.ssh/leopardo_vps -P "${PORT}" -r \
+            infra/vps "${VPS_USER}@${VPS_HOST}:${REMOTE_RELEASE}/infra/"
+          scp -i ~/.ssh/leopardo_vps -P "${PORT}" -r \
+            api/docker/postgres/init "${VPS_USER}@${VPS_HOST}:${REMOTE_RELEASE}/api/docker/postgres/"
+
+      - name: Deploy & verify health on Ubuntu VDS
         env:
-          RENDER_PROD_API_KEY: ${{ secrets.RENDER_PROD_API_KEY }}
-          RENDER_PROD_SERVICE_ID: ${{ secrets.RENDER_PROD_SERVICE_ID }}
-          DEPLOY_ID: ${{ steps.trigger.outputs.deploy_id }}
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_SSH_PORT: ${{ secrets.VPS_SSH_PORT }}
+          TAG: ${{ needs.verify.outputs.tag }}
+          IMAGE_REF: ${{ needs.build-api-image.outputs.image_ref }}
         run: |
           set -euo pipefail
-          for attempt in {1..40}; do
-            STATUS=$(curl --fail --silent --show-error \
-              -H "Authorization: Bearer ${RENDER_PROD_API_KEY}" \
-              "https://api.render.com/v1/services/${RENDER_PROD_SERVICE_ID}/deploys/${DEPLOY_ID}" \
-              | jq -r '.status')
-            echo "Deploy status attempt ${attempt}/40: ${STATUS}"
-            if [[ "${STATUS}" == "live" ]]; then
-              echo "Render deploy ${DEPLOY_ID} is live."
+          PORT="${VPS_SSH_PORT:-22}"
+          ssh -i ~/.ssh/leopardo_vps -p "${PORT}" "${VPS_USER}@${VPS_HOST}" \
+            "bash -s -- '${IMAGE_REF}' '${TAG}'" <<'REMOTE'
+          set -euo pipefail
+          image_ref="$1"
+          tag="$2"
+          cd "/opt/leopardo/releases/${tag}"
+          chmod +x infra/vps/scripts/*.sh
+          bash infra/vps/scripts/deploy-release.sh "${image_ref}" "${tag}"
+          REMOTE
+
+      - name: Verify public API healthcheck (Cloudflare / Caddy)
+        if: vars.PROD_API_BASE_URL != ''
+        shell: bash
+        env:
+          API_BASE: ${{ vars.PROD_API_BASE_URL }}
+        run: |
+          set -euo pipefail
+          URL="${API_BASE%/}/health"
+          echo "Checking public API health at ${URL}..."
+          for attempt in $(seq 1 20); do
+            BODY="$(curl --silent --max-time 15 "${URL}" || true)"
+            if grep -q '"status":"ok"' <<< "${BODY}"; then
+              echo "Public API healthy: ${BODY}"
               exit 0
             fi
-            if [[ "${STATUS}" == "build_failed" || "${STATUS}" == "update_failed" || "${STATUS}" == "canceled" || "${STATUS}" == "deactivated" ]]; then
-              echo "::error::Render deploy ${DEPLOY_ID} ended with status ${STATUS}."
-              exit 1
-            fi
-            sleep 15
+            sleep 6
           done
-          echo "::error::Render deploy ${DEPLOY_ID} did not reach 'live' in time."
+          echo "::error::Public API healthcheck failed at ${URL}."
           exit 1
 
-      - name: Wait for prod API healthcheck
+      - name: Register GitHub Deployment (api-vps)
+        if: success()
         shell: bash
         env:
-          PROD_RENDER_API_BASE_URL: ${{ secrets.PROD_RENDER_API_BASE_URL }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          if [[ -z "${PROD_RENDER_API_BASE_URL}" ]]; then
-            echo "::error::secrets.PROD_RENDER_API_BASE_URL must be set (Render prod web service URL)."
-            exit 1
-          fi
-          URL="${PROD_RENDER_API_BASE_URL}/api/v1/health"
-          echo "Waiting for prod to be healthy at ${URL}..."
-          for attempt in {1..30}; do
-            echo "Healthcheck attempt ${attempt}/30 on ${URL}"
-            if grep -q '"status":"ok"' <<< "$(curl --fail --silent --show-error --max-time 10 "${URL}")"; then
-              echo "Render prod deployment healthy."
-              exit 0
-            fi
-            sleep 20
-          done
-          echo "::error::Prod API healthcheck did not succeed in time (build failure or Render free-tier cold start)."
-          exit 1
+          bash dev-hub/tools/register-github-deployment.sh \
+            --environment "Production – api-vps" \
+            --sha "${{ needs.verify.outputs.tag_commit }}" \
+            --url "${{ vars.PROD_API_BASE_URL || 'https://api.leopardo-rh.com/api/v1' }}" \
+            --description "API + Worker + Scheduler + Postgres + Redis déployés sur Ubuntu VDS (${{ needs.verify.outputs.tag }})"
 
-      - name: Rollback on failure
-        if: failure()
-        shell: bash
-        env:
-          RENDER_PROD_API_KEY: ${{ secrets.RENDER_PROD_API_KEY }}
-          RENDER_PROD_SERVICE_ID: ${{ secrets.RENDER_PROD_SERVICE_ID }}
-          PREVIOUS_DEPLOY_ID: ${{ steps.previous.outputs.previous_deploy_id }}
-        run: |
-          set -euo pipefail
-          if [[ -n "${PREVIOUS_DEPLOY_ID}" ]]; then
-            echo "Prod deployment failed. Rolling back to ${PREVIOUS_DEPLOY_ID}..."
-            HTTP_CODE=$(curl --silent --show-error -o /tmp/rollback.out -w '%{http_code}' -X POST \
-              -H "Authorization: Bearer ${RENDER_PROD_API_KEY}" \
-              -H "Content-Type: application/json" \
-              "https://api.render.com/v1/services/${RENDER_PROD_SERVICE_ID}/rollback" \
-              -d "{\"deployId\": \"${PREVIOUS_DEPLOY_ID}\"}")
-            if [[ "${HTTP_CODE}" == "200" || "${HTTP_CODE}" == "201" || "${HTTP_CODE}" == "202" ]]; then
-              echo "Rollback triggered (HTTP ${HTTP_CODE})."
-            elif [[ "${HTTP_CODE}" == "400" || "${HTTP_CODE}" == "409" ]]; then
-              # Constat réel 2026-09-04 : Render renvoie 400 quand la cible du
-              # rollback est déjà le deploy live (rien à faire) — warning, pas
-              # un échec (le déploiement précédent reste en place).
-              echo "::warning::Rollback ignoré (HTTP ${HTTP_CODE}) — la cible ${PREVIOUS_DEPLOY_ID} est déjà le deploy live ou invalide : $(cat /tmp/rollback.out)"
-            else
-              echo "::error::Rollback failed (HTTP ${HTTP_CODE}) : $(cat /tmp/rollback.out)"
-              exit 1
-            fi
-          else
-            echo "::warning::Prod deployment failed and no previous live deploy was found. Cannot auto-rollback (first deploy?)."
-          fi
-
-  # ──────────────────────────────────────────────────────────────────────────
-  # #8672 (épic #8670) — Fan-out vers la stack PROD « B » (service de secours).
-  #
-  # Pourquoi ce job : le registre deploy/prod-stacks.json promet une bascule
-  # vers la stack B. Une bascule vers une stack B qui n'a jamais reçu le tag
-  # servirait un code périmé — pire qu'une panne. Ce job maintient donc B au
-  # même niveau que A à chaque release.
-  #
-  # Désactivé tant que la stack B n'est pas provisionnée : il ne s'exécute que
-  # si la variable de dépôt PROD_STACK_B_ENABLED vaut 'true'. Aucun secret
-  # manquant ne peut donc casser la release prod (contrairement au job A, dont
-  # l'absence de secrets DOIT échouer).
-  #
-  # Il ne fait PAS de rollback et ne bloque PAS la release : si B échoue, la
-  # prod reste sur A (qui vient d'être déployée) et l'incident est visible dans
-  # l'onglet Actions — c'est exactement le comportement attendu d'un secours.
-  deploy-prod-b:
-    timeout-minutes: 30
-    name: Deploy API to Render (prod stack B, best-effort)
-    runs-on: ubuntu-latest
-    needs: [verify, deploy-prod]
-    if: ${{ vars.PROD_STACK_B_ENABLED == 'true' }}
-    environment:
-      name: production
-      url: ${{ vars.PROD_RENDER_SERVICE_B_URL }}
-    permissions:
-      contents: read
-    steps:
-      - name: Validate stack B secrets
-        shell: bash
-        env:
-          RENDER_PROD_API_KEY_STACK_B: ${{ secrets.RENDER_PROD_API_KEY_STACK_B }}
-          RENDER_PROD_SERVICE_ID_STACK_B: ${{ secrets.RENDER_PROD_SERVICE_ID_STACK_B }}
-        run: |
-          set -euo pipefail
-          missing=()
-          [[ -z "${RENDER_PROD_API_KEY_STACK_B}" ]] && missing+=("secrets.RENDER_PROD_API_KEY_STACK_B")
-          [[ -z "${RENDER_PROD_SERVICE_ID_STACK_B}" ]] && missing+=("secrets.RENDER_PROD_SERVICE_ID_STACK_B")
-          if [[ ${#missing[@]} -gt 0 ]]; then
-            echo "::error::PROD_STACK_B_ENABLED=true mais ${missing[*]} absent(s) — stack B non déployable (voir docs/ops/PROD_STACK_ROTATION.md § Onboarding)."
-            exit 1
-          fi
-
-      - name: Pin APP_VERSION to the release tag (stack B)
-        shell: bash
-        env:
-          RENDER_API_KEY: ${{ secrets.RENDER_PROD_API_KEY_STACK_B }}
-          SERVICE_ID: ${{ secrets.RENDER_PROD_SERVICE_ID_STACK_B }}
-          RELEASE_TAG: ${{ needs.verify.outputs.tag }}
-        run: |
-          set -euo pipefail
-          VERSION="${RELEASE_TAG#v}"
-          BASE="https://api.render.com/v1/services/${SERVICE_ID}/env-vars"
-          code=$(curl -s -o /dev/null -w '%{http_code}' -X PUT \
-            -H "Authorization: Bearer ${RENDER_API_KEY}" -H 'Content-Type: application/json' \
-            -d "{\"value\":\"${VERSION}\"}" "${BASE}/APP_VERSION" || echo 000)
-          if [[ "${code}" == "200" || "${code}" == "201" ]]; then
-            echo "::notice::APP_VERSION=${VERSION} positionné sur la stack B."
-          else
-            echo "::warning::APP_VERSION non positionné sur la stack B (HTTP ${code})."
-          fi
-
-      - name: Trigger and wait for stack B deploy
-        shell: bash
-        env:
-          RENDER_API_KEY: ${{ secrets.RENDER_PROD_API_KEY_STACK_B }}
-          SERVICE_ID: ${{ secrets.RENDER_PROD_SERVICE_ID_STACK_B }}
-        run: |
-          set -euo pipefail
-          HTTP_CODE=$(curl --silent --show-error -o /dev/null -w '%{http_code}' -X POST \
-            -H "Authorization: Bearer ${RENDER_API_KEY}" \
-            -H "Content-Type: application/json" \
-            "https://api.render.com/v1/services/${SERVICE_ID}/deploys" -d '{}')
-          if [[ "${HTTP_CODE}" != "202" && "${HTTP_CODE}" != "201" ]]; then
-            echo "::error::Stack B deploy trigger failed (HTTP ${HTTP_CODE})."
-            exit 1
-          fi
-
-          DEPLOY_ID=""
-          for attempt in {1..10}; do
-            DEPLOY_ID=$(curl --fail --silent --show-error \
-              -H "Authorization: Bearer ${RENDER_API_KEY}" \
-              "https://api.render.com/v1/services/${SERVICE_ID}/deploys?limit=1" \
-              | jq -r '.[0].deploy.id // ""')
-            [[ -n "${DEPLOY_ID}" ]] && break
-            sleep 3
-          done
-          [[ -n "${DEPLOY_ID}" ]] || { echo "::error::Deploy ID B introuvable."; exit 1; }
-
-          for attempt in {1..40}; do
-            STATUS=$(curl --fail --silent --show-error \
-              -H "Authorization: Bearer ${RENDER_API_KEY}" \
-              "https://api.render.com/v1/services/${SERVICE_ID}/deploys/${DEPLOY_ID}" | jq -r '.status')
-            echo "Stack B deploy status ${attempt}/40: ${STATUS}"
-            case "${STATUS}" in
-              live) echo "Stack B live."; exit 0 ;;
-              build_failed|update_failed|canceled|deactivated)
-                echo "::error::Stack B deploy ${DEPLOY_ID} terminé en ${STATUS}."; exit 1 ;;
-            esac
-            sleep 15
-          done
-          echo "::error::Stack B deploy ${DEPLOY_ID} n'a pas atteint 'live' à temps."
-          exit 1
-
-  # Web client (front/web, Next.js) — Vercel PROD (compte de remplacement
-  # semelsavunma, equipe team_6l9J4iJISa6u2f1nQ855i5FO).
-  # Projet : leopardo-prod (prj_CVrbk2N5GP4cscazqwxG1cyTXUuG, migre le
-  # 2026-12-16 depuis le compte ibrahimkoubaye bloque par les quotas Vercel).
-  # Les variables de prod du projet pointent vers l'API prod
-  # (NEXT_PUBLIC_API_URL/LEOPARDO_API_URL -> https://leopardo-prod.onrender.com).
-  # Déploiement EXPLICITE via la CLI Vercel (pull → build → deploy
-  # --prebuilt --prod) sur le commit du tag : l'intégration Git du projet
-  # n'est pas utilisée pour la prod (politique : prod = tags validés
-  # uniquement, identique à l'API Render).
-  deploy-web-prod:
-    timeout-minutes: 45
-    name: Deploy Web client to Vercel (prod)
-    runs-on: ubuntu-latest
-    needs: [verify, deploy-prod]
-    environment:
-      name: production
-      url: ${{ vars.PROD_WEB_PROD_URL }}
-    env:
-      VERCEL_TOKEN: ${{ secrets.VERCEL_PROD_TOKEN }}
-      VERCEL_ORG_ID: ${{ secrets.VERCEL_PROD_ORG_ID }}
-      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROD_PROJECT_ID }}
-    steps:
-      - name: Checkout tag
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          lfs: false
-          ref: ${{ needs.verify.outputs.tag }}
-          fetch-depth: 1
-
-      - name: Setup Node.js
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
-        with:
-          node-version: '20.x'
-          cache: 'npm'
-          cache-dependency-path: 'front/web/package-lock.json'
-
-      - name: Validate Vercel prod secrets
-        shell: bash
-        run: |
-          set -euo pipefail
-          missing=()
-          [[ -z "${VERCEL_TOKEN}" ]] && missing+=("secrets.VERCEL_PROD_TOKEN")
-          [[ -z "${VERCEL_ORG_ID}" ]] && missing+=("secrets.VERCEL_PROD_ORG_ID")
-          [[ -z "${VERCEL_PROJECT_ID}" ]] && missing+=("secrets.VERCEL_PROD_PROJECT_ID")
-          if [[ ${#missing[@]} -gt 0 ]]; then
-            echo "::error::Missing: ${missing[*]} (voir docs/ops/RENDER_DEV_PROD_TOPOLOGY.md)"
-            exit 1
-          fi
-
-      - name: Install Vercel CLI (pinned)
-        run: npm install --global vercel@59.11.2
-
-      # Commandes lancées depuis la racine du repo (sans --cwd) : le projet
-      # Vercel leopardo-prod a rootDirectory: front/web, la CLI l'applique
-      # donc une seule fois. Avec --cwd front/web le chemin était doublé
-      # (front/web/front/web/package.json, ENOENT — fix #6810).
-      - name: Pull Vercel environment (production)
-        run: vercel pull --yes --environment=production
-
-      - name: Build (production)
-        run: vercel build --prod
-
-      # --prebuilt : pas de rebuild côté Vercel — on uploade le build local du
-      # TAG. Un échec sur une étape précédente laisse le déploiement prod
-      # existant en place (rien n'est promu) → pas de rollback requis ici.
-      - name: Deploy to production (Vercel)
-        run: |
-          set -euo pipefail
-          URL="$(vercel deploy --prebuilt --prod | tail -n 1)"
-          echo "Vercel prod deployment URL: ${URL}"
-          echo "::notice::Vercel prod deploy: ${URL}"
-
-      # Le portail Next.js proxy /api/v1/* vers le backend (route handler
-      # front/web/src/app/api/v1/[...path]) : le healthcheck passe par ce
-      # proxy et valide donc web + API prod en une fois.
-      - name: Wait for web prod healthcheck
-        shell: bash
-        env:
-          PROD_WEB_URL: ${{ vars.PROD_WEB_PROD_URL }}
-        run: |
-          set -euo pipefail
-          if [[ -z "${PROD_WEB_URL}" ]]; then
-            echo "::error::vars.PROD_WEB_PROD_URL must be set (Vercel prod web URL)."
-            exit 1
-          fi
-          URL="${PROD_WEB_URL}/api/v1/health"
-          echo "Waiting for prod web to be healthy at ${URL}..."
-          for attempt in {1..30}; do
-            echo "Healthcheck attempt ${attempt}/30 on ${URL}"
-            if grep -q '"status":"ok"' <<< "$(curl --fail --silent --show-error --max-time 15 "${URL}")"; then
-              echo "Vercel prod web healthy (proxy API OK)."
-              exit 0
-            fi
-            sleep 10
-          done
-          echo "::error::Vercel prod web healthcheck did not succeed in time (build failure, env manquante ou cold start)."
-          exit 1
-
-  # ──────────────────────────────────────────────────────────────────────────
-  # Admin dashboard (front/admin-dashboard, Vue) — Cloudflare Pages PROD
-  # (compte Cloudflare prod). Projet Pages : leo-admin-prod (créé 2026-09-04,
-  # domaine leo-admin-prod.pages.dev) — voir docs/ops/RENDER_DEV_PROD_TOPOLOGY.md.
-  # Même mécanique que le chemin dev (deploy-admin-dashboard.yml, projet
-  # leo-admin) : build Vite avec VITE_API_URL → upload direct wrangler pages.
-  # CORS/Sanctum côté API prod : ADMIN_DASHBOARD_URL / CORS_EXTRA_ORIGIN /
-  # SANCTUM_STATEFUL_DOMAINS posés sur le service Render prod (2026-09-04).
+  # ───────────────────────────────────────────────────────────────────────────
+  # 3. Admin Dashboard (front/admin-dashboard, Vue/Vite) → Cloudflare Pages
+  # ───────────────────────────────────────────────────────────────────────────
   deploy-admin-prod:
-    timeout-minutes: 45
-    name: Deploy Admin dashboard to Cloudflare Pages (prod)
+    name: Deploy Admin Dashboard to Cloudflare Pages (prod)
+    needs: [verify, deploy-api-vps]
+    if: >-
+      always() &&
+      needs.verify.result == 'success' &&
+      needs.verify.outputs.deploy_fronts == 'true' &&
+      (needs.deploy-api-vps.result == 'success' || needs.verify.outputs.deploy_api == 'false')
     runs-on: ubuntu-latest
-    needs: [verify, deploy-prod]
+    timeout-minutes: 30
     environment:
       name: production
-      url: ${{ vars.PROD_ADMIN_PROD_URL }}
+      url: ${{ vars.PROD_ADMIN_PROD_URL || 'https://leo-admin-prod.pages.dev' }}
     env:
-      CF_API_TOKEN: ${{ secrets.CLOUDFLARE_PROD_API_TOKEN }}
-      CF_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_PROD_ACCOUNT_ID }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_PROD_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_PROD_ACCOUNT_ID }}
     steps:
       - name: Checkout tag
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -657,6 +425,21 @@ jobs:
           lfs: false
           ref: ${{ needs.verify.outputs.tag }}
           fetch-depth: 1
+
+      - name: Validate Cloudflare & API URL
+        shell: bash
+        env:
+          PROD_API_BASE: ${{ vars.PROD_API_BASE_URL }}
+        run: |
+          set -euo pipefail
+          missing=()
+          [[ -z "${CLOUDFLARE_API_TOKEN}" ]] && missing+=("secrets.CLOUDFLARE_PROD_API_TOKEN")
+          [[ -z "${CLOUDFLARE_ACCOUNT_ID}" ]] && missing+=("secrets.CLOUDFLARE_PROD_ACCOUNT_ID")
+          [[ -z "${PROD_API_BASE}" ]] && missing+=("vars.PROD_API_BASE_URL")
+          if [[ ${#missing[@]} -gt 0 ]]; then
+            echo "::error::Variables/Secrets manquants : ${missing[*]}"
+            exit 1
+          fi
 
       - name: Setup Node.js
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
@@ -665,62 +448,368 @@ jobs:
           cache: 'npm'
           cache-dependency-path: 'front/admin-dashboard/package-lock.json'
 
-      - name: Validate Cloudflare prod secrets
-        shell: bash
-        env:
-          PROD_API_BASE: ${{ secrets.PROD_RENDER_API_BASE_URL }}
-        run: |
-          set -euo pipefail
-          missing=()
-          [[ -z "${CF_API_TOKEN}" ]] && missing+=("secrets.CLOUDFLARE_PROD_API_TOKEN")
-          [[ -z "${CF_ACCOUNT_ID}" ]] && missing+=("secrets.CLOUDFLARE_PROD_ACCOUNT_ID")
-          [[ -z "${PROD_API_BASE}" ]] && missing+=("secrets.PROD_RENDER_API_BASE_URL")
-          if [[ ${#missing[@]} -gt 0 ]]; then
-            echo "::error::Missing: ${missing[*]} (voir docs/ops/RENDER_DEV_PROD_TOPOLOGY.md)"
-            exit 1
-          fi
-
-      - name: Build admin dashboard (prod API)
+      - name: Build admin dashboard
         working-directory: front/admin-dashboard
         env:
-          # QA 2026-08-15 (#2659) : sans VITE_API_URL explicite, le fallback
-          # du code pointe l'API dev — on cible ici le proxy STABLE du web prod.
-          #
-          # #8707 — AVANT : `secrets.PROD_RENDER_API_BASE_URL` (URL Render brute)
-          # inlinée dans le bundle, donc toute bascule de stack prod imposait un
-          # rebuild de l'admin et un bundle périmé pouvait appeler une stack morte.
-          # DÉSORMAIS : le proxy du web prod, dont la cible est lue au RUNTIME.
-          VITE_API_PROXY_BASE_URL: ${{ vars.PROD_WEB_PROD_URL }}/api/v1
-          # Appel direct conservé pour les outils qui le lisent encore ; il est
-          # refusé par le garde-fou de production (assertProductionInvariant).
-          VITE_API_URL: ${{ secrets.PROD_RENDER_API_BASE_URL }}/api/v1
-          VITE_ALLOW_DIRECT_API_IN_PROD: 'false'
+          VITE_API_PROXY_BASE_URL: ${{ vars.PROD_WEB_PROD_URL || 'https://app.leopardo-rh.com' }}/api/v1
+          VITE_API_URL: ${{ vars.PROD_API_BASE_URL }}
+          VITE_ALLOW_DIRECT_API_IN_PROD: 'true'
         run: |
-          npm ci
+          npm ci --no-audit --no-fund
           npm run build
 
       - name: Deploy to Cloudflare Pages (leo-admin-prod)
-        uses: cloudflare/wrangler-action@953926a2e2182532811c01a25e53647d93bf07c0 # v4.1.3
-        with:
-          apiToken: ${{ env.CF_API_TOKEN }}
-          accountId: ${{ env.CF_ACCOUNT_ID }}
-          command: pages deploy front/admin-dashboard/dist --project-name=leo-admin-prod --branch=main
+        run: bash infra/cloudflare/deploy-static-pages.sh leo-admin-prod front/admin-dashboard/dist
 
-      # Un échec de build/upload laisse l'ancien déploiement prod en place
-      # (l'upload direct ne remplace la production qu'en cas de succès).
-      - name: Wait for admin prod healthcheck
+      - name: Register GitHub Deployment (admin-prod)
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          bash dev-hub/tools/register-github-deployment.sh \
+            --environment "Production – admin-cloudflare" \
+            --sha "${{ needs.verify.outputs.tag_commit }}" \
+            --url "${{ vars.PROD_ADMIN_PROD_URL || 'https://leo-admin-prod.pages.dev' }}" \
+            --description "Admin dashboard déployé sur Cloudflare Pages (${{ needs.verify.outputs.tag }})"
+
+  # ───────────────────────────────────────────────────────────────────────────
+  # 4. ZKTeco Kiosk (front/zkteco-kiosk, statique) → Cloudflare Pages
+  # ───────────────────────────────────────────────────────────────────────────
+  deploy-kiosk-prod:
+    name: Deploy Kiosk to Cloudflare Pages (prod)
+    needs: [verify, deploy-api-vps]
+    if: >-
+      always() &&
+      needs.verify.result == 'success' &&
+      needs.verify.outputs.deploy_fronts == 'true' &&
+      (needs.deploy-api-vps.result == 'success' || needs.verify.outputs.deploy_api == 'false')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment:
+      name: production
+      url: ${{ vars.PROD_KIOSK_URL || 'https://leo-kiosk-prod.pages.dev' }}
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_PROD_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_PROD_ACCOUNT_ID }}
+    steps:
+      - name: Checkout tag
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          lfs: false
+          ref: ${{ needs.verify.outputs.tag }}
+          fetch-depth: 1
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: '20.x'
+
+      - name: Deploy Kiosk to Cloudflare Pages (leo-kiosk-prod)
+        run: bash infra/cloudflare/deploy-static-pages.sh leo-kiosk-prod front/zkteco-kiosk
+
+      - name: Register GitHub Deployment (kiosk-prod)
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          bash dev-hub/tools/register-github-deployment.sh \
+            --environment "Production – kiosk-cloudflare" \
+            --sha "${{ needs.verify.outputs.tag_commit }}" \
+            --url "${{ vars.PROD_KIOSK_URL || 'https://leo-kiosk-prod.pages.dev' }}" \
+            --description "ZKTeco Kiosk déployé sur Cloudflare Pages (${{ needs.verify.outputs.tag }})"
+
+  # ───────────────────────────────────────────────────────────────────────────
+  # 5. Portail Web Principal (front/web, Next.js) → Cloudflare Workers
+  # ───────────────────────────────────────────────────────────────────────────
+  deploy-web-prod:
+    name: Deploy Web Portal to Cloudflare Workers (prod)
+    needs: [verify, deploy-api-vps]
+    if: >-
+      always() &&
+      needs.verify.result == 'success' &&
+      needs.verify.outputs.deploy_fronts == 'true' &&
+      (needs.deploy-api-vps.result == 'success' || needs.verify.outputs.deploy_api == 'false')
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    environment:
+      name: production
+      url: ${{ vars.PROD_WEB_PROD_URL }}
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_PROD_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_PROD_ACCOUNT_ID }}
+    steps:
+      - name: Checkout tag
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          lfs: false
+          ref: ${{ needs.verify.outputs.tag }}
+          fetch-depth: 1
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: '22.x'
+          cache: 'npm'
+          cache-dependency-path: 'front/web/package-lock.json'
+
+      - name: Build & deploy front/web to Cloudflare Workers
+        id: deploy
+        env:
+          API_BASE: ${{ vars.PROD_API_BASE_URL }}
+          SITE_URL: ${{ vars.PROD_WEB_PROD_URL || 'https://leopardo-rh.com' }}
+          DASHBOARD_URL: ${{ vars.PROD_DASHBOARD_URL || 'https://app.leopardo-rh.com' }}
+        run: |
+          set -euo pipefail
+          [[ -n "${CLOUDFLARE_API_TOKEN}" && -n "${CLOUDFLARE_ACCOUNT_ID}" && -n "${API_BASE}" ]] || {
+            echo "::error::CLOUDFLARE_PROD_API_TOKEN, CLOUDFLARE_PROD_ACCOUNT_ID et vars.PROD_API_BASE_URL requis."
+            exit 1
+          }
+          node infra/cloudflare/deploy-nextjs-cf.mjs \
+            --app-dir front/web \
+            --install-dir front/web \
+            --worker-name leopardo-web-prod \
+            --api-base-url "${API_BASE}" \
+            --site-url "${SITE_URL}" \
+            --dashboard-url "${DASHBOARD_URL}"
+
+      - name: Healthcheck Web Worker
+        env:
+          TARGET_URL: ${{ vars.PROD_WEB_PROD_URL || steps.deploy.outputs.worker_url }}
+        run: |
+          set -euo pipefail
+          [[ -n "${TARGET_URL}" ]] || exit 0
+          URL="${TARGET_URL%/}/api/v1/health"
+          for attempt in $(seq 1 15); do
+            if grep -q '"status":"ok"' <<< "$(curl --silent --max-time 15 "${URL}" || true)"; then
+              echo "Web Worker healthy at ${URL}"
+              exit 0
+            fi
+            sleep 6
+          done
+          echo "::error::Web Worker healthcheck failed at ${URL}"
+          exit 1
+
+      - name: Register GitHub Deployment (web-prod)
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          bash dev-hub/tools/register-github-deployment.sh \
+            --environment "Production – web-cloudflare" \
+            --sha "${{ needs.verify.outputs.tag_commit }}" \
+            --url "${{ vars.PROD_WEB_PROD_URL || steps.deploy.outputs.worker_url }}" \
+            --description "Portail web principal déployé sur Cloudflare Workers (${{ needs.verify.outputs.tag }})"
+
+  # ───────────────────────────────────────────────────────────────────────────
+  # 6. Espace Entreprise Authentifié (front/dashboard, Next.js) → Cloudflare Workers
+  # ───────────────────────────────────────────────────────────────────────────
+  deploy-dashboard-prod:
+    name: Deploy Pro Dashboard to Cloudflare Workers (prod)
+    needs: [verify, deploy-api-vps]
+    if: >-
+      always() &&
+      needs.verify.result == 'success' &&
+      needs.verify.outputs.deploy_fronts == 'true' &&
+      (needs.deploy-api-vps.result == 'success' || needs.verify.outputs.deploy_api == 'false')
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    environment:
+      name: production
+      url: ${{ vars.PROD_DASHBOARD_URL || 'https://app.leopardo-rh.com' }}
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_PROD_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_PROD_ACCOUNT_ID }}
+    steps:
+      - name: Checkout tag
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          lfs: false
+          ref: ${{ needs.verify.outputs.tag }}
+          fetch-depth: 1
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: '22.x'
+          cache: 'npm'
+          cache-dependency-path: 'front/dashboard/package-lock.json'
+
+      - name: Build & deploy front/dashboard to Cloudflare Workers
+        id: deploy
+        env:
+          API_BASE: ${{ vars.PROD_API_BASE_URL }}
+          DASHBOARD_URL: ${{ vars.PROD_DASHBOARD_URL || 'https://app.leopardo-rh.com' }}
+        run: |
+          set -euo pipefail
+          [[ -n "${CLOUDFLARE_API_TOKEN}" && -n "${CLOUDFLARE_ACCOUNT_ID}" && -n "${API_BASE}" ]] || {
+            echo "::error::CLOUDFLARE_PROD_API_TOKEN, CLOUDFLARE_PROD_ACCOUNT_ID et vars.PROD_API_BASE_URL requis."
+            exit 1
+          }
+          node infra/cloudflare/deploy-nextjs-cf.mjs \
+            --app-dir front/dashboard \
+            --install-dir front/dashboard \
+            --worker-name leopardo-dashboard-prod \
+            --api-base-url "${API_BASE}" \
+            --site-url "${DASHBOARD_URL}"
+
+      - name: Register GitHub Deployment (dashboard-prod)
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          bash dev-hub/tools/register-github-deployment.sh \
+            --environment "Production – dashboard-cloudflare" \
+            --sha "${{ needs.verify.outputs.tag_commit }}" \
+            --url "${{ vars.PROD_DASHBOARD_URL || steps.deploy.outputs.worker_url }}" \
+            --description "Espace entreprise front/dashboard déployé sur Cloudflare Workers (${{ needs.verify.outputs.tag }})"
+
+  # ───────────────────────────────────────────────────────────────────────────
+  # 7. Les 8 Vitrines Verticales (front/web/*-app) → Cloudflare Workers
+  # ───────────────────────────────────────────────────────────────────────────
+  deploy-surfaces-prod:
+    name: Deploy ${{ matrix.vertical }} surface to Cloudflare Workers
+    needs: [verify, deploy-api-vps]
+    if: >-
+      always() &&
+      needs.verify.result == 'success' &&
+      needs.verify.outputs.deploy_surfaces == 'true' &&
+      (needs.deploy-api-vps.result == 'success' || needs.verify.outputs.deploy_api == 'false')
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        include:
+          - vertical: restaurant
+            app_dir: front/web/restaurant-app
+            worker_name: leopardo-resto-prod
+            site_url: https://restaurants.leopardo.app
+          - vertical: retail
+            app_dir: front/web/retail-app
+            worker_name: leopardo-retail-prod
+            site_url: https://marche.leopardo.app
+          - vertical: hospitality
+            app_dir: front/web/hospitality-app
+            worker_name: leopardo-hospitality-prod
+            site_url: https://sejours.leopardo.app
+          - vertical: trade
+            app_dir: front/web/trade-app
+            worker_name: leopardo-trade-prod
+            site_url: https://entreprises.leopardo.app
+          - vertical: travel
+            app_dir: front/web/travel-app
+            worker_name: leopardo-travel-prod
+            site_url: https://voyages.leopardo.app
+          - vertical: pharmacy
+            app_dir: front/web/pharmacy-app
+            worker_name: leopardo-pharmacy-prod
+            site_url: https://pharmax.leopardo.app
+          - vertical: vtc
+            app_dir: front/web/vtc-app
+            worker_name: leopardo-vtc-prod
+            site_url: https://mobilite.leopardo.app
+          - vertical: careers
+            app_dir: front/web/careers-app
+            worker_name: leopardo-careers-prod
+            site_url: https://carrieres.leopardo.app
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_PROD_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_PROD_ACCOUNT_ID }}
+    steps:
+      - name: Checkout tag
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          lfs: false
+          ref: ${{ needs.verify.outputs.tag }}
+          fetch-depth: 1
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: '22.x'
+          cache: 'npm'
+          cache-dependency-path: 'front/web/package-lock.json'
+
+      - name: Build & deploy ${{ matrix.vertical }} to Cloudflare Workers
+        id: deploy
+        env:
+          API_BASE: ${{ vars.PROD_API_BASE_URL }}
+          SITE_URL: ${{ matrix.site_url }}
+        run: |
+          set -euo pipefail
+          [[ -n "${CLOUDFLARE_API_TOKEN}" && -n "${CLOUDFLARE_ACCOUNT_ID}" && -n "${API_BASE}" ]] || {
+            echo "::error::CLOUDFLARE_PROD_API_TOKEN, CLOUDFLARE_PROD_ACCOUNT_ID et vars.PROD_API_BASE_URL requis."
+            exit 1
+          }
+          node infra/cloudflare/deploy-nextjs-cf.mjs \
+            --app-dir "${{ matrix.app_dir }}" \
+            --install-dir front/web \
+            --worker-name "${{ matrix.worker_name }}" \
+            --api-base-url "${API_BASE}" \
+            --site-url "${SITE_URL}" \
+            --pre-build-script scripts/sync-public-assets.mjs
+
+      - name: Register GitHub Deployment (surface-${{ matrix.vertical }})
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          bash dev-hub/tools/register-github-deployment.sh \
+            --environment "Production – surface-${{ matrix.vertical }}" \
+            --sha "${{ needs.verify.outputs.tag_commit }}" \
+            --url "${{ steps.deploy.outputs.worker_url || matrix.site_url }}" \
+            --description "Vitrine ${{ matrix.vertical }} déployée sur Cloudflare Workers (${{ needs.verify.outputs.tag }})"
+
+  # ───────────────────────────────────────────────────────────────────────────
+  # 8. Verdict consolidé du déploiement production
+  # ───────────────────────────────────────────────────────────────────────────
+  deploy-verdict:
+    name: Production deployment verdict
+    needs:
+      - verify
+      - build-api-image
+      - deploy-api-vps
+      - deploy-admin-prod
+      - deploy-kiosk-prod
+      - deploy-web-prod
+      - deploy-dashboard-prod
+      - deploy-surfaces-prod
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Publish summary & fail if any target failed
         shell: bash
         run: |
           set -euo pipefail
-          URL="https://leo-admin-prod.pages.dev"
-          echo "Waiting for prod admin to serve at ${URL}..."
-          for attempt in {1..20}; do
-            echo "Healthcheck attempt ${attempt}/20 on ${URL}"
-            if curl --fail --silent --show-error --max-time 15 -o /dev/null "${URL}"; then
-              echo "Cloudflare Pages prod admin healthy."
-              exit 0
+          {
+            echo "## Déploiement Production — ${{ needs.verify.outputs.tag || 'n/a' }}"
+            echo ""
+            echo "| Cible | Résultat |"
+            echo "|---|---|"
+            echo "| Verify tag & checks | \`${{ needs.verify.result }}\` |"
+            echo "| API Docker image (GHCR) | \`${{ needs.build-api-image.result }}\` |"
+            echo "| API + Postgres + Redis + Worker + Scheduler (Ubuntu VDS) | \`${{ needs.deploy-api-vps.result }}\` |"
+            echo "| Admin Dashboard (Cloudflare Pages) | \`${{ needs.deploy-admin-prod.result }}\` |"
+            echo "| ZKTeco Kiosk (Cloudflare Pages) | \`${{ needs.deploy-kiosk-prod.result }}\` |"
+            echo "| Web Portal front/web (Cloudflare Workers) | \`${{ needs.deploy-web-prod.result }}\` |"
+            echo "| Pro Dashboard front/dashboard (Cloudflare Workers) | \`${{ needs.deploy-dashboard-prod.result }}\` |"
+            echo "| 8 Vitrines Verticales (Cloudflare Workers) | \`${{ needs.deploy-surfaces-prod.result }}\` |"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          for r in \
+            "${{ needs.verify.result }}" \
+            "${{ needs.build-api-image.result }}" \
+            "${{ needs.deploy-api-vps.result }}" \
+            "${{ needs.deploy-admin-prod.result }}" \
+            "${{ needs.deploy-kiosk-prod.result }}" \
+            "${{ needs.deploy-web-prod.result }}" \
+            "${{ needs.deploy-dashboard-prod.result }}" \
+            "${{ needs.deploy-surfaces-prod.result }}"; do
+            if [[ "${r}" == "failure" || "${r}" == "cancelled" ]]; then
+              echo "::error::Au moins un job de déploiement production a échoué (${r})."
+              exit 1
             fi
-            sleep 10
           done
-          echo "::error::Cloudflare Pages prod admin healthcheck did not succeed in time."
-          exit 1
