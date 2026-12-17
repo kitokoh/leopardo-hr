@@ -165,9 +165,12 @@ runs:
                   repo,
                   branch: 'main',
                   event: 'push',
+                  // Filtrer dans l'API avant la pagination : parcourir tout
+                  // l'historique du dépôt à chaque minute retardait le verdict
+                  // même lorsque le SHA n'avait aucun changement livrable.
+                  head_sha: sha,
                   per_page: 100,
                 });
-                runsForSha = runsForSha.filter((run) => run.head_sha === sha);
               } catch (err) {
                 core.warning(`listWorkflowRunsForRepo failed: ${err.message}`);
               }
@@ -318,10 +321,11 @@ runs:
             repo,
             branch: 'main',
             event: 'push',
+            head_sha: sha,
             per_page: 100,
           });
 
-          const runsForSha = allRuns.filter((run) => run.head_sha === sha);
+          const runsForSha = allRuns;
 
           const getConclusion = (workflowName) => {
             const match = runsForSha.find((run) => run.name === workflowName);
