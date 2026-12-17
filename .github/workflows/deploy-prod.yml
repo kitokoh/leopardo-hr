@@ -376,6 +376,7 @@ jobs:
           URL="${API_BASE%/}/health"
           echo "Checking public API health at ${URL}..."
           for attempt in $(seq 1 20); do
+            echo "Public API healthcheck attempt ${attempt}/20 on ${URL}"
             BODY="$(curl --silent --max-time 15 "${URL}" || true)"
             if grep -q '"status":"ok"' <<< "${BODY}"; then
               echo "Public API healthy: ${BODY}"
@@ -580,6 +581,7 @@ jobs:
           [[ -n "${TARGET_URL}" ]] || exit 0
           URL="${TARGET_URL%/}/api/v1/health"
           for attempt in $(seq 1 15); do
+            echo "Web Worker healthcheck attempt ${attempt}/15 on ${URL}"
             if grep -q '"status":"ok"' <<< "$(curl --silent --max-time 15 "${URL}" || true)"; then
               echo "Web Worker healthy at ${URL}"
               exit 0
