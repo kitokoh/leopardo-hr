@@ -6,6 +6,7 @@ Toutes les évolutions notables de ce projet sont documentées dans ce fichier.
 
 ### Verinox — refonte en cours
 
+- Les pushs de `main` vérifient toujours les résultats requis, mais le déploiement du tier dev nécessite maintenant un lancement manuel après validation de la mission.
 - Les notifications WhatsApp des employés peuvent utiliser le connecteur actif du tenant avec un modèle Utility Meta approuvé; le connecteur reste tenant-only, utilise Graph API v27.0 par défaut et les notifications clients publics restent à faire.
 - Le compte client peut désactiver les e-mails de réponse au support depuis sa boîte de notifications. La notification in-app reste disponible; WhatsApp aux clients finaux reste fermé tant que son flux, son connecteur et son consentement ne sont pas prêts.
 - Le contrat commerce recommande une première année offerte pour le seul abonnement SaaS Verinox, un renouvellement annuel à partir de l’année 2 et exclut le « à vie » pour les services hébergés ou facturés par un fournisseur; les prix et l’activation commerciale restent bloqués à la validation Finance/Produit.
