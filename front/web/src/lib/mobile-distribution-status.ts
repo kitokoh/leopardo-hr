@@ -202,7 +202,11 @@ export const MOBILE_DISTRIBUTION_STATUS: Record<string, MobileChannelState> = {
   employee: 'ok',
   manager: 'ok',
   'hr-mobile': 'ok',
-  'platform-admin': 'ok',
+  // Run `50003946093` sur main (2026-12-17) : le job a échoué pendant le
+  // téléchargement d'artefacts Gradle après ses reprises. En attendant un
+  // nouveau succès de distribution autorisé, l'état reste fail-closed afin
+  // que le catalogue ne propose pas un APK qui n'a pas été produit.
+  'platform-admin': 'failed',
   // Apps mobiles servies par `mobileTargets()` mais qui n'ont AUCUN job dans
   // `mobile-distribute-main.yml` : aucune mesure n'existe, donc `unknown`
   // (fail-closed, non publiable). Les declarer evite que le catalogue annonce
