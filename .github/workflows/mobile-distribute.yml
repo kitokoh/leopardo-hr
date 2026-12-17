@@ -441,9 +441,9 @@ jobs:
           BUILD_NUMBER: ${{ env.BUILD_NUMBER }}
         run: bash dev-hub/tools/verify-firebase-readback.sh
 
-  # #10450 — canaux ABSENTS : memes 15 apps que mobile-distribute-main.yml.
+  # #10450 — canaux ABSENTS : memes 17 apps que mobile-distribute-main.yml.
   absent-channels:
-    name: Absent Firebase channels (15)
+    name: Absent Firebase channels (17)
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -468,6 +468,8 @@ jobs:
             "pharmacy|com.leopardo.pharmacy" \
             "mobility|com.leopardo.mobility" \
             "careers|com.leopardo.careers" \
+            "verinox_customer|com.verinox.verinox_customer" \
+            "verinox_admin|com.verinox.verinox_admin" \
           ; do
             echo "::notice::Canal Firebase ABSENT : ${entry%%|*} (${entry##*|}) - aucun APK construit, aucune distribution (#10450)."
           done

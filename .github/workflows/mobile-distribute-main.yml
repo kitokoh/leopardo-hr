@@ -53,7 +53,7 @@ jobs:
     name: Distribute ${{ matrix.app.name }} to Firebase
     runs-on: ubuntu-latest
     # #10457 - la matrice ne contient QUE les canaux reellement servis par
-    # Firebase. Les 15 apps sans client Firebase ne produisent plus de job du
+    # Firebase. Les 17 apps sans client Firebase ne produisent plus de job du
     # tout : avant, elles produisaient un job VERT dont toutes les etapes de
     # build etaient `skipped` (mesure sur le run 47849880102 : 19 jobs verts,
     # 4 builds reels). Elles sont listees et expliquees par le job
@@ -364,7 +364,7 @@ jobs:
 
   # #10457 - les canaux ABSENTS sont declares ici, explicitement.
   #
-  # Avant ce correctif, ces 15 apps produisaient un job VERT dont toutes les
+  # Avant ce correctif, ces 17 apps produisaient un job VERT dont toutes les
   # etapes de build etaient `skipped` : une coche verte identique a celle
   # d'une distribution reussie (mesure : run 47849880102, 19 jobs verts pour
   # 4 builds reels). Elles ne font desormais plus partie de la matrice du
@@ -375,7 +375,7 @@ jobs:
   # une action PROPRIETAIRE (console Firebase + rotation du secret), pas une
   # regression de code. Suivi : #10450.
   absent-channels:
-    name: Absent Firebase channels (15)
+    name: Absent Firebase channels (17)
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -400,6 +400,8 @@ jobs:
             "pharmacy|com.leopardo.pharmacy" \
             "mobility|com.leopardo.mobility" \
             "careers|com.leopardo.careers" \
+            "verinox_customer|com.verinox.verinox_customer" \
+            "verinox_admin|com.verinox.verinox_admin" \
           ; do
             echo "::notice::Canal Firebase ABSENT : ${entry%%|*} (${entry##*|}) - aucun APK construit, aucune distribution (#10450)."
           done
@@ -416,7 +418,7 @@ jobs:
             echo "| platform_admin | \`com.leopardo.platformadmin\` | APK + Firebase App Distribution |"
             echo "| hr | \`com.leopardo.rh\` | APK + Firebase App Distribution |"
             echo ""
-            echo "### Absents (15) - aucun artefact produit"
+            echo "### Absents (17) - aucun artefact produit"
             echo ""
             echo "| Canal | Package |"
             echo "| :--- | :--- |"
@@ -436,6 +438,8 @@ jobs:
             "pharmacy|com.leopardo.pharmacy" \
             "mobility|com.leopardo.mobility" \
             "careers|com.leopardo.careers" \
+            "verinox_customer|com.verinox.verinox_customer" \
+            "verinox_admin|com.verinox.verinox_admin" \
             ; do
               echo "| ${entry%%|*} | \`${entry##*|}\` |"
             done

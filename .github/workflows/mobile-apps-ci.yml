@@ -344,6 +344,10 @@ jobs:
             path: front/mobile_apps/leopardo_mobility_app
           - name: leopardo_careers_app
             path: front/mobile_apps/leopardo_careers_app
+          - name: verinox_customer
+            path: front/mobile_apps/verinox_customer
+          - name: verinox_admin
+            path: front/mobile_apps/verinox_admin
           # Le MOTEUR partagé : sans lui dans la matrice, une régression du
           # socle ne serait vue que par ricochet, via les apps.
           - name: leopardo_surface
@@ -541,6 +545,12 @@ jobs:
           - name: leopardo_careers_app
             path: front/mobile_apps/leopardo_careers_app
             artifact: leopardo-careers-debug-apk
+          - name: verinox_customer
+            path: front/mobile_apps/verinox_customer
+            artifact: verinox-customer-debug-apk
+          - name: verinox_admin
+            path: front/mobile_apps/verinox_admin
+            artifact: verinox-admin-debug-apk
 
     steps:
       - name: Checkout code

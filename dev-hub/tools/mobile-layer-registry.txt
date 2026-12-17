@@ -47,3 +47,5 @@ leopardo_travel_app            flat      assemblage : identite + routeur + main.
 leopardo_pharmacy_app          flat      assemblage : identite + routeur + main.dart
 leopardo_mobility_app          flat      assemblage : identite + routeur + main.dart
 leopardo_careers_app           flat      assemblage : identite + routeur + main.dart
+verinox_customer               flat      app client Verinox et session user_api
+verinox_admin                  flat      app opérateur Verinox avec MFA
