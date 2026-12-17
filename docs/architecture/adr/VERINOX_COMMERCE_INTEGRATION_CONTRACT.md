@@ -19,6 +19,14 @@ Le catalogue doit avoir des révisions immuables. Une ligne vendable référence
 
 Les montants sont des entiers en unité mineure (TRY kuruş), jamais des flottants. La devise est explicite à chaque niveau monétaire. Le taux, la catégorie et la base de calcul de TVA sont des données de configuration approuvées, versionnées et copiées dans la commande; aucun taux n’est codé en dur dans l’application. Les arrondis sont centralisés dans le contrat financier applicable et leur règle est validée par le responsable financier avant activation.
 
+### Décision de packaging recommandée
+
+- Réserver la promotion « première année offerte » à l’abonnement du logiciel Verinox lui-même. La période commence à l’activation du compte commercial vérifié et ne se répète pas à chaque ajout d’utilisateur ou de sous-compte.
+- À partir de la deuxième année, proposer un renouvellement annuel, avec montant, devise et date de prélèvement visibles avant l’acceptation. L’activation d’un prélèvement récurrent exige une acceptation explicite et une notification avant le premier renouvellement; le paiement n’est pas déclenché par la simple création d’un compte.
+- Ne pas proposer de formule « à vie » pour une plateforme hébergée. L’hébergement, la sécurité, les sauvegardes, les mises à jour et le support continuent de générer des coûts; une vente unique créerait une obligation sans revenu correspondant. Une licence perpétuelle ne pourrait concerner qu’un produit autonome qui n’exige aucun service cloud continu, absent du catalogue Verinox actuel.
+- Exclure de la gratuité annuelle les produits avec coûts fournisseurs variables dès le premier jour — domaines, hébergement, VDS, stockage, e-mail et frais de messagerie/paiement. Ils doivent avoir un tarif propre et une marge validés avant achat; aucune dépense fournisseur ne doit être masquée dans l’offre SaaS gratuite.
+- Tant que Finance et le propriétaire produit n’ont pas validé les tarifs, la devise, les taxes, les conditions et le mode de renouvellement, ces règles restent une recommandation de packaging et aucun checkout ne devient achetable.
+
 Une commande suit une machine d’états explicite, avec transitions autorisées, motif d’annulation et horodatages. Une commande ne devient pas « payée » à la création d’une session PSP. Les tentatives sont liées par contrat à Payments (BC-38); paiements et remboursements ne sont pas un second ledger dans VerinoxCommerce. Billing (BC-21) ou le fournisseur légalement autorisé émet les factures immuables avec numérotation attribuée par le système autorisé; une commande ne les fabrique pas à partir d’un simple reçu.
 
 ## Séquence et reprise
