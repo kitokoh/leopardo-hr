@@ -1,9 +1,9 @@
 name: Deploy - Leopardo
 
 on:
-  # #3545 / #4359 : le déclencheur `push` direct est l’unique source de vérité
-  # du déploiement; les déclencheurs workflow_run redondants provoquaient
-  # plusieurs runs du même SHA et une famine de file GitHub Actions.
+  # Les pushs sur main exécutent la gate et rendent le verdict visible, mais
+  # ne déclenchent pas une livraison. Après la phase de vérification, un
+  # opérateur lance explicitement le déploiement via workflow_dispatch.
   #
   # concurrence : sous rafale de merges (~1/2 min), les runs Tests de main
   # étaient annulés en pending (48/50 cancelled), conclusion 'cancelled' →
@@ -36,9 +36,8 @@ env:
   DEFAULT_API_BASE_URL: ${{ vars.DEV_API_BASE_URL }}
   DEFAULT_API_HEALTHCHECK_URL: ${{ vars.DEV_API_BASE_URL }}/health
 
-# #1835 / #3904 / #4359 : un seul run de déploiement par SHA; le push main
-# est désormais l’unique déclencheur automatique. Le groupe par SHA protège
-# encore les déclenchements manuels et annule les doublons explicites.
+# Un seul run par SHA; le groupe protège les vérifications et les dispatchs
+# manuels contre les doublons explicites.
 concurrency:
   group: deploy-main-${{ github.sha }}
   cancel-in-progress: true
@@ -372,15 +371,17 @@ jobs:
     name: Deploy API + Web to Render
     runs-on: ubuntu-latest
     needs: prepare
+    # Les pushs sur main valident la gate mais ne livrent pas automatiquement.
+    # Le déploiement du tier dev exige un lancement workflow_dispatch explicite,
+    # après décision de l'équipe. Cela garde les pushs/merges incrémentaux hors
+    # livraison tant que la phase de vérification n'est pas déclarée terminée.
     # #5xxx : déploiement piloté par les chemins — ne redéployer Render que si
     # des fichiers api/** (ou CI backend) ont changé. Un merge web/mobile/docs
-    # ne doit plus déclencher un rebuild de l'API (et autoDeploy Render est à
-    # passer à false — voir render.yaml).
+    # ne doit pas déclencher un rebuild de l'API.
     # #6973 : force_deploy (workflow_dispatch uniquement) bypass api_changed
     # pour le rattrapage manuel/catchup quand le HEAD de main n'a pas de diff
-    # api/ mais que le tier dev est en retard (SHA live ≠ HEAD). En push,
-    # github.event.inputs.force_deploy est vide → comportement inchangé.
-    if: needs.prepare.outputs.should_deploy == 'true' && (needs.prepare.outputs.api_changed == 'true' || github.event.inputs.force_deploy == 'true')
+    # api/ mais que le tier dev est en retard (SHA live ≠ HEAD).
+    if: github.event_name == 'workflow_dispatch' && needs.prepare.outputs.should_deploy == 'true' && (needs.prepare.outputs.api_changed == 'true' || github.event.inputs.force_deploy == 'true')
     permissions:
       contents: read
 
