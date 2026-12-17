@@ -1,0 +1,23 @@
+# ==============================================================================
+# Snippet Caddy pour exposer l'API Leopardo sur le VDS sans conflit avec semel
+# ==============================================================================
+# Si vous n'utilisez PAS Cloudflare Tunnel (`cloudflared`), le conteneur Caddy
+# de /opt/semel occupe déjà les ports 80 et 443 sur le VDS.
+#
+# Ajoutez simplement ce bloc à la fin de /opt/semel/Caddyfile.production
+# (en remplaçant le domaine si besoin), puis rechargez Caddy :
+#   docker compose --project-name semel -f /opt/semel/docker-compose.production.yml exec caddy caddy reload --config /etc/caddy/Caddyfile
+#
+# Prérequis sur le service `caddy` de semel si Linux Docker n'expose pas
+# automatiquement host.docker.internal :
+#   extra_hosts: ["host.docker.internal:host-gateway"]
+# ou utilisez l'IP de la passerelle bridge Docker (souvent 172.17.0.1:8080).
+
+api.leopardo-rh.com {
+    encode zstd gzip
+    reverse_proxy host.docker.internal:8080 {
+        header_up Host {host}
+        header_up X-Real-IP {remote_host}
+        header_up X-Forwarded-Proto {scheme}
+    }
+}

@@ -1,0 +1,77 @@
+#!/usr/bin/env bash
+# ==============================================================================
+# backup-db.sh — Sauvegarde PostgreSQL VDS (locale + chiffrée R2/B2)
+# ==============================================================================
+# Usage : bash infra/vps/scripts/backup-db.sh [--local-only]
+
+set -euo pipefail
+
+LOCAL_ONLY=0
+[[ "${1:-}" == "--local-only" ]] && LOCAL_ONLY=1
+
+BASE_DIR="/opt/leopardo"
+ENV_FILE="${BASE_DIR}/.env"
+BACKUP_DIR="${BASE_DIR}/backups"
+
+[[ -f "${ENV_FILE}" ]] || { echo "::error::${ENV_FILE} manquant" >&2; exit 1; }
+set -a
+# shellcheck disable=SC1090
+source "${ENV_FILE}"
+set +a
+
+mkdir -p "${BACKUP_DIR}"
+STAMP="$(date -u +%Y%m%d-%H%M%S)"
+LABEL="${LEOPARDO_BACKUP_LABEL:-daily}"
+DUMP_FILE="${BACKUP_DIR}/leopardo-prod-${LABEL}-${STAMP}.dump"
+
+PG_CID="$(docker ps --filter 'label=com.docker.compose.project=leopardo' --filter 'label=com.docker.compose.service=postgres' --format '{{.ID}}' | head -n1)"
+[[ -n "${PG_CID}" ]] || { echo "::error::Conteneur postgres leopardo introuvable." >&2; exit 1; }
+
+echo "[backup] Dump PostgreSQL -> ${DUMP_FILE}"
+docker exec -e PGPASSWORD="${POSTGRES_PASSWORD}" "${PG_CID}" \
+  pg_dump -U "${POSTGRES_USER}" -d "${POSTGRES_DB}" --format=custom --no-owner --no-privileges \
+  > "${DUMP_FILE}"
+
+UPLOAD_FILE="${DUMP_FILE}"
+if [[ -n "${BACKUP_AGE_RECIPIENT:-}" ]] && command -v age >/dev/null 2>&1; then
+  age --recipient "${BACKUP_AGE_RECIPIENT}" --output "${DUMP_FILE}.age" "${DUMP_FILE}"
+  rm -f "${DUMP_FILE}"
+  UPLOAD_FILE="${DUMP_FILE}.age"
+  echo "[backup] Dump chiffré avec age -> ${UPLOAD_FILE}"
+fi
+
+# Rotation locale (conserver 7 jours)
+find "${BACKUP_DIR}" -type f -name 'leopardo-prod-*' -mtime +7 -delete || true
+
+if [[ "${LOCAL_ONLY}" -eq 1 ]]; then
+  echo "[backup] Mode --local-only terminé."
+  exit 0
+fi
+
+# Envoi externe S3 (Cloudflare R2 ou Backblaze B2)
+S3_BUCKET="${BACKUP_S3_BUCKET:-}"
+S3_KEY="${BACKUP_ACCESS_KEY_ID:-${R2_ACCESS_KEY_ID:-}}"
+S3_SECRET="${BACKUP_SECRET_ACCESS_KEY:-${R2_SECRET_ACCESS_KEY:-}}"
+S3_ENDPOINT="${BACKUP_S3_ENDPOINT:-${R2_ENDPOINT:-}}"
+S3_REGION="${BACKUP_S3_REGION:-${R2_REGION:-auto}}"
+
+if [[ -z "${S3_BUCKET}" || -z "${S3_KEY}" || -z "${S3_SECRET}" ]]; then
+  echo "[backup] ATTENTION : BACKUP_S3_BUCKET / clés S3 absentes — sauvegarde conservée localement uniquement." >&2
+  exit 0
+fi
+
+if ! command -v aws >/dev/null 2>&1; then
+  echo "::error::awscli requis pour l'upload R2/B2 (apt-get install awscli)." >&2
+  exit 1
+fi
+
+DEST="s3://${S3_BUCKET}/postgres/daily/$(date -u +%Y/%m/%d)/$(basename "${UPLOAD_FILE}")"
+ENDPOINT_ARGS=()
+[[ -n "${S3_ENDPOINT}" ]] && ENDPOINT_ARGS=(--endpoint-url "${S3_ENDPOINT}")
+
+AWS_ACCESS_KEY_ID="${S3_KEY}" \
+AWS_SECRET_ACCESS_KEY="${S3_SECRET}" \
+AWS_DEFAULT_REGION="${S3_REGION}" \
+  aws s3 cp "${UPLOAD_FILE}" "${DEST}" "${ENDPOINT_ARGS[@]}" --only-show-errors
+
+echo "[backup] Upload S3 terminé -> ${DEST}"
