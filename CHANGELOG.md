@@ -6,6 +6,7 @@ Toutes les évolutions notables de ce projet sont documentées dans ce fichier.
 
 ### Verinox — refonte en cours
 
+- La gate de déploiement filtre les exécutions Actions directement par SHA afin d’éviter de paginer tout l’historique GitHub avant de conclure.
 - Les pushs de `main` vérifient toujours les résultats requis, mais le déploiement du tier dev nécessite maintenant un lancement manuel après validation de la mission.
 - Les notifications WhatsApp des employés peuvent utiliser le connecteur actif du tenant avec un modèle Utility Meta approuvé; le connecteur reste tenant-only, utilise Graph API v27.0 par défaut et les notifications clients publics restent à faire.
 - Le compte client peut désactiver les e-mails de réponse au support depuis sa boîte de notifications. La notification in-app reste disponible; WhatsApp aux clients finaux reste fermé tant que son flux, son connecteur et son consentement ne sont pas prêts.
