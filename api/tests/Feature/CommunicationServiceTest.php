@@ -5,10 +5,12 @@ namespace Tests\Feature;
 use App\Core\Auth\Domain\Models\Employee;
 use App\Core\Tenant\Domain\Models\Company;
 use App\Modules\Communication\Domain\Models\CommunicationEvent;
+use App\Modules\Connectors\Domain\Models\ConnectorConnection;
 use App\Modules\Notification\Domain\Models\Notification;
 use App\Modules\Notification\Domain\Models\NotificationPreference;
 use App\Modules\Notification\Infrastructure\Services\CommunicationService;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Mail;
 use RuntimeException;
 use Tests\Support\CreatesMvpSchema;
@@ -114,6 +116,56 @@ class CommunicationServiceTest extends TestCase
             ->each(function (CommunicationEvent $event): void {
                 $this->assertSame(['payroll_run_id' => 7], $event->metadata);
             });
+    }
+
+    public function test_active_tenant_whatsapp_connector_sends_approved_template(): void
+    {
+        config(['communication.providers.whatsapp' => 'audit']);
+        Http::fake([
+            'graph.facebook.com/*' => Http::response(['messages' => [['id' => 'wamid.test']]], 200),
+        ]);
+
+        $employee = $this->employee();
+        $employee->forceFill(['personal_phone' => '+213 6 12 34 56 78'])->save();
+        NotificationPreference::query()->create([
+            'company_id' => $employee->company_id,
+            'employee_id' => $employee->id,
+            'whatsapp_enabled' => true,
+            'whatsapp_consent_given' => true,
+            'whatsapp_consent_at' => now(),
+            'categories' => ['hr' => true],
+        ]);
+        ConnectorConnection::query()->create([
+            'company_id' => $employee->company_id,
+            'catalog_key' => 'whatsapp_business',
+            'label' => 'WhatsApp tenant',
+            'status' => 'active',
+            'config' => [
+                'phone_number_id' => '123456',
+                'template_name' => 'employee_notification',
+                'language_code' => 'fr',
+            ],
+            'secrets' => ['access_token' => 'tenant-token'],
+        ]);
+
+        $result = app(CommunicationService::class)->notifyEmployee(
+            $employee,
+            'absence_approved',
+            ['title' => 'Congé approuvé', 'body' => 'Votre demande est approuvée.'],
+            ['whatsapp'],
+        );
+
+        $this->assertSame('queued', $result['results']['whatsapp']);
+        Http::assertSent(function ($request): bool {
+            return $request->url() === 'https://graph.facebook.com/v27.0/123456/messages'
+                && $request->hasHeader('Authorization', 'Bearer tenant-token')
+                && $request['to'] === '213612345678'
+                && $request['type'] === 'template'
+                && $request['template']['name'] === 'employee_notification'
+                && $request['template']['language']['code'] === 'fr'
+                && $request['template']['components'][0]['parameters'][0]['text'] === 'Congé approuvé'
+                && $request['template']['components'][0]['parameters'][1]['text'] === 'Votre demande est approuvée.';
+        });
     }
 
     public function test_quiet_hours_skip_external_channels_but_keep_app_notifications(): void

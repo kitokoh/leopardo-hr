@@ -394,6 +394,8 @@ class ConnectorCatalogSeeder extends Seeder
                     ['key' => 'phone_number_id', 'label' => 'Phone number ID', 'type' => 'text', 'required' => true],
                     ['key' => 'business_account_id', 'label' => 'WhatsApp Business Account ID', 'type' => 'text', 'required' => false],
                     ['key' => 'access_token', 'label' => 'Jeton d\'accès permanent', 'type' => 'password', 'secret' => true, 'required' => true],
+                    ['key' => 'template_name', 'label' => 'Nom du modèle approuvé', 'type' => 'text', 'required' => true, 'help' => 'Modèle Utility approuvé par Meta avec exactement deux paramètres texte : titre et message.'],
+                    ['key' => 'language_code', 'label' => 'Langue du modèle', 'type' => 'text', 'required' => true, 'placeholder' => 'fr', 'help' => 'Code de langue exact du modèle approuvé dans WhatsApp Manager.'],
                 ],
             ],
 

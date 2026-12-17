@@ -6,6 +6,8 @@ Toutes les évolutions notables de ce projet sont documentées dans ce fichier.
 
 ### Verinox — refonte en cours
 
+- Les notifications WhatsApp des employés peuvent utiliser le connecteur actif du tenant avec un modèle Utility Meta approuvé; le connecteur reste tenant-only, utilise Graph API v27.0 par défaut et les notifications clients publics restent à faire.
+- Le compte client peut désactiver les e-mails de réponse au support depuis sa boîte de notifications. La notification in-app reste disponible; WhatsApp aux clients finaux reste fermé tant que son flux, son connecteur et son consentement ne sont pas prêts.
 - Le contrat commerce recommande une première année offerte pour le seul abonnement SaaS Verinox, un renouvellement annuel à partir de l’année 2 et exclut le « à vie » pour les services hébergés ou facturés par un fournisseur; les prix et l’activation commerciale restent bloqués à la validation Finance/Produit.
 - Le compte client peut désactiver les e-mails de réponse au support depuis sa boîte de notifications. La notification in-app reste disponible; WhatsApp n’est pas proposé avant l’activation de son connecteur et du consentement associé.
 - Le propriétaire d’un compte peut maintenant retirer un membre accepté. L’action verrouille le compte et l’adhésion, interdit le retrait du propriétaire, exige une clé d’idempotence et une raison, puis journalise l’événement.
@@ -19,6 +21,7 @@ Toutes les évolutions notables de ce projet sont documentées dans ce fichier.
 
 ### Corrigé
 
+- Les dépendances Symfony du lockfile API sont passées aux correctifs de sécurité 7.4.27 / 8.2.2 et Composer Audit ne signale plus d’avis.
 - Huit dépendances Symfony de l’API sont mises à jour dans leurs branches de correctifs ; le contrôle Composer reste obligatoire avant déploiement.
 
 - Le test de charge `ConnectionDelayResolverLoadTest` nomme ses villes de facon deterministe et unique. `faker->city()` pouvait tirer deux fois le meme nom dans une societe et violer `travel_cities_company_country_name_unique` (flake observe sur `main`).

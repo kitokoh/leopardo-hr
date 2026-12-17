@@ -9,7 +9,9 @@ use App\Modules\Connectors\Infrastructure\Services\ConnectorCatalog;
 use App\Modules\Connectors\Infrastructure\Services\ConnectorConnectionTester;
 use App\Modules\Connectors\Infrastructure\Services\ConnectorIntegrationIndex;
 use App\Modules\Connectors\Infrastructure\Services\ConnectorSchemaValidator;
+use App\Modules\Connectors\Infrastructure\Services\TenantWhatsAppCredentialsResolver;
 use App\Shared\Contracts\Connectors\ConnectorIntegrationRegistry;
+use App\Shared\Contracts\Notification\TenantWhatsAppCredentialsProvider;
 use Illuminate\Support\ServiceProvider;
 
 /**
@@ -27,6 +29,7 @@ class ConnectorsServiceProvider extends ServiceProvider
         $this->app->singleton(ConnectorSchemaValidator::class);
         $this->app->singleton(ConnectorConnectionTester::class);
         $this->app->singleton(ConnectorAiUsageTracker::class);
+        $this->app->bind(TenantWhatsAppCredentialsProvider::class, TenantWhatsAppCredentialsResolver::class);
 
         // #9846 — registre des intégrations extérieures déjà existantes.
         // Le registre vit dans `Shared\Contracts` : Connecteurs ne connaît

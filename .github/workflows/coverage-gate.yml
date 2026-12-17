@@ -190,7 +190,10 @@ jobs:
           POSTGRES_PASSWORD: leopardo_pass_test
         ports:
           - 5432:5432
+        # Keep the same explicit container name as the backend test workflow so
+        # the PostgreSQL lock budget can be raised before migrations/tests.
         options: >-
+          --name leopardo-postgres
           --health-cmd "pg_isready -U leopardo_user -d leopardo_test -h 127.0.0.1"
           --health-interval 10s
           --health-timeout 5s
@@ -216,6 +219,37 @@ jobs:
           # icônes mobiles) — checkout sans LFS pour débloquer les checks
           # requis. Les workflows mobiles/web gardent lfs:true.
           lfs: false
+
+      # Match tests.yml: tenant fixture cleanup drops hundreds of tables in a
+      # single transaction, exceeding PostgreSQL's default of 64 locks.
+      - name: Raise PostgreSQL max_locks_per_transaction (#8004)
+        if: needs.detect-changes.outputs.api_changed == 'true'
+        run: |
+          set -euo pipefail
+          docker exec leopardo-postgres \
+            psql -U leopardo_user -v ON_ERROR_STOP=1 -d postgres \
+            -c "ALTER SYSTEM SET max_locks_per_transaction = 512;"
+          docker restart leopardo-postgres
+          ready=0
+          for _ in $(seq 1 60); do
+            if docker exec leopardo-postgres pg_isready -U leopardo_user -d leopardo_test >/dev/null 2>&1; then
+              ready=1
+              break
+            fi
+            sleep 1
+          done
+          if [ "$ready" -ne 1 ]; then
+            echo "::error::postgres did not become ready after restart (60s)"
+            exit 1
+          fi
+          actual="$(docker exec leopardo-postgres \
+            psql -U leopardo_user -d postgres -tAc 'SHOW max_locks_per_transaction;')"
+          actual="${actual//[[:space:]]/}"
+          if [ "$actual" != "512" ]; then
+            echo "::error::max_locks_per_transaction=${actual:-<empty>} (expected 512)"
+            exit 1
+          fi
+          echo "max_locks_per_transaction=${actual} (effective after restart)"
 
       - name: Setup backend (PHP + Composer + multi-tenant DB)
         if: needs.detect-changes.outputs.api_changed == 'true'

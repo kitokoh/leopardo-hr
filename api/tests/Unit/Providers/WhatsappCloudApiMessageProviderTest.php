@@ -47,7 +47,7 @@ class WhatsappCloudApiMessageProviderTest extends TestCase
         $this->assertSame('queued', $status);
 
         Http::assertSent(function ($request) {
-            return $request->url() === 'https://graph.facebook.com/v19.0/123456/messages'
+            return $request->url() === 'https://graph.facebook.com/v27.0/123456/messages'
                 && $request['to'] === '213612345678'
                 && $request['messaging_product'] === 'whatsapp'
                 && $request['text']['body'] === "Payslip ready\n\nYour payslip for July is ready.";

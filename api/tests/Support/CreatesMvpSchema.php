@@ -44,6 +44,7 @@ trait CreatesMvpSchema
                 $this->loadPostgresFixtureCreates();
                 $this->createPostSprintModuleTables();
                 $this->createVerticalParityTables();
+                $this->ensureTenantConnectorConnectionsTable();
                 $this->ensurePasRateRangeConstraint();
                 $this->ensurePlatformPublicTables();
                 $this->ensureMarketingLeadQualificationColumns();
@@ -68,6 +69,7 @@ trait CreatesMvpSchema
                 // #10102 — même raison : une base marquée prête avant #10066
                 // n'a pas les colonnes de qualification des leads.
                 $this->ensureMarketingLeadQualificationColumns();
+                $this->ensureTenantConnectorConnectionsTable();
             }
 
             return;
@@ -1210,7 +1212,35 @@ trait CreatesMvpSchema
 
         $this->createPostSprintModuleTables();
         $this->createVerticalParityTables();
+        $this->ensureTenantConnectorConnectionsTable();
         $this->restoreDefaultSearchPath();
+    }
+
+    /**
+     * Keep the MVP communication fixture compatible with the tenant WhatsApp
+     * resolver without loading the full connector module migration set.
+     */
+    private function ensureTenantConnectorConnectionsTable(): void
+    {
+        $table = $this->tenantTable('connector_connections');
+        if (Schema::hasTable($table)) {
+            return;
+        }
+
+        Schema::create($table, function (Blueprint $table): void {
+            $table->id();
+            $table->uuid('company_id')->index();
+            $table->string('catalog_key', 60)->index();
+            $table->string('label', 120);
+            $table->string('status', 20)->default('draft')->index();
+            $table->jsonb('config')->nullable();
+            $table->text('secrets')->nullable();
+            $table->string('last_check_status', 20)->nullable();
+            $table->timestamp('last_checked_at')->nullable();
+            $table->unsignedInteger('created_by')->nullable();
+            $table->timestamps();
+            $table->index(['company_id', 'catalog_key', 'status'], 'connector_connections_lookup_idx');
+        });
     }
 
     protected function tearDownMvpSchema(): void
