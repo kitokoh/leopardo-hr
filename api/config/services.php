@@ -93,7 +93,7 @@ return [
         // provider audit-only au lieu d'échouer à l'envoi.
         'phone_number_id' => env('WHATSAPP_PHONE_NUMBER_ID'),
         'access_token' => env('WHATSAPP_ACCESS_TOKEN'),
-        'api_base_url' => env('WHATSAPP_API_BASE_URL', 'https://graph.facebook.com/v19.0'),
+        'api_base_url' => env('WHATSAPP_API_BASE_URL', 'https://graph.facebook.com/v27.0'),
         // #5725 — Token système WhatsApp Business Cloud API (Meta Graph API),
         // lu par `WhatsAppAdapter::accessToken()`. Secret manager uniquement :
         // jamais en frontend, DB ou logs.

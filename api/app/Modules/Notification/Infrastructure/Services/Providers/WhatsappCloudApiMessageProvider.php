@@ -24,7 +24,7 @@ class WhatsappCloudApiMessageProvider implements MessageProviderInterface
     public function __construct(
         private readonly string $phoneNumberId,
         private readonly string $accessToken,
-        private readonly string $apiBaseUrl = 'https://graph.facebook.com/v19.0',
+        private readonly string $apiBaseUrl = 'https://graph.facebook.com/v27.0',
         private readonly ?string $templateName = null,
         private readonly string $languageCode = 'en_US',
     ) {}
@@ -68,7 +68,8 @@ class WhatsappCloudApiMessageProvider implements MessageProviderInterface
                 ]],
             ];
         } else {
-            $text = $title !== '' ? $title.PHP_EOL.PHP_EOL.$body : $body;
+            // Keep the wire payload identical on Windows and Linux.
+            $text = $title !== '' ? $title."\n\n".$body : $body;
             $payload['type'] = 'text';
             $payload['text'] = ['body' => $text];
         }

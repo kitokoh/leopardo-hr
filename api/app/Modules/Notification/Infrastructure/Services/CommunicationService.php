@@ -441,12 +441,12 @@ class CommunicationService implements CommunicationServiceInterface, EmployeeNot
             return null;
         }
 
-        $baseUrl = config('services.whatsapp.api_base_url', 'https://graph.facebook.com/v19.0');
+        $baseUrl = config('services.whatsapp.api_base_url', 'https://graph.facebook.com/v27.0');
 
         return new WhatsappCloudApiMessageProvider(
             $phoneNumberId,
             $accessToken,
-            is_string($baseUrl) && $baseUrl !== '' ? $baseUrl : 'https://graph.facebook.com/v19.0',
+            is_string($baseUrl) && $baseUrl !== '' ? $baseUrl : 'https://graph.facebook.com/v27.0',
         );
     }
 

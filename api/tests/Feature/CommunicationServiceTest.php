@@ -157,7 +157,7 @@ class CommunicationServiceTest extends TestCase
 
         $this->assertSame('queued', $result['results']['whatsapp']);
         Http::assertSent(function ($request): bool {
-            return $request->url() === 'https://graph.facebook.com/v19.0/123456/messages'
+            return $request->url() === 'https://graph.facebook.com/v27.0/123456/messages'
                 && $request->hasHeader('Authorization', 'Bearer tenant-token')
                 && $request['to'] === '213612345678'
                 && $request['type'] === 'template'
