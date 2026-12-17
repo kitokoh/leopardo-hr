@@ -6,6 +6,7 @@ Toutes les évolutions notables de ce projet sont documentées dans ce fichier.
 
 ### Verinox — refonte en cours
 
+- La gate conclut immédiatement « rien à livrer » quand les filtres confirment qu’aucun fichier API ou web n’a changé, sans attendre cinq sondages d’une minute.
 - La gate de déploiement filtre les exécutions Actions directement par SHA afin d’éviter de paginer tout l’historique GitHub avant de conclure.
 - Les pushs de `main` vérifient toujours les résultats requis, mais le déploiement du tier dev nécessite maintenant un lancement manuel après validation de la mission.
 - Les notifications WhatsApp des employés peuvent utiliser le connecteur actif du tenant avec un modèle Utility Meta approuvé; le connecteur reste tenant-only, utilise Graph API v27.0 par défaut et les notifications clients publics restent à faire.
