@@ -47,6 +47,10 @@ Règles opposables :
 - `leopardo_travel_agent/` : app mobile agent/vendeur TravelAgency (TRAVEL-701 #6088 + TRAVEL-810 #6100) — vente guichet multi-passagers, encaissement cash, check-in QR, manifeste, caisse PDV. Basée sur `leopardo_core`, intégrée à melos et à la CI mobile.
 - `leopardo_cameras/` : app mobile « Leopardo Caméras » (BC-19 DEVICE, #7426) — mur des caméras du tenant, visionnage direct via `GET /cameras/{id}/stream-token` (WebRTC MediaMTX, #7424), événements et alertes (#7427) avec cible de deep link `/events?focus=<id>`. Réservée aux responsables (module `cameras` + `api.manager`) ; basée sur `leopardo_core`, intégrée à melos et à la CI mobile.
 - `leopardo_public/` : app mobile **grand public** (Couloir 16, #9102) — la **surface publique** Leopardo : trouver un commerce, voir sa fiche, lui parler, retrouver commandes et favoris. Ce n'est **ni une verticale ni une horizontale, c'est un canal** : aucune règle métier propre, aucun nouveau Bounded Context. Guard `user_api` (client), distinct de `sanctum` (employés) ; 4 onglets, 4 langues fr/en/ar(RTL)/tr, `minSdk 26` ; basée sur `leopardo_core`, intégrée à melos et à la CI mobile.
+- `verinox_customer/` : application mobile native du portail client Verinox. Connexion/inscription avec e-mail vérifié, espaces client et tickets ; session `user_api` dans le coffre iOS/Android. Elle ne présente pas de checkout ou d’état de service tant que commerce et provisioning ne sont pas disponibles.
+- `verinox_admin/` : application mobile native des opérations Verinox. Connexion opérateur avec MFA, consultation des comptes client et file de support ; toutes les permissions et traces restent imposées par l’API plateforme. Aucune gestion de membres, connecteurs, paiements, facturation ou provisioning n’est simulée.
+
+Pour lancer l’une des apps Verinox, depuis son dossier, exécuter `flutter pub get`, puis `flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8000/api/v1` pour l’émulateur Android. Pour iOS Simulator, utiliser `http://127.0.0.1:8000/api/v1`. Toute compilation release doit définir `API_BASE_URL` explicitement. La distribution store attend les identifiants Firebase et les clés de signature propres à chaque app.
 ## Regles de contribution
 
 - Toute modification partagee va dans `leopardo_core`.
@@ -59,8 +63,8 @@ Règles opposables :
 
 ## CI et distribution
 
-- `Mobile Apps CI - Flutter` (`mobile-apps-ci.yml`) analyse et teste les **12** packages : `leopardo_core`, `leopardo_employee`, `leopardo_manager`, `leopardo_hr`, `leopardo_marketing`, `leopardo_accounting`, `leopardo_platform_admin`, `leopardo_travel_agent`, `leopardo_cameras`, `leopardo_public`, `leopardo_pos_retail` et `leopardo_pos_restaurant`.
-- `Mobile - Build and Firebase Distribution` (`mobile-distribute.yml`) et `Mobile Distribute - Main` (`mobile-distribute-main.yml`) compilent et distribuent les APK Android vers Firebase App Distribution — **les 11 apps** sont dans les deux matrices (#9883 : six d'entre elles n'y figuraient pas, donc aucun APK n'était jamais produit).
+- `Mobile Apps CI - Flutter` (`mobile-apps-ci.yml`) analyse les packages inscrits à sa matrice explicite et compile leurs APK de débogage. Les deux apps Verinox y sont incluses.
+- `Mobile - Build and Firebase Distribution` (`mobile-distribute.yml`) et `Mobile Distribute - Main` (`mobile-distribute-main.yml`) distribuent uniquement les APK pour lesquels un client Firebase est configuré. Les apps Verinox sont actuellement déclarées comme canaux absents : aucun APK de distribution n'est produit avant l'enregistrement Firebase et la configuration des secrets requis.
 
 La carte persona → app → état mesuré est dans `docs/mobile/CARTOGRAPHIE_APPS_MOBILES.md`.
 
@@ -114,6 +118,8 @@ Si une evolution partagee est necessaire, la placer dans `leopardo_core`, puis c
 | `leopardo_accounting` | `com.leopardo.accounting` | `com.leopardo.accounting` | Android + iOS | Leopardo Comptabilité |
 | `leopardo_marketing` | `com.leopardo.marketing` | `com.leopardo.marketing` | Android + iOS | Leopardo Marketing |
 | `leopardo_platform_admin` | `com.leopardo.platformadmin` | `com.leopardo.platformadmin` | Android + iOS | Leopardo Platform Admin |
+| `verinox_customer` | `com.verinox.verinox_customer` | `com.verinox.verinox_customer` | Android + iOS | Verinox |
+| `verinox_admin` | `com.verinox.verinox_admin` | `com.verinox.verinox_admin` | Android + iOS | Verinox Operations |
 | `leopardo_travel_agent` | `com.leopardo.travel_agent` | — | Android | Leopardo Travel Agent |
 | `leopardo_cameras` | `com.leopardo.cameras` | — | Android | Leopardo Caméras |
 | `leopardo_pos_retail` | `com.leopardo.posretail` | `com.leopardo.posretail` | Android + iOS | Leopardo POS Retail |

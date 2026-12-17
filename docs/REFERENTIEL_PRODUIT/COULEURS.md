@@ -12,6 +12,22 @@
 | Sécurité | Caméras, alarmes | `#3B82F6` | `AppColors.security` | `bg-blue-500` | `text-blue-500` |
 | IA / Leo | Chat assistant, suggestions IA | `#7C3AED` | `AppColors.ia` | `bg-violet-600` | `text-violet-600` |
 
+## Identité Verinox — site public et apps mobiles
+
+La palette Verinox est indépendante de Leopardo. Les valeurs mobiles sont alignées sur les tokens CSS de `front/web/verinox-app/src/app/globals.css` (`--teal`, `--mint`, `--paper`, `--ink`, `--night`, `--muted`, `--line`).
+
+| Surface | Rôle | Hex | Flutter token | Tailwind class bg | Tailwind class text |
+|---|---|---|---|---|---|
+| Client Verinox | Action principale | `#0B796D` | `AppColors.verinoxCustomerPrimary` | | |
+| Client Verinox | Accent | `#D8F3E8` | `AppColors.verinoxCustomerAccent` | | |
+| Client Verinox | Fond | `#F7F9F7` | `AppColors.verinoxCustomerBackground` | | |
+| Client Verinox | Surface | `#E2E9E6` | `AppColors.verinoxCustomerSurface` | | |
+| Client Verinox | Texte | `#102B34` | `AppColors.verinoxCustomerText` | | |
+| Opérations Verinox | Action principale | `#09232B` | `AppColors.verinoxOperationsPrimary` | | |
+| Opérations Verinox | Accent | `#E2E9E6` | `AppColors.verinoxOperationsAccent` | | |
+| Opérations Verinox | Fond | `#F7F9F7` | `AppColors.verinoxOperationsBackground` | | |
+| Opérations Verinox | Texte secondaire | `#62767A` | `AppColors.verinoxOperationsText` | | |
+
 ### Variantes claires (fond de chips, badges légers)
 
 | Domaine | Hex | Flutter token | Tailwind |
