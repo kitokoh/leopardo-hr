@@ -174,10 +174,11 @@ jobs:
     # affamant les checks requis. Ce job n'est PAS un check requis au merge
     # (cf. en-tête : requis à la release seulement), donc un échec par
     # timeout est un verdict informatif, pas un blocage de merge. Ramené à
-    # 90 min : au-delà, le run est considéré bloqué et doit échouer
-    # explicitement plutôt que rester pending. À réévaluer après le fix
-    # fixture #6928 (suite complète mesurée > 100 min sous pcov).
-    timeout-minutes: 90
+    # Mesure 2026-12-17 : le run 49167135982 a été coupé à 90 min 17 s,
+    # sans verdict. La suite complète a déjà été mesurée à 124 min sur le
+    # run 42770976926 (SHA b1b1c8da2). Marge 1,6 x : 210 min; réévaluer
+    # après une nouvelle mesure complète plutôt que sur une estimation.
+    timeout-minutes: 210
 
 
     services:

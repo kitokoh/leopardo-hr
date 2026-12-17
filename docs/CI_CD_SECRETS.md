@@ -344,3 +344,23 @@ gh variable set DEV_API_BASE_URL --body https://leopardo-dev-b.onrender.com/api/
 ```
 
 Voir `docs/ops/BASCULE_PROCEDURE.md` et `docs/ops/DEV_STACK_ROTATION.md`.
+
+## Complément 2026-12-17 — Production VDS Ubuntu + Cloudflare (R2 Fichiers & Fronts Pages/Workers)
+
+| Secret / Variable | Used by | Purpose | Required? |
+|---|---|---|---|
+| `VPS_HOST` (secret) | `deploy-prod.yml` (`deploy-api-vps`) | IP ou nom d'hôte du VDS Ubuntu cible (`/opt/leopardo`, cohabitation avec `/opt/semel`) | Required for VDS API deploy |
+| `VPS_USER` (secret) | `deploy-prod.yml` (`deploy-api-vps`) | Utilisateur SSH de déploiement sur le VDS (membre du groupe `docker`) | Required for VDS API deploy |
+| `VPS_SSH_KEY` (secret) | `deploy-prod.yml` (`deploy-api-vps`) | Clé privée SSH utilisée par GitHub Actions pour pousser le bundle et exécuter `deploy-release.sh` | Required for VDS API deploy |
+| `VPS_SSH_PORT` (secret) | `deploy-prod.yml` (`deploy-api-vps`) | Port SSH du VDS | Optional (défaut `22`) |
+| `CLOUDFLARE_PROD_API_TOKEN` (secret) | `deploy-prod.yml` (`deploy-admin-prod`, `deploy-kiosk-prod`, `deploy-web-prod`, `deploy-dashboard-prod`, `deploy-surfaces-prod`) | Token API du compte Cloudflare dédié **Fronts** (Pages:Edit + Workers Scripts:Edit) | Required for Cloudflare fronts deploy |
+| `CLOUDFLARE_PROD_ACCOUNT_ID` (secret) | `deploy-prod.yml` (idem) | Account ID du compte Cloudflare dédié **Fronts** | Required for Cloudflare fronts deploy |
+| `CLOUDFLARE_R2_ACCOUNT_ID` (hors CI, `setup-r2.sh`) | `infra/cloudflare/r2-storage/setup-r2.sh`, `/opt/leopardo/.env` | Account ID du compte Cloudflare dédié **Fichiers** (R2 Object Storage) | Required on VDS `.env` & R2 setup |
+| `CLOUDFLARE_R2_API_TOKEN` (hors CI, `setup-r2.sh`) | `infra/cloudflare/r2-storage/setup-r2.sh` | Token API Cloudflare (R2 Storage:Edit) pour créer les buckets `leopardo-prod-files`, `leopardo-prod-library`, `leopardo-prod-backups` | Required for initial R2 setup |
+| `PROD_API_BASE_URL` (variable) | `deploy-prod.yml` | URL publique de l'API prod sur le VDS (ex. `https://api.leopardo-rh.com/api/v1`) injectée dans tous les fronts Cloudflare | Required for prod deploys |
+| `PROD_WEB_PROD_URL` (variable) | `deploy-prod.yml` (`deploy-web-prod`, `deploy-admin-prod`) | URL publique du portail web `front/web` sur Cloudflare Workers | Optional (défaut `https://leopardo-rh.com`) |
+| `PROD_DASHBOARD_URL` (variable) | `deploy-prod.yml` (`deploy-web-prod`, `deploy-dashboard-prod`) | URL publique de l'espace entreprise `front/dashboard` sur Cloudflare Workers | Optional (défaut `https://app.leopardo-rh.com`) |
+| `PROD_ADMIN_PROD_URL` (variable) | `deploy-prod.yml` (`deploy-admin-prod`) | URL publique de l'admin `front/admin-dashboard` sur Cloudflare Pages | Optional (défaut `https://leo-admin-prod.pages.dev`) |
+| `PROD_KIOSK_URL` (variable) | `deploy-prod.yml` (`deploy-kiosk-prod`) | URL publique du kiosque ZKTeco sur Cloudflare Pages | Optional (défaut `https://leo-kiosk-prod.pages.dev`) |
+
+Voir le runbook complet : `docs/ops/PRODUCTION_VPS_CLOUDFLARE.md`.
