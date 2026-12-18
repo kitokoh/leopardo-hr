@@ -184,7 +184,7 @@ class TenantConnectorController extends Controller
                 return new JsonResponse([
                     'error' => 'CONNECTOR_SMTP_TEST_REQUIRED',
                     'message' => 'CONNECTOR_SMTP_TEST_REQUIRED',
-                    'localized_message' => 'Testez avec succès cette connexion SMTP dans les dernières 24 heures avant de l’activer.',
+                    'localized_message' => __('connectors.smtp_test_required'),
                 ], 409);
             }
         }

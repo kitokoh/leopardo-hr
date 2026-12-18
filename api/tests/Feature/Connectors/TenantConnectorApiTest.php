@@ -331,7 +331,7 @@ class TenantConnectorApiTest extends TestCase
             ->assertJsonPath('data.last_check_status', null);
 
         $connection->refresh();
-        $this->assertSame('smtp-secret', $connection->secrets['password']);
+        $this->assertSame('smtp-secret', ($connection->secrets ?? [])['password'] ?? null);
     }
 
     public function test_smtp_transport_rejects_local_hosts_without_opening_a_connection(): void
