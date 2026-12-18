@@ -15,6 +15,7 @@ use App\Modules\TravelAgency\Domain\Models\TravelBooking;
 use App\Modules\TravelAgency\Domain\Models\TravelCustomerContact;
 use App\Modules\TravelAgency\Domain\Models\TravelNotificationConsent;
 use App\Modules\TravelAgency\Infrastructure\Services\TravelNotificationConsumer;
+use App\Shared\Contracts\Notification\TenantSmtpEmailSender;
 use App\Shared\Contracts\Notification\TenantWhatsAppCredentials;
 use App\Shared\Contracts\Notification\TenantWhatsAppCredentialsProvider;
 use Illuminate\Support\Facades\Http;
@@ -152,6 +153,36 @@ class TravelNotificationConsumerTest extends TestCase
             'company_id' => $this->company->id,
             'contact_identifier' => $contact->phone,
             'channel' => TravelNotificationConsent::CHANNEL_WHATSAPP,
+            'status' => 'sent',
+        ]);
+    }
+
+    public function test_tenant_smtp_is_used_for_consented_traveler_email(): void
+    {
+        $contact = app(TenantManager::class)->withinTenant($this->company, fn (): TravelCustomerContact => TravelCustomerContact::factory()->withEmailConsent()->create());
+        app(TenantManager::class)->withinTenant($this->company, fn (): TravelNotificationConsent => TravelNotificationConsent::query()->create([
+            'company_id' => $this->company->id,
+            'contact_identifier' => $contact->email,
+            'channel' => TravelNotificationConsent::CHANNEL_MAIL,
+            'source' => 'booking',
+            'granted_at' => now(),
+        ]));
+        $booking = $this->makeBooking(['customer_contact_id' => $contact->id]);
+        $sender = \Mockery::mock(TenantSmtpEmailSender::class);
+        $sender->shouldReceive('sendToAddress')
+            ->once()
+            ->with((string) $this->company->id, $contact->email, 'Réservation confirmée', 'Réservation confirmée — '.$booking->reference)
+            ->andReturn('queued');
+        app()->instance(TenantSmtpEmailSender::class, $sender);
+        $this->consumer = app(TravelNotificationConsumer::class);
+
+        $this->consumer->handle('travel.booking.confirmed.v1', ['booking_reference' => $booking->reference]);
+
+        Mail::assertNothingSent();
+        $this->assertDatabaseHas('travel_notification_logs', [
+            'company_id' => $this->company->id,
+            'contact_identifier' => $contact->email,
+            'channel' => TravelNotificationConsent::CHANNEL_MAIL,
             'status' => 'sent',
         ]);
     }

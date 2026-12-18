@@ -15,6 +15,7 @@ use App\Modules\TravelAgency\Domain\Models\TravelCustomerContact;
 use App\Modules\TravelAgency\Domain\Models\TravelNotificationConsent;
 use App\Modules\TravelAgency\Domain\Models\TravelNotificationLog;
 use App\Shared\Contracts\Notification\EmployeeNotifier;
+use App\Shared\Contracts\Notification\TenantSmtpEmailSender;
 use App\Shared\Contracts\Notification\TenantWhatsAppSender;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -57,6 +58,7 @@ final class TravelNotificationConsumer implements TravelOutboxConsumer
     public function __construct(
         private readonly EmployeeNotifier $communicationService,
         private readonly TenantWhatsAppSender $tenantWhatsAppSender,
+        private readonly TenantSmtpEmailSender $tenantSmtpEmailSender,
     ) {}
 
     public function supports(string $eventType): bool
@@ -396,11 +398,11 @@ final class TravelNotificationConsumer implements TravelOutboxConsumer
         [$template, $title] = $this->templateFor($eventType, $payload);
 
         try {
-            Mail::to($email)->send(new CommunicationMail(
-                $title,
-                $title.' — '.$booking->reference,
-                null,
-            ));
+            $body = $title.' — '.$booking->reference;
+            $delivery = $this->tenantSmtpEmailSender->sendToAddress((string) $booking->company_id, $email, $title, $body);
+            if ($delivery === 'unconfigured') {
+                Mail::to($email)->send(new CommunicationMail($title, $body, null));
+            }
 
             $this->log(
                 $email,

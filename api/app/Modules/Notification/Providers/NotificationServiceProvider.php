@@ -9,9 +9,11 @@ use App\Contracts\Communication\CommunicationServiceInterface;
 use App\Modules\Notification\Domain\Support\NotifyTeamToolCatalog;
 use App\Modules\Notification\Infrastructure\Services\CommunicationService;
 use App\Modules\Notification\Infrastructure\Services\PushNotificationService;
+use App\Modules\Notification\Infrastructure\Services\TenantSmtpMessageSender;
 use App\Modules\Notification\Infrastructure\Services\TenantWhatsAppMessageSender;
 use App\Shared\Contracts\Notification\EmployeeNotifier;
 use App\Shared\Contracts\Notification\PushNotifier;
+use App\Shared\Contracts\Notification\TenantSmtpEmailSender;
 use App\Shared\Contracts\Notification\TenantWhatsAppSender;
 use Illuminate\Support\ServiceProvider;
 
@@ -24,6 +26,7 @@ class NotificationServiceProvider extends ServiceProvider
         $this->app->bind(EmployeeNotifier::class, CommunicationService::class);
         $this->app->bind(PushNotifier::class, PushNotificationService::class);
         $this->app->bind(TenantWhatsAppSender::class, TenantWhatsAppMessageSender::class);
+        $this->app->bind(TenantSmtpEmailSender::class, TenantSmtpMessageSender::class);
         $this->app->bind(CommunicationServiceInterface::class, CommunicationService::class);
     }
 
