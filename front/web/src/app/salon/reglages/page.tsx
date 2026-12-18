@@ -11,6 +11,8 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
+import { getPreferredLocale } from '@/lib/i18n';
+import { getSalonCopy } from '@/lib/i18n/salon';
 import {
   createSalonTimeOff,
   deleteSalonTimeOff,
@@ -48,14 +50,14 @@ function timeToMinutes(value: string): number {
 }
 
 const CURRENCIES = [
-  ['EUR', 'Euro'],
-  ['TRY', 'Livre turque'],
-  ['USD', 'Dollar américain'],
-  ['GBP', 'Livre sterling'],
-  ['CHF', 'Franc suisse'],
-  ['CAD', 'Dollar canadien'],
-  ['AUD', 'Dollar australien'],
-  ['MAD', 'Dirham marocain'],
+  ['EUR', 'currencyEur'],
+  ['TRY', 'currencyTry'],
+  ['USD', 'currencyUsd'],
+  ['GBP', 'currencyGbp'],
+  ['CHF', 'currencyChf'],
+  ['CAD', 'currencyCad'],
+  ['AUD', 'currencyAud'],
+  ['MAD', 'currencyMad'],
 ] as const;
 
 export default function SalonSettingsPage() {
@@ -69,6 +71,7 @@ export default function SalonSettingsPage() {
 }
 
 function SettingsContent({ salonName, isOwner, timezone }: { salonName: string; isOwner: boolean; timezone: string }) {
+  const copy = getSalonCopy(getPreferredLocale());
   const [settings, setSettings] = useState<SalonPublic | null>(null);
   const [hours, setHours] = useState<SalonHour[]>([]);
   const [timeOff, setTimeOff] = useState<
@@ -169,7 +172,7 @@ function SettingsContent({ salonName, isOwner, timezone }: { salonName: string; 
       setLinkCopied(true);
       window.setTimeout(() => setLinkCopied(false), 2500);
     } catch {
-      setError('Le lien n’a pas pu être copié. Ouvrez la vitrine puis copiez son adresse.');
+      setError(copy.copyLinkFailed);
     }
   }
 
@@ -222,7 +225,7 @@ function SettingsContent({ salonName, isOwner, timezone }: { salonName: string; 
             Prévisualiser la vitrine
           </Link>
           <SalonButton variant="outline" onClick={copyPublicLink}>
-            {linkCopied ? 'Lien copié' : 'Copier le lien'}
+            {linkCopied ? copy.linkCopied : copy.copyLink}
           </SalonButton>
         </div>
       </SalonCard>
@@ -276,7 +279,7 @@ function SettingsContent({ salonName, isOwner, timezone }: { salonName: string; 
               onChange={(e) => setSettings({ ...settings, timezone: e.target.value })}
             />
           </Field>
-          <Field label="Devise des prix">
+          <Field label={copy.priceCurrency}>
             <select
               className={inputClass}
               value={settings.currency}
@@ -285,8 +288,8 @@ function SettingsContent({ salonName, isOwner, timezone }: { salonName: string; 
               {!CURRENCIES.some(([code]) => code === settings.currency) ? (
                 <option value={settings.currency}>{settings.currency} — devise actuelle</option>
               ) : null}
-              {CURRENCIES.map(([code, label]) => (
-                <option key={code} value={code}>{code} — {label}</option>
+              {CURRENCIES.map(([code, key]) => (
+                <option key={code} value={code}>{code} — {copy[key]}</option>
               ))}
             </select>
           </Field>

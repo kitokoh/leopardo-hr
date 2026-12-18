@@ -14,6 +14,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { ApiError } from '@/lib/api-client';
+import { getPreferredLocale } from '@/lib/i18n';
+import { getSalonCopy } from '@/lib/i18n/salon';
 import {
   addDaysIso,
   cancelMyAppointment,
@@ -41,6 +43,7 @@ import {
 type Tab = 'upcoming' | 'past';
 
 export default function MyAppointmentsPage() {
+  const copy = getSalonCopy(getPreferredLocale());
   const { salon, loading: salonLoading, error: salonError } = useCurrentSalon();
   const [tab, setTab] = useState<Tab>('upcoming');
   const [items, setItems] = useState<SalonAppointment[]>([]);
@@ -118,7 +121,7 @@ export default function MyAppointmentsPage() {
         err instanceof ApiError && err.status === 409
           ? 'Ce créneau vient d’être pris. Choisissez-en un autre.'
           : err instanceof ApiError && err.status === 422
-            ? 'Ce créneau n’est plus disponible. Choisissez une heure d’ouverture libre.'
+            ? copy.unavailableSlot
           : 'Le déplacement a échoué.',
       );
     } finally {

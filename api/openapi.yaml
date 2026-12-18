@@ -68945,6 +68945,47 @@ paths:
           $ref: '#/components/responses/Error404'
         '422':
           $ref: '#/components/responses/Error422'
+  /salon/appointments/{appointment}/reschedule:
+    post:
+      operationId: api_post_salon_appointments_appointment_reschedule
+      tags: [Salon]
+      summary: POST /salon/appointments/{appointment}/reschedule
+      description: |
+        Tenant-scoped : le rendez-vous et le nouveau créneau sont vérifiés dans le
+        tenant du membre d'équipe authentifié. Le déplacement remet le rendez-vous
+        en attente de confirmation et refuse les créneaux déjà pris ou hors horaires.
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: appointment
+        in: path
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [start_at, staff_id]
+              properties:
+                start_at:
+                  type: string
+                  format: date-time
+                staff_id:
+                  type: integer
+      responses:
+        '200':
+          description: Rendez-vous déplacé
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '422':
+          $ref: '#/components/responses/Error422'
   /salon/clients:
     get:
       operationId: api_get_salon_clients

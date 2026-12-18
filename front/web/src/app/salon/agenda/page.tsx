@@ -12,6 +12,8 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ApiError } from '@/lib/api-client';
+import { getPreferredLocale } from '@/lib/i18n';
+import { getSalonCopy } from '@/lib/i18n/salon';
 import {
   addDaysIso,
   createSalonAppointment,
@@ -72,6 +74,7 @@ export default function SalonAgendaPage() {
 }
 
 function AgendaContent({ salonName, isOwner, timezone, currency }: { salonName: string; isOwner: boolean; timezone: string; currency: string }) {
+  const copy = getSalonCopy(getPreferredLocale());
   const [day, setDay] = useState(todayIso(timezone));
   const [staffFilter, setStaffFilter] = useState<number | ''>('');
   const [items, setItems] = useState<SalonAppointment[]>([]);
@@ -187,7 +190,7 @@ function AgendaContent({ salonName, isOwner, timezone, currency }: { salonName: 
 
   async function moveAppointment() {
     if (!moveDraft || !moveDraft.date || !moveDraft.time || !moveDraft.staffId) {
-      setMoveError('Choisissez une date, une heure et un coiffeur actif.');
+      setMoveError(copy.chooseDateTimeStaff);
       return;
     }
     setBusyId(moveDraft.appointment.id);
@@ -198,17 +201,17 @@ function AgendaContent({ salonName, isOwner, timezone, currency }: { salonName: 
         staff_id: Number(moveDraft.staffId),
       });
       setMoveDraft(null);
-      setMoveNotice('Rendez-vous déplacé. Il attend une nouvelle confirmation du salon.');
+      setMoveNotice(copy.appointmentMoved);
       await load();
     } catch (err) {
       setMoveError(
         err instanceof ApiError && err.status === 409
-          ? 'Ce créneau est déjà pris. Choisissez une autre heure ou un autre coiffeur.'
+          ? copy.slotTaken
           : err instanceof ApiError && err.code === 'SALON_APPOINTMENT_NOT_RESCHEDULABLE'
-            ? 'Ce rendez-vous ne peut plus être déplacé.'
+            ? copy.cannotReschedule
             : err instanceof ApiError && err.status === 422
-              ? 'Ce créneau n’est pas libre ou se trouve hors des horaires du salon.'
-            : 'Le déplacement a échoué. Réessayez.',
+              ? copy.slotOutsideHours
+            : copy.rescheduleFailed,
       );
     } finally {
       setBusyId(null);
@@ -397,10 +400,10 @@ function AgendaContent({ salonName, isOwner, timezone, currency }: { salonName: 
                 <div className="mt-3">
                   {moveDraft?.appointment.id === appointment.id ? (
                     <div className="grid gap-3 rounded-xl border border-[#E4D9C8] bg-[#FBF7F0] p-3 sm:grid-cols-[1fr_1fr_1fr_auto] sm:items-end">
-                      <Field label="Nouvelle date">
+                      <Field label={copy.newDate}>
                         <input type="date" min={todayIso(timezone)} className={inputClass} value={moveDraft.date} onChange={(e) => setMoveDraft((current) => current ? { ...current, date: e.target.value } : current)} />
                       </Field>
-                      <Field label="Nouvelle heure">
+                      <Field label={copy.newTime}>
                         <input type="time" className={inputClass} value={moveDraft.time} onChange={(e) => setMoveDraft((current) => current ? { ...current, time: e.target.value } : current)} />
                       </Field>
                       <Field label="Coiffeur">
