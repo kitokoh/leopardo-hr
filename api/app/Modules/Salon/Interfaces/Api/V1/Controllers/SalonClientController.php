@@ -192,7 +192,7 @@ class SalonClientController extends Controller
 
         if (! in_array($model->status, [SalonAppointment::STATUS_PENDING, SalonAppointment::STATUS_CONFIRMED], true)) {
             return response()->json([
-                'error' => 'Ce rendez-vous ne peut plus être déplacé.',
+                'error' => __('salon.appointment.not_reschedulable'),
                 'code' => 'SALON_APPOINTMENT_NOT_RESCHEDULABLE',
             ], 422);
         }

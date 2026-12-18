@@ -72,7 +72,7 @@ final class RescheduleSalonAppointmentAction
         );
         if (! $slotIsAvailable) {
             throw ValidationException::withMessages([
-                'start_at' => 'Ce créneau n’est plus disponible. Choisissez un horaire ouvert, sans congé ni conflit.',
+                'start_at' => __('salon.appointment.slot_unavailable'),
             ]);
         }
 
