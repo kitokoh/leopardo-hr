@@ -122,6 +122,7 @@ class TravelNotificationConsumerTest extends TestCase
 
     public function test_whatsapp_is_sent_only_with_phone_consent_and_active_tenant_connector(): void
     {
+        config(['travel.notifications.enabled_channels' => ['mail', 'whatsapp']]);
         $contact = app(TenantManager::class)->withinTenant($this->company, fn (): TravelCustomerContact => TravelCustomerContact::factory()->create([
             'phone' => '+237 6 12 34 56 78',
         ]));
