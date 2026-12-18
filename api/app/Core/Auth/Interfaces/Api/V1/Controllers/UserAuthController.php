@@ -6,7 +6,6 @@ namespace App\Core\Auth\Interfaces\Api\V1\Controllers;
 
 use App\Core\Auth\Domain\Models\AuditLog;
 use App\Core\Auth\Domain\Models\User;
-use App\Core\Auth\Domain\Models\AuditLog;
 use App\Core\Auth\Infrastructure\Services\UserAuthService;
 use App\Core\Auth\Interfaces\Api\V1\Requests\ChangeUserPasswordRequest;
 use App\Core\Auth\Interfaces\Api\V1\Requests\GoogleSignInRequest;
