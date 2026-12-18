@@ -8,6 +8,7 @@ use App\Core\Auth\Domain\Models\Employee;
 use App\Core\Tenant\Domain\Models\Company;
 use App\Core\Tenant\TenantManager;
 use App\Modules\TravelAgency\Domain\Models\TravelCustomerContact;
+use App\Modules\TravelAgency\Domain\Models\TravelNotificationConsent;
 use App\Modules\TravelAgency\Domain\Models\TravelOutboxEvent;
 use Laravel\Sanctum\Sanctum;
 use Tests\RefreshTenantDatabase;
@@ -79,6 +80,13 @@ class TravelContactApiTest extends TestCase
         $contact = TravelCustomerContact::query()->where('email', 'aline@example.com')->firstOrFail();
         self::assertTrue($contact->email_consent_given, 'consentement email enregistré');
         self::assertSame($company->id, $contact->company_id);
+        self::assertDatabaseHas('travel_notification_consents', [
+            'company_id' => $company->id,
+            'contact_identifier' => 'aline@example.com',
+            'channel' => TravelNotificationConsent::CHANNEL_MAIL,
+            'source' => 'contact_form',
+            'revoked_at' => null,
+        ]);
     }
 
     public function test_contact_upserts_existing_contact_without_duplicate(): void

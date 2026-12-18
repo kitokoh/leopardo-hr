@@ -14,6 +14,7 @@ use App\Modules\TravelAgency\Domain\Models\TravelBooking;
 use App\Modules\TravelAgency\Domain\Models\TravelCustomerContact;
 use App\Modules\TravelAgency\Domain\Models\TravelNotificationConsent;
 use App\Modules\TravelAgency\Domain\Models\TravelNotificationLog;
+use App\Modules\TravelAgency\Domain\ValueObjects\TravelNotificationIdentifier;
 use App\Shared\Contracts\Notification\EmployeeNotifier;
 use App\Shared\Contracts\Notification\TenantSmtpEmailSender;
 use App\Shared\Contracts\Notification\TenantWhatsAppSender;
@@ -232,7 +233,7 @@ final class TravelNotificationConsumer implements TravelOutboxConsumer
                 : TravelCustomerContact::query()->find($booking->customer_contact_id)?->email);
 
         $consentGranted = $email !== null && TravelNotificationConsent::query()
-            ->where('contact_identifier', $email)
+            ->whereIn('contact_identifier', TravelNotificationIdentifier::from($email, TravelNotificationConsent::CHANNEL_MAIL)->lookupCandidates)
             ->where('channel', TravelNotificationConsent::CHANNEL_MAIL)
             ->whereNull('revoked_at')
             ->exists();
@@ -304,7 +305,7 @@ final class TravelNotificationConsumer implements TravelOutboxConsumer
 
             $channelIdentifier = $phone;
             $hasConsent = $channelIdentifier !== null && TravelNotificationConsent::query()
-                ->where('contact_identifier', $channelIdentifier)
+                ->whereIn('contact_identifier', TravelNotificationIdentifier::from($channelIdentifier, $channel)->lookupCandidates)
                 ->where('channel', $channel)
                 ->whereNull('revoked_at')
                 ->exists();
