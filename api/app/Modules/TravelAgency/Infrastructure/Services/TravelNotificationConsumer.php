@@ -6,6 +6,7 @@ namespace App\Modules\TravelAgency\Infrastructure\Services;
 
 use App\Core\Auth\Domain\Models\Employee;
 use App\Mail\CommunicationMail;
+use App\Modules\Notification\Infrastructure\Services\Providers\WhatsappCloudApiMessageProvider;
 use App\Modules\TravelAgency\Domain\Contracts\TravelOutboxConsumer;
 use App\Modules\TravelAgency\Domain\Enums\BookingStatus;
 use App\Modules\TravelAgency\Domain\Exceptions\PermanentOutboxException;
@@ -15,6 +16,7 @@ use App\Modules\TravelAgency\Domain\Models\TravelCustomerContact;
 use App\Modules\TravelAgency\Domain\Models\TravelNotificationConsent;
 use App\Modules\TravelAgency\Domain\Models\TravelNotificationLog;
 use App\Shared\Contracts\Notification\EmployeeNotifier;
+use App\Shared\Contracts\Notification\TenantWhatsAppCredentialsProvider;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
@@ -55,6 +57,7 @@ final class TravelNotificationConsumer implements TravelOutboxConsumer
 
     public function __construct(
         private readonly EmployeeNotifier $communicationService,
+        private readonly TenantWhatsAppCredentialsProvider $tenantWhatsAppCredentials,
     ) {}
 
     public function supports(string $eventType): bool
@@ -298,13 +301,38 @@ final class TravelNotificationConsumer implements TravelOutboxConsumer
                 break;
             }
 
-            $hasConsent = TravelNotificationConsent::query()
-                ->whereIn('contact_identifier', $identifiers)
+            $channelIdentifier = $channel === TravelNotificationConsent::CHANNEL_WHATSAPP || $channel === TravelNotificationConsent::CHANNEL_SMS
+                ? $phone
+                : null;
+            $hasConsent = $channelIdentifier !== null && TravelNotificationConsent::query()
+                ->where('contact_identifier', $channelIdentifier)
                 ->where('channel', $channel)
                 ->whereNull('revoked_at')
                 ->exists();
 
             if (! $hasConsent) {
+                continue;
+            }
+
+            if ($channel === TravelNotificationConsent::CHANNEL_WHATSAPP) {
+                $credentials = $this->tenantWhatsAppCredentials->forCompany((string) $booking->company_id);
+                if ($credentials === null) {
+                    $this->log($identifiers[0], $channel, TravelNotificationLog::STATUS_SKIPPED, 'channel_not_configured', $eventType, (string) $booking->company_id, $eventId, ['reason' => 'channel_not_configured']);
+
+                    continue;
+                }
+
+                [, $title] = $this->templateFor($eventType, $payload);
+                $provider = new WhatsappCloudApiMessageProvider(
+                    $credentials->phoneNumberId,
+                    $credentials->accessToken,
+                    templateName: $credentials->templateName,
+                    languageCode: $credentials->languageCode,
+                );
+                $delivery = $provider->sendToPhone((string) $phone, $title, $title.' — '.$booking->reference);
+                $status = $delivery === 'queued' ? TravelNotificationLog::STATUS_SENT : TravelNotificationLog::STATUS_FAILED;
+                $this->log($identifiers[0], $channel, $status, $delivery === 'queued' ? null : 'provider_rejected', $eventType, (string) $booking->company_id, $eventId, ['template' => 'travel_'.$this->templateKey($eventType)]);
+
                 continue;
             }
 
