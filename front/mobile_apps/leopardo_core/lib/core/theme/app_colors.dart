@@ -541,6 +541,7 @@ class AppColors {
   static const Color verinoxOperationsAccent = Color(0xFFE2E9E6);
   static const Color verinoxOperationsBackground = Color(0xFFF7F9F7);
   static const Color verinoxOperationsText = Color(0xFF62767A);
+
   /// Salon — action principale (cuivre).
   static const Color surfaceSalonPrimary = Color(0xFFB87333);
 
