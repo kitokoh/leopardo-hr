@@ -130,23 +130,30 @@ class TravelNotificationConsumerTest extends TestCase
             'source' => 'booking',
             'granted_at' => now(),
         ]));
-        app()->instance(TenantWhatsAppCredentialsProvider::class, new class implements TenantWhatsAppCredentialsProvider
-        {
-            public function forCompany(string $companyId): ?TenantWhatsAppCredentials
-            {
-                return new TenantWhatsAppCredentials('123456789', 'tenant-token', 'travel_notice', 'fr');
-            }
-        });
-        Http::fake(['graph.facebook.com/*' => Http::response(['messages' => [['id' => 'wamid.travel']]], 200)]);
-
         $booking = $this->makeBooking(['customer_contact_id' => $contact->id]);
+        $credentials = \Mockery::mock(TenantWhatsAppCredentialsProvider::class);
+        $credentials->shouldReceive('forCompany')
+            ->once()
+            ->with((string) $this->company->id)
+            ->andReturn(new TenantWhatsAppCredentials('123456789', 'tenant-token', 'travel_notice', 'fr'));
+        app()->instance(TenantWhatsAppCredentialsProvider::class, $credentials);
+        Http::fake(['graph.facebook.com/*' => Http::response(['messages' => [['id' => 'wamid.travel']]], 200)]);
         $this->consumer = app(TravelNotificationConsumer::class);
         $this->consumer->handle('travel.booking.confirmed.v1', ['booking_reference' => $booking->reference]);
 
         Http::assertSent(fn ($request): bool => $request->hasHeader('Authorization', 'Bearer tenant-token')
             && $request['to'] === '237612345678'
             && $request['type'] === 'template'
-            && $request['template']['name'] === 'travel_notice');
+            && $request['template']['name'] === 'travel_notice'
+            && $request['template']['components'][0]['parameters'][0]['text'] === 'Réservation confirmée'
+            && str_contains($request['template']['components'][0]['parameters'][1]['text'], $booking->reference));
+
+        $this->assertDatabaseHas('travel_notification_logs', [
+            'company_id' => $this->company->id,
+            'contact_identifier' => $contact->phone,
+            'channel' => TravelNotificationConsent::CHANNEL_WHATSAPP,
+            'status' => 'sent',
+        ]);
     }
 
     public function test_inapp_notification_to_booker_when_present(): void
