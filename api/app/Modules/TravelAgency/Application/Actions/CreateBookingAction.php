@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace App\Modules\TravelAgency\Application\Actions;
 
 use App\Core\Auth\Domain\Models\Employee;
+use App\Modules\TravelAgency\Application\Services\TravelNotificationConsentRegistry;
 use App\Modules\TravelAgency\Domain\Enums\AgeCategory;
 use App\Modules\TravelAgency\Domain\Enums\BookingSource;
 use App\Modules\TravelAgency\Domain\Enums\BookingStatus;
 use App\Modules\TravelAgency\Domain\Enums\PaymentStatus;
 use App\Modules\TravelAgency\Domain\Enums\SeatStatus;
 use App\Modules\TravelAgency\Domain\Models\TravelBooking;
+use App\Modules\TravelAgency\Domain\Models\TravelNotificationConsent;
 use App\Modules\TravelAgency\Domain\Models\TravelPassenger;
 use App\Modules\TravelAgency\Domain\Models\TravelTrip;
 use App\Modules\TravelAgency\Domain\Models\TravelTripPrice;
@@ -54,6 +56,7 @@ final class CreateBookingAction
     public function __construct(
         private readonly TravelOutboxPublisher $outbox,
         private readonly IdempotentGuestWrite $idempotentGuestWrite,
+        private readonly TravelNotificationConsentRegistry $consentRegistry,
         // Purete de couche (#6568) : aucune facade Laravel dans Application/ —
         // les transactions passent par la connexion injectee.
         private readonly ConnectionInterface $db,
@@ -83,6 +86,13 @@ final class CreateBookingAction
         ?string $leg = null,
         ?int $discountPercent = null,
     ): TravelBooking {
+        $contactEmail = is_string($contactEmail) && trim($contactEmail) !== ''
+            ? strtolower(trim($contactEmail))
+            : null;
+        $contactPhone = is_string($contactPhone) && trim($contactPhone) !== ''
+            ? trim($contactPhone)
+            : null;
+
         $replay = $this->idempotentGuestWrite->replay(
             function () use ($trip, $idempotencyKey): ?TravelBooking {
                 /** @var TravelBooking|null $existing */
@@ -148,6 +158,26 @@ final class CreateBookingAction
                         // guichet, NULL pour une vente en ligne.
                         'office_id' => $officeId,
                     ]);
+
+                    // The booking checkbox covers email or SMS only. WhatsApp
+                    // requires a separate, explicit opt-in.
+                    if ($notifyConsent) {
+                        foreach ([
+                            [$contactEmail, TravelNotificationConsent::CHANNEL_MAIL],
+                            [$contactPhone, TravelNotificationConsent::CHANNEL_SMS],
+                        ] as [$identifier, $channel]) {
+                            if (! is_string($identifier) || trim($identifier) === '') {
+                                continue;
+                            }
+
+                            $this->consentRegistry->grant(
+                                (string) $booking->company_id,
+                                $identifier,
+                                $channel,
+                                'booking',
+                            );
+                        }
+                    }
 
                     foreach ($passengers as $index => $passengerData) {
                         $seat = $seats[$index];

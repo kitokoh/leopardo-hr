@@ -8,6 +8,7 @@ use App\Core\Auth\Domain\Models\Employee;
 use App\Core\Tenant\Domain\Models\Company;
 use App\Core\Tenant\TenantManager;
 use App\Modules\TravelAgency\Domain\Models\TravelCustomerContact;
+use App\Modules\TravelAgency\Domain\Models\TravelNotificationConsent;
 use Laravel\Sanctum\Sanctum;
 use Tests\RefreshTenantDatabase;
 use Tests\TestCase;
@@ -115,7 +116,10 @@ class TravelContactAdminApiTest extends TestCase
     public function test_consent_update_opt_in_and_opt_out_is_timestamped(): void
     {
         $this->actingManager();
-        $contact = $this->tenants->withinTenant($this->company, fn (): TravelCustomerContact => TravelCustomerContact::factory()->create());
+        $contact = $this->tenants->withinTenant($this->company, fn (): TravelCustomerContact => TravelCustomerContact::factory()->create([
+            'email' => 'contact@example.com',
+            'phone' => '+237 699 999 999',
+        ]));
 
         // #8396 : PUT/PATCH `/consent` porte le contrat `{channel, given}`
         // (un canal par appel) et est branché sur `updateConsentChannel`.
@@ -137,9 +141,33 @@ class TravelContactAdminApiTest extends TestCase
             ->assertJsonPath('data.channel', 'whatsapp')
             ->assertJsonPath('data.given', true);
 
+        $this->postJson("/api/v1/travel/contacts/{$contact->id}/consent", [
+            'email_consent' => true,
+        ])->assertOk();
+
         $contact->refresh();
         self::assertNotNull($contact->sms_consent_at, 'opt-in horodaté');
         self::assertNotNull($contact->whatsapp_consent_at, 'opt-in horodaté');
+        $this->tenants->withinTenant($this->company, function (): void {
+            self::assertDatabaseHas('travel_notification_consents', [
+                'company_id' => $this->company->id,
+                'contact_identifier' => 'contact@example.com',
+                'channel' => TravelNotificationConsent::CHANNEL_MAIL,
+                'revoked_at' => null,
+            ]);
+            self::assertDatabaseHas('travel_notification_consents', [
+                'company_id' => $this->company->id,
+                'contact_identifier' => '237699999999',
+                'channel' => TravelNotificationConsent::CHANNEL_SMS,
+                'revoked_at' => null,
+            ]);
+            self::assertDatabaseHas('travel_notification_consents', [
+                'company_id' => $this->company->id,
+                'contact_identifier' => '237699999999',
+                'channel' => TravelNotificationConsent::CHANNEL_WHATSAPP,
+                'revoked_at' => null,
+            ]);
+        });
 
         // Opt-out sms : consentement retiré, horodatage reflète le changement.
         $this->putJson("/api/v1/travel/contacts/{$contact->id}/consent", [
@@ -153,6 +181,36 @@ class TravelContactAdminApiTest extends TestCase
         $contact->refresh();
         self::assertFalse($contact->sms_consent_given);
         self::assertNotNull($contact->sms_consent_at, 'opt-out horodaté (traçabilité RGPD)');
+        $this->tenants->withinTenant($this->company, function (): void {
+            self::assertNotNull(TravelNotificationConsent::query()
+                ->where('contact_identifier', '237699999999')
+                ->where('channel', TravelNotificationConsent::CHANNEL_SMS)
+                ->firstOrFail()
+                ->revoked_at);
+            self::assertDatabaseHas('travel_notification_consents', [
+                'company_id' => $this->company->id,
+                'contact_identifier' => '237699999999',
+                'channel' => TravelNotificationConsent::CHANNEL_WHATSAPP,
+                'revoked_at' => null,
+            ]);
+        });
+    }
+
+    public function test_cannot_grant_consent_without_a_matching_contact_address(): void
+    {
+        $this->actingManager();
+        $contact = $this->tenants->withinTenant($this->company, fn (): TravelCustomerContact => TravelCustomerContact::factory()->create());
+
+        $this->putJson("/api/v1/travel/contacts/{$contact->id}/consent", [
+            'channel' => 'email',
+            'given' => true,
+        ])->assertStatus(422);
+
+        $contact->refresh();
+        self::assertFalse($contact->email_consent_given, 'échec atomique : aucun faux opt-in affiché');
+        $this->tenants->withinTenant($this->company, function (): void {
+            self::assertSame(0, TravelNotificationConsent::query()->count());
+        });
     }
 
     public function test_consent_update_requires_manager_role(): void

@@ -419,7 +419,7 @@ class ConnectorCatalogSeeder extends Seeder
                     ]],
                     ['key' => 'username', 'label' => 'Utilisateur SMTP', 'type' => 'text', 'secret' => true, 'required' => true],
                     ['key' => 'password', 'label' => 'Mot de passe SMTP', 'type' => 'password', 'secret' => true, 'required' => true],
-                    ['key' => 'from_address', 'label' => 'Adresse d’expédition vérifiée', 'type' => 'email', 'required' => true],
+                    ['key' => 'from_address', 'label' => 'Adresse d’expédition', 'type' => 'email', 'required' => true, 'help' => 'Utilisez une adresse autorisée par votre relais SMTP et vos règles DNS d’expédition.'],
                     ['key' => 'from_name', 'label' => 'Nom d’expédition', 'type' => 'text', 'required' => true],
                 ],
             ],
