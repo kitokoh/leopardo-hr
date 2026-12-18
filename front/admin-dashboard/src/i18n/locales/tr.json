@@ -8864,9 +8864,12 @@
       "stripe": {
         "secret_key": "Gizli anahtar (sk_…)",
         "webhook_secret": "Webhook secret (whsec_…)",
-        "price_pilot": "Price ID — Pilot planı",
-        "price_operations": "Price ID — Operations planı",
-        "price_enterprise": "Price ID — Enterprise planı"
+        "price_pilot_monthly": "Price ID — Pilot · aylık",
+        "price_pilot_annual": "Price ID — Pilot · yıllık",
+        "price_operations_monthly": "Price ID — Operations · aylık",
+        "price_operations_annual": "Price ID — Operations · yıllık",
+        "price_enterprise_monthly": "Price ID — Enterprise · aylık",
+        "price_enterprise_annual": "Price ID — Enterprise · yıllık"
       },
       "chargily": {
         "api_key": "API anahtarı",

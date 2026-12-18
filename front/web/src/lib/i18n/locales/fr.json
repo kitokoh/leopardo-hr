@@ -2312,6 +2312,7 @@
     "checkout_sandbox_message": "Paiement simulé (mode sandbox). Aucune carte débitée.",
     "checkout_unavailable": "Le paiement en ligne est temporairement indisponible. Contactez le support à support@leopardo-rh.com.",
     "checkout_failed": "Impossible de créer la session de paiement.",
+    "checkout_auth_required": "Connectez-vous à votre espace avant de souscrire un abonnement.",
     "redirect_url_invalid": "Les URLs de redirection doivent appartenir au site autorisé.",
     "ai_credits": {
       "title": "Crédits IA",

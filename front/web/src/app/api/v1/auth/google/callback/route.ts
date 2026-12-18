@@ -21,16 +21,33 @@ import { resolveBackendBaseUrl } from "@/lib/backend-url";
 const COOKIE_NAME = "leopardo_token";
 /** Identité Google vérifiée, en transit vers le formulaire d'inscription. */
 const GOOGLE_SIGNUP_COOKIE = "leopardo_google_signup";
+const POST_LOGIN_COOKIE = "leopardo_google_next";
 const COOKIE_MAX_AGE = 60 * 60 * 24 * 30; // 30 jours — session glissante (#7491), alignée sur SANCTUM_TOKEN_EXPIRATION
 const GOOGLE_TIMEOUT_MS = 60_000;
 
+function safeNextPath(raw: string | undefined): string | null {
+  if (!raw || !raw.startsWith('/') || raw.startsWith('//') || raw.includes('\\')) {
+    return null;
+  }
+  return raw;
+}
+
+function loginRedirect(request: NextRequest, error: string, next: string | null): NextResponse {
+  const url = new URL('/auth/login', request.url);
+  url.searchParams.set('error', error);
+  if (next) url.searchParams.set('next', next);
+  const response = NextResponse.redirect(url);
+  response.cookies.delete(POST_LOGIN_COOKIE);
+  return response;
+}
+
 export async function GET(request: NextRequest): Promise<NextResponse> {
+  const cookieStore = await cookies();
+  const next = safeNextPath(cookieStore.get(POST_LOGIN_COOKIE)?.value);
   const code = request.nextUrl.searchParams.get("code");
 
   if (!code) {
-    return NextResponse.redirect(
-      new URL("/auth/login?error=google", request.url),
-    );
+    return loginRedirect(request, 'google', next);
   }
 
   const controller = new AbortController();
@@ -64,9 +81,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
     });
   } catch {
     clearTimeout(timeout);
-    return NextResponse.redirect(
-      new URL("/auth/login?error=google_network", request.url),
-    );
+    return loginRedirect(request, 'google_network', next);
   } finally {
     clearTimeout(timeout);
   }
@@ -87,9 +102,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
     const errorCode =
       backendError === 'UNKNOWN_ACCOUNT' ? 'google_no_account' : 'google_auth_failed';
 
-    return NextResponse.redirect(
-      new URL(`/auth/login?error=${errorCode}`, request.url),
-    );
+    return loginRedirect(request, errorCode, next);
   }
 
   // QA onboarding 2026-09-14 — parcours « créer mon compte avec Google » : le
@@ -119,9 +132,11 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
       maxAge: 600, // 10 minutes : le temps de remplir le tunnel
       path: "/",
     });
+    cookieStoreForSignup.delete(POST_LOGIN_COOKIE);
 
     const signupUrl = new URL("/signup", request.url);
     signupUrl.searchParams.set("google", "1");
+    if (next) signupUrl.searchParams.set('next', next);
     if (typeof signupData.plan === 'string' && signupData.plan !== '') {
       signupUrl.searchParams.set("plan", signupData.plan);
     }
@@ -132,16 +147,13 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
   const token = payload?.token as string | undefined;
 
   if (!token) {
-    return NextResponse.redirect(
-      new URL("/auth/login?error=google_no_account", request.url),
-    );
+    return loginRedirect(request, 'google_no_account', next);
   }
 
   const isSecure =
     request.nextUrl.protocol === "https:" ||
     process.env.NODE_ENV === "production";
 
-  const cookieStore = await cookies();
   cookieStore.set(COOKIE_NAME, token, {
     httpOnly: true,
     secure: isSecure,
@@ -150,5 +162,6 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
     path: "/",
   });
 
-  return NextResponse.redirect(new URL("/dashboard", request.url));
+  cookieStore.delete(POST_LOGIN_COOKIE);
+  return NextResponse.redirect(new URL(next ?? '/dashboard', request.url));
 }

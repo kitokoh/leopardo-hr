@@ -17,19 +17,22 @@ import { resolveBackendBaseUrl } from '@/lib/backend-url';
  *    l'écran de connexion avec un code d'erreur affichable, au lieu du JSON.
  */
 const OAUTH_STATE_COOKIE_PASSTHROUGH = ['set-cookie'];
+const POST_LOGIN_COOKIE = 'leopardo_google_next';
 
 function safeNextPath(raw: string | null): string | null {
   if (!raw) return null;
   // On n'accepte qu'un chemin interne (« /dashboard »), jamais une URL absolue :
   // sinon le paramètre devient un open-redirect.
-  return raw.startsWith('/') && !raw.startsWith('//') ? raw : null;
+  return raw.startsWith('/') && !raw.startsWith('//') && !raw.includes('\\') ? raw : null;
 }
 
 function errorRedirect(request: NextRequest, code: string, next: string | null) {
   const url = new URL('/auth/login', request.url);
   url.searchParams.set('error', code);
   if (next) url.searchParams.set('next', next);
-  return NextResponse.redirect(url);
+  const response = NextResponse.redirect(url);
+  response.cookies.delete(POST_LOGIN_COOKIE);
+  return response;
 }
 
 export async function GET(request: NextRequest) {
@@ -67,6 +70,17 @@ export async function GET(request: NextRequest) {
       for (const value of upstream.headers.getSetCookie?.() ?? []) {
         if (header === 'set-cookie') redirect.headers.append('set-cookie', value);
       }
+    }
+    if (next) {
+      redirect.cookies.set(POST_LOGIN_COOKIE, next, {
+        httpOnly: true,
+        secure: request.nextUrl.protocol === 'https:' || process.env.NODE_ENV === 'production',
+        sameSite: 'lax',
+        maxAge: 10 * 60,
+        path: '/',
+      });
+    } else {
+      redirect.cookies.delete(POST_LOGIN_COOKIE);
     }
     return redirect;
   }

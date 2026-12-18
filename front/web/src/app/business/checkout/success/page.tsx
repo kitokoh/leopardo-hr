@@ -119,10 +119,6 @@ function SuccessInner() {
   };
   const plan = PLAN_DISPLAY[searchParams.get('plan') || ''] || '';
   const billing = searchParams.get('billing') || 'monthly';
-  const email = searchParams.get('email') || '';
-  const company = searchParams.get('company') || '';
-  const amount = searchParams.get('amount');
-  const price = amount ? (parseInt(amount, 10) / 100).toFixed(2) : null;
 
   const [copied, setCopied] = useState(false);
   const [showConfetti, setShowConfetti] = useState(true);
@@ -192,8 +188,7 @@ function SuccessInner() {
 
             <p className="text-xl text-slate-500 dark:text-slate-400 mb-10 max-w-xl mx-auto leading-relaxed">
               {copy.success.subtitle
-                .replace('{company}', company)
-                .replace('{plan}', plan)
+                .replace('{plan}', plan || copy.success.planFallback)
                 .replace('{period}', billing === 'annual' ? copy.success.periodAnnual : copy.success.periodMonthly)}
             </p>
           </motion.div>
@@ -216,23 +211,15 @@ function SuccessInner() {
             </div>
 
             <div className="space-y-3">
-              {email && (
-                <div className="flex items-center justify-between py-3 border-b border-slate-100 dark:border-slate-800">
-                  <span className="text-sm text-slate-500 dark:text-slate-400">{copy.success.emailRow}</span>
-                  <span className="text-sm font-bold text-slate-900 dark:text-white">{email}</span>
-                </div>
-              )}
               <div className="flex items-center justify-between py-3 border-b border-slate-100 dark:border-slate-800">
                 <span className="text-sm text-slate-500 dark:text-slate-400">{copy.success.planRow}</span>
-                <span className="text-sm font-bold text-slate-900 dark:text-white">{plan}</span>
+                <span className="text-sm font-bold text-slate-900 dark:text-white">{plan || copy.success.planFallback}</span>
               </div>
               <div className="flex items-center justify-between py-3 border-b border-slate-100 dark:border-slate-800">
-                <span className="text-sm text-slate-500 dark:text-slate-400">{copy.success.trialPeriodRow}</span>
-                <span className="text-sm font-bold text-emerald-600">{copy.success.trialValue}</span>
-              </div>
-              <div className="flex items-center justify-between py-3 border-b border-slate-100 dark:border-slate-800">
-                <span className="text-sm text-slate-500 dark:text-slate-400">{copy.success.chargedTodayRow}</span>
-                <span className="text-sm font-black text-emerald-600">{copy.success.zeroAmount}</span>
+                <span className="text-sm text-slate-500 dark:text-slate-400">{copy.success.statusRow}</span>
+                <span className="text-sm font-bold text-emerald-600">
+                  {isSandbox ? copy.success.statusSandbox : copy.success.statusComplete}
+                </span>
               </div>
               {isSandbox && (
                 <div className="flex items-center justify-between py-3 border-b border-slate-100 dark:border-slate-800">
@@ -272,7 +259,7 @@ function SuccessInner() {
           >
             <Mail className="w-5 h-5 text-blue-600 dark:text-blue-400 flex-shrink-0" />
             <p className="text-sm text-blue-800 dark:text-blue-300">
-              {copy.success.emailNotice.replace('{email}', email || copy.success.emailFallback)}
+              {copy.success.emailNotice}
             </p>
           </motion.div>
 

@@ -71,9 +71,19 @@ type DemoUsersPayload = {
   };
 };
 
-function resolvePostLoginTarget(user: StoredAuthUser): string {
+function resolvePostLoginTarget(user: StoredAuthUser, requestedNext: string | null = null): string {
   if (user.role === 'super_admin') {
     return process.env.NEXT_PUBLIC_ADMIN_URL || ADMIN_FALLBACK_PATH;
+  }
+
+  // A checkout entry point may send a signed-in tenant back to its selected
+  // plan after authentication. Accept internal paths only to prevent open redirects.
+  if (
+    requestedNext?.startsWith('/') &&
+    !requestedNext.startsWith('//') &&
+    !requestedNext.includes('\\')
+  ) {
+    return requestedNext;
   }
 
   // ADR-0039 — l'espace client vit sur une origine dédiée. `/dashboard` est
@@ -119,10 +129,19 @@ function normalizeDemoCompanies(payload: DemoUsersPayload): DemoCompany[] {
     .filter((company) => company.users.length > 0);
 }
 
-function googleAuthHref(): string {
+function googleAuthHref(requestedNext: string | null): string {
   // QA #2277 : passer par le proxy Next.js (même origine) pour que le
   // cookie de session soit posé sur le domaine vitrine, pas sur l'API.
-  return '/api/v1/auth/google';
+  const params = new URLSearchParams();
+  if (
+    requestedNext?.startsWith('/') &&
+    !requestedNext.startsWith('//') &&
+    !requestedNext.includes('\\')
+  ) {
+    params.set('next', requestedNext);
+  }
+  const query = params.toString();
+  return `/api/v1/auth/google${query ? `?${query}` : ''}`;
 }
 
 /**
@@ -219,7 +238,7 @@ function LoginInner() {
         // serveur (identité incluse) avant de quitter l'écran de connexion.
         storeAuthSession(null, current);
         applyDocumentLocale(normalizeLocale(current.language), current.is_rtl);
-        goToPostLoginTarget(resolvePostLoginTarget(current), router);
+        goToPostLoginTarget(resolvePostLoginTarget(current, searchParams.get('next')), router);
       } catch {
         // Session non confirmée (API injoignable) : on laisse le formulaire.
       }
@@ -373,7 +392,7 @@ function LoginInner() {
 
       storeAuthSession(null, user);
       applyDocumentLocale(normalizeLocale(user.language), user.is_rtl);
-      const target = resolvePostLoginTarget(user);
+      const target = resolvePostLoginTarget(user, searchParams.get('next'));
       trackClientEvent('login_success', {
         duration_ms: Math.round(performance.now() - startedAt),
         role: user.role,
@@ -430,7 +449,7 @@ function LoginInner() {
       }
       storeAuthSession(null, user);
       applyDocumentLocale(normalizeLocale(user.language), user.is_rtl);
-      goToPostLoginTarget(resolvePostLoginTarget(user), router);
+      goToPostLoginTarget(resolvePostLoginTarget(user, searchParams.get('next')), router);
     } catch {
       setSessionUnavailable(true);
     } finally {
@@ -492,7 +511,7 @@ function LoginInner() {
       }
       storeAuthSession(null, user);
       applyDocumentLocale(normalizeLocale(user.language), user.is_rtl);
-      const target = resolvePostLoginTarget(user);
+      const target = resolvePostLoginTarget(user, searchParams.get('next'));
       trackClientEvent('login_code_success', {
         duration_ms: Math.round(performance.now() - startedAt),
         role: user.role,
@@ -870,7 +889,7 @@ function LoginInner() {
               </Button>
 
               <a
-                href={googleAuthHref()}
+                href={googleAuthHref(searchParams.get('next'))}
                 className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 text-sm font-bold text-slate-800 shadow-sm transition hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800"
               >
                 <GoogleGlyph />

@@ -73,6 +73,14 @@ return [
         'price_pilot' => env('STRIPE_PRICE_PILOT', env('STRIPE_PRICE_STARTER')),
         'price_operations' => env('STRIPE_PRICE_OPERATIONS', env('STRIPE_PRICE_BUSINESS')),
         'price_enterprise' => env('STRIPE_PRICE_ENTERPRISE'),
+        // Interval-specific Price IDs. Existing monthly IDs remain the fallback
+        // so deployments can migrate their Stripe catalog without downtime.
+        'price_pilot_monthly' => env('STRIPE_PRICE_PILOT_MONTHLY', env('STRIPE_PRICE_PILOT', env('STRIPE_PRICE_STARTER'))),
+        'price_pilot_annual' => env('STRIPE_PRICE_PILOT_ANNUAL'),
+        'price_operations_monthly' => env('STRIPE_PRICE_OPERATIONS_MONTHLY', env('STRIPE_PRICE_OPERATIONS', env('STRIPE_PRICE_BUSINESS'))),
+        'price_operations_annual' => env('STRIPE_PRICE_OPERATIONS_ANNUAL'),
+        'price_enterprise_monthly' => env('STRIPE_PRICE_ENTERPRISE_MONTHLY', env('STRIPE_PRICE_ENTERPRISE')),
+        'price_enterprise_annual' => env('STRIPE_PRICE_ENTERPRISE_ANNUAL'),
     ],
 
     'chargily' => [

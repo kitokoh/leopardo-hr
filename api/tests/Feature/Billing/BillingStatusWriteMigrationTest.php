@@ -292,6 +292,49 @@ class BillingStatusWriteMigrationTest extends TestCase
         self::assertSame('active', $company->refresh()->status);
     }
 
+    public function test_annual_checkout_does_not_expire_after_one_month(): void
+    {
+        $company = $this->company();
+
+        $this->stripeEvent('checkout.session.completed', [
+            'metadata' => [
+                'company_id' => (string) $company->id,
+                'plan' => 'pilot',
+                'billing_period' => 'annual',
+            ],
+            'subscription' => 'sub_annual',
+            'customer' => 'cus_annual',
+        ]);
+
+        $subscription = Subscription::query()->where('company_id', $company->id)->firstOrFail();
+        $periodEnd = $subscription->current_period_end;
+
+        self::assertTrue($periodEnd->betweenIncluded(now()->addYear()->subMinutes(1), now()->addYear()->addMinutes(1)));
+    }
+
+    public function test_subscription_created_syncs_stripes_billing_period_timestamps(): void
+    {
+        $company = $this->company();
+        $subscription = $this->subscription($company, ['stripe_subscription_id' => 'sub_sync_period']);
+        $periodStart = now()->subDays(2)->startOfMinute();
+        $periodEnd = $periodStart->copy()->addYear();
+        $trialEnd = now()->addDays(5)->startOfMinute();
+
+        $this->stripeEvent('customer.subscription.created', [
+            'id' => 'sub_sync_period',
+            'status' => 'trialing',
+            'current_period_start' => $periodStart->getTimestamp(),
+            'current_period_end' => $periodEnd->getTimestamp(),
+            'trial_end' => $trialEnd->getTimestamp(),
+        ]);
+
+        $subscription->refresh();
+        self::assertSame($periodStart->getTimestamp(), $subscription->current_period_start->getTimestamp());
+        self::assertSame($periodEnd->getTimestamp(), $subscription->current_period_end->getTimestamp());
+        self::assertSame($trialEnd->getTimestamp(), $subscription->trial_ends_at->getTimestamp());
+        self::assertSame(SubscriptionStatus::Trial->value, $subscription->status);
+    }
+
     public function test_checkout_completed_reactivates_expired_subscription(): void
     {
         $company = $this->company();

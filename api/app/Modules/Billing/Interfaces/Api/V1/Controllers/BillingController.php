@@ -188,11 +188,12 @@ class BillingController extends Controller
 
         $validated = $request->validate([
             'plan' => ['required', Rule::in(PlanCode::values())],
+            'billing' => ['sometimes', Rule::in(['monthly', 'annual'])],
             'success_url' => 'required|url|max:500',
             'cancel_url' => 'required|url|max:500',
         ]);
 
-        if (! config('services.stripe.secret')) {
+        if (! $this->stripeService->isConfigured()) {
             return new JsonResponse([
                 'error' => 'STRIPE_NOT_CONFIGURED',
                 'message' => __('errors.STRIPE_NOT_CONFIGURED'),
@@ -205,6 +206,7 @@ class BillingController extends Controller
                 plan: $validated['plan'],
                 successUrl: $validated['success_url'],
                 cancelUrl: $validated['cancel_url'],
+                billingPeriod: $validated['billing'] ?? 'monthly',
             );
 
             return new JsonResponse([
@@ -213,6 +215,18 @@ class BillingController extends Controller
                     'session_id' => $session['session_id'],
                 ],
             ]);
+        } catch (\InvalidArgumentException $e) {
+            Log::warning('Stripe checkout configuration is incomplete', [
+                'company_id' => $company->id,
+                'plan' => $validated['plan'],
+                'billing' => $validated['billing'] ?? 'monthly',
+                'error' => $e->getMessage(),
+            ]);
+
+            return new JsonResponse([
+                'error' => 'STRIPE_PRICE_NOT_CONFIGURED',
+                'message' => __('errors.STRIPE_NOT_CONFIGURED'),
+            ], 503);
         } catch (\Throwable $e) {
             Log::error('Échec création session checkout Stripe', [
                 'company_id' => $company->id,

@@ -13,6 +13,7 @@ describe('portal API route messages i18n (#4863)', () => {
     'api.login_backend_error',
     'billing.checkout_unavailable',
     'billing.checkout_sandbox_message',
+    'billing.checkout_auth_required',
     'billing.checkout_failed',
     'billing.cancel_subscription_confirm',
     'billing.no_active_period',
