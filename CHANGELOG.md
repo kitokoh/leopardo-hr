@@ -4,6 +4,10 @@ Toutes les évolutions notables de ce projet sont documentées dans ce fichier.
 
 ## [Unreleased] — isolation tenant et idempotence des paiements
 
+### Administration plateforme mobile
+
+- L’application Super Admin mobile permet de consulter, configurer et tester les passerelles Stripe/Chargily et les connecteurs de plateforme; les secrets restent masqués et l’activation d’un connecteur attend un test réussi.
+
 ### Verinox — refonte en cours
 
 - Les tenants peuvent configurer un relais SMTP transactionnel pour les notifications d’employés : secrets chiffrés, TLS obligatoire, hôte DNS public épinglé, test d’authentification avant activation et remise en brouillon après modification. Les notifications par e-mail aux clients finaux restent hors périmètre.

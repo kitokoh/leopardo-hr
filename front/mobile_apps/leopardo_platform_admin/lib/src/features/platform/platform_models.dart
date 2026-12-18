@@ -351,8 +351,7 @@ class PlatformSupportTicket {
   final String? assignedTo;
 
   factory PlatformSupportTicket.fromJson(Map<String, dynamic> json) {
-    final company =
-        (json['company'] as Map?)?.cast<String, dynamic>() ?? {};
+    final company = (json['company'] as Map?)?.cast<String, dynamic>() ?? {};
     final assigned =
         (json['assigned_super_admin'] as Map?)?.cast<String, dynamic>();
     return PlatformSupportTicket(
@@ -360,9 +359,12 @@ class PlatformSupportTicket {
       subject: json['subject']?.toString() ?? '-',
       status: json['status']?.toString() ?? 'open',
       priority: json['priority']?.toString() ?? 'normal',
-      companyName: company['name']?.toString() ?? json['company_id']?.toString() ?? '-',
+      companyName:
+          company['name']?.toString() ?? json['company_id']?.toString() ?? '-',
       messagesCount: (json['messages_count'] as num?)?.toInt() ?? 0,
-      lastMessageAt: json['last_message_at']?.toString() ?? json['created_at']?.toString() ?? '',
+      lastMessageAt: json['last_message_at']?.toString() ??
+          json['created_at']?.toString() ??
+          '',
       createdAt: json['created_at']?.toString() ?? '',
       assignedTo: assigned?['name']?.toString(),
     );
@@ -387,7 +389,10 @@ class PlatformSupportTicketDetail {
       messages: msgs is List
           ? msgs
               .whereType<Map>()
-              .map((m) => PlatformTicketMessage.fromJson(m.cast<String, dynamic>()))
+              .map(
+                (m) =>
+                    PlatformTicketMessage.fromJson(m.cast<String, dynamic>()),
+              )
               .toList()
           : const [],
     );
@@ -448,15 +453,222 @@ class PlatformEdgeNode {
   bool get isOnline => status == 'online' || status == 'active';
 
   factory PlatformEdgeNode.fromJson(Map<String, dynamic> json) {
-    final company =
-        (json['company'] as Map?)?.cast<String, dynamic>() ?? {};
+    final company = (json['company'] as Map?)?.cast<String, dynamic>() ?? {};
     return PlatformEdgeNode(
       id: json['node_id']?.toString() ?? json['id']?.toString() ?? '-',
-      companyName: company['name']?.toString() ?? json['company_id']?.toString() ?? '-',
+      companyName:
+          company['name']?.toString() ?? json['company_id']?.toString() ?? '-',
       status: json['status']?.toString() ?? 'unknown',
       version: json['version']?.toString() ?? '-',
-      lastSyncAt: json['last_sync_at']?.toString() ?? json['updated_at']?.toString() ?? '',
+      lastSyncAt: json['last_sync_at']?.toString() ??
+          json['updated_at']?.toString() ??
+          '',
       employeesCount: (json['employees_count'] as num?)?.toInt() ?? 0,
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Payment gateways and platform connectors
+// ---------------------------------------------------------------------------
+
+class PlatformSecretStatus {
+  const PlatformSecretStatus({required this.configured, this.mask});
+
+  final bool configured;
+  final String? mask;
+
+  factory PlatformSecretStatus.fromJson(dynamic value) {
+    final json =
+        value is Map ? value.cast<String, dynamic>() : <String, dynamic>{};
+    return PlatformSecretStatus(
+      configured: json['configured'] == true || json['configured'] == 1,
+      mask: json['mask']?.toString(),
+    );
+  }
+}
+
+class PlatformPaymentGateway {
+  const PlatformPaymentGateway({
+    required this.gateway,
+    required this.mode,
+    required this.isActive,
+    required this.source,
+    required this.config,
+    required this.secrets,
+  });
+
+  final String gateway;
+  final String mode;
+  final bool isActive;
+  final String source;
+  final Map<String, dynamic> config;
+  final Map<String, PlatformSecretStatus> secrets;
+
+  factory PlatformPaymentGateway.fromJson(Map<String, dynamic> json) {
+    final configValue = json['config'];
+    final secretsValue = json['secrets'];
+    final secretMap = secretsValue is Map
+        ? secretsValue.cast<String, dynamic>()
+        : <String, dynamic>{};
+
+    return PlatformPaymentGateway(
+      gateway: json['gateway']?.toString() ?? '',
+      mode: json['mode']?.toString() ?? 'test',
+      isActive: json['is_active'] == true || json['is_active'] == 1,
+      source: json['source']?.toString() ?? 'none',
+      config: configValue is Map
+          ? configValue.cast<String, dynamic>()
+          : <String, dynamic>{},
+      secrets: secretMap.map(
+        (key, value) => MapEntry(key, PlatformSecretStatus.fromJson(value)),
+      ),
+    );
+  }
+}
+
+class PlatformConnectorField {
+  const PlatformConnectorField({
+    required this.key,
+    required this.label,
+    required this.type,
+    required this.required,
+    required this.secret,
+    required this.options,
+    required this.optionLabels,
+    this.placeholder,
+    this.help,
+  });
+
+  final String key;
+  final String label;
+  final String type;
+  final bool required;
+  final bool secret;
+  final List<String> options;
+  final Map<String, String> optionLabels;
+  final String? placeholder;
+  final String? help;
+
+  factory PlatformConnectorField.fromJson(Map<String, dynamic> json) {
+    final rawOptions = json['options'];
+    final options = <String>[];
+    final optionLabels = <String, String>{};
+    if (rawOptions is List) {
+      for (final rawOption in rawOptions) {
+        if (rawOption is Map) {
+          final item = rawOption.cast<String, dynamic>();
+          final value =
+              (item['value'] ?? item['key'] ?? item['label'] ?? '').toString();
+          if (value.isNotEmpty) {
+            options.add(value);
+            optionLabels[value] = (item['label'] ?? value).toString();
+          }
+        } else if (rawOption.toString().isNotEmpty) {
+          final value = rawOption.toString();
+          options.add(value);
+          optionLabels[value] = value;
+        }
+      }
+    }
+
+    return PlatformConnectorField(
+      key: json['key']?.toString() ?? '',
+      label: json['label']?.toString() ?? json['key']?.toString() ?? '',
+      type: json['type']?.toString() ?? 'text',
+      required: json['required'] == true || json['required'] == 1,
+      secret: json['secret'] == true || json['secret'] == 1,
+      options: options,
+      optionLabels: optionLabels,
+      placeholder: json['placeholder']?.toString(),
+      help: json['help']?.toString(),
+    );
+  }
+}
+
+class PlatformConnectorType {
+  const PlatformConnectorType({
+    required this.key,
+    required this.label,
+    required this.category,
+    required this.provider,
+    required this.docsUrl,
+    required this.fields,
+  });
+
+  final String key;
+  final String label;
+  final String category;
+  final String provider;
+  final String? docsUrl;
+  final List<PlatformConnectorField> fields;
+
+  factory PlatformConnectorType.fromJson(Map<String, dynamic> json) {
+    final rawFields = json['fields'];
+    return PlatformConnectorType(
+      key: json['key']?.toString() ?? '',
+      label: json['label']?.toString() ?? json['key']?.toString() ?? '',
+      category: json['category']?.toString() ?? '',
+      provider: json['provider']?.toString() ?? '',
+      docsUrl: json['docs_url']?.toString(),
+      fields: rawFields is List
+          ? rawFields
+              .whereType<Map>()
+              .map(
+                (field) => PlatformConnectorField.fromJson(
+                  field.cast<String, dynamic>(),
+                ),
+              )
+              .toList()
+          : const [],
+    );
+  }
+}
+
+class PlatformConnectorConnection {
+  const PlatformConnectorConnection({
+    required this.id,
+    required this.catalogKey,
+    required this.label,
+    required this.status,
+    required this.config,
+    required this.secrets,
+    required this.isDefault,
+    this.lastCheckStatus,
+    this.lastCheckedAt,
+  });
+
+  final int id;
+  final String catalogKey;
+  final String label;
+  final String status;
+  final Map<String, dynamic> config;
+  final Map<String, PlatformSecretStatus> secrets;
+  final bool isDefault;
+  final String? lastCheckStatus;
+  final String? lastCheckedAt;
+
+  factory PlatformConnectorConnection.fromJson(Map<String, dynamic> json) {
+    final configValue = json['config'];
+    final secretValue = json['secrets'];
+    final secretMap = secretValue is Map
+        ? secretValue.cast<String, dynamic>()
+        : <String, dynamic>{};
+
+    return PlatformConnectorConnection(
+      id: (json['id'] as num?)?.toInt() ?? 0,
+      catalogKey: json['catalog_key']?.toString() ?? '',
+      label: json['label']?.toString() ?? '',
+      status: json['status']?.toString() ?? 'draft',
+      config: configValue is Map
+          ? configValue.cast<String, dynamic>()
+          : <String, dynamic>{},
+      secrets: secretMap.map(
+        (key, value) => MapEntry(key, PlatformSecretStatus.fromJson(value)),
+      ),
+      isDefault: json['is_default'] == true || json['is_default'] == 1,
+      lastCheckStatus: json['last_check_status']?.toString(),
+      lastCheckedAt: json['last_checked_at']?.toString(),
     );
   }
 }
