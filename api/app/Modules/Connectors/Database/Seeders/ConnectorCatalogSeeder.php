@@ -398,6 +398,31 @@ class ConnectorCatalogSeeder extends Seeder
                     ['key' => 'language_code', 'label' => 'Langue du modèle', 'type' => 'text', 'required' => true, 'placeholder' => 'fr', 'help' => 'Code de langue exact du modèle approuvé dans WhatsApp Manager.'],
                 ],
             ],
+            [
+                'key' => 'smtp_transactional',
+                'category' => 'messaging',
+                'audience' => 'tenant',
+                'label' => 'E-mail SMTP transactionnel',
+                'provider' => 'SMTP',
+                'docs_url' => null,
+                'sort_order' => 410,
+                'field_schema' => [
+                    ['key' => 'host', 'label' => 'Nom d’hôte SMTP public', 'type' => 'text', 'required' => true, 'help' => 'Nom DNS public uniquement. Les adresses IP et hôtes du réseau privé sont refusés.'],
+                    ['key' => 'port', 'label' => 'Port', 'type' => 'select', 'required' => true, 'options' => [
+                        ['value' => '465', 'label' => '465 — TLS implicite'],
+                        ['value' => '587', 'label' => '587 — STARTTLS'],
+                        ['value' => '2525', 'label' => '2525 — STARTTLS'],
+                    ]],
+                    ['key' => 'encryption', 'label' => 'Chiffrement', 'type' => 'select', 'required' => true, 'options' => [
+                        ['value' => 'ssl', 'label' => 'TLS implicite'],
+                        ['value' => 'starttls', 'label' => 'STARTTLS'],
+                    ]],
+                    ['key' => 'username', 'label' => 'Utilisateur SMTP', 'type' => 'text', 'secret' => true, 'required' => true],
+                    ['key' => 'password', 'label' => 'Mot de passe SMTP', 'type' => 'password', 'secret' => true, 'required' => true],
+                    ['key' => 'from_address', 'label' => 'Adresse d’expédition vérifiée', 'type' => 'email', 'required' => true],
+                    ['key' => 'from_name', 'label' => 'Nom d’expédition', 'type' => 'text', 'required' => true],
+                ],
+            ],
 
             // ── Analytics (TENANT) ──
             [

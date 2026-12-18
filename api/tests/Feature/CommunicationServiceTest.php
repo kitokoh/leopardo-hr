@@ -168,6 +168,41 @@ class CommunicationServiceTest extends TestCase
         });
     }
 
+    public function test_active_tenant_smtp_fails_closed_for_a_private_relay(): void
+    {
+        config(['communication.providers.email' => 'mail', 'communication.email_retry.base_delay_ms' => 0]);
+        $employee = $this->employee();
+        NotificationPreference::query()->create([
+            'company_id' => $employee->company_id,
+            'employee_id' => $employee->id,
+            'email_enabled' => true,
+            'categories' => ['hr' => true],
+        ]);
+        ConnectorConnection::query()->create([
+            'company_id' => $employee->company_id,
+            'catalog_key' => 'smtp_transactional',
+            'label' => 'SMTP tenant',
+            'status' => 'active',
+            'config' => [
+                'host' => 'localhost',
+                'port' => '587',
+                'encryption' => 'starttls',
+                'from_address' => 'notifications@example.test',
+                'from_name' => 'Example',
+            ],
+            'secrets' => ['username' => 'user', 'password' => 'secret'],
+        ]);
+
+        $result = app(CommunicationService::class)->notifyEmployee($employee, 'absence_approved', [], ['email']);
+
+        $this->assertSame('failed', $result['results']['email']);
+        $this->assertDatabaseHas('communication_events', [
+            'employee_id' => $employee->id,
+            'channel' => 'email',
+            'status' => 'failed',
+        ]);
+    }
+
     public function test_quiet_hours_skip_external_channels_but_keep_app_notifications(): void
     {
         Carbon::setTestNow(Carbon::parse('2026-05-22 22:15:00', 'Africa/Algiers'));

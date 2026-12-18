@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Connectors\Infrastructure\Services;
 
 use App\Modules\Connectors\Domain\Models\ConnectorCatalogEntry;
+use App\Shared\Services\OutboundSmtpTransportFactory;
 use Illuminate\Support\Facades\Http;
 use Throwable;
 
@@ -41,6 +42,13 @@ class ConnectorConnectionTester
     /** Délai maximal d'un contrôle réseau, en secondes. */
     private const HTTP_TIMEOUT = 5;
 
+    private readonly OutboundSmtpTransportFactory $smtpTransportFactory;
+
+    public function __construct(?OutboundSmtpTransportFactory $smtpTransportFactory = null)
+    {
+        $this->smtpTransportFactory = $smtpTransportFactory ?? new OutboundSmtpTransportFactory;
+    }
+
     /**
      * Exécute le contrôle adapté au connecteur.
      *
@@ -50,6 +58,10 @@ class ConnectorConnectionTester
      */
     public function test(ConnectorCatalogEntry $entry, array $config, array $secrets): array
     {
+        if ($entry->key === 'smtp_transactional') {
+            return $this->testSmtp($config, $secrets);
+        }
+
         if ($entry->category === 'bank') {
             return $this->testBankAccount($config, $secrets);
         }
@@ -67,6 +79,51 @@ class ConnectorConnectionTester
                 .'la vérification exigerait un appel authentifié à l\'API du fournisseur, '
                 .'que la plateforme n\'exécute pas. La configuration est enregistrée telle quelle.',
         ];
+    }
+
+    /**
+     * Authenticates to the configured SMTP relay without sending a message.
+     *
+     * @param  array<string, mixed>  $config
+     * @param  array<string, string>  $secrets
+     * @return array{status: string, checks: list<array{key: string, ok: bool, detail: string}>, message: string}
+     */
+    private function testSmtp(array $config, array $secrets): array
+    {
+        $host = trim((string) ($config['host'] ?? ''));
+        $port = filter_var($config['port'] ?? null, FILTER_VALIDATE_INT);
+        $encryption = trim((string) ($config['encryption'] ?? ''));
+        $username = trim((string) ($secrets['username'] ?? ''));
+        $password = (string) ($secrets['password'] ?? '');
+
+        if ($host === '' || $port === false || ! in_array([$port, $encryption], [[465, 'ssl'], [587, 'starttls'], [2525, 'starttls']], true)
+            || $username === '' || $password === '') {
+            return [
+                'status' => 'invalid',
+                'checks' => [['key' => 'smtp_config', 'ok' => false, 'detail' => 'Hôte, port, chiffrement ou authentification incomplet.']],
+                'message' => 'Configuration SMTP incomplète.',
+            ];
+        }
+
+        try {
+            $transport = $this->smtpTransportFactory->make($host, $port, $encryption, $username, $password);
+            $transport->start();
+            $transport->stop();
+
+            return [
+                'status' => 'validated',
+                'checks' => [
+                    ['key' => 'smtp_tls_auth', 'ok' => true, 'detail' => 'Le relais SMTP public a accepté le chiffrement TLS et l’authentification. Aucun e-mail de test n’a été envoyé.'],
+                ],
+                'message' => 'Connexion SMTP et authentification vérifiées; aucun message de test n’a été envoyé.',
+            ];
+        } catch (Throwable) {
+            return [
+                'status' => 'unreachable',
+                'checks' => [['key' => 'smtp_tls_auth', 'ok' => false, 'detail' => 'Connexion TLS, authentification ou politique d’adresse du relais refusée.']],
+                'message' => 'Impossible de joindre ou d’authentifier ce relais SMTP; aucun secret ni détail réseau n’est exposé.',
+            ];
+        }
     }
 
     /**
