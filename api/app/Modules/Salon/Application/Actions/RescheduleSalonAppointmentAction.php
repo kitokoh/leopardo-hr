@@ -7,8 +7,8 @@ namespace App\Modules\Salon\Application\Actions;
 use App\Modules\Salon\Domain\Models\SalonAppointment;
 use App\Modules\Salon\Domain\Models\SalonService;
 use App\Modules\Salon\Domain\Models\SalonStaffMember;
-use App\Modules\Salon\Infrastructure\Services\SalonAvailabilityService;
 use App\Modules\Salon\Infrastructure\Services\SalonAppointmentService;
+use App\Modules\Salon\Infrastructure\Services\SalonAvailabilityService;
 use Illuminate\Support\Carbon;
 use Illuminate\Validation\ValidationException;
 

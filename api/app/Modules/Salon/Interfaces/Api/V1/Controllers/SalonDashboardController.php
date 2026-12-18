@@ -14,10 +14,10 @@ use App\Modules\Salon\Domain\Models\SalonAppointment;
 use App\Modules\Salon\Domain\Models\SalonClientNote;
 use App\Modules\Salon\Domain\Models\SalonProfile;
 use App\Modules\Salon\Infrastructure\Services\SalonAppointmentService;
+use App\Modules\Salon\Interfaces\Api\V1\Requests\RescheduleSalonAppointmentRequest;
 use App\Modules\Salon\Interfaces\Api\V1\Requests\SalonAgendaRequest;
 use App\Modules\Salon\Interfaces\Api\V1\Requests\StoreSalonAppointmentRequest;
 use App\Modules\Salon\Interfaces\Api\V1\Requests\StoreSalonClientNoteRequest;
-use App\Modules\Salon\Interfaces\Api\V1\Requests\RescheduleSalonAppointmentRequest;
 use App\Modules\Salon\Interfaces\Api\V1\Requests\TransitionSalonAppointmentRequest;
 use App\Modules\Salon\Interfaces\Api\V1\Requests\UpdateSalonSettingsRequest;
 use App\Modules\Salon\Interfaces\Api\V1\Traits\ChecksSalonSolution;
@@ -258,6 +258,7 @@ class SalonDashboardController extends Controller
             ], 422);
         }
 
+        /** @var array{start_at: string, staff_id?: int|null} $validated */
         $validated = $request->validated();
         $timezone = (string) (Salon::query()
             ->where('company_id', $actor->company_id)

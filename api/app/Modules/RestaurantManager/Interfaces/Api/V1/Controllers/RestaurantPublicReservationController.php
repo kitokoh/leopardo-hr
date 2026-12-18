@@ -15,8 +15,8 @@ use App\Modules\RestaurantManager\Infrastructure\Services\RestaurantPublicBranch
 use App\Modules\RestaurantManager\Interfaces\Api\V1\Requests\RestaurantPublicReservationAvailabilityRequest;
 use App\Modules\RestaurantManager\Interfaces\Api\V1\Requests\StoreRestaurantPublicReservationRequest;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 
 /**
  * #10165 — Réservation de table PUBLIQUE depuis la page par slug.
