@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mission main — état au 2026-12-15</title>
+<style>
+  :root {
+    --bg: #0f1115;
+    --panel: #171a21;
+    --panel-2: #1d222b;
+    --line: #2a303b;
+    --txt: #e6e9ef;
+    --muted: #8b93a3;
+    --ok: #3fb950;
+    --warn: #d29922;
+    --bad: #f85149;
+    --accent: #58a6ff;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--txt);
+    font: 15px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 40px 24px 72px; }
+  header { border-bottom: 1px solid var(--line); padding-bottom: 22px; margin-bottom: 32px; }
+  .eyebrow { color: var(--muted); font-size: 12px; letter-spacing: .09em; text-transform: uppercase; font-weight: 600; }
+  h1 { margin: 8px 0 6px; font-size: 30px; letter-spacing: -.02em; font-weight: 650; }
+  .sub { color: var(--muted); font-size: 14px; }
+  .sub code { color: var(--accent); }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-bottom: 34px; }
+  .card {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px;
+  }
+  .card .k { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .06em; font-weight: 600; }
+  .card .v { font-size: 26px; font-weight: 650; margin-top: 6px; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+  .card .n { color: var(--muted); font-size: 12.5px; margin-top: 3px; }
+  .v.ok { color: var(--ok); } .v.warn { color: var(--warn); } .v.bad { color: var(--bad); }
+
+  h2 { font-size: 15px; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); font-weight: 650; margin: 36px 0 14px; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th { text-align: left; color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .06em;
+       font-weight: 600; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+  td { padding: 11px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  tr:last-child td { border-bottom: none; }
+  tbody tr:hover { background: var(--panel-2); }
+  code { font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace; font-size: 12.5px; }
+  td code { background: var(--panel-2); padding: 1.5px 5px; border-radius: 4px; color: var(--accent); }
+  .num { text-align: right; font-variant-numeric: tabular-nums; }
+
+  .pill { display: inline-block; padding: 2px 8px; border-radius: 20px; font-size: 11.5px; font-weight: 650;
+          letter-spacing: .03em; white-space: nowrap; }
+  .p-ok { background: rgba(63,185,80,.14); color: var(--ok); }
+  .p-warn { background: rgba(210,153,34,.14); color: var(--warn); }
+  .p-bad { background: rgba(248,81,73,.14); color: var(--bad); }
+  .p-neutral { background: rgba(139,147,163,.14); color: var(--muted); }
+
+  .note { background: var(--panel); border: 1px solid var(--line); border-left: 3px solid var(--warn);
+          border-radius: 8px; padding: 14px 18px; margin: 14px 0; font-size: 14px; }
+  .note.good { border-left-color: var(--ok); }
+  .note.bad { border-left-color: var(--bad); }
+  .note strong { color: var(--txt); }
+  .note .why { color: var(--muted); font-size: 13.5px; margin-top: 6px; }
+
+  ul.todo { list-style: none; padding: 0; margin: 0; }
+  ul.todo li { background: var(--panel); border: 1px solid var(--line); border-radius: 8px;
+               padding: 13px 16px; margin-bottom: 9px; display: flex; gap: 12px; align-items: flex-start; }
+  ul.todo .tag { flex: 0 0 auto; margin-top: 1px; }
+
+  footer { margin-top: 44px; padding-top: 18px; border-top: 1px solid var(--line);
+           color: var(--muted); font-size: 12.5px; }
+  footer a { color: var(--accent); text-decoration: none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="eyebrow">Leopardo · mission PM</div>
+    <h1>Rendre <code>main</code> vert et propre</h1>
+    <div class="sub">État mesuré le 2026-12-15, heure d'Istanbul · dépôt <code>kitokoh/leopardo-hr</code></div>
+  </header>
+
+  <div class="grid">
+    <div class="card">
+      <div class="k">main</div>
+      <div class="v ok">65003e4</div>
+      <div class="n">0 écart avec origin/main</div>
+    </div>
+    <div class="card">
+      <div class="k">PR ouvertes</div>
+      <div class="v warn">1</div>
+      <div class="n">#10544 Verinox</div>
+    </div>
+    <div class="card">
+      <div class="k">Branches locales</div>
+      <div class="v warn">2</div>
+      <div class="n">main + pm/10544-verinox</div>
+    </div>
+    <div class="card">
+      <div class="k">Issues ouvertes</div>
+      <div class="v warn">7</div>
+      <div class="n">dont 2 bloquées par toi</div>
+    </div>
+  </div>
+
+  <h2>Ce qui est fait</h2>
+
+  <table>
+    <thead>
+      <tr><th style="width:90px">Réf.</th><th>Changement</th><th style="width:130px">Vérification</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>#10538</code></td>
+        <td><strong>Un CVE bloquait tout le déploiement dev.</strong> <code>masterminds/html5</code> 2.11.0
+            (dépendance de <code>dompdf</code>) portait 2 avis Composer, donc <code>Tests - Leopardo</code>
+            échouait, donc le gate de <code>deploy-main.yml</code> laissait <code>Deploy API + Web</code> en
+            <code>skipped</code> — sous un <em>vert global</em>. Passé en 2.13.0.</td>
+        <td><span class="pill p-ok">mergée</span><br><code>7d1baa6e74</code></td>
+      </tr>
+      <tr>
+        <td><code>#10544</code></td>
+        <td><strong>3 commits signés « dot ».</strong> Ce compte GitHub existe (créé en 2008), n'est pas
+            collaborateur du dépôt, n'apparaît nulle part ailleurs dans l'historique. C'était un
+            <code>git config user.name</code> local. Réécrits sur <code>kitokoh</code>, seul auteur réel.</td>
+        <td><span class="pill p-ok">corrigé</span></td>
+      </tr>
+      <tr>
+        <td><code>#10544</code></td>
+        <td><strong>3 workflows Verinox clonés → 1 workflow à matrice.</strong> 61 / 61 / 59 lignes identiques
+            à la variable près. Trois fichiers clones dérivent dès la première correction, et aucune garde
+            ne compare trois workflows entre eux.</td>
+        <td><span class="pill p-ok">YAML valide</span></td>
+      </tr>
+      <tr>
+        <td><code>#10532</code></td>
+        <td><strong>Le chiffre de l'issue était faux.</strong> Mesure sur l'arbre <em>commité</em> de main :
+            1 948 <code>.md</code> bruts, 26 générés exclus, soit <strong>1 922 comptés pour un plafond de
+            1 923</strong>. La garde est verte ; le vrai défaut est qu'elle ne tourne que sur les PR.</td>
+        <td><span class="pill p-ok">re-mesuré</span></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>Le piège que j'ai trouvé</h2>
+
+  <div class="note">
+    <strong>Un skip n'est pas une mesure.</strong>
+    <div class="why">
+      <code>deploy-main.yml</code> affichait <span class="pill p-ok">success</span> alors que son job de
+      déploiement était <code>skipped</code>. Un CVE dans une bibliothèque d'export PDF arrêtait toute la
+      chaîne de déploiement, et rien dans le message ne reliait les deux. Un gate de déploiement qui dépend
+      de la CI hérite de <em>toutes</em> ses causes de rouge.
+    </div>
+  </div>
+
+  <div class="note good">
+    <strong>Un compteur qui compte le disque ne mesure pas le dépôt.</strong>
+    <div class="why">
+      La même erreur s'est répétée trois fois cette session : <code>generate-readme-metrics.py</code>,
+      puis le budget documentaire de #10532. Un fichier non suivi, ou un répertoire généré non exclu,
+      fait dire au chiffre local autre chose que ce que la CI voit. La seule mesure qui vaille est
+      <code>git ls-tree</code>.
+    </div>
+  </div>
+
+  <h2>Ce qui reste, et ce qui dépend de toi</h2>
+
+  <ul class="todo">
+    <li>
+      <span class="tag pill p-warn">bloqué</span>
+      <div><strong>#10535 — renommage des verticales.</strong> 50 conflits. La branche renomme
+        <code>restaurants.leopardo.app</code> → <code>tablo.app</code> et
+        <code>sejours.leopardo.app</code> → <code>sejora.com</code>.
+        <div class="why">Un conflit de merge sur une marque est une question produit déguisée en conflit git.
+        Je ne décide pas à ta place qu'un domaine public change.</div></div>
+    </li>
+    <li>
+      <span class="tag pill p-warn">à trancher</span>
+      <div><strong>#10532 — budget documentaire.</strong> Maintenant re-mesuré et vert (1 922 / 1 923).
+        <div class="why">Reste à décider si la garde doit aussi tourner sur <code>main</code>, sinon une dérive
+        restera invisible jusqu'à la prochaine PR.</div></div>
+    </li>
+    <li>
+      <span class="tag pill p-neutral">en mesure</span>
+      <div><strong>#10544 — Verinox.</strong> Budgets relevés avec justification, identités normalisées,
+        workflow fusionné. Attend la CI.
+        <div class="why">Touche <code>PlatformPermission</code>, <code>PlatformRole</code>,
+        <code>UserAuthService</code> — trois fichiers de sécurité de la plateforme.</div></div>
+    </li>
+    <li>
+      <span class="tag pill p-neutral">attente</span>
+      <div><strong>#10533 / #10534</strong> — travail d'autres agents, poussé pour mesure.
+        <div class="why">Ne se merge pas sans que la CI l'ait mesuré.</div></div>
+    </li>
+  </ul>
+
+  <footer>
+    Rapport généré depuis les mesures réelles du dépôt (<code>git ls-tree</code>, <code>gh api</code>,
+    <code>gh run view</code>). Aucune valeur n'est estimée.
+  </footer>
+
+</div>
+</body>
+</html>
