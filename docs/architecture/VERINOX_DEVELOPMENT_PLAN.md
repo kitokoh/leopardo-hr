@@ -1,6 +1,6 @@
 # Plan d’exécution — refonte Verinox
 
-Dernière mise à jour : 16 décembre 2026. Branche de travail : `feature/verinox-connectors-surfaces`.
+Dernière mise à jour : 17 décembre 2026. Branche de travail : `feat/tenant-smtp-notifications`.
 
 ## Ordre des phases
 
@@ -17,7 +17,7 @@ Le chantier suit l’ordre demandé : **développement complet → vérification
 | 6. Domaines | Recherche, disponibilité, enregistrement, transfert, renouvellement, DNS et titulaire | Non développé | Registrar/API/sandbox et règles de titulaire connus; outbox, webhooks, reprises et sécurité vérifiés |
 | 7. Hébergement et e-mail | Plans, activation, quotas, migration, boîtes, suspension et résiliation | Non développé | Panel/hoster, API et règles d’exploitation connus; provisioning isolé et reprise testés |
 | 8. VDS, sauvegardes et revendeurs | Compute, console éphémère, snapshots, pare-feu, backup/restauration, délégation | Non développé | Hyperviseur, stockage backup, tarifs, limites, droits revendeur et procédures de restauration spécifiés |
-| 9. Exploitation transverse | Notifications, SLA, incidents, légalité/KVKK, export/suppression, observabilité et migrations | Boîte in-app, e-mail de réponse support avec préférence individuelle, export Verinox limité; WhatsApp tenant pour notifications d’employés avec modèle Utility requis; WhatsApp plateforme/clients, e-mail SMTP par tenant et tests de bout en bout restent à faire | Responsables, rétention, transport e-mail, consentements, secrets et procédure d’incident définis; export étendu aux futurs BC |
+| 9. Exploitation transverse | Notifications, SLA, incidents, légalité/KVKK, export/suppression, observabilité et migrations | Boîte in-app, e-mail de réponse support avec préférence individuelle, export Verinox limité; WhatsApp tenant pour notifications d’employés avec modèle Utility requis; SMTP tenant pour notifications d’employés avec authentification TLS, secrets chiffrés, test avant activation et hôte public épinglé; e-mail tenant aux clients finaux et WhatsApp plateforme/clients restent à faire | Responsables, rétention, transport e-mail, consentements, secrets et procédure d’incident définis; export étendu aux futurs BC |
 | 10. Vérifications | Tests API adversariaux, PostgreSQL/concurrence, web/accessibilité, migrations, builds web et Android/iOS des apps retenues | Différé jusqu’à fin du développement | Verdicts sur un même SHA; parcours e-mail, isolation, support, inscriptions mobiles, MFA opérateur et permissions vérifiés; analyse Flutter et APK Android des apps Verinox; échecs corrigés et suites réellement exécutées |
 | 11. Livraison | CI, secrets, sauvegarde/restauration, rollback et préparation de bascule | Différé après vérifications et décision utilisateur | Revue du SHA final, CI verte, rollback répétable; mise en production reste une autorisation distincte |
 
@@ -44,6 +44,8 @@ Les surfaces publiques utilisent maintenant les URL produit historiques utiles, 
 Les apps mobiles Verinox sont séparées des identités Leopardo : `front/mobile_apps/verinox_customer` utilise la session client `user_api` pour l’inscription vérifiée, les espaces et le support; `front/mobile_apps/verinox_admin` utilise la session super-admin avec MFA pour l’annuaire et la file de support. Les permissions et les audits restent imposés par l’API. La CI analyse ces deux apps et construit leurs APK de débogage; elles ne simulent aucun service commercial. La distribution Firebase/store attend des projets, identifiants et secrets propres à Verinox.
 
 Le connecteur WhatsApp Business tenant est câblé aux notifications d’employés. Le dispatcher résout les secrets depuis la connexion active du tenant courant avec un scope d’entreprise explicite; les secrets restent chiffrés en base. Les tenants doivent renseigner un modèle Utility approuvé par Meta avec exactement deux paramètres texte (titre et message). La voie historique configurée par environnement reste inchangée. L’administration plateforme n’expose pas encore ce réglage et WhatsApp pour les clients finaux de la marketplace ou de Verinox reste à développer : téléphone vérifié, consentement, modèle et livraison adaptés à ces audiences sont nécessaires.
+
+Le connecteur SMTP tenant est ajouté pour les notifications d’employés : transport TLS authentifié, relais joignable sur DNS public uniquement, adresse d’expédition déclarée et secrets chiffrés. Un test de connexion sans envoi de message doit réussir dans les dernières 24 heures avant activation; toute modification invalide ce test et remet la connexion en brouillon. En l’absence de connecteur actif, le transport e-mail plateforme garde son comportement. Cette tranche ne couvre pas les clients finaux de marketplace ni les clients Verinox : leurs préférences, consentements, flux transactionnels et preuves de livraison restent à définir.
 
 ## Règle de suivi
 

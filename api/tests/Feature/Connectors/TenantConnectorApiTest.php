@@ -8,6 +8,7 @@ use App\Core\Auth\Domain\Models\Employee;
 use App\Core\Tenant\Domain\Models\Company;
 use App\Modules\Connectors\Database\Seeders\ConnectorCatalogSeeder;
 use App\Modules\Connectors\Domain\Models\ConnectorConnection;
+use App\Shared\Services\OutboundSmtpTransportFactory;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Laravel\Sanctum\Sanctum;
@@ -74,6 +75,7 @@ class TenantConnectorApiTest extends TestCase
         $this->assertContains('shopify', $keys);
         $this->assertContains('stripe', $keys); // audience `both`
         $this->assertContains('stripe_connect', $keys); // audience `both`
+        $this->assertContains('smtp_transactional', $keys);
 
         // …et les banques de la PLATEFORME ne le sont jamais.
         $this->assertNotContains('bank_transfer', $keys);
@@ -291,5 +293,52 @@ class TenantConnectorApiTest extends TestCase
 
         $this->deleteJson("/api/v1/connectors/connections/{$id}")->assertNoContent();
         $this->assertNull(ConnectorConnection::query()->find($id));
+    }
+
+    public function test_smtp_connection_requires_a_recent_successful_test_and_changes_reset_it(): void
+    {
+        $company = $this->company();
+        Sanctum::actingAs($this->manager($company));
+
+        $created = $this->postJson('/api/v1/connectors/connections', [
+            'catalog_key' => 'smtp_transactional',
+            'label' => 'SMTP tenant',
+            'config' => [
+                'host' => 'smtp.example.com',
+                'port' => '587',
+                'encryption' => 'starttls',
+                'from_address' => 'notifications@example.com',
+                'from_name' => 'Example',
+            ],
+            'secrets' => ['username' => 'smtp-user', 'password' => 'smtp-secret'],
+        ])->assertCreated()
+            ->assertJsonPath('data.secrets.password.configured', true);
+
+        $id = (int) $created->json('data.id');
+        $this->patchJson("/api/v1/connectors/connections/{$id}/status", ['status' => 'active'])
+            ->assertStatus(409)
+            ->assertJsonPath('error', 'CONNECTOR_SMTP_TEST_REQUIRED');
+
+        $connection = ConnectorConnection::query()->findOrFail($id);
+        $connection->forceFill(['last_check_status' => 'validated', 'last_checked_at' => now()])->save();
+        $this->patchJson("/api/v1/connectors/connections/{$id}/status", ['status' => 'active'])
+            ->assertOk()
+            ->assertJsonPath('data.status', 'active');
+
+        $this->patchJson("/api/v1/connectors/connections/{$id}", ['config' => ['host' => 'relay.example.com']])
+            ->assertOk()
+            ->assertJsonPath('data.status', 'draft')
+            ->assertJsonPath('data.last_check_status', null);
+
+        $connection->refresh();
+        $this->assertSame('smtp-secret', ($connection->secrets ?? [])['password'] ?? null);
+    }
+
+    public function test_smtp_transport_rejects_local_hosts_without_opening_a_connection(): void
+    {
+        $this->expectException(\RuntimeException::class);
+        $this->expectExceptionMessage('public DNS hostname');
+
+        (new OutboundSmtpTransportFactory)->make('localhost', 587, 'starttls', 'user', 'secret');
     }
 }
