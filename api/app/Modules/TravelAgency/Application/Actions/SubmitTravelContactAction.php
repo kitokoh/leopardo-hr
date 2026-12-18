@@ -6,9 +6,7 @@ namespace App\Modules\TravelAgency\Application\Actions;
 
 use App\Core\Tenant\Domain\Models\Company;
 use App\Core\Tenant\TenantManager;
-use App\Modules\TravelAgency\Application\Services\TravelNotificationConsentRegistry;
 use App\Modules\TravelAgency\Domain\Models\TravelCustomerContact;
-use App\Modules\TravelAgency\Domain\Models\TravelNotificationConsent;
 use App\Modules\TravelAgency\Infrastructure\Services\TravelOutboxPublisher;
 use Illuminate\Support\Facades\DB;
 
@@ -28,7 +26,7 @@ class SubmitTravelContactAction
 {
     public function __construct(
         private readonly TravelOutboxPublisher $outbox,
-        private readonly TravelNotificationConsentRegistry $consentRegistry,
+        private readonly \App\Modules\TravelAgency\Application\Services\TravelNotificationConsentRegistry $consentRegistry,
     ) {}
 
     /**
@@ -113,14 +111,14 @@ class SubmitTravelContactAction
                         $this->consentRegistry->grant(
                             (string) $company->id,
                             $email,
-                            TravelNotificationConsent::CHANNEL_MAIL,
+                            \App\Modules\TravelAgency\Domain\Models\TravelNotificationConsent::CHANNEL_MAIL,
                             'contact_form',
                         );
                     } else {
                         $this->consentRegistry->revoke(
                             (string) $company->id,
                             $email,
-                            TravelNotificationConsent::CHANNEL_MAIL,
+                            \App\Modules\TravelAgency\Domain\Models\TravelNotificationConsent::CHANNEL_MAIL,
                         );
                     }
                 }
