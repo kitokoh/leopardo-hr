@@ -13,6 +13,7 @@ use App\Modules\TravelAgency\Domain\Enums\BookingStatus;
 use App\Modules\TravelAgency\Domain\Exceptions\PermanentOutboxException;
 use App\Modules\TravelAgency\Domain\Models\TravelBooking;
 use App\Modules\TravelAgency\Domain\Models\TravelCustomerContact;
+use App\Modules\TravelAgency\Application\Services\TravelNotificationConsentRegistry;
 use App\Modules\TravelAgency\Domain\Models\TravelNotificationConsent;
 use App\Modules\TravelAgency\Infrastructure\Services\TravelNotificationConsumer;
 use App\Shared\Contracts\Notification\TenantSmtpEmailSender;
@@ -124,13 +125,14 @@ class TravelNotificationConsumerTest extends TestCase
         $contact = app(TenantManager::class)->withinTenant($this->company, fn (): TravelCustomerContact => TravelCustomerContact::factory()->create([
             'phone' => '+237 6 12 34 56 78',
         ]));
-        app(TenantManager::class)->withinTenant($this->company, fn (): TravelNotificationConsent => TravelNotificationConsent::query()->create([
-            'company_id' => $this->company->id,
-            'contact_identifier' => $contact->phone,
-            'channel' => TravelNotificationConsent::CHANNEL_WHATSAPP,
-            'source' => 'booking',
-            'granted_at' => now(),
-        ]));
+        app(TenantManager::class)->withinTenant($this->company, function () use ($contact): void {
+            app(TravelNotificationConsentRegistry::class)->grant(
+                (string) $this->company->id,
+                (string) $contact->phone,
+                TravelNotificationConsent::CHANNEL_WHATSAPP,
+                'booking',
+            );
+        });
         $booking = $this->makeBooking(['customer_contact_id' => $contact->id]);
         $credentials = \Mockery::mock(TenantWhatsAppCredentialsProvider::class);
         $credentials->shouldReceive('forCompany')
