@@ -42,7 +42,13 @@ class PlatformPaymentGatewayController extends Controller
 
     /** Champs de config non secrets acceptés, par passerelle. */
     private const CONFIG_FIELDS = [
-        'stripe' => ['price_pilot', 'price_operations', 'price_enterprise'],
+        'stripe' => [
+            // Legacy keys remain accepted during settings migration.
+            'price_pilot', 'price_operations', 'price_enterprise',
+            'price_pilot_monthly', 'price_pilot_annual',
+            'price_operations_monthly', 'price_operations_annual',
+            'price_enterprise_monthly', 'price_enterprise_annual',
+        ],
         'chargily' => [],
     ];
 
@@ -245,6 +251,18 @@ class PlatformPaymentGatewayController extends Controller
         $config = [];
         foreach (self::CONFIG_FIELDS[$gateway] as $field) {
             $config[$field] = $resolved[$field] ?? '';
+        }
+
+        // Present legacy monthly Price IDs under their new interval keys so
+        // existing installations can save settings without losing them.
+        if ($gateway === 'stripe') {
+            foreach (['pilot', 'operations', 'enterprise'] as $plan) {
+                $monthly = 'price_'.$plan.'_monthly';
+                $legacy = 'price_'.$plan;
+                if (($config[$monthly] ?? '') === '' && ($resolved[$legacy] ?? '') !== '') {
+                    $config[$monthly] = $resolved[$legacy];
+                }
+            }
         }
 
         return [

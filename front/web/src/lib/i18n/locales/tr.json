@@ -2312,6 +2312,7 @@
     "checkout_sandbox_message": "Simüle edilmiş ödeme (sandbox modu). Karttan ücret alınmaz.",
     "checkout_unavailable": "Çevrimiçi ödeme geçici olarak kullanılamıyor. support@leopardo-rh.com adresinden destek ile iletişime geçin.",
     "checkout_failed": "Ödeme oturumu oluşturulamadı.",
+    "checkout_auth_required": "Abone olmadan önce çalışma alanınıza giriş yapın.",
     "redirect_url_invalid": "Yönlendirme URL'leri yetkili siteye ait olmalıdır.",
     "ai_credits": {
       "title": "Yapay zeka kredileri",

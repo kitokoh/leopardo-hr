@@ -25,6 +25,7 @@ jest.mock('@/lib/backend-url', () => ({
 
 const mockCookieStore = {
   set: jest.fn(),
+  delete: jest.fn(),
   get: jest.fn(() => undefined),
 };
 
@@ -38,6 +39,7 @@ beforeEach(() => {
   jest.clearAllMocks();
   global.fetch = mockFetch as unknown as typeof fetch;
   mockCookieStore.set.mockClear();
+  mockCookieStore.delete.mockClear();
   mockCookieStore.get.mockClear();
 });
 
@@ -75,9 +77,43 @@ describe('GET /api/v1/auth/google/callback', () => {
       'valid-token-123',
       expect.objectContaining({ httpOnly: true, path: '/' })
     );
+    expect(mockCookieStore.delete).toHaveBeenCalledWith('leopardo_google_next');
     // Le fetch cible bien le backend, pas une URL Render en dur.
     const backendUrl = mockFetch.mock.calls[0]?.[0] as string;
     expect(backendUrl).toContain('https://backend.example.com/api/v1/auth/google/callback');
+  });
+
+  it('retourne le compte vers le chemin interne demandé avant la connexion Google', async () => {
+    const requestedNext = '/business/checkout?plan=pilot&billing=annual';
+    mockCookieStore.get.mockReturnValueOnce({ value: requestedNext } as never);
+    mockFetch.mockResolvedValueOnce(
+      new Response(JSON.stringify({ token: 'valid-token-123' }), {
+        status: 200,
+        headers: { 'content-type': 'application/json' },
+      })
+    );
+
+    const response = await GET(callbackRequest('valid-code'));
+    const location = new URL(response.headers.get('location') as string);
+
+    expect(location.pathname).toBe('/business/checkout');
+    expect(location.searchParams.get('plan')).toBe('pilot');
+    expect(location.searchParams.get('billing')).toBe('annual');
+  });
+
+  it('rejette une destination externe et conserve le retour vers le tableau de bord', async () => {
+    mockCookieStore.get.mockReturnValueOnce({ value: '//attacker.example/path' } as never);
+    mockFetch.mockResolvedValueOnce(
+      new Response(JSON.stringify({ token: 'valid-token-123' }), {
+        status: 200,
+        headers: { 'content-type': 'application/json' },
+      })
+    );
+
+    const response = await GET(callbackRequest('valid-code'));
+
+    expect(response.headers.get('location')).toContain('/dashboard');
+    expect(response.headers.get('location')).not.toContain('attacker.example');
   });
 
   it('redirige vers ?error=google_no_account quand le backend répond 401 UNKNOWN_ACCOUNT', async () => {

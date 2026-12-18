@@ -153,7 +153,14 @@ Future<void> _editGateway(
 ) async {
   final l10n = context.l10n;
   final configKeys = gateway.gateway == 'stripe'
-      ? const ['price_pilot', 'price_operations', 'price_enterprise']
+      ? const [
+          'price_pilot_monthly',
+          'price_pilot_annual',
+          'price_operations_monthly',
+          'price_operations_annual',
+          'price_enterprise_monthly',
+          'price_enterprise_annual',
+        ]
       : const <String>[];
   final secretKeys = gateway.gateway == 'stripe'
       ? const ['secret_key', 'webhook_secret']
@@ -326,9 +333,12 @@ Future<void> _testGateway(
 }
 
 String _gatewayConfigLabel(String key) => switch (key) {
-      'price_pilot' => 'Stripe Price ID · Pilot',
-      'price_operations' => 'Stripe Price ID · Operations',
-      'price_enterprise' => 'Stripe Price ID · Enterprise',
+      'price_pilot_monthly' => 'Stripe Price ID · Pilot · monthly',
+      'price_pilot_annual' => 'Stripe Price ID · Pilot · annual',
+      'price_operations_monthly' => 'Stripe Price ID · Operations · monthly',
+      'price_operations_annual' => 'Stripe Price ID · Operations · annual',
+      'price_enterprise_monthly' => 'Stripe Price ID · Enterprise · monthly',
+      'price_enterprise_annual' => 'Stripe Price ID · Enterprise · annual',
       _ => key,
     };
 

@@ -8864,9 +8864,12 @@
       "stripe": {
         "secret_key": "Clé secrète (sk_…)",
         "webhook_secret": "Webhook secret (whsec_…)",
-        "price_pilot": "Price ID — offre Pilot",
-        "price_operations": "Price ID — offre Operations",
-        "price_enterprise": "Price ID — offre Enterprise"
+        "price_pilot_monthly": "Price ID — Pilot · mensuel",
+        "price_pilot_annual": "Price ID — Pilot · annuel",
+        "price_operations_monthly": "Price ID — Operations · mensuel",
+        "price_operations_annual": "Price ID — Operations · annuel",
+        "price_enterprise_monthly": "Price ID — Enterprise · mensuel",
+        "price_enterprise_annual": "Price ID — Enterprise · annuel"
       },
       "chargily": {
         "api_key": "Clé API",

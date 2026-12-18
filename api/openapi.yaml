@@ -10033,6 +10033,13 @@ paths:
                   - pilot
                   - operations
                   - enterprise
+                billing:
+                  type: string
+                  enum:
+                  - monthly
+                  - annual
+                  default: monthly
+                  description: Selects the matching configured Stripe Price ID and is recorded in session metadata.
                 success_url:
                   type: string
                   format: uri
@@ -10064,7 +10071,7 @@ paths:
         '500':
           description: Echec de creation de la session Stripe
         '503':
-          description: Stripe non configure sur cet environnement
+          description: Stripe non configure par environnement ou par les reglages plateforme
   /billing/collections:
     get:
       operationId: api_get_billing_collections
@@ -49095,7 +49102,7 @@ paths:
                   type: boolean
                 config:
                   type: object
-                  description: Config non secrete (stripe — price_pilot, price_operations, price_enterprise)
+                  description: Config non secrete (Stripe Price IDs par offre et par periode mensuelle/annuelle; anciens IDs mensuels restent compatibles)
                   additionalProperties:
                     type: string
                     nullable: true

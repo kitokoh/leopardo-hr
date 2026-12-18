@@ -119,7 +119,7 @@ class AiCreditController extends Controller
             ]);
         }
 
-        if (! config('services.stripe.secret')) {
+        if (! $this->stripeService->isConfigured()) {
             return new JsonResponse([
                 'error' => 'STRIPE_NOT_CONFIGURED',
                 'message' => __('errors.STRIPE_NOT_CONFIGURED'),

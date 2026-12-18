@@ -29,8 +29,8 @@ interface PaymentGatewayConfigProviderInterface
      * Configuration résolue d'une passerelle, précédence BDD → env.
      *
      * Forme (les clés absentes valent chaîne vide) :
-     *  - stripe : secret_key, webhook_secret, price_pilot, price_operations,
-     *    price_enterprise, mode, source ;
+     *  - stripe : secret_key, webhook_secret, interval-specific plan Price IDs
+     *    (with legacy monthly IDs accepted during migration), mode, source ;
      *  - chargily : api_key, webhook_secret, mode, source.
      *
      * `source` ∈ {database, env, none} indique d'où viennent les secrets.

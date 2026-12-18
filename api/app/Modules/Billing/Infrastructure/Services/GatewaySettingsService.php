@@ -71,6 +71,18 @@ class GatewaySettingsService implements PaymentGatewayConfigProviderInterface
                 $merged[$key] = $value;
             }
         }
+        if ($gateway === 'stripe') {
+            // Existing active rows may still store only the legacy monthly
+            // Price IDs. Treat those as database overrides for the new
+            // interval-specific keys, even when environment defaults exist.
+            foreach (['pilot', 'operations', 'enterprise'] as $plan) {
+                $monthly = 'price_'.$plan.'_monthly';
+                $legacy = 'price_'.$plan;
+                if (($row[$monthly] ?? '') === '' && ($row[$legacy] ?? '') !== '') {
+                    $merged[$monthly] = $row[$legacy];
+                }
+            }
+        }
         $merged['source'] = self::SOURCE_DATABASE;
 
         return $this->resolved[$gateway] = $merged;
@@ -204,6 +216,12 @@ class GatewaySettingsService implements PaymentGatewayConfigProviderInterface
                 'price_pilot' => strval(config('services.stripe.price_pilot') ?? ''),
                 'price_operations' => strval(config('services.stripe.price_operations') ?? ''),
                 'price_enterprise' => strval(config('services.stripe.price_enterprise') ?? ''),
+                'price_pilot_monthly' => strval(config('services.stripe.price_pilot_monthly') ?? config('services.stripe.price_pilot') ?? ''),
+                'price_pilot_annual' => strval(config('services.stripe.price_pilot_annual') ?? ''),
+                'price_operations_monthly' => strval(config('services.stripe.price_operations_monthly') ?? config('services.stripe.price_operations') ?? ''),
+                'price_operations_annual' => strval(config('services.stripe.price_operations_annual') ?? ''),
+                'price_enterprise_monthly' => strval(config('services.stripe.price_enterprise_monthly') ?? config('services.stripe.price_enterprise') ?? ''),
+                'price_enterprise_annual' => strval(config('services.stripe.price_enterprise_annual') ?? ''),
                 'mode' => 'live',
             ];
         }
