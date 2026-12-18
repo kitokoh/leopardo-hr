@@ -1,6 +1,6 @@
 # Plan d’exécution — refonte Verinox
 
-Dernière mise à jour : 17 décembre 2026. Branche de travail : `feat/tenant-smtp-notifications`.
+Dernière mise à jour : 18 décembre 2026. Branche de travail : `feat/platform-mission-integration`.
 
 ## Ordre des phases
 
