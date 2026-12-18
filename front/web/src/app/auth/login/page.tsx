@@ -38,6 +38,20 @@ const emptySubscribe = () => () => {};
 
 const ADMIN_FALLBACK_PATH = '/dashboard';
 
+function safeInternalPath(path: string | null): string | null {
+  if (!path || !path.startsWith('/') || path.startsWith('//') || path.includes('\\')) {
+    return null;
+  }
+  return path;
+}
+
+function signupHref(requestedNext: string | null): string {
+  const next = safeInternalPath(requestedNext);
+  if (!next) return '/signup';
+  const params = new URLSearchParams({ next });
+  return `/signup?${params.toString()}`;
+}
+
 type DemoPersona = {
   email: string;
   name: string;
@@ -78,13 +92,8 @@ function resolvePostLoginTarget(user: StoredAuthUser, requestedNext: string | nu
 
   // A checkout entry point may send a signed-in tenant back to its selected
   // plan after authentication. Accept internal paths only to prevent open redirects.
-  if (
-    requestedNext?.startsWith('/') &&
-    !requestedNext.startsWith('//') &&
-    !requestedNext.includes('\\')
-  ) {
-    return requestedNext;
-  }
+  const safeNext = safeInternalPath(requestedNext);
+  if (safeNext) return safeNext;
 
   // ADR-0039 — l'espace client vit sur une origine dédiée. `/dashboard` est
   // servi par le proxy Next qui répond 307 vers cette origine : une navigation
@@ -133,13 +142,8 @@ function googleAuthHref(requestedNext: string | null): string {
   // QA #2277 : passer par le proxy Next.js (même origine) pour que le
   // cookie de session soit posé sur le domaine vitrine, pas sur l'API.
   const params = new URLSearchParams();
-  if (
-    requestedNext?.startsWith('/') &&
-    !requestedNext.startsWith('//') &&
-    !requestedNext.includes('\\')
-  ) {
-    params.set('next', requestedNext);
-  }
+  const safeNext = safeInternalPath(requestedNext);
+  if (safeNext) params.set('next', safeNext);
   const query = params.toString();
   return `/api/v1/auth/google${query ? `?${query}` : ''}`;
 }
@@ -796,7 +800,7 @@ function LoginInner() {
                   {showGoogleSignupCta && !error ? (
                     <p className="mt-2">
                       <Link
-                        href="/signup"
+                        href={signupHref(searchParams.get('next'))}
                         className="font-black text-emerald-700 underline underline-offset-2 transition hover:text-emerald-900"
                       >
                         {labels.login.errors.googleNoAccountCta} <span aria-hidden="true">→</span>
@@ -901,7 +905,7 @@ function LoginInner() {
                   démarrer un essai depuis l’écran de connexion (#7231). */}
               <p className="text-center text-sm text-slate-600 dark:text-slate-400">
                 <Link
-                  href="/signup"
+                  href={signupHref(searchParams.get('next'))}
                   className="font-black text-emerald-700 underline-offset-4 transition hover:text-emerald-900 hover:underline"
                 >
                   {i18nT(locale, 'user_auth.no_account')}
