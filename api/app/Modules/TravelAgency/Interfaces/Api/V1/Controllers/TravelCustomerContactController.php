@@ -7,12 +7,15 @@ namespace App\Modules\TravelAgency\Interfaces\Api\V1\Controllers;
 use App\Core\Auth\Domain\Models\Employee;
 use App\Http\Controllers\Controller;
 use App\Modules\TravelAgency\Application\Actions\TravelManualNotificationAction;
+use App\Modules\TravelAgency\Application\Services\TravelNotificationConsentRegistry;
 use App\Modules\TravelAgency\Domain\Models\TravelCustomerContact;
+use App\Modules\TravelAgency\Domain\Models\TravelNotificationConsent;
 use App\Modules\TravelAgency\Interfaces\Api\V1\Requests\NotifyTravelContactRequest;
 use App\Modules\TravelAgency\Interfaces\Api\V1\Requests\UpdateTravelContactConsentChannelRequest;
 use App\Modules\TravelAgency\Interfaces\Api\V1\Requests\UpdateTravelContactConsentRequest;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 /**
  * TRAVEL-910 (#6113) — Notifications manuelles (legacy gv-back) via les
@@ -30,7 +33,10 @@ class TravelCustomerContactController extends Controller
      */
     private const CONSENT_CHANNELS = ['email', 'sms', 'whatsapp'];
 
-    public function __construct(private readonly TravelManualNotificationAction $notify) {}
+    public function __construct(
+        private readonly TravelManualNotificationAction $notify,
+        private readonly TravelNotificationConsentRegistry $consentRegistry,
+    ) {}
 
     /**
      * TRAVEL-913 (#6421) — Liste admin des contacts voyageurs (tenant-scoped).
@@ -142,7 +148,19 @@ class TravelCustomerContactController extends Controller
         }
 
         if ($fill !== []) {
-            $travelCustomerContact->forceFill($fill)->save();
+            DB::transaction(function () use ($travelCustomerContact, $fill, $changes): void {
+                $travelCustomerContact->forceFill($fill)->save();
+
+                foreach ($changes as $column => $value) {
+                    if ($value !== null) {
+                        $this->syncConsentRecord(
+                            $travelCustomerContact,
+                            str_replace('_consent_given', '', (string) $column),
+                            (bool) $value,
+                        );
+                    }
+                }
+            });
         }
 
         return response()->json(['data' => [
@@ -195,18 +213,49 @@ class TravelCustomerContactController extends Controller
         $channel = (string) $request->validated('channel');
         $given = $request->boolean('given');
 
-        $travelCustomerContact->forceFill(["{$channel}_consent_given" => $given]);
-        if ($given) {
+        DB::transaction(function () use ($travelCustomerContact, $channel, $given): void {
             $travelCustomerContact->forceFill([
-                "{$channel}_consent_at" => $travelCustomerContact->{"{$channel}_consent_at"} ?? now(),
-            ]);
-        }
-        $travelCustomerContact->save();
+                "{$channel}_consent_given" => $given,
+                "{$channel}_consent_at" => now(),
+            ])->save();
+            $this->syncConsentRecord($travelCustomerContact, $channel, $given);
+        });
 
         return response()->json(['data' => [
             'id' => $travelCustomerContact->id,
             'channel' => $channel,
             'given' => $given,
         ]]);
+    }
+
+    private function syncConsentRecord(TravelCustomerContact $contact, string $channel, bool $given): void
+    {
+        $consentChannel = $channel === 'email' ? TravelNotificationConsent::CHANNEL_MAIL : $channel;
+        $identifier = $channel === 'email' ? $contact->email : $contact->phone;
+
+        if ($given && $channel === 'email' && (! is_string($identifier) || filter_var(trim($identifier), FILTER_VALIDATE_EMAIL) === false)) {
+            abort(422, __('validation.email', ['attribute' => 'email']));
+        }
+
+        if ($given && (! is_string($identifier) || trim($identifier) === '')) {
+            abort(422, __('validation.required', ['attribute' => $channel === 'email' ? 'email' : 'phone']));
+        }
+
+        if (! is_string($identifier) || trim($identifier) === '') {
+            return;
+        }
+
+        if ($given) {
+            $this->consentRegistry->grant(
+                (string) $contact->company_id,
+                $identifier,
+                $consentChannel,
+                'tenant_contact_record',
+            );
+
+            return;
+        }
+
+        $this->consentRegistry->revoke((string) $contact->company_id, $identifier, $consentChannel);
     }
 }

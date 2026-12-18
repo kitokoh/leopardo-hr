@@ -6,7 +6,9 @@ namespace App\Modules\TravelAgency\Application\Actions;
 
 use App\Core\Tenant\Domain\Models\Company;
 use App\Core\Tenant\TenantManager;
+use App\Modules\TravelAgency\Application\Services\TravelNotificationConsentRegistry;
 use App\Modules\TravelAgency\Domain\Models\TravelCustomerContact;
+use App\Modules\TravelAgency\Domain\Models\TravelNotificationConsent;
 use App\Modules\TravelAgency\Infrastructure\Services\TravelOutboxPublisher;
 use Illuminate\Support\Facades\DB;
 
@@ -24,7 +26,10 @@ use Illuminate\Support\Facades\DB;
  */
 class SubmitTravelContactAction
 {
-    public function __construct(private readonly TravelOutboxPublisher $outbox) {}
+    public function __construct(
+        private readonly TravelOutboxPublisher $outbox,
+        private readonly TravelNotificationConsentRegistry $consentRegistry,
+    ) {}
 
     /**
      * @param  array<string, mixed>  $data
@@ -73,41 +78,52 @@ class SubmitTravelContactAction
             abort(404, 'Company introuvable.');
         }
 
-        app(TenantManager::class)->withinTenant($company, function () use ($company, $data, $email, $firstName, $lastName, $consentGiven): void {
-            DB::transaction(function () use ($company, $data, $email, $firstName, $lastName, $consentGiven): void {
+        app(TenantManager::class)->withinTenant($company, function () use ($company, $data, $email, $phone, $firstName, $lastName, $consentGiven): void {
+            DB::transaction(function () use ($company, $data, $email, $phone, $firstName, $lastName, $consentGiven): void {
                 // Sans email, il n'y a pas de cle de registre de consentement
                 // (contrainte unique (company_id, email)) : un contact
                 // « telephone seul » produit un lead CRM sans ecriture RGPD,
                 // ce qui est le comportement attendu (TRAVEL-416).
-                if ($email === null || $email === '') {
-                    return;
+                if ($email !== null && $email !== '') {
+                    /** @var TravelCustomerContact|null $contact */
+                    $contact = TravelCustomerContact::query()->where('email', $email)->first();
+
+                    if ($contact instanceof TravelCustomerContact) {
+                        $contact->forceFill([
+                            'first_name' => $firstName !== '' ? $firstName : ($data['name'] ?? $contact->first_name),
+                            'last_name' => $lastName !== '' ? $lastName : $contact->last_name,
+                            'phone' => $phone ?? $contact->phone,
+                            'email_consent_given' => $consentGiven,
+                            'email_consent_at' => now(),
+                        ])->save();
+                    } else {
+                        TravelCustomerContact::query()->create([
+                            'company_id' => $company->id,
+                            'first_name' => $firstName !== '' ? $firstName : ($data['name'] ?? null),
+                            'last_name' => $lastName !== '' ? $lastName : null,
+                            'email' => $email,
+                            'phone' => $phone,
+                            'email_consent_given' => $consentGiven,
+                            'email_consent_at' => now(),
+                            'metadata_json' => null,
+                        ]);
+                    }
+
+                    if ($consentGiven) {
+                        $this->consentRegistry->grant(
+                            (string) $company->id,
+                            $email,
+                            TravelNotificationConsent::CHANNEL_MAIL,
+                            'contact_form',
+                        );
+                    } else {
+                        $this->consentRegistry->revoke(
+                            (string) $company->id,
+                            $email,
+                            TravelNotificationConsent::CHANNEL_MAIL,
+                        );
+                    }
                 }
-
-                /** @var TravelCustomerContact|null $contact */
-                $contact = TravelCustomerContact::query()->where('email', $email)->first();
-
-                if ($contact instanceof TravelCustomerContact) {
-                    $contact->forceFill([
-                        'first_name' => $firstName !== '' ? $firstName : ($data['name'] ?? $contact->first_name),
-                        'last_name' => $lastName !== '' ? $lastName : $contact->last_name,
-                        'phone' => $data['phone'] ?? $contact->phone,
-                        'email_consent_given' => $consentGiven,
-                        'email_consent_at' => $contact->email_consent_at ?? now(),
-                    ])->save();
-
-                    return;
-                }
-
-                TravelCustomerContact::query()->create([
-                    'company_id' => $company->id,
-                    'first_name' => $firstName !== '' ? $firstName : ($data['name'] ?? null),
-                    'last_name' => $lastName !== '' ? $lastName : null,
-                    'email' => $email,
-                    'phone' => $data['phone'] ?? null,
-                    'email_consent_given' => $consentGiven,
-                    'email_consent_at' => now(),
-                    'metadata_json' => null,
-                ]);
             });
         });
 
@@ -122,7 +138,7 @@ class SubmitTravelContactAction
             'first_name' => $firstName !== '' ? $firstName : null,
             'last_name' => $lastName !== '' ? $lastName : null,
             'email' => $email,
-            'phone' => $data['phone'] ?? null,
+            'phone' => $phone,
             'message' => $message,
             'submitted_at' => now()->toIso8601String(),
             // Deux cles pour le meme engagement : `consent_email` est le nom

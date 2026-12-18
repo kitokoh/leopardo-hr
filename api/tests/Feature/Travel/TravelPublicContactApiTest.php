@@ -7,6 +7,7 @@ namespace Tests\Feature\Travel;
 use App\Core\Tenant\Domain\Models\Company;
 use App\Core\Tenant\TenantManager;
 use App\Modules\TravelAgency\Domain\Models\TravelCustomerContact;
+use App\Modules\TravelAgency\Domain\Models\TravelNotificationConsent;
 use App\Modules\TravelAgency\Domain\Models\TravelOutboxEvent;
 use Illuminate\Support\Facades\URL;
 use Tests\RefreshTenantDatabase;
@@ -90,6 +91,15 @@ class TravelPublicContactApiTest extends TestCase
         $contact = TravelCustomerContact::query()->where('email', 'aline.public@example.com')->firstOrFail();
         self::assertTrue($contact->email_consent_given, 'consentement email enregistré');
         self::assertSame($this->company->id, $contact->company_id);
+        $this->tenants->withinTenant($this->company, function (): void {
+            self::assertDatabaseHas('travel_notification_consents', [
+                'company_id' => $this->company->id,
+                'contact_identifier' => 'aline.public@example.com',
+                'channel' => TravelNotificationConsent::CHANNEL_MAIL,
+                'source' => 'contact_form',
+                'revoked_at' => null,
+            ]);
+        });
     }
 
     public function test_public_contact_requires_consent(): void
