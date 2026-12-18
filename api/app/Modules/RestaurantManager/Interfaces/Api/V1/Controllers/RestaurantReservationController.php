@@ -12,6 +12,7 @@ use App\Modules\RestaurantManager\Domain\Enums\ReservationStatus;
 use App\Modules\RestaurantManager\Domain\Models\RestaurantBranch;
 use App\Modules\RestaurantManager\Domain\Models\RestaurantReservation;
 use App\Modules\RestaurantManager\Interfaces\Api\V1\Controllers\Concerns\ScopesRestaurantBranchListings;
+use App\Modules\RestaurantManager\Interfaces\Api\V1\Requests\DepositRestaurantReservationRequest;
 use App\Modules\RestaurantManager\Interfaces\Api\V1\Requests\StoreRestaurantReservationRequest;
 use App\Modules\RestaurantManager\Interfaces\Api\V1\Requests\UpdateRestaurantReservationRequest;
 use App\Modules\RestaurantManager\Interfaces\Api\V1\Resources\RestaurantReservationResource;
@@ -20,12 +21,12 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 
 /**
- * RESTO-601 (#6206) — Réservations CRUD + check-in/no-show + conflit 409.
+ * RESTO-601 (#6206) â€” RÃ©servations CRUD + check-in/no-show + conflit 409.
  *
- * Création : idempotente (rejeu `idempotency_key` → même réservation),
- * référence RSV- générée, conflit de créneau (±2h sur la même table) → 409
+ * CrÃ©ation : idempotente (rejeu `idempotency_key` â†’ mÃªme rÃ©servation),
+ * rÃ©fÃ©rence RSV- gÃ©nÃ©rÃ©e, conflit de crÃ©neau (Â±2h sur la mÃªme table) â†’ 409
  * (repository existsOverlapping). Transitions : confirm / check-in /
- * no-show / cancel / complete. 404 sûr cross-tenant.
+ * no-show / cancel / complete. 404 sÃ»r cross-tenant.
  */
 class RestaurantReservationController extends Controller
 {
@@ -85,7 +86,7 @@ class RestaurantReservationController extends Controller
             }
         }
 
-        // Conflit de créneau : même table, fenêtre ±2h (spec §4.3) → 409.
+        // Conflit de crÃ©neau : mÃªme table, fenÃªtre Â±2h (spec Â§4.3) â†’ 409.
         if ($this->reservations->existsOverlapping(
             $actor->company_id,
             (int) $data['branch_id'],
@@ -124,8 +125,8 @@ class RestaurantReservationController extends Controller
             abort(404);
         }
 
-        // #7599 — lecture ressource-scopée : un employé sans assignation ne
-        // lit plus les données métier dès que le scoping est actif.
+        // #7599 â€” lecture ressource-scopÃ©e : un employÃ© sans assignation ne
+        // lit plus les donnÃ©es mÃ©tier dÃ¨s que le scoping est actif.
         if ($actor->cannot('view', $restaurantReservation)) {
             abort(403, __('errors.RESOURCE_ACCESS_DENIED'));
         }
@@ -175,7 +176,7 @@ class RestaurantReservationController extends Controller
         return $this->transition($request, $restaurantReservation, 'cancel');
     }
 
-    public function deposit(Request $request, RestaurantReservation $restaurantReservation): JsonResponse
+    public function deposit(DepositRestaurantReservationRequest $request, RestaurantReservation $restaurantReservation): JsonResponse
     {
         /** @var Employee $actor */
         $actor = $request->user();
@@ -188,10 +189,6 @@ class RestaurantReservationController extends Controller
             abort(403);
         }
 
-        $request->validate([
-            'amount_minor' => ['required', 'integer', 'min:1'],
-        ]);
-
         if ($restaurantReservation->deposit_minor !== null && (int) $restaurantReservation->deposit_minor > 0) {
             return response()->json(['message' => __('restaurant.reservation.deposit_exists')], 422);
         }
@@ -200,10 +197,10 @@ class RestaurantReservationController extends Controller
             return response()->json(['message' => __('restaurant.reservation.deposit_on_terminated')], 422);
         }
 
-        // `amount_minor` est validé `integer|min:1` juste au-dessus : l'annotation
-        // porte cet invariant jusqu'au modèle (`int<0, max>|null`).
+        // `amount_minor` est validÃ© `integer|min:1` juste au-dessus : l'annotation
+        // porte cet invariant jusqu'au modÃ¨le (`int<0, max>|null`).
         /** @var int<1, max> $depositMinor */
-        $depositMinor = (int) $request->input('amount_minor');
+        $depositMinor = (int) $request->validated('amount_minor');
 
         $restaurantReservation->deposit_minor = $depositMinor;
         $restaurantReservation->save();
