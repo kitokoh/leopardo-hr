@@ -4,7 +4,8 @@ Issue #9591. Ce document décrit le déploiement **conditionnel par vitrine** de
 surfaces grand public, et la procédure d'ajout d'une verticale.
 
 > **Production actuelle : Cloudflare Workers.** Le déploiement de production
-> des huit vitrines est porté par `deploy-prod.yml`, sur tag de release, et
+> des huit vitrines est porté par `deploy-prod.yml`, lancé manuellement après
+> création et validation d’un tag de release, et
 > appelle `infra/cloudflare/deploy-nextjs-cf.mjs`. Le workflow Vercel décrit
 > plus bas reste un canal distinct de preview/dispatch ; ses entrées
 > `PENDING_VERCEL_SURFACES` ne bloquent pas le déploiement Cloudflare.
