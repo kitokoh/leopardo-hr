@@ -82,8 +82,21 @@ Points critiques à renseigner dans `/opt/leopardo/.env` :
 
 ## 4. Déploiement & Rollback
 
-- **Déclenchement automatique** : pousser un tag `vX.Y.Z` sur `HEAD` de `main`.
-- **Déclenchement ciblé** : `gh workflow run deploy-prod.yml -f tag=vX.Y.Z -f target=all|api-only|fronts-only|surfaces-only`.
+- **Déclenchement** : après création d'un tag `vX.Y.Z` sur `main`, lancer
+  explicitement le workflow avec `gh workflow run deploy-prod.yml --ref main
+  -f tag=vX.Y.Z -f target=all|api-only|fronts-only|surfaces-only`. Le workflow
+  ne se déclenche plus automatiquement sur un push de tag : cette étape permet
+  de livrer l'API et les fronts à des moments distincts.
+- **Parcours Salon/Restaurant** : le code API, le portail `front/web` (dont les
+  parcours Salon) et la vitrine Restaurant autonome sont des cibles distinctes.
+  Pour publier ensemble une tranche qui touche ces trois surfaces, choisir
+  `target=all`. `surfaces-only` ne met à jour ni l'API ni le portail Salon ;
+  `fronts-only` ne met pas à jour l'API. Le déploiement mobile de
+  `leopardo_public` suit son workflow de distribution mobile séparé.
+- Les domaines personnalisés doivent déjà être reliés aux Workers dans le
+  compte Cloudflare Fronts et répondre en HTTPS avant d'être annoncés comme
+  disponibles. Le déploiement du Worker et son URL `workers.dev` ne prouvent
+  pas à eux seuls que le domaine canonique est provisionné.
 - **Rollback API automatique** : si le nouveau conteneur `api` ne répond pas `"status":"ok"` sur `/api/v1/health`, `deploy-release.sh` restaure automatiquement l'image Docker précédente.
 - **Sauvegarde & restauration DB** :
   - Automatique toutes les nuits à `02:25 UTC` (`/etc/cron.d/leopardo-prod-backup`) + snapshot pré-déploiement à chaque release.

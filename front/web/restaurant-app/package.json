@@ -9,10 +9,8 @@
     "smoke": "node scripts/smoke-routes.mjs",
     "start": "next start -p 3010",
     "typecheck": "tsc --noEmit",
-    "preview:cloudflare": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
-    "deploy:cloudflare": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
-    "upload:cloudflare": "opennextjs-cloudflare build && opennextjs-cloudflare upload",
-    "cf-typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts"
+    "preview:cloudflare": "node ../../../infra/cloudflare/deploy-nextjs-cf.mjs --app-dir front/web/restaurant-app --install-dir front/web --dry-run",
+    "deploy:cloudflare": "node ../../../infra/cloudflare/deploy-nextjs-cf.mjs --app-dir front/web/restaurant-app --install-dir front/web"
   },
   "dependencies": {
     "@hookform/resolvers": "^7.0.10",
@@ -30,7 +28,6 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@opennextjs/cloudflare": "1.20.0",
     "@playwright/test": "^1.65.2",
     "@tailwindcss/postcss": "^4",
     "@testing-library/jest-dom": "^8.0.0",
@@ -48,8 +45,7 @@
     "jest-environment-jsdom": "^30.5.2",
     "tailwindcss": "^4",
     "typescript": "^5.9.3",
-    "typescript-eslint": "^8.74.0",
-    "wrangler": "4.86.0"
+    "typescript-eslint": "^8.74.0"
   },
   "overrides": {
     "postcss": "^8.5.23",

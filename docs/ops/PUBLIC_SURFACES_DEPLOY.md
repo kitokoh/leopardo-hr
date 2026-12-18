@@ -3,6 +3,12 @@
 Issue #9591. Ce document décrit le déploiement **conditionnel par vitrine** des
 surfaces grand public, et la procédure d'ajout d'une verticale.
 
+> **Production actuelle : Cloudflare Workers.** Le déploiement de production
+> des huit vitrines est porté par `deploy-prod.yml`, sur tag de release, et
+> appelle `infra/cloudflare/deploy-nextjs-cf.mjs`. Le workflow Vercel décrit
+> plus bas reste un canal distinct de preview/dispatch ; ses entrées
+> `PENDING_VERCEL_SURFACES` ne bloquent pas le déploiement Cloudflare.
+
 ## Principe
 
 Un front n'est redéployé que si du code qui le concerne a changé — même règle
@@ -28,12 +34,20 @@ vitrines désynchronisées.
 
 ## Topologie
 
-Un projet Vercel indépendant par vitrine, avec `rootDirectory:
-front/web/<vertical>-app`. Les huit racines Next existent désormais. Elles
-partagent les dépendances du workspace `front/web` et importent les modules
-métier communs depuis `front/web/src`; chaque projet conserve son domaine, son
-cache et son rollback. La configuration Vercel de production est reportée à
-une phase ultérieure, comme prévu pour cette mission.
+En production, `deploy-prod.yml` publie `front/web`, `front/dashboard` et les
+huit apps `front/web/*-app` comme Workers Cloudflare. Les apps partagent le
+lockfile du workspace `front/web` et importent le code métier commun depuis
+`front/web/src`. Le helper Cloudflare central injecte les URL d'API et de site
+du workflow dans le build et la configuration Worker temporaire ; ne pas
+committer de valeurs propres à un environnement dans une config Wrangler
+d'application. Les commandes Cloudflare de `restaurant-app` délèguent à ce
+même helper.
+
+Le workflow Vercel décrit dans cette page est indépendant du déploiement de
+production Cloudflare. Il peut servir aux previews et aux déploiements lancés
+manuellement lorsque les projets et secrets Vercel sont configurés. Les huit
+racines Next restent compatibles avec ce canal, mais la production officielle
+ne dépend pas de Vercel.
 
 **Exception à réconcilier avant le déploiement Travel.** `docs/ops/DOMAINS.md`
 consigne deux anciens projets Travel avec `rootDirectory: front/travel-web`,
@@ -43,7 +57,7 @@ leur présence dans le registre ne prouve donc ni que le code source existe
 encore, ni que ces projets utilisent le modèle du workspace courant. Vérifier
 les anciens projets et leur dépôt au moment de configurer le déploiement Travel.
 
-Pour chaque projet, activer **Include source files outside of the Root
+Pour chaque projet Vercel, activer **Include source files outside of the Root
 Directory** : les apps importent encore le noyau, les pages et les composants
 partagés depuis `front/web/src`. La CI couvre les huit builds et leurs tests de
 frontière; le détecteur relance les surfaces concernées quand du code partagé
@@ -130,12 +144,12 @@ Ajouter une verticale à cette liste est un acte explicite : une verticale
 oubliée ferait échouer `push main` faute de secrets, ce qui est visible — c'est
 le comportement voulu par #7994 §4.
 
-## Verticales temporairement non déployées
+## Verticales sans déploiement Vercel automatique
 
-Les huit verticales figurent dans `PENDING_VERCEL_SURFACES` jusqu'à la phase de
-déploiement : projets Vercel, racines, variables, domaines et secrets doivent
-être configurés et vérifiés. Ainsi cette mission prépare la livraison sans
-publier en production.
+Les huit verticales figurent dans `PENDING_VERCEL_SURFACES` tant que leur
+déploiement Vercel automatique n'est pas vérifié : projets Vercel, racines,
+variables, domaines et secrets doivent être configurés. Cet état ne désactive
+pas les Workers Cloudflare du workflow de release `deploy-prod.yml`.
 
 Ces verticales sont déclarées dans `PENDING_VERCEL_SURFACES` de
 `dev-hub/tools/detect-changed-surfaces.sh`. Elles restent dans `surfaces` (le
@@ -191,6 +205,22 @@ git diff --name-only origin/main...HEAD | bash dev-hub/tools/detect-changed-surf
 # Parité vitrines ↔ déploiement
 bash dev-hub/tools/check-public-surfaces-deploy-parity.sh
 ```
+
+Pour prévisualiser l'app Restaurant sur Cloudflare depuis `front/web`, passer
+les paramètres explicitement afin d'éviter un déploiement avec une cible
+implicite :
+
+```bash
+npm run preview:cloudflare --workspace=leopardo-restaurant-web -- \
+  --worker-name leopardo-resto-prod \
+  --api-base-url https://api.example.com/api/v1 \
+  --site-url https://restaurants.example.com
+```
+
+La commande `deploy:cloudflare` utilise le même helper pour un déploiement
+effectif. En production, utiliser le workflow `deploy-prod.yml` depuis un tag
+validé sur `main` afin que le verdict, les identifiants de déploiement et les
+autres composants publiés restent cohérents.
 
 ## Publication côté tenant
 
