@@ -10,6 +10,7 @@
  */
 
 import { useCallback, useEffect, useState } from 'react';
+import Link from 'next/link';
 import {
   createSalonTimeOff,
   deleteSalonTimeOff,
@@ -46,15 +47,28 @@ function timeToMinutes(value: string): number {
   return h * 60 + m;
 }
 
+const CURRENCIES = [
+  ['EUR', 'Euro'],
+  ['TRY', 'Livre turque'],
+  ['USD', 'Dollar américain'],
+  ['GBP', 'Livre sterling'],
+  ['CHF', 'Franc suisse'],
+  ['CAD', 'Dollar canadien'],
+  ['AUD', 'Dollar australien'],
+  ['MAD', 'Dirham marocain'],
+] as const;
+
 export default function SalonSettingsPage() {
   return (
     <SalonAccessGate>
-      {({ salonName, isOwner }) => <SettingsContent salonName={salonName} isOwner={isOwner} />}
+      {({ salonName, isOwner, dashboard }) => (
+        <SettingsContent salonName={salonName} isOwner={isOwner} timezone={dashboard.timezone} />
+      )}
     </SalonAccessGate>
   );
 }
 
-function SettingsContent({ salonName, isOwner }: { salonName: string; isOwner: boolean }) {
+function SettingsContent({ salonName, isOwner, timezone }: { salonName: string; isOwner: boolean; timezone: string }) {
   const [settings, setSettings] = useState<SalonPublic | null>(null);
   const [hours, setHours] = useState<SalonHour[]>([]);
   const [timeOff, setTimeOff] = useState<
@@ -65,6 +79,7 @@ function SettingsContent({ salonName, isOwner }: { salonName: string; isOwner: b
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [linkCopied, setLinkCopied] = useState(false);
 
   const [offForm, setOffForm] = useState({ staff_id: '', start_at: '', end_at: '', reason: '' });
 
@@ -146,6 +161,18 @@ function SettingsContent({ salonName, isOwner }: { salonName: string; isOwner: b
     }
   }
 
+  async function copyPublicLink() {
+    if (!settings) return;
+    const url = `${window.location.origin}/coiffure/${encodeURIComponent(settings.slug)}`;
+    try {
+      await navigator.clipboard.writeText(url);
+      setLinkCopied(true);
+      window.setTimeout(() => setLinkCopied(false), 2500);
+    } catch {
+      setError('Le lien n’a pas pu être copié. Ouvrez la vitrine puis copiez son adresse.');
+    }
+  }
+
   if (!isOwner) {
     return (
       <SalonShell salonName={salonName} isOwner={false}>
@@ -176,6 +203,29 @@ function SettingsContent({ salonName, isOwner }: { salonName: string; isOwner: b
           {saved}
         </div>
       ) : null}
+
+      <SalonCard className="mt-5">
+        <h2 className="font-serif text-xl">Vitrine publique</h2>
+        <p className="mt-1 text-sm text-[#6B5D4D]">
+          Partagez ce lien avec vos clients pour présenter le salon et recevoir des demandes de rendez-vous.
+        </p>
+        <code className="mt-3 block break-all rounded-xl bg-white px-3 py-2 text-sm text-[#5C4F41]">
+          {`/coiffure/${settings.slug}`}
+        </code>
+        <div className="mt-3 flex flex-wrap gap-2">
+          <Link
+            href={`/coiffure/${settings.slug}`}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex min-h-[44px] items-center rounded-full border border-[#14110F]/20 px-5 text-sm font-semibold hover:border-[#B87333] hover:text-[#B87333]"
+          >
+            Prévisualiser la vitrine
+          </Link>
+          <SalonButton variant="outline" onClick={copyPublicLink}>
+            {linkCopied ? 'Lien copié' : 'Copier le lien'}
+          </SalonButton>
+        </div>
+      </SalonCard>
 
       {/* Identité */}
       <SalonCard className="mt-5">
@@ -222,8 +272,23 @@ function SettingsContent({ salonName, isOwner }: { salonName: string; isOwner: b
             <input
               className={inputClass}
               value={settings.timezone}
+              placeholder="Europe/Paris"
               onChange={(e) => setSettings({ ...settings, timezone: e.target.value })}
             />
+          </Field>
+          <Field label="Devise des prix">
+            <select
+              className={inputClass}
+              value={settings.currency}
+              onChange={(e) => setSettings({ ...settings, currency: e.target.value })}
+            >
+              {!CURRENCIES.some(([code]) => code === settings.currency) ? (
+                <option value={settings.currency}>{settings.currency} — devise actuelle</option>
+              ) : null}
+              {CURRENCIES.map(([code, label]) => (
+                <option key={code} value={code}>{code} — {label}</option>
+              ))}
+            </select>
           </Field>
         </div>
         <div className="mt-4">
@@ -350,7 +415,7 @@ function SettingsContent({ salonName, isOwner }: { salonName: string; isOwner: b
               <li key={item.id} className="flex items-center justify-between gap-3 py-2.5">
                 <div>
                   <p className="text-sm">
-                    {formatDateShort(item.start_at)} → {formatDateShort(item.end_at)}
+                    {formatDateShort(item.start_at, timezone)} → {formatDateShort(item.end_at, timezone)}
                   </p>
                   <p className="text-xs text-[#8A7A66]">
                     {item.staff_id

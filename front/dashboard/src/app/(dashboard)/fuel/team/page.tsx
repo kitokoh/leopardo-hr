@@ -11,6 +11,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { UsersRound } from 'lucide-react';
 import { ModulePageShell } from '@/components/module-page-shell';
 import { apiFetch } from '@/lib/api-client';
+import { localDateInputValue } from '@/lib/date-input';
 import { getPreferredLocale } from '@/lib/i18n';
 import { t } from '@/lib/i18n/locale-catalog';
 import { Badge, EmptyState, Section, type BadgeTone } from '../_components/fuel-ui';
@@ -34,7 +35,7 @@ type Assignment = {
 type EmployeeOption = { id: number; label: string };
 
 function todayIso(): string {
-  return new Date().toISOString().slice(0, 10);
+  return localDateInputValue();
 }
 
 /** Tonalité d'un statut de présence (miroir de `FuelShiftPresenceService`). */

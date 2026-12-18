@@ -43,6 +43,7 @@ final class SalonAvailabilityService
         SalonService $service,
         SalonStaffMember $staff,
         Carbon $date,
+        ?int $ignoreAppointmentId = null,
     ): array {
         $weekday = (int) $date->isoWeekday();
 
@@ -66,6 +67,10 @@ final class SalonAvailabilityService
             ->where('company_id', $companyId)
             ->where('staff_id', $staff->id)
             ->whereNotIn('status', SalonAppointment::NON_BLOCKING_STATUSES)
+            ->when(
+                $ignoreAppointmentId !== null,
+                fn ($query) => $query->where('id', '!=', $ignoreAppointmentId),
+            )
             ->where('start_at', '<', $close)
             ->where('end_at', '>', $open)
             ->get(['start_at', 'end_at'])

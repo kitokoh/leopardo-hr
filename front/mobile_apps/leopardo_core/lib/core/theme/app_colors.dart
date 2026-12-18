@@ -541,4 +541,18 @@ class AppColors {
   static const Color verinoxOperationsAccent = Color(0xFFE2E9E6);
   static const Color verinoxOperationsBackground = Color(0xFFF7F9F7);
   static const Color verinoxOperationsText = Color(0xFF62767A);
+  /// Salon — action principale (cuivre).
+  static const Color surfaceSalonPrimary = Color(0xFFB87333);
+
+  /// Salon — accent (cuivre clair).
+  static const Color surfaceSalonAccent = Color(0xFFD6A06A);
+
+  /// Salon — fond crème.
+  static const Color surfaceSalonSurface = Color(0xFFF7F1E8);
+
+  /// Salon — texte encre.
+  static const Color surfaceSalonOnSurface = Color(0xFF14110F);
+
+  /// Salon — texte secondaire.
+  static const Color surfaceSalonMuted = Color(0xFF6B5D4D);
 }

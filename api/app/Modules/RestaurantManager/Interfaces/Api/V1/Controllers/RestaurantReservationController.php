@@ -9,6 +9,7 @@ use App\Http\Controllers\Controller;
 use App\Modules\RestaurantManager\Application\Actions\ReservationAction;
 use App\Modules\RestaurantManager\Domain\Contracts\RestaurantReservationRepositoryInterface;
 use App\Modules\RestaurantManager\Domain\Enums\ReservationStatus;
+use App\Modules\RestaurantManager\Domain\Models\RestaurantBranch;
 use App\Modules\RestaurantManager\Domain\Models\RestaurantReservation;
 use App\Modules\RestaurantManager\Interfaces\Api\V1\Controllers\Concerns\ScopesRestaurantBranchListings;
 use App\Modules\RestaurantManager\Interfaces\Api\V1\Requests\StoreRestaurantReservationRequest;
@@ -67,6 +68,12 @@ class RestaurantReservationController extends Controller
 
         $data = $request->validated();
 
+        $branch = RestaurantBranch::query()
+            ->where('company_id', $actor->company_id)
+            ->findOrFail((int) $data['branch_id']);
+        $timezone = (string) ($branch->timezone ?: config('app.timezone', 'UTC'));
+        $reservedAt = Carbon::parse((string) $data['reserved_at'], $timezone);
+
         if (isset($data['idempotency_key'])) {
             $existing = RestaurantReservation::query()
                 ->where('company_id', $actor->company_id)
@@ -83,7 +90,7 @@ class RestaurantReservationController extends Controller
             $actor->company_id,
             (int) $data['branch_id'],
             isset($data['table_id']) ? (int) $data['table_id'] : null,
-            Carbon::parse($data['reserved_at']),
+            $reservedAt,
             (int) ($data['covers'] ?? 1),
         )) {
             abort(409, 'This table is already reserved on an overlapping slot.');
@@ -95,7 +102,7 @@ class RestaurantReservationController extends Controller
             'customer_contact_id' => $data['customer_contact_id'] ?? null,
             'contact_name' => $data['contact_name'],
             'contact_phone' => $data['contact_phone'],
-            'reserved_at' => $data['reserved_at'],
+            'reserved_at' => $reservedAt,
             'covers' => $data['covers'] ?? 1,
             'table_id' => $data['table_id'] ?? null,
             'zone_id' => $data['zone_id'] ?? null,

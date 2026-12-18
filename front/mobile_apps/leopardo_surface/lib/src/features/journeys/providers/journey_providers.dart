@@ -11,6 +11,7 @@ import '../data/careers_gateway.dart';
 import '../data/pharmacy_gateway.dart';
 import '../data/vertical_directory_gateway.dart';
 import '../data/market_trade_gateway.dart';
+import '../data/salon_gateway.dart';
 import '../../discovery/providers/discovery_providers.dart';
 
 /// Client HTTP des parcours — un seul par application, comme la découverte.
@@ -84,4 +85,9 @@ final marketSellerGatewayProvider = Provider<MarketSellerGateway>(
 /// n'exposant que des catégories, pas des produits.
 final tradeGatewayProvider = Provider<TradeGateway>(
   (ref) => TradeGateway(ref.watch(journeyApiProvider)),
+);
+
+/// Verticale Salon — consultation publique par slug et réservation directe.
+final salonGatewayProvider = Provider<SalonGateway>(
+  (ref) => SalonGateway(ref.watch(journeyApiProvider)),
 );

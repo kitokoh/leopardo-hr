@@ -66,7 +66,11 @@ export default function SalonBookingPage() {
     if (!slug) return;
     let alive = true;
     fetchSalonPublic(slug)
-      .then((payload) => alive && setData(payload))
+      .then((payload) => {
+        if (!alive) return;
+        setData(payload);
+        setDate(todayIso(payload.salon.timezone));
+      })
       .catch(() => alive && setLoadError('Ce salon est introuvable.'));
     return () => {
       alive = false;
@@ -95,7 +99,10 @@ export default function SalonBookingPage() {
     if (step === 2) void loadSlots();
   }, [step, loadSlots]);
 
-  const days = useMemo(() => Array.from({ length: 14 }, (_, i) => addDaysIso(todayIso(), i)), []);
+  const days = useMemo(
+    () => Array.from({ length: 14 }, (_, i) => addDaysIso(todayIso(data?.salon.timezone), i)),
+    [data?.salon.timezone],
+  );
 
   const canContinue = [Boolean(service), Boolean(staff), Boolean(slot), form.client_name.trim().length > 1][step];
 

@@ -14,6 +14,7 @@ import 'journey_http.dart';
 /// ferait échouer le test, et inversement.
 const Set<String> contactTargetTypes = {
   'hospitality_property',
+  'pharmacy',
   'restaurant',
   'retail_shop',
   'showcase',
@@ -68,7 +69,10 @@ class ContactRequestGateway {
     final slug = targetSlug.trim();
     if (slug.isEmpty || !RegExp(r'^[A-Za-z0-9\-_]+$').hasMatch(slug)) {
       throw ArgumentError.value(
-          targetSlug, 'targetSlug', 'Slug public invalide');
+        targetSlug,
+        'targetSlug',
+        'Slug public invalide',
+      );
     }
 
     final senderName = name.trim();
@@ -144,9 +148,10 @@ class ContactRequestGateway {
     // de preuve de dépôt, pas de piste de suivi (il n'existe pas de suivi
     // public des demandes).
     return JourneyConfirmation(
-      reference: reference is String && reference.isNotEmpty
-          ? reference
-          : idempotencyKey,
+      reference:
+          reference is String && reference.isNotEmpty
+              ? reference
+              : idempotencyKey,
       status: status is String ? status : null,
     );
   }

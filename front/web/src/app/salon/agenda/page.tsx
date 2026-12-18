@@ -20,6 +20,7 @@ import {
   fetchSalonStaff,
   formatPrice,
   formatTime,
+  rescheduleSalonAppointment,
   todayIso,
   transitionSalonAppointment,
   type SalonAppointment,
@@ -58,13 +59,20 @@ const NEXT_ACTIONS: Record<SalonAppointmentStatus, { label: string; to: SalonApp
 export default function SalonAgendaPage() {
   return (
     <SalonAccessGate>
-      {({ salonName, isOwner }) => <AgendaContent salonName={salonName} isOwner={isOwner} />}
+      {({ salonName, isOwner, dashboard }) => (
+        <AgendaContent
+          salonName={salonName}
+          isOwner={isOwner}
+          timezone={dashboard.timezone}
+          currency={dashboard.currency}
+        />
+      )}
     </SalonAccessGate>
   );
 }
 
-function AgendaContent({ salonName, isOwner }: { salonName: string; isOwner: boolean }) {
-  const [day, setDay] = useState(todayIso());
+function AgendaContent({ salonName, isOwner, timezone, currency }: { salonName: string; isOwner: boolean; timezone: string; currency: string }) {
+  const [day, setDay] = useState(todayIso(timezone));
   const [staffFilter, setStaffFilter] = useState<number | ''>('');
   const [items, setItems] = useState<SalonAppointment[]>([]);
   const [services, setServices] = useState<SalonService[]>([]);
@@ -72,6 +80,14 @@ function AgendaContent({ salonName, isOwner }: { salonName: string; isOwner: boo
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<number | null>(null);
+  const [moveDraft, setMoveDraft] = useState<{
+    appointment: SalonAppointment;
+    date: string;
+    time: string;
+    staffId: string;
+  } | null>(null);
+  const [moveError, setMoveError] = useState<string | null>(null);
+  const [moveNotice, setMoveNotice] = useState<string | null>(null);
 
   const [showForm, setShowForm] = useState(false);
   const [form, setForm] = useState({
@@ -115,7 +131,10 @@ function AgendaContent({ salonName, isOwner }: { salonName: string; isOwner: boo
       .catch(() => undefined);
   }, []);
 
-  const days = useMemo(() => Array.from({ length: 7 }, (_, i) => addDaysIso(todayIso(), i - 1)), []);
+  const days = useMemo(
+    () => Array.from({ length: 7 }, (_, i) => addDaysIso(todayIso(timezone), i - 1)),
+    [timezone],
+  );
 
   async function advance(appointment: SalonAppointment, to: SalonAppointmentStatus) {
     setBusyId(appointment.id);
@@ -163,6 +182,36 @@ function AgendaContent({ salonName, isOwner }: { salonName: string; isOwner: boo
       );
     } finally {
       setSaving(false);
+    }
+  }
+
+  async function moveAppointment() {
+    if (!moveDraft || !moveDraft.date || !moveDraft.time || !moveDraft.staffId) {
+      setMoveError('Choisissez une date, une heure et un coiffeur actif.');
+      return;
+    }
+    setBusyId(moveDraft.appointment.id);
+    setMoveError(null);
+    try {
+      await rescheduleSalonAppointment(moveDraft.appointment.id, {
+        start_at: `${moveDraft.date}T${moveDraft.time}:00`,
+        staff_id: Number(moveDraft.staffId),
+      });
+      setMoveDraft(null);
+      setMoveNotice('Rendez-vous déplacé. Il attend une nouvelle confirmation du salon.');
+      await load();
+    } catch (err) {
+      setMoveError(
+        err instanceof ApiError && err.status === 409
+          ? 'Ce créneau est déjà pris. Choisissez une autre heure ou un autre coiffeur.'
+          : err instanceof ApiError && err.code === 'SALON_APPOINTMENT_NOT_RESCHEDULABLE'
+            ? 'Ce rendez-vous ne peut plus être déplacé.'
+            : err instanceof ApiError && err.status === 422
+              ? 'Ce créneau n’est pas libre ou se trouve hors des horaires du salon.'
+            : 'Le déplacement a échoué. Réessayez.',
+      );
+    } finally {
+      setBusyId(null);
     }
   }
 
@@ -219,6 +268,11 @@ function AgendaContent({ salonName, isOwner }: { salonName: string; isOwner: boo
       </div>
 
       {error ? <div className="mt-4"><ErrorNote>{error}</ErrorNote></div> : null}
+      {moveNotice ? (
+        <div className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+          {moveNotice}
+        </div>
+      ) : null}
 
       {/* Formulaire de création */}
       {showForm ? (
@@ -308,7 +362,7 @@ function AgendaContent({ salonName, isOwner }: { salonName: string; isOwner: boo
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0">
                   <p className="font-serif text-lg">
-                    {formatTime(appointment.start_at)} – {formatTime(appointment.end_at)}
+                    {formatTime(appointment.start_at, timezone)} – {formatTime(appointment.end_at, timezone)}
                   </p>
                   <p className="text-sm font-medium">{appointment.client_name}</p>
                   <p className="text-xs text-[#8A7A66]">
@@ -321,7 +375,7 @@ function AgendaContent({ salonName, isOwner }: { salonName: string; isOwner: boo
                 </div>
                 <div className="flex flex-col items-end gap-2">
                   <StatusBadge status={appointment.status} />
-                  <span className="text-xs text-[#6B5D4D]">{formatPrice(appointment.price_cents)}</span>
+                  <span className="text-xs text-[#6B5D4D]">{formatPrice(appointment.price_cents, currency)}</span>
                 </div>
               </div>
 
@@ -337,6 +391,55 @@ function AgendaContent({ salonName, isOwner }: { salonName: string; isOwner: boo
                       {action.label}
                     </SalonButton>
                   ))}
+                </div>
+              ) : null}
+              {['pending', 'confirmed'].includes(appointment.status) && new Date(appointment.start_at).getTime() > Date.now() ? (
+                <div className="mt-3">
+                  {moveDraft?.appointment.id === appointment.id ? (
+                    <div className="grid gap-3 rounded-xl border border-[#E4D9C8] bg-[#FBF7F0] p-3 sm:grid-cols-[1fr_1fr_1fr_auto] sm:items-end">
+                      <Field label="Nouvelle date">
+                        <input type="date" min={todayIso(timezone)} className={inputClass} value={moveDraft.date} onChange={(e) => setMoveDraft((current) => current ? { ...current, date: e.target.value } : current)} />
+                      </Field>
+                      <Field label="Nouvelle heure">
+                        <input type="time" className={inputClass} value={moveDraft.time} onChange={(e) => setMoveDraft((current) => current ? { ...current, time: e.target.value } : current)} />
+                      </Field>
+                      <Field label="Coiffeur">
+                        <select className={inputClass} value={moveDraft.staffId} onChange={(e) => setMoveDraft((current) => current ? { ...current, staffId: e.target.value } : current)}>
+                          <option value="">Choisir un coiffeur</option>
+                          {team.filter((member) => member.active !== false).map((member) => (
+                            <option key={member.id} value={member.id}>{member.name}</option>
+                          ))}
+                        </select>
+                      </Field>
+                      <div className="flex gap-2">
+                        <SalonButton onClick={moveAppointment} disabled={busyId === appointment.id}>
+                          Déplacer
+                        </SalonButton>
+                        <SalonButton variant="ghost" onClick={() => { setMoveDraft(null); setMoveError(null); }}>
+                          Fermer
+                        </SalonButton>
+                      </div>
+                      {moveError ? <div className="sm:col-span-4"><ErrorNote>{moveError}</ErrorNote></div> : null}
+                    </div>
+                  ) : (
+                    <SalonButton
+                      variant="outline"
+                      onClick={() => {
+                        setMoveError(null);
+                        setMoveNotice(null);
+                        setMoveDraft({
+                          appointment,
+                          date: day,
+                          time: formatTime(appointment.start_at, timezone),
+                          staffId: appointment.staff && team.some((member) => member.id === appointment.staff?.id)
+                            ? String(appointment.staff.id)
+                            : '',
+                        });
+                      }}
+                    >
+                      Déplacer le rendez-vous
+                    </SalonButton>
+                  )}
                 </div>
               ) : null}
             </SalonCard>

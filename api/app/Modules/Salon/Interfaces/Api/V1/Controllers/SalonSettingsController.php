@@ -8,6 +8,7 @@ use App\Core\Auth\Domain\Models\Employee;
 use App\Http\Controllers\Controller;
 use App\Modules\Salon\Domain\Access\SalonAccess;
 use App\Modules\Salon\Domain\Models\SalonHour;
+use App\Modules\Salon\Domain\Models\Salon;
 use App\Modules\Salon\Domain\Models\SalonService;
 use App\Modules\Salon\Domain\Models\SalonStaffInvite;
 use App\Modules\Salon\Domain\Models\SalonStaffMember;
@@ -298,10 +299,11 @@ class SalonSettingsController extends Controller
         /** @var Employee $actor */
         $actor = $request->user();
         $this->assertTeamMember($actor);
+        $timezone = (string) (Salon::query()->where('company_id', $actor->company_id)->value('timezone') ?: config('app.timezone', 'UTC'));
 
         $rows = SalonTimeOff::query()
             ->where('company_id', $actor->company_id)
-            ->where('end_at', '>=', Carbon::now()->subDays(30))
+            ->where('end_at', '>=', Carbon::now($timezone)->subDays(30))
             ->orderBy('start_at')
             ->get();
 
@@ -324,6 +326,7 @@ class SalonSettingsController extends Controller
         $this->assertOwner($actor);
 
         $validated = $request->validated();
+        $timezone = (string) (Salon::query()->where('company_id', $actor->company_id)->value('timezone') ?: config('app.timezone', 'UTC'));
 
         if (isset($validated['staff_id'])) {
             SalonStaffMember::query()
@@ -335,8 +338,8 @@ class SalonSettingsController extends Controller
         $row = SalonTimeOff::query()->create([
             'company_id' => $actor->company_id,
             'staff_id' => $validated['staff_id'] ?? null,
-            'start_at' => Carbon::parse((string) $validated['start_at']),
-            'end_at' => Carbon::parse((string) $validated['end_at']),
+            'start_at' => Carbon::parse((string) $validated['start_at'], $timezone),
+            'end_at' => Carbon::parse((string) $validated['end_at'], $timezone),
             'reason' => $validated['reason'] ?? null,
         ]);
 
