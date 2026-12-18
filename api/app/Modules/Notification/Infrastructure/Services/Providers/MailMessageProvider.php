@@ -8,6 +8,9 @@ use App\Contracts\Communication\MessageProviderInterface;
 use App\Contracts\Communication\RetryableMessageProviderInterface;
 use App\Core\Auth\Domain\Models\Employee;
 use App\Mail\CommunicationMail;
+use App\Shared\Contracts\Notification\TenantSmtpCredentials;
+use App\Shared\Services\OutboundSmtpTransportFactory;
+use Illuminate\Mail\Mailer;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Throwable;
@@ -33,6 +36,8 @@ class MailMessageProvider implements MessageProviderInterface, RetryableMessageP
     public function __construct(
         private readonly int $maxAttempts = 3,
         private readonly int $baseRetryDelayMs = 500,
+        private readonly ?TenantSmtpCredentials $tenantSmtpCredentials = null,
+        private readonly ?OutboundSmtpTransportFactory $tenantSmtpTransportFactory = null,
     ) {}
 
     /**
@@ -55,7 +60,24 @@ class MailMessageProvider implements MessageProviderInterface, RetryableMessageP
         }
 
         try {
-            Mail::to($email)->send(new CommunicationMail($title, $body));
+            $message = new CommunicationMail($title, $body);
+
+            if ($this->tenantSmtpCredentials !== null) {
+                $credentials = $this->tenantSmtpCredentials;
+                $factory = $this->tenantSmtpTransportFactory ?? app(OutboundSmtpTransportFactory::class);
+                $transport = $factory->make(
+                    $credentials->host,
+                    $credentials->port,
+                    $credentials->encryption,
+                    $credentials->username,
+                    $credentials->password,
+                );
+                $mailer = new Mailer('tenant-smtp', app('view'), $transport, app('events'));
+                $message->from($credentials->fromAddress, $credentials->fromName);
+                $mailer->to($email)->send($message);
+            } else {
+                Mail::to($email)->send($message);
+            }
 
             return 'queued';
         } catch (Throwable $exception) {

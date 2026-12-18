@@ -16,6 +16,7 @@ use App\Modules\Notification\Infrastructure\Services\Providers\AuditMessageProvi
 use App\Modules\Notification\Infrastructure\Services\Providers\MailMessageProvider;
 use App\Modules\Notification\Infrastructure\Services\Providers\WhatsappCloudApiMessageProvider;
 use App\Shared\Contracts\Notification\EmployeeNotifier;
+use App\Shared\Contracts\Notification\TenantSmtpCredentialsProvider;
 use App\Shared\Contracts\Notification\TenantWhatsAppCredentialsProvider;
 use App\Support\I18nCatalog;
 use Illuminate\Support\Arr;
@@ -29,6 +30,7 @@ class CommunicationService implements CommunicationServiceInterface, EmployeeNot
         private readonly PushNotificationService $pushNotifications,
         private readonly NotificationPreferenceProvisioner $preferences,
         private readonly TenantWhatsAppCredentialsProvider $tenantWhatsAppCredentials,
+        private readonly TenantSmtpCredentialsProvider $tenantSmtpCredentials,
     ) {}
 
     /**
@@ -381,6 +383,17 @@ class CommunicationService implements CommunicationServiceInterface, EmployeeNot
     private function providerFor(string $channel, ?string $companyId): MessageProviderInterface
     {
         $configured = config('communication.providers.'.$channel, 'audit');
+
+        if ($channel === 'email' && $companyId !== null && $companyId !== '') {
+            $tenantCredentials = $this->tenantSmtpCredentials->forCompany($companyId);
+            if ($tenantCredentials !== null) {
+                return new MailMessageProvider(
+                    (int) config('communication.email_retry.max_attempts', 3),
+                    (int) config('communication.email_retry.base_delay_ms', 500),
+                    $tenantCredentials,
+                );
+            }
+        }
 
         if ($channel === 'whatsapp') {
             $tenantCredentials = $companyId !== null && $companyId !== ''

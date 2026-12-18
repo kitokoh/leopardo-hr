@@ -146,11 +146,22 @@ class TenantConnectorController extends Controller
             return $this->schemaViolation($exception);
         }
 
+        $smtpChanged = $connection->catalog_key === 'smtp_transactional'
+            && (($connection->config ?? []) !== $normalized['config'] || ($connection->secrets ?? []) !== $normalized['secrets']);
+
         $connection->fill([
             'label' => $validated['label'] ?? $connection->label,
             'config' => $normalized['config'],
             'secrets' => $normalized['secrets'],
-        ])->save();
+        ]);
+        if ($smtpChanged) {
+            $connection->forceFill([
+                'status' => 'draft',
+                'last_check_status' => null,
+                'last_checked_at' => null,
+            ]);
+        }
+        $connection->save();
 
         return new JsonResponse(['data' => $this->present($connection)]);
     }
@@ -163,6 +174,20 @@ class TenantConnectorController extends Controller
         $connection = ConnectorConnection::query()->findOrFail($id);
 
         $validated = $request->validated();
+
+        if ($connection->catalog_key === 'smtp_transactional' && $validated['status'] === 'active') {
+            $checkIsFresh = $connection->last_check_status === 'validated'
+                && $connection->last_checked_at !== null
+                && $connection->last_checked_at->greaterThanOrEqualTo(now()->subDay());
+
+            if (! $checkIsFresh) {
+                return new JsonResponse([
+                    'error' => 'CONNECTOR_SMTP_TEST_REQUIRED',
+                    'message' => 'CONNECTOR_SMTP_TEST_REQUIRED',
+                    'localized_message' => 'Testez avec succès cette connexion SMTP dans les dernières 24 heures avant de l’activer.',
+                ], 409);
+            }
+        }
 
         $connection->forceFill(['status' => $validated['status']])->save();
 
@@ -206,7 +231,7 @@ class TenantConnectorController extends Controller
         $connection->forceFill([
             'last_check_status' => $result['status'],
             'last_checked_at' => now(),
-            'status' => $result['status'] === 'invalid' && $connection->status === 'active'
+            'status' => $result['status'] !== 'validated' && $connection->status === 'active'
                 ? 'error'
                 : $connection->status,
         ])->save();
