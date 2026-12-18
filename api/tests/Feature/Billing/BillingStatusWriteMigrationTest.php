@@ -315,7 +315,10 @@ class BillingStatusWriteMigrationTest extends TestCase
     public function test_subscription_created_syncs_stripes_billing_period_timestamps(): void
     {
         $company = $this->company();
-        $subscription = $this->subscription($company, ['stripe_subscription_id' => 'sub_sync_period']);
+        $subscription = $this->subscription($company, [
+            'status' => SubscriptionStatus::Trial->value,
+            'stripe_subscription_id' => 'sub_sync_period',
+        ]);
         $periodStart = now()->subDays(2)->startOfMinute();
         $periodEnd = $periodStart->copy()->addYear();
         $trialEnd = now()->addDays(5)->startOfMinute();
