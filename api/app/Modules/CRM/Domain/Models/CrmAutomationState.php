@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\CRM\Domain\Models;
 
+use App\Shared\Traits\BelongsToCompany;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
@@ -19,6 +20,8 @@ use Illuminate\Support\Carbon;
  */
 class CrmAutomationState extends Model
 {
+    use BelongsToCompany;
+
     protected $table = 'crm_automation_states';
 
     public $incrementing = false;
@@ -29,13 +32,7 @@ class CrmAutomationState extends Model
 
     public $timestamps = false;
 
-    // #7646 — allowlist explicite. `company_id` reste volontairement
-    // assignable ICI (exception justifiée) : c'est la clé primaire de cette
-    // table sans BelongsToCompany, écrite exclusivement côté serveur via
-    // AutomationEngine::setEmergencyStop() avec currentCompany()->id —
-    // jamais depuis un payload utilisateur.
     protected $fillable = [
-        'company_id',
         'enabled',
         'updated_at',
     ];

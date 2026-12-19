@@ -281,11 +281,8 @@ if [[ "${dump_file}" == *.age ]]; then
   age --decrypt --identity "${BACKUP_AGE_IDENTITY_FILE}" --output "${restore_input}" "${dump_file}"
 fi
 
-# pg_restore peut sortir en code 1 sur des warnings non fatals (extensions
-# manquantes, commentaires, etc.) meme quand les donnees sont bien restaurees.
-# On capture le code separement et on laisse la verification row-count (etape
-# 4) faire foi : si les counts matchent, le restore est bon, peu importe les
-# warnings de pg_restore.
+# Les comptages ne detectent pas les pertes de contraintes ou d'index.
+# Conserver les diagnostics par table, mais refuser tout echec de restauration.
 pg_restore_rc=0
 pg_restore \
   --no-owner \
@@ -294,7 +291,7 @@ pg_restore \
   "${restore_input}" || pg_restore_rc=$?
 
 if [[ ${pg_restore_rc} -ne 0 ]]; then
-  log "    pg_restore exited with ${pg_restore_rc} (non-fatal warnings possible, row-count check will be authoritative)"
+  log "    pg_restore exited with ${pg_restore_rc} (drill failed, continuing diagnostics)"
 fi
 
 # ---------------------------------------------------------------------------
@@ -328,8 +325,8 @@ done
 # y compris si pg_restore/psql ont echoue, pour ne jamais laisser de
 # donnees sensibles dans la base scratch.
 
-if [[ "${mismatch}" -gt 0 ]]; then
-  log "DRILL FAILED: ${mismatch} table(s) out of sync"
+if [[ "${mismatch}" -gt 0 || "${pg_restore_rc}" -ne 0 ]]; then
+  log "DRILL FAILED: pg_restore=${pg_restore_rc}, ${mismatch} table(s) out of sync"
   exit 1
 fi
 

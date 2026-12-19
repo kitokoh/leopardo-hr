@@ -104,11 +104,11 @@ The table above describes product intent. The inventory below is measured on the
 | Backend DDD modules (`api/app/Modules/*`) | 46 | `ls api/app/Modules \| wc -l` |
 | Module route files (`api/routes/modules/*.php`) | 56 | `ls api/routes/modules \| wc -l` |
 | OpenAPI paths | 2,111 | `grep -c '^  /' api/openapi.yaml` |
-| Tenant migrations | 547 | `ls api/database/migrations/tenant \| wc -l` |
+| Tenant migrations | 548 | `ls api/database/migrations/tenant \| wc -l` |
 | Backend test files (`*Test.php`) | 1,596 | `find api/tests -name '*Test.php' \| wc -l` |
 | Flutter packages (`melos.yaml`) | 23 | `grep -c '^  - front/mobile_apps/' melos.yaml` |
 | CI workflows (`.github/workflows/*.yml`) | 92 | `ls .github/workflows/*.yml \| wc -l` |
-| Governance and quality guards (`dev-hub/tools/*.sh`) | 156 | `ls dev-hub/tools/*.sh \| wc -l` |
+| Governance and quality guards (`dev-hub/tools/*.sh`) | 157 | `ls dev-hub/tools/*.sh \| wc -l` |
 | Documentation files (`docs/**/*.md`) | 1,324 | `find docs -name '*.md' \| wc -l` |
 
 > Table **regenerated from disk** by `dev-hub/tools/generate-readme-metrics.py` (same model as `docs/ARCHITECTURE_STATUS.md`, #9801). Do not edit it by hand: the CI fails when the committed table diverges from disk.

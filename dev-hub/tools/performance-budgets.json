@@ -168,8 +168,8 @@
   },
   {
    "table": "pay_slips",
-   "index": "pay_slips_payroll_run_id_index",
-   "notes": "Bulletins par run."
+   "index": "pay_slips_payroll_run_id_employee_id_unique",
+   "notes": "La clé unique commence par payroll_run_id et couvre les bulletins par cycle."
   },
   {
    "table": "accounting_journal_entries",

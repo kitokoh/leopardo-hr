@@ -35,9 +35,9 @@ class AbsenceTypeCodePerTenantTest extends TestCase
         $manager = app(TenantManager::class);
 
         // Seed du même code standard « CA » (Congé Annuel) chez les deux tenants,
-        // via le même mécanisme insertOrIgnore que SectorTemplateService.
+        // sans masquer les erreurs d’insertion avec insertOrIgnore.
         $manager->withinTenant($companyA, function () use ($companyA): void {
-            AbsenceType::query()->insertOrIgnore([
+            AbsenceType::query()->insert([
                 'company_id' => $companyA->id,
                 'name' => 'Congé Annuel',
                 'code' => 'CA',
@@ -48,7 +48,7 @@ class AbsenceTypeCodePerTenantTest extends TestCase
         });
 
         $manager->withinTenant($companyB, function () use ($companyB): void {
-            AbsenceType::query()->insertOrIgnore([
+            AbsenceType::query()->insert([
                 'company_id' => $companyB->id,
                 'name' => 'Congé Annuel',
                 'code' => 'CA',
@@ -69,6 +69,7 @@ class AbsenceTypeCodePerTenantTest extends TestCase
         });
 
         $total = DB::table('absence_types')
+            ->whereIn('company_id', [$companyA->id, $companyB->id])
             ->where('code', 'CA')
             ->count();
         $this->assertSame(2, $total);

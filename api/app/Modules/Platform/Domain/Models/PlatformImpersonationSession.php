@@ -39,6 +39,8 @@ use Illuminate\Support\Carbon;
  */
 class PlatformImpersonationSession extends Model
 {
+    // EXCEPTION TENANT-SCOPE (#7999) : Journal de plateforme. La société est la cible de la session administrateur.
+
     // Issue #7711 (exceptions BelongsToCompany) — PAS de trait : session
     // d'impersonation PLATEFORME (PA2-ADM-006), créée et lue par les surfaces
     // super-admin hors contexte tenant ; company_id désigne la société CIBLE,

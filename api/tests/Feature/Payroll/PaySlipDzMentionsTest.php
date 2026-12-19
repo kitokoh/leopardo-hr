@@ -77,6 +77,19 @@ class PaySlipDzMentionsTest extends TestCase
         $this->assertStringContainsString('ID.Nat', $text);
     }
 
+    public function test_extraction_preserves_a_final_carriage_return_in_compressed_data(): void
+    {
+        $stream = gzcompress("BT (120 000,00) Tj ET\n%".str_repeat('x', 18));
+        $this->assertIsString($stream);
+        $this->assertStringEndsWith("\r", $stream);
+
+        foreach (["\n", "\r\n"] as $separator) {
+            $binary = '<< /Filter /FlateDecode /Length '.strlen($stream)." >>\nstream\n"
+                .$stream.$separator."endstream\n";
+            $this->assertStringContainsString('120 000,00', $this->pdfText($binary));
+        }
+    }
+
     public function test_pdf_contains_annual_cumuls(): void
     {
         /** @var Company $company */

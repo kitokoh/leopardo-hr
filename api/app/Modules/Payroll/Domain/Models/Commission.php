@@ -28,6 +28,8 @@ use Illuminate\Support\Carbon;
  */
 class Commission extends Model
 {
+    // EXCEPTION TENANT-SCOPE (#7999) : Commission de parrainage en schéma public. La société parrainée est la source de la commission agrégée par partenaire.
+
     // Issue #7711 — DÉCISION : PLATEFORME, pas de trait BelongsToCompany.
     // La table `commissions` vit dans le schéma PUBLIC (migrations
     // database/migrations/public/, module Growth), pas dans shared_tenants.

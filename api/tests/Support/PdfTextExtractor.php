@@ -29,6 +29,11 @@ final class PdfTextExtractor
 
         $text = '';
         foreach ($streams as $stream) {
+            // Les fontes et les CMap embarquées ne sont pas des pages.
+            if (preg_match('/\bBT\b/', $stream) !== 1 || preg_match('/\bET\b/', $stream) !== 1) {
+                continue;
+            }
+
             $text .= self::extractText($stream, $cmap).' ';
         }
 
@@ -44,12 +49,38 @@ final class PdfTextExtractor
     private static function decompressedStreams(string $binary): array
     {
         $streams = [];
-        if (preg_match_all('/stream\r?\n(.*?)\r?\nendstream/s', $binary, $matches) === 0) {
+
+        // La longueur declaree dans le dictionnaire (`/Length N`) est la seule
+        // source fiable pour delimiter un flux. Une regex sur `\r?\nendstream`
+        // peut avaler un octet 0x0D qui appartient aux donnees compressees : le
+        // flux devient tronque, `gzuncompress` echoue et le texte de la page
+        // est perdu (echec aleatoire quand le checksum zlib finit par 0x0D).
+        if (preg_match_all('/<<(?:(?!<<|>>).)*\/Length\s+(\d+)(?:(?!<<|>>).)*>>\s*stream\r?\n/s', $binary, $matches, PREG_OFFSET_CAPTURE) > 0) {
+            foreach ($matches[1] as $index => $lengthMatch) {
+                $length = (int) $lengthMatch[0];
+                $dataStart = $matches[0][$index][1] + strlen($matches[0][$index][0]);
+                $stream = substr($binary, $dataStart, $length);
+                $decoded = @gzuncompress($stream);
+                $streams[] = $decoded === false ? $stream : $decoded;
+            }
+
+            return $streams;
+        }
+
+        // Repli (PDF sans `/Length` direct) : un CR juste avant LF peut etre le
+        // dernier octet de la somme Adler-32. Ne jamais le retirer avant la
+        // decompression ; ne le retirer qu'en cas de vrai separateur CRLF.
+        if (! preg_match_all('/\bstream\r?\n(.*?)\nendstream/s', $binary, $matches)) {
             return $streams;
         }
 
         foreach ($matches[1] as $stream) {
             $decoded = @gzuncompress($stream);
+            if ($decoded === false && str_ends_with($stream, "\r")) {
+                // Cas d'un vrai séparateur CRLF après le flux.
+                $stream = substr($stream, 0, -1);
+                $decoded = @gzuncompress($stream);
+            }
             $streams[] = $decoded === false ? $stream : $decoded;
         }
 
@@ -156,6 +187,10 @@ final class PdfTextExtractor
 
             $i++;
         }
+
+        // Un octet non UTF-8 dans un flux binaire annulerait tout le
+        // remplacement /u, y compris les montants valides de la page.
+        $text = mb_scrub($text, 'UTF-8');
 
         // Normalisation des espaces Unicode (U+00A0, U+2000-U+200A, U+202F,
         // U+3000) et des doubles espaces (runs de texte scindes par dompdf).

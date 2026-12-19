@@ -4,6 +4,12 @@ Toutes les évolutions notables de ce projet sont documentées dans ce fichier.
 
 ## [Unreleased] — isolation tenant et idempotence des paiements
 
+### Leopardo — remboursements, isolation et sauvegardes
+
+- Les remboursements groupés vérifient tous les passagers avant le premier traitement. Une sélection contenant un passager étranger au dossier est refusée.
+- Les relevés de carburant chargent les références par lot et vérifient chaque lien entre station, pompe et compteur. Les affectations réutilisent les ressources déjà chargées.
+- L’interrupteur CRM suit le contexte de la société active. Le registre documente les dix modèles à portée partagée ou globale.
+- L’exercice de restauration échoue dès que PostgreSQL signale une erreur, même si les comptages concordent. Les contrôles de migrations et de répartition des tests tiennent compte des différences entre Windows et Linux.
 ### Ajouté
 
 - Le parcours local restaurateur et les vitrines verticales sont testables : page de connexion unique `/auth/login` avec choix de verticale et de profil, liens de connexion vers le back-office sur les vitrines (fail-closed pour careers), services `restaurant-dashboard` et vitrines `retail` à `vtc` sur Docker Compose avec auto-build, et script idempotent `scripts/init-test-database.sh` pour la base de test locale (#10609).
@@ -56,6 +62,13 @@ Toutes les évolutions notables de ce projet sont documentées dans ce fichier.
 - Les vitrines grand public spécialisées portent des noms de travail indépendants dans leurs copies web et mobiles; le portail tout-en-un conserve Leopardo. Domaines, packages et identifiants de stores restent stables jusqu’aux validations juridique et DNS.
 - `docs/architecture/TENANT_RUNTIME_CONTRACT.md` décrit le cycle de scope HTTP, le nettoyage après échec, la frontière de garantie entre PostgreSQL et un rail distant, ainsi que la mesure requise pour la concurrence.
 
+
+### Leopardo — remboursements, isolation et sauvegardes
+
+- Les remboursements groupés vérifient tous les passagers avant le premier traitement. Une sélection contenant un passager étranger au dossier est refusée.
+- Les relevés de carburant chargent les références par lot et vérifient chaque lien entre station, pompe et compteur. Les affectations réutilisent les ressources déjà chargées.
+- L’interrupteur CRM suit le contexte de la société active. Le registre documente les dix modèles à portée partagée ou globale.
+- L’exercice de restauration échoue dès que PostgreSQL signale une erreur, même si les comptages concordent. Les contrôles de migrations et de répartition des tests tiennent compte des différences entre Windows et Linux.
 
 Le projet suit un journal continu inspiré de
 [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) : les livraisons sont
