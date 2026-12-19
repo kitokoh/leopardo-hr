@@ -1,3 +1,11 @@
+## 2026-12-19 — Onglet actif de `HrMainShell` pour les sous-routes (#10453)
+
+**Surface** : `front/mobile_apps/leopardo_hr/lib/features/home/screens/hr_main_shell.dart` ; `front/mobile_apps/leopardo_hr/test/features/hr_main_shell_test.dart`.
+
+**Scénario** : les routes secondaires gardent leur onglet parent actif dans la barre de navigation — `/history`, `/me/monthly`, `/manager/attendance` → `/attendance`, `/organigramme` → `/team`. Sans ce mappage, une sous-route n'allumait aucun onglet de la barre du bas (#10453).
+
+**Couverture exécutée** — test widget `hr_main_shell_test.dart` (résolution de l'onglet actif par route).
+
 ## 2026-12-09 — Erreurs payroll sans `e.toString()`, premier test `HrMainShell`, contrat de routes des verticales (#10451, #10453, #10400)
 
 ## 2026-12-12 — Rejeu du pointage et permissions des surfaces

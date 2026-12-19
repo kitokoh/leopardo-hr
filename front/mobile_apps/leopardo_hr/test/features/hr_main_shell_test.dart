@@ -42,6 +42,18 @@ void main() {
             child: SizedBox.shrink(),
           ),
         ),
+        for (final route in [
+          '/history',
+          '/me/monthly',
+          '/manager/attendance',
+          '/organigramme',
+        ])
+          GoRoute(
+            path: route,
+            builder: (context, state) => const HrMainShell(
+              child: SizedBox.shrink(),
+            ),
+          ),
       ],
     );
 
@@ -85,9 +97,24 @@ void main() {
     await tester.pumpWidget(shellHarness(initialLocation: '/attendance'));
     await tester.pumpAndSettle();
 
-    // La barre est présente et l'onglet Pointage est rendu : le shell résout
-    // `GoRouterState.of(context).matchedLocation` sans lever.
-    expect(find.byType(LeopardoBottomNav), findsOneWidget);
-    expect(find.text('Pointage'), findsOneWidget);
+    expect(find.byIcon(Icons.fingerprint), findsOneWidget);
+  });
+
+  for (final route in [
+    '/history',
+    '/me/monthly',
+    '/manager/attendance',
+  ]) {
+    testWidgets('keeps Attendance selected on a related route', (tester) async {
+      await tester.pumpWidget(shellHarness(initialLocation: route));
+      await tester.pumpAndSettle();
+      expect(find.byIcon(Icons.fingerprint), findsOneWidget);
+    });
+  }
+
+  testWidgets('keeps Team selected on the org chart', (tester) async {
+    await tester.pumpWidget(shellHarness(initialLocation: '/organigramme'));
+    await tester.pumpAndSettle();
+    expect(find.byIcon(Icons.group), findsOneWidget);
   });
 }

@@ -49,6 +49,13 @@ class HrMainShell extends StatelessWidget {
         ),
       ];
 
+  // These screens have their own routes but belong to an existing tab.
+  String _activeTabRoute(String location) => switch (location) {
+        '/history' || '/me/monthly' || '/manager/attendance' => '/attendance',
+        '/organigramme' => '/team',
+        _ => location,
+      };
+
   @override
   Widget build(BuildContext context) {
     final location = GoRouterState.of(context).matchedLocation;
@@ -56,7 +63,7 @@ class HrMainShell extends StatelessWidget {
     return Scaffold(
       body: child,
       bottomNavigationBar: LeopardoBottomNav(
-        currentRoute: location,
+        currentRoute: _activeTabRoute(location),
         items: _items(context),
         onTap: (route) => context.go(route),
       ),

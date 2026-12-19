@@ -520,7 +520,12 @@ export const CLIENT_MODULES: ClientModule[] = [
     icon: UtensilsCrossed,
     capabilityKeys: ['restaurant', 'restaurant.kitchen', 'restaurantmanager', 'can_view_restaurant'],
     featureKeys: ['restaurantmanager', 'restaurant'],
-    allowedRoles: ['super_admin', 'admin', 'manager'],
+    // Serveur / caissier / livreur (role `employee`) : l'API autorise la lecture
+    // et les gestes opérationnels selon l'assignation de succursale
+    // (`employee_resource_assignments`, niveau operate/view). Le back-office
+    // doit donc ouvrir la verticale à ces comptes, sinon ils tombent sur le
+    // panneau « rôle non autorisé » après connexion.
+    allowedRoles: ['super_admin', 'admin', 'manager', 'employee'],
     upgradeLabel: 'Restaurant Manager',
     scope: 'business',
     vertical: 'restaurant',
@@ -568,7 +573,7 @@ export const CLIENT_MODULES: ClientModule[] = [
     parentKey: 'restaurant',
     capabilityKeys: ['restaurant', 'restaurant.kitchen'],
     featureKeys: ['restaurantmanager'],
-    allowedRoles: ['super_admin', 'admin', 'manager'],
+    allowedRoles: ['super_admin', 'admin', 'manager', 'employee'],
     upgradeLabel: 'Restaurant',
     scope: 'business',
     vertical: 'restaurant',

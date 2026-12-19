@@ -1,6 +1,8 @@
 import {
+  DASHBOARD_LOGIN_PATH,
   TENANT_INVITATIONS,
   TENANT_SIGNUP_PATH,
+  tenantLoginHref,
   tenantSignupHref,
 } from '../kernel/domain/tenant-invitation';
 import { SURFACE_VERTICALS } from '../kernel/domain/surface-identity';
@@ -114,5 +116,34 @@ describe('invitation professionnelle par verticale (#9614)', () => {
   it('une verticale sans pack d’inscription ne produit aucun lien (#9629)', () => {
     // Fail-closed : pas de bandeau « Devenir tenant » sur la vitrine Emploi.
     expect(tenantSignupHref('careers')).toBeNull();
+  });
+
+  it('le lien de connexion vise la page unique du back-office avec la verticale', () => {
+    const href = tenantLoginHref('travel', 'en', 'http://localhost:3003/');
+
+    expect(href).not.toBeNull();
+
+    const url = new URL(href as string);
+
+    expect(url.origin).toBe('http://localhost:3003');
+    expect(url.pathname).toBe(DASHBOARD_LOGIN_PATH);
+    expect(url.searchParams.get('vertical')).toBe('travel');
+    expect(url.searchParams.get('lang')).toBe('en');
+    expect(url.searchParams.has('profil')).toBe(false);
+  });
+
+  it('le restaurant pré-sélectionne le profil Direction', () => {
+    const href = tenantLoginHref('restaurant', 'fr', 'http://localhost:3003');
+
+    expect(href).not.toBeNull();
+
+    const url = new URL(href as string);
+
+    expect(url.searchParams.get('vertical')).toBe('restaurant');
+    expect(url.searchParams.get('profil')).toBe('principal');
+  });
+
+  it('une verticale sans invitation ne produit pas de lien de connexion', () => {
+    expect(tenantLoginHref('careers')).toBeNull();
   });
 });

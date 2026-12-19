@@ -9,6 +9,7 @@ import { getPublicTradeCompany, getPublicTradeCompanyProducts, type PublicTradeC
 import PublicContactCta from '@/app/decouvrir/public-contact-cta';
 import {
   TRADE_SURFACE,
+  SurfaceManagerLoginHint,
   SurfaceNotice,
   SurfacePagination,
   SurfaceSearchBar,
@@ -188,6 +189,8 @@ export default async function CompanyPage({ params, searchParams }: CompanyPageP
               targetName={company.name}
             />
           </div>
+
+          <SurfaceManagerLoginHint identity={TRADE_SURFACE} locale={locale} />
         </header>
 
         {/* #9768 — catalogue réel du vendeur. C'est ce qu'un acheteur

@@ -794,6 +794,10 @@ export interface TenantInvitationCopy {
   readonly body: string;
   /** Libellé du bouton. */
   readonly cta: string;
+  /** Libellé du lien de connexion pour un professionnel déjà inscrit. */
+  readonly loginCta: string;
+  /** Question affichée sur la fiche publique d'un établissement. */
+  readonly loginPrompt: string;
   /** Précision rassurante (gratuit, sans engagement). */
   readonly note: string;
   /** Titre par verticale — nomme le métier du visiteur. */
@@ -806,6 +810,8 @@ export const TENANT_INVITATION_COPY: Readonly<Record<SurfaceCopyLocale, TenantIn
     eyebrow: 'Professionnels',
     body: 'Vous exercez ce métier ? Créez votre espace en quelques minutes — votre offre devient visible ici même.',
     cta: 'Créer mon espace',
+    loginCta: 'J’ai déjà un espace — Se connecter',
+    loginPrompt: 'Vous gérez cet établissement ?',
     note: 'Gratuit, sans engagement.',
     titles: {
       restaurant: 'Vous êtes restaurateur ?',
@@ -821,6 +827,8 @@ export const TENANT_INVITATION_COPY: Readonly<Record<SurfaceCopyLocale, TenantIn
     eyebrow: 'For professionals',
     body: 'Do you run this business? Create your workspace in minutes — your offer becomes visible right here.',
     cta: 'Create my workspace',
+    loginCta: 'I already have a workspace — Sign in',
+    loginPrompt: 'Do you manage this business?',
     note: 'Free, no commitment.',
     titles: {
       restaurant: 'Are you a restaurateur?',
@@ -836,6 +844,8 @@ export const TENANT_INVITATION_COPY: Readonly<Record<SurfaceCopyLocale, TenantIn
     eyebrow: 'Profesyoneller için',
     body: 'Bu işi mi yapıyorsunuz? Alanınızı dakikalar içinde oluşturun — teklifiniz tam burada görünür olsun.',
     cta: 'Alanımı oluştur',
+    loginCta: 'Zaten bir alanım var — Giriş yap',
+    loginPrompt: 'Bu işletmeyi siz mi yönetiyorsunuz?',
     note: 'Ücretsiz, taahhütsüz.',
     titles: {
       restaurant: 'Restoran işletiyor musunuz?',
@@ -851,6 +861,8 @@ export const TENANT_INVITATION_COPY: Readonly<Record<SurfaceCopyLocale, TenantIn
     eyebrow: 'للمهنيين',
     body: 'هل تمارس هذه المهنة؟ أنشئ مساحتك في دقائق — ليصبح عرضك ظاهرًا هنا.',
     cta: 'أنشئ مساحتي',
+    loginCta: 'لدي مساحة بالفعل — تسجيل الدخول',
+    loginPrompt: 'هل تدير هذا النشاط؟',
     note: 'مجانًا وبدون التزام.',
     titles: {
       restaurant: 'هل أنت صاحب مطعم؟',
