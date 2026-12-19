@@ -44,11 +44,14 @@ les dumps de la base active sont chiffrés avant écriture et envoyés dans le
 même stockage vérifié que `database-backup.yml`.
 
 Le routeur `infra/vps/scripts/ensure-caddy-api-route.sh` ajoute seulement le
-bloc du sous-domaine API dans `/opt/semel/Caddyfile.production`, connecte le
-conteneur Caddy au réseau Docker `leopardo_internal`, valide la configuration,
-puis la recharge. Le script conserve une copie de l’ancien Caddyfile et le
-restaure si la validation ou le rechargement échoue. À chaque release, il
-répare aussi la connexion réseau si le conteneur Caddy a été recréé.
+bloc du sous-domaine API dans `/opt/semel/current/Caddyfile.production`, chemin
+réellement monté par le Caddy existant. Il connecte le conteneur Caddy au réseau
+Docker `leopardo_internal`, valide le fichier mis à jour depuis son entrée
+standard, puis le recharge. Le script conserve une copie de l’ancien Caddyfile
+et le restaure si la validation ou le rechargement échoue. À chaque release, il
+répare aussi la connexion réseau si le conteneur Caddy a été recréé. Le
+workflow Semel reporte ce bloc dans son nouveau Caddyfile lorsqu’il détecte
+l’API Leopardo, afin que les releases Semel ultérieures ne le suppriment pas.
 
 ---
 
@@ -102,8 +105,8 @@ répare aussi la connexion réseau si le conteneur Caddy a été recréé.
 ## 4. Déploiement & Rollback
 
 - **Prévol sans mutation** : après fusion de la procédure, lancer
-  `gh workflow run deploy-prod.yml --ref main -f tag=v4.34.0 -f target=preflight`
-  (remplacer `v4.34.0` par un tag de release existant). Ce contrôle vérifie les
+  `gh workflow run deploy-prod.yml --ref main -f tag=<tag-courant-main> -f target=preflight`
+  (remplacer par un tag pointant sur le HEAD courant de `main`). Ce contrôle vérifie les
   secrets de base, la lecture de `APP_KEY`/`DB_URL` Render, SSH, Docker et les
   droits Caddy sans démarrer l'API. Le prévol vérifie le SSH et le `.env` du VDS
   avant d'appeler Render. Si ce fichier existe, son `APP_KEY` et son `DB_URL`

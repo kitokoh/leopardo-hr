@@ -287,10 +287,10 @@ jobs:
           caddy_id="$(docker ps --filter 'label=com.docker.compose.project=semel' \
             --filter 'label=com.docker.compose.service=caddy' --format '{{.ID}}' | head -n1)"
           test -n "${caddy_id}"
-          test -f /opt/semel/Caddyfile.production
-          test -w /opt/semel/Caddyfile.production
+          test -f /opt/semel/current/Caddyfile.production
+          test -w /opt/semel/current/Caddyfile.production
           caddy_source="$(docker inspect --format '{{range .Mounts}}{{if eq .Destination "/etc/caddy/Caddyfile"}}{{.Source}}{{end}}{{end}}' "${caddy_id}")"
-          test "${caddy_source}" = /opt/semel/Caddyfile.production
+          test "${caddy_source}" = /opt/semel/current/Caddyfile.production
           if test -d /opt/leopardo; then
             test -w /opt/leopardo
             if test -e /opt/leopardo/.env; then test -r /opt/leopardo/.env && test -w /opt/leopardo/.env; fi
