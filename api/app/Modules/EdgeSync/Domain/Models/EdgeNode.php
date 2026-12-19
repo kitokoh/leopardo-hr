@@ -118,7 +118,7 @@ class EdgeNode extends Model
 
     public function needsLicenseRenewal(): bool
     {
-        if (! $this->license_expires_at) {
+        if ($this->license_expires_at === null) {
             return true;
         }
 
