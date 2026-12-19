@@ -82,11 +82,22 @@ Points critiques à renseigner dans `/opt/leopardo/.env` :
 
 ## 4. Déploiement & Rollback
 
-- **Déclenchement** : après création d'un tag `vX.Y.Z` sur `main`, lancer
-  explicitement le workflow avec `gh workflow run deploy-prod.yml --ref main
-  -f tag=vX.Y.Z -f target=all|api-only|fronts-only|surfaces-only`. Le workflow
-  ne se déclenche plus automatiquement sur un push de tag : cette étape permet
-  de livrer l'API et les fronts à des moments distincts.
+- **API automatique** : pousser un tag `vX.Y.Z` pointant exactement sur le
+  `HEAD` de `main` déclenche `deploy-prod.yml` et déploie l'API seule sur le
+  VDS. Le workflow refuse un tag hors de `main`, un tag qui n'est pas le
+  `HEAD` courant de `main`, ou un commit dont les checks requis n'ont pas
+  réussi. La portée automatique `api-only` évite de publier les fronts par
+  surprise.
+- **Fronts et lancement manuel** : pour publier les fronts ensuite, lancer
+  `gh workflow run deploy-prod.yml --ref main -f tag=vX.Y.Z
+  -f target=fronts-only|surfaces-only|all`. `target=all` publie aussi l'API;
+  `api-only` reste disponible pour rejouer une livraison API. Le déclenchement
+  manuel conserve `all` comme valeur par défaut.
+- **Création du tag** : depuis `main`, après validation des checks du commit,
+  créer puis pousser le tag (par exemple `git tag v1.2.3` puis
+  `git push origin v1.2.3`). Le push déclenche le déploiement API; ne pas
+  pousser de tag avant que les prérequis VDS (`/opt/leopardo/.env`) et le DNS
+  HTTPS de l'API soient prêts.
 - **Parcours Salon/Restaurant** : le code API, le portail `front/web` (dont les
   parcours Salon) et la vitrine Restaurant autonome sont des cibles distinctes.
   Pour publier ensemble une tranche qui touche ces trois surfaces, choisir
