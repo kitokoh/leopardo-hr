@@ -46,6 +46,17 @@ npm run build
 
 Each surface is a separate Next.js workspace and deployable unit. Run commands from front/web after npm ci.
 
+### Démarrage local complet
+
+Depuis `front/web`, lancez les trois surfaces ensemble :
+
+```sh
+npm ci
+npm run dev:verinox
+```
+
+La vitrine écoute sur `http://localhost:3020`, l’espace client sur `http://localhost:3021` et l’espace opérateur sur `http://localhost:3022`. Les serveurs restent limités à la machine locale. La commande attend l’API Docker sur `http://localhost:8000/api/v1`; définissez `VERINOX_API_URL` dans le terminal pour viser une autre API. `Ctrl+C` arrête les trois surfaces. Le contact public, les invitations et le changement d’adresse e-mail restent fermés par défaut.
+
 ### Verinox public web
 
 #### Verinox public website

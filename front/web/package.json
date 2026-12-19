@@ -17,6 +17,7 @@
   ],
   "scripts": {
     "dev": "next dev",
+    "dev:verinox": "node scripts/dev-verinox.mjs",
     "build": "next build",
     "smoke:marketing": "node scripts/smoke-marketing-routes.mjs",
     "build:verinox": "npm run build --workspace=verinox-public-web",
