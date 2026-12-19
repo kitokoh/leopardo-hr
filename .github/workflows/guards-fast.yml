@@ -185,6 +185,42 @@ on:
       - "README.md"
       - "dev-hub/tools/check-public-promises.sh"
       - ".github/workflows/guards-fast.yml"
+      # --- gardes repliées sans déclencheur push avant #10532 ---
+      - "front/web/src/app/layout.tsx"
+      - "front/web/src/app/manifest/route.ts"
+      - "front/web/src/lib/i18n.ts"
+      - "front/web/src/lib/i18n/locales/**"
+      - "front/admin-dashboard/index.html"
+      - "front/admin-dashboard/src/i18n/locales/**"
+      - "site/gh-pages/index.html"
+      - "docs/REFERENTIEL_PRODUIT/MESSAGE.md"
+      - "docs/REFERENTIEL_PRODUIT/TERMES.md"
+      - "docs/REFERENTIEL_PRODUIT/POSITIONNEMENT_SUITE_METIER.md"
+      - "dev-hub/tools/check-naming-drift.sh"
+      - "dev-hub/tools/naming-baseline.json"
+      - "dev-hub/tools/check-design-token-sync.*"
+      - "docs/GOTO_MARKET/**"
+      - "dev-hub/tools/check-gtm-consistency.sh"
+      - "dev-hub/tools/check-root-hygiene.sh"
+      - "api/config/feature-flags.php"
+      - "dev-hub/tools/check-horizontal-tools-parity.mjs"
+      - "dev-hub/tools/check-duplicate-schema-create.py"
+      - "dev-hub/tools/check-migration-destructive-down.py"
+      - "dev-hub/tools/migrations-destructive-down-allowlist.txt"
+      - "dev-hub/tools/check-notification-emitter-diff.sh"
+      - "dev-hub/tools/check-notification-emitter-diff-test.sh"
+      - "api/app/**/*.php"
+      - "dev-hub/tools/check-web-design-tokens.sh"
+      - "dev-hub/tools/web-design-hex-allowlist.txt"
+      - "package.json"
+      - "scripts/check-front-scripts.mjs"
+      - "front/**"
+      - "api/bootstrap/**"
+      - "front/web/src/app/globals.css"
+      - "front/web/src/modules/vitrine/lib/brand-tokens*"
+      - "front/zkteco-kiosk/**"
+      - "front/web-offline/**"
+      - "front/web/src/lib/fonts.ts"
   workflow_dispatch:
     inputs:
       mode:
@@ -253,6 +289,10 @@ jobs:
         id: filter
         uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
         with:
+          # #10532 — sur un `push`, `paths-filter` n'a pas de PR a comparer :
+          # sans `base` il ne rend AUCUN changement, donc le job serait skippe
+          # et le workflow vert SANS avoir rien mesure (le faux vert de #9222).
+          base: ${{ github.event_name == 'push' && github.event.before || '' }}
           filters: |
             naming:
               - "README.md"
@@ -1011,10 +1051,14 @@ jobs:
   # qu'une heuristique de contenu flaggait SECURITY.md (où « placeholder »
   # désigne <REDACTED>).
   # ---------------------------------------------------------------------------
+  # #10532 — ce job ne tournait QUE sur `pull_request`, et le bloc `push` ne
+  # portait que 46 des 84 `paths` : 35 chemins (dont `**/*.md`) n'etaient jamais
+  # mesures sur `main`. Une derive n'apparaissait donc qu'a la PR SUIVANTE, sur
+  # le dos d'un contributeur qui ne l'avait pas causee.
   docs-budget:
     name: Budget documentaire
     needs: changes
-    if: github.event_name == 'workflow_dispatch' || needs.changes.outputs.docs_budget == 'true'
+    if: github.event_name == 'workflow_dispatch' || github.event_name == 'push' || needs.changes.outputs.docs_budget == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
