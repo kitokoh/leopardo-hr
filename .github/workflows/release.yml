@@ -50,6 +50,12 @@ jobs:
             exit 1
           fi
 
+          # Manual release runs check out main; fetch the selected tag ref
+          # explicitly before resolving it.
+          if [[ "${{ github.event_name }}" == "workflow_dispatch" ]]; then
+            git fetch origin "refs/tags/${TAG}:refs/tags/${TAG}" --quiet
+          fi
+
           echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
           echo "Release tag: ${TAG}"
 
