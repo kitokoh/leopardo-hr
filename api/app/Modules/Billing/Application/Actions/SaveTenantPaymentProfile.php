@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Modules\Billing\Application\Actions;
 
 use App\Modules\Billing\Domain\Models\TenantPaymentProfile;
+use App\Shared\Contracts\Payments\TenantPaymentProfileUsageGuardInterface;
 use Illuminate\Database\ConnectionInterface;
+use Illuminate\Validation\ValidationException;
 
 /**
  * #7727 — création / édition d'un profil de paiement du tenant.
@@ -26,6 +28,7 @@ class SaveTenantPaymentProfile
 {
     public function __construct(
         private readonly ConnectionInterface $db,
+        private readonly TenantPaymentProfileUsageGuardInterface $usageGuard,
     ) {}
 
     /**
@@ -75,8 +78,10 @@ class SaveTenantPaymentProfile
                 foreach (TenantPaymentProfile::SECRET_FIELDS[$type] ?? [] as $field) {
                     $value = $payload['secrets'][$field] ?? null;
                     if (is_string($value) && $value !== '') {
-                        $secrets[$field] = $value;
-                        $secretsChanged = true;
+                        if (($secrets[$field] ?? null) !== $value) {
+                            $secrets[$field] = $value;
+                            $secretsChanged = true;
+                        }
                     }
                 }
                 $profile->secrets = $secrets === [] ? null : $secrets;
@@ -97,6 +102,16 @@ class SaveTenantPaymentProfile
             }
 
             if (! $isNew && ($secretsChanged || $chargilyModeChanged)) {
+                if ($type === 'chargily_keys' && $this->usageGuard->isReferenced(
+                    (string) $profile->company_id,
+                    (int) $profile->id,
+                    $type,
+                )) {
+                    throw ValidationException::withMessages([
+                        'profile' => 'Ce profil a déjà servi à un paiement. Créez un nouveau profil pour conserver la vérification des transactions en cours.',
+                    ]);
+                }
+
                 // Nouvelles clés ou environnement changé : le profil n'est
                 // plus actif tant que le principal ne l'a pas réactivé.
                 $profile->status = 'draft';

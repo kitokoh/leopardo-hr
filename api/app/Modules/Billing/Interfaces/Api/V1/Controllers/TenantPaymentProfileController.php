@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Modules\Billing\Application\Actions\ActivateTenantPaymentProfile;
 use App\Modules\Billing\Application\Actions\SaveTenantPaymentProfile;
 use App\Modules\Billing\Domain\Models\TenantPaymentProfile;
+use App\Shared\Contracts\Payments\TenantPaymentProfileUsageGuardInterface;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -88,10 +89,16 @@ class TenantPaymentProfileController extends Controller
         return new JsonResponse(['data' => $profile->toApi()]);
     }
 
-    public function destroy(int $id): JsonResponse
+    public function destroy(int $id, TenantPaymentProfileUsageGuardInterface $usageGuard): JsonResponse
     {
         /** @var TenantPaymentProfile $profile */
         $profile = TenantPaymentProfile::query()->findOrFail($id);
+
+        if ($usageGuard->isReferenced((string) $profile->company_id, (int) $profile->id, $profile->type)) {
+            return new JsonResponse([
+                'message' => 'Ce profil est associé à des transactions et ne peut pas être supprimé.',
+            ], 409);
+        }
 
         $profile->delete();
 

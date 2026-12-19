@@ -14,9 +14,11 @@ use App\Modules\Retail\Infrastructure\Payments\RetailPaymentProviderRegistry;
 use App\Modules\Retail\Infrastructure\Services\RetailDiscoverableProvider;
 use App\Modules\Retail\Infrastructure\Services\RetailProfileResolver;
 use App\Modules\Retail\Infrastructure\Services\RetailStockAvailabilityProvider;
+use App\Modules\Retail\Infrastructure\Services\RetailTenantPaymentProfileUsageGuard;
 use App\Modules\Retail\Interfaces\Console\ReconcileRetailPaymentsCommand;
 use App\Shared\Contracts\Inventory\StockAvailabilityContract;
 use App\Shared\Contracts\Payments\TenantPaymentProfileResolverInterface;
+use App\Shared\Contracts\Payments\TenantPaymentProfileUsageGuardInterface;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
 
@@ -62,6 +64,10 @@ class RetailServiceProvider extends ServiceProvider
         // vit ici, pas chez le consommateur : c'est le module qui possede la
         // donnee qui sait comment la lire.
         $this->app->bind(StockAvailabilityContract::class, RetailStockAvailabilityProvider::class);
+        $this->app->singleton(
+            TenantPaymentProfileUsageGuardInterface::class,
+            RetailTenantPaymentProfileUsageGuard::class,
+        );
     }
 
     public function boot(): void

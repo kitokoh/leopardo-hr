@@ -199,7 +199,9 @@ viennent du profil actif `chargily_keys` du vendeur, chiffré dans Billing; la p
 jamais de clé de repli aux commandes publiques. Le principal saisit la clé secrète API dans
 `/settings/encaissements`; elle sert aussi à vérifier le HMAC des webhooks selon la documentation
 Chargily Pay V2. Le mode test est choisi par défaut et l'activation exige cette clé. `mock` est
-réservé au local et aux tests; il est rejeté en production.
+réservé au local et aux tests; il est rejeté en production. Tant qu'un intent référence un profil,
+sa clé et son mode ne peuvent pas être changés et le profil ne peut pas être supprimé; créer un
+nouveau profil permet de préparer une rotation sans casser les webhooks de paiements ouverts.
 
 ### 8.3 Contrat API
 | Méthode | Route | Description |

@@ -73,7 +73,7 @@ export const PAYMENT_PROFILES_FR = {
   fieldChargilySecretKey: 'Clé secrète API Chargily (sert aussi à vérifier le webhook)',
   fieldChargilyMode: 'Environnement Chargily',
   chargilyModeHint:
-    'La clé secrète sert aux appels API et à la signature des webhooks. Le mode test est choisi par défaut; toute modification remet le profil en brouillon jusqu’à sa réactivation.',
+    'La clé secrète sert aux appels API et à la signature des webhooks. Le mode test est choisi par défaut. Après un paiement, gardez ce profil intact; créez-en un nouveau pour changer de clé ou d’environnement.',
   modeTest: 'Test',
   modeLive: 'Production',
   fieldIban: 'IBAN / RIB',

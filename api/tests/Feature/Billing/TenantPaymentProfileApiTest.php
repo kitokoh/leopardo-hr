@@ -200,6 +200,47 @@ class TenantPaymentProfileApiTest extends TestCase
             ->assertJsonPath('data.status', 'active');
     }
 
+    public function test_chargily_profile_with_payment_intents_cannot_be_rotated_or_deleted(): void
+    {
+        $company = $this->company('DZ', 'DZD');
+        Sanctum::actingAs($this->principal($company));
+
+        $created = $this->postJson('/api/v1/billing/payment-profiles', [
+            'type' => 'chargily_keys',
+            'label' => 'Chargily boutique',
+            'secrets' => ['secret_key' => 'test_tenant_secret_4581'],
+        ])->assertCreated();
+
+        $profileId = (int) $created->json('data.id');
+        $this->postJson("/api/v1/billing/payment-profiles/{$profileId}/activate")->assertOk();
+
+        DB::table('retail_online_payment_intents')->insert([
+            'company_id' => (string) $company->id,
+            'order_id' => 999001,
+            'intent_reference' => str_repeat('a', 64),
+            'provider' => 'chargily',
+            'amount_minor' => 1000,
+            'currency' => 'DZD',
+            'status' => 'pending',
+            'provider_payload' => json_encode(['tenant_payment_profile_id' => $profileId, 'tenant_payment_mode' => 'test']),
+            'idempotency_key' => 'profile-use-check',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        $this->putJson("/api/v1/billing/payment-profiles/{$profileId}", [
+            'secrets' => ['secret_key' => 'rotated_tenant_secret_7777'],
+        ])->assertUnprocessable();
+
+        $this->assertSame(
+            'test_tenant_secret_4581',
+            app(\App\Modules\Billing\Infrastructure\Services\TenantPaymentProfileResolver::class)
+                ->chargilyCredentialsForProfile((string) $company->id, $profileId)['secret_key'] ?? null,
+        );
+
+        $this->deleteJson("/api/v1/billing/payment-profiles/{$profileId}")->assertStatus(409);
+    }
+
     public function test_non_principal_manager_is_forbidden(): void
     {
         $company = $this->company();
