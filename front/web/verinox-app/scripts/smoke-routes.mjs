@@ -8,6 +8,7 @@ const appDir = path.dirname(fileURLToPath(new URL('../package.json', import.meta
 const nextBin = createRequire(import.meta.url).resolve('next/dist/bin/next');
 const port = Number(process.env.VERINOX_SMOKE_PORT ?? 3020);
 const baseUrl = `http://127.0.0.1:${port}`;
+const consoleUrl = (process.env.VERINOX_CONSOLE_URL ?? 'https://panel.verinox.com.tr').replace(/\/+$/, '');
 const routes = [
   '/', '/alan-adi', '/domain-sorgulama', '/domain/domain-fiyatlari', '/hosting/web-hosting', '/sunucu/vds-sunucu', '/e-posta/kurumsal-e-posta', '/yedekleme', '/destek', '/hakkimizda',
   '/blog', '/blog/kvm-nedir-sanallastirma', '/blog/yazar/atacan-cengiz',
@@ -16,7 +17,7 @@ const routes = [
 ];
 const server = spawn(process.execPath, [nextBin, 'start', '-p', String(port), '-H', '127.0.0.1'], {
   cwd: appDir,
-  env: { ...process.env, VERINOX_PUBLIC_URL: baseUrl, VERINOX_PUBLIC_ORIGIN: baseUrl },
+  env: { ...process.env, VERINOX_PUBLIC_URL: baseUrl, VERINOX_PUBLIC_ORIGIN: baseUrl, VERINOX_CONSOLE_URL: consoleUrl },
   stdio: 'ignore',
   windowsHide: true,
 });
@@ -42,6 +43,19 @@ try {
     if (!html.includes('rel="canonical"')) throw new Error(`${route}: missing canonical URL`);
   }
 
+  const catalogPlans = [
+    ['/hosting/web-hosting', ['Web Maximum', '₺129', 'KDV hariç referans değerleri', 'Paket kapsamı sağlayıcı']],
+    ['/sunucu/vds-sunucu', ['TR-VDS 7', '₺1.180', 'TR-VDS 8', '₺1.875', 'KDV hariç referans değerleri', 'Paket kapsamı sağlayıcı']],
+    ['/e-posta/kurumsal-e-posta', ['Mail 50', '₺699', 'KDV hariç referans değerleri', 'Paket kapsamı sağlayıcı']],
+  ];
+  for (const [route, expected] of catalogPlans) {
+    const response = await fetch(new URL(route, baseUrl));
+    const html = await response.text();
+    for (const value of expected) {
+      if (!html.includes(value)) throw new Error(`${route}: missing observed reference offer ${value}`);
+    }
+  }
+
   const sitemapResponse = await fetch(`${baseUrl}/sitemap.xml`);
   const sitemap = await sitemapResponse.text();
   if (!sitemapResponse.ok || !sitemap.includes('https://www.verinox.com.tr/alan-adi') || !sitemap.includes('https://www.verinox.com.tr/hosting/web-hosting') || !sitemap.includes('https://www.verinox.com.tr/sunucu/vds-sunucu') || !sitemap.includes('https://www.verinox.com.tr/blog/kvm-nedir-sanallastirma') || !sitemap.includes('https://www.verinox.com.tr/bilgi-bankasi/dns-yayilma-suresi') || !sitemap.includes('https://www.verinox.com.tr/kurumsal/ticari-bilgiler')) throw new Error('sitemap does not contain canonical public service and editorial URLs');
@@ -53,31 +67,51 @@ try {
     ['/domain/dns-yonetimi', '/alan-adi'],
     ['/domain/com-domain', '/domain-sorgulama'],
     ['/domain/alan-adi-pazari', '/domain-sorgulama'],
+    ['/domain/domain-prosedurleri', '/alan-adi'],
+    ['/domain/domain-transfer', '/alan-adi'],
+    ['/domain/indirimli-uzantilar', '/domain-sorgulama'],
     ['/hosting/linux-hosting', '/hosting/web-hosting'],
+    ['/hosting/ekonomik-hosting', '/hosting/web-hosting'],
+    ['/hosting/kurumsal-hosting', '/hosting/web-hosting'],
+    ['/hosting/wordpress-hosting', '/hosting/web-hosting'],
+    ['/hosting/reseller-hosting', '/hosting/web-hosting'],
+    ['/hosting/windows-hosting', '/kurumsal/iletisim'],
+    ['/hosting/windows-reseller-hosting', '/kurumsal/iletisim'],
     ['/sunucu/yonetilen-sunucu', '/sunucu/vds-sunucu'],
     ['/sunucu/vps-sunucu', '/sunucu/vds-sunucu'],
     ['/sunucu/ddos-korumasi', '/sunucu/vds-sunucu'],
     ['/sunucu/yedekleme-alani', '/yedekleme'],
+    ['/sunucu/amd-ryzen-sunucu', '/kurumsal/iletisim'],
+    ['/sunucu/colocation', '/kurumsal/iletisim'],
+    ['/sunucu/almanya-colocation', '/kurumsal/iletisim'],
+    ['/sunucu/sunucu-barindirma', '/kurumsal/iletisim'],
     ['/web-hosting', '/hosting/web-hosting'],
     ['/vds-sunucu', '/sunucu/vds-sunucu'],
     ['/kurumsal-e-posta', '/e-posta/kurumsal-e-posta'],
     ['/e-posta', '/e-posta/kurumsal-e-posta'],
     ['/e-posta/mail-hosting', '/e-posta/kurumsal-e-posta'],
     ['/e-posta/e-posta-tasima', '/e-posta/kurumsal-e-posta'],
+    ['/ssl/standart-ssl', '/kurumsal/iletisim'],
+    ['/ssl/kurumsal-ssl', '/kurumsal/iletisim'],
+    ['/ssl/wildcard-ssl', '/kurumsal/iletisim'],
+    ['/ssl/ssl-nedir', '/kurumsal/iletisim'],
+    ['/ssl/ssl-kurulumu', '/kurumsal/iletisim'],
   ];
   for (const [legacy, destination] of legacyRedirects) {
     const response = await fetch(new URL(legacy, baseUrl), { redirect: 'manual' });
     if (response.status !== 308 || response.headers.get('location') !== destination) throw new Error(`${legacy}: expected permanent redirect to ${destination}`);
   }
+  const legacyPanel = await fetch(new URL('/panel', baseUrl), { redirect: 'manual' });
+  if (legacyPanel.status !== 308 || legacyPanel.headers.get('location') !== `${consoleUrl}/`) throw new Error('/panel must redirect to the independent customer console');
   const legacyLogin = await fetch(new URL('/panel/giris', baseUrl), { redirect: 'manual' });
-  if (legacyLogin.status !== 308 || legacyLogin.headers.get('location') !== 'https://panel.verinox.com.tr/giris') throw new Error('/panel/giris must redirect to the customer portal');
+  if (legacyLogin.status !== 308 || legacyLogin.headers.get('location') !== `${consoleUrl}/giris`) throw new Error('/panel/giris must redirect to the customer portal');
   const foreignContact = await fetch(`${baseUrl}/api/contact`, { method: 'POST', headers: { 'Content-Type': 'application/json', Origin: 'https://attacker.invalid' }, body: JSON.stringify({ name: 'Test User', email: 'test@example.com', subject: 'other', message: 'Foreign origin probe', consent: true }) });
   if (foreignContact.status !== 403) throw new Error('Contact BFF must reject a foreign Origin');
 
   const robotsResponse = await fetch(`${baseUrl}/robots.txt`);
   const robots = await robotsResponse.text();
   if (!robotsResponse.ok || !robots.includes('Sitemap:') || !robots.includes('/siparis/')) throw new Error('robots.txt is missing sitemap or private-route rules');
-  console.log(`Verinox public smoke passed: ${routes.length} routes, ${legacyRedirects.length + 1} legacy redirects, contact origin guard, sitemap, robots`);
+  console.log(`Verinox public smoke passed: ${routes.length} routes, ${legacyRedirects.length + 2} legacy redirects, contact origin guard, sitemap, robots`);
 } finally {
   if (server.exitCode === null) {
     await new Promise((resolve) => {

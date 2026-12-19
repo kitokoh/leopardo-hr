@@ -5,7 +5,7 @@ export type ProductPlan = {
   features: string[];
 };
 
-// Product details transcribed from Verinox's public product pages on 13 Dec 2026.
+// Product details transcribed from Verinox's public product pages on 19 Dec 2026.
 // These are reference offers, not a live quote; checkout and current availability
 // must be confirmed by the commerce provider before an order is accepted.
 export const productCatalog = {
@@ -18,8 +18,9 @@ export const productCatalog = {
       { name: 'Web Starter', price: '₺49', unit: '/ay', features: ['1 web sitesi', '10 GB NVMe depolama', 'cPanel', 'Ücretsiz SSL'] },
       { name: 'Web Booster', price: '₺69', unit: '/ay', features: ['5 web sitesi', '30 GB NVMe depolama', 'cPanel', 'Ücretsiz SSL'] },
       { name: 'Web Turbo', price: '₺99', unit: '/ay', features: ['10 web sitesi', 'Sınırsız NVMe alanı*', 'cPanel', 'Ücretsiz SSL'] },
+      { name: 'Web Maximum', price: '₺129', unit: '/ay', features: [] },
     ],
-    footnote: '* Kullanım adil kullanım ve hizmet koşullarına tabidir. Fiyat ve yenileme tutarı sipariş öncesi sağlayıcıda doğrulanmalıdır.',
+    footnote: '* Sınırsız alan kullanım koşullarına tabidir. Gözlemlenen aylık fiyatlar KDV hariç referans değerleridir; paket kapsamı, kullanılabilirlik ve yenileme tutarı sipariş öncesi sağlayıcıda doğrulanmalıdır.',
   },
   vds: {
     title: 'VDS sunucu',
@@ -33,8 +34,10 @@ export const productCatalog = {
       { name: 'TR-VDS 4', price: '₺395', unit: '/ay', features: ['4 vCPU', '8 GB RAM', '100 GB disk'] },
       { name: 'TR-VDS 5', price: '₺580', unit: '/ay', features: ['6 vCPU', '12 GB RAM', '140 GB disk'] },
       { name: 'TR-VDS 6', price: '₺940', unit: '/ay', features: ['6 vCPU', '16 GB RAM', '160 GB disk'] },
+      { name: 'TR-VDS 7', price: '₺1.180', unit: '/ay', features: [] },
+      { name: 'TR-VDS 8', price: '₺1.875', unit: '/ay', features: [] },
     ],
-    footnote: 'Fiyatlar gözlemlenen aylık başlangıç tutarlarıdır. Kaynak stoku, trafik koşulları, vergi ve yenileme fiyatı ödeme öncesi doğrulanır.',
+    footnote: 'Gözlemlenen aylık fiyatlar KDV hariç referans değerleridir. Kaynak stoku, trafik koşulları ve yenileme fiyatı ödeme öncesi doğrulanır.',
   },
   email: {
     title: 'Kurumsal e-posta',
@@ -45,7 +48,8 @@ export const productCatalog = {
       { name: 'Mail 5', price: '₺99', unit: '/ay', features: ['5 hesap', 'Hesap başına 10 GB', '1 alan adı', 'Saatte 100 gönderim'] },
       { name: 'Mail 10', price: '₺179', unit: '/ay', features: ['10 hesap', 'Hesap başına 25 GB', '1 alan adı', 'Saatte 250 gönderim'] },
       { name: 'Mail 25', price: '₺399', unit: '/ay', features: ['25 hesap', 'Hesap başına 50 GB', '3 alan adı', 'Saatte 500 gönderim'] },
+      { name: 'Mail 50', price: '₺699', unit: '/ay', features: [] },
     ],
-    footnote: 'Plan kapsamı ve fiyatlar kamuya açık ürün sayfasından alınan referans değerleridir; güncel koşullar sağlayıcıda teyit edilmelidir.',
+    footnote: 'Gözlemlenen aylık fiyatlar KDV hariç referans değerleridir. Plan kapsamı ve güncel yenileme koşulları sağlayıcıda teyit edilmelidir.',
   },
 } satisfies Record<string, { title: string; eyebrow: string; intro: string; highlights: string[]; plans: ProductPlan[]; footnote: string }>;
