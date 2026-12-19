@@ -256,8 +256,6 @@ final class TravelNotificationConsumer implements TravelOutboxConsumer
                 'booking_reference' => $booking->reference,
                 'reason' => $reason,
             ]);
-
-            return;
         }
 
         // Critere d'acceptation TRAVEL-415 : « aucune notification sans canal
@@ -267,7 +265,7 @@ final class TravelNotificationConsumer implements TravelOutboxConsumer
         // je n'ai pas recu de WhatsApp ? »).
         $enabledChannels = (array) config('travel.notifications.enabled_channels', ['mail']);
 
-        if (! in_array(TravelNotificationConsent::CHANNEL_MAIL, $enabledChannels, true)) {
+        if ($consentGranted && ! in_array(TravelNotificationConsent::CHANNEL_MAIL, $enabledChannels, true)) {
             $this->log(
                 $email,
                 TravelNotificationConsent::CHANNEL_MAIL,
@@ -278,7 +276,7 @@ final class TravelNotificationConsumer implements TravelOutboxConsumer
                 $eventId,
                 ['reason' => 'channel_not_configured'],
             );
-        } else {
+        } elseif ($consentGranted) {
             $this->sendMail($booking, $email, $eventType, $eventId, $payload);
         }
 
