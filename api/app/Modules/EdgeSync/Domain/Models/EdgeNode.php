@@ -24,7 +24,7 @@ use Illuminate\Support\Carbon;
  * @property string $status active|inactive|suspended
  * @property string $mode cloud|offline|hybrid
  * @property string $license_key
- * @property Carbon $license_expires_at
+ * @property Carbon|null $license_expires_at
  * @property Carbon|null $last_sync_at
  * @property Carbon|null $last_seen_at
  * @property string|null $local_ip
@@ -118,7 +118,7 @@ class EdgeNode extends Model
 
     public function needsLicenseRenewal(): bool
     {
-        if (! $this->license_expires_at) {
+        if ($this->license_expires_at === null) {
             return true;
         }
 
