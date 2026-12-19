@@ -116,10 +116,12 @@ class LeaveWorkflowIntegrationTest extends TestCase
         Sanctum::actingAs($employee);
 
         // L'approbation doit être tentée sur une demande réellement créée.
+        $startDate = today()->addDays(7)->toDateString();
+        $endDate = today()->addDays(8)->toDateString();
         $response = $this->postJson('/api/v1/absences', [
             'absence_type_id' => $absenceType->id,
-            'start_date' => '2026-08-03',
-            'end_date' => '2026-08-04',
+            'start_date' => $startDate,
+            'end_date' => $endDate,
             'reason' => 'Test',
         ])->assertCreated()->assertJsonPath('data.status', 'pending');
 
