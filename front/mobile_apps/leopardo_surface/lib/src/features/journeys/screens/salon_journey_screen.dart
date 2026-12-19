@@ -39,8 +39,9 @@ class _SalonJourneyScreenState extends ConsumerState<SalonJourneyScreen> {
     super.initState();
     final slug = widget.initialSlug?.trim() ?? '';
     _slug.text = slug;
-    if (slug.isNotEmpty)
+    if (slug.isNotEmpty) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _loadSalon());
+    }
   }
 
   @override
@@ -227,7 +228,7 @@ class _SalonJourneyScreenState extends ConsumerState<SalonJourneyScreen> {
                   Text(strings.t('stateNotAvailable'))
                 else ...[
                   DropdownButtonFormField<int>(
-                    value: _serviceId,
+                    initialValue: _serviceId,
                     items: salon.services
                         .map(
                           (item) => DropdownMenuItem(
@@ -246,7 +247,7 @@ class _SalonJourneyScreenState extends ConsumerState<SalonJourneyScreen> {
                   const SizedBox(height: 12),
                   if (salon.staff.isNotEmpty)
                     DropdownButtonFormField<int?>(
-                      value: _staffId,
+                      initialValue: _staffId,
                       decoration: InputDecoration(
                         labelText: strings.t('salonStaff'),
                       ),
