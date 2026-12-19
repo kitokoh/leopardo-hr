@@ -406,7 +406,7 @@ class BillingStatusWriteMigrationTest extends TestCase
 
     // ── endpoints manager (upgrade / cancel / renew) ─────────────────────────
 
-    public function test_upgrade_transitions_past_due_to_active(): void
+    public function test_upgrade_endpoint_cannot_bypass_verified_payment(): void
     {
         $company = $this->company();
         $manager = Employee::factory()->manager()->create([
@@ -420,13 +420,12 @@ class BillingStatusWriteMigrationTest extends TestCase
 
         $this->postJson('/api/v1/billing/subscription/upgrade', [
             'plan' => 'enterprise',
-            'payment_method' => 'stripe',
-        ])->assertOk()->assertJsonPath('data.status', 'active');
+        ])->assertStatus(409)->assertJsonPath('error', 'PAYMENT_REQUIRED');
 
         self::assertSame(
-            SubscriptionStatus::Active->value,
+            SubscriptionStatus::PastDue->value,
             $subscription->refresh()->status,
-            'upgrade passe par la machine à états (past_due → active)'
+            'un endpoint de compatibilité ne peut pas activer un plan sans paiement confirmé'
         );
     }
 
@@ -437,6 +436,7 @@ class BillingStatusWriteMigrationTest extends TestCase
             'company_id' => $company->id,
         ]);
         $subscription = $this->subscription($company);
+        $subscription->update(['payment_method' => 'manual']);
 
         Sanctum::actingAs($manager);
 
@@ -455,7 +455,7 @@ class BillingStatusWriteMigrationTest extends TestCase
         );
     }
 
-    public function test_renew_reactivates_cancelled_subscription(): void
+    public function test_renew_endpoint_cannot_reactivate_without_verified_payment(): void
     {
         $company = $this->company();
         $manager = Employee::factory()->manager()->create([
@@ -470,14 +470,13 @@ class BillingStatusWriteMigrationTest extends TestCase
         Sanctum::actingAs($manager);
 
         $this->postJson('/api/v1/billing/subscription/renew')
-            ->assertOk()
-            ->assertJsonPath('data.status', 'active')
-            ->assertJsonPath('data.cancel_reason', null);
+            ->assertStatus(409)
+            ->assertJsonPath('error', 'PAYMENT_REQUIRED');
 
         self::assertSame(
-            SubscriptionStatus::Active->value,
+            SubscriptionStatus::Cancelled->value,
             $subscription->refresh()->status,
-            'renew est la réactivation explicite (cancelled → active)'
+            'le renouvellement attend le checkout payé plutôt qu’une transition locale'
         );
     }
 }

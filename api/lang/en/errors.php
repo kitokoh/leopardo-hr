@@ -80,6 +80,8 @@ return [
 
     'PAYMENT_SESSION_FAILED' => 'Unable to create the payment session.',
     'NO_PAYMENT_ACCOUNT' => 'No associated payment account. Subscribe to a plan first.',
+    'PAYMENT_REQUIRED_FOR_PLAN_CHANGE' => 'A verified payment is required to activate or renew a plan.',
+    'BILLING_PORTAL_REQUIRED' => 'Manage cancellation of your Stripe subscription in the billing portal.',
     'VERIFICATION_CODE_SENT' => 'Verification code sent.',
     'VERIFICATION_TEMPORARILY_UNAVAILABLE' => 'Verification of your request is temporarily unavailable. Please try again shortly.',
     'TRIAL_SPACE_READY' => 'Your Leopardo workspace is ready!',

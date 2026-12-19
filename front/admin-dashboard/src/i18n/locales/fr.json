@@ -11692,7 +11692,7 @@
   "connectors": {
     "nav": "Connecteurs",
     "title": "Connecteurs",
-    "subtitle": "Centralisez tout ce qui est connecté à l'extérieur : vos banques et comptes de la plateforme, et les intégrations déjà en place.",
+    "subtitle": "Configurez les moyens de paiement et de communication de la plateforme et retrouvez les intégrations déjà en place.",
     "loading": "Chargement…",
     "loadError": "Impossible de charger les connecteurs.",
     "addConnection": "Ajouter un connecteur",
@@ -11701,6 +11701,11 @@
     "emptyConnections": "Aucun connecteur pour l'instant. Ajoutez une banque ou un service externe pour commencer.",
     "default": "Par défaut",
     "test": "Tester",
+    "activate": "Activer",
+    "revoke": "Désactiver",
+    "statusChanging": "Mise à jour…",
+    "statusSaved": "Statut du connecteur mis à jour.",
+    "statusError": "Impossible de modifier le statut du connecteur.",
     "edit": "Modifier",
     "delete": "Supprimer",
     "notConfigured": "Non configuré",
@@ -11720,6 +11725,7 @@
       "typePlaceholder": "Choisir un type…",
       "label": "Nom",
       "labelPlaceholder": "Ex. Compte principal, Site vitrine…",
+      "makeDefault": "Utiliser par défaut pour ce type de service",
       "selectPlaceholder": "Choisir…",
       "secretHint": "Chiffré au repos. Laissez vide pour conserver la valeur enregistrée.",
       "secretPlaceholder": "Saisir la valeur"

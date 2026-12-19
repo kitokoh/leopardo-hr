@@ -9,10 +9,12 @@ use App\Core\Auth\Domain\Models\Employee;
 use App\Core\Auth\Domain\Models\User;
 use App\Core\Tenant\Domain\Models\Company;
 use App\Core\Tenant\TenantManager;
+use App\Modules\Connectors\Domain\Models\PlatformConnectorConnection;
 use App\Modules\Notification\Application\Services\PublicConversationService;
 use App\Modules\Notification\Domain\Models\ConversationThread;
 use App\Modules\Platform\Application\Services\PublicNotificationService;
 use App\Modules\Platform\Domain\Models\PublicNotification;
+use App\Modules\Platform\Infrastructure\Jobs\SendVerinoxSupportReplyViaPlatformSmtpJob;
 use App\Modules\Platform\Infrastructure\Mail\VerinoxSupportReplyMail;
 use App\Modules\RestaurantManager\Application\Actions\TransitionOrderAction;
 use App\Modules\RestaurantManager\Domain\Enums\OrderStatus;
@@ -24,6 +26,7 @@ use App\Modules\RestaurantManager\Domain\Models\RestaurantTaxRate;
 use App\Modules\VerinoxCommerce\Interfaces\Api\V1\Controllers\VerinoxNotificationPreferenceController;
 use App\Shared\Contracts\Notification\PublicClientNotifier;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Route;
@@ -208,6 +211,46 @@ class PublicNotificationTest extends TestCase
 
             return true;
         });
+    }
+
+    public function test_platform_smtp_connector_can_send_support_replies_without_environment_mail_credentials(): void
+    {
+        Mail::fake();
+        Bus::fake();
+        config([
+            'services.verinox.mail_from_address' => '',
+            'services.verinox.console_url' => 'https://panel.verinox.test',
+        ]);
+
+        PlatformConnectorConnection::query()->create([
+            'catalog_key' => 'smtp_transactional',
+            'label' => 'SMTP plateforme',
+            'status' => 'active',
+            'config' => [
+                'host' => 'smtp.example.com',
+                'port' => '587',
+                'encryption' => 'starttls',
+                'from_address' => 'support@verinox.test',
+                'from_name' => 'Verinox Support',
+            ],
+            'secrets' => ['username' => 'smtp-user', 'password' => 'smtp-secret'],
+            'is_default' => true,
+        ]);
+
+        /** @var PublicNotificationService $service */
+        $service = $this->app->make(PublicNotificationService::class);
+        $accountId = 'cb368a45-d47a-4d8e-98ab-cfe9dfc774b4';
+
+        $this->assertTrue($service->notifyVerinoxSupportReply(
+            (int) $this->client->id,
+            $accountId,
+            'f55320c3-0ca6-412b-9eaf-4a4d11772e19',
+            8803,
+        ));
+
+        Bus::assertDispatched(SendVerinoxSupportReplyViaPlatformSmtpJob::class, fn (SendVerinoxSupportReplyViaPlatformSmtpJob $job): bool => $job->recipient === $this->client->email
+            && $job->portalUrl === 'https://panel.verinox.test/hesap/'.$accountId);
+        Mail::assertNothingQueued();
     }
 
     public function test_verinox_support_email_is_not_queued_for_an_unverified_address(): void

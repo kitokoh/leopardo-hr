@@ -891,14 +891,14 @@ Note 2026-07-25 (PA2-PAY-003) : `GET /api/v1/payroll/cycles/preview` permet a un
 
 ### Billing / Abonnements
 - `GET /api/v1/billing/subscription` detail abonnement courant
-- `POST /api/v1/billing/subscription/upgrade` changer de plan (starter/business/enterprise)
-- `POST /api/v1/billing/subscription/cancel` annuler abonnement avec raison
-- `POST /api/v1/billing/subscription/renew` renouveler abonnement annule
+- `POST /api/v1/billing/checkout` démarre le paiement d’un plan; l’abonnement payant devient actif uniquement après un webhook fournisseur signé et vérifié
+- `POST /api/v1/billing/subscription/upgrade` et `POST /api/v1/billing/subscription/renew` restent des alias de compatibilité et répondent `409 PAYMENT_REQUIRED` sans modifier l’abonnement
+- `POST /api/v1/billing/subscription/cancel` résilie localement les abonnements manuels; pour Stripe, la gestion et la résiliation passent par `POST /api/v1/billing/portal`
 - `GET /api/v1/billing/invoices` liste factures paginee
 - `GET /api/v1/billing/invoices/{id}` detail facture avec paiements
 - `GET /api/v1/billing/invoices/{id}/pdf` lien PDF facture
-- RBAC : upgrade/cancel/renew reserves aux managers
-- Couverture Feature : renew abonnement annule, refus cancel/renew employe, liste/detail/PDF factures scopes au tenant authentifie
+- RBAC : checkout, portal et mutations réservés au manager principal
+- Couverture Feature : un changement de plan/renouvellement sans paiement vérifié est refusé sans écriture, une résiliation Stripe est renvoyée vers le portail, une résiliation manuelle est tenant-scopée, et les employés simples sont refusés; liste/détail/PDF des factures restent tenant-scopés
 
 ### Webhooks paiement
 - `POST /api/v1/webhooks/stripe` webhook Stripe (invoice.paid, payment_failed, subscription.deleted)

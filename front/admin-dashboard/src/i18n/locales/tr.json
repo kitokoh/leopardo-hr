@@ -11692,7 +11692,7 @@
   "connectors": {
     "nav": "Bağlayıcılar",
     "title": "Bağlayıcılar",
-    "subtitle": "Dışarıya bağlı her şeyi tek yerde toplayın: platform bankaları ve hesapları ile mevcut entegrasyonlar.",
+    "subtitle": "Platformun ödeme ve iletişim hizmetlerini yapılandırın, mevcut entegrasyonları görüntüleyin.",
     "loading": "Yükleniyor…",
     "loadError": "Bağlayıcılar yüklenemedi.",
     "addConnection": "Bağlayıcı ekle",
@@ -11701,6 +11701,11 @@
     "emptyConnections": "Henüz bağlayıcı yok. Başlamak için bir banka veya harici servis ekleyin.",
     "default": "Varsayılan",
     "test": "Test et",
+    "activate": "Etkinleştir",
+    "revoke": "Devre dışı bırak",
+    "statusChanging": "Güncelleniyor…",
+    "statusSaved": "Bağlayıcı durumu güncellendi.",
+    "statusError": "Bağlayıcı durumu güncellenemedi.",
     "edit": "Düzenle",
     "delete": "Sil",
     "notConfigured": "Yapılandırılmadı",
@@ -11720,6 +11725,7 @@
       "typePlaceholder": "Bir tür seçin…",
       "label": "Ad",
       "labelPlaceholder": "Örn. Ana hesap, Kurumsal site…",
+      "makeDefault": "Bu hizmet türü için varsayılan olarak kullan",
       "selectPlaceholder": "Seçin…",
       "secretHint": "Bekleme durumunda şifrelenir. Kayıtlı değeri korumak için boş bırakın.",
       "secretPlaceholder": "Değeri girin"

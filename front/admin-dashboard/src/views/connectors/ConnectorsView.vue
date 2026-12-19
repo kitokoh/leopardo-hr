@@ -74,6 +74,15 @@
               <div class="flex shrink-0 items-center gap-2">
                 <button
                   class="btn-secondary"
+                  :disabled="statusChangingId === connection.id"
+                  @click="setStatus(connection, connection.status === 'active' ? 'revoked' : 'active')"
+                >
+                  {{ statusChangingId === connection.id
+                    ? t('connectors.statusChanging')
+                    : t(connection.status === 'active' ? 'connectors.revoke' : 'connectors.activate') }}
+                </button>
+                <button
+                  class="btn-secondary"
                   :disabled="testingId === connection.id"
                   @click="testConnection(connection)"
                 >
@@ -256,6 +265,11 @@
             />
           </div>
 
+          <label class="flex items-center gap-2 text-sm text-slate-700 dark:text-slate-300">
+            <input v-model="form.is_default" type="checkbox" class="rounded border-slate-300" />
+            {{ t('connectors.makeDefault') }}
+          </label>
+
           <!-- Champs dynamiques : rien n'est codé en dur ici. -->
           <div v-for="field in activeFields" :key="field.key" class="space-y-1">
             <label class="block text-sm font-medium text-slate-700 dark:text-slate-300">
@@ -351,6 +365,7 @@ const editingId = ref(null)
 const saving = ref(false)
 const formError = ref('')
 const testingId = ref(null)
+const statusChangingId = ref(null)
 const testResults = reactive({})
 
 const form = reactive({
@@ -358,6 +373,7 @@ const form = reactive({
   label: '',
   config: {},
   secrets: {},
+  is_default: false,
 })
 
 function t(key, params) {
@@ -464,6 +480,7 @@ function resetForm() {
   form.label = ''
   form.config = {}
   form.secrets = {}
+  form.is_default = false
   formError.value = ''
 }
 
@@ -479,6 +496,7 @@ function openEdit(connection) {
   form.catalog_key = connection.catalog_key
   form.label = connection.label
   form.config = { ...(connection.config || {}) }
+  form.is_default = Boolean(connection.is_default)
   // Secrets write-only : champs vides = « conserver la valeur en place ».
   form.secrets = Object.fromEntries(
     (catalog.value.find((item) => item.key === connection.catalog_key)?.fields || [])
@@ -499,6 +517,7 @@ function onCatalogChange() {
   // pas envoyer les champs d'un autre connecteur.
   form.config = {}
   form.secrets = {}
+  form.is_default = false
   formError.value = ''
 }
 
@@ -515,6 +534,7 @@ async function save() {
     const payload = {
       label: form.label,
       config: form.config,
+      is_default: form.is_default,
       ...(Object.keys(secrets).length ? { secrets } : {}),
     }
 
@@ -554,6 +574,20 @@ async function testConnection(connection) {
     }
   } finally {
     testingId.value = null
+  }
+}
+
+async function setStatus(connection, status) {
+  statusChangingId.value = connection.id
+
+  try {
+    await api.patch(`/platform/connectors/connections/${connection.id}/status`, { status })
+    toast.success(t('connectors.statusSaved'))
+    await load()
+  } catch (err) {
+    toast.error(err?.response?.data?.localized_message || t('connectors.statusError'))
+  } finally {
+    statusChangingId.value = null
   }
 }
 

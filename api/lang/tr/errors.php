@@ -68,6 +68,8 @@ return [
 
     'PAYMENT_SESSION_FAILED' => 'Ödeme oturumu oluşturulamadı.',
     'NO_PAYMENT_ACCOUNT' => 'İlişkili ödeme hesabı yok. Önce bir plana abone olun.',
+    'PAYMENT_REQUIRED_FOR_PLAN_CHANGE' => 'Bir planı etkinleştirmek veya yenilemek için ödeme doğrulanmalıdır.',
+    'BILLING_PORTAL_REQUIRED' => 'Stripe aboneliğinizi iptal etmek için faturalandırma portalını kullanın.',
     'VERIFICATION_CODE_SENT' => 'Doğrulama kodu gönderildi.',
     'VERIFICATION_TEMPORARILY_UNAVAILABLE' => 'İsteğinizin doğrulaması geçici olarak kullanılamıyor. Lütfen kısa süre sonra tekrar deneyin.',
     'TRIAL_SPACE_READY' => 'Leopardo çalışma alanınız hazır!',

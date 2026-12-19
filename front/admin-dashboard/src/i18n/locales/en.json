@@ -11692,7 +11692,7 @@
   "connectors": {
     "nav": "Connectors",
     "title": "Connectors",
-    "subtitle": "Centralise everything connected to the outside: your platform banks and accounts, plus the integrations already in place.",
+    "subtitle": "Configure the platform’s payment and communication services and review the integrations already in place.",
     "loading": "Loading…",
     "loadError": "Could not load connectors.",
     "addConnection": "Add a connector",
@@ -11701,6 +11701,11 @@
     "emptyConnections": "No connector yet. Add a bank or an external service to get started.",
     "default": "Default",
     "test": "Test",
+    "activate": "Activate",
+    "revoke": "Deactivate",
+    "statusChanging": "Updating…",
+    "statusSaved": "Connector status updated.",
+    "statusError": "Could not update connector status.",
     "edit": "Edit",
     "delete": "Delete",
     "notConfigured": "Not configured",
@@ -11720,6 +11725,7 @@
       "typePlaceholder": "Choose a type…",
       "label": "Name",
       "labelPlaceholder": "E.g. Main account, Company website…",
+      "makeDefault": "Use as the default for this service type",
       "selectPlaceholder": "Choose…",
       "secretHint": "Encrypted at rest. Leave empty to keep the stored value.",
       "secretPlaceholder": "Enter the value"

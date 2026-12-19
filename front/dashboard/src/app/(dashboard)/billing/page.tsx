@@ -68,6 +68,21 @@ const PLAN_LABELS: Record<string, string> = {
   business: 'Operations',
 };
 
+function checkoutPlanFor(plan: string): 'pilot' | 'operations' | 'enterprise' | null {
+  switch (plan) {
+    case 'pilot':
+    case 'starter':
+      return 'pilot';
+    case 'operations':
+    case 'business':
+      return 'operations';
+    case 'enterprise':
+      return 'enterprise';
+    default:
+      return null;
+  }
+}
+
 function statusLabel(key: string, copy: ReturnType<typeof getCopy>): string {
   const labels: Record<string, string> = {
     active: copy.billing.statusActive,
@@ -155,12 +170,42 @@ export default function BillingPage() {
   const formatTokens = (val: number) =>
     new Intl.NumberFormat(toIntlLocale(locale)).format(val || 0);
 
+  const renewalPlan = subscription ? checkoutPlanFor(subscription.plan) : null;
+
   const aiCreditReasonLabel = (reason: string, loc: AppLocale): string => {
     const known = ['purchase', 'consumption', 'adjustment'];
     return known.includes(reason) ? catalogT(loc, `billing.ai_credits.reason_${reason}`, reason) : reason;
   };
 
+  const handlePortal = async () => {
+    setActionLoading('portal');
+    setError(null);
+    try {
+      const origin = window.location.origin;
+      const res = await apiFetch('/billing/portal', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ return_url: `${origin}/billing` }),
+      });
+      const data = await res.json() as { data?: { portal_url?: string } };
+      if (data.data?.portal_url) {
+        window.location.href = data.data.portal_url;
+      } else {
+        setError(copy.billing.noPaymentAccount);
+      }
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : copy.billing.noPaymentAccount);
+    } finally {
+      setActionLoading(null);
+    }
+  };
+
   const handleCancel = async () => {
+    if (subscription?.payment_method === 'stripe') {
+      await handlePortal();
+      return;
+    }
+
     if (!confirm(copy.billing.cancelConfirm)) return;
     setActionLoading('cancel');
     setError(null);
@@ -172,19 +217,6 @@ export default function BillingPage() {
       await load();
     } catch (err) {
       setError(err instanceof ApiError ? err.message : copy.billing.cancelError);
-    } finally {
-      setActionLoading(null);
-    }
-  };
-
-  const handleRenew = async () => {
-    setActionLoading('renew');
-    setError(null);
-    try {
-      await apiFetch('/billing/subscription/renew', { method: 'POST' });
-      await load();
-    } catch (err) {
-      setError(err instanceof ApiError ? err.message : copy.billing.renewError);
     } finally {
       setActionLoading(null);
     }
@@ -235,27 +267,6 @@ export default function BillingPage() {
       setAiCreditsError(
         err instanceof ApiError ? err.message : catalogT(locale, 'billing.ai_credits.checkout_error'),
       );
-    } finally {
-      setActionLoading(null);
-    }
-  };
-
-  const handlePortal = async () => {
-    setActionLoading('portal');
-    setError(null);
-    try {
-      const origin = window.location.origin;
-      const res = await apiFetch(`/billing/portal`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ return_url: `${origin}/billing` }),
-      });
-      const data = await res.json() as { data?: { portal_url?: string } };
-      if (data.data?.portal_url) {
-        window.location.href = data.data.portal_url;
-      }
-    } catch (err) {
-      setError(err instanceof ApiError ? err.message : copy.billing.noPaymentAccount);
     } finally {
       setActionLoading(null);
     }
@@ -327,18 +338,21 @@ export default function BillingPage() {
               {subscription?.status === 'active' ? (
                 <button
                   onClick={handleCancel}
-                  disabled={actionLoading === 'cancel'}
+                  disabled={actionLoading === 'cancel' || actionLoading === 'portal'}
                   className="inline-flex items-center gap-2 rounded-xl border border-red-200 px-4 py-2 text-sm font-bold text-red-600 hover:bg-red-50 disabled:opacity-40"
                 >
-                  <XCircle className="h-4 w-4" /> {copy.billing.cancelLabel}
+                  {subscription.payment_method === 'stripe'
+                    ? <ExternalLink className="h-4 w-4" />
+                    : <XCircle className="h-4 w-4" />}
+                  {subscription.payment_method === 'stripe' ? copy.billing.manageStripeBilling : copy.billing.cancelLabel}
                 </button>
-              ) : subscription?.status === 'cancelled' ? (
+              ) : subscription?.status === 'cancelled' && renewalPlan ? (
                 <button
-                  onClick={handleRenew}
-                  disabled={actionLoading === 'renew'}
+                  onClick={() => void handleCheckout(renewalPlan)}
+                  disabled={actionLoading === `checkout-${renewalPlan}`}
                   className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2 text-sm font-bold text-white hover:bg-emerald-700 disabled:opacity-40"
                 >
-                  Reactiver l&apos;abonnement
+                  <CreditCard className="h-4 w-4" /> {copy.billing.renewLabel}
                 </button>
               ) : null}
             </div>

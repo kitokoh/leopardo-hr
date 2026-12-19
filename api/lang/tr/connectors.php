@@ -9,4 +9,5 @@ return [
     'not_ai' => 'Bu bağlantı bir yapay zeka modeli değil: izlenecek token kullanımı yok.',
     'usage_invalid' => 'Token sayaçları pozitif tam sayı veya sıfır olmalıdır.',
     'smtp_test_required' => 'Etkinleştirmeden önce bu SMTP bağlantısını son 24 saat içinde başarıyla test edin.',
+    'whatsapp_test_required' => 'Etkinleştirmeden önce WhatsApp Business jetonunu ve telefon numarasını son 24 saat içinde doğrulayın.',
 ];

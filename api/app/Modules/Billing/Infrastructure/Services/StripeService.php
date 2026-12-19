@@ -734,12 +734,12 @@ class StripeService
      * métier est refusée : on journalise un warning et on conserve l'état
      * courant — l'idempotence du registre #5444 reste intacte.
      *
-     * Règle « cancelled est sticky » : une souscription résiliée LOCALEMENT
-     * (`POST /billing/subscription/cancel`) ne doit pas être réactivée par un
-     * écho webhook (ex. `invoice.paid` ou `subscription.updated=active` après
-     * le cancel). Seule une réactivation EXPLICITE la fait repasser en active
-     * — nouvel abonnement Stripe (`checkout.session.completed`, qui passe
-     * `$allowReactivation = true`) ou endpoint `renew`/`upgrade`.
+     * Règle « cancelled est sticky » : une souscription résiliée ne doit pas
+     * être réactivée par un écho webhook (ex. `invoice.paid` ou
+     * `subscription.updated=active` après la résiliation). Seule une preuve
+     * explicite de nouveau checkout (`checkout.session.completed`, qui passe
+     * `$allowReactivation = true`) ou une action plateforme autorisée peut
+     * réactiver le statut.
      *
      * @param  array<string, mixed>  $extra  attributs additionnels (period_end, cancelled_at…)
      */

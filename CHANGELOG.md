@@ -11,14 +11,14 @@ Toutes les évolutions notables de ce projet sont documentées dans ce fichier.
 
 ### Verinox — refonte en cours
 
-- Les notifications de réservation voyageur peuvent utiliser les connecteurs SMTP et WhatsApp actifs du tenant quand le client a un consentement explicite non révoqué pour le canal; le WhatsApp utilise le modèle Utility sans données financières, et les deux canaux journalisent leurs résultats.
-- Les tenants peuvent configurer un relais SMTP transactionnel pour les notifications d’employés : secrets chiffrés, TLS obligatoire, hôte DNS public épinglé, test d’authentification avant activation et remise en brouillon après modification. Les notifications par e-mail aux clients finaux restent hors périmètre.
+- Les notifications de réservation voyageur peuvent utiliser les connecteurs SMTP et WhatsApp actifs du tenant quand le client a un consentement explicite non révoqué pour le canal; le WhatsApp utilise le modèle Utility sans données financières, et les deux canaux journalisent leurs résultats. Les autres verticales marketplace restent à raccorder.
+- Les tenants peuvent configurer un relais SMTP transactionnel pour les notifications d’employés : secrets chiffrés, TLS obligatoire, hôte DNS public épinglé, test d’authentification avant activation et remise en brouillon après modification.
 - La gate conclut immédiatement « rien à livrer » quand les filtres confirment qu’aucun fichier API ou web n’a changé, sans attendre cinq sondages d’une minute.
 - La gate de déploiement filtre les exécutions Actions directement par SHA afin d’éviter de paginer tout l’historique GitHub avant de conclure.
 - Les pushs de `main` vérifient toujours les résultats requis, mais le déploiement du tier dev nécessite maintenant un lancement manuel après validation de la mission.
-- Les notifications WhatsApp des employés peuvent utiliser le connecteur actif du tenant avec un modèle Utility Meta approuvé; le connecteur reste tenant-only, utilise Graph API v27.0 par défaut et les notifications clients publics restent à faire.
+- Les notifications WhatsApp des employés peuvent utiliser le connecteur actif du tenant avec un modèle Utility Meta approuvé. Les connexions plateforme et tenant sont proposées séparément; Graph API v27.0 vérifie le jeton et le numéro avant activation. Les notifications des clients Verinox restent fermées jusqu’à la vérification du téléphone et au consentement explicite.
 - Le compte client peut désactiver les e-mails de réponse au support depuis sa boîte de notifications. La notification in-app reste disponible; WhatsApp aux clients finaux reste fermé tant que son flux, son connecteur et son consentement ne sont pas prêts.
-- Le contrat commerce recommande une première année offerte pour le seul abonnement SaaS Verinox, un renouvellement annuel à partir de l’année 2 et exclut le « à vie » pour les services hébergés ou facturés par un fournisseur; les prix et l’activation commerciale restent bloqués à la validation Finance/Produit.
+- L’offre Verinox est cadrée comme un pilote limité de douze mois sur le logiciel seul, suivi d’un renouvellement annuel explicite au mois 13; coûts tiers exclus et pas de formule hébergée « à vie ». Le plafond du pilote, les prix, les taxes, les conditions et l’activation commerciale restent à valider par Finance/Produit.
 - Le compte client peut désactiver les e-mails de réponse au support depuis sa boîte de notifications. La notification in-app reste disponible; WhatsApp n’est pas proposé avant l’activation de son connecteur et du consentement associé.
 - Le propriétaire d’un compte peut maintenant retirer un membre accepté. L’action verrouille le compte et l’adhésion, interdit le retrait du propriétaire, exige une clé d’idempotence et une raison, puis journalise l’événement.
 - Le test de rejeu du webhook marketing vérifie l’identifiant externe stable réellement utilisé comme clé d’idempotence.
@@ -31,6 +31,8 @@ Toutes les évolutions notables de ce projet sont documentées dans ce fichier.
 
 ### Corrigé
 
+- Les anciennes routes tenant d’upgrade et de renouvellement ne peuvent plus activer un plan payant sans paiement vérifié. La résiliation Stripe ouvre le portail de facturation; les abonnements manuels gardent leur parcours de résiliation local.
+- Les Connecteurs super-admin proposent les expéditeurs SMTP et WhatsApp de la plateforme. Les secrets restent chiffrés et masqués; l’activation exige un test récent, une modification remet la connexion en brouillon, et l’écran permet d’activer, désactiver et choisir le service par défaut.
 - Les dépendances Symfony du lockfile API sont passées aux correctifs de sécurité 7.4.27 / 8.2.2 et Composer Audit ne signale plus d’avis.
 - Huit dépendances Symfony de l’API sont mises à jour dans leurs branches de correctifs ; le contrôle Composer reste obligatoire avant déploiement.
 

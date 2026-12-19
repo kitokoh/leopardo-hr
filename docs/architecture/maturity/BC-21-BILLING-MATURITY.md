@@ -84,3 +84,21 @@
 - Migrer les écritures `status` directes de `StripeService` vers `transitionTo()`
 - Prorata et grace period liée aux invoices
 - Réconciliation paiements/invoices (rapprochement Stripe ↔ factures)
+
+## Mise à jour — garde-fous du parcours tenant (2026-12-19)
+
+Le comportement des anciennes routes a été durci depuis le rapport initial :
+
+- `POST /billing/subscription/upgrade` et `POST /billing/subscription/renew`
+  répondent `409 PAYMENT_REQUIRED` et ne créent ni n’activent un abonnement.
+  Le changement de plan passe par Checkout; seul le webhook signé après
+  confirmation du fournisseur active la souscription. La réactivation manuelle
+  côté plateforme reste une action privilégiée et auditée.
+- `POST /billing/subscription/cancel` conserve la résiliation locale pour les
+  abonnements manuels. Les abonnements Stripe doivent être résiliés dans le
+  portail Stripe via `POST /billing/portal`, afin de synchroniser le contrat
+  fournisseur et l’état local.
+- Les tests de non-régression couvrent l’absence d’écriture sans paiement,
+  l’accès RBAC et l’isolation tenant. Les intégrations de facturation hors
+  Stripe et la réconciliation comptable restent à valider selon les fournisseurs
+  effectivement activés.

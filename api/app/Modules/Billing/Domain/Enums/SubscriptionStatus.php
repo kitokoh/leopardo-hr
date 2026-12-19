@@ -15,10 +15,11 @@ namespace App\Modules\Billing\Domain\Enums;
  *     │          │  └──────────┘  └────────────┘ (renouvellement)
  *     └──────────┴────────► cancelled ──► active (réactivation)
  *
- * `cancelled` n'est PAS terminal : la réactivation d'une souscription
- * résiliée est un flux produit supporté (`POST /billing/subscription/renew`,
- * nouvel abonnement Stripe) — la transition `cancelled → active` est donc
- * légale et gardée comme toutes les autres. `expired` est l'état de défaut
+ * `cancelled` n'est PAS terminal : un paiement confirmé d'un nouveau checkout
+ * ou une correction plateforme auditée peut réactiver une souscription ; la
+ * transition `cancelled → active` est donc légale et gardée comme les autres.
+ * Les endpoints tenant de renouvellement ne modifient jamais le statut sans
+ * preuve de paiement. `expired` est l'état de défaut
  * appliqué par la politique explicite de recouvrement
  * (`billing:enforce-delinquency`) — l'ENFORCEMENT opérationnel (accès coupé)
  * est porté par `companies.status` (active/suspended), distinct de l'état de

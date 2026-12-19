@@ -59,8 +59,8 @@ ModuleRoutes::tenantModule('', function (): void {
 
     // Billing — principal only ; LECTURE délégable par grant `billing_view`
     // (#7761, spec §3.1) : un collaborateur délégué consulte l'abonnement et
-    // les factures, les actes (upgrade/cancel/renew/checkout/portal) restent
-    // strictement réservés au principal.
+    // les factures. Les changements de plan passent par un checkout avec
+    // paiement confirmé; l'annulation Stripe passe par son portail.
     Route::middleware('api.manager:principal,module:billing_view')->group(function (): void {
         Route::get('/billing/subscription', [BillingController::class, 'subscription']);
         Route::get('/billing/invoices', [BillingController::class, 'invoices']);
@@ -70,6 +70,9 @@ ModuleRoutes::tenantModule('', function (): void {
     });
 
     Route::middleware('api.manager:principal')->group(function (): void {
+        // Compatibilité des anciens clients : upgrade/renew répondent 409 et
+        // n'activent jamais de plan sans preuve de paiement. Les nouveaux
+        // clients utilisent checkout; Stripe est résilié via son portail.
         Route::post('/billing/subscription/upgrade', [BillingController::class, 'upgrade']);
         Route::post('/billing/subscription/cancel', [BillingController::class, 'cancel']);
         Route::post('/billing/subscription/renew', [BillingController::class, 'renew']);

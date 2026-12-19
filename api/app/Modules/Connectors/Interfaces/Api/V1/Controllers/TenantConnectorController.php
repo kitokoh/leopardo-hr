@@ -146,7 +146,7 @@ class TenantConnectorController extends Controller
             return $this->schemaViolation($exception);
         }
 
-        $smtpChanged = $connection->catalog_key === 'smtp_transactional'
+        $communicationConfigChanged = in_array($connection->catalog_key, ['smtp_transactional', 'whatsapp_business'], true)
             && (($connection->config ?? []) !== $normalized['config'] || ($connection->secrets ?? []) !== $normalized['secrets']);
 
         $connection->fill([
@@ -154,7 +154,7 @@ class TenantConnectorController extends Controller
             'config' => $normalized['config'],
             'secrets' => $normalized['secrets'],
         ]);
-        if ($smtpChanged) {
+        if ($communicationConfigChanged) {
             $connection->forceFill([
                 'status' => 'draft',
                 'last_check_status' => null,
@@ -175,16 +175,21 @@ class TenantConnectorController extends Controller
 
         $validated = $request->validated();
 
-        if ($connection->catalog_key === 'smtp_transactional' && $validated['status'] === 'active') {
+        if (in_array($connection->catalog_key, ['smtp_transactional', 'whatsapp_business'], true)
+            && $validated['status'] === 'active') {
             $checkIsFresh = $connection->last_check_status === 'validated'
                 && $connection->last_checked_at !== null
                 && $connection->last_checked_at->greaterThanOrEqualTo(now()->subDay());
 
             if (! $checkIsFresh) {
+                $isSmtp = $connection->catalog_key === 'smtp_transactional';
+
                 return new JsonResponse([
-                    'error' => 'CONNECTOR_SMTP_TEST_REQUIRED',
-                    'message' => 'CONNECTOR_SMTP_TEST_REQUIRED',
-                    'localized_message' => __('connectors.smtp_test_required'),
+                    'error' => $isSmtp ? 'CONNECTOR_SMTP_TEST_REQUIRED' : 'CONNECTOR_WHATSAPP_TEST_REQUIRED',
+                    'message' => $isSmtp ? 'CONNECTOR_SMTP_TEST_REQUIRED' : 'CONNECTOR_WHATSAPP_TEST_REQUIRED',
+                    'localized_message' => $isSmtp
+                        ? __('connectors.smtp_test_required')
+                        : __('connectors.whatsapp_test_required'),
                 ], 409);
             }
         }

@@ -51,37 +51,18 @@ class BillingController extends Controller
             abort(403);
         }
 
-        $validated = $request->validate([
+        $request->validate([
             'plan' => ['required', Rule::in(PlanCode::values())],
-            'payment_method' => 'nullable|in:stripe,bank_transfer,manual',
         ]);
 
-        $subscription = Subscription::where('company_id', $user->company_id)
-            ->latest()
-            ->first();
-
-        if (! $subscription) {
-            $subscription = Subscription::create([
-                'company_id' => $user->company_id,
-                'plan' => $validated['plan'],
-                'status' => 'active',
-                'payment_method' => $validated['payment_method'] ?? 'manual',
-                'current_period_start' => now(),
-                'current_period_end' => now()->addMonth(),
-            ]);
-        } else {
-            // DEP-BC21 #6246 : toute écriture de statut passe par la machine
-            // à états — upgrade = transition vers active (trial, past_due,
-            // expired ou cancelled inclus), avec le nouveau plan et une
-            // période recalculée.
-            $subscription->transitionTo(SubscriptionStatus::Active, [
-                'plan' => $validated['plan'],
-                'current_period_start' => now(),
-                'current_period_end' => now()->addMonth(),
-            ]);
-        }
-
-        return (new SubscriptionResource($subscription->fresh()))->response();
+        // Legacy tenant self-service endpoint. It used to mark any plan as
+        // active without a verified payment. Paid plans are activated by the
+        // signed provider webhook after Checkout; operator corrections use
+        // the separately permissioned platform subscription endpoint.
+        return new JsonResponse([
+            'error' => 'PAYMENT_REQUIRED',
+            'message' => __('errors.PAYMENT_REQUIRED_FOR_PLAN_CHANGE'),
+        ], 409);
     }
 
     public function cancel(Request $request): JsonResponse
@@ -99,6 +80,13 @@ class BillingController extends Controller
         $subscription = Subscription::where('company_id', $user->company_id)
             ->latest()
             ->firstOrFail();
+
+        if ($subscription->payment_method === 'stripe') {
+            return new JsonResponse([
+                'error' => 'BILLING_PORTAL_REQUIRED',
+                'message' => __('errors.BILLING_PORTAL_REQUIRED'),
+            ], 409);
+        }
 
         // DEP-BC21 #6246 : résiliation via la machine à états (autorise
         // trial/active/past_due/expired → cancelled ; idempotent si déjà
@@ -119,20 +107,12 @@ class BillingController extends Controller
             abort(403);
         }
 
-        $subscription = Subscription::where('company_id', $user->company_id)
-            ->latest()
-            ->firstOrFail();
-
-        // DEP-BC21 #6246 : réactivation via la machine à états
-        // (cancelled → active est une transition légale).
-        $subscription->transitionTo(SubscriptionStatus::Active, [
-            'cancelled_at' => null,
-            'cancel_reason' => null,
-            'current_period_start' => now(),
-            'current_period_end' => now()->addMonth(),
-        ]);
-
-        return (new SubscriptionResource($subscription->fresh()))->response();
+        // Legacy tenant self-service endpoint. Reactivation starts a new paid
+        // checkout; this endpoint must never grant a new period for free.
+        return new JsonResponse([
+            'error' => 'PAYMENT_REQUIRED',
+            'message' => __('errors.PAYMENT_REQUIRED_FOR_PLAN_CHANGE'),
+        ], 409);
     }
 
     public function invoices(Request $request): JsonResponse

@@ -76,6 +76,7 @@ class TenantConnectorApiTest extends TestCase
         $this->assertContains('stripe', $keys); // audience `both`
         $this->assertContains('stripe_connect', $keys); // audience `both`
         $this->assertContains('smtp_transactional', $keys);
+        $this->assertContains('whatsapp_business', $keys);
 
         // …et les banques de la PLATEFORME ne le sont jamais.
         $this->assertNotContains('bank_transfer', $keys);
@@ -340,5 +341,43 @@ class TenantConnectorApiTest extends TestCase
         $this->expectExceptionMessage('public DNS hostname');
 
         (new OutboundSmtpTransportFactory)->make('localhost', 587, 'starttls', 'user', 'secret');
+    }
+
+    public function test_whatsapp_connection_requires_a_recent_successful_test_and_changes_reset_it(): void
+    {
+        $company = $this->company();
+        Sanctum::actingAs($this->manager($company));
+
+        $id = (int) $this->postJson('/api/v1/connectors/connections', [
+            'catalog_key' => 'whatsapp_business',
+            'label' => 'WhatsApp tenant',
+            'config' => [
+                'phone_number_id' => '123456789012345',
+                'template_name' => 'tenant_notice',
+                'language_code' => 'fr',
+            ],
+            'secrets' => ['access_token' => 'tenant-secret-token'],
+        ])->assertCreated()->json('data.id');
+
+        $this->patchJson("/api/v1/connectors/connections/{$id}/status", ['status' => 'active'])
+            ->assertStatus(409)
+            ->assertJsonPath('error', 'CONNECTOR_WHATSAPP_TEST_REQUIRED');
+
+        Http::fake([
+            'graph.facebook.com/v27.0/123456789012345*' => Http::response(['id' => '123456789012345'], 200),
+        ]);
+        $this->postJson("/api/v1/connectors/connections/{$id}/test")
+            ->assertOk()
+            ->assertJsonPath('data.check.status', 'validated');
+
+        $this->patchJson("/api/v1/connectors/connections/{$id}/status", ['status' => 'active'])
+            ->assertOk()
+            ->assertJsonPath('data.status', 'active');
+
+        $this->patchJson("/api/v1/connectors/connections/{$id}", [
+            'secrets' => ['access_token' => 'replacement-secret-token'],
+        ])->assertOk()
+            ->assertJsonPath('data.status', 'draft')
+            ->assertJsonPath('data.last_check_status', null);
     }
 }

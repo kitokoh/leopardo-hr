@@ -381,11 +381,11 @@ class ConnectorCatalogSeeder extends Seeder
                 ],
             ],
 
-            // ── Messagerie (TENANT) ──
+            // ── Messagerie (plateforme et tenant) ──
             [
                 'key' => 'whatsapp_business',
                 'category' => 'messaging',
-                'audience' => 'tenant',
+                'audience' => 'both',
                 'label' => 'WhatsApp Business',
                 'provider' => 'Meta',
                 'docs_url' => 'https://developers.facebook.com/docs/whatsapp/cloud-api',
@@ -401,7 +401,7 @@ class ConnectorCatalogSeeder extends Seeder
             [
                 'key' => 'smtp_transactional',
                 'category' => 'messaging',
-                'audience' => 'tenant',
+                'audience' => 'both',
                 'label' => 'E-mail SMTP transactionnel',
                 'provider' => 'SMTP',
                 'docs_url' => null,
