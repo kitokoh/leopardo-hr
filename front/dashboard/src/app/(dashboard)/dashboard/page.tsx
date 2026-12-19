@@ -12,8 +12,6 @@ import {
   Zap,
   TrendingUp,
   Calendar,
-  Bell,
-  Search,
   Download,
   CheckCircle2,
   Building2,
@@ -383,22 +381,6 @@ export default function DashboardPage() {
       {/* #7494 — carte discrète « Prochaines étapes » : remplace la modale
           d'onboarding à 10 étapes (checklist seedée par profil, #7493). */}
       {role === 'manager' ? <NextStepsCard locale={locale} /> : null}
-      {/* #8447 — accès « Mon Logiciel » : le tenant doit pouvoir installer
-          les apps de son métier dès la fin de configuration de son espace
-          (hub filtré par solutions activées, QR d'installation inclus). */}
-      <Link
-        href="/mon-logiciel"
-        className="group flex items-center gap-4 rounded-2xl border border-slate-200 bg-gradient-to-r from-slate-950 to-slate-900 p-4 text-white shadow-sm transition hover:shadow-md"
-      >
-        <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 shadow-md">
-          <AppWindow className="h-5 w-5" aria-hidden />
-        </span>
-        <span className="min-w-0 flex-1">
-          <span className="block truncate text-sm font-bold">{i18nT(locale, 'software.title', 'Mon Logiciel')}</span>
-          <span className="block truncate text-xs text-slate-300">{i18nT(locale, 'software.dashboardCard', 'Installez les applications de votre métier — serveur, cuisine, caisse, mobile.')}</span>
-        </span>
-        <ArrowRight className="h-4 w-4 shrink-0 text-emerald-300 transition-transform group-hover:translate-x-1" aria-hidden />
-      </Link>
       <motion.div
         initial={{ opacity: 0, y: -20 }}
         animate={{ opacity: 1, y: 0 }}
@@ -410,26 +392,10 @@ export default function DashboardPage() {
             {loading ? i18nT(locale, 'dashboard.tenant_loading') : i18nT(locale, 'dashboard.welcome_today')}
           </p>
           {loadError ? (
-            <p className="mt-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800">
+            <p role="alert" className="mt-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800">
               {loadError}
             </p>
           ) : null}
-        </div>
-
-        <div className="flex items-center gap-3">
-          <div className="relative">
-            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-            {/* #4574 : placeholder localisé */}
-            <input
-              type="text"
-              placeholder={i18nT(locale, 'dashboard.searchPlaceholder')}
-              className="w-64 rounded-xl border border-app-border bg-white py-2 pl-10 pr-4 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
-            />
-          </div>
-          <button className="relative rounded-xl border border-app-border bg-white p-2 transition-colors hover:bg-transparent">
-            <Bell className="h-5 w-5 text-slate-600" />
-            <span className="absolute right-1 top-1 h-2 w-2 rounded-full bg-red-500" />
-          </button>
         </div>
       </motion.div>
 
@@ -463,6 +429,23 @@ export default function DashboardPage() {
           </div>
         </div>
       </section>
+
+      {/* #8447 — accès « Mon Logiciel » : le tenant doit pouvoir installer
+          les apps de son métier dès la fin de configuration de son espace
+          (hub filtré par solutions activées, QR d'installation inclus). */}
+      <Link
+        href="/mon-logiciel"
+        className="group flex items-center gap-4 rounded-2xl border border-slate-200 bg-gradient-to-r from-slate-950 to-slate-900 p-4 text-white shadow-sm transition hover:shadow-md"
+      >
+        <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 shadow-md">
+          <AppWindow className="h-5 w-5" aria-hidden />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-sm font-bold">{i18nT(locale, 'software.title', 'Mon Logiciel')}</span>
+          <span className="block truncate text-xs text-slate-300">{i18nT(locale, 'software.dashboardCard', 'Installez les applications de votre métier — serveur, cuisine, caisse, mobile.')}</span>
+        </span>
+        <ArrowRight className="h-4 w-4 shrink-0 text-emerald-300 transition-transform group-hover:translate-x-1" aria-hidden />
+      </Link>
 
       {readiness ? (
         <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">

@@ -85,6 +85,9 @@ export const TENANT_INVITATIONS: Readonly<Partial<Record<SurfaceVertical, Tenant
 /** Chemin de l'espace professionnel existant — jamais dupliqué, jamais déplacé. */
 export const TENANT_SIGNUP_PATH = '/business/signup';
 
+/** Chemin de la page de connexion unique du back-office (`front/dashboard`). */
+export const DASHBOARD_LOGIN_PATH = '/auth/login';
+
 /**
  * Construit le lien d'inscription professionnelle d'une verticale.
  *
@@ -113,4 +116,40 @@ export function tenantSignupHref(vertical: SurfaceVertical, locale?: string | nu
   }
 
   return `${TENANT_SIGNUP_PATH}?${params.toString()}`;
+}
+
+/**
+ * Lien de connexion du professionnel vers le back-office, avec la verticale
+ * pré-sélectionnée.
+ *
+ * Le back-office n'a qu'UNE page de connexion (`/auth/login`) : le type de
+ * profil se choisit sur cette même page. La verticale est passée en query
+ * (`?vertical=`) pour que la page ouvre le bon espace ; pour le restaurant, le
+ * profil Direction est pré-sélectionné (`?profil=principal`).
+ *
+ * Fail-closed : une verticale sans invitation professionnelle (Emploi) ne
+ * produit aucun lien, comme pour l'inscription.
+ */
+export function tenantLoginHref(
+  vertical: SurfaceVertical,
+  locale?: string | null,
+  dashboardOrigin?: string | null,
+): string | null {
+  if (!TENANT_INVITATIONS[vertical]) {
+    return null;
+  }
+
+  const origin = (dashboardOrigin || 'https://app.leopardo-rh.com').replace(/\/+$/, '');
+  const params = new URLSearchParams();
+  params.set('vertical', vertical);
+
+  if (vertical === 'restaurant') {
+    params.set('profil', 'principal');
+  }
+
+  if (locale) {
+    params.set('lang', locale);
+  }
+
+  return `${origin}${DASHBOARD_LOGIN_PATH}?${params.toString()}`;
 }

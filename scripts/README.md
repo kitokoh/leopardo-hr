@@ -9,6 +9,15 @@ Run from the repo root so relative output paths (`screenshots/<platform>/<name>.
 python3 scripts/capture_screenshots.py
 ```
 
+## init-test-database.sh
+
+Initialise (ou répare) la base de test locale `leopardo_test` attendue par `api/phpunit.xml` : rôle `leopardo_user` superutilisateur (comme en CI), base, extension PostGIS et schémas de migration. Idempotent, ne supprime jamais la base.
+
+```bash
+./scripts/init-test-database.sh
+docker compose exec api php artisan test tests/Feature/Restaurant/
+```
+
 ## cleanup-legacy.sh
 
 Script de nettoyage progressif de l'ancienne structure flat.

@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation';
 import { MapPin } from 'lucide-react';
 import { normalizeLocale } from '@/lib/i18n';
 import { catalogDirection, t } from '@/lib/i18n/locale-catalog';
-import { MOBILITY_SURFACE, surfaceUrl } from '@/modules/public-surfaces';
+import { MOBILITY_SURFACE, SurfaceManagerLoginHint, surfaceUrl } from '@/modules/public-surfaces';
 import { JsonLd } from '@/components/JsonLd';
 import { getPublicVtcOperator, type PublicVtcOperatorProfile } from '@/lib/vtc-public-api';
 import PublicContactCta from '@/app/decouvrir/public-contact-cta';
@@ -135,6 +135,8 @@ export default async function OperatorPage({ params, searchParams }: OperatorPag
               targetName={operator.name}
             />
           </div>
+
+          <SurfaceManagerLoginHint identity={MOBILITY_SURFACE} locale={locale} />
         </header>
       </div>
     </div>

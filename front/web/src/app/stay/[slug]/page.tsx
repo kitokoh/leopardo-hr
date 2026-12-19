@@ -11,6 +11,7 @@ import {
 import {
   HOSPITALITY_SURFACE,
   StayBookingPanel,
+  SurfaceManagerLoginHint,
   SurfaceNotice,
   SurfacePagination,
   SurfaceSearchBar,
@@ -189,6 +190,8 @@ export default async function StayPage({ params, searchParams }: StayPageProps) 
             ))}
           </ul>
         ) : null}
+
+        <SurfaceManagerLoginHint identity={HOSPITALITY_SURFACE} locale={locale} />
       </header>
 
       <section className="mt-8" aria-labelledby="stay-room-types-title">

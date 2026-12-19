@@ -11,6 +11,7 @@ import {
   SurfaceCta,
   SurfaceHero,
   SurfaceShell,
+  SurfaceTenantInvitation,
 } from '@/modules/public-surfaces/kernel';
 import {
   getSurfaceCopy,
@@ -128,6 +129,7 @@ export default async function RestaurantsPage({ searchParams }: RestaurantsPageP
           initialError={result === null}
           initialQuery={query}
         />
+        <SurfaceTenantInvitation identity={identity} locale={locale} />
       </main>
     </SurfaceShell>
   );
