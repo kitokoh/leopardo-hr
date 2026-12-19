@@ -87,7 +87,8 @@ l’API Leopardo, afin que les releases Semel ultérieures ne le suppriment pas.
 - `VPS_SSH_KEY` (clé privée SSH ; la clé publique correspondante doit être
   autorisée dans `~/.ssh/authorized_keys` de `VPS_USER`)
 - `VPS_SSH_PORT` (optionnel, défaut `22`)
-- `RENDER_PROD_API_KEY` + `RENDER_PROD_SERVICE_ID` (lecture de la configuration live et de l’`APP_KEY` existante)
+- `RENDER_PROD_API_KEY` + `RENDER_PROD_SERVICE_ID` (lecture de la configuration live et de l’`APP_KEY` existante via l’API de gestion Render `https://api.render.com/v1`)
+- `PROD_RENDER_API_BASE_URL` (URL publique du service Render ; utilisée pour ses healthchecks, pas comme URL de l’API de gestion Render)
 - `DATABASE_URL` + `STANDBY_DATABASE_URL` (base primaire/secours déjà connues)
 - `BACKUP_AGE_RECIPIENT`, `B2_BUCKET_NAME`, `B2_KEY_ID`, `B2_APP_KEY` (snapshot chiffré avant migration et sauvegardes VDS)
 - `CLOUDFLARE_PROD_API_TOKEN` (compte Fronts)
