@@ -17,9 +17,7 @@ use App\Modules\TravelAgency\Domain\Models\TravelCustomerContact;
 use App\Modules\TravelAgency\Domain\Models\TravelNotificationConsent;
 use App\Modules\TravelAgency\Infrastructure\Services\TravelNotificationConsumer;
 use App\Shared\Contracts\Notification\TenantSmtpEmailSender;
-use App\Shared\Contracts\Notification\TenantWhatsAppCredentials;
-use App\Shared\Contracts\Notification\TenantWhatsAppCredentialsProvider;
-use Illuminate\Support\Facades\Http;
+use App\Shared\Contracts\Notification\TenantWhatsAppSender;
 use Illuminate\Support\Facades\Mail;
 use Tests\RefreshTenantDatabase;
 use Tests\TestCase;
@@ -135,22 +133,19 @@ class TravelNotificationConsumerTest extends TestCase
             );
         });
         $booking = $this->makeBooking(['customer_contact_id' => $contact->id]);
-        $credentials = \Mockery::mock(TenantWhatsAppCredentialsProvider::class);
-        $credentials->shouldReceive('forCompany')
+        $sender = \Mockery::mock(TenantWhatsAppSender::class);
+        $sender->shouldReceive('sendToPhone')
             ->once()
-            ->with((string) $this->company->id)
-            ->andReturn(new TenantWhatsAppCredentials('123456789', 'tenant-token', 'travel_notice', 'fr'));
-        app()->instance(TenantWhatsAppCredentialsProvider::class, $credentials);
-        Http::fake(['*' => Http::response(['messages' => [['id' => 'wamid.travel']]], 200)]);
+            ->with(
+                (string) $this->company->id,
+                (string) $contact->phone,
+                'Réservation confirmée',
+                'Réservation confirmée — '.$booking->reference,
+            )
+            ->andReturn('queued');
+        app()->instance(TenantWhatsAppSender::class, $sender);
         $this->consumer = app(TravelNotificationConsumer::class);
         $this->consumer->handle('travel.booking.confirmed.v1', ['booking_reference' => $booking->reference]);
-
-        Http::assertSent(fn ($request): bool => $request->hasHeader('Authorization', 'Bearer tenant-token')
-            && $request['to'] === '237612345678'
-            && $request['type'] === 'template'
-            && $request['template']['name'] === 'travel_notice'
-            && $request['template']['components'][0]['parameters'][0]['text'] === 'Réservation confirmée'
-            && str_contains($request['template']['components'][0]['parameters'][1]['text'], $booking->reference));
 
         $this->assertDatabaseHas('travel_notification_logs', [
             'company_id' => $this->company->id,
