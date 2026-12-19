@@ -21,7 +21,7 @@
 | `PROD_STACK_B_ENABLED` (variable) | `deploy-prod.yml` | Interrupteur du fan-out vers la stack prod B. Tant qu'il n'est pas `'true'`, aucun job B ne s'exécute et un secret B manquant ne peut pas casser la release prod | Default : absent = désactivé |
 | `PROD_RENDER_SERVICE_B_URL` (variable) | `deploy-prod.yml`, environnement `production` | URL publique du service Render B, affichée comme lien d'environnement sur le job B | — |
 | `PROD_ACTIVE_STACK` (variable) | `scripts/stack-switch.sh --tier prod`, `prod-keepalive.yml`, `stack-switch.yml` | Pointeur runtime de la stack prod active (`a`/`b`). Écrit par la bascule ; le registre `deploy/prod-stacks.json` reste la source documentaire | Default `a` |
-| `PROD_API_BASE_URL` / `PROD_WEB_URL` / `PROD_ADMIN_URL` (variables) | `scripts/stack-switch.sh --tier prod` | URLs des surfaces de la stack prod active, réécrites à chaque bascule (les workflows de déploiement continuent d'utiliser `secrets.PROD_RENDER_API_BASE_URL`) | — |
+| `PROD_API_BASE_URL` / `PROD_WEB_URL` / `PROD_ADMIN_URL` (variables) | `scripts/stack-switch.sh --tier prod` | URLs des surfaces de la stack prod active, réécrites à chaque bascule (les healthchecks applicatifs Render continuent d'utiliser `secrets.PROD_RENDER_API_BASE_URL`, pas pour l'API de gestion Render) | — |
 
 > **Rotation** : `GITHUB_STACK_SWITCH_TOKEN` se révoque depuis le compte GitHub
 > propriétaire des fine-grained tokens. Il ne donne accès ni aux secrets du
@@ -174,7 +174,7 @@ Ils ne sont donc pas nécessaires pour contribuer.
 |---|---|---|---|
 | `RENDER_PROD_API_KEY` | `deploy-prod.yml` | Clé API Render : déclenche le déploiement du service prod et l'enregistre comme cible de rollback | Required for production deploys |
 | `RENDER_PROD_SERVICE_ID` | `deploy-prod.yml` | Identifiant du service Render de production (`leopardo-prod`) | Required for production deploys |
-| `PROD_RENDER_API_BASE_URL` | `deploy-prod.yml` | Base URL de l'API de production, utilisée par le healthcheck post-déploiement | Required for production deploys |
+| `PROD_RENDER_API_BASE_URL` | `deploy-prod.yml` | URL publique de l'API applicative Render, utilisée par le healthcheck post-déploiement ; ce n'est pas l'API de gestion Render | Required for production deploys |
 | `VERCEL_PROD_TOKEN` | `deploy-prod.yml` | Token CLI Vercel pour déployer la vitrine de production (`--prebuilt --prod`) | Required for production web deploys |
 | `VERCEL_PROD_ORG_ID` | `deploy-prod.yml` | Organisation Vercel cible | Required for production web deploys |
 | `VERCEL_PROD_PROJECT_ID` | `deploy-prod.yml` | Projet Vercel cible (`front/web`) | Required for production web deploys |

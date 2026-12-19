@@ -257,7 +257,7 @@ jobs:
           VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
           RENDER_API_KEY: ${{ secrets.RENDER_PROD_API_KEY }}
           RENDER_SERVICE_ID: ${{ secrets.RENDER_PROD_SERVICE_ID }}
-          RENDER_API_BASE_URL: ${{ secrets.PROD_RENDER_API_BASE_URL || 'https://api.render.com/v1' }}
+          RENDER_PLATFORM_API_BASE_URL: https://api.render.com/v1
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
           STANDBY_DATABASE_URL: ${{ secrets.STANDBY_DATABASE_URL }}
           BACKUP_AGE_RECIPIENT: ${{ secrets.BACKUP_AGE_RECIPIENT }}
@@ -287,10 +287,10 @@ jobs:
           caddy_id="$(docker ps --filter 'label=com.docker.compose.project=semel' \
             --filter 'label=com.docker.compose.service=caddy' --format '{{.ID}}' | head -n1)"
           test -n "${caddy_id}"
-          test -f /opt/semel/Caddyfile.production
-          test -w /opt/semel/Caddyfile.production
+          test -f /opt/semel/current/Caddyfile.production
+          test -w /opt/semel/current/Caddyfile.production
           caddy_source="$(docker inspect --format '{{range .Mounts}}{{if eq .Destination "/etc/caddy/Caddyfile"}}{{.Source}}{{end}}{{end}}' "${caddy_id}")"
-          test "${caddy_source}" = /opt/semel/Caddyfile.production
+          test "${caddy_source}" = /opt/semel/current/Caddyfile.production
           if test -d /opt/leopardo; then
             test -w /opt/leopardo
             if test -e /opt/leopardo/.env; then test -r /opt/leopardo/.env && test -w /opt/leopardo/.env; fi
@@ -311,7 +311,7 @@ jobs:
           printf '%s\n' "${SSH_PREFLIGHT}"
 
           if ! grep -qx 'LEOPARDO_ENV_PRESENT=1' <<<"${SSH_PREFLIGHT}"; then
-            API_ROOT="${RENDER_API_BASE_URL%/}"
+            API_ROOT="${RENDER_PLATFORM_API_BASE_URL%/}"
             case "${API_ROOT}" in */v1) ;; *) API_ROOT="${API_ROOT}/v1" ;; esac
             RENDER_RESPONSE="$(curl --fail --silent --show-error --connect-timeout 5 --max-time 10 \
               --retry 2 --retry-delay 2 --retry-max-time 30 \
@@ -487,7 +487,7 @@ jobs:
           VPS_SSH_PORT: ${{ secrets.VPS_SSH_PORT }}
           RENDER_API_KEY: ${{ secrets.RENDER_PROD_API_KEY }}
           RENDER_SERVICE_ID: ${{ secrets.RENDER_PROD_SERVICE_ID }}
-          RENDER_API_BASE_URL: ${{ secrets.PROD_RENDER_API_BASE_URL || 'https://api.render.com/v1' }}
+          RENDER_PLATFORM_API_BASE_URL: https://api.render.com/v1
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
           STANDBY_DATABASE_URL: ${{ secrets.STANDBY_DATABASE_URL }}
           BACKUP_AGE_RECIPIENT: ${{ secrets.BACKUP_AGE_RECIPIENT }}
@@ -498,7 +498,7 @@ jobs:
         run: |
           set -euo pipefail
           PORT="${VPS_SSH_PORT:-22}"
-          API_ROOT="${RENDER_API_BASE_URL%/}"
+          API_ROOT="${RENDER_PLATFORM_API_BASE_URL%/}"
           case "${API_ROOT}" in */v1) ;; *) API_ROOT="${API_ROOT}/v1" ;; esac
 
           RENDER_RESPONSE=""

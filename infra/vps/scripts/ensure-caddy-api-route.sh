@@ -5,7 +5,7 @@ set -euo pipefail
 
 DOMAIN="api.semelsavunma.com.tr"
 NETWORK="leopardo_internal"
-CADDYFILE="/opt/semel/Caddyfile.production"
+CADDYFILE="/opt/semel/current/Caddyfile.production"
 
 die() { echo "::error::$*" >&2; exit 1; }
 
@@ -57,7 +57,7 @@ CADDY
   CHANGED=1
 fi
 
-docker exec "${CADDY_CID}" caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
-docker exec "${CADDY_CID}" caddy reload --config /etc/caddy/Caddyfile
+docker exec -i "${CADDY_CID}" caddy validate --config - --adapter caddyfile < "${CADDYFILE}"
+docker exec -i "${CADDY_CID}" caddy reload --config - --adapter caddyfile < "${CADDYFILE}"
 trap - EXIT
 echo "Route HTTPS ${DOMAIN} chargée sur le Caddy existant."
