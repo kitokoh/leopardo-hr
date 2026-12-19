@@ -6,7 +6,7 @@
 // tree, read text, and verify that the values of widget properties are correct.
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:verinox_customer/main.dart';
+import 'package:verinox_customer/app/verinox_customer_app.dart';
 
 void main() {
   test('Verinox customer app root is defined', () {
