@@ -29,25 +29,7 @@ class LeaveWorkflowIntegrationTest extends TestCase
         /** @var Employee $employee */
         $employee = Employee::factory()->create(['company_id' => $company->id]);
 
-        // #5585 : l'API exige absence_type_id (le champ `type` n'existe plus)
-        // — seed du type + solde suffisant pour un contrat déterministe 201.
-        $absenceType = AbsenceType::query()->create([
-            'company_id' => $company->id,
-            'name' => 'Congé annuel',
-            'code' => 'CA',
-            'is_paid' => true,
-            'deducts_leave' => true,
-            'requires_proof' => false,
-        ]);
-
-        LeaveBalanceLog::query()->create([
-            'company_id' => $company->id,
-            'employee_id' => $employee->id,
-            'delta' => 20.0,
-            'reason' => 'initial_credit',
-            'reference_id' => 0,
-            'balance_after' => 20.0,
-        ]);
+        $absenceType = $this->annualLeaveWithBalance($company, $employee);
 
         Sanctum::actingAs($employee);
 
@@ -82,20 +64,30 @@ class LeaveWorkflowIntegrationTest extends TestCase
     public function test_leave_requests_isolated_between_tenants(): void
     {
         $companyA = Company::factory()->create(['name' => 'Tenant A']);
-        $companyB = Company::factory()->create(['name' => 'Tenant B']);
+        /** @var Company $companyB */
+        $companyB = Company::factory()->create(['name' => 'Tenant B', 'country' => 'DZ']);
 
         $managerA = Employee::factory()->manager()->create(['company_id' => $companyA->id]);
 
+        Employee::factory()->manager()->create(['company_id' => $companyB->id]);
+
+        /** @var Employee $empB */
         $empB = Employee::factory()->create(['company_id' => $companyB->id]);
 
-        // Employee B submits absence
+        $absenceType = $this->annualLeaveWithBalance($companyB, $empB);
         Sanctum::actingAs($empB);
-        $this->postJson('/api/v1/absences', [
-            'type' => 'conge_annuel',
+        $created = $this->postJson('/api/v1/absences', [
+            'absence_type_id' => $absenceType->id,
             'start_date' => '2026-07-01',
             'end_date' => '2026-07-03',
             'reason' => 'Test isolation',
-        ]);
+        ])->assertCreated()->assertJsonPath('data.status', 'pending');
+
+        $absenceId = $created->json('data.id');
+        $this->assertIsInt($absenceId);
+        $this->getJson("/api/v1/absences/{$absenceId}")
+            ->assertOk()
+            ->assertJsonPath('data.id', $absenceId);
 
         // Manager A should not see Tenant B absences
         Sanctum::actingAs($managerA);
@@ -104,12 +96,15 @@ class LeaveWorkflowIntegrationTest extends TestCase
 
         $reasons = collect($response->json('data'))->pluck('reason')->toArray();
         $this->assertNotContains('Test isolation', $reasons);
+        $response->assertJsonMissing(['id' => $absenceId, 'reason' => 'Test isolation']);
+        $this->getJson("/api/v1/absences/{$absenceId}")->assertNotFound();
     }
 
     public function test_employee_cannot_approve_own_leave(): void
     {
         /** @var Company $company */
-        $company = Company::factory()->create();
+        $company = Company::factory()->create(['country' => 'DZ']);
+        Employee::factory()->manager()->create(['company_id' => $company->id]);
 
         /** @var Employee $employee */
         $employee = Employee::factory()->create([
@@ -117,23 +112,48 @@ class LeaveWorkflowIntegrationTest extends TestCase
             'role' => 'employee',
         ]);
 
+        $absenceType = $this->annualLeaveWithBalance($company, $employee);
         Sanctum::actingAs($employee);
 
-        // Attempt to create and approve — employee role should not have approve permission
+        // L'approbation doit être tentée sur une demande réellement créée.
         $response = $this->postJson('/api/v1/absences', [
-            'type' => 'conge_annuel',
-            'start_date' => '2026-08-01',
-            'end_date' => '2026-08-02',
+            'absence_type_id' => $absenceType->id,
+            'start_date' => '2026-08-03',
+            'end_date' => '2026-08-04',
             'reason' => 'Test',
+        ])->assertCreated()->assertJsonPath('data.status', 'pending');
+
+        $absenceId = $response->json('data.id');
+        $this->assertIsInt($absenceId);
+        $this->postJson("/api/v1/absences/{$absenceId}/approve")->assertForbidden();
+        $this->putJson("/api/v1/absences/{$absenceId}/approve")->assertForbidden();
+        $this->getJson("/api/v1/absences/{$absenceId}")
+            ->assertOk()
+            ->assertJsonPath('data.status', 'pending');
+    }
+
+    private function annualLeaveWithBalance(Company $company, Employee $employee): AbsenceType
+    {
+        // #5585 : l'API exige absence_type_id (le champ `type` n'existe plus)
+        // — seed du type + solde suffisant pour un contrat déterministe 201.
+        $absenceType = AbsenceType::query()->create([
+            'company_id' => $company->id,
+            'name' => 'Congé annuel',
+            'code' => 'CA',
+            'is_paid' => true,
+            'deducts_leave' => true,
+            'requires_proof' => false,
         ]);
 
-        if ($response->status() === 201) {
-            $absenceId = $response->json('data.id');
+        LeaveBalanceLog::query()->create([
+            'company_id' => $company->id,
+            'employee_id' => $employee->id,
+            'delta' => 20.0,
+            'reason' => 'initial_credit',
+            'reference_id' => 0,
+            'balance_after' => 20.0,
+        ]);
 
-            // Employee should not be able to approve
-            $approveResponse = $this->putJson("/api/v1/absences/{$absenceId}/approve");
-            // #5585 : approbation par un employé sans rôle manager → 403.
-            $approveResponse->assertForbidden();
-        }
+        return $absenceType;
     }
 }
