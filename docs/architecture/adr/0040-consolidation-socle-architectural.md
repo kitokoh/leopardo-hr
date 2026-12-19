@@ -181,14 +181,16 @@ se noient dans un agrégat et l'on ne sait jamais quel message convertit.
 | Marque | Domaine | Rôle | Audience | Verticale | Problème résolu | `utm_source` |
 |---|---|---|---|---|---|---|
 | **Leopardo Découvrir** | `decouvrir.leopardo.app` | tout-en-un | grand public | — (toutes) | Trouver un professionnel, un service ou une offre sans savoir à quelle verticale il appartient | `leopardo-decouvrir` |
-| **Leopardo Restaurants** | `restaurants.leopardo.app` | spécialisée | grand public | restaurant | Trouver une table, consulter la carte et réserver en deux gestes | `leopardo-restaurants` |
-| **Leopardo Marché** | `marche.leopardo.app` | spécialisée | grand public | retail | Voir le catalogue des boutiques près de chez soi et commander | `leopardo-marche` |
-| **Leopardo Séjours** | `sejours.leopardo.app` | spécialisée | grand public | hospitality | Trouver une disponibilité et réserver un hébergement en direct | `leopardo-sejours` |
-| **Leopardo Entreprises** | `entreprises.leopardo.app` | spécialisée | professionnel | trade | Identifier des fournisseurs et négociants vérifiés et demander un devis | `leopardo-entreprises` |
-| **Leopardo Voyages** | `voyages.leopardo.app` | spécialisée | grand public | travel | Comparer des trajets datés et réserver une place | `leopardo-voyages` |
+| **Zawqa** | `restaurants.leopardo.app` | spécialisée | grand public | restaurant | Trouver une table, consulter la carte et réserver en deux gestes | `leopardo-restaurants` |
+| **Tijaroq** | `marche.leopardo.app` | spécialisée | grand public | retail | Voir le catalogue des boutiques près de chez soi et commander | `leopardo-marche` |
+| **Rouvana** | `sejours.leopardo.app` | spécialisée | grand public | hospitality | Trouver une disponibilité et réserver un hébergement en direct | `leopardo-sejours` |
+| **Daryli** | `entreprises.leopardo.app` | spécialisée | professionnel | trade | Identifier des fournisseurs et négociants vérifiés et demander un devis | `leopardo-entreprises` |
+| **Rihlo** | `voyages.leopardo.app` | spécialisée | grand public | travel | Comparer des trajets datés et réserver une place | `leopardo-voyages` |
 | **Pharmax** | `pharmax.leopardo.app` | spécialisée | grand public | pharmacy | Trouver une officine, ses horaires et sa garde | `leopardo-pharmax` |
-| **Leopardo Mobilité** | `mobilite.leopardo.app` | spécialisée | grand public | vtc | Comparer des opérateurs et obtenir un chauffeur maintenant | `leopardo-mobilite` |
-| **Leopardo Carrières** | `carrieres.leopardo.app` | spécialisée | grand public | careers | Trouver les offres des entreprises qui recrutent et postuler | `leopardo-carrieres` |
+| **Rimaya** | `mobilite.leopardo.app` | spécialisée | grand public | vtc | Comparer des opérateurs et obtenir un chauffeur maintenant | `leopardo-mobilite` |
+| **Khedma** | `carrieres.leopardo.app` | spécialisée | grand public | careers | Trouver les offres des entreprises qui recrutent et postuler | `leopardo-carrieres` |
+
+Les huit noms spécialisés sont les identités publiques retenues; la marque Leopardo reste celle de la plateforme professionnelle. L'hébergement par sous-domaines `leopardo.app` et les sources analytiques `leopardo-*` sont encore des choix techniques provisoires, pas des identités web indépendantes déjà publiées. Tous les hôtes restent en statut `target`; la réservation de domaines propres et la vérification juridique des marques sont à traiter avant publication. Le portail tout-en-un Leopardo Découvrir est conservé pour le test marketing comparatif.
 
 ---
 
@@ -210,7 +212,7 @@ l'historique de mesure de la marque — c'est un invariant vérifié par la gard
 | Question | Comparaison |
 |---|---|
 | Quelle marque spécialisée convertit le mieux ? | `utm_source` par marque, même `utm_campaign` |
-| La marque tout-en-un convertit-elle mieux qu'une spécialisée ? | `leopardo-decouvrir` vs chaque `leopardo-*` |
+| La marque tout-en-un convertit-elle mieux qu'une spécialisée ? | `leopardo-decouvrir` vs la source analytique de chaque marque spécialisée |
 | Quel message (problème) parle le plus ? | `problem` de chaque marque, croisé au taux de conversion |
 
 ---

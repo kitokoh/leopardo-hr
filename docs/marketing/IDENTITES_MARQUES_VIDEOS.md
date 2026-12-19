@@ -1,31 +1,43 @@
-# Identités de marque pour la production vidéo
+# Identités de marque pour les contenus marketing
 
-Ce guide synchronise les scripts vidéo avec le registre de la gamme grand public de Leopardo. La source de vérité des identités est `front/web/src/modules/public-surfaces/kernel/domain/brand-line.ts`; la source de vérité éditoriale des vidéos reste `scripts-video.json`.
+Ce guide évite de confondre les vitrines grand public avec la suite professionnelle. Les identités web sont définies dans `front/web/src/modules/public-surfaces/kernel/domain/surface-identity.ts`, leur diffusion dans `brand-line.ts`, les noms localisés dans `copy/brand-line-copy.ts`, et les icônes installables sous `front/web/public/surfaces/`.
 
-La campagne Verinox est une production séparée de cette série Leopardo. Son brief, ses scripts turcs et ses prompts sont dans [`verinox/`](verinox/README.md). Verinox est la marque de son portail de services professionnels, tandis que Zawqa, Rihlo, Pharmax et les autres marques ci-dessous sont les vitrines grand public de Leopardo.
+## Règle de marque
+
+- **Leopardo** reste la marque de la plateforme et des espaces professionnels.
+- **Leopardo Découvrir** reste le portail grand public tout-en-un prévu pour comparer son expérience marketing aux vitrines spécialisées.
+- Les vitrines spécialisées ont leur propre nom, palette, typographie, icône, visuel Open Graph et ressources PWA. Elles ne prennent pas le logo Leopardo dans une capture publique.
+- Les hôtes listés ci-dessous sont encore des sous-domaines `leopardo.app` en statut `target`. Ils ne constituent donc pas des domaines indépendants déjà détenus. Ne pas les présenter comme actifs, créer de QR code ni publier de CTA avant décision, réservation du domaine, configuration DNS et validation de la publication.
+- Les marques et domaines n'ont pas fait l'objet d'une validation juridique ou d'une vérification de disponibilité. Les noms restent des choix produit; faire les recherches de marque et de domaine dans les territoires de lancement avant publication.
+
+## Registre des vitrines grand public
+
+| Identité publique | Verticale | Hôte cible actuel | Ressources officielles |
+|---|---|---|---|
+| Zawqa | Restaurant | `restaurants.leopardo.app` | `public/surfaces/restaurant/` |
+| Tijaroq | Commerce de détail | `marche.leopardo.app` | `public/surfaces/retail/` |
+| Rouvana | Hébergement | `sejours.leopardo.app` | `public/surfaces/hospitality/` |
+| Daryli | Fournisseurs et négoce | `entreprises.leopardo.app` | `public/surfaces/trade/` |
+| Rihlo | Voyage | `voyages.leopardo.app` | `public/surfaces/travel/` |
+| Pharmax | Pharmacie | `pharmax.leopardo.app` | `public/surfaces/pharmacy/` |
+| Rimaya | Mobilité avec chauffeur | `mobilite.leopardo.app` | `public/surfaces/vtc/` |
+| Khedma | Emploi | `carrieres.leopardo.app` | `public/surfaces/careers/` |
+
+Le portail **Leopardo Découvrir** agrège ces verticales pour le test tout-en-un. Il ne remplace pas les vitrines spécialisées. Il existe aussi huit applications Flutter distinctes, avec leurs noms publics propres : Zawqa (`leopardo_restaurant_app`), Tijaroq (`leopardo_retail_app`), Rouvana (`leopardo_hospitality_app`), Daryli (`leopardo_trade_app`), Rihlo (`leopardo_travel_app`), Pharmax (`leopardo_pharmacy_app`), Rimaya (`leopardo_mobility_app`) et Khedma (`leopardo_careers_app`). `leopardo_public` demeure l'application tout-en-un de comparaison.
+
+## Ce que couvrent les scripts vidéo actuels
+
+Les scripts `VID-05`, `VID-06`, `VID-07`, `VID-08`, `VID-12`, `VID-25`, `VID-26`, `VID-27`, `VID-28` et `VID-32` présentent des modules professionnels Leopardo (restaurant, agence de voyage, pharmacie, hôtellerie, VTC ou négoce). Ils restent des films B2B. Leur champ `brand_identity` dans `scripts-video.json` indique la marque grand public à employer **uniquement si une capture ou un parcours public de cette verticale apparaît**; il n'en fait pas une publicité B2C autonome.
+
+`VID-36` présente bien une boutique publique sous **Tijaroq** et l'espace de gestion sous **Leopardo**. Les deux marques doivent rester distinctes dans les captures et le montage. Le kit ne contient pas encore de film grand public autonome pour Zawqa, Rihlo, Pharmax, Rouvana, Daryli, Rimaya ou Khedma. Ne pas leur attribuer les films B2B comme s'ils étaient ces campagnes. En particulier, Khedma existe dans le produit mais n'a pas encore de script vidéo dédié.
 
 ## Règles de production
 
-- Leopardo est la plateforme et la marque professionnelle. Verinox est le site et le portail de services reconstruits dans sa propre mission; ne pas présenter Verinox comme le nom des applications grand public de Leopardo.
-- Lorsqu'une vidéo montre une vitrine ou un parcours destiné au public, employer uniquement l'identité indiquée pour son identifiant VID et ses ressources officielles. Ne pas fabriquer de logo, de palette ou d'écran.
-- Tous les domaines de cette gamme sont au statut `target`. Ne pas les afficher comme actifs, les transformer en QR codes ni les utiliser comme CTA tant que DNS et publication n'ont pas été validés. Les CTA de pilote restent ceux écrits dans le script.
-- Filmer les interfaces réellement disponibles et utiliser des données fictives. Présenter explicitement comme « prévu » tout parcours qui n'est pas encore livré.
-- Les scripts spécialisés parlent du besoin métier de leur verticale, puis montrent la relation entre la marque publique et l'espace professionnel Leopardo, sans laisser croire qu'il s'agit d'une application unique qui route par profil.
+- Montrer seulement les parcours déjà livrés et les interfaces réellement capturées. Utiliser des données fictives; ne pas simuler une réservation, un paiement ou une candidature qui n'a pas été vérifiée de bout en bout.
+- Quand une vitrine grand public apparaît, utiliser son nom et ses ressources officielles depuis le registre ci-dessus. Ne pas fabriquer de logo, de palette, de domaine actif ni de fonctionnalité.
+- Les CTA des films Leopardo B2B restent ceux du script professionnel. Les campagnes grand public auront leurs propres CTA après activation des domaines et validation des parcours.
+- Le kit Verinox est séparé : son brief, ses scripts turcs et ses prompts sont dans [`verinox/`](verinox/README.md). Verinox ne doit pas être présenté comme une marque de la gamme Leopardo.
 
-## Affectation des vidéos
+## Source et génération
 
-| Vidéos | Identité public à l'écran | Domaine cible | Attribution |
-|---|---|---|---|
-| VID-05, VID-26 | Zawqa | `restaurants.leopardo.app` | `leopardo-restaurants` |
-| VID-06 | Rihlo | `voyages.leopardo.app` | `leopardo-voyages` |
-| VID-07, VID-27 | Pharmax | `pharmax.leopardo.app` | `leopardo-pharmax` |
-| VID-08, VID-28 | Rouvana | `sejours.leopardo.app` | `leopardo-sejours` |
-| VID-12, VID-32 | Rimaya | `mobilite.leopardo.app` | `leopardo-mobilite` |
-| VID-25 | Daryli | `entreprises.leopardo.app` | `leopardo-entreprises` |
-| VID-36 | Tijaroq | `marche.leopardo.app` | `leopardo-marche` |
-
-Les autres vidéos restent des films Leopardo pour la plateforme professionnelle ou ses modules, sauf si une identité publique correspondante est ajoutée au registre officiel. Ne pas inventer une marque pour combler un module sans vitrine dédiée.
-
-## Génération et contrôle
-
-Les prompts complets et les prompts par tâche sont intégrés au JSON canonique afin que le portail GH les présente avec chaque script. Après modification de `scripts-video.json` ou des traductions, régénérer le portail avec `python3 docs/marketing/build_marketing.py`, puis vérifier les scripts, les quatre locales et la cohérence des marques. Les versions HTML et Markdown générées ne doivent pas être éditées à la main.
+`docs/marketing/scripts-video.json` est la source éditoriale des scripts et prompts; `scripts-video.md` et les pages du portail sont générés par `docs/marketing/build_marketing.py`. Après une modification du JSON ou des traductions, régénérer le portail avec `py docs/marketing/build_marketing.py` ou `python3 docs/marketing/build_marketing.py`, puis contrôler les scripts et les quatre locales. Ne pas éditer à la main les sorties générées.
