@@ -16,4 +16,12 @@ final class DatabaseVerinoxNotificationPreferenceReader implements VerinoxNotifi
 
         return $enabled === null ? true : filter_var($enabled, FILTER_VALIDATE_BOOLEAN);
     }
+
+    public function supportWhatsAppEnabled(int $userId): bool
+    {
+        $enabled = DB::table('verinox_notification_preferences')
+            ->where('user_id', $userId)->value('support_whatsapp_enabled');
+
+        return $enabled !== null && filter_var($enabled, FILTER_VALIDATE_BOOLEAN);
+    }
 }

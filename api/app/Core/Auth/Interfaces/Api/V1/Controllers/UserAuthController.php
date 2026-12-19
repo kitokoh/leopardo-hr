@@ -16,6 +16,7 @@ use App\Core\Auth\Interfaces\Api\V1\Requests\UpdatePersonalStatusesRequest;
 use App\Core\Auth\Interfaces\Api\V1\Requests\UpdateUserProfileRequest;
 use App\Core\Tenant\Domain\Models\Company;
 use App\Http\Controllers\Controller;
+use App\Shared\Contracts\Notification\WhatsAppConsentRevoker;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -96,18 +97,30 @@ class UserAuthController extends Controller
         ]);
     }
 
-    public function updateProfile(UpdateUserProfileRequest $request): JsonResponse
+    public function updateProfile(UpdateUserProfileRequest $request, WhatsAppConsentRevoker $whatsAppConsentRevoker): JsonResponse
     {
         /** @var array<string, mixed> $validated */
         $validated = $request->validated();
 
         /** @var User $authenticatedUser */
         $authenticatedUser = $request->user('user_api');
-        $fresh = DB::transaction(function () use ($request, $authenticatedUser, $validated): User {
+        $fresh = DB::transaction(function () use ($request, $authenticatedUser, $validated, $whatsAppConsentRevoker): User {
             /** @var User $locked */
             $locked = User::query()->whereKey($authenticatedUser->getKey())->lockForUpdate()->firstOrFail();
+            $previousPhone = $locked->phone;
             $locked->fill($validated);
-            $changedFields = array_values(array_intersect(array_keys($locked->getDirty()), ['first_name', 'last_name', 'phone', 'preferred_language']));
+            if (array_key_exists('phone', $validated) && $locked->phone !== $previousPhone) {
+                // A legacy profile edit is not proof of phone ownership. Drop
+                // the verified E.164 identity until the OTP change flow succeeds.
+                $hadVerifiedPhone = $locked->phone_e164 !== null && $locked->phone_verified_at !== null;
+                $locked->forceFill(['phone_e164' => null, 'phone_verified_at' => null]);
+                if ($hadVerifiedPhone) {
+                    $whatsAppConsentRevoker->revokeForPhoneChange((int) $locked->getKey());
+                }
+            }
+            $changedFields = array_values(array_intersect(array_keys($locked->getDirty()), [
+                'first_name', 'last_name', 'phone', 'phone_e164', 'phone_verified_at', 'preferred_language',
+            ]));
             if ($changedFields !== []) {
                 $locked->save();
                 $this->auditPublicIdentityChange($request, $locked, 'auth.public_profile.updated', $changedFields);

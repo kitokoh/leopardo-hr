@@ -44,15 +44,19 @@ final class VerinoxCustomerDataExportController extends Controller
                 ->where('created_by_user_id', $user->getKey())->orderBy('created_at')->get();
             $preferenceValue = DB::table('verinox_notification_preferences')
                 ->where('user_id', $user->getKey())->value('support_email_enabled');
+            $whatsAppPreferenceValue = DB::table('verinox_notification_preferences')
+                ->where('user_id', $user->getKey())->value('support_whatsapp_enabled');
 
             $data = [
-                'format_version' => '1.0',
+                'format_version' => '1.1',
                 'exported_at' => now()->toIso8601String(),
                 'account_identity' => [
                     'user_id' => $user->getKey(), 'email' => $user->email,
                     'first_name' => $user->first_name, 'last_name' => $user->last_name,
                     'preferred_language' => $user->preferred_language,
                     'email_verified_at' => $user->email_verified_at?->toIso8601String(),
+                    'phone_e164' => $user->phone_e164,
+                    'phone_verified_at' => $user->phone_verified_at?->toIso8601String(),
                 ],
                 'customer_accounts' => $memberships->map(static function (VerinoxCustomerAccountMember $membership): array {
                     $account = $membership->account;
@@ -75,6 +79,8 @@ final class VerinoxCustomerDataExportController extends Controller
                     'support_email_enabled' => $preferenceValue === null
                         ? true
                         : filter_var($preferenceValue, FILTER_VALIDATE_BOOLEAN),
+                    'support_whatsapp_enabled' => $whatsAppPreferenceValue !== null
+                        && filter_var($whatsAppPreferenceValue, FILTER_VALIDATE_BOOLEAN),
                 ],
                 'support_tickets' => $tickets->map(static fn (VerinoxSupportTicket $ticket): array => [
                     'ticket_id' => $ticket->getKey(), 'subject' => $ticket->subject, 'category' => $ticket->category,
@@ -100,7 +106,7 @@ final class VerinoxCustomerDataExportController extends Controller
                 'metadata' => [
                     'customer_user_id' => $user->getKey(), 'account_count' => $memberships->count(),
                     'invitation_count' => $invitations->count(), 'ticket_count' => $tickets->count(),
-                    'format_version' => '1.0',
+                    'format_version' => '1.1',
                 ],
                 'created_at' => now(),
             ]);

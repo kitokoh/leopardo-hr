@@ -38,4 +38,11 @@ return [
     'audit_access_principal_only' => 'Accès réservé au principal',
     'audit_actor_system' => 'Système',
     'verinox_registration_code_invalid' => 'Le code est invalide ou a peut-être expiré.',
+    'public_phone_change_invalid_number' => 'Saisissez un numéro de téléphone international valide.',
+    'public_phone_change_sms_unavailable' => 'La vérification par SMS est temporairement indisponible.',
+    'public_phone_change_send_failed' => 'Le code de vérification n’a pas pu être envoyé.',
+    'public_phone_change_too_many_attempts' => 'Trop de tentatives. Veuillez réessayer plus tard.',
+    'public_phone_change_code_expired' => 'Le code a expiré. Demandez-en un nouveau.',
+    'public_phone_change_code_invalid' => 'Le code de vérification est invalide.',
+    'public_phone_change_number_unavailable' => 'Ce numéro ne peut pas être utilisé pour ce compte.',
 ];

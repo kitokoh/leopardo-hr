@@ -38,4 +38,11 @@ return [
     'audit_access_principal_only' => 'Erişim yalnızca asıl yöneticiye açıktır',
     'audit_actor_system' => 'Sistem',
     'verinox_registration_code_invalid' => 'Kod geçersiz veya süresi dolmuş olabilir.',
+    'public_phone_change_invalid_number' => 'Geçerli bir uluslararası telefon numarası girin.',
+    'public_phone_change_sms_unavailable' => 'SMS ile doğrulama şu anda kullanılamıyor.',
+    'public_phone_change_send_failed' => 'Doğrulama kodu gönderilemedi.',
+    'public_phone_change_too_many_attempts' => 'Çok fazla deneme. Lütfen daha sonra tekrar deneyin.',
+    'public_phone_change_code_expired' => 'Kodun süresi doldu. Yeni bir kod isteyin.',
+    'public_phone_change_code_invalid' => 'Doğrulama kodu geçersiz.',
+    'public_phone_change_number_unavailable' => 'Bu telefon numarası bu hesapta kullanılamaz.',
 ];

@@ -83080,6 +83080,87 @@ paths:
           description: Code expiré ou jamais demandé
         '429':
           description: Trop de tentatives
+  /user/phone/verification/request:
+    post:
+      operationId: api_post_user_phone_verification_request
+      tags: [User]
+      summary: Envoyer un code pour associer un téléphone vérifié au compte
+      description: >-
+        Exige une session active et le mot de passe courant. Les limites par
+        compte, numéro et adresse IP empêchent l'abus du transport SMS.
+      security:
+      - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [phone_e164, current_password]
+              properties:
+                phone_e164:
+                  type: string
+                  maxLength: 20
+                  example: '+905551234567'
+                country:
+                  type: string
+                  maxLength: 2
+                current_password:
+                  type: string
+                  format: password
+      responses:
+        '200':
+          description: Le téléphone est déjà vérifié pour ce compte
+        '202':
+          description: Code envoyé si le canal SMS est configuré
+        '401':
+          $ref: '#/components/responses/Error401'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '429':
+          $ref: '#/components/responses/Error429'
+  /user/phone/verification/verify:
+    post:
+      operationId: api_post_user_phone_verification_verify
+      tags: [User]
+      summary: Vérifier le code SMS et associer le téléphone au compte
+      description: >-
+        Le code est haché, expire après dix minutes et autorise au plus cinq
+        essais. Modifier le numéro révoque le consentement WhatsApp lié à
+        l'ancien numéro.
+      security:
+      - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [phone_e164, current_password, code]
+              properties:
+                phone_e164:
+                  type: string
+                  maxLength: 20
+                country:
+                  type: string
+                  maxLength: 2
+                current_password:
+                  type: string
+                  format: password
+                code:
+                  type: string
+                  pattern: '^[0-9]{6}$'
+      responses:
+        '200':
+          description: Téléphone vérifié et associé
+        '401':
+          $ref: '#/components/responses/Error401'
+        '410':
+          description: Code expiré
+        '422':
+          $ref: '#/components/responses/Error422'
+        '429':
+          $ref: '#/components/responses/Error429'
   /user/logout:
     post:
       operationId: api_post_user_logout
@@ -87225,13 +87306,14 @@ paths:
       - BearerAuth: []
       responses:
         '200':
-          description: Preference de notification du compte
+          description: Préférences e-mail et WhatsApp; WhatsApp indique si le canal peut être activé
         '401':
           $ref: '#/components/responses/Error401'
     patch:
       operationId: patch_verinox_notification_preferences
       tags: [Verinox]
-      summary: Modifier la preference e-mail des reponses support
+      summary: Modifier les préférences e-mail et WhatsApp des réponses support
+      description: WhatsApp exige un téléphone vérifié et un connecteur plateforme actif. Le consentement est désactivé par défaut.
       security:
       - BearerAuth: []
       requestBody:
@@ -87240,9 +87322,11 @@ paths:
           application/json:
             schema:
               type: object
-              required: [support_email_enabled]
+              minProperties: 1
               properties:
                 support_email_enabled:
+                  type: boolean
+                support_whatsapp_enabled:
                   type: boolean
       responses:
         '200':

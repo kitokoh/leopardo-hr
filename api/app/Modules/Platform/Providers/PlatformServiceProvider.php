@@ -9,9 +9,12 @@ use App\Events\CompanyCreated;
 use App\Events\SubscriptionPaid;
 use App\Modules\Platform\Application\Contracts\VerinoxNotificationPreferenceReader;
 use App\Modules\Platform\Application\Contracts\VerinoxSupportReplyEmailSender;
+use App\Modules\Platform\Application\Contracts\VerinoxSupportReplyWhatsAppSender;
 use App\Modules\Platform\Application\Services\PublicNotificationService;
 use App\Modules\Platform\Infrastructure\Mail\QueuedVerinoxSupportReplyEmailSender;
+use App\Modules\Platform\Infrastructure\Mail\QueuedVerinoxSupportReplyWhatsAppSender;
 use App\Modules\Platform\Infrastructure\Persistence\DatabaseVerinoxNotificationPreferenceReader;
+use App\Modules\Platform\Infrastructure\Persistence\DatabaseWhatsAppConsentRevoker;
 use App\Modules\Platform\Infrastructure\Services\Consumers\PlatformCompanyCreatedAuditConsumer;
 use App\Modules\Platform\Infrastructure\Services\Consumers\PlatformSubscriptionPaidAuditConsumer;
 use App\Modules\Platform\Infrastructure\Services\PlatformAiSettingsApplier;
@@ -21,6 +24,7 @@ use App\Modules\Platform\Infrastructure\Services\PlatformOutboxPublisher;
 use App\Modules\Platform\Infrastructure\Services\RecordSchedulerRun;
 use App\Modules\Platform\Infrastructure\Services\ScheduledTaskRunRecorder;
 use App\Shared\Contracts\Notification\PublicClientNotifier;
+use App\Shared\Contracts\Notification\WhatsAppConsentRevoker;
 use Illuminate\Console\Events\ScheduledTaskFailed;
 use Illuminate\Console\Events\ScheduledTaskFinished;
 use Illuminate\Console\Events\ScheduledTaskStarting;
@@ -43,7 +47,9 @@ class PlatformServiceProvider extends ServiceProvider
         // pas. Même inversion que `EmployeeNotifier` (BC-13).
         $this->app->bind(PublicClientNotifier::class, PublicNotificationService::class);
         $this->app->bind(VerinoxSupportReplyEmailSender::class, QueuedVerinoxSupportReplyEmailSender::class);
+        $this->app->bind(VerinoxSupportReplyWhatsAppSender::class, QueuedVerinoxSupportReplyWhatsAppSender::class);
         $this->app->bind(VerinoxNotificationPreferenceReader::class, DatabaseVerinoxNotificationPreferenceReader::class);
+        $this->app->bind(WhatsAppConsentRevoker::class, DatabaseWhatsAppConsentRevoker::class);
 
         // #7384 — réglages IA du cockpit : repository (secrets chiffrés) et
         // applier (surcharge de config). Singletons : le repository mémoïse sa

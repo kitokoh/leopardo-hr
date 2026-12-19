@@ -38,4 +38,11 @@ return [
     'audit_access_principal_only' => 'الوصول مقصور على المسؤول الرئيسي',
     'audit_actor_system' => 'النظام',
     'verinox_registration_code_invalid' => 'الرمز غير صالح أو ربما انتهت صلاحيته.',
+    'public_phone_change_invalid_number' => 'أدخل رقم هاتف دوليًا صالحًا.',
+    'public_phone_change_sms_unavailable' => 'التحقق عبر الرسائل القصيرة غير متاح مؤقتًا.',
+    'public_phone_change_send_failed' => 'تعذر إرسال رمز التحقق.',
+    'public_phone_change_too_many_attempts' => 'محاولات كثيرة جدًا. يرجى المحاولة لاحقًا.',
+    'public_phone_change_code_expired' => 'انتهت صلاحية الرمز. اطلب رمزًا جديدًا.',
+    'public_phone_change_code_invalid' => 'رمز التحقق غير صالح.',
+    'public_phone_change_number_unavailable' => 'لا يمكن استخدام رقم الهاتف هذا لهذا الحساب.',
 ];
