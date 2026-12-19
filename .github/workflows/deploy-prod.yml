@@ -270,45 +270,15 @@ jobs:
             [[ -n "${!name:-}" ]] || { echo "::error::Configuration requise absente : ${name}."; exit 1; }
           done
 
-          API_ROOT="${RENDER_API_BASE_URL%/}"
-          case "${API_ROOT}" in */v1) ;; *) API_ROOT="${API_ROOT}/v1" ;; esac
-          CURL_RENDER=(curl --fail --silent --show-error --connect-timeout 10 --max-time 30 --retry 3 --retry-all-errors --retry-delay 3 --retry-max-time 120)
-          AUTH_RENDER=(-H "Authorization: Bearer ${RENDER_API_KEY}" -H 'Accept: application/json')
-          RENDER_RESPONSE=""
-          APP_KEY_PRESENT="0"
-          if RENDER_RESPONSE="$("${CURL_RENDER[@]}" "${AUTH_RENDER[@]}" \
-            "${API_ROOT}/services/${RENDER_SERVICE_ID}/env-vars?limit=100")"; then
-            APP_KEY_PRESENT="$(jq -r '[.[] | .envVar | select(.key=="APP_KEY" and (.value | type=="string" and length>0))] | length' <<<"${RENDER_RESPONSE}")"
-            LIVE_DB_URL="$(jq -r '[.[] | .envVar | select(.key=="DB_URL") | .value][0] // empty' <<<"${RENDER_RESPONSE}")"
-          else
-            echo "::warning::Liste des variables Render indisponible; tentative des variables indispensables une par une."
-          fi
-          if [[ "${APP_KEY_PRESENT}" != 1 ]]; then
-            APP_KEY_RESPONSE="$("${CURL_RENDER[@]}" "${AUTH_RENDER[@]}" \
-              "${API_ROOT}/services/${RENDER_SERVICE_ID}/env-vars/APP_KEY")" || true
-            APP_KEY_VALUE="$(jq -r '.envVar.value // empty' <<<"${APP_KEY_RESPONSE}" 2>/dev/null || true)"
-            [[ -n "${APP_KEY_VALUE}" ]] && APP_KEY_PRESENT="1"
-          fi
-          if [[ -z "${LIVE_DB_URL:-}" ]]; then
-            DB_URL_RESPONSE="$("${CURL_RENDER[@]}" "${AUTH_RENDER[@]}" \
-              "${API_ROOT}/services/${RENDER_SERVICE_ID}/env-vars/DB_URL")" || true
-            LIVE_DB_URL="$(jq -r '.envVar.value // empty' <<<"${DB_URL_RESPONSE}" 2>/dev/null || true)"
-          fi
-          [[ "${APP_KEY_PRESENT}" == 1 ]] || { echo "::error::Render API n'expose pas APP_KEY; l'initialisation sûre du VDS est impossible."; exit 1; }
-          [[ -n "${LIVE_DB_URL}" ]] || { echo "::error::DB_URL active introuvable dans le service Render."; exit 1; }
-          if [[ "${LIVE_DB_URL}" != "${DATABASE_URL}" && "${LIVE_DB_URL}" != "${STANDBY_DATABASE_URL:-}" ]]; then
-            echo "::error::DB_URL Render ne correspond ni à la primaire ni au secours connus; déploiement refusé."
-            exit 1
-          fi
-          echo "Configuration Render: APP_KEY disponible, DB_URL identifiée (primaire/secours)."
-
           PORT="${VPS_SSH_PORT:-22}"
           mkdir -p ~/.ssh
           chmod 700 ~/.ssh
           printf '%s\n' "${VPS_SSH_KEY}" > ~/.ssh/leopardo_vps
           chmod 600 ~/.ssh/leopardo_vps
-          ssh-keyscan -p "${PORT}" -H "${VPS_HOST}" >> ~/.ssh/known_hosts
-          ssh -i ~/.ssh/leopardo_vps -p "${PORT}" "${VPS_USER}@${VPS_HOST}" 'bash -se' <<'REMOTE'
+          ssh-keyscan -T 5 -p "${PORT}" -H "${VPS_HOST}" >> ~/.ssh/known_hosts
+          SSH_PREFLIGHT="$(ssh -o BatchMode=yes -o ConnectTimeout=15 -o ServerAliveInterval=5 \
+            -o ServerAliveCountMax=2 -i ~/.ssh/leopardo_vps -p "${PORT}" \
+            "${VPS_USER}@${VPS_HOST}" 'bash -se' <<'REMOTE'
           set -euo pipefail
           docker info >/dev/null
           command -v age >/dev/null
@@ -329,8 +299,40 @@ jobs:
           fi
           echo "SSH, Docker, Caddyfile et droits d'écriture: OK."
           echo "Outils de chiffrement et de sauvegarde: OK."
-          if test -e /opt/leopardo/.env; then echo "/opt/leopardo/.env présent (identité vérifiée pendant le déploiement)."; else echo "/opt/leopardo/.env absent; le workflow l'initialisera avec la clé et la base live."; fi
+          if test -e /opt/leopardo/.env; then
+            echo "/opt/leopardo/.env présent (identité vérifiée pendant le déploiement)."
+            echo "LEOPARDO_ENV_PRESENT=1"
+          else
+            echo "/opt/leopardo/.env absent."
+            echo "LEOPARDO_ENV_PRESENT=0"
+          fi
           REMOTE
+          )"
+          printf '%s\n' "${SSH_PREFLIGHT}"
+
+          if ! grep -qx 'LEOPARDO_ENV_PRESENT=1' <<<"${SSH_PREFLIGHT}"; then
+            API_ROOT="${RENDER_API_BASE_URL%/}"
+            case "${API_ROOT}" in */v1) ;; *) API_ROOT="${API_ROOT}/v1" ;; esac
+            RENDER_RESPONSE="$(curl --fail --silent --show-error --connect-timeout 5 --max-time 10 \
+              --retry 2 --retry-delay 2 --retry-max-time 30 \
+              -H "Authorization: Bearer ${RENDER_API_KEY}" \
+              -H 'Accept: application/json' \
+              "${API_ROOT}/services/${RENDER_SERVICE_ID}/env-vars?limit=100")" || {
+                echo "::error::Aucun /opt/leopardo/.env existant et l'API Render ne répond pas; impossible d'initialiser l'APP_KEY en sécurité."
+                exit 1
+              }
+            APP_KEY_PRESENT="$(jq -r '[.[] | .envVar | select(.key=="APP_KEY" and (.value | type=="string" and length>0))] | length' <<<"${RENDER_RESPONSE}")"
+            LIVE_DB_URL="$(jq -r '[.[] | .envVar | select(.key=="DB_URL") | .value][0] // empty' <<<"${RENDER_RESPONSE}")"
+            [[ "${APP_KEY_PRESENT}" == 1 ]] || { echo "::error::Render API n'expose pas APP_KEY; l'initialisation sûre du VDS est impossible."; exit 1; }
+            [[ -n "${LIVE_DB_URL}" ]] || { echo "::error::DB_URL active introuvable dans le service Render."; exit 1; }
+            if [[ "${LIVE_DB_URL}" != "${DATABASE_URL}" && "${LIVE_DB_URL}" != "${STANDBY_DATABASE_URL:-}" ]]; then
+              echo "::error::DB_URL Render ne correspond ni à la primaire ni au secours connus; déploiement refusé."
+              exit 1
+            fi
+            echo "Configuration Render: APP_KEY disponible, DB_URL identifiée (primaire/secours)."
+          else
+            echo "Configuration existante du VDS détectée; l'initialisation vérifiera sa clé et sa base sans les remplacer."
+          fi
 
   # ───────────────────────────────────────────────────────────────────────────
   # 1. Build & Push API Docker Image (GHCR) — partagée par API, Worker, Scheduler
@@ -499,12 +501,18 @@ jobs:
           API_ROOT="${RENDER_API_BASE_URL%/}"
           case "${API_ROOT}" in */v1) ;; *) API_ROOT="${API_ROOT}/v1" ;; esac
 
-          RENDER_RESPONSE="$(curl --fail --silent --show-error --connect-timeout 10 --max-time 30 \
-            --retry 3 --retry-all-errors --retry-delay 3 --retry-max-time 120 \
+          RENDER_RESPONSE=""
+          RENDER_ENV='{}'
+          if RENDER_RESPONSE="$(curl --fail --silent --show-error --connect-timeout 5 --max-time 15 \
+            --retry 1 --retry-delay 2 --retry-max-time 20 \
             -H "Authorization: Bearer ${RENDER_API_KEY}" \
             -H "Accept: application/json" \
-            "${API_ROOT}/services/${RENDER_SERVICE_ID}/env-vars?limit=100")"
-          RENDER_ENV="$(jq -cer '[.[] | .envVar | select(.key != null and .value != null) | {key:.key,value:.value}] | from_entries' <<<"${RENDER_RESPONSE}")"
+            "${API_ROOT}/services/${RENDER_SERVICE_ID}/env-vars?limit=100")" \
+            && jq -e 'type == "array"' <<<"${RENDER_RESPONSE}" >/dev/null; then
+            RENDER_ENV="$(jq -cer '[.[] | .envVar | select(.key != null and .value != null) | {key:.key,value:.value}] | from_entries' <<<"${RENDER_RESPONSE}")"
+          else
+            echo "::warning::API Render indisponible; essai de préservation du /opt/leopardo/.env existant. L'initialiseur refusera si aucun fichier sûr n'est présent."
+          fi
           BACKUP_ENV="$(jq -cn \
             --arg B2_BUCKET_NAME "${B2_BUCKET_NAME}" \
             --arg B2_KEY_ID "${B2_KEY_ID}" \

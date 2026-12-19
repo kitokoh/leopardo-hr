@@ -303,6 +303,10 @@ services:
     volumes:
       - ./front/web:/app
       - /app/node_modules
+    environment:
+      # Back-office local (front/dashboard) : liens de connexion des vitrines.
+      DASHBOARD_APP_URL: http://localhost:3003
+      NEXT_PUBLIC_DASHBOARD_APP_URL: http://localhost:3003
     profiles:
       - full
     # #7996 : dev server Next.js sondé en HTTP via le node de l'image
@@ -314,6 +318,43 @@ services:
       retries: 3
       start_period: 60s
 
+  restaurant-dashboard:
+    # Back-office restaurateur (ADR-0039 §3 étape 1, front/dashboard). Absent du
+    # compose avant le test local du parcours restaurateur : lancé à la main sur
+    # le poste, il manquait ici. Port 3003 pour ne pas entrer en collision avec
+    # `dashboard` (admin, 3000), `web` (vitrine, 3001) ni le conteneur hors
+    # compose `leopardo-tenant` (3002).
+    build:
+      context: ./front/dashboard
+      dockerfile: Dockerfile.dev
+    container_name: leopardo-restaurant-dashboard
+    working_dir: /app
+    command: ["npm", "run", "dev", "--", "--hostname", "0.0.0.0", "--port", "3003"]
+    ports:
+      - "127.0.0.1:3003:3003"
+    volumes:
+      - ./front/dashboard:/app
+      - /app/node_modules
+    environment:
+      # Côté serveur Next (SSR, route handlers) : nom de service compose.
+      API_PROXY_TARGET: http://api:8000/api/v1
+      BACKEND_API_URL: http://api:8000/api/v1
+      # Côté navigateur : loopback de l'hôte (le port 8000 de l'api y est publié).
+      NEXT_PUBLIC_API_URL: http://localhost:8000/api/v1
+      NEXT_TELEMETRY_DISABLED: "1"
+    depends_on:
+      api:
+        condition: service_healthy
+    profiles:
+      - restaurant
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3003/restaurant').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+    restart: unless-stopped
+
   restaurant-web:
     image: leopardo-hr-web:latest
     build:
@@ -321,7 +362,7 @@ services:
       dockerfile: Dockerfile.dev
     container_name: leopardo-restaurant-web
     working_dir: /app
-    command: ["npm", "run", "start", "--workspace", "leopardo-restaurant-web", "--", "--hostname", "0.0.0.0"]
+    command: ["sh", "-c", "sh /app/ensure-node-modules.sh && exec npm run start --workspace leopardo-restaurant-web -- --hostname 0.0.0.0"]
     ports:
       - "127.0.0.1:3010:3010"
     volumes:
@@ -332,6 +373,9 @@ services:
       API_PROXY_TIMEOUT_MS: "45000"
       NEXT_PUBLIC_API_URL: http://localhost:8000/api/v1
       NEXT_PUBLIC_SITE_URL: http://localhost:3010
+      # Back-office local (front/dashboard) : liens de connexion des vitrines.
+      DASHBOARD_APP_URL: http://localhost:3003
+      NEXT_PUBLIC_DASHBOARD_APP_URL: http://localhost:3003
     depends_on:
       api:
         condition: service_healthy
@@ -345,5 +389,137 @@ services:
       start_period: 30s
     restart: unless-stopped
 
+  # Vitrines verticales autonomes (même montage que `restaurant-web`).
+  # Chacune sert son propre annuaire et ses fiches, avec le lien de connexion
+  # vers la page unique du back-office (`?vertical=<vertical>`).
+  # Le build se fait tout seul au démarrage si `.next/BUILD_ID` est absent.
+  # `web_node_modules` est un volume sain partagé (l'image web peut contenir des
+  # fichiers vides dans node_modules) : il évite toute installation réseau.
+  retail-web:
+    image: leopardo-hr-web:latest
+    container_name: leopardo-retail-web
+    working_dir: /app/retail-app
+    command: ["sh", "-c", "sh /app/ensure-node-modules.sh && node scripts/sync-public-assets.mjs && { [ -f .next/BUILD_ID ] || /app/node_modules/.bin/next build; } && exec /app/node_modules/.bin/next start -p 3011 --hostname 0.0.0.0"]
+    ports:
+      - "127.0.0.1:3011:3011"
+    volumes:
+      - ./front/web:/app
+      - web_node_modules:/app/node_modules
+    environment: &surface-web-env
+      API_PROXY_TARGET: http://api:8000/api/v1
+      API_PROXY_TIMEOUT_MS: "45000"
+      NEXT_PUBLIC_API_URL: http://localhost:8000/api/v1
+      NEXT_PUBLIC_SITE_URL: http://localhost:3011
+      DASHBOARD_APP_URL: http://localhost:3003
+      NEXT_PUBLIC_DASHBOARD_APP_URL: http://localhost:3003
+    depends_on:
+      api:
+        condition: service_healthy
+    profiles:
+      - retail
+    restart: unless-stopped
+
+  hospitality-web:
+    image: leopardo-hr-web:latest
+    container_name: leopardo-hospitality-web
+    working_dir: /app/hospitality-app
+    command: ["sh", "-c", "sh /app/ensure-node-modules.sh && node scripts/sync-public-assets.mjs && { [ -f .next/BUILD_ID ] || /app/node_modules/.bin/next build; } && exec /app/node_modules/.bin/next start -p 3012 --hostname 0.0.0.0"]
+    ports:
+      - "127.0.0.1:3012:3012"
+    volumes:
+      - ./front/web:/app
+      - web_node_modules:/app/node_modules
+    environment:
+      <<: *surface-web-env
+      NEXT_PUBLIC_SITE_URL: http://localhost:3012
+    depends_on:
+      api:
+        condition: service_healthy
+    profiles:
+      - hospitality
+    restart: unless-stopped
+
+  trade-web:
+    image: leopardo-hr-web:latest
+    container_name: leopardo-trade-web
+    working_dir: /app/trade-app
+    command: ["sh", "-c", "sh /app/ensure-node-modules.sh && node scripts/sync-public-assets.mjs && { [ -f .next/BUILD_ID ] || /app/node_modules/.bin/next build; } && exec /app/node_modules/.bin/next start -p 3013 --hostname 0.0.0.0"]
+    ports:
+      - "127.0.0.1:3013:3013"
+    volumes:
+      - ./front/web:/app
+      - web_node_modules:/app/node_modules
+    environment:
+      <<: *surface-web-env
+      NEXT_PUBLIC_SITE_URL: http://localhost:3013
+    depends_on:
+      api:
+        condition: service_healthy
+    profiles:
+      - trade
+    restart: unless-stopped
+
+  travel-web:
+    image: leopardo-hr-web:latest
+    container_name: leopardo-travel-web
+    working_dir: /app/travel-app
+    command: ["sh", "-c", "sh /app/ensure-node-modules.sh && node scripts/sync-public-assets.mjs && { [ -f .next/BUILD_ID ] || /app/node_modules/.bin/next build; } && exec /app/node_modules/.bin/next start -p 3014 --hostname 0.0.0.0"]
+    ports:
+      - "127.0.0.1:3014:3014"
+    volumes:
+      - ./front/web:/app
+      - web_node_modules:/app/node_modules
+    environment:
+      <<: *surface-web-env
+      NEXT_PUBLIC_SITE_URL: http://localhost:3014
+    depends_on:
+      api:
+        condition: service_healthy
+    profiles:
+      - travel
+    restart: unless-stopped
+
+  pharmacy-web:
+    image: leopardo-hr-web:latest
+    container_name: leopardo-pharmacy-web
+    working_dir: /app/pharmacy-app
+    command: ["sh", "-c", "sh /app/ensure-node-modules.sh && node scripts/sync-public-assets.mjs && { [ -f .next/BUILD_ID ] || /app/node_modules/.bin/next build; } && exec /app/node_modules/.bin/next start -p 3015 --hostname 0.0.0.0"]
+    ports:
+      - "127.0.0.1:3015:3015"
+    volumes:
+      - ./front/web:/app
+      - web_node_modules:/app/node_modules
+    environment:
+      <<: *surface-web-env
+      NEXT_PUBLIC_SITE_URL: http://localhost:3015
+    depends_on:
+      api:
+        condition: service_healthy
+    profiles:
+      - pharmacy
+    restart: unless-stopped
+
+  vtc-web:
+    image: leopardo-hr-web:latest
+    container_name: leopardo-vtc-web
+    working_dir: /app/vtc-app
+    command: ["sh", "-c", "sh /app/ensure-node-modules.sh && node scripts/sync-public-assets.mjs && { [ -f .next/BUILD_ID ] || /app/node_modules/.bin/next build; } && exec /app/node_modules/.bin/next start -p 3016 --hostname 0.0.0.0"]
+    ports:
+      - "127.0.0.1:3016:3016"
+    volumes:
+      - ./front/web:/app
+      - web_node_modules:/app/node_modules
+    environment:
+      <<: *surface-web-env
+      NEXT_PUBLIC_SITE_URL: http://localhost:3016
+    depends_on:
+      api:
+        condition: service_healthy
+    profiles:
+      - vtc
+    restart: unless-stopped
+
 volumes:
   pgdata:
+  web_node_modules:
+    name: leopardo_web_node_modules

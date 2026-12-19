@@ -10,9 +10,13 @@ Toutes les évolutions notables de ce projet sont documentées dans ce fichier.
 - Les relevés de carburant chargent les références par lot et vérifient chaque lien entre station, pompe et compteur. Les affectations réutilisent les ressources déjà chargées.
 - L’interrupteur CRM suit le contexte de la société active. Le registre documente les dix modèles à portée partagée ou globale.
 - L’exercice de restauration échoue dès que PostgreSQL signale une erreur, même si les comptages concordent. Les contrôles de migrations et de répartition des tests tiennent compte des différences entre Windows et Linux.
+### Ajouté
+
+- Le parcours local restaurateur et les vitrines verticales sont testables : page de connexion unique `/auth/login` avec choix de verticale et de profil, liens de connexion vers le back-office sur les vitrines (fail-closed pour careers), services `restaurant-dashboard` et vitrines `retail` à `vtc` sur Docker Compose avec auto-build, et script idempotent `scripts/init-test-database.sh` pour la base de test locale (#10609).
 
 ### Verinox — refonte en cours
 
+- Les notifications de réservation voyageur peuvent utiliser les connecteurs SMTP et WhatsApp actifs du tenant quand le client a un consentement explicite non révoqué pour le canal; le WhatsApp utilise le modèle Utility sans données financières, et les deux canaux journalisent leurs résultats.
 - Le workflow de production Cloudflare exige maintenant un lancement manuel après validation du tag de release; aucun push de tag ne déclenche une publication implicite.
 
 - Les tenants peuvent configurer un relais SMTP transactionnel pour les notifications d’employés : secrets chiffrés, TLS obligatoire, hôte DNS public épinglé, test d’authentification avant activation et remise en brouillon après modification. Les notifications par e-mail aux clients finaux restent hors périmètre.

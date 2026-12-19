@@ -50,8 +50,10 @@ export {
 } from './domain/brand-line';
 
 export {
+  DASHBOARD_LOGIN_PATH,
   TENANT_INVITATIONS,
   TENANT_SIGNUP_PATH,
+  tenantLoginHref,
   tenantSignupHref,
   type TenantInvitation,
 } from './domain/tenant-invitation';
@@ -87,6 +89,7 @@ export { SurfaceHero } from './components/SurfaceHero';
 export { SurfacePagination } from './components/SurfacePagination';
 export { SurfaceSearchBar } from './components/SurfaceSearchBar';
 export { SurfaceShell } from './components/SurfaceShell';
+export { SurfaceManagerLoginHint } from './components/SurfaceManagerLoginHint';
 export { SurfaceTenantInvitation } from './components/SurfaceTenantInvitation';
 export {
   SurfaceBadge,

@@ -98,6 +98,9 @@ return [
         //    le job Web E2E échoue en masse sur le health-check CORS bloqué.
         'http://localhost:3000',
         'http://localhost:3001',
+        // Back-office restaurateur (`restaurant-dashboard` du docker-compose,
+        // profil `restaurant`) — le navigateur appelle l'API directement.
+        'http://localhost:3003',
         'http://localhost:5173',
         // Isolated admin E2E preview (Vite preview on loopback).
         'http://127.0.0.1:4173',

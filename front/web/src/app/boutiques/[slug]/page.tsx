@@ -9,6 +9,7 @@ import { getPublicShop, type PublicShopProfile } from '@/lib/retail-public-api';
 import PublicContactCta from '@/app/decouvrir/public-contact-cta';
 import {
   RETAIL_SURFACE,
+  SurfaceManagerLoginHint,
   SurfaceNotice,
   SurfacePagination,
   SurfaceSearchBar,
@@ -177,6 +178,8 @@ export default async function ShopPage({ params, searchParams }: ShopPageProps) 
               targetName={shop.name}
             />
           </div>
+
+          <SurfaceManagerLoginHint identity={RETAIL_SURFACE} locale={locale} />
         </header>
 
         {shop.categories.length > 0 ? (

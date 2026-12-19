@@ -44,6 +44,17 @@ class WhatsappCloudApiMessageProvider implements MessageProviderInterface
             return 'skipped';
         }
 
+        return $this->sendToPhone($recipient, $title, $body, $employee->id);
+    }
+
+    /** Sends a consented customer notification through this configured tenant sender. */
+    public function sendToPhone(string $phone, string $title, string $body, ?int $employeeId = null): string
+    {
+        $recipient = preg_replace('/[^0-9]/', '', $phone);
+        if (! is_string($recipient) || $recipient === '') {
+            return 'skipped';
+        }
+
         /** @var array<string, mixed> $payload */
         $payload = [
             'messaging_product' => 'whatsapp',
@@ -83,15 +94,14 @@ class WhatsappCloudApiMessageProvider implements MessageProviderInterface
             }
 
             Log::warning('WhatsApp Cloud API rejected the message', [
-                'employee_id' => $employee->id,
+                'employee_id' => $employeeId,
                 'status' => $response->status(),
-                'response' => $response->json(),
             ]);
 
             return 'failed';
         } catch (Throwable $exception) {
             Log::warning('WhatsApp Cloud API dispatch failed', [
-                'employee_id' => $employee->id,
+                'employee_id' => $employeeId,
                 'error' => $exception->getMessage(),
             ]);
 

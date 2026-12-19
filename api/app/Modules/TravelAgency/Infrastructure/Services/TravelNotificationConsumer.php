@@ -14,7 +14,10 @@ use App\Modules\TravelAgency\Domain\Models\TravelBooking;
 use App\Modules\TravelAgency\Domain\Models\TravelCustomerContact;
 use App\Modules\TravelAgency\Domain\Models\TravelNotificationConsent;
 use App\Modules\TravelAgency\Domain\Models\TravelNotificationLog;
+use App\Modules\TravelAgency\Domain\ValueObjects\TravelNotificationIdentifier;
 use App\Shared\Contracts\Notification\EmployeeNotifier;
+use App\Shared\Contracts\Notification\TenantSmtpEmailSender;
+use App\Shared\Contracts\Notification\TenantWhatsAppSender;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
@@ -55,6 +58,8 @@ final class TravelNotificationConsumer implements TravelOutboxConsumer
 
     public function __construct(
         private readonly EmployeeNotifier $communicationService,
+        private readonly TenantWhatsAppSender $tenantWhatsAppSender,
+        private readonly TenantSmtpEmailSender $tenantSmtpEmailSender,
     ) {}
 
     public function supports(string $eventType): bool
@@ -228,7 +233,7 @@ final class TravelNotificationConsumer implements TravelOutboxConsumer
                 : TravelCustomerContact::query()->find($booking->customer_contact_id)?->email);
 
         $consentGranted = $email !== null && TravelNotificationConsent::query()
-            ->where('contact_identifier', $email)
+            ->whereIn('contact_identifier', TravelNotificationIdentifier::from($email, TravelNotificationConsent::CHANNEL_MAIL)->lookupCandidates)
             ->where('channel', TravelNotificationConsent::CHANNEL_MAIL)
             ->whereNull('revoked_at')
             ->exists();
@@ -251,8 +256,6 @@ final class TravelNotificationConsumer implements TravelOutboxConsumer
                 'booking_reference' => $booking->reference,
                 'reason' => $reason,
             ]);
-
-            return;
         }
 
         // Critere d'acceptation TRAVEL-415 : « aucune notification sans canal
@@ -262,7 +265,7 @@ final class TravelNotificationConsumer implements TravelOutboxConsumer
         // je n'ai pas recu de WhatsApp ? »).
         $enabledChannels = (array) config('travel.notifications.enabled_channels', ['mail']);
 
-        if (! in_array(TravelNotificationConsent::CHANNEL_MAIL, $enabledChannels, true)) {
+        if ($consentGranted && ! in_array(TravelNotificationConsent::CHANNEL_MAIL, $enabledChannels, true)) {
             $this->log(
                 $email,
                 TravelNotificationConsent::CHANNEL_MAIL,
@@ -273,7 +276,7 @@ final class TravelNotificationConsumer implements TravelOutboxConsumer
                 $eventId,
                 ['reason' => 'channel_not_configured'],
             );
-        } else {
+        } elseif ($consentGranted) {
             $this->sendMail($booking, $email, $eventType, $eventId, $payload);
         }
 
@@ -298,13 +301,34 @@ final class TravelNotificationConsumer implements TravelOutboxConsumer
                 break;
             }
 
-            $hasConsent = TravelNotificationConsent::query()
-                ->whereIn('contact_identifier', $identifiers)
+            $channelIdentifier = $phone;
+            $hasConsent = $channelIdentifier !== null && TravelNotificationConsent::query()
+                ->whereIn('contact_identifier', TravelNotificationIdentifier::from($channelIdentifier, $channel)->lookupCandidates)
                 ->where('channel', $channel)
                 ->whereNull('revoked_at')
                 ->exists();
 
             if (! $hasConsent) {
+                continue;
+            }
+
+            if ($channel === TravelNotificationConsent::CHANNEL_WHATSAPP) {
+                [, $title] = $this->templateFor($eventType, $payload);
+                $delivery = $this->tenantWhatsAppSender->sendToPhone(
+                    (string) $booking->company_id,
+                    (string) $phone,
+                    $title,
+                    $title.' — '.$booking->reference,
+                );
+                if ($delivery === 'unconfigured') {
+                    $this->log((string) $phone, $channel, TravelNotificationLog::STATUS_SKIPPED, 'channel_not_configured', $eventType, (string) $booking->company_id, $eventId, ['reason' => 'channel_not_configured']);
+
+                    continue;
+                }
+
+                $status = $delivery === 'queued' ? TravelNotificationLog::STATUS_SENT : TravelNotificationLog::STATUS_FAILED;
+                $this->log((string) $phone, $channel, $status, $delivery === 'queued' ? null : 'provider_rejected', $eventType, (string) $booking->company_id, $eventId, ['template' => 'travel_'.str_replace('.', '_', $eventType)]);
+
                 continue;
             }
 
@@ -373,11 +397,11 @@ final class TravelNotificationConsumer implements TravelOutboxConsumer
         [$template, $title] = $this->templateFor($eventType, $payload);
 
         try {
-            Mail::to($email)->send(new CommunicationMail(
-                $title,
-                $title.' — '.$booking->reference,
-                null,
-            ));
+            $body = $title.' — '.$booking->reference;
+            $delivery = $this->tenantSmtpEmailSender->sendToAddress((string) $booking->company_id, $email, $title, $body);
+            if ($delivery === 'unconfigured') {
+                Mail::to($email)->send(new CommunicationMail($title, $body, null));
+            }
 
             $this->log(
                 $email,
