@@ -265,9 +265,9 @@ void main() {
     });
 
     test('un type sans resolver public est refusé avant l’appel', () {
-      // `PublicProfileLocator::types()` ne contient pas `pharmacy` : la
-      // requête serait un 422. L'app doit refuser plus tôt, avec un message.
-      expect(() => payload(type: 'pharmacy'), throwsArgumentError);
+      // `careers` and `travel` have no public contact resolver, so the
+      // request would be a 422. The app rejects both before making a call.
+      expect(() => payload(type: 'careers'), throwsArgumentError);
       expect(() => payload(type: 'travel'), throwsArgumentError);
     });
 
