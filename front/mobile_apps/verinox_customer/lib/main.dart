@@ -729,13 +729,35 @@ class CustomerSupportScreen extends ConsumerWidget {
                 )
               : Column(
                   children: items
-                      .map((account) => _AccountTickets(account: account))
+                      .map(
+                        (account) => account.role == 'owner'
+                            ? _AccountTickets(account: account)
+                            : _MemberSupportNotice(account: account),
+                      )
                       .toList(),
                 ),
         ),
       ],
     );
   }
+}
+
+class _MemberSupportNotice extends StatelessWidget {
+  const _MemberSupportNotice({required this.account});
+
+  final CustomerAccount account;
+
+  @override
+  Widget build(BuildContext context) => Card(
+    margin: const EdgeInsets.only(bottom: 16),
+    child: ListTile(
+      leading: const Icon(Icons.info_outline),
+      title: Text(account.name),
+      subtitle: const Text(
+        'Destek talepleri bu aşamada hesap sahibine açıktır. Ekip üyeliğiniz salt okunur erişim sağlar.',
+      ),
+    ),
+  );
 }
 
 class _AccountTickets extends ConsumerWidget {
