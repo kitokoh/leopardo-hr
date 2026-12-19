@@ -108,7 +108,9 @@ export async function getPublicDiscoveryCategories(
         // Les catégories bougent au rythme des publications de Pages : une
         // revalidation horaire suffit et évite de marteler l'API au crawl.
         next: { revalidate: 3600 },
-        ...(options.signal ? { signal: options.signal } : {}),
+        // La home ne doit pas rester suspendue si l'API publique est lente.
+        // Un appelant peut fournir son propre signal (ex. annulation de route).
+        signal: options.signal ?? AbortSignal.timeout(2_000),
       },
     );
 
