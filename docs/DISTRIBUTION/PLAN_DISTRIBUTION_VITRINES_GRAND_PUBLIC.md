@@ -46,6 +46,14 @@ destinées aux consommateurs affichent le nom de la vitrine concernée. Les
 domaines, identifiants et liens de l'ancienne configuration restent des cibles
 techniques provisoires tant que le DNS n'est pas validé.
 
+La vitrine et l'application grand public restent gratuites côté consommateur.
+L’abonnement du professionnel est une offre séparée : année 1 offerte, puis
+renouvellement annuel pour le cloud; une option à vie ne peut concerner qu’une
+licence auto-hébergée ([ADR-GTM-003](../GOTO_MARKET/ADR_GTM_003_OFFRE_MARQUES_INDEPENDANTES.md)).
+Le checkout actuel ne sait pas encore gérer cette offre; les films et pages
+publics ne doivent donc pas annoncer de tarifs, d’année gratuite ou de formule
+à vie comme disponibles.
+
 ---
 
 ## 3. Les 5 canaux de distribution des vitrines

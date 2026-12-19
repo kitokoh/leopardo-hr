@@ -4,6 +4,12 @@
 
 Ces huit films présentent les vitrines grand public séparées. La marque affichée dans le film est celle de la vitrine concernée. Ne pas ajouter le nom, le logo ou l’URL de Leopardo aux créations destinées aux visiteurs de ces marques. Le kit Verinox reste séparé dans [`verinox/`](verinox/README.md).
 
+Le modèle de licence professionnelle est documenté dans
+[`ADR-GTM-003`](../GOTO_MARKET/ADR_GTM_003_OFFRE_MARQUES_INDEPENDANTES.md),
+mais son checkout n’est pas encore disponible. Ces films s’adressent aux
+consommateurs; ils ne mentionnent donc pas l’année gratuite, l’abonnement
+tenant ou la licence à vie.
+
 ## Règles de production communes
 
 - Durée cible : 30 secondes; masters 16:9 et adaptations 9:16. Garder les phrases courtes et sous-titrer chaque voix off.
