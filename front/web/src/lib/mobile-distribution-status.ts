@@ -27,18 +27,8 @@ export type MobileChannelState = 'ok' | 'failed' | 'unknown';
  * État observé du canal de distribution, par slug d'application du catalogue.
  *
  * Provenance : dernier run de `mobile-distribute-main.yml` sur `main`.
- * Dernière observation — run `40677191254` (2026-10-28) :
- *   - `Distribute employee to Firebase`  → success
- *   - `Distribute manager to Firebase`   → success
- *   - `Distribute platform_admin to Firebase` → success
- *   - `Distribute hr to Firebase`        → success
- *
- * Les quatre canaux sont verts : la table est donc VIDE. Un slug absent n'est
- * pas « en échec » (voir `isDistributionFailed`) — c'est exactement la
- * sémantique voulue ici. La garde `mobile-distribution-status-guard.yml`
- * échouait sur une déclaration périmée (`employee`/`manager` encore `failed`
- * alors que le run du 2026-10-28 est vert) : c'est cette déclaration qui était
- * fausse, pas le canal.
+ * Observation du 2026-12-19, run 50477448525. Les quatre distributions
+ * Firebase ont réussi. Les canaux sans preuve restent en état inconnu.
  *
  * Seules les apps dont le canal est un build natif distribué (Firebase/store)
  * figurent ici. Les apps servies par un simple lien web ne sont JAMAIS
@@ -191,22 +181,11 @@ export const MOBILE_DISTRIBUTION_STATUS: Record<string, MobileChannelState> = {
   // comme installables alors qu'aucun APK n'est produit.
   'marketing-mobile': 'unknown',
   'cameras-mobile': 'unknown',
-  // #10495 — les 4 canaux qui ONT un client Firebase et dont le job sort en
-  // `success` (run `48393022533`, 2026-12-09 : `Distribute employee/manager/hr/
-  // platform_admin to Firebase` tous verts). Absents de cette table, ils
-  // valaient `ok` PAR DEFAUT : le catalogue pouvait annoncer leur installation
-  // sans qu'aucune déclaration ne porte cet etat, et `hr-mobile`/
-  // `platform-admin` n'etaient meme pas mappes par
-  // `check-mobile-distribution-status.py` — la garde #8628 ne les comparait
-  // donc jamais a la realite. On les declare explicitement.
+  // #10495 — quatre publications Firebase vérifiées sur main (run 50477448525).
   employee: 'ok',
   manager: 'ok',
   'hr-mobile': 'ok',
-  // Run `50003946093` sur main (2026-12-17) : le job a échoué pendant le
-  // téléchargement d'artefacts Gradle après ses reprises. En attendant un
-  // nouveau succès de distribution autorisé, l'état reste fail-closed afin
-  // que le catalogue ne propose pas un APK qui n'a pas été produit.
-  'platform-admin': 'failed',
+  'platform-admin': 'ok',
   // Apps mobiles servies par `mobileTargets()` mais qui n'ont AUCUN job dans
   // `mobile-distribute-main.yml` : aucune mesure n'existe, donc `unknown`
   // (fail-closed, non publiable). Les declarer evite que le catalogue annonce
@@ -216,7 +195,7 @@ export const MOBILE_DISTRIBUTION_STATUS: Record<string, MobileChannelState> = {
 };
 
 /** Référence du run CI qui a produit l'état ci-dessus (traçabilité). */
-export const MOBILE_DISTRIBUTION_STATUS_SOURCE = 'mobile-distribute-main.yml@48393022533';
+export const MOBILE_DISTRIBUTION_STATUS_SOURCE = 'mobile-distribute-main.yml@50477448525';
 
 /**
  * Le canal de distribution de cette application est-il en échec connu ?
