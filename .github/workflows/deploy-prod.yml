@@ -10,11 +10,14 @@ name: Deploy Production - Leopardo
 #      - Admin dashboard (Vue/Vite) & Kiosk (statique) → Cloudflare Pages
 #      - Portail web (front/web), Dashboard pro (front/dashboard) & 8 vitrines verticales → Cloudflare Workers (@opennextjs/cloudflare)
 #
-# Déclenché explicitement par workflow_dispatch après création d'un tag vX.Y.Z
-# sur main. Ce déclenchement manuel permet de livrer d'abord l'API (VDS), puis
-# les fronts Cloudflare avec le même tag, sans publier les fronts par surprise.
+# Un push de tag vX.Y.Z sur HEAD de main déploie automatiquement l'API seule
+# sur le VDS. Les fronts Cloudflare restent séparés et sont publiés par
+# workflow_dispatch, avec le même tag et la cible choisie explicitement.
 
 on:
+  push:
+    tags:
+      - "v*.*.*"
   workflow_dispatch:
     inputs:
       tag:
@@ -49,6 +52,9 @@ jobs:
     timeout-minutes: 30
     name: Verify tag and required checks
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      checks: read
     outputs:
       tag: ${{ steps.tag.outputs.tag }}
       tag_commit: ${{ steps.verify.outputs.tag_commit }}
@@ -85,7 +91,11 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          TARGET="${{ github.event.inputs.target || 'all' }}"
+          if [[ "${{ github.event_name }}" == "push" ]]; then
+            TARGET="api-only"
+          else
+            TARGET="${{ github.event.inputs.target || 'all' }}"
+          fi
           case "${TARGET}" in
             all)
               echo "deploy_api=true" >> "$GITHUB_OUTPUT"
@@ -180,6 +190,9 @@ jobs:
             CONC=$(printf '%s\n' "${CONCS[@]}" | sort -u | paste -sd, -)
             if [[ "${CONC}" == *"failure"* || "${CONC}" == *"timed_out"* || "${CONC}" == *"cancelled"* ]]; then
               echo "::error::Check requis en echec sur ${SHA} : ${ctx} (${CONC})"
+              FAILED+=("${ctx}")
+            elif [[ "${CONC}" != *"success"* ]]; then
+              echo "::error::Check requis sans conclusion success sur ${SHA} : ${ctx} (${CONC})"
               FAILED+=("${ctx}")
             else
               echo "::notice::${ctx} -> ${CONC} : OK"
