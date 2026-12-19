@@ -36,6 +36,9 @@ PREVIOUS_IMAGE="$(docker inspect -f '{{.Config.Image}}' leopardo-api-1 2>/dev/nu
 if [[ -z "${PREVIOUS_IMAGE}" ]]; then
   PREVIOUS_IMAGE="$(${COMPOSE[@]} images -q api >/dev/null 2>&1 && docker ps --filter 'label=com.docker.compose.project=leopardo' --filter 'label=com.docker.compose.service=api' --format '{{.Image}}' | head -n1 || true)"
 fi
+if [[ -z "${PREVIOUS_IMAGE}" && -r "${BASE_DIR}/current/.leopardo-api-image" ]]; then
+  PREVIOUS_IMAGE="$(<"${BASE_DIR}/current/.leopardo-api-image")"
+fi
 echo "[deploy] Image cible : ${LEOPARDO_API_IMAGE} (tag ${RELEASE_TAG})"
 echo "[deploy] Image précédente : ${PREVIOUS_IMAGE:-aucune}"
 
@@ -79,8 +82,23 @@ if [[ "${READY}" -ne 1 ]]; then
   echo "::error::La nouvelle API (${LEOPARDO_API_IMAGE}) n'a pas passé le healthcheck ${HEALTH_URL}." >&2
   if [[ -n "${PREVIOUS_IMAGE}" && "${PREVIOUS_IMAGE}" != "${LEOPARDO_API_IMAGE}" ]]; then
     echo "[rollback] Restauration automatique vers ${PREVIOUS_IMAGE}..." >&2
+    docker image inspect "${PREVIOUS_IMAGE}" >/dev/null 2>&1 || docker pull "${PREVIOUS_IMAGE}"
     export LEOPARDO_API_IMAGE="${PREVIOUS_IMAGE}"
-    "${COMPOSE[@]}" up -d --no-deps --force-recreate api || true
+    "${COMPOSE[@]}" up -d --no-deps --force-recreate api
+    ROLLBACK_READY=0
+    for attempt in $(seq 1 45); do
+      BODY="$(curl --silent --max-time 5 "${HEALTH_URL}" || true)"
+      if grep -q '"status":"ok"' <<<"${BODY}"; then
+        ROLLBACK_READY=1
+        echo "[rollback] Ancienne API saine (tentative ${attempt}/45)." >&2
+        break
+      fi
+      sleep 2
+    done
+    [[ "${ROLLBACK_READY}" -eq 1 ]] || echo "::error::Le rollback vers ${PREVIOUS_IMAGE} n'a pas passé le healthcheck." >&2
+  else
+    echo "[rollback] Aucune release saine précédente connue; arrêt de la nouvelle API en échec." >&2
+    "${COMPOSE[@]}" stop api || true
   fi
   exit 1
 fi
@@ -93,6 +111,10 @@ if [[ "${COMPOSE_PROFILES:-}" == *"tunnel"* && -n "${CLOUDFLARE_TUNNEL_TOKEN:-}"
 fi
 
 # 7. Mettre à jour le lien symbolique /opt/leopardo/current atomiquement.
+IMAGE_MARKER="${RELEASE_DIR}/.leopardo-api-image"
+printf '%s\n' "${LEOPARDO_API_IMAGE}" > "${IMAGE_MARKER}.next"
+chmod 600 "${IMAGE_MARKER}.next"
+mv -f "${IMAGE_MARKER}.next" "${IMAGE_MARKER}"
 ln -sfn "${RELEASE_DIR}" "${BASE_DIR}/current.next"
 mv -Tf "${BASE_DIR}/current.next" "${BASE_DIR}/current"
 echo "[deploy] Release active : $(readlink -f "${BASE_DIR}/current")"

@@ -221,14 +221,18 @@ main() {
       [[ $# -eq 3 ]] || die "Usage : $0 put <fichier> <clé>"
       local file="$2" key="$3"
       [[ -f "${file}" ]] || die "Fichier introuvable : ${file}"
-      case "$(detect_provider)" in
+      local provider
+      provider="$(detect_provider)" || return $?
+      case "${provider}" in
         s3) s3_put "${file}" "${key}" ;;
         b2) b2_put "${file}" "${key}" ;;
       esac
       ;;
     latest)
       [[ $# -eq 2 ]] || die "Usage : $0 latest <préfixe>"
-      case "$(detect_provider)" in
+      local provider
+      provider="$(detect_provider)" || return $?
+      case "${provider}" in
         s3) s3_latest "$2" ;;
         b2) b2_latest "$2" ;;
       esac
