@@ -101,6 +101,18 @@ publiées sont taguées selon le [Semantic Versioning](https://semver.org/lang/f
   `Daryli` / `Rihlo` / `Pharmax` / `Rimaya` / `Khedma`. Les deux jeux sont incompatibles — 50
   conflits, tous de la forme « Tablo contre Zawqa ». Une branche de renommage produit dort pendant
   que `main` prend la decision sans elle.
+### Fixed
+
+- **Le budget documentaire ne se mesurait que sur les PR** (#10532). `guards-fast.yml` avait un
+  declencheur `push: [main]` qui ne portait que **46** des **84** `paths` du `pull_request` : 35
+  chemins (dont `**/*.md` et `dev-hub/governance/docs-budget.json`) n'etaient donc **jamais**
+  mesures sur `main`, et une derive restait invisible jusqu'a la PR SUIVANTE, sur le dos d'un
+  contributeur qui ne l'avait pas causee. Le bloc `push` couvre desormais les 84 chemins, et la
+  condition du job `docs-budget` accepte `github.event_name == 'push'`.
+  **Sans `base: github.event.before` sur `paths-filter`, la garde serait passee au vert sans avoir
+  rien mesure** — le faux vert de #9222 : un `push` n'a pas de PR a comparer, donc `paths-filter`
+  ne rend aucun changement et le job est skippe. Le piege a ete mesure : `actionlint` a refuse une
+  premiere version qui declarait un SECOND `push:` (PyYAML, lui, ecrase la cle en silence).
 
 ### Security
 
