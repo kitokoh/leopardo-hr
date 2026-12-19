@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Create the first VDS .env from the existing production API settings.
+"""Create or validate the VDS .env from production API settings.
 
 The payload arrives on stdin from the protected GitHub production workflow.
-Secret values are never printed. Existing files are only accepted when their
-APP_KEY and database URL already match the current production service.
+Secret values are never printed. An existing file remains authoritative when
+Render is unavailable, but its APP_KEY and DB_URL must match known production
+settings; any conflict with a reachable Render service fails closed.
 """
 
 from __future__ import annotations
@@ -138,29 +139,30 @@ def main() -> int:
         if not isinstance(render_env, dict):
             raise ValueError("render_env doit être un objet.")
 
-        app_key = require_safe("APP_KEY", render_env.get("APP_KEY"))
-        if not app_key.startswith("base64:"):
-            raise ValueError("La clé APP_KEY de l’API existante n’est pas au format Laravel base64.")
-
         render_database_url = render_env.get("DB_URL") or render_env.get("DATABASE_URL")
-        database_url = render_database_url or payload.get("database_url")
-        database_url = require_safe("DATABASE_URL", database_url)
-        if urlparse(database_url).scheme not in {"postgres", "postgresql"}:
-            raise ValueError("L’URL de base actuelle n’est pas une URL PostgreSQL.")
-
         known_database_urls = {
             value for value in (payload.get("database_url"), payload.get("standby_database_url"))
             if isinstance(value, str) and value
         }
-        if render_database_url and known_database_urls and render_database_url not in known_database_urls:
-            raise ValueError("La base déclarée par Render ne correspond ni à DATABASE_URL ni à STANDBY_DATABASE_URL; configuration refusée.")
 
         if ENV_FILE.exists():
             existing = read_existing_env(ENV_FILE)
-            if existing.get("APP_KEY") != app_key or existing.get("DB_URL") != database_url:
-                raise ValueError("/opt/leopardo/.env existe déjà avec une clé ou une base différente; fichier préservé.")
+            app_key = require_safe("APP_KEY", existing.get("APP_KEY"))
+            database_url = require_safe("DB_URL", existing.get("DB_URL"))
+            if not app_key.startswith("base64:"):
+                raise ValueError("La clé APP_KEY existante n’est pas au format Laravel base64.")
+            if urlparse(database_url).scheme not in {"postgres", "postgresql"}:
+                raise ValueError("L’URL DB_URL existante n’est pas une URL PostgreSQL.")
+            if known_database_urls and database_url not in known_database_urls:
+                raise ValueError("DB_URL existante ne correspond ni à DATABASE_URL ni à STANDBY_DATABASE_URL; fichier préservé.")
+            render_app_key = render_env.get("APP_KEY")
+            if render_app_key and render_app_key != app_key:
+                raise ValueError("APP_KEY du service Render différente de celle du VDS; fichier préservé.")
+            if render_database_url and render_database_url != database_url:
+                raise ValueError("DB_URL du service Render différente de celle du VDS; fichier préservé.")
             # The API hostname and backup credentials are updated while every
-            # other setting/comment remains byte-for-byte as it was.
+            # other setting/comment remains byte-for-byte as it was. If Render
+            # is unavailable, this existing file remains the trusted source.
             updates = {"APP_URL": APP_URL}
             backup_keys = ("B2_BUCKET_NAME", "B2_KEY_ID", "B2_APP_KEY", "BACKUP_AGE_RECIPIENT")
             for key in backup_keys:
@@ -170,6 +172,17 @@ def main() -> int:
             update_existing_env(ENV_FILE, updates)
             print("Configuration VDS existante validée et préservée.")
             return 0
+
+        app_key = require_safe("APP_KEY", render_env.get("APP_KEY"))
+        if not app_key.startswith("base64:"):
+            raise ValueError("La clé APP_KEY de l’API existante n’est pas au format Laravel base64.")
+
+        database_url = render_database_url or payload.get("database_url")
+        database_url = require_safe("DATABASE_URL", database_url)
+        if urlparse(database_url).scheme not in {"postgres", "postgresql"}:
+            raise ValueError("L’URL de base actuelle n’est pas une URL PostgreSQL.")
+        if render_database_url and known_database_urls and render_database_url not in known_database_urls:
+            raise ValueError("La base déclarée par Render ne correspond ni à DATABASE_URL ni à STANDBY_DATABASE_URL; configuration refusée.")
 
         frontend_url = render_env.get("FRONTEND_URL") or payload.get("frontend_url")
         frontend_url = require_safe("FRONTEND_URL", frontend_url)

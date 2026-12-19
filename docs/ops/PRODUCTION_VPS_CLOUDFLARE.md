@@ -104,10 +104,12 @@ répare aussi la connexion réseau si le conteneur Caddy a été recréé.
   `gh workflow run deploy-prod.yml --ref main -f tag=v4.34.0 -f target=preflight`
   (remplacer `v4.34.0` par un tag de release existant). Ce contrôle vérifie les
   secrets de base, la lecture de `APP_KEY`/`DB_URL` Render, SSH, Docker et les
-  droits Caddy sans démarrer l'API. Les lectures Render ont des délais et
-  relances bornés ; si la liste complète est indisponible, le prévol tente de
-  lire `APP_KEY` et `DB_URL` séparément. Le déploiement exige toujours la liste
-  complète des variables avant d'écrire la configuration du VDS.
+  droits Caddy sans démarrer l'API. Le prévol vérifie le SSH et le `.env` du VDS
+  avant d'appeler Render. Si ce fichier existe, son `APP_KEY` et son `DB_URL`
+  restent la source de configuration : l'initialiseur vérifie le format de la
+  clé, compare la base aux URLs primaire/secours connues et refuse tout conflit
+  avec Render lorsqu'il est joignable. Si le fichier manque, une réponse Render
+  complète est obligatoire ; aucune nouvelle `APP_KEY` n'est inventée.
 - **API automatique** : pousser un tag `vX.Y.Z` pointant exactement sur le
   `HEAD` de `main` déclenche `deploy-prod.yml` et déploie l'API seule sur le
   VDS. Le workflow refuse un tag hors de `main`, un tag qui n'est pas le
