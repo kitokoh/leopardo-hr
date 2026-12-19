@@ -313,6 +313,44 @@ jobs:
             echo "/opt/leopardo/.env absent."
             echo "LEOPARDO_ENV_PRESENT=0"
           fi
+          if test -r /opt/leopardo/.env; then
+            python3 - <<'PY'
+          from pathlib import Path
+          from urllib.parse import urlparse
+          values = {}
+          for raw in Path('/opt/leopardo/.env').read_text().splitlines():
+              if '=' in raw and not raw.lstrip().startswith('#'):
+                  key, value = raw.split('=', 1)
+                  values[key.strip()] = value.strip().strip('"\'')
+          host = urlparse(values.get('DB_URL', '')).hostname or ''
+          source = 'VDS Docker network' if host in {'postgres', 'localhost', '127.0.0.1'} else ('external PostgreSQL' if host else 'unresolved')
+          print(f"Database endpoint class: {source}; hostname={'present' if host else 'absent'}")
+          PY
+          fi
+          if test -L /opt/leopardo/current; then
+            echo "Current release: $(readlink -f /opt/leopardo/current)"
+            if test -r /opt/leopardo/current/.leopardo-api-image; then
+              echo "Recorded healthy API image: $(cat /opt/leopardo/current/.leopardo-api-image)"
+            else
+              echo "Current release has no recorded API image marker."
+            fi
+          else
+            echo "No current release symlink exists."
+          fi
+          docker image ls --format '{{.Repository}}:{{.Tag}}' \
+            | grep '^ghcr.io/kitokoh/leopardo-hr:' | head -n 10 || true
+          api_cid="$(docker ps -aq --filter 'label=com.docker.compose.project=leopardo' \
+            --filter 'label=com.docker.compose.service=api' | head -n1)"
+          if test -n "${api_cid}"; then
+            docker inspect --format '{{.Name}} state={{.State.Status}} exit={{.State.ExitCode}} restarts={{.RestartCount}} error={{.State.Error}} health={{if .State.Health}}{{.State.Health.Status}}{{else}}none{{end}}' "${api_cid}"
+            docker inspect --format '{{range .State.Health.Log}}{{printf "health_attempt_exit=%d output=%q\n" .ExitCode .Output}}{{end}}' "${api_cid}" | tail -n 5
+            echo "API startup log signatures (allowlisted, values and full logs withheld):"
+            docker logs --tail 200 "${api_cid}" 2>&1 \
+              | grep -Eo 'SQLSTATE\[[0-9A-Z]{5}\]|PHP Fatal error|Class [A-Za-z0-9_\\]+ not found|Target class [A-Za-z0-9_\\]+ does not exist|Connection refused|could not translate host name|password authentication failed|No application encryption key has been specified|Permission denied|Operation not permitted' \
+              | sort -u | head -n 20 || true
+          else
+            echo "Aucun conteneur API Leopardo trouvé sur le VDS."
+          fi
           REMOTE
           )"
           printf '%s\n' "${SSH_PREFLIGHT}"

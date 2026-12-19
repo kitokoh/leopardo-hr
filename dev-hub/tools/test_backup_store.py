@@ -124,6 +124,22 @@ def test_provider_selection() -> None:
         r.stderr.strip()[:120],
     )
 
+    # `put`/`latest` dispatch through command substitution too: provider
+    # errors must remain fatal instead of falling through an empty case.
+    with tempfile.NamedTemporaryFile() as backup:
+        r = run(["put", backup.name, "postgres/daily/test.dump.age"], {"BACKUP_STORE": "gcs"})
+        check(
+            "put avec fournisseur inconnu → échec (aucun faux succès)",
+            r.returncode != 0 and "inconnu" in r.stderr,
+            f"exit={r.returncode} stderr={r.stderr.strip()[:120]}",
+        )
+    r = run(["latest", "postgres/daily/"], {"BACKUP_STORE": "gcs"})
+    check(
+        "latest avec fournisseur inconnu → échec (aucun faux succès)",
+        r.returncode != 0 and "inconnu" in r.stderr,
+        f"exit={r.returncode} stderr={r.stderr.strip()[:120]}",
+    )
+
     # 7. B2 partiel (clé manquante) → pas considéré comme configuré.
     r = run(["provider"], {"B2_BUCKET_NAME": "b", "B2_KEY_ID": "k"})
     check(

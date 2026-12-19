@@ -65,10 +65,10 @@ fi
 
 # Stockage externe S3 ou Backblaze B2 via le même helper que les sauvegardes GitHub.
 RELEASE_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
-BACKUP_STORE="${RELEASE_DIR}/dev-hub/scripts/backup-store.sh"
-if [[ -f "${BACKUP_STORE}" && ( -n "${B2_BUCKET_NAME:-}" || -n "${BACKUP_S3_BUCKET:-}" ) ]]; then
+BACKUP_STORE_SCRIPT="${RELEASE_DIR}/dev-hub/scripts/backup-store.sh"
+if [[ -f "${BACKUP_STORE_SCRIPT}" && ( -n "${B2_BUCKET_NAME:-}" || -n "${BACKUP_S3_BUCKET:-}" ) ]]; then
   OBJECT_KEY="postgres/daily/$(date -u +%Y/%m/%d)/$(basename "${UPLOAD_FILE}")"
-  BACKUP_STORE="${BACKUP_STORE}" bash "${BACKUP_STORE}" put "${UPLOAD_FILE}" "${OBJECT_KEY}"
+  bash "${BACKUP_STORE_SCRIPT}" put "${UPLOAD_FILE}" "${OBJECT_KEY}"
   echo "[backup] Sauvegarde chiffrée téléversée vers le stockage objet."
   exit 0
 fi
