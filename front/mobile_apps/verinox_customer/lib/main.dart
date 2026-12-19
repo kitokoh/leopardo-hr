@@ -9,6 +9,8 @@ import 'package:leopardo_core/core/api/api_client.dart';
 import 'package:leopardo_core/core/theme/app_typography.dart';
 import 'package:leopardo_core/core/storage/app_preferences.dart';
 import 'package:leopardo_core/core/storage/secure_storage.dart';
+import 'package:verinox_customer/features/notifications/customer_notification_inbox.dart';
+import 'package:verinox_customer/features/support/verinox_ticket_detail_sheet.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -788,6 +790,19 @@ class _AccountTickets extends ConsumerWidget {
                             title: Text(ticket.subject),
                             subtitle: Text(_statusLabel(ticket.status)),
                             trailing: const Icon(Icons.chevron_right),
+                            onTap: () => showModalBottomSheet<void>(
+                              context: context,
+                              isScrollControlled: true,
+                              useSafeArea: true,
+                              builder: (_) => FractionallySizedBox(
+                                heightFactor: 0.92,
+                                child: VerinoxTicketDetailSheet(
+                                  api: ref.read(apiClientProvider),
+                                  accountId: account.id,
+                                  ticketId: ticket.id,
+                                ),
+                              ),
+                            ),
                           ),
                         ),
                       )
@@ -1062,6 +1077,8 @@ class _CustomerNotificationsScreenState
         const Text(
           'Destek taleplerinize yanıt verildiğinde nasıl haber almak istediğinizi seçin. Hesap içi bildirimleriniz gelen kutusunda kalır.',
         ),
+        const SizedBox(height: 18),
+        CustomerNotificationInboxSection(api: ref.watch(apiClientProvider)),
         const SizedBox(height: 18),
         preferences.when(
           loading: () => const Center(
