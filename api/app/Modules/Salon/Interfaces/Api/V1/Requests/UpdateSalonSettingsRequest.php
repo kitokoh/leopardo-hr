@@ -27,8 +27,8 @@ class UpdateSalonSettingsRequest extends FormRequest
             'phone' => ['nullable', 'string', 'max:40'],
             'email' => ['nullable', 'email', 'max:160'],
             'description' => ['nullable', 'string', 'max:2000'],
-            'timezone' => ['nullable', 'string', 'max:64'],
-            'currency' => ['nullable', 'string', 'size:3'],
+            'timezone' => ['nullable', 'string', 'timezone', 'max:64'],
+            'currency' => ['nullable', 'string', 'regex:/^[A-Z]{3}$/'],
             'cover_image_url' => ['nullable', 'url', 'max:500'],
         ];
     }

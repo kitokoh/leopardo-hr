@@ -29,7 +29,7 @@ d'un restaurant à une pharmacie sans changer d'application ;
 - les **huit apps dédiées** servent le visiteur qui sait déjà — celui qui
   arrive par `restaurants.leopardo.app` ou par un QR code de boutique.
 
-Le **moteur** (découverte, fiches, parcours des huit verticales, identités de
+Le **moteur** (découverte, fiches, parcours des neuf verticales, identités de
 vitrine, catalogue de chaînes, thème public) vit dans le package partagé
 `leopardo_surface`. Aucune app ne le duplique : chacune n'assemble que son
 identité produit, son routeur et son `main.dart`. Huit copies d'un moteur de
@@ -42,7 +42,7 @@ identité produit, son routeur et son `main.dart`. Huit copies d'un moteur de
 
 | Persona | App | Identifiant | Plateformes | Contrepartie web | État mesuré |
 |---|---|---|---|---|---|
-| Visiteur / client final / candidat (multi-verticales) | `leopardo_public` | `com.leopardo.publicapp` | Android + iOS + **web** | `front/web/src/app/decouvrir`, `(public)`, `[companySlug]`, 8 verticales `public-surfaces` | `main.dart` + `app_router.dart` (le moteur est dans `leopardo_surface`) ; 13 tests |
+| Visiteur / client final / candidat (multi-verticales) | `leopardo_public` | `com.leopardo.publicapp` | Android + iOS + **web** | `front/web/src/app/decouvrir`, `(public)`, `[companySlug]`, 8 verticales au registre `public-surfaces` + Salon par slug `/coiffure/{slug}` | `main.dart` + `app_router.dart` (le moteur est dans `leopardo_surface`) |
 | Client restaurant | `leopardo_restaurant_app` | `com.leopardo.restaurant` | Android + iOS + **web** | `front/web/src/app/restaurants` | identité + routeur + `main.dart` ; 8 tests |
 | Client boutique | `leopardo_retail_app` | `com.leopardo.retail` | Android + iOS + **web** | `front/web/src/app/boutiques` | identité + routeur + `main.dart` ; 8 tests |
 | Client séjour | `leopardo_hospitality_app` | `com.leopardo.hospitality` | Android + iOS + **web** | `front/web/src/app/stay` | identité + routeur + `main.dart` ; 8 tests |
@@ -71,16 +71,22 @@ Les huit apps sont produites par
 huit copies manuelles divergeraient au premier oubli, et c'est exactement le
 défaut que `check-mobile-app-identity.sh` (#9110) attrape.
 
-**Conformité au web — ce qui est aligné** : les 8 verticales (`restaurant`, `retail`,
+**Conformité au web — ce qui est aligné** : les 8 verticales découvrables (`restaurant`, `retail`,
 `hospitality`, `trade`, `travel`, `pharmacy`, `vtc`, `careers`), leurs `basePath`
 (`/restaurants`, `/boutiques`, `/stay`, `/entreprises`, `/billets`, `/pharmacies`,
 `/operateurs`, `/emploi`) et leurs domaines canoniques sont **verrouillés par un test**
 côté mobile et identiques au registre web. Une verticale inconnue rend `null`
 (fail-closed), jamais une identité par défaut.
 
+Salon a déjà sa vitrine web tenant par slug (`/coiffure/{slug}`), mais n'est pas
+dans l'annuaire global ni dans le registre web des surfaces découvrables : aucun
+opt-in de publication n'existe encore. Le moteur Flutter ajoute le même parcours
+par slug et le lien d'application `leopardo://public/coiffure/{slug}` (déclaré
+sur Android et iOS) ; il n'expose donc aucun salon qui n'ait pas partagé son lien.
+
 **Parcours transactionnels — état MESURÉ depuis #9907** :
 
-Le registre `journey_registry.dart` porte les 8 verticales, leur type de
+Le registre `journey_registry.dart` porte les 9 verticales, leur type de
 découverte, le parcours disponible et **le motif exact de ce qui manque**.
 `test/journey_registry_test.dart` refuse un registre incomplet, un type
 dupliqué, un motif sans clé i18n (4 locales) ou un `contactTargetType` que la
@@ -96,8 +102,9 @@ passerelle de demande refuserait.
 | `/operateurs` | `vtc_operator` | **annuaire + fiche + devis + course + suivi** natifs | — (la course exige `pickup`/`dropoff` en lat/lng : l'écran les demande comme la vitrine web, il ne géocode pas) |
 | `/billets` | `travel` | **recherche + fiche + passagers + réservation + paiement + suivi** natifs | — |
 | `/emploi` | `careers` | **annuaire + offres + candidature + suivi** natifs | — |
+| `/coiffure/{slug}` | aucun (pas d'opt-in d'annuaire) | **vitrine + créneaux + réservation** natifs par lien/QR salon, mêmes endpoints publics que le web | pas d'annuaire grand public tant que la publication Salon n'est pas opt-in côté tenant |
 
-Huit verticales disposent d’une interface native. La pharmacie reste en lecture seule pour ce parcours et le commerce B2B permet une demande commerciale sans devis structuré. Les contrats mobiles définissent ce que le client appelle. Les paiements et intégrations externes dépendent du prestataire et de la configuration de l’entreprise.
+Neuf verticales disposent d’une interface native. Salon est accessible par son URL de vitrine ou un lien/QR direct, sans apparition dans l'annuaire global. La pharmacie reste en lecture seule pour ce parcours et le commerce B2B permet une demande commerciale sans devis structuré. Les contrats mobiles définissent ce que le client appelle. Les paiements et intégrations externes dépendent du prestataire et de la configuration de l’entreprise.
 
 **Historique des livraisons** : #9943 (travel), #9944 (careers), #9945 (pharmacy),
 #9948 (restaurant, retail, hospitality, trade, vtc), #9958 (paiement Billets),
@@ -177,7 +184,7 @@ branche par app de matrice et interdit le repli générique **en fin** de chaîn
 |---|---|---|
 | Enregistrer 6 apps dans Firebase + créer `FIREBASE_{MARKETING,TRAVEL_AGENT,CAMERAS,PUBLIC,POS_RETAIL,POS_RESTAURANT}_ANDROID_APP_ID` | oui pour l'installation testeur | propriétaire (console Firebase) |
 | Créer `FIREBASE_APP_ID_HR` pour retirer le repli documenté de `hr` | non (le canal fonctionne sur `FIREBASE_APP_ID`) | propriétaire (secrets du dépôt) |
-| Parcours transactionnels restants côté `leopardo_public` : commande restaurant (jeton tenant), devis B2B structuré, prise de contact pharmacie | non (les 8 verticales ont un parcours natif depuis #9943–#9961) | dev mobile **et** dev backend (ces 3 blocages exigent un contrat public) |
+| Parcours transactionnels restants côté `leopardo_public` : devis B2B structuré, prise de contact pharmacie | non (les verticales découvrables ont un parcours natif ; Salon par lien direct) | dev mobile **et** dev backend (ces blocages exigent un contrat public) |
 | Projets iOS de `leopardo_cameras` et `leopardo_travel_agent` | non (Android-only déclaré) | dev mobile, sur décision produit |
 | Écrans stats de `leopardo_accounting` / `leopardo_marketing` encore mock | non (déclaré dans leurs README) | dev mobile |
 | ~~Suite de tests de `leopardo_marketing` (0 fichier)~~ **fait en #9963** : 11 tests, dont l'invariant « toute cible poussée a une route » | — | livré |
@@ -203,7 +210,8 @@ Les étapes 3, 4 et 6 sont **vérifiées par la CI** : en oublier une fait écho
 
 Le web a **8 vitrines** (`SURFACE_VERTICALS` dans
 `front/web/src/modules/public-surfaces/kernel/domain/surface-identity.ts`), le
-mobile a **1 app** qui sert les 8 verticales. La parité **fonctionnelle** est
+mobile a **1 app** qui sert les verticales découvrables et les parcours Salon par
+lien direct. La parité **fonctionnelle** est
 atteinte (§2) ; ce qui reste ouvert est la parité **produit**.
 
 ### Les deux cibles

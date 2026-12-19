@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { AlertTriangle, ArrowLeft, CheckCircle2, Fuel, Gauge, Save } from 'lucide-react';
 import { apiFetch } from '@/lib/api-client';
+import { localDateInputValue, localDateTimeInputValue } from '@/lib/date-input';
 import { getPreferredLocale } from '@/lib/i18n';
 import { t } from '@/lib/i18n/locale-catalog';
 import { ModulePageShell } from '@/components/module-page-shell';
@@ -45,7 +46,7 @@ export default function FuelPumpPage() {
   const [meterId, setMeterId] = useState<number | null>(null);
 
   const [value, setValue] = useState('');
-  const [capturedAt, setCapturedAt] = useState(() => new Date().toISOString().slice(0, 16));
+  const [capturedAt, setCapturedAt] = useState(() => localDateTimeInputValue());
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState<number | null>(null);
   const [delta, setDelta] = useState<number | null>(null);
@@ -61,7 +62,7 @@ export default function FuelPumpPage() {
     setLoading(true);
     setError(null);
     try {
-      const today = new Date().toISOString().slice(0, 10);
+      const today = localDateInputValue();
       const [stationsRes, equipmentRes, shiftsRes] = await Promise.all([
         apiFetch('/fuel-station/stations?per_page=200').then((r) => r.json()).catch(() => null),
         apiFetch('/fuel-station/equipment?per_page=500').then((r) => r.json()).catch(() => null),

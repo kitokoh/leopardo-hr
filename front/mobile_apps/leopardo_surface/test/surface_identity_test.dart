@@ -27,8 +27,8 @@ void main() {
       expect(SurfaceVertical.fromCode(null), isNull);
     });
 
-    test('couvre les huit verticales du périmètre', () {
-      expect(SurfaceVertical.values.length, 8);
+    test('couvre les neuf verticales du périmètre', () {
+      expect(SurfaceVertical.values.length, 9);
     });
 
     test('résout le code API `hospitality_property` vers hospitality', () {
@@ -70,6 +70,7 @@ void main() {
         SurfaceVertical.pharmacy: '/pharmacies',
         SurfaceVertical.vtc: '/operateurs',
         SurfaceVertical.careers: '/emploi',
+        SurfaceVertical.salon: '/coiffure',
       };
 
       for (final entry in expected.entries) {
@@ -97,11 +98,15 @@ void main() {
       }
     });
 
-    test('donne à chaque verticale un domaine distinct', () {
-      final domains =
-          surfaceRegistry.all().map((i) => i.canonicalDomain).toList();
+    test('garde distincts les domaines effectivement configurés', () {
+      final domains = surfaceRegistry
+          .all()
+          .map((i) => i.canonicalDomain)
+          .whereType<String>()
+          .toList();
 
       expect(domains.toSet().length, domains.length);
+      expect(domains, hasLength(8));
     });
 
     test('donne à chaque verticale un chemin distinct', () {

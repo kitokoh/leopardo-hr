@@ -7,6 +7,7 @@ namespace App\Modules\Pharmacy\Providers;
 use App\Core\Solutions\SolutionCatalogue;
 use App\Modules\Pharmacy\Domain\Solution\PharmacyManifest;
 use App\Modules\Pharmacy\Infrastructure\Services\PharmacyDiscoverableProvider;
+use App\Modules\Pharmacy\Infrastructure\Services\PharmacyProfileResolver;
 use Illuminate\Support\ServiceProvider;
 
 /**
@@ -32,5 +33,10 @@ class PharmacyServiceProvider extends ServiceProvider
         // (`PublicDiscoveryService`) ne référence jamais `App\Modules\*`
         // (garde d'isolation #5584).
         $this->app->tag([PharmacyDiscoverableProvider::class], 'public.discoverable');
+
+        // Le contact public suit le même opt-in et le même périmètre de
+        // résolution que l'annuaire; aucun identifiant de tenant ne vient du client.
+        $this->app->singleton(PharmacyProfileResolver::class);
+        $this->app->tag(PharmacyProfileResolver::class, 'public.profile_resolver');
     }
 }

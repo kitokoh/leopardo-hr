@@ -9,8 +9,10 @@ use App\Http\Controllers\Controller;
 use App\Modules\RestaurantManager\Application\Actions\ReservationAction;
 use App\Modules\RestaurantManager\Domain\Contracts\RestaurantReservationRepositoryInterface;
 use App\Modules\RestaurantManager\Domain\Enums\ReservationStatus;
+use App\Modules\RestaurantManager\Domain\Models\RestaurantBranch;
 use App\Modules\RestaurantManager\Domain\Models\RestaurantReservation;
 use App\Modules\RestaurantManager\Interfaces\Api\V1\Controllers\Concerns\ScopesRestaurantBranchListings;
+use App\Modules\RestaurantManager\Interfaces\Api\V1\Requests\DepositRestaurantReservationRequest;
 use App\Modules\RestaurantManager\Interfaces\Api\V1\Requests\StoreRestaurantReservationRequest;
 use App\Modules\RestaurantManager\Interfaces\Api\V1\Requests\UpdateRestaurantReservationRequest;
 use App\Modules\RestaurantManager\Interfaces\Api\V1\Resources\RestaurantReservationResource;
@@ -67,6 +69,12 @@ class RestaurantReservationController extends Controller
 
         $data = $request->validated();
 
+        $branch = RestaurantBranch::query()
+            ->where('company_id', $actor->company_id)
+            ->findOrFail((int) $data['branch_id']);
+        $timezone = (string) ($branch->timezone ?: config('app.timezone', 'UTC'));
+        $reservedAt = Carbon::parse((string) $data['reserved_at'], $timezone);
+
         if (isset($data['idempotency_key'])) {
             $existing = RestaurantReservation::query()
                 ->where('company_id', $actor->company_id)
@@ -83,7 +91,7 @@ class RestaurantReservationController extends Controller
             $actor->company_id,
             (int) $data['branch_id'],
             isset($data['table_id']) ? (int) $data['table_id'] : null,
-            Carbon::parse($data['reserved_at']),
+            $reservedAt,
             (int) ($data['covers'] ?? 1),
         )) {
             abort(409, 'This table is already reserved on an overlapping slot.');
@@ -95,7 +103,7 @@ class RestaurantReservationController extends Controller
             'customer_contact_id' => $data['customer_contact_id'] ?? null,
             'contact_name' => $data['contact_name'],
             'contact_phone' => $data['contact_phone'],
-            'reserved_at' => $data['reserved_at'],
+            'reserved_at' => $reservedAt,
             'covers' => $data['covers'] ?? 1,
             'table_id' => $data['table_id'] ?? null,
             'zone_id' => $data['zone_id'] ?? null,
@@ -168,7 +176,7 @@ class RestaurantReservationController extends Controller
         return $this->transition($request, $restaurantReservation, 'cancel');
     }
 
-    public function deposit(Request $request, RestaurantReservation $restaurantReservation): JsonResponse
+    public function deposit(DepositRestaurantReservationRequest $request, RestaurantReservation $restaurantReservation): JsonResponse
     {
         /** @var Employee $actor */
         $actor = $request->user();
@@ -181,10 +189,6 @@ class RestaurantReservationController extends Controller
             abort(403);
         }
 
-        $request->validate([
-            'amount_minor' => ['required', 'integer', 'min:1'],
-        ]);
-
         if ($restaurantReservation->deposit_minor !== null && (int) $restaurantReservation->deposit_minor > 0) {
             return response()->json(['message' => __('restaurant.reservation.deposit_exists')], 422);
         }
@@ -196,7 +200,7 @@ class RestaurantReservationController extends Controller
         // `amount_minor` est validé `integer|min:1` juste au-dessus : l'annotation
         // porte cet invariant jusqu'au modèle (`int<0, max>|null`).
         /** @var int<1, max> $depositMinor */
-        $depositMinor = (int) $request->input('amount_minor');
+        $depositMinor = (int) $request->validated('amount_minor');
 
         $restaurantReservation->deposit_minor = $depositMinor;
         $restaurantReservation->save();

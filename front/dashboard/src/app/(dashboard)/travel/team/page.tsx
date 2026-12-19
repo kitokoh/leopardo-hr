@@ -15,6 +15,7 @@ import Link from 'next/link';
 import { UsersRound } from 'lucide-react';
 import { ModulePageShell } from '@/components/module-page-shell';
 import { formatMinor } from '@/lib/commerce-format';
+import { localDateInputValue } from '@/lib/date-input';
 import { getPreferredLocale } from '@/lib/i18n';
 import { t } from '@/lib/i18n/locale-catalog';
 import { fetchTravelTeam, type TravelTeam } from '@/lib/travel-manager-api';
@@ -22,12 +23,12 @@ import { fetchTravelTeam, type TravelTeam } from '@/lib/travel-manager-api';
 const CURRENCY = 'XAF';
 
 function isoDate(date: Date): string {
-  return date.toISOString().slice(0, 10);
+  return localDateInputValue(date);
 }
 
 function firstDayOfMonth(): string {
   const now = new Date();
-  return isoDate(new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1)));
+  return isoDate(new Date(now.getFullYear(), now.getMonth(), 1));
 }
 
 function today(): string {

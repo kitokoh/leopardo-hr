@@ -20,7 +20,7 @@ import 'package:leopardo_surface/src/features/journeys/domain/journey_registry.d
 /// - une verticale déclare un `contactTargetType` que la passerelle refuse
 ///   (elle enverrait une demande vouée au 422).
 void main() {
-  group('couverture des 8 verticales', () {
+  group('couverture des verticales grand public', () {
     test('chaque code canonique est présent exactement une fois', () {
       expect(journeyVerticals, hasLength(canonicalJourneyCodes.length));
 
@@ -113,15 +113,13 @@ void main() {
       expect(careers.blockerFor('entry'), isNull);
     });
 
-    test('pharmacy : catalogue ouvert, contact toujours bloqué (#9945)', () {
+    test('pharmacy : catalogue et demande de contact ouverts (#9945)', () {
       final pharmacy = journeyByCode('pharmacy')!;
       // Le catalogue est servi par `PharmacyDiscoverableProvider` : le
       // blocage `catalog` est périmé et doit avoir disparu.
       expect(pharmacy.blockerFor('catalog'), isNull);
-      // Le contact reste bloqué : `PublicProfileLocator::types()` ne contient
-      // pas `pharmacy`, une demande serait refusée en 422.
-      expect(pharmacy.blockerFor('contact'), isNotNull);
-      expect(pharmacy.contactTargetType, isNull);
+      expect(pharmacy.blockerFor('contact'), isNull);
+      expect(pharmacy.contactTargetType, 'pharmacy');
       // Et la verticale reste atteignable : aucun blocage `entry`.
       expect(pharmacy.blockerFor('entry'), isNull);
     });
@@ -165,10 +163,10 @@ void main() {
       }
     });
 
-    test('une verticale bloquée ne promet pas de contact', () {
+    test('pharmacy propose le contact uniquement via son resolver déclaré', () {
       final pharmacy = journeyByCode('pharmacy')!;
-      expect(pharmacy.canSendRequest, isFalse);
-      expect(pharmacy.blockerFor('contact'), isNotNull);
+      expect(pharmacy.canSendRequest, isTrue);
+      expect(pharmacy.blockerFor('contact'), isNull);
     });
   });
 

@@ -55,6 +55,8 @@ ModuleRoutes::tenantModuleWith('salon', ['module.salon'], function (): void {
     Route::post('/appointments', [SalonDashboardController::class, 'storeAppointment']);
     Route::post('/appointments/{appointment}/status', [SalonDashboardController::class, 'transitionAppointment'])
         ->whereNumber('appointment');
+    Route::post('/appointments/{appointment}/reschedule', [SalonDashboardController::class, 'rescheduleAppointment'])
+        ->whereNumber('appointment');
 
     // Clients
     Route::get('/clients', [SalonDashboardController::class, 'clients']);

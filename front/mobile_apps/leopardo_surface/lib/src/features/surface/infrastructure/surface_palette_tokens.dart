@@ -58,14 +58,13 @@ SurfacePalette paletteFrom({
 /// `SurfaceVertical`. Le registre est construit explicitement : une verticale
 /// absente échoue proprement au lieu de retomber sur une identité générique.
 ///
-/// Les domaines et chemins sont alignés sur
-/// `front/web/src/modules/public-surfaces/<vertical>/identity/` : une vitrine
-/// mobile et sa vitrine web ne peuvent pas se retrouver sur deux hôtes
-/// différents.
+/// Les 8 verticales découvrables reprennent les domaines et chemins de
+/// `front/web/src/modules/public-surfaces/<vertical>/identity/`. Salon est une
+/// exception par slug, sans domaine dédié ni entrée dans l'annuaire global.
 final List<SurfaceIdentity> declaredSurfaceIdentities = [
   SurfaceIdentity(
     vertical: SurfaceVertical.restaurant,
-    displayName: 'Zawqa',
+    displayName: 'Leopardo Restaurants',
     tagline:
         'Trouvez votre table, découvrez la carte, réservez en deux gestes.',
     canonicalDomain: 'restaurants.leopardo.app',
@@ -79,7 +78,7 @@ final List<SurfaceIdentity> declaredSurfaceIdentities = [
   ),
   SurfaceIdentity(
     vertical: SurfaceVertical.retail,
-    displayName: 'Tijaroq',
+    displayName: 'Leopardo Marché',
     tagline:
         'Les boutiques près de chez vous, leur catalogue et leurs nouveautés.',
     canonicalDomain: 'marche.leopardo.app',
@@ -93,7 +92,7 @@ final List<SurfaceIdentity> declaredSurfaceIdentities = [
   ),
   SurfaceIdentity(
     vertical: SurfaceVertical.hospitality,
-    displayName: 'Rouvana',
+    displayName: 'Leopardo Séjours',
     tagline: 'Hôtels, résidences et maisons d’hôtes — réservation directe.',
     canonicalDomain: 'sejours.leopardo.app',
     palette: paletteFrom(
@@ -106,7 +105,7 @@ final List<SurfaceIdentity> declaredSurfaceIdentities = [
   ),
   SurfaceIdentity(
     vertical: SurfaceVertical.trade,
-    displayName: 'Daryli',
+    displayName: 'Leopardo Entreprises',
     tagline: 'Fournisseurs et négociants vérifiés — import, export et marché '
         'domestique.',
     canonicalDomain: 'entreprises.leopardo.app',
@@ -120,7 +119,7 @@ final List<SurfaceIdentity> declaredSurfaceIdentities = [
   ),
   SurfaceIdentity(
     vertical: SurfaceVertical.travel,
-    displayName: 'Rihlo',
+    displayName: 'Leopardo Billets',
     tagline:
         'Comparez les trajets, réservez votre place, recevez votre billet.',
     canonicalDomain: 'voyages.leopardo.app',
@@ -134,7 +133,7 @@ final List<SurfaceIdentity> declaredSurfaceIdentities = [
   ),
   SurfaceIdentity(
     vertical: SurfaceVertical.pharmacy,
-    displayName: 'Pharmax',
+    displayName: 'Leopardo Pharmacies',
     tagline:
         'Trouvez une officine, ses horaires et sa garde, près de chez vous.',
     canonicalDomain: 'pharmax.leopardo.app',
@@ -148,7 +147,7 @@ final List<SurfaceIdentity> declaredSurfaceIdentities = [
   ),
   SurfaceIdentity(
     vertical: SurfaceVertical.vtc,
-    displayName: 'Rimaya',
+    displayName: 'Leopardo Mobilité',
     tagline: 'Opérateurs de transport vérifiés — demandez un trajet.',
     canonicalDomain: 'mobilite.leopardo.app',
     palette: paletteFrom(
@@ -161,7 +160,7 @@ final List<SurfaceIdentity> declaredSurfaceIdentities = [
   ),
   SurfaceIdentity(
     vertical: SurfaceVertical.careers,
-    displayName: 'Khedma',
+    displayName: 'Leopardo Emploi',
     tagline: 'Les offres des entreprises près de chez vous, et comment '
         'postuler.',
     canonicalDomain: 'carrieres.leopardo.app',
@@ -171,6 +170,19 @@ final List<SurfaceIdentity> declaredSurfaceIdentities = [
       surface: AppColors.surfaceCareersSurface,
       onSurface: AppColors.surfaceCareersOnSurface,
       muted: AppColors.surfaceCareersMuted,
+    ),
+  ),
+  SurfaceIdentity(
+    vertical: SurfaceVertical.salon,
+    displayName: 'Leopardo Salon',
+    tagline: 'Trouvez une prestation et réservez votre prochain rendez-vous.',
+    canonicalDomain: null,
+    palette: paletteFrom(
+      primary: AppColors.surfaceSalonPrimary,
+      accent: AppColors.surfaceSalonAccent,
+      surface: AppColors.surfaceSalonSurface,
+      onSurface: AppColors.surfaceSalonOnSurface,
+      muted: AppColors.surfaceSalonMuted,
     ),
   ),
 ];

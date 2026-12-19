@@ -8,7 +8,9 @@
     "build": "node scripts/sync-public-assets.mjs && next build",
     "smoke": "node scripts/smoke-routes.mjs",
     "start": "next start -p 3010",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "preview:cloudflare": "node ../../../infra/cloudflare/deploy-nextjs-cf.mjs --app-dir front/web/restaurant-app --install-dir front/web --dry-run",
+    "deploy:cloudflare": "node ../../../infra/cloudflare/deploy-nextjs-cf.mjs --app-dir front/web/restaurant-app --install-dir front/web"
   },
   "dependencies": {
     "@hookform/resolvers": "^7.0.10",

@@ -10,12 +10,11 @@ name: Deploy Production - Leopardo
 #      - Admin dashboard (Vue/Vite) & Kiosk (statique) → Cloudflare Pages
 #      - Portail web (front/web), Dashboard pro (front/dashboard) & 8 vitrines verticales → Cloudflare Workers (@opennextjs/cloudflare)
 #
-# Déclenché uniquement par un tag vX.Y.Z sur main (ou workflow_dispatch manuel).
+# Déclenché explicitement par workflow_dispatch après création d'un tag vX.Y.Z
+# sur main. Ce déclenchement manuel permet de livrer d'abord l'API (VDS), puis
+# les fronts Cloudflare avec le même tag, sans publier les fronts par surprise.
 
 on:
-  push:
-    tags:
-      - "v*"
   workflow_dispatch:
     inputs:
       tag:

@@ -8,7 +8,9 @@ use App\Modules\Salon\Domain\Models\SalonAppointment;
 use App\Modules\Salon\Domain\Models\SalonService;
 use App\Modules\Salon\Domain\Models\SalonStaffMember;
 use App\Modules\Salon\Infrastructure\Services\SalonAppointmentService;
+use App\Modules\Salon\Infrastructure\Services\SalonAvailabilityService;
 use Illuminate\Support\Carbon;
+use Illuminate\Validation\ValidationException;
 
 /**
  * Salon (SALON-001) — cas d'usage « deplacer un rendez-vous ».
@@ -24,6 +26,7 @@ final class RescheduleSalonAppointmentAction
 {
     public function __construct(
         private readonly SalonAppointmentService $appointments,
+        private readonly SalonAvailabilityService $availability,
     ) {}
 
     /**
@@ -47,13 +50,30 @@ final class RescheduleSalonAppointmentAction
 
         $end = $start->copy()->addMinutes((int) $service->duration_min);
 
-        $staffId = isset($input['staff_id']) ? (int) $input['staff_id'] : null;
+        $staffId = isset($input['staff_id'])
+            ? (int) $input['staff_id']
+            : (int) $appointment->staff_id;
 
-        if ($staffId !== null) {
-            SalonStaffMember::query()
-                ->where('company_id', $companyId)
-                ->where('active', true)
-                ->findOrFail($staffId);
+        /** @var SalonStaffMember $staff */
+        $staff = SalonStaffMember::query()
+            ->where('company_id', $companyId)
+            ->where('active', true)
+            ->findOrFail($staffId);
+
+        $slots = $this->availability->slotsFor(
+            $companyId,
+            $service,
+            $staff,
+            $start->copy()->startOfDay(),
+            (int) $appointment->id,
+        );
+        $slotIsAvailable = collect($slots)->contains(
+            static fn (array $slot): bool => Carbon::parse($slot['start_at'])->equalTo($start),
+        );
+        if (! $slotIsAvailable) {
+            throw ValidationException::withMessages([
+                'start_at' => __('salon.appointment.slot_unavailable'),
+            ]);
         }
 
         return $this->appointments->reschedule($appointment, $start, $end, $staffId);
