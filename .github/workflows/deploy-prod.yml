@@ -294,6 +294,9 @@ jobs:
           ssh -i ~/.ssh/leopardo_vps -p "${PORT}" "${VPS_USER}@${VPS_HOST}" 'bash -se' <<'REMOTE'
           set -euo pipefail
           docker info >/dev/null
+          command -v age >/dev/null
+          command -v jq >/dev/null
+          command -v curl >/dev/null
           caddy_id="$(docker ps --filter 'label=com.docker.compose.project=semel' \
             --filter 'label=com.docker.compose.service=caddy' --format '{{.ID}}' | head -n1)"
           test -n "${caddy_id}"
@@ -308,6 +311,7 @@ jobs:
             test -w /opt
           fi
           echo "SSH, Docker, Caddyfile et droits d'écriture: OK."
+          echo "Outils de chiffrement et de sauvegarde: OK."
           if test -e /opt/leopardo/.env; then echo "/opt/leopardo/.env présent (identité vérifiée pendant le déploiement)."; else echo "/opt/leopardo/.env absent; le workflow l'initialisera avec la clé et la base live."; fi
           REMOTE
 
