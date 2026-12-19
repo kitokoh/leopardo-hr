@@ -141,7 +141,7 @@ class TravelNotificationConsumerTest extends TestCase
             ->with((string) $this->company->id)
             ->andReturn(new TenantWhatsAppCredentials('123456789', 'tenant-token', 'travel_notice', 'fr'));
         app()->instance(TenantWhatsAppCredentialsProvider::class, $credentials);
-        Http::fake(['graph.facebook.com/*' => Http::response(['messages' => [['id' => 'wamid.travel']]], 200)]);
+        Http::fake(['https://graph.facebook.com/*' => Http::response(['messages' => [['id' => 'wamid.travel']]], 200)]);
         $this->consumer = app(TravelNotificationConsumer::class);
         $this->consumer->handle('travel.booking.confirmed.v1', ['booking_reference' => $booking->reference]);
 

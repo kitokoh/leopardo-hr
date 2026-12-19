@@ -8,6 +8,7 @@ use App\Core\Auth\Domain\Models\Employee;
 use App\Core\Tenant\Domain\Models\Company;
 use App\Core\Tenant\TenantManager;
 use App\Modules\TravelAgency\Domain\Models\TravelCustomerContact;
+use App\Modules\TravelAgency\Domain\Models\TravelNotificationConsent;
 use Laravel\Sanctum\Sanctum;
 use Tests\RefreshTenantDatabase;
 use Tests\TestCase;
@@ -221,6 +222,14 @@ class TravelCustomerContactAdminApiTest extends TestCase
         $contact->refresh();
         self::assertFalse($contact->email_consent_given);
         self::assertSame($consentedAt->toIso8601String(), $contact->email_consent_at?->toIso8601String(), 'opt-out ne détruit pas l\u2019historique RGPD');
+
+        $consent = TravelNotificationConsent::query()
+            ->where('company_id', $this->company->id)
+            ->where('contact_identifier', $contact->email)
+            ->where('channel', TravelNotificationConsent::CHANNEL_MAIL)
+            ->first();
+        self::assertNotNull($consent);
+        self::assertNotNull($consent->revoked_at, 'le registre doit conserver la date de retrait');
     }
 
     public function test_patch_consent_rejects_unknown_channel(): void
