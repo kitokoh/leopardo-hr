@@ -331,6 +331,10 @@ class PublicNotificationTest extends TestCase
             'is_default' => true,
         ]);
 
+        // A new HTTP request creates a fresh auth guard in production; reset
+        // Laravel's cached test guard after changing the persisted phone.
+        Auth::forgetGuards();
+
         $this->getJson('/api/v1/verinox/notification-preferences')
             ->assertOk()
             ->assertJsonPath('data.whatsapp_available', true)
