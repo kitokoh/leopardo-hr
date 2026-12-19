@@ -132,7 +132,16 @@ class TravelNotificationConsumerTest extends TestCase
                 'booking',
             );
         });
-        $booking = $this->makeBooking(['customer_contact_id' => $contact->id]);
+        $booking = $this->makeBooking([
+            'customer_contact_id' => $contact->id,
+            'contact_phone' => $contact->phone,
+        ]);
+        $this->assertDatabaseHas('travel_notification_consents', [
+            'company_id' => $this->company->id,
+            'contact_identifier' => '237612345678',
+            'channel' => TravelNotificationConsent::CHANNEL_WHATSAPP,
+            'revoked_at' => null,
+        ]);
         $sender = \Mockery::mock(TenantWhatsAppSender::class);
         $sender->shouldReceive('sendToPhone')
             ->once()
