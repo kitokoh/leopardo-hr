@@ -41,18 +41,29 @@ class SaveTenantPaymentProfile
                 'created_by' => $actorId,
             ]);
 
+            if ($isNew && $profile->type === 'chargily_keys') {
+                // Le mode test est le choix sûr par défaut; le principal doit
+                // sélectionner explicitement live avant l'encaissement réel.
+                $profile->details = ['mode' => 'test'];
+            }
+
             if (array_key_exists('label', $payload)) {
                 $profile->label = (string) $payload['label'];
             }
 
             $type = $profile->type;
+            $chargilyModeChanged = false;
 
             if (array_key_exists('details', $payload) && is_array($payload['details'])) {
                 $details = $profile->details ?? [];
                 foreach (TenantPaymentProfile::DETAIL_FIELDS[$type] ?? [] as $field) {
                     if (array_key_exists($field, $payload['details'])) {
                         $value = $payload['details'][$field];
-                        $details[$field] = is_string($value) ? $value : '';
+                        $normalized = is_string($value) ? $value : '';
+                        if ($type === 'chargily_keys' && $field === 'mode' && ($details[$field] ?? null) !== $normalized) {
+                            $chargilyModeChanged = true;
+                        }
+                        $details[$field] = $normalized;
                     }
                 }
                 $profile->details = $details;
@@ -83,12 +94,12 @@ class SaveTenantPaymentProfile
                     $details['phone_last4'] = substr((string) $secrets['phone_number'], -4);
                 }
                 $profile->details = $details;
+            }
 
-                if (! $isNew) {
-                    // Nouvelles clés = non vérifiées : retour en draft, le
-                    // routage cesse d'utiliser ce profil jusqu'à réactivation.
-                    $profile->status = 'draft';
-                }
+            if (! $isNew && ($secretsChanged || $chargilyModeChanged)) {
+                // Nouvelles clés ou environnement changé : le profil n'est
+                // plus actif tant que le principal ne l'a pas réactivé.
+                $profile->status = 'draft';
             }
 
             $profile->save();

@@ -21,9 +21,9 @@ use Illuminate\Validation\Rule;
  *    SES profils — 404 cross-tenant, jamais 403 révélant l'existence) ;
  *  - secrets WRITE-ONLY chiffrés au repos : l'API ne renvoie que des masques
  *    (`••••1234`), une valeur vide au PUT conserve le secret en place ;
- *  - le profil `stripe_keys` ACTIF est celui que le routage des encaissements
- *    d'Accounting résout (les paiements des factures clients partent sur le
- *    compte Stripe DU TENANT) ; sans profil, comportement plateforme inchangé.
+ *  - les profils `stripe_keys` et `chargily_keys` ACTIFS sont résolus par
+ *    Accounting et le checkout public Retail; une commande publique sans
+ *    profil Chargily actif échoue sans repli vers les clés plateforme.
  */
 class TenantPaymentProfileController extends Controller
 {
@@ -47,6 +47,7 @@ class TenantPaymentProfileController extends Controller
             'label' => ['required', 'string', 'max:120'],
             'details' => ['sometimes', 'array'],
             'details.*' => ['nullable', 'string', 'max:255'],
+            'details.mode' => ['sometimes', 'required', 'string', Rule::in(['test', 'live'])],
             'secrets' => ['sometimes', 'array'],
             'secrets.*' => ['nullable', 'string', 'max:2000'],
         ]);
@@ -67,6 +68,7 @@ class TenantPaymentProfileController extends Controller
             'label' => ['sometimes', 'string', 'max:120'],
             'details' => ['sometimes', 'array'],
             'details.*' => ['nullable', 'string', 'max:255'],
+            'details.mode' => ['sometimes', 'required', 'string', Rule::in(['test', 'live'])],
             'secrets' => ['sometimes', 'array'],
             'secrets.*' => ['nullable', 'string', 'max:2000'],
         ]);

@@ -14,7 +14,7 @@ import {
 
 const emptySubscribe = () => () => {};
 
-type ProfileType = 'stripe_keys' | 'bank_account' | 'mobile_money' | 'cash';
+type ProfileType = 'stripe_keys' | 'chargily_keys' | 'bank_account' | 'mobile_money' | 'cash';
 
 type SecretState = { configured?: boolean; mask?: string | null };
 
@@ -34,6 +34,9 @@ const SECRET_FIELDS: Record<ProfileType, Array<{ name: string; labelKey: Payment
     { name: 'publishable_key', labelKey: 'fieldStripePublishableKey' },
     { name: 'webhook_secret', labelKey: 'fieldStripeWebhookSecret' },
   ],
+  chargily_keys: [
+    { name: 'secret_key', labelKey: 'fieldChargilySecretKey' },
+  ],
   bank_account: [{ name: 'iban', labelKey: 'fieldIban' }],
   mobile_money: [{ name: 'phone_number', labelKey: 'fieldPhoneNumber' }],
   // #7863 : encaissement au local — aucun secret.
@@ -42,6 +45,7 @@ const SECRET_FIELDS: Record<ProfileType, Array<{ name: string; labelKey: Payment
 
 const DETAIL_FIELDS: Record<ProfileType, Array<{ name: string; labelKey: PaymentProfilesKey }>> = {
   stripe_keys: [],
+  chargily_keys: [{ name: 'mode', labelKey: 'fieldChargilyMode' }],
   bank_account: [
     { name: 'account_holder', labelKey: 'fieldAccountHolder' },
     { name: 'bank_name', labelKey: 'fieldBankName' },
@@ -56,6 +60,7 @@ const DETAIL_FIELDS: Record<ProfileType, Array<{ name: string; labelKey: Payment
 
 const TYPE_LABEL_KEYS: Record<ProfileType, PaymentProfilesKey> = {
   stripe_keys: 'typeStripe',
+  chargily_keys: 'typeChargily',
   bank_account: 'typeBank',
   mobile_money: 'typeMobile',
   cash: 'typeCash',
@@ -69,6 +74,7 @@ const FAMILIES: Array<{
   bodyKey: PaymentProfilesKey;
 }> = [
   { type: 'stripe_keys', titleKey: 'familyStripeTitle', bodyKey: 'familyStripeBody' },
+  { type: 'chargily_keys', titleKey: 'familyChargilyTitle', bodyKey: 'familyChargilyBody' },
   { type: 'bank_account', titleKey: 'familyBankTitle', bodyKey: 'familyBankBody' },
   { type: 'mobile_money', titleKey: 'familyMobileTitle', bodyKey: 'familyMobileBody' },
   { type: 'cash', titleKey: 'familyCashTitle', bodyKey: 'familyCashBody' },
@@ -101,7 +107,7 @@ const STATUS_CLASSES: Record<string, string> = {
 };
 
 function typeIcon(type: ProfileType) {
-  if (type === 'stripe_keys') return CreditCard;
+  if (type === 'stripe_keys' || type === 'chargily_keys') return CreditCard;
   if (type === 'bank_account') return Banknote;
   if (type === 'cash') return Store;
   return Smartphone;
@@ -184,7 +190,7 @@ export default function PaymentProfilesPage() {
     setFormType(type);
     setFormLabel('');
     setFormSecrets({});
-    setFormDetails({});
+    setFormDetails(type === 'chargily_keys' ? { mode: 'test' } : {});
     setFormError(null);
     setFormOpen(true);
   };
@@ -405,6 +411,12 @@ export default function PaymentProfilesPage() {
                   </div>
 
                   <dl className="mt-4 space-y-1 text-xs text-slate-600">
+                    {profile.type === 'chargily_keys' ? (
+                      <div className="flex justify-between gap-2">
+                        <dt>{tt('fieldChargilyMode')}</dt>
+                        <dd>{tt(profile.details?.mode === 'live' ? 'modeLive' : 'modeTest')}</dd>
+                      </div>
+                    ) : null}
                     {SECRET_FIELDS[profile.type].map((field) => {
                       const state = profile.secrets?.[field.name];
                       return (
@@ -642,6 +654,7 @@ export default function PaymentProfilesPage() {
                       className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2"
                     >
                       <option value="stripe_keys">{tt('typeStripe')}</option>
+                      <option value="chargily_keys">{tt('typeChargily')}</option>
                       <option value="bank_account">{tt('typeBank')}</option>
                       <option value="mobile_money">{tt('typeMobile')}</option>
                       <option value="cash">{tt('typeCash')}</option>
@@ -664,17 +677,35 @@ export default function PaymentProfilesPage() {
                 {DETAIL_FIELDS[formType].map((field) => (
                   <label key={field.name} className="block text-sm">
                     <span className="font-semibold text-slate-700">{tt(field.labelKey)}</span>
-                    <input
-                      type="text"
-                      value={formDetails[field.name] ?? ''}
-                      placeholder={
-                        field.labelKey === 'fieldCashLocation' ? tt('fieldCashLocationPlaceholder') : undefined
-                      }
-                      onChange={(event) =>
-                        setFormDetails((prev) => ({ ...prev, [field.name]: event.target.value }))
-                      }
-                      className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2"
-                    />
+                    {formType === 'chargily_keys' && field.name === 'mode' ? (
+                      <>
+                        <select
+                          value={formDetails.mode ?? 'test'}
+                          onChange={(event) =>
+                            setFormDetails((prev) => ({ ...prev, mode: event.target.value }))
+                          }
+                          className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2"
+                        >
+                          <option value="test">{tt('modeTest')}</option>
+                          <option value="live">{tt('modeLive')}</option>
+                        </select>
+                        <span className="mt-1 block text-xs text-slate-500">
+                          {tt('chargilyModeHint')}
+                        </span>
+                      </>
+                    ) : (
+                      <input
+                        type="text"
+                        value={formDetails[field.name] ?? ''}
+                        placeholder={
+                          field.labelKey === 'fieldCashLocation' ? tt('fieldCashLocationPlaceholder') : undefined
+                        }
+                        onChange={(event) =>
+                          setFormDetails((prev) => ({ ...prev, [field.name]: event.target.value }))
+                        }
+                        className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2"
+                      />
+                    )}
                   </label>
                 ))}
 

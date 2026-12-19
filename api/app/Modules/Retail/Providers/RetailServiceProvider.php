@@ -16,6 +16,7 @@ use App\Modules\Retail\Infrastructure\Services\RetailProfileResolver;
 use App\Modules\Retail\Infrastructure\Services\RetailStockAvailabilityProvider;
 use App\Modules\Retail\Interfaces\Console\ReconcileRetailPaymentsCommand;
 use App\Shared\Contracts\Inventory\StockAvailabilityContract;
+use App\Shared\Contracts\Payments\TenantPaymentProfileResolverInterface;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
 
@@ -48,7 +49,9 @@ class RetailServiceProvider extends ServiceProvider
 
         $this->app->singleton(RetailPaymentProviderRegistry::class, function (): RetailPaymentProviderRegistry {
             $registry = new RetailPaymentProviderRegistry;
-            $registry->register(new ChargilyProvider);
+            $registry->register(new ChargilyProvider(
+                $this->app->make(TenantPaymentProfileResolverInterface::class),
+            ));
             $registry->register(new MockProvider);
 
             return $registry;

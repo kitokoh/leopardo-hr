@@ -28,12 +28,16 @@ export const PAYMENT_PROFILES_FR = {
   addProfile: 'Ajouter un profil',
   typeLabel: 'Type de profil',
   typeStripe: 'Clés Stripe propres',
+  typeChargily: 'Clés Chargily propres',
   typeBank: 'Compte bancaire (IBAN)',
   typeMobile: 'Mobile money',
   typeCash: 'Au local (espèces / comptoir)',
   familyStripeTitle: 'En ligne (Stripe)',
   familyStripeBody:
     'Paiement en ligne des factures par carte : vos propres clés Stripe routent les encaissements vers votre compte.',
+  familyChargilyTitle: 'En ligne (Chargily)',
+  familyChargilyBody:
+    'Paiement des commandes de la boutique publique par carte CIB ou EDAHABIA. Le profil utilise les clés Chargily de votre entreprise; le mode test est sélectionné par défaut.',
   familyBankTitle: 'Virement bancaire',
   familyBankBody:
     'Vos coordonnées bancaires (IBAN) s’affichent sur vos factures pour le règlement par virement.',
@@ -66,6 +70,12 @@ export const PAYMENT_PROFILES_FR = {
   fieldStripeSecretKey: 'Clé secrète Stripe (sk_…)',
   fieldStripePublishableKey: 'Clé publiable (pk_…)',
   fieldStripeWebhookSecret: 'Webhook secret (whsec_…)',
+  fieldChargilySecretKey: 'Clé secrète API Chargily (sert aussi à vérifier le webhook)',
+  fieldChargilyMode: 'Environnement Chargily',
+  chargilyModeHint:
+    'La clé secrète sert aux appels API et à la signature des webhooks. Le mode test est choisi par défaut; toute modification remet le profil en brouillon jusqu’à sa réactivation.',
+  modeTest: 'Test',
+  modeLive: 'Production',
   fieldIban: 'IBAN / RIB',
   fieldAccountHolder: 'Titulaire du compte',
   fieldBankName: 'Banque',

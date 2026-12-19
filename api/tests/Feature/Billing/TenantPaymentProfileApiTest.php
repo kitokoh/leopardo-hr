@@ -157,6 +157,49 @@ class TenantPaymentProfileApiTest extends TestCase
         $activated->assertJsonPath('data.is_default', true);
     }
 
+    public function test_chargily_profile_is_tenant_scoped_masked_and_mode_changes_require_reactivation(): void
+    {
+        $company = $this->company('DZ', 'DZD');
+        Sanctum::actingAs($this->principal($company));
+
+        $created = $this->postJson('/api/v1/billing/payment-profiles', [
+            'type' => 'chargily_keys',
+            'label' => 'Chargily boutique',
+            'secrets' => [
+                'secret_key' => 'test_tenant_secret_4581',
+            ],
+        ]);
+        $created->assertCreated();
+        $created->assertJsonPath('data.type', 'chargily_keys');
+        $created->assertJsonPath('data.status', 'draft');
+        $created->assertJsonPath('data.details.mode', 'test');
+        $created->assertJsonPath('data.secrets.secret_key.configured', true);
+
+        $createdJson = (string) $created->getContent();
+        $this->assertStringNotContainsString('test_tenant_secret_4581', $createdJson);
+
+        $profileId = (int) $created->json('data.id');
+        $storedSecrets = (string) DB::table('tenant_payment_profiles')->where('id', $profileId)->value('secrets');
+        $this->assertStringNotContainsString('test_tenant_secret_4581', $storedSecrets);
+        $this->postJson("/api/v1/billing/payment-profiles/{$profileId}/activate")
+            ->assertOk()
+            ->assertJsonPath('data.status', 'active');
+
+        $this->putJson("/api/v1/billing/payment-profiles/{$profileId}", [
+            'details' => ['mode' => 'live'],
+        ])->assertOk()->assertJsonPath('data.status', 'draft');
+
+        $resolver = app(\App\Modules\Billing\Infrastructure\Services\TenantPaymentProfileResolver::class);
+        $this->assertNull($resolver->chargilyCredentialsForCompany((string) $company->id));
+        $credentials = $resolver->chargilyCredentialsForProfile((string) $company->id, $profileId);
+        $this->assertSame('test_tenant_secret_4581', $credentials['secret_key'] ?? null);
+        $this->assertSame('live', $credentials['mode'] ?? null);
+
+        $this->postJson("/api/v1/billing/payment-profiles/{$profileId}/activate")
+            ->assertOk()
+            ->assertJsonPath('data.status', 'active');
+    }
+
     public function test_non_principal_manager_is_forbidden(): void
     {
         $company = $this->company();

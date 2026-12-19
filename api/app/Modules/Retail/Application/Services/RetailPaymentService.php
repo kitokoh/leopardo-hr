@@ -33,10 +33,11 @@ use Illuminate\Validation\ValidationException;
  * avec l'encaissement POS #7674). En echec/expiration : seul l'intent
  * change, la commande reste non payee (`pending`).
  *
- * Abstraction provider locale au module (config env, registre) — la
- * resolution des credentials PAR TENANT arrivera avec BC-21 (PR #7732,
- * non merge). Montants en minor units. Pas de facade Laravel ici (purete
- * de couche Application, garde #6568).
+ * Le registre sélectionne l'adaptateur; Chargily résout les clés du profil
+ * actif du vendeur. Les webhooks recherchent l'intent par son jeton opaque
+ * de 256 bits pour sélectionner la clé de signature du même profil. Montants
+ * en minor units. Pas de facade Laravel ici (pureté de couche Application,
+ * garde #6568).
  */
 final class RetailPaymentService
 {
@@ -114,6 +115,42 @@ final class RetailPaymentService
         ])->save();
 
         return $intent->refresh();
+    }
+
+    /**
+     * Résout le contexte nécessaire à la vérification HMAC d'un webhook :
+     * compagnie vendeuse et profil ayant ouvert cet intent. La référence
+     * vient du corps non fiable; elle n'autorise aucun effet avant validation
+     * de la signature par le provider.
+     *
+     * @return array{company_id: string, payment_profile_id: int|null}|null
+     */
+    public function webhookContextForIntentReference(string $providerCode, ?string $intentReference): ?array
+    {
+        if ($intentReference === null || ! preg_match('/^[a-f0-9]{64}$/D', $intentReference)) {
+            return null;
+        }
+
+        /** @var RetailOnlinePaymentIntent|null $intent */
+        $intent = RetailOnlinePaymentIntent::query()
+            ->withoutGlobalScope('company')
+            ->where('provider', $providerCode)
+            ->where('intent_reference', $intentReference)
+            ->first();
+
+        if (! $intent instanceof RetailOnlinePaymentIntent) {
+            return null;
+        }
+
+        $payload = is_array($intent->provider_payload) ? $intent->provider_payload : [];
+        $profileId = $payload['tenant_payment_profile_id'] ?? null;
+
+        return [
+            'company_id' => (string) $intent->company_id,
+            'payment_profile_id' => is_numeric($profileId) && (int) $profileId > 0
+                ? (int) $profileId
+                : null,
+        ];
     }
 
     /**
@@ -220,8 +257,15 @@ final class RetailPaymentService
             ]);
         }
 
+        $provider = $this->providers->resolve($intent->provider);
+        if (! $provider->supportsRefunds()) {
+            throw ValidationException::withMessages([
+                'payment' => 'PAYMENT_REFUND_MANUAL',
+            ]);
+        }
+
         try {
-            $result = $this->providers->resolve($intent->provider)->refund($intent);
+            $result = $provider->refund($intent);
         } catch (RetailPaymentProviderException) {
             throw ValidationException::withMessages([
                 'payment' => 'PAYMENT_PROVIDER_UNAVAILABLE',

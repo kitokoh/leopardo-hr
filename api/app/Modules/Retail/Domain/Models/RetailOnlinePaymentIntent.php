@@ -21,7 +21,9 @@ use Illuminate\Support\Carbon;
  * QUE par RetailPaymentService : webhook signe verifie (fail-closed),
  * reconciliation `retail:payments:reconcile`, ou remboursement vendeur.
  * Montants en minor units. `provider_payload` conserve les reponses
- * provider (checkout, evenement webhook, refund) comme trace auditable.
+ * provider (checkout, evenement webhook, refund) et l'identifiant non secret
+ * du profil du vendeur utilisé, pour que webhook et reconciliation restent
+ * attachés au même compte PSP.
  *
  * @property int $id
  * @property string $company_id

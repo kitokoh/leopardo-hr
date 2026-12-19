@@ -43,8 +43,12 @@ final class MockProvider implements RetailPaymentProviderInterface
         );
     }
 
-    public function verifyWebhookSignature(string $payload, string $signatureHeader): bool
-    {
+    public function verifyWebhookSignature(
+        string $payload,
+        string $signatureHeader,
+        ?string $companyId = null,
+        ?int $paymentProfileId = null,
+    ): bool {
         $secret = (string) config('retail.payments.mock.webhook_secret');
 
         if ($secret === '') {
@@ -110,5 +114,10 @@ final class MockProvider implements RetailPaymentProviderInterface
             succeeded: true,
             payload: ['refund' => ['mock' => true, 'intent_reference' => $intent->intent_reference]],
         );
+    }
+
+    public function supportsRefunds(): bool
+    {
+        return true;
     }
 }

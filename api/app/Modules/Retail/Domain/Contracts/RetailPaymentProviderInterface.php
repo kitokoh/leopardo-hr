@@ -15,12 +15,9 @@ use App\Modules\Retail\Domain\Payments\RetailPaymentWebhookEvent;
  * (BC-17 RETAIL, #7812 — pattern PaymentGatewayInterface Accounting #5272
  * et RestaurantManager RESTO-406).
  *
- * Abstraction VOLONTAIREMENT locale au module : la selection se fait par
- * `config('retail.payments.provider')` + credentials env (aucun secret en
- * dur). Le chantier BC-21 « profils de paiement tenant » (PR #7732, non
- * merge) fournira a terme la resolution des credentials PAR TENANT — ce
- * contrat est concu pour brancher cette resolution sans changer les
- * appelants (RetailPaymentService).
+ * Abstraction locale au module : `config('retail.payments.provider')` choisit
+ * l'adaptateur; chaque adaptateur résout ses credentials pour le vendeur de
+ * l'intent. Aucun secret plateforme n'est un fallback pour le checkout public.
  *
  * Regles :
  * - montants en minor units UNIQUEMENT ;
@@ -46,9 +43,16 @@ interface RetailPaymentProviderInterface
 
     /**
      * Verifie la signature du webhook (HMAC sur le corps BRUT) —
-     * fail-closed : secret non configure ou signature invalide → false.
+     * fail-closed : secret non configuré ou signature invalide → false.
+     * Les providers tenant-scoped reçoivent le contexte déduit de l'intent
+     * opaque avant toute transition métier.
      */
-    public function verifyWebhookSignature(string $payload, string $signatureHeader): bool;
+    public function verifyWebhookSignature(
+        string $payload,
+        string $signatureHeader,
+        ?string $companyId = null,
+        ?int $paymentProfileId = null,
+    ): bool;
 
     /**
      * Normalise le payload webhook (deja verifie) en evenement interne —
@@ -61,6 +65,9 @@ interface RetailPaymentProviderInterface
      * `retail:payments:reconcile`) — null si l'etat est inconnu/inchange.
      */
     public function verifyIntent(RetailOnlinePaymentIntent $intent): ?RetailPaymentIntentStatus;
+
+    /** Indique si le provider permet un remboursement automatisé côté PSP. */
+    public function supportsRefunds(): bool;
 
     /**
      * Demande le remboursement TOTAL d'un intent `succeeded`.
