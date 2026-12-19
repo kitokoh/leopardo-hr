@@ -1,9 +1,9 @@
 # Inventaire CI
 
-- Workflows : **92**
-- Mono-job : **61**
-- Déclenchés sur `pull_request` : **52**
-- Mono-job ET sur `pull_request` (candidats au regroupement) : **36**
+- Workflows : **89**
+- Mono-job : **60**
+- Déclenchés sur `pull_request` : **50**
+- Mono-job ET sur `pull_request` (candidats au regroupement) : **34**
 
 ## Mono-job sur pull_request
 
@@ -39,9 +39,7 @@
 | `resource-rbac-guards.yml` | pull_request, push |
 | `route-owner-and-orphan-interfaces-guard.yml` | pull_request, push, workflow_dispatch |
 | `secret-scan.yml` | pull_request, push, workflow_dispatch |
-| `surface-apps-ci.yml` | pull_request, push, workflow_dispatch |
 | `trade-b2c-ci.yml` | pull_request, push, workflow_dispatch |
-| `verinox-web.yml` | pull_request, push, workflow_dispatch |
 | `vitrine-lock-guard.yml` | pull_request |
 | `web-layer-guard.yml` | pull_request, push, workflow_dispatch |
 | `web-offline-ci.yml` | pull_request, push, workflow_dispatch |
@@ -77,7 +75,7 @@
 | `deploy-drift-guard.yml` | 3 | schedule, workflow_dispatch | non |
 | `deploy-main-catchup.yml` | 2 | schedule, workflow_dispatch | non |
 | `deploy-main.yml` | 3 | push, workflow_dispatch | non |
-| `deploy-prod.yml` | 9 | push, workflow_dispatch | non |
+| `deploy-prod.yml` | 5 | push, workflow_dispatch | non |
 | `desktop-ci.yml` | 1 | pull_request, push, workflow_dispatch | oui |
 | `desktop-distribute.yml` | 5 | workflow_dispatch | non |
 | `dev-keepalive.yml` | 3 | push, schedule, workflow_dispatch | non |
@@ -103,8 +101,8 @@
 | `merge-quota-guard.yml` | 1 | pull_request, schedule, workflow_dispatch | non |
 | `mobile-apps-ci.yml` | 6 | pull_request, push, workflow_dispatch | oui |
 | `mobile-core-duplication-guard.yml` | 1 | pull_request, push | oui |
-| `mobile-distribute-main.yml` | 2 | push, workflow_dispatch | oui |
-| `mobile-distribute.yml` | 2 | push, workflow_dispatch | non |
+| `mobile-distribute-main.yml` | 1 | push, workflow_dispatch | oui |
+| `mobile-distribute.yml` | 1 | push, workflow_dispatch | non |
 | `mobile-distribution-status-guard.yml` | 1 | pull_request, schedule, workflow_dispatch | non |
 | `mobile-layer-guard.yml` | 1 | pull_request, push, workflow_dispatch | oui |
 | `mobile-smoke.yml` | 1 | pull_request, workflow_dispatch | oui |
@@ -119,9 +117,8 @@
 | `pr-external-checks-report.yml` | 1 | pull_request, workflow_run | non |
 | `pr-issue-guard.yml` | 1 | pull_request | non |
 | `prod-keepalive.yml` | 1 | schedule, workflow_dispatch | non |
-| `public-surface-deploy-single.yml` | 1 | workflow_call | non |
 | `public-surfaces-deploy-parity-guard.yml` | 1 | pull_request, push, workflow_dispatch | oui |
-| `public-surfaces-deploy.yml` | 9 | pull_request, push, workflow_dispatch | oui |
+| `public-surfaces-deploy.yml` | 2 | pull_request, push, workflow_dispatch | oui |
 | `queue-supervision.yml` | 1 | schedule, workflow_dispatch | non |
 | `release-drift.yml` | 1 | schedule, workflow_dispatch | non |
 | `release.yml` | 2 | push, workflow_dispatch | non |
@@ -133,10 +130,8 @@
 | `stack-consumption-report.yml` | 1 | schedule, workflow_dispatch | non |
 | `stack-switch-dispatch.yml` | 2 | repository_dispatch | non |
 | `stack-switch.yml` | 1 | repository_dispatch, workflow_call, workflow_dispatch | non |
-| `surface-apps-ci.yml` | 1 | pull_request, push, workflow_dispatch | oui |
 | `tests.yml` | 7 | pull_request, push, workflow_dispatch | oui |
 | `trade-b2c-ci.yml` | 1 | pull_request, push, workflow_dispatch | oui |
-| `verinox-web.yml` | 1 | pull_request, push, workflow_dispatch | oui |
 | `vitrine-lock-guard.yml` | 1 | pull_request | oui |
 | `web-ci.yml` | 3 | pull_request, push, workflow_dispatch | oui |
 | `web-layer-guard.yml` | 1 | pull_request, push, workflow_dispatch | oui |
