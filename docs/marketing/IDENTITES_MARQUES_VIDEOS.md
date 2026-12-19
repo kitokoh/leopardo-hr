@@ -12,7 +12,7 @@ Ce guide évite de confondre les vitrines grand public avec la suite professionn
 
 ## Registre des vitrines grand public
 
-| Identité publique | Verticale | Hôte cible actuel | Ressources officielles |
+| Identité publique | Verticale | Hôte technique cible (non final, non réservé) | Ressources officielles |
 |---|---|---|---|
 | Zawqa | Restaurant | `restaurants.leopardo.app` | `public/surfaces/restaurant/` |
 | Tijaroq | Commerce de détail | `marche.leopardo.app` | `public/surfaces/retail/` |
@@ -24,6 +24,8 @@ Ce guide évite de confondre les vitrines grand public avec la suite professionn
 | Khedma | Emploi | `carrieres.leopardo.app` | `public/surfaces/careers/` |
 
 Le portail **Leopardo Découvrir** agrège ces verticales pour le test tout-en-un. Il ne remplace pas les vitrines spécialisées. Il existe aussi huit applications Flutter distinctes, avec leurs noms publics propres : Zawqa (`leopardo_restaurant_app`), Tijaroq (`leopardo_retail_app`), Rouvana (`leopardo_hospitality_app`), Daryli (`leopardo_trade_app`), Rihlo (`leopardo_travel_app`), Pharmax (`leopardo_pharmacy_app`), Rimaya (`leopardo_mobility_app`) et Khedma (`leopardo_careers_app`). `leopardo_public` demeure l'application tout-en-un de comparaison.
+
+Les huit apps affichent déjà le nom de marque dans les manifests Android et iOS et ont des icônes de lancement distinctes. Leurs identifiants techniques restent toutefois dans l’espace `com.leopardo.*`. Avant distribution indépendante, vérifier si ces identifiants ont déjà été publiés; s’ils le sont, ils ne pourront pas être remplacés pour les mises à jour. Sinon, choisir des identifiants sous un domaine effectivement contrôlé, puis configurer les projets Firebase et les profils de signature propres aux stores. Ces comptes et identifiants de distribution ne sont pas présents dans le dépôt.
 
 ## Ce que couvrent les scripts vidéo actuels
 
