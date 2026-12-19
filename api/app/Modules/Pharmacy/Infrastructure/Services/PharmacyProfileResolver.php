@@ -24,8 +24,21 @@ final class PharmacyProfileResolver implements PublicProfileResolver
         $isPostgres = DB::getDriverName() === 'pgsql';
         $profiles = $isPostgres ? 'shared_tenants.pharmacy_public_profiles' : 'pharmacy_public_profiles';
 
-        $row = DB::table($profiles.' as p')
-            ->join('companies as c', 'c.id', '=', 'p.company_id')
+        $query = DB::table($profiles.' as p');
+
+        if ($isPostgres) {
+            // `companies.id` est uuid, tandis que la table partagée de profils
+            // historiques porte `company_id` en varchar. PostgreSQL ne permet
+            // pas de comparer ces types directement. Comparer leur forme texte
+            // conserve l'identité UUID canonique sans invalider la requête.
+            $query->join('companies as c', function ($join): void {
+                $join->on(DB::raw('c.id::text'), '=', DB::raw('p.company_id::text'));
+            });
+        } else {
+            $query->join('companies as c', 'c.id', '=', 'p.company_id');
+        }
+
+        $row = $query
             ->where('p.public_slug', $slug)
             ->where('p.enabled', true)
             ->whereNotNull('p.public_name')

@@ -7,6 +7,7 @@ namespace Tests\Feature\Pharmacy;
 use App\Core\Auth\Domain\Models\Employee;
 use App\Core\Tenant\Domain\Models\Company;
 use App\Modules\Pharmacy\Domain\Models\PharmacyPublicProfile;
+use App\Modules\Pharmacy\Infrastructure\Services\PharmacyProfileResolver;
 use Laravel\Sanctum\Sanctum;
 use Tests\RefreshTenantDatabase;
 use Tests\TestCase;
@@ -207,6 +208,22 @@ class PharmacyPublicProfileTest extends TestCase
             ->assertStatus(200)
             ->assertJsonPath('data.enabled', false)
             ->assertJsonPath('data.public_url', null);
+    }
+
+    public function test_public_profile_resolver_handles_uuid_company_ids(): void
+    {
+        Sanctum::actingAs($this->managerA);
+        $this->putJson($this->baseUrl(), [
+            'enabled' => true,
+            'public_slug' => 'officine-resolue',
+            'public_name' => 'Officine Résolue',
+        ])->assertOk();
+
+        $resolved = app(PharmacyProfileResolver::class)->resolve('officine-resolue');
+
+        $this->assertNotNull($resolved);
+        $this->assertSame((string) $this->managerA->company_id, $resolved['company_id']);
+        $this->assertSame('Officine Résolue', $resolved['display_name']);
     }
 
     public function test_invalid_slug_format_is_rejected(): void
