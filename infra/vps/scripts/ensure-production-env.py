@@ -13,6 +13,7 @@ import os
 import re
 import secrets
 import sys
+import tempfile
 from pathlib import Path
 from urllib.parse import urlparse
 
@@ -94,6 +95,42 @@ def env_quote(value: str) -> str:
     return f'"{value}"'
 
 
+def update_existing_env(path: Path, updates: dict[str, str]) -> None:
+    """Atomically update selected keys while preserving other lines verbatim."""
+    lines = path.read_text(encoding="utf-8").splitlines()
+    written: set[str] = set()
+    output: list[str] = []
+    for raw_line in lines:
+        stripped = raw_line.strip()
+        if not stripped or stripped.startswith("#") or "=" not in raw_line:
+            output.append(raw_line)
+            continue
+        key = raw_line.split("=", 1)[0].strip()
+        if key in updates:
+            output.append(f"{key}={env_quote(updates[key])}")
+            written.add(key)
+        else:
+            output.append(raw_line)
+    for key, value in updates.items():
+        if key not in written:
+            output.append(f"{key}={env_quote(value)}")
+
+    descriptor, temporary = tempfile.mkstemp(prefix=".env.", dir=path.parent, text=True)
+    try:
+        os.fchmod(descriptor, 0o600)
+        with os.fdopen(descriptor, "w", encoding="utf-8") as env_file:
+            env_file.write("\n".join(output) + "\n")
+            env_file.flush()
+            os.fsync(env_file.fileno())
+        os.replace(temporary, path)
+    except Exception:
+        try:
+            os.unlink(temporary)
+        except FileNotFoundError:
+            pass
+        raise
+
+
 def main() -> int:
     try:
         payload = json.load(sys.stdin)
@@ -122,18 +159,15 @@ def main() -> int:
             existing = read_existing_env(ENV_FILE)
             if existing.get("APP_KEY") != app_key or existing.get("DB_URL") != database_url:
                 raise ValueError("/opt/leopardo/.env existe déjà avec une clé ou une base différente; fichier préservé.")
-            # The API hostname is intentionally updated after preserving the
-            # live APP_KEY and database identity. Add only missing backup
-            # credentials so daily encrypted backups can use the same target.
-            existing["APP_URL"] = APP_URL
+            # The API hostname and backup credentials are updated while every
+            # other setting/comment remains byte-for-byte as it was.
+            updates = {"APP_URL": APP_URL}
             backup_keys = ("B2_BUCKET_NAME", "B2_KEY_ID", "B2_APP_KEY", "BACKUP_AGE_RECIPIENT")
             for key in backup_keys:
                 value = payload.get("backup_env", {}).get(key)
                 if isinstance(value, str) and value and SAFE_VALUE.fullmatch(value):
-                    existing[key] = value
-            content = "".join(f"{key}={env_quote(value)}\n" for key, value in sorted(existing.items()))
-            ENV_FILE.write_text(content, encoding="utf-8")
-            os.chmod(ENV_FILE, 0o600)
+                    updates[key] = value
+            update_existing_env(ENV_FILE, updates)
             print("Configuration VDS existante validée et préservée.")
             return 0
 

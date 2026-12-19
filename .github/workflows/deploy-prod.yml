@@ -294,11 +294,19 @@ jobs:
           ssh -i ~/.ssh/leopardo_vps -p "${PORT}" "${VPS_USER}@${VPS_HOST}" 'bash -se' <<'REMOTE'
           set -euo pipefail
           docker info >/dev/null
-          docker ps --filter 'label=com.docker.compose.project=semel' \
-            --filter 'label=com.docker.compose.service=caddy' --format '{{.ID}}' | grep -q .
+          caddy_id="$(docker ps --filter 'label=com.docker.compose.project=semel' \
+            --filter 'label=com.docker.compose.service=caddy' --format '{{.ID}}' | head -n1)"
+          test -n "${caddy_id}"
           test -f /opt/semel/Caddyfile.production
           test -w /opt/semel/Caddyfile.production
-          if test -d /opt/leopardo; then test -w /opt/leopardo; else test -w /opt; fi
+          caddy_source="$(docker inspect --format '{{range .Mounts}}{{if eq .Destination "/etc/caddy/Caddyfile"}}{{.Source}}{{end}}{{end}}' "${caddy_id}")"
+          test "${caddy_source}" = /opt/semel/Caddyfile.production
+          if test -d /opt/leopardo; then
+            test -w /opt/leopardo
+            if test -e /opt/leopardo/.env; then test -r /opt/leopardo/.env && test -w /opt/leopardo/.env; fi
+          else
+            test -w /opt
+          fi
           echo "SSH, Docker, Caddyfile et droits d'écriture: OK."
           if test -e /opt/leopardo/.env; then echo "/opt/leopardo/.env présent (identité vérifiée pendant le déploiement)."; else echo "/opt/leopardo/.env absent; le workflow l'initialisera avec la clé et la base live."; fi
           REMOTE

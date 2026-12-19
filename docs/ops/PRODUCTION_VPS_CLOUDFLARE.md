@@ -4,7 +4,8 @@
 > - **Cœur applicatif (VDS Ubuntu)** : API Laravel (`FrankenPHP`), `worker` (`queue:work`), `scheduler` (`schedule:work`), **PostgreSQL 16 + PostGIS** et **Redis 7** dans `/opt/leopardo` (cohabitation propre avec `/opt/semel` qui occupe déjà 80/443).
 > - **Domaine API** : `https://api.semelsavunma.com.tr/api/v1`, DNS A vers le VDS Verinox et TLS/routage via le Caddy existant de Semel.
 > - **Base active** : l’API VDS réutilise `DB_URL` du service Render existant (Neon primaire ou secours), contrôlée contre `DATABASE_URL` / `STANDBY_DATABASE_URL`. Le PostgreSQL local Compose n’est pas la source de données de cette bascule.
-> - **Cloudflare Compte 1 — Fichiers & Backups (R2)** (`28a39f5640d9a5b9a5f0a86ec7ef5111`) : stockage objet S3-compatible (`FILESYSTEM_DISK=s3`, `LIBRARY_STORAGE_DRIVER=s3`) + sauvegardes chiffrées `age`.
+> - **Fichiers** : R2 est utilisé si ses identifiants de production sont présents dans la configuration Render importée; sinon les nouveaux fichiers restent sur le volume Docker persistant `leopardo_storage`. Les fichiers éphémères de Render ne sont pas copiés par ce déploiement.
+> - **Sauvegardes DB** : dumps chiffrés `age` envoyés vers le bucket Backblaze B2 de production, avant migration et chaque nuit.
 > - **Cloudflare Compte 2 — Fronts Web (Pages & Workers)** (`30540c0bc96ca1925a0d4d041b98d098`) :
 >   - `front/admin-dashboard` → Cloudflare Pages (`leo-admin-prod`)
 >   - `front/zkteco-kiosk` → Cloudflare Pages (`leo-kiosk-prod`)
@@ -37,8 +38,8 @@ sudo bash /tmp/bootstrap-ubuntu.sh "$USER"
 sudo test -s /opt/leopardo/.env && sudo stat -c '%a %n' /opt/leopardo/.env
 ```
 
-Ne pas générer une nouvelle `APP_KEY` pour cette base. Les secrets B2 et le
-destinataire `age` sont injectés depuis l’environnement GitHub `production` ;
+Ne pas générer une nouvelle `APP_KEY` pour cette base. Les identifiants B2 et
+le destinataire `age` sont injectés depuis l’environnement GitHub `production` ;
 les dumps de la base active sont chiffrés avant écriture et envoyés dans le
 même stockage vérifié que `database-backup.yml`.
 
