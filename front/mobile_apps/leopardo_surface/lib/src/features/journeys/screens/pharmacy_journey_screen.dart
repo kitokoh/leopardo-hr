@@ -8,16 +8,15 @@ import '../../../core/providers/app_providers.dart';
 import '../data/pharmacy_gateway.dart';
 import '../domain/pharmacy_models.dart';
 import '../providers/journey_providers.dart';
+import 'contact_request_screen.dart';
 import '../widgets/journey_widgets.dart';
 
 /// Parcours de la verticale **Pharmacie** (pharmacy) — #9945.
 ///
-/// ## Deux écrans, en lecture seule
+/// ## Annuaire, fiche et demande de contact
 ///
-/// Annuaire → fiche. Il n'y a **pas** de formulaire de contact : `pharmacy`
-/// n'est pas dans `PublicProfileLocator::types()`, une demande serait refusée
-/// en 422. Le blocage `contact` du registre reste donc déclaré, et l'écran ne
-/// promet pas une action qu'il ne peut pas tenir.
+/// La demande passe par le resolver public; aucun parcours de commande ni
+/// accès aux données réglementées de l'officine n'est exposé.
 ///
 /// ## Trois états distincts, jamais confondus
 ///
@@ -173,8 +172,9 @@ class _PharmacyJourneyScreenState extends ConsumerState<PharmacyJourneyScreen> {
         leading: const Icon(Icons.local_pharmacy_outlined, size: 20),
         title: Text(
           pharmacy.name,
-          style: AppTypography.title
-              .copyWith(fontSize: AppTypography.bodySmall.fontSize),
+          style: AppTypography.title.copyWith(
+            fontSize: AppTypography.bodySmall.fontSize,
+          ),
         ),
         subtitle: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -247,14 +247,19 @@ class _PharmacyJourneyScreenState extends ConsumerState<PharmacyJourneyScreen> {
             ),
         ],
         const SizedBox(height: 20),
-        // Le contact n'est PAS proposé : `pharmacy` n'est pas dans
-        // `PublicProfileLocator::types()`, la demande serait refusée en 422.
-        // On le dit, plutôt que d'afficher un bouton inopérant.
-        JourneyNotice(
-          text: strings.t('pharmacyContactUnavailable'),
-          color: AppColors.warning,
-          icon: Icons.info_outline,
+        OutlinedButton.icon(
+          onPressed: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) => ContactRequestScreen(
+                type: 'pharmacy',
+                slug: pharmacy.slug,
+              ),
+            ),
+          ),
+          icon: const Icon(Icons.mail_outline, size: 18),
+          label: Text(strings.t('journeyTitleContact')),
         ),
+        const SizedBox(height: 12),
         OutlinedButton.icon(
           onPressed: () => setState(() => _selected = null),
           icon: const Icon(Icons.arrow_back, size: 18),

@@ -15,6 +15,7 @@ import { t } from '@/lib/i18n/locale-catalog';
 
 type Reservation = {
   id: number;
+  branch_id: number;
   reference: string;
   contact_name: string;
   contact_phone: string;
@@ -53,7 +54,9 @@ export default function RestaurantReservationsPage() {
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await apiFetch('/restaurant/reservations?per_page=100');
+      const query = new URLSearchParams({ per_page: '100' });
+      if (branchId !== null) query.set('branch_id', String(branchId));
+      const res = await apiFetch(`/restaurant/reservations?${query.toString()}`);
       const payload = await res.json();
       setRows(Array.isArray(payload?.data) ? payload.data : []);
     } catch {
@@ -61,7 +64,7 @@ export default function RestaurantReservationsPage() {
     } finally {
       setLoading(false);
     }
-  }, [locale]);
+  }, [branchId, locale]);
 
   useEffect(() => {
     void load();
@@ -142,7 +145,15 @@ export default function RestaurantReservationsPage() {
                     {r.contact_name}
                     <span className="block text-xs text-slate-500">{r.contact_phone}</span>
                   </td>
-                  <td className="px-4 py-3">{r.reserved_at ? new Date(r.reserved_at).toLocaleString(locale) : '—'}</td>
+                  <td className="px-4 py-3">
+                    {r.reserved_at
+                      ? new Intl.DateTimeFormat(locale, {
+                          dateStyle: 'short',
+                          timeStyle: 'short',
+                          timeZone: branches.find((branch) => branch.id === r.branch_id)?.timezone || undefined,
+                        }).format(new Date(r.reserved_at))
+                      : '—'}
+                  </td>
                   <td className="px-4 py-3">{r.covers}</td>
                   <td className="px-4 py-3">
                     <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${STATUS_STYLES[r.status] ?? 'bg-slate-100 text-slate-600'}`}>{r.status}</span>

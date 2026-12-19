@@ -123,6 +123,7 @@ class SalonClientController extends Controller
         $salon = $this->resolveSalon($slug);
         /** @var User $actor */
         $actor = $request->user('user_api');
+        $now = Carbon::now('UTC');
 
         $query = SalonAppointment::query()
             ->forCompany($salon->company_id)
@@ -131,9 +132,9 @@ class SalonClientController extends Controller
             ->orderBy('start_at');
 
         if ($request->input('scope') === 'past') {
-            $query->where('start_at', '<', Carbon::now());
+            $query->where('start_at', '<', $now);
         } elseif ($request->input('scope') === 'upcoming') {
-            $query->where('start_at', '>=', Carbon::now())
+            $query->where('start_at', '>=', $now)
                 ->whereNotIn('status', SalonAppointment::NON_BLOCKING_STATUSES);
         }
 
@@ -155,7 +156,7 @@ class SalonClientController extends Controller
 
         $model = $this->findOwned($salon, $actor, $appointment);
 
-        if ($model->start_at->isPast()) {
+        if ($model->start_at->lessThan(Carbon::now((string) $salon->timezone))) {
             return response()->json([
                 'error' => 'Un rendez-vous passé ne peut plus être annulé.',
                 'code' => 'SALON_APPOINTMENT_PAST',
@@ -182,10 +183,17 @@ class SalonClientController extends Controller
 
         $model = $this->findOwned($salon, $actor, $appointment);
 
-        if ($model->start_at->isPast()) {
+        if ($model->start_at->lessThan(Carbon::now((string) $salon->timezone))) {
             return response()->json([
                 'error' => 'Un rendez-vous passé ne peut plus être déplacé.',
                 'code' => 'SALON_APPOINTMENT_PAST',
+            ], 422);
+        }
+
+        if (! in_array($model->status, [SalonAppointment::STATUS_PENDING, SalonAppointment::STATUS_CONFIRMED], true)) {
+            return response()->json([
+                'error' => __('salon.appointment.not_reschedulable'),
+                'code' => 'SALON_APPOINTMENT_NOT_RESCHEDULABLE',
             ], 422);
         }
 

@@ -34,7 +34,7 @@ réellement jouer.
 | `/journey/stay/:slug` | `hospitality_property` | `GET …/properties/{slug}/availability`, `POST …/reservations`, `GET …/reservations/{ref}?code=` |
 | `/journey/contact/:type/:slug` | restaurant, trade, VTC, retail, séjour, vitrine | `POST /public/contact-requests` |
 
-`lib/features/journeys/domain/journey_registry.dart` porte les **8 verticales** et,
+`lib/features/journeys/domain/journey_registry.dart` porte les **9 verticales** et,
 pour chacune, le parcours disponible ou **le motif exact** de son absence. Une verticale
 bloquée (pharmacie, billetterie, emploi) affiche ce motif au lieu d'un bouton mort, et
 `test/journey_registry_test.dart` échoue si une verticale disparaît du registre, si un
@@ -103,7 +103,7 @@ flutter test
 | **M1-ter** | identité produit de cette application | ✅ livré (#9110) |
 | **M2** | OTP téléphone, messages, push | ⛔ **bloqué — porte (b)** : attend L1 (#9091) et L4 (#9094) |
 | **M3** | activités, favoris, historique | ✅ livré (#9108) |
-| **M3-bis** | parcours transactionnels : registre des 8 verticales, commande boutique, réservation séjour, demande universelle | ✅ livré (#9907) — 5 blocages servis nommés, voir la cartographie |
+| **M3-bis** | parcours transactionnels : registre des verticales, commande boutique, réservation séjour, demande universelle | ✅ livré (#9907) — voir la cartographie |
 | **M4** | hors ligne, performance, distribution | ⛔ **bloqué — porte (c)** : dépense de compte développeur |
 
 ## Portes

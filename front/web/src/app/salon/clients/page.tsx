@@ -35,12 +35,19 @@ import {
 export default function SalonClientsPage() {
   return (
     <SalonAccessGate>
-      {({ salonName, isOwner }) => <ClientsContent salonName={salonName} isOwner={isOwner} />}
+      {({ salonName, isOwner, dashboard }) => (
+        <ClientsContent
+          salonName={salonName}
+          isOwner={isOwner}
+          currency={dashboard.currency}
+          timezone={dashboard.timezone}
+        />
+      )}
     </SalonAccessGate>
   );
 }
 
-function ClientsContent({ salonName, isOwner }: { salonName: string; isOwner: boolean }) {
+function ClientsContent({ salonName, isOwner, currency, timezone }: { salonName: string; isOwner: boolean; currency: string; timezone: string }) {
   const [query, setQuery] = useState('');
   const [clients, setClients] = useState<SalonClientSummary[]>([]);
   const [loading, setLoading] = useState(true);
@@ -129,10 +136,10 @@ function ClientsContent({ salonName, isOwner }: { salonName: string; isOwner: bo
                 <p className="truncate font-medium">{client.full_name}</p>
                 <p className="truncate text-xs text-[#8A7A66]">
                   {client.phone ?? 'Sans téléphone'} · {client.visits} visite{client.visits > 1 ? 's' : ''}
-                  {client.last_visit ? ` · dernier ${formatDateShort(client.last_visit)}` : ''}
+                  {client.last_visit ? ` · dernier ${formatDateShort(client.last_visit, timezone)}` : ''}
                 </p>
               </div>
-              <span className="shrink-0 font-serif text-[#B87333]">{formatPrice(client.revenue_cents)}</span>
+              <span className="shrink-0 font-serif text-[#B87333]">{formatPrice(client.revenue_cents, currency)}</span>
             </button>
           ))
         )}
@@ -151,7 +158,7 @@ function ClientsContent({ salonName, isOwner }: { salonName: string; isOwner: bo
                     <h2 className="font-serif text-2xl">{selected.full_name}</h2>
                     <p className="text-sm text-[#6B5D4D]">
                       {selected.phone ?? 'Sans téléphone'} · {selected.visits} visite
-                      {selected.visits > 1 ? 's' : ''} · {formatPrice(selected.revenue_cents)}
+                      {selected.visits > 1 ? 's' : ''} · {formatPrice(selected.revenue_cents, currency)}
                     </p>
                   </div>
                   <button
@@ -179,7 +186,7 @@ function ClientsContent({ salonName, isOwner }: { salonName: string; isOwner: bo
                       <div key={item.id} className="rounded-xl bg-white px-3 py-2.5 text-sm">
                         <p>{item.body}</p>
                         <p className="mt-1 text-[11px] text-[#A99A87]">
-                          {item.created_at ? formatDateShort(item.created_at) : ''}
+                          {item.created_at ? formatDateShort(item.created_at, timezone) : ''}
                         </p>
                       </div>
                     ))
@@ -209,7 +216,7 @@ function ClientsContent({ salonName, isOwner }: { salonName: string; isOwner: bo
                       <li key={appointment.id} className="flex items-center justify-between gap-3 py-2.5">
                         <div>
                           <p className="text-sm">
-                            {formatDateShort(appointment.start_at)} · {appointment.service?.name}
+                            {formatDateShort(appointment.start_at, timezone)} · {appointment.service?.name}
                           </p>
                           <p className="text-xs text-[#8A7A66]">{appointment.staff?.name}</p>
                         </div>

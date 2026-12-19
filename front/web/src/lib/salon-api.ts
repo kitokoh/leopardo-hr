@@ -99,6 +99,8 @@ export type SalonClientDetail = {
 };
 
 export type SalonDashboard = {
+  timezone: string;
+  currency: string;
   today: {
     date: string;
     appointments_count: number;
@@ -292,6 +294,18 @@ export async function transitionSalonAppointment(id: number, status: SalonAppoin
   return body.data;
 }
 
+export async function rescheduleSalonAppointment(
+  id: number,
+  payload: { start_at: string; staff_id?: number | null },
+) {
+  const res = await apiFetch(`/salon/appointments/${id}/reschedule`, {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+  const body = (await res.json()) as Envelope<SalonAppointment>;
+  return body.data;
+}
+
 export async function fetchSalonClients(q?: string) {
   const query = q ? `?q=${encodeURIComponent(q)}` : '';
   const res = await apiFetch(`/salon/clients${query}`);
@@ -473,12 +487,23 @@ export function minutesToLabel(minutes: number): string {
   return m === 0 ? `${h}h` : `${h}h${String(m).padStart(2, '0')}`;
 }
 
-export function todayIso(): string {
-  return new Date().toISOString().slice(0, 10);
+export function todayIso(timezone?: string): string {
+  if (timezone) {
+    const parts = new Intl.DateTimeFormat('en-CA', {
+      timeZone: timezone,
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    }).formatToParts(new Date());
+    const part = (type: string) => parts.find((item) => item.type === type)?.value ?? '';
+    return `${part('year')}-${part('month')}-${part('day')}`;
+  }
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
 }
 
 export function addDaysIso(iso: string, days: number): string {
-  const date = new Date(`${iso}T12:00:00`);
-  date.setDate(date.getDate() + days);
+  const [year, month, day] = iso.split('-').map(Number);
+  const date = new Date(Date.UTC(year, month - 1, day + days));
   return date.toISOString().slice(0, 10);
 }

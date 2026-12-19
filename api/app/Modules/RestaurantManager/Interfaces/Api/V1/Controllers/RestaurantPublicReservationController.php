@@ -16,6 +16,7 @@ use App\Modules\RestaurantManager\Interfaces\Api\V1\Requests\RestaurantPublicRes
 use App\Modules\RestaurantManager\Interfaces\Api\V1\Requests\StoreRestaurantPublicReservationRequest;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 
 /**
  * #10165 — Réservation de table PUBLIQUE depuis la page par slug.
@@ -83,8 +84,13 @@ class RestaurantPublicReservationController extends Controller
                 // deux formes (`H:i` et `H:i:s`).
                 $opensAt = Carbon::parse($day->toDateString().' '.$hour->opens_at, $timezone);
                 $closesAt = Carbon::parse($day->toDateString().' '.$hour->closes_at, $timezone);
+                $now = Carbon::now($timezone);
 
                 for ($slot = $opensAt->copy(); $slot->lt($closesAt); $slot->addMinutes(self::SLOT_STEP_MINUTES)) {
+                    if ($slot->lt($now)) {
+                        continue;
+                    }
+
                     $reserved = $this->reservedCovers($branch, $slot);
                     $slots[] = [
                         'time' => $slot->format('H:i'),
@@ -111,44 +117,53 @@ class RestaurantPublicReservationController extends Controller
         $validated = $request->validated();
 
         return $this->resolver->within($slug, function (RestaurantBranch $branch) use ($validated): JsonResponse {
-            $idempotencyKey = isset($validated['idempotency_key']) && is_string($validated['idempotency_key']) && $validated['idempotency_key'] !== ''
-                ? $validated['idempotency_key']
-                : null;
+            return DB::transaction(function () use ($branch, $validated): JsonResponse {
+                // Serialize les demandes d'une même branche avant le contrôle
+                // de capacité : deux réservations concurrentes ne peuvent pas
+                // toutes deux consommer les mêmes places disponibles.
+                $branch = RestaurantBranch::query()
+                    ->whereKey($branch->getKey())
+                    ->lockForUpdate()
+                    ->firstOrFail();
+                $idempotencyKey = isset($validated['idempotency_key']) && is_string($validated['idempotency_key']) && $validated['idempotency_key'] !== ''
+                    ? $validated['idempotency_key']
+                    : null;
 
-            if ($idempotencyKey !== null) {
-                $existing = RestaurantReservation::query()
-                    ->where('idempotency_key', $idempotencyKey)
-                    ->first();
+                if ($idempotencyKey !== null) {
+                    $existing = RestaurantReservation::query()
+                        ->where('idempotency_key', $idempotencyKey)
+                        ->first();
 
-                if ($existing instanceof RestaurantReservation) {
-                    return $this->publicPayload($existing, false);
+                    if ($existing instanceof RestaurantReservation) {
+                        return $this->publicPayload($existing, false);
+                    }
                 }
-            }
 
-            $timezone = (string) ($branch->timezone ?: 'UTC');
-            $reservedAt = Carbon::parse((string) $validated['reserved_at'])->setTimezone($timezone);
-            $covers = (int) $validated['covers'];
+                $timezone = (string) ($branch->timezone ?: 'UTC');
+                $reservedAt = Carbon::parse((string) $validated['reserved_at'])->setTimezone($timezone);
+                $covers = (int) $validated['covers'];
 
-            // Capacité : la somme des couverts déjà réservés sur la fenêtre ±2 h
-            // ne peut pas dépasser la capacité totale des tables actives.
-            if (($this->reservedCovers($branch, $reservedAt) + $covers) > $this->branchCapacity($branch, 1)) {
-                abort(409, __('restaurant.public_reservation.slot_full'));
-            }
+                // Capacité : la somme des couverts déjà réservés sur la fenêtre ±2 h
+                // ne peut pas dépasser la capacité totale des tables actives.
+                if (($this->reservedCovers($branch, $reservedAt) + $covers) > $this->branchCapacity($branch, 1)) {
+                    abort(409, __('restaurant.public_reservation.slot_full'));
+                }
 
-            $reservation = RestaurantReservation::query()->create([
-                'branch_id' => $branch->getAttribute('id'),
-                'contact_name' => (string) $validated['contact_name'],
-                'contact_phone' => (string) $validated['contact_phone'],
-                'reserved_at' => $reservedAt,
-                'covers' => $covers,
-                'status' => ReservationStatus::PENDING->value,
-                'notes_redacted' => isset($validated['note']) && is_string($validated['note']) && trim($validated['note']) !== ''
-                    ? mb_substr(trim($validated['note']), 0, 500)
-                    : null,
-                'idempotency_key' => $idempotencyKey,
-            ]);
+                $reservation = RestaurantReservation::query()->create([
+                    'branch_id' => $branch->getAttribute('id'),
+                    'contact_name' => (string) $validated['contact_name'],
+                    'contact_phone' => (string) $validated['contact_phone'],
+                    'reserved_at' => $reservedAt,
+                    'covers' => $covers,
+                    'status' => ReservationStatus::PENDING->value,
+                    'notes_redacted' => isset($validated['note']) && is_string($validated['note']) && trim($validated['note']) !== ''
+                        ? mb_substr(trim($validated['note']), 0, 500)
+                        : null,
+                    'idempotency_key' => $idempotencyKey,
+                ]);
 
-            return $this->publicPayload($reservation, true);
+                return $this->publicPayload($reservation, true);
+            }, 3);
         });
     }
 

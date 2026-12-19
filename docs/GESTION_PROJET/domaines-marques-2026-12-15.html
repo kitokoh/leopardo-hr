@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Domaines des marques — disponibilité mesurée</title>
+<style>
+:root{--bg:#0f1115;--panel:#171a21;--line:#2a303b;--txt:#e6e9ef;--muted:#8b93a3;--ok:#3fb950;--bad:#f85149;--unk:#8b93a3;--accent:#58a6ff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:900px;margin:0 auto;padding:40px 24px 72px}
+.eyebrow{color:var(--muted);font-size:12px;letter-spacing:.09em;text-transform:uppercase;font-weight:600}
+h1{margin:8px 0 6px;font-size:29px;letter-spacing:-.02em;font-weight:650}
+.sub{color:var(--muted);font-size:14px;margin-bottom:30px}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;background:#1d222b;padding:1.5px 5px;border-radius:4px;color:var(--accent)}
+.hero{display:flex;gap:14px;margin-bottom:32px;flex-wrap:wrap}
+.kpi{flex:1;min-width:170px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.kpi .k{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.06em;font-weight:600}
+.kpi .v{font-size:26px;font-weight:650;margin-top:6px;font-variant-numeric:tabular-nums}
+.kpi .v.ok{color:var(--ok)} .kpi .v.bad{color:var(--bad)}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-bottom:8px}
+th{text-align:left;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.06em;font-weight:600;padding:9px 10px;border-bottom:1px solid var(--line)}
+th.r{text-align:right}
+td{padding:11px 10px;border-bottom:1px solid var(--line)}
+td.r{text-align:right}
+tr:last-child td{border-bottom:none}
+tbody tr:hover{background:#1d222b}
+td.vt{color:var(--muted);font-size:13.5px}
+td.brand{font-weight:650}
+s{color:#5c6470;font-size:13px}
+.d{display:inline-block;padding:2px 9px;border-radius:20px;font-size:11.5px;font-weight:650;letter-spacing:.03em}
+.d.ok{background:rgba(63,185,80,.14);color:var(--ok)}
+.d.bad{background:rgba(248,81,73,.13);color:var(--bad)}
+.d.unk{background:rgba(139,147,163,.14);color:var(--unk)}
+.note{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--bad);border-radius:8px;padding:14px 18px;margin:22px 0;font-size:14px}
+.note.good{border-left-color:var(--ok)}
+.note strong{color:var(--txt)}
+.note .why{color:var(--muted);font-size:13.5px;margin-top:6px}
+h2{font-size:14px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:650;margin:34px 0 12px}
+footer{margin-top:40px;padding-top:18px;border-top:1px solid var(--line);color:var(--muted);font-size:12.5px}
+</style></head><body><div class=wrap>
+<div class=eyebrow>Leopardo · décision de marque</div>
+<h1>Domaines des marques verticales</h1>
+<div class=sub>Disponibilité mesurée par RDAP le 2026-12-15 · outil <code>check-brand-domain-availability.py</code></div>
+
+<div class=hero>
+  <div class=kpi><div class=k>Marques en <code>.app</code></div><div class="v ok">5 / 8</div><div class=sub style="margin:4px 0 0;font-size:12.5px">libres à l'achat</div></div>
+  <div class=kpi><div class=k>Pris partout</div><div class="v bad">1</div><div class=sub style="margin:4px 0 0;font-size:12.5px">khedma</div></div>
+  <div class=kpi><div class=k>Endpoints RDAP</div><div class="v ok">3/3</div><div class=sub style="margin:4px 0 0;font-size:12.5px">validés par auto-test</div></div>
+</div>
+
+<h2>Mesure par verticale</h2>
+<table>
+<thead><tr><th>Verticale</th><th>Nom de la branche morte</th><th>Nom sur <code>main</code></th><th class=r>.app</th><th class=r>.com</th><th class=r>.africa</th></tr></thead>
+<tbody>
+<tr><td class=vt>Restaurants</td><td><s>Tablo</s></td><td class=brand>Zawqa</td><td><span class="d ok">libre</span></td><td><span class="d bad">pris</span></td><td><span class="d ok">libre</span></td></tr><tr><td class=vt>Retail / Marché</td><td><s>Soko</s></td><td class=brand>Tijaroq</td><td><span class="d ok">libre</span></td><td><span class="d ok">libre</span></td><td><span class="d ok">libre</span></td></tr><tr><td class=vt>Séjours</td><td><s>Sejora</s></td><td class=brand>Rouvana</td><td><span class="d ok">libre</span></td><td><span class="d bad">pris</span></td><td><span class="d ok">libre</span></td></tr><tr><td class=vt>Entreprises / Trade</td><td><s>Prosource</s></td><td class=brand>Daryli</td><td><span class="d ok">libre</span></td><td><span class="d ok">libre</span></td><td><span class="d ok">libre</span></td></tr><tr><td class=vt>Voyages</td><td><s>Tikeo</s></td><td class=brand>Rihlo</td><td><span class="d ok">libre</span></td><td><span class="d bad">pris</span></td><td><span class="d ok">libre</span></td></tr><tr><td class=vt>Pharmacies</td><td><s>Officina</s></td><td class=brand>Pharmax</td><td><span class="d bad">pris</span></td><td><span class="d bad">pris</span></td><td><span class="d ok">libre</span></td></tr><tr><td class=vt>Mobilité / VTC</td><td><s>Korsa</s></td><td class=brand>Rimaya</td><td><span class="d bad">pris</span></td><td><span class="d bad">pris</span></td><td><span class="d ok">libre</span></td></tr><tr><td class=vt>Emploi</td><td><s>Postul.jobs</s></td><td class=brand>Khedma</td><td><span class="d bad">pris</span></td><td><span class="d bad">pris</span></td><td><span class="d bad">pris</span></td></tr>
+</tbody></table>
+
+<div class="note good">
+<strong>5 marques sur 8 sont libres en <code>.app</code>.</strong>
+<div class=why>Zawqa, Tijaroq, Rouvana, Daryli, Rihlo. Pharmax et Rimaya ne sont libres qu'en <code>.africa</code>, Khedma nulle part.</div>
+</div>
+
+<div class=note>
+<strong>Un endpoint RDAP faux rend 404 pour TOUT — donc « disponible » pour tout.</strong>
+<div class=why>Deux endpoints invalides ont été trouvés pendant la mesure : <code>www.registry.google</code> et
+<code>rdap.identitydigital.services</code> pour <code>.africa</code>. Ils annonçaient chaque domaine libre.
+D'où le contrôle obligatoire : chaque endpoint doit voir <code>google.app</code> / <code>google.africa</code> /
+<code>google.com</code> comme enregistré, sinon sa colonne entière passe en « indéterminé ».</div>
+</div>
+
+<footer>
+Les domaines sont mesurés sur l'arbre commité de <code>main</code> ; les noms viennent de
+<code>front/web/src/modules/public-surfaces/copy/surfaces-copy.ts</code>. Aucun statut n'est estimé.
+</footer>
+</div></body></html>

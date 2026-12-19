@@ -7,6 +7,7 @@ namespace App\Modules\Salon\Infrastructure\Services;
 use App\Modules\Salon\Domain\Exceptions\SalonAppointmentConflictException;
 use App\Modules\Salon\Domain\Exceptions\SalonInvalidTransitionException;
 use App\Modules\Salon\Domain\Models\SalonAppointment;
+use App\Modules\Salon\Domain\Models\SalonStaffMember;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
@@ -14,9 +15,8 @@ use Illuminate\Support\Facades\DB;
  * Invariants métier des rendez-vous — issue #10239.
  *
  * - Anti-double-réservation : deux rendez-vous ACTIFS du même coiffeur ne se
- *   recouvrent jamais. La vérification est faite DANS une transaction avec
- *   `lockForUpdate()` sur les rendez-vous du coiffeur : deux requêtes
- *   concurrentes sur le même créneau ne peuvent pas toutes deux réussir.
+ *   recouvrent jamais. La transaction verrouille la ligne du coiffeur avant
+ *   de vérifier les créneaux, y compris quand aucun rendez-vous n'existe encore.
  * - Machine à états bornée (spec §2) :
  *     pending    → confirmed | cancelled
  *     confirmed  → completed | cancelled | no_show
@@ -52,10 +52,23 @@ final class SalonAppointmentService
     public function create(string $companyId, array $attributes): SalonAppointment
     {
         return DB::transaction(function () use ($companyId, $attributes): SalonAppointment {
-            $start = Carbon::parse((string) $attributes['start_at']);
-            $end = Carbon::parse((string) $attributes['end_at']);
+            $startValue = $attributes['start_at'];
+            $endValue = $attributes['end_at'];
+            $start = $startValue instanceof \DateTimeInterface
+                ? Carbon::instance($startValue)
+                : Carbon::parse((string) $startValue);
+            $end = $endValue instanceof \DateTimeInterface
+                ? Carbon::instance($endValue)
+                : Carbon::parse((string) $endValue);
+            // PostgreSQL timestampTz columns are persisted with the connection
+            // timezone (UTC); normalize before both the SQL comparison and insert.
+            $start->setTimezone('UTC');
+            $end->setTimezone('UTC');
             $staffId = (int) $attributes['staff_id'];
 
+            // Verrouiller la ligne du coiffeur sérialise aussi les premières
+            // réservations, quand aucun rendez-vous existant ne peut être verrouillé.
+            $this->lockStaff($companyId, $staffId);
             $this->assertNoConflict($companyId, $staffId, $start, $end);
 
             /** @var SalonAppointment $appointment */
@@ -81,15 +94,25 @@ final class SalonAppointmentService
         return DB::transaction(function () use ($appointment, $start, $end, $staffId): SalonAppointment {
             $targetStaffId = $staffId ?? (int) $appointment->staff_id;
 
+            $this->lockStaff((string) $appointment->company_id, $targetStaffId);
+            /** @var SalonAppointment $lockedAppointment */
+            $lockedAppointment = SalonAppointment::query()
+                ->where('company_id', $appointment->company_id)
+                ->whereKey($appointment->getKey())
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            $start = $start->copy()->setTimezone('UTC');
+            $end = $end->copy()->setTimezone('UTC');
             $this->assertNoConflict(
-                (string) $appointment->company_id,
+                (string) $lockedAppointment->company_id,
                 $targetStaffId,
                 $start,
                 $end,
-                (int) $appointment->id,
+                (int) $lockedAppointment->id,
             );
 
-            $appointment->update([
+            $lockedAppointment->update([
                 'staff_id' => $targetStaffId,
                 'start_at' => $start,
                 'end_at' => $end,
@@ -98,7 +121,7 @@ final class SalonAppointmentService
                 'status' => SalonAppointment::STATUS_PENDING,
             ]);
 
-            return $appointment->refresh();
+            return $lockedAppointment->refresh();
         });
     }
 
@@ -114,11 +137,21 @@ final class SalonAppointmentService
         return $appointment->refresh();
     }
 
+    private function lockStaff(string $companyId, int $staffId): void
+    {
+        SalonStaffMember::query()
+            ->where('company_id', $companyId)
+            ->whereKey($staffId)
+            ->lockForUpdate()
+            ->firstOrFail();
+    }
+
     /**
      * Refuse tout chevauchement d'agenda du coiffeur (409).
      *
-     * Le verrou porte sur les rendez-vous du coiffeur : la seconde transaction
-     * attend la première, puis voit le rendez-vous qu'elle vient d'insérer.
+     * La ligne du coiffeur est verrouillée par create()/reschedule() avant
+     * cette vérification ; les lignes de rendez-vous correspondantes sont
+     * aussi verrouillées quand elles existent.
      */
     public function assertNoConflict(
         string $companyId,

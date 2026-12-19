@@ -73,6 +73,7 @@ class SalonPublicController extends Controller
                     'email' => $salon->email,
                     'description' => $salon->description,
                     'timezone' => $salon->timezone,
+                    'current_date' => Carbon::now((string) $salon->timezone)->toDateString(),
                     'currency' => $salon->currency,
                     'cover_image_url' => $salon->cover_image_url,
                 ],

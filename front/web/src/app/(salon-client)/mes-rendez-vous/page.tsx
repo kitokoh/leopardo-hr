@@ -14,6 +14,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { ApiError } from '@/lib/api-client';
+import { getPreferredLocale } from '@/lib/i18n';
+import { getSalonCopy } from '@/lib/i18n/salon';
 import {
   addDaysIso,
   cancelMyAppointment,
@@ -41,6 +43,7 @@ import {
 type Tab = 'upcoming' | 'past';
 
 export default function MyAppointmentsPage() {
+  const copy = getSalonCopy(getPreferredLocale());
   const { salon, loading: salonLoading, error: salonError } = useCurrentSalon();
   const [tab, setTab] = useState<Tab>('upcoming');
   const [items, setItems] = useState<SalonAppointment[]>([]);
@@ -50,7 +53,7 @@ export default function MyAppointmentsPage() {
 
   // Déplacement
   const [moving, setMoving] = useState<SalonAppointment | null>(null);
-  const [moveDate, setMoveDate] = useState(todayIso());
+  const [moveDate, setMoveDate] = useState('');
   const [moveSlots, setMoveSlots] = useState<SalonSlot[]>([]);
   const [moveLoading, setMoveLoading] = useState(false);
   const [moveError, setMoveError] = useState<string | null>(null);
@@ -117,6 +120,8 @@ export default function MyAppointmentsPage() {
       setMoveError(
         err instanceof ApiError && err.status === 409
           ? 'Ce créneau vient d’être pris. Choisissez-en un autre.'
+          : err instanceof ApiError && err.status === 422
+            ? copy.unavailableSlot
           : 'Le déplacement a échoué.',
       );
     } finally {
@@ -204,7 +209,7 @@ export default function MyAppointmentsPage() {
         ) : (
           items.map((appointment) => {
             const isFuture = new Date(appointment.start_at).getTime() > Date.now();
-            const canAct = isFuture && appointment.status !== 'cancelled' && appointment.status !== 'completed';
+            const canAct = isFuture && ['pending', 'confirmed'].includes(appointment.status);
 
             return (
               <SalonCard key={appointment.id}>
@@ -228,8 +233,9 @@ export default function MyAppointmentsPage() {
                       variant="outline"
                       onClick={() => {
                         setMoving(appointment);
-                        setMoveDate(todayIso());
-                        void loadMoveSlots(appointment, todayIso());
+                        const today = todayIso(salon.timezone);
+                        setMoveDate(today);
+                        void loadMoveSlots(appointment, today);
                       }}
                     >
                       Déplacer
@@ -269,7 +275,7 @@ export default function MyAppointmentsPage() {
             </div>
 
             <div className="mt-4 -mx-1 flex gap-2 overflow-x-auto pb-2">
-              {Array.from({ length: 14 }, (_, i) => addDaysIso(todayIso(), i)).map((day) => {
+              {Array.from({ length: 14 }, (_, i) => addDaysIso(todayIso(salon.timezone), i)).map((day) => {
                 const d = new Date(`${day}T12:00:00`);
                 const active = day === moveDate;
                 return (
