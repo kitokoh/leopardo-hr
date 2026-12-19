@@ -29,7 +29,7 @@ Le portail **Leopardo Découvrir** agrège ces verticales pour le test tout-en-u
 
 Les scripts `VID-05`, `VID-06`, `VID-07`, `VID-08`, `VID-12`, `VID-25`, `VID-26`, `VID-27`, `VID-28` et `VID-32` présentent des modules professionnels Leopardo (restaurant, agence de voyage, pharmacie, hôtellerie, VTC ou négoce). Ils restent des films B2B. Leur champ `brand_identity` dans `scripts-video.json` indique la marque grand public à employer **uniquement si une capture ou un parcours public de cette verticale apparaît**; il n'en fait pas une publicité B2C autonome.
 
-`VID-36` présente bien une boutique publique sous **Tijaroq** et l'espace de gestion sous **Leopardo**. Les deux marques doivent rester distinctes dans les captures et le montage. Le kit ne contient pas encore de film grand public autonome pour Zawqa, Rihlo, Pharmax, Rouvana, Daryli, Rimaya ou Khedma. Ne pas leur attribuer les films B2B comme s'ils étaient ces campagnes. En particulier, Khedma existe dans le produit mais n'a pas encore de script vidéo dédié.
+`VID-36` présente bien une boutique publique sous **Tijaroq** et l'espace de gestion professionnel dans son propre contexte B2B. Les deux identités ne doivent pas se mélanger dans une création destinée au public Tijaroq. Des scripts de préproduction B2C dédiés aux huit vitrines figurent maintenant dans [`CAMPAGNES_GRAND_PUBLIC.md`](CAMPAGNES_GRAND_PUBLIC.md). Ils ne sont ni des vidéos tournées ni des preuves de parcours actifs. Ne pas réutiliser les films B2B comme campagnes B2C; les captures, CTA et interactions exigent encore leur validation au build retenu.
 
 ## Règles de production
 
