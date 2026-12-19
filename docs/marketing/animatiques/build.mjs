@@ -12,6 +12,19 @@ const suiteFile = resolve(suiteDir, 'SCRIPTS_VIDEOS_SUITE.md');
 const shortsFile = resolve(suiteDir, 'SCRIPTS_VIDEOS_COURTES.md');
 const wide = '16:9';
 const tall = '9:16';
+const PUBLIC_BRANDS_BY_CODE = {
+  D1: 'Zawqa', D2: 'Tijaroq', D3: 'Rouvana', D4: 'Pharmax', D8: 'Rimaya', D10: 'Rihlo',
+};
+const PUBLIC_BRANDS_BY_SUBJECT = {
+  restaurant: 'Zawqa', restauration: 'Zawqa',
+  retail: 'Tijaroq',
+  hotellerie: 'Rouvana', hebergement: 'Rouvana',
+  trade: 'Daryli',
+  travel: 'Rihlo', voyage: 'Rihlo',
+  pharmacie: 'Pharmax',
+  vtc: 'Rimaya',
+  careers: 'Khedma', emploi: 'Khedma',
+};
 const read = (file) => readFileSync(file, 'utf8').replaceAll('\r\n', '\n');
 const records = new Map();
 
@@ -52,7 +65,8 @@ const marketingEntries = marketingData.scripts.map((script) => ({
 const suite = read(suiteFile);
 const suiteEntries = [];
 const addSuite = (id, title, duration, options = {}) => suiteEntries.push({
-  id, title, duration, ratio: wide, source: suiteFile, segment: 'entreprise', ...options,
+  id, title, duration, ratio: wide, source: suiteFile, segment: 'entreprise',
+  brandName: PUBLIC_BRANDS_BY_CODE[id] || 'Leopardo', ...options,
 });
 
 for (const match of suite.matchAll(/^### (?:6\.\d+ )?([A-E]\d+)\. « (.+?) »[^\n]*$/gm)) {
@@ -117,6 +131,7 @@ const briefEntries = readdirSync(resolve(briefsDir, 'briefs')).filter((name) => 
     id, title: subject.replaceAll('-', ' ') + ' · ' + platform,
     duration, ratio: platform === 'tiktok' ? tall : platform === 'linkedin' && category === 'publicite' ? '1:1' : wide,
     source, segment: brief.match(/^\| Segment \| `([a-z-]+)`/m)?.[1],
+    brandName: PUBLIC_BRANDS_BY_SUBJECT[subject] || 'Leopardo',
   };
 });
 
@@ -155,11 +170,13 @@ function revise(entry) {
   const angle = records.get(entry.id);
   assert(angle, 'Mise à jour éditoriale manquante : ' + entry.id);
   records.delete(entry.id);
+  const brandName = entry.brandName || 'Leopardo';
+  entry = { ...entry, brandName };
   const { id, duration, segment, originalStarts } = entry;
   const action = resourceActions[id] || (entry.ctaKind === 'aucun' ? 'Leopardo' : actions[segment]);
   assert(action, 'Segment inconnu : ' + segment);
-  const opening = { start: 0, label: angle.hook, direction: entry.brandName !== 'Leopardo'
-    ? 'Ouvrir sous l’identité publique ' + entry.brandName + '; utiliser uniquement les ressources visuelles réelles de cette vitrine.'
+  const opening = { start: 0, label: angle.hook, direction: brandName !== 'Leopardo'
+    ? 'Ouvrir sous l’identité publique ' + brandName + '; utiliser uniquement les ressources visuelles réelles de cette vitrine.'
     : 'Poser le contexte par un plan ou un carton lisible.' };
   const closing = {
     label: segment === 'activation' ? angle.proof : action,
@@ -248,9 +265,11 @@ function emit(path, content) {
 const template = read(resolve(here, 'player.html'));
 const results = families.map((family) => {
   const entries = family.entries.map(revise);
-  for (const { id, ratio, source, duration, scenes } of entries) {
+  for (const { id, ratio, source, duration, scenes, brandName } of entries) {
     assert(existsSync(source), 'Source introuvable : ' + source);
     assert([wide, tall, '1:1'].includes(ratio), 'Format inconnu : ' + id);
+    assert(typeof brandName === 'string' && brandName.trim(), 'Identité de marque absente : ' + id);
+    assert(!JSON.stringify(scenes).includes('undefined'), 'Valeur undefined dans les plans : ' + id);
     assert(scenes.every((scene, i) => scene.start < duration && (!i || scene.start > scenes[i - 1].start)), id);
   }
   return { family, entries };
