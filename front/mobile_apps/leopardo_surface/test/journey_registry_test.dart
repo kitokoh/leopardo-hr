@@ -40,11 +40,10 @@ void main() {
     });
 
     test('les types de découverte sont uniques', () {
-      final types =
-          journeyVerticals
-              .map((v) => v.discoveryType)
-              .whereType<String>()
-              .toList();
+      final types = journeyVerticals
+          .map((v) => v.discoveryType)
+          .whereType<String>()
+          .toList();
 
       expect(types.toSet(), hasLength(types.length));
     });

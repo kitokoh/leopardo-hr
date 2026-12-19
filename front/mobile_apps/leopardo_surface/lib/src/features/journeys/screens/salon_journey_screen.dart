@@ -85,9 +85,7 @@ class _SalonJourneyScreenState extends ConsumerState<SalonJourneyScreen> {
     final serviceId = _serviceId;
     if (salon == null || serviceId == null) return;
     try {
-      final slots = await ref
-          .read(salonGatewayProvider)
-          .availability(
+      final slots = await ref.read(salonGatewayProvider).availability(
             slug: salon.slug,
             serviceId: serviceId,
             date: _date,
@@ -134,9 +132,7 @@ class _SalonJourneyScreenState extends ConsumerState<SalonJourneyScreen> {
       _success = null;
     });
     try {
-      await ref
-          .read(salonGatewayProvider)
-          .book(
+      await ref.read(salonGatewayProvider).book(
             slug: salon.slug,
             serviceId: serviceId,
             slot: slot,
@@ -232,17 +228,16 @@ class _SalonJourneyScreenState extends ConsumerState<SalonJourneyScreen> {
                 else ...[
                   DropdownButtonFormField<int>(
                     value: _serviceId,
-                    items:
-                        salon.services
-                            .map(
-                              (item) => DropdownMenuItem(
-                                value: item.id,
-                                child: Text(
-                                  '${item.name} · ${item.durationMin} min · ${(item.priceCents / 100).toStringAsFixed(2)} ${salon.currency}',
-                                ),
-                              ),
-                            )
-                            .toList(),
+                    items: salon.services
+                        .map(
+                          (item) => DropdownMenuItem(
+                            value: item.id,
+                            child: Text(
+                              '${item.name} · ${item.durationMin} min · ${(item.priceCents / 100).toStringAsFixed(2)} ${salon.currency}',
+                            ),
+                          ),
+                        )
+                        .toList(),
                     onChanged: (value) {
                       setState(() => _serviceId = value);
                       _loadAvailability();
@@ -286,23 +281,21 @@ class _SalonJourneyScreenState extends ConsumerState<SalonJourneyScreen> {
                   if (_slots.isEmpty) Text(strings.t('salonNoSlots')),
                   Wrap(
                     spacing: 8,
-                    children:
-                        _slots.map((slot) {
-                          final label = MaterialLocalizations.of(
-                            context,
-                          ).formatTimeOfDay(
-                            TimeOfDay(
-                              hour: slot.venueHour,
-                              minute: slot.venueMinute,
-                            ),
-                          );
-                          return ChoiceChip(
-                            label: Text(label),
-                            selected: _selectedSlot == slot,
-                            onSelected:
-                                (_) => setState(() => _selectedSlot = slot),
-                          );
-                        }).toList(),
+                    children: _slots.map((slot) {
+                      final label = MaterialLocalizations.of(
+                        context,
+                      ).formatTimeOfDay(
+                        TimeOfDay(
+                          hour: slot.venueHour,
+                          minute: slot.venueMinute,
+                        ),
+                      );
+                      return ChoiceChip(
+                        label: Text(label),
+                        selected: _selectedSlot == slot,
+                        onSelected: (_) => setState(() => _selectedSlot = slot),
+                      );
+                    }).toList(),
                   ),
                   const SizedBox(height: 16),
                   TextField(
@@ -330,13 +323,12 @@ class _SalonJourneyScreenState extends ConsumerState<SalonJourneyScreen> {
                   const SizedBox(height: 16),
                   FilledButton.icon(
                     onPressed: _booking ? null : () => _book(strings),
-                    icon:
-                        _booking
-                            ? const SizedBox.square(
-                              dimension: 18,
-                              child: CircularProgressIndicator(strokeWidth: 2),
-                            )
-                            : const Icon(Icons.event_available),
+                    icon: _booking
+                        ? const SizedBox.square(
+                            dimension: 18,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : const Icon(Icons.event_available),
                     label: Text(strings.t('salonBook')),
                   ),
                 ],
@@ -363,15 +355,14 @@ class _Notice extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(top: 12),
-    child: Text(
-      text,
-      style: TextStyle(
-        color:
-            isError
+        padding: const EdgeInsets.only(top: 12),
+        child: Text(
+          text,
+          style: TextStyle(
+            color: isError
                 ? Theme.of(context).colorScheme.error
                 : Theme.of(context).colorScheme.primary,
-      ),
-    ),
-  );
+          ),
+        ),
+      );
 }

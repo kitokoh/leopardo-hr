@@ -4,10 +4,10 @@ import 'journey_http.dart';
 /// Types réellement acceptés par `POST /public/contact-requests`.
 ///
 /// Mesuré sur `PublicProfileLocator::types()` (qui agrège les
-/// `PublicProfileResolver` des verticales) au 2026-11-24 :
-/// `hospitality_property`, `restaurant`, `retail_shop`, `showcase`,
-/// `trade_company`, `vtc_operator`. `pharmacy` n'y figure PAS — une demande
-/// pour une pharmacie est refusée en 422, donc l'app ne doit pas la proposer.
+/// `PublicProfileResolver` des verticales) :
+/// `hospitality_property`, `pharmacy`, `restaurant`, `retail_shop`,
+/// `showcase`, `trade_company`, `vtc_operator`. La pharmacie a rejoint la
+/// liste lorsque son résolveur public opt-in a été enregistré.
 ///
 /// Cette liste est verrouillée par `test/journey_registry_test.dart` : une
 /// verticale du registre qui déclarerait un `contactTargetType` absent d'ici
@@ -148,10 +148,9 @@ class ContactRequestGateway {
     // de preuve de dépôt, pas de piste de suivi (il n'existe pas de suivi
     // public des demandes).
     return JourneyConfirmation(
-      reference:
-          reference is String && reference.isNotEmpty
-              ? reference
-              : idempotencyKey,
+      reference: reference is String && reference.isNotEmpty
+          ? reference
+          : idempotencyKey,
       status: status is String ? status : null,
     );
   }

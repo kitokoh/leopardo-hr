@@ -16,12 +16,12 @@ class SalonCardData {
   final String? description;
 
   factory SalonCardData.fromJson(Map raw) => SalonCardData(
-    id: _asInt(raw['id']),
-    name: raw['name']?.toString() ?? '',
-    durationMin: _asInt(raw['duration_min']),
-    priceCents: _asInt(raw['price_cents']),
-    description: raw['description']?.toString(),
-  );
+        id: _asInt(raw['id']),
+        name: raw['name']?.toString() ?? '',
+        durationMin: _asInt(raw['duration_min']),
+        priceCents: _asInt(raw['price_cents']),
+        description: raw['description']?.toString(),
+      );
 }
 
 class SalonStaffData {
@@ -32,10 +32,10 @@ class SalonStaffData {
   final String? title;
 
   factory SalonStaffData.fromJson(Map raw) => SalonStaffData(
-    id: _asInt(raw['id']),
-    name: raw['name']?.toString() ?? '',
-    title: raw['title']?.toString(),
-  );
+        id: _asInt(raw['id']),
+        name: raw['name']?.toString() ?? '',
+        title: raw['title']?.toString(),
+      );
 }
 
 class SalonSlotData {
@@ -97,10 +97,9 @@ class SalonPublicData {
   final List<SalonStaffData> staff;
 
   factory SalonPublicData.fromJson(Map<String, dynamic> json) {
-    final salon =
-        json['salon'] is Map
-            ? Map<String, dynamic>.from(json['salon'] as Map)
-            : const <String, dynamic>{};
+    final salon = json['salon'] is Map
+        ? Map<String, dynamic>.from(json['salon'] as Map)
+        : const <String, dynamic>{};
     final services =
         json['services'] is List ? json['services'] as List : const [];
     final staff = json['staff'] is List ? json['staff'] as List : const [];

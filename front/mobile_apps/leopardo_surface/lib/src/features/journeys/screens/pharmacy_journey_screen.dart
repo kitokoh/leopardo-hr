@@ -101,10 +101,9 @@ class _PharmacyJourneyScreenState extends ConsumerState<PharmacyJourneyScreen> {
     return JourneyScaffold(
       strings: strings,
       title: strings.t('journeyVerticalPharmacy'),
-      child:
-          _selected != null
-              ? _detailView(strings, _selected!)
-              : _directoryView(strings),
+      child: _selected != null
+          ? _detailView(strings, _selected!)
+          : _directoryView(strings),
     );
   }
 
@@ -193,10 +192,9 @@ class _PharmacyJourneyScreenState extends ConsumerState<PharmacyJourneyScreen> {
               Text(
                 duty,
                 style: AppTypography.caption.copyWith(
-                  color:
-                      pharmacy.onDuty == true
-                          ? AppColors.success
-                          : AppColors.textSecondaryFor(context),
+                  color: pharmacy.onDuty == true
+                      ? AppColors.success
+                      : AppColors.textSecondaryFor(context),
                 ),
               ),
           ],
@@ -250,16 +248,14 @@ class _PharmacyJourneyScreenState extends ConsumerState<PharmacyJourneyScreen> {
         ],
         const SizedBox(height: 20),
         OutlinedButton.icon(
-          onPressed:
-              () => Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder:
-                      (_) => ContactRequestScreen(
-                        type: 'pharmacy',
-                        slug: pharmacy.slug,
-                      ),
-                ),
+          onPressed: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) => ContactRequestScreen(
+                type: 'pharmacy',
+                slug: pharmacy.slug,
               ),
+            ),
+          ),
           icon: const Icon(Icons.mail_outline, size: 18),
           label: Text(strings.t('journeyTitleContact')),
         ),
