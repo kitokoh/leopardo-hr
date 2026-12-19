@@ -32,6 +32,7 @@ on:
           - api-only
           - fronts-only
           - surfaces-only
+          - preflight
         default: all
 
 permissions:
@@ -97,6 +98,11 @@ jobs:
             TARGET="${{ github.event.inputs.target || 'all' }}"
           fi
           case "${TARGET}" in
+            preflight)
+              echo "deploy_api=false" >> "$GITHUB_OUTPUT"
+              echo "deploy_fronts=false" >> "$GITHUB_OUTPUT"
+              echo "deploy_surfaces=false" >> "$GITHUB_OUTPUT"
+              ;;
             all)
               echo "deploy_api=true" >> "$GITHUB_OUTPUT"
               echo "deploy_fronts=true" >> "$GITHUB_OUTPUT"
@@ -232,6 +238,71 @@ jobs:
           fi
           echo "Required checks: all green : OK"
 
+  vps-preflight:
+    name: Read-only VDS & production configuration preflight
+    needs: verify
+    if: github.event_name == 'workflow_dispatch' && github.event.inputs.target == 'preflight'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: production
+    permissions:
+      contents: read
+    steps:
+      - name: Validate deployment prerequisites without changing the VDS
+        shell: bash
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_SSH_PORT: ${{ secrets.VPS_SSH_PORT }}
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          RENDER_API_KEY: ${{ secrets.RENDER_PROD_API_KEY }}
+          RENDER_SERVICE_ID: ${{ secrets.RENDER_PROD_SERVICE_ID }}
+          RENDER_API_BASE_URL: ${{ secrets.PROD_RENDER_API_BASE_URL || 'https://api.render.com/v1' }}
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          STANDBY_DATABASE_URL: ${{ secrets.STANDBY_DATABASE_URL }}
+          BACKUP_AGE_RECIPIENT: ${{ secrets.BACKUP_AGE_RECIPIENT }}
+          B2_BUCKET_NAME: ${{ secrets.B2_BUCKET_NAME }}
+          B2_KEY_ID: ${{ secrets.B2_KEY_ID }}
+          B2_APP_KEY: ${{ secrets.B2_APP_KEY }}
+        run: |
+          set -euo pipefail
+          for name in VPS_HOST VPS_USER VPS_SSH_KEY RENDER_API_KEY RENDER_SERVICE_ID DATABASE_URL BACKUP_AGE_RECIPIENT B2_BUCKET_NAME B2_KEY_ID B2_APP_KEY; do
+            [[ -n "${!name:-}" ]] || { echo "::error::Configuration requise absente : ${name}."; exit 1; }
+          done
+
+          API_ROOT="${RENDER_API_BASE_URL%/}"
+          case "${API_ROOT}" in */v1) ;; *) API_ROOT="${API_ROOT}/v1" ;; esac
+          RENDER_RESPONSE="$(curl -fsS -H "Authorization: Bearer ${RENDER_API_KEY}" \
+            -H 'Accept: application/json' \
+            "${API_ROOT}/services/${RENDER_SERVICE_ID}/env-vars?limit=100")"
+          APP_KEY_PRESENT="$(jq -r '[.[] | .envVar | select(.key=="APP_KEY" and (.value | type=="string" and length>0))] | length' <<<"${RENDER_RESPONSE}")"
+          LIVE_DB_URL="$(jq -r '[.[] | .envVar | select(.key=="DB_URL") | .value][0] // empty' <<<"${RENDER_RESPONSE}")"
+          [[ "${APP_KEY_PRESENT}" == 1 ]] || { echo "::error::Render API n'expose pas APP_KEY; l'initialisation sûre du VDS est impossible."; exit 1; }
+          [[ -n "${LIVE_DB_URL}" ]] || { echo "::error::DB_URL active introuvable dans le service Render."; exit 1; }
+          if [[ "${LIVE_DB_URL}" != "${DATABASE_URL}" && "${LIVE_DB_URL}" != "${STANDBY_DATABASE_URL:-}" ]]; then
+            echo "::error::DB_URL Render ne correspond ni à la primaire ni au secours connus; déploiement refusé."
+            exit 1
+          fi
+          echo "Configuration Render: APP_KEY disponible, DB_URL identifiée (primaire/secours)."
+
+          PORT="${VPS_SSH_PORT:-22}"
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          printf '%s\n' "${VPS_SSH_KEY}" > ~/.ssh/leopardo_vps
+          chmod 600 ~/.ssh/leopardo_vps
+          ssh-keyscan -p "${PORT}" -H "${VPS_HOST}" >> ~/.ssh/known_hosts
+          ssh -i ~/.ssh/leopardo_vps -p "${PORT}" "${VPS_USER}@${VPS_HOST}" 'bash -se' <<'REMOTE'
+          set -euo pipefail
+          docker info >/dev/null
+          docker ps --filter 'label=com.docker.compose.project=semel' \
+            --filter 'label=com.docker.compose.service=caddy' --format '{{.ID}}' | grep -q .
+          test -f /opt/semel/Caddyfile.production
+          test -w /opt/semel/Caddyfile.production
+          if test -d /opt/leopardo; then test -w /opt/leopardo; else test -w /opt; fi
+          echo "SSH, Docker, Caddyfile et droits d'écriture: OK."
+          if test -e /opt/leopardo/.env; then echo "/opt/leopardo/.env présent (identité vérifiée pendant le déploiement)."; else echo "/opt/leopardo/.env absent; le workflow l'initialisera avec la clé et la base live."; fi
+          REMOTE
+
   # ───────────────────────────────────────────────────────────────────────────
   # 1. Build & Push API Docker Image (GHCR) — partagée par API, Worker, Scheduler
   # ───────────────────────────────────────────────────────────────────────────
@@ -303,6 +374,7 @@ jobs:
       url: ${{ vars.PROD_API_BASE_URL }}
     permissions:
       contents: read
+      packages: read
       deployments: write
     steps:
       - name: Checkout tag (infra/vps & postgres init)
@@ -311,10 +383,12 @@ jobs:
           lfs: false
           ref: ${{ needs.verify.outputs.tag }}
           fetch-depth: 1
+          sparse-checkout-cone-mode: false
           sparse-checkout: |
             infra/vps
             api/docker/postgres/init
             dev-hub/tools/register-github-deployment.sh
+            dev-hub/scripts/backup-store.sh
 
       - name: Validate VPS SSH secrets
         shell: bash
@@ -322,14 +396,28 @@ jobs:
           VPS_HOST: ${{ secrets.VPS_HOST }}
           VPS_USER: ${{ secrets.VPS_USER }}
           VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          RENDER_API_KEY: ${{ secrets.RENDER_PROD_API_KEY }}
+          RENDER_SERVICE_ID: ${{ secrets.RENDER_PROD_SERVICE_ID }}
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          BACKUP_AGE_RECIPIENT: ${{ secrets.BACKUP_AGE_RECIPIENT }}
+          B2_BUCKET_NAME: ${{ secrets.B2_BUCKET_NAME }}
+          B2_KEY_ID: ${{ secrets.B2_KEY_ID }}
+          B2_APP_KEY: ${{ secrets.B2_APP_KEY }}
         run: |
           set -euo pipefail
           missing=()
           [[ -z "${VPS_HOST}" ]] && missing+=("secrets.VPS_HOST")
           [[ -z "${VPS_USER}" ]] && missing+=("secrets.VPS_USER")
           [[ -z "${VPS_SSH_KEY}" ]] && missing+=("secrets.VPS_SSH_KEY")
+          [[ -z "${RENDER_API_KEY}" ]] && missing+=("secrets.RENDER_PROD_API_KEY")
+          [[ -z "${RENDER_SERVICE_ID}" ]] && missing+=("secrets.RENDER_PROD_SERVICE_ID")
+          [[ -z "${DATABASE_URL}" ]] && missing+=("secrets.DATABASE_URL")
+          [[ -z "${BACKUP_AGE_RECIPIENT}" ]] && missing+=("secrets.BACKUP_AGE_RECIPIENT")
+          [[ -z "${B2_BUCKET_NAME}" ]] && missing+=("secrets.B2_BUCKET_NAME")
+          [[ -z "${B2_KEY_ID}" ]] && missing+=("secrets.B2_KEY_ID")
+          [[ -z "${B2_APP_KEY}" ]] && missing+=("secrets.B2_APP_KEY")
           if [[ ${#missing[@]} -gt 0 ]]; then
-            echo "::error::Secrets SSH VDS manquants : ${missing[*]} (voir docs/ops/PRODUCTION_VPS_CLOUDFLARE.md)"
+            echo "::error::Secrets de déploiement manquants : ${missing[*]} (voir docs/ops/PRODUCTION_VPS_CLOUDFLARE.md)"
             exit 1
           fi
 
@@ -351,12 +439,73 @@ jobs:
 
           REMOTE_RELEASE="/opt/leopardo/releases/${TAG}"
           ssh -i ~/.ssh/leopardo_vps -p "${PORT}" "${VPS_USER}@${VPS_HOST}" \
-            "mkdir -p '${REMOTE_RELEASE}/infra' '${REMOTE_RELEASE}/api/docker/postgres'"
+            "mkdir -p '${REMOTE_RELEASE}/infra' '${REMOTE_RELEASE}/api/docker/postgres' '${REMOTE_RELEASE}/dev-hub/scripts'"
 
           scp -i ~/.ssh/leopardo_vps -P "${PORT}" -r \
             infra/vps "${VPS_USER}@${VPS_HOST}:${REMOTE_RELEASE}/infra/"
           scp -i ~/.ssh/leopardo_vps -P "${PORT}" -r \
             api/docker/postgres/init "${VPS_USER}@${VPS_HOST}:${REMOTE_RELEASE}/api/docker/postgres/"
+          scp -i ~/.ssh/leopardo_vps -P "${PORT}" \
+            dev-hub/scripts/backup-store.sh "${VPS_USER}@${VPS_HOST}:${REMOTE_RELEASE}/dev-hub/scripts/backup-store.sh"
+
+      - name: Preserve production settings and initialize VDS env
+        shell: bash
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_SSH_PORT: ${{ secrets.VPS_SSH_PORT }}
+          RENDER_API_KEY: ${{ secrets.RENDER_PROD_API_KEY }}
+          RENDER_SERVICE_ID: ${{ secrets.RENDER_PROD_SERVICE_ID }}
+          RENDER_API_BASE_URL: ${{ secrets.PROD_RENDER_API_BASE_URL || 'https://api.render.com/v1' }}
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          STANDBY_DATABASE_URL: ${{ secrets.STANDBY_DATABASE_URL }}
+          BACKUP_AGE_RECIPIENT: ${{ secrets.BACKUP_AGE_RECIPIENT }}
+          B2_BUCKET_NAME: ${{ secrets.B2_BUCKET_NAME }}
+          B2_KEY_ID: ${{ secrets.B2_KEY_ID }}
+          B2_APP_KEY: ${{ secrets.B2_APP_KEY }}
+          TAG: ${{ needs.verify.outputs.tag }}
+        run: |
+          set -euo pipefail
+          PORT="${VPS_SSH_PORT:-22}"
+          API_ROOT="${RENDER_API_BASE_URL%/}"
+          case "${API_ROOT}" in */v1) ;; *) API_ROOT="${API_ROOT}/v1" ;; esac
+
+          RENDER_RESPONSE="$(curl -fsS \
+            -H "Authorization: Bearer ${RENDER_API_KEY}" \
+            -H "Accept: application/json" \
+            "${API_ROOT}/services/${RENDER_SERVICE_ID}/env-vars?limit=100")"
+          RENDER_ENV="$(jq -cer '[.[] | .envVar | select(.key != null and .value != null) | {key:.key,value:.value}] | from_entries' <<<"${RENDER_RESPONSE}")"
+          BACKUP_ENV="$(jq -cn \
+            --arg B2_BUCKET_NAME "${B2_BUCKET_NAME}" \
+            --arg B2_KEY_ID "${B2_KEY_ID}" \
+            --arg B2_APP_KEY "${B2_APP_KEY}" \
+            --arg BACKUP_AGE_RECIPIENT "${BACKUP_AGE_RECIPIENT}" \
+            '{B2_BUCKET_NAME:$B2_BUCKET_NAME,B2_KEY_ID:$B2_KEY_ID,B2_APP_KEY:$B2_APP_KEY,BACKUP_AGE_RECIPIENT:$BACKUP_AGE_RECIPIENT}')"
+          PAYLOAD="$(jq -cn \
+            --argjson render_env "${RENDER_ENV}" \
+            --argjson backup_env "${BACKUP_ENV}" \
+            --arg database_url "${DATABASE_URL}" \
+            --arg standby_database_url "${STANDBY_DATABASE_URL:-}" \
+            '{render_env:$render_env,backup_env:$backup_env,database_url:$database_url,standby_database_url:$standby_database_url}')"
+
+          printf '%s' "${PAYLOAD}" | ssh -i ~/.ssh/leopardo_vps -p "${PORT}" \
+            "${VPS_USER}@${VPS_HOST}" \
+            "python3 '/opt/leopardo/releases/${TAG}/infra/vps/scripts/ensure-production-env.py'"
+
+      - name: Authenticate VDS to GHCR for this release
+        id: ghcr_login
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_SSH_PORT: ${{ secrets.VPS_SSH_PORT }}
+          GHCR_TOKEN: ${{ github.token }}
+          GHCR_USER: ${{ github.actor }}
+        run: |
+          set -euo pipefail
+          PORT="${VPS_SSH_PORT:-22}"
+          printf '%s' "${GHCR_TOKEN}" | ssh -i ~/.ssh/leopardo_vps -p "${PORT}" \
+            "${VPS_USER}@${VPS_HOST}" \
+            "docker login ghcr.io --username '${GHCR_USER}' --password-stdin"
 
       - name: Deploy & verify health on Ubuntu VDS
         env:
@@ -371,12 +520,37 @@ jobs:
           ssh -i ~/.ssh/leopardo_vps -p "${PORT}" "${VPS_USER}@${VPS_HOST}" \
             "bash -s -- '${IMAGE_REF}' '${TAG}'" <<'REMOTE'
           set -euo pipefail
+          trap 'docker logout ghcr.io >/dev/null 2>&1 || true' EXIT
           image_ref="$1"
           tag="$2"
           cd "/opt/leopardo/releases/${tag}"
           chmod +x infra/vps/scripts/*.sh
           bash infra/vps/scripts/deploy-release.sh "${image_ref}" "${tag}"
           REMOTE
+
+      - name: Remove temporary VDS GHCR credentials
+        if: always() && steps.ghcr_login.outcome == 'success'
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_SSH_PORT: ${{ secrets.VPS_SSH_PORT }}
+        run: |
+          set -euo pipefail
+          PORT="${VPS_SSH_PORT:-22}"
+          ssh -i ~/.ssh/leopardo_vps -p "${PORT}" "${VPS_USER}@${VPS_HOST}" \
+            'docker logout ghcr.io >/dev/null 2>&1 || true'
+
+      - name: Add API route to existing Semel Caddy
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_SSH_PORT: ${{ secrets.VPS_SSH_PORT }}
+          TAG: ${{ needs.verify.outputs.tag }}
+        run: |
+          set -euo pipefail
+          PORT="${VPS_SSH_PORT:-22}"
+          ssh -i ~/.ssh/leopardo_vps -p "${PORT}" "${VPS_USER}@${VPS_HOST}" \
+            "bash '/opt/leopardo/releases/${TAG}/infra/vps/scripts/ensure-caddy-api-route.sh'"
 
       - name: Verify public API healthcheck (Cloudflare / Caddy)
         if: vars.PROD_API_BASE_URL != ''
@@ -409,7 +583,7 @@ jobs:
           bash dev-hub/tools/register-github-deployment.sh \
             --environment "Production – api-vps" \
             --sha "${{ needs.verify.outputs.tag_commit }}" \
-            --url "${{ vars.PROD_API_BASE_URL || 'https://api.leopardo-rh.com/api/v1' }}" \
+            --url "${{ vars.PROD_API_BASE_URL || 'https://api.semelsavunma.com.tr/api/v1' }}" \
             --description "API + Worker + Scheduler + Postgres + Redis déployés sur Ubuntu VDS (${{ needs.verify.outputs.tag }})"
 
   # ───────────────────────────────────────────────────────────────────────────

@@ -43,14 +43,14 @@ echo "[deploy] Image précédente : ${PREVIOUS_IMAGE:-aucune}"
 echo "[deploy] Téléchargement de l'image ${LEOPARDO_API_IMAGE}..."
 docker pull "${LEOPARDO_API_IMAGE}"
 
-# 2. Sauvegarde pré-déploiement si Postgres tourne déjà (sécurité migrations).
-if docker ps --filter 'label=com.docker.compose.project=leopardo' --filter 'label=com.docker.compose.service=postgres' --format '{{.Names}}' | grep -q .; then
-  if [[ -x "${RELEASE_DIR}/infra/vps/scripts/backup-db.sh" ]]; then
-    echo "[deploy] Snapshot pré-déploiement de PostgreSQL..."
-    LEOPARDO_BACKUP_LABEL="pre-${RELEASE_TAG}" bash "${RELEASE_DIR}/infra/vps/scripts/backup-db.sh" --local-only || {
-      echo "::warning::Snapshot pré-déploiement ignoré ou en échec non bloquant."
-    }
-  fi
+# 2. Sauvegarde chiffrée de la base réellement utilisée avant toute migration.
+# Échec fermé : ne jamais appliquer une migration sans snapshot vérifié.
+if [[ -x "${RELEASE_DIR}/infra/vps/scripts/backup-db.sh" ]]; then
+  echo "[deploy] Snapshot chiffré pré-déploiement de PostgreSQL..."
+  LEOPARDO_BACKUP_LABEL="pre-${RELEASE_TAG}" bash "${RELEASE_DIR}/infra/vps/scripts/backup-db.sh"
+else
+  echo "::error::Script de sauvegarde absent du bundle; déploiement refusé avant migration." >&2
+  exit 1
 fi
 
 # 3. Démarrer/maintenir Postgres et Redis sains.
