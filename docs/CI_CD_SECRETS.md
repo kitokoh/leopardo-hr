@@ -351,7 +351,7 @@ Voir `docs/ops/BASCULE_PROCEDURE.md` et `docs/ops/DEV_STACK_ROTATION.md`.
 |---|---|---|---|
 | `VPS_HOST` (secret) | `deploy-prod.yml` (`deploy-api-vps`) | IP ou nom d'hôte du VDS Ubuntu cible (`/opt/leopardo`, cohabitation avec `/opt/semel`) | Required for VDS API deploy |
 | `VPS_USER` (secret) | `deploy-prod.yml` (`deploy-api-vps`) | Utilisateur SSH de déploiement sur le VDS (membre du groupe `docker`) | Required for VDS API deploy |
-| `VPS_SSH_KEY` (secret) | `deploy-prod.yml` (`deploy-api-vps`) | Clé privée SSH utilisée par GitHub Actions pour pousser le bundle et exécuter `deploy-release.sh` | Required for VDS API deploy |
+| `VPS_SSH_KEY` (secret) | `deploy-prod.yml` (`deploy-api-vps`) | Clé privée SSH utilisée par GitHub Actions pour pousser le bundle et exécuter `deploy-release.sh`; sa clé publique doit figurer dans `~/.ssh/authorized_keys` du compte `VPS_USER` | Required for VDS API deploy |
 | `VPS_SSH_PORT` (secret) | `deploy-prod.yml` (`deploy-api-vps`) | Port SSH du VDS | Optional (défaut `22`) |
 | `RENDER_PROD_API_KEY` + `RENDER_PROD_SERVICE_ID` (secrets) | `deploy-prod.yml` (`deploy-api-vps`) | Lecture de l’`APP_KEY` et de la base actuellement servies par Render, pour les préserver sur le VDS | Required for first VDS API deploy |
 | `DATABASE_URL` + `STANDBY_DATABASE_URL` (secrets) | `deploy-prod.yml`, `database-backup.yml` | Autoriser seulement la base primaire ou secours connue; la base live de Render est conservée | Required for VDS API deploy (standby optional if not provisioned) |

@@ -80,8 +80,9 @@ répare aussi la connexion réseau si le conteneur Caddy a été recréé.
 
 ### Secrets
 - `VPS_HOST` (ex. `193.111.76.178`)
-- `VPS_USER` (utilisateur SSH)
-- `VPS_SSH_KEY` (clé privée SSH)
+- `VPS_USER` (compte SSH de déploiement, membre du groupe `docker`)
+- `VPS_SSH_KEY` (clé privée SSH ; la clé publique correspondante doit être
+  autorisée dans `~/.ssh/authorized_keys` de `VPS_USER`)
 - `VPS_SSH_PORT` (optionnel, défaut `22`)
 - `RENDER_PROD_API_KEY` + `RENDER_PROD_SERVICE_ID` (lecture de la configuration live et de l’`APP_KEY` existante)
 - `DATABASE_URL` + `STANDBY_DATABASE_URL` (base primaire/secours déjà connues)
@@ -110,6 +111,9 @@ répare aussi la connexion réseau si le conteneur Caddy a été recréé.
   clé, compare la base aux URLs primaire/secours connues et refuse tout conflit
   avec Render lorsqu'il est joignable. Si le fichier manque, une réponse Render
   complète est obligatoire ; aucune nouvelle `APP_KEY` n'est inventée.
+  Si SSH répond `Permission denied (publickey,password)`, vérifier que la clé
+  publique du secret `VPS_SSH_KEY` est autorisée pour le compte `VPS_USER` avant
+  de relancer le prévol.
 - **API automatique** : pousser un tag `vX.Y.Z` pointant exactement sur le
   `HEAD` de `main` déclenche `deploy-prod.yml` et déploie l'API seule sur le
   VDS. Le workflow refuse un tag hors de `main`, un tag qui n'est pas le
