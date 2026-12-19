@@ -10,6 +10,7 @@ use App\Core\Tenant\TenantManager;
 use App\Modules\TravelAgency\Application\Actions\GenerateTripSeatsAction;
 use App\Modules\TravelAgency\Domain\Models\TravelBooking;
 use App\Modules\TravelAgency\Domain\Models\TravelClass;
+use App\Modules\TravelAgency\Domain\Models\TravelNotificationConsent;
 use App\Modules\TravelAgency\Domain\Models\TravelPublicShopToken;
 use App\Modules\TravelAgency\Domain\Models\TravelTicket;
 use App\Modules\TravelAgency\Domain\Models\TravelTrip;
@@ -161,11 +162,33 @@ class TravelPublicShopApiTest extends TestCase
             'idempotency_key' => 'public-1',
             'passengers' => [['full_name' => 'Client Public', 'age_category' => 'adult', 'class_id' => $fx['class']]],
             'contact_email' => 'client@public.example',
+            'contact_phone' => '+237 699 123 456',
             'notify_consent' => true,
         ], $this->headers($fx['token']))->assertStatus(201)->json('data');
 
         $this->assertSame('pending', $booking['status']);
         $this->assertSame('online', $booking['booking_source']);
+        app(TenantManager::class)->withinTenant($company, function () use ($company): void {
+            self::assertDatabaseHas('travel_notification_consents', [
+                'company_id' => $company->id,
+                'contact_identifier' => 'client@public.example',
+                'channel' => TravelNotificationConsent::CHANNEL_MAIL,
+                'source' => 'booking',
+                'revoked_at' => null,
+            ]);
+            self::assertDatabaseHas('travel_notification_consents', [
+                'company_id' => $company->id,
+                'contact_identifier' => '237699123456',
+                'channel' => TravelNotificationConsent::CHANNEL_SMS,
+                'source' => 'booking',
+                'revoked_at' => null,
+            ]);
+            self::assertDatabaseMissing('travel_notification_consents', [
+                'company_id' => $company->id,
+                'contact_identifier' => '237699123456',
+                'channel' => TravelNotificationConsent::CHANNEL_WHATSAPP,
+            ]);
+        });
 
         // Suivi public : code de validation requis (mauvais code → 404).
         $this->getJson('/api/v1/public/travel/shop/bookings/'.$booking['reference'], $this->headers($fx['token']))
