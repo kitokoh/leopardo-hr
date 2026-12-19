@@ -124,6 +124,14 @@ l’API Leopardo, afin que les releases Semel ultérieures ne le suppriment pas.
   `HEAD` courant de `main`, ou un commit dont les checks requis n'ont pas
   réussi. La portée automatique `api-only` évite de publier les fronts par
   surprise.
+- **Relance API** : après un échec transitoire, relancer le même tag avec
+  `gh workflow run deploy-prod.yml --ref main -f tag=vX.Y.Z -f target=api-only`.
+  Le workflow récupère explicitement le tag lors d'un déclenchement manuel,
+  puis vérifie que son commit appartient à `main` et que les checks requis
+  sont verts. `deploy-api-vps` a un délai maximal de 60 minutes : le premier
+  pull froid de l'image `v4.35.0` a pris 24 minutes et le délai précédent de
+  25 minutes s'est achevé pendant le téléchargement du client de sauvegarde
+  PostgreSQL, avant toute migration.
 - **Fronts et lancement manuel** : pour publier les fronts ensuite, lancer
   `gh workflow run deploy-prod.yml --ref main -f tag=vX.Y.Z
   -f target=fronts-only|surfaces-only|all`. `target=all` publie aussi l'API;

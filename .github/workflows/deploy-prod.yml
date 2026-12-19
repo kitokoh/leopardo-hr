@@ -84,6 +84,13 @@ jobs:
             echo "::error::Invalid deploy tag: ${TAG} (expected vX.Y.Z)"
             exit 1
           fi
+
+          # A manual dispatch checks out `main`, and checkout may not fetch
+          # tags. Fetch the validated ref explicitly so the same release can
+          # be safely retried with target=api-only after a transient failure.
+          if [[ "${{ github.event_name }}" == "workflow_dispatch" ]]; then
+            git fetch origin "refs/tags/${TAG}:refs/tags/${TAG}" --quiet
+          fi
           echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
           echo "Deploy tag: ${TAG}"
 
@@ -399,7 +406,10 @@ jobs:
     needs: [verify, build-api-image]
     if: needs.verify.outputs.deploy_api == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    # The first cold pull of v4.35.0 took 24m before the pre-deploy backup
+    # started; 25m cancelled the job mid-backup-client pull. Leave room for
+    # cold image pulls, the encrypted DB snapshot, migrations and healthchecks.
+    timeout-minutes: 60
     environment:
       name: production
       url: ${{ vars.PROD_API_BASE_URL }}
