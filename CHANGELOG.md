@@ -10,6 +10,7 @@ Toutes les évolutions notables de ce projet sont documentées dans ce fichier.
 
 ### Verinox — refonte en cours
 
+- Les notifications de réservation voyageur peuvent utiliser les connecteurs SMTP et WhatsApp actifs du tenant quand le client a un consentement explicite non révoqué pour le canal; le WhatsApp utilise le modèle Utility sans données financières, et les deux canaux journalisent leurs résultats.
 - Le workflow de production Cloudflare exige maintenant un lancement manuel après validation du tag de release; aucun push de tag ne déclenche une publication implicite.
 
 - Les tenants peuvent configurer un relais SMTP transactionnel pour les notifications d’employés : secrets chiffrés, TLS obligatoire, hôte DNS public épinglé, test d’authentification avant activation et remise en brouillon après modification. Les notifications par e-mail aux clients finaux restent hors périmètre.
