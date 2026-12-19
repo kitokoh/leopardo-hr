@@ -2,7 +2,10 @@
 
 > Topologie de production souveraine et sans quotas Render/Vercel :
 > - **Cœur applicatif (VDS Ubuntu)** : API Laravel (`FrankenPHP`), `worker` (`queue:work`), `scheduler` (`schedule:work`), **PostgreSQL 16 + PostGIS** et **Redis 7** dans `/opt/leopardo` (cohabitation propre avec `/opt/semel` qui occupe déjà 80/443).
-> - **Cloudflare Compte 1 — Fichiers & Backups (R2)** (`28a39f5640d9a5b9a5f0a86ec7ef5111`) : stockage objet S3-compatible (`FILESYSTEM_DISK=s3`, `LIBRARY_STORAGE_DRIVER=s3`) + sauvegardes chiffrées `age`.
+> - **Domaine API** : `https://api.semelsavunma.com.tr/api/v1`, DNS A vers le VDS Verinox et TLS/routage via le Caddy existant de Semel.
+> - **Base active** : l’API VDS réutilise `DB_URL` du service Render existant (Neon primaire ou secours), contrôlée contre `DATABASE_URL` / `STANDBY_DATABASE_URL`. Le PostgreSQL local Compose n’est pas la source de données de cette bascule.
+> - **Fichiers** : R2 est utilisé si ses identifiants de production sont présents dans la configuration Render importée; sinon les nouveaux fichiers restent sur le volume Docker persistant `leopardo_storage`. Les fichiers éphémères de Render ne sont pas copiés par ce déploiement.
+> - **Sauvegardes DB** : dumps chiffrés `age` envoyés vers le bucket Backblaze B2 de production, avant migration et chaque nuit.
 > - **Cloudflare Compte 2 — Fronts Web (Pages & Workers)** (`30540c0bc96ca1925a0d4d041b98d098`) :
 >   - `front/admin-dashboard` → Cloudflare Pages (`leo-admin-prod`)
 >   - `front/zkteco-kiosk` → Cloudflare Pages (`leo-kiosk-prod`)
@@ -14,26 +17,38 @@
 
 ## 1. Préparation unique du VDS Ubuntu (cohabitation avec `/opt/semel`)
 
-Sur le VDS (en SSH) :
+L’initialisation de `/opt/leopardo/.env` est prise en charge par le workflow
+de production. Il récupère `APP_KEY` et la configuration du service Render
+actuel par son API, reprend la base active connue, garde le fichier existant si
+son identité correspond et refuse de remplacer une clé ou une base différente.
+Le premier déploiement démarre également la sauvegarde PostgreSQL chiffrée vers
+le B2 déjà configuré avant toute migration. Le VDS doit être joignable en SSH
+par les secrets de l’environnement GitHub `production` et l’utilisateur doit
+pouvoir utiliser Docker ainsi que modifier/recharger le Caddy existant.
+
+Initialisation manuelle de secours, uniquement si l’accès SSH du workflow doit
+être réparé :
 
 ```bash
 # 1. Préparer /opt/leopardo sans toucher à /opt/semel ni aux ports 80/443
 curl -fsSL https://raw.githubusercontent.com/kitokoh/leopardo-hr/main/infra/vps/scripts/bootstrap-ubuntu.sh -o /tmp/bootstrap-ubuntu.sh
 sudo bash /tmp/bootstrap-ubuntu.sh "$USER"
 
-# 2. Créer /opt/leopardo/.env depuis le modèle
-curl -fsSL https://raw.githubusercontent.com/kitokoh/leopardo-hr/main/infra/vps/production.env.example -o /opt/leopardo/.env
-chmod 600 /opt/leopardo/.env
-nano /opt/leopardo/.env
+# 2. Vérifier que le workflow de release a créé /opt/leopardo/.env (mode 600)
+sudo test -s /opt/leopardo/.env && sudo stat -c '%a %n' /opt/leopardo/.env
 ```
 
-Points critiques à renseigner dans `/opt/leopardo/.env` :
-- `APP_KEY` : `base64:$(openssl rand -base64 32)`
-- `POSTGRES_PASSWORD` et `REDIS_PASSWORD` : mots de passe forts dédiés.
-- `R2_*` : clés S3 générées sur le compte Cloudflare **Fichiers** (`28a39f5640d9a5b9a5f0a86ec7ef5111`).
-- Exposition HTTPS de l'API (`127.0.0.1:8080`) :
-  - **Option A (zéro touche sur `/opt/semel`)** : créer un Cloudflare Tunnel (`cloudflared`) vers `http://api:8080`, poser `CLOUDFLARE_TUNNEL_TOKEN` et décommenter `COMPOSE_PROFILES=tunnel`.
-  - **Option B (Caddy hôte de `/opt/semel`)** : ajouter le bloc de `infra/vps/Caddyfile.leopardo.snippet` à `/opt/semel/Caddyfile.production` et recharger Caddy.
+Ne pas générer une nouvelle `APP_KEY` pour cette base. Les identifiants B2 et
+le destinataire `age` sont injectés depuis l’environnement GitHub `production` ;
+les dumps de la base active sont chiffrés avant écriture et envoyés dans le
+même stockage vérifié que `database-backup.yml`.
+
+Le routeur `infra/vps/scripts/ensure-caddy-api-route.sh` ajoute seulement le
+bloc du sous-domaine API dans `/opt/semel/Caddyfile.production`, connecte le
+conteneur Caddy au réseau Docker `leopardo_internal`, valide la configuration,
+puis la recharge. Le script conserve une copie de l’ancien Caddyfile et le
+restaure si la validation ou le rechargement échoue. À chaque release, il
+répare aussi la connexion réseau si le conteneur Caddy a été recréé.
 
 ---
 
@@ -68,11 +83,14 @@ Points critiques à renseigner dans `/opt/leopardo/.env` :
 - `VPS_USER` (utilisateur SSH)
 - `VPS_SSH_KEY` (clé privée SSH)
 - `VPS_SSH_PORT` (optionnel, défaut `22`)
+- `RENDER_PROD_API_KEY` + `RENDER_PROD_SERVICE_ID` (lecture de la configuration live et de l’`APP_KEY` existante)
+- `DATABASE_URL` + `STANDBY_DATABASE_URL` (base primaire/secours déjà connues)
+- `BACKUP_AGE_RECIPIENT`, `B2_BUCKET_NAME`, `B2_KEY_ID`, `B2_APP_KEY` (snapshot chiffré avant migration et sauvegardes VDS)
 - `CLOUDFLARE_PROD_API_TOKEN` (compte Fronts)
 - `CLOUDFLARE_PROD_ACCOUNT_ID` (`30540c0bc96ca1925a0d4d041b98d098`)
 
 ### Variables
-- `PROD_API_BASE_URL` (ex. `https://api.leopardo-rh.com/api/v1`)
+- `PROD_API_BASE_URL` = `https://api.semelsavunma.com.tr/api/v1`
 - `PROD_WEB_PROD_URL` (ex. `https://leopardo-rh.com` ou URL `*.workers.dev`)
 - `PROD_DASHBOARD_URL` (ex. `https://app.leopardo-rh.com` ou URL `*.workers.dev`)
 - `PROD_ADMIN_PROD_URL` (ex. `https://leo-admin-prod.pages.dev`)
@@ -82,11 +100,29 @@ Points critiques à renseigner dans `/opt/leopardo/.env` :
 
 ## 4. Déploiement & Rollback
 
-- **Déclenchement** : après création d'un tag `vX.Y.Z` sur `main`, lancer
-  explicitement le workflow avec `gh workflow run deploy-prod.yml --ref main
-  -f tag=vX.Y.Z -f target=all|api-only|fronts-only|surfaces-only`. Le workflow
-  ne se déclenche plus automatiquement sur un push de tag : cette étape permet
-  de livrer l'API et les fronts à des moments distincts.
+- **Prévol sans mutation** : après fusion de la procédure, lancer
+  `gh workflow run deploy-prod.yml --ref main -f tag=v4.34.0 -f target=preflight`
+  (remplacer `v4.34.0` par un tag de release existant). Ce contrôle vérifie les
+  secrets de base, la lecture de `APP_KEY`/`DB_URL` Render, SSH, Docker et les
+  droits Caddy sans démarrer l'API.
+- **API automatique** : pousser un tag `vX.Y.Z` pointant exactement sur le
+  `HEAD` de `main` déclenche `deploy-prod.yml` et déploie l'API seule sur le
+  VDS. Le workflow refuse un tag hors de `main`, un tag qui n'est pas le
+  `HEAD` courant de `main`, ou un commit dont les checks requis n'ont pas
+  réussi. La portée automatique `api-only` évite de publier les fronts par
+  surprise.
+- **Fronts et lancement manuel** : pour publier les fronts ensuite, lancer
+  `gh workflow run deploy-prod.yml --ref main -f tag=vX.Y.Z
+  -f target=fronts-only|surfaces-only|all`. `target=all` publie aussi l'API;
+  `api-only` reste disponible pour rejouer une livraison API. Le déclenchement
+  manuel conserve `all` comme valeur par défaut.
+- **Création du tag** : depuis `main`, après validation des checks du commit,
+  créer puis pousser le tag (par exemple `git tag v1.2.3` puis
+  `git push origin v1.2.3`). Le push déclenche le déploiement API; ne pas
+  pousser de tag avant que les prérequis VDS (`/opt/leopardo/.env`) et le DNS
+  HTTPS de l'API soient prêts. L’A record `api.semelsavunma.com.tr` doit
+  rester dirigé vers ce VDS; le workflow vérifie le healthcheck public après
+  le rechargement de Caddy. Le déploiement API ne publie aucun front.
 - **Parcours Salon/Restaurant** : le code API, le portail `front/web` (dont les
   parcours Salon) et la vitrine Restaurant autonome sont des cibles distinctes.
   Pour publier ensemble une tranche qui touche ces trois surfaces, choisir

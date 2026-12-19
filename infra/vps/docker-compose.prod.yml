@@ -4,12 +4,10 @@
 # Isolé dans /opt/leopardo (nom de projet Docker: leopardo) pour coexister avec
 # d'autres stacks sur le même VDS (ex: /opt/semel qui occupe déjà 80/443).
 #
-# L'API écoute uniquement sur 127.0.0.1:${LEOPARDO_API_PORT:-8080}:
-#   - Option A (recommandée avec domaine Cloudflare): activer le profil `tunnel`
-#     (`COMPOSE_PROFILES=tunnel`) avec CLOUDFLARE_TUNNEL_TOKEN → zéro conflit
-#     de port 80/443, zéro modification de /opt/semel, IP VDS masquée.
-#   - Option B (reverse proxy hôte / Caddy partagé): ajouter le bloc de
-#     infra/vps/Caddyfile.leopardo.snippet au Caddy qui gère 80/443.
+# L'API écoute uniquement sur 127.0.0.1:${LEOPARDO_API_PORT:-8080} côté hôte.
+# Le Caddy de /opt/semel rejoint aussi le réseau `leopardo_internal` et route
+# api.semelsavunma.com.tr vers le service Docker `api:8080`; le site Semel et
+# les ports publics existants ne sont pas remplacés.
 # ==============================================================================
 
 name: leopardo
