@@ -7,6 +7,7 @@ namespace Tests\Feature\Travel;
 use App\Core\Auth\Domain\Models\Employee;
 use App\Core\Tenant\Domain\Models\Company;
 use App\Core\Tenant\TenantManager;
+use App\Modules\TravelAgency\Application\Services\TravelNotificationConsentRegistry;
 use App\Modules\TravelAgency\Domain\Models\TravelCustomerContact;
 use App\Modules\TravelAgency\Domain\Models\TravelNotificationConsent;
 use Laravel\Sanctum\Sanctum;
@@ -211,6 +212,14 @@ class TravelCustomerContactAdminApiTest extends TestCase
             fn (): TravelCustomerContact => TravelCustomerContact::factory()->withEmailConsent()->create(),
         );
         $consentedAt = $contact->email_consent_at;
+        $this->tenants->withinTenant($this->company, function () use ($contact): void {
+            app(TravelNotificationConsentRegistry::class)->grant(
+                (string) $this->company->id,
+                (string) $contact->email,
+                TravelNotificationConsent::CHANNEL_MAIL,
+                'test_fixture',
+            );
+        });
 
         $this->patchJson('/api/v1/travel/contacts/'.$contact->id.'/consent', [
             'channel' => 'email',
