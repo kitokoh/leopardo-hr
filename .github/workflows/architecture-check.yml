@@ -97,6 +97,9 @@ jobs:
           # GITHUB_BASE_SHA..HEAD — il faut l'historique complet (#5698).
           fetch-depth: 0
 
+      - name: Release notes byte-limit regression tests
+        run: node --test dev-hub/tools/tests/release-body.test.mjs
+
       # check-duplicate-routes.sh (issue #5577) exécute `php artisan route:list`
       # — sans vendor/ le pipeline échoue en 255 (constat #5698, audit 2026-08-27).
       - name: Setup PHP + Composer (duplicate routes guard)
