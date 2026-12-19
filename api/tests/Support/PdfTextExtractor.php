@@ -44,7 +44,28 @@ final class PdfTextExtractor
     private static function decompressedStreams(string $binary): array
     {
         $streams = [];
-        if (preg_match_all('/stream\r?\n(.*?)\r?\nendstream/s', $binary, $matches) === 0) {
+
+        // La longueur declaree dans le dictionnaire (`/Length N`) est la seule
+        // source fiable pour delimiter un flux. Une regex sur `\r?\nendstream`
+        // peut avaler un octet 0x0D qui appartient aux donnees compressees : le
+        // flux devient tronque, `gzuncompress` echoue et le texte de la page
+        // est perdu (echec aleatoire quand le checksum zlib finit par 0x0D).
+        if (preg_match_all('/<<(?:(?!<<|>>).)*\/Length\s+(\d+)(?:(?!<<|>>).)*>>\s*stream\r?\n/s', $binary, $matches, PREG_OFFSET_CAPTURE) > 0) {
+            foreach ($matches[1] as $index => $lengthMatch) {
+                $length = (int) $lengthMatch[0];
+                $dataStart = $matches[0][$index][1] + strlen($matches[0][$index][0]);
+                $stream = substr($binary, $dataStart, $length);
+                $decoded = @gzuncompress($stream);
+                $streams[] = $decoded === false ? $stream : $decoded;
+            }
+
+            return $streams;
+        }
+
+        // Repli (PDF sans `/Length` direct) : le saut de ligne ajoute par le
+        // generateur avant `endstream` est un `\n` ; ne pas consommer un `\r`
+        // final qui appartiendrait au flux.
+        if (preg_match_all('/stream\r?\n(.*?)\nendstream/s', $binary, $matches) === 0) {
             return $streams;
         }
 
