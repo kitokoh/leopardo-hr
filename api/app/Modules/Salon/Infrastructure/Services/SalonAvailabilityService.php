@@ -61,6 +61,8 @@ final class SalonAvailabilityService
         $dayStart = $date->copy()->startOfDay();
         $open = $dayStart->copy()->addMinutes((int) $hour->open_min);
         $close = $dayStart->copy()->addMinutes((int) $hour->close_min);
+        $openUtc = $open->copy()->setTimezone('UTC');
+        $closeUtc = $close->copy()->setTimezone('UTC');
 
         // Rendez-vous actifs du coiffeur ce jour-là.
         $busy = SalonAppointment::query()
@@ -71,8 +73,8 @@ final class SalonAvailabilityService
                 $ignoreAppointmentId !== null,
                 fn ($query) => $query->where('id', '!=', $ignoreAppointmentId),
             )
-            ->where('start_at', '<', $close)
-            ->where('end_at', '>', $open)
+            ->where('start_at', '<', $closeUtc)
+            ->where('end_at', '>', $openUtc)
             ->get(['start_at', 'end_at'])
             ->map(fn (SalonAppointment $appointment): array => [
                 $appointment->start_at->getTimestamp(),
@@ -87,8 +89,8 @@ final class SalonAvailabilityService
             ->where(function ($query) use ($staff): void {
                 $query->whereNull('staff_id')->orWhere('staff_id', $staff->id);
             })
-            ->where('start_at', '<', $close)
-            ->where('end_at', '>', $open)
+            ->where('start_at', '<', $closeUtc)
+            ->where('end_at', '>', $openUtc)
             ->get(['start_at', 'end_at'])
             ->map(fn (SalonTimeOff $off): array => [
                 $off->start_at->getTimestamp(),

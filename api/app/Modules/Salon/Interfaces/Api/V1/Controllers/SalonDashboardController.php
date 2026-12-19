@@ -65,11 +65,15 @@ class SalonDashboardController extends Controller
         $today = $now->copy()->startOfDay();
         $tomorrow = $today->copy()->addDay();
         $weekEnd = $today->copy()->addDays(7);
+        $todayUtc = $today->copy()->setTimezone('UTC');
+        $tomorrowUtc = $tomorrow->copy()->setTimezone('UTC');
+        $weekEndUtc = $weekEnd->copy()->setTimezone('UTC');
+        $nowUtc = $now->copy()->setTimezone('UTC');
 
         $todayAppointments = SalonAppointment::query()
             ->where('company_id', $companyId)
-            ->where('start_at', '>=', $today)
-            ->where('start_at', '<', $tomorrow)
+            ->where('start_at', '>=', $todayUtc)
+            ->where('start_at', '<', $tomorrowUtc)
             ->whereNotIn('status', SalonAppointment::NON_BLOCKING_STATUSES)
             ->with(['service:id,name,duration_min', 'staff:id,name,color'])
             ->orderBy('start_at')
@@ -77,8 +81,8 @@ class SalonDashboardController extends Controller
 
         $weekAppointments = SalonAppointment::query()
             ->where('company_id', $companyId)
-            ->where('start_at', '>=', $today)
-            ->where('start_at', '<', $weekEnd)
+            ->where('start_at', '>=', $todayUtc)
+            ->where('start_at', '<', $weekEndUtc)
             ->whereNotIn('status', SalonAppointment::NON_BLOCKING_STATUSES)
             ->get(['price_cents', 'start_at', 'end_at', 'status']);
 
@@ -101,12 +105,12 @@ class SalonDashboardController extends Controller
         $newClients = SalonProfile::query()
             ->where('company_id', $companyId)
             ->where('role', SalonProfile::ROLE_CLIENT)
-            ->where('created_at', '>=', $today->copy()->subDays(30))
+            ->where('created_at', '>=', $today->copy()->subDays(30)->setTimezone('UTC'))
             ->count();
 
         $upcoming = SalonAppointment::query()
             ->where('company_id', $companyId)
-            ->where('start_at', '>=', $now)
+            ->where('start_at', '>=', $nowUtc)
             ->whereNotIn('status', SalonAppointment::NON_BLOCKING_STATUSES)
             ->with(['service:id,name', 'staff:id,name,color'])
             ->orderBy('start_at')
@@ -158,11 +162,13 @@ class SalonDashboardController extends Controller
         $to = isset($validated['to'])
             ? Carbon::parse((string) $validated['to'], $timezone)->endOfDay()
             : $from->copy()->addDays(7)->endOfDay();
+        $fromUtc = $from->copy()->setTimezone('UTC');
+        $toUtc = $to->copy()->setTimezone('UTC');
 
         $query = SalonAppointment::query()
             ->where('company_id', $actor->company_id)
-            ->where('start_at', '>=', $from)
-            ->where('start_at', '<=', $to)
+            ->where('start_at', '>=', $fromUtc)
+            ->where('start_at', '<=', $toUtc)
             ->with(['service:id,name,duration_min', 'staff:id,name,color'])
             ->orderBy('start_at');
 

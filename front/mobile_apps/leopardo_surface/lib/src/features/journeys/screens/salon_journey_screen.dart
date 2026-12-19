@@ -147,7 +147,7 @@ class _SalonJourneyScreenState extends ConsumerState<SalonJourneyScreen> {
       if (mounted) setState(() => _success = strings.t('salonBookingDone'));
       await _loadAvailability();
     } catch (_) {
-      if (mounted) setState(() => _error = strings.t('stateErrorBody'));
+      if (mounted) setState(() => _error = 'stateErrorBody');
     } finally {
       if (mounted) setState(() => _booking = false);
     }

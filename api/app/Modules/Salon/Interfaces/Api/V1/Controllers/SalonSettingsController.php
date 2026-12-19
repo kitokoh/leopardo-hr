@@ -303,7 +303,7 @@ class SalonSettingsController extends Controller
 
         $rows = SalonTimeOff::query()
             ->where('company_id', $actor->company_id)
-            ->where('end_at', '>=', Carbon::now($timezone)->subDays(30))
+            ->where('end_at', '>=', Carbon::now('UTC')->subDays(30))
             ->orderBy('start_at')
             ->get();
 
@@ -338,8 +338,8 @@ class SalonSettingsController extends Controller
         $row = SalonTimeOff::query()->create([
             'company_id' => $actor->company_id,
             'staff_id' => $validated['staff_id'] ?? null,
-            'start_at' => Carbon::parse((string) $validated['start_at'], $timezone),
-            'end_at' => Carbon::parse((string) $validated['end_at'], $timezone),
+            'start_at' => Carbon::parse((string) $validated['start_at'], $timezone)->setTimezone('UTC'),
+            'end_at' => Carbon::parse((string) $validated['end_at'], $timezone)->setTimezone('UTC'),
             'reason' => $validated['reason'] ?? null,
         ]);
 

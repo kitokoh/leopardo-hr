@@ -68968,13 +68968,14 @@ paths:
           application/json:
             schema:
               type: object
-              required: [start_at, staff_id]
+              required: [start_at]
               properties:
                 start_at:
                   type: string
                   format: date-time
                 staff_id:
                   type: integer
+                  nullable: true
       responses:
         '200':
           description: Rendez-vous déplacé
@@ -68984,6 +68985,8 @@ paths:
           $ref: '#/components/responses/Error403'
         '404':
           $ref: '#/components/responses/Error404'
+        '409':
+          description: Le nouveau créneau est déjà occupé.
         '422':
           $ref: '#/components/responses/Error422'
   /salon/clients:

@@ -123,7 +123,7 @@ class SalonClientController extends Controller
         $salon = $this->resolveSalon($slug);
         /** @var User $actor */
         $actor = $request->user('user_api');
-        $now = Carbon::now((string) $salon->timezone);
+        $now = Carbon::now('UTC');
 
         $query = SalonAppointment::query()
             ->forCompany($salon->company_id)
