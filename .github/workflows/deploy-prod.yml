@@ -272,11 +272,28 @@ jobs:
 
           API_ROOT="${RENDER_API_BASE_URL%/}"
           case "${API_ROOT}" in */v1) ;; *) API_ROOT="${API_ROOT}/v1" ;; esac
-          RENDER_RESPONSE="$(curl -fsS -H "Authorization: Bearer ${RENDER_API_KEY}" \
-            -H 'Accept: application/json' \
-            "${API_ROOT}/services/${RENDER_SERVICE_ID}/env-vars?limit=100")"
-          APP_KEY_PRESENT="$(jq -r '[.[] | .envVar | select(.key=="APP_KEY" and (.value | type=="string" and length>0))] | length' <<<"${RENDER_RESPONSE}")"
-          LIVE_DB_URL="$(jq -r '[.[] | .envVar | select(.key=="DB_URL") | .value][0] // empty' <<<"${RENDER_RESPONSE}")"
+          CURL_RENDER=(curl --fail --silent --show-error --connect-timeout 10 --max-time 30 --retry 3 --retry-all-errors --retry-delay 3 --retry-max-time 120)
+          AUTH_RENDER=(-H "Authorization: Bearer ${RENDER_API_KEY}" -H 'Accept: application/json')
+          RENDER_RESPONSE=""
+          APP_KEY_PRESENT="0"
+          if RENDER_RESPONSE="$("${CURL_RENDER[@]}" "${AUTH_RENDER[@]}" \
+            "${API_ROOT}/services/${RENDER_SERVICE_ID}/env-vars?limit=100")"; then
+            APP_KEY_PRESENT="$(jq -r '[.[] | .envVar | select(.key=="APP_KEY" and (.value | type=="string" and length>0))] | length' <<<"${RENDER_RESPONSE}")"
+            LIVE_DB_URL="$(jq -r '[.[] | .envVar | select(.key=="DB_URL") | .value][0] // empty' <<<"${RENDER_RESPONSE}")"
+          else
+            echo "::warning::Liste des variables Render indisponible; tentative des variables indispensables une par une."
+          fi
+          if [[ "${APP_KEY_PRESENT}" != 1 ]]; then
+            APP_KEY_RESPONSE="$("${CURL_RENDER[@]}" "${AUTH_RENDER[@]}" \
+              "${API_ROOT}/services/${RENDER_SERVICE_ID}/env-vars/APP_KEY")" || true
+            APP_KEY_VALUE="$(jq -r '.envVar.value // empty' <<<"${APP_KEY_RESPONSE}" 2>/dev/null || true)"
+            [[ -n "${APP_KEY_VALUE}" ]] && APP_KEY_PRESENT="1"
+          fi
+          if [[ -z "${LIVE_DB_URL:-}" ]]; then
+            DB_URL_RESPONSE="$("${CURL_RENDER[@]}" "${AUTH_RENDER[@]}" \
+              "${API_ROOT}/services/${RENDER_SERVICE_ID}/env-vars/DB_URL")" || true
+            LIVE_DB_URL="$(jq -r '.envVar.value // empty' <<<"${DB_URL_RESPONSE}" 2>/dev/null || true)"
+          fi
           [[ "${APP_KEY_PRESENT}" == 1 ]] || { echo "::error::Render API n'expose pas APP_KEY; l'initialisation sûre du VDS est impossible."; exit 1; }
           [[ -n "${LIVE_DB_URL}" ]] || { echo "::error::DB_URL active introuvable dans le service Render."; exit 1; }
           if [[ "${LIVE_DB_URL}" != "${DATABASE_URL}" && "${LIVE_DB_URL}" != "${STANDBY_DATABASE_URL:-}" ]]; then
@@ -482,7 +499,8 @@ jobs:
           API_ROOT="${RENDER_API_BASE_URL%/}"
           case "${API_ROOT}" in */v1) ;; *) API_ROOT="${API_ROOT}/v1" ;; esac
 
-          RENDER_RESPONSE="$(curl -fsS \
+          RENDER_RESPONSE="$(curl --fail --silent --show-error --connect-timeout 10 --max-time 30 \
+            --retry 3 --retry-all-errors --retry-delay 3 --retry-max-time 120 \
             -H "Authorization: Bearer ${RENDER_API_KEY}" \
             -H "Accept: application/json" \
             "${API_ROOT}/services/${RENDER_SERVICE_ID}/env-vars?limit=100")"
