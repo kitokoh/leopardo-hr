@@ -228,6 +228,29 @@ class TravelPartialRefundApiTest extends TestCase
         ])->assertStatus(404);
     }
 
+    public function test_mixed_selection_is_rejected_before_any_refund(): void
+    {
+        /** @var Company $company */
+        $company = Company::factory()->create(['country' => 'CM', 'currency' => 'XAF']);
+        $this->activateTravel($company);
+        $this->principal($company);
+
+        ['booking' => $booking, 'passengers' => $passengerIds] = $this->confirmedBookingWithTwoPassengers($company);
+
+        $foreignId = app(TenantManager::class)->withinTenant($company, function (): int {
+            return TravelPassenger::factory()->create()->id;
+        });
+
+        $this->postJson("/api/v1/travel/bookings/{$booking->id}/refund", [
+            'reason' => 'Mauvais passager',
+            'passenger_ids' => [$passengerIds[0], $foreignId],
+        ])->assertStatus(404);
+
+        app(TenantManager::class)->withinTenant($company, function () use ($passengerIds): void {
+            $this->assertNull(TravelPassenger::query()->findOrFail($passengerIds[0])->refunded_at);
+        });
+    }
+
     public function test_non_refundable_policy_is_rejected(): void
     {
         /** @var Company $company */

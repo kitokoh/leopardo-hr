@@ -61,7 +61,8 @@ TRAIT_USE = re.compile(r"^use\s+[^;]*\bCreatesMvpSchema\b[^;]*;", re.MULTILINE)
 def classer(feature_dir: Path) -> tuple[list[str], list[str]]:
     mvp: list[str] = []
     rest: list[str] = []
-    for path in sorted(feature_dir.rglob("*Test.php")):
+    # WindowsPath compares case-insensitively. Match Linux CI component by component.
+    for path in sorted(feature_dir.rglob("*Test.php"), key=lambda p: p.parts):
         src = path.read_text(encoding="utf-8", errors="replace")
         rel = path.relative_to(feature_dir.parent.parent).as_posix()
         (mvp if TRAIT_USE.search(src) else rest).append(rel)

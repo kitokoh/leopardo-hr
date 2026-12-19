@@ -157,6 +157,10 @@ final class PdfTextExtractor
             $i++;
         }
 
+        // Un octet non UTF-8 dans un flux binaire annulerait tout le
+        // remplacement /u, y compris les montants valides de la page.
+        $text = mb_scrub($text, 'UTF-8');
+
         // Normalisation des espaces Unicode (U+00A0, U+2000-U+200A, U+202F,
         // U+3000) et des doubles espaces (runs de texte scindes par dompdf).
         $text = (string) preg_replace('/[\x{00A0}\x{2000}-\x{200A}\x{202F}\x{3000}]/u', ' ', $text);

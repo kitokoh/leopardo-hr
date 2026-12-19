@@ -4,7 +4,7 @@
 #
 # 1. Cohérence du registre `performance-budgets.json` (structure, budgets, index) ;
 # 2. SIGNALEMENT (warning, non bloquant) :
-#    - `->get()` / `->all()` non paginé dans les contrôleurs API (scans lents) ;
+#    - `->get()` / `::all()` non paginé dans les contrôleurs API (scans lents) ;
 #    - requêtes Eloquent dans des boucles (pattern N+1) ;
 #    - index obligatoires du registre absents des migrations (création à prévoir).
 #
@@ -67,20 +67,18 @@ for idx in registry.get("required_indexes") or []:
 # ── 2. Signalements (warnings) ───────────────────────────────────────────────
 if api_dir.exists():
     # a) requêtes non paginées dans les contrôleurs API
-    query_re = re.compile(r"->(get|all)\(\)")
+    controllers = sorted(api_dir.joinpath("app").rglob("*Controller.php"))
+    query_re = re.compile(r"->get\(\)|::all\(\)")
     paginate_re = re.compile(r"->paginate\(|->simplePaginate\(|->cursorPaginate\(|->limit\(|->take\(")
-    for ctrl in sorted(api_dir.joinpath("app").rglob("*Controller.php")):
+    n1_re = re.compile(r"(foreach|while)\s*\([^)]*\)\s*\{[^}]{0,600}?(?:->|::)(get\(\)|first\(|find\()")
+    for ctrl in controllers:
         text = ctrl.read_text(encoding="utf-8", errors="replace")
-        if query_re.search(text) and not paginate_re.search(text):
-            warnings.append(f"{ctrl.relative_to(api_dir)} : requêtes non paginées (get/all) sans paginate/limit visible — scan lent potentiel")
+        text_clean = re.sub(r"/\*.*?\*/", lambda match: "\n" * match[0].count("\n"), text, flags=re.DOTALL)
+        if query_re.search(text_clean) and not paginate_re.search(text_clean):
+            warnings.append(f"{ctrl.relative_to(api_dir)} : requêtes non paginées (get/::all) sans paginate/limit visible — scan lent potentiel")
 
-    # b) pattern N+1 : requête dans une boucle
-    n1_re = re.compile(r"(foreach|while)\s*\([^)]*\)\s*\{[^}]{0,600}?->(get|first|find|where)\(")
-    for ctrl in sorted(api_dir.joinpath("app").rglob("*Controller.php")):
-        text = ctrl.read_text(encoding="utf-8", errors="replace")
-        text_clean = re.sub(r"/\*.*?\*/", "", text, flags=re.DOTALL)
         for m in n1_re.finditer(text_clean):
-            line_no = text[: m.start()].count("\n") + 1
+            line_no = text_clean[: m.start()].count("\n") + 1
             warnings.append(f"{ctrl.relative_to(api_dir)}:{line_no} : requête Eloquent dans une boucle — pattern N+1 potentiel")
 
     # c) index obligatoires absents des migrations
@@ -89,7 +87,16 @@ if api_dir.exists():
         migration_text += mf.read_text(encoding="utf-8", errors="replace") + "\n"
     for idx in registry.get("required_indexes") or []:
         name = idx.get("index", "")
-        if name and name not in migration_text:
+        # Laravel names inline indexes and composite unique keys automatically.
+        table = re.escape(idx["table"])
+        inferred = set()
+        for block in re.findall(r"Schema::create\(['\"]" + table + r"['\"],(.*?)\n\s*}\);", migration_text, re.S):
+            for col in re.findall(r"\$table->\w+\('(\w+)'\)[^;]*?->index\(\)", block):
+                inferred.add(f"{idx['table']}_{col}_index")
+            for cols in re.findall(r"\$table->unique\(\[([^]]+)\]\)", block):
+                names = re.findall(r"'(\w+)'", cols)
+                inferred.add("_".join([idx["table"], *names, "unique"]))
+        if name and name not in migration_text and name not in inferred:
             warnings.append(f"index requis '{name}' ({idx.get('table')}) absent des migrations — création à prévoir")
 
 if errors:

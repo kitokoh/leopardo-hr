@@ -113,7 +113,7 @@ def inventory_from_worktree() -> dict[str, list[tuple[str, tuple[str, ...]]]]:
         if not path.is_file():
             continue
         for table, columns in schema_creates(path.read_text(encoding="utf-8", errors="replace")):
-            rel = str(path.relative_to(ROOT))
+            rel = path.relative_to(ROOT).as_posix()
             inv[qualified(schema_of(rel), table)].append((rel, tuple(sorted(set(columns)))))
     return dict(inv)
 
@@ -122,26 +122,29 @@ def inventory_from_ref(ref: str) -> dict[str, list[tuple[str, tuple[str, ...]]]]
     listing = subprocess.run(
         ["git", "ls-tree", "-r", "--name-only", ref, "--", "api/database/migrations"],
         cwd=ROOT, capture_output=True, text=True, check=True,
-    ).stdout.split()
+    ).stdout.splitlines()
     inv: dict[str, list[tuple[str, tuple[str, ...]]]] = defaultdict(list)
     if not listing:
         return {}
-    # `git show` par lot pour ne pas payer un process par fichier.
-    pretty = subprocess.run(
-        ["git", "show", f"--format=", "--no-color", *[f"{ref}:{f}" for f in listing]],
-        cwd=ROOT, capture_output=True, text=True,
-    )
-    blobs = pretty.stdout.split("\x00") if "\x00" in pretty.stdout else None
-    if blobs is None:
-        # Repli : un `git show` par fichier (robuste, plus lent).
-        for path in listing:
-            src = subprocess.run(
-                ["git", "show", f"{ref}:{path}"], cwd=ROOT, capture_output=True, text=True,
-            ).stdout
-            for table, columns in schema_creates(src):
-                inv[qualified(schema_of(path), table)].append((path, tuple(sorted(set(columns)))))
-        return dict(inv)
-    for path, blob in zip(listing, blobs):
+    # Pass paths on stdin to avoid Windows command-line limits. Git gives
+    # each blob's byte length, including for files without a final newline.
+    requests = "".join(f"{ref}:{path}\n" for path in listing)
+    data = subprocess.run(
+        ["git", "cat-file", "--batch"], cwd=ROOT, check=True,
+        input=requests.encode("utf-8"), stdout=subprocess.PIPE,
+    ).stdout
+    offset = 0
+    for path in listing:
+        header_end = data.index(b"\n", offset)
+        fields = data[offset:header_end].split()
+        if len(fields) != 3 or fields[1] != b"blob":
+            raise ValueError(f"Invalid migration blob: {path}")
+        start = header_end + 1
+        end = start + int(fields[2])
+        if data[end:end + 1] != b"\n":
+            raise ValueError(f"Truncated migration blob: {path}")
+        blob = data[start:end].decode("utf-8", errors="replace")
+        offset = end + 1
         for table, columns in schema_creates(blob):
             inv[qualified(schema_of(path), table)].append((path, tuple(sorted(set(columns)))))
     return dict(inv)

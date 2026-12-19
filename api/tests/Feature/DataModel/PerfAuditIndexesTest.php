@@ -26,6 +26,10 @@ class PerfAuditIndexesTest extends TestCase
     public static function indexProvider(): array
     {
         return [
+            'attendance_logs_company_id_created_at_index' => ['attendance_logs', 'attendance_logs_company_id_created_at_index'],
+            'pay_slips_payroll_run_id_employee_id_unique' => ['pay_slips', 'pay_slips_payroll_run_id_employee_id_unique'],
+            'accounting_journal_entries_company_id_index' => ['accounting_journal_entries', 'accounting_journal_entries_company_id_index'],
+            'employees_company_id_index' => ['employees', 'employees_company_id_index'],
             'webhook_deliveries (endpoint, delivered_at)' => ['webhook_deliveries', 'webhook_deliveries_endpoint_delivered_idx'],
             'audit_logs (employee_id)' => ['audit_logs', 'audit_logs_employee_id_idx'],
             'leave_accruals (leave_policy_id)' => ['leave_accruals', 'leave_accruals_leave_policy_id_idx'],

@@ -130,10 +130,13 @@ class RestaurantPublicPerformanceTest extends TestCase
         DB::flushQueryLog();
         DB::enableQueryLog();
 
-        $callback();
-
-        $log = DB::getQueryLog();
-        DB::disableQueryLog();
+        try {
+            $callback();
+            $log = DB::getQueryLog();
+        } finally {
+            DB::disableQueryLog();
+            DB::flushQueryLog();
+        }
 
         return count(array_filter(
             $log,
@@ -175,6 +178,7 @@ class RestaurantPublicPerformanceTest extends TestCase
             return [$reference, $secret];
         };
 
+        $this->freezeTime();
         [$singleReference, $singleSecret] = $reference([$ctx['codes'][0]]);
         [$manyReference, $manySecret] = $reference($ctx['codes']);
 

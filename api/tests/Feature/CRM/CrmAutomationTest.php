@@ -7,6 +7,7 @@ namespace Tests\Feature\CRM;
 use App\Core\Tenant\Domain\Models\Company;
 use App\Modules\CRM\Domain\Models\CrmAutomation;
 use App\Modules\CRM\Domain\Models\CrmAutomationRun;
+use App\Modules\CRM\Domain\Models\CrmAutomationState;
 use Illuminate\Support\Facades\Http;
 use Laravel\Sanctum\Sanctum;
 use Tests\RefreshTenantDatabase;
@@ -182,6 +183,17 @@ class CrmAutomationTest extends TestCase
             'dry_run' => true,
             'status' => 'succeeded',
         ]);
+    }
+
+    public function test_emergency_state_follows_the_active_company(): void
+    {
+        $other = Company::factory()->create(['country' => 'MA', 'currency' => 'MAD']);
+        app()->instance('current_company', $this->company);
+        $state = CrmAutomationState::query()->create(['enabled' => false]);
+        $this->assertSame($this->company->id, $state->company_id);
+
+        app()->instance('current_company', $other);
+        $this->assertNull(CrmAutomationState::query()->find($this->company->id));
     }
 
     public function test_emergency_stop_blocks_dispatch(): void

@@ -4,6 +4,13 @@ Toutes les évolutions notables de ce projet sont documentées dans ce fichier.
 
 ## [Unreleased] — isolation tenant et idempotence des paiements
 
+### Leopardo — remboursements, isolation et sauvegardes
+
+- Les remboursements groupés vérifient tous les passagers avant le premier traitement. Une sélection contenant un passager étranger au dossier est refusée.
+- Les relevés de carburant chargent les références par lot et vérifient chaque lien entre station, pompe et compteur. Les affectations réutilisent les ressources déjà chargées.
+- L’interrupteur CRM suit le contexte de la société active. Le registre documente les dix modèles à portée partagée ou globale.
+- L’exercice de restauration échoue dès que PostgreSQL signale une erreur, même si les comptages concordent. Les contrôles de migrations et de répartition des tests tiennent compte des différences entre Windows et Linux.
+
 ### Verinox — refonte en cours
 
 - Le workflow de production Cloudflare exige maintenant un lancement manuel après validation du tag de release; aucun push de tag ne déclenche une publication implicite.

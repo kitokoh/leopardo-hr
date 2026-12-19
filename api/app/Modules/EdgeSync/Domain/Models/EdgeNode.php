@@ -40,6 +40,8 @@ use Illuminate\Support\Carbon;
  */
 class EdgeNode extends Model
 {
+    // EXCEPTION TENANT-SCOPE (#7999) : Identification du nœud avant résolution du tenant et inventaire plateforme. Les opérations locales utilisent une base dédiée.
+
     use HasFactory;
     use HasUuids;
 

@@ -22,6 +22,8 @@ use Illuminate\Support\Carbon;
  */
 class PartnerReferral extends Model
 {
+    // EXCEPTION TENANT-SCOPE (#7999) : Parrainages de la plateforme agrégés par partenaire pour plusieurs sociétés.
+
     // Issue #7711 (exceptions BelongsToCompany) — PAS de trait : parrainage
     // Growth PLATEFORME (table public). company_id désigne la société
     // PARRAINÉE ; le flux (attribution au signup, calcul de commission,
