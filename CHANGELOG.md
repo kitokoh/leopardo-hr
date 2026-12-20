@@ -7,6 +7,7 @@ Toutes les évolutions notables de ce projet sont documentées dans ce fichier.
 ### Leopardo — remboursements, isolation et sauvegardes
 
 - Le déploiement VDS garde `DB_URL` pour migrations et sauvegardes et injecte `DB_APP_URL` (`leopardo_app`, `NOSUPERUSER NOBYPASSRLS`) dans l’API, le worker et le scheduler; seule l’API reçoit l’URL de migration au démarrage, puis la retire avant FrankenPHP, et le rollback vérifie le healthcheck.
+- Les healthchecks Docker du worker et du scheduler vérifient respectivement `queue:work` et `schedule:work`, au lieu de sonder le port metrics Caddy absent de ces processus CLI.
 - Les erreurs du bootstrap de rôle PostgreSQL remontent leur SQLSTATE et une catégorie allowlistée, sans écrire la requête ou un secret dans les logs.
 - Le job de publication d’image reçoit le droit de contenu requis pour joindre le manifeste à la release; le rôle reste limité à `contents` et `packages`.
 - Les remboursements groupés vérifient tous les passagers avant le premier traitement. Une sélection contenant un passager étranger au dossier est refusée.

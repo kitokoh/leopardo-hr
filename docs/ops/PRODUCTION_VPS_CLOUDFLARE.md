@@ -34,6 +34,11 @@ d’administration contenu dans `DB_URL` reste dans le `.env` en mode `0600`;
 le nouveau mot de passe runtime est généré et enregistré sans apparaître dans
 les journaux.
 
+Le Compose applique des sondes distinctes aux services de fond: `worker`
+vérifie le processus `queue:work` et `scheduler` le processus `schedule:work`.
+Ils ne servent pas l’endpoint metrics Caddy de l’image HTTP et ne doivent donc
+pas hériter de cette sonde.
+
 Initialisation manuelle de secours, uniquement si l’accès SSH du workflow doit
 être réparé :
 
