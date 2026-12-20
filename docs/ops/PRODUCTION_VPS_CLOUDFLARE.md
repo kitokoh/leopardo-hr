@@ -37,7 +37,8 @@ les journaux.
 Le Compose applique des sondes distinctes aux services de fond: `worker`
 vérifie le processus `queue:work` et `scheduler` le processus `schedule:work`.
 Ils ne servent pas l’endpoint metrics Caddy de l’image HTTP et ne doivent donc
-pas hériter de cette sonde.
+pas hériter de cette sonde. L’arrêt laisse cinq minutes à ces processus pour
+terminer leur travail avant un redémarrage.
 
 Initialisation manuelle de secours, uniquement si l’accès SSH du workflow doit
 être réparé :

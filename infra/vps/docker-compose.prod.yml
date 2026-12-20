@@ -167,6 +167,7 @@ services:
   worker:
     image: "${LEOPARDO_API_IMAGE:?Set LEOPARDO_API_IMAGE}"
     restart: unless-stopped
+    stop_grace_period: 5m
     environment:
       <<: *api-env
       RUN_MIGRATIONS: "false"
@@ -198,6 +199,7 @@ services:
   scheduler:
     image: "${LEOPARDO_API_IMAGE:?Set LEOPARDO_API_IMAGE}"
     restart: unless-stopped
+    stop_grace_period: 5m
     environment:
       <<: *api-env
       RUN_MIGRATIONS: "false"
