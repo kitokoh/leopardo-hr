@@ -31,6 +31,11 @@ final class FundraisingException extends DomainException
         return new self('Contribution introuvable.', 404, 'CONTRIBUTION_NOT_FOUND');
     }
 
+    public static function contributionInitiationInProgress(): self
+    {
+        return new self(__('errors.IDEMPOTENCY_IN_PROGRESS'), 409, 'IDEMPOTENCY_IN_PROGRESS');
+    }
+
     public static function invalidContributionAmount(string $reason): self
     {
         return new self('Montant de contribution invalide : '.$reason, 422, 'INVALID_CONTRIBUTION_AMOUNT');

@@ -162,6 +162,7 @@ class FundraisingTenantJourneyTest extends TestCase
 
         // ── 8. Don mobile money (sandbox) → polling → crédité ────────────
         $mobile = $this->postJson('/api/v1/public/fundraisers/'.$slug.'/contribute', [
+            'idempotency_key' => (string) \Illuminate\Support\Str::uuid(),
             'amount' => 5000,
             'payment_method' => 'mobile_money',
             'contributor_name' => 'Moussa Diop',
@@ -187,6 +188,7 @@ class FundraisingTenantJourneyTest extends TestCase
         ]);
 
         $card = $this->postJson('/api/v1/public/fundraisers/'.$slug.'/contribute', [
+            'idempotency_key' => (string) \Illuminate\Support\Str::uuid(),
             'amount' => 10000,
             'payment_method' => 'card',
             'contributor_name' => 'Payeur Carte',

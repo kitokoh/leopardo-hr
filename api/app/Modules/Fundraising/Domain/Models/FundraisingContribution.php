@@ -29,6 +29,7 @@ use Illuminate\Support\Carbon;
  * @property ContributionMethod $payment_method
  * @property string $provider
  * @property string|null $provider_reference
+ * @property string $idempotency_key
  * @property ContributionStatus $status
  * @property string|null $contributor_name
  * @property string|null $contributor_email
@@ -59,6 +60,7 @@ class FundraisingContribution extends Model
         'payment_method',
         'provider',
         'provider_reference',
+        'idempotency_key',
         'status',
         'contributor_name',
         'contributor_email',
