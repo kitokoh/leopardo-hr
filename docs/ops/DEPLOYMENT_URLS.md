@@ -321,7 +321,7 @@ FORCE_SUPER_ADMIN_PASSWORD_RESET=true
 FRONTEND_URL=https://leopardo-dev.vercel.app
 ADMIN_DASHBOARD_URL=https://leo-admin-dev.pages.dev
 MAIL_MAILER=log
-MAIL_FROM_ADDRESS=noreply@hurkonsan.com
+MAIL_FROM_ADDRESS=noreply@<domaine-produit>  # voir render.prod.yaml (adresse non recopiée : dépôt public)
 MAIL_FROM_NAME=Leopardo RH
 ```
 
