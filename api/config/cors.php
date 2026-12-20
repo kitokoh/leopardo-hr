@@ -154,6 +154,14 @@ return [
         // preg_match() — ce doit être une EXPRESSION RÉGULIÈRE COMPLÈTE,
         // pas un glob. Un glob crashe en 500 (preg_match delimiter).
         '#^https://[a-z0-9][a-z0-9-]*\.leo-admin\.pages\.dev$#i',
+        // Fronts de production Cloudflare (compte Fronts, sous-domaine
+        // `leopardo-prod`) : portail web, dashboard pro et les 8 vitrines
+        // verticales sont des Workers `*.leopardo-prod.workers.dev`, l'admin
+        // et le kiosque des projets Pages `leo-admin-prod` / `leo-kiosk-prod`.
+        // Restreint au sous-domaine du compte (pas de `*.workers.dev` global).
+        '#^https://[a-z0-9][a-z0-9-]*\.leopardo-prod\.workers\.dev$#i',
+        '#^https://leo-admin-prod\.pages\.dev$#i',
+        '#^https://leo-kiosk-prod\.pages\.dev$#i',
     ],
 
     // Explicit allow-list instead of '*': defence-in-depth so that a future
