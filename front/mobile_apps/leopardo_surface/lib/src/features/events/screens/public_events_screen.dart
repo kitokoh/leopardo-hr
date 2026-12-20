@@ -1,3 +1,5 @@
+import 'dart:ui' show TextDirection;
+
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -6,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/i18n/app_strings.dart';
 import '../../../core/providers/app_providers.dart';
+import '../../journeys/domain/journey_models.dart';
 import '../../journeys/widgets/journey_widgets.dart';
 import '../data/public_events_gateway.dart';
 import '../domain/public_event.dart';

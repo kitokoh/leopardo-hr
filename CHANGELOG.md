@@ -6,6 +6,7 @@ Toutes les évolutions notables de ce projet sont documentées dans ce fichier.
 
 ### Leopardo — remboursements, isolation et sauvegardes
 
+- Les parcours publics de cagnottes réutilisent la même clé d’idempotence lors des reprises réseau; l’application mobile couvre aussi les fiches et réservations d’événements ainsi que la contribution aux cagnottes.
 - Le déploiement VDS garde `DB_URL` pour migrations et sauvegardes et injecte `DB_APP_URL` (`leopardo_app`, `NOSUPERUSER NOBYPASSRLS`) dans l’API, le worker et le scheduler; seule l’API reçoit l’URL de migration au démarrage, puis la retire avant FrankenPHP, et le rollback vérifie le healthcheck.
 - Les remboursements groupés vérifient tous les passagers avant le premier traitement. Une sélection contenant un passager étranger au dossier est refusée.
 - Les relevés de carburant chargent les références par lot et vérifient chaque lien entre station, pompe et compteur. Les affectations réutilisent les ressources déjà chargées.
