@@ -16,7 +16,7 @@
  *     [--dry-run]
  */
 
-import { existsSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 
@@ -109,6 +109,36 @@ try {
       buildEnv,
     );
     if (r.status !== 0) process.exit(r.status ?? 1);
+  }
+
+  // 1bis. Correctif esbuild : Next 16.5.x inline les polices Google (next/font)
+  // dans les chunks serveur CSS ; le bundle OpenNext échoue avec
+  // « No loader is configured for ".woff2" files ». On ajoute les loaders de
+  // polices à l'appel esbuild de @opennextjs/cloudflare (patch local node_modules).
+  {
+    const bundleServerPath = path.join(
+      installDir,
+      'node_modules',
+      '@opennextjs',
+      'cloudflare',
+      'dist',
+      'cli',
+      'build',
+      'bundle-server.js',
+    );
+    if (existsSync(bundleServerPath)) {
+      const src = readFileSync(bundleServerPath, 'utf8');
+      if (!src.includes('".woff2": "file"')) {
+        const patched = src.replace(
+          'platform: "node",',
+          'loader: { ".woff2": "file", ".woff": "file", ".ttf": "file", ".otf": "file", ".eot": "file" },\n        platform: "node",',
+        );
+        if (patched !== src) {
+          writeFileSync(bundleServerPath, patched, 'utf8');
+          console.log('[cf-nextjs] patch esbuild loaders polices appliqué');
+        }
+      }
+    }
   }
 
   // 2. Pré-build éventuel (ex: sync-public-assets.mjs pour les surfaces)
