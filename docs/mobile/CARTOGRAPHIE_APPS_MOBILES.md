@@ -141,7 +141,8 @@ exigerait une décision produit, pas un correctif :
 | `guardian-portal` | accès ponctuel par lien, pas un usage quotidien |
 | Bibliothèque de contenus (`modules/library`) | lecture longue, hors du périmètre mobile |
 | Vitrine commerciale (`modules/vitrine`) | site public de vente, tenu par l'agent Vitrine (verrou d'exclusivité) |
-| Cagnottes, conversations, documents | accessibles depuis l'app employé, sans app dédiée |
+| Cagnottes | fiche publique et contribution disponibles dans `leopardo_public` via `/cagnottes/:slug`; les moyens de paiement et options affichés viennent du paramétrage public de la cagnotte |
+| Conversations, documents | accessibles depuis l'app employé, sans app dédiée |
 
 ## 4. « Rien ne doit être oublié » — ce qui est désormais **opposable**
 

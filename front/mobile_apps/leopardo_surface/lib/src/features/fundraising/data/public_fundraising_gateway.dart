@@ -36,4 +36,71 @@ class PublicFundraisingGateway {
     }
     return supporters;
   }
+
+  Future<PublicContributionInitiation> contribute({
+    required String slug,
+    required double amount,
+    required PublicFundraiserPaymentMethod paymentMethod,
+    required String contributorName,
+    String? contributorEmail,
+    String? contributorPhone,
+    required bool isAnonymous,
+    String? message,
+    required String idempotencyKey,
+  }) async {
+    final cleanSlug = slug.trim();
+    final cleanName = contributorName.trim();
+    final cleanKey = idempotencyKey.trim();
+    if (cleanSlug.isEmpty ||
+        !amount.isFinite ||
+        amount <= 0 ||
+        cleanKey.isEmpty) {
+      throw const PublicFundraisingInputFailure('fundraiserInvalidAmount');
+    }
+    if (paymentMethod == PublicFundraiserPaymentMethod.mobileMoney &&
+        (contributorPhone == null || contributorPhone.trim().isEmpty)) {
+      throw const PublicFundraisingInputFailure('fundraiserPhoneRequired');
+    }
+
+    final response = await _api
+        .post('$base/${Uri.encodeComponent(cleanSlug)}/contribute', {
+          'amount': amount,
+          'payment_method': paymentMethod.value,
+          'idempotency_key': cleanKey,
+          if (cleanName.isNotEmpty) 'contributor_name': cleanName,
+          if (contributorEmail != null && contributorEmail.trim().isNotEmpty)
+            'contributor_email': contributorEmail.trim(),
+          if (paymentMethod == PublicFundraiserPaymentMethod.mobileMoney)
+            'contributor_phone': contributorPhone!.trim(),
+          'is_anonymous': isAnonymous,
+          if (message != null && message.trim().isNotEmpty)
+            'message': message.trim(),
+        });
+    final initiation = PublicContributionInitiation.tryParse(
+      JourneyApi.dataOf(response),
+    );
+    if (initiation == null) {
+      throw const PublicApiFailure(
+        PublicFailureKind.server,
+        message: 'Unexpected public contribution response',
+      );
+    }
+    return initiation;
+  }
+
+  Future<PublicContributionStatus> contributionStatus(String reference) async {
+    final response = await _api.get(
+      '/public/contributions/${Uri.encodeComponent(reference.trim())}',
+    );
+    final status = PublicContributionStatus.tryParse(
+      JourneyApi.dataOf(response),
+    );
+    if (status == null) {
+      throw const PublicApiFailure(
+        PublicFailureKind.server,
+        message: 'Unexpected public contribution status response',
+      );
+    }
+    return status;
+  }
 }

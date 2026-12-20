@@ -32,7 +32,14 @@ réellement jouer.
 |---|---|---|
 | `/journey/order/:slug` | `retail_shop` | `GET /public/market/products`, `POST /public/market/orders`, `GET /public/market/orders/{ref}?token=` |
 | `/journey/stay/:slug` | `hospitality_property` | `GET …/properties/{slug}/availability`, `POST …/reservations`, `GET …/reservations/{ref}?code=` |
+| `/evenements/:slug` | événements | fiche et réservation publique depuis l'app |
+| `/cagnottes/:slug` | cagnottes | fiche, initiation de contribution et suivi du paiement via l'API publique FUNDRAISING |
 | `/journey/contact/:type/:slug` | restaurant, trade, VTC, retail, séjour, vitrine | `POST /public/contact-requests` |
+
+Les contributions mobiles envoient une clé d'idempotence stable pendant les
+reprises réseau. L'écran conserve la référence retournée par le serveur, affiche
+les instructions de paiement et interroge le statut avec un nombre de tentatives
+borné. Les moyens présentés viennent du paramétrage de la cagnotte.
 
 `lib/features/journeys/domain/journey_registry.dart` porte les **9 verticales** et,
 pour chacune, le parcours disponible ou **le motif exact** de son absence. Une verticale
