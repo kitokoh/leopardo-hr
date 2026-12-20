@@ -296,7 +296,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     permissions:
-      contents: read
+      contents: write         # requise pour attacher le manifeste à la release
       packages: write          # requis pour ghcr.io
 
     steps:

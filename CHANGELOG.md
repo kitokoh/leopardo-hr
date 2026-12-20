@@ -8,6 +8,10 @@ Toutes les évolutions notables de ce projet sont documentées dans ce fichier.
 
 - Les parcours publics de cagnottes réutilisent la même clé d’idempotence lors des reprises réseau; l’application mobile couvre aussi les fiches et réservations d’événements ainsi que la contribution aux cagnottes.
 - Le déploiement VDS garde `DB_URL` pour migrations et sauvegardes et injecte `DB_APP_URL` (`leopardo_app`, `NOSUPERUSER NOBYPASSRLS`) dans l’API, le worker et le scheduler; seule l’API reçoit l’URL de migration au démarrage, puis la retire avant FrankenPHP, et le rollback vérifie le healthcheck.
+- Les healthchecks Docker du worker et du scheduler vérifient respectivement `queue:work` et `schedule:work`, au lieu de sonder le port metrics Caddy absent de ces processus CLI; leur arrêt reçoit cinq minutes pour laisser finir un travail en cours.
+- Les tags de release `vX.Y.Z` déploient l'API sur le VDS; les publications Android Firebase/Google Play restent déclenchées manuellement.
+- Les erreurs du bootstrap de rôle PostgreSQL remontent leur SQLSTATE et une catégorie allowlistée, sans écrire la requête ou un secret dans les logs.
+- Le job de publication d’image reçoit le droit de contenu requis pour joindre le manifeste à la release; le rôle reste limité à `contents` et `packages`.
 - Les remboursements groupés vérifient tous les passagers avant le premier traitement. Une sélection contenant un passager étranger au dossier est refusée.
 - Les relevés de carburant chargent les références par lot et vérifient chaque lien entre station, pompe et compteur. Les affectations réutilisent les ressources déjà chargées.
 - L’interrupteur CRM suit le contexte de la société active. Le registre documente les dix modèles à portée partagée ou globale.
@@ -40,6 +44,14 @@ Toutes les évolutions notables de ce projet sont documentées dans ce fichier.
 
 ### Corrigé
 
+- Le bootstrap RLS PostgreSQL fonctionne avec le compte Neon `CREATEROLE` :
+  les nouveaux rôles utilisent le défaut sûr `NOSUPERUSER`, et seul un compte
+  superuser réaffirme explicitement cet attribut; la connexion applicative
+  réelle garde la vérification bloquante `rolsuper=false` / `rolbypassrls=false`.
+- Le règlement des ventes Travel utilise une clé d’idempotence déterministe
+  calculée depuis la période, la devise et les totaux; `settled_at` ne crée
+  plus de doublon au rejeu, et une nouvelle synthèse reste publiée si les
+  totaux changent.
 - Les dépendances Symfony du lockfile API sont passées aux correctifs de sécurité 7.4.27 / 8.2.2 et Composer Audit ne signale plus d’avis.
 - Huit dépendances Symfony de l’API sont mises à jour dans leurs branches de correctifs ; le contrôle Composer reste obligatoire avant déploiement.
 

@@ -708,7 +708,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
-          node-version: '20.x'
+          node-version: '22.x'
           cache: 'npm'
           cache-dependency-path: 'front/admin-dashboard/package-lock.json'
 
@@ -766,7 +766,50 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
-          node-version: '20.x'
+          node-version: '22.x'
+
+      - name: Inject kiosk runtime config (config.json + config.js)
+        env:
+          KIOSK_API_BASE_URL: ${{ vars.PROD_API_BASE_URL }}
+          KIOSK_DEVICE_CODE: ${{ secrets.KIOSK_DEVICE_CODE }}
+          KIOSK_TOKEN: ${{ secrets.KIOSK_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [[ -z "${KIOSK_API_BASE_URL}" || -z "${KIOSK_DEVICE_CODE}" ]]; then
+            echo "::warning::Kiosk config non injectée : vars.PROD_API_BASE_URL et secrets.KIOSK_DEVICE_CODE requis (config.json ignoré par git)."
+            exit 0
+          fi
+          python3 - <<'PY'
+          import json, os, pathlib
+          root = pathlib.Path("front/zkteco-kiosk")
+          api = os.environ["KIOSK_API_BASE_URL"].rstrip("/")
+          device = os.environ["KIOSK_DEVICE_CODE"]
+          token = os.environ.get("KIOSK_TOKEN", "")
+          cfg = {
+              "apiBaseUrl": api,
+              "deviceCode": device,
+              "kioskToken": token,
+              "defaultAction": "check_in",
+              "autoSync": True,
+              "syncIntervalSeconds": 60,
+              "punch_methods": None,
+              "demoMode": False,
+          }
+          (root / "config.json").write_text(json.dumps(cfg, indent=2) + "\n", encoding="utf-8")
+          js = (
+              "window.__KIOSK_API_BASE = " + json.dumps(api) + ";\n"
+              "window.__KIOSK_DEVICE_CODE = " + json.dumps(device) + ";\n"
+              "window.__KIOSK_DEFAULT_ACTION = \"check_in\";\n"
+          )
+          (root / "config.js").write_text(js, encoding="utf-8")
+          index = root / "index.html"
+          html = index.read_text(encoding="utf-8")
+          tag = '<script src="./config.js"></script>'
+          if tag not in html:
+              html = html.replace('<script src="./app.js"></script>', tag + '\n  <script src="./app.js"></script>', 1)
+              index.write_text(html, encoding="utf-8")
+          print(f"[kiosk-config] config.json + config.js injectés (deviceCode={device}, api={api})")
+          PY
 
       - name: Deploy Kiosk to Cloudflare Pages (leo-kiosk-prod)
         run: bash infra/cloudflare/deploy-static-pages.sh leo-kiosk-prod front/zkteco-kiosk

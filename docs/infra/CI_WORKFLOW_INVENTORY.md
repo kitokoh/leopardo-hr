@@ -77,7 +77,7 @@
 | `deploy-drift-guard.yml` | 3 | schedule, workflow_dispatch | non |
 | `deploy-main-catchup.yml` | 2 | schedule, workflow_dispatch | non |
 | `deploy-main.yml` | 3 | push, workflow_dispatch | non |
-| `deploy-prod.yml` | 9 | push, workflow_dispatch | non |
+| `deploy-prod.yml` | 10 | push, workflow_dispatch | non |
 | `desktop-ci.yml` | 1 | pull_request, push, workflow_dispatch | oui |
 | `desktop-distribute.yml` | 5 | workflow_dispatch | non |
 | `dev-keepalive.yml` | 3 | push, schedule, workflow_dispatch | non |
@@ -104,7 +104,7 @@
 | `mobile-apps-ci.yml` | 6 | pull_request, push, workflow_dispatch | oui |
 | `mobile-core-duplication-guard.yml` | 1 | pull_request, push | oui |
 | `mobile-distribute-main.yml` | 2 | push, workflow_dispatch | oui |
-| `mobile-distribute.yml` | 2 | push, workflow_dispatch | non |
+| `mobile-distribute.yml` | 2 | workflow_dispatch | non |
 | `mobile-distribution-status-guard.yml` | 1 | pull_request, schedule, workflow_dispatch | non |
 | `mobile-layer-guard.yml` | 1 | pull_request, push, workflow_dispatch | oui |
 | `mobile-smoke.yml` | 1 | pull_request, workflow_dispatch | oui |

@@ -92,6 +92,28 @@ def direct_database_url(database_url: str) -> str:
     return urlunsplit((parts.scheme, netloc, parts.path, parts.query, parts.fragment))
 
 
+def psql_failure_signature(stderr: str) -> str:
+    """Return a safe SQLSTATE and category, never query text or credentials."""
+    state_match = re.search(r"\b(?:SQLSTATE\s+|ERROR:\s+)([0-9A-Z]{5})\b", stderr, re.IGNORECASE)
+    state = state_match.group(1) if state_match else "unavailable"
+    folded = stderr.casefold()
+    if "create-app-role.sql" in folded or "permission denied to create role" in folded:
+        category = "role-administration"
+    elif "permission denied" in folded or "must be able to set role" in folded:
+        category = "database-permission"
+    elif "must be owner" in folded or "not owner of" in folded:
+        category = "object-ownership"
+    elif "does not exist" in folded:
+        category = "missing-database-object"
+    elif "syntax error" in folded:
+        category = "sql-syntax"
+    elif "password authentication failed" in folded or "authentication failed" in folded:
+        category = "authentication"
+    else:
+        category = "postgres-error"
+    return f"SQLSTATE {state}; category={category}"
+
+
 def run_psql_admin(password: str) -> None:
     if not ROLE_SQL.is_file():
         raise ValueError(f"SQL du rôle applicatif absent du bundle: {ROLE_SQL.name}.")
@@ -115,7 +137,7 @@ def run_psql_admin(password: str) -> None:
         shell = (
             "set -a; . /run/leopardo-db-admin.env; set +a; "
             'export PGSSLMODE="${DB_SSLMODE:-require}"; '
-            'exec psql "$DB_URL" -X -v ON_ERROR_STOP=1 -f /dev/stdin'
+            'exec psql "$DB_URL" -X -v ON_ERROR_STOP=1 -v VERBOSITY=verbose -f /dev/stdin'
         )
         command = [
             "docker",
@@ -132,7 +154,8 @@ def run_psql_admin(password: str) -> None:
         ]
         result = subprocess.run(command, input=psql_input, text=True, capture_output=True, check=False)
         if result.returncode != 0:
-            raise RuntimeError(f"PostgreSQL role bootstrap failed (psql exit {result.returncode}).")
+            signature = psql_failure_signature(result.stderr)
+            raise RuntimeError(f"PostgreSQL role bootstrap failed (psql exit {result.returncode}; {signature}).")
     finally:
         try:
             temp_path.unlink()
