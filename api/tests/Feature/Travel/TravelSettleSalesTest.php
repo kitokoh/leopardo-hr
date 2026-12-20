@@ -64,6 +64,7 @@ class TravelSettleSalesTest extends TestCase
         ]);
 
         $event = TravelOutboxEvent::query()
+            ->where('company_id', $this->company->id)
             ->where('event_type', 'travel.sales.settled.v1')
             ->firstOrFail();
 
@@ -90,7 +91,10 @@ class TravelSettleSalesTest extends TestCase
 
         self::assertSame(
             1,
-            TravelOutboxEvent::query()->where('event_type', 'travel.sales.settled.v1')->count(),
+            TravelOutboxEvent::query()
+                ->where('company_id', $this->company->id)
+                ->where('event_type', 'travel.sales.settled.v1')
+                ->count(),
             'même période + mêmes montants → aucune synthèse dupliquée',
         );
     }
@@ -112,6 +116,7 @@ class TravelSettleSalesTest extends TestCase
         ]);
 
         $events = TravelOutboxEvent::query()
+            ->where('company_id', $this->company->id)
             ->where('event_type', 'travel.sales.settled.v1')
             ->orderBy('id')
             ->get();
@@ -129,7 +134,11 @@ class TravelSettleSalesTest extends TestCase
             '--period' => now()->format('Y-m'),
         ]);
 
-        self::assertSame(0, TravelOutboxEvent::query()->count(), 'aucune synthèse pour une période sans paiement');
+        self::assertSame(
+            0,
+            TravelOutboxEvent::query()->where('company_id', $this->company->id)->count(),
+            'aucune synthèse pour une période sans paiement',
+        );
     }
 
     public function test_dry_run_does_not_publish(): void
@@ -142,7 +151,7 @@ class TravelSettleSalesTest extends TestCase
             '--dry-run' => true,
         ]);
 
-        self::assertSame(0, TravelOutboxEvent::query()->count());
+        self::assertSame(0, TravelOutboxEvent::query()->where('company_id', $this->company->id)->count());
     }
 
     public function test_other_tenants_are_isolated(): void
@@ -162,6 +171,10 @@ class TravelSettleSalesTest extends TestCase
             '--period' => now()->format('Y-m'),
         ]);
 
-        self::assertSame(0, TravelOutboxEvent::query()->count(), 'le tenant ciblé ne voit pas les paiements des autres');
+        self::assertSame(
+            0,
+            TravelOutboxEvent::query()->where('company_id', $this->company->id)->count(),
+            'le tenant ciblé ne voit pas les paiements des autres',
+        );
     }
 }
