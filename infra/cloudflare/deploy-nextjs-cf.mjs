@@ -99,12 +99,12 @@ let backedUpNextConfig = false;
 try {
   // 1. Dépendances de l'application + outillage Cloudflare éphémère (--no-save)
   if (!skipInstall) {
-    let r = run(npmCmd, ['ci', '--no-audit', '--no-fund'], installDir, buildEnv);
+    let r = run(npmCmd, ['ci', '--include=dev', '--no-audit', '--no-fund'], installDir, buildEnv);
     if (r.status !== 0) process.exit(r.status ?? 1);
 
     r = run(
       npmCmd,
-      ['install', '--no-save', '--legacy-peer-deps', '--no-audit', '--no-fund', '@opennextjs/cloudflare@1.21.1', 'wrangler@4.160.1'],
+      ['install', '--no-save', '--include=dev', '--legacy-peer-deps', '--no-audit', '--no-fund', '@opennextjs/cloudflare@1.21.2', 'wrangler@4.160.1'],
       installDir,
       buildEnv,
     );
