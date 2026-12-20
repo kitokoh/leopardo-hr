@@ -427,7 +427,7 @@ class _PublicEventsScreenState extends ConsumerState<PublicEventsScreen> {
                       ),
                       const SizedBox(height: 12),
                       DropdownButtonFormField<int>(
-                        value: selectedTicket?.key,
+                        initialValue: selectedTicket?.key,
                         decoration: InputDecoration(
                           labelText: strings.t('eventTicketType'),
                         ),
