@@ -104,6 +104,12 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           slug: state.pathParameters['slug'],
         ),
       ),
+      GoRoute(
+        path: '/cagnottes/:slug',
+        builder: (context, state) => PublicFundraiserScreen(
+          slug: state.pathParameters['slug'] ?? '',
+        ),
+      ),
       for (final vertical in SurfaceVertical.values)
         ...surfaceDetailRoutes(vertical),
 

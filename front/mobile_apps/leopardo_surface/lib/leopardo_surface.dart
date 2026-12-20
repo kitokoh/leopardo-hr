@@ -57,6 +57,7 @@ export 'src/features/journeys/screens/travel_journey_screen.dart';
 export 'src/features/journeys/screens/vertical_directory_screen.dart';
 export 'src/features/journeys/screens/vtc_journey_screen.dart';
 export 'src/features/events/screens/public_events_screen.dart';
+export 'src/features/fundraising/screens/public_fundraiser_screen.dart';
 
 // ── Fiche commerce et découverte ────────────────────────────────────────────
 export 'src/features/business_profile/screens/business_profile_route.dart';

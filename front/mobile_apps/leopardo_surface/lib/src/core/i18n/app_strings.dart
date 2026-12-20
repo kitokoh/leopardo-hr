@@ -620,6 +620,20 @@ class AppStrings {
       'eventCopyReference': 'Copier la référence',
       'eventTicketsUnavailable':
           'Aucun billet n’est disponible à la réservation.',
+      'fundraiserTitle': 'Cagnotte solidaire',
+      'fundraiserFor': 'Pour',
+      'fundraiserContributors': 'contributeurs',
+      'fundraiserEndsAt': 'Fin de la collecte :',
+      'fundraiserSupporters': 'Soutiens récents',
+      'fundraiserOpenContribution': 'Faire un don',
+      'fundraiserClosed': 'Collecte terminée',
+      'fundraiserWebContributionNotice':
+          'Le formulaire de don et le paiement s’ouvrent sur la page publique de cette cagnotte.',
+      'fundraiserOpenFailed': 'Impossible d’ouvrir la page de contribution.',
+      'fundraiserLinkCopied': 'Lien de la cagnotte copié.',
+      'fundraiserCopyLink': 'Partager la cagnotte',
+      'fundraiserLoadError': 'Impossible de charger cette cagnotte. Réessayez.',
+      'fundraiserNotFound': 'Cette cagnotte n’est plus disponible.',
     },
 
     // ───────────────────────────── EN ─────────────────────────────
@@ -1147,6 +1161,21 @@ class AppStrings {
       'eventOrderReference': 'Reference to keep',
       'eventCopyReference': 'Copy reference',
       'eventTicketsUnavailable': 'No tickets are available to reserve.',
+      'fundraiserTitle': 'Fundraiser',
+      'fundraiserFor': 'For',
+      'fundraiserContributors': 'supporters',
+      'fundraiserEndsAt': 'Collection ends:',
+      'fundraiserSupporters': 'Recent supporters',
+      'fundraiserOpenContribution': 'Contribute',
+      'fundraiserClosed': 'Collection closed',
+      'fundraiserWebContributionNotice':
+          'The donation form and payment open on this fundraiser’s public web page.',
+      'fundraiserOpenFailed': 'Could not open the contribution page.',
+      'fundraiserLinkCopied': 'Fundraiser link copied.',
+      'fundraiserCopyLink': 'Share fundraiser',
+      'fundraiserLoadError':
+          'Could not load this fundraiser. Please try again.',
+      'fundraiserNotFound': 'This fundraiser is no longer available.',
     },
 
     // ───────────────────────────── AR (RTL) ─────────────────────────────
@@ -1647,6 +1676,20 @@ class AppStrings {
       'eventOrderReference': 'احتفظ بالمرجع',
       'eventCopyReference': 'نسخ المرجع',
       'eventTicketsUnavailable': 'لا توجد تذاكر متاحة للحجز.',
+      'fundraiserTitle': 'حملة تبرع',
+      'fundraiserFor': 'لأجل',
+      'fundraiserContributors': 'مساهمين',
+      'fundraiserEndsAt': 'تنتهي الحملة:',
+      'fundraiserSupporters': 'أحدث الداعمين',
+      'fundraiserOpenContribution': 'ساهم الآن',
+      'fundraiserClosed': 'انتهت الحملة',
+      'fundraiserWebContributionNotice':
+          'يفتح نموذج التبرع والدفع على الصفحة العامة لهذه الحملة.',
+      'fundraiserOpenFailed': 'تعذر فتح صفحة المساهمة.',
+      'fundraiserLinkCopied': 'تم نسخ رابط الحملة.',
+      'fundraiserCopyLink': 'مشاركة الحملة',
+      'fundraiserLoadError': 'تعذر تحميل الحملة. حاول مرة أخرى.',
+      'fundraiserNotFound': 'لم تعد هذه الحملة متاحة.',
     },
 
     // ───────────────────────────── TR ─────────────────────────────
@@ -2173,6 +2216,20 @@ class AppStrings {
       'eventOrderReference': 'Saklanacak referans',
       'eventCopyReference': 'Referansi kopyala',
       'eventTicketsUnavailable': 'Ayirtilabilecek bilet yok.',
+      'fundraiserTitle': 'Bagis kampanyasi',
+      'fundraiserFor': 'Kimin icin:',
+      'fundraiserContributors': 'destekci',
+      'fundraiserEndsAt': 'Kampanya bitisi:',
+      'fundraiserSupporters': 'Son destekciler',
+      'fundraiserOpenContribution': 'Bagis yap',
+      'fundraiserClosed': 'Kampanya sona erdi',
+      'fundraiserWebContributionNotice':
+          'Bagis formu ve odeme bu kampanyanin herkese acik web sayfasinda acilir.',
+      'fundraiserOpenFailed': 'Bagis sayfasi acilamadi.',
+      'fundraiserLinkCopied': 'Kampanya baglantisi kopyalandi.',
+      'fundraiserCopyLink': 'Kampanyayi paylas',
+      'fundraiserLoadError': 'Kampanya yuklenemedi. Lutfen tekrar deneyin.',
+      'fundraiserNotFound': 'Bu kampanya artik kullanilamiyor.',
     },
   };
 }
