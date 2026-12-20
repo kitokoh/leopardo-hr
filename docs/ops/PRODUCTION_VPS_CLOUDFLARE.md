@@ -149,12 +149,25 @@ l’API Leopardo, afin que les releases Semel ultérieures ne le suppriment pas.
   `DB_APP_URL` et retire l’URL privilégiée avant de lancer FrankenPHP.
   `tenant:rls-status` vérifie ensuite le rôle runtime et bloque le démarrage
   si RLS serait contourné.
+- **Neon et CREATEROLE** : le compte `neondb_owner` a `CREATEROLE`, mais
+  n’est pas un superuser. PostgreSQL refuse à ce compte toute affectation
+  explicite de l’attribut `SUPERUSER`, y compris `NOSUPERUSER`. Le rôle créé
+  hérite donc du défaut PostgreSQL `NOSUPERUSER`; l’option est réaffirmée
+  seulement quand le script est exécuté par un vrai superuser. Dans tous les
+  cas, la connexion `leopardo_app` doit confirmer `rolsuper=false` et
+  `rolbypassrls=false` avant l’écriture de `DB_APP_URL`.
 - **Premier essai `v4.35.0`** : l’image a été publiée, mais le garde RLS a
   refusé l’API car elle se connectait encore avec le compte superuser. Le
   snapshot chiffré local a été créé; son upload B2 a échoué à cause d’une
   collision entre le chemin du script et le sélecteur `BACKUP_STORE`. La PR
   #10617 corrige ce chemin et rend l’upload bloquant en cas d’erreur; le tag
   suivant refera le snapshot avant la bascule du rôle.
+- **Premier essai `v4.35.1`** : le snapshot chiffré B2 a réussi, mais le
+  bootstrap du rôle s’est arrêté avant les migrations. Neon a refusé
+  `ALTER ROLE ... NOSUPERUSER` pour `neondb_owner` (`CREATEROLE`, pas
+  `SUPERUSER`). Le correctif retire cette affectation pour ce chemin et garde
+  la vérification du rôle par connexion réelle; un test transactionnel contre
+  Neon a confirmé la création/grant puis annulé le rôle de sonde.
 - **Fronts et lancement manuel** : pour publier les fronts ensuite, lancer
   `gh workflow run deploy-prod.yml --ref main -f tag=vX.Y.Z
   -f target=fronts-only|surfaces-only|all`. `target=all` publie aussi l'API;

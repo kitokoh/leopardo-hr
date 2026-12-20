@@ -39,6 +39,14 @@ Toutes les évolutions notables de ce projet sont documentées dans ce fichier.
 
 ### Corrigé
 
+- Le bootstrap RLS PostgreSQL fonctionne avec le compte Neon `CREATEROLE` :
+  les nouveaux rôles utilisent le défaut sûr `NOSUPERUSER`, et seul un compte
+  superuser réaffirme explicitement cet attribut; la connexion applicative
+  réelle garde la vérification bloquante `rolsuper=false` / `rolbypassrls=false`.
+- Le règlement des ventes Travel utilise une clé d’idempotence déterministe
+  calculée depuis la période, la devise et les totaux; `settled_at` ne crée
+  plus de doublon au rejeu, et une nouvelle synthèse reste publiée si les
+  totaux changent.
 - Les dépendances Symfony du lockfile API sont passées aux correctifs de sécurité 7.4.27 / 8.2.2 et Composer Audit ne signale plus d’avis.
 - Huit dépendances Symfony de l’API sont mises à jour dans leurs branches de correctifs ; le contrôle Composer reste obligatoire avant déploiement.
 
