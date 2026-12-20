@@ -157,3 +157,200 @@ Critère de succès #3765 : `/api/v1/health` retourne v4.24.0+.
 `admin.leopardo-rh.com`, `api.leopardo-rh.com`, `docs.leopardo-rh.com`,
 `api.leopardo.app`, `proxy.leopardo-rh.com`, `demo.leopardo-rh.com`…
 → voir `docs/ops/DOMAINS.md` (registre complet) et #3452 (provisionnement DNS).
+
+---
+
+## Environnement DEV — fiche de test v2 (2026-12-20)
+
+> Reprise de la fiche de test dev v2 (branche `main`, commit `5cb3806`, version v2).
+> v2 : front web republié avec le correctif de redirection post-login, dashboard et
+> kiosque intégrés, parcours de connexion vérifié de bout en bout, clés
+> d'administration révoquées. **Aucun secret d'administration n'est recopié ici** :
+> les valeurs sensibles (APP_KEY, DB_URL/DB_PASSWORD, tokens) vivent dans le
+> gestionnaire de secrets du VDS / les secrets GitHub, pas dans le dépôt.
+
+### Liens à jour
+
+#### API (back)
+
+| Rôle | URL |
+|---|---|
+| **API dev — stack C (recommandée)** | `https://leopardo-dev-c.onrender.com/api/v1` |
+| Health check | `https://leopardo-dev-c.onrender.com/api/v1/health` |
+| Documentation API (Blade) | `https://leopardo-dev-c.onrender.com/api/v1/docs` |
+| API dev — stack A (historique, quota épuisé) | `https://gestionemployerbackend.onrender.com/api/v1` |
+
+#### Fronts
+
+| Front | URL | Statut |
+|---|---|---|
+| **Web / vitrine + espace employé** | `https://leopardo-dev.vercel.app` | ✅ 200 |
+| Connexion (vitrine) | `https://leopardo-dev.vercel.app/auth/login` | ✅ 200 |
+| **Dashboard entreprise** | `https://leopardo-dashboard-dev.vercel.app` | ✅ 200 (`/auth/login`, `/dashboard`) |
+| Connexion (dashboard) | `https://leopardo-dashboard-dev.vercel.app/auth/login` | ✅ 200 |
+| **Admin plateforme (super-admin)** | `https://leo-admin-dev.pages.dev` | ✅ 200 |
+| **Kiosque pointage (ZKTeco)** | `https://leopardo-kiosk-dev.pages.dev` | ✅ 200 |
+
+#### Proxy API du front web
+
+`https://leopardo-dev.vercel.app/api/v1/*` → relaie vers l'API C (vérifié : `/health` = 200).
+
+### Comptes de test
+
+Mot de passe commun : **`password123`** (sauf mention contraire).
+
+| Email | Mot de passe | Rôle |
+|---|---|---|
+| `ahmed.benali@techcorp-algerie.dz` | `password123` | Manager principal — TechCorp Algérie SARL (compte principal) |
+| `admin@leopardo-rh.com` | `password123` | Super-admin (cockpit `leo-admin-dev.pages.dev`) |
+
+Entreprise 1 — TechCorp Algérie SARL (`techcorp-algerie`) : `ahmed.benali@…` (manager),
+`fatima.meziane@…` (RH), `samir.boukhalfa@…` (chef de département), `lina.haddad@…`
+(comptable), `nassim.cheriet@…` (superviseur), `karim.aouad@…` et `amina.brahimi@…`
+(employés) — tous `@techcorp-algerie.dz`, mot de passe `password123`.
+
+Entreprise 2 — PharmaPlus Casablanca (`pharmaplus-casablanca`) : `amina.tahiri@pharmaplus.ma`.
+Entreprise 3 — DigitalFlow Tunis (`digitalflow-tunis`) : voir `shared_tenants.employees`.
+
+> ⚠️ Comptes **suspendus / archivés** volontairement dans la démo (ne pas utiliser) :
+> `youcef.kaddour@…` (suspended), `mehdi.saadi@…` (archived).
+
+### Parcours de connexion vérifié (2026-12-20)
+
+Test navigateur réel (Chromium headless) depuis `https://leopardo-dev.vercel.app/auth/login` :
+
+1. Saisie de `ahmed.benali@techcorp-algerie.dz` / `password123` sur la vitrine → **POST `/api/v1/auth/login` 200**.
+2. Le correctif de redirection post-login s'applique : l'utilisateur est envoyé vers
+   `https://leopardo-dashboard-dev.vercel.app/dashboard` (origine absolue, plus de blocage sur `/offline`).
+3. **Le dashboard demande une seconde connexion** : la vitrine et le dashboard sont deux origines
+   distinctes (`leopardo-dev.vercel.app` ≠ `leopardo-dashboard-dev.vercel.app`) et le cookie de session
+   `leopardo_token` est `httpOnly` + `SameSite=Strict`, donc non partagé entre les deux.
+   → Saisir à nouveau le même email / mot de passe sur `https://leopardo-dashboard-dev.vercel.app/auth/login`.
+4. Après cette seconde connexion : arrivée sur `https://leopardo-dashboard-dev.vercel.app/dashboard`,
+   données réelles affichées (TechCorp Algerie SARL, Ahmed Benali, tableau de bord Présents / Prochaines étapes).
+
+**Résultat :** ✅ login de bout en bout fonctionnel. Le double login est une limite connue de la
+configuration dev (deux domaines), pas un bug — en production les deux espaces partagent le même domaine.
+
+### Dashboard entreprise
+
+- URL : `https://leopardo-dashboard-dev.vercel.app`
+- Connexion : `https://leopardo-dashboard-dev.vercel.app/auth/login`
+- Session : cookie `leopardo_token` (httpOnly, Secure, SameSite=Strict, 30 jours), posé par le route
+  handler same-origin `/api/v1/auth/login` du dashboard.
+- Vérifié le 2026-12-20 : login `ahmed.benali@techcorp-algerie.dz` → `/dashboard` avec données réelles.
+
+### Kiosque de pointage (ZKTeco)
+
+- URL : `https://leopardo-kiosk-dev.pages.dev` (Cloudflare Pages, statique)
+- Code appareil : `ZTBTWQAPKC`
+- Test effectué : check-in / check-out de `DZ-EMP-001` enregistré avec le statut `synced`.
+- Le kiosque appelle directement l'API C (`https://leopardo-dev-c.onrender.com/api/v1`).
+- Le token appareil n'est pas recopié ici (voir le gestionnaire de secrets / la fiche de test).
+
+### Test rapide de l'API (curl)
+
+```bash
+API=https://leopardo-dev-c.onrender.com/api/v1
+
+# 1. Santé
+curl -s $API/health
+
+# 2. Connexion employé → renvoie un token
+TOKEN=$(curl -s -X POST $API/auth/login \
+  -H "Content-Type: application/json" -H "Accept: application/json" \
+  -d '{"email":"ahmed.benali@techcorp-algerie.dz","password":"password123","device_name":"qa"}' \
+  | python3 -c "import json,sys;print(json.load(sys.stdin)['token'])")
+
+# 3. Données métier
+curl -s -H "Authorization: Bearer $TOKEN" -H "Accept: application/json" $API/employees
+curl -s -H "Authorization: Bearer $TOKEN" -H "Accept: application/json" $API/absences
+curl -s -H "Authorization: Bearer $TOKEN" -H "Accept: application/json" $API/payrolls
+curl -s -H "Authorization: Bearer $TOKEN" -H "Accept: application/json" $API/attendance
+
+# 4. Super-admin
+curl -s -X POST $API/platform/auth/login \
+  -H "Content-Type: application/json" -H "Accept: application/json" \
+  -d '{"email":"admin@leopardo-rh.com","password":"password123"}'
+```
+
+Résultats vérifiés le 2026-12-20 : `health` 200 (version `5cb3806`).
+
+### Options de repli (si un composant tombe)
+
+- **Option A — API C (par défaut, recommandée)** : `https://leopardo-dev-c.onrender.com/api/v1`.
+  Workspace Render `MESMAK's workspace` (quota 750 h neuf), plan free, Frankfurt.
+  Base : Neon `ep-lively-resonance-bgp5bpxe` (eu-central-1).
+- **Option B — API A (historique)** : `https://gestionemployerbackend.onrender.com/api/v1`.
+  Fonctionne encore mais **quota épuisé** : peut être suspendue à tout moment. À n'utiliser qu'en secours immédiat.
+- **Option C — Redéployer une stack neuve** : le dépôt contient `render.yaml` (blueprint) et
+  `deploy/dev-stacks.json` (registre). Créer un service web Docker (`api/Dockerfile.prod`, contexte `.`)
+  sur un workspace Render au quota libre, puis poser les variables de la stack C.
+- **Option D — Front web** : si `leopardo-dev.vercel.app` tombe, le dashboard
+  (`leopardo-dashboard-dev.vercel.app`) et l'admin (`leo-admin-dev.pages.dev`) restent autonomes :
+  ils appellent directement l'API C, sans passer par le proxy Vercel.
+
+### Variables d'environnement de la stack C
+
+Variables non sensibles (les secrets — `APP_KEY`, `DB_URL`, `DB_PASSWORD` — sont dans le
+gestionnaire de secrets, jamais dans ce dépôt) :
+
+```
+APP_ENV=staging
+APP_DEBUG=false
+DEPLOY_TIER=dev
+APP_URL=https://leopardo-dev-c.onrender.com
+API_DOCS_PUBLIC=true
+LOG_CHANNEL=stderr
+LOG_LEVEL=info
+DB_CONNECTION=pgsql
+DB_SEARCH_PATH=shared_tenants,public
+DB_SSLMODE=require
+DB_PORT=5432
+DB_DATABASE=neondb
+QUEUE_CONNECTION=database
+CACHE_STORE=file
+SESSION_DRIVER=file
+SESSION_SECURE_COOKIE=true
+WEB_QUEUE_SLEEP=10
+DISABLE_DEMO_SEEDING=false
+DEMO_MODE_ENABLED=true
+DEMO_PASSWORD=password123
+SUPER_ADMIN_PASSWORD=password123
+FORCE_SUPER_ADMIN_PASSWORD_RESET=true
+FRONTEND_URL=https://leopardo-dev.vercel.app
+ADMIN_DASHBOARD_URL=https://leo-admin-dev.pages.dev
+MAIL_MAILER=log
+MAIL_FROM_ADDRESS=noreply@hurkonsan.com
+MAIL_FROM_NAME=Leopardo RH
+```
+
+> `DB_PASSWORD` est **obligatoire séparément** : le garde-fou `InsecureConfigurationGuard`
+> refuse le démarrage si elle est vide, même quand `DB_URL` est correcte.
+
+### Anti-épuisement / anti-blocage
+
+- **Keepalive Cloudflare** `leopardo-dev-keepalive` : cron `4,14,24,34,44,54 6-22 * * *` (UTC),
+  cible `https://leopardo-dev-c.onrender.com/api/v1/health`.
+  Fenêtre ~17 h/jour ≈ 527 h/mois + déploiements ≈ 620 h < 750 h de quota gratuit.
+  Test manuel : `curl https://leopardo-dev-keepalive.africa-novatech.workers.dev/`
+- **Ne pas pinger 24/7** : cela consommerait tout le quota et rejouerait l'incident initial.
+- **Rotation** : `deploy/dev-stacks.json` + `scripts/dev-stack-switch.sh` (registre des stacks).
+  Après bascule, mettre à jour `KEEPALIVE_URL` du worker et les variables Vercel du front web.
+
+### Clés d'administration — état au 2026-12-20
+
+| Service | État |
+|---|---|
+| Vercel (token `vcp_…`) | ✅ révoqué (API Vercel : 401) |
+| Cloudflare (token `cfat_…`) | ✅ révoqué (API Cloudflare : 401) |
+| Neon (clé `napi_…`) | ✅ révoquée (API Neon : 401) |
+| GitHub (PAT `ghp_…`) | ⚠️ à révoquer manuellement : https://github.com/settings/tokens |
+| Render (clé `rnd_…`) | ⚠️ à révoquer manuellement : https://dashboard.render.com/u/settings#api-keys |
+
+### Points restants / limites connues
+
+1. **Double login en dev** : vitrine et dashboard sont sur deux domaines distincts → le cookie de session
+   n'est pas partagé. En production, même domaine = un seul login.
+2. **Kiosque** : déployé et testé (check-in/check-out `DZ-EMP-001` → `synced`).
+3. **Clés** : Vercel, Cloudflare et Neon révoquées ; GitHub et Render à révoquer manuellement.
