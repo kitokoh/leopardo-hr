@@ -44,16 +44,26 @@ $port = getenv('DB_PORT') ?: '';
 $database = getenv('DB_DATABASE') ?: '';
 $username = getenv('DB_USERNAME') ?: '';
 $password = getenv('DB_PASSWORD') ?: '';
-$dbUrl = getenv('DB_URL') ?: '';
+$dbUrl = getenv('DB_MIGRATE_URL') ?: (getenv('DB_URL') ?: '');
+$sslMode = getenv('DB_SSLMODE') ?: '';
 
-if ($dbUrl) {
+if ($dbUrl !== '') {
     $parts = parse_url($dbUrl);
-    if ($parts !== false) {
-        $host = $host ?: ($parts['host'] ?? '');
-        $port = $port ?: (isset($parts['port']) ? (string) $parts['port'] : '');
-        $database = $database ?: ltrim($parts['path'] ?? '', '/');
-        $username = $username ?: ($parts['user'] ?? '');
-        $password = $password ?: ($parts['pass'] ?? '');
+    if ($parts === false || empty($parts['host']) || empty($parts['path'])) {
+        fwrite(STDERR, "DB bootstrap error: invalid PostgreSQL URL.\n");
+        exit(1);
+    }
+
+    $host = str_replace('-pooler.', '.', $parts['host']);
+    $port = isset($parts['port']) ? (string) $parts['port'] : ($port ?: '5432');
+    $database = rawurldecode(ltrim($parts['path'], '/'));
+    $username = isset($parts['user']) ? rawurldecode($parts['user']) : $username;
+    $password = isset($parts['pass']) ? rawurldecode($parts['pass']) : $password;
+
+    $query = [];
+    parse_str($parts['query'] ?? '', $query);
+    if (isset($query['sslmode']) && is_string($query['sslmode'])) {
+        $sslMode = $query['sslmode'];
     }
 }
 
@@ -67,6 +77,9 @@ if ($database === '') {
 
 try {
     $dsn = "pgsql:host={$host};port={$port};dbname={$database}";
+    if ($sslMode !== '') {
+        $dsn .= ";sslmode={$sslMode}";
+    }
     $pdo = new PDO($dsn, $username, $password, [
         PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
     ]);
@@ -150,9 +163,20 @@ run_migrate_with_retry() {
 
     # Sous-processus migrate avec DB_URL surchargée (hôte direct, #6916) ;
     # si aucune URL n'est disponible (ex. local via DB_HOST), config inchangée.
+    # Quand une URL d'administration existe, Laravel config:cache l'a déjà
+    # figée avec les identifiants runtime : vider puis reconstruire le cache
+    # autour de chaque migration rend bien DB_URL effectif pour le DDL.
     run_migrate_once() {
         if [ -n "$migrate_url" ]; then
-            DB_URL="$migrate_url" DB_SEARCH_PATH="$search_path" php artisan migrate --path="$path" --force --isolated
+            php artisan config:clear >/dev/null || return $?
+            if DB_URL="$migrate_url" DB_MIGRATE_URL= DB_SEARCH_PATH="$search_path" \
+                php artisan migrate --path="$path" --force --isolated; then
+                migrate_status=0
+            else
+                migrate_status=$?
+            fi
+            php artisan config:cache >/dev/null || return $?
+            return "$migrate_status"
         else
             DB_SEARCH_PATH="$search_path" php artisan migrate --path="$path" --force --isolated
         fi
@@ -397,6 +421,10 @@ if [ "$RUN_MIGRATIONS" = "true" ]; then
     # (SQLSTATE 42P01) sur toute migration tenant ALTÉRANT une table héritée.
     run_migrate_with_retry "database/migrations/tenant" "shared_tenants,public"
 
+    # Migrations are complete; retain only the restricted DB_URL for the
+    # security gate, seeders, and long-running API process below.
+    unset DB_MIGRATE_URL
+
     # ─── Gate RLS (#9974) ────────────────────────────────────────────────────
     # `tenant:rls-status` existait depuis #9896 et n'était branché NULLE PART :
     # la seule sonde capable de dire si RLS protège réellement n'était jamais
@@ -462,7 +490,6 @@ if [ "$RUN_MIGRATIONS" = "true" ]; then
     else
         echo "[entrypoint] RLS_GATE_MODE=off : sonde RLS non exécutée (dépannage explicite)." >&2
     fi
-
     # Warn operators when SUPER_ADMIN_PASSWORD is not set in production:
     # the seeder will generate a random password that is never displayed in
     # production logs → the admin dashboard will be inaccessible.
