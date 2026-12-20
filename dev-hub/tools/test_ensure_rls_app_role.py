@@ -33,6 +33,16 @@ def check(label: str, condition: bool) -> None:
 
 
 def main() -> int:
+    role_sql = (ROOT / "api" / "database" / "scripts" / "rls" / "create-app-role.sql").read_text(encoding="utf-8")
+    check(
+        "Neon CREATEROLE path relies on PostgreSQL's NOSUPERUSER default",
+        "CREATE ROLE %I LOGIN NOBYPASSRLS" in role_sql,
+    )
+    check(
+        "only a superuser session explicitly changes the SUPERUSER attribute",
+        "WHERE EXISTS (SELECT 1 FROM pg_roles WHERE rolname = current_user AND rolsuper)" in role_sql,
+    )
+
     admin = pg_url("db.example.test:5432", "leopardo", "?sslmode=require")
     password = "a" * 64
     app = ROLE.application_url(admin, password)
