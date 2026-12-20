@@ -11,6 +11,10 @@
 > Scope: repository-level secrets (Settings → Secrets and variables → Actions)
 > unless a "Scope" column entry says otherwise (e.g. GitHub Environments).
 
+Les releases mobiles Android sont lancées explicitement via
+`workflow_dispatch` dans `mobile-distribute.yml`. Les tags semver `vX.Y.Z`
+publient l'API et ne déclenchent pas de distribution Firebase ou Google Play.
+
 ## Complément 2026-10-18 — haute disponibilité prod (#8670)
 
 | Secret / Variable | Used by | Purpose | Required? |

@@ -1,14 +1,8 @@
 name: Mobile - Build and Firebase Distribution
 
 on:
-  # Main pushes are handled exclusively by mobile-distribute-main.yml.
-  # Keep tag releases here so staging/prod tag distribution remains available.
-  push:
-    # #4724 (audit 360°) : release.yml ne crée que des tags vX.Y.Z (semver,
-    # sans suffixe) — le pattern v*-prod ne matchait jamais → chemin prod mort.
-    # v* couvre désormais vX.Y.Z (release → prod), vX.Y.Z-staging et vX.Y.Z-prod.
-    tags:
-      - "v*"
+  # Les tags semver vX.Y.Z publient l'API en production. Une distribution
+  # Android vers Firebase/Google Play reste un lancement explicite ci-dessous.
   workflow_dispatch:
     inputs:
       environment:
