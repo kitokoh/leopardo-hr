@@ -20,10 +20,10 @@ use Illuminate\Console\Command;
  * synthèse pour construire ses écritures — jamais d'écriture dans les
  * tables Accounting depuis la verticale (spec §8.5).
  *
- * Rejouable & idempotent : même période + mêmes montants → même clé
- * d'idempotence (hash événement+payload) → aucun doublon à la reprise.
+ * Rejouable & idempotent : même tenant, période, devise et totaux métier →
+ * même clé d'idempotence, même si `settled_at` change entre les appels.
  * Une nouvelle écriture sur une période déjà réglée produit une synthèse
- * à jour (mêmes totaux ou totaux amendés) — cohérence par période.
+ * distincte si les montants ou compteurs changent.
  */
 class TravelSettleSalesCommand extends Command
 {
@@ -129,7 +129,16 @@ class TravelSettleSalesCommand extends Command
             ));
 
             if (! $dryRun) {
-                $this->outbox->publish($companyId, 'travel.sales.settled.v1', $payload);
+                $eventType = 'travel.sales.settled.v1';
+                $idempotencyKey = hash('sha256', json_encode([
+                    'event_type' => $eventType,
+                    'company_id' => $companyId,
+                    'period' => $period,
+                    'currency' => $currency,
+                    'totals' => $totals,
+                ], JSON_THROW_ON_ERROR));
+
+                $this->outbox->publish($companyId, $eventType, $payload, $idempotencyKey);
                 $count++;
             }
         }

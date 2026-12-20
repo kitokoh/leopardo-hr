@@ -95,7 +95,10 @@ $guard$;
 -- -----------------------------------------------------------------------------
 -- 1) Le rôle applicatif
 -- -----------------------------------------------------------------------------
--- NOSUPERUSER  : sans quoi RLS est bypassé (le point de tout ce script).
+-- NOSUPERUSER  : rôle nouvellement créé = NOSUPERUSER par défaut. Un compte
+--                CREATEROLE de Neon n'est pas autorisé à modifier l'attribut
+--                SUPERUSER, même pour poser NOSUPERUSER explicitement; le
+--                bootstrap vérifie le flag via une vraie connexion.
 -- NOBYPASSRLS  : idem — un rôle non-superuser peut quand même porter BYPASSRLS.
 -- NOCREATEDB / NOCREATEROLE : moindre privilège, l'application n'en a pas besoin.
 --
@@ -105,17 +108,25 @@ $guard$;
 -- `%L` quote le littéral.
 
 SELECT format(
-    'CREATE ROLE %I LOGIN NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE PASSWORD %L',
+    'CREATE ROLE %I LOGIN NOBYPASSRLS NOCREATEDB NOCREATEROLE PASSWORD %L',
     :'app_role',
     :'app_password'
 )
 WHERE NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = :'app_role')
 \gexec
 
--- Réexécution : on RÉAFFIRME les attributs de sécurité. Un rôle créé à la main
--- puis promu SUPERUSER par erreur serait sinon laissé tel quel, et RLS
--- resterait bypassé sans que personne ne le voie.
-SELECT format('ALTER ROLE %I NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE', :'app_role')
+-- Les comptes CREATEROLE gérés (Neon) ne peuvent pas toucher à l'attribut
+-- SUPERUSER, même pour une affectation NOSUPERUSER qui semblerait ne rien
+-- changer. PostgreSQL crée les nouveaux rôles en NOSUPERUSER par défaut;
+-- seul un compte superuser exécute donc cette correction sur un rôle existant.
+SELECT format('ALTER ROLE %I NOSUPERUSER', :'app_role')
+WHERE EXISTS (SELECT 1 FROM pg_roles WHERE rolname = current_user AND rolsuper)
+\gexec
+
+-- Réaffirme les autres attributs de sécurité. Le bootstrap vérifie ensuite
+-- rolsuper et rolbypassrls avec la connexion applicative réelle, et refuse
+-- d'enregistrer DB_APP_URL si un rôle existant reste privilégié.
+SELECT format('ALTER ROLE %I NOBYPASSRLS NOCREATEDB NOCREATEROLE', :'app_role')
 \gexec
 
 -- Le mot de passe est réaffirmé aussi : une rotation se fait en rejouant ce
