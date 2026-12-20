@@ -1,4 +1,4 @@
-import 'dart:ui' show TextDirection;
+import 'dart:ui' as ui show TextDirection;
 
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -170,7 +170,8 @@ class _PublicEventsScreenState extends ConsumerState<PublicEventsScreen> {
   Widget build(BuildContext context) {
     final strings = ref.watch(appStringsProvider);
     return Directionality(
-      textDirection: strings.isRtl ? TextDirection.rtl : TextDirection.ltr,
+      textDirection:
+          strings.isRtl ? ui.TextDirection.rtl : ui.TextDirection.ltr,
       child: Scaffold(
         appBar: AppBar(
           title: Text(strings.t('eventsTitle')),
