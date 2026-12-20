@@ -28,6 +28,7 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 SCRIPT = REPO_ROOT / "dev-hub" / "scripts" / "backup-store.sh"
+VDS_BACKUP_SCRIPT = REPO_ROOT / "infra" / "vps" / "scripts" / "backup-db.sh"
 
 # Variables d'environnement qui influencent la sélection du fournisseur.
 PROVIDER_VARS = (
@@ -124,6 +125,22 @@ def test_provider_selection() -> None:
         r.stderr.strip()[:120],
     )
 
+    # `put`/`latest` dispatch through command substitution too: provider
+    # errors must remain fatal instead of falling through an empty case.
+    with tempfile.NamedTemporaryFile() as backup:
+        r = run(["put", backup.name, "postgres/daily/test.dump.age"], {"BACKUP_STORE": "gcs"})
+        check(
+            "put avec fournisseur inconnu → échec (aucun faux succès)",
+            r.returncode != 0 and "inconnu" in r.stderr,
+            f"exit={r.returncode} stderr={r.stderr.strip()[:120]}",
+        )
+    r = run(["latest", "postgres/daily/"], {"BACKUP_STORE": "gcs"})
+    check(
+        "latest avec fournisseur inconnu → échec (aucun faux succès)",
+        r.returncode != 0 and "inconnu" in r.stderr,
+        f"exit={r.returncode} stderr={r.stderr.strip()[:120]}",
+    )
+
     # 7. B2 partiel (clé manquante) → pas considéré comme configuré.
     r = run(["provider"], {"B2_BUCKET_NAME": "b", "B2_KEY_ID": "k"})
     check(
@@ -211,6 +228,63 @@ def test_put_requires_existing_file() -> None:
     )
 
 
+def test_vds_backup_fails_closed_when_object_upload_fails() -> None:
+    """A provider error in the VDS backup must never be reported as success."""
+    with tempfile.TemporaryDirectory() as tmp:
+        temp_dir = Path(tmp)
+        fake_docker = temp_dir / "docker"
+        fake_docker.write_text(
+            "#!/usr/bin/env bash\n"
+            "set -euo pipefail\n"
+            "[[ \"${1:-}\" == run ]] || exit 2\n"
+            "IFS= read -r _database_url\n"
+            "printf 'mock postgres dump\\n'\n"
+        )
+        fake_age = temp_dir / "age"
+        fake_age.write_text(
+            "#!/usr/bin/env bash\n"
+            "set -euo pipefail\n"
+            "output=''\n"
+            "while (($#)); do\n"
+            "  if [[ \"$1\" == --output ]]; then output=\"$2\"; shift 2; else shift; fi\n"
+            "done\n"
+            "[[ -n \"${output}\" ]] || exit 2\n"
+            "cat > \"${output}\"\n"
+        )
+        fake_docker.chmod(0o755)
+        fake_age.chmod(0o755)
+
+        base_dir = temp_dir / "leopardo"
+        base_dir.mkdir()
+        (base_dir / ".env").write_text(
+            "DB_URL=postgresql://db.example.test/leopardo\n"
+            "BACKUP_AGE_RECIPIENT=age1testrecipient\n"
+            "B2_BUCKET_NAME=backups\n"
+            "B2_KEY_ID=test-key\n"
+            "B2_APP_KEY=test-secret\n"
+            "BACKUP_STORE=gcs\n"
+        )
+        env = {key: value for key, value in os.environ.items() if key not in PROVIDER_VARS}
+        env.update(
+            {
+                "LEOPARDO_BASE_DIR": str(base_dir),
+                "PATH": f"{tmp}{os.pathsep}{env.get('PATH', '')}",
+                "BACKUP_STORE": "gcs",
+            }
+        )
+        r = subprocess.run(
+            ["bash", str(VDS_BACKUP_SCRIPT)],
+            capture_output=True,
+            text=True,
+            env=env,
+            check=False,
+        )
+        combined = r.stdout + r.stderr
+        check(
+            "VDS backup: upload failure stays fatal",
+            r.returncode != 0 and "inconnu" in combined and "téléversée" not in combined,
+            f"exit={r.returncode} output={combined.strip()[-240:]}",
+        )
 def main() -> int:
     if not SCRIPT.is_file():
         print(f"FAIL: script introuvable : {SCRIPT}", file=sys.stderr)
@@ -220,6 +294,7 @@ def main() -> int:
     test_s3_latest_parsing()
     test_b2_latest_parsing()
     test_put_requires_existing_file()
+    test_vds_backup_fails_closed_when_object_upload_fails()
 
     if failures:
         print(f"\nFAIL : {len(failures)} cas en échec — {', '.join(failures)}", file=sys.stderr)

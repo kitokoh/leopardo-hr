@@ -1,10 +1,11 @@
 # Runbook Production — VDS Ubuntu (Verinox) + Double Compte Cloudflare
 
-> Topologie de production souveraine et sans quotas Render/Vercel :
+> Topologie de production du plan de migration VDS :
 > - **Cœur applicatif (VDS Ubuntu)** : API Laravel (`FrankenPHP`), `worker` (`queue:work`), `scheduler` (`schedule:work`), **PostgreSQL 16 + PostGIS** et **Redis 7** dans `/opt/leopardo` (cohabitation propre avec `/opt/semel` qui occupe déjà 80/443).
 > - **Domaine API** : `https://api.semelsavunma.com.tr/api/v1`, DNS A vers le VDS Verinox et TLS/routage via le Caddy existant de Semel.
-> - **Base active** : l’API VDS réutilise `DB_URL` du service Render existant (Neon primaire ou secours), contrôlée contre `DATABASE_URL` / `STANDBY_DATABASE_URL`. Le PostgreSQL local Compose n’est pas la source de données de cette bascule.
-> - **Fichiers** : R2 est utilisé si ses identifiants de production sont présents dans la configuration Render importée; sinon les nouveaux fichiers restent sur le volume Docker persistant `leopardo_storage`. Les fichiers éphémères de Render ne sont pas copiés par ce déploiement.
+> - **Base active actuelle** : le VDS utilise PostgreSQL externe (Neon primaire ou secours), contrôlé contre `DATABASE_URL` / `STANDBY_DATABASE_URL`. `DB_URL` reste le compte d’administration pour migrations et sauvegardes; `DB_APP_URL` est le compte runtime `leopardo_app` (`NOSUPERUSER NOBYPASSRLS`). Le PostgreSQL local Compose du VDS n’est pas encore la source des données.
+> - **Configuration** : `/opt/leopardo/.env` est la source de vérité du VDS. Le déploiement ne lit aucune variable ni aucun secret dans Render.
+> - **Fichiers** : R2 est utilisé si ses identifiants sont présents dans le `.env` VDS; sinon les nouveaux fichiers restent sur le volume Docker persistant `leopardo_storage`. Les fichiers éphémères de Render ne sont pas copiés par ce déploiement.
 > - **Sauvegardes DB** : dumps chiffrés `age` envoyés vers le bucket Backblaze B2 de production, avant migration et chaque nuit.
 > - **Cloudflare Compte 2 — Fronts Web (Pages & Workers)** (`30540c0bc96ca1925a0d4d041b98d098`) :
 >   - `front/admin-dashboard` → Cloudflare Pages (`leo-admin-prod`)
@@ -17,14 +18,21 @@
 
 ## 1. Préparation unique du VDS Ubuntu (cohabitation avec `/opt/semel`)
 
-L’initialisation de `/opt/leopardo/.env` est prise en charge par le workflow
-de production. Il récupère `APP_KEY` et la configuration du service Render
-actuel par son API, reprend la base active connue, garde le fichier existant si
-son identité correspond et refuse de remplacer une clé ou une base différente.
-Le premier déploiement démarre également la sauvegarde PostgreSQL chiffrée vers
-le B2 déjà configuré avant toute migration. Le VDS doit être joignable en SSH
-par les secrets de l’environnement GitHub `production` et l’utilisateur doit
-pouvoir utiliser Docker ainsi que modifier/recharger le Caddy existant.
+Le fichier `/opt/leopardo/.env` est provisionné depuis le gestionnaire de
+secrets VDS avant le déploiement. Il contient l’`APP_KEY` Laravel existante,
+`DB_URL` (primaire ou secours autorisée), les origines web, les identifiants
+Redis et les intégrations actives. Le workflow vérifie le format et la base,
+actualise uniquement `APP_URL` et les identifiants de sauvegarde, et refuse un
+fichier absent ou incohérent. Il n’appelle pas l’API Render et ne crée pas de
+configuration partielle. Le VDS doit être joignable en SSH par les secrets de
+l’environnement GitHub `production`; l’utilisateur doit pouvoir utiliser
+Docker et modifier/recharger le Caddy existant.
+
+Après l’instantané chiffré pré-déploiement, le workflow crée ou vérifie
+`DB_APP_URL` avec `infra/vps/scripts/ensure-rls-app-role.py`. Le compte
+d’administration contenu dans `DB_URL` reste dans le `.env` en mode `0600`;
+le nouveau mot de passe runtime est généré et enregistré sans apparaître dans
+les journaux.
 
 Initialisation manuelle de secours, uniquement si l’accès SSH du workflow doit
 être réparé :
@@ -87,8 +95,7 @@ l’API Leopardo, afin que les releases Semel ultérieures ne le suppriment pas.
 - `VPS_SSH_KEY` (clé privée SSH ; la clé publique correspondante doit être
   autorisée dans `~/.ssh/authorized_keys` de `VPS_USER`)
 - `VPS_SSH_PORT` (optionnel, défaut `22`)
-- `RENDER_PROD_API_KEY` + `RENDER_PROD_SERVICE_ID` (lecture de la configuration live et de l’`APP_KEY` existante via l’API de gestion Render `https://api.render.com/v1`)
-- `PROD_RENDER_API_BASE_URL` (URL publique du service Render ; utilisée pour ses healthchecks, pas comme URL de l’API de gestion Render)
+- Les secrets Render servent aux distributions Render; le workflow VDS n’en dépend pas.
 - `DATABASE_URL` + `STANDBY_DATABASE_URL` (base primaire/secours déjà connues)
 - `BACKUP_AGE_RECIPIENT`, `B2_BUCKET_NAME`, `B2_KEY_ID`, `B2_APP_KEY` (snapshot chiffré avant migration et sauvegardes VDS)
 - `CLOUDFLARE_PROD_API_TOKEN` (compte Fronts)
@@ -108,13 +115,11 @@ l’API Leopardo, afin que les releases Semel ultérieures ne le suppriment pas.
 - **Prévol sans mutation** : après fusion de la procédure, lancer
   `gh workflow run deploy-prod.yml --ref main -f tag=<tag-courant-main> -f target=preflight`
   (remplacer par un tag pointant sur le HEAD courant de `main`). Ce contrôle vérifie les
-  secrets de base, la lecture de `APP_KEY`/`DB_URL` Render, SSH, Docker et les
-  droits Caddy sans démarrer l'API. Le prévol vérifie le SSH et le `.env` du VDS
-  avant d'appeler Render. Si ce fichier existe, son `APP_KEY` et son `DB_URL`
-  restent la source de configuration : l'initialiseur vérifie le format de la
-  clé, compare la base aux URLs primaire/secours connues et refuse tout conflit
-  avec Render lorsqu'il est joignable. Si le fichier manque, une réponse Render
-  complète est obligatoire ; aucune nouvelle `APP_KEY` n'est inventée.
+  secrets de base, SSH, Docker, Caddy et le `.env` VDS sans démarrer l'API.
+  Il signale seulement si l’hôte DB est local au réseau Docker ou externe,
+  sans afficher l’URL ni ses identifiants. En cas d’API en échec, il rapporte
+  l’état/healthcheck du conteneur, les images locales et des signatures
+  d’erreur filtrées; il ne publie pas les journaux complets.
   Si SSH répond `Permission denied (publickey,password)`, vérifier que la clé
   publique du secret `VPS_SSH_KEY` est autorisée pour le compte `VPS_USER` avant
   de relancer le prévol.
@@ -132,6 +137,24 @@ l’API Leopardo, afin que les releases Semel ultérieures ne le suppriment pas.
   pull froid de l'image `v4.35.0` a pris 24 minutes et le délai précédent de
   25 minutes s'est achevé pendant le téléchargement du client de sauvegarde
   PostgreSQL, avant toute migration.
+- **Rôle PostgreSQL RLS** : `DB_URL` reste l’URL d’administration, utilisée
+  pour les sauvegardes chiffrées et les migrations. `DB_APP_URL` est utilisée
+  par l’API, le worker et le scheduler et doit s’authentifier comme
+  `leopardo_app` sans `SUPERUSER` ni `BYPASSRLS`. Après le snapshot,
+  `ensure-rls-app-role.py` utilise l’hôte direct Neon (en retirant `-pooler`
+  si nécessaire) pour appliquer `api/database/scripts/rls/create-app-role.sql`,
+  crée le secret s’il manque, teste la connexion non-bypass et l’enregistre
+  dans le `.env` root-only. Seul le conteneur API reçoit `DB_MIGRATE_URL` pour
+  le bootstrap et le DDL; l’entrypoint reconstruit le cache Laravel avec
+  `DB_APP_URL` et retire l’URL privilégiée avant de lancer FrankenPHP.
+  `tenant:rls-status` vérifie ensuite le rôle runtime et bloque le démarrage
+  si RLS serait contourné.
+- **Premier essai `v4.35.0`** : l’image a été publiée, mais le garde RLS a
+  refusé l’API car elle se connectait encore avec le compte superuser. Le
+  snapshot chiffré local a été créé; son upload B2 a échoué à cause d’une
+  collision entre le chemin du script et le sélecteur `BACKUP_STORE`. La PR
+  #10617 corrige ce chemin et rend l’upload bloquant en cas d’erreur; le tag
+  suivant refera le snapshot avant la bascule du rôle.
 - **Fronts et lancement manuel** : pour publier les fronts ensuite, lancer
   `gh workflow run deploy-prod.yml --ref main -f tag=vX.Y.Z
   -f target=fronts-only|surfaces-only|all`. `target=all` publie aussi l'API;
@@ -154,7 +177,8 @@ l’API Leopardo, afin que les releases Semel ultérieures ne le suppriment pas.
   compte Cloudflare Fronts et répondre en HTTPS avant d'être annoncés comme
   disponibles. Le déploiement du Worker et son URL `workers.dev` ne prouvent
   pas à eux seuls que le domaine canonique est provisionné.
-- **Rollback API automatique** : si le nouveau conteneur `api` ne répond pas `"status":"ok"` sur `/api/v1/health`, `deploy-release.sh` restaure automatiquement l'image Docker précédente.
+- **Rollback API automatique** : une release saine enregistre son image dans `.leopardo-api-image`. Si l’API suivante ne répond pas `"status":"ok"` sur `/api/v1/health`, `deploy-release.sh` restaure cette image et revérifie son healthcheck. Sans image précédente connue, il arrête le nouveau conteneur en échec au lieu de laisser un service instable tourner.
 - **Sauvegarde & restauration DB** :
-  - Automatique toutes les nuits à `02:25 UTC` (`/etc/cron.d/leopardo-prod-backup`) + snapshot pré-déploiement à chaque release.
+  - Automatique toutes les nuits à `02:25 UTC` (`/etc/cron.d/leopardo-prod-backup`) + snapshot chiffré pré-déploiement. Un échec de fournisseur ou d’upload échoue le déploiement; aucun faux message de réussite n’est émis.
   - Restauration manuelle : `CONFIRM_RESTORE=YES bash infra/vps/scripts/restore-db.sh /opt/leopardo/backups/<dump>.age /root/age-key.txt`.
+  - **Bascule de la base sur le VDS** : la base active reste externe tant que la sauvegarde chiffrée n’a pas été restaurée dans `leopardo_pgdata`, puis comparée (version, schémas, tables, volumes et sondes applicatives). Une restauration `--clean` ou un changement de `DB_URL` en production exige une fenêtre de bascule; conserver l’URL externe pour rollback jusqu’à validation complète.

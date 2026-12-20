@@ -195,6 +195,28 @@ cours.
    et l'ancienne version reste en ligne. Lire le message, corriger, redéployer.
 6. `php artisan tenant:rls-status --strict` → attendu **0**.
 
+### Déploiement VDS — URL runtime et URL de migration
+
+Le VDS garde deux URL vers la même base pour séparer les permissions d’exécution
+et de DDL :
+
+- `DB_URL` dans `/opt/leopardo/.env` reste l’URL d’administration, validée
+  contre la primaire ou le secours. Elle sert au dump chiffré, au bootstrap des
+  dépôts de migrations et aux migrations de démarrage.
+- `DB_APP_URL` utilise `leopardo_app` avec un mot de passe distinct. Compose
+  l’injecte dans l’API, le worker et le scheduler comme `DB_URL` runtime.
+- Seul le conteneur API reçoit `DB_MIGRATE_URL`, alimentée par l’URL
+  d’administration. L’entrypoint l’utilise pour le bootstrap et le DDL, vide le
+  cache Laravel avant chaque migration, le reconstruit avec les identifiants
+  runtime, puis retire `DB_MIGRATE_URL` avant le serveur long-running.
+- `infra/vps/scripts/ensure-rls-app-role.py` s’exécute après le snapshot
+  pré-déploiement. Il applique `api/database/scripts/rls/create-app-role.sql`,
+  crée ou renouvelle le secret, vérifie `NOSUPERUSER NOBYPASSRLS` avec une
+  connexion réelle et enregistre `DB_APP_URL` en mode `0600`.
+
+Le processus applicatif ne garde donc pas l’URL d’administration dans son
+environnement après l’exécution des migrations.
+
 **Point de vigilance non couvert par le code.** `ALTER DEFAULT PRIVILEGES` ne
 s'applique qu'aux objets créés par le rôle qui exécute le script. Si les
 migrations tournent sous un autre rôle que celui utilisé pour la bascule,
