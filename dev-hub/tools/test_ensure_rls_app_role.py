@@ -4,9 +4,11 @@
 from __future__ import annotations
 
 import importlib.util
+import io
 import os
 import stat
 import tempfile
+from contextlib import redirect_stderr
 from pathlib import Path
 from unittest.mock import patch
 
@@ -76,7 +78,11 @@ def main() -> int:
 
         mismatched_app = ROLE.application_url(admin.replace("db.example.test", "other.example.test"), "b" * 64)
         env_file.write_text(f"DB_URL={admin}\nDB_APP_URL={mismatched_app}\n", encoding="utf-8")
-        with patch.object(ROLE, "ENV_FILE", env_file), patch.object(ROLE, "BASE_DIR", Path(temporary)):
+        with (
+            patch.object(ROLE, "ENV_FILE", env_file),
+            patch.object(ROLE, "BASE_DIR", Path(temporary)),
+            redirect_stderr(io.StringIO()),
+        ):
             result = ROLE.main()
         check("mismatched runtime identity is rejected before provisioning", result != 0)
 
