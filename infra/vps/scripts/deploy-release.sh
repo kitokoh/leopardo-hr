@@ -31,13 +31,21 @@ export APP_VERSION="${RELEASE_TAG#v}"
 API_PORT="${LEOPARDO_API_PORT:-8080}"
 COMPOSE=(docker compose --project-name leopardo --env-file "${ENV_FILE}" -f "${COMPOSE_FILE}")
 
-# Enregistrement de l'image précédente pour rollback automatique si KO.
-PREVIOUS_IMAGE="$(docker inspect -f '{{.Config.Image}}' leopardo-api-1 2>/dev/null || true)"
-if [[ -z "${PREVIOUS_IMAGE}" ]]; then
-  PREVIOUS_IMAGE="$(${COMPOSE[@]} images -q api >/dev/null 2>&1 && docker ps --filter 'label=com.docker.compose.project=leopardo' --filter 'label=com.docker.compose.service=api' --format '{{.Image}}' | head -n1 || true)"
-fi
-if [[ -z "${PREVIOUS_IMAGE}" && -r "${BASE_DIR}/current/.leopardo-api-image" ]]; then
+# The release marker is written only after a successful internal healthcheck,
+# so prefer it over any container that may have been left in a restart loop.
+PREVIOUS_IMAGE=""
+if [[ -r "${BASE_DIR}/current/.leopardo-api-image" ]]; then
   PREVIOUS_IMAGE="$(<"${BASE_DIR}/current/.leopardo-api-image")"
+fi
+if [[ -z "${PREVIOUS_IMAGE}" ]]; then
+  PREVIOUS_CID="$(docker ps --filter 'label=com.docker.compose.project=leopardo' \
+    --filter 'label=com.docker.compose.service=api' --filter 'status=running' --format '{{.ID}}' | head -n1)"
+  if [[ -n "${PREVIOUS_CID}" ]]; then
+    PREVIOUS_HEALTH="$(docker inspect --format '{{if .State.Health}}{{.State.Health.Status}}{{else}}none{{end}}' "${PREVIOUS_CID}")"
+    if [[ "${PREVIOUS_HEALTH}" == "healthy" ]]; then
+      PREVIOUS_IMAGE="$(docker inspect --format '{{.Config.Image}}' "${PREVIOUS_CID}")"
+    fi
+  fi
 fi
 echo "[deploy] Image cible : ${LEOPARDO_API_IMAGE} (tag ${RELEASE_TAG})"
 echo "[deploy] Image précédente : ${PREVIOUS_IMAGE:-aucune}"
