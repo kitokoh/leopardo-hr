@@ -11,6 +11,10 @@
 > Scope: repository-level secrets (Settings → Secrets and variables → Actions)
 > unless a "Scope" column entry says otherwise (e.g. GitHub Environments).
 
+Les releases mobiles Android sont lancées explicitement via
+`workflow_dispatch` dans `mobile-distribute.yml`. Les tags semver `vX.Y.Z`
+publient l'API et ne déclenchent pas de distribution Firebase ou Google Play.
+
 ## Complément 2026-10-18 — haute disponibilité prod (#8670)
 
 | Secret / Variable | Used by | Purpose | Required? |
@@ -365,5 +369,7 @@ Voir `docs/ops/BASCULE_PROCEDURE.md` et `docs/ops/DEV_STACK_ROTATION.md`.
 | `PROD_DASHBOARD_URL` (variable) | `deploy-prod.yml` (`deploy-web-prod`, `deploy-dashboard-prod`) | URL publique de l'espace entreprise `front/dashboard` sur Cloudflare Workers | Optional (défaut `https://app.leopardo-rh.com`) |
 | `PROD_ADMIN_PROD_URL` (variable) | `deploy-prod.yml` (`deploy-admin-prod`) | URL publique de l'admin `front/admin-dashboard` sur Cloudflare Pages | Optional (défaut `https://leo-admin-prod.pages.dev`) |
 | `PROD_KIOSK_URL` (variable) | `deploy-prod.yml` (`deploy-kiosk-prod`) | URL publique du kiosque ZKTeco sur Cloudflare Pages | Optional (défaut `https://leo-kiosk-prod.pages.dev`) |
+| `KIOSK_DEVICE_CODE` (secret) | `deploy-prod.yml` (`deploy-kiosk-prod`) | Code du kiosque injecté dans `front/zkteco-kiosk/config.json` et `config.js` pour configurer la borne de production. Il est intégré à la configuration livrée au navigateur : il identifie la borne et ne remplace pas son jeton d'authentification. | Required pour injecter la configuration production; sans lui, l'étape est ignorée avec avertissement. Régénérer/révoquer l'appareil dans l'espace de gestion des kiosques, mettre à jour le secret puis redéployer. |
+| `KIOSK_TOKEN` (secret) | `deploy-prod.yml` (`deploy-kiosk-prod`) | Jeton de l'appareil injecté dans `front/zkteco-kiosk/config.json` pour les appels API protégés du kiosque. La configuration est distribuée au navigateur : utiliser un jeton limité à cette borne, jamais un jeton utilisateur ou partagé entre appareils. | Facultatif dans le script d'injection; requis si les routes utilisées par la borne exigent le jeton. Après rotation via `POST /api/v1/kiosks/{kiosk}/rotate-token`, mettre à jour ce secret et redéployer la borne. |
 
 Voir le runbook complet : `docs/ops/PRODUCTION_VPS_CLOUDFLARE.md`.
