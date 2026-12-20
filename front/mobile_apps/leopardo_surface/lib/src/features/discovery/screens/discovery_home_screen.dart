@@ -338,6 +338,11 @@ class _VerticalShortcuts extends StatelessWidget {
               label: Text(strings.t(journeyByCode(entry.code)!.labelKey)),
               onPressed: () => context.push(entry.route),
             ),
+          ActionChip(
+            avatar: const Icon(Icons.event_available_outlined, size: 16),
+            label: Text(strings.t('eventsShortcut')),
+            onPressed: () => context.push('/evenements'),
+          ),
         ],
       ),
     );

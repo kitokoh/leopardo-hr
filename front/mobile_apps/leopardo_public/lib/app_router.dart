@@ -83,6 +83,27 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       // Les routes publiques ET internes des huit verticales, agrégées depuis
       // le socle. Aucune n'est écrite à la main ici : c'est ce qui empêche
       // l'app multi-verticales de diverger des apps dédiées.
+      GoRoute(
+        path: '/evenements',
+        builder: (context, state) => const PublicEventsScreen(),
+      ),
+      GoRoute(
+        path: '/evenements/:slug',
+        builder: (context, state) => PublicEventsScreen(
+          slug: state.pathParameters['slug'],
+        ),
+      ),
+      // Ancien lien public conservé pour les QR et messages déjà distribués.
+      GoRoute(
+        path: '/agenda',
+        builder: (context, state) => const PublicEventsScreen(),
+      ),
+      GoRoute(
+        path: '/agenda/:slug',
+        builder: (context, state) => PublicEventsScreen(
+          slug: state.pathParameters['slug'],
+        ),
+      ),
       for (final vertical in SurfaceVertical.values)
         ...surfaceDetailRoutes(vertical),
 
