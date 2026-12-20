@@ -124,6 +124,33 @@ class VtcGateway {
 
   static const String marketplace = '/public/vtc/marketplace';
 
+  /// Fiche publique précise d'un opérateur, sans dépendre de la page de
+  /// résultats de l'annuaire (un opérateur valide peut être après la page 1).
+  Future<VerticalEntry> operatorBySlug(String slug) async {
+    final cleanSlug = slug.trim();
+    if (cleanSlug.isEmpty) {
+      throw const PublicApiFailure(
+        PublicFailureKind.invalidRequest,
+        message: 'Operator slug is required',
+      );
+    }
+
+    final response = await _api.get(
+      '$marketplace/operators/${Uri.encodeComponent(cleanSlug)}',
+    );
+    final operator = VerticalEntry.tryParse({
+      ...JourneyApi.dataOf(response),
+      'type': 'vtc_operator',
+    });
+    if (operator == null) {
+      throw const PublicApiFailure(
+        PublicFailureKind.server,
+        message: 'Unexpected public VTC operator response',
+      );
+    }
+    return operator;
+  }
+
   /// Corps EXACT de `POST …/estimate`.
   static Map<String, dynamic> buildEstimatePayload({
     required String operator,

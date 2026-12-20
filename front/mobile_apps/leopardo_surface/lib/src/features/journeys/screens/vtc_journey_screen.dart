@@ -29,7 +29,9 @@ import '../widgets/journey_widgets.dart';
 /// - **Un devis sans prix n'est pas un devis.** L'écran affiche « prix à
 ///   confirmer », jamais « 0 » ni « gratuit ».
 class VtcJourneyScreen extends ConsumerStatefulWidget {
-  const VtcJourneyScreen({super.key});
+  const VtcJourneyScreen({super.key, this.initialOperatorSlug});
+
+  final String? initialOperatorSlug;
 
   @override
   ConsumerState<VtcJourneyScreen> createState() => _VtcJourneyScreenState();
@@ -68,6 +70,29 @@ class _VtcJourneyScreenState extends ConsumerState<VtcJourneyScreen> {
   }
 
   @override
+  void didUpdateWidget(covariant VtcJourneyScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.initialOperatorSlug != widget.initialOperatorSlug) {
+      _operator = null;
+      _step = _VtcStep.operators;
+      _estimating = false;
+      _estimate = null;
+      _estimateError = null;
+      _ride = null;
+      _submitError = null;
+      _submitting = false;
+      _idempotencyKey = null;
+      _pickup.clear();
+      _dropoff.clear();
+      _pickupAddress.clear();
+      _dropoffAddress.clear();
+      _name.clear();
+      _phone.clear();
+      Future.microtask(_loadOperators);
+    }
+  }
+
+  @override
   void dispose() {
     _pickup.dispose();
     _dropoff.dispose();
@@ -79,27 +104,62 @@ class _VtcJourneyScreenState extends ConsumerState<VtcJourneyScreen> {
   }
 
   Future<void> _loadOperators() async {
+    final requestedSlug = widget.initialOperatorSlug?.trim();
     setState(() {
       _loading = true;
       _loadError = null;
     });
 
     try {
-      final directory =
-          await ref.read(verticalDirectoryGatewayProvider).directory(
-                type: 'vtc_operator',
-              );
-      if (!mounted) return;
+      final directoryFuture = ref
+          .read(verticalDirectoryGatewayProvider)
+          .directory(type: 'vtc_operator');
+      final requestedOperatorFuture = _loadRequestedOperator(requestedSlug);
+      final directory = await directoryFuture;
+      final requestedOperator = await requestedOperatorFuture;
+      if (!mounted || requestedSlug != widget.initialOperatorSlug?.trim()) {
+        return;
+      }
       setState(() {
         _operators = directory;
         _loading = false;
+        if (requestedOperator != null) {
+          _operator = requestedOperator;
+          _step = _VtcStep.request;
+        } else {
+          _selectInitialOperator();
+        }
       });
     } catch (error) {
-      if (!mounted) return;
+      if (!mounted || requestedSlug != widget.initialOperatorSlug?.trim()) {
+        return;
+      }
       setState(() {
         _loadError = error;
         _loading = false;
       });
+    }
+  }
+
+  Future<VerticalEntry?> _loadRequestedOperator(String? slug) async {
+    if (slug == null || slug.isEmpty) return null;
+    try {
+      return await ref.read(vtcGatewayProvider).operatorBySlug(slug);
+    } catch (_) {
+      // Le détail n'est pas disponible : la liste reste accessible.
+      return null;
+    }
+  }
+
+  void _selectInitialOperator() {
+    final wantedSlug = widget.initialOperatorSlug?.trim();
+    if (wantedSlug == null || wantedSlug.isEmpty || _operators == null) return;
+    for (final operator in _operators!.entries) {
+      if (operator.slug == wantedSlug) {
+        _operator = operator;
+        _step = _VtcStep.request;
+        return;
+      }
     }
   }
 
@@ -137,13 +197,13 @@ class _VtcJourneyScreenState extends ConsumerState<VtcJourneyScreen> {
             pickup: GeoPoint.tryParseText(_pickup.text)!,
             dropoff: GeoPoint.tryParseText(_dropoff.text)!,
           );
-      if (!mounted) return;
+      if (!mounted || _operator?.slug != operator.slug) return;
       setState(() {
         _estimate = estimate;
         _estimating = false;
       });
     } catch (err) {
-      if (!mounted) return;
+      if (!mounted || _operator?.slug != operator.slug) return;
       setState(() {
         _estimateError = err;
         _estimating = false;
@@ -195,14 +255,14 @@ class _VtcJourneyScreenState extends ConsumerState<VtcJourneyScreen> {
             pickupAddress: _pickupAddress.text,
             dropoffAddress: _dropoffAddress.text,
           );
-      if (!mounted) return;
+      if (!mounted || _operator?.slug != operator.slug) return;
       setState(() {
         _ride = ride;
         _submitting = false;
         _step = _VtcStep.tracking;
       });
     } catch (err) {
-      if (!mounted) return;
+      if (!mounted || _operator?.slug != operator.slug) return;
       setState(() {
         _submitError = err;
         _submitting = false;
@@ -320,7 +380,16 @@ class _VtcJourneyScreenState extends ConsumerState<VtcJourneyScreen> {
         Row(
           children: [
             IconButton(
-              onPressed: () => setState(() => _step = _VtcStep.operators),
+              onPressed: () => setState(() {
+                _operator = null;
+                _step = _VtcStep.operators;
+                _estimating = false;
+                _estimate = null;
+                _estimateError = null;
+                _submitting = false;
+                _submitError = null;
+                _idempotencyKey = null;
+              }),
               icon: const Icon(Icons.arrow_back, size: 20),
             ),
             Expanded(child: JourneySectionTitle(text: operator.name)),
