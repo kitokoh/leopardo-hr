@@ -79,14 +79,16 @@ class TravelSettleSalesTest extends TestCase
     public function test_rerun_is_idempotent_when_amounts_unchanged(): void
     {
         $this->addPayment(PaymentStatus::CONFIRMED, 10000);
+        $period = now()->format('Y-m');
 
         Artisan::call('travel:settle-sales', [
             '--company' => (string) $this->company->id,
-            '--period' => now()->format('Y-m'),
+            '--period' => $period,
         ]);
+        $this->travel(1)->seconds();
         Artisan::call('travel:settle-sales', [
             '--company' => (string) $this->company->id,
-            '--period' => now()->format('Y-m'),
+            '--period' => $period,
         ]);
 
         self::assertSame(
@@ -102,17 +104,18 @@ class TravelSettleSalesTest extends TestCase
     public function test_new_payment_on_same_period_updates_synthesis(): void
     {
         $this->addPayment(PaymentStatus::CONFIRMED, 10000);
+        $period = now()->format('Y-m');
 
         Artisan::call('travel:settle-sales', [
             '--company' => (string) $this->company->id,
-            '--period' => now()->format('Y-m'),
+            '--period' => $period,
         ]);
 
         $this->addPayment(PaymentStatus::CONFIRMED, 7000);
 
         Artisan::call('travel:settle-sales', [
             '--company' => (string) $this->company->id,
-            '--period' => now()->format('Y-m'),
+            '--period' => $period,
         ]);
 
         $events = TravelOutboxEvent::query()
