@@ -147,6 +147,9 @@ l’API Leopardo, afin que les releases Semel ultérieures ne le suppriment pas.
   dans le `.env` root-only. Seul le conteneur API reçoit `DB_MIGRATE_URL` pour
   le bootstrap et le DDL; l’entrypoint reconstruit le cache Laravel avec
   `DB_APP_URL` et retire l’URL privilégiée avant de lancer FrankenPHP.
+  Si PostgreSQL refuse le rôle, le script utilise `VERBOSITY=verbose` en
+  capture privée et publie seulement le SQLSTATE et une catégorie fixe. Il ne
+  publie jamais le texte SQL, le mot de passe ou l’URL de connexion.
   `tenant:rls-status` vérifie ensuite le rôle runtime et bloque le démarrage
   si RLS serait contourné.
 - **Premier essai `v4.35.0`** : l’image a été publiée, mais le garde RLS a

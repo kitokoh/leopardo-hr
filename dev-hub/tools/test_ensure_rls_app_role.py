@@ -33,6 +33,14 @@ def check(label: str, condition: bool) -> None:
 
 
 def main() -> int:
+    denied = "psql:/dev/stdin:90: ERROR: 42501: permission denied to create role\nDETAIL: generated-password-leak"
+    signature = ROLE.psql_failure_signature(denied)
+    check(
+        "PostgreSQL bootstrap diagnostics keep only SQLSTATE and safe category",
+        signature == "SQLSTATE 42501; category=role-administration"
+        and "generated-password-leak" not in signature,
+    )
+
     admin = pg_url("db.example.test:5432", "leopardo", "?sslmode=require")
     password = "a" * 64
     app = ROLE.application_url(admin, password)
