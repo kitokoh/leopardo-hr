@@ -34,6 +34,12 @@ d’administration contenu dans `DB_URL` reste dans le `.env` en mode `0600`;
 le nouveau mot de passe runtime est généré et enregistré sans apparaître dans
 les journaux.
 
+Le Compose applique des sondes distinctes aux services de fond: `worker`
+vérifie le processus `queue:work` et `scheduler` le processus `schedule:work`.
+Ils ne servent pas l’endpoint metrics Caddy de l’image HTTP et ne doivent donc
+pas hériter de cette sonde. L’arrêt laisse cinq minutes à ces processus pour
+terminer leur travail avant un redémarrage.
+
 Initialisation manuelle de secours, uniquement si l’accès SSH du workflow doit
 être réparé :
 
@@ -147,6 +153,9 @@ l’API Leopardo, afin que les releases Semel ultérieures ne le suppriment pas.
   dans le `.env` root-only. Seul le conteneur API reçoit `DB_MIGRATE_URL` pour
   le bootstrap et le DDL; l’entrypoint reconstruit le cache Laravel avec
   `DB_APP_URL` et retire l’URL privilégiée avant de lancer FrankenPHP.
+  Si PostgreSQL refuse le rôle, le script utilise `VERBOSITY=verbose` en
+  capture privée et publie seulement le SQLSTATE et une catégorie fixe. Il ne
+  publie jamais le texte SQL, le mot de passe ou l’URL de connexion.
   `tenant:rls-status` vérifie ensuite le rôle runtime et bloque le démarrage
   si RLS serait contourné.
 - **Neon et CREATEROLE** : le compte `neondb_owner` a `CREATEROLE`, mais

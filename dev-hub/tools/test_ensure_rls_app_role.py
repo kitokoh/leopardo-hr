@@ -33,6 +33,14 @@ def check(label: str, condition: bool) -> None:
 
 
 def main() -> int:
+    denied = "psql:/dev/stdin:90: ERROR: 42501: permission denied to create role\nDETAIL: generated-password-leak"
+    signature = ROLE.psql_failure_signature(denied)
+    check(
+        "PostgreSQL bootstrap diagnostics keep only SQLSTATE and safe category",
+        signature == "SQLSTATE 42501; category=role-administration"
+        and "generated-password-leak" not in signature,
+    )
+
     role_sql = (ROOT / "api" / "database" / "scripts" / "rls" / "create-app-role.sql").read_text(encoding="utf-8")
     check(
         "Neon CREATEROLE path relies on PostgreSQL's NOSUPERUSER default",
