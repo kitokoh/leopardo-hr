@@ -10,10 +10,9 @@ class PublicEventsGateway {
   static const String base = '/public/events';
 
   Future<List<PublicEventSummary>> directory({String? search}) async {
-    final query =
-        search == null || search.trim().isEmpty
-            ? null
-            : <String, dynamic>{'search': search.trim(), 'limit': 60};
+    final query = search == null || search.trim().isEmpty
+        ? null
+        : <String, dynamic>{'search': search.trim(), 'limit': 60};
     final response = await _api.get(base, query: query);
     final events = <PublicEventSummary>[];
     for (final item in JourneyApi.listOf(response)) {
@@ -57,17 +56,17 @@ class PublicEventsGateway {
       throw const EventOrderInputFailure();
     }
 
-    final response = await _api
-        .post('$base/${Uri.encodeComponent(slug.trim())}/orders', {
-          'ticket_type_key': ticketTypeKey,
-          'quantity': quantity,
-          'buyer_name': cleanName,
-          if (buyerEmail != null && buyerEmail.trim().isNotEmpty)
-            'buyer_email': buyerEmail.trim(),
-          if (buyerPhone != null && buyerPhone.trim().isNotEmpty)
-            'buyer_phone': buyerPhone.trim(),
-          'idempotency_key': cleanKey,
-        });
+    final response =
+        await _api.post('$base/${Uri.encodeComponent(slug.trim())}/orders', {
+      'ticket_type_key': ticketTypeKey,
+      'quantity': quantity,
+      'buyer_name': cleanName,
+      if (buyerEmail != null && buyerEmail.trim().isNotEmpty)
+        'buyer_email': buyerEmail.trim(),
+      if (buyerPhone != null && buyerPhone.trim().isNotEmpty)
+        'buyer_phone': buyerPhone.trim(),
+      'idempotency_key': cleanKey,
+    });
     final confirmation = PublicEventOrderConfirmation.tryParse(
       JourneyApi.dataOf(response),
     );

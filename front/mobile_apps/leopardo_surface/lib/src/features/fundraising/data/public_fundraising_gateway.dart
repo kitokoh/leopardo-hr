@@ -62,20 +62,20 @@ class PublicFundraisingGateway {
       throw const PublicFundraisingInputFailure('fundraiserPhoneRequired');
     }
 
-    final response = await _api
-        .post('$base/${Uri.encodeComponent(cleanSlug)}/contribute', {
-          'amount': amount,
-          'payment_method': paymentMethod.value,
-          'idempotency_key': cleanKey,
-          if (cleanName.isNotEmpty) 'contributor_name': cleanName,
-          if (contributorEmail != null && contributorEmail.trim().isNotEmpty)
-            'contributor_email': contributorEmail.trim(),
-          if (paymentMethod == PublicFundraiserPaymentMethod.mobileMoney)
-            'contributor_phone': contributorPhone!.trim(),
-          'is_anonymous': isAnonymous,
-          if (message != null && message.trim().isNotEmpty)
-            'message': message.trim(),
-        });
+    final response =
+        await _api.post('$base/${Uri.encodeComponent(cleanSlug)}/contribute', {
+      'amount': amount,
+      'payment_method': paymentMethod.value,
+      'idempotency_key': cleanKey,
+      if (cleanName.isNotEmpty) 'contributor_name': cleanName,
+      if (contributorEmail != null && contributorEmail.trim().isNotEmpty)
+        'contributor_email': contributorEmail.trim(),
+      if (paymentMethod == PublicFundraiserPaymentMethod.mobileMoney)
+        'contributor_phone': contributorPhone!.trim(),
+      'is_anonymous': isAnonymous,
+      if (message != null && message.trim().isNotEmpty)
+        'message': message.trim(),
+    });
     final initiation = PublicContributionInitiation.tryParse(
       JourneyApi.dataOf(response),
     );

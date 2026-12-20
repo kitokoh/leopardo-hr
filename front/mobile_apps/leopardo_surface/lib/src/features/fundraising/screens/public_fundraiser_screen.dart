@@ -241,19 +241,18 @@ class _PublicFundraiserScreenState
     });
 
     try {
-      final initiation = await ref
-          .read(publicFundraisingGatewayProvider)
-          .contribute(
-            slug: slug,
-            amount: amount!,
-            paymentMethod: method,
-            contributorName: _name.text,
-            contributorEmail: _email.text,
-            contributorPhone: _phone.text,
-            isAnonymous: _anonymous,
-            message: fundraiser.allowMessages ? _message.text : null,
-            idempotencyKey: _idempotencyKey!,
-          );
+      final initiation =
+          await ref.read(publicFundraisingGatewayProvider).contribute(
+                slug: slug,
+                amount: amount!,
+                paymentMethod: method,
+                contributorName: _name.text,
+                contributorEmail: _email.text,
+                contributorPhone: _phone.text,
+                isAnonymous: _anonymous,
+                message: fundraiser.allowMessages ? _message.text : null,
+                idempotencyKey: _idempotencyKey!,
+              );
       if (!mounted || slug != widget.slug) return;
       setState(() {
         _initiation = initiation;
@@ -281,10 +280,9 @@ class _PublicFundraiserScreenState
     } on PublicApiFailure catch (failure) {
       if (!mounted || slug != widget.slug) return;
       setState(() {
-        _contributionErrorKey =
-            failure.kind == PublicFailureKind.invalidRequest
-                ? 'fundraiserRequestRejected'
-                : 'fundraiserSubmitError';
+        _contributionErrorKey = failure.kind == PublicFailureKind.invalidRequest
+            ? 'fundraiserRequestRejected'
+            : 'fundraiserSubmitError';
         _submitting = false;
       });
     } catch (_) {
@@ -353,10 +351,9 @@ class _PublicFundraiserScreenState
           ),
         ),
         body: SafeArea(
-          child:
-              _loading
-                  ? const Center(child: CircularProgressIndicator())
-                  : _error != null
+          child: _loading
+              ? const Center(child: CircularProgressIndicator())
+              : _error != null
                   ? _errorState(strings)
                   : _content(strings),
         ),
@@ -365,21 +362,22 @@ class _PublicFundraiserScreenState
   }
 
   Widget _errorState(AppStrings strings) => Center(
-    child: Padding(
-      padding: const EdgeInsets.all(24),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(strings.t('fundraiserLoadError'), textAlign: TextAlign.center),
-          const SizedBox(height: 12),
-          FilledButton.tonal(
-            onPressed: _load,
-            child: Text(strings.t('stateRetry')),
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(strings.t('fundraiserLoadError'),
+                  textAlign: TextAlign.center),
+              const SizedBox(height: 12),
+              FilledButton.tonal(
+                onPressed: _load,
+                child: Text(strings.t('stateRetry')),
+              ),
+            ],
           ),
-        ],
-      ),
-    ),
-  );
+        ),
+      );
 
   Widget _content(AppStrings strings) {
     final fundraiser = _fundraiser;
@@ -433,10 +431,10 @@ class _PublicFundraiserScreenState
                     Text(
                       fundraiser.goalAmount == null
                           ? _money(
-                            fundraiser.collectedAmount,
-                            fundraiser.currency,
-                            strings,
-                          )
+                              fundraiser.collectedAmount,
+                              fundraiser.currency,
+                              strings,
+                            )
                           : '${_money(fundraiser.collectedAmount, fundraiser.currency, strings)} / ${_money(fundraiser.goalAmount!, fundraiser.currency, strings)}',
                       style: Theme.of(context).textTheme.titleMedium,
                     ),
@@ -567,13 +565,12 @@ class _PublicFundraiserScreenState
                     ChoiceChip(
                       label: Text(_paymentMethodLabel(method, strings)),
                       selected: _paymentMethod == method,
-                      onSelected:
-                          _submitting
-                              ? null
-                              : (_) {
-                                _clearKeyForChangedInput();
-                                setState(() => _paymentMethod = method);
-                              },
+                      onSelected: _submitting
+                          ? null
+                          : (_) {
+                              _clearKeyForChangedInput();
+                              setState(() => _paymentMethod = method);
+                            },
                     ),
                 ],
               ),
@@ -620,13 +617,12 @@ class _PublicFundraiserScreenState
                 value: _anonymous,
                 title: Text(strings.t('fundraiserAnonymousLabel')),
                 controlAffinity: ListTileControlAffinity.leading,
-                onChanged:
-                    _submitting
-                        ? null
-                        : (value) {
-                          _clearKeyForChangedInput();
-                          setState(() => _anonymous = value ?? false);
-                        },
+                onChanged: _submitting
+                    ? null
+                    : (value) {
+                        _clearKeyForChangedInput();
+                        setState(() => _anonymous = value ?? false);
+                      },
               ),
             ],
             if (fundraiser.allowMessages) ...[
@@ -651,17 +647,15 @@ class _PublicFundraiserScreenState
             ],
             const SizedBox(height: 12),
             FilledButton.icon(
-              onPressed:
-                  _submitting || methods.isEmpty
-                      ? null
-                      : () => _submitContribution(strings),
-              icon:
-                  _submitting
-                      ? const SizedBox.square(
-                        dimension: 18,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                      : const Icon(Icons.favorite_border),
+              onPressed: _submitting || methods.isEmpty
+                  ? null
+                  : () => _submitContribution(strings),
+              icon: _submitting
+                  ? const SizedBox.square(
+                      dimension: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Icon(Icons.favorite_border),
               label: Text(strings.t('fundraiserOpenContribution')),
             ),
           ],
@@ -686,8 +680,8 @@ class _PublicFundraiserScreenState
               _contributionSucceeded
                   ? strings.t('fundraiserContributionSuccess')
                   : failed
-                  ? strings.t('fundraiserContributionFailed')
-                  : strings.t('fundraiserPaymentPending'),
+                      ? strings.t('fundraiserContributionFailed')
+                      : strings.t('fundraiserPaymentPending'),
               style: Theme.of(context).textTheme.titleMedium,
             ),
             const SizedBox(height: 8),
@@ -718,8 +712,8 @@ class _PublicFundraiserScreenState
                 initiation.redirectUrl != null) ...[
               const SizedBox(height: 12),
               OutlinedButton.icon(
-                onPressed:
-                    () => _openCheckout(initiation.redirectUrl!, strings),
+                onPressed: () =>
+                    _openCheckout(initiation.redirectUrl!, strings),
                 icon: const Icon(Icons.open_in_new),
                 label: Text(strings.t('fundraiserContinueCheckout')),
               ),
@@ -728,13 +722,12 @@ class _PublicFundraiserScreenState
               const SizedBox(height: 8),
               OutlinedButton.icon(
                 onPressed: _checkingStatus ? null : _checkContributionStatus,
-                icon:
-                    _checkingStatus
-                        ? const SizedBox.square(
-                          dimension: 18,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                        : const Icon(Icons.refresh),
+                icon: _checkingStatus
+                    ? const SizedBox.square(
+                        dimension: 18,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Icon(Icons.refresh),
                 label: Text(strings.t('fundraiserRefreshStatus')),
               ),
             ],
@@ -775,16 +768,15 @@ class _PublicFundraiserScreenState
                 title: Text(supporter.name),
                 subtitle:
                     supporter.message == null ? null : Text(supporter.message!),
-                trailing:
-                    supporter.amount == null || supporter.currency == null
-                        ? null
-                        : Text(
-                          _money(
-                            supporter.amount!,
-                            supporter.currency!,
-                            strings,
-                          ),
+                trailing: supporter.amount == null || supporter.currency == null
+                    ? null
+                    : Text(
+                        _money(
+                          supporter.amount!,
+                          supporter.currency!,
+                          strings,
                         ),
+                      ),
               ),
           ],
         ),
@@ -803,21 +795,22 @@ class _PublicFundraiserScreenState
     }
   }
 
-  String _amountText(double value) =>
-      value == value.roundToDouble()
-          ? value.toStringAsFixed(0)
-          : value.toString();
+  String _amountText(double value) => value == value.roundToDouble()
+      ? value.toStringAsFixed(0)
+      : value.toString();
 
   String _paymentMethodLabel(
     PublicFundraiserPaymentMethod method,
     AppStrings strings,
-  ) => strings.t(switch (method) {
-    PublicFundraiserPaymentMethod.card => 'fundraiserMethodCard',
-    PublicFundraiserPaymentMethod.mobileMoney => 'fundraiserMethodMobileMoney',
-    PublicFundraiserPaymentMethod.bankTransfer =>
-      'fundraiserMethodBankTransfer',
-    PublicFundraiserPaymentMethod.cash => 'fundraiserMethodCash',
-  });
+  ) =>
+      strings.t(switch (method) {
+        PublicFundraiserPaymentMethod.card => 'fundraiserMethodCard',
+        PublicFundraiserPaymentMethod.mobileMoney =>
+          'fundraiserMethodMobileMoney',
+        PublicFundraiserPaymentMethod.bankTransfer =>
+          'fundraiserMethodBankTransfer',
+        PublicFundraiserPaymentMethod.cash => 'fundraiserMethodCash',
+      });
 
   String _date(String value, AppStrings strings) {
     final match = RegExp(r'^(\d{4})-(\d{2})-(\d{2})').firstMatch(value);

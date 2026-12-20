@@ -80,13 +80,12 @@ class _PublicEventsScreenState extends ConsumerState<PublicEventsScreen> {
 
     try {
       if (_isDetail) {
-        final event = await ref
-            .read(publicEventsGatewayProvider)
-            .profile(widget.slug!);
+        final event =
+            await ref.read(publicEventsGatewayProvider).profile(widget.slug!);
         if (!mounted) return;
         final availableTickets =
             event?.ticketTypes.where((ticket) => ticket.isAvailable).toList() ??
-            const <PublicEventTicketType>[];
+                const <PublicEventTicketType>[];
         setState(() {
           _event = event;
           _ticketKey ??=
@@ -135,9 +134,7 @@ class _PublicEventsScreenState extends ConsumerState<PublicEventsScreen> {
     _idempotencyKey ??= newJourneyIdempotencyKey();
 
     try {
-      final order = await ref
-          .read(publicEventsGatewayProvider)
-          .order(
+      final order = await ref.read(publicEventsGatewayProvider).order(
             slug: widget.slug!,
             ticketTypeKey: ticket.key,
             quantity: _quantity,
@@ -188,35 +185,34 @@ class _PublicEventsScreenState extends ConsumerState<PublicEventsScreen> {
           ),
         ),
         body: SafeArea(
-          child:
-              _loading
-                  ? const Center(child: CircularProgressIndicator())
-                  : _error != null && (!_isDetail || _event == null)
+          child: _loading
+              ? const Center(child: CircularProgressIndicator())
+              : _error != null && (!_isDetail || _event == null)
                   ? _errorState(strings)
                   : _isDetail
-                  ? _detail(strings)
-                  : _directory(strings),
+                      ? _detail(strings)
+                      : _directory(strings),
         ),
       ),
     );
   }
 
   Widget _errorState(AppStrings strings) => Center(
-    child: Padding(
-      padding: const EdgeInsets.all(24),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(strings.t('eventsLoadError'), textAlign: TextAlign.center),
-          const SizedBox(height: 12),
-          FilledButton.tonal(
-            onPressed: _load,
-            child: Text(strings.t('stateRetry')),
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(strings.t('eventsLoadError'), textAlign: TextAlign.center),
+              const SizedBox(height: 12),
+              FilledButton.tonal(
+                onPressed: _load,
+                child: Text(strings.t('stateRetry')),
+              ),
+            ],
           ),
-        ],
-      ),
-    ),
-  );
+        ),
+      );
 
   Widget _directory(AppStrings strings) {
     if (_events.isEmpty) {
@@ -277,14 +273,14 @@ class _PublicEventsScreenState extends ConsumerState<PublicEventsScreen> {
                   padding: const EdgeInsets.only(top: 4),
                   child: Text(
                     [
-                          _eventDateLabel(
-                            event.startsAt,
-                            event.timezone,
-                            strings,
-                          ),
-                          event.venueName,
-                          event.city,
-                        ]
+                      _eventDateLabel(
+                        event.startsAt,
+                        event.timezone,
+                        strings,
+                      ),
+                      event.venueName,
+                      event.city,
+                    ]
                         .whereType<String>()
                         .where((part) => part.isNotEmpty)
                         .join(' · '),
@@ -293,10 +289,9 @@ class _PublicEventsScreenState extends ConsumerState<PublicEventsScreen> {
                 trailing: Icon(
                   event.isSoldOut ? Icons.event_busy : Icons.chevron_right,
                 ),
-                onTap:
-                    () => context.push(
-                      '/evenements/${Uri.encodeComponent(event.slug)}',
-                    ),
+                onTap: () => context.push(
+                  '/evenements/${Uri.encodeComponent(event.slug)}',
+                ),
               ),
             ),
         ],
@@ -391,185 +386,176 @@ class _PublicEventsScreenState extends ConsumerState<PublicEventsScreen> {
       margin: const EdgeInsets.only(top: 12),
       child: Padding(
         padding: const EdgeInsets.all(16),
-        child:
-            order != null
-                ? Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      strings.t('eventOrderSaved'),
-                      style: Theme.of(context).textTheme.titleMedium,
-                    ),
+        child: order != null
+            ? Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    strings.t('eventOrderSaved'),
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                  const SizedBox(height: 8),
+                  SelectableText(
+                    '${strings.t('eventOrderReference')}: ${order.reference}',
+                    style: const TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                  Text(
+                    '${order.ticketsCount} · ${order.statusLabel} · ${formatMinorPrice(order.totalMinor, order.currency)}',
+                  ),
+                  if (order.paymentInstructions != null) ...[
                     const SizedBox(height: 8),
-                    SelectableText(
-                      '${strings.t('eventOrderReference')}: ${order.reference}',
-                      style: const TextStyle(fontWeight: FontWeight.bold),
-                    ),
-                    Text(
-                      '${order.ticketsCount} · ${order.statusLabel} · ${formatMinorPrice(order.totalMinor, order.currency)}',
-                    ),
-                    if (order.paymentInstructions != null) ...[
-                      const SizedBox(height: 8),
-                      Text(order.paymentInstructions!),
-                    ],
-                    const SizedBox(height: 10),
-                    TextButton.icon(
-                      onPressed:
-                          () => Clipboard.setData(
-                            ClipboardData(text: order.reference),
-                          ),
-                      icon: const Icon(Icons.copy),
-                      label: Text(strings.t('eventCopyReference')),
-                    ),
+                    Text(order.paymentInstructions!),
                   ],
-                )
-                : availableTickets.isEmpty
+                  const SizedBox(height: 10),
+                  TextButton.icon(
+                    onPressed: () => Clipboard.setData(
+                      ClipboardData(text: order.reference),
+                    ),
+                    icon: const Icon(Icons.copy),
+                    label: Text(strings.t('eventCopyReference')),
+                  ),
+                ],
+              )
+            : availableTickets.isEmpty
                 ? Text(strings.t('eventTicketsUnavailable'))
                 : Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Text(
-                      strings.t('eventTickets'),
-                      style: Theme.of(context).textTheme.titleLarge,
-                    ),
-                    const SizedBox(height: 12),
-                    DropdownButtonFormField<int>(
-                      value: selectedTicket?.key,
-                      decoration: InputDecoration(
-                        labelText: strings.t('eventTicketType'),
-                      ),
-                      items: [
-                        for (final ticket in availableTickets)
-                          DropdownMenuItem<int>(
-                            value: ticket.key,
-                            child: Text(
-                              '${ticket.name} · ${ticket.isFree ? strings.t('eventFree') : formatMinorPrice(ticket.priceMinor, ticket.currency)}',
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                      ],
-                      onChanged:
-                          (key) => setState(() {
-                            _ticketKey = key;
-                            final selected =
-                                availableTickets
-                                    .where((ticket) => ticket.key == key)
-                                    .toList();
-                            _quantity =
-                                selected.isEmpty
-                                    ? 1
-                                    : selected.first.minPerOrder;
-                            _resetOrderKey();
-                          }),
-                    ),
-                    const SizedBox(height: 10),
-                    if (selectedTicket != null)
-                      Row(
-                        children: [
-                          Text(strings.t('eventQuantity')),
-                          const Spacer(),
-                          IconButton(
-                            onPressed:
-                                _quantity <= selectedTicket.minPerOrder
-                                    ? null
-                                    : () => setState(() {
-                                      _quantity--;
-                                      _resetOrderKey();
-                                    }),
-                            icon: const Icon(Icons.remove_circle_outline),
-                          ),
-                          Text('$_quantity'),
-                          IconButton(
-                            onPressed:
-                                _quantity >= selectedTicket.maxPerOrder ||
-                                        (selectedTicket.remaining != null &&
-                                            _quantity >=
-                                                selectedTicket.remaining!)
-                                    ? null
-                                    : () => setState(() {
-                                      _quantity++;
-                                      _resetOrderKey();
-                                    }),
-                            icon: const Icon(Icons.add_circle_outline),
-                          ),
-                        ],
-                      ),
-                    TextField(
-                      controller: _buyerName,
-                      textInputAction: TextInputAction.next,
-                      decoration: InputDecoration(
-                        labelText: strings.t('eventBuyerName'),
-                      ),
-                      onChanged: (_) => _resetOrderKey(),
-                    ),
-                    const SizedBox(height: 8),
-                    TextField(
-                      controller: _buyerEmail,
-                      keyboardType: TextInputType.emailAddress,
-                      textInputAction: TextInputAction.next,
-                      decoration: InputDecoration(
-                        labelText: strings.t('eventBuyerEmail'),
-                      ),
-                      onChanged: (_) => _resetOrderKey(),
-                    ),
-                    const SizedBox(height: 8),
-                    TextField(
-                      controller: _buyerPhone,
-                      keyboardType: TextInputType.phone,
-                      decoration: InputDecoration(
-                        labelText: strings.t('eventBuyerPhone'),
-                      ),
-                      onChanged: (_) => _resetOrderKey(),
-                    ),
-                    if (_error != null) ...[
-                      const SizedBox(height: 8),
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
                       Text(
-                        _error is EventOrderInputFailure
-                            ? strings.t('eventBuyerNameRequired')
-                            : strings.t('eventsOrderError'),
-                        style: TextStyle(
-                          color: Theme.of(context).colorScheme.error,
-                        ),
+                        strings.t('eventTickets'),
+                        style: Theme.of(context).textTheme.titleLarge,
                       ),
-                    ],
-                    const SizedBox(height: 12),
-                    FilledButton(
-                      onPressed:
-                          selectedTicket == null || _submitting
-                              ? null
-                              : () => _placeOrder(selectedTicket),
-                      child:
-                          _submitting
-                              ? const SizedBox.square(
+                      const SizedBox(height: 12),
+                      DropdownButtonFormField<int>(
+                        value: selectedTicket?.key,
+                        decoration: InputDecoration(
+                          labelText: strings.t('eventTicketType'),
+                        ),
+                        items: [
+                          for (final ticket in availableTickets)
+                            DropdownMenuItem<int>(
+                              value: ticket.key,
+                              child: Text(
+                                '${ticket.name} · ${ticket.isFree ? strings.t('eventFree') : formatMinorPrice(ticket.priceMinor, ticket.currency)}',
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                        ],
+                        onChanged: (key) => setState(() {
+                          _ticketKey = key;
+                          final selected = availableTickets
+                              .where((ticket) => ticket.key == key)
+                              .toList();
+                          _quantity =
+                              selected.isEmpty ? 1 : selected.first.minPerOrder;
+                          _resetOrderKey();
+                        }),
+                      ),
+                      const SizedBox(height: 10),
+                      if (selectedTicket != null)
+                        Row(
+                          children: [
+                            Text(strings.t('eventQuantity')),
+                            const Spacer(),
+                            IconButton(
+                              onPressed: _quantity <= selectedTicket.minPerOrder
+                                  ? null
+                                  : () => setState(() {
+                                        _quantity--;
+                                        _resetOrderKey();
+                                      }),
+                              icon: const Icon(Icons.remove_circle_outline),
+                            ),
+                            Text('$_quantity'),
+                            IconButton(
+                              onPressed:
+                                  _quantity >= selectedTicket.maxPerOrder ||
+                                          (selectedTicket.remaining != null &&
+                                              _quantity >=
+                                                  selectedTicket.remaining!)
+                                      ? null
+                                      : () => setState(() {
+                                            _quantity++;
+                                            _resetOrderKey();
+                                          }),
+                              icon: const Icon(Icons.add_circle_outline),
+                            ),
+                          ],
+                        ),
+                      TextField(
+                        controller: _buyerName,
+                        textInputAction: TextInputAction.next,
+                        decoration: InputDecoration(
+                          labelText: strings.t('eventBuyerName'),
+                        ),
+                        onChanged: (_) => _resetOrderKey(),
+                      ),
+                      const SizedBox(height: 8),
+                      TextField(
+                        controller: _buyerEmail,
+                        keyboardType: TextInputType.emailAddress,
+                        textInputAction: TextInputAction.next,
+                        decoration: InputDecoration(
+                          labelText: strings.t('eventBuyerEmail'),
+                        ),
+                        onChanged: (_) => _resetOrderKey(),
+                      ),
+                      const SizedBox(height: 8),
+                      TextField(
+                        controller: _buyerPhone,
+                        keyboardType: TextInputType.phone,
+                        decoration: InputDecoration(
+                          labelText: strings.t('eventBuyerPhone'),
+                        ),
+                        onChanged: (_) => _resetOrderKey(),
+                      ),
+                      if (_error != null) ...[
+                        const SizedBox(height: 8),
+                        Text(
+                          _error is EventOrderInputFailure
+                              ? strings.t('eventBuyerNameRequired')
+                              : strings.t('eventsOrderError'),
+                          style: TextStyle(
+                            color: Theme.of(context).colorScheme.error,
+                          ),
+                        ),
+                      ],
+                      const SizedBox(height: 12),
+                      FilledButton(
+                        onPressed: selectedTicket == null || _submitting
+                            ? null
+                            : () => _placeOrder(selectedTicket),
+                        child: _submitting
+                            ? const SizedBox.square(
                                 dimension: 20,
                                 child: CircularProgressIndicator(
                                   strokeWidth: 2,
                                 ),
                               )
-                              : Text(strings.t('eventOrderButton')),
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      strings.t('eventManualPaymentNotice'),
-                      style: Theme.of(context).textTheme.bodySmall,
-                    ),
-                  ],
-                ),
+                            : Text(strings.t('eventOrderButton')),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        strings.t('eventManualPaymentNotice'),
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                    ],
+                  ),
       ),
     );
   }
 
   Widget _detailLine(IconData icon, String text) => Padding(
-    padding: const EdgeInsets.only(top: 6),
-    child: Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Icon(icon, size: 18),
-        const SizedBox(width: 8),
-        Expanded(child: Text(text)),
-      ],
-    ),
-  );
+        padding: const EdgeInsets.only(top: 6),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(icon, size: 18),
+            const SizedBox(width: 8),
+            Expanded(child: Text(text)),
+          ],
+        ),
+      );
 
   String? _eventDateLabel(String? raw, String? timezone, AppStrings strings) {
     if (raw == null) return null;
