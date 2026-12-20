@@ -104,7 +104,7 @@ try {
 
     r = run(
       npmCmd,
-      ['install', '--no-save', '--include=dev', '--legacy-peer-deps', '--no-audit', '--no-fund', '@opennextjs/cloudflare@1.21.1', 'wrangler@4.160.1'],
+      ['install', '--no-save', '--include=dev', '--legacy-peer-deps', '--no-audit', '--no-fund', '@opennextjs/cloudflare@1.21.2', 'wrangler@4.160.1'],
       installDir,
       buildEnv,
     );
