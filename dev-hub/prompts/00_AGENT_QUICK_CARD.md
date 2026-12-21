@@ -10,12 +10,12 @@
 
 | Demande | Point d'entrée | Frontière |
 | --- | --- | --- |
-| Restauration : caisse, cuisine, établissements | [Vitrine](../../front/web/restaurant-app/), [gestion pro](../../front/dashboard/src/app/%28dashboard%29/restaurant/), [POS Flutter](../../front/mobile_apps/leopardo_pos_restaurant/), [routes API](../../api/routes/modules/restaurantmanager.php) | Suivre la route jusqu'au module responsable ; ne pas modifier Voyage pour corriger la cuisine. |
-| Voyage / Rihlo : trajets, réseau, réservations | [Vitrine](../../front/web/travel-app/), [gestion pro](../../front/dashboard/src/app/%28dashboard%29/travel/), [app agence](../../front/mobile_apps/leopardo_travel_agent/), [routes API](../../api/routes/modules/travelagency.php) | Les réservations relèvent de Voyage ; ne pas réécrire le tunnel commun pour un défaut métier. |
+| Restauration : caisse, cuisine, établissements | [Vitrine](../../front/web/restaurant-app/), [dashboard](../../front/dashboard/) : `src/app/(dashboard)/restaurant/`, [POS Flutter](../../front/mobile_apps/leopardo_pos_restaurant/), [routes API](../../api/routes/modules/restaurantmanager.php) | Suivre la route jusqu'au module responsable ; ne pas modifier Voyage pour corriger la cuisine. |
+| Voyage / Rihlo : trajets, réseau, réservations | [Vitrine](../../front/web/travel-app/), [dashboard](../../front/dashboard/) : `src/app/(dashboard)/travel/`, [app agence](../../front/mobile_apps/leopardo_travel_agent/), [routes API](../../api/routes/modules/travelagency.php) | Les réservations relèvent de Voyage ; ne pas réécrire le tunnel commun pour un défaut métier. |
 | Socle : inscription, connexion, entreprises, accès, activation ou menu partagé | [Vitrines partagées](../../front/web/src/modules/public-surfaces/), [dashboard professionnel](../../front/dashboard/) et API commune | Un seul propriétaire du changement partagé ; recueillir des preuves distinctes dans les métiers concernés. |
 | Autre métier ou demande « Leopardo » sans précision | Commencer par le catalogue et les points d'entrée, puis demander : métier, socle ou navigation ? | Ne pas partir par défaut sur les RH, et ne pas modifier plusieurs modules sans confirmer le périmètre. |
 
-Avant de modifier, vérifier la branche locale, les branches distantes, les PR et le propriétaire du périmètre. Ne pas changer de branche dans une copie de travail utilisée par un autre agent. Pour vérifier les liens, l'identité et la première action client, ouvrir la [recette Restauration et Voyage](../../docs/PROTOCOLES/RECETTE_VITRINES_METIER.md). Un Worker publié, un HTTP 200 ou un test sauté ne prouve pas un parcours client.
+Avant de modifier, vérifier la branche locale, les branches distantes, les PR et le propriétaire du périmètre. Ne pas changer de branche dans une copie de travail utilisée par un autre agent. Pour vérifier les liens, l'identité et la première action client, ouvrir la [recette Restauration et Voyage](../../docs/PROTOCOLES/P02_ONBOARDING_AGENT.md#recette-des-vitrines-restauration-et-voyage). Un Worker publié, un HTTP 200 ou un test sauté ne prouve pas un parcours client.
 
 ---
 
