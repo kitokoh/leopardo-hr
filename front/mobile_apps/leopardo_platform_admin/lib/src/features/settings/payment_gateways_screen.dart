@@ -11,8 +11,8 @@ import '../platform/platform_models.dart';
 
 final platformPaymentGatewaysProvider =
     FutureProvider<List<PlatformPaymentGateway>>((ref) {
-  return ref.watch(platformRepositoryProvider).paymentGateways();
-});
+      return ref.watch(platformRepositoryProvider).paymentGateways();
+    });
 
 class PaymentGatewaysScreen extends ConsumerWidget {
   const PaymentGatewaysScreen({super.key});
@@ -48,7 +48,10 @@ class PaymentGatewaysScreen extends ConsumerWidget {
         GlassCard(
           child: Text(
             context.l10n.platformSettingsSecretsHint,
-            style: const TextStyle(fontSize: AppTypography.sizeBodyCompact, height: 1.45),
+            style: const TextStyle(
+              fontSize: AppTypography.sizeBodyCompact,
+              height: 1.45,
+            ),
           ),
         ),
       ],
@@ -105,8 +108,9 @@ class _GatewayCard extends ConsumerWidget {
                 avatar: Icon(
                   gateway.isActive ? Icons.check_circle : Icons.pause_circle,
                   size: 16,
-                  color:
-                      gateway.isActive ? AppColors.success : AppColors.warning,
+                  color: gateway.isActive
+                      ? AppColors.success
+                      : AppColors.warning,
                 ),
                 label: Text(
                   gateway.isActive
@@ -235,7 +239,10 @@ Future<void> _editGateway(
                 const SizedBox(height: 12),
                 Text(
                   l10n.platformSettingsSecretsHint,
-                  style: const TextStyle(fontSize: AppTypography.sizeCaptionLarge, height: 1.4),
+                  style: const TextStyle(
+                    fontSize: AppTypography.sizeCaptionLarge,
+                    height: 1.4,
+                  ),
                 ),
               ],
             ),
@@ -255,19 +262,19 @@ Future<void> _editGateway(
                       await ref
                           .read(platformRepositoryProvider)
                           .savePaymentGateway(
-                        gateway: gateway.gateway,
-                        mode: mode,
-                        isActive: isActive,
-                        config: {
-                          for (final entry in configControllers.entries)
-                            entry.key: entry.value.text.trim(),
-                        },
-                        secrets: {
-                          for (final entry in secretControllers.entries)
-                            if (entry.value.text.isNotEmpty)
-                              entry.key: entry.value.text,
-                        },
-                      );
+                            gateway: gateway.gateway,
+                            mode: mode,
+                            isActive: isActive,
+                            config: {
+                              for (final entry in configControllers.entries)
+                                entry.key: entry.value.text.trim(),
+                            },
+                            secrets: {
+                              for (final entry in secretControllers.entries)
+                                if (entry.value.text.isNotEmpty)
+                                  entry.key: entry.value.text,
+                            },
+                          );
                       if (!context.mounted) return;
                       Navigator.pop(dialogContext);
                       ref.invalidate(platformPaymentGatewaysProvider);
@@ -311,8 +318,9 @@ Future<void> _testGateway(
 ) async {
   final l10n = context.l10n;
   try {
-    final result =
-        await ref.read(platformRepositoryProvider).testPaymentGateway(gateway);
+    final result = await ref
+        .read(platformRepositoryProvider)
+        .testPaymentGateway(gateway);
     if (!context.mounted) return;
     final ok = result['ok'] == true;
     final status = result['status']?.toString() ?? 'UNKNOWN';
@@ -334,18 +342,20 @@ Future<void> _testGateway(
 }
 
 String _gatewayConfigLabel(String key, AppLocalizations l10n) => switch (key) {
-      'price_pilot_monthly' => l10n.platformSettingsStripePricePilotMonthly,
-      'price_pilot_annual' => l10n.platformSettingsStripePricePilotAnnual,
-      'price_operations_monthly' => l10n.platformSettingsStripePriceOperationsMonthly,
-      'price_operations_annual' => l10n.platformSettingsStripePriceOperationsAnnual,
-      'price_enterprise_monthly' => l10n.platformSettingsStripePriceEnterpriseMonthly,
-      'price_enterprise_annual' => l10n.platformSettingsStripePriceEnterpriseAnnual,
-      _ => key,
-    };
+  'price_pilot_monthly' => l10n.platformSettingsStripePricePilotMonthly,
+  'price_pilot_annual' => l10n.platformSettingsStripePricePilotAnnual,
+  'price_operations_monthly' =>
+    l10n.platformSettingsStripePriceOperationsMonthly,
+  'price_operations_annual' => l10n.platformSettingsStripePriceOperationsAnnual,
+  'price_enterprise_monthly' =>
+    l10n.platformSettingsStripePriceEnterpriseMonthly,
+  'price_enterprise_annual' => l10n.platformSettingsStripePriceEnterpriseAnnual,
+  _ => key,
+};
 
 String _gatewaySecretLabel(String key, AppLocalizations l10n) => switch (key) {
-      'secret_key' => l10n.platformSettingsSecretKey,
-      'api_key' => l10n.platformSettingsApiKey,
-      'webhook_secret' => l10n.platformSettingsWebhookSecret,
-      _ => key,
-    };
+  'secret_key' => l10n.platformSettingsSecretKey,
+  'api_key' => l10n.platformSettingsApiKey,
+  'webhook_secret' => l10n.platformSettingsWebhookSecret,
+  _ => key,
+};

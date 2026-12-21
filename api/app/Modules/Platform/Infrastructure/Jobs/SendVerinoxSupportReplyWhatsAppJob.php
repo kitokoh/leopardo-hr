@@ -42,7 +42,7 @@ final class SendVerinoxSupportReplyWhatsAppJob implements ShouldBeEncrypted, Sho
     ): void {
         /** @var User|null $client */
         $client = User::query()->find($this->clientId);
-        $phone = trim((string) ($client?->phone_e164 ?? ''));
+        $phone = trim((string) ($client->phone_e164 ?? ''));
 
         if (! $client instanceof User
             || $client->status !== 'active'
