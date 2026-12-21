@@ -58,7 +58,7 @@ Render **bloque l'egress SMTP** (testé 587/465, #5139) : un mailer `smtp` (Gmai
 
 - `MAIL_MAILER=resend`
 - `RESEND_KEY=<clé API Resend>`
-- `MAIL_FROM_ADDRESS=<adresse sur un domaine vérifié Resend>` (ex. `noreply@leopardo.app`)
+  - `MAIL_FROM_ADDRESS=<adresse d’envoi sur un domaine vérifié Resend>` (boîte dédiée, à configurer dans Resend)
 
 Prérequis : un **domaine vérifié** dans Resend (enregistrements DKIM/SPF à poser chez le
 gestionnaire DNS). Alternative déjà câblée : `MAIL_MAILER=mailgun` (`MAILGUN_DOMAIN`, `MAILGUN_SECRET`).
