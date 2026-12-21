@@ -46,6 +46,7 @@ Toutes les évolutions notables de ce projet sont documentées dans ce fichier.
 
 ### Corrigé
 
+- `PdfTextExtractor` ne développe plus les plages `/ToUnicode` identité des PDF de paie en 65 536 entrées : le test des mentions légales par pays passait la limite mémoire PHP de 128 Mo (issue #10655).
 - Le verrou Composer de l’API passe à `phpseclib/phpseclib` 4.0.5 après cinq avis de sécurité publiés sur 4.0.4; l’audit ne signale plus d’avis sur les dépendances de production (#10642).
 - Le bootstrap RLS PostgreSQL fonctionne avec le compte Neon `CREATEROLE` :
   les nouveaux rôles utilisent le défaut sûr `NOSUPERUSER`, et seul un compte
