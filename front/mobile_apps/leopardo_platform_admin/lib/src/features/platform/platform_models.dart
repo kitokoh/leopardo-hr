@@ -65,8 +65,7 @@ class PlatformCompany {
 
     return PlatformCompany(
       id: company['id']?.toString() ?? '',
-      name:
-          company['name']?.toString() ??
+      name: company['name']?.toString() ??
           company['company_name']?.toString() ??
           '-',
       status: company['status']?.toString() ?? 'unknown',
@@ -75,8 +74,8 @@ class PlatformCompany {
       plan: planValue is Map
           ? planValue['name']?.toString() ?? 'Plan'
           : company['plan_name']?.toString() ??
-                company['plan']?.toString() ??
-                'Plan',
+              company['plan']?.toString() ??
+              'Plan',
       createdAt: company['created_at']?.toString() ?? '',
     );
   }
@@ -170,10 +169,10 @@ class PlatformCompanyHealth {
           (onboarding['progress_percent'] as num?)?.toInt() ?? 0,
       nextActions: actions is List
           ? actions
-                .whereType<Map>()
-                .map((item) => item['label']?.toString() ?? '')
-                .where((label) => label.isNotEmpty)
-                .toList()
+              .whereType<Map>()
+              .map((item) => item['label']?.toString() ?? '')
+              .where((label) => label.isNotEmpty)
+              .toList()
           : const [],
     );
   }
@@ -353,8 +352,8 @@ class PlatformSupportTicket {
 
   factory PlatformSupportTicket.fromJson(Map<String, dynamic> json) {
     final company = (json['company'] as Map?)?.cast<String, dynamic>() ?? {};
-    final assigned = (json['assigned_super_admin'] as Map?)
-        ?.cast<String, dynamic>();
+    final assigned =
+        (json['assigned_super_admin'] as Map?)?.cast<String, dynamic>();
     return PlatformSupportTicket(
       id: (json['id'] as num?)?.toInt() ?? 0,
       subject: json['subject']?.toString() ?? '-',
@@ -363,8 +362,7 @@ class PlatformSupportTicket {
       companyName:
           company['name']?.toString() ?? json['company_id']?.toString() ?? '-',
       messagesCount: (json['messages_count'] as num?)?.toInt() ?? 0,
-      lastMessageAt:
-          json['last_message_at']?.toString() ??
+      lastMessageAt: json['last_message_at']?.toString() ??
           json['created_at']?.toString() ??
           '',
       createdAt: json['created_at']?.toString() ?? '',
@@ -390,12 +388,12 @@ class PlatformSupportTicketDetail {
       ticket: ticket,
       messages: msgs is List
           ? msgs
-                .whereType<Map>()
-                .map(
-                  (m) =>
-                      PlatformTicketMessage.fromJson(m.cast<String, dynamic>()),
-                )
-                .toList()
+              .whereType<Map>()
+              .map(
+                (m) =>
+                    PlatformTicketMessage.fromJson(m.cast<String, dynamic>()),
+              )
+              .toList()
           : const [],
     );
   }
@@ -423,8 +421,7 @@ class PlatformTicketMessage {
     return PlatformTicketMessage(
       id: (json['id'] as num?)?.toInt() ?? 0,
       body: json['body']?.toString() ?? '',
-      authorName:
-          author['name']?.toString() ??
+      authorName: author['name']?.toString() ??
           '${author['first_name'] ?? ''} ${author['last_name'] ?? ''}'.trim(),
       authorType: json['author_type']?.toString() ?? 'employee',
       createdAt: json['created_at']?.toString() ?? '',
@@ -463,8 +460,7 @@ class PlatformEdgeNode {
           company['name']?.toString() ?? json['company_id']?.toString() ?? '-',
       status: json['status']?.toString() ?? 'unknown',
       version: json['version']?.toString() ?? '-',
-      lastSyncAt:
-          json['last_sync_at']?.toString() ??
+      lastSyncAt: json['last_sync_at']?.toString() ??
           json['updated_at']?.toString() ??
           '',
       employeesCount: (json['employees_count'] as num?)?.toInt() ?? 0,
@@ -483,9 +479,8 @@ class PlatformSecretStatus {
   final String? mask;
 
   factory PlatformSecretStatus.fromJson(dynamic value) {
-    final json = value is Map
-        ? value.cast<String, dynamic>()
-        : <String, dynamic>{};
+    final json =
+        value is Map ? value.cast<String, dynamic>() : <String, dynamic>{};
     return PlatformSecretStatus(
       configured: json['configured'] == true || json['configured'] == 1,
       mask: json['mask']?.toString(),
@@ -563,8 +558,8 @@ class PlatformConnectorField {
       for (final rawOption in rawOptions) {
         if (rawOption is Map) {
           final item = rawOption.cast<String, dynamic>();
-          final value = (item['value'] ?? item['key'] ?? item['label'] ?? '')
-              .toString();
+          final value =
+              (item['value'] ?? item['key'] ?? item['label'] ?? '').toString();
           if (value.isNotEmpty) {
             options.add(value);
             optionLabels[value] = (item['label'] ?? value).toString();
@@ -618,13 +613,13 @@ class PlatformConnectorType {
       docsUrl: json['docs_url']?.toString(),
       fields: rawFields is List
           ? rawFields
-                .whereType<Map>()
-                .map(
-                  (field) => PlatformConnectorField.fromJson(
-                    field.cast<String, dynamic>(),
-                  ),
-                )
-                .toList()
+              .whereType<Map>()
+              .map(
+                (field) => PlatformConnectorField.fromJson(
+                  field.cast<String, dynamic>(),
+                ),
+              )
+              .toList()
           : const [],
     );
   }

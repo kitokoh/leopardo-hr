@@ -11,13 +11,13 @@ import '../platform/platform_models.dart';
 
 final platformConnectorCatalogProvider =
     FutureProvider<List<PlatformConnectorType>>((ref) {
-      return ref.watch(platformRepositoryProvider).platformConnectorCatalog();
-    });
+  return ref.watch(platformRepositoryProvider).platformConnectorCatalog();
+});
 
 final platformConnectorsProvider =
     FutureProvider<List<PlatformConnectorConnection>>((ref) {
-      return ref.watch(platformRepositoryProvider).platformConnectors();
-    });
+  return ref.watch(platformRepositoryProvider).platformConnectors();
+});
 
 class PlatformConnectorsScreen extends ConsumerWidget {
   const PlatformConnectorsScreen({super.key});
@@ -37,10 +37,10 @@ class PlatformConnectorsScreen extends ConsumerWidget {
             tooltip: l10n.platformSettingsAddConnector,
             onPressed: catalog.hasValue
                 ? () => _showConnectorForm(
-                    context,
-                    ref,
-                    catalog: catalog.value ?? const [],
-                  )
+                      context,
+                      ref,
+                      catalog: catalog.value ?? const [],
+                    )
                 : null,
             icon: const Icon(Icons.add_link_rounded),
           ),
@@ -106,8 +106,7 @@ class _ConnectorCard extends ConsumerWidget {
       'error' => AppColors.danger,
       _ => AppColors.warning,
     };
-    final canActivate =
-        connection.status != 'active' &&
+    final canActivate = connection.status != 'active' &&
         connection.lastCheckStatus == 'validated';
 
     return GlassCard(
@@ -130,12 +129,12 @@ class _ConnectorCard extends ConsumerWidget {
                 onPressed: type == null
                     ? null
                     : () => _showConnectorForm(
-                        context,
-                        ref,
-                        catalog: catalog,
-                        connection: connection,
-                        type: type,
-                      ),
+                          context,
+                          ref,
+                          catalog: catalog,
+                          connection: connection,
+                          type: type,
+                        ),
                 icon: const Icon(Icons.edit_rounded),
               ),
             ],
@@ -190,11 +189,11 @@ class _ConnectorCard extends ConsumerWidget {
                 TextButton.icon(
                   onPressed: canActivate
                       ? () => _setConnectorStatus(
-                          context,
-                          ref,
-                          connection.id,
-                          'active',
-                        )
+                            context,
+                            ref,
+                            connection.id,
+                            'active',
+                          )
                       : null,
                   icon: const Icon(Icons.check_circle_outline, size: 17),
                   label: Text(l10n.platformSettingsConnectorActivate),
@@ -308,8 +307,7 @@ Future<void> _showConnectorForm(
                       controller: fieldControllers[field.key],
                       selectedValue: selectedValues[field.key],
                       existingSecret: connection?.secrets[field.key],
-                      required:
-                          field.required &&
+                      required: field.required &&
                           !(field.secret &&
                               (connection?.secrets[field.key]?.configured ??
                                   false)),
@@ -361,8 +359,7 @@ Future<void> _showConnectorForm(
                         final value = field.type == 'select'
                             ? selectedValues[field.key] ?? ''
                             : fieldControllers[field.key]?.text.trim() ?? '';
-                        final alreadyConfiguredSecret =
-                            field.secret &&
+                        final alreadyConfiguredSecret = field.secret &&
                             (connection?.secrets[field.key]?.configured ??
                                 false);
                         if (field.required &&
@@ -481,9 +478,8 @@ class _ConnectorFieldInput extends StatelessWidget {
 
     if (field.type == 'select' && field.options.isNotEmpty) {
       return DropdownButtonFormField<String>(
-        initialValue: field.options.contains(selectedValue)
-            ? selectedValue
-            : null,
+        initialValue:
+            field.options.contains(selectedValue) ? selectedValue : null,
         decoration: decoration,
         items: [
           for (final option in field.options)
@@ -494,8 +490,8 @@ class _ConnectorFieldInput extends StatelessWidget {
         ],
         validator: required
             ? (value) => value == null || value.isEmpty
-                  ? l10n.platformSettingsConnectorRequired
-                  : null
+                ? l10n.platformSettingsConnectorRequired
+                : null
             : null,
         onChanged: (value) {
           if (value != null) onSelected(value);
@@ -530,9 +526,8 @@ class _ConnectorFieldInput extends StatelessWidget {
 Future<void> _testConnector(BuildContext context, WidgetRef ref, int id) async {
   final l10n = context.l10n;
   try {
-    final result = await ref
-        .read(platformRepositoryProvider)
-        .testPlatformConnector(id);
+    final result =
+        await ref.read(platformRepositoryProvider).testPlatformConnector(id);
     if (!context.mounted) return;
     ref.invalidate(platformConnectorsProvider);
     final check = (result['check'] as Map?)?.cast<String, dynamic>() ?? {};
