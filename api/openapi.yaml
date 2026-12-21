@@ -49047,6 +49047,277 @@ paths:
           description: Profil mis à jour
         '401':
           $ref: '#/components/responses/Error401'
+  /platform/auth/providers:
+    get:
+      operationId: api_get_platform_auth_providers
+      tags:
+      - Platform
+      summary: Métadonnées publiques de connexion Google et Microsoft pour le panneau opérateur
+      description: Ne retourne que les identifiants clients OAuth et URI de redirection publics; aucun secret fournisseur n'est exposé.
+      security: []
+      responses:
+        '200':
+          description: Configuration publique des fournisseurs
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      google:
+                        type: object
+                        properties:
+                          configured:
+                            type: boolean
+                          web_client_id:
+                            type: string
+                          android_client_id:
+                            type: string
+                          ios_client_id:
+                            type: string
+                      microsoft:
+                        type: object
+                        properties:
+                          configured:
+                            type: boolean
+                          client_id:
+                            type: string
+                          tenant_id:
+                            type: string
+                          web_redirect_uri:
+                            type: string
+                          android_redirect_uri:
+                            type: string
+                          ios_redirect_uri:
+                            type: string
+  /platform/auth/password/forgot:
+    post:
+      operationId: api_post_platform_auth_password_forgot
+      tags:
+      - Platform
+      summary: Demander un code de récupération pour le compte opérateur
+      description: La réponse ne révèle pas si l'adresse correspond à un compte actif.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - email
+              properties:
+                email:
+                  type: string
+                  format: email
+                  maxLength: 150
+      responses:
+        '200':
+          description: Réponse neutre de demande de récupération
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  message:
+                    type: string
+                    example: PASSWORD_RESET_SENT
+        '422':
+          $ref: '#/components/responses/Validation422'
+  /platform/auth/password/reset:
+    post:
+      operationId: api_post_platform_auth_password_reset
+      tags:
+      - Platform
+      summary: Réinitialiser le mot de passe opérateur avec un code à usage unique
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - email
+              - code
+              - new_password
+              - new_password_confirmation
+              properties:
+                email:
+                  type: string
+                  format: email
+                  maxLength: 150
+                code:
+                  type: string
+                  minLength: 64
+                  maxLength: 64
+                new_password:
+                  type: string
+                  format: password
+                new_password_confirmation:
+                  type: string
+                  format: password
+      responses:
+        '200':
+          description: Mot de passe remplacé; les jetons actifs sont révoqués
+        '422':
+          $ref: '#/components/responses/Validation422'
+  /platform/auth/sso/{provider}:
+    post:
+      operationId: api_post_platform_auth_sso_provider
+      tags:
+      - Platform
+      summary: Connexion opérateur avec un jeton Google ou Microsoft vérifié
+      description: Seuls les comptes opérateurs existants et actifs sont acceptés. La MFA s'applique si elle est activée.
+      security: []
+      parameters:
+      - name: provider
+        in: path
+        required: true
+        schema:
+          type: string
+          enum: [google, microsoft]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [id_token]
+              properties:
+                id_token:
+                  type: string
+                  maxLength: 8192
+                device_name:
+                  type: string
+                  maxLength: 255
+      responses:
+        '200':
+          description: Session opérateur créée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlatformLoginResponse'
+        '202':
+          description: Code MFA requis pour terminer la connexion
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: TWO_FA_REQUIRED
+                  challenge_id:
+                    type: string
+                    minLength: 64
+                    maxLength: 64
+        '401':
+          $ref: '#/components/responses/Error401'
+        '422':
+          $ref: '#/components/responses/Validation422'
+  /platform/auth/sso/verify-mfa:
+    post:
+      operationId: api_post_platform_auth_sso_verify_mfa
+      tags:
+      - Platform
+      summary: Terminer une connexion SSO opérateur avec le code MFA
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [challenge_id, two_fa_code]
+              properties:
+                challenge_id:
+                  type: string
+                  minLength: 64
+                  maxLength: 64
+                two_fa_code:
+                  type: string
+                  maxLength: 32
+                device_name:
+                  type: string
+                  maxLength: 255
+      responses:
+        '200':
+          description: Session opérateur créée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlatformLoginResponse'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '422':
+          $ref: '#/components/responses/Validation422'
+  /platform/auth/provider-settings:
+    get:
+      operationId: api_get_platform_auth_provider_settings
+      tags:
+      - Platform Admin
+      summary: Lire la configuration des fournisseurs de connexion opérateur
+      security:
+      - SuperAdminBearerAuth: []
+      responses:
+        '200':
+          description: Identifiants clients publics, source et valeurs configurées
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      source:
+                        type: string
+                        enum: [database, environment]
+                      settings:
+                        type: object
+                        additionalProperties:
+                          type: string
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+    put:
+      operationId: api_put_platform_auth_provider_settings
+      tags:
+      - Platform Admin
+      summary: Enregistrer la configuration Google et Microsoft du panneau opérateur
+      description: Les valeurs sont chiffrées en base; seuls les identifiants clients et URI publics sont acceptés.
+      security:
+      - SuperAdminBearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [settings]
+              properties:
+                settings:
+                  type: object
+                  additionalProperties:
+                    type: string
+                    nullable: true
+      responses:
+        '200':
+          description: Configuration enregistrée
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '422':
+          $ref: '#/components/responses/Validation422'
+        '503':
+          description: Stockage des réglages indisponible
   /platform/billing/gateways:
     get:
       tags:
