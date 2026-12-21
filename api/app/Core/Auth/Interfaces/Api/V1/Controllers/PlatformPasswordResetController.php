@@ -127,7 +127,7 @@ final class PlatformPasswordResetController
         if (! $updated) {
             return new JsonResponse([
                 'error' => 'INVALID_RESET_CODE',
-                'message' => 'Kurtarma kodu geçersiz veya süresi dolmuş.',
+                'message' => __('errors.INVALID_RESET_CODE'),
             ], 422);
         }
 

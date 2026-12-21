@@ -66,7 +66,7 @@ final class PlatformIdentityProviderSettingsController extends Controller
 
             return response()->json([
                 'error' => 'IDENTITY_PROVIDER_SETTINGS_UNAVAILABLE',
-                'message' => 'Les réglages de connexion ne sont pas disponibles.',
+                'message' => __('errors.IDENTITY_PROVIDER_SETTINGS_UNAVAILABLE'),
             ], 503);
         }
 

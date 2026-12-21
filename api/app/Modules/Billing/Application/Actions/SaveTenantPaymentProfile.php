@@ -108,7 +108,7 @@ class SaveTenantPaymentProfile
                     $type,
                 )) {
                     throw ValidationException::withMessages([
-                        'profile' => 'Ce profil a déjà servi à un paiement. Créez un nouveau profil pour conserver la vérification des transactions en cours.',
+                        'profile' => __('errors.PAYMENT_PROFILE_USED_IN_TRANSACTION'),
                     ]);
                 }
 

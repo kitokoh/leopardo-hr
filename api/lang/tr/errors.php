@@ -13,6 +13,14 @@ return [
     'INVALID_CURRENT_PASSWORD' => 'Mevcut şifre hatalı.',
     'PASSWORD_TOO_COMMON' => 'Sifreniz cok yaygin veya tahmin edilmesi kolay. En az 10 karakter, harf ve rakam iceren benzersiz bir sifre secin.',
     'UNAUTHENTICATED' => 'Giriş yapmanız gerekiyor.',
+    'IDENTITY_PROVIDER_SETTINGS_UNAVAILABLE' => 'Oturum açma ayarları kullanılamıyor.',
+    'INVALID_RESET_CODE' => 'Kurtarma kodu geçersiz veya süresi dolmuş.',
+    'INVALID_SSO_IDENTITY' => 'Sağlayıcı kimliği doğrulanamadı.',
+    'TWO_FA_REQUIRED' => 'İki faktörlü kimlik doğrulama gerekli.',
+    'INVALID_SSO_CHALLENGE' => 'Doğrulamanın süresi doldu. Oturum açmayı yeniden başlatın.',
+    'INVALID_2FA_CODE' => 'MFA kodu hatalı.',
+    'PAYMENT_PROFILE_USED_IN_TRANSACTION' => 'Bu profil daha önce bir ödemede kullanıldı. Devam eden işlemlerin doğrulamasını korumak için yeni bir profil oluşturun.',
+    'PAYMENT_PROFILE_DELETE_BLOCKED' => 'Bu profil işlemlerle ilişkilidir ve silinemez.',
 
     // Pointage
     'ALREADY_CHECKED_IN' => 'Bugün zaten giriş kaydınızı yaptınız.',

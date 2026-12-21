@@ -38,7 +38,7 @@ final class PlatformSsoController extends Controller
 
             return new JsonResponse([
                 'error' => 'INVALID_SSO_IDENTITY',
-                'message' => 'La connexion fournisseur n’a pas pu être vérifiée.',
+                'message' => __('errors.INVALID_SSO_IDENTITY'),
             ], 401);
         }
 
@@ -50,7 +50,7 @@ final class PlatformSsoController extends Controller
         if ($admin === null || $admin->status !== 'active') {
             return new JsonResponse([
                 'error' => 'INVALID_CREDENTIALS',
-                'message' => 'Ce compte opérateur ne peut pas ouvrir de session.',
+                'message' => __('errors.INVALID_CREDENTIALS'),
             ], 401);
         }
 
@@ -64,7 +64,7 @@ final class PlatformSsoController extends Controller
 
             return new JsonResponse([
                 'error' => 'TWO_FA_REQUIRED',
-                'message' => 'La vérification MFA est obligatoire.',
+                'message' => __('errors.TWO_FA_REQUIRED'),
                 'challenge_id' => $challengeId,
             ], 202);
         }
@@ -82,7 +82,7 @@ final class PlatformSsoController extends Controller
         if (! is_array($challenge) || ! isset($challenge['super_admin_id'])) {
             return new JsonResponse([
                 'error' => 'INVALID_SSO_CHALLENGE',
-                'message' => 'La vérification a expiré. Recommencez la connexion.',
+                'message' => __('errors.INVALID_SSO_CHALLENGE'),
             ], 401);
         }
 
@@ -109,7 +109,7 @@ final class PlatformSsoController extends Controller
 
             return new JsonResponse([
                 'error' => 'INVALID_2FA_CODE',
-                'message' => 'Le code MFA est incorrect.',
+                'message' => __('errors.INVALID_2FA_CODE'),
             ], 401);
         }
 

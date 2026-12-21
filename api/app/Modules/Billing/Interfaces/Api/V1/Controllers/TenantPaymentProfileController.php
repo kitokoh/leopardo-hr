@@ -81,7 +81,7 @@ class TenantPaymentProfileController extends Controller
 
         if ($usageGuard->isReferenced((string) $profile->company_id, (int) $profile->id, $profile->type)) {
             return new JsonResponse([
-                'message' => 'Ce profil est associé à des transactions et ne peut pas être supprimé.',
+                'message' => __('errors.PAYMENT_PROFILE_DELETE_BLOCKED'),
             ], 409);
         }
 

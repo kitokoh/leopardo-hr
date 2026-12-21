@@ -13,6 +13,14 @@ return [
     'INVALID_CURRENT_PASSWORD' => 'كلمة المرور الحالية غير صحيحة.',
     'PASSWORD_TOO_COMMON' => 'كلمة المرور شائعة أو يمكن تخمينها بسهولة. اختر كلمة مرور أطول وفريدة (10 أحرف على الأقل مع أحرف وأرقام).',
     'UNAUTHENTICATED' => 'يجب تسجيل الدخول.',
+    'IDENTITY_PROVIDER_SETTINGS_UNAVAILABLE' => 'إعدادات تسجيل الدخول غير متاحة.',
+    'INVALID_RESET_CODE' => 'رمز الاسترداد غير صالح أو انتهت صلاحيته.',
+    'INVALID_SSO_IDENTITY' => 'تعذّر التحقق من هوية مزوّد الخدمة.',
+    'TWO_FA_REQUIRED' => 'المصادقة الثنائية مطلوبة.',
+    'INVALID_SSO_CHALLENGE' => 'انتهت صلاحية التحقق. أعد بدء تسجيل الدخول.',
+    'INVALID_2FA_CODE' => 'رمز المصادقة الثنائية غير صحيح.',
+    'PAYMENT_PROFILE_USED_IN_TRANSACTION' => 'استُخدم هذا الملف الشخصي في عملية دفع من قبل. أنشئ ملفاً جديداً للحفاظ على التحقق من المعاملات الجارية.',
+    'PAYMENT_PROFILE_DELETE_BLOCKED' => 'هذا الملف الشخصي مرتبط بمعاملات ولا يمكن حذفه.',
 
     // Pointage
     'ALREADY_CHECKED_IN' => 'لقد سجلت حضورك بالفعل اليوم.',
