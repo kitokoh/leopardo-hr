@@ -15,6 +15,21 @@ Les releases mobiles Android sont lancées explicitement via
 `workflow_dispatch` dans `mobile-distribute.yml`. Les tags semver `vX.Y.Z`
 publient l'API et ne déclenchent pas de distribution Firebase ou Google Play.
 
+## Authentification du panneau opérateur
+
+Ces variables GitHub Actions sont des identifiants OAuth publics, jamais des
+secrets. Elles servent de replis de build; la configuration normale se fait
+dans **Super-admin → Connecteurs → Connexion des opérateurs**. Elles sont
+facultatives tant que la connexion fournisseur n'est pas activée. Aucun cycle
+de rotation de secret ne s'applique; remplacer une inscription Google ou
+Microsoft exige de mettre à jour l'identifiant correspondant.
+
+| Variable | Used by | Purpose | Required? |
+|---|---|---|---|
+| `GOOGLE_WEB_CLIENT_ID` | `deploy-admin-dashboard.yml`, `web-ci.yml` | Client ID Google web et audience de repli pour la connexion SSO du panneau admin | Optional; required only if Google SSO is enabled and no runtime provider setting is stored |
+| `MICROSOFT_PLATFORM_CLIENT_ID` | `deploy-admin-dashboard.yml`, `web-ci.yml` | ID d'application Microsoft Entra utilisé par le panneau admin | Optional; required only if Microsoft SSO is enabled and no runtime provider setting is stored |
+| `MICROSOFT_PLATFORM_TENANT_ID` | `deploy-admin-dashboard.yml`, `web-ci.yml` | GUID du tenant Microsoft Entra autorisé pour les connexions opérateur | Optional; required only if Microsoft SSO is enabled and no runtime provider setting is stored |
+
 ## Complément 2026-10-18 — haute disponibilité prod (#8670)
 
 | Secret / Variable | Used by | Purpose | Required? |
