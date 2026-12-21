@@ -133,7 +133,7 @@ final class RetailPaymentService
 
         /** @var RetailOnlinePaymentIntent|null $intent */
         $intent = RetailOnlinePaymentIntent::query()
-            ->withoutGlobalScope('company')
+            ->crossTenantForPublicSurface('resolution du webhook PSP par référence opaque de paiement (#10659)')
             ->where('provider', $providerCode)
             ->where('intent_reference', $intentReference)
             ->first();

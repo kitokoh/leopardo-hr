@@ -150,8 +150,7 @@ class TenantPaymentProfileResolver implements TenantPaymentProfileResolverInterf
         try {
             /** @var TenantPaymentProfile|null $profile */
             $profile = TenantPaymentProfile::query()
-                ->withoutGlobalScopes()
-                ->where('company_id', $companyId)
+                ->forCompany($companyId)
                 ->whereKey($profileId)
                 ->where('type', 'chargily_keys')
                 ->first();
