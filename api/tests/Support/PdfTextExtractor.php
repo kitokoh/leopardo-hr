@@ -22,6 +22,14 @@ namespace Tests\Support;
  */
 final class PdfTextExtractor
 {
+    /**
+     * Marqueur d'un CMap identite (`<lo> <hi> <lo>` : code = point de code).
+     * Dompdf emet `<0000> <FFFF> <0000>` pour les polices Identity-H : le
+     * developper en 65 536 entrees par police consomme plus de 128 Mo de
+     * memoire (limite PHP par defaut) pendant le test pays.
+     */
+    private const IDENTITY_MARKER = '__identity__';
+
     public static function text(string $binary): string
     {
         $streams = self::decompressedStreams($binary);
@@ -135,6 +143,13 @@ final class PdfTextExtractor
                             $width = strlen($range[1]);
                             $dst = (int) hexdec($range[3]);
                             $dstWidth = strlen($range[3]);
+                            // Identite (code -> meme code) : inutile de materialiser
+                            // la plage, decodeHexRun decode ces codes en UTF-16BE.
+                            if ($lo === $dst && $width === $dstWidth) {
+                                $map[self::IDENTITY_MARKER] = '1';
+
+                                continue;
+                            }
                             for ($code = $lo; $code <= $hi; $code++) {
                                 $key = strtoupper(str_pad(dechex($code), $width, '0', STR_PAD_LEFT));
                                 $value = str_pad(dechex($dst + ($code - $lo)), $dstWidth, '0', STR_PAD_LEFT);
@@ -273,18 +288,33 @@ final class PdfTextExtractor
         }
 
         if ($cmap !== []) {
-            $width = strlen((string) array_key_first($cmap));
+            $identity = isset($cmap[self::IDENTITY_MARKER]);
+            $width = 0;
+            foreach ($cmap as $key => $_value) {
+                if ($key !== self::IDENTITY_MARKER) {
+                    $width = strlen((string) $key);
+
+                    break;
+                }
+            }
             if ($width > 0 && (strlen($hex) % $width) === 0) {
                 $out = '';
                 $complete = true;
                 for ($i = 0, $len = strlen($hex); $i < $len; $i += $width) {
                     $code = substr($hex, $i, $width);
-                    if (isset($cmap[$code]) === false) {
-                        $complete = false;
+                    if ($code !== self::IDENTITY_MARKER && isset($cmap[$code])) {
+                        $out .= $cmap[$code];
 
-                        break;
+                        continue;
                     }
-                    $out .= $cmap[$code];
+                    if ($identity) {
+                        $out .= self::utf16beToUtf8($code);
+
+                        continue;
+                    }
+                    $complete = false;
+
+                    break;
                 }
                 if ($complete) {
                     return $out;
