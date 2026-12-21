@@ -55,7 +55,7 @@ const FR: BrandLineCopyCatalog = {
       'Trouver un professionnel, un service ou une offre sans savoir à quelle verticale il appartient.',
   },
   restaurants: {
-    displayName: 'Zawqa',
+    displayName: 'Zeat',
     problem: 'Trouver une table, consulter la carte et réserver en deux gestes.',
   },
   retail: {
@@ -71,7 +71,7 @@ const FR: BrandLineCopyCatalog = {
     problem: 'Identifier des fournisseurs et négociants vérifiés et demander un devis.',
   },
   travel: {
-    displayName: 'Rihlo',
+    displayName: 'Gvoyage',
     problem: 'Comparer des trajets datés et réserver une place.',
   },
   pharmacy: {
@@ -95,7 +95,7 @@ const EN: BrandLineCopyCatalog = {
       'Find a professional, a service or an offer without knowing which vertical it belongs to.',
   },
   restaurants: {
-    displayName: 'Zawqa',
+    displayName: 'Zeat',
     problem: 'Find a table, browse the menu and book in two taps.',
   },
   retail: {
@@ -111,7 +111,7 @@ const EN: BrandLineCopyCatalog = {
     problem: 'Find verified suppliers and request a quote.',
   },
   travel: {
-    displayName: 'Rihlo',
+    displayName: 'Gvoyage',
     problem: 'Compare dated journeys and book a seat.',
   },
   pharmacy: {
@@ -135,7 +135,7 @@ const TR: BrandLineCopyCatalog = {
       'Hangi sektöre ait olduğunu bilmeden bir uzman, hizmet veya teklif bulun.',
   },
   restaurants: {
-    displayName: 'Zawqa',
+    displayName: 'Zeat',
     problem: 'Masa bulun, menüye bakın ve iki dokunuşla rezervasyon yapın.',
   },
   retail: {
@@ -151,7 +151,7 @@ const TR: BrandLineCopyCatalog = {
     problem: 'Doğrulanmış tedarikçileri bulun ve teklif isteyin.',
   },
   travel: {
-    displayName: 'Rihlo',
+    displayName: 'Gvoyage',
     problem: 'Tarihli yolculukları karşılaştırın ve yer ayırtın.',
   },
   pharmacy: {
@@ -174,7 +174,7 @@ const AR: BrandLineCopyCatalog = {
     problem: 'اعثر على مهني أو خدمة أو عرض دون معرفة القطاع الذي ينتمي إليه.',
   },
   restaurants: {
-    displayName: 'Zawqa',
+    displayName: 'Zeat',
     problem: 'اعثر على طاولة واطّلع على القائمة واحجز بلمستين.',
   },
   retail: {
@@ -190,7 +190,7 @@ const AR: BrandLineCopyCatalog = {
     problem: 'اعثر على موردين موثّقين واطلب عرض سعر.',
   },
   travel: {
-    displayName: 'Rihlo',
+    displayName: 'Gvoyage',
     problem: 'قارن الرحلات المؤرّخة واحجز مقعدك.',
   },
   pharmacy: {

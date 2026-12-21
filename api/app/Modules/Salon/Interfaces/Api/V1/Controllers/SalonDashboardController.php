@@ -7,12 +7,14 @@ namespace App\Modules\Salon\Interfaces\Api\V1\Controllers;
 use App\Core\Auth\Domain\Models\Employee;
 use App\Http\Controllers\Controller;
 use App\Modules\Salon\Application\Actions\BookSalonAppointmentAction;
+use App\Modules\Salon\Application\Actions\RescheduleSalonAppointmentAction;
 use App\Modules\Salon\Domain\Access\SalonAccess;
 use App\Modules\Salon\Domain\Models\Salon;
 use App\Modules\Salon\Domain\Models\SalonAppointment;
 use App\Modules\Salon\Domain\Models\SalonClientNote;
 use App\Modules\Salon\Domain\Models\SalonProfile;
 use App\Modules\Salon\Infrastructure\Services\SalonAppointmentService;
+use App\Modules\Salon\Interfaces\Api\V1\Requests\RescheduleSalonAppointmentRequest;
 use App\Modules\Salon\Interfaces\Api\V1\Requests\SalonAgendaRequest;
 use App\Modules\Salon\Interfaces\Api\V1\Requests\StoreSalonAppointmentRequest;
 use App\Modules\Salon\Interfaces\Api\V1\Requests\StoreSalonClientNoteRequest;
@@ -42,6 +44,7 @@ class SalonDashboardController extends Controller
     public function __construct(
         private readonly SalonAppointmentService $appointments,
         private readonly BookSalonAppointmentAction $bookAppointment,
+        private readonly RescheduleSalonAppointmentAction $rescheduleAppointment,
     ) {}
 
     /**
@@ -56,14 +59,21 @@ class SalonDashboardController extends Controller
         $this->assertTeamMember($actor);
 
         $companyId = (string) $actor->company_id;
-        $today = Carbon::now()->startOfDay();
+        $salon = Salon::query()->where('company_id', $companyId)->first();
+        $timezone = (string) ($salon?->timezone ?: config('app.timezone', 'UTC'));
+        $now = Carbon::now($timezone);
+        $today = $now->copy()->startOfDay();
         $tomorrow = $today->copy()->addDay();
         $weekEnd = $today->copy()->addDays(7);
+        $todayUtc = $today->copy()->setTimezone('UTC');
+        $tomorrowUtc = $tomorrow->copy()->setTimezone('UTC');
+        $weekEndUtc = $weekEnd->copy()->setTimezone('UTC');
+        $nowUtc = $now->copy()->setTimezone('UTC');
 
         $todayAppointments = SalonAppointment::query()
             ->where('company_id', $companyId)
-            ->where('start_at', '>=', $today)
-            ->where('start_at', '<', $tomorrow)
+            ->where('start_at', '>=', $todayUtc)
+            ->where('start_at', '<', $tomorrowUtc)
             ->whereNotIn('status', SalonAppointment::NON_BLOCKING_STATUSES)
             ->with(['service:id,name,duration_min', 'staff:id,name,color'])
             ->orderBy('start_at')
@@ -71,8 +81,8 @@ class SalonDashboardController extends Controller
 
         $weekAppointments = SalonAppointment::query()
             ->where('company_id', $companyId)
-            ->where('start_at', '>=', $today)
-            ->where('start_at', '<', $weekEnd)
+            ->where('start_at', '>=', $todayUtc)
+            ->where('start_at', '<', $weekEndUtc)
             ->whereNotIn('status', SalonAppointment::NON_BLOCKING_STATUSES)
             ->get(['price_cents', 'start_at', 'end_at', 'status']);
 
@@ -95,12 +105,12 @@ class SalonDashboardController extends Controller
         $newClients = SalonProfile::query()
             ->where('company_id', $companyId)
             ->where('role', SalonProfile::ROLE_CLIENT)
-            ->where('created_at', '>=', $today->copy()->subDays(30))
+            ->where('created_at', '>=', $today->copy()->subDays(30)->setTimezone('UTC'))
             ->count();
 
         $upcoming = SalonAppointment::query()
             ->where('company_id', $companyId)
-            ->where('start_at', '>=', Carbon::now())
+            ->where('start_at', '>=', $nowUtc)
             ->whereNotIn('status', SalonAppointment::NON_BLOCKING_STATUSES)
             ->with(['service:id,name', 'staff:id,name,color'])
             ->orderBy('start_at')
@@ -122,6 +132,8 @@ class SalonDashboardController extends Controller
                     'revenue_cents' => $revenueWeek,
                 ],
                 'new_clients_30d' => $newClients,
+                'timezone' => $timezone,
+                'currency' => $salon?->currency ?: 'EUR',
                 'today_appointments' => $todayAppointments->map(fn (SalonAppointment $appointment): array => $this->appointmentPayload($appointment))->values(),
                 'upcoming' => $upcoming->map(fn (SalonAppointment $appointment): array => $this->appointmentPayload($appointment))->values(),
             ],
@@ -140,14 +152,23 @@ class SalonDashboardController extends Controller
         $this->assertTeamMember($actor);
 
         $validated = $request->validated();
+        $salon = Salon::query()->where('company_id', $actor->company_id)->first();
+        $timezone = (string) ($salon?->timezone ?: config('app.timezone', 'UTC'));
+        $today = Carbon::now($timezone)->startOfDay();
 
-        $from = isset($validated['from']) ? Carbon::parse((string) $validated['from'])->startOfDay() : Carbon::now()->startOfDay();
-        $to = isset($validated['to']) ? Carbon::parse((string) $validated['to'])->endOfDay() : $from->copy()->addDays(7)->endOfDay();
+        $from = isset($validated['from'])
+            ? Carbon::parse((string) $validated['from'], $timezone)->startOfDay()
+            : $today;
+        $to = isset($validated['to'])
+            ? Carbon::parse((string) $validated['to'], $timezone)->endOfDay()
+            : $from->copy()->addDays(7)->endOfDay();
+        $fromUtc = $from->copy()->setTimezone('UTC');
+        $toUtc = $to->copy()->setTimezone('UTC');
 
         $query = SalonAppointment::query()
             ->where('company_id', $actor->company_id)
-            ->where('start_at', '>=', $from)
-            ->where('start_at', '<=', $to)
+            ->where('start_at', '>=', $fromUtc)
+            ->where('start_at', '<=', $toUtc)
             ->with(['service:id,name,duration_min', 'staff:id,name,color'])
             ->orderBy('start_at');
 
@@ -157,7 +178,11 @@ class SalonDashboardController extends Controller
 
         return response()->json([
             'data' => $query->get()->map(fn (SalonAppointment $appointment): array => $this->appointmentPayload($appointment))->values(),
-            'meta' => ['from' => $from->toDateString(), 'to' => $to->toDateString()],
+            'meta' => [
+                'from' => $from->toDateString(),
+                'to' => $to->toDateString(),
+                'timezone' => $timezone,
+            ],
         ]);
     }
 
@@ -175,11 +200,16 @@ class SalonDashboardController extends Controller
         /** @var array{service_id: int|string, staff_id: int|string, start_at: string, client_name: string, client_phone?: string|null, client_email?: string|null, client_user_id?: int|null, notes?: string|null} $validated */
         $validated = $request->validated();
 
+        $timezone = (string) (Salon::query()
+            ->where('company_id', $actor->company_id)
+            ->value('timezone') ?: config('app.timezone', 'UTC'));
+
         $appointment = $this->bookAppointment->execute(
             (string) $actor->company_id,
             $validated,
             SalonAppointment::STATUS_CONFIRMED,
             SalonAppointment::CREATED_BY_SALON,
+            $timezone,
         );
 
         return response()->json(['data' => $this->appointmentPayload($appointment->load(['service', 'staff']))], 201);
@@ -207,6 +237,44 @@ class SalonDashboardController extends Controller
         $updated = $this->appointments->transition($model, (string) $validated['status']);
 
         return response()->json(['data' => $this->appointmentPayload($updated->load(['service', 'staff']))]);
+    }
+
+    /** Déplacer un rendez-vous depuis l'agenda de l'équipe. */
+    public function rescheduleAppointment(RescheduleSalonAppointmentRequest $request, int $appointment): JsonResponse
+    {
+        $this->assertSolutionActive();
+
+        /** @var Employee $actor */
+        $actor = $request->user();
+        $this->assertTeamMember($actor);
+
+        /** @var SalonAppointment $model */
+        $model = SalonAppointment::query()
+            ->where('company_id', $actor->company_id)
+            ->with(['service', 'staff'])
+            ->findOrFail($appointment);
+
+        if ($model->start_at->isPast() || ! in_array($model->status, [
+            SalonAppointment::STATUS_PENDING,
+            SalonAppointment::STATUS_CONFIRMED,
+        ], true)) {
+            return response()->json([
+                'error' => __('salon.appointment.not_reschedulable'),
+                'code' => 'SALON_APPOINTMENT_NOT_RESCHEDULABLE',
+            ], 422);
+        }
+
+        /** @var array{start_at: string, staff_id?: int|null} $validated */
+        $validated = $request->validated();
+        $timezone = (string) (Salon::query()
+            ->where('company_id', $actor->company_id)
+            ->value('timezone') ?: config('app.timezone', 'UTC'));
+
+        $updated = $this->rescheduleAppointment->execute($model, $validated, $timezone);
+
+        return response()->json([
+            'data' => $this->appointmentPayload($updated->load(['service', 'staff'])),
+        ]);
     }
 
     /**

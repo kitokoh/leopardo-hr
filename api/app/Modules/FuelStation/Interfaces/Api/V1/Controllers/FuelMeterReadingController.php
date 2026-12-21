@@ -82,31 +82,27 @@ class FuelMeterReadingController extends Controller
 
         $results = [];
 
+        // Les trois listes sont bornées par la limite de 500 relevés de la requête.
+        $stations = FuelStation::query()->where('company_id', $actor->company_id)
+            ->whereKey(array_column($items, 'station_id'))->get()->keyBy('id');
+        $pumps = FuelPump::query()->where('company_id', $actor->company_id)
+            ->whereKey(array_column($items, 'pump_id'))->get()->keyBy('id');
+        $meters = FuelMeterRegister::query()->where('company_id', $actor->company_id)
+            ->whereKey(array_column($items, 'meter_id'))->get()->keyBy('id');
+
         foreach ($items as $item) {
             $stationId = (int) $item['station_id'];
             $pumpId = (int) $item['pump_id'];
-            $meterId = (int) $item['meter_id'];
+            $station = $stations[$stationId] ?? null;
+            $pump = $pumps[$pumpId] ?? null;
+            $meter = $meters[(int) $item['meter_id']] ?? null;
 
-            $station = FuelStation::query()
-                ->where('company_id', $actor->company_id)
-                ->find($stationId);
-
-            $pump = $station !== null
-                ? FuelPump::query()
-                    ->where('company_id', $actor->company_id)
-                    ->where('station_id', $stationId)
-                    ->find($pumpId)
-                : null;
-
-            $meter = $pump !== null
-                ? FuelMeterRegister::query()
-                    ->where('company_id', $actor->company_id)
-                    ->where('station_id', $stationId)
-                    ->where('pump_id', $pumpId)
-                    ->find($meterId)
-                : null;
-
-            if (! $station instanceof FuelStation || ! $pump instanceof FuelPump || ! $meter instanceof FuelMeterRegister) {
+            if (! $station instanceof FuelStation
+                || ! $pump instanceof FuelPump
+                || ! $meter instanceof FuelMeterRegister
+                || (int) $pump->station_id !== $stationId
+                || (int) $meter->station_id !== $stationId
+                || (int) $meter->pump_id !== $pumpId) {
                 $results[] = [
                     'item' => $item['idempotency_key'],
                     'status' => 'skipped',

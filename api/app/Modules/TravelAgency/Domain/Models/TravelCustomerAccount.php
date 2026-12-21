@@ -42,6 +42,8 @@ use Laravel\Sanctum\HasApiTokens;
  */
 class TravelCustomerAccount extends Authenticatable
 {
+    // EXCEPTION TENANT-SCOPE (#7999) : Compte voyageur global sans colonne company_id. Les réservations relèvent de chaque agence.
+
     use HasApiTokens;
     use Notifiable;
 

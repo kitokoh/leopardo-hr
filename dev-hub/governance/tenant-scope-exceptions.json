@@ -110,19 +110,57 @@
       "model": "App\\Modules\\Events\\Domain\\Models\\EventPublicLink",
       "reason": "Annuaire PUBLIC cross-tenant de resolution slug -> (company_id, event_id) : company_id est un pointeur de routage, pas une cle d'isolation. Acces garde par le slug publie + le flag tenant events (404 uniforme, #10287).",
       "added": "2026-12-06"
+    },
+    {
+      "model": "App\\Modules\\CRM\\Domain\\Models\\CrmWebhookChannelLookup",
+      "reason": "Annuaire public des canaux. Le webhook doit résoudre le tenant avant toute ouverture de contexte.",
+      "added": "2026-12-16"
+    },
+    {
+      "model": "App\\Modules\\Payroll\\Domain\\Models\\Commission",
+      "reason": "Commission de parrainage en schéma public. La société parrainée est la source de la commission agrégée par partenaire.",
+      "added": "2026-12-16"
+    },
+    {
+      "model": "App\\Modules\\Payroll\\Domain\\Models\\PublicHoliday",
+      "reason": "Calendrier mixte. Les jours nationaux ont company_id NULL. Les appelants filtrent les jours spécifiques à la société.",
+      "added": "2026-12-16"
+    },
+    {
+      "model": "App\\Modules\\TravelAgency\\Domain\\Models\\TravelCustomerAccount",
+      "reason": "Compte voyageur global sans colonne company_id. Les réservations relèvent de chaque agence.",
+      "added": "2026-12-16"
+    },
+    {
+      "model": "App\\Modules\\EdgeSync\\Domain\\Models\\EdgeNode",
+      "reason": "Identification du nœud avant résolution du tenant et inventaire plateforme. Les opérations locales utilisent une base dédiée.",
+      "added": "2026-12-16"
+    },
+    {
+      "model": "App\\Modules\\Billing\\Domain\\Models\\PartnerReferral",
+      "reason": "Parrainages de la plateforme agrégés par partenaire pour plusieurs sociétés.",
+      "added": "2026-12-16"
+    },
+    {
+      "model": "App\\Modules\\Billing\\Domain\\Models\\Partner",
+      "reason": "Candidature partenaire globale avec rattachement facultatif à une société.",
+      "added": "2026-12-16"
+    },
+    {
+      "model": "App\\Modules\\Platform\\Domain\\Models\\PlatformSupportTicket",
+      "reason": "File de support interentreprises du super administrateur. La société identifie le demandeur.",
+      "added": "2026-12-16"
+    },
+    {
+      "model": "App\\Modules\\Platform\\Domain\\Models\\PlatformImpersonationSession",
+      "reason": "Journal de plateforme. La société est la cible de la session administrateur.",
+      "added": "2026-12-16"
+    },
+    {
+      "model": "App\\Modules\\Platform\\Domain\\Models\\PlatformAnnouncement",
+      "reason": "Annonce globale. La clé company_id appartient à la table pivot des destinataires.",
+      "added": "2026-12-16"
     }
   ],
-  "legacy_pending_review": [
-    "App\\Modules\\CRM\\Domain\\Models\\CrmAutomationState",
-    "App\\Modules\\CRM\\Domain\\Models\\CrmWebhookChannelLookup",
-    "App\\Modules\\Payroll\\Domain\\Models\\Commission",
-    "App\\Modules\\Payroll\\Domain\\Models\\PublicHoliday",
-    "App\\Modules\\TravelAgency\\Domain\\Models\\TravelCustomerAccount",
-    "App\\Modules\\EdgeSync\\Domain\\Models\\EdgeNode",
-    "App\\Modules\\Billing\\Domain\\Models\\PartnerReferral",
-    "App\\Modules\\Billing\\Domain\\Models\\Partner",
-    "App\\Modules\\Platform\\Domain\\Models\\PlatformSupportTicket",
-    "App\\Modules\\Platform\\Domain\\Models\\PlatformImpersonationSession",
-    "App\\Modules\\Platform\\Domain\\Models\\PlatformAnnouncement"
-  ]
+  "legacy_pending_review": []
 }

@@ -64,6 +64,7 @@ class TravelSettleSalesTest extends TestCase
         ]);
 
         $event = TravelOutboxEvent::query()
+            ->where('company_id', $this->company->id)
             ->where('event_type', 'travel.sales.settled.v1')
             ->firstOrFail();
 
@@ -78,19 +79,24 @@ class TravelSettleSalesTest extends TestCase
     public function test_rerun_is_idempotent_when_amounts_unchanged(): void
     {
         $this->addPayment(PaymentStatus::CONFIRMED, 10000);
+        $period = now()->format('Y-m');
 
         Artisan::call('travel:settle-sales', [
             '--company' => (string) $this->company->id,
-            '--period' => now()->format('Y-m'),
+            '--period' => $period,
         ]);
+        $this->travel(1)->seconds();
         Artisan::call('travel:settle-sales', [
             '--company' => (string) $this->company->id,
-            '--period' => now()->format('Y-m'),
+            '--period' => $period,
         ]);
 
         self::assertSame(
             1,
-            TravelOutboxEvent::query()->where('event_type', 'travel.sales.settled.v1')->count(),
+            TravelOutboxEvent::query()
+                ->where('company_id', $this->company->id)
+                ->where('event_type', 'travel.sales.settled.v1')
+                ->count(),
             'même période + mêmes montants → aucune synthèse dupliquée',
         );
     }
@@ -98,20 +104,22 @@ class TravelSettleSalesTest extends TestCase
     public function test_new_payment_on_same_period_updates_synthesis(): void
     {
         $this->addPayment(PaymentStatus::CONFIRMED, 10000);
+        $period = now()->format('Y-m');
 
         Artisan::call('travel:settle-sales', [
             '--company' => (string) $this->company->id,
-            '--period' => now()->format('Y-m'),
+            '--period' => $period,
         ]);
 
         $this->addPayment(PaymentStatus::CONFIRMED, 7000);
 
         Artisan::call('travel:settle-sales', [
             '--company' => (string) $this->company->id,
-            '--period' => now()->format('Y-m'),
+            '--period' => $period,
         ]);
 
         $events = TravelOutboxEvent::query()
+            ->where('company_id', $this->company->id)
             ->where('event_type', 'travel.sales.settled.v1')
             ->orderBy('id')
             ->get();
@@ -129,7 +137,11 @@ class TravelSettleSalesTest extends TestCase
             '--period' => now()->format('Y-m'),
         ]);
 
-        self::assertSame(0, TravelOutboxEvent::query()->count(), 'aucune synthèse pour une période sans paiement');
+        self::assertSame(
+            0,
+            TravelOutboxEvent::query()->where('company_id', $this->company->id)->count(),
+            'aucune synthèse pour une période sans paiement',
+        );
     }
 
     public function test_dry_run_does_not_publish(): void
@@ -142,7 +154,7 @@ class TravelSettleSalesTest extends TestCase
             '--dry-run' => true,
         ]);
 
-        self::assertSame(0, TravelOutboxEvent::query()->count());
+        self::assertSame(0, TravelOutboxEvent::query()->where('company_id', $this->company->id)->count());
     }
 
     public function test_other_tenants_are_isolated(): void
@@ -162,6 +174,10 @@ class TravelSettleSalesTest extends TestCase
             '--period' => now()->format('Y-m'),
         ]);
 
-        self::assertSame(0, TravelOutboxEvent::query()->count(), 'le tenant ciblé ne voit pas les paiements des autres');
+        self::assertSame(
+            0,
+            TravelOutboxEvent::query()->where('company_id', $this->company->id)->count(),
+            'le tenant ciblé ne voit pas les paiements des autres',
+        );
     }
 }

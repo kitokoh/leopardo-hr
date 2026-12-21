@@ -36,8 +36,8 @@ import 'package:leopardo_surface/src/features/discovery/widgets/discovery_tile.d
 ///  5. le bouton est ACTIF quand le registre des parcours (#9907) déclare un
 ///     `contactTargetType` pour la verticale, et il ouvre alors le formulaire
 ///     de demande, consentement DÉCOCHÉ ; il reste DÉSACTIVÉ pour une
-///     verticale sans resolver public (pharmacie), parce que la passerelle
-///     répondrait 422 ;
+///     verticale sans resolver public (carrières), dont le parcours passe par
+///     l'ATS plutôt que par la passerelle générique de contact ;
 ///  6. aucun écran de connexion n'est traversé — la promesse « jamais de compte
 ///     avant le contact » est vérifiée mécaniquement, pas seulement documentée.
 ///
@@ -45,8 +45,9 @@ import 'package:leopardo_surface/src/features/discovery/widgets/discovery_tile.d
 /// tant que `onContact` n'était pas branché, le bouton devait être désactivé.
 /// #9907 a livré la passerelle de demande, donc le point 5 s'inverse — comme
 /// annoncé ici même. La distinction capacité serveur / jouabilité registre
-/// reste vérifiée par le cas pharmacie : une base qui déclare `contact` sans
-/// resolver public ne produit pas un bouton actif.
+/// reste vérifiée par le cas carrières : une base qui déclare `contact` sans
+/// resolver public ne produit pas un bouton actif. La pharmacie dispose
+/// désormais d'un résolveur public opt-in et peut utiliser la passerelle.
 void main() {
   /// Catalogue figé en français : les assertions portent sur des textes, pas
   /// sur des clés, pour qu'une régression de catalogue fasse échouer le test.
@@ -234,21 +235,20 @@ void main() {
         'contact : une verticale sans resolver public garde le bouton '
         'DÉSACTIVÉ — le registre prime sur la capacité déclarée',
         (tester) async {
-      // `pharmacy` est déclarée `contact` par ce faux serveur, mais
-      // `PublicProfileLocator::types()` ne connaît pas ce type :
-      // `POST /public/contact-requests` répondrait 422. Un bouton actif
-      // enverrait la personne vers un échec systématique.
+      // `careers` est déclarée `contact` par ce faux serveur, mais
+      // `PublicProfileLocator::types()` ne connaît pas ce type : les
+      // candidatures passent par l'ATS, pas par le contact générique.
       final discovery = _FakeDiscoveryRepository(
-        items: [_pharmacie],
+        items: [_careers],
         actions: const {
-          'pharmacy': <String>['contact'],
+          'careers': <String>['contact'],
         },
       );
       final profile = _FakeProfileRepository(
         profile: const BusinessProfile(
-          slug: 'pharmacie-centrale',
-          name: 'Pharmacie Centrale',
-          type: 'pharmacy',
+          slug: 'atelier-nord',
+          name: 'Atelier Nord',
+          type: 'careers',
         ),
       );
 
@@ -344,10 +344,10 @@ const _boulangerie = DiscoveryItem(
   city: 'Casablanca',
 );
 
-const _pharmacie = DiscoveryItem(
-  type: 'pharmacy',
-  slug: 'pharmacie-centrale',
-  name: 'Pharmacie Centrale',
+const _careers = DiscoveryItem(
+  type: 'careers',
+  slug: 'atelier-nord',
+  name: 'Atelier Nord',
   city: 'Casablanca',
 );
 

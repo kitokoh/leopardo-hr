@@ -223,6 +223,21 @@ class PaySlipLegalMentionsByCountryTest extends TestCase
         $this->assertSame([], PaySlipLegalMentions::employerIdentifiers(null, 'ZZ'));
     }
 
+    public function test_identity_only_cmap_decodes_non_ascii_utf16be_codes(): void
+    {
+        $cmap = "1 beginbfrange\n<0000> <FFFF> <0000>\nendbfrange";
+        $page = 'BT <20AC> Tj ET';
+        $pdf = sprintf(
+            "<< /Length %d >>\nstream\n%s\nendstream\n<< /Length %d >>\nstream\n%s\nendstream\n",
+            strlen($cmap),
+            $cmap,
+            strlen($page),
+            $page,
+        );
+
+        $this->assertStringContainsString('€', PdfTextExtractor::text($pdf));
+    }
+
     /**
      * Les six pays de l'issue sont couverts, plus le gabarit DZ historique.
      */

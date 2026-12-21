@@ -20,6 +20,7 @@ import { ChartColumn, Download } from 'lucide-react';
 import { ModulePageShell } from '@/components/module-page-shell';
 import { readApiError } from '@/components/travel/TravelCrudTable';
 import { apiFetch } from '@/lib/api-client';
+import { localDateInputValue } from '@/lib/date-input';
 import { getPreferredLocale, type AppLocale } from '@/lib/i18n';
 import { t } from '@/lib/i18n/locale-catalog';
 
@@ -83,7 +84,7 @@ const EXPORT_POLL_INTERVAL_MS = 1500;
 const EXPORT_POLL_MAX_ATTEMPTS = 20;
 
 function toDateInput(date: Date): string {
-  return date.toISOString().slice(0, 10);
+  return localDateInputValue(date);
 }
 
 function formatMinor(locale: AppLocale, amountMinor: number): string {

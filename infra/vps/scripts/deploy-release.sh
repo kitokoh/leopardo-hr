@@ -14,6 +14,13 @@ BASE_DIR="/opt/leopardo"
 ENV_FILE="${BASE_DIR}/.env"
 RELEASE_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
 COMPOSE_FILE="${RELEASE_DIR}/infra/vps/docker-compose.prod.yml"
+# shellcheck source=release-image.sh
+source "${RELEASE_DIR}/infra/vps/scripts/release-image.sh"
+IMAGE_REPO="$(release_image_repository "${IMAGE_REF}")"
+release_version_is_valid "${RELEASE_TAG#v}" || {
+  echo '::error::Invalid release version.' >&2
+  exit 1
+}
 
 if [[ ! -f "${ENV_FILE}" ]]; then
   echo "::error::Fichier ${ENV_FILE} manquant sur le VDS. Copier infra/vps/production.env.example vers ${ENV_FILE}." >&2
@@ -25,43 +32,58 @@ set -a
 source "${ENV_FILE}"
 set +a
 
-export LEOPARDO_API_IMAGE="${IMAGE_REF}"
 export APP_VERSION="${RELEASE_TAG#v}"
 
 API_PORT="${LEOPARDO_API_PORT:-8080}"
 COMPOSE=(docker compose --project-name leopardo --env-file "${ENV_FILE}" -f "${COMPOSE_FILE}")
 
-# Enregistrement de l'image précédente pour rollback automatique si KO.
-PREVIOUS_IMAGE="$(docker inspect -f '{{.Config.Image}}' leopardo-api-1 2>/dev/null || true)"
-if [[ -z "${PREVIOUS_IMAGE}" ]]; then
-  PREVIOUS_IMAGE="$(${COMPOSE[@]} images -q api >/dev/null 2>&1 && docker ps --filter 'label=com.docker.compose.project=leopardo' --filter 'label=com.docker.compose.service=api' --format '{{.Image}}' | head -n1 || true)"
+# Capture the previous healthy identity before a pull can retarget its tag.
+PREVIOUS_IMAGE=''
+PREVIOUS_VERSION=''
+if ! PREVIOUS_RELEASE="$(release_previous_api "${BASE_DIR}" "${IMAGE_REPO}")"; then
+  echo '::error::Cannot identify the previous API immutably; refusing to replace it.' >&2
+  exit 1
 fi
+if [[ -n "${PREVIOUS_RELEASE}" ]]; then
+  IFS=$'	' read -r PREVIOUS_IMAGE PREVIOUS_VERSION <<< "${PREVIOUS_RELEASE}"
+fi
+
+# 1. Pull and use this exact digest for API, worker, scheduler and the marker.
+LEOPARDO_API_IMAGE="$(release_pull_pinned_image "${IMAGE_REF}" "${IMAGE_REPO}")"
+export LEOPARDO_API_IMAGE
 echo "[deploy] Image cible : ${LEOPARDO_API_IMAGE} (tag ${RELEASE_TAG})"
-echo "[deploy] Image précédente : ${PREVIOUS_IMAGE:-aucune}"
+echo "[deploy] Image precedente : ${PREVIOUS_IMAGE:-aucune}"
 
-# 1. Pull de la nouvelle image avant de toucher aux conteneurs actifs.
-echo "[deploy] Téléchargement de l'image ${LEOPARDO_API_IMAGE}..."
-docker pull "${LEOPARDO_API_IMAGE}"
-
-# 2. Sauvegarde pré-déploiement si Postgres tourne déjà (sécurité migrations).
-if docker ps --filter 'label=com.docker.compose.project=leopardo' --filter 'label=com.docker.compose.service=postgres' --format '{{.Names}}' | grep -q .; then
-  if [[ -x "${RELEASE_DIR}/infra/vps/scripts/backup-db.sh" ]]; then
-    echo "[deploy] Snapshot pré-déploiement de PostgreSQL..."
-    LEOPARDO_BACKUP_LABEL="pre-${RELEASE_TAG}" bash "${RELEASE_DIR}/infra/vps/scripts/backup-db.sh" --local-only || {
-      echo "::warning::Snapshot pré-déploiement ignoré ou en échec non bloquant."
-    }
-  fi
+# 2. Sauvegarde chiffrée de la base réellement utilisée avant toute migration.
+# Échec fermé : ne jamais appliquer une migration sans snapshot vérifié.
+if [[ -x "${RELEASE_DIR}/infra/vps/scripts/backup-db.sh" ]]; then
+  echo "[deploy] Snapshot chiffré pré-déploiement de PostgreSQL..."
+  LEOPARDO_BACKUP_LABEL="pre-${RELEASE_TAG}" bash "${RELEASE_DIR}/infra/vps/scripts/backup-db.sh"
+else
+  echo "::error::Script de sauvegarde absent du bundle; déploiement refusé avant migration." >&2
+  exit 1
 fi
 
-# 3. Démarrer/maintenir Postgres et Redis sains.
+# 3. Ensure the application uses a non-bypass RLS role before booting it.
+# The helper keeps DB_URL for owner-only migrations/backups and stores the
+# restricted runtime URL as DB_APP_URL in the root-only VDS environment file.
+RLS_ROLE_SETUP="${RELEASE_DIR}/infra/vps/scripts/ensure-rls-app-role.py"
+if [[ ! -f "${RLS_ROLE_SETUP}" ]]; then
+  echo "::error::Script de rôle RLS absent du bundle; déploiement refusé." >&2
+  exit 1
+fi
+echo "[deploy] Vérification du rôle PostgreSQL applicatif RLS..."
+python3 "${RLS_ROLE_SETUP}"
+
+# 4. Démarrer/maintenir Postgres et Redis sains.
 echo "[deploy] Vérification de Postgres et Redis..."
 "${COMPOSE[@]}" up -d --wait postgres redis
 
-# 4. Mettre à jour l'API (exécute les migrations idempotentes au boot).
+# 5. Mettre à jour l'API (exécute les migrations idempotentes au boot).
 echo "[deploy] Démarrage de la nouvelle instance API..."
 "${COMPOSE[@]}" up -d --no-deps --force-recreate api
 
-# 5. Vérifier le healthcheck HTTP local de l'API avant de basculer les workers.
+# 6. Vérifier le healthcheck HTTP local de l'API avant de basculer les workers.
 HEALTH_URL="http://127.0.0.1:${API_PORT}/api/v1/health"
 READY=0
 for attempt in $(seq 1 45); do
@@ -77,27 +99,47 @@ done
 
 if [[ "${READY}" -ne 1 ]]; then
   echo "::error::La nouvelle API (${LEOPARDO_API_IMAGE}) n'a pas passé le healthcheck ${HEALTH_URL}." >&2
-  if [[ -n "${PREVIOUS_IMAGE}" && "${PREVIOUS_IMAGE}" != "${LEOPARDO_API_IMAGE}" ]]; then
+  if [[ -n "${PREVIOUS_IMAGE}" && ( "${PREVIOUS_IMAGE}" != "${LEOPARDO_API_IMAGE}" || "${PREVIOUS_VERSION}" != "${APP_VERSION}" ) ]]; then
     echo "[rollback] Restauration automatique vers ${PREVIOUS_IMAGE}..." >&2
+    docker image inspect "${PREVIOUS_IMAGE}" >/dev/null 2>&1 || docker pull "${PREVIOUS_IMAGE}"
     export LEOPARDO_API_IMAGE="${PREVIOUS_IMAGE}"
-    "${COMPOSE[@]}" up -d --no-deps --force-recreate api || true
+    export APP_VERSION="${PREVIOUS_VERSION}"
+    "${COMPOSE[@]}" up -d --no-deps --force-recreate api
+    ROLLBACK_READY=0
+    for attempt in $(seq 1 45); do
+      BODY="$(curl --silent --max-time 5 "${HEALTH_URL}" || true)"
+      if grep -q '"status":"ok"' <<<"${BODY}"; then
+        ROLLBACK_READY=1
+        echo "[rollback] Ancienne API saine (tentative ${attempt}/45)." >&2
+        break
+      fi
+      sleep 2
+    done
+    [[ "${ROLLBACK_READY}" -eq 1 ]] || echo "::error::Le rollback vers ${PREVIOUS_IMAGE} n'a pas passé le healthcheck." >&2
+  else
+    echo "[rollback] Aucune release saine précédente connue; arrêt de la nouvelle API en échec." >&2
+    "${COMPOSE[@]}" stop api || true
   fi
   exit 1
 fi
 
-# 6. Mettre à jour worker, scheduler (et tunnel cloudflared si profil actif).
+# 7. Mettre à jour worker, scheduler (et tunnel cloudflared si profil actif).
 echo "[deploy] Redémarrage de worker et scheduler..."
 "${COMPOSE[@]}" up -d --no-deps --force-recreate worker scheduler
 if [[ "${COMPOSE_PROFILES:-}" == *"tunnel"* && -n "${CLOUDFLARE_TUNNEL_TOKEN:-}" ]]; then
   "${COMPOSE[@]}" --profile tunnel up -d --no-deps cloudflared
 fi
 
-# 7. Mettre à jour le lien symbolique /opt/leopardo/current atomiquement.
+# 8. Mettre à jour le lien symbolique /opt/leopardo/current atomiquement.
+IMAGE_MARKER="${RELEASE_DIR}/.leopardo-api-image"
+printf '%s\n' "${LEOPARDO_API_IMAGE}" > "${IMAGE_MARKER}.next"
+chmod 600 "${IMAGE_MARKER}.next"
+mv -f "${IMAGE_MARKER}.next" "${IMAGE_MARKER}"
 ln -sfn "${RELEASE_DIR}" "${BASE_DIR}/current.next"
 mv -Tf "${BASE_DIR}/current.next" "${BASE_DIR}/current"
 echo "[deploy] Release active : $(readlink -f "${BASE_DIR}/current")"
 
-# 8. Nettoyage conservateur des vieilles images (> 72h).
+# 9. Nettoyage conservateur des vieilles images (> 72h).
 docker image prune -f --filter "until=72h" >/dev/null 2>&1 || true
 
 "${COMPOSE[@]}" ps

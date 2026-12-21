@@ -97,6 +97,21 @@ jobs:
           # GITHUB_BASE_SHA..HEAD — il faut l'historique complet (#5698).
           fetch-depth: 0
 
+      - name: Release notes byte-limit regression tests
+        run: node --test dev-hub/tools/tests/release-body.test.mjs
+
+      - name: Backup provider regression tests
+        run: python3 dev-hub/tools/test_backup_store.py
+
+      - name: VDS production environment regression tests
+        run: python3 dev-hub/tools/test_vds_production_env.py
+
+      - name: VDS and Render isolation regression tests (#10652)
+        run: bash scripts/tests/vds-render-isolation-test.sh
+
+      - name: VDS restricted PostgreSQL role regression tests
+        run: python3 dev-hub/tools/test_ensure_rls_app_role.py
+
       # check-duplicate-routes.sh (issue #5577) exécute `php artisan route:list`
       # — sans vendor/ le pipeline échoue en 255 (constat #5698, audit 2026-08-27).
       - name: Setup PHP + Composer (duplicate routes guard)

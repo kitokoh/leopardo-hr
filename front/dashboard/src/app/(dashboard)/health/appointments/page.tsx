@@ -9,6 +9,7 @@
  */
 import { useCallback, useEffect, useState } from 'react';
 import { CalendarClock } from 'lucide-react';
+import { localDateInputValue } from '@/lib/date-input';
 import { ModulePageShell } from '@/components/module-page-shell';
 import {
   APPOINTMENT_TRANSITIONS,
@@ -26,7 +27,7 @@ import { getPreferredLocale } from '@/lib/i18n';
 import { t } from '@/lib/i18n/locale-catalog';
 
 function todayIso(): string {
-  return new Date().toISOString().slice(0, 10);
+  return localDateInputValue();
 }
 
 function timeOf(value: string, locale: string): string {

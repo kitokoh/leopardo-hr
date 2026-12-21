@@ -1,6 +1,17 @@
+## 2026-12-19 — Onglet actif de `HrMainShell` pour les sous-routes (#10453)
+
+**Surface** : `front/mobile_apps/leopardo_hr/lib/features/home/screens/hr_main_shell.dart` ; `front/mobile_apps/leopardo_hr/test/features/hr_main_shell_test.dart`.
+
+**Scénario** : les routes secondaires gardent leur onglet parent actif dans la barre de navigation — `/history`, `/me/monthly`, `/manager/attendance` → `/attendance`, `/organigramme` → `/team`. Sans ce mappage, une sous-route n'allumait aucun onglet de la barre du bas (#10453).
+
+**Couverture exécutée** — test widget `hr_main_shell_test.dart` (résolution de l'onglet actif par route).
+
 ## 2026-12-09 — Erreurs payroll sans `e.toString()`, premier test `HrMainShell`, contrat de routes des verticales (#10451, #10453, #10400)
 
 ## 2026-12-12 — Rejeu du pointage et permissions des surfaces
+
+Note 2026-12-18 (PR #10597, parcours publics Salon / Restaurant) : **réservation publique par slug et déplacement d’un rendez-vous** — `POST /api/v1/public/restaurants/{slug}/reservations` réserve sans compte et renvoie une référence opaque; les reprises avec la même clé d’idempotence retournent la réservation existante. Le profil restaurant doit être publié et actif, les créneaux respectent capacité et conflits, et aucune coordonnée du client ni aucun identifiant interne ne sort dans la réponse. Le déplacement Salon (`POST /api/v1/salon/me/{slug}/appointments/{appointment}/reschedule` et route d’équipe correspondante) revalide la prestation, le membre d’équipe actif et la disponibilité dans le fuseau du salon.
+- **Scénarios couverts** : `api/tests/Feature/Restaurant/RestaurantPublicReservationTest.php` vérifie réservation publique sans fuite de PII et visibilité dans le back-office; `api/tests/Feature/Salon/SalonAvailabilityTest.php` couvre la replanification et les créneaux; le contrat de routes et l’OpenAPI documentent les deux surfaces.
 
 - Pointage mobile : conserver la clé pour la même tentative. Après une réponse perdue, le serveur doit renvoyer le premier résultat et conserver une seule écriture. Si le compte est suspendu entre les deux appels, la route doit retourner 403 sans ancien résultat.
 - Restaurant grand public : commander sur une fiche publiée via le slug, sans jeton boutique. Les tests HTTP couvrent l’appartenance des articles à la branche, le suivi par secret et le rejeu de la commande. La modification du registre Flutter actualise l’explication du contrat existant.

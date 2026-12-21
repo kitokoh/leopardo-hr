@@ -15,12 +15,12 @@ import { SalonAccessGate } from '@/modules/salon/components/SalonAccessGate';
 import { SalonShell } from '@/modules/salon/components/SalonShell';
 import { EmptyState, SalonCard, SalonSectionTitle, StatusBadge } from '@/modules/salon/components/ui';
 
-function AppointmentRow({ appointment, currency }: { appointment: SalonAppointment; currency: string }) {
+function AppointmentRow({ appointment, currency, timezone }: { appointment: SalonAppointment; currency: string; timezone: string }) {
   return (
     <li className="flex items-center justify-between gap-3 border-b border-[#EFE5D6] py-3 last:border-0">
       <div className="min-w-0">
         <p className="truncate text-sm font-medium">
-          {formatTime(appointment.start_at)} · {appointment.client_name ?? 'Client'}
+          {formatTime(appointment.start_at, timezone)} · {appointment.client_name ?? 'Client'}
         </p>
         <p className="truncate text-xs text-[#8A7A66]">
           {appointment.service?.name ?? 'Prestation'} · {appointment.staff?.name ?? '—'}
@@ -64,11 +64,11 @@ export default function SalonDashboardPage() {
             </SalonCard>
             <SalonCard>
               <p className="text-[11px] uppercase tracking-[0.16em] text-[#8A7A66]">CA prévisionnel (jour)</p>
-              <p className="mt-2 font-serif text-3xl text-[#B87333]">{formatPrice(dashboard.today.revenue_cents)}</p>
+              <p className="mt-2 font-serif text-3xl text-[#B87333]">{formatPrice(dashboard.today.revenue_cents, dashboard.currency)}</p>
             </SalonCard>
             <SalonCard>
               <p className="text-[11px] uppercase tracking-[0.16em] text-[#8A7A66]">CA prévisionnel (7 j)</p>
-              <p className="mt-2 font-serif text-3xl">{formatPrice(dashboard.week.revenue_cents)}</p>
+              <p className="mt-2 font-serif text-3xl">{formatPrice(dashboard.week.revenue_cents, dashboard.currency)}</p>
             </SalonCard>
             <SalonCard>
               <p className="text-[11px] uppercase tracking-[0.16em] text-[#8A7A66]">Remplissage</p>
@@ -94,7 +94,7 @@ export default function SalonDashboardPage() {
                 <SalonCard>
                   <ul>
                     {dashboard.today_appointments.map((appointment) => (
-                      <AppointmentRow key={appointment.id} appointment={appointment} currency="EUR" />
+                      <AppointmentRow key={appointment.id} appointment={appointment} currency={dashboard.currency} timezone={dashboard.timezone} />
                     ))}
                   </ul>
                 </SalonCard>
@@ -109,7 +109,7 @@ export default function SalonDashboardPage() {
                 <SalonCard>
                   <ul>
                     {dashboard.upcoming.map((appointment) => (
-                      <AppointmentRow key={appointment.id} appointment={appointment} currency="EUR" />
+                      <AppointmentRow key={appointment.id} appointment={appointment} currency={dashboard.currency} timezone={dashboard.timezone} />
                     ))}
                   </ul>
                 </SalonCard>

@@ -1,8 +1,9 @@
 import Link from 'next/link';
 import type { CSSProperties } from 'react';
 
+import { getSurfaceTenantOrigins } from '@/lib/dashboard-app-url';
 import { getTenantInvitationCopy } from '../../copy/surfaces-copy';
-import { tenantSignupHref } from '../domain/tenant-invitation';
+import { tenantLoginHref, tenantSignupHref } from '../domain/tenant-invitation';
 import type { SurfaceIdentity } from '../domain/surface-identity';
 
 /**
@@ -23,8 +24,10 @@ import type { SurfaceIdentity } from '../domain/surface-identity';
  * ## Ce qu'il fait exactement
  *
  * Il produit un lien vers l'espace professionnel **existant**
- * (`/business/signup`) avec la verticale pré-renseignée. Aucun tunnel n'est
- * dupliqué, aucun espace n'est déplacé : la vitrine ne fait qu'adresser
+ * (`/business/signup`) avec la verticale pré-renseignée, et un lien direct
+ * « Se connecter » vers la page de connexion unique du back-office
+ * (`/auth/login?vertical=…`) pour le professionnel déjà inscrit. Aucun tunnel
+ * n'est dupliqué, aucun espace n'est déplacé : la vitrine ne fait qu'adresser
  * correctement ce qui existe déjà.
  *
  * Composant pur : il reçoit l'identité et la locale, ne fait aucun fetch et ne
@@ -39,7 +42,8 @@ export function SurfaceTenantInvitation({
 }) {
   const copy = getTenantInvitationCopy(locale);
   const { palette } = identity;
-  const href = tenantSignupHref(identity.vertical, locale);
+  const { signupOrigin, dashboardOrigin } = getSurfaceTenantOrigins(identity.vertical);
+  const href = tenantSignupHref(identity.vertical, locale, signupOrigin);
 
   // Fail-closed (#9629) : une verticale sans pack d'inscription (Emploi) n'a
   // pas de bandeau. Rendre un lien vers `/business/signup` enverrait un
@@ -47,6 +51,8 @@ export function SurfaceTenantInvitation({
   if (href === null) {
     return null;
   }
+
+  const loginHref = tenantLoginHref(identity.vertical, locale, dashboardOrigin);
 
   const style: CSSProperties = {
     marginTop: '3.5rem',
@@ -114,6 +120,27 @@ export function SurfaceTenantInvitation({
         >
           {copy.cta}
         </Link>
+
+        {loginHref ? (
+          <a
+            href={loginHref}
+            data-surface-tenant-login=""
+            style={{
+              display: 'inline-block',
+              padding: '0.65rem 1.4rem',
+              borderRadius: '0.75rem',
+              border: `1px solid ${palette.primary}`,
+              background: 'transparent',
+              color: palette.primary,
+              fontWeight: 700,
+              fontSize: '0.85rem',
+              textDecoration: 'none',
+              textAlign: 'center',
+            }}
+          >
+            {copy.loginCta}
+          </a>
+        ) : null}
 
         <span style={{ fontSize: '0.75rem', color: palette.muted, textAlign: 'center' }}>
           {copy.note}

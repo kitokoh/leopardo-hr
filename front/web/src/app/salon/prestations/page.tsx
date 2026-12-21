@@ -36,12 +36,14 @@ const EMPTY: Draft = { name: '', description: '', duration_min: '30', price: '35
 export default function SalonServicesPage() {
   return (
     <SalonAccessGate>
-      {({ salonName, isOwner }) => <ServicesContent salonName={salonName} isOwner={isOwner} />}
+      {({ salonName, isOwner, dashboard }) => (
+        <ServicesContent salonName={salonName} isOwner={isOwner} currency={dashboard.currency} />
+      )}
     </SalonAccessGate>
   );
 }
 
-function ServicesContent({ salonName, isOwner }: { salonName: string; isOwner: boolean }) {
+function ServicesContent({ salonName, isOwner, currency }: { salonName: string; isOwner: boolean; currency: string }) {
   const [services, setServices] = useState<SalonService[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -131,7 +133,7 @@ function ServicesContent({ salonName, isOwner }: { salonName: string; isOwner: b
                 onChange={(e) => setDraft({ ...draft, duration_min: e.target.value })}
               />
             </Field>
-            <Field label="Prix (€)">
+            <Field label={`Prix (${currency})`}>
               <input
                 type="number"
                 min={0}
@@ -185,7 +187,7 @@ function ServicesContent({ salonName, isOwner }: { salonName: string; isOwner: b
                 <div>
                   <p className="font-serif text-lg">{service.name}</p>
                   <p className="text-xs text-[#8A7A66]">
-                    {service.duration_min} min · {formatPrice(service.price_cents)}
+                    {service.duration_min} min · {formatPrice(service.price_cents, currency)}
                     {service.active === false ? ' · masquée' : ''}
                   </p>
                   {service.description ? <p className="mt-1 text-sm text-[#6B5D4D]">{service.description}</p> : null}

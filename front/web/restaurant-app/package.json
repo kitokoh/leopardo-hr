@@ -8,7 +8,9 @@
     "build": "node scripts/sync-public-assets.mjs && next build",
     "smoke": "node scripts/smoke-routes.mjs",
     "start": "next start -p 3010",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "preview:cloudflare": "node ../../../infra/cloudflare/deploy-nextjs-cf.mjs --app-dir front/web/restaurant-app --install-dir front/web --dry-run",
+    "deploy:cloudflare": "node ../../../infra/cloudflare/deploy-nextjs-cf.mjs --app-dir front/web/restaurant-app --install-dir front/web"
   },
   "dependencies": {
     "@hookform/resolvers": "^7.0.10",
@@ -42,7 +44,7 @@
     "jest": "^30.5.2",
     "jest-environment-jsdom": "^30.5.2",
     "tailwindcss": "^4",
-    "typescript": "^5.9.3",
+    "typescript": "5.9.3",
     "typescript-eslint": "^8.74.0"
   },
   "overrides": {

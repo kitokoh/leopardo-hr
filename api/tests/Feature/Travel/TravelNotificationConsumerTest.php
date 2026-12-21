@@ -9,6 +9,7 @@ use App\Core\Tenant\Domain\Models\Company;
 use App\Core\Tenant\TenantManager;
 use App\Mail\CommunicationMail;
 use App\Modules\Notification\Domain\Models\Notification;
+use App\Modules\TravelAgency\Application\Services\TravelNotificationConsentRegistry;
 use App\Modules\TravelAgency\Domain\Enums\BookingStatus;
 use App\Modules\TravelAgency\Domain\Exceptions\PermanentOutboxException;
 use App\Modules\TravelAgency\Domain\Models\TravelBooking;
@@ -16,9 +17,7 @@ use App\Modules\TravelAgency\Domain\Models\TravelCustomerContact;
 use App\Modules\TravelAgency\Domain\Models\TravelNotificationConsent;
 use App\Modules\TravelAgency\Infrastructure\Services\TravelNotificationConsumer;
 use App\Shared\Contracts\Notification\TenantSmtpEmailSender;
-use App\Shared\Contracts\Notification\TenantWhatsAppCredentials;
-use App\Shared\Contracts\Notification\TenantWhatsAppCredentialsProvider;
-use Illuminate\Support\Facades\Http;
+use App\Shared\Contracts\Notification\TenantWhatsAppSender;
 use Illuminate\Support\Facades\Mail;
 use Tests\RefreshTenantDatabase;
 use Tests\TestCase;
@@ -121,33 +120,41 @@ class TravelNotificationConsumerTest extends TestCase
 
     public function test_whatsapp_is_sent_only_with_phone_consent_and_active_tenant_connector(): void
     {
+        config(['travel.notifications.enabled_channels' => ['mail', 'whatsapp']]);
         $contact = app(TenantManager::class)->withinTenant($this->company, fn (): TravelCustomerContact => TravelCustomerContact::factory()->create([
             'phone' => '+237 6 12 34 56 78',
         ]));
-        app(TenantManager::class)->withinTenant($this->company, fn (): TravelNotificationConsent => TravelNotificationConsent::query()->create([
+        app(TenantManager::class)->withinTenant($this->company, function () use ($contact): void {
+            app(TravelNotificationConsentRegistry::class)->grant(
+                (string) $this->company->id,
+                (string) $contact->phone,
+                TravelNotificationConsent::CHANNEL_WHATSAPP,
+                'booking',
+            );
+        });
+        $booking = $this->makeBooking([
+            'customer_contact_id' => $contact->id,
+            'contact_phone' => $contact->phone,
+        ]);
+        $this->assertDatabaseHas('travel_notification_consents', [
             'company_id' => $this->company->id,
-            'contact_identifier' => $contact->phone,
+            'contact_identifier' => '237612345678',
             'channel' => TravelNotificationConsent::CHANNEL_WHATSAPP,
-            'source' => 'booking',
-            'granted_at' => now(),
-        ]));
-        $booking = $this->makeBooking(['customer_contact_id' => $contact->id]);
-        $credentials = \Mockery::mock(TenantWhatsAppCredentialsProvider::class);
-        $credentials->shouldReceive('forCompany')
+            'revoked_at' => null,
+        ]);
+        $sender = \Mockery::mock(TenantWhatsAppSender::class);
+        $sender->shouldReceive('sendToPhone')
             ->once()
-            ->with((string) $this->company->id)
-            ->andReturn(new TenantWhatsAppCredentials('123456789', 'tenant-token', 'travel_notice', 'fr'));
-        app()->instance(TenantWhatsAppCredentialsProvider::class, $credentials);
-        Http::fake(['graph.facebook.com/*' => Http::response(['messages' => [['id' => 'wamid.travel']]], 200)]);
+            ->with(
+                (string) $this->company->id,
+                (string) $contact->phone,
+                'Réservation confirmée',
+                'Réservation confirmée — '.$booking->reference,
+            )
+            ->andReturn('queued');
+        app()->instance(TenantWhatsAppSender::class, $sender);
         $this->consumer = app(TravelNotificationConsumer::class);
         $this->consumer->handle('travel.booking.confirmed.v1', ['booking_reference' => $booking->reference]);
-
-        Http::assertSent(fn ($request): bool => $request->hasHeader('Authorization', 'Bearer tenant-token')
-            && $request['to'] === '237612345678'
-            && $request['type'] === 'template'
-            && $request['template']['name'] === 'travel_notice'
-            && $request['template']['components'][0]['parameters'][0]['text'] === 'Réservation confirmée'
-            && str_contains($request['template']['components'][0]['parameters'][1]['text'], $booking->reference));
 
         $this->assertDatabaseHas('travel_notification_logs', [
             'company_id' => $this->company->id,

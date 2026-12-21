@@ -4,6 +4,7 @@ import {
   SurfaceBadge,
   SurfaceCard,
   SurfaceCta,
+  SurfaceManagerLoginHint,
   SurfaceMeta,
   SurfaceNotice,
   SurfaceShell,
@@ -239,6 +240,8 @@ export function TripDetailSurface({
             <SurfaceNotice identity={identity}>{shared.soldOut}</SurfaceNotice>
           )}
         </div>
+
+        <SurfaceManagerLoginHint identity={identity} locale={locale} />
       </main>
     </SurfaceShell>
   );

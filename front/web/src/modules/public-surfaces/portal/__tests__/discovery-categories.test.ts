@@ -102,6 +102,27 @@ describe('getPublicDiscoveryCategories', () => {
     const { getPublicDiscoveryCategories } = await import('../data/discovery-categories');
     expect(await getPublicDiscoveryCategories()).toBeNull();
   });
+
+  it('borne le fetch par défaut et respecte le signal fourni', async () => {
+    const fetchMock = jest.fn(
+      async (_input: RequestInfo | URL, _init?: RequestInit): Promise<Response> =>
+        new Response(JSON.stringify({ data: [], meta: { threshold: 1, city: null } }), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        }),
+    );
+    global.fetch = fetchMock as unknown as typeof fetch;
+    const { getPublicDiscoveryCategories } = await import('../data/discovery-categories');
+
+    await getPublicDiscoveryCategories();
+    const defaultSignal = fetchMock.mock.calls[0]?.[1]?.signal;
+    expect(defaultSignal).toBeInstanceOf(AbortSignal);
+    expect(defaultSignal?.aborted).toBe(false);
+
+    const callerSignal = new AbortController().signal;
+    await getPublicDiscoveryCategories(undefined, { signal: callerSignal });
+    expect(fetchMock.mock.calls[1]?.[1]?.signal).toBe(callerSignal);
+  });
 });
 
 describe('selectDisplayableCategories', () => {

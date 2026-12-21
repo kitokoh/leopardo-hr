@@ -32,9 +32,16 @@ réellement jouer.
 |---|---|---|
 | `/journey/order/:slug` | `retail_shop` | `GET /public/market/products`, `POST /public/market/orders`, `GET /public/market/orders/{ref}?token=` |
 | `/journey/stay/:slug` | `hospitality_property` | `GET …/properties/{slug}/availability`, `POST …/reservations`, `GET …/reservations/{ref}?code=` |
+| `/evenements/:slug` | événements | fiche et réservation publique depuis l'app |
+| `/cagnottes/:slug` | cagnottes | fiche, initiation de contribution et suivi du paiement via l'API publique FUNDRAISING |
 | `/journey/contact/:type/:slug` | restaurant, trade, VTC, retail, séjour, vitrine | `POST /public/contact-requests` |
 
-`lib/features/journeys/domain/journey_registry.dart` porte les **8 verticales** et,
+Les contributions mobiles envoient une clé d'idempotence stable pendant les
+reprises réseau. L'écran conserve la référence retournée par le serveur, affiche
+les instructions de paiement et interroge le statut avec un nombre de tentatives
+borné. Les moyens présentés viennent du paramétrage de la cagnotte.
+
+`lib/features/journeys/domain/journey_registry.dart` porte les **9 verticales** et,
 pour chacune, le parcours disponible ou **le motif exact** de son absence. Une verticale
 bloquée (pharmacie, billetterie, emploi) affiche ce motif au lieu d'un bouton mort, et
 `test/journey_registry_test.dart` échoue si une verticale disparaît du registre, si un
@@ -103,7 +110,7 @@ flutter test
 | **M1-ter** | identité produit de cette application | ✅ livré (#9110) |
 | **M2** | OTP téléphone, messages, push | ⛔ **bloqué — porte (b)** : attend L1 (#9091) et L4 (#9094) |
 | **M3** | activités, favoris, historique | ✅ livré (#9108) |
-| **M3-bis** | parcours transactionnels : registre des 8 verticales, commande boutique, réservation séjour, demande universelle | ✅ livré (#9907) — 5 blocages servis nommés, voir la cartographie |
+| **M3-bis** | parcours transactionnels : registre des verticales, commande boutique, réservation séjour, demande universelle | ✅ livré (#9907) — voir la cartographie |
 | **M4** | hors ligne, performance, distribution | ⛔ **bloqué — porte (c)** : dépense de compte développeur |
 
 ## Portes

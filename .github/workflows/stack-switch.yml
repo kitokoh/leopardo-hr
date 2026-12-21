@@ -1,28 +1,6 @@
-name: Stack Switch (dev | prod)
+name: Stack Switch (dev)
 
-# ─────────────────────────────────────────────────────────────────────────────
-# Épic #8670 / issue #8672 (bascule manuelle) + #8673 (bouton superadmin).
-#
-# Généralise dev-stack-switch.yml (#8662) en workflow unique pour les deux
-# tiers. Trois déclencheurs, une seule logique (scripts/stack-switch.sh) :
-#   - workflow_dispatch : un opérateur lance la bascule depuis l'onglet Actions ;
-#   - repository_dispatch (`stack-switch`) : le bouton Super Admin
-#     (POST /api/v1/platform/infra/stack-switch) — le payload porte tier/stack ;
-#   - workflow_call : appelé par un watchdog (bascule automatique, cooldown
-#     côté appelant).
-#
-# Ce workflow n'écrit QUE des variables du dépôt :
-#   tier=dev  → DEV_ACTIVE_STACK / DEV_API_BASE_URL / DEV_WEB_URL / DEV_ADMIN_URL
-#   tier=prod → PROD_ACTIVE_STACK / PROD_API_BASE_URL / PROD_WEB_URL /
-#               PROD_ADMIN_URL / PROD_RENDER_SERVICE_URL
-# Il ne touche NI les secrets de déploiement (Render/Vercel/Cloudflare), NI le
-# registre versionné (protégé par la protection de branche : il s'aligne en PR).
-#
-# ⚠️ PROD : les garde-fous de DONNÉES sont dans le script (jamais de reseed,
-# cible obligatoirement sur la même base, --force refusé). Les fronts et les
-# verrous de queue ne sont pas automatisés : la sortie du script affiche la
-# checklist, reprise dans docs/ops/PROD_STACK_ROTATION.md.
-# ─────────────────────────────────────────────────────────────────────────────
+# Render est réservé aux tests. La production est gérée par deploy-prod.yml.
 
 on:
   workflow_dispatch:
@@ -30,9 +8,9 @@ on:
       tier:
         description: "Tier à basculer"
         type: choice
-        options: [prod, dev]
+        options: [dev]
         required: true
-        default: prod
+        default: dev
       stack:
         description: "Stack cible (id du registre deploy/<tier>-stacks.json)"
         type: string
@@ -101,8 +79,8 @@ jobs:
             source="$EVENT_NAME"
           fi
 
-          if [[ "$tier" != "prod" && "$tier" != "dev" ]]; then
-            echo "::error::Tier invalide : '${tier}' (attendu prod|dev)"
+          if [[ "$tier" != "dev" ]]; then
+            echo "::error::Tier invalide : '${tier}' (Render réservé au développement)"
             exit 1
           fi
           if [[ ! "$stack" =~ ^[a-z0-9]+$ ]]; then
@@ -126,7 +104,6 @@ jobs:
             scripts/stack-health.sh
             scripts/stack-switch.sh
             deploy/dev-stacks.json
-            deploy/prod-stacks.json
           sparse-checkout-cone-mode: false
           fetch-depth: 1
           persist-credentials: false
@@ -137,9 +114,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_REPOSITORY: ${{ github.repository }}
-          # Clés API Render par stack — utilisées UNIQUEMENT par `--seed`
-          # (dev). Les clés prod ne sont volontairement pas exposées ici : la
-          # bascule prod n'a besoin que des variables du dépôt.
+          # Clés de test uniquement.
           DEV_STACK_A_RENDER_API_KEY: ${{ secrets.DEV_STACK_A_RENDER_API_KEY }}
           DEV_STACK_B_RENDER_API_KEY: ${{ secrets.DEV_STACK_B_RENDER_API_KEY }}
           DEV_STACK_C_RENDER_API_KEY: ${{ secrets.DEV_STACK_C_RENDER_API_KEY }}
@@ -158,7 +133,7 @@ jobs:
           scripts/stack-switch.sh "${args[@]}" | tee /tmp/switch.log
 
       - name: Rapport de bascule (issue [stack-switch])
-        if: always()
+        if: always() && steps.in.outcome == 'success'
         shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -179,7 +154,7 @@ jobs:
               "Bascule **réussie** le ${now} (déclencheur : ${source})." \
               "- tier = ${tier}" \
               "- stack active = ${stack}" \
-              "**À finir manuellement** : aligner \`deploy/${tier}-stacks.json\` (active_stack, statuts) en PR — le registre est la source documentaire, les variables du dépôt sont l'état runtime. Procédure : \`docs/ops/PROD_STACK_ROTATION.md\` (prod) / \`docs/ops/DEV_STACK_ROTATION.md\` (dev)." \
+              "**À finir manuellement** : aligner \`deploy/${tier}-stacks.json\` (active_stack, statuts) en PR — le registre est la source documentaire, les variables du dépôt sont l'état runtime. Procédure : \`docs/ops/DEV_STACK_ROTATION.md\` (dev)." \
               "_Réf. : épic #8670._")"
           else
             title="[stack-switch] ÉCHEC ${tier} → ${stack}"

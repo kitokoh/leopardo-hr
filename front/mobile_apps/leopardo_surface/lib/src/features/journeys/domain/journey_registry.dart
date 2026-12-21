@@ -1,4 +1,4 @@
-/// Registre des 8 verticales de la surface publique et de leur parcours.
+/// Registre des verticales de la surface publique et de leur parcours.
 ///
 /// ## Pourquoi un registre et pas une liste dans un écran
 ///
@@ -96,6 +96,30 @@ class JourneyVertical {
         if (hasNativeBooking) 'booking',
       };
 
+  /// Route interne du parcours natif réellement servi par cette verticale.
+  ///
+  /// Les noms d'action de `supportedActions()` sont partagés entre verticales,
+  /// mais leurs écrans ne le sont pas : router `order` au même chemin pour
+  /// restaurant et retail ouvrait le panier retail depuis une fiche restaurant.
+  String? nativeRouteFor(String action, String slug) {
+    if (!nativeActions.contains(action)) return null;
+    final encodedSlug = Uri.encodeComponent(slug);
+
+    if (action == 'order') {
+      if (code == 'restaurant') return '/journey/restaurant/$encodedSlug';
+      if (code == 'retail') return '/journey/order/$encodedSlug';
+    }
+
+    if (action == 'booking') {
+      if (code == 'hospitality') return '/journey/stay/$encodedSlug';
+      if (code == 'vtc') {
+        return '/journey/vtc?operator=${Uri.encodeQueryComponent(slug)}';
+      }
+    }
+
+    return null;
+  }
+
   /// Motif d'une capacité bloquée, ou `null` si elle ne l'est pas.
   String? blockerFor(String capability) {
     for (final blocker in blockers) {
@@ -105,7 +129,7 @@ class JourneyVertical {
   }
 }
 
-/// Les 8 verticales du grand public, dans l'ordre de la cartographie mobile.
+/// Les 9 parcours verticaux grand public, dans l'ordre de la cartographie mobile.
 ///
 /// Cet ordre est celui de `docs/mobile/CARTOGRAPHIE_APPS_MOBILES.md` §2 : une
 /// verticale ajoutée en haut du tableau doit être ajoutée ici, et le test
@@ -119,6 +143,7 @@ const List<String> canonicalJourneyCodes = [
   'vtc',
   'travel',
   'careers',
+  'salon',
 ];
 
 const List<JourneyVertical> journeyVerticals = [
@@ -182,19 +207,11 @@ const List<JourneyVertical> journeyVerticals = [
     // opt-in via `GET /public/discover?type=pharmacy`. La vitrine web
     // `/pharmacies` est alimentée par ce même contrat.
     //
-    // Le mode reste `blocked` pour le CONTACT, et c'est légitime :
-    // `PublicProfileLocator::types()` ne contient pas `pharmacy`, donc
-    // `POST /public/contact-requests` répondrait 422. L'annuaire est
-    // consultable, la prise de contact ne l'est pas.
-    mode: JourneyMode.blocked,
+    // `PharmacyProfileResolver` autorise le contact pour les fiches opt-in,
+    // sans exposer stock, lots, ordonnances ou vente de médicaments.
+    mode: JourneyMode.request,
     discoveryType: 'pharmacy',
-    contactTargetType: null,
-    blockers: [
-      JourneyBlocker(
-        capability: 'contact',
-        reasonKey: 'journeyBlockerPharmacyContact',
-      ),
-    ],
+    contactTargetType: 'pharmacy',
   ),
   JourneyVertical(
     code: 'vtc',
@@ -234,6 +251,16 @@ const List<JourneyVertical> journeyVerticals = [
     // Aucun resolver public `careers` dans `PublicProfileLocator::types()` :
     // la candidature passe par la route ATS dédiée, pas par
     // `POST /public/contact-requests`.
+    contactTargetType: null,
+  ),
+  JourneyVertical(
+    code: 'salon',
+    labelKey: 'journeyVerticalSalon',
+    counterpartPath: '/coiffure',
+    // Vitrine et réservation par slug disponibles sur web et via lien/QR natif.
+    // Pas d'annuaire global : la verticale n'a pas d'opt-in discoverable.
+    mode: JourneyMode.booking,
+    discoveryType: null,
     contactTargetType: null,
   ),
 ];

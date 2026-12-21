@@ -13,6 +13,30 @@ Toutes les évolutions notables de ce projet sont documentées dans ce fichier.
 
 - Les notifications de réservation voyageur peuvent utiliser les connecteurs SMTP et WhatsApp actifs du tenant si le client a donné un consentement explicite non révoqué; les messages WhatsApp utilisent un modèle Utility et les résultats sont journalisés. Les autres verticales marketplace restent à raccorder.
 - Les tenants peuvent configurer un relais SMTP transactionnel pour les notifications d’employés : secrets chiffrés, TLS obligatoire, hôte DNS public épinglé, test d’authentification avant activation et remise en brouillon après modification. Les e-mails transactionnels aux clients des autres verticales restent hors périmètre.
+### Leopardo — remboursements, isolation et sauvegardes
+
+- Les parcours publics de cagnottes réutilisent la même clé d’idempotence lors des reprises réseau; l’application mobile couvre aussi les fiches et réservations d’événements ainsi que la contribution aux cagnottes.
+- Le déploiement VDS garde `DB_URL` pour migrations et sauvegardes et injecte `DB_APP_URL` (`leopardo_app`, `NOSUPERUSER NOBYPASSRLS`) dans l’API, le worker et le scheduler; seule l’API reçoit l’URL de migration au démarrage, puis la retire avant FrankenPHP, et le rollback vérifie le healthcheck.
+- Les healthchecks Docker du worker et du scheduler vérifient respectivement `queue:work` et `schedule:work`, au lieu de sonder le port metrics Caddy absent de ces processus CLI; leur arrêt reçoit cinq minutes pour laisser finir un travail en cours.
+- Le rapport de consommation sonde l’API de production sur le VDS et limite les sondes Render au registre de développement; la garde d’isolation VDS/Render est exécutée dans Hygiene Guards (#10652).
+- Les tags de release `vX.Y.Z` déploient l'API sur le VDS; les publications Android Firebase/Google Play restent déclenchées manuellement.
+- Les erreurs du bootstrap de rôle PostgreSQL remontent leur SQLSTATE et une catégorie allowlistée, sans écrire la requête ou un secret dans les logs.
+- Le job de publication d’image reçoit le droit de contenu requis pour joindre le manifeste à la release; le rôle reste limité à `contents` et `packages`.
+- Les remboursements groupés vérifient tous les passagers avant le premier traitement. Une sélection contenant un passager étranger au dossier est refusée.
+- Les relevés de carburant chargent les références par lot et vérifient chaque lien entre station, pompe et compteur. Les affectations réutilisent les ressources déjà chargées.
+- L’interrupteur CRM suit le contexte de la société active. Le registre documente les dix modèles à portée partagée ou globale.
+- L’exercice de restauration échoue dès que PostgreSQL signale une erreur, même si les comptages concordent. Les contrôles de migrations et de répartition des tests tiennent compte des différences entre Windows et Linux.
+### Ajouté
+
+- Les vitrines Zeat et Gvoyage utilisent le portail commun et le tableau de bord professionnel sur des origines configurables, sans attendre leurs domaines (#10643).
+- Le parcours local restaurateur et les vitrines verticales sont testables : page de connexion unique `/auth/login` avec choix de verticale et de profil, liens de connexion vers le back-office sur les vitrines (fail-closed pour careers), services `restaurant-dashboard` et vitrines `retail` à `vtc` sur Docker Compose avec auto-build, et script idempotent `scripts/init-test-database.sh` pour la base de test locale (#10609).
+
+### Verinox — refonte en cours
+
+- Les notifications de réservation voyageur peuvent utiliser les connecteurs SMTP et WhatsApp actifs du tenant quand le client a un consentement explicite non révoqué pour le canal; le WhatsApp utilise le modèle Utility sans données financières, et les deux canaux journalisent leurs résultats.
+- Le workflow de production Cloudflare exige maintenant un lancement manuel après validation du tag de release; aucun push de tag ne déclenche une publication implicite.
+
+- Les tenants peuvent configurer un relais SMTP transactionnel pour les notifications d’employés : secrets chiffrés, TLS obligatoire, hôte DNS public épinglé, test d’authentification avant activation et remise en brouillon après modification. Les notifications par e-mail aux clients finaux restent hors périmètre.
 - La gate conclut immédiatement « rien à livrer » quand les filtres confirment qu’aucun fichier API ou web n’a changé, sans attendre cinq sondages d’une minute.
 - La gate de déploiement filtre les exécutions Actions directement par SHA afin d’éviter de paginer tout l’historique GitHub avant de conclure.
 - Les pushs de `main` vérifient toujours les résultats requis, mais le déploiement du tier dev nécessite maintenant un lancement manuel après validation de la mission.
@@ -33,6 +57,16 @@ Toutes les évolutions notables de ce projet sont documentées dans ce fichier.
 
 - Les anciennes routes tenant d’upgrade et de renouvellement ne peuvent plus activer un plan payant sans paiement vérifié. La résiliation Stripe ouvre le portail de facturation; les abonnements manuels gardent leur parcours de résiliation local.
 - Les Connecteurs super-admin proposent les expéditeurs SMTP et WhatsApp de la plateforme. Les secrets restent chiffrés et masqués; l’activation exige un test récent, une modification remet la connexion en brouillon, et l’écran permet d’activer, désactiver et choisir le service par défaut.
+- `PdfTextExtractor` ne développe plus les plages `/ToUnicode` identité des PDF de paie en 65 536 entrées : le test des mentions légales par pays passait la limite mémoire PHP de 128 Mo (issue #10655).
+- Le verrou Composer de l’API passe à `phpseclib/phpseclib` 4.0.5 après cinq avis de sécurité publiés sur 4.0.4; l’audit ne signale plus d’avis sur les dépendances de production (#10642).
+- Le bootstrap RLS PostgreSQL fonctionne avec le compte Neon `CREATEROLE` :
+  les nouveaux rôles utilisent le défaut sûr `NOSUPERUSER`, et seul un compte
+  superuser réaffirme explicitement cet attribut; la connexion applicative
+  réelle garde la vérification bloquante `rolsuper=false` / `rolbypassrls=false`.
+- Le règlement des ventes Travel utilise une clé d’idempotence déterministe
+  calculée depuis la période, la devise et les totaux; `settled_at` ne crée
+  plus de doublon au rejeu, et une nouvelle synthèse reste publiée si les
+  totaux changent.
 - Les dépendances Symfony du lockfile API sont passées aux correctifs de sécurité 7.4.27 / 8.2.2 et Composer Audit ne signale plus d’avis.
 - Huit dépendances Symfony de l’API sont mises à jour dans leurs branches de correctifs ; le contrôle Composer reste obligatoire avant déploiement.
 
@@ -57,6 +91,13 @@ Toutes les évolutions notables de ce projet sont documentées dans ce fichier.
 - Les vitrines grand public spécialisées portent des noms de travail indépendants dans leurs copies web et mobiles; le portail tout-en-un conserve Leopardo. Domaines, packages et identifiants de stores restent stables jusqu’aux validations juridique et DNS.
 - `docs/architecture/TENANT_RUNTIME_CONTRACT.md` décrit le cycle de scope HTTP, le nettoyage après échec, la frontière de garantie entre PostgreSQL et un rail distant, ainsi que la mesure requise pour la concurrence.
 
+
+### Leopardo — remboursements, isolation et sauvegardes
+
+- Les remboursements groupés vérifient tous les passagers avant le premier traitement. Une sélection contenant un passager étranger au dossier est refusée.
+- Les relevés de carburant chargent les références par lot et vérifient chaque lien entre station, pompe et compteur. Les affectations réutilisent les ressources déjà chargées.
+- L’interrupteur CRM suit le contexte de la société active. Le registre documente les dix modèles à portée partagée ou globale.
+- L’exercice de restauration échoue dès que PostgreSQL signale une erreur, même si les comptages concordent. Les contrôles de migrations et de répartition des tests tiennent compte des différences entre Windows et Linux.
 
 Le projet suit un journal continu inspiré de
 [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) : les livraisons sont
@@ -108,6 +149,18 @@ publiées sont taguées selon le [Semantic Versioning](https://semver.org/lang/f
   `Daryli` / `Rihlo` / `Pharmax` / `Rimaya` / `Khedma`. Les deux jeux sont incompatibles — 50
   conflits, tous de la forme « Tablo contre Zawqa ». Une branche de renommage produit dort pendant
   que `main` prend la decision sans elle.
+### Fixed
+
+- **Le budget documentaire ne se mesurait que sur les PR** (#10532). `guards-fast.yml` avait un
+  declencheur `push: [main]` qui ne portait que **46** des **84** `paths` du `pull_request` : 35
+  chemins (dont `**/*.md` et `dev-hub/governance/docs-budget.json`) n'etaient donc **jamais**
+  mesures sur `main`, et une derive restait invisible jusqu'a la PR SUIVANTE, sur le dos d'un
+  contributeur qui ne l'avait pas causee. Le bloc `push` couvre desormais les 84 chemins, et la
+  condition du job `docs-budget` accepte `github.event_name == 'push'`.
+  **Sans `base: github.event.before` sur `paths-filter`, la garde serait passee au vert sans avoir
+  rien mesure** — le faux vert de #9222 : un `push` n'a pas de PR a comparer, donc `paths-filter`
+  ne rend aucun changement et le job est skippe. Le piege a ete mesure : `actionlint` a refuse une
+  premiere version qui declarait un SECOND `push:` (PyYAML, lui, ecrase la cle en silence).
 
 ### Security
 

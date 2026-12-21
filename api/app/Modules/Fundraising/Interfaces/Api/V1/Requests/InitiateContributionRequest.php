@@ -34,6 +34,8 @@ final class InitiateContributionRequest extends FormRequest
         return [
             'amount' => ['required', 'numeric', 'min:0.01', 'max:999999999999'],
             'payment_method' => ['required', Rule::enum(ContributionMethod::class)],
+            // Une reprise réseau doit conserver la même UUID.
+            'idempotency_key' => ['required', 'uuid'],
             'contributor_name' => ['nullable', 'string', 'max:190'],
             'contributor_email' => ['nullable', 'email', 'max:190'],
             'contributor_phone' => ['nullable', 'string', 'max:40', 'required_if:payment_method,mobile_money'],

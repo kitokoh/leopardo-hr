@@ -413,6 +413,18 @@ final class RlsHrTablesIsolationTest extends TestCase
                 ]);
             });
         }
+
+        // These fixture rows use stable IDs because the probe cases reference
+        // them directly. Keep the serial sequence above the explicit IDs so a
+        // later model insert on this worker cannot collide with ID 1 or 2.
+        DB::selectOne(<<<'SQL'
+            SELECT setval(
+                pg_get_serial_sequence('shared_tenants.absence_types', 'id'),
+                COALESCE(MAX(id), 1),
+                MAX(id) IS NOT NULL
+            )
+            FROM shared_tenants.absence_types
+            SQL);
     }
 
     private function createProbeRole(): void

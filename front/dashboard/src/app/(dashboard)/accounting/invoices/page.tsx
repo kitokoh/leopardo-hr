@@ -6,6 +6,7 @@ import { apiFetch } from '@/lib/api-client';
 import { ModulePageShell } from '@/components/module-page-shell';
 import { t } from '@/lib/i18n/locale-catalog';
 import { getPreferredLocale } from '@/lib/i18n';
+import { localDateInputValue } from '@/lib/date-input';
 
 /**
  * #9380 — Écrans de facturation côté portail tenant.
@@ -60,7 +61,7 @@ interface Contact {
 const fmt = (n: number) =>
   new Intl.NumberFormat('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(Number(n) || 0);
 
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => localDateInputValue();
 
 const STATUS_STYLES: Record<string, string> = {
   draft: 'bg-slate-100 text-slate-700',

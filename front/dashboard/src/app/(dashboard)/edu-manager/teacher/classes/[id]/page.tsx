@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useParams } from 'next/navigation';
+import { localDateInputValue } from '@/lib/date-input';
 import { CheckCircle2, Save } from 'lucide-react';
 import { apiFetch } from '@/lib/api-client';
 import { getPreferredLocale } from '@/lib/i18n';
@@ -37,7 +38,7 @@ export default function TeacherClassPage() {
 
   const [className, setClassName] = useState<string | null>(null);
   const [roster, setRoster] = useState<RosterStudent[]>([]);
-  const [attendanceDate, setAttendanceDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [attendanceDate, setAttendanceDate] = useState(() => localDateInputValue());
   const [attendance, setAttendance] = useState<Record<string, string>>({});
   const [assessments, setAssessments] = useState<AssessmentRow[]>([]);
   const [scores, setScores] = useState<Record<string, string>>({});

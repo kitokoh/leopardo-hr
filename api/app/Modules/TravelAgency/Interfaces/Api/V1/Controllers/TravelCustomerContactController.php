@@ -214,10 +214,12 @@ class TravelCustomerContactController extends Controller
         $given = $request->boolean('given');
 
         DB::transaction(function () use ($travelCustomerContact, $channel, $given): void {
-            $travelCustomerContact->forceFill([
-                "{$channel}_consent_given" => $given,
-                "{$channel}_consent_at" => now(),
-            ])->save();
+            $attributes = ["{$channel}_consent_given" => $given];
+            if ($given) {
+                $attributes["{$channel}_consent_at"] = now();
+            }
+
+            $travelCustomerContact->forceFill($attributes)->save();
             $this->syncConsentRecord($travelCustomerContact, $channel, $given);
         });
 

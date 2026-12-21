@@ -199,7 +199,9 @@ class TravelContactAdminApiTest extends TestCase
     public function test_cannot_grant_consent_without_a_matching_contact_address(): void
     {
         $this->actingManager();
-        $contact = $this->tenants->withinTenant($this->company, fn (): TravelCustomerContact => TravelCustomerContact::factory()->create());
+        $contact = $this->tenants->withinTenant($this->company, fn (): TravelCustomerContact => TravelCustomerContact::factory()->create([
+            'email' => null,
+        ]));
 
         $this->putJson("/api/v1/travel/contacts/{$contact->id}/consent", [
             'channel' => 'email',

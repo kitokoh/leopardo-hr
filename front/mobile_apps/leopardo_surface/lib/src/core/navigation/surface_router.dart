@@ -16,6 +16,7 @@ import '../../features/journeys/screens/vertical_directory_screen.dart';
 import '../../features/journeys/screens/market_sellers_screen.dart';
 import '../../features/journeys/screens/trade_company_screen.dart';
 import '../../features/journeys/screens/vtc_journey_screen.dart';
+import '../../features/journeys/screens/salon_journey_screen.dart';
 import '../../features/surface/domain/surface_identity.dart';
 import '../../features/tabs/secondary_tabs.dart';
 import '../providers/app_providers.dart';
@@ -129,6 +130,8 @@ IconData surfaceHomeIcon(SurfaceVertical vertical, {required bool selected}) {
       return selected ? Icons.local_taxi : Icons.local_taxi_outlined;
     case SurfaceVertical.careers:
       return selected ? Icons.work : Icons.work_outline;
+    case SurfaceVertical.salon:
+      return selected ? Icons.content_cut : Icons.content_cut_outlined;
   }
 }
 
@@ -136,7 +139,7 @@ IconData surfaceHomeIcon(SurfaceVertical vertical, {required bool selected}) {
 ///
 /// ## Pourquoi un aiguillage plutôt qu'un écran par verticale
 ///
-/// Les huit verticales n'ont pas huit accueils différents : elles en ont
+/// Les verticales n'ont pas chacune un accueil différent : elles en ont
 /// **deux**. Cinq d'entre elles (restaurant, retail, hospitality, trade)
 /// partagent le même contrat de lecture (`GET /public/discover?type=…`) et donc
 /// le même annuaire ; les trois autres (pharmacie, mobilité, billets, emploi)
@@ -162,6 +165,8 @@ Widget surfaceHomeScreen(SurfaceVertical vertical) {
       return const TravelJourneyScreen();
     case SurfaceVertical.careers:
       return const CareersJourneyScreen();
+    case SurfaceVertical.salon:
+      return const SalonJourneyScreen();
   }
 }
 
@@ -268,11 +273,15 @@ List<RouteBase> surfaceDetailRoutes(SurfaceVertical vertical) {
       return [
         GoRoute(
           path: '/operateurs/:slug',
-          builder: (context, state) => const VtcJourneyScreen(),
+          builder: (context, state) => VtcJourneyScreen(
+            initialOperatorSlug: state.pathParameters['slug'],
+          ),
         ),
         GoRoute(
           path: '/journey/vtc',
-          builder: (context, state) => const VtcJourneyScreen(),
+          builder: (context, state) => VtcJourneyScreen(
+            initialOperatorSlug: state.uri.queryParameters['operator'],
+          ),
         ),
       ];
     case SurfaceVertical.travel:
@@ -325,6 +334,21 @@ List<RouteBase> surfaceDetailRoutes(SurfaceVertical vertical) {
           ),
         ),
       ];
+    case SurfaceVertical.salon:
+      return [
+        GoRoute(
+          path: '/coiffure/:slug',
+          builder: (context, state) => SalonJourneyScreen(
+            initialSlug: state.pathParameters['slug'],
+          ),
+        ),
+        GoRoute(
+          path: '/journey/salon',
+          builder: (context, state) => SalonJourneyScreen(
+            initialSlug: state.uri.queryParameters['slug'],
+          ),
+        ),
+      ];
   }
 }
 
@@ -332,7 +356,7 @@ List<RouteBase> surfaceDetailRoutes(SurfaceVertical vertical) {
 ///
 /// ## Ce que la fabrique garantit
 ///
-/// Les huit apps partagent la MÊME structure de navigation : coque à 4 onglets,
+/// Les apps partagent la MÊME structure de navigation : coque à 4 onglets,
 /// fiche commerce atteignable hors coque (deep link / QR), routes publiques de
 /// la verticale, 404 présenté comme une information. Seule la verticale change.
 ///

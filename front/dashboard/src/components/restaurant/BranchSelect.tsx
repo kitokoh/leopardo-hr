@@ -17,6 +17,8 @@ export type RestaurantBranch = {
   name: string;
   city?: string | null;
   establishment_type?: string | null;
+  timezone?: string | null;
+  currency?: string | null;
 };
 
 /** Charge la liste des succursales du tenant (pattern kitchen/page.tsx). */

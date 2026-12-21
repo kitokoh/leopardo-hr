@@ -45,6 +45,17 @@ export function SalonPublicShell({
             <Link href={`/coiffure/${slug}#equipe`} className="hidden rounded-full px-3 py-2 hover:bg-[#EFE5D6] sm:block">
               Équipe
             </Link>
+            <a
+              href={`leopardo://public/coiffure/${encodeURIComponent(slug)}`}
+              className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full hover:bg-[#EFE5D6] sm:w-auto sm:px-3"
+              aria-label={`Ouvrir la vitrine de ${name} dans l’application Leopardo`}
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                <path d="M14 3h7v7M10 14 21 3" />
+                <path d="M19 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h6" />
+              </svg>
+              <span className="sr-only sm:not-sr-only sm:ml-2">Ouvrir dans l’app</span>
+            </a>
             <Link href="/mes-rendez-vous" className="rounded-full px-3 py-2 hover:bg-[#EFE5D6]">
               Mes rendez-vous
             </Link>

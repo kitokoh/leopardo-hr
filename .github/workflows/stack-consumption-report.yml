@@ -14,7 +14,7 @@ name: Stack Consumption Report
 # Secrets attendus (facultatifs — une section manquante est signalée, pas
 # bloquante). ⚠️ Les secrets de production vivent sur l'ENVIRONNEMENT
 # `production`, pas au niveau dépôt — d'où `environment: production` sur le job.
-#   RENDER_PROD_API_KEY / RENDER_PROD_SERVICE_ID   → heures & statut prod
+#   RENDER_PROD_API_KEY / RENDER_PROD_SERVICE_ID   → service Render historique hors production
 #   VERCEL_PROD_TOKEN / VERCEL_PROD_ORG_ID         → déploiements du jour
 #   NEON_API_KEY / NEON_PROJECT_ID                 → CU-h & transfert
 #   CLOUDFLARE_PROD_API_TOKEN / CLOUDFLARE_PROD_ACCOUNT_ID → builds Pages
@@ -60,55 +60,66 @@ jobs:
     # secrets au niveau dépôt aurait dupliqué une source de vérité.
     environment: production
     steps:
-      - name: Mesurer la santé réelle des stacks prod et dev
+      - name: Mesurer API VDS et stacks Render du développement
         id: health
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
+          PROD_API_BASE_URL: ${{ vars.PROD_API_BASE_URL }}
         run: |
           set -euo pipefail
-          # Le registre est dans le dépôt : on le lit via l'API (pas besoin de
-          # checkout complet pour une sonde, mais un checkout sparse est plus
-          # simple et donne accès aux scripts).
-          curl -fsSL \
-            -H "Authorization: Bearer ${GH_TOKEN}" \
-            -H "Accept: application/vnd.github.raw" \
-            "https://api.github.com/repos/${{ github.repository }}/contents/deploy/prod-stacks.json" \
-            -o /tmp/prod-stacks.json
           curl -fsSL \
             -H "Authorization: Bearer ${GH_TOKEN}" \
             -H "Accept: application/vnd.github.raw" \
             "https://api.github.com/repos/${{ github.repository }}/contents/deploy/dev-stacks.json" \
             -o /tmp/dev-stacks.json
 
-          # #10044 — le rapport confondait « suspendue par le fournisseur » et
-          # « en erreur ». Le 2026-11-28 il affichait « dev b : 503 EN ERREUR »
-          # alors que le registre declarait cette stack `suspended` depuis la
-          # mesure du jour : un 503 « Service Suspended » n'est pas une panne
-          # inattendue, c'est un etat connu et documente. Confondre les deux
-          # envoie chercher un bug applicatif la ou il n'y a qu'un quota epuise.
-          # On lit donc le statut du registre et on le fait primer sur le code
-          # HTTP quand il explique deja la reponse.
+          # Le VDS est la seule cible API de production. Render n’est sonde que par
+          # les entrées du registre DEV; l’ancien service prod reste un historique de quota.
+          probe_vds() {
+            local base="${PROD_API_BASE_URL%/}" response latency code app_status state
+            if [[ "$base" != "https://api.semelsavunma.com.tr/api/v1" ]]; then
+              echo "| prod | VDS | — | — | PROD_API_BASE_URL absente ou inattendue |"
+              return
+            fi
+
+            response="$(curl --silent --show-error --connect-timeout 5 --max-time 15 \
+              --output /tmp/vds-health.json --write-out '%{time_total} %{http_code}' \
+              "$base/health" 2>/dev/null || true)"
+            if [[ "$response" == *' '* ]]; then
+              latency="${response%% *}"
+              code="${response##* }"
+            else
+              latency="0"
+              code="000"
+            fi
+            app_status="$(jq -r '.status // "inconnu"' /tmp/vds-health.json 2>/dev/null || echo inconnu)"
+            state="**EN ERREUR** (status ${app_status})"
+            if [[ "$code" == "200" && "$app_status" == "ok" ]]; then
+              state="OK"
+            fi
+            echo "| prod | VDS | ${code} | $(awk -v t="${latency:-0}" 'BEGIN{printf "%.0f", t*1000}') ms | ${state} |"
+          }
+
+          # #10044 — distinguer une suspension connue d’une panne inattendue en DEV.
           probe() {
-            local tier="$1" registry="$2" id url code latency status
+            local tier="$1" registry="$2" id url code latency status state
             for id in $(jq -r '.stacks | keys[]' "$registry"); do
               url="$(jq -r --arg s "$id" '.stacks[$s].api.health_url // empty' "$registry")"
               status="$(jq -r --arg s "$id" '.stacks[$s].status // "?"' "$registry")"
               [[ -n "$url" ]] || { echo "| ${tier} | ${id} | — | — | non provisionnée |"; continue; }
               latency="$(curl -s -o /dev/null -w '%{time_total}' --max-time 60 "$url" || echo 0)"
-              code="$(curl -s -o /dev/null -w '%{http_code}' --max-time 60 "$url" || echo 000)"
-              local etat
+              code="$(curl -s -o /dev/null -w '%{http_code}' --max-time 60 "$url" || true)"
               if [[ "$code" == "200" ]]; then
-                etat="OK"
+                state="OK"
               elif [[ "$status" == "suspended" ]]; then
-                # Etat connu et documente : ce n'est pas une panne a diagnostiquer.
-                etat="**SUSPENDUE** (registre : \`suspended\`)"
+                state="**SUSPENDUE** (registre: suspended)"
               elif [[ "$status" == "planned" ]]; then
-                etat="non provisionnée (registre : \`planned\`)"
+                state="non provisionnée (registre: planned)"
               else
-                etat="**EN ERREUR** (registre : \`${status}\`)"
+                state="**EN ERREUR** (registre: ${status})"
               fi
-              echo "| ${tier} | ${id} | ${code} | $(awk -v t="$latency" 'BEGIN{printf "%.0f", t*1000}') ms | ${etat} |"
+              echo "| ${tier} | ${id} | ${code:-000} | $(awk -v t="${latency:-0}" 'BEGIN{printf "%.0f", t*1000}') ms | ${state} |"
             done
           }
 
@@ -116,13 +127,13 @@ jobs:
             echo "TABLE_START"
             echo "| tier | stack | HTTP | latence | état |"
             echo "|---|---|---|---|---|"
-            probe prod /tmp/prod-stacks.json
+            probe_vds
             probe dev /tmp/dev-stacks.json
             echo "TABLE_END"
           } > /tmp/health.md
           cat /tmp/health.md
 
-      - name: Consommation Render (heures & suspension)
+      - name: Consommation du service Render historique (hors production)
         shell: bash
         env:
           RENDER_PROD_API_KEY: ${{ secrets.RENDER_PROD_API_KEY }}
@@ -131,7 +142,7 @@ jobs:
           set -euo pipefail
           out=/tmp/render.md
           if [[ -z "${RENDER_PROD_API_KEY:-}" || -z "${RENDER_PROD_SERVICE_ID:-}" ]]; then
-            echo "Render : secrets absents (RENDER_PROD_API_KEY / RENDER_PROD_SERVICE_ID) — non mesuré." > "$out"
+            echo "Render historique (hors production) : secrets absents — consommation non mesurée." > "$out"
             exit 0
           fi
 
@@ -249,15 +260,16 @@ jobs:
             echo "> Rapport automatique du $(date -u '+%Y-%m-%d %H:%M UTC')."
             echo "> Réf. : épic #8670. Seuils et analyse : \`docs/ops/COUTS_ET_PERF.md\`."
             echo
-            echo "## Santé des stacks"
+            echo "## Santé VDS et Render de développement"
+            echo "Le VDS est sondé directement; les cibles Render proviennent seulement du registre dev."
             echo
             sed -n '/TABLE_START/,/TABLE_END/p' /tmp/health.md | grep -v 'TABLE_' || echo "_indisponible_"
             echo
-            echo "## Render (API prod)"
+            echo "## Render (service historique, hors production)"
             echo
             cat /tmp/render.md
             echo
-            echo "## Vercel (front prod)"
+            echo "## Vercel (historique)"
             echo
             cat /tmp/vercel.md
             echo

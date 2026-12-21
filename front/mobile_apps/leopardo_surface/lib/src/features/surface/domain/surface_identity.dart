@@ -26,7 +26,7 @@ library;
 
 import 'dart:math' as math;
 
-/// Verticales grand public couvertes par les vitrines dédiées.
+/// Verticales grand public couvertes par le moteur de vitrines.
 ///
 /// Une enum plutôt qu'une `String` : une verticale inconnue doit être
 /// **impossible à représenter**, pas seulement à gérer. Un `switch` incomplet
@@ -39,7 +39,8 @@ enum SurfaceVertical {
   travel('travel', '/billets', ['travel']),
   pharmacy('pharmacy', '/pharmacies', ['pharmacy']),
   vtc('vtc', '/operateurs', ['vtc']),
-  careers('careers', '/emploi', ['careers']);
+  careers('careers', '/emploi', ['careers']),
+  salon('salon', '/coiffure', ['salon']);
 
   const SurfaceVertical(this.code, this.basePath, this.apiTypeCodes);
 
@@ -51,7 +52,7 @@ enum SurfaceVertical {
   final String basePath;
 
   /// Codes `type` que le contrat de découverte publique peut émettre pour
-  /// cette verticale.
+  /// cette verticale. Salon n'est pas encore publiable dans l'annuaire global.
   ///
   /// ## Pourquoi ce n'est pas la même chose que [code]
   ///
@@ -119,8 +120,9 @@ class SurfaceIdentity {
   final String displayName;
   final String tagline;
 
-  /// Hôte canonique de la vitrine, sans schéma.
-  final String canonicalDomain;
+  /// Hôte canonique si la verticale possède un domaine dédié.
+  /// Null pour les parcours publics par slug qui n'ont pas encore de domaine.
+  final String? canonicalDomain;
 
   final SurfacePalette palette;
 
@@ -214,12 +216,14 @@ void assertSurfaceIdentity(SurfaceIdentity identity) {
     throw ArgumentError('[${vertical.code}] tagline vide');
   }
 
-  if (!identity.canonicalDomain.contains('.') ||
-      identity.canonicalDomain.contains('/') ||
-      identity.canonicalDomain.startsWith('http')) {
+  final canonicalDomain = identity.canonicalDomain;
+  if (canonicalDomain != null &&
+      (!canonicalDomain.contains('.') ||
+          canonicalDomain.contains('/') ||
+          canonicalDomain.startsWith('http'))) {
     throw ArgumentError(
       '[${vertical.code}] canonicalDomain doit être un hôte nu, sans schéma '
-      'ni slash : ${identity.canonicalDomain}',
+      'ni slash : $canonicalDomain',
     );
   }
 
@@ -312,10 +316,11 @@ SurfaceRegistry createSurfaceRegistry(List<SurfaceIdentity> identities) {
       );
     }
 
-    if (!domains.add(identity.canonicalDomain)) {
+    final canonicalDomain = identity.canonicalDomain;
+    if (canonicalDomain != null && !domains.add(canonicalDomain)) {
       throw ArgumentError(
         'Deux vitrines revendiquent le même domaine : '
-        '${identity.canonicalDomain}',
+        '$canonicalDomain',
       );
     }
 

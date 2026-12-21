@@ -11,6 +11,7 @@ import {
   SurfaceCta,
   SurfaceHero,
   SurfaceShell,
+  SurfaceTenantInvitation,
 } from '@/modules/public-surfaces/kernel';
 import {
   getSurfaceCopy,
@@ -64,7 +65,7 @@ export async function generateMetadata({ searchParams }: RestaurantsPageProps): 
 
   return buildSurfacePageMetadata(RESTAURANT_SURFACE, {
     locale,
-    title: t(locale, 'restaurant.public.directoryTitle'),
+    title: `${localizeSurfaceIdentity(RESTAURANT_SURFACE, locale).displayName} | ${t(locale, 'restaurant.public.directoryTitle')}`,
     description: t(locale, 'restaurant.public.directoryDescription'),
   });
 }
@@ -128,6 +129,7 @@ export default async function RestaurantsPage({ searchParams }: RestaurantsPageP
           initialError={result === null}
           initialQuery={query}
         />
+        <SurfaceTenantInvitation identity={identity} locale={locale} />
       </main>
     </SurfaceShell>
   );

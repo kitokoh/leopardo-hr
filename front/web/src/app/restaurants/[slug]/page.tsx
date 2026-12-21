@@ -17,7 +17,9 @@ import {
   establishmentTypeLabel,
   formatRating,
 } from '@/modules/public-surfaces/restaurants';
-import { surfaceUrl } from '@/modules/public-surfaces/kernel';
+import { surfaceUrl, tenantLoginHref } from '@/modules/public-surfaces/kernel';
+import { getTenantInvitationCopy } from '@/modules/public-surfaces/copy/surfaces-copy';
+import { getSurfaceTenantOrigins } from '@/lib/dashboard-app-url';
 
 /**
  * RESTO-903 (#7748) — page publique SEO d'un restaurant (`/restaurants/{slug}`).
@@ -139,6 +141,8 @@ export default async function RestaurantPage({ params, searchParams }: Restauran
   const reviews = await getPublicRestaurantReviews(slug);
   const rating = formatRating(locale, restaurant.rating_avg);
   const typeLabel = establishmentTypeLabel(locale, restaurant.establishment_type);
+  const invitationCopy = getTenantInvitationCopy(locale);
+  const managerLoginHref = tenantLoginHref('restaurant', locale, getSurfaceTenantOrigins('restaurant').dashboardOrigin);
 
   return (
     <div
@@ -188,6 +192,17 @@ export default async function RestaurantPage({ params, searchParams }: Restauran
               <section aria-label={t(locale, 'restaurant.public.aboutTitle')}>
                 <p className="max-w-3xl text-sm text-slate-600">{restaurant.description}</p>
               </section>
+            ) : null}
+            {managerLoginHref ? (
+              <p className="border-t border-slate-100 pt-3 text-sm text-slate-500">
+                {invitationCopy.loginPrompt}{' '}
+                <a
+                  href={managerLoginHref}
+                  className="font-bold text-amber-700 underline underline-offset-2 hover:text-amber-900"
+                >
+                  {invitationCopy.loginCta}
+                </a>
+              </p>
             ) : null}
           </div>
         </header>

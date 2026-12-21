@@ -4,12 +4,10 @@
 # Isolé dans /opt/leopardo (nom de projet Docker: leopardo) pour coexister avec
 # d'autres stacks sur le même VDS (ex: /opt/semel qui occupe déjà 80/443).
 #
-# L'API écoute uniquement sur 127.0.0.1:${LEOPARDO_API_PORT:-8080}:
-#   - Option A (recommandée avec domaine Cloudflare): activer le profil `tunnel`
-#     (`COMPOSE_PROFILES=tunnel`) avec CLOUDFLARE_TUNNEL_TOKEN → zéro conflit
-#     de port 80/443, zéro modification de /opt/semel, IP VDS masquée.
-#   - Option B (reverse proxy hôte / Caddy partagé): ajouter le bloc de
-#     infra/vps/Caddyfile.leopardo.snippet au Caddy qui gère 80/443.
+# L'API écoute uniquement sur 127.0.0.1:${LEOPARDO_API_PORT:-8080} côté hôte.
+# Le Caddy de /opt/semel rejoint aussi le réseau `leopardo_internal` et route
+# api.semelsavunma.com.tr vers le service Docker `api:8080`; le site Semel et
+# les ports publics existants ne sont pas remplacés.
 # ==============================================================================
 
 name: leopardo
@@ -36,14 +34,16 @@ x-api-environment: &api-env
   LOG_LEVEL: ${LOG_LEVEL:-info}
   PORT: "8080"
 
-  # Base de données PostgreSQL locale au VDS (surchargeable via DB_URL si externe)
+  # DB_URL du .env reste le compte d'administration, réservé aux migrations
+  # et aux sauvegardes. L'application tourne avec DB_APP_URL (NOSUPERUSER,
+  # NOBYPASSRLS); le fallback préserve les installations locales existantes.
   DB_CONNECTION: pgsql
   DB_HOST: ${DB_HOST:-postgres}
   DB_PORT: ${DB_PORT:-5432}
   DB_DATABASE: ${POSTGRES_DB:?Set POSTGRES_DB in /opt/leopardo/.env}
   DB_USERNAME: ${POSTGRES_USER:?Set POSTGRES_USER in /opt/leopardo/.env}
   DB_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in /opt/leopardo/.env}
-  DB_URL: ${DB_URL:-}
+  DB_URL: ${DB_APP_URL:-${DB_URL:-}}
   DB_SSLMODE: ${DB_SSLMODE:-disable}
   DB_SEARCH_PATH: shared_tenants,public
 
@@ -139,6 +139,9 @@ services:
     restart: unless-stopped
     environment:
       <<: *api-env
+      # Privileged only during startup migration/bootstrap; the entrypoint
+      # clears Laravel's config cache around DDL, then unsets this variable.
+      DB_MIGRATE_URL: ${DB_URL:-}
       RUN_MIGRATIONS: "true"
       # Fin du mode dégradé #9976 : worker et scheduler dédiés ci-dessous.
       WEB_QUEUE_DRAIN: "false"
@@ -164,6 +167,7 @@ services:
   worker:
     image: "${LEOPARDO_API_IMAGE:?Set LEOPARDO_API_IMAGE}"
     restart: unless-stopped
+    stop_grace_period: 5m
     environment:
       <<: *api-env
       RUN_MIGRATIONS: "false"
@@ -185,10 +189,17 @@ services:
     depends_on:
       api:
         condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "pgrep -f '[q]ueue:work' >/dev/null"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
 
   scheduler:
     image: "${LEOPARDO_API_IMAGE:?Set LEOPARDO_API_IMAGE}"
     restart: unless-stopped
+    stop_grace_period: 5m
     environment:
       <<: *api-env
       RUN_MIGRATIONS: "false"
@@ -203,6 +214,12 @@ services:
     depends_on:
       api:
         condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "pgrep -f '[s]chedule:work' >/dev/null"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
 
   cloudflared:
     image: cloudflare/cloudflared:2025.11.1

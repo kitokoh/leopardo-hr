@@ -8,6 +8,7 @@ import { normalizeLocale } from '@/lib/i18n';
 import { catalogDirection, t } from '@/lib/i18n/locale-catalog';
 import {
   PHARMACY_SURFACE,
+  SurfaceManagerLoginHint,
   SurfaceNotice,
   SurfacePagination,
   SurfaceSearchBar,
@@ -162,6 +163,8 @@ export default async function PharmacyPage({ params, searchParams }: PharmacyPag
               {pharmacy.description}
             </p>
           ) : null}
+
+          <SurfaceManagerLoginHint identity={PHARMACY_SURFACE} locale={locale} />
         </header>
 
         {hasServices(pharmacy) ? (

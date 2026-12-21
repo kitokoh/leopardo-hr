@@ -334,6 +334,9 @@ jobs:
         with:
           lfs: false
 
+      - name: Test restore verdicts without database access
+        run: bash dev-hub/tools/backup-drill-result-test.sh
+
       - name: Install drill tools
         shell: bash
         run: |

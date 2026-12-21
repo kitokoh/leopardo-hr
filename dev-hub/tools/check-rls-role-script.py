@@ -28,7 +28,9 @@ contre un vrai PostgreSQL et vérifie l'effet (`rolbypassrls = false`).
 ## Ce que la garde vérifie
 
   1. aucune variable psql (`:'x'` / `:"x"`) dans un bloc dollar-quoté ;
-  2. le rôle créé porte bien `NOSUPERUSER` ET `NOBYPASSRLS` ;
+  2. le rôle créé garde le défaut sûr `NOSUPERUSER` et porte
+     `NOBYPASSRLS` ; un `ALTER ... NOSUPERUSER` ne s'exécute que sous un
+     superuser (Neon `CREATEROLE` n'a pas le droit de l'affecter) ;
   3. la création est idempotente (pas de `CREATE ROLE` nu sans garde
      `WHERE NOT EXISTS` / `IF NOT EXISTS`) ;
   4. le mot de passe n'est jamais écrit en clair (aucun littéral après
@@ -55,7 +57,6 @@ SCRIPT = ROOT / "api/database/scripts/rls/create-app-role.sql"
 # `$$ … $$` ou `$tag$ … $tag$`
 DOLLAR_BLOCK_RE = re.compile(r"\$([A-Za-z_]*)\$.*?\$\1\$", re.S)
 PSQL_VAR_RE = re.compile(r":['\"][A-Za-z_][A-Za-z0-9_]*['\"]")
-CREATE_ROLE_RE = re.compile(r"CREATE\s+ROLE\s+([a-z_][a-z0-9_]*)", re.I)
 PASSWORD_LITERAL_RE = re.compile(r"PASSWORD\s+'([^']*)'", re.I)
 
 
@@ -100,23 +101,53 @@ def check_text(text: str) -> list[str]:
                 "hors dollar-quotes."
             )
 
-    # 2) attributs de sécurité du rôle
-    if not re.search(r"NOSUPERUSER", sql, re.I):
-        problems.append("le script ne pose pas NOSUPERUSER : RLS serait bypassé.")
+    # 2) rôle sûr sous PostgreSQL géré (ex. Neon). NOSUPERUSER est le défaut
+    # PostgreSQL; un rôle CREATEROLE non-superuser ne peut même pas affecter
+    # explicitement cet attribut. Les rôles existants ne peuvent le réaffirmer
+    # que si la session courante est réellement superuser.
+    create = re.search(
+        r"CREATE\s+ROLE\s+%I\s+LOGIN\s+(?P<attributes>[^']*)\s+PASSWORD\s+%L",
+        sql,
+        re.I,
+    )
+    if not create:
+        problems.append("la création dynamique du rôle avec mot de passe `%L` est absente.")
+    else:
+        attributes = create.group("attributes")
+        if re.search(r"\bNOSUPERUSER\b", attributes, re.I):
+            problems.append(
+                "CREATE ROLE pose NOSUPERUSER explicitement; un compte Neon CREATEROLE "
+                "non-superuser ne peut pas affecter l'attribut SUPERUSER. Utiliser le défaut PostgreSQL."
+            )
+        if not re.search(r"\bNOBYPASSRLS\b", attributes, re.I):
+            problems.append("le rôle créé ne porte pas NOBYPASSRLS : RLS serait bypassé.")
+
+    guarded_demotion = re.search(
+        r"SELECT\s+format\(\s*'ALTER ROLE %I NOSUPERUSER'.*?"
+        r"WHERE\s+EXISTS\s*\(\s*SELECT\s+1\s+FROM\s+pg_roles\s+"
+        r"WHERE\s+rolname\s*=\s*current_user\s+AND\s+rolsuper\s*\).*?\\gexec",
+        sql,
+        re.I | re.S,
+    )
+    if not guarded_demotion:
+        problems.append(
+            "la correction NOSUPERUSER d'un rôle existant doit être conditionnée à "
+            "une session courante superuser."
+        )
+    if not re.search(r"ALTER\s+ROLE\s+%I\s+NOBYPASSRLS\s+NOCREATEDB\s+NOCREATEROLE", sql, re.I):
+        problems.append("le script ne réaffirme pas NOBYPASSRLS/NOCREATEDB/NOCREATEROLE sur le rôle.")
+
     if not re.search(r"NOBYPASSRLS", sql, re.I):
         problems.append("le script ne pose pas NOBYPASSRLS : RLS serait bypassé.")
 
     # 3) idempotence
-    for name in CREATE_ROLE_RE.findall(sql):
-        guarded = re.search(
-            r"WHERE\s+NOT\s+EXISTS\s*\(\s*SELECT\s+1\s+FROM\s+pg_roles", sql, re.I
+    if re.search(r"CREATE\s+ROLE\b", sql, re.I) and not re.search(
+        r"WHERE\s+NOT\s+EXISTS\s*\(\s*SELECT\s+1\s+FROM\s+pg_roles", sql, re.I
+    ):
+        problems.append(
+            "CREATE ROLE sans garde `WHERE NOT EXISTS (SELECT 1 FROM pg_roles…)` : "
+            "la réexécution échouerait en `role already exists`."
         )
-        if not guarded:
-            problems.append(
-                f"`CREATE ROLE {name}` sans garde `WHERE NOT EXISTS (SELECT 1 FROM pg_roles…)` : "
-                "la réexécution échouerait en `role already exists`, alors que la "
-                "procédure de bascule doit être rejouable (rotation de mot de passe)."
-            )
 
     # 4) mot de passe en clair
     for literal in PASSWORD_LITERAL_RE.findall(sql):
@@ -148,8 +179,8 @@ def check(verbose: bool = False) -> int:
         print(f"\n❌ {len(problems)} défaut(s) dans le script de bascule du rôle RLS.")
         return 1
 
-    print("✅ Script de bascule RLS exécutable : pas de variable psql en dollar-quotes, "
-          "NOSUPERUSER + NOBYPASSRLS posés, création idempotente, aucun secret en clair.")
+    print("✅ Script RLS : CREATEROLE compatible, contrôle NOSUPERUSER/NOBYPASSRLS, "
+          "création idempotente, aucun secret en clair.")
     return 0
 
 
@@ -164,34 +195,51 @@ def self_test() -> int:
             print(f"::error::self-test '{name}' : attendu {want}, obtenu {got}")
 
     good = """
-    SELECT format('CREATE ROLE leopardo_app LOGIN NOSUPERUSER NOBYPASSRLS PASSWORD %L', :'app_password')
-    WHERE NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'leopardo_app')
+    SELECT format('CREATE ROLE %I LOGIN NOBYPASSRLS NOCREATEDB NOCREATEROLE PASSWORD %L', :'app_role', :'app_password')
+    WHERE NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = :'app_role')
     \\gexec
-    ALTER ROLE leopardo_app NOSUPERUSER NOBYPASSRLS;
+    SELECT format('ALTER ROLE %I NOSUPERUSER', :'app_role')
+    WHERE EXISTS (SELECT 1 FROM pg_roles WHERE rolname = current_user AND rolsuper)
+    \\gexec
+    SELECT format('ALTER ROLE %I NOBYPASSRLS NOCREATEDB NOCREATEROLE', :'app_role')
+    \\gexec
     """
     expect("script conforme", good, 0)
 
-    # Le défaut historique exact de #9896.
-    bad_dollar = """
+    # Le défaut historique exact de #9896, isolé d'un script valide.
+    bad_dollar = good + """
     DO $$
     BEGIN
-        EXECUTE format('CREATE ROLE leopardo_app LOGIN NOSUPERUSER NOBYPASSRLS PASSWORD %L', :'app_password')
-        WHERE NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'leopardo_app');
+        PERFORM :'app_password';
     END
     $$;
     """
     expect("variable psql en dollar-quotes", bad_dollar, 1)
 
-    expect("sans NOBYPASSRLS", "CREATE ROLE x LOGIN NOSUPERUSER WHERE NOT EXISTS (SELECT 1 FROM pg_roles);", 1)
-    expect("sans NOSUPERUSER", "CREATE ROLE x LOGIN NOBYPASSRLS WHERE NOT EXISTS (SELECT 1 FROM pg_roles);", 1)
-    expect("CREATE ROLE non idempotent", "CREATE ROLE x LOGIN NOSUPERUSER NOBYPASSRLS;", 1)
-    expect("mot de passe en clair", "CREATE ROLE x LOGIN NOSUPERUSER NOBYPASSRLS PASSWORD 'hunter2' WHERE NOT EXISTS (SELECT 1 FROM pg_roles);", 1)
+    expect("sans NOBYPASSRLS", good.replace("NOBYPASSRLS", "", 1), 1)
+    expect("unconditional NOSUPERUSER on CREATE", good.replace("LOGIN NOBYPASSRLS", "LOGIN NOSUPERUSER NOBYPASSRLS", 1), 1)
+    no_create_guard = good.replace(
+        "WHERE NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = :'app_role')\n", "", 1
+    )
+    expect("CREATE ROLE non idempotent", no_create_guard, 1)
+    without_conditional_demotion = good.replace(
+        "    SELECT format('ALTER ROLE %I NOSUPERUSER', :'app_role')\n"
+        "    WHERE EXISTS (SELECT 1 FROM pg_roles WHERE rolname = current_user AND rolsuper)\n"
+        "    \\gexec\n", "", 1
+    )
+    expect("missing superuser-only demotion", without_conditional_demotion, 1)
+    expect("mot de passe en clair", good + "\nPASSWORD 'hunter2';", 1)
 
     # Un commentaire qui CITE le bug ne doit pas être signalé.
     commented = """
     -- Ancienne version : EXECUTE format('...', :'app_password') dans DO $$ ... $$;
-    SELECT format('CREATE ROLE leopardo_app LOGIN NOSUPERUSER NOBYPASSRLS PASSWORD %L', :'app_password')
+    SELECT format('CREATE ROLE %I LOGIN NOBYPASSRLS NOCREATEDB NOCREATEROLE PASSWORD %L', :'app_role', :'app_password')
     WHERE NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'leopardo_app')
+    \\gexec
+    SELECT format('ALTER ROLE %I NOSUPERUSER', :'app_role')
+    WHERE EXISTS (SELECT 1 FROM pg_roles WHERE rolname = current_user AND rolsuper)
+    \\gexec
+    SELECT format('ALTER ROLE %I NOBYPASSRLS NOCREATEDB NOCREATEROLE', :'app_role')
     \\gexec
     """
     expect("commentaire citant le bug", commented, 0)
@@ -199,7 +247,7 @@ def self_test() -> int:
     if failures:
         print(f"❌ self-test : {failures} échec(s).")
         return 1
-    print("✅ self-test : 7/7.")
+    print("✅ self-test : 8/8.")
     return 0
 
 

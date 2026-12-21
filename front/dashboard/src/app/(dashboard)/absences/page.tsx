@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { CalendarPlus, Check, Loader2, X } from 'lucide-react';
 import { ApiError, apiFetch } from '@/lib/api-client';
+import { localDateInputValue } from '@/lib/date-input';
 import { getCopy, normalizeLocale } from '@/lib/i18n';
 import { ModulePageShell } from '@/components/module-page-shell';
 import { Button } from '@/components/ui/Button';
@@ -448,7 +449,7 @@ export default function AbsencesPage() {
                         id="absence-start"
                         type="date"
                         value={formStart}
-                        min={new Date().toISOString().split('T')[0]}
+                        min={localDateInputValue()}
                         onChange={(e) => {
                           setFormStart(e.target.value);
                           if (formEnd && e.target.value > formEnd) {
@@ -466,7 +467,7 @@ export default function AbsencesPage() {
                         id="absence-end"
                         type="date"
                         value={formEnd}
-                        min={formStart || new Date().toISOString().split('T')[0]}
+                        min={formStart || localDateInputValue()}
                         onChange={(e) => setFormEnd(e.target.value)}
                         className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 outline-none transition focus:border-emerald-400 focus:ring-2 focus:ring-emerald-400/30 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
                       />

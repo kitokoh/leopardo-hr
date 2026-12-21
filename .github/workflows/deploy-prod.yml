@@ -10,17 +10,26 @@ name: Deploy Production - Leopardo
 #      - Admin dashboard (Vue/Vite) & Kiosk (statique) → Cloudflare Pages
 #      - Portail web (front/web), Dashboard pro (front/dashboard) & 8 vitrines verticales → Cloudflare Workers (@opennextjs/cloudflare)
 #
-# Déclenché uniquement par un tag vX.Y.Z sur main (ou workflow_dispatch manuel).
+# Un push de tag vX.Y.Z sur HEAD de main déploie automatiquement l'API seule
+# sur le VDS. Les fronts Cloudflare restent séparés et sont publiés par
+# workflow_dispatch, avec le même tag et la cible choisie explicitement.
 
 on:
   push:
     tags:
-      - "v*"
+      - "v*.*.*"
   workflow_dispatch:
     inputs:
       tag:
-        description: "Tag to deploy (e.g., v1.0.0)"
-        required: true
+        description: "Tag vX.Y.Z (obligatoire sauf SHA ciblé)"
+        required: false
+      frontend_sha:
+        description: "SHA complet déjà sur main (vitrines ciblées uniquement, sans nouveau tag API)"
+        required: false
+      dry_run:
+        description: "Plan seulement pour Zeat/Gvoyage ; décocher pour publier"
+        type: boolean
+        default: true
       target:
         description: "Périmètre à déployer"
         required: false
@@ -30,6 +39,10 @@ on:
           - api-only
           - fronts-only
           - surfaces-only
+          - zeat-only
+          - gvoyage-only
+          - zeat-gvoyage
+          - preflight
         default: all
 
 permissions:
@@ -42,7 +55,7 @@ env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
 
 concurrency:
-  group: deploy-prod-${{ github.event.inputs.tag || github.ref_name }}
+  group: deploy-prod-${{ inputs.frontend_sha || inputs.tag || github.ref_name }}
   cancel-in-progress: false
 
 jobs:
@@ -50,12 +63,18 @@ jobs:
     timeout-minutes: 30
     name: Verify tag and required checks
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      checks: read
     outputs:
       tag: ${{ steps.tag.outputs.tag }}
       tag_commit: ${{ steps.verify.outputs.tag_commit }}
       deploy_api: ${{ steps.scope.outputs.deploy_api }}
       deploy_fronts: ${{ steps.scope.outputs.deploy_fronts }}
       deploy_surfaces: ${{ steps.scope.outputs.deploy_surfaces }}
+      targeted: ${{ steps.scope.outputs.targeted }}
+      preview: ${{ steps.scope.outputs.preview }}
+      matrix: ${{ steps.plan.outputs.matrix }}
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -63,31 +82,83 @@ jobs:
           lfs: false
           fetch-depth: 0
 
-      - name: Resolve tag
+      - name: Resolve tag or trusted frontend candidate
         id: tag
         shell: bash
+        env:
+          DISPATCH_TAG: ${{ inputs.tag }}
+          FRONTEND_SHA: ${{ inputs.frontend_sha }}
+          TARGET: ${{ inputs.target }}
         run: |
           set -euo pipefail
-          if [[ "${{ github.event_name }}" == "workflow_dispatch" ]]; then
-            TAG="${{ github.event.inputs.tag }}"
+          if [[ "${GITHUB_EVENT_NAME}" == "workflow_dispatch" ]]; then
+            TAG="${DISPATCH_TAG}"
+            if [[ -n "${FRONTEND_SHA}" ]]; then
+              case "${TARGET}" in zeat-only|gvoyage-only|zeat-gvoyage) ;; *) exit 1 ;; esac
+              [[ -z "${TAG}" && "${FRONTEND_SHA}" =~ ^[0-9a-f]{40}$ ]] || {
+                echo "::error::Fournir un SHA complet seul, ou un tag seul."
+                exit 1
+              }
+              echo "tag=sha-${FRONTEND_SHA:0:12}" >> "$GITHUB_OUTPUT"
+              echo "revision=${FRONTEND_SHA}" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
           else
-            TAG="${{ github.ref_name }}"
+            TAG="${GITHUB_REF_NAME}"
           fi
 
           if [[ ! "${TAG}" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
             echo "::error::Invalid deploy tag: ${TAG} (expected vX.Y.Z)"
             exit 1
           fi
+
+          # A manual dispatch checks out `main`, and checkout may not fetch
+          # tags. Fetch the validated ref explicitly so the same release can
+          # be safely retried with target=api-only after a transient failure.
+          if [[ "${{ github.event_name }}" == "workflow_dispatch" ]]; then
+            git fetch origin "refs/tags/${TAG}:refs/tags/${TAG}" --quiet
+          fi
           echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "revision=${TAG}" >> "$GITHUB_OUTPUT"
           echo "Deploy tag: ${TAG}"
 
       - name: Compute deployment scope
         id: scope
         shell: bash
+        env:
+          INPUT_TARGET: ${{ inputs.target || 'all' }}
+          DRY_RUN: ${{ inputs.dry_run }}
         run: |
           set -euo pipefail
-          TARGET="${{ github.event.inputs.target || 'all' }}"
+          TARGET="${INPUT_TARGET}"
+          if [[ "${GITHUB_EVENT_NAME}" == "push" ]]; then TARGET="api-only"; fi
+          {
+            echo "target=${TARGET}"
+            case "${TARGET}" in
+              zeat-only|gvoyage-only|zeat-gvoyage)
+                echo "targeted=true"
+                if [[ "${DRY_RUN}" == "true" ]]; then
+                  echo "preview=true"
+                else
+                  [[ "${GITHUB_REF}" == "refs/heads/main" ]] || {
+                    echo "::error::Un déploiement ciblé réel doit être déclenché depuis main."
+                    exit 1
+                  }
+                  echo "preview=false"
+                fi
+                ;;
+              *)
+                echo "targeted=false"
+                echo "preview=false"
+                ;;
+            esac
+          } >> "$GITHUB_OUTPUT"
           case "${TARGET}" in
+            preflight)
+              echo "deploy_api=false" >> "$GITHUB_OUTPUT"
+              echo "deploy_fronts=false" >> "$GITHUB_OUTPUT"
+              echo "deploy_surfaces=false" >> "$GITHUB_OUTPUT"
+              ;;
             all)
               echo "deploy_api=true" >> "$GITHUB_OUTPUT"
               echo "deploy_fronts=true" >> "$GITHUB_OUTPUT"
@@ -103,7 +174,7 @@ jobs:
               echo "deploy_fronts=true" >> "$GITHUB_OUTPUT"
               echo "deploy_surfaces=true" >> "$GITHUB_OUTPUT"
               ;;
-            surfaces-only)
+            surfaces-only|zeat-only|gvoyage-only|zeat-gvoyage)
               echo "deploy_api=false" >> "$GITHUB_OUTPUT"
               echo "deploy_fronts=false" >> "$GITHUB_OUTPUT"
               echo "deploy_surfaces=true" >> "$GITHUB_OUTPUT"
@@ -114,13 +185,26 @@ jobs:
               ;;
           esac
 
-      - name: Verify tag commit is on main
+      - name: Verify candidate commit is on main
         id: verify
         shell: bash
+        env:
+          TAG: ${{ steps.tag.outputs.tag }}
+          REVISION: ${{ steps.tag.outputs.revision }}
+          TARGETED: ${{ steps.scope.outputs.targeted }}
+          PREVIEW: ${{ steps.scope.outputs.preview }}
         run: |
           set -euo pipefail
-          TAG="${{ steps.tag.outputs.tag }}"
-          TAG_COMMIT=$(git rev-parse "${TAG}^{commit}")
+          TAG_COMMIT=$(git rev-parse "${REVISION}^{commit}")
+          if [[ "${TARGETED}" == "true" && "${PREVIEW}" == "false" ]]; then
+            if ! git cat-file -e "${TAG_COMMIT}:infra/cloudflare/smoke-professional-surface.mjs" ||
+              ! git grep -q 'NEXT_PUBLIC_STANDALONE_TENANT_SURFACE' "${TAG_COMMIT}" -- front/web/restaurant-app/next.config.ts ||
+              ! git grep -q 'NEXT_PUBLIC_STANDALONE_TENANT_SURFACE' "${TAG_COMMIT}" -- front/web/travel-app/next.config.ts ||
+              ! git grep -q 'NEXT_PUBLIC_PORTAL_APP_URL' "${TAG_COMMIT}" -- front/web/src/lib/dashboard-app-url.ts; then
+              echo "::error::Le candidat doit contenir le contrôle et les deux vitrines avec leurs liens professionnels corrigés."
+              exit 1
+            fi
+          fi
           echo "tag_commit=${TAG_COMMIT}" >> "$GITHUB_OUTPUT"
 
           git fetch origin main --quiet
@@ -182,6 +266,9 @@ jobs:
             if [[ "${CONC}" == *"failure"* || "${CONC}" == *"timed_out"* || "${CONC}" == *"cancelled"* ]]; then
               echo "::error::Check requis en echec sur ${SHA} : ${ctx} (${CONC})"
               FAILED+=("${ctx}")
+            elif [[ "${CONC}" != *"success"* ]]; then
+              echo "::error::Check requis sans conclusion success sur ${SHA} : ${ctx} (${CONC})"
+              FAILED+=("${ctx}")
             else
               echo "::notice::${ctx} -> ${CONC} : OK"
             fi
@@ -220,77 +307,229 @@ jobs:
           fi
           echo "Required checks: all green : OK"
 
-  # ───────────────────────────────────────────────────────────────────────────
-  # 1. Build & Push API Docker Image (GHCR) — partagée par API, Worker, Scheduler
-  # ───────────────────────────────────────────────────────────────────────────
-  build-api-image:
-    name: Build & publish API image (GHCR)
+      - name: Plan Cloudflare surfaces (read-only)
+        id: plan
+        if: steps.scope.outputs.deploy_surfaces == 'true'
+        shell: bash
+        env:
+          TARGET: ${{ steps.scope.outputs.target }}
+          ZEAT_SITE_URL: ${{ vars.PROD_ZEAT_SITE_URL }}
+          GVOYAGE_SITE_URL: ${{ vars.PROD_GVOYAGE_SITE_URL }}
+          PORTAL_URL: ${{ vars.PROD_SURFACES_PORTAL_ORIGIN }}
+          DASHBOARD_URL: ${{ vars.PROD_SURFACES_DASHBOARD_ORIGIN }}
+          CANDIDATE_SHA: ${{ steps.verify.outputs.tag_commit }}
+          PREVIEW: ${{ steps.scope.outputs.preview }}
+        run: |
+          set -euo pipefail
+          node --test infra/cloudflare/surface-release.test.mjs
+          MATRIX=$(node infra/cloudflare/plan-surface-release.mjs "${TARGET}")
+          echo "matrix=${MATRIX}" >> "$GITHUB_OUTPUT"
+          {
+            echo "### Plan Cloudflare — ${TARGET}, ${CANDIDATE_SHA}"
+            echo "Prévisualisation seule : ${PREVIEW}"
+            echo ""
+            jq -r '.include[] | "- \(.vertical) → \(.worker_name), \(.site_url)"' <<< "${MATRIX}"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  vps-preflight:
+    name: Read-only VDS & production configuration preflight
+    needs: verify
+    if: github.event_name == 'workflow_dispatch' && github.event.inputs.target == 'preflight'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: production
+    permissions:
+      contents: read
+    steps:
+      - name: Validate deployment prerequisites without changing the VDS
+        shell: bash
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_SSH_PORT: ${{ secrets.VPS_SSH_PORT }}
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          STANDBY_DATABASE_URL: ${{ secrets.STANDBY_DATABASE_URL }}
+          BACKUP_AGE_RECIPIENT: ${{ secrets.BACKUP_AGE_RECIPIENT }}
+          B2_BUCKET_NAME: ${{ secrets.B2_BUCKET_NAME }}
+          B2_KEY_ID: ${{ secrets.B2_KEY_ID }}
+          B2_APP_KEY: ${{ secrets.B2_APP_KEY }}
+        run: |
+          set -euo pipefail
+          for name in VPS_HOST VPS_USER VPS_SSH_KEY DATABASE_URL BACKUP_AGE_RECIPIENT B2_BUCKET_NAME B2_KEY_ID B2_APP_KEY; do
+            [[ -n "${!name:-}" ]] || { echo "::error::Configuration requise absente : ${name}."; exit 1; }
+          done
+
+          SOURCE_DB_FACTS="$(printf '%s\n' "${DATABASE_URL}" | docker run --rm -i \
+            -e PGSSLMODE=require \
+            -e "MIGRATION_PREFLIGHT_QUERY=select current_setting('server_version_num') || ':' || pg_database_size(current_database()) || ':' || (select count(*) from information_schema.tables where table_type='BASE TABLE' and table_schema not in ('pg_catalog','information_schema'))" \
+            postgres:18-alpine sh -ceu 'IFS= read -r database_url; psql "${database_url}" -Atq -c "${MIGRATION_PREFLIGHT_QUERY}"')" || {
+              echo "::error::Impossible de mesurer la base PostgreSQL source avec une requête en lecture seule."
+              exit 1
+            }
+          IFS=: read -r SOURCE_DB_VERSION SOURCE_DB_BYTES SOURCE_DB_TABLES <<<"${SOURCE_DB_FACTS}"
+          [[ "${SOURCE_DB_VERSION}" =~ ^[0-9]+$ && "${SOURCE_DB_BYTES}" =~ ^[0-9]+$ && "${SOURCE_DB_TABLES}" =~ ^[0-9]+$ ]] || {
+            echo "::error::La mesure PostgreSQL source a renvoyé un format inattendu."
+            exit 1
+          }
+          echo "External PostgreSQL (read-only): major=$((SOURCE_DB_VERSION / 10000)) bytes=${SOURCE_DB_BYTES} visible_tables=${SOURCE_DB_TABLES}."
+
+          PORT="${VPS_SSH_PORT:-22}"
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          printf '%s\n' "${VPS_SSH_KEY}" > ~/.ssh/leopardo_vps
+          chmod 600 ~/.ssh/leopardo_vps
+          ssh-keyscan -T 5 -p "${PORT}" -H "${VPS_HOST}" >> ~/.ssh/known_hosts
+          SSH_PREFLIGHT="$(ssh -o BatchMode=yes -o ConnectTimeout=15 -o ServerAliveInterval=5 \
+            -o ServerAliveCountMax=2 -i ~/.ssh/leopardo_vps -p "${PORT}" \
+            "${VPS_USER}@${VPS_HOST}" 'bash -se' <<'REMOTE'
+          set -euo pipefail
+          docker info >/dev/null
+          command -v age >/dev/null
+          command -v curl >/dev/null
+          caddy_id="$(docker ps --filter 'label=com.docker.compose.project=semel' \
+            --filter 'label=com.docker.compose.service=caddy' --format '{{.ID}}' | head -n1)"
+          test -n "${caddy_id}"
+          test -f /opt/semel/current/Caddyfile.production
+          test -w /opt/semel/current/Caddyfile.production
+          caddy_source="$(docker inspect --format '{{range .Mounts}}{{if eq .Destination "/etc/caddy/Caddyfile"}}{{.Source}}{{end}}{{end}}' "${caddy_id}")"
+          test "${caddy_source}" = /opt/semel/current/Caddyfile.production
+          if test -d /opt/leopardo; then
+            test -w /opt/leopardo
+            if test -e /opt/leopardo/.env; then test -r /opt/leopardo/.env && test -w /opt/leopardo/.env; fi
+          else
+            test -w /opt
+          fi
+          echo "SSH, Docker, Caddyfile et droits d'écriture: OK."
+          echo "Outils de chiffrement et de sauvegarde: OK."
+          if test -e /opt/leopardo/.env; then
+            echo "/opt/leopardo/.env présent (identité vérifiée pendant le déploiement)."
+            echo "LEOPARDO_ENV_PRESENT=1"
+          else
+            echo "/opt/leopardo/.env absent."
+            echo "LEOPARDO_ENV_PRESENT=0"
+          fi
+          if test -r /opt/leopardo/.env; then
+            python3 - <<'PY'
+          from pathlib import Path
+          from urllib.parse import urlparse
+          values = {}
+          for raw in Path('/opt/leopardo/.env').read_text().splitlines():
+              if '=' in raw and not raw.lstrip().startswith('#'):
+                  key, value = raw.split('=', 1)
+                  values[key.strip()] = value.strip().strip('"\'')
+          host = urlparse(values.get('DB_URL', '')).hostname or ''
+          source = 'VDS Docker network' if host in {'postgres', 'localhost', '127.0.0.1'} else ('external PostgreSQL' if host else 'unresolved')
+          print(f"Database endpoint class: {source}; hostname={'present' if host else 'absent'}")
+          PY
+          fi
+          if test -L /opt/leopardo/current; then
+            echo "Current release: $(readlink -f /opt/leopardo/current)"
+            if test -r /opt/leopardo/current/.leopardo-api-image; then
+              echo "Recorded healthy API image: $(cat /opt/leopardo/current/.leopardo-api-image)"
+            else
+              echo "Current release has no recorded API image marker."
+            fi
+          else
+            echo "No current release symlink exists."
+          fi
+          docker image ls --format '{{.Repository}}:{{.Tag}}' \
+            | grep '^ghcr.io/kitokoh/leopardo-hr:' | head -n 10 || true
+          pg_cid="$(docker ps -aq --filter 'label=com.docker.compose.project=leopardo' \
+            --filter 'label=com.docker.compose.service=postgres' | head -n1)"
+          if test -n "${pg_cid}"; then
+            docker inspect --format 'VDS PostgreSQL state={{.State.Status}} health={{if .State.Health}}{{.State.Health.Status}}{{else}}none{{end}}' "${pg_cid}"
+            VDS_DB_FACTS="$(docker exec "${pg_cid}" sh -c 'PGPASSWORD="$POSTGRES_PASSWORD" psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Atqc "select pg_database_size(current_database()) || chr(58) || (select count(*) from information_schema.tables)"')"
+            IFS=: read -r VDS_DB_BYTES VDS_DB_TABLES <<<"${VDS_DB_FACTS}"
+            echo "VDS PostgreSQL (read-only): bytes=${VDS_DB_BYTES} visible_tables=${VDS_DB_TABLES}."
+          else
+            echo "Aucun conteneur PostgreSQL local Leopardo trouvé sur le VDS."
+          fi
+          api_cid="$(docker ps -aq --filter 'label=com.docker.compose.project=leopardo' \
+            --filter 'label=com.docker.compose.service=api' | head -n1)"
+          if test -n "${api_cid}"; then
+            docker inspect --format '{{.Name}} state={{.State.Status}} exit={{.State.ExitCode}} oom={{.State.OOMKilled}} restarts={{.RestartCount}} started={{.State.StartedAt}} path={{.Path}} log_driver={{.HostConfig.LogConfig.Type}} error={{.State.Error}} health={{if .State.Health}}{{.State.Health.Status}}{{else}}none{{end}}' "${api_cid}"
+            echo "API process list (when the container is running):"
+            docker top "${api_cid}" | head -n 15 || true
+            docker inspect --format '{{range .State.Health.Log}}{{printf "health_attempt_exit=%d output=%q\n" .ExitCode .Output}}{{end}}' "${api_cid}" | tail -n 5
+            echo "API startup log signatures (allowlisted, values and full logs withheld):"
+            docker logs --tail 200 "${api_cid}" 2>&1 \
+              | grep -Eo 'SQLSTATE\[[0-9A-Z]{5}\]|PHP Fatal error|Class [A-Za-z0-9_\\]+ not found|Target class [A-Za-z0-9_\\]+ does not exist|Connection refused|could not translate host name|password authentication failed|No application encryption key has been specified|Permission denied|Operation not permitted' \
+              | sort -u | head -n 20 || true
+            docker exec "${api_cid}" sh -c 'for log in /app/storage/logs/*.log; do test -r "$log" && tail -n 500 "$log"; done' \
+              | grep -Eo 'SQLSTATE\[[0-9A-Z]{5}\]|[A-Za-z_\\]+(Exception|Error)|No application encryption key has been specified|could not find driver|Connection refused|could not translate host name|password authentication failed|Permission denied|Operation not permitted' \
+              | sort -u | head -n 20 || true
+            docker exec "${api_cid}" sh -c 'for log in /tmp/render-migrate.log /tmp/render-migrate-catchup.log; do test -r "$log" && cat "$log"; done' \
+              | grep -Eo 'SQLSTATE\[[0-9A-Z]{5}\]|Migration failed|Migration table race|DB bootstrap error|[A-Za-z_\\]+(Exception|Error)|could not find driver|Connection refused|could not translate host name|password authentication failed|Permission denied|Operation not permitted' \
+              | sort -u | head -n 20 || true
+            docker exec "${api_cid}" sh -c 'for log in /app/storage/logs/*.log /tmp/render-migrate*.log; do test -f "$log" && printf "%s %s bytes\n" "${log##*/}" "$(wc -c < "$log")"; done' | head -n 10 || true
+          else
+            echo "Aucun conteneur API Leopardo trouvé sur le VDS."
+          fi
+          REMOTE
+          )"
+          printf '%s\n' "${SSH_PREFLIGHT}"
+
+          grep -qx 'LEOPARDO_ENV_PRESENT=1' <<<"${SSH_PREFLIGHT}" || {
+            echo "::error::/opt/leopardo/.env absent. Le VDS doit être provisionné depuis son gestionnaire de secrets; la production ne lit plus la configuration Render."
+            exit 1
+          }
+          echo "Configuration de production autonome du VDS détectée; aucun secret Render consulté."
+
+  # API: consume the immutable digest from Release - Leopardo; never rebuild the tag here.
+  resolve-api-image:
+    name: Resolve published API image manifest (read-only)
     needs: verify
     if: needs.verify.outputs.deploy_api == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 20
     permissions:
       contents: read
-      packages: write
     outputs:
-      image_ref: ${{ steps.meta.outputs.image_ref }}
+      image_ref: ${{ steps.manifest.outputs.image_ref }}
     steps:
-      - name: Checkout tag
+      - name: Checkout verified workflow tooling
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           lfs: false
-          ref: ${{ needs.verify.outputs.tag }}
-          fetch-depth: 1
+          ref: ${{ github.workflow_sha }}
+          persist-credentials: false
+          sparse-checkout: |
+            dev-hub/tools/fetch-release-image.sh
+            infra/vps/scripts/read_release_manifest.py
+          sparse-checkout-cone-mode: false
 
-      - name: Set image ref
-        id: meta
+      - name: Resolve immutable API image for the verified release
+        id: manifest
         shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.verify.outputs.tag }}
+          REVISION: ${{ needs.verify.outputs.tag_commit }}
         run: |
           set -euo pipefail
-          REPO_LOWER="$(echo "${GITHUB_REPOSITORY}" | tr '[:upper:]' '[:lower:]')"
-          echo "image_ref=ghcr.io/${REPO_LOWER}:${{ needs.verify.outputs.tag }}" >> "$GITHUB_OUTPUT"
-          echo "repo_lower=${REPO_LOWER}" >> "$GITHUB_OUTPUT"
-
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
-
-      - name: Log in to GHCR
-        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Build and push production API image
-        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
-        with:
-          context: .
-          file: ./api/Dockerfile.prod
-          push: true
-          tags: |
-            ghcr.io/${{ steps.meta.outputs.repo_lower }}:${{ needs.verify.outputs.tag }}
-            ghcr.io/${{ steps.meta.outputs.repo_lower }}:latest
-          labels: |
-            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
-            org.opencontainers.image.version=${{ needs.verify.outputs.tag }}
-            org.opencontainers.image.revision=${{ needs.verify.outputs.tag_commit }}
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+          IMAGE_REF=$(bash dev-hub/tools/fetch-release-image.sh "${TAG}" "${REVISION}")
+          echo "image_ref=${IMAGE_REF}" >> "$GITHUB_OUTPUT"
+          echo "API release ${TAG}: deployment manifest matches verified commit ${REVISION}."
 
   # ───────────────────────────────────────────────────────────────────────────
   # 2. Déploiement API + Postgres + Redis + Worker + Scheduler sur Ubuntu VDS
   # ───────────────────────────────────────────────────────────────────────────
   deploy-api-vps:
     name: Deploy API stack to Ubuntu VDS (prod)
-    needs: [verify, build-api-image]
+    needs: [verify, resolve-api-image]
     if: needs.verify.outputs.deploy_api == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    # The first cold pull of v4.35.0 took 24m before the pre-deploy backup
+    # started; 25m cancelled the job mid-backup-client pull. Leave room for
+    # cold image pulls, the encrypted DB snapshot, migrations and healthchecks.
+    timeout-minutes: 60
     environment:
       name: production
       url: ${{ vars.PROD_API_BASE_URL }}
     permissions:
       contents: read
+      packages: read
       deployments: write
     steps:
       - name: Checkout tag (infra/vps & postgres init)
@@ -299,10 +538,13 @@ jobs:
           lfs: false
           ref: ${{ needs.verify.outputs.tag }}
           fetch-depth: 1
+          sparse-checkout-cone-mode: false
           sparse-checkout: |
             infra/vps
             api/docker/postgres/init
+            api/database/scripts/rls/create-app-role.sql
             dev-hub/tools/register-github-deployment.sh
+            dev-hub/scripts/backup-store.sh
 
       - name: Validate VPS SSH secrets
         shell: bash
@@ -310,14 +552,24 @@ jobs:
           VPS_HOST: ${{ secrets.VPS_HOST }}
           VPS_USER: ${{ secrets.VPS_USER }}
           VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          BACKUP_AGE_RECIPIENT: ${{ secrets.BACKUP_AGE_RECIPIENT }}
+          B2_BUCKET_NAME: ${{ secrets.B2_BUCKET_NAME }}
+          B2_KEY_ID: ${{ secrets.B2_KEY_ID }}
+          B2_APP_KEY: ${{ secrets.B2_APP_KEY }}
         run: |
           set -euo pipefail
           missing=()
           [[ -z "${VPS_HOST}" ]] && missing+=("secrets.VPS_HOST")
           [[ -z "${VPS_USER}" ]] && missing+=("secrets.VPS_USER")
           [[ -z "${VPS_SSH_KEY}" ]] && missing+=("secrets.VPS_SSH_KEY")
+          [[ -z "${DATABASE_URL}" ]] && missing+=("secrets.DATABASE_URL")
+          [[ -z "${BACKUP_AGE_RECIPIENT}" ]] && missing+=("secrets.BACKUP_AGE_RECIPIENT")
+          [[ -z "${B2_BUCKET_NAME}" ]] && missing+=("secrets.B2_BUCKET_NAME")
+          [[ -z "${B2_KEY_ID}" ]] && missing+=("secrets.B2_KEY_ID")
+          [[ -z "${B2_APP_KEY}" ]] && missing+=("secrets.B2_APP_KEY")
           if [[ ${#missing[@]} -gt 0 ]]; then
-            echo "::error::Secrets SSH VDS manquants : ${missing[*]} (voir docs/ops/PRODUCTION_VPS_CLOUDFLARE.md)"
+            echo "::error::Secrets de déploiement manquants : ${missing[*]} (voir docs/ops/PRODUCTION_VPS_CLOUDFLARE.md)"
             exit 1
           fi
 
@@ -339,12 +591,63 @@ jobs:
 
           REMOTE_RELEASE="/opt/leopardo/releases/${TAG}"
           ssh -i ~/.ssh/leopardo_vps -p "${PORT}" "${VPS_USER}@${VPS_HOST}" \
-            "mkdir -p '${REMOTE_RELEASE}/infra' '${REMOTE_RELEASE}/api/docker/postgres'"
+            "mkdir -p '${REMOTE_RELEASE}/infra' '${REMOTE_RELEASE}/api/docker/postgres' '${REMOTE_RELEASE}/api/database/scripts/rls' '${REMOTE_RELEASE}/dev-hub/scripts'"
 
           scp -i ~/.ssh/leopardo_vps -P "${PORT}" -r \
             infra/vps "${VPS_USER}@${VPS_HOST}:${REMOTE_RELEASE}/infra/"
           scp -i ~/.ssh/leopardo_vps -P "${PORT}" -r \
             api/docker/postgres/init "${VPS_USER}@${VPS_HOST}:${REMOTE_RELEASE}/api/docker/postgres/"
+          scp -i ~/.ssh/leopardo_vps -P "${PORT}" \
+            api/database/scripts/rls/create-app-role.sql "${VPS_USER}@${VPS_HOST}:${REMOTE_RELEASE}/api/database/scripts/rls/"
+          scp -i ~/.ssh/leopardo_vps -P "${PORT}" \
+            dev-hub/scripts/backup-store.sh "${VPS_USER}@${VPS_HOST}:${REMOTE_RELEASE}/dev-hub/scripts/backup-store.sh"
+
+      - name: Preserve production settings and initialize VDS env
+        shell: bash
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_SSH_PORT: ${{ secrets.VPS_SSH_PORT }}
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          STANDBY_DATABASE_URL: ${{ secrets.STANDBY_DATABASE_URL }}
+          BACKUP_AGE_RECIPIENT: ${{ secrets.BACKUP_AGE_RECIPIENT }}
+          B2_BUCKET_NAME: ${{ secrets.B2_BUCKET_NAME }}
+          B2_KEY_ID: ${{ secrets.B2_KEY_ID }}
+          B2_APP_KEY: ${{ secrets.B2_APP_KEY }}
+          TAG: ${{ needs.verify.outputs.tag }}
+        run: |
+          set -euo pipefail
+          PORT="${VPS_SSH_PORT:-22}"
+          BACKUP_ENV="$(jq -cn \
+            --arg B2_BUCKET_NAME "${B2_BUCKET_NAME}" \
+            --arg B2_KEY_ID "${B2_KEY_ID}" \
+            --arg B2_APP_KEY "${B2_APP_KEY}" \
+            --arg BACKUP_AGE_RECIPIENT "${BACKUP_AGE_RECIPIENT}" \
+            '{B2_BUCKET_NAME:$B2_BUCKET_NAME,B2_KEY_ID:$B2_KEY_ID,B2_APP_KEY:$B2_APP_KEY,BACKUP_AGE_RECIPIENT:$BACKUP_AGE_RECIPIENT}')"
+          PAYLOAD="$(jq -cn \
+            --argjson backup_env "${BACKUP_ENV}" \
+            --arg database_url "${DATABASE_URL}" \
+            --arg standby_database_url "${STANDBY_DATABASE_URL:-}" \
+            '{backup_env:$backup_env,database_url:$database_url,standby_database_url:$standby_database_url}')"
+
+          printf '%s' "${PAYLOAD}" | ssh -i ~/.ssh/leopardo_vps -p "${PORT}" \
+            "${VPS_USER}@${VPS_HOST}" \
+            "python3 '/opt/leopardo/releases/${TAG}/infra/vps/scripts/ensure-production-env.py'"
+
+      - name: Authenticate VDS to GHCR for this release
+        id: ghcr_login
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_SSH_PORT: ${{ secrets.VPS_SSH_PORT }}
+          GHCR_TOKEN: ${{ github.token }}
+          GHCR_USER: ${{ github.actor }}
+        run: |
+          set -euo pipefail
+          PORT="${VPS_SSH_PORT:-22}"
+          printf '%s' "${GHCR_TOKEN}" | ssh -i ~/.ssh/leopardo_vps -p "${PORT}" \
+            "${VPS_USER}@${VPS_HOST}" \
+            "docker login ghcr.io --username '${GHCR_USER}' --password-stdin"
 
       - name: Deploy & verify health on Ubuntu VDS
         env:
@@ -352,19 +655,44 @@ jobs:
           VPS_USER: ${{ secrets.VPS_USER }}
           VPS_SSH_PORT: ${{ secrets.VPS_SSH_PORT }}
           TAG: ${{ needs.verify.outputs.tag }}
-          IMAGE_REF: ${{ needs.build-api-image.outputs.image_ref }}
+          IMAGE_REF: ${{ needs.resolve-api-image.outputs.image_ref }}
         run: |
           set -euo pipefail
           PORT="${VPS_SSH_PORT:-22}"
           ssh -i ~/.ssh/leopardo_vps -p "${PORT}" "${VPS_USER}@${VPS_HOST}" \
             "bash -s -- '${IMAGE_REF}' '${TAG}'" <<'REMOTE'
           set -euo pipefail
+          trap 'docker logout ghcr.io >/dev/null 2>&1 || true' EXIT
           image_ref="$1"
           tag="$2"
           cd "/opt/leopardo/releases/${tag}"
           chmod +x infra/vps/scripts/*.sh
           bash infra/vps/scripts/deploy-release.sh "${image_ref}" "${tag}"
           REMOTE
+
+      - name: Remove temporary VDS GHCR credentials
+        if: always() && steps.ghcr_login.outcome == 'success'
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_SSH_PORT: ${{ secrets.VPS_SSH_PORT }}
+        run: |
+          set -euo pipefail
+          PORT="${VPS_SSH_PORT:-22}"
+          ssh -i ~/.ssh/leopardo_vps -p "${PORT}" "${VPS_USER}@${VPS_HOST}" \
+            'docker logout ghcr.io >/dev/null 2>&1 || true'
+
+      - name: Add API route to existing Semel Caddy
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_SSH_PORT: ${{ secrets.VPS_SSH_PORT }}
+          TAG: ${{ needs.verify.outputs.tag }}
+        run: |
+          set -euo pipefail
+          PORT="${VPS_SSH_PORT:-22}"
+          ssh -i ~/.ssh/leopardo_vps -p "${PORT}" "${VPS_USER}@${VPS_HOST}" \
+            "bash '/opt/leopardo/releases/${TAG}/infra/vps/scripts/ensure-caddy-api-route.sh'"
 
       - name: Verify public API healthcheck (Cloudflare / Caddy)
         if: vars.PROD_API_BASE_URL != ''
@@ -397,7 +725,7 @@ jobs:
           bash dev-hub/tools/register-github-deployment.sh \
             --environment "Production – api-vps" \
             --sha "${{ needs.verify.outputs.tag_commit }}" \
-            --url "${{ vars.PROD_API_BASE_URL || 'https://api.leopardo-rh.com/api/v1' }}" \
+            --url "${{ vars.PROD_API_BASE_URL || 'https://api.semelsavunma.com.tr/api/v1' }}" \
             --description "API + Worker + Scheduler + Postgres + Redis déployés sur Ubuntu VDS (${{ needs.verify.outputs.tag }})"
 
   # ───────────────────────────────────────────────────────────────────────────
@@ -445,7 +773,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
-          node-version: '20.x'
+          node-version: '22.x'
           cache: 'npm'
           cache-dependency-path: 'front/admin-dashboard/package-lock.json'
 
@@ -506,7 +834,50 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
-          node-version: '20.x'
+          node-version: '22.x'
+
+      - name: Inject kiosk runtime config (config.json + config.js)
+        env:
+          KIOSK_API_BASE_URL: ${{ vars.PROD_API_BASE_URL }}
+          KIOSK_DEVICE_CODE: ${{ secrets.KIOSK_DEVICE_CODE }}
+          KIOSK_TOKEN: ${{ secrets.KIOSK_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [[ -z "${KIOSK_API_BASE_URL}" || -z "${KIOSK_DEVICE_CODE}" ]]; then
+            echo "::warning::Kiosk config non injectée : vars.PROD_API_BASE_URL et secrets.KIOSK_DEVICE_CODE requis (config.json ignoré par git)."
+            exit 0
+          fi
+          python3 - <<'PY'
+          import json, os, pathlib
+          root = pathlib.Path("front/zkteco-kiosk")
+          api = os.environ["KIOSK_API_BASE_URL"].rstrip("/")
+          device = os.environ["KIOSK_DEVICE_CODE"]
+          token = os.environ.get("KIOSK_TOKEN", "")
+          cfg = {
+              "apiBaseUrl": api,
+              "deviceCode": device,
+              "kioskToken": token,
+              "defaultAction": "check_in",
+              "autoSync": True,
+              "syncIntervalSeconds": 60,
+              "punch_methods": None,
+              "demoMode": False,
+          }
+          (root / "config.json").write_text(json.dumps(cfg, indent=2) + "\n", encoding="utf-8")
+          js = (
+              "window.__KIOSK_API_BASE = " + json.dumps(api) + ";\n"
+              "window.__KIOSK_DEVICE_CODE = " + json.dumps(device) + ";\n"
+              "window.__KIOSK_DEFAULT_ACTION = \"check_in\";\n"
+          )
+          (root / "config.js").write_text(js, encoding="utf-8")
+          index = root / "index.html"
+          html = index.read_text(encoding="utf-8")
+          tag = '<script src="./config.js"></script>'
+          if tag not in html:
+              html = html.replace('<script src="./app.js"></script>', tag + '\n  <script src="./app.js"></script>', 1)
+              index.write_text(html, encoding="utf-8")
+          print(f"[kiosk-config] config.json + config.js injectés (deviceCode={device}, api={api})")
+          PY
 
       - name: Deploy Kiosk to Cloudflare Pages (leo-kiosk-prod)
         run: bash infra/cloudflare/deploy-static-pages.sh leo-kiosk-prod front/zkteco-kiosk
@@ -671,53 +1042,36 @@ jobs:
   # ───────────────────────────────────────────────────────────────────────────
   # 7. Les 8 Vitrines Verticales (front/web/*-app) → Cloudflare Workers
   # ───────────────────────────────────────────────────────────────────────────
+  approve-targeted-surfaces:
+    name: Approve targeted Cloudflare production rollout
+    needs: verify
+    if: needs.verify.outputs.targeted == 'true' && needs.verify.outputs.preview == 'false'
+    environment: production
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - run: echo "Candidat Cloudflare validé pour la sélection demandée."
+
   deploy-surfaces-prod:
     name: Deploy ${{ matrix.vertical }} surface to Cloudflare Workers
-    needs: [verify, deploy-api-vps]
+    needs: [verify, deploy-api-vps, approve-targeted-surfaces]
     if: >-
       always() &&
       needs.verify.result == 'success' &&
       needs.verify.outputs.deploy_surfaces == 'true' &&
+      needs.verify.outputs.preview != 'true' &&
+      (needs.verify.outputs.targeted == 'false' || needs.approve-targeted-surfaces.result == 'success') &&
       (needs.deploy-api-vps.result == 'success' || needs.verify.outputs.deploy_api == 'false')
     runs-on: ubuntu-latest
     timeout-minutes: 45
     strategy:
       fail-fast: false
       max-parallel: 4
-      matrix:
-        include:
-          - vertical: restaurant
-            app_dir: front/web/restaurant-app
-            worker_name: leopardo-resto-prod
-            site_url: https://restaurants.leopardo.app
-          - vertical: retail
-            app_dir: front/web/retail-app
-            worker_name: leopardo-retail-prod
-            site_url: https://marche.leopardo.app
-          - vertical: hospitality
-            app_dir: front/web/hospitality-app
-            worker_name: leopardo-hospitality-prod
-            site_url: https://sejours.leopardo.app
-          - vertical: trade
-            app_dir: front/web/trade-app
-            worker_name: leopardo-trade-prod
-            site_url: https://entreprises.leopardo.app
-          - vertical: travel
-            app_dir: front/web/travel-app
-            worker_name: leopardo-travel-prod
-            site_url: https://voyages.leopardo.app
-          - vertical: pharmacy
-            app_dir: front/web/pharmacy-app
-            worker_name: leopardo-pharmacy-prod
-            site_url: https://pharmax.leopardo.app
-          - vertical: vtc
-            app_dir: front/web/vtc-app
-            worker_name: leopardo-vtc-prod
-            site_url: https://mobilite.leopardo.app
-          - vertical: careers
-            app_dir: front/web/careers-app
-            worker_name: leopardo-careers-prod
-            site_url: https://carrieres.leopardo.app
+      matrix: ${{ fromJSON(needs.verify.outputs.matrix || '{"include":[]}') }}
+    concurrency:
+      group: leopardo-prod-worker-${{ matrix.worker_name }}
+      cancel-in-progress: false
     env:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_PROD_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_PROD_ACCOUNT_ID }}
@@ -726,7 +1080,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           lfs: false
-          ref: ${{ needs.verify.outputs.tag }}
+          ref: ${{ needs.verify.outputs.tag_commit }}
           fetch-depth: 1
 
       - name: Setup Node.js
@@ -736,24 +1090,78 @@ jobs:
           cache: 'npm'
           cache-dependency-path: 'front/web/package-lock.json'
 
+      - name: Cloudflare active versions before publication
+        id: before_publish
+        if: needs.verify.outputs.targeted == 'true'
+        shell: bash
+        env:
+          WORKER_NAME: ${{ matrix.worker_name }}
+        run: |
+          set -euo pipefail
+          [[ -n "${CLOUDFLARE_API_TOKEN}" && "${CLOUDFLARE_ACCOUNT_ID}" =~ ^[a-fA-F0-9]{32}$ && "${WORKER_NAME}" =~ ^[a-z0-9-]+$ ]]
+          DEPLOYMENT=$(curl --fail --silent --show-error --max-time 20 \
+            -H "Authorization: Bearer ${CLOUDFLARE_API_TOKEN}" \
+            "https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/workers/scripts/${WORKER_NAME}/deployments" |
+            node infra/cloudflare/read-active-worker-deployment.mjs)
+          {
+            echo "### Cloudflare active versions before publication: ${WORKER_NAME}"
+            echo "${DEPLOYMENT}"
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+
       - name: Build & deploy ${{ matrix.vertical }} to Cloudflare Workers
         id: deploy
         env:
           API_BASE: ${{ vars.PROD_API_BASE_URL }}
           SITE_URL: ${{ matrix.site_url }}
+          PORTAL_URL: ${{ matrix.portal_url }}
+          DASHBOARD_URL: ${{ matrix.dashboard_url }}
         run: |
           set -euo pipefail
           [[ -n "${CLOUDFLARE_API_TOKEN}" && -n "${CLOUDFLARE_ACCOUNT_ID}" && -n "${API_BASE}" ]] || {
             echo "::error::CLOUDFLARE_PROD_API_TOKEN, CLOUDFLARE_PROD_ACCOUNT_ID et vars.PROD_API_BASE_URL requis."
             exit 1
           }
+          EXTRA=()
+          if [[ -n "${PORTAL_URL}" && -n "${DASHBOARD_URL}" ]]; then
+            EXTRA+=(--portal-url "${PORTAL_URL}" --dashboard-url "${DASHBOARD_URL}")
+          fi
           node infra/cloudflare/deploy-nextjs-cf.mjs \
             --app-dir "${{ matrix.app_dir }}" \
             --install-dir front/web \
             --worker-name "${{ matrix.worker_name }}" \
             --api-base-url "${API_BASE}" \
             --site-url "${SITE_URL}" \
-            --pre-build-script scripts/sync-public-assets.mjs
+            --pre-build-script scripts/sync-public-assets.mjs \
+            "${EXTRA[@]}"
+
+      - name: Verify professional entrypoints
+        if: needs.verify.outputs.targeted == 'true'
+        env:
+          SURFACE: ${{ matrix.vertical }}
+          SITE_URL: ${{ matrix.site_url }}
+          PORTAL_URL: ${{ matrix.portal_url }}
+          DASHBOARD_URL: ${{ matrix.dashboard_url }}
+        run: |
+          set -euo pipefail
+          node infra/cloudflare/smoke-professional-surface.mjs "${SURFACE}" "${SITE_URL}" "${PORTAL_URL}" "${DASHBOARD_URL}" | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Cloudflare active versions after publication attempt
+        id: after_publish
+        if: always() && needs.verify.outputs.targeted == 'true' && steps.before_publish.outcome == 'success' && steps.deploy.outcome != 'skipped'
+        shell: bash
+        env:
+          WORKER_NAME: ${{ matrix.worker_name }}
+        run: |
+          set -euo pipefail
+          [[ -n "${CLOUDFLARE_API_TOKEN}" && "${CLOUDFLARE_ACCOUNT_ID}" =~ ^[a-fA-F0-9]{32}$ && "${WORKER_NAME}" =~ ^[a-z0-9-]+$ ]]
+          DEPLOYMENT=$(curl --fail --silent --show-error --max-time 20 \
+            -H "Authorization: Bearer ${CLOUDFLARE_API_TOKEN}" \
+            "https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/workers/scripts/${WORKER_NAME}/deployments" |
+            node infra/cloudflare/read-active-worker-deployment.mjs)
+          {
+            echo "### Cloudflare active versions after publication attempt: ${WORKER_NAME}"
+            echo "${DEPLOYMENT}"
+          } | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Register GitHub Deployment (surface-${{ matrix.vertical }})
         if: success()
@@ -763,7 +1171,7 @@ jobs:
           bash dev-hub/tools/register-github-deployment.sh \
             --environment "Production – surface-${{ matrix.vertical }}" \
             --sha "${{ needs.verify.outputs.tag_commit }}" \
-            --url "${{ steps.deploy.outputs.worker_url || matrix.site_url }}" \
+            --url "${{ (needs.verify.outputs.targeted == 'true' && matrix.site_url) || steps.deploy.outputs.worker_url || matrix.site_url }}" \
             --description "Vitrine ${{ matrix.vertical }} déployée sur Cloudflare Workers (${{ needs.verify.outputs.tag }})"
 
   # ───────────────────────────────────────────────────────────────────────────
@@ -773,13 +1181,14 @@ jobs:
     name: Production deployment verdict
     needs:
       - verify
-      - build-api-image
+      - resolve-api-image
       - deploy-api-vps
       - deploy-admin-prod
       - deploy-kiosk-prod
       - deploy-web-prod
       - deploy-dashboard-prod
       - deploy-surfaces-prod
+      - approve-targeted-surfaces
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -795,18 +1204,24 @@ jobs:
             echo "| Cible | Résultat |"
             echo "|---|---|"
             echo "| Verify tag & checks | \`${{ needs.verify.result }}\` |"
-            echo "| API Docker image (GHCR) | \`${{ needs.build-api-image.result }}\` |"
+            echo "| Manifeste image API (GHCR) | \`${{ needs.resolve-api-image.result }}\` |"
             echo "| API + Postgres + Redis + Worker + Scheduler (Ubuntu VDS) | \`${{ needs.deploy-api-vps.result }}\` |"
             echo "| Admin Dashboard (Cloudflare Pages) | \`${{ needs.deploy-admin-prod.result }}\` |"
             echo "| ZKTeco Kiosk (Cloudflare Pages) | \`${{ needs.deploy-kiosk-prod.result }}\` |"
             echo "| Web Portal front/web (Cloudflare Workers) | \`${{ needs.deploy-web-prod.result }}\` |"
             echo "| Pro Dashboard front/dashboard (Cloudflare Workers) | \`${{ needs.deploy-dashboard-prod.result }}\` |"
-            echo "| 8 Vitrines Verticales (Cloudflare Workers) | \`${{ needs.deploy-surfaces-prod.result }}\` |"
+            echo "| Vitrines sélectionnées (Cloudflare Workers) | \`${{ needs.deploy-surfaces-prod.result }}\` |"
           } >> "$GITHUB_STEP_SUMMARY"
+
+          if [[ "${{ needs.verify.outputs.targeted }}" == "true" && "${{ needs.verify.outputs.preview }}" != "true" &&
+                "${{ needs.deploy-surfaces-prod.result }}" != "success" ]]; then
+            echo "::error::Publication ciblée non validée : aucun résultat positif pour les vitrines demandées."
+            exit 1
+          fi
 
           for r in \
             "${{ needs.verify.result }}" \
-            "${{ needs.build-api-image.result }}" \
+            "${{ needs.resolve-api-image.result }}" \
             "${{ needs.deploy-api-vps.result }}" \
             "${{ needs.deploy-admin-prod.result }}" \
             "${{ needs.deploy-kiosk-prod.result }}" \

@@ -11,6 +11,10 @@
 > Scope: repository-level secrets (Settings → Secrets and variables → Actions)
 > unless a "Scope" column entry says otherwise (e.g. GitHub Environments).
 
+Les releases mobiles Android sont lancées explicitement via
+`workflow_dispatch` dans `mobile-distribute.yml`. Les tags semver `vX.Y.Z`
+publient l'API et ne déclenchent pas de distribution Firebase ou Google Play.
+
 ## Complément 2026-10-18 — haute disponibilité prod (#8670)
 
 | Secret / Variable | Used by | Purpose | Required? |
@@ -20,8 +24,8 @@
 | `GITHUB_STACK_SWITCH_TOKEN` (secret d'**application**, pas de workflow) | `StackRegistryService` / bouton Super Admin `POST /platform/infra/stack-switch` | Jeton GitHub fine-grained limité à ce dépôt (`Contents: read` + `Actions: write`) utilisé pour émettre le `repository_dispatch` `stack-switch`. Absent = bouton désactivé et 503 côté API (fail-closed). **Ne jamais utiliser un PAT `repo` classique** | Optional (écran en lecture seule sinon) |
 | `PROD_STACK_B_ENABLED` (variable) | `deploy-prod.yml` | Interrupteur du fan-out vers la stack prod B. Tant qu'il n'est pas `'true'`, aucun job B ne s'exécute et un secret B manquant ne peut pas casser la release prod | Default : absent = désactivé |
 | `PROD_RENDER_SERVICE_B_URL` (variable) | `deploy-prod.yml`, environnement `production` | URL publique du service Render B, affichée comme lien d'environnement sur le job B | — |
-| `PROD_ACTIVE_STACK` (variable) | `scripts/stack-switch.sh --tier prod`, `prod-keepalive.yml`, `stack-switch.yml` | Pointeur runtime de la stack prod active (`a`/`b`). Écrit par la bascule ; le registre `deploy/prod-stacks.json` reste la source documentaire | Default `a` |
-| `PROD_API_BASE_URL` / `PROD_WEB_URL` / `PROD_ADMIN_URL` (variables) | `scripts/stack-switch.sh --tier prod` | URLs des surfaces de la stack prod active, réécrites à chaque bascule (les workflows de déploiement continuent d'utiliser `secrets.PROD_RENDER_API_BASE_URL`) | — |
+| `PROD_ACTIVE_STACK` (legacy) | Ancien pointeur A/B | Conservé pour le registre historique; `stack-switch.yml` et `scripts/stack-switch.sh` refusent désormais les bascules Render en production. `PROD_API_BASE_URL` est la cible API de production. | Historique |
+| `PROD_API_BASE_URL` (variable) | `deploy-prod.yml`, `prod-keepalive.yml`, `stack-consumption-report.yml` | URL de base de l’API de production sur le VDS (`https://api.semelsavunma.com.tr/api/v1`); cible de déploiement, de watchdog et du rapport de santé | Required for prod deploys |
 
 > **Rotation** : `GITHUB_STACK_SWITCH_TOKEN` se révoque depuis le compte GitHub
 > propriétaire des fine-grained tokens. Il ne donne accès ni aux secrets du
@@ -177,8 +181,8 @@ Ils ne sont donc pas nécessaires pour contribuer.
 | Secret | Used by | Purpose | Required? |
 |---|---|---|---|
 | `RENDER_PROD_API_KEY` | `deploy-prod.yml` | Clé API Render : déclenche le déploiement du service prod et l'enregistre comme cible de rollback | Required for production deploys |
-| `RENDER_PROD_SERVICE_ID` | `deploy-prod.yml` | Identifiant du service Render de production (`leopardo-prod`) | Required for production deploys |
-| `PROD_RENDER_API_BASE_URL` | `deploy-prod.yml` | Base URL de l'API de production, utilisée par le healthcheck post-déploiement | Required for production deploys |
+| `RENDER_PROD_SERVICE_ID` | `stack-consumption-report.yml`, `database-backup.yml`, `db-standby-failover.yml`, `deploy-main-catchup.yml` | Identifiant du service Render historique; ne désigne plus l’API active, qui est sur le VDS. Les usages restants sont limités au suivi et aux runbooks legacy. | Required only by legacy workflows |
+| `PROD_RENDER_API_BASE_URL` | `deploy-prod.yml` | URL publique de l'API applicative Render, utilisée par le healthcheck post-déploiement ; ce n'est pas l'API de gestion Render | Required for production deploys |
 | `VERCEL_PROD_TOKEN` | `deploy-prod.yml` | Token CLI Vercel pour déployer la vitrine de production (`--prebuilt --prod`) | Required for production web deploys |
 | `VERCEL_PROD_ORG_ID` | `deploy-prod.yml` | Organisation Vercel cible | Required for production web deploys |
 | `VERCEL_PROD_PROJECT_ID` | `deploy-prod.yml` | Projet Vercel cible (`front/web`) | Required for production web deploys |
@@ -293,7 +297,7 @@ Les identifiants explicitement utilisés par le workflow sont :
 | `DEV_API_PROXY_BASE_URL` | `deploy-admin-dashboard.yml` | **URL du proxy STABLE du front web dev** injectée comme `VITE_API_PROXY_BASE_URL` dans le build du dashboard admin (#8707). Le dashboard appelle ce proxy au lieu d'une URL Render brute : la cible d'API est choisie au runtime (`API_PROXY_TARGET` > `BACKEND_API_URL` > `NEXT_PUBLIC_API_URL`), donc une bascule de stack ne demande plus aucun rebuild du front. Variable optionnelle : à défaut, le workflow retombe sur `https://gestionemployer-backend.vercel.app/api/v1` | Changer cette valeur n'a de sens que si le proxy lui-même déménage — pour changer d'API, modifier `API_PROXY_TARGET` côté Vercel |
 | `DEV_WEB_URL` / `DEV_ADMIN_URL` | `launch-observability-smoke.yml`, `e2e-staging.yml`, `admin-pages-deploy-guard.yml` | URLs du portail et de l'admin du tier dev pour les sondes | Valeurs codées en dur |
 | `PROD_API_BASE_URL` | `desktop-distribute.yml` | Base URL de l'API prod pour les builds desktop | — |
-| `PROD_WEB_PROD_URL` / `PROD_ADMIN_PROD_URL` / `PROD_RENDER_SERVICE_URL` | `deploy-prod.yml` | URLs de contrôle post-déploiement (vitrine, admin, service Render) | — |
+| `PROD_WEB_PROD_URL` / `PROD_ADMIN_PROD_URL` / `PROD_RENDER_SERVICE_URL` | `deploy-prod.yml` | URLs de contrôle post-déploiement; `PROD_RENDER_SERVICE_URL` identifie un service Render historique, pas l’API actuelle | — |
 | `E2E_MAILCATCHER_URL` | `e2e-staging.yml` | URL du collecteur d'e-mails utilisé par les E2E | — |
 | `NEXT_PUBLIC_SITE_URL` | `web-marketing-ci.yml` | URL publique de la vitrine injectée au build | — |
 | `MERGE_DAILY_QUOTA` | `merge-quota-guard.yml` | Nombre maximal de merges sur `main` par 24 h | `25` |
@@ -355,16 +359,25 @@ Voir `docs/ops/BASCULE_PROCEDURE.md` et `docs/ops/DEV_STACK_ROTATION.md`.
 |---|---|---|---|
 | `VPS_HOST` (secret) | `deploy-prod.yml` (`deploy-api-vps`) | IP ou nom d'hôte du VDS Ubuntu cible (`/opt/leopardo`, cohabitation avec `/opt/semel`) | Required for VDS API deploy |
 | `VPS_USER` (secret) | `deploy-prod.yml` (`deploy-api-vps`) | Utilisateur SSH de déploiement sur le VDS (membre du groupe `docker`) | Required for VDS API deploy |
-| `VPS_SSH_KEY` (secret) | `deploy-prod.yml` (`deploy-api-vps`) | Clé privée SSH utilisée par GitHub Actions pour pousser le bundle et exécuter `deploy-release.sh` | Required for VDS API deploy |
+| `VPS_SSH_KEY` (secret) | `deploy-prod.yml` (`deploy-api-vps`) | Clé privée SSH utilisée par GitHub Actions pour pousser le bundle et exécuter `deploy-release.sh`; sa clé publique doit figurer dans `~/.ssh/authorized_keys` du compte `VPS_USER` | Required for VDS API deploy |
 | `VPS_SSH_PORT` (secret) | `deploy-prod.yml` (`deploy-api-vps`) | Port SSH du VDS | Optional (défaut `22`) |
+| `RENDER_PROD_API_KEY` + `RENDER_PROD_SERVICE_ID` (secrets) | `deploy-prod.yml` (`deploy-api-vps`) | Lecture de l’`APP_KEY` et de la base actuellement servies par Render, pour les préserver sur le VDS | Required for first VDS API deploy |
+| `DATABASE_URL` + `STANDBY_DATABASE_URL` (secrets) | `deploy-prod.yml`, `database-backup.yml` | Autoriser seulement la base primaire ou secours connue; la base live de Render est conservée | Required for VDS API deploy (standby optional if not provisioned) |
+| `BACKUP_AGE_RECIPIENT`, `B2_BUCKET_NAME`, `B2_KEY_ID`, `B2_APP_KEY` (secrets) | `deploy-prod.yml` (`deploy-api-vps`), `database-backup.yml` | Snapshot chiffré de la base live avant chaque migration et sauvegarde nocturne depuis le VDS | Required for VDS API deploy |
 | `CLOUDFLARE_PROD_API_TOKEN` (secret) | `deploy-prod.yml` (`deploy-admin-prod`, `deploy-kiosk-prod`, `deploy-web-prod`, `deploy-dashboard-prod`, `deploy-surfaces-prod`) | Token API du compte Cloudflare dédié **Fronts** (Pages:Edit + Workers Scripts:Edit) | Required for Cloudflare fronts deploy |
 | `CLOUDFLARE_PROD_ACCOUNT_ID` (secret) | `deploy-prod.yml` (idem) | Account ID du compte Cloudflare dédié **Fronts** | Required for Cloudflare fronts deploy |
 | `CLOUDFLARE_R2_ACCOUNT_ID` (hors CI, `setup-r2.sh`) | `infra/cloudflare/r2-storage/setup-r2.sh`, `/opt/leopardo/.env` | Account ID du compte Cloudflare dédié **Fichiers** (R2 Object Storage) | Required on VDS `.env` & R2 setup |
 | `CLOUDFLARE_R2_API_TOKEN` (hors CI, `setup-r2.sh`) | `infra/cloudflare/r2-storage/setup-r2.sh` | Token API Cloudflare (R2 Storage:Edit) pour créer les buckets `leopardo-prod-files`, `leopardo-prod-library`, `leopardo-prod-backups` | Required for initial R2 setup |
-| `PROD_API_BASE_URL` (variable) | `deploy-prod.yml` | URL publique de l'API prod sur le VDS (ex. `https://api.leopardo-rh.com/api/v1`) injectée dans tous les fronts Cloudflare | Required for prod deploys |
+| `PROD_API_BASE_URL` (variable) | `deploy-prod.yml`, `prod-keepalive.yml`, `stack-consumption-report.yml` | URL de base de l’API de production sur le VDS (`https://api.semelsavunma.com.tr/api/v1`); cible de déploiement, de watchdog et du rapport de santé | Required for prod deploys |
 | `PROD_WEB_PROD_URL` (variable) | `deploy-prod.yml` (`deploy-web-prod`, `deploy-admin-prod`) | URL publique du portail web `front/web` sur Cloudflare Workers | Optional (défaut `https://leopardo-rh.com`) |
 | `PROD_DASHBOARD_URL` (variable) | `deploy-prod.yml` (`deploy-web-prod`, `deploy-dashboard-prod`) | URL publique de l'espace entreprise `front/dashboard` sur Cloudflare Workers | Optional (défaut `https://app.leopardo-rh.com`) |
 | `PROD_ADMIN_PROD_URL` (variable) | `deploy-prod.yml` (`deploy-admin-prod`) | URL publique de l'admin `front/admin-dashboard` sur Cloudflare Pages | Optional (défaut `https://leo-admin-prod.pages.dev`) |
+| `PROD_ZEAT_SITE_URL` (variable) | deploy-prod.yml, Zeat/Gvoyage | Origine HTTPS Zeat ; mise à jour lors d’une bascule validée, sans rotation de secret | Facultative ; défaut `https://leopardo-resto-prod.leopardo-prod.workers.dev` |
+| `PROD_GVOYAGE_SITE_URL` (variable) | deploy-prod.yml, Zeat/Gvoyage | Origine HTTPS Gvoyage ; mise à jour lors d’une bascule validée, sans rotation de secret | Facultative ; défaut `https://leopardo-travel-prod.leopardo-prod.workers.dev` |
+| `PROD_SURFACES_PORTAL_ORIGIN` (variable) | deploy-prod.yml, Zeat/Gvoyage | Origine HTTPS du portail commun ; mise à jour lors d’une bascule validée, sans rotation de secret | Facultative ; défaut `https://leopardo-web-prod.leopardo-prod.workers.dev` |
+| `PROD_SURFACES_DASHBOARD_ORIGIN` (variable) | deploy-prod.yml, Zeat/Gvoyage | Origine HTTPS du dashboard professionnel ; mise à jour lors d’une bascule validée, sans rotation de secret | Facultative ; défaut `https://leopardo-dashboard-prod.leopardo-prod.workers.dev` |
 | `PROD_KIOSK_URL` (variable) | `deploy-prod.yml` (`deploy-kiosk-prod`) | URL publique du kiosque ZKTeco sur Cloudflare Pages | Optional (défaut `https://leo-kiosk-prod.pages.dev`) |
+| `KIOSK_DEVICE_CODE` (secret) | `deploy-prod.yml` (`deploy-kiosk-prod`) | Code du kiosque injecté dans `front/zkteco-kiosk/config.json` et `config.js` pour configurer la borne de production. Il est intégré à la configuration livrée au navigateur : il identifie la borne et ne remplace pas son jeton d'authentification. | Required pour injecter la configuration production; sans lui, l'étape est ignorée avec avertissement. Régénérer/révoquer l'appareil dans l'espace de gestion des kiosques, mettre à jour le secret puis redéployer. |
+| `KIOSK_TOKEN` (secret) | `deploy-prod.yml` (`deploy-kiosk-prod`) | Jeton de l'appareil injecté dans `front/zkteco-kiosk/config.json` pour les appels API protégés du kiosque. La configuration est distribuée au navigateur : utiliser un jeton limité à cette borne, jamais un jeton utilisateur ou partagé entre appareils. | Facultatif dans le script d'injection; requis si les routes utilisées par la borne exigent le jeton. Après rotation via `POST /api/v1/kiosks/{kiosk}/rotate-token`, mettre à jour ce secret et redéployer la borne. |
 
 Voir le runbook complet : `docs/ops/PRODUCTION_VPS_CLOUDFLARE.md`.

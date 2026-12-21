@@ -116,6 +116,7 @@ class FundraisingPublicFlowTest extends TestCase
 
         // 1. Contribution sandbox mobile money (push USSD simulé).
         $contribute = $this->postJson('/api/v1/public/fundraisers/aide-fatou-abc123/contribute', [
+            'idempotency_key' => (string) \Illuminate\Support\Str::uuid(),
             'amount' => 5000,
             'payment_method' => 'mobile_money',
             'contributor_name' => 'Moussa Diop',
@@ -162,6 +163,7 @@ class FundraisingPublicFlowTest extends TestCase
         $this->publishedFundraiser($company);
 
         $contribute = $this->postJson('/api/v1/public/fundraisers/aide-fatou-abc123/contribute', [
+            'idempotency_key' => (string) \Illuminate\Support\Str::uuid(),
             'amount' => 10000,
             'payment_method' => 'mobile_money',
             'contributor_name' => 'Donateur Secret',
@@ -184,6 +186,7 @@ class FundraisingPublicFlowTest extends TestCase
 
         // Honeypot rempli → 422.
         $this->postJson('/api/v1/public/fundraisers/aide-fatou-abc123/contribute', [
+            'idempotency_key' => (string) \Illuminate\Support\Str::uuid(),
             'amount' => 5000,
             'payment_method' => 'mobile_money',
             'contributor_phone' => '+221770000003',
@@ -192,6 +195,7 @@ class FundraisingPublicFlowTest extends TestCase
 
         // Sous le min_amount de la cagnotte (1000) → 422 INVALID_CONTRIBUTION_AMOUNT.
         $this->postJson('/api/v1/public/fundraisers/aide-fatou-abc123/contribute', [
+            'idempotency_key' => (string) \Illuminate\Support\Str::uuid(),
             'amount' => 100,
             'payment_method' => 'mobile_money',
             'contributor_phone' => '+221770000003',
@@ -200,6 +204,7 @@ class FundraisingPublicFlowTest extends TestCase
 
         // Mobile money sans téléphone → 422 (validation).
         $this->postJson('/api/v1/public/fundraisers/aide-fatou-abc123/contribute', [
+            'idempotency_key' => (string) \Illuminate\Support\Str::uuid(),
             'amount' => 5000,
             'payment_method' => 'mobile_money',
         ])->assertStatus(422);
@@ -207,6 +212,7 @@ class FundraisingPublicFlowTest extends TestCase
         // Carte bancaire sans clé Stripe configurée → 503 fail-closed.
         config(['fundraising.stripe.secret_key' => '']);
         $this->postJson('/api/v1/public/fundraisers/aide-fatou-abc123/contribute', [
+            'idempotency_key' => (string) \Illuminate\Support\Str::uuid(),
             'amount' => 5000,
             'payment_method' => 'card',
         ])->assertStatus(503)
@@ -220,6 +226,7 @@ class FundraisingPublicFlowTest extends TestCase
 
         // Une contribution en cours AVANT le kill switch.
         $contribute = $this->postJson('/api/v1/public/fundraisers/aide-fatou-abc123/contribute', [
+            'idempotency_key' => (string) \Illuminate\Support\Str::uuid(),
             'amount' => 5000,
             'payment_method' => 'mobile_money',
             'contributor_phone' => '+221770000009',
@@ -234,6 +241,7 @@ class FundraisingPublicFlowTest extends TestCase
 
         $this->getJson('/api/v1/public/fundraisers/aide-fatou-abc123')->assertStatus(404);
         $this->postJson('/api/v1/public/fundraisers/aide-fatou-abc123/contribute', [
+            'idempotency_key' => (string) \Illuminate\Support\Str::uuid(),
             'amount' => 5000,
             'payment_method' => 'mobile_money',
             'contributor_phone' => '+221770000004',
@@ -265,6 +273,7 @@ class FundraisingPublicFlowTest extends TestCase
         ]);
 
         $contribute = $this->postJson('/api/v1/public/fundraisers/aide-fatou-abc123/contribute', [
+            'idempotency_key' => (string) \Illuminate\Support\Str::uuid(),
             'amount' => 5000,
             'payment_method' => 'card',
             'contributor_name' => 'Payeur Carte',
@@ -319,6 +328,7 @@ class FundraisingPublicFlowTest extends TestCase
         $this->publishedFundraiser($company); // goal 20000
 
         $first = $this->postJson('/api/v1/public/fundraisers/aide-fatou-abc123/contribute', [
+            'idempotency_key' => (string) \Illuminate\Support\Str::uuid(),
             'amount' => 20000,
             'payment_method' => 'mobile_money',
             'contributor_phone' => '+221770000010',
@@ -333,6 +343,7 @@ class FundraisingPublicFlowTest extends TestCase
 
         // …et continue d'accepter les contributions.
         $this->postJson('/api/v1/public/fundraisers/aide-fatou-abc123/contribute', [
+            'idempotency_key' => (string) \Illuminate\Support\Str::uuid(),
             'amount' => 5000,
             'payment_method' => 'mobile_money',
             'contributor_phone' => '+221770000011',
@@ -346,6 +357,7 @@ class FundraisingPublicFlowTest extends TestCase
 
         // Collecte de 5000 via sandbox.
         $contribute = $this->postJson('/api/v1/public/fundraisers/aide-fatou-abc123/contribute', [
+            'idempotency_key' => (string) \Illuminate\Support\Str::uuid(),
             'amount' => 5000,
             'payment_method' => 'mobile_money',
             'contributor_phone' => '+221770000005',
@@ -411,6 +423,7 @@ class FundraisingPublicFlowTest extends TestCase
 
         // Contribution espèces : pending jusqu'à confirmation du responsable.
         $contribute = $this->postJson('/api/v1/public/fundraisers/aide-fatou-abc123/contribute', [
+            'idempotency_key' => (string) \Illuminate\Support\Str::uuid(),
             'amount' => 3000,
             'payment_method' => 'cash',
             'contributor_name' => 'Voisin Solidaire',
