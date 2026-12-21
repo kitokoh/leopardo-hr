@@ -56,6 +56,12 @@ Le poste local peut maintenant lancer les trois surfaces Verinox avec `npm run d
 
 Le contrôle du site de référence le 19 décembre a aussi relevé des URL publiques pour les variantes Windows, revendeur, colocation, SSL, procédures et transfert de domaines. Les redirections permanentes ont été complétées vers la rubrique équivalente ou les coordonnées Verinox lorsque le produit n’a pas encore de fiche raccordée. `/panel` et `/panel/giris` mènent à la console client indépendante. Le build public et le smoke ciblé passent : 23 routes, 35 redirections, refus des mutations de contact d’origine étrangère, sitemap et robots. Les anciennes URL internes du panneau (factures, DNS, services, etc.) ne sont pas redirigées tant que leur parité n’existe pas; les implémenter reste requis avant toute bascule complète.
 
+## Vérifications web supplémentaires — 21 décembre 2026
+
+Les huit vitrines métiers (restaurant, retail, hôtellerie, entreprises, voyage, pharmacie, mobilité et carrières) passent leur build de production avec les URL canoniques définies par la CI; leurs huit smoke tests valident le manifeste et le refus des routes des autres identités. Les trois surfaces Verinox passent également leurs smoke tests d’origine, d’authentification et de non-indexation. Le web principal compile 158 routes et `/business` ainsi que `/decouvrir` répondent HTTP 200 en smoke. Ce build local a utilisé `https://example.invalid` uniquement pour éviter d’inventer une URL de marque; il ne constitue pas un artefact à déployer.
+
+Les fontes Inter, Fraunces, Manrope et Space Grotesk sont maintenant auto-hébergées dans les frontends qui les utilisent, avec licences OFL versionnées. Le build n’a plus besoin de joindre Google Fonts. Le dashboard principal passe lint, TypeScript et un build webpack de 141 routes; Turbopack a échoué localement à la création d’un processus sous Windows/Node 26, sans empêcher webpack de terminer. Sa CI transmet maintenant `vars.NEXT_PUBLIC_SITE_URL` comme le web principal; l’exécution distante sous Node 20 reste nécessaire pour fermer ce contrôle.
+
 ## Règle de suivi
 
 Mettre à jour le statut et les critères de cette feuille à chaque tranche. Avant de quitter « développement », inventorier les écarts entre architecture cible et code et traiter les fonctionnalités locales terminables. Après développement seulement, exécuter les critères de la phase 10, corriger, puis re-mesurer le SHA final. La phase 11 reste en dernier et le déploiement reste différé tant qu’il n’est pas explicitement demandé.

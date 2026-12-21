@@ -1,4 +1,4 @@
-import { Fraunces, Manrope, Space_Grotesk } from 'next/font/google';
+import localFont from 'next/font/local';
 
 /**
  * Polices des vitrines grand public — une famille par `typographyStyle`.
@@ -25,7 +25,8 @@ import { Fraunces, Manrope, Space_Grotesk } from 'next/font/google';
  * famille ; le navigateur ne télécharge un fichier que si la classe qui le
  * référence est posée sur un élément. Une vitrine ne paie donc qu'une famille
  * (~30-70 kB WOFF2 latin), pas trois — le budget de 150 kB d'ADR-0038 §5 est
- * respecté par surface.
+ * respecté par surface. Les fichiers et leurs licences OFL sont versionnés
+ * sous `src/assets/fonts`, sans dépendance réseau à la compilation.
  *
  * ## Ce que ce fichier n'est pas
  *
@@ -36,25 +37,30 @@ import { Fraunces, Manrope, Space_Grotesk } from 'next/font/google';
  */
 
 /** `editorial` — registre chaleureux, à empattements (restauration, hôtellerie). */
-export const editorialFont = Fraunces({
-  subsets: ['latin'],
+export const editorialFont = localFont({
+  src: '../assets/fonts/Fraunces-Latin-Variable.woff2',
+  weight: '100 900',
+  style: 'normal',
   variable: '--font-surface-editorial',
   display: 'swap',
-  axes: ['SOFT', 'WONK'],
   fallback: ['Georgia', 'Times New Roman', 'serif'],
 });
 
 /** `geometric` — registre géométrique, sans empattements (marché, voyage, mobilité). */
-export const geometricFont = Space_Grotesk({
-  subsets: ['latin'],
+export const geometricFont = localFont({
+  src: '../assets/fonts/SpaceGrotesk-Latin-Variable.woff2',
+  weight: '300 700',
+  style: 'normal',
   variable: '--font-surface-geometric',
   display: 'swap',
   fallback: ['Aptos', 'Segoe UI Variable', 'system-ui', 'sans-serif'],
 });
 
 /** `modern` — registre contemporain, sans empattements (B2B, pharmacie, emploi). */
-export const modernFont = Manrope({
-  subsets: ['latin'],
+export const modernFont = localFont({
+  src: '../assets/fonts/Manrope-Latin-Variable.woff2',
+  weight: '200 800',
+  style: 'normal',
   variable: '--font-surface-modern',
   display: 'swap',
   fallback: ['Aptos', 'Segoe UI Variable', 'system-ui', 'sans-serif'],
