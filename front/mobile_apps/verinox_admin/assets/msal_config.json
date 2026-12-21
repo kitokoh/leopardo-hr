@@ -1,0 +1,15 @@
+{
+  "authorization_user_agent": "BROWSER",
+  "account_mode": "SINGLE",
+  "broker_redirect_uri_registered": false,
+  "authorities": [
+    {
+      "type": "AAD",
+      "audience": {
+        "type": "AzureADMultipleOrgs",
+        "tenant_id": "common"
+      },
+      "default": true
+    }
+  ]
+}

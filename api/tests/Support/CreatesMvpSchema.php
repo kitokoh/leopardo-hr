@@ -1066,6 +1066,13 @@ trait CreatesMvpSchema
             $table->timestampTz('last_login_at')->nullable();
             $table->timestampTz('created_at')->nullable();
         });
+        Schema::create('platform_identity_provider_settings', function (Blueprint $table): void {
+            $table->unsignedSmallInteger('id')->primary();
+            $table->text('settings');
+            $table->string('updated_by', 180)->nullable();
+            $table->timestampTz('created_at')->useCurrent();
+            $table->timestampTz('updated_at')->useCurrent();
+        });
         Schema::create('user_invitations', function (Blueprint $table): void {
             $table->uuid('id')->primary();
             $table->uuid('company_id');
@@ -1399,6 +1406,8 @@ trait CreatesMvpSchema
 
     private function dropPostgresPublicTables(): void
     {
+        DB::statement('DROP TABLE IF EXISTS public.platform_identity_provider_settings CASCADE');
+        DB::statement('DROP TABLE IF EXISTS public.platform_password_reset_tokens CASCADE');
         DB::statement('DROP TABLE IF EXISTS public.user_invitations CASCADE');
         DB::statement('DROP TABLE IF EXISTS public.super_admins CASCADE');
         DB::statement('DROP TABLE IF EXISTS public.user_lookups CASCADE');
@@ -1742,6 +1751,22 @@ trait CreatesMvpSchema
             });
         }
 
+        if (! Schema::hasTable('public.platform_password_reset_tokens')) {
+            Schema::create('public.platform_password_reset_tokens', function (Blueprint $table): void {
+                $table->id();
+                $table->foreignId('super_admin_id')
+                    ->references('id')
+                    ->on('public.super_admins')
+                    ->cascadeOnDelete();
+                $table->char('token_hash', 64)->unique();
+                $table->timestampTz('expires_at');
+                $table->timestampTz('used_at')->nullable();
+                $table->timestampTz('created_at')->useCurrent();
+
+                $table->index(['super_admin_id', 'expires_at'], 'platform_password_reset_admin_expiry_index');
+            });
+        }
+
         if (! Schema::hasTable('public.platform_support_messages')) {
             Schema::create('public.platform_support_messages', function (Blueprint $table): void {
                 $table->id();
@@ -1839,6 +1864,7 @@ trait CreatesMvpSchema
                 'public.failed_jobs',
                 'public.platform_support_tickets',
                 'public.platform_support_messages',
+                'public.platform_password_reset_tokens',
                 $this->moduleTable('restaurant_branches'),
                 $this->moduleTable('restaurant_units'),
                 $this->moduleTable('restaurant_tax_rates'),

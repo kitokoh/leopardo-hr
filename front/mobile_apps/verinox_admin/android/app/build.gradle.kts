@@ -68,6 +68,8 @@ android {
         // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        manifestPlaceholders["msalSignatureHash"] =
+            System.getenv("VERINOX_MSAL_SIGNATURE_HASH") ?: ""
     }
 
     buildTypes {

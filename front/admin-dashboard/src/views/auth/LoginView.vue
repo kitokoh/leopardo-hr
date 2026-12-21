@@ -38,6 +38,7 @@
           <form novalidate class="space-y-6" @submit.prevent="handleLogin">
             <div class="space-y-5">
               <FormField
+                v-if="!pendingSsoChallengeId"
                 id="email"
                 :label="t('auth.email_label', 'Adresse email')"
                 required
@@ -65,6 +66,7 @@
               </FormField>
 
               <FormField
+                v-if="!pendingSsoChallengeId"
                 id="password"
                 :label="t('auth.access_key_label', 'Mot de passe')"
                 required
@@ -120,6 +122,12 @@
                   placeholder="000000"
                 />
               </FormField>
+              <p
+                v-if="pendingSsoChallengeId"
+                class="text-center text-sm font-semibold text-slate-300"
+              >
+                {{ t('auth.sso_mfa_hint', 'Identité confirmée. Saisissez votre code MFA pour continuer.') }}
+              </p>
             </div>
 
             <div class="flex items-center justify-between">
@@ -168,6 +176,39 @@
                 </span>
                 {{ isLoading ? t('auth.loading', 'Authentification…') : t('auth.login_submit', 'Se connecter') }}
               </button>
+              <button
+                type="button"
+                class="w-full text-center text-sm font-bold text-brand-300 hover:text-brand-200 disabled:opacity-50"
+                :disabled="isLoading"
+                @click="openPasswordRecovery"
+              >
+                {{ t('auth.forgot_password', 'Mot de passe oublié ?') }}
+              </button>
+
+              <div
+                v-if="!requiresTwoFactor && (googleClientId || microsoftConfigured)"
+                class="space-y-3 border-t border-white/10 pt-5"
+              >
+                <p class="text-center text-xs font-black uppercase tracking-widest text-slate-500">
+                  {{ t('auth.or_continue_with', 'Ou continuer avec') }}
+                </p>
+                <div v-if="googleClientId" class="flex justify-center">
+                  <div ref="googleButton" aria-label="Continuer avec Google"></div>
+                </div>
+                <button
+                  v-if="microsoftConfigured"
+                  type="button"
+                  :disabled="isLoading"
+                  class="flex w-full items-center justify-center gap-3 rounded-xl border border-white/15 bg-white/5 px-4 py-3 text-sm font-bold text-white transition hover:bg-white/10 disabled:opacity-50"
+                  @click="handleMicrosoftLogin"
+                >
+                  <span class="grid h-4 w-4 grid-cols-2 gap-0.5" aria-hidden="true">
+                    <span class="bg-[#f25022]"></span><span class="bg-[#7fba00]"></span>
+                    <span class="bg-[#00a4ef]"></span><span class="bg-[#ffb900]"></span>
+                  </span>
+                  {{ t('auth.continue_with_microsoft', 'Continuer avec Microsoft') }}
+                </button>
+              </div>
 
               <!-- Accès démo (dev/staging uniquement — masqué en production). -->
               <div
@@ -217,6 +258,110 @@
         </div>
       </div>
 
+      <div
+        v-if="showPasswordRecovery"
+        class="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/80 p-4 backdrop-blur-sm"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="platform-password-recovery-title"
+      >
+        <section class="w-full max-w-md rounded-2xl border border-white/10 bg-slate-900 p-6 shadow-2xl">
+          <div class="mb-5 flex items-start justify-between gap-4">
+            <div>
+              <h2 id="platform-password-recovery-title" class="text-xl font-black text-white">
+                {{ t('auth.password_recovery_title', 'Récupérer l’accès') }}
+              </h2>
+              <p class="mt-1 text-sm text-slate-400">
+                {{ t('auth.password_recovery_hint', 'Nous enverrons un code à usage unique à l’adresse du compte opérateur.') }}
+              </p>
+            </div>
+            <button type="button" class="text-slate-400 hover:text-white" @click="closePasswordRecovery" aria-label="Fermer">✕</button>
+          </div>
+          <form class="space-y-4" @submit.prevent="completePasswordRecovery">
+            <label class="block text-sm font-bold text-slate-300" for="recovery-email">
+              {{ t('auth.email_label', 'Adresse email') }}
+              <input
+                id="recovery-email"
+                v-model="recoveryForm.email"
+                type="email"
+                autocomplete="email"
+                required
+                maxlength="150"
+                class="mt-2 block w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-white outline-none focus:border-brand-500"
+              >
+            </label>
+            <template v-if="recoveryCodeRequested">
+              <p class="text-sm text-slate-400">
+                {{ t('auth.password_recovery_sent', 'Si ce compte existe, un code a été envoyé. Il expire dans 15 minutes.') }}
+              </p>
+              <label class="block text-sm font-bold text-slate-300" for="recovery-code">
+                {{ t('auth.recovery_code', 'Code de récupération') }}
+                <input
+                  id="recovery-code"
+                  v-model="recoveryForm.code"
+                  type="text"
+                  autocomplete="one-time-code"
+                  required
+                  minlength="64"
+                  maxlength="64"
+                  class="mt-2 block w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 font-mono text-white outline-none focus:border-brand-500"
+                >
+              </label>
+              <label class="block text-sm font-bold text-slate-300" for="recovery-new-password">
+                {{ t('settingsPage.newPassword', 'Nouveau mot de passe') }}
+                <input
+                  id="recovery-new-password"
+                  v-model="recoveryForm.new_password"
+                  type="password"
+                  autocomplete="new-password"
+                  minlength="12"
+                  required
+                  class="mt-2 block w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-white outline-none focus:border-brand-500"
+                >
+              </label>
+              <label class="block text-sm font-bold text-slate-300" for="recovery-confirm-password">
+                {{ t('settingsPage.confirmPassword', 'Confirmer le mot de passe') }}
+                <input
+                  id="recovery-confirm-password"
+                  v-model="recoveryForm.new_password_confirmation"
+                  type="password"
+                  autocomplete="new-password"
+                  minlength="12"
+                  required
+                  class="mt-2 block w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-white outline-none focus:border-brand-500"
+                >
+              </label>
+            </template>
+            <p v-if="recoveryError" role="alert" class="text-sm font-semibold text-red-300">{{ recoveryError }}</p>
+            <p v-if="recoveryComplete" role="status" class="text-sm font-semibold text-emerald-300">
+              {{ t('auth.password_recovery_complete', 'Mot de passe modifié. Connectez-vous avec votre nouveau mot de passe.') }}
+            </p>
+            <div class="flex justify-end gap-3 pt-2">
+              <button type="button" class="rounded-xl px-4 py-2 text-sm font-bold text-slate-300 hover:bg-white/5" @click="closePasswordRecovery">
+                {{ t('auth.cancel', 'Annuler') }}
+              </button>
+              <button
+                v-if="!recoveryCodeRequested"
+                type="button"
+                :disabled="recoveryLoading"
+                class="rounded-xl bg-brand-600 px-4 py-2 text-sm font-black text-white disabled:opacity-50"
+                @click="requestPasswordRecovery"
+              >
+                {{ recoveryLoading ? t('auth.loading', 'Chargement…') : t('auth.send_recovery_code', 'Envoyer le code') }}
+              </button>
+              <button
+                v-else-if="!recoveryComplete"
+                type="submit"
+                :disabled="recoveryLoading"
+                class="rounded-xl bg-brand-600 px-4 py-2 text-sm font-black text-white disabled:opacity-50"
+              >
+                {{ recoveryLoading ? t('auth.loading', 'Chargement…') : t('auth.reset_password', 'Réinitialiser le mot de passe') }}
+              </button>
+            </div>
+          </form>
+        </section>
+      </div>
+
       <!-- Legal & Info Footer -->
       <div class="flex items-center justify-between px-2 text-xs font-black uppercase tracking-widest text-slate-600">
         <span>© 2026 Leopardo Systems</span>
@@ -231,7 +376,7 @@
 </template>
 
 <script setup>
-import { computed, onMounted, reactive, ref } from 'vue'
+import { computed, nextTick, onMounted, reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import {
   LockClosedIcon,
@@ -251,6 +396,23 @@ const router = useRouter()
 const authStore = useAuthStore()
 const localeStore = useLocaleStore()
 const t = (key, fallback = '') => translate(localeStore.current, key, fallback)
+const googleClientId = ref(import.meta.env.VITE_GOOGLE_WEB_CLIENT_ID || '')
+const microsoftClientId = ref(import.meta.env.VITE_MICROSOFT_PLATFORM_CLIENT_ID || '')
+const microsoftTenantId = ref(import.meta.env.VITE_MICROSOFT_PLATFORM_TENANT_ID || '')
+const microsoftRedirectUri = ref(import.meta.env.VITE_MICROSOFT_PLATFORM_REDIRECT_URI || '')
+const microsoftConfigured = computed(() => Boolean(microsoftClientId.value && microsoftTenantId.value))
+const googleButton = ref(null)
+const showPasswordRecovery = ref(false)
+const recoveryCodeRequested = ref(false)
+const recoveryLoading = ref(false)
+const recoveryError = ref('')
+const recoveryComplete = ref(false)
+const recoveryForm = reactive({
+  email: '',
+  code: '',
+  new_password: '',
+  new_password_confirmation: '',
+})
 
 // #4953 (audit 2026-08-17) : le label de version était codé en dur (v4.16).
 // Alimenté depuis GET /api/v1/health (champ `version`), fallback statique si
@@ -285,12 +447,13 @@ const attempted = ref(false)
 const fieldErrors = computed(() => {
   if (!attempted.value) return {}
   const errors = {}
-  if (!form.email) {
+  const ssoChallenge = !!authStore.pendingSsoChallengeId
+  if (!ssoChallenge && !form.email) {
     errors.email = t('auth.email_required', "L'adresse email est requise.")
-  } else if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(form.email)) {
+  } else if (!ssoChallenge && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(form.email)) {
     errors.email = t('auth.email_invalid', "Le format de l'adresse email est invalide.")
   }
-  if (!form.password) {
+  if (!ssoChallenge && !form.password) {
     errors.password = t('auth.access_key_required', 'Le mot de passe est requis.')
   }
   if (requiresTwoFactor.value && !form.twoFactorCode) {
@@ -377,6 +540,211 @@ onMounted(() => {
     })
 })
 
+onMounted(async () => {
+  await loadIdentityProviderConfig()
+  if (googleClientId.value) {
+    await nextTick()
+    await initializeGoogleButton()
+  }
+})
+
+async function loadIdentityProviderConfig() {
+  try {
+    const response = await api.get('/platform/auth/providers')
+    const providers = response.data?.data || {}
+    if (typeof providers.google?.web_client_id === 'string' && providers.google.web_client_id.trim() !== '') {
+      googleClientId.value = providers.google.web_client_id
+    }
+    if (typeof providers.microsoft?.client_id === 'string' && providers.microsoft.client_id.trim() !== '') {
+      microsoftClientId.value = providers.microsoft.client_id
+    }
+    if (typeof providers.microsoft?.tenant_id === 'string' && providers.microsoft.tenant_id.trim() !== '') {
+      microsoftTenantId.value = providers.microsoft.tenant_id
+    }
+    if (typeof providers.microsoft?.web_redirect_uri === 'string' && providers.microsoft.web_redirect_uri.trim() !== '') {
+      microsoftRedirectUri.value = providers.microsoft.web_redirect_uri
+    }
+  } catch {
+    // Build-time public values remain a safe fallback while the API is offline.
+  }
+}
+
+async function initializeGoogleButton() {
+  try {
+    if (!window.google?.accounts?.id) {
+      await new Promise((resolve, reject) => {
+        const existing = document.querySelector('script[data-admin-google-identity]')
+        if (existing) {
+          if (existing.dataset.loaded === 'true') {
+            resolve()
+            return
+          }
+          existing.addEventListener('load', resolve, { once: true })
+          existing.addEventListener('error', reject, { once: true })
+          return
+        }
+        const script = document.createElement('script')
+        script.src = 'https://accounts.google.com/gsi/client'
+        script.async = true
+        script.defer = true
+        script.dataset.adminGoogleIdentity = 'true'
+        script.onload = () => {
+          script.dataset.loaded = 'true'
+          resolve()
+        }
+        script.onerror = reject
+        document.head.appendChild(script)
+      })
+    }
+
+    window.google.accounts.id.initialize({
+      client_id: googleClientId.value,
+      callback: (response) => {
+        if (response?.credential) void finishSso('google', response.credential)
+      },
+    })
+    if (googleButton.value) {
+      window.google.accounts.id.renderButton(googleButton.value, {
+        type: 'standard',
+        theme: 'outline',
+        text: 'continue_with',
+        shape: 'pill',
+        size: 'large',
+        width: 320,
+      })
+    }
+  } catch (loadError) {
+    error.value = t('auth.google_provider_unavailable', 'Google est indisponible pour le moment.')
+    console.warn('Google Identity Services unavailable:', loadError)
+  }
+}
+
+async function finishSso(provider, idToken) {
+  if (isLoading.value) return
+  error.value = ''
+  isLoading.value = true
+  try {
+    const result = await authStore.loginWithSso(provider, idToken)
+    if (result.success) {
+      requiresTwoFactor.value = false
+      form.twoFactorCode = ''
+      await router.push('/')
+    } else if (result.requiresTwoFactor) {
+      requiresTwoFactor.value = true
+      form.twoFactorCode = ''
+      error.value = result.message || t('auth.two_fa_required_msg', 'Un code de vérification est requis.')
+    } else {
+      error.value = result.message || t('auth.connection_error', 'Erreur de connexion.')
+    }
+  } finally {
+    isLoading.value = false
+  }
+}
+
+async function handleMicrosoftLogin() {
+  if (!microsoftConfigured.value || isLoading.value) return
+  error.value = ''
+  isLoading.value = true
+  try {
+    const { PublicClientApplication } = await import('@azure/msal-browser')
+    const client = new PublicClientApplication({
+      auth: {
+        clientId: microsoftClientId.value,
+        authority: `https://login.microsoftonline.com/${microsoftTenantId.value}`,
+        redirectUri: microsoftRedirectUri.value || window.location.origin,
+      },
+      cache: { cacheLocation: 'sessionStorage' },
+    })
+    await client.initialize()
+    const result = await client.loginPopup({
+      scopes: ['openid', 'profile', 'email'],
+      prompt: 'select_account',
+    })
+    if (!result.idToken) throw new Error(t('auth.microsoft_token_missing', 'Microsoft n’a pas renvoyé de jeton d’identité.'))
+    isLoading.value = false
+    await finishSso('microsoft', result.idToken)
+  } catch (loginError) {
+    error.value = loginError?.message || t('auth.microsoft_provider_unavailable', 'La connexion Microsoft n’a pas abouti.')
+  } finally {
+    isLoading.value = false
+  }
+}
+
+function openPasswordRecovery() {
+  recoveryForm.email = form.email.trim()
+  recoveryForm.code = ''
+  recoveryForm.new_password = ''
+  recoveryForm.new_password_confirmation = ''
+  recoveryCodeRequested.value = false
+  recoveryLoading.value = false
+  recoveryError.value = ''
+  recoveryComplete.value = false
+  showPasswordRecovery.value = true
+}
+
+function closePasswordRecovery() {
+  showPasswordRecovery.value = false
+  recoveryError.value = ''
+}
+
+async function requestPasswordRecovery() {
+  if (recoveryLoading.value) return
+  recoveryError.value = ''
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(recoveryForm.email.trim())) {
+    recoveryError.value = t('auth.email_invalid', "Le format de l'adresse email est invalide.")
+    return
+  }
+  recoveryLoading.value = true
+  try {
+    const result = await authStore.requestPlatformPasswordReset(recoveryForm.email.trim())
+    if (result.success) {
+      recoveryCodeRequested.value = true
+    } else {
+      recoveryError.value = result.message
+    }
+  } finally {
+    recoveryLoading.value = false
+  }
+}
+
+async function completePasswordRecovery() {
+  if (!recoveryCodeRequested.value) {
+    await requestPasswordRecovery()
+    return
+  }
+  recoveryError.value = ''
+  if (recoveryForm.code.trim().length !== 64) {
+    recoveryError.value = t('auth.recovery_code_invalid', 'Saisissez le code complet reçu par email.')
+    return
+  }
+  if (recoveryForm.new_password.length < 12 || !/\d/.test(recoveryForm.new_password)) {
+    recoveryError.value = t('auth.password_policy', 'Utilisez au moins 12 caractères et un chiffre.')
+    return
+  }
+  if (recoveryForm.new_password !== recoveryForm.new_password_confirmation) {
+    recoveryError.value = t('settingsPage.passwordsMismatch', 'Les mots de passe ne correspondent pas.')
+    return
+  }
+  recoveryLoading.value = true
+  try {
+    const result = await authStore.resetPlatformPassword({
+      email: recoveryForm.email.trim(),
+      code: recoveryForm.code.trim(),
+      new_password: recoveryForm.new_password,
+      new_password_confirmation: recoveryForm.new_password_confirmation,
+    })
+    if (result.success) {
+      recoveryComplete.value = true
+      form.email = recoveryForm.email.trim()
+      form.password = ''
+    } else {
+      recoveryError.value = result.message
+    }
+  } finally {
+    recoveryLoading.value = false
+  }
+}
+
 function useDemoAccount(persona) {
   form.email = persona.email
   form.password = persona.password
@@ -396,12 +764,14 @@ async function handleLogin() {
   isLoading.value = true
 
   try {
-    const result = await authStore.login({
-      email: form.email,
-      password: form.password,
-      remember: form.remember,
-      two_fa_code: form.twoFactorCode || undefined,
-    })
+    const result = authStore.pendingSsoChallengeId
+      ? await authStore.verifySsoMfa(form.twoFactorCode)
+      : await authStore.login({
+          email: form.email,
+          password: form.password,
+          remember: form.remember,
+          two_fa_code: form.twoFactorCode || undefined,
+        })
 
     if (result.success) {
       requiresTwoFactor.value = false
@@ -410,6 +780,10 @@ async function handleLogin() {
     } else if (result.requiresTwoFactor) {
       requiresTwoFactor.value = true
       error.value = result.message || t('auth.two_fa_required_msg', 'Un code de vérification est requis.')
+    } else if (result.challengeExpired) {
+      requiresTwoFactor.value = false
+      form.twoFactorCode = ''
+      error.value = result.message || t('auth.sso_challenge_expired', 'La vérification a expiré. Recommencez la connexion.')
     } else {
       error.value = result.message || t('auth.connection_error', 'Erreur de connexion.')
     }

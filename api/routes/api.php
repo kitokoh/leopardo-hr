@@ -5,6 +5,9 @@ use App\Core\Auth\Interfaces\Api\V1\Controllers\AuthController;
 use App\Core\Auth\Interfaces\Api\V1\Controllers\LoginCodeController;
 use App\Core\Auth\Interfaces\Api\V1\Controllers\PasswordResetController;
 use App\Core\Auth\Interfaces\Api\V1\Controllers\PlatformAuthController;
+use App\Core\Auth\Interfaces\Api\V1\Controllers\PlatformIdentityProviderSettingsController;
+use App\Core\Auth\Interfaces\Api\V1\Controllers\PlatformPasswordResetController;
+use App\Core\Auth\Interfaces\Api\V1\Controllers\PlatformSsoController;
 use App\Core\Auth\Interfaces\Api\V1\Controllers\TenantContextController;
 use App\Core\Auth\Interfaces\Api\V1\Controllers\TwoFactorAuthController;
 use App\Core\Feature\Interfaces\Api\V1\Controllers\FeatureManifestController;
@@ -180,6 +183,12 @@ Route::prefix('v1')->group(function (): void {
             Route::get('/auth/google/callback', [AuthController::class, 'handleGoogleCallback']);
         });
         Route::post('/platform/auth/login', [PlatformAuthController::class, 'login']);
+        Route::get('/platform/auth/providers', [PlatformIdentityProviderSettingsController::class, 'publicConfig']);
+        Route::post('/platform/auth/password/forgot', [PlatformPasswordResetController::class, 'forgot']);
+        Route::post('/platform/auth/password/reset', [PlatformPasswordResetController::class, 'reset']);
+        Route::post('/platform/auth/sso/{provider}', [PlatformSsoController::class, 'login'])
+            ->whereIn('provider', ['google', 'microsoft']);
+        Route::post('/platform/auth/sso/verify-mfa', [PlatformSsoController::class, 'verifyMfa']);
     });
 
     // Issue #4501 : le catalogue i18n pré-login ne doit PAS partager le bucket
@@ -709,6 +718,10 @@ Route::prefix('v1')->group(function (): void {
         require __DIR__.'/modules/recruitment_platform.php';
 
         Route::get('/auth/me', [PlatformAuthController::class, 'me']);
+        Route::get('/auth/provider-settings', [PlatformIdentityProviderSettingsController::class, 'show'])
+            ->middleware('platform.permission:connectors.view');
+        Route::put('/auth/provider-settings', [PlatformIdentityProviderSettingsController::class, 'update'])
+            ->middleware('platform.permission:connectors.manage');
         Route::patch('/auth/profile', [PlatformAuthController::class, 'updateProfile']);
         Route::post('/auth/change-password', [PlatformAuthController::class, 'changePassword']);
         Route::post('/auth/logout', [PlatformAuthController::class, 'logout']);

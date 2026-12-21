@@ -19,6 +19,7 @@
   "dependencies": {
     "@headlessui/vue": "^1.7.16",
     "@heroicons/vue": "^2.0.18",
+    "@azure/msal-browser": "^5.32.0",
     "@tailwindcss/forms": "^0.5.7",
     "axios": "^1.22.0",
     "leaflet": "^1.9.4",

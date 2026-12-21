@@ -23,6 +23,80 @@
     </div>
 
     <template v-else>
+      <!-- Connexion opérateur plateforme : identifiants OAuth publics, gérés
+           par le super-admin et consommés par les apps web et mobile. -->
+      <section class="glass-card space-y-5 p-5 sm:p-6">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-semibold text-slate-900 dark:text-white">
+              {{ t('connectors.identityTitle', 'Connexion des opérateurs') }}
+            </h2>
+            <p class="mt-1 max-w-3xl text-sm text-slate-500 dark:text-slate-400">
+              {{ t('connectors.identityHint', 'Renseignez les identifiants publics des applications Google et Microsoft. Ces réglages servent au panneau web et aux applications admin mobiles.') }}
+            </p>
+          </div>
+          <span class="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+            {{ identitySettingsSource === 'database'
+              ? t('connectors.identitySourceDatabase', 'Stocké dans la plateforme')
+              : t('connectors.identitySourceEnvironment', 'Valeurs du serveur') }}
+          </span>
+        </div>
+
+        <p class="text-xs text-slate-500 dark:text-slate-400">
+          {{ t('connectors.identityPublicIdsNote', 'Les identifiants client OAuth et URI de redirection ne sont pas des secrets. Aucun secret OAuth ne doit être saisi ici.') }}
+        </p>
+        <p class="text-xs text-slate-500 dark:text-slate-400">
+          {{ t('connectors.identityNativeNote', 'Les URI doivent correspondre exactement aux consoles des fournisseurs. Un changement de signature Android ou de schéma Google iOS impose aussi une nouvelle compilation mobile.') }}
+        </p>
+
+        <form class="grid gap-6 xl:grid-cols-2" @submit.prevent="saveIdentityProviderSettings">
+          <fieldset class="space-y-3" :disabled="!canManageConnectors || !identitySettingsAvailable || savingIdentitySettings">
+            <legend class="mb-3 text-sm font-bold text-slate-800 dark:text-slate-100">Google</legend>
+            <label v-for="field in googleIdentityFields" :key="field.key" class="block text-sm font-medium text-slate-700 dark:text-slate-300">
+              {{ t(field.labelKey, field.fallback) }}
+              <input
+                v-model.trim="identitySettings[field.key]"
+                type="text"
+                maxlength="255"
+                autocomplete="off"
+                spellcheck="false"
+                class="form-input mt-1 block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900 dark:text-white"
+              >
+            </label>
+          </fieldset>
+
+          <fieldset class="space-y-3" :disabled="!canManageConnectors || !identitySettingsAvailable || savingIdentitySettings">
+            <legend class="mb-3 text-sm font-bold text-slate-800 dark:text-slate-100">Microsoft Entra ID</legend>
+            <label v-for="field in microsoftIdentityFields" :key="field.key" class="block text-sm font-medium text-slate-700 dark:text-slate-300">
+              {{ t(field.labelKey, field.fallback) }}
+              <input
+                v-model.trim="identitySettings[field.key]"
+                type="text"
+                :maxlength="field.maxLength || 255"
+                autocomplete="off"
+                spellcheck="false"
+                class="form-input mt-1 block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900 dark:text-white"
+              >
+            </label>
+          </fieldset>
+
+          <p v-if="identitySettingsError" role="alert" class="xl:col-span-2 text-sm font-semibold text-red-600 dark:text-red-400">
+            {{ identitySettingsError }}
+          </p>
+          <div class="flex flex-wrap items-center justify-between gap-3 xl:col-span-2">
+            <p v-if="!canManageConnectors" class="text-xs text-amber-700 dark:text-amber-300">
+              {{ t('connectors.identityReadOnly', 'Votre rôle permet de consulter ces réglages, mais pas de les modifier.') }}
+            </p>
+            <span v-else></span>
+            <button v-if="canManageConnectors" type="submit" class="btn-primary" :disabled="!identitySettingsAvailable || savingIdentitySettings">
+              {{ savingIdentitySettings
+                ? t('connectors.identitySaving', 'Enregistrement…')
+                : t('connectors.identitySave', 'Enregistrer les connexions') }}
+            </button>
+          </div>
+        </form>
+      </section>
+
       <!-- ── Connexions de la plateforme ───────────────────────────────── -->
       <section class="space-y-4">
         <div class="flex items-center justify-between">
@@ -332,6 +406,7 @@ import { PlusIcon, SignalIcon } from '@heroicons/vue/24/outline'
 import api from '@/services/api'
 import { translate } from '@/i18n/index.js'
 import { useLocaleStore } from '@/stores/locale.js'
+import { useAuthStore } from '@/stores/auth.js'
 
 /**
  * #9849 (BC-14 INTEGRATION) — onglet « Connecteurs », surface SUPERADMIN.
@@ -351,6 +426,7 @@ import { useLocaleStore } from '@/stores/locale.js'
  */
 
 const localeStore = useLocaleStore()
+const authStore = useAuthStore()
 const toast = useToast()
 
 const loading = ref(true)
@@ -359,6 +435,39 @@ const catalog = ref([])
 const connections = ref([])
 const integrations = ref([])
 const activeCount = ref(0)
+const identitySettingsSource = ref('environment')
+const identitySettingsError = ref('')
+const identitySettingsAvailable = ref(false)
+const savingIdentitySettings = ref(false)
+const identitySettings = reactive({
+  google_web_client_id: '',
+  google_android_client_id: '',
+  google_ios_client_id: '',
+  google_ios_reversed_client_id: '',
+  microsoft_client_id: '',
+  microsoft_tenant_id: '',
+  microsoft_web_redirect_uri: '',
+  microsoft_android_redirect_uri: '',
+  microsoft_android_signature_hash: '',
+  microsoft_ios_redirect_uri: '',
+})
+
+const googleIdentityFields = [
+  { key: 'google_web_client_id', labelKey: 'connectors.googleWebClientId', fallback: 'Client ID web' },
+  { key: 'google_android_client_id', labelKey: 'connectors.googleAndroidClientId', fallback: 'Client ID Android' },
+  { key: 'google_ios_client_id', labelKey: 'connectors.googleIosClientId', fallback: 'Client ID iOS' },
+  { key: 'google_ios_reversed_client_id', labelKey: 'connectors.googleIosUrlScheme', fallback: 'Schéma URL inversé Google iOS', maxLength: 255 },
+]
+const microsoftIdentityFields = [
+  { key: 'microsoft_client_id', labelKey: 'connectors.microsoftClientId', fallback: 'ID d’application' },
+  { key: 'microsoft_tenant_id', labelKey: 'connectors.microsoftTenantId', fallback: 'ID du tenant Microsoft (GUID)' },
+  { key: 'microsoft_web_redirect_uri', labelKey: 'connectors.microsoftWebRedirect', fallback: 'URI de redirection web', maxLength: 500 },
+  { key: 'microsoft_android_redirect_uri', labelKey: 'connectors.microsoftAndroidRedirect', fallback: 'URI de redirection Android', maxLength: 500 },
+  { key: 'microsoft_android_signature_hash', labelKey: 'connectors.microsoftAndroidSignatureHash', fallback: 'Empreinte de signature Android MSAL', maxLength: 128 },
+  { key: 'microsoft_ios_redirect_uri', labelKey: 'connectors.microsoftIosRedirect', fallback: 'URI de redirection iOS', maxLength: 500 },
+]
+
+const canManageConnectors = computed(() => authStore.hasPermission('connectors.manage'))
 
 const formOpen = ref(false)
 const editingId = ref(null)
@@ -376,8 +485,12 @@ const form = reactive({
   is_default: false,
 })
 
-function t(key, params) {
-  const raw = translate(localeStore.current, key, key)
+function t(key, paramsOrFallback) {
+  const fallback = typeof paramsOrFallback === 'string' ? paramsOrFallback : key
+  const raw = translate(localeStore.current, key, fallback)
+  const params = paramsOrFallback && typeof paramsOrFallback === 'object'
+    ? paramsOrFallback
+    : null
 
   // `translate()` ne gère pas l'interpolation : on remplace les `{jeton}`
   // nous-mêmes, sinon l'écran afficherait « {active} sur {total} ».
@@ -457,6 +570,8 @@ function statusBadgeClass(status) {
 async function load() {
   loading.value = true
   error.value = ''
+  identitySettingsError.value = ''
+  identitySettingsAvailable.value = false
   try {
     const [catalogResponse, connectionsResponse, overviewResponse] = await Promise.all([
       api.get('/platform/connectors/catalog'),
@@ -468,10 +583,42 @@ async function load() {
     connections.value = connectionsResponse.data?.data?.items || []
     integrations.value = overviewResponse.data?.data?.integrations || []
     activeCount.value = overviewResponse.data?.data?.active_count || 0
+    try {
+      const identitySettingsResponse = await api.get('/platform/auth/provider-settings')
+      const providerSettings = identitySettingsResponse.data?.data || {}
+      identitySettingsSource.value = providerSettings.source || 'environment'
+      Object.assign(identitySettings, providerSettings.settings || {})
+      identitySettingsAvailable.value = true
+    } catch {
+      identitySettingsError.value = t(
+        'connectors.identityLoadError',
+        'Le réglage des connexions opérateur sera disponible après la mise à jour de l’API.',
+      )
+    }
   } catch (err) {
     error.value = err?.response?.data?.localized_message || t('connectors.loadError')
   } finally {
     loading.value = false
+  }
+}
+
+async function saveIdentityProviderSettings() {
+  savingIdentitySettings.value = true
+  identitySettingsError.value = ''
+  try {
+    const response = await api.put('/platform/auth/provider-settings', {
+      settings: { ...identitySettings },
+    })
+    const data = response.data?.data || {}
+    Object.assign(identitySettings, data.settings || {})
+    identitySettingsSource.value = data.source || 'database'
+    toast.success(t('connectors.identitySaved', 'Les connexions opérateur sont enregistrées.'))
+  } catch (err) {
+    identitySettingsError.value = err?.response?.data?.localized_message
+      || err?.response?.data?.message
+      || t('connectors.identitySaveError', 'Impossible d’enregistrer les connexions opérateur.')
+  } finally {
+    savingIdentitySettings.value = false
   }
 }
 

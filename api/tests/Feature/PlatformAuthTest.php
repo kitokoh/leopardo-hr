@@ -3,9 +3,13 @@
 namespace Tests\Feature;
 
 use App\Core\Auth\Infrastructure\Services\SuperAdminService;
+use App\Core\Auth\Infrastructure\Services\PlatformIdentityProviderSettingsRepository;
+use App\Core\Auth\Infrastructure\Jobs\SendPlatformPasswordResetEmailJob;
 use App\Core\Tenant\Domain\Models\SuperAdmin;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Queue;
 use Tests\Support\CreatesMvpSchema;
 use Tests\TestCase;
 
@@ -74,6 +78,30 @@ class PlatformAuthTest extends TestCase
                     'two_fa_enabled',
                 ],
             ]);
+    }
+
+    public function test_operator_sso_metadata_is_public_and_settings_are_encrypted(): void
+    {
+        app(PlatformIdentityProviderSettingsRepository::class)->save([
+            'google_web_client_id' => 'web-client.apps.googleusercontent.com',
+            'microsoft_client_id' => '11111111-2222-4333-8444-555555555555',
+            'microsoft_tenant_id' => 'aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee',
+            'microsoft_web_redirect_uri' => 'https://panel.verinox.com.tr',
+            'microsoft_android_redirect_uri' => 'msauth://com.verinox.verinox_admin/exampleHash',
+        ], 'admin@leopardo.test');
+
+        $this->getJson('/api/v1/platform/auth/providers')
+            ->assertOk()
+            ->assertJsonPath('data.google.configured', true)
+            ->assertJsonPath('data.google.web_client_id', 'web-client.apps.googleusercontent.com')
+            ->assertJsonPath('data.microsoft.configured', true)
+            ->assertJsonPath('data.microsoft.tenant_id', 'aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee')
+            ->assertJsonPath('data.microsoft.web_redirect_uri', 'https://panel.verinox.com.tr')
+            ->assertJsonMissingPath('data.google.client_secret')
+            ->assertJsonMissingPath('data.microsoft.client_secret');
+
+        $stored = (string) DB::table('platform_identity_provider_settings')->where('id', 1)->value('settings');
+        $this->assertStringNotContainsString('web-client.apps.googleusercontent.com', $stored);
     }
 
     public function test_super_admin_can_setup_2fa(): void
@@ -340,6 +368,66 @@ class PlatformAuthTest extends TestCase
         $response->assertStatus(401);
         $response->assertJsonPath('error', 'INVALID_PASSWORD');
         $this->assertTrue(Hash::check('password123', (string) $this->superAdmin->fresh()?->password_hash));
+    }
+
+    public function test_platform_password_reset_sends_a_single_use_code_and_revokes_tokens(): void
+    {
+        Queue::fake();
+        $existingToken = $this->superAdmin->createToken('before-password-reset')->plainTextToken;
+        $resetCode = null;
+
+        $this->postJson('/api/v1/platform/auth/password/forgot', [
+            'email' => 'ADMIN@LEOPARDO.TEST',
+        ])->assertOk()->assertJsonPath('message', 'PASSWORD_RESET_SENT');
+
+        Queue::assertPushed(SendPlatformPasswordResetEmailJob::class, function (SendPlatformPasswordResetEmailJob $job) use (&$resetCode): bool {
+            $resetCode = $job->code;
+
+            return $job->recipient === 'admin@leopardo.test' && strlen($job->code) === 64;
+        });
+        $this->assertIsString($resetCode);
+
+        $this->postJson('/api/v1/platform/auth/password/reset', [
+            'email' => 'admin@leopardo.test',
+            'code' => $resetCode,
+            'new_password' => 'AnotherPrivatePass493!',
+            'new_password_confirmation' => 'AnotherPrivatePass493!',
+        ])->assertOk()->assertJsonPath('message', 'PASSWORD_RESET_DONE');
+
+        $this->assertTrue(Hash::check('AnotherPrivatePass493!', (string) $this->superAdmin->fresh()?->password_hash));
+        $this->assertSame(0, $this->superAdmin->tokens()->count());
+        $this->withHeader('Authorization', 'Bearer '.$existingToken)
+            ->getJson('/api/v1/platform/auth/me')
+            ->assertUnauthorized();
+
+        $this->postJson('/api/v1/platform/auth/password/reset', [
+            'email' => 'admin@leopardo.test',
+            'code' => $resetCode,
+            'new_password' => 'AnotherPrivatePass493!',
+            'new_password_confirmation' => 'AnotherPrivatePass493!',
+        ])->assertStatus(422)->assertJsonPath('error', 'INVALID_RESET_CODE');
+    }
+
+    public function test_platform_password_reset_response_does_not_reveal_unknown_accounts(): void
+    {
+        Queue::fake();
+
+        $existing = $this->postJson('/api/v1/platform/auth/password/forgot', [
+            'email' => 'admin@leopardo.test',
+        ]);
+        $unknown = $this->postJson('/api/v1/platform/auth/password/forgot', [
+            'email' => 'missing@leopardo.test',
+        ]);
+
+        $existing->assertOk()->assertExactJson([
+            'success' => true,
+            'message' => 'PASSWORD_RESET_SENT',
+        ]);
+        $unknown->assertOk()->assertExactJson([
+            'success' => true,
+            'message' => 'PASSWORD_RESET_SENT',
+        ]);
+        Queue::assertPushed(SendPlatformPasswordResetEmailJob::class, 1);
     }
 
     public function test_suspended_super_admin_cannot_login(): void

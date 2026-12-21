@@ -44,10 +44,21 @@ return [
         'web_client_id' => env('GOOGLE_WEB_CLIENT_ID'),
         'android_client_id' => env('GOOGLE_ANDROID_CLIENT_ID'),
         'ios_client_id' => env('GOOGLE_IOS_CLIENT_ID'),
+        'ios_reversed_client_id' => env('GOOGLE_IOS_REVERSED_CLIENT_ID'),
         // #7686 — callback OAuth du module Communication (connexion Gmail par
         // utilisateur, distinct du login Google) : GET
         // /api/v1/communication/integrations/google/callback en absolu.
         'communication_redirect' => env('GOOGLE_COMMUNICATION_REDIRECT_URL'),
+    ],
+
+    'microsoft' => [
+        // Platform operator SSO is fail-closed until both values are set.
+        'platform_client_id' => env('MICROSOFT_PLATFORM_CLIENT_ID'),
+        'platform_tenant_id' => env('MICROSOFT_PLATFORM_TENANT_ID'),
+        'platform_web_redirect_uri' => env('MICROSOFT_WEB_REDIRECT_URI'),
+        'platform_android_redirect_uri' => env('MICROSOFT_ANDROID_REDIRECT_URI'),
+        'platform_android_signature_hash' => env('MICROSOFT_ANDROID_SIGNATURE_HASH'),
+        'platform_ios_redirect_uri' => env('MICROSOFT_IOS_REDIRECT_URI'),
     ],
 
     'firebase' => [

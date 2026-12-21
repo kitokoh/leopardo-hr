@@ -45,7 +45,12 @@ export function buildCsp(env = {}) {
   // client ne tente AUCUNE connexion websocket — pas d'origine à autoriser.
   const wsOrigin = originOf(env.VITE_WEBSOCKET_URL)
 
-  const connectSrc = ["'self'", apiOrigin]
+  const connectSrc = [
+    "'self'",
+    apiOrigin,
+    'https://accounts.google.com',
+    'https://login.microsoftonline.com',
+  ]
   if (wsOrigin && !connectSrc.includes(wsOrigin)) {
     connectSrc.push(wsOrigin)
   }
@@ -53,7 +58,7 @@ export function buildCsp(env = {}) {
   const directives = [
     "default-src 'self'",
     // #7695 : plus d'`unsafe-inline` — Vite n'émet que des scripts externes.
-    "script-src 'self'",
+    "script-src 'self' https://accounts.google.com",
     // Styles inline requis par Vue (bindings :style) et vue-toastification.
     // #10086 : plus d'origine Google Fonts — Inter est auto-hébergée
     // (public/fonts/inter-latin-var.woff2), donc `'self'` suffit pour les
@@ -66,6 +71,7 @@ export function buildCsp(env = {}) {
     // sauf les tuiles OpenStreetMap (carte flotte, FleetView.vue).
     "img-src 'self' data: https://*.tile.openstreetmap.org",
     `connect-src ${connectSrc.join(' ')}`,
+    "frame-src 'self' https://accounts.google.com https://login.microsoftonline.com",
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",

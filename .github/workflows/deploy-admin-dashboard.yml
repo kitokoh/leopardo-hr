@@ -81,6 +81,9 @@ jobs:
           VITE_API_PROXY_BASE_URL: ${{ vars.DEV_API_PROXY_BASE_URL || 'https://gestionemployer-backend.vercel.app/api/v1' }}
           # Serveur push Socket.IO (optionnel) — sinon le client dérive wss://<hôte API> (#3392).
           VITE_WEBSOCKET_URL: ${{ secrets.VITE_WEBSOCKET_URL }}
+          VITE_GOOGLE_WEB_CLIENT_ID: ${{ vars.GOOGLE_WEB_CLIENT_ID }}
+          VITE_MICROSOFT_PLATFORM_CLIENT_ID: ${{ vars.MICROSOFT_PLATFORM_CLIENT_ID }}
+          VITE_MICROSOFT_PLATFORM_TENANT_ID: ${{ vars.MICROSOFT_PLATFORM_TENANT_ID }}
         run: |
           npm ci
           npm run build

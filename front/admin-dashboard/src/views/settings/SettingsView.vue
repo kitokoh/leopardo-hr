@@ -36,6 +36,22 @@
             required
           >
         </div>
+        <div v-if="profileForm.email.trim().toLowerCase() !== (authStore.user?.email || '').trim().toLowerCase()">
+          <label class="block text-sm font-bold text-slate-700 dark:text-slate-300 mb-1.5" for="profile-current-password">
+            {{ $t('settingsPage.currentPassword') }}
+          </label>
+          <input
+            id="profile-current-password"
+            v-model="profileForm.current_password"
+            type="password"
+            class="form-input"
+            autocomplete="current-password"
+            required
+          >
+          <p class="mt-1 text-xs font-medium text-slate-500 dark:text-slate-400">
+            {{ t('settingsPage.emailChangeReauth', 'Saisissez votre mot de passe actuel pour confirmer le changement d’adresse email.') }}
+          </p>
+        </div>
         <div class="flex justify-end">
           <button type="submit" class="btn-primary" :disabled="isSavingProfile">
             <ArrowPathIcon v-if="isSavingProfile" class="mr-2 h-4 w-4 animate-spin" />
@@ -74,7 +90,7 @@
               type="password"
               class="form-input"
               autocomplete="new-password"
-              minlength="8"
+              minlength="12"
               required
             >
           </div>
@@ -86,7 +102,7 @@
               type="password"
               class="form-input"
               autocomplete="new-password"
-              minlength="8"
+              minlength="12"
               required
             >
           </div>
@@ -291,7 +307,8 @@ function t(key, fallback = '') {
 
 const profileForm = reactive({
   name: authStore.user?.name || '',
-  email: authStore.user?.email || ''
+  email: authStore.user?.email || '',
+  current_password: '',
 })
 
 const passwordForm = reactive({
@@ -360,14 +377,23 @@ onMounted(() => {
 })
 
 async function submitProfile() {
+  const emailChanged = profileForm.email.trim().toLowerCase() !== (authStore.user?.email || '').trim().toLowerCase()
+  if (emailChanged && !profileForm.current_password) {
+    toast.error(t('settingsPage.emailChangePasswordRequired', 'Saisissez votre mot de passe actuel pour modifier l’adresse email.'))
+    return
+  }
+
   isSavingProfile.value = true
   try {
     const result = await authStore.updateProfile({
       name: profileForm.name,
-      email: profileForm.email
+      email: profileForm.email,
+      ...(emailChanged ? { current_password: profileForm.current_password } : {}),
     })
 
     if (result.success) {
+      profileForm.current_password = ''
+      profileForm.email = result.data?.email || profileForm.email
       toast.success(t('settingsPage.profileUpdated'))
     } else {
       toast.error(result.message)

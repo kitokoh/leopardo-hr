@@ -17,6 +17,26 @@ final adminAuthProvider = NotifierProvider<AdminAuth, AdminAuthState>(
   AdminAuth.new,
 );
 
+/// OAuth client IDs and app redirect URIs are public platform settings.
+/// Secret values are never returned by this endpoint.
+final adminSsoProviderSettings = FutureProvider<Map<String, dynamic>>((
+  ref,
+) async {
+  try {
+    final response = await ref
+        .read(adminApiProvider)
+        .requestWithRetry<Map<String, dynamic>>(
+          '/platform/auth/providers',
+          maxRetriesOverride: 0,
+        );
+    final data = response.data?['data'];
+    return data is Map ? data.cast<String, dynamic>() : const {};
+  } catch (_) {
+    // The password login remains available if public OAuth metadata is down.
+    return const {};
+  }
+});
+
 final adminAccountsProvider = FutureProvider<List<AdminAccount>>((ref) async {
   final response = await ref
       .read(adminApiProvider)
@@ -98,11 +118,13 @@ class AdminAuthState {
     this.loading = true,
     this.error,
     this.requiresTwoFactor = false,
+    this.ssoChallengeId,
   });
   final Map<String, dynamic>? user;
   final bool loading;
   final String? error;
   final bool requiresTwoFactor;
+  final String? ssoChallengeId;
   bool get signedIn => user != null;
 }
 
@@ -180,9 +202,179 @@ class AdminAuth extends Notifier<AdminAuthState> {
       state = AdminAuthState(
         loading: false,
         requiresTwoFactor: state.requiresTwoFactor,
+        ssoChallengeId: state.ssoChallengeId,
         error: error.toString().replaceFirst('Exception: ', ''),
       );
     }
+  }
+
+  Future<void> signInWithSso({
+    required String provider,
+    required String idToken,
+  }) async {
+    state = const AdminAuthState(loading: true);
+    try {
+      final response = await ref
+          .read(adminApiProvider)
+          .requestWithRetry<Map<String, dynamic>>(
+            '/platform/auth/sso/$provider',
+            method: 'POST',
+            isLoginRequest: true,
+            data: {
+              'id_token': idToken,
+              'device_name': 'verinox-admin-mobile-$provider',
+            },
+            maxRetriesOverride: 0,
+          );
+      final payload = response.data ?? const <String, dynamic>{};
+      if (payload['error']?.toString() == 'TWO_FA_REQUIRED' ||
+          response.statusCode == 202) {
+        final challengeId = payload['challenge_id']?.toString() ?? '';
+        if (challengeId.length != 64) {
+          throw const FormatException('MFA doğrulama oturumu başlatılamadı.');
+        }
+        state = AdminAuthState(
+          loading: false,
+          requiresTwoFactor: true,
+          ssoChallengeId: challengeId,
+        );
+        return;
+      }
+      await _storeSsoLogin(payload);
+    } catch (error) {
+      state = AdminAuthState(
+        loading: false,
+        error: error.toString().replaceFirst('Exception: ', ''),
+      );
+    }
+  }
+
+  Future<void> verifySsoMfa(String code) async {
+    final challengeId = state.ssoChallengeId;
+    if (challengeId == null || challengeId.isEmpty) {
+      state = const AdminAuthState(
+        loading: false,
+        error: 'Önce Google veya Microsoft ile giriş başlatın.',
+      );
+      return;
+    }
+
+    state = state.copyWith(loading: true, error: null);
+    try {
+      final response = await ref
+          .read(adminApiProvider)
+          .requestWithRetry<Map<String, dynamic>>(
+            '/platform/auth/sso/verify-mfa',
+            method: 'POST',
+            isLoginRequest: true,
+            data: {
+              'challenge_id': challengeId,
+              'two_fa_code': code.trim(),
+              'device_name': 'verinox-admin-mobile-sso',
+            },
+            maxRetriesOverride: 0,
+          );
+      await _storeSsoLogin(response.data ?? const <String, dynamic>{});
+    } catch (error) {
+      state = AdminAuthState(
+        loading: false,
+        requiresTwoFactor: true,
+        ssoChallengeId: state.ssoChallengeId,
+        error: error.toString().replaceFirst('Exception: ', ''),
+      );
+    }
+  }
+
+  Future<void> _storeSsoLogin(Map<String, dynamic> payload) async {
+    final user = asAdminMap(payload['data']);
+    final token = payload['token']?.toString() ?? '';
+    if (user == null ||
+        token.length < 16 ||
+        payload['token_type'] != 'Bearer') {
+      throw const FormatException('Operatör oturumu başlatılamadı.');
+    }
+    if (user['mfa_enrollment_required'] == true) {
+      throw const FormatException(
+        'Bu hesap, Verinox operasyonlarına erişmeden önce MFA etkinleştirmelidir.',
+      );
+    }
+    await ref.read(adminStorageProvider).saveToken(token);
+    state = AdminAuthState(user: user, loading: false);
+  }
+
+  Future<void> updateProfile({
+    required String name,
+    required String email,
+    String? currentPassword,
+  }) async {
+    final response = await ref
+        .read(adminApiProvider)
+        .requestWithRetry<Map<String, dynamic>>(
+          '/platform/auth/profile',
+          method: 'PATCH',
+          data: {
+            'name': name.trim(),
+            'email': email.trim(),
+            if (currentPassword != null && currentPassword.isNotEmpty)
+              'current_password': currentPassword,
+          },
+          maxRetriesOverride: 0,
+        );
+    final user = asAdminMap(response.data?['data']);
+    if (user == null) {
+      throw const FormatException('Profil yanıtı geçersiz.');
+    }
+    state = AdminAuthState(user: user, loading: false);
+  }
+
+  Future<void> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  }) async {
+    await ref
+        .read(adminApiProvider)
+        .requestWithRetry<Map<String, dynamic>>(
+          '/platform/auth/change-password',
+          method: 'POST',
+          data: {
+            'current_password': currentPassword,
+            'new_password': newPassword,
+          },
+          maxRetriesOverride: 0,
+        );
+  }
+
+  Future<void> requestPasswordReset(String email) async {
+    await ref
+        .read(adminApiProvider)
+        .requestWithRetry<Map<String, dynamic>>(
+          '/platform/auth/password/forgot',
+          method: 'POST',
+          isLoginRequest: true,
+          data: {'email': email.trim()},
+          maxRetriesOverride: 0,
+        );
+  }
+
+  Future<void> completePasswordReset({
+    required String email,
+    required String code,
+    required String newPassword,
+  }) async {
+    await ref
+        .read(adminApiProvider)
+        .requestWithRetry<Map<String, dynamic>>(
+          '/platform/auth/password/reset',
+          method: 'POST',
+          isLoginRequest: true,
+          data: {
+            'email': email.trim(),
+            'code': code.trim(),
+            'new_password': newPassword,
+            'new_password_confirmation': newPassword,
+          },
+          maxRetriesOverride: 0,
+        );
   }
 
   Future<void> logout() async {
@@ -213,6 +405,7 @@ extension on AdminAuthState {
     loading: loading ?? this.loading,
     error: error,
     requiresTwoFactor: requiresTwoFactor,
+    ssoChallengeId: ssoChallengeId,
   );
 }
 
