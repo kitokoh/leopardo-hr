@@ -45,6 +45,7 @@ Toutes les évolutions notables de ce projet sont documentées dans ce fichier.
 
 ### Corrigé
 
+- Le verrou Composer de l’API passe à `phpseclib/phpseclib` 4.0.5 après cinq avis de sécurité publiés sur 4.0.4; l’audit ne signale plus d’avis sur les dépendances de production (#10642).
 - Le bootstrap RLS PostgreSQL fonctionne avec le compte Neon `CREATEROLE` :
   les nouveaux rôles utilisent le défaut sûr `NOSUPERUSER`, et seul un compte
   superuser réaffirme explicitement cet attribut; la connexion applicative
