@@ -453,8 +453,57 @@ jobs:
           fi
 
           # Remise à zéro de la base d'appoint (jamais la base LIVE).
+          # Ne pas faire un unique DROP SCHEMA ... CASCADE ici : shared_tenants
+          # contient plusieurs centaines de relations et PostgreSQL conserve
+          # leurs verrous jusqu'à la fin de la transaction. La suppression en
+          # une fois dépasse max_locks_per_transaction sur la copie Neon.
+          # \gexec envoie chaque DROP comme une requête séparée en autocommit,
+          # ce qui libère ses verrous avant de passer à la relation suivante.
+          psql "${SPARE_URL}" -v ON_ERROR_STOP=1 -Xq <<'SQL'
+          SELECT format(
+            'ALTER TABLE IF EXISTS %I.%I DROP CONSTRAINT IF EXISTS %I CASCADE',
+            n.nspname,
+            t.relname,
+            fk.conname
+          )
+          FROM pg_constraint AS fk
+          JOIN pg_class AS t ON t.oid = fk.conrelid
+          JOIN pg_namespace AS n ON n.oid = t.relnamespace
+          WHERE n.nspname = 'shared_tenants'
+            AND fk.contype = 'f'
+          ORDER BY fk.oid;
+          \gexec
+
+          SELECT format(
+            'DROP %s IF EXISTS %I.%I CASCADE',
+            CASE c.relkind
+              WHEN 'v' THEN 'VIEW'
+              WHEN 'm' THEN 'MATERIALIZED VIEW'
+              WHEN 'S' THEN 'SEQUENCE'
+              WHEN 'f' THEN 'FOREIGN TABLE'
+              ELSE 'TABLE'
+            END,
+            n.nspname,
+            c.relname
+          )
+          FROM pg_class AS c
+          JOIN pg_namespace AS n ON n.oid = c.relnamespace
+          WHERE n.nspname = 'shared_tenants'
+            AND c.relkind IN ('r', 'p', 'v', 'm', 'S', 'f')
+          ORDER BY CASE c.relkind WHEN 'v' THEN 0 WHEN 'm' THEN 1 ELSE 2 END,
+                   c.oid;
+          \gexec
+          SQL
+
+          # Chaque schéma est aussi supprimé dans sa propre transaction.
+          # Ne pas regrouper ces commandes dans le même `psql -c` : PostgreSQL
+          # exécuterait toute la chaîne sous un seul budget de verrous.
           psql "${SPARE_URL}" -v ON_ERROR_STOP=1 -q \
-            -c "DROP SCHEMA IF EXISTS shared_tenants CASCADE; DROP SCHEMA IF EXISTS public CASCADE; CREATE SCHEMA public;" >/dev/null
+            -c "DROP SCHEMA IF EXISTS shared_tenants CASCADE" >/dev/null
+          psql "${SPARE_URL}" -v ON_ERROR_STOP=1 -q \
+            -c "DROP SCHEMA IF EXISTS public CASCADE" >/dev/null
+          psql "${SPARE_URL}" -v ON_ERROR_STOP=1 -q \
+            -c "CREATE SCHEMA public" >/dev/null
 
           rc=0
           pg_restore --no-owner --no-privileges --dbname="${SPARE_URL}" "${dump}" || rc=$?
