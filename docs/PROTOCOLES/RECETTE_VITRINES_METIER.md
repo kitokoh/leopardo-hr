@@ -1,5 +1,16 @@
 # Recette des vitrines Restauration et Voyage
 
+## Décision du 21 décembre : Zeat et Gvoyage
+
+Les noms publics retenus sont **Zeat** pour Restauration et **Gvoyage** pour Voyage. Les identifiants techniques `restaurant` et `travel` et les packs restent inchangés. Les anciennes marques signalées dans le constat décrivent la version observée, pas les noms à employer désormais. Les domaines clients définitifs sont différés ; utiliser les URLs temporaires des Workers.
+
+- [#10643 : liens professionnels et marques](https://github.com/kitokoh/leopardo-hr/issues/10643)
+- [#10644 : déploiement Cloudflare ciblé et vérifications publiques](https://github.com/kitokoh/leopardo-hr/issues/10644)
+- [#10645 : recette navigateur isolée](https://github.com/kitokoh/leopardo-hr/issues/10645)
+- [#10646 : promotion et retour arrière de l'API VDS par digest](https://github.com/kitokoh/leopardo-hr/issues/10646), indépendant du lancement des vitrines.
+
+La [connexion professionnelle Zeat](https://leopardo-dashboard-prod.leopardo-prod.workers.dev/auth/login?vertical=restaurant&profil=principal&lang=fr) et la [connexion professionnelle Gvoyage](https://leopardo-dashboard-prod.leopardo-prod.workers.dev/auth/login?vertical=travel&lang=fr) sur le Worker commun répondent HTTP 200 en GET. C'est une preuve d'accès à l'écran, pas de connexion réussie.
+
 ## Les trois preuves à distinguer
 
 | Niveau | Preuve minimale | Ne prouve pas |
