@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Modules\Billing\Application\Actions;
 
 use App\Modules\Billing\Domain\Models\TenantPaymentProfile;
+use App\Shared\Contracts\Payments\TenantPaymentProfileUsageGuardInterface;
 use Illuminate\Database\ConnectionInterface;
+use Illuminate\Validation\ValidationException;
 
 /**
  * #7727 — création / édition d'un profil de paiement du tenant.
@@ -26,6 +28,7 @@ class SaveTenantPaymentProfile
 {
     public function __construct(
         private readonly ConnectionInterface $db,
+        private readonly TenantPaymentProfileUsageGuardInterface $usageGuard,
     ) {}
 
     /**
@@ -41,18 +44,29 @@ class SaveTenantPaymentProfile
                 'created_by' => $actorId,
             ]);
 
+            if ($isNew && $profile->type === 'chargily_keys') {
+                // Le mode test est le choix sûr par défaut; le principal doit
+                // sélectionner explicitement live avant l'encaissement réel.
+                $profile->details = ['mode' => 'test'];
+            }
+
             if (array_key_exists('label', $payload)) {
                 $profile->label = (string) $payload['label'];
             }
 
             $type = $profile->type;
+            $chargilyModeChanged = false;
 
             if (array_key_exists('details', $payload) && is_array($payload['details'])) {
                 $details = $profile->details ?? [];
                 foreach (TenantPaymentProfile::DETAIL_FIELDS[$type] ?? [] as $field) {
                     if (array_key_exists($field, $payload['details'])) {
                         $value = $payload['details'][$field];
-                        $details[$field] = is_string($value) ? $value : '';
+                        $normalized = is_string($value) ? $value : '';
+                        if ($type === 'chargily_keys' && $field === 'mode' && ($details[$field] ?? null) !== $normalized) {
+                            $chargilyModeChanged = true;
+                        }
+                        $details[$field] = $normalized;
                     }
                 }
                 $profile->details = $details;
@@ -64,8 +78,10 @@ class SaveTenantPaymentProfile
                 foreach (TenantPaymentProfile::SECRET_FIELDS[$type] ?? [] as $field) {
                     $value = $payload['secrets'][$field] ?? null;
                     if (is_string($value) && $value !== '') {
-                        $secrets[$field] = $value;
-                        $secretsChanged = true;
+                        if (($secrets[$field] ?? null) !== $value) {
+                            $secrets[$field] = $value;
+                            $secretsChanged = true;
+                        }
                     }
                 }
                 $profile->secrets = $secrets === [] ? null : $secrets;
@@ -83,12 +99,22 @@ class SaveTenantPaymentProfile
                     $details['phone_last4'] = substr((string) $secrets['phone_number'], -4);
                 }
                 $profile->details = $details;
+            }
 
-                if (! $isNew) {
-                    // Nouvelles clés = non vérifiées : retour en draft, le
-                    // routage cesse d'utiliser ce profil jusqu'à réactivation.
-                    $profile->status = 'draft';
+            if (! $isNew && ($secretsChanged || $chargilyModeChanged)) {
+                if ($type === 'chargily_keys' && $this->usageGuard->isReferenced(
+                    (string) $profile->company_id,
+                    (int) $profile->id,
+                    $type,
+                )) {
+                    throw ValidationException::withMessages([
+                        'profile' => __('errors.PAYMENT_PROFILE_USED_IN_TRANSACTION'),
+                    ]);
                 }
+
+                // Nouvelles clés ou environnement changé : le profil n'est
+                // plus actif tant que le principal ne l'a pas réactivé.
+                $profile->status = 'draft';
             }
 
             $profile->save();

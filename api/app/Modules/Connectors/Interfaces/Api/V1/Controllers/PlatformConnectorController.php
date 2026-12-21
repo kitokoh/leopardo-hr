@@ -18,6 +18,7 @@ use App\Modules\Connectors\Interfaces\Api\V1\Requests\UpdatePlatformConnectorReq
 use App\Modules\Connectors\Interfaces\Api\V1\Requests\UpdatePlatformConnectorStatusRequest;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 /**
  * #9847 (BC-14 INTEGRATION) — onglet « Connecteurs », surface SUPERADMIN.
@@ -101,15 +102,24 @@ class PlatformConnectorController extends Controller
             return $this->schemaViolation($exception);
         }
 
-        $connection = PlatformConnectorConnection::query()->create([
-            'catalog_key' => $entry->key,
-            'label' => $validated['label'],
-            'status' => 'draft',
-            'config' => $normalized['config'],
-            'secrets' => $normalized['secrets'],
-            'is_default' => (bool) ($validated['is_default'] ?? false),
-            'created_by' => $this->actorId($request),
-        ]);
+        $connection = DB::transaction(function () use ($entry, $validated, $normalized, $request): PlatformConnectorConnection {
+            $isDefault = (bool) ($validated['is_default'] ?? false);
+            if ($isDefault) {
+                PlatformConnectorConnection::query()
+                    ->where('catalog_key', $entry->key)
+                    ->update(['is_default' => false]);
+            }
+
+            return PlatformConnectorConnection::query()->create([
+                'catalog_key' => $entry->key,
+                'label' => $validated['label'],
+                'status' => 'draft',
+                'config' => $normalized['config'],
+                'secrets' => $normalized['secrets'],
+                'is_default' => $isDefault,
+                'created_by' => $this->actorId($request),
+            ]);
+        });
 
         $this->audit($request, 'connector.created', $connection, null, [
             'catalog_key' => $connection->catalog_key,
@@ -158,18 +168,37 @@ class PlatformConnectorController extends Controller
             return $this->schemaViolation($exception);
         }
 
+        $isDefault = (bool) ($validated['is_default'] ?? $connection->is_default);
+        if ($isDefault) {
+            PlatformConnectorConnection::query()
+                ->where('catalog_key', $connection->catalog_key)
+                ->where('id', '!=', $connection->id)
+                ->update(['is_default' => false]);
+        }
+
         $before = [
             'label' => $connection->label,
             'config' => $connection->config,
             'is_default' => $connection->is_default,
         ];
 
+        $communicationConfigChanged = in_array($connection->catalog_key, ['smtp_transactional', 'whatsapp_business'], true)
+            && (($connection->config ?? []) !== $normalized['config'] || ($connection->secrets ?? []) !== $normalized['secrets']);
+
         $connection->fill([
             'label' => $validated['label'] ?? $connection->label,
             'config' => $normalized['config'],
             'secrets' => $normalized['secrets'],
-            'is_default' => (bool) ($validated['is_default'] ?? $connection->is_default),
-        ])->save();
+            'is_default' => $isDefault,
+        ]);
+        if ($communicationConfigChanged) {
+            $connection->forceFill([
+                'status' => 'draft',
+                'last_check_status' => null,
+                'last_checked_at' => null,
+            ]);
+        }
+        $connection->save();
 
         $this->audit($request, 'connector.updated', $connection, $before, [
             'label' => $connection->label,
@@ -188,6 +217,25 @@ class PlatformConnectorController extends Controller
         $connection = PlatformConnectorConnection::query()->findOrFail($id);
 
         $validated = $request->validated();
+
+        if (in_array($connection->catalog_key, ['smtp_transactional', 'whatsapp_business'], true)
+            && $validated['status'] === 'active') {
+            $checkIsFresh = $connection->last_check_status === 'validated'
+                && $connection->last_checked_at !== null
+                && $connection->last_checked_at->greaterThanOrEqualTo(now()->subDay());
+
+            if (! $checkIsFresh) {
+                $isSmtp = $connection->catalog_key === 'smtp_transactional';
+
+                return new JsonResponse([
+                    'error' => $isSmtp ? 'CONNECTOR_SMTP_TEST_REQUIRED' : 'CONNECTOR_WHATSAPP_TEST_REQUIRED',
+                    'message' => $isSmtp ? 'CONNECTOR_SMTP_TEST_REQUIRED' : 'CONNECTOR_WHATSAPP_TEST_REQUIRED',
+                    'localized_message' => $isSmtp
+                        ? __('connectors.smtp_test_required')
+                        : __('connectors.whatsapp_test_required'),
+                ], 409);
+            }
+        }
 
         $before = ['status' => $connection->status];
         $connection->forceFill(['status' => $validated['status']])->save();

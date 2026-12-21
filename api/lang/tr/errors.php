@@ -13,6 +13,14 @@ return [
     'INVALID_CURRENT_PASSWORD' => 'Mevcut şifre hatalı.',
     'PASSWORD_TOO_COMMON' => 'Sifreniz cok yaygin veya tahmin edilmesi kolay. En az 10 karakter, harf ve rakam iceren benzersiz bir sifre secin.',
     'UNAUTHENTICATED' => 'Giriş yapmanız gerekiyor.',
+    'IDENTITY_PROVIDER_SETTINGS_UNAVAILABLE' => 'Oturum açma ayarları kullanılamıyor.',
+    'INVALID_RESET_CODE' => 'Kurtarma kodu geçersiz veya süresi dolmuş.',
+    'INVALID_SSO_IDENTITY' => 'Sağlayıcı kimliği doğrulanamadı.',
+    'TWO_FA_REQUIRED' => 'İki faktörlü kimlik doğrulama gerekli.',
+    'INVALID_SSO_CHALLENGE' => 'Doğrulamanın süresi doldu. Oturum açmayı yeniden başlatın.',
+    'INVALID_2FA_CODE' => 'MFA kodu hatalı.',
+    'PAYMENT_PROFILE_USED_IN_TRANSACTION' => 'Bu profil daha önce bir ödemede kullanıldı. Devam eden işlemlerin doğrulamasını korumak için yeni bir profil oluşturun.',
+    'PAYMENT_PROFILE_DELETE_BLOCKED' => 'Bu profil işlemlerle ilişkilidir ve silinemez.',
 
     // Pointage
     'ALREADY_CHECKED_IN' => 'Bugün zaten giriş kaydınızı yaptınız.',
@@ -68,6 +76,8 @@ return [
 
     'PAYMENT_SESSION_FAILED' => 'Ödeme oturumu oluşturulamadı.',
     'NO_PAYMENT_ACCOUNT' => 'İlişkili ödeme hesabı yok. Önce bir plana abone olun.',
+    'PAYMENT_REQUIRED_FOR_PLAN_CHANGE' => 'Bir planı etkinleştirmek veya yenilemek için ödeme doğrulanmalıdır.',
+    'BILLING_PORTAL_REQUIRED' => 'Stripe aboneliğinizi iptal etmek için faturalandırma portalını kullanın.',
     'VERIFICATION_CODE_SENT' => 'Doğrulama kodu gönderildi.',
     'VERIFICATION_TEMPORARILY_UNAVAILABLE' => 'İsteğinizin doğrulaması geçici olarak kullanılamıyor. Lütfen kısa süre sonra tekrar deneyin.',
     'TRIAL_SPACE_READY' => 'Leopardo çalışma alanınız hazır!',

@@ -7,6 +7,7 @@ namespace App\Modules\Platform\Application\Services;
 use App\Core\Auth\Domain\Models\User;
 use App\Modules\Platform\Application\Contracts\VerinoxNotificationPreferenceReader;
 use App\Modules\Platform\Application\Contracts\VerinoxSupportReplyEmailSender;
+use App\Modules\Platform\Application\Contracts\VerinoxSupportReplyWhatsAppSender;
 use App\Modules\Platform\Domain\Models\PublicNotification;
 use App\Shared\Contracts\Notification\PublicClientNotifier;
 use Psr\Log\LoggerInterface;
@@ -25,8 +26,9 @@ use Throwable;
  * Il ne réimplémente **pas** les préférences, les heures calmes, les quotas ni
  * l'audit : ceux-ci appartiennent à `CommunicationService` et concernent les
  * employés d'un tenant. Un client public n'a ni tenant, ni préférence de
- * canal, ni quota mensuel — il a une langue et une boîte. Le push (FCM/APNs)
- * arrive en M2 avec `public_device_tokens` ; ici, tout est in-app.
+ * canal ni quota mensuel — il a une langue et une boîte. Le support Verinox
+ * peut aussi déclencher un e-mail ou WhatsApp transactionnel séparé, seulement
+ * si le client est vérifié et a explicitement choisi le canal.
  *
  * ## Best-effort, jamais bloquant
  *
@@ -49,6 +51,7 @@ final class PublicNotificationService implements PublicClientNotifier
     public function __construct(
         private readonly LoggerInterface $logger,
         private readonly VerinoxSupportReplyEmailSender $supportReplyEmailSender,
+        private readonly VerinoxSupportReplyWhatsAppSender $supportReplyWhatsAppSender,
         private readonly VerinoxNotificationPreferenceReader $notificationPreferenceReader,
     ) {}
 
@@ -163,8 +166,29 @@ final class PublicNotificationService implements PublicClientNotifier
             // The unique in-app notification is the idempotency boundary for
             // the matching email. A retried support reply must not send a
             // second message to the customer.
-            if ($notification->wasRecentlyCreated && $this->supportEmailEnabled($client)) {
-                $this->supportReplyEmailSender->queue($client, $notification, $accountId);
+            if ($notification->wasRecentlyCreated) {
+                try {
+                    if ($this->supportEmailEnabled($client)) {
+                        $this->supportReplyEmailSender->queue($client, $notification, $accountId);
+                    }
+                } catch (Throwable $e) {
+                    $this->logger->warning('public_notification.verinox_support_email_queue_failed', [
+                        'user_id' => $clientId,
+                        'error' => $e->getMessage(),
+                    ]);
+                }
+
+                try {
+                    if ($this->notificationPreferenceReader->supportWhatsAppEnabled($clientId)) {
+                        $this->supportReplyWhatsAppSender->queue($client, $notification);
+                    }
+                } catch (Throwable $e) {
+                    $this->logger->warning('public_notification.verinox_support_whatsapp_queue_failed', [
+                        'user_id' => $clientId,
+                        'notification_id' => $notification->getKey(),
+                        'error' => $e->getMessage(),
+                    ]);
+                }
             }
 
             return true;

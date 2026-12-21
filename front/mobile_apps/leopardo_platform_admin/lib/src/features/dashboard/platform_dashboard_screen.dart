@@ -11,6 +11,7 @@ import 'package:leopardo_core/l10n/l10n.dart';
 import '../../core/platform_providers.dart';
 import '../auth/platform_auth_controller.dart';
 import '../platform/platform_models.dart';
+
 import 'package:leopardo_core/core/theme/app_typography.dart';
 
 final platformMetricsProvider = FutureProvider<PlatformMetrics>((ref) {
@@ -154,6 +155,22 @@ class PlatformDashboardScreen extends ConsumerWidget {
           subtitle: context.l10n.dashboardEdgeNodesHint,
           trailing: const Icon(Icons.chevron_right_rounded),
           onTap: () => context.push('/platform/edge-nodes'),
+        ),
+        MobileListGlassCard(
+          icon: Icons.credit_card_rounded,
+          iconColor: AppColors.success,
+          title: context.l10n.platformSettingsPaymentsTitle,
+          subtitle: context.l10n.platformSettingsPaymentsSubtitle,
+          trailing: const Icon(Icons.chevron_right_rounded),
+          onTap: () => context.push('/platform/settings/payments'),
+        ),
+        MobileListGlassCard(
+          icon: Icons.cable_rounded,
+          iconColor: AppColors.info,
+          title: context.l10n.platformSettingsConnectorsTitle,
+          subtitle: context.l10n.platformSettingsConnectorsSubtitle,
+          trailing: const Icon(Icons.chevron_right_rounded),
+          onTap: () => context.push('/platform/settings/connectors'),
         ),
         MobileListGlassCard(
           icon: Icons.account_circle_rounded,

@@ -18,9 +18,10 @@ use Illuminate\Http\Request;
  *
  * Securite (fail-closed) :
  * - provider inconnu → 404 ;
- * - verification de signature OBLIGATOIRE sur le corps BRUT (HMAC, header
- *   `signature`) AVANT tout parsing metier — invalide ou secret absent →
- *   401, aucun effet ;
+ * - l'identifiant opaque d'intent est lu sans effet pour retrouver le
+ *   vendeur et le profil PSP; la signature HMAC du corps BRUT est ensuite
+ *   vérifiée avec le secret de CE profil avant toute transition ;
+ * - intent inconnu ou signature invalide/absente → 401, aucun effet ;
  * - payload illisible → 400 ;
  * - evenement inconnu, deja applique (rejeu) ou ignore → 200 SANS double
  *   effet (idempotence portee par RetailPaymentService::applyStatus).
@@ -47,16 +48,25 @@ class RetailPaymentWebhookPublicController extends Controller
         $rawPayload = (string) $request->getContent();
         $signature = trim((string) $request->header('signature', ''));
 
-        if ($signature === '' || ! $gateway->verifyWebhookSignature($rawPayload, $signature)) {
-            // Fail-closed : signature absente, invalide ou secret non
-            // configure → 401, AUCUN effet.
-            return response()->json(['message' => 'Invalid webhook signature.'], 401);
-        }
-
+        // Le parseur ne modifie rien : son intent_reference aléatoire sert
+        // uniquement de sélecteur pour trouver le secret du bon tenant.
         $event = $gateway->parseWebhookEvent($rawPayload);
 
         if ($event === null) {
             return response()->json(['message' => 'Unreadable webhook payload.'], 400);
+        }
+
+        $context = $this->payments->webhookContextForIntentReference($provider, $event->intentReference);
+
+        if ($signature === '' || ! $gateway->verifyWebhookSignature(
+            $rawPayload,
+            $signature,
+            $context['company_id'] ?? null,
+            $context['payment_profile_id'] ?? null,
+        )) {
+            // Fail-closed : inconnu, signature absente/invalide ou profil
+            // manquant → 401, AUCUN effet.
+            return response()->json(['message' => 'Invalid webhook signature.'], 401);
         }
 
         // Rejeu, intent inconnu ou type d'evenement ignore → 200 sans

@@ -92,6 +92,9 @@ jobs:
         env:
           NEXT_TELEMETRY_DISABLED: '1'
           NEXT_BUILD_CPUS: '2'
+          # Même canonical de marque que front/web; sans cette variable,
+          # `getSiteUrl()` refuse le build de production sur le fallback NXDOMAIN.
+          NEXT_PUBLIC_SITE_URL: ${{ vars.NEXT_PUBLIC_SITE_URL }}
         run: npm run build
 
   dashboard-tests:

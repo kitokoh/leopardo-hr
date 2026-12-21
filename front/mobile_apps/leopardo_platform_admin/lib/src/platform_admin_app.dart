@@ -18,6 +18,8 @@ import 'features/companies/company_requests_screen.dart';
 import 'features/companies/company_screen.dart';
 import 'features/dashboard/platform_dashboard_screen.dart';
 import 'features/edge/edge_nodes_screen.dart';
+import 'features/settings/payment_gateways_screen.dart';
+import 'features/settings/platform_connectors_screen.dart';
 import 'features/support/support_tickets_screen.dart';
 
 Locale? _resolvedLocale(WidgetRef ref) {
@@ -65,6 +67,14 @@ final platformRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/platform/account',
         builder: (context, state) => const PlatformAccountScreen(),
+      ),
+      GoRoute(
+        path: '/platform/settings/payments',
+        builder: (context, state) => const PaymentGatewaysScreen(),
+      ),
+      GoRoute(
+        path: '/platform/settings/connectors',
+        builder: (context, state) => const PlatformConnectorsScreen(),
       ),
       GoRoute(
         path: '/platform/companies',

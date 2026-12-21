@@ -73,6 +73,8 @@ class PlatformConnectorApiTest extends TestCase
         // Stripe Connect est un type de paiement `both` : la plateforme peut
         // connecter un compte de reversement.
         $this->assertContains('stripe_connect', $keys);
+        $this->assertContains('whatsapp_business', $keys);
+        $this->assertContains('smtp_transactional', $keys);
 
         // …et les connecteurs purement tenant (page Facebook) ne le sont pas.
         $this->assertNotContains('facebook_page', $keys);
@@ -404,5 +406,90 @@ class PlatformConnectorApiTest extends TestCase
         $this->postJson("/api/v1/platform/connectors/connections/{$id}/test")
             ->assertOk()
             ->assertJsonPath('data.check.status', 'unsupported');
+    }
+
+    public function test_platform_whatsapp_connector_is_tested_before_activation_and_masks_secrets(): void
+    {
+        $this->actingAsPlatform();
+
+        $created = $this->postJson('/api/v1/platform/connectors/connections', [
+            'catalog_key' => 'whatsapp_business',
+            'label' => 'WhatsApp Verinox',
+            'config' => [
+                'phone_number_id' => '123456789012345',
+                'template_name' => 'platform_notice',
+                'language_code' => 'fr',
+            ],
+            'secrets' => ['access_token' => 'platform-secret-token'],
+        ])->assertCreated()
+            ->assertJsonPath('data.status', 'draft')
+            ->assertJsonPath('data.secrets.access_token.configured', true);
+
+        $this->assertStringNotContainsString('platform-secret-token', (string) $created->getContent());
+        $id = (int) $created->json('data.id');
+
+        $this->patchJson("/api/v1/platform/connectors/connections/{$id}/status", ['status' => 'active'])
+            ->assertStatus(409)
+            ->assertJsonPath('error', 'CONNECTOR_WHATSAPP_TEST_REQUIRED');
+
+        Http::fake([
+            'graph.facebook.com/v27.0/123456789012345*' => Http::response([
+                'id' => '123456789012345',
+                'display_phone_number' => '+33 1 23 45 67 89',
+                'verified_name' => 'Verinox',
+            ], 200),
+        ]);
+
+        $this->postJson("/api/v1/platform/connectors/connections/{$id}/test")
+            ->assertOk()
+            ->assertJsonPath('data.check.status', 'validated')
+            ->assertJsonPath('data.connection.last_check_status', 'validated');
+
+        $this->patchJson("/api/v1/platform/connectors/connections/{$id}/status", ['status' => 'active'])
+            ->assertOk()
+            ->assertJsonPath('data.status', 'active');
+
+        $this->patchJson("/api/v1/platform/connectors/connections/{$id}", [
+            'config' => ['template_name' => 'platform_notice_v2'],
+        ])->assertOk()
+            ->assertJsonPath('data.status', 'draft')
+            ->assertJsonPath('data.last_check_status', null);
+    }
+
+    public function test_platform_smtp_must_have_a_recent_successful_test_before_activation(): void
+    {
+        $this->actingAsPlatform();
+
+        $id = (int) $this->postJson('/api/v1/platform/connectors/connections', [
+            'catalog_key' => 'smtp_transactional',
+            'label' => 'SMTP Verinox',
+            'config' => [
+                'host' => 'smtp.example.com',
+                'port' => '587',
+                'encryption' => 'starttls',
+                'from_address' => 'notifications@example.com',
+                'from_name' => 'Verinox',
+            ],
+            'secrets' => ['username' => 'smtp-user', 'password' => 'smtp-secret'],
+        ])->assertCreated()->json('data.id');
+
+        $this->patchJson("/api/v1/platform/connectors/connections/{$id}/status", ['status' => 'active'])
+            ->assertStatus(409)
+            ->assertJsonPath('error', 'CONNECTOR_SMTP_TEST_REQUIRED');
+
+        PlatformConnectorConnection::query()->findOrFail($id)->forceFill([
+            'last_check_status' => 'validated',
+            'last_checked_at' => now(),
+        ])->save();
+
+        $this->patchJson("/api/v1/platform/connectors/connections/{$id}/status", ['status' => 'active'])
+            ->assertOk()
+            ->assertJsonPath('data.status', 'active');
+
+        $this->patchJson("/api/v1/platform/connectors/connections/{$id}", [
+            'config' => ['host' => 'relay.example.com'],
+        ])->assertOk()
+            ->assertJsonPath('data.status', 'draft')
+            ->assertJsonPath('data.last_check_status', null);
     }
 }

@@ -9,9 +9,9 @@ use Illuminate\Database\Eloquent\Model;
 
 /**
  * #7727 (BC-21 BILLING) — profil de paiement d'un TENANT : clés PSP propres
- * (stripe_keys), coordonnées bancaires (bank_account) ou mobile money
- * (mobile_money). C'est ce qui permet à un client d'encaisser les paiements de
- * SES factures sur SON compte (routage `PaymentGatewayFactory`, Accounting).
+ * (Stripe ou Chargily), coordonnées bancaires (bank_account), mobile money
+ * (mobile_money) ou encaissement au local (cash). Accounting et les vitrines
+ * publiques résolvent les profils via le contrat partagé.
  *
  * Isolation : `BelongsToCompany` (scope tenant fail-closed #3727) — un tenant
  * ne voit jamais les profils d'un autre.
@@ -38,13 +38,14 @@ class TenantPaymentProfile extends Model
 
     // #7863 : `cash` = encaissement AU LOCAL (espèces / TPE au comptoir) —
     // aucun secret à configurer, le profil déclare simplement le mode.
-    public const TYPES = ['stripe_keys', 'bank_account', 'mobile_money', 'cash'];
+    public const TYPES = ['stripe_keys', 'chargily_keys', 'bank_account', 'mobile_money', 'cash'];
 
     public const STATUSES = ['draft', 'verified', 'active'];
 
     /** Champs secrets acceptés par type (allowlist write-only). */
     public const SECRET_FIELDS = [
         'stripe_keys' => ['secret_key', 'publishable_key', 'webhook_secret'],
+        'chargily_keys' => ['secret_key'],
         'bank_account' => ['iban'],
         'mobile_money' => ['phone_number'],
         // #7863 : pas de secret pour l'encaissement au local.
@@ -54,6 +55,7 @@ class TenantPaymentProfile extends Model
     /** Champs de détail non secrets acceptés par type. */
     public const DETAIL_FIELDS = [
         'stripe_keys' => [],
+        'chargily_keys' => ['mode'],
         'bank_account' => ['account_holder', 'bank_name', 'bic'],
         'mobile_money' => ['operator', 'account_holder'],
         // #7863 : métadonnées optionnelles du point d'encaissement local.

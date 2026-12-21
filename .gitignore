@@ -149,5 +149,9 @@ vgcore.*
 # Sur Windows, la regle core masque aussi ce repertoire PHP.
 !/api/app/Core/
 
-# Next.js agent instructions generated locally in the Restaurant standalone app.
+# Next.js agent instructions generated locally in standalone web workspaces.
+# Their shared source of truth is `front/web/AGENTS.md`.
 /front/web/restaurant-app/AGENTS.md
+/front/web/verinox-app/AGENTS.md
+/front/web/verinox-console-app/AGENTS.md
+/front/web/verinox-admin-app/AGENTS.md

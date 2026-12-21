@@ -6,8 +6,8 @@ namespace App\Shared\Contracts\Payments;
 
 /**
  * #7727 (BC-21 BILLING) — contrat PARTAGÉ de résolution des profils de
- * paiement d'un tenant (`tenant_payment_profiles` : clés PSP propres, IBAN,
- * mobile money).
+ * paiement d'un tenant (`tenant_payment_profiles` : clés PSP propres
+ * Stripe/Chargily, IBAN, mobile money et encaissement local).
  *
  * Même raison d'être que `PaymentGatewayConfigProviderInterface` : le module
  * Accounting (routage des encaissements des factures clients) ne peut pas
@@ -55,4 +55,22 @@ interface TenantPaymentProfileResolverInterface
      * @return array{profile_id: int, operator: string, phone_number: string}|null
      */
     public function activeMobileMoneyProfileForCompany(string $companyId): ?array;
+
+    /**
+     * Clés API et mode du profil Chargily actif d'une compagnie donnée.
+     * Les vitrines publiques doivent refuser l'encaissement si ce profil
+     * n'existe pas; elles ne retombent jamais sur les clés de la plateforme.
+     *
+     * @return array{profile_id: int, secret_key: string, mode: 'test'|'live'}|null
+     */
+    public function chargilyCredentialsForCompany(string $companyId): ?array;
+
+    /**
+     * Clés du profil précis utilisé à la création d'un intent Retail.
+     * Le webhook et la réconciliation doivent rester liés au compte PSP qui
+     * a créé le checkout, même si un autre profil est ensuite activé.
+     *
+     * @return array{profile_id: int, secret_key: string, mode: 'test'|'live'}|null
+     */
+    public function chargilyCredentialsForProfile(string $companyId, int $profileId): ?array;
 }

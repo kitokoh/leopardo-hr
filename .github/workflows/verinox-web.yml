@@ -99,6 +99,10 @@ jobs:
         working-directory: front/web
         run: npm ci
 
+      - name: Lint ${{ matrix.label }}
+        working-directory: front/web
+        run: npx eslint "${{ matrix.dir }}/src" --max-warnings 0
+
       - name: Build ${{ matrix.label }}
         working-directory: front/web
         run: npm run build --workspace=${{ matrix.workspace }}

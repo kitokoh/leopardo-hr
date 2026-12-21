@@ -8,5 +8,7 @@ interface VerinoxMailSettings
 {
     public function ready(): bool;
 
+    public function consoleReady(): bool;
+
     public function link(string $path): string;
 }

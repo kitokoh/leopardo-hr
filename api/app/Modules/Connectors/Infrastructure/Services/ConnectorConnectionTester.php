@@ -62,6 +62,10 @@ class ConnectorConnectionTester
             return $this->testSmtp($config, $secrets);
         }
 
+        if ($entry->key === 'whatsapp_business') {
+            return $this->testWhatsApp($config, $secrets);
+        }
+
         if ($entry->category === 'bank') {
             return $this->testBankAccount($config, $secrets);
         }
@@ -79,6 +83,65 @@ class ConnectorConnectionTester
                 .'la vérification exigerait un appel authentifié à l\'API du fournisseur, '
                 .'que la plateforme n\'exécute pas. La configuration est enregistrée telle quelle.',
         ];
+    }
+
+    /**
+     * Validates the WhatsApp Business phone-number token against Meta without
+     * sending a message. Provider errors and tokens are never returned.
+     *
+     * @param  array<string, mixed>  $config
+     * @param  array<string, string>  $secrets
+     * @return array{status: string, checks: list<array{key: string, ok: bool, detail: string}>, message: string}
+     */
+    private function testWhatsApp(array $config, array $secrets): array
+    {
+        $phoneNumberId = trim((string) ($config['phone_number_id'] ?? ''));
+        $accessToken = trim((string) ($secrets['access_token'] ?? ''));
+
+        if (preg_match('/^[0-9]{5,32}$/', $phoneNumberId) !== 1 || $accessToken === '') {
+            return [
+                'status' => 'invalid',
+                'checks' => [['key' => 'whatsapp_config', 'ok' => false, 'detail' => 'Phone number ID ou jeton manquant ou invalide.']],
+                'message' => 'Configuration WhatsApp Business incomplète.',
+            ];
+        }
+
+        try {
+            $baseUrl = rtrim((string) config('services.whatsapp.api_base_url', 'https://graph.facebook.com/v27.0'), '/');
+            $response = Http::connectTimeout(3)
+                ->timeout(self::HTTP_TIMEOUT)
+                ->withToken($accessToken)
+                ->get($baseUrl.'/'.rawurlencode($phoneNumberId), [
+                    'fields' => 'id,display_phone_number,verified_name',
+                ]);
+
+            $ok = $response->successful() && (string) $response->json('id', '') === $phoneNumberId;
+            $temporaryFailure = $response->status() === 429 || $response->serverError();
+
+            return [
+                'status' => $ok ? 'validated' : ($temporaryFailure ? 'unreachable' : 'invalid'),
+                'checks' => [[
+                    'key' => 'whatsapp_cloud_api',
+                    'ok' => $ok,
+                    'detail' => $ok
+                        ? 'Meta a confirmé l’accès au numéro WhatsApp Business.'
+                        : ($temporaryFailure
+                            ? 'Meta ne répond pas temporairement; réessayez plus tard.'
+                            : 'Meta a refusé l’accès; vérifiez les permissions du jeton et le numéro.'),
+                ]],
+                'message' => $ok
+                    ? 'Jeton et numéro WhatsApp Business vérifiés. Aucun message n’a été envoyé.'
+                    : ($temporaryFailure
+                        ? 'Le contrôle Meta est temporairement indisponible.'
+                        : 'Meta a refusé les identifiants WhatsApp Business.'),
+            ];
+        } catch (Throwable) {
+            return [
+                'status' => 'unreachable',
+                'checks' => [['key' => 'whatsapp_cloud_api', 'ok' => false, 'detail' => 'Meta est injoignable; aucun secret n’a été exposé.']],
+                'message' => 'Impossible de joindre Meta pour vérifier les identifiants WhatsApp Business.',
+            ];
+        }
     }
 
     /**

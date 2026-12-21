@@ -4,14 +4,19 @@ declare(strict_types=1);
 
 namespace App\Modules\Connectors\Providers;
 
+use App\Modules\Connectors\Infrastructure\Services\ActivePlatformConnectorSelector;
 use App\Modules\Connectors\Infrastructure\Services\ConnectorAiUsageTracker;
 use App\Modules\Connectors\Infrastructure\Services\ConnectorCatalog;
 use App\Modules\Connectors\Infrastructure\Services\ConnectorConnectionTester;
 use App\Modules\Connectors\Infrastructure\Services\ConnectorIntegrationIndex;
 use App\Modules\Connectors\Infrastructure\Services\ConnectorSchemaValidator;
+use App\Modules\Connectors\Infrastructure\Services\PlatformSmtpCredentialsResolver;
+use App\Modules\Connectors\Infrastructure\Services\PlatformWhatsAppCredentialsResolver;
 use App\Modules\Connectors\Infrastructure\Services\TenantSmtpCredentialsResolver;
 use App\Modules\Connectors\Infrastructure\Services\TenantWhatsAppCredentialsResolver;
 use App\Shared\Contracts\Connectors\ConnectorIntegrationRegistry;
+use App\Shared\Contracts\Notification\PlatformSmtpCredentialsProvider;
+use App\Shared\Contracts\Notification\PlatformWhatsAppCredentialsProvider;
 use App\Shared\Contracts\Notification\TenantSmtpCredentialsProvider;
 use App\Shared\Contracts\Notification\TenantWhatsAppCredentialsProvider;
 use Illuminate\Support\ServiceProvider;
@@ -31,6 +36,9 @@ class ConnectorsServiceProvider extends ServiceProvider
         $this->app->singleton(ConnectorSchemaValidator::class);
         $this->app->singleton(ConnectorConnectionTester::class);
         $this->app->singleton(ConnectorAiUsageTracker::class);
+        $this->app->singleton(ActivePlatformConnectorSelector::class);
+        $this->app->bind(PlatformSmtpCredentialsProvider::class, PlatformSmtpCredentialsResolver::class);
+        $this->app->bind(PlatformWhatsAppCredentialsProvider::class, PlatformWhatsAppCredentialsResolver::class);
         $this->app->bind(TenantSmtpCredentialsProvider::class, TenantSmtpCredentialsResolver::class);
         $this->app->bind(TenantWhatsAppCredentialsProvider::class, TenantWhatsAppCredentialsResolver::class);
 

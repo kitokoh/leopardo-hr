@@ -127,7 +127,11 @@ class PlatformPaymentGatewayAdminApiTest extends TestCase
             'gateway' => 'stripe',
             'mode' => 'live',
             'is_active' => true,
-            'config' => ['price_pilot' => 'price_db_pilot'],
+            'config' => [
+                'price_pilot' => 'price_db_pilot',
+                'price_pilot_monthly' => 'price_db_pilot_monthly',
+                'price_pilot_annual' => 'price_db_pilot_annual',
+            ],
             'secrets' => [
                 'secret_key' => 'sk_live_db_secret_key_1234',
                 'webhook_secret' => 'whsec_db_webhook_5678',
@@ -156,6 +160,24 @@ class PlatformPaymentGatewayAdminApiTest extends TestCase
         $this->assertSame('sk_live_db_secret_key_1234', $resolved['secret_key']);
         $this->assertSame('whsec_db_webhook_5678', $resolved['webhook_secret']);
         $this->assertSame('price_db_pilot', $resolved['price_pilot']);
+        $this->assertSame('price_db_pilot_monthly', $resolved['price_pilot_monthly']);
+        $this->assertSame('price_db_pilot_annual', $resolved['price_pilot_annual']);
+        $this->assertTrue((new StripeService($this->freshService()))->isConfigured());
+    }
+
+    public function test_legacy_database_monthly_price_overrides_interval_environment_default(): void
+    {
+        Config::set('services.stripe.price_pilot_monthly', 'price_env_pilot_monthly');
+
+        $this->putJson('/api/v1/platform/billing/gateways', [
+            'gateway' => 'stripe',
+            'mode' => 'live',
+            'config' => ['price_pilot' => 'price_db_legacy_pilot'],
+        ])->assertOk();
+
+        $resolved = $this->freshService()->resolve('stripe');
+
+        $this->assertSame('price_db_legacy_pilot', $resolved['price_pilot_monthly']);
     }
 
     public function test_secrets_are_write_only_an_update_without_secret_keeps_stored_value(): void

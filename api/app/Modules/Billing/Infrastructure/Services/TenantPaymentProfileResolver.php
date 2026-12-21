@@ -136,6 +136,62 @@ class TenantPaymentProfileResolver implements TenantPaymentProfileResolverInterf
         ];
     }
 
+    public function chargilyCredentialsForCompany(string $companyId): ?array
+    {
+        return $this->chargilyCredentials($this->activeProfileForCompany($companyId, 'chargily_keys'));
+    }
+
+    public function chargilyCredentialsForProfile(string $companyId, int $profileId): ?array
+    {
+        if ($companyId === '' || $profileId <= 0) {
+            return null;
+        }
+
+        try {
+            /** @var TenantPaymentProfile|null $profile */
+            $profile = TenantPaymentProfile::query()
+                ->forCompany($companyId)
+                ->whereKey($profileId)
+                ->where('type', 'chargily_keys')
+                ->first();
+        } catch (Throwable $e) {
+            Log::warning('TenantPaymentProfileResolver: lecture du profil Chargily impossible', [
+                'company_id' => $companyId,
+                'profile_id' => $profileId,
+                'error' => $e->getMessage(),
+            ]);
+
+            return null;
+        }
+
+        return $this->chargilyCredentials($profile);
+    }
+
+    /**
+     * @return array{profile_id: int, secret_key: string, mode: 'test'|'live'}|null
+     */
+    private function chargilyCredentials(?TenantPaymentProfile $profile): ?array
+    {
+        if ($profile === null) {
+            return null;
+        }
+
+        $secrets = $profile->secrets ?? [];
+        $details = $profile->details ?? [];
+        $secretKey = $secrets['secret_key'] ?? '';
+        $mode = $details['mode'] ?? null;
+
+        if ($secretKey === '' || ! in_array($mode, ['test', 'live'], true)) {
+            return null;
+        }
+
+        return [
+            'profile_id' => (int) $profile->id,
+            'secret_key' => $secretKey,
+            'mode' => $mode,
+        ];
+    }
+
     /**
      * Profil ACTIF d'un type donné pour une compagnie DONNÉE — contexte
      * public (pas de tenant courant) : requête hors scope global mais

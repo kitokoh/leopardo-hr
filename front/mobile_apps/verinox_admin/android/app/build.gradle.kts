@@ -4,10 +4,50 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+// A release keystore is supplied by the build environment, never by source control.
+val releaseKeystorePath = System.getenv("VERINOX_ANDROID_KEYSTORE_PATH")
+val releaseStorePassword = System.getenv("VERINOX_ANDROID_KEYSTORE_PASSWORD")
+val releaseKeyAlias = System.getenv("VERINOX_ANDROID_KEY_ALIAS")
+val releaseKeyPassword = System.getenv("VERINOX_ANDROID_KEY_PASSWORD")
+val releaseKeystoreFile = releaseKeystorePath?.let { file(it) }
+val releaseSigningConfigured = !releaseStorePassword.isNullOrBlank()
+    && !releaseKeyAlias.isNullOrBlank()
+    && !releaseKeyPassword.isNullOrBlank()
+    && releaseKeystoreFile?.isFile == true
+
+val verifyReleaseSigning = tasks.register("verifyReleaseSigning") {
+    doLast {
+        if (!releaseSigningConfigured) {
+            throw GradleException(
+                "Release signing requires VERINOX_ANDROID_KEYSTORE_PATH, " +
+                    "VERINOX_ANDROID_KEYSTORE_PASSWORD, VERINOX_ANDROID_KEY_ALIAS, " +
+                    "and VERINOX_ANDROID_KEY_PASSWORD; debug-key signing is disabled."
+            )
+        }
+    }
+}
+
+tasks.configureEach {
+    if (name == "assembleRelease" || name == "bundleRelease") {
+        dependsOn(verifyReleaseSigning)
+    }
+}
+
 android {
     namespace = "com.verinox.verinox_admin"
     compileSdk = 37
     ndkVersion = flutter.ndkVersion
+
+    signingConfigs {
+        if (releaseSigningConfigured) {
+            create("release") {
+                storeFile = requireNotNull(releaseKeystoreFile)
+                storePassword = requireNotNull(releaseStorePassword)
+                keyAlias = requireNotNull(releaseKeyAlias)
+                keyPassword = requireNotNull(releaseKeyPassword)
+            }
+        }
+    }
 
     compileOptions {
         isCoreLibraryDesugaringEnabled = true
@@ -28,13 +68,15 @@ android {
         // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        manifestPlaceholders["msalSignatureHash"] =
+            System.getenv("VERINOX_MSAL_SIGNATURE_HASH") ?: ""
     }
 
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            if (releaseSigningConfigured) {
+                signingConfig = signingConfigs.getByName("release")
+            }
         }
     }
 }

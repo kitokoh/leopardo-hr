@@ -74,7 +74,7 @@ class BillingIsolationTest extends TestCase
             'company_id' => $companyB->id,
             'plan' => 'business',
             'status' => 'active',
-            'payment_method' => 'stripe',
+            'payment_method' => 'manual',
             'current_period_start' => now(),
             'current_period_end' => now()->addMonth(),
         ]);
@@ -102,7 +102,7 @@ class BillingIsolationTest extends TestCase
             'company_id' => $companyB->id,
             'plan' => 'business',
             'status' => 'active',
-            'payment_method' => 'stripe',
+            'payment_method' => 'manual',
             'current_period_start' => now(),
             'current_period_end' => now()->addMonth(),
         ]);
@@ -114,7 +114,8 @@ class BillingIsolationTest extends TestCase
         // L'upgrade/cancel agit sur la souscription du TENANT CONNECTÉ (B),
         // jamais sur celle de A — aucun id de ressource A n'est accepté.
         $this->postJson('/api/v1/billing/subscription/cancel', [])
-            ->assertOk();
+            ->assertOk()
+            ->assertJsonPath('data.status', 'cancelled');
 
         // A est intacte.
         $this->assertSame(

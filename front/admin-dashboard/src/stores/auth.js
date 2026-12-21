@@ -27,6 +27,7 @@ export const useAuthStore = defineStore('auth', () => {
   const user = ref(null)
   const token = ref(storage.getToken())
   const isLoading = ref(false)
+  const pendingSsoChallengeId = ref(null)
   // #7553/#7557 — permissions effectives du compte plateforme (contrat
   // `permissions[]` de `/platform/auth/me`). Elles pilotent le filtrage des
   // écrans (menu latéral, palette) ; la garde API reste la source de vérité.
@@ -90,6 +91,7 @@ export const useAuthStore = defineStore('auth', () => {
 
   async function login(credentials) {
     isLoading.value = true
+    pendingSsoChallengeId.value = null
 
     try {
       const response = await api.post(`${PLATFORM_AUTH_BASE}/login`, {
@@ -149,6 +151,133 @@ export const useAuthStore = defineStore('auth', () => {
     }
   }
 
+  async function loginWithSso(provider, idToken) {
+    isLoading.value = true
+    pendingSsoChallengeId.value = null
+
+    try {
+      const response = await api.post(`${PLATFORM_AUTH_BASE}/sso/${provider}`, {
+        id_token: idToken,
+        device_name: `${PLATFORM_DEVICE_NAME}-${provider}`,
+      })
+
+      if (response.status === 202 || response.data?.error === 'TWO_FA_REQUIRED') {
+        const challengeId = response.data?.challenge_id
+        if (typeof challengeId !== 'string' || !/^[A-Za-z0-9]{64}$/.test(challengeId)) {
+          return {
+            success: false,
+            requiresTwoFactor: false,
+            message: t('auth.incomplete_response', 'La réponse de connexion est incomplète.'),
+          }
+        }
+        pendingSsoChallengeId.value = challengeId
+        return {
+          success: false,
+          requiresTwoFactor: true,
+          message: t('auth.two_fa_required_msg', 'Un code de vérification est requis.'),
+        }
+      }
+
+      const authToken = response.data?.token
+      const userData = response.data?.data
+      if (!authToken || !userData) {
+        return {
+          success: false,
+          requiresTwoFactor: false,
+          message: t('auth.incomplete_response', 'La réponse de connexion est incomplète.'),
+        }
+      }
+
+      token.value = authToken
+      applyPlatformIdentity(userData)
+      storage.setToken(authToken)
+      api.defaults.headers.common.Authorization = `Bearer ${authToken}`
+      try { useLocaleStore().initFromUser(userData) } catch (error) { console.warn('[admin] locale store not mounted yet', error) }
+
+      return { success: true }
+    } catch (error) {
+      return {
+        success: false,
+        requiresTwoFactor: false,
+        message: error.response?.data?.localized_message
+          || error.response?.data?.message
+          || t('auth.connection_error', 'Erreur de connexion.'),
+      }
+    } finally {
+      isLoading.value = false
+    }
+  }
+
+  async function verifySsoMfa(code) {
+    if (!pendingSsoChallengeId.value) {
+      return { success: false, message: t('auth.sso_challenge_expired', 'La vérification a expiré. Recommencez la connexion.') }
+    }
+
+    isLoading.value = true
+    try {
+      const response = await api.post(`${PLATFORM_AUTH_BASE}/sso/verify-mfa`, {
+        challenge_id: pendingSsoChallengeId.value,
+        two_fa_code: code,
+        device_name: `${PLATFORM_DEVICE_NAME}-sso`,
+      })
+      const authToken = response.data?.token
+      const userData = response.data?.data
+      if (!authToken || !userData) {
+        return { success: false, message: t('auth.incomplete_response', 'La réponse de connexion est incomplète.') }
+      }
+
+      token.value = authToken
+      applyPlatformIdentity(userData)
+      storage.setToken(authToken)
+      api.defaults.headers.common.Authorization = `Bearer ${authToken}`
+      pendingSsoChallengeId.value = null
+      try { useLocaleStore().initFromUser(userData) } catch (error) { console.warn('[admin] locale store not mounted yet', error) }
+
+      return { success: true }
+    } catch (error) {
+      if (error.response?.data?.error === 'INVALID_SSO_CHALLENGE') {
+        pendingSsoChallengeId.value = null
+        return {
+          success: false,
+          challengeExpired: true,
+          message: t('auth.sso_challenge_expired', 'La vérification a expiré. Recommencez la connexion.'),
+        }
+      }
+      return {
+        success: false,
+        message: error.response?.data?.localized_message
+          || error.response?.data?.message
+          || t('auth.connection_error', 'Erreur de connexion.'),
+      }
+    } finally {
+      isLoading.value = false
+    }
+  }
+
+  async function requestPlatformPasswordReset(email) {
+    try {
+      await api.post(`${PLATFORM_AUTH_BASE}/password/forgot`, { email })
+      return { success: true }
+    } catch (error) {
+      return {
+        success: false,
+        message: error.response?.data?.message || t('auth.reset_request_failed', 'Impossible de traiter cette demande. Réessayez.'),
+      }
+    }
+  }
+
+  async function resetPlatformPassword(payload) {
+    try {
+      await api.post(`${PLATFORM_AUTH_BASE}/password/reset`, payload)
+      return { success: true }
+    } catch (error) {
+      return {
+        success: false,
+        message: error.response?.data?.message || error.response?.data?.errors?.new_password?.[0] || t('auth.reset_failed', 'Le code est invalide ou le mot de passe ne respecte pas les règles.'),
+      }
+    }
+  }
+
   /**
    * Réinitialisation synchrone de la session (issue #3929).
    *
@@ -161,6 +290,7 @@ export const useAuthStore = defineStore('auth', () => {
     token.value = null
     user.value = null
     permissions.value = []
+    pendingSsoChallengeId.value = null
     storage.removeToken()
     delete api.defaults.headers.common.Authorization
   }
@@ -307,6 +437,11 @@ export const useAuthStore = defineStore('auth', () => {
     checkAuth,
     updateProfile,
     changePassword,
+    loginWithSso,
+    verifySsoMfa,
+    pendingSsoChallengeId,
+    requestPlatformPasswordReset,
+    resetPlatformPassword,
     setup2fa,
     enable2fa,
     disable2fa,

@@ -2,7 +2,11 @@
 
 namespace Tests\Unit\Services;
 
+use App\Core\Tenant\Domain\Models\Company;
 use App\Modules\Billing\Infrastructure\Services\StripeService;
+use App\Shared\Contracts\Payments\PaymentGatewayConfigProviderInterface;
+use Illuminate\Support\Facades\Http;
+use InvalidArgumentException;
 use Tests\TestCase;
 
 /**
@@ -65,5 +69,63 @@ class StripeServiceTest extends TestCase
             '{"type":"checkout.session.completed"}',
             't='.time().',v1=forged-signature',
         ));
+    }
+
+    public function test_checkout_uses_the_price_for_the_selected_billing_period(): void
+    {
+        Http::fake([
+            'api.stripe.com/v1/checkout/sessions' => Http::response([
+                'id' => 'cs_test_interval',
+                'url' => 'https://checkout.stripe.com/c/pay/cs_test_interval',
+            ]),
+        ]);
+
+        $config = $this->createMock(PaymentGatewayConfigProviderInterface::class);
+        $config->method('resolve')->with('stripe')->willReturn([
+            'secret_key' => 'sk_test_checkout',
+            'price_pilot_monthly' => 'price_pilot_month',
+            'price_pilot_annual' => 'price_pilot_year',
+        ]);
+
+        $company = new Company;
+        $company->forceFill(['id' => 42, 'email' => 'billing@example.test', 'name' => 'Example']);
+
+        $service = new StripeService($config);
+        $session = $service->createCheckoutSession(
+            $company,
+            'pilot',
+            'https://example.test/success?lang=fr&plan=pilot&billing=annual',
+            'https://example.test/cancel',
+            'annual',
+        );
+
+        $this->assertSame('cs_test_interval', $session['session_id']);
+        Http::assertSent(fn ($request): bool => $request['line_items[0][price]'] === 'price_pilot_year'
+            && $request['metadata[billing_period]'] === 'annual'
+            && $request['subscription_data[metadata][billing_period]'] === 'annual'
+            && $request['success_url'] === 'https://example.test/success?lang=fr&plan=pilot&billing=annual&session_id={CHECKOUT_SESSION_ID}'
+        );
+    }
+
+    public function test_checkout_rejects_annual_billing_when_no_annual_price_is_configured(): void
+    {
+        $config = $this->createMock(PaymentGatewayConfigProviderInterface::class);
+        $config->method('resolve')->with('stripe')->willReturn([
+            'secret_key' => 'sk_test_checkout',
+            'price_pilot_monthly' => 'price_pilot_month',
+            'price_pilot_annual' => '',
+        ]);
+
+        $company = new Company;
+        $company->forceFill(['id' => 42, 'email' => 'billing@example.test', 'name' => 'Example']);
+
+        $this->expectException(InvalidArgumentException::class);
+        (new StripeService($config))->createCheckoutSession(
+            $company,
+            'pilot',
+            'https://example.test/success',
+            'https://example.test/cancel',
+            'annual',
+        );
     }
 }

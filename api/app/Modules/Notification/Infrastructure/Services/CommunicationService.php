@@ -16,6 +16,8 @@ use App\Modules\Notification\Infrastructure\Services\Providers\AuditMessageProvi
 use App\Modules\Notification\Infrastructure\Services\Providers\MailMessageProvider;
 use App\Modules\Notification\Infrastructure\Services\Providers\WhatsappCloudApiMessageProvider;
 use App\Shared\Contracts\Notification\EmployeeNotifier;
+use App\Shared\Contracts\Notification\PlatformSmtpCredentialsProvider;
+use App\Shared\Contracts\Notification\PlatformWhatsAppCredentialsProvider;
 use App\Shared\Contracts\Notification\TenantSmtpCredentialsProvider;
 use App\Shared\Contracts\Notification\TenantWhatsAppCredentialsProvider;
 use App\Support\I18nCatalog;
@@ -31,6 +33,8 @@ class CommunicationService implements CommunicationServiceInterface, EmployeeNot
         private readonly NotificationPreferenceProvisioner $preferences,
         private readonly TenantWhatsAppCredentialsProvider $tenantWhatsAppCredentials,
         private readonly TenantSmtpCredentialsProvider $tenantSmtpCredentials,
+        private readonly PlatformWhatsAppCredentialsProvider $platformWhatsAppCredentials,
+        private readonly PlatformSmtpCredentialsProvider $platformSmtpCredentials,
     ) {}
 
     /**
@@ -395,9 +399,23 @@ class CommunicationService implements CommunicationServiceInterface, EmployeeNot
             }
         }
 
+        if ($channel === 'email' && ($companyId === null || $companyId === '')) {
+            $platformCredentials = $this->platformSmtpCredentials->current();
+            if ($platformCredentials !== null) {
+                return new MailMessageProvider(
+                    (int) config('communication.email_retry.max_attempts', 3),
+                    (int) config('communication.email_retry.base_delay_ms', 500),
+                    $platformCredentials,
+                );
+            }
+        }
+
         if ($channel === 'whatsapp') {
             $tenantCredentials = $companyId !== null && $companyId !== ''
                 ? $this->tenantWhatsAppCredentials->forCompany($companyId)
+                : null;
+            $platformCredentials = ($companyId === null || $companyId === '')
+                ? $this->platformWhatsAppCredentials->current()
                 : null;
             $provider = $tenantCredentials !== null
                 ? new WhatsappCloudApiMessageProvider(
@@ -406,7 +424,14 @@ class CommunicationService implements CommunicationServiceInterface, EmployeeNot
                     templateName: $tenantCredentials->templateName,
                     languageCode: $tenantCredentials->languageCode,
                 )
-                : ($configured !== 'audit' ? $this->whatsappCloudApiProvider() : null);
+                : ($platformCredentials !== null
+                    ? new WhatsappCloudApiMessageProvider(
+                        $platformCredentials->phoneNumberId,
+                        $platformCredentials->accessToken,
+                        templateName: $platformCredentials->templateName,
+                        languageCode: $platformCredentials->languageCode,
+                    )
+                    : ($configured !== 'audit' ? $this->whatsappCloudApiProvider() : null));
 
             if ($provider !== null) {
                 return $provider;

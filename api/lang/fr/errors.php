@@ -14,6 +14,14 @@ return [
     'INVALID_CURRENT_PASSWORD' => 'Le mot de passe actuel est incorrect.',
     'PASSWORD_TOO_COMMON' => 'Votre mot de passe est trop courant ou trop prévisible. Choisissez un mot de passe unique d\'au moins 10 caractères, avec des lettres et des chiffres.',
     'UNAUTHENTICATED' => 'Connexion requise.',
+    'IDENTITY_PROVIDER_SETTINGS_UNAVAILABLE' => 'Les réglages de connexion ne sont pas disponibles.',
+    'INVALID_RESET_CODE' => 'Le code de récupération est invalide ou a expiré.',
+    'INVALID_SSO_IDENTITY' => 'L’identité du fournisseur n’a pas pu être vérifiée.',
+    'TWO_FA_REQUIRED' => 'L’authentification à deux facteurs est requise.',
+    'INVALID_SSO_CHALLENGE' => 'La vérification a expiré. Recommencez la connexion.',
+    'INVALID_2FA_CODE' => 'Le code MFA est incorrect.',
+    'PAYMENT_PROFILE_USED_IN_TRANSACTION' => 'Ce profil a déjà servi à un paiement. Créez un nouveau profil pour conserver la vérification des transactions en cours.',
+    'PAYMENT_PROFILE_DELETE_BLOCKED' => 'Ce profil est associé à des transactions et ne peut pas être supprimé.',
 
     // Pointage
     'ALREADY_CHECKED_IN' => 'Vous avez déjà pointé votre arrivée aujourd\'hui.',
@@ -83,6 +91,8 @@ return [
 
     'PAYMENT_SESSION_FAILED' => 'Impossible de créer la session de paiement.',
     'NO_PAYMENT_ACCOUNT' => 'Aucun compte de paiement associé. Souscrivez d\'abord à un plan.',
+    'PAYMENT_REQUIRED_FOR_PLAN_CHANGE' => 'Un paiement vérifié est requis pour activer ou renouveler un plan.',
+    'BILLING_PORTAL_REQUIRED' => 'Gérez la résiliation de votre abonnement Stripe depuis le portail de facturation.',
     'VERIFICATION_CODE_SENT' => 'Code de vérification envoyé.',
     'VERIFICATION_TEMPORARILY_UNAVAILABLE' => 'La vérification de votre demande est temporairement indisponible. Réessayez dans quelques instants.',
     'TRIAL_SPACE_READY' => 'Votre espace Leopardo est prêt !',

@@ -783,6 +783,9 @@ jobs:
           VITE_API_PROXY_BASE_URL: ${{ vars.PROD_WEB_PROD_URL || 'https://app.leopardo-rh.com' }}/api/v1
           VITE_API_URL: ${{ vars.PROD_API_BASE_URL }}
           VITE_ALLOW_DIRECT_API_IN_PROD: 'true'
+          VITE_GOOGLE_WEB_CLIENT_ID: ${{ vars.GOOGLE_WEB_CLIENT_ID }}
+          VITE_MICROSOFT_PLATFORM_CLIENT_ID: ${{ vars.MICROSOFT_PLATFORM_CLIENT_ID }}
+          VITE_MICROSOFT_PLATFORM_TENANT_ID: ${{ vars.MICROSOFT_PLATFORM_TENANT_ID }}
         run: |
           npm ci --no-audit --no-fund
           npm run build

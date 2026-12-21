@@ -4,6 +4,15 @@ Toutes les évolutions notables de ce projet sont documentées dans ce fichier.
 
 ## [Unreleased] — isolation tenant et idempotence des paiements
 
+### Administration plateforme mobile
+
+- L’application Super Admin mobile permet de consulter, configurer et tester les passerelles Stripe/Chargily et les connecteurs de plateforme; les secrets restent masqués et l’activation d’un connecteur attend un test réussi.
+- Le parcours de souscription Stripe prend en compte les Price IDs mensuels et annuels distincts, transmet l’intervalle choisi, et n’accepte un checkout réel que depuis la session du tenant. Les cartes sont saisies sur Stripe; la page de retour ne prétend plus offrir un essai gratuit.
+
+### Verinox — refonte en cours
+
+- Les notifications de réservation voyageur peuvent utiliser les connecteurs SMTP et WhatsApp actifs du tenant si le client a donné un consentement explicite non révoqué; les messages WhatsApp utilisent un modèle Utility et les résultats sont journalisés. Les autres verticales marketplace restent à raccorder.
+- Les tenants peuvent configurer un relais SMTP transactionnel pour les notifications d’employés : secrets chiffrés, TLS obligatoire, hôte DNS public épinglé, test d’authentification avant activation et remise en brouillon après modification. Les e-mails transactionnels aux clients des autres verticales restent hors périmètre.
 ### Leopardo — remboursements, isolation et sauvegardes
 
 - Les parcours publics de cagnottes réutilisent la même clé d’idempotence lors des reprises réseau; l’application mobile couvre aussi les fiches et réservations d’événements ainsi que la contribution aux cagnottes.
@@ -31,10 +40,10 @@ Toutes les évolutions notables de ce projet sont documentées dans ce fichier.
 - La gate conclut immédiatement « rien à livrer » quand les filtres confirment qu’aucun fichier API ou web n’a changé, sans attendre cinq sondages d’une minute.
 - La gate de déploiement filtre les exécutions Actions directement par SHA afin d’éviter de paginer tout l’historique GitHub avant de conclure.
 - Les pushs de `main` vérifient toujours les résultats requis, mais le déploiement du tier dev nécessite maintenant un lancement manuel après validation de la mission.
-- Les notifications WhatsApp des employés peuvent utiliser le connecteur actif du tenant avec un modèle Utility Meta approuvé; le connecteur reste tenant-only, utilise Graph API v27.0 par défaut et les notifications clients publics restent à faire.
+- Les notifications WhatsApp des employés peuvent utiliser le connecteur actif du tenant avec un modèle Utility Meta approuvé. Les connexions plateforme et tenant sont proposées séparément; Graph API v27.0 vérifie le jeton et le numéro avant activation. Les notifications des clients Verinox restent fermées jusqu’à la vérification du téléphone et au consentement explicite.
 - Le compte client peut désactiver les e-mails de réponse au support depuis sa boîte de notifications. La notification in-app reste disponible; WhatsApp aux clients finaux reste fermé tant que son flux, son connecteur et son consentement ne sont pas prêts.
-- Le contrat commerce recommande une première année offerte pour le seul abonnement SaaS Verinox, un renouvellement annuel à partir de l’année 2 et exclut le « à vie » pour les services hébergés ou facturés par un fournisseur; les prix et l’activation commerciale restent bloqués à la validation Finance/Produit.
-- Le compte client peut désactiver les e-mails de réponse au support depuis sa boîte de notifications. La notification in-app reste disponible; WhatsApp n’est pas proposé avant l’activation de son connecteur et du consentement associé.
+- L’offre Verinox est cadrée comme un pilote limité de douze mois sur le logiciel seul, suivi d’un renouvellement annuel explicite au mois 13; coûts tiers exclus et pas de formule hébergée « à vie ». Le plafond du pilote, les prix, les taxes, les conditions et l’activation commerciale restent à valider par Finance/Produit.
+- Les connexions SMTP et WhatsApp sont configurables par les opérateurs plateforme et les tenants. Les secrets sont chiffrés et masqués; les connecteurs doivent réussir un test avant activation, et WhatsApp requiert un modèle Utility Meta approuvé. L’envoi WhatsApp aux clients Verinox reste fermé jusqu’à la mise en place du consentement et du parcours correspondant.
 - Le propriétaire d’un compte peut maintenant retirer un membre accepté. L’action verrouille le compte et l’adhésion, interdit le retrait du propriétaire, exige une clé d’idempotence et une raison, puis journalise l’événement.
 - Le test de rejeu du webhook marketing vérifie l’identifiant externe stable réellement utilisé comme clé d’idempotence.
 
@@ -46,6 +55,8 @@ Toutes les évolutions notables de ce projet sont documentées dans ce fichier.
 
 ### Corrigé
 
+- Les anciennes routes tenant d’upgrade et de renouvellement ne peuvent plus activer un plan payant sans paiement vérifié. La résiliation Stripe ouvre le portail de facturation; les abonnements manuels gardent leur parcours de résiliation local.
+- Les Connecteurs super-admin proposent les expéditeurs SMTP et WhatsApp de la plateforme. Les secrets restent chiffrés et masqués; l’activation exige un test récent, une modification remet la connexion en brouillon, et l’écran permet d’activer, désactiver et choisir le service par défaut.
 - `PdfTextExtractor` ne développe plus les plages `/ToUnicode` identité des PDF de paie en 65 536 entrées : le test des mentions légales par pays passait la limite mémoire PHP de 128 Mo (issue #10655).
 - Le verrou Composer de l’API passe à `phpseclib/phpseclib` 4.0.5 après cinq avis de sécurité publiés sur 4.0.4; l’audit ne signale plus d’avis sur les dépendances de production (#10642).
 - Le bootstrap RLS PostgreSQL fonctionne avec le compte Neon `CREATEROLE` :

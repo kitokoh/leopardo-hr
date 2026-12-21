@@ -123,6 +123,16 @@ class RestaurantPaymentRoutingTest extends TestCase
             {
                 return $this->mobileMoney;
             }
+
+            public function chargilyCredentialsForCompany(string $companyId): ?array
+            {
+                return null;
+            }
+
+            public function chargilyCredentialsForProfile(string $companyId, int $profileId): ?array
+            {
+                return null;
+            }
         };
 
         $this->app->instance(TenantPaymentProfileResolverInterface::class, $resolver);

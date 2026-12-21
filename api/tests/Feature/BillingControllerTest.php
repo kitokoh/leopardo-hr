@@ -47,20 +47,18 @@ class BillingControllerTest extends TestCase
         $response->assertJsonPath('data.plan', 'business');
     }
 
-    public function test_manager_can_upgrade_subscription(): void
+    public function test_manager_cannot_activate_a_plan_without_verified_payment(): void
     {
         $company = Company::factory()->create();
         $manager = Employee::factory()->manager()->create(['company_id' => $company->id]);
 
         Sanctum::actingAs($manager);
 
-        $response = $this->postJson('/api/v1/billing/subscription/upgrade', [
+        $this->postJson('/api/v1/billing/subscription/upgrade', [
             'plan' => 'enterprise',
-            'payment_method' => 'stripe',
-        ]);
+        ])->assertStatus(409)->assertJsonPath('error', 'PAYMENT_REQUIRED');
 
-        $response->assertOk();
-        $response->assertJsonPath('data.plan', 'enterprise');
+        $this->assertDatabaseMissing('subscriptions', ['company_id' => $company->id]);
     }
 
     public function test_employee_cannot_upgrade_subscription(): void
@@ -87,6 +85,7 @@ class BillingControllerTest extends TestCase
             'company_id' => $company->id,
             'plan' => 'business',
             'status' => 'active',
+            'payment_method' => 'manual',
             'current_period_start' => now(),
             'current_period_end' => now()->addMonth(),
         ]);
@@ -101,12 +100,35 @@ class BillingControllerTest extends TestCase
         $response->assertJsonPath('data.status', 'cancelled');
     }
 
-    public function test_manager_can_renew_cancelled_subscription(): void
+    public function test_manager_cannot_cancel_stripe_subscription_outside_the_billing_portal(): void
+    {
+        $company = Company::factory()->create();
+        $manager = Employee::factory()->manager()->create(['company_id' => $company->id]);
+        $subscription = Subscription::create([
+            'company_id' => $company->id,
+            'plan' => 'pilot',
+            'status' => 'active',
+            'payment_method' => 'stripe',
+            'stripe_subscription_id' => 'sub_cancel_via_portal',
+            'current_period_start' => now(),
+            'current_period_end' => now()->addMonth(),
+        ]);
+
+        Sanctum::actingAs($manager);
+
+        $this->postJson('/api/v1/billing/subscription/cancel', ['reason' => 'Too expensive'])
+            ->assertStatus(409)
+            ->assertJsonPath('error', 'BILLING_PORTAL_REQUIRED');
+
+        $this->assertSame('active', $subscription->refresh()->status);
+    }
+
+    public function test_manager_cannot_renew_without_a_new_checkout_payment(): void
     {
         $company = Company::factory()->create();
         $manager = Employee::factory()->manager()->create(['company_id' => $company->id]);
 
-        Subscription::create([
+        $subscription = Subscription::create([
             'company_id' => $company->id,
             'plan' => 'business',
             'status' => 'cancelled',
@@ -118,11 +140,12 @@ class BillingControllerTest extends TestCase
 
         Sanctum::actingAs($manager);
 
-        $response = $this->postJson('/api/v1/billing/subscription/renew');
+        $this->postJson('/api/v1/billing/subscription/renew')
+            ->assertStatus(409)
+            ->assertJsonPath('error', 'PAYMENT_REQUIRED');
 
-        $response->assertOk();
-        $response->assertJsonPath('data.status', 'active');
-        $response->assertJsonPath('data.cancel_reason', null);
+        $this->assertSame('cancelled', $subscription->refresh()->status);
+        $this->assertSame('Pause client', $subscription->cancel_reason);
     }
 
     public function test_employee_cannot_cancel_or_renew_subscription(): void

@@ -28,6 +28,13 @@
 # Palette « branding » (page démo branding) et dark mode provisoire — à migrer
 # vers les tokens tenant quand le module branding sera tokenisé (P05).
 #db2777 — pink-600, démo branding (front/web/src/app/(landing)/branding/page.tsx)
+# Couleurs officielles du logo Microsoft dans le bouton SSO opérateur de
+# front/admin-dashboard/src/views/auth/LoginView.vue. L'icône de marque suit
+# le visuel Microsoft; ces couleurs ne servent pas à l'interface ou au thème.
+#00a4ef
+#7fba00
+#f25022
+#ffb900
 
 # #9627/#9628 — reprise de front/marketplace et front/travel-web dans
 # `modules/public-surfaces`. Ces composants portaient leurs couleurs en dur

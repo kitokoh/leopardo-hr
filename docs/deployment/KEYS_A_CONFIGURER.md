@@ -12,9 +12,14 @@
 | `STRIPE_KEY` | Clé publique Stripe (pk_live_...) | dashboard.stripe.com → API Keys |
 | `STRIPE_SECRET` | Clé secrète Stripe (sk_live_...) | dashboard.stripe.com → API Keys |
 | `STRIPE_WEBHOOK_SECRET` | Secret pour vérifier les webhooks (whsec_...) | dashboard.stripe.com → Webhooks → signing secret |
-| `STRIPE_PRICE_STARTER` | Price ID du plan Starter (price_...) | dashboard.stripe.com → Products → Starter |
-| `STRIPE_PRICE_BUSINESS` | Price ID du plan Business (price_...) | dashboard.stripe.com → Products → Business |
-| `STRIPE_PRICE_ENTERPRISE` | Price ID du plan Enterprise (price_...) | dashboard.stripe.com → Products → Enterprise |
+| `STRIPE_PRICE_PILOT_MONTHLY` | Price ID mensuel Pilot (le legacy `STRIPE_PRICE_PILOT` reste accepté) | Dashboard Stripe → Products → Pilot → monthly price |
+| `STRIPE_PRICE_PILOT_ANNUAL` | Price ID annuel Pilot | Dashboard Stripe → Products → Pilot → annual price |
+| `STRIPE_PRICE_OPERATIONS_MONTHLY` | Price ID mensuel Operations (le legacy `STRIPE_PRICE_OPERATIONS` reste accepté) | Dashboard Stripe → Products → Operations → monthly price |
+| `STRIPE_PRICE_OPERATIONS_ANNUAL` | Price ID annuel Operations | Dashboard Stripe → Products → Operations → annual price |
+| `STRIPE_PRICE_ENTERPRISE_MONTHLY` | Price ID mensuel Enterprise, si vendu en self-service | Dashboard Stripe → Products → Enterprise → monthly price |
+| `STRIPE_PRICE_ENTERPRISE_ANNUAL` | Price ID annuel Enterprise, si vendu en self-service | Dashboard Stripe → Products → Enterprise → annual price |
+
+Les valeurs mensuelles héritent automatiquement des anciens Price IDs pendant la migration. Les Price IDs annuels doivent être créés séparément dans Stripe avant d’activer la facturation annuelle en production. Les mêmes six champs peuvent être renseignés depuis l’administration plateforme.
 
 **Webhook à enregistrer sur Stripe :**
 ```
@@ -53,7 +58,7 @@ Render **bloque l'egress SMTP** (testé 587/465, #5139) : un mailer `smtp` (Gmai
 
 - `MAIL_MAILER=resend`
 - `RESEND_KEY=<clé API Resend>`
-- `MAIL_FROM_ADDRESS=<adresse sur un domaine vérifié Resend>` (ex. `noreply@leopardo.app`)
+  - `MAIL_FROM_ADDRESS=<adresse d’envoi sur un domaine vérifié Resend>` (boîte dédiée, à configurer dans Resend)
 
 Prérequis : un **domaine vérifié** dans Resend (enregistrements DKIM/SPF à poser chez le
 gestionnaire DNS). Alternative déjà câblée : `MAIL_MAILER=mailgun` (`MAILGUN_DOMAIN`, `MAILGUN_SECRET`).

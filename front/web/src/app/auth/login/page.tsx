@@ -38,6 +38,20 @@ const emptySubscribe = () => () => {};
 
 const ADMIN_FALLBACK_PATH = '/dashboard';
 
+function safeInternalPath(path: string | null): string | null {
+  if (!path || !path.startsWith('/') || path.startsWith('//') || path.includes('\\')) {
+    return null;
+  }
+  return path;
+}
+
+function signupHref(requestedNext: string | null): string {
+  const next = safeInternalPath(requestedNext);
+  if (!next) return '/signup';
+  const params = new URLSearchParams({ next });
+  return `/signup?${params.toString()}`;
+}
+
 type DemoPersona = {
   email: string;
   name: string;
@@ -71,10 +85,15 @@ type DemoUsersPayload = {
   };
 };
 
-function resolvePostLoginTarget(user: StoredAuthUser): string {
+function resolvePostLoginTarget(user: StoredAuthUser, requestedNext: string | null = null): string {
   if (user.role === 'super_admin') {
     return process.env.NEXT_PUBLIC_ADMIN_URL || ADMIN_FALLBACK_PATH;
   }
+
+  // A checkout entry point may send a signed-in tenant back to its selected
+  // plan after authentication. Accept internal paths only to prevent open redirects.
+  const safeNext = safeInternalPath(requestedNext);
+  if (safeNext) return safeNext;
 
   // ADR-0039 — l'espace client vit sur une origine dédiée. `/dashboard` est
   // servi par le proxy Next qui répond 307 vers cette origine : une navigation
@@ -119,10 +138,14 @@ function normalizeDemoCompanies(payload: DemoUsersPayload): DemoCompany[] {
     .filter((company) => company.users.length > 0);
 }
 
-function googleAuthHref(): string {
+function googleAuthHref(requestedNext: string | null): string {
   // QA #2277 : passer par le proxy Next.js (même origine) pour que le
   // cookie de session soit posé sur le domaine vitrine, pas sur l'API.
-  return '/api/v1/auth/google';
+  const params = new URLSearchParams();
+  const safeNext = safeInternalPath(requestedNext);
+  if (safeNext) params.set('next', safeNext);
+  const query = params.toString();
+  return `/api/v1/auth/google${query ? `?${query}` : ''}`;
 }
 
 /**
@@ -153,6 +176,7 @@ function resolveGoogleError(code: string, labels: CopyTree): string | null {
 
 function LoginInner() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -219,7 +243,7 @@ function LoginInner() {
         // serveur (identité incluse) avant de quitter l'écran de connexion.
         storeAuthSession(null, current);
         applyDocumentLocale(normalizeLocale(current.language), current.is_rtl);
-        goToPostLoginTarget(resolvePostLoginTarget(current), router);
+        goToPostLoginTarget(resolvePostLoginTarget(current, searchParams.get('next')), router);
       } catch {
         // Session non confirmée (API injoignable) : on laisse le formulaire.
       }
@@ -228,7 +252,7 @@ function LoginInner() {
     return () => {
       cancelled = true;
     };
-  }, [mounted, router]);
+  }, [mounted, router, searchParams]);
 
   useEffect(() => {
     applyDocumentLocale(locale);
@@ -373,7 +397,7 @@ function LoginInner() {
 
       storeAuthSession(null, user);
       applyDocumentLocale(normalizeLocale(user.language), user.is_rtl);
-      const target = resolvePostLoginTarget(user);
+      const target = resolvePostLoginTarget(user, searchParams.get('next'));
       trackClientEvent('login_success', {
         duration_ms: Math.round(performance.now() - startedAt),
         role: user.role,
@@ -412,7 +436,7 @@ function LoginInner() {
       setRetryAttempt(0);
       setSubmitting(false);
     }
-  }, [labels.login.errors.generic, labels.login.errors.missingUser, labels.login.errors.serviceUnavailable, locale, router]);
+  }, [labels.login.errors.generic, labels.login.errors.missingUser, labels.login.errors.serviceUnavailable, locale, router, searchParams]);
 
   /**
    * Issue #7479 — reprise après un /auth/me indisponible : on recharge le PROFIL
@@ -430,13 +454,13 @@ function LoginInner() {
       }
       storeAuthSession(null, user);
       applyDocumentLocale(normalizeLocale(user.language), user.is_rtl);
-      goToPostLoginTarget(resolvePostLoginTarget(user), router);
+      goToPostLoginTarget(resolvePostLoginTarget(user, searchParams.get('next')), router);
     } catch {
       setSessionUnavailable(true);
     } finally {
       setSubmitting(false);
     }
-  }, [labels.login.errors.missingUser, router]);
+  }, [labels.login.errors.missingUser, router, searchParams]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -492,7 +516,7 @@ function LoginInner() {
       }
       storeAuthSession(null, user);
       applyDocumentLocale(normalizeLocale(user.language), user.is_rtl);
-      const target = resolvePostLoginTarget(user);
+      const target = resolvePostLoginTarget(user, searchParams.get('next'));
       trackClientEvent('login_code_success', {
         duration_ms: Math.round(performance.now() - startedAt),
         role: user.role,
@@ -519,7 +543,7 @@ function LoginInner() {
     } finally {
       setSubmitting(false);
     }
-  }, [email, loginCode, labels.login.errors.missingUser, locale, router]);
+  }, [email, loginCode, labels.login.errors.missingUser, locale, router, searchParams]);
 
   const handleCodeSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -543,7 +567,6 @@ function LoginInner() {
     void performLogin(demoEmail, demoPassword, 'Web Demo');
   }, [performLogin]);
 
-  const searchParams = useSearchParams();
   const registered = searchParams.get('registered') === 'true';
   const registeredPlan = searchParams.get('plan');
   const googleErrorCode = searchParams.get('error');
@@ -777,7 +800,7 @@ function LoginInner() {
                   {showGoogleSignupCta && !error ? (
                     <p className="mt-2">
                       <Link
-                        href="/signup"
+                        href={signupHref(searchParams.get('next'))}
                         className="font-black text-emerald-700 underline underline-offset-2 transition hover:text-emerald-900"
                       >
                         {labels.login.errors.googleNoAccountCta} <span aria-hidden="true">→</span>
@@ -870,7 +893,7 @@ function LoginInner() {
               </Button>
 
               <a
-                href={googleAuthHref()}
+                href={googleAuthHref(searchParams.get('next'))}
                 className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 text-sm font-bold text-slate-800 shadow-sm transition hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800"
               >
                 <GoogleGlyph />
@@ -882,7 +905,7 @@ function LoginInner() {
                   démarrer un essai depuis l’écran de connexion (#7231). */}
               <p className="text-center text-sm text-slate-600 dark:text-slate-400">
                 <Link
-                  href="/signup"
+                  href={signupHref(searchParams.get('next'))}
                   className="font-black text-emerald-700 underline-offset-4 transition hover:text-emerald-900 hover:underline"
                 >
                   {i18nT(locale, 'user_auth.no_account')}

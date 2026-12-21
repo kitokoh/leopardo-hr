@@ -24,6 +24,12 @@
 > cette décision : la cible commerciale est le groupe multi-entités, le catalogue couvre
 > trois publics, et le CTA d'un film `entreprise` est le pilote de 12 semaines — jamais
 > l'essai 14 jours. Arbitrage : `ADR_GTM_002_POSITIONNEMENT_VIDEO.md` (2026-12-05).
+>
+> **Offre des marques verticales.** Les consommateurs découvrent gratuitement les vitrines;
+> l'abonnement professionnel est distinct. La politique cible est une première année offerte
+> pour les tenants verticaux, puis un renouvellement annuel hébergé ou une licence à vie
+> auto-hébergée. Elle ne remplace pas le pilote entreprise. La facturation correspondante
+> n'est pas encore implémentée : `ADR_GTM_003_OFFRE_MARQUES_INDEPENDANTES.md`.
 
 ---
 
@@ -55,6 +61,9 @@ docs/GOTO_MARKET/
 ├── REGISTRE_CANAUX.md   # Registre des canaux de distribution et de leur état
 ├── CONVENTION_UTM.md    # Convention de nommage des UTM
 ├── REPOSITIONNEMENT_2026.md # Décision de périmètre et de lancement (2026-11-28) — stratégie de référence
+├── ADR_GTM_001_STRATEGIE_UNIQUE.md # cycle entreprise et canal self-serve secondaire
+├── ADR_GTM_002_POSITIONNEMENT_VIDEO.md # CTA vidéo selon le segment
+├── ADR_GTM_003_OFFRE_MARQUES_INDEPENDANTES.md # offre verticale: année offerte, annuel cloud, à vie auto-hébergé
 └── STRATEGIE_ACQUISITION_2026.md # Stratégie self-serve antérieure — SUPERSEDED, voir REPOSITIONNEMENT_2026.md
 ```
 
@@ -88,6 +97,7 @@ Permettre à **n'importe quelle partie prenante** de comprendre en moins de 30 m
 | Thèse de catégorie (historique « Company OS » → suite métier) | [`01_PRODUCT/COMPANY_OS_THESIS.md`](01_PRODUCT/COMPANY_OS_THESIS.md) |
 | **Étude de marché grands comptes 2026** | [`ETUDE_MARCHE_GRAND_COMPTE_2026.md`](ETUDE_MARCHE_GRAND_COMPTE_2026.md) |
 | Repositionnement et périmètre de lancement (cible grands comptes) | [`REPOSITIONNEMENT_2026.md`](REPOSITIONNEMENT_2026.md) |
+| **Tarification des marques verticales indépendantes** | [`ADR_GTM_003_OFFRE_MARQUES_INDEPENDANTES.md`](ADR_GTM_003_OFFRE_MARQUES_INDEPENDANTES.md) |
 | **Page de vente de l'offre grands comptes** | [`PACK_LANCEMENT/04_PAGE_VENTE_PAIE_POINTAGE_DZ.md`](PACK_LANCEMENT/04_PAGE_VENTE_PAIE_POINTAGE_DZ.md) |
 | **Kit de vente grands comptes** | [`kits/cabinet-comptable.md`](kits/cabinet-comptable.md) |
 | Specs assets marketing (landing, brochure, pitch deck, vidéos) | [`ASSETS_PRODUCTION/`](ASSETS_PRODUCTION/) |

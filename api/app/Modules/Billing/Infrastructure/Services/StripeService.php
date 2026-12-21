@@ -33,7 +33,7 @@ class StripeService
 
     private string $webhookSecret;
 
-    /** @var array<string, string> plan => Stripe Price ID */
+    /** @var array<string, string> plan/interval => Stripe Price ID */
     private array $priceIds;
 
     public function __construct(?PaymentGatewayConfigProviderInterface $gatewayConfig = null)
@@ -49,10 +49,19 @@ class StripeService
         $this->secretKey = $settings['secret_key'] ?? '';
         $this->webhookSecret = $settings['webhook_secret'] ?? '';
         $this->priceIds = [
-            'pilot' => $settings['price_pilot'] ?? '',
-            'operations' => $settings['price_operations'] ?? '',
-            'enterprise' => $settings['price_enterprise'] ?? '',
+            'pilot_monthly' => ($settings['price_pilot_monthly'] ?? '') ?: ($settings['price_pilot'] ?? ''),
+            'pilot_annual' => $settings['price_pilot_annual'] ?? '',
+            'operations_monthly' => ($settings['price_operations_monthly'] ?? '') ?: ($settings['price_operations'] ?? ''),
+            'operations_annual' => $settings['price_operations_annual'] ?? '',
+            'enterprise_monthly' => ($settings['price_enterprise_monthly'] ?? '') ?: ($settings['price_enterprise'] ?? ''),
+            'enterprise_annual' => $settings['price_enterprise_annual'] ?? '',
         ];
+    }
+
+    /** The resolved secret may come from platform settings or environment. */
+    public function isConfigured(): bool
+    {
+        return $this->secretKey !== '';
     }
 
     /**
@@ -60,12 +69,18 @@ class StripeService
      *
      * @return array{url: string, session_id: string}
      */
-    public function createCheckoutSession(Company $company, string $plan, string $successUrl, string $cancelUrl): array
+    public function createCheckoutSession(Company $company, string $plan, string $successUrl, string $cancelUrl, string $billingPeriod = 'monthly'): array
     {
-        $priceId = $this->priceIds[$plan] ?? null;
-        if (! $priceId) {
-            throw new InvalidArgumentException("Unknown plan: {$plan}");
+        if (! in_array($billingPeriod, ['monthly', 'annual'], true)) {
+            throw new InvalidArgumentException("Unknown billing period: {$billingPeriod}");
         }
+
+        $priceId = $this->priceIds[$plan.'_'.$billingPeriod] ?? null;
+        if (! $priceId) {
+            throw new InvalidArgumentException("No Stripe Price ID configured for {$plan} ({$billingPeriod}).");
+        }
+
+        $successUrlSeparator = str_contains($successUrl, '?') ? '&' : '?';
 
         $response = Http::withToken($this->secretKey, 'Bearer')
             ->asForm()
@@ -74,15 +89,17 @@ class StripeService
                 'payment_method_types[]' => 'card',
                 'line_items[0][price]' => $priceId,
                 'line_items[0][quantity]' => 1,
-                'success_url' => $successUrl.'?session_id={CHECKOUT_SESSION_ID}',
+                'success_url' => $successUrl.$successUrlSeparator.'session_id={CHECKOUT_SESSION_ID}',
                 'cancel_url' => $cancelUrl,
                 'client_reference_id' => (string) $company->id,
                 'customer_email' => $company->email,
                 'metadata[company_id]' => (string) $company->id,
                 'metadata[company_name]' => $company->name,
                 'metadata[plan]' => $plan,
+                'metadata[billing_period]' => $billingPeriod,
                 'subscription_data[metadata][company_id]' => (string) $company->id,
                 'subscription_data[metadata][plan]' => $plan,
+                'subscription_data[metadata][billing_period]' => $billingPeriod,
                 'subscription_data[trial_period_days]' => 0,
             ]);
 
@@ -132,6 +149,8 @@ class StripeService
         string $successUrl,
         string $cancelUrl,
     ): array {
+        $successUrlSeparator = str_contains($successUrl, '?') ? '&' : '?';
+
         $response = Http::withToken($this->secretKey, 'Bearer')
             ->asForm()
             ->post('https://api.stripe.com/v1/checkout/sessions', [
@@ -145,7 +164,7 @@ class StripeService
                     number_format($tokens, 0, ',', ' '),
                 ),
                 'line_items[0][quantity]' => 1,
-                'success_url' => $successUrl.'?session_id={CHECKOUT_SESSION_ID}',
+                'success_url' => $successUrl.$successUrlSeparator.'session_id={CHECKOUT_SESSION_ID}',
                 'cancel_url' => $cancelUrl,
                 'client_reference_id' => (string) $company->id,
                 'customer_email' => $company->email,
@@ -273,6 +292,7 @@ class StripeService
             'invoice.created' => $this->handleInvoiceCreated($data),
             'invoice.paid' => $this->handleInvoicePaid($data),
             'invoice.payment_failed' => $this->handleInvoicePaymentFailed($data),
+            'customer.subscription.created' => $this->handleSubscriptionUpdated($data),
             'customer.subscription.updated' => $this->handleSubscriptionUpdated($data),
             'customer.subscription.deleted' => $this->handleSubscriptionDeleted($data),
             'charge.refunded' => $this->handleChargeRefunded($data),
@@ -295,6 +315,7 @@ class StripeService
 
         $companyId = $session['metadata']['company_id'] ?? $session['client_reference_id'] ?? null;
         $plan = PlanCode::normalize((string) ($session['metadata']['plan'] ?? PlanCode::Pilot->value))->value;
+        $billingPeriod = ($session['metadata']['billing_period'] ?? null) === 'annual' ? 'annual' : 'monthly';
         $subscriptionId = $session['subscription'] ?? null;
         $customerId = $session['customer'] ?? null;
 
@@ -341,7 +362,11 @@ class StripeService
             'payment_method' => 'stripe',
             'stripe_subscription_id' => $subscriptionId,
             'current_period_start' => now(),
-            'current_period_end' => now()->addMonth(),
+            // The subscription.created webhook will replace this estimate
+            // with Stripe's exact Unix timestamps. This fallback also keeps
+            // an annual checkout from expiring locally after one month if
+            // Stripe delivers checkout.session.completed first.
+            'current_period_end' => $billingPeriod === 'annual' ? now()->addYear() : now()->addMonth(),
             'trial_ends_at' => null,
             'cancelled_at' => null,
             'cancel_reason' => null,
@@ -612,7 +637,20 @@ class StripeService
             return;
         }
 
-        $this->transitionSubscription($sub, $status);
+        $period = [];
+        if (isset($subscription['current_period_start']) && is_numeric($subscription['current_period_start'])) {
+            $period['current_period_start'] = Carbon::createFromTimestamp((int) $subscription['current_period_start']);
+        }
+        if (isset($subscription['current_period_end']) && is_numeric($subscription['current_period_end'])) {
+            $period['current_period_end'] = Carbon::createFromTimestamp((int) $subscription['current_period_end']);
+        }
+        if (array_key_exists('trial_end', $subscription)) {
+            $period['trial_ends_at'] = is_numeric($subscription['trial_end']) && (int) $subscription['trial_end'] > 0
+                ? Carbon::createFromTimestamp((int) $subscription['trial_end'])
+                : null;
+        }
+
+        $this->transitionSubscription($sub, $status, $period);
     }
 
     private function handleSubscriptionDeleted(array $subscription): void
@@ -696,12 +734,12 @@ class StripeService
      * métier est refusée : on journalise un warning et on conserve l'état
      * courant — l'idempotence du registre #5444 reste intacte.
      *
-     * Règle « cancelled est sticky » : une souscription résiliée LOCALEMENT
-     * (`POST /billing/subscription/cancel`) ne doit pas être réactivée par un
-     * écho webhook (ex. `invoice.paid` ou `subscription.updated=active` après
-     * le cancel). Seule une réactivation EXPLICITE la fait repasser en active
-     * — nouvel abonnement Stripe (`checkout.session.completed`, qui passe
-     * `$allowReactivation = true`) ou endpoint `renew`/`upgrade`.
+     * Règle « cancelled est sticky » : une souscription résiliée ne doit pas
+     * être réactivée par un écho webhook (ex. `invoice.paid` ou
+     * `subscription.updated=active` après la résiliation). Seule une preuve
+     * explicite de nouveau checkout (`checkout.session.completed`, qui passe
+     * `$allowReactivation = true`) ou une action plateforme autorisée peut
+     * réactiver le statut.
      *
      * @param  array<string, mixed>  $extra  attributs additionnels (period_end, cancelled_at…)
      */

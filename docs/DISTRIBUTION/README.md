@@ -48,6 +48,7 @@ vidéo référencé mais absent.
 |---|---|
 | `PLAN_DISTRIBUTION.md` | **stratégie de référence** : objectifs, prérequis bloquants, séquence entreprise P0-P5 (ciblage des 10 comptes, séquence outbound DAF), verticales, canal secondaire |
 | `PLAN_DISTRIBUTION_VITRINES_GRAND_PUBLIC.md` | stratégie de distribution double-face des **8 vitrines grand public** (`*.leopardo.app`) et des 9 apps mobiles publiques — inclut en annexe les 9 scripts vidéo `SURF-00` à `SURF-08` |
+| `../GOTO_MARKET/ADR_GTM_003_OFFRE_MARQUES_INDEPENDANTES.md` | politique de prix cible des marques verticales : consommateurs gratuits, année 1 offerte aux tenants, annuel cloud ou licence auto-hébergée à vie; checkout encore bloquant |
 | `BUSINESS_PLAN.md` | **business plan** : marché, offres et prix, trois moteurs de revenus, hypothèses à 3 ans, coûts, unit economics, scénarios, trésorerie, risques — chaque chiffre marqué `[sourcé]` / `[hypothèse]` / `[à mesurer]` |
 | `PLAN_PARTAGE_ET_SUIVI.md` | **plan de partage** : organisation et rôles, planning 12 semaines, chemin critique, plan canal par canal, indicateurs qui décident, cadence de revue |
 | `MARQUES_ET_IDENTITES.md` | **stratégie multi-marques** : tableau verticale → marque → domaine → fichier d'identité → statut ; ce qui est déjà implémenté dans le code et ce qui reste à faire |

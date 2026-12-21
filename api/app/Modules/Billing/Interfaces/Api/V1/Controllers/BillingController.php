@@ -9,17 +9,19 @@ use App\Core\Tenant\Domain\Models\Company;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Api\V1\InvoiceResource;
 use App\Http\Resources\Api\V1\SubscriptionResource;
-use App\Modules\Billing\Domain\Enums\PlanCode;
 use App\Modules\Billing\Domain\Enums\SubscriptionStatus;
 use App\Modules\Billing\Domain\Models\Invoice;
 use App\Modules\Billing\Domain\Models\Subscription;
 use App\Modules\Billing\Infrastructure\Services\InvoicePdfRenderer;
 use App\Modules\Billing\Infrastructure\Services\StripeService;
+use App\Modules\Billing\Interfaces\Api\V1\Requests\CancelSubscriptionRequest;
+use App\Modules\Billing\Interfaces\Api\V1\Requests\CreateBillingCheckoutSessionRequest;
+use App\Modules\Billing\Interfaces\Api\V1\Requests\CreateBillingPortalSessionRequest;
+use App\Modules\Billing\Interfaces\Api\V1\Requests\UpgradeSubscriptionRequest;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Validation\Rule;
 
 class BillingController extends Controller
 {
@@ -43,7 +45,7 @@ class BillingController extends Controller
         return (new SubscriptionResource($subscription))->response();
     }
 
-    public function upgrade(Request $request): JsonResponse
+    public function upgrade(UpgradeSubscriptionRequest $request): JsonResponse
     {
         /** @var Employee $user */
         $user = $request->user();
@@ -51,40 +53,19 @@ class BillingController extends Controller
             abort(403);
         }
 
-        $validated = $request->validate([
-            'plan' => ['required', Rule::in(PlanCode::values())],
-            'payment_method' => 'nullable|in:stripe,bank_transfer,manual',
-        ]);
+        $request->validated();
 
-        $subscription = Subscription::where('company_id', $user->company_id)
-            ->latest()
-            ->first();
-
-        if (! $subscription) {
-            $subscription = Subscription::create([
-                'company_id' => $user->company_id,
-                'plan' => $validated['plan'],
-                'status' => 'active',
-                'payment_method' => $validated['payment_method'] ?? 'manual',
-                'current_period_start' => now(),
-                'current_period_end' => now()->addMonth(),
-            ]);
-        } else {
-            // DEP-BC21 #6246 : toute écriture de statut passe par la machine
-            // à états — upgrade = transition vers active (trial, past_due,
-            // expired ou cancelled inclus), avec le nouveau plan et une
-            // période recalculée.
-            $subscription->transitionTo(SubscriptionStatus::Active, [
-                'plan' => $validated['plan'],
-                'current_period_start' => now(),
-                'current_period_end' => now()->addMonth(),
-            ]);
-        }
-
-        return (new SubscriptionResource($subscription->fresh()))->response();
+        // Legacy tenant self-service endpoint. It used to mark any plan as
+        // active without a verified payment. Paid plans are activated by the
+        // signed provider webhook after Checkout; operator corrections use
+        // the separately permissioned platform subscription endpoint.
+        return new JsonResponse([
+            'error' => 'PAYMENT_REQUIRED',
+            'message' => __('errors.PAYMENT_REQUIRED_FOR_PLAN_CHANGE'),
+        ], 409);
     }
 
-    public function cancel(Request $request): JsonResponse
+    public function cancel(CancelSubscriptionRequest $request): JsonResponse
     {
         /** @var Employee $user */
         $user = $request->user();
@@ -92,13 +73,18 @@ class BillingController extends Controller
             abort(403);
         }
 
-        $validated = $request->validate([
-            'reason' => 'nullable|string|max:1000',
-        ]);
+        $validated = $request->validated();
 
         $subscription = Subscription::where('company_id', $user->company_id)
             ->latest()
             ->firstOrFail();
+
+        if ($subscription->payment_method === 'stripe') {
+            return new JsonResponse([
+                'error' => 'BILLING_PORTAL_REQUIRED',
+                'message' => __('errors.BILLING_PORTAL_REQUIRED'),
+            ], 409);
+        }
 
         // DEP-BC21 #6246 : résiliation via la machine à états (autorise
         // trial/active/past_due/expired → cancelled ; idempotent si déjà
@@ -119,20 +105,12 @@ class BillingController extends Controller
             abort(403);
         }
 
-        $subscription = Subscription::where('company_id', $user->company_id)
-            ->latest()
-            ->firstOrFail();
-
-        // DEP-BC21 #6246 : réactivation via la machine à états
-        // (cancelled → active est une transition légale).
-        $subscription->transitionTo(SubscriptionStatus::Active, [
-            'cancelled_at' => null,
-            'cancel_reason' => null,
-            'current_period_start' => now(),
-            'current_period_end' => now()->addMonth(),
-        ]);
-
-        return (new SubscriptionResource($subscription->fresh()))->response();
+        // Legacy tenant self-service endpoint. Reactivation starts a new paid
+        // checkout; this endpoint must never grant a new period for free.
+        return new JsonResponse([
+            'error' => 'PAYMENT_REQUIRED',
+            'message' => __('errors.PAYMENT_REQUIRED_FOR_PLAN_CHANGE'),
+        ], 409);
     }
 
     public function invoices(Request $request): JsonResponse
@@ -180,19 +158,15 @@ class BillingController extends Controller
      *
      * Creates a Stripe Checkout Session for the company to subscribe or upgrade.
      */
-    public function createCheckoutSession(Request $request): JsonResponse
+    public function createCheckoutSession(CreateBillingCheckoutSessionRequest $request): JsonResponse
     {
         /** @var Employee $user */
         $user = $request->user();
         $company = Company::findOrFail($user->company_id);
 
-        $validated = $request->validate([
-            'plan' => ['required', Rule::in(PlanCode::values())],
-            'success_url' => 'required|url|max:500',
-            'cancel_url' => 'required|url|max:500',
-        ]);
+        $validated = $request->validated();
 
-        if (! config('services.stripe.secret')) {
+        if (! $this->stripeService->isConfigured()) {
             return new JsonResponse([
                 'error' => 'STRIPE_NOT_CONFIGURED',
                 'message' => __('errors.STRIPE_NOT_CONFIGURED'),
@@ -205,6 +179,7 @@ class BillingController extends Controller
                 plan: $validated['plan'],
                 successUrl: $validated['success_url'],
                 cancelUrl: $validated['cancel_url'],
+                billingPeriod: $validated['billing'] ?? 'monthly',
             );
 
             return new JsonResponse([
@@ -213,6 +188,18 @@ class BillingController extends Controller
                     'session_id' => $session['session_id'],
                 ],
             ]);
+        } catch (\InvalidArgumentException $e) {
+            Log::warning('Stripe checkout configuration is incomplete', [
+                'company_id' => $company->id,
+                'plan' => $validated['plan'],
+                'billing' => $validated['billing'] ?? 'monthly',
+                'error' => $e->getMessage(),
+            ]);
+
+            return new JsonResponse([
+                'error' => 'STRIPE_PRICE_NOT_CONFIGURED',
+                'message' => __('errors.STRIPE_NOT_CONFIGURED'),
+            ], 503);
         } catch (\Throwable $e) {
             Log::error('Échec création session checkout Stripe', [
                 'company_id' => $company->id,
@@ -232,7 +219,7 @@ class BillingController extends Controller
      * Creates a Stripe Customer Portal session for the manager to manage
      * their subscription (update payment method, view invoices, cancel).
      */
-    public function customerPortal(Request $request): JsonResponse
+    public function customerPortal(CreateBillingPortalSessionRequest $request): JsonResponse
     {
         /** @var Employee $user */
         $user = $request->user();
@@ -247,9 +234,7 @@ class BillingController extends Controller
             ], 404);
         }
 
-        $validated = $request->validate([
-            'return_url' => 'required|url|max:500',
-        ]);
+        $validated = $request->validated();
 
         try {
             $portalUrl = $this->stripeService->createPortalSession(

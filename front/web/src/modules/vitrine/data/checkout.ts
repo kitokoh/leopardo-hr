@@ -84,6 +84,11 @@ export interface CheckoutCopy {
   }
   payment: {
     title: string
+    secureNoticeTitle: string
+    secureNoticeBody: string
+    loginRequired: string
+    loginCta: string
+    annualCharge: string
     sandboxNoticeTitle: string
     sandboxNoticeBody: string
     fillTestCard: string
@@ -98,7 +103,7 @@ export interface CheckoutCopy {
     freeTrialRow: string
     dueToday: string
     processing: string
-    submitCta: string // « Démarrer l'essai gratuit — EUR 0,00 dû maintenant »
+    submitCta: string
     legal: {
       prefix: string
       terms: string
@@ -130,24 +135,22 @@ export interface CheckoutCopy {
     badgePaid: string
     title: string
     titleAccent: string
-    subtitle: string // « {company} — Plan {plan} ({period}). 14 jours offerts, aucune carte débitée aujourd'hui. »
+    subtitle: string
+    planFallback: string
     periodAnnual: string
     periodMonthly: string
     cardTitle: string
     cardSubtitle: string
-    emailRow: string
     planRow: string
-    trialPeriodRow: string
-    trialValue: string
-    chargedTodayRow: string
-    zeroAmount: string
+    statusRow: string
+    statusComplete: string
+    statusSandbox: string
     modeRow: string
     sandboxBadge: string
     sessionRow: string
     copyTitle: string
     copied: string
-    emailNotice: string // « Un email de confirmation a été envoyé à {email} avec vos identifiants… »
-    emailFallback: string
+    emailNotice: string
     nextStepsTitle: string
     nextSteps: Array<{ title: string; desc: string; cta: string }>
     primaryCta: string
@@ -163,8 +166,7 @@ export const checkoutCopyByLocale: Record<AppLocale, CheckoutCopy> = {
   fr: {
     meta: {
       title: 'Souscription — Leopardo',
-      description:
-        'Choisissez votre plan, créez votre compte et lancez votre essai gratuit de 14 jours.',
+      description: 'Choisissez une offre et confirmez la souscription sur la page sécurisée de Stripe.',
     },
     backToPricing: 'Retour aux tarifs',
     back: 'Retour',
@@ -225,9 +227,14 @@ export const checkoutCopyByLocale: Record<AppLocale, CheckoutCopy> = {
     },
     payment: {
       title: 'Informations de paiement',
-      sandboxNoticeTitle: 'Mode test activé — Aucune carte réelle débitée',
+      secureNoticeTitle: 'Paiement sécurisé par Stripe',
+      secureNoticeBody: 'Aucune donnée de carte n’est saisie ici. En mode réel, Stripe affiche son formulaire sécurisé après confirmation.',
+      loginRequired: 'Connectez-vous au compte responsable de cet espace pour continuer.',
+      loginCta: 'Se connecter',
+      annualCharge: 'Facturation annuelle : {amount} par an',
+      sandboxNoticeTitle: 'Mode test activé — aucun paiement réel',
       sandboxNoticeBody:
-        "Les Stripe Price IDs ne sont pas encore configurés. Utilisez la carte de test ci-dessous.",
+        'Cette simulation ne débite aucune carte. Le paiement réel se ferait sur la page sécurisée de Stripe.',
       fillTestCard: 'Remplir avec la carte test',
       filledTestCard: '✓ Carte test remplie',
       cardLabel: 'Numéro de carte',
@@ -240,7 +247,7 @@ export const checkoutCopyByLocale: Record<AppLocale, CheckoutCopy> = {
       freeTrialRow: 'Essai gratuit',
       dueToday: "Dû aujourd'hui",
       processing: 'Traitement en cours...',
-      submitCta: "Démarrer l'essai gratuit — EUR 0,00 dû maintenant",
+      submitCta: 'Continuer vers le paiement sécurisé',
       legal: {
         prefix: 'En confirmant, vous acceptez nos',
         terms: "conditions d'utilisation",
@@ -266,30 +273,26 @@ export const checkoutCopyByLocale: Record<AppLocale, CheckoutCopy> = {
       seePricing: 'Voir les tarifs',
     },
     success: {
-      badgeSandbox: 'Simulation réussie — Mode sandbox',
-      badgePaid: 'Paiement confirmé',
-      title: 'Votre espace Leopardo',
-      titleAccent: 'est prêt !',
-      subtitle:
-        "{company} — Plan {plan} ({period}). 14 jours offerts, aucune carte débitée aujourd'hui.",
+      badgeSandbox: 'Simulation terminée — Mode sandbox',
+      badgePaid: 'Retour de Stripe',
+      title: 'Retour à votre espace',
+      titleAccent: 'après le paiement',
+      subtitle: 'Le parcours Stripe pour le plan {plan} ({period}) est terminé. Consultez votre espace pour vérifier l’état de l’abonnement.',
+      planFallback: 'sélectionné',
       periodAnnual: 'annuel',
       periodMonthly: 'mensuel',
-      cardTitle: 'Récapitulatif de votre essai',
-      cardSubtitle: 'Gardez ces informations',
-      emailRow: 'Email',
+      cardTitle: 'État de la souscription',
+      cardSubtitle: 'Le statut à jour apparaît dans votre espace.',
       planRow: 'Plan',
-      trialPeriodRow: "Période d'essai",
-      trialValue: '14 jours gratuits',
-      chargedTodayRow: "Débité aujourd'hui",
-      zeroAmount: 'EUR 0,00',
+      statusRow: 'Statut',
+      statusComplete: 'Vous êtes de retour de Stripe. Vérifiez l’activation dans votre espace.',
+      statusSandbox: 'Simulation uniquement — aucun paiement ni abonnement créé.',
       modeRow: 'Mode',
       sandboxBadge: 'SANDBOX — simulation',
       sessionRow: 'Réf. session',
       copyTitle: 'Copier la référence',
       copied: 'Copié !',
-      emailNotice:
-        "Un email de confirmation a été envoyé à {email} avec vos identifiants d'accès et les instructions de démarrage.",
-      emailFallback: 'votre adresse',
+      emailNotice: 'Un reçu de paiement peut être envoyé par Stripe selon votre configuration. Votre espace reste la référence pour le statut de l’abonnement.',
       nextStepsTitle: 'Prochaines étapes',
       nextSteps: [
         {
@@ -369,8 +372,7 @@ export const checkoutCopyByLocale: Record<AppLocale, CheckoutCopy> = {
   en: {
     meta: {
       title: 'Checkout — Leopardo',
-      description:
-        'Pick your plan, create your account and start your 14-day free trial.',
+      description: 'Choose a plan and confirm the subscription on Stripe’s secure checkout page.',
     },
     backToPricing: 'Back to pricing',
     back: 'Back',
@@ -430,8 +432,13 @@ export const checkoutCopyByLocale: Record<AppLocale, CheckoutCopy> = {
     },
     payment: {
       title: 'Payment details',
-      sandboxNoticeTitle: 'Test mode enabled — No real card is charged',
-      sandboxNoticeBody: 'Stripe Price IDs are not configured yet. Use the test card below.',
+      secureNoticeTitle: 'Secure payment with Stripe',
+      secureNoticeBody: 'Card details are never entered here. In live mode, Stripe displays its secure payment form after you continue.',
+      loginRequired: 'Sign in to the account that manages this workspace to continue.',
+      loginCta: 'Sign in',
+      annualCharge: 'Billed annually: {amount} per year',
+      sandboxNoticeTitle: 'Test mode enabled — no real payment',
+      sandboxNoticeBody: 'This simulation does not charge a card. Real payment would be handled on Stripe’s secure page.',
       fillTestCard: 'Fill with test card',
       filledTestCard: '✓ Test card filled',
       cardLabel: 'Card number',
@@ -444,7 +451,7 @@ export const checkoutCopyByLocale: Record<AppLocale, CheckoutCopy> = {
       freeTrialRow: 'Free trial',
       dueToday: 'Due today',
       processing: 'Processing...',
-      submitCta: 'Start free trial — EUR 0.00 due now',
+      submitCta: 'Continue to secure payment',
       legal: {
         prefix: 'By confirming, you accept our',
         terms: 'Terms of Service',
@@ -470,30 +477,26 @@ export const checkoutCopyByLocale: Record<AppLocale, CheckoutCopy> = {
       seePricing: 'See pricing',
     },
     success: {
-      badgeSandbox: 'Simulation successful — Sandbox mode',
-      badgePaid: 'Payment confirmed',
-      title: 'Your Leopardo workspace',
-      titleAccent: 'is ready!',
-      subtitle:
-        '{company} — {plan} plan ({period}). 14 days free, no card charged today.',
+      badgeSandbox: 'Simulation complete — Sandbox mode',
+      badgePaid: 'Returned from Stripe',
+      title: 'Back to your workspace',
+      titleAccent: 'after checkout',
+      subtitle: 'The Stripe checkout for the {plan} plan ({period}) is complete. Check your workspace to confirm the subscription status.',
+      planFallback: 'selected plan',
       periodAnnual: 'annual',
       periodMonthly: 'monthly',
-      cardTitle: 'Your trial summary',
-      cardSubtitle: 'Keep this information',
-      emailRow: 'Email',
+      cardTitle: 'Subscription status',
+      cardSubtitle: 'The current status appears in your workspace.',
       planRow: 'Plan',
-      trialPeriodRow: 'Trial period',
-      trialValue: '14 days free',
-      chargedTodayRow: 'Charged today',
-      zeroAmount: 'EUR 0.00',
+      statusRow: 'Status',
+      statusComplete: 'You are back from Stripe. Check your workspace for activation.',
+      statusSandbox: 'Simulation only — no payment or subscription was created.',
       modeRow: 'Mode',
       sandboxBadge: 'SANDBOX — simulation',
       sessionRow: 'Session ref.',
       copyTitle: 'Copy reference',
       copied: 'Copied!',
-      emailNotice:
-        'A confirmation email has been sent to {email} with your access credentials and getting-started instructions.',
-      emailFallback: 'your address',
+      emailNotice: 'Stripe may send a payment receipt depending on your settings. Your workspace is the source of truth for subscription status.',
       nextStepsTitle: 'Next steps',
       nextSteps: [
         {
@@ -573,8 +576,7 @@ export const checkoutCopyByLocale: Record<AppLocale, CheckoutCopy> = {
   tr: {
     meta: {
       title: 'Ödeme — Leopardo',
-      description:
-        'Planınızı seçin, hesabınızı oluşturun ve 14 günlük ücretsiz denemeye başlayın.',
+      description: 'Bir plan seçin ve aboneliği Stripe’ın güvenli ödeme sayfasında onaylayın.',
     },
     backToPricing: 'Fiyatlara dön',
     back: 'Geri',
@@ -634,8 +636,13 @@ export const checkoutCopyByLocale: Record<AppLocale, CheckoutCopy> = {
     },
     payment: {
       title: 'Ödeme bilgileri',
-      sandboxNoticeTitle: 'Test modu etkin — Gerçek karttan ücret alınmaz',
-      sandboxNoticeBody: "Stripe Price ID'leri henüz yapılandırılmadı. Aşağıdaki test kartını kullanın.",
+      secureNoticeTitle: 'Stripe ile güvenli ödeme',
+      secureNoticeBody: 'Kart bilgileri bu sayfada girilmez. Gerçek modda devam ettiğinizde Stripe güvenli ödeme formunu gösterir.',
+      loginRequired: 'Devam etmek için bu çalışma alanını yöneten hesaba giriş yapın.',
+      loginCta: 'Giriş yap',
+      annualCharge: 'Yıllık faturalandırma: yılda {amount}',
+      sandboxNoticeTitle: 'Test modu etkin — gerçek ödeme yapılmaz',
+      sandboxNoticeBody: 'Bu simülasyonda karttan ücret alınmaz. Gerçek ödeme Stripe’ın güvenli sayfasında yapılır.',
       fillTestCard: 'Test kartıyla doldur',
       filledTestCard: '✓ Test kartı dolduruldu',
       cardLabel: 'Kart numarası',
@@ -648,7 +655,7 @@ export const checkoutCopyByLocale: Record<AppLocale, CheckoutCopy> = {
       freeTrialRow: 'Ücretsiz deneme',
       dueToday: 'Bugün ödenecek',
       processing: 'İşleniyor...',
-      submitCta: 'Ücretsiz denemeye başla — şimdi EUR 0,00',
+      submitCta: 'Güvenli ödemeye devam et',
       legal: {
         prefix: 'Onaylayarak',
         terms: "Kullanım Koşulları'nı",
@@ -674,29 +681,26 @@ export const checkoutCopyByLocale: Record<AppLocale, CheckoutCopy> = {
       seePricing: 'Fiyatları gör',
     },
     success: {
-      badgeSandbox: 'Simülasyon başarılı — Sandbox modu',
-      badgePaid: 'Ödeme onaylandı',
-      title: 'Leopardo alanınız',
-      titleAccent: 'hazır!',
-      subtitle: '{company} — {plan} planı ({period}). 14 gün ücretsiz, bugün karttan ücret alınmadı.',
+      badgeSandbox: 'Simülasyon tamamlandı — Sandbox modu',
+      badgePaid: 'Stripe’tan dönüş',
+      title: 'Çalışma alanınıza dönün',
+      titleAccent: 'ödeme sonrasında',
+      subtitle: '{plan} planı ({period}) için Stripe ödeme adımı tamamlandı. Abonelik durumunu çalışma alanınızdan kontrol edin.',
+      planFallback: 'seçilen plan',
       periodAnnual: 'yıllık',
       periodMonthly: 'aylık',
-      cardTitle: 'Deneme özetiniz',
-      cardSubtitle: 'Bu bilgileri saklayın',
-      emailRow: 'E-posta',
+      cardTitle: 'Abonelik durumu',
+      cardSubtitle: 'Güncel durum çalışma alanınızda görünür.',
       planRow: 'Plan',
-      trialPeriodRow: 'Deneme süresi',
-      trialValue: '14 gün ücretsiz',
-      chargedTodayRow: 'Bugün alınan ücret',
-      zeroAmount: 'EUR 0,00',
+      statusRow: 'Durum',
+      statusComplete: 'Stripe’tan geri döndünüz. Etkinleştirmeyi çalışma alanınızdan kontrol edin.',
+      statusSandbox: 'Yalnızca simülasyon — ödeme veya abonelik oluşturulmadı.',
       modeRow: 'Mod',
       sandboxBadge: 'SANDBOX — simülasyon',
       sessionRow: 'Oturum ref.',
       copyTitle: 'Referansı kopyala',
       copied: 'Kopyalandı!',
-      emailNotice:
-        '{email} adresine erişim bilgilerinizi ve başlangıç talimatlarınızı içeren bir onay e-postası gönderildi.',
-      emailFallback: 'adresinize',
+      emailNotice: 'Ayarlarınıza bağlı olarak Stripe ödeme makbuzu gönderebilir. Abonelik durumu için çalışma alanınızı kontrol edin.',
       nextStepsTitle: 'Sonraki adımlar',
       nextSteps: [
         {
@@ -776,7 +780,7 @@ export const checkoutCopyByLocale: Record<AppLocale, CheckoutCopy> = {
   ar: {
     meta: {
       title: 'إتمام الدفع — Leopardo',
-      description: 'اختر باقتك، أنشئ حسابك وابدأ تجربتك المجانية لمدة 14 يوماً.',
+      description: 'اختر باقة وأكّد الاشتراك عبر صفحة الدفع الآمنة من Stripe.',
     },
     backToPricing: 'العودة إلى الأسعار',
     back: 'رجوع',
@@ -836,8 +840,13 @@ export const checkoutCopyByLocale: Record<AppLocale, CheckoutCopy> = {
     },
     payment: {
       title: 'معلومات الدفع',
-      sandboxNoticeTitle: 'وضع الاختبار مفعّل — لن يُخصم أي مبلغ حقيقي',
-      sandboxNoticeBody: 'لم يتم تكوين معرفات أسعار Stripe بعد. استخدم بطاقة الاختبار أدناه.',
+      secureNoticeTitle: 'دفع آمن عبر Stripe',
+      secureNoticeBody: 'لا تُدخل بيانات البطاقة هنا. في الوضع الفعلي، يعرض Stripe نموذج الدفع الآمن بعد المتابعة.',
+      loginRequired: 'سجّل الدخول إلى الحساب المسؤول عن مساحة العمل للمتابعة.',
+      loginCta: 'تسجيل الدخول',
+      annualCharge: 'الفوترة السنوية: {amount} في السنة',
+      sandboxNoticeTitle: 'وضع الاختبار مفعّل — لا توجد دفعة حقيقية',
+      sandboxNoticeBody: 'هذه محاكاة ولا تخصم أي مبلغ من البطاقة. تتم الدفعة الحقيقية عبر صفحة Stripe الآمنة.',
       fillTestCard: 'تعبئة ببطاقة الاختبار',
       filledTestCard: '✓ تمت تعبئة بطاقة الاختبار',
       cardLabel: 'رقم البطاقة',
@@ -850,7 +859,7 @@ export const checkoutCopyByLocale: Record<AppLocale, CheckoutCopy> = {
       freeTrialRow: 'تجربة مجانية',
       dueToday: 'المستحق اليوم',
       processing: 'جارٍ المعالجة...',
-      submitCta: 'ابدأ التجربة المجانية — EUR 0,00 الآن',
+      submitCta: 'المتابعة إلى الدفع الآمن',
       legal: {
         prefix: 'بالتأكيد، فإنك تقبل',
         terms: 'شروط الاستخدام',
@@ -876,29 +885,26 @@ export const checkoutCopyByLocale: Record<AppLocale, CheckoutCopy> = {
       seePricing: 'عرض الأسعار',
     },
     success: {
-      badgeSandbox: 'اكتملت المحاكاة — وضع التجربة',
-      badgePaid: 'تم تأكيد الدفع',
-      title: 'مساحة Leopardo الخاصة بك',
-      titleAccent: 'جاهزة!',
-      subtitle: '{company} — باقة {plan} ({period}). 14 يوماً مجاناً، لم يُخصم أي مبلغ اليوم.',
+      badgeSandbox: 'اكتملت المحاكاة — وضع الاختبار',
+      badgePaid: 'العودة من Stripe',
+      title: 'العودة إلى مساحة العمل',
+      titleAccent: 'بعد الدفع',
+      subtitle: 'اكتملت خطوة الدفع عبر Stripe لخطة {plan} ({period}). تحقّق من حالة الاشتراك في مساحة العمل.',
+      planFallback: 'المختارة',
       periodAnnual: 'سنوي',
       periodMonthly: 'شهري',
-      cardTitle: 'ملخص تجربتك',
-      cardSubtitle: 'احتفظ بهذه المعلومات',
-      emailRow: 'البريد الإلكتروني',
+      cardTitle: 'حالة الاشتراك',
+      cardSubtitle: 'ستظهر الحالة الحالية في مساحة العمل.',
       planRow: 'الباقة',
-      trialPeriodRow: 'فترة التجربة',
-      trialValue: '14 يوماً مجاناً',
-      chargedTodayRow: 'المخصوم اليوم',
-      zeroAmount: 'EUR 0,00',
+      statusRow: 'الحالة',
+      statusComplete: 'عدت من Stripe. تحقّق من تفعيل الاشتراك في مساحة العمل.',
+      statusSandbox: 'محاكاة فقط — لم يتم إنشاء دفعة أو اشتراك.',
       modeRow: 'الوضع',
       sandboxBadge: 'تجريبي — محاكاة',
       sessionRow: 'مرجع الجلسة',
       copyTitle: 'نسخ المرجع',
       copied: 'تم النسخ!',
-      emailNotice:
-        'تم إرسال بريد تأكيد إلى {email} يتضمن بيانات وصولك وتعليمات البدء.',
-      emailFallback: 'بريدك',
+      emailNotice: 'قد ترسل Stripe إيصال الدفع حسب إعداداتك. راجع مساحة العمل لمعرفة حالة الاشتراك.',
       nextStepsTitle: 'الخطوات التالية',
       nextSteps: [
         {

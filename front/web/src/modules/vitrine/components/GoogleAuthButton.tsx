@@ -43,6 +43,18 @@ export function GoogleAuthButton({
   return (
     <a
       href={`/api/v1/auth/google${query ? `?${query}` : ''}`}
+      onClick={(event) => {
+        const requestedNext = new URLSearchParams(window.location.search).get('next');
+        if (
+          requestedNext?.startsWith('/') &&
+          !requestedNext.startsWith('//') &&
+          !requestedNext.includes('\\')
+        ) {
+          const target = new URL(event.currentTarget.href);
+          target.searchParams.set('next', requestedNext);
+          event.currentTarget.href = target.toString();
+        }
+      }}
       data-testid="google-auth-button"
       data-intent={intent ?? 'login'}
       className={`flex w-full items-center justify-center gap-3 rounded-2xl border-2 border-slate-200 bg-white py-3.5 text-sm font-bold text-slate-800 shadow-sm transition-all duration-200 hover:border-slate-300 hover:bg-transparent dark:border-slate-700 dark:bg-slate-900 dark:text-white dark:hover:bg-slate-800 ${className}`}

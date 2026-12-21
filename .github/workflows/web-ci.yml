@@ -98,6 +98,9 @@ jobs:
           # est absent. DEV_API_BASE_URL = URL du tier dev/continu Render
           # (instance publique de référence — registre docs/ops/DOMAINS.md).
           VITE_API_URL: ${{ vars.DEV_API_BASE_URL }}
+          VITE_GOOGLE_WEB_CLIENT_ID: ${{ vars.GOOGLE_WEB_CLIENT_ID }}
+          VITE_MICROSOFT_PLATFORM_CLIENT_ID: ${{ vars.MICROSOFT_PLATFORM_CLIENT_ID }}
+          VITE_MICROSOFT_PLATFORM_TENANT_ID: ${{ vars.MICROSOFT_PLATFORM_TENANT_ID }}
         run: npm run build
 
       - name: Upload build artifact

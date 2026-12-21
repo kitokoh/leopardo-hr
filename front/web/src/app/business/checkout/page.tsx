@@ -11,23 +11,16 @@ import {
   Check,
   CreditCard,
   Lock,
-  Mail,
-  Phone,
   Rocket,
   Shield,
   ShieldCheck,
   Sparkles,
-  User,
-  Users,
   Zap,
 } from 'lucide-react';
 import { Navbar, Footer } from '@/modules/vitrine';
-import { getCurrentLocale, useVitrineLocale } from '@/modules/vitrine/lib/vitrine-locale';
+import { useVitrineLocale } from '@/modules/vitrine/lib/vitrine-locale';
 import { FREE_GUIDED_TRIAL_HREF, getCheckoutCopy, type CheckoutPlanKey } from '@/modules/vitrine/data/checkout';
-import { getApiBaseUrl } from '@/lib/backend-url';
-import { Input, Button } from '@/modules/vitrine/components/common';
-// #7594 — validation carte côté client (Luhn, expiration, cohérence CVC).
-import { luhnCheck, isCardExpiryValid, isCardCvcValid } from '@/modules/vitrine/lib/validation';
+import { Button } from '@/modules/vitrine/components/common';
 
 /* ─────────────────────────────────────────────
    PLAN CONFIG
@@ -36,7 +29,7 @@ import { luhnCheck, isCardExpiryValid, isCardCvcValid } from '@/modules/vitrine/
    Free 0€/5 emp · Pilot 29€/mois (24,17€/mois en annuel = 290 €/an, 30 employés) ·
    Operations 79€/mois (65,83€/mois en annuel = 790 €/an, 200 employés) · Enterprise sur devis. (ADR-0014)
    Tarif annuel affiché au mois (24,17/65,83 €) — équivalent exact 290/790 €/an (PlanSeeder).
-   Essai : 14 jours (décision D-E4-01).
+   La souscription payante est confirmée sur Stripe Checkout.
 ───────────────────────────────────────────── */
 // #4791 : prix annuel exact (290/790 €/an ÷ 12) — affiché avec le séparateur
 // décimal de la locale (24,17 € en fr/tr/ar, 24.17 en en).
@@ -58,7 +51,6 @@ const PLAN_CONFIG = {
     priceMonthly: 29,
     priceAnnual: 24.17,
     savings: 58,
-    trialDays: 14,
   },
   operations: {
     icon: Zap,
@@ -68,7 +60,6 @@ const PLAN_CONFIG = {
     priceMonthly: 79,
     priceAnnual: 65.83,
     savings: 158,
-    trialDays: 14,
   },
   enterprise: {
     icon: Building2,
@@ -77,11 +68,18 @@ const PLAN_CONFIG = {
     priceMonthly: null,
     priceAnnual: null,
     savings: 0,
-    trialDays: 14,
   },
 } as const;
 
 type PlanKey = keyof typeof PLAN_CONFIG;
+
+function checkoutLoginHref(plan: string, billing: string): string {
+  const checkoutParams = new URLSearchParams({ plan, billing });
+  const loginParams = new URLSearchParams({
+    next: `/business/checkout?${checkoutParams.toString()}`,
+  });
+  return `/auth/login?${loginParams.toString()}`;
+}
 
 // Anciens slugs de plans (pré #2907) : redirigés vers les clés canoniques
 // pilot/operations/enterprise (#2977/#3919) — compat d'URLs, pas une vérité
@@ -100,38 +98,12 @@ const PLAN_ALIASES: Record<string, PlanKey> = {
 };
 
 /* ─────────────────────────────────────────────
-   CHECKOUT MODE (sandbox = explicit opt-in via NEXT_PUBLIC_CHECKOUT_SANDBOX=true)
-
-   #4950 : le mode sandbox (carte de test 4242) est STRUCTURELLEMENT interdit
-   en production — NODE_ENV=production le désactive même si l'env var a été
-   mal configurée sur Vercel (régression #2628/#2665 : UI test visible en
-   prod). Le opt-in reste possible en dev/preview uniquement.
-   In production the test card UI is never shown: payment must be real (#2628).
-───────────────────────────────────────────── */
-const CHECKOUT_SANDBOX = process.env.NODE_ENV !== 'production' && process.env.NEXT_PUBLIC_CHECKOUT_SANDBOX === 'true';
-
-/* ─────────────────────────────────────────────
    SANDBOX TEST CARD
 ───────────────────────────────────────────── */
-const SANDBOX_CARD = {
-  number: '4242 4242 4242 4242',
-  expiry: '12/29',
-  cvc: '123',
-  name: 'Test User',
-};
+
 
 /* ─────────────────────────────────────────────
    GOOGLE AUTH HREF
-───────────────────────────────────────────── */
-function googleAuthHref(): string {
-  // Issue #2725 — même pattern que login (QA #2277) : passer par le proxy
-  // Next.js (même origine) pour que le cookie de session soit posé sur la
-  // vitrine, pas sur l'origine API directe.
-  return '/api/v1/auth/google';
-}
-
-/* ─────────────────────────────────────────────
-   STEP INDICATOR
 ───────────────────────────────────────────── */
 function StepIndicator({
   step,
@@ -275,7 +247,7 @@ function PlanSummaryCard({
         <div className="flex items-center gap-2 px-4 py-3 rounded-2xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900/50">
           <Sparkles className="w-4 h-4 text-emerald-700 dark:text-emerald-400 flex-shrink-0" />
           <p className="text-sm font-semibold text-emerald-800 dark:text-emerald-300">
-            {copy.trialBadge.replace('{days}', String(cfg.trialDays))}
+            {copy.payment.secureNoticeBody}
           </p>
         </div>
       </div>
@@ -307,40 +279,6 @@ function TrustBadges() {
 
 /* ─────────────────────────────────────────────
    GOOGLE OAUTH BUTTON (reusable)
-───────────────────────────────────────────── */
-function GoogleButton({ label }: { label?: string }) {
-  const { locale } = useVitrineLocale();
-  const resolvedLabel = label ?? getCheckoutCopy(locale).continueWithGoogle;
-  return (
-    <a
-      href={googleAuthHref()}
-      className="flex items-center justify-center gap-3 w-full py-3.5 rounded-2xl border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-white font-bold text-sm hover:border-slate-300 hover:bg-transparent dark:hover:bg-slate-800 transition-all duration-200 shadow-sm"
-    >
-      <svg viewBox="0 0 24 24" className="w-5 h-5" xmlns="http://www.w3.org/2000/svg">
-        <path
-          d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
-          fill="#4285F4"
-        />
-        <path
-          d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
-          fill="#34A853"
-        />
-        <path
-          d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"
-          fill="#FBBC05"
-        />
-        <path
-          d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
-          fill="#EA4335"
-        />
-      </svg>
-      {resolvedLabel}
-    </a>
-  );
-}
-
-/* ─────────────────────────────────────────────
-   STEP 0 — RECAP
 ───────────────────────────────────────────── */
 function StepRecap({
   plan,
@@ -375,9 +313,8 @@ function StepRecap({
 
       <PlanSummaryCard plan={plan} billing={billing} onChangeBilling={onChangeBilling} />
 
-      <div className="mt-6 p-4 rounded-2xl bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-900/50 text-sm text-blue-800 dark:text-blue-300">
-        <strong>{copy.recap.trialNote.replace('{days}', String(cfg.trialDays)).split('. ')[0]}.</strong>{' '}
-        {copy.recap.trialNote.replace('{days}', String(cfg.trialDays)).split('. ').slice(1).join('. ')}
+      <div className="mt-6 p-4 rounded-2xl border border-blue-200 bg-blue-50 text-sm text-blue-800 dark:border-blue-900/50 dark:bg-blue-950/30 dark:text-blue-300">
+        {copy.payment.secureNoticeBody}
       </div>
 
       <div className="mt-6 text-center text-sm text-slate-500 dark:text-slate-400">
@@ -402,194 +339,13 @@ function StepRecap({
   );
 }
 
-/* ─────────────────────────────────────────────
-   ACCOUNT DATA TYPE
-───────────────────────────────────────────── */
-type AccountData = {
-  firstName: string;
-  lastName: string;
-  email: string;
-  company: string;
-  phone: string;
-  employees: string;
-};
-
-/* ─────────────────────────────────────────────
-   STEP 1 — ACCOUNT (Paid plans)
-───────────────────────────────────────────── */
-function StepAccount({
-  data,
-  onChange,
-  onNext,
-  onBack,
-}: {
-  data: AccountData;
-  onChange: (d: Partial<AccountData>) => void;
-  onNext: () => void;
-  onBack: () => void;
-}) {
-  const { locale } = useVitrineLocale();
-  const copy = getCheckoutCopy(locale);
-  const [errors, setErrors] = useState<Partial<AccountData>>({});
-
-  function validate(): boolean {
-    const e: Partial<AccountData> = {};
-    if (!data.firstName.trim()) e.firstName = copy.account.errors.firstName;
-    if (!data.lastName.trim()) e.lastName = copy.account.errors.lastName;
-    if (!data.email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email))
-      e.email = copy.account.errors.email;
-    if (!data.company.trim() || data.company.length < 2)
-      e.company = copy.account.errors.company;
-    setErrors(e);
-    return Object.keys(e).length === 0;
-  }
-
-  function handleNext() {
-    if (validate()) onNext();
-  }
-
-  return (
-    <motion.div
-      initial={{ opacity: 0, x: 30 }}
-      animate={{ opacity: 1, x: 0 }}
-      exit={{ opacity: 0, x: -30 }}
-      transition={{ duration: 0.3 }}
-    >
-      <button
-        onClick={onBack}
-        className="flex items-center gap-1.5 text-sm text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 mb-6 transition-colors"
-      >
-        <ArrowLeft className="w-4 h-4" /> {copy.back}
-      </button>
-
-      <h2 className="text-2xl font-black text-slate-900 dark:text-white mb-2">
-        {copy.account.title}
-      </h2>
-      <p className="text-slate-500 dark:text-slate-400 mb-6">
-        {copy.account.subtitle}
-      </p>
-
-      {/* Google OAuth button */}
-      <div className="mb-4">
-        <GoogleButton />
-      </div>
-
-      <div className="flex items-center gap-3 mb-6">
-        <div className="flex-1 h-px bg-slate-200 dark:bg-slate-700" />
-        <span className="text-xs text-slate-400 font-medium">{copy.account.orEmail}</span>
-        <div className="flex-1 h-px bg-slate-200 dark:bg-slate-700" />
-      </div>
-
-      <div className="space-y-4">
-        {/* Name */}
-        <div className="grid grid-cols-2 gap-3">
-          <Input
-            id="checkout-firstName"
-            type="text"
-            value={data.firstName}
-            onChange={(e) => onChange({ firstName: e.target.value })}
-            placeholder={copy.account.placeholders.firstName}
-            label={copy.account.firstName}
-            required
-            icon={<User className="w-4 h-4" />}
-            error={errors.firstName}
-          />
-          <Input
-            id="checkout-lastName"
-            type="text"
-            value={data.lastName}
-            onChange={(e) => onChange({ lastName: e.target.value })}
-            placeholder={copy.account.placeholders.lastName}
-            label={copy.account.lastName}
-            required
-            error={errors.lastName}
-          />
-        </div>
-
-        {/* Email */}
-        <Input
-          id="checkout-email"
-          type="email"
-          value={data.email}
-          onChange={(e) => onChange({ email: e.target.value })}
-          placeholder={copy.account.placeholders.email}
-          label={copy.account.email}
-          required
-          icon={<Mail className="w-4 h-4" />}
-          error={errors.email}
-        />
-
-        {/* Company */}
-        <Input
-          id="checkout-company"
-          type="text"
-          value={data.company}
-          onChange={(e) => onChange({ company: e.target.value })}
-          placeholder={copy.account.placeholders.company}
-          label={copy.account.company}
-          required
-          icon={<Building2 className="w-4 h-4" />}
-          error={errors.company}
-        />
-
-        {/* Phone + Employees */}
-        <div className="grid grid-cols-2 gap-3">
-          <Input
-            id="checkout-phone"
-            type="tel"
-            value={data.phone}
-            onChange={(e) => onChange({ phone: e.target.value })}
-            placeholder={copy.account.placeholders.phone}
-            label={copy.account.phone}
-            icon={<Phone className="w-4 h-4" />}
-          />
-          <div className="w-full">
-            <label htmlFor="checkout-employees" className="block text-sm font-semibold text-slate-900 dark:text-white mb-2">
-              <Users className="inline w-3.5 h-3.5 mr-1" />
-              {copy.account.employees}
-            </label>
-            <select
-              id="checkout-employees"
-              value={data.employees}
-              onChange={(e) => onChange({ employees: e.target.value })}
-              className="w-full px-4 py-2.5 text-sm font-medium bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent text-slate-900 dark:text-white"
-            >
-              <option value="">{copy.account.choose}</option>
-              <option value="1-10">1-10</option>
-              <option value="11-50">11-50</option>
-              <option value="51-200">51-200</option>
-              <option value="201-500">201-500</option>
-              <option value="500+">500+</option>
-            </select>
-          </div>
-        </div>
-      </div>
-
-      <Button
-        onClick={handleNext}
-        size="lg"
-        fullWidth
-        icon={<ArrowRight className="w-5 h-5" />}
-        className="mt-8 rounded-2xl"
-      >
-        {copy.account.next}
-      </Button>
-    </motion.div>
-  );
-}
-
-/* ─────────────────────────────────────────────
-   STEP 2 — PAYMENT (Sandbox)
-───────────────────────────────────────────── */
 function StepPayment({
   plan,
   billing,
-  account,
   onBack,
 }: {
   plan: PlanKey;
   billing: 'monthly' | 'annual';
-  account: AccountData;
   onBack: () => void;
 }) {
   const router = useRouter();
@@ -598,66 +354,34 @@ function StepPayment({
   const { locale } = useVitrineLocale();
   const copy = getCheckoutCopy(locale);
 
-  const [cardNumber, setCardNumber] = useState(CHECKOUT_SANDBOX ? SANDBOX_CARD.number : '');
-  const [expiry, setExpiry] = useState(CHECKOUT_SANDBOX ? SANDBOX_CARD.expiry : '');
-  const [cvc, setCvc] = useState(CHECKOUT_SANDBOX ? SANDBOX_CARD.cvc : '');
-  const [cardName, setCardName] = useState(
-    account.firstName ? `${account.firstName} ${account.lastName}` : SANDBOX_CARD.name,
-  );
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-  // #7594 — erreurs de champ carte (Luhn / expiration / CVC), localisées.
-  const [cardErrors, setCardErrors] = useState<{ cardNumber?: string; expiry?: string; cvc?: string; cardName?: string }>({});
   const [checkoutUnavailable, setCheckoutUnavailable] = useState(false);
-  const [sandboxFilled, setSandboxFilled] = useState(false);
-
-  const isSandboxCard = cardNumber.replace(/\s/g, '') === '4242424242424242';
-
-  function formatCardNumber(val: string) {
-    return val
-      .replace(/\D/g, '')
-      .slice(0, 16)
-      .replace(/(.{4})/g, '$1 ')
-      .trim();
-  }
-  function formatExpiry(val: string) {
-    const cleaned = val.replace(/\D/g, '').slice(0, 4);
-    return cleaned.length >= 3 ? `${cleaned.slice(0, 2)}/${cleaned.slice(2)}` : cleaned;
-  }
-
-  function fillSandbox() {
-    setCardNumber(SANDBOX_CARD.number);
-    setExpiry(SANDBOX_CARD.expiry);
-    setCvc(SANDBOX_CARD.cvc);
-    setCardName(`${account.firstName || 'Test'} ${account.lastName || 'User'}`);
-    setSandboxFilled(true);
-  }
+  const [loginRequired, setLoginRequired] = useState(false);
+  const annualTotal = cfg.priceMonthly === null ? null : cfg.priceMonthly * 12 - cfg.savings;
+  const amountDue = billing === 'annual' ? annualTotal : cfg.priceMonthly;
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (!cardNumber || !expiry || !cvc || !cardName) {
-      setError(copy.payment.errors.fillAll);
+    if (plan === 'enterprise') {
+      router.push('/business/contact?topic=enterprise');
       return;
     }
 
-    // #7594 — la validation était « non vide » seulement : n'importe quelle
-    // suite de chiffres partait au serveur. Luhn + expiration MM/AA non
-    // passée + CVC cohérent avec le réseau (4 chiffres Amex, 3 sinon).
-    const nextCardErrors: typeof cardErrors = {};
-    if (!luhnCheck(cardNumber)) nextCardErrors.cardNumber = copy.payment.errors.cardNumber;
-    if (!isCardExpiryValid(expiry)) nextCardErrors.expiry = copy.payment.errors.expiry;
-    if (!isCardCvcValid(cvc, cardNumber)) nextCardErrors.cvc = copy.payment.errors.cvc;
-    if (!cardName.trim()) nextCardErrors.cardName = copy.payment.errors.cardName;
-    setCardErrors(nextCardErrors);
-    if (Object.keys(nextCardErrors).length > 0) return;
-
     setLoading(true);
     setError('');
+    setLoginRequired(false);
 
     try {
       const origin = window.location.origin;
-      const successUrl = `${origin}/checkout/success?lang=${locale}`;
-      const cancelUrl = `${origin}/checkout?plan=${plan}&billing=${billing}&lang=${locale}`;
+      const success = new URL('/business/checkout/success', origin);
+      success.searchParams.set('lang', locale);
+      success.searchParams.set('plan', plan);
+      success.searchParams.set('billing', billing);
+      const cancel = new URL('/business/checkout', origin);
+      cancel.searchParams.set('plan', plan);
+      cancel.searchParams.set('billing', billing);
+      cancel.searchParams.set('lang', locale);
 
       const res = await fetch('/api/billing/checkout', {
         method: 'POST',
@@ -665,22 +389,18 @@ function StepPayment({
         body: JSON.stringify({
           plan,
           billing,
-          email: account.email,
-          company: account.company,
-          first_name: account.firstName,
-          last_name: account.lastName,
-          phone: account.phone || undefined,
-          employees: account.employees || undefined,
-          locale: getCurrentLocale(),
-          success_url: successUrl,
-          cancel_url: cancelUrl,
+          success_url: success.toString(),
+          cancel_url: cancel.toString(),
         }),
       });
 
       const data = await res.json();
 
       if (data.success && data.checkout_url) {
-        router.push(data.checkout_url);
+        window.location.assign(data.checkout_url);
+      } else if (data.error === 'AUTHENTICATION_REQUIRED') {
+        setLoginRequired(true);
+        setError(data.message || copy.payment.loginRequired);
       } else if (data.error === 'CHECKOUT_UNAVAILABLE') {
         // #4952 : fail-closed voulu (#2628/#2665) mais tunnel mort — on
         // propose le parcours d'essai sans carte au lieu d'un cul-de-sac.
@@ -695,11 +415,6 @@ function StepPayment({
       setLoading(false);
     }
   }
-
-  // Champs carte alignés sur le design system commun (Input) : mêmes
-  // paddings, focus ring-2 émeraude et bordures que les autres formulaires.
-  const inputBase =
-    'w-full px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm font-medium text-slate-900 dark:text-white outline-none transition-all duration-200 focus:ring-2 focus:ring-emerald-500 focus:border-transparent placeholder:text-slate-400';
 
   return (
     <motion.div
@@ -719,142 +434,47 @@ function StepPayment({
         {copy.payment.title}
       </h2>
 
-      {/* Sandbox notice (dev/staging only — never shown in production, #2628) */}
-      {CHECKOUT_SANDBOX && (
-      <div className="mt-3 mb-6 p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/50">
+      <div className="mt-3 mb-6 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 dark:border-emerald-800/50 dark:bg-emerald-950/30">
         <div className="flex items-start gap-3">
-          <div className="w-8 h-8 rounded-xl bg-amber-400/20 flex items-center justify-center flex-shrink-0">
-            <CreditCard className="w-4 h-4 text-amber-600 dark:text-amber-400" />
+          <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-xl bg-white/70 dark:bg-black/10">
+            <CreditCard className="h-4 w-4 text-emerald-700 dark:text-emerald-400" />
           </div>
           <div>
-            <p className="text-sm font-bold text-amber-900 dark:text-amber-200 mb-1">
-              {copy.payment.sandboxNoticeTitle}
+            <p className="mb-1 text-sm font-bold text-slate-900 dark:text-white">
+              {copy.payment.secureNoticeTitle}
             </p>
-            <p className="text-xs text-amber-700 dark:text-amber-400 mb-2">
-              {copy.payment.sandboxNoticeBody}
+            <p className="text-xs text-slate-700 dark:text-slate-300">
+              {copy.payment.secureNoticeBody}
             </p>
-            <button
-              type="button"
-              onClick={fillSandbox}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-amber-500 text-white text-xs font-black rounded-lg hover:bg-amber-600 transition-colors"
-            >
-              <Sparkles className="w-3 h-3" />
-              {sandboxFilled ? copy.payment.filledTestCard : copy.payment.fillTestCard}
-            </button>
-            <div className="mt-2 font-mono text-xs text-amber-700 dark:text-amber-400 space-y-0.5">
-              <p>{copy.payment.cardLabel} {SANDBOX_CARD.number}</p>
-              <p>
-                {copy.payment.expiryLabel} {SANDBOX_CARD.expiry} · {copy.payment.cvcLabel} : {SANDBOX_CARD.cvc}
-              </p>
-            </div>
           </div>
         </div>
       </div>
-      )}
 
       <form onSubmit={handleSubmit} className="space-y-4">
-        {/* Card number */}
-        <div>
-          <label htmlFor="checkout-cardNumber" className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
-            {copy.payment.cardLabel}
-          </label>
-          <div className="relative">
-            <CreditCard className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-            <input
-              id="checkout-cardNumber"
-              type="text"
-              value={cardNumber}
-              onChange={(e) => setCardNumber(formatCardNumber(e.target.value))}
-              placeholder={CHECKOUT_SANDBOX ? '4242 4242 4242 4242' : '1234 5678 9012 3456'}
-              maxLength={19}
-              aria-invalid={cardErrors.cardNumber ? true : undefined}
-              aria-describedby={cardErrors.cardNumber ? 'checkout-cardNumber-error' : undefined}
-              className={`${inputBase} pl-10 font-mono ${isSandboxCard ? 'border-amber-400 ring-amber-500/10' : ''}`}
-            />
-            {isSandboxCard && (
-              <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-black text-amber-600 bg-amber-100 px-1.5 py-0.5 rounded-full">
-                {copy.payment.testBadge}
-              </span>
-            )}
-          </div>
-          {cardErrors.cardNumber && <p id="checkout-cardNumber-error" aria-live="polite" className="mt-1 text-xs text-red-500">{cardErrors.cardNumber}</p>}
-        </div>
-
-        {/* Expiry + CVC */}
-        <div className="grid grid-cols-2 gap-3">
-          <div>
-            <label htmlFor="checkout-expiry" className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
-              {copy.payment.expiryLabel}
-            </label>
-            <input
-              id="checkout-expiry"
-              type="text"
-              value={expiry}
-              onChange={(e) => setExpiry(formatExpiry(e.target.value))}
-              placeholder="MM/AA"
-              maxLength={5}
-              aria-invalid={cardErrors.expiry ? true : undefined}
-              aria-describedby={cardErrors.expiry ? 'checkout-expiry-error' : undefined}
-              className={`${inputBase} font-mono`}
-            />
-            {cardErrors.expiry && <p id="checkout-expiry-error" aria-live="polite" className="mt-1 text-xs text-red-500">{cardErrors.expiry}</p>}
-          </div>
-          <div>
-            <label htmlFor="checkout-cvc" className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
-              {copy.payment.cvcLabel}
-            </label>
-            <div className="relative">
-              <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-              <input
-                id="checkout-cvc"
-                type="text"
-                value={cvc}
-                onChange={(e) => setCvc(e.target.value.replace(/\D/g, '').slice(0, 4))}
-                placeholder="123"
-                maxLength={4}
-                aria-invalid={cardErrors.cvc ? true : undefined}
-                aria-describedby={cardErrors.cvc ? 'checkout-cvc-error' : undefined}
-                className={`${inputBase} pl-10 font-mono`}
-              />
-            </div>
-            {cardErrors.cvc && <p id="checkout-cvc-error" aria-live="polite" className="mt-1 text-xs text-red-500">{cardErrors.cvc}</p>}
-          </div>
-        </div>
-
-        {/* Card name */}
-        <div>
-          <label htmlFor="checkout-cardName" className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
-            {copy.payment.cardNameLabel}
-          </label>
-          <input
-            id="checkout-cardName"
-            type="text"
-            value={cardName}
-            onChange={(e) => setCardName(e.target.value)}
-            placeholder={copy.payment.cardNamePlaceholder}
-            aria-invalid={cardErrors.cardName ? true : undefined}
-            aria-describedby={cardErrors.cardName ? 'checkout-cardName-error' : undefined}
-            className={inputBase}
-          />
-          {cardErrors.cardName && <p id="checkout-cardName-error" aria-live="polite" className="mt-1 text-xs text-red-500">{cardErrors.cardName}</p>}
-        </div>
-
-        {/* Error */}
         {error && (
           <motion.p
             initial={{ opacity: 0, y: -8 }}
             animate={{ opacity: 1, y: 0 }}
             role="alert"
             aria-live="assertive"
-            className="text-sm text-red-600 dark:text-red-400 font-medium bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-800/50 rounded-xl px-4 py-3"
+            className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-600 dark:border-red-800/50 dark:bg-red-950/30 dark:text-red-400"
           >
             {error}
           </motion.p>
         )}
 
-        {/* Paiement indisponible : actions alternatives (#4952) */}
+        {loginRequired && (
+          <Link
+            href={checkoutLoginHref(plan, billing)}
+            className="inline-flex items-center gap-2 rounded-xl border border-emerald-300 bg-white px-4 py-2.5 text-sm font-bold text-emerald-800 hover:bg-emerald-50 dark:bg-slate-900 dark:text-emerald-300"
+          >
+            {copy.payment.loginCta}
+            <ArrowRight className="h-4 w-4" />
+          </Link>
+        )}
+
         {checkoutUnavailable && (
-          <div className="rounded-2xl border border-amber-200 dark:border-amber-800/60 bg-amber-50 dark:bg-amber-950/30 px-4 py-4 text-sm">
+          <div className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-4 text-sm dark:border-amber-800/60 dark:bg-amber-950/30">
             <p className="font-bold text-amber-800 dark:text-amber-300">{copy.checkoutUnavailableTitle}</p>
             <div className="mt-3 flex flex-wrap gap-2">
               <Link
@@ -873,29 +493,34 @@ function StepPayment({
           </div>
         )}
 
-        {/* Summary */}
-        <div className="p-4 rounded-2xl bg-transparent dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700">
+        <div className="rounded-2xl border border-slate-200 p-4 dark:border-slate-700 dark:bg-slate-800/50">
           <div className="flex items-center justify-between text-sm">
-            <span className="text-slate-600 dark:text-slate-400">{copy.payment.planRow.replace('{label}', copy.plans[plan].label)}</span>
-            <span className="font-bold text-slate-900 dark:text-white">{copy.currencyLabel} {formatPrice(price, locale)}{copy.perMonth}</span>
+            <span className="text-slate-600 dark:text-slate-400">
+              {copy.payment.planRow.replace('{label}', copy.plans[plan].label)}
+            </span>
+            <span className="font-bold text-slate-900 dark:text-white">
+              {price === null ? copy.quote : copy.currencyLabel + ' ' + formatPrice(price, locale) + copy.perMonth}
+            </span>
           </div>
-          <div className="flex items-center justify-between text-sm mt-1">
-            <span className="text-slate-600 dark:text-slate-400">{copy.payment.freeTrialRow}</span>
-            <span className="font-bold text-emerald-600">{cfg.trialDays} {copy.trialDaysUnit}</span>
-          </div>
-          <div className="border-t border-slate-200 dark:border-slate-700 mt-3 pt-3 flex items-center justify-between">
+          {billing === 'annual' && annualTotal !== null && (
+            <p className="mt-1 text-right text-xs text-slate-500 dark:text-slate-400">
+              {copy.payment.annualCharge.replace('{amount}', copy.currencyLabel + ' ' + formatPrice(annualTotal, locale))}
+            </p>
+          )}
+          <div className="mt-3 flex items-center justify-between border-t border-slate-200 pt-3 dark:border-slate-700">
             <span className="font-bold text-slate-900 dark:text-white">{copy.payment.dueToday}</span>
-            <span className="font-black text-lg text-emerald-600">{copy.success.zeroAmount}</span>
+            <span className="text-lg font-black text-emerald-700 dark:text-emerald-400">
+              {amountDue === null ? copy.quote : copy.currencyLabel + ' ' + formatPrice(amountDue, locale)}
+            </span>
           </div>
         </div>
 
-        {/* Submit */}
         <Button
           type="submit"
           size="lg"
           fullWidth
           loading={loading}
-          icon={loading ? undefined : <Lock className="w-4 h-4" />}
+          icon={loading ? undefined : <Lock className="h-4 w-4" />}
           iconPosition="left"
           className="rounded-2xl"
         >
@@ -923,6 +548,7 @@ function StepPayment({
 ───────────────────────────────────────────── */
 function CheckoutInner() {
   const searchParams = useSearchParams();
+  const router = useRouter();
   // Clés canoniques pilot/operations/enterprise (Closes #3247, #3919) ; les
   // anciens slugs (starter/business/scale/free) sont des alias doux pour la
   // compat des URLs (voir PLAN_ALIASES).
@@ -931,26 +557,17 @@ function CheckoutInner() {
   // #3326 : plan inconnu → fallback sur la clé canonique 'pilot' (#4209) —
   // 'starter' n'est pas une clé de PLAN_CONFIG et provoquait un TypeError.
   const plan: PlanKey = (resolvedPlan in PLAN_CONFIG ? resolvedPlan : 'pilot') as PlanKey;
-  const rawBilling = searchParams.get('billing') as 'monthly' | 'annual' | null;
+  const billingParam = searchParams.get('billing');
+  const rawBilling = billingParam === 'monthly' || billingParam === 'annual' ? billingParam : null;
   const { direction } = useVitrineLocale();
 
-  const cfg = PLAN_CONFIG[plan];
-  const totalSteps = 3;
+  const totalSteps = 2;
   const { locale } = useVitrineLocale();
   const copy = getCheckoutCopy(locale);
-  const stepLabels = [copy.steps.recap, copy.steps.account, copy.steps.payment];
+  const stepLabels = [copy.steps.recap, copy.steps.payment];
 
   const [step, setStep] = useState(0);
   const [billing, setBilling] = useState<'monthly' | 'annual'>(rawBilling ?? 'annual');
-  const [account, setAccount] = useState<AccountData>({
-    firstName: '',
-    lastName: '',
-    email: searchParams.get('email') || '',
-    company: searchParams.get('company') || '',
-    phone: '',
-    employees: '',
-  });
-
   // Sync billing from URL
   useEffect(() => {
     if (rawBilling) setBilling(rawBilling);
@@ -1022,25 +639,19 @@ function CheckoutInner() {
                     plan={plan}
                     billing={billing}
                     onChangeBilling={setBilling}
-                    onNext={() => setStep(1)}
+                    onNext={() =>
+                      plan === 'enterprise'
+                        ? router.push('/business/contact?topic=enterprise')
+                        : setStep(1)
+                    }
                   />
                 )}
                 {step === 1 && (
-                  <StepAccount
-                    key="account"
-                    data={account}
-                    onChange={(d) => setAccount((prev) => ({ ...prev, ...d }))}
-                    onNext={() => setStep(2)}
-                    onBack={() => setStep(0)}
-                  />
-                )}
-                {step === 2 && (
                   <StepPayment
                     key="payment"
                     plan={plan}
                     billing={billing}
-                    account={account}
-                    onBack={() => setStep(1)}
+                    onBack={() => setStep(0)}
                   />
                 )}
               </AnimatePresence>

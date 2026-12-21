@@ -16,6 +16,9 @@ final class UpdateVerinoxNotificationPreferenceRequest extends FormRequest
     /** @return array<string, mixed> */
     public function rules(): array
     {
-        return ['support_email_enabled' => ['required', 'boolean']];
+        return [
+            'support_email_enabled' => ['required_without:support_whatsapp_enabled', 'boolean'],
+            'support_whatsapp_enabled' => ['required_without:support_email_enabled', 'boolean'],
+        ];
     }
 }

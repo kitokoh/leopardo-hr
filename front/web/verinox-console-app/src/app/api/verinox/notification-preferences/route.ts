@@ -26,7 +26,8 @@ export async function PATCH(request: Request) {
   let body: unknown;
   try { body = await readJsonBody(request, 1024); }
   catch (error) { return json({ error: 'İstek verisi geçersiz.' }, error instanceof JsonBodyError ? error.status : 400); }
-  if (!body || typeof body !== 'object' || typeof (body as Record<string, unknown>).support_email_enabled !== 'boolean') return json({ error: 'E-posta tercihi geçersiz.' }, 422);
+  const preferences = body && typeof body === 'object' ? body as Record<string, unknown> : null;
+  if (!preferences || !['support_email_enabled', 'support_whatsapp_enabled'].some((key) => typeof preferences[key] === 'boolean')) return json({ error: 'Bildirim tercihi geçersiz.' }, 422);
   const token = (await cookies()).get(SESSION_COOKIE)?.value;
   if (!token) return json({ error: 'Oturumunuz sona erdi.' }, 401);
   const endpoint = getApiUrl('/verinox/notification-preferences');
@@ -35,7 +36,10 @@ export async function PATCH(request: Request) {
     const upstream = await fetch(endpoint, { method: 'PATCH', headers: { Accept: 'application/json', 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: JSON.stringify(body), cache: 'no-store', redirect: 'error', signal: AbortSignal.timeout(10000) });
     const payload: unknown = await upstream.json().catch(() => null);
     if (upstream.status === 401) return json({ error: 'Oturumunuz sona erdi.' }, 401);
-    if (upstream.status === 422) return json({ error: 'E-posta tercihi geçersiz.' }, 422);
+    if (upstream.status === 422) {
+      const detail = payload && typeof payload === 'object' ? (payload as Record<string, unknown>).error : null;
+      return json({ error: typeof detail === 'string' ? detail : 'Bildirim tercihi geçersiz.' }, 422);
+    }
     if (!upstream.ok || !payload || typeof payload !== 'object') return json({ error: 'Bildirim ayarı kaydedilemedi.' }, 503);
     return json(payload, upstream.status);
   } catch { return json({ error: 'Bildirim ayarı geçici olarak kaydedilemedi.' }, 503); }

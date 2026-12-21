@@ -629,6 +629,8 @@ export type CopyTree = {
     cancelConfirm: string;
     cancelError: string;
     renewError: string;
+    renewLabel: string;
+    manageStripeBilling: string;
     noPaymentAccount: string;
     downloadError: string;
     noActivePeriod: string;
@@ -1376,6 +1378,8 @@ const copy: Record<AppLocale, CopyTree> = {
     cancelConfirm: 'Annuler votre abonnement ? Vous perdrez l\'accès aux modules premium à la fin de la période en cours.',
     cancelError: 'Impossible d\'annuler l\'abonnement.',
     renewError: 'Impossible de réactiver l\'abonnement.',
+    renewLabel: 'Souscrire à nouveau',
+    manageStripeBilling: 'Gérer la facturation Stripe',
     noPaymentAccount: 'Aucun compte de paiement associé. Souscrivez d\'abord à un plan.',
     downloadError: 'Impossible de télécharger la facture.',
     noActivePeriod: 'Aucune période active',
@@ -2113,6 +2117,8 @@ const copy: Record<AppLocale, CopyTree> = {
     cancelConfirm: 'إلغاء اشتراكك؟ ستفقد الوصول إلى الوحدات المميزة في نهاية الفترة الحالية.',
     cancelError: 'تعذر إلغاء الاشتراك.',
     renewError: 'تعذر إعادة تفعيل الاشتراك.',
+    renewLabel: 'الاشتراك مجدداً',
+    manageStripeBilling: 'إدارة الفوترة عبر Stripe',
     noPaymentAccount: 'لا يوجد حساب دفع مرتبط. اشترك في خطة أولاً.',
     downloadError: 'تعذر تنزيل الفاتورة.',
     noActivePeriod: 'لا توجد فترة نشطة',
@@ -2850,6 +2856,8 @@ const copy: Record<AppLocale, CopyTree> = {
     cancelConfirm: 'Aboneliğiniz iptal edilsin mi? Premium modüllere erişiminizi geçerli dönemin sonunda kaybedersiniz.',
     cancelError: 'Abonelik iptal edilemedi.',
     renewError: 'Abonelik yeniden etkinleştirilemedi.',
+    renewLabel: 'Yeniden abone ol',
+    manageStripeBilling: 'Stripe faturalandırmasını yönet',
     noPaymentAccount: 'Bağlı ödeme hesabı yok. Önce bir plana abone olun.',
     downloadError: 'Fatura indirilemedi.',
     noActivePeriod: 'Etkin dönem yok',
@@ -3587,6 +3595,8 @@ const copy: Record<AppLocale, CopyTree> = {
     cancelConfirm: 'Cancel your subscription? You will lose access to premium modules at the end of the current period.',
     cancelError: 'Unable to cancel the subscription.',
     renewError: 'Unable to reactivate the subscription.',
+    renewLabel: 'Subscribe again',
+    manageStripeBilling: 'Manage Stripe billing',
     noPaymentAccount: 'No payment account linked. Subscribe to a plan first.',
     downloadError: 'Unable to download the invoice.',
     noActivePeriod: 'No active period',

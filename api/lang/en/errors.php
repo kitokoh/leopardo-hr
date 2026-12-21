@@ -14,6 +14,14 @@ return [
     'INVALID_CURRENT_PASSWORD' => 'The current password is incorrect.',
     'PASSWORD_TOO_COMMON' => 'Your password is too common or too predictable. Choose a longer, unique password (at least 10 characters, with letters and numbers).',
     'UNAUTHENTICATED' => 'Authentication required.',
+    'IDENTITY_PROVIDER_SETTINGS_UNAVAILABLE' => 'Sign-in settings are unavailable.',
+    'INVALID_RESET_CODE' => 'The recovery code is invalid or has expired.',
+    'INVALID_SSO_IDENTITY' => 'The provider identity could not be verified.',
+    'TWO_FA_REQUIRED' => 'Two-factor authentication is required.',
+    'INVALID_SSO_CHALLENGE' => 'Verification expired. Restart the sign-in process.',
+    'INVALID_2FA_CODE' => 'The MFA code is incorrect.',
+    'PAYMENT_PROFILE_USED_IN_TRANSACTION' => 'This profile has already been used for a payment. Create a new profile to preserve verification of transactions in progress.',
+    'PAYMENT_PROFILE_DELETE_BLOCKED' => 'This profile is linked to transactions and cannot be deleted.',
 
     // Attendance
     'ALREADY_CHECKED_IN' => 'You have already checked in today.',
@@ -80,6 +88,8 @@ return [
 
     'PAYMENT_SESSION_FAILED' => 'Unable to create the payment session.',
     'NO_PAYMENT_ACCOUNT' => 'No associated payment account. Subscribe to a plan first.',
+    'PAYMENT_REQUIRED_FOR_PLAN_CHANGE' => 'A verified payment is required to activate or renew a plan.',
+    'BILLING_PORTAL_REQUIRED' => 'Manage cancellation of your Stripe subscription in the billing portal.',
     'VERIFICATION_CODE_SENT' => 'Verification code sent.',
     'VERIFICATION_TEMPORARILY_UNAVAILABLE' => 'Verification of your request is temporarily unavailable. Please try again shortly.',
     'TRIAL_SPACE_READY' => 'Your Leopardo workspace is ready!',

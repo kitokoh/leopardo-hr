@@ -4,15 +4,19 @@ declare(strict_types=1);
 
 namespace Tests\Feature\LeopardoPublic;
 
+use App\Core\Auth\Domain\Contracts\SmsCodeSenderContract;
 use App\Core\Auth\Domain\Models\AuditLog;
 use App\Core\Auth\Domain\Models\Employee;
 use App\Core\Auth\Domain\Models\User;
 use App\Core\Tenant\Domain\Models\Company;
 use App\Core\Tenant\TenantManager;
+use App\Modules\Connectors\Domain\Models\PlatformConnectorConnection;
 use App\Modules\Notification\Application\Services\PublicConversationService;
 use App\Modules\Notification\Domain\Models\ConversationThread;
 use App\Modules\Platform\Application\Services\PublicNotificationService;
 use App\Modules\Platform\Domain\Models\PublicNotification;
+use App\Modules\Platform\Infrastructure\Jobs\SendVerinoxSupportReplyViaPlatformSmtpJob;
+use App\Modules\Platform\Infrastructure\Jobs\SendVerinoxSupportReplyWhatsAppJob;
 use App\Modules\Platform\Infrastructure\Mail\VerinoxSupportReplyMail;
 use App\Modules\RestaurantManager\Application\Actions\TransitionOrderAction;
 use App\Modules\RestaurantManager\Domain\Enums\OrderStatus;
@@ -24,6 +28,7 @@ use App\Modules\RestaurantManager\Domain\Models\RestaurantTaxRate;
 use App\Modules\VerinoxCommerce\Interfaces\Api\V1\Controllers\VerinoxNotificationPreferenceController;
 use App\Shared\Contracts\Notification\PublicClientNotifier;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Route;
@@ -210,6 +215,46 @@ class PublicNotificationTest extends TestCase
         });
     }
 
+    public function test_platform_smtp_connector_can_send_support_replies_without_environment_mail_credentials(): void
+    {
+        Mail::fake();
+        Bus::fake();
+        config([
+            'services.verinox.mail_from_address' => '',
+            'services.verinox.console_url' => 'https://panel.verinox.test',
+        ]);
+
+        PlatformConnectorConnection::query()->create([
+            'catalog_key' => 'smtp_transactional',
+            'label' => 'SMTP plateforme',
+            'status' => 'active',
+            'config' => [
+                'host' => 'smtp.example.com',
+                'port' => '587',
+                'encryption' => 'starttls',
+                'from_address' => 'support@verinox.test',
+                'from_name' => 'Verinox Support',
+            ],
+            'secrets' => ['username' => 'smtp-user', 'password' => 'smtp-secret'],
+            'is_default' => true,
+        ]);
+
+        /** @var PublicNotificationService $service */
+        $service = $this->app->make(PublicNotificationService::class);
+        $accountId = 'cb368a45-d47a-4d8e-98ab-cfe9dfc774b4';
+
+        $this->assertTrue($service->notifyVerinoxSupportReply(
+            (int) $this->client->id,
+            $accountId,
+            'f55320c3-0ca6-412b-9eaf-4a4d11772e19',
+            8803,
+        ));
+
+        Bus::assertDispatched(SendVerinoxSupportReplyViaPlatformSmtpJob::class, fn (SendVerinoxSupportReplyViaPlatformSmtpJob $job): bool => $job->recipient === $this->client->email
+            && $job->portalUrl === 'https://panel.verinox.test/hesap/'.$accountId);
+        Mail::assertNothingQueued();
+    }
+
     public function test_verinox_support_email_is_not_queued_for_an_unverified_address(): void
     {
         Mail::fake();
@@ -242,7 +287,9 @@ class PublicNotificationTest extends TestCase
 
         $this->getJson('/api/v1/verinox/notification-preferences')
             ->assertOk()
-            ->assertJsonPath('data.support_email_enabled', true);
+            ->assertJsonPath('data.support_email_enabled', true)
+            ->assertJsonPath('data.support_whatsapp_enabled', false)
+            ->assertJsonPath('data.whatsapp_available', false);
 
         $this->patchJson('/api/v1/verinox/notification-preferences', ['support_email_enabled' => false])
             ->assertOk()
@@ -258,6 +305,182 @@ class PublicNotificationTest extends TestCase
             ->firstOrFail();
         $this->assertSame(['support_email_enabled' => true], $audit->old_values);
         $this->assertSame(['support_email_enabled' => false], $audit->new_values);
+    }
+
+    public function test_verinox_support_whatsapp_requires_a_verified_phone_and_platform_connection(): void
+    {
+        $this->actingAsClient($this->client);
+
+        $this->patchJson('/api/v1/verinox/notification-preferences', ['support_whatsapp_enabled' => true])
+            ->assertStatus(422);
+
+        $this->client->forceFill([
+            'phone_e164' => '+15555550123',
+            'phone_verified_at' => now(),
+        ])->save();
+        PlatformConnectorConnection::query()->create([
+            'catalog_key' => 'whatsapp_business',
+            'label' => 'WhatsApp plateforme',
+            'status' => 'active',
+            'config' => [
+                'phone_number_id' => '12345678901',
+                'template_name' => 'verinox_support_notice',
+                'language_code' => 'en_US',
+            ],
+            'secrets' => ['access_token' => 'test-access-token'],
+            'is_default' => true,
+        ]);
+
+        // A new HTTP request creates a fresh auth guard in production; reset
+        // Laravel's cached test guard after changing the persisted phone.
+        Auth::forgetGuards();
+
+        $this->getJson('/api/v1/verinox/notification-preferences')
+            ->assertOk()
+            ->assertJsonPath('data.whatsapp_available', true)
+            ->assertJsonPath('data.whatsapp_phone_verified', true);
+
+        $this->patchJson('/api/v1/verinox/notification-preferences', ['support_whatsapp_enabled' => true])
+            ->assertOk()
+            ->assertJsonPath('data.support_whatsapp_enabled', true);
+
+        $audit = AuditLog::query()
+            ->where('action', 'verinox.notification_preferences.updated')
+            ->where('user_id', $this->client->id)
+            ->latest('id')
+            ->firstOrFail();
+        $this->assertSame(['support_whatsapp_enabled' => false], $audit->old_values);
+        $this->assertSame(['support_whatsapp_enabled' => true], $audit->new_values);
+    }
+
+    public function test_an_opted_in_customer_gets_only_one_queued_whatsapp_support_notice(): void
+    {
+        Bus::fake();
+        $this->client->forceFill([
+            'phone_e164' => '+15555550123',
+            'phone_verified_at' => now(),
+        ])->save();
+        PlatformConnectorConnection::query()->create([
+            'catalog_key' => 'whatsapp_business',
+            'label' => 'WhatsApp plateforme',
+            'status' => 'active',
+            'config' => [
+                'phone_number_id' => '12345678901',
+                'template_name' => 'verinox_support_notice',
+                'language_code' => 'en_US',
+            ],
+            'secrets' => ['access_token' => 'test-access-token'],
+            'is_default' => true,
+        ]);
+        DB::table('verinox_notification_preferences')->insert([
+            'user_id' => $this->client->id,
+            'support_email_enabled' => false,
+            'support_whatsapp_enabled' => true,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        /** @var PublicNotificationService $service */
+        $service = $this->app->make(PublicNotificationService::class);
+        $accountId = 'cb368a45-d47a-4d8e-98ab-cfe9dfc774b4';
+        $ticketId = 'f55320c3-0ca6-412b-9eaf-4a4d11772e19';
+        $this->assertTrue($service->notifyVerinoxSupportReply((int) $this->client->id, $accountId, $ticketId, 8899));
+        $this->assertTrue($service->notifyVerinoxSupportReply((int) $this->client->id, $accountId, $ticketId, 8899));
+
+        Bus::assertDispatchedTimes(SendVerinoxSupportReplyWhatsAppJob::class, 1);
+        Bus::assertDispatched(SendVerinoxSupportReplyWhatsAppJob::class, fn (SendVerinoxSupportReplyWhatsAppJob $job): bool => $job->clientId === (int) $this->client->id);
+    }
+
+    public function test_a_customer_can_attach_a_phone_only_after_sms_verification_and_password_reauthentication(): void
+    {
+        $this->client->forceFill([
+            'phone' => '+15555550122',
+            'phone_e164' => '+15555550122',
+            'phone_verified_at' => now(),
+        ])->save();
+        DB::table('verinox_notification_preferences')->insert([
+            'user_id' => $this->client->id,
+            'support_email_enabled' => true,
+            'support_whatsapp_enabled' => true,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+        $sentCode = null;
+        $sms = \Mockery::mock(SmsCodeSenderContract::class);
+        $sms->shouldReceive('isConfigured')->once()->andReturn(true);
+        $sms->shouldReceive('send')->once()
+            ->with('+15555550123', \Mockery::type('string'), 'fr')
+            ->andReturnUsing(function (string $phone, string $code, string $locale) use (&$sentCode): string {
+                $sentCode = $code;
+
+                return 'trace-phone-verification';
+            });
+        $this->app->instance(SmsCodeSenderContract::class, $sms);
+        $this->actingAsClient($this->client);
+
+        $this->postJson('/api/v1/user/phone/verification/request', [
+            'phone_e164' => '+15555550123',
+            'current_password' => 'incorrect',
+        ])->assertStatus(422);
+
+        $this->postJson('/api/v1/user/phone/verification/request', [
+            'phone_e164' => '+15555550123',
+            'current_password' => 'password',
+        ])->assertStatus(202)->assertJsonPath('data.code_sent', true);
+
+        $this->assertIsString($sentCode);
+        $this->postJson('/api/v1/user/phone/verification/verify', [
+            'phone_e164' => '+15555550123',
+            'current_password' => 'password',
+            'code' => $sentCode,
+        ])->assertOk()->assertJsonPath('data.phone_e164', '+15555550123');
+
+        $this->assertDatabaseHas('users', [
+            'id' => $this->client->id,
+            'phone_e164' => '+15555550123',
+        ]);
+        $audit = AuditLog::query()->where('action', 'auth.public_phone.verified')->where('auditable_id', $this->client->id)->firstOrFail();
+        $this->assertSame([], $audit->old_values);
+        $this->assertSame([], $audit->new_values);
+        $this->assertSame(['phone', 'phone_e164', 'phone_verified_at'], $audit->metadata['changed_fields']);
+        $this->assertDatabaseHas('verinox_notification_preferences', [
+            'user_id' => $this->client->id,
+            'support_whatsapp_enabled' => false,
+        ]);
+    }
+
+    public function test_changing_the_legacy_profile_phone_revokes_its_verified_phone_status(): void
+    {
+        $this->client->forceFill([
+            'phone' => '+15555550123',
+            'phone_e164' => '+15555550123',
+            'phone_verified_at' => now(),
+        ])->save();
+        DB::table('verinox_notification_preferences')->insert([
+            'user_id' => $this->client->id,
+            'support_email_enabled' => true,
+            'support_whatsapp_enabled' => true,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+        $this->actingAsClient($this->client);
+
+        $this->patchJson('/api/v1/user/profile', ['phone' => '+15555550124'])->assertOk();
+
+        $this->assertDatabaseHas('users', [
+            'id' => $this->client->id,
+            'phone' => '+15555550124',
+            'phone_e164' => null,
+            'phone_verified_at' => null,
+        ]);
+        $this->assertDatabaseHas('verinox_notification_preferences', [
+            'user_id' => $this->client->id,
+            'support_whatsapp_enabled' => false,
+        ]);
+        $this->assertDatabaseHas('audit_logs', [
+            'user_id' => $this->client->id,
+            'action' => 'verinox.notification_preferences.whatsapp_revoked_after_phone_change',
+        ]);
     }
 
     public function test_customer_email_opt_out_keeps_the_in_app_support_notification(): void

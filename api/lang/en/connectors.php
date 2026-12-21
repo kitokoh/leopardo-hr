@@ -9,4 +9,5 @@ return [
     'not_ai' => 'This connection is not an AI model: there is no token usage to track.',
     'usage_invalid' => 'Token counters must be positive integers or zero.',
     'smtp_test_required' => 'Successfully test this SMTP connection within the last 24 hours before activating it.',
+    'whatsapp_test_required' => 'Successfully verify the WhatsApp Business token and phone number within the last 24 hours before activation.',
 ];

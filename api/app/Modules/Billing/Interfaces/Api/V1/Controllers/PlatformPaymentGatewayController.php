@@ -7,11 +7,10 @@ namespace App\Modules\Billing\Interfaces\Api\V1\Controllers;
 use App\Core\Auth\Domain\Models\AuditLog;
 use App\Http\Controllers\Controller;
 use App\Modules\Billing\Domain\Models\PaymentGatewaySetting;
+use App\Modules\Billing\Interfaces\Api\V1\Requests\UpdatePlatformPaymentGatewayRequest;
 use App\Shared\Contracts\Payments\PaymentGatewayConfigProviderInterface;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
-use Illuminate\Validation\Rule;
 use Throwable;
 
 /**
@@ -42,7 +41,13 @@ class PlatformPaymentGatewayController extends Controller
 
     /** Champs de config non secrets acceptés, par passerelle. */
     private const CONFIG_FIELDS = [
-        'stripe' => ['price_pilot', 'price_operations', 'price_enterprise'],
+        'stripe' => [
+            // Legacy keys remain accepted during settings migration.
+            'price_pilot', 'price_operations', 'price_enterprise',
+            'price_pilot_monthly', 'price_pilot_annual',
+            'price_operations_monthly', 'price_operations_annual',
+            'price_enterprise_monthly', 'price_enterprise_annual',
+        ],
         'chargily' => [],
     ];
 
@@ -69,17 +74,9 @@ class PlatformPaymentGatewayController extends Controller
      * passerelle (upsert). Les secrets sont write-only : absents/vides = valeur
      * en base conservée.
      */
-    public function update(Request $request): JsonResponse
+    public function update(UpdatePlatformPaymentGatewayRequest $request): JsonResponse
     {
-        $validated = $request->validate([
-            'gateway' => ['required', Rule::in(PaymentGatewaySetting::GATEWAYS)],
-            'mode' => ['sometimes', Rule::in(PaymentGatewaySetting::MODES)],
-            'is_active' => ['sometimes', 'boolean'],
-            'config' => ['sometimes', 'array'],
-            'config.*' => ['nullable', 'string', 'max:255'],
-            'secrets' => ['sometimes', 'array'],
-            'secrets.*' => ['nullable', 'string', 'max:2000'],
-        ]);
+        $validated = $request->validated();
 
         $gateway = (string) $validated['gateway'];
 
@@ -245,6 +242,18 @@ class PlatformPaymentGatewayController extends Controller
         $config = [];
         foreach (self::CONFIG_FIELDS[$gateway] as $field) {
             $config[$field] = $resolved[$field] ?? '';
+        }
+
+        // Present legacy monthly Price IDs under their new interval keys so
+        // existing installations can save settings without losing them.
+        if ($gateway === 'stripe') {
+            foreach (['pilot', 'operations', 'enterprise'] as $plan) {
+                $monthly = 'price_'.$plan.'_monthly';
+                $legacy = 'price_'.$plan;
+                if (($config[$monthly] ?? '') === '' && ($resolved[$legacy] ?? '') !== '') {
+                    $config[$monthly] = $resolved[$legacy];
+                }
+            }
         }
 
         return [

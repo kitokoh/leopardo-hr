@@ -190,22 +190,26 @@ Le checkout public accepte `payment_method: "cash" | "online"` — **COD (`cash`
 
 ### 8.2 Abstraction provider (locale au module Retail)
 `Domain/Contracts/RetailPaymentProviderInterface` (`createIntent`, `verifyWebhookSignature`,
-`parseWebhookEvent`, `verifyIntent`, `refund`) + `Infrastructure/Payments/` : **ChargilyProvider**
+`parseWebhookEvent`, `verifyIntent`, `supportsRefunds`, `refund`) + `Infrastructure/Payments/` : **ChargilyProvider**
 (Chargily Pay v2 — mobile money EDAHABIA / carte CIB, `POST /api/v2/checkouts`, webhook HMAC-SHA256
 header `signature`, même intégration que Accounting #5272) et **MockProvider** (tests/dev).
-Sélection par `config('retail.payments.provider')` + credentials env (`RETAIL_PAY_CHARGILY_SECRET`,
-`RETAIL_PAY_CHARGILY_WEBHOOK_SECRET`, `RETAIL_PAY_MOCK_WEBHOOK_SECRET`) — **aucun secret en dur**.
-⚠️ Les profils de paiement tenant **BC-21** (PR #7732) ne sont PAS mergés : cette config env est le
-fallback prévu, la résolution par tenant se branchera dans `RetailPaymentProviderRegistry` sans
-changer les appelants.
+Sélection par `config('retail.payments.provider')` + secret de simulation local
+(`RETAIL_PAY_MOCK_WEBHOOK_SECRET`) — **aucun secret en dur**. Pour Chargily, le mode et la clé
+viennent du profil actif `chargily_keys` du vendeur, chiffré dans Billing; la plateforme ne fournit
+jamais de clé de repli aux commandes publiques. Le principal saisit la clé secrète API dans
+`/settings/encaissements`; elle sert aussi à vérifier le HMAC des webhooks selon la documentation
+Chargily Pay V2. Le mode test est choisi par défaut et l'activation exige cette clé. `mock` est
+réservé au local et aux tests; il est rejeté en production. Tant qu'un intent référence un profil,
+sa clé et son mode ne peuvent pas être changés et le profil ne peut pas être supprimé; créer un
+nouveau profil permet de préparer une rotation sans casser les webhooks de paiements ouverts.
 
 ### 8.3 Contrat API
 | Méthode | Route | Description |
 |---|---|---|
 | POST | `/public/market/orders` | `payment_method: cash\|online`. Si `online` : réponse enrichie `payment: { method, intent_reference, status, checkout_url }` (rejeu idempotent → même intent). Provider indisponible → 422 `PAYMENT_PROVIDER_UNAVAILABLE` (la commande existe, rejeu possible). |
-| POST | `/public/market/payments/webhook/{provider}` | Webhook signé **fail-closed** : signature HMAC obligatoire sur le corps brut (invalide/secret absent → 401, provider inconnu → 404), idempotent (rejeu → 200 sans double effet). `succeeded` → intent + commande payée (`paid_at`, trace RetailOrderPayment) ; `failed`/`expired` → statut correspondant, commande **non payée**. Contrôle anti-fraude du montant notifié. |
+| POST | `/public/market/payments/webhook/{provider}` | Webhook signé **fail-closed** : la référence d'intent (opaque, 256 bits) choisit le vendeur et le profil Chargily, puis le HMAC du corps brut est vérifié avec le secret de ce profil avant toute transition. Inconnu ou signature absente/invalide → 401; provider inconnu → 404. Idempotent; `succeeded` → intent + commande payée (`paid_at`, trace RetailOrderPayment), `failed`/`expired` → statut correspondant, commande **non payée**. Contrôle anti-fraude du montant notifié. |
 | GET | `/public/market/orders/{reference}` | Suivi public : expose en plus `payment: { method, status }` — fail-closed, rien d'autre. |
-| POST | `/retail/online/orders/{id}/refund` | Vendeur (RetailOrderPolicy@pay, principal/rh) : uniquement si intent `succeeded` (422 `PAYMENT_NOT_REFUNDABLE` sinon), appelle `provider->refund`, statut `refunded` + trace auditable. |
+| POST | `/retail/online/orders/{id}/refund` | Vendeur (RetailOrderPolicy@pay, principal/rh) : uniquement si intent `succeeded` (422 `PAYMENT_NOT_REFUNDABLE` sinon). Le mock rembourse pour les tests; Chargily Pay V2 n'expose pas d'API documentée de remboursement et répond `PAYMENT_REFUND_MANUAL` sans changer le statut. Il faut effectuer le remboursement dans Chargily; l'enregistrement de ce remboursement manuel reste à construire. |
 
 ### 8.4 Réconciliation
 `php artisan retail:payments:reconcile [--minutes=30]` : re-vérifie auprès du provider les intents

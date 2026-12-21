@@ -102,6 +102,18 @@ const OTP_RESEND_COOLDOWN_S = 30;
 // préparation affiche un message de réassurance supplémentaire.
 const PREPARING_LONG_WAIT_MS = 10_000;
 
+function postSignupTarget(): string {
+  const requestedNext = new URLSearchParams(window.location.search).get('next');
+  if (
+    requestedNext?.startsWith('/') &&
+    !requestedNext.startsWith('//') &&
+    !requestedNext.includes('\\')
+  ) {
+    return requestedNext;
+  }
+  return '/dashboard';
+}
+
 /**
  * #7235 — Outils HORIZONTAUX proposés à l'inscription. Les clés sont celles
  * du catalogue client (`@/lib/client-features`) et de l'allowlist serveur
@@ -721,7 +733,7 @@ export function SignupForm({
             // e-mail) plutôt que sur une page blanche.
           }
 
-          router.replace('/dashboard');
+          router.replace(postSignupTarget());
           return;
         }
 

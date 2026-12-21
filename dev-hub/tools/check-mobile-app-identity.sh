@@ -238,6 +238,7 @@ fi
 declare -A known=()
 if [[ -f "$BASELINE" ]]; then
   while IFS= read -r line; do
+    line="${line%$'\r'}"
     [[ -z "$line" || "$line" == \#* ]] && continue
     known["$line"]=1
   done < "$BASELINE"
@@ -262,6 +263,7 @@ done
 stale=0
 if [[ -f "$BASELINE" ]]; then
   while IFS= read -r line; do
+    line="${line%$'\r'}"
     [[ -z "$line" || "$line" == \#* ]] && continue
     found=0
     for v in "${violations[@]:-}"; do

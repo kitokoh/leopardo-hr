@@ -111,12 +111,13 @@ afterEach(() => {
 });
 
 describe('Encaissements — familles + encaissement local (#7863)', () => {
-  it('affiche les quatre familles d’encaissement et les profils groupés (dont cash)', async () => {
+  it('affiche les familles d’encaissement et les profils groupés (dont cash)', async () => {
     mockRoutes();
 
     render(<PaymentProfilesPage />);
 
     expect(await screen.findByRole('heading', { name: 'En ligne (Stripe)' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'En ligne (Chargily)' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Virement bancaire' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Mobile money' })).toBeInTheDocument();
     expect(
@@ -127,8 +128,8 @@ describe('Encaissements — familles + encaissement local (#7863)', () => {
     expect(screen.getByText('Caisse comptoir')).toBeInTheDocument();
     expect(screen.getByText('Compte Stripe restaurant')).toBeInTheDocument();
 
-    // Familles sans profil : message dédié (bank_account + mobile_money).
-    expect(screen.getAllByText('Aucun profil dans cette famille.')).toHaveLength(2);
+    // Familles sans profil : Chargily, virement bancaire et mobile money.
+    expect(screen.getAllByText('Aucun profil dans cette famille.')).toHaveLength(3);
   });
 
   it('propose le formulaire de profil cash sans champ secret', async () => {

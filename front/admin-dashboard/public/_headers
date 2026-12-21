@@ -20,7 +20,8 @@
 # vite.config.js, module scripts/csp.mjs) — ce fichier ne porte qu'un
 # placeholder, remplacé dans dist/_headers. Deux durcissements :
 #  - script-src perd 'unsafe-inline' (le bundle Vite n'émet que des scripts
-#    externes, index.html n'a aucun script inline) ;
+#    externes, index.html n'a aucun script inline ; Google Identity Services
+#    est autorisé par une origine explicite seulement) ;
 #  - connect-src perd le wildcard `https:`/`wss:` nu : les origines backend
 #    sont dérivées de VITE_API_URL / VITE_WEBSOCKET_URL, connues au build
 #    (deploy-admin-dashboard.yml les fournit). Un backend tenant-configuré

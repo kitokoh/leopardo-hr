@@ -285,7 +285,10 @@ class PlatformRepository {
     final items = extractDataList(response.data);
     return items
         .whereType<Map>()
-        .map((item) => PlatformSupportTicket.fromJson(item.cast<String, dynamic>()))
+        .map(
+          (item) =>
+              PlatformSupportTicket.fromJson(item.cast<String, dynamic>()),
+        )
         .toList();
   }
 
@@ -321,10 +324,168 @@ class PlatformRepository {
       method: 'PATCH',
       timeoutOverride: _actionTimeout,
       maxRetriesOverride: 0,
+      data: {'status': status, if (priority != null) 'priority': priority},
+    );
+  }
+
+  // -------------------------------------------------------------------------
+  // Configuration plateforme — passerelles et connecteurs
+  // -------------------------------------------------------------------------
+
+  Future<List<PlatformPaymentGateway>> paymentGateways() async {
+    final response = await _apiClient.requestWithRetry<Map<String, dynamic>>(
+      '/platform/billing/gateways',
+      timeoutOverride: _readTimeout,
+      maxRetriesOverride: 0,
+    );
+    return extractDataList(response.data)
+        .whereType<Map>()
+        .map(
+          (item) =>
+              PlatformPaymentGateway.fromJson(item.cast<String, dynamic>()),
+        )
+        .toList();
+  }
+
+  Future<PlatformPaymentGateway> savePaymentGateway({
+    required String gateway,
+    required String mode,
+    required bool isActive,
+    Map<String, String> config = const {},
+    Map<String, String> secrets = const {},
+  }) async {
+    final response = await _apiClient.requestWithRetry<Map<String, dynamic>>(
+      '/platform/billing/gateways',
+      method: 'PUT',
+      timeoutOverride: _actionTimeout,
+      maxRetriesOverride: 0,
       data: {
-        'status': status,
-        if (priority != null) 'priority': priority,
+        'gateway': gateway,
+        'mode': mode,
+        'is_active': isActive,
+        if (config.isNotEmpty) 'config': config,
+        if (secrets.isNotEmpty) 'secrets': secrets,
       },
+    );
+    return PlatformPaymentGateway.fromJson(extractDataMap(response.data));
+  }
+
+  Future<Map<String, dynamic>> testPaymentGateway(String gateway) async {
+    final response = await _apiClient.requestWithRetry<Map<String, dynamic>>(
+      '/platform/billing/gateways/$gateway/test',
+      method: 'POST',
+      timeoutOverride: _actionTimeout,
+      maxRetriesOverride: 0,
+    );
+    return extractDataMap(response.data);
+  }
+
+  Future<List<PlatformConnectorType>> platformConnectorCatalog() async {
+    final response = await _apiClient.requestWithRetry<Map<String, dynamic>>(
+      '/platform/connectors/catalog',
+      timeoutOverride: _readTimeout,
+      maxRetriesOverride: 0,
+    );
+    return extractDataList(response.data)
+        .whereType<Map>()
+        .map(
+          (item) =>
+              PlatformConnectorType.fromJson(item.cast<String, dynamic>()),
+        )
+        .toList();
+  }
+
+  Future<List<PlatformConnectorConnection>> platformConnectors() async {
+    final response = await _apiClient.requestWithRetry<Map<String, dynamic>>(
+      '/platform/connectors/connections',
+      timeoutOverride: _readTimeout,
+      maxRetriesOverride: 0,
+    );
+    return extractDataList(response.data)
+        .whereType<Map>()
+        .map(
+          (item) => PlatformConnectorConnection.fromJson(
+            item.cast<String, dynamic>(),
+          ),
+        )
+        .toList();
+  }
+
+  Future<PlatformConnectorConnection> createPlatformConnector({
+    required String catalogKey,
+    required String label,
+    required Map<String, String> config,
+    required Map<String, String> secrets,
+    required bool isDefault,
+  }) async {
+    final response = await _apiClient.requestWithRetry<Map<String, dynamic>>(
+      '/platform/connectors/connections',
+      method: 'POST',
+      timeoutOverride: _actionTimeout,
+      maxRetriesOverride: 0,
+      data: {
+        'catalog_key': catalogKey,
+        'label': label.trim(),
+        'config': config,
+        'secrets': secrets,
+        'is_default': isDefault,
+      },
+    );
+    return PlatformConnectorConnection.fromJson(extractDataMap(response.data));
+  }
+
+  Future<PlatformConnectorConnection> updatePlatformConnector({
+    required int id,
+    required String label,
+    required Map<String, String> config,
+    required Map<String, String> secrets,
+    required bool isDefault,
+  }) async {
+    final response = await _apiClient.requestWithRetry<Map<String, dynamic>>(
+      '/platform/connectors/connections/$id',
+      method: 'PATCH',
+      timeoutOverride: _actionTimeout,
+      maxRetriesOverride: 0,
+      data: {
+        'label': label.trim(),
+        'config': config,
+        'secrets': secrets,
+        'is_default': isDefault,
+      },
+    );
+    return PlatformConnectorConnection.fromJson(extractDataMap(response.data));
+  }
+
+  Future<PlatformConnectorConnection> setPlatformConnectorStatus({
+    required int id,
+    required String status,
+  }) async {
+    final response = await _apiClient.requestWithRetry<Map<String, dynamic>>(
+      '/platform/connectors/connections/$id/status',
+      method: 'PATCH',
+      timeoutOverride: _actionTimeout,
+      maxRetriesOverride: 0,
+      data: {'status': status},
+    );
+    return PlatformConnectorConnection.fromJson(extractDataMap(response.data));
+  }
+
+  Future<Map<String, dynamic>> testPlatformConnector(int id) async {
+    final response = await _apiClient.requestWithRetry<Map<String, dynamic>>(
+      '/platform/connectors/connections/$id/test',
+      method: 'POST',
+      timeoutOverride: _actionTimeout,
+      maxRetriesOverride: 0,
+    );
+    return extractDataMap(response.data);
+  }
+
+  Future<void> deletePlatformConnector(int id) async {
+    await _apiClient.requestWithRetry<Map<String, dynamic>>(
+      '/platform/connectors/connections/$id',
+      method: 'DELETE',
+      timeoutOverride: _actionTimeout,
+      maxRetriesOverride: 0,
     );
   }
 

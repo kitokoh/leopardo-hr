@@ -34,6 +34,21 @@ class ActivateTenantPaymentProfile
             }
         }
 
+        if ($profile->type === 'chargily_keys') {
+            $secrets = $profile->secrets ?? [];
+            if (! isset($secrets['secret_key']) || $secrets['secret_key'] === '') {
+                throw ValidationException::withMessages([
+                    'secrets.secret_key' => [__('validation.required', ['attribute' => 'secret_key'])],
+                ]);
+            }
+
+            if (! in_array(($profile->details ?? [])['mode'] ?? null, ['test', 'live'], true)) {
+                throw ValidationException::withMessages([
+                    'details.mode' => [__('validation.in', ['attribute' => 'mode'])],
+                ]);
+            }
+        }
+
         return $this->db->transaction(function () use ($profile): TenantPaymentProfile {
             TenantPaymentProfile::query()
                 ->where('type', $profile->type)

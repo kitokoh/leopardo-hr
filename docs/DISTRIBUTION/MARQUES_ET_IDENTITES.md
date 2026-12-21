@@ -125,6 +125,15 @@ Chaque marque a son propre parcours de découverte. Les professionnels paient
 l'abonnement à Leopardo; les utilisateurs finaux trouvent un établissement,
 un service ou une offre depuis la vitrine de la marque.
 
+La règle tarifaire cible est précisée par [ADR-GTM-003](../GOTO_MARKET/ADR_GTM_003_OFFRE_MARQUES_INDEPENDANTES.md) :
+l’accès consommateur reste gratuit; le tenant vertical reçoit sa première
+année de licence offerte, puis choisit le renouvellement annuel pour un service
+hébergé. Une licence à vie est réservée à l’auto-hébergement et exclut les
+coûts d’infrastructure et d’assistance récurrente. **Ce modèle n’est pas encore
+disponible dans le checkout**; aucune vitrine ou vidéo ne doit le présenter
+comme achetable avant que prix, termes et prélèvements consentis soient prêts.
+Il ne modifie pas le pilote payant de l’offre entreprise Leopardo.
+
 | Marque publique | Public de la vitrine | Ce qu'il trouve | Domaine cible |
 |---|---|---|---|
 | Zawqa | restaurateur, groupe de restauration | planning, pourboires, pointage cuisine | `restaurants.leopardo.app` |

@@ -38,7 +38,12 @@ final class VerinoxMailConfig implements VerinoxMailSettings
 
     public function ready(): bool
     {
-        return $this->fromAddress() !== null && $this->consoleBaseUrl() !== null;
+        return $this->fromAddress() !== null && $this->consoleReady();
+    }
+
+    public function consoleReady(): bool
+    {
+        return $this->consoleBaseUrl() !== null;
     }
 
     public function link(string $path): string

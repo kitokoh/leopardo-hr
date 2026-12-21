@@ -143,7 +143,11 @@ const SECRET_FIELDS = {
 }
 
 const CONFIG_FIELDS = {
-  stripe: ['price_pilot', 'price_operations', 'price_enterprise'],
+  stripe: [
+    'price_pilot_monthly', 'price_pilot_annual',
+    'price_operations_monthly', 'price_operations_annual',
+    'price_enterprise_monthly', 'price_enterprise_annual',
+  ],
   chargily: [],
 }
 
