@@ -21,8 +21,15 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "Tag to deploy (e.g., v1.0.0)"
-        required: true
+        description: "Tag vX.Y.Z (obligatoire sauf SHA ciblé)"
+        required: false
+      frontend_sha:
+        description: "SHA complet déjà sur main (vitrines ciblées uniquement, sans nouveau tag API)"
+        required: false
+      dry_run:
+        description: "Plan seulement pour Zeat/Gvoyage ; décocher pour publier"
+        type: boolean
+        default: true
       target:
         description: "Périmètre à déployer"
         required: false
@@ -32,6 +39,9 @@ on:
           - api-only
           - fronts-only
           - surfaces-only
+          - zeat-only
+          - gvoyage-only
+          - zeat-gvoyage
           - preflight
         default: all
 
@@ -45,7 +55,7 @@ env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
 
 concurrency:
-  group: deploy-prod-${{ github.event.inputs.tag || github.ref_name }}
+  group: deploy-prod-${{ inputs.frontend_sha || inputs.tag || github.ref_name }}
   cancel-in-progress: false
 
 jobs:
@@ -62,6 +72,9 @@ jobs:
       deploy_api: ${{ steps.scope.outputs.deploy_api }}
       deploy_fronts: ${{ steps.scope.outputs.deploy_fronts }}
       deploy_surfaces: ${{ steps.scope.outputs.deploy_surfaces }}
+      targeted: ${{ steps.scope.outputs.targeted }}
+      preview: ${{ steps.scope.outputs.preview }}
+      matrix: ${{ steps.plan.outputs.matrix }}
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -69,15 +82,29 @@ jobs:
           lfs: false
           fetch-depth: 0
 
-      - name: Resolve tag
+      - name: Resolve tag or trusted frontend candidate
         id: tag
         shell: bash
+        env:
+          DISPATCH_TAG: ${{ inputs.tag }}
+          FRONTEND_SHA: ${{ inputs.frontend_sha }}
+          TARGET: ${{ inputs.target }}
         run: |
           set -euo pipefail
-          if [[ "${{ github.event_name }}" == "workflow_dispatch" ]]; then
-            TAG="${{ github.event.inputs.tag }}"
+          if [[ "${GITHUB_EVENT_NAME}" == "workflow_dispatch" ]]; then
+            TAG="${DISPATCH_TAG}"
+            if [[ -n "${FRONTEND_SHA}" ]]; then
+              case "${TARGET}" in zeat-only|gvoyage-only|zeat-gvoyage) ;; *) exit 1 ;; esac
+              [[ -z "${TAG}" && "${FRONTEND_SHA}" =~ ^[0-9a-f]{40}$ ]] || {
+                echo "::error::Fournir un SHA complet seul, ou un tag seul."
+                exit 1
+              }
+              echo "tag=sha-${FRONTEND_SHA:0:12}" >> "$GITHUB_OUTPUT"
+              echo "revision=${FRONTEND_SHA}" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
           else
-            TAG="${{ github.ref_name }}"
+            TAG="${GITHUB_REF_NAME}"
           fi
 
           if [[ ! "${TAG}" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
@@ -92,18 +119,40 @@ jobs:
             git fetch origin "refs/tags/${TAG}:refs/tags/${TAG}" --quiet
           fi
           echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "revision=${TAG}" >> "$GITHUB_OUTPUT"
           echo "Deploy tag: ${TAG}"
 
       - name: Compute deployment scope
         id: scope
         shell: bash
+        env:
+          INPUT_TARGET: ${{ inputs.target || 'all' }}
+          DRY_RUN: ${{ inputs.dry_run }}
         run: |
           set -euo pipefail
-          if [[ "${{ github.event_name }}" == "push" ]]; then
-            TARGET="api-only"
-          else
-            TARGET="${{ github.event.inputs.target || 'all' }}"
-          fi
+          TARGET="${INPUT_TARGET}"
+          if [[ "${GITHUB_EVENT_NAME}" == "push" ]]; then TARGET="api-only"; fi
+          {
+            echo "target=${TARGET}"
+            case "${TARGET}" in
+              zeat-only|gvoyage-only|zeat-gvoyage)
+                echo "targeted=true"
+                if [[ "${DRY_RUN}" == "true" ]]; then
+                  echo "preview=true"
+                else
+                  [[ "${GITHUB_REF}" == "refs/heads/main" ]] || {
+                    echo "::error::Un déploiement ciblé réel doit être déclenché depuis main."
+                    exit 1
+                  }
+                  echo "preview=false"
+                fi
+                ;;
+              *)
+                echo "targeted=false"
+                echo "preview=false"
+                ;;
+            esac
+          } >> "$GITHUB_OUTPUT"
           case "${TARGET}" in
             preflight)
               echo "deploy_api=false" >> "$GITHUB_OUTPUT"
@@ -125,7 +174,7 @@ jobs:
               echo "deploy_fronts=true" >> "$GITHUB_OUTPUT"
               echo "deploy_surfaces=true" >> "$GITHUB_OUTPUT"
               ;;
-            surfaces-only)
+            surfaces-only|zeat-only|gvoyage-only|zeat-gvoyage)
               echo "deploy_api=false" >> "$GITHUB_OUTPUT"
               echo "deploy_fronts=false" >> "$GITHUB_OUTPUT"
               echo "deploy_surfaces=true" >> "$GITHUB_OUTPUT"
@@ -136,13 +185,23 @@ jobs:
               ;;
           esac
 
-      - name: Verify tag commit is on main
+      - name: Verify candidate commit is on main
         id: verify
         shell: bash
+        env:
+          TAG: ${{ steps.tag.outputs.tag }}
+          REVISION: ${{ steps.tag.outputs.revision }}
+          TARGETED: ${{ steps.scope.outputs.targeted }}
+          PREVIEW: ${{ steps.scope.outputs.preview }}
         run: |
           set -euo pipefail
-          TAG="${{ steps.tag.outputs.tag }}"
-          TAG_COMMIT=$(git rev-parse "${TAG}^{commit}")
+          TAG_COMMIT=$(git rev-parse "${REVISION}^{commit}")
+          if [[ "${TARGETED}" == "true" && "${PREVIEW}" == "false" ]]; then
+            git cat-file -e "${TAG_COMMIT}:infra/cloudflare/smoke-professional-surface.mjs" || {
+              echo "::error::Le candidat n'inclut pas le contrôle des parcours professionnels."
+              exit 1
+            }
+          fi
           echo "tag_commit=${TAG_COMMIT}" >> "$GITHUB_OUTPUT"
 
           git fetch origin main --quiet
@@ -244,6 +303,30 @@ jobs:
             exit 1
           fi
           echo "Required checks: all green : OK"
+
+      - name: Plan Cloudflare surfaces (read-only)
+        id: plan
+        if: steps.scope.outputs.deploy_surfaces == 'true'
+        shell: bash
+        env:
+          TARGET: ${{ steps.scope.outputs.target }}
+          ZEAT_SITE_URL: ${{ vars.PROD_ZEAT_SITE_URL }}
+          GVOYAGE_SITE_URL: ${{ vars.PROD_GVOYAGE_SITE_URL }}
+          PORTAL_URL: ${{ vars.PROD_SURFACES_PORTAL_ORIGIN }}
+          DASHBOARD_URL: ${{ vars.PROD_SURFACES_DASHBOARD_ORIGIN }}
+          CANDIDATE_SHA: ${{ steps.verify.outputs.tag_commit }}
+          PREVIEW: ${{ steps.scope.outputs.preview }}
+        run: |
+          set -euo pipefail
+          node --test infra/cloudflare/surface-release.test.mjs
+          MATRIX=$(node infra/cloudflare/plan-surface-release.mjs "${TARGET}")
+          echo "matrix=${MATRIX}" >> "$GITHUB_OUTPUT"
+          {
+            echo "### Plan Cloudflare — ${TARGET}, ${CANDIDATE_SHA}"
+            echo "Prévisualisation seule : ${PREVIEW}"
+            echo ""
+            jq -r '.include[] | "- \(.vertical) → \(.worker_name), \(.site_url)"' <<< "${MATRIX}"
+          } >> "$GITHUB_STEP_SUMMARY"
 
   vps-preflight:
     name: Read-only VDS & production configuration preflight
@@ -974,53 +1057,36 @@ jobs:
   # ───────────────────────────────────────────────────────────────────────────
   # 7. Les 8 Vitrines Verticales (front/web/*-app) → Cloudflare Workers
   # ───────────────────────────────────────────────────────────────────────────
+  approve-targeted-surfaces:
+    name: Approve targeted Cloudflare production rollout
+    needs: verify
+    if: needs.verify.outputs.targeted == 'true' && needs.verify.outputs.preview == 'false'
+    environment: production
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - run: echo "Candidat Cloudflare validé pour la sélection demandée."
+
   deploy-surfaces-prod:
     name: Deploy ${{ matrix.vertical }} surface to Cloudflare Workers
-    needs: [verify, deploy-api-vps]
+    needs: [verify, deploy-api-vps, approve-targeted-surfaces]
     if: >-
       always() &&
       needs.verify.result == 'success' &&
       needs.verify.outputs.deploy_surfaces == 'true' &&
+      needs.verify.outputs.preview != 'true' &&
+      (needs.verify.outputs.targeted == 'false' || needs.approve-targeted-surfaces.result == 'success') &&
       (needs.deploy-api-vps.result == 'success' || needs.verify.outputs.deploy_api == 'false')
     runs-on: ubuntu-latest
     timeout-minutes: 45
     strategy:
       fail-fast: false
       max-parallel: 4
-      matrix:
-        include:
-          - vertical: restaurant
-            app_dir: front/web/restaurant-app
-            worker_name: leopardo-resto-prod
-            site_url: https://restaurants.leopardo.app
-          - vertical: retail
-            app_dir: front/web/retail-app
-            worker_name: leopardo-retail-prod
-            site_url: https://marche.leopardo.app
-          - vertical: hospitality
-            app_dir: front/web/hospitality-app
-            worker_name: leopardo-hospitality-prod
-            site_url: https://sejours.leopardo.app
-          - vertical: trade
-            app_dir: front/web/trade-app
-            worker_name: leopardo-trade-prod
-            site_url: https://entreprises.leopardo.app
-          - vertical: travel
-            app_dir: front/web/travel-app
-            worker_name: leopardo-travel-prod
-            site_url: https://voyages.leopardo.app
-          - vertical: pharmacy
-            app_dir: front/web/pharmacy-app
-            worker_name: leopardo-pharmacy-prod
-            site_url: https://pharmax.leopardo.app
-          - vertical: vtc
-            app_dir: front/web/vtc-app
-            worker_name: leopardo-vtc-prod
-            site_url: https://mobilite.leopardo.app
-          - vertical: careers
-            app_dir: front/web/careers-app
-            worker_name: leopardo-careers-prod
-            site_url: https://carrieres.leopardo.app
+      matrix: ${{ fromJSON(needs.verify.outputs.matrix || '{"include":[]}') }}
+    concurrency:
+      group: leopardo-prod-worker-${{ matrix.worker_name }}
+      cancel-in-progress: false
     env:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_PROD_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_PROD_ACCOUNT_ID }}
@@ -1029,7 +1095,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           lfs: false
-          ref: ${{ needs.verify.outputs.tag }}
+          ref: ${{ needs.verify.outputs.tag_commit }}
           fetch-depth: 1
 
       - name: Setup Node.js
@@ -1044,19 +1110,37 @@ jobs:
         env:
           API_BASE: ${{ vars.PROD_API_BASE_URL }}
           SITE_URL: ${{ matrix.site_url }}
+          PORTAL_URL: ${{ matrix.portal_url }}
+          DASHBOARD_URL: ${{ matrix.dashboard_url }}
         run: |
           set -euo pipefail
           [[ -n "${CLOUDFLARE_API_TOKEN}" && -n "${CLOUDFLARE_ACCOUNT_ID}" && -n "${API_BASE}" ]] || {
             echo "::error::CLOUDFLARE_PROD_API_TOKEN, CLOUDFLARE_PROD_ACCOUNT_ID et vars.PROD_API_BASE_URL requis."
             exit 1
           }
+          EXTRA=()
+          if [[ -n "${PORTAL_URL}" && -n "${DASHBOARD_URL}" ]]; then
+            EXTRA+=(--portal-url "${PORTAL_URL}" --dashboard-url "${DASHBOARD_URL}")
+          fi
           node infra/cloudflare/deploy-nextjs-cf.mjs \
             --app-dir "${{ matrix.app_dir }}" \
             --install-dir front/web \
             --worker-name "${{ matrix.worker_name }}" \
             --api-base-url "${API_BASE}" \
             --site-url "${SITE_URL}" \
-            --pre-build-script scripts/sync-public-assets.mjs
+            --pre-build-script scripts/sync-public-assets.mjs \
+            "${EXTRA[@]}"
+
+      - name: Verify professional entrypoints
+        if: needs.verify.outputs.targeted == 'true'
+        env:
+          SURFACE: ${{ matrix.vertical }}
+          SITE_URL: ${{ matrix.site_url }}
+          PORTAL_URL: ${{ matrix.portal_url }}
+          DASHBOARD_URL: ${{ matrix.dashboard_url }}
+        run: |
+          set -euo pipefail
+          node infra/cloudflare/smoke-professional-surface.mjs "${SURFACE}" "${SITE_URL}" "${PORTAL_URL}" "${DASHBOARD_URL}" | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Register GitHub Deployment (surface-${{ matrix.vertical }})
         if: success()
@@ -1066,7 +1150,7 @@ jobs:
           bash dev-hub/tools/register-github-deployment.sh \
             --environment "Production – surface-${{ matrix.vertical }}" \
             --sha "${{ needs.verify.outputs.tag_commit }}" \
-            --url "${{ steps.deploy.outputs.worker_url || matrix.site_url }}" \
+            --url "${{ (needs.verify.outputs.targeted == 'true' && matrix.site_url) || steps.deploy.outputs.worker_url || matrix.site_url }}" \
             --description "Vitrine ${{ matrix.vertical }} déployée sur Cloudflare Workers (${{ needs.verify.outputs.tag }})"
 
   # ───────────────────────────────────────────────────────────────────────────
@@ -1083,6 +1167,7 @@ jobs:
       - deploy-web-prod
       - deploy-dashboard-prod
       - deploy-surfaces-prod
+      - approve-targeted-surfaces
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -1104,8 +1189,14 @@ jobs:
             echo "| ZKTeco Kiosk (Cloudflare Pages) | \`${{ needs.deploy-kiosk-prod.result }}\` |"
             echo "| Web Portal front/web (Cloudflare Workers) | \`${{ needs.deploy-web-prod.result }}\` |"
             echo "| Pro Dashboard front/dashboard (Cloudflare Workers) | \`${{ needs.deploy-dashboard-prod.result }}\` |"
-            echo "| 8 Vitrines Verticales (Cloudflare Workers) | \`${{ needs.deploy-surfaces-prod.result }}\` |"
+            echo "| Vitrines sélectionnées (Cloudflare Workers) | \`${{ needs.deploy-surfaces-prod.result }}\` |"
           } >> "$GITHUB_STEP_SUMMARY"
+
+          if [[ "${{ needs.verify.outputs.targeted }}" == "true" && "${{ needs.verify.outputs.preview }}" != "true" &&
+                "${{ needs.deploy-surfaces-prod.result }}" != "success" ]]; then
+            echo "::error::Publication ciblée non validée : aucun résultat positif pour les vitrines demandées."
+            exit 1
+          fi
 
           for r in \
             "${{ needs.verify.result }}" \

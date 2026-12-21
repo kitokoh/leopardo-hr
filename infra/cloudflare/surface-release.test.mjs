@@ -1,0 +1,57 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { surfacePlan, httpsOrigin } from './plan-surface-release.mjs';
+import { smokeSurface } from './smoke-professional-surface.mjs';
+
+test('targeted plan only selects requested Workers, never shared apps or API', () => {
+  assert.deepEqual(surfacePlan('zeat-only').include.map(x => x.vertical), ['restaurant']);
+  assert.deepEqual(surfacePlan('gvoyage-only').include.map(x => x.vertical), ['travel']);
+  const both = surfacePlan('zeat-gvoyage').include;
+  assert.deepEqual(both.map(x => x.vertical), ['restaurant', 'travel']);
+  assert.equal(both[0].site_url, 'https://leopardo-resto-prod.leopardo-prod.workers.dev');
+  assert.equal(both[1].site_url, 'https://leopardo-travel-prod.leopardo-prod.workers.dev');
+  assert.equal(surfacePlan('surfaces-only').include.length, 8);
+  assert.equal(surfacePlan('surfaces-only').include[0].portal_url, '');
+  assert.deepEqual(surfacePlan('api-only').include, []);
+  assert.throws(() => surfacePlan('constructor'));
+});
+test('domain overrides are isolated and validated', () => {
+  const env = { ZEAT_SITE_URL: 'https://zeat.example/', PORTAL_URL: 'https://portal.example' };
+  const [zeat, travel] = surfacePlan('zeat-gvoyage', env).include;
+  assert.equal(zeat.site_url, 'https://zeat.example');
+  assert.equal(travel.site_url, 'https://leopardo-travel-prod.leopardo-prod.workers.dev');
+  assert.equal(zeat.portal_url, 'https://portal.example');
+  for (const raw of ['http://a.example', 'https://u@a.example', 'https://a.example/path', 'https://a.example#x', 'https://a.example/?q=1']) {
+    assert.throws(() => httpsOrigin(raw));
+  }
+});
+const cfg = { vertical:'restaurant', site:'https://zeat.example', portal:'https://portal.example', dashboard:'https://dashboard.example' };
+const signup = cfg.portal + '/business/signup?pack=restaurant&amp;sector=restaurant&amp;lang=fr';
+const login = cfg.dashboard + '/auth/login?vertical=restaurant&amp;profil=principal&amp;lang=fr';
+const fixture = (s=signup,l=login,title='Zeat') => `<title>${title}</title><a href="${s}" data-surface-tenant-cta="">Créer</a><a data-surface-tenant-login="" href="${l}">Connexion</a>`;
+const htmlResponse = (text, status=200) => new Response(text, { status, headers:{'Content-Type':'text/html'} });
+test('reads only verified URLs from rendered HTML, with redirects disabled', async () => {
+  const calls=[];
+  const result=await smokeSurface(cfg, async (url, opt) => {
+    assert.equal(opt.redirect, 'manual'); calls.push(url.href);
+    return htmlResponse(calls.length===1 ? fixture() : '<html></html>');
+  });
+  assert.deepEqual(calls, [cfg.site+'/', signup.replaceAll('&amp;', '&'), login.replaceAll('&amp;', '&')]);
+  assert.equal(result.label,'Zeat');
+});
+test('fails closed on metadata, missing CTA, wrong pack, legacy host, duplicate parameters, redirect or 404', async () => {
+  for (const body of [
+    fixture(signup,login,'Restaurants'), '<title>Zeat</title>',
+    fixture(signup.replace('pack=restaurant','pack=agence-de-voyage')),
+    fixture(signup.replace(cfg.portal,'')), fixture(signup,login.replace(cfg.dashboard,'https://app.leopardo-rh.com')),
+    fixture(signup+'&amp;pack=restaurant'), fixture(signup,login.replace('profil=principal','profil=mobile')),
+  ]) {
+    await assert.rejects(smokeSurface(cfg, async url => {
+      assert.equal(url.origin,cfg.site);
+      return htmlResponse(body);
+    }));
+  }
+  for (const status of [302,404]) {
+    await assert.rejects(smokeSurface(cfg, async url => url.origin===cfg.site ? htmlResponse(fixture()) : htmlResponse('error',status)), new RegExp(String(status)));
+  }
+});
