@@ -65,7 +65,7 @@ export async function generateMetadata({ searchParams }: RestaurantsPageProps): 
 
   return buildSurfacePageMetadata(RESTAURANT_SURFACE, {
     locale,
-    title: t(locale, 'restaurant.public.directoryTitle'),
+    title: `${localizeSurfaceIdentity(RESTAURANT_SURFACE, locale).displayName} | ${t(locale, 'restaurant.public.directoryTitle')}`,
     description: t(locale, 'restaurant.public.directoryDescription'),
   });
 }

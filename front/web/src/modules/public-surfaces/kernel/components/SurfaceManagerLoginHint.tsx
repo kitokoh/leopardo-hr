@@ -1,4 +1,4 @@
-import { getDashboardAppOrigin } from '@/lib/dashboard-app-url';
+import { getSurfaceTenantOrigins } from '@/lib/dashboard-app-url';
 import { getTenantInvitationCopy } from '../../copy/surfaces-copy';
 import { tenantLoginHref } from '../domain/tenant-invitation';
 import type { SurfaceIdentity } from '../domain/surface-identity';
@@ -22,7 +22,7 @@ export function SurfaceManagerLoginHint({
   locale?: string | null;
 }) {
   const copy = getTenantInvitationCopy(locale);
-  const href = tenantLoginHref(identity.vertical, locale, getDashboardAppOrigin());
+  const href = tenantLoginHref(identity.vertical, locale, getSurfaceTenantOrigins(identity.vertical).dashboardOrigin);
 
   if (href === null) {
     return null;

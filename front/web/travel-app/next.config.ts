@@ -10,6 +10,7 @@ import type { NextConfig } from 'next';
 const sharedWebRoot = path.resolve(__dirname, '..');
 
 const nextConfig: NextConfig = {
+  env: { NEXT_PUBLIC_STANDALONE_TENANT_SURFACE: "travel" },
   allowedDevOrigins: ['127.0.0.1'],
   turbopack: { root: sharedWebRoot },
   outputFileTracingRoot: sharedWebRoot,
