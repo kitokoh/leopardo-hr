@@ -1,3 +1,5 @@
+import { webcrypto } from 'node:crypto';
+import { TextDecoder, TextEncoder } from 'node:util';
 import { act } from 'react';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -69,6 +71,18 @@ const supporters = {
 
 beforeAll(() => {
   window.localStorage.setItem('preferred_locale', 'fr');
+  Object.defineProperty(globalThis, 'TextEncoder', { configurable: true, value: TextEncoder });
+  Object.defineProperty(globalThis, 'TextDecoder', { configurable: true, value: TextDecoder });
+  // jsdom exposes random bytes but not WebCrypto's digest API; this flow hashes
+  // the contribution payload before persisting its idempotency key.
+  Object.defineProperty(window.crypto, 'subtle', {
+    configurable: true,
+    value: webcrypto.subtle,
+  });
+  Object.defineProperty(window.crypto, 'randomUUID', {
+    configurable: true,
+    value: webcrypto.randomUUID.bind(webcrypto),
+  });
 });
 
 beforeEach(() => {

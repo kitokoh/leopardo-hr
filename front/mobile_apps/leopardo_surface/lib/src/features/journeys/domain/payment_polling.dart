@@ -27,6 +27,7 @@ const Set<String> terminalPaymentStatuses = {
   'paid',
   'succeeded',
   'captured',
+  'completed',
   'refunded',
   'cancelled',
   'canceled',

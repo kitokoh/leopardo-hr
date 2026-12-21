@@ -6,6 +6,7 @@ Toutes les évolutions notables de ce projet sont documentées dans ce fichier.
 
 ### Leopardo — remboursements, isolation et sauvegardes
 
+- Les parcours publics de cagnottes réutilisent la même clé d’idempotence lors des reprises réseau; l’application mobile couvre aussi les fiches et réservations d’événements ainsi que la contribution aux cagnottes.
 - Le déploiement VDS garde `DB_URL` pour migrations et sauvegardes et injecte `DB_APP_URL` (`leopardo_app`, `NOSUPERUSER NOBYPASSRLS`) dans l’API, le worker et le scheduler; seule l’API reçoit l’URL de migration au démarrage, puis la retire avant FrankenPHP, et le rollback vérifie le healthcheck.
 - Les healthchecks Docker du worker et du scheduler vérifient respectivement `queue:work` et `schedule:work`, au lieu de sonder le port metrics Caddy absent de ces processus CLI; leur arrêt reçoit cinq minutes pour laisser finir un travail en cours.
 - Les tags de release `vX.Y.Z` déploient l'API sur le VDS; les publications Android Firebase/Google Play restent déclenchées manuellement.

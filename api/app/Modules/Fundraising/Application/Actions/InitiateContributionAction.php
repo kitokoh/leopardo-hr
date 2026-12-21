@@ -13,6 +13,7 @@ use App\Modules\Fundraising\Domain\Models\FundraisingContribution;
 use App\Modules\Fundraising\Domain\Support\ReferenceGenerator;
 use App\Modules\Fundraising\Infrastructure\Services\FundraisingGatewayFactory;
 use App\Modules\Fundraising\Infrastructure\Services\FundraisingSettingsResolver;
+use App\Shared\Services\PublicCommerce\IdempotentGuestWrite;
 
 /**
  * Initiation d'une contribution publique (verticale FUNDRAISING — spec
@@ -29,6 +30,8 @@ use App\Modules\Fundraising\Infrastructure\Services\FundraisingSettingsResolver;
  * - téléphone requis pour mobile money ;
  * - passerelle non configurée ⇒ 503 PAYMENT_GATEWAY_NOT_CONFIGURED
  *   (fail-closed).
+ * - idempotence par UUID du client : un rejeu retourne la même contribution
+ *   et les mêmes instructions sans appeler une seconde fois la passerelle.
  *
  * S'exécute DANS le contexte tenant propriétaire (withinTenant) : la
  * contribution est créée dans le schema tenant avec le scope company_id.
@@ -40,11 +43,12 @@ final class InitiateContributionAction
     public function __construct(
         private readonly FundraisingGatewayFactory $gatewayFactory,
         private readonly FundraisingSettingsResolver $settings,
+        private readonly IdempotentGuestWrite $idempotentGuestWrite,
     ) {}
 
     /**
      * @param  array<string, mixed>  $data  payload validé (InitiateContributionRequest)
-     * @return array{contribution: FundraisingContribution, initiation: GatewayPaymentInitiation}
+     * @return array{contribution: FundraisingContribution, initiation: GatewayPaymentInitiation, created: bool}
      */
     public function execute(Fundraiser $fundraiser, array $data): array
     {
@@ -53,70 +57,129 @@ final class InitiateContributionAction
             throw FundraisingException::invalidContributionAmount('requete rejetee (honeypot)');
         }
 
-        if (
-            ! $fundraiser->status->acceptsContributions()
-            || ! $fundraiser->isWithinCollectionWindow()
-        ) {
-            throw FundraisingException::fundraiserNotActive();
+        $idempotencyKey = (string) $data['idempotency_key'];
+
+        /** @var array{result: array{contribution: FundraisingContribution, initiation: GatewayPaymentInitiation}, created: bool} $replay */
+        $replay = $this->idempotentGuestWrite->replay(
+            findExisting: function () use ($fundraiser, $idempotencyKey): ?array {
+                /** @var FundraisingContribution|null $existing */
+                $existing = FundraisingContribution::query()
+                    ->where('fundraiser_id', $fundraiser->id)
+                    ->where('idempotency_key', $idempotencyKey)
+                    ->first();
+
+                return $existing === null ? null : $this->restoreInitiation($existing);
+            },
+            create: function () use ($fundraiser, $data, $idempotencyKey): array {
+                if (
+                    ! $fundraiser->status->acceptsContributions()
+                    || ! $fundraiser->isWithinCollectionWindow()
+                ) {
+                    throw FundraisingException::fundraiserNotActive();
+                }
+
+                $amount = (float) $data['amount'];
+                $this->assertAmountWithinLimits($fundraiser, $amount);
+
+                $method = ContributionMethod::from((string) $data['payment_method']);
+
+                // Paramétrage tenant (FUND-070) : la méthode doit être offerte par
+                // le responsable (settings → PUT /fundraising/settings).
+                if (! $this->settings->isMethodEnabled($method)) {
+                    throw FundraisingException::contributionMethodDisabled($method->value);
+                }
+
+                if ($method === ContributionMethod::MOBILE_MONEY && empty($data['contributor_phone'])) {
+                    throw FundraisingException::invalidContributionAmount('numero mobile money requis');
+                }
+
+                $settings = $this->settings->forCurrentCompany();
+
+                if (! $settings->allow_anonymous && ! empty($data['is_anonymous'])) {
+                    throw FundraisingException::contributionOptionDisabled('is_anonymous');
+                }
+
+                if (! $settings->allow_messages && ! empty($data['message'])) {
+                    throw FundraisingException::contributionOptionDisabled('message');
+                }
+
+                $gateway = $this->gatewayFactory->forMethod($method);
+
+                if (! $gateway->isConfigured()) {
+                    throw FundraisingException::gatewayNotConfigured($gateway->gatewayName());
+                }
+
+                /** @var FundraisingContribution $contribution */
+                $contribution = FundraisingContribution::query()->create([
+                    'fundraiser_id' => $fundraiser->id,
+                    'reference' => ReferenceGenerator::contribution(),
+                    'idempotency_key' => $idempotencyKey,
+                    'amount' => $amount,
+                    'currency' => (string) $fundraiser->currency,
+                    'payment_method' => $method,
+                    'provider' => $gateway->gatewayName(),
+                    'status' => ContributionStatus::PENDING,
+                    'contributor_name' => $data['contributor_name'] ?? null,
+                    'contributor_email' => $data['contributor_email'] ?? null,
+                    'contributor_phone' => $data['contributor_phone'] ?? null,
+                    'is_anonymous' => (bool) ($data['is_anonymous'] ?? false),
+                    'message' => $data['message'] ?? null,
+                ]);
+
+                $initiation = $gateway->initiate($contribution);
+
+                $contribution->provider_reference = $initiation->providerReference;
+                $contribution->metadata = [
+                    'redirect_url' => $initiation->redirectUrl,
+                    'instructions' => $initiation->instructions,
+                    'ussd_code' => $initiation->ussdCode,
+                    'initiation_status' => $initiation->status,
+                ];
+                $contribution->save();
+
+                return ['contribution' => $contribution, 'initiation' => $initiation];
+            },
+        );
+
+        return [
+            'contribution' => $replay['result']['contribution'],
+            'initiation' => $replay['result']['initiation'],
+            'created' => $replay['created'],
+        ];
+    }
+
+    /**
+     * @return array{contribution: FundraisingContribution, initiation: GatewayPaymentInitiation}
+     */
+    private function restoreInitiation(FundraisingContribution $contribution): array
+    {
+        $providerReference = trim((string) $contribution->provider_reference);
+
+        if ($providerReference === '') {
+            // La première requête a persisté la contribution mais n'a pas
+            // encore terminé l'appel fournisseur. Ne jamais créer une autre
+            // session de paiement pour la même clé.
+            throw FundraisingException::contributionInitiationInProgress();
         }
 
-        $amount = (float) $data['amount'];
-        $this->assertAmountWithinLimits($fundraiser, $amount);
+        $metadata = $contribution->metadata ?? [];
+        $isPending = $contribution->status === ContributionStatus::PENDING;
+        $initiationStatus = $isPending && is_string($metadata['initiation_status'] ?? null)
+            ? $metadata['initiation_status']
+            : $contribution->status->value;
 
-        $method = ContributionMethod::from((string) $data['payment_method']);
-
-        // Paramétrage tenant (FUND-070) : la méthode doit être offerte par
-        // le responsable (settings → PUT /fundraising/settings).
-        if (! $this->settings->isMethodEnabled($method)) {
-            throw FundraisingException::contributionMethodDisabled($method->value);
-        }
-
-        if ($method === ContributionMethod::MOBILE_MONEY && empty($data['contributor_phone'])) {
-            throw FundraisingException::invalidContributionAmount('numero mobile money requis');
-        }
-
-        $settings = $this->settings->forCurrentCompany();
-
-        if (! $settings->allow_anonymous && ! empty($data['is_anonymous'])) {
-            throw FundraisingException::contributionOptionDisabled('is_anonymous');
-        }
-
-        if (! $settings->allow_messages && ! empty($data['message'])) {
-            throw FundraisingException::contributionOptionDisabled('message');
-        }
-
-        $gateway = $this->gatewayFactory->forMethod($method);
-
-        if (! $gateway->isConfigured()) {
-            throw FundraisingException::gatewayNotConfigured($gateway->gatewayName());
-        }
-
-        /** @var FundraisingContribution $contribution */
-        $contribution = FundraisingContribution::query()->create([
-            'fundraiser_id' => $fundraiser->id,
-            'reference' => ReferenceGenerator::contribution(),
-            'amount' => $amount,
-            'currency' => (string) $fundraiser->currency,
-            'payment_method' => $method,
-            'provider' => $gateway->gatewayName(),
-            'status' => ContributionStatus::PENDING,
-            'contributor_name' => $data['contributor_name'] ?? null,
-            'contributor_email' => $data['contributor_email'] ?? null,
-            'contributor_phone' => $data['contributor_phone'] ?? null,
-            'is_anonymous' => (bool) ($data['is_anonymous'] ?? false),
-            'message' => $data['message'] ?? null,
-        ]);
-
-        $initiation = $gateway->initiate($contribution);
-
-        $contribution->provider_reference = $initiation->providerReference;
-        $contribution->metadata = array_filter([
-            'instructions' => $initiation->instructions,
-            'ussd_code' => $initiation->ussdCode,
-        ]);
-        $contribution->save();
-
-        return ['contribution' => $contribution, 'initiation' => $initiation];
+        return [
+            'contribution' => $contribution,
+            'initiation' => new GatewayPaymentInitiation(
+                providerReference: $providerReference,
+                redirectUrl: $isPending && is_string($metadata['redirect_url'] ?? null)
+                    ? $metadata['redirect_url']
+                    : null,
+                ussdCode: is_string($metadata['ussd_code'] ?? null) ? $metadata['ussd_code'] : null,
+                instructions: is_string($metadata['instructions'] ?? null) ? $metadata['instructions'] : null,
+                status: $initiationStatus,
+            ),
+        ];
     }
 
     private function assertAmountWithinLimits(Fundraiser $fundraiser, float $amount): void

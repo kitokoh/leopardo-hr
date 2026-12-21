@@ -29,7 +29,7 @@ import { catalogDirection, t } from '@/lib/i18n/locale-catalog';
  * isolée `throttle:shop-public` :
  *   GET  /public/fundraisers/{slug}            → DTO zéro donnée interne (RGPD)
  *   GET  /public/fundraisers/{slug}/supporters → mur des soutiens (si activé)
- *   POST /public/fundraisers/{slug}/contribute → initiation (honeypot inclus)
+ *   POST /public/fundraisers/{slug}/contribute → initiation idempotente (honeypot inclus)
  *   GET  /public/contributions/{reference}     → polling de statut
  *
  * Parcours : découverte (titre, bénéficiaire, progression) → don (montants
@@ -146,6 +146,16 @@ export default function CagnotteClient({ slug }: { slug: string }) {
   const [copied, setCopied] = useState(false);
   const [qrDataUrl, setQrDataUrl] = useState<string | null>(null);
   const pollTimer = useRef<ReturnType<typeof setInterval> | null>(null);
+  const idempotencyKeyRef = useRef<{ slug: string; key: string; fingerprint: string } | null>(null);
+
+  const resetContributionAttempt = useCallback(() => {
+    if (idempotencyKeyRef.current?.slug === slug) idempotencyKeyRef.current = null;
+    try {
+      window.sessionStorage.removeItem(`cagnotte-idempotency:${slug}`);
+    } catch {
+      // Le rejeu reste protégé pendant cette session par la ref en mémoire.
+    }
+  }, [slug]);
 
   const stopPolling = useCallback(() => {
     if (pollTimer.current !== null) {
@@ -235,8 +245,9 @@ export default function CagnotteClient({ slug }: { slug: string }) {
             const payload = (await response.json()) as { data: ContributionStatus };
             if (payload.data.status === 'completed') {
               stopPolling();
+              resetContributionAttempt();
               setStep({ kind: 'success', fundraiser: current, reference: initiation.reference });
-            } else if (payload.data.status === 'failed') {
+            } else if (payload.data.status === 'failed' || payload.data.status === 'refunded') {
               stopPolling();
               setStep({ kind: 'failed', fundraiser: current, reference: initiation.reference });
             }
@@ -246,7 +257,7 @@ export default function CagnotteClient({ slug }: { slug: string }) {
         })();
       }, POLL_INTERVAL_MS);
     },
-    [stopPolling],
+    [resetContributionAttempt, stopPolling],
   );
 
   const submit = useCallback(async () => {
@@ -255,18 +266,45 @@ export default function CagnotteClient({ slug }: { slug: string }) {
     setError(null);
 
     try {
+      const requestBody = {
+        amount: effectiveAmount,
+        payment_method: method,
+        contributor_name: name.trim() !== '' ? name.trim() : null,
+        contributor_email: email.trim() !== '' ? email.trim() : null,
+        contributor_phone: method === 'mobile_money' ? phone.trim() : null,
+        is_anonymous: anonymous,
+        message: message.trim() !== '' ? message.trim() : null,
+        website: honeypot, // honeypot — toujours vide pour un humain
+      };
+      const body = JSON.stringify(requestBody);
+      const digest = await window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(body));
+      const fingerprint = Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join('');
+      const storageKey = `cagnotte-idempotency:${slug}`;
+      let idempotencyKey = idempotencyKeyRef.current?.slug === slug && idempotencyKeyRef.current.fingerprint === fingerprint
+        ? idempotencyKeyRef.current.key
+        : null;
+      if (!idempotencyKey) {
+        try {
+          const stored = JSON.parse(window.sessionStorage.getItem(storageKey) ?? 'null') as {
+            key?: unknown;
+            fingerprint?: unknown;
+          } | null;
+          if (stored?.fingerprint === fingerprint && typeof stored.key === 'string') idempotencyKey = stored.key;
+        } catch {
+          // La ref en mémoire couvre les reprises tant que l'onglet reste ouvert.
+        }
+      }
+      idempotencyKey ??= window.crypto.randomUUID();
+      idempotencyKeyRef.current = { slug, key: idempotencyKey, fingerprint };
+      try {
+        window.sessionStorage.setItem(storageKey, JSON.stringify({ key: idempotencyKey, fingerprint }));
+      } catch {
+        // Une sessionStorage indisponible ne doit pas empêcher le don.
+      }
+
       const response = await apiFetch(`/public/fundraisers/${encodeURIComponent(slug)}/contribute`, {
         method: 'POST',
-        body: JSON.stringify({
-          amount: effectiveAmount,
-          payment_method: method,
-          contributor_name: name.trim() !== '' ? name.trim() : null,
-          contributor_email: email.trim() !== '' ? email.trim() : null,
-          contributor_phone: method === 'mobile_money' ? phone.trim() : null,
-          is_anonymous: anonymous,
-          message: message.trim() !== '' ? message.trim() : null,
-          website: honeypot, // honeypot — toujours vide pour un humain
-        }),
+        body: JSON.stringify({ ...requestBody, idempotency_key: idempotencyKey }),
       });
       const payload = (await response.json()) as { data: ContributionInitiation };
       const initiation = payload.data;
@@ -276,7 +314,12 @@ export default function CagnotteClient({ slug }: { slug: string }) {
         return;
       }
       if (initiation.status === 'completed') {
+        resetContributionAttempt();
         setStep({ kind: 'success', fundraiser, reference: initiation.reference });
+        return;
+      }
+      if (initiation.status === 'failed' || initiation.status === 'refunded') {
+        setStep({ kind: 'failed', fundraiser, reference: initiation.reference });
         return;
       }
       setStep({ kind: 'pending', fundraiser, initiation });
@@ -287,7 +330,7 @@ export default function CagnotteClient({ slug }: { slug: string }) {
     } finally {
       setSubmitting(false);
     }
-  }, [anonymous, effectiveAmount, email, fundraiser, honeypot, locale, message, method, name, phone, slug, startPolling, submitting]);
+  }, [anonymous, effectiveAmount, email, fundraiser, honeypot, locale, message, method, name, phone, resetContributionAttempt, slug, startPolling, submitting]);
 
   const copyLink = useCallback(() => {
     if (typeof window === 'undefined') return;
@@ -406,7 +449,7 @@ export default function CagnotteClient({ slug }: { slug: string }) {
             <p className="mt-1 text-sm text-slate-600">{t(locale, 'cagnotte.failed.body')}</p>
             <button
               type="button"
-              onClick={() => setStep({ kind: 'ready', fundraiser })}
+              onClick={() => { resetContributionAttempt(); setStep({ kind: 'ready', fundraiser }); }}
               className="mt-4 rounded-xl bg-slate-950 px-4 py-2 text-sm font-bold text-white"
             >
               {t(locale, 'cagnotte.failed.retry')}

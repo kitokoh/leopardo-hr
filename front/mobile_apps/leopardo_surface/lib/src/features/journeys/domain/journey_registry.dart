@@ -96,6 +96,30 @@ class JourneyVertical {
         if (hasNativeBooking) 'booking',
       };
 
+  /// Route interne du parcours natif réellement servi par cette verticale.
+  ///
+  /// Les noms d'action de `supportedActions()` sont partagés entre verticales,
+  /// mais leurs écrans ne le sont pas : router `order` au même chemin pour
+  /// restaurant et retail ouvrait le panier retail depuis une fiche restaurant.
+  String? nativeRouteFor(String action, String slug) {
+    if (!nativeActions.contains(action)) return null;
+    final encodedSlug = Uri.encodeComponent(slug);
+
+    if (action == 'order') {
+      if (code == 'restaurant') return '/journey/restaurant/$encodedSlug';
+      if (code == 'retail') return '/journey/order/$encodedSlug';
+    }
+
+    if (action == 'booking') {
+      if (code == 'hospitality') return '/journey/stay/$encodedSlug';
+      if (code == 'vtc') {
+        return '/journey/vtc?operator=${Uri.encodeQueryComponent(slug)}';
+      }
+    }
+
+    return null;
+  }
+
   /// Motif d'une capacité bloquée, ou `null` si elle ne l'est pas.
   String? blockerFor(String capability) {
     for (final blocker in blockers) {

@@ -55919,7 +55919,10 @@ paths:
         `card` → session Stripe Checkout (URL de redirection) ;
         `mobile_money` → push USSD/opérateur (référence à poller) ;
         `cash` / `bank_transfer` → instructions de règlement manuel,
-        confirmation par le responsable du tenant.
+        confirmation par le responsable du tenant. `idempotency_key` est
+        une UUID obligatoire : le même payload rejoué avec la même clé
+        renvoie la contribution existante (200) sans réinitier le paiement.
+        Une clé dont l'initiation fournisseur est encore en cours renvoie 409.
       parameters:
       - name: slug
         in: path
@@ -55935,34 +55938,52 @@ paths:
               type: object
               required:
               - amount
-              - method
+              - payment_method
+              - idempotency_key
               properties:
                 amount:
                   type: number
-                  description: Montant en unité mineure de la devise de la cagnotte
-                method:
+                  description: Montant dans l'unité principale de la devise de la cagnotte
+                payment_method:
                   type: string
                   enum: [card, mobile_money, cash, bank_transfer]
-                supporter_name:
+                idempotency_key:
                   type: string
-                supporter_contact:
+                  format: uuid
+                  description: UUID stable entre les retries d'une même contribution
+                contributor_name:
                   type: string
+                  maxLength: 190
+                contributor_email:
+                  type: string
+                  format: email
+                  maxLength: 190
+                contributor_phone:
+                  type: string
+                  maxLength: 40
+                  description: Obligatoire pour payment_method=mobile_money
                 is_anonymous:
-                  type: boolean
-                is_amount_public:
                   type: boolean
                 message:
                   type: string
+                  maxLength: 500
                 website:
                   type: string
+                  maxLength: 0
                   description: Honeypot anti-bot — doit rester vide
       responses:
+        '200':
+          description: Rejeu idempotent — même contribution, sans nouvel appel à la passerelle
         '201':
-          description: Contribution initiée (référence `FC-…`, payload propre à la passerelle)
+          description: Nouvelle contribution initiée (référence `FC-…`, payload propre à la passerelle)
+        '409':
+          description: Une initiation de paiement avec cette clé est encore en cours
         '404':
           description: Cagnotte introuvable, non publiée ou verticale désactivée
         '422':
-          description: Montant hors bornes, cagnotte inactive ou fenêtre de collecte dépassée
+          description: Données invalides, montant hors bornes ou cagnotte inactive
+        '503':
+          description: Passerelle de paiement non configurée
   /public/fundraisers/{slug}/supporters:
     get:
       operationId: api_get_public_fundraisers_by_slug_supporters

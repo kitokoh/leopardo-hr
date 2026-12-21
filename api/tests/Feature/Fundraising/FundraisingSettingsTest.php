@@ -208,6 +208,7 @@ class FundraisingSettingsTest extends TestCase
 
         // Mobile money désactivé → 422 code stable (le front peut réagir).
         $this->postJson('/api/v1/public/fundraisers/aide-settings-1/contribute', [
+            'idempotency_key' => (string) \Illuminate\Support\Str::uuid(),
             'amount' => 5000,
             'payment_method' => 'mobile_money',
             'contributor_phone' => '+221770000000',
@@ -216,6 +217,7 @@ class FundraisingSettingsTest extends TestCase
 
         // Espèces (offert) → initiation manuelle acceptée.
         $this->postJson('/api/v1/public/fundraisers/aide-settings-1/contribute', [
+            'idempotency_key' => (string) \Illuminate\Support\Str::uuid(),
             'amount' => 5000,
             'payment_method' => 'cash',
         ])->assertStatus(201);
@@ -274,12 +276,14 @@ class FundraisingSettingsTest extends TestCase
 
         // 1500 < plancher tenant 2000 → 422 (le défaut config était 100).
         $this->postJson('/api/v1/public/fundraisers/aide-settings-3/contribute', [
+            'idempotency_key' => (string) \Illuminate\Support\Str::uuid(),
             'amount' => 1500,
             'payment_method' => 'cash',
         ])->assertStatus(422)
             ->assertJsonPath('error', 'INVALID_CONTRIBUTION_AMOUNT');
 
         $this->postJson('/api/v1/public/fundraisers/aide-settings-3/contribute', [
+            'idempotency_key' => (string) \Illuminate\Support\Str::uuid(),
             'amount' => 2500,
             'payment_method' => 'cash',
         ])->assertStatus(201);

@@ -147,6 +147,11 @@ final class FundraiserPublicController extends Controller
 
         /** @var FundraisingContribution $contribution */
         $contribution = $result['contribution'];
+        $providerReference = trim((string) $contribution->provider_reference);
+
+        if ($providerReference === '') {
+            throw FundraisingException::contributionInitiationInProgress();
+        }
 
         // Annuaire de routage paiement (schema PUBLIC, hors contexte
         // tenant) : webhooks + polling. Idempotent sur la référence.
@@ -156,7 +161,7 @@ final class FundraiserPublicController extends Controller
             FundraisingPaymentRoute::query()->firstOrCreate(
                 [
                     'provider' => $contribution->provider,
-                    'provider_reference' => (string) $contribution->provider_reference,
+                    'provider_reference' => $providerReference,
                 ],
                 [
                     'company_id' => $contribution->company_id,
@@ -188,7 +193,7 @@ final class FundraiserPublicController extends Controller
                 'payment' => $initiation->toArray(),
                 'status_url' => '/api/v1/public/contributions/'.$contribution->reference,
             ],
-        ], 201);
+        ], $result['created'] ? 201 : 200);
     }
 
     /**

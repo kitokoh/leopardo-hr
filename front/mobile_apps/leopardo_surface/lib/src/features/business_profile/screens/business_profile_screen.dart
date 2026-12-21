@@ -314,13 +314,9 @@ class _Content extends StatelessWidget {
                         )
                     : null,
                 onAction: (action) {
-                  if (action == 'order' && journey?.hasNativeOrder == true) {
-                    context.push('/journey/order/${profile.slug}');
-                    return;
-                  }
-                  if (action == 'booking' &&
-                      journey?.hasNativeBooking == true) {
-                    context.push('/journey/stay/${profile.slug}');
+                  final route = journey?.nativeRouteFor(action, profile.slug);
+                  if (route != null) {
+                    context.push(route);
                     return;
                   }
                   // Verticale sans contrat appelable : la fiche le dit, elle

@@ -273,11 +273,15 @@ List<RouteBase> surfaceDetailRoutes(SurfaceVertical vertical) {
       return [
         GoRoute(
           path: '/operateurs/:slug',
-          builder: (context, state) => const VtcJourneyScreen(),
+          builder: (context, state) => VtcJourneyScreen(
+            initialOperatorSlug: state.pathParameters['slug'],
+          ),
         ),
         GoRoute(
           path: '/journey/vtc',
-          builder: (context, state) => const VtcJourneyScreen(),
+          builder: (context, state) => VtcJourneyScreen(
+            initialOperatorSlug: state.uri.queryParameters['operator'],
+          ),
         ),
       ];
     case SurfaceVertical.travel:
