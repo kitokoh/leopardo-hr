@@ -302,7 +302,7 @@ final class PdfTextExtractor
                 $complete = true;
                 for ($i = 0, $len = strlen($hex); $i < $len; $i += $width) {
                     $code = substr($hex, $i, $width);
-                    if ($code !== self::IDENTITY_MARKER && isset($cmap[$code])) {
+                    if (isset($cmap[$code])) {
                         $out .= $cmap[$code];
 
                         continue;
