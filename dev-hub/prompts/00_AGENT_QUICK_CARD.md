@@ -64,7 +64,7 @@ Avant de modifier, vérifier la branche locale, les branches distantes, les PR e
 | Règle | Comment |
 |-------|---------|
 | Lire cette carte avant de coder | Tu es en train de le faire ✓ |
-| Se synchroniser avec main distant | `git fetch origin main; git checkout main; git pull` |
+| Se synchroniser avec main distant | `git fetch origin main` ; partir de `origin/main` dans une copie de travail dédiée |
 | Vérifier les stashes existants | `git stash list` — ne jamais les perdre |
 | S'assigner l'issue avant de coder | `gh issue edit <N> --add-assignee "@me"` |
 | Inclure `Closes #<N>` dans la description de PR | Fermeture automatique de l'issue |

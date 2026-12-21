@@ -20,6 +20,8 @@
 
 Les deux NXDOMAIN ont été recoupés auprès des résolveurs publics Google et Cloudflare. Les liens Workers permettent de voir les accueils, pas de créer un compte de test. Aucun compte, commande ou réservation n'a été créé en production ; **recette de bout en bout non exécutée**.
 
+**Voir les formulaires sans les soumettre :** [inscription Restauration sur le portail commun](https://leopardo-web-prod.leopardo-prod.workers.dev/business/signup?pack=restaurant&sector=restaurant&lang=fr) et [inscription Voyage sur le portail commun](https://leopardo-web-prod.leopardo-prod.workers.dev/business/signup?pack=agence-de-voyage&sector=travel&lang=fr), HTTP 200 en GET. Ceci ne répare pas les liens des vitrines ni ne prouve la soumission. Dans le checkout `adc1d4cbb`, la page `/business/signup` est présente dans le portail `front/web/src/app/`, pas dans les deux apps de vitrine autonomes. Le résolveur public Google renvoie aussi NXDOMAIN pour la cible de connexion `app.leopardo-rh.com`.
+
 ## Reprendre la recette
 
 1. Depuis chaque domaine client, confirmer DNS et HTTPS, puis relever la page visible, le métier, le lien réel et l'hôte final de **Créer mon espace** et **Se connecter**. Faire les premiers GET sans soumettre le formulaire. Faire un contrôle de langue sur le rendu, pas uniquement sur le paramètre URL.
