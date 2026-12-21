@@ -2328,7 +2328,8 @@
       "reason_adjustment": "Ajustement",
       "load_error": "Impossible de charger les crédits IA.",
       "checkout_error": "Impossible de créer la session de paiement des crédits IA."
-    }
+    },
+    "checkout_auth_required": "Connectez-vous à votre espace avant de souscrire un abonnement."
   },
   "contracts": {
     "list_subtitle": "Gestion des contrats employés : suivi des statuts, échéances et export PDF, branchée directement sur l'API RH.",
@@ -9968,7 +9969,29 @@
       "draft": "Brouillon",
       "error": "En erreur",
       "revoked": "Révoqué"
-    }
+    },
+    "identityTitle": "Connexion des opérateurs",
+    "identityHint": "Renseignez les identifiants publics des applications Google et Microsoft. Ces réglages servent au panneau web et aux applications admin mobiles.",
+    "identitySourceDatabase": "Stocké dans la plateforme",
+    "identitySourceEnvironment": "Valeurs du serveur",
+    "identityPublicIdsNote": "Les identifiants client OAuth et URI de redirection ne sont pas des secrets. Aucun secret OAuth ne doit être saisi ici.",
+    "identityNativeNote": "Les URI doivent correspondre exactement aux consoles des fournisseurs. Un changement de signature Android ou de schéma Google iOS impose aussi une nouvelle compilation mobile.",
+    "googleWebClientId": "Client ID web",
+    "googleAndroidClientId": "Client ID Android",
+    "googleIosClientId": "Client ID iOS",
+    "googleIosUrlScheme": "Schéma URL inversé Google iOS",
+    "microsoftClientId": "ID d’application",
+    "microsoftTenantId": "ID du tenant Microsoft (GUID)",
+    "microsoftWebRedirect": "URI de redirection web",
+    "microsoftAndroidRedirect": "URI de redirection Android",
+    "microsoftAndroidSignatureHash": "Empreinte de signature Android MSAL",
+    "microsoftIosRedirect": "URI de redirection iOS",
+    "identityReadOnly": "Votre rôle permet de consulter ces réglages, mais pas de les modifier.",
+    "identitySaving": "Enregistrement…",
+    "identitySave": "Enregistrer les connexions",
+    "identityLoadError": "Le réglage des connexions opérateur sera disponible après la mise à jour de l’API.",
+    "identitySaved": "Les connexions opérateur sont enregistrées.",
+    "identitySaveError": "Impossible d’enregistrer les connexions opérateur."
   },
   "homeQuickActionsTitle": "Actions rapides",
   "homeQuickActionsSubtitleNew": "Les premiers gestes vraiment utiles.",
@@ -10173,5 +10196,14 @@
   "startupOpeningWorkspace": "Ouverture de votre espace…",
   "startupSafeModeWarning": "Démarrage en mode sécurisé",
   "startupPartialInitWarning": "Initialisation partielle",
-  "startupContinue": "Continuer"
+  "startupContinue": "Continuer",
+  "platformSettingsStripePricePilotMonthly": "ID de prix Stripe · Pilot · mensuel",
+  "platformSettingsStripePricePilotAnnual": "ID de prix Stripe · Pilot · annuel",
+  "platformSettingsStripePriceOperationsMonthly": "ID de prix Stripe · Operations · mensuel",
+  "platformSettingsStripePriceOperationsAnnual": "ID de prix Stripe · Operations · annuel",
+  "platformSettingsStripePriceEnterpriseMonthly": "ID de prix Stripe · Enterprise · mensuel",
+  "platformSettingsStripePriceEnterpriseAnnual": "ID de prix Stripe · Enterprise · annuel",
+  "platformSettingsSecretKey": "Clé secrète",
+  "platformSettingsApiKey": "Clé API",
+  "platformSettingsWebhookSecret": "Secret du webhook"
 }

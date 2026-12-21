@@ -193,7 +193,7 @@
                   {{ t('auth.or_continue_with', 'Ou continuer avec') }}
                 </p>
                 <div v-if="googleClientId" class="flex justify-center">
-                  <div ref="googleButton" aria-label="Continuer avec Google"></div>
+                  <div ref="googleButton" :aria-label="t('auth.continue_with_google')"></div>
                 </div>
                 <button
                   v-if="microsoftConfigured"

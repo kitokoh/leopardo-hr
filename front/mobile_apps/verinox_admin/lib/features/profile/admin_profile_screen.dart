@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:leopardo_core/core/theme/app_typography.dart';
 import 'package:verinox_admin/core/admin_state.dart';
 import 'package:verinox_admin/core/widgets/admin_components.dart';
 
@@ -80,7 +81,7 @@ class _AdminProfileScreenState extends ConsumerState<AdminProfileScreen> {
                 const SizedBox(height: 6),
                 const Text(
                   'Operatör erişimini korumak için e-posta değişikliği ayrı bir doğrulama gerektirir.',
-                  style: TextStyle(color: Colors.black54, fontSize: 12),
+                  style: TextStyle(color: Colors.black54, fontSize: AppTypography.sizeCaptionLarge),
                 ),
                 if (_profileError != null) ...[
                   const SizedBox(height: 10),
@@ -140,7 +141,7 @@ class _AdminProfileScreenState extends ConsumerState<AdminProfileScreen> {
                 const SizedBox(height: 8),
                 const Text(
                   'En az 12 karakter ve bir rakam kullanın. Sunucu yaygın parolaları da engeller.',
-                  style: TextStyle(color: Colors.black54, fontSize: 12),
+                  style: TextStyle(color: Colors.black54, fontSize: AppTypography.sizeCaptionLarge),
                 ),
                 const SizedBox(height: 12),
                 TextField(

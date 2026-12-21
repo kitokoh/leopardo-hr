@@ -7,11 +7,10 @@ namespace App\Modules\Billing\Interfaces\Api\V1\Controllers;
 use App\Core\Auth\Domain\Models\AuditLog;
 use App\Http\Controllers\Controller;
 use App\Modules\Billing\Domain\Models\PaymentGatewaySetting;
+use App\Modules\Billing\Interfaces\Api\V1\Requests\UpdatePlatformPaymentGatewayRequest;
 use App\Shared\Contracts\Payments\PaymentGatewayConfigProviderInterface;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
-use Illuminate\Validation\Rule;
 use Throwable;
 
 /**
@@ -75,17 +74,9 @@ class PlatformPaymentGatewayController extends Controller
      * passerelle (upsert). Les secrets sont write-only : absents/vides = valeur
      * en base conservée.
      */
-    public function update(Request $request): JsonResponse
+    public function update(UpdatePlatformPaymentGatewayRequest $request): JsonResponse
     {
-        $validated = $request->validate([
-            'gateway' => ['required', Rule::in(PaymentGatewaySetting::GATEWAYS)],
-            'mode' => ['sometimes', Rule::in(PaymentGatewaySetting::MODES)],
-            'is_active' => ['sometimes', 'boolean'],
-            'config' => ['sometimes', 'array'],
-            'config.*' => ['nullable', 'string', 'max:255'],
-            'secrets' => ['sometimes', 'array'],
-            'secrets.*' => ['nullable', 'string', 'max:2000'],
-        ]);
+        $validated = $request->validated();
 
         $gateway = (string) $validated['gateway'];
 

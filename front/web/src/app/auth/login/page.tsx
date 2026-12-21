@@ -176,6 +176,7 @@ function resolveGoogleError(code: string, labels: CopyTree): string | null {
 
 function LoginInner() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -251,7 +252,7 @@ function LoginInner() {
     return () => {
       cancelled = true;
     };
-  }, [mounted, router]);
+  }, [mounted, router, searchParams]);
 
   useEffect(() => {
     applyDocumentLocale(locale);
@@ -435,7 +436,7 @@ function LoginInner() {
       setRetryAttempt(0);
       setSubmitting(false);
     }
-  }, [labels.login.errors.generic, labels.login.errors.missingUser, labels.login.errors.serviceUnavailable, locale, router]);
+  }, [labels.login.errors.generic, labels.login.errors.missingUser, labels.login.errors.serviceUnavailable, locale, router, searchParams]);
 
   /**
    * Issue #7479 — reprise après un /auth/me indisponible : on recharge le PROFIL
@@ -459,7 +460,7 @@ function LoginInner() {
     } finally {
       setSubmitting(false);
     }
-  }, [labels.login.errors.missingUser, router]);
+  }, [labels.login.errors.missingUser, router, searchParams]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -542,7 +543,7 @@ function LoginInner() {
     } finally {
       setSubmitting(false);
     }
-  }, [email, loginCode, labels.login.errors.missingUser, locale, router]);
+  }, [email, loginCode, labels.login.errors.missingUser, locale, router, searchParams]);
 
   const handleCodeSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -566,7 +567,6 @@ function LoginInner() {
     void performLogin(demoEmail, demoPassword, 'Web Demo');
   }, [performLogin]);
 
-  const searchParams = useSearchParams();
   const registered = searchParams.get('registered') === 'true';
   const registeredPlan = searchParams.get('plan');
   const googleErrorCode = searchParams.get('error');

@@ -193,7 +193,7 @@ class TenantPaymentProfileApiTest extends TestCase
         $this->assertNull($resolver->chargilyCredentialsForCompany((string) $company->id));
         $credentials = $resolver->chargilyCredentialsForProfile((string) $company->id, $profileId);
         $this->assertSame('test_tenant_secret_4581', $credentials['secret_key'] ?? null);
-        $this->assertSame('live', $credentials['mode'] ?? null);
+        $this->assertSame('live', $credentials['mode']);
 
         $this->postJson("/api/v1/billing/payment-profiles/{$profileId}/activate")
             ->assertOk()

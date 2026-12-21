@@ -128,7 +128,7 @@ class BillingControllerTest extends TestCase
         $company = Company::factory()->create();
         $manager = Employee::factory()->manager()->create(['company_id' => $company->id]);
 
-        Subscription::create([
+        $subscription = Subscription::create([
             'company_id' => $company->id,
             'plan' => 'business',
             'status' => 'cancelled',

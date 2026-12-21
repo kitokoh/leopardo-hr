@@ -540,3 +540,15 @@ Deux fichiers Flutter ont été touchés pour faire passer `Mobile Apps CI` au v
 3. sur `leopardo_pos_retail`, ouvrir l'écran « stock seul » → il s'affiche normalement (l'import retiré n'était référencé nulle part).
 
 **Vérifié** : `dart analyze` et `dart format --set-exit-if-changed` sur les deux paquets → verts. **Non vérifié ici** : le build APK complet (le sandbox n'a ni Flutter ni Android SDK) — la mesure est le job `Mobile Apps CI` de la PR.
+
+## 2026-12-15 — Accès opérateur et passerelles Verinox (#10659)
+
+Scénarios de parcours à exécuter sur les apps admin mobiles après configuration des fournisseurs et des secrets dans un environnement de test :
+
+1. Sur `leopardo_platform_admin`, ouvrir **Connecteurs → Connexion des opérateurs** avec un compte disposant de `connectors.manage` : vérifier les champs Google web/Android/iOS et Microsoft (client, tenant et URI de redirection), enregistrer, quitter puis rouvrir l'écran. Les identifiants publics doivent être relus sans exposer de secret OAuth.
+2. Avec un compte en lecture seule, ouvrir le même écran : les champs restent visibles, désactivés, et le message de permission explique que la configuration ne peut pas être modifiée.
+3. Sur un build Android configuré, démarrer une connexion Google ou Microsoft : le fournisseur doit revenir vers l'app et le profil doit être chargé. Sur un build sans configuration, le parcours doit afficher l'erreur d'identité lisible au lieu d'une page vide ou d'une exception.
+4. Dans **Réglages → Paiements**, configurer Stripe en mode test avec des identifiants de test, enregistrer, rouvrir : le mode et l'état sont conservés, les secrets restent masqués, et laisser un champ secret vide conserve la valeur enregistrée.
+5. Tenter une sauvegarde sans permission `platform.billing.manage` : l'API doit refuser la mutation et l'app doit afficher une erreur, sans annoncer un succès ni journaliser la valeur du secret.
+
+**Sécurité de test** : utiliser uniquement des identifiants de test dédiés. Ne pas mettre de secret dans une capture, un rapport, une issue ou un journal. Les URI de redirection doivent correspondre exactement à celles enregistrées chez le fournisseur.

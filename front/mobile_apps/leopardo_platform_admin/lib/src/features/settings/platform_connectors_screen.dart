@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:leopardo_core/core/theme/app_colors.dart';
+import 'package:leopardo_core/core/theme/app_typography.dart';
 import 'package:leopardo_core/core/widgets/glass_card.dart';
 import 'package:leopardo_core/core/widgets/mobile_surface.dart';
 import 'package:leopardo_core/l10n/l10n.dart';
@@ -79,7 +80,7 @@ class PlatformConnectorsScreen extends ConsumerWidget {
         GlassCard(
           child: Text(
             l10n.platformSettingsSecretsHint,
-            style: const TextStyle(fontSize: 13, height: 1.45),
+            style: const TextStyle(fontSize: AppTypography.sizeBodyCompact, height: 1.45),
           ),
         ),
       ],
@@ -115,7 +116,7 @@ class _ConnectorCard extends ConsumerWidget {
                 child: Text(
                   connection.label,
                   style: const TextStyle(
-                    fontSize: 17,
+                    fontSize: AppTypography.sizeBodyLarge,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -321,7 +322,7 @@ Future<void> _showConnectorForm(
                     alignment: Alignment.centerLeft,
                     child: Text(
                       l10n.platformSettingsSecretsHint,
-                      style: const TextStyle(fontSize: 12, height: 1.4),
+                      style: const TextStyle(fontSize: AppTypography.sizeCaptionLarge, height: 1.4),
                     ),
                   ),
                 ],

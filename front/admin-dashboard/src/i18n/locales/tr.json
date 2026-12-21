@@ -2534,7 +2534,8 @@
       "reason_adjustment": "Düzeltme",
       "load_error": "Yapay zeka kredileri yüklenemedi.",
       "checkout_error": "Yapay zeka kredisi ödeme oturumu oluşturulamadı."
-    }
+    },
+    "checkout_auth_required": "Abone olmadan önce çalışma alanınıza giriş yapın."
   },
   "contracts": {
     "list_subtitle": "Çalışan sözleşme yönetimi: durum takibi, son tarihler ve PDF dışa aktarma, doğrudan İK API'sine bağlı.",
@@ -8889,7 +8890,10 @@
         "price_operations_monthly": "Price ID — Operations · aylık",
         "price_operations_annual": "Price ID — Operations · yıllık",
         "price_enterprise_monthly": "Price ID — Enterprise · aylık",
-        "price_enterprise_annual": "Price ID — Enterprise · yıllık"
+        "price_enterprise_annual": "Price ID — Enterprise · yıllık",
+        "price_pilot": "Price ID — Pilot planı",
+        "price_operations": "Price ID — Operations planı",
+        "price_enterprise": "Price ID — Enterprise planı"
       },
       "chargily": {
         "api_key": "API anahtarı",
@@ -11712,7 +11716,7 @@
   "connectors": {
     "nav": "Bağlayıcılar",
     "title": "Bağlayıcılar",
-    "subtitle": "Platformun ödeme ve iletişim hizmetlerini yapılandırın, mevcut entegrasyonları görüntüleyin.",
+    "subtitle": "Dışarıya bağlı her şeyi tek yerde toplayın: platform bankaları ve hesapları ile mevcut entegrasyonlar.",
     "identityTitle": "Operatör girişi",
     "identityHint": "Google ve Microsoft uygulamalarının herkese açık kimliklerini girin. Bu ayarlar web panelinde ve mobil yönetici uygulamalarında kullanılır.",
     "identitySourceDatabase": "Platformda saklanıyor",
@@ -12040,5 +12044,14 @@
   "startupOpeningWorkspace": "Çalışma alanınız açılıyor…",
   "startupSafeModeWarning": "Güvenli modda başlatılıyor",
   "startupPartialInitWarning": "Kısmi başlatma",
-  "startupContinue": "Devam et"
+  "startupContinue": "Devam et",
+  "platformSettingsStripePricePilotMonthly": "Stripe fiyat kimliği · Pilot · aylık",
+  "platformSettingsStripePricePilotAnnual": "Stripe fiyat kimliği · Pilot · yıllık",
+  "platformSettingsStripePriceOperationsMonthly": "Stripe fiyat kimliği · Operations · aylık",
+  "platformSettingsStripePriceOperationsAnnual": "Stripe fiyat kimliği · Operations · yıllık",
+  "platformSettingsStripePriceEnterpriseMonthly": "Stripe fiyat kimliği · Enterprise · aylık",
+  "platformSettingsStripePriceEnterpriseAnnual": "Stripe fiyat kimliği · Enterprise · yıllık",
+  "platformSettingsSecretKey": "Gizli anahtar",
+  "platformSettingsApiKey": "API anahtarı",
+  "platformSettingsWebhookSecret": "Webhook gizli anahtarı"
 }

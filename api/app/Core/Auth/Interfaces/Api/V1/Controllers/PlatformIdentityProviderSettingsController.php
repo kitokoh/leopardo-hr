@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Core\Auth\Interfaces\Api\V1\Controllers;
 
 use App\Core\Auth\Infrastructure\Services\PlatformIdentityProviderSettingsRepository;
+use App\Core\Auth\Interfaces\Api\V1\Requests\UpdatePlatformIdentityProviderSettingsRequest;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Throwable;
 
@@ -50,21 +50,9 @@ final class PlatformIdentityProviderSettingsController extends Controller
         return response()->json(['data' => $this->repository->all()]);
     }
 
-    public function update(Request $request): JsonResponse
+    public function update(UpdatePlatformIdentityProviderSettingsRequest $request): JsonResponse
     {
-        $validated = $request->validate([
-            'settings' => ['required', 'array:google_web_client_id,google_android_client_id,google_ios_client_id,google_ios_reversed_client_id,microsoft_client_id,microsoft_tenant_id,microsoft_web_redirect_uri,microsoft_android_redirect_uri,microsoft_android_signature_hash,microsoft_ios_redirect_uri'],
-            'settings.google_web_client_id' => ['nullable', 'string', 'max:255'],
-            'settings.google_android_client_id' => ['nullable', 'string', 'max:255'],
-            'settings.google_ios_client_id' => ['nullable', 'string', 'max:255'],
-            'settings.google_ios_reversed_client_id' => ['nullable', 'string', 'max:255'],
-            'settings.microsoft_client_id' => ['nullable', 'string', 'max:255'],
-            'settings.microsoft_tenant_id' => ['nullable', 'uuid'],
-            'settings.microsoft_web_redirect_uri' => ['nullable', 'string', 'max:500'],
-            'settings.microsoft_android_redirect_uri' => ['nullable', 'string', 'max:500'],
-            'settings.microsoft_android_signature_hash' => ['nullable', 'string', 'max:128'],
-            'settings.microsoft_ios_redirect_uri' => ['nullable', 'string', 'max:500'],
-        ]);
+        $validated = $request->validated();
 
         try {
             $settings = $this->repository->save(

@@ -4134,3 +4134,17 @@ sandbox (ni `php` ni `vendor/`) : la mesure est le run CI de la PR.
 
 **Non couvert** — `check-mobile-manifest-routes.sh` vérifie l'alignement
 manifeste ↔ routeur, pas la navigation ; c'est ce test qui la couvre.
+
+## 2026-12-15 — Surfaces Verinox opérateur, authentification et paiement (#10659)
+
+| Parcours | Préconditions | Résultat attendu |
+|---|---|---|
+| Connexion opérateur Google / Microsoft | Client IDs, tenant et URI de redirection configurés ; compte autorisé chez le fournisseur | Retour vers l'origine prévue, session créée, profil chargé ; aucune donnée de secret dans l'URL ou le journal |
+| Configuration OAuth par rôle | Super-admin avec `connectors.manage`, puis utilisateur en lecture seule | Le super-admin peut enregistrer les identifiants publics ; le rôle lecture seule voit les valeurs sans contrôle de mutation actif |
+| Paramètres OAuth absents ou refusés | Environnement de test sans fournisseur ou avec URI incorrecte | Message d'erreur exploitable ; aucune redirection externe non autorisée et aucun écran bloqué |
+| Récupération du compte opérateur | E-mail de test, code valide, code expiré et code incorrect | Réponse anti-énumération, code à usage unique et expirant, session créée seulement après vérification correcte |
+| Paramètres de paiement Stripe | Permission `platform.billing.manage`, secrets dédiés de test | Le mode et l'activation sont persistés ; secrets masqués à la relecture ; champ secret vide conserve la valeur actuelle |
+| Accès de tenant au checkout | Deux sociétés de test avec deux sessions indépendantes | Chaque session ne peut créer ou consulter que le checkout de sa société ; une absence de session répond comme non authentifiée |
+| Retour de paiement | Checkout de test réussi, annulé et webhook rejoué | Le statut de souscription suit l'événement validé ; la répétition du webhook ne crée pas de double effet |
+
+Les scénarios impliquant OAuth ou paiement doivent tourner en sandbox avec des comptes et secrets dédiés. Ils ne constituent pas une autorisation de déploiement ni un test en production.

@@ -2534,7 +2534,8 @@
       "reason_adjustment": "Adjustment",
       "load_error": "Unable to load AI credits.",
       "checkout_error": "Unable to create the AI credit payment session."
-    }
+    },
+    "checkout_auth_required": "Sign in to your workspace before subscribing."
   },
   "contracts": {
     "list_subtitle": "Employee contract management: status tracking, expirations and PDF export, wired directly to the HR API.",
@@ -8889,7 +8890,10 @@
         "price_operations_monthly": "Price ID — Operations · monthly",
         "price_operations_annual": "Price ID — Operations · annual",
         "price_enterprise_monthly": "Price ID — Enterprise · monthly",
-        "price_enterprise_annual": "Price ID — Enterprise · annual"
+        "price_enterprise_annual": "Price ID — Enterprise · annual",
+        "price_pilot": "Price ID — Pilot plan",
+        "price_operations": "Price ID — Operations plan",
+        "price_enterprise": "Price ID — Enterprise plan"
       },
       "chargily": {
         "api_key": "API key",
@@ -11712,7 +11716,7 @@
   "connectors": {
     "nav": "Connectors",
     "title": "Connectors",
-    "subtitle": "Configure the platform’s payment and communication services and review the integrations already in place.",
+    "subtitle": "Centralise everything connected to the outside: your platform banks and accounts, plus the integrations already in place.",
     "identityTitle": "Operator sign-in",
     "identityHint": "Enter the public identifiers for Google and Microsoft apps. These settings are used by the web dashboard and mobile admin apps.",
     "identitySourceDatabase": "Stored on the platform",
@@ -12040,5 +12044,14 @@
   "startupOpeningWorkspace": "Opening your workspace…",
   "startupSafeModeWarning": "Starting in safe mode",
   "startupPartialInitWarning": "Partial initialization",
-  "startupContinue": "Continue"
+  "startupContinue": "Continue",
+  "platformSettingsStripePricePilotMonthly": "Stripe Price ID · Pilot · monthly",
+  "platformSettingsStripePricePilotAnnual": "Stripe Price ID · Pilot · annual",
+  "platformSettingsStripePriceOperationsMonthly": "Stripe Price ID · Operations · monthly",
+  "platformSettingsStripePriceOperationsAnnual": "Stripe Price ID · Operations · annual",
+  "platformSettingsStripePriceEnterpriseMonthly": "Stripe Price ID · Enterprise · monthly",
+  "platformSettingsStripePriceEnterpriseAnnual": "Stripe Price ID · Enterprise · annual",
+  "platformSettingsSecretKey": "Secret key",
+  "platformSettingsApiKey": "API key",
+  "platformSettingsWebhookSecret": "Webhook secret"
 }

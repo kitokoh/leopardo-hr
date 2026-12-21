@@ -2312,7 +2312,6 @@
     "checkout_sandbox_message": "Simüle edilmiş ödeme (sandbox modu). Karttan ücret alınmaz.",
     "checkout_unavailable": "Çevrimiçi ödeme geçici olarak kullanılamıyor. support@leopardo-rh.com adresinden destek ile iletişime geçin.",
     "checkout_failed": "Ödeme oturumu oluşturulamadı.",
-    "checkout_auth_required": "Abone olmadan önce çalışma alanınıza giriş yapın.",
     "redirect_url_invalid": "Yönlendirme URL'leri yetkili siteye ait olmalıdır.",
     "ai_credits": {
       "title": "Yapay zeka kredileri",
@@ -2329,7 +2328,8 @@
       "reason_adjustment": "Düzeltme",
       "load_error": "Yapay zeka kredileri yüklenemedi.",
       "checkout_error": "Yapay zeka kredisi ödeme oturumu oluşturulamadı."
-    }
+    },
+    "checkout_auth_required": "Abone olmadan önce çalışma alanınıza giriş yapın."
   },
   "contracts": {
     "list_subtitle": "Çalışan sözleşme yönetimi: durum takibi, son tarihler ve PDF dışa aktarma, doğrudan İK API'sine bağlı.",
@@ -9969,7 +9969,29 @@
       "draft": "Taslak",
       "error": "Hata",
       "revoked": "İptal edildi"
-    }
+    },
+    "identityTitle": "Operatör girişi",
+    "identityHint": "Google ve Microsoft uygulamalarının herkese açık kimliklerini girin. Bu ayarlar web panelinde ve mobil yönetici uygulamalarında kullanılır.",
+    "identitySourceDatabase": "Platformda saklanıyor",
+    "identitySourceEnvironment": "Sunucu değerleri",
+    "identityPublicIdsNote": "OAuth istemci kimlikleri ve yönlendirme URI’leri gizli değildir. Buraya OAuth istemci sırrı girmeyin.",
+    "identityNativeNote": "Yönlendirme URI’leri sağlayıcı konsollarındaki değerlerle tamamen aynı olmalıdır. Android imza karması veya Google iOS URL şeması değişirse mobil uygulama yeniden derlenmelidir.",
+    "googleWebClientId": "Web istemci kimliği",
+    "googleAndroidClientId": "Android istemci kimliği",
+    "googleIosClientId": "iOS istemci kimliği",
+    "googleIosUrlScheme": "Google iOS ters URL şeması",
+    "microsoftClientId": "Uygulama kimliği",
+    "microsoftTenantId": "Microsoft kiracı kimliği (GUID)",
+    "microsoftWebRedirect": "Web yönlendirme URI’si",
+    "microsoftAndroidRedirect": "Android yönlendirme URI’si",
+    "microsoftAndroidSignatureHash": "MSAL Android imza karması",
+    "microsoftIosRedirect": "iOS yönlendirme URI’si",
+    "identityReadOnly": "Rolünüz bu ayarları görüntüleyebilir ancak değiştiremez.",
+    "identitySaving": "Kaydediliyor…",
+    "identitySave": "Giriş ayarlarını kaydet",
+    "identityLoadError": "Operatör giriş ayarları API güncellemesinden sonra kullanılabilir.",
+    "identitySaved": "Operatör giriş ayarları kaydedildi.",
+    "identitySaveError": "Operatör giriş ayarları kaydedilemedi."
   },
   "homeQuickActionsTitle": "Hızlı işlemler",
   "homeQuickActionsSubtitleNew": "Gerçekten işe yarayan ilk adımlar.",
@@ -10174,5 +10196,14 @@
   "startupOpeningWorkspace": "Çalışma alanınız açılıyor…",
   "startupSafeModeWarning": "Güvenli modda başlatılıyor",
   "startupPartialInitWarning": "Kısmi başlatma",
-  "startupContinue": "Devam et"
+  "startupContinue": "Devam et",
+  "platformSettingsStripePricePilotMonthly": "Stripe fiyat kimliği · Pilot · aylık",
+  "platformSettingsStripePricePilotAnnual": "Stripe fiyat kimliği · Pilot · yıllık",
+  "platformSettingsStripePriceOperationsMonthly": "Stripe fiyat kimliği · Operations · aylık",
+  "platformSettingsStripePriceOperationsAnnual": "Stripe fiyat kimliği · Operations · yıllık",
+  "platformSettingsStripePriceEnterpriseMonthly": "Stripe fiyat kimliği · Enterprise · aylık",
+  "platformSettingsStripePriceEnterpriseAnnual": "Stripe fiyat kimliği · Enterprise · yıllık",
+  "platformSettingsSecretKey": "Gizli anahtar",
+  "platformSettingsApiKey": "API anahtarı",
+  "platformSettingsWebhookSecret": "Webhook gizli anahtarı"
 }

@@ -102,7 +102,7 @@ class BillingIsolationTest extends TestCase
             'company_id' => $companyB->id,
             'plan' => 'business',
             'status' => 'active',
-            'payment_method' => 'stripe',
+            'payment_method' => 'manual',
             'current_period_start' => now(),
             'current_period_end' => now()->addMonth(),
         ]);

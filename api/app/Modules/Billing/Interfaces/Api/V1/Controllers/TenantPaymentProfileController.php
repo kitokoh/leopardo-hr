@@ -8,10 +8,10 @@ use App\Http\Controllers\Controller;
 use App\Modules\Billing\Application\Actions\ActivateTenantPaymentProfile;
 use App\Modules\Billing\Application\Actions\SaveTenantPaymentProfile;
 use App\Modules\Billing\Domain\Models\TenantPaymentProfile;
+use App\Modules\Billing\Interfaces\Api\V1\Requests\StoreTenantPaymentProfileRequest;
+use App\Modules\Billing\Interfaces\Api\V1\Requests\UpdateTenantPaymentProfileRequest;
 use App\Shared\Contracts\Payments\TenantPaymentProfileUsageGuardInterface;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 
 /**
  * #7727 (BC-21 BILLING) — profils de paiement du tenant : CRUD + activation,
@@ -41,17 +41,9 @@ class TenantPaymentProfileController extends Controller
         return new JsonResponse(['data' => ['items' => $profiles]]);
     }
 
-    public function store(Request $request, SaveTenantPaymentProfile $save): JsonResponse
+    public function store(StoreTenantPaymentProfileRequest $request, SaveTenantPaymentProfile $save): JsonResponse
     {
-        $validated = $request->validate([
-            'type' => ['required', Rule::in(TenantPaymentProfile::TYPES)],
-            'label' => ['required', 'string', 'max:120'],
-            'details' => ['sometimes', 'array'],
-            'details.*' => ['nullable', 'string', 'max:255'],
-            'details.mode' => ['sometimes', 'required', 'string', Rule::in(['test', 'live'])],
-            'secrets' => ['sometimes', 'array'],
-            'secrets.*' => ['nullable', 'string', 'max:2000'],
-        ]);
+        $validated = $request->validated();
 
         $actorId = $request->user()?->getAuthIdentifier();
         $profile = $save->execute($validated, null, $actorId !== null ? (int) $actorId : null);
@@ -59,20 +51,13 @@ class TenantPaymentProfileController extends Controller
         return new JsonResponse(['data' => $profile->toApi()], 201);
     }
 
-    public function update(Request $request, int $id, SaveTenantPaymentProfile $save): JsonResponse
+    public function update(UpdateTenantPaymentProfileRequest $request, int $id, SaveTenantPaymentProfile $save): JsonResponse
     {
         // findOrFail SOUS scope tenant : 404 cross-tenant garanti.
         /** @var TenantPaymentProfile $profile */
         $profile = TenantPaymentProfile::query()->findOrFail($id);
 
-        $validated = $request->validate([
-            'label' => ['sometimes', 'string', 'max:120'],
-            'details' => ['sometimes', 'array'],
-            'details.*' => ['nullable', 'string', 'max:255'],
-            'details.mode' => ['sometimes', 'required', 'string', Rule::in(['test', 'live'])],
-            'secrets' => ['sometimes', 'array'],
-            'secrets.*' => ['nullable', 'string', 'max:2000'],
-        ]);
+        $validated = $request->validated();
 
         $profile = $save->execute($validated, $profile);
 

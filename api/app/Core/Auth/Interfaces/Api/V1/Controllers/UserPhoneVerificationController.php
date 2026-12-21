@@ -7,6 +7,8 @@ namespace App\Core\Auth\Interfaces\Api\V1\Controllers;
 use App\Core\Auth\Domain\Contracts\SmsCodeSenderContract;
 use App\Core\Auth\Domain\Models\AuditLog;
 use App\Core\Auth\Domain\Models\User;
+use App\Core\Auth\Interfaces\Api\V1\Requests\RequestUserPhoneVerificationCodeRequest;
+use App\Core\Auth\Interfaces\Api\V1\Requests\VerifyUserPhoneRequest;
 use App\Http\Controllers\Controller;
 use App\Shared\Contracts\Notification\WhatsAppConsentRevoker;
 use App\Support\PhoneNumber;
@@ -28,13 +30,9 @@ final class UserPhoneVerificationController extends Controller
 
     private const MAX_VERIFY_ATTEMPTS = 5;
 
-    public function request(Request $request, SmsCodeSenderContract $sms): JsonResponse
+    public function request(RequestUserPhoneVerificationCodeRequest $request, SmsCodeSenderContract $sms): JsonResponse
     {
-        $input = $request->validate([
-            'phone_e164' => ['required', 'string', 'max:20'],
-            'country' => ['nullable', 'string', 'size:2'],
-            'current_password' => ['required', 'string', 'max:1024'],
-        ]);
+        $input = $request->validated();
         /** @var User $user */
         $user = $request->user('user_api');
 
@@ -94,14 +92,9 @@ final class UserPhoneVerificationController extends Controller
         return new JsonResponse(['data' => ['code_sent' => true]], 202);
     }
 
-    public function verify(Request $request, WhatsAppConsentRevoker $whatsAppConsentRevoker): JsonResponse
+    public function verify(VerifyUserPhoneRequest $request, WhatsAppConsentRevoker $whatsAppConsentRevoker): JsonResponse
     {
-        $input = $request->validate([
-            'phone_e164' => ['required', 'string', 'max:20'],
-            'country' => ['nullable', 'string', 'size:2'],
-            'current_password' => ['required', 'string', 'max:1024'],
-            'code' => ['required', 'string', 'size:6', 'regex:/^[0-9]{6}$/'],
-        ]);
+        $input = $request->validated();
         /** @var User $authenticatedUser */
         $authenticatedUser = $request->user('user_api');
         if (! is_string($authenticatedUser->password_hash)

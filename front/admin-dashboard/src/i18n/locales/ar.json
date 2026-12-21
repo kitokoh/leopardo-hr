@@ -2532,7 +2532,8 @@
       "reason_adjustment": "تعديل",
       "load_error": "تعذر تحميل أرصدة الذكاء الاصطناعي.",
       "checkout_error": "تعذر إنشاء جلسة دفع أرصدة الذكاء الاصطناعي."
-    }
+    },
+    "checkout_auth_required": "سجّل الدخول إلى مساحة العمل قبل الاشتراك."
   },
   "contracts": {
     "list_subtitle": "إدارة عقود الموظفين: تتبع الحالات والاستحقاقات وتصدير PDF، مرتبطة مباشرة بواجهة برمجة تطبيقات الموارد البشرية.",
@@ -6653,8 +6654,8 @@
         "firstName": "الاسم الأول",
         "lastName": "الاسم الأخير",
         "email": "البريد الإلكتروني",
-    "emailChangeReauth": "أدخل كلمة المرور الحالية لتأكيد تغيير البريد الإلكتروني.",
-    "emailChangePasswordRequired": "أدخل كلمة المرور الحالية لتغيير البريد الإلكتروني.",
+        "emailChangeReauth": "أدخل كلمة المرور الحالية لتأكيد تغيير البريد الإلكتروني.",
+        "emailChangePasswordRequired": "أدخل كلمة المرور الحالية لتغيير البريد الإلكتروني.",
         "phone": "الهاتف",
         "message": "الرسالة",
         "consents": "الموافقات",
@@ -8889,7 +8890,10 @@
         "price_operations_monthly": "معرّف السعر — Operations · شهري",
         "price_operations_annual": "معرّف السعر — Operations · سنوي",
         "price_enterprise_monthly": "معرّف السعر — Enterprise · شهري",
-        "price_enterprise_annual": "معرّف السعر — Enterprise · سنوي"
+        "price_enterprise_annual": "معرّف السعر — Enterprise · سنوي",
+        "price_pilot": "معرّف السعر — خطة Pilot",
+        "price_operations": "معرّف السعر — خطة Operations",
+        "price_enterprise": "معرّف السعر — خطة Enterprise"
       },
       "chargily": {
         "api_key": "مفتاح API",
@@ -11712,7 +11716,7 @@
   "connectors": {
     "nav": "الموصّلات",
     "title": "الموصّلات",
-    "subtitle": "هيّئ خدمات الدفع والاتصال للمنصة واطّلع على عمليات التكامل الموجودة.",
+    "subtitle": "اجمع كل ما هو متصل بالخارج: بنوك المنصة وحساباتها، والتكاملات الموجودة مسبقًا.",
     "identityTitle": "تسجيل دخول المشغلين",
     "identityHint": "أدخل المعرفات العامة لتطبيقات Google وMicrosoft. تستخدم لوحة الويب وتطبيقات الإدارة المحمولة هذه الإعدادات.",
     "identitySourceDatabase": "محفوظ في المنصة",
@@ -12040,5 +12044,14 @@
   "startupOpeningWorkspace": "جارٍ فتح مساحتك…",
   "startupSafeModeWarning": "بدء التشغيل في الوضع الآمن",
   "startupPartialInitWarning": "تهيئة جزئية",
-  "startupContinue": "متابعة"
+  "startupContinue": "متابعة",
+  "platformSettingsStripePricePilotMonthly": "معرّف سعر Stripe · Pilot · شهري",
+  "platformSettingsStripePricePilotAnnual": "معرّف سعر Stripe · Pilot · سنوي",
+  "platformSettingsStripePriceOperationsMonthly": "معرّف سعر Stripe · Operations · شهري",
+  "platformSettingsStripePriceOperationsAnnual": "معرّف سعر Stripe · Operations · سنوي",
+  "platformSettingsStripePriceEnterpriseMonthly": "معرّف سعر Stripe · Enterprise · شهري",
+  "platformSettingsStripePriceEnterpriseAnnual": "معرّف سعر Stripe · Enterprise · سنوي",
+  "platformSettingsSecretKey": "المفتاح السري",
+  "platformSettingsApiKey": "مفتاح API",
+  "platformSettingsWebhookSecret": "سرّ Webhook"
 }

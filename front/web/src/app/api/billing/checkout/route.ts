@@ -130,11 +130,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
         {
           success: false,
           error: "AUTHENTICATION_REQUIRED",
-          message: i18nT(
-            locale,
-            "billing.checkout_auth_required",
-            "Connectez-vous à votre espace avant de souscrire un abonnement.",
-          ),
+          message: i18nT(locale, "billing.checkout_auth_required"),
         },
         { status: 401 },
       );

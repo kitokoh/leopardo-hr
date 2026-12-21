@@ -309,6 +309,7 @@ class BillingStatusWriteMigrationTest extends TestCase
         $subscription = Subscription::query()->where('company_id', $company->id)->firstOrFail();
         $periodEnd = $subscription->current_period_end;
 
+        self::assertNotNull($periodEnd);
         self::assertTrue($periodEnd->betweenIncluded(now()->addYear()->subMinutes(1), now()->addYear()->addMinutes(1)));
     }
 
@@ -332,9 +333,15 @@ class BillingStatusWriteMigrationTest extends TestCase
         ]);
 
         $subscription->refresh();
-        self::assertSame($periodStart->getTimestamp(), $subscription->current_period_start->getTimestamp());
-        self::assertSame($periodEnd->getTimestamp(), $subscription->current_period_end->getTimestamp());
-        self::assertSame($trialEnd->getTimestamp(), $subscription->trial_ends_at->getTimestamp());
+        $actualPeriodStart = $subscription->current_period_start;
+        $actualPeriodEnd = $subscription->current_period_end;
+        $actualTrialEnd = $subscription->trial_ends_at;
+        self::assertNotNull($actualPeriodStart);
+        self::assertNotNull($actualPeriodEnd);
+        self::assertNotNull($actualTrialEnd);
+        self::assertSame($periodStart->getTimestamp(), $actualPeriodStart->getTimestamp());
+        self::assertSame($periodEnd->getTimestamp(), $actualPeriodEnd->getTimestamp());
+        self::assertSame($trialEnd->getTimestamp(), $actualTrialEnd->getTimestamp());
         self::assertSame(SubscriptionStatus::Trial->value, $subscription->status);
     }
 

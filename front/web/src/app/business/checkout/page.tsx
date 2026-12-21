@@ -73,6 +73,14 @@ const PLAN_CONFIG = {
 
 type PlanKey = keyof typeof PLAN_CONFIG;
 
+function checkoutLoginHref(plan: string, billing: string): string {
+  const checkoutParams = new URLSearchParams({ plan, billing });
+  const loginParams = new URLSearchParams({
+    next: `/business/checkout?${checkoutParams.toString()}`,
+  });
+  return `/auth/login?${loginParams.toString()}`;
+}
+
 // Anciens slugs de plans (pré #2907) : redirigés vers les clés canoniques
 // pilot/operations/enterprise (#2977/#3919) — compat d'URLs, pas une vérité
 // produit. Le plan Free (0 €/mois, 5 employés) EXISTE au backend depuis la
@@ -457,7 +465,7 @@ function StepPayment({
 
         {loginRequired && (
           <Link
-            href={'/auth/login?next=' + encodeURIComponent('/business/checkout?plan=' + plan + '&billing=' + billing)}
+            href={checkoutLoginHref(plan, billing)}
             className="inline-flex items-center gap-2 rounded-xl border border-emerald-300 bg-white px-4 py-2.5 text-sm font-bold text-emerald-800 hover:bg-emerald-50 dark:bg-slate-900 dark:text-emerald-300"
           >
             {copy.payment.loginCta}

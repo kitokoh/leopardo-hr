@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:leopardo_core/core/theme/app_colors.dart';
+import 'package:leopardo_core/core/theme/app_typography.dart';
 import 'package:leopardo_core/core/widgets/glass_card.dart';
 import 'package:leopardo_core/core/widgets/mobile_surface.dart';
 import 'package:leopardo_core/l10n/l10n.dart';
@@ -47,7 +48,7 @@ class PaymentGatewaysScreen extends ConsumerWidget {
         GlassCard(
           child: Text(
             context.l10n.platformSettingsSecretsHint,
-            style: const TextStyle(fontSize: 13, height: 1.45),
+            style: const TextStyle(fontSize: AppTypography.sizeBodyCompact, height: 1.45),
           ),
         ),
       ],
@@ -84,7 +85,7 @@ class _GatewayCard extends ConsumerWidget {
                 child: Text(
                   gatewayName,
                   style: const TextStyle(
-                    fontSize: 18,
+                    fontSize: AppTypography.sizeSubtitle,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -129,7 +130,7 @@ class _GatewayCard extends ConsumerWidget {
             configuredSecrets.isEmpty
                 ? l10n.platformSettingsSourceNone
                 : '${l10n.platformSettingsEnabled}: ${configuredSecrets.join(', ')}',
-            style: const TextStyle(fontSize: 12),
+            style: const TextStyle(fontSize: AppTypography.sizeCaptionLarge),
           ),
           const SizedBox(height: 12),
           Align(
@@ -217,7 +218,7 @@ Future<void> _editGateway(
                   TextField(
                     controller: configControllers[key],
                     decoration: InputDecoration(
-                      labelText: _gatewayConfigLabel(key),
+                      labelText: _gatewayConfigLabel(key, l10n),
                     ),
                   ),
                 for (final key in secretKeys)
@@ -227,14 +228,14 @@ Future<void> _editGateway(
                     autocorrect: false,
                     enableSuggestions: false,
                     decoration: InputDecoration(
-                      labelText: _gatewaySecretLabel(key),
+                      labelText: _gatewaySecretLabel(key, l10n),
                       hintText: gateway.secrets[key]?.mask ?? '••••••••',
                     ),
                   ),
                 const SizedBox(height: 12),
                 Text(
                   l10n.platformSettingsSecretsHint,
-                  style: const TextStyle(fontSize: 12, height: 1.4),
+                  style: const TextStyle(fontSize: AppTypography.sizeCaptionLarge, height: 1.4),
                 ),
               ],
             ),
@@ -332,19 +333,19 @@ Future<void> _testGateway(
   }
 }
 
-String _gatewayConfigLabel(String key) => switch (key) {
-      'price_pilot_monthly' => 'Stripe Price ID · Pilot · monthly',
-      'price_pilot_annual' => 'Stripe Price ID · Pilot · annual',
-      'price_operations_monthly' => 'Stripe Price ID · Operations · monthly',
-      'price_operations_annual' => 'Stripe Price ID · Operations · annual',
-      'price_enterprise_monthly' => 'Stripe Price ID · Enterprise · monthly',
-      'price_enterprise_annual' => 'Stripe Price ID · Enterprise · annual',
+String _gatewayConfigLabel(String key, AppLocalizations l10n) => switch (key) {
+      'price_pilot_monthly' => l10n.platformSettingsStripePricePilotMonthly,
+      'price_pilot_annual' => l10n.platformSettingsStripePricePilotAnnual,
+      'price_operations_monthly' => l10n.platformSettingsStripePriceOperationsMonthly,
+      'price_operations_annual' => l10n.platformSettingsStripePriceOperationsAnnual,
+      'price_enterprise_monthly' => l10n.platformSettingsStripePriceEnterpriseMonthly,
+      'price_enterprise_annual' => l10n.platformSettingsStripePriceEnterpriseAnnual,
       _ => key,
     };
 
-String _gatewaySecretLabel(String key) => switch (key) {
-      'secret_key' => 'Secret key',
-      'api_key' => 'API key',
-      'webhook_secret' => 'Webhook secret',
+String _gatewaySecretLabel(String key, AppLocalizations l10n) => switch (key) {
+      'secret_key' => l10n.platformSettingsSecretKey,
+      'api_key' => l10n.platformSettingsApiKey,
+      'webhook_secret' => l10n.platformSettingsWebhookSecret,
       _ => key,
     };

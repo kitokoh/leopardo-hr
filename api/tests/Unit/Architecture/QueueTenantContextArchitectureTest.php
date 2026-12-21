@@ -52,6 +52,12 @@ class QueueTenantContextArchitectureTest extends TestCase
         // contexte du tenant nouvellement provisionné).
         \App\Jobs\ProvisionDemoTenantJob::class => 'plateforme : provisionne le tenant, aucun contexte préexistant',
 
+        // Jobs plateforme : ils n'accèdent qu'aux tables publiques des
+        // opérateurs et tickets de support, hors schéma tenant.
+        \App\Core\Auth\Infrastructure\Jobs\SendPlatformPasswordResetEmailJob::class => 'plateforme : réinitialisation d’un compte super-admin stockée dans les tables publiques',
+        \App\Modules\Platform\Infrastructure\Jobs\SendVerinoxSupportReplyViaPlatformSmtpJob::class => 'plateforme : réponse stockée dans public.platform_support_messages',
+        \App\Modules\Platform\Infrastructure\Jobs\SendVerinoxSupportReplyWhatsAppJob::class => 'plateforme : réponse au ticket par connecteur WhatsApp plateforme, sans lecture tenant',
+
         // Listeners queued : l'événement transporte les modèles sérialisés
         // et les écritures sont filtrées par company_id. Dette connue pour le
         // mode « schema » (#7649) — à convertir en TenantScopedJob si un

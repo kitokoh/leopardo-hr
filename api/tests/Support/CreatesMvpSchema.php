@@ -1767,6 +1767,30 @@ trait CreatesMvpSchema
             });
         }
 
+        if (! Schema::hasTable('public.platform_identity_provider_settings')) {
+            Schema::create('public.platform_identity_provider_settings', function (Blueprint $table): void {
+                $table->unsignedSmallInteger('id')->primary();
+                $table->text('settings');
+                $table->string('updated_by', 180)->nullable();
+                $table->timestampTz('created_at')->useCurrent();
+                $table->timestampTz('updated_at')->useCurrent();
+            });
+        }
+
+        // Public user phone identity (#8736). The fixture may already be
+        // marked ready when this migration is added, so keep it additive.
+        if (Schema::hasTable('public.users') && ! Schema::hasColumn('public.users', 'phone_e164')) {
+            Schema::table('public.users', function (Blueprint $table): void {
+                $table->string('phone_e164', 16)->nullable();
+            });
+        }
+        if (Schema::hasTable('public.users')) {
+            DB::statement(
+                'CREATE UNIQUE INDEX IF NOT EXISTS users_phone_e164_unique '
+                .'ON public.users (phone_e164) WHERE phone_e164 IS NOT NULL'
+            );
+        }
+
         if (! Schema::hasTable('public.platform_support_messages')) {
             Schema::create('public.platform_support_messages', function (Blueprint $table): void {
                 $table->id();

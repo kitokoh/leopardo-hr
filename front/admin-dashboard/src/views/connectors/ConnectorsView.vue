@@ -29,31 +29,31 @@
         <div class="flex flex-wrap items-start justify-between gap-3">
           <div>
             <h2 class="text-lg font-semibold text-slate-900 dark:text-white">
-              {{ t('connectors.identityTitle', 'Connexion des opérateurs') }}
+              {{ t('connectors.identityTitle') }}
             </h2>
             <p class="mt-1 max-w-3xl text-sm text-slate-500 dark:text-slate-400">
-              {{ t('connectors.identityHint', 'Renseignez les identifiants publics des applications Google et Microsoft. Ces réglages servent au panneau web et aux applications admin mobiles.') }}
+              {{ t('connectors.identityHint') }}
             </p>
           </div>
           <span class="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
             {{ identitySettingsSource === 'database'
-              ? t('connectors.identitySourceDatabase', 'Stocké dans la plateforme')
-              : t('connectors.identitySourceEnvironment', 'Valeurs du serveur') }}
+              ? t('connectors.identitySourceDatabase')
+              : t('connectors.identitySourceEnvironment') }}
           </span>
         </div>
 
         <p class="text-xs text-slate-500 dark:text-slate-400">
-          {{ t('connectors.identityPublicIdsNote', 'Les identifiants client OAuth et URI de redirection ne sont pas des secrets. Aucun secret OAuth ne doit être saisi ici.') }}
+          {{ t('connectors.identityPublicIdsNote') }}
         </p>
         <p class="text-xs text-slate-500 dark:text-slate-400">
-          {{ t('connectors.identityNativeNote', 'Les URI doivent correspondre exactement aux consoles des fournisseurs. Un changement de signature Android ou de schéma Google iOS impose aussi une nouvelle compilation mobile.') }}
+          {{ t('connectors.identityNativeNote') }}
         </p>
 
         <form class="grid gap-6 xl:grid-cols-2" @submit.prevent="saveIdentityProviderSettings">
           <fieldset class="space-y-3" :disabled="!canManageConnectors || !identitySettingsAvailable || savingIdentitySettings">
             <legend class="mb-3 text-sm font-bold text-slate-800 dark:text-slate-100">Google</legend>
             <label v-for="field in googleIdentityFields" :key="field.key" class="block text-sm font-medium text-slate-700 dark:text-slate-300">
-              {{ t(field.labelKey, field.fallback) }}
+              {{ t(field.labelKey) }}
               <input
                 v-model.trim="identitySettings[field.key]"
                 type="text"
@@ -68,7 +68,7 @@
           <fieldset class="space-y-3" :disabled="!canManageConnectors || !identitySettingsAvailable || savingIdentitySettings">
             <legend class="mb-3 text-sm font-bold text-slate-800 dark:text-slate-100">Microsoft Entra ID</legend>
             <label v-for="field in microsoftIdentityFields" :key="field.key" class="block text-sm font-medium text-slate-700 dark:text-slate-300">
-              {{ t(field.labelKey, field.fallback) }}
+              {{ t(field.labelKey) }}
               <input
                 v-model.trim="identitySettings[field.key]"
                 type="text"
@@ -85,13 +85,13 @@
           </p>
           <div class="flex flex-wrap items-center justify-between gap-3 xl:col-span-2">
             <p v-if="!canManageConnectors" class="text-xs text-amber-700 dark:text-amber-300">
-              {{ t('connectors.identityReadOnly', 'Votre rôle permet de consulter ces réglages, mais pas de les modifier.') }}
+              {{ t('connectors.identityReadOnly') }}
             </p>
             <span v-else></span>
             <button v-if="canManageConnectors" type="submit" class="btn-primary" :disabled="!identitySettingsAvailable || savingIdentitySettings">
               {{ savingIdentitySettings
-                ? t('connectors.identitySaving', 'Enregistrement…')
-                : t('connectors.identitySave', 'Enregistrer les connexions') }}
+                ? t('connectors.identitySaving')
+                : t('connectors.identitySave') }}
             </button>
           </div>
         </form>
@@ -453,18 +453,18 @@ const identitySettings = reactive({
 })
 
 const googleIdentityFields = [
-  { key: 'google_web_client_id', labelKey: 'connectors.googleWebClientId', fallback: 'Client ID web' },
-  { key: 'google_android_client_id', labelKey: 'connectors.googleAndroidClientId', fallback: 'Client ID Android' },
-  { key: 'google_ios_client_id', labelKey: 'connectors.googleIosClientId', fallback: 'Client ID iOS' },
-  { key: 'google_ios_reversed_client_id', labelKey: 'connectors.googleIosUrlScheme', fallback: 'Schéma URL inversé Google iOS', maxLength: 255 },
+  { key: 'google_web_client_id', labelKey: 'connectors.googleWebClientId' },
+  { key: 'google_android_client_id', labelKey: 'connectors.googleAndroidClientId' },
+  { key: 'google_ios_client_id', labelKey: 'connectors.googleIosClientId' },
+  { key: 'google_ios_reversed_client_id', labelKey: 'connectors.googleIosUrlScheme', maxLength: 255 },
 ]
 const microsoftIdentityFields = [
-  { key: 'microsoft_client_id', labelKey: 'connectors.microsoftClientId', fallback: 'ID d’application' },
-  { key: 'microsoft_tenant_id', labelKey: 'connectors.microsoftTenantId', fallback: 'ID du tenant Microsoft (GUID)' },
-  { key: 'microsoft_web_redirect_uri', labelKey: 'connectors.microsoftWebRedirect', fallback: 'URI de redirection web', maxLength: 500 },
-  { key: 'microsoft_android_redirect_uri', labelKey: 'connectors.microsoftAndroidRedirect', fallback: 'URI de redirection Android', maxLength: 500 },
-  { key: 'microsoft_android_signature_hash', labelKey: 'connectors.microsoftAndroidSignatureHash', fallback: 'Empreinte de signature Android MSAL', maxLength: 128 },
-  { key: 'microsoft_ios_redirect_uri', labelKey: 'connectors.microsoftIosRedirect', fallback: 'URI de redirection iOS', maxLength: 500 },
+  { key: 'microsoft_client_id', labelKey: 'connectors.microsoftClientId' },
+  { key: 'microsoft_tenant_id', labelKey: 'connectors.microsoftTenantId' },
+  { key: 'microsoft_web_redirect_uri', labelKey: 'connectors.microsoftWebRedirect', maxLength: 500 },
+  { key: 'microsoft_android_redirect_uri', labelKey: 'connectors.microsoftAndroidRedirect', maxLength: 500 },
+  { key: 'microsoft_android_signature_hash', labelKey: 'connectors.microsoftAndroidSignatureHash', maxLength: 128 },
+  { key: 'microsoft_ios_redirect_uri', labelKey: 'connectors.microsoftIosRedirect', maxLength: 500 },
 ]
 
 const canManageConnectors = computed(() => authStore.hasPermission('connectors.manage'))
@@ -592,7 +592,6 @@ async function load() {
     } catch {
       identitySettingsError.value = t(
         'connectors.identityLoadError',
-        'Le réglage des connexions opérateur sera disponible après la mise à jour de l’API.',
       )
     }
   } catch (err) {
