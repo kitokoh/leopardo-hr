@@ -1108,6 +1108,24 @@ jobs:
           cache: 'npm'
           cache-dependency-path: 'front/web/package-lock.json'
 
+      - name: Cloudflare active versions before publication
+        id: before_publish
+        if: needs.verify.outputs.targeted == 'true'
+        shell: bash
+        env:
+          WORKER_NAME: ${{ matrix.worker_name }}
+        run: |
+          set -euo pipefail
+          [[ -n "${CLOUDFLARE_API_TOKEN}" && "${CLOUDFLARE_ACCOUNT_ID}" =~ ^[a-fA-F0-9]{32}$ && "${WORKER_NAME}" =~ ^[a-z0-9-]+$ ]]
+          DEPLOYMENT=$(curl --fail --silent --show-error --max-time 20 \
+            -H "Authorization: Bearer ${CLOUDFLARE_API_TOKEN}" \
+            "https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/workers/scripts/${WORKER_NAME}/deployments" |
+            node infra/cloudflare/read-active-worker-deployment.mjs)
+          {
+            echo "### Cloudflare active versions before publication: ${WORKER_NAME}"
+            echo "${DEPLOYMENT}"
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+
       - name: Build & deploy ${{ matrix.vertical }} to Cloudflare Workers
         id: deploy
         env:
@@ -1144,6 +1162,24 @@ jobs:
         run: |
           set -euo pipefail
           node infra/cloudflare/smoke-professional-surface.mjs "${SURFACE}" "${SITE_URL}" "${PORTAL_URL}" "${DASHBOARD_URL}" | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Cloudflare active versions after publication attempt
+        id: after_publish
+        if: always() && needs.verify.outputs.targeted == 'true' && steps.before_publish.outcome == 'success' && steps.deploy.outcome != 'skipped'
+        shell: bash
+        env:
+          WORKER_NAME: ${{ matrix.worker_name }}
+        run: |
+          set -euo pipefail
+          [[ -n "${CLOUDFLARE_API_TOKEN}" && "${CLOUDFLARE_ACCOUNT_ID}" =~ ^[a-fA-F0-9]{32}$ && "${WORKER_NAME}" =~ ^[a-z0-9-]+$ ]]
+          DEPLOYMENT=$(curl --fail --silent --show-error --max-time 20 \
+            -H "Authorization: Bearer ${CLOUDFLARE_API_TOKEN}" \
+            "https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/workers/scripts/${WORKER_NAME}/deployments" |
+            node infra/cloudflare/read-active-worker-deployment.mjs)
+          {
+            echo "### Cloudflare active versions after publication attempt: ${WORKER_NAME}"
+            echo "${DEPLOYMENT}"
+          } | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Register GitHub Deployment (surface-${{ matrix.vertical }})
         if: success()

@@ -1,0 +1,32 @@
+import { readFileSync } from 'node:fs';
+import { pathToFileURL } from 'node:url';
+
+const uuid = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+
+/** Cloudflare lists the deployment currently serving traffic first. */
+export function selectActiveWorkerDeployment(response) {
+  const active = response?.success === true && response.result?.deployments?.[0];
+  if (!active || typeof active.id !== 'string' || !uuid.test(active.id) ||
+      !Array.isArray(active.versions) || !active.versions.length) {
+    throw new Error('Version Cloudflare active non établie ; ne pas publier.');
+  }
+
+  const versions = active.versions.map(({ version_id, percentage }) => {
+    if (typeof version_id !== 'string' || !uuid.test(version_id) ||
+        typeof percentage !== 'number' || !Number.isFinite(percentage) || percentage < 0 || percentage > 100) {
+      throw new Error('Répartition Cloudflare non valide ; ne pas publier.');
+    }
+    return { version_id, percentage };
+  });
+  if (new Set(versions.map(({ version_id }) => version_id)).size !== versions.length ||
+      Math.abs(versions.reduce((sum, { percentage }) => sum + percentage, 0) - 100) >= 1e-6) {
+    throw new Error('Répartition Cloudflare incomplète ou dupliquée ; ne pas publier.');
+  }
+  return { id: active.id, versions };
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const active = selectActiveWorkerDeployment(JSON.parse(readFileSync(0, 'utf8')));
+  console.log(`Deployment: ${active.id}`);
+  for (const version of active.versions) console.log(`- Version ${version.version_id}: ${version.percentage}%`);
+}

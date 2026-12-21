@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { surfacePlan, httpsOrigin } from './plan-surface-release.mjs';
 import { smokeSurface } from './smoke-professional-surface.mjs';
+import { selectActiveWorkerDeployment } from './read-active-worker-deployment.mjs';
 
 test('targeted plan only selects requested Workers, never shared apps or API', () => {
   assert.deepEqual(surfacePlan('zeat-only').include.map(x => x.vertical), ['restaurant']);
@@ -83,4 +84,20 @@ test('Gvoyage keeps its own travel pack, visible login profile and no restaurant
       : loginForm.replace('Espace Direction', 'Espace Voyages'),
   ));
   assert.equal(result.label, 'Gvoyage');
+});
+
+test('captures active Worker history without emitting author metadata', () => {
+  const id='91000000-0000-4000-b000-000000000001';
+  const a='91000000-0000-4000-b000-000000000002';
+  const b='91000000-0000-4000-b000-000000000003';
+  const versions=[{version_id:a,percentage:75},{version_id:b,percentage:25}];
+  const envelope = {success:true,result:{deployments:[{id,versions,author_email:'sample@example.invalid'},{id:b, versions:[]}]}};
+  assert.deepEqual(selectActiveWorkerDeployment(envelope), {id,versions});
+  assert.throws(() => selectActiveWorkerDeployment({...envelope,success:false}));
+  assert.throws(() => selectActiveWorkerDeployment({success:true,result:{deployments:[]}}));
+  for (const bad of [
+    [{version_id:a,percentage:99}],
+    [{version_id:a,percentage:60},{version_id:a,percentage:40}],
+    [{version_id:'bad',percentage:100}]
+  ]) assert.throws(() => selectActiveWorkerDeployment({success:true,result:{deployments:[{id,versions:bad}]}}));
 });
