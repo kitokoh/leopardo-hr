@@ -476,69 +476,48 @@ jobs:
           }
           echo "Configuration de production autonome du VDS détectée; aucun secret Render consulté."
 
-  # ───────────────────────────────────────────────────────────────────────────
-  # 1. Build & Push API Docker Image (GHCR) — partagée par API, Worker, Scheduler
-  # ───────────────────────────────────────────────────────────────────────────
-  build-api-image:
-    name: Build & publish API image (GHCR)
+  # API: consume the immutable digest from Release - Leopardo; never rebuild the tag here.
+  resolve-api-image:
+    name: Resolve published API image manifest (read-only)
     needs: verify
     if: needs.verify.outputs.deploy_api == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 20
     permissions:
       contents: read
-      packages: write
     outputs:
-      image_ref: ${{ steps.meta.outputs.image_ref }}
+      image_ref: ${{ steps.manifest.outputs.image_ref }}
     steps:
-      - name: Checkout tag
+      - name: Checkout verified workflow tooling
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           lfs: false
-          ref: ${{ needs.verify.outputs.tag }}
-          fetch-depth: 1
+          ref: ${{ github.workflow_sha }}
+          persist-credentials: false
+          sparse-checkout: |
+            dev-hub/tools/fetch-release-image.sh
+            infra/vps/scripts/read_release_manifest.py
+          sparse-checkout-cone-mode: false
 
-      - name: Set image ref
-        id: meta
+      - name: Resolve immutable API image for the verified release
+        id: manifest
         shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.verify.outputs.tag }}
+          REVISION: ${{ needs.verify.outputs.tag_commit }}
         run: |
           set -euo pipefail
-          REPO_LOWER="$(echo "${GITHUB_REPOSITORY}" | tr '[:upper:]' '[:lower:]')"
-          echo "image_ref=ghcr.io/${REPO_LOWER}:${{ needs.verify.outputs.tag }}" >> "$GITHUB_OUTPUT"
-          echo "repo_lower=${REPO_LOWER}" >> "$GITHUB_OUTPUT"
-
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
-
-      - name: Log in to GHCR
-        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Build and push production API image
-        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
-        with:
-          context: .
-          file: ./api/Dockerfile.prod
-          push: true
-          tags: |
-            ghcr.io/${{ steps.meta.outputs.repo_lower }}:${{ needs.verify.outputs.tag }}
-            ghcr.io/${{ steps.meta.outputs.repo_lower }}:latest
-          labels: |
-            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
-            org.opencontainers.image.version=${{ needs.verify.outputs.tag }}
-            org.opencontainers.image.revision=${{ needs.verify.outputs.tag_commit }}
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+          IMAGE_REF=$(bash dev-hub/tools/fetch-release-image.sh "${TAG}" "${REVISION}")
+          echo "image_ref=${IMAGE_REF}" >> "$GITHUB_OUTPUT"
+          echo "API release ${TAG}: deployment manifest matches verified commit ${REVISION}."
 
   # ───────────────────────────────────────────────────────────────────────────
   # 2. Déploiement API + Postgres + Redis + Worker + Scheduler sur Ubuntu VDS
   # ───────────────────────────────────────────────────────────────────────────
   deploy-api-vps:
     name: Deploy API stack to Ubuntu VDS (prod)
-    needs: [verify, build-api-image]
+    needs: [verify, resolve-api-image]
     if: needs.verify.outputs.deploy_api == 'true'
     runs-on: ubuntu-latest
     # The first cold pull of v4.35.0 took 24m before the pre-deploy backup
@@ -676,7 +655,7 @@ jobs:
           VPS_USER: ${{ secrets.VPS_USER }}
           VPS_SSH_PORT: ${{ secrets.VPS_SSH_PORT }}
           TAG: ${{ needs.verify.outputs.tag }}
-          IMAGE_REF: ${{ needs.build-api-image.outputs.image_ref }}
+          IMAGE_REF: ${{ needs.resolve-api-image.outputs.image_ref }}
         run: |
           set -euo pipefail
           PORT="${VPS_SSH_PORT:-22}"
@@ -1199,7 +1178,7 @@ jobs:
     name: Production deployment verdict
     needs:
       - verify
-      - build-api-image
+      - resolve-api-image
       - deploy-api-vps
       - deploy-admin-prod
       - deploy-kiosk-prod
@@ -1222,7 +1201,7 @@ jobs:
             echo "| Cible | Résultat |"
             echo "|---|---|"
             echo "| Verify tag & checks | \`${{ needs.verify.result }}\` |"
-            echo "| API Docker image (GHCR) | \`${{ needs.build-api-image.result }}\` |"
+            echo "| Manifeste image API (GHCR) | \`${{ needs.resolve-api-image.result }}\` |"
             echo "| API + Postgres + Redis + Worker + Scheduler (Ubuntu VDS) | \`${{ needs.deploy-api-vps.result }}\` |"
             echo "| Admin Dashboard (Cloudflare Pages) | \`${{ needs.deploy-admin-prod.result }}\` |"
             echo "| ZKTeco Kiosk (Cloudflare Pages) | \`${{ needs.deploy-kiosk-prod.result }}\` |"
@@ -1239,7 +1218,7 @@ jobs:
 
           for r in \
             "${{ needs.verify.result }}" \
-            "${{ needs.build-api-image.result }}" \
+            "${{ needs.resolve-api-image.result }}" \
             "${{ needs.deploy-api-vps.result }}" \
             "${{ needs.deploy-admin-prod.result }}" \
             "${{ needs.deploy-kiosk-prod.result }}" \

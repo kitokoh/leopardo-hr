@@ -18,7 +18,7 @@ env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
 
 concurrency:
-  group: release-${{ github.workflow }}-${{ github.ref }}
+  group: release-${{ github.workflow }}-${{ inputs.tag || github.ref_name }}
   cancel-in-progress: false
 
 jobs:
@@ -26,6 +26,9 @@ jobs:
     timeout-minutes: 30
     name: Create GitHub Release
     runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.tag.outputs.tag }}
+      tag_commit: ${{ steps.verify.outputs.tag_commit }}
 
     steps:
       - name: Checkout code
@@ -37,12 +40,11 @@ jobs:
       - name: Resolve tag
         id: tag
         shell: bash
+        env:
+          REQUESTED_TAG: ${{ inputs.tag }}
         run: |
-          if [[ "${{ github.event_name }}" == "workflow_dispatch" ]]; then
-            TAG="${{ github.event.inputs.tag }}"
-          else
-            TAG="${GITHUB_REF_NAME}"
-          fi
+          set -euo pipefail
+          TAG="${REQUESTED_TAG:-${GITHUB_REF_NAME}}"
 
           # Audit #1712 : refus des tags invalides (injection / typos).
           if [[ ! "${TAG}" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
@@ -300,18 +302,25 @@ jobs:
       packages: write          # requis pour ghcr.io
 
     steps:
-      - name: Checkout
+      - name: Checkout verified release commit
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
+          ref: ${{ needs.create-release.outputs.tag_commit }}
           fetch-depth: 0
 
-      - name: Resolve tag
-        id: tag
+      - name: Verify build context matches the verified release
+        shell: bash
+        env:
+          RELEASE_TAG: ${{ needs.create-release.outputs.tag }}
+          RELEASE_SHA: ${{ needs.create-release.outputs.tag_commit }}
         run: |
-          if [ -n "${{ github.event.inputs.tag }}" ]; then
-            echo "tag=${{ github.event.inputs.tag }}" >> "$GITHUB_OUTPUT"
-          else
-            echo "tag=${GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
+          set -euo pipefail
+          [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          [[ "$RELEASE_SHA" =~ ^[0-9a-f]{40}$ ]]
+          if [[ "$(git rev-parse HEAD)" != "$RELEASE_SHA" ||
+                "$(git rev-parse "refs/tags/${RELEASE_TAG}^{commit}")" != "$RELEASE_SHA" ]]; then
+            echo "::error::Build checkout or release tag does not match the verified commit."
+            exit 1
           fi
 
       - name: Set up Buildx
@@ -332,25 +341,32 @@ jobs:
           file: ./api/Dockerfile.prod
           push: true
           tags: |
-            ghcr.io/${{ github.repository }}:${{ steps.tag.outputs.tag }}
+            ghcr.io/${{ github.repository }}:${{ needs.create-release.outputs.tag }}
             ghcr.io/${{ github.repository }}:latest
           labels: |
             org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
-            org.opencontainers.image.version=${{ steps.tag.outputs.tag }}
-            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.version=${{ needs.create-release.outputs.tag }}
+            org.opencontainers.image.revision=${{ needs.create-release.outputs.tag_commit }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
       - name: Attach deployment manifest to the release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          TAG: ${{ steps.tag.outputs.tag }}
+          TAG: ${{ needs.create-release.outputs.tag }}
           DIGEST: ${{ steps.build.outputs.digest }}
+          RELEASE_SHA: ${{ needs.create-release.outputs.tag_commit }}
+        shell: bash
         run: |
+          set -euo pipefail
+          if [[ ! "$DIGEST" =~ ^sha256:[0-9a-f]{64}$ ]]; then
+            echo "::error::Build did not publish a valid image digest."
+            exit 1
+          fi
           cat > /tmp/deploy-manifest.txt <<EOF
           image: ghcr.io/${{ github.repository }}:${TAG}
           digest: ${DIGEST}
           built: $(date -u +%Y-%m-%dT%H:%M:%SZ)
-          revision: ${{ github.sha }}
+          revision: ${RELEASE_SHA}
           EOF
           gh release upload "${TAG}" /tmp/deploy-manifest.txt --clobber
