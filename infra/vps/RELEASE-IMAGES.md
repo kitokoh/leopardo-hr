@@ -22,3 +22,13 @@ python3 infra/vps/scripts/read_release_manifest.py \
 La sortie standard est uniquement l'image `ghcr.io/…@sha256:…`. Le parseur rejette une identité qui diverge, une taille supérieure à 1 Kio, tout champ absent, dupliqué, inconnu ou invalide, et n'écrit aucune référence candidate sur erreur. Utiliser les valeurs attendues du job de vérification, jamais des valeurs dérivées du manifeste lui-même. Ce contrôle ne remplace pas la vérification du tag GitHub ni l'accès en lecture au digest de la registry.
 
 Commande de test hors ligne : `python3 infra/vps/scripts/test_read_release_manifest.py`.
+
+### Workflow handoff
+
+The production deploy job resolves the image from the exact GitHub Release
+created by `Release - Leopardo` for the verified tag and commit. It does not
+build or overwrite GHCR tags. If the release or its single manifest asset
+does not arrive within the bounded read-only wait, rerun API-only for the
+same verified tag after release publication has finished. Rejected or
+unavailable manifests stop the API job before SSH. The canonical digest is
+passed to the VDS release script; no mutable deployment fallback is allowed.
