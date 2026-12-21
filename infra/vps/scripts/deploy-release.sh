@@ -14,6 +14,13 @@ BASE_DIR="/opt/leopardo"
 ENV_FILE="${BASE_DIR}/.env"
 RELEASE_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
 COMPOSE_FILE="${RELEASE_DIR}/infra/vps/docker-compose.prod.yml"
+# shellcheck source=release-image.sh
+source "${RELEASE_DIR}/infra/vps/scripts/release-image.sh"
+IMAGE_REPO="$(release_image_repository "${IMAGE_REF}")"
+release_version_is_valid "${RELEASE_TAG#v}" || {
+  echo '::error::Invalid release version.' >&2
+  exit 1
+}
 
 if [[ ! -f "${ENV_FILE}" ]]; then
   echo "::error::Fichier ${ENV_FILE} manquant sur le VDS. Copier infra/vps/production.env.example vers ${ENV_FILE}." >&2
@@ -25,34 +32,27 @@ set -a
 source "${ENV_FILE}"
 set +a
 
-export LEOPARDO_API_IMAGE="${IMAGE_REF}"
 export APP_VERSION="${RELEASE_TAG#v}"
 
 API_PORT="${LEOPARDO_API_PORT:-8080}"
 COMPOSE=(docker compose --project-name leopardo --env-file "${ENV_FILE}" -f "${COMPOSE_FILE}")
 
-# The release marker is written only after a successful internal healthcheck,
-# so prefer it over any container that may have been left in a restart loop.
-PREVIOUS_IMAGE=""
-if [[ -r "${BASE_DIR}/current/.leopardo-api-image" ]]; then
-  PREVIOUS_IMAGE="$(<"${BASE_DIR}/current/.leopardo-api-image")"
+# Capture the previous healthy identity before a pull can retarget its tag.
+PREVIOUS_IMAGE=''
+PREVIOUS_VERSION=''
+if ! PREVIOUS_RELEASE="$(release_previous_api "${BASE_DIR}" "${IMAGE_REPO}")"; then
+  echo '::error::Cannot identify the previous API immutably; refusing to replace it.' >&2
+  exit 1
 fi
-if [[ -z "${PREVIOUS_IMAGE}" ]]; then
-  PREVIOUS_CID="$(docker ps --filter 'label=com.docker.compose.project=leopardo' \
-    --filter 'label=com.docker.compose.service=api' --filter 'status=running' --format '{{.ID}}' | head -n1)"
-  if [[ -n "${PREVIOUS_CID}" ]]; then
-    PREVIOUS_HEALTH="$(docker inspect --format '{{if .State.Health}}{{.State.Health.Status}}{{else}}none{{end}}' "${PREVIOUS_CID}")"
-    if [[ "${PREVIOUS_HEALTH}" == "healthy" ]]; then
-      PREVIOUS_IMAGE="$(docker inspect --format '{{.Config.Image}}' "${PREVIOUS_CID}")"
-    fi
-  fi
+if [[ -n "${PREVIOUS_RELEASE}" ]]; then
+  IFS=$'	' read -r PREVIOUS_IMAGE PREVIOUS_VERSION <<< "${PREVIOUS_RELEASE}"
 fi
-echo "[deploy] Image cible : ${LEOPARDO_API_IMAGE} (tag ${RELEASE_TAG})"
-echo "[deploy] Image précédente : ${PREVIOUS_IMAGE:-aucune}"
 
-# 1. Pull de la nouvelle image avant de toucher aux conteneurs actifs.
-echo "[deploy] Téléchargement de l'image ${LEOPARDO_API_IMAGE}..."
-docker pull "${LEOPARDO_API_IMAGE}"
+# 1. Pull and use this exact digest for API, worker, scheduler and the marker.
+LEOPARDO_API_IMAGE="$(release_pull_pinned_image "${IMAGE_REF}" "${IMAGE_REPO}")"
+export LEOPARDO_API_IMAGE
+echo "[deploy] Image cible : ${LEOPARDO_API_IMAGE} (tag ${RELEASE_TAG})"
+echo "[deploy] Image precedente : ${PREVIOUS_IMAGE:-aucune}"
 
 # 2. Sauvegarde chiffrée de la base réellement utilisée avant toute migration.
 # Échec fermé : ne jamais appliquer une migration sans snapshot vérifié.
@@ -99,10 +99,11 @@ done
 
 if [[ "${READY}" -ne 1 ]]; then
   echo "::error::La nouvelle API (${LEOPARDO_API_IMAGE}) n'a pas passé le healthcheck ${HEALTH_URL}." >&2
-  if [[ -n "${PREVIOUS_IMAGE}" && "${PREVIOUS_IMAGE}" != "${LEOPARDO_API_IMAGE}" ]]; then
+  if [[ -n "${PREVIOUS_IMAGE}" && ( "${PREVIOUS_IMAGE}" != "${LEOPARDO_API_IMAGE}" || "${PREVIOUS_VERSION}" != "${APP_VERSION}" ) ]]; then
     echo "[rollback] Restauration automatique vers ${PREVIOUS_IMAGE}..." >&2
     docker image inspect "${PREVIOUS_IMAGE}" >/dev/null 2>&1 || docker pull "${PREVIOUS_IMAGE}"
     export LEOPARDO_API_IMAGE="${PREVIOUS_IMAGE}"
+    export APP_VERSION="${PREVIOUS_VERSION}"
     "${COMPOSE[@]}" up -d --no-deps --force-recreate api
     ROLLBACK_READY=0
     for attempt in $(seq 1 45); do
