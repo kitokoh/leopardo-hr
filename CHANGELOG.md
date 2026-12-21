@@ -19,6 +19,7 @@ Toutes les évolutions notables de ce projet sont documentées dans ce fichier.
 - L’exercice de restauration échoue dès que PostgreSQL signale une erreur, même si les comptages concordent. Les contrôles de migrations et de répartition des tests tiennent compte des différences entre Windows et Linux.
 ### Ajouté
 
+- Les vitrines Zeat et Gvoyage utilisent le portail commun et le tableau de bord professionnel sur des origines configurables, sans attendre leurs domaines (#10643).
 - Le parcours local restaurateur et les vitrines verticales sont testables : page de connexion unique `/auth/login` avec choix de verticale et de profil, liens de connexion vers le back-office sur les vitrines (fail-closed pour careers), services `restaurant-dashboard` et vitrines `retail` à `vtc` sur Docker Compose avec auto-build, et script idempotent `scripts/init-test-database.sh` pour la base de test locale (#10609).
 
 ### Verinox — refonte en cours

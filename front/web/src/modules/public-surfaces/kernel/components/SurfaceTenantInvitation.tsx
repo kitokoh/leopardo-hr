@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import type { CSSProperties } from 'react';
 
-import { getDashboardAppOrigin } from '@/lib/dashboard-app-url';
+import { getSurfaceTenantOrigins } from '@/lib/dashboard-app-url';
 import { getTenantInvitationCopy } from '../../copy/surfaces-copy';
 import { tenantLoginHref, tenantSignupHref } from '../domain/tenant-invitation';
 import type { SurfaceIdentity } from '../domain/surface-identity';
@@ -42,7 +42,8 @@ export function SurfaceTenantInvitation({
 }) {
   const copy = getTenantInvitationCopy(locale);
   const { palette } = identity;
-  const href = tenantSignupHref(identity.vertical, locale);
+  const { signupOrigin, dashboardOrigin } = getSurfaceTenantOrigins(identity.vertical);
+  const href = tenantSignupHref(identity.vertical, locale, signupOrigin);
 
   // Fail-closed (#9629) : une verticale sans pack d'inscription (Emploi) n'a
   // pas de bandeau. Rendre un lien vers `/business/signup` enverrait un
@@ -51,7 +52,7 @@ export function SurfaceTenantInvitation({
     return null;
   }
 
-  const loginHref = tenantLoginHref(identity.vertical, locale, getDashboardAppOrigin());
+  const loginHref = tenantLoginHref(identity.vertical, locale, dashboardOrigin);
 
   const style: CSSProperties = {
     marginTop: '3.5rem',

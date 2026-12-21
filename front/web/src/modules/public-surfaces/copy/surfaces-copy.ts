@@ -235,10 +235,10 @@ const FR: SurfaceCopy = {
   },
   verticals: {
     restaurant: {
-      displayName: 'Zawqa',
+      displayName: 'Zeat',
       shortName: 'Restaurants',
       tagline: 'Trouvez votre table, découvrez la carte, réservez en deux gestes.',
-      seoDescription: 'Annuaire public des restaurants Leopardo : menus, horaires, localisation et réservation ou commande directe sans compte.',
+      seoDescription: 'Annuaire public des restaurants Zeat : menus, horaires, localisation et réservation ou commande directe sans compte.',
       keywords: ['restaurants', 'carte', 'menu', 'réservation table', 'commande en ligne'],
       footerTagline: 'Annuaire gastronomique et commande directe — restaurants partenaires.',
       eyebrow: 'Annuaire public',
@@ -275,10 +275,10 @@ const FR: SurfaceCopy = {
       exploreCta: 'Toutes les entreprises',
     },
     travel: {
-      displayName: 'Rihlo',
+      displayName: 'Gvoyage',
       shortName: 'Voyages',
       tagline: 'Comparez les trajets, réservez votre place, recevez votre billet.',
-      seoDescription: 'Comparez les trajets interurbains, choisissez votre place et achetez votre billet en ligne sur Rihlo.',
+      seoDescription: 'Comparez les trajets interurbains, choisissez votre place et achetez votre billet en ligne sur Gvoyage.',
       keywords: ['billets', 'voyage', 'trajets', 'transport interurbain', 'réservation siège'],
       footerTagline: 'Billetterie voyageurs — comparaison de trajets et e-billets.',
       eyebrow: 'Billetterie',
@@ -388,10 +388,10 @@ const EN: SurfaceCopy = {
   },
   verticals: {
     restaurant: {
-      displayName: 'Zawqa',
+      displayName: 'Zeat',
       shortName: 'Restaurants',
       tagline: 'Find your table, browse the menu, book in two taps.',
-      seoDescription: 'Zawqa public directory: browse menus, opening hours, locations and book or order directly without an account.',
+      seoDescription: 'Zeat public directory: browse menus, opening hours, locations and book or order directly without an account.',
       keywords: ['restaurants', 'menu', 'dining', 'table booking', 'online order'],
       footerTagline: 'Dining directory and direct ordering from partner restaurants.',
       eyebrow: 'Public directory',
@@ -428,10 +428,10 @@ const EN: SurfaceCopy = {
       exploreCta: 'All companies',
     },
     travel: {
-      displayName: 'Rihlo',
+      displayName: 'Gvoyage',
       shortName: 'Voyages',
       tagline: 'Compare trips, book your seat, receive your ticket.',
-      seoDescription: 'Compare intercity routes, pick your seat and book your ticket online on Rihlo.',
+      seoDescription: 'Compare intercity routes, pick your seat and book your ticket online on Gvoyage.',
       keywords: ['tickets', 'travel', 'intercity routes', 'seat booking', 'e-ticket'],
       footerTagline: 'Passenger ticketing — route search and instant e-tickets.',
       eyebrow: 'Ticketing',
@@ -541,10 +541,10 @@ const TR: SurfaceCopy = {
   },
   verticals: {
     restaurant: {
-      displayName: 'Zawqa',
+      displayName: 'Zeat',
       shortName: 'Restoranlar',
       tagline: 'Masanızı bulun, menüye göz atın, iki dokunuşla rezervasyon yapın.',
-      seoDescription: 'Zawqa açık rehberi: menüler, çalışma saatleri ve hesapsız doğrudan sipariş veya rezervasyon.',
+      seoDescription: 'Zeat açık rehberi: menüler, çalışma saatleri ve hesapsız doğrudan sipariş veya rezervasyon.',
       keywords: ['restoranlar', 'menü', 'masa rezervasyonu', 'online sipariş'],
       footerTagline: 'İş ortağı restoranlar rehberi ve doğrudan sipariş.',
       eyebrow: 'Herkese açık rehber',
@@ -581,10 +581,10 @@ const TR: SurfaceCopy = {
       exploreCta: 'Tüm şirketler',
     },
     travel: {
-      displayName: 'Rihlo',
+      displayName: 'Gvoyage',
       shortName: 'Voyages',
       tagline: 'Seferleri karşılaştırın, yerinizi ayırtın, biletinizi alın.',
-      seoDescription: 'Rihlo ile şehirlerarası seferleri karşılaştırın, koltuğunuzu seçin ve biletinizi çevrimiçi alın.',
+      seoDescription: 'Gvoyage ile şehirlerarası seferleri karşılaştırın, koltuğunuzu seçin ve biletinizi çevrimiçi alın.',
       keywords: ['biletler', 'seyahat', 'seferler', 'koltuk seçimi'],
       footerTagline: 'Yolcu biletleme — sefer karşılaştırma ve e-bilet.',
       eyebrow: 'Bilet satışı',
@@ -694,10 +694,10 @@ const AR: SurfaceCopy = {
   },
   verticals: {
     restaurant: {
-      displayName: 'Zawqa',
+      displayName: 'Zeat',
       shortName: 'مطاعم',
       tagline: 'اعثر على طاولتك، تصفح القائمة، واحجز بلمستين.',
-      seoDescription: 'دليل المطاعم على Zawqa: القوائم وساعات العمل والحجز أو الطلب المباشر بدون حساب.',
+      seoDescription: 'دليل المطاعم على Zeat: القوائم وساعات العمل والحجز أو الطلب المباشر بدون حساب.',
       keywords: ['مطاعم', 'قائمة الطعام', 'حجز طاولة', 'طلب عبر الإنترنت'],
       footerTagline: 'دليل المطاعم الشريكة والطلب المباشر.',
       eyebrow: 'دليل عام',
@@ -734,10 +734,10 @@ const AR: SurfaceCopy = {
       exploreCta: 'كل الشركات',
     },
     travel: {
-      displayName: 'Rihlo',
+      displayName: 'Gvoyage',
       shortName: 'Voyages',
       tagline: 'قارن الرحلات، احجز مقعدك، واستلم تذكرتك.',
-      seoDescription: 'قارن الرحلات بين المدن واختر مقعدك واحجز تذكرتك إلكترونيًا عبر Rihlo.',
+      seoDescription: 'قارن الرحلات بين المدن واختر مقعدك واحجز تذكرتك إلكترونيًا عبر Gvoyage.',
       keywords: ['تذاكر', 'سفر', 'رحلات', 'حجز مقعد'],
       footerTagline: 'بيع التذاكر — مقارنة الرحلات والتذكرة الإلكترونية.',
       eyebrow: 'بيع التذاكر',
