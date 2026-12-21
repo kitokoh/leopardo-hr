@@ -1,6 +1,21 @@
-# 🚨 Carte de Référence Rapide — Agent Leopardo RH
+# 🚨 Carte de Référence Rapide — Agent Leopardo
 
 > **Lis cette carte en 2 minutes avant de toucher au code. C'est le résumé vital de AGENTS.md.**
+
+---
+
+## Commence par identifier le périmètre
+
+**Leopardo est une suite métier, pas un produit uniquement RH.** `leopardo-hr` est le nom historique du dépôt. Les RH sont une capacité de la suite. Le socle d'identité, d'entreprises, de droits et d'activation est partagé ; côté client, chaque métier peut avoir sa propre vitrine, sa marque et son parcours. Voir le [positionnement canonique](../../docs/REFERENTIEL_PRODUIT/MESSAGE.md).
+
+| Demande | Point d'entrée | Frontière |
+| --- | --- | --- |
+| Restauration : caisse, cuisine, établissements | [Vitrine](../../front/web/restaurant-app/), [gestion pro](../../front/dashboard/src/app/%28dashboard%29/restaurant/), [POS Flutter](../../front/mobile_apps/leopardo_pos_restaurant/), [routes API](../../api/routes/modules/restaurantmanager.php) | Suivre la route jusqu'au module responsable ; ne pas modifier Voyage pour corriger la cuisine. |
+| Voyage / Rihlo : trajets, réseau, réservations | [Vitrine](../../front/web/travel-app/), [gestion pro](../../front/dashboard/src/app/%28dashboard%29/travel/), [app agence](../../front/mobile_apps/leopardo_travel_agent/), [routes API](../../api/routes/modules/travelagency.php) | Les réservations relèvent de Voyage ; ne pas réécrire le tunnel commun pour un défaut métier. |
+| Socle : inscription, connexion, entreprises, accès, activation ou menu partagé | [Vitrines partagées](../../front/web/src/modules/public-surfaces/), [dashboard professionnel](../../front/dashboard/) et API commune | Un seul propriétaire du changement partagé ; recueillir des preuves distinctes dans les métiers concernés. |
+| Autre métier ou demande « Leopardo » sans précision | Commencer par le catalogue et les points d'entrée, puis demander : métier, socle ou navigation ? | Ne pas partir par défaut sur les RH, et ne pas modifier plusieurs modules sans confirmer le périmètre. |
+
+Avant de modifier, vérifier la branche locale, les branches distantes, les PR et le propriétaire du périmètre. Ne pas changer de branche dans une copie de travail utilisée par un autre agent. Pour vérifier les liens, l'identité et la première action client, ouvrir la [recette Restauration et Voyage](../../docs/PROTOCOLES/RECETTE_VITRINES_METIER.md). Un Worker publié, un HTTP 200 ou un test sauté ne prouve pas un parcours client.
 
 ---
 
@@ -65,7 +80,7 @@
 ## 🏗️ Architecture en 30 secondes
 
 ```
-gestionemployer/
+leopardo-hr/
 ├── api/                          # Backend Laravel (PHP 8.4, PostgreSQL multi-tenant)
 │   ├── app/Modules/              # Modules métier (HR, Marketing, ...)
 │   ├── routes/api.php            # Routes API
