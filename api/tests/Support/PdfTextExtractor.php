@@ -146,7 +146,7 @@ final class PdfTextExtractor
                             // Identite (code -> meme code) : inutile de materialiser
                             // la plage, decodeHexRun decode ces codes en UTF-16BE.
                             if ($lo === $dst && $width === $dstWidth) {
-                                $map[self::IDENTITY_MARKER] = '1';
+                                $map[self::IDENTITY_MARKER] = (string) $width;
 
                                 continue;
                             }
@@ -289,7 +289,7 @@ final class PdfTextExtractor
 
         if ($cmap !== []) {
             $identity = isset($cmap[self::IDENTITY_MARKER]);
-            $width = 0;
+            $width = $identity ? (int) $cmap[self::IDENTITY_MARKER] : 0;
             foreach ($cmap as $key => $_value) {
                 if ($key !== self::IDENTITY_MARKER) {
                     $width = strlen((string) $key);
