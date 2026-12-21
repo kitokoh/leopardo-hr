@@ -26,7 +26,8 @@ surfaces grand public, et la procédure d'ajout d'une verticale.
    `dry_run` uniquement pour la publication approuvée. L'étape liée à
    l'environnement GitHub `production` conserve ses protections.
 4. Valider le résumé par vitrine : titre, deux liens réellement servis,
-   hôtes attendus, paramètres métier et HTTP 200 HTML aux destinations.
+   hôtes, paramètres métier, formulaire réellement présent dans le HTML
+   et profil de connexion affiché. Les GET de contrôle sont en français.
    Le workflow échoue s'il manque une preuve. Ce contrôle ne soumet
    aucune donnée et ne remplace pas la recette isolée #10645.
 5. En cas de régression, consulter l'historique par Worker et faire

@@ -197,8 +197,11 @@ jobs:
           set -euo pipefail
           TAG_COMMIT=$(git rev-parse "${REVISION}^{commit}")
           if [[ "${TARGETED}" == "true" && "${PREVIEW}" == "false" ]]; then
-            git cat-file -e "${TAG_COMMIT}:infra/cloudflare/smoke-professional-surface.mjs" || {
-              echo "::error::Le candidat n'inclut pas le contrôle des parcours professionnels."
+            git cat-file -e "${TAG_COMMIT}:infra/cloudflare/smoke-professional-surface.mjs" &&
+              git grep -q 'NEXT_PUBLIC_STANDALONE_TENANT_SURFACE' "${TAG_COMMIT}" -- front/web/restaurant-app/next.config.ts &&
+              git grep -q 'NEXT_PUBLIC_STANDALONE_TENANT_SURFACE' "${TAG_COMMIT}" -- front/web/travel-app/next.config.ts &&
+              git grep -q 'NEXT_PUBLIC_PORTAL_APP_URL' "${TAG_COMMIT}" -- front/web/src/lib/dashboard-app-url.ts || {
+              echo "::error::Le candidat doit contenir le contrôle et les deux vitrines avec leurs liens professionnels corrigés."
               exit 1
             }
           fi

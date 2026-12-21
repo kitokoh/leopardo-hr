@@ -29,12 +29,14 @@ const cfg = { vertical:'restaurant', site:'https://zeat.example', portal:'https:
 const signup = cfg.portal + '/business/signup?pack=restaurant&amp;sector=restaurant&amp;lang=fr';
 const login = cfg.dashboard + '/auth/login?vertical=restaurant&amp;profil=principal&amp;lang=fr';
 const fixture = (s=signup,l=login,title='Zeat') => `<title>${title}</title><a href="${s}" data-surface-tenant-cta="">Créer</a><a data-surface-tenant-login="" href="${l}">Connexion</a>`;
+const signupForm = '<form><input name="email" type="email"><input type="checkbox" name="agreeToTerms"></form>';
+const loginForm = '<h1>Espace Direction</h1><form><input name="email" type="email"><input type="password" name="password"></form>';
 const htmlResponse = (text, status=200) => new Response(text, { status, headers:{'Content-Type':'text/html'} });
 test('reads only verified URLs from rendered HTML, with redirects disabled', async () => {
   const calls=[];
   const result=await smokeSurface(cfg, async (url, opt) => {
     assert.equal(opt.redirect, 'manual'); calls.push(url.href);
-    return htmlResponse(calls.length===1 ? fixture() : '<html></html>');
+    return htmlResponse([fixture(), signupForm, loginForm][calls.length - 1]);
   });
   assert.deepEqual(calls, [cfg.site+'/', signup.replaceAll('&amp;', '&'), login.replaceAll('&amp;', '&')]);
   assert.equal(result.label,'Zeat');
@@ -54,4 +56,31 @@ test('fails closed on metadata, missing CTA, wrong pack, legacy host, duplicate 
   for (const status of [302,404]) {
     await assert.rejects(smokeSurface(cfg, async url => url.origin===cfg.site ? htmlResponse(fixture()) : htmlResponse('error',status)), new RegExp(String(status)));
   }
+});
+
+test('rejects empty HTML, script fixtures, separate inputs or wrong login profile', async () => {
+  for (const [signupBody, loginBody] of [
+    ['<html></html>', loginForm],
+    ['<script>' + signupForm + '</script>', loginForm],
+    [signupForm.replace('<input type="checkbox"', '</form><form><input type="checkbox"'), loginForm],
+    [signupForm, '<html></html>'],
+    [signupForm, loginForm.replace('Espace Direction', 'Espace Voyages')],
+  ]) {
+    await assert.rejects(smokeSurface(cfg, async (url) => htmlResponse(
+      url.origin === cfg.site ? fixture() : url.origin === cfg.portal ? signupBody : loginBody,
+    )), /formulaire/i);
+  }
+});
+test('Gvoyage keeps its own travel pack, visible login profile and no restaurant profile param', async () => {
+  const travelCfg = { ...cfg, vertical: 'travel' };
+  const html = fixture(
+    cfg.portal + '/business/signup?pack=agence-de-voyage&amp;sector=travel&amp;lang=fr',
+    cfg.dashboard + '/auth/login?vertical=travel&amp;lang=fr',
+    'Gvoyage',
+  );
+  const result = await smokeSurface(travelCfg, async (url) => htmlResponse(
+    url.origin === cfg.site ? html : url.origin === cfg.portal ? signupForm
+      : loginForm.replace('Espace Direction', 'Espace Voyages'),
+  ));
+  assert.equal(result.label, 'Gvoyage');
 });
