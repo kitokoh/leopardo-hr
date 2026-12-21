@@ -46,7 +46,7 @@ final class PlatformIdentityProviderSettingsRepository
     }
 
     /** @param array<string, string|null> $changes
-     *  @return array<string, string>
+     * @return array<string, string>
      */
     public function save(array $changes, ?string $updatedBy): array
     {

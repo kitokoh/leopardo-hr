@@ -2,9 +2,9 @@
 
 namespace Tests\Feature;
 
-use App\Core\Auth\Infrastructure\Services\SuperAdminService;
-use App\Core\Auth\Infrastructure\Services\PlatformIdentityProviderSettingsRepository;
 use App\Core\Auth\Infrastructure\Jobs\SendPlatformPasswordResetEmailJob;
+use App\Core\Auth\Infrastructure\Services\PlatformIdentityProviderSettingsRepository;
+use App\Core\Auth\Infrastructure\Services\SuperAdminService;
 use App\Core\Tenant\Domain\Models\SuperAdmin;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
