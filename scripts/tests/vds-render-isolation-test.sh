@@ -40,4 +40,11 @@ for open in '' 123; do
   fi
 done
 if grep -Eq 'gh variable set PROD_|actions: write|stack-switch.yml' scripts/stack-switch.sh "$wf"; then exit 1; fi
+report=.github/workflows/stack-consumption-report.yml
+grep -q 'PROD_API_BASE_URL:' "$report"
+grep -q 'probe_vds' "$report"
+grep -q 'probe dev /tmp/dev-stacks.json' "$report"
+if grep -Eq 'probe test /tmp/prod-stacks.json|contents/deploy/prod-stacks.json' "$report"; then exit 1; fi
+grep -q '"provider": "vds"' deploy/prod-stacks.json
+grep -q '"health_url": "https://api.semelsavunma.com.tr/api/v1/health"' deploy/prod-stacks.json
 echo "OK — VDS et Render isolés"

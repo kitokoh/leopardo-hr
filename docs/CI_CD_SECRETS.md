@@ -24,8 +24,8 @@ publient l'API et ne déclenchent pas de distribution Firebase ou Google Play.
 | `GITHUB_STACK_SWITCH_TOKEN` (secret d'**application**, pas de workflow) | `StackRegistryService` / bouton Super Admin `POST /platform/infra/stack-switch` | Jeton GitHub fine-grained limité à ce dépôt (`Contents: read` + `Actions: write`) utilisé pour émettre le `repository_dispatch` `stack-switch`. Absent = bouton désactivé et 503 côté API (fail-closed). **Ne jamais utiliser un PAT `repo` classique** | Optional (écran en lecture seule sinon) |
 | `PROD_STACK_B_ENABLED` (variable) | `deploy-prod.yml` | Interrupteur du fan-out vers la stack prod B. Tant qu'il n'est pas `'true'`, aucun job B ne s'exécute et un secret B manquant ne peut pas casser la release prod | Default : absent = désactivé |
 | `PROD_RENDER_SERVICE_B_URL` (variable) | `deploy-prod.yml`, environnement `production` | URL publique du service Render B, affichée comme lien d'environnement sur le job B | — |
-| `PROD_ACTIVE_STACK` (variable) | `scripts/stack-switch.sh --tier prod`, `prod-keepalive.yml`, `stack-switch.yml` | Pointeur runtime de la stack prod active (`a`/`b`). Écrit par la bascule ; le registre `deploy/prod-stacks.json` reste la source documentaire | Default `a` |
-| `PROD_API_BASE_URL` / `PROD_WEB_URL` / `PROD_ADMIN_URL` (variables) | `scripts/stack-switch.sh --tier prod` | URLs des surfaces de la stack prod active, réécrites à chaque bascule (les healthchecks applicatifs Render continuent d'utiliser `secrets.PROD_RENDER_API_BASE_URL`, pas pour l'API de gestion Render) | — |
+| `PROD_ACTIVE_STACK` (legacy) | Ancien pointeur A/B | Conservé pour le registre historique; `stack-switch.yml` et `scripts/stack-switch.sh` refusent désormais les bascules Render en production. `PROD_API_BASE_URL` est la cible API de production. | Historique |
+| `PROD_API_BASE_URL` (variable) | `deploy-prod.yml`, `prod-keepalive.yml`, `stack-consumption-report.yml` | URL de base de l’API de production sur le VDS (`https://api.semelsavunma.com.tr/api/v1`); cible de déploiement, de watchdog et du rapport de santé | Required for prod deploys |
 
 > **Rotation** : `GITHUB_STACK_SWITCH_TOKEN` se révoque depuis le compte GitHub
 > propriétaire des fine-grained tokens. Il ne donne accès ni aux secrets du
@@ -177,7 +177,7 @@ Ils ne sont donc pas nécessaires pour contribuer.
 | Secret | Used by | Purpose | Required? |
 |---|---|---|---|
 | `RENDER_PROD_API_KEY` | `deploy-prod.yml` | Clé API Render : déclenche le déploiement du service prod et l'enregistre comme cible de rollback | Required for production deploys |
-| `RENDER_PROD_SERVICE_ID` | `deploy-prod.yml` | Identifiant du service Render de production (`leopardo-prod`) | Required for production deploys |
+| `RENDER_PROD_SERVICE_ID` | `stack-consumption-report.yml`, `database-backup.yml`, `db-standby-failover.yml`, `deploy-main-catchup.yml` | Identifiant du service Render historique; ne désigne plus l’API active, qui est sur le VDS. Les usages restants sont limités au suivi et aux runbooks legacy. | Required only by legacy workflows |
 | `PROD_RENDER_API_BASE_URL` | `deploy-prod.yml` | URL publique de l'API applicative Render, utilisée par le healthcheck post-déploiement ; ce n'est pas l'API de gestion Render | Required for production deploys |
 | `VERCEL_PROD_TOKEN` | `deploy-prod.yml` | Token CLI Vercel pour déployer la vitrine de production (`--prebuilt --prod`) | Required for production web deploys |
 | `VERCEL_PROD_ORG_ID` | `deploy-prod.yml` | Organisation Vercel cible | Required for production web deploys |
@@ -293,7 +293,7 @@ Les identifiants explicitement utilisés par le workflow sont :
 | `DEV_API_PROXY_BASE_URL` | `deploy-admin-dashboard.yml` | **URL du proxy STABLE du front web dev** injectée comme `VITE_API_PROXY_BASE_URL` dans le build du dashboard admin (#8707). Le dashboard appelle ce proxy au lieu d'une URL Render brute : la cible d'API est choisie au runtime (`API_PROXY_TARGET` > `BACKEND_API_URL` > `NEXT_PUBLIC_API_URL`), donc une bascule de stack ne demande plus aucun rebuild du front. Variable optionnelle : à défaut, le workflow retombe sur `https://gestionemployer-backend.vercel.app/api/v1` | Changer cette valeur n'a de sens que si le proxy lui-même déménage — pour changer d'API, modifier `API_PROXY_TARGET` côté Vercel |
 | `DEV_WEB_URL` / `DEV_ADMIN_URL` | `launch-observability-smoke.yml`, `e2e-staging.yml`, `admin-pages-deploy-guard.yml` | URLs du portail et de l'admin du tier dev pour les sondes | Valeurs codées en dur |
 | `PROD_API_BASE_URL` | `desktop-distribute.yml` | Base URL de l'API prod pour les builds desktop | — |
-| `PROD_WEB_PROD_URL` / `PROD_ADMIN_PROD_URL` / `PROD_RENDER_SERVICE_URL` | `deploy-prod.yml` | URLs de contrôle post-déploiement (vitrine, admin, service Render) | — |
+| `PROD_WEB_PROD_URL` / `PROD_ADMIN_PROD_URL` / `PROD_RENDER_SERVICE_URL` | `deploy-prod.yml` | URLs de contrôle post-déploiement; `PROD_RENDER_SERVICE_URL` identifie un service Render historique, pas l’API actuelle | — |
 | `E2E_MAILCATCHER_URL` | `e2e-staging.yml` | URL du collecteur d'e-mails utilisé par les E2E | — |
 | `NEXT_PUBLIC_SITE_URL` | `web-marketing-ci.yml` | URL publique de la vitrine injectée au build | — |
 | `MERGE_DAILY_QUOTA` | `merge-quota-guard.yml` | Nombre maximal de merges sur `main` par 24 h | `25` |
@@ -364,7 +364,7 @@ Voir `docs/ops/BASCULE_PROCEDURE.md` et `docs/ops/DEV_STACK_ROTATION.md`.
 | `CLOUDFLARE_PROD_ACCOUNT_ID` (secret) | `deploy-prod.yml` (idem) | Account ID du compte Cloudflare dédié **Fronts** | Required for Cloudflare fronts deploy |
 | `CLOUDFLARE_R2_ACCOUNT_ID` (hors CI, `setup-r2.sh`) | `infra/cloudflare/r2-storage/setup-r2.sh`, `/opt/leopardo/.env` | Account ID du compte Cloudflare dédié **Fichiers** (R2 Object Storage) | Required on VDS `.env` & R2 setup |
 | `CLOUDFLARE_R2_API_TOKEN` (hors CI, `setup-r2.sh`) | `infra/cloudflare/r2-storage/setup-r2.sh` | Token API Cloudflare (R2 Storage:Edit) pour créer les buckets `leopardo-prod-files`, `leopardo-prod-library`, `leopardo-prod-backups` | Required for initial R2 setup |
-| `PROD_API_BASE_URL` (variable) | `deploy-prod.yml` | URL publique de l'API prod sur le VDS (`https://api.semelsavunma.com.tr/api/v1`); les fronts Cloudflare la consommeront lorsqu'ils seront publiés | Required for prod deploys |
+| `PROD_API_BASE_URL` (variable) | `deploy-prod.yml`, `prod-keepalive.yml`, `stack-consumption-report.yml` | URL de base de l’API de production sur le VDS (`https://api.semelsavunma.com.tr/api/v1`); cible de déploiement, de watchdog et du rapport de santé | Required for prod deploys |
 | `PROD_WEB_PROD_URL` (variable) | `deploy-prod.yml` (`deploy-web-prod`, `deploy-admin-prod`) | URL publique du portail web `front/web` sur Cloudflare Workers | Optional (défaut `https://leopardo-rh.com`) |
 | `PROD_DASHBOARD_URL` (variable) | `deploy-prod.yml` (`deploy-web-prod`, `deploy-dashboard-prod`) | URL publique de l'espace entreprise `front/dashboard` sur Cloudflare Workers | Optional (défaut `https://app.leopardo-rh.com`) |
 | `PROD_ADMIN_PROD_URL` (variable) | `deploy-prod.yml` (`deploy-admin-prod`) | URL publique de l'admin `front/admin-dashboard` sur Cloudflare Pages | Optional (défaut `https://leo-admin-prod.pages.dev`) |

@@ -2,9 +2,9 @@
   "$schema": "./prod-stacks.schema.md",
   "version": 1,
   "tier": "prod",
-  "description": "Registre des stacks du tier PROD (épic #8670, issue #8672). Une stack prod = un ensemble complet {API Render + front web Vercel + admin Cloudflare Pages + DB Neon} hébergé sur un jeu de comptes DISTINCT. Contrairement au tier dev, la base prod porte des données bêta RÉELLES : une bascule de stack ne reseed JAMAIS, ne reset JAMAIS, et ne change JAMAIS de base de données (le mécanisme standby prod est db-standby-failover.yml, RPO <= 6 h). Seuls l'API et les fronts basculent. Source de vérité humaine ; les pointeurs runtime vivent dans les variables du dépôt (PROD_ACTIVE_STACK, PROD_API_BASE_URL...) synchronisées par scripts/stack-switch.sh --tier prod.",
+  "description": "Registre des stacks de production. API active déployée sur le VDS Verinox; surfaces web et base décrites séparément. Stack B non provisionnée et inutilisable comme secours. Le watchdog suit PROD_API_BASE_URL; le retour arrière VDS est documenté dans PRODUCTION_VPS_CLOUDFLARE.md.",
   "active_stack": "a",
-  "updated_at": "2026-10-18",
+  "updated_at": "2026-12-21",
   "policies": {
     "db_in_scope": false,
     "db_mechanism": "db-standby-failover.yml",
@@ -15,24 +15,24 @@
   },
   "stacks": {
     "a": {
-      "status": "ready",
-      "status_note": "Stack historique. Le front web Vercel a été migré le 2026-12-16 vers le compte de remplacement semelsavunma (projet leopardo-prod, équipe team_6l9J4iJISa6u2f1nQ855i5FO) car le compte ibrahimkoubaye est bloqué par les quotas Vercel.",
+      "status": "active",
+      "status_note": "API de production active sur le VDS Verinox, via https://api.semelsavunma.com.tr/api/v1. Le service Render leopardo-prod est historique et suspendu; il ne porte plus la production.",
       "accounts": {
-        "render": "ibrahimkoubaye (ALI MAHADI's workspace, tea-da9svvpsrm7s73d8o2j0)",
+        "render": "ancien service leopardo-prod, suspendu et hors production",
         "neon": "ALI MAHADI (org-shiny-snow-15524747)",
         "vercel": "semelsavunma (team_6l9J4iJISa6u2f1nQ855i5FO)",
         "cloudflare": "compte principal (Account ID 30540c0bc96ca1925a0d4d041b98d098)"
       },
       "api": {
-        "provider": "render",
-        "service_id": "srv-dacsr6gae00c73ddk150",
-        "service_name": "leopardo-prod",
-        "region": "frankfurt",
-        "plan": "free",
-        "base_url": "https://leopardo-prod.onrender.com/api/v1",
-        "health_url": "https://leopardo-prod.onrender.com/api/v1/health",
+        "provider": "vds",
+        "service_id": null,
+        "service_name": "leopardo-api-vds",
+        "region": "Verinox VDS",
+        "plan": "VDS",
+        "base_url": "https://api.semelsavunma.com.tr/api/v1",
+        "health_url": "https://api.semelsavunma.com.tr/api/v1/health",
         "deploy_hook_secret": null,
-        "note": "Déploiement par API (RENDER_PROD_API_KEY + RENDER_PROD_SERVICE_ID), pas par hook."
+        "note": "API production livrée via GHCR et deploy-prod.yml sur le VDS; le service Render historique ne constitue pas une cible active."
       },
       "db": {
         "provider": "neon",
