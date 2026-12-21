@@ -1,4 +1,18 @@
-# Rotation des stacks PROD — runbook
+# Production sur VDS et ancien registre Render
+
+Depuis le 21 décembre 2026, l’API de production est hébergée sur le VDS.
+Pour la livraison et le retour arrière, suivre [la procédure VDS et Cloudflare](PRODUCTION_VPS_CLOUDFLARE.md).
+La sonde `prod-keepalive.yml` contrôle toutes les 15 minutes le chemin public
+`/api/v1/health`. Une erreur de configuration de l’URL fait échouer la sonde
+avant toute requête. Une réponse HTTP 200 confirme uniquement la disponibilité du point de santé.
+
+Render sert aux tests et au développement. Le rapport de quotas présente les
+anciennes entrées de `deploy/prod-stacks.json` comme des cibles de test.
+Pour la rotation, utiliser uniquement [la procédure de développement](DEV_STACK_ROTATION.md).
+Une panne Render ne justifie aucune modification des variables de production.
+
+## Archive historique — commandes obsolètes, ne pas exécuter
+
 
 > Épic #8670 · issues #8671 (plan B), #8672 (bascule). Complète
 > [`DEV_STACK_ROTATION.md`](DEV_STACK_ROTATION.md) (tier dev, données fictives).
