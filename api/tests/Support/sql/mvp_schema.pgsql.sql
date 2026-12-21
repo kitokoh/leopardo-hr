@@ -16,6 +16,7 @@ DROP TABLE IF EXISTS public.edge_licenses CASCADE;
 DROP TABLE IF EXISTS public.sync_queue CASCADE;
 DROP TABLE IF EXISTS public.sync_logs CASCADE;
 DROP TABLE IF EXISTS public.user_invitations CASCADE;
+DROP TABLE IF EXISTS public.public_device_tokens CASCADE;
 DROP TABLE IF EXISTS public.platform_announcement_companies CASCADE;
 DROP TABLE IF EXISTS public.platform_impersonation_sessions CASCADE;
 DROP TABLE IF EXISTS public.platform_announcements CASCADE;
@@ -90,6 +91,10 @@ CREATE TABLE public.users (
     status varchar(255) NOT NULL DEFAULT 'active',
     personal_statuses jsonb NULL,
     email_verified_at timestamp NULL,
+    phone_e164 varchar(16) NULL,
+    phone_verified_at timestamp NULL,
+    deletion_requested_at timestamp NULL,
+    purge_scheduled_at timestamp NULL,
     last_login_at timestamp NULL,
     failed_login_attempts integer NOT NULL DEFAULT 0,
     locked_until timestamp NULL,
@@ -99,6 +104,19 @@ CREATE TABLE public.users (
 
 CREATE UNIQUE INDEX users_email_unique ON public.users (email);
 CREATE UNIQUE INDEX users_google_id_unique ON public.users (google_id);
+
+CREATE TABLE public.public_device_tokens (
+    id bigserial PRIMARY KEY,
+    user_id bigint NOT NULL,
+    token varchar(255) NOT NULL UNIQUE,
+    platform varchar(20) NOT NULL DEFAULT 'unknown',
+    device_name varchar(120) NULL,
+    last_seen_at timestamp NULL,
+    created_at timestamp NULL,
+    updated_at timestamp NULL
+);
+
+CREATE INDEX public_device_tokens_user_id_index ON public.public_device_tokens (user_id);
 
 
 CREATE TABLE public.companies (

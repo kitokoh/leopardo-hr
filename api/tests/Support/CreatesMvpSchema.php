@@ -143,6 +143,11 @@ trait CreatesMvpSchema
             $table->string('status')->default('active');
             $table->json('personal_statuses')->nullable();
             $table->timestamp('email_verified_at')->nullable();
+            // Compte public M2 (#9104) — miroir de la migration publique.
+            $table->string('phone_e164', 16)->nullable()->unique();
+            $table->timestamp('phone_verified_at')->nullable();
+            $table->timestamp('deletion_requested_at')->nullable();
+            $table->timestamp('purge_scheduled_at')->nullable();
             // Colonnes de gestion plateforme (issue #2269) — miroir de la
             // migration publique 2026_05_02_100001.
             $table->string('phone')->nullable();
@@ -150,6 +155,18 @@ trait CreatesMvpSchema
             $table->integer('failed_login_attempts')->default(0);
             $table->timestamp('locked_until')->nullable();
             $table->timestamps();
+        });
+
+        Schema::create('public_device_tokens', function (Blueprint $table): void {
+            $table->id();
+            $table->unsignedBigInteger('user_id');
+            $table->string('token', 255)->unique();
+            $table->string('platform', 20)->default('unknown');
+            $table->string('device_name', 120)->nullable();
+            $table->timestamp('last_seen_at')->nullable();
+            $table->timestamps();
+
+            $table->index('user_id', 'public_device_tokens_user_id_index');
         });
 
         Schema::create('user_employee_links', function (Blueprint $table): void {
@@ -1789,6 +1806,42 @@ trait CreatesMvpSchema
                 'CREATE UNIQUE INDEX IF NOT EXISTS users_phone_e164_unique '
                 .'ON public.users (phone_e164) WHERE phone_e164 IS NOT NULL'
             );
+
+            // Compte public M2 (#9104). Le DROP/rebuild de cette fixture peut
+            // remplacer `public.users` alors que le dépôt des migrations dit
+            // déjà #9104 exécutée; garantir les colonnes ici rend le schéma
+            // indépendant de l'ordre d'exécution des classes de test.
+            foreach ([
+                'phone_verified_at',
+                'deletion_requested_at',
+                'purge_scheduled_at',
+            ] as $column) {
+                if (Schema::hasColumn('public.users', $column)) {
+                    continue;
+                }
+
+                Schema::table('public.users', function (Blueprint $table) use ($column): void {
+                    $table->timestamp($column)->nullable();
+                });
+            }
+        }
+
+        // La migration #9104 peut avoir été marquée exécutée avant qu'une
+        // ancienne fixture ne remplace une partie du schéma public. Recréer
+        // la table ici évite que les tests de jetons push dépendent d'un autre
+        // test ayant exécuté la migration juste avant eux.
+        if (! Schema::hasTable('public.public_device_tokens')) {
+            Schema::create('public.public_device_tokens', function (Blueprint $table): void {
+                $table->id();
+                $table->unsignedBigInteger('user_id');
+                $table->string('token', 255)->unique();
+                $table->string('platform', 20)->default('unknown');
+                $table->string('device_name', 120)->nullable();
+                $table->timestamp('last_seen_at')->nullable();
+                $table->timestamps();
+
+                $table->index('user_id', 'public_device_tokens_user_id_index');
+            });
         }
 
         if (! Schema::hasTable('public.platform_support_messages')) {
@@ -1889,6 +1942,7 @@ trait CreatesMvpSchema
                 'public.platform_support_tickets',
                 'public.platform_support_messages',
                 'public.platform_password_reset_tokens',
+                'public.public_device_tokens',
                 $this->moduleTable('restaurant_branches'),
                 $this->moduleTable('restaurant_units'),
                 $this->moduleTable('restaurant_tax_rates'),
@@ -7805,6 +7859,7 @@ trait CreatesMvpSchema
         $cascade = DB::getDriverName() === 'pgsql' ? ' CASCADE' : '';
 
         DB::statement('DROP TABLE IF EXISTS "user_invitations"'.$cascade);
+        DB::statement('DROP TABLE IF EXISTS "public_device_tokens"'.$cascade);
         DB::statement('DROP TABLE IF EXISTS "marketing_leads"'.$cascade);
         DB::statement('DROP TABLE IF EXISTS "platform_announcement_companies"'.$cascade);
         DB::statement('DROP TABLE IF EXISTS "platform_impersonation_sessions"'.$cascade);
