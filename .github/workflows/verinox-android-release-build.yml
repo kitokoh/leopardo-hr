@@ -1,0 +1,146 @@
+name: Verinox - Android release artifact
+
+on:
+  workflow_dispatch:
+    inputs:
+      api_base_url:
+        description: HTTPS base URL for the Verinox API (for example https://api.example.com/api/v1)
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: verinox-android-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build Verinox ${{ matrix.app.name }} Android App Bundle
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        app:
+          - name: customer
+            project_path: front/mobile_apps/verinox_customer
+            package_id: com.verinox.verinox_customer
+          - name: admin
+            project_path: front/mobile_apps/verinox_admin
+            package_id: com.verinox.verinox_admin
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          lfs: false
+
+      - name: Validate API endpoint
+        shell: bash
+        env:
+          API_BASE_URL: ${{ inputs.api_base_url }}
+        run: |
+          set -euo pipefail
+          node <<'NODE'
+          const value = process.env.API_BASE_URL?.trim() ?? '';
+          let url;
+          try { url = new URL(value); } catch { throw new Error('API base URL must be a valid absolute HTTPS URL.'); }
+          if (url.protocol !== 'https:' || !url.hostname || url.username || url.password || url.search || url.hash) {
+            throw new Error('API base URL must use HTTPS and contain no credentials, query, or fragment.');
+          }
+          console.log(`Validated HTTPS API endpoint for ${url.hostname}.`);
+          NODE
+
+      - name: Setup Flutter and Android SDK
+        uses: ./.github/actions/setup-flutter-android
+
+      - name: Install Flutter dependencies
+        working-directory: ${{ matrix.app.project_path }}
+        run: flutter pub get
+
+      - name: Generate shared Flutter files
+        working-directory: front/mobile_apps/leopardo_core
+        run: |
+          flutter pub get
+          flutter gen-l10n
+          dart run build_runner build --delete-conflicting-outputs
+
+      - name: Prepare and validate Verinox Android signing key
+        shell: bash
+        env:
+          KEYSTORE_BASE64: ${{ secrets.VERINOX_ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.VERINOX_ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.VERINOX_ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.VERINOX_ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          for name in KEYSTORE_BASE64 KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
+            if [[ -z "${!name}" ]]; then
+              echo "::error::Missing GitHub secret for Verinox Android signing: ${name}."
+              exit 1
+            fi
+          done
+          KEYSTORE_PATH="${RUNNER_TEMP}/verinox-android-upload.jks"
+          printf '%s' "${KEYSTORE_BASE64}" | base64 --decode > "${KEYSTORE_PATH}"
+          chmod 600 "${KEYSTORE_PATH}"
+          keytool -list -keystore "${KEYSTORE_PATH}" -storepass:env KEYSTORE_PASSWORD -alias "${KEY_ALIAS}" >/dev/null
+          {
+            echo "VERINOX_ANDROID_KEYSTORE_PATH=${KEYSTORE_PATH}"
+            echo "VERINOX_ANDROID_KEYSTORE_PASSWORD=${KEYSTORE_PASSWORD}"
+            echo "VERINOX_ANDROID_KEY_ALIAS=${KEY_ALIAS}"
+            echo "VERINOX_ANDROID_KEY_PASSWORD=${KEY_PASSWORD}"
+          } >> "${GITHUB_ENV}"
+          echo "ANDROID_KEYSTORE_PATH=${KEYSTORE_PATH}" >> "${GITHUB_ENV}"
+
+      - name: Build signed Android App Bundle
+        working-directory: ${{ matrix.app.project_path }}
+        shell: bash
+        env:
+          API_BASE_URL: ${{ inputs.api_base_url }}
+          BUILD_NUMBER: ${{ github.run_number }}
+        run: |
+          set -euo pipefail
+          flutter build appbundle --release \
+            --dart-define="API_BASE_URL=${API_BASE_URL}" \
+            --build-number="${BUILD_NUMBER}"
+
+      - name: Verify signed bundle and record provenance
+        shell: bash
+        env:
+          PROJECT_PATH: ${{ matrix.app.project_path }}
+          PACKAGE_ID: ${{ matrix.app.package_id }}
+          APP_NAME: ${{ matrix.app.name }}
+          API_BASE_URL: ${{ inputs.api_base_url }}
+        run: |
+          set -euo pipefail
+          BUNDLE="${PROJECT_PATH}/build/app/outputs/bundle/release/app-release.aab"
+          test -s "${BUNDLE}"
+          VERIFY_OUTPUT="$(jarsigner -verify -verbose -certs "${BUNDLE}" 2>&1)" || {
+            echo "${VERIFY_OUTPUT}"
+            exit 1
+          }
+          if ! grep -q "jar verified" <<<"${VERIFY_OUTPUT}" || grep -q "jar is unsigned" <<<"${VERIFY_OUTPUT}"; then
+            echo "Android App Bundle is not signed as expected."
+            echo "${VERIFY_OUTPUT}"
+            exit 1
+          fi
+          mkdir -p dist
+          cp "${BUNDLE}" "dist/verinox-${APP_NAME}-${GITHUB_SHA}.aab"
+          {
+            echo "app=${APP_NAME}"
+            echo "package=${PACKAGE_ID}"
+            echo "commit=${GITHUB_SHA}"
+            echo "run=${GITHUB_RUN_ID}"
+            echo "api_host=$(node -e 'console.log(new URL(process.env.API_BASE_URL).host)')"
+            sha256sum "dist/verinox-${APP_NAME}-${GITHUB_SHA}.aab"
+          } > "dist/verinox-${APP_NAME}-provenance.txt"
+
+      - name: Upload signed build artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: verinox-${{ matrix.app.name }}-android-${{ github.sha }}
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 14

@@ -66,3 +66,16 @@ VERINOX_ANDROID_KEY_PASSWORD
 ```
 
 Le contrôle `:app:verifyReleaseSigning` a été exécuté sans credentials et a échoué avec le message prévu. Les builds de distribution, l’installation sur appareil, l’enregistrement Firebase/App Distribution et le build iOS sur macOS restent à faire.
+
+### Générer un artefact signé depuis GitHub Actions
+
+Le workflow manuel [Verinox - Android release artifact](../../.github/workflows/verinox-android-release-build.yml) construit les Android App Bundles (`.aab`) signés du client et de l’admin. Il exige une URL HTTPS d’API et les secrets de dépôt suivants :
+
+```text
+VERINOX_ANDROID_KEYSTORE_BASE64
+VERINOX_ANDROID_KEYSTORE_PASSWORD
+VERINOX_ANDROID_KEY_ALIAS
+VERINOX_ANDROID_KEY_PASSWORD
+```
+
+La keystore est reconstruite dans le dossier temporaire du runner, son alias est vérifié, puis le `.aab` est contrôlé et remis comme artefact GitHub avec son SHA-256. Ce workflow ne publie ni sur Firebase, ni sur Google Play et ne déclenche aucun déploiement. Il n’a pas encore été exécuté : aucun secret de signature Verinox n’a été fourni dans ce dépôt.

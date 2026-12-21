@@ -88,6 +88,10 @@
 | `API_HEALTHCHECK_URL` | `deploy-main.yml` | Overrides the default production healthcheck URL | Optional (has a hardcoded default) |
 | `FIREBASE_TOKEN` | `deploy-main.yml`, `mobile-distribute.yml` | Firebase CLI auth token for App Distribution uploads | Required for mobile staging distribution |
 | `PLAY_SERVICE_ACCOUNT_JSON` | `mobile-distribute.yml` (TARGET=prod) | Cle JSON du **compte de service Google Play** (#10455). Sert a publier l'AAB de prod sur le Play Store. Le compte de service doit avoir les droits de publication sur chaque app | **Optionnel mais alors la publication Play est SAUTEE** : l'AAB de prod reste un simple artefact GitHub, il n'atteint pas le store. Le run ecrit un avertissement explicite dans son resume |
+| `VERINOX_ANDROID_KEYSTORE_BASE64` | `verinox-android-release-build.yml` | Keystore Android Verinox encodée en Base64; matérialisée uniquement dans le dossier temporaire du runner | Required for a manual Verinox Android artifact build |
+| `VERINOX_ANDROID_KEYSTORE_PASSWORD` | `verinox-android-release-build.yml` | Mot de passe de la keystore Android Verinox | Required for a manual Verinox Android artifact build |
+| `VERINOX_ANDROID_KEY_ALIAS` | `verinox-android-release-build.yml` | Alias de la clé de signature Verinox, vérifié avant compilation | Required for a manual Verinox Android artifact build |
+| `VERINOX_ANDROID_KEY_PASSWORD` | `verinox-android-release-build.yml` | Mot de passe de la clé de signature Android Verinox | Required for a manual Verinox Android artifact build |
 | `FIREBASE_EMPLOYEE_ANDROID_APP_ID` | `deploy-main.yml`, `mobile-distribute.yml` | Firebase Android app id — `leopardo_employee` | Required for that app's distribution (skipped gracefully if missing) |
 | `FIREBASE_MANAGER_ANDROID_APP_ID` | `deploy-main.yml`, `mobile-distribute.yml` | Firebase Android app id — `leopardo_manager` | Same as above |
 | `FIREBASE_PLATFORM_ADMIN_ANDROID_APP_ID` | `deploy-main.yml`, `mobile-distribute.yml` | Firebase Android app id — `leopardo_platform_admin` | Same as above |
