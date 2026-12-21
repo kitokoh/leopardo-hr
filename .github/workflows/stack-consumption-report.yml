@@ -14,7 +14,7 @@ name: Stack Consumption Report
 # Secrets attendus (facultatifs — une section manquante est signalée, pas
 # bloquante). ⚠️ Les secrets de production vivent sur l'ENVIRONNEMENT
 # `production`, pas au niveau dépôt — d'où `environment: production` sur le job.
-#   RENDER_PROD_API_KEY / RENDER_PROD_SERVICE_ID   → heures & statut prod
+#   RENDER_PROD_API_KEY / RENDER_PROD_SERVICE_ID   → heures et statut de test
 #   VERCEL_PROD_TOKEN / VERCEL_PROD_ORG_ID         → déploiements du jour
 #   NEON_API_KEY / NEON_PROJECT_ID                 → CU-h & transfert
 #   CLOUDFLARE_PROD_API_TOKEN / CLOUDFLARE_PROD_ACCOUNT_ID → builds Pages
@@ -60,7 +60,7 @@ jobs:
     # secrets au niveau dépôt aurait dupliqué une source de vérité.
     environment: production
     steps:
-      - name: Mesurer la santé réelle des stacks prod et dev
+      - name: Mesurer les stacks Render de test et développement
         id: health
         shell: bash
         env:
@@ -96,7 +96,7 @@ jobs:
               status="$(jq -r --arg s "$id" '.stacks[$s].status // "?"' "$registry")"
               [[ -n "$url" ]] || { echo "| ${tier} | ${id} | — | — | non provisionnée |"; continue; }
               latency="$(curl -s -o /dev/null -w '%{time_total}' --max-time 60 "$url" || echo 0)"
-              code="$(curl -s -o /dev/null -w '%{http_code}' --max-time 60 "$url" || echo 000)"
+              code="$(curl -s -o /dev/null -w '%{http_code}' --max-time 60 "$url" || true)"
               local etat
               if [[ "$code" == "200" ]]; then
                 etat="OK"
@@ -116,7 +116,7 @@ jobs:
             echo "TABLE_START"
             echo "| tier | stack | HTTP | latence | état |"
             echo "|---|---|---|---|---|"
-            probe prod /tmp/prod-stacks.json
+            probe test /tmp/prod-stacks.json
             probe dev /tmp/dev-stacks.json
             echo "TABLE_END"
           } > /tmp/health.md
@@ -249,15 +249,16 @@ jobs:
             echo "> Rapport automatique du $(date -u '+%Y-%m-%d %H:%M UTC')."
             echo "> Réf. : épic #8670. Seuils et analyse : \`docs/ops/COUTS_ET_PERF.md\`."
             echo
-            echo "## Santé des stacks"
+            echo "## Render (tests et développement uniquement)"
+            echo "API de production sur VDS, suivie séparément par prod-keepalive.yml."
             echo
             sed -n '/TABLE_START/,/TABLE_END/p' /tmp/health.md | grep -v 'TABLE_' || echo "_indisponible_"
             echo
-            echo "## Render (API prod)"
+            echo "## Render (tests, identifiants historiques)"
             echo
             cat /tmp/render.md
             echo
-            echo "## Vercel (front prod)"
+            echo "## Vercel (historique)"
             echo
             cat /tmp/vercel.md
             echo
