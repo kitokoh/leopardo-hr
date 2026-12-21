@@ -10,6 +10,43 @@ surfaces grand public, et la procédure d'ajout d'une verticale.
 > plus bas reste un canal distinct de preview/dispatch ; ses entrées
 > `PENDING_VERCEL_SURFACES` ne bloquent pas le déploiement Cloudflare.
 
+## Publication ciblée Zeat / Gvoyage (#10644)
+
+1. Choisir la révision candidate avec ses vérifications CI réussies. Dans
+   **Deploy Production - Leopardo**, sélectionner `zeat-only`,
+   `gvoyage-only` ou `zeat-gvoyage`. Indiquer **soit** un tag existant
+   **soit** le SHA complet d'un commit intégré à `main`. Le mode SHA
+   ne crée pas de tag et ne déclenche pas le VDS. Ne pas lancer le mode
+   `all` pour publier ces deux produits.
+2. Laisser `dry_run` coché pour obtenir le plan (SHA, Workers, URLs),
+   sans build ni publication. Le portail, le Pro Dashboard, les autres
+   vitrines, l'API et le mobile ne sont pas redéployés dans ces modes.
+3. Depuis `main`, le workflow capture les versions effectivement actives
+   de chaque Worker et leurs parts de trafic dans le résumé, et refuse de
+   publier si la preuve initiale manque. Décocher
+   `dry_run` uniquement pour la publication approuvée. L'étape liée à
+   l'environnement GitHub `production` conserve ses protections.
+4. Valider le résumé par vitrine : titre, deux liens réellement servis,
+   hôtes, paramètres métier, formulaire réellement présent dans le HTML
+   et profil de connexion affiché. Les GET de contrôle sont en français.
+   Le workflow échoue s'il manque une preuve. Ce contrôle ne soumet
+   aucune donnée et ne remplace pas la recette isolée #10645.
+5. Après toute tentative, le workflow relit les versions actives même
+   en cas d’échec du contrôle public, dans la mesure où le job a pu finir.
+   Une absence de reçu GitHub ne prouve pas un Worker inchangé. En cas de
+   régression, consulter l’historique par Worker et faire
+   restaurer la version précédente par l'opérateur Cloudflare habilité.
+   Rejouer les GET de validation ; ne pas republier l'ensemble de la
+   matrice ni changer de DNS pour un retour arrière.
+
+Les valeurs par défaut sont les deux Workers existants et le portail /
+Pro Dashboard en `workers.dev`. Pour une future bascule, les variables
+`PROD_ZEAT_SITE_URL`, `PROD_GVOYAGE_SITE_URL`,
+`PROD_SURFACES_PORTAL_ORIGIN` et `PROD_SURFACES_DASHBOARD_ORIGIN` dans
+GitHub permettent de choisir des origines HTTPS sans chemin. Le workflow
+ne crée aucun domaine, aucun enregistrement DNS ni rattachement Cloudflare.
+
+
 ## Principe
 
 Un front n'est redéployé que si du code qui le concerne a changé — même règle

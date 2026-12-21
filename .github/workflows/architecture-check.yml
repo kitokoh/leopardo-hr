@@ -106,6 +106,9 @@ jobs:
       - name: VDS production environment regression tests
         run: python3 dev-hub/tools/test_vds_production_env.py
 
+      - name: VDS and Render isolation regression tests (#10652)
+        run: bash scripts/tests/vds-render-isolation-test.sh
+
       - name: VDS restricted PostgreSQL role regression tests
         run: python3 dev-hub/tools/test_ensure_rls_app_role.py
 

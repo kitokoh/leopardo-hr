@@ -99,7 +99,11 @@ export const DASHBOARD_LOGIN_PATH = '/auth/login';
  * `locale` est propagée quand elle est fournie : la vitrine est servie en 4
  * langues et le tunnel d'inscription ne doit pas basculer en français au clic.
  */
-export function tenantSignupHref(vertical: SurfaceVertical, locale?: string | null): string | null {
+export function tenantSignupHref(
+  vertical: SurfaceVertical,
+  locale?: string | null,
+  portalOrigin?: string | null,
+): string | null {
   const invitation = TENANT_INVITATIONS[vertical];
 
   // Fail-closed : une verticale sans pack d'inscription n'obtient pas de lien.
@@ -115,7 +119,8 @@ export function tenantSignupHref(vertical: SurfaceVertical, locale?: string | nu
     params.set('lang', locale);
   }
 
-  return `${TENANT_SIGNUP_PATH}?${params.toString()}`;
+  const origin = portalOrigin?.replace(/\/+$/, '') ?? '';
+  return `${origin}${TENANT_SIGNUP_PATH}?${params.toString()}`;
 }
 
 /**

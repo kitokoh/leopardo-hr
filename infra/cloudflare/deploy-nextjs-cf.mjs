@@ -10,6 +10,7 @@
  *     --api-base-url https://api.leopardo-rh.com/api/v1 \
  *     --site-url https://leopardo-web-prod.<sub >.workers.dev \
  *     [--install-dir front/web] \
+ *     [--portal-url https://leopardo-web-prod.leopardo-prod.workers.dev] \
  *     [--dashboard-url https://app.leopardo-rh.com] \
  *     [--pre-build-script scripts/sync-public-assets.mjs] \
  *     [--skip-install] \
@@ -52,6 +53,7 @@ const workerName = args['worker-name'];
 const apiBaseUrl = args['api-base-url'].replace(/\/+$/, '');
 const siteUrl = args['site-url'].replace(/\/+$/, '');
 const dashboardUrl = args['dashboard-url'] ? args['dashboard-url'].replace(/\/+$/, '') : '';
+const portalUrl = args['portal-url'] ? args['portal-url'].replace(/\/+$/, '') : '';
 const preBuildScript = args['pre-build-script'] || '';
 const dryRun = Boolean(args['dry-run']);
 const skipInstall = Boolean(args['skip-install']);
@@ -86,6 +88,7 @@ const buildEnv = {
   NEXT_PUBLIC_API_URL: apiBaseUrl,
   NEXT_PUBLIC_SITE_URL: siteUrl,
   ...(dashboardUrl ? { NEXT_PUBLIC_DASHBOARD_APP_URL: dashboardUrl } : {}),
+  ...(portalUrl ? { NEXT_PUBLIC_PORTAL_APP_URL: portalUrl } : {}),
 };
 
 const openNextConfigPath = path.join(appDir, 'open-next.config.ts');
@@ -194,6 +197,7 @@ try {
         NEXT_PUBLIC_API_URL: apiBaseUrl,
         NEXT_PUBLIC_SITE_URL: siteUrl,
         ...(dashboardUrl ? { NEXT_PUBLIC_DASHBOARD_APP_URL: dashboardUrl } : {}),
+        ...(portalUrl ? { NEXT_PUBLIC_PORTAL_APP_URL: portalUrl } : {}),
       },
     };
     writeFileSync(wranglerConfigPath, `${JSON.stringify(wranglerCfg, null, 2)}\n`, 'utf8');

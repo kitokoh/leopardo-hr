@@ -19,7 +19,7 @@ import {
 } from '@/modules/public-surfaces/restaurants';
 import { surfaceUrl, tenantLoginHref } from '@/modules/public-surfaces/kernel';
 import { getTenantInvitationCopy } from '@/modules/public-surfaces/copy/surfaces-copy';
-import { getDashboardAppOrigin } from '@/lib/dashboard-app-url';
+import { getSurfaceTenantOrigins } from '@/lib/dashboard-app-url';
 
 /**
  * RESTO-903 (#7748) — page publique SEO d'un restaurant (`/restaurants/{slug}`).
@@ -142,7 +142,7 @@ export default async function RestaurantPage({ params, searchParams }: Restauran
   const rating = formatRating(locale, restaurant.rating_avg);
   const typeLabel = establishmentTypeLabel(locale, restaurant.establishment_type);
   const invitationCopy = getTenantInvitationCopy(locale);
-  const managerLoginHref = tenantLoginHref('restaurant', locale, getDashboardAppOrigin());
+  const managerLoginHref = tenantLoginHref('restaurant', locale, getSurfaceTenantOrigins('restaurant').dashboardOrigin);
 
   return (
     <div

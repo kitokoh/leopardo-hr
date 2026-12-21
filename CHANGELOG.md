@@ -9,6 +9,7 @@ Toutes les évolutions notables de ce projet sont documentées dans ce fichier.
 - Les parcours publics de cagnottes réutilisent la même clé d’idempotence lors des reprises réseau; l’application mobile couvre aussi les fiches et réservations d’événements ainsi que la contribution aux cagnottes.
 - Le déploiement VDS garde `DB_URL` pour migrations et sauvegardes et injecte `DB_APP_URL` (`leopardo_app`, `NOSUPERUSER NOBYPASSRLS`) dans l’API, le worker et le scheduler; seule l’API reçoit l’URL de migration au démarrage, puis la retire avant FrankenPHP, et le rollback vérifie le healthcheck.
 - Les healthchecks Docker du worker et du scheduler vérifient respectivement `queue:work` et `schedule:work`, au lieu de sonder le port metrics Caddy absent de ces processus CLI; leur arrêt reçoit cinq minutes pour laisser finir un travail en cours.
+- Le rapport de consommation sonde l’API de production sur le VDS et limite les sondes Render au registre de développement; la garde d’isolation VDS/Render est exécutée dans Hygiene Guards (#10652).
 - Les tags de release `vX.Y.Z` déploient l'API sur le VDS; les publications Android Firebase/Google Play restent déclenchées manuellement.
 - Les erreurs du bootstrap de rôle PostgreSQL remontent leur SQLSTATE et une catégorie allowlistée, sans écrire la requête ou un secret dans les logs.
 - Le job de publication d’image reçoit le droit de contenu requis pour joindre le manifeste à la release; le rôle reste limité à `contents` et `packages`.
@@ -18,6 +19,7 @@ Toutes les évolutions notables de ce projet sont documentées dans ce fichier.
 - L’exercice de restauration échoue dès que PostgreSQL signale une erreur, même si les comptages concordent. Les contrôles de migrations et de répartition des tests tiennent compte des différences entre Windows et Linux.
 ### Ajouté
 
+- Les vitrines Zeat et Gvoyage utilisent le portail commun et le tableau de bord professionnel sur des origines configurables, sans attendre leurs domaines (#10643).
 - Le parcours local restaurateur et les vitrines verticales sont testables : page de connexion unique `/auth/login` avec choix de verticale et de profil, liens de connexion vers le back-office sur les vitrines (fail-closed pour careers), services `restaurant-dashboard` et vitrines `retail` à `vtc` sur Docker Compose avec auto-build, et script idempotent `scripts/init-test-database.sh` pour la base de test locale (#10609).
 
 ### Verinox — refonte en cours
@@ -45,6 +47,7 @@ Toutes les évolutions notables de ce projet sont documentées dans ce fichier.
 ### Corrigé
 
 - `PdfTextExtractor` ne développe plus les plages `/ToUnicode` identité des PDF de paie en 65 536 entrées : le test des mentions légales par pays passait la limite mémoire PHP de 128 Mo (issue #10655).
+- Le verrou Composer de l’API passe à `phpseclib/phpseclib` 4.0.5 après cinq avis de sécurité publiés sur 4.0.4; l’audit ne signale plus d’avis sur les dépendances de production (#10642).
 - Le bootstrap RLS PostgreSQL fonctionne avec le compte Neon `CREATEROLE` :
   les nouveaux rôles utilisent le défaut sûr `NOSUPERUSER`, et seul un compte
   superuser réaffirme explicitement cet attribut; la connexion applicative
