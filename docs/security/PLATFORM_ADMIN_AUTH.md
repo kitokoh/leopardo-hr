@@ -9,7 +9,7 @@
 
 ## Configuration des fournisseurs
 
-Les identifiants clients sont des valeurs publiques; ne placez jamais de secret OAuth dans le bundle web ou mobile. Après application de la migration `2026_12_21_000002_create_platform_identity_provider_settings`, la configuration courante se fait dans **Super-admin → Connecteurs → Connexion des opérateurs**. Les valeurs sont chiffrées en base et les applications web/mobile les récupèrent depuis l’API.
+Les identifiants clients sont des valeurs publiques; ne placez jamais de secret OAuth dans le bundle web ou mobile. Après application de la migration `2026_12_21_000002_10659_create_platform_identity_provider_settings`, la configuration courante se fait dans **Super-admin → Connecteurs → Connexion des opérateurs**. Les valeurs sont chiffrées en base et les applications web/mobile les récupèrent depuis l’API.
 
 ### API
 
@@ -42,5 +42,5 @@ Les identifiants Google et Microsoft et les URI de redirection mobile se renseig
 
 ## Récupération du mot de passe
 
-Appliquer la migration publique `2026_12_21_000001_create_platform_password_reset_tokens`. Le code passe par le connecteur SMTP transactionnel actif de la section Connecteurs; sans ce connecteur actif, il utilise le transport mail serveur configuré. Le worker de file `emails` doit tourner. Le travail en file est chiffré et la réponse reste neutre pour éviter l’énumération des comptes.
+Appliquer la migration publique `2026_12_21_000001_10659_create_platform_password_reset_tokens`. Le code passe par le connecteur SMTP transactionnel actif de la section Connecteurs; sans ce connecteur actif, il utilise le transport mail serveur configuré. Le worker de file `emails` doit tourner. Le travail en file est chiffré et la réponse reste neutre pour éviter l’énumération des comptes.
 
