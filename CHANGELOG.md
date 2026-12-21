@@ -44,6 +44,7 @@ Toutes les évolutions notables de ce projet sont documentées dans ce fichier.
 
 ### Corrigé
 
+- `PdfTextExtractor` ne développe plus les plages `/ToUnicode` identité des PDF de paie en 65 536 entrées : le test des mentions légales par pays passait la limite mémoire PHP de 128 Mo (issue #10655).
 - Le bootstrap RLS PostgreSQL fonctionne avec le compte Neon `CREATEROLE` :
   les nouveaux rôles utilisent le défaut sûr `NOSUPERUSER`, et seul un compte
   superuser réaffirme explicitement cet attribut; la connexion applicative
