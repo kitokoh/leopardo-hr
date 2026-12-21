@@ -109,6 +109,8 @@ class _TicketSheet extends ConsumerStatefulWidget {
 class _TicketSheetState extends ConsumerState<_TicketSheet> {
   final _reply = TextEditingController();
   bool _sending = false;
+  String? _pendingReplyBody;
+  String? _pendingReplyKey;
 
   @override
   void dispose() {
@@ -202,6 +204,11 @@ class _TicketSheetState extends ConsumerState<_TicketSheet> {
   Future<void> _sendReply() async {
     final body = _reply.text.trim();
     if (body.length < 2) return;
+    if (_pendingReplyBody != body || _pendingReplyKey == null) {
+      _pendingReplyBody = body;
+      _pendingReplyKey = createAdminIdempotencyKey();
+    }
+    final idempotencyKey = _pendingReplyKey!;
     setState(() => _sending = true);
     try {
       await ref
@@ -210,11 +217,11 @@ class _TicketSheetState extends ConsumerState<_TicketSheet> {
             '/platform/verinox/support-tickets/${widget.ticket.id}/reply',
             method: 'POST',
             data: {'message': body},
-            options: Options(
-              headers: {'Idempotency-Key': createAdminIdempotencyKey()},
-            ),
+            options: Options(headers: {'Idempotency-Key': idempotencyKey}),
             maxRetriesOverride: 0,
           );
+      _pendingReplyBody = null;
+      _pendingReplyKey = null;
       if (mounted) Navigator.pop(context);
     } catch (error) {
       if (mounted) {
