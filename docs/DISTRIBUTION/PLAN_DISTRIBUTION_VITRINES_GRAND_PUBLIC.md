@@ -30,11 +30,11 @@ Le réseau grand public fonctionne sur une boucle **offre activée → trafic or
 
 | # | Verticale | Marque publique de travail | Domaine web dédié | App Flutter dédiée | Application ID | Schema.org cible | Parcours public |
 |---|---|---|---|---|---|---|---|
-| 1 | Restaurants | **Zawqa** | `restaurants.leopardo.app` | `leopardo_restaurant_app` | `com.leopardo.restaurant` | `FoodEstablishment` | Annuaire, fiches, `/shop`, `/order` |
+| 1 | Restaurants | **Zeat** | `restaurants.leopardo.app` | `leopardo_restaurant_app` | `com.leopardo.restaurant` | `FoodEstablishment` | Annuaire, fiches, `/shop`, `/order` |
 | 2 | Marché (Retail) | **Tijaroq** | `marche.leopardo.app` | `leopardo_retail_app` | `com.leopardo.retail` | `Store` | Catalogue, `/produits`, `/panier`, `/commande`, `/suivi` |
 | 3 | Séjours (Hôtellerie) | **Rouvana** | `sejours.leopardo.app` | `leopardo_hospitality_app` | `com.leopardo.hospitality` | `LodgingBusiness` | Hébergements, chambres, demande de séjour |
 | 4 | Commerce B2B (Trade) | **Daryli** | `entreprises.leopardo.app` | `leopardo_trade_app` | `com.leopardo.trade` | `Organization` | Annuaire B2B, demandes de devis |
-| 5 | Voyages | **Rihlo** | `voyages.leopardo.app` | `leopardo_travel_app` | `com.leopardo.travel` | `TravelAgency` | Trajets datés, `/billets` |
+| 5 | Voyages | **Gvoyage** | `voyages.leopardo.app` | `leopardo_travel_app` | `com.leopardo.travel` | `TravelAgency` | Trajets datés, `/billets` |
 | 6 | Pharmacie | **Pharmax** | `pharmax.leopardo.app` | `leopardo_pharmacy_app` | `com.leopardo.pharmacy` | `Pharmacy` | Officines, horaires et localisation |
 | 7 | Mobilité (VTC) | **Rimaya** | `mobilite.leopardo.app` | `leopardo_mobility_app` | `com.leopardo.mobility` | `LocalBusiness` | Opérateurs VTC et mise en relation |
 | 8 | Emploi | **Khedma** | `carrieres.leopardo.app` | `leopardo_careers_app` | `com.leopardo.careers` | `EmploymentAgency` | Offres, candidatures, `/emploi/suivi` |
@@ -74,9 +74,9 @@ publics ne doivent donc pas annoncer de tarifs, d’année gratuite ou de formul
    - Cloisonnement strict côté `proxy.ts` (`404` sur `(dashboard)`, `/auth/*`, `/business/*` et les 7 autres verticales depuis chaque domaine dédié).
    - Identités complètes (icônes SVG, images OG 1200×630, manifestes PWA, métadonnées 4 locales).
    - **Infrastructure active** : API Render active (sortir des suspensions free tier `#10062` / `#10063`), domaine DNS `*.leopardo.app` configuré, secrets Vercel complets (y compris `trade` `#9384`).
-2. **Vague 1 — Verticales transactionnelles immédiates (Zawqa, Tijaroq, Khedma)** :
+2. **Vague 1 — Verticales transactionnelles immédiates (Zeat, Tijaroq, Khedma)** :
    - Après validation des parcours filmés et des adresses, activation du kit QR terrain + fiches SEO locales + vidéos `SURF-01`, `SURF-02`, `SURF-08`.
-3. **Vague 2 — Verticales transport & hébergement (Rihlo, Rouvana, Pharmax, Rimaya)** :
+3. **Vague 2 — Verticales transport & hébergement (Gvoyage, Rouvana, Pharmax, Rimaya)** :
    - Publication continue des trajets, chambres et officines de garde ; diffusion des vidéos `SURF-03`, `SURF-05`, `SURF-06`, `SURF-07`.
 4. **Vague 3 — Vitrine B2B et portail unifié (Daryli, `/decouvrir`, `leopardo_public`)** :
    - Dès provisionnement du projet Vercel `trade` (`entreprises.leopardo.app`), diffusion de `SURF-04` et campagne d'ensemble `SURF-00`.
@@ -116,11 +116,11 @@ Chaque film présente une intention, un parcours web et un appel à l’action. 
 | Film | Marque finale à afficher | Couleur primaire issue du code | Garde de promesse |
 |---|---|---|---|
 | SURF-00 | Leopardo Découvrir | `#3444A3` | Montrer uniquement les destinations réellement affichées. |
-| SURF-01 | Zawqa | `#C2410C` | Annuaire et fiche; commande/réservation seulement si le parcours filmé les confirme. |
+| SURF-01 | Zeat | `#C2410C` | Annuaire et fiche; commande/réservation seulement si le parcours filmé les confirme. |
 | SURF-02 | Tijaroq | `#4338CA` | Catalogue et panier; paiement seulement si le PSP du tenant est activé. |
 | SURF-03 | Rouvana | `#0F766E` | Distinguer une demande de séjour d'une réservation confirmée ou payée. |
 | SURF-04 | Daryli | `#1E3A8A` | Annuaire et prise de contact; ne pas simuler de transaction B2B. |
-| SURF-05 | Rihlo | `#6D28D9` | Trajets publiés; billet, paiement et confirmation seulement si le flux réel les fournit. |
+| SURF-05 | Gvoyage | `#6D28D9` | Trajets publiés; billet, paiement et confirmation seulement si le flux réel les fournit. |
 | SURF-06 | Pharmax | `#047857` | Adresses et horaires publiés; pas de conseil médical ni de promesse de garde non vérifiée. |
 | SURF-07 | Rimaya | `#1F2937` | Profils d'opérateurs; ne pas inventer géolocalisation live, assignation ou paiement. |
 | SURF-08 | Khedma | `#166534` | Offres et candidatures seulement selon les étapes réelles; flouter les données personnelles. |
@@ -136,7 +136,7 @@ Chaque film présente une intention, un parcours web et un appel à l’action. 
 | 0:15–0:27 | Capter le passage du portail vers une vitrine et conserver son identité à l’image. | Ouvrez la bonne vitrine · Une adresse pour chaque service | Choisissez un service et retrouvez-le dans son univers. |
 | 0:27–0:35 | Carton Découvrir. Ajouter l’adresse après validation. | Explorer les services · Choisissez un univers | Commencez sur Leopardo Découvrir. |
 
-## SURF-01 — Zawqa
+## SURF-01 — Zeat
 
 **Où manger ce soir ?** · 30 s · 9:16 · `restaurants.leopardo.app/restaurants`
 
@@ -145,7 +145,7 @@ Chaque film présente une intention, un parcours web et un appel à l’action. 
 | 0:00–0:05 | Ouvrir sur une table et un choix de cuisine, avec un geste simple. | Où manger ce soir ? · Une envie, un quartier | Vous cherchez une table pour ce soir ? |
 | 0:05–0:13 | Capter l’annuaire puis ouvrir une fiche publiée avec des données fictives. | Explorez les restaurants · Choisissez une adresse | Parcourez les restaurants et choisissez une adresse qui vous tente. |
 | 0:13–0:24 | Capter les informations présentes sur la fiche. Montrer la carte si elle est publiée. | Consultez la fiche · Les informations de l’établissement | Ouvrez la fiche et consultez les informations publiées par l’établissement. |
-| 0:24–0:30 | Carton Zawqa. Ajouter l’adresse après validation. | Trouver un restaurant · Explorez les adresses | Retrouvez les adresses sur Zawqa. |
+| 0:24–0:30 | Carton Zeat. Ajouter l’adresse après validation. | Trouver un restaurant · Explorez les adresses | Retrouvez les adresses sur Zeat. |
 
 ## SURF-02 — Tijaroq
 
@@ -180,7 +180,7 @@ Chaque film présente une intention, un parcours web et un appel à l’action. 
 | 0:13–0:24 | Capter la fiche fictive et les informations effectivement publiées. | Consultez son profil · Activité · Coordonnées publiées | Ouvrez son profil pour découvrir son activité et les coordonnées qu’elle publie. |
 | 0:24–0:30 | Carton Daryli. Ajouter l’adresse après validation. | Explorer l’annuaire · Trouvez une entreprise | Cherchez votre prochain prestataire sur Daryli. |
 
-## SURF-05 — Rihlo
+## SURF-05 — Gvoyage
 
 **Préparez votre départ** · 30 s · 9:16 · `voyages.leopardo.app/billets`
 
@@ -189,7 +189,7 @@ Chaque film présente une intention, un parcours web et un appel à l’action. 
 | 0:00–0:05 | Ouvrir sur un calendrier et une ligne de trajet. | Vous partez quand ? · Une destination en tête | Une destination en tête ? Regardez les départs proposés. |
 | 0:05–0:13 | Capter la liste des départs sur un jeu de trajets fictifs. | Explorez les départs · Consultez les trajets publiés | Parcourez les trajets publiés pour trouver un départ qui vous convient. |
 | 0:13–0:24 | Capter les informations disponibles sur la fiche du trajet. | Ouvrez un trajet · Date · Horaire · Opérateur | Vérifiez la date, l’horaire et les informations de l’opérateur sur la fiche. |
-| 0:24–0:30 | Carton Rihlo. Ajouter l’adresse après validation. | Voir les départs · Préparez votre trajet | Retrouvez les départs sur Rihlo. |
+| 0:24–0:30 | Carton Gvoyage. Ajouter l’adresse après validation. | Voir les départs · Préparez votre trajet | Retrouvez les départs sur Gvoyage. |
 
 ## SURF-06 — Pharmax
 

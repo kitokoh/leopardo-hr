@@ -6,7 +6,7 @@
 
 ## Vitrines grand public
 
-> **À ne pas publier comme version finale :** les neuf MP4 SURF de la livraison du 12 décembre 2026 précèdent les identités indépendantes Zawqa, Tijaroq, Rouvana, Daryli, Rihlo, Pharmax, Rimaya et Khedma. Ils restent des prévisualisations de production. Refaire les cartons, logos, palettes et voix off à partir du [plan et des prompts à jour](../../../DISTRIBUTION/PLAN_DISTRIBUTION_VITRINES_GRAND_PUBLIC.md), puis remplacer les fichiers de diffusion après validation juridique des noms et des domaines.
+> **À ne pas publier comme version finale :** les neuf MP4 SURF de la livraison du 12 décembre 2026 précèdent les identités indépendantes Zeat, Tijaroq, Rouvana, Daryli, Gvoyage, Pharmax, Rimaya et Khedma. Ils restent des prévisualisations de production et certains cartons peuvent porter les anciens noms de travail Zawqa/Rihlo. Refaire les cartons, logos, palettes et voix off à partir du [plan et des prompts à jour](../../../DISTRIBUTION/PLAN_DISTRIBUTION_VITRINES_GRAND_PUBLIC.md), puis remplacer les fichiers de diffusion après validation juridique des noms et des domaines.
 
 | Film | Durée | Cadre | MP4 |
 |---|---:|---|---|
@@ -22,7 +22,7 @@
 
 ## Campagne marketing
 
-> **Préproduction à revalider avant diffusion :** les MP4 de la livraison du 12 décembre précèdent la mise à jour des identités du 14 décembre. Refaire ou vérifier particulièrement `VID-36` (Tijaroq pour la vitrine Retail, Leopardo pour l'espace professionnel) ainsi que les films de vitrines D1/Zawqa, D3/Rouvana, D4/Pharmax, D8/Rimaya et D10/Rihlo. Les scripts et prompts sources à jour sont dans `docs/marketing/` et `docs/DISTRIBUTION/VIDEOS/briefs/`; ces liens MP4 ne sont pas des versions finales approuvées.
+> **Préproduction à revalider avant diffusion :** les MP4 de la livraison du 12 décembre précèdent la mise à jour des identités du 14 décembre. Refaire ou vérifier particulièrement `VID-36` (Tijaroq pour la vitrine Retail, Leopardo pour l'espace professionnel) ainsi que les films de vitrines D1/Zeat, D3/Rouvana, D4/Pharmax, D8/Rimaya et D10/Gvoyage. Les scripts et prompts sources à jour sont dans `docs/marketing/` et `docs/DISTRIBUTION/VIDEOS/briefs/`; ces liens MP4 ne sont pas des versions finales approuvées.
 
 | Film | Durée | Cadre | MP4 |
 |---|---:|---|---|

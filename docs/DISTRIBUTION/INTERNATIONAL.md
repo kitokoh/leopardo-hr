@@ -210,12 +210,12 @@ preuve de trafic et de service pour ses clients.
 
 | Marque | Marché naturel | Message d'entrée |
 |---|---|---|
-| Zawqa | DZ, MA, TN, FR | « le planning de votre restaurant, sans tableur » |
+| Zeat | DZ, MA, TN, FR | « le planning de votre restaurant, sans tableur » |
 | Pharmax | DZ, MA, TN | « les gardes et le planning de votre officine » |
 | Rouvana | MA, TN, TR | « la saison, les extras, la paie » |
 | Tijaroq | DZ, MA, SN, CI | « votre caisse et votre équipe » |
 | Daryli | tous | « vos chantiers, vos devis, votre paie » |
-| Rihlo | DZ, MA, TN | « vos réservations et vos commissions » |
+| Gvoyage | DZ, MA, TN | « vos réservations et vos commissions » |
 | Rimaya | DZ, MA, SN, CI | « vos courses et vos chauffeurs » |
 | Khedma | tous | « vos offres et vos candidatures » |
 

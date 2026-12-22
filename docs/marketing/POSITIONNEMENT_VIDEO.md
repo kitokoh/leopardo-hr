@@ -127,7 +127,7 @@ Le dépôt ne sert pas seulement des entreprises : il sert **leurs clients**, sa
 | App mobile grand public dédiée | `front/mobile_apps/leopardo_public` (ADR-0035 : « une seule app est grand public ») |
 | Réservation en ligne **sans compte**, suivi par référence + code | `SOLUTION_HOSPITALITY.md` §1 |
 
-Les identités indépendantes présentes dans les vitrines sont **Zawqa** (restaurant), **Tijaroq** (retail), **Rouvana** (séjour), **Daryli** (commerce B2B), **Rihlo** (voyage), **Pharmax** (pharmacie), **Rimaya** (mobilité) et **Khedma** (emploi). La vitrine tout-en-un garde la marque **Leopardo Découvrir**. Les domaines restent au statut cible, et les noms doivent encore être validés juridiquement avant leur publication commerciale. Les scripts de tournage et les prompts par VID sont synchronisés dans [`IDENTITES_MARQUES_VIDEOS.md`](IDENTITES_MARQUES_VIDEOS.md).
+Les identités indépendantes présentes dans les vitrines sont **Zeat** (restaurant), **Tijaroq** (retail), **Rouvana** (séjour), **Daryli** (commerce B2B), **Gvoyage** (voyage), **Pharmax** (pharmacie), **Rimaya** (mobilité) et **Khedma** (emploi). La vitrine tout-en-un garde la marque **Leopardo Découvrir**. Les domaines restent au statut cible, et les noms doivent encore être validés juridiquement avant leur publication commerciale. Les scripts de tournage et les prompts par VID sont synchronisés dans [`IDENTITES_MARQUES_VIDEOS.md`](IDENTITES_MARQUES_VIDEOS.md).
 
 ### 3.2 Ce que le grand public achète (et ce qu'il n'achète pas)
 

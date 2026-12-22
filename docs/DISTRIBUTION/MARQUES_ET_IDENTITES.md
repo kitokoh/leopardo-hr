@@ -1,6 +1,6 @@
 # Marques et identités — une marque par groupe de parties prenantes
 
-> **Statut :** les noms de travail ont été appliqués aux vitrines web et mobiles le 2026-12-14; validation juridique, DNS et stores encore requise.
+> **Statut :** les huit noms publics retenus sont appliqués aux vitrines web et mobiles. Zeat et Gvoyage ont été synchronisés dans les apps Flutter le 2026-12-22. La validation juridique, DNS et stores reste requise.
 > **Constat central :** la stratégie multi-identités **est déjà implémentée dans
 > le code**. Ce document ne la crée pas — il la rend visible côté distribution,
 > dit exactement ce qui existe, et nomme ce qui reste à faire.
@@ -40,18 +40,18 @@ celui de la locale `fr` ; les locales `en`, `tr`, `ar` portent leur propre nom.
 
 | Verticale | Marque (nom propre) | Domaine canonique | `basePath` | Fichier d'identité | Statut |
 |---|---|---|---|---|---|
-| `restaurant` | **Zawqa** | `restaurants.leopardo.app` | `/restaurants` | `restaurants/identity/restaurant-identity.ts` | `implémenté` |
+| `restaurant` | **Zeat** | `restaurants.leopardo.app` | `/restaurants` | `restaurants/identity/restaurant-identity.ts` | `implémenté` |
 | `retail` | **Tijaroq** | `marche.leopardo.app` | `/boutiques` | `retail/identity/retail-identity.ts` | `implémenté` |
 | `hospitality` | **Rouvana** | `sejours.leopardo.app` | `/stay` | `hospitality/identity/hospitality-identity.ts` | `implémenté` |
 | `trade` | **Daryli** | `entreprises.leopardo.app` | `/entreprises` | `trade/identity/trade-identity.ts` | `implémenté` |
-| `travel` | **Rihlo** | `voyages.leopardo.app` | `/billets` | `travel/identity/travel-identity.ts` | `implémenté` |
+| `travel` | **Gvoyage** | `voyages.leopardo.app` | `/billets` | `travel/identity/travel-identity.ts` | `implémenté` |
 | `pharmacy` | **Pharmax** | `pharmax.leopardo.app` | `/pharmacies` | `pharmacy/identity/pharmacy-identity.ts` | `implémenté` |
 | `vtc` | **Rimaya** | `mobilite.leopardo.app` | `/operateurs` | `vtc/identity/mobility-identity.ts` | `implémenté` |
 | `careers` | **Khedma** | `carrieres.leopardo.app` | `/emploi` | `careers/identity/careers-identity.ts` | `implémenté` |
 | *(tout-en-un)* | **Leopardo Découvrir** | `decouvrir.leopardo.app` | `/decouvrir` | `portal/` + `brand-line.ts` | `implémenté` |
 
 **L'exemple demandé — les restaurateurs — est donc déjà une marque à part
-entière :** nom propre (`Zawqa`), domaine propre
+entière :** nom propre (`Zeat`), domaine propre
 (`restaurants.leopardo.app`), palette braise/ambre (`#C2410C`), icône propre,
 image Open Graph propre, quatre locales. Ce n'est pas une route du site
 principal : c'est une surface dont le cloisonnement par hôte est testé.
@@ -77,11 +77,11 @@ Chaque marque porte un `attribution.source` **unique**, posé en `utm_source` :
 | Marque | `utm_source` |
 |---|---|
 | Leopardo Découvrir | `leopardo-decouvrir` |
-| Zawqa | `leopardo-restaurants` |
+| Zeat | `leopardo-restaurants` |
 | Tijaroq | `leopardo-marche` |
 | Rouvana | `leopardo-sejours` |
 | Daryli | `leopardo-entreprises` |
-| Rihlo | `leopardo-voyages` |
+| Gvoyage | `leopardo-voyages` |
 | Pharmax | `leopardo-pharmax` |
 | Rimaya | `leopardo-mobilite` |
 | Khedma | `leopardo-carrieres` |
@@ -92,7 +92,7 @@ quelle marque un client est arrivé — et toute la stratégie multi-marques
 deviendrait un coût sans mesure.
 
 **Règle de distribution :** un lien sortant d'une marque porte **son** `source`,
-jamais celui d'une autre. Un lien « Zawqa » qui porte
+jamais celui d'une autre. Un lien « Zeat » qui porte
 `utm_source=leopardo-decouvrir` fausse la mesure des deux marques.
 
 ## 5. Ce qui est implémenté, et ce qui ne l'est pas
@@ -136,11 +136,11 @@ Il ne modifie pas le pilote payant de l’offre entreprise Leopardo.
 
 | Marque publique | Public de la vitrine | Ce qu'il trouve | Domaine cible |
 |---|---|---|---|
-| Zawqa | restaurateur, groupe de restauration | planning, pourboires, pointage cuisine | `restaurants.leopardo.app` |
+| Zeat | restaurateur, groupe de restauration | planning, pourboires, pointage cuisine | `restaurants.leopardo.app` |
 | Tijaroq | commerçant, supérette | caisse, stock, équipe | `marche.leopardo.app` |
 | Rouvana | hôtelier, gestionnaire | planning saisonnier, extras | `sejours.leopardo.app` |
 | Daryli | PME B2B, négoce | devis, chantiers, paie | `entreprises.leopardo.app` |
-| Rihlo | agence de voyage | réservations, commissions | `voyages.leopardo.app` |
+| Gvoyage | agence de voyage | réservations, commissions | `voyages.leopardo.app` |
 | Pharmax | pharmacien | gardes, planning, paie | `pharmax.leopardo.app` |
 | Rimaya | opérateur VTC/taxi | courses, chauffeurs, paie | `mobilite.leopardo.app` |
 | Khedma | recruteur, candidat | offres, candidatures | `carrieres.leopardo.app` |
@@ -155,7 +155,7 @@ d'entrée à l'audience qui n'a pas encore de besoin nommé.
 ## 7. Ce que la distribution doit faire de ce document
 
 1. **Nommer la marque dans chaque action de `SUIVI.md`.** Une action « vidéo
-   restauration » est une action de la marque *Zawqa*, pas de
+   restauration » est une action de la marque *Zeat*, pas de
    « Leopardo ».
 2. **Utiliser le `utm_source` de la marque** dans tout lien sortant.
 3. **Ne pas promettre un domaine qui n'est pas `live`.** Tant que

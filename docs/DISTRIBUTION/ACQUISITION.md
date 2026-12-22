@@ -139,11 +139,11 @@ pas.
 
 | Marque | `utm_source` | Canal principal | Canal secondaire | Marchés, dans l'ordre | Format de départ |
 |---|---|---|---|---|---|
-| **Zawqa** | `leopardo-restaurants` | LinkedIn | TikTok / Reels | DZ, MA, TN, FR, BE | carrousel « le planning d'un service » + Reel pointage cuisine |
+| **Zeat** | `leopardo-restaurants` | LinkedIn | TikTok / Reels | DZ, MA, TN, FR, BE | carrousel « le planning d'un service » + Reel pointage cuisine |
 | **Tijaroq** | `leopardo-marche` | SEO | LinkedIn | DZ, MA, SN, CI | page « logiciel de caisse supérette » + post inventaire |
 | **Rouvana** | `leopardo-sejours` | LinkedIn | YouTube | MA, TN, TR | post « la saison et les extras » + démo planning saisonnier |
 | **Daryli** | `leopardo-entreprises` | LinkedIn | Outbound DAF | tous, DZ/MA/FR d'abord | post « devis, chantiers, paie » + séquence nominative |
-| **Rihlo** | `leopardo-voyages` | SEO | Communautés d'agences | DZ, MA, TN | page « réservations et commissions » |
+| **Gvoyage** | `leopardo-voyages` | SEO | Communautés d'agences | DZ, MA, TN | page « réservations et commissions » |
 | **Pharmax** | `leopardo-pharmax` | SEO | LinkedIn | DZ, MA, TN | page « gardes et planning d'officine » |
 | **Rimaya** | `leopardo-mobilite` | TikTok / Reels | Communautés | DZ, MA, SN, CI | Reel « la course et le chauffeur » |
 | **Khedma** | `leopardo-carrieres` | SEO | LinkedIn | tous | page « offres et candidatures » (trafic organique par nature) |
@@ -275,16 +275,16 @@ ne correspond à aucune marque du code fait échouer la garde.
 | Marque | `utm_source` | Marchés (ordre de vente §4.3) | LI | YT | TT | X | SEO | ANN | COM | PAR | DAF |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | Leopardo Découvrir (tout-en-un) | `leopardo-decouvrir` | DZ → MA/TN → FR/BE → SN/CI → TR → Golfe | ○ | ● | ● | ○ | ● | ● | ○ | ○ | |
-| Zawqa | `leopardo-restaurants` | DZ, MA, TN, FR/BE | ● | ● | ● | ○ | ● | ● | ● | ○ | ○ |
+| Zeat | `leopardo-restaurants` | DZ, MA, TN, FR/BE | ● | ● | ● | ○ | ● | ● | ● | ○ | ○ |
 | Tijaroq | `leopardo-marche` | DZ, MA, TN, SN/CI | ○ | ● | ● | | ● | ● | ● | ○ | |
 | Rouvana | `leopardo-sejours` | MA, TN, FR/BE, TR | ● | ● | ● | ○ | ● | ● | ○ | ● | |
 | Daryli | `leopardo-entreprises` | DZ, MA, TN, FR/BE, Golfe | ● | ○ | | ○ | ● | ○ | | ● | ● |
-| Rihlo | `leopardo-voyages` | DZ, MA, TN, FR/BE, TR | ○ | ● | ● | | ● | ● | ○ | ● | |
+| Gvoyage | `leopardo-voyages` | DZ, MA, TN, FR/BE, TR | ○ | ● | ● | | ● | ● | ○ | ● | |
 | Pharmax | `leopardo-pharmax` | DZ, MA, TN, SN/CI | ● | ○ | | | ● | ● | ● | ○ | ○ |
 | Rimaya | `leopardo-mobilite` | DZ, MA, TN, SN/CI | ○ | ● | ● | | ● | ● | ● | ○ | |
 | Khedma | `leopardo-carrieres` | DZ, MA, TN, FR/BE, SN/CI | ● | ○ | ● | | ● | ● | ● | ○ | |
 
-**Comment lire une ligne :** « Zawqa, au Maghreb, se prospecte sur
+**Comment lire une ligne :** « Zeat, au Maghreb, se prospecte sur
 LinkedIn et dans les communautés de restaurateurs, avec
 `utm_source=leopardo-restaurants` ». Rien à décider.
 

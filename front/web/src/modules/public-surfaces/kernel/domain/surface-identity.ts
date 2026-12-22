@@ -78,7 +78,7 @@ export const SURFACE_TYPOGRAPHY_STYLES: readonly SurfaceTypographyStyle[] = [
 /** Identité complète d'une vitrine verticale. */
 export interface SurfaceIdentity {
   readonly vertical: SurfaceVertical;
-  /** Nom public de la vitrine (ex. « Zawqa »). */
+  /** Nom public de la vitrine (ex. « Zeat »). */
   readonly displayName: string;
   /** Nom court de marque / manifeste PWA (ex. « Restaurants »). */
   readonly shortName: string;

@@ -1,5 +1,5 @@
 /**
- * Enrichissement social des fiches de **Rihlo**.
+ * Enrichissement social des fiches de **Gvoyage**.
  *
  * ## Le problème que ce script résout — et celui qu'il ne résout PAS
  *
@@ -30,9 +30,9 @@
 
   var VERTICAL = {
     prefix: '/billets/',
-    title: '{name} — Voyages | Rihlo',
+    title: '{name} — Voyages | Gvoyage',
     description:
-      'Comparez les trajets, réservez votre place, recevez votre billet. {name} sur Rihlo.',
+      'Comparez les trajets, réservez votre place, recevez votre billet. {name} sur Gvoyage.',
     numeric: true
   };
 

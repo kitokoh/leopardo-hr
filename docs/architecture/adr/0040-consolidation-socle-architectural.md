@@ -4,6 +4,8 @@
 
 **Acceptée** — 2026-12-05
 
+**Mise à jour des noms publics** — 2026-12-22 : restaurant = Zeat, voyage = Gvoyage. Les routes, profils verticaux, domaines techniques et identifiants d'apps restent inchangés.
+
 **Complète** : ADR-0034 (norme du front grand public), ADR-0035 (règle de couche et identités mobiles), ADR-0038 (doctrine typographique), ADR-0039 (cloisonnement des vitrines et trajectoire de scission du dashboard).
 
 ---
@@ -181,11 +183,11 @@ se noient dans un agrégat et l'on ne sait jamais quel message convertit.
 | Marque | Domaine | Rôle | Audience | Verticale | Problème résolu | `utm_source` |
 |---|---|---|---|---|---|---|
 | **Leopardo Découvrir** | `decouvrir.leopardo.app` | tout-en-un | grand public | — (toutes) | Trouver un professionnel, un service ou une offre sans savoir à quelle verticale il appartient | `leopardo-decouvrir` |
-| **Zawqa** | `restaurants.leopardo.app` | spécialisée | grand public | restaurant | Trouver une table, consulter la carte et réserver en deux gestes | `leopardo-restaurants` |
+| **Zeat** | `restaurants.leopardo.app` | spécialisée | grand public | restaurant | Trouver une table, consulter la carte et réserver en deux gestes | `leopardo-restaurants` |
 | **Tijaroq** | `marche.leopardo.app` | spécialisée | grand public | retail | Voir le catalogue des boutiques près de chez soi et commander | `leopardo-marche` |
 | **Rouvana** | `sejours.leopardo.app` | spécialisée | grand public | hospitality | Trouver une disponibilité et réserver un hébergement en direct | `leopardo-sejours` |
 | **Daryli** | `entreprises.leopardo.app` | spécialisée | professionnel | trade | Identifier des fournisseurs et négociants vérifiés et demander un devis | `leopardo-entreprises` |
-| **Rihlo** | `voyages.leopardo.app` | spécialisée | grand public | travel | Comparer des trajets datés et réserver une place | `leopardo-voyages` |
+| **Gvoyage** | `voyages.leopardo.app` | spécialisée | grand public | travel | Comparer des trajets datés et réserver une place | `leopardo-voyages` |
 | **Pharmax** | `pharmax.leopardo.app` | spécialisée | grand public | pharmacy | Trouver une officine, ses horaires et sa garde | `leopardo-pharmax` |
 | **Rimaya** | `mobilite.leopardo.app` | spécialisée | grand public | vtc | Comparer des opérateurs et obtenir un chauffeur maintenant | `leopardo-mobilite` |
 | **Khedma** | `carrieres.leopardo.app` | spécialisée | grand public | careers | Trouver les offres des entreprises qui recrutent et postuler | `leopardo-carrieres` |

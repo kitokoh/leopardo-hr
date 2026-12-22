@@ -14,16 +14,16 @@ Ce guide évite de confondre les vitrines grand public avec la suite professionn
 
 | Identité publique | Verticale | Hôte technique cible (non final, non réservé) | Ressources officielles |
 |---|---|---|---|
-| Zawqa | Restaurant | `restaurants.leopardo.app` | `public/surfaces/restaurant/` |
+| Zeat | Restaurant | `restaurants.leopardo.app` | `public/surfaces/restaurant/` |
 | Tijaroq | Commerce de détail | `marche.leopardo.app` | `public/surfaces/retail/` |
 | Rouvana | Hébergement | `sejours.leopardo.app` | `public/surfaces/hospitality/` |
 | Daryli | Fournisseurs et négoce | `entreprises.leopardo.app` | `public/surfaces/trade/` |
-| Rihlo | Voyage | `voyages.leopardo.app` | `public/surfaces/travel/` |
+| Gvoyage | Voyage | `voyages.leopardo.app` | `public/surfaces/travel/` |
 | Pharmax | Pharmacie | `pharmax.leopardo.app` | `public/surfaces/pharmacy/` |
 | Rimaya | Mobilité avec chauffeur | `mobilite.leopardo.app` | `public/surfaces/vtc/` |
 | Khedma | Emploi | `carrieres.leopardo.app` | `public/surfaces/careers/` |
 
-Le portail **Leopardo Découvrir** agrège ces verticales pour le test tout-en-un. Il ne remplace pas les vitrines spécialisées. Il existe aussi huit applications Flutter distinctes, avec leurs noms publics propres : Zawqa (`leopardo_restaurant_app`), Tijaroq (`leopardo_retail_app`), Rouvana (`leopardo_hospitality_app`), Daryli (`leopardo_trade_app`), Rihlo (`leopardo_travel_app`), Pharmax (`leopardo_pharmacy_app`), Rimaya (`leopardo_mobility_app`) et Khedma (`leopardo_careers_app`). `leopardo_public` demeure l'application tout-en-un de comparaison.
+Le portail **Leopardo Découvrir** agrège ces verticales pour le test tout-en-un. Il ne remplace pas les vitrines spécialisées. Il existe aussi huit applications Flutter distinctes, avec leurs noms publics propres : Zeat (`leopardo_restaurant_app`), Tijaroq (`leopardo_retail_app`), Rouvana (`leopardo_hospitality_app`), Daryli (`leopardo_trade_app`), Gvoyage (`leopardo_travel_app`), Pharmax (`leopardo_pharmacy_app`), Rimaya (`leopardo_mobility_app`) et Khedma (`leopardo_careers_app`). `leopardo_public` demeure l'application tout-en-un de comparaison.
 
 Les huit apps affichent déjà le nom de marque dans les manifests Android et iOS et ont des icônes de lancement distinctes. Leurs identifiants techniques restent toutefois dans l’espace `com.leopardo.*`. Avant distribution indépendante, vérifier si ces identifiants ont déjà été publiés; s’ils le sont, ils ne pourront pas être remplacés pour les mises à jour. Sinon, choisir des identifiants sous un domaine effectivement contrôlé, puis configurer les projets Firebase et les profils de signature propres aux stores. Ces comptes et identifiants de distribution ne sont pas présents dans le dépôt.
 

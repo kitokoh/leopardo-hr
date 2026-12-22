@@ -251,12 +251,12 @@ TARGETS: dict[str, dict[str, str]] = {
 # d'un brief. Les seules cases restant a remplir sont celles qui dependent du
 # tournage (nom du lieu, date), jamais celles qui dependent du produit.
 PUBLIC_BRANDS = {
-    "D1": "Zawqa",
+    "D1": "Zeat",
     "D2": "Tijaroq",
     "D3": "Rouvana",
     "D4": "Pharmax",
     "D8": "Rimaya",
-    "D10": "Rihlo",
+    "D10": "Gvoyage",
 }
 
 VERTICALS: dict[str, dict] = {

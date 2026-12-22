@@ -3,7 +3,7 @@
 ## Production
 
 - [Portail des scripts vidéo](index.html) — scripts, prompts, calendrier et exports multilingues.
-- [Identités et règles de marque](IDENTITES_MARQUES_VIDEOS.md) — vitrines Zawqa, Tijaroq, Rouvana, Daryli, Rihlo, Pharmax, Rimaya et Khedma; distinction B2B/B2C; hôtes encore non publiés.
+- [Identités et règles de marque](IDENTITES_MARQUES_VIDEOS.md) — vitrines Zeat, Tijaroq, Rouvana, Daryli, Gvoyage, Pharmax, Rimaya et Khedma; distinction B2B/B2C; hôtes encore non publiés.
 - [Campagnes vidéo grand public](CAMPAGNES_GRAND_PUBLIC.md) — huit scripts turcs de préproduction et prompts de tournage fondés sur les identités indépendantes et les fonctions réellement vérifiables.
 - [Brief de marque Verinox](verinox/README.md) — campagne du portail professionnel Verinox, distincte de la gamme Leopardo.
 - [Ressources de production média](media/README.md).
