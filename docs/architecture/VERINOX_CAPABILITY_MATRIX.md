@@ -1,6 +1,6 @@
 # Matrice des capacités Verinox
 
-Dernière mise à jour : 22 décembre 2026. Cette matrice distingue une interface visible, un contrat API implémenté et une capacité réellement exploitable. Une page de présentation n'est pas une intégration fournisseur. Voir aussi l'[audit des surfaces, de la production et des travaux restants](VERINOX_AUDIT_2026-12-22.md).
+Dernière mise à jour : 22 décembre 2026. Cette matrice distingue une interface visible, un contrat API implémenté et une capacité réellement exploitable. Une page de présentation n'est pas une intégration fournisseur. Voir aussi l'[audit de production et le plan de sortie](VERINOX_DEVELOPMENT_PLAN.md#audit-de-production-et-verdict).
 
 ## Espaces et responsabilités
 
@@ -46,8 +46,8 @@ Les réglages de paiement existants répondent à deux cas Leopardo distincts : 
 | Support client | Compte du chemin revalidé; adhésion owner active; idempotence et audit | API VerinoxCommerce | Texte implémenté; capacité opérationnelle à compléter |
 | Notification de réponse support | Opt-in distinct par canal; téléphone prouvé par SMS; changement de téléphone révoque l’opt-in WhatsApp précédent; utilisateur actif; file chiffrée; contenu générique sans corps du ticket | API identité + préférences Verinox + connecteur plateforme | E-mail/WhatsApp mis en file; livraison réelle et modèle Utility approuvé à valider |
 | Support opérateur | Guard opérateur, MFA, permission `verinox.support.manage`, limite de débit et audit | API Platform | File paginée/filtrée par statut; réponse notifiée dans l’application et e-mail générique mis en file pour l’adresse vérifiée; livraison SMTP/worker et SLA à valider |
-| Commande/finances | Membre autorisé, prix serveur versionné, clé idempotente, transaction, ledger/contrat Payments et facture propriétaire | BC-21 Billing et BC-38 Payments, puis VerinoxCommerce pour l'orchestration | Non implémenté |
-| Domaine/hosting/VDS | Propriétaire de ressource distinct, compte actif et adaptateur fournisseur derrière le serveur; aucun jeton dans le navigateur | Fournisseur via adaptateur dédié | Non implémenté |
+| Commande/finances | Membre autorisé, prix serveur versionné, clé idempotente, transaction, ledger/contrat Payments et facture propriétaire | BC-21 Billing et BC-38 Payments, puis VerinoxCommerce pour l'orchestration | Non implémenté; décisions et checkout suivis par #10665 et #10666 |
+| Domaine/hosting/VDS | Propriétaire de ressource distinct, compte actif et adaptateur fournisseur derrière le serveur; aucun jeton dans le navigateur | Fournisseur via adaptateur dédié | Non implémenté; provisioning et cycle de vie suivis par #10672 |
 
 ## Invariants d'architecture
 

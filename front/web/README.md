@@ -3,7 +3,7 @@
 `front/web` contient l'application Next.js parapluie `src/` et des workspaces
 indépendants pour les vitrines de marque et Verinox. Le détail des audiences,
 des règles d'import et des propriétaires est dans
-[`docs/architecture/FRONTEND_BOUNDARIES.md`](../../docs/architecture/FRONTEND_BOUNDARIES.md).
+[les frontières frontend dans l'architecture du dépôt](../../ARCHITECTURE.md#frontend-boundaries-in-the-monorepo).
 La commande `npm run dev` démarre seulement l'application parapluie sur le port
 3000; pour une marque, choisir explicitement son workspace.
 
