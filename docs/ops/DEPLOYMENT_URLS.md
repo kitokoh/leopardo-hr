@@ -6,6 +6,13 @@
 > Source de vérité des domaines : `docs/ops/DOMAINS.md` (garde
 > `check-canonical-domains.sh`).
 
+## Annuaire sur GitHub Pages
+
+La page [Liens de déploiement](https://kitokoh.github.io/leopardo-hr/gitops/) réunit les adresses publiques de production, de développement, historiques et réservées. Ses états HTTP sont datés : ils ne valident pas les parcours authentifiés. Les services gratuits à quota ne font pas l’objet d’un ping périodique.
+
+Pour modifier une observation partagée, proposer une PR sur [le registre public](../../site/gh-pages/gitops/liens.json) et conserver des identifiants stables pour les notes locales. Ne pas ajouter de secrets, d’identifiants, de données clients ou d’adresses privées.
+
+
 ## Surfaces actives (live)
 
 > ⚠️ **Re-mesure du 2026-12-04 (#10182)** : les surfaces Vercel listées
