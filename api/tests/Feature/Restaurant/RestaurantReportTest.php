@@ -131,6 +131,11 @@ class RestaurantReportTest extends TestCase
      */
     public function test_pos_report_aggregates_closings(): void
     {
+        // Le rapport borne les clôtures à la journée courante. Fixer l'heure
+        // à midi évite que `now()->subHour()` tombe la veille quand la CI
+        // exécute ce test juste après minuit UTC.
+        $this->travelTo(now()->startOfDay()->addHours(12));
+
         /** @var Company $company */
         $company = Company::factory()->create(['country' => 'CM', 'currency' => 'XAF']);
         $this->activateRestaurant($company);
