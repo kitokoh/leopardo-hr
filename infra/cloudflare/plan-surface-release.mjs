@@ -6,6 +6,9 @@ const selections = {
   'zeat-only': ['restaurant'],
   'gvoyage-only': ['travel'],
   'zeat-gvoyage': ['restaurant', 'travel'],
+  'tijaroq-only': ['retail'],
+  'daryli-only': ['trade'],
+  'tijaroq-daryli': ['retail', 'trade'],
 };
 const canonical = {
   restaurant: 'https://restaurants.leopardo.app',
@@ -40,7 +43,8 @@ export function surfacePlan(target, env = {}) {
   if (workers.some((entry) => !entry)) throw new Error('Worker demandé absent du manifeste.');
   return { include: workers.map(({ id, app_dir, worker_name }) => {
     if (!canonical[id]) throw new Error('URL canonique de vitrine manquante.');
-    const override = id === 'restaurant' ? env.ZEAT_SITE_URL : env.GVOYAGE_SITE_URL;
+    const overrides = { restaurant: env.ZEAT_SITE_URL, travel: env.GVOYAGE_SITE_URL };
+    const override = Object.hasOwn(overrides, id) ? overrides[id] : undefined;
     return {
       vertical: id,
       app_dir,

@@ -101,3 +101,37 @@ test('captures active Worker history without emitting author metadata', () => {
     [{version_id:'bad',percentage:100}]
   ]) assert.throws(() => selectActiveWorkerDeployment({success:true,result:{deployments:[{id,versions:bad}]}}));
 });
+
+test('Tijaroq and Daryli select exactly their separate Workers, ignoring unrelated overrides', () => {
+  const both = surfacePlan('tijaroq-daryli', {
+    ZEAT_SITE_URL: 'https://zeat.example', GVOYAGE_SITE_URL: 'https://voyage.example',
+  }).include;
+  assert.deepEqual(both.map(({ vertical, worker_name, site_url }) => [vertical, worker_name, site_url]), [
+    ['retail', 'leopardo-retail-prod', 'https://leopardo-retail-prod.leopardo-prod.workers.dev'],
+    ['trade', 'leopardo-trade-prod', 'https://leopardo-trade-prod.leopardo-prod.workers.dev'],
+  ]);
+  assert.deepEqual(surfacePlan('tijaroq-only').include.map(({ vertical }) => vertical), ['retail']);
+  assert.deepEqual(surfacePlan('daryli-only').include.map(({ vertical }) => vertical), ['trade']);
+});
+
+for (const [vertical, other, name, heading, homePath] of [
+  ['retail', 'trade', 'Tijaroq', 'Espace Marché', '/boutiques'],
+  ['trade', 'retail', 'Daryli', 'Espace Entreprises', '/entreprises'],
+]) {
+  test(name + ' verifies its own commerce pack and rejects the other pack before following links', async () => {
+    const current = { ...cfg, vertical };
+    const commerceSignup = cfg.portal + '/business/signup?pack=' + vertical + '&amp;sector=commerce&amp;lang=fr';
+    const commerceLogin = cfg.dashboard + '/auth/login?vertical=' + vertical + '&amp;lang=fr';
+    const result = await smokeSurface(current, async (url, options) => {
+      assert.equal(options.redirect, 'manual');
+      return htmlResponse(url.origin === cfg.site ? fixture(commerceSignup, commerceLogin, name)
+        : url.origin === cfg.portal ? signupForm : loginForm.replace('Espace Direction', heading));
+    });
+    assert.equal(result.label, name);
+    assert.equal(result.home, cfg.site + homePath);
+    await assert.rejects(smokeSurface(current, async (url) => {
+      assert.equal(url.origin, cfg.site);
+      return htmlResponse(fixture(commerceSignup.replace('pack=' + vertical, 'pack=' + other), commerceLogin, name));
+    }), /Destination inattendue/);
+  });
+}

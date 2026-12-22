@@ -156,3 +156,11 @@ Les deux NXDOMAIN ont été recoupés auprès des résolveurs publics Google et 
 4. Pour chaque résultat, noter SHA, URLs réellement servies, scénario et assertions exécutées. Un test simulé, sauté ou qui n'a que vérifié HTTP 200 ne vaut pas recette. Le [funnel Playwright](../../front/web/e2e/funnel.spec.ts) et le [smoke générique](../../front/web/e2e/staging-smoke.spec.ts) sont des points de départ : vérifier les skips, et ne pas prendre le titre RH attendu par le smoke générique pour une preuve d'identité métier.
 
 **Triage.** Domaines absents : propriétaire DNS/Cloudflare. Liens pro ou inscription cassés dans les deux vitrines : vérifier ensemble le routage des Workers et l'origine du back-office avec le propriétaire du socle, sans ouvrir deux correctifs concurrents. Cuisine ou réservations : propriétaire du métier correspondant. Vérifier issues, PR et branches distantes avant de prendre la main ; une branche existante peut déjà réserver le travail.
+
+### Extension Commerce : Tijaroq et Daryli
+
+- Tijaroq : Worker temporaire leopardo-retail-prod, accueil /boutiques, pack retail.
+- Daryli : Worker temporaire leopardo-trade-prod, accueil /entreprises, pack trade.
+- Secteur commun commerce, mais les packs et profils ne sont pas interchangeables. Vérifier les deux liens depuis la page rendue (formulaires en GET uniquement), sans considérer la création de compte comme validée.
+- Dans le workflow Deploy Production - Leopardo, utiliser tijaroq-only, daryli-only ou tijaroq-daryli et laisser dry_run activé pour le plan à blanc. Ne pas utiliser surfaces-only comme aperçu : ce mode n'est pas un plan à blanc.
+- Toute publication réelle reste distincte et demande un candidat validé et un accord sur le périmètre. Ne pas modifier les domaines, le VDS ou le socle dans ce lot.

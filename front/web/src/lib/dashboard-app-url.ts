@@ -17,8 +17,7 @@ export function getDashboardAppOrigin(): string {
   return raw.replace(/\/+$/, '');
 }
 
-// Fallbacks for the two independent apps while their custom domains are pending.
-// The main portal and other verticals retain their current URL behavior.
+// Temporary defaults for the opted-in standalone builds only.
 const TEMPORARY_PORTAL_ORIGIN = 'https://leopardo-web-prod.leopardo-prod.workers.dev';
 const TEMPORARY_DASHBOARD_ORIGIN = 'https://leopardo-dashboard-prod.leopardo-prod.workers.dev';
 
@@ -43,7 +42,7 @@ export function getSurfaceTenantOrigins(vertical: string): {
   signupOrigin?: string;
   dashboardOrigin: string;
 } {
-  const standalone = (vertical === 'restaurant' || vertical === 'travel') &&
+  const standalone = ['restaurant', 'travel', 'retail', 'trade'].includes(vertical) &&
     process.env.NEXT_PUBLIC_STANDALONE_TENANT_SURFACE === vertical;
   if (!standalone) return { dashboardOrigin: getDashboardAppOrigin() };
 

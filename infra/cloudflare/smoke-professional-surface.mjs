@@ -4,6 +4,8 @@ import { httpsOrigin } from './plan-surface-release.mjs';
 const specs = {
   restaurant: { label: 'Zeat', pack: 'restaurant', sector: 'restaurant', profil: 'principal', loginHeading: 'Espace Direction' },
   travel: { label: 'Gvoyage', pack: 'agence-de-voyage', sector: 'travel', profil: null, loginHeading: 'Espace Voyages' },
+  retail: { homePath: '/boutiques', label: 'Tijaroq', pack: 'retail', sector: 'commerce', profil: null, loginHeading: 'Espace Marché' },
+  trade: { homePath: '/entreprises', label: 'Daryli', pack: 'trade', sector: 'commerce', profil: null, loginHeading: 'Espace Entreprises' },
 };
 
 function target(html, marker, origin) {
@@ -50,11 +52,11 @@ export function hasFormInputs(body, fields) {
 
 export async function smokeSurface({ vertical, site, portal, dashboard }, fetcher = fetch) {
   const spec = Object.hasOwn(specs, vertical) && specs[vertical];
-  if (!spec) throw new Error('Recette disponible uniquement pour Zeat et Gvoyage.');
+  if (!spec) throw new Error('Recette disponible uniquement pour Zeat, Gvoyage, Tijaroq et Daryli.');
   const siteOrigin = httpsOrigin(site);
   const portalOrigin = httpsOrigin(portal);
   const dashboardOrigin = httpsOrigin(dashboard);
-  const home = new URL('/', siteOrigin);
+  const home = new URL(spec.homePath ?? '/', siteOrigin);
   const body = await getHtml(home, fetcher);
   if (!new RegExp(`<title[^>]*>[^<]*\\b${spec.label}\\b[^<]*</title>`, 'i').test(body)) {
     throw new Error(`Identité ${spec.label} absente du titre de ${home}.`);

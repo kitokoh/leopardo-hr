@@ -27,7 +27,7 @@ on:
         description: "SHA complet déjà sur main (vitrines ciblées uniquement, sans nouveau tag API)"
         required: false
       dry_run:
-        description: "Plan seulement pour Zeat/Gvoyage ; décocher pour publier"
+        description: "Plan seulement pour les cibles nommées ; décocher pour publier"
         type: boolean
         default: true
       target:
@@ -42,6 +42,9 @@ on:
           - zeat-only
           - gvoyage-only
           - zeat-gvoyage
+          - tijaroq-only
+          - daryli-only
+          - tijaroq-daryli
           - preflight
         default: all
 
@@ -94,7 +97,7 @@ jobs:
           if [[ "${GITHUB_EVENT_NAME}" == "workflow_dispatch" ]]; then
             TAG="${DISPATCH_TAG}"
             if [[ -n "${FRONTEND_SHA}" ]]; then
-              case "${TARGET}" in zeat-only|gvoyage-only|zeat-gvoyage) ;; *) exit 1 ;; esac
+              case "${TARGET}" in zeat-only|gvoyage-only|zeat-gvoyage|tijaroq-only|daryli-only|tijaroq-daryli) ;; *) exit 1 ;; esac
               [[ -z "${TAG}" && "${FRONTEND_SHA}" =~ ^[0-9a-f]{40}$ ]] || {
                 echo "::error::Fournir un SHA complet seul, ou un tag seul."
                 exit 1
@@ -135,7 +138,7 @@ jobs:
           {
             echo "target=${TARGET}"
             case "${TARGET}" in
-              zeat-only|gvoyage-only|zeat-gvoyage)
+              zeat-only|gvoyage-only|zeat-gvoyage|tijaroq-only|daryli-only|tijaroq-daryli)
                 echo "targeted=true"
                 if [[ "${DRY_RUN}" == "true" ]]; then
                   echo "preview=true"
@@ -174,7 +177,7 @@ jobs:
               echo "deploy_fronts=true" >> "$GITHUB_OUTPUT"
               echo "deploy_surfaces=true" >> "$GITHUB_OUTPUT"
               ;;
-            surfaces-only|zeat-only|gvoyage-only|zeat-gvoyage)
+            surfaces-only|zeat-only|gvoyage-only|zeat-gvoyage|tijaroq-only|daryli-only|tijaroq-daryli)
               echo "deploy_api=false" >> "$GITHUB_OUTPUT"
               echo "deploy_fronts=false" >> "$GITHUB_OUTPUT"
               echo "deploy_surfaces=true" >> "$GITHUB_OUTPUT"
@@ -191,6 +194,7 @@ jobs:
         env:
           TAG: ${{ steps.tag.outputs.tag }}
           REVISION: ${{ steps.tag.outputs.revision }}
+          TARGET: ${{ steps.scope.outputs.target }}
           TARGETED: ${{ steps.scope.outputs.targeted }}
           PREVIEW: ${{ steps.scope.outputs.preview }}
         run: |
@@ -198,12 +202,24 @@ jobs:
           TAG_COMMIT=$(git rev-parse "${REVISION}^{commit}")
           if [[ "${TARGETED}" == "true" && "${PREVIEW}" == "false" ]]; then
             if ! git cat-file -e "${TAG_COMMIT}:infra/cloudflare/smoke-professional-surface.mjs" ||
-              ! git grep -q 'NEXT_PUBLIC_STANDALONE_TENANT_SURFACE' "${TAG_COMMIT}" -- front/web/restaurant-app/next.config.ts ||
-              ! git grep -q 'NEXT_PUBLIC_STANDALONE_TENANT_SURFACE' "${TAG_COMMIT}" -- front/web/travel-app/next.config.ts ||
               ! git grep -q 'NEXT_PUBLIC_PORTAL_APP_URL' "${TAG_COMMIT}" -- front/web/src/lib/dashboard-app-url.ts; then
-              echo "::error::Le candidat doit contenir le contrôle et les deux vitrines avec leurs liens professionnels corrigés."
+              echo "::error::Le candidat ne contient pas le contrôle des liens professionnels."
               exit 1
             fi
+            case "${TARGET}" in
+              zeat-only|gvoyage-only|zeat-gvoyage) required_apps=(restaurant travel) ;;
+              tijaroq-only|daryli-only|tijaroq-daryli) required_apps=(retail trade) ;;
+              *) exit 1 ;;
+            esac
+            for app in "${required_apps[@]}"; do
+              pack="${app}"
+              if [[ "${app}" == travel ]]; then pack=agence-de-voyage; fi
+              if ! git grep -q "NEXT_PUBLIC_STANDALONE_TENANT_SURFACE: [\"']${app}[\"']" "${TAG_COMMIT}" -- "front/web/${app}-app/next.config.ts" ||
+                ! git grep -Fq "pack: '${pack}'" "${TAG_COMMIT}" -- infra/cloudflare/smoke-professional-surface.mjs; then
+                echo "::error::Le candidat ne contient pas le raccordement de ${app}."
+                exit 1
+              fi
+            done
           fi
           echo "tag_commit=${TAG_COMMIT}" >> "$GITHUB_OUTPUT"
 
