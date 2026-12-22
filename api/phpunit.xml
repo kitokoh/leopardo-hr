@@ -41,16 +41,18 @@
           c'est le seul mécanisme que paratest honore (cf. en-tête du
           générateur).
 
-          Fichiers : 214 — poids cumulé : 1351 méthodes.
-          Équilibrage : panier le plus léger 225, le plus lourd 226.
+          Fichiers : 214 — poids cumulé : 1357 méthodes.
+          Équilibrage : panier le plus léger 226, le plus lourd 227.
 
           Suivent un shard par sous-répertoire de tests/Feature (78 shards), chacun listant ses <file> récursivement.
         -->
         <testsuite name="FeatureRoot1">
+            <file>tests/Feature/AIWriteActionConfirmationTest.php</file>
+            <file>tests/Feature/ApiErrorContractTest.php</file>
             <file>tests/Feature/ApiFrLiteralsCatalogedTest.php</file>
             <file>tests/Feature/AuthLoginHardeningTest.php</file>
             <file>tests/Feature/AuthMeLogoutTest.php</file>
-            <file>tests/Feature/DemoUserControllerTest.php</file>
+            <file>tests/Feature/CotisationSimulationTest.php</file>
             <file>tests/Feature/EmployeeIbanValidationTest.php</file>
             <file>tests/Feature/EmployeeInvitationOnboardingTest.php</file>
             <file>tests/Feature/EnsureEmployeeMiddlewareLocalizedTest.php</file>
@@ -59,13 +61,12 @@
             <file>tests/Feature/FleetControllerTest.php</file>
             <file>tests/Feature/GeneratePaymentDocumentJobTest.php</file>
             <file>tests/Feature/GoogleIdentityBindingTest.php</file>
+            <file>tests/Feature/HrAppRoutesTest.php</file>
             <file>tests/Feature/KioskMultiEventPunchTest.php</file>
             <file>tests/Feature/LaunchReadinessControllerTest.php</file>
             <file>tests/Feature/OnboardingChecklistTest.php</file>
             <file>tests/Feature/OnboardingQrControllerTest.php</file>
-            <file>tests/Feature/OnboardingStepControllerTest.php</file>
             <file>tests/Feature/OutboundWebhookSignatureUnificationTest.php</file>
-            <file>tests/Feature/PayrollCycleIntegrationTest.php</file>
             <file>tests/Feature/PdfBrandingTest.php</file>
             <file>tests/Feature/PilotSeedsTest.php</file>
             <file>tests/Feature/PlatformAuthTest.php</file>
@@ -80,7 +81,6 @@
             <file>tests/Feature/TenantCacheServiceTest.php</file>
             <file>tests/Feature/ThrottleResponsesLocalizedTest.php</file>
             <file>tests/Feature/TrialSolutionsActivationTest.php</file>
-            <file>tests/Feature/VehicleControllerTest.php</file>
             <file>tests/Feature/WebhookRoutesUniquenessTest.php</file>
             <file>tests/Feature/ZktecoSyncMethodEnforcementTest.php</file>
         </testsuite>
@@ -89,7 +89,6 @@
             <file>tests/Feature/AuthRefreshTokenTest.php</file>
             <file>tests/Feature/BiometricPurgeExpiredTest.php</file>
             <file>tests/Feature/BulkPaymentControllerTest.php</file>
-            <file>tests/Feature/CommunicationServiceTest.php</file>
             <file>tests/Feature/ControllerFrenchLiteralsLocalizedTest.php</file>
             <file>tests/Feature/CotisationSimulationControllerTest.php</file>
             <file>tests/Feature/DeviceTokenControllerTest.php</file>
@@ -98,16 +97,17 @@
             <file>tests/Feature/GoogleOAuthStateTest.php</file>
             <file>tests/Feature/HealthEndpointTest.php</file>
             <file>tests/Feature/HealthQueuePendingVsScheduledTest.php</file>
+            <file>tests/Feature/HrReportControllerTest.php</file>
             <file>tests/Feature/LeaveWorkflowIntegrationTest.php</file>
             <file>tests/Feature/LedgerTest.php</file>
             <file>tests/Feature/OrgChartControllerTest.php</file>
             <file>tests/Feature/PaymentBatchControllerTest.php</file>
             <file>tests/Feature/PaymentWebhookControllerTest.php</file>
             <file>tests/Feature/PayrollCountryRulesTemporalVersioningTest.php</file>
+            <file>tests/Feature/PayrollCycleIntegrationTest.php</file>
             <file>tests/Feature/PiiFieldRegistryTest.php</file>
             <file>tests/Feature/PlatformCompanyHealthApiTest.php</file>
             <file>tests/Feature/PlatformCompanySubscriptionApiTest.php</file>
-            <file>tests/Feature/PlatformMarketingLeadsReadApiTest.php</file>
             <file>tests/Feature/PlatformPlanApiTest.php</file>
             <file>tests/Feature/PublicHolidayIslamicSeederTest.php</file>
             <file>tests/Feature/QueueFailedJobsTableTest.php</file>
@@ -126,69 +126,69 @@
             <file>tests/Feature/AuditLogExportTest.php</file>
             <file>tests/Feature/BillingControllerTest.php</file>
             <file>tests/Feature/BiometricWorkflowTest.php</file>
+            <file>tests/Feature/ConversationModerationTest.php</file>
             <file>tests/Feature/CrossTenantIndexIsolationTest.php</file>
             <file>tests/Feature/DashboardControllerTest.php</file>
             <file>tests/Feature/DemoDzSeederTest.php</file>
+            <file>tests/Feature/DemoUserControllerTest.php</file>
             <file>tests/Feature/DepartmentHierarchyTest.php</file>
-            <file>tests/Feature/EmailBounceWebhookControllerTest.php</file>
             <file>tests/Feature/ExampleTest.php</file>
             <file>tests/Feature/ExceptionLeakRegressionTest.php</file>
             <file>tests/Feature/FeatureManifestApiTest.php</file>
             <file>tests/Feature/HealthReadyMailCacheTest.php</file>
             <file>tests/Feature/HealthReadyMailProbeCacheTest.php</file>
-            <file>tests/Feature/HrReportControllerTest.php</file>
             <file>tests/Feature/NotificationControllerTest.php</file>
             <file>tests/Feature/OutboundWebhookTransportTest.php</file>
             <file>tests/Feature/PayrollCyclePreviewTest.php</file>
             <file>tests/Feature/PlatformAnnouncementControllerTest.php</file>
-            <file>tests/Feature/PlatformCompanyProvisioningTest.php</file>
             <file>tests/Feature/PlatformCrmPipelineApiTest.php</file>
             <file>tests/Feature/PlatformImpersonationControllerTest.php</file>
             <file>tests/Feature/PlatformMetricsOverviewApiTest.php</file>
             <file>tests/Feature/PlatformWebAuthValidationContractTest.php</file>
             <file>tests/Feature/QueueCorrelationTest.php</file>
             <file>tests/Feature/QueueJobsTest.php</file>
-            <file>tests/Feature/SSOOidcFlowTest.php</file>
+            <file>tests/Feature/SSOControllerTest.php</file>
             <file>tests/Feature/SelfServiceTrialTest.php</file>
             <file>tests/Feature/SensitiveDataAccessAuditTest.php</file>
             <file>tests/Feature/StructuredLoggingMiddlewareTest.php</file>
             <file>tests/Feature/TrialDripEmailLocalizationTest.php</file>
             <file>tests/Feature/TrialOnboardingAccessTest.php</file>
+            <file>tests/Feature/VehicleControllerTest.php</file>
             <file>tests/Feature/WebhookDispatchRetryTest.php</file>
             <file>tests/Feature/WebhookTestEndpointTest.php</file>
             <file>tests/Feature/WeeklyManagerDigestTest.php</file>
         </testsuite>
         <testsuite name="FeatureRoot4">
-            <file>tests/Feature/AIWriteActionConfirmationTest.php</file>
+            <file>tests/Feature/AnnouncementControllerTest.php</file>
             <file>tests/Feature/AttendanceMonthlyExportTest.php</file>
             <file>tests/Feature/AuthSelfRegistrationTest.php</file>
             <file>tests/Feature/BackfillNotificationPreferencesCommandTest.php</file>
+            <file>tests/Feature/BankExportControllerTest.php</file>
             <file>tests/Feature/CalendarCompanyIdTest.php</file>
             <file>tests/Feature/ClientEventControllerTest.php</file>
             <file>tests/Feature/ConversationAttachmentPersistenceTest.php</file>
-            <file>tests/Feature/ConversationControllerTest.php</file>
-            <file>tests/Feature/ConversationModerationTest.php</file>
+            <file>tests/Feature/ConversationGroupTest.php</file>
             <file>tests/Feature/EmployeeLoanControllerTest.php</file>
-            <file>tests/Feature/EmployeesRbacTest.php</file>
             <file>tests/Feature/FeatureFlagControllerTest.php</file>
             <file>tests/Feature/FeatureKillSwitchTest.php</file>
             <file>tests/Feature/FeatureRegistryIntegrationTest.php</file>
             <file>tests/Feature/GdprAnonymizeEmployeeTest.php</file>
+            <file>tests/Feature/GrowthModuleTest.php</file>
             <file>tests/Feature/HealthLiveReadyTest.php</file>
             <file>tests/Feature/HealthMailerMuetTest.php</file>
             <file>tests/Feature/MultiTenantSharedIsolationTest.php</file>
             <file>tests/Feature/NotificationPreferenceControllerTest.php</file>
             <file>tests/Feature/OnboardingE2ETest.php</file>
+            <file>tests/Feature/OnboardingStepControllerTest.php</file>
             <file>tests/Feature/OpenApiDocsTest.php</file>
             <file>tests/Feature/PasswordResetTest.php</file>
-            <file>tests/Feature/PaySlipControllerTest.php</file>
             <file>tests/Feature/PayrollCycleSettingsTest.php</file>
             <file>tests/Feature/PlanningOptimizationTest.php</file>
             <file>tests/Feature/PlatformCompanyEditTest.php</file>
             <file>tests/Feature/PlatformCompanyRequestProvisioningTest.php</file>
             <file>tests/Feature/ProcessBulkPaymentJobTest.php</file>
             <file>tests/Feature/ProfileFunctionalReadinessTest.php</file>
-            <file>tests/Feature/PublicCareerControllerTest.php</file>
+            <file>tests/Feature/QaHardeningEndpointsTest.php</file>
             <file>tests/Feature/QueueObservabilityApiTest.php</file>
             <file>tests/Feature/SocialDeclarationControllerTest.php</file>
             <file>tests/Feature/TaskControllerTest.php</file>
@@ -197,15 +197,14 @@
             <file>tests/Feature/WebhookRouteDedupTest.php</file>
         </testsuite>
         <testsuite name="FeatureRoot5">
-            <file>tests/Feature/ApiErrorContractTest.php</file>
             <file>tests/Feature/AuthLoginStaleLookupRegressionTest.php</file>
             <file>tests/Feature/AuthLoginTest.php</file>
-            <file>tests/Feature/BankExportControllerTest.php</file>
             <file>tests/Feature/CalendarSyncControllerTest.php</file>
             <file>tests/Feature/CommunicationAnalyticsControllerTest.php</file>
+            <file>tests/Feature/CommunicationServiceTest.php</file>
             <file>tests/Feature/CompanyBankingControllerTest.php</file>
             <file>tests/Feature/CompanyOnboardingIntegrationTest.php</file>
-            <file>tests/Feature/ConversationGroupTest.php</file>
+            <file>tests/Feature/ConversationControllerTest.php</file>
             <file>tests/Feature/ConversationMessagesTest.php</file>
             <file>tests/Feature/FeatureFlagTest.php</file>
             <file>tests/Feature/FirstLoginPasswordlessTest.php</file>
@@ -217,15 +216,16 @@
             <file>tests/Feature/KioskSyncSkippedEventsTest.php</file>
             <file>tests/Feature/MeEndpointsTest.php</file>
             <file>tests/Feature/OidcIdTokenValidatorHardeningTest.php</file>
+            <file>tests/Feature/PaySlipControllerTest.php</file>
             <file>tests/Feature/PaySlipPdfLocaleTest.php</file>
             <file>tests/Feature/PayrollAccountingExportTest.php</file>
-            <file>tests/Feature/PayrollRunControllerTest.php</file>
             <file>tests/Feature/PlanSeederTrialDaysAlignmentTest.php</file>
             <file>tests/Feature/PlanningControllerTest.php</file>
             <file>tests/Feature/PlatformAuthValidationContractTest.php</file>
+            <file>tests/Feature/PlatformCompanyDeletionApiTest.php</file>
             <file>tests/Feature/PlatformWebAuth2faTest.php</file>
             <file>tests/Feature/PlatformWebAuthSecurityTest.php</file>
-            <file>tests/Feature/QaHardeningEndpointsTest.php</file>
+            <file>tests/Feature/PublicCareerControllerTest.php</file>
             <file>tests/Feature/QueueJobsFailedHandlerTest.php</file>
             <file>tests/Feature/QueueSupervisionDatabaseTest.php</file>
             <file>tests/Feature/TenantCompanyIdSpoofingTest.php</file>
@@ -236,36 +236,36 @@
         </testsuite>
         <testsuite name="FeatureRoot6">
             <file>tests/Feature/AdminImpersonationEndpointsTest.php</file>
-            <file>tests/Feature/AnnouncementControllerTest.php</file>
             <file>tests/Feature/ApprovalControllerTest.php</file>
             <file>tests/Feature/AuthLoginGuardrailsTest.php</file>
             <file>tests/Feature/AuthProfileSettingsTest.php</file>
             <file>tests/Feature/CalendarSyncServiceTest.php</file>
             <file>tests/Feature/CompanyBrandingControllerTest.php</file>
-            <file>tests/Feature/CotisationSimulationTest.php</file>
             <file>tests/Feature/CountryCurrencyPropagationTest.php</file>
             <file>tests/Feature/CrmFeatureGateTest.php</file>
             <file>tests/Feature/CrmMigrationsTest.php</file>
             <file>tests/Feature/DemoCompanySeederSalaryStructuresTest.php</file>
+            <file>tests/Feature/EmailBounceWebhookControllerTest.php</file>
+            <file>tests/Feature/EmployeesRbacTest.php</file>
             <file>tests/Feature/ExportControllerTest.php</file>
             <file>tests/Feature/GeneratePaySlipPdfJobNotifyTest.php</file>
             <file>tests/Feature/GeneratePaymentDocumentJobNotificationTest.php</file>
             <file>tests/Feature/GoogleSsoTwoFactorSchemaTest.php</file>
-            <file>tests/Feature/GrowthModuleTest.php</file>
             <file>tests/Feature/HealthReadyCriticalDepsTest.php</file>
-            <file>tests/Feature/HrAppRoutesTest.php</file>
             <file>tests/Feature/KioskRosterExtractionTest.php</file>
             <file>tests/Feature/PaymentDocumentControllerTest.php</file>
             <file>tests/Feature/PayrollCountryConfigSeederTest.php</file>
+            <file>tests/Feature/PayrollRunControllerTest.php</file>
             <file>tests/Feature/PayrollRunPlaceholderWarningTest.php</file>
-            <file>tests/Feature/PlatformCompanyDeletionApiTest.php</file>
             <file>tests/Feature/PlatformCompanyFeatureApiTest.php</file>
+            <file>tests/Feature/PlatformCompanyProvisioningTest.php</file>
+            <file>tests/Feature/PlatformMarketingLeadsReadApiTest.php</file>
             <file>tests/Feature/PlatformNotificationObservabilityApiTest.php</file>
             <file>tests/Feature/PlatformSupportTicketControllerTest.php</file>
             <file>tests/Feature/RecruitmentControllerTest.php</file>
             <file>tests/Feature/RequestIdMiddlewareTest.php</file>
             <file>tests/Feature/RoleAssignmentAuditTest.php</file>
-            <file>tests/Feature/SSOControllerTest.php</file>
+            <file>tests/Feature/SSOOidcFlowTest.php</file>
             <file>tests/Feature/TenantContextLockdownTest.php</file>
             <file>tests/Feature/TranslationCatalogApiTest.php</file>
             <file>tests/Feature/TrialProvisioningStatusTest.php</file>
@@ -1604,7 +1604,9 @@
             <file>tests/Feature/User/UserAuthTest.php</file>
         </testsuite>
         <testsuite name="VerinoxCommerce">
+            <file>tests/Feature/VerinoxCommerce/VerinoxAccountMemberRevocationTest.php</file>
             <file>tests/Feature/VerinoxCommerce/VerinoxCustomerAccountIsolationTest.php</file>
+            <file>tests/Feature/VerinoxCommerce/VerinoxIdempotencyScopeTest.php</file>
         </testsuite>
         <testsuite name="Vtc">
             <file>tests/Feature/Vtc/VtcActivationTest.php</file>
@@ -1641,19 +1643,16 @@
           et detruit le marqueur `__mvp_fixture_ready`.
 
           FeatureMvpFixture : 243 fichiers.
-          FeatureRest       : 1172 fichiers.
+          FeatureRest       : 1173 fichiers.
         -->
         <testsuite name="FeatureMvpFixture">
-            <file>tests/Feature/Accounting/FacturXGeneratorTest.php</file>
-            <file>tests/Feature/Accounting/SyscohadaLiasseServiceTest.php</file>
-            <file>tests/Feature/Accounting/UblTrInvoiceGeneratorTest.php</file>
-            <file>tests/Feature/AI/AbsenceDecisionToolTest.php</file>
-            <file>tests/Feature/AI/AgentCommandLoopTest.php</file>
             <file>tests/Feature/AI/AIActionProposalHttpTest.php</file>
             <file>tests/Feature/AI/AIActionProposalTest.php</file>
-            <file>tests/Feature/AI/AiGoldenJourneyTest.php</file>
             <file>tests/Feature/AI/AIToolContractGuardTest.php</file>
             <file>tests/Feature/AI/AIToolExecutionAuditTest.php</file>
+            <file>tests/Feature/AI/AbsenceDecisionToolTest.php</file>
+            <file>tests/Feature/AI/AgentCommandLoopTest.php</file>
+            <file>tests/Feature/AI/AiGoldenJourneyTest.php</file>
             <file>tests/Feature/AI/ConversationExportTest.php</file>
             <file>tests/Feature/AI/EmployeeLeaveBalanceToolTest.php</file>
             <file>tests/Feature/AI/HrReadToolContractTest.php</file>
@@ -1674,6 +1673,9 @@
             <file>tests/Feature/AIGatewayAndAnalyticsTest.php</file>
             <file>tests/Feature/AIWorkflowTest.php</file>
             <file>tests/Feature/AIWriteActionConfirmationTest.php</file>
+            <file>tests/Feature/Accounting/FacturXGeneratorTest.php</file>
+            <file>tests/Feature/Accounting/SyscohadaLiasseServiceTest.php</file>
+            <file>tests/Feature/Accounting/UblTrInvoiceGeneratorTest.php</file>
             <file>tests/Feature/AnnouncementControllerTest.php</file>
             <file>tests/Feature/ApiErrorContractTest.php</file>
             <file>tests/Feature/Audit/AuditLogGlobalTest.php</file>
@@ -1710,8 +1712,8 @@
             <file>tests/Feature/CalendarSyncServiceTest.php</file>
             <file>tests/Feature/Cameras/CameraAccessTokensTest.php</file>
             <file>tests/Feature/Cameras/CameraRtspSecurityTest.php</file>
-            <file>tests/Feature/Cameras/CamerasCrudTest.php</file>
             <file>tests/Feature/Cameras/CameraStreamTokenVerifyTest.php</file>
+            <file>tests/Feature/Cameras/CamerasCrudTest.php</file>
             <file>tests/Feature/ClientEventControllerTest.php</file>
             <file>tests/Feature/CommunicationAnalyticsControllerTest.php</file>
             <file>tests/Feature/CommunicationServiceTest.php</file>
@@ -1839,6 +1841,8 @@
             <file>tests/Feature/RecruitmentControllerTest.php</file>
             <file>tests/Feature/Restaurant/RestaurantManagerModuleRegistryTest.php</file>
             <file>tests/Feature/RoleAssignmentAuditTest.php</file>
+            <file>tests/Feature/SSOControllerTest.php</file>
+            <file>tests/Feature/SSOOidcFlowTest.php</file>
             <file>tests/Feature/ScheduleControllerTest.php</file>
             <file>tests/Feature/Security/ApiVersionAndPlanRateLimitTest.php</file>
             <file>tests/Feature/Security/AuthenticatedGuardrailsTest.php</file>
@@ -1867,8 +1871,6 @@
             <file>tests/Feature/Security/WebhookThreatModelTest.php</file>
             <file>tests/Feature/Security/WebhookThrottleTenantIsolationTest.php</file>
             <file>tests/Feature/SensitiveWriteEndpointValidationTest.php</file>
-            <file>tests/Feature/SSOControllerTest.php</file>
-            <file>tests/Feature/SSOOidcFlowTest.php</file>
             <file>tests/Feature/SupportTicketEmailNotificationTest.php</file>
             <file>tests/Feature/TaskControllerTest.php</file>
             <file>tests/Feature/Training/TrainingControllerTest.php</file>
@@ -1880,15 +1882,19 @@
             <file>tests/Feature/VehicleControllerTest.php</file>
             <file>tests/Feature/WebAuthPagesTest.php</file>
             <file>tests/Feature/WebEmployeeAuthSecurityTest.php</file>
+            <file>tests/Feature/WebManagerPagesTest.php</file>
             <file>tests/Feature/WebhookDeadLetterTest.php</file>
             <file>tests/Feature/WebhookDispatchRetryTest.php</file>
             <file>tests/Feature/WebhookEnvelopeContractTest.php</file>
             <file>tests/Feature/WebhookRetryAndDeactivationTest.php</file>
             <file>tests/Feature/WebhookTestEndpointTest.php</file>
             <file>tests/Feature/WebhookThrottleIsolationTest.php</file>
-            <file>tests/Feature/WebManagerPagesTest.php</file>
         </testsuite>
         <testsuite name="FeatureRest">
+            <file>tests/Feature/AI/AICostRatesConfigTest.php</file>
+            <file>tests/Feature/AI/AiToolsManifestCommandTest.php</file>
+            <file>tests/Feature/AI/PurgeAiAuditLogsTest.php</file>
+            <file>tests/Feature/AI/ResilientLLMClientTest.php</file>
             <file>tests/Feature/Absences/AbsenceApproveTest.php</file>
             <file>tests/Feature/Absences/AbsenceCancelTest.php</file>
             <file>tests/Feature/Absences/AbsenceIndexTest.php</file>
@@ -1959,10 +1965,6 @@
             <file>tests/Feature/Accounting/ShareAccessAuditTest.php</file>
             <file>tests/Feature/Accounting/VatDeclarationTest.php</file>
             <file>tests/Feature/AdminImpersonationEndpointsTest.php</file>
-            <file>tests/Feature/AI/AICostRatesConfigTest.php</file>
-            <file>tests/Feature/AI/AiToolsManifestCommandTest.php</file>
-            <file>tests/Feature/AI/PurgeAiAuditLogsTest.php</file>
-            <file>tests/Feature/AI/ResilientLLMClientTest.php</file>
             <file>tests/Feature/ApiFrLiteralsCatalogedTest.php</file>
             <file>tests/Feature/ApprovalControllerTest.php</file>
             <file>tests/Feature/Attendance/AttendanceAnomaliesTest.php</file>
@@ -1988,11 +1990,11 @@
             <file>tests/Feature/Attendance/GeoAttendanceFlowTest.php</file>
             <file>tests/Feature/Attendance/GeoAttendanceModeConfigTest.php</file>
             <file>tests/Feature/Attendance/GeoEntryExitTest.php</file>
-            <file>tests/Feature/Attendance/GeofenceZoneServiceTest.php</file>
             <file>tests/Feature/Attendance/GeoManagerValidationTest.php</file>
             <file>tests/Feature/Attendance/GeoMultiTenantIsolationTest.php</file>
             <file>tests/Feature/Attendance/GeoRoutesMigrationTest.php</file>
             <file>tests/Feature/Attendance/GeoSessionDashboardTest.php</file>
+            <file>tests/Feature/Attendance/GeofenceZoneServiceTest.php</file>
             <file>tests/Feature/Attendance/KioskDeviceLifecycleTest.php</file>
             <file>tests/Feature/Attendance/KioskEnrollmentApiTest.php</file>
             <file>tests/Feature/Attendance/KioskFaceVerificationTest.php</file>
@@ -2063,6 +2065,41 @@
             <file>tests/Feature/BusinessOs/SiteApiContractTest.php</file>
             <file>tests/Feature/BusinessOs/SitesFirstClassTest.php</file>
             <file>tests/Feature/BusinessOs/TrialSignupIdempotencyTest.php</file>
+            <file>tests/Feature/CRM/CrmActivitiesEndpointTest.php</file>
+            <file>tests/Feature/CRM/CrmActivitiesTasksTest.php</file>
+            <file>tests/Feature/CRM/CrmAutomationTest.php</file>
+            <file>tests/Feature/CRM/CrmCampaignSendProcessingTest.php</file>
+            <file>tests/Feature/CRM/CrmCampaignTest.php</file>
+            <file>tests/Feature/CRM/CrmChannelAdapterTest.php</file>
+            <file>tests/Feature/CRM/CrmChannelCrudTest.php</file>
+            <file>tests/Feature/CRM/CrmChannelSendTest.php</file>
+            <file>tests/Feature/CRM/CrmConsentTest.php</file>
+            <file>tests/Feature/CRM/CrmCrossTenantHarnessTest.php</file>
+            <file>tests/Feature/CRM/CrmDashboardStageFallbackTest.php</file>
+            <file>tests/Feature/CRM/CrmDashboardTest.php</file>
+            <file>tests/Feature/CRM/CrmDeduplicationTest.php</file>
+            <file>tests/Feature/CRM/CrmDirectoryListTest.php</file>
+            <file>tests/Feature/CRM/CrmEmailTest.php</file>
+            <file>tests/Feature/CRM/CrmExportTest.php</file>
+            <file>tests/Feature/CRM/CrmHardeningNegativeTest.php</file>
+            <file>tests/Feature/CRM/CrmImportFlowTest.php</file>
+            <file>tests/Feature/CRM/CrmLeadConversionTest.php</file>
+            <file>tests/Feature/CRM/CrmMigrationsInvariantsTest.php</file>
+            <file>tests/Feature/CRM/CrmModelsTenantScopingTest.php</file>
+            <file>tests/Feature/CRM/CrmOpportunityLostReasonRuleTest.php</file>
+            <file>tests/Feature/CRM/CrmOpportunityStageTest.php</file>
+            <file>tests/Feature/CRM/CrmOutboxLeaseTest.php</file>
+            <file>tests/Feature/CRM/CrmOutboxRuntimeTest.php</file>
+            <file>tests/Feature/CRM/CrmOutboxTest.php</file>
+            <file>tests/Feature/CRM/CrmPilotSeederTest.php</file>
+            <file>tests/Feature/CRM/CrmPlatformIsolationTest.php</file>
+            <file>tests/Feature/CRM/CrmSearchTest.php</file>
+            <file>tests/Feature/CRM/CrmSegmentTest.php</file>
+            <file>tests/Feature/CRM/CrmSoftDeletesTest.php</file>
+            <file>tests/Feature/CRM/CrmTaskTimelineTest.php</file>
+            <file>tests/Feature/CRM/CrmWhatsAppWebhookTest.php</file>
+            <file>tests/Feature/CRM/ResendEmailProviderTest.php</file>
+            <file>tests/Feature/CRM/Rgpd/CrmRgpdLifecycleTest.php</file>
             <file>tests/Feature/Cabinet/CabinetDocumentAuditTest.php</file>
             <file>tests/Feature/Cabinet/CabinetDocumentControllerTest.php</file>
             <file>tests/Feature/Cabinet/CabinetShareAccessByTokenTest.php</file>
@@ -2115,51 +2152,16 @@
             <file>tests/Feature/Core/Auth/PiiHmacLookupServiceTest.php</file>
             <file>tests/Feature/CotisationSimulationControllerTest.php</file>
             <file>tests/Feature/CotisationSimulationTest.php</file>
-            <file>tests/Feature/CRM/CrmActivitiesEndpointTest.php</file>
-            <file>tests/Feature/CRM/CrmActivitiesTasksTest.php</file>
-            <file>tests/Feature/CRM/CrmAutomationTest.php</file>
-            <file>tests/Feature/CRM/CrmCampaignSendProcessingTest.php</file>
-            <file>tests/Feature/CRM/CrmCampaignTest.php</file>
-            <file>tests/Feature/CRM/CrmChannelAdapterTest.php</file>
-            <file>tests/Feature/CRM/CrmChannelCrudTest.php</file>
-            <file>tests/Feature/CRM/CrmChannelSendTest.php</file>
-            <file>tests/Feature/CRM/CrmConsentTest.php</file>
-            <file>tests/Feature/CRM/CrmCrossTenantHarnessTest.php</file>
-            <file>tests/Feature/CRM/CrmDashboardStageFallbackTest.php</file>
-            <file>tests/Feature/CRM/CrmDashboardTest.php</file>
-            <file>tests/Feature/CRM/CrmDeduplicationTest.php</file>
-            <file>tests/Feature/CRM/CrmDirectoryListTest.php</file>
-            <file>tests/Feature/CRM/CrmEmailTest.php</file>
-            <file>tests/Feature/CRM/CrmExportTest.php</file>
-            <file>tests/Feature/CRM/CrmHardeningNegativeTest.php</file>
-            <file>tests/Feature/CRM/CrmImportFlowTest.php</file>
-            <file>tests/Feature/CRM/CrmLeadConversionTest.php</file>
-            <file>tests/Feature/CRM/CrmMigrationsInvariantsTest.php</file>
-            <file>tests/Feature/CRM/CrmModelsTenantScopingTest.php</file>
-            <file>tests/Feature/CRM/CrmOpportunityLostReasonRuleTest.php</file>
-            <file>tests/Feature/CRM/CrmOpportunityStageTest.php</file>
-            <file>tests/Feature/CRM/CrmOutboxLeaseTest.php</file>
-            <file>tests/Feature/CRM/CrmOutboxRuntimeTest.php</file>
-            <file>tests/Feature/CRM/CrmOutboxTest.php</file>
-            <file>tests/Feature/CRM/CrmPilotSeederTest.php</file>
-            <file>tests/Feature/CRM/CrmPlatformIsolationTest.php</file>
-            <file>tests/Feature/CRM/CrmSearchTest.php</file>
-            <file>tests/Feature/CRM/CrmSegmentTest.php</file>
-            <file>tests/Feature/CRM/CrmSoftDeletesTest.php</file>
-            <file>tests/Feature/CRM/CrmTaskTimelineTest.php</file>
-            <file>tests/Feature/CRM/CrmWhatsAppWebhookTest.php</file>
-            <file>tests/Feature/CRM/ResendEmailProviderTest.php</file>
-            <file>tests/Feature/CRM/Rgpd/CrmRgpdLifecycleTest.php</file>
             <file>tests/Feature/CrmMigrationsTest.php</file>
             <file>tests/Feature/CrossTenantIndexIsolationTest.php</file>
+            <file>tests/Feature/DataModel/CompositeTenantIndexesTest.php</file>
+            <file>tests/Feature/DataModel/EnsureCompaniesFeaturesMetadataColumnsTest.php</file>
+            <file>tests/Feature/DataModel/PerfAuditIndexesTest.php</file>
             <file>tests/Feature/Database/LeopardoMigrateFreshGuardTest.php</file>
             <file>tests/Feature/Database/LeopardoMigrateRunnerTest.php</file>
             <file>tests/Feature/Database/MigrationSchemaPlacementTest.php</file>
             <file>tests/Feature/Database/NotificationPreferencesUniqueMigrationTest.php</file>
             <file>tests/Feature/Database/RealMigrationsReplayTest.php</file>
-            <file>tests/Feature/DataModel/CompositeTenantIndexesTest.php</file>
-            <file>tests/Feature/DataModel/EnsureCompaniesFeaturesMetadataColumnsTest.php</file>
-            <file>tests/Feature/DataModel/PerfAuditIndexesTest.php</file>
             <file>tests/Feature/Delivery/DeliveryApiTest.php</file>
             <file>tests/Feature/Delivery/DeliveryAsyncExportApiTest.php</file>
             <file>tests/Feature/Delivery/DeliveryAsyncTest.php</file>
@@ -2306,9 +2308,9 @@
             <file>tests/Feature/Fundraising/PlatformFundraisingSettingsApiTest.php</file>
             <file>tests/Feature/GdprAnonymizeEmployeeTest.php</file>
             <file>tests/Feature/GenerateBankExportJobTest.php</file>
+            <file>tests/Feature/GeneratePaySlipPdfJobNotifyTest.php</file>
             <file>tests/Feature/GeneratePaymentDocumentJobNotificationTest.php</file>
             <file>tests/Feature/GeneratePaymentDocumentJobTest.php</file>
-            <file>tests/Feature/GeneratePaySlipPdfJobNotifyTest.php</file>
             <file>tests/Feature/Geo/GeoCapabilitiesApiTest.php</file>
             <file>tests/Feature/Geo/GeoDistanceApiTest.php</file>
             <file>tests/Feature/Geo/GeoFeatureFlagTest.php</file>
@@ -2323,6 +2325,37 @@
             <file>tests/Feature/Governance/RouteOwnerGuardTest.php</file>
             <file>tests/Feature/Governance/TenantManagerContractTest.php</file>
             <file>tests/Feature/GrowthPartnerTenantIsolationTest.php</file>
+            <file>tests/Feature/HR/AbsenceTypesTenantUniqueRegressionTest.php</file>
+            <file>tests/Feature/HR/ApiTokenControllerTest.php</file>
+            <file>tests/Feature/HR/CandidateHiringTest.php</file>
+            <file>tests/Feature/HR/CareerEventTest.php</file>
+            <file>tests/Feature/HR/ContractByCountryTest.php</file>
+            <file>tests/Feature/HR/ContractCountryTemplatesTest.php</file>
+            <file>tests/Feature/HR/DepartureNoticeTest.php</file>
+            <file>tests/Feature/HR/EmployeeCreatePersistsPasswordHashTest.php</file>
+            <file>tests/Feature/HR/EmployeeDepartureTest.php</file>
+            <file>tests/Feature/HR/EmployeeDocumentTest.php</file>
+            <file>tests/Feature/HR/EmployeeDtoContractTest.php</file>
+            <file>tests/Feature/HR/EmployeeExtraDataMaskingTest.php</file>
+            <file>tests/Feature/HR/EmployeeImportRaceTest.php</file>
+            <file>tests/Feature/HR/EmployeeMailResilienceTest.php</file>
+            <file>tests/Feature/HR/EmployeeNumericCastTest.php</file>
+            <file>tests/Feature/HR/EmployeePasswordProvisioningTest.php</file>
+            <file>tests/Feature/HR/EmployeeRequestSearchPathTest.php</file>
+            <file>tests/Feature/HR/EmployeeSensitiveFillableTest.php</file>
+            <file>tests/Feature/HR/EmployeeServiceCreateFillableTest.php</file>
+            <file>tests/Feature/HR/EmployeeStatsTest.php</file>
+            <file>tests/Feature/HR/EmployeeTenantIsolationTest.php</file>
+            <file>tests/Feature/HR/ExportHistoryTest.php</file>
+            <file>tests/Feature/HR/HrControllerTest.php</file>
+            <file>tests/Feature/HR/InvitationActivationLinkExposureTest.php</file>
+            <file>tests/Feature/HR/OrgReferentialCrudTest.php</file>
+            <file>tests/Feature/HR/OrganigrammeTest.php</file>
+            <file>tests/Feature/HR/RbacMatrixTest.php</file>
+            <file>tests/Feature/HR/ReproUpdateEmployeeContractTypeTest.php</file>
+            <file>tests/Feature/HR/SelfServiceCareerHistoryTest.php</file>
+            <file>tests/Feature/HR/UserEmployeeLinkCrossTenantTest.php</file>
+            <file>tests/Feature/HR/UserEmployeeLinkTenantScopeExceptionTest.php</file>
             <file>tests/Feature/HealthEndpointTest.php</file>
             <file>tests/Feature/HealthLiveReadyTest.php</file>
             <file>tests/Feature/HealthMailerMuetTest.php</file>
@@ -2348,37 +2381,6 @@
             <file>tests/Feature/Hospitality/HospitalityReservationsTest.php</file>
             <file>tests/Feature/Hospitality/HospitalityStaffAssignmentActionsTest.php</file>
             <file>tests/Feature/Hospitality/PublicStaySurfaceTest.php</file>
-            <file>tests/Feature/HR/AbsenceTypesTenantUniqueRegressionTest.php</file>
-            <file>tests/Feature/HR/ApiTokenControllerTest.php</file>
-            <file>tests/Feature/HR/CandidateHiringTest.php</file>
-            <file>tests/Feature/HR/CareerEventTest.php</file>
-            <file>tests/Feature/HR/ContractByCountryTest.php</file>
-            <file>tests/Feature/HR/ContractCountryTemplatesTest.php</file>
-            <file>tests/Feature/HR/DepartureNoticeTest.php</file>
-            <file>tests/Feature/HR/EmployeeCreatePersistsPasswordHashTest.php</file>
-            <file>tests/Feature/HR/EmployeeDepartureTest.php</file>
-            <file>tests/Feature/HR/EmployeeDocumentTest.php</file>
-            <file>tests/Feature/HR/EmployeeDtoContractTest.php</file>
-            <file>tests/Feature/HR/EmployeeExtraDataMaskingTest.php</file>
-            <file>tests/Feature/HR/EmployeeImportRaceTest.php</file>
-            <file>tests/Feature/HR/EmployeeMailResilienceTest.php</file>
-            <file>tests/Feature/HR/EmployeeNumericCastTest.php</file>
-            <file>tests/Feature/HR/EmployeePasswordProvisioningTest.php</file>
-            <file>tests/Feature/HR/EmployeeRequestSearchPathTest.php</file>
-            <file>tests/Feature/HR/EmployeeSensitiveFillableTest.php</file>
-            <file>tests/Feature/HR/EmployeeServiceCreateFillableTest.php</file>
-            <file>tests/Feature/HR/EmployeeStatsTest.php</file>
-            <file>tests/Feature/HR/EmployeeTenantIsolationTest.php</file>
-            <file>tests/Feature/HR/ExportHistoryTest.php</file>
-            <file>tests/Feature/HR/HrControllerTest.php</file>
-            <file>tests/Feature/HR/InvitationActivationLinkExposureTest.php</file>
-            <file>tests/Feature/HR/OrganigrammeTest.php</file>
-            <file>tests/Feature/HR/OrgReferentialCrudTest.php</file>
-            <file>tests/Feature/HR/RbacMatrixTest.php</file>
-            <file>tests/Feature/HR/ReproUpdateEmployeeContractTypeTest.php</file>
-            <file>tests/Feature/HR/SelfServiceCareerHistoryTest.php</file>
-            <file>tests/Feature/HR/UserEmployeeLinkCrossTenantTest.php</file>
-            <file>tests/Feature/HR/UserEmployeeLinkTenantScopeExceptionTest.php</file>
             <file>tests/Feature/KioskMultiEventPunchTest.php</file>
             <file>tests/Feature/KioskRosterExtractionTest.php</file>
             <file>tests/Feature/KioskSyncSkippedEventsTest.php</file>
@@ -2510,6 +2512,8 @@
             <file>tests/Feature/Paiements/PaymentWebhookContractTest.php</file>
             <file>tests/Feature/Paiements/PayrollPaymentLedgerBridgeTest.php</file>
             <file>tests/Feature/PasswordResetTest.php</file>
+            <file>tests/Feature/PaySlipControllerTest.php</file>
+            <file>tests/Feature/PaySlipPdfLocaleTest.php</file>
             <file>tests/Feature/PaymentBatchControllerTest.php</file>
             <file>tests/Feature/PaymentDocumentControllerTest.php</file>
             <file>tests/Feature/PaymentWebhookControllerTest.php</file>
@@ -2575,6 +2579,11 @@
             <file>tests/Feature/Payroll/IslamicCalendarControllerTest.php</file>
             <file>tests/Feature/Payroll/IslamicCalendarServiceTest.php</file>
             <file>tests/Feature/Payroll/NoticePeriodWorkingDaysTest.php</file>
+            <file>tests/Feature/Payroll/PaySlipBilingualRenderTest.php</file>
+            <file>tests/Feature/Payroll/PaySlipCabinetArchiveTest.php</file>
+            <file>tests/Feature/Payroll/PaySlipDzMentionsTest.php</file>
+            <file>tests/Feature/Payroll/PaySlipLegalMentionsByCountryTest.php</file>
+            <file>tests/Feature/Payroll/PaySlipLineTenantInheritanceTest.php</file>
             <file>tests/Feature/Payroll/PayrollAccountingEntriesFlowTest.php</file>
             <file>tests/Feature/Payroll/PayrollAccountingExportJournalTest.php</file>
             <file>tests/Feature/Payroll/PayrollAnomalyServiceTest.php</file>
@@ -2608,11 +2617,6 @@
             <file>tests/Feature/Payroll/PayrollValidationRbacTest.php</file>
             <file>tests/Feature/Payroll/PayrollWorkInputsTest.php</file>
             <file>tests/Feature/Payroll/PayrollZeroSlipsGuardTest.php</file>
-            <file>tests/Feature/Payroll/PaySlipBilingualRenderTest.php</file>
-            <file>tests/Feature/Payroll/PaySlipCabinetArchiveTest.php</file>
-            <file>tests/Feature/Payroll/PaySlipDzMentionsTest.php</file>
-            <file>tests/Feature/Payroll/PaySlipLegalMentionsByCountryTest.php</file>
-            <file>tests/Feature/Payroll/PaySlipLineTenantInheritanceTest.php</file>
             <file>tests/Feature/Payroll/PrecalculatePayrollRunsCommandTest.php</file>
             <file>tests/Feature/Payroll/ProcessPayrollBatchJobTest.php</file>
             <file>tests/Feature/Payroll/PublicHolidayControllerTest.php</file>
@@ -2631,8 +2635,6 @@
             <file>tests/Feature/PayrollCycleSettingsTest.php</file>
             <file>tests/Feature/PayrollRunControllerTest.php</file>
             <file>tests/Feature/PayrollRunPlaceholderWarningTest.php</file>
-            <file>tests/Feature/PaySlipControllerTest.php</file>
-            <file>tests/Feature/PaySlipPdfLocaleTest.php</file>
             <file>tests/Feature/PdfBrandingTest.php</file>
             <file>tests/Feature/Pharmacy/PharmacyActionsTest.php</file>
             <file>tests/Feature/Pharmacy/PharmacyDashboardTest.php</file>
@@ -2643,12 +2645,12 @@
             <file>tests/Feature/Pharmacy/PharmacySaleTest.php</file>
             <file>tests/Feature/Pharmacy/PharmacyStockTest.php</file>
             <file>tests/Feature/PilotSeedsTest.php</file>
+            <file>tests/Feature/PlanSeederTrialDaysAlignmentTest.php</file>
             <file>tests/Feature/Planning/AbsenceLifecycleTest.php</file>
             <file>tests/Feature/Planning/ExpenseClaimLifecycleTest.php</file>
             <file>tests/Feature/Planning/LeaveBalanceGoldenTest.php</file>
             <file>tests/Feature/Planning/ManagerScopeTest.php</file>
             <file>tests/Feature/Planning/PayrollLeaveInteractionTest.php</file>
-            <file>tests/Feature/PlanSeederTrialDaysAlignmentTest.php</file>
             <file>tests/Feature/Platform/CorsPreviewOriginTest.php</file>
             <file>tests/Feature/Platform/EstablishmentsHubTest.php</file>
             <file>tests/Feature/Platform/FeatureFlagKillSwitchTest.php</file>
@@ -2759,8 +2761,8 @@
             <file>tests/Feature/Restaurant/RestaurantReviewModerationTest.php</file>
             <file>tests/Feature/Restaurant/RestaurantReviewTest.php</file>
             <file>tests/Feature/Restaurant/RestaurantSchemaTest.php</file>
-            <file>tests/Feature/Restaurant/RestaurantStockAlertsCogsTest.php</file>
             <file>tests/Feature/Restaurant/RestaurantStockAlertTest.php</file>
+            <file>tests/Feature/Restaurant/RestaurantStockAlertsCogsTest.php</file>
             <file>tests/Feature/Restaurant/RestaurantStockCrudTest.php</file>
             <file>tests/Feature/Restaurant/RestaurantStockDecrementTest.php</file>
             <file>tests/Feature/Restaurant/RestaurantStockMovementTest.php</file>
@@ -2927,8 +2929,8 @@
             <file>tests/Feature/Travel/TravelContactAdminApiTest.php</file>
             <file>tests/Feature/Travel/TravelContactApiTest.php</file>
             <file>tests/Feature/Travel/TravelContactFormTest.php</file>
-            <file>tests/Feature/Travel/TravelContactsIndexTest.php</file>
             <file>tests/Feature/Travel/TravelContactTest.php</file>
+            <file>tests/Feature/Travel/TravelContactsIndexTest.php</file>
             <file>tests/Feature/Travel/TravelContentTest.php</file>
             <file>tests/Feature/Travel/TravelCorporateApiTest.php</file>
             <file>tests/Feature/Travel/TravelCurrencyApiTest.php</file>
@@ -3039,6 +3041,7 @@
             <file>tests/Feature/ValidationMessagesLocalizedTest.php</file>
             <file>tests/Feature/VerinoxCommerce/VerinoxAccountMemberRevocationTest.php</file>
             <file>tests/Feature/VerinoxCommerce/VerinoxCustomerAccountIsolationTest.php</file>
+            <file>tests/Feature/VerinoxCommerce/VerinoxIdempotencyScopeTest.php</file>
             <file>tests/Feature/Vtc/VtcActivationTest.php</file>
             <file>tests/Feature/Vtc/VtcDispatchAdminApiTest.php</file>
             <file>tests/Feature/Vtc/VtcDispatchTest.php</file>
@@ -3054,10 +3057,10 @@
             <file>tests/Feature/Vtc/VtcSchemaTest.php</file>
             <file>tests/Feature/Vtc/VtcTenantJourneyTest.php</file>
             <file>tests/Feature/Web/AttendanceCorrectionAdminPagesTest.php</file>
+            <file>tests/Feature/WebKioskSessionGateTest.php</file>
             <file>tests/Feature/WebhookRouteDedupTest.php</file>
             <file>tests/Feature/WebhookRoutesUniquenessTest.php</file>
             <file>tests/Feature/Webhooks/EmailBounceWebhookTest.php</file>
-            <file>tests/Feature/WebKioskSessionGateTest.php</file>
             <file>tests/Feature/WeeklyManagerDigestTest.php</file>
             <file>tests/Feature/ZktecoControllerTest.php</file>
             <file>tests/Feature/ZktecoSyncMethodEnforcementTest.php</file>
