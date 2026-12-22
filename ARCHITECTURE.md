@@ -39,25 +39,44 @@ leopardo-hr/
 Chaque application garde son audience, ses routes, son build et sa session. Les
 workspaces sous `front/web/` ne sont pas des sous-dossiers interchangeables.
 
-| Audience | Web | Mobile |
-|---|---|---|
-| Visiteurs publics Leopardo et marques | `front/web/<brand>-app/` | `front/mobile_apps/leopardo_public/` là où le parcours existe |
-| Entreprises clientes Leopardo | `front/dashboard/` | Apps produit sous `front/mobile_apps/` |
-| Opérateurs de la plateforme Leopardo | `front/admin-dashboard/` | `front/mobile_apps/leopardo_platform_admin/` |
-| Visiteurs Verinox | `front/web/verinox-app/` | — |
-| Comptes clients Verinox | `front/web/verinox-console-app/` | `front/mobile_apps/verinox_customer/` |
-| Opérations Verinox | `front/web/verinox-admin-app/` | `front/mobile_apps/verinox_admin/` |
+| Audience | Workspace web | CI | Déploiement web |
+|---|---|---|---|
+| Clients restaurant | `front/web/restaurant-app/` | `surface-apps-ci.yml` | projet Vercel restaurant |
+| Clients commerce de détail | `front/web/retail-app/` | `surface-apps-ci.yml` | projet Vercel retail |
+| Clients hôtellerie | `front/web/hospitality-app/` | `surface-apps-ci.yml` | projet Vercel hospitality |
+| Clients commerce interentreprises | `front/web/trade-app/` | `surface-apps-ci.yml` | projet Vercel trade |
+| Voyageurs | `front/web/travel-app/` | `surface-apps-ci.yml` | projet Vercel travel |
+| Clients pharmacie | `front/web/pharmacy-app/` | `surface-apps-ci.yml` | projet Vercel pharmacy |
+| Clients mobilité et chauffeurs | `front/web/vtc-app/` | `surface-apps-ci.yml` | projet Vercel vtc |
+| Candidats | `front/web/careers-app/` | `surface-apps-ci.yml` | projet Vercel careers |
+| Visiteurs Verinox | `front/web/verinox-app/` | `verinox-web.yml` | projet Vercel géré par projet |
+| Clients Verinox | `front/web/verinox-console-app/` | `verinox-web.yml` | projet Vercel géré par projet |
+| Opérations Verinox | `front/web/verinox-admin-app/` | `verinox-web.yml` | projet Vercel géré par projet |
+
+Les espaces web authentifiés Leopardo restent dans `front/dashboard/` pour les
+entreprises clientes et `front/admin-dashboard/` pour les opérateurs plateforme.
+Leurs apps mobiles se trouvent sous `front/mobile_apps/`, notamment
+`leopardo_platform_admin/`, `verinox_customer/` et `verinox_admin/`; les
+parcours grand public Leopardo sont dans `leopardo_public/`.
+Le `dev-hub/governance/frontend-workspace-registry.json` est la source machine
+pour les chemins, noms npm, propriétaires, workflows CI, configurations et
+exceptions d'import.
 
 `front/web/src/` est l'application parapluie historique; ce n'est pas une
-bibliothèque partagée ni le point d'entrée des workspaces de marque. Les apps
-Verinox public, client et opérateur ont chacune leurs routes et sélections de
-déploiement. Leurs cookies et sessions restent séparés par origine.
+bibliothèque publiée. Les huit workspaces de marques gardent des routes,
+constructions et projets de déploiement séparés, mais importent encore quelques
+modules de cette app via une liste d'exceptions transitoires enregistrée par
+workspace. Cette liste est contrôlée par la CI; elle ne doit pas s'élargir sans
+mise à jour explicite du registre et migration vers un package partagé quand
+son contrat sera stabilisé. Les trois workspaces Verinox importent leur propre
+`src/` et n'ont pas d'exception vers l'app parapluie. Leurs cookies et sessions
+restent séparés par origine.
 
-Les apps ne s'importent pas le `src/`, les routes, les sessions ou les
-adaptateurs privés d'une autre app. Le code réellement commun va dans un
-package explicite avec API et propriétaire. Le navigateur utilise le BFF de sa
-surface; secrets, décisions d'autorisation et accès aux données restent côté
-serveur.
+Un workspace ne peut pas importer le `src/`, les routes, les sessions ou les
+adaptateurs privés d'un autre workspace. Le code réellement commun ajouté va
+dans un package explicite avec API et propriétaire. Le navigateur utilise le
+BFF de sa surface; secrets, décisions d'autorisation et accès aux données
+restent côté serveur.
 Chaque changement doit vérifier le workspace touché par typecheck, build et
 smoke, puis son workflow propre; le build parapluie ne prouve pas les autres.
 Ajouter ou retirer une surface oblige à actualiser propriétaires, carte et

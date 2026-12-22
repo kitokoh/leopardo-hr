@@ -7,6 +7,13 @@ des règles d'import et des propriétaires est dans
 La commande `npm run dev` démarre seulement l'application parapluie sur le port
 3000; pour une marque, choisir explicitement son workspace.
 
+`src/` n'est pas un package partagé. Les huit vitrines de marque utilisent
+encore quelques chemins historiques de cette app; leurs exceptions sont listées
+dans `dev-hub/governance/frontend-workspace-registry.json` et vérifiées par
+`python dev-hub/tools/check-frontend-workspace-boundaries.py`. Ne créez pas de
+dépendance envers le `src/` privé d'un autre workspace. Les workspaces Verinox
+gardent leurs routes, sessions et origines propres.
+
 ## Required build-time environment variables
 
 The production build **fails fast** without these two variables — they are not

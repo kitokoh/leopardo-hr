@@ -56,6 +56,18 @@
 
 # Frontend web (Next.js)
 /front/web/                 @kitokoh
+# Frontend web workspaces — explicit owners for each independently built app
+/front/web/restaurant-app/       @kitokoh
+/front/web/retail-app/           @kitokoh
+/front/web/hospitality-app/      @kitokoh
+/front/web/trade-app/            @kitokoh
+/front/web/travel-app/           @kitokoh
+/front/web/pharmacy-app/         @kitokoh
+/front/web/vtc-app/              @kitokoh
+/front/web/careers-app/          @kitokoh
+/front/web/verinox-app/          @kitokoh
+/front/web/verinox-console-app/  @kitokoh
+/front/web/verinox-admin-app/    @kitokoh
 # Zone reservee Vitrine -- seul l'Agent Vitrine Dedie (@kitokoh) est habilite.
 # Deux chemins depuis #9358 : le moteur dans modules/ et les routes dans app/business/.
 # L'ancien `app/(landing)/` n'existe plus (verrou vitrine, workflow vitrine-lock-guard.yml).
