@@ -6,7 +6,6 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   compress: true,
   async redirects() {
-    const consoleUrl = (process.env.VERINOX_CONSOLE_URL ?? 'https://panel.verinox.com.tr').replace(/\/+$/, '');
     return [
       { source: '/web-hosting', destination: '/hosting/web-hosting', permanent: true },
       { source: '/vds-sunucu', destination: '/sunucu/vds-sunucu', permanent: true },
@@ -41,8 +40,6 @@ const nextConfig: NextConfig = {
       { source: '/ssl/wildcard-ssl', destination: '/kurumsal/iletisim', permanent: true },
       { source: '/ssl/ssl-nedir', destination: '/kurumsal/iletisim', permanent: true },
       { source: '/ssl/ssl-kurulumu', destination: '/kurumsal/iletisim', permanent: true },
-      { source: '/panel', destination: `${consoleUrl}/`, permanent: true },
-      { source: '/panel/giris', destination: `${consoleUrl}/giris`, permanent: true },
     ];
   },
   async headers() {

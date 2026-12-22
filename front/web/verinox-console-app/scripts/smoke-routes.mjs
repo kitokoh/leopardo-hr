@@ -1,13 +1,22 @@
 import { spawn } from 'node:child_process';
 import path from 'node:path';
+import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { setTimeout as delay } from 'node:timers/promises';
 import { createRequire } from 'node:module';
+import { runInNewContext } from 'node:vm';
 
 const appDir = path.dirname(fileURLToPath(new URL('../package.json', import.meta.url)));
 const nextBin = createRequire(import.meta.url).resolve('next/dist/bin/next');
 const port = Number(process.env.VERINOX_CONSOLE_SMOKE_PORT ?? 3021);
 const origin = `http://127.0.0.1:${port}`;
+const typescript = createRequire(import.meta.url)('typescript');
+const legacyHelper = typescript.transpileModule(readFileSync(new URL('../src/lib/legacy-panel.ts', import.meta.url), 'utf8'), {
+  compilerOptions: { module: typescript.ModuleKind.CommonJS, target: typescript.ScriptTarget.ES2022 },
+}).outputText;
+const legacyModule = { exports: {} };
+runInNewContext(legacyHelper, { module: legacyModule, exports: legacyModule.exports, URL, URLSearchParams });
+const { sanitizeConsoleReturnTo, safeLegacyReturnTo } = legacyModule.exports;
 const server = spawn(process.execPath, [nextBin, 'start', '-p', String(port), '-H', '127.0.0.1'], {
   cwd: appDir,
   env: { ...process.env, VERINOX_CONSOLE_ORIGIN: origin },
@@ -29,11 +38,25 @@ try {
   if (!page.ok || !html.includes('Güvenli müşteri paneli') || !html.includes('name="robots"')) throw new Error('Login route or noindex metadata is missing');
   const robots = await fetch(`${origin}/robots.txt`).then((response) => response.text());
   if (!robots.includes('Disallow: /')) throw new Error('robots.txt must block the private customer portal');
+  if (sanitizeConsoleReturnTo('/legacy/invoices/invoice-123?page=2&tab=open&search=private') !== '/legacy/invoices/invoice-123?page=2&tab=open') throw new Error('Legacy return destinations must retain only allowlisted query context');
+  if (safeLegacyReturnTo('/legacy/invoices/invoice-123', { page: '2', tab: 'open', search: 'private' }) !== '/legacy/invoices/invoice-123?page=2&tab=open') throw new Error('Legacy route context must drop unapproved query values');
+  for (const value of ['https://attacker.invalid', '//attacker.invalid', '/legacy/unknown', '/legacy/invoices/../hesap']) {
+    if (sanitizeConsoleReturnTo(value) !== null) throw new Error(`Unsafe login return destination was accepted: ${value}`);
+  }
   const privateAccount = await fetch(`${origin}/hesap/00000000-0000-4000-8000-000000000000`, { redirect: 'manual' });
   if (privateAccount.status !== 307 || privateAccount.headers.get('location') !== '/giris') throw new Error('Customer account detail must require an authenticated session');
+  const legacyInvoice = await fetch(`${origin}/legacy/invoices/invoice-123?page=2&tab=open&search=private`, { redirect: 'manual' });
+  const legacyLocation = legacyInvoice.headers.get('location');
+  if (legacyInvoice.status !== 307 || !legacyLocation?.startsWith('/giris?returnTo=')) throw new Error('Legacy account route must require a session and preserve a safe return destination');
+  const safeReturnTo = new URLSearchParams(legacyLocation.slice('/giris?'.length)).get('returnTo');
+  if (safeReturnTo !== '/legacy/invoices/invoice-123?page=2&tab=open' || safeReturnTo.includes('private')) throw new Error('Legacy login return destination must keep only allowlisted query context');
+  const unsafeReturn = await fetch(`${origin}/giris?returnTo=https%3A%2F%2Fattacker.invalid`, { redirect: 'manual' });
+  if (!unsafeReturn.ok) throw new Error('Login page must safely ignore external return destinations');
+  const unknownLegacy = await fetch(`${origin}/legacy/not-a-feature`, { redirect: 'manual' });
+  if (unknownLegacy.status !== 404) throw new Error('Unknown legacy panel routes must return not found');
   const login = await fetch(`${origin}/api/session`, { method: 'POST', headers: { 'Content-Type': 'application/json', Origin: 'https://attacker.invalid' }, body: JSON.stringify({ email: 'a@example.com', password: 'invalid' }) });
   if (login.status !== 403) throw new Error('BFF login must reject a foreign Origin');
-  console.log('Verinox console smoke passed: login noindex, robots, private account authentication, cross-origin mutation blocked');
+  console.log('Verinox console smoke passed: login noindex, robots, private account authentication, safe legacy return, unknown route rejection, cross-origin mutation blocked');
 } finally {
   if (server.exitCode === null) {
     await new Promise((resolve) => {

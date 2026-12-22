@@ -105,13 +105,33 @@ try {
   if (legacyPanel.status !== 308 || legacyPanel.headers.get('location') !== `${consoleUrl}/`) throw new Error('/panel must redirect to the independent customer console');
   const legacyLogin = await fetch(new URL('/panel/giris', baseUrl), { redirect: 'manual' });
   if (legacyLogin.status !== 308 || legacyLogin.headers.get('location') !== `${consoleUrl}/giris`) throw new Error('/panel/giris must redirect to the customer portal');
+  const legacyPanelRoutes = [
+    ['/panel/hizmetler', '/legacy/services'],
+    ['/panel/hizmetler/service-123', '/legacy/services/service-123'],
+    ['/panel/faturalar/invoice-123', '/legacy/invoices/invoice-123'],
+    ['/panel/alan-adlari/domain-123', '/legacy/domains/domain-123'],
+    ['/panel/bakiye', '/legacy/balance'],
+    ['/panel/bildirimler', '/legacy/notifications'],
+    ['/panel/destek/yeni', '/legacy/support/new'],
+    ['/panel/destek/ticket-123', '/legacy/support/ticket-123'],
+    ['/panel/yorumlar', '/legacy/comments'],
+    ['/panel/yorum-odul', '/legacy/comment-reward'],
+    ['/panel/carkifelek', '/legacy/rewards-wheel'],
+    ['/panel/alan-adi-pazari', '/legacy/domain-market'],
+  ];
+  for (const [legacy, destination] of legacyPanelRoutes) {
+    const response = await fetch(new URL(legacy, baseUrl), { redirect: 'manual' });
+    if (response.status !== 308 || response.headers.get('location') !== `${consoleUrl}${destination}`) throw new Error(`${legacy}: expected permanent redirect to the independent customer panel`);
+  }
+  const legacyQuery = await fetch(new URL('/panel/faturalar/invoice-123?page=2&tab=open&search=private', baseUrl), { redirect: 'manual' });
+  if (legacyQuery.status !== 308 || legacyQuery.headers.get('location') !== `${consoleUrl}/legacy/invoices/invoice-123?page=2&tab=open`) throw new Error('Legacy panel redirects must preserve route parameters and query context');
   const foreignContact = await fetch(`${baseUrl}/api/contact`, { method: 'POST', headers: { 'Content-Type': 'application/json', Origin: 'https://attacker.invalid' }, body: JSON.stringify({ name: 'Test User', email: 'test@example.com', subject: 'other', message: 'Foreign origin probe', consent: true }) });
   if (foreignContact.status !== 403) throw new Error('Contact BFF must reject a foreign Origin');
 
   const robotsResponse = await fetch(`${baseUrl}/robots.txt`);
   const robots = await robotsResponse.text();
   if (!robotsResponse.ok || !robots.includes('Sitemap:') || !robots.includes('/siparis/')) throw new Error('robots.txt is missing sitemap or private-route rules');
-  console.log(`Verinox public smoke passed: ${routes.length} routes, ${legacyRedirects.length + 2} legacy redirects, contact origin guard, sitemap, robots`);
+  console.log(`Verinox public smoke passed: ${routes.length} routes, ${legacyRedirects.length + legacyPanelRoutes.length + 3} legacy redirects, contact origin guard, sitemap, robots`);
 } finally {
   if (server.exitCode === null) {
     await new Promise((resolve) => {
