@@ -8,6 +8,7 @@ Toutes les évolutions notables de ce projet sont documentées dans ce fichier.
 
 - L’application Super Admin mobile permet de consulter, configurer et tester les passerelles Stripe/Chargily et les connecteurs de plateforme; les secrets restent masqués et l’activation d’un connecteur attend un test réussi.
 - Le parcours de souscription Stripe prend en compte les Price IDs mensuels et annuels distincts, transmet l’intervalle choisi, et n’accepte un checkout réel que depuis la session du tenant. Les cartes sont saisies sur Stripe; la page de retour ne prétend plus offrir un essai gratuit.
+- Les libellés des six Price IDs mensuels et annuels sont disponibles en français, anglais, turc et arabe; les lectures de passerelles et profils de paiement restent limitées au tenant ciblé.
 
 ### Verinox — refonte en cours
 
