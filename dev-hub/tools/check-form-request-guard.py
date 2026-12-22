@@ -43,7 +43,6 @@ from __future__ import annotations
 
 import argparse
 import re
-import subprocess
 import sys
 from pathlib import Path
 
@@ -59,20 +58,10 @@ INLINE_VALIDATE = re.compile(r"\$request\s*->\s*validate\s*\(")
 
 def find_inline() -> list[tuple[str, int]]:
     """[(fichier, ligne)] des validations en ligne dans les controleurs."""
-    try:
-        files = subprocess.check_output(
-            ["grep", "-rl", "--include=*Controller.php", "$request->validate(", SCAN_ROOT],
-            cwd=REPO,
-            text=True,
-        ).split()
-    except subprocess.CalledProcessError:
-        return []  # aucun fichier : dette nulle
-
     hits: list[tuple[str, int]] = []
-    for rel in files:
-        path = REPO / rel
-        if not path.is_file():
-            continue
+    scan_path = REPO / SCAN_ROOT
+    for path in scan_path.rglob("*Controller.php"):
+        rel = path.relative_to(REPO).as_posix()
         text = path.read_text(encoding="utf-8", errors="replace")
         for match in INLINE_VALIDATE.finditer(text):
             hits.append((rel, text[: match.start()].count("\n") + 1))

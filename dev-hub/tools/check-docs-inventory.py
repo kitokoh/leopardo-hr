@@ -48,6 +48,7 @@ import argparse
 import json
 import pathlib
 import re
+import subprocess
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
@@ -169,7 +170,21 @@ def is_generated(rel: str) -> bool:
 
 def all_docs() -> list[pathlib.Path]:
     out = []
-    for p in ROOT.rglob("*.md"):
+    try:
+        # Measure repository content, including staged and non-ignored local
+        # additions. Ignored machine-local instructions must not make the
+        # developer's result differ from CI's checkout of the same commit.
+        listed = subprocess.check_output(
+            ["git", "ls-files", "--cached", "--others", "--exclude-standard", "-z"],
+            cwd=ROOT,
+        ).decode("utf-8").split("\0")
+        candidates = [ROOT / rel for rel in listed if rel.endswith(".md")]
+    except (OSError, subprocess.CalledProcessError):
+        candidates = list(ROOT.rglob("*.md"))
+
+    for p in candidates:
+        if not p.is_file():
+            continue
         rel = p.relative_to(ROOT).as_posix()
         if _in_dependency_dir(rel):
             continue

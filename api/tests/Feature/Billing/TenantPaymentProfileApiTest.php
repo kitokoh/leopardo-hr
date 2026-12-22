@@ -9,6 +9,7 @@ use App\Core\Tenant\Domain\Models\Company;
 use App\Modules\Accounting\Domain\Models\AccountingContact;
 use App\Modules\Accounting\Domain\Models\AccountingDocument;
 use App\Modules\Billing\Domain\Models\TenantPaymentProfile;
+use App\Modules\Billing\Infrastructure\Services\TenantPaymentProfileResolver;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
@@ -189,7 +190,7 @@ class TenantPaymentProfileApiTest extends TestCase
             'details' => ['mode' => 'live'],
         ])->assertOk()->assertJsonPath('data.status', 'draft');
 
-        $resolver = app(\App\Modules\Billing\Infrastructure\Services\TenantPaymentProfileResolver::class);
+        $resolver = app(TenantPaymentProfileResolver::class);
         $this->assertNull($resolver->chargilyCredentialsForCompany((string) $company->id));
         $credentials = $resolver->chargilyCredentialsForProfile((string) $company->id, $profileId);
         $this->assertSame('test_tenant_secret_4581', $credentials['secret_key'] ?? null);
@@ -234,7 +235,7 @@ class TenantPaymentProfileApiTest extends TestCase
 
         $this->assertSame(
             'test_tenant_secret_4581',
-            app(\App\Modules\Billing\Infrastructure\Services\TenantPaymentProfileResolver::class)
+            app(TenantPaymentProfileResolver::class)
                 ->chargilyCredentialsForProfile((string) $company->id, $profileId)['secret_key'] ?? null,
         );
 

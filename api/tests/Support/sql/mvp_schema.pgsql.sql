@@ -7,6 +7,8 @@
 -- CommissionServiceTest en suite complète. La liste DROP doit rester le
 -- miroir exact de la liste CREATE.
 DROP TABLE IF EXISTS public.user_employee_links CASCADE;
+DROP TABLE IF EXISTS public.platform_identity_provider_settings CASCADE;
+DROP TABLE IF EXISTS public.platform_password_reset_tokens CASCADE;
 DROP TABLE IF EXISTS public.company_sso_configs CASCADE;
 DROP TABLE IF EXISTS public.platform_oauth_configs CASCADE;
 DROP TABLE IF EXISTS public.platform_alert_dismissals CASCADE;
@@ -104,6 +106,7 @@ CREATE TABLE public.users (
 
 CREATE UNIQUE INDEX users_email_unique ON public.users (email);
 CREATE UNIQUE INDEX users_google_id_unique ON public.users (google_id);
+CREATE UNIQUE INDEX users_phone_e164_unique ON public.users (phone_e164) WHERE phone_e164 IS NOT NULL;
 
 CREATE TABLE public.public_device_tokens (
     id bigserial PRIMARY KEY,
@@ -1000,6 +1003,26 @@ CREATE TABLE public.super_admins (
 );
 
 CREATE UNIQUE INDEX super_admins_email_unique ON public.super_admins (email);
+
+-- Platform identity provider settings and password recovery (platform admin auth).
+CREATE TABLE public.platform_identity_provider_settings (
+    id smallint PRIMARY KEY CHECK (id = 1),
+    settings text NOT NULL,
+    updated_by varchar(180) NULL,
+    created_at timestamptz NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at timestamptz NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE public.platform_password_reset_tokens (
+    id bigserial PRIMARY KEY,
+    super_admin_id integer NOT NULL REFERENCES public.super_admins(id) ON DELETE CASCADE,
+    token_hash char(64) NOT NULL UNIQUE,
+    expires_at timestamptz NOT NULL,
+    used_at timestamptz NULL,
+    created_at timestamptz NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX platform_password_reset_admin_expiry_index
+    ON public.platform_password_reset_tokens (super_admin_id, expires_at);
 
 CREATE TABLE public.user_invitations (
     id uuid PRIMARY KEY,

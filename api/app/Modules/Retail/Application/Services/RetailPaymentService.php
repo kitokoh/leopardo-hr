@@ -14,6 +14,7 @@ use App\Modules\Retail\Domain\Models\RetailOrderPayment;
 use App\Modules\Retail\Domain\Payments\RetailPaymentWebhookEvent;
 use App\Modules\Retail\Infrastructure\Payments\RetailPaymentProviderRegistry;
 use Illuminate\Database\ConnectionInterface;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Carbon;
 use Illuminate\Validation\ValidationException;
 
@@ -61,8 +62,7 @@ final class RetailPaymentService
 
         /** @var RetailOnlinePaymentIntent|null $existing */
         $existing = RetailOnlinePaymentIntent::query()
-            ->withoutGlobalScope('company')
-            ->where('company_id', $companyId)
+            ->forCompany($companyId)
             ->where('order_id', (int) $order->id)
             ->whereNotIn('status', [
                 RetailPaymentIntentStatus::Failed->value,
@@ -78,8 +78,7 @@ final class RetailPaymentService
         $provider = $this->defaultProvider();
 
         $attempt = RetailOnlinePaymentIntent::query()
-            ->withoutGlobalScope('company')
-            ->where('company_id', $companyId)
+            ->forCompany($companyId)
             ->where('order_id', (int) $order->id)
             ->count();
 
@@ -198,7 +197,7 @@ final class RetailPaymentService
     {
         $threshold = Carbon::now()->subMinutes(max(0, $olderThanMinutes));
 
-        /** @var \Illuminate\Database\Eloquent\Collection<int, RetailOnlinePaymentIntent> $intents */
+        /** @var Collection<int, RetailOnlinePaymentIntent> $intents */
         $intents = RetailOnlinePaymentIntent::query()
             ->withoutGlobalScope('company')
             ->whereIn('status', RetailPaymentIntentStatus::openValues())

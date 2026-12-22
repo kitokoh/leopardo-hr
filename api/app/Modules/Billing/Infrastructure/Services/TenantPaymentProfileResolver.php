@@ -69,8 +69,7 @@ class TenantPaymentProfileResolver implements TenantPaymentProfileResolverInterf
             // compagnie désignée — jamais de balayage cross-tenant.
             /** @var TenantPaymentProfile|null $profile */
             $profile = TenantPaymentProfile::query()
-                ->withoutGlobalScopes()
-                ->where('company_id', $companyId)
+                ->forCompany($companyId)
                 ->where('type', 'stripe_keys')
                 ->where('status', 'active')
                 ->orderByDesc('is_default')
@@ -206,8 +205,7 @@ class TenantPaymentProfileResolver implements TenantPaymentProfileResolverInterf
         try {
             /** @var TenantPaymentProfile|null $profile */
             $profile = TenantPaymentProfile::query()
-                ->withoutGlobalScopes()
-                ->where('company_id', $companyId)
+                ->forCompany($companyId)
                 ->where('type', $type)
                 ->where('status', 'active')
                 ->orderByDesc('is_default')

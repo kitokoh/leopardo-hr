@@ -148,3 +148,9 @@
 #f7f1e8 — fond crème salon (clair)
 #fbf3e9 — fond crème salon (très clair)
 #fbf7f0 — fond crème salon (le plus clair)
+
+# Microsoft Entra brand mark in the operator login button (not a product palette)
+#00a4ef — Microsoft Entra tile logo in the super-admin login button
+#7fba00 — Microsoft Entra tile logo in the super-admin login button
+#f25022 — Microsoft Entra tile logo in the super-admin login button
+#ffb900 — Microsoft Entra tile logo in the super-admin login button
