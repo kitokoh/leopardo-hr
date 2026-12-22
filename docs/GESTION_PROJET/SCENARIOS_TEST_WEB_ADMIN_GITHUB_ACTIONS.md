@@ -2,6 +2,13 @@
 
 ## Journal des mises à jour de surface (`front/web/`)
 
+- **2026-12-22 (#10662 — retour de sauvegarde des connecteurs opérateur)** —
+  les notifications de réussite et d’échec de l’enregistrement des connexions
+  Google/Microsoft utilisent les clés de traduction du panneau admin. À
+  vérifier en fr/en/tr/ar : enregistrer des réglages puis couper l’API pendant
+  un nouvel enregistrement; le toast reste compréhensible dans la langue
+  sélectionnée, sans message français codé en dur.
+
 - **2026-11-15 (#9508, POS Parité Web/Tablette Restaurant et Retail)** — synchronisation des catalogues de traduction i18n web/admin (`front/admin-dashboard/src/i18n/locales/`) et alignement des fonctionnalités de caisse (recherche, filtres, clôture, mouvements).
 
 - **2026-11-08 (#9106, mission Couloir 16 / M4 hors ligne)** — surface **PWA publique** modifiée :
