@@ -55,6 +55,7 @@ Toutes les évolutions notables de ce projet sont documentées dans ce fichier.
 
 ### Corrigé
 
+- Les portées d'idempotence Verinox (tickets support client et opérateur, invitations, changement de statut de compte) dépassent 60 caractères et faisaient échouer l'insertion PostgreSQL (`varchar(60)`) en 500/503 ; la colonne `public.idempotency_keys.scope` passe à 160 et ces parcours sont couverts par un test HTTP (#10663).
 - Le test du rapport POS fige l’horloge à midi afin que la clôture reste dans la journée rapportée après minuit UTC (#10661).
 - Les anciennes routes tenant d’upgrade et de renouvellement ne peuvent plus activer un plan payant sans paiement vérifié. La résiliation Stripe ouvre le portail de facturation; les abonnements manuels gardent leur parcours de résiliation local.
 - Les Connecteurs super-admin proposent les expéditeurs SMTP et WhatsApp de la plateforme. Les secrets restent chiffrés et masqués; l’activation exige un test récent, une modification remet la connexion en brouillon, et l’écran permet d’activer, désactiver et choisir le service par défaut.
