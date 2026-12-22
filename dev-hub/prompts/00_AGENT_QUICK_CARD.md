@@ -12,6 +12,7 @@
 | --- | --- | --- |
 | Restauration : caisse, cuisine, établissements | [Vitrine](../../front/web/restaurant-app/), [dashboard](../../front/dashboard/) : `src/app/(dashboard)/restaurant/`, [POS Flutter](../../front/mobile_apps/leopardo_pos_restaurant/), [routes API](../../api/routes/modules/restaurantmanager.php) | Suivre la route jusqu'au module responsable ; ne pas modifier Voyage pour corriger la cuisine. |
 | Voyage / Rihlo : trajets, réseau, réservations | [Vitrine](../../front/web/travel-app/), [dashboard](../../front/dashboard/) : `src/app/(dashboard)/travel/`, [app agence](../../front/mobile_apps/leopardo_travel_agent/), [routes API](../../api/routes/modules/travelagency.php) | Les réservations relèvent de Voyage ; ne pas réécrire le tunnel commun pour un défaut métier. |
+| Verinox public, client ou opérateur | [Carte des frontières et audiences](../../docs/architecture/FRONTEND_BOUNDARIES.md), puis les workspaces `verinox-app`, `verinox-console-app`, `verinox-admin-app` et l'app Flutter concernée | Vitrine publique, compte client et console opérateur sont trois surfaces distinctes; le backend reste dans `api/app/Modules/VerinoxCommerce/` et les BC partagés propriétaires. |
 | Socle : inscription, connexion, entreprises, accès, activation ou menu partagé | [Vitrines partagées](../../front/web/src/modules/public-surfaces/), [dashboard professionnel](../../front/dashboard/) et API commune | Un seul propriétaire du changement partagé ; recueillir des preuves distinctes dans les métiers concernés. |
 | Autre métier ou demande « Leopardo » sans précision | Commencer par le catalogue et les points d'entrée, puis demander : métier, socle ou navigation ? | Ne pas partir par défaut sur les RH, et ne pas modifier plusieurs modules sans confirmer le périmètre. |
 
@@ -79,6 +80,9 @@ Avant de modifier, vérifier la branche locale, les branches distantes, les PR e
 
 ## 🏗️ Architecture en 30 secondes
 
+Pour les audiences, les workspaces, les ports locaux et les limites d'import,
+consulter la [carte des frontières frontend](../../docs/architecture/FRONTEND_BOUNDARIES.md).
+
 ```
 leopardo-hr/
 ├── api/                          # Backend Laravel (PHP 8.4, PostgreSQL multi-tenant)
@@ -86,8 +90,9 @@ leopardo-hr/
 │   ├── routes/api.php            # Routes API
 │   └── openapi.yaml              # Contrat API
 ├── front/
-│   ├── admin-dashboard/          # Dashboard admin (Vue.js) — tokens glass-*
-│   ├── web/                      # Vitrine commerciale (Next.js) — SEO, i18n FR/EN/TR/AR
+│   ├── admin-dashboard/          # Administration plateforme Leopardo (Vue.js)
+│   ├── dashboard/                # Espace authentifié des entreprises clientes (Next.js)
+│   ├── web/                      # App parapluie + workspaces public/Verinox (Next.js)
 │   ├── mobile_apps/
 │   │   ├── leopardo_core/        # Noyau partagé Flutter
 │   │   ├── leopardo_employee/    # App employé

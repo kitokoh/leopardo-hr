@@ -8,12 +8,13 @@ Leopardo est un monorepo multi-stack couvrant :
 
 ```
 leopardo-hr/
-├── api/                    # Backend Laravel (PHP 8.4) — cœur métier HRMS
+├── api/                    # Backend Laravel (PHP 8.4) — monolithe modulaire DDD
 ├── front/
-│   ├── web/                # Next.js 16 — landing page + dashboard SaaS (déployé sur Vercel)
-│   ├── web-offline/        # Next.js — PWA offline-first pour le bridge Edge (http://leopardo.local)
-│   ├── admin-dashboard/    # Vue.js 3 — interface super-admin plateforme
-│   ├── mobile_apps/        # Flutter — apps + packages partagés (21 packages, voir melos.yaml)
+│   ├── web/                # Next.js — app parapluie + workspaces de marques et Verinox
+│   ├── dashboard/          # Next.js — espace authentifié des entreprises clientes
+│   ├── web-offline/        # Next.js — PWA offline-first pour le bridge Edge
+│   ├── admin-dashboard/    # Vue.js 3 — administration de la plateforme Leopardo
+│   ├── mobile_apps/        # Flutter — apps clientes, opérateur et packages partagés
 │   └── zkteco-kiosk/       # Kiosque HTML/JS pour pointage biométrique
 ├── edge/                   # Bridge on-prem ZKTeco <-> cloud (Caddy, supervisord, install.sh)
 ├── shared/
@@ -28,6 +29,12 @@ leopardo-hr/
 ├── site/                   # (statique GitHub Pages versionné dans main — site/gh-pages, cf. pages-deploy.yml)
 └── .github/workflows/      # 89 pipelines CI/CD (mesuré 2026-12-01 — cartographie dans .github/workflows/README.md)
 ```
+
+> Pour choisir le bon front, comprendre les audiences, les règles d'import, les
+> origines Verinox et les responsabilités API, lire la [carte des frontières
+> frontend](docs/architecture/FRONTEND_BOUNDARIES.md). Les espaces Verinox public,
+> client et opérateur sont trois workspaces déployables séparément; `front/web/src`
+> est l'application parapluie, pas leur bibliothèque partagée.
 
 > Cet arbre doit rester synchronisé avec la structure réelle du repo. En cas de doute, vérifier avec `find . -maxdepth 2 -not -path '*/node_modules/*'`.
 

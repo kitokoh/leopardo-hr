@@ -1,6 +1,6 @@
 # Matrice des capacités Verinox
 
-Dernière mise à jour : 21 décembre 2026. Cette matrice distingue une interface visible, un contrat API implémenté et une capacité réellement exploitable. Une page de présentation n'est pas une intégration fournisseur.
+Dernière mise à jour : 22 décembre 2026. Cette matrice distingue une interface visible, un contrat API implémenté et une capacité réellement exploitable. Une page de présentation n'est pas une intégration fournisseur. Voir aussi l'[audit des surfaces, de la production et des travaux restants](VERINOX_AUDIT_2026-12-22.md).
 
 ## Espaces et responsabilités
 

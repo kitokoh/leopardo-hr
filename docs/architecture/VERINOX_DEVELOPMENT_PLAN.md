@@ -1,6 +1,6 @@
 # Plan d’exécution — refonte Verinox
 
-Dernière mise à jour : 21 décembre 2026. Branche de travail : `feat/platform-mission-integration`.
+Dernière mise à jour : 22 décembre 2026. PR de suivi : #10662. L’état global, les preuves de production et les priorités sont consignés dans l'[audit du 22 décembre](VERINOX_AUDIT_2026-12-22.md); les critères des phases ci-dessous restent la référence de sortie.
 
 ## Ordre des phases
 

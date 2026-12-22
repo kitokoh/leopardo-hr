@@ -1,6 +1,11 @@
-# Leopardo RH Web
+# Leopardo Web Workspaces
 
-Frontend Next.js pour le dashboard web Leopardo RH.
+`front/web` contient l'application Next.js parapluie `src/` et des workspaces
+indépendants pour les vitrines de marque et Verinox. Le détail des audiences,
+des règles d'import et des propriétaires est dans
+[`docs/architecture/FRONTEND_BOUNDARIES.md`](../../docs/architecture/FRONTEND_BOUNDARIES.md).
+La commande `npm run dev` démarre seulement l'application parapluie sur le port
+3000; pour une marque, choisir explicitement son workspace.
 
 ## Required build-time environment variables
 
@@ -61,7 +66,11 @@ La vitrine écoute sur `http://localhost:3020`, l’espace client sur `http://lo
 
 #### Verinox public website
 
-Application publique indépendante de `front/web`, mais installée comme workspace Node dans `front/web/package-lock.json`. Le nom de domaine de production attendu est `www.verinox.com.tr`; la configuration Vercel doit garder `front/web/verinox-app` comme racine et installer les workspaces depuis `front/web`.
+Application publique déployée séparément du workspace parapluie, mais gérée
+comme workspace Node dans `front/web/package-lock.json`. Le nom de domaine de
+production attendu est `www.verinox.com.tr`; la configuration de déploiement
+garde `front/web/verinox-app` comme racine d'application et installe les
+workspaces depuis `front/web`.
 
 ## Commandes
 

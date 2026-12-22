@@ -611,11 +611,11 @@ async function saveIdentityProviderSettings() {
     const data = response.data?.data || {}
     Object.assign(identitySettings, data.settings || {})
     identitySettingsSource.value = data.source || 'database'
-    toast.success(t('connectors.identitySaved', 'Les connexions opérateur sont enregistrées.'))
+    toast.success(t('connectors.identitySaved'))
   } catch (err) {
     identitySettingsError.value = err?.response?.data?.localized_message
       || err?.response?.data?.message
-      || t('connectors.identitySaveError', 'Impossible d’enregistrer les connexions opérateur.')
+      || t('connectors.identitySaveError')
   } finally {
     savingIdentitySettings.value = false
   }

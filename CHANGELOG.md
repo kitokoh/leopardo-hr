@@ -8,6 +8,7 @@ Toutes les évolutions notables de ce projet sont documentées dans ce fichier.
 
 - L’application Super Admin mobile permet de consulter, configurer et tester les passerelles Stripe/Chargily et les connecteurs de plateforme; les secrets restent masqués et l’activation d’un connecteur attend un test réussi.
 - Le parcours de souscription Stripe prend en compte les Price IDs mensuels et annuels distincts, transmet l’intervalle choisi, et n’accepte un checkout réel que depuis la session du tenant. Les cartes sont saisies sur Stripe; la page de retour ne prétend plus offrir un essai gratuit.
+- Les libellés des six Price IDs mensuels et annuels sont disponibles en français, anglais, turc et arabe; les lectures de passerelles et profils de paiement restent limitées au tenant ciblé.
 
 ### Verinox — refonte en cours
 
@@ -23,6 +24,7 @@ Toutes les évolutions notables de ce projet sont documentées dans ce fichier.
 - Les erreurs du bootstrap de rôle PostgreSQL remontent leur SQLSTATE et une catégorie allowlistée, sans écrire la requête ou un secret dans les logs.
 - Le job de publication d’image reçoit le droit de contenu requis pour joindre le manifeste à la release; le rôle reste limité à `contents` et `packages`.
 - Les remboursements groupés vérifient tous les passagers avant le premier traitement. Une sélection contenant un passager étranger au dossier est refusée.
+- L’API verrouille `league/commonmark` en 2.11.1 pour corriger l’avis Composer signalant une consommation excessive de mémoire sur du Markdown malformé.
 - Les relevés de carburant chargent les références par lot et vérifient chaque lien entre station, pompe et compteur. Les affectations réutilisent les ressources déjà chargées.
 - L’interrupteur CRM suit le contexte de la société active. Le registre documente les dix modèles à portée partagée ou globale.
 - L’exercice de restauration échoue dès que PostgreSQL signale une erreur, même si les comptages concordent. Les contrôles de migrations et de répartition des tests tiennent compte des différences entre Windows et Linux.
