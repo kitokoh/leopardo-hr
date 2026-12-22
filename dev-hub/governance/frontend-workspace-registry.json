@@ -1,0 +1,179 @@
+{
+  "version": 1,
+  "default_owner_pattern": "/front/web/",
+  "owners": ["@kitokoh"],
+  "root_import_allowlist_groups": {
+    "public-base": [
+      "@/lib/csp",
+      "@/lib/i18n",
+      "@/lib/locale-core",
+      "@/lib/protected-prefixes",
+      "@/modules/public-surfaces/kernel",
+      "@/modules/public-surfaces/kernel/**",
+      "@/modules/public-surfaces/portal/components/PublicPortalLayout",
+      "@/modules/public-surfaces/portal/data/surface-layout-metadata",
+      "@/modules/public-surfaces/registry",
+      "@web/app/api/v1/**",
+      "@web/app/sitemap",
+      "@web/app/mentions-legales/**",
+      "@web/app/privacy/**",
+      "@web/app/terms/**"
+    ],
+    "surface-restaurant": [
+      "@/lib/i18n/locale-catalog",
+      "@/lib/restaurants-public-api",
+      "@/modules/public-surfaces/restaurants",
+      "@/modules/public-surfaces/restaurants/**",
+      "@/modules/public-surfaces/portal/data/surface-sitemap",
+      "@/modules/vitrine/components/LegalPageShell",
+      "@/modules/vitrine/data/legal-seo",
+      "@web/app/order/**",
+      "@web/app/restaurants/**",
+      "@web/app/shop/**"
+    ],
+    "surface-retail": [
+      "@/modules/public-surfaces/retail",
+      "@/modules/public-surfaces/retail/**",
+      "@web/app/boutiques/**",
+      "@web/app/commande/**",
+      "@web/app/compte/**",
+      "@web/app/confirmation/**",
+      "@web/app/paiement/**",
+      "@web/app/panier/**",
+      "@web/app/produits/**",
+      "@web/app/suivi/**"
+    ],
+    "surface-hospitality": [
+      "@/modules/public-surfaces/hospitality",
+      "@/modules/public-surfaces/hospitality/**",
+      "@web/app/stay/**"
+    ],
+    "surface-trade": [
+      "@/modules/public-surfaces/trade",
+      "@/modules/public-surfaces/trade/**",
+      "@web/app/entreprises/**"
+    ],
+    "surface-travel": [
+      "@/modules/public-surfaces/travel",
+      "@/modules/public-surfaces/travel/**",
+      "@web/app/billets/**",
+      "@web/app/travel/contact/**"
+    ],
+    "surface-pharmacy": [
+      "@/modules/public-surfaces/pharmacy",
+      "@/modules/public-surfaces/pharmacy/**",
+      "@web/app/pharmacies/**"
+    ],
+    "surface-vtc": [
+      "@/modules/public-surfaces/vtc",
+      "@/modules/public-surfaces/vtc/**",
+      "@web/app/operateurs/**"
+    ],
+    "surface-careers": [
+      "@/modules/public-surfaces/careers",
+      "@/modules/public-surfaces/careers/**",
+      "@web/app/emploi/**"
+    ]
+  },
+  "workspaces": [
+    {
+      "path": "front/web/restaurant-app",
+      "package": "leopardo-restaurant-web",
+      "audience": "public restaurant customers",
+      "owner_pattern": "/front/web/restaurant-app/",
+      "ci": {"workflow": ".github/workflows/surface-apps-ci.yml", "kind": "public-surface", "key": "restaurant"},
+      "deployment": {"provider": "vercel", "config": "front/web/restaurant-app/vercel.json", "workflow": ".github/workflows/public-surfaces-deploy.yml", "key": "restaurant"},
+      "root_import_groups": ["public-base", "surface-restaurant"]
+    },
+    {
+      "path": "front/web/retail-app",
+      "package": "leopardo-retail-web",
+      "audience": "public retail customers",
+      "owner_pattern": "/front/web/retail-app/",
+      "ci": {"workflow": ".github/workflows/surface-apps-ci.yml", "kind": "public-surface", "key": "retail"},
+      "deployment": {"provider": "vercel", "config": "front/web/retail-app/vercel.json", "workflow": ".github/workflows/public-surfaces-deploy.yml", "key": "retail"},
+      "root_import_groups": ["public-base", "surface-retail"]
+    },
+    {
+      "path": "front/web/hospitality-app",
+      "package": "leopardo-hospitality-web",
+      "audience": "public hospitality customers",
+      "owner_pattern": "/front/web/hospitality-app/",
+      "ci": {"workflow": ".github/workflows/surface-apps-ci.yml", "kind": "public-surface", "key": "hospitality"},
+      "deployment": {"provider": "vercel", "config": "front/web/hospitality-app/vercel.json", "workflow": ".github/workflows/public-surfaces-deploy.yml", "key": "hospitality"},
+      "root_import_groups": ["public-base", "surface-hospitality"]
+    },
+    {
+      "path": "front/web/trade-app",
+      "package": "leopardo-trade-web",
+      "audience": "public trade customers",
+      "owner_pattern": "/front/web/trade-app/",
+      "ci": {"workflow": ".github/workflows/surface-apps-ci.yml", "kind": "public-surface", "key": "trade"},
+      "deployment": {"provider": "vercel", "config": "front/web/trade-app/vercel.json", "workflow": ".github/workflows/public-surfaces-deploy.yml", "key": "trade"},
+      "root_import_groups": ["public-base", "surface-trade"]
+    },
+    {
+      "path": "front/web/travel-app",
+      "package": "leopardo-travel-web",
+      "audience": "public travel customers",
+      "owner_pattern": "/front/web/travel-app/",
+      "ci": {"workflow": ".github/workflows/surface-apps-ci.yml", "kind": "public-surface", "key": "travel"},
+      "deployment": {"provider": "vercel", "config": "front/web/travel-app/vercel.json", "workflow": ".github/workflows/public-surfaces-deploy.yml", "key": "travel"},
+      "root_import_groups": ["public-base", "surface-travel"]
+    },
+    {
+      "path": "front/web/pharmacy-app",
+      "package": "leopardo-pharmacy-web",
+      "audience": "public pharmacy customers",
+      "owner_pattern": "/front/web/pharmacy-app/",
+      "ci": {"workflow": ".github/workflows/surface-apps-ci.yml", "kind": "public-surface", "key": "pharmacy"},
+      "deployment": {"provider": "vercel", "config": "front/web/pharmacy-app/vercel.json", "workflow": ".github/workflows/public-surfaces-deploy.yml", "key": "pharmacy"},
+      "root_import_groups": ["public-base", "surface-pharmacy"]
+    },
+    {
+      "path": "front/web/vtc-app",
+      "package": "leopardo-vtc-web",
+      "audience": "public mobility customers and drivers",
+      "owner_pattern": "/front/web/vtc-app/",
+      "ci": {"workflow": ".github/workflows/surface-apps-ci.yml", "kind": "public-surface", "key": "vtc"},
+      "deployment": {"provider": "vercel", "config": "front/web/vtc-app/vercel.json", "workflow": ".github/workflows/public-surfaces-deploy.yml", "key": "vtc"},
+      "root_import_groups": ["public-base", "surface-vtc"]
+    },
+    {
+      "path": "front/web/careers-app",
+      "package": "leopardo-careers-web",
+      "audience": "public job candidates",
+      "owner_pattern": "/front/web/careers-app/",
+      "ci": {"workflow": ".github/workflows/surface-apps-ci.yml", "kind": "public-surface", "key": "careers"},
+      "deployment": {"provider": "vercel", "config": "front/web/careers-app/vercel.json", "workflow": ".github/workflows/public-surfaces-deploy.yml", "key": "careers"},
+      "root_import_groups": ["public-base", "surface-careers"]
+    },
+    {
+      "path": "front/web/verinox-app",
+      "package": "verinox-public-web",
+      "audience": "Verinox public visitors",
+      "owner_pattern": "/front/web/verinox-app/",
+      "ci": {"workflow": ".github/workflows/verinox-web.yml", "kind": "verinox", "key": "verinox-app"},
+      "deployment": {"provider": "vercel", "config": "front/web/verinox-app/vercel.json", "automation": "vercel-project-managed"},
+      "root_import_groups": []
+    },
+    {
+      "path": "front/web/verinox-console-app",
+      "package": "verinox-console-web",
+      "audience": "Verinox tenant customers",
+      "owner_pattern": "/front/web/verinox-console-app/",
+      "ci": {"workflow": ".github/workflows/verinox-web.yml", "kind": "verinox", "key": "verinox-console-app"},
+      "deployment": {"provider": "vercel", "config": "front/web/verinox-console-app/vercel.json", "automation": "vercel-project-managed"},
+      "root_import_groups": []
+    },
+    {
+      "path": "front/web/verinox-admin-app",
+      "package": "verinox-admin-web",
+      "audience": "Verinox platform operators",
+      "owner_pattern": "/front/web/verinox-admin-app/",
+      "ci": {"workflow": ".github/workflows/verinox-web.yml", "kind": "verinox", "key": "verinox-admin-app"},
+      "deployment": {"provider": "vercel", "config": "front/web/verinox-admin-app/vercel.json", "automation": "vercel-project-managed"},
+      "root_import_groups": []
+    }
+  ]
+}

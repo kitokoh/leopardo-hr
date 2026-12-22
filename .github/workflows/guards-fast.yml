@@ -93,6 +93,10 @@ on:
       - "front/admin-dashboard/**"
       - "dev-hub/tools/check-web-design-tokens.sh"
       - "dev-hub/tools/web-design-hex-allowlist.txt"
+      - "CODEOWNERS"
+      - "ARCHITECTURE.md"
+      - "dev-hub/governance/frontend-workspace-registry.json"
+      - "dev-hub/tools/check-frontend-workspace-boundaries.py"
       # --- front-scripts-guard (#9875 / #9880) ---
       - "package.json"
       - "scripts/check-front-scripts.mjs"
@@ -212,6 +216,10 @@ on:
       - "api/app/**/*.php"
       - "dev-hub/tools/check-web-design-tokens.sh"
       - "dev-hub/tools/web-design-hex-allowlist.txt"
+      - "CODEOWNERS"
+      - "ARCHITECTURE.md"
+      - "dev-hub/governance/frontend-workspace-registry.json"
+      - "dev-hub/tools/check-frontend-workspace-boundaries.py"
       - "package.json"
       - "scripts/check-front-scripts.mjs"
       - "front/**"
@@ -370,6 +378,10 @@ jobs:
               - "docs/REFERENTIEL_PRODUIT/COULEURS.md"
               - "dev-hub/tools/check-web-design-tokens.sh"
               - "dev-hub/tools/web-design-hex-allowlist.txt"
+              - "CODEOWNERS"
+              - "ARCHITECTURE.md"
+              - "dev-hub/governance/frontend-workspace-registry.json"
+              - "dev-hub/tools/check-frontend-workspace-boundaries.py"
               - ".github/workflows/guards-fast.yml"
             front_scripts:
               - "package.json"
@@ -784,6 +796,10 @@ jobs:
           lfs: false
       - name: Run web design tokens guard
         run: bash dev-hub/tools/check-web-design-tokens.sh
+      - name: Self-test frontend workspace boundaries (#10668)
+        run: python3 dev-hub/tools/check-frontend-workspace-boundaries.py --self-test
+      - name: Check frontend workspace boundaries (#10668)
+        run: python3 dev-hub/tools/check-frontend-workspace-boundaries.py
 
   # ---------------------------------------------------------------------------
   # 11/11 — Cohérence des scripts npm racine avec l'arborescence front/
