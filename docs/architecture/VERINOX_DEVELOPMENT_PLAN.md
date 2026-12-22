@@ -1,5 +1,7 @@
 # Plan d’exécution — refonte Verinox
 
+La carte des anciennes URL du panel et leur état dans le portail séparé se trouve dans [VERINOX_LEGACY_PANEL_ROUTE_MAP.md](VERINOX_LEGACY_PANEL_ROUTE_MAP.md).
+
 Dernière mise à jour : 22 décembre 2026. La PR #10662 a été fusionnée; l’issue #10663 est fermée. Cette page consolide l’état audité, le plan d’exécution et les critères de sortie, sans document d’audit parallèle.
 
 ## Audit de production et verdict

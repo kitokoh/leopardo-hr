@@ -31,9 +31,18 @@ try {
   if (!robots.includes('Disallow: /')) throw new Error('robots.txt must block the private customer portal');
   const privateAccount = await fetch(`${origin}/hesap/00000000-0000-4000-8000-000000000000`, { redirect: 'manual' });
   if (privateAccount.status !== 307 || privateAccount.headers.get('location') !== '/giris') throw new Error('Customer account detail must require an authenticated session');
+  const legacyInvoice = await fetch(`${origin}/legacy/invoices/invoice-123?page=2&tab=open&search=private`, { redirect: 'manual' });
+  const legacyLocation = legacyInvoice.headers.get('location');
+  if (legacyInvoice.status !== 307 || !legacyLocation?.startsWith('/giris?returnTo=')) throw new Error('Legacy account route must require a session and preserve a safe return destination');
+  const safeReturnTo = new URLSearchParams(legacyLocation.slice('/giris?'.length)).get('returnTo');
+  if (safeReturnTo !== '/legacy/invoices/invoice-123?page=2&tab=open' || safeReturnTo.includes('private')) throw new Error('Legacy login return destination must keep only allowlisted query context');
+  const unsafeReturn = await fetch(`${origin}/giris?returnTo=https%3A%2F%2Fattacker.invalid`, { redirect: 'manual' });
+  if (!unsafeReturn.ok) throw new Error('Login page must safely ignore external return destinations');
+  const unknownLegacy = await fetch(`${origin}/legacy/not-a-feature`, { redirect: 'manual' });
+  if (unknownLegacy.status !== 404) throw new Error('Unknown legacy panel routes must return not found');
   const login = await fetch(`${origin}/api/session`, { method: 'POST', headers: { 'Content-Type': 'application/json', Origin: 'https://attacker.invalid' }, body: JSON.stringify({ email: 'a@example.com', password: 'invalid' }) });
   if (login.status !== 403) throw new Error('BFF login must reject a foreign Origin');
-  console.log('Verinox console smoke passed: login noindex, robots, private account authentication, cross-origin mutation blocked');
+  console.log('Verinox console smoke passed: login noindex, robots, private account authentication, safe legacy return, unknown route rejection, cross-origin mutation blocked');
 } finally {
   if (server.exitCode === null) {
     await new Promise((resolve) => {

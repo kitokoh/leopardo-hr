@@ -1,0 +1,52 @@
+import { NextResponse, type NextRequest } from 'next/server';
+
+const queryKeys = new Set(['page', 'status', 'sort', 'tab']);
+const safeSegment = /^[A-Za-z0-9._~-]{1,128}$/;
+
+function legacyPath(segments: string[]): string | null {
+  if (!segments.length) return '/';
+  if (segments.length === 1 && segments[0] === 'giris') return '/giris';
+  const [section, ...rest] = segments;
+  const routes: Record<string, string> = {
+    hizmetler: 'services',
+    faturalar: 'invoices',
+    'alan-adlari': 'domains',
+    bakiye: 'balance',
+    bildirimler: 'notifications',
+    destek: 'support',
+    yorumlar: 'comments',
+    'yorum-odul': 'comment-reward',
+    carkifelek: 'rewards-wheel',
+    'alan-adi-pazari': 'domain-market',
+  };
+  const feature = routes[section];
+  if (!feature || rest.length > 6 || rest.some((segment) => !safeSegment.test(segment) || segment === '.' || segment === '..')) return null;
+  if ((feature === 'balance' || feature === 'notifications') && rest.length) return null;
+  return `/legacy/${[feature, ...rest].map(encodeURIComponent).join('/')}`;
+}
+
+function getConsoleOrigin(): URL | null {
+  try {
+    const url = new URL(process.env.VERINOX_CONSOLE_URL ?? 'https://panel.verinox.com.tr');
+    if (url.username || url.password || !['http:', 'https:'].includes(url.protocol)) return null;
+    if (process.env.NODE_ENV === 'production' && url.protocol !== 'https:') return null;
+    return url;
+  } catch {
+    return null;
+  }
+}
+
+export async function GET(request: NextRequest, { params }: { params: Promise<{ segments?: string[] }> }) {
+  const { segments = [] } = await params;
+  const path = legacyPath(segments);
+  const consoleOrigin = getConsoleOrigin();
+  if (!path) return new NextResponse('Not found', { status: 404 });
+  if (!consoleOrigin) return new NextResponse('Customer portal is unavailable', { status: 503 });
+
+  const destination = new URL(path, consoleOrigin.origin);
+  for (const key of queryKeys) {
+    const value = request.nextUrl.searchParams.get(key);
+    if (value && value.length <= 64 && /^[A-Za-z0-9._~-]+$/.test(value)) destination.searchParams.set(key, value);
+  }
+  return NextResponse.redirect(destination, 308);
+}
