@@ -1,13 +1,22 @@
 import { spawn } from 'node:child_process';
 import path from 'node:path';
+import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { setTimeout as delay } from 'node:timers/promises';
 import { createRequire } from 'node:module';
+import { runInNewContext } from 'node:vm';
 
 const appDir = path.dirname(fileURLToPath(new URL('../package.json', import.meta.url)));
 const nextBin = createRequire(import.meta.url).resolve('next/dist/bin/next');
 const port = Number(process.env.VERINOX_CONSOLE_SMOKE_PORT ?? 3021);
 const origin = `http://127.0.0.1:${port}`;
+const typescript = createRequire(import.meta.url)('typescript');
+const legacyHelper = typescript.transpileModule(readFileSync(new URL('../src/lib/legacy-panel.ts', import.meta.url), 'utf8'), {
+  compilerOptions: { module: typescript.ModuleKind.CommonJS, target: typescript.ScriptTarget.ES2022 },
+}).outputText;
+const legacyModule = { exports: {} };
+runInNewContext(legacyHelper, { module: legacyModule, exports: legacyModule.exports, URL, URLSearchParams });
+const { sanitizeConsoleReturnTo, safeLegacyReturnTo } = legacyModule.exports;
 const server = spawn(process.execPath, [nextBin, 'start', '-p', String(port), '-H', '127.0.0.1'], {
   cwd: appDir,
   env: { ...process.env, VERINOX_CONSOLE_ORIGIN: origin },
@@ -29,6 +38,11 @@ try {
   if (!page.ok || !html.includes('Güvenli müşteri paneli') || !html.includes('name="robots"')) throw new Error('Login route or noindex metadata is missing');
   const robots = await fetch(`${origin}/robots.txt`).then((response) => response.text());
   if (!robots.includes('Disallow: /')) throw new Error('robots.txt must block the private customer portal');
+  if (sanitizeConsoleReturnTo('/legacy/invoices/invoice-123?page=2&tab=open&search=private') !== '/legacy/invoices/invoice-123?page=2&tab=open') throw new Error('Legacy return destinations must retain only allowlisted query context');
+  if (safeLegacyReturnTo('/legacy/invoices/invoice-123', { page: '2', tab: 'open', search: 'private' }) !== '/legacy/invoices/invoice-123?page=2&tab=open') throw new Error('Legacy route context must drop unapproved query values');
+  for (const value of ['https://attacker.invalid', '//attacker.invalid', '/legacy/unknown', '/legacy/invoices/../hesap']) {
+    if (sanitizeConsoleReturnTo(value) !== null) throw new Error(`Unsafe login return destination was accepted: ${value}`);
+  }
   const privateAccount = await fetch(`${origin}/hesap/00000000-0000-4000-8000-000000000000`, { redirect: 'manual' });
   if (privateAccount.status !== 307 || privateAccount.headers.get('location') !== '/giris') throw new Error('Customer account detail must require an authenticated session');
   const legacyInvoice = await fetch(`${origin}/legacy/invoices/invoice-123?page=2&tab=open&search=private`, { redirect: 'manual' });
