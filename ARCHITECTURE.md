@@ -30,13 +30,51 @@ leopardo-hr/
 └── .github/workflows/      # 89 pipelines CI/CD (mesuré 2026-12-01 — cartographie dans .github/workflows/README.md)
 ```
 
-> Pour choisir le bon front, comprendre les audiences, les règles d'import, les
-> origines Verinox et les responsabilités API, lire la [carte des frontières
-> frontend](docs/architecture/FRONTEND_BOUNDARIES.md). Les espaces Verinox public,
-> client et opérateur sont trois workspaces déployables séparément; `front/web/src`
-> est l'application parapluie, pas leur bibliothèque partagée.
+> Pour choisir un espace, lire la section [Frontières frontend dans le monorepo](#frontend-boundaries-in-the-monorepo).
 
 > Cet arbre doit rester synchronisé avec la structure réelle du repo. En cas de doute, vérifier avec `find . -maxdepth 2 -not -path '*/node_modules/*'`.
+
+## Frontend boundaries in the monorepo
+
+Chaque application garde son audience, ses routes, son build et sa session. Les
+workspaces sous `front/web/` ne sont pas des sous-dossiers interchangeables.
+
+| Audience | Web | Mobile |
+|---|---|---|
+| Visiteurs publics Leopardo et marques | `front/web/<brand>-app/` | `front/mobile_apps/leopardo_public/` là où le parcours existe |
+| Entreprises clientes Leopardo | `front/dashboard/` | Apps produit sous `front/mobile_apps/` |
+| Opérateurs de la plateforme Leopardo | `front/admin-dashboard/` | `front/mobile_apps/leopardo_platform_admin/` |
+| Visiteurs Verinox | `front/web/verinox-app/` | — |
+| Comptes clients Verinox | `front/web/verinox-console-app/` | `front/mobile_apps/verinox_customer/` |
+| Opérations Verinox | `front/web/verinox-admin-app/` | `front/mobile_apps/verinox_admin/` |
+
+`front/web/src/` est l'application parapluie historique; ce n'est pas une
+bibliothèque partagée ni le point d'entrée des workspaces de marque. Les apps
+Verinox public, client et opérateur ont chacune leurs routes et sélections de
+déploiement. Leurs cookies et sessions restent séparés par origine.
+
+Les apps ne s'importent pas le `src/`, les routes, les sessions ou les
+adaptateurs privés d'une autre app. Le code réellement commun va dans un
+package explicite avec API et propriétaire. Le navigateur utilise le BFF de sa
+surface; secrets, décisions d'autorisation et accès aux données restent côté
+serveur.
+Chaque changement doit vérifier le workspace touché par typecheck, build et
+smoke, puis son workflow propre; le build parapluie ne prouve pas les autres.
+Ajouter ou retirer une surface oblige à actualiser propriétaires, carte et
+filtres CI/déploiement.
+
+`api/` reste le backend Laravel modulaire partagé. Les règles produit Verinox
+appartiennent à `api/app/Modules/VerinoxCommerce/`; identité, permissions,
+tenancy Leopardo, facturation, paiements et connecteurs restent dans leurs
+modules propriétaires, appelés par contrats. `api/openapi.yaml` est le contrat
+externe; les fronts ne lisent pas les tables des modules. Une API ou base Verinox distincte
+ne se justifie qu'après preuve d'un besoin d'isolation ou de résidence des
+données, d'exploitation et de versions indépendantes, ou de charge impossible
+à servir dans ce module.
+
+Les commandes de lancement de chaque workspace et la checklist de changement
+sont dans [front/web/README.md](front/web/README.md) et
+[front/web/AGENTS.md](front/web/AGENTS.md).
 
 ## Backend — Domain-Driven Design
 
