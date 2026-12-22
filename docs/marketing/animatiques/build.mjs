@@ -13,14 +13,14 @@ const shortsFile = resolve(suiteDir, 'SCRIPTS_VIDEOS_COURTES.md');
 const wide = '16:9';
 const tall = '9:16';
 const PUBLIC_BRANDS_BY_CODE = {
-  D1: 'Zawqa', D2: 'Tijaroq', D3: 'Rouvana', D4: 'Pharmax', D8: 'Rimaya', D10: 'Rihlo',
+  D1: 'Zeat', D2: 'Tijaroq', D3: 'Rouvana', D4: 'Pharmax', D8: 'Rimaya', D10: 'Gvoyage',
 };
 const PUBLIC_BRANDS_BY_SUBJECT = {
-  restaurant: 'Zawqa', restauration: 'Zawqa',
+  restaurant: 'Zeat', restauration: 'Zeat',
   retail: 'Tijaroq',
   hotellerie: 'Rouvana', hebergement: 'Rouvana',
   trade: 'Daryli',
-  travel: 'Rihlo', voyage: 'Rihlo',
+  travel: 'Gvoyage', voyage: 'Gvoyage',
   pharmacie: 'Pharmax',
   vtc: 'Rimaya',
   careers: 'Khedma', emploi: 'Khedma',
@@ -230,7 +230,7 @@ function markdown(family, entries) {
     '',
     '[Ouvrir les animatiques HTML](ANIMATIQUES_VIDEOS.html).',
     '',
-    'Édition de montage en français. Les sources donnent les briefs complets et le contexte. Les cartons, les plans et les points à vérifier ci-dessous constituent la version de production HTML. Les textes à l’écran doivent rester lisibles sans son. Les interviews utilisent les paroles validées de la personne filmée. Leopardo désigne la suite professionnelle; les vitrines grand public gardent leur identité indépendante : Zawqa, Tijaroq, Rouvana, Daryli, Rihlo, Pharmax, Rimaya, Khedma ou Leopardo Découvrir. Les domaines restent des cibles; ne les présenter comme actifs qu’après validation de leur publication.',
+    'Édition de montage en français. Les sources donnent les briefs complets et le contexte. Les cartons, les plans et les points à vérifier ci-dessous constituent la version de production HTML. Les textes à l’écran doivent rester lisibles sans son. Les interviews utilisent les paroles validées de la personne filmée. Leopardo désigne la suite professionnelle; les vitrines grand public gardent leur identité indépendante : Zeat, Tijaroq, Rouvana, Daryli, Gvoyage, Pharmax, Rimaya, Khedma ou Leopardo Découvrir. Les domaines restent des cibles; ne les présenter comme actifs qu’après validation de leur publication.',
     '',
     'Les captures de démonstration, les URL et les conditions du pilote ou de l’essai sont à vérifier avant diffusion. Pour une capture image par image, ouvrir le HTML avec le format du film et les paramètres `?film=IDENTIFIANT&at=0&capture=1`.',
     '',

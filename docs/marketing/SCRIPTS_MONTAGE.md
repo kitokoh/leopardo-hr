@@ -2,7 +2,7 @@
 
 [Ouvrir les animatiques HTML](ANIMATIQUES_VIDEOS.html).
 
-Édition de montage en français. Les sources donnent les briefs complets et le contexte. Les cartons, les plans et les points à vérifier ci-dessous constituent la version de production HTML. Les textes à l’écran doivent rester lisibles sans son. Les interviews utilisent les paroles validées de la personne filmée. Leopardo désigne la suite professionnelle; les vitrines grand public gardent leur identité indépendante : Zawqa, Tijaroq, Rouvana, Daryli, Rihlo, Pharmax, Rimaya, Khedma ou Leopardo Découvrir. Les domaines restent des cibles; ne les présenter comme actifs qu’après validation de leur publication.
+Édition de montage en français. Les sources donnent les briefs complets et le contexte. Les cartons, les plans et les points à vérifier ci-dessous constituent la version de production HTML. Les textes à l’écran doivent rester lisibles sans son. Les interviews utilisent les paroles validées de la personne filmée. Leopardo désigne la suite professionnelle; les vitrines grand public gardent leur identité indépendante : Zeat, Tijaroq, Rouvana, Daryli, Gvoyage, Pharmax, Rimaya, Khedma ou Leopardo Découvrir. Les domaines restent des cibles; ne les présenter comme actifs qu’après validation de leur publication.
 
 Les captures de démonstration, les URL et les conditions du pilote ou de l’essai sont à vérifier avant diffusion. Pour une capture image par image, ouvrir le HTML avec le format du film et les paramètres `?film=IDENTIFIANT&at=0&capture=1`.
 
@@ -65,13 +65,13 @@ Les captures de démonstration, les URL et les conditions du pilote ou de l’es
 
 16:9 · 1:00 · [Script ou brief source](scripts/vid-05.html) · [Animatique](ANIMATIQUES_VIDEOS.html?film=VID-05)
 
-**Identité publique à montrer :** Zawqa. Domaine cible, publication à vérifier.
+**Identité publique à montrer :** Zeat. Domaine cible, publication à vérifier.
 
 **À vérifier avant tournage.** Utiliser une recette et un coût renseignés. Faire relire le calcul.
 
 | Temps | Texte écran | À l’image |
 |---|---|---|
-| 0:00–0:08 | Qu’a rapporté ce service ? | Ouvrir sous l’identité publique Zawqa; utiliser uniquement les ressources visuelles réelles de cette vitrine. |
+| 0:00–0:08 | Qu’a rapporté ce service ? | Ouvrir sous l’identité publique Zeat; utiliser uniquement les ressources visuelles réelles de cette vitrine. |
 | 0:08–0:28 | Le geste à l’écran | Ouvrir les ventes, puis rapprocher une ligne du coût matière saisi. |
 | 0:28–0:48 | Ventes et coûts du service | Laisser le résultat à l’écran et montrer où le lire. |
 | 0:48–1:00 | Préparer un pilote de 12 semaines | Vérifier la destination avant d’incruster une adresse ou un QR. |
@@ -80,13 +80,13 @@ Les captures de démonstration, les URL et les conditions du pilote ou de l’es
 
 16:9 · 1:00 · [Script ou brief source](scripts/vid-06.html) · [Animatique](ANIMATIQUES_VIDEOS.html?film=VID-06)
 
-**Identité publique à montrer :** Rihlo. Domaine cible, publication à vérifier.
+**Identité publique à montrer :** Gvoyage. Domaine cible, publication à vérifier.
 
 **À vérifier avant tournage.** Montrer seulement les informations accessibles au rôle agence.
 
 | Temps | Texte écran | À l’image |
 |---|---|---|
-| 0:00–0:08 | Où en est ce dossier de voyage ? | Ouvrir sous l’identité publique Rihlo; utiliser uniquement les ressources visuelles réelles de cette vitrine. |
+| 0:00–0:08 | Où en est ce dossier de voyage ? | Ouvrir sous l’identité publique Gvoyage; utiliser uniquement les ressources visuelles réelles de cette vitrine. |
 | 0:08–0:28 | Le geste à l’écran | Rechercher une réservation fictive et retrouver ses pièces et son statut. |
 | 0:28–0:48 | Une réservation que l’on peut rouvrir | Laisser le résultat à l’écran et montrer où le lire. |
 | 0:48–1:00 | Préparer un pilote de 12 semaines | Vérifier la destination avant d’incruster une adresse ou un QR. |
@@ -350,13 +350,13 @@ Les captures de démonstration, les URL et les conditions du pilote ou de l’es
 
 9:16 · 0:35 · [Script ou brief source](scripts/vid-26.html) · [Animatique](ANIMATIQUES_VIDEOS.html?film=VID-26)
 
-**Identité publique à montrer :** Zawqa. Domaine cible, publication à vérifier.
+**Identité publique à montrer :** Zeat. Domaine cible, publication à vérifier.
 
 **À vérifier avant tournage.** Cadrer les valeurs fictives et faire vérifier leur calcul.
 
 | Temps | Texte écran | À l’image |
 |---|---|---|
-| 0:00–0:05 | Un service plein. Quelle marge ? | Ouvrir sous l’identité publique Zawqa; utiliser uniquement les ressources visuelles réelles de cette vitrine. |
+| 0:00–0:05 | Un service plein. Quelle marge ? | Ouvrir sous l’identité publique Zeat; utiliser uniquement les ressources visuelles réelles de cette vitrine. |
 | 0:05–0:17 | Le geste à l’écran | Filmer en gros plan les ventes, le coût matière et le récapitulatif du service. |
 | 0:17–0:28 | Le service, ligne par ligne | Laisser le résultat à l’écran et montrer où le lire. |
 | 0:28–0:35 | Découvrir l’essai de 14 jours | Vérifier la destination avant d’incruster une adresse ou un QR. |

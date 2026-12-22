@@ -1,5 +1,5 @@
 /**
- * Enrichissement social des fiches de **Zawqa**.
+ * Enrichissement social des fiches de **Zeat**.
  *
  * ## Le problème que ce script résout — et celui qu'il ne résout PAS
  *
@@ -30,9 +30,9 @@
 
   var VERTICAL = {
     prefix: '/restaurants/',
-    title: '{name} — Restaurants | Zawqa',
+    title: '{name} — Restaurants | Zeat',
     description:
-      'Trouvez votre table, découvrez la carte, commandez en deux gestes. {name} sur Zawqa.',
+      'Trouvez votre table, découvrez la carte, commandez en deux gestes. {name} sur Zeat.',
     numeric: false
   };
 

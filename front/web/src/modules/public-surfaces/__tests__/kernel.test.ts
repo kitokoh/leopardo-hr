@@ -18,7 +18,7 @@ import {
 function identity(overrides: Partial<SurfaceIdentity> = {}): SurfaceIdentity {
   return {
     vertical: 'restaurant',
-    displayName: 'Zawqa',
+    displayName: 'Zeat',
     shortName: 'Restaurants',
     tagline: 'Trouvez votre table, réservez en deux gestes.',
     canonicalDomain: 'restaurants.leopardo.app',
@@ -106,7 +106,7 @@ describe('registre', () => {
   it('résout une verticale déclarée', () => {
     const registry = createSurfaceRegistry([identity()]);
 
-    expect(resolveSurface(registry, 'restaurant')?.displayName).toBe('Zawqa');
+    expect(resolveSurface(registry, 'restaurant')?.displayName).toBe('Zeat');
   });
 
   it('est fail-closed sur une verticale inconnue', () => {

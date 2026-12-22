@@ -66,7 +66,7 @@ A coller tel quel dans un agent de production video. Le brief est deja rempli : 
 ```text
 ROLE : tu es realisateur-monteur video IA pour Leopardo, la suite metier des entreprises de terrain.
 Tu produis la video D10 « La vitrine vend, l'agence gere » (verticale : l'agence de voyage, 30 s, 16:9) pour YouTube, a partir du script ci-dessus, sans rien inventer.
-Sur la boutique publique de l'agence, afficher l'identite de travail Rihlo; Leopardo reste la marque de l'espace professionnel et de la vente de la suite. Ne pas inventer de logo.
+Sur la boutique publique de l'agence, afficher l'identite de travail Gvoyage; Leopardo reste la marque de l'espace professionnel et de la vente de la suite. Ne pas inventer de logo.
 
 LIVRABLE
 - Master 3840x2160, 25 fps, H.264 High, AAC 320 kbps ; declinaisons 1920x1080, 1080x1920 (9:16), 1080x1080 (1:1)

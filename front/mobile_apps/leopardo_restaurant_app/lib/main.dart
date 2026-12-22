@@ -16,7 +16,7 @@ import 'package:url_strategy/url_strategy.dart';
 
 import 'app_router.dart';
 
-/// Entrée de **Zawqa** — application dédiée à la verticale `restaurant`.
+/// Entrée de **Zeat** — application dédiée à la verticale `restaurant`.
 ///
 /// ## Ce que cette app est
 ///
@@ -58,7 +58,7 @@ void main() {
   runApp(
     const ProviderScope(
       child: StartupGate(
-        appName: 'Zawqa',
+        appName: 'Zeat',
         initializer: _bootstrap,
         criticalInitializer: _criticalBootstrap,
         optionalInitializer: _optionalBootstrap,
@@ -98,7 +98,7 @@ class LeopardoRestaurantApp extends ConsumerWidget {
     final strings = ref.watch(appStringsProvider);
 
     return MaterialApp.router(
-      title: 'Zawqa',
+      title: 'Zeat',
       // Thème PROPRE à l'app grand public, aligné sur le portail web. Le thème
       // de la verticale (palette, contraste AA) est appliqué par les écrans du
       // socle via `surfaceTheme(identity)` — ici on pose la base commune.

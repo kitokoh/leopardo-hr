@@ -6,8 +6,8 @@
 
 ## Contexte
 
-La gamme comporte huit vitrines et applications verticales (Zawqa, Tijaroq,
-Rouvana, Daryli, Rihlo, Pharmax, Rimaya et Khedma), ainsi qu’un portail
+La gamme comporte huit vitrines et applications verticales (Zeat, Tijaroq,
+Rouvana, Daryli, Gvoyage, Pharmax, Rimaya et Khedma), ainsi qu’un portail
 grand public. Les utilisateurs finaux y découvrent des services; le
 professionnel qui les publie reste le client de Leopardo et paie son accès
 métier séparément.

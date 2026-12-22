@@ -19,18 +19,18 @@ tenant ou la licence à vie.
 - Les hôtes personnalisés ne sont pas indiqués ici : les hôtes du registre marketing sont encore des cibles, pas des domaines publiés. Avant toute diffusion, ajouter le lien approuvé et vérifier qu’il fonctionne.
 - Créer les `.srt` et `.vtt` après la relecture finale de la voix off et le verrouillage du montage.
 
-## PVB-01 — Zawqa · Restaurants
+## PVB-01 — Zeat · Restaurants
 
 **Angle :** découvrir les restaurants et leurs informations publiques. Aucun achat ou service de livraison n’est promis.
 
 | Temps | Voix off turque (brouillon) | Image réelle / carton |
 | --- | --- | --- |
 | 0–5 s | “Akşam yemeği için yeni bir yer mi arıyorsunuz?” | Une personne choisit où dîner; aucun logo tiers lisible. Carton : `Bu akşam nerede?` |
-| 5–12 s | “Zawqa ile restoranları keşfedin.” | Capture du vrai annuaire Zawqa sur des données fictives. |
+| 5–12 s | “Zeat ile restoranları keşfedin.” | Capture du vrai annuaire Zeat sur des données fictives. |
 | 12–22 s | “Menüyü ve restoran bilgilerini tek tek inceleyin.” | Ouvrir une vraie fiche et son menu; montrer seulement les détails présents. |
-| 22–30 s | “Zawqa. Masanıza giden yol burada başlar.” | Logo officiel. CTA : `Restoranları keşfedin` après validation du lien. |
+| 22–30 s | “Zeat. Masanıza giden yol burada başlar.” | Logo officiel. CTA : `Restoranları keşfedin` après validation du lien. |
 
-**Prompt de production :** Film vertical et horizontal de découverte gastronomique, humain et chaleureux. Capturer l’annuaire et la fiche restaurant réels de Zawqa avec des données fictives. Préserver la palette et la typographie officielles. Ne pas montrer de commande, de paiement, de livraison ni de réservation confirmée. Ajouter le logo et les textes uniquement en montage depuis les fichiers approuvés.
+**Prompt de production :** Film vertical et horizontal de découverte gastronomique, humain et chaleureux. Capturer l’annuaire et la fiche restaurant réels de Zeat avec des données fictives. Préserver la palette et la typographie officielles. Ne pas montrer de commande, de paiement, de livraison ni de réservation confirmée. Ajouter le logo et les textes uniquement en montage depuis les fichiers approuvés.
 
 ## PVB-02 — Tijaroq · Commerce de proximité
 
@@ -71,18 +71,18 @@ tenant ou la licence à vie.
 
 **Prompt de production :** Film B2B grand public sobre pour Daryli. Montrer uniquement les profils et catalogues réellement servis dans le build, avec données fictives. Ne pas qualifier un fournisseur de vérifié, ne pas afficher une offre, un tarif, un stock ou une opération import/export sans preuve à l’écran et validation métier. Pas de contrat ou de transaction simulés.
 
-## PVB-05 — Rihlo · Voyage
+## PVB-05 — Gvoyage · Voyage
 
 **Angle :** découvrir et comparer les trajets. Le billet et le paiement ne sont pas montrés tant que le parcours final n’est pas vérifié.
 
 | Temps | Voix off turque (brouillon) | Image réelle / carton |
 | --- | --- | --- |
 | 0–5 s | “Yola çıkmadan önce seçeneklerinizi görün.” | Voyageur prépare un itinéraire, sans afficher de données personnelles. |
-| 5–12 s | “Rihlo’da seferleri ve güzergâhları keşfedin.” | Capture réelle des résultats de recherche Rihlo, avec données fictives. |
+| 5–12 s | “Gvoyage’da seferleri ve güzergâhları keşfedin.” | Capture réelle des résultats de recherche Gvoyage, avec données fictives. |
 | 12–22 s | “Saat ve yolculuk bilgilerini karşılaştırın.” | Parcourir les détails visibles; pas de disponibilité inventée. |
-| 22–30 s | “Rihlo. Yolculuğunuza doğru yerden başlayın.” | Logo officiel. CTA : `Seferleri keşfedin` après validation du lien. |
+| 22–30 s | “Gvoyage. Yolculuğunuza doğru yerden başlayın.” | Logo officiel. CTA : `Seferleri keşfedin` après validation du lien. |
 
-**Prompt de production :** Créer un film de découverte de trajets pour Rihlo avec son identité officielle. Capturer une recherche réellement disponible et des trajets fictifs. Ne pas montrer de billet émis, de siège garanti, de tarif payé ou de réservation confirmée sans test complet du parcours réel. Aucun logo de transporteur sans autorisation.
+**Prompt de production :** Créer un film de découverte de trajets pour Gvoyage avec son identité officielle. Capturer une recherche réellement disponible et des trajets fictifs. Ne pas montrer de billet émis, de siège garanti, de tarif payé ou de réservation confirmée sans test complet du parcours réel. Aucun logo de transporteur sans autorisation.
 
 ## PVB-06 — Pharmax · Pharmacies
 

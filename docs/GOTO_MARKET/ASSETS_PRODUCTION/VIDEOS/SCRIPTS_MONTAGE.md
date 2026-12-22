@@ -2,7 +2,7 @@
 
 [Ouvrir les animatiques HTML](ANIMATIQUES_VIDEOS.html).
 
-Édition de montage en français. Les sources donnent les briefs complets et le contexte. Les cartons, les plans et les points à vérifier ci-dessous constituent la version de production HTML. Les textes à l’écran doivent rester lisibles sans son. Les interviews utilisent les paroles validées de la personne filmée. Leopardo désigne la suite professionnelle; les vitrines grand public gardent leur identité indépendante : Zawqa, Tijaroq, Rouvana, Daryli, Rihlo, Pharmax, Rimaya, Khedma ou Leopardo Découvrir. Les domaines restent des cibles; ne les présenter comme actifs qu’après validation de leur publication.
+Édition de montage en français. Les sources donnent les briefs complets et le contexte. Les cartons, les plans et les points à vérifier ci-dessous constituent la version de production HTML. Les textes à l’écran doivent rester lisibles sans son. Les interviews utilisent les paroles validées de la personne filmée. Leopardo désigne la suite professionnelle; les vitrines grand public gardent leur identité indépendante : Zeat, Tijaroq, Rouvana, Daryli, Gvoyage, Pharmax, Rimaya, Khedma ou Leopardo Découvrir. Les domaines restent des cibles; ne les présenter comme actifs qu’après validation de leur publication.
 
 Les captures de démonstration, les URL et les conditions du pilote ou de l’essai sont à vérifier avant diffusion. Pour une capture image par image, ouvrir le HTML avec le format du film et les paramètres `?film=IDENTIFIANT&at=0&capture=1`.
 
@@ -230,13 +230,13 @@ Les captures de démonstration, les URL et les conditions du pilote ou de l’es
 
 16:9 · 0:30 · [Script ou brief source](SCRIPTS_VIDEOS_SUITE.md) · [Animatique](ANIMATIQUES_VIDEOS.html?film=D1)
 
-**Identité publique à montrer :** Zawqa. Domaine cible, publication à vérifier.
+**Identité publique à montrer :** Zeat. Domaine cible, publication à vérifier.
 
 **À vérifier avant tournage.** Rejouer sur une table fictive avec l’écran cuisine activé.
 
 | Temps | Texte écran | À l’image |
 |---|---|---|
-| 0:00–0:06 | La cuisine a-t-elle reçu la commande ? | Ouvrir sous l’identité publique Zawqa; utiliser uniquement les ressources visuelles réelles de cette vitrine. |
+| 0:00–0:06 | La cuisine a-t-elle reçu la commande ? | Ouvrir sous l’identité publique Zeat; utiliser uniquement les ressources visuelles réelles de cette vitrine. |
 | 0:06–0:16 | Le geste à l’écran | Filmer la prise de commande puis son arrivée en cuisine. |
 | 0:16–0:26 | La commande, de la salle à la cuisine | Laisser le résultat à l’écran et montrer où le lire. |
 | 0:26–0:30 | Préparer un pilote de 12 semaines | Vérifier la destination avant d’incruster une adresse ou un QR. |
@@ -357,13 +357,13 @@ Les captures de démonstration, les URL et les conditions du pilote ou de l’es
 
 16:9 · 0:30 · [Script ou brief source](SCRIPTS_VIDEOS_SUITE.md) · [Animatique](ANIMATIQUES_VIDEOS.html?film=D10)
 
-**Identité publique à montrer :** Rihlo. Domaine cible, publication à vérifier.
+**Identité publique à montrer :** Gvoyage. Domaine cible, publication à vérifier.
 
 **À vérifier avant tournage.** Rejouer visibilité, réservation et dossier. N’ajouter le devis corporate qu’après une vérification distincte.
 
 | Temps | Texte écran | À l’image |
 |---|---|---|
-| 0:00–0:06 | Comment l’agence retrouve-t-elle sa réservation ? | Ouvrir sous l’identité publique Rihlo; utiliser uniquement les ressources visuelles réelles de cette vitrine. |
+| 0:00–0:06 | Comment l’agence retrouve-t-elle sa réservation ? | Ouvrir sous l’identité publique Gvoyage; utiliser uniquement les ressources visuelles réelles de cette vitrine. |
 | 0:06–0:16 | Le geste à l’écran | Afficher le trajet publié puis le dossier de réservation correspondant dans l’espace agence. |
 | 0:16–0:26 | Trajet et dossier associé | Laisser le résultat à l’écran et montrer où le lire. |
 | 0:26–0:30 | Préparer un pilote de 12 semaines | Vérifier la destination avant d’incruster une adresse ou un QR. |
