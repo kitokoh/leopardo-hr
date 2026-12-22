@@ -18,6 +18,7 @@ IMPORT_FROM_RE = re.compile(
 )
 SIDE_EFFECT_RE = re.compile(r"\bimport\s*['\"]([^'\"]+)['\"]")
 DYNAMIC_IMPORT_RE = re.compile(r"\bimport\s*\(\s*['\"]([^'\"]+)['\"]\s*\)")
+REQUIRE_RE = re.compile(r"\brequire\s*\(\s*['\"]([^'\"]+)['\"]\s*\)")
 SOURCE_SUFFIXES = {".ts", ".tsx", ".mts", ".cts", ".js", ".jsx", ".mjs", ".cjs"}
 
 
@@ -30,7 +31,12 @@ def is_within(path: Path, parent: Path) -> bool:
 
 
 def import_specifiers(text: str) -> set[str]:
-    return set(IMPORT_FROM_RE.findall(text) + SIDE_EFFECT_RE.findall(text) + DYNAMIC_IMPORT_RE.findall(text))
+    return set(
+        IMPORT_FROM_RE.findall(text)
+        + SIDE_EFFECT_RE.findall(text)
+        + DYNAMIC_IMPORT_RE.findall(text)
+        + REQUIRE_RE.findall(text)
+    )
 
 
 def patterns_for(workspace: dict[str, Any], registry: dict[str, Any]) -> list[str]:
@@ -259,6 +265,10 @@ def self_test() -> int:
     assert not root_import_is_allowed("@/modules/private/session", allowed)
     checks += 1
     assert root_import_is_allowed("@web/app/restaurants/[slug]/page", allowed)
+    checks += 1
+    assert "../../verinox-console-app/src/lib/session" in import_specifiers(
+        "const session = require('../../verinox-console-app/src/lib/session')"
+    )
     checks += 1
     missing, extra = workspace_mismatch({"restaurant-app"}, {"restaurant-app", "verinox-app"})
     assert missing == {"verinox-app"} and not extra
