@@ -6,6 +6,9 @@ import { RESTAURANT_SURFACE } from '../restaurants/identity/restaurant-identity'
 import { TRAVEL_SURFACE } from '../travel/identity/travel-identity';
 import { RETAIL_SURFACE } from '../retail/identity/retail-identity';
 import { TRADE_SURFACE } from '../trade/identity/trade-identity';
+import { HOSPITALITY_SURFACE } from '../hospitality/identity/hospitality-identity';
+import { PHARMACY_SURFACE } from '../pharmacy/identity/pharmacy-identity';
+import { MOBILITY_SURFACE } from '../vtc/identity/mobility-identity';
 import { getSurfaceTenantOrigins } from '@/lib/dashboard-app-url';
 
 describe('professional entry points for the opted-in standalone builds', () => {
@@ -25,6 +28,9 @@ describe('professional entry points for the opted-in standalone builds', () => {
     { identity: TRAVEL_SURFACE, brand: 'Gvoyage', brandKey: 'travel', pack: 'agence-de-voyage', sector: 'travel', profil: null },
     { identity: RETAIL_SURFACE, brand: 'Tijaroq', brandKey: 'retail', pack: 'retail', sector: 'commerce', profil: null },
     { identity: TRADE_SURFACE, brand: 'Daryli', brandKey: 'trade', pack: 'trade', sector: 'commerce', profil: null },
+    { identity: HOSPITALITY_SURFACE, brand: 'Rouvana', brandKey: 'hospitality', pack: 'hospitality', sector: 'hospitality', profil: null },
+    { identity: PHARMACY_SURFACE, brand: 'Pharmax', brandKey: 'pharmacy', pack: 'pharmacy', sector: 'pharmacy', profil: null },
+    { identity: MOBILITY_SURFACE, brand: 'Rimaya', brandKey: 'vtc', pack: 'vtc', sector: 'mobility', profil: null },
   ])('renders the professional links and brand for $brand', ({ identity, brand, brandKey, pack, sector, profil }) => {
     process.env.NEXT_PUBLIC_STANDALONE_TENANT_SURFACE = identity.vertical;
     for (const locale of ['fr', 'en', 'tr', 'ar']) {

@@ -42,7 +42,7 @@ export function getSurfaceTenantOrigins(vertical: string): {
   signupOrigin?: string;
   dashboardOrigin: string;
 } {
-  const standalone = ['restaurant', 'travel', 'retail', 'trade'].includes(vertical) &&
+  const standalone = ['restaurant', 'travel', 'retail', 'trade', 'hospitality', 'pharmacy', 'vtc'].includes(vertical) &&
     process.env.NEXT_PUBLIC_STANDALONE_TENANT_SURFACE === vertical;
   if (!standalone) return { dashboardOrigin: getDashboardAppOrigin() };
 

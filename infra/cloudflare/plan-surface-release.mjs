@@ -9,6 +9,7 @@ const selections = {
   'tijaroq-only': ['retail'],
   'daryli-only': ['trade'],
   'tijaroq-daryli': ['retail', 'trade'],
+  'rouvana-pharmax-rimaya': ['hospitality', 'pharmacy', 'vtc'],
 };
 const canonical = {
   restaurant: 'https://restaurants.leopardo.app',
