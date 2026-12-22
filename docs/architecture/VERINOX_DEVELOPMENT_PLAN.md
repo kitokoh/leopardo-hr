@@ -20,7 +20,7 @@ Les branches Verinox suivantes ont toutes une PR fusionnée : `feature/verinox-c
 
 L’issue historique #10588 a proposé une première année gratuite, une facturation annuelle dès la deuxième année et l’évaluation d’une option à vie. Recommandation de cadrage pour #10665 : offrir douze mois de licence SaaS sans frais, puis un renouvellement annuel ou une licence logicielle à vie, activés seulement après un choix explicite du client; la licence à vie ne couvrirait ni domaines, hébergement, VDS, stockage, e-mail, communications, frais PSP ni leur renouvellement. Aucun montant n’est inventé. Les prix, vendeur contractuel, devises, KDV et justificatifs doivent être approuvés avant de rendre un checkout achetable.
 
-Les tâches restantes sont #10664 (origines client/opérateur), #10665 (décision financière), #10666 (abonnements, encaissement et checkout), #10672 (provisionnement et cycle de vie des services), #10667 (livraison e-mail/WhatsApp) et #10669 (distribution mobile). #10663 a été fermé via #10662; #10668 a été fermé via #10674; #10670 a été fermé après audit et nettoyage des références obsolètes. Les travaux #10645 et #10646 restent suivis dans leur coordination séparée.
+Les tâches restantes sont #10664 (origines client/opérateur), #10677 (routes profondes du panel historique), #10665 (décision financière), #10666 (abonnements, encaissement et checkout), #10672 (provisionnement et cycle de vie des services), #10667 (livraison e-mail/WhatsApp) et #10669 (distribution mobile). #10663 a été fermé via #10662; #10668 a été fermé via #10674; #10670 a été fermé après audit et nettoyage des références obsolètes. Les travaux #10645 et #10646 restent suivis dans leur coordination séparée.
 
 ## Ordre des phases
 

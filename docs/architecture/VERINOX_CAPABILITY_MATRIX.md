@@ -28,7 +28,7 @@ Inventaire fonctionnel observé en lecture seule dans le panel de référence le
 | Serveurs virtuels | Aucun inventaire ni commande de ressources VDS | Absente; console, réseau/sécurité, snapshots, sauvegardes, réinstallation et reprise ne sont pas disponibles |
 | Comptabilité, paiements et factures client | Passerelles plateforme pour les abonnements Leopardo et profils de paiement des tenants existent; aucun compte financier Verinox | Absente côté Verinox; les écrans de configuration Leopardo ne sont pas un portefeuille ou un historique de factures Verinox |
 | Achat de services et place de marché des domaines | CTA commerciaux et catalogue public indicatif | Absente : aucun panier, paiement ou achat confirmé |
-| Accès historique | Anciennes URL publiques redirigées vers les nouvelles rubriques; `/panel` et `/panel/giris` vers la console client | Partielle : les anciens chemins privés pour factures, domaines, DNS et services ne sont pas encore raccordés |
+| Accès historique | Anciennes URL publiques redirigées vers les nouvelles rubriques; `/panel` et `/panel/giris` vers la console client | Partielle : les anciens chemins privés pour factures, domaines, DNS et services ne sont pas encore raccordés; cartographie et migration suivies dans #10677 |
 | Commentaires et récompenses | Aucun parcours correspondant dans les nouveaux espaces Verinox | Absente |
 
 **Le nouveau panel Verinox ne peut pas encore remplacer l'ancien en parité fonctionnelle.** La bascule exige que les ressources, opérations autorisées, échéances et écritures financières existantes soient migrées ou raccordées, puis rapprochées avec l'ancien système. Une page marketing, un lien vers un fournisseur ou un état d'exemple ne satisfait pas ce contrôle.
