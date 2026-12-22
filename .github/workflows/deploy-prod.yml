@@ -45,6 +45,7 @@ on:
           - tijaroq-only
           - daryli-only
           - tijaroq-daryli
+          - rouvana-pharmax-rimaya
           - preflight
         default: all
 
@@ -97,7 +98,7 @@ jobs:
           if [[ "${GITHUB_EVENT_NAME}" == "workflow_dispatch" ]]; then
             TAG="${DISPATCH_TAG}"
             if [[ -n "${FRONTEND_SHA}" ]]; then
-              case "${TARGET}" in zeat-only|gvoyage-only|zeat-gvoyage|tijaroq-only|daryli-only|tijaroq-daryli) ;; *) exit 1 ;; esac
+              case "${TARGET}" in zeat-only|gvoyage-only|zeat-gvoyage|tijaroq-only|daryli-only|tijaroq-daryli|rouvana-pharmax-rimaya) ;; *) exit 1 ;; esac
               [[ -z "${TAG}" && "${FRONTEND_SHA}" =~ ^[0-9a-f]{40}$ ]] || {
                 echo "::error::Fournir un SHA complet seul, ou un tag seul."
                 exit 1
@@ -138,7 +139,7 @@ jobs:
           {
             echo "target=${TARGET}"
             case "${TARGET}" in
-              zeat-only|gvoyage-only|zeat-gvoyage|tijaroq-only|daryli-only|tijaroq-daryli)
+              zeat-only|gvoyage-only|zeat-gvoyage|tijaroq-only|daryli-only|tijaroq-daryli|rouvana-pharmax-rimaya)
                 echo "targeted=true"
                 if [[ "${DRY_RUN}" == "true" ]]; then
                   echo "preview=true"
@@ -177,7 +178,7 @@ jobs:
               echo "deploy_fronts=true" >> "$GITHUB_OUTPUT"
               echo "deploy_surfaces=true" >> "$GITHUB_OUTPUT"
               ;;
-            surfaces-only|zeat-only|gvoyage-only|zeat-gvoyage|tijaroq-only|daryli-only|tijaroq-daryli)
+            surfaces-only|zeat-only|gvoyage-only|zeat-gvoyage|tijaroq-only|daryli-only|tijaroq-daryli|rouvana-pharmax-rimaya)
               echo "deploy_api=false" >> "$GITHUB_OUTPUT"
               echo "deploy_fronts=false" >> "$GITHUB_OUTPUT"
               echo "deploy_surfaces=true" >> "$GITHUB_OUTPUT"
@@ -209,6 +210,7 @@ jobs:
             case "${TARGET}" in
               zeat-only|gvoyage-only|zeat-gvoyage) required_apps=(restaurant travel) ;;
               tijaroq-only|daryli-only|tijaroq-daryli) required_apps=(retail trade) ;;
+              rouvana-pharmax-rimaya) required_apps=(hospitality pharmacy vtc) ;;
               *) exit 1 ;;
             esac
             for app in "${required_apps[@]}"; do

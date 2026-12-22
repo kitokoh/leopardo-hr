@@ -135,3 +135,45 @@ for (const [vertical, other, name, heading, homePath] of [
     }), /Destination inattendue/);
   });
 }
+
+test('Rouvana, Pharmax and Rimaya target exactly three Workers without legacy overrides', () => {
+  const plan = surfacePlan('rouvana-pharmax-rimaya', { ZEAT_SITE_URL: 'https://zeat.example' }).include;
+  assert.deepEqual(plan.map(x => x.vertical), ['hospitality', 'pharmacy', 'vtc']);
+  for (const x of plan) {
+    assert.equal(x.worker_name, `leopardo-${x.vertical}-prod`);
+    assert.equal(x.site_url, `https://${x.worker_name}.leopardo-prod.workers.dev`);
+  }
+});
+
+for (const [vertical, brand, path, sector, heading] of [
+  ['hospitality', 'Rouvana', '/stay', 'hospitality', 'Espace Hébergement'],
+  ['pharmacy', 'Pharmax', '/pharmacies', 'pharmacy', 'Espace Pharmacie'],
+  ['vtc', 'Rimaya', '/operateurs', 'mobility', 'Espace Mobilité'],
+]) {
+  test(`${brand} validates its distinct URLs and rejects swapped pack, sector or login vertical`, async () => {
+    const config = { ...cfg, vertical };
+    const s = config.portal + `/business/signup?pack=${vertical}&amp;sector=${sector}&amp;lang=fr`;
+    const l = config.dashboard + `/auth/login?vertical=${vertical}&amp;lang=fr`;
+    const home = config.site + path;
+    const seen = [];
+    const result = await smokeSurface(config, async (url) => {
+      seen.push(url.href);
+      if (url.href === home) return htmlResponse(fixture(s, l, brand));
+      if (url.href === s.replaceAll('&amp;', '&')) return htmlResponse(signupForm);
+      if (url.href === l.replaceAll('&amp;', '&')) return htmlResponse(loginForm.replace('Espace Direction', heading));
+      assert.fail('URL inattendue : ' + url.href);
+    });
+    assert.equal(seen.length, 3);
+    assert.equal(result.home, home);
+    for (const body of [
+      fixture(s.replace('pack=' + vertical, 'pack=retail'), l, brand),
+      fixture(s.replace('sector=' + sector, 'sector=commerce'), l, brand),
+      fixture(s, l.replace('vertical=' + vertical, 'vertical=retail'), brand),
+    ]) {
+      await assert.rejects(smokeSurface(config, async url => {
+        assert.equal(url.href, home);
+        return htmlResponse(body);
+      }), /Destination inattendue/);
+    }
+  });
+}

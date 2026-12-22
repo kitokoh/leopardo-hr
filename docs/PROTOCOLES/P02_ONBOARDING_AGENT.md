@@ -164,3 +164,10 @@ Les deux NXDOMAIN ont été recoupés auprès des résolveurs publics Google et 
 - Secteur commun commerce, mais les packs et profils ne sont pas interchangeables. Vérifier les deux liens depuis la page rendue (formulaires en GET uniquement), sans considérer la création de compte comme validée.
 - Dans le workflow Deploy Production - Leopardo, utiliser tijaroq-only, daryli-only ou tijaroq-daryli et laisser dry_run activé pour le plan à blanc. Ne pas utiliser surfaces-only comme aperçu : ce mode n'est pas un plan à blanc.
 - Toute publication réelle reste distincte et demande un candidat validé et un accord sur le périmètre. Ne pas modifier les domaines, le VDS ou le socle dans ce lot.
+
+### Extension Hébergement, Pharmacie et Mobilité
+
+- Rouvana : Worker leopardo-hospitality-prod, entrée /stay, pack et secteur hospitality.
+- Pharmax : Worker leopardo-pharmacy-prod, entrée /pharmacies, pack et secteur pharmacy.
+- Rimaya : Worker leopardo-vtc-prod, entrée /operateurs, pack vtc et secteur mobility.
+- Cible rouvana-pharmax-rimaya avec dry_run pour un plan limité à ces trois Workers. En recette, contrôler les destinations et les deux formulaires en GET. Khedma, les domaines, le VDS et les applications communes sont hors périmètre.
