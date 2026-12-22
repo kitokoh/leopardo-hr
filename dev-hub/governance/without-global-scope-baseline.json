@@ -1,7 +1,7 @@
 {
   "_comment": "Garde #7960 — baseline des usages bruts de withoutGlobalScope(s) dans api/app. Régénérer via: bash dev-hub/tools/check-without-global-scope.sh --update-baseline. Le total ne doit jamais croître : le nouveau code passe par forCompany()/crossTenantForPlatformAdmin()/crossTenantForSystemTask().",
   "issue": 7960,
-  "total": 246,
+  "total": 242,
   "files": {
     "app/AI/Jobs/ExportAiConversationJob.php": 2,
     "app/Console/Commands/AutoCloseAttendanceCommand.php": 1,
@@ -38,7 +38,6 @@
     "app/Modules/Accounting/Interfaces/Api/V1/Controllers/PublicDocumentShareController.php": 2,
     "app/Modules/Attendance/Domain/Models/ZktecoDevice.php": 1,
     "app/Modules/Billing/Infrastructure/Services/AiCreditService.php": 1,
-    "app/Modules/Billing/Infrastructure/Services/TenantPaymentProfileResolver.php": 2,
     "app/Modules/CRM/Application/Services/CrmEmailService.php": 1,
     "app/Modules/CRM/Console/Commands/ProcessCampaignSends.php": 3,
     "app/Modules/CRM/Infrastructure/Repositories/CrmChannelMessageRepository.php": 1,
@@ -102,7 +101,7 @@
     "app/Modules/RestaurantManager/Interfaces/Api/V1/Controllers/RestaurantBranchPublicProfileController.php": 2,
     "app/Modules/Retail/Application/Services/RetailBuyerReviewService.php": 2,
     "app/Modules/Retail/Application/Services/RetailMarketplaceService.php": 5,
-    "app/Modules/Retail/Application/Services/RetailPaymentService.php": 10,
+    "app/Modules/Retail/Application/Services/RetailPaymentService.php": 8,
     "app/Modules/Retail/Interfaces/Api/V1/Controllers/RetailMarketAccountController.php": 2,
     "app/Modules/Retail/Interfaces/Api/V1/Controllers/RetailMarketFavoriteController.php": 1,
     "app/Modules/Retail/Interfaces/Api/V1/Controllers/RetailMarketOrderPublicController.php": 2,
