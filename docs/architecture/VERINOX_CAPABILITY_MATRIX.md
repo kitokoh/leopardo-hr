@@ -1,6 +1,6 @@
 # Matrice des capacités Verinox
 
-Dernière mise à jour : 22 décembre 2026. Cette matrice distingue une interface visible, un contrat API implémenté et une capacité réellement exploitable. Une page de présentation n'est pas une intégration fournisseur. Voir aussi l'[audit de production et le plan de sortie](VERINOX_DEVELOPMENT_PLAN.md#audit-de-production-et-verdict).
+Dernière mise à jour : 22 décembre 2026. La garde des onze workspaces frontend est maintenant en CI via #10674/#10668. Cette matrice distingue une interface visible, un contrat API implémenté et une capacité réellement exploitable. Une page de présentation n'est pas une intégration fournisseur. Voir aussi l'[audit de production et le plan de sortie](VERINOX_DEVELOPMENT_PLAN.md#audit-de-production-et-verdict).
 
 ## Espaces et responsabilités
 
@@ -28,7 +28,7 @@ Inventaire fonctionnel observé en lecture seule dans le panel de référence le
 | Serveurs virtuels | Aucun inventaire ni commande de ressources VDS | Absente; console, réseau/sécurité, snapshots, sauvegardes, réinstallation et reprise ne sont pas disponibles |
 | Comptabilité, paiements et factures client | Passerelles plateforme pour les abonnements Leopardo et profils de paiement des tenants existent; aucun compte financier Verinox | Absente côté Verinox; les écrans de configuration Leopardo ne sont pas un portefeuille ou un historique de factures Verinox |
 | Achat de services et place de marché des domaines | CTA commerciaux et catalogue public indicatif | Absente : aucun panier, paiement ou achat confirmé |
-| Accès historique | Anciennes URL publiques redirigées vers les nouvelles rubriques; `/panel` et `/panel/giris` vers la console client | Partielle : les anciens chemins privés pour factures, domaines, DNS et services ne sont pas encore raccordés |
+| Accès historique | Anciennes URL publiques redirigées vers les nouvelles rubriques; `/panel` et `/panel/giris` vers la console client | Partielle : les anciens chemins privés pour factures, domaines, DNS et services ne sont pas encore raccordés; cartographie et migration suivies dans #10677 |
 | Commentaires et récompenses | Aucun parcours correspondant dans les nouveaux espaces Verinox | Absente |
 
 **Le nouveau panel Verinox ne peut pas encore remplacer l'ancien en parité fonctionnelle.** La bascule exige que les ressources, opérations autorisées, échéances et écritures financières existantes soient migrées ou raccordées, puis rapprochées avec l'ancien système. Une page marketing, un lien vers un fournisseur ou un état d'exemple ne satisfait pas ce contrôle.
@@ -65,7 +65,7 @@ Les réglages de paiement existants répondent à deux cas Leopardo distincts : 
 - Membres : rôles et droits au-delà du membre lecture-seule, transfert du rôle owner et traitement des propriétaires qui quittent l'entreprise. Le propriétaire peut retirer un membre actif; l’invitation vérifiée reste derrière deux feature flags jusqu’à la préparation de l’e-mail.
 - Consentement et conformité : textes turcs approuvés, versions, responsable de traitement, durées par type de données, exports, suppression, sauvegardes et demandes d'exercice de droits.
 - Support : horaires, SLA par priorité, attribution, escalade, e-mail, pièces jointes et règles d'analyse antivirus/rétention. Aucun délai SLA n'est codé tant qu'il n'est pas décidé.
-- Finance : identité du vendeur, KDV, devise, règles d'arrondi, facture électronique, paiements, remboursements et rapprochement.
+- Finance : proposition de départ — licence SaaS gratuite pendant douze mois, puis renouvellement annuel ou licence logicielle à vie sur choix explicite; aucune conversion payante automatique. La licence à vie exclut les domaines, l'hébergement/VDS, le stockage, l'e-mail, les communications et les frais PSP, qui gardent leur durée et leurs frais fournisseur. Le checkout reste fermé tant que le propriétaire métier n'a pas confirmé prix, identité du vendeur, KDV, devise, règles d'arrondi, facture électronique, remboursements et rapprochement (#10665/#10666).
 - Fournisseurs : registrar, cPanel/hosting, e-mail, hyperviseur, stockage de sauvegarde, API/sandbox, politiques de reprise et limites.
 
 ## Ordre de fermeture des écarts
