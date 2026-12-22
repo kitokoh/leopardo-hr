@@ -1,6 +1,10 @@
 # Plan d’exécution — refonte Verinox
 
-La carte des anciennes URL du panel et leur état dans le portail séparé se trouve dans [VERINOX_LEGACY_PANEL_ROUTE_MAP.md](VERINOX_LEGACY_PANEL_ROUTE_MAP.md).
+## Compatibilité des anciennes routes du panel
+
+Le site public redirige les URL historiques vers le portail client séparé. `/panel` mène à l’entrée du portail et `/panel/giris` à la connexion. Les anciennes rubriques sont conservées sous `/legacy/` : services (`hizmetler`), factures (`faturalar`), domaines (`alan-adlari`), solde (`bakiye`), notifications (`bildirimler`), support (`destek`), commentaires (`yorumlar`), récompense de commentaire (`yorum-odul`), roue (`carkifelek`) et marché de domaines (`alan-adi-pazari`). `/panel/destek/yeni` devient `/legacy/support/new`.
+
+Le premier redirect conserve uniquement `page`, `status`, `sort` et `tab` avec des valeurs courtes. Le portail vérifie la session avant d’afficher l’état, reprend seulement une destination interne connue après connexion, envoie les notifications vers `/hesap/bildirimler` et répond 404 aux routes inconnues. Les fonctions non migrées sont annoncées sans simuler d’état ou de transaction. La migration métier, le DNS et le parcours complet entre origines restent dans [l’issue #10677](https://github.com/kitokoh/leopardo-hr/issues/10677).
 
 Dernière mise à jour : 22 décembre 2026. La PR #10662 a été fusionnée; l’issue #10663 est fermée. Cette page consolide l’état audité, le plan d’exécution et les critères de sortie, sans document d’audit parallèle.
 

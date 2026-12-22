@@ -22,7 +22,8 @@ function legacyPath(segments: string[]): string | null {
   const feature = routes[section];
   if (!feature || rest.length > 6 || rest.some((segment) => !safeSegment.test(segment) || segment === '.' || segment === '..')) return null;
   if ((feature === 'balance' || feature === 'notifications') && rest.length) return null;
-  return `/legacy/${[feature, ...rest].map(encodeURIComponent).join('/')}`;
+  const mappedRest = feature === 'support' && rest[0] === 'yeni' ? ['new', ...rest.slice(1)] : rest;
+  return `/legacy/${[feature, ...mappedRest].map(encodeURIComponent).join('/')}`;
 }
 
 function getConsoleOrigin(): URL | null {
