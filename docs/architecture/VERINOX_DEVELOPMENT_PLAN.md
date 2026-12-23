@@ -1,7 +1,7 @@
 # Plan Verinox v2 et registre des missions actives
 
 État vérifié le 23 décembre 2026 dans le panneau Verinox, le dépôt et GitHub.
-Issues de suivi : #10703 (ce registre), #10702 (mobile client), puis les issues liées dans le tableau.
+Le registre initial #10703 a été livré par la PR #10704 et l’issue est fermée. Le suivi fonctionnel continue dans #10702 et les issues liées ci-dessous.
 Ce plan ne déclenche aucun déploiement.
 
 ## But de la nouvelle version
@@ -46,13 +46,12 @@ Leur interface et leurs routes API existent dans front/admin-dashboard et api. L
 
 Les limites entre vitrine publique, console client, console opérateur, front parapluie et backend sont déjà consignées dans ARCHITECTURE.md et le registre des workspaces. Garder ces espaces, sessions, routes et builds isolés. Les fronts ne lisent pas directement les tables de modules. Cette décision ne demande pas un second backend Verinox.
 
-## Registre GitHub vérifié
+## Registre GitHub des tâches encore ouvertes
 
-Les issues suivantes étaient ouvertes lors de la revue. Le détail et les critères d’acceptation restent dans chaque issue.
+Après la fusion de la PR #10704, les issues suivantes restent ouvertes. Le détail et les critères d’acceptation restent dans chaque issue.
 
 | Issue | Travail restant |
 | --- | --- |
-| #10703 | Maintenir ce registre consolidé et daté |
 | #10702 | Étendre l’app mobile client aux services, e-mail professionnel et facturation |
 | #10687 | Corriger l’avis de sécurité parse5 pour les tests web |
 | #10683 | Vérifier les builds et liens pros de Rouvana, Pharmax et Rimaya |
@@ -73,7 +72,7 @@ Les issues suivantes étaient ouvertes lors de la revue. Le détail et les crit�
 
 L’avis est corrigé dans parse5 8.1.1 ([GHSA-wp8c-jm64-5g84](https://github.com/advisories/GHSA-wp8c-jm64-5g84)). Le stack actuel Jest 30.5.2 → jest-environment-jsdom 30.5.2 → jsdom 26.1.0 → parse5 7.3.0 ne peut pas recevoir ce correctif par simple mise à jour transitive : l’environnement Jest déclare jsdom 26, tandis que jsdom 27+ passe à parse5 8 ESM, qui ne se charge pas correctement avec Jest 30 dans ce parcours ([compatibilité JSDOM/Jest](https://github.com/jsdom/jsdom/issues/4013)). JSDOM 31.3.0 déclare les moteurs Node.js `^22.22.2 || ^24.15.0 || >=26.0.0`, alors que web-ci.yml exécute Node 20. Ne pas forcer un override. Garder #10687 ouverte jusqu’à une combinaison Jest/JSDOM compatible ou une décision de migration de l’environnement de test.
 
-Trois PR de dépendances sont également ouvertes : #10699 (Flutter/core), #10692 (dépendances PHP), #10691 (dépendances backend/frontend). Suivre leur CI et leur revue séparément ; ne pas les considérer comme fusionnées avant leur état réel.
+Trois PR de dépendances sont également ouvertes : #10699 (Flutter/core), #10692 (dépendances PHP), #10691 (dépendances backend/frontend). Le 23 décembre, #10691 a été resynchronisée avec `main` : ses contrôles CI passent, mais l’intégration Cloudflare Workers a échoué et la revue GitHub est encore requise. #10699 attend encore une vérification macOS et #10692 attend le job backend PostgreSQL/Redis. Suivre leur CI séparément ; aucune n’est fusionnée à ce stade.
 
 L’issue #10685 sur l’annuaire GitHub Pages est fermée et ne fait plus partie du reste à faire. Sa PR n’est pas un déploiement Verinox.
 
