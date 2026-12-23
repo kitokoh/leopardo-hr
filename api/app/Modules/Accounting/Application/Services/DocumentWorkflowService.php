@@ -173,7 +173,7 @@ class DocumentWorkflowService
      *     currency?: string|null, tva_rate?: float|null, notes?: string|null,
      *     footer_mentions?: string|null, metadata?: array<string, mixed>,
      *     source_document_id?: int|null,
-     *     lines?: list<array{description: string, quantity?: float, unit_price?: float, discount?: float, tax_id?: string|null, tax_rate?: float|null, tax_rate_code?: string|null}>
+     *     lines?: array<array-key, array{description: string, quantity?: int|float|string|null, unit_price?: int|float|string|null, discount?: int|float|string|null, tax_id?: string|null, tax_rate?: int|float|string|null, tax_rate_code?: string|null}>
      * }  $payload
      */
     public function createDraft(array $payload, ?string $companyId = null): AccountingDocument
@@ -428,43 +428,21 @@ class DocumentWorkflowService
         }
         $this->assertStatus($source, [DocumentStatus::Sent, DocumentStatus::PartiallyPaid, DocumentStatus::Paid, DocumentStatus::Overdue], __('accounting.errors.wf_source_invoice_not_issuable'));
 
-        /** @var list<array{description: string, quantity?: float, unit_price?: float, discount?: float, tax_id?: string|null}> $lines */
-        $lines = [];
-        foreach (array_values($payload['lines']) as $line) {
-            $normalizedLine = ['description' => $line['description']];
-            if (isset($line['quantity'])) {
-                $normalizedLine['quantity'] = (float) $line['quantity'];
-            }
-            if (isset($line['unit_price'])) {
-                $normalizedLine['unit_price'] = (float) $line['unit_price'];
-            }
-            if (isset($line['discount'])) {
-                $normalizedLine['discount'] = (float) $line['discount'];
-            }
-            if (array_key_exists('tax_id', $line)) {
-                $normalizedLine['tax_id'] = $line['tax_id'];
-            }
-            $lines[] = $normalizedLine;
-        }
-
-        $creditNotePayload = [
-            'type' => $isPurchase ? DocumentType::PurchaseCreditNote->value : DocumentType::CreditNote->value,
-            'contact_id' => $source->contact_id,
-            'issue_date' => $payload['issue_date'] ?? null,
-            'notes' => $payload['notes'] ?? null,
-            'lines' => $lines,
-            'metadata' => array_merge(
-                is_array($payload['metadata'] ?? null) ? $payload['metadata'] : [],
-                ['source_document_id' => $source->id],
-            ),
-        ];
+        $payload['type'] = $isPurchase
+            ? DocumentType::PurchaseCreditNote->value
+            : DocumentType::CreditNote->value;
+        $payload['contact_id'] = $source->contact_id;
+        $payload['metadata'] = array_merge(
+            is_array($payload['metadata'] ?? null) ? $payload['metadata'] : [],
+            ['source_document_id' => $source->id],
+        );
 
         $remaining = round($source->total_ttc - $source->paid_amount, 2);
         if ($remaining <= 0.001) {
             throw new DocumentWorkflowException(__('accounting.errors.wf_source_invoice_paid'));
         }
 
-        $draft = $this->createDraft($creditNotePayload, (string) $source->company_id);
+        $draft = $this->createDraft($payload, (string) $source->company_id);
         if ($draft->total_ttc > $remaining + 0.001) {
             // Rollback du brouillon : l'avoir dépasse le reste à payer.
             $draft->delete();

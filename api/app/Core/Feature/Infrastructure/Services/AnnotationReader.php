@@ -73,9 +73,10 @@ class AnnotationReader
 
             // Détecter les tags @
             $matches = [];
-            if (preg_match('/^@(\w+)(.*)/', $line, $matches) === 1 && is_array($matches)) {
-                $currentTag = $matches[1];
-                $value = trim($matches[2]);
+            if (preg_match('/^@(\w+)(.*)/', $line, $matches) === 1) {
+                $matches = (array) $matches;
+                $currentTag = (string) ($matches[1] ?? '');
+                $value = trim((string) ($matches[2] ?? ''));
 
                 switch ($currentTag) {
                     case 'title':
@@ -171,12 +172,16 @@ class AnnotationReader
     {
         // Format: @param type $name description
         $matches = [];
-        if (preg_match('/^(\S+)\s+\$(\w+)\s*(.*)/', $value, $matches) === 1 && is_array($matches)) {
+        if (preg_match('/^(\S+)\s+\$(\w+)\s*(.*)/', $value, $matches) === 1) {
+            $matches = (array) $matches;
+            $type = (string) ($matches[1] ?? '');
+            $description = (string) ($matches[3] ?? '');
+
             return [
-                'type' => $matches[1],
-                'name' => $matches[2],
-                'description' => $matches[3] ?? '',
-                'required' => ! str_contains($matches[1], '?') && ! str_contains($matches[3], 'optional'),
+                'type' => $type,
+                'name' => (string) ($matches[2] ?? ''),
+                'description' => $description,
+                'required' => ! str_contains($type, '?') && ! str_contains($description, 'optional'),
             ];
         }
 
@@ -190,10 +195,11 @@ class AnnotationReader
     {
         // Format: @response code description
         $matches = [];
-        if (preg_match('/^(\d+)\s+(.*)/', $value, $matches) === 1 && is_array($matches)) {
+        if (preg_match('/^(\d+)\s+(.*)/', $value, $matches) === 1) {
+            $matches = (array) $matches;
             return [
-                'status_code' => (int) $matches[1],
-                'description' => $matches[2],
+                'status_code' => (int) ($matches[1] ?? 0),
+                'description' => (string) ($matches[2] ?? ''),
             ];
         }
 
