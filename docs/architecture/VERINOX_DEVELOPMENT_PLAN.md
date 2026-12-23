@@ -1,6 +1,170 @@
-# Plan d’exécution — refonte Verinox
+# Plan Verinox v2 et registre des missions actives
 
-## Compatibilité des anciennes routes du panel
+État vérifié le 23 décembre 2026 dans le panneau Verinox, le dépôt et GitHub.
+Issues de suivi : #10703 (ce registre), #10702 (mobile client), puis les issues liées dans le tableau.
+Ce plan ne déclenche aucun déploiement.
+
+## But de la nouvelle version
+
+Remplacer progressivement le parcours Verinox actuel par trois surfaces distinctes :
+
+1. la vitrine publique, pour présenter et vendre les offres ;
+2. la console client web et mobile, pour les services, boîtes e-mail, factures, paiements, notifications et support ;
+3. la console opérateur web et mobile, pour les comptes, les offres, les connecteurs, les paiements reçus et les opérations.
+
+Le backend reste le monolithe modulaire Laravel partagé. VerinoxCommerce porte les règles propres à Verinox et appelle les propriétaires communs de l’identité, des permissions, de la facturation, des paiements et des connecteurs par des contrats explicites. Une API ou base séparée ne sera envisagée que si un besoin mesuré d’isolation, de résidence des données ou de charge la justifie.
+
+## État constaté
+
+### Panel Verinox observé
+
+Le panel ouvert pendant la revue est l’espace client historique sous www.verinox.com.tr/panel. Il présente des rubriques de services, domaines, hébergement/VDS, e-mail, notifications, support et comptabilité (factures, factures officielles, transactions, cartes et devis). Le compte ouvert ne possède pas de service e-mail actif ; aucune donnée de paiement n’est reproduite dans ce plan.
+
+La nouvelle app front/mobile_apps/verinox_customer existe et couvre les comptes, le support, les notifications et le profil. Elle ne propose pas encore les parcours Services, E-mail et Facturation.
+
+Le contrôle DNS du 23 décembre confirme que www.verinox.com.tr résout, mais que panel.verinox.com.tr et ops.verinox.com.tr retournent NXDOMAIN. Les deux nouvelles origines ne sont donc pas encore accessibles ; le constat a été ajouté à #10664 sans modifier le DNS.
+
+### Backend et connecteurs
+
+Le README de api/app/Modules/VerinoxCommerce indique que les commandes, services achetés, paiements et factures ne sont pas encore dans le périmètre livré. Les routes client existantes couvrent les comptes, invitations, support et préférences de notification. Les APIs Billing existantes ne donnent pas automatiquement accès aux identités client Verinox ; l’autorisation doit résoudre le compte Verinox côté serveur.
+
+La console d’administration dispose déjà d’un socle de connecteurs SMTP, WhatsApp et SSO, avec secrets write-only chiffrés. L’espace tenant a aussi un formulaire de connecteurs généré depuis le catalogue versionné, qui permet de renseigner les connexions disponibles pour les tenants. Les intégrations déclarées dans les interfaces ne prouvent pas une livraison réelle : celle-ci reste à valider dans #10667. L’ajout d’un nouveau type de fournisseur demande une évolution du catalogue versionné côté backend.
+
+La configuration DNS des domaines personnalisés n’est pas une intégration réelle : PagesServiceProvider peut utiliser InMemoryCustomDomainProvider. Il faut un fournisseur DNS/SSL et une configuration d’exploitation vérifiables avant de promettre le provisionnement.
+
+### Administration de plateforme déjà présente
+
+Le code courant contient déjà dans l’admin :
+- le changement des nom et e-mail du compte opérateur ;
+- le changement du mot de passe ;
+- le parcours « mot de passe oublié » ;
+- des options de connexion Google et Microsoft.
+
+Leur interface et leurs routes API existent dans front/admin-dashboard et api. Le fournisseur SSO réellement configuré, les identifiants OAuth, les URL de retour autorisées, l’envoi réel des messages de récupération et la recette de bout en bout restent à vérifier avec les configurations de test. Google et Microsoft sont les seuls fournisseurs de connexion choisis dans le catalogue actuel ; aucun troisième fournisseur n’est précisé. Ne pas déclarer ces parcours opérationnels en production sur la seule présence des écrans.
+
+### Frontières du monorepo
+
+Les limites entre vitrine publique, console client, console opérateur, front parapluie et backend sont déjà consignées dans ARCHITECTURE.md et le registre des workspaces. Garder ces espaces, sessions, routes et builds isolés. Les fronts ne lisent pas directement les tables de modules. Cette décision ne demande pas un second backend Verinox.
+
+## Registre GitHub vérifié
+
+Les issues suivantes étaient ouvertes lors de la revue. Le détail et les critères d’acceptation restent dans chaque issue.
+
+| Issue | Travail restant |
+| --- | --- |
+| #10703 | Maintenir ce registre consolidé et daté |
+| #10702 | Étendre l’app mobile client aux services, e-mail professionnel et facturation |
+| #10687 | Corriger l’avis de sécurité parse5 pour les tests web |
+| #10683 | Vérifier les builds et liens pros de Rouvana, Pharmax et Rimaya |
+| #10680 | Vérifier les builds et liens pros de Tijaroq et Daryli |
+| #10677 | Cartographier et migrer les routes profondes historiques du panel |
+| #10672 | Connecter le catalogue aux fournisseurs et exploiter les services achetés |
+| #10669 | Préparer les versions signées Android et iOS des apps Verinox |
+| #10667 | Prouver la livraison réelle e-mail/WhatsApp et les préférences |
+| #10666 | Mettre en place commande, abonnements, paiements, factures et destinations de réception |
+| #10665 | Faire valider l’offre, la gratuité de la première année, le renouvellement et l’option à vie |
+| #10664 | Rendre les origines client/opérateur accessibles et cadrer DNS, certificats et transition |
+| #10646 | Prouver la promotion et le retour arrière VDS par digest |
+| #10645 | Exécuter la recette navigateur Zeat/Gvoyage isolée |
+| #10525 | Suivre les quotas d’hébergement et les limites des fournisseurs |
+| #10524 | Rétablir une stack de développement saine ou documenter le blocage fournisseur |
+
+### Blocage confirmé sur parse5 (#10687)
+
+L’avis est corrigé dans parse5 8.1.1 ([GHSA-wp8c-jm64-5g84](https://github.com/advisories/GHSA-wp8c-jm64-5g84)). Le stack actuel Jest 30.5.2 → jest-environment-jsdom 30.5.2 → jsdom 26.1.0 → parse5 7.3.0 ne peut pas recevoir ce correctif par simple mise à jour transitive : l’environnement Jest déclare jsdom 26, tandis que jsdom 27+ passe à parse5 8 ESM, qui ne se charge pas correctement avec Jest 30 dans ce parcours ([compatibilité JSDOM/Jest](https://github.com/jsdom/jsdom/issues/4013)). JSDOM 31.3.0 déclare les moteurs Node.js `^22.22.2 || ^24.15.0 || >=26.0.0`, alors que web-ci.yml exécute Node 20. Ne pas forcer un override. Garder #10687 ouverte jusqu’à une combinaison Jest/JSDOM compatible ou une décision de migration de l’environnement de test.
+
+Trois PR de dépendances sont également ouvertes : #10699 (Flutter/core), #10692 (dépendances PHP), #10691 (dépendances backend/frontend). Suivre leur CI et leur revue séparément ; ne pas les considérer comme fusionnées avant leur état réel.
+
+L’issue #10685 sur l’annuaire GitHub Pages est fermée et ne fait plus partie du reste à faire. Sa PR n’est pas un déploiement Verinox.
+
+## Ordre de livraison
+
+### 1. Débloquer offre, origines et décisions financières
+
+- #10665 : préciser le prix SaaS, l’année offerte, le début de facturation en année 2, le périmètre exact de l’option à vie, les devises, taxes, annulations et remboursements.
+- #10664 : faire correspondre les origines réelles, DNS, certificats, projets d’hébergement, BFF/API et documentation ; prévoir une transition de /panel qui préserve les liens et les sessions.
+- Choisir les PSP, fournisseurs de domaine/hébergement/VDS/e-mail, leurs comptes sandbox et responsables. Garder les offres fermées tant que ces choix et les règles métier ne sont pas validés.
+
+### 2. Livrer l’encaissement et les destinations de paiement
+
+Dans #10666, distinguer sans ambiguïté les deux flux et leurs propriétaires :
+
+- **Abonnement payé à Verinox** : l’administration de la plateforme configure la destination de réception et les identifiants PSP de la plateforme.
+- **Service vendu par un tenant à son client** : le tenant configure sa propre destination et ses identifiants, isolés des autres tenants.
+- **Paiement par le client final** : le client règle le service dans la vitrine/console web, puis dans l’app mobile.
+
+Dans les deux cas, prix et taxes sont calculés côté serveur ; secrets chiffrés ; commandes idempotentes ; webhooks signés ; états, factures, remboursements et rapprochement audités. L’interface ne peut jamais déclarer un paiement réussi. Ne pas stocker les numéros de carte ou codes de sécurité.
+
+### 3. Relier l’achat aux services réellement fournis
+
+- #10672 : adaptateurs et cycle d’exploitation pour domaines/DNS, hébergement, VDS, sauvegardes et e-mail.
+- Gérer les états d’attente, provisionnement, renouvellement, suspension, restauration, annulation et incident sans double action.
+- Présenter au client et à l’opérateur uniquement l’état confirmé par le fournisseur. Ajouter une recette sandbox qui ne crée pas de service payant réel.
+- #10667 : vérifier l’envoi SMTP et WhatsApp, les workers, modèles autorisés, consentements, retours fournisseur, retries et désinscription.
+
+### 4. Compléter les parcours client web et mobile
+
+- #10702 : ajouter à l’app mobile les services, les boîtes et quotas d’e-mail, la facturation, les paiements et les reçus sur des contrats API account-scoped.
+- Tout accès et toute action vérifient côté serveur l’appartenance au compte et le rôle ; un UUID fourni par le client n’est pas une autorisation.
+- #10677 : associer chaque lien historique à un écran réel, une destination précise ou une indisponibilité explicite ; couvrir query parameters, connexion, permissions et sessions expirées.
+- Garder support, profil et notifications existants ; aucun montant, facture, état ou action ne doit être simulé.
+
+### 5. Valider les autres missions ouvertes
+
+- #10680 et #10683 : vérifier les builds rendus et les destinations des liens vers les espaces professionnels des fronts publics.
+- #10645 : recette Zeat/Gvoyage isolée, avec comptes de test et preuves reproductibles.
+- #10646 : preuve de promotion puis rollback VDS à digest identique dans la fenêtre autorisée.
+- #10524 et #10525 : stabiliser la stack dev et surveiller la consommation ; les services suspendus ou quotas ne doivent pas être masqués par une fausse recette.
+- #10687 et les PR #10699/#10692/#10691 : traiter sécurité et dépendances après validation de leur CI.
+- #10669 : préparer Firebase, identifiants store et signature des deux apps, puis piste de test interne. Les APK debug ne prouvent pas la distribution.
+
+## Vérification des missions antérieures
+
+| Mission | État constaté | Suite |
+| --- | --- | --- |
+| Séparer les workspaces web par audience et préciser les limites du monorepo | Documenté dans ARCHITECTURE.md et le registre des workspaces | Conserver les gardes et vérifier chaque workspace touché |
+| Décider si Verinox a un backend séparé | Décision documentée : garder le backend Laravel modulaire partagé | Réévaluer seulement sur besoin mesuré d’isolation, résidence ou charge |
+| Profil opérateur, changement du mot de passe et récupération | Écrans et routes présentes dans le dépôt | Vérifier l’envoi réel et le parcours de bout en bout sur comptes de test |
+| Connexion Google/Microsoft | UI et routes d’authentification présentes | Configurer les fournisseurs et prouver les callbacks sur environnement de test |
+| Connecteurs plateforme et tenant (SMTP/WhatsApp) et SSO opérateur | Catalogue, formulaires, APIs et secrets write-only présents | #10667 valide la livraison effective ; un nouveau fournisseur exige une évolution de catalogue |
+| Paiement entrant plateforme/tenant et achat client | Pas encore livré ; cadré par #10665/#10666 | Réaliser les deux destinations et le checkout avec PSP sandbox |
+| Services, e-mail professionnel et facturation dans l’app Verinox | Pas encore livré ; cadré par #10702 | Développer après contrat serveur et adaptateurs |
+| Kit de vidéos et prompts marketing Verinox (#10580/#10581) | PR #10581 fusionnée le 17 décembre : brief, scripts turcs, prompts vidéo/voix off et garde-fous de promesse présents dans docs/marketing/verinox | Vérifier URLs et CTA au montage final ; aucun ticket marketing ouvert à reprendre |
+| Branches locales inconnues (#10534) et idempotence Verinox (#10663/#10671) | Les travaux tenant/paiements (#10513), reconstruction Verinox (#10602), E2E auth (#10520), sécurité (#10517) et idempotence (#10662) sont déjà fusionnés. La PR #10671 est fermée comme redondante ; sa branche restante pointe sur un commit documentaire. | Ne pas reprendre ni fusionner une branche obsolète ; la migration d’idempotence est déjà dans main |
+| Ancien panel Verinox | Toujours visible à l’URL historique observée | Garder l’ancienne route tant que #10664/#10677 et la recette ne sont pas clos |
+| Annuaire GitHub Pages #10685 | Fermé | Rien à reprendre dans ce plan |
+
+## Dépendances externes et informations à rendre configurables
+
+- DNS, certificats et projets d’hébergement pour les origines client/opérateur.
+- Comptes PSP sandbox, statut marchand, devise et coordonnées de versement séparés pour la plateforme et chaque tenant.
+- Fournisseurs de domaines, hébergement/VDS, stockage et e-mail avec APIs et environnements sandbox.
+- Domaine e-mail et enregistrements DNS (MX, SPF, DKIM, DMARC) nécessaires à la livraison.
+- Paramètres OAuth Google/Microsoft, identifiants et URL de retour autorisées.
+- Comptes Firebase/Play/App Store et clés de signature conservées dans un coffre de release.
+- Accès de mesure aux quotas des fournisseurs ; les clés Neon absentes restent un indicateur non mesuré dans #10525.
+
+Les interfaces d’administration peuvent rendre configurables les paramètres prévus par un contrat fournisseur. Elles ne peuvent pas remplacer les comptes marchands, la validation légale, l’activation d’un produit fournisseur ou des secrets réels. Ne jamais ajouter ces secrets au dépôt.
+
+## Critères de remplacement de l’ancien panel
+
+La nouvelle version ne peut remplacer l’ancien parcours que lorsque :
+
+1. les décisions de #10665 et les origines de #10664 sont validées ;
+2. les parcours commandes, paiements plateforme/tenant, factures et remboursements de #10666 passent avec un PSP sandbox ;
+3. les services, e-mails et notifications affichent l’état confirmé des fournisseurs (#10672, #10667) ;
+4. les consoles web et mobile client couvrent les parcours du panel, avec autorisation par compte et tests inter-comptes ;
+5. chaque route historique possède une destination vérifiée (#10677) ;
+6. les parcours opérateur et les comptes de test sont vérifiés sur les origines séparées ;
+7. les preuves et blocages restants sont inscrits dans les issues et la matrice de capacités.
+
+Une préparation locale, une CI verte, un écran présent ou un paiement simulé ne suffisent pas. La bascule et le déploiement restent une décision distincte ; aucun déploiement de production n’est inclus dans ce travail.
+
+---
+
+## Détail technique et historique de livraison conservés
+
+### Compatibilité des anciennes routes du panel
 
 Le site public redirige les URL historiques vers le portail client séparé. `/panel` mène à l’entrée du portail et `/panel/giris` à la connexion. Les anciennes rubriques sont conservées sous `/legacy/` : services (`hizmetler`), factures (`faturalar`), domaines (`alan-adlari`), solde (`bakiye`), notifications (`bildirimler`), support (`destek`), commentaires (`yorumlar`), récompense de commentaire (`yorum-odul`), roue (`carkifelek`) et marché de domaines (`alan-adi-pazari`). `/panel/destek/yeni` devient `/legacy/support/new`.
 
@@ -8,7 +172,7 @@ Le premier redirect conserve uniquement `page`, `status`, `sort` et `tab` avec d
 
 Dernière mise à jour : 22 décembre 2026. La PR #10662 a été fusionnée; l’issue #10663 est fermée. Cette page consolide l’état audité, le plan d’exécution et les critères de sortie, sans document d’audit parallèle.
 
-## Audit de production et verdict
+### Audit de production et verdict
 
 Le 22 décembre 2026, `https://www.verinox.com.tr/panel` affichait le panel client historique et une vérification d’identité avant commande. `www.verinox.com.tr` résolvait, mais `panel.verinox.com.tr` et `ops.verinox.com.tr` ne résolvaient pas; le nouvel espace opérateur ne pouvait donc pas être vérifié sur son origine dédiée. Le panel montrait services, facturation, support, achats, notifications et compte; les listes vides visibles dépendaient du compte de test et ne prouvaient pas une absence globale de données.
 
@@ -18,7 +182,7 @@ La direction retenue est un backend Laravel modulaire partagé, avec `VerinoxCom
 
 Au moment de l’audit, la PR [#10662](https://github.com/kitokoh/leopardo-hr/pull/10662) était la seule PR ouverte. Sur le SHA `6c35402174`, la CI avait validé notamment les builds/lints web, la garde d’hygiène, OpenAPI, CodeQL Backend et plusieurs contrôles d’architecture; les suites restantes et la revue requise n’étaient pas terminées. La PR a ensuite été fusionnée à 08:44 UTC sous `e15ccc2a36`. Sa garde documentaire pré-fusion était rouge (1 942 fichiers Markdown pour un plafond de 1 940); les suites backend et paie n’ont pas terminé et ont été annulées à la fermeture. Le workflow Cloudflare de l’administration plateforme a ensuite terminé; le workflow `Deploy - Leopardo` était encore en vérification de ses prérequis au dernier contrôle. Le correctif documentaire de cette suite ramène le dépôt au plafond, mais le merge ne vaut pas validation complète de la CI ou du lancement Verinox.
 
-### État vérifié après l’audit — 22 décembre 2026
+#### État vérifié après l’audit — 22 décembre 2026
 
 La PR [#10674](https://github.com/kitokoh/leopardo-hr/pull/10674) a ajouté le registre des onze workspaces, leurs propriétaires, les correspondances CI/déploiement et une garde qui refuse les imports privés entre apps. La CI de la PR est passée, puis la fusion a clôturé [#10668](https://github.com/kitokoh/leopardo-hr/issues/10668). Après fusion, `Guards Fast` a aussi réussi. La gate `Deploy - Leopardo` a fini avec le job `Deploy API + Web to Render` ignoré pour cet événement `push`; aucun `workflow_dispatch` de déploiement n’a été lancé.
 
@@ -28,7 +192,7 @@ L’issue historique #10588 a proposé une première année gratuite, une factur
 
 Les tâches restantes sont #10664 (origines client/opérateur), #10677 (routes profondes du panel historique), #10665 (décision financière), #10666 (abonnements, encaissement et checkout), #10672 (provisionnement et cycle de vie des services), #10667 (livraison e-mail/WhatsApp) et #10669 (distribution mobile). #10663 a été fermé via #10662; #10668 a été fermé via #10674; #10670 a été fermé après audit et nettoyage des références obsolètes. Les travaux #10645 et #10646 restent suivis dans leur coordination séparée.
 
-## Ordre des phases
+### Ordre des phases
 
 Le chantier suit l’ordre demandé : **développement complet → vérifications → déploiement**. Des contrôles ciblés peuvent accompagner une tranche pour corriger les défauts découverts; la vérification complète et les builds finaux restent en phase 10. Aucune ressource de déploiement n’est modifiée et une phase n’est déclarée terminée qu’après ses critères vérifiés, pas à la seule présence de code.
 
@@ -47,13 +211,13 @@ Le chantier suit l’ordre demandé : **développement complet → vérification
 | 10. Vérifications | Tests API adversariaux, PostgreSQL/concurrence, web/accessibilité, migrations, builds web et Android/iOS des apps retenues | Les contrôles ciblés antérieurs et les garde-fous locaux des métriques d’architecture passent. Sur le SHA `6c35402174`, la CI distante a validé notamment build/lint web, garde d’hygiène, OpenAPI, CodeQL Backend et plusieurs contrôles d’architecture; les suites API, PHPStan, web marketing et autres contrôles restaient en cours à l’audit. Les suites complètes, l’accessibilité, les builds de distribution Android/iOS et la distribution restent à vérifier; aucun verdict global de phase n’est donné | Verdicts sur le même SHA; parcours e-mail, support, inscriptions mobiles, MFA opérateur et permissions vérifiés; builds de distribution des apps retenues; échecs corrigés et suites réellement exécutées |
 | 11. Livraison | CI, secrets, sauvegarde/restauration, rollback et préparation de bascule | Différé après vérifications et décision utilisateur | Revue du SHA final, CI verte, rollback répétable; mise en production reste une autorisation distincte |
 
-## Tranche en cours
+### Tranche en cours
 
 Le parcours d’inscription et d’auto-création du compte client sont maintenant implémentés sans faire confiance à une adresse non vérifiée. Le flux d’inscription utilise un code de confirmation de huit chiffres, ne délivre pas de session avant la preuve de contrôle de l’e-mail, conserve un HMAC de l’adresse et un hash du code (noms chiffrés), limite les essais à cinq et les envois à cinq par heure avec un délai entre envois, utilise l’expéditeur Verinox dédié, et fixe `email_verified_at` uniquement après vérification. Une identité existante non vérifiée passe par le même code; son profil est conservé et ses sessions/récupérations antérieures sont révoquées. Le changement d’adresse exige la session, le mot de passe actuel, un code envoyé à la nouvelle adresse, cinq essais au maximum et un avis à l’ancienne adresse. Il ne stocke que le HMAC de la nouvelle adresse et le hash du code; la réussite invalide tous les jetons et demandes de récupération et force une nouvelle connexion. `VERINOX_CUSTOMER_REGISTRATION_ENABLED` et `VERINOX_EMAIL_CHANGE_ENABLED` sont fermés par défaut jusqu’à validation juridique et opérationnelle de l’expéditeur/worker e-mail. Ces flux et l’identité globale restent à valider par tests et livraison e-mail. Le propriétaire vérifié peut ouvrir un compte TRY et son adhésion `owner` de façon idempotente et auditée; aucune commande ni ressource n’est créée. Le flux est Verinox-spécifique; l’inscription publique générique n’a pas été modifiée.
 
-## Dépendances externes à identifier avant les capacités commerciales
+### Dépendances externes à identifier avant les capacités commerciales
 
-### Catalogue public de référence
+#### Catalogue public de référence
 
 Le catalogue public reprend les offres affichées sur les pages produit Verinox relevées le 19 décembre 2026 : [web hosting](https://www.verinox.com.tr/hosting/web-hosting), [VDS](https://www.verinox.com.tr/sunucu/vds-sunucu), [e-mail professionnel](https://www.verinox.com.tr/e-posta/kurumsal-e-posta), [recherche de domaine](https://www.verinox.com.tr/domain-sorgulama) et [tarifs domaine](https://www.verinox.com.tr/domain/domain-fiyatlari). Les valeurs Hosting, VDS et e-mail sont centralisées dans `front/web/verinox-app/src/content/catalog.ts`; Web Maximum (₺129/mois), TR-VDS 7 (₺1.180/mois), TR-VDS 8 (₺1.875/mois) et Mail 50 (₺699/mois) sont ajoutés d’après les noms et prix publics observés, hors KDV, sans inventer leurs caractéristiques détaillées. Elles sont présentées comme offres de référence et portent une réserve de confirmation à l’achat; elles ne servent ni au calcul d’une commande, ni à l’émission d’une facture. Le crawler du site de référence a montré des valeurs domaine contradictoires entre pages et des promotions variables. C’est pourquoi la page domaine explique les catégories de frais sans publier un barème potentiellement faux.
 
@@ -63,7 +227,7 @@ Les phases 5 à 8 ne peuvent devenir achetables sans sources autoritatives : tar
 
 Le contrat cible des modules commerciaux et fournisseurs est détaillé dans [Contrat d’intégration commerce Verinox](adr/VERINOX_COMMERCE_INTEGRATION_CONTRACT.md). Ce document rend explicites l’instantané immuable de prix, les sommes en unité mineure, l’outbox, les webhooks idempotents, le provisioning asynchrone et les preuves qui bloquent l’activation. Il ne constitue pas une implémentation des phases 5 à 8 : ces dernières restent bloquées tant que les décisions listées ne sont pas fournies et approuvées.
 
-## Tranche en cours après les fondations client
+### Tranche en cours après les fondations client
 
 Les surfaces publiques utilisent maintenant les URL produit historiques utiles, un catalogue de référence daté et une recherche domaine qui annonce clairement que la disponibilité réelle n’est pas encore connectée. Le support opérateur consomme les métadonnées de pagination de l’API et expose un filtre par état. Le propriétaire d’un compte peut inviter un membre lecture seule par code vérifié, voir les membres/demandes en attente, annuler une demande et retirer l’accès d’un membre accepté; le transfert du propriétaire reste désactivé faute de contrat validé. Les deux feature flags d’invitation restent fermés tant que l’e-mail n’est pas prêt. Le portail offre aussi un export JSON Verinox limité, en instantané repeatable-read, privé, audité sans contenu et décrit avec ses exclusions. La matrice [VERINOX_CAPABILITY_MATRIX.md](VERINOX_CAPABILITY_MATRIX.md) recense les espaces, propriétaires d’autorité, invariants et décisions encore nécessaires. Les prochaines tranches poursuivent les capacités locales de conformité et d’exploitation sans présenter comme actif un service qui n’a pas été provisionné. Le checkout, les paiements, les domaines et le provisioning restent des travaux de code, bloqués à l’activation réelle par les contrats et décisions fournisseur listés ci-dessus. Après la dernière tranche développable, seulement, les tests et builds demandés seront lancés sur le même SHA.
 
@@ -84,13 +248,13 @@ Le poste local peut maintenant lancer les trois surfaces Verinox avec `npm run d
 
 Le contrôle du site de référence le 19 décembre a aussi relevé des URL publiques pour les variantes Windows, revendeur, colocation, SSL, procédures et transfert de domaines. Les redirections permanentes ont été complétées vers la rubrique équivalente ou les coordonnées Verinox lorsque le produit n’a pas encore de fiche raccordée. `/panel` et `/panel/giris` mènent à la console client indépendante. Le build public et le smoke ciblé passent : 23 routes, 35 redirections, refus des mutations de contact d’origine étrangère, sitemap et robots. Les anciennes URL internes du panneau (factures, DNS, services, etc.) ne sont pas redirigées tant que leur parité n’existe pas; les implémenter reste requis avant toute bascule complète.
 
-## Vérifications web supplémentaires — 21 décembre 2026
+### Vérifications web supplémentaires — 21 décembre 2026
 
 Les huit vitrines métiers (restaurant, retail, hôtellerie, entreprises, voyage, pharmacie, mobilité et carrières) passent leur build de production avec les URL canoniques définies par la CI; leurs huit smoke tests valident le manifeste et le refus des routes des autres identités. Les trois surfaces Verinox passent également leurs smoke tests d’origine, d’authentification et de non-indexation. Le web principal compile 158 routes et `/business` ainsi que `/decouvrir` répondent HTTP 200 en smoke. Ce build local a utilisé `https://example.invalid` uniquement pour éviter d’inventer une URL de marque; il ne constitue pas un artefact à déployer.
 
 Les fontes Inter, Fraunces, Manrope et Space Grotesk sont maintenant auto-hébergées dans les frontends qui les utilisent, avec licences OFL versionnées. Le build n’a plus besoin de joindre Google Fonts. Le dashboard principal passe lint, TypeScript et un build webpack de 141 routes; Turbopack a échoué localement à la création d’un processus sous Windows/Node 26, sans empêcher webpack de terminer. Sa CI transmet maintenant `vars.NEXT_PUBLIC_SITE_URL` comme le web principal; l’exécution distante sous Node 20 reste nécessaire pour fermer ce contrôle.
 
-## Vérifications Android locales — 21 décembre 2026
+### Vérifications Android locales — 21 décembre 2026
 
 Le poste Windows utilise Temurin JDK 17.0.21.1+2, Flutter 3.50.2 et Android SDK Platform 37.0. Les Build Tools 37.0.0, platform-tools 37.0.3, NDK 28.2.13676358 et CMake 3.22.1 sont installés; Gradle a aussi installé Platform 34/35/36 et Build Tools 36 pour les dépendances natives. La licence Android requise par ces paquets a été acceptée après autorisation; les autres licences de paquets non nécessaires restent non acceptées. Le script partagé de session est documenté dans [VERINOX_ANDROID_WINDOWS.md](../development/VERINOX_ANDROID_WINDOWS.md).
 
@@ -99,7 +263,6 @@ Les APK debug client et admin ont été construits et leurs identifiants, minSdk
 Les deux apps lisent la signature release dans quatre variables d’environnement (`VERINOX_ANDROID_KEYSTORE_PATH`, `VERINOX_ANDROID_KEYSTORE_PASSWORD`, `VERINOX_ANDROID_KEY_ALIAS`, `VERINOX_ANDROID_KEY_PASSWORD`). Sans keystore, `:app:verifyReleaseSigning` échoue avant la production d’un paquet release et aucune clé debug n’est utilisée. La tâche a été vérifiée en échec attendu sans credentials. Un workflow manuel séparé construit les AAB client et admin, vérifie leur signature et dépose les artefacts avec leur SHA-256; il ne publie rien. Son exécution reste bloquée jusqu’à la configuration des quatre secrets Verinox, documentés dans [CI_CD_SECRETS.md](../CI_CD_SECRETS.md). Gradle 9.5/AGP 9.3.1 avertit aussi de l’usage obsolète du plugin Kotlin Android et d’API de variantes; il faudra migrer avant AGP 10.
 
 La compilation iOS exige un poste macOS; la CI distante n’a pas encore vérifié ces nouveaux builds. Les tests sur appareil, les builds signés Android, la distribution Firebase/Play et l’audit d’accessibilité restent ouverts.
-## Règle de suivi
+### Règle de suivi
 
 Mettre à jour le statut et les critères de cette feuille à chaque tranche. Avant de quitter « développement », inventorier les écarts entre architecture cible et code et traiter les fonctionnalités locales terminables. Après développement seulement, exécuter les critères de la phase 10, corriger, puis re-mesurer le SHA final. La phase 11 reste en dernier et le déploiement reste différé tant qu’il n’est pas explicitement demandé.
-
