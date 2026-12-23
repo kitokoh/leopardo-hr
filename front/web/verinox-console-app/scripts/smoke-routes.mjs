@@ -40,6 +40,12 @@ try {
   if (!robots.includes('Disallow: /')) throw new Error('robots.txt must block the private customer portal');
   if (sanitizeConsoleReturnTo('/legacy/invoices/invoice-123?page=2&tab=open&search=private') !== '/legacy/invoices/invoice-123?page=2&tab=open') throw new Error('Legacy return destinations must retain only allowlisted query context');
   if (safeLegacyReturnTo('/legacy/invoices/invoice-123', { page: '2', tab: 'open', search: 'private' }) !== '/legacy/invoices/invoice-123?page=2&tab=open') throw new Error('Legacy route context must drop unapproved query values');
+  if (sanitizeConsoleReturnTo('/legacy/services?tur=sanal-sunucu&hizmet=private') !== '/legacy/services?tur=sanal-sunucu') throw new Error('Legacy service filters must survive while unrelated query values are dropped');
+  if (sanitizeConsoleReturnTo('/legacy/support/new?hizmet=11111111-1111-4111-8111-111111111111') !== '/legacy/support/new?hizmet=11111111-1111-4111-8111-111111111111') throw new Error('Legacy support return must retain a valid service UUID');
+  if (sanitizeConsoleReturnTo('/legacy/support/new?hizmet=private') !== '/legacy/support/new') throw new Error('Legacy support return must discard an invalid service identifier');
+  for (const feature of ['official-invoices', 'transactions', 'payment-methods', 'quotes']) {
+    if (sanitizeConsoleReturnTo(`/legacy/${feature}`) !== `/legacy/${feature}`) throw new Error(`Known legacy route was rejected: ${feature}`);
+  }
   for (const value of ['https://attacker.invalid', '//attacker.invalid', '/legacy/unknown', '/legacy/invoices/../hesap']) {
     if (sanitizeConsoleReturnTo(value) !== null) throw new Error(`Unsafe login return destination was accepted: ${value}`);
   }
@@ -50,6 +56,12 @@ try {
   if (legacyInvoice.status !== 307 || !legacyLocation?.startsWith('/giris?returnTo=')) throw new Error('Legacy account route must require a session and preserve a safe return destination');
   const safeReturnTo = new URLSearchParams(legacyLocation.slice('/giris?'.length)).get('returnTo');
   if (safeReturnTo !== '/legacy/invoices/invoice-123?page=2&tab=open' || safeReturnTo.includes('private')) throw new Error('Legacy login return destination must keep only allowlisted query context');
+  for (const feature of ['official-invoices', 'transactions', 'payment-methods', 'quotes']) {
+    const response = await fetch(`${origin}/legacy/${feature}`, { redirect: 'manual' });
+    if (response.status !== 307 || !response.headers.get('location')?.startsWith('/giris?returnTo=')) throw new Error(`Legacy route ${feature} must require a customer session`);
+    const returnTo = new URLSearchParams(response.headers.get('location').slice('/giris?'.length)).get('returnTo');
+    if (returnTo !== `/legacy/${feature}`) throw new Error(`Legacy route ${feature} must preserve its destination after login`);
+  }
   const unsafeReturn = await fetch(`${origin}/giris?returnTo=https%3A%2F%2Fattacker.invalid`, { redirect: 'manual' });
   if (!unsafeReturn.ok) throw new Error('Login page must safely ignore external return destinations');
   const unknownLegacy = await fetch(`${origin}/legacy/not-a-feature`, { redirect: 'manual' });

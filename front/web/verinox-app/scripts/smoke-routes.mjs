@@ -108,7 +108,12 @@ try {
   const legacyPanelRoutes = [
     ['/panel/hizmetler', '/legacy/services'],
     ['/panel/hizmetler/service-123', '/legacy/services/service-123'],
+    ['/panel/hizmetler?tur=sanal-sunucu', '/legacy/services?tur=sanal-sunucu'],
     ['/panel/faturalar/invoice-123', '/legacy/invoices/invoice-123'],
+    ['/panel/resmi-faturalar', '/legacy/official-invoices'],
+    ['/panel/hesap-hareketleri', '/legacy/transactions'],
+    ['/panel/kartlarim', '/legacy/payment-methods'],
+    ['/panel/fiyat-teklifleri', '/legacy/quotes'],
     ['/panel/alan-adlari/domain-123', '/legacy/domains/domain-123'],
     ['/panel/bakiye', '/legacy/balance'],
     ['/panel/bildirimler', '/legacy/notifications'],
@@ -123,6 +128,10 @@ try {
     const response = await fetch(new URL(legacy, baseUrl), { redirect: 'manual' });
     if (response.status !== 308 || response.headers.get('location') !== `${consoleUrl}${destination}`) throw new Error(`${legacy}: expected permanent redirect to the independent customer panel`);
   }
+  const legacySupportContext = await fetch(new URL('/panel/destek/yeni?hizmet=11111111-1111-4111-8111-111111111111', baseUrl), { redirect: 'manual' });
+  if (legacySupportContext.status !== 308 || legacySupportContext.headers.get('location') !== `${consoleUrl}/legacy/support/new?hizmet=11111111-1111-4111-8111-111111111111`) throw new Error('Legacy support links must retain only a valid service UUID context');
+  const unsafeLegacyQuery = await fetch(new URL('/panel/destek/yeni?hizmet=private&tur=unrelated', baseUrl), { redirect: 'manual' });
+  if (unsafeLegacyQuery.status !== 308 || unsafeLegacyQuery.headers.get('location') !== `${consoleUrl}/legacy/support/new`) throw new Error('Legacy redirects must reject malformed or unrelated query context');
   const legacyQuery = await fetch(new URL('/panel/faturalar/invoice-123?page=2&tab=open&search=private', baseUrl), { redirect: 'manual' });
   if (legacyQuery.status !== 308 || legacyQuery.headers.get('location') !== `${consoleUrl}/legacy/invoices/invoice-123?page=2&tab=open`) throw new Error('Legacy panel redirects must preserve route parameters and query context');
   const foreignContact = await fetch(`${baseUrl}/api/contact`, { method: 'POST', headers: { 'Content-Type': 'application/json', Origin: 'https://attacker.invalid' }, body: JSON.stringify({ name: 'Test User', email: 'test@example.com', subject: 'other', message: 'Foreign origin probe', consent: true }) });

@@ -165,9 +165,21 @@ Une préparation locale, une CI verte, un écran présent ou un paiement simulé
 
 ### Compatibilité des anciennes routes du panel
 
-Le site public redirige les URL historiques vers le portail client séparé. `/panel` mène à l’entrée du portail et `/panel/giris` à la connexion. Les anciennes rubriques sont conservées sous `/legacy/` : services (`hizmetler`), factures (`faturalar`), domaines (`alan-adlari`), solde (`bakiye`), notifications (`bildirimler`), support (`destek`), commentaires (`yorumlar`), récompense de commentaire (`yorum-odul`), roue (`carkifelek`) et marché de domaines (`alan-adi-pazari`). `/panel/destek/yeni` devient `/legacy/support/new`.
+Le site public redirige les URL historiques vers le portail client séparé. `/panel` mène à l’entrée du portail et `/panel/giris` à la connexion. Les anciennes rubriques sont conservées sous `/legacy/` : services (`hizmetler`), factures (`faturalar`), factures officielles (`resmi-faturalar`), mouvements de compte (`hesap-hareketleri`), moyens de paiement (`kartlarim`), devis (`fiyat-teklifleri`), domaines (`alan-adlari`), solde (`bakiye`), notifications (`bildirimler`), support (`destek`), commentaires (`yorumlar`), récompense de commentaire (`yorum-odul`), roue (`carkifelek`) et marché de domaines (`alan-adi-pazari`). `/panel/destek/yeni` devient `/legacy/support/new`.
 
-Le premier redirect conserve uniquement `page`, `status`, `sort` et `tab` avec des valeurs courtes. Le portail vérifie la session avant d’afficher l’état, reprend seulement une destination interne connue après connexion, envoie les notifications vers `/hesap/bildirimler` et répond 404 aux routes inconnues. Les fonctions non migrées sont annoncées sans simuler d’état ou de transaction. La migration métier, le DNS et le parcours complet entre origines restent dans [l’issue #10677](https://github.com/kitokoh/leopardo-hr/issues/10677).
+Le premier redirect conserve uniquement `page`, `status`, `sort` et `tab` avec des valeurs courtes, ainsi que le filtre `tur` sur la liste des services et un UUID `hizmet` sur la création d’un ticket. Le portail applique les mêmes règles, vérifie la session avant d’afficher l’état, reprend seulement une destination interne connue après connexion, envoie les notifications vers `/hesap/bildirimler` et répond 404 aux routes inconnues. Les fonctions non migrées sont annoncées sans simuler d’état ou de transaction. La migration métier, le DNS et le parcours complet entre origines restent dans [l’issue #10677](https://github.com/kitokoh/leopardo-hr/issues/10677).
+
+| Ancienne URL observée | Destination interne conservée | Contexte conservé |
+| --- | --- | --- |
+| `/panel/hizmetler/{id}` | `/legacy/services/{id}` | `tur` seulement sur la liste des services |
+| `/panel/faturalar/{id}` et `/panel/resmi-faturalar` | `/legacy/invoices/{id}` et `/legacy/official-invoices` | `page`, `status`, `sort`, `tab` |
+| `/panel/hesap-hareketleri`, `/panel/kartlarim`, `/panel/fiyat-teklifleri` | `/legacy/transactions`, `/legacy/payment-methods`, `/legacy/quotes` | `page`, `status`, `sort`, `tab` |
+| `/panel/alan-adlari/{id}`, `/panel/alan-adi-pazari` | `/legacy/domains/{id}`, `/legacy/domain-market` | `page`, `status`, `sort`, `tab` |
+| `/panel/bakiye`, `/panel/bildirimler` | `/legacy/balance`, `/legacy/notifications` puis boîte disponible si connecté | `page`, `status`, `sort`, `tab` |
+| `/panel/destek/yeni`, `/panel/destek/{id}` | `/legacy/support/new`, `/legacy/support/{id}` | UUID `hizmet` uniquement sur la création |
+| `/panel/yorumlar`, `/panel/yorum-odul`, `/panel/carkifelek` | `/legacy/comments`, `/legacy/comment-reward`, `/legacy/rewards-wheel` | `page`, `status`, `sort`, `tab` |
+
+Ces destinations décrivent la compatibilité des URL. Elles n’affichent encore ni services, ni factures, ni mouvements, ni moyens de paiement, ni devis réels; ces capacités restent bloquées sur l’absence de contrats commerce correspondants.
 
 Dernière mise à jour : 22 décembre 2026. La PR #10662 a été fusionnée; l’issue #10663 est fermée. Cette page consolide l’état audité, le plan d’exécution et les critères de sortie, sans document d’audit parallèle.
 
