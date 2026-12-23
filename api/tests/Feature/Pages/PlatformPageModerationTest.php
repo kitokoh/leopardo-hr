@@ -163,8 +163,12 @@ class PlatformPageModerationTest extends TestCase
         /** @var list<array{company_id: string, slug: string}> $pages */
         $pages = $response->json('data');
         $pagesByCompany = collect($pages)->keyBy('company_id');
-        $this->assertSame('chez-lea', $pagesByCompany->get($this->company->id)['slug']);
-        $this->assertSame('chez-lea-autre', $pagesByCompany->get($other->id)['slug']);
+        $ownerPage = $pagesByCompany->get($this->company->id);
+        $otherPage = $pagesByCompany->get($other->id);
+        $this->assertIsArray($ownerPage);
+        $this->assertIsArray($otherPage);
+        $this->assertSame('chez-lea', $ownerPage['slug'] ?? null);
+        $this->assertSame('chez-lea-autre', $otherPage['slug'] ?? null);
         $this->assertSame(2, $response->json('meta.tenants_scanned'));
     }
 
