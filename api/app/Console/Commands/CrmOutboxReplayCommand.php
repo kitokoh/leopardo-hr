@@ -80,7 +80,7 @@ class CrmOutboxReplayCommand extends Command
                     $event->event_type,
                     (string) $event->company_id,
                     $event->attempts,
-                    $event->updated_at?->toDateTimeString() ?? '?',
+                    $event->updated_at->toDateTimeString(),
                 ));
                 $replayed++;
 

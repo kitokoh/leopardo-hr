@@ -194,6 +194,7 @@ class AccountingDocumentController extends Controller
     {
         $this->assertTenant($request, $document);
 
+        /** @var array{issue_date?: string|null, notes?: string|null, lines: array<array-key, array{description: string, quantity?: int|float|string|null, unit_price?: int|float|string|null, discount?: int|float|string|null, tax_id?: string|null}>} $validated */
         $validated = $request->validate([
             'issue_date' => ['nullable', 'date'],
             'notes' => ['nullable', 'string', 'max:2000'],
@@ -205,8 +206,34 @@ class AccountingDocumentController extends Controller
             'lines.*.tax_id' => ['nullable', 'string', 'max:60'],
         ]);
 
+        /** @var list<array{description: string, quantity?: float, unit_price?: float, discount?: float, tax_id?: string|null}> $lines */
+        $lines = [];
+        foreach (array_values($validated['lines']) as $line) {
+            /** @var array{description: string, quantity?: float, unit_price?: float, discount?: float, tax_id?: string|null} $normalizedLine */
+            $normalizedLine = ['description' => $line['description']];
+            if (isset($line['quantity'])) {
+                $normalizedLine['quantity'] = (float) $line['quantity'];
+            }
+            if (isset($line['unit_price'])) {
+                $normalizedLine['unit_price'] = (float) $line['unit_price'];
+            }
+            if (isset($line['discount'])) {
+                $normalizedLine['discount'] = (float) $line['discount'];
+            }
+            if (array_key_exists('tax_id', $line)) {
+                $normalizedLine['tax_id'] = $line['tax_id'];
+            }
+            $lines[] = $normalizedLine;
+        }
+
+        $payload = [
+            'issue_date' => $validated['issue_date'] ?? null,
+            'notes' => $validated['notes'] ?? null,
+            'lines' => $lines,
+        ];
+
         try {
-            $creditNote = $this->workflow->createCreditNote($document, $validated);
+            $creditNote = $this->workflow->createCreditNote($document, $payload);
         } catch (DocumentWorkflowException $exception) {
             return $this->workflowError($exception);
         }

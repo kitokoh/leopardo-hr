@@ -71,6 +71,7 @@ class AccountingTaxRateController extends Controller
 
     public function store(Request $request): JsonResponse
     {
+        /** @var array{code: string, label: string, rate: int|float|string, kind?: string|null, is_default?: bool|null, is_active?: bool|null} $validated */
         $validated = $request->validate([
             'code' => ['required', 'string', 'max:40'],
             'label' => ['required', 'string', 'max:120'],
@@ -82,7 +83,14 @@ class AccountingTaxRateController extends Controller
 
         $companyId = $this->companyId($request);
 
-        $rate = $this->taxRates->upsert($companyId, $validated);
+        $rate = $this->taxRates->upsert($companyId, [
+            'code' => $validated['code'],
+            'label' => $validated['label'],
+            'rate' => (float) $validated['rate'],
+            'kind' => is_string($validated['kind'] ?? null) ? $validated['kind'] : 'standard',
+            'is_default' => ($validated['is_default'] ?? false) === true,
+            'is_active' => (bool) ($validated['is_active'] ?? true),
+        ]);
 
         return response()->json([
             'id' => $rate->id,
