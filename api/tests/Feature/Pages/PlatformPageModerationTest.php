@@ -167,8 +167,8 @@ class PlatformPageModerationTest extends TestCase
         $otherPage = $pagesByCompany->get($other->id);
         $this->assertIsArray($ownerPage);
         $this->assertIsArray($otherPage);
-        $this->assertSame('chez-lea', $ownerPage['slug'] ?? null);
-        $this->assertSame('chez-lea-autre', $otherPage['slug'] ?? null);
+        $this->assertSame('chez-lea', $ownerPage['slug']);
+        $this->assertSame('chez-lea-autre', $otherPage['slug']);
         $this->assertSame(2, $response->json('meta.tenants_scanned'));
     }
 
