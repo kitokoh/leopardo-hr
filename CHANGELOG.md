@@ -7,6 +7,9 @@ Toutes les évolutions notables de ce projet sont documentées dans ce fichier.
 ### Dépendances de l’API
 
 - Les dépendances de construction du frontend API, dont Vite et PostCSS, sont actualisées avec leur verrouillage npm.
+### CI et dépendances de développement
+
+- Les actions GitHub de lint, sécurité, analyse PHP et Flutter, ainsi que Lighthouse, utilisent des versions maintenues.
 
 
 ### Administration plateforme mobile
