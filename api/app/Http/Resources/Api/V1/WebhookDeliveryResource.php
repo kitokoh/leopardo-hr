@@ -22,7 +22,7 @@ class WebhookDeliveryResource extends JsonResource
             'response_body' => $this->response_body,
             'duration_ms' => $this->duration_ms,
             'dead_lettered_at' => $this->dead_lettered_at?->toIso8601String(),
-            'delivered_at' => $this->delivered_at->toIso8601String(),
+            'delivered_at' => $this->delivered_at?->toIso8601String(),
         ];
     }
 }
