@@ -4,6 +4,10 @@ Toutes les évolutions notables de ce projet sont documentées dans ce fichier.
 
 ## [Unreleased] — isolation tenant et idempotence des paiements
 
+### Sauvegardes PostgreSQL
+
+- #10717 — La CI exécute le script de restauration avec six tables synthétiques sur PostgreSQL 16 isolé et vérifie la conservation des données source ainsi que le nettoyage de la cible.
+
 ### CI et dépendances de développement
 
 - Les actions GitHub de lint, sécurité, analyse PHP et Flutter, ainsi que Lighthouse, utilisent des versions maintenues.
