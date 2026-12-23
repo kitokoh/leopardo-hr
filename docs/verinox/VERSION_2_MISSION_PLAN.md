@@ -67,6 +67,10 @@ Les issues suivantes étaient ouvertes lors de la revue. Le détail et les crit�
 | #10525 | Suivre les quotas d’hébergement et les limites des fournisseurs |
 | #10524 | Rétablir une stack de développement saine ou documenter le blocage fournisseur |
 
+### Blocage confirmé sur parse5 (#10687)
+
+L’avis est corrigé dans parse5 8.1.1 ([GHSA-wp8c-jm64-5g84](https://github.com/advisories/GHSA-wp8c-jm64-5g84)). Le stack actuel Jest 30.5.2 → jest-environment-jsdom 30.5.2 → jsdom 26.1.0 → parse5 7.3.0 ne peut pas recevoir ce correctif par simple mise à jour transitive : l’environnement Jest déclare jsdom 26, tandis que jsdom 27+ passe à parse5 8 ESM, qui ne se charge pas correctement avec Jest 30 dans ce parcours ([compatibilité JSDOM/Jest](https://github.com/jsdom/jsdom/issues/4013)). JSDOM 31.3.0 demande Node 22.22.2+, alors que web-ci.yml exécute Node 20. Ne pas forcer un override. Garder #10687 ouverte jusqu’à une combinaison Jest/JSDOM compatible ou une décision de migration de l’environnement de test.
+
 Trois PR de dépendances sont également ouvertes : #10699 (Flutter/core), #10692 (dépendances PHP), #10691 (dépendances backend/frontend). Suivre leur CI et leur revue séparément ; ne pas les considérer comme fusionnées avant leur état réel.
 
 L’issue #10685 sur l’annuaire GitHub Pages est fermée et ne fait plus partie du reste à faire. Sa PR n’est pas un déploiement Verinox.
