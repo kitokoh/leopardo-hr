@@ -66,12 +66,10 @@ class NotPrivateUrl implements ValidationRule
             return false;
         }
 
-        // RFC 6761 special-use TLDs (`.test`, `.example`, `.invalid`) : non
-        // routables, réservés aux tests. En environnement de test uniquement,
-        // les accepter : ils ne peuvent par construction pointer vers aucune
-        // IP privée/réservée (zéro risque SSRF) et les fixtures utilisent ces
-        // hôtes fictifs (ex. `idp.example.com`, `app.leopardo.test`). En
-        // production, ils restent refusés (fail-closed, inchangé).
+        // Le domaine de documentation `example.com` (RFC 2606), les TLD de
+        // test `.test`, `.example`, `.invalid` (RFC 6761) et les fixtures
+        // `*.example.com` sont acceptés sans DNS uniquement en environnement
+        // `testing`; les autres environnements gardent la validation DNS.
         // `function_exists('app')` : les tests unitaires purs (sans bootstrap
         // Laravel) doivent conserver le comportement historique (fail-closed).
         // app() en contexte de test UNITAIRE pur renvoie le Container brut
@@ -92,6 +90,7 @@ class NotPrivateUrl implements ValidationRule
         if ($isTesting
             && (str_ends_with($host, '.test')
                 || str_ends_with($host, '.example')
+                || $host === 'example.com'
                 || str_ends_with($host, '.example.com')
                 || str_ends_with($host, '.invalid'))) {
             return true;

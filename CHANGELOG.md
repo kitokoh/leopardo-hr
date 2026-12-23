@@ -62,6 +62,7 @@ Toutes les évolutions notables de ce projet sont documentées dans ce fichier.
 
 ### Corrigé
 
+- La garde anti-SSRF accepte le domaine de documentation `example.com` uniquement en environnement de test, ce qui rend les tests de webhook indépendants du DNS sans assouplir la validation de production.
 - Le test du rapport POS fige l’horloge à midi afin que la clôture reste dans la journée rapportée après minuit UTC (#10661).
 - Les tests des scripts d’image immuable VDS et de lecture du manifeste de release sont exécutés dans Hygiene Guards (#10646).
 - Les anciennes routes tenant d’upgrade et de renouvellement ne peuvent plus activer un plan payant sans paiement vérifié. La résiliation Stripe ouvre le portail de facturation; les abonnements manuels gardent leur parcours de résiliation local.
