@@ -2,6 +2,7 @@
   border-block-end: 1px solid color-mix(in srgb, var(--surface-primary) 17%, var(--surface-bg));
   background: radial-gradient(ellipse at 85% 15%, color-mix(in srgb, var(--surface-accent) 19%, var(--surface-bg)), transparent 67%), var(--surface-bg);
 }
+.hero + :global(#surface-listings) { scroll-margin-block-start: 5rem; }
 .inner {
   box-sizing: border-box;
   margin-inline: auto;
