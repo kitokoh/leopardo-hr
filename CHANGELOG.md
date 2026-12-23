@@ -22,6 +22,7 @@ Toutes les évolutions notables de ce projet sont documentées dans ce fichier.
 - Les tenants peuvent configurer un relais SMTP transactionnel pour les notifications d’employés : secrets chiffrés, TLS obligatoire, hôte DNS public épinglé, test d’authentification avant activation et remise en brouillon après modification. Les e-mails transactionnels aux clients des autres verticales restent hors périmètre.
 ### Leopardo — remboursements, isolation et sauvegardes
 
+- La modération plateforme Pages charge le registre des sociétés en une requête bornée; les lectures restent isolées dans chaque tenant et les décisions passent par des FormRequests dédiées (#10723).
 - Les parcours publics de cagnottes réutilisent la même clé d’idempotence lors des reprises réseau; l’application mobile couvre aussi les fiches et réservations d’événements ainsi que la contribution aux cagnottes.
 - Le déploiement VDS garde `DB_URL` pour migrations et sauvegardes et injecte `DB_APP_URL` (`leopardo_app`, `NOSUPERUSER NOBYPASSRLS`) dans l’API, le worker et le scheduler; seule l’API reçoit l’URL de migration au démarrage, puis la retire avant FrankenPHP, et le rollback vérifie le healthcheck.
 - Les healthchecks Docker du worker et du scheduler vérifient respectivement `queue:work` et `schedule:work`, au lieu de sonder le port metrics Caddy absent de ces processus CLI; leur arrêt reçoit cinq minutes pour laisser finir un travail en cours.

@@ -17,6 +17,9 @@ use App\Modules\Pages\Domain\Models\PageModerationAudit;
 use App\Modules\Pages\Domain\Models\PageVerificationEvidence;
 use App\Modules\Pages\Domain\Models\PageVerificationRequest;
 use App\Modules\Pages\Domain\Services\PageVerificationService;
+use App\Modules\Pages\Interfaces\Api\V1\Requests\DecidePageVerificationRequest;
+use App\Modules\Pages\Interfaces\Api\V1\Requests\SuspendPageRequest;
+use App\Modules\Pages\Interfaces\Api\V1\Requests\UnsuspendPageRequest;
 use App\Support\PlatformCompanyLookup;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -177,11 +180,9 @@ final class PlatformPageController extends Controller
     /**
      * `POST /platform/pages/{company}/{page}/suspend` — motif obligatoire.
      */
-    public function suspend(Request $request, string $company, int $page): JsonResponse
+    public function suspend(SuspendPageRequest $request, string $company, int $page): JsonResponse
     {
-        $validated = $request->validate([
-            'reason' => ['required', 'string', 'in:'.implode(',', Page::SUSPENSION_REASONS)],
-        ]);
+        $validated = $request->validated();
 
         $target = PlatformCompanyLookup::findOrFail($company);
         $actor = $this->actor($request);
@@ -199,11 +200,9 @@ final class PlatformPageController extends Controller
     /**
      * `POST /platform/pages/{company}/{page}/unsuspend`.
      */
-    public function unsuspend(Request $request, string $company, int $page): JsonResponse
+    public function unsuspend(UnsuspendPageRequest $request, string $company, int $page): JsonResponse
     {
-        $validated = $request->validate([
-            'reason' => ['required', 'string', 'in:'.implode(',', PageVerificationRequest::DECISION_REASONS)],
-        ]);
+        $validated = $request->validated();
 
         $target = PlatformCompanyLookup::findOrFail($company);
         $actor = $this->actor($request);
@@ -224,12 +223,9 @@ final class PlatformPageController extends Controller
      * `decision` ∈ {approve, reject, dispute, revoke}. Le motif est validé par
      * le service de domaine (`DECISION_REASONS`), pas recopié ici.
      */
-    public function decideVerification(Request $request, string $company, int $page, int $requestId): JsonResponse
+    public function decideVerification(DecidePageVerificationRequest $request, string $company, int $page, int $requestId): JsonResponse
     {
-        $validated = $request->validate([
-            'decision' => ['required', 'string', 'in:approve,reject,dispute,revoke'],
-            'reason' => ['required', 'string', 'max:80'],
-        ]);
+        $validated = $request->validated();
 
         $target = PlatformCompanyLookup::findOrFail($company);
         $actor = $this->actor($request);
