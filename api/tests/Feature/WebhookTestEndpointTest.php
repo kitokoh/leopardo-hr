@@ -37,7 +37,7 @@ class WebhookTestEndpointTest extends TestCase
         parent::tearDown();
     }
 
-    private function makeEndpoint(string $url = 'https://example.com/hook', ?string $companyId = null): WebhookEndpoint
+    private function makeEndpoint(string $url = 'https://8.8.8.8/hook', ?string $companyId = null): WebhookEndpoint
     {
         if ($companyId === null) {
             /** @var \App\Core\Tenant\Domain\Models\Company $company */
@@ -63,7 +63,7 @@ class WebhookTestEndpointTest extends TestCase
         $endpoint = $this->makeEndpoint(companyId: $company->id);
 
         Http::fake([
-            'example.com/*' => Http::response('{"ok":true}', 200, ['Content-Type' => 'application/json']),
+            '8.8.8.8/*' => Http::response('{"ok":true}', 200, ['Content-Type' => 'application/json']),
         ]);
 
         Sanctum::actingAs($manager);
@@ -76,7 +76,7 @@ class WebhookTestEndpointTest extends TestCase
         $response->assertJsonStructure(['message', 'status', 'http_status', 'duration_ms', 'delivery']);
 
         Http::assertSent(function ($request): bool {
-            return str_contains($request->url(), 'example.com/hook')
+            return str_contains($request->url(), '8.8.8.8/hook')
                 && $request->hasHeader('X-Leopardo-Event', 'test')
                 && $request->hasHeader('Webhook-Signature');
         });
@@ -102,7 +102,7 @@ class WebhookTestEndpointTest extends TestCase
         $endpoint = $this->makeEndpoint(companyId: $company->id);
 
         Http::fake([
-            'example.com/*' => Http::response('boom', 500),
+            '8.8.8.8/*' => Http::response('boom', 500),
         ]);
 
         Sanctum::actingAs($manager);
