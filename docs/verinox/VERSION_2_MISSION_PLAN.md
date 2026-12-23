@@ -28,7 +28,7 @@ Le contrôle DNS du 23 décembre confirme que www.verinox.com.tr résout, mais q
 
 Le README de api/app/Modules/VerinoxCommerce indique que les commandes, services achetés, paiements et factures ne sont pas encore dans le périmètre livré. Les routes client existantes couvrent les comptes, invitations, support et préférences de notification. Les APIs Billing existantes ne donnent pas automatiquement accès aux identités client Verinox ; l’autorisation doit résoudre le compte Verinox côté serveur.
 
-La console d’administration dispose déjà d’un socle de connecteurs SMTP, WhatsApp et SSO, avec secrets write-only chiffrés. Les intégrations déclarées dans l’interface ne prouvent pas une livraison réelle : celle-ci reste à valider dans #10667. L’ajout d’un nouveau type de fournisseur demande une évolution du catalogue versionné côté backend.
+La console d’administration dispose déjà d’un socle de connecteurs SMTP, WhatsApp et SSO, avec secrets write-only chiffrés. L’espace tenant a aussi un formulaire de connecteurs généré depuis le catalogue versionné, qui permet de renseigner les connexions disponibles pour les tenants. Les intégrations déclarées dans les interfaces ne prouvent pas une livraison réelle : celle-ci reste à valider dans #10667. L’ajout d’un nouveau type de fournisseur demande une évolution du catalogue versionné côté backend.
 
 La configuration DNS des domaines personnalisés n’est pas une intégration réelle : PagesServiceProvider peut utiliser InMemoryCustomDomainProvider. Il faut un fournisseur DNS/SSL et une configuration d’exploitation vérifiables avant de promettre le provisionnement.
 
@@ -40,7 +40,7 @@ Le code courant contient déjà dans l’admin :
 - le parcours « mot de passe oublié » ;
 - des options de connexion Google et Microsoft.
 
-Leur interface et leurs routes API existent dans front/admin-dashboard et api. Le fournisseur SSO réellement configuré, les identifiants OAuth, les URL de retour autorisées, l’envoi réel des messages de récupération et la recette de bout en bout restent à vérifier avec les configurations de test. Ne pas déclarer ces parcours opérationnels en production sur la seule présence des écrans.
+Leur interface et leurs routes API existent dans front/admin-dashboard et api. Le fournisseur SSO réellement configuré, les identifiants OAuth, les URL de retour autorisées, l’envoi réel des messages de récupération et la recette de bout en bout restent à vérifier avec les configurations de test. Google et Microsoft sont les seuls fournisseurs de connexion choisis dans le catalogue actuel ; aucun troisième fournisseur n’est précisé. Ne pas déclarer ces parcours opérationnels en production sur la seule présence des écrans.
 
 ### Frontières du monorepo
 
@@ -126,7 +126,7 @@ Dans les deux cas, prix et taxes sont calculés côté serveur ; secrets chiffr�
 | Décider si Verinox a un backend séparé | Décision documentée : garder le backend Laravel modulaire partagé | Réévaluer seulement sur besoin mesuré d’isolation, résidence ou charge |
 | Profil opérateur, changement du mot de passe et récupération | Écrans et routes présentes dans le dépôt | Vérifier l’envoi réel et le parcours de bout en bout sur comptes de test |
 | Connexion Google/Microsoft | UI et routes d’authentification présentes | Configurer les fournisseurs et prouver les callbacks sur environnement de test |
-| Connecteurs SMTP/WhatsApp/SSO configurables | Socle de catalogue, administration et secrets write-only présent | #10667 valide la livraison effective ; un nouveau fournisseur exige une évolution de catalogue |
+| Connecteurs plateforme et tenant (SMTP/WhatsApp) et SSO opérateur | Catalogue, formulaires, APIs et secrets write-only présents | #10667 valide la livraison effective ; un nouveau fournisseur exige une évolution de catalogue |
 | Paiement entrant plateforme/tenant et achat client | Pas encore livré ; cadré par #10665/#10666 | Réaliser les deux destinations et le checkout avec PSP sandbox |
 | Services, e-mail professionnel et facturation dans l’app Verinox | Pas encore livré ; cadré par #10702 | Développer après contrat serveur et adaptateurs |
 | Kit de vidéos et prompts marketing Verinox (#10580/#10581) | PR #10581 fusionnée le 17 décembre : brief, scripts turcs, prompts vidéo/voix off et garde-fous de promesse présents dans docs/marketing/verinox | Vérifier URLs et CTA au montage final ; aucun ticket marketing ouvert à reprendre |
