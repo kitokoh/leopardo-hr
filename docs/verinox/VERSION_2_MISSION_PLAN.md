@@ -127,6 +127,8 @@ Dans les deux cas, prix et taxes sont calculés côté serveur ; secrets chiffr�
 | Connecteurs SMTP/WhatsApp/SSO configurables | Socle de catalogue, administration et secrets write-only présent | #10667 valide la livraison effective ; un nouveau fournisseur exige une évolution de catalogue |
 | Paiement entrant plateforme/tenant et achat client | Pas encore livré ; cadré par #10665/#10666 | Réaliser les deux destinations et le checkout avec PSP sandbox |
 | Services, e-mail professionnel et facturation dans l’app Verinox | Pas encore livré ; cadré par #10702 | Développer après contrat serveur et adaptateurs |
+| Kit de vidéos et prompts marketing Verinox (#10580/#10581) | PR #10581 fusionnée le 17 décembre : brief, scripts turcs, prompts vidéo/voix off et garde-fous de promesse présents dans docs/marketing/verinox | Vérifier URLs et CTA au montage final ; aucun ticket marketing ouvert à reprendre |
+| Branches locales inconnues (#10534) et idempotence Verinox (#10663/#10671) | Les travaux tenant/paiements (#10513), reconstruction Verinox (#10602), E2E auth (#10520), sécurité (#10517) et idempotence (#10662) sont déjà fusionnés. La PR #10671 est fermée comme redondante ; sa branche restante pointe sur un commit documentaire. | Ne pas reprendre ni fusionner une branche obsolète ; la migration d’idempotence est déjà dans main |
 | Ancien panel Verinox | Toujours visible à l’URL historique observée | Garder l’ancienne route tant que #10664/#10677 et la recette ne sont pas clos |
 | Annuaire GitHub Pages #10685 | Fermé | Rien à reprendre dans ce plan |
 
