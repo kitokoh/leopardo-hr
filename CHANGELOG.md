@@ -17,6 +17,7 @@ Toutes les évolutions notables de ce projet sont documentées dans ce fichier.
 
 ### Verinox — refonte en cours
 
+- Le pont des anciennes URL du panel couvre aussi les factures officielles, mouvements de compte, moyens de paiement et devis; les filtres de service et le contexte UUID d’un ticket sont conservés uniquement sur leurs routes prévues. Les écrans non migrés restent signalés sans afficher de données fictives (#10677).
 - Les notifications de réservation voyageur peuvent utiliser les connecteurs SMTP et WhatsApp actifs du tenant si le client a donné un consentement explicite non révoqué; les messages WhatsApp utilisent un modèle Utility et les résultats sont journalisés. Les autres verticales marketplace restent à raccorder.
 - Les tenants peuvent configurer un relais SMTP transactionnel pour les notifications d’employés : secrets chiffrés, TLS obligatoire, hôte DNS public épinglé, test d’authentification avant activation et remise en brouillon après modification. Les e-mails transactionnels aux clients des autres verticales restent hors périmètre.
 ### Leopardo — remboursements, isolation et sauvegardes
