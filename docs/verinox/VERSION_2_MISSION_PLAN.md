@@ -1,73 +1,153 @@
-# Verinox v2 — plan de travail consolidé
+# Plan Verinox v2 et registre des missions actives
 
-## But
+État vérifié le 23 décembre 2026 dans le panneau Verinox, le dépôt et GitHub.
+Issues de suivi : #10703 (ce registre), #10702 (mobile client), puis les issues liées dans le tableau.
+Ce plan ne déclenche aucun déploiement.
 
-Remplacer progressivement le parcours Verinox actuel par trois surfaces distinctes : vitrine publique, console client web/mobile et console opérateur. La bascule n'est prête qu'après vérification des parcours et des dépendances de production. Aucun déploiement de production n'est inclus dans ce plan.
+## But de la nouvelle version
+
+Remplacer progressivement le parcours Verinox actuel par trois surfaces distinctes :
+
+1. la vitrine publique, pour présenter et vendre les offres ;
+2. la console client web et mobile, pour les services, boîtes e-mail, factures, paiements, notifications et support ;
+3. la console opérateur web et mobile, pour les comptes, les offres, les connecteurs, les paiements reçus et les opérations.
+
+Le backend reste le monolithe modulaire Laravel partagé. VerinoxCommerce porte les règles propres à Verinox et appelle les propriétaires communs de l’identité, des permissions, de la facturation, des paiements et des connecteurs par des contrats explicites. Une API ou base séparée ne sera envisagée que si un besoin mesuré d’isolation, de résidence des données ou de charge la justifie.
 
 ## État constaté
 
-### Panel Verinox actuellement visible
+### Panel Verinox observé
 
-Le panel client actuel regroupe les services, domaines, hébergement/VDS, e-mail, notifications, support et les rubriques de facturation (factures, factures officielles, mouvements, cartes et devis). Dans l'espace ouvert pendant l'audit, le filtre E‑Posta indique qu'aucun service e-mail n'est actif pour ce compte.
+Le panel ouvert pendant la revue est l’espace client historique sous www.verinox.com.tr/panel. Il présente des rubriques de services, domaines, hébergement/VDS, e-mail, notifications, support et comptabilité (factures, factures officielles, transactions, cartes et devis). Le compte ouvert ne possède pas de service e-mail actif ; aucune donnée de paiement n’est reproduite dans ce plan.
 
-### Nouvelle application mobile client
+La nouvelle app front/mobile_apps/verinox_customer existe et couvre les comptes, le support, les notifications et le profil. Elle ne propose pas encore les parcours Services, E-mail et Facturation.
 
-`front/mobile_apps/verinox_customer` existe et dispose de connexion, comptes d'entreprise, support, notifications et profil. Sa navigation actuelle n'a pas d'écran Services, E‑mail ou Facturation.
+### Backend et connecteurs
 
-`api/app/Modules/VerinoxCommerce/README.md` précise que commandes, services achetés, paiements et factures sont hors du périmètre actuel. Les routes client de `api/routes/modules/verinox_commerce.php` couvrent comptes, invitations, support et préférences de notification; elles ne couvrent pas ces trois capacités.
+Le README de api/app/Modules/VerinoxCommerce indique que les commandes, services achetés, paiements et factures ne sont pas encore dans le périmètre livré. Les routes client existantes couvrent les comptes, invitations, support et préférences de notification. Les APIs Billing existantes ne donnent pas automatiquement accès aux identités client Verinox ; l’autorisation doit résoudre le compte Verinox côté serveur.
 
-Les APIs Billing existantes sont principalement sous l'identité d'un tenant Leopardo. Elles ne donnent pas à elles seules une autorisation à une identité Verinox; leur réutilisation doit passer par des contrats explicites, avec vérification de l'appartenance au compte Verinox.
+La console d’administration dispose déjà d’un socle de connecteurs SMTP, WhatsApp et SSO, avec secrets write-only chiffrés. Les intégrations déclarées dans l’interface ne prouvent pas une livraison réelle : celle-ci reste à valider dans #10667. L’ajout d’un nouveau type de fournisseur demande une évolution du catalogue versionné côté backend.
 
-### Connecteurs et administration
+La configuration DNS des domaines personnalisés n’est pas une intégration réelle : PagesServiceProvider peut utiliser InMemoryCustomDomainProvider. Il faut un fournisseur DNS/SSL et une configuration d’exploitation vérifiables avant de promettre le provisionnement.
 
-La console admin possède déjà une configuration de connecteurs avec secrets write-only pour SMTP et WhatsApp, ainsi que les identifiants SSO Google/Microsoft. Le catalogue est versionné par le backend; ajouter un nouveau fournisseur demande encore du code et une mise à jour du catalogue.
+### Administration de plateforme déjà présente
 
-La configuration des domaines personnalisés n'est pas une intégration DNS de production : `PagesServiceProvider` retombe actuellement sur `InMemoryCustomDomainProvider`. Le panel client historique affiche des instructions DNS et des états de service, mais cela ne signifie pas que la nouvelle plateforme provisionne ces services.
+Le code courant contient déjà dans l’admin :
+- le changement des nom et e-mail du compte opérateur ;
+- le changement du mot de passe ;
+- le parcours « mot de passe oublié » ;
+- des options de connexion Google et Microsoft.
 
-## Ordre d'exécution
+Leur interface et leurs routes API existent dans front/admin-dashboard et api. Le fournisseur SSO réellement configuré, les identifiants OAuth, les URL de retour autorisées, l’envoi réel des messages de récupération et la recette de bout en bout restent à vérifier avec les configurations de test. Ne pas déclarer ces parcours opérationnels en production sur la seule présence des écrans.
 
-### P0 — Fermer les décisions et dépendances de mise en production
+### Frontières du monorepo
 
-1. **Origines et DNS (#10664)** : fixer les origines publiques client/opérateur, configurer DNS/certificats/hébergement, vérifier les variables API/BFF et définir la transition de `/panel`. Garder le contrôle de production séparé de la préparation locale.
-2. **Offre et règles financières (#10665)** : préciser la gratuité de première année, la facturation à partir de la deuxième année, le sens de l'option à vie, les devises, taxes, remboursements et frais des services. Cible déjà demandée : distinguer la licence logicielle des coûts récurrents de domaines, VDS, hébergement, e-mail et fournisseurs.
-3. **Vendeurs et accès opérateur** : choisir les fournisseurs réellement utilisés pour les boîtes e-mail et services, leurs APIs documentées, les comptes de test et les propriétaires des identifiants. Ne pas saisir de secrets de production dans le dépôt.
+Les limites entre vitrine publique, console client, console opérateur, front parapluie et backend sont déjà consignées dans ARCHITECTURE.md et le registre des workspaces. Garder ces espaces, sessions, routes et builds isolés. Les fronts ne lisent pas directement les tables de modules. Cette décision ne demande pas un second backend Verinox.
 
-### P1 — Construire la boucle client complète
+## Registre GitHub vérifié
 
-4. **Catalogue, commande et encaissement (#10666)** : prix/version calculés côté serveur, commande idempotente, checkout PSP, validation par webhook signé, factures et historique. Aucun écran client ne doit pouvoir déclarer un paiement réussi lui-même.
-5. **Provisionnement et exploitation (#10672)** : contrats d'adaptateur par famille (domaines/DNS, hébergement, VDS, sauvegardes, e-mail), états de provisionnement/renouvellement/suspension, erreurs récupérables et journal opérateur. Pas de second backend Verinox.
-6. **Application mobile client (#10702)** : ajouter Services, E‑mail professionnel et Facturation à l'app existante. Utiliser les APIs account-scoped ci-dessus, avec contrôle d'accès côté serveur pour chaque requête et action.
-7. **Routes historiques (#10677)** : couvrir les liens profonds du panel historique vers la nouvelle console, notamment services, DNS/domaines, factures, notifications et support, sans rediriger vers une page qui prétendrait offrir une fonction absente.
+Les issues suivantes étaient ouvertes lors de la revue. Le détail et les critères d’acceptation restent dans chaque issue.
 
-### P1/P2 — Valider et distribuer les autres chantiers actifs
+| Issue | Travail restant |
+| --- | --- |
+| #10703 | Maintenir ce registre consolidé et daté |
+| #10702 | Étendre l’app mobile client aux services, e-mail professionnel et facturation |
+| #10687 | Corriger l’avis de sécurité parse5 pour les tests web |
+| #10683 | Vérifier les builds et liens pros de Rouvana, Pharmax et Rimaya |
+| #10680 | Vérifier les builds et liens pros de Tijaroq et Daryli |
+| #10677 | Cartographier et migrer les routes profondes historiques du panel |
+| #10672 | Connecter le catalogue aux fournisseurs et exploiter les services achetés |
+| #10669 | Préparer les versions signées Android et iOS des apps Verinox |
+| #10667 | Prouver la livraison réelle e-mail/WhatsApp et les préférences |
+| #10666 | Mettre en place commande, abonnements, paiements, factures et destinations de réception |
+| #10665 | Faire valider l’offre, la gratuité de la première année, le renouvellement et l’option à vie |
+| #10664 | Rendre les origines client/opérateur accessibles et cadrer DNS, certificats et transition |
+| #10646 | Prouver la promotion et le retour arrière VDS par digest |
+| #10645 | Exécuter la recette navigateur Zeat/Gvoyage isolée |
+| #10525 | Suivre les quotas d’hébergement et les limites des fournisseurs |
+| #10524 | Rétablir une stack de développement saine ou documenter le blocage fournisseur |
 
-8. **Notifications réelles (#10667)** : valider SMTP, worker, WhatsApp, modèle approuvé, opt-in, retries et idempotence avec une destination de test contrôlée.
-9. **Distribution mobile (#10669)** : identifiants Android/iOS, projets Firebase, comptes stores, signatures protégées et publication sur piste de test. Cette tâche vient après les parcours fonctionnels.
-10. **Zeat/Gvoyage (#10645)** : recette isolée Playwright avec comptes/OTP de test, sans faux positifs ni cible de production.
-11. **Promotion/rollback VDS (#10646)** : garder les contrôles digest/manifeste dans la CI et obtenir une preuve de promotion/retour arrière dans la fenêtre de release autorisée.
-12. **Apps publiques (#10680, #10683)** : le code de liens est fusionné; conserver ces issues ouvertes jusqu'à la vérification des builds rendus et de la destination réelle de chaque parcours.
-13. **Annuaire GitHub Pages (#10685, PR #10686)** : revue encore requise; sa fusion publie GitHub Pages. Elle reste distincte de tout déploiement Verinox.
-14. **Avis parse5 (#10687)** : vérifier une mise à niveau compatible Jest/JSDOM, mettre à jour le lockfile et valider la suite avant clôture.
+Trois PR de dépendances sont également ouvertes : #10699 (Flutter/core), #10692 (dépendances PHP), #10691 (dépendances backend/frontend). Suivre leur CI et leur revue séparément ; ne pas les considérer comme fusionnées avant leur état réel.
 
-## Contrat mobile client à livrer dans #10702
+L’issue #10685 sur l’annuaire GitHub Pages est fermée et ne fait plus partie du reste à faire. Sa PR n’est pas un déploiement Verinox.
 
-- **Services** : liste et détail avec produit, domaine/identifiant, état réel, date de renouvellement, tâches permises selon la famille et chemin vers l'aide. Les actions VDS destructives restent confirmées et auditées.
-- **E-mail professionnel** : boîtes et quotas par service; création/suspension si le fournisseur le permet; récupération/réinitialisation sécurisée du mot de passe; domaines et état DNS; aucune réapparition d'un mot de passe après création.
-- **Facturation** : liste des factures, statut, montant/devise/date d'échéance, détail et PDF; payer une facture impayée par checkout PSP; afficher le résultat seulement après confirmation serveur; historique de paiement et reçu.
-- **Autorisations** : seuls les rôles explicitement habilités peuvent acheter, payer ou modifier des services. Chaque API résout le compte et vérifie l'appartenance active; un UUID fourni par l'app n'est jamais une autorisation.
-- **Fiabilité** : clés d'idempotence pour mutations, webhooks signés, absence de PAN/CVV dans les logs ou la base, tests d'isolation inter-comptes, états vide/chargement/erreur, liens profonds et accessibilité.
+## Ordre de livraison
 
-## Dépendances qui ne sont pas du travail d'interface
+### 1. Débloquer offre, origines et décisions financières
 
-- Le panneau web fournisseur observé n'expose pas dans ce dépôt les APIs de gestion des services, boîtes e-mail et factures. Les parcours doivent être raccordés à un fournisseur choisi et à ses identifiants de test avant d'être déclarés fonctionnels.
-- Les origines `panel`/`ops`, DNS et publication opérateur restent un blocage de recette (#10664).
-- Les véritables notifications et la distribution signée demandent comptes/identifiants externes (#10667, #10669).
-- Les anciennes routes ne doivent être basculées qu'après présence et vérification de leurs destinations (#10677).
+- #10665 : préciser le prix SaaS, l’année offerte, le début de facturation en année 2, le périmètre exact de l’option à vie, les devises, taxes, annulations et remboursements.
+- #10664 : faire correspondre les origines réelles, DNS, certificats, projets d’hébergement, BFF/API et documentation ; prévoir une transition de /panel qui préserve les liens et les sessions.
+- Choisir les PSP, fournisseurs de domaine/hébergement/VDS/e-mail, leurs comptes sandbox et responsables. Garder les offres fermées tant que ces choix et les règles métier ne sont pas validés.
 
-## Définition de « prêt à remplacer l'ancien panel »
+### 2. Livrer l’encaissement et les destinations de paiement
 
-1. Toutes les tâches P0 et P1 de ce plan sont clôturées ou documentées avec un blocage externe nommé et daté.
-2. Les parcours web et mobile de connexion, service, e-mail, facture/paiement, support et notifications passent en recette isolée avec des comptes de test.
-3. Chaque action sensible est autorisée par le backend, auditée et idempotente; aucun état de paiement ou de provisionnement n'est simulé.
-4. Les origines client et opérateur sont accessibles et vérifiées; la stratégie de liens profonds est testée.
-5. Une décision de bascule distincte autorise le déploiement. La préparation de code/CI ne vaut pas autorisation de production.
+Dans #10666, distinguer sans ambiguïté les deux flux et leurs propriétaires :
+
+- **Abonnement payé à Verinox** : l’administration de la plateforme configure la destination de réception et les identifiants PSP de la plateforme.
+- **Service vendu par un tenant à son client** : le tenant configure sa propre destination et ses identifiants, isolés des autres tenants.
+- **Paiement par le client final** : le client règle le service dans la vitrine/console web, puis dans l’app mobile.
+
+Dans les deux cas, prix et taxes sont calculés côté serveur ; secrets chiffrés ; commandes idempotentes ; webhooks signés ; états, factures, remboursements et rapprochement audités. L’interface ne peut jamais déclarer un paiement réussi. Ne pas stocker les numéros de carte ou codes de sécurité.
+
+### 3. Relier l’achat aux services réellement fournis
+
+- #10672 : adaptateurs et cycle d’exploitation pour domaines/DNS, hébergement, VDS, sauvegardes et e-mail.
+- Gérer les états d’attente, provisionnement, renouvellement, suspension, restauration, annulation et incident sans double action.
+- Présenter au client et à l’opérateur uniquement l’état confirmé par le fournisseur. Ajouter une recette sandbox qui ne crée pas de service payant réel.
+- #10667 : vérifier l’envoi SMTP et WhatsApp, les workers, modèles autorisés, consentements, retours fournisseur, retries et désinscription.
+
+### 4. Compléter les parcours client web et mobile
+
+- #10702 : ajouter à l’app mobile les services, les boîtes et quotas d’e-mail, la facturation, les paiements et les reçus sur des contrats API account-scoped.
+- Tout accès et toute action vérifient côté serveur l’appartenance au compte et le rôle ; un UUID fourni par le client n’est pas une autorisation.
+- #10677 : associer chaque lien historique à un écran réel, une destination précise ou une indisponibilité explicite ; couvrir query parameters, connexion, permissions et sessions expirées.
+- Garder support, profil et notifications existants ; aucun montant, facture, état ou action ne doit être simulé.
+
+### 5. Valider les autres missions ouvertes
+
+- #10680 et #10683 : vérifier les builds rendus et les destinations des liens vers les espaces professionnels des fronts publics.
+- #10645 : recette Zeat/Gvoyage isolée, avec comptes de test et preuves reproductibles.
+- #10646 : preuve de promotion puis rollback VDS à digest identique dans la fenêtre autorisée.
+- #10524 et #10525 : stabiliser la stack dev et surveiller la consommation ; les services suspendus ou quotas ne doivent pas être masqués par une fausse recette.
+- #10687 et les PR #10699/#10692/#10691 : traiter sécurité et dépendances après validation de leur CI.
+- #10669 : préparer Firebase, identifiants store et signature des deux apps, puis piste de test interne. Les APK debug ne prouvent pas la distribution.
+
+## Vérification des missions antérieures
+
+| Mission | État constaté | Suite |
+| --- | --- | --- |
+| Séparer les workspaces web par audience et préciser les limites du monorepo | Documenté dans ARCHITECTURE.md et le registre des workspaces | Conserver les gardes et vérifier chaque workspace touché |
+| Décider si Verinox a un backend séparé | Décision documentée : garder le backend Laravel modulaire partagé | Réévaluer seulement sur besoin mesuré d’isolation, résidence ou charge |
+| Profil opérateur, changement du mot de passe et récupération | Écrans et routes présentes dans le dépôt | Vérifier l’envoi réel et le parcours de bout en bout sur comptes de test |
+| Connexion Google/Microsoft | UI et routes d’authentification présentes | Configurer les fournisseurs et prouver les callbacks sur environnement de test |
+| Connecteurs SMTP/WhatsApp/SSO configurables | Socle de catalogue, administration et secrets write-only présent | #10667 valide la livraison effective ; un nouveau fournisseur exige une évolution de catalogue |
+| Paiement entrant plateforme/tenant et achat client | Pas encore livré ; cadré par #10665/#10666 | Réaliser les deux destinations et le checkout avec PSP sandbox |
+| Services, e-mail professionnel et facturation dans l’app Verinox | Pas encore livré ; cadré par #10702 | Développer après contrat serveur et adaptateurs |
+| Ancien panel Verinox | Toujours visible à l’URL historique observée | Garder l’ancienne route tant que #10664/#10677 et la recette ne sont pas clos |
+| Annuaire GitHub Pages #10685 | Fermé | Rien à reprendre dans ce plan |
+
+## Dépendances externes et informations à rendre configurables
+
+- DNS, certificats et projets d’hébergement pour les origines client/opérateur.
+- Comptes PSP sandbox, statut marchand, devise et coordonnées de versement séparés pour la plateforme et chaque tenant.
+- Fournisseurs de domaines, hébergement/VDS, stockage et e-mail avec APIs et environnements sandbox.
+- Domaine e-mail et enregistrements DNS (MX, SPF, DKIM, DMARC) nécessaires à la livraison.
+- Paramètres OAuth Google/Microsoft, identifiants et URL de retour autorisées.
+- Comptes Firebase/Play/App Store et clés de signature conservées dans un coffre de release.
+- Accès de mesure aux quotas des fournisseurs ; les clés Neon absentes restent un indicateur non mesuré dans #10525.
+
+Les interfaces d’administration peuvent rendre configurables les paramètres prévus par un contrat fournisseur. Elles ne peuvent pas remplacer les comptes marchands, la validation légale, l’activation d’un produit fournisseur ou des secrets réels. Ne jamais ajouter ces secrets au dépôt.
+
+## Critères de remplacement de l’ancien panel
+
+La nouvelle version ne peut remplacer l’ancien parcours que lorsque :
+
+1. les décisions de #10665 et les origines de #10664 sont validées ;
+2. les parcours commandes, paiements plateforme/tenant, factures et remboursements de #10666 passent avec un PSP sandbox ;
+3. les services, e-mails et notifications affichent l’état confirmé des fournisseurs (#10672, #10667) ;
+4. les consoles web et mobile client couvrent les parcours du panel, avec autorisation par compte et tests inter-comptes ;
+5. chaque route historique possède une destination vérifiée (#10677) ;
+6. les parcours opérateur et les comptes de test sont vérifiés sur les origines séparées ;
+7. les preuves et blocages restants sont inscrits dans les issues et la matrice de capacités.
+
+Une préparation locale, une CI verte, un écran présent ou un paiement simulé ne suffisent pas. La bascule et le déploiement restent une décision distincte ; aucun déploiement de production n’est inclus dans ce travail.
