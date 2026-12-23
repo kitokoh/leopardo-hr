@@ -66,7 +66,7 @@ class KioskController extends Controller
 
     private function doRegister(Request $request, Company $company, Employee $actor): JsonResponse
     {
-        /** @var array{name: string, location_label?: string|null, biometric_mode?: string|null, trusted_device_label?: string|null, punch_methods?: array<array-key, mixed>|null, site_id?: int|string|null} $validated */ $validated = $request->validate([
+        $validated = $request->validate([
             'name' => ['required', 'string', 'max:100'],
             'location_label' => ['nullable', 'string', 'max:120'],
             'biometric_mode' => ['nullable', 'in:fingerprint,face,mixed'],
@@ -77,7 +77,7 @@ class KioskController extends Controller
             // BIO-005 (#6766) : site d'affectation (fixé au provisioning).
             'site_id' => ['nullable', 'integer'],
         ]);
-
+        /** @var array{name: string, location_label?: string|null, biometric_mode?: string|null, trusted_device_label?: string|null, punch_methods?: array<array-key, mixed>|null, site_id?: int|string|null} $validated */
         // #7962 — la création, la normalisation de la matrice de méthodes et la
         // garde fail-closed de provisioning vivent dans l'Action ; le
         // contrôleur ne fait plus que l'orchestration HTTP.

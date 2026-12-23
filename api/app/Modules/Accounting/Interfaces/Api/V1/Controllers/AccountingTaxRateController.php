@@ -71,7 +71,7 @@ class AccountingTaxRateController extends Controller
 
     public function store(Request $request): JsonResponse
     {
-        /** @var array{code: string, label: string, rate: int|float|string, kind?: string|null, is_default?: bool|null, is_active?: bool|null} $validated */ $validated = $request->validate([
+        $validated = $request->validate([
             'code' => ['required', 'string', 'max:40'],
             'label' => ['required', 'string', 'max:120'],
             'rate' => ['required', 'numeric', 'min:0', 'max:100'],
@@ -79,7 +79,7 @@ class AccountingTaxRateController extends Controller
             'is_default' => ['nullable', 'boolean'],
             'is_active' => ['nullable', 'boolean'],
         ]);
-
+        /** @var array{code: string, label: string, rate: int|float|string, kind?: string|null, is_default?: bool|null, is_active?: bool|null} $validated */
         $companyId = $this->companyId($request);
 
         $rate = $this->taxRates->upsert($companyId, $validated);
@@ -98,14 +98,14 @@ class AccountingTaxRateController extends Controller
     {
         $this->assertOwnedByTenant($request, $taxRate);
 
-        /** @var array{label?: string, rate?: int|float|string, kind?: string, is_default?: bool, is_active?: bool} $validated */ $validated = $request->validate([
+        $validated = $request->validate([
             'label' => ['sometimes', 'string', 'max:120'],
             'rate' => ['sometimes', 'numeric', 'min:0', 'max:100'],
             'kind' => ['sometimes', 'string', 'in:standard,reduced,super_reduced,zero,exempt'],
             'is_default' => ['sometimes', 'boolean'],
             'is_active' => ['sometimes', 'boolean'],
         ]);
-
+        /** @var array{label?: string, rate?: int|float|string, kind?: string, is_default?: bool, is_active?: bool} $validated */
         $updated = $this->taxRates->upsert($this->companyId($request), [
             'code' => $taxRate->code,
             'label' => $validated['label'] ?? $taxRate->label,

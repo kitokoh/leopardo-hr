@@ -75,8 +75,8 @@ class AnnotationReader
             $matches = [];
             if (preg_match('/^@(\w+)(.*)/', $line, $matches) === 1) {
                 $matches = (array) $matches;
-                $currentTag = (string) ($matches[1] ?? '');
-                $value = trim((string) ($matches[2] ?? ''));
+                $currentTag = (string) $matches[1];
+                $value = trim((string) $matches[2]);
 
                 switch ($currentTag) {
                     case 'title':
@@ -86,7 +86,12 @@ class AnnotationReader
                         $annotations['description'] = $value;
                         break;
                     case 'permission':
-                        $annotations['permissions'][] = $value;
+                        $permissions = $annotations['permissions'] ?? [];
+                        if (! is_array($permissions)) {
+                            $permissions = [];
+                        }
+                        $permissions[] = $value;
+                        $annotations['permissions'] = $permissions;
                         break;
                     case 'mobile':
                         $annotations['mobile_compatible'] = $value !== 'false';
@@ -95,10 +100,20 @@ class AnnotationReader
                         $annotations['ui_type'] = $value;
                         break;
                     case 'param':
-                        $annotations['parameters'][] = $this->parseParamTag($value);
+                        $parameters = $annotations['parameters'] ?? [];
+                        if (! is_array($parameters)) {
+                            $parameters = [];
+                        }
+                        $parameters[] = $this->parseParamTag($value);
+                        $annotations['parameters'] = $parameters;
                         break;
                     case 'response':
-                        $annotations['responses'][] = $this->parseResponseTag($value);
+                        $responses = $annotations['responses'] ?? [];
+                        if (! is_array($responses)) {
+                            $responses = [];
+                        }
+                        $responses[] = $this->parseResponseTag($value);
+                        $annotations['responses'] = $responses;
                         break;
                 }
             } elseif ($currentTag === null) {
@@ -174,12 +189,12 @@ class AnnotationReader
         $matches = [];
         if (preg_match('/^(\S+)\s+\$(\w+)\s*(.*)/', $value, $matches) === 1) {
             $matches = (array) $matches;
-            $type = (string) ($matches[1] ?? '');
-            $description = (string) ($matches[3] ?? '');
+            $type = (string) $matches[1];
+            $description = (string) $matches[3];
 
             return [
                 'type' => $type,
-                'name' => (string) ($matches[2] ?? ''),
+                'name' => (string) $matches[2],
                 'description' => $description,
                 'required' => ! str_contains($type, '?') && ! str_contains($description, 'optional'),
             ];
@@ -197,9 +212,10 @@ class AnnotationReader
         $matches = [];
         if (preg_match('/^(\d+)\s+(.*)/', $value, $matches) === 1) {
             $matches = (array) $matches;
+
             return [
-                'status_code' => (int) ($matches[1] ?? 0),
-                'description' => (string) ($matches[2] ?? ''),
+                'status_code' => (int) $matches[1],
+                'description' => (string) $matches[2],
             ];
         }
 
