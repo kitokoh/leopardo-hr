@@ -61,7 +61,7 @@ Après la fusion de la PR #10704, les issues suivantes restent ouvertes. Le dét
 | #10669 | Préparer les versions signées Android et iOS des apps Verinox |
 | #10667 | Prouver la livraison réelle e-mail/WhatsApp et les préférences |
 | #10666 | Mettre en place commande, abonnements, paiements, factures et destinations de réception |
-| #10665 | Faire valider l’offre, la gratuité de la première année, le renouvellement et l’option à vie |
+| #10665 | Confirmer prix, vendeur, devise et règles financières de l’offre SaaS |
 | #10664 | Rendre les origines client/opérateur accessibles et cadrer DNS, certificats et transition |
 | #10646 | Prouver la promotion et le retour arrière VDS par digest |
 | #10645 | Exécuter la recette navigateur Zeat/Gvoyage isolée |
@@ -72,7 +72,7 @@ Après la fusion de la PR #10704, les issues suivantes restent ouvertes. Le dét
 
 L’avis est corrigé dans parse5 8.1.1 ([GHSA-wp8c-jm64-5g84](https://github.com/advisories/GHSA-wp8c-jm64-5g84)). Le stack actuel Jest 30.5.2 → jest-environment-jsdom 30.5.2 → jsdom 26.1.0 → parse5 7.3.0 ne peut pas recevoir ce correctif par simple mise à jour transitive : l’environnement Jest déclare jsdom 26, tandis que jsdom 27+ passe à parse5 8 ESM, qui ne se charge pas correctement avec Jest 30 dans ce parcours ([compatibilité JSDOM/Jest](https://github.com/jsdom/jsdom/issues/4013)). JSDOM 31.3.0 déclare les moteurs Node.js `^22.22.2 || ^24.15.0 || >=26.0.0`, alors que web-ci.yml exécute Node 20. Ne pas forcer un override. Garder #10687 ouverte jusqu’à une combinaison Jest/JSDOM compatible ou une décision de migration de l’environnement de test.
 
-Trois PR de dépendances sont également ouvertes : #10699 (Flutter/core), #10692 (dépendances PHP), #10691 (dépendances backend/frontend). Le 23 décembre, #10691 a été resynchronisée avec `main` : ses contrôles CI passent, mais l’intégration Cloudflare Workers a échoué et la revue GitHub est encore requise. #10699 attend encore une vérification macOS et #10692 attend le job backend PostgreSQL/Redis. Suivre leur CI séparément ; aucune n’est fusionnée à ce stade.
+État des PR Verinox au 23 décembre : #10699 (Flutter/core) a été fusionnée et son workflow Mobile Apps CI a fini vert après une reprise suite à une limite temporaire Maven Central. #10692 reste ouverte avec des échecs des suites backend sur cinq tests webhook; #10707 ajoute l’exception strictement limitée à `example.com` en environnement de test, ses autres contrôles sont verts et sa couverture PostgreSQL tourne encore. #10691 reste ouverte : l’installation npm et `vite build` en local passent sur Vite 8.4.4, mais la vérification externe Cloudflare Workers est rouge et la revue GitHub manque. Aucune de ces PR n’autorise un déploiement Verinox.
 
 L’issue #10685 sur l’annuaire GitHub Pages est fermée et ne fait plus partie du reste à faire. Sa PR n’est pas un déploiement Verinox.
 
@@ -80,7 +80,7 @@ L’issue #10685 sur l’annuaire GitHub Pages est fermée et ne fait plus parti
 
 ### 1. Débloquer offre, origines et décisions financières
 
-- #10665 : préciser le prix SaaS, l’année offerte, le début de facturation en année 2, le périmètre exact de l’option à vie, les devises, taxes, annulations et remboursements.
+- #10665 : garder la règle produit explicite — douze mois de licence SaaS offerts, puis renouvellement annuel choisi par le client à partir du mois 13; pas d’offre « à vie » pour le SaaS hébergé. Confirmer avant activation le prix, le vendeur, les devises, taxes, annulations et remboursements.
 - #10664 : faire correspondre les origines réelles, DNS, certificats, projets d’hébergement, BFF/API et documentation ; prévoir une transition de /panel qui préserve les liens et les sessions.
 - Choisir les PSP, fournisseurs de domaine/hébergement/VDS/e-mail, leurs comptes sandbox et responsables. Garder les offres fermées tant que ces choix et les règles métier ne sont pas validés.
 
@@ -181,7 +181,7 @@ Le premier redirect conserve uniquement `page`, `status`, `sort` et `tab` avec d
 
 Ces destinations décrivent la compatibilité des URL. Elles n’affichent encore ni services, ni factures, ni mouvements, ni moyens de paiement, ni devis réels; ces capacités restent bloquées sur l’absence de contrats commerce correspondants.
 
-Dernière mise à jour : 22 décembre 2026. La PR #10662 a été fusionnée; l’issue #10663 est fermée. Cette page consolide l’état audité, le plan d’exécution et les critères de sortie, sans document d’audit parallèle.
+Dernière mise à jour : 23 décembre 2026. Les PR #10662 et #10713 ont été fusionnées; l’issue #10663 et la sous-tâche de routes #10714 sont fermées. Cette page consolide l’état audité, le plan d’exécution et les critères de sortie, sans document d’audit parallèle.
 
 ### Audit de production et verdict
 
@@ -199,7 +199,7 @@ La PR [#10674](https://github.com/kitokoh/leopardo-hr/pull/10674) a ajouté le r
 
 Les branches Verinox suivantes ont toutes une PR fusionnée : `feature/verinox-connectors-surfaces` → [#10575](https://github.com/kitokoh/leopardo-hr/pull/10575), `feature/verinox-marketing-kit` → [#10581](https://github.com/kitokoh/leopardo-hr/pull/10581), `feature/verinox-mobile-apps` → [#10579](https://github.com/kitokoh/leopardo-hr/pull/10579), `fix/verinox-integration-follow-up` → [#10662](https://github.com/kitokoh/leopardo-hr/pull/10662). L’accord du propriétaire a été obtenu; les quatre refs étaient déjà absentes d’origin et leurs références de suivi périmées ont été retirées du checkout. Aucune reprise de code n’était nécessaire et aucune de ces branches n’a été fusionnée directement. L’issue #10670 a été clôturée après vérification.
 
-L’issue historique #10588 a proposé une première année gratuite, une facturation annuelle dès la deuxième année et l’évaluation d’une option à vie. Recommandation de cadrage pour #10665 : offrir douze mois de licence SaaS sans frais, puis un renouvellement annuel ou une licence logicielle à vie, activés seulement après un choix explicite du client; la licence à vie ne couvrirait ni domaines, hébergement, VDS, stockage, e-mail, communications, frais PSP ni leur renouvellement. Aucun montant n’est inventé. Les prix, vendeur contractuel, devises, KDV et justificatifs doivent être approuvés avant de rendre un checkout achetable.
+L’issue historique #10588 a proposé une première année gratuite, une facturation annuelle dès la deuxième année et l’évaluation d’une option à vie. Décision de cadrage pour #10665 : douze mois de licence SaaS sans frais par compte entreprise, puis renouvellement annuel uniquement sur choix explicite du client à partir du mois 13; aucune conversion automatique. Pas de licence à vie pour le SaaS hébergé : elle ferait porter à Verinox des coûts continus d’hébergement, de maintenance et de support sans recette récurrente. Une éventuelle licence perpétuelle auto-hébergée serait un produit et un contrat distincts, hors périmètre actuel. Domaines, hébergement, VDS, stockage, e-mail, communications et frais PSP gardent leurs prix, échéances et frais fournisseur. Aucun montant n’est inventé; vendeur contractuel, devises, KDV, factures et règles de remboursement restent à valider avant tout checkout.
 
 Les tâches restantes sont #10664 (origines client/opérateur), #10677 (routes profondes du panel historique), #10665 (décision financière), #10666 (abonnements, encaissement et checkout), #10672 (provisionnement et cycle de vie des services), #10667 (livraison e-mail/WhatsApp) et #10669 (distribution mobile). #10663 a été fermé via #10662; #10668 a été fermé via #10674; #10670 a été fermé après audit et nettoyage des références obsolètes. Les travaux #10645 et #10646 restent suivis dans leur coordination séparée.
 

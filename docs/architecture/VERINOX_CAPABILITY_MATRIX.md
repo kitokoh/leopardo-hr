@@ -1,6 +1,6 @@
 # Matrice des capacités Verinox
 
-Dernière mise à jour : 22 décembre 2026. La garde des onze workspaces frontend est maintenant en CI via #10674/#10668. Cette matrice distingue une interface visible, un contrat API implémenté et une capacité réellement exploitable. Une page de présentation n'est pas une intégration fournisseur. Voir aussi l'[audit de production et le plan de sortie](VERINOX_DEVELOPMENT_PLAN.md#audit-de-production-et-verdict).
+Dernière mise à jour : 23 décembre 2026. La garde des onze workspaces frontend est en CI via #10674/#10668. Cette matrice distingue une interface visible, un contrat API implémenté et une capacité réellement exploitable. Une page de présentation n'est pas une intégration fournisseur. Voir aussi l'[audit de production et le plan de sortie](VERINOX_DEVELOPMENT_PLAN.md#audit-de-production-et-verdict).
 
 ## Espaces et responsabilités
 
@@ -65,7 +65,7 @@ Les réglages de paiement existants répondent à deux cas Leopardo distincts : 
 - Membres : rôles et droits au-delà du membre lecture-seule, transfert du rôle owner et traitement des propriétaires qui quittent l'entreprise. Le propriétaire peut retirer un membre actif; l’invitation vérifiée reste derrière deux feature flags jusqu’à la préparation de l’e-mail.
 - Consentement et conformité : textes turcs approuvés, versions, responsable de traitement, durées par type de données, exports, suppression, sauvegardes et demandes d'exercice de droits.
 - Support : horaires, SLA par priorité, attribution, escalade, e-mail, pièces jointes et règles d'analyse antivirus/rétention. Aucun délai SLA n'est codé tant qu'il n'est pas décidé.
-- Finance : proposition de départ — licence SaaS gratuite pendant douze mois, puis renouvellement annuel ou licence logicielle à vie sur choix explicite; aucune conversion payante automatique. La licence à vie exclut les domaines, l'hébergement/VDS, le stockage, l'e-mail, les communications et les frais PSP, qui gardent leur durée et leurs frais fournisseur. Le checkout reste fermé tant que le propriétaire métier n'a pas confirmé prix, identité du vendeur, KDV, devise, règles d'arrondi, facture électronique, remboursements et rapprochement (#10665/#10666).
+- Finance : décision de cadrage — licence SaaS gratuite pendant douze mois par compte entreprise, puis renouvellement annuel uniquement sur choix explicite à partir du mois 13; aucune conversion payante automatique et aucune licence « à vie » pour le SaaS hébergé. Une éventuelle licence perpétuelle auto-hébergée serait un produit distinct hors périmètre. Domaines, hébergement/VDS, stockage, e-mail, communications et frais PSP gardent leurs échéances et coûts fournisseur. Le checkout reste fermé tant que prix, vendeur, KDV, devise, arrondis, facture électronique, remboursements et rapprochement ne sont pas validés (#10665/#10666).
 - Fournisseurs : registrar, cPanel/hosting, e-mail, hyperviseur, stockage de sauvegarde, API/sandbox, politiques de reprise et limites.
 
 ## Ordre de fermeture des écarts
