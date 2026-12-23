@@ -22,6 +22,8 @@ Le panel ouvert pendant la revue est l’espace client historique sous www.verin
 
 La nouvelle app front/mobile_apps/verinox_customer existe et couvre les comptes, le support, les notifications et le profil. Elle ne propose pas encore les parcours Services, E-mail et Facturation.
 
+Le contrôle DNS du 23 décembre confirme que www.verinox.com.tr résout, mais que panel.verinox.com.tr et ops.verinox.com.tr retournent NXDOMAIN. Les deux nouvelles origines ne sont donc pas encore accessibles ; le constat a été ajouté à #10664 sans modifier le DNS.
+
 ### Backend et connecteurs
 
 Le README de api/app/Modules/VerinoxCommerce indique que les commandes, services achetés, paiements et factures ne sont pas encore dans le périmètre livré. Les routes client existantes couvrent les comptes, invitations, support et préférences de notification. Les APIs Billing existantes ne donnent pas automatiquement accès aux identités client Verinox ; l’autorisation doit résoudre le compte Verinox côté serveur.
