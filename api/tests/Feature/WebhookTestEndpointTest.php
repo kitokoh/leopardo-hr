@@ -91,6 +91,8 @@ class WebhookTestEndpointTest extends TestCase
         $this->assertNotNull($delivery);
         $this->assertSame('test', $delivery->event);
         $this->assertSame(200, (int) $delivery->response_code);
+        $this->assertNotNull($delivery->delivered_at);
+        $this->assertNotEmpty($response->json('delivery.delivered_at'));
     }
 
     public function test_webhook_test_reports_error_status_when_target_fails(): void
