@@ -1,11 +1,11 @@
+import { SURFACE_LISTINGS_ID } from '../../copy/discovery-copy';
 import Link from 'next/link';
 
 import {
   SurfaceBadge,
   SurfaceCard,
-  SurfaceCta,
   SurfaceGrid,
-  SurfaceHero,
+  SurfaceDiscoveryHero,
   SurfaceMeta,
   SurfaceNotice,
   SurfaceShell,
@@ -51,13 +51,9 @@ export function RestaurantSurface({
 
   return (
     <SurfaceShell identity={identity}>
-      <SurfaceHero
-        identity={identity}
-        eyebrow={copy.verticals.restaurant.eyebrow}
-        action={<SurfaceCta identity={identity} href="/decouvrir">{shared.allAddresses}</SurfaceCta>}
-      />
+      <SurfaceDiscoveryHero identity={identity} locale={locale} />
 
-      <main style={{ maxWidth: '72rem', margin: '0 auto', padding: '2rem 1.25rem 4rem' }}>
+      <main id={SURFACE_LISTINGS_ID} tabIndex={-1} style={{ maxWidth: '72rem', margin: '0 auto', padding: '2rem 1.25rem 4rem' }}>
         {failed ? (
           <SurfaceNotice identity={identity} alert>
             {shared.unavailable}

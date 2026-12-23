@@ -1,13 +1,14 @@
+import { getSurfaceDiscoveryCopy, SURFACE_LISTINGS_ID } from '../../copy/discovery-copy';
 import Link from 'next/link';
 
 import {
   SurfaceBadge,
   SurfaceCard,
-  SurfaceCta,
-  SurfaceHero,
+  SurfaceDiscoveryHero,
   SurfaceMeta,
   SurfaceNotice,
   SurfaceShell,
+  SurfaceSearchBar,
   SurfaceTenantInvitation,
   type SurfaceIdentity,
 } from '../../kernel';
@@ -38,28 +39,40 @@ export function TravelSurface({
   cards,
   failed,
   locale,
+  searchParams,
 }: {
   identity: SurfaceIdentity;
   cards: readonly TripCard[];
   failed: boolean;
   locale?: string;
+  searchParams?: { origin?: string; destination?: string };
 }) {
   const copy = getSurfaceCopy(locale);
   const shared = copy.shared;
+  const discovery = getSurfaceDiscoveryCopy("travel", locale);
 
   return (
     <SurfaceShell identity={identity}>
-      <SurfaceHero
-        identity={identity}
-        eyebrow={copy.verticals.travel.eyebrow}
-        action={
-          <SurfaceCta identity={identity} href="/decouvrir">
-            {shared.allDestinations}
-          </SurfaceCta>
-        }
-      />
+      <SurfaceDiscoveryHero identity={identity} locale={locale} />
 
-      <main style={{ maxWidth: '64rem', margin: '0 auto', padding: '2rem 1.25rem 4rem' }}>
+      <main id={SURFACE_LISTINGS_ID} tabIndex={-1} style={{ maxWidth: '64rem', margin: '0 auto', padding: '2rem 1.25rem 4rem' }}>
+        <SurfaceSearchBar
+          identity={identity}
+          basePath={identity.basePath}
+          defaultQuery={searchParams?.origin}
+          defaultCity={searchParams?.destination}
+          queryName="origin"
+          cityName="destination"
+          locale={locale}
+          labels={{
+            searchLabel: discovery.origin,
+            searchPlaceholder: discovery.origin,
+            cityLabel: discovery.destination,
+            cityPlaceholder: discovery.destination,
+            searchSubmit: shared.searchSubmit,
+            searchReset: shared.searchReset,
+          }}
+        />
         {failed ? (
           <SurfaceNotice identity={identity} alert>
             {shared.unavailable}
@@ -67,7 +80,7 @@ export function TravelSurface({
         ) : null}
 
         {!failed && cards.length === 0 ? (
-          <SurfaceNotice identity={identity}>{shared.empty}</SurfaceNotice>
+          <SurfaceNotice identity={identity}>{discovery.empty}</SurfaceNotice>
         ) : null}
 
         {!failed && cards.length > 0 ? (
