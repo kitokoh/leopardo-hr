@@ -408,8 +408,8 @@ final class PlatformPageController extends Controller
             ->limit(200)
             ->get();
 
-        return $rows
+        return array_values($rows
             ->map(static fn (object $row): Company => (new Company)->newFromBuilder((array) $row))
-            ->all();
+            ->all());
     }
 }

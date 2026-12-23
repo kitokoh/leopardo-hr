@@ -160,7 +160,9 @@ class PlatformPageModerationTest extends TestCase
         $response->assertOk()->assertJsonCount(2, 'data');
         $this->assertSame(1, $registryReads);
 
-        $pagesByCompany = collect($response->json('data'))->keyBy('company_id');
+        /** @var list<array{company_id: string, slug: string}> $pages */
+        $pages = $response->json('data');
+        $pagesByCompany = collect($pages)->keyBy('company_id');
         $this->assertSame('chez-lea', $pagesByCompany->get($this->company->id)['slug']);
         $this->assertSame('chez-lea-autre', $pagesByCompany->get($other->id)['slug']);
         $this->assertSame(2, $response->json('meta.tenants_scanned'));
