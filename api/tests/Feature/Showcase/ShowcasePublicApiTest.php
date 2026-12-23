@@ -11,7 +11,9 @@ use App\Modules\Showcase\Domain\Enums\CompanyShowcaseStatus;
 use App\Modules\Showcase\Domain\Models\CompanyShowcase;
 use App\Modules\Showcase\Domain\Models\CompanyShowcaseSection;
 use App\Modules\Showcase\Infrastructure\Services\ShowcasePublicCache;
+use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Laravel\Sanctum\Sanctum;
 use Tests\RefreshTenantDatabase;
 use Tests\TestCase;
@@ -211,5 +213,29 @@ class ShowcasePublicApiTest extends TestCase
         $this->getJson('/api/v1/public/vitrine/acme-cache?lang=fr')
             ->assertOk()
             ->assertJsonPath('data.sections.0.content.heading', 'Acme Industries — mise à jour');
+    }
+
+    public function test_sitemap_reads_each_tenant_once_including_tenants_without_a_showcase(): void
+    {
+        $companyA = $this->company('sitemap-tenant-a');
+        $companyB = $this->company('sitemap-tenant-b');
+        $this->publishedShowcase($companyA);
+
+        Cache::forget('showcase:public:sitemap');
+        $showcaseReads = [];
+        DB::listen(static function (QueryExecuted $query) use (&$showcaseReads): void {
+            if (str_contains(strtolower($query->sql), 'company_showcases')) {
+                $showcaseReads[] = $query->sql;
+            }
+        });
+
+        $response = $this->get('/api/v1/public/vitrine/sitemap.xml')->assertOk();
+
+        $this->assertStringContainsString('/public/vitrine/sitemap-tenant-a', $response->getContent() ?: '');
+        $this->assertStringNotContainsString('/public/vitrine/sitemap-tenant-b', $response->getContent() ?: '');
+        // Tenant A trouve une vitrine, tenant B n'en a aucune : une lecture
+        // par schéma dans les deux cas; l'agrégat reste cloisonné.
+        $this->assertCount(2, $showcaseReads);
+        $this->assertNotSame($companyA->id, $companyB->id);
     }
 }

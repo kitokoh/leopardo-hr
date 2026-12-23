@@ -91,7 +91,9 @@ final class PlatformJobPostingController
                     ->all();
             });
 
-            $rows = [...$rows, ...$jobs];
+            foreach ($jobs as $job) {
+                $rows[] = $job;
+            }
         }
 
         return new JsonResponse([

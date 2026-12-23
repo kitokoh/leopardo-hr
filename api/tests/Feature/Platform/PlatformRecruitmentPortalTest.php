@@ -15,6 +15,8 @@ use App\Modules\Recruitment\Infrastructure\JobBoards\JobBoardOffer;
 use App\Modules\Recruitment\Infrastructure\JobBoards\JobBoardUnavailableException;
 use App\Modules\Recruitment\Infrastructure\Services\JobSourceLifecycle;
 use App\Modules\Recruitment\Infrastructure\Services\SyncExternalJobOffers;
+use Illuminate\Database\Events\QueryExecuted;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Laravel\Sanctum\Sanctum;
 use Tests\Support\CreatesMvpSchema;
@@ -219,6 +221,28 @@ final class PlatformRecruitmentPortalTest extends TestCase
         $this->getJson("/api/v1/public/careers/{$company->slug}")
             ->assertOk()
             ->assertJsonPath('data.0.title', 'Data Engineer');
+    }
+
+    public function test_platform_job_index_reads_once_per_tenant_even_when_empty(): void
+    {
+        Company::factory()->create(['name' => 'A Read Budget']);
+        Company::factory()->create(['name' => 'B Read Budget']);
+        Sanctum::actingAs($this->platformAccount('reader@leopardo.test', PlatformRole::Admin), ['*'], 'super_admin_api');
+
+        $jobReads = [];
+        DB::listen(static function (QueryExecuted $query) use (&$jobReads): void {
+            if (str_contains(strtolower($query->sql), 'job_postings')) {
+                $jobReads[] = $query->sql;
+            }
+        });
+
+        $response = $this->getJson('/api/v1/platform/recruitment/jobs')->assertOk();
+
+        $response->assertJsonPath('meta.companies_scanned', 2)
+            ->assertJsonCount(0, 'data');
+        // Le résultat vide exige quand même une lecture dans chaque schéma
+        // candidat; il n'y a pas de lecture globale qui contourne l'isolation.
+        $this->assertCount(2, $jobReads);
     }
 
     // ─── Synchronisation ─────────────────────────────────────────────────────
