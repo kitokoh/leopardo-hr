@@ -9,10 +9,12 @@ use App\Core\Tenant\Domain\Enums\PlatformRole;
 use App\Core\Tenant\Domain\Models\Company;
 use App\Core\Tenant\Domain\Models\Site;
 use App\Core\Tenant\Domain\Models\SuperAdmin;
+use App\Core\Tenant\TenantManager;
 use App\Modules\Pages\Domain\Enums\PageStatus;
 use App\Modules\Pages\Domain\Models\Page;
 use App\Modules\Pages\Domain\Models\PageModerationAudit;
 use Closure;
+use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Support\Facades\DB;
 use Laravel\Sanctum\Sanctum;
 use Tests\RefreshTenantDatabase;
@@ -115,6 +117,61 @@ class PlatformPageModerationTest extends TestCase
         $response->assertOk();
         $this->assertSame('chez-lea', $response->json('data.0.slug'));
         $this->assertSame($this->company->id, $response->json('data.0.company_id'));
+    }
+
+    public function test_unfiltered_search_reads_company_registry_once_and_keeps_tenant_pages_separate(): void
+    {
+        /** @var Company $other */
+        $other = Company::factory()->create(['country' => 'FR', 'currency' => 'EUR']);
+
+        app(TenantManager::class)->withinTenant($other, function () use ($other): void {
+            /** @var Site $site */
+            $site = Site::create([
+                'company_id' => $other->id,
+                'name' => 'Boutique Lyon',
+                'code' => 'LY-01',
+                'site_type' => 'store',
+                'status' => Site::STATUS_ACTIVE,
+            ]);
+
+            Page::create([
+                'company_id' => $other->id,
+                'site_id' => $site->id,
+                'slug' => 'chez-lea-autre',
+                'status' => PageStatus::Published,
+                'published_at' => now()->subDay(),
+                'seo' => ['title' => 'Chez Léa Lyon'],
+            ]);
+        });
+
+        $this->asPlatform();
+        $registryReads = 0;
+
+        DB::listen(static function (QueryExecuted $query) use (&$registryReads): void {
+            $sql = strtolower($query->sql);
+
+            if (str_contains($sql, 'companies') && str_contains($sql, 'public')) {
+                $registryReads++;
+            }
+        });
+
+        $response = $this->getJson('/api/v1/platform/pages?per_page=100');
+
+        $response->assertOk()->assertJsonCount(2, 'data');
+        $this->assertSame(1, $registryReads);
+
+        $pagesByCompany = collect($response->json('data'))->keyBy('company_id');
+        $this->assertSame('chez-lea', $pagesByCompany->get($this->company->id)['slug']);
+        $this->assertSame('chez-lea-autre', $pagesByCompany->get($other->id)['slug']);
+        $this->assertSame(2, $response->json('meta.tenants_scanned'));
+    }
+
+    public function test_index_with_explicit_unknown_company_returns_not_found(): void
+    {
+        $this->asPlatform();
+
+        $this->getJson('/api/v1/platform/pages?company_id=00000000-0000-0000-0000-000000000000')
+            ->assertNotFound();
     }
 
     public function test_filters_by_status_and_suspension(): void

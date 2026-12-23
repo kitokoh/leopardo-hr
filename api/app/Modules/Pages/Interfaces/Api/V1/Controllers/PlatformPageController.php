@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Pages\Interfaces\Api\V1\Controllers;
 
+use App\Core\Tenant\Domain\Models\Company;
 use App\Core\Tenant\Domain\Models\SuperAdmin;
 use App\Core\Tenant\TenantManager;
 use App\Http\Controllers\Controller;
@@ -77,14 +78,14 @@ final class PlatformPageController extends Controller
     {
         $perPage = max(1, min(100, $request->integer('per_page', 25)));
 
-        $companyIds = $request->filled('company_id')
-            ? [(string) $request->input('company_id')]
-            : $this->tenantIdsWithPages();
+        $companies = $request->filled('company_id')
+            ? [PlatformCompanyLookup::findOrFail((string) $request->input('company_id'))]
+            : $this->companiesForIndex();
 
         $rows = [];
 
-        foreach ($companyIds as $companyId) {
-            $company = PlatformCompanyLookup::findOrFail($companyId);
+        foreach ($companies as $company) {
+            $companyId = (string) $company->id;
 
             $rows = array_merge($rows, $this->tenantManager->withinTenant(
                 $company,
@@ -99,7 +100,7 @@ final class PlatformPageController extends Controller
         return response()->json([
             'data' => array_slice($rows, 0, $perPage),
             'meta' => [
-                'tenants_scanned' => count($companyIds),
+                'tenants_scanned' => count($companies),
                 'returned' => min(count($rows), $perPage),
             ],
         ]);
@@ -398,17 +399,21 @@ final class PlatformPageController extends Controller
     }
 
     /**
-     * Tenants ayant au moins une Page, bornés.
+     * Sociétés parcourues par la liste plateforme, bornées et déjà hydratées.
+     * Charger les modèles depuis cette lecture évite un lookup public par
+     * société; les pages restent ensuite lues séparément dans withinTenant().
      *
-     * @return list<string>
+     * @return list<Company>
      */
-    private function tenantIdsWithPages(): array
+    private function companiesForIndex(): array
     {
-        /** @var list<object{id: string}> $rows */
-        $rows = DB::select(
-            'SELECT id FROM public.companies ORDER BY created_at DESC LIMIT 200'
-        );
+        $rows = DB::table('public.companies')
+            ->orderByDesc('created_at')
+            ->limit(200)
+            ->get();
 
-        return array_map(static fn (object $row): string => (string) $row->id, $rows);
+        return $rows
+            ->map(static fn (object $row): Company => (new Company)->newFromBuilder((array) $row))
+            ->all();
     }
 }
