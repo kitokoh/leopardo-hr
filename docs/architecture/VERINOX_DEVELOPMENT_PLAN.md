@@ -72,7 +72,7 @@ Après la fusion de la PR #10704, les issues suivantes restent ouvertes. Le dét
 
 L’avis est corrigé dans parse5 8.1.1 ([GHSA-wp8c-jm64-5g84](https://github.com/advisories/GHSA-wp8c-jm64-5g84)). Le stack actuel Jest 30.5.2 → jest-environment-jsdom 30.5.2 → jsdom 26.1.0 → parse5 7.3.0 ne peut pas recevoir ce correctif par simple mise à jour transitive : l’environnement Jest déclare jsdom 26, tandis que jsdom 27+ passe à parse5 8 ESM, qui ne se charge pas correctement avec Jest 30 dans ce parcours ([compatibilité JSDOM/Jest](https://github.com/jsdom/jsdom/issues/4013)). JSDOM 31.3.0 déclare les moteurs Node.js `^22.22.2 || ^24.15.0 || >=26.0.0`, alors que web-ci.yml exécute Node 20. Ne pas forcer un override. Garder #10687 ouverte jusqu’à une combinaison Jest/JSDOM compatible ou une décision de migration de l’environnement de test.
 
-État des PR Verinox au 23 décembre : #10699 (Flutter/core) a été fusionnée et son workflow Mobile Apps CI a fini vert après une reprise suite à une limite temporaire Maven Central. #10692 reste ouverte avec des échecs des suites backend sur cinq tests webhook; #10707 ajoute l’exception strictement limitée à `example.com` en environnement de test, ses autres contrôles sont verts et sa couverture PostgreSQL tourne encore. #10691 reste ouverte : l’installation npm et `vite build` en local passent sur Vite 8.4.4, mais la vérification externe Cloudflare Workers est rouge et la revue GitHub manque. Aucune de ces PR n’autorise un déploiement Verinox.
+État des PR Verinox au 23 décembre : #10699 (Flutter/core) a été fusionnée et son workflow Mobile Apps CI a fini vert après une reprise suite à une limite temporaire Maven Central. #10707 a été fusionnée après réussite de tous les contrôles, couverture PostgreSQL incluse; l’issue #4748 est fermée. #10692 a été mise à jour sur cette nouvelle base et relance ses contrôles, afin de vérifier que les cinq échecs webhook disparaissent avec le correctif; elle reste ouverte jusqu’au CI vert et à la revue requise. #10691 reste ouverte : l’installation npm et `vite build` en local passent sur Vite 8.4.4, mais la vérification externe Cloudflare Workers est rouge et la revue GitHub manque. Aucune de ces PR n’autorise un déploiement Verinox.
 
 L’issue #10685 sur l’annuaire GitHub Pages est fermée et ne fait plus partie du reste à faire. Sa PR n’est pas un déploiement Verinox.
 
@@ -114,7 +114,7 @@ Dans les deux cas, prix et taxes sont calculés côté serveur ; secrets chiffr�
 - #10645 : recette Zeat/Gvoyage isolée, avec comptes de test et preuves reproductibles.
 - #10646 : preuve de promotion puis rollback VDS à digest identique dans la fenêtre autorisée.
 - #10524 et #10525 : stabiliser la stack dev et surveiller la consommation ; les services suspendus ou quotas ne doivent pas être masqués par une fausse recette.
-- #10687 et les PR #10699/#10692/#10691 : traiter sécurité et dépendances après validation de leur CI.
+- #10687 et les PR #10692/#10691 : traiter sécurité et dépendances après validation de leur CI.
 - #10669 : préparer Firebase, identifiants store et signature des deux apps, puis piste de test interne. Les APK debug ne prouvent pas la distribution.
 
 ## Vérification des missions antérieures
