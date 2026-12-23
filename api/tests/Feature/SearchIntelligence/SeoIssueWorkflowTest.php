@@ -96,8 +96,6 @@ final class SeoIssueWorkflowTest extends TestCase
         self::assertCount(2, $logs);
         $first = $logs[0];
         $second = $logs[1];
-        self::assertNotNull($first);
-        self::assertNotNull($second);
         self::assertSame('search_intel.seo_issue.recommended', $first->action);
         self::assertSame('search_intel.seo_issue.approved', $second->action);
         self::assertSame(['status' => 'detected'], $first->old_values);

@@ -73,7 +73,7 @@ class AnnotationReader
 
             // Détecter les tags @
             $matches = [];
-            if (preg_match('/^@(\w+)(.*)/', $line, $matches) === 1) {
+            if (preg_match('/^@(\w+)(.*)/', $line, $matches) === 1 && is_array($matches)) {
                 $currentTag = $matches[1];
                 $value = trim($matches[2]);
 
@@ -171,7 +171,7 @@ class AnnotationReader
     {
         // Format: @param type $name description
         $matches = [];
-        if (preg_match('/^(\S+)\s+\$(\w+)\s*(.*)/', $value, $matches) === 1) {
+        if (preg_match('/^(\S+)\s+\$(\w+)\s*(.*)/', $value, $matches) === 1 && is_array($matches)) {
             return [
                 'type' => $matches[1],
                 'name' => $matches[2],
@@ -190,7 +190,7 @@ class AnnotationReader
     {
         // Format: @response code description
         $matches = [];
-        if (preg_match('/^(\d+)\s+(.*)/', $value, $matches) === 1) {
+        if (preg_match('/^(\d+)\s+(.*)/', $value, $matches) === 1 && is_array($matches)) {
             return [
                 'status_code' => (int) $matches[1],
                 'description' => $matches[2],

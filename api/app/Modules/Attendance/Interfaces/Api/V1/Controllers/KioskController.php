@@ -66,7 +66,7 @@ class KioskController extends Controller
 
     private function doRegister(Request $request, Company $company, Employee $actor): JsonResponse
     {
-        $validated = $request->validate([
+        /** @var array{name: string, location_label?: string|null, biometric_mode?: string|null, trusted_device_label?: string|null, punch_methods?: array<array-key, mixed>|null, site_id?: int|string|null} $validated */ $validated = $request->validate([
             'name' => ['required', 'string', 'max:100'],
             'location_label' => ['nullable', 'string', 'max:120'],
             'biometric_mode' => ['nullable', 'in:fingerprint,face,mixed'],

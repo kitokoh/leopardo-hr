@@ -179,7 +179,6 @@ final class PlatformAcquisitionFunnelController extends Controller
         $otpVerified = $todayCounts['signup_otp_verified'] ?? 0;
         $otpRatio = $otpSent > 0 ? round($otpVerified / $otpSent, 4) : null;
         $otpTriggered = $otpSent >= self::OTP_ALERT_MIN_SENT
-            && $otpRatio !== null
             && $otpRatio < self::OTP_ALERT_RATIO;
 
         return new JsonResponse([

@@ -5,7 +5,7 @@ Toutes les évolutions notables de ce projet sont documentées dans ce fichier.
 ## [Unreleased] — isolation tenant et idempotence des paiements
 ### Outillage PHP
 
-- Les dépendances PHP sont mises à niveau; les payloads validés de facturation sont normalisés avant les services et la lecture des horodatages respecte leur nullabilité réelle.
+- Les dépendances PHP sont mises à niveau; les payloads validés de comptabilité sont normalisés à l'entrée des services et la lecture des horodatages respecte leur nullabilité réelle.
 
 ### CI et dépendances de développement
 

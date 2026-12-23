@@ -396,7 +396,7 @@ class ContractController extends Controller
         }
         $this->authorize('renew', $contract);
 
-        $validated = $request->validate([
+        /** @var array{start_date: string, end_date?: string|null, base_salary?: int|float|string|null} $validated */ $validated = $request->validate([
             'start_date' => 'required|date',
             'end_date' => 'nullable|date|after:start_date',
             'base_salary' => 'nullable|numeric|min:0',

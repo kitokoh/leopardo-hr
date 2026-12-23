@@ -63,7 +63,7 @@ class RestaurantMobileManagerController extends Controller
         /** @var Employee $actor */
         $actor = $request->user();
 
-        $data = $request->validate([
+        /** @var array{counted_cash_minor: int|string, variance_reason?: string|null} $data */ $data = $request->validate([
             'counted_cash_minor' => ['required', 'integer', 'min:0'],
             'variance_reason' => ['sometimes', 'string', 'max:500'],
         ]);
