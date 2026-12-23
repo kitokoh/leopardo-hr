@@ -14,6 +14,50 @@
 >   - `front/dashboard` → Cloudflare Workers (`leopardo-dashboard-prod`)
 >   - 8 vitrines verticales (`front/web/*-app`) → Cloudflare Workers (`leopardo-<vertical>-prod`)
 
+## Garde de dérive actuelle — VDS et Cloudflare (#10705)
+
+La cible API canonique de production est `vars.PROD_API_BASE_URL`, avec le
+GitHub Deployment dans l’environnement exact `Production – api-vps`. La garde
+lit `/api/v1/health`, puis compare la version publique au dernier déploiement
+réussi et identifiable. Elle signale séparément un retard de release par
+rapport à `main` : un déploiement ancien qui sert bien sa propre version est un
+retard de publication, pas une dérive entre l’enregistrement et le code servi.
+
+Le portail `front/web` est le Worker Cloudflare `leopardo-web-prod`. Sa cible
+est `vars.PROD_WEB_PROD_URL` et son enregistrement GitHub doit utiliser
+`Production – web-cloudflare`. Le build reçoit le tag et le SHA vérifiés par
+`deploy-prod.yml`; `/api/meta/version` expose ces deux champs avec `no-store`.
+Le garde vérifie le tag et le SHA réellement servis, puis rapporte le retard
+vers `main` séparément. Un statut GitHub `success` seul ne prouve pas la version
+active du Worker.
+
+`PROD_RENDER_SERVICE_URL` et les anciennes adresses Vercel restent des
+références historiques; `deploy-drift-guard.yml` ne les interroge pas. La cible
+de développement est distincte via `DEV_API_BASE_URL` et peut interroger
+l’environnement dev configuré. Aucun contrôle ne réveille l’ancien Render de
+production, ne change DNS ou variable, ne redémarre un service et ne déclenche
+de déploiement.
+
+Un statut absent, une URL de production absente, une réponse illisible, un
+statut de déploiement en cours ou une comparaison GitHub indisponible produit
+`NON CONCLUANT` (code 2), jamais un succès ni un incident attribué à une cible
+historique. Une santé API lisible mais différente de `ok`, ou une version ou
+un SHA servi différent du dernier succès GitHub identifiable, produit un
+incident ou une dérive explicite. Si la tentative la plus récente a échoué et que la
+version servie correspond au succès précédent, le garde confirme que l’ancienne
+release/rollback est encore servie puis rapporte son éventuel retard vers
+`main`.
+
+Vérification hors réseau :
+
+```bash
+python3 -m unittest discover -s dev-hub/tools/tests -p 'test_check_recorded_deployment_drift.py' -v
+```
+
+Le garde de production s’exécute en lecture seule avec `GH_TOKEN` limité à la
+lecture des deployments; les tests n’appellent ni GitHub ni les surfaces
+publiques.
+
 ---
 
 ## 1. Préparation unique du VDS Ubuntu (cohabitation avec `/opt/semel`)
