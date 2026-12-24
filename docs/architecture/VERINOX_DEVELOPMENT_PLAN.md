@@ -2,7 +2,7 @@
 
 État vérifié le 24 décembre 2026 à 11:15 UTC dans le panneau Verinox, le dépôt, les contrôles DNS et GitHub.
 Le registre initial #10703 a été livré par la PR #10704 et l’issue est fermée. Le suivi fonctionnel continue dans #10702 et les issues liées ci-dessous.
-Dernière réconciliation des fusions et des CI GitHub : 24 décembre 2026, 13:52 UTC.
+Dernière réconciliation des fusions et des CI GitHub : 24 décembre 2026, 14:09 UTC.
 Ce plan ne déclenche aucun déploiement.
 
 ## But de la nouvelle version
@@ -58,7 +58,7 @@ Après les fusions vérifiées le 24 décembre, les issues suivantes restent ouv
 | Issue | Travail restant |
 | --- | --- |
 | #10721 | Vérifier la version livrée et les parcours du socle après le correctif Composer |
-| #10758 | Finaliser la PR #10759 sur l’intervalle mensuel semi-ouvert et valider les contrôles |
+| #10758 | Corriger les échecs Backend de la PR #10759 puis valider les contrôles |
 | #10756 | Finaliser la PR #10757 sur le tri déterministe des sites et postes et valider les contrôles |
 | #10702 | Étendre l’app mobile client aux services, e-mail professionnel et facturation |
 | #10738 | Réconcilier les anciennes publications Daryli/Rimaya après vérification de la version Worker active |
@@ -100,11 +100,13 @@ La PR #10739 est fusionnée au commit `8a0e28769f8a0a8efd8a22a01d627d7705dd1da3`
 
 #10760 a été fusionnée au commit `1eaa197ac905bc90b96de2568eafdbd9fd0046db`; elle réconcilie le registre avec les fusions et contrôles observés. Ses contrôles PR étaient verts (19 réussis, 22 sautés). Le workflow post-fusion `Deploy - Leopardo` a réussi avec le job Render sauté; aucune publication n’a eu lieu.
 
-#10737 reste ouverte sur le head `b4620a966c1b5bd7157e1ef1cc787a535f994450`. Les deux premières tentatives Backend ont échoué dans le test de modération Pages, qui supposait à tort deux sociétés même lorsque d’autres fixtures étaient présentes (13 puis 10 au lieu de 2). Le test a été rendu déterministe en comparant au nombre réel de candidats borné à 200. La CI du nouveau head compte 32 contrôles verts, 3 en attente et 20 sautés au relevé; la fusion attend le Backend complet vert.
+#10762 a été fusionnée au commit `4601a84b261e16d0588d2e71b2c90f721022ac5e` et ferme #10761. La CI vérifie une promotion/rollback Compose avec des images BusyBox publiques et un projet isolé; le run post-fusion a sauté Render. Cette preuve ne remplace pas la recette VDS réelle de #10646 et n’a rien déployé.
 
-#10757 reste ouverte et ferme #10756. Elle impose l’identifiant comme second critère de tri des sites et postes homonymes; 37 contrôles sont verts et les deux contrôles Backend restent en attente au relevé. Ses fichiers ne recouvrent pas ceux de #10737, hormis le changelog.
+#10737 reste ouverte sur le head `9f04a38bd801d8f3bdd41e702da80defd01dd9cf`. Les anciens échecs venaient de deux fixtures Backend : l’attente de scan des sociétés a été rendue dynamique, et le schéma de secours de `MetricsAccessTest` inclut maintenant `platform_role`. La CI de ce head compte 27 contrôles verts, 2 en attente et 20 sautés au relevé; la fusion attend le Backend complet vert.
 
-#10759 est sortie du brouillon et ferme #10758. Elle remplace l’intervalle inclusif par une borne de fin exclusive pour ne pas compter le premier instant du mois suivant. 36 contrôles sont verts et un contrôle reste en attente au relevé; la validation PHPUnit isolée est demandée avant fusion.
+#10757 reste ouverte et ferme #10756. Elle impose l’identifiant comme second critère de tri des sites et postes homonymes; 38 contrôles sont verts, la couverture Backend reste en attente et 21 contrôles sont sautés au relevé. Ses fichiers ne recouvrent pas ceux de #10737, hormis le changelog.
+
+#10759 est sortie du brouillon et ferme #10758. Elle remplace l’intervalle inclusif par une borne de fin exclusive pour ne pas compter le premier instant du mois suivant. Son Backend échoue actuellement sur deux tests hors de son diff : le scan des sociétés de #10737 et le schéma de secours `super_admins` sans `platform_role`. Les correctifs de fixtures sont poussés dans #10737; #10759 attend une CI verte après leur intégration dans `main`.
 
 #10733 reste une PR brouillon liée à #10702 : le contrat de lecture client, l’API et le premier écran mobile fail-closed sont présents. Ses 102 contrôles applicables sont verts au relevé; la PR reste en brouillon et cela ne prouve pas de données réelles de services, d’e-mail ou de facturation. Aucun checkout mobile ni SDK local n’a été touché.
 
