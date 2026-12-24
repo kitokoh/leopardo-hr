@@ -1,4 +1,5 @@
 import React from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { render, screen, waitFor, fireEvent, act } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { SignupForm } from '../SignupForm';
@@ -166,6 +167,19 @@ describe('SignupForm Component', () => {
   });
 
   describe('Rendering', () => {
+    it('keeps the server-rendered form inert until hydration captures the pack', () => {
+      window.history.replaceState({}, '', '/business/signup?pack=restaurant');
+
+      const container = document.createElement('div');
+      container.innerHTML = renderToStaticMarkup(<SignupForm />);
+
+      expect(container.querySelector('input[type="email"]')).toBeDisabled();
+      expect(container.querySelector('input[type="checkbox"]')).toBeDisabled();
+      expect(container.querySelector('button[type="submit"]')).toBeDisabled();
+      expect(container.querySelector('fieldset')).toBeDisabled();
+      expect(container.querySelector('[data-testid="google-auth-button"]')).not.toHaveAttribute('href');
+    });
+
     it('should render signup form', () => {
       renderAtFormStep();
       expect(screen.getByRole('textbox', { name: /email/i })).toBeInTheDocument();
@@ -687,6 +701,7 @@ describe('Pack pré-sélectionné (#8462)', () => {
       data: {},
     });
     renderAtFormStep();
+    expect(mockedSubmitSignupForm).not.toHaveBeenCalled();
 
     // Le choix fait sur la vitrine est visible dans le tunnel.
     expect(screen.getByText(/Pack métier pré-sélectionné/i)).toBeInTheDocument();
@@ -696,7 +711,7 @@ describe('Pack pré-sélectionné (#8462)', () => {
     fireEvent.click(screen.getByRole('checkbox'));
     submitForm();
 
-    await waitFor(() => expect(mockedSubmitSignupForm).toHaveBeenCalled());
+    await waitFor(() => expect(mockedSubmitSignupForm).toHaveBeenCalledTimes(1));
     const [payload] = mockedSubmitSignupForm.mock.calls[0] as [Record<string, unknown>];
     expect(payload.solutions).toEqual(['restaurant']);
     expect(payload.role).toBe('founder');
