@@ -15,6 +15,7 @@ Toutes les évolutions notables de ce projet sont documentées dans ce fichier.
 
 - Les actions GitHub de lint, sécurité, analyse PHP et Flutter, ainsi que Lighthouse, utilisent des versions maintenues.
 - #10687 — JSDOM et ses types passent aux versions qui résolvent `parse5` 8.1.1; les versions Node prises en charge sont précisées pour garder Jest et JSDOM compatibles.
+- #10745 / #10738 — Les publications Cloudflare associent le SHA source, le run et sa tentative à l’UUID Worker; la réconciliation relit ce reçu et refuse d’inscrire un déploiement si la même version n’est pas active à 100 %.
 - #10743 — Le workflow Pages vérifie que l’artefact `github-pages` est visible par l’API Actions avant de lancer le déploiement et attend brièvement sa propagation. Une modification du workflow seul ne lance plus la publication; le rattrapage #10741 reste manuel après autorisation.
 
 

@@ -62,14 +62,21 @@ pendant le smoke.
 
 Si un ancien workflow a déjà publié mais a échoué au premier smoke, lancer
 manuellement **Reconcile published Cloudflare surface** depuis `main`, avec la
-verticale et le SHA exact du job de publication initial. Ce workflow ne lance
-aucun build, publication, rollback ni changement DNS : il vérifie le Worker en
-lecture seule et n'enregistre le GitHub Deployment qu'après le smoke strict et
-la preuve de trafic. Un échec laisse le Deployment non réconcilié et le run
-rouge. Ne pas utiliser un SHA différent de celui du job qui a publié le Worker.
-Le code de réconciliation n'effectue que des GET vers Cloudflare; le secret
-`CLOUDFLARE_PROD_API_TOKEN` déjà configuré et `CLOUDFLARE_PROD_ACCOUNT_ID`
-pointent vers le compte Fronts.
+verticale, l'identifiant exact du run de publication et le numéro de tentative.
+Le workflow extrait le SHA, le nom du Worker et l'UUID de version du reçu créé
+par le job de publication; pour les premiers runs Daryli/Rimaya, il utilise les
+receipts historiques établis à partir de leurs journaux. Un SHA saisi à part
+n'est plus accepté.
+
+Avant et après le smoke, la version du reçu doit être l'unique version active
+avec 100 % du trafic. Le workflow vérifie aussi le chemin, la branche, l'événement
+et la tentative du run source. Il ne lance aucun build, publication, rollback
+ni changement DNS; il n'enregistre le GitHub Deployment qu'après le smoke strict
+et la preuve de la version exacte. Un reçu absent, ambigu ou incohérent, un
+Worker différent ou un smoke en échec laisse le Deployment non réconcilié et le
+run rouge. Le code de réconciliation n'effectue que des GET vers Cloudflare; le
+secret `CLOUDFLARE_PROD_API_TOKEN` déjà configuré et
+`CLOUDFLARE_PROD_ACCOUNT_ID` pointent vers le compte Fronts.
 
 Le workflow de réconciliation utilise les origines Worker canoniques du
 manifeste et les variables `PROD_PORTAL_URL` / `PROD_DASHBOARD_URL` lorsqu'elles
