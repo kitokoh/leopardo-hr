@@ -87,6 +87,7 @@ class CommentedController
     public function index()
     {
         // Employee::all() is documentation, not an executed query.
+        $documentation = 'Employee::all()';
         return [];
     }
 }
