@@ -61,9 +61,7 @@ class DocumentWorkflowService
 
     public function __construct(
         private readonly DocumentNumberingInterface $numbering,
-        // Optionnel : les tests qui instancient le service à la main (avec un
-        // numbering bouchonné) n'ont pas à connaître le référentiel de TVA.
-        // Résolu par le container en production.
+        // Tests may inject a fake numbering service without a tax service.
         private readonly ?TaxRateService $taxRates = null,
     ) {}
 
@@ -324,9 +322,15 @@ class DocumentWorkflowService
             throw new DocumentWorkflowException(__('accounting.errors.wf_send_requires_contact'));
         }
 
+        $metadata = is_array($document->metadata) ? $document->metadata : [];
+        if ($document->type === DocumentType::Invoice->value) {
+            $metadata = app(InvoicePaymentInstructionsSnapshotter::class)->snapshot($document);
+        }
+
         $document->forceFill([
             'status' => DocumentStatus::Sent->value,
             'sent_at' => $sentAt ?? now(),
+            'metadata' => $metadata,
         ])->save();
 
         return $document->refresh();

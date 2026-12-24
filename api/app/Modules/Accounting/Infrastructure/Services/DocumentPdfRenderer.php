@@ -9,6 +9,7 @@ use App\Modules\Accounting\Domain\Contracts\PdfRendererInterface;
 use App\Modules\Accounting\Domain\Models\AccountingDocument;
 use App\Modules\Accounting\Domain\Models\AccountingDocumentLine;
 use App\Modules\Accounting\Domain\Models\AccountingSettings;
+use App\Shared\Contracts\Payments\TenantPaymentProfileResolverInterface;
 use App\Support\I18nCatalog;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Collection;
@@ -60,6 +61,19 @@ final class DocumentPdfRenderer implements PdfRendererInterface
             ->where('company_id', $document->company_id)
             ->first();
 
+        $metadata = is_array($document->metadata) ? $document->metadata : [];
+        $paymentInstructions = [];
+        if ($document->type === 'invoice') {
+            // Les factures émises gardent leur destination de règlement même
+            // si le tenant modifie ensuite son profil de paiement. Les anciens
+            // documents sans snapshot utilisent le profil actif au rendu.
+            $snapshot = $metadata['payment_instructions'] ?? null;
+            $paymentInstructions = is_array($snapshot)
+                ? $snapshot
+                : app(TenantPaymentProfileResolverInterface::class)
+                    ->activePaymentInstructionsForCompany((string) $document->company_id);
+        }
+
         return [
             'document' => $document,
             'company' => $company,
@@ -72,6 +86,7 @@ final class DocumentPdfRenderer implements PdfRendererInterface
             'status_label' => __('accounting.status_'.$document->status),
             'totals' => $this->totals($document),
             'legal_mentions' => $settings->legal_mentions ?? $document->footer_mentions,
+            'payment_instructions' => $paymentInstructions,
         ];
     }
 

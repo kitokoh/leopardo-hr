@@ -57,6 +57,19 @@ interface TenantPaymentProfileResolverInterface
     public function activeMobileMoneyProfileForCompany(string $companyId): ?array;
 
     /**
+     * Coordonnées actives que le tenant souhaite imprimer sur ses factures
+     * de vente. Ces valeurs sont copiées dans les métadonnées chiffrées du
+     * document au moment de son émission, puis affichées uniquement dans son
+     * PDF client.
+     *
+     * @return array{
+     *   bank_account?: array{iban: string, account_holder: string, bank_name: string, bic: string},
+     *   mobile_money?: array{phone_number: string, operator: string, account_holder: string}
+     * }
+     */
+    public function activePaymentInstructionsForCompany(string $companyId): array;
+
+    /**
      * Clés API et mode du profil Chargily actif d'une compagnie donnée.
      * Les vitrines publiques doivent refuser l'encaissement si ce profil
      * n'existe pas; elles ne retombent jamais sur les clés de la plateforme.

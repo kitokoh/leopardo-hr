@@ -1,9 +1,16 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { readFileSync } from 'node:fs';
 import { surfaceConfig, surfacePlan, httpsOrigin } from './plan-surface-release.mjs';
 import { smokeSurface, smokeSurfaceWithRetry } from './smoke-professional-surface.mjs';
-import { requireSingleVersionFullTraffic, selectActiveWorkerDeployment } from './read-active-worker-deployment.mjs';
+import { requireExpectedWorkerVersion, requireSingleVersionFullTraffic, selectActiveWorkerDeployment } from './read-active-worker-deployment.mjs';
 import { readActiveWorkerDeployment, verifyPublishedSurface } from './verify-published-surface.mjs';
+import {
+  createWorkerPublicationReceipt,
+  requireReceiptWorkerActive,
+  selectWorkerPublicationReceipt,
+  verifyPublicationRunMetadata,
+} from './worker-publication-receipt.mjs';
 
 test('targeted plan only selects requested Workers, never shared apps or API', () => {
   assert.deepEqual(surfacePlan('zeat-only').include.map(x => x.vertical), ['restaurant']);
@@ -123,6 +130,7 @@ test('published proof reads Worker traffic after every bounded GET attempt and r
   let homeCount = 0;
   const result = await verifyPublishedSurface(cfg, {
     workerName: 'leopardo-resto-prod',
+    expectedWorkerVersionId: version,
     maxAttempts: 3,
     retryDelayMs: 0,
     wait: async () => {},
@@ -145,6 +153,7 @@ test('published proof reads Worker traffic after every bounded GET attempt and r
   assert.ok(publicCalls.every(({ method, href }) => method === 'GET' && !href.startsWith('https://api.cloudflare.com/')));
   await assert.rejects(verifyPublishedSurface(cfg, {
     workerName: 'leopardo-resto-prod',
+    expectedWorkerVersionId: version,
     readSnapshot: async () => ({ id, versions: [{ version_id: version, percentage: 99 }] }),
     fetcher: async () => { assert.fail('Le smoke doit être bloqué avant toute requête publique.'); },
   }), /100 %/);
@@ -152,6 +161,7 @@ test('published proof reads Worker traffic after every bounded GET attempt and r
   let snapshotRead = 0;
   await assert.rejects(verifyPublishedSurface(cfg, {
     workerName: 'leopardo-resto-prod',
+    expectedWorkerVersionId: version,
     maxAttempts: 1,
     readSnapshot: async () => ({
       id: snapshotRead++ === 0 ? id : '91000000-0000-4000-b000-000000000099',
@@ -161,6 +171,29 @@ test('published proof reads Worker traffic after every bounded GET attempt and r
       url.origin === cfg.site ? fixture() : url.origin === cfg.portal ? signupForm : loginForm,
     ),
   }), /Worker actif a changé/);
+});
+
+test('published proof fails closed unless the receipt version is active before and after smoke', async () => {
+  const id = '91000000-0000-4000-b000-000000000031';
+  const expected = '91000000-0000-4000-b000-000000000032';
+  const other = '91000000-0000-4000-b000-000000000033';
+  await assert.rejects(verifyPublishedSurface(cfg, {
+    workerName: 'leopardo-resto-prod',
+    expectedWorkerVersionId: expected,
+    readSnapshot: async () => ({ id, versions: [{ version_id: other, percentage: 100 }] }),
+    fetcher: async () => { assert.fail('Aucune requête publique ne doit partir avant le contrôle du reçu.'); },
+  }), /ne correspond pas au reçu/);
+
+  let reads = 0;
+  await assert.rejects(verifyPublishedSurface(cfg, {
+    workerName: 'leopardo-resto-prod',
+    expectedWorkerVersionId: expected,
+    maxAttempts: 1,
+    readSnapshot: async () => ({ id, versions: [{ version_id: reads++ === 0 ? expected : other, percentage: 100 }] }),
+    fetcher: async (url) => htmlResponse(
+      url.origin === cfg.site ? fixture() : url.origin === cfg.portal ? signupForm : loginForm,
+    ),
+  }), /ne correspond pas au reçu/);
 });
 
 test('Cloudflare deployment evidence is fetched with GET and never emits the bearer token', async () => {
@@ -223,6 +256,10 @@ test('captures active Worker history without emitting author metadata', () => {
   assert.deepEqual(requireSingleVersionFullTraffic({ id, versions: [{ version_id: a, percentage: 100 }] }), {
     id, versions: [{ version_id: a, percentage: 100 }],
   });
+  assert.deepEqual(requireExpectedWorkerVersion({ id, versions: [{ version_id: a, percentage: 100 }] }, a), {
+    id, versions: [{ version_id: a, percentage: 100 }],
+  });
+  assert.throws(() => requireExpectedWorkerVersion({ id, versions: [{ version_id: b, percentage: 100 }] }, a), /ne correspond pas au reçu/);
   assert.throws(() => requireSingleVersionFullTraffic({ id, versions: [{ version_id: a, percentage: 75 }, { version_id: b, percentage: 25 }] }));
   assert.throws(() => requireSingleVersionFullTraffic({ id, versions: [{ version_id: a, percentage: 99 }] }));
   for (const bad of [
@@ -230,6 +267,88 @@ test('captures active Worker history without emitting author metadata', () => {
     [{version_id:a,percentage:60},{version_id:a,percentage:40}],
     [{version_id:'bad',percentage:100}]
   ]) assert.throws(() => selectActiveWorkerDeployment({success:true,result:{deployments:[{id,versions:bad}]}}));
+});
+
+const historicalReceipts = JSON.parse(readFileSync(new URL('./historical-worker-publication-receipts.json', import.meta.url), 'utf8'));
+test('historical Daryli and Rimaya receipts bind the original run, attempt, source commit and Worker version', () => {
+  const expectedSourceSha = '4c1c71611821904e450834601694abf8ae67e8ae';
+  const daryli = selectWorkerPublicationReceipt(historicalReceipts, {
+    runId: 51313755891, runAttempt: 1, vertical: 'trade', workerName: 'leopardo-trade-prod',
+  });
+  const rimaya = selectWorkerPublicationReceipt(historicalReceipts, {
+    runId: 51313761416, runAttempt: 1, vertical: 'vtc', workerName: 'leopardo-vtc-prod',
+  });
+  assert.equal(daryli.source_sha, expectedSourceSha);
+  assert.equal(daryli.worker_version_id, '7a5319d2-9691-43f9-ab5b-8fe592695959');
+  assert.equal(rimaya.source_sha, expectedSourceSha);
+  assert.equal(rimaya.worker_version_id, 'a8e3653e-6572-4d25-9238-b10ff413e6a7');
+  assert.equal(daryli.source_job_conclusion, 'failure');
+  assert.equal(rimaya.source_job_conclusion, 'failure');
+  verifyPublicationRunMetadata({
+    id: daryli.source_run_id, run_attempt: daryli.source_run_attempt, path: daryli.workflow_path,
+    head_sha: daryli.workflow_run_head_sha, event: 'workflow_dispatch', head_branch: 'main', status: 'completed',
+  }, daryli);
+  assert.throws(() => selectWorkerPublicationReceipt(historicalReceipts, {
+    runId: 51313755891, runAttempt: 2, vertical: 'trade', workerName: 'leopardo-trade-prod',
+  }), /absent ou ambigu/);
+  assert.throws(() => verifyPublicationRunMetadata({
+    id: daryli.source_run_id, run_attempt: 2, path: daryli.workflow_path,
+    head_sha: daryli.workflow_run_head_sha, event: 'workflow_dispatch', head_branch: 'main', status: 'completed',
+  }, daryli), /ne prouvent pas/);
+});
+
+test('publication receipts reject incorrect run, attempt, source, Worker or active version', () => {
+  const receipt = createWorkerPublicationReceipt({
+    sourceRunId: 90000000001,
+    sourceRunAttempt: 2,
+    workflowRunHeadSha: '9100000000000000000000000000000000000001',
+    sourceSha: '9100000000000000000000000000000000000002',
+    vertical: 'trade',
+    workerName: 'leopardo-trade-prod',
+    workerVersionId: '91000000-0000-4000-b000-000000000041',
+    deploymentId: '91000000-0000-4000-b000-000000000042',
+  });
+  assert.equal(selectWorkerPublicationReceipt(receipt, {
+    runId: receipt.source_run_id, runAttempt: receipt.source_run_attempt,
+    vertical: receipt.vertical, workerName: receipt.worker_name,
+  }).worker_version_id, receipt.worker_version_id);
+  assert.throws(() => selectWorkerPublicationReceipt(receipt, {
+    runId: receipt.source_run_id + 1, runAttempt: receipt.source_run_attempt,
+    vertical: receipt.vertical, workerName: receipt.worker_name,
+  }), /absent ou ambigu/);
+  assert.throws(() => selectWorkerPublicationReceipt(receipt, {
+    runId: receipt.source_run_id, runAttempt: receipt.source_run_attempt + 1,
+    vertical: receipt.vertical, workerName: receipt.worker_name,
+  }), /absent ou ambigu/);
+  assert.throws(() => selectWorkerPublicationReceipt({ ...receipt, worker_name: 'another-worker' }, {
+    runId: receipt.source_run_id, runAttempt: receipt.source_run_attempt,
+    vertical: receipt.vertical, workerName: receipt.worker_name,
+  }), /ne correspond pas/);
+  assert.deepEqual(requireReceiptWorkerActive({
+    id: receipt.deployment_id, versions: [{ version_id: receipt.worker_version_id, percentage: 100 }],
+  }, receipt), { id: receipt.deployment_id, versions: [{ version_id: receipt.worker_version_id, percentage: 100 }] });
+  for (const deployment of [
+    { id: receipt.deployment_id, versions: [{ version_id: '91000000-0000-4000-b000-000000000043', percentage: 100 }] },
+    { id: receipt.deployment_id, versions: [{ version_id: receipt.worker_version_id, percentage: 99 }] },
+    { id: receipt.deployment_id, versions: [{ version_id: receipt.worker_version_id, percentage: 50 }, { version_id: '91000000-0000-4000-b000-000000000043', percentage: 50 }] },
+  ]) assert.throws(() => requireReceiptWorkerActive(deployment, receipt), /ne reçoit pas 100 %/);
+});
+
+test('GitHub Deployment registration is ordered after exact publication proof and smoke', () => {
+  const deployWorkflow = readFileSync(new URL('../../.github/workflows/deploy-prod.yml', import.meta.url), 'utf8');
+  const reconcileWorkflow = readFileSync(new URL('../../.github/workflows/reconcile-cloudflare-surface.yml', import.meta.url), 'utf8');
+  const deployProof = deployWorkflow.indexOf('- name: Verify professional entrypoints');
+  const deployReceipt = deployWorkflow.indexOf('- name: Create exact Cloudflare publication receipt');
+  const deployUpload = deployWorkflow.indexOf('- name: Upload exact Cloudflare publication receipt');
+  const deployRegister = deployWorkflow.indexOf('- name: Register GitHub Deployment (surface-${{ matrix.vertical }})');
+  assert.ok(deployProof >= 0 && deployProof < deployReceipt && deployReceipt < deployUpload && deployUpload < deployRegister);
+  assert.match(deployWorkflow.slice(deployRegister, deployRegister + 220), /if: success\(\)/);
+
+  const reconcileProof = reconcileWorkflow.indexOf('- name: Read Worker deployment and run strict public GET smoke');
+  const reconcileRegister = reconcileWorkflow.indexOf('- name: Register the proved GitHub Deployment');
+  assert.ok(reconcileProof >= 0 && reconcileProof < reconcileRegister);
+  assert.doesNotMatch(reconcileWorkflow.slice(reconcileRegister), /^\s+if:\s*always\(\)/m);
+  assert.match(reconcileWorkflow.slice(reconcileProof, reconcileRegister), /EXPECTED_WORKER_VERSION_ID:/);
 });
 
 test('Tijaroq and Daryli select exactly their separate Workers, ignoring unrelated overrides', () => {

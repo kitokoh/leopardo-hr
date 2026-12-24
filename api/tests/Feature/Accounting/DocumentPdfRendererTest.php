@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Accounting;
 
 use App\Core\Tenant\Domain\Models\Company;
+use App\Modules\Accounting\Application\Services\DocumentWorkflowService;
 use App\Modules\Accounting\Domain\Enums\DocumentStatus;
 use App\Modules\Accounting\Domain\Enums\DocumentType;
 use App\Modules\Accounting\Domain\Models\AccountingContact;
@@ -13,6 +14,8 @@ use App\Modules\Accounting\Domain\Models\AccountingDocumentLine;
 use App\Modules\Accounting\Domain\Models\AccountingSettings;
 use App\Modules\Accounting\Infrastructure\Jobs\GenerateDocumentPdf;
 use App\Modules\Accounting\Infrastructure\Services\DocumentPdfRenderer;
+use App\Shared\Contracts\Payments\TenantPaymentProfileResolverInterface;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Tests\RefreshTenantDatabase;
 use Tests\TestCase;
@@ -201,6 +204,52 @@ class DocumentPdfRendererTest extends TestCase
             'Mentions légales paramétrées — art. 25 Loi 18-07.',
             $renderer->buildViewData($document, 'fr')['legal_mentions'],
         );
+    }
+
+    public function test_invoice_snapshots_active_payment_details_and_prints_them(): void
+    {
+        $instructions = [
+            'bank_account' => [
+                'iban' => 'FR7630006000011234567890189',
+                'account_holder' => 'Leopardo Commerce',
+                'bank_name' => 'Banque de test',
+                'bic' => 'AGRIFRPP',
+            ],
+            'mobile_money' => [
+                'phone_number' => '+2250700000000',
+                'operator' => 'Orange Money',
+                'account_holder' => 'Leopardo Commerce',
+            ],
+        ];
+        $resolver = \Mockery::mock(TenantPaymentProfileResolverInterface::class);
+        $resolver->shouldReceive('activePaymentInstructionsForCompany')
+            ->once()
+            ->with((string) $this->company->id)
+            ->andReturn($instructions);
+        $this->app->instance(TenantPaymentProfileResolverInterface::class, $resolver);
+
+        $document = $this->makeDocument(overrides: ['status' => DocumentStatus::Draft->value]);
+        $sent = app(DocumentWorkflowService::class)->send($document);
+
+        $this->assertSame($instructions, ($sent->metadata ?? [])['payment_instructions'] ?? null);
+        $storedMetadata = (string) DB::table('accounting_documents')->where('id', $sent->id)->value('metadata');
+        $this->assertStringNotContainsString($instructions['bank_account']['iban'], $storedMetadata);
+
+        $renderer = new DocumentPdfRenderer;
+        $data = $renderer->buildViewData($sent, 'fr');
+        $this->assertSame($instructions, $data['payment_instructions']);
+
+        $previous = app()->getLocale();
+        try {
+            app()->setLocale('fr');
+            $html = view('pdf.accounting-document', $data)->render();
+        } finally {
+            app()->setLocale($previous);
+        }
+
+        $this->assertStringContainsString('Coordonnées de règlement', $html);
+        $this->assertStringContainsString($instructions['bank_account']['iban'], $html);
+        $this->assertStringContainsString($instructions['mobile_money']['phone_number'], $html);
     }
 
     public function test_generate_job_archives_pdf_idempotently(): void
