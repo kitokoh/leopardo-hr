@@ -7,6 +7,10 @@ Toutes les évolutions notables de ce projet sont documentées dans ce fichier.
 
 - Les dépendances PHP sont mises à niveau; les payloads validés de comptabilité sont normalisés à l'entrée des services et la lecture des horodatages respecte leur nullabilité réelle.
 
+### Sauvegardes PostgreSQL
+
+- #10717 — La CI exécute le script de restauration avec six tables synthétiques sur PostgreSQL 16 isolé et vérifie la conservation des données source ainsi que le nettoyage de la cible.
+
 ### CI et dépendances de développement
 
 - Les actions GitHub de lint, sécurité, analyse PHP et Flutter, ainsi que Lighthouse, utilisent des versions maintenues.
