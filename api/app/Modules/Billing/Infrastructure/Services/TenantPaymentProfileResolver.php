@@ -135,6 +135,48 @@ class TenantPaymentProfileResolver implements TenantPaymentProfileResolverInterf
         ];
     }
 
+    /**
+     * #7727 — coordonnées de règlement volontairement publiées par le tenant
+     * sur ses factures clients. Elles sont retournées seulement au renderer
+     * Accounting, puis archivées dans les métadonnées chiffrées du document.
+     *
+     * @return array{
+     *   bank_account?: array{iban: string, account_holder: string, bank_name: string, bic: string},
+     *   mobile_money?: array{phone_number: string, operator: string, account_holder: string}
+     * }
+     */
+    public function activePaymentInstructionsForCompany(string $companyId): array
+    {
+        $instructions = [];
+
+        $bank = $this->activeProfileForCompany($companyId, 'bank_account');
+        $bankSecrets = $bank?->secrets ?? [];
+        $iban = is_string($bankSecrets['iban'] ?? null) ? $bankSecrets['iban'] : '';
+        if ($bank !== null && $iban !== '') {
+            $details = $bank->details ?? [];
+            $instructions['bank_account'] = [
+                'iban' => $iban,
+                'account_holder' => is_string($details['account_holder'] ?? null) ? $details['account_holder'] : '',
+                'bank_name' => is_string($details['bank_name'] ?? null) ? $details['bank_name'] : '',
+                'bic' => is_string($details['bic'] ?? null) ? $details['bic'] : '',
+            ];
+        }
+
+        $mobile = $this->activeProfileForCompany($companyId, 'mobile_money');
+        $mobileSecrets = $mobile?->secrets ?? [];
+        $phone = is_string($mobileSecrets['phone_number'] ?? null) ? $mobileSecrets['phone_number'] : '';
+        if ($mobile !== null && $phone !== '') {
+            $details = $mobile->details ?? [];
+            $instructions['mobile_money'] = [
+                'phone_number' => $phone,
+                'operator' => is_string($details['operator'] ?? null) ? $details['operator'] : '',
+                'account_holder' => is_string($details['account_holder'] ?? null) ? $details['account_holder'] : '',
+            ];
+        }
+
+        return $instructions;
+    }
+
     public function chargilyCredentialsForCompany(string $companyId): ?array
     {
         return $this->chargilyCredentials($this->activeProfileForCompany($companyId, 'chargily_keys'));

@@ -18,6 +18,7 @@ use App\Modules\Accounting\Domain\Models\AccountingDocument;
 use App\Modules\Accounting\Domain\Models\AccountingDocumentLine;
 use App\Modules\Accounting\Domain\Models\AccountingPayment;
 use App\Modules\Accounting\Infrastructure\Services\TaxRateService;
+use App\Shared\Contracts\Payments\TenantPaymentProfileResolverInterface;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 
@@ -65,6 +66,7 @@ class DocumentWorkflowService
         // numbering bouchonné) n'ont pas à connaître le référentiel de TVA.
         // Résolu par le container en production.
         private readonly ?TaxRateService $taxRates = null,
+        private readonly ?TenantPaymentProfileResolverInterface $tenantPaymentProfiles = null,
     ) {}
 
     /**
@@ -324,9 +326,16 @@ class DocumentWorkflowService
             throw new DocumentWorkflowException(__('accounting.errors.wf_send_requires_contact'));
         }
 
+        $metadata = is_array($document->metadata) ? $document->metadata : [];
+        if ($document->type === DocumentType::Invoice->value) {
+            $resolver = $this->tenantPaymentProfiles ?? app(TenantPaymentProfileResolverInterface::class);
+            $metadata['payment_instructions'] = $resolver->activePaymentInstructionsForCompany((string) $document->company_id);
+        }
+
         $document->forceFill([
             'status' => DocumentStatus::Sent->value,
             'sent_at' => $sentAt ?? now(),
+            'metadata' => $metadata,
         ])->save();
 
         return $document->refresh();
