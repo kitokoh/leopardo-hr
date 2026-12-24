@@ -62,6 +62,31 @@ final class VerinoxCustomerAccountIsolationTest extends TestCase
         self::assertSame($unknown->json(), $denied->json());
     }
 
+    public function test_customer_account_collection_keeps_every_active_membership_in_stable_order(): void
+    {
+        $user = User::factory()->create();
+        $expectedIds = [];
+
+        for ($index = 0; $index < 64; $index++) {
+            $account = VerinoxCustomerAccount::query()->create([
+                'display_name' => sprintf('Customer account %03d', $index),
+                'status' => 'active',
+            ]);
+            $this->membership($account, $user, 'owner', 'active');
+            $expectedIds[] = (string) $account->getKey();
+        }
+
+        sort($expectedIds, SORT_STRING);
+        Sanctum::actingAs($user, [], 'user_api');
+
+        $response = $this->getJson('/api/v1/verinox/customer-accounts')->assertOk();
+        $rows = $response->json('data');
+
+        self::assertIsArray($rows);
+        self::assertCount(64, $rows);
+        self::assertSame($expectedIds, array_column($rows, 'id'));
+    }
+
     private function membership(VerinoxCustomerAccount $account, User $user, string $role, string $status): void
     {
         VerinoxCustomerAccountMember::query()->create([
