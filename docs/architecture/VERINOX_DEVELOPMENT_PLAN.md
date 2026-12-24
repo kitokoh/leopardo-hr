@@ -77,6 +77,8 @@ La PR #10730 corrige l’avis parse5 8.1.1 ([GHSA-wp8c-jm64-5g84](https://github
 
 #10722 (restauration PostgreSQL 16 isolée) et #10731 (qualification du garde de performance) sont fusionnées; #10717 est fermée, tandis que #10718 reste ouverte pour la qualification des contrats API. #10728 est fusionnée avec ses 47 contrôles applicables verts; le garde de dérive et le parcours de réconciliation Cloudflare sont en place. La réconciliation est manuelle et en lecture seule côté Cloudflare; elle n’a lancé aucune publication.
 
+#10729 est fusionnée après 40 contrôles applicables verts; elle borne et optimise les lectures inter-tenant des partages Cabinet, du sitemap public Catalog, de la modération Pages et des offres d’emploi publiques. #10719 et #10723 sont fermées. Le contrôle de déploiement post-fusion du SHA #10729 est encore en cours de validation des conclusions CI au moment de cette mise à jour; aucune publication ne doit être considérée comme réalisée avant la fin de ce contrôle.
+
 #10733 est encore une PR brouillon liée à #10702 : le contrat de lecture client, l’API et un premier écran mobile fail-closed sont en cours; 100 contrôles sont verts et 16 sont sautés à ce relevé, mais cela ne prouve pas de données de services ou de facturation réelles. #10732 reste brouillon pour la recette Zeat/Gvoyage isolée et ne ferme pas #10645.
 
 #10691 reste bloquée par l’échec externe `Workers Builds: gestionemploye`; l’installation et le build local de Vite 8.4.4 passent, mais la réussite locale ne remplace pas le contrôle Cloudflare. Aucune de ces PR n’autorise une publication Verinox.
