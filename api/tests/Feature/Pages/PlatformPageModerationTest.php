@@ -13,6 +13,7 @@ use App\Modules\Pages\Domain\Enums\PageStatus;
 use App\Modules\Pages\Domain\Models\Page;
 use App\Modules\Pages\Domain\Models\PageModerationAudit;
 use Closure;
+use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Support\Facades\DB;
 use Laravel\Sanctum\Sanctum;
 use Tests\RefreshTenantDatabase;
@@ -117,6 +118,74 @@ class PlatformPageModerationTest extends TestCase
         $this->assertSame($this->company->id, $response->json('data.0.company_id'));
     }
 
+    public function test_cross_tenant_page_index_reads_once_and_keeps_tenant_rows_scoped(): void
+    {
+        /** @var Company $other */
+        $other = Company::factory()->create(['country' => 'FR', 'currency' => 'EUR']);
+
+        app(\App\Core\Tenant\TenantManager::class)->withinTenant($other, function () use ($other): void {
+            /** @var Site $site */
+            $site = Site::create([
+                'company_id' => $other->id,
+                'name' => 'Second boutique',
+                'code' => 'FR-01',
+                'site_type' => 'store',
+                'status' => Site::STATUS_ACTIVE,
+            ]);
+
+            Page::create([
+                'company_id' => $other->id,
+                'site_id' => $site->id,
+                'slug' => 'chez-autre',
+                'status' => PageStatus::Published,
+                'published_at' => now(),
+            ]);
+        });
+
+        $this->asPlatform();
+        $pageReads = [];
+        $companyReads = [];
+        DB::listen(static function (QueryExecuted $query) use (&$pageReads, &$companyReads): void {
+            $sql = strtolower($query->sql);
+            if (str_contains($sql, 'pages')) {
+                $pageReads[] = $query->sql;
+            }
+
+            if (preg_match('/\bfrom\s+(?:"?[a-z_][a-z0-9_]*"?\.)?"?companies"?(?=\s|$)/i', $sql) === 1) {
+                $companyReads[] = $query->sql;
+            }
+        });
+
+        $response = $this->getJson('/api/v1/platform/pages')->assertOk();
+
+        $response->assertJsonPath('meta.tenants_scanned', 2)
+            ->assertJsonCount(2, 'data');
+        $this->assertCount(1, $pageReads);
+        $this->assertCount(1, $companyReads);
+        $this->assertSame('chez-autre', $response->json('data.0.slug'));
+        $this->assertSame('chez-lea', $response->json('data.1.slug'));
+        $this->assertSame($other->id, $response->json('data.0.company_id'));
+        $this->assertSame($this->company->id, $response->json('data.1.company_id'));
+
+        $pageReads = [];
+        $companyReads = [];
+        $filtered = $this->getJson('/api/v1/platform/pages?company_id='.$other->id)->assertOk();
+
+        $filtered->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.slug', 'chez-autre')
+            ->assertJsonPath('data.0.company_id', $other->id);
+        $this->assertCount(1, $pageReads);
+        $this->assertCount(1, $companyReads);
+    }
+
+    public function test_index_with_explicit_unknown_company_returns_not_found(): void
+    {
+        $this->asPlatform();
+
+        $this->getJson('/api/v1/platform/pages?company_id=00000000-0000-0000-0000-000000000000')
+            ->assertNotFound();
+    }
+
     public function test_filters_by_status_and_suspension(): void
     {
         $this->asPlatform();
@@ -160,11 +229,7 @@ class PlatformPageModerationTest extends TestCase
     }
 
     /**
-     * Exécute une closure dans le schéma du tenant de test.
-     *
-     * Les tables `pages` et `page_moderation_audits` vivent dans le schéma du
-     * tenant ; hors `withinTenant()`, le search_path est revenu à
-     * `shared_tenants,public` et la table n'est plus résolue.
+     * Exécute une closure avec le contexte tenant de test, puis le restaure.
      *
      * @template T
      *
