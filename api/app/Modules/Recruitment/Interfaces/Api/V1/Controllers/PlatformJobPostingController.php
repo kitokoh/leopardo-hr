@@ -14,6 +14,7 @@ use App\Modules\Recruitment\Application\Services\PublicJobCatalog;
 use App\Modules\Recruitment\Domain\Exceptions\JobPostingStateTransitionException;
 use App\Modules\Recruitment\Domain\Models\JobPosting;
 use App\Modules\Recruitment\Interfaces\Api\V1\Requests\PlatformJobPostingIndexRequest;
+use App\Modules\Recruitment\Interfaces\Api\V1\Requests\PublicJobOffersIndexRequest;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -213,15 +214,9 @@ final class PlatformJobPostingController
     /**
      * Offres agrégées importées, visibles sur le portail public.
      */
-    public function offers(Request $request): JsonResponse
+    public function offers(PublicJobOffersIndexRequest $request): JsonResponse
     {
-        $validated = $request->validate([
-            'location' => ['nullable', 'string', 'max:200'],
-            'contract_type' => ['nullable', 'in:cdi,cdd,stage,freelance'],
-            'remote_policy' => ['nullable', 'in:onsite,hybrid,remote'],
-            'q' => ['nullable', 'string', 'max:200'],
-            'per_page' => ['nullable', 'integer', 'min:1', 'max:100'],
-        ]);
+        $validated = $request->validated();
 
         $paginator = $this->catalog->paginateExternalOffers(
             $validated,
