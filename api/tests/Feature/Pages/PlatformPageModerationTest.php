@@ -144,9 +144,15 @@ class PlatformPageModerationTest extends TestCase
 
         $this->asPlatform();
         $pageReads = [];
-        DB::listen(static function (QueryExecuted $query) use (&$pageReads): void {
-            if (str_contains(strtolower($query->sql), 'pages')) {
+        $companyReads = [];
+        DB::listen(static function (QueryExecuted $query) use (&$pageReads, &$companyReads): void {
+            $sql = strtolower($query->sql);
+            if (str_contains($sql, 'pages')) {
                 $pageReads[] = $query->sql;
+            }
+
+            if (preg_match('/\bfrom\s+(?:public\.)?"?companies"?\b/i', $sql) === 1) {
+                $companyReads[] = $query->sql;
             }
         });
 
@@ -155,10 +161,19 @@ class PlatformPageModerationTest extends TestCase
         $response->assertJsonPath('meta.tenants_scanned', 2)
             ->assertJsonCount(2, 'data');
         $this->assertCount(1, $pageReads);
+        $this->assertCount(1, $companyReads);
         $this->assertSame('chez-lea', $response->json('data.0.slug'));
         $this->assertSame('chez-lea', $response->json('data.1.slug'));
         $this->assertSame($other->id, $response->json('data.0.company_id'));
         $this->assertSame($this->company->id, $response->json('data.1.company_id'));
+    }
+
+    public function test_index_with_explicit_unknown_company_returns_not_found(): void
+    {
+        $this->asPlatform();
+
+        $this->getJson('/api/v1/platform/pages?company_id=00000000-0000-0000-0000-000000000000')
+            ->assertNotFound();
     }
 
     public function test_filters_by_status_and_suspension(): void
