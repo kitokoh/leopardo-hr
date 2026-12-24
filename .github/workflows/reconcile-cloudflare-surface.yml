@@ -65,8 +65,8 @@ jobs:
         env:
           CANDIDATE_SHA: ${{ inputs.candidate_sha }}
           VERTICAL: ${{ inputs.vertical }}
-          PORTAL_URL: ${{ vars.PROD_PORTAL_URL || 'https://leopardo-web-prod.leopardo-prod.workers.dev' }}
-          DASHBOARD_URL: ${{ vars.PROD_DASHBOARD_URL || 'https://leopardo-dashboard-prod.leopardo-prod.workers.dev' }}
+          PORTAL_URL: ${{ vars.PROD_SURFACES_PORTAL_ORIGIN || 'https://leopardo-web-prod.leopardo-prod.workers.dev' }}
+          DASHBOARD_URL: ${{ vars.PROD_SURFACES_DASHBOARD_ORIGIN || 'https://leopardo-dashboard-prod.leopardo-prod.workers.dev' }}
         run: |
           set -euo pipefail
           [[ "${CANDIDATE_SHA}" =~ ^[0-9a-f]{40}$ ]] || {
