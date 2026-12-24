@@ -29,6 +29,13 @@ name: Deploy Drift Guard
 # codes de sortie (utilisable en local).
 
 on:
+  pull_request:
+    paths:
+      - .github/workflows/deploy-drift-guard.yml
+      - .github/workflows/deploy-prod.yml
+      - dev-hub/tools/check_recorded_deployment_drift.py
+      - dev-hub/tools/tests/test_check_recorded_deployment_drift.py
+      - front/web/src/app/api/meta/version/**
   schedule:
     # Toutes les 30 minutes, décalé des autres gardes (05:37, */5 queue…).
     - cron: "13,43 * * * *"
@@ -57,7 +64,7 @@ on:
 
 permissions:
   contents: read
-  # Job fronts-vercel : lecture des GitHub Deployments (#7994 §5).
+  # Les gardes d’infrastructure lisent les GitHub Deployments; aucune écriture.
   deployments: read
 
 env:
@@ -68,21 +75,18 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  # #10273 (constat 2026-12-06) — CES TROIS JOBS MESURENT L'INFRASTRUCTURE
+  # #10273 (constat 2026-12-06) — CES JOBS MESURENT L'INFRASTRUCTURE
   # DÉPLOYÉE, PAS LE DÉPÔT. Ils sont planifiés (hors PR), ne sont pas des checks
-  # requis au merge, et échouaient en permanence sur `main` pour des causes
-  # qu'aucun commit ne peut corriger : prod Render 1772 commits / 198 h derrière
-  # main, API dev Render en 503, aucun GitHub Deployment Vercel enregistré.
-  # `continue-on-error` conserve le signal (job orange, résumé de run, alerte
-  # Slack pour `prod-drift-alert`) sans peindre le dépôt en rouge pour l'état
-  # d'un hébergeur. La remédiation reste portée par les runbooks cités dans
-  # chaque job, et le déploiement lui-même par `deploy-main.yml`.
+  # requis au merge. Les observations Render/Vercel historiques ne sont pas
+  # utilisées comme cible de production depuis la bascule VDS/Cloudflare.
+  # Le workflow ne contacte pas l’ancien Render prod ni les anciennes cibles
+  # Vercel; un état inconnu reste visible comme NON CONCLUANT et le déploiement reste dans
+  # `deploy-prod.yml`.
   drift:
     name: Déploiement aligné (${{ matrix.label }})
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    continue-on-error: true
-    if: github.repository == 'kitokoh/leopardo-hr'
+    if: github.repository == 'kitokoh/leopardo-hr' && github.event_name != 'pull_request'
     strategy:
       fail-fast: false
       matrix:
@@ -90,9 +94,6 @@ jobs:
           - label: dev
             mode: sha
             url: ${{ vars.DEV_API_BASE_URL }}
-          - label: prod
-            mode: tag
-            url: ${{ vars.PROD_RENDER_SERVICE_URL }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -294,78 +295,86 @@ jobs:
         if: failure()
         shell: bash
         run: |
-          echo "::notice::Dérive détectée — runbook : docs/ops/RENDER_DEV_ALIGNMENT.md (aligner l'environnement sur la référence AVANT toute recette)."
+          echo "::notice::Dérive dev — consulter docs/ops/RENDER_DEV_PROD_TOPOLOGY.md avant toute recette."
 
-  # ──────────────────────────────────────────────────────────────────────
-  # #7994 §5 — Fronts Vercel : le drift des fronts n'était couvert par
-  # AUCUNE garde (travel-web et marketplace sont restés figés des jours,
-  # déploiements git CANCELED + secrets CI absents, sans aucun signal).
-  # Comparateur SANS secret Vercel : les GitHub Deployments enregistrés
-  # par les workflows de déploiement eux-mêmes après healthcheck réussi
-  # (register-github-deployment.sh — cf. travel-web-deploy.yml /
-  # marketplace-deploy.yml). Un environnement SANS enregistrement = prod
-  # non traçable → échec visible (c'est précisément le cas à réparer).
-  fronts-vercel:
-    name: Drift front Vercel (${{ matrix.label }})
+  prod-vds:
+    name: Identité API servie ↔ dernier succès VDS
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    continue-on-error: true
-    if: github.repository == 'kitokoh/leopardo-hr'
+    if: github.repository == 'kitokoh/leopardo-hr' && github.event_name != 'pull_request'
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 1
+          lfs: false
+      - name: Comparer la santé API au dernier déploiement VDS réussi
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PROD_API_URL: ${{ vars.PROD_API_BASE_URL }}
+        run: |
+          set -euo pipefail
+          python3 dev-hub/tools/check_recorded_deployment_drift.py \
+            --kind api \
+            --url "${PROD_API_URL:-}" \
+            --environment "Production – api-vps" \
+            --branch main
+
+  # ──────────────────────────────────────────────────────────────────────
+  # #10705 — le portail actif est le Worker Cloudflare `front/web`. Le garde
+  # vérifie le GitHub Deployment ET le build identity réellement servi; les
+  # anciennes URLs Vercel ne sont pas contactées.
+  fronts-cloudflare:
+    name: Drift front Cloudflare (${{ matrix.label }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    if: github.repository == 'kitokoh/leopardo-hr' && github.event_name != 'pull_request'
     strategy:
       fail-fast: false
       matrix:
         include:
-          # #9630 — `front/travel-web` et `front/marketplace` ont été retirés :
-          # leur contenu vit désormais dans `front/web/src/modules/public-surfaces`
-          # (verticales Billets, Mobilité, Retail). Il n'y a plus de déploiement
-          # Vercel séparé à surveiller pour ces deux fronts — les garder ici
-          # produirait une dérive permanente sur un chemin inexistant.
           - label: web
-            path: front/web
-            environment: "Production – leopardo-web"
+            environment: "Production – web-cloudflare"
     steps:
       # Le script vit dans le dépôt : sans checkout, le job échouait en
       # exit 127 (« No such file or directory ») à chaque run planifié
       # (#8265) au lieu de produire le signal de dérive prévu (#7994 §5).
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
-      - name: Vérifier la dérive du front (deployment GitHub ↔ main)
+      - name: Vérifier la version réellement servie par le Worker
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
           FRONT_ENV: ${{ matrix.environment }}
-          FRONT_PATH: ${{ matrix.path }}
-          FRONT_LABEL: ${{ matrix.label }}
+          FRONT_URL: ${{ vars.PROD_WEB_PROD_URL }}
         run: |
-          set -uo pipefail
-          bash dev-hub/tools/check-vercel-front-drift.sh \
+          set -euo pipefail
+          python3 dev-hub/tools/check_recorded_deployment_drift.py \
+            --kind web \
+            --url "${FRONT_URL:-}" \
             --environment "${FRONT_ENV}" \
-            --path "${FRONT_PATH}" \
-            --label "${FRONT_LABEL}"
+            --branch main
 
       - name: Rappel du contexte
         if: failure()
         shell: bash
         run: |
-          echo "::notice::Drift front Vercel — déclencher le workflow de déploiement du front en production (web-deploy.yml, workflow_dispatch) ; si les secrets VERCEL_* manquent, action propriétaire requise (#7994 §1 — jamais de token voué à révocation)."
+          echo "::notice::Version Worker ou enregistrement non concordant — consulter docs/ops/PRODUCTION_VPS_CLOUDFLARE.md avant toute action; ce garde ne déclenche aucun déploiement."
 
   # ────────────────────────────────────────────────────────────────────────
   # #8147 — Alerte « prod derrière main > 1 h ».
-  # Le job `drift` ci-dessus n'échoue qu'à 24 h (PROD_DRIFT_MAX_AGE_HOURS) :
-  # c'est le seuil du DoD de #8092 (visibilité), pas celui de #8147 (réactivité).
-  # En production en free-tier, la queue et le scheduler vivent dans le
-  # conteneur web qui s'endort : une correction livrée n'atteint la prod que
-  # lorsqu'on déclenche un déploiement, et rien ne le rappelait sous 24 h.
-  # Ce job mesure le même écart, avec un seuil d'1 h, et échoue au-delà.
-  # Il reste NON BLOQUANT au merge (planifié, hors PR) et sans secret Vercel/Render :
-  # la santé de la prod est publique, l'API GitHub utilise github.token.
+  # L’identité du code servi est vérifiée séparément avec le dernier succès
+  # VDS. Ce job garde le seuil d’âge de #8147 (défaut 1 h) comme signal de
+  # retard de release, sans le confondre avec une dérive de version.
+  # Il reste non bloquant au merge et n’utilise aucun secret fournisseur.
   # ────────────────────────────────────────────────────────────────────────
   prod-drift-alert:
     name: Alerte prod derrière main > 1 h (#8147)
     runs-on: ubuntu-latest
     timeout-minutes: 10
     continue-on-error: true
-    if: github.repository == 'kitokoh/leopardo-hr'
+    if: github.repository == 'kitokoh/leopardo-hr' && github.event_name != 'pull_request'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -375,14 +384,14 @@ jobs:
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-          TARGET_URL: ${{ vars.PROD_RENDER_SERVICE_URL }}
+          TARGET_URL: ${{ vars.PROD_API_BASE_URL }}
           MAX_AGE_HOURS: ${{ vars.PROD_DRIFT_ALERT_HOURS || 1 }}
           SLACK_MONITORING_WEBHOOK_URL: ${{ secrets.SLACK_MONITORING_WEBHOOK_URL }}
         run: |
           set -Eeuo pipefail
           if [[ -z "${TARGET_URL:-}" ]]; then
-            echo "::notice title=Alerte drift non configurée::vars.PROD_RENDER_SERVICE_URL absent — mesure ignorée (définir la variable de dépôt)."
-            exit 0
+            echo "::notice title=NON CONCLUANT::vars.PROD_API_BASE_URL absent — aucune conclusion de dérive n’est tirée."
+            exit 2
           fi
           bash dev-hub/tools/check-prod-drift-age.sh \
             --url "${TARGET_URL}" \
@@ -393,4 +402,17 @@ jobs:
         if: failure()
         shell: bash
         run: |
-          echo "::notice::Retard prod > seuil — deux causes possibles : (a) aucun déploiement déclenché alors que des commits attendent → poser les secrets Render puis deploy-main-catchup (#8397, docs/ops/RENDER_SECRETS_CHECKLIST.md) ; (b) tâches planifiées perdues au spin-down du conteneur web → services worker/scheduler dédiés (#8147, docs/ops/RENDER_WORKER_DECISION.md)."
+          echo "::notice::Retard prod > seuil — vérifier le dernier succès Production – api-vps et la procédure release VDS dans docs/ops/PRODUCTION_VPS_CLOUDFLARE.md avant toute action."
+
+  offline-tests:
+    name: Tests hors réseau Deploy Drift Guard
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    if: github.event_name == 'pull_request'
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          lfs: false
+      - name: Tests de preuve et de cible
+        run: python3 -m unittest discover -s dev-hub/tools/tests -p 'test_check_recorded_deployment_drift.py' -v

@@ -1,6 +1,20 @@
 name: Database Backup & Restore Drill
 
 on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'dev-hub/scripts/backup_drill.sh'
+      - 'dev-hub/tools/backup-drill-result-test.sh'
+      - 'dev-hub/tools/tests/backup-drill-postgres16.sh'
+      - '.github/workflows/database-backup.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'dev-hub/scripts/backup_drill.sh'
+      - 'dev-hub/tools/backup-drill-result-test.sh'
+      - 'dev-hub/tools/tests/backup-drill-postgres16.sh'
+      - '.github/workflows/database-backup.yml'
   workflow_dispatch:
     inputs:
       mode:
@@ -425,3 +439,16 @@ jobs:
           path: /tmp/leopardo-backups/last-drill.log
           if-no-files-found: ignore
           retention-days: 90
+  synthetic-pg16-restore:
+    name: PostgreSQL 16 synthetic restore
+    if: github.event_name == 'pull_request' || github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Verify restore exit codes and mismatches
+        run: bash dev-hub/tools/backup-drill-result-test.sh
+      - name: Restore synthetic data in isolated PostgreSQL 16 cluster
+        run: bash dev-hub/tools/tests/backup-drill-postgres16.sh

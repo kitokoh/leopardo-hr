@@ -7,10 +7,15 @@ Toutes les évolutions notables de ce projet sont documentées dans ce fichier.
 
 - Les dépendances PHP sont mises à niveau; les payloads validés de comptabilité sont normalisés à l'entrée des services et la lecture des horodatages respecte leur nullabilité réelle.
 
+### Sauvegardes PostgreSQL
+
+- #10717 — La CI exécute le script de restauration avec six tables synthétiques sur PostgreSQL 16 isolé et vérifie la conservation des données source ainsi que le nettoyage de la cible.
+
 ### CI et dépendances de développement
 
 - Les actions GitHub de lint, sécurité, analyse PHP et Flutter, ainsi que Lighthouse, utilisent des versions maintenues.
 - Le contrat Playwright Zeat/Gvoyage est branché à la recette isolée : les pages réelles sont servies sur quatre origines loopback, les redirections intermédiaires sont refusées et les résultats exigent les deux scénarios sans skip (#10645).
+- #10687 — JSDOM et ses types passent aux versions qui résolvent `parse5` 8.1.1; les versions Node prises en charge sont précisées pour garder Jest et JSDOM compatibles.
 
 
 ### Administration plateforme mobile
@@ -26,6 +31,7 @@ Toutes les évolutions notables de ce projet sont documentées dans ce fichier.
 - Les tenants peuvent configurer un relais SMTP transactionnel pour les notifications d’employés : secrets chiffrés, TLS obligatoire, hôte DNS public épinglé, test d’authentification avant activation et remise en brouillon après modification. Les e-mails transactionnels aux clients des autres verticales restent hors périmètre.
 ### Leopardo — remboursements, isolation et sauvegardes
 
+- Les agrégats publics et plateforme traversent le schéma partagé avec des scopes explicites, un ensemble borné de sociétés et des limites SQL par société; Cabinet, catalogue, Pages, recrutement et vitrines sont couverts par des budgets de requêtes PostgreSQL (#10719, #10723).
 - Les parcours publics de cagnottes réutilisent la même clé d’idempotence lors des reprises réseau; l’application mobile couvre aussi les fiches et réservations d’événements ainsi que la contribution aux cagnottes.
 - Le déploiement VDS garde `DB_URL` pour migrations et sauvegardes et injecte `DB_APP_URL` (`leopardo_app`, `NOSUPERUSER NOBYPASSRLS`) dans l’API, le worker et le scheduler; seule l’API reçoit l’URL de migration au démarrage, puis la retire avant FrankenPHP, et le rollback vérifie le healthcheck.
 - Les healthchecks Docker du worker et du scheduler vérifient respectivement `queue:work` et `schedule:work`, au lieu de sonder le port metrics Caddy absent de ces processus CLI; leur arrêt reçoit cinq minutes pour laisser finir un travail en cours.

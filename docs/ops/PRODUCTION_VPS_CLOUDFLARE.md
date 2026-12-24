@@ -14,6 +14,78 @@
 >   - `front/dashboard` → Cloudflare Workers (`leopardo-dashboard-prod`)
 >   - 8 vitrines verticales (`front/web/*-app`) → Cloudflare Workers (`leopardo-<vertical>-prod`)
 
+## Garde de dérive actuelle — VDS et Cloudflare (#10705)
+
+La cible API canonique de production est `vars.PROD_API_BASE_URL`, avec le
+GitHub Deployment dans l’environnement exact `Production – api-vps`. La garde
+lit `/api/v1/health`, puis compare la version publique au dernier déploiement
+réussi et identifiable. Elle signale séparément un retard de release par
+rapport à `main` : un déploiement ancien qui sert bien sa propre version est un
+retard de publication, pas une dérive entre l’enregistrement et le code servi.
+
+Le portail `front/web` est le Worker Cloudflare `leopardo-web-prod`. Sa cible
+est `vars.PROD_WEB_PROD_URL` et son enregistrement GitHub doit utiliser
+`Production – web-cloudflare`. Le build reçoit le tag et le SHA vérifiés par
+`deploy-prod.yml`; `/api/meta/version` expose ces deux champs avec `no-store`.
+Le garde vérifie le tag et le SHA réellement servis, puis rapporte le retard
+vers `main` séparément. Un statut GitHub `success` seul ne prouve pas la version
+active du Worker.
+
+`PROD_RENDER_SERVICE_URL` et les anciennes adresses Vercel restent des
+références historiques; `deploy-drift-guard.yml` ne les interroge pas. La cible
+de développement est distincte via `DEV_API_BASE_URL` et peut interroger
+l’environnement dev configuré. Aucun contrôle ne réveille l’ancien Render de
+production, ne change DNS ou variable, ne redémarre un service et ne déclenche
+de déploiement.
+
+Un statut absent, une URL de production absente, une réponse illisible, un
+statut de déploiement en cours ou une comparaison GitHub indisponible produit
+`NON CONCLUANT` (code 2), jamais un succès ni un incident attribué à une cible
+historique. Une santé API lisible mais différente de `ok`, ou une version ou
+un SHA servi différent du dernier succès GitHub identifiable, produit un
+incident ou une dérive explicite. Si la tentative la plus récente a échoué et que la
+version servie correspond au succès précédent, le garde confirme que l’ancienne
+release/rollback est encore servie puis rapporte son éventuel retard vers
+`main`.
+
+### Vérification post-publication et réconciliation Cloudflare (#10708)
+
+Le smoke des vitrines ciblées effectue au plus trois tentatives espacées de
+5 secondes. Chaque tentative relit seulement les pages publiques en GET, sans
+suivre les redirections et sans soumettre de formulaire. Les mauvais hôtes,
+packs, profils, formulaires, réponses HTTP ou délais dépassés restent rouges si
+la preuve complète n'arrive pas dans la fenêtre. Après chaque tentative, le
+workflow relit l'API Cloudflare en GET et consigne le Worker actif, son
+identifiant de déploiement, sa version et son pourcentage de trafic. La preuve
+réussit seulement si une version unique reçoit 100 % du trafic et reste stable
+pendant le smoke.
+
+Si un ancien workflow a déjà publié mais a échoué au premier smoke, lancer
+manuellement **Reconcile published Cloudflare surface** depuis `main`, avec la
+verticale et le SHA exact du job de publication initial. Ce workflow ne lance
+aucun build, publication, rollback ni changement DNS : il vérifie le Worker en
+lecture seule et n'enregistre le GitHub Deployment qu'après le smoke strict et
+la preuve de trafic. Un échec laisse le Deployment non réconcilié et le run
+rouge. Ne pas utiliser un SHA différent de celui du job qui a publié le Worker.
+Le code de réconciliation n'effectue que des GET vers Cloudflare; le secret
+`CLOUDFLARE_PROD_API_TOKEN` déjà configuré et `CLOUDFLARE_PROD_ACCOUNT_ID`
+pointent vers le compte Fronts.
+
+Le workflow de réconciliation utilise les origines Worker canoniques du
+manifeste et les variables `PROD_PORTAL_URL` / `PROD_DASHBOARD_URL` lorsqu'elles
+sont définies. Les checks de PR utilisent les fixtures hors réseau et ne
+contactent jamais Cloudflare ni les surfaces publiques.
+
+Vérification hors réseau :
+
+```bash
+python3 -m unittest discover -s dev-hub/tools/tests -p 'test_check_recorded_deployment_drift.py' -v
+```
+
+Le garde de production s’exécute en lecture seule avec `GH_TOKEN` limité à la
+lecture des deployments; les tests n’appellent ni GitHub ni les surfaces
+publiques.
+
 ---
 
 ## 1. Préparation unique du VDS Ubuntu (cohabitation avec `/opt/semel`)

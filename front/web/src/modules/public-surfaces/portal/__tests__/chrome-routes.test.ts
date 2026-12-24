@@ -1,3 +1,4 @@
+import { isPublicPortalLinkActive } from '../components/PublicPortalNav';
 import fs from 'fs';
 import path from 'path';
 import { PUBLIC_PORTAL_LOCALES, getPublicPortalCopy } from '../data/copy';
@@ -140,4 +141,11 @@ describe('public-portal — cohérence chrome ↔ routes', () => {
       }
     }
   });
+});
+
+test('dedicated rewritten home and local directory agree on active navigation', () => {
+  expect(isPublicPortalLinkActive('/', '/', '/entreprises')).toBe(true);
+  expect(isPublicPortalLinkActive('/entreprises', '/', '/entreprises')).toBe(true);
+  expect(isPublicPortalLinkActive('/entreprises/detail', '/', '/entreprises')).toBe(false);
+  expect(isPublicPortalLinkActive('/entreprises/detail', '/entreprises')).toBe(true);
 });

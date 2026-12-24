@@ -87,6 +87,7 @@ export default async function PublicPortalLayout({
           primaryColor: surfaceIdentity.palette.primary,
           footerTagline: verticalCopy.footerTagline,
           directoryLabel: verticalCopy.exploreCta,
+          directoryPath: surfaceIdentity.basePath,
         }
       : null;
 

@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { surfacePlan, httpsOrigin } from './plan-surface-release.mjs';
-import { smokeSurface } from './smoke-professional-surface.mjs';
-import { selectActiveWorkerDeployment } from './read-active-worker-deployment.mjs';
+import { surfaceConfig, surfacePlan, httpsOrigin } from './plan-surface-release.mjs';
+import { smokeSurface, smokeSurfaceWithRetry } from './smoke-professional-surface.mjs';
+import { requireSingleVersionFullTraffic, selectActiveWorkerDeployment } from './read-active-worker-deployment.mjs';
+import { readActiveWorkerDeployment, verifyPublishedSurface } from './verify-published-surface.mjs';
 
 test('targeted plan only selects requested Workers, never shared apps or API', () => {
   assert.deepEqual(surfacePlan('zeat-only').include.map(x => x.vertical), ['restaurant']);
@@ -15,6 +16,8 @@ test('targeted plan only selects requested Workers, never shared apps or API', (
   assert.equal(surfacePlan('surfaces-only').include[0].portal_url, '');
   assert.deepEqual(surfacePlan('api-only').include, []);
   assert.throws(() => surfacePlan('constructor'));
+  assert.equal(surfaceConfig('pharmacy').worker_name, 'leopardo-pharmacy-prod');
+  assert.throws(() => surfaceConfig('unknown'));
 });
 test('domain overrides are isolated and validated', () => {
   const env = { ZEAT_SITE_URL: 'https://zeat.example/', PORTAL_URL: 'https://portal.example' };
@@ -59,6 +62,128 @@ test('fails closed on metadata, missing CTA, wrong pack, legacy host, duplicate 
   }
 });
 
+test('bounded smoke retry succeeds only after the complete public surface is proven', async () => {
+  const calls = [];
+  const waits = [];
+  const phases = [];
+  let attempt = 0;
+  const result = await smokeSurfaceWithRetry(cfg, {
+    maxAttempts: 3,
+    retryDelayMs: 250,
+    wait: async (milliseconds) => waits.push(milliseconds),
+    onAttempt: ({ phase, attempt: number }) => phases.push(`${phase}:${number}`),
+    fetcher: async (url, options) => {
+      assert.equal(options.redirect, 'manual');
+      assert.equal(options.method, undefined);
+      calls.push(url.href);
+      if (url.href === cfg.site + '/') {
+        attempt += 1;
+        return htmlResponse(attempt === 1
+          ? fixture(signup.replace('pack=restaurant', 'pack=trade'))
+          : fixture());
+      }
+      return htmlResponse(url.origin === cfg.portal ? signupForm : loginForm);
+    },
+  });
+  assert.equal(result.attempts, 2);
+  assert.deepEqual(waits, [250]);
+  assert.deepEqual(calls, [cfg.site + '/', cfg.site + '/', signup.replaceAll('&amp;', '&'), login.replaceAll('&amp;', '&')]);
+  assert.deepEqual(phases, ['start:1', 'failure:1', 'wait:1', 'start:2', 'success:2']);
+  assert.ok(calls.every((url) => !url.startsWith('https://api.cloudflare.com/')));
+});
+
+test('persistent invalid links, redirects, 404s and timeouts remain red after the retry bound', async () => {
+  for (const failure of [
+    async (url) => url.href === cfg.site + '/'
+      ? htmlResponse(fixture(signup.replace('pack=restaurant', 'pack=trade'))) : htmlResponse(signupForm),
+    async (url) => url.origin === cfg.site ? htmlResponse(fixture()) : htmlResponse('redirect', 302),
+    async (url) => url.origin === cfg.site ? htmlResponse(fixture()) : htmlResponse('missing', 404),
+    async () => { throw new Error('timeout'); },
+  ]) {
+    let attempts = 0;
+    await assert.rejects(smokeSurfaceWithRetry(cfg, {
+      maxAttempts: 2,
+      retryDelayMs: 0,
+      wait: async () => {},
+      fetcher: async (...args) => {
+        if (args[0].href === cfg.site + '/') attempts += 1;
+        return failure(...args);
+      },
+    }), /2 tentative\(s\)/);
+    assert.equal(attempts, 2);
+  }
+  await assert.rejects(smokeSurfaceWithRetry(cfg, { maxAttempts: 6 }), /entre 1 et 5/);
+});
+
+test('published proof reads Worker traffic after every bounded GET attempt and requires a stable 100% version', async () => {
+  const id = '91000000-0000-4000-b000-000000000011';
+  const version = '91000000-0000-4000-b000-000000000012';
+  const snapshots = [];
+  const publicCalls = [];
+  let homeCount = 0;
+  const result = await verifyPublishedSurface(cfg, {
+    workerName: 'leopardo-resto-prod',
+    maxAttempts: 3,
+    retryDelayMs: 0,
+    wait: async () => {},
+    readSnapshot: async () => ({ id, versions: [{ version_id: version, percentage: 100 }] }),
+    onSnapshot: (snapshot) => snapshots.push(snapshot),
+    fetcher: async (url, options) => {
+      publicCalls.push({ href: url.href, method: options.method ?? 'GET' });
+      if (url.href === cfg.site + '/') {
+        homeCount += 1;
+        return htmlResponse(homeCount === 1 ? fixture(signup.replace('pack=restaurant', 'pack=trade')) : fixture());
+      }
+      return htmlResponse(url.origin === cfg.portal ? signupForm : loginForm);
+    },
+  });
+  assert.equal(result.attempts, 2);
+  assert.equal(snapshots.length, 3);
+  assert.deepEqual(snapshots.map(({ phase, attempt }) => [phase, attempt]), [
+    ['before-smoke', 0], ['after-attempt', 1], ['after-attempt', 2],
+  ]);
+  assert.ok(publicCalls.every(({ method, href }) => method === 'GET' && !href.startsWith('https://api.cloudflare.com/')));
+  await assert.rejects(verifyPublishedSurface(cfg, {
+    workerName: 'leopardo-resto-prod',
+    readSnapshot: async () => ({ id, versions: [{ version_id: version, percentage: 99 }] }),
+    fetcher: async () => { assert.fail('Le smoke doit être bloqué avant toute requête publique.'); },
+  }), /100 %/);
+
+  let snapshotRead = 0;
+  await assert.rejects(verifyPublishedSurface(cfg, {
+    workerName: 'leopardo-resto-prod',
+    maxAttempts: 1,
+    readSnapshot: async () => ({
+      id: snapshotRead++ === 0 ? id : '91000000-0000-4000-b000-000000000099',
+      versions: [{ version_id: version, percentage: 100 }],
+    }),
+    fetcher: async (url) => htmlResponse(
+      url.origin === cfg.site ? fixture() : url.origin === cfg.portal ? signupForm : loginForm,
+    ),
+  }), /Worker actif a changé/);
+});
+
+test('Cloudflare deployment evidence is fetched with GET and never emits the bearer token', async () => {
+  const requests = [];
+  const token = 'fixture-secret-never-print';
+  const id = '91000000-0000-4000-b000-000000000021';
+  const version = '91000000-0000-4000-b000-000000000022';
+  const deployment = await readActiveWorkerDeployment({
+    accountId: 'a'.repeat(32), workerName: 'leopardo-resto-prod', token,
+    fetcher: async (url, options) => {
+      requests.push({ url, method: options.method ?? 'GET', authorization: options.headers.authorization });
+      return new Response(JSON.stringify({ success: true, result: { deployments: [{
+        id, versions: [{ version_id: version, percentage: 100 }],
+      }] } }), { status: 200, headers: { 'content-type': 'application/json' } });
+    },
+  });
+  assert.deepEqual(deployment, { id, versions: [{ version_id: version, percentage: 100 }] });
+  assert.equal(requests.length, 1);
+  assert.equal(requests[0].method, 'GET');
+  assert.match(requests[0].url, /\/workers\/scripts\/leopardo-resto-prod\/deployments$/);
+  assert.equal(requests[0].authorization, `Bearer ${token}`);
+});
+
 test('rejects empty HTML, script fixtures, separate inputs or wrong login profile', async () => {
   for (const [signupBody, loginBody] of [
     ['<html></html>', loginForm],
@@ -95,6 +220,11 @@ test('captures active Worker history without emitting author metadata', () => {
   assert.deepEqual(selectActiveWorkerDeployment(envelope), {id,versions});
   assert.throws(() => selectActiveWorkerDeployment({...envelope,success:false}));
   assert.throws(() => selectActiveWorkerDeployment({success:true,result:{deployments:[]}}));
+  assert.deepEqual(requireSingleVersionFullTraffic({ id, versions: [{ version_id: a, percentage: 100 }] }), {
+    id, versions: [{ version_id: a, percentage: 100 }],
+  });
+  assert.throws(() => requireSingleVersionFullTraffic({ id, versions: [{ version_id: a, percentage: 75 }, { version_id: b, percentage: 25 }] }));
+  assert.throws(() => requireSingleVersionFullTraffic({ id, versions: [{ version_id: a, percentage: 99 }] }));
   for (const bad of [
     [{version_id:a,percentage:99}],
     [{version_id:a,percentage:60},{version_id:a,percentage:40}],

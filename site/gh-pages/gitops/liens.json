@@ -8,8 +8,8 @@
     "role": "État public de l’API",
     "note": "Adresse temporaire déclarée dans le registre prod.",
     "status": "ok",
-    "at": "2026-12-22",
-    "evidence": "HTTP 200"
+    "at": "2026-12-23",
+    "evidence": "HTTP 200, version 4.35.7, status ok"
   },
   {
     "id": "web-prod",
@@ -126,9 +126,9 @@
     "name": "Tijaroq",
     "url": "https://leopardo-retail-prod.leopardo-prod.workers.dev/",
     "role": "Vitrine publique",
-    "note": "",
+    "note": "Version 1fbf49e4-51ed-49e9-a9b1-8e085cdd99ab : 100 % du trafic observe apres publication (candidat 4c1c71611), recette des liens pro en GET. Preuves #10680.",
     "status": "ok",
-    "at": "2026-12-22",
+    "at": "2026-12-23",
     "evidence": "HTTP 200"
   },
   {
@@ -138,10 +138,10 @@
     "name": "Tijaroq · inscription pro",
     "url": "https://leopardo-web-prod.leopardo-prod.workers.dev/business/signup?pack=retail&sector=commerce&lang=fr",
     "role": "Formulaire du portail commun",
-    "note": "Vérification en lecture seule ; ne pas soumettre de compte de test.",
+    "note": "Vérification en lecture seule ; ne pas soumettre de compte de test. CTA de la vitrine et formulaire de destination verifies en lecture seule.",
     "status": "ok",
-    "at": "2026-12-22",
-    "evidence": "HTTP 200 · formulaire affiché"
+    "at": "2026-12-23",
+    "evidence": "HTTP 200"
   },
   {
     "id": "retail-login",
@@ -150,10 +150,10 @@
     "name": "Tijaroq · connexion pro",
     "url": "https://leopardo-dashboard-prod.leopardo-prod.workers.dev/auth/login?vertical=retail&lang=fr",
     "role": "Formulaire du dashboard commun",
-    "note": "L’ouverture ne valide pas une session.",
+    "note": "L’ouverture ne valide pas une session. CTA de la vitrine et formulaire de destination verifies en lecture seule.",
     "status": "ok",
-    "at": "2026-12-22",
-    "evidence": "HTTP 200 · formulaire affiché"
+    "at": "2026-12-23",
+    "evidence": "HTTP 200"
   },
   {
     "id": "retail-old-signup",
@@ -174,9 +174,9 @@
     "name": "Daryli",
     "url": "https://leopardo-trade-prod.leopardo-prod.workers.dev/",
     "role": "Vitrine publique",
-    "note": "",
+    "note": "Version 7a5319d2-9691-43f9-ab5b-8fe592695959 : 100 % du trafic observe apres publication (candidat 4c1c71611), recette des liens pro en GET. Preuves #10680.",
     "status": "ok",
-    "at": "2026-12-22",
+    "at": "2026-12-23",
     "evidence": "HTTP 200"
   },
   {
@@ -186,10 +186,10 @@
     "name": "Daryli · inscription pro",
     "url": "https://leopardo-web-prod.leopardo-prod.workers.dev/business/signup?pack=trade&sector=commerce&lang=fr",
     "role": "Formulaire du portail commun",
-    "note": "Vérification en lecture seule ; ne pas soumettre de compte de test.",
+    "note": "Vérification en lecture seule ; ne pas soumettre de compte de test. CTA de la vitrine et formulaire de destination verifies en lecture seule.",
     "status": "ok",
-    "at": "2026-12-22",
-    "evidence": "HTTP 200 · formulaire affiché"
+    "at": "2026-12-23",
+    "evidence": "HTTP 200"
   },
   {
     "id": "trade-login",
@@ -198,10 +198,10 @@
     "name": "Daryli · connexion pro",
     "url": "https://leopardo-dashboard-prod.leopardo-prod.workers.dev/auth/login?vertical=trade&lang=fr",
     "role": "Formulaire du dashboard commun",
-    "note": "L’ouverture ne valide pas une session.",
+    "note": "L’ouverture ne valide pas une session. CTA de la vitrine et formulaire de destination verifies en lecture seule.",
     "status": "ok",
-    "at": "2026-12-22",
-    "evidence": "HTTP 200 · formulaire affiché"
+    "at": "2026-12-23",
+    "evidence": "HTTP 200"
   },
   {
     "id": "trade-old-signup",
@@ -222,9 +222,9 @@
     "name": "Rouvana",
     "url": "https://leopardo-hospitality-prod.leopardo-prod.workers.dev/",
     "role": "Vitrine publique",
-    "note": "",
+    "note": "Version 943db719-a0a6-4d33-a7d6-3b83efc6df59 : 100 % du trafic observe apres publication (candidat 4c1c71611), recette des liens pro en GET. Preuves #10683.",
     "status": "ok",
-    "at": "2026-12-22",
+    "at": "2026-12-23",
     "evidence": "HTTP 200"
   },
   {
@@ -234,10 +234,10 @@
     "name": "Rouvana · inscription pro",
     "url": "https://leopardo-web-prod.leopardo-prod.workers.dev/business/signup?pack=hospitality&sector=hospitality&lang=fr",
     "role": "Formulaire du portail commun",
-    "note": "Vérification en lecture seule ; ne pas soumettre de compte de test.",
+    "note": "Vérification en lecture seule ; ne pas soumettre de compte de test. CTA de la vitrine et formulaire de destination verifies en lecture seule.",
     "status": "ok",
-    "at": "2026-12-22",
-    "evidence": "HTTP 200 · formulaire affiché"
+    "at": "2026-12-23",
+    "evidence": "HTTP 200"
   },
   {
     "id": "hospitality-login",
@@ -246,10 +246,10 @@
     "name": "Rouvana · connexion pro",
     "url": "https://leopardo-dashboard-prod.leopardo-prod.workers.dev/auth/login?vertical=hospitality&lang=fr",
     "role": "Formulaire du dashboard commun",
-    "note": "L’ouverture ne valide pas une session.",
+    "note": "L’ouverture ne valide pas une session. CTA de la vitrine et formulaire de destination verifies en lecture seule.",
     "status": "ok",
-    "at": "2026-12-22",
-    "evidence": "HTTP 200 · formulaire affiché"
+    "at": "2026-12-23",
+    "evidence": "HTTP 200"
   },
   {
     "id": "hospitality-old-signup",
@@ -270,9 +270,9 @@
     "name": "Pharmax",
     "url": "https://leopardo-pharmacy-prod.leopardo-prod.workers.dev/",
     "role": "Vitrine publique",
-    "note": "",
+    "note": "Version ea449d8e-aeca-460d-9c70-679200da1ef9 : 100 % du trafic observe apres publication (candidat 4c1c71611), recette des liens pro en GET. Preuves #10683.",
     "status": "ok",
-    "at": "2026-12-22",
+    "at": "2026-12-23",
     "evidence": "HTTP 200"
   },
   {
@@ -282,10 +282,10 @@
     "name": "Pharmax · inscription pro",
     "url": "https://leopardo-web-prod.leopardo-prod.workers.dev/business/signup?pack=pharmacy&sector=pharmacy&lang=fr",
     "role": "Formulaire du portail commun",
-    "note": "Vérification en lecture seule ; ne pas soumettre de compte de test.",
+    "note": "Vérification en lecture seule ; ne pas soumettre de compte de test. CTA de la vitrine et formulaire de destination verifies en lecture seule.",
     "status": "ok",
-    "at": "2026-12-22",
-    "evidence": "HTTP 200 · formulaire affiché"
+    "at": "2026-12-23",
+    "evidence": "HTTP 200"
   },
   {
     "id": "pharmacy-login",
@@ -294,10 +294,10 @@
     "name": "Pharmax · connexion pro",
     "url": "https://leopardo-dashboard-prod.leopardo-prod.workers.dev/auth/login?vertical=pharmacy&lang=fr",
     "role": "Formulaire du dashboard commun",
-    "note": "L’ouverture ne valide pas une session.",
+    "note": "L’ouverture ne valide pas une session. CTA de la vitrine et formulaire de destination verifies en lecture seule.",
     "status": "ok",
-    "at": "2026-12-22",
-    "evidence": "HTTP 200 · formulaire affiché"
+    "at": "2026-12-23",
+    "evidence": "HTTP 200"
   },
   {
     "id": "pharmacy-old-signup",
@@ -318,9 +318,9 @@
     "name": "Rimaya",
     "url": "https://leopardo-vtc-prod.leopardo-prod.workers.dev/",
     "role": "Vitrine publique",
-    "note": "",
+    "note": "Version a8e3653e-6572-4d25-9238-b10ff413e6a7 : 100 % du trafic observe apres publication (candidat 4c1c71611), recette des liens pro en GET. Preuves #10683.",
     "status": "ok",
-    "at": "2026-12-22",
+    "at": "2026-12-23",
     "evidence": "HTTP 200"
   },
   {
@@ -330,10 +330,10 @@
     "name": "Rimaya · inscription pro",
     "url": "https://leopardo-web-prod.leopardo-prod.workers.dev/business/signup?pack=vtc&sector=mobility&lang=fr",
     "role": "Formulaire du portail commun",
-    "note": "Vérification en lecture seule ; ne pas soumettre de compte de test.",
+    "note": "Vérification en lecture seule ; ne pas soumettre de compte de test. CTA de la vitrine et formulaire de destination verifies en lecture seule.",
     "status": "ok",
-    "at": "2026-12-22",
-    "evidence": "HTTP 200 · formulaire affiché"
+    "at": "2026-12-23",
+    "evidence": "HTTP 200"
   },
   {
     "id": "vtc-login",
@@ -342,10 +342,10 @@
     "name": "Rimaya · connexion pro",
     "url": "https://leopardo-dashboard-prod.leopardo-prod.workers.dev/auth/login?vertical=vtc&lang=fr",
     "role": "Formulaire du dashboard commun",
-    "note": "L’ouverture ne valide pas une session.",
+    "note": "L’ouverture ne valide pas une session. CTA de la vitrine et formulaire de destination verifies en lecture seule.",
     "status": "ok",
-    "at": "2026-12-22",
-    "evidence": "HTTP 200 · formulaire affiché"
+    "at": "2026-12-23",
+    "evidence": "HTTP 200"
   },
   {
     "id": "vtc-old-signup",

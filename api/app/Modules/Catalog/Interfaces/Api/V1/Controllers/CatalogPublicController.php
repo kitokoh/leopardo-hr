@@ -13,7 +13,9 @@ use App\Modules\Catalog\Domain\Models\CatalogProduct;
 use App\Modules\Catalog\Infrastructure\Services\CatalogPublicCache;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Catalogue B2B PUBLIC d'un tenant (BC-28 CATALOG, C-PUBLIC #6882).
@@ -81,35 +83,54 @@ class CatalogPublicController extends Controller
                 '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
             ];
 
-            /** @var list<Company> $companies */
-            $companies = Company::query()
+            /** @var \Illuminate\Database\Eloquent\Collection<int, Company> $companies */
+            $companies = app(TenantManager::class)->withinSearchPath('public', fn () => Company::query()
                 ->where('status', '!=', 'suspended')
+                ->orderBy('id')
                 ->limit(500)
-                ->get()
-                ->all();
+                ->get());
 
-            foreach ($companies as $company) {
-                app(TenantManager::class)->withinTenant($company, function () use ($company, &$lines): void {
-                    /** @var list<CatalogProduct> $products */
-                    $products = CatalogProduct::query()
+            $companiesById = $companies->keyBy(static fn (Company $company): string => (string) $company->id);
+            $companyIds = $companies->modelKeys();
+
+            if ($companyIds !== []) {
+                // Le registre partagé limite l'agrégat aux sociétés servies.
+                // ROW_NUMBER conserve le plafond de 1 000 produits par société
+                // dans une seule lecture SQL multi-tenant.
+                $products = app(TenantManager::class)->withinSearchPath('shared_tenants,public', function () use ($companyIds) {
+                    $ranked = CatalogProduct::query()
+                        ->crossTenantForPublicSurface('published catalog product sitemap #10719')
+                        ->whereIn('company_id', $companyIds)
                         ->where('status', CatalogProductStatus::Published->value)
-                        ->orderBy('name')
-                        ->limit(1000)
-                        ->get()
-                        ->all();
+                        ->select(['id', 'company_id', 'slug', 'updated_at'])
+                        ->selectRaw('ROW_NUMBER() OVER (PARTITION BY company_id ORDER BY name ASC, id ASC) AS tenant_row_number');
 
-                    foreach ($products as $product) {
-                        $lastmod = $product->updated_at?->toAtomString();
-                        $loc = '/public/catalog/'.$company->slug.'/products/'.$product->slug;
-
-                        $lines[] = '  <url>';
-                        $lines[] = '    <loc>'.htmlspecialchars($loc, ENT_XML1 | ENT_QUOTES).'</loc>';
-                        if ($lastmod !== null) {
-                            $lines[] = '    <lastmod>'.$lastmod.'</lastmod>';
-                        }
-                        $lines[] = '  </url>';
-                    }
+                    return DB::query()
+                        ->fromSub($ranked->toBase(), 'ranked_catalog_products')
+                        ->where('tenant_row_number', '<=', 1000)
+                        ->orderBy('company_id')
+                        ->orderBy('tenant_row_number')
+                        ->get();
                 });
+
+                foreach ($products as $product) {
+                    $company = $companiesById->get((string) $product->company_id);
+                    if (! $company instanceof Company) {
+                        continue;
+                    }
+
+                    $lastmod = $product->updated_at === null
+                        ? null
+                        : Carbon::parse($product->updated_at)->toAtomString();
+                    $loc = '/public/catalog/'.$company->slug.'/products/'.$product->slug;
+
+                    $lines[] = '  <url>';
+                    $lines[] = '    <loc>'.htmlspecialchars($loc, ENT_XML1 | ENT_QUOTES).'</loc>';
+                    if ($lastmod !== null) {
+                        $lines[] = '    <lastmod>'.$lastmod.'</lastmod>';
+                    }
+                    $lines[] = '  </url>';
+                }
             }
 
             $lines[] = '</urlset>';
