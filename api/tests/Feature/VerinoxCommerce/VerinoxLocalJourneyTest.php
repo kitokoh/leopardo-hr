@@ -27,6 +27,7 @@ final class VerinoxLocalJourneyTest extends TestCase
 
     private const INBOX = '/api/v1/user/notifications';
 
+    /** @return array{0: User, 1: VerinoxCustomerAccount} */
     private function customer(string $suffix): array
     {
         $u = User::factory()->create(['email' => 'verinox-qa-'.$suffix.'@example.test', 'email_verified_at' => now(), 'status' => 'active']);
