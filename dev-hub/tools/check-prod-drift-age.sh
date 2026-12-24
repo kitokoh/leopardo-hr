@@ -2,9 +2,10 @@
 # ============================================================
 # check-prod-drift-age.sh — Alerte « prod derrière main > N h » (issue #8147)
 # ------------------------------------------------------------
-# Contexte (issue #8147, critère d'acceptation n°3) : la prod Render a tourné
-# ~2 jours derrière `main` sans que personne ne le voie (#8092). La garde
-# existante `deploy-drift-guard.yml` mesure déjà cet écart mais n'échoue qu'à
+# Contexte (issue #8147, critère d'acceptation n°3) : la production API a
+# historiquement tourné ~2 jours derrière `main` sans signal visible (#8092).
+# La cible actuelle est le VDS, via `PROD_API_BASE_URL`; Render est historique.
+# La garde `deploy-drift-guard.yml` mesure déjà cet écart mais n'échoue qu'à
 # 24 h (vars.PROD_DRIFT_MAX_AGE_HOURS). L'objectif de #8147 est une détection
 # à **1 h** : au-delà, une correction livrée n'est pas en production et toute
 # recette valide du code périmé.
@@ -144,7 +145,7 @@ lag_hours=$(( ( $(date -u +%s) - $(date -u -d "$oldest_pending" +%s) ) / 3600 ))
 } >> "${GITHUB_STEP_SUMMARY:-/dev/null}"
 
 if (( lag_hours >= MAX_AGE_HOURS )); then
-    notify "la prod est ${gap} commit(s) derrière main, retard âgé de ${lag_hours} h (seuil ${MAX_AGE_HOURS} h, version servie ${deployed}). Remédiation : secrets Render (#8397, docs/ops/RENDER_SECRETS_CHECKLIST.md) puis deploy-main-catchup — ou, si les tâches planifiées sont perdues au spin-down, services worker/scheduler dédiés (#8147)."
+    notify "l’API VDS est ${gap} commit(s) derrière main, retard âgé de ${lag_hours} h (seuil ${MAX_AGE_HOURS} h, version servie ${deployed}). Vérifier l’environnement Production – api-vps et la procédure de release/rollback dans docs/ops/PRODUCTION_VPS_CLOUDFLARE.md avant toute action."
     exit 1
 fi
 

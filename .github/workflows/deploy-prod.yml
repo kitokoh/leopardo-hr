@@ -951,6 +951,8 @@ jobs:
           API_BASE: ${{ vars.PROD_API_BASE_URL }}
           SITE_URL: ${{ vars.PROD_WEB_PROD_URL || 'https://leopardo-rh.com' }}
           DASHBOARD_URL: ${{ vars.PROD_DASHBOARD_URL || 'https://app.leopardo-rh.com' }}
+          NEXT_PUBLIC_RELEASE_VERSION: ${{ needs.verify.outputs.tag }}
+          NEXT_PUBLIC_RELEASE_SHA: ${{ needs.verify.outputs.tag_commit }}
         run: |
           set -euo pipefail
           [[ -n "${CLOUDFLARE_API_TOKEN}" && -n "${CLOUDFLARE_ACCOUNT_ID}" && -n "${API_BASE}" ]] || {
@@ -968,19 +970,30 @@ jobs:
       - name: Healthcheck Web Worker
         env:
           TARGET_URL: ${{ vars.PROD_WEB_PROD_URL || steps.deploy.outputs.worker_url }}
+          EXPECTED_VERSION: ${{ needs.verify.outputs.tag }}
+          EXPECTED_SHA: ${{ needs.verify.outputs.tag_commit }}
         run: |
           set -euo pipefail
-          [[ -n "${TARGET_URL}" ]] || exit 0
-          URL="${TARGET_URL%/}/api/v1/health"
+          [[ -n "${TARGET_URL}" ]] || {
+            echo "::error::URL publique du Worker absente — version servie non vérifiable."
+            exit 1
+          }
+          VERSION_URL="${TARGET_URL%/}/api/meta/version"
+          API_HEALTH_URL="${TARGET_URL%/}/api/v1/health"
           for attempt in $(seq 1 15); do
-            echo "Web Worker healthcheck attempt ${attempt}/15 on ${URL}"
-            if grep -q '"status":"ok"' <<< "$(curl --silent --max-time 15 "${URL}" || true)"; then
-              echo "Web Worker healthy at ${URL}"
+            echo "Web Worker identity attempt ${attempt}/15"
+            VERSION_PAYLOAD="$(curl --fail --silent --max-time 15 "${VERSION_URL}" || true)"
+            SERVED_VERSION="$(jq -r '.version // empty' <<< "${VERSION_PAYLOAD}" 2>/dev/null || true)"
+            SERVED_SHA="$(jq -r '.sha // empty' <<< "${VERSION_PAYLOAD}" 2>/dev/null || true)"
+            API_PAYLOAD="$(curl --fail --silent --max-time 15 "${API_HEALTH_URL}" || true)"
+            API_STATUS="$(jq -r '.status // empty' <<< "${API_PAYLOAD}" 2>/dev/null || true)"
+            if [[ "${SERVED_VERSION}" == "${EXPECTED_VERSION}" && "${SERVED_SHA,,}" == "${EXPECTED_SHA,,}" && "${API_STATUS}" == "ok" ]]; then
+              echo "Web Worker identity and proxied API health verified for ${EXPECTED_VERSION} (${EXPECTED_SHA:0:12})"
               exit 0
             fi
             sleep 6
           done
-          echo "::error::Web Worker healthcheck failed at ${URL}"
+          echo "::error::Web Worker health/identity failed: expected ${EXPECTED_VERSION} (${EXPECTED_SHA:0:12})"
           exit 1
 
       - name: Register GitHub Deployment (web-prod)
@@ -1154,6 +1167,7 @@ jobs:
 
       - name: Verify professional entrypoints
         if: needs.verify.outputs.targeted == 'true'
+        timeout-minutes: 6
         env:
           SURFACE: ${{ matrix.vertical }}
           SITE_URL: ${{ matrix.site_url }}
@@ -1161,7 +1175,7 @@ jobs:
           DASHBOARD_URL: ${{ matrix.dashboard_url }}
         run: |
           set -euo pipefail
-          node infra/cloudflare/smoke-professional-surface.mjs "${SURFACE}" "${SITE_URL}" "${PORTAL_URL}" "${DASHBOARD_URL}" | tee -a "$GITHUB_STEP_SUMMARY"
+          node infra/cloudflare/verify-published-surface.mjs "${SURFACE}" "${SITE_URL}" "${PORTAL_URL}" "${DASHBOARD_URL}" "${{ matrix.worker_name }}" | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Cloudflare active versions after publication attempt
         id: after_publish

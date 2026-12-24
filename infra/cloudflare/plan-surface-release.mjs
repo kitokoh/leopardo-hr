@@ -11,6 +11,10 @@ const selections = {
   'tijaroq-daryli': ['retail', 'trade'],
   'rouvana-pharmax-rimaya': ['hospitality', 'pharmacy', 'vtc'],
 };
+const targetByVertical = {
+  restaurant: 'zeat-only', travel: 'gvoyage-only', retail: 'tijaroq-only', trade: 'daryli-only',
+  hospitality: 'rouvana-pharmax-rimaya', pharmacy: 'rouvana-pharmax-rimaya', vtc: 'rouvana-pharmax-rimaya',
+};
 const canonical = {
   restaurant: 'https://restaurants.leopardo.app',
   retail: 'https://marche.leopardo.app',
@@ -55,6 +59,14 @@ export function surfacePlan(target, env = {}) {
       dashboard_url: selected ? httpsOrigin(env.DASHBOARD_URL || 'https://leopardo-dashboard-prod.leopardo-prod.workers.dev') : '',
     };
   }) };
+}
+
+export function surfaceConfig(vertical, env = {}) {
+  const target = targetByVertical[vertical];
+  if (!target) throw new Error('Vitrine inconnue pour la réconciliation.');
+  const matches = surfacePlan(target, env).include.filter((entry) => entry.vertical === vertical);
+  if (matches.length !== 1) throw new Error('Vitrine absente ou dupliquée dans le manifeste.');
+  return matches[0];
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   console.log(JSON.stringify(surfacePlan(process.argv[2], process.env)));
