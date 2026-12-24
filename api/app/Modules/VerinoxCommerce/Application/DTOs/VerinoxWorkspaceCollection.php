@@ -7,11 +7,10 @@ namespace App\Modules\VerinoxCommerce\Application\DTOs;
 use InvalidArgumentException;
 use JsonSerializable;
 
-/** @implements JsonSerializable<array{status: string, reason_code?: string, items: list<array<string, mixed>>}> */
 final class VerinoxWorkspaceCollection implements JsonSerializable
 {
     /**
-     * @param list<array<string, mixed>> $items
+     * @param  list<array<string, mixed>>  $items
      */
     private function __construct(
         private readonly string $status,
@@ -29,19 +28,19 @@ final class VerinoxWorkspaceCollection implements JsonSerializable
         }
     }
 
-    /** @param list<array<string, mixed>> $items */
+    /** @param list<mixed> $items */
     public static function services(array $items): self
     {
         return self::availableItems($items, ['id', 'name', 'service_type', 'status', 'renewal_at']);
     }
 
-    /** @param list<array<string, mixed>> $items */
+    /** @param list<mixed> $items */
     public static function mailboxes(array $items): self
     {
         return self::availableItems($items, ['address', 'status', 'quota_bytes', 'used_bytes']);
     }
 
-    /** @param list<array<string, mixed>> $items */
+    /** @param list<mixed> $items */
     public static function invoices(array $items): self
     {
         return self::availableItems($items, ['id', 'number', 'status', 'currency', 'total_minor', 'due_at', 'paid_at', 'pdf_available']);
@@ -67,17 +66,27 @@ final class VerinoxWorkspaceCollection implements JsonSerializable
     }
 
     /**
-     * @param list<array<string, mixed>> $items
-     * @param list<string> $allowedFields
+     * @param  list<mixed>  $items
+     * @param  list<string>  $allowedFields
      */
     private static function availableItems(array $items, array $allowedFields): self
     {
+        $safeItems = [];
         foreach ($items as $item) {
-            if (! is_array($item) || array_diff(array_keys($item), $allowedFields) !== []) {
+            if (! is_array($item)) {
                 throw new InvalidArgumentException('Workspace item includes fields outside the customer-safe contract.');
             }
+
+            foreach (array_keys($item) as $field) {
+                if (! is_string($field) || ! in_array($field, $allowedFields, true)) {
+                    throw new InvalidArgumentException('Workspace item includes fields outside the customer-safe contract.');
+                }
+            }
+
+            /** @var array<string, mixed> $item */
+            $safeItems[] = $item;
         }
 
-        return new self('available', array_values($items), null);
+        return new self('available', $safeItems, null);
     }
 }

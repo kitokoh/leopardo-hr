@@ -10,6 +10,7 @@ use App\Modules\VerinoxCommerce\Application\DTOs\VerinoxCustomerWorkspaceSnapsho
 use App\Modules\VerinoxCommerce\Application\DTOs\VerinoxWorkspaceCollection;
 use App\Modules\VerinoxCommerce\Domain\Models\VerinoxCustomerAccount;
 use App\Modules\VerinoxCommerce\Domain\Models\VerinoxCustomerAccountMember;
+use App\Modules\VerinoxCommerce\Interfaces\Api\V1\Controllers\VerinoxCustomerWorkspaceController;
 use Laravel\Sanctum\Sanctum;
 use Tests\RefreshTenantDatabase;
 use Tests\TestCase;
@@ -67,6 +68,11 @@ final class VerinoxCustomerAccountIsolationTest extends TestCase
 
     public function test_customer_workspace_reads_only_an_active_member_account_through_the_provider_contract(): void
     {
+        self::assertInstanceOf(
+            VerinoxCustomerWorkspaceController::class,
+            $this->app->make(VerinoxCustomerWorkspaceController::class),
+        );
+
         $user = User::factory()->create();
         $otherUser = User::factory()->create();
         $account = VerinoxCustomerAccount::query()->create(['display_name' => 'Visible account', 'status' => 'active']);
@@ -91,7 +97,8 @@ final class VerinoxCustomerAccountIsolationTest extends TestCase
                 ['id' => 'invoice-account-a', 'number' => 'VX-TEST-001', 'status' => 'open', 'currency' => 'TRY', 'total_minor' => 12500],
             ]),
         );
-        $reader = new class($account->id, $snapshot) implements VerinoxCustomerWorkspaceReader {
+        $reader = new class($account->id, $snapshot) implements VerinoxCustomerWorkspaceReader
+        {
             /** @var list<string> */
             public array $requestedAccounts = [];
 
@@ -144,10 +151,10 @@ final class VerinoxCustomerAccountIsolationTest extends TestCase
         $snapshot = $this->app->make(VerinoxCustomerWorkspaceReader::class)->read('account-id-not-used');
 
         self::assertSame('unavailable', $snapshot->services->jsonSerialize()['status']);
-        self::assertSame('provider_not_configured', $snapshot->services->jsonSerialize()['reason_code']);
+        self::assertSame('provider_not_configured', $snapshot->services->jsonSerialize()['reason_code'] ?? null);
         self::assertSame([], $snapshot->services->jsonSerialize()['items']);
-        self::assertSame('provider_not_configured', $snapshot->mailboxes->jsonSerialize()['reason_code']);
-        self::assertSame('billing_not_configured', $snapshot->invoices->jsonSerialize()['reason_code']);
+        self::assertSame('provider_not_configured', $snapshot->mailboxes->jsonSerialize()['reason_code'] ?? null);
+        self::assertSame('billing_not_configured', $snapshot->invoices->jsonSerialize()['reason_code'] ?? null);
     }
 
     public function test_provider_failure_returns_a_generic_service_error_without_provider_details(): void
@@ -155,7 +162,8 @@ final class VerinoxCustomerAccountIsolationTest extends TestCase
         $user = User::factory()->create();
         $account = VerinoxCustomerAccount::query()->create(['display_name' => 'Owned account', 'status' => 'active']);
         $this->membership($account, $user, 'owner', 'active');
-        $this->app->instance(VerinoxCustomerWorkspaceReader::class, new class implements VerinoxCustomerWorkspaceReader {
+        $this->app->instance(VerinoxCustomerWorkspaceReader::class, new class implements VerinoxCustomerWorkspaceReader
+        {
             public function read(string $customerAccountId): VerinoxCustomerWorkspaceSnapshot
             {
                 throw new \RuntimeException('provider credential must not reach the response');

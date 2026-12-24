@@ -93,11 +93,10 @@ class CustomerHomeScreen extends ConsumerWidget {
                               onTap: account.role == 'owner'
                                   ? () => Navigator.of(context).push(
                                       MaterialPageRoute<void>(
-                                        builder: (_) =>
-                                            CustomerWorkspaceScreen(
-                                              accountId: account.id,
-                                              accountName: account.name,
-                                            ),
+                                        builder: (_) => CustomerWorkspaceScreen(
+                                          accountId: account.id,
+                                          accountName: account.name,
+                                        ),
                                       ),
                                     )
                                   : null,

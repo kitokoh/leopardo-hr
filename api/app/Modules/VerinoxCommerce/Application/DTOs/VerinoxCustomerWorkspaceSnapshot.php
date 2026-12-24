@@ -6,7 +6,6 @@ namespace App\Modules\VerinoxCommerce\Application\DTOs;
 
 use JsonSerializable;
 
-/** @implements JsonSerializable<array{services: array<string, mixed>, mailboxes: array<string, mixed>, invoices: array<string, mixed>}> */
 final class VerinoxCustomerWorkspaceSnapshot implements JsonSerializable
 {
     public function __construct(
