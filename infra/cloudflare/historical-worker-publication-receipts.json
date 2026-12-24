@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "receipts": [
+    {
+      "schema_version": 1,
+      "source_run_id": 51313755891,
+      "source_run_attempt": 1,
+      "workflow_path": ".github/workflows/deploy-prod.yml",
+      "workflow_run_head_sha": "2ca80a5d627f6fb73ade5746ed69b0f1bb9e0ff1",
+      "source_sha": "4c1c71611821904e450834601694abf8ae67e8ae",
+      "vertical": "trade",
+      "worker_name": "leopardo-trade-prod",
+      "worker_version_id": "7a5319d2-9691-43f9-ab5b-8fe592695959",
+      "deployment_id": "1bc3a2d7-ab81-4029-ae6d-19f1d44803d6",
+      "source_job_id": 158519846030,
+      "source_job_conclusion": "failure",
+      "evidence_url": "https://github.com/kitokoh/leopardo-hr/actions/runs/51313755891"
+    },
+    {
+      "schema_version": 1,
+      "source_run_id": 51313761416,
+      "source_run_attempt": 1,
+      "workflow_path": ".github/workflows/deploy-prod.yml",
+      "workflow_run_head_sha": "2ca80a5d627f6fb73ade5746ed69b0f1bb9e0ff1",
+      "source_sha": "4c1c71611821904e450834601694abf8ae67e8ae",
+      "vertical": "vtc",
+      "worker_name": "leopardo-vtc-prod",
+      "worker_version_id": "a8e3653e-6572-4d25-9238-b10ff413e6a7",
+      "deployment_id": "5617d7ec-f7ae-4f42-bea4-2816a19bcb92",
+      "source_job_id": 158521432825,
+      "source_job_conclusion": "failure",
+      "evidence_url": "https://github.com/kitokoh/leopardo-hr/actions/runs/51313761416"
+    }
+  ]
+}
