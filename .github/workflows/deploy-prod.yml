@@ -1167,6 +1167,7 @@ jobs:
 
       - name: Verify professional entrypoints
         if: needs.verify.outputs.targeted == 'true'
+        timeout-minutes: 6
         env:
           SURFACE: ${{ matrix.vertical }}
           SITE_URL: ${{ matrix.site_url }}
@@ -1174,7 +1175,7 @@ jobs:
           DASHBOARD_URL: ${{ matrix.dashboard_url }}
         run: |
           set -euo pipefail
-          node infra/cloudflare/smoke-professional-surface.mjs "${SURFACE}" "${SITE_URL}" "${PORTAL_URL}" "${DASHBOARD_URL}" | tee -a "$GITHUB_STEP_SUMMARY"
+          node infra/cloudflare/verify-published-surface.mjs "${SURFACE}" "${SITE_URL}" "${PORTAL_URL}" "${DASHBOARD_URL}" "${{ matrix.worker_name }}" | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Cloudflare active versions after publication attempt
         id: after_publish

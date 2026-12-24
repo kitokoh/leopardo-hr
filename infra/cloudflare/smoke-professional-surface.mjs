@@ -81,9 +81,83 @@ export async function smokeSurface({ vertical, site, portal, dashboard }, fetche
   return { label: spec.label, home: home.href, signup: signup.href, login: login.href };
 }
 
+const sleep = (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds));
+
+function logAttempt({ attempt, maxAttempts, phase, error, delayMs }) {
+  if (phase === 'start') {
+    console.log(`Smoke strict : tentative ${attempt}/${maxAttempts}.`);
+  } else if (phase === 'failure') {
+    console.log(`Smoke strict : échec de la tentative ${attempt}/${maxAttempts} : ${error}`);
+  } else if (phase === 'wait') {
+    console.log(`Smoke strict : attente bornée de ${delayMs} ms avant une nouvelle lecture GET.`);
+  } else if (phase === 'success') {
+    console.log(`Smoke strict : succès à la tentative ${attempt}/${maxAttempts}.`);
+  }
+}
+
+/**
+ * Retry only the read-only public smoke. It never invokes a build or a deploy.
+ * Every attempt must pass the complete origin, pack, redirect and form checks.
+ */
+export async function smokeSurfaceWithRetry(config, {
+  fetcher = fetch,
+  maxAttempts = 3,
+  retryDelayMs = 5_000,
+  wait = sleep,
+  onAttempt = logAttempt,
+  afterAttempt = async () => {},
+} = {}) {
+  if (!Number.isInteger(maxAttempts) || maxAttempts < 1 || maxAttempts > 5) {
+    throw new Error('Le nombre de tentatives du smoke doit rester entre 1 et 5.');
+  }
+  if (!Number.isInteger(retryDelayMs) || retryDelayMs < 0 || retryDelayMs > 10_000) {
+    throw new Error('Le délai de reprise du smoke doit rester entre 0 et 10000 ms.');
+  }
+
+  let lastError;
+  for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
+    onAttempt({ attempt, maxAttempts, phase: 'start' });
+    let result;
+    let attemptError;
+    try {
+      result = await smokeSurface(config, fetcher);
+    } catch (error) {
+      attemptError = error;
+    }
+    try {
+      await afterAttempt({ attempt, maxAttempts, result, error: attemptError });
+    } catch (error) {
+      if (attemptError) {
+        const previous = attemptError instanceof Error ? attemptError.message : String(attemptError);
+        const current = error instanceof Error ? error.message : String(error);
+        attemptError = new Error(`Smoke et preuve Worker en échec : ${previous}; ${current}`, { cause: error });
+      } else {
+        attemptError = error;
+      }
+    }
+    if (!attemptError) {
+      onAttempt({ attempt, maxAttempts, phase: 'success' });
+      return { ...result, attempts: attempt };
+    }
+
+    lastError = attemptError;
+    const message = attemptError instanceof Error ? attemptError.message : String(attemptError);
+    onAttempt({ attempt, maxAttempts, phase: 'failure', error: message });
+    if (attempt < maxAttempts) {
+      onAttempt({ attempt, maxAttempts, phase: 'wait', delayMs: retryDelayMs });
+      await wait(retryDelayMs);
+    }
+  }
+
+  const reason = lastError instanceof Error ? lastError.message : String(lastError);
+  throw new Error(`Smoke strict échoué après ${maxAttempts} tentative(s) : ${reason}`, { cause: lastError });
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const [vertical, site, portal, dashboard] = process.argv.slice(2);
-  const verified = await smokeSurface({ vertical, site, portal, dashboard });
-  console.log(`${verified.label}: accueil, formulaires et profil de connexion vérifiés (GET, aucune soumission)`);
+  const maxAttempts = Number(process.env.SURFACE_SMOKE_MAX_ATTEMPTS ?? 3);
+  const retryDelayMs = Number(process.env.SURFACE_SMOKE_RETRY_DELAY_MS ?? 5_000);
+  const verified = await smokeSurfaceWithRetry({ vertical, site, portal, dashboard }, { maxAttempts, retryDelayMs });
+  console.log(`${verified.label}: accueil, formulaires et profil de connexion vérifiés (GET, aucune soumission, ${verified.attempts} tentative(s))`);
   for (const key of ['home', 'signup', 'login']) console.log(`${key}: ${verified[key]}`);
 }

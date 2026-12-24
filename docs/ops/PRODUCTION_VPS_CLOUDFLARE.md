@@ -48,6 +48,34 @@ version servie correspond au succès précédent, le garde confirme que l’anci
 release/rollback est encore servie puis rapporte son éventuel retard vers
 `main`.
 
+### Vérification post-publication et réconciliation Cloudflare (#10708)
+
+Le smoke des vitrines ciblées effectue au plus trois tentatives espacées de
+5 secondes. Chaque tentative relit seulement les pages publiques en GET, sans
+suivre les redirections et sans soumettre de formulaire. Les mauvais hôtes,
+packs, profils, formulaires, réponses HTTP ou délais dépassés restent rouges si
+la preuve complète n'arrive pas dans la fenêtre. Après chaque tentative, le
+workflow relit l'API Cloudflare en GET et consigne le Worker actif, son
+identifiant de déploiement, sa version et son pourcentage de trafic. La preuve
+réussit seulement si une version unique reçoit 100 % du trafic et reste stable
+pendant le smoke.
+
+Si un ancien workflow a déjà publié mais a échoué au premier smoke, lancer
+manuellement **Reconcile published Cloudflare surface** depuis `main`, avec la
+verticale et le SHA exact du job de publication initial. Ce workflow ne lance
+aucun build, publication, rollback ni changement DNS : il vérifie le Worker en
+lecture seule et n'enregistre le GitHub Deployment qu'après le smoke strict et
+la preuve de trafic. Un échec laisse le Deployment non réconcilié et le run
+rouge. Ne pas utiliser un SHA différent de celui du job qui a publié le Worker.
+Le code de réconciliation n'effectue que des GET vers Cloudflare; le secret
+`CLOUDFLARE_PROD_API_TOKEN` déjà configuré et `CLOUDFLARE_PROD_ACCOUNT_ID`
+pointent vers le compte Fronts.
+
+Le workflow de réconciliation utilise les origines Worker canoniques du
+manifeste et les variables `PROD_PORTAL_URL` / `PROD_DASHBOARD_URL` lorsqu'elles
+sont définies. Les checks de PR utilisent les fixtures hors réseau et ne
+contactent jamais Cloudflare ni les surfaces publiques.
+
 Vérification hors réseau :
 
 ```bash

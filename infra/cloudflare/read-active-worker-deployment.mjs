@@ -25,6 +25,15 @@ export function selectActiveWorkerDeployment(response) {
   return { id: active.id, versions };
 }
 
+/** Require one immutable Worker version to receive all production traffic. */
+export function requireSingleVersionFullTraffic(deployment) {
+  if (!deployment || typeof deployment.id !== 'string' || deployment.versions?.length !== 1 ||
+      deployment.versions[0].percentage !== 100) {
+    throw new Error('Le Worker ne sert pas une version unique à 100 % du trafic.');
+  }
+  return deployment;
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const active = selectActiveWorkerDeployment(JSON.parse(readFileSync(0, 'utf8')));
   console.log(`Deployment: ${active.id}`);

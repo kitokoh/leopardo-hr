@@ -1,0 +1,126 @@
+name: Reconcile published Cloudflare surface
+
+on:
+  workflow_dispatch:
+    inputs:
+      vertical:
+        description: Surface whose existing publication must be verified
+        required: true
+        type: choice
+        options:
+          - restaurant
+          - travel
+          - retail
+          - trade
+          - hospitality
+          - pharmacy
+          - vtc
+      candidate_sha:
+        description: Exact 40-character main commit used by the original publish run
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  deployments: write
+
+concurrency:
+  group: reconcile-cloudflare-surface-${{ inputs.vertical }}
+  cancel-in-progress: false
+
+jobs:
+  reconcile:
+    if: github.ref == 'refs/heads/main'
+    name: Verify and reconcile ${{ inputs.vertical }} (no publication)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      deployments: write
+    steps:
+      - name: Checkout the main workflow and verifier
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            .github/workflows/reconcile-cloudflare-surface.yml
+            dev-hub/tools/register-github-deployment.sh
+            infra/cloudflare/plan-surface-release.mjs
+            infra/cloudflare/read-active-worker-deployment.mjs
+            infra/cloudflare/smoke-professional-surface.mjs
+            infra/cloudflare/verify-published-surface.mjs
+            infra/cloudflare/surfaces-manifest.json
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: '22.x'
+
+      - name: Validate candidate and resolve the exact Worker URLs
+        id: config
+        shell: bash
+        env:
+          CANDIDATE_SHA: ${{ inputs.candidate_sha }}
+          VERTICAL: ${{ inputs.vertical }}
+          PORTAL_URL: ${{ vars.PROD_PORTAL_URL || 'https://leopardo-web-prod.leopardo-prod.workers.dev' }}
+          DASHBOARD_URL: ${{ vars.PROD_DASHBOARD_URL || 'https://leopardo-dashboard-prod.leopardo-prod.workers.dev' }}
+        run: |
+          set -euo pipefail
+          [[ "${CANDIDATE_SHA}" =~ ^[0-9a-f]{40}$ ]] || {
+            echo "::error::Le SHA candidat doit contenir 40 caractères hexadécimaux minuscules."
+            exit 1
+          }
+          git cat-file -e "${CANDIDATE_SHA}^{commit}"
+          git merge-base --is-ancestor "${CANDIDATE_SHA}" HEAD || {
+            echo "::error::Le SHA candidat n'est pas un commit de main."
+            exit 1
+          }
+          node --input-type=module <<'NODE'
+          import { appendFileSync } from 'node:fs';
+          import { surfaceConfig } from './infra/cloudflare/plan-surface-release.mjs';
+          const config = surfaceConfig(process.env.VERTICAL, process.env);
+          const output = [
+            `worker_name=${config.worker_name}`,
+            `site_url=${config.site_url}`,
+            `portal_url=${config.portal_url}`,
+            `dashboard_url=${config.dashboard_url}`,
+          ].join('\n') + '\n';
+          appendFileSync(process.env.GITHUB_OUTPUT, output);
+          NODE
+
+      - name: Read Worker deployment and run strict public GET smoke
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_PROD_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_PROD_ACCOUNT_ID }}
+          SURFACE: ${{ inputs.vertical }}
+          SITE_URL: ${{ steps.config.outputs.site_url }}
+          PORTAL_URL: ${{ steps.config.outputs.portal_url }}
+          DASHBOARD_URL: ${{ steps.config.outputs.dashboard_url }}
+          WORKER_NAME: ${{ steps.config.outputs.worker_name }}
+          SURFACE_SMOKE_MAX_ATTEMPTS: '3'
+          SURFACE_SMOKE_RETRY_DELAY_MS: '5000'
+        run: |
+          set -euo pipefail
+          [[ -n "${CLOUDFLARE_API_TOKEN}" && "${CLOUDFLARE_ACCOUNT_ID}" =~ ^[a-fA-F0-9]{32}$ ]] || {
+            echo "::error::CLOUDFLARE_PROD_API_TOKEN et CLOUDFLARE_PROD_ACCOUNT_ID requis."
+            exit 1
+          }
+          node infra/cloudflare/verify-published-surface.mjs \
+            "${SURFACE}" "${SITE_URL}" "${PORTAL_URL}" "${DASHBOARD_URL}" "${WORKER_NAME}"
+
+      - name: Register the proved GitHub Deployment
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CANDIDATE_SHA: ${{ inputs.candidate_sha }}
+          VERTICAL: ${{ inputs.vertical }}
+          SITE_URL: ${{ steps.config.outputs.site_url }}
+        run: |
+          set -euo pipefail
+          bash dev-hub/tools/register-github-deployment.sh \
+            --environment "Production – surface-${VERTICAL}" \
+            --sha "${CANDIDATE_SHA}" \
+            --url "${SITE_URL}" \
+            --description "Publication Cloudflare déjà active; Worker à 100 % et smoke GET strict vérifiés manuellement."
