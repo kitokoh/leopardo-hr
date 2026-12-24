@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace Tests\Feature\VerinoxCommerce;
@@ -21,7 +22,9 @@ final class VerinoxLocalJourneyTest extends TestCase
     use RefreshTenantDatabase;
 
     private const ROOT = '/api/v1/verinox/customer-accounts';
+
     private const OPS = '/api/v1/platform/verinox/support-tickets';
+
     private const INBOX = '/api/v1/user/notifications';
 
     private function customer(string $suffix): array
@@ -31,6 +34,7 @@ final class VerinoxLocalJourneyTest extends TestCase
         VerinoxCustomerAccountMember::query()->create([
             'customer_account_id' => $a->getKey(), 'user_id' => $u->getKey(), 'role' => 'owner', 'status' => 'active', 'joined_at' => now(),
         ]);
+
         return [$u, $a];
     }
 
@@ -46,6 +50,7 @@ final class VerinoxLocalJourneyTest extends TestCase
         $res = $this->postJson(self::ROOT.'/'.$account->id.'/support-tickets', [
             'category' => 'technical', 'subject' => 'Synthetic VDS case '.$suffix, 'message' => 'Fictitious support request '.$suffix,
         ], ['Idempotency-Key' => 'verinox-qa-ticket-'.$suffix])->assertCreated();
+
         return (string) $res->json('data.id');
     }
 
