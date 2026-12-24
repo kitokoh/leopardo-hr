@@ -3,6 +3,10 @@
 Toutes les évolutions notables de ce projet sont documentées dans ce fichier.
 
 ## [Unreleased] — isolation tenant et idempotence des paiements
+### Verinox — listes de compte client
+
+- Les listes d’invitations et d’exports Verinox stabilisent l’ordre à date égale; le test de charge par collection couvre les comptes, invitations et export complet du client (#10718).
+
 ### Outillage PHP
 
 - Les dépendances PHP sont mises à niveau; les payloads validés de comptabilité sont normalisés à l'entrée des services et la lecture des horodatages respecte leur nullabilité réelle.
