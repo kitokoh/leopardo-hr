@@ -22,7 +22,7 @@ export function resolveProductionDeploymentScope({ eventName, inputTarget, dryRu
   if (!validTargets.has(target)) throw new Error(`Cible de déploiement invalide : ${target}.`);
 
   const isDryRun = dryRun === true || dryRun === 'true';
-  const preview = eventName === 'workflow_dispatch' && isDryRun;
+  const preview = eventName === 'workflow_dispatch' && isDryRun && target !== 'preflight';
   if (eventName === 'workflow_dispatch' && !isDryRun && target !== 'preflight' && ref !== 'refs/heads/main') {
     throw new Error('Une publication réelle lancée manuellement doit partir de main.');
   }

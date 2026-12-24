@@ -5,8 +5,8 @@ import { resolveProductionDeploymentScope } from './production-deployment-scope.
 
 const mainRef = 'refs/heads/main';
 
-test('dry-run is preview for every manual production target, including defaults', () => {
-  for (const target of ['all', 'fronts-only', 'api-only', 'surfaces-only', 'zeat-only', 'preflight']) {
+test('dry-run is preview for every manual publishing target, including defaults', () => {
+  for (const target of ['all', 'fronts-only', 'api-only', 'surfaces-only', 'zeat-only']) {
     const scope = resolveProductionDeploymentScope({
       eventName: 'workflow_dispatch', inputTarget: target, dryRun: 'true', ref: mainRef,
     });
@@ -45,6 +45,9 @@ test('preflight remains read-only and targeted surface mappings stay isolated', 
     target: 'preflight', targeted: false, preview: false,
     deploy_api: false, deploy_fronts: false, deploy_surfaces: false,
   });
+  assert.equal(resolveProductionDeploymentScope({
+    eventName: 'workflow_dispatch', inputTarget: 'preflight', dryRun: 'true', ref: 'refs/heads/main',
+  }).preview, false, 'read-only preflight remains distinct from deployment preview');
   const targeted = resolveProductionDeploymentScope({
     eventName: 'workflow_dispatch', inputTarget: 'rouvana-pharmax-rimaya', dryRun: 'false', ref: mainRef,
   });

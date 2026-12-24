@@ -1,8 +1,8 @@
 # Plan Verinox v2 et registre des missions actives
 
-État vérifié le 24 décembre 2026 à 11:11 UTC dans le panneau Verinox, le dépôt, les contrôles DNS et GitHub.
+État vérifié le 24 décembre 2026 à 11:15 UTC dans le panneau Verinox, le dépôt, les contrôles DNS et GitHub.
 Le registre initial #10703 a été livré par la PR #10704 et l’issue est fermée. Le suivi fonctionnel continue dans #10702 et les issues liées ci-dessous.
-Dernière réconciliation des fusions et des CI GitHub : 24 décembre 2026, 11:11 UTC.
+Dernière réconciliation des fusions et des CI GitHub : 24 décembre 2026, 11:15 UTC.
 Ce plan ne déclenche aucun déploiement.
 
 ## But de la nouvelle version
@@ -55,7 +55,7 @@ Après les fusions vérifiées le 24 décembre, les issues suivantes restent ouv
 | --- | --- |
 | #10702 | Étendre l’app mobile client aux services, e-mail professionnel et facturation |
 | #10738 | Réconcilier les anciennes publications Daryli/Rimaya après vérification de la version Worker active |
-| #10747 | Appliquer le mode dry-run à toutes les cibles et verrouiller les jobs de publication |
+| #10747 | Appliquer le mode dry-run à toutes les cibles (PR #10748 en CI) |
 | #10741 | Réparer et valider la publication GitHub Pages du registre après l’échec d’artefact, dans une fenêtre autorisée |
 | #7727 | Finaliser l’affichage des coordonnées de paiement tenant sur facture après CI verte |
 | #10677 | Cartographier et migrer les routes profondes historiques du panel |
@@ -95,7 +95,7 @@ La PR #10739 est fusionnée au commit `8a0e2876` après 43 contrôles verts. Son
 
 #10691 reste bloquée par l’échec externe `Workers Builds: gestionemploye`; l’installation et le build local de Vite 8.4.4 passent, mais la réussite locale ne remplace pas le contrôle Cloudflare. Aucune de ces PR n’autorise une publication Verinox.
 
-La PR #10746 (reçus Cloudflare) et son CI sont fusionnés; `deploy-prod.yml` se déclenche par tag ou lancement manuel. #10747 corrige une autre garde : le mode `dry_run=true` par défaut était ignoré pour `target=all`. Le correctif local couvre les cibles et bloque chaque job de publication en preview; quatre tests hors réseau passent, aucune publication n’a été lancée.
+La PR #10746 (reçus Cloudflare) et son CI sont fusionnés; `deploy-prod.yml` se déclenche par tag ou lancement manuel. #10747 corrige une autre garde : le mode `dry_run=true` par défaut était ignoré pour `target=all`. La PR #10748 couvre les cibles, bloque chaque job de publication en preview et distingue le prévol VDS en lecture seule; quatre tests hors réseau passent, la CI de PR est en cours, aucune publication n’a été lancée.
 
 ### Gate d’hébergement avant une publication
 
