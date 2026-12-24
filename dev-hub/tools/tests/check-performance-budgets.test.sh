@@ -8,6 +8,8 @@
 #   3. registre cassé (clé manquante) → rouge ;
 #   4. N+1 dans un contrôleur fixture → warning signalé ;
 #   5. endpoint dupliqué → rouge.
+#   6. pagination évaluée par méthode et commentaires ignorés ;
+#   7. un site dans une fonction imbriquée n’est compté qu’une fois.
 #
 # Usage : bash dev-hub/tools/tests/check-performance-budgets.test.sh
 set -euo pipefail
@@ -49,6 +51,62 @@ class EmployeeController
             $dept = \App\Models\Department::where('id', $e->department_id)->first(); // N+1 réel
         }
         return $employees;
+    }
+}
+PHEOF
+cat > "${FIX}/app/Modules/HR/Interfaces/Api/V1/MixedController.php" << 'PHEOF'
+<?php
+
+namespace App\Modules\HR\Interfaces\Api\V1;
+
+class MixedController
+{
+    public function paged()
+    {
+        return \App\Models\Employee::query()->paginate(10);
+    }
+
+    public function firstUnbounded()
+    {
+        return \App\Models\Employee::query()->get();
+    }
+
+    public function secondUnbounded()
+    {
+        return \App\Models\Employee::all();
+    }
+}
+PHEOF
+cat > "${FIX}/app/Modules/HR/Interfaces/Api/V1/CommentedController.php" << 'PHEOF'
+<?php
+
+namespace App\Modules\HR\Interfaces\Api\V1;
+
+class CommentedController
+{
+    public function index()
+    {
+        // Employee::all() is documentation, not an executed query.
+        return [];
+    }
+}
+PHEOF
+cat > "${FIX}/app/Modules/HR/Interfaces/Api/V1/NestedController.php" << 'PHEOF'
+<?php
+
+namespace App\Modules\HR\Interfaces\Api\V1;
+
+class NestedController
+{
+    public function index()
+    {
+        if (!function_exists('performanceBudgetsNestedQuery')) {
+            function performanceBudgetsNestedQuery()
+            {
+                return \App\Models\Employee::all();
+            }
+        }
+        return [];
     }
 }
 PHEOF
@@ -128,6 +186,40 @@ if [[ "${out}" == *"::error::"* ]] && [[ "${out}" == *"dupliqué"* ]]; then
 else
   echo "❌ endpoint dupliqué → rouge attendu"
   echo "${out}" | tail -3
+  fail=$((fail + 1))
+fi
+python3 - "${TMP}/budgets.json" << 'JEOF'
+import json, sys
+p = sys.argv[1]
+data = json.load(open(p, encoding="utf-8"))
+data["critical_endpoints"] = data["critical_endpoints"][:1]
+json.dump(data, open(p, "w", encoding="utf-8"), indent=2)
+JEOF
+
+# 6. méthode par méthode : une pagination ne masque pas les autres requêtes et les commentaires ne sont pas du code
+out="$(bash "${GUARD}" "${FIX}" "${TMP}/budgets.json" 2>&1 || true)"
+mixed_count="$(printf '%s\n' "${out}" | grep -c 'MixedController.php' || true)"
+if [[ "${mixed_count}" -eq 2 ]] && \
+   [[ "${out}" == *"MixedController.php:14 firstUnbounded"* ]] && \
+   [[ "${out}" == *"MixedController.php:19 secondUnbounded"* ]] && \
+   [[ "${out}" != *"CommentedController.php"* ]]; then
+  echo "✅ pagination analysée par méthode, commentaires ignorés"
+  pass=$((pass + 1))
+else
+  echo "❌ analyse par méthode attendue (2 sites réels, 0 faux positif commentaire)"
+  printf '%s\n' "${out}" | tail -20
+  fail=$((fail + 1))
+fi
+
+# 7. un site dans une fonction nommée imbriquée n’est attribué qu’une fois
+out="$(bash "${GUARD}" "${FIX}" "${TMP}/budgets.json" 2>&1 || true)"
+nested_count="$(printf '%s\n' "${out}" | grep -c 'NestedController.php' || true)"
+if [[ "${nested_count}" -eq 1 ]] && [[ "${out}" == *"NestedController.php:12 performanceBudgetsNestedQuery"* ]]; then
+  echo "✅ fonction imbriquée attribuée une seule fois"
+  pass=$((pass + 1))
+else
+  echo "❌ fonction imbriquée attendue une seule fois"
+  printf '%s\n' "${out}" | tail -20
   fail=$((fail + 1))
 fi
 

@@ -3,7 +3,7 @@
 > **Issue :** [MAT-014 #5872](https://github.com/kitokoh/leopardo-hr/issues/5872)
 > **Registre :** `dev-hub/tools/performance-budgets.json`
 > **Garde CI :** `dev-hub/tools/check-performance-budgets.sh` (job Hygiene Guards)
-> **Tests :** `dev-hub/tools/tests/check-performance-budgets.test.sh` (5 scénarios)
+> **Tests :** `dev-hub/tools/tests/check-performance-budgets.test.sh` (7 scénarios)
 
 ## Objectif
 
@@ -48,7 +48,9 @@ Commande de reproduction : `bash dev-hub/tools/check-performance-budgets.sh api 
 
 La cartographie relève 159 occurrences get()/all() réparties sur les 106 fichiers. L’association d’un site à une méthode utilise la méthode nommée englobante la plus proche; c’est un repère de lecture, pas une preuve AST. Les catégories sont une première classification de source, pas une preuve de contrat HTTP. Les filtres company_id, parent ou temps ne plafonnent pas une cardinalité par eux-mêmes.
 
-Le garde décide au niveau du contrôleur entier : un seul paginate/limit n’importe où dans le fichier masque les autres méthodes; les commentaires // restent scannés. Le résultat 106 est donc un inventaire des signaux du garde, pas un inventaire exhaustif des endpoints non bornés. Aucun payload n’est modifié dans cette tranche. Avant toute pagination, il reste à vérifier route/middleware, consommateur web/mobile, isolement société et contrat (ordre stable, métadonnées de page, export sans perte).
+Le résultat historique de 106 fichiers correspond au garde de `main` à ce SHA : un seul paginate/limit n’importe où dans un contrôleur masquait ses autres méthodes, et les commentaires étaient scannés. La correction préparée dans #10731 retire commentaires et chaînes, puis évalue chaque appel lexical dans la méthode nommée la plus proche. Sept scénarios couvrent notamment la pagination mélangée, les commentaires et une fonction nommée imbriquée.
+
+Rejoué sur le même arbre source, le garde renforcé produit 323 candidats lexicaux `->get()` / `::all()` et cinq signaux N+1 (328 avertissements au total). **323 ne signifie pas 323 requêtes Eloquent** : `->get()` couvre aussi des accesseurs de requête HTTP, de fichiers et d’autres objets. Le tableau de 159 sites ci-dessous reste la classification manuelle utile; l’écart de comptage impose de qualifier le type d’objet au site d’appel avant de changer un contrat HTTP. Le scanner n’est pas un analyseur PHP AST et n’autorise donc pas une pagination en lot sans vérification des routes, consommateurs web/mobile, de l’isolation société, de l’ordre stable, des métadonnées et de l’exhaustivité des exports. Aucun payload n’est modifié dans cette tranche.
 
 ### Répartition initiale par site détecté
 
