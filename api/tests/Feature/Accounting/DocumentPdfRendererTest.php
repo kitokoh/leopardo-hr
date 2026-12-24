@@ -228,10 +228,10 @@ class DocumentPdfRendererTest extends TestCase
             ->andReturn($instructions);
         $this->app->instance(TenantPaymentProfileResolverInterface::class, $resolver);
 
-        $document = $this->makeDocument();
+        $document = $this->makeDocument(overrides: ['status' => DocumentStatus::Draft->value]);
         $sent = app(DocumentWorkflowService::class)->send($document);
 
-        $this->assertSame($instructions, $sent->metadata['payment_instructions']);
+        $this->assertSame($instructions, ($sent->metadata ?? [])['payment_instructions'] ?? null);
         $storedMetadata = (string) DB::table('accounting_documents')->where('id', $sent->id)->value('metadata');
         $this->assertStringNotContainsString($instructions['bank_account']['iban'], $storedMetadata);
 

@@ -150,7 +150,7 @@ class TenantPaymentProfileResolver implements TenantPaymentProfileResolverInterf
         $instructions = [];
 
         $bank = $this->activeProfileForCompany($companyId, 'bank_account');
-        $bankSecrets = $bank?->secrets ?? [];
+        $bankSecrets = $bank->secrets ?? [];
         $iban = is_string($bankSecrets['iban'] ?? null) ? $bankSecrets['iban'] : '';
         if ($bank !== null && $iban !== '') {
             $details = $bank->details ?? [];
@@ -163,7 +163,7 @@ class TenantPaymentProfileResolver implements TenantPaymentProfileResolverInterf
         }
 
         $mobile = $this->activeProfileForCompany($companyId, 'mobile_money');
-        $mobileSecrets = $mobile?->secrets ?? [];
+        $mobileSecrets = $mobile->secrets ?? [];
         $phone = is_string($mobileSecrets['phone_number'] ?? null) ? $mobileSecrets['phone_number'] : '';
         if ($mobile !== null && $phone !== '') {
             $details = $mobile->details ?? [];
