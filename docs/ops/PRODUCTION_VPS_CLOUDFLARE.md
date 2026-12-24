@@ -197,6 +197,15 @@ l’API Leopardo, afin que les releases Semel ultérieures ne le suppriment pas.
 
 ## 4. Déploiement & Rollback
 
+- **Prévisualisation manuelle** : `dry_run` est activé par défaut et vaut pour
+  toutes les cibles de publication, y compris `all` et `fronts-only`. Le workflow valide le
+  candidat et affiche le plan, mais ne résout/publie aucune image API, ne
+  déploie aucun Worker ou Pages et n'enregistre aucun GitHub Deployment. Pour
+  une publication manuelle réelle, décocher `dry_run` et lancer depuis `main`;
+  la revue d’environnement `production` reste obligatoire pour les surfaces
+  ciblées. Un tag de release sur `main` garde son chemin automatique `api-only`.
+- La cible `preflight` reste un contrôle SSH en lecture seule, distinct du
+  preview de publication; elle ne lance aucun build, déploiement ou migration.
 - **Prévol sans mutation** : après fusion de la procédure, lancer
   `gh workflow run deploy-prod.yml --ref main -f tag=<tag-courant-main> -f target=preflight`
   (remplacer par un tag pointant sur le HEAD courant de `main`). Ce contrôle vérifie les

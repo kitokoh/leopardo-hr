@@ -33,6 +33,8 @@ on:
     paths:
       - .github/workflows/deploy-drift-guard.yml
       - .github/workflows/deploy-prod.yml
+      - infra/deploy/production-deployment-scope.mjs
+      - infra/deploy/production-deployment-scope.test.mjs
       - dev-hub/tools/check_recorded_deployment_drift.py
       - dev-hub/tools/tests/test_check_recorded_deployment_drift.py
       - front/web/src/app/api/meta/version/**
@@ -414,5 +416,11 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           lfs: false
-      - name: Tests de preuve et de cible
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: '22.x'
+      - name: Tests hors réseau de preuve, dérive et preview
         run: python3 -m unittest discover -s dev-hub/tools/tests -p 'test_check_recorded_deployment_drift.py' -v
+      - name: Vérifier le périmètre de déploiement sans réseau
+        run: node --test infra/deploy/production-deployment-scope.test.mjs

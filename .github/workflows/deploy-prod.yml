@@ -134,60 +134,20 @@ jobs:
           DRY_RUN: ${{ inputs.dry_run }}
         run: |
           set -euo pipefail
-          TARGET="${INPUT_TARGET}"
-          if [[ "${GITHUB_EVENT_NAME}" == "push" ]]; then TARGET="api-only"; fi
-          {
-            echo "target=${TARGET}"
-            case "${TARGET}" in
-              zeat-only|gvoyage-only|zeat-gvoyage|tijaroq-only|daryli-only|tijaroq-daryli|rouvana-pharmax-rimaya)
-                echo "targeted=true"
-                if [[ "${DRY_RUN}" == "true" ]]; then
-                  echo "preview=true"
-                else
-                  [[ "${GITHUB_REF}" == "refs/heads/main" ]] || {
-                    echo "::error::Un déploiement ciblé réel doit être déclenché depuis main."
-                    exit 1
-                  }
-                  echo "preview=false"
-                fi
-                ;;
-              *)
-                echo "targeted=false"
-                echo "preview=false"
-                ;;
-            esac
-          } >> "$GITHUB_OUTPUT"
-          case "${TARGET}" in
-            preflight)
-              echo "deploy_api=false" >> "$GITHUB_OUTPUT"
-              echo "deploy_fronts=false" >> "$GITHUB_OUTPUT"
-              echo "deploy_surfaces=false" >> "$GITHUB_OUTPUT"
-              ;;
-            all)
-              echo "deploy_api=true" >> "$GITHUB_OUTPUT"
-              echo "deploy_fronts=true" >> "$GITHUB_OUTPUT"
-              echo "deploy_surfaces=true" >> "$GITHUB_OUTPUT"
-              ;;
-            api-only)
-              echo "deploy_api=true" >> "$GITHUB_OUTPUT"
-              echo "deploy_fronts=false" >> "$GITHUB_OUTPUT"
-              echo "deploy_surfaces=false" >> "$GITHUB_OUTPUT"
-              ;;
-            fronts-only)
-              echo "deploy_api=false" >> "$GITHUB_OUTPUT"
-              echo "deploy_fronts=true" >> "$GITHUB_OUTPUT"
-              echo "deploy_surfaces=true" >> "$GITHUB_OUTPUT"
-              ;;
-            surfaces-only|zeat-only|gvoyage-only|zeat-gvoyage|tijaroq-only|daryli-only|tijaroq-daryli|rouvana-pharmax-rimaya)
-              echo "deploy_api=false" >> "$GITHUB_OUTPUT"
-              echo "deploy_fronts=false" >> "$GITHUB_OUTPUT"
-              echo "deploy_surfaces=true" >> "$GITHUB_OUTPUT"
-              ;;
-            *)
-              echo "::error::Target invalide : ${TARGET}"
-              exit 1
-              ;;
-          esac
+          node --input-type=module <<'NODE'
+          import { appendFileSync } from 'node:fs';
+          import { resolveProductionDeploymentScope } from './infra/deploy/production-deployment-scope.mjs';
+          const scope = resolveProductionDeploymentScope({
+            eventName: process.env.GITHUB_EVENT_NAME,
+            inputTarget: process.env.INPUT_TARGET,
+            dryRun: process.env.DRY_RUN,
+            ref: process.env.GITHUB_REF,
+          });
+          appendFileSync(process.env.GITHUB_OUTPUT, Object.entries(scope)
+            .map(([key, value]) => `${key}=${typeof value === 'boolean' ? String(value) : value}`)
+            .join('\n') + '\n');
+          console.log(`Deployment scope: ${scope.target}; preview=${scope.preview}; API=${scope.deploy_api}; fronts=${scope.deploy_fronts}; surfaces=${scope.deploy_surfaces}.`);
+          NODE
 
       - name: Verify candidate commit is on main
         id: verify
@@ -498,7 +458,7 @@ jobs:
   resolve-api-image:
     name: Resolve published API image manifest (read-only)
     needs: verify
-    if: needs.verify.outputs.deploy_api == 'true'
+    if: needs.verify.outputs.deploy_api == 'true' && needs.verify.outputs.preview != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
@@ -536,7 +496,7 @@ jobs:
   deploy-api-vps:
     name: Deploy API stack to Ubuntu VDS (prod)
     needs: [verify, resolve-api-image]
-    if: needs.verify.outputs.deploy_api == 'true'
+    if: needs.verify.outputs.deploy_api == 'true' && needs.verify.outputs.preview != 'true'
     runs-on: ubuntu-latest
     # The first cold pull of v4.35.0 took 24m before the pre-deploy backup
     # started; 25m cancelled the job mid-backup-client pull. Leave room for
@@ -755,6 +715,7 @@ jobs:
     if: >-
       always() &&
       needs.verify.result == 'success' &&
+      needs.verify.outputs.preview != 'true' &&
       needs.verify.outputs.deploy_fronts == 'true' &&
       (needs.deploy-api-vps.result == 'success' || needs.verify.outputs.deploy_api == 'false')
     runs-on: ubuntu-latest
@@ -831,6 +792,7 @@ jobs:
     if: >-
       always() &&
       needs.verify.result == 'success' &&
+      needs.verify.outputs.preview != 'true' &&
       needs.verify.outputs.deploy_fronts == 'true' &&
       (needs.deploy-api-vps.result == 'success' || needs.verify.outputs.deploy_api == 'false')
     runs-on: ubuntu-latest
@@ -920,6 +882,7 @@ jobs:
     if: >-
       always() &&
       needs.verify.result == 'success' &&
+      needs.verify.outputs.preview != 'true' &&
       needs.verify.outputs.deploy_fronts == 'true' &&
       (needs.deploy-api-vps.result == 'success' || needs.verify.outputs.deploy_api == 'false')
     runs-on: ubuntu-latest
@@ -1016,6 +979,7 @@ jobs:
     if: >-
       always() &&
       needs.verify.result == 'success' &&
+      needs.verify.outputs.preview != 'true' &&
       needs.verify.outputs.deploy_fronts == 'true' &&
       (needs.deploy-api-vps.result == 'success' || needs.verify.outputs.deploy_api == 'false')
     runs-on: ubuntu-latest
@@ -1277,6 +1241,7 @@ jobs:
             echo ""
             echo "| Cible | Résultat |"
             echo "|---|---|"
+            echo "| Prévisualisation seule | \`${{ needs.verify.outputs.preview }}\` |"
             echo "| Verify tag & checks | \`${{ needs.verify.result }}\` |"
             echo "| Manifeste image API (GHCR) | \`${{ needs.resolve-api-image.result }}\` |"
             echo "| API + Postgres + Redis + Worker + Scheduler (Ubuntu VDS) | \`${{ needs.deploy-api-vps.result }}\` |"
@@ -1286,6 +1251,10 @@ jobs:
             echo "| Pro Dashboard front/dashboard (Cloudflare Workers) | \`${{ needs.deploy-dashboard-prod.result }}\` |"
             echo "| Vitrines sélectionnées (Cloudflare Workers) | \`${{ needs.deploy-surfaces-prod.result }}\` |"
           } >> "$GITHUB_STEP_SUMMARY"
+
+          if [[ "${{ needs.verify.outputs.preview }}" == "true" ]]; then
+            echo "::notice::Mode preview : aucune image, aucun service de production et aucun statut Deployment ne sont modifiés."
+          fi
 
           if [[ "${{ needs.verify.outputs.targeted }}" == "true" && "${{ needs.verify.outputs.preview }}" != "true" &&
                 "${{ needs.deploy-surfaces-prod.result }}" != "success" ]]; then
