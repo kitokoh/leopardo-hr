@@ -18,7 +18,6 @@ use App\Modules\Accounting\Domain\Models\AccountingDocument;
 use App\Modules\Accounting\Domain\Models\AccountingDocumentLine;
 use App\Modules\Accounting\Domain\Models\AccountingPayment;
 use App\Modules\Accounting\Infrastructure\Services\TaxRateService;
-use App\Shared\Contracts\Payments\TenantPaymentProfileResolverInterface;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 
@@ -62,11 +61,8 @@ class DocumentWorkflowService
 
     public function __construct(
         private readonly DocumentNumberingInterface $numbering,
-        // Optionnel : les tests qui instancient le service à la main (avec un
-        // numbering bouchonné) n'ont pas à connaître le référentiel de TVA.
-        // Résolu par le container en production.
+        // Tests may inject a fake numbering service without a tax service.
         private readonly ?TaxRateService $taxRates = null,
-        private readonly ?TenantPaymentProfileResolverInterface $tenantPaymentProfiles = null,
     ) {}
 
     /**
@@ -328,8 +324,7 @@ class DocumentWorkflowService
 
         $metadata = is_array($document->metadata) ? $document->metadata : [];
         if ($document->type === DocumentType::Invoice->value) {
-            $resolver = $this->tenantPaymentProfiles ?? app(TenantPaymentProfileResolverInterface::class);
-            $metadata['payment_instructions'] = $resolver->activePaymentInstructionsForCompany((string) $document->company_id);
+            $metadata = app(InvoicePaymentInstructionsSnapshotter::class)->snapshot($document);
         }
 
         $document->forceFill([
