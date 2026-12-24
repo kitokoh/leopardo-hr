@@ -1,6 +1,6 @@
 # Plan Verinox v2 et registre des missions actives
 
-État vérifié le 23 décembre 2026 dans le panneau Verinox, le dépôt et GitHub.
+État vérifié le 24 décembre 2026 dans le panneau Verinox, le dépôt, les contrôles DNS et GitHub.
 Le registre initial #10703 a été livré par la PR #10704 et l’issue est fermée. Le suivi fonctionnel continue dans #10702 et les issues liées ci-dessous.
 Ce plan ne déclenche aucun déploiement.
 
@@ -22,7 +22,7 @@ Le panel ouvert pendant la revue est l’espace client historique sous www.verin
 
 La nouvelle app front/mobile_apps/verinox_customer existe et couvre les comptes, le support, les notifications et le profil. Elle ne propose pas encore les parcours Services, E-mail et Facturation.
 
-Le contrôle DNS du 23 décembre confirme que www.verinox.com.tr résout, mais que panel.verinox.com.tr et ops.verinox.com.tr retournent NXDOMAIN. Les deux nouvelles origines ne sont donc pas encore accessibles ; le constat a été ajouté à #10664 sans modifier le DNS.
+Le contrôle DNS auprès de Google DNS le 24 décembre confirme que www.verinox.com.tr résout, mais que api.verinox.com.tr, panel.verinox.com.tr et ops.verinox.com.tr retournent NXDOMAIN. Les nouvelles origines ne sont donc pas encore accessibles ; aucun DNS n’a été modifié.
 
 ### Backend et connecteurs
 
@@ -48,12 +48,12 @@ Les limites entre vitrine publique, console client, console opérateur, front pa
 
 ## Registre GitHub des tâches encore ouvertes
 
-Après la fusion de la PR #10704, les issues suivantes restent ouvertes. Le détail et les critères d’acceptation restent dans chaque issue.
+Après les fusions vérifiées le 24 décembre, les issues suivantes restent ouvertes. Le détail et les critères d’acceptation restent dans chaque issue.
 
 | Issue | Travail restant |
 | --- | --- |
 | #10702 | Étendre l’app mobile client aux services, e-mail professionnel et facturation |
-| #10687 | Corriger l’avis de sécurité parse5 pour les tests web |
+| #10687 | Intégrer la correction parse5 préparée par #10730 après validation de la publication web |
 | #10683 | Vérifier les builds et liens pros de Rouvana, Pharmax et Rimaya |
 | #10680 | Vérifier les builds et liens pros de Tijaroq et Daryli |
 | #10677 | Cartographier et migrer les routes profondes historiques du panel |
@@ -65,14 +65,27 @@ Après la fusion de la PR #10704, les issues suivantes restent ouvertes. Le dét
 | #10664 | Rendre les origines client/opérateur accessibles et cadrer DNS, certificats et transition |
 | #10646 | Prouver la promotion et le retour arrière VDS par digest |
 | #10645 | Exécuter la recette navigateur Zeat/Gvoyage isolée |
+| #10718 | Qualifier les alertes de pagination selon les contrats de réponse |
 | #10525 | Suivre les quotas d’hébergement et les limites des fournisseurs |
 | #10524 | Rétablir une stack de développement saine ou documenter le blocage fournisseur |
 
-### Blocage confirmé sur parse5 (#10687)
+### État des dépendances et des fusions au 24 décembre
 
-L’avis est corrigé dans parse5 8.1.1 ([GHSA-wp8c-jm64-5g84](https://github.com/advisories/GHSA-wp8c-jm64-5g84)). Le stack actuel Jest 30.5.2 → jest-environment-jsdom 30.5.2 → jsdom 26.1.0 → parse5 7.3.0 ne peut pas recevoir ce correctif par simple mise à jour transitive : l’environnement Jest déclare jsdom 26, tandis que jsdom 27+ passe à parse5 8 ESM, qui ne se charge pas correctement avec Jest 30 dans ce parcours ([compatibilité JSDOM/Jest](https://github.com/jsdom/jsdom/issues/4013)). JSDOM 31.3.0 déclare les moteurs Node.js `^22.22.2 || ^24.15.0 || >=26.0.0`, alors que web-ci.yml exécute Node 20. Ne pas forcer un override. Garder #10687 ouverte jusqu’à une combinaison Jest/JSDOM compatible ou une décision de migration de l’environnement de test.
+La PR #10730 corrige l’avis parse5 8.1.1 ([GHSA-wp8c-jm64-5g84](https://github.com/advisories/GHSA-wp8c-jm64-5g84)) en alignant JSDOM 27.4.0 et ses types avec Jest 30.5.2. Ses 47 contrôles applicables sont verts; elle reste ouverte parce que `front/web/package.json` et son lockfile déclenchent le workflow de publication des vitrines sur `main`. L’issue #10687 reste donc ouverte jusqu’à une publication contrôlée et sa vérification.
 
-État des PR Verinox au 23 décembre : #10699 (Flutter/core) a été fusionnée et son workflow Mobile Apps CI a fini vert après une reprise suite à une limite temporaire Maven Central. #10707 a été fusionnée après réussite de tous les contrôles, couverture PostgreSQL incluse; l’issue #4748 est fermée. #10692 a été mise à jour sur cette nouvelle base et relance ses contrôles, afin de vérifier que les cinq échecs webhook disparaissent avec le correctif; elle reste ouverte jusqu’au CI vert et à la revue requise. #10691 reste ouverte : l’installation npm et `vite build` en local passent sur Vite 8.4.4, mais la vérification externe Cloudflare Workers est rouge et la revue GitHub manque. Aucune de ces PR n’autorise un déploiement Verinox.
+#10699 et #10707 sont fusionnées; la couverture PostgreSQL de #10707 est verte et #4748 est fermée. #10692 a été fusionnée le 24 décembre après réussite de ses contrôles sur le SHA de PR. Son run post-fusion a sauté le job Render; le workflow de rattrapage a ensuite reçu HTTP 400 `cannot deploy suspended service` pour `leopardo-prod`. Aucun déploiement de production n’a abouti.
+
+#10722 (restauration PostgreSQL 16 isolée) et #10731 (qualification du garde de performance) sont fusionnées; #10717 est fermée, tandis que #10718 reste ouverte pour la qualification des contrats API. #10728 est fusionnée avec ses 47 contrôles applicables verts; le garde de dérive et le parcours de réconciliation Cloudflare sont en place. La réconciliation est manuelle et en lecture seule côté Cloudflare; elle n’a lancé aucune publication.
+
+#10733 est encore une PR brouillon liée à #10702 : le contrat de lecture client, l’API et un premier écran mobile fail-closed sont en cours; 100 contrôles sont verts et 16 sont sautés à ce relevé, mais cela ne prouve pas de données de services ou de facturation réelles. #10732 reste brouillon pour la recette Zeat/Gvoyage isolée et ne ferme pas #10645.
+
+#10691 reste bloquée par l’échec externe `Workers Builds: gestionemploye`; l’installation et le build local de Vite 8.4.4 passent, mais la réussite locale ne remplace pas le contrôle Cloudflare. Aucune de ces PR n’autorise une publication Verinox.
+
+### Gate d’hébergement avant une publication
+
+Le service Render de production `leopardo-prod` est suspendu : l’API Render a refusé le rattrapage avec `cannot deploy suspended service`. Le déclenchement automatique de `deploy-main` sur le SHA de #10728 a sauté le job de publication. Ne pas tenter de contourner l’état du fournisseur. Une reprise demande d’abord de rétablir le service dans Render, puis de préparer la fenêtre de publication et de vérifier les migrations, la santé API, les workers et le rollback.
+
+Pour Verinox, les sous-domaines `api`, `panel` et `ops` sont encore NXDOMAIN. Les projets d’hébergement, les certificats, les origines BFF/API et la bascule restent à corriger dans #10664. Aucun DNS ni déploiement n’a été modifié par cette vérification.
 
 L’issue #10685 sur l’annuaire GitHub Pages est fermée et ne fait plus partie du reste à faire. Sa PR n’est pas un déploiement Verinox.
 
@@ -103,7 +116,7 @@ Dans les deux cas, prix et taxes sont calculés côté serveur ; secrets chiffr�
 
 ### 4. Compléter les parcours client web et mobile
 
-- #10702 : ajouter à l’app mobile les services, les boîtes et quotas d’e-mail, la facturation, les paiements et les reçus sur des contrats API account-scoped.
+- #10702 : ajouter à l’app mobile les services, les boîtes et quotas d’e-mail, la facturation, les paiements et les reçus sur des contrats API account-scoped. La PR brouillon #10733 apporte une première lecture propriétaire et un adaptateur indisponible par défaut; elle ne fournit encore aucune intégration réelle.
 - Tout accès et toute action vérifient côté serveur l’appartenance au compte et le rôle ; un UUID fourni par le client n’est pas une autorisation.
 - #10677 : associer chaque lien historique à un écran réel, une destination précise ou une indisponibilité explicite ; couvrir query parameters, connexion, permissions et sessions expirées.
 - Garder support, profil et notifications existants ; aucun montant, facture, état ou action ne doit être simulé.
@@ -114,7 +127,8 @@ Dans les deux cas, prix et taxes sont calculés côté serveur ; secrets chiffr�
 - #10645 : recette Zeat/Gvoyage isolée, avec comptes de test et preuves reproductibles.
 - #10646 : preuve de promotion puis rollback VDS à digest identique dans la fenêtre autorisée.
 - #10524 et #10525 : stabiliser la stack dev et surveiller la consommation ; les services suspendus ou quotas ne doivent pas être masqués par une fausse recette.
-- #10687 et les PR #10692/#10691 : traiter sécurité et dépendances après validation de leur CI.
+- #10687/#10730 : la correction est prête et ses contrôles sont verts; organiser une publication web contrôlée avant de fermer l’issue. #10691 attend la correction ou la relance du build externe Cloudflare.
+- #10718 : poursuivre la qualification des routes et de leurs consommateurs après le garde de scan livré par #10731.
 - #10669 : préparer Firebase, identifiants store et signature des deux apps, puis piste de test interne. Les APK debug ne prouvent pas la distribution.
 
 ## Vérification des missions antérieures
