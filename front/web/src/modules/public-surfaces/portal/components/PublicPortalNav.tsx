@@ -42,12 +42,20 @@ export interface SurfaceChromeBrand {
   readonly primaryColor: string;
   readonly footerTagline: string;
   readonly directoryLabel: string;
+  readonly directoryPath: string;
 }
 
 interface PublicPortalNavProps {
   locale: string;
   copy: PublicPortalCopy['chrome'];
   surfaceChrome?: SurfaceChromeBrand | null;
+}
+
+// The dedicated host can render its directory at both / and the internal
+// rewrite path; React must see the same aria-current before hydration.
+export function isPublicPortalLinkActive(pathname: string, href: string, directoryPath?: string) {
+  if (href === '/' && directoryPath) return pathname === '/' || pathname === directoryPath;
+  return pathname === href || pathname.startsWith(`${href}/`);
 }
 
 const LOCALE_VALUES = ['fr', 'en', 'tr', 'ar'] as const;
@@ -87,7 +95,7 @@ export function PublicPortalNav({ locale, copy, surfaceChrome }: PublicPortalNav
   };
 
   const isActive = (href: string): boolean =>
-    pathname === href || pathname.startsWith(`${href}/`);
+    isPublicPortalLinkActive(pathname, href, surfaceChrome?.directoryPath);
 
   return (
     <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/85 backdrop-blur-xl dark:border-white/10 dark:bg-slate-950/80">
