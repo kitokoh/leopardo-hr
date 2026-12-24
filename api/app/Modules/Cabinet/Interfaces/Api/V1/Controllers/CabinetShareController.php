@@ -167,7 +167,7 @@ class CabinetShareController extends Controller
         // partagé. Le scope nommé filtre d'abord ce jeton, puis on recharge
         // la relation dans le contexte explicite de son entreprise.
         $shareIdentity = $tenantManager->withinSearchPath('shared_tenants,public', fn () => CabinetShare::query()
-            ->crossTenantForPublicSurface('résolution par jeton du partage Cabinet #10719')
+            ->crossTenantForPublicSurface('cabinet share token resolution #10719')
             ->where('share_token', $token)
             ->first(['id', 'company_id']));
 

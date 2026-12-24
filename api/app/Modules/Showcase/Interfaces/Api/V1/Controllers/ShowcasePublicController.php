@@ -275,7 +275,7 @@ final class ShowcasePublicController extends Controller
                         $companyIds = $companies->modelKeys();
                         $showcases = $this->tenantManager->withinSearchPath('shared_tenants,public', function () use ($companyIds) {
                             return CompanyShowcase::query()
-                                ->crossTenantForPublicSurface('sitemap public des vitrines publiées #10719')
+                                ->crossTenantForPublicSurface('published showcase sitemap #10719')
                                 ->whereIn('company_id', $companyIds)
                                 ->where('status', CompanyShowcaseStatus::Published)
                                 ->orderBy('company_id')

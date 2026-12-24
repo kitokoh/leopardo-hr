@@ -99,7 +99,7 @@ class CatalogPublicController extends Controller
                 // dans une seule lecture SQL multi-tenant.
                 $products = app(TenantManager::class)->withinSearchPath('shared_tenants,public', function () use ($companyIds) {
                     $ranked = CatalogProduct::query()
-                        ->crossTenantForPublicSurface('sitemap public des produits publiés #10719')
+                        ->crossTenantForPublicSurface('published catalog product sitemap #10719')
                         ->whereIn('company_id', $companyIds)
                         ->where('status', CatalogProductStatus::Published->value)
                         ->select(['id', 'company_id', 'slug', 'updated_at'])
