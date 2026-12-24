@@ -32,7 +32,7 @@ export default function RequestResetForm() {
     } finally { setBusy(false); }
   }
 
-  return <form onSubmit={submit}>
+  return <form method="post" onSubmit={submit}>
     <div className="field"><label htmlFor="reset-email">E-posta adresi</label><input id="reset-email" name="email" type="email" autoComplete="email" required maxLength={254} disabled={sent} /></div>
     {!sent && <button className="submit" type="submit" disabled={busy}>{busy ? 'İstek gönderiliyor…' : 'Sıfırlama bağlantısı gönder'}</button>}
     <p className={sent ? 'form-status success' : 'form-status'} role="status" aria-live="polite">{message}</p>

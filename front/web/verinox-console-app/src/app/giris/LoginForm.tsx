@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 
-export default function LoginForm({ returnTo = '/hesap' }: { returnTo?: string }) {
+export default function LoginForm() {
   const router = useRouter();
   const [pending, setPending] = useState(false);
   const [error, setError] = useState('');
@@ -24,7 +24,7 @@ export default function LoginForm({ returnTo = '/hesap' }: { returnTo?: string }
         body: JSON.stringify({ email: form.get('email'), password: form.get('password') }),
       });
       if (response.ok) {
-        router.replace(returnTo);
+        router.replace('/hesap');
         return;
       }
       const result: unknown = await response.json().catch(() => null);
@@ -37,7 +37,7 @@ export default function LoginForm({ returnTo = '/hesap' }: { returnTo?: string }
     } finally { setPending(false); }
   }
 
-  return <form onSubmit={submit}>
+  return <form method="post" onSubmit={submit}>
     <div className="field"><label htmlFor="email">E-posta adresi</label><input autoComplete="username" autoCapitalize="none" id="email" name="email" type="email" required maxLength={254} /></div>
     <div className="field"><label htmlFor="password">Parola</label><input autoComplete="current-password" id="password" name="password" type="password" required maxLength={1024} /></div>
     <button className="submit" type="submit" disabled={pending}>{pending ? 'Kontrol ediliyor…' : 'Güvenli şekilde giriş yap'}</button>
