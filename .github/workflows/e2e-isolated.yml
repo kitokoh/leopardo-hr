@@ -223,9 +223,15 @@ jobs:
             npm run dev -- --hostname 127.0.0.1 --port 3000 \
             >/tmp/e2e-handoff-web.log 2>&1 </dev/null &
           nohup env API_PROXY_TARGET="$local_api" NEXT_PUBLIC_API_URL="$local_api" \
+            NEXT_PUBLIC_STANDALONE_TENANT_SURFACE=restaurant \
+            NEXT_PUBLIC_PORTAL_APP_URL=http://127.0.0.1:3001 \
+            NEXT_PUBLIC_DASHBOARD_APP_URL=http://127.0.0.1:3002 \
             npm run dev --workspace=leopardo-restaurant-web -- --hostname 127.0.0.1 \
             >/tmp/e2e-handoff-restaurant.log 2>&1 </dev/null &
           nohup env API_PROXY_TARGET="$local_api" NEXT_PUBLIC_API_URL="$local_api" \
+            NEXT_PUBLIC_STANDALONE_TENANT_SURFACE=travel \
+            NEXT_PUBLIC_PORTAL_APP_URL=http://127.0.0.1:3001 \
+            NEXT_PUBLIC_DASHBOARD_APP_URL=http://127.0.0.1:3002 \
             npm run dev --workspace=leopardo-travel-web -- --hostname 127.0.0.1 \
             >/tmp/e2e-handoff-travel.log 2>&1 </dev/null &
 
