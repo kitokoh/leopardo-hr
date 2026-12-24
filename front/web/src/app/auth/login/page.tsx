@@ -598,8 +598,6 @@ function LoginInner() {
     }
   }, [googleErrorCode, labels]);
 
-  if (!mounted) return null;
-
   return (
     <main className="min-h-screen bg-transparent dark:bg-slate-950 px-4 py-6 text-slate-950 dark:text-white sm:px-6 lg:px-8 relative overflow-hidden">
       {/* Animated Background */}
