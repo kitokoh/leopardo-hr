@@ -41,6 +41,7 @@ class SiteController extends Controller
                     'timezone', 'currency', 'created_at', 'updated_at',
                 ])
                 ->orderBy('name')
+                ->orderBy('id')
                 ->get()
         );
     }
