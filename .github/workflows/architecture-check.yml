@@ -115,6 +115,20 @@ jobs:
       - name: VDS immutable image and rollback regression tests (#10646)
         run: bash infra/vps/scripts/test-release-image.sh
 
+      - name: Exercise isolated Compose promotion and rollback (#10761)
+        timeout-minutes: 5
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before || github.event.merge_group.base_sha }}
+        run: |
+          set -euo pipefail
+          if [[ -n "$BASE_SHA" ]] && git cat-file -e "$BASE_SHA^{commit}" 2>/dev/null; then
+            if git diff --quiet "$BASE_SHA" HEAD -- infra/vps/ .github/workflows/{architecture-check,deploy-prod,release}.yml; then
+              echo 'No VDS release or drill changes.'
+              exit 0
+            fi
+          fi
+          bash infra/vps/scripts/test-compose-rollback.sh
+
       - name: VDS release manifest parser regression tests (#10646)
         run: python3 infra/vps/scripts/test_read_release_manifest.py
 
