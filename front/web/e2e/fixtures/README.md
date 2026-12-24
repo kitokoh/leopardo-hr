@@ -80,8 +80,8 @@ From front/web, after installing dependencies and Playwright Chromium:
 ~~~bash
 E2E_HANDOFF_RESTAURANT_ORIGIN=http://127.0.0.1:3010 \
 E2E_HANDOFF_TRAVEL_ORIGIN=http://127.0.0.1:3014 \
-E2E_HANDOFF_PORTAL_ORIGIN=http://127.0.0.1:3000 \
-E2E_HANDOFF_DASHBOARD_ORIGIN=http://127.0.0.1:3003 \
+E2E_HANDOFF_PORTAL_ORIGIN=http://127.0.0.1:3001 \
+E2E_HANDOFF_DASHBOARD_ORIGIN=http://127.0.0.1:3000 \
 npx playwright test --config=playwright.isolated-pro-handoff.config.ts
 ~~~
 
