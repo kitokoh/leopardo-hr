@@ -257,8 +257,10 @@ final class PlatformRecruitmentPortalTest extends TestCase
             [$companyB, 'B first'],
             [$companyB, 'B second'],
         ] as [$company, $title]) {
-            /** @var Company $company */
-            /** @var string $title */
+            /**
+             * @var Company $company
+             * @var string $title
+             */
             $this->postJson('/api/v1/platform/recruitment/jobs', [
                 'company_id' => $company->id,
                 'title' => $title,

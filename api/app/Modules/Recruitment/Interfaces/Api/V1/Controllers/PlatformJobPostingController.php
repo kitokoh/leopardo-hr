@@ -13,6 +13,7 @@ use App\Modules\Recruitment\Application\Actions\PublishPlatformJobPostingAction;
 use App\Modules\Recruitment\Application\Services\PublicJobCatalog;
 use App\Modules\Recruitment\Domain\Exceptions\JobPostingStateTransitionException;
 use App\Modules\Recruitment\Domain\Models\JobPosting;
+use App\Modules\Recruitment\Interfaces\Api\V1\Requests\PlatformJobPostingIndexRequest;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -49,13 +50,9 @@ final class PlatformJobPostingController
      * `crossTenantForPlatformAdmin()` (#7960), jamais un `withoutGlobalScope`
      * brut (garde CI `check-without-global-scope.sh`).
      */
-    public function index(Request $request): JsonResponse
+    public function index(PlatformJobPostingIndexRequest $request): JsonResponse
     {
-        $validated = $request->validate([
-            'company_id' => ['nullable', 'string'],
-            'status' => ['nullable', 'in:draft,published,closed,archived'],
-            'per_page' => ['nullable', 'integer', 'min:1', 'max:100'],
-        ]);
+        $validated = $request->validated();
 
         $perPage = (int) ($validated['per_page'] ?? 25);
 
