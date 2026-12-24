@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace Tests\Feature\VerinoxCommerce;
 
 use App\Core\Auth\Domain\Models\User;
+use App\Modules\VerinoxCommerce\Application\Contracts\VerinoxCustomerWorkspaceReader;
+use App\Modules\VerinoxCommerce\Application\DTOs\VerinoxCustomerWorkspaceSnapshot;
+use App\Modules\VerinoxCommerce\Application\DTOs\VerinoxWorkspaceCollection;
 use App\Modules\VerinoxCommerce\Domain\Models\VerinoxCustomerAccount;
 use App\Modules\VerinoxCommerce\Domain\Models\VerinoxCustomerAccountMember;
 use Laravel\Sanctum\Sanctum;
@@ -60,6 +63,119 @@ final class VerinoxCustomerAccountIsolationTest extends TestCase
             ->assertNotFound();
 
         self::assertSame($unknown->json(), $denied->json());
+    }
+
+    public function test_customer_workspace_reads_only_an_active_member_account_through_the_provider_contract(): void
+    {
+        $user = User::factory()->create();
+        $otherUser = User::factory()->create();
+        $account = VerinoxCustomerAccount::query()->create(['display_name' => 'Visible account', 'status' => 'active']);
+        $otherAccount = VerinoxCustomerAccount::query()->create(['display_name' => 'Private account', 'status' => 'active']);
+        $memberAccount = VerinoxCustomerAccount::query()->create(['display_name' => 'Member account', 'status' => 'active']);
+        $inactiveMembershipAccount = VerinoxCustomerAccount::query()->create(['display_name' => 'Inactive owner', 'status' => 'active']);
+        $suspendedAccount = VerinoxCustomerAccount::query()->create(['display_name' => 'Suspended account', 'status' => 'suspended']);
+        $this->membership($account, $user, 'owner', 'active');
+        $this->membership($otherAccount, $otherUser, 'owner', 'active');
+        $this->membership($memberAccount, $user, 'member', 'active');
+        $this->membership($inactiveMembershipAccount, $user, 'owner', 'inactive');
+        $this->membership($suspendedAccount, $user, 'owner', 'active');
+
+        $snapshot = new VerinoxCustomerWorkspaceSnapshot(
+            VerinoxWorkspaceCollection::services([
+                ['id' => 'service-account-a', 'name' => 'Web hosting', 'status' => 'active'],
+            ]),
+            VerinoxWorkspaceCollection::mailboxes([
+                ['address' => 'owner@example.test', 'status' => 'active', 'quota_bytes' => 1048576, 'used_bytes' => 1024],
+            ]),
+            VerinoxWorkspaceCollection::invoices([
+                ['id' => 'invoice-account-a', 'number' => 'VX-TEST-001', 'status' => 'open', 'currency' => 'TRY', 'total_minor' => 12500],
+            ]),
+        );
+        $reader = new class($account->id, $snapshot) implements VerinoxCustomerWorkspaceReader {
+            /** @var list<string> */
+            public array $requestedAccounts = [];
+
+            public function __construct(
+                private readonly string $visibleAccountId,
+                private readonly VerinoxCustomerWorkspaceSnapshot $snapshot,
+            ) {}
+
+            public function read(string $customerAccountId): VerinoxCustomerWorkspaceSnapshot
+            {
+                $this->requestedAccounts[] = $customerAccountId;
+                if ($customerAccountId !== $this->visibleAccountId) {
+                    throw new \RuntimeException('The provider must not receive an inaccessible account.');
+                }
+
+                return $this->snapshot;
+            }
+        };
+        $this->app->instance(VerinoxCustomerWorkspaceReader::class, $reader);
+        Sanctum::actingAs($user, [], 'user_api');
+
+        $this->getJson('/api/v1/verinox/customer-accounts/'.$account->id.'/workspace')
+            ->assertOk()
+            ->assertJsonPath('data.services.status', 'available')
+            ->assertJsonPath('data.services.items.0.id', 'service-account-a')
+            ->assertJsonPath('data.mailboxes.items.0.address', 'owner@example.test')
+            ->assertJsonPath('data.invoices.items.0.total_minor', 12500)
+            ->assertJsonMissingPath('data.mailboxes.items.0.password');
+
+        $denied = $this->getJson('/api/v1/verinox/customer-accounts/'.$otherAccount->id.'/workspace')
+            ->assertNotFound();
+        $memberDenied = $this->getJson('/api/v1/verinox/customer-accounts/'.$memberAccount->id.'/workspace')
+            ->assertNotFound();
+        $inactiveMembershipDenied = $this->getJson('/api/v1/verinox/customer-accounts/'.$inactiveMembershipAccount->id.'/workspace')
+            ->assertNotFound();
+        $suspendedAccountDenied = $this->getJson('/api/v1/verinox/customer-accounts/'.$suspendedAccount->id.'/workspace')
+            ->assertNotFound();
+        $unknown = $this->getJson('/api/v1/verinox/customer-accounts/00000000-0000-4000-8000-000000000000/workspace')
+            ->assertNotFound();
+
+        self::assertSame($unknown->json(), $denied->json());
+        self::assertSame($unknown->json(), $memberDenied->json());
+        self::assertSame($unknown->json(), $inactiveMembershipDenied->json());
+        self::assertSame($unknown->json(), $suspendedAccountDenied->json());
+        self::assertSame([$account->id], $reader->requestedAccounts);
+    }
+
+    public function test_unconfigured_workspace_sections_are_explicitly_unavailable_and_empty(): void
+    {
+        $snapshot = $this->app->make(VerinoxCustomerWorkspaceReader::class)->read('account-id-not-used');
+
+        self::assertSame('unavailable', $snapshot->services->jsonSerialize()['status']);
+        self::assertSame('provider_not_configured', $snapshot->services->jsonSerialize()['reason_code']);
+        self::assertSame([], $snapshot->services->jsonSerialize()['items']);
+        self::assertSame('provider_not_configured', $snapshot->mailboxes->jsonSerialize()['reason_code']);
+        self::assertSame('billing_not_configured', $snapshot->invoices->jsonSerialize()['reason_code']);
+    }
+
+    public function test_provider_failure_returns_a_generic_service_error_without_provider_details(): void
+    {
+        $user = User::factory()->create();
+        $account = VerinoxCustomerAccount::query()->create(['display_name' => 'Owned account', 'status' => 'active']);
+        $this->membership($account, $user, 'owner', 'active');
+        $this->app->instance(VerinoxCustomerWorkspaceReader::class, new class implements VerinoxCustomerWorkspaceReader {
+            public function read(string $customerAccountId): VerinoxCustomerWorkspaceSnapshot
+            {
+                throw new \RuntimeException('provider credential must not reach the response');
+            }
+        });
+        Sanctum::actingAs($user, [], 'user_api');
+
+        $this->getJson('/api/v1/verinox/customer-accounts/'.$account->id.'/workspace')
+            ->assertStatus(503)
+            ->assertJsonPath('error.code', 'VERINOX_WORKSPACE_UNAVAILABLE')
+            ->assertDontSee('provider credential');
+    }
+
+    public function test_workspace_provider_cannot_add_fields_outside_the_customer_safe_contract(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+
+        VerinoxWorkspaceCollection::mailboxes([
+            ['address' => 'owner@example.test', 'status' => 'active', 'password' => 'must-not-escape'],
+        ]);
     }
 
     private function membership(VerinoxCustomerAccount $account, User $user, string $role, string $status): void
