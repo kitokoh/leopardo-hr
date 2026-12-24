@@ -1,0 +1,44 @@
+import http from 'node:http';
+
+const port = Number(process.argv[2]);
+if (![3001, 3002].includes(port)) {
+  throw new Error('Le proxy E2E accepte uniquement les ports locaux 3001 et 3002.');
+}
+
+const server = http.createServer((request, response) => {
+  if (!['GET', 'HEAD'].includes(request.method ?? '') ||
+      !request.url?.startsWith('/') || request.url.startsWith('//')) {
+    response.writeHead(405, { 'content-type': 'text/plain; charset=utf-8' });
+    response.end('Local E2E proxy accepts GET/HEAD paths only.');
+    return;
+  }
+
+  const upstream = http.request({
+    hostname: '127.0.0.1',
+    port: 3000,
+    method: request.method,
+    path: request.url,
+    headers: {
+      ...request.headers,
+      host: '127.0.0.1:3000',
+      'x-forwarded-host': '127.0.0.1:' + port,
+      'x-forwarded-proto': 'http',
+    },
+  }, (upstreamResponse) => {
+    response.writeHead(upstreamResponse.statusCode ?? 502, upstreamResponse.headers);
+    upstreamResponse.pipe(response);
+  });
+
+  upstream.on('error', () => {
+    if (!response.headersSent) {
+      response.writeHead(502, { 'content-type': 'text/plain; charset=utf-8' });
+    }
+    response.end('Local E2E frontend is unavailable.');
+  });
+  request.pipe(upstream);
+});
+
+server.on('upgrade', (_request, socket) => socket.destroy());
+server.listen(port, '127.0.0.1', () => {
+  console.log('Read-only E2E origin 127.0.0.1:' + port + ' proxies to local frontend port 3000.');
+});

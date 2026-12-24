@@ -10,6 +10,7 @@ Toutes les évolutions notables de ce projet sont documentées dans ce fichier.
 ### CI et dépendances de développement
 
 - Les actions GitHub de lint, sécurité, analyse PHP et Flutter, ainsi que Lighthouse, utilisent des versions maintenues.
+- Le contrat Playwright Zeat/Gvoyage est branché à la recette isolée : les pages réelles sont servies sur quatre origines loopback, les redirections intermédiaires sont refusées et les résultats exigent les deux scénarios sans skip (#10645).
 
 
 ### Administration plateforme mobile
