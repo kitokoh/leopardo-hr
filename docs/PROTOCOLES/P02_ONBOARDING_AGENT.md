@@ -157,6 +157,15 @@ Les deux NXDOMAIN ont été recoupés auprès des résolveurs publics Google et 
 
 **Triage.** Domaines absents : propriétaire DNS/Cloudflare. Liens pro ou inscription cassés dans les deux vitrines : vérifier ensemble le routage des Workers et l'origine du back-office avec le propriétaire du socle, sans ouvrir deux correctifs concurrents. Cuisine ou réservations : propriétaire du métier correspondant. Vérifier issues, PR et branches distantes avant de prendre la main ; une branche existante peut déjà réserver le travail.
 
+### Etat mesure des cinq vitrines (23 decembre 2026)
+
+Candidate publie : `4c1c71611821904e450834601694abf8ae67e8ae`. Les cinq Workers temporaires ont servi leur nouvelle version a 100 % du trafic lors du constat post-publication. Accueils HTTP 200 et destinations pro, formulaires et profils de connexion verifies en GET, sans soumission.
+
+- Tijaroq et Daryli : [preuves #10680](https://github.com/kitokoh/leopardo-hr/issues/10680#issuecomment-7989808885), [run](https://github.com/kitokoh/leopardo-hr/actions/runs/51313755891).
+- Rouvana, Pharmax et Rimaya : [preuves #10683](https://github.com/kitokoh/leopardo-hr/issues/10683#issuecomment-7989881305), [run](https://github.com/kitokoh/leopardo-hr/actions/runs/51313761416).
+- Les runs restent rouges pour Daryli et Rimaya : le smoke immediat a lu l'ancien lien relatif. Le meme smoke exact a ensuite reussi en lecture seule sans republier ; cause exacte de l'ecart non etablie. Suivi du controle post-publication : [#10708](https://github.com/kitokoh/leopardo-hr/issues/10708).
+- Aucun changement API/VDS, DNS, portail ou dashboard partage, ni aux autres Workers. Aucun parcours authentifie ni premiere action metier valide par ces preuves. L'[annuaire](https://kitokoh.github.io/leopardo-hr/gitops/) conserve les anciens liens avec leur dernier constat date.
+
 ### Extension Commerce : Tijaroq et Daryli
 
 - Tijaroq : Worker temporaire leopardo-retail-prod, accueil /boutiques, pack retail.

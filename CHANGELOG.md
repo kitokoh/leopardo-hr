@@ -18,6 +18,7 @@ Toutes les évolutions notables de ce projet sont documentées dans ce fichier.
 ### CI et dépendances de développement
 
 - Les actions GitHub de lint, sécurité, analyse PHP et Flutter, ainsi que Lighthouse, utilisent des versions maintenues.
+- #10687 — JSDOM et ses types passent aux versions qui résolvent `parse5` 8.1.1; les versions Node prises en charge sont précisées pour garder Jest et JSDOM compatibles.
 
 
 ### Administration plateforme mobile

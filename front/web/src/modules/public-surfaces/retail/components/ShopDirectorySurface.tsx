@@ -1,11 +1,11 @@
+import { getSurfaceDiscoveryCopy, SURFACE_LISTINGS_ID } from '../../copy/discovery-copy';
 import Link from 'next/link';
 
 import {
   SurfaceBadge,
   SurfaceCard,
-  SurfaceCta,
   SurfaceGrid,
-  SurfaceHero,
+  SurfaceDiscoveryHero,
   SurfaceMeta,
   SurfaceNotice,
   SurfacePagination,
@@ -52,17 +52,9 @@ export function ShopDirectorySurface({
 
   return (
     <SurfaceShell identity={identity}>
-      <SurfaceHero
-        identity={identity}
-        eyebrow={copy.verticals.retail.eyebrow}
-        action={
-          <SurfaceCta identity={identity} href="/decouvrir">
-            {shared.allShops}
-          </SurfaceCta>
-        }
-      />
+      <SurfaceDiscoveryHero identity={identity} locale={locale} />
 
-      <main style={{ maxWidth: '72rem', margin: '0 auto', padding: '2rem 1.25rem 4rem' }}>
+      <main id={SURFACE_LISTINGS_ID} tabIndex={-1} style={{ maxWidth: '72rem', margin: '0 auto', padding: '2rem 1.25rem 4rem' }}>
         <SurfaceSearchBar
           identity={identity}
           basePath={identity.basePath}
@@ -85,7 +77,7 @@ export function ShopDirectorySurface({
         ) : null}
 
         {result.state === 'empty' ? (
-          <SurfaceNotice identity={identity}>{shared.comingSoon}</SurfaceNotice>
+          <SurfaceNotice identity={identity}>{getSurfaceDiscoveryCopy("retail", locale).empty}</SurfaceNotice>
         ) : null}
 
         {result.state === 'ready' ? (

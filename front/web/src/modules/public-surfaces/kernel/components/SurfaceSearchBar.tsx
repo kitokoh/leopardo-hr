@@ -31,6 +31,9 @@ export function SurfaceSearchBar({
   basePath,
   defaultQuery,
   defaultCity,
+  queryName = "q",
+  cityName = "city",
+  locale,
   labels,
 }: {
   identity: SurfaceIdentity;
@@ -38,6 +41,9 @@ export function SurfaceSearchBar({
   basePath: string;
   defaultQuery?: string;
   defaultCity?: string;
+  queryName?: string;
+  cityName?: string;
+  locale?: string;
   labels: {
     searchLabel: string;
     searchPlaceholder: string;
@@ -65,7 +71,7 @@ export function SurfaceSearchBar({
     fontSize: '0.9rem',
     minWidth: 0,
     boxShadow: '0 1px 2px rgba(15, 23, 42, 0.04)',
-    outline: 'none',
+    minHeight: '44px',
   } as const;
 
   const hasFilter = Boolean(defaultQuery || defaultCity);
@@ -84,13 +90,14 @@ export function SurfaceSearchBar({
         margin: '0 0 2rem',
       }}
     >
+      {locale ? <input type="hidden" name="lang" value={locale} /> : null}
       <label style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem', flex: '2 1 14rem' }}>
         <span style={{ fontSize: '0.75rem', fontWeight: 700, color: palette.muted, letterSpacing: '0.02em' }}>
           {labels.searchLabel}
         </span>
         <input
           type="search"
-          name="q"
+          name={queryName}
           defaultValue={defaultQuery ?? ''}
           placeholder={labels.searchPlaceholder}
           style={fieldStyle}
@@ -104,7 +111,7 @@ export function SurfaceSearchBar({
           </span>
           <input
             type="search"
-            name="city"
+            name={cityName}
             defaultValue={defaultCity ?? ''}
             placeholder={labels.cityPlaceholder}
             style={fieldStyle}
@@ -134,7 +141,7 @@ export function SurfaceSearchBar({
           réinitialiser : un bouton inerte sur un annuaire vierge est du bruit. */}
       {hasFilter ? (
         <a
-          href={basePath}
+          href={locale ? `${basePath}?lang=${encodeURIComponent(locale)}` : basePath}
           style={{
             padding: '0.65rem 1rem',
             borderRadius: '0.75rem',

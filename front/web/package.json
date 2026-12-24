@@ -76,14 +76,16 @@
     "typescript-eslint": "^8.76.0"
   },
   "overrides": {
+    "@types/jsdom": "30.0.0",
     "postcss": "^8.5.23",
     "sharp": "^0.35.5",
     "source-map-js": "^1.2.2",
     "minimatch": "^11.0.1",
-    "glob": "^14.0.6"
+    "glob": "^14.0.6",
+    "jsdom": "27.4.0"
   },
   "engines": {
-    "node": ">=20.9.0",
+    "node": "^20.19.0 || ^22.12.0 || >=24.0.0",
     "npm": ">=10.0.0"
   }
 }
