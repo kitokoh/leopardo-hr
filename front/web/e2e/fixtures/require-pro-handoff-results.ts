@@ -1,6 +1,6 @@
 import type { FullResult, Reporter, Suite } from '@playwright/test/reporter';
 
-const required = ['Zeat — accueil et liens pro', 'Gvoyage — accueil et liens pro'];
+const required = ['Zeat — vitrine et liens pro', 'Gvoyage — vitrine et liens pro'];
 
 export default class RequireProHandoffResults implements Reporter {
   private checks: ReturnType<Suite['allTests']> = [];

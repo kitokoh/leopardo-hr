@@ -49,8 +49,20 @@ async function clickAndVerify(
 }
 
 const scenarios = [
-  { title: 'Zeat — accueil et liens pro', brand: 'Zeat', vertical: 'restaurant', pack: 'restaurant' },
-  { title: 'Gvoyage — accueil et liens pro', brand: 'Gvoyage', vertical: 'travel', pack: 'agence-de-voyage' },
+  {
+    title: 'Zeat — vitrine et liens pro',
+    brand: 'Zeat',
+    vertical: 'restaurant',
+    pack: 'restaurant',
+    startPath: '/restaurants',
+  },
+  {
+    title: 'Gvoyage — vitrine et liens pro',
+    brand: 'Gvoyage',
+    vertical: 'travel',
+    pack: 'agence-de-voyage',
+    startPath: '/billets',
+  },
 ] as const;
 
 for (const item of scenarios) {
@@ -78,7 +90,7 @@ for (const item of scenarios) {
 
     const surface = endpoints[item.vertical];
     const goHome = async () => {
-      const response = await page.goto(surface + '/', { waitUntil: 'domcontentloaded' });
+      const response = await page.goto(surface + item.startPath, { waitUntil: 'domcontentloaded' });
       expect(response?.status()).toBe(200);
       expect(new URL(page.url()).origin).toBe(surface);
       await expect(page.getByText(item.brand, { exact: true }).first()).toBeVisible();

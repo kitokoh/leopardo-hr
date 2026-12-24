@@ -20,6 +20,17 @@ on:
     paths:
       - '.github/workflows/e2e-isolated.yml'
       - 'front/admin-dashboard/e2e/**'
+      - 'front/web/e2e/isolated-pro-handoff.contract.ts'
+      - 'front/web/e2e/fixtures/require-pro-handoff-results.ts'
+      - 'front/web/playwright.isolated-pro-handoff.config.ts'
+      - 'front/web/scripts/e2e-origin-proxy.mjs'
+      - 'front/web/src/app/auth/login/**'
+      - 'front/web/src/app/billets/**'
+      - 'front/web/src/app/business/signup/**'
+      - 'front/web/src/app/restaurants/**'
+      - 'front/web/src/modules/public-surfaces/**'
+      - 'front/web/restaurant-app/**'
+      - 'front/web/travel-app/**'
 
 permissions:
   contents: read
@@ -124,7 +135,9 @@ jobs:
         with:
           node-version: '20.x'
           cache: 'npm'
-          cache-dependency-path: 'front/admin-dashboard/package-lock.json'
+          cache-dependency-path: |
+            front/admin-dashboard/package-lock.json
+            front/web/package-lock.json
 
       - name: Install admin-dashboard dependencies
         working-directory: front/admin-dashboard
@@ -188,5 +201,81 @@ jobs:
           path: |
             front/admin-dashboard/playwright-report/
             front/admin-dashboard/test-results/
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Install public web E2E dependencies
+        working-directory: ./front/web
+        run: npm ci
+
+      - name: Install Chromium for public web E2E
+        working-directory: ./front/web
+        run: npx playwright install --with-deps chromium
+
+      - name: Start local public handoff origins
+        working-directory: ./front/web
+        shell: bash
+        run: |
+          set -euo pipefail
+          local_api="http://127.0.0.1:8000/api/v1"
+
+          nohup env API_PROXY_TARGET="$local_api" NEXT_PUBLIC_API_URL="$local_api" \
+            npm run dev -- --hostname 127.0.0.1 --port 3000 \
+            >/tmp/e2e-handoff-web.log 2>&1 </dev/null &
+          nohup env API_PROXY_TARGET="$local_api" NEXT_PUBLIC_API_URL="$local_api" \
+            npm run dev --workspace=leopardo-restaurant-web -- --hostname 127.0.0.1 \
+            >/tmp/e2e-handoff-restaurant.log 2>&1 </dev/null &
+          nohup env API_PROXY_TARGET="$local_api" NEXT_PUBLIC_API_URL="$local_api" \
+            npm run dev --workspace=leopardo-travel-web -- --hostname 127.0.0.1 \
+            >/tmp/e2e-handoff-travel.log 2>&1 </dev/null &
+
+          wait_http() {
+            local label="$1"
+            local url="$2"
+            local log="$3"
+            for attempt in $(seq 1 60); do
+              local status
+              status=$(curl -s -o /dev/null -w '%{http_code}' --max-time 5 "$url" || true)
+              if [[ "$status" == "200" ]]; then
+                echo "$label: HTTP 200 ($url) after $attempt attempt(s)"
+                return 0
+              fi
+              sleep 2
+            done
+            echo "::error::$label did not become ready: $url"
+            tail -40 "$log" || true
+            return 1
+          }
+
+          wait_http "public portal" "http://127.0.0.1:3000/business/signup" /tmp/e2e-handoff-web.log
+          nohup node scripts/e2e-origin-proxy.mjs 3001 >/tmp/e2e-handoff-portal-proxy.log 2>&1 </dev/null &
+          nohup node scripts/e2e-origin-proxy.mjs 3002 >/tmp/e2e-handoff-dashboard-proxy.log 2>&1 </dev/null &
+
+          wait_http "restaurant public surface" "http://127.0.0.1:3010/restaurants" /tmp/e2e-handoff-restaurant.log
+          wait_http "travel public surface" "http://127.0.0.1:3014/billets" /tmp/e2e-handoff-travel.log
+          wait_http "portal origin" "http://127.0.0.1:3001/business/signup" /tmp/e2e-handoff-portal-proxy.log
+          wait_http "dashboard origin" "http://127.0.0.1:3002/auth/login" /tmp/e2e-handoff-dashboard-proxy.log
+
+          echo "Candidate $GITHUB_SHA"
+          echo "Local-only targets: restaurant=127.0.0.1:3010 travel=127.0.0.1:3014 portal=127.0.0.1:3001 dashboard=127.0.0.1:3002 API=127.0.0.1:8000"
+
+      - name: Run isolated Zeat and Gvoyage public handoff scenarios
+        working-directory: ./front/web
+        env:
+          CI: 'true'
+          E2E_HANDOFF_RESTAURANT_ORIGIN: http://127.0.0.1:3010
+          E2E_HANDOFF_TRAVEL_ORIGIN: http://127.0.0.1:3014
+          E2E_HANDOFF_PORTAL_ORIGIN: http://127.0.0.1:3001
+          E2E_HANDOFF_DASHBOARD_ORIGIN: http://127.0.0.1:3002
+        run: npx playwright test --config=playwright.isolated-pro-handoff.config.ts
+
+      - name: Upload isolated handoff Playwright report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: isolated-pro-handoff-playwright-report
+          path: |
+            front/web/playwright-report/
+            front/web/test-results/
           if-no-files-found: ignore
           retention-days: 14
