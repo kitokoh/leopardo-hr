@@ -45,6 +45,8 @@ Leur interface et leurs routes API existent dans front/admin-dashboard et api. L
 
 Le catalogue d’offres Billing partagé se paramètre également depuis l’admin : prix mensuel/annuel, limites d’employés, fonctionnalités, durée d’essai de 0 à 365 jours, activation et archivage. Cela ne met pas encore en œuvre la gratuité Verinox unique de douze mois par entité juridique, le vendeur, les taxes, les remboursements ni le renouvellement sans conversion automatique; ces règles restent dans #10665/#10666 et le checkout demeure fermé.
 
+Le modèle Verinox actuel conserve un nom légal facultatif, mais aucun identifiant d’entreprise vérifié; un nom seul ne permet pas de garantir l’unicité par entité juridique. Avant d’accorder l’année gratuite, il faudra choisir entre une validation opérateur auditée ou une référence d’immatriculation propre au pays, puis fixer la minimisation et la conservation de cette donnée.
+
 ### Frontières du monorepo
 
 Les limites entre vitrine publique, console client, console opérateur, front parapluie et backend sont déjà consignées dans ARCHITECTURE.md et le registre des workspaces. Garder ces espaces, sessions, routes et builds isolés. Les fronts ne lisent pas directement les tables de modules. Cette décision ne demande pas un second backend Verinox.
