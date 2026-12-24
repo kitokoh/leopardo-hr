@@ -151,7 +151,7 @@ class PlatformPageModerationTest extends TestCase
                 $pageReads[] = $query->sql;
             }
 
-            if (preg_match('/\bfrom\s+(?:public\.)?"?companies"?\b/i', $sql) === 1) {
+            if (preg_match('/\bfrom\s+(?:"?[a-z_][a-z0-9_]*"?\.)?"?companies"?(?=\s|$)/i', $sql) === 1) {
                 $companyReads[] = $query->sql;
             }
         });
