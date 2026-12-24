@@ -80,7 +80,7 @@ Les PR #10710 et #10712 sont fusionnées (`2f0b877ecb6106488050a838308b2d4c3d3c3
 
 Les issues #10680 et #10683 sont fermées après leurs recettes de liens professionnels; #10708 est fermée après le smoke post-publication. #10745 et la PR #10746 sont terminées : le reçu lie les métadonnées du run, le SHA, le Worker et l’UUID de version; la réconciliation exige la version à 100 % avant et après le smoke. #10738 reste ouvert pour la vérification opérationnelle des deux versions historiques; elle n’a pas été lancée.
 
-La PR #10739 est fusionnée au commit `8a0e28769f8a0a8efd8a22a01d627d7705dd1da3` et ferme #7727. Les factures tenant gardent l’instantané chiffré des coordonnées de règlement. Le run de couverture backend `51570938723` reste en cours; le run `Deploy - Leopardo` `51570938725` a réussi avec le job Render sauté.
+La PR #10739 est fusionnée au commit `8a0e28769f8a0a8efd8a22a01d627d7705dd1da3` et ferme #7727. Les factures tenant gardent l’instantané chiffré des coordonnées de règlement. Le run de couverture backend `51570938723` a réussi; le run `Deploy - Leopardo` `51570938725` a réussi avec le job Render sauté.
 
 #10699 et #10707 sont fusionnées; la couverture PostgreSQL de #10707 est verte et #4748 est fermée. #10692 a été fusionnée le 24 décembre après réussite de ses contrôles sur le SHA de PR. Son run post-fusion a sauté le job Render; le workflow de rattrapage a ensuite reçu HTTP 400 `cannot deploy suspended service` pour `leopardo-prod`. Aucun déploiement de production n’a abouti.
 
