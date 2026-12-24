@@ -1607,6 +1607,7 @@
             <file>tests/Feature/VerinoxCommerce/VerinoxAccountMemberRevocationTest.php</file>
             <file>tests/Feature/VerinoxCommerce/VerinoxCustomerAccountIsolationTest.php</file>
             <file>tests/Feature/VerinoxCommerce/VerinoxIdempotencyScopeTest.php</file>
+            <file>tests/Feature/VerinoxCommerce/VerinoxLocalJourneyTest.php</file>
         </testsuite>
         <testsuite name="Vtc">
             <file>tests/Feature/Vtc/VtcActivationTest.php</file>
@@ -1643,7 +1644,7 @@
           et detruit le marqueur `__mvp_fixture_ready`.
 
           FeatureMvpFixture : 243 fichiers.
-          FeatureRest       : 1173 fichiers.
+          FeatureRest       : 1174 fichiers.
         -->
         <testsuite name="FeatureMvpFixture">
             <file>tests/Feature/AI/AIActionProposalHttpTest.php</file>
@@ -3042,6 +3043,7 @@
             <file>tests/Feature/VerinoxCommerce/VerinoxAccountMemberRevocationTest.php</file>
             <file>tests/Feature/VerinoxCommerce/VerinoxCustomerAccountIsolationTest.php</file>
             <file>tests/Feature/VerinoxCommerce/VerinoxIdempotencyScopeTest.php</file>
+            <file>tests/Feature/VerinoxCommerce/VerinoxLocalJourneyTest.php</file>
             <file>tests/Feature/Vtc/VtcActivationTest.php</file>
             <file>tests/Feature/Vtc/VtcDispatchAdminApiTest.php</file>
             <file>tests/Feature/Vtc/VtcDispatchTest.php</file>
