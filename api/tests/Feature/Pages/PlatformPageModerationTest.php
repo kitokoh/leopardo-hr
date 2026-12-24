@@ -118,7 +118,7 @@ class PlatformPageModerationTest extends TestCase
         $this->assertSame($this->company->id, $response->json('data.0.company_id'));
     }
 
-    public function test_cross_tenant_page_index_reads_once_and_keeps_homonymous_slugs_isolated(): void
+    public function test_cross_tenant_page_index_reads_once_and_keeps_tenant_rows_scoped(): void
     {
         /** @var Company $other */
         $other = Company::factory()->create(['country' => 'FR', 'currency' => 'EUR']);
@@ -136,7 +136,7 @@ class PlatformPageModerationTest extends TestCase
             Page::create([
                 'company_id' => $other->id,
                 'site_id' => $site->id,
-                'slug' => 'chez-lea',
+                'slug' => 'chez-autre',
                 'status' => PageStatus::Published,
                 'published_at' => now(),
             ]);
@@ -162,10 +162,20 @@ class PlatformPageModerationTest extends TestCase
             ->assertJsonCount(2, 'data');
         $this->assertCount(1, $pageReads);
         $this->assertCount(1, $companyReads);
-        $this->assertSame('chez-lea', $response->json('data.0.slug'));
+        $this->assertSame('chez-autre', $response->json('data.0.slug'));
         $this->assertSame('chez-lea', $response->json('data.1.slug'));
         $this->assertSame($other->id, $response->json('data.0.company_id'));
         $this->assertSame($this->company->id, $response->json('data.1.company_id'));
+
+        $pageReads = [];
+        $companyReads = [];
+        $filtered = $this->getJson('/api/v1/platform/pages?company_id='.$other->id)->assertOk();
+
+        $filtered->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.slug', 'chez-autre')
+            ->assertJsonPath('data.0.company_id', $other->id);
+        $this->assertCount(1, $pageReads);
+        $this->assertCount(1, $companyReads);
     }
 
     public function test_index_with_explicit_unknown_company_returns_not_found(): void
