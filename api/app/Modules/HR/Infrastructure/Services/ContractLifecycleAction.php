@@ -92,7 +92,7 @@ final class ContractLifecycleAction
      * Renouvellement : crée un contrat draft reprenant les caractéristiques
      * du contrat courant et expire l'ancien s'il était actif/suspendu.
      *
-     * @param  array{start_date: string, end_date?: string|null, base_salary?: float|int|null}  $validated
+     * @param  array{start_date: string, end_date?: string|null, base_salary?: float|int|string|null}  $validated
      */
     public function renew(Contract $contract, Employee $actor, array $validated): Contract
     {
@@ -107,7 +107,7 @@ final class ContractLifecycleAction
                 'job_title' => $contract->job_title,
                 'department_id' => $contract->department_id,
                 'position_id' => $contract->position_id,
-                'base_salary' => $validated['base_salary'] ?? $contract->base_salary,
+                'base_salary' => isset($validated['base_salary']) ? (float) $validated['base_salary'] : $contract->base_salary,
                 'currency' => $contract->currency,
                 'salary_frequency' => $contract->salary_frequency,
                 'work_hours_per_week' => $contract->work_hours_per_week,

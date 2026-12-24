@@ -17,6 +17,7 @@ use Illuminate\Support\Carbon;
  * @property string|null $response_code
  * @property string|null $response_body
  * @property int $duration_ms
+ * @property Carbon|null $delivered_at
  * @property Carbon|null $dead_lettered_at
  *
  * @mixin Builder<static>
@@ -42,6 +43,16 @@ class WebhookDelivery extends Model
         'delivered_at' => 'datetime',
         'dead_lettered_at' => 'datetime',
     ];
+
+    protected static function booted(): void
+    {
+        // Delivery rows are written with timestamps disabled. Stamp the
+        // attempt explicitly so the returned model and its resource agree
+        // with the database default and never serialize a null delivered_at.
+        static::creating(static function (self $delivery): void {
+            $delivery->delivered_at ??= now();
+        });
+    }
 
     /** @return BelongsTo<WebhookEndpoint, $this> */
     public function endpoint(): BelongsTo

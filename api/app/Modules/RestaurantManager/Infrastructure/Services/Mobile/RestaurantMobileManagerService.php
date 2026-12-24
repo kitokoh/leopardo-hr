@@ -111,7 +111,7 @@ final class RestaurantMobileManagerService
     }
 
     /**
-     * @param  array{counted_cash_minor: int, variance_reason?: string|null}  $data
+     * @param  array{counted_cash_minor: int|string, variance_reason?: string|null}  $data
      */
     public function closePosSession(Employee $actor, RestaurantPosSession $session, array $data): RestaurantPosSession
     {
@@ -123,6 +123,9 @@ final class RestaurantMobileManagerService
             abort(403);
         }
 
-        return $this->closePosSession->execute($actor, $session, $data);
+        return $this->closePosSession->execute($actor, $session, [
+            'counted_cash_minor' => (int) $data['counted_cash_minor'],
+            'variance_reason' => $data['variance_reason'] ?? null,
+        ]);
     }
 }

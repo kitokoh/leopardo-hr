@@ -37,10 +37,10 @@ class WebhookTestEndpointTest extends TestCase
         parent::tearDown();
     }
 
-    private function makeEndpoint(string $url = 'https://example.com/hook', ?string $companyId = null): WebhookEndpoint
+    private function makeEndpoint(string $url = 'https://8.8.8.8/hook', ?string $companyId = null): WebhookEndpoint
     {
         if ($companyId === null) {
-            /** @var \App\Core\Tenant\Domain\Models\Company $company */
+            /** @var Company $company */
             $company = Company::factory()->create();
             $companyId = $company->id;
         }
@@ -56,14 +56,14 @@ class WebhookTestEndpointTest extends TestCase
 
     public function test_webhook_test_posts_payload_and_records_delivery(): void
     {
-        /** @var \App\Core\Tenant\Domain\Models\Company $company */
+        /** @var Company $company */
         $company = Company::factory()->create();
-        /** @var \App\Core\Auth\Domain\Models\Employee $manager */
+        /** @var Employee $manager */
         $manager = Employee::factory()->manager()->create(['company_id' => $company->id]);
         $endpoint = $this->makeEndpoint(companyId: $company->id);
 
         Http::fake([
-            'example.com/*' => Http::response('{"ok":true}', 200, ['Content-Type' => 'application/json']),
+            '8.8.8.8/*' => Http::response('{"ok":true}', 200, ['Content-Type' => 'application/json']),
         ]);
 
         Sanctum::actingAs($manager);
@@ -76,7 +76,7 @@ class WebhookTestEndpointTest extends TestCase
         $response->assertJsonStructure(['message', 'status', 'http_status', 'duration_ms', 'delivery']);
 
         Http::assertSent(function ($request): bool {
-            return str_contains($request->url(), 'example.com/hook')
+            return str_contains($request->url(), '8.8.8.8/hook')
                 && $request->hasHeader('X-Leopardo-Event', 'test')
                 && $request->hasHeader('Webhook-Signature');
         });
@@ -91,18 +91,20 @@ class WebhookTestEndpointTest extends TestCase
         $this->assertNotNull($delivery);
         $this->assertSame('test', $delivery->event);
         $this->assertSame(200, (int) $delivery->response_code);
+        $this->assertNotNull($delivery->delivered_at);
+        $this->assertNotEmpty($response->json('delivery.delivered_at'));
     }
 
     public function test_webhook_test_reports_error_status_when_target_fails(): void
     {
-        /** @var \App\Core\Tenant\Domain\Models\Company $company */
+        /** @var Company $company */
         $company = Company::factory()->create();
-        /** @var \App\Core\Auth\Domain\Models\Employee $manager */
+        /** @var Employee $manager */
         $manager = Employee::factory()->manager()->create(['company_id' => $company->id]);
         $endpoint = $this->makeEndpoint(companyId: $company->id);
 
         Http::fake([
-            'example.com/*' => Http::response('boom', 500),
+            '8.8.8.8/*' => Http::response('boom', 500),
         ]);
 
         Sanctum::actingAs($manager);
@@ -122,9 +124,9 @@ class WebhookTestEndpointTest extends TestCase
 
     public function test_webhook_test_422_when_url_not_public_https(): void
     {
-        /** @var \App\Core\Tenant\Domain\Models\Company $company */
+        /** @var Company $company */
         $company = Company::factory()->create();
-        /** @var \App\Core\Auth\Domain\Models\Employee $manager */
+        /** @var Employee $manager */
         $manager = Employee::factory()->manager()->create(['company_id' => $company->id]);
         $endpoint = $this->makeEndpoint(url: 'http://10.0.0.5/hook', companyId: $company->id);
 
@@ -138,9 +140,9 @@ class WebhookTestEndpointTest extends TestCase
 
     public function test_webhook_test_404_for_cross_tenant_endpoint(): void
     {
-        /** @var \App\Core\Tenant\Domain\Models\Company $ownCompany */
+        /** @var Company $ownCompany */
         $ownCompany = Company::factory()->create();
-        /** @var \App\Core\Auth\Domain\Models\Employee $manager */
+        /** @var Employee $manager */
         $manager = Employee::factory()->manager()->create(['company_id' => $ownCompany->id]);
         $otherEndpoint = $this->makeEndpoint();
 
@@ -153,9 +155,9 @@ class WebhookTestEndpointTest extends TestCase
 
     public function test_webhook_test_forbidden_for_non_principal_manager(): void
     {
-        /** @var \App\Core\Tenant\Domain\Models\Company $company */
+        /** @var Company $company */
         $company = Company::factory()->create();
-        /** @var \App\Core\Auth\Domain\Models\Employee $employee */
+        /** @var Employee $employee */
         $employee = Employee::factory()->create(['company_id' => $company->id]);
         $endpoint = $this->makeEndpoint(companyId: $company->id);
 

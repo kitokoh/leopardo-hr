@@ -264,7 +264,7 @@ class QaHardeningEndpointsTest extends TestCase
         [$company, $manager] = $this->tenantFixture();
 
         Http::fake([
-            'example.com/*' => Http::response('{"ok":true}', 200, ['Content-Type' => 'application/json']),
+            '8.8.8.8/*' => Http::response('{"ok":true}', 200, ['Content-Type' => 'application/json']),
         ]);
 
         $endpoint = WebhookEndpoint::query()->create([
@@ -273,7 +273,7 @@ class QaHardeningEndpointsTest extends TestCase
             // #4549 : la garde anti-SSRF (NotPrivateUrl::isPublicHost) rejette les
             // TLD réservés non résolvables (.example) en fail-closed — le test
             // utilise un hôte public résolvable comme les autres tests webhook.
-            'url' => 'https://example.com/hook',
+            'url' => 'https://8.8.8.8/hook',
             'secret' => 'test-secret',
             'events' => ['employee.created'],
             'active' => true,
@@ -288,7 +288,7 @@ class QaHardeningEndpointsTest extends TestCase
             ->assertJsonStructure(['message', 'status', 'http_status', 'duration_ms', 'delivery']);
 
         Http::assertSent(function ($request): bool {
-            return str_contains($request->url(), 'example.com/hook')
+            return str_contains($request->url(), '8.8.8.8/hook')
                 && $request->hasHeader('X-Leopardo-Event', 'test')
                 && $request->hasHeader('Webhook-Signature');
         });
