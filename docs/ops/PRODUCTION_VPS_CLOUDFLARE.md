@@ -182,6 +182,20 @@ l’API Leopardo, afin que les releases Semel ultérieures ne le suppriment pas.
   -f target=fronts-only|surfaces-only|all`. `target=all` publie aussi l'API;
   `api-only` reste disponible pour rejouer une livraison API. Le déclenchement
   manuel conserve `all` comme valeur par défaut.
+- **Smoke ciblé des vitrines** : après une publication Worker sélectionnée,
+  `Verify professional entrypoints` relit l’accueil, ses liens d’inscription et
+  de connexion, puis les deux formulaires en GET, sans soumettre de données.
+  Les origines, le pack, le profil, les redirections et les champs attendus
+  restent stricts. Une réponse transitoire ou un ancien lien déclenche au plus
+  quatre tentatives, séparées de 5 secondes, avec un délai HTTP de 10 secondes;
+  chaque tentative est journalisée et un échec persistant reste rouge. Le
+  workflow conserve l’identifiant du déploiement actif et sa répartition de
+  trafic avant et après la publication. Il n’envoie aucune requête Cloudflare
+  de déploiement pendant les retries et ne relance jamais la publication
+  automatiquement. Le GitHub Deployment de succès est créé seulement après le
+  smoke; une lecture REST finale le vérifie pour le SHA et l’essai du run. Si
+  le smoke échoue, le résumé consigne l’absence de succès GitHub et l’état du
+  Worker observé, sans fabriquer un déploiement réussi.
 - **Création du tag** : depuis `main`, après validation des checks du commit,
   créer puis pousser le tag (par exemple `git tag v1.2.3` puis
   `git push origin v1.2.3`). Le push déclenche le déploiement API; ne pas

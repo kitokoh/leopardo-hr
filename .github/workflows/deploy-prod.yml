@@ -1153,6 +1153,7 @@ jobs:
             "${EXTRA[@]}"
 
       - name: Verify professional entrypoints
+        id: surface_smoke
         if: needs.verify.outputs.targeted == 'true'
         env:
           SURFACE: ${{ matrix.vertical }}
@@ -1182,15 +1183,72 @@ jobs:
           } | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Register GitHub Deployment (surface-${{ matrix.vertical }})
+        id: register_deployment
         if: success()
         env:
           GH_TOKEN: ${{ github.token }}
+          SURFACE: ${{ matrix.vertical }}
+          DEPLOYED_TAG: ${{ needs.verify.outputs.tag }}
         run: |
           bash dev-hub/tools/register-github-deployment.sh \
             --environment "Production – surface-${{ matrix.vertical }}" \
             --sha "${{ needs.verify.outputs.tag_commit }}" \
             --url "${{ (needs.verify.outputs.targeted == 'true' && matrix.site_url) || steps.deploy.outputs.worker_url || matrix.site_url }}" \
-            --description "Vitrine ${{ matrix.vertical }} déployée sur Cloudflare Workers (${{ needs.verify.outputs.tag }})"
+            --description "Vitrine ${SURFACE} déployée sur Cloudflare Workers (${DEPLOYED_TAG}) — run ${GITHUB_RUN_ID}, tentative ${GITHUB_RUN_ATTEMPT}"
+
+      - name: Reconcile GitHub Deployment record (read only)
+        if: always() && needs.verify.outputs.targeted == 'true' && steps.deploy.outcome != 'skipped'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SURFACE: ${{ matrix.vertical }}
+          CANDIDATE_SHA: ${{ needs.verify.outputs.tag_commit }}
+          DEPLOYED_TAG: ${{ needs.verify.outputs.tag }}
+          SMOKE_OUTCOME: ${{ steps.surface_smoke.outcome }}
+          ACTIVE_SNAPSHOT_OUTCOME: ${{ steps.after_publish.outcome }}
+        run: |
+          set -euo pipefail
+          ENVIRONMENT="Production – surface-${SURFACE}"
+          DESCRIPTION="Vitrine ${SURFACE} déployée sur Cloudflare Workers (${DEPLOYED_TAG}) — run ${GITHUB_RUN_ID}, tentative ${GITHUB_RUN_ATTEMPT}"
+          RUN_URL="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+          export ENVIRONMENT CANDIDATE_SHA DESCRIPTION RUN_URL
+
+          DEPLOYMENT_IDS=$(gh api --paginate \
+            "repos/${GITHUB_REPOSITORY}/deployments" \
+            --method GET \
+            -f "environment=${ENVIRONMENT}" \
+            -f "sha=${CANDIDATE_SHA}" \
+            -f "per_page=100" \
+            --jq '.[] | select(.environment == strenv(ENVIRONMENT) and .sha == strenv(CANDIDATE_SHA) and .description == strenv(DESCRIPTION)) | .id')
+          VERIFIED_FOR_RUN=false
+          while IFS= read -r DEPLOYMENT_ID; do
+            [[ -n "${DEPLOYMENT_ID}" ]] || continue
+            STATUS_MATCH=$(gh api \
+              "repos/${GITHUB_REPOSITORY}/deployments/${DEPLOYMENT_ID}/statuses?per_page=100" \
+              --jq 'any(.[]; .state == "success" and .log_url == strenv(RUN_URL))')
+            if [[ "${STATUS_MATCH}" == true ]]; then
+              VERIFIED_FOR_RUN=true
+              break
+            fi
+          done <<< "${DEPLOYMENT_IDS}"
+
+          {
+            echo "### GitHub Deployment reconciliation — ${SURFACE}"
+            echo "Candidate SHA: ${CANDIDATE_SHA}"
+            echo "Smoke outcome: ${SMOKE_OUTCOME}"
+            echo "Active Worker snapshot outcome: ${ACTIVE_SNAPSHOT_OUTCOME}"
+            if [[ "${SMOKE_OUTCOME}" == success && "${VERIFIED_FOR_RUN}" == true ]]; then
+              echo "The current run attempt has a success record for the verified Worker."
+            elif [[ "${SMOKE_OUTCOME}" == success ]]; then
+              echo "::error::The smoke passed but the current run attempt has no matching successful GitHub Deployment record."
+              exit 1
+            elif [[ "${VERIFIED_FOR_RUN}" == true ]]; then
+              echo "::error::A success record exists although the current smoke did not pass; investigate the deployment record and Worker snapshot."
+              exit 1
+            else
+              echo "::warning::No success record was created for this failed smoke. The active Worker snapshot above is read only; publication was not repeated."
+            fi
+          } | tee -a "$GITHUB_STEP_SUMMARY"
 
   # ───────────────────────────────────────────────────────────────────────────
   # 8. Verdict consolidé du déploiement production

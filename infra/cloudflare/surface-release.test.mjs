@@ -33,14 +33,61 @@ const fixture = (s=signup,l=login,title='Zeat') => `<title>${title}</title><a hr
 const signupForm = '<form><input name="email" type="email"><input type="checkbox" name="agreeToTerms"></form>';
 const loginForm = '<h1>Espace Direction</h1><form><input name="email" type="email"><input type="password" name="password"></form>';
 const htmlResponse = (text, status=200) => new Response(text, { status, headers:{'Content-Type':'text/html'} });
+const smokeOnce = (config, fetcher) => smokeSurface(config, fetcher, {
+  attempts: 1,
+  delayMs: 0,
+  sleep: async () => {},
+});
 test('reads only verified URLs from rendered HTML, with redirects disabled', async () => {
   const calls=[];
-  const result=await smokeSurface(cfg, async (url, opt) => {
+  const result=await smokeOnce(cfg, async (url, opt) => {
     assert.equal(opt.redirect, 'manual'); calls.push(url.href);
     return htmlResponse([fixture(), signupForm, loginForm][calls.length - 1]);
   });
   assert.deepEqual(calls, [cfg.site+'/', signup.replaceAll('&amp;', '&'), login.replaceAll('&amp;', '&')]);
   assert.equal(result.label,'Zeat');
+});
+test('retries stale public links after a bounded wait and succeeds only after the current contract is proved', async () => {
+  const stale = fixture(signup.replace('pack=restaurant', 'pack=agence-de-voyage'));
+  const calls = [];
+  const waits = [];
+  const events = [];
+  let homeReads = 0;
+  const result = await smokeSurface(cfg, async (url, options) => {
+    assert.equal(options.redirect, 'manual');
+    calls.push(url.href);
+    if (url.origin === cfg.site) {
+      homeReads += 1;
+      return htmlResponse(homeReads === 1 ? stale : fixture());
+    }
+    return htmlResponse(url.origin === cfg.portal ? signupForm : loginForm);
+  }, {
+    attempts: 3,
+    delayMs: 5_000,
+    sleep: async ms => waits.push(ms),
+    onAttempt: event => events.push(event.type),
+  });
+
+  assert.equal(result.attempts, 2);
+  assert.deepEqual(waits, [5_000]);
+  assert.deepEqual(calls, [cfg.site + '/', cfg.site + '/', signup.replaceAll('&amp;', '&'), login.replaceAll('&amp;', '&')]);
+  assert.deepEqual(events, ['started', 'retry', 'started', 'verified']);
+  assert.ok(calls.every(url => !url.includes('api.cloudflare.com')));
+});
+test('persistent stale links fail after the attempt limit without calling deployment APIs', async () => {
+  const stale = fixture(signup.replace('pack=restaurant', 'pack=agence-de-voyage'));
+  const calls = [];
+  const waits = [];
+
+  await assert.rejects(smokeSurface(cfg, async url => {
+    calls.push(url.href);
+    assert.equal(url.origin, cfg.site);
+    return htmlResponse(stale);
+  }, { attempts: 3, delayMs: 5_000, sleep: async ms => waits.push(ms) }), /Destination inattendue/);
+
+  assert.deepEqual(calls, [cfg.site + '/', cfg.site + '/', cfg.site + '/']);
+  assert.deepEqual(waits, [5_000, 5_000]);
+  assert.ok(calls.every(url => !url.includes('api.cloudflare.com')));
 });
 test('fails closed on metadata, missing CTA, wrong pack, legacy host, duplicate parameters, redirect or 404', async () => {
   for (const body of [
@@ -49,13 +96,13 @@ test('fails closed on metadata, missing CTA, wrong pack, legacy host, duplicate 
     fixture(signup.replace(cfg.portal,'')), fixture(signup,login.replace(cfg.dashboard,'https://app.leopardo-rh.com')),
     fixture(signup+'&amp;pack=restaurant'), fixture(signup,login.replace('profil=principal','profil=mobile')),
   ]) {
-    await assert.rejects(smokeSurface(cfg, async url => {
+    await assert.rejects(smokeOnce(cfg, async url => {
       assert.equal(url.origin,cfg.site);
       return htmlResponse(body);
     }));
   }
   for (const status of [302,404]) {
-    await assert.rejects(smokeSurface(cfg, async url => url.origin===cfg.site ? htmlResponse(fixture()) : htmlResponse('error',status)), new RegExp(String(status)));
+    await assert.rejects(smokeOnce(cfg, async url => url.origin===cfg.site ? htmlResponse(fixture()) : htmlResponse('error',status)), new RegExp(String(status)));
   }
 });
 
@@ -67,10 +114,31 @@ test('rejects empty HTML, script fixtures, separate inputs or wrong login profil
     [signupForm, '<html></html>'],
     [signupForm, loginForm.replace('Espace Direction', 'Espace Voyages')],
   ]) {
-    await assert.rejects(smokeSurface(cfg, async (url) => htmlResponse(
+    await assert.rejects(smokeOnce(cfg, async (url) => htmlResponse(
       url.origin === cfg.site ? fixture() : url.origin === cfg.portal ? signupBody : loginBody,
     )), /formulaire/i);
   }
+});
+test('times out after the bounded number of HTTP attempts', async () => {
+  const calls = [];
+  const waits = [];
+  await assert.rejects(smokeSurface(cfg, async url => {
+    calls.push(url.href);
+    throw new Error('request timed out');
+  }, { attempts: 3, delayMs: 2_000, sleep: async ms => waits.push(ms) }), /timed out/);
+  assert.deepEqual(calls, [cfg.site + '/', cfg.site + '/', cfg.site + '/']);
+  assert.deepEqual(waits, [2_000, 2_000]);
+  assert.ok(calls.every(url => !url.includes('api.cloudflare.com')));
+});
+test('rejects a smoke policy that exceeds the attempt or delay bounds', async () => {
+  let calls = 0;
+  const fetcher = async () => {
+    calls += 1;
+    return htmlResponse(fixture());
+  };
+  await assert.rejects(smokeSurface(cfg, fetcher, { attempts: 5, delayMs: 0 }), /non bornée/);
+  await assert.rejects(smokeSurface(cfg, fetcher, { attempts: 1, delayMs: 30_001 }), /non bornée/);
+  assert.equal(calls, 0);
 });
 test('Gvoyage keeps its own travel pack, visible login profile and no restaurant profile param', async () => {
   const travelCfg = { ...cfg, vertical: 'travel' };
@@ -79,7 +147,7 @@ test('Gvoyage keeps its own travel pack, visible login profile and no restaurant
     cfg.dashboard + '/auth/login?vertical=travel&amp;lang=fr',
     'Gvoyage',
   );
-  const result = await smokeSurface(travelCfg, async (url) => htmlResponse(
+  const result = await smokeOnce(travelCfg, async (url) => htmlResponse(
     url.origin === cfg.site ? html : url.origin === cfg.portal ? signupForm
       : loginForm.replace('Espace Direction', 'Espace Voyages'),
   ));
@@ -122,14 +190,14 @@ for (const [vertical, other, name, heading, homePath] of [
     const current = { ...cfg, vertical };
     const commerceSignup = cfg.portal + '/business/signup?pack=' + vertical + '&amp;sector=commerce&amp;lang=fr';
     const commerceLogin = cfg.dashboard + '/auth/login?vertical=' + vertical + '&amp;lang=fr';
-    const result = await smokeSurface(current, async (url, options) => {
+    const result = await smokeOnce(current, async (url, options) => {
       assert.equal(options.redirect, 'manual');
       return htmlResponse(url.origin === cfg.site ? fixture(commerceSignup, commerceLogin, name)
         : url.origin === cfg.portal ? signupForm : loginForm.replace('Espace Direction', heading));
     });
     assert.equal(result.label, name);
     assert.equal(result.home, cfg.site + homePath);
-    await assert.rejects(smokeSurface(current, async (url) => {
+    await assert.rejects(smokeOnce(current, async (url) => {
       assert.equal(url.origin, cfg.site);
       return htmlResponse(fixture(commerceSignup.replace('pack=' + vertical, 'pack=' + other), commerceLogin, name));
     }), /Destination inattendue/);
@@ -156,7 +224,7 @@ for (const [vertical, brand, path, sector, heading] of [
     const l = config.dashboard + `/auth/login?vertical=${vertical}&amp;lang=fr`;
     const home = config.site + path;
     const seen = [];
-    const result = await smokeSurface(config, async (url) => {
+    const result = await smokeOnce(config, async (url) => {
       seen.push(url.href);
       if (url.href === home) return htmlResponse(fixture(s, l, brand));
       if (url.href === s.replaceAll('&amp;', '&')) return htmlResponse(signupForm);
@@ -170,7 +238,7 @@ for (const [vertical, brand, path, sector, heading] of [
       fixture(s.replace('sector=' + sector, 'sector=commerce'), l, brand),
       fixture(s, l.replace('vertical=' + vertical, 'vertical=retail'), brand),
     ]) {
-      await assert.rejects(smokeSurface(config, async url => {
+      await assert.rejects(smokeOnce(config, async url => {
         assert.equal(url.href, home);
         return htmlResponse(body);
       }), /Destination inattendue/);

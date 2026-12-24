@@ -11,6 +11,9 @@ const specs = {
   vtc: { homePath: '/operateurs', label: 'Rimaya', pack: 'vtc', sector: 'mobility', profil: null, loginHeading: 'Espace Mobilité' },
 };
 
+const maxAttempts = 4;
+const defaultRetryDelayMs = 5_000;
+
 function target(html, marker, origin) {
   const tags = [...html.matchAll(/<a\b[^>]*>/gi)].map(([tag]) => tag);
   const matching = tags.filter((tag) => new RegExp(`\\s${marker}(?==|\\s|>)`, 'i').test(tag));
@@ -33,7 +36,7 @@ async function getHtml(url, fetcher) {
   const response = await fetcher(url, {
     headers: { 'accept-language': 'fr', accept: 'text/html' },
     redirect: 'manual',
-    signal: AbortSignal.timeout(15_000),
+    signal: AbortSignal.timeout(10_000),
   });
   if (response.status !== 200 || !response.headers.get('content-type')?.includes('text/html')) {
     throw new Error(`${url} : attendu HTTP 200 HTML, reçu ${response.status}`);
@@ -53,7 +56,7 @@ export function hasFormInputs(body, fields) {
   });
 }
 
-export async function smokeSurface({ vertical, site, portal, dashboard }, fetcher = fetch) {
+async function verifySurface({ vertical, site, portal, dashboard }, fetcher = fetch) {
   const spec = Object.hasOwn(specs, vertical) && specs[vertical];
   if (!spec) throw new Error('Recette indisponible pour cette vitrine.');
   const siteOrigin = httpsOrigin(site);
@@ -81,9 +84,59 @@ export async function smokeSurface({ vertical, site, portal, dashboard }, fetche
   return { label: spec.label, home: home.href, signup: signup.href, login: login.href };
 }
 
+export async function smokeSurface(
+  config,
+  fetcher = fetch,
+  { attempts = maxAttempts, delayMs = defaultRetryDelayMs, sleep = ms => new Promise(resolve => setTimeout(resolve, ms)), onAttempt = () => {} } = {},
+) {
+  if (!Number.isInteger(attempts) || attempts < 1 || attempts > maxAttempts ||
+      !Number.isInteger(delayMs) || delayMs < 0 || delayMs > 30_000 || typeof sleep !== 'function' || typeof onAttempt !== 'function') {
+    throw new Error('Politique de tentative du smoke invalide ou non bornée.');
+  }
+
+  const spec = Object.hasOwn(specs, config.vertical) && specs[config.vertical];
+  if (!spec) throw new Error('Recette indisponible pour cette vitrine.');
+  httpsOrigin(config.site);
+  httpsOrigin(config.portal);
+  httpsOrigin(config.dashboard);
+
+  for (let attempt = 1; attempt <= attempts; attempt += 1) {
+    onAttempt({ type: 'started', attempt, attempts, label: spec.label });
+    try {
+      const result = await verifySurface(config, fetcher);
+      onAttempt({ type: 'verified', attempt, attempts, label: spec.label });
+
+      return { ...result, attempts: attempt };
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Échec HTTP non détaillé.';
+      if (attempt === attempts) {
+        onAttempt({ type: 'failed', attempt, attempts, label: spec.label, message });
+        throw error;
+      }
+
+      onAttempt({ type: 'retry', attempt, attempts, label: spec.label, delayMs, message });
+      await sleep(delayMs);
+    }
+  }
+
+  throw new Error('Aucune tentative de smoke exécutée.');
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const [vertical, site, portal, dashboard] = process.argv.slice(2);
-  const verified = await smokeSurface({ vertical, site, portal, dashboard });
-  console.log(`${verified.label}: accueil, formulaires et profil de connexion vérifiés (GET, aucune soumission)`);
+  const verified = await smokeSurface({ vertical, site, portal, dashboard }, fetch, {
+    onAttempt: event => {
+      if (event.type === 'started') {
+        console.log(`Tentative smoke ${event.attempt}/${event.attempts} — ${event.label}: lecture des points d’entrée publics.`);
+      } else if (event.type === 'retry') {
+        console.warn(`Tentative ${event.attempt}/${event.attempts} non vérifiée: ${event.message} Nouvelle lecture dans ${event.delayMs} ms.`);
+      } else if (event.type === 'failed') {
+        console.error(`Smoke ${event.label} en échec après ${event.attempts} tentative(s): ${event.message}`);
+      } else {
+        console.log(`Tentative ${event.attempt}/${event.attempts} vérifiée.`);
+      }
+    },
+  });
+  console.log(`${verified.label}: accueil, formulaires et profil de connexion vérifiés en ${verified.attempts} tentative(s) (GET, aucune soumission)`);
   for (const key of ['home', 'signup', 'login']) console.log(`${key}: ${verified[key]}`);
 }
