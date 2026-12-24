@@ -15,6 +15,7 @@ use App\Modules\Recruitment\Domain\Exceptions\JobPostingStateTransitionException
 use App\Modules\Recruitment\Domain\Models\JobPosting;
 use App\Modules\Recruitment\Interfaces\Api\V1\Requests\PlatformJobPostingIndexRequest;
 use App\Modules\Recruitment\Interfaces\Api\V1\Requests\PublicJobOffersIndexRequest;
+use App\Modules\Recruitment\Interfaces\Api\V1\Requests\StorePlatformJobPostingRequest;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -133,22 +134,9 @@ final class PlatformJobPostingController
     /**
      * Crée une offre pour un tenant ciblé, depuis la plateforme.
      */
-    public function store(Request $request): JsonResponse
+    public function store(StorePlatformJobPostingRequest $request): JsonResponse
     {
-        $validated = $request->validate([
-            'company_id' => ['required', 'string', 'exists:companies,id'],
-            'title' => ['required', 'string', 'max:200'],
-            'description' => ['nullable', 'string', 'max:20000'],
-            'location' => ['nullable', 'string', 'max:200'],
-            'remote_policy' => ['nullable', 'in:onsite,hybrid,remote'],
-            'contract_type' => ['nullable', 'in:cdi,cdd,stage,freelance'],
-            'salary_range_min' => ['nullable', 'numeric', 'min:0'],
-            'salary_range_max' => ['nullable', 'numeric', 'min:0', 'gte:salary_range_min'],
-            'currency' => ['nullable', 'string', 'size:3'],
-            'skills_required' => ['nullable', 'array'],
-            'closes_at' => ['nullable', 'date', 'after:today'],
-            'publish' => ['nullable', 'boolean'],
-        ]);
+        $validated = $request->validated();
 
         /** @var Company|null $company */
         $company = Company::query()->find($validated['company_id']);
