@@ -2,7 +2,7 @@
 
 import { Suspense, useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import {
   ArrowRight,
   CheckCircle,
@@ -176,11 +176,12 @@ function resolveGoogleError(code: string, labels: CopyTree): string | null {
 
 function LoginInner() {
   const router = useRouter();
-  const searchParams = useSearchParams();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [mounted, setMounted] = useState(false);
+  const [searchString, setSearchString] = useState('');
+  const searchParams = useMemo(() => new URLSearchParams(searchString), [searchString]);
   const storedLocale = useSyncExternalStore<AppLocale>(emptySubscribe, getPreferredLocale, () => 'fr');
   const [localeOverride, setLocaleOverride] = useState<AppLocale | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -200,6 +201,13 @@ function LoginInner() {
 
   useEffect(() => {
     setMounted(true);
+    // Keep the initial server render deterministic, then read the real URL
+    // after hydration. Calling useSearchParams here kept this page behind the
+    // null Suspense fallback in an isolated cross-origin browser navigation.
+    const syncSearch = () => setSearchString(window.location.search);
+    syncSearch();
+    window.addEventListener('popstate', syncSearch);
+    return () => window.removeEventListener('popstate', syncSearch);
   }, []);
 
   /**
