@@ -19,68 +19,61 @@ class CustomerWorkspaceScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: Text(accountName)),
       body: RefreshIndicator(
-        onRefresh:
-            () => ref.refresh(customerWorkspaceProvider(accountId).future),
+        onRefresh: () =>
+            ref.refresh(customerWorkspaceProvider(accountId).future),
         child: workspace.when(
-          loading:
-              () => const ListView(
-                children: [
-                  SizedBox(height: 180),
-                  Center(child: CircularProgressIndicator()),
-                ],
+          loading: () => const ListView(
+            children: [
+              SizedBox(height: 180),
+              Center(child: CircularProgressIndicator()),
+            ],
+          ),
+          error: (_, _) => ListView(
+            padding: const EdgeInsets.all(20),
+            children: [
+              CustomerMessageCard(
+                text: 'Hesap bilgileri yüklenemedi. Bağlantınızı kontrol edip yeniden deneyin.',
+                onRetry: () =>
+                    ref.invalidate(customerWorkspaceProvider(accountId)),
               ),
-          error:
-              (_, _) => ListView(
-                padding: const EdgeInsets.all(20),
-                children: [
-                  CustomerMessageCard(
-                    text:
-                        'Hesap bilgileri yüklenemedi. Bağlantınızı kontrol edip yeniden deneyin.',
-                    onRetry:
-                        () => ref.invalidate(
-                          customerWorkspaceProvider(accountId),
-                        ),
-                  ),
-                ],
+            ],
+          ),
+          data: (data) => ListView(
+            padding: const EdgeInsets.fromLTRB(20, 18, 20, 32),
+            children: [
+              const CustomerBrandMark(compact: true),
+              const SizedBox(height: 20),
+              Text(
+                'Hizmetler ve faturalar',
+                style: Theme.of(context).textTheme.headlineSmall
+                    ?.copyWith(fontWeight: FontWeight.w700),
               ),
-          data:
-              (data) => ListView(
-                padding: const EdgeInsets.fromLTRB(20, 18, 20, 32),
-                children: [
-                  const CustomerBrandMark(compact: true),
-                  const SizedBox(height: 20),
-                  Text(
-                    'Hizmetler ve faturalar',
-                    style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  const Text(
-                    'Yalnızca hesap için doğrulanmış sunucu verileri gösterilir.',
-                    style: TextStyle(color: Colors.black54),
-                  ),
-                  const SizedBox(height: 18),
-                  _WorkspaceSection(
-                    title: 'Hizmetler',
-                    icon: Icons.dns_outlined,
-                    section: data.services,
-                    itemBuilder: _serviceTile,
-                  ),
-                  _WorkspaceSection(
-                    title: 'E-posta kutuları',
-                    icon: Icons.alternate_email,
-                    section: data.mailboxes,
-                    itemBuilder: _mailboxTile,
-                  ),
-                  _WorkspaceSection(
-                    title: 'Faturalar',
-                    icon: Icons.receipt_long_outlined,
-                    section: data.invoices,
-                    itemBuilder: _invoiceTile,
-                  ),
-                ],
+              const SizedBox(height: 6),
+              const Text(
+                'Yalnızca hesap için doğrulanmış sunucu verileri gösterilir.',
+                style: TextStyle(color: Colors.black54),
               ),
+              const SizedBox(height: 18),
+              _WorkspaceSection(
+                title: 'Hizmetler',
+                icon: Icons.dns_outlined,
+                section: data.services,
+                itemBuilder: _serviceTile,
+              ),
+              _WorkspaceSection(
+                title: 'E-posta kutuları',
+                icon: Icons.alternate_email,
+                section: data.mailboxes,
+                itemBuilder: _mailboxTile,
+              ),
+              _WorkspaceSection(
+                title: 'Faturalar',
+                icon: Icons.receipt_long_outlined,
+                section: data.invoices,
+                itemBuilder: _invoiceTile,
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -121,10 +114,9 @@ class CustomerWorkspaceScreen extends ConsumerWidget {
     final number = _text(item['number']) ?? 'Fatura';
     final dueAt = _date(item['due_at'] ?? item['due_date']);
     final documentAvailable = item['pdf_available'] == true;
-    final detail =
-        dueAt == null
-            ? 'Durum: ${_status(item['status'])}'
-            : 'Durum: ${_status(item['status'])} · Vade: $dueAt';
+    final detail = dueAt == null
+        ? 'Durum: ${_status(item['status'])}'
+        : 'Durum: ${_status(item['status'])} · Vade: $dueAt';
     return ListTile(
       leading: const Icon(Icons.receipt_long_outlined),
       title: Text(number),
@@ -190,10 +182,9 @@ class _WorkspaceSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (!section.available) {
-      final detail =
-          section.reasonCode == 'billing_not_configured'
-              ? 'Faturalama bağlantısı kurulmadığı için doğrulanmış fatura verisi gösterilemiyor.'
-              : 'Sağlayıcı bağlantısı kurulmadığı için doğrulanmış hizmet verisi gösterilemiyor.';
+      final detail = section.reasonCode == 'billing_not_configured'
+          ? 'Faturalama bağlantısı kurulmadığı için doğrulanmış fatura verisi gösterilemiyor.'
+          : 'Sağlayıcı bağlantısı kurulmadığı için doğrulanmış hizmet verisi gösterilemiyor.';
       return Padding(
         padding: const EdgeInsets.only(bottom: 12),
         child: CustomerSectionCard(icon: icon, title: title, detail: detail),

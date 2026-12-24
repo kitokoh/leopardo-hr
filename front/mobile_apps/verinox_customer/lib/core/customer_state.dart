@@ -33,10 +33,10 @@ final accountsProvider = FutureProvider<List<CustomerAccount>>((ref) async {
       .toList();
 });
 
-final customerWorkspaceProvider = FutureProvider.family<
-  CustomerWorkspace,
-  String
->((ref, accountId) async {
+final customerWorkspaceProvider = FutureProvider.family<CustomerWorkspace, String>((
+  ref,
+  accountId,
+) async {
   final response = await ref
       .watch(apiClientProvider)
       .requestWithRetry<Map<String, dynamic>>(
@@ -159,13 +159,12 @@ class CustomerWorkspaceSection {
         (reasonCode != null && reasonCode is! String)) {
       throw const FormatException('Hesap bölümü yanıtı geçersiz.');
     }
-    final items =
-        rawItems.map((row) {
-          if (row is! Map) {
-            throw const FormatException('Hesap bölümü öğesi geçersiz.');
-          }
-          return row.cast<String, dynamic>();
-        }).toList();
+    final items = rawItems.map((row) {
+      if (row is! Map) {
+        throw const FormatException('Hesap bölümü öğesi geçersiz.');
+      }
+      return row.cast<String, dynamic>();
+    }).toList();
     if ((status == 'available' && reasonCode != null) ||
         (status == 'unavailable' && (reasonCode == null || items.isNotEmpty))) {
       throw const FormatException('Hesap bölümü durumu ve verisi tutarsız.');
@@ -303,7 +302,9 @@ Map<String, dynamic>? _map(Object? value) =>
 
 String createIdempotencyKey() {
   final random = Random.secure();
-  final suffix =
-      List.generate(20, (_) => random.nextInt(16).toRadixString(16)).join();
+  final suffix = List.generate(
+    20,
+    (_) => random.nextInt(16).toRadixString(16),
+  ).join();
   return 'mobile-${DateTime.now().toUtc().microsecondsSinceEpoch}-$suffix';
 }
