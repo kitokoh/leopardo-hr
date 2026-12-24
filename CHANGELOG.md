@@ -3,6 +3,10 @@
 Toutes les évolutions notables de ce projet sont documentées dans ce fichier.
 
 ## [Unreleased] — isolation tenant et idempotence des paiements
+### Encaissements tenant
+
+- Les factures émises conservent dans leurs métadonnées chiffrées les coordonnées de règlement actives du tenant. Les PDF affichent l’IBAN et/ou le numéro mobile money avec leurs libellés traduits; un changement de profil ne modifie pas les factures déjà envoyées (#7727).
+
 ### Outillage PHP
 
 - Les dépendances PHP sont mises à niveau; les payloads validés de comptabilité sont normalisés à l'entrée des services et la lecture des horodatages respecte leur nullabilité réelle.

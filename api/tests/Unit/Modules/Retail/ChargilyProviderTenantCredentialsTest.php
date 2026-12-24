@@ -34,6 +34,11 @@ final class ChargilyProviderTenantCredentialsTest extends TestCase
                 return null;
             }
 
+            public function activePaymentInstructionsForCompany(string $companyId): array
+            {
+                return [];
+            }
+
             public function chargilyCredentialsForCompany(string $companyId): ?array
             {
                 return null;
