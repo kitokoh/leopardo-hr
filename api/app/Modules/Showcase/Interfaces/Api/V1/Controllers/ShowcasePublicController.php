@@ -267,21 +267,27 @@ final class ShowcasePublicController extends Controller
 
             // #8731 — pagination par clé au lieu de `limit(500)` : aucune
             // vitrine n'est écartée de l'index sans que personne ne le sache.
-            Company::query()
-                ->whereNotIn('status', ['suspended', 'expired'])
-                ->orderBy('id')
-                ->chunk(200, function ($companies) use ($base, &$lines): void {
-                    /** @var Company $company */
-                    foreach ($companies as $company) {
-                        $this->tenantManager->withinTenant($company, function () use ($company, $base, &$lines): void {
-                            /** @var CompanyShowcase|null $showcase */
-                            $showcase = CompanyShowcase::query()
-                                ->where('company_id', $company->id)
+            $this->tenantManager->withinSearchPath('public', function () use ($base, &$lines): void {
+                Company::query()
+                    ->whereNotIn('status', ['suspended', 'expired'])
+                    ->orderBy('id')
+                    ->chunkById(200, function ($companies) use ($base, &$lines): void {
+                        $companyIds = $companies->modelKeys();
+                        $showcases = $this->tenantManager->withinSearchPath('shared_tenants,public', function () use ($companyIds) {
+                            return CompanyShowcase::query()
+                                ->crossTenantForPublicSurface('sitemap public des vitrines publiées #10719')
+                                ->whereIn('company_id', $companyIds)
                                 ->where('status', CompanyShowcaseStatus::Published)
-                                ->first();
+                                ->orderBy('company_id')
+                                ->get();
+                        });
+                        $showcasesByCompany = $showcases->keyBy(static fn (CompanyShowcase $showcase): string => (string) $showcase->company_id);
 
+                        /** @var Company $company */
+                        foreach ($companies as $company) {
+                            $showcase = $showcasesByCompany->get((string) $company->id);
                             if (! $showcase instanceof CompanyShowcase) {
-                                return;
+                                continue;
                             }
 
                             $lastmod = ($showcase->published_at ?? $showcase->updated_at)?->toAtomString();
@@ -298,9 +304,9 @@ final class ShowcasePublicController extends Controller
                                     .htmlspecialchars($alternate, ENT_XML1 | ENT_QUOTES).'"/>';
                             }
                             $lines[] = '  </url>';
-                        });
-                    }
-                });
+                        }
+                    });
+            });
 
             $lines[] = '</urlset>';
 

@@ -240,9 +240,37 @@ final class PlatformRecruitmentPortalTest extends TestCase
 
         $response->assertJsonPath('meta.companies_scanned', 2)
             ->assertJsonCount(0, 'data');
-        // Le résultat vide exige quand même une lecture dans chaque schéma
-        // candidat; il n'y a pas de lecture globale qui contourne l'isolation.
-        $this->assertCount(2, $jobReads);
+        // Le résultat vide reste une seule lecture, limitée aux company_id
+        // autorisés et au périmètre du super-admin.
+        $this->assertCount(1, $jobReads);
+    }
+
+    public function test_platform_job_index_preserves_company_and_recency_order(): void
+    {
+        $companyA = Company::factory()->create(['name' => 'A Platform Tenant']);
+        $companyB = Company::factory()->create(['name' => 'B Platform Tenant']);
+        Sanctum::actingAs($this->platformAccount('ordered-reader@leopardo.test', PlatformRole::Admin), ['*'], 'super_admin_api');
+
+        foreach ([
+            [$companyA, 'A first'],
+            [$companyA, 'A second'],
+            [$companyB, 'B first'],
+            [$companyB, 'B second'],
+        ] as [$company, $title]) {
+            /** @var Company $company */
+            /** @var string $title */
+            $this->postJson('/api/v1/platform/recruitment/jobs', [
+                'company_id' => $company->id,
+                'title' => $title,
+            ])->assertCreated();
+        }
+
+        $response = $this->getJson('/api/v1/platform/recruitment/jobs?per_page=100')->assertOk();
+        $rows = $response->json('data');
+
+        $this->assertCount(4, $rows);
+        $this->assertSame(['A Platform Tenant', 'A Platform Tenant', 'B Platform Tenant', 'B Platform Tenant'], array_column(array_column($rows, 'company'), 'name'));
+        $this->assertSame(['A second', 'A first', 'B second', 'B first'], array_column($rows, 'title'));
     }
 
     // ─── Synchronisation ─────────────────────────────────────────────────────

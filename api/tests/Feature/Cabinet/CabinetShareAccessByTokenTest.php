@@ -92,14 +92,9 @@ class CabinetShareAccessByTokenTest extends TestCase
         $this->assertCount(1, $shareReads);
     }
 
-    public function test_unknown_token_checks_each_active_tenant(): void
+    public function test_unknown_token_misses_with_one_query_for_multiple_companies(): void
     {
-        Company::factory()->create([
-            // Keep this tenant after the setUp tenant in the deterministic
-            // primary-key traversal used by the public resolver.
-            'id' => 'ffffffff-ffff-4fff-bfff-ffffffffffff',
-            'status' => 'active',
-        ]);
+        Company::factory()->create(['status' => 'active']);
 
         $shareReads = [];
         DB::listen(static function (QueryExecuted $query) use (&$shareReads): void {
@@ -110,26 +105,23 @@ class CabinetShareAccessByTokenTest extends TestCase
 
         $this->get('/api/v1/cabinet/shared/unknown-token-multi-4798')->assertNotFound();
 
-        // Le miss doit examiner les deux schémas, mais jamais une table
-        // partagée par-dessus le contexte tenant.
-        $this->assertCount(2, $shareReads);
+        // Le jeton est globalement unique dans la table partagée : un miss
+        // ne déclenche pas une recherche par société.
+        $this->assertCount(1, $shareReads);
     }
 
-    public function test_public_token_walks_tenants_until_match_and_stops(): void
+    public function test_public_token_resolves_one_tenant_before_scoped_hydration(): void
     {
         /** @var Company $otherCompany */
         $otherCompany = Company::factory()->create(['status' => 'active']);
-        $targetCompany = strcmp((string) $this->company->id, (string) $otherCompany->id) < 0
-            ? $otherCompany
-            : $this->company;
 
-        app(TenantManager::class)->withinTenant($targetCompany, function () use ($targetCompany): void {
+        app(TenantManager::class)->withinTenant($otherCompany, function () use ($otherCompany): void {
             /** @var Employee $otherEmployee */
-            $otherEmployee = Employee::factory()->create(['company_id' => $targetCompany->id]);
+            $otherEmployee = Employee::factory()->create(['company_id' => $otherCompany->id]);
 
             /** @var CabinetDocument $document */
             $document = CabinetDocument::forceCreate([
-                'company_id' => $targetCompany->id,
+                'company_id' => $otherCompany->id,
                 'employee_id' => $otherEmployee->id,
                 'name' => 'contrat-b.pdf',
                 'original_name' => 'Contrat B.pdf',
@@ -140,7 +132,7 @@ class CabinetShareAccessByTokenTest extends TestCase
             ]);
 
             CabinetShare::forceCreate([
-                'company_id' => $targetCompany->id,
+                'company_id' => $otherCompany->id,
                 'employee_id' => $otherEmployee->id,
                 'shareable_type' => CabinetDocument::class,
                 'shareable_id' => $document->id,
@@ -163,8 +155,8 @@ class CabinetShareAccessByTokenTest extends TestCase
 
         $response->assertOk();
         $this->assertSame('TENANT-B-PDF', $response->streamedContent());
-        // Deux tenants : une lookup miss dans A, puis une hit dans B. Aucun
-        // troisième tenant n'est consulté après le premier résultat.
+        // Une lecture du jeton global, puis une relecture sous le company_id
+        // résolu pour hydrater la relation sans ouvrir un autre tenant.
         $this->assertCount(2, $shareReads);
     }
 

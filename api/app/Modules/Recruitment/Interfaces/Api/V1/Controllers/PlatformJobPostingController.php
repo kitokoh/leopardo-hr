@@ -15,6 +15,7 @@ use App\Modules\Recruitment\Domain\Exceptions\JobPostingStateTransitionException
 use App\Modules\Recruitment\Domain\Models\JobPosting;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 /**
  * BC-10 RECRUITMENT — publication d'offres depuis la console plateforme.
@@ -58,43 +59,72 @@ final class PlatformJobPostingController
 
         $perPage = (int) ($validated['per_page'] ?? 25);
 
-        // Les offres vivent dans le schéma de CHAQUE tenant : on parcourt donc
-        // les entreprises et on interroge chacune dans son contexte. Un
-        // `JobPosting::crossTenantForPlatformAdmin()` ne suffirait pas — le
-        // search_path ne pointerait que sur un schéma.
-        $companies = Company::query()
+        // Le registre détermine la liste autorisée (200 sociétés max). Une
+        // lecture cross-tenant explicite conserve le plafond de 50 offres par
+        // société au moyen d'une fenêtre SQL, sans N requêtes tenant.
+        $companies = $this->tenantManager->withinSearchPath('public', fn () => Company::query()
             ->when(
                 ! empty($validated['company_id']),
                 fn ($q) => $q->where('id', $validated['company_id']),
             )
             ->orderBy('name')
             ->limit(200)
-            ->get();
+            ->get());
 
-        $rows = [];
+        $companyIds = $companies->modelKeys();
+        $companyById = $companies->keyBy(static fn (Company $company): string => (string) $company->id);
+        $companyOrder = $companies->values()->mapWithKeys(
+            static fn (Company $company, int $index): array => [(string) $company->id => $index],
+        );
 
-        foreach ($companies as $company) {
-            $jobs = $this->tenantManager->withinTenant($company, function () use ($company, $validated): array {
-                return JobPosting::query()
-                    ->where('company_id', $company->id)
-                    ->when(
-                        ! empty($validated['status']),
-                        fn ($q) => $q->where('status', $validated['status']),
-                    )
-                    ->orderByDesc('created_at')
-                    ->limit(50)
-                    ->get()
-                    ->map(fn (JobPosting $job): array => [
-                        ...(new JobPostingResource($job))->resolve(),
-                        'company' => ['id' => $company->id, 'name' => $company->name, 'slug' => $company->slug],
-                    ])
-                    ->all();
-            });
+        $jobs = $this->tenantManager->withinSearchPath('shared_tenants,public', function () use ($companyIds, $validated) {
+            $ranked = JobPosting::query()
+                ->crossTenantForPlatformAdmin()
+                ->whereIn('company_id', $companyIds)
+                ->when(
+                    ! empty($validated['status']),
+                    fn ($query) => $query->where('status', $validated['status']),
+                )
+                ->select('job_postings.*')
+                ->selectRaw('ROW_NUMBER() OVER (PARTITION BY job_postings.company_id ORDER BY job_postings.created_at DESC, job_postings.id DESC) AS tenant_row_number');
 
-            foreach ($jobs as $job) {
-                $rows[] = $job;
+            $records = DB::query()
+                ->fromSub($ranked->toBase(), 'ranked_job_postings')
+                ->where('tenant_row_number', '<=', 50)
+                ->get();
+
+            $attributes = $records->map(static function (object $record): array {
+                $row = (array) $record;
+                unset($row['tenant_row_number']);
+
+                return $row;
+            })->all();
+
+            return JobPosting::query()->hydrate($attributes);
+        });
+
+        $jobs = $jobs->sort(static function (JobPosting $a, JobPosting $b) use ($companyOrder): int {
+            $order = ($companyOrder->get((string) $a->company_id) ?? PHP_INT_MAX)
+                <=> ($companyOrder->get((string) $b->company_id) ?? PHP_INT_MAX);
+
+            if ($order !== 0) {
+                return $order;
             }
-        }
+
+            return ($b->created_at <=> $a->created_at) ?: ($b->id <=> $a->id);
+        });
+
+        $rows = $jobs->map(static function (JobPosting $job) use ($companyById): array {
+            $company = $companyById->get((string) $job->company_id);
+            if (! $company instanceof Company) {
+                return [];
+            }
+
+            return [
+                ...(new JobPostingResource($job))->resolve(),
+                'company' => ['id' => $company->id, 'name' => $company->name, 'slug' => $company->slug],
+            ];
+        })->filter()->values()->all();
 
         return new JsonResponse([
             'data' => array_slice($rows, 0, $perPage),

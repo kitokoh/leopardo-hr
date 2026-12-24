@@ -215,7 +215,7 @@ class ShowcasePublicApiTest extends TestCase
             ->assertJsonPath('data.sections.0.content.heading', 'Acme Industries — mise à jour');
     }
 
-    public function test_sitemap_reads_each_tenant_once_including_tenants_without_a_showcase(): void
+    public function test_sitemap_reads_shared_showcases_once_for_published_and_empty_tenants(): void
     {
         $companyA = $this->company('sitemap-tenant-a');
         $companyB = $this->company('sitemap-tenant-b');
@@ -233,9 +233,9 @@ class ShowcasePublicApiTest extends TestCase
 
         $this->assertStringContainsString('/public/vitrine/sitemap-tenant-a', $response->getContent() ?: '');
         $this->assertStringNotContainsString('/public/vitrine/sitemap-tenant-b', $response->getContent() ?: '');
-        // Tenant A trouve une vitrine, tenant B n'en a aucune : une lecture
-        // par schéma dans les deux cas; l'agrégat reste cloisonné.
-        $this->assertCount(2, $showcaseReads);
+        // Les deux sociétés sont contraintes par company_id dans un seul
+        // agrégat; l'absence de vitrine pour B ne requiert pas une autre lecture.
+        $this->assertCount(1, $showcaseReads);
         $this->assertNotSame($companyA->id, $companyB->id);
     }
 }

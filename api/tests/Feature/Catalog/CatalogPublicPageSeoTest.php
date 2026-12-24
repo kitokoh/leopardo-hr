@@ -143,7 +143,7 @@ class CatalogPublicPageSeoTest extends TestCase
         $this->assertStringNotContainsString('brouillon-seo', $xml);
     }
 
-    public function test_catalog_sitemap_reads_each_tenant_once_even_when_catalogs_are_empty(): void
+    public function test_catalog_sitemap_reads_shared_products_once_even_when_catalogs_are_empty(): void
     {
         Company::factory()->create([
             'name' => 'Second catalog tenant',
@@ -162,9 +162,9 @@ class CatalogPublicPageSeoTest extends TestCase
 
         $this->get('/api/v1/public/catalog/sitemap.xml')->assertOk();
 
-        // Les deux tenants sont consultés, même si aucun n'a de produit
-        // publié. Le coût volontaire est une lecture bornée par schéma.
-        $this->assertCount(2, $productReads);
+        // Un miss vide traverse la table partagée en une requête, filtrée par
+        // la liste bornée des deux sociétés actives.
+        $this->assertCount(1, $productReads);
     }
 
     public function test_same_product_slug_resolves_only_inside_the_requested_tenant(): void
