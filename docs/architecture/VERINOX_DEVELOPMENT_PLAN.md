@@ -2,6 +2,7 @@
 
 État vérifié le 24 décembre 2026 dans le panneau Verinox, le dépôt, les contrôles DNS et GitHub.
 Le registre initial #10703 a été livré par la PR #10704 et l’issue est fermée. Le suivi fonctionnel continue dans #10702 et les issues liées ci-dessous.
+Dernière réconciliation des fusions et des CI GitHub : 24 décembre 2026, 10:00 UTC.
 Ce plan ne déclenche aucun déploiement.
 
 ## But de la nouvelle version
@@ -53,9 +54,9 @@ Après les fusions vérifiées le 24 décembre, les issues suivantes restent ouv
 | Issue | Travail restant |
 | --- | --- |
 | #10702 | Étendre l’app mobile client aux services, e-mail professionnel et facturation |
-| #10687 | Intégrer la correction parse5 préparée par #10730 après validation de la publication web |
-| #10683 | Vérifier les builds et liens pros de Rouvana, Pharmax et Rimaya |
-| #10680 | Vérifier les builds et liens pros de Tijaroq et Daryli |
+| #10738 | Relier un reçu de publication Cloudflare au SHA et à la version Worker réellement vérifiés |
+| #10741 | Réparer et valider la publication GitHub Pages du registre après l’échec d’artefact, dans une fenêtre autorisée |
+| #7727 | Finaliser l’affichage des coordonnées de paiement tenant sur facture après CI verte |
 | #10677 | Cartographier et migrer les routes profondes historiques du panel |
 | #10672 | Connecter le catalogue aux fournisseurs et exploiter les services achetés |
 | #10669 | Préparer les versions signées Android et iOS des apps Verinox |
@@ -71,15 +72,25 @@ Après les fusions vérifiées le 24 décembre, les issues suivantes restent ouv
 
 ### État des dépendances et des fusions au 24 décembre
 
-La PR #10730 corrige l’avis parse5 8.1.1 ([GHSA-wp8c-jm64-5g84](https://github.com/advisories/GHSA-wp8c-jm64-5g84)) en alignant JSDOM 27.4.0 et ses types avec Jest 30.5.2. Ses 47 contrôles applicables sont verts; elle reste ouverte parce que `front/web/package.json` et son lockfile déclenchent le workflow de publication des vitrines sur `main`. L’issue #10687 reste donc ouverte jusqu’à une publication contrôlée et sa vérification.
+La PR #10730 a été fusionnée dans `main` au commit `b67408edd9e5326d8be9aa42ec052d9c668f75ad`; elle corrige l’avis parse5 8.1.1 ([GHSA-wp8c-jm64-5g84](https://github.com/advisories/GHSA-wp8c-jm64-5g84)) en alignant JSDOM 27.4.0 et ses types avec Jest 30.5.2. L’issue #10687 est fermée. Le contrôle post-fusion Render a sauté le job et les huit jobs Vercel de vitrines ont tous sauté; aucun déploiement de production n’a eu lieu.
+
+Les PR #10710 et #10712 sont fusionnées (`2f0b877ecb6106488050a838308b2d4c3d3c38bd` et `f2ab190a9f809cb9f35fa365dba03b6d37109b7d`). #10710 met à jour les preuves de vitrines et ferme #10709; #10712 recentre les huit pages publiques sur les actions visiteurs et ferme #10711. Les huit jobs Vercel de #10712 ont sauté. Le workflow GitHub Pages de #10710 a échoué après le téléversement : `actions/deploy-pages` a reçu zéro artefact `github-pages` via l’API. La publication du registre GitOps n’est donc pas établie; le suivi est ouvert dans #10741 et aucune relance n’a été déclenchée.
+
+Les issues #10680 et #10683 sont fermées après leurs recettes de liens professionnels; #10708 est fermée après le smoke post-publication. #10738 suit le problème de preuve restant : associer sans ambiguïté le SHA source au reçu et à la version Cloudflare testée, sans republier.
 
 #10699 et #10707 sont fusionnées; la couverture PostgreSQL de #10707 est verte et #4748 est fermée. #10692 a été fusionnée le 24 décembre après réussite de ses contrôles sur le SHA de PR. Son run post-fusion a sauté le job Render; le workflow de rattrapage a ensuite reçu HTTP 400 `cannot deploy suspended service` pour `leopardo-prod`. Aucun déploiement de production n’a abouti.
 
 #10722 (restauration PostgreSQL 16 isolée) et #10731 (qualification du garde de performance) sont fusionnées; #10717 est fermée, tandis que #10718 reste ouverte pour la qualification des contrats API. #10728 est fusionnée avec ses 47 contrôles applicables verts; le garde de dérive et le parcours de réconciliation Cloudflare sont en place. La réconciliation est manuelle et en lecture seule côté Cloudflare; elle n’a lancé aucune publication.
 
-#10729 est fusionnée après 40 contrôles applicables verts; elle borne et optimise les lectures inter-tenant des partages Cabinet, du sitemap public Catalog, de la modération Pages et des offres d’emploi publiques. #10719 et #10723 sont fermées. Le contrôle de déploiement post-fusion du SHA #10729 est encore en cours de validation des conclusions CI au moment de cette mise à jour; aucune publication ne doit être considérée comme réalisée avant la fin de ce contrôle.
+#10729 est fusionnée après 40 contrôles applicables verts; elle borne et optimise les lectures inter-tenant des partages Cabinet, du sitemap public Catalog, de la modération Pages et des offres d’emploi publiques. #10719 et #10723 sont fermées. Son workflow post-fusion a terminé avec le job Render sauté; aucune publication n’a été réalisée.
 
-#10733 est encore une PR brouillon liée à #10702 : le contrat de lecture client, l’API et un premier écran mobile fail-closed sont en cours; 100 contrôles sont verts et 16 sont sautés à ce relevé, mais cela ne prouve pas de données de services ou de facturation réelles. #10732 reste brouillon pour la recette Zeat/Gvoyage isolée et ne ferme pas #10645.
+#10739 reste ouverte sur le head `31c3ca14` : la PR #7727 ajoute les coordonnées de réception actives aux factures tenant, avec un instantané chiffré à l’envoi. Au relevé, la CI est encore en cours; le job de couverture Payroll a échoué sur HTTP 429 pendant le téléchargement de Composer/PHPStan, et doit être relancé après la fin du run. Ne pas fusionner avant que les contrôles requis soient verts.
+
+#10737 reste ouverte sur le head `da5c85c7` : les contrôles Backend et Backend Quality sont encore en cours après synchronisation avec `main`; aucun échec n’est constaté au relevé.
+
+#10733 reste une PR brouillon liée à #10702 : le contrat de lecture client, l’API et le premier écran mobile fail-closed sont présents, avec 101 contrôles verts et la couverture Backend encore en cours. Cela ne prouve pas de données réelles de services, d’e-mail ou de facturation.
+
+#10732 reste une PR brouillon liée à #10645 : son head `7e4c0cc8` mesure les liens pro Zeat/Gvoyage sur des origines loopback, mais ne couvre pas l’inscription par code, une commande Zeat ou une réservation Gvoyage persistée. Le seul rouge observé est le check tiers `Workers Builds: gestionemploye`, documenté comme non requis et extérieur au code dans #7480; l’issue #10645 reste ouverte.
 
 #10691 reste bloquée par l’échec externe `Workers Builds: gestionemploye`; l’installation et le build local de Vite 8.4.4 passent, mais la réussite locale ne remplace pas le contrôle Cloudflare. Aucune de ces PR n’autorise une publication Verinox.
 
