@@ -19,7 +19,7 @@ class TravelCityFactory extends Factory
     {
         return [
             'country_iso2' => 'CM',
-            'name' => $this->faker->city(),
+            'name' => $this->faker->unique()->city(),
             'region' => $this->faker->optional()->word(),
             'latitude' => $this->faker->optional()->latitude(),
             'longitude' => $this->faker->optional()->longitude(),
