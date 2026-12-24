@@ -248,7 +248,7 @@ const FR: SurfaceCopy = {
       displayName: 'Tijaroq',
       shortName: 'Marché',
       tagline: 'Les boutiques près de chez vous, leur catalogue et leurs nouveautés.',
-      seoDescription: 'Achetez auprès des commerces et boutiques vérifiés sur Tijaroq : catalogue en ligne, panier et suivi de commande.',
+      seoDescription: 'Achetez auprès des commerces et boutiques sur Tijaroq : catalogue en ligne, panier et suivi de commande.',
       keywords: ['boutiques', 'commerce', 'catalogue produits', 'achat en ligne', 'suivi commande'],
       footerTagline: 'Boutiques indépendantes, catalogue local et commande sécurisée.',
       eyebrow: 'Boutique',
@@ -260,17 +260,17 @@ const FR: SurfaceCopy = {
       tagline: 'Hôtels, résidences et maisons d’hôtes — disponibilités et réservation directe.',
       seoDescription: 'Réservez votre séjour en direct sur Rouvana : hôtels, résidences hôtelières et maisons d’hôtes avec disponibilités en temps réel.',
       keywords: ['hôtels', 'résidences', 'maisons d’hôtes', 'séjours', 'réservation directe'],
-      footerTagline: 'Hébergements vérifiés et réservation directe sans intermédiaire.',
+      footerTagline: 'Hébergements et réservation directe sans intermédiaire.',
       eyebrow: 'Hébergement',
       exploreCta: 'Tous les séjours',
     },
     trade: {
       displayName: 'Daryli',
       shortName: 'Entreprises',
-      tagline: 'Fournisseurs et négociants vérifiés — import, export et marché domestique.',
-      seoDescription: 'Trouvez des fournisseurs, grossistes et négociants vérifiés sur Daryli : import, export, sourcing B2B et demandes de devis.',
+      tagline: 'Fournisseurs et négociants — import, export et marché domestique.',
+      seoDescription: 'Trouvez des fournisseurs, grossistes et négociants sur Daryli : import, export, sourcing B2B et demandes de devis.',
       keywords: ['fournisseurs', 'import export', 'B2B', 'négociants', 'sourcing'],
-      footerTagline: 'Réseau B2B des fournisseurs et négociants vérifiés.',
+      footerTagline: 'Réseau B2B des fournisseurs et négociants.',
       eyebrow: 'Entreprise',
       exploreCta: 'Toutes les entreprises',
     },
@@ -298,7 +298,7 @@ const FR: SurfaceCopy = {
       displayName: 'Rimaya',
       shortName: 'Mobilité',
       tagline: 'Un chauffeur dans votre ville, maintenant — comparez les opérateurs et demandez votre course.',
-      seoDescription: 'Comparez les opérateurs VTC et taxi vérifiés, estimez le tarif et demandez votre course sur Rimaya.',
+      seoDescription: 'Comparez les opérateurs VTC et taxi, estimez le tarif et demandez votre course sur Rimaya.',
       keywords: ['VTC', 'taxi', 'chauffeur', 'course', 'mobilité urbaine'],
       footerTagline: 'Opérateurs VTC et chauffeurs de ville — devis et réservation directe.',
       eyebrow: 'Mobilité',
@@ -313,7 +313,7 @@ const FR: SurfaceCopy = {
       tagline: 'Trouvez les offres des entreprises qui recrutent, postulez en quelques minutes.',
       seoDescription: 'Explorez les offres d’emploi des entreprises qui recrutent sur Khedma, postulez sans compte et suivez vos candidatures.',
       keywords: ['emploi', 'offres d’emploi', 'recrutement', 'candidature', 'carrières'],
-      footerTagline: 'Portail emploi — offres vérifiées et candidature directe.',
+      footerTagline: 'Portail emploi — offres et candidature directe.',
       eyebrow: 'Emploi',
       exploreCta: 'Toutes les entreprises',
     },
@@ -401,7 +401,7 @@ const EN: SurfaceCopy = {
       displayName: 'Tijaroq',
       shortName: 'Market',
       tagline: 'Shops near you, their catalogue and their latest arrivals.',
-      seoDescription: 'Shop from verified stores on Tijaroq: online catalogue, cart checkout and order tracking.',
+      seoDescription: 'Shop from stores on Tijaroq: online catalogue, cart checkout and order tracking.',
       keywords: ['shops', 'retail', 'product catalogue', 'online store', 'order tracking'],
       footerTagline: 'Independent shops, local catalogue and direct checkout.',
       eyebrow: 'Shop',
@@ -413,17 +413,17 @@ const EN: SurfaceCopy = {
       tagline: 'Hotels, residences and guesthouses — availability and direct booking.',
       seoDescription: 'Book your stay directly on Rouvana: hotels, serviced residences and guesthouses with live availability.',
       keywords: ['hotels', 'residences', 'guesthouses', 'stays', 'direct booking'],
-      footerTagline: 'Verified stays with direct availability and booking.',
+      footerTagline: 'Stays with direct availability and booking.',
       eyebrow: 'Property',
       exploreCta: 'All stays',
     },
     trade: {
       displayName: 'Daryli',
       shortName: 'Business',
-      tagline: 'Verified suppliers and traders — import, export and domestic market.',
-      seoDescription: 'Connect with verified suppliers and traders on Daryli: import, export, B2B sourcing and quote requests.',
+      tagline: 'Suppliers and traders — import, export and domestic market.',
+      seoDescription: 'Connect with suppliers and traders on Daryli: import, export, B2B sourcing and quote requests.',
       keywords: ['suppliers', 'import export', 'B2B', 'traders', 'sourcing'],
-      footerTagline: 'B2B network of verified suppliers and traders.',
+      footerTagline: 'B2B network of suppliers and traders.',
       eyebrow: 'Company',
       exploreCta: 'All companies',
     },
@@ -451,9 +451,9 @@ const EN: SurfaceCopy = {
       displayName: 'Rimaya',
       shortName: 'Mobility',
       tagline: 'A driver in your city, right now — compare operators and request your ride.',
-      seoDescription: 'Compare verified ride-hailing and taxi operators, estimate your fare and book a ride on Rimaya.',
+      seoDescription: 'Compare ride-hailing and taxi operators, estimate your fare and book a ride on Rimaya.',
       keywords: ['ride hailing', 'taxi', 'driver', 'urban mobility', 'ride estimate'],
-      footerTagline: 'Verified ride-hailing and taxi operators in your city.',
+      footerTagline: 'Ride-hailing and taxi operators in your city.',
       eyebrow: 'Mobility',
       exploreCta: 'All operators',
       actionCta: 'Request a ride',
@@ -798,8 +798,6 @@ export interface TenantInvitationCopy {
   readonly loginCta: string;
   /** Question affichée sur la fiche publique d'un établissement. */
   readonly loginPrompt: string;
-  /** Précision rassurante (gratuit, sans engagement). */
-  readonly note: string;
   /** Titre par verticale — nomme le métier du visiteur. */
   readonly titles: Readonly<Partial<Record<SurfaceVertical, string>>>;
 }
@@ -808,11 +806,10 @@ export interface TenantInvitationCopy {
 export const TENANT_INVITATION_COPY: Readonly<Record<SurfaceCopyLocale, TenantInvitationCopy>> = {
   fr: {
     eyebrow: 'Professionnels',
-    body: 'Vous exercez ce métier ? Créez votre espace en quelques minutes — votre offre devient visible ici même.',
+    body: 'Découvrez l’accès professionnel pour votre activité.',
     cta: 'Créer mon espace',
     loginCta: 'J’ai déjà un espace — Se connecter',
     loginPrompt: 'Vous gérez cet établissement ?',
-    note: 'Gratuit, sans engagement.',
     titles: {
       restaurant: 'Vous êtes restaurateur ?',
       retail: 'Vous tenez une boutique ?',
@@ -825,11 +822,10 @@ export const TENANT_INVITATION_COPY: Readonly<Record<SurfaceCopyLocale, TenantIn
   },
   en: {
     eyebrow: 'For professionals',
-    body: 'Do you run this business? Create your workspace in minutes — your offer becomes visible right here.',
+    body: 'Explore the workspace for your business.',
     cta: 'Create my workspace',
     loginCta: 'I already have a workspace — Sign in',
     loginPrompt: 'Do you manage this business?',
-    note: 'Free, no commitment.',
     titles: {
       restaurant: 'Are you a restaurateur?',
       retail: 'Do you run a shop?',
@@ -842,11 +838,10 @@ export const TENANT_INVITATION_COPY: Readonly<Record<SurfaceCopyLocale, TenantIn
   },
   tr: {
     eyebrow: 'Profesyoneller için',
-    body: 'Bu işi mi yapıyorsunuz? Alanınızı dakikalar içinde oluşturun — teklifiniz tam burada görünür olsun.',
+    body: 'İşletmenize uygun profesyonel alanı inceleyin.',
     cta: 'Alanımı oluştur',
     loginCta: 'Zaten bir alanım var — Giriş yap',
     loginPrompt: 'Bu işletmeyi siz mi yönetiyorsunuz?',
-    note: 'Ücretsiz, taahhütsüz.',
     titles: {
       restaurant: 'Restoran işletiyor musunuz?',
       retail: 'Dükkân mı işletiyorsunuz?',
@@ -859,11 +854,10 @@ export const TENANT_INVITATION_COPY: Readonly<Record<SurfaceCopyLocale, TenantIn
   },
   ar: {
     eyebrow: 'للمهنيين',
-    body: 'هل تمارس هذه المهنة؟ أنشئ مساحتك في دقائق — ليصبح عرضك ظاهرًا هنا.',
+    body: 'اطّلع على مساحة العمل المهنية لنشاطك.',
     cta: 'أنشئ مساحتي',
     loginCta: 'لدي مساحة بالفعل — تسجيل الدخول',
     loginPrompt: 'هل تدير هذا النشاط؟',
-    note: 'مجانًا وبدون التزام.',
     titles: {
       restaurant: 'هل أنت صاحب مطعم؟',
       retail: 'هل تدير متجرًا؟',

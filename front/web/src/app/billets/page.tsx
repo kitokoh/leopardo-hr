@@ -55,6 +55,7 @@ export default async function TravelPage({ searchParams }: TravelPageProps) {
   return (
     <TravelSurface
       identity={identity}
+      searchParams={{ origin: params.origin?.slice(0, 120), destination: params.destination?.slice(0, 120) }}
       cards={result.cards}
       failed={result.failed}
       locale={locale}

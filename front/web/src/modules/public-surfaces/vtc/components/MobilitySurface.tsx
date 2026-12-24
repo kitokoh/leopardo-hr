@@ -1,10 +1,10 @@
+import { getSurfaceDiscoveryCopy, SURFACE_LISTINGS_ID } from '../../copy/discovery-copy';
 import Link from 'next/link';
 
 import {
   SurfaceBadge,
   SurfaceCard,
-  SurfaceCta,
-  SurfaceHero,
+  SurfaceDiscoveryHero,
   SurfaceMeta,
   SurfaceNotice,
   SurfacePagination,
@@ -60,19 +60,9 @@ export function MobilitySurface({
 
   return (
     <SurfaceShell identity={identity}>
-      <SurfaceHero
-        identity={identity}
-        eyebrow={vertical.eyebrow}
-        action={
-          vertical.actionHref && vertical.actionCta ? (
-            <SurfaceCta identity={identity} href={vertical.actionHref}>
-              {vertical.actionCta}
-            </SurfaceCta>
-          ) : undefined
-        }
-      />
+      <SurfaceDiscoveryHero identity={identity} locale={locale} />
 
-      <main style={{ maxWidth: '64rem', margin: '0 auto', padding: '2rem 1.25rem 4rem' }}>
+      <main id={SURFACE_LISTINGS_ID} tabIndex={-1} style={{ maxWidth: '64rem', margin: '0 auto', padding: '2rem 1.25rem 4rem' }}>
         {/* #9697 — une course se cherche par ville : la barre de recherche est
             le premier contrôle, avant la liste des opérateurs. */}
         <SurfaceSearchBar
@@ -97,7 +87,7 @@ export function MobilitySurface({
         ) : null}
 
         {result.state === 'empty' ? (
-          <SurfaceNotice identity={identity}>{shared.comingSoon}</SurfaceNotice>
+          <SurfaceNotice identity={identity}>{getSurfaceDiscoveryCopy("vtc", locale).empty}</SurfaceNotice>
         ) : null}
 
         {result.state === 'ready' ? (
