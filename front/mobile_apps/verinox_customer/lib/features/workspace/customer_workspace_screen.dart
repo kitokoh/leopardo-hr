@@ -22,7 +22,7 @@ class CustomerWorkspaceScreen extends ConsumerWidget {
         onRefresh: () =>
             ref.refresh(customerWorkspaceProvider(accountId).future),
         child: workspace.when(
-          loading: () => const ListView(
+          loading: () => ListView(
             children: [
               SizedBox(height: 180),
               Center(child: CircularProgressIndicator()),
