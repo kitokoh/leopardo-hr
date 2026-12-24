@@ -20,10 +20,12 @@ on:
       - 'site/gh-pages/**'
       - 'docs/recette/**'
       - 'docs/marketing/**'
-      - '.github/workflows/pages-deploy.yml'
+      # Workflow-only changes use workflow_dispatch after review; they must not
+      # publish the site as a side effect of merging the workflow fix.
   workflow_dispatch:
 
 permissions:
+  actions: read
   contents: read
   pages: write
   id-token: write
@@ -198,6 +200,55 @@ jobs:
         uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5
         with:
           path: _site
+
+      - name: Wait for Pages artifact visibility
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9
+        with:
+          script: |
+            const artifactName = 'github-pages';
+            const deadline = Date.now() + 90_000;
+            let lastObservation = 'artifact not listed yet';
+
+            while (Date.now() < deadline) {
+              let artifacts = [];
+
+              try {
+                const response = await github.rest.actions.listWorkflowRunArtifacts({
+                  ...context.repo,
+                  run_id: context.runId,
+                  per_page: 100,
+                });
+                artifacts = response.data.artifacts;
+              } catch (error) {
+                if (![404, 429, 500, 502, 503, 504].includes(error.status)) {
+                  throw error;
+                }
+                lastObservation = `artifact API returned HTTP ${error.status}`;
+              }
+
+              const matches = artifacts.filter(
+                (artifact) => artifact.name === artifactName && !artifact.expired,
+              );
+
+              if (matches.length > 1) {
+                core.setFailed(`Expected one unexpired ${artifactName} artifact, found ${matches.length}.`);
+                return;
+              }
+
+              if (matches.length === 1) {
+                const artifact = matches[0];
+                core.info(`Pages artifact ${artifact.id} is visible (${artifact.size_in_bytes} bytes).`);
+                // Give the Pages deployment API a short grace period after the
+                // Actions artifact API first exposes the completed upload.
+                await new Promise((resolve) => setTimeout(resolve, 5_000));
+                return;
+              }
+
+              lastObservation = `found ${matches.length} unexpired ${artifactName} artifacts`;
+              await new Promise((resolve) => setTimeout(resolve, 5_000));
+            }
+
+            core.setFailed(`Pages artifact was not visible after 90 seconds (${lastObservation}).`);
 
       - name: Deploy to GitHub Pages
         id: deployment
