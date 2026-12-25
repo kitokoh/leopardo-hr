@@ -1,0 +1,37 @@
+name: Cloudflare surface release contract
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/cloudflare-surface-release-tests.yml'
+      - '.github/workflows/deploy-prod.yml'
+      - '.github/workflows/reconcile-cloudflare-surface.yml'
+      - 'infra/cloudflare/**'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cloudflare-surface-release-contract-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  contract:
+    name: Cloudflare surface release contract
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: '22.x'
+
+      - name: Run offline Cloudflare contract tests
+        run: node --test infra/cloudflare/surface-release.test.mjs
