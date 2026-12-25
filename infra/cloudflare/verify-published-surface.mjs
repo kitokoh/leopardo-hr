@@ -1,5 +1,5 @@
 import { pathToFileURL } from 'node:url';
-import { requireSingleVersionFullTraffic, selectActiveWorkerDeployment } from './read-active-worker-deployment.mjs';
+import { requireExpectedWorkerVersion, selectActiveWorkerDeployment } from './read-active-worker-deployment.mjs';
 import { smokeSurfaceWithRetry } from './smoke-professional-surface.mjs';
 
 const accountIdPattern = /^[a-f0-9]{32}$/i;
@@ -20,6 +20,7 @@ export async function readActiveWorkerDeployment({ accountId, workerName, token,
 
 export async function verifyPublishedSurface(config, {
   workerName,
+  expectedWorkerVersionId,
   readSnapshot,
   fetcher = fetch,
   maxAttempts = 3,
@@ -29,7 +30,7 @@ export async function verifyPublishedSurface(config, {
   onSnapshot = () => {},
 } = {}) {
   if (typeof readSnapshot !== 'function') throw new Error('Lecteur du snapshot Worker obligatoire.');
-  const before = requireSingleVersionFullTraffic(await readSnapshot());
+  const before = requireExpectedWorkerVersion(await readSnapshot(), expectedWorkerVersionId);
   onSnapshot({ phase: 'before-smoke', workerName, attempt: 0, deployment: before });
 
   const snapshots = [];
@@ -40,7 +41,7 @@ export async function verifyPublishedSurface(config, {
     wait,
     onAttempt,
     afterAttempt: async ({ attempt }) => {
-      const deployment = requireSingleVersionFullTraffic(await readSnapshot());
+      const deployment = requireExpectedWorkerVersion(await readSnapshot(), expectedWorkerVersionId);
       if (deployment.id !== before.id || JSON.stringify(deployment.versions) !== JSON.stringify(before.versions)) {
         throw new Error('Le Worker actif a changé pendant le smoke ; preuve non stable.');
       }
@@ -56,10 +57,12 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const [vertical, site, portal, dashboard, workerName] = process.argv.slice(2);
   const token = process.env.CLOUDFLARE_API_TOKEN;
   const accountId = process.env.CLOUDFLARE_ACCOUNT_ID;
+  const expectedWorkerVersionId = process.env.EXPECTED_WORKER_VERSION_ID;
   const maxAttempts = Number(process.env.SURFACE_SMOKE_MAX_ATTEMPTS ?? 3);
   const retryDelayMs = Number(process.env.SURFACE_SMOKE_RETRY_DELAY_MS ?? 5_000);
   const verified = await verifyPublishedSurface({ vertical, site, portal, dashboard }, {
     workerName,
+    expectedWorkerVersionId,
     maxAttempts,
     retryDelayMs,
     readSnapshot: () => readActiveWorkerDeployment({ accountId, workerName, token }),
@@ -70,4 +73,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   });
   console.log(`${verified.label}: accueil, formulaires et profil de connexion vérifiés en GET sans soumission (${verified.attempts} tentative(s)); une version Worker stable à 100 % (${verified.deployment.id}).`);
   for (const key of ['home', 'signup', 'login']) console.log(`${key}: ${verified[key]}`);
+  if (process.env.GITHUB_OUTPUT) {
+    appendFileSync(process.env.GITHUB_OUTPUT, `worker_version_id=${expectedWorkerVersionId}\ndeployment_id=${verified.deployment.id}\n`);
+  }
 }

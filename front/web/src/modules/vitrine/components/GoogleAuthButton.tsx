@@ -24,10 +24,12 @@ import { t } from '@/lib/i18n/locale-catalog';
 export function GoogleAuthButton({
   intent,
   plan,
+  disabled = false,
   className = '',
 }: {
   intent?: 'signup' | 'login';
   plan?: string;
+  disabled?: boolean;
   className?: string;
 }) {
   const { locale } = useVitrineLocale();
@@ -39,11 +41,18 @@ export function GoogleAuthButton({
   if (intent) params.set('intent', intent);
   if (plan) params.set('plan', plan);
   const query = params.toString();
+  const href = `/api/v1/auth/google${query ? `?${query}` : ''}`;
 
   return (
     <a
-      href={`/api/v1/auth/google${query ? `?${query}` : ''}`}
+      href={disabled ? undefined : href}
+      aria-disabled={disabled || undefined}
+      tabIndex={disabled ? -1 : undefined}
       onClick={(event) => {
+        if (disabled) {
+          event.preventDefault();
+          return;
+        }
         const requestedNext = new URLSearchParams(window.location.search).get('next');
         if (
           requestedNext?.startsWith('/') &&
@@ -57,7 +66,7 @@ export function GoogleAuthButton({
       }}
       data-testid="google-auth-button"
       data-intent={intent ?? 'login'}
-      className={`flex w-full items-center justify-center gap-3 rounded-2xl border-2 border-slate-200 bg-white py-3.5 text-sm font-bold text-slate-800 shadow-sm transition-all duration-200 hover:border-slate-300 hover:bg-transparent dark:border-slate-700 dark:bg-slate-900 dark:text-white dark:hover:bg-slate-800 ${className}`}
+      className={`flex w-full items-center justify-center gap-3 rounded-2xl border-2 border-slate-200 bg-white py-3.5 text-sm font-bold text-slate-800 shadow-sm transition-all duration-200 hover:border-slate-300 hover:bg-transparent dark:border-slate-700 dark:bg-slate-900 dark:text-white dark:hover:bg-slate-800 ${disabled ? 'pointer-events-none cursor-not-allowed opacity-50' : ''} ${className}`}
     >
       <GoogleGlyph />
       <span>{label}</span>
