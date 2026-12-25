@@ -27,7 +27,7 @@ export default function LoginForm() {
     } catch { setError('Connexion impossible. Réessayez plus tard.'); }
     finally { setPending(false); }
   }
-  return <form onSubmit={submit}>
+  return <form method="post" onSubmit={submit}>
     <div className="field"><label htmlFor="email">E-mail opérateur</label><input id="email" name="email" type="email" autoComplete="username" autoCapitalize="none" required maxLength={254}/></div>
     <div className="field"><label htmlFor="password">Parola</label><input id="password" name="password" type="password" autoComplete="current-password" required maxLength={1024}/></div>
     <div className="field"><label htmlFor="two_fa_code">Code MFA (application d’authentification)</label><input id="two_fa_code" name="two_fa_code" type="text" inputMode="numeric" autoComplete="one-time-code" required minLength={4} maxLength={64}/></div>
