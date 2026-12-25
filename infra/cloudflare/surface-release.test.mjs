@@ -55,7 +55,9 @@ test('authorized HTTPS origins reject malformed and unapproved overrides before 
   assert.throws(() => surfacePlan('zeat-only', { ZEAT_SITE_URL: 'https://attacker.invalid' }), /non autorisée/);
   assert.throws(() => surfacePlan('zeat-only', { PORTAL_URL: 'https://attacker.invalid' }), /non autorisée/);
   assert.throws(() => surfacePlan('zeat-only', { DASHBOARD_URL: 'https://attacker.invalid' }), /non autorisée/);
-});const cfg = { vertical:'restaurant', site:'https://zeat.example', portal:'https://portal.example', dashboard:'https://dashboard.example' };
+});
+
+const cfg = { vertical:'restaurant', site:'https://zeat.example', portal:'https://portal.example', dashboard:'https://dashboard.example' };
 const signup = cfg.portal + '/business/signup?pack=restaurant&amp;sector=restaurant&amp;lang=fr';
 const login = cfg.dashboard + '/auth/login?vertical=restaurant&amp;profil=principal&amp;lang=fr';
 const fixture = (s=signup,l=login,title='Zeat') => `<title>${title}</title><a href="${s}" data-surface-tenant-cta="">Créer</a><a data-surface-tenant-login="" href="${l}">Connexion</a>`;
@@ -360,7 +362,8 @@ test('GitHub Deployment registration is ordered after exact publication proof an
   const publishStep = deployWorkflow.indexOf('- name: Build & deploy ${{ matrix.vertical }} to Cloudflare Workers');
   assert.ok(planStep >= 0 && publishStep > planStep);
   assert.match(deployWorkflow.slice(planStep, publishStep), /node --test infra\/cloudflare\/surface-release\.test\.mjs/);
-  assert.match(deployWorkflow.slice(planStep, publishStep), /node infra\/cloudflare\/plan-surface-release\.mjs/);  const deployProof = deployWorkflow.indexOf('- name: Verify professional entrypoints');
+  assert.match(deployWorkflow.slice(planStep, publishStep), /node infra\/cloudflare\/plan-surface-release\.mjs/);
+  const deployProof = deployWorkflow.indexOf('- name: Verify professional entrypoints');
   const deployReceipt = deployWorkflow.indexOf('- name: Create exact Cloudflare publication receipt');
   const deployUpload = deployWorkflow.indexOf('- name: Upload exact Cloudflare publication receipt');
   const deployRegister = deployWorkflow.indexOf('- name: Register GitHub Deployment (surface-${{ matrix.vertical }})');
