@@ -156,6 +156,41 @@ class TravelCorporateApiTest extends TestCase
         self::assertCount(65, array_unique($quoteIds));
     }
 
+    public function test_corporate_account_and_quote_form_requests_require_a_manager(): void
+    {
+        /** @var Company $company */
+        $company = Company::factory()->create(['country' => 'CM', 'currency' => 'XAF']);
+        $this->activateTravel($company);
+        $this->principal($company);
+
+        $account = app(TenantManager::class)->withinTenant(
+            $company,
+            fn (): TravelCorporateAccount => TravelCorporateAccount::factory()->create([
+                'company_id' => $company->id,
+            ]),
+        );
+
+        $this->putJson('/api/v1/travel/corporate-accounts/'.$account->id, ['name' => 'Compte modifié'])
+            ->assertOk()
+            ->assertJsonPath('data.name', 'Compte modifié');
+
+        /** @var Employee $employee */
+        $employee = Employee::factory()->create([
+            'company_id' => $company->id,
+            'role' => 'employee',
+            'manager_role' => null,
+        ]);
+        Sanctum::actingAs($employee);
+
+        $this->putJson('/api/v1/travel/corporate-accounts/'.$account->id, ['name' => 'Modification interdite'])
+            ->assertForbidden();
+        $this->postJson('/api/v1/travel/corporate-accounts', [
+            'name' => 'Compte interdit',
+            'credit_limit_minor' => 100000,
+        ])->assertForbidden();
+        $this->postJson('/api/v1/travel/corporate-quotes', [])->assertForbidden();
+    }
+
     public function test_quote_flow_and_group_booking_respect_quote_and_credit_limit(): void
     {
         /** @var Company $company */
