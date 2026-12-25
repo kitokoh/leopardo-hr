@@ -141,6 +141,7 @@ class TravelAdvertReferenceApiTest extends TestCase
         self::assertCount(64, array_unique($codes));
         self::assertNotContains('foreign_position', $codes);
     }
+
     public function test_advert_price_requires_tenant_currency(): void
     {
         $this->actingManager();
