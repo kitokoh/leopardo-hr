@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\EduManager\Interfaces\Api\V1\Controllers;
 
+use App\Shared\Support\Pagination;
 use App\Core\Auth\Domain\Models\Employee;
 use App\Http\Controllers\Controller;
 use App\Modules\EduManager\Domain\Models\EduAttendance;
@@ -44,10 +45,20 @@ class EduAttendanceController extends Controller
             $query->where('attendance_date', $request->input('date'));
         }
 
-        $attendances = $query->orderBy('attendance_date')->orderBy('id')->get();
+        $attendances = $query
+            ->orderBy('attendance_date')
+            ->orderBy('id')
+            ->paginate(Pagination::perPage($request, 50));
 
         return response()->json([
-            'data' => $attendances->map(fn (EduAttendance $attendance): array => $this->payload($attendance)),
+            'data' => collect($attendances->items())
+                ->map(fn (EduAttendance $attendance): array => $this->payload($attendance))
+                ->values(),
+            'meta' => [
+                'current_page' => $attendances->currentPage(),
+                'per_page' => $attendances->perPage(),
+                'total' => $attendances->total(),
+            ],
         ]);
     }
 
