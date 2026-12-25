@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Modules\EduManager\Interfaces\Api\V1\Controllers;
 
-use App\Shared\Support\Pagination;
 use App\Core\Auth\Domain\Models\Employee;
 use App\Http\Controllers\Controller;
 use App\Modules\EduManager\Domain\Models\EduAttendance;
@@ -13,6 +12,7 @@ use App\Modules\EduManager\Infrastructure\Services\EduAttendanceService;
 use App\Modules\EduManager\Interfaces\Api\V1\Requests\CorrectEduAttendanceRequest;
 use App\Modules\EduManager\Interfaces\Api\V1\Requests\StoreEduAttendanceRequest;
 use App\Modules\EduManager\Interfaces\Api\V1\Traits\ChecksEduSolution;
+use App\Shared\Support\Pagination;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
