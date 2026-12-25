@@ -246,6 +246,84 @@ class TravelAdvertApiTest extends TestCase
         $this->getJson('/api/v1/travel/adverts')->assertOk()->assertJsonMissing(['id' => $id]);
     }
 
+    public function test_public_index_paginates_visible_adverts_stably_and_scopes_tenant(): void
+    {
+        $ids = [];
+        $this->tenants->withinTenant($this->company, function () use (&$ids): void {
+            foreach (range(1, 65) as $number) {
+                $advert = TravelAdvert::factory()->create([
+                    'title' => 'Annonce visible '.$number,
+                    'status' => AdvertStatus::VALIDATED->value,
+                    'paid_at' => now(),
+                    'expires_at' => now()->addDays(5),
+                ]);
+                $ids[] = (int) $advert->id;
+            }
+
+            TravelAdvert::factory()->create(['status' => AdvertStatus::DRAFT->value]);
+            TravelAdvert::factory()->create([
+                'status' => AdvertStatus::VALIDATED->value,
+                'paid_at' => now(),
+                'expires_at' => now()->subMinute(),
+            ]);
+        });
+
+        $companyB = Company::factory()->create(['country' => 'CM', 'currency' => 'XAF']);
+        $this->tenants->withinTenant($companyB, function (): void {
+            TravelAdvert::factory()->create([
+                'status' => AdvertStatus::VALIDATED->value,
+                'paid_at' => now(),
+                'expires_at' => now()->addDays(5),
+            ]);
+        });
+
+        $this->actingEmployee();
+        $received = [];
+        for ($page = 1; $page <= 4; $page++) {
+            $response = $this->getJson('/api/v1/travel/adverts?per_page=20&page='.$page)->assertOk();
+            $this->assertSame($page, $response->json('meta.current_page'));
+            $this->assertSame(4, $response->json('meta.last_page'));
+            $this->assertSame(20, $response->json('meta.per_page'));
+            $this->assertSame(65, $response->json('meta.total'));
+            $received = array_merge($received, array_column($response->json('data'), 'id'));
+        }
+
+        $this->assertSame(array_reverse($ids), $received);
+    }
+
+    public function test_manager_advert_indexes_paginate_all_rows_in_stable_order(): void
+    {
+        $ids = [];
+        $this->tenants->withinTenant($this->company, function () use (&$ids): void {
+            foreach (range(1, 65) as $number) {
+                $advert = TravelAdvert::factory()->create([
+                    'title' => 'Annonce gestion '.$number,
+                    'status' => $number % 2 === 0 ? AdvertStatus::DRAFT->value : AdvertStatus::SUBMITTED->value,
+                ]);
+                $ids[] = (int) $advert->id;
+            }
+        });
+
+        $companyB = Company::factory()->create(['country' => 'CM', 'currency' => 'XAF']);
+        $this->tenants->withinTenant($companyB, function (): void {
+            TravelAdvert::factory()->create(['status' => AdvertStatus::DRAFT->value]);
+        });
+
+        $this->actingManager();
+        foreach (['/api/v1/travel/adverts', '/api/v1/travel/adverts/manage'] as $path) {
+            $received = [];
+            for ($page = 1; $page <= 4; $page++) {
+                $response = $this->getJson($path.'?per_page=20&page='.$page)->assertOk();
+                $this->assertSame($page, $response->json('meta.current_page'));
+                $this->assertSame(4, $response->json('meta.last_page'));
+                $this->assertSame(20, $response->json('meta.per_page'));
+                $this->assertSame(65, $response->json('meta.total'));
+                $received = array_merge($received, array_column($response->json('data'), 'id'));
+            }
+            $this->assertSame(array_reverse($ids), $received);
+        }
+    }
+
     public function test_renewal_pays_again_and_extends_expiry(): void
     {
         $this->actingManager();

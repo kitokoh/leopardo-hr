@@ -74949,6 +74949,22 @@ paths:
       security:
       - BearerAuth: []
       parameters:
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
+      - name: per_page
+        in: query
+        required: false
+        description: Nombre de lignes par page (plafonné à 100)
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 50
       - name: status
         in: query
         required: false
@@ -74968,6 +74984,8 @@ paths:
                     type: array
                     items:
                       $ref: '#/components/schemas/TravelAdvert'
+                  meta:
+                    $ref: '#/components/schemas/PaginationMeta'
         '401':
           description: Non authentifié
     post:
@@ -75041,6 +75059,22 @@ paths:
       security:
       - BearerAuth: []
       parameters:
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
+      - name: per_page
+        in: query
+        required: false
+        description: Nombre de lignes par page (plafonné à 100)
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 50
       - name: status
         in: query
         required: false
@@ -75059,6 +75093,8 @@ paths:
                     type: array
                     items:
                       $ref: '#/components/schemas/TravelAdvert'
+                  meta:
+                    $ref: '#/components/schemas/PaginationMeta'
         '403':
           description: Rôle gestion requis
   /travel/adverts/{travelAdvert}:
