@@ -13,7 +13,7 @@ import {
 } from '../../kernel';
 import { getSurfaceCopy } from '../../copy/surfaces-copy';
 import type { TravelSurfaceResult } from '../application/load-travel-surface';
-import { TravelCitySearch, getTravelCityCopy } from './TravelCitySearch';
+import { TravelCitySearch } from './TravelCitySearch';
 import { hasRoute, tripRoute } from '../domain/trip';
 
 /**
@@ -47,7 +47,7 @@ export function TravelSurface({
   const shared = copy.shared;
   const { cards, failed, invalidSelection } = result;
   const discovery = getSurfaceDiscoveryCopy('travel', locale);
-  const cityCopy = getTravelCityCopy(locale);
+  const cityCopy = copy.travelCity;
 
   return (
     <SurfaceShell identity={identity}>

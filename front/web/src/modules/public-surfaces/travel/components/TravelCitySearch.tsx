@@ -4,26 +4,14 @@ import { getSurfaceCopy } from '../../copy/surfaces-copy';
 import type { SurfaceIdentity } from '../../kernel/domain/surface-identity';
 import type { TravelSurfaceResult } from '../application/load-travel-surface';
 
-const cityCopy = {
-  fr: { noPrice: 'Tarif non indiqué', all: 'Toutes les villes desservies', none: 'Aucune ville proposée pour le moment.', invalid: 'La ville demandée ne figure pas dans la liste. Sélectionnez une ville proposée.' },
-  en: { noPrice: 'Price not listed', all: 'All served cities', none: 'No cities are currently listed.', invalid: 'The requested city is not listed. Select a city from the list.' },
-  tr: { noPrice: 'Fiyat belirtilmemiş', all: 'Hizmet verilen tüm şehirler', none: 'Şu anda listelenen şehir yok.', invalid: 'İstenen şehir listede yok. Listeden bir şehir seçin.' },
-  ar: { noPrice: 'السعر غير مذكور', all: 'جميع المدن المتاحة', none: 'لا توجد مدن مدرجة حاليًا.', invalid: 'المدينة المطلوبة غير مدرجة. اختر مدينة من القائمة.' },
-};
-
-export function getTravelCityCopy(locale?: string) {
-  return locale && Object.hasOwn(cityCopy, locale) ? cityCopy[locale as keyof typeof cityCopy] : cityCopy.fr;
-}
-
 export function TravelCitySearch({ identity, locale, result }: {
   identity: SurfaceIdentity;
   locale?: string;
   result: TravelSurfaceResult;
 }) {
   const { cities, originCityId, destinationCityId, failed } = result;
-  const filters = getTravelCityCopy(locale);
+  const { shared, travelCity: filters } = getSurfaceCopy(locale);
   const labels = getSurfaceDiscoveryCopy('travel', locale);
-  const shared = getSurfaceCopy(locale).shared;
   const { palette } = identity;
   const field: CSSProperties = { minWidth: 0, minHeight: '44px', padding: '0.6rem', borderRadius: '0.65rem', border: `1px solid ${palette.muted}66`, color: palette.onSurface, background: palette.surface };
   const cityFields = [

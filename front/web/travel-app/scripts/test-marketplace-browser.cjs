@@ -12,6 +12,7 @@ const fixtureOrigin = `http://127.0.0.1:${fixturePort}`;
 const selectedCalls = [];
 const invalidCalls = [];
 const blocked = [];
+let citiesListed = true;
 const cities = [
   { id: 101, name: 'Port-Lumière', country_iso2: 'FR', region: 'Région A' },
   { id: 211, name: 'Port-Lumière', country_iso2: 'BE', region: 'Région B' },
@@ -36,7 +37,7 @@ const server = createServer((req, res) => {
     res.end(JSON.stringify(payload));
   };
   if (req.method !== 'GET') { invalidCalls.push(req.method); return reply(405, { error: 'read only' }); }
-  if (url.pathname === '/api/v1/public/travel/marketplace/cities') return reply(200, { data: cities });
+  if (url.pathname === '/api/v1/public/travel/marketplace/cities') return reply(200, { data: citiesListed ? cities : [] });
   if (url.pathname !== '/api/v1/public/travel/marketplace/trips') {
     invalidCalls.push(url.pathname); return reply(404, {});
   }
@@ -98,13 +99,13 @@ async function ready(child) {
     assert.match(await from.locator('option[value="101"]').innerText(), /Port-Lumière · Région A · FR/);
     assert.match(await from.locator('option[value="211"]').innerText(), /Port-Lumière · Région B · BE/);
 
-    async function selectPair(origin, destination) {
+    async function selectPair(origin, destination, locale = 'fr') {
       await from.selectOption(origin); await to.selectOption(destination);
       await Promise.all([page.waitForURL((url) => url.searchParams.get('origin_city_id') === origin &&
         url.searchParams.get('destination_city_id') === destination), page.getByRole('search').locator('button[type=submit]').click()]);
       await page.waitForLoadState('domcontentloaded');
       const query = new URL(page.url()).searchParams;
-      assert.equal(query.get('lang'), 'fr');
+      assert.equal(query.get('lang'), locale);
       assert.equal(query.has('origin'), false);
     }
 
@@ -128,7 +129,49 @@ async function ready(child) {
     await page.goto(url + '&origin_city_id=999999&destination_city_id=102', { waitUntil: 'domcontentloaded' });
     assert.match(await page.locator('main [role=alert]').innerText(), /ville demandée ne figure pas/);
     assert.equal(selectedCalls.length, before, 'unknown city must not issue any trip search');
+
+    // The same browser flow verifies the catalogue in Turkish and Arabic;
+    // the browser locale stays French so a lost explicit lang cannot pass.
+    for (const localized of [
+      { lang: 'tr', dir: 'ltr', all: 'Hizmet verilen tüm şehirler', noPrice: 'Fiyat belirtilmemiş',
+        none: 'Şu anda listelenen şehir yok.', invalid: 'İstenen şehir listede yok. Listeden bir şehir seçin.', soldOut: 'Dolu' },
+      { lang: 'ar', dir: 'rtl', all: 'جميع المدن المتاحة', noPrice: 'السعر غير مذكور',
+        none: 'لا توجد مدن مدرجة حاليًا.', invalid: 'المدينة المطلوبة غير مدرجة. اختر مدينة من القائمة.', soldOut: 'مكتمل' },
+    ]) {
+      const localizedUrl = address + '/billets?lang=' + localized.lang;
+      await page.goto(localizedUrl, { waitUntil: 'domcontentloaded' });
+      assert.equal(await page.locator('html').getAttribute('lang'), localized.lang);
+      assert.equal(await page.locator('html').getAttribute('dir'), localized.dir);
+      assert.equal(await from.locator('option[value=""]').innerText(), localized.all);
+      assert.equal(await to.locator('option[value=""]').innerText(), localized.all);
+
+      await selectPair('211', '212', localized.lang);
+      const cards = page.locator('main li').filter({ hasText: 'Mont-Témoin' });
+      assert.equal(await cards.count(), 2);
+      const soldOut = await cards.nth(0).innerText();
+      assert.ok(soldOut.includes(localized.soldOut) && soldOut.includes('46 CHF'));
+      assert.ok(!soldOut.includes(localized.noPrice));
+      const absent = await cards.nth(1).innerText();
+      assert.ok(absent.includes(localized.noPrice) && !absent.includes(localized.soldOut));
+      assert.doesNotMatch(absent, /0 CHF|0 EUR/);
+      const reset = page.getByRole('search').locator('a');
+      assert.equal(await reset.getAttribute('href'), '/billets?lang=' + localized.lang);
+      await Promise.all([page.waitForURL(url => url.searchParams.get('lang') === localized.lang &&
+        !url.searchParams.has('origin_city_id') && !url.searchParams.has('destination_city_id')), reset.click()]);
+
+      const callsBefore = selectedCalls.length;
+      await page.goto(localizedUrl + '&origin_city_id=999999', { waitUntil: 'domcontentloaded' });
+      assert.ok((await page.locator('main [role=alert]').innerText()).includes(localized.invalid));
+      assert.equal(selectedCalls.length, callsBefore);
+      citiesListed = false;
+      try {
+        await page.goto(localizedUrl, { waitUntil: 'domcontentloaded' });
+        assert.ok((await page.locator('main').innerText()).includes(localized.none));
+      } finally { citiesListed = true; }
+      console.log('PASS /billets ' + localized.lang + ': translated four messages, preserved form/reset language, direction, sold-out vs missing price.');
+    }
     assert.deepEqual(invalidCalls, []);
+    assert.deepEqual(blocked, []);
     assert.deepEqual([...new Set(selectedCalls.filter(([f]) => f).map((pair) => pair.join('/')))], ['101/102','211/212','101/212','102/101']);
     console.log('PASS /billets: two different real selections; expected calls, route, local time, price/currency, seats, no matches, unavailable, invalid ID. All API calls were local GETs.');
     console.log(`Blocked external browser requests: ${blocked.length}.`);
