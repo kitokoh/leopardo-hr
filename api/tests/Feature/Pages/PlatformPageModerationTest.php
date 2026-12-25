@@ -143,6 +143,8 @@ class PlatformPageModerationTest extends TestCase
         });
 
         $this->asPlatform();
+        // Bound the expectation to the current candidate set, including other worker fixtures.
+        $expectedTenantScans = min(200, Company::query()->count());
         $pageReads = [];
         $companyReads = [];
         DB::listen(static function (QueryExecuted $query) use (&$pageReads, &$companyReads): void {
@@ -158,7 +160,7 @@ class PlatformPageModerationTest extends TestCase
 
         $response = $this->getJson('/api/v1/platform/pages')->assertOk();
 
-        $response->assertJsonPath('meta.tenants_scanned', 2)
+        $response->assertJsonPath('meta.tenants_scanned', $expectedTenantScans)
             ->assertJsonCount(2, 'data');
         $this->assertCount(1, $pageReads);
         $this->assertCount(1, $companyReads);
