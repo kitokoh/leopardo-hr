@@ -37,6 +37,8 @@ Toutes les évolutions notables de ce projet sont documentées dans ce fichier.
 
 ### Verinox — refonte en cours
 
+- L’app mobile client ouvre un espace de compte avec contrats API account-scoped pour services, boîtes e-mail et factures; seules les données vérifiées par un adaptateur sont affichées, et les sections sans fournisseur restent explicitement indisponibles (#10702).
+
 - #10749 — Les parcours de connexion et de récupération envoient les formulaires en POST; la console réutilise la destination interne validée après connexion; une recette PostgreSQL isolée couvre l’isolation des tickets, la MFA opérateur, les notifications selon le consentement e-mail et la récupération à usage unique du même compte client.
 - Le pont des anciennes URL du panel couvre aussi les factures officielles, mouvements de compte, moyens de paiement et devis; les filtres de service et le contexte UUID d’un ticket sont conservés uniquement sur leurs routes prévues. Les écrans non migrés restent signalés sans afficher de données fictives (#10677).
 - Les notifications de réservation voyageur peuvent utiliser les connecteurs SMTP et WhatsApp actifs du tenant si le client a donné un consentement explicite non révoqué; les messages WhatsApp utilisent un modèle Utility et les résultats sont journalisés. Les autres verticales marketplace restent à raccorder.
