@@ -10,6 +10,7 @@ use App\Modules\TravelAgency\Domain\Models\TravelCorporateAccount;
 use App\Modules\TravelAgency\Domain\Models\TravelQuote;
 use App\Modules\TravelAgency\Domain\Models\TravelTrip;
 use App\Modules\TravelAgency\Infrastructure\Services\CorporateBookingService;
+use App\Shared\Support\Pagination;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -32,9 +33,18 @@ class TravelCorporateController extends Controller
         $accounts = TravelCorporateAccount::query()
             ->where('company_id', $actor->company_id)
             ->orderBy('name')
-            ->get();
+            ->orderBy('id')
+            ->paginate(Pagination::perPage($request, 25));
 
-        return response()->json(['data' => $accounts]);
+        return response()->json([
+            'data' => $accounts->items(),
+            'meta' => [
+                'current_page' => $accounts->currentPage(),
+                'last_page' => $accounts->lastPage(),
+                'per_page' => $accounts->perPage(),
+                'total' => $accounts->total(),
+            ],
+        ]);
     }
 
     public function storeAccount(Request $request): JsonResponse
@@ -94,9 +104,18 @@ class TravelCorporateController extends Controller
             ->where('company_id', $actor->company_id)
             ->when($request->query('status'), fn ($q, $status) => $q->where('status', $status))
             ->orderByDesc('created_at')
-            ->get();
+            ->orderByDesc('id')
+            ->paginate(Pagination::perPage($request, 25));
 
-        return response()->json(['data' => $quotes]);
+        return response()->json([
+            'data' => $quotes->items(),
+            'meta' => [
+                'current_page' => $quotes->currentPage(),
+                'last_page' => $quotes->lastPage(),
+                'per_page' => $quotes->perPage(),
+                'total' => $quotes->total(),
+            ],
+        ]);
     }
 
     public function storeQuote(Request $request, CorporateBookingService $service): JsonResponse
