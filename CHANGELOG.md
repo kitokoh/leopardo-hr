@@ -7,6 +7,9 @@ Toutes les évolutions notables de ce projet sont documentées dans ce fichier.
 
 - #10756 — Les listes de sites et de postes conservent toutes les entrées et départagent les noms identiques par identifiant croissant, y compris avec un filtre de département.
 
+### Verinox — listes de compte client
+
+- Les listes d’invitations et d’exports Verinox stabilisent l’ordre à date égale; le test de charge par collection couvre les comptes, invitations et export complet du client (#10718).
 ### Encaissements tenant
 
 - Les factures émises conservent dans leurs métadonnées chiffrées les coordonnées de règlement actives du tenant. Les PDF affichent l’IBAN et/ou le numéro mobile money avec leurs libellés traduits; un changement de profil ne modifie pas les factures déjà envoyées (#7727).
@@ -27,6 +30,7 @@ Toutes les évolutions notables de ce projet sont documentées dans ce fichier.
 - #10687 — JSDOM et ses types passent aux versions qui résolvent `parse5` 8.1.1; les versions Node prises en charge sont précisées pour garder Jest et JSDOM compatibles.
 - #10751 — L’administration web et le serveur MCP épinglent des versions corrigées de `postcss-selector-parser` 7.2.1, `semver` 7.8.6 et Hono 4.13.28; les audits npm des deux paquets ne signalent plus de vulnérabilité.
 - #10745 / #10738 — Les publications Cloudflare associent le SHA source, le run et sa tentative à l’UUID Worker; la réconciliation relit ce reçu et refuse d’inscrire un déploiement si la même version n’est pas active à 100 %.
+- #10738 — Le checkout minimal de la réconciliation inclut le registre partagé de contrats de smoke requis par le planificateur des origines.
 - #10747 — Le mode preview du déploiement de production s’applique à toutes les cibles manuelles de publication, y compris `all`; tous les jobs de publication sont bloqués tant que `dry_run` est actif.
 - #10743 — Le workflow Pages vérifie que l’artefact `github-pages` est visible par l’API Actions avant de lancer le déploiement et attend brièvement sa propagation. Une modification du workflow seul ne lance plus la publication; le rattrapage #10741 reste manuel après autorisation.
 

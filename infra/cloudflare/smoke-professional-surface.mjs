@@ -1,15 +1,8 @@
 import { pathToFileURL } from 'node:url';
 import { httpsOrigin } from './plan-surface-release.mjs';
+import { professionalSurfaceSmokeContracts } from './surface-smoke-contracts.mjs';
 
-const specs = {
-  restaurant: { label: 'Zeat', pack: 'restaurant', sector: 'restaurant', profil: 'principal', loginHeading: 'Espace Direction' },
-  travel: { label: 'Gvoyage', pack: 'agence-de-voyage', sector: 'travel', profil: null, loginHeading: 'Espace Voyages' },
-  retail: { homePath: '/boutiques', label: 'Tijaroq', pack: 'retail', sector: 'commerce', profil: null, loginHeading: 'Espace Marché' },
-  trade: { homePath: '/entreprises', label: 'Daryli', pack: 'trade', sector: 'commerce', profil: null, loginHeading: 'Espace Entreprises' },
-  hospitality: { homePath: '/stay', label: 'Rouvana', pack: 'hospitality', sector: 'hospitality', profil: null, loginHeading: 'Espace Hébergement' },
-  pharmacy: { homePath: '/pharmacies', label: 'Pharmax', pack: 'pharmacy', sector: 'pharmacy', profil: null, loginHeading: 'Espace Pharmacie' },
-  vtc: { homePath: '/operateurs', label: 'Rimaya', pack: 'vtc', sector: 'mobility', profil: null, loginHeading: 'Espace Mobilité' },
-};
+const specs = professionalSurfaceSmokeContracts;
 
 function target(html, marker, origin) {
   const tags = [...html.matchAll(/<a\b[^>]*>/gi)].map(([tag]) => tag);

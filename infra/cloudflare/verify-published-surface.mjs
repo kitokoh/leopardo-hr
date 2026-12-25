@@ -1,3 +1,4 @@
+import { appendFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { requireExpectedWorkerVersion, selectActiveWorkerDeployment } from './read-active-worker-deployment.mjs';
 import { smokeSurfaceWithRetry } from './smoke-professional-surface.mjs';
@@ -53,6 +54,27 @@ export async function verifyPublishedSurface(config, {
   return { ...smoke, workerName, deployment: before, snapshots };
 }
 
+/** Append only the exact Worker proof that survived every public smoke attempt. */
+export function appendVerifiedWorkerOutput(outputPath, expectedWorkerVersionId, verification) {
+  if (typeof outputPath !== 'string' || outputPath.trim() === '') {
+    throw new Error('Chemin GITHUB_OUTPUT obligatoire.');
+  }
+
+  const deployment = requireExpectedWorkerVersion(verification?.deployment, expectedWorkerVersionId);
+  if (!Number.isSafeInteger(verification?.attempts) || verification.attempts < 1 ||
+      !Array.isArray(verification.snapshots) || verification.snapshots.length !== verification.attempts) {
+    throw new Error('Preuve smoke incomplète ; aucune sortie GitHub écrite.');
+  }
+
+  for (const snapshot of verification.snapshots) {
+    const stable = requireExpectedWorkerVersion(snapshot, expectedWorkerVersionId);
+    if (stable.id !== deployment.id || JSON.stringify(stable.versions) !== JSON.stringify(deployment.versions)) {
+      throw new Error('Le Worker actif a changé pendant la preuve ; aucune sortie GitHub écrite.');
+    }
+  }
+
+  appendFileSync(outputPath, `worker_version_id=${expectedWorkerVersionId}\ndeployment_id=${deployment.id}\n`);
+}
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const [vertical, site, portal, dashboard, workerName] = process.argv.slice(2);
   const token = process.env.CLOUDFLARE_API_TOKEN;
@@ -74,6 +96,6 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   console.log(`${verified.label}: accueil, formulaires et profil de connexion vérifiés en GET sans soumission (${verified.attempts} tentative(s)); une version Worker stable à 100 % (${verified.deployment.id}).`);
   for (const key of ['home', 'signup', 'login']) console.log(`${key}: ${verified[key]}`);
   if (process.env.GITHUB_OUTPUT) {
-    appendFileSync(process.env.GITHUB_OUTPUT, `worker_version_id=${expectedWorkerVersionId}\ndeployment_id=${verified.deployment.id}\n`);
+    appendVerifiedWorkerOutput(process.env.GITHUB_OUTPUT, expectedWorkerVersionId, verified);
   }
 }
