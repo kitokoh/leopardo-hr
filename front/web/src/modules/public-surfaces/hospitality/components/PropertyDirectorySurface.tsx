@@ -1,3 +1,4 @@
+import { surfaceLocaleHref } from '../../kernel/domain/surface-locale-href';
 import { getSurfaceDiscoveryCopy, SURFACE_LISTINGS_ID } from '../../copy/discovery-copy';
 import Link from 'next/link';
 
@@ -55,6 +56,7 @@ export function PropertyDirectorySurface({
 
       <main id={SURFACE_LISTINGS_ID} tabIndex={-1} style={{ maxWidth: '72rem', margin: '0 auto', padding: '2rem 1.25rem 4rem' }}>
         <SurfaceSearchBar
+          locale={locale}
           identity={identity}
           basePath={identity.basePath}
           defaultQuery={searchParams?.q}
@@ -83,7 +85,7 @@ export function PropertyDirectorySurface({
           <SurfaceGrid min="20rem">
             {result.cards.map(({ entry, meta }) => (
               <SurfaceCard key={entry.slug} as="li" interactive identity={identity}>
-                <Link href={`${identity.basePath}/${entry.slug}`} data-surface-card-link="">
+                <Link href={surfaceLocaleHref(`${identity.basePath}/${entry.slug}`, locale)} data-surface-card-link="">
                   <strong
                     style={{
                       fontSize: '1.15rem',
@@ -122,6 +124,7 @@ export function PropertyDirectorySurface({
 
         {result.state === 'ready' ? (
           <SurfacePagination
+            locale={locale}
             identity={identity}
             basePath={identity.basePath}
             page={result.page}

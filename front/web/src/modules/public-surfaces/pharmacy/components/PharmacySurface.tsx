@@ -1,3 +1,4 @@
+import { surfaceLocaleHref } from '../../kernel/domain/surface-locale-href';
 import { getSurfaceDiscoveryCopy, SURFACE_LISTINGS_ID } from '../../copy/discovery-copy';
 import Link from 'next/link';
 
@@ -61,6 +62,7 @@ export function PharmacySurface({
         {/* #9697 — la recherche est le geste premier d'une pharmacie de
             proximité : on cherche une ville, pas un catalogue. */}
         <SurfaceSearchBar
+          locale={locale}
           identity={identity}
           basePath={identity.basePath}
           defaultQuery={searchParams?.q}
@@ -90,7 +92,7 @@ export function PharmacySurface({
             {result.cards.map(({ pharmacy, duty }) => (
               <SurfaceCard key={pharmacy.slug} as="li" interactive identity={identity}>
                 <Link
-                  href={`${identity.basePath}/${pharmacy.slug}`}
+                  href={surfaceLocaleHref(`${identity.basePath}/${pharmacy.slug}`, locale)}
                   data-surface-card-link=""
                 >
                   {/* La garde passe AVANT le nom : c'est le critère de choix. */}
@@ -143,6 +145,7 @@ export function PharmacySurface({
 
         {result.state === 'ready' ? (
           <SurfacePagination
+            locale={locale}
             identity={identity}
             basePath={identity.basePath}
             page={result.page}
