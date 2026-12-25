@@ -17,6 +17,8 @@ Toutes les évolutions notables de ce projet sont documentées dans ce fichier.
 
 ### CI et dépendances de développement
 
+- #9978 / #7961 — Le jalon de baseline PHPStan a été recalé sur la mesure du 25/12/2026 : 2 383 occurrences après une baisse de 194 en quatre semaines. L’objectif reste -30 % (2 577 -> 1 804) avec une échéance au 19/03/2027; le cliquet anti-croissance reste inchangé.
+
 - Les actions GitHub de lint, sécurité, analyse PHP et Flutter, ainsi que Lighthouse, utilisent des versions maintenues.
 - #10687 — JSDOM et ses types passent aux versions qui résolvent `parse5` 8.1.1; les versions Node prises en charge sont précisées pour garder Jest et JSDOM compatibles.
 - #10751 — L’administration web et le serveur MCP épinglent des versions corrigées de `postcss-selector-parser` 7.2.1, `semver` 7.8.6 et Hono 4.13.28; les audits npm des deux paquets ne signalent plus de vulnérabilité.
