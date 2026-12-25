@@ -3,6 +3,9 @@
 Toutes les évolutions notables de ce projet sont documentées dans ce fichier.
 
 ## [Unreleased] — isolation tenant et idempotence des paiements
+### Verinox — listes de compte client
+
+- Les listes d’invitations et d’exports Verinox stabilisent l’ordre à date égale; le test de charge par collection couvre les comptes, invitations et export complet du client (#10718).
 ### Encaissements tenant
 
 - Les factures émises conservent dans leurs métadonnées chiffrées les coordonnées de règlement actives du tenant. Les PDF affichent l’IBAN et/ou le numéro mobile money avec leurs libellés traduits; un changement de profil ne modifie pas les factures déjà envoyées (#7727).
