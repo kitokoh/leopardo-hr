@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs'; { tmpdir } from 'node:os'; { join } from 'node:path';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { surfaceConfig, surfacePlan, httpsOrigin } from './plan-surface-release.mjs';
 import { smokeSurface, smokeSurfaceWithRetry } from './smoke-professional-surface.mjs';
 import { requireExpectedWorkerVersion, requireSingleVersionFullTraffic, selectActiveWorkerDeployment } from './read-active-worker-deployment.mjs';
