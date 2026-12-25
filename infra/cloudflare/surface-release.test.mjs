@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { readFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs'; { tmpdir } from 'node:os'; { join } from 'node:path';
 import { surfaceConfig, surfacePlan, httpsOrigin } from './plan-surface-release.mjs';
 import { smokeSurface, smokeSurfaceWithRetry } from './smoke-professional-surface.mjs';
 import { requireExpectedWorkerVersion, requireSingleVersionFullTraffic, selectActiveWorkerDeployment } from './read-active-worker-deployment.mjs';
-import { readActiveWorkerDeployment, verifyPublishedSurface } from './verify-published-surface.mjs';
+import { appendVerifiedWorkerOutput, readActiveWorkerDeployment, verifyPublishedSurface } from './verify-published-surface.mjs';
 import {
   createWorkerPublicationReceipt,
   requireReceiptWorkerActive,
@@ -334,6 +334,41 @@ test('publication receipts reject incorrect run, attempt, source, Worker or acti
   ]) assert.throws(() => requireReceiptWorkerActive(deployment, receipt), /ne reçoit pas 100 %/);
 });
 
+test('GitHub output is written only after the exact Worker version stays stable through smoke', () => {
+  const directory = mkdtempSync(join(tmpdir(), 'cloudflare-reconcile-output-'));
+  const outputPath = join(directory, 'github-output.txt');
+  const deployment = {
+    id: '91000000-0000-4000-b000-000000000051',
+    versions: [{ version_id: '91000000-0000-4000-b000-000000000052', percentage: 100 }],
+  };
+  const snapshot = { id: deployment.id, versions: deployment.versions.map((version) => ({ ...version })) };
+  const verification = { attempts: 2, deployment, snapshots: [snapshot, snapshot] };
+  const expected = `worker_version_id=${deployment.versions[0].version_id}\ndeployment_id=${deployment.id}\n`;
+
+  try {
+    appendVerifiedWorkerOutput(outputPath, deployment.versions[0].version_id, verification);
+    assert.equal(readFileSync(outputPath, 'utf8'), expected);
+
+    assert.throws(() => appendVerifiedWorkerOutput(
+      outputPath, '91000000-0000-4000-b000-000000000053', verification,
+    ), /ne correspond pas au reçu/);
+    const changedDeployment = {
+      id: '91000000-0000-4000-b000-000000000054',
+      versions: deployment.versions.map((version) => ({ ...version })),
+    };
+    assert.throws(() => appendVerifiedWorkerOutput(outputPath, deployment.versions[0].version_id, {
+      ...verification,
+      snapshots: [snapshot, changedDeployment],
+    }), /a changé pendant la preuve/);
+    assert.throws(() => appendVerifiedWorkerOutput(outputPath, deployment.versions[0].version_id, {
+      ...verification,
+      attempts: 3,
+    }), /Preuve smoke incomplète/);
+    assert.equal(readFileSync(outputPath, 'utf8'), expected, 'un rejet ne doit ajouter aucune sortie');
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
+});
 test('GitHub Deployment registration is ordered after exact publication proof and smoke', () => {
   const deployWorkflow = readFileSync(new URL('../../.github/workflows/deploy-prod.yml', import.meta.url), 'utf8');
   const reconcileWorkflow = readFileSync(new URL('../../.github/workflows/reconcile-cloudflare-surface.yml', import.meta.url), 'utf8');
