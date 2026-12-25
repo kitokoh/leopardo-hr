@@ -2,7 +2,7 @@
 
 État vérifié le 24 décembre 2026 à 11:15 UTC dans le panneau Verinox, le dépôt, les contrôles DNS et GitHub.
 Le registre initial #10703 a été livré par la PR #10704 et l’issue est fermée. Le suivi fonctionnel continue dans #10702 et les issues liées ci-dessous.
-Dernière réconciliation des fusions et des CI GitHub : 24 décembre 2026, 11:15 UTC.
+Dernière réconciliation des fusions et des CI GitHub : 24 décembre 2026, 14:09 UTC.
 Ce plan ne déclenche aucun déploiement.
 
 ## But de la nouvelle version
@@ -43,6 +43,10 @@ Le code courant contient déjà dans l’admin :
 
 Leur interface et leurs routes API existent dans front/admin-dashboard et api. Le fournisseur SSO réellement configuré, les identifiants OAuth, les URL de retour autorisées, l’envoi réel des messages de récupération et la recette de bout en bout restent à vérifier avec les configurations de test. Google et Microsoft sont les seuls fournisseurs de connexion choisis dans le catalogue actuel ; aucun troisième fournisseur n’est précisé. Ne pas déclarer ces parcours opérationnels en production sur la seule présence des écrans.
 
+Le catalogue d’offres Billing partagé se paramètre également depuis l’admin : prix mensuel/annuel, limites d’employés, fonctionnalités, durée d’essai de 0 à 365 jours, activation et archivage. Cela ne met pas encore en œuvre la gratuité Verinox unique de douze mois par entité juridique, le vendeur, les taxes, les remboursements ni le renouvellement sans conversion automatique; ces règles restent dans #10665/#10666 et le checkout demeure fermé.
+
+Le modèle Verinox actuel conserve un nom légal facultatif, mais aucun identifiant d’entreprise vérifié; un nom seul ne permet pas de garantir l’unicité par entité juridique. Avant d’accorder l’année gratuite, il faudra choisir entre une validation opérateur auditée ou une référence d’immatriculation propre au pays, puis fixer la minimisation et la conservation de cette donnée.
+
 ### Frontières du monorepo
 
 Les limites entre vitrine publique, console client, console opérateur, front parapluie et backend sont déjà consignées dans ARCHITECTURE.md et le registre des workspaces. Garder ces espaces, sessions, routes et builds isolés. Les fronts ne lisent pas directement les tables de modules. Cette décision ne demande pas un second backend Verinox.
@@ -54,7 +58,7 @@ Après les fusions vérifiées le 24 décembre, les issues suivantes restent ouv
 | Issue | Travail restant |
 | --- | --- |
 | #10721 | Vérifier la version livrée et les parcours du socle après le correctif Composer |
-| #10758 | Finaliser la PR brouillon #10759 sur l’intervalle mensuel semi-ouvert et valider les contrôles |
+| #10758 | Corriger les échecs Backend de la PR #10759 puis valider les contrôles |
 | #10756 | Finaliser la PR #10757 sur le tri déterministe des sites et postes et valider les contrôles |
 | #10702 | Étendre l’app mobile client aux services, e-mail professionnel et facturation |
 | #10738 | Réconcilier les anciennes publications Daryli/Rimaya après vérification de la version Worker active |
@@ -94,11 +98,15 @@ La PR #10739 est fusionnée au commit `8a0e28769f8a0a8efd8a22a01d627d7705dd1da3`
 
 #10755 a été fusionnée au commit `346b25ccec95aaa8e54214d083c2df1b6c100378` et ferme #10753. L’inscription Zeat reste inactive jusqu’à la capture du pack; le HTML serveur est couvert sans JavaScript et le test synthétique confirme le pack exact lors de la soumission. Les huit jobs Vercel et le job Render ont sauté; la couverture backend post-fusion a réussi.
 
-#10737 reste ouverte sur le head `b70c7fda61efdbcd5a157c32a87b5d177e14ed1f`. La première tentative Backend a échoué sur `PlatformPageModerationTest` (`meta.tenants_scanned`: 13 au lieu de 2), un test hors des fichiers modifiés par cette PR. La tentative 2 du job Backend est en cours; la fusion attend son résultat et la remise à niveau sur `main`.
+#10760 a été fusionnée au commit `1eaa197ac905bc90b96de2568eafdbd9fd0046db`; elle réconcilie le registre avec les fusions et contrôles observés. Ses contrôles PR étaient verts (19 réussis, 22 sautés). Le workflow post-fusion `Deploy - Leopardo` a réussi avec le job Render sauté; aucune publication n’a eu lieu.
 
-#10757 reste ouverte et ferme #10756. Elle impose l’identifiant comme second critère de tri des sites et postes homonymes; son contrôle Backend et sa couverture backend sont encore en attente au relevé. Ses fichiers ne recouvrent pas ceux de #10737, hormis le changelog.
+#10762 a été fusionnée au commit `4601a84b261e16d0588d2e71b2c90f721022ac5e` et ferme #10761. La CI vérifie une promotion/rollback Compose avec des images BusyBox publiques et un projet isolé; le run post-fusion a sauté Render. Cette preuve ne remplace pas la recette VDS réelle de #10646 et n’a rien déployé.
 
-#10759 reste en brouillon et ferme #10758. Elle remplace l’intervalle inclusif par une borne de fin exclusive pour ne pas compter le premier instant du mois suivant. Les contrôles de rapport d’état, ratio fix/feat et quota de merges restent en attente au relevé; la PR demande aussi la validation isolée de base de données avant fusion.
+#10737 reste ouverte sur le head `9f04a38bd801d8f3bdd41e702da80defd01dd9cf`. Les anciens échecs venaient de deux fixtures Backend : l’attente de scan des sociétés a été rendue dynamique, et le schéma de secours de `MetricsAccessTest` inclut maintenant `platform_role`. La CI de ce head compte 27 contrôles verts, 2 en attente et 20 sautés au relevé; la fusion attend le Backend complet vert.
+
+#10757 reste ouverte et ferme #10756. Elle impose l’identifiant comme second critère de tri des sites et postes homonymes; 38 contrôles sont verts, la couverture Backend reste en attente et 21 contrôles sont sautés au relevé. Ses fichiers ne recouvrent pas ceux de #10737, hormis le changelog.
+
+#10759 est sortie du brouillon et ferme #10758. Elle remplace l’intervalle inclusif par une borne de fin exclusive pour ne pas compter le premier instant du mois suivant. Son Backend échoue actuellement sur deux tests hors de son diff : le scan des sociétés de #10737 et le schéma de secours `super_admins` sans `platform_role`. Les correctifs de fixtures sont poussés dans #10737; #10759 attend une CI verte après leur intégration dans `main`.
 
 #10733 reste une PR brouillon liée à #10702 : le contrat de lecture client, l’API et le premier écran mobile fail-closed sont présents. Ses 102 contrôles applicables sont verts au relevé; la PR reste en brouillon et cela ne prouve pas de données réelles de services, d’e-mail ou de facturation. Aucun checkout mobile ni SDK local n’a été touché.
 
@@ -298,7 +306,9 @@ Le connecteur SMTP tenant est ajouté pour les notifications d’employés et, s
 La verticale voyage peut également adresser les notifications de réservation par WhatsApp via le connecteur actif du tenant, uniquement si le registre de consentement comporte un opt-in WhatsApp non révoqué pour le numéro du voyageur. Les messages utilisent le modèle Utility configuré, sans contenu financier, et le journal de livraison distingue succès, échec et absence de configuration. Les parcours d’autres verticales marketplace ne sont pas encore raccordés à ce canal.
 Le poste local peut maintenant lancer les trois surfaces Verinox avec `npm run dev:verinox` depuis `front/web` : vitrine `http://localhost:3020`, console client `http://localhost:3021`, console opérateur `http://localhost:3022`. Le lanceur pointe par défaut vers l’API Docker locale, reste lié à `127.0.0.1` et conserve fermés le contact, les invitations et le changement d’adresse e-mail. Vérification du 19 décembre : page publique, recherche de domaine et pages de connexion client/opérateur répondent toutes en HTTP 200; les deux racines privées redirigent vers leur connexion.
 
-Le contrôle du site de référence le 19 décembre a aussi relevé des URL publiques pour les variantes Windows, revendeur, colocation, SSL, procédures et transfert de domaines. Les redirections permanentes ont été complétées vers la rubrique équivalente ou les coordonnées Verinox lorsque le produit n’a pas encore de fiche raccordée. `/panel` et `/panel/giris` mènent à la console client indépendante. Le build public et le smoke ciblé passent : 23 routes, 35 redirections, refus des mutations de contact d’origine étrangère, sitemap et robots. Les anciennes URL internes du panneau (factures, DNS, services, etc.) ne sont pas redirigées tant que leur parité n’existe pas; les implémenter reste requis avant toute bascule complète.
+Le 24 décembre, `npm ci` a installé les dépendances web (678 paquets, zéro vulnérabilité signalée). `npm run dev:verinox` démarre les trois surfaces : la vitrine répond en HTTP 200 et les consoles redirigent vers `/giris` (HTTP 200). Le conteneur `leopardo-api` est déclaré sain par un contrôle qui vérifie seulement l’ouverture du port 8000; la requête HTTP `/up` expire sans réponse. La vérification locale de l’API et des parcours connectés reste donc bloquée.
+
+Le contrôle du site de référence le 19 décembre a aussi relevé des URL publiques pour les variantes Windows, revendeur, colocation, SSL, procédures et transfert de domaines. Les redirections permanentes ont été complétées vers la rubrique équivalente ou les coordonnées Verinox lorsque le produit n’a pas encore de fiche raccordée. `/panel` et `/panel/giris` mènent à la console client indépendante. Le smoke public couvre maintenant les routes profondes observées : `/panel/hizmetler[/:id]`, `/panel/faturalar[/:invoice]`, `/panel/resmi-faturalar`, `/panel/hesap-hareketleri`, `/panel/kartlarim`, `/panel/fiyat-teklifleri`, `/panel/alan-adlari[/:domain]`, `/panel/bakiye`, `/panel/bildirimler`, `/panel/destek[/yeni|/:ticket]`, `/panel/yorumlar`, `/panel/yorum-odul`, `/panel/carkifelek` et `/panel/alan-adi-pazari`. Il vérifie aussi le filtrage des paramètres de requête et la conservation d’un identifiant de service valide pour une demande de support. Le smoke de la console valide le retour local sûr, l’exigence de session et les routes inconnues; les notifications rejoignent la boîte existante et les fonctions sans écran client affichent explicitement leur indisponibilité. Cela couvre la compatibilité de navigation, pas la parité des commandes, paiements, domaines ou services : aucune action d’achat n’a été observée ni activée. Le smoke des deux origines avec une session client réelle attend encore DNS, accès de recette et fenêtre de bascule; aucun déploiement n’a été lancé.
 
 ### Vérifications web supplémentaires — 21 décembre 2026
 
