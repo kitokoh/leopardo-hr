@@ -135,6 +135,9 @@ jobs:
       - name: VDS release image resolver regression tests (#10646)
         run: bash dev-hub/tools/tests/fetch-release-image.test.sh
 
+      - name: Cloudflare surface release contract regression tests (#10764)
+        run: node --test infra/cloudflare/surface-release.test.mjs
+
       # check-duplicate-routes.sh (issue #5577) exécute `php artisan route:list`
       # — sans vendor/ le pipeline échoue en 255 (constat #5698, audit 2026-08-27).
       - name: Setup PHP + Composer (duplicate routes guard)
