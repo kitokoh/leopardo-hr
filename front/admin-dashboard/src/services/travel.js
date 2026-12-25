@@ -145,9 +145,37 @@ export function renewAdvert(id, payload) {
   return api.post(`/travel/adverts/${id}/renew`, payload)
 }
 
-/** GET /travel/advert-types|advert-positions|advert-prices (listes nues). */
-export function listAdvertCatalog(resource) {
-  return api.get(`/travel/${resource}`)
+/**
+ * GET /travel/advert-types|advert-positions|advert-prices.
+ * Suit chaque curseur pour conserver le catalogue complet côté dashboard tout
+ * en gardant chaque réponse API bornée.
+ */
+export async function listAdvertCatalog(resource) {
+  const rows = []
+  const seenCursors = new Set()
+  let cursor = null
+
+  while (true) {
+    const response = await api.get(`/travel/${resource}`, { params: cursor ? { cursor } : {} })
+    rows.push(...travelList(response))
+
+    const meta = travelMeta(response)
+    const nextCursor = meta.next_cursor || null
+    if (!nextCursor) {
+      if (meta.has_more === true) {
+        throw new Error(`Le catalogue ${resource} annonce une page suivante sans curseur.`)
+      }
+      break
+    }
+    if (seenCursors.has(nextCursor)) {
+      throw new Error(`Le catalogue ${resource} a renvoyé un curseur répété.`)
+    }
+
+    seenCursors.add(nextCursor)
+    cursor = nextCursor
+  }
+
+  return { data: { data: rows } }
 }
 
 /** POST /travel/advert-types|advert-positions (création). */
