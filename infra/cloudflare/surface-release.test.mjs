@@ -363,7 +363,11 @@ test('GitHub Deployment registration is ordered after exact publication proof an
   assert.ok(planStep >= 0 && publishStep > planStep);
   assert.match(deployWorkflow.slice(planStep, publishStep), /node --test infra\/cloudflare\/surface-release\.test\.mjs/);
   assert.match(deployWorkflow.slice(planStep, publishStep), /node infra\/cloudflare\/plan-surface-release\.mjs/);
-  const deployProof = deployWorkflow.indexOf('- name: Verify professional entrypoints');
+  const surfaceJobStart = deployWorkflow.indexOf('  deploy-surfaces-prod:');
+  const surfaceJob = deployWorkflow.slice(surfaceJobStart, surfaceJobStart + 900);
+  assert.match(surfaceJob, /needs: \[verify,/);
+  assert.match(surfaceJob, /needs\.verify\.result == 'success'/);
+  assert.match(surfaceJob, /fromJSON\(needs\.verify\.outputs\.matrix/);  const deployProof = deployWorkflow.indexOf('- name: Verify professional entrypoints');
   const deployReceipt = deployWorkflow.indexOf('- name: Create exact Cloudflare publication receipt');
   const deployUpload = deployWorkflow.indexOf('- name: Upload exact Cloudflare publication receipt');
   const deployRegister = deployWorkflow.indexOf('- name: Register GitHub Deployment (surface-${{ matrix.vertical }})');
