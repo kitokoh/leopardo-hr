@@ -1048,4 +1048,4 @@ accessible du contrôle, donc le test.
 
 - `GET /api/v1/travel/advert-positions` garde le filtre de société, renvoie au plus 50 éléments par réponse et ordonne par `code`, puis `id`; `meta.next_cursor` et `meta.has_more` portent la suite.
 - Le dashboard suit les curseurs jusqu’à la dernière page avant de rendre le catalogue. Un indicateur `has_more` sans curseur est une erreur visible, pas une liste partielle silencieuse.
-- Le test API crée 64 positions et une position d’une autre société : les deux pages doivent rendre les 64 codes dans l’ordre, sans doublon ni ligne étrangère. Le test Vitest couvre le parcours multi-page, la compatibilité avec les anciens catalogues non paginés et les métadonnées invalides.
+- Le test API crée 64 positions et une position d’une autre société : les deux pages doivent rendre les 64 codes dans l’ordre, sans doublon ni ligne étrangère. Le scénario Playwright `e2e/travel-content.spec.js` sert deux pages simulées et vérifie que les positions des deux pages apparaissent dans le dashboard.
