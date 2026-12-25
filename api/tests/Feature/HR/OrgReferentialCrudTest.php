@@ -5,6 +5,7 @@ namespace Tests\Feature\HR;
 use App\Core\Auth\Domain\Models\Employee;
 use App\Core\Tenant\Domain\Models\Company;
 use App\Modules\HR\Domain\Models\Department;
+use App\Modules\HR\Domain\Models\Position;
 use Illuminate\Support\Facades\Hash;
 use Laravel\Sanctum\Sanctum;
 use Tests\RefreshTenantDatabase;
@@ -40,6 +41,44 @@ class OrgReferentialCrudTest extends TestCase
             ->assertJsonPath('message', __('errors.DEPARTMENT_DELETED'));
 
         $this->assertDatabaseMissing('departments', ['id' => $departmentId]);
+    }
+
+    public function test_position_selector_is_complete_stable_and_scoped_by_company_and_department(): void
+    {
+        [$other, $otherManager] = $this->createActors();
+        [$company, $manager] = $this->createActors();
+        app()->instance('current_company', $other);
+        $foreign = $this->createDepartment($other->id, 'Atelier', $otherManager);
+        Position::query()->create([
+            'company_id' => $other->id,
+            'department_id' => $foreign->id,
+            'name' => 'Technicien',
+        ]);
+
+        app()->instance('current_company', $company);
+        Sanctum::actingAs($manager);
+        $workshop = $this->createDepartment($company->id, 'Atelier', $manager);
+        $office = $this->createDepartment($company->id, 'Bureau', null);
+        $ids = [];
+        foreach (range(1, 64) as $i) {
+            $ids[] = Position::query()->create([
+                'company_id' => $company->id,
+                'department_id' => $workshop->id,
+                'name' => 'Technicien',
+            ])->id;
+        }
+        $first = Position::query()->create([
+            'company_id' => $company->id,
+            'department_id' => $office->id,
+            'name' => 'Assistant',
+        ]);
+
+        $all = $this->getJson('/api/v1/positions')->assertOk()->assertJsonCount(65, 'data');
+        $this->assertSame([$first->id, ...$ids], array_column($all->json('data'), 'id'));
+
+        $filtered = $this->getJson('/api/v1/positions?department_id='.$workshop->id)
+            ->assertOk()->assertJsonCount(64, 'data');
+        $this->assertSame($ids, array_column($filtered->json('data'), 'id'));
     }
 
     public function test_manager_principal_crud_positions(): void

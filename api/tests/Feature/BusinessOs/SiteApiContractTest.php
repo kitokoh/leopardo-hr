@@ -202,6 +202,27 @@ class SiteApiContractTest extends TestCase
         $this->assertNotContains('CHEZ-B', $codes);
     }
 
+    public function test_site_selector_returns_all_homonyms_in_id_order_after_sorting_by_name(): void
+    {
+        $this->asTenant($this->company, $this->manager);
+        $ids = [];
+        foreach (range(1, 64) as $i) {
+            $ids[] = Site::query()->create([
+                'company_id' => $this->company->id,
+                'name' => 'Nord',
+                'code' => 'NORD-'.$i,
+            ])->id;
+        }
+        $first = Site::query()->create([
+            'company_id' => $this->company->id,
+            'name' => 'Centre',
+            'code' => 'CENTRE',
+        ]);
+
+        $response = $this->getJson('/api/v1/sites')->assertOk()->assertJsonCount(65, 'data');
+        $this->assertSame([$first->id, ...$ids], array_column($response->json('data'), 'id'));
+    }
+
     public function test_invalid_status_is_rejected(): void
     {
         $this->asTenant($this->company, $this->manager);

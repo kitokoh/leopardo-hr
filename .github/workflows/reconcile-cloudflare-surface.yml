@@ -57,6 +57,7 @@ jobs:
             infra/cloudflare/worker-publication-receipt.mjs
             infra/cloudflare/historical-worker-publication-receipts.json
             infra/cloudflare/plan-surface-release.mjs
+            infra/cloudflare/surface-smoke-contracts.mjs
             infra/cloudflare/read-active-worker-deployment.mjs
             infra/cloudflare/smoke-professional-surface.mjs
             infra/cloudflare/verify-published-surface.mjs

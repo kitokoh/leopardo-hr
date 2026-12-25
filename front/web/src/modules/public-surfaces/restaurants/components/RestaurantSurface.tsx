@@ -1,3 +1,4 @@
+import { surfaceLocaleHref } from '../../kernel/domain/surface-locale-href';
 import { SURFACE_LISTINGS_ID } from '../../copy/discovery-copy';
 import Link from 'next/link';
 
@@ -78,7 +79,7 @@ export function RestaurantSurface({
                   return (
                     <SurfaceCard key={restaurant.slug} as="li" interactive identity={identity}>
                       <Link
-                        href={`${identity.basePath}/${restaurant.slug}`}
+                        href={surfaceLocaleHref(`${identity.basePath}/${restaurant.slug}`, locale)}
                         data-surface-card-link=""
                       >
                         <div
