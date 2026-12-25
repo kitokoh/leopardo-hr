@@ -63,6 +63,8 @@ release_version_is_valid() {
 # result means an initial deployment or no healthy current API. Never resolve
 # a legacy marker/tag against the registry: it may have been rewritten.
 release_previous_api() {
+  # Tests use a disposable project. Production keeps the fixed default.
+  local project=${3:-leopardo}
   local base=$1 repo=$2 marker='' marker_version='' output cid health image_id version pinned marker_id=''
   if [[ -r "$base/current/.leopardo-api-image" ]]; then
     marker=$(<"$base/current/.leopardo-api-image")
@@ -71,7 +73,7 @@ release_previous_api() {
     marker_version=${marker_version#v}
   fi
 
-  output=$(docker ps --filter 'label=com.docker.compose.project=leopardo' \
+  output=$(docker ps --filter "label=com.docker.compose.project=$project" \
     --filter 'label=com.docker.compose.service=api' --filter 'status=running' --format '{{.ID}}') || return 1
   cid=${output%%$'\n'*}
   health=''
