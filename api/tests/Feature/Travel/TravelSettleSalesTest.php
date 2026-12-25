@@ -101,6 +101,51 @@ class TravelSettleSalesTest extends TestCase
         );
     }
 
+    public function test_adjacent_months_do_not_double_count_midnight_payments(): void
+    {
+        $this->addPayment(PaymentStatus::CONFIRMED, 100, '2031-01-01 00:00:00');
+        $this->addPayment(PaymentStatus::CONFIRMED, 200, '2031-01-31 23:59:59');
+        $this->addPayment(PaymentStatus::CONFIRMED, 300, '2031-02-01 00:00:00');
+        $this->addPayment(PaymentStatus::REFUNDED, 50, '2031-01-31 23:59:59');
+        $this->addPayment(PaymentStatus::REFUNDED, 75, '2031-02-01 00:00:00');
+
+        $events = fn () => TravelOutboxEvent::query()
+            ->where('company_id', $this->company->id)
+            ->where('event_type', 'travel.sales.settled.v1');
+
+        self::assertSame(0, Artisan::call('travel:settle-sales', [
+            '--company' => (string) $this->company->id,
+            '--period' => '2031-01',
+        ]));
+        $january = $events()->sole();
+        self::assertSame('2031-01', $january->payload_redacted['period']);
+        self::assertSame(2, $january->payload_redacted['confirmed_count']);
+        self::assertSame(300, $january->payload_redacted['confirmed_total_minor']);
+        self::assertSame(1, $january->payload_redacted['refunded_count']);
+        self::assertSame(50, $january->payload_redacted['refunded_total_minor']);
+
+        $this->travel(60)->seconds();
+        self::assertSame(0, Artisan::call('travel:settle-sales', [
+            '--company' => (string) $this->company->id,
+            '--period' => '2031-01',
+        ]));
+        $replayed = $events()->sole();
+        self::assertSame($january->id, $replayed->id);
+        self::assertSame($january->idempotency_key, $replayed->idempotency_key);
+        self::assertSame($january->payload_redacted, $replayed->payload_redacted);
+
+        self::assertSame(0, Artisan::call('travel:settle-sales', [
+            '--company' => (string) $this->company->id,
+            '--period' => '2031-02',
+        ]));
+        self::assertSame(2, $events()->count());
+        $february = $events()->where('payload_redacted->period', '2031-02')->sole();
+        self::assertSame(1, $february->payload_redacted['confirmed_count']);
+        self::assertSame(300, $february->payload_redacted['confirmed_total_minor']);
+        self::assertSame(1, $february->payload_redacted['refunded_count']);
+        self::assertSame(75, $february->payload_redacted['refunded_total_minor']);
+    }
+
     public function test_new_payment_on_same_period_updates_synthesis(): void
     {
         $this->addPayment(PaymentStatus::CONFIRMED, 10000);
