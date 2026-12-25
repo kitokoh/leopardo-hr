@@ -1,3 +1,4 @@
+import { surfaceLocaleHref } from '../../kernel/domain/surface-locale-href';
 import { getSurfaceDiscoveryCopy, SURFACE_LISTINGS_ID } from '../../copy/discovery-copy';
 import Link from 'next/link';
 
@@ -66,6 +67,7 @@ export function MobilitySurface({
         {/* #9697 — une course se cherche par ville : la barre de recherche est
             le premier contrôle, avant la liste des opérateurs. */}
         <SurfaceSearchBar
+          locale={locale}
           identity={identity}
           basePath={identity.basePath}
           defaultQuery={searchParams?.q}
@@ -103,7 +105,7 @@ export function MobilitySurface({
             {result.cards.map(({ operator, meta, currency }) => (
               <SurfaceCard key={operator.slug} as="li" interactive identity={identity}>
                 <Link
-                  href={`${identity.basePath}/${operator.slug}`}
+                  href={surfaceLocaleHref(`${identity.basePath}/${operator.slug}`, locale)}
                   data-surface-card-link=""
                   style={{
                     display: 'flex',
@@ -152,6 +154,7 @@ export function MobilitySurface({
 
         {result.state === 'ready' ? (
           <SurfacePagination
+            locale={locale}
             identity={identity}
             basePath={identity.basePath}
             page={result.page}
