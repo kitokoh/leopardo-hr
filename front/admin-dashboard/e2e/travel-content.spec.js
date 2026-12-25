@@ -96,7 +96,7 @@ test.describe('Contenu & annonces travel (TRAVEL-911)', () => {
     await page.getByRole('button', { name: 'Annonces' }).first().click()
     // Sous-onglet par défaut « Types » : le référentiel est affiché.
     await expect(page.getByText('Sponsoring')).toBeVisible()
-    await page.getByRole('button', { name: 'Positions' }).click()
+    await page.getByRole('button', { name: 'Emplacements' }).click()
     await expect(page.getByText('Position première page')).toBeVisible()
     await expect(page.getByText('Position deuxième page')).toBeVisible()
     // Sous-onglet « Annonces » : le cycle de vie se charge.
