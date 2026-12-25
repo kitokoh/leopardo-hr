@@ -29,7 +29,7 @@ final class VerinoxCustomerDataExportController extends Controller
             return new JsonResponse(['error' => 'Current password is invalid or unavailable.'], 422);
         }
         $payload = DB::connection()->transaction(function (Connection $connection) use ($request, $user): array {
-            if ($connection->getDriverName() === 'pgsql') {
+            if ($connection->getDriverName() === 'pgsql' && $connection->transactionLevel() === 1) {
                 $connection->statement('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ');
             }
             $memberships = VerinoxCustomerAccountMember::query()->with('account:id,display_name,legal_name,status,default_currency')
@@ -41,7 +41,7 @@ final class VerinoxCustomerDataExportController extends Controller
                 })->orderBy('id')->get();
             $tickets = VerinoxSupportTicket::query()->with(['messages' => static fn ($query) => $query
                 ->where('sender_type', 'customer')->where('sender_id', (string) $user->getKey())->orderBy('id')])
-                ->where('created_by_user_id', $user->getKey())->orderBy('created_at')->get();
+                ->where('created_by_user_id', $user->getKey())->orderBy('created_at')->orderBy('id')->get();
             $preferenceValue = DB::table('verinox_notification_preferences')
                 ->where('user_id', $user->getKey())->value('support_email_enabled');
             $whatsAppPreferenceValue = DB::table('verinox_notification_preferences')
