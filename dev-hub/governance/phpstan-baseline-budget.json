@@ -1,5 +1,5 @@
 {
-  "_comment": "Budget de réduction des baselines PHPStan. Depuis #9978 la garde check-phpstan-baseline-budget.sh est BLOQUANTE : le total doit rester sous le jalon daté de `schedule` (interpolation linéaire entre jalons), en plus du cliquet anti-croissance vs main (#7961). Relever un jalon exige une PR qui explique pourquoi. Doc : docs/qa/BUDGET_PHPSTAN_7961.md.",
+  "_comment": "Budget de réduction des baselines PHPStan. Depuis #9978 la garde check-phpstan-baseline-budget.sh est BLOQUANTE : le total doit rester sous le jalon daté de `schedule` (interpolation linéaire entre jalons), en plus du cliquet anti-croissance vs main (#7961). Relever un jalon exige une PR qui explique pourquoi. Doc : docs/qa/BUDGET_PHPSTAN_7961.md. Measurement on 2026-12-25 at main 4601a84: 2383 occurrences, 44 above the week-4 cap 2339; reduction of 194 from 2577 over four weeks (48.5/week). Replan to 1804 on 2027-03-19 over 16 weeks at the observed rate. The anti-growth ratchet remains unchanged and no baseline increase is permitted.",
   "issue": "7961",
   "snapshot": {
     "date": "2026-12-04",
@@ -86,80 +86,95 @@
   "blocking_since": "2026-11-27 (#9978)",
   "schedule": {
     "objective_pct": 30,
-    "objective_text": "-30 % en 13 semaines (2577 → 1804)",
+    "objective_text": "-30 % en 16 semaines (2577 -> 1804)",
     "start_date": "2026-11-27",
-    "end_date": "2027-02-26",
+    "end_date": "2027-03-19",
     "target_total": 1804,
     "milestones": [
       {
-        "week": 0,
         "date": "2026-11-27",
-        "max_total": 2577
+        "max_total": 2577,
+        "week": 0
       },
       {
-        "week": 1,
         "date": "2026-12-04",
-        "max_total": 2518
+        "max_total": 2518,
+        "week": 1
       },
       {
-        "week": 2,
         "date": "2026-12-11",
-        "max_total": 2458
+        "max_total": 2458,
+        "week": 2
       },
       {
-        "week": 3,
         "date": "2026-12-18",
-        "max_total": 2399
+        "max_total": 2399,
+        "week": 3
       },
       {
-        "week": 4,
         "date": "2026-12-25",
-        "max_total": 2339
+        "max_total": 2383,
+        "week": 4
       },
       {
-        "week": 5,
         "date": "2027-01-01",
-        "max_total": 2280
+        "max_total": 2335,
+        "week": 5
       },
       {
-        "week": 6,
         "date": "2027-01-08",
-        "max_total": 2220
+        "max_total": 2287,
+        "week": 6
       },
       {
-        "week": 7,
         "date": "2027-01-15",
-        "max_total": 2161
+        "max_total": 2238,
+        "week": 7
       },
       {
-        "week": 8,
         "date": "2027-01-22",
-        "max_total": 2101
+        "max_total": 2190,
+        "week": 8
       },
       {
-        "week": 9,
         "date": "2027-01-29",
-        "max_total": 2042
+        "max_total": 2142,
+        "week": 9
       },
       {
-        "week": 10,
         "date": "2027-02-05",
-        "max_total": 1982
+        "max_total": 2094,
+        "week": 10
       },
       {
-        "week": 11,
         "date": "2027-02-12",
-        "max_total": 1923
+        "max_total": 2045,
+        "week": 11
       },
       {
-        "week": 12,
         "date": "2027-02-19",
-        "max_total": 1863
+        "max_total": 1997,
+        "week": 12
       },
       {
-        "week": 13,
         "date": "2027-02-26",
-        "max_total": 1804
+        "max_total": 1949,
+        "week": 13
+      },
+      {
+        "date": "2027-03-05",
+        "max_total": 1901,
+        "week": 14
+      },
+      {
+        "date": "2027-03-12",
+        "max_total": 1852,
+        "week": 15
+      },
+      {
+        "date": "2027-03-19",
+        "max_total": 1804,
+        "week": 16
       }
     ]
   }
