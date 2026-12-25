@@ -1,6 +1,7 @@
 name: Cloudflare surface release contract
 
 on:
+  workflow_dispatch:
   pull_request:
     paths:
       - '.github/workflows/cloudflare-surface-release-tests.yml'
