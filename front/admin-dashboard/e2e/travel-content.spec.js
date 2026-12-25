@@ -64,9 +64,19 @@ test.describe('Contenu & annonces travel (TRAVEL-911)', () => {
         { id: 1, code: 'sponso', label: 'Sponsoring' },
       ])) }),
     )
-    await page.route(/\/api\/v1\/travel\/advert-positions(\?.*)?$/, (route) =>
-      route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(makeList([])) }),
-    )
+    await page.route(/\/api\/v1\/travel\/advert-positions(\?.*)?$/, (route) => {
+      const cursor = new URL(route.request().url()).searchParams.get('cursor')
+      const response = cursor
+        ? {
+            data: [{ id: 22, code: 'position-second', label: 'Position deuxième page' }],
+            meta: { next_cursor: null, has_more: false, per_page: 50 },
+          }
+        : {
+            data: [{ id: 21, code: 'position-first', label: 'Position première page' }],
+            meta: { next_cursor: 'positions-page-2', has_more: true, per_page: 50 },
+          }
+      return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(response) })
+    })
     await page.route(/\/api\/v1\/travel\/advert-prices(\?.*)?$/, (route) =>
       route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(makeList([])) }),
     )
@@ -86,6 +96,9 @@ test.describe('Contenu & annonces travel (TRAVEL-911)', () => {
     await page.getByRole('button', { name: 'Annonces' }).first().click()
     // Sous-onglet par défaut « Types » : le référentiel est affiché.
     await expect(page.getByText('Sponsoring')).toBeVisible()
+    await page.getByRole('button', { name: 'Positions' }).click()
+    await expect(page.getByText('Position première page')).toBeVisible()
+    await expect(page.getByText('Position deuxième page')).toBeVisible()
     // Sous-onglet « Annonces » : le cycle de vie se charge.
     await page.getByRole('button', { name: 'Annonces' }).last().click()
     await expect(page.getByText('Annonce validée')).toBeVisible()
