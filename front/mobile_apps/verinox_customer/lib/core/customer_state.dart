@@ -33,6 +33,23 @@ final accountsProvider = FutureProvider<List<CustomerAccount>>((ref) async {
       .toList();
 });
 
+final customerWorkspaceProvider = FutureProvider.family<CustomerWorkspace, String>((
+  ref,
+  accountId,
+) async {
+  final response = await ref
+      .watch(apiClientProvider)
+      .requestWithRetry<Map<String, dynamic>>(
+        '/verinox/customer-accounts/${Uri.encodeComponent(accountId)}/workspace',
+        useUserSession: true,
+      );
+  final data = response.data?['data'];
+  if (data is! Map) {
+    throw const FormatException('Hesap çalışma alanı yanıtı geçersiz.');
+  }
+  return CustomerWorkspace.fromJson(data.cast<String, dynamic>());
+});
+
 final notificationPreferencesProvider = FutureProvider<Map<String, dynamic>>((
   ref,
 ) async {
@@ -95,6 +112,69 @@ class CustomerAccount {
         name: json['display_name']?.toString() ?? 'Verinox hesabı',
         role: json['role']?.toString() ?? 'member',
       );
+}
+
+class CustomerWorkspace {
+  const CustomerWorkspace({
+    required this.services,
+    required this.mailboxes,
+    required this.invoices,
+  });
+
+  final CustomerWorkspaceSection services;
+  final CustomerWorkspaceSection mailboxes;
+  final CustomerWorkspaceSection invoices;
+
+  factory CustomerWorkspace.fromJson(Map<String, dynamic> json) =>
+      CustomerWorkspace(
+        services: CustomerWorkspaceSection.fromJson(json['services']),
+        mailboxes: CustomerWorkspaceSection.fromJson(json['mailboxes']),
+        invoices: CustomerWorkspaceSection.fromJson(json['invoices']),
+      );
+}
+
+class CustomerWorkspaceSection {
+  const CustomerWorkspaceSection({
+    required this.status,
+    required this.reasonCode,
+    required this.items,
+  });
+
+  final String status;
+  final String? reasonCode;
+  final List<Map<String, dynamic>> items;
+  bool get available => status == 'available';
+
+  factory CustomerWorkspaceSection.fromJson(Object? value) {
+    if (value is! Map) {
+      throw const FormatException('Hesap bölümü yanıtı geçersiz.');
+    }
+    final json = value.cast<String, dynamic>();
+    final status = json['status'];
+    final rawItems = json['items'];
+    final reasonCode = json['reason_code'];
+    if (status is! String ||
+        !['available', 'unavailable'].contains(status) ||
+        rawItems is! List ||
+        (reasonCode != null && reasonCode is! String)) {
+      throw const FormatException('Hesap bölümü yanıtı geçersiz.');
+    }
+    final items = rawItems.map((row) {
+      if (row is! Map) {
+        throw const FormatException('Hesap bölümü öğesi geçersiz.');
+      }
+      return row.cast<String, dynamic>();
+    }).toList();
+    if ((status == 'available' && reasonCode != null) ||
+        (status == 'unavailable' && (reasonCode == null || items.isNotEmpty))) {
+      throw const FormatException('Hesap bölümü durumu ve verisi tutarsız.');
+    }
+    return CustomerWorkspaceSection(
+      status: status,
+      reasonCode: reasonCode as String?,
+      items: items,
+    );
+  }
 }
 
 class CustomerTicket {

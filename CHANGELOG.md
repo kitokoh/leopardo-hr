@@ -29,6 +29,7 @@ Toutes les évolutions notables de ce projet sont documentées dans ce fichier.
 ### CI et dépendances de développement
 
 - #9978 / #7961 — Le jalon de baseline PHPStan a été recalé sur la mesure du 25/12/2026 : 2 383 occurrences après une baisse de 194 en quatre semaines. L’objectif reste -30 % (2 577 -> 1 804) avec une échéance au 19/03/2027; le cliquet anti-croissance reste inchangé.
+- #10778 — Les jobs PHPStan Strict et Modules réutilisent les archives Composer avec une clé liée au hash exact de `api/composer.lock` et à PHP 8.4; l’installation et les analyses restent exécutées, sans cache `vendor` ni clé de restauration large.
 
 - Les actions GitHub de lint, sécurité, analyse PHP et Flutter, ainsi que Lighthouse, utilisent des versions maintenues.
 - #10687 — JSDOM et ses types passent aux versions qui résolvent `parse5` 8.1.1; les versions Node prises en charge sont précisées pour garder Jest et JSDOM compatibles.
@@ -51,6 +52,7 @@ Toutes les évolutions notables de ce projet sont documentées dans ce fichier.
 
 ### Vitrines publiques
 
+- #10764 — Le préflight Cloudflare vérifie Khedma par GET sur l’annuaire et le suivi candidat, refuse les doubles en-têtes/pieds de page ou une inscription professionnelle, et permet une sélection `khedma-only`.
 - #10753 — Le formulaire Zeat reste inactif jusqu’à l’hydratation et la capture validée du pack; une soumission native ne peut plus lancer le parcours avec une verticale manquante.
 - Les runbooks Gvoyage distinguent le Worker voyageurs, la route `/billets` de compatibilité et les anciens projets Vercel; les liens et les défauts observés sont datés.
 
@@ -71,6 +73,7 @@ Toutes les évolutions notables de ce projet sont documentées dans ce fichier.
 ### Verinox — refonte en cours
 
 - #10749 — Les parcours de connexion et de récupération envoient les formulaires en POST; la console réutilise la destination interne validée après connexion; une recette PostgreSQL isolée couvre l’isolation des tickets, la MFA opérateur, les notifications selon le consentement e-mail et la récupération à usage unique du même compte client.
+- L’app mobile client ouvre un espace de compte avec contrats API account-scoped pour services, boîtes e-mail et factures; seules les données vérifiées par un adaptateur sont affichées, et les sections sans fournisseur restent explicitement indisponibles (#10702).
 - Le pont des anciennes URL du panel couvre aussi les factures officielles, mouvements de compte, moyens de paiement et devis; les filtres de service et le contexte UUID d’un ticket sont conservés uniquement sur leurs routes prévues. Les écrans non migrés restent signalés sans afficher de données fictives (#10677).
 - Les notifications de réservation voyageur peuvent utiliser les connecteurs SMTP et WhatsApp actifs du tenant si le client a donné un consentement explicite non révoqué; les messages WhatsApp utilisent un modèle Utility et les résultats sont journalisés. Les autres verticales marketplace restent à raccorder.
 - Les tenants peuvent configurer un relais SMTP transactionnel pour les notifications d’employés : secrets chiffrés, TLS obligatoire, hôte DNS public épinglé, test d’authentification avant activation et remise en brouillon après modification. Les e-mails transactionnels aux clients des autres verticales restent hors périmètre.

@@ -15,6 +15,7 @@ on:
           - hospitality
           - pharmacy
           - vtc
+          - careers
       publication_run_id:
         description: Exact Deploy Production - Leopardo run that published this Worker version
         required: true
@@ -60,6 +61,7 @@ jobs:
             infra/cloudflare/surface-smoke-contracts.mjs
             infra/cloudflare/read-active-worker-deployment.mjs
             infra/cloudflare/smoke-professional-surface.mjs
+            infra/cloudflare/smoke-careers-surface.mjs
             infra/cloudflare/verify-published-surface.mjs
             infra/cloudflare/surfaces-manifest.json
 

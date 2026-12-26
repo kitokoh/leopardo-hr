@@ -8,6 +8,9 @@ export const professionalSurfaceSmokeContracts = Object.freeze({
   vtc: { homePath: '/operateurs', label: 'Rimaya', pack: 'vtc', sector: 'mobility', profil: null, loginHeading: 'Espace Mobilité' },
 });
 
-export const pendingSurfaceSmokeContracts = Object.freeze({
-  careers: 'Khedma attend la validation par le propriétaire Vitrine de son parcours GET candidat dédié.',
+export const careersSurfaceSmokeContract = Object.freeze({
+  label: 'Khedma',
+  directoryPath: '/emploi',
+  candidatePath: '/emploi/suivi',
+  candidateCompany: 'smoke-check',
 });

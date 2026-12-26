@@ -46,6 +46,7 @@ on:
           - daryli-only
           - tijaroq-daryli
           - rouvana-pharmax-rimaya
+          - khedma-only
           - preflight
         default: all
 
@@ -98,7 +99,7 @@ jobs:
           if [[ "${GITHUB_EVENT_NAME}" == "workflow_dispatch" ]]; then
             TAG="${DISPATCH_TAG}"
             if [[ -n "${FRONTEND_SHA}" ]]; then
-              case "${TARGET}" in zeat-only|gvoyage-only|zeat-gvoyage|tijaroq-only|daryli-only|tijaroq-daryli|rouvana-pharmax-rimaya) ;; *) exit 1 ;; esac
+              case "${TARGET}" in zeat-only|gvoyage-only|zeat-gvoyage|tijaroq-only|daryli-only|tijaroq-daryli|rouvana-pharmax-rimaya|khedma-only) ;; *) exit 1 ;; esac
               [[ -z "${TAG}" && "${FRONTEND_SHA}" =~ ^[0-9a-f]{40}$ ]] || {
                 echo "::error::Fournir un SHA complet seul, ou un tag seul."
                 exit 1
@@ -171,9 +172,19 @@ jobs:
               zeat-only|gvoyage-only|zeat-gvoyage) required_apps=(restaurant travel) ;;
               tijaroq-only|daryli-only|tijaroq-daryli) required_apps=(retail trade) ;;
               rouvana-pharmax-rimaya) required_apps=(hospitality pharmacy vtc) ;;
+              khedma-only) required_apps=(careers) ;;
               *) exit 1 ;;
             esac
             for app in "${required_apps[@]}"; do
+              if [[ "${app}" == careers ]]; then
+                if ! git grep -q "NEXT_PUBLIC_STANDALONE_TENANT_SURFACE: [\"']careers[\"']" "${TAG_COMMIT}" -- front/web/careers-app/next.config.ts ||
+                  ! git grep -Fq "candidatePath: '/emploi/suivi'" "${TAG_COMMIT}" -- infra/cloudflare/surface-smoke-contracts.mjs ||
+                  ! git cat-file -e "${TAG_COMMIT}:infra/cloudflare/smoke-careers-surface.mjs"; then
+                  echo "::error::Le candidat ne contient pas le contrat GET Khedma."
+                  exit 1
+                fi
+                continue
+              fi
               pack="${app}"
               if [[ "${app}" == travel ]]; then pack=agence-de-voyage; fi
               if ! git grep -q "NEXT_PUBLIC_STANDALONE_TENANT_SURFACE: [\"']${app}[\"']" "${TAG_COMMIT}" -- "front/web/${app}-app/next.config.ts" ||

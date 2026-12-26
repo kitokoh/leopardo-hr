@@ -1,6 +1,7 @@
 import { pathToFileURL } from 'node:url';
 import { httpsOrigin } from './plan-surface-release.mjs';
 import { professionalSurfaceSmokeContracts } from './surface-smoke-contracts.mjs';
+import { smokeCareersSurface } from './smoke-careers-surface.mjs';
 
 const specs = professionalSurfaceSmokeContracts;
 
@@ -108,12 +109,13 @@ export async function smokeSurfaceWithRetry(config, {
   }
 
   let lastError;
+  const smoke = config.vertical === 'careers' ? smokeCareersSurface : smokeSurface;
   for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
     onAttempt({ attempt, maxAttempts, phase: 'start' });
     let result;
     let attemptError;
     try {
-      result = await smokeSurface(config, fetcher);
+      result = await smoke(config, fetcher);
     } catch (error) {
       attemptError = error;
     }
@@ -151,6 +153,11 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const maxAttempts = Number(process.env.SURFACE_SMOKE_MAX_ATTEMPTS ?? 3);
   const retryDelayMs = Number(process.env.SURFACE_SMOKE_RETRY_DELAY_MS ?? 5_000);
   const verified = await smokeSurfaceWithRetry({ vertical, site, portal, dashboard }, { maxAttempts, retryDelayMs });
-  console.log(`${verified.label}: accueil, formulaires et profil de connexion vérifiés (GET, aucune soumission, ${verified.attempts} tentative(s))`);
-  for (const key of ['home', 'signup', 'login']) console.log(`${key}: ${verified[key]}`);
+  if (vertical === 'careers') {
+    console.log(`${verified.label}: annuaire et suivi candidat vérifiés en GET sans soumission (${verified.attempts} tentative(s)).`);
+    for (const key of ['directory', 'candidate']) console.log(`${key}: ${verified[key]}`);
+  } else {
+    console.log(`${verified.label}: accueil, formulaires et profil de connexion vérifiés (GET, aucune soumission, ${verified.attempts} tentative(s))`);
+    for (const key of ['home', 'signup', 'login']) console.log(`${key}: ${verified[key]}`);
+  }
 }
