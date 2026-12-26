@@ -132,7 +132,7 @@ test('authorized HTTPS origins reject malformed and unapproved overrides before 
 const cfg = { vertical:'restaurant', site:'https://zeat.example', portal:'https://portal.example', dashboard:'https://dashboard.example' };
 const signup = cfg.portal + '/business/signup?pack=restaurant&amp;sector=restaurant&amp;lang=fr';
 const login = cfg.dashboard + '/auth/login?vertical=restaurant&amp;profil=principal&amp;lang=fr';
-const fixture = (s=signup,l=login,title='Zeat') => `<title>${title}</title><a href="${s}" data-surface-tenant-cta="">Créer</a><a data-surface-tenant-login="" href="${l}">Connexion</a>`;
+const fixture = (s=signup,l=login,title='Zeat') => `<title>${title}</title><header data-public-portal-nav><nav>Navigation</nav></header><main><a href="${s}" data-surface-tenant-cta="">Créer</a><a data-surface-tenant-login="" href="${l}">Connexion</a></main><footer data-public-portal-footer>Mentions</footer>`;
 const signupForm = '<form><input name="email" type="email"><input type="checkbox" name="agreeToTerms"></form>';
 const loginForm = '<h1>Espace Direction</h1><form><input name="email" type="email"><input type="password" name="password"></form>';
 const htmlResponse = (text, status=200) => new Response(text, { status, headers:{'Content-Type':'text/html'} });
@@ -144,6 +144,26 @@ test('reads only verified URLs from rendered HTML, with redirects disabled', asy
   });
   assert.deepEqual(calls, [cfg.site+'/', signup.replaceAll('&amp;', '&'), login.replaceAll('&amp;', '&')]);
   assert.equal(result.label,'Zeat');
+});
+test('Gvoyage rejects duplicate global navigation, content landmark or global footer', async () => {
+  const travel = { ...cfg, vertical: 'travel', site: 'https://voyages.example' };
+  const html = fixture().replace('<title>Zeat</title>', '<title>Gvoyage</title>');
+  const invalid = [
+    html.replace('</header>', '</header><header data-public-portal-nav>Deuxième navigation</header>'),
+    html.replace('</main>', '</main><main>Deuxième contenu principal</main>'),
+    html.replace('</footer>', '</footer><footer data-public-portal-footer>Deuxième pied</footer>'),
+    html.replace('data-public-portal-nav', 'data-old-portal-nav'),
+    html.replace('data-public-portal-footer', 'data-old-portal-footer'),
+  ];
+
+  for (const body of invalid) {
+    let requests = 0;
+    await assert.rejects(smokeSurface(travel, async () => {
+      requests += 1;
+      return htmlResponse(body);
+    }), /shell public/);
+    assert.equal(requests, 1);
+  }
 });
 test('fails closed on metadata, missing CTA, wrong pack, legacy host, duplicate parameters, redirect or 404', async () => {
   for (const body of [
