@@ -93,8 +93,13 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
       for (const version of deployment.versions) console.log(`- version ${version.version_id}: ${version.percentage}% du trafic`);
     },
   });
-  console.log(`${verified.label}: accueil, formulaires et profil de connexion vérifiés en GET sans soumission (${verified.attempts} tentative(s)); une version Worker stable à 100 % (${verified.deployment.id}).`);
-  for (const key of ['home', 'signup', 'login']) console.log(`${key}: ${verified[key]}`);
+  if (vertical === 'careers') {
+    console.log(`${verified.label}: annuaire et suivi candidat vérifiés en GET sans soumission (${verified.attempts} tentative(s)); une version Worker stable à 100 % (${verified.deployment.id}).`);
+    for (const key of ['directory', 'candidate']) console.log(`${key}: ${verified[key]}`);
+  } else {
+    console.log(`${verified.label}: accueil, formulaires et profil de connexion vérifiés en GET sans soumission (${verified.attempts} tentative(s)); une version Worker stable à 100 % (${verified.deployment.id}).`);
+    for (const key of ['home', 'signup', 'login']) console.log(`${key}: ${verified[key]}`);
+  }
   if (process.env.GITHUB_OUTPUT) {
     appendVerifiedWorkerOutput(process.env.GITHUB_OUTPUT, expectedWorkerVersionId, verified);
   }

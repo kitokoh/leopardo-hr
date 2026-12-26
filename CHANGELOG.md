@@ -52,6 +52,7 @@ Toutes les évolutions notables de ce projet sont documentées dans ce fichier.
 
 ### Vitrines publiques
 
+- #10764 — Le préflight Cloudflare vérifie Khedma par GET sur l’annuaire et le suivi candidat, refuse les doubles en-têtes/pieds de page ou une inscription professionnelle, et permet une sélection `khedma-only`.
 - #10753 — Le formulaire Zeat reste inactif jusqu’à l’hydratation et la capture validée du pack; une soumission native ne peut plus lancer le parcours avec une verticale manquante.
 - Les runbooks Gvoyage distinguent le Worker voyageurs, la route `/billets` de compatibilité et les anciens projets Vercel; les liens et les défauts observés sont datés.
 
