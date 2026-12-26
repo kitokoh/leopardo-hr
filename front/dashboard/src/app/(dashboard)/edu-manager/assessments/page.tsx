@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { CheckCircle2, ClipboardEdit, Plus } from 'lucide-react';
 import { apiFetch } from '@/lib/api-client';
+import { fetchAllPages } from '../attendance-pages';
 import { getPreferredLocale } from '@/lib/i18n';
 import { t } from '@/lib/i18n/locale-catalog';
 import { ModulePageShell } from '@/components/module-page-shell';
@@ -108,10 +109,9 @@ export default function AssessmentsPage() {
     setScores({});
     setRoster([]);
     try {
-      const res = await apiFetch(`/edu-manager/classes/${assessment.class_id}/attendances?per_page=200`);
-      const json = (await res.json()) as { data?: { student?: RosterStudent }[] };
+      const rows = await fetchAllPages<{ student?: RosterStudent }>(`/edu-manager/classes/${assessment.class_id}/attendances`);
       const seen = new Map<number, RosterStudent>();
-      for (const item of json.data ?? []) {
+      for (const item of rows) {
         if (item.student && !seen.has(item.student.id)) {
           seen.set(item.student.id, item.student);
         }
