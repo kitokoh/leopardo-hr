@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { surfaceConfig, surfacePlan, httpsOrigin } from './plan-surface-release.mjs';
 import { smokeSurface, smokeSurfaceWithRetry } from './smoke-professional-surface.mjs';
+import { smokeCareersSurface } from './smoke-careers-surface.mjs';
 import { requireExpectedWorkerVersion, requireSingleVersionFullTraffic, selectActiveWorkerDeployment } from './read-active-worker-deployment.mjs';
 import { appendVerifiedWorkerOutput, readActiveWorkerDeployment, verifyPublishedSurface } from './verify-published-surface.mjs';
 import {
@@ -14,7 +15,7 @@ import {
   verifyPublicationRunMetadata,
 } from './worker-publication-receipt.mjs';
 
-test('targeted plans have complete contracts and broad plans fail before deployment while Khedma is unconfirmed', () => {
+test('all public plans have complete smoke contracts, including the dedicated Khedma candidate flow', () => {
   const expected = {
     'zeat-only': ['restaurant'],
     'gvoyage-only': ['travel'],
@@ -23,6 +24,7 @@ test('targeted plans have complete contracts and broad plans fail before deploym
     'daryli-only': ['trade'],
     'tijaroq-daryli': ['retail', 'trade'],
     'rouvana-pharmax-rimaya': ['hospitality', 'pharmacy', 'vtc'],
+    'khedma-only': ['careers'],
   };
   for (const [target, verticals] of Object.entries(expected)) {
     const plan = surfacePlan(target).include;
@@ -33,13 +35,76 @@ test('targeted plans have complete contracts and broad plans fail before deploym
       assert.ok(entry.site_url.startsWith('https://'));
     }
   }
+  const allVerticals = ['restaurant', 'retail', 'hospitality', 'trade', 'travel', 'pharmacy', 'vtc', 'careers'];
   for (const target of ['all', 'fronts-only', 'surfaces-only']) {
-    assert.throws(() => surfacePlan(target), /Khedma attend la validation par le propriétaire Vitrine/);
+    assert.deepEqual(surfacePlan(target).include.map(({ vertical }) => vertical), allVerticals);
   }
   assert.deepEqual(surfacePlan('api-only').include, []);
   assert.deepEqual(surfacePlan('preflight').include, []);
   assert.throws(() => surfacePlan('constructor'), /Périmètre Cloudflare inconnu/);
   assert.throws(() => surfaceConfig('unknown'), /Vitrine inconnue/);
+});
+
+test('Khedma checks its directory and candidate tracking page using GET only with one header, main and footer', async () => {
+  const careers = { vertical: 'careers', site: 'https://careers.example' };
+  const directory = '<title>Khedma</title><header><nav>Accueil</nav></header><main><h1>Offres</h1></main><footer>Mentions</footer>';
+  const candidate = '<title>Khedma</title><header><nav>Accueil</nav></header><main><h1>Khedma</h1><form><label for="track-email">E-mail</label><input id="track-email" type="email"><button type="submit">Consulter</button></form></main><footer>Mentions</footer>';
+  const calls = [];
+  const result = await smokeCareersSurface(careers, async (url, options) => {
+    calls.push({ href: url.href, method: options.method ?? 'GET', redirect: options.redirect });
+    return htmlResponse(url.pathname === '/emploi' ? directory : candidate);
+  });
+  assert.deepEqual(calls, [
+    { href: 'https://careers.example/emploi?lang=fr', method: 'GET', redirect: 'manual' },
+    { href: 'https://careers.example/emploi/suivi?company=smoke-check&lang=fr', method: 'GET', redirect: 'manual' },
+  ]);
+  assert.equal(result.label, 'Khedma');
+  assert.equal(result.directory, calls[0].href);
+  assert.equal(result.candidate, calls[1].href);
+
+  for (const [path, invalid] of [
+    ['/emploi', directory.replace('<footer>', '<header>Duplication</header><footer>')],
+    ['/emploi', directory.replace('</main>', '<main>Un second repère</main></main>')],
+    ['/emploi', directory.replace('<footer>', '<footer>Un</footer><footer>')],
+    ['/emploi/suivi', candidate.replace('id="track-email"', 'id="wrong-email"')],
+    ['/emploi/suivi', candidate.replace('</footer>', '<a href="/business/signup">Créer mon espace</a></footer>')],
+  ]) {
+    await assert.rejects(smokeCareersSurface(careers, async (url) => htmlResponse(
+      url.pathname === path ? invalid : url.pathname === '/emploi' ? directory : candidate,
+    )));
+  }
+  await assert.rejects(smokeCareersSurface({ ...careers, vertical: 'travel' }, async () => {
+    assert.fail('La verticale doit être refusée avant toute requête.');
+  }), /verticale careers/);
+});
+
+test('Khedma publication proof keeps the exact Worker stable while its two public routes are read', async () => {
+  const config = { vertical: 'careers', site: 'https://careers.example' };
+  const version = '91000000-0000-4000-b000-000000000041';
+  const deployment = { id: '91000000-0000-4000-b000-000000000042', versions: [{ version_id: version, percentage: 100 }] };
+  const directory = '<title>Khedma</title><header>Nav</header><main><h1>Offres</h1></main><footer>Footer</footer>';
+  const candidate = '<title>Khedma</title><header>Nav</header><main><h1>Khedma</h1><form><input id="track-email" type="email"><button type="submit">Consulter</button></form></main><footer>Footer</footer>';
+  const calls = [];
+  const result = await verifyPublishedSurface(config, {
+    workerName: 'leopardo-careers-prod',
+    expectedWorkerVersionId: version,
+    maxAttempts: 1,
+    retryDelayMs: 0,
+    wait: async () => {},
+    readSnapshot: async () => deployment,
+    fetcher: async (url, options) => {
+      calls.push({ path: url.pathname, method: options.method ?? 'GET' });
+      return htmlResponse(url.pathname === '/emploi' ? directory : candidate);
+    },
+  });
+  assert.equal(result.label, 'Khedma');
+  assert.equal(result.workerName, 'leopardo-careers-prod');
+  assert.equal(result.deployment.id, deployment.id);
+  assert.equal(result.attempts, 1);
+  assert.deepEqual(calls, [
+    { path: '/emploi', method: 'GET' },
+    { path: '/emploi/suivi', method: 'GET' },
+  ]);
 });
 test('authorized HTTPS origins reject malformed and unapproved overrides before a matrix is returned', () => {
   assert.equal(surfaceConfig('pharmacy').worker_name, 'leopardo-pharmacy-prod');

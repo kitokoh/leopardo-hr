@@ -6,6 +6,7 @@ const targetedSurfaceTargets = new Set([
   'daryli-only',
   'tijaroq-daryli',
   'rouvana-pharmax-rimaya',
+  'khedma-only',
 ]);
 
 const validTargets = new Set([

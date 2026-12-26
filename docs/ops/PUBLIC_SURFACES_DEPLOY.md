@@ -46,6 +46,17 @@ Pro Dashboard en `workers.dev`. Pour une future bascule, les variables
 GitHub permettent de choisir des origines HTTPS sans chemin. Le workflow
 ne crée aucun domaine, aucun enregistrement DNS ni rattachement Cloudflare.
 
+## Khedma : contrat candidat et chrome unique (#10764)
+
+La cible `khedma-only` publie uniquement le Worker `leopardo-careers-prod`.
+Son préflight GET lit `/emploi?lang=fr` et
+`/emploi/suivi?company=smoke-check&lang=fr` : il vérifie l'identité, exactement
+un en-tête, un repère principal, un pied de page et le champ e-mail de suivi.
+Il ne soumet pas le formulaire, n'envoie aucune adresse réelle et ne demande pas de compte candidat.
+Un CTA d'inscription professionnelle rend le contrôle rouge. Les plans
+`all`, `fronts-only` et `surfaces-only` comprennent maintenant les huit
+contrats, y compris Khedma; le contrôle du plan passe avant la première étape
+de publication.
 
 ## Principe
 
