@@ -440,7 +440,7 @@ import TravelFormModal from '@/components/travel/TravelFormModal.vue'
 import DataTable from '@/components/common/DataTable.vue'
 import StatusBadge from '@/components/common/StatusBadge.vue'
 import ConfirmDialog from '@/components/common/ConfirmDialog.vue'
-import { listTravel, createTravel, updateTravel, deleteTravel, travelList, travelItem } from '@/services/travel'
+import { listTravel, listAdvertCatalog, createTravel, updateTravel, deleteTravel, travelList, travelItem } from '@/services/travel'
 import api from '@/services/api'
 import { travelAction } from '@/services/travel'
 import { ArrowPathIcon, BanknotesIcon, ChartBarIcon, CheckIcon, ListBulletIcon, PaperAirplaneIcon, PencilSquareIcon, TrashIcon, XMarkIcon } from '@heroicons/vue/24/outline'
@@ -710,10 +710,13 @@ async function loadList(key) {
   if (key === 'quizzes') return loadQuizzes()
   const cfg = entityConfigs[key]
   try {
-    const response = await listTravel(cfg.resource)
+    const response = ['types', 'positions', 'prices'].includes(key)
+      ? await listAdvertCatalog(cfg.resource)
+      : await listTravel(cfg.resource)
     lists[key] = travelList(response)
-  } catch {
+  } catch (error) {
     lists[key] = []
+    if (['types', 'positions', 'prices'].includes(key)) toast.error(apiErrorMessage(error))
   }
 }
 

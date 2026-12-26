@@ -1044,3 +1044,8 @@ par `__tests__/invoices-page.test.tsx` :
 `front/web` et `front/admin-dashboard`. Une clé utilisée dans le JSX mais
 absente du catalogue partagé casse à la fois `validate-and-sync` et le nom
 accessible du contrôle, donc le test.
+## Scénario — catalogue des positions d’annonce TravelAgency (#10718)
+
+- `GET /api/v1/travel/advert-positions` garde le filtre de société, renvoie au plus 50 éléments par réponse et ordonne par `code`, puis `id`; `meta.next_cursor` et `meta.has_more` portent la suite.
+- Le dashboard suit les curseurs jusqu’à la dernière page avant de rendre le catalogue. Un indicateur `has_more` sans curseur est une erreur visible, pas une liste partielle silencieuse.
+- Le test API crée 64 positions et une position d’une autre société : les deux pages doivent rendre les 64 codes dans l’ordre, sans doublon ni ligne étrangère. Le scénario Playwright `e2e/travel-content.spec.js` sert deux pages simulées et vérifie que les positions des deux pages apparaissent dans le dashboard.
