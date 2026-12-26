@@ -70,6 +70,15 @@ describe('public-portal — page d’accueil grand public (#9357)', () => {
     }
   });
 
+  it('rend les cinq annuaires dans le panneau de catégories du hero', () => {
+    expect(homePage).toContain('aria-labelledby="home-verticals"');
+    expect(homePage).toContain('VERTICALS.map');
+    expect(homePage).toContain('copy.verticals.title');
+    expect(homePage).toContain('copy.verticals.subtitle');
+    expect(homePage).toContain('copy.verticals.cta');
+    expect(homePage).toContain('{chrome[key]}');
+  });
+
   it('applique le thème avant le premier paint (script inline dans le layout)', () => {
     expect(layout).toContain('THEME_SCRIPT');
     expect(themeToggle).toContain('prefers-color-scheme: dark');
@@ -111,6 +120,9 @@ describe('public-portal — page d’accueil grand public (#9357)', () => {
       expect(copy.hero.subtitle.trim().length).toBeGreaterThan(40);
       expect(copy.hero.searchCta.trim().length).toBeGreaterThan(0);
       expect(copy.hero.businessCta.trim().length).toBeGreaterThan(0);
+      expect(copy.verticals.title.trim().length).toBeGreaterThan(0);
+      expect(copy.verticals.subtitle.trim().length).toBeGreaterThan(0);
+      expect(copy.verticals.cta.trim().length).toBeGreaterThan(0);
       expect(copy.trust.items).toHaveLength(3);
       expect(copy.how.steps).toHaveLength(3);
       expect(copy.business.cta.trim().length).toBeGreaterThan(0);
@@ -123,6 +135,7 @@ describe('public-portal — page d’accueil grand public (#9357)', () => {
         const copy = getPublicHomeCopy(locale);
         expect(copy.hero.subtitle).not.toBe(fr.hero.subtitle);
         expect(copy.meta.description).not.toBe(fr.meta.description);
+        expect(copy.verticals.subtitle).not.toBe(fr.verticals.subtitle);
       }
     });
 
