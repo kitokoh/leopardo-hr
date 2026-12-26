@@ -25,6 +25,7 @@ Toutes les évolutions notables de ce projet sont documentées dans ce fichier.
 ### CI et dépendances de développement
 
 - #9978 / #7961 — Le jalon de baseline PHPStan a été recalé sur la mesure du 25/12/2026 : 2 383 occurrences après une baisse de 194 en quatre semaines. L’objectif reste -30 % (2 577 -> 1 804) avec une échéance au 19/03/2027; le cliquet anti-croissance reste inchangé.
+- #10778 — Les jobs PHPStan Strict et Modules réutilisent les archives Composer avec une clé liée au hash exact de `api/composer.lock` et à PHP 8.4; l’installation et les analyses restent exécutées, sans cache `vendor` ni clé de restauration large.
 
 - Les actions GitHub de lint, sécurité, analyse PHP et Flutter, ainsi que Lighthouse, utilisent des versions maintenues.
 - #10687 — JSDOM et ses types passent aux versions qui résolvent `parse5` 8.1.1; les versions Node prises en charge sont précisées pour garder Jest et JSDOM compatibles.

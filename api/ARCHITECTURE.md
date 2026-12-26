@@ -259,6 +259,10 @@ le fichier `api/phpstan-strict-baseline.neon` fait foi — la baseline est rédu
 
 Convergence visée : `phpstan-modules` (5) et `phpstan-strict` (8) ne sont pas censés converger vers un seul niveau à court terme — `phpstan-modules` reste le gate rapide et bloquant sur tout PR touchant `app/Core`/`app/Modules`/`app/Shared`, tandis que `phpstan-strict` sert de garde anti-régression progressive sur le typage strict (niveau 8) sans bloquer sur la dette existante. Toute réduction de la baseline (fichier corrigé et retiré de `phpstan-strict-baseline.neon`) doit être faite module par module, dans des PR dédiées, pour rester revuable.
 
+#### Installation CI et cache Composer
+
+Les jobs `phpstan-modules` et `phpstan-strict` de `.github/workflows/architecture-check.yml` réutilisent le cache d'archives Composer, avec une clé composée du système du runner, de PHP 8.4 et du hash exact de `api/composer.lock`. Le cache ne contient pas `vendor/` et n'utilise aucune clé de restauration large. `composer install` et l'analyse PHPStan s'exécutent toujours, sur un cache trouvé comme sur un cache absent. Le lockfile actuel ne déclare aucun dépôt Composer et ses archives de distribution viennent de `api.github.com`; l'ajout d'une dépendance privée impose de revoir cette politique avant de partager son archive dans le cache Actions.
+
 ### ✅ Nettoyage complet — bilan cumulé (PR #824 + phase2)
 
 | Supprimé / Migré | Quantité |
