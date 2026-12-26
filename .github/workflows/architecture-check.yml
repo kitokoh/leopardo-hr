@@ -191,6 +191,9 @@ jobs:
         # restait invisible. Deterministe, aucun appel reseau.
         run: bash dev-hub/tools/check-dev-stack-registry.sh
 
+      - name: Development watchdog regression tests (#10786)
+        run: bash dev-hub/tools/tests/dev-watchdog.test.sh
+
       - name: Migration basename collision guard (issue #1962)
         run: bash dev-hub/tools/check-migration-basename-collisions.sh
 
