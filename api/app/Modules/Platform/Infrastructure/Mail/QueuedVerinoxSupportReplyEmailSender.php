@@ -43,6 +43,8 @@ final class QueuedVerinoxSupportReplyEmailSender implements VerinoxSupportReplyE
                 title: $notification->title,
                 body: $notification->body,
                 portalUrl: $portalUrl,
+                clientId: (int) $client->getKey(),
+                notificationId: (int) $notification->getKey(),
             );
 
             return;
@@ -54,6 +56,9 @@ final class QueuedVerinoxSupportReplyEmailSender implements VerinoxSupportReplyE
                 title: $notification->title,
                 body: $notification->body,
                 portalUrl: $portalUrl,
+                clientId: (int) $client->getKey(),
+                notificationId: (int) $notification->getKey(),
+                recipientAtEnqueue: $email,
             ));
     }
 }

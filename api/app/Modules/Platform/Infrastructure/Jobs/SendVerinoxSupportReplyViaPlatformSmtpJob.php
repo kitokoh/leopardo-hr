@@ -30,6 +30,8 @@ final class SendVerinoxSupportReplyViaPlatformSmtpJob implements ShouldBeEncrypt
         public readonly string $title,
         public readonly string $body,
         public readonly string $portalUrl,
+        public readonly ?int $clientId = null,
+        public readonly ?int $notificationId = null,
     ) {
         $this->onQueue('emails');
         $this->afterCommit();
@@ -40,10 +42,23 @@ final class SendVerinoxSupportReplyViaPlatformSmtpJob implements ShouldBeEncrypt
         OutboundSmtpTransportFactory $transportFactory,
         VerinoxMailSettings $mailSettings,
     ): void {
-        $credentials = $credentialsProvider->current();
-        $mail = (new VerinoxSupportReplyMail($this->title, $this->body, $this->portalUrl))
-            ->locale($this->locale);
+        $mail = (new VerinoxSupportReplyMail(
+            title: $this->title,
+            body: $this->body,
+            portalUrl: $this->portalUrl,
+            clientId: $this->clientId ?? null,
+            notificationId: $this->notificationId ?? null,
+            recipientAtEnqueue: $this->recipient,
+        ))->locale($this->locale);
 
+        // Refuse a revoked identity before resolving or constructing a transport.
+        if (! $mail->deliveryAllowed()) {
+            $mail->logSuppressedDelivery();
+
+            return;
+        }
+
+        $credentials = $credentialsProvider->current();
         if ($credentials === null) {
             if (! $mailSettings->ready()) {
                 Log::warning('Verinox support email was not sent because no active SMTP connection is available.');

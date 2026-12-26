@@ -215,6 +215,94 @@ class PublicNotificationTest extends TestCase
         });
     }
 
+    public function test_queued_verinox_mail_checks_consent_and_verified_recipient_at_delivery(): void
+    {
+        Mail::fake();
+        config([
+            'services.verinox.mail_from_address' => 'support@verinox.test',
+            'services.verinox.console_url' => 'https://panel.verinox.test',
+        ]);
+        $this->client->forceFill(['status' => 'active', 'email_verified_at' => now()])->save();
+        $original = $this->client->email;
+        $service = $this->app->make(PublicNotificationService::class);
+        $this->assertTrue($service->notifyVerinoxSupportReply((int) $this->client->id, 'cb368a45-d47a-4d8e-98ab-cfe9dfc774b4', 'f55320c3-0ca6-412b-9eaf-4a4d11772e19', 8861));
+        $mail = Mail::queued(VerinoxSupportReplyMail::class)->sole();
+        $this->assertInstanceOf(VerinoxSupportReplyMail::class, $mail);
+        $this->assertSame((int) $this->client->id, $mail->clientId);
+        $this->assertSame($original, $mail->recipientAtEnqueue);
+
+        // Unchanged positive control reaches the actual send boundary.
+        $mailer = \Mockery::mock(\Illuminate\Contracts\Mail\Mailer::class);
+        $mailer->shouldReceive('send')->once()->andReturnNull();
+        $mail->send($mailer);
+
+        $blockedMailer = \Mockery::mock(\Illuminate\Contracts\Mail\Mailer::class);
+        $blockedMailer->shouldNotReceive('send');
+
+        DB::table('verinox_notification_preferences')->updateOrInsert(
+            ['user_id' => $this->client->id],
+            ['support_email_enabled' => false, 'created_at' => now(), 'updated_at' => now()],
+        );
+        $this->assertNull($mail->send($blockedMailer));
+        DB::table('verinox_notification_preferences')->where('user_id', $this->client->id)->update(['support_email_enabled' => true]);
+
+        $this->client->forceFill(['email' => 'replacement-notifs@example.test', 'email_verified_at' => now()])->save();
+        $this->assertNull($mail->send($blockedMailer));
+        $this->client->forceFill(['email' => $original, 'email_verified_at' => null])->save();
+        $this->assertNull($mail->send($blockedMailer));
+
+        $this->client->forceFill(['email_verified_at' => now()])->save();
+        $legacy = (new VerinoxSupportReplyMail('Legacy', 'Generic', 'https://panel.verinox.test'))->to($original);
+        $this->assertNull($legacy->send($blockedMailer));
+        $this->assertSame(1, PublicNotification::query()->where('user_id', $this->client->id)
+            ->where('type', PublicNotification::TYPE_VERINOX_SUPPORT_REPLY)->count());
+    }
+
+    public function test_platform_support_email_revocation_precedes_transport_resolution(): void
+    {
+        Mail::fake();
+        Bus::fake();
+        config([
+            'services.verinox.mail_from_address' => 'support@verinox.test',
+            'services.verinox.console_url' => 'https://panel.verinox.test',
+        ]);
+        $this->client->forceFill(['status' => 'active', 'email_verified_at' => now()])->save();
+        PlatformConnectorConnection::query()->create([
+            'catalog_key' => 'smtp_transactional',
+            'label' => 'SMTP plateforme',
+            'status' => 'active',
+            'config' => [
+                'host' => 'smtp.example.com', 'port' => '587', 'encryption' => 'starttls',
+                'from_address' => 'support@verinox.test', 'from_name' => 'Verinox Support',
+            ],
+            'secrets' => ['username' => 'smtp-user', 'password' => 'smtp-secret'],
+            'is_default' => true,
+        ]);
+        $service = $this->app->make(PublicNotificationService::class);
+        $this->assertTrue($service->notifyVerinoxSupportReply((int) $this->client->id, 'cb368a45-d47a-4d8e-98ab-cfe9dfc774b4', 'f55320c3-0ca6-412b-9eaf-4a4d11772e19', 8862));
+        $job = Bus::dispatched(SendVerinoxSupportReplyViaPlatformSmtpJob::class)->sole();
+        $this->assertInstanceOf(SendVerinoxSupportReplyViaPlatformSmtpJob::class, $job);
+        $this->assertSame((int) $this->client->id, $job->clientId);
+
+        // An opted-out job must not even resolve the active SMTP connector.
+        $provider = \Mockery::mock(\App\Shared\Contracts\Notification\PlatformSmtpCredentialsProvider::class);
+        $provider->shouldNotReceive('current');
+        $factory = \Mockery::mock(\App\Shared\Services\OutboundSmtpTransportFactory::class);
+        $factory->shouldNotReceive('make');
+        $settings = \Mockery::mock(\App\Core\Auth\Domain\Contracts\VerinoxMailSettings::class);
+        $settings->shouldNotReceive('ready');
+        DB::table('verinox_notification_preferences')->updateOrInsert(
+            ['user_id' => $this->client->id],
+            ['support_email_enabled' => false, 'created_at' => now(), 'updated_at' => now()],
+        );
+        $job->handle($provider, $factory, $settings);
+        $legacy = new SendVerinoxSupportReplyViaPlatformSmtpJob($this->client->email, 'fr', 'Legacy', 'Generic', 'https://panel.verinox.test');
+        $legacy->handle($provider, $factory, $settings);
+        Mail::assertNothingOutgoing();
+        $this->assertSame(1, PublicNotification::query()->where('user_id', $this->client->id)
+            ->where('type', PublicNotification::TYPE_VERINOX_SUPPORT_REPLY)->count());
+    }
+
     public function test_platform_smtp_connector_can_send_support_replies_without_environment_mail_credentials(): void
     {
         Mail::fake();
