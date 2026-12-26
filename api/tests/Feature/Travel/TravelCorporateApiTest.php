@@ -111,11 +111,11 @@ class TravelCorporateApiTest extends TestCase
             fn () => TravelCorporateAccount::factory()
                 ->count(64)
                 ->sequence(fn (\Illuminate\Database\Eloquent\Factories\Sequence $sequence) => [
-                    'name' => 'Compte pagination ' . $sequence->index,
+                    'name' => 'Compte pagination '.$sequence->index,
                 ])
                 ->create([
                     'company_id' => $company->id,
-            ]),
+                ]),
         );
         $quotes = app(TenantManager::class)->withinTenant(
             $company,
