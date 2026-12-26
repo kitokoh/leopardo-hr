@@ -29,6 +29,27 @@ Recherche → Réservation multi-passagers → Initiation paiement → Callback 
 - Anti-bot : hook CAPTCHA configurable (`travel.public_shop.captcha_secret`) ;
   le tunnel complet est couvert par le test `TravelPublicTunnelTest`.
 
+## Contrat des tarifs et devises
+
+- Les tarifs sont enregistrés en unités mineures de leur devise, sans
+  conversion implicite ni remise à l'échelle. Seules les devises répertoriées
+  par `TravelCurrencyPolicy` sont acceptées, avec leur exposant ISO 4217.
+- Un trajet ne peut être publié ni réservé que si son ensemble complet de
+  tarifs est non vide, positif, connu et exprimé dans une seule devise. Les
+  réservations relisent et verrouillent trajet et tarifs dans une transaction ;
+  leur montant et leur devise proviennent de ce même instantané verrouillé.
+- Chaque jambe d'un aller-retour est une réservation distincte avec son propre
+  montant et sa propre devise ; les deux jambes peuvent donc utiliser des
+  devises différentes si chacune satisfait le contrat ci-dessus.
+- Les tarifs historiques vides, inconnus ou mixtes sont conservés pour examen
+  interne mais masqués de la recherche publique et refusés à la publication ou
+  à la réservation. Aucun montant ancien n'est corrigé automatiquement.
+- Une conversion n'a lieu que sur demande explicite avec un taux valide pour
+  la date. Le calcul entier applique les exposants des devises source et cible ;
+  un taux absent, invalide ou hors limites fait échouer la demande.
+- Les trajets publiés sont immuables côté tarifs. Les modifications de tarifs
+  et la publication se sérialisent par verrouillage du trajet parent.
+
 ## Note frontend
 
 Le tunnel est livré côté API + recette E2E backend. L'UI dédiée

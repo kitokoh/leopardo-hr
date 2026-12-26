@@ -160,6 +160,41 @@ class TravelCarrierSyncApiTest extends TestCase
             ->assertStatus(401);
     }
 
+    public function test_sync_rejects_unsupported_currency_without_creating_trip(): void
+    {
+        /** @var Company $company */
+        $company = Company::factory()->create(['country' => 'CM', 'currency' => 'XAF']);
+        $this->activateTravel($company);
+        $this->principal($company);
+
+        $ids = $this->carrierWithToken($company);
+        $this->postJson('/api/v1/travel/carrier-sync/trips', [
+            'external_id' => 'TRP-EXT-BTC',
+            'route' => [
+                'external_id' => 'RTE-EXT-BTC',
+                'origin_city_id' => $ids['origin_city'],
+                'destination_city_id' => $ids['destination_city'],
+            ],
+            'departure_date' => now()->addDays(3)->toDateString(),
+            'departure_time' => '08:00:00',
+            'arrival_date' => now()->addDays(3)->toDateString(),
+            'arrival_time' => '12:00:00',
+            'total_seats' => 40,
+            'prices' => [[
+                'class_id' => $ids['class'],
+                'adult_price_minor' => 12000,
+                'currency' => 'BTC',
+            ]],
+        ], ['X-Carrier-Token' => 'tok-test-123'])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors('prices.0.currency');
+
+        $tripCount = app(TenantManager::class)->withinTenant($company, function (): int {
+            return TravelTrip::query()->where('external_id', 'TRP-EXT-BTC')->count();
+        });
+        $this->assertSame(0, $tripCount);
+    }
+
     public function test_sync_enforces_seat_bounds(): void
     {
         /** @var Company $company */

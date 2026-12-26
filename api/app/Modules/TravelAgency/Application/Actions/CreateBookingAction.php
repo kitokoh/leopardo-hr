@@ -17,6 +17,7 @@ use App\Modules\TravelAgency\Domain\Models\TravelPassenger;
 use App\Modules\TravelAgency\Domain\Models\TravelTrip;
 use App\Modules\TravelAgency\Domain\Models\TravelTripPrice;
 use App\Modules\TravelAgency\Domain\Models\TravelTripSeat;
+use App\Modules\TravelAgency\Domain\Support\TravelCurrencyPolicy;
 use App\Modules\TravelAgency\Infrastructure\Services\TravelOutboxPublisher;
 use App\Shared\Services\PublicCommerce\IdempotentGuestWrite;
 use Illuminate\Database\ConnectionInterface;
@@ -118,10 +119,27 @@ final class CreateBookingAction
                         ->lockForUpdate()
                         ->firstOrFail();
 
-                    // Selection des sieges (explicites ou auto-attribues).
-                    $seats = $this->resolveSeats($lockedTrip, $passengers);
+                    if ($lockedTrip->status->value !== 'published') {
+                        abort(409, 'Ce trajet n\'est pas ouvert a la reservation.');
+                    }
 
-                    $total = $this->computeTotal($lockedTrip, $passengers);
+                    // Les prix et leur devise sont lus ensemble sous verrou.
+                    // Un ensemble vide, mixte ou historique non qualifiable
+                    // échoue avant toute réservation de siège ou écriture.
+                    $prices = $lockedTrip->prices()
+                        ->orderBy('class_id')
+                        ->lockForUpdate()
+                        ->get();
+                    $currency = TravelCurrencyPolicy::commonPriceCurrency($prices);
+                    if ($currency === null) {
+                        abort(422, 'Les tarifs de ce trajet ne permettent pas une réservation dans une devise unique prise en charge.');
+                    }
+
+                    $total = $this->computeTotal($prices, $passengers);
+
+                    // Selection des sieges (explicites ou auto-attribues),
+                    // uniquement après qualification du montant réservé.
+                    $seats = $this->resolveSeats($lockedTrip, $passengers);
 
                     // TRAVEL-802 (#6093) — remise combinée aller-retour. Elle
                     // s'applique à la jambe RETOUR (la remise récompense le
@@ -137,7 +155,7 @@ final class CreateBookingAction
                         'status' => BookingStatus::PENDING,
                         'passenger_count' => count($passengers),
                         'total_amount_minor' => $total,
-                        'currency' => $this->resolveCurrency($lockedTrip),
+                        'currency' => $currency,
                         'booking_source' => $source,
                         'customer_contact_id' => $customerContactId,
                         'booked_by_user_id' => $actor?->id,
@@ -194,8 +212,8 @@ final class CreateBookingAction
                             // sinon la somme des lignes ne réconcilie pas le
                             // `total_amount_minor` du dossier (contrôle comptable).
                             'unit_price_minor' => $discountPercent !== null && $discountPercent > 0
-                                ? intdiv($this->unitPriceFor($lockedTrip, $passengerData) * (100 - min(100, $discountPercent)), 100)
-                                : $this->unitPriceFor($lockedTrip, $passengerData),
+                                ? intdiv($this->unitPriceFor($prices, $passengerData) * (100 - min(100, $discountPercent)), 100)
+                                : $this->unitPriceFor($prices, $passengerData),
                         ]);
 
                         if (! empty($passengerData['document_number'])) {
@@ -352,30 +370,16 @@ final class CreateBookingAction
     }
 
     /**
-     * Devise de la reservation : celle des tarifs du trajet (source de
-     * verite du prix), repli sur la devise du tenant.
-     */
-    private function resolveCurrency(TravelTrip $trip): string
-    {
-        $price = $trip->prices()->first();
-
-        if ($price instanceof TravelTripPrice) {
-            return $price->currency;
-        }
-
-        return currentCompany()->currency;
-    }
-
-    /**
      * Montant total en unites mineures = somme des tarifs unitaires.
      *
+     * @param  Collection<int, TravelTripPrice>  $prices
      * @param  list<PassengerInput>  $passengers
      */
-    private function computeTotal(TravelTrip $trip, array $passengers): int
+    private function computeTotal(Collection $prices, array $passengers): int
     {
         $total = 0;
         foreach ($passengers as $passengerData) {
-            $total += $this->unitPriceFor($trip, $passengerData);
+            $total += $this->unitPriceFor($prices, $passengerData);
         }
 
         return $total;
@@ -384,13 +388,12 @@ final class CreateBookingAction
     /**
      * Tarif unitaire du passager (adulte/enfant) pour sa classe.
      *
+     * @param  Collection<int, TravelTripPrice>  $prices
      * @param  PassengerInput  $passengerData
      */
-    private function unitPriceFor(TravelTrip $trip, array $passengerData): int
+    private function unitPriceFor(Collection $prices, array $passengerData): int
     {
-        $price = $trip->prices()
-            ->where('class_id', $passengerData['class_id'])
-            ->first();
+        $price = $prices->firstWhere('class_id', $passengerData['class_id']);
 
         if (! $price instanceof TravelTripPrice) {
             abort(422, 'Aucun tarif defini pour cette classe sur ce trajet.');

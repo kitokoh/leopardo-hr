@@ -13,6 +13,7 @@ use App\Modules\TravelAgency\Domain\Models\TravelClass;
 use App\Modules\TravelAgency\Domain\Models\TravelRoute;
 use App\Modules\TravelAgency\Domain\Models\TravelTrip;
 use App\Modules\TravelAgency\Domain\Models\TravelTripPrice;
+use App\Modules\TravelAgency\Domain\Support\TravelCurrencyPolicy;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -95,7 +96,12 @@ final class SyncCarrierTripsAction
                         continue;
                     }
 
-                    $trip = $this->upsertTrip($company, $carrier, $tripData, $route);
+                    // Each imported trip is atomic inside the batch. A caught
+                    // currency failure must not leave half of its fare rows.
+                    $trip = DB::transaction(
+                        fn (): TravelTrip => $this->upsertTrip($company, $carrier, $tripData, $route),
+                        1,
+                    );
                     if ($trip->wasRecentlyCreated) {
                         $tripsCreated++;
                     } else {
@@ -151,7 +157,34 @@ final class SyncCarrierTripsAction
      */
     private function upsertTrip(Company $company, TravelCarrier $carrier, array $data, TravelRoute $route): TravelTrip
     {
+        $status = $data['status'] ?? TripStatus::SCHEDULED->value;
+        if (! in_array($status, [TripStatus::DRAFT->value, TripStatus::SCHEDULED->value], true)) {
+            throw new \RuntimeException('La synchronisation ne publie pas les trajets; utilisez le workflow de publication.');
+        }
+
+        $incomingCurrency = null;
+        foreach ($data['prices'] ?? [] as $priceData) {
+            $currency = $priceData['currency'] ?? null;
+            $adultMinor = $priceData['adult_price_minor'] ?? null;
+            $childMinor = $priceData['child_price_minor'] ?? null;
+            if (! is_string($currency)
+                || ! TravelCurrencyPolicy::isSupported($currency)
+                || ! is_int($adultMinor)
+                || $adultMinor < 1
+                || ($childMinor !== null && (! is_int($childMinor) || $childMinor < 1))
+                || ($incomingCurrency !== null && $incomingCurrency !== $currency)
+            ) {
+                throw new \RuntimeException('Les tarifs importés doivent être positifs, pris en charge et dans une seule devise.');
+            }
+
+            $incomingCurrency = $currency;
+        }
+
         $trip = $this->findTripByExternalRef($company, $carrier, $data['external_ref']);
+
+        if ($trip instanceof TravelTrip && $trip->status === TripStatus::PUBLISHED) {
+            throw new \RuntimeException('Un trajet publié doit être annulé avant synchronisation.');
+        }
 
         $attributes = [
             'code' => $data['code'] ?? $data['external_ref'],
@@ -162,7 +195,7 @@ final class SyncCarrierTripsAction
             'arrival_time' => $data['arrival_time'],
             'means_of_transport' => $data['means_of_transport'] ?? MeansOfTransport::BUS->value,
             'total_seats' => $data['total_seats'] ?? 40,
-            'status' => $data['status'] ?? TripStatus::SCHEDULED->value,
+            'status' => $status,
             'external_ref' => $data['external_ref'],
             'external_carrier_code' => $carrier->code,
         ];
@@ -176,6 +209,11 @@ final class SyncCarrierTripsAction
 
         foreach ($data['prices'] ?? [] as $priceData) {
             $this->upsertPrice($company, $trip, $priceData);
+        }
+
+        if (($data['prices'] ?? []) !== []
+            && TravelCurrencyPolicy::commonPriceCurrency($trip->prices()->get()) === null) {
+            throw new \RuntimeException('Le tarif importé crée un ensemble historique non qualifiable.');
         }
 
         return $trip;
@@ -222,6 +260,7 @@ final class SyncCarrierTripsAction
             ->where('company_id', $company->id)
             ->where('external_ref', $externalRef)
             ->where('external_carrier_code', $carrier->code)
+            ->lockForUpdate()
             ->first();
 
         return $trip;

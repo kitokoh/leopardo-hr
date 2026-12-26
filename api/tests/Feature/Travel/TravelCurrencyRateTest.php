@@ -60,12 +60,47 @@ class TravelCurrencyRateTest extends TestCase
             ->assertJsonPath('data.from_currency', 'EUR')
             ->assertJsonPath('data.rate_minor', 6559570);
 
-        // 1,00 EUR = 100 minor → 65 595,70 XOF minor → arrondi 65 596.
+        // 1,00 EUR = 100 minor → 655,957 XOF minor → arrondi 656
+        // (XOF has zero minor-unit decimals).
         $this->getJson('/api/v1/travel/currency-rates/convert?amount=100&from=EUR&to=XOF&date=2026-06-01')
             ->assertOk()
-            ->assertJsonPath('data.amount_minor', 65596)
+            ->assertJsonPath('data.amount_minor', 656)
             ->assertJsonPath('data.currency', 'XOF')
             ->assertJsonPath('data.rate_minor', 6559570);
+    }
+
+    public function test_converter_respects_three_decimal_currency_exponents_in_both_directions(): void
+    {
+        /** @var Company $company */
+        $company = Company::factory()->create(['country' => 'CM', 'currency' => 'XAF']);
+        $this->activateTravel($company);
+        $this->principal($company);
+
+        $this->postJson('/api/v1/travel/currency-rates', [
+            'from_currency' => 'EUR',
+            'to_currency' => 'KWD',
+            'rate_minor' => 10000,
+            'valid_from' => '2026-01-01',
+        ])->assertStatus(201);
+
+        $this->getJson('/api/v1/travel/currency-rates/convert?amount=125&from=EUR&to=KWD&date=2026-06-01')
+            ->assertOk()
+            ->assertJsonPath('data.amount_minor', 1250);
+
+        $this->getJson('/api/v1/travel/currency-rates/convert?amount=1250&from=KWD&to=EUR&date=2026-06-01')
+            ->assertOk()
+            ->assertJsonPath('data.amount_minor', 125);
+    }
+
+    public function test_converter_rejects_unsupported_currency(): void
+    {
+        /** @var Company $company */
+        $company = Company::factory()->create(['country' => 'CM', 'currency' => 'XAF']);
+        $this->activateTravel($company);
+        $this->principal($company);
+
+        $this->getJson('/api/v1/travel/currency-rates/convert?amount=100&from=EUR&to=BTC')
+            ->assertStatus(422);
     }
 
     public function test_convert_returns_identity_for_same_currency(): void

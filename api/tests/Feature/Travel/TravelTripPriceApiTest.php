@@ -107,6 +107,49 @@ class TravelTripPriceApiTest extends TestCase
         ])->assertStatus(422);
     }
 
+    public function test_unsupported_price_currency_is_rejected(): void
+    {
+        /** @var Company $company */
+        $company = Company::factory()->create(['country' => 'CM', 'currency' => 'XAF']);
+        $this->activateTravel($company);
+        $this->principal($company);
+
+        [$tripId, $classId] = app(TenantManager::class)->withinTenant($company, function (): array {
+            return [TravelTrip::factory()->create()->id, TravelClass::factory()->create()->id];
+        });
+
+        $this->postJson("/api/v1/travel/trips/{$tripId}/prices", [
+            'class_id' => $classId,
+            'adult_price_minor' => 15000,
+            'currency' => 'BTC',
+        ])->assertStatus(422);
+    }
+
+    public function test_three_decimal_currency_is_stored_without_rescaling(): void
+    {
+        /** @var Company $company */
+        $company = Company::factory()->create(['country' => 'CM', 'currency' => 'XAF']);
+        $this->activateTravel($company);
+        $this->principal($company);
+
+        [$tripId, $classId] = app(TenantManager::class)->withinTenant($company, function (): array {
+            return [TravelTrip::factory()->create()->id, TravelClass::factory()->create()->id];
+        });
+
+        $price = $this->postJson("/api/v1/travel/trips/{$tripId}/prices", [
+            'class_id' => $classId,
+            'adult_price_minor' => 1234,
+            'currency' => 'KWD',
+        ])->assertStatus(201)
+            ->assertJsonFragment(['adult_price_minor' => 1234, 'currency' => 'KWD'])
+            ->json('data');
+
+        $storedAmount = app(TenantManager::class)->withinTenant($company, function () use ($price): int {
+            return (int) TravelTripPrice::query()->findOrFail($price['id'])->adult_price_minor;
+        });
+        $this->assertSame(1234, $storedAmount);
+    }
+
     public function test_price_on_other_tenant_trip_returns_404(): void
     {
         /** @var Company $companyA */

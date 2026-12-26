@@ -9,6 +9,7 @@ use App\Modules\TravelAgency\Domain\Enums\BookingSource;
 use App\Modules\TravelAgency\Domain\Models\TravelBooking;
 use App\Modules\TravelAgency\Domain\Models\TravelRoundTrip;
 use App\Modules\TravelAgency\Domain\Models\TravelTrip;
+use App\Modules\TravelAgency\Domain\Support\TravelCurrencyPolicy;
 use App\Modules\TravelAgency\Infrastructure\Services\TravelOutboxPublisher;
 use Illuminate\Support\Facades\DB;
 
@@ -69,6 +70,35 @@ final class CreateRoundTripAction
             $actor,
             $idempotencyKey,
         ): TravelRoundTrip {
+            // Lock both trips in stable ID order and qualify both complete fare
+            // sets before creating either leg. Each booking has one currency;
+            // the two separate legs may use different currencies.
+            $lockedTrips = TravelTrip::query()
+                ->whereIn('id', [$outboundTrip->id, $returnTrip->id])
+                ->orderBy('id')
+                ->lockForUpdate()
+                ->get()
+                ->keyBy('id');
+            /** @var TravelTrip|null $lockedOutbound */
+            $lockedOutbound = $lockedTrips->get($outboundTrip->id);
+            /** @var TravelTrip|null $lockedReturn */
+            $lockedReturn = $lockedTrips->get($returnTrip->id);
+            if (! $lockedOutbound instanceof TravelTrip || ! $lockedReturn instanceof TravelTrip
+                || $lockedOutbound->status->value !== 'published'
+                || $lockedReturn->status->value !== 'published') {
+                abort(409, 'Les deux trajets doivent être publiés pour réserver un aller-retour.');
+            }
+
+            $outboundCurrency = TravelCurrencyPolicy::commonPriceCurrency(
+                $lockedOutbound->prices()->orderBy('class_id')->lockForUpdate()->get()
+            );
+            $returnCurrency = TravelCurrencyPolicy::commonPriceCurrency(
+                $lockedReturn->prices()->orderBy('class_id')->lockForUpdate()->get()
+            );
+            if ($outboundCurrency === null || $returnCurrency === null) {
+                abort(422, 'Les deux trajets doivent proposer des tarifs valides dans une devise prise en charge.');
+            }
+
             $outbound = $this->createBooking->execute(
                 trip: $outboundTrip,
                 passengers: $passengers,

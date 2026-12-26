@@ -15,6 +15,7 @@ use App\Modules\TravelAgency\Domain\Enums\TripStatus;
 use App\Modules\TravelAgency\Domain\Models\TravelBooking;
 use App\Modules\TravelAgency\Domain\Models\TravelTicket;
 use App\Modules\TravelAgency\Domain\Models\TravelTrip;
+use App\Modules\TravelAgency\Domain\Support\TravelCurrencyPolicy;
 use App\Modules\TravelAgency\Infrastructure\Services\TravelCurrencyConverter;
 use App\Modules\TravelAgency\Interfaces\Api\V1\Requests\CancelTravelShopBookingRequest;
 use App\Modules\TravelAgency\Interfaces\Api\V1\Requests\StoreTravelBookingRequest;
@@ -41,9 +42,6 @@ class TravelShopController extends Controller
 {
     public function search(Request $request): JsonResponse
     {
-        /** @var Employee $actor */
-        $actor = $request->user();
-
         $perPage = max(1, min(100, (int) $request->query('per_page', 20)));
 
         // TRAVEL-804 (#6095) — recherche flexible : dates ±N jours, résultats
@@ -91,7 +89,7 @@ class TravelShopController extends Controller
 
         // TRAVEL-805 (#6096) — affichage multi-devise (conversion pure,
         // les montants canoniques restent en devise de référence).
-        $this->convertDisplayPrices($trips, $request, $actor);
+        $this->convertDisplayPrices($trips, $request);
 
         return TravelTripResource::collection($trips)->response();
     }
@@ -100,40 +98,52 @@ class TravelShopController extends Controller
      * TRAVEL-805 (#6096) — convertit les tarifs affichés dans la devise
      * demandée (param `currency`), sans toucher aux montants stockés.
      */
-    private function convertDisplayPrices(mixed $trips, Request $request, Employee $actor): void
+    private function convertDisplayPrices(mixed $trips, Request $request): void
     {
-        $currency = $request->query('currency');
+        $requestedCurrency = $request->query('currency');
+        $target = is_string($requestedCurrency) && trim($requestedCurrency) !== ''
+            ? strtoupper(trim($requestedCurrency))
+            : null;
 
-        if (! is_string($currency) || $currency === '' || strtoupper($currency) === strtoupper((string) ($actor->company?->currency ?? ''))) {
-            return;
+        if ($target !== null && ! TravelCurrencyPolicy::isSupported($target)) {
+            abort(422, 'Devise d’affichage non prise en charge.');
         }
 
-        // #8168 — convertisseur UNIQUE du module (contrat canonique
-        // from/to/rate_minor) : un taux configuré via l'API est visible par
-        // la boutique. Paire inverse supportée (critère TRAVEL-805), scope
-        // tenant garanti par le middleware `tenant` (global scope
-        // BelongsToCompany), échec 422 fail-closed inchangé.
-        $converter = app(TravelCurrencyConverter::class);
-        $target = strtoupper($currency);
+        $converter = null;
 
         foreach ($trips as $trip) {
             if (! $trip instanceof TravelTrip) {
                 continue;
             }
 
-            foreach ($trip->prices as $price) {
-                $from = strtoupper((string) $price->currency);
+            $prices = $trip->prices;
+            $source = TravelCurrencyPolicy::commonPriceCurrency($prices);
+            if ($source === null) {
+                // Historical rows remain stored for the operator to qualify,
+                // but no untrusted amount is sent to a public client.
+                $trip->setRelation('prices', $prices->take(0));
 
+                continue;
+            }
+
+            if ($target === null || $target === $source) {
+                continue;
+            }
+
+            // #8168 — explicit target plus a tenant-scoped rate; conversion
+            // handles source and target minor-unit exponents.
+            $converter ??= app(TravelCurrencyConverter::class);
+            foreach ($trip->prices as $price) {
                 $price->adult_price_minor = $converter->convert(
                     (int) $price->adult_price_minor,
-                    $from,
+                    $source,
                     $target,
                 )['amount_minor'];
 
                 if ($price->child_price_minor !== null) {
                     $price->child_price_minor = $converter->convert(
                         (int) $price->child_price_minor,
-                        $from,
+                        $source,
                         $target,
                     )['amount_minor'];
                 }
@@ -188,6 +198,8 @@ class TravelShopController extends Controller
             ->limit($limit)
             ->get();
 
+        $this->convertDisplayPrices($trips, $request);
+
         $groups = $trips
             ->groupBy(fn (TravelTrip $trip): string => $trip->departure_date->toDateString())
             ->map(fn ($group) => $group
@@ -223,6 +235,8 @@ class TravelShopController extends Controller
         }
 
         $travelTrip->load(['prices', 'route.stops']);
+
+        $this->convertDisplayPrices([$travelTrip], $request);
 
         $data = (new TravelTripResource($travelTrip))->resolve($request);
         $data['available_seats'] = $travelTrip->seats()
