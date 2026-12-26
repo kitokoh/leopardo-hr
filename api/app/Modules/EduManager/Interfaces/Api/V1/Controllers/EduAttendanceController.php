@@ -12,6 +12,7 @@ use App\Modules\EduManager\Infrastructure\Services\EduAttendanceService;
 use App\Modules\EduManager\Interfaces\Api\V1\Requests\CorrectEduAttendanceRequest;
 use App\Modules\EduManager\Interfaces\Api\V1\Requests\StoreEduAttendanceRequest;
 use App\Modules\EduManager\Interfaces\Api\V1\Traits\ChecksEduSolution;
+use App\Shared\Support\Pagination;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -44,10 +45,20 @@ class EduAttendanceController extends Controller
             $query->where('attendance_date', $request->input('date'));
         }
 
-        $attendances = $query->orderBy('attendance_date')->orderBy('id')->get();
+        $attendances = $query
+            ->orderBy('attendance_date')
+            ->orderBy('id')
+            ->paginate(Pagination::perPage($request, 50));
 
         return response()->json([
-            'data' => $attendances->map(fn (EduAttendance $attendance): array => $this->payload($attendance)),
+            'data' => collect($attendances->items())
+                ->map(fn (EduAttendance $attendance): array => $this->payload($attendance))
+                ->values(),
+            'meta' => [
+                'current_page' => $attendances->currentPage(),
+                'per_page' => $attendances->perPage(),
+                'total' => $attendances->total(),
+            ],
         ]);
     }
 

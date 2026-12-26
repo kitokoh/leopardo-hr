@@ -47,12 +47,19 @@ Toutes les évolutions notables de ce projet sont documentées dans ce fichier.
 - #10753 — Le formulaire Zeat reste inactif jusqu’à l’hydratation et la capture validée du pack; une soumission native ne peut plus lancer le parcours avec une verticale manquante.
 
 
+### TravelAgency
+
+- #10718 (tranche) — `GET /travel/advert-positions` utilise un curseur stable de 50 lignes; le dashboard suit toutes les pages et ne tronque pas le catalogue.
+
 ### Administration plateforme mobile
 
 - L’application Super Admin mobile permet de consulter, configurer et tester les passerelles Stripe/Chargily et les connecteurs de plateforme; les secrets restent masqués et l’activation d’un connecteur attend un test réussi.
 - Le parcours de souscription Stripe prend en compte les Price IDs mensuels et annuels distincts, transmet l’intervalle choisi, et n’accepte un checkout réel que depuis la session du tenant. Les cartes sont saisies sur Stripe; la page de retour ne prétend plus offrir un essai gratuit.
 - Les libellés des six Price IDs mensuels et annuels sont disponibles en français, anglais, turc et arabe; les lectures de passerelles et profils de paiement restent limitées au tenant ciblé.
 
+### EduManager — présence scolaire
+
+- L’historique de présence par classe est paginé et ordonné par date puis identifiant; les vues enseignant et évaluation suivent toutes les pages pour conserver le roster complet.
 ### Verinox — refonte en cours
 
 - #10749 — Les parcours de connexion et de récupération envoient les formulaires en POST; la console réutilise la destination interne validée après connexion; une recette PostgreSQL isolée couvre l’isolation des tickets, la MFA opérateur, les notifications selon le consentement e-mail et la récupération à usage unique du même compte client.
@@ -79,6 +86,9 @@ Toutes les évolutions notables de ce projet sont documentées dans ce fichier.
 - Les vitrines Zeat et Gvoyage utilisent le portail commun et le tableau de bord professionnel sur des origines configurables, sans attendre leurs domaines (#10643).
 - Le parcours local restaurateur et les vitrines verticales sont testables : page de connexion unique `/auth/login` avec choix de verticale et de profil, liens de connexion vers le back-office sur les vitrines (fail-closed pour careers), services `restaurant-dashboard` et vitrines `retail` à `vtc` sur Docker Compose avec auto-build, et script idempotent `scripts/init-test-database.sh` pour la base de test locale (#10609).
 
+### EduManager — présence scolaire
+
+- L’historique de présence par classe est paginé et ordonné par date puis identifiant; les vues enseignant et évaluation suivent toutes les pages pour conserver le roster complet.
 ### Verinox — refonte en cours
 
 - Les notifications de réservation voyageur peuvent utiliser les connecteurs SMTP et WhatsApp actifs du tenant quand le client a un consentement explicite non révoqué pour le canal; le WhatsApp utilise le modèle Utility sans données financières, et les deux canaux journalisent leurs résultats.

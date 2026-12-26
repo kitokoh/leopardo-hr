@@ -21835,9 +21835,30 @@ paths:
         required: true
         schema:
           type: integer
+      - name: per_page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 50
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
+      - name: date
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date
       responses:
         '200':
-          description: Succes
+          description: Succès paginé; data contient les présences et meta expose current_page, per_page et total.
         '401':
           $ref: '#/components/responses/Error401'
         '403':

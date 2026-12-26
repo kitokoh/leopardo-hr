@@ -5,6 +5,7 @@ import { useParams } from 'next/navigation';
 import { localDateInputValue } from '@/lib/date-input';
 import { CheckCircle2, Save } from 'lucide-react';
 import { apiFetch } from '@/lib/api-client';
+import { fetchAllPages } from '../../../attendance-pages';
 import { getPreferredLocale } from '@/lib/i18n';
 import { t } from '@/lib/i18n/locale-catalog';
 import { ModulePageShell } from '@/components/module-page-shell';
@@ -52,9 +53,9 @@ export default function TeacherClassPage() {
     setLoading(true);
     setError(null);
     try {
-      const [classRes, attendanceRes, assessmentsRes] = await Promise.all([
+      const [classRes, attendanceRows, assessmentsRes] = await Promise.all([
         apiFetch(`/edu-manager/classes/${classId}`).then((r) => r.json()),
-        apiFetch(`/edu-manager/classes/${classId}/attendances?per_page=200`).then((r) => r.json()),
+        fetchAllPages<AttendanceRow>(`/edu-manager/classes/${classId}/attendances`),
         apiFetch(`/edu-manager/assessments?class_id=${classId}&per_page=100`).then((r) => r.json()),
       ]);
 
@@ -63,7 +64,7 @@ export default function TeacherClassPage() {
 
       // Roster dérivé de l'historique de présence (v0 — pas de table d'inscription dédiée).
       const seen = new Map<number, RosterStudent>();
-      for (const item of (attendanceRes?.data ?? []) as AttendanceRow[]) {
+      for (const item of attendanceRows) {
         if (item.student && !seen.has(item.student.id)) {
           seen.set(item.student.id, item.student);
         }

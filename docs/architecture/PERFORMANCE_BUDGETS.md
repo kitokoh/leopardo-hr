@@ -187,6 +187,10 @@ Les libellés « référentiel », « agrégat » et « export » sont des hypot
 - PlatformCountryDefaultsController::__invoke, SupportedCountryController::index et PublicHolidayController::validatePayload lisent CountryDefaults::all(), un catalogue de référence.
 - PlatformEmailTemplateController::index transforme EmailTemplateRegistry::all(), registre statique de modèles.
 
+### Tranche TravelAgency (#10718)
+
+- `GET /travel/advert-positions` renvoie des pages curseur de 50, triées par code puis ID; le dashboard suit chaque curseur pour conserver toute la liste. Le test ajouté couvre 64 positions, l’ordre, la non-perte et l’isolation société. Types, tarifs et annonces restent à qualifier.
+
 ### Suites restantes
 
 - Vérifier route, middleware, autorisations et consommateurs des collections/configurations chargées depuis la base avant de choisir pagination, limite bornée ou export en flux.
@@ -196,3 +200,7 @@ Les libellés « référentiel », « agrégat » et « export » sont des hypot
 ## Rollback
 
 - Revert du commit ; registre + script autonomes sans état.
+
+### EduManager — historique de présences (#10718)
+
+`EduAttendanceController::index` filtrait par classe et tenant, mais chargeait toutes les dates historiques en mémoire. Le volume croît avec les années scolaires. La route renvoie maintenant des pages ordonnées par date puis identifiant, avec 50 lignes par défaut et un maximum de 100. Les deux vues qui déduisent leur roster de cet historique lisent toutes les pages; aucune page n’est traitée comme un roster complet. Le test API PostgreSQL couvre 65 lignes sur quatre pages, l’ordre des égalités de date et le refus de la classe d’un autre tenant.

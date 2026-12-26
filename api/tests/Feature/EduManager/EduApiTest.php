@@ -10,6 +10,7 @@ use App\Modules\EduManager\Domain\Models\EduAcademicYear;
 use App\Modules\EduManager\Domain\Models\EduAssessment;
 use App\Modules\EduManager\Domain\Models\EduAttendance;
 use App\Modules\EduManager\Domain\Models\EduReportCard;
+use Illuminate\Support\Facades\DB;
 use Laravel\Sanctum\Sanctum;
 use Tests\RefreshTenantDatabase;
 use Tests\TestCase;
@@ -283,6 +284,109 @@ class EduApiTest extends TestCase
         $this->getJson($this->baseUrl().'/campuses/'.$campusB->getAttribute('id'))->assertOk();
     }
 
+    public function test_attendance_history_is_paginated_stably_and_tenant_scoped(): void
+    {
+        Sanctum::actingAs($this->principalA);
+        $classA = $this->createAttendanceClass('A', $this->companyA);
+
+        /** @var Employee $principalB */
+        $principalB = Employee::factory()->create([
+            'company_id' => $this->companyB->id,
+            'role' => 'manager',
+            'manager_role' => 'principal',
+        ]);
+        Sanctum::actingAs($principalB);
+        $classB = $this->createAttendanceClass('B', $this->companyB);
+
+        $studentA = DB::table('edu_students')->insertGetId([
+            'company_id' => $this->companyA->id,
+            'student_number' => 'ATT-A-001',
+            'display_name' => 'Élève A',
+            'status' => 'active',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+        $studentASecond = DB::table('edu_students')->insertGetId([
+            'company_id' => $this->companyA->id,
+            'student_number' => 'ATT-A-002',
+            'display_name' => 'Élève A2',
+            'status' => 'active',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+        $studentB = DB::table('edu_students')->insertGetId([
+            'company_id' => $this->companyB->id,
+            'student_number' => 'ATT-B-001',
+            'display_name' => 'Élève B',
+            'status' => 'active',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        $baseDate = new \DateTimeImmutable('2030-09-01');
+        $expectedRows = [];
+        for ($index = 0; $index < 64; $index++) {
+            $date = $baseDate->modify("+{$index} days")->format('Y-m-d');
+            $id = DB::table('edu_attendances')->insertGetId([
+                'company_id' => $this->companyA->id,
+                'class_id' => $classA,
+                'student_id' => $studentA,
+                'attendance_date' => $date,
+                'status' => EduAttendance::STATUS_PRESENT,
+                'recorded_by' => $this->principalA->id,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+            $expectedRows[] = ['id' => $id, 'date' => $date];
+        }
+
+        // Même date : l’identifiant est le second critère d’ordre déterministe.
+        $tieDate = $baseDate->format('Y-m-d');
+        $tieId = DB::table('edu_attendances')->insertGetId([
+            'company_id' => $this->companyA->id,
+            'class_id' => $classA,
+            'student_id' => $studentASecond,
+            'attendance_date' => $tieDate,
+            'status' => EduAttendance::STATUS_ABSENT,
+            'recorded_by' => $this->principalA->id,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+        $expectedRows[] = ['id' => $tieId, 'date' => $tieDate];
+
+        $foreignId = DB::table('edu_attendances')->insertGetId([
+            'company_id' => $this->companyB->id,
+            'class_id' => $classB,
+            'student_id' => $studentB,
+            'attendance_date' => $tieDate,
+            'status' => EduAttendance::STATUS_PRESENT,
+            'recorded_by' => $principalB->id,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        usort($expectedRows, static fn (array $left, array $right): int => [$left['date'], $left['id']] <=> [$right['date'], $right['id']]);
+        $expectedIds = array_map(static fn (array $row): int => (int) $row['id'], $expectedRows);
+
+        Sanctum::actingAs($this->principalA);
+        $rows = [];
+        for ($page = 1; $page <= 4; $page++) {
+            $response = $this->getJson($this->baseUrl()."/classes/{$classA}/attendances?per_page=20&page={$page}")
+                ->assertOk()
+                ->assertJsonPath('meta.total', 65)
+                ->assertJsonPath('meta.per_page', 20)
+                ->assertJsonPath('meta.current_page', $page);
+            $pageRows = $response->json('data');
+            $this->assertCount($page === 4 ? 5 : 20, $pageRows);
+            $rows = array_merge($rows, $pageRows);
+        }
+
+        $actualIds = array_map(static fn (array $row): int => (int) $row['id'], $rows);
+        $this->assertSame($expectedIds, $actualIds);
+        $this->assertNotContains((int) $foreignId, $actualIds);
+        $this->getJson($this->baseUrl()."/classes/{$classB}/attendances")->assertNotFound();
+    }
+
     public function test_admission_conversion_requires_consent(): void
     {
         Sanctum::actingAs($this->principalA);
@@ -307,5 +411,31 @@ class EduApiTest extends TestCase
         $this->postJson($url."/admissions/{$admissionId}/convert")
             ->assertStatus(422)
             ->assertJsonPath('error', 'EDU_CONSENT_REQUIRED');
+    }
+
+    private function createAttendanceClass(string $suffix, Company $company): int
+    {
+        $url = $this->baseUrl();
+        $campusId = $this->postJson($url.'/campuses', [
+            'code' => 'ATT-CAMPUS-'.$suffix,
+            'name' => 'Campus présence '.$suffix,
+            'timezone' => 'Africa/Algiers',
+        ])->assertStatus(201)->json('data.id');
+        $yearId = $this->postJson($url.'/academic-years', [
+            'name' => '2030-2031',
+            'start_date' => '2030-09-01',
+            'end_date' => '2031-08-31',
+        ])->assertStatus(201)->json('data.id');
+        $teacher = Employee::factory()->create(['company_id' => $company->id]);
+        $classId = $this->postJson($url.'/classes', [
+            'campus_id' => $campusId,
+            'academic_year_id' => $yearId,
+            'code' => 'ATT-CLASS-'.$suffix,
+            'name' => 'Classe présence '.$suffix,
+            'teacher_id' => (int) $teacher->getAttribute('id'),
+            'capacity' => 30,
+        ])->assertStatus(201)->json('data.id');
+
+        return (int) $classId;
     }
 }
