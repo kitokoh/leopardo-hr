@@ -69,6 +69,7 @@ class TravelCorporateApiTest extends TestCase
 
             $account = TravelCorporateAccount::factory()->create([
                 'company_id' => $company->id,
+                'name' => 'Compte corporate de référence',
                 'credit_limit_minor' => $creditLimit,
             ]);
 
@@ -107,8 +108,13 @@ class TravelCorporateApiTest extends TestCase
 
         $accounts = app(TenantManager::class)->withinTenant(
             $company,
-            fn () => TravelCorporateAccount::factory()->count(64)->create([
-                'company_id' => $company->id,
+            fn () => TravelCorporateAccount::factory()
+                ->count(64)
+                ->sequence(fn (\Illuminate\Database\Eloquent\Factories\Sequence $sequence) => [
+                    'name' => 'Compte pagination '.$sequence->index,
+                ])
+                ->create([
+                    'company_id' => $company->id,
             ]),
         );
         $quotes = app(TenantManager::class)->withinTenant(
