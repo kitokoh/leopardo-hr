@@ -34,6 +34,10 @@ Toutes les évolutions notables de ce projet sont documentées dans ce fichier.
 - #10747 — Le mode preview du déploiement de production s’applique à toutes les cibles manuelles de publication, y compris `all`; tous les jobs de publication sont bloqués tant que `dry_run` est actif.
 - #10743 — Le workflow Pages vérifie que l’artefact `github-pages` est visible par l’API Actions avant de lancer le déploiement et attend brièvement sa propagation. Une modification du workflow seul ne lance plus la publication; le rattrapage #10741 reste manuel après autorisation.
 
+### TravelAgency
+
+- #10718 — Les listes d’annonces visibles et de modération sont paginées en SQL (50 par défaut, 100 maximum), triées par identifiant décroissant et filtrées par tenant; `meta` permet de parcourir chaque page sans perte.
+
 ### Voyages
 
 - #10758 - La synthèse mensuelle exclut le premier instant du mois suivant pour ne pas compter deux fois les paiements et remboursements à minuit. Le rejeu d'une synthèse inchangée conserve son événement et sa clé d'idempotence.
