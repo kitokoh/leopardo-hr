@@ -6,7 +6,7 @@ import { resolveProductionDeploymentScope } from './production-deployment-scope.
 const mainRef = 'refs/heads/main';
 
 test('dry-run is preview for every manual publishing target, including defaults', () => {
-  for (const target of ['all', 'fronts-only', 'api-only', 'surfaces-only', 'zeat-only']) {
+  for (const target of ['all', 'fronts-only', 'api-only', 'surfaces-only', 'zeat-only', 'khedma-only']) {
     const scope = resolveProductionDeploymentScope({
       eventName: 'workflow_dispatch', inputTarget: target, dryRun: 'true', ref: mainRef,
     });
@@ -55,6 +55,13 @@ test('preflight remains read-only and targeted surface mappings stay isolated', 
   assert.equal(targeted.deploy_api, false);
   assert.equal(targeted.deploy_fronts, false);
   assert.equal(targeted.deploy_surfaces, true);
+  const khedma = resolveProductionDeploymentScope({
+    eventName: 'workflow_dispatch', inputTarget: 'khedma-only', dryRun: 'false', ref: mainRef,
+  });
+  assert.equal(khedma.targeted, true);
+  assert.equal(khedma.deploy_api, false);
+  assert.equal(khedma.deploy_fronts, false);
+  assert.equal(khedma.deploy_surfaces, true);
 });
 
 test('every publishing job in deploy-prod is gated off in preview', () => {

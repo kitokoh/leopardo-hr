@@ -87849,6 +87849,44 @@ paths:
           $ref: '#/components/responses/Error401'
         '404':
           $ref: '#/components/responses/Error404'
+  /verinox/customer-accounts/{account}/workspace:
+    get:
+      operationId: get_verinox_customer_workspace
+      tags: [Verinox]
+      summary: Lire les services, boîtes e-mail et factures d'un compte Verinox
+      description: >-
+        L'UUID du compte est un locator, pas une autorisation. La réponse est
+        limitée à un compte actif où l'utilisateur authentifié a une adhésion
+        active `owner`. Chaque section indique `available` ou `unavailable`; une
+        section indisponible n'inclut aucune donnée fictive.
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: account
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Résumés client et disponibilité indépendante de chaque section
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    $ref: '#/components/schemas/VerinoxCustomerWorkspace'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '503':
+          description: Le lecteur du workspace a échoué; réessayer plus tard
   /verinox/my-data-export:
     post:
       operationId: post_verinox_my_data_export
@@ -88538,6 +88576,86 @@ components:
           schema:
             $ref: '#/components/schemas/ValidationErrorResponse'
   schemas:
+    VerinoxCustomerWorkspace:
+      type: object
+      required: [services, mailboxes, invoices]
+      properties:
+        services:
+          $ref: '#/components/schemas/VerinoxCustomerWorkspaceSection'
+        mailboxes:
+          $ref: '#/components/schemas/VerinoxCustomerWorkspaceSection'
+        invoices:
+          $ref: '#/components/schemas/VerinoxCustomerWorkspaceSection'
+    VerinoxCustomerWorkspaceSection:
+      oneOf:
+      - type: object
+        required: [status, items]
+        properties:
+          status:
+            type: string
+            enum: [available]
+          items:
+            type: array
+            items:
+              $ref: '#/components/schemas/VerinoxCustomerWorkspaceItem'
+        additionalProperties: false
+      - type: object
+        required: [status, reason_code, items]
+        properties:
+          status:
+            type: string
+            enum: [unavailable]
+          reason_code:
+            type: string
+            enum: [provider_not_configured, billing_not_configured]
+          items:
+            type: array
+            maxItems: 0
+        additionalProperties: false
+    VerinoxCustomerWorkspaceItem:
+      type: object
+      description: >-
+        Customer-safe metadata only. Unknown fields are rejected by the backend;
+        passwords, provider credentials, reset tokens and payment card data are never returned.
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        service_type:
+          type: string
+        status:
+          type: string
+        renewal_at:
+          type: string
+          format: date-time
+          nullable: true
+        address:
+          type: string
+        quota_bytes:
+          type: integer
+          minimum: 0
+        used_bytes:
+          type: integer
+          minimum: 0
+        number:
+          type: string
+        currency:
+          type: string
+        total_minor:
+          type: integer
+          minimum: 0
+        due_at:
+          type: string
+          format: date-time
+          nullable: true
+        paid_at:
+          type: string
+          format: date-time
+          nullable: true
+        pdf_available:
+          type: boolean
+      additionalProperties: false
     # ------------------------------------------------------------------
     # Issue #10283 — plateforme Evenements (EPIC + EVT-01..09).
     # Les operations de /v1/events et /v1/public/events referencent ces

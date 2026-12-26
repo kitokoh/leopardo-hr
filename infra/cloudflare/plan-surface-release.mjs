@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import {
-  pendingSurfaceSmokeContracts,
+  careersSurfaceSmokeContract,
   professionalSurfaceSmokeContracts,
 } from './surface-smoke-contracts.mjs';
 
@@ -14,10 +14,12 @@ const selections = {
   'daryli-only': ['trade'],
   'tijaroq-daryli': ['retail', 'trade'],
   'rouvana-pharmax-rimaya': ['hospitality', 'pharmacy', 'vtc'],
+  'khedma-only': ['careers'],
 };
 const targetByVertical = {
   restaurant: 'zeat-only', travel: 'gvoyage-only', retail: 'tijaroq-only', trade: 'daryli-only',
   hospitality: 'rouvana-pharmax-rimaya', pharmacy: 'rouvana-pharmax-rimaya', vtc: 'rouvana-pharmax-rimaya',
+  careers: 'khedma-only',
 };
 const canonical = {
   restaurant: 'https://restaurants.leopardo.app',
@@ -78,9 +80,12 @@ export function surfacePlan(target, env = {}) {
   const dashboardUrl = authorizedOrigin(env.DASHBOARD_URL || dashboardDefault, authorizedDashboardOrigins, 'dashboard');
   const include = workers.map(({ id, app_dir, worker_name }) => {
     if (!canonical[id]) throw new Error('URL canonique de vitrine manquante.');
-    if (!Object.hasOwn(professionalSurfaceSmokeContracts, id)) {
-      const reason = pendingSurfaceSmokeContracts[id] ?? 'contrat GET strict absent';
-      throw new Error(`Plan Cloudflare refusé avant publication : ${reason}`);
+    if (id === 'careers') {
+      if (!careersSurfaceSmokeContract.candidatePath || !careersSurfaceSmokeContract.candidateCompany) {
+        throw new Error('Plan Cloudflare refusé avant publication : contrat GET candidat Khedma incomplet.');
+      }
+    } else if (!Object.hasOwn(professionalSurfaceSmokeContracts, id)) {
+      throw new Error(`Plan Cloudflare refusé avant publication : contrat GET strict absent pour ${id}.`);
     }
 
     const overrides = { restaurant: env.ZEAT_SITE_URL, travel: env.GVOYAGE_SITE_URL };
