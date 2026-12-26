@@ -37,11 +37,10 @@ on:
     # partagée) ne peut venir que des contrats API ci-dessous, qui ne
     # déclenchent pas `mobile-apps-ci.yml`. Les sources mobiles et l'action de
     # setup sont couvertes par la matrice; les inclure aussi ferait compiler
-    # employee deux fois.
+    # employee deux fois. Le YAML du workflow reste couvert par actionlint.
     paths:
       - 'api/app/Modules/**/Domain/DTOs/**'
       - 'api/routes/**'
-      - '.github/workflows/mobile-smoke.yml'
   workflow_dispatch:
 
 permissions:
