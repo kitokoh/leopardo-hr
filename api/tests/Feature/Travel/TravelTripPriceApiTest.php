@@ -145,7 +145,7 @@ class TravelTripPriceApiTest extends TestCase
             ->json('data');
 
         $storedAmount = app(TenantManager::class)->withinTenant($company, function () use ($price): int {
-            return (int) TravelTripPrice::query()->findOrFail($price['id'])->adult_price_minor;
+            return (int) TravelTripPrice::query()->findOrFail((int) $price['id'])->adult_price_minor;
         });
         $this->assertSame(1234, $storedAmount);
     }

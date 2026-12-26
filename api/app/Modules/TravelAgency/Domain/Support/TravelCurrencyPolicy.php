@@ -83,8 +83,7 @@ final class TravelCurrencyPolicy
 
         foreach ($prices as $price) {
             $candidate = $price->currency;
-            if (! is_string($candidate)
-                || ! self::isSupported($candidate)
+            if (! self::isSupported($candidate)
                 || $price->adult_price_minor < 1
                 || ($price->child_price_minor !== null && $price->child_price_minor < 1)
                 || ($currency !== null && $candidate !== $currency)

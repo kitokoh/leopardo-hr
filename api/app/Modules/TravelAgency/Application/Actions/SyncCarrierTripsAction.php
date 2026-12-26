@@ -163,14 +163,12 @@ final class SyncCarrierTripsAction
 
         $incomingCurrency = null;
         foreach ($data['prices'] ?? [] as $priceData) {
-            $currency = $priceData['currency'] ?? null;
-            $adultMinor = $priceData['adult_price_minor'] ?? null;
+            $currency = $priceData['currency'];
+            $adultMinor = $priceData['adult_price_minor'];
             $childMinor = $priceData['child_price_minor'] ?? null;
-            if (! is_string($currency)
-                || ! \App\Modules\TravelAgency\Domain\Support\TravelCurrencyPolicy::isSupported($currency)
-                || ! is_int($adultMinor)
+            if (! \App\Modules\TravelAgency\Domain\Support\TravelCurrencyPolicy::isSupported($currency)
                 || $adultMinor < 1
-                || ($childMinor !== null && (! is_int($childMinor) || $childMinor < 1))
+                || ($childMinor !== null && $childMinor < 1)
                 || ($incomingCurrency !== null && $incomingCurrency !== $currency)
             ) {
                 throw new \RuntimeException(__('travel.pricing.invalid_imported_fare_set'));
