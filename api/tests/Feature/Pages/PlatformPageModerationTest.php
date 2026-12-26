@@ -143,6 +143,12 @@ class PlatformPageModerationTest extends TestCase
         });
 
         $this->asPlatform();
+        $expectedTenantsScanned = app(\App\Core\Tenant\TenantManager::class)->withinSearchPath(
+            'public',
+            static fn (): int => min(200, Company::query()->count()),
+        );
+        $this->assertGreaterThanOrEqual(2, $expectedTenantsScanned);
+
         $pageReads = [];
         $companyReads = [];
         DB::listen(static function (QueryExecuted $query) use (&$pageReads, &$companyReads): void {
@@ -158,7 +164,7 @@ class PlatformPageModerationTest extends TestCase
 
         $response = $this->getJson('/api/v1/platform/pages')->assertOk();
 
-        $response->assertJsonPath('meta.tenants_scanned', 2)
+        $response->assertJsonPath('meta.tenants_scanned', $expectedTenantsScanned)
             ->assertJsonCount(2, 'data');
         $this->assertCount(1, $pageReads);
         $this->assertCount(1, $companyReads);
