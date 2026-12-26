@@ -1,3 +1,4 @@
+import { surfaceLocaleHref } from '../domain/surface-locale-href';
 import Link from 'next/link';
 
 import type { SurfaceIdentity } from '../domain/surface-identity';
@@ -35,6 +36,7 @@ export function SurfacePagination({
   page,
   lastPage,
   searchParams,
+  locale,
   labels,
 }: {
   identity: SurfaceIdentity;
@@ -45,6 +47,7 @@ export function SurfacePagination({
   /** Dernière page connue de l'API. */
   lastPage: number;
   /** Filtres courants à conserver dans les liens. */
+  locale?: string;
   searchParams?: Readonly<Record<string, string | undefined>>;
   labels: { previous: string; next: string; pageOf: string };
 }) {
@@ -67,7 +70,7 @@ export function SurfacePagination({
       params.set('page', String(target));
     }
     const qs = params.toString();
-    return qs ? `${basePath}?${qs}` : basePath;
+    return surfaceLocaleHref(qs ? `${basePath}?${qs}` : basePath, locale);
   };
 
   const { palette } = identity;

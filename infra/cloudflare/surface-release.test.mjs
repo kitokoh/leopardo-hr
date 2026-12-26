@@ -395,6 +395,13 @@ test('GitHub output is written only after the exact Worker version stays stable 
 test('GitHub Deployment registration is ordered after exact publication proof and smoke', () => {
   const deployWorkflow = readFileSync(new URL('../../.github/workflows/deploy-prod.yml', import.meta.url), 'utf8');
   const reconcileWorkflow = readFileSync(new URL('../../.github/workflows/reconcile-cloudflare-surface.yml', import.meta.url), 'utf8');
+  const reconcileCheckoutStart = reconcileWorkflow.indexOf('sparse-checkout: |');
+  const reconcileCheckoutEnd = reconcileWorkflow.indexOf('- name: Set up Node.js', reconcileCheckoutStart);
+  assert.ok(reconcileCheckoutStart >= 0 && reconcileCheckoutEnd > reconcileCheckoutStart);
+  assert.match(
+    reconcileWorkflow.slice(reconcileCheckoutStart, reconcileCheckoutEnd),
+    /infra\/cloudflare\/surface-smoke-contracts\.mjs/,
+  );
   const planStep = deployWorkflow.indexOf('- name: Plan Cloudflare surfaces (read-only)');
   const publishStep = deployWorkflow.indexOf('- name: Build & deploy ${{ matrix.vertical }} to Cloudflare Workers');
   assert.ok(planStep >= 0 && publishStep > planStep);
@@ -404,7 +411,8 @@ test('GitHub Deployment registration is ordered after exact publication proof an
   const surfaceJob = deployWorkflow.slice(surfaceJobStart, surfaceJobStart + 900);
   assert.match(surfaceJob, /needs: \[verify,/);
   assert.match(surfaceJob, /needs\.verify\.result == 'success'/);
-  assert.match(surfaceJob, /fromJSON\(needs\.verify\.outputs\.matrix/);  const deployProof = deployWorkflow.indexOf('- name: Verify professional entrypoints');
+  assert.match(surfaceJob, /fromJSON\(needs\.verify\.outputs\.matrix/);
+  const deployProof = deployWorkflow.indexOf('- name: Verify professional entrypoints');
   const deployReceipt = deployWorkflow.indexOf('- name: Create exact Cloudflare publication receipt');
   const deployUpload = deployWorkflow.indexOf('- name: Upload exact Cloudflare publication receipt');
   const deployRegister = deployWorkflow.indexOf('- name: Register GitHub Deployment (surface-${{ matrix.vertical }})');

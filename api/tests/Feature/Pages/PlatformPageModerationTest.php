@@ -143,12 +143,12 @@ class PlatformPageModerationTest extends TestCase
         });
 
         $this->asPlatform();
+        // Bound the expectation to the public candidate set, including other worker fixtures.
         $expectedTenantsScanned = app(\App\Core\Tenant\TenantManager::class)->withinSearchPath(
             'public',
             static fn (): int => min(200, Company::query()->count()),
         );
         $this->assertGreaterThanOrEqual(2, $expectedTenantsScanned);
-
         $pageReads = [];
         $companyReads = [];
         DB::listen(static function (QueryExecuted $query) use (&$pageReads, &$companyReads): void {

@@ -1,3 +1,4 @@
+import { surfaceLocaleHref } from '../domain/surface-locale-href';
 import type { SurfaceIdentity } from '../domain/surface-identity';
 
 /**
@@ -65,7 +66,7 @@ export function SurfaceSearchBar({
   const fieldStyle = {
     padding: '0.65rem 0.95rem',
     borderRadius: '0.75rem',
-    border: `1px solid ${palette.muted}44`,
+    border: `1px solid ${palette.muted}`,
     background: '#FFFFFF',
     color: palette.onSurface,
     fontSize: '0.9rem',
@@ -82,6 +83,7 @@ export function SurfaceSearchBar({
       method="get"
       action={basePath}
       data-surface-search=""
+      data-surface-shared-search=""
       style={{
         display: 'flex',
         flexWrap: 'wrap',
@@ -92,7 +94,7 @@ export function SurfaceSearchBar({
     >
       {locale ? <input type="hidden" name="lang" value={locale} /> : null}
       <label style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem', flex: '2 1 14rem' }}>
-        <span style={{ fontSize: '0.75rem', fontWeight: 700, color: palette.muted, letterSpacing: '0.02em' }}>
+        <span style={{ fontSize: '0.75rem', fontWeight: 700, color: palette.onSurface, letterSpacing: '0.02em' }}>
           {labels.searchLabel}
         </span>
         <input
@@ -106,7 +108,7 @@ export function SurfaceSearchBar({
 
       {showCity ? (
         <label style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem', flex: '1 1 10rem' }}>
-          <span style={{ fontSize: '0.75rem', fontWeight: 700, color: palette.muted, letterSpacing: '0.02em' }}>
+          <span style={{ fontSize: '0.75rem', fontWeight: 700, color: palette.onSurface, letterSpacing: '0.02em' }}>
             {labels.cityLabel}
           </span>
           <input
@@ -141,13 +143,13 @@ export function SurfaceSearchBar({
           réinitialiser : un bouton inerte sur un annuaire vierge est du bruit. */}
       {hasFilter ? (
         <a
-          href={locale ? `${basePath}?lang=${encodeURIComponent(locale)}` : basePath}
+          href={surfaceLocaleHref(basePath, locale)}
           style={{
             padding: '0.65rem 1rem',
             borderRadius: '0.75rem',
-            border: `1px solid ${palette.muted}44`,
+            border: `1px solid ${palette.muted}`,
             background: '#FFFFFF',
-            color: palette.muted,
+            color: palette.onSurface,
             fontWeight: 600,
             fontSize: '0.9rem',
             textDecoration: 'none',
