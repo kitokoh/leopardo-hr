@@ -9,7 +9,7 @@ Toutes les évolutions notables de ce projet sont documentées dans ce fichier.
 
 ### Verinox — notifications de support
 
-- #10667 — Les e-mails de support déjà mis en file revalident le compte actif, le consentement e-mail et l'adresse vérifiée avant livraison. Un ancien message sans identité liée ou un destinataire modifié est ignoré sans supprimer l'avis du portail. Les deux chemins SMTP utilisent la même garde.
+- #10667 — Les e-mails de support déjà mis en file revalident l'utilisateur actif, le consentement e-mail et l'adresse vérifiée avant livraison. Un ancien message sans identité liée ou un destinataire modifié est ignoré sans supprimer l'avis du portail. Les deux chemins SMTP utilisent la même garde.
 
 ### Verinox — listes de compte client
 

@@ -232,10 +232,12 @@ class PublicNotificationTest extends TestCase
         $this->assertSame($original, $mail->recipientAtEnqueue);
 
         // Unchanged positive control reaches the actual send boundary.
+        /** @var \Illuminate\Contracts\Mail\Mailer&\Mockery\MockInterface $mailer */
         $mailer = \Mockery::mock(\Illuminate\Contracts\Mail\Mailer::class);
         $mailer->shouldReceive('send')->once()->andReturnNull();
         $mail->send($mailer);
 
+        /** @var \Illuminate\Contracts\Mail\Mailer&\Mockery\MockInterface $blockedMailer */
         $blockedMailer = \Mockery::mock(\Illuminate\Contracts\Mail\Mailer::class);
         $blockedMailer->shouldNotReceive('send');
 
@@ -285,10 +287,13 @@ class PublicNotificationTest extends TestCase
         $this->assertSame((int) $this->client->id, $job->clientId);
 
         // An opted-out job must not even resolve the active SMTP connector.
+        /** @var \App\Shared\Contracts\Notification\PlatformSmtpCredentialsProvider&\Mockery\MockInterface $provider */
         $provider = \Mockery::mock(\App\Shared\Contracts\Notification\PlatformSmtpCredentialsProvider::class);
         $provider->shouldNotReceive('current');
+        /** @var \App\Shared\Services\OutboundSmtpTransportFactory&\Mockery\MockInterface $factory */
         $factory = \Mockery::mock(\App\Shared\Services\OutboundSmtpTransportFactory::class);
         $factory->shouldNotReceive('make');
+        /** @var \App\Core\Auth\Domain\Contracts\VerinoxMailSettings&\Mockery\MockInterface $settings */
         $settings = \Mockery::mock(\App\Core\Auth\Domain\Contracts\VerinoxMailSettings::class);
         $settings->shouldNotReceive('ready');
         DB::table('verinox_notification_preferences')->updateOrInsert(
