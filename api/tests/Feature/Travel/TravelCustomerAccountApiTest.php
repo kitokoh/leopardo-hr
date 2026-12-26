@@ -279,6 +279,55 @@ class TravelCustomerAccountApiTest extends TestCase
         $this->getJson('/api/v1/public/travel/marketplace/account/bookings')->assertStatus(401);
     }
 
+    public function test_my_bookings_paginate_in_stable_order_without_losing_cross_agency_rows(): void
+    {
+        $agencyA = $this->agency('Agence Alpha');
+        $agencyB = $this->agency('Agence Beta');
+        $tripA = $this->publishedTrip($agencyA, 'Douala', 'Yaoundé');
+        $tripB = $this->publishedTrip($agencyB, 'Kribi', 'Limbé');
+        $email = 'historique@example.test';
+        $references = [];
+
+        for ($index = 1; $index <= 12; $index++) {
+            $references[] = $this->guestBooking(
+                $tripA['trip']->id,
+                $tripA['class'],
+                $email,
+                'history-agency-a-'.$index,
+            );
+        }
+
+        for ($index = 1; $index <= 9; $index++) {
+            $references[] = $this->guestBooking(
+                $tripB['trip']->id,
+                $tripB['class'],
+                $email,
+                'history-agency-b-'.$index,
+            );
+        }
+
+        $account = $this->register($email);
+        $headers = ['Authorization' => 'Bearer '.$account['token']];
+        $base = '/api/v1/public/travel/marketplace/account/bookings?per_page=20&page=';
+
+        $first = $this->getJson($base.'1', $headers)->assertOk()->json();
+        $firstAgain = $this->getJson($base.'1', $headers)->assertOk()->json();
+        $second = $this->getJson($base.'2', $headers)->assertOk()->json();
+
+        $this->assertSame(1, $first['meta']['current_page']);
+        $this->assertSame(2, $first['meta']['last_page']);
+        $this->assertSame(20, $first['meta']['per_page']);
+        $this->assertSame(21, $first['meta']['total']);
+        $this->assertCount(20, $first['data']);
+        $this->assertCount(1, $second['data']);
+
+        $firstReferences = array_column($first['data'], 'reference');
+        $secondReferences = array_column($second['data'], 'reference');
+        $this->assertSame($firstReferences, array_column($firstAgain['data'], 'reference'));
+        $this->assertSame(array_reverse($references), [...$firstReferences, ...$secondReferences]);
+        $this->assertCount(21, array_unique([...$firstReferences, ...$secondReferences]));
+    }
+
     public function test_booking_made_while_logged_in_is_attached_to_the_account(): void
     {
         $agency = $this->agency('Agence Alpha');
