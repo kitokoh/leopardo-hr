@@ -45,10 +45,10 @@ test('all public plans have complete smoke contracts, including the dedicated Kh
   assert.throws(() => surfaceConfig('unknown'), /Vitrine inconnue/);
 });
 
-test('Khedma checks its directory and candidate tracking page using GET only with one header, main and footer', async () => {
+test('Khedma checks one public navigation, main and global footer while allowing content landmarks', async () => {
   const careers = { vertical: 'careers', site: 'https://careers.example' };
-  const directory = '<title>Khedma</title><header><nav>Accueil</nav></header><main><h1>Offres</h1></main><footer>Mentions</footer>';
-  const candidate = '<title>Khedma</title><header><nav>Accueil</nav></header><main><h1>Khedma</h1><form><label for="track-email">E-mail</label><input id="track-email" type="email"><button type="submit">Consulter</button></form></main><footer>Mentions</footer>';
+  const directory = '<title>Khedma</title><header data-public-portal-nav><nav>Accueil</nav></header><main><header class="hero"><h1>Offres</h1></header><footer class="results-note">Mises à jour quotidiennes</footer></main><footer data-public-portal-footer>Mentions</footer>';
+  const candidate = '<title>Khedma</title><header data-public-portal-nav><nav>Accueil</nav></header><main><header class="hero"><h1>Khedma</h1></header><form><label for="track-email">E-mail</label><input id="track-email" type="email"><button type="submit">Consulter</button></form></main><footer data-public-portal-footer>Mentions</footer>';
   const calls = [];
   const result = await smokeCareersSurface(careers, async (url, options) => {
     calls.push({ href: url.href, method: options.method ?? 'GET', redirect: options.redirect });
@@ -63,9 +63,14 @@ test('Khedma checks its directory and candidate tracking page using GET only wit
   assert.equal(result.candidate, calls[1].href);
 
   for (const [path, invalid] of [
-    ['/emploi', directory.replace('<footer>', '<header>Duplication</header><footer>')],
+    ['/emploi', directory.replace('<main>', '<header data-public-portal-nav>Duplication</header><main>')],
     ['/emploi', directory.replace('</main>', '<main>Un second repère</main></main>')],
-    ['/emploi', directory.replace('<footer>', '<footer>Un</footer><footer>')],
+    ['/emploi', directory.replace(
+      '<footer data-public-portal-footer>Mentions</footer>',
+      '<footer data-public-portal-footer>Mentions</footer><footer data-public-portal-footer>Second pied de page</footer>',
+    )],
+    ['/emploi', directory.replace('data-public-portal-nav', 'data-old-portal-nav')],
+    ['/emploi', directory.replace('data-public-portal-footer', 'data-old-portal-footer')],
     ['/emploi/suivi', candidate.replace('id="track-email"', 'id="wrong-email"')],
     ['/emploi/suivi', candidate.replace('</footer>', '<a href="/business/signup">Créer mon espace</a></footer>')],
   ]) {
@@ -82,8 +87,8 @@ test('Khedma publication proof keeps the exact Worker stable while its two publi
   const config = { vertical: 'careers', site: 'https://careers.example' };
   const version = '91000000-0000-4000-b000-000000000041';
   const deployment = { id: '91000000-0000-4000-b000-000000000042', versions: [{ version_id: version, percentage: 100 }] };
-  const directory = '<title>Khedma</title><header>Nav</header><main><h1>Offres</h1></main><footer>Footer</footer>';
-  const candidate = '<title>Khedma</title><header>Nav</header><main><h1>Khedma</h1><form><input id="track-email" type="email"><button type="submit">Consulter</button></form></main><footer>Footer</footer>';
+  const directory = '<title>Khedma</title><header data-public-portal-nav>Nav</header><main><header class="hero"><h1>Offres</h1></header></main><footer data-public-portal-footer>Footer</footer>';
+  const candidate = '<title>Khedma</title><header data-public-portal-nav>Nav</header><main><h1>Khedma</h1><form><input id="track-email" type="email"><button type="submit">Consulter</button></form></main><footer data-public-portal-footer>Footer</footer>';
   const calls = [];
   const result = await verifyPublishedSurface(config, {
     workerName: 'leopardo-careers-prod',
