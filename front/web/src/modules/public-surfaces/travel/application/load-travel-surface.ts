@@ -10,7 +10,12 @@ import {
   seatsLabel,
   type Trip,
 } from '../domain/trip';
-import { listMarketplaceCities, searchTrips, type MarketplaceCity } from '../infrastructure/trip-gateway';
+import {
+  listMarketplaceCities,
+  searchTrips,
+  type MarketplaceCity,
+  type MarketplacePagination,
+} from '../infrastructure/trip-gateway';
 import { getSurfaceCopy } from '../../copy/surfaces-copy';
 
 /** Trajet prêt à l'affichage. */
@@ -28,6 +33,7 @@ export interface TravelSurfaceResult {
   readonly failed: boolean;
   readonly invalidSelection: boolean;
   readonly cities: readonly MarketplaceCity[];
+  readonly pagination: MarketplacePagination | null;
   readonly originCityId?: number;
   readonly destinationCityId?: number;
 }
@@ -41,7 +47,7 @@ export async function loadTravelSurface(params: {
   locale?: string;
 }): Promise<TravelSurfaceResult> {
   const cities = await listMarketplaceCities();
-  if (cities === null) return { cards: [], failed: true, invalidSelection: false, cities: [] };
+  if (cities === null) return { cards: [], failed: true, invalidSelection: false, cities: [], pagination: null };
   const selected = (value: unknown): number | undefined | null => {
     if (value === undefined || value === '') return undefined;
     if (typeof value !== 'string' || !/^[1-9][0-9]*$/.test(value)) return null;
@@ -51,24 +57,25 @@ export async function loadTravelSurface(params: {
   const originCityId = selected(params.originCityId);
   const destinationCityId = selected(params.destinationCityId);
   if (originCityId === null || destinationCityId === null || params.legacySelection) {
-    return { cards: [], failed: false, invalidSelection: true, cities };
+    return { cards: [], failed: false, invalidSelection: true, cities, pagination: null };
   }
   const selection = { originCityId, destinationCityId };
   const trips = await searchTrips({ ...selection, page: params.page });
-  if (trips === null) return { cards: [], failed: true, invalidSelection: false, cities, ...selection };
+  if (trips === null) return { cards: [], failed: true, invalidSelection: false, cities, pagination: null, ...selection };
 
   const shared = getSurfaceCopy(params.locale).shared;
 
   return {
-    cards: trips.map((trip) => ({
+    cards: trips.trips.map((trip) => ({
       trip,
-      priceLabel: trip.currency ? formatTripPrice(trip.priceMinor, trip.currency) : null,
+      priceLabel: formatTripPrice(trip.priceMinor, trip.currency, params.locale),
       seats: seatsLabel(trip.seatsAvailable, shared),
       bookable: isBookable(trip),
     })),
     failed: false,
     invalidSelection: false,
     cities,
+    pagination: trips.pagination,
     ...selection,
   };
 }

@@ -58469,11 +58469,18 @@ paths:
       summary: "Marketplace inter-agences : recherche agrégée de trajets publiés"
       description: >-
         BC-24 TRAVEL (#7737) — recherche CROSS-TENANT bornée aux agences
-        opt-in : trajets publiés avec prix (unités mineures), sièges
+        opt-in : trajets publiés avec prix (unités mineures ISO 4217), sièges
         disponibles, villes et NOM PUBLIC de l'agence (jamais d'identifiant
-        tenant). Le filtre ville matche par identité géographique (nom +
+        tenant). XAF et XOF ont un exposant de zéro; les devises usuelles
+        comme EUR ont deux décimales. `price_from_minor` et `currency` sont
+        null si aucun tarif adulte positif n'existe ou si ces tarifs mélangent
+        plusieurs devises, car aucun prix d'appel comparable ne peut être
+        calculé sans conversion. Le filtre ville matche par identité géographique (nom +
         pays) : les trajets de toutes les agences desservant la ville sont
         retournés. Sans date, seuls les départs à venir sont listés.
+
+        `meta` expose `current_page`, `per_page`, `total` et `last_page` pour
+        permettre au client de lister les résultats suivants.
       parameters:
       - name: origin_city_id
         in: query
@@ -58495,6 +58502,12 @@ paths:
           minimum: 1
           maximum: 50
           default: 20
+      - name: page
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
       responses:
         '200':
           description: Trajets paginés (data + meta), agrégés multi-agences

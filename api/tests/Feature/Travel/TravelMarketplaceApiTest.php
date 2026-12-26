@@ -119,9 +119,96 @@ class TravelMarketplaceApiTest extends TestCase
 
         // Prix, sièges disponibles et villes exposés ; aucun identifiant tenant.
         $this->assertSame(15000, $data[0]['price_from_minor']);
+        $this->assertSame('XAF', $data[0]['currency']);
         $this->assertSame(12, $data[0]['available_seats']);
         $this->assertSame('Douala', $data[0]['origin_city']['name']);
         $this->assertArrayNotHasKey('company_id', $data[0]);
+    }
+
+    public function test_search_paginates_same_route_results_in_a_stable_order(): void
+    {
+        $agency = $this->agency('Agence Pagination');
+        $fx = $this->publishedTrip($agency, 'Douala', 'Yaoundé');
+        $lastTripId = null;
+
+        app(TenantManager::class)->withinTenant($agency, function () use ($fx, &$lastTripId): void {
+            $class = TravelClass::factory()->create();
+            $firstDate = now()->addDay();
+            $fx['trip']->forceFill([
+                'departure_date' => $firstDate->toDateString(),
+                'departure_time' => '08:00:00',
+            ])->save();
+
+            for ($index = 1; $index <= 20; $index++) {
+                $trip = TravelTrip::factory()->create([
+                    'route_id' => $fx['trip']->route_id,
+                    'status' => 'published',
+                    'departure_date' => $firstDate->copy()->addDays($index)->toDateString(),
+                    'departure_time' => '08:00:00',
+                    'total_seats' => 12,
+                ]);
+                app(GenerateTripSeatsAction::class)->execute($trip);
+                TravelTripPrice::factory()->create([
+                    'trip_id' => $trip->id,
+                    'class_id' => $class->id,
+                    'adult_price_minor' => 15000,
+                    'currency' => 'XAF',
+                ]);
+                $lastTripId = $trip->id;
+            }
+        });
+
+        $filters = '?origin_city_id='.$fx['origin']->id.'&destination_city_id='.$fx['destination']->id;
+        $firstPage = $this->getJson('/api/v1/public/travel/marketplace/trips'.$filters)
+            ->assertOk()
+            ->assertJsonPath('meta.current_page', 1)
+            ->assertJsonPath('meta.per_page', 20)
+            ->assertJsonPath('meta.total', 21)
+            ->assertJsonPath('meta.last_page', 2)
+            ->json('data');
+        $secondPage = $this->getJson('/api/v1/public/travel/marketplace/trips'.$filters.'&page=2')
+            ->assertOk()
+            ->assertJsonPath('meta.current_page', 2)
+            ->assertJsonPath('meta.total', 21)
+            ->assertJsonPath('meta.last_page', 2)
+            ->json('data');
+
+        $this->assertCount(20, $firstPage);
+        $this->assertCount(1, $secondPage);
+        $firstIds = array_column($firstPage, 'id');
+        $secondIds = array_column($secondPage, 'id');
+        $this->assertSame([], array_values(array_intersect($firstIds, $secondIds)));
+        $this->assertSame([$lastTripId], $secondIds);
+    }
+
+    public function test_search_omits_from_price_when_classes_use_different_currencies(): void
+    {
+        $agency = $this->agency('Agence Multi-devise');
+        $fx = $this->publishedTrip($agency, 'Douala', 'Yaoundé');
+
+        app(TenantManager::class)->withinTenant($agency, function () use ($fx): void {
+            $businessClass = TravelClass::factory()->create();
+            TravelTripPrice::factory()->create([
+                'trip_id' => $fx['trip']->id,
+                'class_id' => $businessClass->id,
+                'adult_price_minor' => 2500,
+                'currency' => 'EUR',
+            ]);
+        });
+
+        $trip = $this->getJson(
+            '/api/v1/public/travel/marketplace/trips'
+            .'?origin_city_id='.$fx['origin']->id
+            .'&destination_city_id='.$fx['destination']->id
+        )->assertOk()->json('data.0');
+
+        // Le détail conserve chaque tarif avec sa devise, mais un seul prix
+        // d'appel n'est pas comparable sans conversion ni règle d'agrégation.
+        $this->assertNull($trip['price_from_minor']);
+        $this->assertNull($trip['currency']);
+        $currencies = array_column($trip['prices'], 'currency');
+        sort($currencies);
+        $this->assertSame(['EUR', 'XAF'], $currencies);
     }
 
     public function test_agencies_without_active_token_or_feature_are_excluded(): void
