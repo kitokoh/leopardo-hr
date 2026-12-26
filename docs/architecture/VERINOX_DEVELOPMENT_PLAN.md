@@ -17,6 +17,8 @@ Le SHA `4b0e7d7f6f66ffe5e6e094567dd6a242f89afe2a` est la tête `main` observée.
 
 Les contrôles publics du 26 décembre donnent HTTP 200 pour `https://www.verinox.com.tr/`; `/panel` redirige vers `/panel/giris`, qui répond HTTP 200. Les hôtes `api.verinox.com.tr`, `panel.verinox.com.tr` et `ops.verinox.com.tr` ne résolvent toujours pas. Aucun DNS ni déploiement n’a été modifié.
 
+Mesure locale en lecture seule du 26 décembre à 11:37 UTC : Docker Engine 29.10.1 répond et `leopardo-api` apparaît sain selon son healthcheck TCP sur le port 8000. Trois GET vers `/up` ont répondu HTTP 200 en 32,157 s, 22,702 s et 20,975 s. Un GET vers `/api/v1/health/ready` a dépassé le délai client de 50 s sans réponse HTTP. Aucun conteneur ni donnée partagée n’a été modifié; l’issue #10775 reste ouverte pour diagnostiquer le worker/boot et mesurer de nouveau avant d’ajuster les sondes.
+
 Issues Verinox toujours ouvertes au relevé : #10702 (compléter le workspace client), #10775 (liveness/readiness locale), #10672 (provisionnement), #10669 (distribution signée), #10667 (livraison réelle des notifications), #10666 (commande et encaissement), #10665 (décisions d’offre) et #10664 (origines/DNS). Les validations d’hébergement et de fournisseurs restent bloquées par leurs dépendances explicites; aucune preuve locale ou interface ne remplace un test réel.
 
 ## But de la nouvelle version
