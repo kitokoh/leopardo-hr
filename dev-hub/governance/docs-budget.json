@@ -1,19 +1,20 @@
 {
   "_meta": {
     "title": "Budget documentaire (#9981)",
-    "description": "Gelé sur la mesure du 2026-12-06 : 1 923 fichiers .md. Re-mesure du 2026-12-14 (#10532) : la mesure valait 1 928, dont 9 README de lancement iOS écrits par `dev-hub/tools/generate-vertical-mobile-apps.py` — du boilerplate de template, désormais exclu comme les briefs vidéo générés (1 919 comptés). Le plafond reste 1 923 : aucune hausse. Le budget ne peut que descendre. Hausse exceptionnelle documentée (+1 sur 1 922) : specs et ADR produits par les verticales fusionnées (ADR-GTM-002, storyboard VID-01, Farm OS par rôle, solution Salon), dont les doublons avec l'expansion internationale de #10327 ont été archivés. Aucune autre hausse admise. Re-mesure du 2026-12-15 (#10544) sur l'arbre COMMITE de main : 1948 .md bruts, dont 26 generes (25 briefs video + 1 README de template iOS), soit 1922 comptes pour un plafond de 1923. Le chiffre de #10532 (1943, +20) comptait SANS les exclusions generees : la garde est verte sur main, le defaut reel est ailleurs (elle ne tourne que sur les PR, donc une derive de main ne serait vue par personne). Le plafond reste 1923 ; la branche Verinox (#10544) ajoute 9 documents et demande une hausse explicite a 1932, justifiee par 3 README d'app, 4 docs d'architecture et 2 ADR/contrat. Hausse ponctuelle a 1940 pour #10659 : huit documents utiles au lancement Verinox (ADR d’offre, guide Android Windows, campagne grand public, sécurité et authentification admin, README des polices et apps). Ils rendent les parcours opérateur et mobile exécutables et maintenables ; aucune suppression de documentation existante.",
+    "description": "Gelé sur la mesure du 2026-12-06 : 1 923 fichiers .md. Re-mesure du 2026-12-14 (#10532) : la mesure valait 1 928, dont 9 README de lancement iOS écrits par `dev-hub/tools/generate-vertical-mobile-apps.py` — du boilerplate de template, désormais exclu comme les briefs vidéo générés (1 919 comptés). Le plafond reste 1 923 : aucune hausse. Le budget ne peut que descendre. Hausse exceptionnelle documentée (+1 sur 1 922) : specs et ADR produits par les verticales fusionnées (ADR-GTM-002, storyboard VID-01, Farm OS par rôle, solution Salon), dont les doublons avec l'expansion internationale de #10327 ont été archivés. Aucune autre hausse admise. Re-mesure du 2026-12-15 (#10544) sur l'arbre COMMITE de main : 1948 .md bruts, dont 26 generes (25 briefs video + 1 README de template iOS), soit 1922 comptes pour un plafond de 1923. Le chiffre de #10532 (1943, +20) comptait SANS les exclusions generees : la garde est verte sur main, le defaut reel est ailleurs (elle ne tourne que sur les PR, donc une derive de main ne serait vue par personne). Le plafond reste 1923 ; la branche Verinox (#10544) ajoute 9 documents et demande une hausse explicite a 1932, justifiee par 3 README d'app, 4 docs d'architecture et 2 ADR/contrat. Hausse ponctuelle a 1940 pour #10659 : huit documents utiles au lancement Verinox (ADR d’offre, guide Android Windows, campagne grand public, sécurité et authentification admin, README des polices et apps). Ils rendent les parcours opérateur et mobile exécutables et maintenables ; aucune suppression de documentation existante. Re-mesure du 2026-12-26 après #10784 : 1 942 fichiers Markdown au total, dont 195 explicitement archivés et 1 747 actifs. Le budget gelé porte désormais sur les documents actifs; les archives restent visibles dans l’inventaire mais ne recréent pas de sources de vérité concurrentes.",
     "guard": "dev-hub/tools/check-docs-inventory.py",
-    "measured_on": "2026-12-06",
+    "measured_on": "2026-12-26",
     "measured": {
-      "total_markdown": 1923,
-      "verified": 279,
-      "living": 1451,
-      "archived": 193,
+      "total_markdown": 1942,
+      "active_markdown": 1747,
+      "verified": 285,
+      "living": 1462,
+      "archived": 195,
       "stale": 0
     },
     "target_markdown_files": 1500,
-    "target_note": "Archiver les 159 déjà historiques + consolider les 201 specs et 157 docs/architecture : 1922 → ~1500 sans perdre de contexte."
+    "target_note": "Consolider ou supprimer les documents actifs sans perdre de contexte : 1 747 → 1 500; les 195 documents archivés restent hors budget actif."
   },
-  "max_markdown_files": 1940,
+  "max_markdown_files": 1747,
   "max_stale_documents": 0
 }
