@@ -45,10 +45,10 @@ test('all public plans have complete smoke contracts, including the dedicated Kh
   assert.throws(() => surfaceConfig('unknown'), /Vitrine inconnue/);
 });
 
-test('Khedma checks its directory and candidate tracking page using GET only with one header, main and footer', async () => {
+test('Khedma checks one public navigation, main and global footer while allowing content landmarks', async () => {
   const careers = { vertical: 'careers', site: 'https://careers.example' };
-  const directory = '<title>Khedma</title><header><nav>Accueil</nav></header><main><h1>Offres</h1></main><footer>Mentions</footer>';
-  const candidate = '<title>Khedma</title><header><nav>Accueil</nav></header><main><h1>Khedma</h1><form><label for="track-email">E-mail</label><input id="track-email" type="email"><button type="submit">Consulter</button></form></main><footer>Mentions</footer>';
+  const directory = '<title>Khedma</title><header data-public-portal-nav><nav>Accueil</nav></header><main><header class="hero"><h1>Offres</h1></header><footer class="results-note">Mises à jour quotidiennes</footer></main><footer data-public-portal-footer>Mentions</footer>';
+  const candidate = '<title>Khedma</title><header data-public-portal-nav><nav>Accueil</nav></header><main><header class="hero"><h1>Khedma</h1></header><form><label for="track-email">E-mail</label><input id="track-email" type="email"><button type="submit">Consulter</button></form></main><footer data-public-portal-footer>Mentions</footer>';
   const calls = [];
   const result = await smokeCareersSurface(careers, async (url, options) => {
     calls.push({ href: url.href, method: options.method ?? 'GET', redirect: options.redirect });
@@ -63,9 +63,14 @@ test('Khedma checks its directory and candidate tracking page using GET only wit
   assert.equal(result.candidate, calls[1].href);
 
   for (const [path, invalid] of [
-    ['/emploi', directory.replace('<footer>', '<header>Duplication</header><footer>')],
+    ['/emploi', directory.replace('<main>', '<header data-public-portal-nav>Duplication</header><main>')],
     ['/emploi', directory.replace('</main>', '<main>Un second repère</main></main>')],
-    ['/emploi', directory.replace('<footer>', '<footer>Un</footer><footer>')],
+    ['/emploi', directory.replace(
+      '<footer data-public-portal-footer>Mentions</footer>',
+      '<footer data-public-portal-footer>Mentions</footer><footer data-public-portal-footer>Second pied de page</footer>',
+    )],
+    ['/emploi', directory.replace('data-public-portal-nav', 'data-old-portal-nav')],
+    ['/emploi', directory.replace('data-public-portal-footer', 'data-old-portal-footer')],
     ['/emploi/suivi', candidate.replace('id="track-email"', 'id="wrong-email"')],
     ['/emploi/suivi', candidate.replace('</footer>', '<a href="/business/signup">Créer mon espace</a></footer>')],
   ]) {
@@ -82,8 +87,8 @@ test('Khedma publication proof keeps the exact Worker stable while its two publi
   const config = { vertical: 'careers', site: 'https://careers.example' };
   const version = '91000000-0000-4000-b000-000000000041';
   const deployment = { id: '91000000-0000-4000-b000-000000000042', versions: [{ version_id: version, percentage: 100 }] };
-  const directory = '<title>Khedma</title><header>Nav</header><main><h1>Offres</h1></main><footer>Footer</footer>';
-  const candidate = '<title>Khedma</title><header>Nav</header><main><h1>Khedma</h1><form><input id="track-email" type="email"><button type="submit">Consulter</button></form></main><footer>Footer</footer>';
+  const directory = '<title>Khedma</title><header data-public-portal-nav>Nav</header><main><header class="hero"><h1>Offres</h1></header></main><footer data-public-portal-footer>Footer</footer>';
+  const candidate = '<title>Khedma</title><header data-public-portal-nav>Nav</header><main><h1>Khedma</h1><form><input id="track-email" type="email"><button type="submit">Consulter</button></form></main><footer data-public-portal-footer>Footer</footer>';
   const calls = [];
   const result = await verifyPublishedSurface(config, {
     workerName: 'leopardo-careers-prod',
@@ -127,7 +132,7 @@ test('authorized HTTPS origins reject malformed and unapproved overrides before 
 const cfg = { vertical:'restaurant', site:'https://zeat.example', portal:'https://portal.example', dashboard:'https://dashboard.example' };
 const signup = cfg.portal + '/business/signup?pack=restaurant&amp;sector=restaurant&amp;lang=fr';
 const login = cfg.dashboard + '/auth/login?vertical=restaurant&amp;profil=principal&amp;lang=fr';
-const fixture = (s=signup,l=login,title='Zeat') => `<title>${title}</title><a href="${s}" data-surface-tenant-cta="">Créer</a><a data-surface-tenant-login="" href="${l}">Connexion</a>`;
+const fixture = (s=signup,l=login,title='Zeat') => `<title>${title}</title><header data-public-portal-nav><nav>Navigation</nav></header><main><a href="${s}" data-surface-tenant-cta="">Créer</a><a data-surface-tenant-login="" href="${l}">Connexion</a></main><footer data-public-portal-footer>Mentions</footer>`;
 const signupForm = '<form><input name="email" type="email"><input type="checkbox" name="agreeToTerms"></form>';
 const loginForm = '<h1>Espace Direction</h1><form><input name="email" type="email"><input type="password" name="password"></form>';
 const htmlResponse = (text, status=200) => new Response(text, { status, headers:{'Content-Type':'text/html'} });
@@ -139,6 +144,26 @@ test('reads only verified URLs from rendered HTML, with redirects disabled', asy
   });
   assert.deepEqual(calls, [cfg.site+'/', signup.replaceAll('&amp;', '&'), login.replaceAll('&amp;', '&')]);
   assert.equal(result.label,'Zeat');
+});
+test('Gvoyage rejects duplicate global navigation, content landmark or global footer', async () => {
+  const travel = { ...cfg, vertical: 'travel', site: 'https://voyages.example' };
+  const html = fixture().replace('<title>Zeat</title>', '<title>Gvoyage</title>');
+  const invalid = [
+    html.replace('</header>', '</header><header data-public-portal-nav>Deuxième navigation</header>'),
+    html.replace('</main>', '</main><main>Deuxième contenu principal</main>'),
+    html.replace('</footer>', '</footer><footer data-public-portal-footer>Deuxième pied</footer>'),
+    html.replace('data-public-portal-nav', 'data-old-portal-nav'),
+    html.replace('data-public-portal-footer', 'data-old-portal-footer'),
+  ];
+
+  for (const body of invalid) {
+    let requests = 0;
+    await assert.rejects(smokeSurface(travel, async () => {
+      requests += 1;
+      return htmlResponse(body);
+    }), /shell public/);
+    assert.equal(requests, 1);
+  }
 });
 test('fails closed on metadata, missing CTA, wrong pack, legacy host, duplicate parameters, redirect or 404', async () => {
   for (const body of [

@@ -99,7 +99,7 @@ export function PublicPortalNav({ locale, copy, surfaceChrome }: PublicPortalNav
     isPublicPortalLinkActive(pathname, href, surfaceChrome?.directoryPath);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/85 backdrop-blur-xl dark:border-white/10 dark:bg-slate-950/80">
+    <header data-public-portal-nav className="sticky top-0 z-40 border-b border-slate-200 bg-white/85 backdrop-blur-xl dark:border-white/10 dark:bg-slate-950/80">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
         <Link href={surfaceChrome ? surfaceLocaleHref('/', locale) : '/'} className="flex items-center gap-2.5">
           {surfaceChrome ? (

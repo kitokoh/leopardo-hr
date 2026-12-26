@@ -48,10 +48,17 @@ contenu sont comptés comme tels) :
 | `leopardo-careers-prod` | 3 | 2 | 200 |
 | `leopardo-web-prod` (racine `/`) | 1 | 1 | 200 |
 
-Le comptage des balises confirme les pieds de page dupliqués sur sept Workers
-verticaux. Le cas Gvoyage a aussi été vérifié par texte : ses deux navigations
-publiques portent le même contenu. Le source actuel monte le layout une fois;
-le HTML publié devra être recontrôlé après la prochaine version autorisée.
+Le comptage brut confirme les pieds de page dupliqués sur sept Workers
+verticaux. Les totaux `<header>` incluent aussi des en-têtes sémantiques de
+contenu : Gvoyage et Khedma servent chacun deux navigations globales identiques,
+plus leur en-tête de page. Le source actuel monte le layout global une fois.
+Le smoke Khedma distingue la navigation et le pied de page partagés avec
+`data-public-portal-nav` et `data-public-portal-footer`; il autorise les
+`<header>` / `<footer>` de contenu tout en refusant un second élément de chrome.
+Le smoke du Worker professionnel applique le même contrat aux sept vitrines.
+Le smoke local de `travel-app`, exécuté sur le build candidat, contrôle `/` et
+`/billets` avant publication pour qu’un second shell Gvoyage bloque la CI. Le
+HTML publié devra être recontrôlé après la prochaine version autorisée.
 
 ## Publication ciblée Zeat / Gvoyage (#10644)
 

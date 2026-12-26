@@ -117,7 +117,7 @@ export default async function PublicPortalLayout({
         </SurfaceDedicatedHostProvider>
       </div>
 
-      <footer className="border-t border-slate-200 bg-white dark:border-white/10 dark:bg-slate-950">
+      <footer data-public-portal-footer className="border-t border-slate-200 bg-white dark:border-white/10 dark:bg-slate-950">
         {surfaceChrome ? (
           <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
             <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
