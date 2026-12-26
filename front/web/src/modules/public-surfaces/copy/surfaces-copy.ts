@@ -164,10 +164,23 @@ export interface SharedCopy {
 /** Catalogue complet d'une locale. */
 export interface SurfaceCopy {
   readonly shared: SharedCopy;
+  /** Recherche publique Voyage : messages de ville, résultat et tarif. */
+  readonly travelCity: {
+    readonly noPrice: string;
+    readonly all: string;
+    readonly none: string;
+    readonly invalid: string;
+  };
   readonly verticals: Readonly<Record<SurfaceVertical, VerticalCopy>>;
 }
 
 const FR: SurfaceCopy = {
+  travelCity: {
+    noPrice: 'Tarif non indiqué',
+    all: 'Toutes les villes desservies',
+    none: 'Aucune ville proposée pour le moment.',
+    invalid: 'La ville demandée ne figure pas dans la liste. Sélectionnez une ville proposée.',
+  },
   shared: {
     noReviews: 'Pas encore d’avis',
     unavailable: 'Le service est momentanément indisponible. Réessayez dans un instant.',
@@ -321,6 +334,12 @@ const FR: SurfaceCopy = {
 };
 
 const EN: SurfaceCopy = {
+  travelCity: {
+    noPrice: 'Price not listed',
+    all: 'All served cities',
+    none: 'No cities are currently listed.',
+    invalid: 'The requested city is not listed. Select a city from the list.',
+  },
   shared: {
     noReviews: 'No reviews yet',
     unavailable: 'The service is temporarily unavailable. Please try again shortly.',
@@ -474,6 +493,12 @@ const EN: SurfaceCopy = {
 };
 
 const TR: SurfaceCopy = {
+  travelCity: {
+    noPrice: 'Fiyat belirtilmemiş',
+    all: 'Hizmet verilen tüm şehirler',
+    none: 'Şu anda listelenen şehir yok.',
+    invalid: 'İstenen şehir listede yok. Listeden bir şehir seçin.',
+  },
   shared: {
     noReviews: 'Henüz değerlendirme yok',
     unavailable: 'Hizmet şu anda kullanılamıyor. Lütfen biraz sonra tekrar deneyin.',
@@ -627,6 +652,12 @@ const TR: SurfaceCopy = {
 };
 
 const AR: SurfaceCopy = {
+  travelCity: {
+    noPrice: 'السعر غير مذكور',
+    all: 'جميع المدن المتاحة',
+    none: 'لا توجد مدن مدرجة حاليًا.',
+    invalid: 'المدينة المطلوبة غير مدرجة. اختر مدينة من القائمة.',
+  },
   shared: {
     noReviews: 'لا توجد تقييمات بعد',
     unavailable: 'الخدمة غير متاحة مؤقتًا. يرجى المحاولة بعد قليل.',

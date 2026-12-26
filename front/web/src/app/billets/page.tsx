@@ -30,7 +30,14 @@ import {
  */
 
 interface TravelPageProps {
-  searchParams: Promise<{ origin?: string; destination?: string; page?: string; lang?: string }>;
+  searchParams: Promise<{
+    origin_city_id?: string | string[];
+    destination_city_id?: string | string[];
+    origin?: string | string[];
+    destination?: string | string[];
+    page?: string;
+    lang?: string;
+  }>;
 }
 
 export async function generateMetadata({ searchParams }: TravelPageProps): Promise<Metadata> {
@@ -46,8 +53,12 @@ export default async function TravelPage({ searchParams }: TravelPageProps) {
   const identity = localizeSurfaceIdentity(TRAVEL_SURFACE, locale);
 
   const result = await loadTravelSurface({
-    origin: (params.origin ?? '').slice(0, 120) || undefined,
-    destination: (params.destination ?? '').slice(0, 120) || undefined,
+    originCityId: params.origin_city_id,
+    destinationCityId: params.destination_city_id,
+    legacySelection: Boolean(
+      (params.origin && params.origin_city_id === undefined) ||
+      (params.destination && params.destination_city_id === undefined),
+    ),
     page: Math.max(1, Number.parseInt(params.page ?? '1', 10) || 1),
     locale,
   });
@@ -55,9 +66,7 @@ export default async function TravelPage({ searchParams }: TravelPageProps) {
   return (
     <TravelSurface
       identity={identity}
-      searchParams={{ origin: params.origin?.slice(0, 120), destination: params.destination?.slice(0, 120) }}
-      cards={result.cards}
-      failed={result.failed}
+      result={result}
       locale={locale}
     />
   );

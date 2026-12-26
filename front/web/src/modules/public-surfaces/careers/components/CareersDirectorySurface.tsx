@@ -1,3 +1,4 @@
+import { surfaceLocaleHref } from '../../kernel/domain/surface-locale-href';
 import { getSurfaceDiscoveryCopy, SURFACE_LISTINGS_ID } from '../../copy/discovery-copy';
 import Link from 'next/link';
 
@@ -55,6 +56,7 @@ export function CareersDirectorySurface({
         {/* #9697 — un candidat cherche une entreprise par son nom : la barre de
             recherche est le premier contrôle de l'annuaire. */}
         <SurfaceSearchBar
+          locale={locale}
           identity={identity}
           basePath={identity.basePath}
           defaultQuery={searchParams?.q}
@@ -80,7 +82,7 @@ export function CareersDirectorySurface({
           <SurfaceGrid min="18rem">
             {result.companies.map((company) => (
               <SurfaceCard key={company.slug} as="li" interactive identity={identity}>
-                <Link href={`/emploi/${company.slug}`} data-surface-card-link="">
+                <Link href={surfaceLocaleHref(`/emploi/${company.slug}`, locale)} data-surface-card-link="">
                   <strong
                     style={{
                       fontSize: '1.06rem',
@@ -112,6 +114,7 @@ export function CareersDirectorySurface({
 
         {!result.failed && result.companies.length > 0 ? (
           <SurfacePagination
+            locale={locale}
             identity={identity}
             basePath={identity.basePath}
             page={result.page}

@@ -177,6 +177,7 @@ export default async function PharmacyPage({ params, searchParams }: PharmacyPag
             </h2>
 
             <SurfaceSearchBar
+              locale={locale}
               identity={PHARMACY_SURFACE}
               basePath={basePath}
               defaultQuery={query}
@@ -207,6 +208,7 @@ export default async function PharmacyPage({ params, searchParams }: PharmacyPag
             )}
 
             <SurfacePagination
+              locale={locale}
               identity={PHARMACY_SURFACE}
               basePath={basePath}
               page={services.page}
