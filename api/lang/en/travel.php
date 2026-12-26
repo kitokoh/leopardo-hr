@@ -32,6 +32,15 @@ return [
     'marketplace' => [
         'booking_not_found' => 'Marketplace booking not found.',
     ],
+    'pricing' => [
+        'invalid_fare_set' => 'Fares must be positive, supported, and use one currency.',
+        'invalid_imported_fare_set' => 'Imported fares must be positive, supported, and use one currency.',
+        'imported_fare_set_unqualifiable' => 'The imported fares do not form a qualifiable fare set.',
+        'published_trip_sync_blocked' => 'A published trip must be cancelled before synchronization.',
+        'round_trip_fare_set_invalid' => 'Both trips must have valid fares in a supported currency.',
+        'round_trip_requires_published' => 'Both trips must be published before booking a round trip.',
+        'sync_does_not_publish' => 'Synchronization does not publish trips; use the publication workflow.',
+    ],
     'hotel' => [
         'departure_after_arrival' => 'The departure date must be after the arrival date.',
         'room_unavailable' => 'Room unavailable on :date: not enough availability.',

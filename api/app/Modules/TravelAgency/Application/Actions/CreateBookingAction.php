@@ -132,7 +132,7 @@ final class CreateBookingAction
                         ->get();
                     $currency = TravelCurrencyPolicy::commonPriceCurrency($prices);
                     if ($currency === null) {
-                        abort(422, 'Les tarifs de ce trajet ne permettent pas une réservation dans une devise unique prise en charge.');
+                        abort(422, __('travel.pricing.invalid_fare_set'));
                     }
 
                     $total = $this->computeTotal($prices, $passengers);

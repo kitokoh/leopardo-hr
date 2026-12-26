@@ -159,7 +159,7 @@ final class SyncCarrierTripsAction
     {
         $status = $data['status'] ?? TripStatus::SCHEDULED->value;
         if (! in_array($status, [TripStatus::DRAFT->value, TripStatus::SCHEDULED->value], true)) {
-            throw new \RuntimeException('La synchronisation ne publie pas les trajets; utilisez le workflow de publication.');
+            throw new \RuntimeException(__('travel.pricing.sync_does_not_publish'));
         }
 
         $incomingCurrency = null;
@@ -174,7 +174,7 @@ final class SyncCarrierTripsAction
                 || ($childMinor !== null && (! is_int($childMinor) || $childMinor < 1))
                 || ($incomingCurrency !== null && $incomingCurrency !== $currency)
             ) {
-                throw new \RuntimeException('Les tarifs importés doivent être positifs, pris en charge et dans une seule devise.');
+                throw new \RuntimeException(__('travel.pricing.invalid_imported_fare_set'));
             }
 
             $incomingCurrency = $currency;
@@ -183,7 +183,7 @@ final class SyncCarrierTripsAction
         $trip = $this->findTripByExternalRef($company, $carrier, $data['external_ref']);
 
         if ($trip instanceof TravelTrip && $trip->status === TripStatus::PUBLISHED) {
-            throw new \RuntimeException('Un trajet publié doit être annulé avant synchronisation.');
+            throw new \RuntimeException(__('travel.pricing.published_trip_sync_blocked'));
         }
 
         $attributes = [
@@ -213,7 +213,7 @@ final class SyncCarrierTripsAction
 
         if (($data['prices'] ?? []) !== []
             && TravelCurrencyPolicy::commonPriceCurrency($trip->prices()->get()) === null) {
-            throw new \RuntimeException('Le tarif importé crée un ensemble historique non qualifiable.');
+            throw new \RuntimeException(__('travel.pricing.imported_fare_set_unqualifiable'));
         }
 
         return $trip;

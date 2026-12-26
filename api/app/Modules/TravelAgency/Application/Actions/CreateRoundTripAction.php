@@ -86,7 +86,7 @@ final class CreateRoundTripAction
             if (! $lockedOutbound instanceof TravelTrip || ! $lockedReturn instanceof TravelTrip
                 || $lockedOutbound->status->value !== 'published'
                 || $lockedReturn->status->value !== 'published') {
-                abort(409, 'Les deux trajets doivent être publiés pour réserver un aller-retour.');
+                abort(409, __('travel.pricing.round_trip_requires_published'));
             }
 
             $outboundCurrency = TravelCurrencyPolicy::commonPriceCurrency(
@@ -96,7 +96,7 @@ final class CreateRoundTripAction
                 $lockedReturn->prices()->orderBy('class_id')->lockForUpdate()->get()
             );
             if ($outboundCurrency === null || $returnCurrency === null) {
-                abort(422, 'Les deux trajets doivent proposer des tarifs valides dans une devise prise en charge.');
+                abort(422, __('travel.pricing.round_trip_fare_set_invalid'));
             }
 
             $outbound = $this->createBooking->execute(

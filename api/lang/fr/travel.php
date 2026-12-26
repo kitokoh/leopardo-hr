@@ -32,6 +32,15 @@ return [
     'marketplace' => [
         'booking_not_found' => 'Réservation marketplace introuvable.',
     ],
+    'pricing' => [
+        'invalid_fare_set' => 'Les tarifs doivent être positifs, connus et exprimés dans une seule devise.',
+        'invalid_imported_fare_set' => 'Les tarifs importés doivent être positifs, pris en charge et exprimés dans une seule devise.',
+        'imported_fare_set_unqualifiable' => 'Les tarifs importés produisent un ensemble qui ne peut pas être qualifié.',
+        'published_trip_sync_blocked' => 'Un trajet publié doit être annulé avant sa synchronisation.',
+        'round_trip_fare_set_invalid' => 'Les deux trajets doivent proposer des tarifs valides dans une devise prise en charge.',
+        'round_trip_requires_published' => 'Les deux trajets doivent être publiés pour réserver un aller-retour.',
+        'sync_does_not_publish' => 'La synchronisation ne publie pas les trajets ; utilisez le workflow de publication.',
+    ],
     'hotel' => [
         'departure_after_arrival' => 'La date de départ doit être postérieure à la date d\'arrivée.',
         'room_unavailable' => 'Chambre indisponible le :date : plus assez de disponibilités.',

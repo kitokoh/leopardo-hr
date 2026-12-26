@@ -46,7 +46,7 @@ final class PublishTripAction
                 ->get();
 
             if (TravelCurrencyPolicy::commonPriceCurrency($prices) === null) {
-                abort(422, 'Les tarifs doivent être complets, positifs, pris en charge et dans une seule devise avant publication.');
+                abort(422, __('travel.pricing.invalid_fare_set'));
             }
 
             $lockedTrip->forceFill([

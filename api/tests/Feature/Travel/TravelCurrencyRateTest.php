@@ -49,20 +49,23 @@ class TravelCurrencyRateTest extends TestCase
         $this->activateTravel($company);
         $this->principal($company);
 
+        $today = now()->toDateString();
+        $tomorrow = now()->addDay()->toDateString();
+
         // 1 EUR = 655,9570 XOF → rate_minor = 6559570.
         $this->postJson('/api/v1/travel/currency-rates', [
             'from_currency' => 'EUR',
             'to_currency' => 'XOF',
             'rate_minor' => 6559570,
-            'valid_from' => '2026-01-01',
-            'valid_to' => '2026-12-31',
+            'valid_from' => $today,
+            'valid_to' => $tomorrow,
         ])->assertStatus(201)
             ->assertJsonPath('data.from_currency', 'EUR')
             ->assertJsonPath('data.rate_minor', 6559570);
 
         // 1,00 EUR = 100 minor → 655,957 XOF minor → arrondi 656
         // (XOF has zero minor-unit decimals).
-        $this->getJson('/api/v1/travel/currency-rates/convert?amount=100&from=EUR&to=XOF&date=2026-06-01')
+        $this->getJson('/api/v1/travel/currency-rates/convert?amount=100&from=EUR&to=XOF&date='.$today)
             ->assertOk()
             ->assertJsonPath('data.amount_minor', 656)
             ->assertJsonPath('data.currency', 'XOF')
@@ -76,18 +79,20 @@ class TravelCurrencyRateTest extends TestCase
         $this->activateTravel($company);
         $this->principal($company);
 
+        $today = now()->toDateString();
+
         $this->postJson('/api/v1/travel/currency-rates', [
             'from_currency' => 'EUR',
             'to_currency' => 'KWD',
             'rate_minor' => 10000,
-            'valid_from' => '2026-01-01',
+            'valid_from' => $today,
         ])->assertStatus(201);
 
-        $this->getJson('/api/v1/travel/currency-rates/convert?amount=125&from=EUR&to=KWD&date=2026-06-01')
+        $this->getJson('/api/v1/travel/currency-rates/convert?amount=125&from=EUR&to=KWD&date='.$today)
             ->assertOk()
             ->assertJsonPath('data.amount_minor', 1250);
 
-        $this->getJson('/api/v1/travel/currency-rates/convert?amount=1250&from=KWD&to=EUR&date=2026-06-01')
+        $this->getJson('/api/v1/travel/currency-rates/convert?amount=1250&from=KWD&to=EUR&date='.$today)
             ->assertOk()
             ->assertJsonPath('data.amount_minor', 125);
     }
@@ -123,20 +128,25 @@ class TravelCurrencyRateTest extends TestCase
         $this->activateTravel($company);
         $this->principal($company);
 
+        $start = now()->addDay();
+        $end = $start->copy()->addDays(10);
+        $overlap = $start->copy()->addDays(5);
+        $after = $end->copy()->addDay();
+
         $this->postJson('/api/v1/travel/currency-rates', [
             'from_currency' => 'EUR',
             'to_currency' => 'XOF',
             'rate_minor' => 6559570,
-            'valid_from' => '2026-01-01',
-            'valid_to' => '2026-06-30',
+            'valid_from' => $start->toDateString(),
+            'valid_to' => $end->toDateString(),
         ])->assertStatus(201);
 
-        // Chevauchement sur [2026-06-01, ...] → 422.
+        // Une période incluse dans la première chevauche → 422.
         $this->postJson('/api/v1/travel/currency-rates', [
             'from_currency' => 'EUR',
             'to_currency' => 'XOF',
             'rate_minor' => 6600000,
-            'valid_from' => '2026-06-01',
+            'valid_from' => $overlap->toDateString(),
         ])->assertStatus(422);
 
         // Période strictement postérieure → acceptée.
@@ -144,7 +154,7 @@ class TravelCurrencyRateTest extends TestCase
             'from_currency' => 'EUR',
             'to_currency' => 'XOF',
             'rate_minor' => 6600000,
-            'valid_from' => '2026-07-01',
+            'valid_from' => $after->toDateString(),
         ])->assertStatus(201);
     }
 
@@ -155,27 +165,33 @@ class TravelCurrencyRateTest extends TestCase
         $this->activateTravel($company);
         $this->principal($company);
 
+        $oldStart = now()->subDays(10);
+        $oldEnd = $oldStart->copy()->addDays(5);
+        $newStart = $oldEnd->copy()->addDay();
+        $oldDate = $oldStart->copy()->addDays(2);
+        $newDate = $newStart->copy()->addDays(2);
+
         $this->postJson('/api/v1/travel/currency-rates', [
             'from_currency' => 'EUR',
             'to_currency' => 'XOF',
             'rate_minor' => 6500000,
-            'valid_from' => '2026-01-01',
-            'valid_to' => '2026-03-31',
+            'valid_from' => $oldStart->toDateString(),
+            'valid_to' => $oldEnd->toDateString(),
         ])->assertStatus(201);
 
         $this->postJson('/api/v1/travel/currency-rates', [
             'from_currency' => 'EUR',
             'to_currency' => 'XOF',
             'rate_minor' => 6600000,
-            'valid_from' => '2026-04-01',
+            'valid_from' => $newStart->toDateString(),
         ])->assertStatus(201);
 
-        // Février → ancien taux ; avril → nouveau taux.
-        $this->getJson('/api/v1/travel/currency-rates/convert?amount=100&from=EUR&to=XOF&date=2026-02-15')
+        // La date incluse dans l'ancienne période → ancien taux.
+        $this->getJson('/api/v1/travel/currency-rates/convert?amount=100&from=EUR&to=XOF&date='.$oldDate->toDateString())
             ->assertOk()
             ->assertJsonPath('data.rate_minor', 6500000);
 
-        $this->getJson('/api/v1/travel/currency-rates/convert?amount=100&from=EUR&to=XOF&date=2026-05-15')
+        $this->getJson('/api/v1/travel/currency-rates/convert?amount=100&from=EUR&to=XOF&date='.$newDate->toDateString())
             ->assertOk()
             ->assertJsonPath('data.rate_minor', 6600000);
     }
@@ -187,15 +203,19 @@ class TravelCurrencyRateTest extends TestCase
         $this->activateTravel($company);
         $this->principal($company);
 
+        $start = now()->subDays(10);
+        $end = now()->subDays(5);
+        $uncoveredDate = now()->toDateString();
+
         $this->postJson('/api/v1/travel/currency-rates', [
             'from_currency' => 'EUR',
             'to_currency' => 'XOF',
             'rate_minor' => 6559570,
-            'valid_from' => '2026-01-01',
-            'valid_to' => '2026-06-30',
+            'valid_from' => $start->toDateString(),
+            'valid_to' => $end->toDateString(),
         ])->assertStatus(201);
 
-        $this->getJson('/api/v1/travel/currency-rates/convert?amount=100&from=EUR&to=XOF&date=2026-12-01')
+        $this->getJson('/api/v1/travel/currency-rates/convert?amount=100&from=EUR&to=XOF&date='.$uncoveredDate)
             ->assertStatus(422);
     }
 
@@ -213,12 +233,12 @@ class TravelCurrencyRateTest extends TestCase
                 'from_currency' => 'USD',
                 'to_currency' => 'XOF',
                 'rate_minor' => 6000000,
-                'valid_from' => '2026-01-01',
+                'valid_from' => now()->subDay()->toDateString(),
             ]);
         });
 
         // Le taux du tenant voisin n'est pas visible.
-        $this->getJson('/api/v1/travel/currency-rates/convert?amount=100&from=USD&to=XOF&date=2026-06-01')
+        $this->getJson('/api/v1/travel/currency-rates/convert?amount=100&from=USD&to=XOF&date='.now()->toDateString())
             ->assertStatus(422);
     }
 }

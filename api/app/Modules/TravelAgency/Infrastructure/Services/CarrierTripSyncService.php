@@ -49,7 +49,7 @@ final class CarrierTripSyncService
 
         $status = (string) ($payload['status'] ?? 'scheduled');
         if (! in_array($status, ['draft', 'scheduled'], true)) {
-            abort(422, 'La synchronisation ne publie pas les trajets; utilisez le workflow de publication.');
+            abort(422, __('travel.pricing.sync_does_not_publish'));
         }
 
         return DB::transaction(function () use ($companyId, $carrierId, $payload, $externalId, $totalSeats, $status): TravelTrip {
@@ -63,7 +63,7 @@ final class CarrierTripSyncService
                 ->first();
 
             if ($existing instanceof TravelTrip && $existing->status->value === 'published') {
-                abort(409, 'Un trajet publié doit être annulé avant toute synchronisation tarifaire.');
+                abort(409, __('travel.pricing.published_trip_sync_blocked'));
             }
 
             /** @var TravelTrip $trip */
@@ -92,7 +92,7 @@ final class CarrierTripSyncService
 
             if (($payload['prices'] ?? []) !== []
                 && TravelCurrencyPolicy::commonPriceCurrency($trip->prices()->get()) === null) {
-                abort(422, 'Les tarifs synchronisés doivent être positifs, pris en charge et dans une seule devise.');
+                abort(422, __('travel.pricing.invalid_imported_fare_set'));
             }
 
             return $trip;
