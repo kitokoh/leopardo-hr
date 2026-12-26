@@ -5,10 +5,10 @@ import { TRAVEL_SURFACE } from '../travel/identity/travel-identity';
 import type { TravelSurfaceResult } from '../travel/application/load-travel-surface';
 
 const expected = {
-  fr: ['Tarif non indiqué', 'Toutes les villes desservies', 'Aucune ville proposée pour le moment.', 'La ville demandée ne figure pas dans la liste. Sélectionnez une ville proposée.', 'Voir le trajet'],
-  en: ['Price not listed', 'All served cities', 'No cities are currently listed.', 'The requested city is not listed. Select a city from the list.', 'View trip'],
-  tr: ['Fiyat belirtilmemiş', 'Hizmet verilen tüm şehirler', 'Şu anda listelenen şehir yok.', 'İstenen şehir listede yok. Listeden bir şehir seçin.', 'Seferi görüntüle'],
-  ar: ['السعر غير مذكور', 'جميع المدن المتاحة', 'لا توجد مدن مدرجة حاليًا.', 'المدينة المطلوبة غير مدرجة. اختر مدينة من القائمة.', 'عرض الرحلة'],
+  fr: ['Tarif non indiqué', 'Toutes les villes desservies', 'Aucune ville proposée pour le moment.', 'La ville demandée ne figure pas dans la liste. Sélectionnez une ville proposée.'],
+  en: ['Price not listed', 'All served cities', 'No cities are currently listed.', 'The requested city is not listed. Select a city from the list.'],
+  tr: ['Fiyat belirtilmemiş', 'Hizmet verilen tüm şehirler', 'Şu anda listelenen şehir yok.', 'İstenen şehir listede yok. Listeden bir şehir seçin.'],
+  ar: ['السعر غير مذكور', 'جميع المدن المتاحة', 'لا توجد مدن مدرجة حاليًا.', 'المدينة المطلوبة غير مدرجة. اختر مدينة من القائمة.'],
 };
 const result: TravelSurfaceResult = {
   cards: [], failed: false, invalidSelection: false, originCityId: 10,

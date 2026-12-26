@@ -20,11 +20,12 @@ use App\Modules\TravelAgency\Domain\Models\TravelTripSeat;
 use App\Modules\TravelAgency\Domain\Models\TravelVehicle;
 use App\Modules\TravelAgency\Infrastructure\Services\Payment\PaymentGatewayRegistry;
 use App\Modules\TravelAgency\Infrastructure\Services\TravelMarketplaceService;
+use App\Modules\TravelAgency\Interfaces\Api\V1\Requests\InitiateTravelMarketplacePaymentRequest;
+use App\Modules\TravelAgency\Interfaces\Api\V1\Requests\SearchTravelMarketplaceTripsRequest;
 use App\Modules\TravelAgency\Interfaces\Api\V1\Requests\StoreTravelMarketplaceBookingRequest;
 use App\Modules\TravelAgency\Interfaces\Api\V1\Resources\TravelBookingResource;
 use Closure;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -63,15 +64,9 @@ class TravelMarketplaceController extends Controller
     /**
      * Recherche agrégée cross-tenant des trajets publiés.
      */
-    public function search(Request $request): JsonResponse
+    public function search(SearchTravelMarketplaceTripsRequest $request): JsonResponse
     {
-        $filters = $request->validate([
-            'origin_city_id' => ['nullable', 'integer'],
-            'destination_city_id' => ['nullable', 'integer'],
-            'date' => ['nullable', 'date_format:Y-m-d'],
-            'page' => ['nullable', 'integer', 'min:1'],
-            'per_page' => ['nullable', 'integer', 'min:1', 'max:50'],
-        ]);
+        $filters = $request->validated();
 
         $trips = $this->marketplace->searchTrips(
             originCityId: isset($filters['origin_city_id']) ? (int) $filters['origin_city_id'] : null,
@@ -217,13 +212,9 @@ class TravelMarketplaceController extends Controller
      * cross-tenant est un 404 fail-closed, pattern `EnsurePublicShopAccess`),
      * puis même contrat idempotent que la boutique (TRAVEL-1002/#6115).
      */
-    public function initiatePayment(Request $request, PaymentGatewayRegistry $gateways): JsonResponse
+    public function initiatePayment(InitiateTravelMarketplacePaymentRequest $request, PaymentGatewayRegistry $gateways): JsonResponse
     {
-        $data = $request->validate([
-            'booking_reference' => ['required', 'string', 'max:40'],
-            'provider_code' => ['required', 'string', 'in:cash,pvit,momo,card'],
-            'idempotency_key' => ['required', 'string', 'max:255'],
-        ]);
+        $data = $request->validated();
 
         $eligible = $this->marketplace->eligibleCompanyIds();
 
