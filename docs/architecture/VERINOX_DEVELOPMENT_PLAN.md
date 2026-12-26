@@ -1,9 +1,23 @@
 # Plan Verinox v2 et registre des missions actives
 
-État vérifié le 24 décembre 2026 à 11:15 UTC dans le panneau Verinox, le dépôt, les contrôles DNS et GitHub.
+État initial vérifié le 24 décembre 2026 à 11:15 UTC dans le panneau Verinox, le dépôt, les contrôles DNS et GitHub.
 Le registre initial #10703 a été livré par la PR #10704 et l’issue est fermée. Le suivi fonctionnel continue dans #10702 et les issues liées ci-dessous.
-Dernière réconciliation des fusions et des CI GitHub : 24 décembre 2026, 14:09 UTC.
+Dernière réconciliation des fusions et des CI GitHub : 26 décembre 2026, 11:21 UTC.
 Ce plan ne déclenche aucun déploiement.
+
+### Réconciliation des fusions et des bloqueurs — 26 décembre 2026
+
+Depuis les instantanés historiques datés plus bas, trois changements concernant les fondations du projet ont été fusionnés dans `main` :
+
+- #10782 (`92a979c41d69dcff13cd104ec92b0305461fbe65`) livre le premier contrat account-scoped du workspace client Verinox et son écran mobile en lecture seule. Les services, boîtes et factures indiquent explicitement leur indisponibilité lorsqu’aucun adaptateur n’est configuré. Ses contrôles actifs ont réussi (100 réussis, 16 ignorés); #10783 est fermée. Le parent #10702 reste ouvert pour les données réelles, les parcours de paiement et les capacités restantes.
+- #10780 (`c6315dc8776512bd3516be38fe70b3aedb0e6205`) corrige la mise en cache Composer. Sa couverture Backend a réussi; 29 contrôles actifs ont réussi et 2 ont été ignorés.
+- #10790 (`4b0e7d7f6f66ffe5e6e094567dd6a242f89afe2a`) améliore les builds mobiles Android et leur cache CI. 73 contrôles actifs ont réussi et 2 ont été ignorés; un cache Gradle chaud a été confirmé sur un build employé.
+
+Le SHA `4b0e7d7f6f66ffe5e6e094567dd6a242f89afe2a` est la tête `main` observée. La PR Gvoyage #10779 et l’issue #10777 restent ouvertes même si `main` contient un commit squash associé : leur état doit être réconcilié par leur propriétaire. La PR brouillon #10789 (#10667, livraison e-mail) appartient à un autre développeur et n’est pas modifiée ici.
+
+Les contrôles publics du 26 décembre donnent HTTP 200 pour `https://www.verinox.com.tr/`; `/panel` redirige vers `/panel/giris`, qui répond HTTP 200. Les hôtes `api.verinox.com.tr`, `panel.verinox.com.tr` et `ops.verinox.com.tr` ne résolvent toujours pas. Aucun DNS ni déploiement n’a été modifié.
+
+Issues Verinox toujours ouvertes au relevé : #10702 (compléter le workspace client), #10775 (liveness/readiness locale), #10672 (provisionnement), #10669 (distribution signée), #10667 (livraison réelle des notifications), #10666 (commande et encaissement), #10665 (décisions d’offre) et #10664 (origines/DNS). Les validations d’hébergement et de fournisseurs restent bloquées par leurs dépendances explicites; aucune preuve locale ou interface ne remplace un test réel.
 
 ## But de la nouvelle version
 
@@ -19,11 +33,11 @@ Le backend reste le monolithe modulaire Laravel partagé. VerinoxCommerce porte 
 
 ### Panel Verinox observé
 
-Le panel ouvert pendant la revue est l’espace client historique sous www.verinox.com.tr/panel. Il présente des rubriques de services, domaines, hébergement/VDS, e-mail, notifications, support et comptabilité (factures, factures officielles, transactions, cartes et devis). Le compte ouvert ne possède pas de service e-mail actif ; aucune donnée de paiement n’est reproduite dans ce plan.
+Le panel historique reste visible sous www.verinox.com.tr/panel et redirige vers `/panel/giris`. Il présente des rubriques de services, domaines, hébergement/VDS, e-mail, notifications, support et comptabilité (factures, factures officielles, transactions, cartes et devis). Le compte ouvert ne possède pas de service e-mail actif ; aucune donnée de paiement n’est reproduite dans ce plan.
 
-La nouvelle app front/mobile_apps/verinox_customer existe et couvre les comptes, le support, les notifications et le profil. Elle ne propose pas encore les parcours Services, E-mail et Facturation.
+La nouvelle app `front/mobile_apps/verinox_customer` couvre les comptes, le support, les notifications et le profil. Depuis #10782, elle possède aussi un premier écran de workspace account-scoped qui lit les résumés de services, boîtes e-mail et factures, avec un état indisponible explicite sans adaptateur. Cette lecture n’offre ni transactions ni paiement, ni données réelles de fournisseurs.
 
-Le contrôle DNS auprès de Google DNS le 24 décembre confirme que www.verinox.com.tr résout, mais que api.verinox.com.tr, panel.verinox.com.tr et ops.verinox.com.tr retournent NXDOMAIN. Les nouvelles origines ne sont donc pas encore accessibles ; aucun DNS n’a été modifié.
+Le contrôle DNS du 26 décembre confirme que `www.verinox.com.tr` résout, mais que `api.verinox.com.tr`, `panel.verinox.com.tr` et `ops.verinox.com.tr` ne résolvent pas. Les nouvelles origines ne sont donc pas encore accessibles ; aucun DNS n’a été modifié.
 
 ### Backend et connecteurs
 
@@ -53,28 +67,18 @@ Les limites entre vitrine publique, console client, console opérateur, front pa
 
 ## Registre GitHub des tâches encore ouvertes
 
-Après les fusions vérifiées le 24 décembre, les issues suivantes restent ouvertes. Le détail et les critères d’acceptation restent dans chaque issue.
+Issues encore ouvertes au relevé du 26 décembre, dans le périmètre Verinox et ses bloqueurs directs. Le détail et les critères d’acceptation restent dans chaque issue.
 
 | Issue | Travail restant |
 | --- | --- |
-| #10721 | Vérifier la version livrée et les parcours du socle après le correctif Composer |
-| #10758 | Corriger les échecs Backend de la PR #10759 puis valider les contrôles |
-| #10756 | Finaliser la PR #10757 sur le tri déterministe des sites et postes et valider les contrôles |
-| #10702 | Étendre l’app mobile client aux services, e-mail professionnel et facturation |
-| #10738 | Réconcilier les anciennes publications Daryli/Rimaya après vérification de la version Worker active |
-| #10741 | Réparer et valider la publication GitHub Pages du registre après l’échec d’artefact, dans une fenêtre autorisée |
-| #10677 | Cartographier et migrer les routes profondes historiques du panel |
+| #10702 | Compléter le workspace mobile avec données réelles et parcours de paiement; le premier écran de lecture account-scoped est livré par #10782 |
+| #10775 | Clarifier liveness, readiness et délai de démarrage de l’API locale |
 | #10672 | Connecter le catalogue aux fournisseurs et exploiter les services achetés |
 | #10669 | Préparer les versions signées Android et iOS des apps Verinox |
 | #10667 | Prouver la livraison réelle e-mail/WhatsApp et les préférences |
 | #10666 | Mettre en place commande, abonnements, paiements, factures et destinations de réception |
 | #10665 | Confirmer prix, vendeur, devise et règles financières de l’offre SaaS |
 | #10664 | Rendre les origines client/opérateur accessibles et cadrer DNS, certificats et transition |
-| #10646 | Prouver la promotion et le retour arrière VDS par digest |
-| #10645 | Exécuter la recette navigateur Zeat/Gvoyage isolée |
-| #10718 | Qualifier les alertes de pagination selon les contrats de réponse |
-| #10525 | Suivre les quotas d’hébergement et les limites des fournisseurs |
-| #10524 | Rétablir une stack de développement saine ou documenter le blocage fournisseur |
 
 ### État des dépendances et des fusions au 24 décembre
 
@@ -108,7 +112,7 @@ La PR #10739 est fusionnée au commit `8a0e28769f8a0a8efd8a22a01d627d7705dd1da3`
 
 #10759 est sortie du brouillon et ferme #10758. Elle remplace l’intervalle inclusif par une borne de fin exclusive pour ne pas compter le premier instant du mois suivant. Son Backend échoue actuellement sur deux tests hors de son diff : le scan des sociétés de #10737 et le schéma de secours `super_admins` sans `platform_role`. Les correctifs de fixtures sont poussés dans #10737; #10759 attend une CI verte après leur intégration dans `main`.
 
-#10733 reste une PR brouillon liée à #10702 : le contrat de lecture client, l’API et le premier écran mobile fail-closed sont présents. Ses 102 contrôles applicables sont verts au relevé; la PR reste en brouillon et cela ne prouve pas de données réelles de services, d’e-mail ou de facturation. Aucun checkout mobile ni SDK local n’a été touché.
+Dans l’instantané historique du 24 décembre, #10733 était une PR brouillon liée à #10702. Elle a été remplacée et fermée après livraison du contrat de lecture propriétaire et du premier écran mobile fail-closed dans #10782 le 26 décembre. Ce contrat ne prouve pas de données réelles de services, d’e-mail ou de facturation. Aucun checkout mobile ni SDK local n’a été touché.
 
 #10732 reste une PR brouillon liée à #10645 : son head `7e4c0cc8` mesure les liens pro Zeat/Gvoyage sur des origines loopback, mais ne couvre pas l’inscription par code, une commande Zeat ou une réservation Gvoyage persistée. Le seul rouge observé est le check tiers `Workers Builds: gestionemploye`, documenté comme non requis et extérieur au code dans #7480; l’issue #10645 reste ouverte.
 
@@ -151,7 +155,7 @@ Dans les deux cas, prix et taxes sont calculés côté serveur ; secrets chiffr�
 
 ### 4. Compléter les parcours client web et mobile
 
-- #10702 : ajouter à l’app mobile les services, les boîtes et quotas d’e-mail, la facturation, les paiements et les reçus sur des contrats API account-scoped. La PR brouillon #10733 apporte une première lecture propriétaire et un adaptateur indisponible par défaut; elle ne fournit encore aucune intégration réelle.
+- #10702 : compléter l’app mobile pour les services, les boîtes et quotas d’e-mail, la facturation, les paiements et les reçus sur des contrats API account-scoped. La première lecture propriétaire et son état indisponible par défaut sont livrés par #10782; les données fournisseur, transactions et paiements restent à construire.
 - Tout accès et toute action vérifient côté serveur l’appartenance au compte et le rôle ; un UUID fourni par le client n’est pas une autorisation.
 - #10677 : associer chaque lien historique à un écran réel, une destination précise ou une indisponibilité explicite ; couvrir query parameters, connexion, permissions et sessions expirées.
 - Garder support, profil et notifications existants ; aucun montant, facture, état ou action ne doit être simulé.
@@ -176,7 +180,7 @@ Dans les deux cas, prix et taxes sont calculés côté serveur ; secrets chiffr�
 | Connexion Google/Microsoft | UI et routes d’authentification présentes | Configurer les fournisseurs et prouver les callbacks sur environnement de test |
 | Connecteurs plateforme et tenant (SMTP/WhatsApp) et SSO opérateur | Catalogue, formulaires, APIs et secrets write-only présents | #10667 valide la livraison effective ; un nouveau fournisseur exige une évolution de catalogue |
 | Paiement entrant plateforme/tenant et achat client | Pas encore livré ; cadré par #10665/#10666 | Réaliser les deux destinations et le checkout avec PSP sandbox |
-| Services, e-mail professionnel et facturation dans l’app Verinox | Pas encore livré ; cadré par #10702 | Développer après contrat serveur et adaptateurs |
+| Services, e-mail professionnel et facturation dans l’app Verinox | Première lecture account-scoped livrée par #10782; transactions, données réelles et paiement absents | Développer après contrat serveur et adaptateurs |
 | Kit de vidéos et prompts marketing Verinox (#10580/#10581) | PR #10581 fusionnée le 17 décembre : brief, scripts turcs, prompts vidéo/voix off et garde-fous de promesse présents dans docs/marketing/verinox | Vérifier URLs et CTA au montage final ; aucun ticket marketing ouvert à reprendre |
 | Branches locales inconnues (#10534) et idempotence Verinox (#10663/#10671) | Les travaux tenant/paiements (#10513), reconstruction Verinox (#10602), E2E auth (#10520), sécurité (#10517) et idempotence (#10662) sont déjà fusionnés. La PR #10671 est fermée comme redondante ; sa branche restante pointe sur un commit documentaire. | Ne pas reprendre ni fusionner une branche obsolète ; la migration d’idempotence est déjà dans main |
 | Ancien panel Verinox | Toujours visible à l’URL historique observée | Garder l’ancienne route tant que #10664/#10677 et la recette ne sont pas clos |
