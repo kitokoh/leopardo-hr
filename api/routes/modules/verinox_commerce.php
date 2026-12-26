@@ -9,6 +9,7 @@ use App\Modules\VerinoxCommerce\Interfaces\Api\V1\Controllers\VerinoxAccountMemb
 use App\Modules\VerinoxCommerce\Interfaces\Api\V1\Controllers\VerinoxCustomerAccountController;
 use App\Modules\VerinoxCommerce\Interfaces\Api\V1\Controllers\VerinoxCustomerDataExportController;
 use App\Modules\VerinoxCommerce\Interfaces\Api\V1\Controllers\VerinoxCustomerSupportTicketController;
+use App\Modules\VerinoxCommerce\Interfaces\Api\V1\Controllers\VerinoxCustomerWorkspaceController;
 use App\Modules\VerinoxCommerce\Interfaces\Api\V1\Controllers\VerinoxNotificationPreferenceController;
 use Illuminate\Support\Facades\Route;
 
@@ -20,6 +21,8 @@ Route::middleware(['throttle:api', 'auth:user_api', 'account.active'])
         Route::get('/', [VerinoxCustomerAccountController::class, 'index']);
         Route::post('/', [VerinoxCustomerAccountController::class, 'store']);
         Route::get('/{account}', [VerinoxCustomerAccountController::class, 'show'])
+            ->whereUuid('account');
+        Route::get('/{account}/workspace', [VerinoxCustomerWorkspaceController::class, 'show'])
             ->whereUuid('account');
     });
 

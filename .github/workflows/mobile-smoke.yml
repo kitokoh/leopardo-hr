@@ -7,19 +7,19 @@ name: Mobile Smoke Build
 # **backend**, le workflow mobile n'est même pas déclenché — les 8 jobs
 # `Build Debug` n'apparaissent pas « skipped », ils n'existent pas. Une
 # régression de compilation mobile introduite par un changement d'API partagée
-# (contrat, DTO, `MobileExperienceService`) reste donc **invisible** jusqu'à la
+# (contrat DTO ou routes) reste donc **invisible** jusqu'à la
 # distribution Firebase sur `main`.
 #
-# Ce workflow comble ce trou SANS toucher à `mobile-apps-ci.yml` : il ne
-# ré-active aucun des 8 jobs lourds (donc aucun runner gaspillé sur les PR qui
-# ne touchent pas le mobile) et n'affaiblit aucun contrôle existant. Il
-# construit UN seul APK debug — `leopardo_employee`, l'app de référence — sur
-# CHAQUE PR vers `main`, quel que soit le chemin modifié.
+# Ce workflow comble ce trou sans dupliquer la matrice. Les changements de
+# `front/mobile_apps/**` et de l'action Flutter/Android sont couverts par
+# `mobile-apps-ci.yml`, qui construit déjà `leopardo_employee`; le smoke reste
+# réservé aux contrats API partagés qui ne déclenchent pas cette matrice.
+# Aucun contrôle n'est affaibli : chaque surface conserve son build dédié.
 #
 # Portée volontairement limitée : c'est un **build de fumée** (la chaîne
 # Flutter/Android compile-t-elle encore ?), pas la matrice complète. La
 # couverture exhaustive reste le rôle de `mobile-apps-ci.yml` sur les PR qui
-# touchent réellement `front/mobile_apps/**`.
+# touchent réellement `front/mobile_apps/**` ou son action de setup partagée.
 #
 # ⚠️ Ce workflow n'est PAS dans les checks requis de la protection de `main`
 # (seuls `PHPStan — Strict`, `Module Structure Validator`,
@@ -34,17 +34,13 @@ on:
     # du dépôt : ~23 min de runner sur CHAQUE PR, y compris une PR de docs ou
     # de gouvernance qui ne peut pas casser la chaîne Flutter. Le trou qu'il
     # comble (une régression mobile introduite par un changement d'API
-    # partagée) ne peut venir que des chemins ci-dessous — les mêmes que
-    # `mobile-apps-ci.yml` surveille, plus le contrat backend partagé.
-    # Un build de fumée sur une PR `docs/**` ne prouvait rien : il recompilait
-    # un code mobile identique à celui de `main`.
+    # partagée) ne peut venir que des contrats API ci-dessous, qui ne
+    # déclenchent pas `mobile-apps-ci.yml`. Les sources mobiles et l'action de
+    # setup sont couvertes par la matrice; les inclure aussi ferait compiler
+    # employee deux fois. Le YAML du workflow reste couvert par actionlint.
     paths:
-      - 'front/mobile_apps/**'
-      - 'api/app/Modules/HR/Infrastructure/Services/MobileExperienceService.php'
       - 'api/app/Modules/**/Domain/DTOs/**'
       - 'api/routes/**'
-      - '.github/actions/setup-flutter-android/**'
-      - '.github/workflows/mobile-smoke.yml'
   workflow_dispatch:
 
 permissions:
@@ -72,6 +68,16 @@ jobs:
 
       - name: Setup Flutter + Java
         uses: ./.github/actions/setup-flutter-android
+
+      - name: Cache Gradle wrapper and dependencies (#10787)
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: |
+            ~/.gradle/wrapper/dists
+            ~/.gradle/caches/modules-2
+          # Même périmètre que le build employee de la matrice, sans cache
+          # d'outputs de compilation ni clés de restauration partielles.
+          key: gradle-${{ runner.os }}-leopardo_employee-${{ hashFiles('.github/actions/setup-flutter-android/action.yml', 'front/mobile_apps/leopardo_employee/android/**', 'front/mobile_apps/leopardo_employee/pubspec.lock', 'front/mobile_apps/leopardo_core/pubspec.lock') }}
 
       - name: Install dependencies
         working-directory: front/mobile_apps/leopardo_employee
@@ -106,12 +112,9 @@ jobs:
         working-directory: front/mobile_apps/leopardo_employee
         # Maven Central renvoie regulierement `429 Too Many Requests` aux
         # runners GitHub (IP partagees) : le build echoue alors sur la
-        # resolution de `kotlin-gradle-plugins-bom`, sans qu'aucune ligne du
-        # depot ne soit en cause. Le retry interne de Flutter attend 100 ms,
-        # ce qui ne laisse pas passer un 429. On reessaie donc ici avec un
-        # backoff reel (30 s, 90 s, 180 s) et on ne declare l'echec qu'apres
-        # la derniere tentative : un vrai defaut de compilation echoue aux
-        # quatre essais, un 429 transitoire passe au deuxieme ou troisieme.
+        # resolution de `kotlin-gradle-plugins-bom`. Seul un HTTP 429 est
+        # rejoue avec backoff; une erreur de compilation/configuration échoue
+        # tout de suite avec son log, sans attendre trois nouveaux builds.
         shell: bash
         run: |
           set -o pipefail
@@ -121,11 +124,17 @@ jobs:
               echo "::notice::Nouvelle tentative $((i+1))/4 dans ${delays[$i]}s (dependances Maven)."
               sleep "${delays[$i]}"
             fi
-            if flutter build apk --debug --dart-define=API_BASE_URL="${{ env.API_BASE_URL }}"; then
+            log_file="${RUNNER_TEMP}/flutter-build-${i}.log"
+            if flutter build apk --debug --dart-define=API_BASE_URL="${{ env.API_BASE_URL }}" 2>&1 | tee "${log_file}"; then
               echo "Build APK OK (tentative $((i+1))/4)."
               exit 0
             fi
-            echo "::warning::Tentative $((i+1))/4 echouee."
+            if grep -Eiq '(^|[^0-9])429([^0-9]|$)|too many requests' "${log_file}"; then
+              echo "::warning::HTTP 429 Maven transitoire détecté (tentative $((i+1))/4)."
+            else
+              echo "::error::Échec Android sans HTTP 429; traiter comme erreur de code ou de configuration."
+              exit 1
+            fi
           done
-          echo "::error::Build APK echoue apres 4 tentatives — verifier le log ci-dessus (429 Maven ou vraie erreur de compilation)."
+          echo "::error::HTTP 429 Maven persiste après 4 tentatives; la compilation n'a pas été validée."
           exit 1
