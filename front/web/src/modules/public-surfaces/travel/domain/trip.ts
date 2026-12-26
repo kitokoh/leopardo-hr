@@ -72,7 +72,7 @@ export function tripPriceMajorAmount(priceMinor: number | null, currency: string
     const exponent = new Intl.NumberFormat('en-US', {
       style: 'currency',
       currency: currency.toUpperCase(),
-    }).resolvedOptions().maximumFractionDigits;
+    }).resolvedOptions().maximumFractionDigits ?? 2;
     return priceMinor / 10 ** exponent;
   } catch {
     return null;

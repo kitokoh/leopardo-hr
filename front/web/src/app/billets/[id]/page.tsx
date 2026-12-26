@@ -37,7 +37,6 @@ export async function generateMetadata({ params, searchParams }: TripPageProps):
   }
 
   const title = `${view.route} — ${TRAVEL_SURFACE.displayName}`;
-  const price = tripPriceMajorAmount(view.trip.priceMinor, view.trip.currency);
 
   return {
     title,
@@ -58,6 +57,8 @@ export default async function TripPage({ params, searchParams }: TripPageProps) 
   if (view === null) {
     notFound();
   }
+
+  const price = tripPriceMajorAmount(view.trip.priceMinor, view.trip.currency);
 
   const jsonLd: Record<string, unknown> = {
     '@context': 'https://schema.org',
