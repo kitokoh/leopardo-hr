@@ -46,6 +46,7 @@ on:
           - daryli-only
           - tijaroq-daryli
           - rouvana-pharmax-rimaya
+          - khedma-only
           - preflight
         default: all
 
@@ -98,7 +99,7 @@ jobs:
           if [[ "${GITHUB_EVENT_NAME}" == "workflow_dispatch" ]]; then
             TAG="${DISPATCH_TAG}"
             if [[ -n "${FRONTEND_SHA}" ]]; then
-              case "${TARGET}" in zeat-only|gvoyage-only|zeat-gvoyage|tijaroq-only|daryli-only|tijaroq-daryli|rouvana-pharmax-rimaya) ;; *) exit 1 ;; esac
+              case "${TARGET}" in zeat-only|gvoyage-only|zeat-gvoyage|tijaroq-only|daryli-only|tijaroq-daryli|rouvana-pharmax-rimaya|khedma-only) ;; *) exit 1 ;; esac
               [[ -z "${TAG}" && "${FRONTEND_SHA}" =~ ^[0-9a-f]{40}$ ]] || {
                 echo "::error::Fournir un SHA complet seul, ou un tag seul."
                 exit 1
@@ -134,60 +135,20 @@ jobs:
           DRY_RUN: ${{ inputs.dry_run }}
         run: |
           set -euo pipefail
-          TARGET="${INPUT_TARGET}"
-          if [[ "${GITHUB_EVENT_NAME}" == "push" ]]; then TARGET="api-only"; fi
-          {
-            echo "target=${TARGET}"
-            case "${TARGET}" in
-              zeat-only|gvoyage-only|zeat-gvoyage|tijaroq-only|daryli-only|tijaroq-daryli|rouvana-pharmax-rimaya)
-                echo "targeted=true"
-                if [[ "${DRY_RUN}" == "true" ]]; then
-                  echo "preview=true"
-                else
-                  [[ "${GITHUB_REF}" == "refs/heads/main" ]] || {
-                    echo "::error::Un déploiement ciblé réel doit être déclenché depuis main."
-                    exit 1
-                  }
-                  echo "preview=false"
-                fi
-                ;;
-              *)
-                echo "targeted=false"
-                echo "preview=false"
-                ;;
-            esac
-          } >> "$GITHUB_OUTPUT"
-          case "${TARGET}" in
-            preflight)
-              echo "deploy_api=false" >> "$GITHUB_OUTPUT"
-              echo "deploy_fronts=false" >> "$GITHUB_OUTPUT"
-              echo "deploy_surfaces=false" >> "$GITHUB_OUTPUT"
-              ;;
-            all)
-              echo "deploy_api=true" >> "$GITHUB_OUTPUT"
-              echo "deploy_fronts=true" >> "$GITHUB_OUTPUT"
-              echo "deploy_surfaces=true" >> "$GITHUB_OUTPUT"
-              ;;
-            api-only)
-              echo "deploy_api=true" >> "$GITHUB_OUTPUT"
-              echo "deploy_fronts=false" >> "$GITHUB_OUTPUT"
-              echo "deploy_surfaces=false" >> "$GITHUB_OUTPUT"
-              ;;
-            fronts-only)
-              echo "deploy_api=false" >> "$GITHUB_OUTPUT"
-              echo "deploy_fronts=true" >> "$GITHUB_OUTPUT"
-              echo "deploy_surfaces=true" >> "$GITHUB_OUTPUT"
-              ;;
-            surfaces-only|zeat-only|gvoyage-only|zeat-gvoyage|tijaroq-only|daryli-only|tijaroq-daryli|rouvana-pharmax-rimaya)
-              echo "deploy_api=false" >> "$GITHUB_OUTPUT"
-              echo "deploy_fronts=false" >> "$GITHUB_OUTPUT"
-              echo "deploy_surfaces=true" >> "$GITHUB_OUTPUT"
-              ;;
-            *)
-              echo "::error::Target invalide : ${TARGET}"
-              exit 1
-              ;;
-          esac
+          node --input-type=module <<'NODE'
+          import { appendFileSync } from 'node:fs';
+          import { resolveProductionDeploymentScope } from './infra/deploy/production-deployment-scope.mjs';
+          const scope = resolveProductionDeploymentScope({
+            eventName: process.env.GITHUB_EVENT_NAME,
+            inputTarget: process.env.INPUT_TARGET,
+            dryRun: process.env.DRY_RUN,
+            ref: process.env.GITHUB_REF,
+          });
+          appendFileSync(process.env.GITHUB_OUTPUT, Object.entries(scope)
+            .map(([key, value]) => `${key}=${typeof value === 'boolean' ? String(value) : value}`)
+            .join('\n') + '\n');
+          console.log(`Deployment scope: ${scope.target}; preview=${scope.preview}; API=${scope.deploy_api}; fronts=${scope.deploy_fronts}; surfaces=${scope.deploy_surfaces}.`);
+          NODE
 
       - name: Verify candidate commit is on main
         id: verify
@@ -211,9 +172,19 @@ jobs:
               zeat-only|gvoyage-only|zeat-gvoyage) required_apps=(restaurant travel) ;;
               tijaroq-only|daryli-only|tijaroq-daryli) required_apps=(retail trade) ;;
               rouvana-pharmax-rimaya) required_apps=(hospitality pharmacy vtc) ;;
+              khedma-only) required_apps=(careers) ;;
               *) exit 1 ;;
             esac
             for app in "${required_apps[@]}"; do
+              if [[ "${app}" == careers ]]; then
+                if ! git grep -q "NEXT_PUBLIC_STANDALONE_TENANT_SURFACE: [\"']careers[\"']" "${TAG_COMMIT}" -- front/web/careers-app/next.config.ts ||
+                  ! git grep -Fq "candidatePath: '/emploi/suivi'" "${TAG_COMMIT}" -- infra/cloudflare/surface-smoke-contracts.mjs ||
+                  ! git cat-file -e "${TAG_COMMIT}:infra/cloudflare/smoke-careers-surface.mjs"; then
+                  echo "::error::Le candidat ne contient pas le contrat GET Khedma."
+                  exit 1
+                fi
+                continue
+              fi
               pack="${app}"
               if [[ "${app}" == travel ]]; then pack=agence-de-voyage; fi
               if ! git grep -q "NEXT_PUBLIC_STANDALONE_TENANT_SURFACE: [\"']${app}[\"']" "${TAG_COMMIT}" -- "front/web/${app}-app/next.config.ts" ||
@@ -258,6 +229,8 @@ jobs:
           ADVISORY=( \
             "Backend Coverage (PHP 8.4 + PostgreSQL 16)" \
           )
+          # #10784: wait for this exact commit. Keep the final checks below.
+          GH_TOKEN="${{ github.token }}" python3 -I dev-hub/tools/wait_release_checks.py "$SHA" "${REQUIRED[@]}"
           FAILED=()
           ADVISORY_WARN=()
           for ctx in "${REQUIRED[@]}"; do
@@ -322,6 +295,13 @@ jobs:
           if [[ ${#FAILED[@]} -gt 0 ]]; then
             echo "::error::Deploiement prod bloque — checks requis en echec ou absents : ${FAILED[*]}"
             exit 1
+          fi
+          if [[ "$GITHUB_EVENT_NAME" == "push" ]]; then
+            git fetch --quiet origin main
+            if [[ "$(git rev-parse FETCH_HEAD)" != "$SHA" ]]; then
+              echo "::error::main changed during verification. Refusing the automatic release."
+              exit 1
+            fi
           fi
           echo "Required checks: all green : OK"
 
@@ -498,7 +478,7 @@ jobs:
   resolve-api-image:
     name: Resolve published API image manifest (read-only)
     needs: verify
-    if: needs.verify.outputs.deploy_api == 'true'
+    if: needs.verify.outputs.deploy_api == 'true' && needs.verify.outputs.preview != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
@@ -536,7 +516,7 @@ jobs:
   deploy-api-vps:
     name: Deploy API stack to Ubuntu VDS (prod)
     needs: [verify, resolve-api-image]
-    if: needs.verify.outputs.deploy_api == 'true'
+    if: needs.verify.outputs.deploy_api == 'true' && needs.verify.outputs.preview != 'true'
     runs-on: ubuntu-latest
     # The first cold pull of v4.35.0 took 24m before the pre-deploy backup
     # started; 25m cancelled the job mid-backup-client pull. Leave room for
@@ -755,6 +735,7 @@ jobs:
     if: >-
       always() &&
       needs.verify.result == 'success' &&
+      needs.verify.outputs.preview != 'true' &&
       needs.verify.outputs.deploy_fronts == 'true' &&
       (needs.deploy-api-vps.result == 'success' || needs.verify.outputs.deploy_api == 'false')
     runs-on: ubuntu-latest
@@ -831,6 +812,7 @@ jobs:
     if: >-
       always() &&
       needs.verify.result == 'success' &&
+      needs.verify.outputs.preview != 'true' &&
       needs.verify.outputs.deploy_fronts == 'true' &&
       (needs.deploy-api-vps.result == 'success' || needs.verify.outputs.deploy_api == 'false')
     runs-on: ubuntu-latest
@@ -920,6 +902,7 @@ jobs:
     if: >-
       always() &&
       needs.verify.result == 'success' &&
+      needs.verify.outputs.preview != 'true' &&
       needs.verify.outputs.deploy_fronts == 'true' &&
       (needs.deploy-api-vps.result == 'success' || needs.verify.outputs.deploy_api == 'false')
     runs-on: ubuntu-latest
@@ -951,6 +934,8 @@ jobs:
           API_BASE: ${{ vars.PROD_API_BASE_URL }}
           SITE_URL: ${{ vars.PROD_WEB_PROD_URL || 'https://leopardo-rh.com' }}
           DASHBOARD_URL: ${{ vars.PROD_DASHBOARD_URL || 'https://app.leopardo-rh.com' }}
+          NEXT_PUBLIC_RELEASE_VERSION: ${{ needs.verify.outputs.tag }}
+          NEXT_PUBLIC_RELEASE_SHA: ${{ needs.verify.outputs.tag_commit }}
         run: |
           set -euo pipefail
           [[ -n "${CLOUDFLARE_API_TOKEN}" && -n "${CLOUDFLARE_ACCOUNT_ID}" && -n "${API_BASE}" ]] || {
@@ -968,19 +953,30 @@ jobs:
       - name: Healthcheck Web Worker
         env:
           TARGET_URL: ${{ vars.PROD_WEB_PROD_URL || steps.deploy.outputs.worker_url }}
+          EXPECTED_VERSION: ${{ needs.verify.outputs.tag }}
+          EXPECTED_SHA: ${{ needs.verify.outputs.tag_commit }}
         run: |
           set -euo pipefail
-          [[ -n "${TARGET_URL}" ]] || exit 0
-          URL="${TARGET_URL%/}/api/v1/health"
+          [[ -n "${TARGET_URL}" ]] || {
+            echo "::error::URL publique du Worker absente — version servie non vérifiable."
+            exit 1
+          }
+          VERSION_URL="${TARGET_URL%/}/api/meta/version"
+          API_HEALTH_URL="${TARGET_URL%/}/api/v1/health"
           for attempt in $(seq 1 15); do
-            echo "Web Worker healthcheck attempt ${attempt}/15 on ${URL}"
-            if grep -q '"status":"ok"' <<< "$(curl --silent --max-time 15 "${URL}" || true)"; then
-              echo "Web Worker healthy at ${URL}"
+            echo "Web Worker identity attempt ${attempt}/15"
+            VERSION_PAYLOAD="$(curl --fail --silent --max-time 15 "${VERSION_URL}" || true)"
+            SERVED_VERSION="$(jq -r '.version // empty' <<< "${VERSION_PAYLOAD}" 2>/dev/null || true)"
+            SERVED_SHA="$(jq -r '.sha // empty' <<< "${VERSION_PAYLOAD}" 2>/dev/null || true)"
+            API_PAYLOAD="$(curl --fail --silent --max-time 15 "${API_HEALTH_URL}" || true)"
+            API_STATUS="$(jq -r '.status // empty' <<< "${API_PAYLOAD}" 2>/dev/null || true)"
+            if [[ "${SERVED_VERSION}" == "${EXPECTED_VERSION}" && "${SERVED_SHA,,}" == "${EXPECTED_SHA,,}" && "${API_STATUS}" == "ok" ]]; then
+              echo "Web Worker identity and proxied API health verified for ${EXPECTED_VERSION} (${EXPECTED_SHA:0:12})"
               exit 0
             fi
             sleep 6
           done
-          echo "::error::Web Worker healthcheck failed at ${URL}"
+          echo "::error::Web Worker health/identity failed: expected ${EXPECTED_VERSION} (${EXPECTED_SHA:0:12})"
           exit 1
 
       - name: Register GitHub Deployment (web-prod)
@@ -1003,6 +999,7 @@ jobs:
     if: >-
       always() &&
       needs.verify.result == 'success' &&
+      needs.verify.outputs.preview != 'true' &&
       needs.verify.outputs.deploy_fronts == 'true' &&
       (needs.deploy-api-vps.result == 'success' || needs.verify.outputs.deploy_api == 'false')
     runs-on: ubuntu-latest
@@ -1110,7 +1107,6 @@ jobs:
 
       - name: Cloudflare active versions before publication
         id: before_publish
-        if: needs.verify.outputs.targeted == 'true'
         shell: bash
         env:
           WORKER_NAME: ${{ matrix.worker_name }}
@@ -1153,22 +1149,25 @@ jobs:
             "${EXTRA[@]}"
 
       - name: Verify professional entrypoints
-        if: needs.verify.outputs.targeted == 'true'
+        id: verify_surface
+        timeout-minutes: 6
         env:
           SURFACE: ${{ matrix.vertical }}
           SITE_URL: ${{ matrix.site_url }}
           PORTAL_URL: ${{ matrix.portal_url }}
           DASHBOARD_URL: ${{ matrix.dashboard_url }}
+          EXPECTED_WORKER_VERSION_ID: ${{ steps.deploy.outputs.worker_version_id }}
         run: |
           set -euo pipefail
-          node infra/cloudflare/smoke-professional-surface.mjs "${SURFACE}" "${SITE_URL}" "${PORTAL_URL}" "${DASHBOARD_URL}" | tee -a "$GITHUB_STEP_SUMMARY"
+          node infra/cloudflare/verify-published-surface.mjs "${SURFACE}" "${SITE_URL}" "${PORTAL_URL}" "${DASHBOARD_URL}" "${{ matrix.worker_name }}" | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Cloudflare active versions after publication attempt
         id: after_publish
-        if: always() && needs.verify.outputs.targeted == 'true' && steps.before_publish.outcome == 'success' && steps.deploy.outcome != 'skipped'
+        if: always() && steps.before_publish.outcome == 'success' && steps.deploy.outcome != 'skipped'
         shell: bash
         env:
           WORKER_NAME: ${{ matrix.worker_name }}
+          EXPECTED_WORKER_VERSION_ID: ${{ steps.deploy.outputs.worker_version_id }}
         run: |
           set -euo pipefail
           [[ -n "${CLOUDFLARE_API_TOKEN}" && "${CLOUDFLARE_ACCOUNT_ID}" =~ ^[a-fA-F0-9]{32}$ && "${WORKER_NAME}" =~ ^[a-z0-9-]+$ ]]
@@ -1181,6 +1180,47 @@ jobs:
             echo "${DEPLOYMENT}"
           } | tee -a "$GITHUB_STEP_SUMMARY"
 
+      - name: Create exact Cloudflare publication receipt
+        id: publication_receipt
+        if: success()
+        env:
+          SOURCE_RUN_ID: ${{ github.run_id }}
+          SOURCE_RUN_ATTEMPT: ${{ github.run_attempt }}
+          WORKFLOW_RUN_HEAD_SHA: ${{ github.sha }}
+          SOURCE_SHA: ${{ needs.verify.outputs.tag_commit }}
+          VERTICAL: ${{ matrix.vertical }}
+          WORKER_NAME: ${{ matrix.worker_name }}
+          WORKER_VERSION_ID: ${{ steps.deploy.outputs.worker_version_id }}
+          DEPLOYMENT_ID: ${{ steps.verify_surface.outputs.deployment_id }}
+          RECEIPT_PATH: ${{ runner.temp }}/worker-publication-receipt.json
+        run: |
+          set -euo pipefail
+          node --input-type=module <<'NODE'
+          import { writeFileSync } from 'node:fs';
+          import { createWorkerPublicationReceipt } from './infra/cloudflare/worker-publication-receipt.mjs';
+          const receipt = createWorkerPublicationReceipt({
+            sourceRunId: Number(process.env.SOURCE_RUN_ID),
+            sourceRunAttempt: Number(process.env.SOURCE_RUN_ATTEMPT),
+            workflowRunHeadSha: process.env.WORKFLOW_RUN_HEAD_SHA,
+            sourceSha: process.env.SOURCE_SHA,
+            vertical: process.env.VERTICAL,
+            workerName: process.env.WORKER_NAME,
+            workerVersionId: process.env.WORKER_VERSION_ID,
+            deploymentId: process.env.DEPLOYMENT_ID,
+          });
+          writeFileSync(process.env.RECEIPT_PATH, `${JSON.stringify(receipt, null, 2)}\n`, { flag: 'wx' });
+          console.log(`Exact publication receipt created for ${receipt.vertical}, version ${receipt.worker_version_id}.`);
+          NODE
+
+      - name: Upload exact Cloudflare publication receipt
+        if: success() && steps.publication_receipt.outcome == 'success'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: cloudflare-worker-receipt-${{ matrix.vertical }}-attempt-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/worker-publication-receipt.json
+          if-no-files-found: error
+          retention-days: 90
+
       - name: Register GitHub Deployment (surface-${{ matrix.vertical }})
         if: success()
         env:
@@ -1190,7 +1230,7 @@ jobs:
             --environment "Production – surface-${{ matrix.vertical }}" \
             --sha "${{ needs.verify.outputs.tag_commit }}" \
             --url "${{ (needs.verify.outputs.targeted == 'true' && matrix.site_url) || steps.deploy.outputs.worker_url || matrix.site_url }}" \
-            --description "Vitrine ${{ matrix.vertical }} déployée sur Cloudflare Workers (${{ needs.verify.outputs.tag }})"
+            --description "Vitrine ${{ matrix.vertical }} déployée sur Cloudflare Workers (${{ needs.verify.outputs.tag }}; version ${{ steps.deploy.outputs.worker_version_id }})"
 
   # ───────────────────────────────────────────────────────────────────────────
   # 8. Verdict consolidé du déploiement production
@@ -1221,6 +1261,7 @@ jobs:
             echo ""
             echo "| Cible | Résultat |"
             echo "|---|---|"
+            echo "| Prévisualisation seule | \`${{ needs.verify.outputs.preview }}\` |"
             echo "| Verify tag & checks | \`${{ needs.verify.result }}\` |"
             echo "| Manifeste image API (GHCR) | \`${{ needs.resolve-api-image.result }}\` |"
             echo "| API + Postgres + Redis + Worker + Scheduler (Ubuntu VDS) | \`${{ needs.deploy-api-vps.result }}\` |"
@@ -1230,6 +1271,10 @@ jobs:
             echo "| Pro Dashboard front/dashboard (Cloudflare Workers) | \`${{ needs.deploy-dashboard-prod.result }}\` |"
             echo "| Vitrines sélectionnées (Cloudflare Workers) | \`${{ needs.deploy-surfaces-prod.result }}\` |"
           } >> "$GITHUB_STEP_SUMMARY"
+
+          if [[ "${{ needs.verify.outputs.preview }}" == "true" ]]; then
+            echo "::notice::Mode preview : aucune image, aucun service de production et aucun statut Deployment ne sont modifiés."
+          fi
 
           if [[ "${{ needs.verify.outputs.targeted }}" == "true" && "${{ needs.verify.outputs.preview }}" != "true" &&
                 "${{ needs.deploy-surfaces-prod.result }}" != "success" ]]; then

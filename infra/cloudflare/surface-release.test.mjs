@@ -1,31 +1,129 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { surfacePlan, httpsOrigin } from './plan-surface-release.mjs';
-import { smokeSurface } from './smoke-professional-surface.mjs';
-import { selectActiveWorkerDeployment } from './read-active-worker-deployment.mjs';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { surfaceConfig, surfacePlan, httpsOrigin } from './plan-surface-release.mjs';
+import { smokeSurface, smokeSurfaceWithRetry } from './smoke-professional-surface.mjs';
+import { smokeCareersSurface } from './smoke-careers-surface.mjs';
+import { requireExpectedWorkerVersion, requireSingleVersionFullTraffic, selectActiveWorkerDeployment } from './read-active-worker-deployment.mjs';
+import { appendVerifiedWorkerOutput, readActiveWorkerDeployment, verifyPublishedSurface } from './verify-published-surface.mjs';
+import {
+  createWorkerPublicationReceipt,
+  requireReceiptWorkerActive,
+  selectWorkerPublicationReceipt,
+  verifyPublicationRunMetadata,
+} from './worker-publication-receipt.mjs';
 
-test('targeted plan only selects requested Workers, never shared apps or API', () => {
-  assert.deepEqual(surfacePlan('zeat-only').include.map(x => x.vertical), ['restaurant']);
-  assert.deepEqual(surfacePlan('gvoyage-only').include.map(x => x.vertical), ['travel']);
-  const both = surfacePlan('zeat-gvoyage').include;
-  assert.deepEqual(both.map(x => x.vertical), ['restaurant', 'travel']);
-  assert.equal(both[0].site_url, 'https://leopardo-resto-prod.leopardo-prod.workers.dev');
-  assert.equal(both[1].site_url, 'https://leopardo-travel-prod.leopardo-prod.workers.dev');
-  assert.equal(surfacePlan('surfaces-only').include.length, 8);
-  assert.equal(surfacePlan('surfaces-only').include[0].portal_url, '');
-  assert.deepEqual(surfacePlan('api-only').include, []);
-  assert.throws(() => surfacePlan('constructor'));
-});
-test('domain overrides are isolated and validated', () => {
-  const env = { ZEAT_SITE_URL: 'https://zeat.example/', PORTAL_URL: 'https://portal.example' };
-  const [zeat, travel] = surfacePlan('zeat-gvoyage', env).include;
-  assert.equal(zeat.site_url, 'https://zeat.example');
-  assert.equal(travel.site_url, 'https://leopardo-travel-prod.leopardo-prod.workers.dev');
-  assert.equal(zeat.portal_url, 'https://portal.example');
-  for (const raw of ['http://a.example', 'https://u@a.example', 'https://a.example/path', 'https://a.example#x', 'https://a.example/?q=1']) {
-    assert.throws(() => httpsOrigin(raw));
+test('all public plans have complete smoke contracts, including the dedicated Khedma candidate flow', () => {
+  const expected = {
+    'zeat-only': ['restaurant'],
+    'gvoyage-only': ['travel'],
+    'zeat-gvoyage': ['restaurant', 'travel'],
+    'tijaroq-only': ['retail'],
+    'daryli-only': ['trade'],
+    'tijaroq-daryli': ['retail', 'trade'],
+    'rouvana-pharmax-rimaya': ['hospitality', 'pharmacy', 'vtc'],
+    'khedma-only': ['careers'],
+  };
+  for (const [target, verticals] of Object.entries(expected)) {
+    const plan = surfacePlan(target).include;
+    assert.deepEqual(plan.map(({ vertical }) => vertical), verticals);
+    for (const entry of plan) {
+      assert.equal(entry.portal_url, 'https://leopardo-web-prod.leopardo-prod.workers.dev');
+      assert.equal(entry.dashboard_url, 'https://leopardo-dashboard-prod.leopardo-prod.workers.dev');
+      assert.ok(entry.site_url.startsWith('https://'));
+    }
   }
+  const allVerticals = ['restaurant', 'retail', 'hospitality', 'trade', 'travel', 'pharmacy', 'vtc', 'careers'];
+  for (const target of ['all', 'fronts-only', 'surfaces-only']) {
+    assert.deepEqual(surfacePlan(target).include.map(({ vertical }) => vertical), allVerticals);
+  }
+  assert.deepEqual(surfacePlan('api-only').include, []);
+  assert.deepEqual(surfacePlan('preflight').include, []);
+  assert.throws(() => surfacePlan('constructor'), /Périmètre Cloudflare inconnu/);
+  assert.throws(() => surfaceConfig('unknown'), /Vitrine inconnue/);
 });
+
+test('Khedma checks its directory and candidate tracking page using GET only with one header, main and footer', async () => {
+  const careers = { vertical: 'careers', site: 'https://careers.example' };
+  const directory = '<title>Khedma</title><header><nav>Accueil</nav></header><main><h1>Offres</h1></main><footer>Mentions</footer>';
+  const candidate = '<title>Khedma</title><header><nav>Accueil</nav></header><main><h1>Khedma</h1><form><label for="track-email">E-mail</label><input id="track-email" type="email"><button type="submit">Consulter</button></form></main><footer>Mentions</footer>';
+  const calls = [];
+  const result = await smokeCareersSurface(careers, async (url, options) => {
+    calls.push({ href: url.href, method: options.method ?? 'GET', redirect: options.redirect });
+    return htmlResponse(url.pathname === '/emploi' ? directory : candidate);
+  });
+  assert.deepEqual(calls, [
+    { href: 'https://careers.example/emploi?lang=fr', method: 'GET', redirect: 'manual' },
+    { href: 'https://careers.example/emploi/suivi?company=smoke-check&lang=fr', method: 'GET', redirect: 'manual' },
+  ]);
+  assert.equal(result.label, 'Khedma');
+  assert.equal(result.directory, calls[0].href);
+  assert.equal(result.candidate, calls[1].href);
+
+  for (const [path, invalid] of [
+    ['/emploi', directory.replace('<footer>', '<header>Duplication</header><footer>')],
+    ['/emploi', directory.replace('</main>', '<main>Un second repère</main></main>')],
+    ['/emploi', directory.replace('<footer>', '<footer>Un</footer><footer>')],
+    ['/emploi/suivi', candidate.replace('id="track-email"', 'id="wrong-email"')],
+    ['/emploi/suivi', candidate.replace('</footer>', '<a href="/business/signup">Créer mon espace</a></footer>')],
+  ]) {
+    await assert.rejects(smokeCareersSurface(careers, async (url) => htmlResponse(
+      url.pathname === path ? invalid : url.pathname === '/emploi' ? directory : candidate,
+    )));
+  }
+  await assert.rejects(smokeCareersSurface({ ...careers, vertical: 'travel' }, async () => {
+    assert.fail('La verticale doit être refusée avant toute requête.');
+  }), /verticale careers/);
+});
+
+test('Khedma publication proof keeps the exact Worker stable while its two public routes are read', async () => {
+  const config = { vertical: 'careers', site: 'https://careers.example' };
+  const version = '91000000-0000-4000-b000-000000000041';
+  const deployment = { id: '91000000-0000-4000-b000-000000000042', versions: [{ version_id: version, percentage: 100 }] };
+  const directory = '<title>Khedma</title><header>Nav</header><main><h1>Offres</h1></main><footer>Footer</footer>';
+  const candidate = '<title>Khedma</title><header>Nav</header><main><h1>Khedma</h1><form><input id="track-email" type="email"><button type="submit">Consulter</button></form></main><footer>Footer</footer>';
+  const calls = [];
+  const result = await verifyPublishedSurface(config, {
+    workerName: 'leopardo-careers-prod',
+    expectedWorkerVersionId: version,
+    maxAttempts: 1,
+    retryDelayMs: 0,
+    wait: async () => {},
+    readSnapshot: async () => deployment,
+    fetcher: async (url, options) => {
+      calls.push({ path: url.pathname, method: options.method ?? 'GET' });
+      return htmlResponse(url.pathname === '/emploi' ? directory : candidate);
+    },
+  });
+  assert.equal(result.label, 'Khedma');
+  assert.equal(result.workerName, 'leopardo-careers-prod');
+  assert.equal(result.deployment.id, deployment.id);
+  assert.equal(result.attempts, 1);
+  assert.deepEqual(calls, [
+    { path: '/emploi', method: 'GET' },
+    { path: '/emploi/suivi', method: 'GET' },
+  ]);
+});
+test('authorized HTTPS origins reject malformed and unapproved overrides before a matrix is returned', () => {
+  assert.equal(surfaceConfig('pharmacy').worker_name, 'leopardo-pharmacy-prod');
+  const env = {
+    ZEAT_SITE_URL: 'https://restaurants.leopardo.app',
+    GVOYAGE_SITE_URL: 'https://voyages.leopardo.app',
+  };
+  const [zeat, travel] = surfacePlan('zeat-gvoyage', env).include;
+  assert.equal(zeat.site_url, 'https://restaurants.leopardo.app');
+  assert.equal(travel.site_url, 'https://voyages.leopardo.app');
+  for (const raw of [
+    'http://a.example', 'https://u@a.example', 'https://a.example/path',
+    'https://a.example#x', 'https://a.example/?q=1', 'not a URL',
+  ]) assert.throws(() => httpsOrigin(raw));
+  assert.throws(() => surfacePlan('zeat-only', { ZEAT_SITE_URL: 'https://attacker.invalid' }), /non autorisée/);
+  assert.throws(() => surfacePlan('zeat-only', { PORTAL_URL: 'https://attacker.invalid' }), /non autorisée/);
+  assert.throws(() => surfacePlan('zeat-only', { DASHBOARD_URL: 'https://attacker.invalid' }), /non autorisée/);
+});
+
 const cfg = { vertical:'restaurant', site:'https://zeat.example', portal:'https://portal.example', dashboard:'https://dashboard.example' };
 const signup = cfg.portal + '/business/signup?pack=restaurant&amp;sector=restaurant&amp;lang=fr';
 const login = cfg.dashboard + '/auth/login?vertical=restaurant&amp;profil=principal&amp;lang=fr';
@@ -57,6 +155,154 @@ test('fails closed on metadata, missing CTA, wrong pack, legacy host, duplicate 
   for (const status of [302,404]) {
     await assert.rejects(smokeSurface(cfg, async url => url.origin===cfg.site ? htmlResponse(fixture()) : htmlResponse('error',status)), new RegExp(String(status)));
   }
+});
+
+test('bounded smoke retry succeeds only after the complete public surface is proven', async () => {
+  const calls = [];
+  const waits = [];
+  const phases = [];
+  let attempt = 0;
+  const result = await smokeSurfaceWithRetry(cfg, {
+    maxAttempts: 3,
+    retryDelayMs: 250,
+    wait: async (milliseconds) => waits.push(milliseconds),
+    onAttempt: ({ phase, attempt: number }) => phases.push(`${phase}:${number}`),
+    fetcher: async (url, options) => {
+      assert.equal(options.redirect, 'manual');
+      assert.equal(options.method, undefined);
+      calls.push(url.href);
+      if (url.href === cfg.site + '/') {
+        attempt += 1;
+        return htmlResponse(attempt === 1
+          ? fixture(signup.replace('pack=restaurant', 'pack=trade'))
+          : fixture());
+      }
+      return htmlResponse(url.origin === cfg.portal ? signupForm : loginForm);
+    },
+  });
+  assert.equal(result.attempts, 2);
+  assert.deepEqual(waits, [250]);
+  assert.deepEqual(calls, [cfg.site + '/', cfg.site + '/', signup.replaceAll('&amp;', '&'), login.replaceAll('&amp;', '&')]);
+  assert.deepEqual(phases, ['start:1', 'failure:1', 'wait:1', 'start:2', 'success:2']);
+  assert.ok(calls.every((url) => !url.startsWith('https://api.cloudflare.com/')));
+});
+
+test('persistent invalid links, redirects, 404s and timeouts remain red after the retry bound', async () => {
+  for (const failure of [
+    async (url) => url.href === cfg.site + '/'
+      ? htmlResponse(fixture(signup.replace('pack=restaurant', 'pack=trade'))) : htmlResponse(signupForm),
+    async (url) => url.origin === cfg.site ? htmlResponse(fixture()) : htmlResponse('redirect', 302),
+    async (url) => url.origin === cfg.site ? htmlResponse(fixture()) : htmlResponse('missing', 404),
+    async () => { throw new Error('timeout'); },
+  ]) {
+    let attempts = 0;
+    await assert.rejects(smokeSurfaceWithRetry(cfg, {
+      maxAttempts: 2,
+      retryDelayMs: 0,
+      wait: async () => {},
+      fetcher: async (...args) => {
+        if (args[0].href === cfg.site + '/') attempts += 1;
+        return failure(...args);
+      },
+    }), /2 tentative\(s\)/);
+    assert.equal(attempts, 2);
+  }
+  await assert.rejects(smokeSurfaceWithRetry(cfg, { maxAttempts: 6 }), /entre 1 et 5/);
+});
+
+test('published proof reads Worker traffic after every bounded GET attempt and requires a stable 100% version', async () => {
+  const id = '91000000-0000-4000-b000-000000000011';
+  const version = '91000000-0000-4000-b000-000000000012';
+  const snapshots = [];
+  const publicCalls = [];
+  let homeCount = 0;
+  const result = await verifyPublishedSurface(cfg, {
+    workerName: 'leopardo-resto-prod',
+    expectedWorkerVersionId: version,
+    maxAttempts: 3,
+    retryDelayMs: 0,
+    wait: async () => {},
+    readSnapshot: async () => ({ id, versions: [{ version_id: version, percentage: 100 }] }),
+    onSnapshot: (snapshot) => snapshots.push(snapshot),
+    fetcher: async (url, options) => {
+      publicCalls.push({ href: url.href, method: options.method ?? 'GET' });
+      if (url.href === cfg.site + '/') {
+        homeCount += 1;
+        return htmlResponse(homeCount === 1 ? fixture(signup.replace('pack=restaurant', 'pack=trade')) : fixture());
+      }
+      return htmlResponse(url.origin === cfg.portal ? signupForm : loginForm);
+    },
+  });
+  assert.equal(result.attempts, 2);
+  assert.equal(snapshots.length, 3);
+  assert.deepEqual(snapshots.map(({ phase, attempt }) => [phase, attempt]), [
+    ['before-smoke', 0], ['after-attempt', 1], ['after-attempt', 2],
+  ]);
+  assert.ok(publicCalls.every(({ method, href }) => method === 'GET' && !href.startsWith('https://api.cloudflare.com/')));
+  await assert.rejects(verifyPublishedSurface(cfg, {
+    workerName: 'leopardo-resto-prod',
+    expectedWorkerVersionId: version,
+    readSnapshot: async () => ({ id, versions: [{ version_id: version, percentage: 99 }] }),
+    fetcher: async () => { assert.fail('Le smoke doit être bloqué avant toute requête publique.'); },
+  }), /100 %/);
+
+  let snapshotRead = 0;
+  await assert.rejects(verifyPublishedSurface(cfg, {
+    workerName: 'leopardo-resto-prod',
+    expectedWorkerVersionId: version,
+    maxAttempts: 1,
+    readSnapshot: async () => ({
+      id: snapshotRead++ === 0 ? id : '91000000-0000-4000-b000-000000000099',
+      versions: [{ version_id: version, percentage: 100 }],
+    }),
+    fetcher: async (url) => htmlResponse(
+      url.origin === cfg.site ? fixture() : url.origin === cfg.portal ? signupForm : loginForm,
+    ),
+  }), /Worker actif a changé/);
+});
+
+test('published proof fails closed unless the receipt version is active before and after smoke', async () => {
+  const id = '91000000-0000-4000-b000-000000000031';
+  const expected = '91000000-0000-4000-b000-000000000032';
+  const other = '91000000-0000-4000-b000-000000000033';
+  await assert.rejects(verifyPublishedSurface(cfg, {
+    workerName: 'leopardo-resto-prod',
+    expectedWorkerVersionId: expected,
+    readSnapshot: async () => ({ id, versions: [{ version_id: other, percentage: 100 }] }),
+    fetcher: async () => { assert.fail('Aucune requête publique ne doit partir avant le contrôle du reçu.'); },
+  }), /ne correspond pas au reçu/);
+
+  let reads = 0;
+  await assert.rejects(verifyPublishedSurface(cfg, {
+    workerName: 'leopardo-resto-prod',
+    expectedWorkerVersionId: expected,
+    maxAttempts: 1,
+    readSnapshot: async () => ({ id, versions: [{ version_id: reads++ === 0 ? expected : other, percentage: 100 }] }),
+    fetcher: async (url) => htmlResponse(
+      url.origin === cfg.site ? fixture() : url.origin === cfg.portal ? signupForm : loginForm,
+    ),
+  }), /ne correspond pas au reçu/);
+});
+
+test('Cloudflare deployment evidence is fetched with GET and never emits the bearer token', async () => {
+  const requests = [];
+  const token = 'fixture-secret-never-print';
+  const id = '91000000-0000-4000-b000-000000000021';
+  const version = '91000000-0000-4000-b000-000000000022';
+  const deployment = await readActiveWorkerDeployment({
+    accountId: 'a'.repeat(32), workerName: 'leopardo-resto-prod', token,
+    fetcher: async (url, options) => {
+      requests.push({ url, method: options.method ?? 'GET', authorization: options.headers.authorization });
+      return new Response(JSON.stringify({ success: true, result: { deployments: [{
+        id, versions: [{ version_id: version, percentage: 100 }],
+      }] } }), { status: 200, headers: { 'content-type': 'application/json' } });
+    },
+  });
+  assert.deepEqual(deployment, { id, versions: [{ version_id: version, percentage: 100 }] });
+  assert.equal(requests.length, 1);
+  assert.equal(requests[0].method, 'GET');
+  assert.match(requests[0].url, /\/workers\/scripts\/leopardo-resto-prod\/deployments$/);
+  assert.equal(requests[0].authorization, `Bearer ${token}`);
 });
 
 test('rejects empty HTML, script fixtures, separate inputs or wrong login profile', async () => {
@@ -95,11 +341,154 @@ test('captures active Worker history without emitting author metadata', () => {
   assert.deepEqual(selectActiveWorkerDeployment(envelope), {id,versions});
   assert.throws(() => selectActiveWorkerDeployment({...envelope,success:false}));
   assert.throws(() => selectActiveWorkerDeployment({success:true,result:{deployments:[]}}));
+  assert.deepEqual(requireSingleVersionFullTraffic({ id, versions: [{ version_id: a, percentage: 100 }] }), {
+    id, versions: [{ version_id: a, percentage: 100 }],
+  });
+  assert.deepEqual(requireExpectedWorkerVersion({ id, versions: [{ version_id: a, percentage: 100 }] }, a), {
+    id, versions: [{ version_id: a, percentage: 100 }],
+  });
+  assert.throws(() => requireExpectedWorkerVersion({ id, versions: [{ version_id: b, percentage: 100 }] }, a), /ne correspond pas au reçu/);
+  assert.throws(() => requireSingleVersionFullTraffic({ id, versions: [{ version_id: a, percentage: 75 }, { version_id: b, percentage: 25 }] }));
+  assert.throws(() => requireSingleVersionFullTraffic({ id, versions: [{ version_id: a, percentage: 99 }] }));
   for (const bad of [
     [{version_id:a,percentage:99}],
     [{version_id:a,percentage:60},{version_id:a,percentage:40}],
     [{version_id:'bad',percentage:100}]
   ]) assert.throws(() => selectActiveWorkerDeployment({success:true,result:{deployments:[{id,versions:bad}]}}));
+});
+
+const historicalReceipts = JSON.parse(readFileSync(new URL('./historical-worker-publication-receipts.json', import.meta.url), 'utf8'));
+test('historical Daryli and Rimaya receipts bind the original run, attempt, source commit and Worker version', () => {
+  const expectedSourceSha = '4c1c71611821904e450834601694abf8ae67e8ae';
+  const daryli = selectWorkerPublicationReceipt(historicalReceipts, {
+    runId: 51313755891, runAttempt: 1, vertical: 'trade', workerName: 'leopardo-trade-prod',
+  });
+  const rimaya = selectWorkerPublicationReceipt(historicalReceipts, {
+    runId: 51313761416, runAttempt: 1, vertical: 'vtc', workerName: 'leopardo-vtc-prod',
+  });
+  assert.equal(daryli.source_sha, expectedSourceSha);
+  assert.equal(daryli.worker_version_id, '7a5319d2-9691-43f9-ab5b-8fe592695959');
+  assert.equal(rimaya.source_sha, expectedSourceSha);
+  assert.equal(rimaya.worker_version_id, 'a8e3653e-6572-4d25-9238-b10ff413e6a7');
+  assert.equal(daryli.source_job_conclusion, 'failure');
+  assert.equal(rimaya.source_job_conclusion, 'failure');
+  verifyPublicationRunMetadata({
+    id: daryli.source_run_id, run_attempt: daryli.source_run_attempt, path: daryli.workflow_path,
+    head_sha: daryli.workflow_run_head_sha, event: 'workflow_dispatch', head_branch: 'main', status: 'completed',
+  }, daryli);
+  assert.throws(() => selectWorkerPublicationReceipt(historicalReceipts, {
+    runId: 51313755891, runAttempt: 2, vertical: 'trade', workerName: 'leopardo-trade-prod',
+  }), /absent ou ambigu/);
+  assert.throws(() => verifyPublicationRunMetadata({
+    id: daryli.source_run_id, run_attempt: 2, path: daryli.workflow_path,
+    head_sha: daryli.workflow_run_head_sha, event: 'workflow_dispatch', head_branch: 'main', status: 'completed',
+  }, daryli), /ne prouvent pas/);
+});
+
+test('publication receipts reject incorrect run, attempt, source, Worker or active version', () => {
+  const receipt = createWorkerPublicationReceipt({
+    sourceRunId: 90000000001,
+    sourceRunAttempt: 2,
+    workflowRunHeadSha: '9100000000000000000000000000000000000001',
+    sourceSha: '9100000000000000000000000000000000000002',
+    vertical: 'trade',
+    workerName: 'leopardo-trade-prod',
+    workerVersionId: '91000000-0000-4000-b000-000000000041',
+    deploymentId: '91000000-0000-4000-b000-000000000042',
+  });
+  assert.equal(selectWorkerPublicationReceipt(receipt, {
+    runId: receipt.source_run_id, runAttempt: receipt.source_run_attempt,
+    vertical: receipt.vertical, workerName: receipt.worker_name,
+  }).worker_version_id, receipt.worker_version_id);
+  assert.throws(() => selectWorkerPublicationReceipt(receipt, {
+    runId: receipt.source_run_id + 1, runAttempt: receipt.source_run_attempt,
+    vertical: receipt.vertical, workerName: receipt.worker_name,
+  }), /absent ou ambigu/);
+  assert.throws(() => selectWorkerPublicationReceipt(receipt, {
+    runId: receipt.source_run_id, runAttempt: receipt.source_run_attempt + 1,
+    vertical: receipt.vertical, workerName: receipt.worker_name,
+  }), /absent ou ambigu/);
+  assert.throws(() => selectWorkerPublicationReceipt({ ...receipt, worker_name: 'another-worker' }, {
+    runId: receipt.source_run_id, runAttempt: receipt.source_run_attempt,
+    vertical: receipt.vertical, workerName: receipt.worker_name,
+  }), /ne correspond pas/);
+  assert.deepEqual(requireReceiptWorkerActive({
+    id: receipt.deployment_id, versions: [{ version_id: receipt.worker_version_id, percentage: 100 }],
+  }, receipt), { id: receipt.deployment_id, versions: [{ version_id: receipt.worker_version_id, percentage: 100 }] });
+  for (const deployment of [
+    { id: receipt.deployment_id, versions: [{ version_id: '91000000-0000-4000-b000-000000000043', percentage: 100 }] },
+    { id: receipt.deployment_id, versions: [{ version_id: receipt.worker_version_id, percentage: 99 }] },
+    { id: receipt.deployment_id, versions: [{ version_id: receipt.worker_version_id, percentage: 50 }, { version_id: '91000000-0000-4000-b000-000000000043', percentage: 50 }] },
+  ]) assert.throws(() => requireReceiptWorkerActive(deployment, receipt), /ne reçoit pas 100 %/);
+});
+
+test('GitHub output is written only after the exact Worker version stays stable through smoke', () => {
+  const directory = mkdtempSync(join(tmpdir(), 'cloudflare-reconcile-output-'));
+  const outputPath = join(directory, 'github-output.txt');
+  const deployment = {
+    id: '91000000-0000-4000-b000-000000000051',
+    versions: [{ version_id: '91000000-0000-4000-b000-000000000052', percentage: 100 }],
+  };
+  const snapshot = { id: deployment.id, versions: deployment.versions.map((version) => ({ ...version })) };
+  const verification = { attempts: 2, deployment, snapshots: [snapshot, snapshot] };
+  const expected = `worker_version_id=${deployment.versions[0].version_id}\ndeployment_id=${deployment.id}\n`;
+
+  try {
+    appendVerifiedWorkerOutput(outputPath, deployment.versions[0].version_id, verification);
+    assert.equal(readFileSync(outputPath, 'utf8'), expected);
+
+    assert.throws(() => appendVerifiedWorkerOutput(
+      outputPath, '91000000-0000-4000-b000-000000000053', verification,
+    ), /ne correspond pas au reçu/);
+    const changedDeployment = {
+      id: '91000000-0000-4000-b000-000000000054',
+      versions: deployment.versions.map((version) => ({ ...version })),
+    };
+    assert.throws(() => appendVerifiedWorkerOutput(outputPath, deployment.versions[0].version_id, {
+      ...verification,
+      snapshots: [snapshot, changedDeployment],
+    }), /a changé pendant la preuve/);
+    assert.throws(() => appendVerifiedWorkerOutput(outputPath, deployment.versions[0].version_id, {
+      ...verification,
+      attempts: 3,
+    }), /Preuve smoke incomplète/);
+    assert.equal(readFileSync(outputPath, 'utf8'), expected, 'un rejet ne doit ajouter aucune sortie');
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
+});
+test('GitHub Deployment registration is ordered after exact publication proof and smoke', () => {
+  const deployWorkflow = readFileSync(new URL('../../.github/workflows/deploy-prod.yml', import.meta.url), 'utf8');
+  const reconcileWorkflow = readFileSync(new URL('../../.github/workflows/reconcile-cloudflare-surface.yml', import.meta.url), 'utf8');
+  const reconcileCheckoutStart = reconcileWorkflow.indexOf('sparse-checkout: |');
+  const reconcileCheckoutEnd = reconcileWorkflow.indexOf('- name: Set up Node.js', reconcileCheckoutStart);
+  assert.ok(reconcileCheckoutStart >= 0 && reconcileCheckoutEnd > reconcileCheckoutStart);
+  assert.match(
+    reconcileWorkflow.slice(reconcileCheckoutStart, reconcileCheckoutEnd),
+    /infra\/cloudflare\/surface-smoke-contracts\.mjs/,
+  );
+  const planStep = deployWorkflow.indexOf('- name: Plan Cloudflare surfaces (read-only)');
+  const publishStep = deployWorkflow.indexOf('- name: Build & deploy ${{ matrix.vertical }} to Cloudflare Workers');
+  assert.ok(planStep >= 0 && publishStep > planStep);
+  assert.match(deployWorkflow.slice(planStep, publishStep), /node --test infra\/cloudflare\/surface-release\.test\.mjs/);
+  assert.match(deployWorkflow.slice(planStep, publishStep), /node infra\/cloudflare\/plan-surface-release\.mjs/);
+  const surfaceJobStart = deployWorkflow.indexOf('  deploy-surfaces-prod:');
+  const surfaceJob = deployWorkflow.slice(surfaceJobStart, surfaceJobStart + 900);
+  assert.match(surfaceJob, /needs: \[verify,/);
+  assert.match(surfaceJob, /needs\.verify\.result == 'success'/);
+  assert.match(surfaceJob, /fromJSON\(needs\.verify\.outputs\.matrix/);
+  const deployProof = deployWorkflow.indexOf('- name: Verify professional entrypoints');
+  const deployReceipt = deployWorkflow.indexOf('- name: Create exact Cloudflare publication receipt');
+  const deployUpload = deployWorkflow.indexOf('- name: Upload exact Cloudflare publication receipt');
+  const deployRegister = deployWorkflow.indexOf('- name: Register GitHub Deployment (surface-${{ matrix.vertical }})');
+  assert.ok(deployProof >= 0 && deployProof < deployReceipt && deployReceipt < deployUpload && deployUpload < deployRegister);
+  assert.match(deployWorkflow.slice(deployRegister, deployRegister + 220), /if: success\(\)/);
+
+  const reconcileProof = reconcileWorkflow.indexOf('- name: Read Worker deployment and run strict public GET smoke');
+  const reconcileRegister = reconcileWorkflow.indexOf('- name: Register the proved GitHub Deployment');
+  assert.ok(reconcileProof >= 0 && reconcileProof < reconcileRegister);
+  assert.doesNotMatch(reconcileWorkflow.slice(reconcileRegister), /^\s+if:\s*always\(\)/m);
+  assert.match(reconcileWorkflow.slice(reconcileProof, reconcileRegister), /EXPECTED_WORKER_VERSION_ID:/);
 });
 
 test('Tijaroq and Daryli select exactly their separate Workers, ignoring unrelated overrides', () => {

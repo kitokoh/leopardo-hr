@@ -1,5 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
+import {
+  careersSurfaceSmokeContract,
+  professionalSurfaceSmokeContracts,
+} from './surface-smoke-contracts.mjs';
 
 const manifest = JSON.parse(readFileSync(new URL('./surfaces-manifest.json', import.meta.url), 'utf8'));
 const selections = {
@@ -10,6 +14,12 @@ const selections = {
   'daryli-only': ['trade'],
   'tijaroq-daryli': ['retail', 'trade'],
   'rouvana-pharmax-rimaya': ['hospitality', 'pharmacy', 'vtc'],
+  'khedma-only': ['careers'],
+};
+const targetByVertical = {
+  restaurant: 'zeat-only', travel: 'gvoyage-only', retail: 'tijaroq-only', trade: 'daryli-only',
+  hospitality: 'rouvana-pharmax-rimaya', pharmacy: 'rouvana-pharmax-rimaya', vtc: 'rouvana-pharmax-rimaya',
+  careers: 'khedma-only',
 };
 const canonical = {
   restaurant: 'https://restaurants.leopardo.app',
@@ -21,14 +31,32 @@ const canonical = {
   vtc: 'https://mobilite.leopardo.app',
   careers: 'https://carrieres.leopardo.app',
 };
+const portalDefault = 'https://leopardo-web-prod.leopardo-prod.workers.dev';
+const dashboardDefault = 'https://leopardo-dashboard-prod.leopardo-prod.workers.dev';
+const authorizedPortalOrigins = new Set([portalDefault]);
+const authorizedDashboardOrigins = new Set([dashboardDefault]);
 
 export function httpsOrigin(raw) {
-  const url = new URL(raw);
+  if (typeof raw !== 'string' || raw.trim() === '') {
+    throw new Error('Une origine HTTPS sans port, identifiants ou chemin est requise.');
+  }
+  let url;
+  try {
+    url = new URL(raw);
+  } catch {
+    throw new Error('Une origine HTTPS sans port, identifiants ou chemin est requise.');
+  }
   if (url.protocol !== 'https:' || url.username || url.password || url.pathname !== '/' ||
       url.search || url.hash || url.port || /[\r\n]/.test(raw)) {
     throw new Error('Une origine HTTPS sans port, identifiants ou chemin est requise.');
   }
   return url.origin;
+}
+
+function authorizedOrigin(raw, allowed, label) {
+  const origin = httpsOrigin(raw);
+  if (!allowed.has(origin)) throw new Error(`Origine ${label} non autorisée par le manifeste de production.`);
+  return origin;
 }
 
 export function surfacePlan(target, env = {}) {
@@ -37,24 +65,56 @@ export function surfacePlan(target, env = {}) {
     throw new Error('Périmètre Cloudflare inconnu.');
   }
   const candidates = manifest.nextjs_workers.filter(({ kind }) => kind === 'surface');
-  if (new Set(candidates.map(({ id }) => id)).size !== candidates.length) throw new Error('Vitrine dupliquée.');
+  const ids = candidates.map(({ id }) => id);
+  const names = candidates.map(({ worker_name }) => worker_name);
+  if (new Set(ids).size !== ids.length || new Set(names).size !== names.length) {
+    throw new Error('Vitrine ou nom de Worker dupliqué.');
+  }
   const workers = selected
     ? selected.map((id) => candidates.find((entry) => entry.id === id))
     : ['all', 'fronts-only', 'surfaces-only'].includes(target) ? candidates : [];
   if (workers.some((entry) => !entry)) throw new Error('Worker demandé absent du manifeste.');
-  return { include: workers.map(({ id, app_dir, worker_name }) => {
+  if (workers.length === 0) return { include: [] };
+
+  const portalUrl = authorizedOrigin(env.PORTAL_URL || portalDefault, authorizedPortalOrigins, 'portail');
+  const dashboardUrl = authorizedOrigin(env.DASHBOARD_URL || dashboardDefault, authorizedDashboardOrigins, 'dashboard');
+  const include = workers.map(({ id, app_dir, worker_name }) => {
     if (!canonical[id]) throw new Error('URL canonique de vitrine manquante.');
+    if (id === 'careers') {
+      if (!careersSurfaceSmokeContract.candidatePath || !careersSurfaceSmokeContract.candidateCompany) {
+        throw new Error('Plan Cloudflare refusé avant publication : contrat GET candidat Khedma incomplet.');
+      }
+    } else if (!Object.hasOwn(professionalSurfaceSmokeContracts, id)) {
+      throw new Error(`Plan Cloudflare refusé avant publication : contrat GET strict absent pour ${id}.`);
+    }
+
     const overrides = { restaurant: env.ZEAT_SITE_URL, travel: env.GVOYAGE_SITE_URL };
     const override = Object.hasOwn(overrides, id) ? overrides[id] : undefined;
+    const workerOrigin = `https://${worker_name}.leopardo-prod.workers.dev`;
+    const allowedSiteOrigins = new Set([canonical[id], workerOrigin]);
+    const siteUrl = authorizedOrigin(
+      selected ? (override || workerOrigin) : canonical[id],
+      allowedSiteOrigins,
+      `vitrine ${id}`,
+    );
     return {
       vertical: id,
       app_dir,
       worker_name,
-      site_url: httpsOrigin(selected ? (override || `https://${worker_name}.leopardo-prod.workers.dev`) : canonical[id]),
-      portal_url: selected ? httpsOrigin(env.PORTAL_URL || 'https://leopardo-web-prod.leopardo-prod.workers.dev') : '',
-      dashboard_url: selected ? httpsOrigin(env.DASHBOARD_URL || 'https://leopardo-dashboard-prod.leopardo-prod.workers.dev') : '',
+      site_url: siteUrl,
+      portal_url: portalUrl,
+      dashboard_url: dashboardUrl,
     };
-  }) };
+  });
+  return { include };
+}
+
+export function surfaceConfig(vertical, env = {}) {
+  const target = targetByVertical[vertical];
+  if (!target) throw new Error('Vitrine inconnue pour la réconciliation.');
+  const matches = surfacePlan(target, env).include.filter((entry) => entry.vertical === vertical);
+  if (matches.length !== 1) throw new Error('Vitrine absente ou dupliquée dans le manifeste.');
+  return matches[0];
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   console.log(JSON.stringify(surfacePlan(process.argv[2], process.env)));

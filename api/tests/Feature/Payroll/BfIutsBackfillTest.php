@@ -86,9 +86,6 @@ class BfIutsBackfillTest extends TestCase
 
         $slab4 = $slabs[4];
         $slab5 = $slabs[5];
-        $this->assertNotNull($slab4);
-        $this->assertNotNull($slab5);
-
         $this->assertSame(6_000_000.0, (float) $slab4->max_amount, 'tranche 4 500 001 bornée à 6 000 000');
         $this->assertSame(6_000_001.0, (float) $slab5->min_amount);
         $this->assertNull($slab5->max_amount);

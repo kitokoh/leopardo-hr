@@ -21,18 +21,21 @@ Pour modifier une observation partagée, proposer une PR sur [le registre public
 > Elles ne doivent pas être présentées comme joignables à un intégrateur ou à
 > un testeur tant que le déploiement n'est pas réactivé (action propriétaire).
 > Les surfaces réellement joignables sont l'API Render, `leo-admin.pages.dev`
-> et `kitokoh.github.io/leopardo-hr/`.
+> et `kitokoh.github.io/leopardo-hr/`. Les Workers publics Gvoyage et du portail
+> sont également joignables; leur état de présentation est suivi ci-dessous.
 
 | Surface | URL | Service | Vérifié |
 |---|---|---|---|
 | API Laravel (base `/api/v1`) | `https://gestionemployerbackend.onrender.com` | Render (Starter) | HTTP 500 au 2026-12-04 (service en erreur — voir #10182) |
 | Santé API | `https://gestionemployerbackend.onrender.com/api/v1/health` | Render | 200, DB ok, redis pong, queue database — 2026-09-05 |
 | Vitrine / portail web | `https://gestionemployer-backend.vercel.app` | Vercel | **indisponible** — HTTP 402 `DEPLOYMENT_DISABLED` 2026-12-04 (#10182) |
+| Gvoyage — Worker public | `https://leopardo-travel-prod.leopardo-prod.workers.dev/` | Cloudflare Workers (`leopardo-travel-prod`) | HTTP 200 en GET 2026-12-26; HTML publié avec chrome dupliqué, correction source en cours |
+| Portail — route Billets | `https://leopardo-web-prod.leopardo-prod.workers.dev/billets` | Cloudflare Workers (`leopardo-web-prod`) | HTTP 200 en GET 2026-12-26; ancien titre « Rihlo | Leopardo », réalignement source en cours |
 | Admin plateforme (super-admin) | `https://leo-admin.pages.dev` | Cloudflare Pages | HTTP 200 2026-12-04 |
 | Marketplace grand public « Leopardo Marché » | `https://leopardo-marche.vercel.app` | Vercel (projet `leopardo-marche`, rootDirectory `front/marketplace`, `NEXT_PUBLIC_MARKET_API_BASE` → API Render) | **indisponible** — HTTP 402 `DEPLOYMENT_DISABLED` 2026-12-04 (#10182) |
 | Site marketing | `https://kitokoh.github.io/leopardo-hr/` | GitHub Pages (depuis main, #6827) | HTTP 200 2026-12-04 |
-| Travel — site public (dev) | `https://leopardo-travel.vercel.app` | Vercel (projet `leopardo-travel`, compte africanovatech) | **indisponible** — HTTP 402 `DEPLOYMENT_DISABLED` 2026-12-04 (#10182) |
-| Travel — site public (prod) | `https://leopardo-travel-prod.vercel.app` | Vercel (projet `leopardo-travel-prod`, compte ibrahimkoubaye) | **indisponible** — HTTP 402 `DEPLOYMENT_DISABLED` 2026-12-04 (#10182) |
+| Travel — ancien site public (dev) | `https://leopardo-travel.vercel.app` | Vercel (projet retiré, racine `front/travel-web` supprimée) | **indisponible** — HTTP 402 `DEPLOYMENT_DISABLED` 2026-12-04 (#10182) |
+| Travel — ancien site public (prod) | `https://leopardo-travel-prod.vercel.app` | Vercel (projet retiré, racine `front/travel-web` supprimée) | **indisponible** — HTTP 402 `DEPLOYMENT_DISABLED` 2026-12-04 (#10182) |
 
 > ⚠️ `https://leopardo.vercel.app` répond aussi HTTP 200 (2026-09-05) —
 > projet Vercel distinct à clarifier/rationaliser avec
@@ -41,7 +44,14 @@ Pour modifier une observation partagée, proposer une PR sur [le registre public
 > Re-vérification live le **2026-09-09** : 9/9 URLs HTTP 200 (API dev/prod, web
 > dev/prod, admin dev/prod, `leopardo-resto`, `leopardo-travel-prod`, gh-pages).
 
-## Travel — `front/travel-web` (issue #7740, conformité P07)
+## Historique — anciens projets Travel sur Vercel
+
+> Cette section ne décrit pas la publication actuelle. Les URLs Vercel Travel
+> répondent HTTP 402 `DEPLOYMENT_DISABLED` depuis la mesure du 2026-12-04 et
+> leur racine `front/travel-web` n'existe plus. Le code actuel est
+> `front/web/travel-app/`, publié comme Worker Cloudflare. Voir
+> [`PUBLIC_SURFACES_DEPLOY.md`](PUBLIC_SURFACES_DEPLOY.md) pour la source, les
+> deux entrées publiques encore servies et la procédure de publication.
 
 - **dev** : projet Vercel `leopardo-travel` (compte africanovatech) → `https://leopardo-travel.vercel.app`.
   Env : `BACKEND_API_URL=https://gestionemployerbackend.onrender.com/api/v1`,

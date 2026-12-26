@@ -44,7 +44,7 @@ class WebhookRetryAndDeactivationTest extends TestCase
     {
         return WebhookEndpoint::create([
             'company_id' => $company->id,
-            'url' => 'https://hook.example.com/receive',
+            'url' => 'https://8.8.8.8/receive',
             'events' => ['employee.created'],
             'secret' => 'secret',
             'active' => $active,
@@ -58,7 +58,7 @@ class WebhookRetryAndDeactivationTest extends TestCase
         $endpoint = $this->endpoint($company);
 
         Http::fake([
-            'https://hook.example.com/*' => Http::response('service unavailable', 503),
+            'https://8.8.8.8/*' => Http::response('service unavailable', 503),
         ]);
 
         $job = new DispatchWebhook($endpoint, 'employee.created', ['id' => 1]);
@@ -87,7 +87,7 @@ class WebhookRetryAndDeactivationTest extends TestCase
         $endpoint->update(['failure_count' => 9]);
 
         Http::fake([
-            'https://hook.example.com/*' => Http::response('down', 503),
+            'https://8.8.8.8/*' => Http::response('down', 503),
         ]);
 
         $job = new DispatchWebhook($endpoint, 'employee.created', ['id' => 1]);
@@ -133,7 +133,7 @@ class WebhookRetryAndDeactivationTest extends TestCase
         $endpoint->update(['failure_count' => 4]);
 
         Http::fake([
-            'https://hook.example.com/*' => Http::response('ok', 200),
+            'https://8.8.8.8/*' => Http::response('ok', 200),
         ]);
 
         (new DispatchWebhook($endpoint, 'employee.created', ['id' => 1]))->handle();
@@ -156,7 +156,7 @@ class WebhookRetryAndDeactivationTest extends TestCase
 
         Sanctum::actingAs($manager);
         Http::fake([
-            'https://hook.example.com/*' => Http::response('ok', 200),
+            'https://8.8.8.8/*' => Http::response('ok', 200),
         ]);
 
         $this->postJson('/api/v1/webhooks/'.$endpoint->id.'/test')

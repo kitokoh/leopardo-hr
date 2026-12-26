@@ -95,6 +95,53 @@ class TravelAdvertReferenceApiTest extends TestCase
             ->assertJsonFragment(['code' => 'home_top']);
     }
 
+    public function test_advert_position_index_is_cursor_paginated_stable_and_tenant_isolated(): void
+    {
+        /** @var Company $companyB */
+        $companyB = Company::factory()->create(['country' => 'CM', 'currency' => 'XAF']);
+        $expectedCodes = [];
+
+        $this->tenants->withinTenant($this->company, function () use (&$expectedCodes): void {
+            for ($index = 1; $index <= 64; $index++) {
+                $code = sprintf('position_%03d', $index);
+                TravelAdvertPosition::factory()->create([
+                    'company_id' => $this->company->id,
+                    'code' => $code,
+                ]);
+                $expectedCodes[] = $code;
+            }
+        });
+        $this->tenants->withinTenant($companyB, function () use ($companyB): void {
+            TravelAdvertPosition::factory()->create([
+                'company_id' => $companyB->id,
+                'code' => 'foreign_position',
+            ]);
+        });
+
+        $this->actingManager();
+
+        $firstPage = $this->getJson('/api/v1/travel/advert-positions')->assertOk();
+        self::assertCount(50, $firstPage->json('data'));
+        self::assertTrue($firstPage->json('meta.has_more'));
+        self::assertSame(50, $firstPage->json('meta.per_page'));
+        $cursor = $firstPage->json('meta.next_cursor');
+        self::assertIsString($cursor);
+
+        $secondPage = $this->getJson('/api/v1/travel/advert-positions?'.http_build_query(['cursor' => $cursor]))
+            ->assertOk();
+        self::assertCount(14, $secondPage->json('data'));
+        self::assertFalse($secondPage->json('meta.has_more'));
+        self::assertNull($secondPage->json('meta.next_cursor'));
+
+        $codes = array_merge(
+            array_column($firstPage->json('data'), 'code'),
+            array_column($secondPage->json('data'), 'code'),
+        );
+        self::assertSame($expectedCodes, $codes);
+        self::assertCount(64, array_unique($codes));
+        self::assertNotContains('foreign_position', $codes);
+    }
+
     public function test_advert_price_requires_tenant_currency(): void
     {
         $this->actingManager();

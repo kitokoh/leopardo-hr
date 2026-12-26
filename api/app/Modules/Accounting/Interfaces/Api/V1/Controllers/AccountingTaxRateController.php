@@ -79,7 +79,7 @@ class AccountingTaxRateController extends Controller
             'is_default' => ['nullable', 'boolean'],
             'is_active' => ['nullable', 'boolean'],
         ]);
-
+        /** @var array{code: string, label: string, rate: int|float|string, kind?: string|null, is_default?: bool|null, is_active?: bool|null} $validated */
         $companyId = $this->companyId($request);
 
         $rate = $this->taxRates->upsert($companyId, $validated);
@@ -105,7 +105,7 @@ class AccountingTaxRateController extends Controller
             'is_default' => ['sometimes', 'boolean'],
             'is_active' => ['sometimes', 'boolean'],
         ]);
-
+        /** @var array{label?: string, rate?: int|float|string, kind?: string, is_default?: bool, is_active?: bool} $validated */
         $updated = $this->taxRates->upsert($this->companyId($request), [
             'code' => $taxRate->code,
             'label' => $validated['label'] ?? $taxRate->label,

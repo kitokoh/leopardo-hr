@@ -182,7 +182,8 @@ trait BelongsToCompany
 
     /**
      * #10377 — Parcours cross-tenant d'une SURFACE PUBLIQUE qui résout le
-     * tenant par slug ou par token, donc AVANT de connaître la company.
+     * tenant par slug/token avant de connaître la company, ou qui construit
+     * un annuaire public de données déjà publiées.
      *
      * Cas d'usage : page publique d'un salon (`/salon/{slug}`), espace client
      * d'un salon (le compte public n'appartient à aucun tenant), onboarding
@@ -198,8 +199,9 @@ trait BelongsToCompany
      * documentaire — elle dit POURQUOI le scope est levé, et permet à la
      * revue de distinguer une surface publique d'une tâche système.
      *
-     * ⚠️ Le résultat doit être filtré par le slug/token AVANT toute lecture
-     * métier : ce scope lève l'isolation tenant, il ne la remplace pas.
+     * ⚠️ Le résultat doit être filtré par le slug/token ou par une allowlist
+     * explicite de company_id et les règles de visibilité publique AVANT toute
+     * lecture métier : ce scope lève l'isolation tenant, il ne la remplace pas.
      *
      * @param  Builder<static>  $builder
      * @param  string  $justification  Raison + n° d'issue — ne doit pas être vide.

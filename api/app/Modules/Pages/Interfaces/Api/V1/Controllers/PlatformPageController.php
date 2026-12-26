@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Pages\Interfaces\Api\V1\Controllers;
 
+use App\Core\Tenant\Domain\Models\Company;
 use App\Core\Tenant\Domain\Models\SuperAdmin;
 use App\Core\Tenant\TenantManager;
 use App\Http\Controllers\Controller;
@@ -16,10 +17,12 @@ use App\Modules\Pages\Domain\Models\PageModerationAudit;
 use App\Modules\Pages\Domain\Models\PageVerificationEvidence;
 use App\Modules\Pages\Domain\Models\PageVerificationRequest;
 use App\Modules\Pages\Domain\Services\PageVerificationService;
+use App\Modules\Pages\Interfaces\Api\V1\Requests\DecidePlatformPageVerificationRequest;
+use App\Modules\Pages\Interfaces\Api\V1\Requests\PlatformPageSuspensionRequest;
+use App\Modules\Pages\Interfaces\Api\V1\Requests\PlatformPageUnsuspensionRequest;
 use App\Support\PlatformCompanyLookup;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
 /**
@@ -34,14 +37,13 @@ use Illuminate\Support\Facades\Storage;
  * est plateforme, mais le code reste chez le module métier, ce qui satisfait
  * la garde d'isolation sans affaiblir l'allowlist.
  *
- * ## Pourquoi `withinTenant()` et pas une requête cross-tenant
+ * ## Lecture plateforme bornée dans le schéma partagé
  *
- * Les tables `pages`, `page_verification_*` et `page_custom_domains` vivent
- * dans le schéma du tenant. Un superadmin n'a pas de `company_id` : sans
- * `withinTenant()`, le scope global `BelongsToCompany` lèverait
- * `TenantContextMissingException` (fail-closed, #3727). On entre donc
- * explicitement dans le tenant ciblé — et on en ressort par le `finally` du
- * manager, même en cas d'exception.
+ * Les tables Pages vivent dans `shared_tenants`. La liste est autorisée par
+ * le middleware plateforme, puis la lecture passe par
+ * `crossTenantForPlatformAdmin()` avec une liste bornée et explicite de
+ * `company_id`. Le contexte SQL passe par TenantManager; aucun scope global
+ * n'est retiré directement.
  *
  * ## Ce que la surface n'expose PAS
  *
@@ -67,40 +69,37 @@ final class PlatformPageController extends Controller
      * Filtres : `company_id`, `site_id`, `status`, `verification_status`,
      * `suspended` (bool), `has_domain` (bool), `q` (slug).
      *
-     * La recherche cross-tenant est **bornée** : sans `company_id`, on
-     * parcourt les tenants un par un et on agrège, avec une limite dure. Un
-     * `SELECT` global sur toutes les tables `pages` de tous les schémas
-     * n'existe pas — et c'est voulu : il n'y a pas de table partagée à
-     * interroger, donc pas de requête unique à oublier de borner.
+     * La recherche cross-tenant est **bornée** : sans `company_id`, elle
+     * sélectionne au plus 200 sociétés puis lit les Pages de cette liste en
+     * une requête, triée globalement par ID décroissant.
      */
     public function index(Request $request): JsonResponse
     {
         $perPage = max(1, min(100, $request->integer('per_page', 25)));
 
-        $companyIds = $request->filled('company_id')
-            ? [(string) $request->input('company_id')]
-            : $this->tenantIdsWithPages();
+        $companies = $request->filled('company_id')
+            ? [$this->tenantManager->withinSearchPath(
+                'public',
+                fn (): Company => PlatformCompanyLookup::findOrFail((string) $request->input('company_id')),
+            )]
+            : $this->companiesForIndex();
+        $companyIds = array_map(static fn (Company $company): string => (string) $company->id, $companies);
 
-        $rows = [];
-
-        foreach ($companyIds as $companyId) {
-            $company = PlatformCompanyLookup::findOrFail($companyId);
-
-            $rows = array_merge($rows, $this->tenantManager->withinTenant(
-                $company,
-                fn (): array => $this->queryFor($request)->limit($perPage)->get()
-                    ->map(fn (Page $page): array => $this->summarize($page, $companyId))
-                    ->all(),
-            ));
-        }
-
-        usort($rows, static fn (array $a, array $b): int => $b['id'] <=> $a['id']);
+        $rows = $this->tenantManager->withinSearchPath('shared_tenants,public', function () use ($request, $perPage, $companyIds): array {
+            return $this->queryFor($request)
+                ->crossTenantForPlatformAdmin()
+                ->whereIn('company_id', $companyIds)
+                ->limit($perPage)
+                ->get()
+                ->map(fn (Page $page): array => $this->summarize($page, (string) $page->company_id))
+                ->all();
+        });
 
         return response()->json([
             'data' => array_slice($rows, 0, $perPage),
             'meta' => [
-                'tenants_scanned' => count($companyIds),
-                'returned' => min(count($rows), $perPage),
+                'tenants_scanned' => count($companies),
+                'returned' => count($rows),
             ],
         ]);
     }
@@ -176,11 +175,9 @@ final class PlatformPageController extends Controller
     /**
      * `POST /platform/pages/{company}/{page}/suspend` — motif obligatoire.
      */
-    public function suspend(Request $request, string $company, int $page): JsonResponse
+    public function suspend(PlatformPageSuspensionRequest $request, string $company, int $page): JsonResponse
     {
-        $validated = $request->validate([
-            'reason' => ['required', 'string', 'in:'.implode(',', Page::SUSPENSION_REASONS)],
-        ]);
+        $validated = $request->validated();
 
         $target = PlatformCompanyLookup::findOrFail($company);
         $actor = $this->actor($request);
@@ -198,11 +195,9 @@ final class PlatformPageController extends Controller
     /**
      * `POST /platform/pages/{company}/{page}/unsuspend`.
      */
-    public function unsuspend(Request $request, string $company, int $page): JsonResponse
+    public function unsuspend(PlatformPageUnsuspensionRequest $request, string $company, int $page): JsonResponse
     {
-        $validated = $request->validate([
-            'reason' => ['required', 'string', 'in:'.implode(',', PageVerificationRequest::DECISION_REASONS)],
-        ]);
+        $validated = $request->validated();
 
         $target = PlatformCompanyLookup::findOrFail($company);
         $actor = $this->actor($request);
@@ -223,12 +218,9 @@ final class PlatformPageController extends Controller
      * `decision` ∈ {approve, reject, dispute, revoke}. Le motif est validé par
      * le service de domaine (`DECISION_REASONS`), pas recopié ici.
      */
-    public function decideVerification(Request $request, string $company, int $page, int $requestId): JsonResponse
+    public function decideVerification(DecidePlatformPageVerificationRequest $request, string $company, int $page, int $requestId): JsonResponse
     {
-        $validated = $request->validate([
-            'decision' => ['required', 'string', 'in:approve,reject,dispute,revoke'],
-            'reason' => ['required', 'string', 'max:80'],
-        ]);
+        $validated = $request->validated();
 
         $target = PlatformCompanyLookup::findOrFail($company);
         $actor = $this->actor($request);
@@ -398,17 +390,19 @@ final class PlatformPageController extends Controller
     }
 
     /**
-     * Tenants ayant au moins une Page, bornés.
+     * Sociétés candidates de la liste plateforme, hydratées en une lecture.
      *
-     * @return list<string>
+     * @return list<Company>
      */
-    private function tenantIdsWithPages(): array
+    private function companiesForIndex(): array
     {
-        /** @var list<object{id: string}> $rows */
-        $rows = DB::select(
-            'SELECT id FROM public.companies ORDER BY created_at DESC LIMIT 200'
-        );
+        /** @var list<Company> $companies */
+        $companies = $this->tenantManager->withinSearchPath('public', fn (): array => Company::query()
+            ->orderByDesc('created_at')
+            ->limit(200)
+            ->get()
+            ->all());
 
-        return array_map(static fn (object $row): string => (string) $row->id, $rows);
+        return $companies;
     }
 }

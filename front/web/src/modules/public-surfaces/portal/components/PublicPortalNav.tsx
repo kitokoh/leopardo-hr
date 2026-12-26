@@ -6,6 +6,7 @@ import { usePathname, useSearchParams } from 'next/navigation';
 import { ArrowUpRight, Menu, X } from 'lucide-react';
 import type { PublicPortalCopy } from '../data/copy';
 import { getPublicHomeCopy } from '../data/home-copy';
+import { surfaceLocaleHref } from '../../kernel/domain/surface-locale-href';
 import { ThemeToggle } from './ThemeToggle';
 
 /**
@@ -42,12 +43,20 @@ export interface SurfaceChromeBrand {
   readonly primaryColor: string;
   readonly footerTagline: string;
   readonly directoryLabel: string;
+  readonly directoryPath: string;
 }
 
 interface PublicPortalNavProps {
   locale: string;
   copy: PublicPortalCopy['chrome'];
   surfaceChrome?: SurfaceChromeBrand | null;
+}
+
+// The dedicated host can render its directory at both / and the internal
+// rewrite path; React must see the same aria-current before hydration.
+export function isPublicPortalLinkActive(pathname: string, href: string, directoryPath?: string) {
+  if (href === '/' && directoryPath) return pathname === '/' || pathname === directoryPath;
+  return pathname === href || pathname.startsWith(`${href}/`);
 }
 
 const LOCALE_VALUES = ['fr', 'en', 'tr', 'ar'] as const;
@@ -87,12 +96,12 @@ export function PublicPortalNav({ locale, copy, surfaceChrome }: PublicPortalNav
   };
 
   const isActive = (href: string): boolean =>
-    pathname === href || pathname.startsWith(`${href}/`);
+    isPublicPortalLinkActive(pathname, href, surfaceChrome?.directoryPath);
 
   return (
     <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/85 backdrop-blur-xl dark:border-white/10 dark:bg-slate-950/80">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
-        <Link href="/" className="flex items-center gap-2.5">
+        <Link href={surfaceChrome ? surfaceLocaleHref('/', locale) : '/'} className="flex items-center gap-2.5">
           {surfaceChrome ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
@@ -123,7 +132,7 @@ export function PublicPortalNav({ locale, copy, surfaceChrome }: PublicPortalNav
           {entries.map((entry) => (
             <Link
               key={entry.href}
-              href={entry.href}
+              href={surfaceChrome ? surfaceLocaleHref(entry.href, locale) : entry.href}
               aria-current={isActive(entry.href) ? 'page' : undefined}
               className={`rounded-lg px-3 py-2 text-sm font-semibold transition-colors ${
                 isActive(entry.href)
@@ -194,7 +203,7 @@ export function PublicPortalNav({ locale, copy, surfaceChrome }: PublicPortalNav
             {entries.map((entry) => (
               <li key={entry.href}>
                 <Link
-                  href={entry.href}
+                  href={surfaceChrome ? surfaceLocaleHref(entry.href, locale) : entry.href}
                   onClick={() => setOpen(false)}
                   aria-current={isActive(entry.href) ? 'page' : undefined}
                   className={`flex min-h-[44px] items-center rounded-lg px-3 text-sm font-semibold ${

@@ -72,8 +72,6 @@ class DemoCompanySeederSalaryStructuresTest extends TestCase
             ->get();
 
         $this->assertCount(2, $structures);
-        $this->assertNotNull($structures[0]);
-        $this->assertNotNull($structures[1]);
         $this->assertSame(60000.0, (float) $structures[0]->base_salary);
         $this->assertSame(45000.0, (float) $structures[1]->base_salary);
         $this->assertSame('DZ', $structures[0]->country_code);
@@ -92,7 +90,6 @@ class DemoCompanySeederSalaryStructuresTest extends TestCase
             ->where('company_id', $company->id)
             ->get();
         $this->assertCount(2, $components);
-        $this->assertNotNull($components[0]);
         $this->assertSame('PRIME_PERF', $components[0]->code);
         $this->assertSame(5.0, (float) $components[0]->percentage);
     }

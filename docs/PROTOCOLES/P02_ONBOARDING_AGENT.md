@@ -144,6 +144,25 @@ La [connexion professionnelle Zeat](https://leopardo-dashboard-prod.leopardo-pro
 | Restauration | [restaurants.leopardo.app](https://restaurants.leopardo.app/) : NXDOMAIN | [Worker Restauration](https://leopardo-resto-prod.leopardo-prod.workers.dev/) : HTTP 200, « Restaurants près de chez vous » | « Créer mon espace » : HTTP 404 sur le Worker, avec pack `restaurant`. « Se connecter » : cible `app.leopardo-rh.com`, non résolue depuis le poste. |
 | Voyage / Rihlo | [voyages.leopardo.app](https://voyages.leopardo.app/) : NXDOMAIN | [Worker Voyage](https://leopardo-travel-prod.leopardo-prod.workers.dev/) : HTTP 200, « Rihlo » | « Créer mon espace » : HTTP 404 sur le Worker, avec pack `agence-de-voyage`. « Se connecter » : même hôte non résolu, avec `vertical=travel`. |
 
+### Vérification des entrées grand public Gvoyage — 26 décembre 2026
+
+La marque retenue par la décision du 21 décembre est **Gvoyage**. Un GET
+lecture seule confirme que le Worker
+[Gvoyage](https://leopardo-travel-prod.leopardo-prod.workers.dev/) répond 200,
+mais son HTML publié porte deux navigations et deux pieds de page. Le Worker du
+portail sert aussi
+[`/billets`](https://leopardo-web-prod.leopardo-prod.workers.dev/billets),
+avec le titre historique « Rihlo | Leopardo » et deux éléments `<main>`.
+
+Le Worker autonome est l'entrée voyageurs de référence; `/billets` reste une
+route de compatibilité jusqu'à ce que `voyages.leopardo.app` soit réellement
+raccordé. Le code source commun vit dans
+`front/web/src/modules/public-surfaces/travel/`; l'app dédiée est
+`front/web/travel-app/`. Les anciens projets Vercel décrits dans le constat du
+23 décembre ne sont pas une troisième cible. Les défauts de chrome et de
+présentation ne sont pas corrigés en production tant qu'une publication n'a
+pas été autorisée et vérifiée.
+
 Les deux NXDOMAIN ont été recoupés auprès des résolveurs publics Google et Cloudflare. Les liens Workers permettent de voir les accueils, pas de créer un compte de test. Aucun compte, commande ou réservation n'a été créé en production ; **recette de bout en bout non exécutée**.
 
 **Voir les formulaires sans les soumettre :** [inscription Restauration sur le portail commun](https://leopardo-web-prod.leopardo-prod.workers.dev/business/signup?pack=restaurant&sector=restaurant&lang=fr) et [inscription Voyage sur le portail commun](https://leopardo-web-prod.leopardo-prod.workers.dev/business/signup?pack=agence-de-voyage&sector=travel&lang=fr), HTTP 200 en GET. Ceci ne répare pas les liens des vitrines ni ne prouve la soumission. Dans le checkout `adc1d4cbb`, la page `/business/signup` est présente dans le portail `front/web/src/app/`, pas dans les deux apps de vitrine autonomes. Le résolveur public Google renvoie aussi NXDOMAIN pour la cible de connexion `app.leopardo-rh.com`.
@@ -156,6 +175,15 @@ Les deux NXDOMAIN ont été recoupés auprès des résolveurs publics Google et 
 4. Pour chaque résultat, noter SHA, URLs réellement servies, scénario et assertions exécutées. Un test simulé, sauté ou qui n'a que vérifié HTTP 200 ne vaut pas recette. Le [funnel Playwright](../../front/web/e2e/funnel.spec.ts) et le [smoke générique](../../front/web/e2e/staging-smoke.spec.ts) sont des points de départ : vérifier les skips, et ne pas prendre le titre RH attendu par le smoke générique pour une preuve d'identité métier.
 
 **Triage.** Domaines absents : propriétaire DNS/Cloudflare. Liens pro ou inscription cassés dans les deux vitrines : vérifier ensemble le routage des Workers et l'origine du back-office avec le propriétaire du socle, sans ouvrir deux correctifs concurrents. Cuisine ou réservations : propriétaire du métier correspondant. Vérifier issues, PR et branches distantes avant de prendre la main ; une branche existante peut déjà réserver le travail.
+
+### Etat mesure des cinq vitrines (23 decembre 2026)
+
+Candidate publie : `4c1c71611821904e450834601694abf8ae67e8ae`. Les cinq Workers temporaires ont servi leur nouvelle version a 100 % du trafic lors du constat post-publication. Accueils HTTP 200 et destinations pro, formulaires et profils de connexion verifies en GET, sans soumission.
+
+- Tijaroq et Daryli : [preuves #10680](https://github.com/kitokoh/leopardo-hr/issues/10680#issuecomment-7989808885), [run](https://github.com/kitokoh/leopardo-hr/actions/runs/51313755891).
+- Rouvana, Pharmax et Rimaya : [preuves #10683](https://github.com/kitokoh/leopardo-hr/issues/10683#issuecomment-7989881305), [run](https://github.com/kitokoh/leopardo-hr/actions/runs/51313761416).
+- Les runs restent rouges pour Daryli et Rimaya : le smoke immediat a lu l'ancien lien relatif. Le meme smoke exact a ensuite reussi en lecture seule sans republier ; cause exacte de l'ecart non etablie. Suivi du controle post-publication : [#10708](https://github.com/kitokoh/leopardo-hr/issues/10708).
+- Aucun changement API/VDS, DNS, portail ou dashboard partage, ni aux autres Workers. Aucun parcours authentifie ni premiere action metier valide par ces preuves. L'[annuaire](https://kitokoh.github.io/leopardo-hr/gitops/) conserve les anciens liens avec leur dernier constat date.
 
 ### Extension Commerce : Tijaroq et Daryli
 

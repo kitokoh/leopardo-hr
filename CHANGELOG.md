@@ -3,14 +3,66 @@
 Toutes les évolutions notables de ce projet sont documentées dans ce fichier.
 
 ## [Unreleased] — isolation tenant et idempotence des paiements
+### Référentiels RH
+
+- #10756 — Les listes de sites et de postes conservent toutes les entrées et départagent les noms identiques par identifiant croissant, y compris avec un filtre de département.
+
+### Verinox — listes de compte client
+
+- Les listes d’invitations et d’exports Verinox stabilisent l’ordre à date égale; le test de charge par collection couvre les comptes, invitations et export complet du client (#10718).
+### Encaissements tenant
+
+- Les factures émises conservent dans leurs métadonnées chiffrées les coordonnées de règlement actives du tenant. Les PDF affichent l’IBAN et/ou le numéro mobile money avec leurs libellés traduits; un changement de profil ne modifie pas les factures déjà envoyées (#7727).
+
+### Outillage PHP
+
+- Les dépendances PHP sont mises à niveau; les payloads validés de comptabilité sont normalisés à l'entrée des services et la lecture des horodatages respecte leur nullabilité réelle.
+
+### Sauvegardes PostgreSQL
+
+- #10717 — La CI exécute le script de restauration avec six tables synthétiques sur PostgreSQL 16 isolé et vérifie la conservation des données source ainsi que le nettoyage de la cible.
+
+### TravelAgency
+
+- #10718 — Les listes de comptes corporate et de devis sont paginées en SQL avec tri stable, métadonnées explicites et portée par société; les tests vérifient l’absence de fuite et la traversée complète de 65 lignes.
 
 ### Dépendances de l’API
 
 - Les dépendances de construction du frontend API, dont Vite et PostCSS, sont actualisées avec leur verrouillage npm.
 ### CI et dépendances de développement
 
-- Les actions GitHub de lint, sécurité, analyse PHP et Flutter, ainsi que Lighthouse, utilisent des versions maintenues.
+- #9978 / #7961 — Le jalon de baseline PHPStan a été recalé sur la mesure du 25/12/2026 : 2 383 occurrences après une baisse de 194 en quatre semaines. L’objectif reste -30 % (2 577 -> 1 804) avec une échéance au 19/03/2027; le cliquet anti-croissance reste inchangé.
+- #10778 — Les jobs PHPStan Strict et Modules réutilisent les archives Composer avec une clé liée au hash exact de `api/composer.lock` et à PHP 8.4; l’installation et les analyses restent exécutées, sans cache `vendor` ni clé de restauration large.
 
+- Les actions GitHub de lint, sécurité, analyse PHP et Flutter, ainsi que Lighthouse, utilisent des versions maintenues.
+- #10687 — JSDOM et ses types passent aux versions qui résolvent `parse5` 8.1.1; les versions Node prises en charge sont précisées pour garder Jest et JSDOM compatibles.
+- #10751 — L’administration web et le serveur MCP épinglent des versions corrigées de `postcss-selector-parser` 7.2.1, `semver` 7.8.6 et Hono 4.13.28; les audits npm des deux paquets ne signalent plus de vulnérabilité.
+- #10745 / #10738 — Les publications Cloudflare associent le SHA source, le run et sa tentative à l’UUID Worker; la réconciliation relit ce reçu et refuse d’inscrire un déploiement si la même version n’est pas active à 100 %.
+- #10738 — Le checkout minimal de la réconciliation inclut le registre partagé de contrats de smoke requis par le planificateur des origines.
+- #10747 — Le mode preview du déploiement de production s’applique à toutes les cibles manuelles de publication, y compris `all`; tous les jobs de publication sont bloqués tant que `dry_run` est actif.
+- #10743 — Le workflow Pages vérifie que l’artefact `github-pages` est visible par l’API Actions avant de lancer le déploiement et attend brièvement sa propagation. Une modification du workflow seul ne lance plus la publication; le rattrapage #10741 reste manuel après autorisation.
+
+### TravelAgency
+
+- #10718 — Les listes d’annonces visibles et de modération sont paginées en SQL (50 par défaut, 100 maximum), triées par identifiant décroissant et filtrées par tenant; `meta` permet de parcourir chaque page sans perte.
+
+### Voyages
+
+- #10776 — La recherche Gvoyage transmet les métadonnées de pagination jusqu'aux liens de page et conserve les villes et la langue; le changement de filtres repart sur la première page.
+- #10777 — Le prix public suit l'exposant ISO de sa devise et la locale choisie. Le prix d'appel est masqué lorsque les classes d'un trajet utilisent des devises différentes.
+- Les cartes de trajets et le formulaire de recherche ont une hiérarchie mobile plus claire. Le chrome du Worker autonome reste monté par un seul layout; les repères `main` ne sont plus imbriqués.
+- #10758 - La synthèse mensuelle exclut le premier instant du mois suivant pour ne pas compter deux fois les paiements et remboursements à minuit. Le rejeu d'une synthèse inchangée conserve son événement et sa clé d'idempotence.
+
+### Vitrines publiques
+
+- #10764 — Le préflight Cloudflare vérifie Khedma par GET sur l’annuaire et le suivi candidat, refuse les doubles en-têtes/pieds de page ou une inscription professionnelle, et permet une sélection `khedma-only`.
+- #10753 — Le formulaire Zeat reste inactif jusqu’à l’hydratation et la capture validée du pack; une soumission native ne peut plus lancer le parcours avec une verticale manquante.
+- Les runbooks Gvoyage distinguent le Worker voyageurs, la route `/billets` de compatibilité et les anciens projets Vercel; les liens et les défauts observés sont datés.
+
+
+### TravelAgency
+
+- #10718 (tranche) — `GET /travel/advert-positions` utilise un curseur stable de 50 lignes; le dashboard suit toutes les pages et ne tronque pas le catalogue.
 
 ### Administration plateforme mobile
 
@@ -18,14 +70,21 @@ Toutes les évolutions notables de ce projet sont documentées dans ce fichier.
 - Le parcours de souscription Stripe prend en compte les Price IDs mensuels et annuels distincts, transmet l’intervalle choisi, et n’accepte un checkout réel que depuis la session du tenant. Les cartes sont saisies sur Stripe; la page de retour ne prétend plus offrir un essai gratuit.
 - Les libellés des six Price IDs mensuels et annuels sont disponibles en français, anglais, turc et arabe; les lectures de passerelles et profils de paiement restent limitées au tenant ciblé.
 
+### EduManager — présence scolaire
+
+- L’historique de présence par classe est paginé et ordonné par date puis identifiant; les vues enseignant et évaluation suivent toutes les pages pour conserver le roster complet.
 ### Verinox — refonte en cours
 
+- #10749 — Les parcours de connexion et de récupération envoient les formulaires en POST; la console réutilise la destination interne validée après connexion; une recette PostgreSQL isolée couvre l’isolation des tickets, la MFA opérateur, les notifications selon le consentement e-mail et la récupération à usage unique du même compte client.
+- L’app mobile client ouvre un espace de compte avec contrats API account-scoped pour services, boîtes e-mail et factures; seules les données vérifiées par un adaptateur sont affichées, et les sections sans fournisseur restent explicitement indisponibles (#10702).
+- Le pont des anciennes URL du panel couvre aussi les factures officielles, mouvements de compte, moyens de paiement et devis; les filtres de service et le contexte UUID d’un ticket sont conservés uniquement sur leurs routes prévues. Les écrans non migrés restent signalés sans afficher de données fictives (#10677).
 - Les notifications de réservation voyageur peuvent utiliser les connecteurs SMTP et WhatsApp actifs du tenant si le client a donné un consentement explicite non révoqué; les messages WhatsApp utilisent un modèle Utility et les résultats sont journalisés. Les autres verticales marketplace restent à raccorder.
 - Les tenants peuvent configurer un relais SMTP transactionnel pour les notifications d’employés : secrets chiffrés, TLS obligatoire, hôte DNS public épinglé, test d’authentification avant activation et remise en brouillon après modification. Les e-mails transactionnels aux clients des autres verticales restent hors périmètre.
 ### Leopardo — remboursements, isolation et sauvegardes
 
+- Les agrégats publics et plateforme traversent le schéma partagé avec des scopes explicites, un ensemble borné de sociétés et des limites SQL par société; Cabinet, catalogue, Pages, recrutement et vitrines sont couverts par des budgets de requêtes PostgreSQL (#10719, #10723).
 - Les parcours publics de cagnottes réutilisent la même clé d’idempotence lors des reprises réseau; l’application mobile couvre aussi les fiches et réservations d’événements ainsi que la contribution aux cagnottes.
-- Le déploiement VDS garde `DB_URL` pour migrations et sauvegardes et injecte `DB_APP_URL` (`leopardo_app`, `NOSUPERUSER NOBYPASSRLS`) dans l’API, le worker et le scheduler; seule l’API reçoit l’URL de migration au démarrage, puis la retire avant FrankenPHP, et le rollback vérifie le healthcheck.
+- Le déploiement VDS garde `DB_URL` pour migrations et sauvegardes et injecte `DB_APP_URL` (`leopardo_app`, `NOSUPERUSER NOBYPASSRLS`) dans l’API, le worker et le scheduler; seule l’API reçoit l’URL de migration au démarrage, puis la retire avant FrankenPHP, et le rollback vérifie le healthcheck. Le test Compose #10761 (`infra/vps/scripts/test-compose-rollback.sh`) simule un changement de tag puis une panne et confirme le retour au digest et à la version sains.
 - Les healthchecks Docker du worker et du scheduler vérifient respectivement `queue:work` et `schedule:work`, au lieu de sonder le port metrics Caddy absent de ces processus CLI; leur arrêt reçoit cinq minutes pour laisser finir un travail en cours.
 - Le rapport de consommation sonde l’API de production sur le VDS et limite les sondes Render au registre de développement; la garde d’isolation VDS/Render est exécutée dans Hygiene Guards (#10652).
 - Les tags de release `vX.Y.Z` déploient l'API sur le VDS; les publications Android Firebase/Google Play restent déclenchées manuellement.
@@ -41,6 +100,9 @@ Toutes les évolutions notables de ce projet sont documentées dans ce fichier.
 - Les vitrines Zeat et Gvoyage utilisent le portail commun et le tableau de bord professionnel sur des origines configurables, sans attendre leurs domaines (#10643).
 - Le parcours local restaurateur et les vitrines verticales sont testables : page de connexion unique `/auth/login` avec choix de verticale et de profil, liens de connexion vers le back-office sur les vitrines (fail-closed pour careers), services `restaurant-dashboard` et vitrines `retail` à `vtc` sur Docker Compose avec auto-build, et script idempotent `scripts/init-test-database.sh` pour la base de test locale (#10609).
 
+### EduManager — présence scolaire
+
+- L’historique de présence par classe est paginé et ordonné par date puis identifiant; les vues enseignant et évaluation suivent toutes les pages pour conserver le roster complet.
 ### Verinox — refonte en cours
 
 - Les notifications de réservation voyageur peuvent utiliser les connecteurs SMTP et WhatsApp actifs du tenant quand le client a un consentement explicite non révoqué pour le canal; le WhatsApp utilise le modèle Utility sans données financières, et les deux canaux journalisent leurs résultats.
@@ -52,7 +114,7 @@ Toutes les évolutions notables de ce projet sont documentées dans ce fichier.
 - Les pushs de `main` vérifient toujours les résultats requis, mais le déploiement du tier dev nécessite maintenant un lancement manuel après validation de la mission.
 - Les notifications WhatsApp des employés peuvent utiliser le connecteur actif du tenant avec un modèle Utility Meta approuvé. Les connexions plateforme et tenant sont proposées séparément; Graph API v27.0 vérifie le jeton et le numéro avant activation. Les notifications des clients Verinox restent fermées jusqu’à la vérification du téléphone et au consentement explicite.
 - Le compte client peut désactiver les e-mails de réponse au support depuis sa boîte de notifications. La notification in-app reste disponible; WhatsApp aux clients finaux reste fermé tant que son flux, son connecteur et son consentement ne sont pas prêts.
-- L’offre Verinox est cadrée comme un pilote limité de douze mois sur le logiciel seul, suivi d’un renouvellement annuel explicite au mois 13; coûts tiers exclus et pas de formule hébergée « à vie ». Le plafond du pilote, les prix, les taxes, les conditions et l’activation commerciale restent à valider par Finance/Produit.
+- L’offre Verinox est cadrée comme douze mois de licence SaaS gratuits une fois par entité juridique, à compter de l’activation initiale, puis un renouvellement annuel choisi explicitement à partir du mois 13, sans conversion payante automatique. Les frais tiers restent séparés et aucune formule lifetime hébergée n’est prévue; prix, vendeur, devises, taxes et règles de facturation restent à valider avant le checkout.
 - Les connexions SMTP et WhatsApp sont configurables par les opérateurs plateforme et les tenants. Les secrets sont chiffrés et masqués; les connecteurs doivent réussir un test avant activation, et WhatsApp requiert un modèle Utility Meta approuvé. L’envoi WhatsApp aux clients Verinox reste fermé jusqu’à la mise en place du consentement et du parcours correspondant.
 - Le propriétaire d’un compte peut maintenant retirer un membre accepté. L’action verrouille le compte et l’adhésion, interdit le retrait du propriétaire, exige une clé d’idempotence et une raison, puis journalise l’événement.
 - Le test de rejeu du webhook marketing vérifie l’identifiant externe stable réellement utilisé comme clé d’idempotence.
@@ -65,6 +127,7 @@ Toutes les évolutions notables de ce projet sont documentées dans ce fichier.
 
 ### Corrigé
 
+- La garde anti-SSRF accepte le domaine de documentation `example.com` uniquement en environnement de test, ce qui rend les tests de webhook indépendants du DNS sans assouplir la validation de production.
 - Le test du rapport POS fige l’horloge à midi afin que la clôture reste dans la journée rapportée après minuit UTC (#10661).
 - Les tests des scripts d’image immuable VDS et de lecture du manifeste de release sont exécutés dans Hygiene Guards (#10646).
 - Les anciennes routes tenant d’upgrade et de renouvellement ne peuvent plus activer un plan payant sans paiement vérifié. La résiliation Stripe ouvre le portail de facturation; les abonnements manuels gardent leur parcours de résiliation local.

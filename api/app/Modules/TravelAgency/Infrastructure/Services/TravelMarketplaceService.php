@@ -121,6 +121,7 @@ final class TravelMarketplaceService
         ?int $originCityId,
         ?int $destinationCityId,
         ?string $date,
+        int $page,
         int $perPage,
     ): LengthAwarePaginator {
         $eligible = $this->eligibleCompanyIds();
@@ -153,7 +154,7 @@ final class TravelMarketplaceService
             ->orderBy('departure_date')
             ->orderBy('departure_time')
             ->orderBy('id')
-            ->paginate($perPage);
+            ->paginate($perPage, ['*'], 'page', $page);
     }
 
     /**

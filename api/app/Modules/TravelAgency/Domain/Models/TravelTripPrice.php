@@ -13,8 +13,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 /**
  * Tarif d'un trajet par classe (TRAVEL-207, issue #6020).
  *
- * Montants en unités mineures (minor units, ex. centimes) — jamais de
- * flottant. Un seul prix par (trip, classe) : contrainte DB
+ * Montants entiers en unités mineures ISO 4217 — jamais de flottant; la
+ * devise détermine l'exposant (XAF/XOF = 0, EUR = 2). Un seul prix par
+ * (trip, classe) : contrainte DB
  * `travel_trip_prices_company_trip_class_unique`.
  *
  * @property int $adult_price_minor

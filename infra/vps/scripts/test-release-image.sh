@@ -25,6 +25,7 @@ docker() {
       [[ $fixture == missing_digest ]] || printf 'Digest: %s\n' "$new"
       ;;
     'ps --filter')
+      [[ $3 == "label=com.docker.compose.project=${expected_project:-leopardo}" ]] || return 1
       [[ $fixture == initial ]] || printf 'fake-container\n'
       ;;
     'inspect --format')
@@ -81,6 +82,9 @@ previous="$repo@$old"$'\t''4.35.7'
 printf '%s\n' "$repo:v4.35.7" > "$tmp/current/.leopardo-api-image"
 fixture=valid
 assert_value "$previous" release_previous_api "$tmp" "$repo"
+expected_project=leo-drill-fixture
+assert_value "$previous" release_previous_api "$tmp" "$repo" "$expected_project"
+unset expected_project
 fixture=ambiguous
 assert_rejected release_previous_api "$tmp" "$repo"
 # A same-repository digest marker only disambiguates if it matches the running ID.

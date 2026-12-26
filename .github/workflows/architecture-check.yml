@@ -97,6 +97,9 @@ jobs:
           # GITHUB_BASE_SHA..HEAD — il faut l'historique complet (#5698).
           fetch-depth: 0
 
+      - name: Release check waiting and failure regression tests (#10784)
+        run: python3 dev-hub/tools/test_wait_release_checks.py
+
       - name: Release notes byte-limit regression tests
         run: node --test dev-hub/tools/tests/release-body.test.mjs
 
@@ -115,11 +118,28 @@ jobs:
       - name: VDS immutable image and rollback regression tests (#10646)
         run: bash infra/vps/scripts/test-release-image.sh
 
+      - name: Exercise isolated Compose promotion and rollback (#10761)
+        timeout-minutes: 5
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before || github.event.merge_group.base_sha }}
+        run: |
+          set -euo pipefail
+          if [[ -n "$BASE_SHA" ]] && git cat-file -e "$BASE_SHA^{commit}" 2>/dev/null; then
+            if git diff --quiet "$BASE_SHA" HEAD -- infra/vps/ .github/workflows/{architecture-check,deploy-prod,release}.yml; then
+              echo 'No VDS release or drill changes.'
+              exit 0
+            fi
+          fi
+          bash infra/vps/scripts/test-compose-rollback.sh
+
       - name: VDS release manifest parser regression tests (#10646)
         run: python3 infra/vps/scripts/test_read_release_manifest.py
 
       - name: VDS release image resolver regression tests (#10646)
         run: bash dev-hub/tools/tests/fetch-release-image.test.sh
+
+      - name: Cloudflare surface release contract regression tests (#10764)
+        run: node --test infra/cloudflare/surface-release.test.mjs
 
       # check-duplicate-routes.sh (issue #5577) exécute `php artisan route:list`
       # — sans vendor/ le pipeline échoue en 255 (constat #5698, audit 2026-08-27).
@@ -173,6 +193,9 @@ jobs:
         # une date : le watchdog alertait, mais la cause (un registre qui ment)
         # restait invisible. Deterministe, aucun appel reseau.
         run: bash dev-hub/tools/check-dev-stack-registry.sh
+
+      - name: Development watchdog regression tests (#10786)
+        run: bash dev-hub/tools/tests/dev-watchdog.test.sh
 
       - name: Migration basename collision guard (issue #1962)
         run: bash dev-hub/tools/check-migration-basename-collisions.sh
@@ -470,6 +493,31 @@ jobs:
           php-version: '8.4'
           tools: composer
 
+      - name: Resolve Composer cache directory
+        id: composer-cache-dir
+        working-directory: api
+        run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache Composer dependency archives
+        id: composer-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: ${{ steps.composer-cache-dir.outputs.dir }}
+          # #10778 : archives only, keyed by the exact public lockfile and PHP 8.4.
+          # No restore-keys and no vendor cache, so lock changes always miss closed.
+          key: composer-${{ runner.os }}-php84-${{ hashFiles('api/composer.lock') }}
+
+      - name: Report Composer cache result
+        env:
+          CACHE_HIT: ${{ steps.composer-cache.outputs.cache-hit }}
+        run: |
+          if [[ "${CACHE_HIT}" == "true" ]]; then
+            RESULT=hit
+          else
+            RESULT=miss
+          fi
+          echo "- Composer dependency archive cache: ${RESULT} (exact api/composer.lock; vendor is not cached)." >> "$GITHUB_STEP_SUMMARY"
+
       - name: Install dependencies
         working-directory: api
         run: composer install --no-interaction --prefer-dist --optimize-autoloader
@@ -540,6 +588,34 @@ jobs:
         with:
           php-version: '8.4'
           tools: composer
+
+      - name: Resolve Composer cache directory
+        if: needs.detect-changes.outputs.api_changed == 'true'
+        id: composer-cache-dir
+        working-directory: api
+        run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache Composer dependency archives
+        if: needs.detect-changes.outputs.api_changed == 'true'
+        id: composer-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: ${{ steps.composer-cache-dir.outputs.dir }}
+          # #10778 : archives only, keyed by the exact public lockfile and PHP 8.4.
+          # No restore-keys and no vendor cache, so lock changes always miss closed.
+          key: composer-${{ runner.os }}-php84-${{ hashFiles('api/composer.lock') }}
+
+      - name: Report Composer cache result
+        if: needs.detect-changes.outputs.api_changed == 'true'
+        env:
+          CACHE_HIT: ${{ steps.composer-cache.outputs.cache-hit }}
+        run: |
+          if [[ "${CACHE_HIT}" == "true" ]]; then
+            RESULT=hit
+          else
+            RESULT=miss
+          fi
+          echo "- Composer dependency archive cache: ${RESULT} (exact api/composer.lock; vendor is not cached)." >> "$GITHUB_STEP_SUMMARY"
 
       - name: Install dependencies
         if: needs.detect-changes.outputs.api_changed == 'true'

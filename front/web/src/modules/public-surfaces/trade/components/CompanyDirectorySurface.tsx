@@ -1,10 +1,11 @@
+import { surfaceLocaleHref } from '../../kernel/domain/surface-locale-href';
+import { getSurfaceDiscoveryCopy, SURFACE_LISTINGS_ID } from '../../copy/discovery-copy';
 import Link from 'next/link';
 
 import {
   SurfaceBadge,
   SurfaceCard,
-  SurfaceCta,
-  SurfaceHero,
+  SurfaceDiscoveryHero,
   SurfaceMeta,
   SurfaceNotice,
   SurfacePagination,
@@ -51,21 +52,14 @@ export function CompanyDirectorySurface({
 
   return (
     <SurfaceShell identity={identity}>
-      <SurfaceHero
-        identity={identity}
-        eyebrow={copy.verticals.trade.eyebrow}
-        action={
-          <SurfaceCta identity={identity} href="/decouvrir">
-            {shared.allCompanies}
-          </SurfaceCta>
-        }
-      />
+      <SurfaceDiscoveryHero identity={identity} locale={locale} />
 
-      <main style={{ maxWidth: '56rem', margin: '0 auto', padding: '2rem 1.25rem 4rem' }}>
+      <main id={SURFACE_LISTINGS_ID} tabIndex={-1} style={{ maxWidth: '56rem', margin: '0 auto', padding: '2rem 1.25rem 4rem' }}>
         {/* #9697 — recherche et pagination câblées comme sur retail/hospitality.
             Formulaire GET natif : l'URL reste partageable et le filtre
             fonctionne sans JavaScript. */}
         <SurfaceSearchBar
+          locale={locale}
           identity={identity}
           basePath={identity.basePath}
           defaultQuery={searchParams?.q}
@@ -87,7 +81,7 @@ export function CompanyDirectorySurface({
         ) : null}
 
         {result.state === 'empty' ? (
-          <SurfaceNotice identity={identity}>{shared.comingSoon}</SurfaceNotice>
+          <SurfaceNotice identity={identity}>{getSurfaceDiscoveryCopy("trade", locale).empty}</SurfaceNotice>
         ) : null}
 
         {result.state === 'ready' ? (
@@ -103,7 +97,7 @@ export function CompanyDirectorySurface({
           >
             {result.cards.map(({ entry, categories }) => (
               <SurfaceCard key={entry.slug} as="li" interactive identity={identity}>
-                <Link href={`${identity.basePath}/${entry.slug}`} data-surface-card-link="">
+                <Link href={surfaceLocaleHref(`${identity.basePath}/${entry.slug}`, locale)} data-surface-card-link="">
                   <div
                     style={{
                       display: 'flex',
@@ -169,6 +163,7 @@ export function CompanyDirectorySurface({
 
         {result.state === 'ready' ? (
           <SurfacePagination
+            locale={locale}
             identity={identity}
             basePath={identity.basePath}
             page={result.page}

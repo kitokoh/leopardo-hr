@@ -401,7 +401,7 @@ class ContractController extends Controller
             'end_date' => 'nullable|date|after:start_date',
             'base_salary' => 'nullable|numeric|min:0',
         ]);
-
+        /** @var array{start_date: string, end_date?: string|null, base_salary?: int|float|string|null} $validated */
         $newContract = $this->contractLifecycle->renew($contract, $actor, $validated);
 
         return (new ContractResource($newContract->load('employee:id,first_name,last_name')))

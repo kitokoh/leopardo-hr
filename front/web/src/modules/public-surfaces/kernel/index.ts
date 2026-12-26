@@ -85,6 +85,7 @@ export {
   type SurfaceHostDecision,
 } from './application/resolve-surface-by-host';
 
+export { SurfaceDiscoveryHero } from './components/SurfaceDiscoveryHero';
 export { SurfaceHero } from './components/SurfaceHero';
 export { SurfacePagination } from './components/SurfacePagination';
 export { SurfaceSearchBar } from './components/SurfaceSearchBar';

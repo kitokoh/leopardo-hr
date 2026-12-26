@@ -1,0 +1,196 @@
+name: Reconcile published Cloudflare surface
+
+on:
+  workflow_dispatch:
+    inputs:
+      vertical:
+        description: Surface whose existing publication must be verified
+        required: true
+        type: choice
+        options:
+          - restaurant
+          - travel
+          - retail
+          - trade
+          - hospitality
+          - pharmacy
+          - vtc
+          - careers
+      publication_run_id:
+        description: Exact Deploy Production - Leopardo run that published this Worker version
+        required: true
+        type: string
+      publication_run_attempt:
+        description: Attempt number of the original publication run
+        required: true
+        type: string
+
+permissions:
+  actions: read
+  contents: read
+  deployments: write
+
+concurrency:
+  group: reconcile-cloudflare-surface-${{ inputs.vertical }}
+  cancel-in-progress: false
+
+jobs:
+  reconcile:
+    if: github.ref == 'refs/heads/main'
+    name: Verify and reconcile ${{ inputs.vertical }} (no publication)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      actions: read
+      contents: read
+      deployments: write
+    steps:
+      - name: Checkout the main workflow and verifier
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            .github/workflows/reconcile-cloudflare-surface.yml
+            dev-hub/tools/register-github-deployment.sh
+            infra/cloudflare/worker-publication-receipt.mjs
+            infra/cloudflare/historical-worker-publication-receipts.json
+            infra/cloudflare/plan-surface-release.mjs
+            infra/cloudflare/surface-smoke-contracts.mjs
+            infra/cloudflare/read-active-worker-deployment.mjs
+            infra/cloudflare/smoke-professional-surface.mjs
+            infra/cloudflare/smoke-careers-surface.mjs
+            infra/cloudflare/verify-published-surface.mjs
+            infra/cloudflare/surfaces-manifest.json
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: '22.x'
+
+      - name: Resolve the exact Worker URLs
+        id: config
+        shell: bash
+        env:
+          VERTICAL: ${{ inputs.vertical }}
+          PORTAL_URL: ${{ vars.PROD_SURFACES_PORTAL_ORIGIN || 'https://leopardo-web-prod.leopardo-prod.workers.dev' }}
+          DASHBOARD_URL: ${{ vars.PROD_SURFACES_DASHBOARD_ORIGIN || 'https://leopardo-dashboard-prod.leopardo-prod.workers.dev' }}
+        run: |
+          set -euo pipefail
+          node --input-type=module <<'NODE'
+          import { appendFileSync } from 'node:fs';
+          import { surfaceConfig } from './infra/cloudflare/plan-surface-release.mjs';
+          const config = surfaceConfig(process.env.VERTICAL, process.env);
+          const output = [
+            `worker_name=${config.worker_name}`,
+            `site_url=${config.site_url}`,
+            `portal_url=${config.portal_url}`,
+            `dashboard_url=${config.dashboard_url}`,
+          ].join('\n') + '\n';
+          appendFileSync(process.env.GITHUB_OUTPUT, output);
+          NODE
+
+      - name: Resolve the publication receipt from the exact run attempt
+        id: receipt
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PUBLICATION_RUN_ID: ${{ inputs.publication_run_id }}
+          PUBLICATION_RUN_ATTEMPT: ${{ inputs.publication_run_attempt }}
+          VERTICAL: ${{ inputs.vertical }}
+          WORKER_NAME: ${{ steps.config.outputs.worker_name }}
+          RECEIPT_DIR: ${{ runner.temp }}/worker-publication-receipt
+          HISTORICAL_RECEIPTS: infra/cloudflare/historical-worker-publication-receipts.json
+        run: |
+          set -euo pipefail
+          [[ "${PUBLICATION_RUN_ID}" =~ ^[1-9][0-9]*$ && "${PUBLICATION_RUN_ATTEMPT}" =~ ^[1-9][0-9]*$ ]] || {
+            echo "::error::Le run et sa tentative doivent être des entiers positifs."
+            exit 1
+          }
+          mkdir -p "${RECEIPT_DIR}"
+          RECEIPT_PATH="${HISTORICAL_RECEIPTS}"
+          ARTIFACT_NAME="cloudflare-worker-receipt-${VERTICAL}-attempt-${PUBLICATION_RUN_ATTEMPT}"
+          if gh run download "${PUBLICATION_RUN_ID}" --repo "${GITHUB_REPOSITORY}" \
+            --name "${ARTIFACT_NAME}" --dir "${RECEIPT_DIR}" >/dev/null 2>&1; then
+            RECEIPT_PATH="${RECEIPT_DIR}/worker-publication-receipt.json"
+          fi
+
+          gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${PUBLICATION_RUN_ID}/attempts/${PUBLICATION_RUN_ATTEMPT}" \
+            > "${RUNNER_TEMP}/publication-run.json"
+          RECEIPT_PATH="${RECEIPT_PATH}" RUN_METADATA_PATH="${RUNNER_TEMP}/publication-run.json" \
+            node --input-type=module <<'NODE'
+          import { appendFileSync, readFileSync } from 'node:fs';
+          import { selectWorkerPublicationReceipt, verifyPublicationRunMetadata } from './infra/cloudflare/worker-publication-receipt.mjs';
+          const payload = JSON.parse(readFileSync(process.env.RECEIPT_PATH, 'utf8'));
+          const run = JSON.parse(readFileSync(process.env.RUN_METADATA_PATH, 'utf8'));
+          const receipt = selectWorkerPublicationReceipt(payload, {
+            runId: Number(process.env.PUBLICATION_RUN_ID),
+            runAttempt: Number(process.env.PUBLICATION_RUN_ATTEMPT),
+            vertical: process.env.VERTICAL,
+            workerName: process.env.WORKER_NAME,
+          });
+          verifyPublicationRunMetadata(run, receipt);
+          appendFileSync(process.env.GITHUB_OUTPUT, [
+            `source_sha=${receipt.source_sha}`,
+            `worker_version_id=${receipt.worker_version_id}`,
+            `publication_deployment_id=${receipt.deployment_id}`,
+            '',
+          ].join('\n'));
+          console.log(`Receipt matched run ${receipt.source_run_id} attempt ${receipt.source_run_attempt}: ${receipt.worker_name} ${receipt.worker_version_id}.`);
+          NODE
+
+      - name: Validate receipt source commit
+        shell: bash
+        env:
+          CANDIDATE_SHA: ${{ steps.receipt.outputs.source_sha }}
+        run: |
+          set -euo pipefail
+          [[ "${CANDIDATE_SHA}" =~ ^[0-9a-f]{40}$ ]] || {
+            echo "::error::Le SHA source du reçu doit contenir 40 caractères hexadécimaux minuscules."
+            exit 1
+          }
+          git cat-file -e "${CANDIDATE_SHA}^{commit}"
+          git merge-base --is-ancestor "${CANDIDATE_SHA}" HEAD || {
+            echo "::error::Le SHA source du reçu n'est pas un commit de main."
+            exit 1
+          }
+
+      - name: Read Worker deployment and run strict public GET smoke
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_PROD_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_PROD_ACCOUNT_ID }}
+          SURFACE: ${{ inputs.vertical }}
+          SITE_URL: ${{ steps.config.outputs.site_url }}
+          PORTAL_URL: ${{ steps.config.outputs.portal_url }}
+          DASHBOARD_URL: ${{ steps.config.outputs.dashboard_url }}
+          WORKER_NAME: ${{ steps.config.outputs.worker_name }}
+          EXPECTED_WORKER_VERSION_ID: ${{ steps.receipt.outputs.worker_version_id }}
+          SURFACE_SMOKE_MAX_ATTEMPTS: '3'
+          SURFACE_SMOKE_RETRY_DELAY_MS: '5000'
+        run: |
+          set -euo pipefail
+          [[ -n "${CLOUDFLARE_API_TOKEN}" && "${CLOUDFLARE_ACCOUNT_ID}" =~ ^[a-fA-F0-9]{32}$ ]] || {
+            echo "::error::CLOUDFLARE_PROD_API_TOKEN et CLOUDFLARE_PROD_ACCOUNT_ID requis."
+            exit 1
+          }
+          node infra/cloudflare/verify-published-surface.mjs \
+            "${SURFACE}" "${SITE_URL}" "${PORTAL_URL}" "${DASHBOARD_URL}" "${WORKER_NAME}"
+
+      - name: Register the proved GitHub Deployment
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CANDIDATE_SHA: ${{ steps.receipt.outputs.source_sha }}
+          VERTICAL: ${{ inputs.vertical }}
+          SITE_URL: ${{ steps.config.outputs.site_url }}
+          PUBLICATION_RUN_ID: ${{ inputs.publication_run_id }}
+          PUBLICATION_RUN_ATTEMPT: ${{ inputs.publication_run_attempt }}
+          WORKER_VERSION_ID: ${{ steps.receipt.outputs.worker_version_id }}
+        run: |
+          set -euo pipefail
+          bash dev-hub/tools/register-github-deployment.sh \
+            --environment "Production – surface-${VERTICAL}" \
+            --sha "${CANDIDATE_SHA}" \
+            --url "${SITE_URL}" \
+            --description "Cloudflare Worker ${WORKER_VERSION_ID} vérifié à 100 % après smoke GET; reçu du run ${PUBLICATION_RUN_ID}, tentative ${PUBLICATION_RUN_ATTEMPT}."

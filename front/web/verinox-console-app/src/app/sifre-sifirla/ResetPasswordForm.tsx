@@ -40,7 +40,7 @@ export default function ResetPasswordForm() {
     } finally { setBusy(false); }
   }
 
-  return <form onSubmit={submit}>
+  return <form method="post" onSubmit={submit}>
     <div className="field"><label htmlFor="reset-email">E-posta adresi</label><input id="reset-email" name="email" type="email" autoComplete="email" required maxLength={254} disabled={complete} /></div>
     <div className="field"><label htmlFor="reset-token">E-postadaki sıfırlama kodu</label><input id="reset-token" name="token" type="text" autoComplete="one-time-code" required minLength={64} maxLength={64} pattern="[A-Za-z0-9]{64}" spellCheck={false} autoCapitalize="off" disabled={complete} /></div>
     <div className="field"><label htmlFor="reset-password">Yeni parola</label><input id="reset-password" name="password" type="password" autoComplete="new-password" required minLength={12} maxLength={255} aria-describedby="reset-password-hint" disabled={complete} /><small id="reset-password-hint">En az 12 karakter ve en az bir rakam kullanın. Yaygın parolalar kabul edilmez.</small></div>

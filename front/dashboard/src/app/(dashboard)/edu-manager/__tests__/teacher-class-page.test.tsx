@@ -59,7 +59,7 @@ beforeEach(() => {
     .mockResolvedValueOnce(jsonResponse({ data: [
       { id: 1, student: roster[0], status: 'present', attendance_date: '2026-08-30' },
       { id: 2, student: roster[1], status: 'absent', attendance_date: '2026-08-29' },
-    ] })) // historique présence → roster
+    ], meta: { current_page: 1, per_page: 100, total: 2 } })) // historique présence → roster
     .mockResolvedValueOnce(jsonResponse({ data: [assessment] })); // évaluations
 });
 
@@ -88,6 +88,27 @@ describe('EduManager classe enseignant (EDU-012)', () => {
     });
 
     expect(await screen.findByText('Présence enregistrée.')).toBeInTheDocument();
+  });
+
+  it('charge toutes les pages de présence avant de construire le roster', async () => {
+    mockedApiFetch.mockReset();
+    mockedApiFetch
+      .mockResolvedValueOnce(jsonResponse({ data: { id: 7, name: 'CM2-A', code: 'CM2A' } }))
+      .mockResolvedValueOnce(jsonResponse({
+        data: [{ id: 1, student: roster[0], status: 'present', attendance_date: '2026-08-30' }],
+        meta: { current_page: 1, per_page: 1, total: 2 },
+      }))
+      .mockResolvedValueOnce(jsonResponse({ data: [assessment] }))
+      .mockResolvedValueOnce(jsonResponse({
+        data: [{ id: 2, student: roster[1], status: 'absent', attendance_date: '2026-08-29' }],
+        meta: { current_page: 2, per_page: 1, total: 2 },
+      }));
+
+    render(<TeacherClassPage />);
+
+    expect((await screen.findAllByText('Amina Diallo')).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText('Karim Bensaïd').length).toBeGreaterThanOrEqual(1);
+    expect(mockedApiFetch).toHaveBeenCalledWith('/edu-manager/classes/7/attendances?per_page=100&page=2');
   });
 
   it('soumet une note pour validation (grade + publish)', async () => {

@@ -14,6 +14,85 @@
 >   - `front/dashboard` → Cloudflare Workers (`leopardo-dashboard-prod`)
 >   - 8 vitrines verticales (`front/web/*-app`) → Cloudflare Workers (`leopardo-<vertical>-prod`)
 
+## Garde de dérive actuelle — VDS et Cloudflare (#10705)
+
+La cible API canonique de production est `vars.PROD_API_BASE_URL`, avec le
+GitHub Deployment dans l’environnement exact `Production – api-vps`. La garde
+lit `/api/v1/health`, puis compare la version publique au dernier déploiement
+réussi et identifiable. Elle signale séparément un retard de release par
+rapport à `main` : un déploiement ancien qui sert bien sa propre version est un
+retard de publication, pas une dérive entre l’enregistrement et le code servi.
+
+Le portail `front/web` est le Worker Cloudflare `leopardo-web-prod`. Sa cible
+est `vars.PROD_WEB_PROD_URL` et son enregistrement GitHub doit utiliser
+`Production – web-cloudflare`. Le build reçoit le tag et le SHA vérifiés par
+`deploy-prod.yml`; `/api/meta/version` expose ces deux champs avec `no-store`.
+Le garde vérifie le tag et le SHA réellement servis, puis rapporte le retard
+vers `main` séparément. Un statut GitHub `success` seul ne prouve pas la version
+active du Worker.
+
+`PROD_RENDER_SERVICE_URL` et les anciennes adresses Vercel restent des
+références historiques; `deploy-drift-guard.yml` ne les interroge pas. La cible
+de développement est distincte via `DEV_API_BASE_URL` et peut interroger
+l’environnement dev configuré. Aucun contrôle ne réveille l’ancien Render de
+production, ne change DNS ou variable, ne redémarre un service et ne déclenche
+de déploiement.
+
+Un statut absent, une URL de production absente, une réponse illisible, un
+statut de déploiement en cours ou une comparaison GitHub indisponible produit
+`NON CONCLUANT` (code 2), jamais un succès ni un incident attribué à une cible
+historique. Une santé API lisible mais différente de `ok`, ou une version ou
+un SHA servi différent du dernier succès GitHub identifiable, produit un
+incident ou une dérive explicite. Si la tentative la plus récente a échoué et que la
+version servie correspond au succès précédent, le garde confirme que l’ancienne
+release/rollback est encore servie puis rapporte son éventuel retard vers
+`main`.
+
+### Vérification post-publication et réconciliation Cloudflare (#10708)
+
+Le smoke des vitrines ciblées effectue au plus trois tentatives espacées de
+5 secondes. Chaque tentative relit seulement les pages publiques en GET, sans
+suivre les redirections et sans soumettre de formulaire. Les mauvais hôtes,
+packs, profils, formulaires, réponses HTTP ou délais dépassés restent rouges si
+la preuve complète n'arrive pas dans la fenêtre. Après chaque tentative, le
+workflow relit l'API Cloudflare en GET et consigne le Worker actif, son
+identifiant de déploiement, sa version et son pourcentage de trafic. La preuve
+réussit seulement si une version unique reçoit 100 % du trafic et reste stable
+pendant le smoke.
+
+Si un ancien workflow a déjà publié mais a échoué au premier smoke, lancer
+manuellement **Reconcile published Cloudflare surface** depuis `main`, avec la
+verticale, l'identifiant exact du run de publication et le numéro de tentative.
+Le workflow extrait le SHA, le nom du Worker et l'UUID de version du reçu créé
+par le job de publication; pour les premiers runs Daryli/Rimaya, il utilise les
+receipts historiques établis à partir de leurs journaux. Un SHA saisi à part
+n'est plus accepté.
+
+Avant et après le smoke, la version du reçu doit être l'unique version active
+avec 100 % du trafic. Le workflow vérifie aussi le chemin, la branche, l'événement
+et la tentative du run source. Il ne lance aucun build, publication, rollback
+ni changement DNS; il n'enregistre le GitHub Deployment qu'après le smoke strict
+et la preuve de la version exacte. Un reçu absent, ambigu ou incohérent, un
+Worker différent ou un smoke en échec laisse le Deployment non réconcilié et le
+run rouge. Le code de réconciliation n'effectue que des GET vers Cloudflare; le
+secret `CLOUDFLARE_PROD_API_TOKEN` déjà configuré et
+`CLOUDFLARE_PROD_ACCOUNT_ID` pointent vers le compte Fronts.
+
+Le workflow de réconciliation utilise les origines Worker canoniques du
+manifeste et les variables `PROD_PORTAL_URL` / `PROD_DASHBOARD_URL` lorsqu'elles
+sont définies. Les checks de PR utilisent les fixtures hors réseau et ne
+contactent jamais Cloudflare ni les surfaces publiques.
+
+Vérification hors réseau :
+
+```bash
+python3 -m unittest discover -s dev-hub/tools/tests -p 'test_check_recorded_deployment_drift.py' -v
+```
+
+Le garde de production s’exécute en lecture seule avec `GH_TOKEN` limité à la
+lecture des deployments; les tests n’appellent ni GitHub ni les surfaces
+publiques.
+
 ---
 
 ## 1. Préparation unique du VDS Ubuntu (cohabitation avec `/opt/semel`)
@@ -118,6 +197,15 @@ l’API Leopardo, afin que les releases Semel ultérieures ne le suppriment pas.
 
 ## 4. Déploiement & Rollback
 
+- **Prévisualisation manuelle** : `dry_run` est activé par défaut et vaut pour
+  toutes les cibles de publication, y compris `all` et `fronts-only`. Le workflow valide le
+  candidat et affiche le plan, mais ne résout/publie aucune image API, ne
+  déploie aucun Worker ou Pages et n'enregistre aucun GitHub Deployment. Pour
+  une publication manuelle réelle, décocher `dry_run` et lancer depuis `main`;
+  la revue d’environnement `production` reste obligatoire pour les surfaces
+  ciblées. Un tag de release sur `main` garde son chemin automatique `api-only`.
+- La cible `preflight` reste un contrôle SSH en lecture seule, distinct du
+  preview de publication; elle ne lance aucun build, déploiement ou migration.
 - **Prévol sans mutation** : après fusion de la procédure, lancer
   `gh workflow run deploy-prod.yml --ref main -f tag=<tag-courant-main> -f target=preflight`
   (remplacer par un tag pointant sur le HEAD courant de `main`). Ce contrôle vérifie les
@@ -199,7 +287,7 @@ l’API Leopardo, afin que les releases Semel ultérieures ne le suppriment pas.
   compte Cloudflare Fronts et répondre en HTTPS avant d'être annoncés comme
   disponibles. Le déploiement du Worker et son URL `workers.dev` ne prouvent
   pas à eux seuls que le domaine canonique est provisionné.
-- **Rollback API automatique** : une release saine enregistre son image dans `.leopardo-api-image`. Si l’API suivante ne répond pas `"status":"ok"` sur `/api/v1/health`, `deploy-release.sh` restaure cette image et revérifie son healthcheck. Sans image précédente connue, il arrête le nouveau conteneur en échec au lieu de laisser un service instable tourner.
+- **Rollback API automatique** : une release saine enregistre son image dans `.leopardo-api-image`. Si l’API suivante ne répond pas `"status":"ok"` sur `/api/v1/health`, `deploy-release.sh` restaure cette image et revérifie son healthcheck. Sans image précédente connue, il arrête le nouveau conteneur en échec au lieu de laisser un service instable tourner. Le test `bash infra/vps/scripts/test-compose-rollback.sh` utilise Compose v2 et deux images BusyBox publiques sans port publié. Après une panne de sonde et un tag modifié, il exige trois démarrages `Healthy` et le même digest, la même version et le même identifiant local au premier et au troisième; il nettoie le projet et le tag temporaires. Il ne valide ni le code applicatif, ni les migrations, ni la restauration des données, ni un déploiement réel.
 - **Sauvegarde & restauration DB** :
   - Automatique toutes les nuits à `02:25 UTC` (`/etc/cron.d/leopardo-prod-backup`) + snapshot chiffré pré-déploiement. Un échec de fournisseur ou d’upload échoue le déploiement; aucun faux message de réussite n’est émis.
   - Restauration manuelle : `CONFIRM_RESTORE=YES bash infra/vps/scripts/restore-db.sh /opt/leopardo/backups/<dump>.age /root/age-key.txt`.

@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Tests\Unit\Rules;
 
 use App\Rules\NotPrivateUrl;
+use Illuminate\Contracts\Translation\Translator;
+use Illuminate\Translation\PotentiallyTranslatedString;
 use PHPUnit\Framework\TestCase;
 
 class NotPrivateUrlTest extends TestCase
@@ -43,12 +45,14 @@ class NotPrivateUrlTest extends TestCase
         $rule->validate('url', 'http://example.com', function (string $message) use (&$failed) {
             $failed = $message;
 
-            return new class
-            {
-                public function translate(): void {}
-            };
+            return $this->failureResult($message);
         });
 
         $this->assertNotNull($failed);
+    }
+
+    private function failureResult(string $message): PotentiallyTranslatedString
+    {
+        return new PotentiallyTranslatedString($message, $this->createMock(Translator::class));
     }
 }

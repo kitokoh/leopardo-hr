@@ -56,24 +56,61 @@ export function seatsLabel(
   return `${seatsAvailable} ${seatsAvailable > 1 ? words.places : words.place}`;
 }
 
+/** Convertit les unités mineures en montant majeur selon l'exposant ISO 4217. */
+export function tripPriceMajorAmount(priceMinor: number | null, currency: string | null): number | null {
+  if (
+    priceMinor === null ||
+    !Number.isSafeInteger(priceMinor) ||
+    priceMinor < 0 ||
+    currency === null ||
+    !/^[A-Za-z]{3}$/.test(currency)
+  ) {
+    return null;
+  }
+
+  try {
+    const exponent = new Intl.NumberFormat('en-US', {
+      style: 'currency',
+      currency: currency.toUpperCase(),
+    }).resolvedOptions().maximumFractionDigits ?? 2;
+    return priceMinor / 10 ** exponent;
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Formate un prix en unité mineure ; `null` si inconnu.
  */
 export function formatTripPrice(
   priceMinor: number | null,
   currency: string | null,
+  locale = 'fr',
 ): string | null {
-  if (priceMinor === null || !Number.isFinite(priceMinor) || priceMinor < 0) {
+  const amount = tripPriceMajorAmount(priceMinor, currency);
+  if (amount === null || currency === null) return null;
+
+  const localeTags: Readonly<Record<string, string>> = {
+    fr: 'fr-FR',
+    en: 'en-GB',
+    tr: 'tr-TR',
+    ar: 'ar',
+  };
+  const localeTag = localeTags[locale] ?? 'fr-FR';
+
+  try {
+    const formatter = new Intl.NumberFormat(localeTag, {
+      style: 'currency',
+      currency: currency.toUpperCase(),
+      currencyDisplay: 'code',
+    });
+    return formatter.format(amount);
+  } catch {
+    // A three-letter value is not necessarily a currency recognized by the
+    // runtime's ISO 4217 data. Hiding an unrenderable price is safer than
+    // crashing the whole public listing or inventing a scale.
     return null;
   }
-
-  const amount = priceMinor / 100;
-  const formatted = amount.toLocaleString('fr-FR', {
-    minimumFractionDigits: amount % 1 === 0 ? 0 : 2,
-    maximumFractionDigits: 2,
-  });
-
-  return currency ? `${formatted} ${currency}` : formatted;
 }
 
 /** Itinéraire lisible : « Lyon → Paris ». */

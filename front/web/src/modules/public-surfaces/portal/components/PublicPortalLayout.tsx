@@ -3,6 +3,7 @@ import { headers } from 'next/headers';
 import { cache } from 'react';
 import { normalizeLocale } from '@/lib/locale-core';
 import { surfaceFontClass } from '@/lib/surface-fonts';
+import { surfaceLocaleHref } from '../../kernel/domain/surface-locale-href';
 import { SurfaceDedicatedHostProvider } from '../../kernel';
 import { getVerticalCopy } from '../../copy/surfaces-copy';
 import { surfaceRegistry } from '../../registry';
@@ -28,9 +29,9 @@ import { THEME_SCRIPT } from './ThemeToggle';
  * - Il ne remplace pas le layout racine : `lang`/`dir`, la CSP, le bandeau de
  *   consentement et les JSON-LD d'organisation restent posés une seule fois
  *   par `src/app/layout.tsx`.
- * - Il ne pose pas de `<main>` : le layout racine en fournit déjà un
- *   (`<main id="main-content">`). Un second `<main>` imbriqué est invalide en
- *   HTML et casse la navigation par repères des lecteurs d'écran.
+ * - Il ne pose pas de `<main>` : le composant de page garde la responsabilité
+ *   de son repère principal, sans qu'un landmark supplémentaire soit
+ *   imbriqué par le chrome.
  * - Il n'ajoute aucun appel API : le chrome est purement statique.
  *
  * ## Thème clair / sombre (#9357)
@@ -87,6 +88,7 @@ export default async function PublicPortalLayout({
           primaryColor: surfaceIdentity.palette.primary,
           footerTagline: verticalCopy.footerTagline,
           directoryLabel: verticalCopy.exploreCta,
+          directoryPath: surfaceIdentity.basePath,
         }
       : null;
 
@@ -140,7 +142,7 @@ export default async function PublicPortalLayout({
               </div>
 
               <nav aria-label={copy.chrome.footerLegalTitle} className="flex flex-wrap gap-4 text-sm">
-                <Link href="/" className="text-slate-600 hover:underline dark:text-slate-400">
+                <Link href={surfaceLocaleHref('/', locale)} className="text-slate-600 hover:underline dark:text-slate-400">
                   {surfaceChrome.directoryLabel}
                 </Link>
                 <Link href="/privacy" className="text-slate-600 hover:underline dark:text-slate-400">
