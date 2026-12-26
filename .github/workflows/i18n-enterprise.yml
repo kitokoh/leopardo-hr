@@ -126,7 +126,18 @@ jobs:
         run: node shared/i18n/sync/sync-backend.js
 
       - name: Check generated files are committed
-        run: git diff --exit-code
+        # Vérifie uniquement les sorties de ces trois syncs. Une différence de
+        # fin de ligne dans un JSON de gouvernance sans rapport (ex. budget
+        # PHPStan) ne doit pas faire échouer la validation i18n.
+        run: |
+          git diff --exit-code -- \
+            shared/i18n/versions/versions.json \
+            front/mobile_apps/leopardo_core/lib/l10n/app_*.arb \
+            front/admin-dashboard/src/i18n/locales/*.json \
+            front/web/src/lib/i18n/locales/*.json \
+            front/dashboard/src/lib/i18n/locales/*.json \
+            api/lang/*/shared.php \
+            api/lang/*/emails.enterprise.php
 
   # PA2-I18N-014 (second half of the DoD, paired with PA2-I18N-015): a
   # blocking check that fails a PR diff introducing a NEW hardcoded
