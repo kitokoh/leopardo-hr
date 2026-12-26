@@ -185,6 +185,10 @@ Les libellés « référentiel », « agrégat » et « export » sont des hypot
 - PlatformCountryDefaultsController::__invoke, SupportedCountryController::index et PublicHolidayController::validatePayload lisent CountryDefaults::all(), un catalogue de référence.
 - PlatformEmailTemplateController::index transforme EmailTemplateRegistry::all(), registre statique de modèles.
 
+### Tranche TravelAgency (#10718)
+
+- `GET /travel/advert-positions` renvoie des pages curseur de 50, triées par code puis ID; le dashboard suit chaque curseur pour conserver toute la liste. Le test ajouté couvre 64 positions, l’ordre, la non-perte et l’isolation société. Types, tarifs et annonces restent à qualifier.
+
 ### Suites restantes
 
 - Vérifier route, middleware, autorisations et consommateurs des collections/configurations chargées depuis la base avant de choisir pagination, limite bornée ou export en flux.

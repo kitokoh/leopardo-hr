@@ -43,6 +43,10 @@ Toutes les évolutions notables de ce projet sont documentées dans ce fichier.
 - #10753 — Le formulaire Zeat reste inactif jusqu’à l’hydratation et la capture validée du pack; une soumission native ne peut plus lancer le parcours avec une verticale manquante.
 
 
+### TravelAgency
+
+- #10718 (tranche) — `GET /travel/advert-positions` utilise un curseur stable de 50 lignes; le dashboard suit toutes les pages et ne tronque pas le catalogue.
+
 ### Administration plateforme mobile
 
 - L’application Super Admin mobile permet de consulter, configurer et tester les passerelles Stripe/Chargily et les connecteurs de plateforme; les secrets restent masqués et l’activation d’un connecteur attend un test réussi.
