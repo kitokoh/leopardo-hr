@@ -23,28 +23,49 @@ final class PublishTripAction
 
     public function execute(TravelTrip $trip, Employee $actor): TravelTrip
     {
-        if ($trip->status === TripStatus::PUBLISHED) {
-            return $trip; // Idempotence : rejeu sans effet de bord.
-        }
+        /** @var array{trip: TravelTrip, changed: bool} $result */
+        $result = DB::transaction(function () use ($trip): array {
+            /** @var TravelTrip $lockedTrip */
+            $lockedTrip = TravelTrip::query()
+                ->whereKey($trip->id)
+                ->lockForUpdate()
+                ->firstOrFail();
 
-        if (! in_array($trip->status, [TripStatus::DRAFT, TripStatus::SCHEDULED], true)) {
-            abort(422, 'Impossible de publier un trajet '.$trip->status->value.'.');
-        }
+            if ($lockedTrip->status === TripStatus::PUBLISHED) {
+                return ['trip' => $lockedTrip, 'changed' => false];
+            }
 
-        DB::transaction(function () use ($trip): void {
-            $trip->forceFill([
+            if (! in_array($lockedTrip->status, [TripStatus::DRAFT, TripStatus::SCHEDULED], true)) {
+                abort(422, 'Impossible de publier un trajet '.$lockedTrip->status->value.'.');
+            }
+
+            $prices = $lockedTrip->prices()
+                ->orderBy('class_id')
+                ->lockForUpdate()
+                ->get();
+
+            if (\App\Modules\TravelAgency\Domain\Support\TravelCurrencyPolicy::commonPriceCurrency($prices) === null) {
+                abort(422, __('travel.pricing.invalid_fare_set'));
+            }
+
+            $lockedTrip->forceFill([
                 'status' => TripStatus::PUBLISHED,
                 'published_at' => now(),
             ])->save();
+
+            return ['trip' => $lockedTrip, 'changed' => true];
         });
 
-        $this->outbox->publish($trip->company_id, 'travel.trip.published.v1', [
-            'trip_id' => $trip->id,
-            'trip_code' => $trip->code,
-            'published_by' => $actor->id,
-            'published_at' => now()->toIso8601String(),
-        ]);
+        if ($result['changed']) {
+            $publishedTrip = $result['trip'];
+            $this->outbox->publish($publishedTrip->company_id, 'travel.trip.published.v1', [
+                'trip_id' => $publishedTrip->id,
+                'trip_code' => $publishedTrip->code,
+                'published_by' => $actor->id,
+                'published_at' => $publishedTrip->published_at?->toIso8601String(),
+            ]);
+        }
 
-        return $trip;
+        return $result['trip'];
     }
 }

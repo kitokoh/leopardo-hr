@@ -109,12 +109,12 @@ class TravelCurrencyUnificationTest extends TestCase
 
         $this->publishedTrip($company, adultPriceMinor: 60000, childPriceMinor: 30000);
 
-        // 60 000 XAF × 20 / 10 000 = 120 EUR (minor) — AVANT le correctif,
+        // 60 000 XAF × 0,002 = 120 EUR = 12 000 centimes — AVANT le correctif,
         // ce taux configuré via l'API était invisible pour la boutique (422).
         $this->getJson('/api/v1/travel/shop/trips?currency=EUR')
             ->assertOk()
-            ->assertJsonPath('data.0.prices.0.adult_price_minor', 120)
-            ->assertJsonPath('data.0.prices.0.child_price_minor', 60)
+            ->assertJsonPath('data.0.prices.0.adult_price_minor', 12000)
+            ->assertJsonPath('data.0.prices.0.child_price_minor', 6000)
             ->assertJsonPath('data.0.prices.0.currency', 'EUR');
 
         // Le montant canonique stocké n'est jamais modifié par l'affichage.
@@ -140,10 +140,10 @@ class TravelCurrencyUnificationTest extends TestCase
 
         $this->publishedTrip($company, adultPriceMinor: 60000);
 
-        // 60 000 XAF × 10 000 / 6 000 000 = 100 EUR (minor), math entière.
+        // 60 000 XAF × 10 000 / 6 000 000 = 100 EUR = 10 000 centimes.
         $this->getJson('/api/v1/travel/shop/trips?currency=EUR')
             ->assertOk()
-            ->assertJsonPath('data.0.prices.0.adult_price_minor', 100)
+            ->assertJsonPath('data.0.prices.0.adult_price_minor', 10000)
             ->assertJsonPath('data.0.prices.0.currency', 'EUR');
 
         $this->assertSame(60000, TravelTripPrice::query()->value('adult_price_minor'));
@@ -163,17 +163,17 @@ class TravelCurrencyUnificationTest extends TestCase
             'valid_from' => now()->toDateString(),
         ])->assertStatus(201);
 
-        // Inverse : 120 000 XAF → 200 EUR ; rate_minor = taux STOCKÉ (sens
+        // Inverse : 120 000 XAF → 200 EUR = 20 000 centimes ; rate_minor = taux STOCKÉ (sens
         // direct), `inverse` signale le sens appliqué.
         $this->getJson('/api/v1/travel/currency-rates/convert?amount=120000&from=XAF&to=EUR')
             ->assertOk()
-            ->assertJsonPath('data.amount_minor', 200)
+            ->assertJsonPath('data.amount_minor', 20000)
             ->assertJsonPath('data.currency', 'EUR')
             ->assertJsonPath('data.rate_minor', 6000000)
             ->assertJsonPath('data.inverse', true);
 
         // Aller-retour direct : 200 EUR → 120 000 XAF, aucune perte.
-        $this->getJson('/api/v1/travel/currency-rates/convert?amount=200&from=EUR&to=XAF')
+        $this->getJson('/api/v1/travel/currency-rates/convert?amount=20000&from=EUR&to=XAF')
             ->assertOk()
             ->assertJsonPath('data.amount_minor', 120000)
             ->assertJsonPath('data.inverse', false);
@@ -201,10 +201,10 @@ class TravelCurrencyUnificationTest extends TestCase
             'valid_from' => now()->toDateString(),
         ])->assertStatus(201);
 
-        // 60 000 XAF × 15 / 10 000 = 90 EUR — la paire directe prime.
+        // 60 000 XAF × 0,0015 = 90 EUR = 9 000 centimes — la paire directe prime.
         $this->getJson('/api/v1/travel/currency-rates/convert?amount=60000&from=XAF&to=EUR')
             ->assertOk()
-            ->assertJsonPath('data.amount_minor', 90)
+            ->assertJsonPath('data.amount_minor', 9000)
             ->assertJsonPath('data.inverse', false);
     }
 

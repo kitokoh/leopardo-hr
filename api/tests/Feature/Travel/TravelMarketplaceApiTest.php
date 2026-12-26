@@ -202,13 +202,64 @@ class TravelMarketplaceApiTest extends TestCase
             .'&destination_city_id='.$fx['destination']->id
         )->assertOk()->json('data.0');
 
-        // Le détail conserve chaque tarif avec sa devise, mais un seul prix
-        // d'appel n'est pas comparable sans conversion ni règle d'agrégation.
+        // Un tarif mixte ne doit pas fuiter dans la surface publique.
         $this->assertNull($trip['price_from_minor']);
         $this->assertNull($trip['currency']);
-        $currencies = array_column($trip['prices'], 'currency');
-        sort($currencies);
-        $this->assertSame(['EUR', 'XAF'], $currencies);
+        $this->assertSame([], $trip['prices']);
+    }
+
+    public function test_search_hides_legacy_price_with_unknown_currency(): void
+    {
+        $agency = $this->agency('Agence Historique');
+        $fx = $this->publishedTrip($agency, 'Douala', 'Yaoundé');
+
+        app(TenantManager::class)->withinTenant($agency, function () use ($fx): void {
+            TravelTripPrice::query()
+                ->where('trip_id', $fx['trip']->id)
+                ->update(['currency' => 'ZZZ']);
+        });
+
+        $trip = $this->getJson(
+            '/api/v1/public/travel/marketplace/trips'
+            .'?origin_city_id='.$fx['origin']->id
+            .'&destination_city_id='.$fx['destination']->id
+        )->assertOk()->json('data.0');
+
+        $this->assertNull($trip['price_from_minor']);
+        $this->assertNull($trip['currency']);
+        $this->assertSame([], $trip['prices']);
+    }
+
+    public function test_marketplace_booking_rejects_mixed_currencies_before_reserving_seat(): void
+    {
+        $agency = $this->agency('Agence Mixte');
+        $fx = $this->publishedTrip($agency, 'Douala', 'Yaoundé');
+
+        app(TenantManager::class)->withinTenant($agency, function () use ($fx): void {
+            TravelTripPrice::factory()->create([
+                'trip_id' => $fx['trip']->id,
+                'class_id' => TravelClass::factory()->create()->id,
+                'adult_price_minor' => 2500,
+                'currency' => 'EUR',
+            ]);
+        });
+
+        $this->postJson('/api/v1/public/travel/marketplace/bookings', [
+            'trip_id' => $fx['trip']->id,
+            'idempotency_key' => 'marketplace-mixed-fare-1',
+            'passengers' => [
+                ['full_name' => 'Voyageur Test', 'age_category' => 'adult', 'class_id' => $fx['class']],
+            ],
+        ])->assertStatus(422);
+
+        $this->assertSame(0, TravelBooking::query()->withoutGlobalScope('company')->count());
+        $freeSeats = app(TenantManager::class)->withinTenant($agency, function () use ($fx): int {
+            return TravelTripSeat::query()
+                ->where('trip_id', $fx['trip']->id)
+                ->where('status', SeatStatus::FREE->value)
+                ->count();
+        });
+        $this->assertSame(12, $freeSeats);
     }
 
     public function test_agencies_without_active_token_or_feature_are_excluded(): void

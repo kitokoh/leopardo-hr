@@ -52,9 +52,9 @@ class TravelRoundTripTest extends TestCase
     /**
      * @return array{trip: TravelTrip, class: TravelClass}
      */
-    private function publishedTripWithPrice(Company $company, ?TravelClass $class = null): array
+    private function publishedTripWithPrice(Company $company, ?TravelClass $class = null, string $currency = 'XAF'): array
     {
-        return app(TenantManager::class)->withinTenant($company, function () use ($class): array {
+        return app(TenantManager::class)->withinTenant($company, function () use ($class, $currency): array {
             $trip = TravelTrip::factory()->create(['status' => 'published', 'total_seats' => 40]);
             app(GenerateTripSeatsAction::class)->execute($trip);
 
@@ -72,6 +72,7 @@ class TravelRoundTripTest extends TestCase
                 'class_id' => $class->id,
                 'adult_price_minor' => 15000,
                 'child_price_minor' => 7500,
+                'currency' => $currency,
             ]);
 
             return ['trip' => $trip->refresh(), 'class' => $class];
@@ -117,6 +118,36 @@ class TravelRoundTripTest extends TestCase
         $this->assertStringStartsWith('RT-', $reference);
 
         // Deux réservations + un lien, aucune réservation orpheline.
+        $this->assertSame(2, app(TenantManager::class)->withinTenant($company, function (): int {
+            return TravelBooking::query()->count();
+        }));
+        $this->assertSame(1, app(TenantManager::class)->withinTenant($company, function (): int {
+            return TravelRoundTrip::query()->count();
+        }));
+    }
+
+    public function test_round_trip_keeps_a_separate_valid_currency_for_each_leg(): void
+    {
+        /** @var Company $company */
+        $company = Company::factory()->create(['country' => 'CM', 'currency' => 'XAF']);
+        $this->activateTravel($company);
+        $this->principal($company);
+
+        $outbound = $this->publishedTripWithPrice($company);
+        $return = $this->publishedTripWithPrice($company, $outbound['class'], 'EUR');
+
+        $this->postJson('/api/v1/travel/round-trips', [
+            'outbound_trip_id' => $outbound['trip']->id,
+            'return_trip_id' => $return['trip']->id,
+            'booking_source' => 'office',
+            'idempotency_key' => 'rt-currency-mismatch',
+            'passengers' => [
+                ['full_name' => 'Jean Dupont', 'age_category' => 'adult', 'class_id' => $outbound['class']->id],
+            ],
+        ])->assertStatus(201)
+            ->assertJsonPath('data.outbound.currency', 'XAF')
+            ->assertJsonPath('data.return.currency', 'EUR');
+
         $this->assertSame(2, app(TenantManager::class)->withinTenant($company, function (): int {
             return TravelBooking::query()->count();
         }));

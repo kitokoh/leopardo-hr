@@ -18,6 +18,7 @@ use App\Modules\TravelAgency\Domain\Models\TravelTrip;
 use App\Modules\TravelAgency\Domain\Models\TravelTripPrice;
 use App\Modules\TravelAgency\Domain\Models\TravelTripSeat;
 use App\Modules\TravelAgency\Domain\Models\TravelVehicle;
+use App\Modules\TravelAgency\Domain\Support\TravelCurrencyPolicy;
 use App\Modules\TravelAgency\Infrastructure\Services\Payment\PaymentGatewayRegistry;
 use App\Modules\TravelAgency\Infrastructure\Services\TravelMarketplaceService;
 use App\Modules\TravelAgency\Interfaces\Api\V1\Requests\InitiateTravelMarketplacePaymentRequest;
@@ -319,17 +320,12 @@ class TravelMarketplaceController extends Controller
         $route = $trip->route;
         $prices = $trip->prices;
 
-        // A scalar minimum is meaningful only when every eligible adult fare
-        // uses the same currency. Comparing 25 EUR with 2500 XAF would invent
-        // a winner based on the storage exponent, not on a conversion.
-        $adultPrices = $prices
-            ->filter(fn (TravelTripPrice $price): bool => (int) $price->adult_price_minor > 0)
-            ->values();
-        $currencies = $adultPrices
-            ->map(fn (TravelTripPrice $price): string => strtoupper((string) $price->currency))
-            ->unique()
-            ->values();
-        $singleCurrency = $currencies->count() === 1 ? $currencies->first() : null;
+        // A historical fare set with unknown, invalid or mixed currencies is
+        // omitted entirely. Its individual rows must not leak into cards or
+        // structured data as if the amounts were comparable.
+        $singleCurrency = TravelCurrencyPolicy::commonPriceCurrency($prices);
+        $displayPrices = $singleCurrency === null ? $prices->take(0) : $prices;
+        $adultPrices = $displayPrices->values();
 
         return [
             'id' => $trip->id,
@@ -343,7 +339,7 @@ class TravelMarketplaceController extends Controller
             'available_seats' => (int) ($trip->getAttribute('available_seats') ?? 0),
             'origin_city' => $this->cityPayload($route?->originCity?->name, $route?->originCity?->country_iso2),
             'destination_city' => $this->cityPayload($route?->destinationCity?->name, $route?->destinationCity?->country_iso2),
-            'prices' => $prices->map(fn (TravelTripPrice $price): array => [
+            'prices' => $displayPrices->map(fn (TravelTripPrice $price): array => [
                 'class_id' => $price->class_id,
                 'adult_price_minor' => $price->adult_price_minor,
                 'child_price_minor' => $price->child_price_minor,

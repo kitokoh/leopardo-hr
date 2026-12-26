@@ -3340,18 +3340,6 @@ parameters:
 			path: app/Modules/TravelAgency/Interfaces/Api/V1/Controllers/TravelQuizController.php
 
 		-
-			message: '#^Parameter \#1 \$companyId of method App\\Modules\\TravelAgency\\Infrastructure\\Services\\TravelCurrencyService\:\:convert\(\) expects string, string\|null given\.$#'
-			identifier: argument.type
-			count: 2
-			path: app/Modules/TravelAgency/Interfaces/Api/V1/Controllers/TravelShopController.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>currency" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Modules/TravelAgency/Interfaces/Api/V1/Controllers/TravelShopController.php
-
-		-
 			message: '#^Method App\\Modules\\TravelAgency\\Interfaces\\Api\\V1\\Controllers\\TravelTouristSiteController\:\:payload\(\) return type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1

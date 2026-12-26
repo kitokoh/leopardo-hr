@@ -69,6 +69,35 @@ final class CreateRoundTripAction
             $actor,
             $idempotencyKey,
         ): TravelRoundTrip {
+            // Lock both trips in stable ID order and qualify both complete fare
+            // sets before creating either leg. Each booking has one currency;
+            // the two separate legs may use different currencies.
+            $lockedTrips = TravelTrip::query()
+                ->whereIn('id', [$outboundTrip->id, $returnTrip->id])
+                ->orderBy('id')
+                ->lockForUpdate()
+                ->get()
+                ->keyBy('id');
+            /** @var TravelTrip|null $lockedOutbound */
+            $lockedOutbound = $lockedTrips->get($outboundTrip->id);
+            /** @var TravelTrip|null $lockedReturn */
+            $lockedReturn = $lockedTrips->get($returnTrip->id);
+            if (! $lockedOutbound instanceof TravelTrip || ! $lockedReturn instanceof TravelTrip
+                || $lockedOutbound->status->value !== 'published'
+                || $lockedReturn->status->value !== 'published') {
+                abort(409, __('travel.pricing.round_trip_requires_published'));
+            }
+
+            $outboundCurrency = \App\Modules\TravelAgency\Domain\Support\TravelCurrencyPolicy::commonPriceCurrency(
+                $lockedOutbound->prices()->orderBy('class_id')->lockForUpdate()->get()
+            );
+            $returnCurrency = \App\Modules\TravelAgency\Domain\Support\TravelCurrencyPolicy::commonPriceCurrency(
+                $lockedReturn->prices()->orderBy('class_id')->lockForUpdate()->get()
+            );
+            if ($outboundCurrency === null || $returnCurrency === null) {
+                abort(422, __('travel.pricing.round_trip_fare_set_invalid'));
+            }
+
             $outbound = $this->createBooking->execute(
                 trip: $outboundTrip,
                 passengers: $passengers,

@@ -8,9 +8,11 @@ use App\Core\Auth\Domain\Models\Employee;
 use App\Core\Tenant\Domain\Models\Company;
 use App\Core\Tenant\TenantManager;
 use App\Modules\TravelAgency\Domain\Enums\TripStatus;
+use App\Modules\TravelAgency\Domain\Models\TravelClass;
 use App\Modules\TravelAgency\Domain\Models\TravelOutboxEvent;
 use App\Modules\TravelAgency\Domain\Models\TravelRoute;
 use App\Modules\TravelAgency\Domain\Models\TravelTrip;
+use App\Modules\TravelAgency\Domain\Models\TravelTripPrice;
 use Laravel\Sanctum\Sanctum;
 use Tests\RefreshTenantDatabase;
 use Tests\TestCase;
@@ -54,7 +56,15 @@ class TravelTripWorkflowTest extends TestCase
         $this->principal($company);
 
         $tripId = app(TenantManager::class)->withinTenant($company, function (): int {
-            return TravelTrip::factory()->create(['status' => 'draft'])->id;
+            $trip = TravelTrip::factory()->create(['status' => 'draft']);
+            TravelTripPrice::factory()->create([
+                'trip_id' => $trip->id,
+                'class_id' => TravelClass::factory()->create()->id,
+                'adult_price_minor' => 15000,
+                'currency' => 'XAF',
+            ]);
+
+            return $trip->id;
         });
 
         $this->postJson("/api/v1/travel/trips/{$tripId}/publish")
@@ -67,6 +77,50 @@ class TravelTripWorkflowTest extends TestCase
                 ->where('event_type', 'travel.trip.published.v1')
                 ->count();
         }));
+    }
+
+    public function test_publish_rejects_mixed_currency_fares_without_emitting_event(): void
+    {
+        /** @var Company $company */
+        $company = Company::factory()->create(['country' => 'CM', 'currency' => 'XAF']);
+        $this->activateTravel($company);
+        $this->principal($company);
+
+        $tripId = app(TenantManager::class)->withinTenant($company, function (): int {
+            $trip = TravelTrip::factory()->create(['status' => 'draft']);
+            foreach (['XAF', 'EUR'] as $currency) {
+                TravelTripPrice::factory()->create([
+                    'trip_id' => $trip->id,
+                    'class_id' => TravelClass::factory()->create()->id,
+                    'adult_price_minor' => 15000,
+                    'currency' => $currency,
+                ]);
+            }
+
+            return $trip->id;
+        });
+
+        $this->postJson("/api/v1/travel/trips/{$tripId}/publish")->assertStatus(422);
+        $this->assertSame(0, app(TenantManager::class)->withinTenant($company, function (): int {
+            return TravelOutboxEvent::query()->where('event_type', 'travel.trip.published.v1')->count();
+        }));
+        $this->assertSame('draft', app(TenantManager::class)->withinTenant($company, function () use ($tripId): string {
+            return TravelTrip::query()->findOrFail($tripId)->status->value;
+        }));
+    }
+
+    public function test_publish_rejects_empty_fare_set(): void
+    {
+        /** @var Company $company */
+        $company = Company::factory()->create(['country' => 'CM', 'currency' => 'XAF']);
+        $this->activateTravel($company);
+        $this->principal($company);
+
+        $tripId = app(TenantManager::class)->withinTenant($company, function (): int {
+            return TravelTrip::factory()->create(['status' => 'draft'])->id;
+        });
+
+        $this->postJson("/api/v1/travel/trips/{$tripId}/publish")->assertStatus(422);
     }
 
     public function test_publish_is_idempotent(): void
@@ -149,7 +203,15 @@ class TravelTripWorkflowTest extends TestCase
         $this->principal($companyA);
 
         $tripId = app(TenantManager::class)->withinTenant($companyA, function (): int {
-            return TravelTrip::factory()->create(['status' => 'draft'])->id;
+            $trip = TravelTrip::factory()->create(['status' => 'draft']);
+            TravelTripPrice::factory()->create([
+                'trip_id' => $trip->id,
+                'class_id' => TravelClass::factory()->create()->id,
+                'adult_price_minor' => 15000,
+                'currency' => 'XAF',
+            ]);
+
+            return $trip->id;
         });
 
         $this->postJson("/api/v1/travel/trips/{$tripId}/publish")->assertOk();

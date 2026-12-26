@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\TravelAgency\Interfaces\Api\V1\Requests;
 
+use App\Modules\TravelAgency\Domain\Support\TravelCurrencyPolicy;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -39,7 +40,7 @@ class StoreTravelTripPriceRequest extends FormRequest
             ],
             'adult_price_minor' => ['required', 'integer', 'min:1'],
             'child_price_minor' => ['nullable', 'integer', 'min:1'],
-            'currency' => ['required', 'string', 'size:3'],
+            'currency' => ['required', 'string', 'size:3', 'regex:/^[A-Z]{3}$/', Rule::in(TravelCurrencyPolicy::supportedCurrencies())],
         ];
     }
 }

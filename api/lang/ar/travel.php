@@ -32,6 +32,15 @@ return [
     'marketplace' => [
         'booking_not_found' => 'حجز السوق غير موجود.',
     ],
+    'pricing' => [
+        'invalid_fare_set' => 'يجب أن تكون الأسعار موجبة ومدعومة وبعملة واحدة.',
+        'invalid_imported_fare_set' => 'يجب أن تكون الأسعار المستوردة موجبة ومدعومة وبعملة واحدة.',
+        'imported_fare_set_unqualifiable' => 'الأسعار المستوردة لا تشكل مجموعة أسعار صالحة للتقييم.',
+        'published_trip_sync_blocked' => 'يجب إلغاء الرحلة المنشورة قبل مزامنتها.',
+        'round_trip_fare_set_invalid' => 'يجب أن تتضمن الرحلتان أسعارًا صالحة بعملة مدعومة.',
+        'round_trip_requires_published' => 'يجب نشر الرحلتين قبل حجز رحلة ذهاب وعودة.',
+        'sync_does_not_publish' => 'المزامنة لا تنشر الرحلات؛ استخدم مسار النشر.',
+    ],
     'hotel' => [
         'departure_after_arrival' => 'يجب أن يكون تاريخ المغادرة بعد تاريخ الوصول.',
         'room_unavailable' => 'الغرفة غير متاحة في :date: لا توجد إتاحة كافية.',

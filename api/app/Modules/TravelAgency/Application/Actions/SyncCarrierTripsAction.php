@@ -95,7 +95,12 @@ final class SyncCarrierTripsAction
                         continue;
                     }
 
-                    $trip = $this->upsertTrip($company, $carrier, $tripData, $route);
+                    // Each imported trip is atomic inside the batch. A caught
+                    // currency failure must not leave half of its fare rows.
+                    $trip = DB::transaction(
+                        fn (): TravelTrip => $this->upsertTrip($company, $carrier, $tripData, $route),
+                        1,
+                    );
                     if ($trip->wasRecentlyCreated) {
                         $tripsCreated++;
                     } else {
@@ -151,7 +156,32 @@ final class SyncCarrierTripsAction
      */
     private function upsertTrip(Company $company, TravelCarrier $carrier, array $data, TravelRoute $route): TravelTrip
     {
+        $status = $data['status'] ?? TripStatus::SCHEDULED->value;
+        if (! in_array($status, [TripStatus::DRAFT->value, TripStatus::SCHEDULED->value], true)) {
+            throw new \RuntimeException(__('travel.pricing.sync_does_not_publish'));
+        }
+
+        $incomingCurrency = null;
+        foreach ($data['prices'] ?? [] as $priceData) {
+            $currency = $priceData['currency'];
+            $adultMinor = $priceData['adult_price_minor'];
+            $childMinor = $priceData['child_price_minor'] ?? null;
+            if (! \App\Modules\TravelAgency\Domain\Support\TravelCurrencyPolicy::isSupported($currency)
+                || $adultMinor < 1
+                || ($childMinor !== null && $childMinor < 1)
+                || ($incomingCurrency !== null && $incomingCurrency !== $currency)
+            ) {
+                throw new \RuntimeException(__('travel.pricing.invalid_imported_fare_set'));
+            }
+
+            $incomingCurrency = $currency;
+        }
+
         $trip = $this->findTripByExternalRef($company, $carrier, $data['external_ref']);
+
+        if ($trip instanceof TravelTrip && $trip->status === TripStatus::PUBLISHED) {
+            throw new \RuntimeException(__('travel.pricing.published_trip_sync_blocked'));
+        }
 
         $attributes = [
             'code' => $data['code'] ?? $data['external_ref'],
@@ -162,7 +192,7 @@ final class SyncCarrierTripsAction
             'arrival_time' => $data['arrival_time'],
             'means_of_transport' => $data['means_of_transport'] ?? MeansOfTransport::BUS->value,
             'total_seats' => $data['total_seats'] ?? 40,
-            'status' => $data['status'] ?? TripStatus::SCHEDULED->value,
+            'status' => $status,
             'external_ref' => $data['external_ref'],
             'external_carrier_code' => $carrier->code,
         ];
@@ -176,6 +206,11 @@ final class SyncCarrierTripsAction
 
         foreach ($data['prices'] ?? [] as $priceData) {
             $this->upsertPrice($company, $trip, $priceData);
+        }
+
+        if (($data['prices'] ?? []) !== []
+            && \App\Modules\TravelAgency\Domain\Support\TravelCurrencyPolicy::commonPriceCurrency($trip->prices()->get()) === null) {
+            throw new \RuntimeException(__('travel.pricing.imported_fare_set_unqualifiable'));
         }
 
         return $trip;
@@ -222,6 +257,7 @@ final class SyncCarrierTripsAction
             ->where('company_id', $company->id)
             ->where('external_ref', $externalRef)
             ->where('external_carrier_code', $carrier->code)
+            ->lockForUpdate()
             ->first();
 
         return $trip;

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\TravelAgency\Infrastructure\Services;
 
 use App\Modules\TravelAgency\Domain\Models\TravelCurrencyRate;
+use App\Modules\TravelAgency\Domain\Support\TravelCurrencyPolicy;
 use Carbon\CarbonImmutable;
 
 /**
@@ -17,11 +18,11 @@ use Carbon\CarbonImmutable;
  * (colonnes `base_currency` / `quote_currency` / `rate` flottant) a été
  * supprimé : un taux configuré via l'API est désormais visible partout.
  *
- * Conversion en math entière — aucun flottant intermédiaire :
- * - paire directe : `montant_minor × rate_minor / 10000` ;
- * - paire inverse (#8168, critère TRAVEL-805 « paire inverse supportée ») :
- *   `montant_minor × 10000 / rate_minor` — la conversion inverse utilise le
- *   taux entier stocké, sans représentation flottante de `1 / rate`.
+ * Conversion en math entière — aucun flottant intermédiaire. `rate_minor`
+ * représente le ratio entre unités majeures multiplié par RATE_SCALE ; les
+ * exposants ISO 4217 source et cible sont donc intégrés à la conversion.
+ * La paire inverse utilise le taux entier stocké, sans représentation
+ * flottante de `1 / rate`.
  *
  * Le taux applicable est celui dont la période [valid_from, valid_to]
  * contient la date demandée (valid_to NULL = période ouverte) ; la paire
@@ -44,6 +45,12 @@ final class TravelCurrencyConverter
         $fromCurrency = strtoupper($fromCurrency);
         $toCurrency = strtoupper($toCurrency);
 
+        $sourceExponent = TravelCurrencyPolicy::exponent($fromCurrency);
+        $targetExponent = TravelCurrencyPolicy::exponent($toCurrency);
+        if ($amountMinor < 0 || $sourceExponent === null || $targetExponent === null) {
+            abort(422, 'Montant ou devise non pris en charge pour la conversion.');
+        }
+
         if ($fromCurrency === $toCurrency) {
             return [
                 'amount_minor' => $amountMinor,
@@ -64,9 +71,18 @@ final class TravelCurrencyConverter
             abort(422, 'Taux de change non renseigné pour cette période (rate_minor manquant).');
         }
 
+        // `rate_minor` is the major-unit ratio × RATE_SCALE. Convert through
+        // major units so currencies with exponent 0 or 3 retain the right
+        // number of minor units on both sides.
         $converted = $inverse
-            ? (int) round($amountMinor * TravelCurrencyRate::RATE_SCALE / $rateMinor)
-            : (int) round($amountMinor * $rateMinor / TravelCurrencyRate::RATE_SCALE);
+            ? $this->roundedRatio(
+                [$amountMinor, TravelCurrencyRate::RATE_SCALE, 10 ** $targetExponent],
+                [$rateMinor, 10 ** $sourceExponent],
+            )
+            : $this->roundedRatio(
+                [$amountMinor, $rateMinor, 10 ** $targetExponent],
+                [TravelCurrencyRate::RATE_SCALE, 10 ** $sourceExponent],
+            );
 
         return [
             'amount_minor' => $converted,
@@ -121,6 +137,63 @@ final class TravelCurrencyConverter
         return $date !== null
             ? CarbonImmutable::parse($date)->toDateString()
             : CarbonImmutable::today()->toDateString();
+    }
+
+    /**
+     * Rounded integer division with factor cancellation before multiplication.
+     * Overflows fail closed instead of silently turning into a float.
+     *
+     * @param  list<int>  $numeratorFactors
+     * @param  list<int>  $denominatorFactors
+     */
+    private function roundedRatio(array $numeratorFactors, array $denominatorFactors): int
+    {
+        foreach ($numeratorFactors as $numeratorIndex => $numeratorFactor) {
+            foreach ($denominatorFactors as $denominatorIndex => $denominatorFactor) {
+                $divisor = $this->greatestCommonDivisor($numeratorFactor, $denominatorFactor);
+                if ($divisor > 1) {
+                    $numeratorFactors[$numeratorIndex] = intdiv($numeratorFactor, $divisor);
+                    $denominatorFactors[$denominatorIndex] = intdiv($denominatorFactor, $divisor);
+                    $numeratorFactor = $numeratorFactors[$numeratorIndex];
+                }
+            }
+        }
+
+        $numerator = $this->safeProduct($numeratorFactors);
+        $denominator = $this->safeProduct($denominatorFactors);
+        if ($denominator < 1) {
+            abort(422, 'Taux de conversion non qualifiable.');
+        }
+
+        $quotient = intdiv($numerator, $denominator);
+        $remainder = $numerator % $denominator;
+        $roundingThreshold = intdiv($denominator, 2) + ($denominator % 2);
+
+        return $remainder >= $roundingThreshold ? $quotient + 1 : $quotient;
+    }
+
+    /** @param  list<int>  $factors */
+    private function safeProduct(array $factors): int
+    {
+        $product = 1;
+        foreach ($factors as $factor) {
+            if ($factor < 0 || ($factor !== 0 && $product > intdiv(PHP_INT_MAX, $factor))) {
+                abort(422, 'Montant converti hors limites.');
+            }
+
+            $product *= $factor;
+        }
+
+        return $product;
+    }
+
+    private function greatestCommonDivisor(int $left, int $right): int
+    {
+        while ($right !== 0) {
+            [$left, $right] = [$right, $left % $right];
+        }
+
+        return abs($left);
     }
 
     /**

@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Modules\TravelAgency\Interfaces\Api\V1\Requests;
 
+use App\Modules\TravelAgency\Domain\Support\TravelCurrencyPolicy;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 /**
  * TRAVEL-807 (#6086) — Synchronisation d'un trajet transporteur (API
@@ -40,13 +42,13 @@ class SyncCarrierTripRequest extends FormRequest
             'arrival_time' => ['nullable', 'date_format:H:i:s'],
             'means_of_transport' => ['nullable', 'string', 'max:30'],
             'total_seats' => ['required', 'integer', 'min:1', 'max:200'],
-            'status' => ['nullable', 'string', 'max:20'],
+            'status' => ['nullable', 'string', Rule::in(['draft', 'scheduled'])],
             'prices' => ['nullable', 'array', 'max:10'],
             'prices.*.class_id' => ['nullable', 'integer', 'exists:travel_classes,id'],
             'prices.*.class_code' => ['nullable', 'string', 'max:40'],
             'prices.*.adult_price_minor' => ['required', 'integer', 'min:0'],
             'prices.*.child_price_minor' => ['nullable', 'integer', 'min:0'],
-            'prices.*.currency' => ['nullable', 'string', 'size:3'],
+            'prices.*.currency' => ['required', 'string', 'size:3', 'regex:/^[A-Z]{3}$/', Rule::in(TravelCurrencyPolicy::supportedCurrencies())],
         ];
     }
 }
