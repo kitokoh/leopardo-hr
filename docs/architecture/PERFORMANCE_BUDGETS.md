@@ -186,10 +186,12 @@ Les libellés « référentiel », « agrégat » et « export » sont des hypot
 - PlatformAiSettingsController::index : PlatformAiSettingsCatalog::all() est en mémoire. La source repository->all() doit garder son propre contrat.
 - PlatformCountryDefaultsController::__invoke, SupportedCountryController::index et PublicHolidayController::validatePayload lisent CountryDefaults::all(), un catalogue de référence.
 - PlatformEmailTemplateController::index transforme EmailTemplateRegistry::all(), registre statique de modèles.
+- TravelCustomerAccountController::bookings : le `Company::get()` ne charge que les agences uniques des réservations déjà paginées (20 par défaut, 50 maximum); sa cardinalité est bornée par la page, pas par l’historique complet.
 
 ### Tranche TravelAgency (#10718)
 
 - `GET /travel/advert-positions` renvoie des pages curseur de 50, triées par code puis ID; le dashboard suit chaque curseur pour conserver toute la liste. Le test ajouté couvre 64 positions, l’ordre, la non-perte et l’isolation société. Types, tarifs et annonces restent à qualifier.
+- `GET /public/travel/marketplace/account/bookings` renvoie 20 réservations par défaut, au plus 50, triées par date puis ID. Le compte client expose les pages suivantes; le test couvre 21 réservations cross-agences sur deux pages, un ordre stable et l’absence de doublon ou perte.
 
 ### Suites restantes
 

@@ -26,7 +26,8 @@ import { formatPrice } from '../../kernel/domain/money';
 import { restoreSession, persistSession, forgetSession } from '../../retail/application/load-buyer-session';
 import type { BuyerSession } from '../../retail/domain/buyer';
 import { loginBuyer, logoutBuyer, registerBuyer, AccountApiError } from '../../retail/infrastructure/account-gateway';
-import { fetchMyBookings, type CustomerBooking } from '../infrastructure/account-gateway';
+import { getSurfaceCopy } from '../../copy/surfaces-copy';
+import { fetchMyBookings, type CustomerBookingPage } from '../infrastructure/account-gateway';
 import { TRAVEL_ACCOUNT_COPY as C, TRAVEL_BOOKING_COPY } from '../../copy/retail-copy';
 
 type Mode = 'login' | 'register';
@@ -40,10 +41,12 @@ const INPUT_STYLE = {
   fontSize: '0.88rem',
 } as const;
 
-export function TravelerAccountSurface({ identity }: { identity: SurfaceIdentity }) {
+export function TravelerAccountSurface({ identity, locale }: { identity: SurfaceIdentity; locale?: string }) {
+  const shared = getSurfaceCopy(locale).shared;
   const [ready, setReady] = useState(false);
   const [session, setSession] = useState<BuyerSession | null>(null);
-  const [bookings, setBookings] = useState<CustomerBooking[] | null>(null);
+  const [bookings, setBookings] = useState<CustomerBookingPage | null>(null);
+  const [bookingPageLoading, setBookingPageLoading] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [mode, setMode] = useState<Mode>('login');
   const [name, setName] = useState('');
@@ -52,18 +55,21 @@ export function TravelerAccountSurface({ identity }: { identity: SurfaceIdentity
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const loadBookings = useCallback(async () => {
+  const loadBookings = useCallback(async (page = 1) => {
     setLoadError(null);
+    setBookingPageLoading(true);
 
-    const result = await fetchMyBookings();
+    try {
+      const result = await fetchMyBookings(page);
 
-    if (result === null) {
-      setLoadError(TRAVEL_BOOKING_COPY.loadFailed);
-
-      return;
+      if (result === null) {
+        setLoadError(TRAVEL_BOOKING_COPY.loadFailed);
+      } else {
+        setBookings(result);
+      }
+    } finally {
+      setBookingPageLoading(false);
     }
-
-    setBookings(result);
   }, []);
 
   useEffect(() => {
@@ -126,6 +132,7 @@ export function TravelerAccountSurface({ identity }: { identity: SurfaceIdentity
     forgetSession();
     setSession(null);
     setBookings(null);
+    setLoadError(null);
   };
 
   if (!ready) {
@@ -289,13 +296,13 @@ export function TravelerAccountSurface({ identity }: { identity: SurfaceIdentity
           <p style={{ margin: '0.4rem 0 0', fontSize: '0.82rem', color: '#78716C' }}>
             Chargement…
           </p>
-        ) : bookings.length === 0 ? (
+        ) : bookings.items.length === 0 ? (
           <p style={{ margin: '0.4rem 0 0', fontSize: '0.82rem', color: '#78716C' }}>
             Aucune réservation pour l&apos;instant. <Link href="/billets">Rechercher un trajet</Link>
           </p>
         ) : (
           <ul style={{ margin: '0.5rem 0 0', padding: 0, listStyle: 'none', display: 'grid', gap: '0.5rem' }}>
-            {bookings.map((booking) => (
+            {bookings.items.map((booking) => (
               <li
                 key={booking.reference}
                 style={{ borderTop: '1px solid #F5F5F4', paddingTop: '0.5rem' }}
@@ -327,6 +334,62 @@ export function TravelerAccountSurface({ identity }: { identity: SurfaceIdentity
             ))}
           </ul>
         )}
+
+        {bookings !== null && bookings.lastPage > 1 ? (
+          <nav
+            aria-label={shared.pageOf.replace('{page}', String(bookings.currentPage)).replace('{last}', String(bookings.lastPage))}
+            aria-busy={bookingPageLoading}
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: '0.75rem',
+              marginTop: '0.9rem',
+            }}
+          >
+            <button
+              type="button"
+              aria-label={shared.previousPage}
+              disabled={bookingPageLoading || bookings.currentPage <= 1}
+              onClick={() => void loadBookings(bookings.currentPage - 1)}
+              style={{
+                padding: '0.5rem 0.75rem',
+                borderRadius: '0.6rem',
+                border: `1px solid ${identity.palette.muted}55`,
+                background: identity.palette.surface,
+                color: identity.palette.onSurface,
+                fontSize: '0.8rem',
+                fontWeight: 600,
+                cursor: bookingPageLoading || bookings.currentPage <= 1 ? 'not-allowed' : 'pointer',
+                opacity: bookingPageLoading || bookings.currentPage <= 1 ? 0.55 : 1,
+              }}
+            >
+              ← {shared.previousPage}
+            </button>
+            <span aria-live="polite" style={{ fontSize: '0.8rem', color: identity.palette.muted }}>
+              {shared.pageOf.replace('{page}', String(bookings.currentPage)).replace('{last}', String(bookings.lastPage))}
+            </span>
+            <button
+              type="button"
+              aria-label={shared.nextPage}
+              disabled={bookingPageLoading || bookings.currentPage >= bookings.lastPage}
+              onClick={() => void loadBookings(bookings.currentPage + 1)}
+              style={{
+                padding: '0.5rem 0.75rem',
+                borderRadius: '0.6rem',
+                border: `1px solid ${identity.palette.muted}55`,
+                background: identity.palette.surface,
+                color: identity.palette.onSurface,
+                fontSize: '0.8rem',
+                fontWeight: 600,
+                cursor: bookingPageLoading || bookings.currentPage >= bookings.lastPage ? 'not-allowed' : 'pointer',
+                opacity: bookingPageLoading || bookings.currentPage >= bookings.lastPage ? 0.55 : 1,
+              }}
+            >
+              {shared.nextPage} →
+            </button>
+          </nav>
+        ) : null}
       </SurfaceCard>
     </div>
   );
