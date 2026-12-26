@@ -13,7 +13,6 @@ use App\Modules\TravelAgency\Domain\Models\TravelClass;
 use App\Modules\TravelAgency\Domain\Models\TravelRoute;
 use App\Modules\TravelAgency\Domain\Models\TravelTrip;
 use App\Modules\TravelAgency\Domain\Models\TravelTripPrice;
-use App\Modules\TravelAgency\Domain\Support\TravelCurrencyPolicy;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -168,7 +167,7 @@ final class SyncCarrierTripsAction
             $adultMinor = $priceData['adult_price_minor'] ?? null;
             $childMinor = $priceData['child_price_minor'] ?? null;
             if (! is_string($currency)
-                || ! TravelCurrencyPolicy::isSupported($currency)
+                || ! \App\Modules\TravelAgency\Domain\Support\TravelCurrencyPolicy::isSupported($currency)
                 || ! is_int($adultMinor)
                 || $adultMinor < 1
                 || ($childMinor !== null && (! is_int($childMinor) || $childMinor < 1))
@@ -212,7 +211,7 @@ final class SyncCarrierTripsAction
         }
 
         if (($data['prices'] ?? []) !== []
-            && TravelCurrencyPolicy::commonPriceCurrency($trip->prices()->get()) === null) {
+            && \App\Modules\TravelAgency\Domain\Support\TravelCurrencyPolicy::commonPriceCurrency($trip->prices()->get()) === null) {
             throw new \RuntimeException(__('travel.pricing.imported_fare_set_unqualifiable'));
         }
 

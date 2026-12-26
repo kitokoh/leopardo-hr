@@ -7,7 +7,6 @@ namespace App\Modules\TravelAgency\Application\Actions;
 use App\Core\Auth\Domain\Models\Employee;
 use App\Modules\TravelAgency\Domain\Enums\TripStatus;
 use App\Modules\TravelAgency\Domain\Models\TravelTrip;
-use App\Modules\TravelAgency\Domain\Support\TravelCurrencyPolicy;
 use App\Modules\TravelAgency\Infrastructure\Services\TravelOutboxPublisher;
 use Illuminate\Support\Facades\DB;
 
@@ -45,7 +44,7 @@ final class PublishTripAction
                 ->lockForUpdate()
                 ->get();
 
-            if (TravelCurrencyPolicy::commonPriceCurrency($prices) === null) {
+            if (\App\Modules\TravelAgency\Domain\Support\TravelCurrencyPolicy::commonPriceCurrency($prices) === null) {
                 abort(422, __('travel.pricing.invalid_fare_set'));
             }
 

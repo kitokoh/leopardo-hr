@@ -9,7 +9,6 @@ use App\Modules\TravelAgency\Domain\Enums\BookingSource;
 use App\Modules\TravelAgency\Domain\Models\TravelBooking;
 use App\Modules\TravelAgency\Domain\Models\TravelRoundTrip;
 use App\Modules\TravelAgency\Domain\Models\TravelTrip;
-use App\Modules\TravelAgency\Domain\Support\TravelCurrencyPolicy;
 use App\Modules\TravelAgency\Infrastructure\Services\TravelOutboxPublisher;
 use Illuminate\Support\Facades\DB;
 
@@ -89,10 +88,10 @@ final class CreateRoundTripAction
                 abort(409, __('travel.pricing.round_trip_requires_published'));
             }
 
-            $outboundCurrency = TravelCurrencyPolicy::commonPriceCurrency(
+            $outboundCurrency = \App\Modules\TravelAgency\Domain\Support\TravelCurrencyPolicy::commonPriceCurrency(
                 $lockedOutbound->prices()->orderBy('class_id')->lockForUpdate()->get()
             );
-            $returnCurrency = TravelCurrencyPolicy::commonPriceCurrency(
+            $returnCurrency = \App\Modules\TravelAgency\Domain\Support\TravelCurrencyPolicy::commonPriceCurrency(
                 $lockedReturn->prices()->orderBy('class_id')->lockForUpdate()->get()
             );
             if ($outboundCurrency === null || $returnCurrency === null) {
