@@ -14,6 +14,7 @@ export {
   isBookable,
   seatsLabel,
   tripRoute,
+  tripPriceMajorAmount,
   type Trip,
 } from './domain/trip';
 export { TRAVEL_SURFACE } from './identity/travel-identity';

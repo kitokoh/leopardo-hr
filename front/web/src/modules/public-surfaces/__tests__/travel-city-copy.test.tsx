@@ -12,7 +12,7 @@ const expected = {
 };
 const result: TravelSurfaceResult = {
   cards: [], failed: false, invalidSelection: false, originCityId: 10,
-  cities: [{ id: 10, name: 'Fixture', country_iso2: 'FR', region: null }],
+  cities: [{ id: 10, name: 'Fixture', country_iso2: 'FR', region: null }], pagination: null,
 };
 
 test.each(Object.entries(expected))('Voyage catalogue %s contains all four messages and renders locale-safe GET', (locale, words) => {

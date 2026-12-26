@@ -20,11 +20,12 @@ use App\Modules\TravelAgency\Domain\Models\TravelTripSeat;
 use App\Modules\TravelAgency\Domain\Models\TravelVehicle;
 use App\Modules\TravelAgency\Infrastructure\Services\Payment\PaymentGatewayRegistry;
 use App\Modules\TravelAgency\Infrastructure\Services\TravelMarketplaceService;
+use App\Modules\TravelAgency\Interfaces\Api\V1\Requests\InitiateTravelMarketplacePaymentRequest;
+use App\Modules\TravelAgency\Interfaces\Api\V1\Requests\SearchTravelMarketplaceTripsRequest;
 use App\Modules\TravelAgency\Interfaces\Api\V1\Requests\StoreTravelMarketplaceBookingRequest;
 use App\Modules\TravelAgency\Interfaces\Api\V1\Resources\TravelBookingResource;
 use Closure;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -63,19 +64,15 @@ class TravelMarketplaceController extends Controller
     /**
      * Recherche agrégée cross-tenant des trajets publiés.
      */
-    public function search(Request $request): JsonResponse
+    public function search(SearchTravelMarketplaceTripsRequest $request): JsonResponse
     {
-        $filters = $request->validate([
-            'origin_city_id' => ['nullable', 'integer'],
-            'destination_city_id' => ['nullable', 'integer'],
-            'date' => ['nullable', 'date_format:Y-m-d'],
-            'per_page' => ['nullable', 'integer', 'min:1', 'max:50'],
-        ]);
+        $filters = $request->validated();
 
         $trips = $this->marketplace->searchTrips(
             originCityId: isset($filters['origin_city_id']) ? (int) $filters['origin_city_id'] : null,
             destinationCityId: isset($filters['destination_city_id']) ? (int) $filters['destination_city_id'] : null,
             date: isset($filters['date']) ? (string) $filters['date'] : null,
+            page: isset($filters['page']) ? (int) $filters['page'] : 1,
             perPage: isset($filters['per_page']) ? (int) $filters['per_page'] : 20,
         );
 
@@ -215,13 +212,9 @@ class TravelMarketplaceController extends Controller
      * cross-tenant est un 404 fail-closed, pattern `EnsurePublicShopAccess`),
      * puis même contrat idempotent que la boutique (TRAVEL-1002/#6115).
      */
-    public function initiatePayment(Request $request, PaymentGatewayRegistry $gateways): JsonResponse
+    public function initiatePayment(InitiateTravelMarketplacePaymentRequest $request, PaymentGatewayRegistry $gateways): JsonResponse
     {
-        $data = $request->validate([
-            'booking_reference' => ['required', 'string', 'max:40'],
-            'provider_code' => ['required', 'string', 'in:cash,pvit,momo,card'],
-            'idempotency_key' => ['required', 'string', 'max:255'],
-        ]);
+        $data = $request->validated();
 
         $eligible = $this->marketplace->eligibleCompanyIds();
 
@@ -326,9 +319,17 @@ class TravelMarketplaceController extends Controller
         $route = $trip->route;
         $prices = $trip->prices;
 
+        // A scalar minimum is meaningful only when every eligible adult fare
+        // uses the same currency. Comparing 25 EUR with 2500 XAF would invent
+        // a winner based on the storage exponent, not on a conversion.
         $adultPrices = $prices
-            ->map(fn (TravelTripPrice $price): int => (int) $price->adult_price_minor)
-            ->filter(fn (int $amount): bool => $amount > 0);
+            ->filter(fn (TravelTripPrice $price): bool => (int) $price->adult_price_minor > 0)
+            ->values();
+        $currencies = $adultPrices
+            ->map(fn (TravelTripPrice $price): string => strtoupper((string) $price->currency))
+            ->unique()
+            ->values();
+        $singleCurrency = $currencies->count() === 1 ? $currencies->first() : null;
 
         return [
             'id' => $trip->id,
@@ -348,8 +349,10 @@ class TravelMarketplaceController extends Controller
                 'child_price_minor' => $price->child_price_minor,
                 'currency' => $price->currency,
             ])->values()->all(),
-            'price_from_minor' => $adultPrices->isEmpty() ? null : $adultPrices->min(),
-            'currency' => $prices->first()?->currency,
+            'price_from_minor' => $singleCurrency === null
+                ? null
+                : $adultPrices->min(fn (TravelTripPrice $price): int => (int) $price->adult_price_minor),
+            'currency' => $singleCurrency,
             // #8645 — disposition des sièges du véhicule affecté. Le plan public
             // ne doit pas déduire 2+2/2+1 de la capacité. Purement géométrique
             // (entiers) : aucune donnée personnelle, aucun identifiant interne.

@@ -29,9 +29,9 @@ import { THEME_SCRIPT } from './ThemeToggle';
  * - Il ne remplace pas le layout racine : `lang`/`dir`, la CSP, le bandeau de
  *   consentement et les JSON-LD d'organisation restent posés une seule fois
  *   par `src/app/layout.tsx`.
- * - Il ne pose pas de `<main>` : le layout racine en fournit déjà un
- *   (`<main id="main-content">`). Un second `<main>` imbriqué est invalide en
- *   HTML et casse la navigation par repères des lecteurs d'écran.
+ * - Il ne pose pas de `<main>` : le composant de page garde la responsabilité
+ *   de son repère principal, sans qu'un landmark supplémentaire soit
+ *   imbriqué par le chrome.
  * - Il n'ajoute aucun appel API : le chrome est purement statique.
  *
  * ## Thème clair / sombre (#9357)

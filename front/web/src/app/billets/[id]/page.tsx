@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation';
 import { normalizeLocale } from '@/lib/i18n';
 import { JsonLd } from '@/components/JsonLd';
 import { TRAVEL_SURFACE, TripDetailSurface, loadTripDetailView,
-  surfaceUrl,
+  surfaceUrl, tripPriceMajorAmount,
 } from '@/modules/public-surfaces';
 
 /**
@@ -58,6 +58,8 @@ export default async function TripPage({ params, searchParams }: TripPageProps) 
     notFound();
   }
 
+  const price = tripPriceMajorAmount(view.trip.priceMinor, view.trip.currency);
+
   const jsonLd: Record<string, unknown> = {
     '@context': 'https://schema.org',
     '@type': 'BusTrip',
@@ -66,11 +68,11 @@ export default async function TripPage({ params, searchParams }: TripPageProps) 
     ...(view.trip.departureAt ? { departureTime: view.trip.departureAt } : {}),
     ...(view.trip.arrivalAt ? { arrivalTime: view.trip.arrivalAt } : {}),
     provider: { '@type': 'Organization', name: TRAVEL_SURFACE.displayName },
-    ...(view.priceLabel !== null && view.trip.priceMinor !== null
+    ...(view.priceLabel !== null && price !== null
       ? {
           offers: {
             '@type': 'Offer',
-            price: (view.trip.priceMinor / 100).toFixed(2),
+            price,
             priceCurrency: view.trip.currency ?? 'EUR',
             availability: view.bookable
               ? 'https://schema.org/InStock'

@@ -487,6 +487,31 @@ jobs:
           php-version: '8.4'
           tools: composer
 
+      - name: Resolve Composer cache directory
+        id: composer-cache-dir
+        working-directory: api
+        run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache Composer dependency archives
+        id: composer-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: ${{ steps.composer-cache-dir.outputs.dir }}
+          # #10778 : archives only, keyed by the exact public lockfile and PHP 8.4.
+          # No restore-keys and no vendor cache, so lock changes always miss closed.
+          key: composer-${{ runner.os }}-php84-${{ hashFiles('api/composer.lock') }}
+
+      - name: Report Composer cache result
+        env:
+          CACHE_HIT: ${{ steps.composer-cache.outputs.cache-hit }}
+        run: |
+          if [[ "${CACHE_HIT}" == "true" ]]; then
+            RESULT=hit
+          else
+            RESULT=miss
+          fi
+          echo "- Composer dependency archive cache: ${RESULT} (exact api/composer.lock; vendor is not cached)." >> "$GITHUB_STEP_SUMMARY"
+
       - name: Install dependencies
         working-directory: api
         run: composer install --no-interaction --prefer-dist --optimize-autoloader
@@ -557,6 +582,34 @@ jobs:
         with:
           php-version: '8.4'
           tools: composer
+
+      - name: Resolve Composer cache directory
+        if: needs.detect-changes.outputs.api_changed == 'true'
+        id: composer-cache-dir
+        working-directory: api
+        run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache Composer dependency archives
+        if: needs.detect-changes.outputs.api_changed == 'true'
+        id: composer-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: ${{ steps.composer-cache-dir.outputs.dir }}
+          # #10778 : archives only, keyed by the exact public lockfile and PHP 8.4.
+          # No restore-keys and no vendor cache, so lock changes always miss closed.
+          key: composer-${{ runner.os }}-php84-${{ hashFiles('api/composer.lock') }}
+
+      - name: Report Composer cache result
+        if: needs.detect-changes.outputs.api_changed == 'true'
+        env:
+          CACHE_HIT: ${{ steps.composer-cache.outputs.cache-hit }}
+        run: |
+          if [[ "${CACHE_HIT}" == "true" ]]; then
+            RESULT=hit
+          else
+            RESULT=miss
+          fi
+          echo "- Composer dependency archive cache: ${RESULT} (exact api/composer.lock; vendor is not cached)." >> "$GITHUB_STEP_SUMMARY"
 
       - name: Install dependencies
         if: needs.detect-changes.outputs.api_changed == 'true'

@@ -170,6 +170,8 @@ export interface SurfaceCopy {
     readonly all: string;
     readonly none: string;
     readonly invalid: string;
+    readonly results: string;
+    readonly viewTrip: string;
   };
   readonly verticals: Readonly<Record<SurfaceVertical, VerticalCopy>>;
 }
@@ -180,6 +182,8 @@ const FR: SurfaceCopy = {
     all: 'Toutes les villes desservies',
     none: 'Aucune ville proposée pour le moment.',
     invalid: 'La ville demandée ne figure pas dans la liste. Sélectionnez une ville proposée.',
+    results: 'Trajets proposés',
+    viewTrip: 'Voir le trajet',
   },
   shared: {
     noReviews: 'Pas encore d’avis',
@@ -339,6 +343,8 @@ const EN: SurfaceCopy = {
     all: 'All served cities',
     none: 'No cities are currently listed.',
     invalid: 'The requested city is not listed. Select a city from the list.',
+    results: 'Available trips',
+    viewTrip: 'View trip',
   },
   shared: {
     noReviews: 'No reviews yet',
@@ -498,6 +504,8 @@ const TR: SurfaceCopy = {
     all: 'Hizmet verilen tüm şehirler',
     none: 'Şu anda listelenen şehir yok.',
     invalid: 'İstenen şehir listede yok. Listeden bir şehir seçin.',
+    results: 'Sunulan seferler',
+    viewTrip: 'Seferi görüntüle',
   },
   shared: {
     noReviews: 'Henüz değerlendirme yok',
@@ -657,6 +665,8 @@ const AR: SurfaceCopy = {
     all: 'جميع المدن المتاحة',
     none: 'لا توجد مدن مدرجة حاليًا.',
     invalid: 'المدينة المطلوبة غير مدرجة. اختر مدينة من القائمة.',
+    results: 'الرحلات المتاحة',
+    viewTrip: 'عرض الرحلة',
   },
   shared: {
     noReviews: 'لا توجد تقييمات بعد',

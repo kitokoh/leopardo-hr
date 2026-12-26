@@ -10,6 +10,49 @@ surfaces grand public, et la procédure d'ajout d'une verticale.
 > plus bas reste un canal distinct de preview/dispatch ; ses entrées
 > `PENDING_VERCEL_SURFACES` ne bloquent pas le déploiement Cloudflare.
 
+## Gvoyage : une source, un site public, une route de compatibilité
+
+Le Worker public de référence pour les voyageurs est
+[Gvoyage — Worker](https://leopardo-travel-prod.leopardo-prod.workers.dev/).
+Le portail global expose encore
+[`/billets`](https://leopardo-web-prod.leopardo-prod.workers.dev/billets)
+comme entrée de compatibilité et de découverte. Ces deux URLs ne doivent pas
+devenir deux implémentations : le code métier et les composants de voyage ont
+une source unique dans `front/web/src/modules/public-surfaces/travel/`, et
+l'app autonome qui porte le Worker est `front/web/travel-app/`.
+
+Le domaine prévu, `https://voyages.leopardo.app/`, n'est pas encore raccordé.
+Ne pas rediriger `/billets` vers ce domaine avant vérification de DNS et HTTPS.
+Les anciens projets Vercel `leopardo-travel*` et le répertoire
+`front/travel-web` sont historiques; ils ne constituent plus une cible de
+publication.
+
+Mesure HTTP en lecture seule du 2026-12-26 : le Worker Gvoyage renvoie 200,
+mais son HTML publié contient deux navigations et deux pieds de page; l'entrée
+du portail renvoie 200 avec le titre ancien « Rihlo | Leopardo » et deux
+repères `<main>`. Le correctif de source traite les shells et la structure,
+mais ces constats publiés ne changent qu'après une publication approuvée.
+
+Comptage des balises dans le HTML servi (scripts exclus; les `<header>` de
+contenu sont comptés comme tels) :
+
+| Worker | `<header>` | `<footer>` | HTTP |
+|---|---:|---:|---:|
+| `leopardo-resto-prod` | 2 | 1 | 200 |
+| `leopardo-retail-prod` | 3 | 2 | 200 |
+| `leopardo-hospitality-prod` | 3 | 2 | 200 |
+| `leopardo-trade-prod` | 3 | 2 | 200 |
+| `leopardo-travel-prod` | 3 | 2 | 200 |
+| `leopardo-pharmacy-prod` | 3 | 2 | 200 |
+| `leopardo-vtc-prod` | 3 | 2 | 200 |
+| `leopardo-careers-prod` | 3 | 2 | 200 |
+| `leopardo-web-prod` (racine `/`) | 1 | 1 | 200 |
+
+Le comptage des balises confirme les pieds de page dupliqués sur sept Workers
+verticaux. Le cas Gvoyage a aussi été vérifié par texte : ses deux navigations
+publiques portent le même contenu. Le source actuel monte le layout une fois;
+le HTML publié devra être recontrôlé après la prochaine version autorisée.
+
 ## Publication ciblée Zeat / Gvoyage (#10644)
 
 1. Choisir la révision candidate avec ses vérifications CI réussies. Dans
