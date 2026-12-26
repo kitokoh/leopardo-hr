@@ -1,0 +1,232 @@
+.header {
+  position: relative;
+  z-index: 10;
+  background: #fff;
+  border-bottom: 1px solid #e4ebe8;
+}
+
+.utilityBar {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 9px clamp(20px, 5vw, 76px);
+  color: #55706a;
+  background: #f3f7f4;
+  font-size: 11px;
+}
+
+.utilityBar a,
+.footerIdentity > a:not(.wordmark) {
+  color: inherit;
+  text-decoration: none;
+}
+
+.mainRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 28px;
+  min-height: 76px;
+  padding: 0 clamp(20px, 5vw, 76px);
+}
+
+.wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: #12313a;
+  font-size: 25px;
+  font-weight: 800;
+  letter-spacing: -0.07em;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.brandMark {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  border-radius: 9px;
+  color: #fff;
+  background: #08785f;
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -0.08em;
+}
+
+.brandDot {
+  color: #078365;
+}
+
+.navigation {
+  display: flex;
+  align-items: center;
+  gap: clamp(16px, 2.2vw, 32px);
+}
+
+.navigation a,
+.accountLink {
+  color: #25454b;
+  font-size: 13px;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.navigation a:hover,
+.footerGroup a:hover {
+  color: #08785f;
+}
+
+.accountLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 12px 15px;
+  border: 1px solid #cbd9d4;
+  border-radius: 7px;
+  white-space: nowrap;
+}
+
+.accountLink:hover {
+  border-color: #08785f;
+  color: #08785f;
+}
+
+.footer {
+  padding: 58px clamp(20px, 5vw, 76px) 22px;
+  color: #d9e5e1;
+  background: #102a31;
+}
+
+.footerMain {
+  display: grid;
+  grid-template-columns: minmax(220px, 1.5fr) repeat(3, minmax(125px, 1fr));
+  gap: 38px;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding-bottom: 45px;
+}
+
+.footerIdentity {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.footerIdentity .wordmark {
+  color: #fff;
+}
+
+.footerIdentity p {
+  max-width: 250px;
+  margin: 2px 0 8px;
+  color: #a7bdb8;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.footerGroup {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 13px;
+}
+
+.footerGroup h2 {
+  margin: 5px 0 4px;
+  color: #fff;
+  font-size: 13px;
+}
+
+.footerGroup a {
+  color: #bfd0cc;
+  font-size: 12px;
+  text-decoration: none;
+}
+
+.footerBottom {
+  display: flex;
+  justify-content: space-between;
+  gap: 18px;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding-top: 18px;
+  border-top: 1px solid #294149;
+  color: #91aaa5;
+  font-size: 11px;
+}
+
+@media (max-width: 900px) {
+  .mainRow {
+    flex-wrap: wrap;
+    gap: 12px 20px;
+    padding-top: 15px;
+    padding-bottom: 15px;
+  }
+
+  .navigation {
+    order: 3;
+    width: 100%;
+    gap: 22px;
+    overflow-x: auto;
+    padding: 5px 0 3px;
+    scrollbar-width: none;
+  }
+
+  .navigation::-webkit-scrollbar {
+    display: none;
+  }
+
+  .navigation a {
+    flex: 0 0 auto;
+  }
+}
+
+@media (max-width: 620px) {
+  .utilityBar {
+    padding-inline: 18px;
+    font-size: 10px;
+  }
+
+  .mainRow {
+    min-height: 66px;
+    padding-inline: 18px;
+  }
+
+  .wordmark {
+    font-size: 22px;
+  }
+
+  .accountLink {
+    padding: 10px 11px;
+    font-size: 11px;
+  }
+
+  .navigation {
+    gap: 19px;
+  }
+
+  .navigation a {
+    font-size: 12px;
+  }
+
+  .footer {
+    padding: 42px 20px 20px;
+  }
+
+  .footerMain {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 30px 20px;
+    padding-bottom: 35px;
+  }
+
+  .footerIdentity {
+    grid-column: 1 / -1;
+  }
+
+  .footerBottom {
+    flex-direction: column;
+  }
+}
