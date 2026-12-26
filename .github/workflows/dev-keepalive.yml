@@ -115,8 +115,11 @@ jobs:
             echo "::warning::DEV_API_BASE_URL absente — keepalive inopérant (la poser via scripts/dev-stack-switch.sh)."
             exit 0
           fi
-          code="$(curl --silent --output /dev/null --write-out '%{http_code}' --max-time 60 "${API_BASE}/health" || echo 000)"
-          echo "keepalive ${API_BASE}/health → HTTP ${code}"
+          if code="$(curl --silent --output /dev/null --write-out '%{http_code}' --max-time 60 "${API_BASE}/health")"; then
+            echo "keepalive → HTTP ${code}"
+          else
+            echo "keepalive → transport curl ($?)"
+          fi
           # Un non-200 n'échoue PAS le job : c'est le watchdog qui arbitre.
           exit 0
 
@@ -145,8 +148,12 @@ jobs:
           fi
           fails=0
           for i in 1 2 3; do
-            code="$(curl --silent --output /dev/null --write-out '%{http_code}' --max-time 60 "${API_BASE}/health" || echo 000)"
-            echo "sonde $i/3 → HTTP ${code}"
+            if code="$(curl --silent --output /dev/null --write-out '%{http_code}' --max-time 60 "${API_BASE}/health")"; then
+              echo "sonde $i/3 → HTTP ${code}"
+            else
+              echo "sonde $i/3 → transport curl ($?)"
+              code=000
+            fi
             [[ "$code" == "200" ]] || fails=$((fails + 1))
             [[ $i -lt 3 ]] && sleep 45
           done
@@ -162,6 +169,7 @@ jobs:
         if: steps.probe.outputs.down == 'true'
         shell: bash
         env:
+          ACTIVE_STACK: ${{ vars.DEV_ACTIVE_STACK }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
@@ -184,17 +192,27 @@ jobs:
           fi
           echo "cooldown_active=false" >> "$GITHUB_OUTPUT"
 
-          # Registre : première stack « ready » autre que l'active.
-          # L'état COURANT vient des variables (mises à jour à chaque bascule) ;
-          # le registre fichier n'est que la source documentaire des statuts.
-          curl --silent --show-error --max-time 20 \
-            "https://raw.githubusercontent.com/${{ github.repository }}/${{ github.sha }}/deploy/dev-stacks.json" \
-            -o /tmp/stacks.json
-          active="${{ vars.DEV_ACTIVE_STACK }}"
-          [[ -n "$active" ]] || active="$(jq -r '.active_stack' /tmp/stacks.json)"
+          # #10786 — one authenticated snapshot for the decision and alert.
+          registry="$RUNNER_TEMP/dev-stacks.json"
+          if ! timeout 25s gh api --method GET -H 'Accept: application/vnd.github.raw+json' \
+            "repos/$GITHUB_REPOSITORY/contents/deploy/dev-stacks.json" -f ref="$GITHUB_SHA" > "$registry" ||
+            ! jq -es --arg active "$ACTIVE_STACK" '
+              length == 1 and (.[0] |
+                .tier == "dev" and (.stacks | type == "object") and
+                (.stacks | keys == ["a","b","c"]) and
+                ((if $active == "" then .active_stack else $active end) | IN("a","b","c")) and
+                all(.stacks[]; .status | IN("active","ready","degraded","suspended","planned"))
+              )' "$registry" >/dev/null; then
+            echo "::warning::Registre de développement illisible ou incohérent. Bascule refusée."
+            echo "registry_ok=false" >> "$GITHUB_OUTPUT"
+            echo "target=" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "registry_ok=true" >> "$GITHUB_OUTPUT"
+          active="${ACTIVE_STACK:-$(jq -r '.active_stack' "$registry")}"
           target="$(jq -r --arg a "$active" \
             '[.stacks | to_entries[] | select(.key != $a and .value.status == "ready") | .key][0] // ""' \
-            /tmp/stacks.json)"
+            "$registry")"
           if [[ -z "$target" ]]; then
             echo "::warning::Aucune stack 'ready' en secours — alerte sans bascule (voir docs/ops/DEV_STACK_ROTATION.md)."
           else
@@ -213,27 +231,29 @@ jobs:
         shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ACTIVE_STACK: ${{ vars.DEV_ACTIVE_STACK }}
+          REGISTRY_OK: ${{ steps.decide.outputs.registry_ok }}
         run: |
           set -euo pipefail
-          # #10043 — l'alerte doit porter le DIAGNOSTIC, pas seulement le symptome.
-          # Le 2026-11-28 elle disait « aucune stack ready » sans dire pourquoi :
-          # les trois stacks etaient suspended/planned, et le registre declarait
-          # pourtant la stack active `active` avec une verification vieille de
-          # 41 jours. On joint donc l'etat reel du registre a chaque alerte.
-          curl --silent --show-error --max-time 20 \
-            "https://raw.githubusercontent.com/${{ github.repository }}/${{ github.sha }}/deploy/dev-stacks.json" \
-            -o /tmp/stacks-alert.json || echo '{}' > /tmp/stacks-alert.json
-          registry_state="$(jq -r '
-            (.stacks // {}) | to_entries
-            | map("- `\(.key)` : **\(.value.status // "?")**" +
-                  (if (.value.last_verified.checked_at // "") != ""
-                   then " (verifie le \(.value.last_verified.checked_at))" else "" end))
-            | join("\n")' /tmp/stacks-alert.json 2>/dev/null || echo "- (registre illisible)")"
-          active_stack="$(jq -r '.active_stack // "?"' /tmp/stacks-alert.json 2>/dev/null || echo '?')"
+          registry="$RUNNER_TEMP/dev-stacks.json"
+          if [[ "$REGISTRY_OK" == true ]]; then
+            active_stack="${ACTIVE_STACK:-$(jq -r '.active_stack' "$registry")}"
+            registry_state="$(jq -r '
+              (.stacks // {}) | to_entries
+              | map("- `\(.key)` : **\(.value.status // "?")**" +
+                    (if (.value.last_verified.checked_at // "") != ""
+                     then " (verifie le \(.value.last_verified.checked_at))" else "" end))
+              | join("\n")' "$registry" 2>/dev/null || echo "- (registre illisible)")"
+            reason="Aucune autre stack prête dans le registre."
+          else
+            active_stack="?"
+            registry_state="- (registre illisible ou incohérent)"
+            reason="Impossible de valider le registre. Aucune bascule automatique."
+          fi
 
           body="$(printf '%s\n\n%s\n\n%s\n\n%s\n\n%s\n\n%s' \
-            "Le watchdog dev-keepalive.yml a detecte 3 echecs consecutifs de sante sur la stack dev active (${{ vars.DEV_API_BASE_URL }}) le $(date -u '+%Y-%m-%d %H:%M UTC')." \
-            "Aucune bascule automatique n'a ete effectuee : aucune stack au statut \`ready\` dans \`deploy/dev-stacks.json\` (ou cooldown 24 h actif)." \
+            "Le watchdog dev-keepalive.yml a detecte 3 echecs consecutifs de sante sur la stack dev active le $(date -u '+%Y-%m-%d %H:%M UTC')." \
+            "$reason" \
             "**Etat du registre** (\`active_stack\` = \`${active_stack}\`) :" \
             "${registry_state}" \
             "**Actions manuelles** : scripts/dev-stack-health.sh, runbook docs/ops/DEV_STACK_ROTATION.md § Depannage, bascule manuelle via le workflow dev-stack-switch.yml ou scripts/dev-stack-switch.sh <stack>. Si toutes les stacks sont \`suspended\`, la cause est cote fournisseur (quota Render) : reactiver le service avant toute bascule." \
