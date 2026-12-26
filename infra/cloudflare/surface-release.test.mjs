@@ -1,10 +1,12 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { readFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { surfaceConfig, surfacePlan, httpsOrigin } from './plan-surface-release.mjs';
 import { smokeSurface, smokeSurfaceWithRetry } from './smoke-professional-surface.mjs';
 import { requireExpectedWorkerVersion, requireSingleVersionFullTraffic, selectActiveWorkerDeployment } from './read-active-worker-deployment.mjs';
-import { readActiveWorkerDeployment, verifyPublishedSurface } from './verify-published-surface.mjs';
+import { appendVerifiedWorkerOutput, readActiveWorkerDeployment, verifyPublishedSurface } from './verify-published-surface.mjs';
 import {
   createWorkerPublicationReceipt,
   requireReceiptWorkerActive,
@@ -12,30 +14,51 @@ import {
   verifyPublicationRunMetadata,
 } from './worker-publication-receipt.mjs';
 
-test('targeted plan only selects requested Workers, never shared apps or API', () => {
-  assert.deepEqual(surfacePlan('zeat-only').include.map(x => x.vertical), ['restaurant']);
-  assert.deepEqual(surfacePlan('gvoyage-only').include.map(x => x.vertical), ['travel']);
-  const both = surfacePlan('zeat-gvoyage').include;
-  assert.deepEqual(both.map(x => x.vertical), ['restaurant', 'travel']);
-  assert.equal(both[0].site_url, 'https://leopardo-resto-prod.leopardo-prod.workers.dev');
-  assert.equal(both[1].site_url, 'https://leopardo-travel-prod.leopardo-prod.workers.dev');
-  assert.equal(surfacePlan('surfaces-only').include.length, 8);
-  assert.equal(surfacePlan('surfaces-only').include[0].portal_url, '');
-  assert.deepEqual(surfacePlan('api-only').include, []);
-  assert.throws(() => surfacePlan('constructor'));
-  assert.equal(surfaceConfig('pharmacy').worker_name, 'leopardo-pharmacy-prod');
-  assert.throws(() => surfaceConfig('unknown'));
-});
-test('domain overrides are isolated and validated', () => {
-  const env = { ZEAT_SITE_URL: 'https://zeat.example/', PORTAL_URL: 'https://portal.example' };
-  const [zeat, travel] = surfacePlan('zeat-gvoyage', env).include;
-  assert.equal(zeat.site_url, 'https://zeat.example');
-  assert.equal(travel.site_url, 'https://leopardo-travel-prod.leopardo-prod.workers.dev');
-  assert.equal(zeat.portal_url, 'https://portal.example');
-  for (const raw of ['http://a.example', 'https://u@a.example', 'https://a.example/path', 'https://a.example#x', 'https://a.example/?q=1']) {
-    assert.throws(() => httpsOrigin(raw));
+test('targeted plans have complete contracts and broad plans fail before deployment while Khedma is unconfirmed', () => {
+  const expected = {
+    'zeat-only': ['restaurant'],
+    'gvoyage-only': ['travel'],
+    'zeat-gvoyage': ['restaurant', 'travel'],
+    'tijaroq-only': ['retail'],
+    'daryli-only': ['trade'],
+    'tijaroq-daryli': ['retail', 'trade'],
+    'rouvana-pharmax-rimaya': ['hospitality', 'pharmacy', 'vtc'],
+  };
+  for (const [target, verticals] of Object.entries(expected)) {
+    const plan = surfacePlan(target).include;
+    assert.deepEqual(plan.map(({ vertical }) => vertical), verticals);
+    for (const entry of plan) {
+      assert.equal(entry.portal_url, 'https://leopardo-web-prod.leopardo-prod.workers.dev');
+      assert.equal(entry.dashboard_url, 'https://leopardo-dashboard-prod.leopardo-prod.workers.dev');
+      assert.ok(entry.site_url.startsWith('https://'));
+    }
   }
+  for (const target of ['all', 'fronts-only', 'surfaces-only']) {
+    assert.throws(() => surfacePlan(target), /Khedma attend la validation par le propriétaire Vitrine/);
+  }
+  assert.deepEqual(surfacePlan('api-only').include, []);
+  assert.deepEqual(surfacePlan('preflight').include, []);
+  assert.throws(() => surfacePlan('constructor'), /Périmètre Cloudflare inconnu/);
+  assert.throws(() => surfaceConfig('unknown'), /Vitrine inconnue/);
 });
+test('authorized HTTPS origins reject malformed and unapproved overrides before a matrix is returned', () => {
+  assert.equal(surfaceConfig('pharmacy').worker_name, 'leopardo-pharmacy-prod');
+  const env = {
+    ZEAT_SITE_URL: 'https://restaurants.leopardo.app',
+    GVOYAGE_SITE_URL: 'https://voyages.leopardo.app',
+  };
+  const [zeat, travel] = surfacePlan('zeat-gvoyage', env).include;
+  assert.equal(zeat.site_url, 'https://restaurants.leopardo.app');
+  assert.equal(travel.site_url, 'https://voyages.leopardo.app');
+  for (const raw of [
+    'http://a.example', 'https://u@a.example', 'https://a.example/path',
+    'https://a.example#x', 'https://a.example/?q=1', 'not a URL',
+  ]) assert.throws(() => httpsOrigin(raw));
+  assert.throws(() => surfacePlan('zeat-only', { ZEAT_SITE_URL: 'https://attacker.invalid' }), /non autorisée/);
+  assert.throws(() => surfacePlan('zeat-only', { PORTAL_URL: 'https://attacker.invalid' }), /non autorisée/);
+  assert.throws(() => surfacePlan('zeat-only', { DASHBOARD_URL: 'https://attacker.invalid' }), /non autorisée/);
+});
+
 const cfg = { vertical:'restaurant', site:'https://zeat.example', portal:'https://portal.example', dashboard:'https://dashboard.example' };
 const signup = cfg.portal + '/business/signup?pack=restaurant&amp;sector=restaurant&amp;lang=fr';
 const login = cfg.dashboard + '/auth/login?vertical=restaurant&amp;profil=principal&amp;lang=fr';
@@ -334,9 +357,61 @@ test('publication receipts reject incorrect run, attempt, source, Worker or acti
   ]) assert.throws(() => requireReceiptWorkerActive(deployment, receipt), /ne reçoit pas 100 %/);
 });
 
+test('GitHub output is written only after the exact Worker version stays stable through smoke', () => {
+  const directory = mkdtempSync(join(tmpdir(), 'cloudflare-reconcile-output-'));
+  const outputPath = join(directory, 'github-output.txt');
+  const deployment = {
+    id: '91000000-0000-4000-b000-000000000051',
+    versions: [{ version_id: '91000000-0000-4000-b000-000000000052', percentage: 100 }],
+  };
+  const snapshot = { id: deployment.id, versions: deployment.versions.map((version) => ({ ...version })) };
+  const verification = { attempts: 2, deployment, snapshots: [snapshot, snapshot] };
+  const expected = `worker_version_id=${deployment.versions[0].version_id}\ndeployment_id=${deployment.id}\n`;
+
+  try {
+    appendVerifiedWorkerOutput(outputPath, deployment.versions[0].version_id, verification);
+    assert.equal(readFileSync(outputPath, 'utf8'), expected);
+
+    assert.throws(() => appendVerifiedWorkerOutput(
+      outputPath, '91000000-0000-4000-b000-000000000053', verification,
+    ), /ne correspond pas au reçu/);
+    const changedDeployment = {
+      id: '91000000-0000-4000-b000-000000000054',
+      versions: deployment.versions.map((version) => ({ ...version })),
+    };
+    assert.throws(() => appendVerifiedWorkerOutput(outputPath, deployment.versions[0].version_id, {
+      ...verification,
+      snapshots: [snapshot, changedDeployment],
+    }), /a changé pendant la preuve/);
+    assert.throws(() => appendVerifiedWorkerOutput(outputPath, deployment.versions[0].version_id, {
+      ...verification,
+      attempts: 3,
+    }), /Preuve smoke incomplète/);
+    assert.equal(readFileSync(outputPath, 'utf8'), expected, 'un rejet ne doit ajouter aucune sortie');
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
+});
 test('GitHub Deployment registration is ordered after exact publication proof and smoke', () => {
   const deployWorkflow = readFileSync(new URL('../../.github/workflows/deploy-prod.yml', import.meta.url), 'utf8');
   const reconcileWorkflow = readFileSync(new URL('../../.github/workflows/reconcile-cloudflare-surface.yml', import.meta.url), 'utf8');
+  const reconcileCheckoutStart = reconcileWorkflow.indexOf('sparse-checkout: |');
+  const reconcileCheckoutEnd = reconcileWorkflow.indexOf('- name: Set up Node.js', reconcileCheckoutStart);
+  assert.ok(reconcileCheckoutStart >= 0 && reconcileCheckoutEnd > reconcileCheckoutStart);
+  assert.match(
+    reconcileWorkflow.slice(reconcileCheckoutStart, reconcileCheckoutEnd),
+    /infra\/cloudflare\/surface-smoke-contracts\.mjs/,
+  );
+  const planStep = deployWorkflow.indexOf('- name: Plan Cloudflare surfaces (read-only)');
+  const publishStep = deployWorkflow.indexOf('- name: Build & deploy ${{ matrix.vertical }} to Cloudflare Workers');
+  assert.ok(planStep >= 0 && publishStep > planStep);
+  assert.match(deployWorkflow.slice(planStep, publishStep), /node --test infra\/cloudflare\/surface-release\.test\.mjs/);
+  assert.match(deployWorkflow.slice(planStep, publishStep), /node infra\/cloudflare\/plan-surface-release\.mjs/);
+  const surfaceJobStart = deployWorkflow.indexOf('  deploy-surfaces-prod:');
+  const surfaceJob = deployWorkflow.slice(surfaceJobStart, surfaceJobStart + 900);
+  assert.match(surfaceJob, /needs: \[verify,/);
+  assert.match(surfaceJob, /needs\.verify\.result == 'success'/);
+  assert.match(surfaceJob, /fromJSON\(needs\.verify\.outputs\.matrix/);
   const deployProof = deployWorkflow.indexOf('- name: Verify professional entrypoints');
   const deployReceipt = deployWorkflow.indexOf('- name: Create exact Cloudflare publication receipt');
   const deployUpload = deployWorkflow.indexOf('- name: Upload exact Cloudflare publication receipt');

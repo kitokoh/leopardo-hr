@@ -12,6 +12,7 @@ import {
   type PublicListMeta,
   type PublicRestaurantSummary,
 } from '@/lib/restaurants-public-api';
+import { surfaceLocaleHref } from '../../kernel/domain/surface-locale-href';
 import { establishmentTypeLabel, formatRating } from './restaurant-format';
 
 /**
@@ -41,9 +42,9 @@ function directoryHref(query: {
   type: string;
   cuisine: string;
   page: number;
-}): string {
+}, locale: AppLocale): string {
   const qs = buildRestaurantSearchQuery(query);
-  return qs ? `/restaurants?${qs}` : '/restaurants';
+  return surfaceLocaleHref(qs ? `/restaurants?${qs}` : '/restaurants', locale);
 }
 
 export default function RestaurantExplorer({
@@ -99,7 +100,7 @@ export default function RestaurantExplorer({
       setPage(params.page);
       if (typeof window !== 'undefined' && !params.near) {
         // URL partageable/crawlable — sans near (position = donnée volatile).
-        window.history.replaceState(null, '', directoryHref(params));
+        window.history.replaceState(null, '', directoryHref(params, locale));
       }
     } catch {
       setError(true);
@@ -161,6 +162,7 @@ export default function RestaurantExplorer({
         role="search"
         aria-label={t(locale, 'restaurant.public.searchLabel')}
       >
+        <input type="hidden" name="lang" value={locale} />
         <label className="block space-y-1 lg:col-span-2">
           <span className="text-xs font-black uppercase tracking-widest text-slate-500">
             {t(locale, 'restaurant.public.searchLabel')}
@@ -295,7 +297,7 @@ export default function RestaurantExplorer({
             return (
               <li key={restaurant.slug}>
                 <Link
-                  href={`/restaurants/${restaurant.slug}`}
+                  href={surfaceLocaleHref(`/restaurants/${restaurant.slug}`, locale)}
                   className="group flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-amber-300 hover:shadow-xl"
                 >
                   <div className="relative h-40 w-full overflow-hidden bg-slate-100">
@@ -396,7 +398,7 @@ export default function RestaurantExplorer({
             <>
               {page > 1 ? (
                 <Link
-                  href={directoryHref({ q, city, type, cuisine, page: page - 1 })}
+                  href={directoryHref({ q, city, type, cuisine, page: page - 1 }, locale)}
                   className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-slate-700 hover:border-amber-300"
                 >
                   {t(locale, 'restaurant.public.previous')}
@@ -407,7 +409,7 @@ export default function RestaurantExplorer({
               </span>
               {page < lastPage ? (
                 <Link
-                  href={directoryHref({ q, city, type, cuisine, page: page + 1 })}
+                  href={directoryHref({ q, city, type, cuisine, page: page + 1 }, locale)}
                   className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-slate-700 hover:border-amber-300"
                 >
                   {t(locale, 'restaurant.public.next')}

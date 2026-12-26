@@ -1,3 +1,4 @@
+import { surfaceLocaleHref } from '../../kernel/domain/surface-locale-href';
 import { getSurfaceDiscoveryCopy, SURFACE_LISTINGS_ID } from '../../copy/discovery-copy';
 import Link from 'next/link';
 
@@ -58,6 +59,7 @@ export function CompanyDirectorySurface({
             Formulaire GET natif : l'URL reste partageable et le filtre
             fonctionne sans JavaScript. */}
         <SurfaceSearchBar
+          locale={locale}
           identity={identity}
           basePath={identity.basePath}
           defaultQuery={searchParams?.q}
@@ -95,7 +97,7 @@ export function CompanyDirectorySurface({
           >
             {result.cards.map(({ entry, categories }) => (
               <SurfaceCard key={entry.slug} as="li" interactive identity={identity}>
-                <Link href={`${identity.basePath}/${entry.slug}`} data-surface-card-link="">
+                <Link href={surfaceLocaleHref(`${identity.basePath}/${entry.slug}`, locale)} data-surface-card-link="">
                   <div
                     style={{
                       display: 'flex',
@@ -161,6 +163,7 @@ export function CompanyDirectorySurface({
 
         {result.state === 'ready' ? (
           <SurfacePagination
+            locale={locale}
             identity={identity}
             basePath={identity.basePath}
             page={result.page}

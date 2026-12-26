@@ -8,12 +8,12 @@ import {
   SurfaceMeta,
   SurfaceNotice,
   SurfaceShell,
-  SurfaceSearchBar,
   SurfaceTenantInvitation,
   type SurfaceIdentity,
 } from '../../kernel';
 import { getSurfaceCopy } from '../../copy/surfaces-copy';
-import type { TripCard } from '../application/load-travel-surface';
+import type { TravelSurfaceResult } from '../application/load-travel-surface';
+import { TravelCitySearch } from './TravelCitySearch';
 import { hasRoute, tripRoute } from '../domain/trip';
 
 /**
@@ -36,54 +36,41 @@ import { hasRoute, tripRoute } from '../domain/trip';
  */
 export function TravelSurface({
   identity,
-  cards,
-  failed,
+  result,
   locale,
-  searchParams,
 }: {
   identity: SurfaceIdentity;
-  cards: readonly TripCard[];
-  failed: boolean;
+  result: TravelSurfaceResult;
   locale?: string;
-  searchParams?: { origin?: string; destination?: string };
 }) {
   const copy = getSurfaceCopy(locale);
   const shared = copy.shared;
-  const discovery = getSurfaceDiscoveryCopy("travel", locale);
+  const { cards, failed, invalidSelection } = result;
+  const discovery = getSurfaceDiscoveryCopy('travel', locale);
+  const cityCopy = copy.travelCity;
 
   return (
     <SurfaceShell identity={identity}>
       <SurfaceDiscoveryHero identity={identity} locale={locale} />
 
       <main id={SURFACE_LISTINGS_ID} tabIndex={-1} style={{ maxWidth: '64rem', margin: '0 auto', padding: '2rem 1.25rem 4rem' }}>
-        <SurfaceSearchBar
-          identity={identity}
-          basePath={identity.basePath}
-          defaultQuery={searchParams?.origin}
-          defaultCity={searchParams?.destination}
-          queryName="origin"
-          cityName="destination"
-          locale={locale}
-          labels={{
-            searchLabel: discovery.origin,
-            searchPlaceholder: discovery.origin,
-            cityLabel: discovery.destination,
-            cityPlaceholder: discovery.destination,
-            searchSubmit: shared.searchSubmit,
-            searchReset: shared.searchReset,
-          }}
-        />
+        <TravelCitySearch identity={identity} locale={locale} result={result} />
+        {invalidSelection ? (
+          <SurfaceNotice identity={identity} alert>
+            {cityCopy.invalid}
+          </SurfaceNotice>
+        ) : null}
         {failed ? (
           <SurfaceNotice identity={identity} alert>
             {shared.unavailable}
           </SurfaceNotice>
         ) : null}
 
-        {!failed && cards.length === 0 ? (
+        {!failed && !invalidSelection && cards.length === 0 ? (
           <SurfaceNotice identity={identity}>{discovery.empty}</SurfaceNotice>
         ) : null}
 
-        {!failed && cards.length > 0 ? (
+        {!failed && !invalidSelection && cards.length > 0 ? (
           <ul
             style={{
               listStyle: 'none',
@@ -137,12 +124,14 @@ export function TravelSurface({
                         color: identity.palette.primary,
                       }}
                     >
-                      {priceLabel ?? shared.priceOnRequest}
+                      {priceLabel ?? cityCopy.noPrice}
                     </strong>
 
-                    <SurfaceBadge identity={identity} tone={bookable ? 'accent' : 'neutral'}>
-                      {bookable ? shared.bookable : shared.soldOut}
-                    </SurfaceBadge>
+                    {trip.seatsAvailable !== null ? (
+                      <SurfaceBadge identity={identity} tone={bookable ? 'accent' : 'neutral'}>
+                        {bookable ? shared.bookable : shared.soldOut}
+                      </SurfaceBadge>
+                    ) : null}
                   </div>
                 </div>
               </SurfaceCard>

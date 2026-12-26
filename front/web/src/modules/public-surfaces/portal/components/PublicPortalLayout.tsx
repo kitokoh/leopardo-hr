@@ -3,6 +3,7 @@ import { headers } from 'next/headers';
 import { cache } from 'react';
 import { normalizeLocale } from '@/lib/locale-core';
 import { surfaceFontClass } from '@/lib/surface-fonts';
+import { surfaceLocaleHref } from '../../kernel/domain/surface-locale-href';
 import { SurfaceDedicatedHostProvider } from '../../kernel';
 import { getVerticalCopy } from '../../copy/surfaces-copy';
 import { surfaceRegistry } from '../../registry';
@@ -141,7 +142,7 @@ export default async function PublicPortalLayout({
               </div>
 
               <nav aria-label={copy.chrome.footerLegalTitle} className="flex flex-wrap gap-4 text-sm">
-                <Link href="/" className="text-slate-600 hover:underline dark:text-slate-400">
+                <Link href={surfaceLocaleHref('/', locale)} className="text-slate-600 hover:underline dark:text-slate-400">
                   {surfaceChrome.directoryLabel}
                 </Link>
                 <Link href="/privacy" className="text-slate-600 hover:underline dark:text-slate-400">
