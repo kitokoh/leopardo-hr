@@ -74,10 +74,10 @@ class TravelCurrencyApiTest extends TestCase
 
         $this->getJson('/api/v1/travel/currency-rates/convert?amount_minor=60000&from=XAF&to=EUR')
             ->assertOk()
-            ->assertJsonPath('data.converted_amount_minor', 100);
+            ->assertJsonPath('data.converted_amount_minor', 10000);
 
         // Aller-retour : aucun arrondi perdu sur le montant canonique.
-        $this->getJson('/api/v1/travel/currency-rates/convert?amount_minor=100&from=EUR&to=XAF')
+        $this->getJson('/api/v1/travel/currency-rates/convert?amount_minor=10000&from=EUR&to=XAF')
             ->assertOk()
             ->assertJsonPath('data.converted_amount_minor', 60000);
     }
@@ -108,7 +108,7 @@ class TravelCurrencyApiTest extends TestCase
 
         $this->getJson('/api/v1/travel/currency-rates/convert?amount_minor=120000&from=XAF&to=EUR')
             ->assertOk()
-            ->assertJsonPath('data.converted_amount_minor', 200);
+            ->assertJsonPath('data.converted_amount_minor', 20000);
     }
 
     public function test_shop_prices_are_converted_for_display(): void
@@ -134,7 +134,7 @@ class TravelCurrencyApiTest extends TestCase
         // Affichage en EUR : 60 000 XAF → 100 EUR.
         $this->getJson('/api/v1/travel/shop/trips?currency=EUR')
             ->assertOk()
-            ->assertJsonPath('data.0.prices.0.adult_price_minor', 100)
+            ->assertJsonPath('data.0.prices.0.adult_price_minor', 10000)
             ->assertJsonPath('data.0.prices.0.currency', 'EUR');
 
         // Le montant canonique stocké est inchangé.
