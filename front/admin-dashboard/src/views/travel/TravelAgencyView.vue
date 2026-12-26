@@ -91,7 +91,7 @@ import TravelTicketsTab from '@/views/travel/TravelTicketsTab.vue'
 import TravelReportsTab from '@/views/travel/TravelReportsTab.vue'
 import TravelRentalsHotelsTab from '@/views/travel/TravelRentalsHotelsTab.vue'
 import TravelQuizTab from '@/views/travel/TravelQuizTab.vue'
-import TravelAdvertsTab from '@/views/travel/TravelAdvertsTab.vue'
+import TravelAdvertsView from '@/views/travel/TravelAdvertsView.vue'
 import TravelSitesTab from '@/views/travel/TravelSitesTab.vue'
 import TravelContactsTab from '@/views/travel/TravelContactsTab.vue'
 
@@ -114,7 +114,7 @@ const tabs = [
   { key: 'reports', label: t('travel.tab.reports', 'Rapports'), component: TravelReportsTab },
   { key: 'rentals', label: t('travel.tab.rentals', 'Locations & Hôtels'), component: TravelRentalsHotelsTab },
   { key: 'quizzes', label: t('travel.tab.quizzes', 'Quiz'), component: TravelQuizTab },
-  { key: 'adverts', label: t('travel.tab.adverts', 'Annonces'), component: TravelAdvertsTab },
+  { key: 'adverts', label: t('travel.tab.adverts', 'Annonces'), component: TravelAdvertsView },
   { key: 'sites', label: t('travel.tab.sites', 'Sites touristiques'), component: TravelSitesTab },
   { key: 'contacts', label: t('travel.tab.contacts', 'Contacts'), component: TravelContactsTab }
 ]
