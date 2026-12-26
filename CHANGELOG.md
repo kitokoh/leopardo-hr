@@ -3,6 +3,10 @@
 Toutes les évolutions notables de ce projet sont documentées dans ce fichier.
 
 ## [Unreleased] — isolation tenant et idempotence des paiements
+### Admin voyage
+
+- #10801 — L’onglet Annonces importe le composant `TravelAdvertsView.vue` existant; la référence à l’ancien fichier absent est supprimée.
+
 ### Référentiels RH
 
 - #10756 — Les listes de sites et de postes conservent toutes les entrées et départagent les noms identiques par identifiant croissant, y compris avec un filtre de département.
