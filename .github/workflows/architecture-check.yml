@@ -97,6 +97,9 @@ jobs:
           # GITHUB_BASE_SHA..HEAD — il faut l'historique complet (#5698).
           fetch-depth: 0
 
+      - name: Release check waiting and failure regression tests (#10784)
+        run: python3 dev-hub/tools/test_wait_release_checks.py
+
       - name: Release notes byte-limit regression tests
         run: node --test dev-hub/tools/tests/release-body.test.mjs
 
