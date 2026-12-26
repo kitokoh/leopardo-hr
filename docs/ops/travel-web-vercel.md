@@ -1,5 +1,13 @@
 # Travel Web — déploiement Vercel (`front/travel-web`)
 
+> **Runbook historique, non exécutable pour le produit actuel.** Le dossier
+> `front/travel-web` et son workflow dédié n'existent plus. La vitrine publique
+> courante est `front/web/travel-app/`, publiée comme Worker Cloudflare
+> `leopardo-travel-prod`. Utiliser
+> [`PUBLIC_SURFACES_DEPLOY.md`](PUBLIC_SURFACES_DEPLOY.md) pour la topologie et
+> [`DEPLOYMENT_URLS.md`](DEPLOYMENT_URLS.md) pour les URLs observées. Les URLs
+> Vercel ci-dessous sont des archives de configuration, pas des liens de test.
+
 > Issue #7740 (épic #7736, décision #6918). Runbook propriétaire du raccordement
 > CI de `front/travel-web` aux deux projets Vercel. État courant des URLs et
 > domaines : `docs/ops/DEPLOYMENT_URLS.md` et `docs/ops/DOMAINS.md` (sections

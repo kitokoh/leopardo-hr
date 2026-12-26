@@ -15,7 +15,9 @@ export const metadata: Metadata = {
 export default function TravelerAccountPage() {
   return (
     <SurfaceShell identity={TRAVEL_SURFACE}>
-      <TravelerAccountSurface identity={TRAVEL_SURFACE} />
+      <main style={{ maxWidth: '56rem', margin: '0 auto', padding: '2.5rem 1.25rem 4rem' }}>
+        <TravelerAccountSurface identity={TRAVEL_SURFACE} />
+      </main>
     </SurfaceShell>
   );
 }

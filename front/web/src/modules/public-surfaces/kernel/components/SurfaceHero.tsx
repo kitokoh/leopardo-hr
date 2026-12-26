@@ -19,7 +19,8 @@ export function SurfaceHero({
   action?: ReactNode;
 }) {
   return (
-    <header
+    <section
+      aria-labelledby="surface-hero-title"
       style={{
         position: 'relative',
         overflow: 'hidden',
@@ -62,6 +63,7 @@ export function SurfaceHero({
         ) : null}
 
         <h1
+          id="surface-hero-title"
           style={{
             margin: '0.75rem 0 0',
             fontSize: 'clamp(2rem, 5.2vw, 3.25rem)',
@@ -88,6 +90,6 @@ export function SurfaceHero({
 
         {action ? <div style={{ marginTop: '1.6rem' }}>{action}</div> : null}
       </div>
-    </header>
+    </section>
   );
 }

@@ -44,11 +44,15 @@ Toutes les évolutions notables de ce projet sont documentées dans ce fichier.
 
 ### Voyages
 
+- #10776 — La recherche Gvoyage transmet les métadonnées de pagination jusqu'aux liens de page et conserve les villes et la langue; le changement de filtres repart sur la première page.
+- #10777 — Le prix public suit l'exposant ISO de sa devise et la locale choisie. Le prix d'appel est masqué lorsque les classes d'un trajet utilisent des devises différentes.
+- Les cartes de trajets et le formulaire de recherche ont une hiérarchie mobile plus claire. Le chrome du Worker autonome reste monté par un seul layout; les repères `main` ne sont plus imbriqués.
 - #10758 - La synthèse mensuelle exclut le premier instant du mois suivant pour ne pas compter deux fois les paiements et remboursements à minuit. Le rejeu d'une synthèse inchangée conserve son événement et sa clé d'idempotence.
 
 ### Vitrines publiques
 
 - #10753 — Le formulaire Zeat reste inactif jusqu’à l’hydratation et la capture validée du pack; une soumission native ne peut plus lancer le parcours avec une verticale manquante.
+- Les runbooks Gvoyage distinguent le Worker voyageurs, la route `/billets` de compatibilité et les anciens projets Vercel; les liens et les défauts observés sont datés.
 
 
 ### TravelAgency
