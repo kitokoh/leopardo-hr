@@ -293,19 +293,13 @@ l’API Leopardo, afin que les releases Semel ultérieures ne le suppriment pas.
   - Restauration manuelle : `CONFIRM_RESTORE=YES bash infra/vps/scripts/restore-db.sh /opt/leopardo/backups/<dump>.age /root/age-key.txt`.
   - **Bascule de la base sur le VDS** : la base active reste externe tant que la sauvegarde chiffrée n’a pas été restaurée dans `leopardo_pgdata`, puis comparée (version, schémas, tables, volumes et sondes applicatives). Une restauration `--clean` ou un changement de `DB_URL` en production exige une fenêtre de bascule; conserver l’URL externe pour rollback jusqu’à validation complète.
 
-### Images immuables et validation du manifeste de release
+### Images immuables et manifeste de release (#10646)
 
-Le script de livraison utilise le digest explicite reçu de la CI. Le mode de compatibilité accepte encore un tag GHCR : il prend uniquement le digest indiqué par **ce** pull et refuse de continuer si l'image immuable n'est pas locale. Les services et le marqueur de release utilisent alors ce digest, jamais le tag.
+La chaîne normale de publication et de promotion est liée de bout en bout : `Release - Leopardo` vérifie que le tag pointe sur le commit de `main`, construit l'image depuis ce checkout une seule fois et joint à la release un manifeste contenant le tag, le digest renvoyé par le build et le SHA vérifié. `deploy-prod.yml` attend cet asset de la release exacte, vérifie son dépôt, son tag, son SHA et son digest, puis transmet uniquement la référence `ghcr.io/…@sha256:…` au VDS. Il ne reconstruit pas et ne republie pas l'image.
 
-Avant de tirer le candidat, le script identifie la release saine précédente. Il utilise le digest du marqueur quand il correspond à l'image du conteneur sain ; sinon il prend le seul digest du bon dépôt porté par l'identifiant immuable du conteneur. Un ancien marqueur de tag n'est jamais interrogé au registre. Sans conteneur sain, un marqueur de digest écrit par un déploiement précédent peut être utilisé avec le numéro de release du répertoire actif. Si un ancien déploiement existe mais ne donne pas de référence sûre, la livraison s'arrête avant la migration. Le retour de l'API restaure aussi son APP_VERSION d'origine.
+Le mode de compatibilité de `deploy-release.sh` accepte encore un tag quand le script est exécuté directement : il résout ce tag une seule fois au digest du pull et n'utilise ensuite que le digest. Le workflow de production ne passe pas par ce mode.
 
-Test hors VDS, sans Docker réel : `bash infra/vps/scripts/test-release-image.sh`. Les fixtures couvrent les sorties de pull invalides, l'absence d'image et un marqueur qui ne correspond pas à l'image en cours.
-
-**Limite :** le mode tag ne lie pas encore directement le SHA Git au digest du manifeste de publication. La CI doit transmettre le digest faisant autorité plutôt que reconstruire ou republier le même tag. Ce contrôle n'est ni une recette de rollback Docker isolée ni une preuve d'un rollback en production. Aucun rollback de schéma n'est effectué automatiquement.
-
-#### Validation du manifeste avant promotion
-
-Le workflow de production doit télécharger l'asset `deploy-manifest.txt` de la release GitHub dont le tag correspond déjà au candidat vérifié. Après l'attente bornée de cet asset, le contrôle local suivant ne contacte ni GitHub ni la registry :
+Le manifeste est validé localement avant toute connexion SSH :
 
 ```bash
 python3 infra/vps/scripts/read_release_manifest.py \
@@ -314,10 +308,12 @@ python3 infra/vps/scripts/read_release_manifest.py \
   --tag "$VERIFIED_TAG" --revision "$VERIFIED_SHA"
 ```
 
-La sortie standard est uniquement l'image `ghcr.io/…@sha256:…`. Le parseur rejette une identité qui diverge, une taille supérieure à 1 Kio, tout champ absent, dupliqué, inconnu ou invalide, et n'écrit aucune référence candidate sur erreur. Utiliser les valeurs attendues du job de vérification, jamais des valeurs dérivées du manifeste lui-même. Ce contrôle ne remplace pas la vérification du tag GitHub ni l'accès en lecture au digest de la registry.
+La sortie standard est uniquement l'image `ghcr.io/…@sha256:…`. Le parseur rejette une identité qui diverge, une taille supérieure à 1 Kio, tout champ absent, dupliqué, inconnu ou invalide, et n'écrit aucune référence candidate sur erreur. Le job de déploiement utilise le tag et le SHA issus de sa propre étape de vérification; il ne fait confiance à aucune identité annoncée par le manifeste.
 
-Commande de test hors ligne : `python3 infra/vps/scripts/test_read_release_manifest.py`.
+Les services API, worker et scheduler reçoivent le même digest. Après le healthcheck, le marqueur de rollback enregistre cette référence immuable. Avant tout pull candidat, le script identifie la dernière image saine et sa version; si le candidat échoue au healthcheck, il restaure les deux. Un marqueur incertain ou une release précédente sans identité fiable bloque le déploiement avant migration.
 
-#### Workflow handoff
+#### Preuve isolée et limite de clôture
 
-The production deploy job resolves the image from the exact GitHub Release created by `Release - Leopardo` for the verified tag and commit. It does not build or overwrite GHCR tags. If the release or its single manifest asset does not arrive within the bounded read-only wait, rerun API-only for the same verified tag after release publication has finished. Rejected or unavailable manifests stop the API job before SSH. The canonical digest is passed to the VDS release script; no mutable deployment fallback is allowed.
+Architecture Quality exécute les tests du parseur de manifeste, du résolveur de digest et de la provenance de l'image. Le test Compose isolé utilise deux images BusyBox publiques, un projet temporaire sans port publié et aucun fichier d'environnement VDS; il fait échouer le candidat puis vérifie que le digest, la version et l'identifiant de conteneur reviennent à la release saine précédente. Ce test ne touche pas Semel et ne prouve pas une migration ni un déploiement réel.
+
+La chaîne de code et le rollback isolé sont vérifiés en CI. L'issue #10646 reste ouverte jusqu'à la prochaine mise en production autorisée : vérifier les services, HTTPS, `/api/v1/health` et la version servie, puis confirmer que Semel n'a pas changé. Aucun candidat v4.35.8 ne doit être relancé pour cette recette; aucun déploiement n'est lancé par ce guide.
