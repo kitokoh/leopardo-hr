@@ -197,6 +197,7 @@ class TravelTouristSiteController extends Controller
     }
 
     /**
+     * @param  LengthAwarePaginator<int, TravelTouristSite>  $sites
      * @return array{current_page: int, per_page: int, total: int, last_page: int}
      */
     private function paginationMeta(LengthAwarePaginator $sites): array
