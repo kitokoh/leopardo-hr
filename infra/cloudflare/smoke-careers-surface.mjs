@@ -15,6 +15,15 @@ function requireOneTag(html, name, page) {
   if (count !== 1) throw new Error(`${page} : attendu exactement un <${name}>, reçu ${count}.`);
 }
 
+function requireOneMarkedTag(html, name, marker, page) {
+  const count = [...pageBody(html).matchAll(
+    new RegExp(`<${name}\\b(?=[^>]*\\b${marker}(?:\\s|=|>))[^>]*>`, 'gi'),
+  )].length;
+  if (count !== 1) {
+    throw new Error(`${page} : attendu exactement un <${name} ${marker}>, reçu ${count}.`);
+  }
+}
+
 async function getHtml(url, fetcher) {
   const response = await fetcher(url, {
     headers: { 'accept-language': 'fr', accept: 'text/html' },
@@ -28,9 +37,9 @@ async function getHtml(url, fetcher) {
 }
 
 function requireSingleChrome(html, page) {
-  requireOneTag(html, 'header', page);
+  requireOneMarkedTag(html, 'header', 'data-public-portal-nav', page);
   requireOneTag(html, 'main', page);
-  requireOneTag(html, 'footer', page);
+  requireOneMarkedTag(html, 'footer', 'data-public-portal-footer', page);
 }
 
 function requireSurfaceIdentity(html, page) {
