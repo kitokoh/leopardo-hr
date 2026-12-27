@@ -16,6 +16,7 @@ use App\Modules\TravelAgency\Domain\Models\TravelTicketPrintEvent;
 use App\Modules\TravelAgency\Infrastructure\Services\TravelTicketPdfGenerator;
 use App\Modules\TravelAgency\Infrastructure\Services\TravelTicketPdfStorage;
 use App\Modules\TravelAgency\Interfaces\Api\V1\Resources\TravelTicketResource;
+use App\Shared\Support\Pagination;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -242,7 +243,7 @@ class TravelTicketController extends Controller
         $reprintsCount = (clone $query)->where('is_reprint', true)->count();
         $events = $query
             ->orderByDesc('id')
-            ->paginate(\App\Shared\Support\Pagination::perPage($request, 25, 100));
+            ->paginate(Pagination::perPage($request, 25, 100));
 
         return response()->json([
             'data' => [
