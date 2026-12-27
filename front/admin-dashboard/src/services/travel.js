@@ -22,8 +22,9 @@ export function travelList(response) {
 /** Extrait la méta de pagination Laravel, si présente. */
 export function travelMeta(response) {
   const payload = response?.data ?? response ?? {}
+  if (Array.isArray(payload)) return response?.meta ?? {}
   const inner = payload.data && !Array.isArray(payload.data) ? payload.data : payload
-  return inner?.meta ?? inner?.pagination ?? {}
+  return inner?.meta ?? inner?.pagination ?? payload?.meta ?? response?.meta ?? {}
 }
 
 /** Extrait un objet unique (enveloppe {data: {...}}). */
