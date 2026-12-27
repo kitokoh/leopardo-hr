@@ -47,6 +47,19 @@ export function hasFormInputs(body, fields) {
   });
 }
 
+function requireSinglePublicChrome(html, page) {
+  const renderedHtml = html.replace(/<script\b[^>]*>[\s\S]*?<\/script\s*>|<!--[\s\S]*?-->/gi, '');
+  const countMarked = (tag, marker) => [...renderedHtml.matchAll(
+    new RegExp(`<${tag}\\b(?=[^>]*\\b${marker}(?:\\s|=|>))[^>]*>`, 'gi'),
+  )].length;
+  const navigationCount = countMarked('header', 'data-public-portal-nav');
+  const footerCount = countMarked('footer', 'data-public-portal-footer');
+  const mainCount = [...renderedHtml.matchAll(/<main\b/gi)].length;
+  if (navigationCount !== 1 || footerCount !== 1 || mainCount !== 1) {
+    throw new Error(`${page}: attendu un shell public (navigation, main, pied de page); reçu ${navigationCount}/${mainCount}/${footerCount}.`);
+  }
+}
+
 export async function smokeSurface({ vertical, site, portal, dashboard }, fetcher = fetch) {
   const spec = Object.hasOwn(specs, vertical) && specs[vertical];
   if (!spec) throw new Error('Recette indisponible pour cette vitrine.');
@@ -58,6 +71,7 @@ export async function smokeSurface({ vertical, site, portal, dashboard }, fetche
   if (!new RegExp(`<title[^>]*>[^<]*\\b${spec.label}\\b[^<]*</title>`, 'i').test(body)) {
     throw new Error(`Identité ${spec.label} absente du titre de ${home}.`);
   }
+  requireSinglePublicChrome(body, spec.label);
   const signup = target(body, 'data-surface-tenant-cta', siteOrigin);
   const login = target(body, 'data-surface-tenant-login', siteOrigin);
   assertUrl(signup, portalOrigin, '/business/signup', { pack: spec.pack, sector: spec.sector, lang: 'fr' });

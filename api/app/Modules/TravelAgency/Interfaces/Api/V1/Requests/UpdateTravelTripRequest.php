@@ -31,7 +31,8 @@ class UpdateTravelTripRequest extends FormRequest
     public function rules(): array
     {
         $means = array_column(MeansOfTransport::cases(), 'value');
-        $statuses = array_column(TripStatus::cases(), 'value');
+        // Publication and cancellation must go through their Actions.
+        $statuses = [TripStatus::DRAFT->value, TripStatus::SCHEDULED->value];
         $companyId = currentCompany()->id;
 
         $tenantExists = fn (string $table): Exists => Rule::exists($table, 'id')->where(
