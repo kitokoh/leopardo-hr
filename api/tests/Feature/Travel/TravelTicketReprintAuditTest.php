@@ -188,7 +188,56 @@ class TravelTicketReprintAuditTest extends TestCase
             ->assertJsonPath('data.ticket_number', $ticket->ticket_number)
             ->assertJsonPath('data.reprints_count', 1)
             ->assertJsonPath('data.events.0.reprint_number', 1)
-            ->assertJsonPath('data.events.1.reprint_number', 0);
+            ->assertJsonPath('data.events.1.reprint_number', 0)
+            ->assertJsonPath('meta.current_page', 1)
+            ->assertJsonPath('meta.last_page', 1)
+            ->assertJsonPath('meta.per_page', 25)
+            ->assertJsonPath('meta.total', 2);
+    }
+
+    public function test_print_history_paginates_without_losing_events_and_keeps_global_reprint_count(): void
+    {
+        /** @var Company $company */
+        $company = Company::factory()->create(['country' => 'CM', 'currency' => 'XAF']);
+        $this->activateTravel($company);
+        $this->principal($company);
+
+        $ticket = $this->ticket($company);
+
+        app(TenantManager::class)->withinTenant($company, function () use ($ticket): void {
+            foreach (range(0, 64) as $reprintNumber) {
+                TravelTicketPrintEvent::query()->create([
+                    'ticket_id' => $ticket->id,
+                    'channel' => 'api',
+                    'reprint_number' => $reprintNumber,
+                    'is_reprint' => $reprintNumber > 0,
+                ]);
+            }
+        });
+
+        $seenReprintNumbers = [];
+
+        foreach ([1, 2, 3] as $page) {
+            $response = $this->getJson("/api/v1/travel/tickets/{$ticket->id}/print-events?per_page=25&page={$page}")
+                ->assertOk()
+                ->assertJsonPath('data.reprints_count', 64)
+                ->assertJsonPath('meta.current_page', $page)
+                ->assertJsonPath('meta.last_page', 3)
+                ->assertJsonPath('meta.per_page', 25)
+                ->assertJsonPath('meta.total', 65);
+
+            $seenReprintNumbers = array_merge(
+                $seenReprintNumbers,
+                array_column($response->json('data.events'), 'reprint_number'),
+            );
+        }
+
+        $this->assertSame(array_reverse(range(0, 64)), $seenReprintNumbers);
+
+        $this->getJson("/api/v1/travel/tickets/{$ticket->id}/print-events?per_page=500")
+            ->assertOk()
+            ->assertJsonPath('meta.per_page', 100)
+            ->assertJsonPath('meta.total', 65);
     }
 
     public function test_print_history_is_forbidden_for_non_manager(): void

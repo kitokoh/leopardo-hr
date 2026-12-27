@@ -8217,6 +8217,13 @@
       "inputSchema": {
         "type": "object",
         "properties": {
+          "per_page": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 25,
+            "description": "Nombre d'evenements par page (25 par defaut, 100 maximum)."
+          },
           "travelTicket": {
             "type": "integer"
           }
@@ -8236,7 +8243,9 @@
         "pathParams": [
           "travelTicket"
         ],
-        "queryParams": [],
+        "queryParams": [
+          "per_page"
+        ],
         "hasBody": false
       }
     },

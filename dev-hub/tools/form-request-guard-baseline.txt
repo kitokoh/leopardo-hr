@@ -387,7 +387,7 @@ api/app/Modules/TravelAgency/Interfaces/Api/V1/Controllers/TravelPaymentControll
 api/app/Modules/TravelAgency/Interfaces/Api/V1/Controllers/TravelPdvController.php:29
 api/app/Modules/TravelAgency/Interfaces/Api/V1/Controllers/TravelPdvController.php:53
 api/app/Modules/TravelAgency/Interfaces/Api/V1/Controllers/TravelPublicShopController.php:235
-api/app/Modules/TravelAgency/Interfaces/Api/V1/Controllers/TravelTicketController.php:113
-api/app/Modules/TravelAgency/Interfaces/Api/V1/Controllers/TravelTicketController.php:44
+api/app/Modules/TravelAgency/Interfaces/Api/V1/Controllers/TravelTicketController.php:114
+api/app/Modules/TravelAgency/Interfaces/Api/V1/Controllers/TravelTicketController.php:45
 api/app/Modules/TravelAgency/Interfaces/Api/V1/Controllers/TravelTripController.php:242
 api/app/Modules/TravelAgency/Interfaces/Api/V1/Controllers/TravelVehicleController.php:221
