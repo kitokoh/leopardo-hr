@@ -102,7 +102,18 @@ class TravelMarketplaceApiTest extends TestCase
         $agencyB = $this->agency('Agence Beta');
 
         $fxA = $this->publishedTrip($agencyA, 'Douala', 'Yaoundé');
-        $this->publishedTrip($agencyB, 'Douala', 'Yaoundé');
+        $fxB = $this->publishedTrip($agencyB, 'Douala', 'Yaoundé');
+
+        // Equal departure timestamps exercise the cross-agency tie-breaker;
+        // factory-generated times are random and otherwise sort first.
+        $departureDate = now()->addDays(2)->toDateString();
+        foreach ([[$agencyA, $fxA], [$agencyB, $fxB]] as [$agency, $fixture]) {
+            TravelTrip::query()
+                ->withoutGlobalScope('company')
+                ->where('company_id', $agency->id)
+                ->whereKey($fixture['trip']->id)
+                ->update(['departure_date' => $departureDate, 'departure_time' => '12:00:00']);
+        }
 
         $response = $this->getJson(
             '/api/v1/public/travel/marketplace/trips'
@@ -116,6 +127,24 @@ class TravelMarketplaceApiTest extends TestCase
 
         $agencies = array_unique(array_map(static fn (array $trip): string => $trip['agency']['name'], $data));
         $this->assertEqualsCanonicalizing(['Agence Alpha', 'Agence Beta'], $agencies);
+
+        $secondAgencyPage = $this->getJson(
+            '/api/v1/public/travel/marketplace/trips'
+            .'?origin_city_id='.$fxA['origin']->id
+            .'&destination_city_id='.$fxA['destination']->id
+            .'&per_page=1&page=2'
+        )->assertOk()
+            ->assertJsonPath('meta.current_page', 2)
+            ->assertJsonPath('meta.per_page', 1)
+            ->assertJsonPath('meta.total', 2)
+            ->json('data');
+
+        $this->assertCount(1, $secondAgencyPage);
+        $expectedSecondAgencyName = strcmp((string) $agencyA->id, (string) $agencyB->id) < 0
+            ? 'Agence Beta'
+            : 'Agence Alpha';
+        $this->assertSame($expectedSecondAgencyName, $secondAgencyPage[0]['agency']['name']);
+        $this->assertArrayNotHasKey('company_id', $secondAgencyPage[0]);
 
         // Prix, sièges disponibles et villes exposés ; aucun identifiant tenant.
         $this->assertSame(15000, $data[0]['price_from_minor']);

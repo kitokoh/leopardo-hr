@@ -187,6 +187,9 @@ Les libellés « référentiel », « agrégat » et « export » sont des hypot
 - PlatformCountryDefaultsController::__invoke, SupportedCountryController::index et PublicHolidayController::validatePayload lisent CountryDefaults::all(), un catalogue de référence.
 - PlatformEmailTemplateController::index transforme EmailTemplateRegistry::all(), registre statique de modèles.
 - TravelCustomerAccountController::bookings : le `Company::get()` ne charge que les agences uniques des réservations déjà paginées (20 par défaut, 50 maximum); sa cardinalité est bornée par la page, pas par l’historique complet.
+- TravelMarketplaceController::search : le `Company::get()` ne charge que les agences distinctes des trajets déjà paginés (20 par défaut, 50 maximum); la requête porte aussi une limite égale à la taille de la page. Les ex aequo sont départagés par société puis ID, car les IDs de trajet ne sont uniques qu’au sein d’un tenant. Le test vérifie l’ordre de page stable et retrouve le nom public de l’agence sans exposer son identifiant.
+- TravelMarketplaceController::show : le plan expose l’inventaire persistant complet d’un trajet déjà résolu; les créations, modifications et synchronisations de trajets valident une capacité maximale de 200 sièges. Ajouter une limite de résultat risquerait de masquer des lignes historiques au lieu de les signaler.
+- TravelMarketplaceController::initiatePayment : le `get()` ne peut renvoyer que zéro, un ou deux paiements, car `limit(2)` distingue une référence absente ou ambiguë d’une référence unique; le scanner ne reconnaît pas encore cette chaîne dans son expression conditionnelle.
 
 ### Tranche TravelAgency (#10718)
 

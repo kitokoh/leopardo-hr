@@ -83,6 +83,7 @@ class TravelMarketplaceController extends Controller
         /** @var array<string, Company> $agencies */
         $agencies = Company::query()
             ->whereIn('id', collect($items)->map(fn (TravelTrip $trip): string => (string) $trip->company_id)->unique()->values())
+            ->limit(count($items))
             ->get()
             ->keyBy(fn (Company $company): string => (string) $company->id)
             ->all();
