@@ -8,8 +8,11 @@ use App\Core\Auth\Domain\Models\Employee;
 use App\Http\Controllers\Controller;
 use App\Modules\TravelAgency\Domain\Enums\TravelRecordStatus;
 use App\Modules\TravelAgency\Domain\Models\TravelTouristSite;
+use App\Modules\TravelAgency\Interfaces\Api\V1\Requests\ListTravelTouristSitesRequest;
+use App\Modules\TravelAgency\Interfaces\Api\V1\Requests\SearchTravelTouristSitesRequest;
 use App\Modules\TravelAgency\Interfaces\Api\V1\Requests\StoreTravelTouristSiteRequest;
 use App\Modules\TravelAgency\Interfaces\Api\V1\Requests\UpdateTravelTouristSiteRequest;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -21,26 +24,29 @@ use Illuminate\Http\Request;
  */
 class TravelTouristSiteController extends Controller
 {
-    public function index(Request $request): JsonResponse
+    public function index(ListTravelTouristSitesRequest $request): JsonResponse
     {
         /** @var Employee $actor */
         $actor = $request->user();
+        $filters = $request->validated();
 
         $sites = TravelTouristSite::query()
             ->where('company_id', $actor->company_id)
-            ->when($request->has('city_id'), fn ($query) => $query->where('city_id', (int) $request->query('city_id')))
-            ->when($request->has('search'), fn ($query) => $query->where('name', 'ilike', '%'.$request->query('search').'%'))
-            ->when($request->query('status'), fn ($query, $status) => $query->where('status', $status))
+            ->when(isset($filters['city_id']), fn ($query) => $query->where('city_id', (int) $filters['city_id']))
+            ->when(isset($filters['search']), fn ($query) => $query->where('name', 'ilike', '%'.$filters['search'].'%'))
+            ->when(isset($filters['status']), fn ($query) => $query->where('status', $filters['status']))
             ->orderBy('name')
-            ->get()
-            ->map(fn (TravelTouristSite $site) => [
-                'id' => $site->id,
-                'name' => $site->name,
-                'city_id' => $site->city_id,
-                'status' => $site->status->value,
-            ]);
+            ->orderBy('id')
+            ->paginate((int) ($filters['per_page'] ?? 50), ['*'], 'page', (int) ($filters['page'] ?? 1));
 
-        return response()->json(['data' => $sites]);
+        $data = $sites->getCollection()->map(fn (TravelTouristSite $site): array => [
+            'id' => $site->id,
+            'name' => $site->name,
+            'city_id' => $site->city_id,
+            'status' => $site->status->value,
+        ])->values()->all();
+
+        return response()->json(['data' => $data, 'meta' => $this->paginationMeta($sites)]);
     }
 
     public function show(Request $request, TravelTouristSite $travelTouristSite): JsonResponse
@@ -168,25 +174,39 @@ class TravelTouristSiteController extends Controller
         return response()->json(null, 204);
     }
 
-    public function search(Request $request): JsonResponse
+    public function search(SearchTravelTouristSitesRequest $request): JsonResponse
     {
         /** @var Employee $actor */
         $actor = $request->user();
-
-        $cityId = (int) $request->query('city_id', 0);
-
-        if ($cityId <= 0) {
-            abort(422, 'city_id requis.');
-        }
+        $filters = $request->validated();
 
         $sites = TravelTouristSite::query()
             ->where('company_id', $actor->company_id)
-            ->where('city_id', $cityId)
+            ->where('city_id', (int) $filters['city_id'])
             ->where('status', 'active')
             ->orderBy('name')
-            ->get();
+            ->orderBy('id')
+            ->paginate((int) ($filters['per_page'] ?? 50), ['*'], 'page', (int) ($filters['page'] ?? 1));
 
-        return response()->json(['data' => $sites->map(fn (TravelTouristSite $site): array => $this->payload($site))]);
+        $data = $sites->getCollection()
+            ->map(fn (TravelTouristSite $site): array => $this->payload($site))
+            ->values()
+            ->all();
+
+        return response()->json(['data' => $data, 'meta' => $this->paginationMeta($sites)]);
+    }
+
+    /**
+     * @return array{current_page: int, per_page: int, total: int, last_page: int}
+     */
+    private function paginationMeta(LengthAwarePaginator $sites): array
+    {
+        return [
+            'current_page' => $sites->currentPage(),
+            'per_page' => $sites->perPage(),
+            'total' => $sites->total(),
+            'last_page' => $sites->lastPage(),
+        ];
     }
 
     private function payload(TravelTouristSite $site): array
