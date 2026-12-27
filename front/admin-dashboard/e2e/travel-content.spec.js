@@ -10,6 +10,10 @@ function makeList(body, meta = {}) {
   return { data: body, meta: { current_page: 1, last_page: 1, per_page: 100, total: body.length, ...meta } }
 }
 
+function makeCursorList(body, nextCursor = null) {
+  return { data: body, meta: { next_cursor: nextCursor, has_more: Boolean(nextCursor), per_page: 50 } }
+}
+
 test.describe('Contenu & annonces travel (TRAVEL-911)', () => {
   test('affiche les quiz, crée un quiz et ouvre les résultats', async ({ page }) => {
     await page.addInitScript(() => {
@@ -70,11 +74,17 @@ test.describe('Contenu & annonces travel (TRAVEL-911)', () => {
     await page.route(/\/api\/v1\/travel\/ping(\?.*)?$/, (route) =>
       route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({}) }),
     )
-    await page.route(/\/api\/v1\/travel\/advert-types(\?.*)?$/, (route) =>
-      route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(makeList([
-        { id: 1, code: 'sponso', label: 'Sponsoring' },
-      ])) }),
-    )
+    await page.route(/\/api\/v1\/travel\/advert-types(\?.*)?$/, (route) => {
+      const cursor = new URL(route.request().url()).searchParams.get('cursor')
+      const rows = cursor
+        ? [{ id: 2, code: 'type-second', label: 'Type deuxième page' }]
+        : [{ id: 1, code: 'sponso', label: 'Sponsoring' }]
+      return route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify(makeCursorList(rows, cursor ? null : 'types-page-2')),
+      })
+    })
     await page.route(/\/api\/v1\/travel\/advert-positions(\?.*)?$/, (route) => {
       const cursor = new URL(route.request().url()).searchParams.get('cursor')
       const response = cursor
@@ -88,9 +98,31 @@ test.describe('Contenu & annonces travel (TRAVEL-911)', () => {
           }
       return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(response) })
     })
-    await page.route(/\/api\/v1\/travel\/advert-prices(\?.*)?$/, (route) =>
-      route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(makeList([])) }),
-    )
+    await page.route(/\/api\/v1\/travel\/advert-prices(\?.*)?$/, (route) => {
+      const cursor = new URL(route.request().url()).searchParams.get('cursor')
+      const rows = cursor
+        ? [{
+            id: 2,
+            advert_type: 'type-prix-second',
+            advert_position: 'position-main',
+            price_per_image_minor: 35000,
+            price_per_character_minor: 250,
+            currency: 'XAF',
+          }]
+        : [{
+            id: 1,
+            advert_type: 'type-prix-first',
+            advert_position: 'position-main',
+            price_per_image_minor: 25000,
+            price_per_character_minor: 150,
+            currency: 'XAF',
+          }]
+      return route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify(makeCursorList(rows, cursor ? null : 'prices-page-2')),
+      })
+    })
     await page.route(/\/api\/v1\/travel\/adverts(\?.*)?$/, (route) =>
       route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(makeList([
         { id: 1, title: 'Annonce validée', status: 'validated', price_minor: 25000, currency: 'XAF', expires_at: null },
@@ -115,9 +147,13 @@ test.describe('Contenu & annonces travel (TRAVEL-911)', () => {
     await page.getByRole('button', { name: 'Annonces' }).first().click()
     // Sous-onglet par défaut « Types » : le référentiel est affiché.
     await expect(page.getByText('Sponsoring')).toBeVisible()
+    await expect(page.getByText('Type deuxième page')).toBeVisible()
     await page.getByRole('button', { name: 'Emplacements' }).click()
     await expect(page.getByText('Position première page')).toBeVisible()
     await expect(page.getByText('Position deuxième page')).toBeVisible()
+    await page.getByRole('button', { name: 'Tarifs' }).click()
+    await expect(page.getByText('type-prix-first')).toBeVisible()
+    await expect(page.getByText('type-prix-second')).toBeVisible()
     // Sous-onglet « Annonces » : le cycle de vie se charge.
     await page.getByRole('button', { name: 'Annonces' }).last().click()
     await expect(page.getByText('Annonce validée')).toBeVisible()

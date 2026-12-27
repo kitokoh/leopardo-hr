@@ -30,7 +30,9 @@ class TravelAdvertPriceController extends Controller
             ->where('company_id', $actor->company_id)
             ->with(['advertType:id,code,label', 'advertPosition:id,code,label'])
             ->orderBy('id')
-            ->get()
+            ->cursorPaginate(50);
+
+        $data = $prices->getCollection()
             ->map(fn (TravelAdvertPrice $p) => [
                 'id' => $p->id,
                 'advert_type_id' => $p->advert_type_id,
@@ -40,9 +42,17 @@ class TravelAdvertPriceController extends Controller
                 'price_per_image_minor' => $p->price_per_image_minor,
                 'price_per_character_minor' => $p->price_per_character_minor,
                 'currency' => $p->currency,
-            ]);
+            ])
+            ->values();
 
-        return response()->json(['data' => $prices]);
+        return response()->json([
+            'data' => $data,
+            'meta' => [
+                'next_cursor' => $prices->nextCursor()?->encode(),
+                'has_more' => $prices->hasMorePages(),
+                'per_page' => $prices->perPage(),
+            ],
+        ]);
     }
 
     public function store(StoreTravelAdvertPriceRequest $request): JsonResponse

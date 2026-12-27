@@ -28,10 +28,19 @@ class TravelAdvertTypeController extends Controller
         $types = TravelAdvertType::query()
             ->where('company_id', $actor->company_id)
             ->orderBy('code')
-            ->get()
-            ->map(fn (TravelAdvertType $t) => ['id' => $t->id, 'code' => $t->code, 'label' => $t->label]);
+            ->orderBy('id')
+            ->cursorPaginate(50);
 
-        return response()->json(['data' => $types]);
+        return response()->json([
+            'data' => $types->getCollection()
+                ->map(fn (TravelAdvertType $t) => ['id' => $t->id, 'code' => $t->code, 'label' => $t->label])
+                ->values(),
+            'meta' => [
+                'next_cursor' => $types->nextCursor()?->encode(),
+                'has_more' => $types->hasMorePages(),
+                'per_page' => $types->perPage(),
+            ],
+        ]);
     }
 
     public function store(StoreTravelAdvertTypeRequest $request): JsonResponse

@@ -1065,3 +1065,5 @@ accessible du contrôle, donc le test.
 - `GET /api/v1/travel/quizzes` renvoie 50 quiz au maximum par défaut, accepte `page` et `per_page` jusqu’à 100, filtre les statuts `draft`, `published` et `closed`, et conserve le tri `id DESC` dans le périmètre de la société authentifiée.
 - Le test API parcourt 65 quiz sur deux pages, contrôle les métadonnées, vérifie qu’une autre société ne fuit pas dans la liste et refuse `per_page=101` ainsi qu’un statut inconnu.
 - Les vues `/travel/content` et `/travel/quizzes` suivent toutes les pages avant d’afficher leur tableau. Le scénario Playwright `e2e/travel-content.spec.js` simule deux pages et vérifie que les quiz des deux pages apparaissent.
+
+Les référentiels `GET /api/v1/travel/advert-types` et `GET /api/v1/travel/advert-prices` appliquent le même contrat : curseur stable de 50 lignes, filtre société et métadonnées `next_cursor` / `has_more`. Le catalogue admin suit toutes les pages; les tests API parcourent 64 types et 64 tarifs, et Playwright vérifie deux pages pour les deux listes.

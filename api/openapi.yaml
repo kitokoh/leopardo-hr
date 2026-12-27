@@ -74811,12 +74811,39 @@ paths:
       tags: [TravelAgency]
       summary: GET /travel/advert-prices
       description: |
-        Route de la verticale documentee par #eval-2026-11-23. Tenant-scoped : le `company_id` est resolu depuis le token, jamais depuis la requete. Un identifiant appartenant a un autre tenant repond 404 (jamais 403, pour ne pas divulguer son existence).
+        Grille tarifaire du tenant, servie par curseurs stables de 50 lignes et ordonnée par identifiant croissant.
       security:
       - BearerAuth: []
+      parameters:
+      - name: cursor
+        in: query
+        required: false
+        description: Curseur opaque renvoyé dans `meta.next_cursor`.
+        schema:
+          type: string
       responses:
         '200':
-          description: Succes
+          description: Page de tarifs du tenant
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id: {type: integer}
+                        advert_type_id: {type: integer}
+                        advert_position_id: {type: integer}
+                        advert_type: {type: string, nullable: true}
+                        advert_position: {type: string, nullable: true}
+                        price_per_image_minor: {type: integer}
+                        price_per_character_minor: {type: integer}
+                        currency: {type: string}
+                  meta:
+                    $ref: '#/components/schemas/CursorPaginationMeta'
         '401':
           $ref: '#/components/responses/Error401'
         '403':
@@ -74893,12 +74920,34 @@ paths:
       tags: [TravelAgency]
       summary: GET /travel/advert-types
       description: |
-        Route de la verticale documentee par #eval-2026-11-23. Tenant-scoped : le `company_id` est resolu depuis le token, jamais depuis la requete. Un identifiant appartenant a un autre tenant repond 404 (jamais 403, pour ne pas divulguer son existence).
+        Référentiel des types d'annonce du tenant, servi par curseurs stables de 50 lignes et ordonné par code puis identifiant.
       security:
       - BearerAuth: []
+      parameters:
+      - name: cursor
+        in: query
+        required: false
+        description: Curseur opaque renvoyé dans `meta.next_cursor`.
+        schema:
+          type: string
       responses:
         '200':
-          description: Succes
+          description: Page des types d'annonce du tenant
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id: {type: integer}
+                        code: {type: string}
+                        label: {type: string}
+                  meta:
+                    $ref: '#/components/schemas/CursorPaginationMeta'
         '401':
           $ref: '#/components/responses/Error401'
         '403':
@@ -94966,6 +95015,16 @@ components:
         per_page:
           type: integer
         total:
+          type: integer
+    CursorPaginationMeta:
+      type: object
+      properties:
+        next_cursor:
+          type: string
+          nullable: true
+        has_more:
+          type: boolean
+        per_page:
           type: integer
     StoreEmployeeRequest:
       type: object
