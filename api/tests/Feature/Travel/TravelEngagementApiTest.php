@@ -8,6 +8,7 @@ use App\Core\Auth\Domain\Models\Employee;
 use App\Core\Tenant\Domain\Models\Company;
 use App\Core\Tenant\TenantManager;
 use App\Modules\TravelAgency\Domain\Models\TravelArticle;
+use Illuminate\Support\Facades\DB;
 use Laravel\Sanctum\Sanctum;
 use Tests\RefreshTenantDatabase;
 use Tests\TestCase;
@@ -108,5 +109,52 @@ class TravelEngagementApiTest extends TestCase
         $this->postJson("/api/v1/travel/community/articles/{$articleId}/share", ['channel' => 'whatsapp'])
             ->assertOk()
             ->assertJsonPath('data.shared', true);
+    }
+
+    public function test_engagement_aggregates_keep_all_ratings_and_exclude_another_company(): void
+    {
+        /** @var Company $company */
+        $company = Company::factory()->create(['country' => 'CM', 'currency' => 'XAF']);
+        /** @var Company $otherCompany */
+        $otherCompany = Company::factory()->create(['country' => 'CM', 'currency' => 'XAF']);
+        $this->activateTravel($company);
+        $this->principal($company);
+
+        $articleId = $this->articleId($company);
+
+        app(TenantManager::class)->withinTenant($company, function () use ($company, $otherCompany, $articleId): void {
+            $now = now();
+            $ratings = [];
+            for ($index = 1; $index <= 65; $index++) {
+                $ratings[] = [
+                    'company_id' => $company->id,
+                    'article_id' => $articleId,
+                    'actor_type' => 'employee',
+                    'actor_id' => 1000 + $index,
+                    'rating' => (($index - 1) % 5) + 1,
+                    'created_at' => $now,
+                    'updated_at' => $now,
+                ];
+            }
+
+            // Same article identifier, foreign company: its rating must not
+            // affect either aggregate returned inside this tenant.
+            $ratings[] = [
+                'company_id' => $otherCompany->id,
+                'article_id' => $articleId,
+                'actor_type' => 'employee',
+                'actor_id' => 99999,
+                'rating' => 1,
+                'created_at' => $now,
+                'updated_at' => $now,
+            ];
+
+            DB::table('travel_ratings')->insert($ratings);
+        });
+
+        $this->getJson("/api/v1/travel/articles/{$articleId}/engagement")
+            ->assertOk()
+            ->assertJsonPath('data.ratings_count', 65)
+            ->assertJsonPath('data.average_rating', 3.0);
     }
 }

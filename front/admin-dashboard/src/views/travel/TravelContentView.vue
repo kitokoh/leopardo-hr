@@ -15,6 +15,7 @@
         <button
           v-for="tab in tabs"
           :key="tab.key"
+          :data-testid="`travel-content-tab-${tab.key}`"
           type="button"
           class="rounded-lg px-4 py-2 text-sm font-medium transition-colors"
           :class="activeTab === tab.key
@@ -83,6 +84,7 @@
           <button
             v-for="sub in advertTabs"
             :key="sub.key"
+            :data-testid="`travel-advert-tab-${sub.key}`"
             type="button"
             class="rounded-lg px-3 py-1.5 text-xs font-medium"
             :class="advertTab === sub.key

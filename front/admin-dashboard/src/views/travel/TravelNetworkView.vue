@@ -333,7 +333,7 @@ import {
   TrashIcon,
   XMarkIcon,
 } from '@heroicons/vue/24/outline'
-import { listTravel, createTravel, updateTravel, deleteTravel, travelAction, createTravelSub, listTravelSub, updateTravelSub, deleteTravelSub, travelList, formatMinor } from '@/services/travel'
+import { listTravel, createTravel, updateTravel, deleteTravel, travelAction, createTravelSub, listTravelSub, updateTravelSub, deleteTravelSub, travelList, travelMeta, formatMinor } from '@/services/travel'
 
 const localeStore = useLocaleStore()
 const t = (key, fallback = '') => translate(localeStore.current, key, fallback)
@@ -651,9 +651,17 @@ async function loadStops(routeId) {
   loading.stops = true
   errors.stops = ''
   try {
-    const response = await listTravelSub('routes', routeId, 'stops', { per_page: 200 })
+    const firstPage = await listTravelSub('routes', routeId, 'stops', { per_page: 100, page: 1 })
+    const stops = [...travelList(firstPage)]
+    const lastPage = Math.max(1, Number(travelMeta(firstPage).last_page) || 1)
+
+    for (let page = 2; page <= lastPage; page += 1) {
+      const response = await listTravelSub('routes', routeId, 'stops', { per_page: 100, page })
+      stops.push(...travelList(response))
+    }
+
     if (selectedRoute.value) {
-      selectedRoute.value.stops = travelList(response).sort((a, b) => a.rank - b.rank)
+      selectedRoute.value.stops = stops.sort((a, b) => a.rank - b.rank || a.id - b.id)
     }
   } catch (error) {
     errors.stops = apiError(error)

@@ -1048,6 +1048,18 @@ par `__tests__/invoices-page.test.tsx` :
 `front/web` et `front/admin-dashboard`. Une clé utilisée dans le JSX mais
 absente du catalogue partagé casse à la fois `validate-and-sync` et le nom
 accessible du contrôle, donc le test.
+## Scénario — inventaire des chambres d’hôtel TravelAgency (#10718)
+
+- `GET /api/v1/travel/hotels/{hotel}/rooms` renvoie des pages SQL de 50 chambres par défaut, au plus 100, ordonnées par numéro puis ID et limitées à l’hôtel du tenant.
+- Le catalogue suit les pages jusqu’à `meta.last_page` avant de rendre l’inventaire; une page partielle ne doit pas masquer des chambres.
+- Le test API traverse 65 chambres sur trois pages et vérifie l’ordre, l’absence de perte ou de doublon et le refus d’une page de plus de 100 éléments.
+
+## Scénario — étapes de route TravelAgency (#10718)
+
+- `GET /api/v1/travel/routes/{route}/stops` limite chaque réponse à 50 étapes par défaut et 100 maximum; le tri `rank`, puis `id`, et les métadonnées de pagination permettent une lecture complète tenant-scoped.
+- Le panneau « Étapes » de `/travel/network` suit `meta.last_page` avant d’afficher la séquence complète.
+- Le test API crée 65 étapes, parcourt les trois pages, compare tous les identifiants dans l’ordre et refuse `per_page=101`. Le scénario Playwright `e2e/travel-network-stops.spec.js` simule 101 étapes et vérifie que le panneau demande la deuxième page.
+
 ## Scénario — catalogue des positions d’annonce TravelAgency (#10718)
 
 - `GET /api/v1/travel/advert-positions` garde le filtre de société, renvoie au plus 50 éléments par réponse et ordonne par `code`, puis `id`; `meta.next_cursor` et `meta.has_more` portent la suite.
@@ -1065,3 +1077,10 @@ accessible du contrôle, donc le test.
 - `GET /api/v1/travel/quizzes` renvoie 50 quiz au maximum par défaut, accepte `page` et `per_page` jusqu’à 100, filtre les statuts `draft`, `published` et `closed`, et conserve le tri `id DESC` dans le périmètre de la société authentifiée.
 - Le test API parcourt 65 quiz sur deux pages, contrôle les métadonnées, vérifie qu’une autre société ne fuit pas dans la liste et refuse `per_page=101` ainsi qu’un statut inconnu.
 - Les vues `/travel/content` et `/travel/quizzes` suivent toutes les pages avant d’afficher leur tableau. Le scénario Playwright `e2e/travel-content.spec.js` simule deux pages et vérifie que les quiz des deux pages apparaissent.
+
+Les référentiels `GET /api/v1/travel/advert-types` et `GET /api/v1/travel/advert-prices` appliquent le même contrat : curseur stable de 50 lignes, filtre société et métadonnées `next_cursor` / `has_more`. Le catalogue admin suit toutes les pages; les tests API parcourent 64 types et 64 tarifs, et Playwright vérifie deux pages pour les deux listes.
+
+## Scénario — clés distributeur TravelAgency (#10718)
+
+- `GET /api/v1/travel/distributor-keys` renvoie au plus 50 clés par défaut, 100 maximum, en ordre décroissant d’identifiant; `meta` décrit les pages suivantes.
+- Le test API traverse 65 clés sur trois pages sans perte ni doublon, refuse `per_page=101`, et vérifie que le token brut et son hash n’apparaissent dans aucune entrée.
