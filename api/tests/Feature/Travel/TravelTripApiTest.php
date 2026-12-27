@@ -145,6 +145,24 @@ class TravelTripApiTest extends TestCase
             ->assertStatus(422);
     }
 
+    public function test_trip_cannot_be_published_by_setting_status_directly(): void
+    {
+        /** @var Company $company */
+        $company = Company::factory()->create(['country' => 'CM', 'currency' => 'XAF']);
+        $this->activateTravel($company);
+        $this->principal($company);
+
+        $tripId = app(TenantManager::class)->withinTenant($company, function (): int {
+            return TravelTrip::factory()->create(['status' => 'draft'])->id;
+        });
+
+        $this->putJson("/api/v1/travel/trips/{$tripId}", ['status' => 'published'])
+            ->assertStatus(422);
+        $this->assertSame('draft', app(TenantManager::class)->withinTenant($company, function () use ($tripId): string {
+            return TravelTrip::query()->findOrFail($tripId)->status->value;
+        }));
+    }
+
     public function test_update_and_delete_trip(): void
     {
         /** @var Company $company */

@@ -33,7 +33,9 @@ class StoreTravelTripRequest extends FormRequest
     public function rules(): array
     {
         $means = array_column(MeansOfTransport::cases(), 'value');
-        $statuses = array_column(TripStatus::cases(), 'value');
+        // `published` is reached only through PublishTripAction, which checks
+        // the complete price set and writes the outbox event transactionally.
+        $statuses = [TripStatus::DRAFT->value, TripStatus::SCHEDULED->value];
         $companyId = currentCompany()->id;
 
         $tenantExists = fn (string $table): Exists => Rule::exists($table, 'id')->where(
