@@ -187,6 +187,7 @@ Les libellés « référentiel », « agrégat » et « export » sont des hypot
 - PlatformCountryDefaultsController::__invoke, SupportedCountryController::index et PublicHolidayController::validatePayload lisent CountryDefaults::all(), un catalogue de référence.
 - PlatformEmailTemplateController::index transforme EmailTemplateRegistry::all(), registre statique de modèles.
 - TravelCustomerAccountController::bookings : le `Company::get()` ne charge que les agences uniques des réservations déjà paginées (20 par défaut, 50 maximum); sa cardinalité est bornée par la page, pas par l’historique complet.
+- TravelHotelController::inventoryGrid : les lectures GET et PUT sont bornées à 90 jours inclus; la grille doit rendre chaque date de la fenêtre pour rester continue, donc une limite SQL couperait des dates et violerait le contrat. Le test accepte exactement 90 jours et refuse une fenêtre plus longue ou inversée.
 
 ### Tranche TravelAgency (#10718)
 

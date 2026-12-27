@@ -32,6 +32,7 @@ Toutes les évolutions notables de ce projet sont documentées dans ce fichier.
 - #10718 — Les listes de comptes corporate et de devis sont paginées en SQL avec tri stable, métadonnées explicites et portée par société; les tests vérifient l’absence de fuite et la traversée complète de 65 lignes.
 - #10718 — Les annuaires de sites touristiques et leurs recherches par ville sont paginés en SQL; le dashboard suit toutes les pages et les tests vérifient les 65 résultats, l’ordre stable et la limite de page.
 - #10718 — La liste des quiz est paginée (50 par défaut, 100 maximum) et filtrée par statut; les deux tableaux d’administration chargent toutes les pages avant affichage.
+- #10718 — La lecture de l’inventaire hôtelier refuse les plages inversées et limite chaque grille continue à 90 jours, avec test de borne exacte.
 
 ### CI et dépendances de développement
 
