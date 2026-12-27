@@ -43,15 +43,26 @@ export interface CustomerBooking {
   readonly tickets: readonly string[];
 }
 
+export interface CustomerBookingPage {
+  readonly items: CustomerBooking[];
+  readonly currentPage: number;
+  readonly lastPage: number;
+  readonly perPage: number;
+  readonly total: number;
+}
+
 /**
  * Réservations du voyageur connecté.
  *
  * `null` = API indisponible ou session expirée. L'appelant distingue les deux
  * par le résultat de `restoreSession` ; ici on ne prétend pas savoir.
  */
-export async function fetchMyBookings(): Promise<CustomerBooking[] | null> {
+export async function fetchMyBookings(page = 1): Promise<CustomerBookingPage | null> {
+  if (!Number.isSafeInteger(page) || page < 1) return null;
+
   try {
-    const response = await fetch(`${resolveSurfaceApiBaseUrl()}/${ACCOUNT}/bookings`, {
+    const query = new URLSearchParams({ page: String(page), per_page: '20' });
+    const response = await fetch(`${resolveSurfaceApiBaseUrl()}/${ACCOUNT}/bookings?${query}`, {
       headers: { Accept: 'application/json' },
       // Session par cookie HttpOnly : sans `include`, l'API répond 401.
       credentials: 'include',
@@ -64,40 +75,52 @@ export async function fetchMyBookings(): Promise<CustomerBooking[] | null> {
 
     const payload: unknown = await response.json();
     const record = isRecord(payload) ? payload : {};
-    const data = Array.isArray(record.data) ? record.data : [];
+    if (!Array.isArray(record.data) || !isRecord(record.meta)) return null;
 
-    return data.flatMap((entry) => {
-      if (!isRecord(entry)) {
-        return [];
+    const currentPage = toNumber(record.meta.current_page, 0);
+    const lastPage = toNumber(record.meta.last_page, 0);
+    const perPage = toNumber(record.meta.per_page, 0);
+    const total = toNumber(record.meta.total, -1);
+    if (![currentPage, lastPage, perPage, total].every(Number.isSafeInteger) ||
+        currentPage < 1 || lastPage < 1 || perPage < 1 || total < 0) {
+      return null;
+    }
+
+    const items: CustomerBooking[] = [];
+    for (const entry of record.data) {
+      if (!isRecord(entry) || typeof entry.reference !== 'string' || entry.reference === '') {
+        // Keep the page intact: silently skipping a malformed row would make
+        // an account history look complete while hiding a reservation.
+        return null;
       }
 
       const trip = isRecord(entry.trip) ? entry.trip : {};
       const agency = isRecord(entry.agency) ? entry.agency : {};
       const tickets = Array.isArray(entry.tickets) ? entry.tickets : [];
 
-      return [
-        {
-          reference: typeof entry.reference === 'string' ? entry.reference : '',
-          status: typeof entry.status === 'string' ? entry.status : 'pending',
-          paymentStatus:
-            typeof entry.payment_status === 'string' ? entry.payment_status : 'pending',
-          passengerCount: toNumber(entry.passenger_count, 0),
-          totalMinor: toNumber(entry.total_amount_minor, 0),
-          currency: typeof entry.currency === 'string' ? entry.currency : 'EUR',
-          createdAt: toText(entry.created_at),
-          agencyName: toText(agency.name),
-          originCity: toText(trip.origin_city),
-          destinationCity: toText(trip.destination_city),
-          departureDate: toText(trip.departure_date),
-          departureTime: toText(trip.departure_time),
-          tickets: tickets.flatMap((ticket) =>
-            isRecord(ticket) && typeof ticket.ticket_number === 'string'
-              ? [ticket.ticket_number]
-              : [],
-          ),
-        },
-      ];
-    });
+      items.push({
+        reference: entry.reference,
+        status: typeof entry.status === 'string' ? entry.status : 'pending',
+        paymentStatus:
+          typeof entry.payment_status === 'string' ? entry.payment_status : 'pending',
+        passengerCount: toNumber(entry.passenger_count, 0),
+        totalMinor: toNumber(entry.total_amount_minor, 0),
+        currency: typeof entry.currency === 'string' ? entry.currency : 'EUR',
+        createdAt: toText(entry.created_at),
+        agencyName: toText(agency.name),
+        originCity: toText(trip.origin_city),
+        destinationCity: toText(trip.destination_city),
+        departureDate: toText(trip.departure_date),
+        departureTime: toText(trip.departure_time),
+        tickets: tickets.flatMap((ticket) =>
+          isRecord(ticket) && typeof ticket.ticket_number === 'string'
+            ? [ticket.ticket_number]
+            : [],
+        ),
+      });
+    }
+
+    return { items, currentPage, lastPage, perPage, total };
   } catch {
     return null;
   }
