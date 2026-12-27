@@ -1079,3 +1079,8 @@ accessible du contrôle, donc le test.
 - Les vues `/travel/content` et `/travel/quizzes` suivent toutes les pages avant d’afficher leur tableau. Le scénario Playwright `e2e/travel-content.spec.js` simule deux pages et vérifie que les quiz des deux pages apparaissent.
 
 Les référentiels `GET /api/v1/travel/advert-types` et `GET /api/v1/travel/advert-prices` appliquent le même contrat : curseur stable de 50 lignes, filtre société et métadonnées `next_cursor` / `has_more`. Le catalogue admin suit toutes les pages; les tests API parcourent 64 types et 64 tarifs, et Playwright vérifie deux pages pour les deux listes.
+
+## Scénario — clés distributeur TravelAgency (#10718)
+
+- `GET /api/v1/travel/distributor-keys` renvoie au plus 50 clés par défaut, 100 maximum, en ordre décroissant d’identifiant; `meta` décrit les pages suivantes.
+- Le test API traverse 65 clés sur trois pages sans perte ni doublon, refuse `per_page=101`, et vérifie que le token brut et son hash n’apparaissent dans aucune entrée.
