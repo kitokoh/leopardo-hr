@@ -1057,5 +1057,5 @@ accessible du contrôle, donc le test.
 ## Scénario — annuaire des sites touristiques TravelAgency (#10718)
 
 - `GET /api/v1/travel/tourist-sites` et `/search` renvoient des pages SQL de 50 lignes par défaut, au plus 100, avec l’ordre `name, id` et des métadonnées `current_page`, `last_page`, `total`.
-- `TravelSitesView` suit chaque page de l’API avant d’appliquer son tri et sa recherche locaux; le catalogue complet ne dépend pas de la taille de la première réponse.
+- `/travel/content` suit chaque page de l’API avant d’appliquer son tri et sa recherche locaux; le scénario Playwright `e2e/travel-content.spec.js` simule deux pages et vérifie que le site de la seconde apparaît.
 - Le test API traverse 65 sites sur trois pages pour l’annuaire et la recherche par ville. Le scénario Playwright `e2e/travel-content.spec.js` simule deux pages et vérifie que le site de la seconde apparaît.

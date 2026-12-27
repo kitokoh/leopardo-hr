@@ -440,7 +440,7 @@ import TravelFormModal from '@/components/travel/TravelFormModal.vue'
 import DataTable from '@/components/common/DataTable.vue'
 import StatusBadge from '@/components/common/StatusBadge.vue'
 import ConfirmDialog from '@/components/common/ConfirmDialog.vue'
-import { listTravel, listAdvertCatalog, createTravel, updateTravel, deleteTravel, travelList, travelItem } from '@/services/travel'
+import { listTravel, listAdvertCatalog, createTravel, updateTravel, deleteTravel, travelList, travelMeta, travelItem } from '@/services/travel'
 import api from '@/services/api'
 import { travelAction } from '@/services/travel'
 import { ArrowPathIcon, BanknotesIcon, ChartBarIcon, CheckIcon, ListBulletIcon, PaperAirplaneIcon, PencilSquareIcon, TrashIcon, XMarkIcon } from '@heroicons/vue/24/outline'
@@ -710,10 +710,26 @@ async function loadList(key) {
   if (key === 'quizzes') return loadQuizzes()
   const cfg = entityConfigs[key]
   try {
-    const response = ['types', 'positions', 'prices'].includes(key)
-      ? await listAdvertCatalog(cfg.resource)
-      : await listTravel(cfg.resource)
-    lists[key] = travelList(response)
+    if (['types', 'positions', 'prices'].includes(key)) {
+      lists[key] = travelList(await listAdvertCatalog(cfg.resource))
+      return
+    }
+
+    if (key === 'sites') {
+      const firstPage = await listTravel(cfg.resource, { per_page: 100, page: 1 })
+      const allSites = [...travelList(firstPage)]
+      const lastPage = Math.max(1, Number(travelMeta(firstPage).last_page) || 1)
+
+      for (let page = 2; page <= lastPage; page += 1) {
+        const response = await listTravel(cfg.resource, { per_page: 100, page })
+        allSites.push(...travelList(response))
+      }
+
+      lists[key] = allSites
+      return
+    }
+
+    lists[key] = travelList(await listTravel(cfg.resource))
   } catch (error) {
     lists[key] = []
     if (['types', 'positions', 'prices'].includes(key)) toast.error(apiErrorMessage(error))
