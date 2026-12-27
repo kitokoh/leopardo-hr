@@ -1048,6 +1048,12 @@ par `__tests__/invoices-page.test.tsx` :
 `front/web` et `front/admin-dashboard`. Une clé utilisée dans le JSX mais
 absente du catalogue partagé casse à la fois `validate-and-sync` et le nom
 accessible du contrôle, donc le test.
+## Scénario — inventaire des chambres d’hôtel TravelAgency (#10718)
+
+- `GET /api/v1/travel/hotels/{hotel}/rooms` renvoie des pages SQL de 50 chambres par défaut, au plus 100, ordonnées par numéro puis ID et limitées à l’hôtel du tenant.
+- Le catalogue suit les pages jusqu’à `meta.last_page` avant de rendre l’inventaire; une page partielle ne doit pas masquer des chambres.
+- Le test API traverse 65 chambres sur trois pages et vérifie l’ordre, l’absence de perte ou de doublon et le refus d’une page de plus de 100 éléments.
+
 ## Scénario — catalogue des positions d’annonce TravelAgency (#10718)
 
 - `GET /api/v1/travel/advert-positions` garde le filtre de société, renvoie au plus 50 éléments par réponse et ordonne par `code`, puis `id`; `meta.next_cursor` et `meta.has_more` portent la suite.
