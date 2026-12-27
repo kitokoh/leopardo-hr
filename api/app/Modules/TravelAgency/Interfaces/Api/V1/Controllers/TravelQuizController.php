@@ -11,6 +11,7 @@ use App\Modules\TravelAgency\Domain\Enums\QuizStatus;
 use App\Modules\TravelAgency\Domain\Models\TravelQuiz;
 use App\Modules\TravelAgency\Domain\Models\TravelQuizParticipation;
 use App\Modules\TravelAgency\Domain\Models\TravelQuizQuestion;
+use App\Modules\TravelAgency\Interfaces\Api\V1\Requests\ListTravelQuizzesRequest;
 use App\Modules\TravelAgency\Interfaces\Api\V1\Requests\ParticipateTravelQuizRequest;
 use App\Modules\TravelAgency\Interfaces\Api\V1\Requests\StoreTravelQuizQuestionRequest;
 use App\Modules\TravelAgency\Interfaces\Api\V1\Requests\StoreTravelQuizRequest;
@@ -30,7 +31,7 @@ class TravelQuizController extends Controller
 {
     public function __construct(private readonly ParticipateQuizAction $participate) {}
 
-    public function index(Request $request): JsonResponse
+    public function index(ListTravelQuizzesRequest $request): JsonResponse
     {
         /** @var Employee $actor */
         $actor = $request->user();
@@ -39,19 +40,32 @@ class TravelQuizController extends Controller
             abort(403);
         }
 
-        $quizzes = TravelQuiz::query()
+        $paginator = TravelQuiz::query()
             ->where('company_id', $actor->company_id)
-            ->when($request->query('status'), fn ($query, $status) => $query->where('status', $status))
+            ->when($request->validated('status'), fn ($query, $status) => $query->where('status', $status))
             ->orderByDesc('id')
-            ->get();
+            ->paginate(
+                (int) $request->validated('per_page', 50),
+                ['*'],
+                'page',
+                (int) $request->validated('page', 1),
+            );
 
-        return response()->json(['data' => $quizzes->map(fn (TravelQuiz $q) => [
-            'id' => $q->id,
-            'title' => $q->title,
-            'status' => $q->status->value,
-            'starts_at' => $q->starts_at?->toIso8601String(),
-            'ends_at' => $q->ends_at?->toIso8601String(),
-        ])]);
+        return response()->json([
+            'data' => $paginator->getCollection()->map(fn (TravelQuiz $q) => [
+                'id' => $q->id,
+                'title' => $q->title,
+                'status' => $q->status->value,
+                'starts_at' => $q->starts_at?->toIso8601String(),
+                'ends_at' => $q->ends_at?->toIso8601String(),
+            ])->values(),
+            'meta' => [
+                'current_page' => $paginator->currentPage(),
+                'last_page' => $paginator->lastPage(),
+                'per_page' => $paginator->perPage(),
+                'total' => $paginator->total(),
+            ],
+        ]);
     }
 
     /**

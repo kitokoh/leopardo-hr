@@ -189,6 +189,53 @@ class TravelQuizApiTest extends TestCase
             ->assertJsonMissing(['title' => 'Quiz tenant B']);
     }
 
+    public function test_quiz_index_is_paginated_tenant_scoped_and_rejects_oversized_pages(): void
+    {
+        /** @var Company $companyB */
+        $companyB = Company::factory()->create(['country' => 'CM', 'currency' => 'XAF']);
+        $this->tenants->withinTenant($companyB, function (): void {
+            TravelQuiz::factory()->create(['title' => 'Quiz tenant B']);
+        });
+
+        $this->tenants->withinTenant($this->company, function (): void {
+            TravelQuiz::factory()->count(65)->create();
+        });
+
+        $this->actingManager();
+
+        $firstPage = $this->getJson('/api/v1/travel/quizzes')
+            ->assertOk()
+            ->assertJsonPath('meta.current_page', 1)
+            ->assertJsonPath('meta.last_page', 2)
+            ->assertJsonPath('meta.per_page', 50)
+            ->assertJsonPath('meta.total', 65)
+            ->assertJsonCount(50, 'data')
+            ->assertJsonMissing(['title' => 'Quiz tenant B']);
+
+        $secondPage = $this->getJson('/api/v1/travel/quizzes?page=2')
+            ->assertOk()
+            ->assertJsonPath('meta.current_page', 2)
+            ->assertJsonCount(15, 'data')
+            ->assertJsonMissing(['title' => 'Quiz tenant B']);
+
+        self::assertSame(
+            65,
+            count(array_unique(array_merge(
+                array_column($firstPage->json('data'), 'id'),
+                array_column($secondPage->json('data'), 'id'),
+            ))),
+            'les pages ne doivent contenir ni doublon ni omission',
+        );
+
+        $this->getJson('/api/v1/travel/quizzes?per_page=25&page=3')
+            ->assertOk()
+            ->assertJsonPath('meta.per_page', 25)
+            ->assertJsonCount(15, 'data');
+
+        $this->getJson('/api/v1/travel/quizzes?per_page=101')->assertUnprocessable();
+        $this->getJson('/api/v1/travel/quizzes?status=unknown')->assertUnprocessable();
+    }
+
     /* ── TRAVEL-914 (#6422) — gestion admin : update quiz / questions ── */
 
     public function test_quiz_can_be_updated_by_manager(): void
