@@ -17,6 +17,7 @@ use App\Modules\TravelAgency\Interfaces\Api\V1\Requests\StoreTravelQuizQuestionR
 use App\Modules\TravelAgency\Interfaces\Api\V1\Requests\StoreTravelQuizRequest;
 use App\Modules\TravelAgency\Interfaces\Api\V1\Requests\UpdateTravelQuizQuestionRequest;
 use App\Modules\TravelAgency\Interfaces\Api\V1\Requests\UpdateTravelQuizRequest;
+use App\Shared\Support\Pagination;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -293,18 +294,27 @@ class TravelQuizController extends Controller
         }
 
         $participations = $travelQuiz->participations()
+            ->where('company_id', $actor->company_id)
             ->orderByDesc('score')
-            ->get()
-            ->map(fn ($p) => [
+            ->orderByDesc('id')
+            ->paginate(Pagination::perPage($request, 25, 100));
+
+        return response()->json([
+            'data' => $participations->getCollection()->map(fn (TravelQuizParticipation $p): array => [
                 'id' => $p->id,
                 'participant_email' => $p->participant_email,
                 'participant_name' => $p->participant_name,
                 'score' => $p->score,
                 'bonus' => $p->bonus,
                 'submitted_at' => $p->created_at?->toIso8601String(),
-            ]);
-
-        return response()->json(['data' => $participations]);
+            ])->values()->all(),
+            'meta' => [
+                'current_page' => $participations->currentPage(),
+                'last_page' => $participations->lastPage(),
+                'per_page' => $participations->perPage(),
+                'total' => $participations->total(),
+            ],
+        ]);
     }
 
     public function destroy(Request $request, TravelQuiz $travelQuiz): JsonResponse
@@ -342,9 +352,18 @@ class TravelQuizController extends Controller
             ->where('company_id', $actor->company_id)
             ->where('quiz_id', $travelQuiz->id)
             ->orderByDesc('score')
-            ->get(['id', 'quiz_id', 'participant_type', 'participant_id', 'score', 'status', 'completed_at']);
+            ->orderByDesc('id')
+            ->paginate(Pagination::perPage($request, 25, 100), ['id', 'quiz_id', 'participant_type', 'participant_id', 'score', 'status', 'completed_at']);
 
-        return new JsonResponse(['data' => $rows]);
+        return new JsonResponse([
+            'data' => $rows->getCollection()->values(),
+            'meta' => [
+                'current_page' => $rows->currentPage(),
+                'last_page' => $rows->lastPage(),
+                'per_page' => $rows->perPage(),
+                'total' => $rows->total(),
+            ],
+        ]);
     }
 
     public function publish(Request $request, TravelQuiz $quiz): JsonResponse

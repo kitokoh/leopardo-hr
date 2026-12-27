@@ -33,6 +33,7 @@ Toutes les évolutions notables de ce projet sont documentées dans ce fichier.
 - #10718 — Les annuaires de sites touristiques et leurs recherches par ville sont paginés en SQL; le dashboard suit toutes les pages et les tests vérifient les 65 résultats, l’ordre stable et la limite de page.
 - #10718 — La liste des quiz est paginée (50 par défaut, 100 maximum) et filtrée par statut; les deux tableaux d’administration chargent toutes les pages avant affichage.
 - #10718 — La recherche marketplace borne l’hydratation des noms d’agence à la taille de la page et départage les trajets ex aequo par société puis ID pour garder une pagination stable entre tenants; le test vérifie la page suivante sans exposer l’identifiant.
+- #10718 — Les deux historiques de participations aux quiz Voyage sont paginés en SQL, scoppés à la société et stables à score égal; les tests parcourent 65 résultats sur trois pages sans perte.
 
 ### CI et dépendances de développement
 
