@@ -41,6 +41,13 @@ try {
     if (!html.includes('<h1')) throw new Error(`${route}: missing primary heading in server-rendered HTML`);
     if (!html.includes('<title>')) throw new Error(`${route}: missing title metadata`);
     if (!html.includes('rel="canonical"')) throw new Error(`${route}: missing canonical URL`);
+
+    const headerCount = html.match(/data-verinox-site-header="true"/g)?.length ?? 0;
+    const footerCount = html.match(/data-verinox-site-footer="true"/g)?.length ?? 0;
+    const mainCount = html.match(/<main(?:\s|>)/g)?.length ?? 0;
+    if (headerCount !== 1 || footerCount !== 1 || mainCount !== 1) {
+      throw new Error(`${route}: expected one site header, one main region and one site footer; got ${headerCount}/${mainCount}/${footerCount}`);
+    }
   }
 
   const catalogPlans = [
