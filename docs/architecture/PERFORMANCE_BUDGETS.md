@@ -193,6 +193,7 @@ Les libellés « référentiel », « agrégat » et « export » sont des hypot
 - `GET /travel/advert-positions` renvoie des pages curseur de 50, triées par code puis ID; le dashboard suit chaque curseur pour conserver toute la liste. Le test ajouté couvre 64 positions, l’ordre, la non-perte et l’isolation société. Types, tarifs et annonces restent à qualifier.
 - `GET /public/travel/marketplace/account/bookings` renvoie 20 réservations par défaut, au plus 50, triées par date puis ID. Le compte client expose les pages suivantes; le test couvre 21 réservations cross-agences sur deux pages, un ordre stable et l’absence de doublon ou perte.
 - `GET /travel/tourist-sites` et `/travel/tourist-sites/search` renvoient 50 lignes par défaut, au plus 100, triées par nom puis ID et filtrées dans le tenant courant. La vue d’administration suit les pages pour conserver la recherche locale et le tri existants; le test parcourt 65 sites sur trois pages pour les deux contrats.
+- `GET /travel/tickets/{ticket}/print-events` renvoie 25 événements par défaut, au plus 100, triés par ID décroissant et scoppés à la société. `reprints_count` reste le total global, indépendant de la page; le test parcourt 65 événements sur trois pages, vérifie l’ordre, la non-perte et le plafonnement.
 
 ### Suites restantes
 

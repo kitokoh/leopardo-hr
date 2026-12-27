@@ -71,6 +71,7 @@ Toutes les évolutions notables de ce projet sont documentées dans ce fichier.
 
 - #10718 (tranche) — `GET /travel/advert-positions` utilise un curseur stable de 50 lignes; le dashboard suit toutes les pages et ne tronque pas le catalogue.
 - #10718 (tranche) — Le compte Gvoyage expose les pages de réservations avec un ordre stable par date et ID; son interface permet de parcourir tout l’historique sans masquer les pages suivantes.
+- #10718 (tranche) — L’historique des réimpressions de billets est paginé en SQL (25 par défaut, 100 maximum), trié par ID décroissant et scoppé à la société; le compteur de réimpressions reste global et le test couvre 65 événements sans perte.
 
 ### Administration plateforme mobile
 
