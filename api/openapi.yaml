@@ -78839,7 +78839,7 @@ paths:
       tags:
       - Travel
       summary: Grille d'inventaire d'une chambre sur une période (M4)
-      description: 'Grille CONTINUE sur `[from, to]` inclus : une nuit sans ligne est rendue avec la capacité par défaut (1), donc la grille n''a jamais de trou et l''appelant n''a pas à interpréter une absence comme « fermé ».
+      description: 'Grille CONTINUE sur `[from, to]` inclus : une nuit sans ligne est rendue avec la capacité par défaut (1), donc la grille n''a jamais de trou et l''appelant n''a pas à interpréter une absence comme « fermé ». La plage retournée est limitée à 90 jours inclus; une plage inversée ou plus longue répond 422.
 
         Isolation : l''hôtel et la chambre doivent appartenir à la société de l''acteur, et la chambre à l''hôtel — sinon 404 (jamais 403, qui révélerait l''existence de la ressource d''un autre tenant).'
       parameters:
@@ -78875,6 +78875,8 @@ paths:
           $ref: '#/components/responses/Error401'
         '404':
           description: Hôtel ou chambre inconnu, hors tenant, ou chambre d'un autre hôtel
+        '422':
+          $ref: '#/components/responses/Error422'
         '429':
           $ref: '#/components/responses/Error429'
     put:

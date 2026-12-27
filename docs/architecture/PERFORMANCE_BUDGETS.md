@@ -190,6 +190,7 @@ Les libellés « référentiel », « agrégat » et « export » sont des hypot
 - TravelMarketplaceController::search : le `Company::get()` ne charge que les agences distinctes des trajets déjà paginés (20 par défaut, 50 maximum); la requête porte aussi une limite égale à la taille de la page. Les ex aequo sont départagés par société puis ID, car les IDs de trajet ne sont uniques qu’au sein d’un tenant. Le test vérifie l’ordre de page stable et retrouve le nom public de l’agence sans exposer son identifiant.
 - TravelMarketplaceController::show : le plan expose l’inventaire persistant complet d’un trajet déjà résolu; les créations, modifications et synchronisations de trajets valident une capacité maximale de 200 sièges. Ajouter une limite de résultat risquerait de masquer des lignes historiques au lieu de les signaler.
 - TravelMarketplaceController::initiatePayment : le `get()` ne peut renvoyer que zéro, un ou deux paiements, car `limit(2)` distingue une référence absente ou ambiguë d’une référence unique; le scanner ne reconnaît pas encore cette chaîne dans son expression conditionnelle.
+- TravelHotelController::inventoryGrid : les lectures GET et PUT sont bornées à 90 jours inclus; la grille doit rendre chaque date de la fenêtre pour rester continue, donc une limite SQL couperait des dates et violerait le contrat. Le test accepte exactement 90 jours et refuse une fenêtre plus longue ou inversée.
 
 ### Tranche TravelAgency (#10718)
 

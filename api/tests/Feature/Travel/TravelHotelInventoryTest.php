@@ -98,6 +98,25 @@ class TravelHotelInventoryTest extends TestCase
         $this->assertSame(1, $days[0]['rooms_remaining']);
     }
 
+    public function test_inventory_grid_accepts_ninety_days_and_rejects_larger_or_inverted_ranges(): void
+    {
+        $from = Carbon::today()->addDays(10);
+        $maxTo = $from->copy()->addDays(89)->toDateString();
+        $tooFarTo = $from->copy()->addDays(90)->toDateString();
+
+        $this->getJson($this->inventoryUrl().'?from='.$from->toDateString().'&to='.$maxTo)
+            ->assertOk()
+            ->assertJsonCount(90, 'data');
+
+        $this->getJson($this->inventoryUrl().'?from='.$from->toDateString().'&to='.$tooFarTo)
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('to');
+
+        $this->getJson($this->inventoryUrl().'?from='.$maxTo.'&to='.$from->toDateString())
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('to');
+    }
+
     public function test_principal_can_open_inventory_for_a_date_range(): void
     {
         $from = Carbon::today()->addDays(20)->toDateString();
