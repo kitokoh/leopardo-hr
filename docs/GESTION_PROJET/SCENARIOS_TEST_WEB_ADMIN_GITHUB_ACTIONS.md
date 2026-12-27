@@ -1051,7 +1051,7 @@ accessible du contrôle, donc le test.
 ## Scénario — inventaire des chambres d’hôtel TravelAgency (#10718)
 
 - `GET /api/v1/travel/hotels/{hotel}/rooms` renvoie des pages SQL de 50 chambres par défaut, au plus 100, ordonnées par numéro puis ID et limitées à l’hôtel du tenant.
-- Le catalogue suit les pages jusqu’à `meta.last_page` avant de rendre l’inventaire; une page partielle ne doit pas masquer des chambres.
+- Le catalogue suit les pages jusqu’à `meta.last_page` avant de rendre l’inventaire; une page partielle ne doit pas masquer des chambres. Le scénario Playwright `e2e/travel-catalog-rooms.spec.js` simule 101 chambres et vérifie la requête de la deuxième page.
 - Le test API traverse 65 chambres sur trois pages et vérifie l’ordre, l’absence de perte ou de doublon et le refus d’une page de plus de 100 éléments.
 
 ## Scénario — catalogue des positions d’annonce TravelAgency (#10718)
