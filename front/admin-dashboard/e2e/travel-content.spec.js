@@ -144,22 +144,22 @@ test.describe('Contenu & annonces travel (TRAVEL-911)', () => {
     await page.goto('/travel/content')
 
     // Annonces
-    await page.getByRole('button', { name: 'Annonces' }).first().click()
+    await page.getByTestId('travel-content-tab-adverts').click()
     // Sous-onglet par défaut « Types » : le référentiel est affiché.
     await expect(page.getByText('Sponsoring')).toBeVisible()
     await expect(page.getByText('Type deuxième page')).toBeVisible()
-    await page.getByRole('button', { name: 'Emplacements' }).click()
+    await page.getByTestId('travel-advert-tab-positions').click()
     await expect(page.getByText('Position première page')).toBeVisible()
     await expect(page.getByText('Position deuxième page')).toBeVisible()
-    await page.getByRole('button', { name: 'Tarifs' }).click()
+    await page.getByTestId('travel-advert-tab-prices').click()
     await expect(page.getByText('type-prix-first')).toBeVisible()
     await expect(page.getByText('type-prix-second')).toBeVisible()
     // Sous-onglet « Annonces » : le cycle de vie se charge.
-    await page.getByRole('button', { name: 'Annonces' }).last().click()
+    await page.getByTestId('travel-advert-tab-adverts').click()
     await expect(page.getByText('Annonce validée')).toBeVisible()
 
     // Sites touristiques
-    await page.getByRole('button', { name: 'Sites touristiques' }).click()
+    await page.getByTestId('travel-content-tab-sites').click()
     await expect(page.getByText('Chutes de la Lobé')).toBeVisible()
     await expect(page.getByText('Site page suivante')).toBeVisible()
   })
