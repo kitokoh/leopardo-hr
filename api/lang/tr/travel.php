@@ -32,6 +32,15 @@ return [
     'marketplace' => [
         'booking_not_found' => 'Pazar yeri rezervasyonu bulunamadı.',
     ],
+    'pricing' => [
+        'invalid_fare_set' => 'Ücretler pozitif, desteklenen ve tek para biriminde olmalıdır.',
+        'invalid_imported_fare_set' => 'İçe aktarılan ücretler pozitif, desteklenen ve tek para biriminde olmalıdır.',
+        'imported_fare_set_unqualifiable' => 'İçe aktarılan ücretler geçerli bir ücret kümesi oluşturmuyor.',
+        'published_trip_sync_blocked' => 'Yayımlanmış bir sefer eşitlenmeden önce iptal edilmelidir.',
+        'round_trip_fare_set_invalid' => 'Her iki seferde de desteklenen bir para biriminde geçerli ücretler olmalıdır.',
+        'round_trip_requires_published' => 'Gidiş dönüş rezervasyonu için her iki sefer de yayımlanmış olmalıdır.',
+        'sync_does_not_publish' => 'Eşitleme seferleri yayımlamaz; yayımlama akışını kullanın.',
+    ],
     'hotel' => [
         'departure_after_arrival' => 'Çıkış tarihi giriş tarihinden sonra olmalıdır.',
         'room_unavailable' => ':date tarihinde oda müsait değil: yeterli müsaitlik yok.',

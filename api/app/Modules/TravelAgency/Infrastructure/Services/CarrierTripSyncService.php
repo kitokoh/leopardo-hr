@@ -8,6 +8,7 @@ use App\Modules\TravelAgency\Domain\Models\TravelClass;
 use App\Modules\TravelAgency\Domain\Models\TravelRoute;
 use App\Modules\TravelAgency\Domain\Models\TravelTrip;
 use App\Modules\TravelAgency\Domain\Models\TravelTripPrice;
+use App\Modules\TravelAgency\Domain\Support\TravelCurrencyPolicy;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -46,8 +47,24 @@ final class CarrierTripSyncService
             abort(422, 'total_seats doit être compris entre 1 et 200.');
         }
 
-        return DB::transaction(function () use ($companyId, $carrierId, $payload, $externalId, $totalSeats): TravelTrip {
+        $status = (string) ($payload['status'] ?? 'scheduled');
+        if (! in_array($status, ['draft', 'scheduled'], true)) {
+            abort(422, __('travel.pricing.sync_does_not_publish'));
+        }
+
+        return DB::transaction(function () use ($companyId, $carrierId, $payload, $externalId, $totalSeats, $status): TravelTrip {
             $route = $this->resolveRoute($companyId, $carrierId, $payload);
+
+            $existing = TravelTrip::query()
+                ->where('company_id', $companyId)
+                ->where('carrier_id', $carrierId)
+                ->where('external_id', $externalId)
+                ->lockForUpdate()
+                ->first();
+
+            if ($existing instanceof TravelTrip && $existing->status->value === 'published') {
+                abort(409, __('travel.pricing.published_trip_sync_blocked'));
+            }
 
             /** @var TravelTrip $trip */
             $trip = TravelTrip::query()->updateOrCreate(
@@ -66,12 +83,17 @@ final class CarrierTripSyncService
                     'arrival_time' => (string) ($payload['arrival_time'] ?? '00:00'),
                     'means_of_transport' => (string) ($payload['means_of_transport'] ?? 'bus'),
                     'total_seats' => $totalSeats,
-                    'status' => (string) ($payload['status'] ?? 'scheduled'),
+                    'status' => $status,
                     'created_by_user_id' => null,
                 ],
             );
 
             $this->syncPrices($companyId, $trip, $payload['prices'] ?? []);
+
+            if (($payload['prices'] ?? []) !== []
+                && TravelCurrencyPolicy::commonPriceCurrency($trip->prices()->get()) === null) {
+                abort(422, __('travel.pricing.invalid_imported_fare_set'));
+            }
 
             return $trip;
         });
@@ -125,8 +147,18 @@ final class CarrierTripSyncService
             $classId = $this->resolveClassId($companyId, $price);
 
             $adult = (int) $price['adult_price_minor'];
-            if ($adult < 0) {
+            if ($adult < 1) {
                 abort(422, 'Tarif adulte invalide (unités mineures).');
+            }
+
+            $child = $price['child_price_minor'] ?? null;
+            if ($child !== null && $child < 1) {
+                abort(422, 'Tarif enfant invalide (unités mineures).');
+            }
+
+            $currency = $price['currency'] ?? null;
+            if (! is_string($currency) || ! TravelCurrencyPolicy::isSupported($currency)) {
+                abort(422, 'Devise de tarif absente ou non prise en charge.');
             }
 
             TravelTripPrice::query()->updateOrCreate(
@@ -137,10 +169,8 @@ final class CarrierTripSyncService
                 ],
                 [
                     'adult_price_minor' => $adult,
-                    'child_price_minor' => isset($price['child_price_minor'])
-                        ? (int) $price['child_price_minor']
-                        : null,
-                    'currency' => (string) ($price['currency'] ?? 'XAF'),
+                    'child_price_minor' => $child,
+                    'currency' => $currency,
                 ],
             );
         }

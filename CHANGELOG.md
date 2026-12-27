@@ -24,6 +24,7 @@ Toutes les évolutions notables de ce projet sont documentées dans ce fichier.
 
 ### TravelAgency
 
+- #10793 — Les tarifs de trajet exigent une devise ISO prise en charge et cohérente avant publication ou réservation; les imports, conversions, parcours aller-retour et réponses publiques appliquent le même contrat sans réécrire les montants historiques.
 - #10718 — Les listes de comptes corporate et de devis sont paginées en SQL avec tri stable, métadonnées explicites et portée par société; les tests vérifient l’absence de fuite et la traversée complète de 65 lignes.
 
 ### CI et dépendances de développement
