@@ -27,6 +27,34 @@ export function travelMeta(response) {
   return inner?.meta ?? inner?.pagination ?? payload?.meta ?? response?.meta ?? {}
 }
 
+/**
+ * Charge toutes les pages Laravel d'une liste dont chaque réponse est bornée.
+ * Le dashboard conserve un tableau complet pour ses filtres et tableaux locaux.
+ */
+export async function listAllTravelPages(resource, params = {}) {
+  const rows = []
+  let page = 1
+  let lastPage = 1
+
+  while (page <= lastPage) {
+    const response = await listTravel(resource, { ...params, page, per_page: 100 })
+    rows.push(...travelList(response))
+
+    const reportedLastPage = travelMeta(response).last_page
+    if (reportedLastPage !== undefined) {
+      const parsedLastPage = Number(reportedLastPage)
+      if (!Number.isInteger(parsedLastPage) || parsedLastPage < page) {
+        throw new Error(`La pagination de ${resource} a renvoyé une dernière page invalide.`)
+      }
+      lastPage = parsedLastPage
+    }
+
+    page += 1
+  }
+
+  return rows
+}
+
 /** Extrait un objet unique (enveloppe {data: {...}}). */
 export function travelItem(response) {
   const payload = response?.data ?? response ?? {}

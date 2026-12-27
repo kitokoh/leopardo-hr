@@ -440,7 +440,7 @@ import TravelFormModal from '@/components/travel/TravelFormModal.vue'
 import DataTable from '@/components/common/DataTable.vue'
 import StatusBadge from '@/components/common/StatusBadge.vue'
 import ConfirmDialog from '@/components/common/ConfirmDialog.vue'
-import { listTravel, listAdvertCatalog, createTravel, updateTravel, deleteTravel, travelList, travelMeta, travelItem } from '@/services/travel'
+import { listTravel, listAllTravelPages, listAdvertCatalog, createTravel, updateTravel, deleteTravel, travelList, travelMeta, travelItem } from '@/services/travel'
 import api from '@/services/api'
 import { travelAction } from '@/services/travel'
 import { ArrowPathIcon, BanknotesIcon, ChartBarIcon, CheckIcon, ListBulletIcon, PaperAirplaneIcon, PencilSquareIcon, TrashIcon, XMarkIcon } from '@heroicons/vue/24/outline'
@@ -513,8 +513,7 @@ const deleteMessage = computed(() => {
 
 async function loadQuizzes() {
   try {
-    const response = await listTravel('quizzes')
-    quizzes.value = travelList(response)
+    quizzes.value = await listAllTravelPages('quizzes')
   } catch {
     quizzes.value = []
   }

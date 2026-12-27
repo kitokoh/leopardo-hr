@@ -1059,3 +1059,9 @@ accessible du contrôle, donc le test.
 - `GET /api/v1/travel/tourist-sites` et `/search` renvoient des pages SQL de 50 lignes par défaut, au plus 100, avec l’ordre `name, id` et des métadonnées `current_page`, `last_page`, `total`.
 - `/travel/content` suit chaque page de l’API avant d’appliquer son tri et sa recherche locaux; le scénario Playwright `e2e/travel-content.spec.js` simule deux pages et vérifie que le site de la seconde apparaît.
 - Le test API traverse 65 sites sur trois pages pour l’annuaire et la recherche par ville. Le scénario Playwright `e2e/travel-content.spec.js` simule deux pages et vérifie que le site de la seconde apparaît.
+
+## Scénario — liste des quiz TravelAgency (#10718)
+
+- `GET /api/v1/travel/quizzes` renvoie 50 quiz au maximum par défaut, accepte `page` et `per_page` jusqu’à 100, filtre les statuts `draft`, `published` et `closed`, et conserve le tri `id DESC` dans le périmètre de la société authentifiée.
+- Le test API parcourt 65 quiz sur deux pages, contrôle les métadonnées, vérifie qu’une autre société ne fuit pas dans la liste et refuse `per_page=101` ainsi qu’un statut inconnu.
+- Les vues `/travel/content` et `/travel/quizzes` suivent toutes les pages avant d’afficher leur tableau. Le scénario Playwright `e2e/travel-content.spec.js` simule deux pages et vérifie que les quiz des deux pages apparaissent.
