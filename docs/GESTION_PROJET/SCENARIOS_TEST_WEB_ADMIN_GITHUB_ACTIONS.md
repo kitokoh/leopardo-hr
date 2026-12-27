@@ -1053,3 +1053,9 @@ accessible du contrôle, donc le test.
 - `GET /api/v1/travel/advert-positions` garde le filtre de société, renvoie au plus 50 éléments par réponse et ordonne par `code`, puis `id`; `meta.next_cursor` et `meta.has_more` portent la suite.
 - Le dashboard suit les curseurs jusqu’à la dernière page avant de rendre le catalogue. Un indicateur `has_more` sans curseur est une erreur visible, pas une liste partielle silencieuse.
 - Le test API crée 64 positions et une position d’une autre société : les deux pages doivent rendre les 64 codes dans l’ordre, sans doublon ni ligne étrangère. Le scénario Playwright `e2e/travel-content.spec.js` sert deux pages simulées et vérifie que les positions des deux pages apparaissent dans le dashboard.
+
+## Scénario — annuaire des sites touristiques TravelAgency (#10718)
+
+- `GET /api/v1/travel/tourist-sites` et `/search` renvoient des pages SQL de 50 lignes par défaut, au plus 100, avec l’ordre `name, id` et des métadonnées `current_page`, `last_page`, `total`.
+- `/travel/content` suit chaque page de l’API avant d’appliquer son tri et sa recherche locaux; le scénario Playwright `e2e/travel-content.spec.js` simule deux pages et vérifie que le site de la seconde apparaît.
+- Le test API traverse 65 sites sur trois pages pour l’annuaire et la recherche par ville. Le scénario Playwright `e2e/travel-content.spec.js` simule deux pages et vérifie que le site de la seconde apparaît.

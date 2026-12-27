@@ -85,11 +85,19 @@ test.describe('Contenu & annonces travel (TRAVEL-911)', () => {
         { id: 1, title: 'Annonce validée', status: 'validated', price_minor: 25000, currency: 'XAF', expires_at: null },
       ])) }),
     )
-    await page.route(/\/api\/v1\/travel\/tourist-sites(\?.*)?$/, (route) =>
-      route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(makeList([
-        { id: 2, name: 'Chutes de la Lobé', city_id: 1, status: 'active' },
-      ])) }),
-    )
+    await page.route(/\/api\/v1\/travel\/tourist-sites(\?.*)?$/, (route) => {
+      const pageNumber = new URL(route.request().url()).searchParams.get('page')
+      const response = pageNumber === '2'
+        ? {
+            data: [{ id: 3, name: 'Site page suivante', city_id: 1, status: 'active' }],
+            meta: { current_page: 2, per_page: 100, total: 2, last_page: 2 },
+          }
+        : {
+            data: [{ id: 2, name: 'Chutes de la Lobé', city_id: 1, status: 'active' }],
+            meta: { current_page: 1, per_page: 100, total: 2, last_page: 2 },
+          }
+      return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(response) })
+    })
     await page.goto('/travel/content')
 
     // Annonces
@@ -106,5 +114,6 @@ test.describe('Contenu & annonces travel (TRAVEL-911)', () => {
     // Sites touristiques
     await page.getByRole('button', { name: 'Sites touristiques' }).click()
     await expect(page.getByText('Chutes de la Lobé')).toBeVisible()
+    await expect(page.getByText('Site page suivante')).toBeVisible()
   })
 })

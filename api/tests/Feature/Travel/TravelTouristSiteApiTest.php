@@ -113,6 +113,57 @@ class TravelTouristSiteApiTest extends TestCase
             ->assertJsonMissing(['name' => 'Site tenant B']);
     }
 
+    public function test_index_and_city_search_paginate_all_sites_in_stable_order(): void
+    {
+        $this->actingManager();
+
+        [$cityId, $expectedIds] = $this->tenants->withinTenant($this->company, function (): array {
+            $city = TravelCity::factory()->create();
+            $ids = [];
+
+            for ($index = 0; $index < 65; $index++) {
+                $ids[] = TravelTouristSite::factory()->create([
+                    'name' => 'Site à nom identique',
+                    'city_id' => $city->id,
+                    'status' => 'active',
+                ])->id;
+            }
+
+            return [$city->id, $ids];
+        });
+
+        $indexPages = [];
+        $searchPages = [];
+
+        foreach ([1, 2, 3] as $page) {
+            $indexResponse = $this->getJson("/api/v1/travel/tourist-sites?per_page=25&page={$page}")
+                ->assertOk()
+                ->assertJsonPath('meta.current_page', $page)
+                ->assertJsonPath('meta.per_page', 25)
+                ->assertJsonPath('meta.total', 65)
+                ->assertJsonPath('meta.last_page', 3);
+            $indexPages[] = $indexResponse->json('data');
+
+            $searchResponse = $this->getJson("/api/v1/travel/tourist-sites/search?city_id={$cityId}&per_page=25&page={$page}")
+                ->assertOk()
+                ->assertJsonPath('meta.current_page', $page)
+                ->assertJsonPath('meta.per_page', 25)
+                ->assertJsonPath('meta.total', 65)
+                ->assertJsonPath('meta.last_page', 3);
+            $searchPages[] = $searchResponse->json('data');
+        }
+
+        $this->assertCount(25, $indexPages[0]);
+        $this->assertCount(25, $indexPages[1]);
+        $this->assertCount(15, $indexPages[2]);
+
+        $indexIds = array_merge(...array_map(static fn (array $page): array => array_column($page, 'id'), $indexPages));
+        $searchIds = array_merge(...array_map(static fn (array $page): array => array_column($page, 'id'), $searchPages));
+        $this->assertSame($expectedIds, $indexIds);
+        $this->assertSame($expectedIds, $searchIds);
+        $this->getJson('/api/v1/travel/tourist-sites?per_page=101')->assertUnprocessable();
+    }
+
     public function test_cross_tenant_access_is_404(): void
     {
         /** @var Company $companyB */

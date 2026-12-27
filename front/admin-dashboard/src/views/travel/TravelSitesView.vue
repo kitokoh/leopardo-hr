@@ -100,7 +100,15 @@ import StatusBadge from '@/components/common/StatusBadge.vue'
 import ConfirmDialog from '@/components/common/ConfirmDialog.vue'
 import TravelFormModal from '@/components/travel/TravelFormModal.vue'
 import TravelGate from '@/components/travel/TravelGate.vue'
-import { createTravel, deleteTravel, listTravel, updateTravel, travelList, listTouristSites } from '@/services/travel'
+import {
+  createTravel,
+  deleteTravel,
+  listTravel,
+  updateTravel,
+  travelList,
+  travelMeta,
+  listTouristSites,
+} from '@/services/travel'
 import { PencilSquareIcon, TrashIcon } from '@heroicons/vue/24/outline'
 import RowActionButton from '@/components/common/RowActionButton.vue'
 
@@ -140,8 +148,16 @@ async function loadSites() {
   listError.value = ''
   try {
     const params = cityFilter.value ? { city_id: cityFilter.value } : {}
-    const res = await listTouristSites(params)
-    sites.value = travelList(res)
+    const firstPage = await listTouristSites({ ...params, per_page: 100, page: 1 })
+    const allSites = [...travelList(firstPage)]
+    const lastPage = Math.max(1, Number(travelMeta(firstPage).last_page) || 1)
+
+    for (let page = 2; page <= lastPage; page += 1) {
+      const response = await listTouristSites({ ...params, per_page: 100, page })
+      allSites.push(...travelList(response))
+    }
+
+    sites.value = allSites
     const citiesRes = await listTravel('cities', { per_page: 1000 }).catch(() => ({ data: [] }))
     cities.value = travelList(citiesRes)
   } catch (err) {

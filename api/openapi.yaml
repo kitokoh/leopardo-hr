@@ -81536,12 +81536,41 @@ paths:
       tags: [TravelAgency]
       summary: GET /travel/tourist-sites
       description: |
-        Route de la verticale documentee par #eval-2026-11-23. Tenant-scoped : le `company_id` est resolu depuis le token, jamais depuis la requete. Un identifiant appartenant a un autre tenant repond 404 (jamais 403, pour ne pas divulguer son existence).
+        Annuaire des sites touristiques du tenant courant, pagine en SQL (50 par defaut, 100 maximum), trie par nom puis identifiant. `data` contient une page; suivre `meta.current_page` jusqu’a `meta.last_page` pour parcourir toute la liste. Les filtres `city_id`, `search` et `status` s’appliquent avant la pagination. Le `company_id` est resolu depuis le token, jamais depuis la requete.
       security:
       - BearerAuth: []
+      parameters:
+      - name: city_id
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+      - name: search
+        in: query
+        schema:
+          type: string
+          maxLength: 160
+      - name: status
+        in: query
+        schema:
+          type: string
+          enum: [active, disabled]
+      - name: per_page
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 50
+      - name: page
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
       responses:
         '200':
-          description: Succes
+          description: Sites du tenant dans une page avec metadonnees de pagination
         '401':
           $ref: '#/components/responses/Error401'
         '403':
@@ -81569,12 +81598,32 @@ paths:
       tags: [TravelAgency]
       summary: GET /travel/tourist-sites/search
       description: |
-        Route de la verticale documentee par #eval-2026-11-23. Tenant-scoped : le `company_id` est resolu depuis le token, jamais depuis la requete. Un identifiant appartenant a un autre tenant repond 404 (jamais 403, pour ne pas divulguer son existence).
+        Sites actifs d’une ville du tenant courant, pagines en SQL (50 par defaut, 100 maximum), tries par nom puis identifiant. Suivre `meta.current_page` jusqu’a `meta.last_page` pour parcourir toutes les correspondances. La ville est resolue dans le schema du tenant; le `company_id` est toujours impose par le token.
       security:
       - BearerAuth: []
+      parameters:
+      - name: city_id
+        in: query
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+      - name: per_page
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 50
+      - name: page
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
       responses:
         '200':
-          description: Succes
+          description: Sites actifs d’une ville dans une page avec metadonnees de pagination
         '401':
           $ref: '#/components/responses/Error401'
         '403':
