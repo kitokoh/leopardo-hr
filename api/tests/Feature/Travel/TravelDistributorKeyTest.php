@@ -109,6 +109,52 @@ class TravelDistributorKeyTest extends TestCase
         $this->assertArrayNotHasKey('api_key_hash', (array) $list->json('data.0'));
     }
 
+    public function test_distributor_key_index_is_paginated_in_stable_order_without_secrets(): void
+    {
+        $company = $this->company();
+        $this->principal($company);
+
+        $otherCompany = $this->company();
+        $this->issueKey($otherCompany);
+
+        $expectedIds = app(TenantManager::class)->withinTenant($company, function (): array {
+            /** @var list<int> $ids */
+            $ids = TravelDistributorKey::factory()->count(65)->create()->modelKeys();
+
+            return array_reverse($ids);
+        });
+
+        $defaultPage = $this->getJson('/api/v1/travel/distributor-keys')
+            ->assertOk()
+            ->assertJsonPath('meta.per_page', 50)
+            ->assertJsonPath('meta.total', 65);
+        self::assertCount(50, $defaultPage->json('data'));
+
+        $allIds = [];
+
+        for ($page = 1; $page <= 3; $page++) {
+            $response = $this->getJson("/api/v1/travel/distributor-keys?per_page=25&page={$page}")
+                ->assertOk()
+                ->assertJsonPath('meta.current_page', $page)
+                ->assertJsonPath('meta.last_page', 3)
+                ->assertJsonPath('meta.per_page', 25)
+                ->assertJsonPath('meta.total', 65);
+
+            $rows = $response->json('data');
+            self::assertCount($page === 3 ? 15 : 25, $rows);
+
+            foreach ($rows as $row) {
+                self::assertArrayNotHasKey('api_key', $row);
+                self::assertArrayNotHasKey('api_key_hash', $row);
+            }
+
+            $allIds = [...$allIds, ...array_column($rows, 'id')];
+        }
+
+        self::assertSame($expectedIds, $allIds);
+        $this->getJson('/api/v1/travel/distributor-keys?per_page=101')->assertStatus(422);
+    }
+
     public function test_unknown_scope_is_rejected_and_self_service_employee_forbidden(): void
     {
         $company = $this->company();

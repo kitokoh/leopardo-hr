@@ -1065,3 +1065,8 @@ accessible du contrôle, donc le test.
 - `GET /api/v1/travel/quizzes` renvoie 50 quiz au maximum par défaut, accepte `page` et `per_page` jusqu’à 100, filtre les statuts `draft`, `published` et `closed`, et conserve le tri `id DESC` dans le périmètre de la société authentifiée.
 - Le test API parcourt 65 quiz sur deux pages, contrôle les métadonnées, vérifie qu’une autre société ne fuit pas dans la liste et refuse `per_page=101` ainsi qu’un statut inconnu.
 - Les vues `/travel/content` et `/travel/quizzes` suivent toutes les pages avant d’afficher leur tableau. Le scénario Playwright `e2e/travel-content.spec.js` simule deux pages et vérifie que les quiz des deux pages apparaissent.
+
+## Scénario — clés distributeur TravelAgency (#10718)
+
+- `GET /api/v1/travel/distributor-keys` renvoie au plus 50 clés par défaut, 100 maximum, en ordre décroissant d’identifiant; `meta` décrit les pages suivantes.
+- Le test API traverse 65 clés sur trois pages sans perte ni doublon, refuse `per_page=101`, et vérifie que le token brut et son hash n’apparaissent dans aucune entrée.

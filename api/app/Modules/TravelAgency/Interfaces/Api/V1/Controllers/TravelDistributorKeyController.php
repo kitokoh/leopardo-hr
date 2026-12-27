@@ -7,6 +7,7 @@ namespace App\Modules\TravelAgency\Interfaces\Api\V1\Controllers;
 use App\Core\Auth\Domain\Models\Employee;
 use App\Http\Controllers\Controller;
 use App\Modules\TravelAgency\Domain\Models\TravelDistributorKey;
+use App\Modules\TravelAgency\Interfaces\Api\V1\Requests\ListTravelDistributorKeysRequest;
 use App\Modules\TravelAgency\Interfaces\Api\V1\Requests\StoreTravelDistributorKeyRequest;
 use App\Modules\TravelAgency\Interfaces\Api\V1\Resources\TravelDistributorKeyResource;
 use Illuminate\Http\JsonResponse;
@@ -26,7 +27,7 @@ use Illuminate\Support\Str;
  */
 class TravelDistributorKeyController extends Controller
 {
-    public function index(Request $request): JsonResponse
+    public function index(ListTravelDistributorKeysRequest $request): JsonResponse
     {
         /** @var Employee $actor */
         $actor = $request->user();
@@ -35,7 +36,10 @@ class TravelDistributorKeyController extends Controller
             abort(403);
         }
 
-        $keys = TravelDistributorKey::query()->orderByDesc('id')->get();
+        $filters = $request->validated();
+        $keys = TravelDistributorKey::query()
+            ->orderByDesc('id')
+            ->paginate((int) ($filters['per_page'] ?? 50), ['*'], 'page', (int) ($filters['page'] ?? 1));
 
         return TravelDistributorKeyResource::collection($keys)->response();
     }

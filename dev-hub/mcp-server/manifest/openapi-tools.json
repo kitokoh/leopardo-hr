@@ -7920,7 +7920,19 @@
       "description": "Liste des cles API de lecture distributeurs — GET /api/v1/travel/distributor-keys. Lecture. Outil généré depuis api/openapi.yaml (issue #9746) : ne pas éditer à la main, régénérer avec `python3 dev-hub/tools/generate-mcp-openapi-tools.py`.",
       "inputSchema": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1
+          },
+          "per_page": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 50
+          }
+        }
       },
       "outputSchema": {},
       "permission": "api:read",
@@ -7931,7 +7943,10 @@
         "method": "GET",
         "path": "/api/v1/travel/distributor-keys",
         "pathParams": [],
-        "queryParams": [],
+        "queryParams": [
+          "page",
+          "per_page"
+        ],
         "hasBody": false
       }
     },
