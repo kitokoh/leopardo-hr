@@ -1048,6 +1048,12 @@ par `__tests__/invoices-page.test.tsx` :
 `front/web` et `front/admin-dashboard`. Une clé utilisée dans le JSX mais
 absente du catalogue partagé casse à la fois `validate-and-sync` et le nom
 accessible du contrôle, donc le test.
+## Scénario — étapes de route TravelAgency (#10718)
+
+- `GET /api/v1/travel/routes/{route}/stops` limite chaque réponse à 50 étapes par défaut et 100 maximum; le tri `rank`, puis `id`, et les métadonnées de pagination permettent une lecture complète tenant-scoped.
+- Le panneau « Étapes » de `/travel/network` suit `meta.last_page` avant d’afficher la séquence complète.
+- Le test API crée 65 étapes, parcourt les trois pages, compare tous les identifiants dans l’ordre et refuse `per_page=101`. Le scénario Playwright `e2e/travel-network-stops.spec.js` simule 101 étapes et vérifie que le panneau demande la deuxième page.
+
 ## Scénario — catalogue des positions d’annonce TravelAgency (#10718)
 
 - `GET /api/v1/travel/advert-positions` garde le filtre de société, renvoie au plus 50 éléments par réponse et ordonne par `code`, puis `id`; `meta.next_cursor` et `meta.has_more` portent la suite.

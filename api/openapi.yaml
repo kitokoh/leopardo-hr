@@ -80677,7 +80677,7 @@ paths:
       tags: [TravelAgency]
       summary: GET /travel/routes/{travelRoute}/stops
       description: |
-        Route de la verticale documentee par #eval-2026-11-23. Tenant-scoped : le `company_id` est resolu depuis le token, jamais depuis la requete. Un identifiant appartenant a un autre tenant repond 404 (jamais 403, pour ne pas divulguer son existence).
+        Route de la verticale documentee par #eval-2026-11-23. Tenant-scoped : le `company_id` est resolu depuis le token, jamais depuis la requete. Un identifiant appartenant a un autre tenant repond 404 (jamais 403, pour ne pas divulguer son existence). La liste est paginee par `page` (1 par defaut) et `per_page` (50 par defaut, 100 maximum), dans l'ordre `rank`, puis `id`; la collection Laravel expose `meta.current_page`, `meta.last_page`, `meta.per_page` et `meta.total`.
       security:
       - BearerAuth: []
       parameters:
@@ -80686,6 +80686,23 @@ paths:
         required: true
         schema:
           type: string
+      - name: page
+        in: query
+        required: false
+        description: Numéro de page, à partir de 1 (défaut 1).
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
+      - name: per_page
+        in: query
+        required: false
+        description: Nombre d’étapes par page (défaut 50, maximum 100).
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 50
       responses:
         '200':
           description: Succes
