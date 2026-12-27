@@ -153,6 +153,9 @@ final class TravelMarketplaceService
         return $query
             ->orderBy('departure_date')
             ->orderBy('departure_time')
+            // Une ID de trajet n’est unique que dans son tenant; la société
+            // départage les trajets inter-agences ex aequo avant la pagination.
+            ->orderBy('company_id')
             ->orderBy('id')
             ->paginate($perPage, ['*'], 'page', $page);
     }

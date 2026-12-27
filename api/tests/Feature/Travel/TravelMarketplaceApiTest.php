@@ -129,7 +129,10 @@ class TravelMarketplaceApiTest extends TestCase
             ->json('data');
 
         $this->assertCount(1, $secondAgencyPage);
-        $this->assertSame('Agence Beta', $secondAgencyPage[0]['agency']['name']);
+        $expectedSecondAgencyName = strcmp((string) $agencyA->id, (string) $agencyB->id) < 0
+            ? 'Agence Beta'
+            : 'Agence Alpha';
+        $this->assertSame($expectedSecondAgencyName, $secondAgencyPage[0]['agency']['name']);
         $this->assertArrayNotHasKey('company_id', $secondAgencyPage[0]);
 
         // Prix, sièges disponibles et villes exposés ; aucun identifiant tenant.
