@@ -288,7 +288,18 @@ import {
   TrashIcon,
   Squares2X2Icon,
 } from '@heroicons/vue/24/outline'
-import { listTravel, createTravel, updateTravel, deleteTravel, travelAction, createTravelSub, deleteTravelSub, travelList, formatMinor } from '@/services/travel'
+import {
+  listTravel,
+  createTravel,
+  updateTravel,
+  deleteTravel,
+  travelAction,
+  createTravelSub,
+  deleteTravelSub,
+  travelList,
+  travelMeta,
+  formatMinor,
+} from '@/services/travel'
 
 const localeStore = useLocaleStore()
 const t = (key, fallback = '') => translate(localeStore.current, key, fallback)
@@ -632,9 +643,18 @@ async function loadRooms(hotelId) {
   loading.rooms = true
   errors.rooms = ''
   try {
-    const response = await listTravel(`hotels/${hotelId}/rooms`, { per_page: 200 })
+    const resource = `hotels/${hotelId}/rooms`
+    const firstPage = await listTravel(resource, { per_page: 100, page: 1 })
+    const rooms = [...travelList(firstPage)]
+    const lastPage = Math.max(1, Number(travelMeta(firstPage).last_page) || 1)
+
+    for (let page = 2; page <= lastPage; page += 1) {
+      const response = await listTravel(resource, { per_page: 100, page })
+      rooms.push(...travelList(response))
+    }
+
     if (selectedHotel.value) {
-      selectedHotel.value.rooms = travelList(response)
+      selectedHotel.value.rooms = rooms
     }
   } catch (error) {
     errors.rooms = apiError(error)

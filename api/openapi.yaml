@@ -21195,7 +21195,7 @@ paths:
       tags: [EduManager]
       summary: GET /edu-manager/academic-years
       description: |
-        Route de la verticale documentee par #eval-2026-11-23. Tenant-scoped : le `company_id` est resolu depuis le token, jamais depuis la requete. Un identifiant appartenant a un autre tenant repond 404 (jamais 403, pour ne pas divulguer son existence).
+        Liste des chambres de l’hôtel du tenant courant, paginée en SQL (50 par défaut, 100 maximum), triée par numéro puis identifiant. `data` contient une page; suivre `meta.current_page` jusqu’à `meta.last_page` pour charger tout l’inventaire. Le parent hôtel et le tenant restent imposés par la route et le token.
       security:
       - BearerAuth: []
       responses:
@@ -78505,9 +78505,22 @@ paths:
         required: true
         schema:
           type: string
+      - name: per_page
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 50
+      - name: page
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
       responses:
         '200':
-          description: Succes
+          description: Chambres de l’hôtel dans une page avec metadonnees de pagination
         '401':
           $ref: '#/components/responses/Error401'
         '403':
