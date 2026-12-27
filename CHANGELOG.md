@@ -33,6 +33,7 @@ Toutes les évolutions notables de ce projet sont documentées dans ce fichier.
 
 ### CI et dépendances de développement
 
+- #10803 — `nesbot/carbon` passe de 3.16.1 à 3.17.0 pour corriger les deux avis CPU (GHSA-5cvh-686p-h46c et GHSA-3hfg-7jjg-93f8); l’audit Composer verrouillé est vert.
 - #9981 — Le plafond documentaire compte les fichiers actifs; les 195 documents historiques restent dans l’inventaire sans consommer ce plafond. La mesure main est de 1 747 actifs sur 1 942 fichiers Markdown.
 - #10764 — Les smokes Khedma et des sept vitrines comptent le chrome public marqué, pas les balises `<header>` / `<footer>` du contenu. Le smoke local Gvoyage vérifie aussi `/` et `/billets` avant publication; les duplications restent bloquantes.
 
