@@ -6,8 +6,8 @@ const AUTH_ME = {
   data: { id: 1, name: 'Super Admin', email: 'admin@leopardo-rh.com', role: 'super_admin' },
 }
 
-function makeList(body) {
-  return { data: body, meta: { current_page: 1, last_page: 1, per_page: 1000, total: body.length } }
+function makeList(body, meta = {}) {
+  return { data: body, meta: { current_page: 1, last_page: 1, per_page: 100, total: body.length, ...meta } }
 }
 
 test.describe('Contenu & annonces travel (TRAVEL-911)', () => {
@@ -30,14 +30,25 @@ test.describe('Contenu & annonces travel (TRAVEL-911)', () => {
     await page.route(/\/api\/v1\/travel\/ping(\?.*)?$/, (route) =>
       route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({}) }),
     )
-    await page.route(/\/api\/v1\/travel\/quizzes(\?.*)?$/, (route) =>
-      route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(makeList([
-        { id: 1, title: 'Quiz Afrique de l\'Ouest', status: 'active', starts_at: null, ends_at: null },
-      ])) }),
-    )
+    const quizPagesRequested = []
+    await page.route(/\/api\/v1\/travel\/quizzes(\?.*)?$/, (route) => {
+      const url = new URL(route.request().url())
+      const currentPage = Number(url.searchParams.get('page') || 1)
+      quizPagesRequested.push(currentPage)
+      const quizzes = currentPage === 1
+        ? [{ id: 1, title: 'Quiz Afrique de l\'Ouest', status: 'published', starts_at: null, ends_at: null }]
+        : [{ id: 2, title: 'Quiz deuxième page', status: 'draft', starts_at: null, ends_at: null }]
+      return route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify(makeList(quizzes, { current_page: currentPage, last_page: 2, total: 2 })),
+      })
+    })
     await page.goto('/travel/content')
     await expect(page.getByRole('heading', { name: /Contenu & annonces/ }).first()).toBeVisible()
     await expect(page.getByText('Quiz Afrique de l\'Ouest')).toBeVisible()
+    await expect(page.getByText('Quiz deuxième page')).toBeVisible()
+    expect(quizPagesRequested).toContain(2)
   })
 
   test('liste les annonces en mode gestion et les sites touristiques', async ({ page }) => {

@@ -84,3 +84,31 @@ test('every publishing job in deploy-prod is gated off in preview', () => {
     assert.match(section, /needs\.verify\.outputs\.preview != 'true'/, `${job} must be skipped in preview`);
   }
 });
+
+test('the VDS release deploys the digest built for the verified tag and commit', () => {
+  const release = readFileSync(new URL('../../.github/workflows/release.yml', import.meta.url), 'utf8');
+  const deploy = readFileSync(new URL('../../.github/workflows/deploy-prod.yml', import.meta.url), 'utf8');
+  const vpsScript = readFileSync(new URL('../../infra/vps/scripts/deploy-release.sh', import.meta.url), 'utf8');
+  const compose = readFileSync(new URL('../../infra/vps/docker-compose.prod.yml', import.meta.url), 'utf8');
+
+  assert.ok(release.includes('ref: ${{ needs.create-release.outputs.tag_commit }}'));
+  assert.match(release, /git rev-parse "refs\/tags\/\$\{RELEASE_TAG\}\^\{commit\}"/);
+  assert.equal((release.match(/uses:\s*docker\/build-push-action@/g) ?? []).length, 1,
+    'the release must build and publish the candidate exactly once');
+  assert.ok(release.includes('DIGEST: ${{ steps.build.outputs.digest }}'));
+  assert.ok(release.includes('digest: ${DIGEST}'));
+  assert.ok(release.includes('revision: ${RELEASE_SHA}'));
+
+  assert.ok(deploy.includes('bash dev-hub/tools/fetch-release-image.sh "${TAG}" "${REVISION}"'));
+  assert.ok(deploy.includes('image_ref: ${{ steps.manifest.outputs.image_ref }}'));
+  assert.ok(deploy.includes('IMAGE_REF: ${{ needs.resolve-api-image.outputs.image_ref }}'));
+  assert.ok(deploy.includes('bash infra/vps/scripts/deploy-release.sh "${image_ref}" "${tag}"'));
+  assert.doesNotMatch(deploy, /docker\/build-push-action@/,
+    'the deploy workflow must consume the published image, not build or retag another one');
+
+  assert.match(vpsScript, /LEOPARDO_API_IMAGE="\$\(release_pull_pinned_image "\$\{IMAGE_REF\}" "\$\{IMAGE_REPO\}"\)"/);
+  assert.equal((compose.match(/image: "\$\{LEOPARDO_API_IMAGE:\?Set LEOPARDO_API_IMAGE\}"/g) ?? []).length, 3,
+    'API, worker and scheduler must use the exact same pinned image');
+  assert.ok(vpsScript.includes("printf '%s\\n' \"${LEOPARDO_API_IMAGE}\" > \"${IMAGE_MARKER}.next\""),
+    'the rollback marker must record the same immutable image used by Compose');
+});

@@ -138,6 +138,9 @@ jobs:
       - name: VDS release image resolver regression tests (#10646)
         run: bash dev-hub/tools/tests/fetch-release-image.test.sh
 
+      - name: VDS release workflow digest contract regression tests (#10646)
+        run: node --test infra/deploy/production-deployment-scope.test.mjs
+
       - name: Cloudflare surface release contract regression tests (#10764)
         run: node --test infra/cloudflare/surface-release.test.mjs
 

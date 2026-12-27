@@ -79614,16 +79614,57 @@ paths:
       tags: [TravelAgency]
       summary: GET /travel/quizzes
       description: |
-        Route de la verticale documentee par #eval-2026-11-23. Tenant-scoped : le `company_id` est resolu depuis le token, jamais depuis la requete. Un identifiant appartenant a un autre tenant repond 404 (jamais 403, pour ne pas divulguer son existence).
+        Liste paginee par defaut a 50 quiz (maximum 100 par page), triee par identifiant descendant. Filtrage optionnel par statut. Tenant-scoped : le `company_id` est resolu depuis le token, jamais depuis la requete.
       security:
       - BearerAuth: []
+      parameters:
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
+      - name: per_page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 50
+      - name: status
+        in: query
+        required: false
+        schema:
+          type: string
+          enum: [draft, published, closed]
       responses:
         '200':
-          description: Succes
+          description: Page de quiz tenant-scoped
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id: {type: integer}
+                        title: {type: string}
+                        status: {type: string, enum: [draft, published, closed]}
+                        starts_at: {type: string, format: date-time, nullable: true}
+                        ends_at: {type: string, format: date-time, nullable: true}
+                  meta:
+                    $ref: '#/components/schemas/PaginationMeta'
         '401':
           $ref: '#/components/responses/Error401'
         '403':
           $ref: '#/components/responses/Error403'
+        '422':
+          $ref: '#/components/responses/Error422'
     post:
       operationId: api_post_travel_quizzes
       tags: [TravelAgency]

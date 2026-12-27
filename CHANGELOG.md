@@ -31,6 +31,7 @@ Toutes les évolutions notables de ce projet sont documentées dans ce fichier.
 - #10793 — Les tarifs de trajet exigent une devise ISO prise en charge et cohérente avant publication ou réservation; les imports, conversions, parcours aller-retour et réponses publiques appliquent le même contrat sans réécrire les montants historiques.
 - #10718 — Les listes de comptes corporate et de devis sont paginées en SQL avec tri stable, métadonnées explicites et portée par société; les tests vérifient l’absence de fuite et la traversée complète de 65 lignes.
 - #10718 — Les annuaires de sites touristiques et leurs recherches par ville sont paginés en SQL; le dashboard suit toutes les pages et les tests vérifient les 65 résultats, l’ordre stable et la limite de page.
+- #10718 — La liste des quiz est paginée (50 par défaut, 100 maximum) et filtrée par statut; les deux tableaux d’administration chargent toutes les pages avant affichage.
 
 ### CI et dépendances de développement
 
@@ -138,7 +139,7 @@ Toutes les évolutions notables de ce projet sont documentées dans ce fichier.
 
 - La garde anti-SSRF accepte le domaine de documentation `example.com` uniquement en environnement de test, ce qui rend les tests de webhook indépendants du DNS sans assouplir la validation de production.
 - Le test du rapport POS fige l’horloge à midi afin que la clôture reste dans la journée rapportée après minuit UTC (#10661).
-- Les tests des scripts d’image immuable VDS et de lecture du manifeste de release sont exécutés dans Hygiene Guards (#10646).
+- #10646 — la chaîne de release VDS lie le commit vérifié au manifeste, au digest publié et à l'image partagée par API, worker et scheduler; un contrat CI couvre le transfert jusqu'au marqueur de rollback. La recette isolée est testée, la vérification d'une prochaine mise en production autorisée reste requise.
 - Les anciennes routes tenant d’upgrade et de renouvellement ne peuvent plus activer un plan payant sans paiement vérifié. La résiliation Stripe ouvre le portail de facturation; les abonnements manuels gardent leur parcours de résiliation local.
 - Les Connecteurs super-admin proposent les expéditeurs SMTP et WhatsApp de la plateforme. Les secrets restent chiffrés et masqués; l’activation exige un test récent, une modification remet la connexion en brouillon, et l’écran permet d’activer, désactiver et choisir le service par défaut.
 - `PdfTextExtractor` ne développe plus les plages `/ToUnicode` identité des PDF de paie en 65 536 entrées : le test des mentions légales par pays passait la limite mémoire PHP de 128 Mo (issue #10655).
