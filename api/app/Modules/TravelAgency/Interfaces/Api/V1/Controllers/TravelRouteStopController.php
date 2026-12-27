@@ -8,6 +8,7 @@ use App\Core\Auth\Domain\Models\Employee;
 use App\Http\Controllers\Controller;
 use App\Modules\TravelAgency\Domain\Models\TravelRoute;
 use App\Modules\TravelAgency\Domain\Models\TravelRouteStop;
+use App\Modules\TravelAgency\Interfaces\Api\V1\Requests\ListTravelRouteStopsRequest;
 use App\Modules\TravelAgency\Interfaces\Api\V1\Requests\StoreTravelRouteStopRequest;
 use App\Modules\TravelAgency\Interfaces\Api\V1\Requests\UpdateTravelRouteStopRequest;
 use App\Modules\TravelAgency\Interfaces\Api\V1\Resources\TravelRouteStopResource;
@@ -24,7 +25,7 @@ use Illuminate\Support\Facades\DB;
  */
 class TravelRouteStopController extends Controller
 {
-    public function index(Request $request, TravelRoute $travelRoute): JsonResponse
+    public function index(ListTravelRouteStopsRequest $request, TravelRoute $travelRoute): JsonResponse
     {
         /** @var Employee $actor */
         $actor = $request->user();
@@ -33,7 +34,11 @@ class TravelRouteStopController extends Controller
             abort(404);
         }
 
-        $stops = $travelRoute->stops()->orderBy('rank')->get();
+        $filters = $request->validated();
+        $stops = $travelRoute->stops()
+            ->orderBy('rank')
+            ->orderBy('id')
+            ->paginate((int) ($filters['per_page'] ?? 50), ['*'], 'page', (int) ($filters['page'] ?? 1));
 
         return TravelRouteStopResource::collection($stops)->response();
     }
@@ -85,11 +90,13 @@ class TravelRouteStopController extends Controller
             abort(403);
         }
 
-        $travelRouteStop->update($request->validated());
+        DB::transaction(function () use ($request, $travelRouteStop, $travelRoute): void {
+            $travelRouteStop->update($request->validated());
 
-        // Réordonnancement défensif : les rangs restent une séquence stricte
-        // 1..n, sans trou ni doublon, même après un rang arbitraire.
-        $this->renumberRanks($travelRoute);
+            // Réordonnancement défensif : les rangs restent une séquence stricte
+            // 1..n, sans trou ni doublon, même après un rang arbitraire.
+            $this->renumberRanks($travelRoute);
+        });
 
         return (new TravelRouteStopResource($travelRouteStop->refresh()))->response();
     }
@@ -125,11 +132,10 @@ class TravelRouteStopController extends Controller
      */
     private function renumberRanks(TravelRoute $route): void
     {
-        $index = 1;
+        $stopIds = $route->stops()->orderBy('rank')->orderBy('id')->pluck('id');
 
-        $route->stops()->orderBy('rank')->get()->each(function (TravelRouteStop $stop) use (&$index): void {
-            $stop->updateQuietly(['rank' => $index]);
-            $index++;
-        });
+        foreach ($stopIds as $index => $stopId) {
+            $route->stops()->whereKey($stopId)->update(['rank' => $index + 1]);
+        }
     }
 }

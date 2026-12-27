@@ -183,6 +183,51 @@ class TravelRouteApiTest extends TestCase
             ->assertJsonPath('data.1.rank', 2);
     }
 
+    public function test_route_stops_are_paginated_in_stable_rank_order(): void
+    {
+        /** @var Company $company */
+        $company = Company::factory()->create(['country' => 'CM', 'currency' => 'XAF']);
+        $this->activateTravel($company);
+        $this->principal($company);
+
+        $routeId = app(TenantManager::class)->withinTenant($company, function (): int {
+            return TravelRoute::factory()->create()->id;
+        });
+
+        $expectedIds = app(TenantManager::class)->withinTenant($company, function () use ($routeId): array {
+            $route = TravelRoute::query()->findOrFail($routeId);
+            $cityIds = TravelCity::factory()->count(65)->create()->modelKeys();
+            $stopIds = [];
+
+            foreach ($cityIds as $index => $cityId) {
+                $stopIds[] = $route->stops()->create([
+                    'city_id' => $cityId,
+                    'rank' => $index + 1,
+                    'is_stopover' => true,
+                ])->id;
+            }
+
+            return $stopIds;
+        });
+
+        $allIds = [];
+
+        for ($page = 1; $page <= 3; $page++) {
+            $response = $this->getJson("/api/v1/travel/routes/{$routeId}/stops?per_page=25&page={$page}")
+                ->assertOk()
+                ->assertJsonPath('meta.current_page', $page)
+                ->assertJsonPath('meta.last_page', 3)
+                ->assertJsonPath('meta.per_page', 25)
+                ->assertJsonPath('meta.total', 65);
+
+            self::assertCount($page === 3 ? 15 : 25, $response->json('data'));
+            $allIds = [...$allIds, ...array_column($response->json('data'), 'id')];
+        }
+
+        self::assertSame($expectedIds, $allIds);
+        $this->getJson("/api/v1/travel/routes/{$routeId}/stops?per_page=101")->assertStatus(422);
+    }
+
     public function test_stop_of_another_tenant_is_rejected(): void
     {
         /** @var Company $company */

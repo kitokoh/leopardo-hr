@@ -1054,6 +1054,12 @@ accessible du contrôle, donc le test.
 - Le catalogue suit les pages jusqu’à `meta.last_page` avant de rendre l’inventaire; une page partielle ne doit pas masquer des chambres.
 - Le test API traverse 65 chambres sur trois pages et vérifie l’ordre, l’absence de perte ou de doublon et le refus d’une page de plus de 100 éléments.
 
+## Scénario — étapes de route TravelAgency (#10718)
+
+- `GET /api/v1/travel/routes/{route}/stops` limite chaque réponse à 50 étapes par défaut et 100 maximum; le tri `rank`, puis `id`, et les métadonnées de pagination permettent une lecture complète tenant-scoped.
+- Le panneau « Étapes » de `/travel/network` suit `meta.last_page` avant d’afficher la séquence complète.
+- Le test API crée 65 étapes, parcourt les trois pages, compare tous les identifiants dans l’ordre et refuse `per_page=101`. Le scénario Playwright `e2e/travel-network-stops.spec.js` simule 101 étapes et vérifie que le panneau demande la deuxième page.
+
 ## Scénario — catalogue des positions d’annonce TravelAgency (#10718)
 
 - `GET /api/v1/travel/advert-positions` garde le filtre de société, renvoie au plus 50 éléments par réponse et ordonne par `code`, puis `id`; `meta.next_cursor` et `meta.has_more` portent la suite.
