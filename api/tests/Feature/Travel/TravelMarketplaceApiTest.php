@@ -117,6 +117,21 @@ class TravelMarketplaceApiTest extends TestCase
         $agencies = array_unique(array_map(static fn (array $trip): string => $trip['agency']['name'], $data));
         $this->assertEqualsCanonicalizing(['Agence Alpha', 'Agence Beta'], $agencies);
 
+        $secondAgencyPage = $this->getJson(
+            '/api/v1/public/travel/marketplace/trips'
+            .'?origin_city_id='.$fxA['origin']->id
+            .'&destination_city_id='.$fxA['destination']->id
+            .'&per_page=1&page=2'
+        )->assertOk()
+            ->assertJsonPath('meta.current_page', 2)
+            ->assertJsonPath('meta.per_page', 1)
+            ->assertJsonPath('meta.total', 2)
+            ->json('data');
+
+        $this->assertCount(1, $secondAgencyPage);
+        $this->assertSame('Agence Beta', $secondAgencyPage[0]['agency']['name']);
+        $this->assertArrayNotHasKey('company_id', $secondAgencyPage[0]);
+
         // Prix, sièges disponibles et villes exposés ; aucun identifiant tenant.
         $this->assertSame(15000, $data[0]['price_from_minor']);
         $this->assertSame('XAF', $data[0]['currency']);
