@@ -47,6 +47,17 @@ const STANDALONE_SURFACE_APPS = [
   'careers-app',
 ] as const;
 
+/** Route-level layouts must not remount the chrome already owned by `(surface)`. */
+const NESTED_SURFACE_LAYOUTS: ReadonlyArray<{ app: string; route: string }> = [
+  { app: 'retail-app', route: 'boutiques' },
+  { app: 'hospitality-app', route: 'stay' },
+  { app: 'trade-app', route: 'entreprises' },
+  { app: 'travel-app', route: 'billets' },
+  { app: 'pharmacy-app', route: 'pharmacies' },
+  { app: 'vtc-app', route: 'operateurs' },
+  { app: 'careers-app', route: 'emploi' },
+];
+
 describe('garde — chaque vitrine porte le chrome du portail', () => {
   it.each(SURFACE_ROUTES)(
     '$vertical : la route $dir monte PublicPortalLayout',
@@ -77,14 +88,26 @@ describe('garde — chaque vitrine porte le chrome du portail', () => {
     expect(chromeMounts).toEqual([join(appDir, '(surface)', 'layout.tsx')]);
   });
 
+  it.each(NESTED_SURFACE_LAYOUTS)(
+    '$app/$route : le layout de route ne remonte pas le chrome parent',
+    ({ app, route }) => {
+      const layout = readFileSync(
+        join(WEB_ROOT, app, 'src', 'app', '(surface)', route, 'layout.tsx'),
+        'utf8',
+      );
+
+      expect(layout).not.toMatch(/PublicPortalLayout|PublicPortalNav|data-public-portal-(?:nav|footer)/);
+    },
+  );
+
   it('rend une navigation et un pied de page dans le chrome partagé', () => {
     const layout = readFileSync(join(__dirname, '..', 'portal', 'components', 'PublicPortalLayout.tsx'), 'utf8');
     const nav = readFileSync(join(__dirname, '..', 'portal', 'components', 'PublicPortalNav.tsx'), 'utf8');
     const hero = readFileSync(join(__dirname, '..', 'kernel', 'components', 'SurfaceHero.tsx'), 'utf8');
 
     expect(layout.match(/<PublicPortalNav\b/g) ?? []).toHaveLength(1);
-    expect(layout.match(/<footer\b/g) ?? []).toHaveLength(1);
-    expect(nav.match(/<header\b/g) ?? []).toHaveLength(1);
+    expect(layout.match(/<footer\b[^>]*data-public-portal-footer\b/g) ?? []).toHaveLength(1);
+    expect(nav.match(/<header\b[^>]*data-public-portal-nav\b/g) ?? []).toHaveLength(1);
     expect(hero).toContain('<section');
     expect(hero).not.toMatch(/<header\b/);
   });
