@@ -184,14 +184,20 @@ class TravelEngagementController extends Controller
             ->where('article_id', $article->id)
             ->count();
 
-        $ratings = TravelRating::query()
+        $ratingAggregate = TravelRating::query()
             ->where('company_id', $actor->company_id)
             ->where('article_id', $article->id)
-            ->get(['rating']);
+            ->selectRaw('COUNT(*) AS rating_count, COALESCE(SUM(rating), 0) AS rating_total')
+            ->first();
 
-        $ratingsCount = $ratings->count();
+        // The aggregate must stay in SQL: an article can accumulate ratings
+        // for its whole lifetime, while the response only needs two numbers.
+        // One statement also keeps count and total on the same DB snapshot.
+        $ratingsCount = (int) ($ratingAggregate?->getAttribute('rating_count') ?? 0);
+        $ratingTotal = (float) ($ratingAggregate?->getAttribute('rating_total') ?? 0);
+
         $average = $ratingsCount > 0
-            ? round($ratings->sum('rating') / $ratingsCount, 2)
+            ? round($ratingTotal / $ratingsCount, 2)
             : 0.0;
 
         return [

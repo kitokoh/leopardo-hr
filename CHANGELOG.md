@@ -38,6 +38,7 @@ Toutes les évolutions notables de ce projet sont documentées dans ce fichier.
 - #10718 — La lecture de l’inventaire hôtelier refuse les plages inversées et limite chaque grille continue à 90 jours, avec test de borne exacte.
 - #10718 — Les étapes d’itinéraire sont paginées par 50 (100 maximum), triées par rang puis identifiant; le dashboard suit toutes les pages et le test API traverse 65 étapes sans doublon.
 - #10718 — L’historique des clés distributeur Travel est paginé en SQL avec ordre stable; le test traverse 65 clés et confirme que ni leur token ni leur hash ne sont exposés.
+- #10718 — Les agrégats d’engagement des articles gardent le compte et la somme des notes en SQL, avec les filtres société/article; le test couvre 65 notes et écarte une note étrangère.
 
 ### CI et dépendances de développement
 
