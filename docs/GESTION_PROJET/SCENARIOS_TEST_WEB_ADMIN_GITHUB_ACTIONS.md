@@ -1,5 +1,9 @@
 # SCENARIOS DE TEST WEB ADMIN POUR GITHUB ACTIONS
 
+## Journal des changements de `front/admin-dashboard/`
+
+- **2026-12-26 (#10801 — import de l’onglet Annonces voyage)** — `TravelAgencyView.vue` doit référencer le composant présent `TravelAdvertsView.vue`; l’ancien chemin `TravelAdvertsTab.vue` ne doit pas réapparaître. Le build Vite de l’admin doit résoudre l’écran Annonces et passer ensuite `check-csp-guard.mjs`.
+
 ## Journal des mises à jour de surface (`front/web/`)
 
 - **2026-12-22 (#10662 — retour de sauvegarde des connecteurs opérateur)** —
