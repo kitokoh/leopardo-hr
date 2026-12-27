@@ -65,7 +65,7 @@ test('charge toutes les pages des étapes de route', async ({ page }) => {
     const url = new URL(response.url())
     return url.pathname.endsWith('/travel/routes/1/stops') && url.searchParams.get('page') === '2'
   })
-  await page.getByRole('button', { name: 'Étapes' }).click()
+  await page.getByRole('button', { name: 'Étapes', exact: true }).click()
   await secondPage
   await expect(page.getByText('Étapes de la route')).toBeVisible()
 })
