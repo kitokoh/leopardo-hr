@@ -13,6 +13,9 @@ use Laravel\Sanctum\Sanctum;
 use Tests\Support\CreatesMvpSchema;
 use Tests\TestCase;
 
+/**
+ * @covers \App\Modules\VerinoxCommerce\Interfaces\Api\V1\Controllers\PlatformVerinoxCommercialSettingsController
+ */
 final class PlatformVerinoxCommercialSettingsTest extends TestCase
 {
     use CreatesMvpSchema;
