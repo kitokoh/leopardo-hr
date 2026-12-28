@@ -3,10 +3,32 @@
 Toutes les évolutions notables de ce projet sont documentées dans ce fichier.
 
 ## [Unreleased] — isolation tenant et idempotence des paiements
+### Changed
+
+- #10828 — Le propriétaire peut consulter ses services, boîtes de messagerie et factures dans la console Verinox. Les anciens liens vers les listes de services et de factures proposent de choisir le compte.
+- #10832 — Une source Verinox indisponible ou rattachée au mauvais compte ne bloque plus la lecture des autres rubriques. L’API rejette les valeurs incompatibles avec les contrats web et mobile.
+
+### Fixed
+
+- #10775 / #10825 — En développement Docker, le serveur HTTP conserve la configuration Compose de la file Redis. Le contrôle sur une installation vierge vérifie le pilote effectivement utilisé par Laravel.
+- #10830 — Les courriels de support Verinox en attente respectent la désinscription, le changement d’adresse et la désactivation du compte. Le connecteur SMTP utilise son propre expéditeur.
+
+### Verinox — préparation de l’offre SaaS
+
+- #10665 / #10666 — Le super-admin peut préparer et auditer le vendeur, le pays, le prix annuel en TRY et la confirmation fiscale de l’offre Verinox. L’écran maintient le checkout fermé; Iyzico reste un fournisseur cible jusqu’à la livraison de son adaptateur et de ses essais.
+
+### Verinox — navigation
+
+- #10834 — Les liens entre vitrine et consoles suivent les adresses de l’environnement actif, y compris en local. Le portail client affiche le domaine de connexion configuré.
+
 ### Admin voyage
 
 - #10801 — L’onglet Annonces importe le composant `TravelAdvertsView.vue` existant; la référence à l’ancien fichier absent est supprimée.
 - #10835 — Le test de pagination des étapes de voyage utilise des villes distinctes et reproductibles pour éviter les collisions de noms aléatoires.
+
+### Vérification Verinox
+
+- #10839 — Un contrôle en lecture seule vérifie les passages entre les trois sites Verinox et distingue la disponibilité de l’API de celle de ses dépendances.
 
 ### Référentiels RH
 

@@ -757,6 +757,10 @@ Lecons 2026-09-06 (issues #6916/#6924, pre-flight migrations dev/prod) :
 - Garde migrations #1962 avant push sur toute PR touchant
   `api/database/migrations/*` : `bash dev-hub/tools/check-migration-basename-collisions.sh`.
 
+### File de développement Docker
+
+Pour diagnostiquer la file Docker locale (#10825), comparer `checks.queue.driver` de la réponse HTTP de readiness à la configuration du worker. Avec un fichier `api/.env`, `artisan serve` peut filtrer les variables Compose du processus enfant sans `--no-reload`. La configuration lue en CLI seule ne suffit pas.
+
 ### Main local divergent
 
 Le poste local peut avoir un `main` divergent (`ahead`/`behind`). Dans ce cas :

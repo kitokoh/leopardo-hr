@@ -83,6 +83,10 @@
     {
       "controller": "App\\Modules\\VerinoxCommerce\\Interfaces\\Api\\V1\\Controllers\\PlatformVerinoxSupportTicketController",
       "reason": "Actions de support opérateur Verinox exposées sous /api/v1/platform/verinox avec auth:super_admin_api, MFA et permission verinox.support.manage."
+    },
+    {
+      "controller": "App\\Modules\\VerinoxCommerce\\Interfaces\\Api\\V1\\Controllers\\PlatformVerinoxCommercialSettingsController",
+      "reason": "Préparation commerciale de la licence SaaS Verinox exposée sous /api/v1/admin/platform/verinox avec auth super-admin, MFA et permission settings.manage; le checkout reste fermé."
     }
   ],
   "tenant_controller_exceptions": [

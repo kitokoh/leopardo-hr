@@ -3,6 +3,7 @@
 ## Journal des changements de `front/admin-dashboard/`
 
 - **2026-12-28 (#10817 — montants des réservations Voyage)** — `TravelBookingsView.vue` et `services/travel.js` affichent liste, détail et prix par passager depuis le montant en unités mineures et le code devise de l’API. Les tests couvrent XOF/XAF (exposant 0), EUR (2), TND (3), fr/en/tr/ar, devise inconnue, montant absent et zéro valide ; une valeur absente ou non qualifiée s’affiche `—`, sans fallback EUR. Vérifier `npm test` sur `travel-money.test.js` et `TravelBookingsView.money.spec.js`, puis le build Vite et `check-csp-guard.mjs`.
+- **2026-12-28 (#10820 — préparation commerciale Verinox)** — `/settings/verinox-commerce` est visible et accessible uniquement avec `settings.manage`. Vérifier en fr/en/tr/ar le vendeur/pays, le prix annuel TRY en kuruş, la confirmation fiscale, le statut incomplet et les retours de sauvegarde. L’écran doit montrer Iyzico comme cible sans demander ni afficher de secret, et garder le checkout explicitement fermé après une sauvegarde; aucune donnée d’essai ne doit apparaître comme prix publié.
 - **2026-12-26 (#10801 — import de l’onglet Annonces voyage)** — `TravelAgencyView.vue` doit référencer le composant présent `TravelAdvertsView.vue`; l’ancien chemin `TravelAdvertsTab.vue` ne doit pas réapparaître. Le build Vite de l’admin doit résoudre l’écran Annonces et passer ensuite `check-csp-guard.mjs`.
 
 ## Journal des mises à jour de surface (`front/web/`)

@@ -2,15 +2,18 @@
 
 État initial vérifié le 24 décembre 2026 à 11:15 UTC dans le panneau Verinox, le dépôt, les contrôles DNS et GitHub.
 Le registre initial #10703 a été livré par la PR #10704 et l’issue est fermée. Le suivi fonctionnel continue dans #10702 et les issues liées ci-dessous.
-Dernière réconciliation des fusions, sondes publiques et recette locale : 28 décembre 2026, 05:24 UTC.
+Dernière réconciliation des fusions, sondes publiques et recette locale : 28 décembre 2026.
 Ce plan ne déclenche aucun déploiement.
 
-### Réconciliation opérationnelle — 28 décembre 2026, 05:24 UTC
+### Réconciliation opérationnelle et des fusions — 28 décembre 2026
 
-- La tête `main` est `3bd13799bbf3013e70441967059565a4ac4270d3` (#10816). La PR #10779 a été fusionnée le 26 décembre à 13:56 UTC et #10777 est fermée; la phrase plus bas qui les dit ouvertes est un instantané antérieur, pas leur état actuel.
+- La tête `main` observée est `edd466d1280875630aa5542e87cd4eca87682d03` (#10831). La PR #10779 a été fusionnée le 26 décembre à 13:56 UTC et #10777 est fermée; la phrase plus bas qui les dit ouvertes est un instantané antérieur, pas leur état actuel.
+- La PR #10820 est fusionnée dans `main` (`21b5c7d611bc2adc32742280422f965c68699cf8`). Elle livre la configuration commerciale Verinox dans la console d’administration : vendeur, pays, tarif annuel TRY et confirmation explicite de la politique fiscale. Le checkout reste fermé; #10665 et #10666 restent ouvertes pour les règles financières et l’encaissement réel.
+- Le relevé local de #10775 du 28 décembre donne HTTP 200 pour `/api/v1/health/ready` en 23,311 s puis 7,525 s, avec un GET `/up` à 19,093 s entre ces mesures. Une expiration précédente à 60 s et le relevé antérieur de moteur Docker indisponible restent des observations distinctes; aucun healthcheck Compose ni volume n’a été modifié.
+- #10825 — Les deux réponses indiquaient une file `database` alors que le worker Compose écoute Redis. La commande de développement conserve désormais les variables Compose pour le serveur HTTP. Il faut appliquer cette commande sur les installations existantes et vérifier la livraison séparément dans #10667.
 - Sondes VDS, lecture seule : `GET /api/v1/health` a répondu HTTP 200, `status=ok`, version `4.35.8` (9,7 s); `GET /api/v1/health/ready` a répondu HTTP 200, `status=ok` (5,3 s). La réponse publique n’expose pas le digest de l’image; le SHA déployé n’est donc pas prouvé.
 - Render développement B n’a pas répondu à `GET /api/v1/health` dans la fenêtre de 15 s. Aucun parcours authentifié ni test synthétique n’a été exécuté.
-- Le relevé local historique du 26 décembre reste la seule mesure de `/up` et `/health/ready`. Le moteur Docker ne répondait pas dans la session du 28 décembre; le guide racine `DEVELOPMENT.md` reçoit dans la PR #10819 une procédure GET non destructive et une distinction explicite moteur/TCP/readiness. Aucun healthcheck Compose ni volume n’a été modifié.
+- Les relevés Docker du 26 décembre et de la première session du 28 décembre sont des instantanés historiques; les mesures de reprise ci-dessus ne justifient aucun changement de healthcheck Compose ou de volume. Le guide racine `DEVELOPMENT.md` reçoit dans la PR #10819 une procédure GET non destructive et une distinction explicite moteur/TCP/readiness.
 - Le smoke candidat de Gvoyage vérifie une navigation publique, un `<main>` et un pied de page sur `/` et `/billets` : run GitHub `52229568755`, SHA PR `652db1387e0d752f7fc945409d71cc91a5cb9cc2`. Ce contrôle du candidat ne remplace pas le contrôle du Worker publié; aucune publication n’a été lancée et la mesure live du 26 décembre reste la dernière.
 - #10721 demeure ouverte : version/digest et parcours synthétiques ne sont pas complètement établis. #10645 demeure ouverte : le chrome du candidat est gardé, mais la recette persistée Zeat/Gvoyage exige une cible de test joignable. #10775 est liée à la PR #10819 pour la documentation du diagnostic local.
 
@@ -22,7 +25,7 @@ Depuis les instantanés historiques datés plus bas, trois changements concernan
 - #10780 (`c6315dc8776512bd3516be38fe70b3aedb0e6205`) corrige la mise en cache Composer. Sa couverture Backend a réussi; 29 contrôles actifs ont réussi et 2 ont été ignorés.
 - #10790 (`4b0e7d7f6f66ffe5e6e094567dd6a242f89afe2a`) améliore les builds mobiles Android et leur cache CI. 73 contrôles actifs ont réussi et 2 ont été ignorés; un cache Gradle chaud a été confirmé sur un build employé.
 
-Le SHA `4b0e7d7f6f66ffe5e6e094567dd6a242f89afe2a` est la tête `main` observée. La PR Gvoyage #10779 et l’issue #10777 restent ouvertes même si `main` contient un commit squash associé : leur état doit être réconcilié par leur propriétaire. La PR brouillon #10789 (#10667, livraison e-mail) appartient à un autre développeur et n’est pas modifiée ici.
+Le SHA `4b0e7d7f6f66ffe5e6e094567dd6a242f89afe2a` est la tête `main` observée. La PR Gvoyage #10779 et l’issue #10777 restent ouvertes même si `main` contient un commit squash associé : leur état doit être réconcilié par leur propriétaire. La PR #10789 (#10667, garde d’éligibilité e-mail) a été fermée sans fusion le 26 décembre; les essais Mailpit locaux décrits dans sa PR ne valident pas la livraison réelle SMTP ou WhatsApp. #10667 reste ouverte pour cette recette contrôlée.
 
 Les contrôles publics du 26 décembre donnent HTTP 200 pour `https://www.verinox.com.tr/`; `/panel` redirige vers `/panel/giris`, qui répond HTTP 200. Les hôtes `api.verinox.com.tr`, `panel.verinox.com.tr` et `ops.verinox.com.tr` ne résolvent toujours pas. Aucun DNS ni déploiement n’a été modifié.
 
@@ -68,7 +71,7 @@ Le code courant contient déjà dans l’admin :
 
 Leur interface et leurs routes API existent dans front/admin-dashboard et api. Le fournisseur SSO réellement configuré, les identifiants OAuth, les URL de retour autorisées, l’envoi réel des messages de récupération et la recette de bout en bout restent à vérifier avec les configurations de test. Google et Microsoft sont les seuls fournisseurs de connexion choisis dans le catalogue actuel ; aucun troisième fournisseur n’est précisé. Ne pas déclarer ces parcours opérationnels en production sur la seule présence des écrans.
 
-Le catalogue d’offres Billing partagé se paramètre également depuis l’admin : prix mensuel/annuel, limites d’employés, fonctionnalités, durée d’essai de 0 à 365 jours, activation et archivage. Cela ne met pas encore en œuvre la gratuité Verinox unique de douze mois par entité juridique, le vendeur, les taxes, les remboursements ni le renouvellement sans conversion automatique; ces règles restent dans #10665/#10666 et le checkout demeure fermé.
+Le catalogue d’offres Billing partagé se paramètre également depuis l’admin : prix mensuel/annuel, limites d’employés, fonctionnalités, durée d’essai de 0 à 365 jours, activation et archivage. Une page distincte `/settings/verinox-commerce` prépare maintenant l’offre SaaS Verinox : vendeur légal et pays, prix annuel en kuruş TRY, passerelle Iyzico retenue d’après le checkout public actuel, et confirmation manuelle des règles fiscales. Le vendeur et le pays sont préremplis depuis la divulgation publique; le prix reste vide et la confirmation fiscale désactivée. Les changements sont audités. Cette page n’active jamais le checkout : l’adaptateur SaaS Iyzico, les webhooks, la facturation/remboursement, les validations finales et la recette restent à livrer dans #10665/#10666.
 
 Le modèle Verinox actuel conserve un nom légal facultatif, mais aucun identifiant d’entreprise vérifié; un nom seul ne permet pas de garantir l’unicité par entité juridique. Avant d’accorder l’année gratuite, il faudra choisir entre une validation opérateur auditée ou une référence d’immatriculation propre au pays, puis fixer la minimisation et la conservation de cette donnée.
 
@@ -160,15 +163,29 @@ Dans les deux cas, prix et taxes sont calculés côté serveur ; secrets chiffr�
 ### 3. Relier l’achat aux services réellement fournis
 
 - #10672 : adaptateurs et cycle d’exploitation pour domaines/DNS, hébergement, VDS, sauvegardes et e-mail.
+- #10832 — Le lecteur de l’espace client sépare services, boîtes et factures. Un résultat provenant d’un autre compte ou d’une autre rubrique est écarté avant sérialisation. Le [contrat de raccordement](../../api/app/Modules/VerinoxCommerce/README.md) précise les champs et les contrôles. Aucune source n’est active par défaut. Les actions de provisionnement, les paiements et les documents exigent encore des intégrations réelles.
 - Gérer les états d’attente, provisionnement, renouvellement, suspension, restauration, annulation et incident sans double action.
 - Présenter au client et à l’opérateur uniquement l’état confirmé par le fournisseur. Ajouter une recette sandbox qui ne crée pas de service payant réel.
 - #10667 : vérifier l’envoi SMTP et WhatsApp, les workers, modèles autorisés, consentements, retours fournisseur, retries et désinscription.
 
+#### Recette des courriels de support (#10830)
+
+Les deux modes d’envoi passent par la file chiffrée `emails` après validation de la transaction. Lors de la mise à jour, renouveler tous les workers de cette file avant de reprendre les envois. Les anciens messages sans identité vérifiable sont ignorés. L’avis du portail reste disponible. Ne pas rejouer les anciennes réponses pour compenser.
+
+1. Utiliser un compte fictif, une boîte de test contrôlée et un worker isolé. Suspendre le traitement de cette file de test puis répondre au même ticket deux fois avec la même clé. Vérifier un seul avis et une seule tâche.
+2. Reprendre le traitement. Vérifier l’expéditeur configuré, le lien du compte et l’absence de texte du ticket. Refaire l’essai avec le connecteur plateforme puis avec le serveur de test seul.
+3. Sur de nouvelles réponses, retirer l’accord pendant l’attente, changer l’adresse ou retirer sa vérification. Vérifier à chaque reprise que le portail garde l’avis et qu’aucune boîte ne reçoit le message.
+4. Garder #10667 ouverte jusqu’aux essais de livraison et de retours fournisseur sur des destinations contrôlées. Ne conserver dans les preuves aucun secret ni adresse réelle.
+
+Le 28 décembre 2026, un worker Laravel isolé a traité cinq tâches après commit avec une file SQLite en mémoire et un serveur SMTP local Mailpit. Une seule livraison a été reçue, avec l’expéditeur, le destinataire, l’objet et le lien attendus. Les quatre refus couvraient la désinscription, l’adresse remplacée, la vérification retirée et le compte désactivé. Ce test local ne mesure ni Redis partagé, ni un fournisseur SMTP public, ni WhatsApp.
+
 ### 4. Compléter les parcours client web et mobile
 
+- #10828 — La console web du propriétaire lit le même contrat de compte que le mobile. Les liens de listes `/legacy/services` et `/legacy/invoices` proposent les comptes du propriétaire après authentification. Les anciens identifiants de détail restent sans correspondance automatique. Seules les données renvoyées par un fournisseur actif pourront apparaître.
 - #10702 : compléter l’app mobile pour les services, les boîtes et quotas d’e-mail, la facturation, les paiements et les reçus sur des contrats API account-scoped. La première lecture propriétaire et son état indisponible par défaut sont livrés par #10782; les données fournisseur, transactions et paiements restent à construire.
 - Tout accès et toute action vérifient côté serveur l’appartenance au compte et le rôle ; un UUID fourni par le client n’est pas une autorisation.
 - #10677 : associer chaque lien historique à un écran réel, une destination précise ou une indisponibilité explicite ; couvrir query parameters, connexion, permissions et sessions expirées.
+- #10834 — Dans la vitrine, les liens client passent par `/panel` et suivent `VERINOX_CONSOLE_URL`. Définir la même adresse dans `VERINOX_CONSOLE_ORIGIN` côté client. Les retours `/site` des deux consoles suivent `VERINOX_PUBLIC_URL`, identique à `VERINOX_PUBLIC_ORIGIN` côté vitrine. Configurer séparément `VERINOX_ADMIN_ORIGIN` sur la console opérateur. Utiliser trois origines HTTPS distinctes, sans chemin, paramètres ni identifiants. En développement, `npm run dev:verinox` configure les trois origines locales et refuse les doublons. Tester les retours avant toute bascule DNS.
 - Garder support, profil et notifications existants ; aucun montant, facture, état ou action ne doit être simulé.
 
 ### 5. Valider les autres missions ouvertes
@@ -208,6 +225,14 @@ Dans les deux cas, prix et taxes sont calculés côté serveur ; secrets chiffr�
 - Accès de mesure aux quotas des fournisseurs ; les clés Neon absentes restent un indicateur non mesuré dans #10525.
 
 Les interfaces d’administration peuvent rendre configurables les paramètres prévus par un contrat fournisseur. Elles ne peuvent pas remplacer les comptes marchands, la validation légale, l’activation d’un produit fournisseur ou des secrets réels. Ne jamais ajouter ces secrets au dépôt.
+
+## Vérifier les trois sites et l’API ensemble (#10839)
+
+Depuis la racine du dépôt, lancer `node front/web/scripts/check-verinox-origins.mjs --local` après le démarrage de la vitrine, des deux consoles et de l’API. Cette commande utilise uniquement localhost sur les ports 3020, 3021, 3022 et 8000. Elle ignore les adresses distantes. La configuration Docker attend un serveur Redis joignable et une file Laravel sur Redis.
+
+Pour la recette hébergée, définir `VERINOX_PUBLIC_URL`, `VERINOX_CONSOLE_ORIGIN`, `VERINOX_ADMIN_ORIGIN` et `VERINOX_API_URL` puis exécuter `node front/web/scripts/check-verinox-origins.mjs --https`. Les trois premières valeurs sont des origines HTTPS distinctes. L’URL API se termine par `/api/v1`. Les éventuelles variables `VERINOX_PUBLIC_ORIGIN` et `VERINOX_CONSOLE_URL` doivent correspondre aux destinations. Ne jamais y placer de secret.
+
+Le contrôle vérifie treize réponses sans cookie, sans soumettre de formulaire et sans suivre les redirections. Il couvre la navigation introduite par #10834. Les codes de sortie sont 0 pour un succès, 1 pour un écart et 2 pour une configuration invalide. Les tests isolés se lancent avec `node --test front/web/scripts/check-verinox-origins.test.mjs`. Vérifier ensuite les parcours authentifiés, le MFA et la livraison des notifications avec des comptes de recette. Une réponse positive de la sonde ne prouve pas la réception d’un message.
 
 ## Critères de remplacement de l’ancien panel
 

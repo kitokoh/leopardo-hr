@@ -102,6 +102,7 @@ use App\Modules\TravelAgency\Interfaces\Api\V1\Controllers\TravelCustomerAccount
 use App\Modules\TravelAgency\Interfaces\Api\V1\Controllers\TravelMarketplaceController;
 use App\Modules\TravelAgency\Interfaces\Api\V1\Controllers\TravelPaymentController;
 use App\Modules\TravelAgency\Interfaces\Api\V1\Controllers\TravelPublicShopController;
+use App\Modules\VerinoxCommerce\Interfaces\Api\V1\Controllers\PlatformVerinoxCommercialSettingsController;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Session\Middleware\StartSession;
@@ -1157,6 +1158,11 @@ Route::prefix('v1')->group(function (): void {
         // aucune ligne d'audit.
         Route::get('/platform/discovery/settings', [PlatformDiscoverySettingsController::class, 'show'])->middleware('platform.permission:settings.manage');
         Route::put('/platform/discovery/settings', [PlatformDiscoverySettingsController::class, 'update'])->middleware('platform.permission:settings.manage');
+
+        // Verinox hosted SaaS policy and seller setup. This prepares the offer
+        // from the admin without publishing prices or opening the checkout.
+        Route::get('/platform/verinox/commercial-settings', [PlatformVerinoxCommercialSettingsController::class, 'show'])->middleware('platform.permission:settings.manage');
+        Route::put('/platform/verinox/commercial-settings', [PlatformVerinoxCommercialSettingsController::class, 'update'])->middleware('platform.permission:settings.manage');
 
         // #7385 — suivi de l'assistant, tous tenants (usage, coûts, erreurs).
         // #8020 — onglets de l'écran Paramètres › Assistant IA, dont la garde
