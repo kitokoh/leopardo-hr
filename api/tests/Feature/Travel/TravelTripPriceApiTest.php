@@ -67,6 +67,58 @@ class TravelTripPriceApiTest extends TestCase
             ->assertJsonFragment(['adult_price_minor' => 15000, 'currency' => 'XAF']);
     }
 
+    public function test_trip_price_index_paginates_every_price_in_stable_order(): void
+    {
+        /** @var Company $company */
+        $company = Company::factory()->create(['country' => 'CM', 'currency' => 'XAF']);
+        $this->activateTravel($company);
+        $this->principal($company);
+
+        /** @var array{0: int, 1: array<int, int>} $fixture */
+        $fixture = app(TenantManager::class)->withinTenant($company, function (): array {
+            $trip = TravelTrip::factory()->create();
+            $classes = TravelClass::factory()->count(65)->create();
+
+            foreach ($classes as $class) {
+                TravelTripPrice::factory()->create([
+                    'trip_id' => $trip->id,
+                    'class_id' => $class->id,
+                ]);
+            }
+
+            $priceIds = TravelTripPrice::query()
+                ->where('trip_id', $trip->id)
+                ->orderBy('class_id')
+                ->orderBy('id')
+                ->pluck('id')
+                ->map(static fn (int|string $id): int => (int) $id)
+                ->all();
+
+            return [(int) $trip->id, $priceIds];
+        });
+
+        [$tripId, $expectedIds] = $fixture;
+        $receivedIds = [];
+
+        for ($page = 1; $page <= 4; $page++) {
+            $response = $this->getJson("/api/v1/travel/trips/{$tripId}/prices?per_page=20&page={$page}")
+                ->assertOk()
+                ->assertJsonPath('meta.current_page', $page)
+                ->assertJsonPath('meta.last_page', 4)
+                ->assertJsonPath('meta.per_page', 20)
+                ->assertJsonPath('meta.total', 65);
+
+            $receivedIds = array_merge($receivedIds, array_column($response->json('data'), 'id'));
+        }
+
+        $this->assertSame($expectedIds, $receivedIds);
+        $this->getJson("/api/v1/travel/trips/{$tripId}/prices?per_page=1000")
+            ->assertOk()
+            ->assertJsonPath('meta.per_page', 100)
+            ->assertJsonPath('meta.last_page', 1)
+            ->assertJsonCount(65, 'data');
+    }
+
     public function test_duplicate_price_for_same_class_returns_409(): void
     {
         /** @var Company $company */

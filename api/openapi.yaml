@@ -82319,9 +82319,24 @@ paths:
         required: true
         schema:
           type: string
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
+      - name: per_page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 50
       responses:
         '200':
-          description: Succes
+          description: Page de tarifs, triée par classe puis identifiant; la réponse contient les métadonnées de pagination Laravel.
         '401':
           $ref: '#/components/responses/Error401'
         '403':

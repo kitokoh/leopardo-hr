@@ -33,7 +33,11 @@ class TravelTripPriceController extends Controller
             abort(404);
         }
 
-        $prices = $travelTrip->prices()->orderBy('class_id')->get();
+        $perPage = max(1, min(100, (int) $request->query('per_page', 50)));
+        $prices = $travelTrip->prices()
+            ->orderBy('class_id')
+            ->orderBy('id')
+            ->paginate($perPage);
 
         return TravelTripPriceResource::collection($prices)->response();
     }

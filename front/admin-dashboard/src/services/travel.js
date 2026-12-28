@@ -31,13 +31,13 @@ export function travelMeta(response) {
  * Charge toutes les pages Laravel d'une liste dont chaque réponse est bornée.
  * Le dashboard conserve un tableau complet pour ses filtres et tableaux locaux.
  */
-export async function listAllTravelPages(resource, params = {}) {
+async function collectAllTravelPages(fetchPage, resource) {
   const rows = []
   let page = 1
   let lastPage = 1
 
   while (page <= lastPage) {
-    const response = await listTravel(resource, { ...params, page, per_page: 100 })
+    const response = await fetchPage(page)
     rows.push(...travelList(response))
 
     const reportedLastPage = travelMeta(response).last_page
@@ -53,6 +53,21 @@ export async function listAllTravelPages(resource, params = {}) {
   }
 
   return rows
+}
+
+export function listAllTravelPages(resource, params = {}) {
+  return collectAllTravelPages(
+    (page) => listTravel(resource, { ...params, page, per_page: 100 }),
+    resource,
+  )
+}
+
+/** Load every bounded page of a Travel subresource. */
+export function listAllTravelSubPages(resource, id, sub, params = {}) {
+  return collectAllTravelPages(
+    (page) => listTravelSub(resource, id, sub, { ...params, page, per_page: 100 }),
+    `${resource}/${id}/${sub}`,
+  )
 }
 
 /** Extrait un objet unique (enveloppe {data: {...}}). */
