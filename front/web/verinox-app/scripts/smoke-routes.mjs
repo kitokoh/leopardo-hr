@@ -44,6 +44,7 @@ try {
 
     const headerCount = html.match(/data-verinox-site-header="true"/g)?.length ?? 0;
     const footerCount = html.match(/data-verinox-site-footer="true"/g)?.length ?? 0;
+    if ((html.match(/href="\/panel"/g)?.length ?? 0) < 2) throw new Error(`${route}: missing /panel links in site navigation`);
     const mainCount = html.match(/<main(?:\s|>)/g)?.length ?? 0;
     if (headerCount !== 1 || footerCount !== 1 || mainCount !== 1) {
       throw new Error(`${route}: expected one site header, one main region and one site footer; got ${headerCount}/${mainCount}/${footerCount}`);
@@ -109,6 +110,10 @@ try {
     if (response.status !== 308 || response.headers.get('location') !== destination) throw new Error(`${legacy}: expected permanent redirect to ${destination}`);
   }
   const legacyPanel = await fetch(new URL('/panel', baseUrl), { redirect: 'manual' });
+  for (const section of ['constructor', 'toString', '__proto__']) {
+    const unknown = await fetch(new URL(`/panel/${section}`, baseUrl), { redirect: 'manual' });
+    if (unknown.status !== 404 || unknown.headers.has('location')) throw new Error('Unknown sections must stay on the public site');
+  }
   if (legacyPanel.status !== 308 || legacyPanel.headers.get('location') !== `${consoleUrl}/`) throw new Error('/panel must redirect to the independent customer console');
   const legacyLogin = await fetch(new URL('/panel/giris', baseUrl), { redirect: 'manual' });
   if (legacyLogin.status !== 308 || legacyLogin.headers.get('location') !== `${consoleUrl}/giris`) throw new Error('/panel/giris must redirect to the customer portal');

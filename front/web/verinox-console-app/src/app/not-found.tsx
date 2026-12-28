@@ -5,7 +5,7 @@ export const metadata: Metadata = { title: 'Sayfa bulunamadı', robots: { index:
 
 export default function NotFound() {
   return <main className="login-wrap"><section className="login-card" aria-labelledby="not-found-heading">
-    <Link className="logo" href="https://www.verinox.com.tr">verinox<span style={{ color: '#0b796d' }}>.</span></Link>
+    <Link className="logo" prefetch={false} href="/site">verinox<span style={{ color: '#0b796d' }}>.</span></Link>
     <div className="eyebrow" style={{ marginTop: 28 }}>404 · Sayfa bulunamadı</div><h1 id="not-found-heading">Bu sayfayı bulamadık.</h1>
     <p>Adres yanlış olabilir veya hesabınız bu sayfaya erişemiyor. Hesap listenize dönün; hesap verileri yalnızca doğrulanmış üyelikle görüntülenir.</p>
     <Link className="submit" href="/hesap" style={{ display: 'grid', placeItems: 'center' }}>Hesaplarıma dön</Link>

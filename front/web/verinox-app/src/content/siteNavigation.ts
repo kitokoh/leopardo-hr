@@ -41,7 +41,7 @@ export const footerGroups: SiteLinkGroup[] = [
       { label: 'Hakkımızda', href: '/kurumsal/hakkimizda' },
       { label: 'Ticari bilgiler', href: '/kurumsal/ticari-bilgiler' },
       { label: 'İletişim', href: '/kurumsal/iletisim' },
-      { label: 'Müşteri paneli', href: 'https://panel.verinox.com.tr' },
+      { label: 'Müşteri paneli', href: '/panel' },
     ],
   },
 ];
