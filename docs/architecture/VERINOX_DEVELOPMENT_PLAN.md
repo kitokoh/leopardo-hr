@@ -7,8 +7,6 @@ Ce plan ne déclenche aucun déploiement.
 
 ### Mise à jour — 28 décembre 2026
 
-- #10828 — La console web du propriétaire lit le même contrat de compte que le mobile. Les liens de listes `/legacy/services` et `/legacy/invoices` proposent les comptes du propriétaire après authentification. Les anciens identifiants de détail restent sans correspondance automatique. Seules les données renvoyées par un fournisseur actif pourront apparaître.
-
 - La PR #10820 est fusionnée dans `main` (`21b5c7d611bc2adc32742280422f965c68699cf8`). Elle livre la configuration commerciale Verinox dans la console d’administration : vendeur, pays, tarif annuel TRY et confirmation explicite de la politique fiscale. Le checkout reste fermé; #10665 et #10666 restent ouvertes pour les règles financières et l’encaissement réel.
 - #10775 — PostgreSQL et Redis ont repris sans migration ni suppression de volume. Après une première expiration à 60 s, la readiness a répondu HTTP 200 en 23,311 s puis 7,525 s, avec un GET `/up` à 19,093 s entre les deux mesures. Voir [le guide local](../../DEVELOPMENT.md) pour les mesures précédentes et les limites de la sonde TCP.
 - #10825 — Les deux réponses indiquaient une file `database` alors que le worker Compose écoute Redis. La commande de développement conserve désormais les variables Compose pour le serveur HTTP. Il faut appliquer cette commande sur les installations existantes et vérifier la livraison séparément dans #10667.
@@ -165,6 +163,7 @@ Dans les deux cas, prix et taxes sont calculés côté serveur ; secrets chiffr�
 
 ### 4. Compléter les parcours client web et mobile
 
+- #10828 — La console web du propriétaire lit le même contrat de compte que le mobile. Les liens de listes `/legacy/services` et `/legacy/invoices` proposent les comptes du propriétaire après authentification. Les anciens identifiants de détail restent sans correspondance automatique. Seules les données renvoyées par un fournisseur actif pourront apparaître.
 - #10702 : compléter l’app mobile pour les services, les boîtes et quotas d’e-mail, la facturation, les paiements et les reçus sur des contrats API account-scoped. La première lecture propriétaire et son état indisponible par défaut sont livrés par #10782; les données fournisseur, transactions et paiements restent à construire.
 - Tout accès et toute action vérifient côté serveur l’appartenance au compte et le rôle ; un UUID fourni par le client n’est pas une autorisation.
 - #10677 : associer chaque lien historique à un écran réel, une destination précise ou une indisponibilité explicite ; couvrir query parameters, connexion, permissions et sessions expirées.
