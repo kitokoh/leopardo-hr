@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: 'Parola sıfırlama', robots: { index
 
 export default function ResetPasswordPage() {
   return <main className="login-wrap"><section className="login-card" aria-labelledby="reset-heading">
-    <Link className="logo" href="https://www.verinox.com.tr">verinox<span style={{ color: '#0b796d' }}>.</span></Link>
+    <Link className="logo" prefetch={false} href="/site">verinox<span style={{ color: '#0b796d' }}>.</span></Link>
     <p>Güvenli müşteri paneli</p><h1 id="reset-heading">Yeni parola belirleyin</h1>
     <p>E-postadaki tek kullanımlık kodu girin. Kod 60 dakika geçerlidir ve sıfırlamadan sonra kullanılamaz.</p>
     <ResetPasswordForm />

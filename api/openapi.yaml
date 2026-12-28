@@ -89073,11 +89073,19 @@ components:
             enum: [unavailable]
           reason_code:
             type: string
-            enum: [provider_not_configured, billing_not_configured]
+            enum: [provider_not_configured, billing_not_configured, source_unavailable]
           items:
             type: array
             maxItems: 0
         additionalProperties: false
+    VerinoxWorkspaceCalendarValue:
+      type: string
+      nullable: true
+      description: >-
+        Calendar dates keep their original day. Timestamps must include a zone
+        and are displayed in Europe/Istanbul for the current TRY offer.
+        The server rejects invalid calendar dates.
+      pattern: '^(?!0000)\d{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])(?:T(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d{1,6})?)?(?:Z|[+-](?:[01]\d|2[0-3]):[0-5]\d))?$'
     VerinoxCustomerWorkspaceItem:
       type: object
       description: >-
@@ -89093,32 +89101,33 @@ components:
         status:
           type: string
         renewal_at:
-          type: string
-          format: date-time
-          nullable: true
+          $ref: '#/components/schemas/VerinoxWorkspaceCalendarValue'
         address:
           type: string
+          format: email
         quota_bytes:
           type: integer
           minimum: 0
+          maximum: 9007199254740991
+          nullable: true
         used_bytes:
           type: integer
           minimum: 0
+          maximum: 9007199254740991
+          nullable: true
         number:
           type: string
         currency:
           type: string
+          enum: [TRY]
         total_minor:
           type: integer
           minimum: 0
+          maximum: 9007199254740991
         due_at:
-          type: string
-          format: date-time
-          nullable: true
+          $ref: '#/components/schemas/VerinoxWorkspaceCalendarValue'
         paid_at:
-          type: string
-          format: date-time
-          nullable: true
+          $ref: '#/components/schemas/VerinoxWorkspaceCalendarValue'
         pdf_available:
           type: boolean
       additionalProperties: false
