@@ -19,6 +19,10 @@ Toutes les évolutions notables de ce projet sont documentées dans ce fichier.
 
 - #10801 — L’onglet Annonces importe le composant `TravelAdvertsView.vue` existant; la référence à l’ancien fichier absent est supprimée.
 
+### Vérification Verinox
+
+- #10839 — Un contrôle en lecture seule vérifie les passages entre les trois sites Verinox et distingue la disponibilité de l’API de celle de ses dépendances.
+
 ### Référentiels RH
 
 - #10756 — Les listes de sites et de postes conservent toutes les entrées et départagent les noms identiques par identifiant croissant, y compris avec un filtre de département.
