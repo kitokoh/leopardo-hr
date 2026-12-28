@@ -195,3 +195,37 @@ it('la préparation RH ne propose pas de valider ou déverrouiller un cycle', as
   expect(screen.queryByText(labels.runValidate)).toBeNull();
   expect(screen.queryByText(labels.runUnlock)).toBeNull();
 });
+
+it('lit le salarié imbriqué et conserve les contrats chargés après un échec de pagination', async () => {
+  const contract = { id: 1, employee_id: 7, employee: { first_name: 'Awa', last_name: 'Diallo' }, type: 'CDD', status: 'active' };
+  request.mockResolvedValueOnce(json({ data: [contract], meta: { current_page: 1, last_page: 2 } }))
+    .mockRejectedValueOnce(new Error('offline'))
+    .mockResolvedValueOnce(json({ data: [contract, { ...contract, id: 2, employee: { first_name: 'Ece' } }], meta: { current_page: 2, last_page: 2 } }));
+  render(<Contracts />);
+  await screen.findByText('Awa Diallo');
+  await userEvent.click(screen.getByText('Charger la suite'));
+  expect(await screen.findByRole('alert')).toBeInTheDocument();
+  expect(screen.getByText('Awa Diallo')).toBeInTheDocument();
+  await userEvent.click(screen.getByText('Réessayer'));
+  await screen.findByText('Ece');
+  expect(screen.getAllByText('Awa Diallo')).toHaveLength(1);
+  await userEvent.type(screen.getByRole('textbox'), 'diallo');
+  expect(screen.queryByText('Ece')).toBeNull();
+  expect(request).toHaveBeenLastCalledWith('/contracts?page=2');
+});
+
+it('parcourt les cours et les sessions sans inventer un nombre d’inscrits', async () => {
+  request.mockResolvedValueOnce(json({ data: [{ id: 1, title: 'Secourisme' }], meta: { current_page: 1, last_page: 2, total: 2 } }))
+    .mockResolvedValueOnce(json({ data: [{ id: 2, title: 'Prévention' }], meta: { current_page: 2, last_page: 2, total: 2 } }))
+    .mockResolvedValueOnce(json({ data: [{ id: 3, location: 'Bureau', status: 'planned' }], meta: { current_page: 1, last_page: 2 } }))
+    .mockResolvedValueOnce(json({ data: [{ id: 4, location: 'Atelier', status: 'planned', enrollments_count: 7 }], meta: { current_page: 2, last_page: 2 } }));
+  render(<Training />);
+  await userEvent.click(await screen.findByText('Charger la suite'));
+  await userEvent.click(await screen.findByText('Prévention'));
+  await screen.findByText('Bureau');
+  expect(screen.queryByText('0 inscrits')).toBeNull();
+  await userEvent.click(screen.getByText('Charger la suite'));
+  expect(await screen.findByText('7 inscrits')).toBeInTheDocument();
+  expect(screen.getByText('Bureau')).toBeInTheDocument();
+  expect(request).toHaveBeenLastCalledWith('/training/courses/2/sessions?page=2');
+});

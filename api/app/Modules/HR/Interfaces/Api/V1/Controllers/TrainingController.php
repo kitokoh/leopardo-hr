@@ -130,6 +130,7 @@ class TrainingController extends Controller
         return TrainingSessionResource::collection(
             $trainingCourse->sessions()
                 ->with('trainer:id,first_name,last_name')
+                ->withCount(['enrollments' => static fn ($query) => $query->where('status', '!=', 'cancelled')])
                 ->orderByDesc('start_date')
                 ->paginate(Pagination::perPage($request, 20))
         )

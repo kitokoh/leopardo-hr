@@ -134,3 +134,20 @@ export async function pdfBlob(response: Response): Promise<Blob> {
   }
   return blob;
 }
+
+export type PageMeta = { current_page?: number; last_page?: number; total?: number };
+
+export function readPage<T extends { id: number }>(
+  payload: { data?: T[]; meta?: PageMeta }, page: number,
+) {
+  const rows = requireRows(payload.data);
+  const meta = payload.meta;
+  if ((page > 1 && meta?.current_page !== page) || rows.some(row => row.id == null)) {
+    throw new Error('Invalid page');
+  }
+  return { rows, next: (meta?.last_page ?? 1) > page ? page + 1 : 0 };
+}
+
+export function mergePage<T extends { id: number }>(existing: T[], incoming: T[]): T[] {
+  return [...new Map([...existing, ...incoming].map(row => [row.id, row])).values()];
+}

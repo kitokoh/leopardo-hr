@@ -1,6 +1,6 @@
 ﻿'use client';
 
-import { moduleMessages, pdfBlob, requireRows } from '@/lib/module-responses';
+import { moduleMessages, pdfBlob, readPage, mergePage } from '@/lib/module-responses';
 
 import { useEffect, useState, useMemo, useCallback } from 'react';
 import { motion } from 'framer-motion';
@@ -21,7 +21,8 @@ import {
 interface Contract {
   id: number;
   employee_id: number;
-  employee_name: string;
+  employee_name?: string;
+  employee?: { first_name?: string; last_name?: string } | null;
   type: string;
   start_date: string;
   end_date: string | null;
@@ -30,10 +31,16 @@ interface Contract {
   created_at: string;
 }
 
+function employeeName(row: Contract) {
+  return row.employee_name?.trim() || [row.employee?.first_name, row.employee?.last_name].filter(Boolean).join(' ') || '#' + row.employee_id;
+}
+
 export default function ContractsPage() {
   const locale = getPreferredLocale();
   const [failed, setFailed] = useState(false);
-  const [partial, setPartial] = useState(false);
+  const [next, setNext] = useState(0);
+  const [adding, setAdding] = useState(false);
+  const [appendError, setAppendError] = useState(false);
   const messages = moduleMessages[locale];
   const [contracts, setContracts] = useState<Contract[]>([]);
   const [loading, setLoading] = useState(true);
@@ -41,18 +48,23 @@ export default function ContractsPage() {
   const [statusFilter, setStatusFilter] = useState('all');
   const [downloadError, setDownloadError] = useState<string | null>(null);
 
-  const loadContracts = useCallback(async () => {
-    setLoading(true);
+  const loadContracts = useCallback(async (page = 1) => {
+    if (page === 1) setLoading(true);
+    else setAdding(true);
+    setAppendError(false);
     try {
-      const res = await apiFetch('/contracts');
+      const res = await apiFetch(page === 1 ? '/contracts' : '/contracts?page=' + page);
       const data = await res.json();
-      setContracts(requireRows<Contract>(data.data));
-      setPartial(data.meta?.total > data.data.length || data.total > data.data.length);
+      const result = readPage<Contract>(data, page);
+      setContracts(prev => page === 1 ? result.rows : mergePage(prev, result.rows));
+      setNext(result.next);
       setFailed(false);
     } catch {
-      setFailed(true);
+      if (page === 1) setFailed(true);
+      else setAppendError(true);
     } finally {
       setLoading(false);
+      setAdding(false);
     }
   }, []);
 
@@ -60,7 +72,7 @@ export default function ContractsPage() {
 
   const filtered = useMemo(() =>
     contracts.filter(c => {
-      const matchesSearch = c.employee_name?.toLowerCase().includes(search.toLowerCase()) || c.type?.toLowerCase().includes(search.toLowerCase());
+      const matchesSearch = employeeName(c).toLowerCase().includes(search.toLowerCase()) || c.type?.toLowerCase().includes(search.toLowerCase());
       const matchesStatus = statusFilter === 'all' || c.status === statusFilter;
       return matchesSearch && matchesStatus;
     }), [contracts, search, statusFilter]);
@@ -104,7 +116,7 @@ export default function ContractsPage() {
 
   const statCards = [
     { label: 'Actifs', value: stats.active, icon: CheckCircle2, accent: 'text-emerald-700 bg-emerald-50' },
-    { label: 'Expirant bientot', value: stats.expiring, icon: AlertTriangle, accent: 'text-amber-600 bg-amber-50' },
+    { label: 'Échéance sous 30 jours', value: stats.expiring, icon: AlertTriangle, accent: 'text-amber-600 bg-amber-50' },
     { label: 'Suspendus', value: stats.suspended, icon: Clock, accent: 'text-red-500 bg-red-50' },
     { label: 'Total', value: stats.total, icon: FileText, accent: 'text-emerald-700 bg-emerald-50' },
   ];
@@ -116,7 +128,7 @@ export default function ContractsPage() {
       accentClassName="bg-gradient-to-br from-rh-light via-white to-white"
     >
       {failed && <div role="alert">{messages.unavailable} <button onClick={() => void loadContracts()}>{messages.retry}</button></div>}
-      {!failed && partial && <p>{messages.partial}</p>}
+      {!failed && next > 0 && <p>{messages.partial}</p>}
       {downloadError && (
         <div className="mb-4 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">
           <AlertTriangle className="h-4 w-4 shrink-0" />
@@ -188,15 +200,15 @@ export default function ContractsPage() {
                 <tr><td colSpan={6} className="px-6 py-10 text-center text-sm text-slate-500">Aucun contrat trouvé.</td></tr>
               ) : filtered.map(c => (
                 <tr key={c.id} className="transition-colors hover:bg-transparent/60">
-                  <td className="px-6 py-4 font-bold text-slate-950">{c.employee_name}</td>
+                  <td className="px-6 py-4 font-bold text-slate-950">{employeeName(c)}</td>
                   <td className="px-4 py-4 text-xs font-bold uppercase tracking-wider text-slate-500">{c.type}</td>
                   <td className="px-4 py-4 text-slate-600">
                     <span className="inline-flex items-center gap-1"><Calendar className="h-3 w-3 text-slate-500" />{c.start_date}</span>
                   </td>
-                  <td className="px-4 py-4 text-slate-600">{c.end_date || 'Indefini'}</td>
+                  <td className="px-4 py-4 text-slate-600">{c.end_date || 'Indéfini'}</td>
                   <td className="px-4 py-4 text-center">{statusBadge(c.status)}</td>
                   <td className="px-6 py-4 text-right">
-                    <button onClick={() => downloadPdf(c.id)} className="rounded-lg p-2 text-slate-500 transition hover:bg-slate-100 hover:text-emerald-700" title="Telecharger PDF">
+                    <button onClick={() => downloadPdf(c.id)} className="rounded-lg p-2 text-slate-500 transition hover:bg-slate-100 hover:text-emerald-700" title="Télécharger le PDF">
                       <Download className="h-4 w-4" />
                     </button>
                   </td>
@@ -206,6 +218,9 @@ export default function ContractsPage() {
           </table>
         </div>
       </section>
+      {appendError && <p role="alert">{messages.unavailable}</p>}
+      {next > 0 && <button type="button" className="rounded-xl border px-4 py-2" disabled={adding}
+        onClick={() => void loadContracts(next)}>{adding ? messages.loading : appendError ? messages.retry : messages.more}</button>}
     </ModulePageShell>
   );
 }

@@ -27,6 +27,7 @@ class TrainingSessionResource extends JsonResource
             'status' => $this->status,
             'notes' => $this->notes,
             'trainer' => $this->whenLoaded('trainer'),
+            'enrollments_count' => $this->whenCounted('enrollments'),
             'enrollments' => TrainingEnrollmentResource::collection($this->whenLoaded('enrollments')),
             'created_at' => $this->created_at?->toIso8601String(),
         ];

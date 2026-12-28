@@ -226,6 +226,15 @@ class TrainingControllerTest extends TestCase
             'employee_id' => $this->employee->id,
         ]);
         $response->assertStatus(201);
+
+        $url = "/api/v1/training/courses/{$course->id}/sessions";
+        $this->getJson($url)->assertOk()
+            ->assertJsonPath('data.0.id', $session->id)
+            ->assertJsonPath('data.0.enrollments_count', 1)
+            ->assertJsonMissingPath('data.0.enrollments');
+
+        $session->enrollments()->update(['status' => 'cancelled']);
+        $this->getJson($url)->assertOk()->assertJsonPath('data.0.enrollments_count', 0);
     }
 
     /** @test */
