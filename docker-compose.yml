@@ -88,8 +88,10 @@ services:
     # `exited` forever — breaking every documented `docker compose exec api ...`
     # command. `restart: unless-stopped` + this loop make the container survive
     # long enough for `composer install` to run, then start serving.
+    # #10825: without --no-reload, ServeCommand strips Compose variables
+    # from the HTTP child when api/.env exists. Jobs then miss the Redis worker.
     command: >
-      sh -c "while [ ! -f vendor/autoload.php ]; do echo 'Waiting for composer install (run: docker compose exec api composer install)...'; sleep 2; done; php artisan serve --host=0.0.0.0 --port=8000"
+      sh -c "while [ ! -f vendor/autoload.php ]; do echo 'Waiting for composer install (run: docker compose exec api composer install)...'; sleep 2; done; exec php artisan serve --no-reload --host=0.0.0.0 --port=8000"
     restart: unless-stopped
 
   postgres:
