@@ -157,6 +157,7 @@ Dans les deux cas, prix et taxes sont calculés côté serveur ; secrets chiffr�
 ### 3. Relier l’achat aux services réellement fournis
 
 - #10672 : adaptateurs et cycle d’exploitation pour domaines/DNS, hébergement, VDS, sauvegardes et e-mail.
+- #10832 — Le lecteur de l’espace client sépare services, boîtes et factures. Un résultat provenant d’un autre compte ou d’une autre rubrique est écarté avant sérialisation. Le [contrat de raccordement](../../api/app/Modules/VerinoxCommerce/README.md) précise les champs et les contrôles. Aucune source n’est active par défaut. Les actions de provisionnement, les paiements et les documents exigent encore des intégrations réelles.
 - Gérer les états d’attente, provisionnement, renouvellement, suspension, restauration, annulation et incident sans double action.
 - Présenter au client et à l’opérateur uniquement l’état confirmé par le fournisseur. Ajouter une recette sandbox qui ne crée pas de service payant réel.
 - #10667 : vérifier l’envoi SMTP et WhatsApp, les workers, modèles autorisés, consentements, retours fournisseur, retries et désinscription.
@@ -167,6 +168,7 @@ Dans les deux cas, prix et taxes sont calculés côté serveur ; secrets chiffr�
 - #10702 : compléter l’app mobile pour les services, les boîtes et quotas d’e-mail, la facturation, les paiements et les reçus sur des contrats API account-scoped. La première lecture propriétaire et son état indisponible par défaut sont livrés par #10782; les données fournisseur, transactions et paiements restent à construire.
 - Tout accès et toute action vérifient côté serveur l’appartenance au compte et le rôle ; un UUID fourni par le client n’est pas une autorisation.
 - #10677 : associer chaque lien historique à un écran réel, une destination précise ou une indisponibilité explicite ; couvrir query parameters, connexion, permissions et sessions expirées.
+- #10834 — Dans la vitrine, les liens client passent par `/panel` et suivent `VERINOX_CONSOLE_URL`. Définir la même adresse dans `VERINOX_CONSOLE_ORIGIN` côté client. Les retours `/site` des deux consoles suivent `VERINOX_PUBLIC_URL`, identique à `VERINOX_PUBLIC_ORIGIN` côté vitrine. Configurer séparément `VERINOX_ADMIN_ORIGIN` sur la console opérateur. Utiliser trois origines HTTPS distinctes, sans chemin, paramètres ni identifiants. En développement, `npm run dev:verinox` configure les trois origines locales et refuse les doublons. Tester les retours avant toute bascule DNS.
 - Garder support, profil et notifications existants ; aucun montant, facture, état ou action ne doit être simulé.
 
 ### 5. Valider les autres missions ouvertes

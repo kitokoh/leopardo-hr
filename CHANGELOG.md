@@ -6,6 +6,7 @@ Toutes les évolutions notables de ce projet sont documentées dans ce fichier.
 ### Changed
 
 - #10828 — Le propriétaire peut consulter ses services, boîtes de messagerie et factures dans la console Verinox. Les anciens liens vers les listes de services et de factures proposent de choisir le compte.
+- #10832 — Une source Verinox indisponible ou rattachée au mauvais compte ne bloque plus la lecture des autres rubriques. L’API rejette les valeurs incompatibles avec les contrats web et mobile.
 
 ### Fixed
 
@@ -14,6 +15,10 @@ Toutes les évolutions notables de ce projet sont documentées dans ce fichier.
 ### Verinox — préparation de l’offre SaaS
 
 - #10665 / #10666 — Le super-admin peut préparer et auditer le vendeur, le pays, le prix annuel en TRY et la confirmation fiscale de l’offre Verinox. L’écran maintient le checkout fermé; Iyzico reste un fournisseur cible jusqu’à la livraison de son adaptateur et de ses essais.
+
+### Verinox — navigation
+
+- #10834 — Les liens entre vitrine et consoles suivent les adresses de l’environnement actif, y compris en local. Le portail client affiche le domaine de connexion configuré.
 
 ### Admin voyage
 
