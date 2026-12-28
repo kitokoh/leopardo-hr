@@ -1,10 +1,12 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Plus } from 'lucide-react';
 import { apiFetch } from '@/lib/api-client';
 import {
+  canActivateTool,
+  MODULE_ACCESS_UPDATED,
   getClientModuleAccess,
   getSidebarSections,
   isSelfActivable,
@@ -40,10 +42,6 @@ export default function ModulesPage() {
   const [activatingModule, setActivatingModule] = useState<ClientModuleKey | null>(null);
   const [activateError, setActivateError] = useState('');
 
-  const userRef = useRef<StoredAuthUser | null>(null);
-  useEffect(() => {
-    userRef.current = user;
-  }, [user]);
 
   useEffect(() => {
     setUser(getStoredUser());
@@ -61,7 +59,9 @@ export default function ModulesPage() {
   const { core, business, lockedBusiness } = getSidebarSections(modules);
   const platformModules = core.filter((module) => module.group === 'platform');
   const lockedCore = core.filter((module) => module.group !== 'platform' && module.href && !module.enabled);
-  const discoverable = [...lockedCore, ...lockedBusiness];
+  const discoverable = [...lockedCore, ...lockedBusiness].filter(
+    (module) => !isSelfActivable(module) || canActivateTool(module, user),
+  );
 
   /**
    * #7322 — active un module HORIZONTAL pour le tenant puis recharge
@@ -69,6 +69,8 @@ export default function ModulesPage() {
    * (même surface que le rafraîchissement silencieux #7245 du layout).
    */
   const activateModule = async (key: ClientModuleKey) => {
+    if (!user || activatingModule !== null) return;
+    let accepted = false;
     setActivatingModule(key);
     setActivateError('');
 
@@ -78,18 +80,32 @@ export default function ModulesPage() {
         throw new Error(`activation failed (${response.status})`);
       }
 
+      accepted = true;
       const me = await apiFetch('/auth/me');
-      if (me.ok) {
-        const payload = await me.json() as { data?: StoredAuthUser };
-        const current = userRef.current;
-        if (payload.data && current) {
-          const refreshed = mergeActivationSurface(current, payload.data);
-          storeAuthSession(null, refreshed);
-          setUser(refreshed);
-        }
+      if (!me.ok) throw new Error('Session refresh failed');
+      const { data } = await me.json() as { data?: StoredAuthUser };
+      const current = getStoredUser();
+      if (!data || !current || user.id == null || user.company?.id == null ||
+          [current, data].some((u) => String(u.id) !== String(user.id) ||
+            String(u.company?.id) !== String(user.company?.id))) {
+        throw new Error('Session changed');
       }
+
+      // Seule la sélection demandée remplace le choix local de l’onboarding.
+      const refreshed = mergeActivationSurface(current, data);
+      const selected = data.company?.modules?.[key];
+      if (refreshed.company && typeof selected === 'boolean') {
+        refreshed.company.modules = { ...current.company?.modules, [key]: selected };
+      }
+      if (!getClientModuleAccess(data).some((m) => m.key === key && m.enabled) ||
+          !getClientModuleAccess(refreshed).some((m) => m.key === key && m.enabled)) {
+        throw new Error('Access not confirmed');
+      }
+      storeAuthSession(null, refreshed);
+      setUser(refreshed);
+      window.dispatchEvent(new Event(MODULE_ACCESS_UPDATED));
     } catch {
-      setActivateError(labels.dashboard.activateError);
+      setActivateError(accepted ? labels.dashboard.activationUnconfirmed : labels.dashboard.activateError);
     } finally {
       setActivatingModule(null);
     }

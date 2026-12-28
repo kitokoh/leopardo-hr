@@ -869,6 +869,15 @@ export const SELF_ACTIVATABLE_MODULE_KEYS: ClientModuleKey[] = [
   'cameras',
 ];
 
+export const MODULE_ACCESS_UPDATED = 'leopardo:module-access-updated';
+
+export function canActivateTool(module: ClientModuleAccess, user: StoredAuthUser | null): boolean {
+  return isSelfActivable(module) && module.reason === 'feature_locked'
+    && user?.role === 'manager'
+    && (user.manager_role === 'principal' || user.manager_role === 'rh')
+    && !(user.company?.type === 'solo' && SOLO_HIDDEN_MODULE_KEYS.includes(module.key));
+}
+
 export function isSelfActivable(module: Pick<ClientModule, 'key'>): boolean {
   return SELF_ACTIVATABLE_MODULE_KEYS.includes(module.key);
 }
