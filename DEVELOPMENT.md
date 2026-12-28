@@ -129,6 +129,14 @@ client de 50 s. Ce sont des observations d’incident, pas un délai de démarra
 garanti ni une cible acceptable. L’issue reste ouverte jusqu’à une nouvelle
 mesure contrôlée du premier appel et des appels suivants.
 
+Nouvelle mesure en lecture seule (28 décembre 2026) sur le conteneur partagé
+`leopardo-api`, déjà démarré — ce n’était pas un démarrage à froid du checkout
+courant : Docker l’indiquait `running/healthy`; le premier `/up` a répondu 200
+en 37,335 s, le suivant en 21,424 s, et `/api/v1/health/ready` a expiré après
+60,003 s sans réponse HTTP. Aucun conteneur ni aucune donnée n’a été modifié.
+Cette mesure confirme la lenteur et sépare le TCP de la readiness, mais ne
+détermine pas pourquoi les dépendances n’ont pas répondu.
+
 ### Migration d'un poste dev existant (issues #7996 / #8018)
 
 Trois pièges après le passage des images dev en non-root et des ports en
