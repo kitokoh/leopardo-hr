@@ -6,6 +6,7 @@ namespace App\Modules\Platform\Infrastructure\Jobs;
 
 use App\Core\Auth\Domain\Models\User;
 use App\Modules\Platform\Application\Contracts\VerinoxNotificationPreferenceReader;
+use App\Modules\Platform\Domain\Models\PublicNotification;
 use App\Shared\Contracts\Notification\PlatformWhatsAppSender;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldBeEncrypted;
@@ -16,7 +17,7 @@ use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Log;
 use RuntimeException;
 
-/** Sends only a generic Verinox support reply notice after rechecking consent. */
+/** Sends only a generic Verinox support reply notice after rechecking its recipient. */
 final class SendVerinoxSupportReplyWhatsAppJob implements ShouldBeEncrypted, ShouldQueue
 {
     use Dispatchable;
@@ -28,10 +29,15 @@ final class SendVerinoxSupportReplyWhatsAppJob implements ShouldBeEncrypted, Sho
     /** @var array<int> */
     public array $backoff = [10, 60, 180];
 
+    /** Missing on jobs serialized before phone snapshots were required. */
+    public ?string $verifiedPhone = null;
+
     public function __construct(
         public readonly int $clientId,
         public readonly int $notificationId,
+        string $verifiedPhone,
     ) {
+        $this->verifiedPhone = $verifiedPhone;
         $this->onQueue('notifications');
         $this->afterCommit();
     }
@@ -40,6 +46,26 @@ final class SendVerinoxSupportReplyWhatsAppJob implements ShouldBeEncrypted, Sho
         VerinoxNotificationPreferenceReader $preferences,
         PlatformWhatsAppSender $sender,
     ): void {
+        // Old encrypted jobs did not bind a destination. Drop them rather than
+        // resolving the customer's current number and sending a stale notice.
+        if (! isset($this->verifiedPhone)) {
+            return;
+        }
+
+        $verifiedPhone = trim($this->verifiedPhone);
+        if (preg_match('/^\\+[1-9][0-9]{6,14}$/D', $verifiedPhone) !== 1) {
+            return;
+        }
+
+        $noticeExists = PublicNotification::query()
+            ->whereKey($this->notificationId)
+            ->where('user_id', $this->clientId)
+            ->where('type', PublicNotification::TYPE_VERINOX_SUPPORT_REPLY)
+            ->exists();
+        if (! $noticeExists) {
+            return;
+        }
+
         /** @var User|null $client */
         $client = User::query()->find($this->clientId);
         $phone = trim((string) ($client->phone_e164 ?? ''));
@@ -49,6 +75,7 @@ final class SendVerinoxSupportReplyWhatsAppJob implements ShouldBeEncrypted, Sho
             || $client->deletion_requested_at !== null
             || $client->phone_verified_at === null
             || preg_match('/^\\+[1-9][0-9]{6,14}$/D', $phone) !== 1
+            || $phone !== $verifiedPhone
             || ! $preferences->supportWhatsAppEnabled($this->clientId)) {
             return;
         }

@@ -16,6 +16,7 @@ Toutes les évolutions notables de ce projet sont documentées dans ce fichier.
 
 - #10775 / #10825 — En développement Docker, le serveur HTTP conserve la configuration Compose de la file Redis. Le contrôle sur une installation vierge vérifie le pilote effectivement utilisé par Laravel.
 - #10830 — Les courriels de support Verinox en attente respectent la désinscription, le changement d’adresse et la désactivation du compte. Le connecteur SMTP utilise son propre expéditeur.
+- #10841 — Une tâche WhatsApp chiffrée est liée au client, à l’avis de réponse et au numéro E.164 vérifié au moment de sa mise en file. Chaque tentative revérifie le consentement, le compte, le numéro et l’avis; les tâches anciennes ou devenues obsolètes sont écartées.
 
 ### Verinox — préparation de l’offre SaaS
 

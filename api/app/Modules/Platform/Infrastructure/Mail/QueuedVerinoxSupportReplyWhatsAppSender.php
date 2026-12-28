@@ -33,6 +33,7 @@ final class QueuedVerinoxSupportReplyWhatsAppSender implements VerinoxSupportRep
         SendVerinoxSupportReplyWhatsAppJob::dispatch(
             clientId: (int) $client->getKey(),
             notificationId: (int) $notification->getKey(),
+            verifiedPhone: $phone,
         );
     }
 }

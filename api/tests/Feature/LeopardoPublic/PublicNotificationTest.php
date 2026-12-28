@@ -13,6 +13,7 @@ use App\Core\Tenant\TenantManager;
 use App\Modules\Connectors\Domain\Models\PlatformConnectorConnection;
 use App\Modules\Notification\Application\Services\PublicConversationService;
 use App\Modules\Notification\Domain\Models\ConversationThread;
+use App\Modules\Platform\Application\Contracts\VerinoxNotificationPreferenceReader;
 use App\Modules\Platform\Application\Services\PublicNotificationService;
 use App\Modules\Platform\Domain\Models\PublicNotification;
 use App\Modules\Platform\Infrastructure\Jobs\SendVerinoxSupportReplyViaPlatformSmtpJob;
@@ -27,14 +28,17 @@ use App\Modules\RestaurantManager\Domain\Models\RestaurantProduct;
 use App\Modules\RestaurantManager\Domain\Models\RestaurantTaxRate;
 use App\Modules\VerinoxCommerce\Interfaces\Api\V1\Controllers\VerinoxNotificationPreferenceController;
 use App\Shared\Contracts\Notification\PlatformSmtpCredentialsProvider;
+use App\Shared\Contracts\Notification\PlatformWhatsAppSender;
 use App\Shared\Contracts\Notification\PublicClientNotifier;
 use App\Shared\Services\OutboundSmtpTransportFactory;
 use Illuminate\Mail\Mailables\Address;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Str;
 use Symfony\Component\Mailer\Transport\Smtp\EsmtpTransport;
 use Symfony\Component\Mime\Email;
 use Tests\RefreshTenantDatabase;
@@ -477,7 +481,166 @@ class PublicNotificationTest extends TestCase
         $this->assertTrue($service->notifyVerinoxSupportReply((int) $this->client->id, $accountId, $ticketId, 8899));
 
         Bus::assertDispatchedTimes(SendVerinoxSupportReplyWhatsAppJob::class, 1);
-        Bus::assertDispatched(SendVerinoxSupportReplyWhatsAppJob::class, fn (SendVerinoxSupportReplyWhatsAppJob $job): bool => $job->clientId === (int) $this->client->id);
+        Bus::assertDispatched(SendVerinoxSupportReplyWhatsAppJob::class, fn (SendVerinoxSupportReplyWhatsAppJob $job): bool => $job->clientId === (int) $this->client->id
+            && $job->verifiedPhone === '+15555550123');
+    }
+
+    public function test_whatsapp_job_sends_to_the_verified_phone_captured_with_the_support_notice(): void
+    {
+        $this->client->forceFill([
+            'status' => 'active',
+            'phone_e164' => '+15555550123',
+            'phone_verified_at' => now(),
+        ])->save();
+        $notice = $this->verinoxSupportNotice($this->client);
+
+        $preferences = \Mockery::mock(VerinoxNotificationPreferenceReader::class);
+        $preferences->shouldReceive('supportWhatsAppEnabled')
+            ->once()->with((int) $this->client->id)->andReturn(true);
+        $sender = \Mockery::mock(PlatformWhatsAppSender::class);
+        $sender->shouldReceive('sendToPhone')
+            ->once()
+            ->with('+15555550123', \Mockery::type('string'), \Mockery::type('string'))
+            ->andReturn('queued');
+
+        (new SendVerinoxSupportReplyWhatsAppJob(
+            (int) $this->client->id,
+            (int) $notice->id,
+            '+15555550123',
+        ))->handle($preferences, $sender);
+    }
+
+    public function test_whatsapp_job_drops_a_number_changed_after_the_customer_reconsents(): void
+    {
+        $this->client->forceFill([
+            'status' => 'active',
+            'phone_e164' => '+15555550123',
+            'phone_verified_at' => now(),
+        ])->save();
+        $notice = $this->verinoxSupportNotice($this->client);
+        $job = new SendVerinoxSupportReplyWhatsAppJob(
+            (int) $this->client->id,
+            (int) $notice->id,
+            '+15555550123',
+        );
+
+        // Model a completed verification and fresh opt-in on a different number
+        // before the old queue item gets its first attempt or a retry.
+        $this->client->forceFill([
+            'phone_e164' => '+15555550124',
+            'phone_verified_at' => now(),
+        ])->save();
+        $preferences = \Mockery::mock(VerinoxNotificationPreferenceReader::class);
+        $preferences->shouldReceive('supportWhatsAppEnabled')
+            ->once()->with((int) $this->client->id)->andReturn(true);
+        $sender = \Mockery::mock(PlatformWhatsAppSender::class);
+        $sender->shouldNotReceive('sendToPhone');
+
+        $job->handle($preferences, $sender);
+    }
+
+    public function test_whatsapp_job_rechecks_consent_before_retrying_delivery(): void
+    {
+        $this->client->forceFill([
+            'status' => 'active',
+            'phone_e164' => '+15555550123',
+            'phone_verified_at' => now(),
+        ])->save();
+        $notice = $this->verinoxSupportNotice($this->client);
+        $ticketId = (string) $notice->data['ticket_id'];
+        $preferences = \Mockery::mock(VerinoxNotificationPreferenceReader::class);
+        $preferences->shouldReceive('supportWhatsAppEnabled')
+            ->twice()->with((int) $this->client->id)->andReturn(true, false);
+        $sender = \Mockery::mock(PlatformWhatsAppSender::class);
+        $sender->shouldReceive('sendToPhone')
+            ->once()
+            ->with('+15555550123', \Mockery::type('string'), \Mockery::type('string'))
+            ->andReturn('failed');
+
+        $job = new SendVerinoxSupportReplyWhatsAppJob(
+            (int) $this->client->id,
+            (int) $notice->id,
+            '+15555550123',
+        );
+        Log::spy();
+
+        try {
+            $job->handle($preferences, $sender);
+            $this->fail('A failed isolated transport should schedule a retry.');
+        } catch (\RuntimeException $exception) {
+            $this->assertSame('Verinox support WhatsApp delivery did not complete.', $exception->getMessage());
+        }
+
+        // Laravel invokes handle() again for the queued retry. The fresh opt-out
+        // is read before the sender can contact the provider a second time.
+        $job->handle($preferences, $sender);
+
+        Log::shouldHaveReceived('warning')->once()->with(
+            'Verinox support WhatsApp delivery did not complete.',
+            \Mockery::on(function (array $context) use ($ticketId): bool {
+                $encoded = json_encode($context, JSON_THROW_ON_ERROR);
+
+                return array_keys($context) === ['user_id', 'notification_id', 'status']
+                    && ! str_contains($encoded, '+15555550123')
+                    && ! str_contains($encoded, $ticketId);
+            }),
+        );
+    }
+
+    public function test_whatsapp_job_drops_missing_foreign_and_wrong_type_notices(): void
+    {
+        $this->client->forceFill([
+            'status' => 'active',
+            'phone_e164' => '+15555550123',
+            'phone_verified_at' => now(),
+        ])->save();
+        $deleted = $this->verinoxSupportNotice($this->client);
+        $deletedId = (int) $deleted->id;
+        $deleted->delete();
+        $foreign = $this->verinoxSupportNotice($this->otherClient);
+        $wrongType = $this->verinoxSupportNotice($this->client, PublicNotification::TYPE_ACTIVITY_STATUS);
+
+        $preferences = \Mockery::mock(VerinoxNotificationPreferenceReader::class);
+        $preferences->shouldNotReceive('supportWhatsAppEnabled');
+        $sender = \Mockery::mock(PlatformWhatsAppSender::class);
+        $sender->shouldNotReceive('sendToPhone');
+
+        foreach ([$deletedId, (int) $foreign->id, (int) $wrongType->id] as $notificationId) {
+            (new SendVerinoxSupportReplyWhatsAppJob(
+                (int) $this->client->id,
+                $notificationId,
+                '+15555550123',
+            ))->handle($preferences, $sender);
+        }
+    }
+
+    public function test_whatsapp_job_drops_inactive_clients_and_legacy_payloads_without_a_phone_snapshot(): void
+    {
+        $this->client->forceFill([
+            'status' => 'inactive',
+            'phone_e164' => '+15555550123',
+            'phone_verified_at' => now(),
+        ])->save();
+        $notice = $this->verinoxSupportNotice($this->client);
+        $preferences = \Mockery::mock(VerinoxNotificationPreferenceReader::class);
+        $preferences->shouldNotReceive('supportWhatsAppEnabled');
+        $sender = \Mockery::mock(PlatformWhatsAppSender::class);
+        $sender->shouldNotReceive('sendToPhone');
+
+        $job = new SendVerinoxSupportReplyWhatsAppJob(
+            (int) $this->client->id,
+            (int) $notice->id,
+            '+15555550123',
+        );
+        $job->handle($preferences, $sender);
+
+        $legacyJob = new SendVerinoxSupportReplyWhatsAppJob(
+            (int) $this->client->id,
+            (int) $notice->id,
+            '+15555550123',
+        );
+        unset($legacyJob->verifiedPhone);
+        $legacyJob->handle($preferences, $sender);
     }
 
     public function test_a_customer_can_attach_a_phone_only_after_sms_verification_and_password_reauthentication(): void
@@ -779,6 +942,20 @@ class PublicNotificationTest extends TestCase
         $this->assertInstanceOf(PublicNotification::class, $notification);
 
         return $notification;
+    }
+
+    private function verinoxSupportNotice(
+        User $client,
+        string $type = PublicNotification::TYPE_VERINOX_SUPPORT_REPLY,
+    ): PublicNotification {
+        return PublicNotification::query()->create([
+            'user_id' => $client->id,
+            'type' => $type,
+            'title' => 'Support replied',
+            'body' => 'A reply is available in your account.',
+            'data' => ['account_id' => (string) Str::uuid(), 'ticket_id' => (string) Str::uuid()],
+            'dedupe_key' => 'test:verinox-support:'.$client->id.':'.Str::uuid(),
+        ]);
     }
 
     /**
