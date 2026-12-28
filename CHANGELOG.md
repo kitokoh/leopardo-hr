@@ -72,7 +72,7 @@ Toutes les évolutions notables de ce projet sont documentées dans ce fichier.
 
 ### CI et dépendances de développement
 
-- L’audit Composer PHP verrouillé passe à `league/commonmark` 2.12.0, `egulias/email-validator` 4.0.7, `masterminds/html5` 2.13.1 et `nette/utils` 4.1.7. Les quatre premières versions corrigent les avis GHSA-5gh6-chcf-gvwv, GHSA-gqww-hx7q-rvqm, GHSA-8fc8-4g95-gg3h et GHSA-qx53-78cf-2vg2; `nette/utils` corrige PKSA-n1cr-865k-z8y6.
+- L’audit Composer PHP verrouillé passe à `league/commonmark` 2.12.0, `egulias/email-validator` 4.0.7, `masterminds/html5` 2.13.1, `nette/utils` 4.1.7 et `predis/predis` 3.9.0. Ces versions corrigent les avis GHSA-5gh6-chcf-gvwv, GHSA-gqww-hx7q-rvqm, GHSA-8fc8-4g95-gg3h, PKSA-n1cr-865k-z8y6 et le nouvel avis Predis GHSA-76pm-m236-89rf (PKSA-b9nx-czcm-7mvn).
 - #10803 — `nesbot/carbon` passe de 3.16.1 à 3.17.0 pour corriger les deux avis CPU (GHSA-5cvh-686p-h46c et GHSA-3hfg-7jjg-93f8); l’audit Composer verrouillé est vert.
 - #9981 — Le plafond documentaire compte les fichiers actifs; les 195 documents historiques restent dans l’inventaire sans consommer ce plafond. La mesure main est de 1 747 actifs sur 1 942 fichiers Markdown.
 - #10764 — Les smokes Khedma et des sept vitrines comptent le chrome public marqué, pas les balises `<header>` / `<footer>` du contenu. Le smoke local Gvoyage vérifie aussi `/` et `/billets` avant publication; les duplications restent bloquantes.
