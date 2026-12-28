@@ -16,13 +16,25 @@ function amount(minor: unknown, currency: unknown) {
   return `${units},${digits.slice(-2)} TRY`;
 }
 
+const workspaceDate = /^(\d{4})-(\d{2})-(\d{2})(?:T(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d{1,6})?)?(?:Z|[+-](?:[01]\d|2[0-3]):[0-5]\d))?$/;
+const billingCalendar = new Intl.DateTimeFormat('tr-TR', {
+  day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'Europe/Istanbul',
+});
+
 function date(value: unknown) {
-  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:\d{2}))?$/.test(value)) return null;
+  if (typeof value !== 'string' || value.length > 32) return null;
+  const parts = workspaceDate.exec(value);
+  if (!parts || parts[1] === '0000') return null;
   const day = new Date(value.slice(0, 10));
   if (!Number.isFinite(day.getTime()) || day.toISOString().slice(0, 10) !== value.slice(0, 10)) return null;
+  // Civil dates are already final. Only zoned instants use the billing calendar.
+  if (value.length === 10) return [parts[3], parts[2], parts[1]].join('.');
   const instant = new Date(value);
   if (!Number.isFinite(instant.getTime())) return null;
-  return instant.toLocaleDateString('tr-TR', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'Europe/Istanbul' });
+  const { day: d, month, year } = Object.fromEntries(
+    billingCalendar.formatToParts(instant).map(part => [part.type, part.value]),
+  );
+  return year.length <= 4 ? [d, month, year.padStart(4, '0')].join('.') : null;
 }
 
 function bytes(value: number) {

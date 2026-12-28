@@ -14,6 +14,23 @@ function load(name, context = {}) {
 }
 
 const workspace = load('workspace');
+const fixtures = JSON.parse(readFileSync(new URL('../../../fixtures/verinox-workspace.json', import.meta.url), 'utf8'));
+for (const [input, expected] of fixtures.dates) {
+  const { invoices, services } = workspace.parseWorkspace({ data: {
+    services: { status: 'available', items: [{ name: 'Domain', status: 'active', renewal_at: input }] },
+    invoices: { status: 'available', items: [{
+      number: 'VX', status: 'paid', currency: 'TRY', total_minor: 0, due_at: input, paid_at: input,
+    }] },
+  } });
+  assert.equal(services.items[0].detail.join(''), expected ? `Yenileme: ${expected}` : 'Yenileme tarihi belirtilmedi.');
+  assert.equal(invoices.items[0].detail.join('/'), expected ? `Son ödeme tarihi: ${expected}/Ödeme tarihi: ${expected}` : '');
+}
+for (const [total_minor, expected] of fixtures.totals) {
+  const { invoices } = workspace.parseWorkspace({ data: {
+    invoices: { status: 'available', items: [{ number: 'VX', status: 'open', currency: 'TRY', total_minor }] },
+  } });
+  assert.equal(invoices.items[0].amount ?? null, expected);
+}
 const owner = { id: '11111111-1111-4111-8111-111111111111', role: 'owner' };
 let calls = 0;
 let token = null;

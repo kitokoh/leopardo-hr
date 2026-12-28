@@ -10,6 +10,7 @@ Toutes les évolutions notables de ce projet sont documentées dans ce fichier.
 ### Added
 
 - #10824 — Dans Verinox mobile, le propriétaire consulte ses échéances, les quotas de messagerie et les montants en TRY. Il peut demander de l’aide pour le compte ou une fiche. Une session expirée ferme les écrans privés.
+- #10838 — Les dates de renouvellement, de paiement et d’échéance Verinox restent identiques sur le web et dans l’application, même en voyage. Les deux interfaces écartent les montants qui dépassent la précision du contrat.
 
 ### Fixed
 

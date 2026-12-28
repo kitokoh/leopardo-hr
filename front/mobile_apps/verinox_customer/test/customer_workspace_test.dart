@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
@@ -9,6 +10,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:verinox_customer/app/verinox_customer_app.dart';
 import 'package:verinox_customer/core/customer_state.dart';
 import 'package:verinox_customer/features/workspace/customer_workspace_screen.dart';
+import 'package:verinox_customer/features/workspace/workspace_date.dart';
 
 class _Auth extends CustomerAuth {
   @override
@@ -80,7 +82,7 @@ class _Transport implements HttpClientAdapter {
             {
               'name': 'Test alanı',
               'status': 'active',
-              'renewal_at': '2027-06-11',
+              'renewal_at': '2027-06-10T22:30:00Z',
             },
           ],
         },
@@ -119,18 +121,29 @@ class _Transport implements HttpClientAdapter {
 }
 
 void main() {
-  test('TRY minor units keep exact digits and never guess a missing amount or scale', () {
-    expect(formatInvoiceTotal(0, 'TRY'), '0,00 TRY');
-    expect(formatInvoiceTotal(1, 'TRY'), '0,01 TRY');
-    expect(
-      formatInvoiceTotal(9007199254740993, 'TRY'),
-      '90.071.992.547.409,93 TRY',
-    );
-    expect(formatInvoiceTotal(100, 'XYZ'), isNull);
-    for (final value in [null, -1, '10', 1.5]) {
-      expect(formatInvoiceTotal(value, 'TRY'), isNull);
-    }
-  });
+  test(
+    'the web and the app share the billing calendar and exact TRY totals',
+    () {
+      final cases = jsonDecode(
+        File('../../fixtures/verinox-workspace.json').readAsStringSync(),
+      ) as Map<String, dynamic>;
+      for (final pair in cases['dates'] as List) {
+        expect(
+          formatWorkspaceDate(pair[0]),
+          pair[1],
+          reason: pair[0].toString(),
+        );
+      }
+      for (final pair in cases['totals'] as List) {
+        expect(
+          formatInvoiceTotal(pair[0], 'TRY'),
+          pair[1],
+          reason: pair[0].toString(),
+        );
+      }
+      expect(formatInvoiceTotal(100, 'XYZ'), isNull);
+    },
+  );
 
   late ProviderContainer scope;
   late _Transport transport;
