@@ -210,6 +210,8 @@ Les libellés « référentiel », « agrégat » et « export » sont des hypot
 ### Suites restantes
 
 - Vérifier route, middleware, autorisations et consommateurs des collections/configurations chargées depuis la base avant de choisir pagination, limite bornée ou export en flux.
+- `TravelLoyaltyController::rewards` et `TravelWebhookSubscriptionController::index` restent des listes complètes sans borne. Aucun consommateur de ces routes n’a été trouvé dans le monorepo; cela ne prouve pas qu’aucun client externe ne dépend du tableau `data` actuel.
+  Ne pas plafonner silencieusement ces réponses publiques v1 : il faut d’abord établir la compatibilité des consommateurs, puis choisir une pagination additive ou une évolution versionnée et tester l’ordre, l’isolation par société et la conservation intégrale.
 - Ajouter par module des tests de volumétrie, ordre stable et conservation intégrale des exports; ne jamais ajouter de troncature silencieuse.
 - Garder l’issue ouverte jusqu’à validation des contrats et des suites concernées. Cette note documente la reproduction et les faux positifs confirmés; elle ne certifie pas encore l’absence de régression de pagination.
 
