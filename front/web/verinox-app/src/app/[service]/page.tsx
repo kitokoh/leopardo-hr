@@ -28,7 +28,6 @@ export default async function ServicePage({ params }: { params: Promise<{ servic
   const { service } = await params;
   const page = pages[service as keyof typeof pages];
   if (!page) notFound();
-  const consoleUrl = process.env.VERINOX_CONSOLE_URL ?? 'https://panel.verinox.com.tr';
   const structuredData = {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
@@ -37,5 +36,5 @@ export default async function ServicePage({ params }: { params: Promise<{ servic
       { '@type': 'ListItem', position: 2, name: page.title, item: `https://www.verinox.com.tr/${service}` },
     ],
   };
-  return <main><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, '\\u003c') }} /><section className="page-hero"><div className="eyebrow">{page.eyebrow}</div><h1>{page.title}</h1><p>{page.intro}</p></section><article className="page-content">{page.sections.map(([heading, text]) => <section key={heading}><h2>{heading}</h2><p>{text}</p></section>)}<div className="page-note">{page.note}</div><p><Link className="text-link" href="/kurumsal/iletisim">Ekibimizle iletişime geçin ↗</Link>　<Link className="text-link" href={consoleUrl}>Müşteri panelini ziyaret edin ↗</Link></p></article></main>;
+  return <main><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, '\\u003c') }} /><section className="page-hero"><div className="eyebrow">{page.eyebrow}</div><h1>{page.title}</h1><p>{page.intro}</p></section><article className="page-content">{page.sections.map(([heading, text]) => <section key={heading}><h2>{heading}</h2><p>{text}</p></section>)}<div className="page-note">{page.note}</div><p><Link className="text-link" href="/kurumsal/iletisim">Ekibimizle iletişime geçin ↗</Link>　<a className="text-link" href="/panel">Müşteri panelini ziyaret edin ↗</a></p></article></main>;
 }

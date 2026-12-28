@@ -19,7 +19,7 @@ export default function SiteFooter() {
         {footerGroups.map((group) => (
           <nav aria-label={group.title} className={styles.footerGroup} key={group.title}>
             <h2>{group.title}</h2>
-            {group.links.map((item) => item.href.startsWith('https://') ? (
+            {group.links.map((item) => item.href === '/panel' || item.href.startsWith('https://') ? (
               <a href={item.href} key={item.href}>{item.label}</a>
             ) : (
               <Link href={item.href} key={item.href}>{item.label}</Link>

@@ -3,8 +3,6 @@ import { ArrowUpRight } from 'lucide-react';
 import { primaryNavigation } from '@/content/siteNavigation';
 import styles from './SiteChrome.module.css';
 
-const consoleUrl = process.env.VERINOX_CONSOLE_URL ?? 'https://panel.verinox.com.tr';
-
 export default function SiteHeader() {
   return (
     <header className={styles.header} data-verinox-site-header="true">
@@ -25,7 +23,7 @@ export default function SiteHeader() {
           ))}
         </nav>
 
-        <a className={styles.accountLink} href={consoleUrl}>
+        <a className={styles.accountLink} href="/panel">
           Müşteri paneli <ArrowUpRight aria-hidden="true" size={16} strokeWidth={1.8} />
         </a>
       </div>

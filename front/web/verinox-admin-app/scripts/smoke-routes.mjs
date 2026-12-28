@@ -10,7 +10,12 @@ const port = Number(process.env.VERINOX_ADMIN_SMOKE_PORT ?? 3022);
 const origin = `http://127.0.0.1:${port}`;
 const server = spawn(process.execPath, [nextBin, 'start', '-p', String(port), '-H', '127.0.0.1'], {
   cwd: appDir,
-  env: { ...process.env, VERINOX_ADMIN_ORIGIN: origin },
+  env: {
+    ...process.env,
+    VERINOX_ADMIN_ORIGIN: 'https://operator.example.test',
+    VERINOX_PUBLIC_URL: 'https://public.example.test/',
+    VERINOX_API_URL: 'https://api.example.test/api/v1',
+  },
   stdio: 'ignore',
   windowsHide: true,
 });
@@ -26,6 +31,13 @@ try {
   const response = await fetch(`${origin}/giris`);
   const html = await response.text();
   if (!response.ok || !html.includes('OPÉRATIONS PRIVÉES') || !html.includes('name="robots"')) throw new Error('Operator login route or noindex metadata is missing');
+  if (!html.includes('href="/site"')) throw new Error('Wrong login navigation for configured environment');
+  const home = await fetch(`${origin}/site?returnTo=ignored`, { redirect: 'manual' });
+  if (home.status !== 307 || home.headers.get('location') !== 'https://public.example.test/' || home.headers.has('set-cookie')) {
+    throw new Error('Public link must use the configured site without cookies or query parameters');
+  }
+  const own = await fetch(`${origin}/api/session`, { method: 'POST', headers: { Origin: 'https://operator.example.test' }, body: '{}' });
+  if (own.status !== 400) throw new Error('Configured origin should reach local input validation');
   const robots = await fetch(`${origin}/robots.txt`).then((result) => result.text());
   if (!robots.includes('Disallow: /')) throw new Error('robots.txt must block the operator console');
   const mutation = await fetch(`${origin}/api/session`, { method: 'POST', headers: { 'Content-Type': 'application/json', Origin: 'https://attacker.invalid' }, body: JSON.stringify({ email: 'a@example.com', password: 'invalid', two_fa_code: '123456' }) });

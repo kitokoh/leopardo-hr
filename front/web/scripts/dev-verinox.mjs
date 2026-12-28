@@ -6,6 +6,12 @@ import { fileURLToPath } from 'node:url';
 const webRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const nextCli = resolve(webRoot, 'node_modules/next/dist/bin/next');
 const apiUrl = process.env.VERINOX_API_URL?.trim() || 'http://localhost:8000/api/v1';
+const publicUrl = process.env.VERINOX_PUBLIC_URL || 'http://localhost:3020';
+const consoleUrl = process.env.VERINOX_CONSOLE_ORIGIN || process.env.VERINOX_CONSOLE_URL || 'http://localhost:3021';
+
+if (process.env.VERINOX_CONSOLE_URL && new URL(process.env.VERINOX_CONSOLE_URL).origin !== new URL(consoleUrl).origin) {
+  throw new Error('VERINOX_CONSOLE_URL et VERINOX_CONSOLE_ORIGIN doivent viser la même console.');
+}
 
 const surfaces = [
   {
@@ -13,9 +19,9 @@ const surfaces = [
     directory: 'verinox-app',
     port: 3020,
     env: {
-      VERINOX_PUBLIC_URL: process.env.VERINOX_PUBLIC_URL || 'http://localhost:3020',
-      VERINOX_PUBLIC_ORIGIN: process.env.VERINOX_PUBLIC_ORIGIN || 'http://localhost:3020',
-      VERINOX_CONSOLE_URL: process.env.VERINOX_CONSOLE_URL || 'http://localhost:3021',
+      VERINOX_PUBLIC_URL: publicUrl,
+      VERINOX_PUBLIC_ORIGIN: process.env.VERINOX_PUBLIC_ORIGIN || publicUrl,
+      VERINOX_CONSOLE_URL: consoleUrl,
       VERINOX_API_URL: apiUrl,
       VERINOX_CONTACT_FORM_ENABLED: process.env.VERINOX_CONTACT_FORM_ENABLED || 'false',
     },
@@ -26,7 +32,8 @@ const surfaces = [
     port: 3021,
     env: {
       VERINOX_API_URL: apiUrl,
-      VERINOX_CONSOLE_ORIGIN: process.env.VERINOX_CONSOLE_ORIGIN || 'http://localhost:3021',
+      VERINOX_CONSOLE_ORIGIN: consoleUrl,
+      VERINOX_PUBLIC_URL: publicUrl,
       VERINOX_EMAIL_CHANGE_ENABLED: process.env.VERINOX_EMAIL_CHANGE_ENABLED || 'false',
       VERINOX_ACCOUNT_INVITATIONS_ENABLED: process.env.VERINOX_ACCOUNT_INVITATIONS_ENABLED || 'false',
     },
@@ -38,6 +45,7 @@ const surfaces = [
     env: {
       VERINOX_API_URL: apiUrl,
       VERINOX_ADMIN_ORIGIN: process.env.VERINOX_ADMIN_ORIGIN || 'http://localhost:3022',
+      VERINOX_PUBLIC_URL: publicUrl,
     },
   },
 ];
