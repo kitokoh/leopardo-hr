@@ -2,10 +2,12 @@
 
 ## Journal des changements de `front/admin-dashboard/`
 
+- **2026-12-28 (#10817 — montants des réservations Voyage)** — `TravelBookingsView.vue` et `services/travel.js` affichent liste, détail et prix par passager depuis le montant en unités mineures et le code devise de l’API. Les tests couvrent XOF/XAF (exposant 0), EUR (2), TND (3), fr/en/tr/ar, devise inconnue, montant absent et zéro valide ; une valeur absente ou non qualifiée s’affiche `—`, sans fallback EUR. Vérifier `npm test` sur `travel-money.test.js` et `TravelBookingsView.money.spec.js`, puis le build Vite et `check-csp-guard.mjs`.
 - **2026-12-26 (#10801 — import de l’onglet Annonces voyage)** — `TravelAgencyView.vue` doit référencer le composant présent `TravelAdvertsView.vue`; l’ancien chemin `TravelAdvertsTab.vue` ne doit pas réapparaître. Le build Vite de l’admin doit résoudre l’écran Annonces et passer ensuite `check-csp-guard.mjs`.
 
 ## Journal des mises à jour de surface (`front/web/`)
 
+- **2026-12-28 (#10817 — contrat monétaire Gvoyage)** — recherche, confirmation, suivi et historique utilisent le même formateur basé sur les unités mineures et la devise de l’API. XOF/XAF gardent l’exposant 0, TND l’exposant 3 et les autres devises explicitement supportées l’exposant 2 ; une devise absente/inconnue ou un montant absent ne devient jamais EUR, tandis que zéro reste une somme valide. Les tests couvrent les quatre locales et le cas de page 2 de l’historique.
 - **2026-12-22 (#10662 — retour de sauvegarde des connecteurs opérateur)** —
   les notifications de réussite et d’échec de l’enregistrement des connexions
   Google/Microsoft utilisent les clés de traduction du panneau admin. À
