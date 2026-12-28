@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:verinox_customer/core/customer_state.dart';
 import 'package:verinox_customer/core/widgets/customer_components.dart';
 import 'package:verinox_customer/features/support/customer_ticket_dialog.dart';
+import 'package:verinox_customer/features/workspace/workspace_date.dart';
 
 class CustomerWorkspaceScreen extends ConsumerWidget {
   const CustomerWorkspaceScreen({
@@ -104,7 +105,7 @@ class CustomerWorkspaceScreen extends ConsumerWidget {
 
   Widget _serviceTile(Map<String, dynamic> item) {
     final name = _text(item['name']) ?? 'Hizmet';
-    final renewal = _date(item['renewal_at']);
+    final renewal = formatWorkspaceDate(item['renewal_at']);
     final type = switch (item['service_type']) {
       'domain' => 'Alan adı',
       'hosting' => 'Hosting',
@@ -149,8 +150,10 @@ class CustomerWorkspaceScreen extends ConsumerWidget {
 
   Widget _invoiceTile(Map<String, dynamic> item) {
     final number = _text(item['number']) ?? 'Fatura';
-    final due = _date(item['due_at']);
-    final paid = item['status'] == 'paid' ? _date(item['paid_at']) : null;
+    final due = formatWorkspaceDate(item['due_at']);
+    final paid = item['status'] == 'paid'
+        ? formatWorkspaceDate(item['paid_at'])
+        : null;
     final amount = formatInvoiceTotal(item['total_minor'], item['currency']);
     return _entry(
       title: number,
@@ -220,16 +223,6 @@ class CustomerWorkspaceScreen extends ConsumerWidget {
     };
   }
 
-  static String? _date(Object? value) {
-    if (value is! String) return null;
-    final parsed = DateTime.tryParse(value);
-    if (parsed == null) return null;
-    final local = parsed.toLocal();
-    final month = local.month.toString().padLeft(2, '0');
-    final day = local.day.toString().padLeft(2, '0');
-    return '$day.$month.${local.year}';
-  }
-
   static String? _bytes(Object? value) {
     if (value is! int || value < 0) return null;
     final bytes = value.toDouble();
@@ -245,7 +238,12 @@ class CustomerWorkspaceScreen extends ConsumerWidget {
 /// The commercial offer specifies TRY in kuruş. Do not assume the same
 /// scale for currencies without a contract, or round through a double.
 String? formatInvoiceTotal(Object? minor, Object? currency) {
-  if (currency != 'TRY' || minor is! int || minor < 0) return null;
+  if (currency != 'TRY' ||
+      minor is! int ||
+      minor < 0 ||
+      minor > 9007199254740991) {
+    return null;
+  }
   final whole = (minor ~/ 100).toString();
   final groups = <String>[];
   for (var end = whole.length; end > 0; end -= 3) {
