@@ -1,8 +1,8 @@
-import 'package:dio/dio.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:verinox_customer/core/customer_state.dart';
 import 'package:verinox_customer/core/widgets/customer_components.dart';
+import 'package:verinox_customer/features/support/customer_ticket_dialog.dart';
 import 'package:verinox_customer/features/support/verinox_ticket_detail_sheet.dart';
 
 class CustomerSupportScreen extends ConsumerWidget {
@@ -90,7 +90,11 @@ class _AccountTickets extends ConsumerWidget {
               ),
             ),
             IconButton(
-              onPressed: () => _newTicket(context, ref),
+              onPressed: () => openCustomerTicket(
+                context,
+                accountId: account.id,
+                accountName: account.name,
+              ),
               icon: const Icon(Icons.add_circle_outline),
               tooltip: 'Yeni talep',
             ),
@@ -144,80 +148,6 @@ class _AccountTickets extends ConsumerWidget {
         const SizedBox(height: 16),
       ],
     );
-  }
-
-  Future<void> _newTicket(BuildContext context, WidgetRef ref) async {
-    final subject = TextEditingController();
-    final message = TextEditingController();
-    final result = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Yeni destek talebi'),
-        content: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TextField(
-                controller: subject,
-                maxLength: 160,
-                decoration: const InputDecoration(labelText: 'Konu'),
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: message,
-                minLines: 4,
-                maxLines: 7,
-                maxLength: 5000,
-                decoration: const InputDecoration(labelText: 'Mesaj'),
-              ),
-            ],
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('İptal'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('Gönder'),
-          ),
-        ],
-      ),
-    );
-    if (result != true ||
-        subject.text.trim().length < 3 ||
-        message.text.trim().length < 10) {
-      return;
-    }
-    try {
-      await ref
-          .read(apiClientProvider)
-          .requestWithRetry<Map<String, dynamic>>(
-            '/verinox/customer-accounts/${account.id}/support-tickets',
-            method: 'POST',
-            useUserSession: true,
-            data: {
-              'subject': subject.text.trim(),
-              'category': 'general',
-              'message': message.text.trim(),
-            },
-            options: Options(
-              headers: {'Idempotency-Key': createIdempotencyKey()},
-            ),
-          );
-      ref.invalidate(ticketsProvider(account.id));
-    } catch (error) {
-      if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(error.toString().replaceFirst('Exception: ', '')),
-        ),
-      );
-    } finally {
-      subject.dispose();
-      message.dispose();
-    }
   }
 }
 

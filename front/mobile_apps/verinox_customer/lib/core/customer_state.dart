@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -8,18 +7,26 @@ import 'package:leopardo_core/core/storage/secure_storage.dart';
 
 final secureStorageProvider = Provider<SecureStorage>((ref) => SecureStorage());
 final preferencesProvider = Provider<AppPreferences>((ref) => AppPreferences());
-final apiClientProvider = Provider<ApiClient>(
-  (ref) => ApiClient(
+final apiClientProvider = Provider<ApiClient>((ref) {
+  // Each authenticated session has its own requests and ETag cache.
+  ref.watch(customerAuthProvider.select((auth) => auth.user));
+  final api = ApiClient(
     ref.watch(secureStorageProvider),
     ref.watch(preferencesProvider),
-    onUnauthorized: () => ref.read(customerAuthProvider.notifier).expire(),
-  ),
-);
+    onUserUnauthorized: () {
+      if (ref.mounted) ref.read(customerAuthProvider.notifier).expire();
+    },
+  );
+  ref.onDispose(api.close);
+  return api;
+});
 
 final customerAuthProvider = NotifierProvider<CustomerAuth, CustomerAuthState>(
   CustomerAuth.new,
 );
-final accountsProvider = FutureProvider<List<CustomerAccount>>((ref) async {
+final accountsProvider = FutureProvider.autoDispose<List<CustomerAccount>>((
+  ref,
+) async {
   final api = ref.watch(apiClientProvider);
   final response = await api.requestWithRetry<Map<String, dynamic>>(
     '/verinox/customer-accounts',
@@ -33,68 +40,63 @@ final accountsProvider = FutureProvider<List<CustomerAccount>>((ref) async {
       .toList();
 });
 
-final customerWorkspaceProvider = FutureProvider.family<CustomerWorkspace, String>((
-  ref,
-  accountId,
-) async {
-  final response = await ref
-      .watch(apiClientProvider)
-      .requestWithRetry<Map<String, dynamic>>(
-        '/verinox/customer-accounts/${Uri.encodeComponent(accountId)}/workspace',
-        useUserSession: true,
-      );
-  final data = response.data?['data'];
-  if (data is! Map) {
-    throw const FormatException('Hesap çalışma alanı yanıtı geçersiz.');
-  }
-  return CustomerWorkspace.fromJson(data.cast<String, dynamic>());
-});
+final customerWorkspaceProvider = FutureProvider.autoDispose
+    .family<CustomerWorkspace, String>((ref, accountId) async {
+      final response = await ref
+          .watch(apiClientProvider)
+          .requestWithRetry<Map<String, dynamic>>(
+            '/verinox/customer-accounts/${Uri.encodeComponent(accountId)}/workspace',
+            useUserSession: true,
+          );
+      final data = response.data?['data'];
+      if (data is! Map) {
+        throw const FormatException('Hesap çalışma alanı yanıtı geçersiz.');
+      }
+      return CustomerWorkspace.fromJson(data.cast<String, dynamic>());
+    });
 
-final notificationPreferencesProvider = FutureProvider<Map<String, dynamic>>((
-  ref,
-) async {
-  final response = await ref
-      .watch(apiClientProvider)
-      .requestWithRetry<Map<String, dynamic>>(
-        '/verinox/notification-preferences',
-        useUserSession: true,
-      );
-  final data = response.data?['data'];
-  if (data is! Map) {
-    throw const FormatException('Bildirim tercihleri alınamadı.');
-  }
-  final preferences = data.cast<String, dynamic>();
-  for (final key in [
-    'support_email_enabled',
-    'support_whatsapp_enabled',
-    'whatsapp_available',
-    'whatsapp_phone_verified',
-  ]) {
-    if (preferences[key] is! bool) {
-      throw const FormatException('Bildirim yanıtı geçersiz.');
-    }
-  }
-  return preferences;
-});
+final notificationPreferencesProvider =
+    FutureProvider.autoDispose<Map<String, dynamic>>((ref) async {
+      final response = await ref
+          .watch(apiClientProvider)
+          .requestWithRetry<Map<String, dynamic>>(
+            '/verinox/notification-preferences',
+            useUserSession: true,
+          );
+      final data = response.data?['data'];
+      if (data is! Map) {
+        throw const FormatException('Bildirim tercihleri alınamadı.');
+      }
+      final preferences = data.cast<String, dynamic>();
+      for (final key in [
+        'support_email_enabled',
+        'support_whatsapp_enabled',
+        'whatsapp_available',
+        'whatsapp_phone_verified',
+      ]) {
+        if (preferences[key] is! bool) {
+          throw const FormatException('Bildirim yanıtı geçersiz.');
+        }
+      }
+      return preferences;
+    });
 
-final ticketsProvider = FutureProvider.family<List<CustomerTicket>, String>((
-  ref,
-  accountId,
-) async {
-  final response = await ref
-      .read(apiClientProvider)
-      .requestWithRetry<Map<String, dynamic>>(
-        '/verinox/customer-accounts/$accountId/support-tickets',
-        useUserSession: true,
-      );
-  final data = response.data?['data'];
-  final rows = data is Map ? data['items'] : data;
-  if (rows is! List) return const [];
-  return rows
-      .whereType<Map>()
-      .map((row) => CustomerTicket.fromJson(row.cast<String, dynamic>()))
-      .toList();
-});
+final ticketsProvider = FutureProvider.autoDispose
+    .family<List<CustomerTicket>, String>((ref, accountId) async {
+      final response = await ref
+          .watch(apiClientProvider)
+          .requestWithRetry<Map<String, dynamic>>(
+            '/verinox/customer-accounts/${Uri.encodeComponent(accountId)}/support-tickets',
+            useUserSession: true,
+          );
+      final data = response.data?['data'];
+      final rows = data is Map ? data['items'] : data;
+      if (rows is! List) return const [];
+      return rows
+          .whereType<Map>()
+          .map((row) => CustomerTicket.fromJson(row.cast<String, dynamic>()))
+          .toList();
+    });
 
 class CustomerAccount {
   const CustomerAccount({
@@ -292,7 +294,7 @@ class CustomerAuth extends Notifier<CustomerAuthState> {
   }
 
   void expire() {
-    unawaited(ref.read(secureStorageProvider).deleteUserToken());
+    // ApiClient has already removed the rejected user token.
     state = const CustomerAuthState(loading: false);
   }
 }

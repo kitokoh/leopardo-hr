@@ -7,6 +7,9 @@ Toutes les évolutions notables de ce projet sont documentées dans ce fichier.
 
 - #10828 — Le propriétaire peut consulter ses services, boîtes de messagerie et factures dans la console Verinox. Les anciens liens vers les listes de services et de factures proposent de choisir le compte.
 - #10832 — Une source Verinox indisponible ou rattachée au mauvais compte ne bloque plus la lecture des autres rubriques. L’API rejette les valeurs incompatibles avec les contrats web et mobile.
+### Added
+
+- #10824 — Dans Verinox mobile, le propriétaire consulte ses échéances, les quotas de messagerie et les montants en TRY. Il peut demander de l’aide pour le compte ou une fiche. Une session expirée ferme les écrans privés.
 
 ### Fixed
 

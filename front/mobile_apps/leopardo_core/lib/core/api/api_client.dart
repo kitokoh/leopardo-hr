@@ -29,6 +29,9 @@ class ApiClient {
   final AppPreferences _preferences;
   final VoidCallback? onUnauthorized;
 
+  /// Session user_api only. Employee sessions use onUnauthorized.
+  final VoidCallback? onUserUnauthorized;
+
   /// Cache ETag/304 en mémoire pour les GET (RTMX #5407).
   ///
   /// Clé = URI complète de la requête (path + query triée). Une entrée n'est
@@ -40,7 +43,8 @@ class ApiClient {
   /// différent) qui remplace l'entrée : aucune fuite inter-session possible.
   final Map<String, _HttpCacheEntry> _httpCache = {};
 
-  ApiClient(this._storage, this._preferences, {this.onUnauthorized})
+  ApiClient(this._storage, this._preferences,
+      {this.onUnauthorized, this.onUserUnauthorized})
       : _dio = Dio(
           BaseOptions(
             baseUrl: resolveBaseUrl(),
@@ -82,7 +86,14 @@ class ApiClient {
             final useUserSession =
                 e.requestOptions.headers['X-User-Session'] == 'true';
             if (useUserSession) {
-              await _storage.deleteUserToken();
+              // A late response from a previous session must not sign out
+              // the customer who just logged in on the same device.
+              final current = await _storage.getUserToken();
+              final sent = e.requestOptions.headers['Authorization'];
+              if (current == null || sent == 'Bearer $current') {
+                if (current != null) await _storage.deleteUserToken();
+                onUserUnauthorized?.call();
+              }
             } else {
               await _storage.deleteToken();
               if (onUnauthorized != null) {
@@ -124,6 +135,11 @@ class ApiClient {
   /// Vide le cache ETag/304 (RTMX #5407). À appeler à la déconnexion
   /// explicite (logout) — le cache est déjà vidé automatiquement sur 401.
   void clearHttpCache() => _httpCache.clear();
+
+  void close() {
+    clearHttpCache();
+    _dio.close(force: true);
+  }
 
   static String resolveBaseUrl() {
     const configured = String.fromEnvironment('API_BASE_URL', defaultValue: '');
