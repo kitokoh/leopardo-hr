@@ -19,7 +19,7 @@ Depuis les instantanés historiques datés plus bas, trois changements concernan
 - #10780 (`c6315dc8776512bd3516be38fe70b3aedb0e6205`) corrige la mise en cache Composer. Sa couverture Backend a réussi; 29 contrôles actifs ont réussi et 2 ont été ignorés.
 - #10790 (`4b0e7d7f6f66ffe5e6e094567dd6a242f89afe2a`) améliore les builds mobiles Android et leur cache CI. 73 contrôles actifs ont réussi et 2 ont été ignorés; un cache Gradle chaud a été confirmé sur un build employé.
 
-Le SHA `4b0e7d7f6f66ffe5e6e094567dd6a242f89afe2a` est la tête `main` observée. La PR Gvoyage #10779 et l’issue #10777 restent ouvertes même si `main` contient un commit squash associé : leur état doit être réconcilié par leur propriétaire. La PR brouillon #10789 (#10667, livraison e-mail) appartient à un autre développeur et n’est pas modifiée ici.
+Le SHA `4b0e7d7f6f66ffe5e6e094567dd6a242f89afe2a` est la tête `main` observée. La PR Gvoyage #10779 et l’issue #10777 restent ouvertes même si `main` contient un commit squash associé : leur état doit être réconcilié par leur propriétaire. La PR #10789 (#10667, garde d’éligibilité e-mail) a été fermée sans fusion le 26 décembre; les essais Mailpit locaux décrits dans sa PR ne valident pas la livraison réelle SMTP ou WhatsApp. #10667 reste ouverte pour cette recette contrôlée.
 
 Les contrôles publics du 26 décembre donnent HTTP 200 pour `https://www.verinox.com.tr/`; `/panel` redirige vers `/panel/giris`, qui répond HTTP 200. Les hôtes `api.verinox.com.tr`, `panel.verinox.com.tr` et `ops.verinox.com.tr` ne résolvent toujours pas. Aucun DNS ni déploiement n’a été modifié.
 
