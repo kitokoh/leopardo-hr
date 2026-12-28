@@ -1,4 +1,7 @@
 import { cookies } from 'next/headers';
+import { parseWorkspace } from './workspace';
+
+const accountIdPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 export type ConsoleUser = { id: string; email: string; firstName: string; lastName: string; preferredLanguage: 'tr' | 'en' | 'fr' | 'ar' };
 export type CustomerAccount = { id: string; displayName: string; legalName: string | null; currency: string; role: string };
@@ -84,7 +87,7 @@ export async function getVerifiedCustomerAccounts(): Promise<{ accounts: Custome
     const accounts = (payload as { data: unknown[] }).data.map((value): CustomerAccount | null => {
       if (!value || typeof value !== 'object') return null;
       const account = value as Record<string, unknown>;
-      if (typeof account.id !== 'string' || typeof account.display_name !== 'string' || typeof account.currency !== 'string' || typeof account.role !== 'string') return null;
+      if (typeof account.id !== 'string' || !accountIdPattern.test(account.id) || typeof account.display_name !== 'string' || typeof account.currency !== 'string' || typeof account.role !== 'string') return null;
       return {
         id: account.id,
         displayName: account.display_name.slice(0, 160),
@@ -99,6 +102,7 @@ export async function getVerifiedCustomerAccounts(): Promise<{ accounts: Custome
 }
 
 export async function getVerifiedCustomerAccount(accountId: string): Promise<{ account: CustomerAccount | null; unavailable: boolean; notFound: boolean }> {
+  if (!accountIdPattern.test(accountId)) return { account: null, unavailable: false, notFound: true };
   const token = await getSessionToken();
   if (!token) return { account: null, unavailable: false, notFound: true };
   const endpoint = getApiUrl(`/verinox/customer-accounts/${encodeURIComponent(accountId)}`);
@@ -116,7 +120,7 @@ export async function getVerifiedCustomerAccount(accountId: string): Promise<{ a
     const value = payload && typeof payload === 'object' ? (payload as Record<string, unknown>).data : null;
     if (!value || typeof value !== 'object') return { account: null, unavailable: true, notFound: false };
     const account = value as Record<string, unknown>;
-    if (typeof account.id !== 'string' || typeof account.display_name !== 'string' || typeof account.currency !== 'string' || typeof account.role !== 'string') return { account: null, unavailable: true, notFound: false };
+    if (typeof account.id !== 'string' || account.id.toLowerCase() !== accountId.toLowerCase() || typeof account.display_name !== 'string' || typeof account.currency !== 'string' || typeof account.role !== 'string') return { account: null, unavailable: true, notFound: false };
     return {
       account: {
         id: account.id,
@@ -129,4 +133,23 @@ export async function getVerifiedCustomerAccount(accountId: string): Promise<{ a
       notFound: false,
     };
   } catch { return { account: null, unavailable: true, notFound: false }; }
+}
+
+export async function getOwnerWorkspace(account: CustomerAccount) {
+  if (account.role !== 'owner' || !accountIdPattern.test(account.id)) return null;
+  const token = await getSessionToken();
+  const endpoint = getApiUrl(`/verinox/customer-accounts/${account.id}/workspace`);
+  if (!token || !endpoint) return null;
+  try {
+    const response = await fetch(endpoint, {
+      headers: { Accept: 'application/json', Authorization: `Bearer ${token}` },
+      cache: 'no-store',
+      redirect: 'error',
+      signal: AbortSignal.timeout(10000),
+    });
+    if (!response.ok) return null;
+    return parseWorkspace(await response.json());
+  } catch {
+    return null;
+  }
 }
