@@ -18,6 +18,7 @@ Toutes les évolutions notables de ce projet sont documentées dans ce fichier.
 ### Admin voyage
 
 - #10801 — L’onglet Annonces importe le composant `TravelAdvertsView.vue` existant; la référence à l’ancien fichier absent est supprimée.
+- #10835 — Le test de pagination des étapes de voyage utilise des villes distinctes et reproductibles pour éviter les collisions de noms aléatoires.
 
 ### Référentiels RH
 
