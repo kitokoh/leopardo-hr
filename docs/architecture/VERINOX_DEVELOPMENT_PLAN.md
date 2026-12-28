@@ -165,6 +165,7 @@ Dans les deux cas, prix et taxes sont calculés côté serveur ; secrets chiffr�
 
 ### 4. Compléter les parcours client web et mobile
 
+- #10828 — La console web du propriétaire lit le même contrat de compte que le mobile. Les liens de listes `/legacy/services` et `/legacy/invoices` proposent les comptes du propriétaire après authentification. Les anciens identifiants de détail restent sans correspondance automatique. Seules les données renvoyées par un fournisseur actif pourront apparaître.
 - #10702 : compléter l’app mobile pour les services, les boîtes et quotas d’e-mail, la facturation, les paiements et les reçus sur des contrats API account-scoped. La première lecture propriétaire et son état indisponible par défaut sont livrés par #10782; les données fournisseur, transactions et paiements restent à construire.
 - Tout accès et toute action vérifient côté serveur l’appartenance au compte et le rôle ; un UUID fourni par le client n’est pas une autorisation.
 - #10677 : associer chaque lien historique à un écran réel, une destination précise ou une indisponibilité explicite ; couvrir query parameters, connexion, permissions et sessions expirées.

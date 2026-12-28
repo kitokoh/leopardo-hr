@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { setTimeout as delay } from 'node:timers/promises';
 import { createRequire } from 'node:module';
 import { runInNewContext } from 'node:vm';
+import './smoke-workspace.mjs';
 
 const appDir = path.dirname(fileURLToPath(new URL('../package.json', import.meta.url)));
 const nextBin = createRequire(import.meta.url).resolve('next/dist/bin/next');
@@ -18,6 +19,7 @@ const legacyModule = { exports: {} };
 runInNewContext(legacyHelper, { module: legacyModule, exports: legacyModule.exports, URL, URLSearchParams });
 const { sanitizeConsoleReturnTo, safeLegacyReturnTo } = legacyModule.exports;
 const legacyFeatureRoutes = [
+  ['services', null], ['invoices', null],
   ['services', 'service-123'], ['invoices', 'invoice-123'], ['official-invoices', 'invoice-123'],
   ['transactions', 'transaction-123'], ['payment-methods', 'method-123'], ['quotes', 'quote-123'],
   ['domains', 'domain-123'], ['balance', null], ['notifications', null], ['support', 'ticket-123'],
