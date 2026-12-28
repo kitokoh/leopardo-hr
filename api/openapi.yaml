@@ -5497,6 +5497,179 @@ paths:
           description: Le fournisseur a repondu correctement
         '502':
           description: Echec du test (message actionnable)
+  /admin/platform/verinox/commercial-settings:
+    get:
+      operationId: api_get_admin_platform_verinox_commercial_settings
+      tags:
+      - Platform
+      summary: Lire la préparation commerciale de l’offre SaaS Verinox
+      description: >-
+        Renvoie la politique de licence retenue, l’identité commerciale
+        configurable et les champs encore manquants. L’accès exige la permission
+        `settings.manage`. La réponse indique toujours `checkout_enabled: false`;
+        cette route ne publie pas d’offre et ne permet aucun paiement.
+      security:
+      - SuperAdminBearerAuth: []
+      responses:
+        '200':
+          description: Politique et paramètres commerciaux Verinox
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    type: object
+                    required:
+                    - settings_available
+                    - policy
+                    - offer
+                    - commercial_setup_complete
+                    - missing_fields
+                    - checkout_enabled
+                    - checkout_blocker
+                    properties:
+                      settings_available:
+                        type: boolean
+                      policy:
+                        type: object
+                        properties:
+                          free_months:
+                            type: integer
+                            example: 12
+                          renewal_interval_months:
+                            type: integer
+                            example: 12
+                          renewal_requires_customer_consent:
+                            type: boolean
+                            example: true
+                          automatic_charge:
+                            type: boolean
+                            example: false
+                          hosted_lifetime_available:
+                            type: boolean
+                            example: false
+                          currency:
+                            type: string
+                            example: TRY
+                      offer:
+                        type: object
+                        properties:
+                          seller_legal_name:
+                            type: string
+                            nullable: true
+                          seller_country_code:
+                            type: string
+                            nullable: true
+                            example: TR
+                          annual_price_minor:
+                            type: integer
+                            nullable: true
+                            description: Prix annuel en kuruş TRY; null tant que non défini.
+                          selected_gateway:
+                            type: string
+                            enum: [iyzico]
+                          tax_policy_confirmed:
+                            type: boolean
+                      commercial_setup_complete:
+                        type: boolean
+                      missing_fields:
+                        type: array
+                        items:
+                          type: string
+                      checkout_enabled:
+                        type: boolean
+                        enum: [false]
+                      checkout_blocker:
+                        type: string
+                        example: checkout_integration_not_delivered
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+    put:
+      operationId: api_put_admin_platform_verinox_commercial_settings
+      tags:
+      - Platform
+      summary: Enregistrer les paramètres commerciaux de l’offre Verinox
+      description: >-
+        Enregistre et audite le vendeur légal, le pays, le prix annuel en kuruş
+        TRY et la confirmation fiscale manuelle. La passerelle candidate est
+        Iyzico. Les identifiants fournisseur ne sont pas gérés par cette route,
+        et aucune valeur reçue ne peut activer le checkout.
+      security:
+      - SuperAdminBearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - tax_policy_confirmed
+              properties:
+                seller_legal_name:
+                  type: string
+                  nullable: true
+                  minLength: 2
+                  maxLength: 200
+                seller_country_code:
+                  type: string
+                  nullable: true
+                  pattern: '^[A-Z]{2}$'
+                  example: TR
+                annual_price_minor:
+                  type: integer
+                  nullable: true
+                  minimum: 1
+                  maximum: 999999999
+                  description: Prix annuel en kuruş TRY.
+                tax_policy_confirmed:
+                  type: boolean
+                checkout_enabled:
+                  type: boolean
+                  description: Champ ignoré; le checkout reste fermé côté serveur.
+      responses:
+        '200':
+          description: Paramètres enregistrés ou inchangés
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    type: object
+                    required:
+                    - changed
+                    - previous
+                    - current
+                    properties:
+                      changed:
+                        type: boolean
+                      previous:
+                        type: object
+                      current:
+                        type: object
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '422':
+          $ref: '#/components/responses/Validation422'
+        '503':
+          description: Réglages de plateforme indisponibles
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: SETTINGS_UNAVAILABLE
   /admin/platform/discovery/settings:
     get:
       operationId: api_get_admin_platform_discovery_settings

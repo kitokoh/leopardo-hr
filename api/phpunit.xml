@@ -1604,6 +1604,7 @@
             <file>tests/Feature/User/UserAuthTest.php</file>
         </testsuite>
         <testsuite name="VerinoxCommerce">
+            <file>tests/Feature/VerinoxCommerce/PlatformVerinoxCommercialSettingsTest.php</file>
             <file>tests/Feature/VerinoxCommerce/VerinoxAccountMemberRevocationTest.php</file>
             <file>tests/Feature/VerinoxCommerce/VerinoxCustomerAccountIsolationTest.php</file>
             <file>tests/Feature/VerinoxCommerce/VerinoxIdempotencyScopeTest.php</file>
@@ -1643,7 +1644,7 @@
           `RefreshTenantDatabase` fait `DROP SCHEMA shared_tenants CASCADE`
           et detruit le marqueur `__mvp_fixture_ready`.
 
-          FeatureMvpFixture : 243 fichiers.
+          FeatureMvpFixture : 244 fichiers.
           FeatureRest       : 1174 fichiers.
         -->
         <testsuite name="FeatureMvpFixture">
@@ -1881,6 +1882,7 @@
             <file>tests/Feature/User/UserAuthGoogleSignInSecurityTest.php</file>
             <file>tests/Feature/User/UserAuthTest.php</file>
             <file>tests/Feature/VehicleControllerTest.php</file>
+            <file>tests/Feature/VerinoxCommerce/PlatformVerinoxCommercialSettingsTest.php</file>
             <file>tests/Feature/WebAuthPagesTest.php</file>
             <file>tests/Feature/WebEmployeeAuthSecurityTest.php</file>
             <file>tests/Feature/WebManagerPagesTest.php</file>
