@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\VerinoxCommerce;
 
 use App\Core\Auth\Domain\Models\AuditLog;
+use App\Core\Tenant\Domain\Enums\PlatformRole;
 use App\Core\Tenant\Domain\Models\SuperAdmin;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -39,10 +40,13 @@ SQL);
         parent::tearDown();
     }
 
-    private function actingAsSuperAdmin(): SuperAdmin
+    private function actingAsSuperAdmin(PlatformRole $role = PlatformRole::SuperAdmin): SuperAdmin
     {
         $admin = new SuperAdmin(['name' => 'Verinox Admin', 'email' => 'verinox-admin@example.test']);
-        $admin->forceFill(['password_hash' => Hash::make('Fictitious.Qa.Password#93')])->save();
+        $admin->forceFill([
+            'password_hash' => Hash::make('Fictitious.Qa.Password#93'),
+            'platform_role' => $role->value,
+        ])->save();
         auth()->forgetGuards();
         Sanctum::actingAs($admin, ['*'], 'super_admin_api');
 
@@ -140,6 +144,21 @@ SQL);
             'annual_price_minor' => 120000,
             'tax_policy_confirmed' => true,
         ])->assertUnauthorized();
+        self::assertSame(0, DB::table('platform_settings')->count());
+    }
+
+    public function test_platform_role_without_settings_manage_cannot_read_or_write_commercial_settings(): void
+    {
+        $this->actingAsSuperAdmin(PlatformRole::Support);
+
+        $this->getJson('/api/v1/admin/platform/verinox/commercial-settings')->assertForbidden();
+        $this->putJson('/api/v1/admin/platform/verinox/commercial-settings', [
+            'seller_legal_name' => 'Valid seller',
+            'seller_country_code' => 'TR',
+            'annual_price_minor' => 120000,
+            'tax_policy_confirmed' => true,
+        ])->assertForbidden();
+
         self::assertSame(0, DB::table('platform_settings')->count());
     }
 }
