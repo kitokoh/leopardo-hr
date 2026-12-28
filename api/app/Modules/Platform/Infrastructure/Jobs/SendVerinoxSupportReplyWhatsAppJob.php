@@ -75,8 +75,8 @@ final class SendVerinoxSupportReplyWhatsAppJob implements ShouldBeEncrypted, Sho
             || $client->deletion_requested_at !== null
             || $client->phone_verified_at === null
             || preg_match('/^\\+[1-9][0-9]{6,14}$/D', $phone) !== 1
-            || $phone !== $verifiedPhone
-            || ! $preferences->supportWhatsAppEnabled($this->clientId)) {
+            || ! $preferences->supportWhatsAppEnabled($this->clientId)
+            || $phone !== $verifiedPhone) {
             return;
         }
 
