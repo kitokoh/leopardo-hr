@@ -22,6 +22,10 @@ function toNumber(value: unknown, fallback: number): number {
   return typeof value === 'number' && Number.isFinite(value) ? value : fallback;
 }
 
+function toMinorAmount(value: unknown): number | null {
+  return typeof value === 'number' && Number.isSafeInteger(value) ? value : null;
+}
+
 function toText(value: unknown): string | null {
   return typeof value === 'string' && value !== '' ? value : null;
 }
@@ -32,8 +36,8 @@ export interface CustomerBooking {
   readonly status: string;
   readonly paymentStatus: string;
   readonly passengerCount: number;
-  readonly totalMinor: number;
-  readonly currency: string;
+  readonly totalMinor: number | null;
+  readonly currency: string | null;
   readonly createdAt: string | null;
   readonly agencyName: string | null;
   readonly originCity: string | null;
@@ -104,8 +108,8 @@ export async function fetchMyBookings(page = 1): Promise<CustomerBookingPage | n
         paymentStatus:
           typeof entry.payment_status === 'string' ? entry.payment_status : 'pending',
         passengerCount: toNumber(entry.passenger_count, 0),
-        totalMinor: toNumber(entry.total_amount_minor, 0),
-        currency: typeof entry.currency === 'string' ? entry.currency : 'EUR',
+        totalMinor: toMinorAmount(entry.total_amount_minor),
+        currency: typeof entry.currency === 'string' ? entry.currency : null,
         createdAt: toText(entry.created_at),
         agencyName: toText(agency.name),
         originCity: toText(trip.origin_city),

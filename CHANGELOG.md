@@ -28,6 +28,7 @@ Toutes les évolutions notables de ce projet sont documentées dans ce fichier.
 
 ### TravelAgency
 
+- #10817 — Gvoyage et l’Admin affichent les montants de réservation selon l’exposant qualifié (0, 2 ou 3) et la locale active; une devise absente ou non qualifiée n’est pas convertie par défaut.
 - #10793 — Les tarifs de trajet exigent une devise ISO prise en charge et cohérente avant publication ou réservation; les imports, conversions, parcours aller-retour et réponses publiques appliquent le même contrat sans réécrire les montants historiques.
 - #10718 — Les listes de comptes corporate et de devis sont paginées en SQL avec tri stable, métadonnées explicites et portée par société; les tests vérifient l’absence de fuite et la traversée complète de 65 lignes.
 - #10718 — Les annuaires de sites touristiques et leurs recherches par ville sont paginés en SQL; le dashboard suit toutes les pages et les tests vérifient les 65 résultats, l’ordre stable et la limite de page.

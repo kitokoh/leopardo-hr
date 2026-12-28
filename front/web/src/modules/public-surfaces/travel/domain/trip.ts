@@ -12,6 +12,8 @@
  * elle présente les trajets et renvoie vers les parcours existants.
  */
 
+import { formatTravelMoney, travelMajorAmount } from './money';
+
 /** Un trajet tel que la vitrine le présente. */
 export interface Trip {
   readonly reference: string;
@@ -58,25 +60,9 @@ export function seatsLabel(
 
 /** Convertit les unités mineures en montant majeur selon l'exposant ISO 4217. */
 export function tripPriceMajorAmount(priceMinor: number | null, currency: string | null): number | null {
-  if (
-    priceMinor === null ||
-    !Number.isSafeInteger(priceMinor) ||
-    priceMinor < 0 ||
-    currency === null ||
-    !/^[A-Za-z]{3}$/.test(currency)
-  ) {
-    return null;
-  }
+  if (priceMinor === null || priceMinor < 0) return null;
 
-  try {
-    const exponent = new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency: currency.toUpperCase(),
-    }).resolvedOptions().maximumFractionDigits ?? 2;
-    return priceMinor / 10 ** exponent;
-  } catch {
-    return null;
-  }
+  return travelMajorAmount(priceMinor, currency);
 }
 
 /**
@@ -87,30 +73,9 @@ export function formatTripPrice(
   currency: string | null,
   locale = 'fr',
 ): string | null {
-  const amount = tripPriceMajorAmount(priceMinor, currency);
-  if (amount === null || currency === null) return null;
+  if (priceMinor === null || priceMinor < 0) return null;
 
-  const localeTags: Readonly<Record<string, string>> = {
-    fr: 'fr-FR',
-    en: 'en-GB',
-    tr: 'tr-TR',
-    ar: 'ar',
-  };
-  const localeTag = localeTags[locale] ?? 'fr-FR';
-
-  try {
-    const formatter = new Intl.NumberFormat(localeTag, {
-      style: 'currency',
-      currency: currency.toUpperCase(),
-      currencyDisplay: 'code',
-    });
-    return formatter.format(amount);
-  } catch {
-    // A three-letter value is not necessarily a currency recognized by the
-    // runtime's ISO 4217 data. Hiding an unrenderable price is safer than
-    // crashing the whole public listing or inventing a scale.
-    return null;
-  }
+  return formatTravelMoney(priceMinor, currency, locale);
 }
 
 /** Itinéraire lisible : « Lyon → Paris ». */

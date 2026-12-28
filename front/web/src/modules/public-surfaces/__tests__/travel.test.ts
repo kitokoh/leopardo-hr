@@ -181,6 +181,17 @@ describe('contrat de recherche marketplace', () => {
     });
   });
 
+  it.each(['fr', 'en', 'tr', 'ar'])('formate le prix de recherche renvoyé par l’API en %s', async (locale) => {
+    const tndTrip = { ...apiTrip, price_from_minor: 12500, currency: 'TND' };
+    global.fetch = jest.fn(async (url: string) => json(
+      url.endsWith('/cities') ? { data: cities } : { data: [tndTrip], meta: pageMeta },
+    )) as unknown as typeof fetch;
+
+    const result = await loadTravelSurface({ locale, page: 2 });
+
+    expect(result.cards[0].priceLabel).toBe(formatTripPrice(12500, 'TND', locale));
+  });
+
   it('distingue zéro résultat de charge utile invalide ou erreur API', async () => {
     for (const [response, expected] of [
       [json({ data: [], meta: { ...pageMeta, total: 0 } }), []],

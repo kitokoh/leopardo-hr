@@ -16,6 +16,7 @@
  */
 
 import {
+  createBooking,
   fetchTicketPdf,
   initiatePayment,
   ONLINE_PAYMENT_PROVIDERS,
@@ -39,6 +40,58 @@ function emptyResponse(status: number): Response {
     text: async () => '',
   } as unknown as Response;
 }
+
+describe('createBooking', () => {
+  const originalFetch = global.fetch;
+
+  afterEach(() => {
+    global.fetch = originalFetch;
+    jest.restoreAllMocks();
+  });
+
+  it('keeps a zero total and does not invent EUR when the API omits currency', async () => {
+    global.fetch = jest.fn().mockResolvedValue(jsonResponse({
+      data: {
+        reference: 'GV-LEGACY-1',
+        total_amount_minor: 0,
+      },
+    })) as unknown as typeof fetch;
+
+    const booking = await createBooking({
+      trip_id: 42,
+      idempotency_key: 'idem-1',
+      notify_consent: false,
+      passengers: [{
+        full_name: 'Awa Test',
+        age_category: 'adult',
+        class_id: 1,
+        seat_number: null,
+      }],
+    });
+
+    expect(booking).toEqual(expect.objectContaining({ totalMinor: 0, currency: null }));
+  });
+
+  it('keeps an absent API amount distinct from a valid zero', async () => {
+    global.fetch = jest.fn().mockResolvedValue(jsonResponse({
+      data: { reference: 'GV-LEGACY-2', currency: 'EUR' },
+    })) as unknown as typeof fetch;
+
+    const booking = await createBooking({
+      trip_id: 42,
+      idempotency_key: 'idem-2',
+      notify_consent: false,
+      passengers: [{
+        full_name: 'Awa Test',
+        age_category: 'adult',
+        class_id: 1,
+        seat_number: null,
+      }],
+    });
+
+    expect(booking).toEqual(expect.objectContaining({ totalMinor: null, currency: 'EUR' }));
+  });
+});
 
 describe('initiatePayment', () => {
   const originalFetch = global.fetch;
