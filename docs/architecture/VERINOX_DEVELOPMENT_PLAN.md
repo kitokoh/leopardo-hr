@@ -7,6 +7,8 @@ Ce plan ne déclenche aucun déploiement.
 
 ### Mise à jour — 28 décembre 2026
 
+- #10824 — La fiche mobile du propriétaire affiche les informations reçues pour les services, les quotas et les factures en TRY. Elle ouvre un brouillon de support sur le bon compte, y compris quand le fournisseur est absent. Une expiration de session ferme les écrans privés. La validation Flutter utilise des réponses de test. Les opérations sur les boîtes, le règlement et le téléchargement de factures restent à raccorder dans #10702.
+
 - La PR #10820 est fusionnée dans `main` (`21b5c7d611bc2adc32742280422f965c68699cf8`). Elle livre la configuration commerciale Verinox dans la console d’administration : vendeur, pays, tarif annuel TRY et confirmation explicite de la politique fiscale. Le checkout reste fermé; #10665 et #10666 restent ouvertes pour les règles financières et l’encaissement réel.
 - #10775 — PostgreSQL et Redis ont repris sans migration ni suppression de volume. Après une première expiration à 60 s, la readiness a répondu HTTP 200 en 23,311 s puis 7,525 s, avec un GET `/up` à 19,093 s entre les deux mesures. Voir [le guide local](../../DEVELOPMENT.md) pour les mesures précédentes et les limites de la sonde TCP.
 - #10825 — Les deux réponses indiquaient une file `database` alors que le worker Compose écoute Redis. La commande de développement conserve désormais les variables Compose pour le serveur HTTP. Il faut appliquer cette commande sur les installations existantes et vérifier la livraison séparément dans #10667.

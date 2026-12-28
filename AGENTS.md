@@ -761,6 +761,10 @@ Lecons 2026-09-06 (issues #6916/#6924, pre-flight migrations dev/prod) :
 
 Pour diagnostiquer la file Docker locale (#10825), comparer `checks.queue.driver` de la réponse HTTP de readiness à la configuration du worker. Avec un fichier `api/.env`, `artisan serve` peut filtrer les variables Compose du processus enfant sans `--no-reload`. La configuration lue en CLI seule ne suffit pas.
 
+### Session mobile Verinox
+
+Les appels client utilisent `useUserSession: true`. Relier leur expiration à `onUserUnauthorized` et tester aussi une réponse tardive après changement de session (#10824). Le rappel `onUnauthorized` appartient à la session employé.
+
 ### Main local divergent
 
 Le poste local peut avoir un `main` divergent (`ahead`/`behind`). Dans ce cas :

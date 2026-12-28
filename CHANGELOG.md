@@ -3,6 +3,10 @@
 Toutes les évolutions notables de ce projet sont documentées dans ce fichier.
 
 ## [Unreleased] — isolation tenant et idempotence des paiements
+### Added
+
+- #10824 — Dans Verinox mobile, le propriétaire consulte ses échéances, les quotas de messagerie et les montants en TRY. Il peut demander de l’aide pour le compte ou une fiche. Une session expirée ferme les écrans privés.
+
 ### Fixed
 
 - #10775 / #10825 — En développement Docker, le serveur HTTP conserve la configuration Compose de la file Redis. Le contrôle sur une installation vierge vérifie le pilote effectivement utilisé par Laravel.

@@ -13,6 +13,8 @@ class VerinoxCustomerApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => MaterialApp(
+    // Discard pushed routes and dialogs when the signed-in user changes.
+    key: ObjectKey(ref.watch(customerAuthProvider.select((auth) => auth.user))),
     title: 'Verinox',
     debugShowCheckedModeBanner: false,
     theme: ThemeData(
