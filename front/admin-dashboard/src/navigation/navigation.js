@@ -673,6 +673,14 @@ export const NAV_ENTRIES = [
     group: 'plateforme',
   },
   {
+    name: 'settings-verinox-commerce',
+    path: '/settings/verinox-commerce',
+    titleKey: 'navigation.verinoxCommercialSettings',
+    icon: CreditCardIcon,
+    permission: 'settings.manage',
+    group: 'plateforme',
+  },
+  {
     name: 'chat',
     path: '/chat',
     titleKey: 'navigation.chat',

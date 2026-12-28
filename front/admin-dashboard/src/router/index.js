@@ -818,6 +818,17 @@ const routes = [
         }
       },
       {
+        // Verinox SaaS offer setup; checkout remains disabled by the API.
+        path: '/settings/verinox-commerce',
+        name: 'settings-verinox-commerce',
+        component: () => import('@/views/settings/VerinoxCommercialSettingsView.vue'),
+        meta: {
+          title: 'navigation.verinoxCommercialSettings',
+          icon: 'BuildingStorefrontIcon',
+          permission: 'settings.manage'
+        }
+      },
+      {
         path: '/settings/payroll/holidays',
         name: 'payroll-holidays',
         component: () => import('../views/settings/HolidaysView.vue'),
