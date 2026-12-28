@@ -20,6 +20,8 @@ use App\Modules\TravelAgency\Interfaces\Api\V1\Requests\UpdateTravelQuizRequest;
 use App\Shared\Support\Pagination;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 /**
  * TRAVEL-904 (#6107) — Quiz & jeu-concours.
@@ -130,16 +132,44 @@ class TravelQuizController extends Controller
             abort(403);
         }
 
-        $position = (int) ($request->validated('position') ?? $travelQuiz->questions()->max('position') + 1);
+        $question = DB::transaction(function () use ($request, $travelQuiz, $actor): TravelQuizQuestion {
+            // Serialise additions on the parent quiz so parallel requests cannot
+            // both pass the final available question slot.
+            $lockedQuiz = TravelQuiz::query()
+                ->whereKey($travelQuiz->getKey())
+                ->where('company_id', $actor->company_id)
+                ->lockForUpdate()
+                ->firstOrFail();
 
-        $question = $travelQuiz->questions()->create([
-            'company_id' => $actor->company_id,
-            'question' => trim((string) $request->validated('question')),
-            'options' => $request->validated('options'),
-            'correct_option_index' => (int) $request->validated('correct_option_index'),
-            'points' => (int) ($request->validated('points') ?? 1),
-            'position' => $position,
-        ]);
+            if ($actor->cannot('update', $lockedQuiz)) {
+                abort(403);
+            }
+
+            $questionCount = $lockedQuiz->questions()
+                ->where('company_id', $actor->company_id)
+                ->count();
+            if ($questionCount >= TravelQuiz::MAX_QUESTIONS) {
+                throw ValidationException::withMessages([
+                    'questions' => sprintf(
+                        'Un quiz ne peut pas contenir plus de %d questions.',
+                        TravelQuiz::MAX_QUESTIONS,
+                    ),
+                ]);
+            }
+
+            $position = (int) ($request->validated('position') ?? $lockedQuiz->questions()
+                ->where('company_id', $actor->company_id)
+                ->max('position') + 1);
+
+            return $lockedQuiz->questions()->create([
+                'company_id' => $actor->company_id,
+                'question' => trim((string) $request->validated('question')),
+                'options' => $request->validated('options'),
+                'correct_option_index' => (int) $request->validated('correct_option_index'),
+                'points' => (int) ($request->validated('points') ?? 1),
+                'position' => $position,
+            ]);
+        });
 
         return response()->json(['data' => ['id' => $question->id]], 201);
     }
