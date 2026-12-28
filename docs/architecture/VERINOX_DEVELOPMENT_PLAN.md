@@ -161,6 +161,17 @@ Dans les deux cas, prix et taxes sont calculés côté serveur ; secrets chiffr�
 - Présenter au client et à l’opérateur uniquement l’état confirmé par le fournisseur. Ajouter une recette sandbox qui ne crée pas de service payant réel.
 - #10667 : vérifier l’envoi SMTP et WhatsApp, les workers, modèles autorisés, consentements, retours fournisseur, retries et désinscription.
 
+#### Recette des courriels de support (#10830)
+
+Les deux modes d’envoi passent par la file chiffrée `emails` après validation de la transaction. Lors de la mise à jour, renouveler tous les workers de cette file avant de reprendre les envois. Les anciens messages sans identité vérifiable sont ignorés. L’avis du portail reste disponible. Ne pas rejouer les anciennes réponses pour compenser.
+
+1. Utiliser un compte fictif, une boîte de test contrôlée et un worker isolé. Suspendre le traitement de cette file de test puis répondre au même ticket deux fois avec la même clé. Vérifier un seul avis et une seule tâche.
+2. Reprendre le traitement. Vérifier l’expéditeur configuré, le lien du compte et l’absence de texte du ticket. Refaire l’essai avec le connecteur plateforme puis avec le serveur de test seul.
+3. Sur de nouvelles réponses, retirer l’accord pendant l’attente, changer l’adresse ou retirer sa vérification. Vérifier à chaque reprise que le portail garde l’avis et qu’aucune boîte ne reçoit le message.
+4. Garder #10667 ouverte jusqu’aux essais de livraison et de retours fournisseur sur des destinations contrôlées. Ne conserver dans les preuves aucun secret ni adresse réelle.
+
+Le 28 décembre 2026, un worker Laravel isolé a traité cinq tâches après commit avec une file SQLite en mémoire et un serveur SMTP local Mailpit. Une seule livraison a été reçue, avec l’expéditeur, le destinataire, l’objet et le lien attendus. Les quatre refus couvraient la désinscription, l’adresse remplacée, la vérification retirée et le compte désactivé. Ce test local ne mesure ni Redis partagé, ni un fournisseur SMTP public, ni WhatsApp.
+
 ### 4. Compléter les parcours client web et mobile
 
 - #10702 : compléter l’app mobile pour les services, les boîtes et quotas d’e-mail, la facturation, les paiements et les reçus sur des contrats API account-scoped. La première lecture propriétaire et son état indisponible par défaut sont livrés par #10782; les données fournisseur, transactions et paiements restent à construire.
