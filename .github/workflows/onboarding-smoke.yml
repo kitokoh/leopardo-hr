@@ -68,17 +68,6 @@ jobs:
       - name: docker compose up --build (as documented)
         run: APP_UID=$(id -u) APP_GID=$(id -g) docker compose up -d --build postgres redis api
 
-      - name: Wait for API container to accept connections
-        run: |
-          for i in $(seq 1 30); do
-            if curl --fail --silent "http://localhost:8000/api/v1/health/live" >/dev/null 2>&1; then
-              echo "API process is up."
-              break
-            fi
-            echo "Waiting for API container ($i/30)..."
-            sleep 2
-          done
-
       - name: composer install + key:generate (as documented)
         run: |
           docker compose exec -T api composer install --no-interaction --prefer-dist
@@ -91,6 +80,20 @@ jobs:
       # quoi /api/v1/health répond 500 (cf. issue #1591, root cause #1608).
       - name: Restart api so serve picks up the new APP_KEY
         run: docker compose restart api
+
+      # A fresh checkout has no api/vendor/autoload.php yet. The container
+      # waits for Composer before starting `artisan serve`, so the HTTP probe
+      # must follow dependency installation and the explicit restart.
+      - name: Wait for API container to accept connections
+        run: |
+          for i in $(seq 1 30); do
+            if curl --fail --silent "http://localhost:8000/api/v1/health/live" >/dev/null 2>&1; then
+              echo "API process is up."
+              break
+            fi
+            echo "Waiting for API container ($i/30)..."
+            sleep 2
+          done
 
       - name: leopardo:migrate --seed --demo (the documented onboarding command)
         run: docker compose exec -T api php artisan leopardo:migrate --seed --demo

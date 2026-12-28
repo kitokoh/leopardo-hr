@@ -62,6 +62,9 @@ cp api/.env.example api/.env
 make install      # = docker compose up -d --build + migrate + seed
 # OR manually:
 docker compose up -d --build
+docker compose exec api composer install --no-interaction --prefer-dist
+docker compose exec api php artisan key:generate --force
+docker compose restart api
 docker compose exec api php artisan leopardo:migrate --seed
 
 # 4. Access
