@@ -37,6 +37,8 @@ docker exec leopardo-api composer install --no-interaction --prefer-dist
 # Run migrations and seeders
 echo "Running migrations and seeds..."
 docker exec leopardo-api php artisan key:generate --force
+# The long-running processes load APP_KEY at startup (#10825).
+$DC restart api queue scheduler
 # NB: --fresh exige --force hors interaction (garde #7974) — contexte docker dev local uniquement
 docker exec leopardo-api php artisan leopardo:migrate --fresh --seed --force
 

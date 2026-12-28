@@ -64,7 +64,7 @@ make install      # = docker compose up -d --build + migrate + seed
 docker compose up -d --build
 docker compose exec api composer install --no-interaction --prefer-dist
 docker compose exec api php artisan key:generate --force
-docker compose restart api
+docker compose restart api queue scheduler
 docker compose exec api php artisan leopardo:migrate --seed
 
 # 4. Access
@@ -107,14 +107,17 @@ Pour diagnostiquer sans confondre ces états, lisez d’abord les informations
 locales, puis mesurez les routes HTTP **l’une après l’autre** :
 
 ```powershell
-docker compose ps api
+docker info --format '{{.ServerVersion}}'
+docker compose ps --all api postgres redis
 docker compose logs --tail=100 api
 docker compose exec api sh -lc 'test -f vendor/autoload.php && echo "Composer prêt" || echo "Composer absent"'
 
 curl.exe -sS -o NUL -w "HTTP %{http_code}; durée %{time_total}s" --max-time 60 http://localhost:8000/up
-curl.exe -sS -o NUL -w "HTTP %{http_code}; durée %{time_total}s" --max-time 60 http://localhost:8000/api/v1/health/ready
+curl.exe -sS -w "\nHTTP %{http_code}; durée %{time_total}s" --max-time 60 http://localhost:8000/api/v1/health/ready
 ```
 
+Si `docker info` échoue, vérifier le moteur et le contexte Docker. Si un service
+est absent, arrêté ou en cours de reprise, régler ce point avant les GET.
 N’exécutez pas ces deux requêtes en parallèle et évitez de relancer `/up` en
 boucle : le serveur de développement peut n’avoir qu’un worker PHP, que le
 bootstrap Laravel occupe pendant un premier appel lent. Une réponse TCP
@@ -126,8 +129,7 @@ Mesure historique sur Docker Desktop Windows (26 décembre 2026) : après que le
 healthcheck TCP indiquait **healthy**, trois appels `/up` ont pris 32,157 s,
 22,702 s et 20,975 s; `/api/v1/health/ready` n’a pas répondu avant le délai
 client de 50 s. Ce sont des observations d’incident, pas un délai de démarrage
-garanti ni une cible acceptable. L’issue reste ouverte jusqu’à une nouvelle
-mesure contrôlée du premier appel et des appels suivants.
+garanti ni une cible acceptable.
 
 Nouvelle mesure en lecture seule (28 décembre 2026) sur le conteneur partagé
 `leopardo-api`, déjà démarré — ce n’était pas un démarrage à froid du checkout
@@ -135,17 +137,36 @@ courant : Docker l’indiquait `running/healthy`; le premier `/up` a répondu 20
 en 37,335 s, le suivant en 21,424 s, et `/api/v1/health/ready` a expiré après
 60,003 s sans réponse HTTP. L’inspection Compose a ensuite montré que les
 conteneurs PostgreSQL et Redis requis étaient arrêtés : **healthy TCP sur l’API
-ne veut pas dire ready quand ses dépendances sont arrêtées**. Redis est
-maintenant sain; PostgreSQL est encore en reprise et synchronise son répertoire
-de données après plusieurs jours d’arrêt. Il faut attendre son état **healthy**
-avant de refaire le GET readiness. Les conteneurs existants ont été démarrés
-sans migration, suppression de volume ni commande de modification des données.
+ne veut pas dire ready quand ses dépendances sont arrêtées**.
+
+Après le démarrage des deux dépendances, PostgreSQL a mis environ 20 minutes
+à accepter les connexions. Le premier GET readiness a encore expiré à 60 s.
+Le serveur a journalisé 5 min 11 s pour cette requête. Une fois le worker
+libre, les GET séquentiels readiness, `/up`, readiness ont répondu 200 en
+23,311 s, 19,093 s et 7,525 s. Aucune migration ni relance de l’API partagée
+n’a été nécessaire. Un délai client expiré ne libère pas forcément le serveur.
 
 Pour un checkout existant où `docker compose ps --all api postgres redis`
 montre les dépendances arrêtées, démarrez seulement les services manquants avec
 `docker compose start postgres redis`, attendez l’état **healthy** de
 PostgreSQL, puis reprenez la mesure HTTP. N’utilisez pas `down -v` pour ce
 diagnostic.
+
+#### Vérifier la file réellement utilisée en local (#10825)
+
+La réponse de `/api/v1/health/ready` doit avoir `failed_checks: []`,
+`checks.redis.status: "pong"` et `checks.queue.driver: "redis"` pour la
+configuration Compose du dépôt. Un HTTP 200 avec `driver: "database"` indique
+que le serveur peut déposer les tâches sur une autre file que le worker Redis.
+Ce contrôle ne prouve pas la livraison d’un message.
+
+La commande Compose utilise `artisan serve --no-reload` pour transmettre
+l’environnement au processus HTTP. Pour adopter la nouvelle commande sur un
+poste existant, une fois les dépendances saines et l’API libre, exécuter
+`docker compose up -d --no-deps api` depuis le projet Compose concerné.
+Un simple restart reprendrait l’ancienne commande. Après une modification
+ultérieure de `api/.env`, redémarrer les processus concernés pour relire les
+valeurs. Les tâches déjà en base ne sont pas transférées automatiquement.
 
 ### Migration d'un poste dev existant (issues #7996 / #8018)
 
