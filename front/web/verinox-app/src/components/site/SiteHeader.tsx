@@ -23,9 +23,9 @@ export default function SiteHeader() {
           ))}
         </nav>
 
-        <a className={styles.accountLink} href="/panel">
+        <Link className={styles.accountLink} prefetch={false} href="/panel">
           Müşteri paneli <ArrowUpRight aria-hidden="true" size={16} strokeWidth={1.8} />
-        </a>
+        </Link>
       </div>
     </header>
   );
