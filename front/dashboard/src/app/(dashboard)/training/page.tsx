@@ -1,5 +1,7 @@
 ﻿'use client';
 
+import { moduleMessages, requireRows } from '@/lib/module-responses';
+
 import { useEffect, useState, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ApiError, apiFetch } from '@/lib/api-client';
@@ -55,7 +57,9 @@ export default function TrainingPage() {
   const [error, setError] = useState<string | null>(null);
   const [expandedId, setExpandedId] = useState<number | null>(null);
   const [sessionsByCourse, setSessionsByCourse] = useState<Record<number, TrainingSession[]>>({});
-  const [sessionsLoading, setSessionsLoading] = useState<number | null>(null);
+  const [sessionsLoading, setSessionsLoading] = useState<Record<number, boolean>>({});
+  const [sessionsFailed, setSessionsFailed] = useState<Record<number, boolean>>({});
+  const messages = moduleMessages[locale];
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [creating, setCreating] = useState(false);
   const [newCourse, setNewCourse] = useState({
@@ -74,7 +78,7 @@ export default function TrainingPage() {
     try {
       const res = await apiFetch('/training/courses?per_page=50');
       const data = (await res.json()) as CoursesPayload;
-      setCourses(Array.isArray(data.data) ? data.data : []);
+      setCourses(requireRows(data.data));
       setTotal(data.meta?.total ?? data.data?.length ?? 0);
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Impossible de charger les formations.');
@@ -85,26 +89,28 @@ export default function TrainingPage() {
 
   useEffect(() => { void loadCourses(); }, [loadCourses]);
 
-  const toggleExpand = useCallback(async (courseId: number) => {
-    if (expandedId === courseId) {
+  const toggleExpand = useCallback(async (courseId: number, retry = false) => {
+    if (!retry && expandedId === courseId) {
       setExpandedId(null);
       return;
     }
     setExpandedId(courseId);
-    if (sessionsByCourse[courseId]) {
+    if (sessionsByCourse[courseId] || sessionsLoading[courseId]) {
       return;
     }
-    setSessionsLoading(courseId);
+    setSessionsLoading(prev => ({ ...prev, [courseId]: true }));
+    setSessionsFailed(prev => ({ ...prev, [courseId]: false }));
     try {
       const res = await apiFetch(`/training/courses/${courseId}/sessions`);
       const data = await res.json() as { data?: TrainingSession[] };
-      setSessionsByCourse((prev) => ({ ...prev, [courseId]: Array.isArray(data.data) ? data.data : [] }));
+      const rows = requireRows(data.data);
+      setSessionsByCourse(prev => ({ ...prev, [courseId]: rows }));
     } catch {
-      setSessionsByCourse((prev) => ({ ...prev, [courseId]: [] }));
+      setSessionsFailed(prev => ({ ...prev, [courseId]: true }));
     } finally {
-      setSessionsLoading(null);
+      setSessionsLoading(prev => ({ ...prev, [courseId]: false }));
     }
-  }, [expandedId, sessionsByCourse]);
+  }, [expandedId, sessionsByCourse, sessionsLoading]);
 
   const handleCreate = async () => {
     if (!newCourse.title.trim()) return;
@@ -160,7 +166,7 @@ export default function TrainingPage() {
     <>
       <ModulePageShell
         title="Formations"
-        subtitle="Catalogue de formations et sessions associées, connecté à /training/courses de l'API RH."
+        subtitle={moduleMessages[locale].training}
         accentClassName="bg-gradient-to-br from-finance-light via-white to-white"
       >
         <div className="flex justify-end">
@@ -188,7 +194,7 @@ export default function TrainingPage() {
               <div className={`mb-3 inline-flex h-10 w-10 items-center justify-center rounded-xl ${stat.accent}`}>
                 <stat.icon className="h-5 w-5" />
               </div>
-              <p className="text-2xl font-black text-slate-950">{stat.value}</p>
+              <p className="text-2xl font-black text-slate-950">{loading || (error && !courses.length) ? '—' : stat.value}</p>
               <p className="text-xs font-bold uppercase tracking-widest text-slate-500">{stat.label}</p>
             </motion.div>
           ))}
@@ -196,7 +202,7 @@ export default function TrainingPage() {
 
         {loading ? (
           <div className="py-12 text-center text-sm text-slate-500">Chargement...</div>
-        ) : courses.length === 0 ? (
+        ) : error && !courses.length ? null : courses.length === 0 ? (
           <section className="rounded-3xl border border-dashed border-app-border bg-white py-16 text-center">
             <BookOpen className="mx-auto mb-3 h-12 w-12 text-slate-500" />
             <p className="text-sm text-slate-500">Aucune formation au catalogue pour le moment.</p>
@@ -246,8 +252,10 @@ export default function TrainingPage() {
                       >
                         <div className="space-y-2 p-5">
                           <p className="mb-2 text-xs font-bold uppercase tracking-wider text-slate-500">Sessions programmees</p>
-                          {sessionsLoading === course.id ? (
+                          {sessionsLoading[course.id] ? (
                             <p className="text-sm text-slate-500">Chargement des sessions...</p>
+                          ) : sessionsFailed[course.id] ? (
+                            <p role="alert">{messages.unavailable} <button className="underline" onClick={() => void toggleExpand(course.id, true)}>{messages.retry}</button></p>
                           ) : !sessions || sessions.length === 0 ? (
                             <p className="text-sm text-slate-500">Aucune session pour cette formation.</p>
                           ) : (

@@ -78,6 +78,11 @@ function mockApiRoutes() {
       return { json: async () => absencesPayload } as Response;
     }
 
+    if (method === 'PUT' && ['/absences/1/approve', '/absences/1/reject'].includes(url)) {
+      const status = url.endsWith('/approve') ? 'approved' : 'rejected';
+      return { json: async () => ({ data: { id: 1, status } }) } as Response;
+    }
+
     if (url === '/absences' && method === 'POST') {
       return { json: async () => ({ data: { id: 3 } }) } as Response;
     }
@@ -92,6 +97,7 @@ beforeAll(() => {
 
 beforeEach(() => {
   jest.clearAllMocks();
+  localStorage.setItem('auth_user', JSON.stringify({ role: 'manager' }));
   mockApiRoutes();
 });
 
@@ -115,7 +121,8 @@ describe('AbsencesPage (#5019)', () => {
       expect(mockedApiFetch).toHaveBeenCalledWith('/absences/1/approve', { method: 'PUT' })
     );
     // Statut mis à jour : plus d'action, badge approuvé.
-    expect((await screen.findAllByText('Approuvée')).length).toBeGreaterThan(0);
+    await waitFor(() => expect(screen.getAllByText('Approuvée')).toHaveLength(2));
+    expect(screen.queryByRole('button', { name: /Approuver/i })).toBeNull();
   });
 
   it('exige un motif avant de refuser (PUT /absences/{id}/reject avec rejected_reason)', async () => {
@@ -226,4 +233,21 @@ describe('AbsencesPage — formulaire de demande (#5693)', () => {
 
     expect(screen.getByRole('button', { name: /Demander/i })).toBeDisabled();
   });
+});
+
+it('ne propose pas au salarié de décider de sa propre absence', async () => {
+  localStorage.setItem('auth_user', JSON.stringify({ role: 'employee' }));
+  render(<AbsencesPage />);
+  await screen.findByText('En attente');
+  expect(screen.queryByRole('button', { name: /Approuver|Refuser/i })).toBeNull();
+});
+
+it('conserve la demande en attente si la réponse confirme une autre absence', async () => {
+  render(<AbsencesPage />);
+  const button = await screen.findByRole('button', { name: /Approuver/i });
+  mockedApiFetch.mockResolvedValueOnce({ json: async () => ({ data: { id: 2, status: 'approved' } }) } as Response);
+  await userEvent.click(button);
+  await screen.findByRole('alert');
+  expect(screen.getByText('En attente')).toBeInTheDocument();
+  expect(screen.getAllByText('Approuvée')).toHaveLength(1);
 });

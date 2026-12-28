@@ -1,5 +1,7 @@
 'use client';
 
+import { moduleMessages } from '@/lib/module-responses';
+
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import {
@@ -128,6 +130,8 @@ export default function ShowcaseModulePage() {
   const locale = getPreferredLocale();
   const c = useMemo(() => buildCopy(locale), [locale]);
 
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState('');
@@ -154,7 +158,7 @@ export default function ShowcaseModulePage() {
           await loadSections();
         }
       } catch {
-        if (!cancelled) setError(buildCopy(locale).errorGeneric);
+        if (!cancelled) setLoadFailed(true);
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -163,7 +167,7 @@ export default function ShowcaseModulePage() {
     return () => {
       cancelled = true;
     };
-  }, [locale, loadSections]);
+  }, [locale, loadSections, attempt]);
 
   const run = async (key: string, action: () => Promise<void>) => {
     setBusy(key);
@@ -260,6 +264,18 @@ export default function ShowcaseModulePage() {
   const removeItem = (section: ShowcaseSection, field: string, index: number) => {
     setDraftField(section, field, itemsOf(section, field).filter((_, i) => i !== index));
   };
+
+  if (loadFailed) {
+    return (
+      <ModulePageShell title={c.title} subtitle={c.subtitle}>
+        <div role="alert">{c.errorGeneric} <button className="underline" onClick={() => {
+          setLoadFailed(false);
+          setLoading(true);
+          setAttempt(value => value + 1);
+        }}>{moduleMessages[locale].retry}</button></div>
+      </ModulePageShell>
+    );
+  }
 
   if (loading) {
     return (

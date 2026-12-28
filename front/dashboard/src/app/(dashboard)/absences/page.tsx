@@ -1,10 +1,12 @@
 'use client';
 
+import { requireRows } from '@/lib/module-responses';
+
 import { useEffect, useMemo, useState } from 'react';
 import { CalendarPlus, Check, Loader2, X } from 'lucide-react';
 import { ApiError, apiFetch } from '@/lib/api-client';
 import { localDateInputValue } from '@/lib/date-input';
-import { getCopy, normalizeLocale } from '@/lib/i18n';
+import { getCopy, getStoredUser, normalizeLocale } from '@/lib/i18n';
 import { ModulePageShell } from '@/components/module-page-shell';
 import { Button } from '@/components/ui/Button';
 import { useVitrineLocale } from '@/modules/vitrine/lib/vitrine-locale';
@@ -56,6 +58,7 @@ export default function AbsencesPage() {
   const { locale } = useVitrineLocale();
   const appLocale = normalizeLocale(locale ?? 'fr');
   const labels = getCopy(appLocale).absences;
+  const canDecide = getStoredUser()?.role === 'manager';
 
   const [absences, setAbsences] = useState<AbsenceRecord[]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -90,7 +93,7 @@ export default function AbsencesPage() {
           return;
         }
 
-        setAbsences(Array.isArray(payload.data) ? payload.data : []);
+        setAbsences(requireRows(payload.data));
       } catch (err) {
         if (!active) {
           return;
@@ -125,7 +128,7 @@ export default function AbsencesPage() {
           return;
         }
 
-        setBalances(Array.isArray(payload.data) ? payload.data : []);
+        setBalances(requireRows(payload.data));
         setBalancesError(false);
       } catch {
         if (!active) {
@@ -166,7 +169,9 @@ export default function AbsencesPage() {
     return [...seen.values()];
   }, [balances, labels.typeFallback]);
 
-  const applyStatus = (id: number, status: string) => {
+  const applyDecision = async (response: Response, id: number, status: 'approved' | 'rejected') => {
+    const { data } = await response.json() as { data?: AbsenceRecord };
+    if (data?.id !== id || data.status !== status) throw new Error('Decision not confirmed');
     setAbsences((prev) => prev.map((a) => (a.id === id ? { ...a, status } : a)));
   };
 
@@ -174,8 +179,8 @@ export default function AbsencesPage() {
     setActionId(absence.id);
     setError(null);
     try {
-      await apiFetch(`/absences/${absence.id}/approve`, { method: 'PUT' });
-      applyStatus(absence.id, 'approved');
+      const response = await apiFetch(`/absences/${absence.id}/approve`, { method: 'PUT' });
+      await applyDecision(response, absence.id, 'approved');
     } catch (err) {
       setError(err instanceof ApiError ? err.message : labels.loadError);
     } finally {
@@ -196,11 +201,11 @@ export default function AbsencesPage() {
     setRejectError(null);
     try {
       // Contrat API : PUT /absences/{id}/reject — rejected_reason obligatoire (1-1000).
-      await apiFetch(`/absences/${rejectTarget.id}/reject`, {
+      const response = await apiFetch(`/absences/${rejectTarget.id}/reject`, {
         method: 'PUT',
         body: JSON.stringify({ rejected_reason: reason }),
       });
-      applyStatus(rejectTarget.id, 'rejected');
+      await applyDecision(response, rejectTarget.id, 'rejected');
       setRejectTarget(null);
       setRejectReason('');
     } catch (err) {
@@ -232,7 +237,7 @@ export default function AbsencesPage() {
     setSubmitting(true);
     setFormError(null);
     try {
-      await apiFetch('/absences', {
+      const created = await apiFetch('/absences', {
         method: 'POST',
         body: JSON.stringify({
           absence_type_id: typeId,
@@ -242,17 +247,24 @@ export default function AbsencesPage() {
         }),
       });
 
+      if (!(await created.json())?.data?.id) throw new Error('Creation not confirmed');
+
       setShowForm(false);
       setFormTypeId('');
       setFormStart('');
       setFormEnd('');
       setFormReason('');
       setSubmitted(true);
-      // Recharge la liste pour faire apparaître la demande en attente.
-      const response = await apiFetch('/absences', { _cacheBust: true });
-      const payload = await response.json() as AbsencesPayload;
-      setAbsences(Array.isArray(payload.data) ? payload.data : []);
       window.setTimeout(() => setSubmitted(false), 5000);
+      // La création est acquise même si la relecture échoue.
+      try {
+        const response = await apiFetch('/absences', { _cacheBust: true });
+        const payload = await response.json() as AbsencesPayload;
+        setAbsences(requireRows(payload.data));
+        setError(null);
+      } catch {
+        setError(labels.loadError);
+      }
     } catch (err) {
       setFormError(err instanceof ApiError ? err.message : labels.failure);
     } finally {
@@ -261,8 +273,8 @@ export default function AbsencesPage() {
   };
 
   const statusLabel = (status: string | undefined) => {
-    const key = STATUS_LABEL_KEY[status ?? ''] ?? 'statusPending';
-    return labels[key];
+    const key = STATUS_LABEL_KEY[status ?? ''];
+    return key ? labels[key] : '—';
   };
 
   return (
@@ -312,7 +324,7 @@ export default function AbsencesPage() {
             <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
             <span>{labels.loading}</span>
           </div>
-        ) : absences.length === 0 ? (
+        ) : error && !absences.length ? null : absences.length === 0 ? (
           <div className="px-6 py-8 text-sm text-slate-500">{labels.empty}</div>
         ) : (
           absences.map((absence) => {
@@ -334,7 +346,7 @@ export default function AbsencesPage() {
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-bold uppercase tracking-wider text-slate-600">
-                    {absence.days_count ?? 0} j
+                    {absence.days_count == null ? '—' : absence.days_count + ' j'}
                   </span>
                   <span
                     className={`rounded-full px-3 py-1 text-xs font-bold uppercase tracking-wider ${
@@ -347,7 +359,7 @@ export default function AbsencesPage() {
                   >
                     {statusLabel(absence.status)}
                   </span>
-                  {isPending && (
+                  {isPending && canDecide && (
                     <>
                       <Button
                         variant="primary"

@@ -1,5 +1,7 @@
 'use client';
 
+import { moduleMessages, requireRows } from '@/lib/module-responses';
+
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import {
   Archive,
@@ -134,6 +136,7 @@ export default function EmployeesPage() {
   const [employees, setEmployees] = useState<EmployeeRecord[]>([]);
   const [invitations, setInvitations] = useState<InvitationRecord[]>([]);
   const [departments, setDepartments] = useState<DepartmentRecord[]>([]);
+  const [departmentsFailed, setDepartmentsFailed] = useState(false);
   const [departmentsLoading, setDepartmentsLoading] = useState(true);
   const [meta, setMeta] = useState({ total: 0, page: 1, lastPage: 1 });
   const [loading, setLoading] = useState(true);
@@ -189,7 +192,7 @@ export default function EmployeesPage() {
 
     const response = await apiFetch(`/employees?${params.toString()}`, { _cacheBust: true });
     const payload = (await response.json()) as EmployeesPayload;
-    const list = Array.isArray(payload.data) ? payload.data : [];
+    const list = requireRows(payload.data);
     setEmployees(list);
     setMeta({
       total: payload.meta?.total ?? list.length,
@@ -219,11 +222,10 @@ export default function EmployeesPage() {
     try {
       const response = await apiFetch('/departments?per_page=100', { _cacheBust: true });
       const payload = (await response.json()) as DepartmentsPayload;
-      setDepartments(Array.isArray(payload.data) ? payload.data : []);
+      setDepartments(requireRows(payload.data));
+      setDepartmentsFailed(false);
     } catch {
-      // Un non-manager n'a pas accès aux départements : la liste reste vide,
-      // la page fonctionne malgré tout (saisie libre possible).
-      setDepartments([]);
+      setDepartmentsFailed(true);
     } finally {
       setDepartmentsLoading(false);
     }
@@ -557,7 +559,7 @@ export default function EmployeesPage() {
   return (
     <ModulePageShell
       title={i18nT(locale, 'employees.title')}
-      subtitle={i18nT(locale, 'employees.subtitle')}
+      subtitle={moduleMessages[locale].employees}
       icon={Users}
       accentClassName="bg-gradient-to-br from-rh-light via-white to-white"
     >
@@ -627,14 +629,14 @@ export default function EmployeesPage() {
           <p className="text-xs font-bold uppercase tracking-widest text-slate-500">
             {i18nT(locale, 'employees.total_team')}
           </p>
-          <p className="mt-3 text-4xl font-black text-slate-950">{loading ? '...' : meta.total}</p>
+          <p className="mt-3 text-4xl font-black text-slate-950">{loading ? '...' : error && !employees.length ? '—' : meta.total}</p>
         </div>
         <div className="rounded-2xl border border-app-border bg-white p-5 shadow-sm">
           <p className="text-xs font-bold uppercase tracking-widest text-slate-500">
             {i18nT(locale, 'dashboard.departments')}
           </p>
           <p className="mt-3 text-4xl font-black text-slate-950">
-            {departmentsLoading ? '...' : departments.length}
+            {departmentsLoading ? '...' : departmentsFailed ? '—' : departments.length}
           </p>
         </div>
       </section>
@@ -650,7 +652,9 @@ export default function EmployeesPage() {
         <div className="space-y-4 px-6 py-5">
           {departmentsLoading ? (
             <p className="text-sm text-slate-500">{i18nT(locale, 'employees.loading_short')}</p>
-          ) : departments.length === 0 ? (
+          ) : departmentsFailed ? (
+              <p role="alert">{moduleMessages[locale].unavailable} <button onClick={() => void loadDepartments()}>{moduleMessages[locale].retry}</button></p>
+            ) : departments.length === 0 ? (
             <p className="text-sm text-slate-500">{i18nT(locale, 'employees.empty_departments')}</p>
           ) : (
             <ul className="flex flex-wrap gap-2">
@@ -847,7 +851,7 @@ export default function EmployeesPage() {
         <div className="divide-y divide-app-border">
           {loading ? (
             <p className="px-6 py-8 text-sm text-slate-500">{i18nT(locale, 'employees.list_loading')}</p>
-          ) : employees.length === 0 ? (
+          ) : error && !employees.length ? null : employees.length === 0 ? (
             <p className="px-6 py-8 text-sm text-slate-500">{i18nT(locale, 'employees.empty_list')}</p>
           ) : (
             employees.map((employee) => {

@@ -1,5 +1,7 @@
 ﻿'use client';
 
+import { moduleMessages, pdfBlob, requireRows } from '@/lib/module-responses';
+
 import { useEffect, useState, useMemo, useCallback } from 'react';
 import { motion } from 'framer-motion';
 import { apiFetch } from '@/lib/api-client';
@@ -30,6 +32,9 @@ interface Contract {
 
 export default function ContractsPage() {
   const locale = getPreferredLocale();
+  const [failed, setFailed] = useState(false);
+  const [partial, setPartial] = useState(false);
+  const messages = moduleMessages[locale];
   const [contracts, setContracts] = useState<Contract[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
@@ -41,9 +46,11 @@ export default function ContractsPage() {
     try {
       const res = await apiFetch('/contracts');
       const data = await res.json();
-      setContracts(data.data || []);
+      setContracts(requireRows<Contract>(data.data));
+      setPartial(data.meta?.total > data.data.length || data.total > data.data.length);
+      setFailed(false);
     } catch {
-      // silently handle
+      setFailed(true);
     } finally {
       setLoading(false);
     }
@@ -61,7 +68,7 @@ export default function ContractsPage() {
   const stats = useMemo(() => ({
     active: contracts.filter(c => c.status === 'active').length,
     expiring: contracts.filter(c => {
-      if (!c.end_date) return false;
+      if (c.status !== 'active' || !c.end_date) return false;
       const diff = new Date(c.end_date).getTime() - Date.now();
       return diff > 0 && diff < 30 * 24 * 3600 * 1000;
     }).length,
@@ -83,7 +90,7 @@ export default function ContractsPage() {
   const downloadPdf = async (id: number) => {
     try {
       const res = await apiFetch(`/contracts/${id}/generate-pdf`);
-      const blob = await res.blob();
+      const blob = await pdfBlob(res);
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
@@ -91,7 +98,7 @@ export default function ContractsPage() {
       a.click();
       URL.revokeObjectURL(url);
     } catch {
-      setDownloadError('Téléchargement impossible. Réessayez plus tard.');
+      setDownloadError(messages.failed);
     }
   };
 
@@ -105,9 +112,11 @@ export default function ContractsPage() {
   return (
     <ModulePageShell
       title="Contrats"
-      subtitle="Gestion des contrats employés : suivi des statuts, échéances et export PDF, branchée directement sur l'API RH."
+      subtitle={moduleMessages[locale].contracts}
       accentClassName="bg-gradient-to-br from-rh-light via-white to-white"
     >
+      {failed && <div role="alert">{messages.unavailable} <button onClick={() => void loadContracts()}>{messages.retry}</button></div>}
+      {!failed && partial && <p>{messages.partial}</p>}
       {downloadError && (
         <div className="mb-4 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">
           <AlertTriangle className="h-4 w-4 shrink-0" />
@@ -126,7 +135,7 @@ export default function ContractsPage() {
             <div className={`mb-3 inline-flex h-10 w-10 items-center justify-center rounded-xl ${stat.accent}`}>
               <stat.icon className="h-5 w-5" />
             </div>
-            <p className="text-2xl font-black text-slate-950">{stat.value}</p>
+            <p className="text-2xl font-black text-slate-950">{failed || loading ? '—' : stat.value}</p>
             <p className="text-xs font-bold uppercase tracking-widest text-slate-500">{stat.label}</p>
           </motion.div>
         ))}
@@ -175,7 +184,7 @@ export default function ContractsPage() {
             <tbody className="divide-y divide-app-border">
               {loading ? (
                 <tr><td colSpan={6} className="px-6 py-10 text-center text-sm text-slate-500">Chargement des contrats...</td></tr>
-              ) : filtered.length === 0 ? (
+              ) : failed ? null : filtered.length === 0 ? (
                 <tr><td colSpan={6} className="px-6 py-10 text-center text-sm text-slate-500">Aucun contrat trouvé.</td></tr>
               ) : filtered.map(c => (
                 <tr key={c.id} className="transition-colors hover:bg-transparent/60">

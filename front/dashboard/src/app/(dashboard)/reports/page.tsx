@@ -1,5 +1,7 @@
 ﻿'use client';
 
+import { moduleMessages, pdfBlob } from '@/lib/module-responses';
+
 import { useState, useCallback } from 'react';
 import { motion } from 'framer-motion';
 import { apiFetch } from '@/lib/api-client';
@@ -143,12 +145,15 @@ export default function ReportsPage() {
       let extension: string;
       if (report.supportsPdf) {
         // Backend renders a real PDF for this report.
-        blob = await res.blob();
+        blob = await pdfBlob(res);
         extension = 'pdf';
       } else {
         // Backend returns JSON only (no PDF renderer exists for this report yet);
         // export the raw data as pretty-printed JSON instead of faking a PDF download.
         const json = await res.json();
+        if (!json || typeof json !== 'object' || json.error || json.success === false || json.ok === false) {
+          throw new Error('Invalid report response');
+        }
         blob = new Blob([JSON.stringify(json, null, 2)], { type: 'application/json' });
         extension = 'json';
       }
@@ -158,7 +163,7 @@ export default function ReportsPage() {
       a.download = `${report.id}-${new Date().toISOString().slice(0, 10)}.${extension}`;
       a.click();
       URL.revokeObjectURL(downloadUrl);
-      setResults(prev => ({ ...prev, [report.id]: { ok: true, message: i18nT(locale, 'reports.success') } }));
+      setResults(prev => ({ ...prev, [report.id]: { ok: true, message: moduleMessages[locale].download } }));
     } catch {
       setResults(prev => ({ ...prev, [report.id]: { ok: false, message: i18nT(locale, 'reports.error') } }));
     } finally {

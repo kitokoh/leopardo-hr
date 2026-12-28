@@ -1,18 +1,21 @@
 'use client';
 
+import { moduleMessages, requireRows } from '@/lib/module-responses';
+
 import { useCallback, useEffect, useState } from 'react';
 import { AlertTriangle, Inbox, RefreshCw } from 'lucide-react';
-import { apiFetch } from '@/lib/api-client';
+import { apiFetch, ApiError } from '@/lib/api-client';
 import { ModulePageShell } from '@/components/module-page-shell';
 import { t } from '@/lib/i18n/locale-catalog';
-import { getPreferredLocale } from '@/lib/i18n';
+import { getPreferredLocale, toIntlLocale } from '@/lib/i18n';
 
 interface CrmOpportunity {
   id: number;
   name: string;
   stage: string;
   amount: number | null;
-  expected_close_at: string | null;
+  currency?: string | null;
+  expected_close_date: string | null;
   pipeline_id: number | null;
   status: string;
 }
@@ -28,6 +31,8 @@ interface CrmOpportunity {
 export default function CrmPipelinePage() {
   const locale = getPreferredLocale();
   const [opportunities, setOpportunities] = useState<CrmOpportunity[]>([]);
+  const [page, setPage] = useState(1);
+  const [lastPage, setLastPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -35,21 +40,22 @@ export default function CrmPipelinePage() {
     setLoading(true);
     setError(null);
     try {
-      const res = await apiFetch('/crm/opportunities?per_page=100');
+      const res = await apiFetch('/crm/opportunities?per_page=100' + (page > 1 ? '&page=' + page : ''));
       if (res.status === 403 || res.status === 404) {
         setError('forbidden');
         setOpportunities([]);
 
         return;
       }
-      const body = (await res.json()) as { data?: CrmOpportunity[] };
-      setOpportunities(body.data ?? []);
-    } catch {
-      setError('network');
+      const body = (await res.json()) as { data?: CrmOpportunity[]; meta?: { last_page?: number } };
+      setLastPage(body.meta?.last_page ?? 1);
+      setOpportunities(requireRows(body.data));
+    } catch (err) {
+      setError(err instanceof ApiError && (err.status === 403 || err.status === 404) ? 'forbidden' : 'network');
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [page]);
 
   useEffect(() => {
     void loadOpportunities();
@@ -66,13 +72,16 @@ export default function CrmPipelinePage() {
 
   const byStage = (stageKey: string) => opportunities.filter((o) => (o.stage ?? 'prospecting') === stageKey);
 
-  const formatAmount = (amount: number | null) =>
-    amount == null ? '—' : new Intl.NumberFormat(locale === 'fr' ? 'fr-FR' : locale, { style: 'currency', currency: 'EUR' }).format(amount);
+  const formatAmount = ({ amount, currency }: CrmOpportunity) => {
+    if (amount == null || !Number.isFinite(Number(amount))) return '—';
+    return new Intl.NumberFormat(toIntlLocale(locale), currency && /^[a-z]{3}$/i.test(currency)
+      ? { style: 'currency', currency, currencyDisplay: 'code' } : {}).format(amount);
+  };
 
   return (
     <ModulePageShell
       title={t(locale, 'crm.pipeline.title')}
-      subtitle={t(locale, 'crm.pipeline.subtitle')}
+      subtitle={moduleMessages[locale].pipeline}
       accentClassName="from-violet-500/10 via-white/40 to-purple-500/10"
     >
       {loading && (
@@ -85,7 +94,7 @@ export default function CrmPipelinePage() {
       {!loading && error === 'forbidden' && (
         <div className="flex items-center justify-center gap-3 rounded-3xl border border-white/20 bg-white/70 p-10 text-amber-600 shadow-premium backdrop-blur-xl">
           <AlertTriangle className="h-6 w-6" />
-          <p className="text-sm font-medium">{t(locale, 'crm.featureLocked')}</p>
+          <p className="text-sm font-medium">{moduleMessages[locale].denied}</p>
         </div>
       )}
 
@@ -117,10 +126,10 @@ export default function CrmPipelinePage() {
                 {byStage(stage.key).map((opportunity) => (
                   <div key={opportunity.id} className="rounded-xl border border-slate-100 bg-white p-3 shadow-sm">
                     <p className="text-sm font-semibold text-slate-800">{opportunity.name}</p>
-                    <p className="mt-1 text-xs font-bold text-slate-600">{formatAmount(opportunity.amount)}</p>
-                    {opportunity.expected_close_at && (
+                    <p className="mt-1 text-xs font-bold text-slate-600">{formatAmount(opportunity)}</p>
+                    {opportunity.expected_close_date && (
                       <p className="mt-1 text-xs text-slate-500">
-                        {new Date(opportunity.expected_close_at).toLocaleDateString()}
+                        {new Date(opportunity.expected_close_date).toLocaleDateString(toIntlLocale(locale), { timeZone: 'UTC' })}
                       </p>
                     )}
                   </div>
@@ -145,6 +154,13 @@ export default function CrmPipelinePage() {
             {t(locale, 'crm.refresh')}
           </button>
         </div>
+      )}
+      {lastPage > 1 && (
+        <nav className="flex justify-center gap-4">
+          <button disabled={loading || page <= 1} onClick={() => setPage(page - 1)}>{moduleMessages[locale].previous}</button>
+          <span aria-live="polite">{page} / {lastPage}</span>
+          <button disabled={loading || page >= lastPage} onClick={() => setPage(page + 1)}>{moduleMessages[locale].next}</button>
+        </nav>
       )}
     </ModulePageShell>
   );

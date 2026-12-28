@@ -160,6 +160,16 @@ describe('Mur de caméras (BC-19, #7425)', () => {
     await userEvent.click(screen.getByText('Tester le flux'));
     expect(await screen.findByText('Proxy vidéo indisponible : réessayez plus tard.')).toBeInTheDocument();
 
+    // Une réponse HTTP 200 ne suffit pas à confirmer la connexion.
+    mockedApiFetch.mockResolvedValueOnce(jsonResponse({ data: { ok: true, skipped: true } }, 200));
+    await userEvent.click(screen.getByText('Tester le flux'));
+    expect(await screen.findByText('Test ignoré sur cet environnement')).toBeInTheDocument();
+    expect(screen.queryByText('Flux RTSP joignable')).toBeNull();
+
+    mockedApiFetch.mockResolvedValueOnce(jsonResponse({ data: {} }, 200));
+    await userEvent.click(screen.getByText('Tester le flux'));
+    expect(await screen.findByText('Connexion au flux impossible.')).toBeInTheDocument();
+
     // 4. Succès.
     mockedApiFetch.mockResolvedValueOnce(jsonResponse({ data: { ok: true, duration_ms: 42 } }, 200));
     await userEvent.click(screen.getByText('Tester le flux'));
