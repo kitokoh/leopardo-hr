@@ -195,7 +195,10 @@ class TravelRouteApiTest extends TestCase
         $this->principal($company);
 
         $routeId = app(TenantManager::class)->withinTenant($company, function (): int {
-            return TravelRoute::factory()->create()->id;
+            return TravelRoute::factory()->create([
+                'origin_city_id' => TravelCity::factory()->create(['name' => 'Pagination Route Origin'])->id,
+                'destination_city_id' => TravelCity::factory()->create(['name' => 'Pagination Route Destination'])->id,
+            ])->id;
         });
 
         $expectedIds = app(TenantManager::class)->withinTenant($company, function () use ($routeId): array {
