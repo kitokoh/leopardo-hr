@@ -133,9 +133,19 @@ Nouvelle mesure en lecture seule (28 décembre 2026) sur le conteneur partagé
 `leopardo-api`, déjà démarré — ce n’était pas un démarrage à froid du checkout
 courant : Docker l’indiquait `running/healthy`; le premier `/up` a répondu 200
 en 37,335 s, le suivant en 21,424 s, et `/api/v1/health/ready` a expiré après
-60,003 s sans réponse HTTP. Aucun conteneur ni aucune donnée n’a été modifié.
-Cette mesure confirme la lenteur et sépare le TCP de la readiness, mais ne
-détermine pas pourquoi les dépendances n’ont pas répondu.
+60,003 s sans réponse HTTP. L’inspection Compose a ensuite montré que les
+conteneurs PostgreSQL et Redis requis étaient arrêtés : **healthy TCP sur l’API
+ne veut pas dire ready quand ses dépendances sont arrêtées**. Redis est
+maintenant sain; PostgreSQL est encore en reprise et synchronise son répertoire
+de données après plusieurs jours d’arrêt. Il faut attendre son état **healthy**
+avant de refaire le GET readiness. Les conteneurs existants ont été démarrés
+sans migration, suppression de volume ni commande de modification des données.
+
+Pour un checkout existant où `docker compose ps --all api postgres redis`
+montre les dépendances arrêtées, démarrez seulement les services manquants avec
+`docker compose start postgres redis`, attendez l’état **healthy** de
+PostgreSQL, puis reprenez la mesure HTTP. N’utilisez pas `down -v` pour ce
+diagnostic.
 
 ### Migration d'un poste dev existant (issues #7996 / #8018)
 
