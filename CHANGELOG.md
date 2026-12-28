@@ -6,6 +6,7 @@ Toutes les évolutions notables de ce projet sont documentées dans ce fichier.
 ### Admin voyage
 
 - #10801 — L’onglet Annonces importe le composant `TravelAdvertsView.vue` existant; la référence à l’ancien fichier absent est supprimée.
+- #10835 — Le test de pagination des étapes de voyage utilise des villes distinctes et reproductibles pour éviter les collisions de noms aléatoires.
 
 ### Référentiels RH
 
@@ -43,6 +44,7 @@ Toutes les évolutions notables de ce projet sont documentées dans ce fichier.
 
 ### CI et dépendances de développement
 
+- L’audit Composer PHP verrouillé passe à `league/commonmark` 2.12.0, `egulias/email-validator` 4.0.7 et `masterminds/html5` 2.13.1 pour corriger les avis GHSA-5gh6-chcf-gvwv, GHSA-gqww-hx7q-rvqm, GHSA-8fc8-4g95-gg3h et GHSA-qx53-78cf-2vg2.
 - #10803 — `nesbot/carbon` passe de 3.16.1 à 3.17.0 pour corriger les deux avis CPU (GHSA-5cvh-686p-h46c et GHSA-3hfg-7jjg-93f8); l’audit Composer verrouillé est vert.
 - #9981 — Le plafond documentaire compte les fichiers actifs; les 195 documents historiques restent dans l’inventaire sans consommer ce plafond. La mesure main est de 1 747 actifs sur 1 942 fichiers Markdown.
 - #10764 — Les smokes Khedma et des sept vitrines comptent le chrome public marqué, pas les balises `<header>` / `<footer>` du contenu. Le smoke local Gvoyage vérifie aussi `/` et `/billets` avant publication; les duplications restent bloquantes.
