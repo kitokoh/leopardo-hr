@@ -8,8 +8,8 @@ Ce plan ne déclenche aucun déploiement.
 ### Mise à jour — 28 décembre 2026
 
 - La PR #10820 est fusionnée dans `main` (`21b5c7d611bc2adc32742280422f965c68699cf8`). Elle livre la configuration commerciale Verinox dans la console d’administration : vendeur, pays, tarif annuel TRY et confirmation explicite de la politique fiscale. Le checkout reste fermé; #10665 et #10666 restent ouvertes pour les règles financières et l’encaissement réel.
-- Le conteneur partagé `leopardo-api` apparaît `running/healthy` dans Docker lors d’une inspection en lecture seule. Le premier `/up` a répondu 200 en 37,335 s, le suivant en 21,424 s, et `/api/v1/health/ready` a expiré après 60,003 s sans réponse HTTP. Il ne s’agissait pas d’un démarrage à froid de ce checkout; aucun conteneur ni aucune donnée n’a été modifié.
-- Le guide `DEVELOPMENT.md` distingue maintenant la sonde TCP, `/up`, `/api/v1/health/live` et `/api/v1/health/ready`, et reprend les mesures du 26 et du 28 décembre. L’issue #10775 reste ouverte : la mesure du 28 confirme la lenteur, mais pas son origine; il faut mesurer un démarrage à froid isolé et identifier pourquoi la readiness partagée expire avant de modifier les sondes ou de déclarer l’API prête.
+- Le conteneur partagé `leopardo-api` apparaît `running/healthy` dans Docker; le premier `/up` a répondu 200 en 37,335 s, le suivant en 21,424 s, et `/api/v1/health/ready` a expiré après 60,003 s. Il ne s’agissait pas d’un démarrage à froid de ce checkout. L’inspection Compose a montré PostgreSQL et Redis arrêtés. Après autorisation, leurs conteneurs existants ont été démarrés sans migration ni suppression de volume; Redis est sain et PostgreSQL effectue encore le `fsync` de reprise après son arrêt du 22 décembre.
+- Le guide `DEVELOPMENT.md` distingue maintenant les sondes, les dépendances arrêtées et la séquence sûre pour reprendre la mesure. #10775 reste ouverte jusqu’à l’état healthy de PostgreSQL et au nouveau contrôle readiness; aucun seuil ni healthcheck n’a été modifié.
 
 ### Réconciliation des fusions et des bloqueurs — 26 décembre 2026
 
