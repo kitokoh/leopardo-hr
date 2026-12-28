@@ -79968,7 +79968,7 @@ paths:
       tags: [TravelAgency]
       summary: GET /travel/quizzes/{travelQuiz}
       description: |
-        Route de la verticale documentee par #eval-2026-11-23. Tenant-scoped : le `company_id` est resolu depuis le token, jamais depuis la requete. Un identifiant appartenant a un autre tenant repond 404 (jamais 403, pour ne pas divulguer son existence).
+        Tenant-scoped : le `company_id` est resolu depuis le token, jamais depuis la requete. Un quiz d'un autre tenant repond 404. La réponse contient la liste complète des questions ordonnées, sans `correct_option_index`, dans la limite de 50 questions.
       security:
       - BearerAuth: []
       parameters:
@@ -80017,7 +80017,7 @@ paths:
       tags: [TravelAgency]
       summary: POST /travel/quizzes/{travelQuiz}/participate
       description: |
-        Route de la verticale documentee par #eval-2026-11-23. Tenant-scoped : le `company_id` est resolu depuis le token, jamais depuis la requete. Un identifiant appartenant a un autre tenant repond 404 (jamais 403, pour ne pas divulguer son existence).
+        Tenant-scoped : le `company_id` est resolu depuis le token, jamais depuis la requete. Un quiz d'un autre tenant repond 404. Une participation transmet toutes les réponses du quiz dans une mutation; le quiz accepte au plus 50 questions et la requête de participation au plus 50 réponses.
       security:
       - BearerAuth: []
       parameters:
@@ -80143,7 +80143,8 @@ paths:
       summary: Lister les questions d'un quiz
       description: |-
         Reserve aux roles manager (`principal`, `rh`). Tenant-scoped strict
-        (cross-tenant -> 404 sur, jamais 403).
+        (cross-tenant -> 404 sur, jamais 403). Renvoie la liste complète des
+        questions ordonnées, avec les bonnes réponses, dans la limite de 50.
       security:
       - BearerAuth: []
       responses:
@@ -80160,7 +80161,7 @@ paths:
       tags: [TravelAgency]
       summary: POST /travel/quizzes/{travelQuiz}/questions
       description: |
-        Route de la verticale documentee par #eval-2026-11-23. Tenant-scoped : le `company_id` est resolu depuis le token, jamais depuis la requete. Un identifiant appartenant a un autre tenant repond 404 (jamais 403, pour ne pas divulguer son existence).
+        Tenant-scoped : le `company_id` est resolu depuis le token, jamais depuis la requete. L'ajout est sérialisé sur le quiz et refuse toute question au-delà de 50, limite nécessaire pour que la participation puisse transmettre le jeu complet de réponses.
       security:
       - BearerAuth: []
       parameters:

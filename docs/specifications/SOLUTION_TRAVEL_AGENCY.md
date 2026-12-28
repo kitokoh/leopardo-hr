@@ -732,7 +732,9 @@ rejouables.
 
 - Quiz & jeu-concours : `travel_quizzes`/`travel_quiz_questions`/
   `travel_quiz_participations` ; notation serveur, participation unique par
-  (quiz, email), la bonne réponse n'est jamais exposée.
+  (quiz, email), la bonne réponse n'est jamais exposée. Un quiz contient au
+  plus 50 questions, cohérent avec la limite de 50 réponses par participation;
+  l'ajout concurrent est sérialisé sur le quiz.
 - Annonces payantes : référentiels `travel_advert_types`/`travel_advert_positions`
   (code unique par tenant), grille `travel_advert_prices` (minor units, devise
   tenant), `travel_adverts` — prix calculé serveur, paiement idempotent,
