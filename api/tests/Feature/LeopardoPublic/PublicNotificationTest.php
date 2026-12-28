@@ -39,6 +39,7 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
+use Psr\Log\LoggerInterface;
 use Symfony\Component\Mailer\Transport\Smtp\EsmtpTransport;
 use Symfony\Component\Mime\Email;
 use Tests\RefreshTenantDatabase;
@@ -494,9 +495,11 @@ class PublicNotificationTest extends TestCase
         ])->save();
         $notice = $this->verinoxSupportNotice($this->client);
 
+        /** @var VerinoxNotificationPreferenceReader&\Mockery\MockInterface $preferences */
         $preferences = \Mockery::mock(VerinoxNotificationPreferenceReader::class);
         $preferences->shouldReceive('supportWhatsAppEnabled')
             ->once()->with((int) $this->client->id)->andReturn(true);
+        /** @var PlatformWhatsAppSender&\Mockery\MockInterface $sender */
         $sender = \Mockery::mock(PlatformWhatsAppSender::class);
         $sender->shouldReceive('sendToPhone')
             ->once()
@@ -530,9 +533,11 @@ class PublicNotificationTest extends TestCase
             'phone_e164' => '+15555550124',
             'phone_verified_at' => now(),
         ])->save();
+        /** @var VerinoxNotificationPreferenceReader&\Mockery\MockInterface $preferences */
         $preferences = \Mockery::mock(VerinoxNotificationPreferenceReader::class);
         $preferences->shouldReceive('supportWhatsAppEnabled')
             ->once()->with((int) $this->client->id)->andReturn(true);
+        /** @var PlatformWhatsAppSender&\Mockery\MockInterface $sender */
         $sender = \Mockery::mock(PlatformWhatsAppSender::class);
         $sender->shouldNotReceive('sendToPhone');
 
@@ -547,10 +552,12 @@ class PublicNotificationTest extends TestCase
             'phone_verified_at' => now(),
         ])->save();
         $notice = $this->verinoxSupportNotice($this->client);
-        $ticketId = (string) $notice->data['ticket_id'];
+        $ticketId = (string) ($notice->data['ticket_id'] ?? '');
+        /** @var VerinoxNotificationPreferenceReader&\Mockery\MockInterface $preferences */
         $preferences = \Mockery::mock(VerinoxNotificationPreferenceReader::class);
         $preferences->shouldReceive('supportWhatsAppEnabled')
             ->twice()->with((int) $this->client->id)->andReturn(true, false);
+        /** @var PlatformWhatsAppSender&\Mockery\MockInterface $sender */
         $sender = \Mockery::mock(PlatformWhatsAppSender::class);
         $sender->shouldReceive('sendToPhone')
             ->once()
@@ -562,7 +569,19 @@ class PublicNotificationTest extends TestCase
             (int) $notice->id,
             '+15555550123',
         );
-        Log::spy();
+        /** @var LoggerInterface&\Mockery\MockInterface $logger */
+        $logger = \Mockery::mock(LoggerInterface::class);
+        $logger->shouldReceive('warning')->once()->with(
+            'Verinox support WhatsApp delivery did not complete.',
+            \Mockery::on(function (array $context) use ($ticketId): bool {
+                $encoded = json_encode($context, JSON_THROW_ON_ERROR);
+
+                return array_keys($context) === ['user_id', 'notification_id', 'status']
+                    && ! str_contains($encoded, '+15555550123')
+                    && ! str_contains($encoded, $ticketId);
+            }),
+        );
+        Log::swap($logger);
 
         try {
             $job->handle($preferences, $sender);
@@ -575,16 +594,6 @@ class PublicNotificationTest extends TestCase
         // is read before the sender can contact the provider a second time.
         $job->handle($preferences, $sender);
 
-        Log::shouldHaveReceived('warning')->once()->with(
-            'Verinox support WhatsApp delivery did not complete.',
-            \Mockery::on(function (array $context) use ($ticketId): bool {
-                $encoded = json_encode($context, JSON_THROW_ON_ERROR);
-
-                return array_keys($context) === ['user_id', 'notification_id', 'status']
-                    && ! str_contains($encoded, '+15555550123')
-                    && ! str_contains($encoded, $ticketId);
-            }),
-        );
     }
 
     public function test_whatsapp_job_drops_missing_foreign_and_wrong_type_notices(): void
@@ -600,8 +609,10 @@ class PublicNotificationTest extends TestCase
         $foreign = $this->verinoxSupportNotice($this->otherClient);
         $wrongType = $this->verinoxSupportNotice($this->client, PublicNotification::TYPE_ACTIVITY_STATUS);
 
+        /** @var VerinoxNotificationPreferenceReader&\Mockery\MockInterface $preferences */
         $preferences = \Mockery::mock(VerinoxNotificationPreferenceReader::class);
         $preferences->shouldNotReceive('supportWhatsAppEnabled');
+        /** @var PlatformWhatsAppSender&\Mockery\MockInterface $sender */
         $sender = \Mockery::mock(PlatformWhatsAppSender::class);
         $sender->shouldNotReceive('sendToPhone');
 
@@ -622,8 +633,10 @@ class PublicNotificationTest extends TestCase
             'phone_verified_at' => now(),
         ])->save();
         $notice = $this->verinoxSupportNotice($this->client);
+        /** @var VerinoxNotificationPreferenceReader&\Mockery\MockInterface $preferences */
         $preferences = \Mockery::mock(VerinoxNotificationPreferenceReader::class);
         $preferences->shouldNotReceive('supportWhatsAppEnabled');
+        /** @var PlatformWhatsAppSender&\Mockery\MockInterface $sender */
         $sender = \Mockery::mock(PlatformWhatsAppSender::class);
         $sender->shouldNotReceive('sendToPhone');
 
