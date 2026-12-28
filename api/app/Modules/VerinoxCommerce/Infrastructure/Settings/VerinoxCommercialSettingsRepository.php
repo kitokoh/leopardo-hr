@@ -33,10 +33,18 @@ final class VerinoxCommercialSettingsRepository
         $available = Schema::hasTable('public.platform_settings');
         $offer = $this->readOffer();
         $missing = [];
-        if ($offer['seller_legal_name'] === null) $missing[] = 'seller_legal_name';
-        if ($offer['seller_country_code'] === null) $missing[] = 'seller_country_code';
-        if ($offer['annual_price_minor'] === null) $missing[] = 'annual_price_minor';
-        if (! $offer['tax_policy_confirmed']) $missing[] = 'tax_policy_confirmation';
+        if ($offer['seller_legal_name'] === null) {
+            $missing[] = 'seller_legal_name';
+        }
+        if ($offer['seller_country_code'] === null) {
+            $missing[] = 'seller_country_code';
+        }
+        if ($offer['annual_price_minor'] === null) {
+            $missing[] = 'annual_price_minor';
+        }
+        if (! $offer['tax_policy_confirmed']) {
+            $missing[] = 'tax_policy_confirmation';
+        }
 
         return [
             'settings_available' => $available,
@@ -59,7 +67,7 @@ final class VerinoxCommercialSettingsRepository
     }
 
     /**
-     * @param array{seller_legal_name: string|null, seller_country_code: string|null, annual_price_minor: int|null, selected_gateway: string|null, tax_policy_confirmed: bool} $input
+     * @param  array{seller_legal_name: string|null, seller_country_code: string|null, annual_price_minor: int|null, selected_gateway: string|null, tax_policy_confirmed: bool}  $input
      * @return array{changed: bool, previous: array<string, mixed>, current: array<string, mixed>}
      */
     public function put(array $input, ?int $actorId): array
@@ -111,12 +119,16 @@ final class VerinoxCommercialSettingsRepository
     private function readOffer(): array
     {
         try {
-            if (! Schema::hasTable('public.platform_settings')) return self::DEFAULT_OFFER;
+            if (! Schema::hasTable('public.platform_settings')) {
+                return self::DEFAULT_OFFER;
+            }
             $raw = DB::table('public.platform_settings')->where('key', self::KEY)->value('value');
             if (is_string($raw)) {
                 $raw = json_decode($raw, true);
             }
-            if (! is_array($raw)) return self::DEFAULT_OFFER;
+            if (! is_array($raw)) {
+                return self::DEFAULT_OFFER;
+            }
 
             return [
                 'seller_legal_name' => is_string($raw['seller_legal_name'] ?? null) && trim($raw['seller_legal_name']) !== '' ? trim($raw['seller_legal_name']) : null,

@@ -6,7 +6,6 @@ namespace Tests\Feature\VerinoxCommerce;
 
 use App\Core\Auth\Domain\Models\AuditLog;
 use App\Core\Tenant\Domain\Models\SuperAdmin;
-use App\Modules\VerinoxCommerce\Infrastructure\Settings\VerinoxCommercialSettingsRepository;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Laravel\Sanctum\Sanctum;
