@@ -5,6 +5,40 @@
 
 ## Journal des mises à jour de surface (`front/mobile_apps/`)
 
+- **2026-12-28 (PR #10819 — espace client Verinox et contrat de facturation)** —
+  l’app `verinox_customer` et la console web partagent les règles de dates et de
+  montants du workspace client. La suite `front/mobile_apps/verinox_customer/test/customer_workspace_test.dart`
+  couvre la sélection du compte avant chargement, les dates de renouvellement et
+  d’échéance, les totaux TRY en unités mineures, les quotas, l’absence de fausses
+  factures quand la facturation n’est pas configurée, ainsi que la création d’un
+  ticket de support avec validation locale et même clé d’idempotence après une
+  réponse temporaire en erreur. Elle vérifie aussi qu’une session expirée retire
+  les routes privées sans effacer une session plus récente.
+
+  La recette web correspondante est `front/web/verinox-console-app/scripts/smoke-workspace.mjs`.
+  Elle vérifie l’accès propriétaire au bon compte, le refus des comptes sans rôle
+  propriétaire, le filtrage des champs privés, le comportement fail-closed des
+  réponses API et la parité des dates et montants via
+  `front/fixtures/verinox-workspace.json`.
+
+  **Scénarios manuels de non-régression** (avec deux comptes de test distincts) :
+
+  1. Ouvrir successivement les deux comptes et vérifier que services, boîtes
+     mail, quotas et factures restent propres au compte sélectionné ; un membre
+     sans rôle propriétaire ne doit pas lire le workspace du propriétaire.
+  2. Comparer dans le web et l’app les dates de renouvellement et d’échéance,
+     ainsi que le total TRY ; la date de paiement ne doit pas remplacer la date
+     limite de la facture.
+  3. Envoyer une demande de support après une réponse temporaire en erreur : le
+     rejeu conserve la même clé et le compte de destination. Une réponse 401 doit
+     fermer l’espace privé et demander une nouvelle connexion.
+  4. Sans fournisseur de facturation configuré, vérifier que l’écran explique
+     l’indisponibilité et ne fabrique ni facture ni enregistrement de paiement.
+
+  **Mesure CI attendue** : `Analyze verinox_customer`, `Build Debug
+  verinox_customer`, la suite Flutter ciblée et les contrôles Verinox Web sur le
+  SHA de la PR. Un test local du seul workspace ne remplace pas le build Android.
+
 - **2026-12-20 (PR #10631 — parcours publics Événements et Cagnottes)** — `leopardo_public` expose désormais les pages d’événements, la réservation de billets et le parcours natif de cagnotte. La reprise d’une contribution réutilise la même clé d’idempotence côté API et vitrine web. Scénarios à valider sur le SDK Flutter 3.50 : `Analyze leopardo_public` doit compiler les deux écrans et leurs tests ; `Build Debug leopardo_public` doit produire l’APK. Le flux web cagnotte est couvert par `front/web/src/app/cagnottes/__tests__/cagnotte-page.test.tsx`; les tests API Fundraising couvrent l’idempotence et les rejouabilités. La machine locale Flutter 3.29 ne satisfait pas la toolchain requise : le verdict Dart/Android doit donc venir des jobs CI sur le commit de la PR.
 
 - **2026-12-11 (PR #10515 — identités des vitrines)** — les noms officiels
