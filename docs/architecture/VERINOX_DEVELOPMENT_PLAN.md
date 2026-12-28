@@ -2,8 +2,17 @@
 
 État initial vérifié le 24 décembre 2026 à 11:15 UTC dans le panneau Verinox, le dépôt, les contrôles DNS et GitHub.
 Le registre initial #10703 a été livré par la PR #10704 et l’issue est fermée. Le suivi fonctionnel continue dans #10702 et les issues liées ci-dessous.
-Dernière réconciliation des fusions et des CI GitHub : 26 décembre 2026, 11:21 UTC.
+Dernière réconciliation des fusions, sondes publiques et recette locale : 28 décembre 2026, 05:24 UTC.
 Ce plan ne déclenche aucun déploiement.
+
+### Réconciliation opérationnelle — 28 décembre 2026, 05:24 UTC
+
+- La tête `main` est `3bd13799bbf3013e70441967059565a4ac4270d3` (#10816). La PR #10779 a été fusionnée le 26 décembre à 13:56 UTC et #10777 est fermée; la phrase plus bas qui les dit ouvertes est un instantané antérieur, pas leur état actuel.
+- Sondes VDS, lecture seule : `GET /api/v1/health` a répondu HTTP 200, `status=ok`, version `4.35.8` (9,7 s); `GET /api/v1/health/ready` a répondu HTTP 200, `status=ok` (5,3 s). La réponse publique n’expose pas le digest de l’image; le SHA déployé n’est donc pas prouvé.
+- Render développement B n’a pas répondu à `GET /api/v1/health` dans la fenêtre de 15 s. Aucun parcours authentifié ni test synthétique n’a été exécuté.
+- Le relevé local historique du 26 décembre reste la seule mesure de `/up` et `/health/ready`. Le moteur Docker ne répondait pas dans la session du 28 décembre; le guide racine `DEVELOPMENT.md` reçoit dans la PR #10819 une procédure GET non destructive et une distinction explicite moteur/TCP/readiness. Aucun healthcheck Compose ni volume n’a été modifié.
+- Le smoke candidat de Gvoyage vérifie une navigation publique, un `<main>` et un pied de page sur `/` et `/billets` : run GitHub `52229568755`, SHA PR `652db1387e0d752f7fc945409d71cc91a5cb9cc2`. Ce contrôle du candidat ne remplace pas le contrôle du Worker publié; aucune publication n’a été lancée et la mesure live du 26 décembre reste la dernière.
+- #10721 demeure ouverte : version/digest et parcours synthétiques ne sont pas complètement établis. #10645 demeure ouverte : le chrome du candidat est gardé, mais la recette persistée Zeat/Gvoyage exige une cible de test joignable. #10775 est liée à la PR #10819 pour la documentation du diagnostic local.
 
 ### Réconciliation des fusions et des bloqueurs — 26 décembre 2026
 
