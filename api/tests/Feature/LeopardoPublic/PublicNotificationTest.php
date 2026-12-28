@@ -26,12 +26,17 @@ use App\Modules\RestaurantManager\Domain\Models\RestaurantOrderItem;
 use App\Modules\RestaurantManager\Domain\Models\RestaurantProduct;
 use App\Modules\RestaurantManager\Domain\Models\RestaurantTaxRate;
 use App\Modules\VerinoxCommerce\Interfaces\Api\V1\Controllers\VerinoxNotificationPreferenceController;
+use App\Shared\Contracts\Notification\PlatformSmtpCredentialsProvider;
 use App\Shared\Contracts\Notification\PublicClientNotifier;
+use App\Shared\Services\OutboundSmtpTransportFactory;
+use Illuminate\Mail\Mailables\Address;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Route;
+use Symfony\Component\Mailer\Transport\Smtp\EsmtpTransport;
+use Symfony\Component\Mime\Email;
 use Tests\RefreshTenantDatabase;
 use Tests\TestCase;
 
@@ -190,6 +195,7 @@ class PublicNotificationTest extends TestCase
 
     public function test_a_verified_verinox_customer_gets_one_generic_email_for_a_support_reply(): void
     {
+        Bus::fake([SendVerinoxSupportReplyViaPlatformSmtpJob::class]);
         Mail::fake();
         config([
             'services.verinox.mail_from_address' => 'support@verinox.test',
@@ -204,8 +210,19 @@ class PublicNotificationTest extends TestCase
         $this->assertTrue($service->notifyVerinoxSupportReply((int) $this->client->id, $accountId, $ticketId, 8801));
         $this->assertTrue($service->notifyVerinoxSupportReply((int) $this->client->id, $accountId, $ticketId, 8801));
 
-        Mail::assertQueuedCount(1);
-        Mail::assertQueued(VerinoxSupportReplyMail::class, function (VerinoxSupportReplyMail $mail) use ($accountId): bool {
+        $job = Bus::dispatched(SendVerinoxSupportReplyViaPlatformSmtpJob::class)->sole();
+        $this->assertInstanceOf(SendVerinoxSupportReplyViaPlatformSmtpJob::class, $job);
+        $this->assertSame('emails', $job->queue);
+        $this->assertTrue($job->afterCommit);
+        $this->assertSame((int) $this->client->id, $job->clientId);
+        $this->app->call([$job, 'handle']);
+        Mail::assertNothingQueued();
+        Mail::assertSentCount(1);
+        Mail::assertSent(VerinoxSupportReplyMail::class, function (VerinoxSupportReplyMail $mail) use ($accountId): bool {
+            $this->assertTrue($mail->hasTo($this->client->email));
+            $from = $mail->envelope()->from;
+            $this->assertInstanceOf(Address::class, $from);
+            $this->assertSame('support@verinox.test', $from->address);
             $this->assertSame('https://panel.verinox.test/hesap/'.$accountId, $mail->portalUrl);
             $this->assertStringContainsString('réponse', mb_strtolower($mail->title));
             $this->assertStringNotContainsString('@', $mail->body);
@@ -213,6 +230,61 @@ class PublicNotificationTest extends TestCase
 
             return true;
         });
+    }
+
+    public function test_delayed_support_email_never_uses_stale_identity_or_consent(): void
+    {
+        Mail::fake();
+        Bus::fake([SendVerinoxSupportReplyViaPlatformSmtpJob::class]);
+        config([
+            'services.verinox.mail_from_address' => 'support@verinox.test',
+            'services.verinox.console_url' => 'https://panel.verinox.test',
+        ]);
+        $service = $this->app->make(PublicNotificationService::class);
+        $this->assertTrue($service->notifyVerinoxSupportReply(
+            (int) $this->client->id,
+            'cb368a45-d47a-4d8e-98ab-cfe9dfc774b4',
+            'f55320c3-0ca6-412b-9eaf-4a4d11772e19',
+            8861,
+        ));
+        $job = Bus::dispatched(SendVerinoxSupportReplyViaPlatformSmtpJob::class)->sole();
+        $this->assertInstanceOf(SendVerinoxSupportReplyViaPlatformSmtpJob::class, $job);
+        $provider = $this->createMock(PlatformSmtpCredentialsProvider::class);
+        $provider->expects($this->never())->method('current');
+        $run = fn () => $this->app->call([$job, 'handle'], ['credentialsProvider' => $provider]);
+
+        DB::table('verinox_notification_preferences')->insert([
+            'user_id' => $job->clientId, 'support_email_enabled' => false,
+            'created_at' => now(), 'updated_at' => now(),
+        ]);
+        $run();
+        DB::table('verinox_notification_preferences')->where('user_id', $job->clientId)->update(['support_email_enabled' => true]);
+        $this->client->forceFill(['email' => 'replacement@example.test', 'email_verified_at' => now()])->save();
+        $run();
+        $this->client->forceFill(['email' => $job->recipient, 'email_verified_at' => null])->save();
+        $run();
+        $this->client->forceFill(['email_verified_at' => now(), 'deletion_requested_at' => now()])->save();
+        $run();
+        $this->client->forceFill(['deletion_requested_at' => null, 'status' => 'inactive'])->save();
+        $run();
+        $this->client->forceFill(['status' => 'active'])->save();
+        $this->assertDatabaseHas('public_notifications', ['id' => $job->notificationId, 'user_id' => $job->clientId]);
+        PublicNotification::query()->whereKey($job->notificationId)->update(['user_id' => $this->otherClient->id]);
+        $run();
+        Mail::assertNothingOutgoing();
+    }
+
+    public function test_legacy_support_payloads_without_a_bound_identity_are_discarded(): void
+    {
+        $provider = $this->createMock(PlatformSmtpCredentialsProvider::class);
+        $provider->expects($this->never())->method('current');
+        $job = new SendVerinoxSupportReplyViaPlatformSmtpJob($this->client->email, 'fr', 'Avis', 'Réponse', 'https://panel.verinox.test');
+        $this->app->call([$job, 'handle'], ['credentialsProvider' => $provider]);
+
+        $mailer = $this->createMock(\Illuminate\Contracts\Mail\Mailer::class);
+        $mailer->expects($this->never())->method('send');
+        $legacy = (new VerinoxSupportReplyMail('Avis', 'Réponse', 'https://panel.verinox.test'))->to($this->client->email);
+        $this->assertNull($legacy->send($mailer));
     }
 
     public function test_platform_smtp_connector_can_send_support_replies_without_environment_mail_credentials(): void
@@ -250,13 +322,29 @@ class PublicNotificationTest extends TestCase
             8803,
         ));
 
-        Bus::assertDispatched(SendVerinoxSupportReplyViaPlatformSmtpJob::class, fn (SendVerinoxSupportReplyViaPlatformSmtpJob $job): bool => $job->recipient === $this->client->email
-            && $job->portalUrl === 'https://panel.verinox.test/hesap/'.$accountId);
-        Mail::assertNothingQueued();
+        $job = Bus::dispatched(SendVerinoxSupportReplyViaPlatformSmtpJob::class)->sole();
+        $this->assertInstanceOf(SendVerinoxSupportReplyViaPlatformSmtpJob::class, $job);
+        $this->assertSame('https://panel.verinox.test/hesap/'.$accountId, $job->portalUrl);
+        $transport = $this->createMock(EsmtpTransport::class);
+        $transport->expects($this->once())->method('send')->with($this->callback(function (Email $message): bool {
+            $this->assertCount(1, $message->getFrom());
+            $this->assertSame('support@verinox.test', $message->getFrom()[0]->getAddress());
+            $this->assertSame('Verinox Support', $message->getFrom()[0]->getName());
+            $this->assertCount(1, $message->getTo());
+            $this->assertSame($this->client->email, $message->getTo()[0]->getAddress());
+            $this->assertStringContainsString('https://panel.verinox.test/hesap/', (string) $message->getHtmlBody());
+
+            return true;
+        }))->willReturn(null);
+        $factory = $this->createMock(OutboundSmtpTransportFactory::class);
+        $factory->expects($this->once())->method('make')->willReturn($transport);
+        $this->app->call([$job, 'handle'], ['transportFactory' => $factory]);
+        Mail::assertNothingOutgoing();
     }
 
     public function test_verinox_support_email_is_not_queued_for_an_unverified_address(): void
     {
+        Bus::fake([SendVerinoxSupportReplyViaPlatformSmtpJob::class]);
         Mail::fake();
         $this->client->forceFill(['email_verified_at' => null])->save();
         config([
@@ -274,6 +362,7 @@ class PublicNotificationTest extends TestCase
             8802,
         ));
 
+        Bus::assertNotDispatched(SendVerinoxSupportReplyViaPlatformSmtpJob::class);
         Mail::assertNothingOutgoing();
         $this->assertDatabaseHas('public_notifications', [
             'user_id' => $this->client->id,
@@ -485,6 +574,7 @@ class PublicNotificationTest extends TestCase
 
     public function test_customer_email_opt_out_keeps_the_in_app_support_notification(): void
     {
+        Bus::fake([SendVerinoxSupportReplyViaPlatformSmtpJob::class]);
         Mail::fake();
         DB::table('verinox_notification_preferences')->insert([
             'user_id' => $this->client->id,
@@ -506,6 +596,7 @@ class PublicNotificationTest extends TestCase
             8803,
         ));
 
+        Bus::assertNotDispatched(SendVerinoxSupportReplyViaPlatformSmtpJob::class);
         Mail::assertNothingOutgoing();
         $this->assertDatabaseHas('public_notifications', [
             'user_id' => $this->client->id,

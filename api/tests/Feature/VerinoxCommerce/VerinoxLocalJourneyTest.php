@@ -8,9 +8,10 @@ use App\Core\Auth\Domain\Models\User;
 use App\Core\Auth\Infrastructure\Mail\VerinoxUserPasswordResetMail;
 use App\Core\Tenant\Domain\Enums\PlatformRole;
 use App\Core\Tenant\Domain\Models\SuperAdmin;
-use App\Modules\Platform\Infrastructure\Mail\VerinoxSupportReplyMail;
+use App\Modules\Platform\Infrastructure\Jobs\SendVerinoxSupportReplyViaPlatformSmtpJob;
 use App\Modules\VerinoxCommerce\Domain\Models\VerinoxCustomerAccount;
 use App\Modules\VerinoxCommerce\Domain\Models\VerinoxCustomerAccountMember;
+use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
 use Laravel\Sanctum\Sanctum;
@@ -52,12 +53,16 @@ final class VerinoxLocalJourneyTest extends TestCase
             'category' => 'technical', 'subject' => 'Synthetic VDS case '.$suffix, 'message' => 'Fictitious support request '.$suffix,
         ], ['Idempotency-Key' => 'verinox-qa-ticket-'.$suffix])->assertCreated();
 
-        return (string) $res->json('data.id');
+        $ticketId = $res->json('data.id');
+        self::assertIsString($ticketId);
+
+        return $ticketId;
     }
 
     public function test_support_reply_is_scoped_and_email_preference_preserves_inbox(): void
     {
         $this->mailSetup();
+        Bus::fake([SendVerinoxSupportReplyViaPlatformSmtpJob::class]);
         [$a, $accountA] = $this->customer('a');
         [$b, $accountB] = $this->customer('b');
         $ticketA = $this->ticket($a, $accountA, 'a');
@@ -87,10 +92,13 @@ final class VerinoxLocalJourneyTest extends TestCase
             Sanctum::actingAs($user, [], 'user_api');
             $notice = $this->getJson(self::INBOX)->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('data.0.data.ticket_id', $ticket)->json('data.0.id');
             $this->getJson(self::ROOT.'/'.$account->id.'/support-tickets/'.$ticket)->assertOk()->assertJsonCount(2, 'data.messages');
+            self::assertTrue(is_int($notice) || is_string($notice));
             $this->postJson(self::INBOX.'/'.$notice.'/read')->assertOk()->assertJsonPath('data.unread', 0);
         }
-        Mail::assertQueuedCount(1);
-        Mail::assertQueued(VerinoxSupportReplyMail::class, fn ($mail) => $mail->hasTo($b->email));
+        Bus::assertDispatchedTimes(SendVerinoxSupportReplyViaPlatformSmtpJob::class, 1);
+        Bus::assertDispatched(SendVerinoxSupportReplyViaPlatformSmtpJob::class, fn (SendVerinoxSupportReplyViaPlatformSmtpJob $job): bool => $job->recipient === $b->email
+            && $job->clientId === $b->id);
+        Mail::assertNothingOutgoing();
     }
 
     public function test_password_recovery_keeps_the_same_identity_account_and_existing_case(): void
@@ -113,7 +121,9 @@ final class VerinoxLocalJourneyTest extends TestCase
         $this->postJson('/api/v1/user/password/reset', $body)->assertUnprocessable();
         $this->app['auth']->forgetGuards();
         $signedIn = $this->postJson('/api/v1/user/login', ['email' => $a->email, 'password' => $new])->assertOk();
-        self::assertSame((string) $a->id, (string) $signedIn->json('data.id'));
+        $signedInId = $signedIn->json('data.id');
+        self::assertTrue(is_int($signedInId) || is_string($signedInId));
+        self::assertSame((string) $a->id, (string) $signedInId);
         $token = $signedIn->json('token');
         self::assertIsString($token);
         $this->app['auth']->forgetGuards();

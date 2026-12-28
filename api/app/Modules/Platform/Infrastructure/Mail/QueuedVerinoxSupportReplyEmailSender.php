@@ -10,7 +10,6 @@ use App\Modules\Platform\Application\Contracts\VerinoxSupportReplyEmailSender;
 use App\Modules\Platform\Domain\Models\PublicNotification;
 use App\Modules\Platform\Infrastructure\Jobs\SendVerinoxSupportReplyViaPlatformSmtpJob;
 use App\Shared\Contracts\Notification\PlatformSmtpCredentialsProvider;
-use Illuminate\Support\Facades\Mail;
 
 final class QueuedVerinoxSupportReplyEmailSender implements VerinoxSupportReplyEmailSender
 {
@@ -22,11 +21,12 @@ final class QueuedVerinoxSupportReplyEmailSender implements VerinoxSupportReplyE
     public function queue(User $client, PublicNotification $notification, string $accountId): void
     {
         $email = trim((string) $client->email);
-        $platformSmtp = $this->platformSmtpCredentials->current();
-        if ($client->email_verified_at === null
+        if ($client->status !== 'active'
+            || $client->deletion_requested_at !== null
+            || $client->email_verified_at === null
             || filter_var($email, FILTER_VALIDATE_EMAIL) === false
             || ! $this->mailConfig->consoleReady()
-            || ($platformSmtp === null && ! $this->mailConfig->ready())) {
+            || (! $this->mailConfig->ready() && $this->platformSmtpCredentials->current() === null)) {
             return;
         }
 
@@ -35,25 +35,14 @@ final class QueuedVerinoxSupportReplyEmailSender implements VerinoxSupportReplyE
             $locale = 'fr';
         }
 
-        $portalUrl = $this->mailConfig->link('hesap/'.rawurlencode($accountId));
-        if ($platformSmtp !== null) {
-            SendVerinoxSupportReplyViaPlatformSmtpJob::dispatch(
-                recipient: $email,
-                locale: $locale,
-                title: $notification->title,
-                body: $notification->body,
-                portalUrl: $portalUrl,
-            );
-
-            return;
-        }
-
-        Mail::to($email)
-            ->locale($locale)
-            ->queue(new VerinoxSupportReplyMail(
-                title: $notification->title,
-                body: $notification->body,
-                portalUrl: $portalUrl,
-            ));
+        SendVerinoxSupportReplyViaPlatformSmtpJob::dispatch(
+            recipient: $email,
+            locale: $locale,
+            title: $notification->title,
+            body: $notification->body,
+            portalUrl: $this->mailConfig->link('hesap/'.rawurlencode($accountId)),
+            clientId: $client->id,
+            notificationId: $notification->id,
+        );
     }
 }
