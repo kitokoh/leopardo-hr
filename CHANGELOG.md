@@ -3,6 +3,10 @@
 Toutes les évolutions notables de ce projet sont documentées dans ce fichier.
 
 ## [Unreleased] — isolation tenant et idempotence des paiements
+### Changed
+
+- #10828 — Le propriétaire peut consulter ses services, boîtes de messagerie et factures dans la console Verinox. Les anciens liens vers les listes de services et de factures proposent de choisir le compte.
+
 ### Fixed
 
 - #10775 / #10825 — En développement Docker, le serveur HTTP conserve la configuration Compose de la file Redis. Le contrôle sur une installation vierge vérifie le pilote effectivement utilisé par Laravel.
