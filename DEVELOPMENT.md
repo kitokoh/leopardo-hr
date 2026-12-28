@@ -70,6 +70,49 @@ docker compose exec api php artisan leopardo:migrate --seed
 # Vitrine Next.js:  http://localhost:3000 (after npm run dev)
 ```
 
+### API locale : distinguer le moteur Docker, le port TCP et l’application prête (#10775)
+
+Le `healthcheck` de `api` dans `docker-compose.yml` est une **sonde TCP** :
+`fsockopen('127.0.0.1', 8000)`. Il confirme qu’un processus accepte les
+connexions sur le port; il ne lance pas Laravel et ne prouve pas que la base
+est accessible. Sa configuration est `start_period: 30s`, `interval: 30s`,
+`timeout: 5s`, `retries: 3`.
+
+| État | Contrôle en lecture seule | Ce que le résultat prouve |
+|---|---|---|
+| Moteur absent ou injoignable | `docker info` | Si cette commande échoue, aucun état de conteneur ni d’application n’a été mesuré. |
+| Conteneur API arrêté / en démarrage | `docker compose ps --all api` | `running` décrit le conteneur, pas la disponibilité HTTP. |
+| Port du serveur ouvert | statut `healthy` de `docker compose ps --all api` ou `docker inspect --format '{{.State.Health.Status}}' leopardo-api` | La sonde TCP passe; la readiness métier reste à vérifier. |
+| Application prête | `GET http://localhost:8000/api/v1/health/ready` renvoie HTTP 200 et `status: ok` | L’application répond et son contrôle de dépendance DB passe. |
+
+`GET /up` est un contrôle HTTP Laravel, pas le `healthcheck` Docker et pas
+la readiness métier. Sur le poste Windows avec bind mount, le relevé du
+26 décembre 2026 (voir le [plan Verinox](docs/architecture/VERINOX_DEVELOPMENT_PLAN.md))
+a mesuré trois réponses HTTP 200 à `/up` en **32,157 s, 22,702 s et 20,975 s**;
+`/api/v1/health/ready` n’a pas répondu dans la fenêtre de 50 s. Ces valeurs
+décrivent ce relevé, pas une garantie de démarrage ni un budget de timeout :
+le port TCP pouvait être ouvert alors que la readiness HTTP restait lente.
+
+Pour refaire la mesure sans écrire ni réinitialiser de données, vérifier
+d’abord que `docker info` et `docker compose ps --all api` répondent, puis exécuter
+uniquement ces GET (trois essais par route, le premier représentant le
+démarrage à froid si le serveur vient de démarrer) :
+
+```powershell
+$routes = @('/up', '/api/v1/health/ready')
+foreach ($route in $routes) {
+  1..3 | ForEach-Object {
+    curl.exe --silent --show-error --max-time 60 -o NUL `
+      -w "$route attempt=$_ http=%{http_code} duration_s=%{time_total}`n" `
+      "http://localhost:8000$route"
+  }
+}
+```
+
+Ne pas utiliser `make destroy`, `docker compose down -v` ni une migration
+`--fresh` pour ce diagnostic. Ne pas remplacer la sonde TCP par une sonde HTTP
+ni élargir ses délais sur la seule base d’un relevé isolé.
+
 > **Recette sur un environnement déployé (issue #7304)** : un environnement peut
 > répondre `200` en servant un commit vieux de 50 PR. Avant toute campagne QA,
 > vérifiez que la version **réellement servie** est celle de `main` :
