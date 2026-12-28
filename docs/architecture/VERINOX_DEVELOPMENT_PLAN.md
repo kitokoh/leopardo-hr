@@ -157,6 +157,7 @@ Dans les deux cas, prix et taxes sont calculés côté serveur ; secrets chiffr�
 ### 3. Relier l’achat aux services réellement fournis
 
 - #10672 : adaptateurs et cycle d’exploitation pour domaines/DNS, hébergement, VDS, sauvegardes et e-mail.
+- #10832 — Le lecteur de l’espace client sépare services, boîtes et factures. Un résultat provenant d’un autre compte ou d’une autre rubrique est écarté avant sérialisation. Le [contrat de raccordement](../../api/app/Modules/VerinoxCommerce/README.md) précise les champs et les contrôles. Aucune source n’est active par défaut. Les actions de provisionnement, les paiements et les documents exigent encore des intégrations réelles.
 - Gérer les états d’attente, provisionnement, renouvellement, suspension, restauration, annulation et incident sans double action.
 - Présenter au client et à l’opérateur uniquement l’état confirmé par le fournisseur. Ajouter une recette sandbox qui ne crée pas de service payant réel.
 - #10667 : vérifier l’envoi SMTP et WhatsApp, les workers, modèles autorisés, consentements, retours fournisseur, retries et désinscription.

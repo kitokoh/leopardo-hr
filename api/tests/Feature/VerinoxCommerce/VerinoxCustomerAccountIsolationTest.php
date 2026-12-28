@@ -6,8 +6,11 @@ namespace Tests\Feature\VerinoxCommerce;
 
 use App\Core\Auth\Domain\Models\User;
 use App\Modules\VerinoxCommerce\Application\Contracts\VerinoxCustomerWorkspaceReader;
+use App\Modules\VerinoxCommerce\Application\Contracts\VerinoxWorkspaceSource;
 use App\Modules\VerinoxCommerce\Application\DTOs\VerinoxCustomerWorkspaceSnapshot;
 use App\Modules\VerinoxCommerce\Application\DTOs\VerinoxWorkspaceCollection;
+use App\Modules\VerinoxCommerce\Application\DTOs\VerinoxWorkspaceResult;
+use App\Modules\VerinoxCommerce\Application\DTOs\VerinoxWorkspaceSection;
 use App\Modules\VerinoxCommerce\Domain\Models\VerinoxCustomerAccount;
 use App\Modules\VerinoxCommerce\Domain\Models\VerinoxCustomerAccountInvitation;
 use App\Modules\VerinoxCommerce\Domain\Models\VerinoxCustomerAccountMember;
@@ -80,7 +83,7 @@ final class VerinoxCustomerAccountIsolationTest extends TestCase
                 'status' => 'active',
             ]);
             $this->membership($account, $user, 'owner', 'active');
-            $expectedIds[] = (string) $account->getKey();
+            $expectedIds[] = $account->id;
         }
 
         sort($expectedIds, SORT_STRING);
@@ -146,7 +149,7 @@ final class VerinoxCustomerAccountIsolationTest extends TestCase
 
         Sanctum::actingAs($owner, [], 'user_api');
 
-        $response = $this->getJson('/api/v1/verinox/customer-accounts/'.$account->getKey().'/invitations')->assertOk();
+        $response = $this->getJson('/api/v1/verinox/customer-accounts/'.$account->id.'/invitations')->assertOk();
         $invitations = $response->json('data');
         $members = $response->json('members');
 
@@ -177,7 +180,7 @@ final class VerinoxCustomerAccountIsolationTest extends TestCase
                 'status' => 'active',
                 'joined_at' => $createdAt,
             ]);
-            $expectedAccountIds[] = (string) $account->getKey();
+            $expectedAccountIds[] = $account->id;
             $expectedInvitationIds[] = $this->invitation($account, $user, (string) $user->email, $createdAt)->getKey();
             $expectedTicketIds[] = VerinoxSupportTicket::query()->create([
                 'customer_account_id' => $account->getKey(),
@@ -188,7 +191,7 @@ final class VerinoxCustomerAccountIsolationTest extends TestCase
                 'priority' => 'normal',
                 'created_at' => $createdAt,
                 'updated_at' => $createdAt,
-            ])->getKey();
+            ])->id;
         }
 
         sort($expectedAccountIds, SORT_STRING);
@@ -199,6 +202,9 @@ final class VerinoxCustomerAccountIsolationTest extends TestCase
         $data = $response->json('data');
 
         self::assertIsArray($data);
+        self::assertIsArray($data['customer_accounts']);
+        self::assertIsArray($data['account_invitations']);
+        self::assertIsArray($data['support_tickets']);
         self::assertCount(64, $data['customer_accounts']);
         self::assertCount(64, $data['account_invitations']);
         self::assertCount(64, $data['support_tickets']);
@@ -224,7 +230,7 @@ final class VerinoxCustomerAccountIsolationTest extends TestCase
 
     private function applicationKey(): string
     {
-        $key = (string) config('app.key');
+        $key = config()->string('app.key');
 
         return str_starts_with($key, 'base64:')
             ? (base64_decode(substr($key, 7), true) ?: '')
@@ -309,6 +315,40 @@ final class VerinoxCustomerAccountIsolationTest extends TestCase
         self::assertSame($unknown->json(), $inactiveMembershipDenied->json());
         self::assertSame($unknown->json(), $suspendedAccountDenied->json());
         self::assertSame([$account->id], $reader->requestedAccounts);
+    }
+
+    public function test_only_the_owner_resolves_sources_and_one_failed_section_does_not_hide_invoices(): void
+    {
+        $owner = User::factory()->create();
+        $member = User::factory()->create();
+        $account = VerinoxCustomerAccount::query()->create(['display_name' => 'Workspace', 'status' => 'active']);
+        $this->membership($account, $owner, 'owner', 'active');
+        $this->membership($account, $member, 'member', 'active');
+        $path = '/api/v1/verinox/customer-accounts/'.$account->id.'/workspace';
+        $source = $this->createMock(VerinoxWorkspaceSource::class);
+        $source->expects($this->once())->method('read')->with($account->id)->willReturn(
+            new VerinoxWorkspaceResult($account->id, VerinoxWorkspaceSection::Invoices, [
+                ['id' => 'i1', 'number' => 'VX-1', 'status' => 'open', 'currency' => 'TRY', 'total_minor' => 12345],
+            ]),
+        );
+        $this->app->instance(VerinoxWorkspaceSection::Invoices->sourceKey(), $source);
+        $attempts = 0;
+        $this->app->bind(VerinoxWorkspaceSection::Mailboxes->sourceKey(), static function () use (&$attempts): never {
+            $attempts++;
+            throw new \RuntimeException('private provider error');
+        });
+
+        Sanctum::actingAs($member, [], 'user_api');
+        $this->getJson($path)->assertNotFound();
+        self::assertSame(0, $attempts);
+        Sanctum::actingAs($owner, [], 'user_api');
+        $this->getJson($path)->assertOk()
+            ->assertJsonPath('data.services.reason_code', 'provider_not_configured')
+            ->assertJsonPath('data.mailboxes.reason_code', 'source_unavailable')
+            ->assertJsonPath('data.mailboxes.items', [])
+            ->assertJsonPath('data.invoices.items.0.total_minor', 12345)
+            ->assertDontSee('private provider error');
+        self::assertSame(1, $attempts);
     }
 
     public function test_unconfigured_workspace_sections_are_explicitly_unavailable_and_empty(): void
