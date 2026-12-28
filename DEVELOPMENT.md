@@ -62,6 +62,9 @@ cp api/.env.example api/.env
 make install      # = docker compose up -d --build + migrate + seed
 # OR manually:
 docker compose up -d --build
+docker compose exec api composer install --no-interaction --prefer-dist
+docker compose exec api php artisan key:generate --force
+docker compose restart api
 docker compose exec api php artisan leopardo:migrate --seed
 
 # 4. Access
@@ -80,6 +83,59 @@ docker compose exec api php artisan leopardo:migrate --seed
 >
 > `0` = aligné, `1` = dérive (le script nomme les deux SHAs), `2` = environnement
 > injoignable. Runbook : `docs/ops/RENDER_DEV_ALIGNMENT.md`.
+
+### Santé de l’API locale (issue #10775)
+
+La santé Docker et la readiness HTTP répondent à deux questions différentes :
+
+- `docker compose ps api` indique si le conteneur est **healthy** selon une
+  connexion TCP au port 8000. Le contrôle Compose appelle `fsockopen` avec un
+  délai de 5 secondes, toutes les 30 secondes, après une période initiale de
+  30 secondes. Il ne lance pas Laravel et ne vérifie ni PostgreSQL ni Redis.
+- `GET /up` passe par le point de santé Laravel et peut mesurer le coût du
+  démarrage de l’application.
+- `GET /api/v1/health/live` vérifie que l’application répond.
+- `GET /api/v1/health/ready` vérifie la disponibilité des dépendances critiques
+  avant d’envoyer du trafic métier.
+
+Le démarrage du conteneur attend `api/vendor/autoload.php`, puis lance
+`php artisan serve`. Sur un nouveau clone, installez d’abord Composer avec le
+parcours de [QUICKSTART.md](docs/QUICKSTART.md). Le TCP peut alors passer à
+**healthy** avant que les contrôles HTTP aient fini leur premier démarrage.
+
+Pour diagnostiquer sans confondre ces états, lisez d’abord les informations
+locales, puis mesurez les routes HTTP **l’une après l’autre** :
+
+```powershell
+docker compose ps api
+docker compose logs --tail=100 api
+docker compose exec api sh -lc 'test -f vendor/autoload.php && echo "Composer prêt" || echo "Composer absent"'
+
+curl.exe -sS -o NUL -w "HTTP %{http_code}; durée %{time_total}s" --max-time 60 http://localhost:8000/up
+curl.exe -sS -o NUL -w "HTTP %{http_code}; durée %{time_total}s" --max-time 60 http://localhost:8000/api/v1/health/ready
+```
+
+N’exécutez pas ces deux requêtes en parallèle et évitez de relancer `/up` en
+boucle : le serveur de développement peut n’avoir qu’un worker PHP, que le
+bootstrap Laravel occupe pendant un premier appel lent. Une réponse TCP
+**healthy** n’est donc pas la preuve que l’API métier est prête. Si la readiness
+expire, conservez les durées et les logs; ne remplacez pas la sonde TCP Compose
+par une sonde HTTP sans nouvelle mesure.
+
+Mesure historique sur Docker Desktop Windows (26 décembre 2026) : après que le
+healthcheck TCP indiquait **healthy**, trois appels `/up` ont pris 32,157 s,
+22,702 s et 20,975 s; `/api/v1/health/ready` n’a pas répondu avant le délai
+client de 50 s. Ce sont des observations d’incident, pas un délai de démarrage
+garanti ni une cible acceptable. L’issue reste ouverte jusqu’à une nouvelle
+mesure contrôlée du premier appel et des appels suivants.
+
+Nouvelle mesure en lecture seule (28 décembre 2026) sur le conteneur partagé
+`leopardo-api`, déjà démarré — ce n’était pas un démarrage à froid du checkout
+courant : Docker l’indiquait `running/healthy`; le premier `/up` a répondu 200
+en 37,335 s, le suivant en 21,424 s, et `/api/v1/health/ready` a expiré après
+60,003 s sans réponse HTTP. Aucun conteneur ni aucune donnée n’a été modifié.
+Cette mesure confirme la lenteur et sépare le TCP de la readiness, mais ne
+détermine pas pourquoi les dépendances n’ont pas répondu.
 
 ### Migration d'un poste dev existant (issues #7996 / #8018)
 

@@ -2,8 +2,14 @@
 
 État initial vérifié le 24 décembre 2026 à 11:15 UTC dans le panneau Verinox, le dépôt, les contrôles DNS et GitHub.
 Le registre initial #10703 a été livré par la PR #10704 et l’issue est fermée. Le suivi fonctionnel continue dans #10702 et les issues liées ci-dessous.
-Dernière réconciliation des fusions et des CI GitHub : 26 décembre 2026, 11:21 UTC.
+Dernière réconciliation des fusions et des CI GitHub : 28 décembre 2026.
 Ce plan ne déclenche aucun déploiement.
+
+### Mise à jour — 28 décembre 2026
+
+- La PR #10820 est fusionnée dans `main` (`21b5c7d611bc2adc32742280422f965c68699cf8`). Elle livre la configuration commerciale Verinox dans la console d’administration : vendeur, pays, tarif annuel TRY et confirmation explicite de la politique fiscale. Le checkout reste fermé; #10665 et #10666 restent ouvertes pour les règles financières et l’encaissement réel.
+- Le conteneur partagé `leopardo-api` apparaît `running/healthy` dans Docker lors d’une inspection en lecture seule. Le premier `/up` a répondu 200 en 37,335 s, le suivant en 21,424 s, et `/api/v1/health/ready` a expiré après 60,003 s sans réponse HTTP. Il ne s’agissait pas d’un démarrage à froid de ce checkout; aucun conteneur ni aucune donnée n’a été modifié.
+- Le guide `DEVELOPMENT.md` distingue maintenant la sonde TCP, `/up`, `/api/v1/health/live` et `/api/v1/health/ready`, et reprend les mesures du 26 et du 28 décembre. L’issue #10775 reste ouverte : la mesure du 28 confirme la lenteur, mais pas son origine; il faut mesurer un démarrage à froid isolé et identifier pourquoi la readiness partagée expire avant de modifier les sondes ou de déclarer l’API prête.
 
 ### Réconciliation des fusions et des bloqueurs — 26 décembre 2026
 
@@ -13,7 +19,7 @@ Depuis les instantanés historiques datés plus bas, trois changements concernan
 - #10780 (`c6315dc8776512bd3516be38fe70b3aedb0e6205`) corrige la mise en cache Composer. Sa couverture Backend a réussi; 29 contrôles actifs ont réussi et 2 ont été ignorés.
 - #10790 (`4b0e7d7f6f66ffe5e6e094567dd6a242f89afe2a`) améliore les builds mobiles Android et leur cache CI. 73 contrôles actifs ont réussi et 2 ont été ignorés; un cache Gradle chaud a été confirmé sur un build employé.
 
-Le SHA `4b0e7d7f6f66ffe5e6e094567dd6a242f89afe2a` est la tête `main` observée. La PR Gvoyage #10779 et l’issue #10777 restent ouvertes même si `main` contient un commit squash associé : leur état doit être réconcilié par leur propriétaire. La PR brouillon #10789 (#10667, livraison e-mail) appartient à un autre développeur et n’est pas modifiée ici.
+Le SHA `4b0e7d7f6f66ffe5e6e094567dd6a242f89afe2a` est la tête `main` observée. La PR Gvoyage #10779 et l’issue #10777 restent ouvertes même si `main` contient un commit squash associé : leur état doit être réconcilié par leur propriétaire. La PR #10789 (#10667, garde d’éligibilité e-mail) a été fermée sans fusion le 26 décembre; les essais Mailpit locaux décrits dans sa PR ne valident pas la livraison réelle SMTP ou WhatsApp. #10667 reste ouverte pour cette recette contrôlée.
 
 Les contrôles publics du 26 décembre donnent HTTP 200 pour `https://www.verinox.com.tr/`; `/panel` redirige vers `/panel/giris`, qui répond HTTP 200. Les hôtes `api.verinox.com.tr`, `panel.verinox.com.tr` et `ops.verinox.com.tr` ne résolvent toujours pas. Aucun DNS ni déploiement n’a été modifié.
 
