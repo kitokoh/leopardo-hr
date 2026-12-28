@@ -31,7 +31,7 @@ function legacyPath(segments: string[]): string | null {
     carkifelek: 'rewards-wheel',
     'alan-adi-pazari': 'domain-market',
   };
-  const feature = routes[section];
+  const feature = Object.hasOwn(routes, section) ? routes[section] : null;
   if (!feature || rest.length > 6 || rest.some((segment) => !safeSegment.test(segment) || segment === '.' || segment === '..')) return null;
   if ((feature === 'balance' || feature === 'notifications') && rest.length) return null;
   const mappedRest = feature === 'support' && rest[0] === 'yeni' ? ['new', ...rest.slice(1)] : rest;
@@ -40,9 +40,11 @@ function legacyPath(segments: string[]): string | null {
 
 function getConsoleOrigin(): URL | null {
   try {
-    const url = new URL(process.env.VERINOX_CONSOLE_URL ?? 'https://panel.verinox.com.tr');
-    if (url.username || url.password || !['http:', 'https:'].includes(url.protocol)) return null;
-    if (process.env.NODE_ENV === 'production' && url.protocol !== 'https:') return null;
+    const configured = process.env.VERINOX_CONSOLE_URL ?? 'https://panel.verinox.com.tr';
+    const url = new URL(configured);
+    if (configured !== url.origin && configured !== url.origin + '/') return null;
+    const local = process.env.NODE_ENV !== 'production' && ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname);
+    if (url.protocol !== 'https:' && !(local && url.protocol === 'http:')) return null;
     return url;
   } catch {
     return null;

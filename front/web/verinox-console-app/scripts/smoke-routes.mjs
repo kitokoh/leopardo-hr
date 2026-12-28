@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { setTimeout as delay } from 'node:timers/promises';
 import { createRequire } from 'node:module';
 import { runInNewContext } from 'node:vm';
+import './smoke-workspace.mjs';
 
 const appDir = path.dirname(fileURLToPath(new URL('../package.json', import.meta.url)));
 const nextBin = createRequire(import.meta.url).resolve('next/dist/bin/next');
@@ -18,6 +19,7 @@ const legacyModule = { exports: {} };
 runInNewContext(legacyHelper, { module: legacyModule, exports: legacyModule.exports, URL, URLSearchParams });
 const { sanitizeConsoleReturnTo, safeLegacyReturnTo } = legacyModule.exports;
 const legacyFeatureRoutes = [
+  ['services', null], ['invoices', null],
   ['services', 'service-123'], ['invoices', 'invoice-123'], ['official-invoices', 'invoice-123'],
   ['transactions', 'transaction-123'], ['payment-methods', 'method-123'], ['quotes', 'quote-123'],
   ['domains', 'domain-123'], ['balance', null], ['notifications', null], ['support', 'ticket-123'],
@@ -26,7 +28,12 @@ const legacyFeatureRoutes = [
 ];
 const server = spawn(process.execPath, [nextBin, 'start', '-p', String(port), '-H', '127.0.0.1'], {
   cwd: appDir,
-  env: { ...process.env, VERINOX_CONSOLE_ORIGIN: origin },
+  env: {
+    ...process.env,
+    VERINOX_CONSOLE_ORIGIN: 'https://customer.example.test',
+    VERINOX_PUBLIC_URL: 'https://public.example.test/',
+    VERINOX_API_URL: 'https://api.example.test/api/v1',
+  },
   stdio: 'ignore',
   windowsHide: true,
 });
@@ -43,6 +50,17 @@ try {
   const page = await fetch(`${origin}/giris`);
   const html = await page.text();
   if (!page.ok || !html.includes('Güvenli müşteri paneli') || !html.includes('name="robots"')) throw new Error('Login route or noindex metadata is missing');
+  if (!html.includes('href="/site"') || !html.includes('customer.example.test')) throw new Error('Wrong login navigation for configured environment');
+  const home = await fetch(`${origin}/site?returnTo=ignored`, { redirect: 'manual' });
+  if (home.status !== 307 || home.headers.get('location') !== 'https://public.example.test/' || home.headers.has('set-cookie')) {
+    throw new Error('Public link must use the configured site without cookies or query parameters');
+  }
+  const contact = await fetch(`${origin}/site/contact?account=ignored`, { redirect: 'manual' });
+  if (contact.status !== 307 || contact.headers.get('location') !== 'https://public.example.test/kurumsal/iletisim') throw new Error('Wrong contact route');
+  const unknownSite = await fetch(`${origin}/site/other`, { redirect: 'manual' });
+  if (unknownSite.status !== 404) throw new Error('Unknown public target must be rejected');
+  const own = await fetch(`${origin}/api/session`, { method: 'POST', headers: { Origin: 'https://customer.example.test' }, body: '{}' });
+  if (own.status !== 400) throw new Error('Configured origin should reach local input validation');
   const robots = await fetch(`${origin}/robots.txt`).then((response) => response.text());
   if (!robots.includes('Disallow: /')) throw new Error('robots.txt must block the private customer portal');
   if (sanitizeConsoleReturnTo('/legacy/invoices/invoice-123?page=2&tab=open&search=private') !== '/legacy/invoices/invoice-123?page=2&tab=open') throw new Error('Legacy return destinations must retain only allowlisted query context');

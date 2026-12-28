@@ -6,6 +6,26 @@ import { fileURLToPath } from 'node:url';
 const webRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const nextCli = resolve(webRoot, 'node_modules/next/dist/bin/next');
 const apiUrl = process.env.VERINOX_API_URL?.trim() || 'http://localhost:8000/api/v1';
+function originFor(key, fallback) {
+  const raw = process.env[key]?.trim() || fallback;
+  let url;
+  try { url = new URL(raw); } catch { throw new Error(`Adresse invalide pour ${key}.`); }
+  const local = ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname);
+  if ((raw !== url.origin && raw !== url.origin + '/') || (url.protocol !== 'https:' && !(local && url.protocol === 'http:'))) {
+    throw new Error(`${key} doit être une origine HTTPS ou une adresse HTTP locale, sans chemin ni identifiants.`);
+  }
+  return url.origin;
+}
+
+const publicUrl = originFor('VERINOX_PUBLIC_URL', process.env.VERINOX_PUBLIC_ORIGIN || 'http://localhost:3020');
+const consoleUrl = originFor('VERINOX_CONSOLE_ORIGIN', process.env.VERINOX_CONSOLE_URL || 'http://localhost:3021');
+const adminUrl = originFor('VERINOX_ADMIN_ORIGIN', 'http://localhost:3022');
+if (originFor('VERINOX_CONSOLE_URL', consoleUrl) !== consoleUrl || originFor('VERINOX_PUBLIC_ORIGIN', publicUrl) !== publicUrl) {
+  throw new Error('Les adresses de navigation et les origines doivent correspondre pour chaque interface.');
+}
+if (new Set([publicUrl, consoleUrl, adminUrl]).size !== 3) {
+  throw new Error('Les trois interfaces Verinox exigent des origines distinctes.');
+}
 
 const surfaces = [
   {
@@ -13,9 +33,9 @@ const surfaces = [
     directory: 'verinox-app',
     port: 3020,
     env: {
-      VERINOX_PUBLIC_URL: process.env.VERINOX_PUBLIC_URL || 'http://localhost:3020',
-      VERINOX_PUBLIC_ORIGIN: process.env.VERINOX_PUBLIC_ORIGIN || 'http://localhost:3020',
-      VERINOX_CONSOLE_URL: process.env.VERINOX_CONSOLE_URL || 'http://localhost:3021',
+      VERINOX_PUBLIC_URL: publicUrl,
+      VERINOX_PUBLIC_ORIGIN: publicUrl,
+      VERINOX_CONSOLE_URL: consoleUrl,
       VERINOX_API_URL: apiUrl,
       VERINOX_CONTACT_FORM_ENABLED: process.env.VERINOX_CONTACT_FORM_ENABLED || 'false',
     },
@@ -26,7 +46,8 @@ const surfaces = [
     port: 3021,
     env: {
       VERINOX_API_URL: apiUrl,
-      VERINOX_CONSOLE_ORIGIN: process.env.VERINOX_CONSOLE_ORIGIN || 'http://localhost:3021',
+      VERINOX_CONSOLE_ORIGIN: consoleUrl,
+      VERINOX_PUBLIC_URL: publicUrl,
       VERINOX_EMAIL_CHANGE_ENABLED: process.env.VERINOX_EMAIL_CHANGE_ENABLED || 'false',
       VERINOX_ACCOUNT_INVITATIONS_ENABLED: process.env.VERINOX_ACCOUNT_INVITATIONS_ENABLED || 'false',
     },
@@ -37,7 +58,8 @@ const surfaces = [
     port: 3022,
     env: {
       VERINOX_API_URL: apiUrl,
-      VERINOX_ADMIN_ORIGIN: process.env.VERINOX_ADMIN_ORIGIN || 'http://localhost:3022',
+      VERINOX_ADMIN_ORIGIN: adminUrl,
+      VERINOX_PUBLIC_URL: publicUrl,
     },
   },
 ];
@@ -54,11 +76,11 @@ for (const surface of surfaces) {
   }
 }
 
-console.log('Surfaces Verinox locales :');
-console.log('  Vitrine    http://localhost:3020');
-console.log('  Client     http://localhost:3021');
-console.log('  Opérateur  http://localhost:3022');
-console.log(`  API        ${apiUrl}`);
+console.log('Surfaces Verinox locales');
+console.log(`  Vitrine    ${publicUrl}`);
+console.log(`  Client     ${consoleUrl}`);
+console.log(`  Opérateur  ${adminUrl}`);
+console.log(`  API        ${new URL(apiUrl).origin}`);
 console.log('Le contact, les invitations et le changement d’e-mail restent fermés par défaut. Ctrl+C arrête les trois serveurs.');
 
 const children = new Map();
