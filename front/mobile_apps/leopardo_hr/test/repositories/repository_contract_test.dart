@@ -123,6 +123,48 @@ class RecordingInterceptor extends Interceptor {
   }
 }
 
+class PaginatedContractsInterceptor extends Interceptor {
+  final int reportedTotal;
+  final options = <RequestOptions>[];
+
+  PaginatedContractsInterceptor({this.reportedTotal = 51});
+
+  @override
+  void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
+    this.options.add(options);
+    final page = int.parse(options.uri.queryParameters['page'] ?? '1');
+    final contracts = page == 1
+        ? List.generate(50, (index) => _contractJson(index + 1))
+        : <Map<String, dynamic>>[_contractJson(51)];
+    handler.resolve(
+      Response(
+        requestOptions: options,
+        statusCode: 200,
+        data: {
+          'data': contracts,
+          'meta': {
+            'current_page': page,
+            'last_page': (reportedTotal / 50).ceil(),
+            'per_page': 50,
+            'total': reportedTotal,
+          },
+        },
+      ),
+    );
+  }
+
+  static Map<String, dynamic> _contractJson(int id) => {
+        'id': id,
+        'employee_id': 44,
+        'reference': 'CONTRACT-$id',
+        'type': 'cdi',
+        'start_date': DateTime.now().toIso8601String().substring(0, 10),
+        'base_salary': 55000,
+        'currency': 'TRY',
+        'status': 'active',
+      };
+}
+
 ApiClient recordingClient(RecordingInterceptor recorder) {
   final client = ApiClient(FakeSecureStorage(), FakeAppPreferences());
   client.dio.interceptors.insert(0, recorder);
@@ -152,6 +194,48 @@ void main() {
       'GET /payments/99/documents',
     ]);
   });
+
+  test(
+    'contract repository reads every page and keeps the server order',
+    () async {
+      final recorder = PaginatedContractsInterceptor();
+      final client = ApiClient(FakeSecureStorage(), FakeAppPreferences());
+      client.dio.interceptors.insert(0, recorder);
+
+      final contracts = await ContractRepository(client).getMyContracts();
+
+      expect(
+        contracts.map((contract) => contract.id).toList(),
+        List<int>.generate(51, (index) => index + 1),
+      );
+      expect(
+        recorder.options
+            .map((options) => options.uri.queryParameters['page'])
+            .toList(),
+        ['1', '2'],
+      );
+      expect(
+        recorder.options.every(
+          (options) => options.uri.queryParameters['per_page'] == '50',
+        ),
+        isTrue,
+      );
+    },
+  );
+
+  test(
+    'contract repository rejects a collection whose total is incomplete',
+    () async {
+      final recorder = PaginatedContractsInterceptor(reportedTotal: 52);
+      final client = ApiClient(FakeSecureStorage(), FakeAppPreferences());
+      client.dio.interceptors.insert(0, recorder);
+
+      await expectLater(
+        ContractRepository(client).getMyContracts(),
+        throwsA(isA<FormatException>()),
+      );
+    },
+  );
 
   test('write repositories keep mutation routes scoped and explicit', () async {
     final recorder = RecordingInterceptor();

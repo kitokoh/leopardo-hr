@@ -30,6 +30,8 @@ Plusieurs pages professionnelles lisent des listes paginées ou des réponses de
 2. Seuls les champs nécessaires au rapport sont projetés; les valeurs numériques restent des nombres exploitables dans un tableur.
 3. Les champs textuels sont échappés contre les séparateurs, guillemets et formules de tableur.
 4. Une réponse de rapport invalide ou incomplète est refusée au lieu d’être transformée en zéro ou en export vide.
+5. Le rapport d’échéance des contrats récupère toutes les pages avant l’export; l’API n’active la pagination que si `page` est fourni et garde la forme historique complète pour les clients existants.
+6. `/me/contracts` conserve sa réponse complète sans `page`; l’application RH mobile demande les pages de 50 contrats et refuse les métadonnées incohérentes ou une collection incomplète.
 
 ### US4 — Garder le catalogue horizontal cohérent (P2)
 
@@ -41,27 +43,30 @@ Plusieurs pages professionnelles lisent des listes paginées ou des réponses de
 - Aucun fournisseur tiers ni environnement de production n’est sollicité.
 - Aucun déploiement de production n’est demandé.
 - Cloudflare Pages a créé automatiquement une prévisualisation de la PR; elle n’est pas le domaine de production.
-- Aucun changement de contrat de pagination n’est appliqué aux consommateurs externes non recensés.
+- La pagination de `/contracts/expiring` est opt-in : sans `page`, la réponse historique complète est conservée; le dashboard demande explicitement les pages pour son export.
 
 ## Plan technique
 
 ## Architecture
 
 - API HR : `TrainingController::indexSessions` utilise `withCount` filtré sur les inscriptions non annulées, garde la collection non chargée et fixe un ordre `start_date DESC, id DESC` avant pagination.
+- API RH self-service : `/me/contracts` garde les filtres société et employé, ordonne `start_date DESC, id DESC`, et n’active `paginate()` que si `page` est fourni; l’application mobile suit toutes les pages et conserve la réponse complète des anciennes API sans métadonnées.
 - Dashboard : les pages Contrats et Formation valident la forme des réponses et les métadonnées de page avant mise à jour de l’état; le chargement complémentaire fusionne par ID.
-- Rapports : un module pur projette les champs utiles et sérialise les formats CSV localisés; les appels HTTP restent dans les pages existantes.
+- Rapports : un module pur projette les champs utiles et sérialise les formats CSV localisés; l’export des échéances demande toutes les pages, vérifie la stabilité des métadonnées et refuse un total incomplet.
 - Cohérence : la garde compare les sources API, web et dashboard dans le job rapide existant.
 
 ## Vérification
 
 - Tests Jest du dashboard pour pagination, reprise après erreur, forme invalide, exports, PDF et parcours transverses.
-- Test Laravel ciblé pour tri stable, pagination, comptage des statuts annulés et absence de collection eager-loaded.
+- Tests Laravel ciblés pour le tri stable, la pagination opt-in des échéances, l’isolation société et l’absence de collection eager-loaded des inscriptions.
+- Tests Laravel sur 5 contrats répartis en 3 pages, l’ordre stable et le refus d’un autre employé de la même société et d’un autre tenant; test Flutter sur la lecture des deux pages et le refus d’un total incomplet.
 - Validation OpenAPI, garde horizontale, TypeScript et lint dashboard.
 - Vérification CI sur le SHA de PR puis sur le commit réellement fusionné; aucun déploiement de production.
 
 ## Risques maîtrisés
 
 - Une mutation concurrente des données entre pages peut changer le contenu serveur; l’interface déduplique par ID et refuse des métadonnées incohérentes.
+- Une version d’API antérieure peut ignorer `page`; l’application mobile reconnaît l’absence de `meta` et traite ce payload comme la collection historique complète.
 - Les indicateurs locaux des contrats restent explicitement marqués comme partiels tant qu’il reste des pages à charger.
 - Les en-têtes CSV contiennent uniquement les champs autorisés, pas le salaire ou les clauses des contrats.
 
@@ -71,6 +76,8 @@ Plusieurs pages professionnelles lisent des listes paginées ou des réponses de
 - [x] Qualifier le travail existant de `fix/horizontal-activation` avec issue, critères et périmètre.
 - [x] Ajouter la validation fail-closed des métadonnées de page.
 - [x] Rendre le tri des sessions déterministe et vérifier les comptes d’inscription avec pagination.
+- [x] Paginer opt-in les échéances de contrat et parcourir toutes les pages avant l’export dashboard, sans casser la réponse historique.
+- [x] Paginer opt-in `/me/contracts` et faire parcourir toutes les pages par le client RH mobile, sans casser les réponses de l’API antérieure.
 - [x] Documenter `page`, `per_page` et `enrollments_count` dans OpenAPI.
 - [x] Documenter le comportement dans CHANGELOG et les décisions dans la spec.
 - [x] Ajouter les cas Jest de métadonnées absentes/incohérentes, pages multiples Contrats/Formation et en-têtes CSV des quatre locales.

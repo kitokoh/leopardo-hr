@@ -12,6 +12,7 @@ import Payroll from '../payroll/page';
 import Accounting from '../accounting/page';
 import Pipeline from '../crm/pipeline/page';
 import Social from '../(marketing)/social-marketing/page';
+import Reports from '../reports/page';
 
 jest.mock('@/lib/api-client', () => ({
   apiFetch: jest.fn(),
@@ -240,4 +241,35 @@ it('parcourt les cours et les sessions sans inventer un nombre d’inscrits', as
   expect(await screen.findByText('7 inscrits')).toBeInTheDocument();
   expect(screen.getByText('Bureau')).toBeInTheDocument();
   expect(request).toHaveBeenLastCalledWith('/training/courses/2/sessions?page=2');
+});
+
+it('parcourt toutes les pages de contrats expirants avant de lancer le rapport', async () => {
+  request.mockResolvedValueOnce(json({
+    data: [{ id: 3, employee_id: 7, employee: { first_name: 'Awa' }, type: 'CDD', end_date: '2027-01-05', status: 'active' }],
+    meta: { current_page: 1, last_page: 2, total: 2 },
+  })).mockResolvedValueOnce(json({
+    data: [{ id: 4, employee_id: 8, employee: { first_name: 'Ece' }, type: 'CDD', end_date: '2027-01-10', status: 'active' }],
+    meta: { current_page: 2, last_page: 2, total: 2 },
+  }));
+
+  const originalCreate = Object.getOwnPropertyDescriptor(URL, 'createObjectURL');
+  Object.defineProperty(URL, 'createObjectURL', { configurable: true, value: jest.fn(() => 'blob:contracts') });
+  const anchorClick = jest.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+
+  try {
+    render(<Reports />);
+    const heading = screen.getByRole('heading', { name: 'Échéances Contrats' });
+    const card = heading.parentElement?.parentElement?.parentElement;
+    expect(card).not.toBeNull();
+    await userEvent.click(within(card as HTMLElement).getByRole('button', { name: 'Générer' }));
+    await screen.findByRole('status');
+
+    expect(request).toHaveBeenNthCalledWith(1, '/contracts/expiring?page=1&per_page=100', { _cacheBust: true });
+    expect(request).toHaveBeenNthCalledWith(2, '/contracts/expiring?page=2&per_page=100', { _cacheBust: true });
+    expect(request).toHaveBeenCalledTimes(2);
+  } finally {
+    anchorClick.mockRestore();
+    if (originalCreate) Object.defineProperty(URL, 'createObjectURL', originalCreate);
+    else Reflect.deleteProperty(URL, 'createObjectURL');
+  }
 });

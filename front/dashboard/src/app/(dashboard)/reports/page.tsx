@@ -1,7 +1,7 @@
 ﻿'use client';
 
 import { reportCsv } from '@/lib/report-csv';
-import { moduleMessages, pdfBlob } from '@/lib/module-responses';
+import { loadAllPages, moduleMessages, pdfBlob } from '@/lib/module-responses';
 
 import { useState, useCallback } from 'react';
 import { motion } from 'framer-motion';
@@ -141,16 +141,23 @@ export default function ReportsPage() {
         ? report.buildQuery(queryParams)
         : Object.entries(queryParams).filter(([, v]) => v).map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join('&');
       const url = `${report.endpoint}${qs ? `?${qs}` : ''}`;
-      const res = await apiFetch(url, { _cacheBust: true });
-
       let blob: Blob;
       let extension: string;
       if (report.supportsPdf) {
+        const res = await apiFetch(url, { _cacheBust: true });
         // Backend renders a real PDF for this report.
         blob = await pdfBlob(res);
         extension = 'pdf';
       } else {
-        const json = await res.json();
+        const json = report.id === 'contract-expiry'
+          ? { data: await loadAllPages(async page => {
+            const pageParams = new URLSearchParams(qs);
+            pageParams.set('page', String(page));
+            pageParams.set('per_page', '100');
+            const pageResponse = await apiFetch(`${report.endpoint}?${pageParams.toString()}`, { _cacheBust: true });
+            return pageResponse.json();
+          }) }
+          : await (await apiFetch(url, { _cacheBust: true })).json();
         if (!json?.data || typeof json.data !== 'object' || json.error || json.success === false || json.ok === false) {
           throw new Error('Invalid report response');
         }
