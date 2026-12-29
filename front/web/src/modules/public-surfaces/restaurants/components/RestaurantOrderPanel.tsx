@@ -219,7 +219,9 @@ export default function RestaurantOrderPanel({
         const json = (await res.json()) as { data?: PublicOrderTrack };
         if (!isCurrent()) return;
         if (!json.data || json.data.reference !== reference || !Array.isArray(json.data.items)) {
-          throw new Error('Invalid order tracking response');
+          setTracking(null);
+          setTrackingError(true);
+          return;
         }
         setTracking(json.data);
         setTrackingError(false);
