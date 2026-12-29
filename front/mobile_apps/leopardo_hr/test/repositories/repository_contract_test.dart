@@ -158,7 +158,7 @@ class PaginatedContractsInterceptor extends Interceptor {
         'employee_id': 44,
         'reference': 'CONTRACT-$id',
         'type': 'cdi',
-        'start_date': '2026-01-01',
+        'start_date': DateTime.now().toIso8601String().substring(0, 10),
         'base_salary': 55000,
         'currency': 'TRY',
         'status': 'active',

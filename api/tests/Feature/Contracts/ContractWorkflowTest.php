@@ -430,13 +430,14 @@ class ContractWorkflowTest extends TestCase
             'status' => 'active',
         ])->save();
 
+        $startDate = now()->toDateString();
         $expectedIds = [];
         for ($index = 0; $index < 5; $index++) {
             $contract = Contract::query()->create([
                 'company_id' => $company->id,
                 'employee_id' => $employee->id,
                 'contract_type' => 'cdi',
-                'start_date' => '2026-01-01',
+                'start_date' => $startDate,
                 'base_salary' => 55000 + $index,
                 'status' => 'active',
                 'created_by' => $manager->id,
@@ -452,7 +453,7 @@ class ContractWorkflowTest extends TestCase
                 'company_id' => $foreignCompany->id,
                 'employee_id' => $foreignEmployee->id,
                 'contract_type' => 'cdi',
-                'start_date' => '2026-01-01',
+                'start_date' => $startDate,
                 'base_salary' => 90000,
                 'status' => 'active',
                 'created_by' => $creator->id,
