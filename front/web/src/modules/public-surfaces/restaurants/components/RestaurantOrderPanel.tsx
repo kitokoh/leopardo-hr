@@ -25,7 +25,8 @@ import { matchesQuery, normalizeQuery } from '../../kernel/domain/list-filter';
  * 422 serveur) → suivi par référence (polling léger 15 s + refresh manuel) →
  * avis post-commande (order_ref pré-rempli, statut pending côté serveur).
  * Tous les appels passent par le proxy same-origin `/api/v1` (apiFetch),
- * endpoints publics par slug (RESTO-902 #7747) — AUCUN jeton.
+ * endpoints publics par slug (RESTO-902 #7747). Le suivi utilise le secret
+ * individuel remis à la création, pas un jeton d'administration.
  */
 
 const TRACK_POLL_MS = 15_000;
@@ -45,6 +46,7 @@ interface PublicOrderResult {
   currency: string;
   items_count: number;
   created: boolean;
+  tracking_secret?: string | null;
 }
 
 interface PublicOrderTrack {
@@ -103,6 +105,11 @@ export default function RestaurantOrderPanel({
   const [order, setOrder] = useState<PublicOrderResult | null>(null);
 
   const [tracking, setTracking] = useState<PublicOrderTrack | null>(null);
+  const [trackingError, setTrackingError] = useState(false);
+  // Keep the one-time capability in memory, scoped to the exact restaurant/order.
+  const trackingTarget = useRef<{ base: string; reference: string; secret: string | null } | null>(null);
+  const trackingPending = useRef<typeof trackingTarget.current>(null);
+  const trackingRequest = useRef(0);
   const [paying, setPaying] = useState(false);
   const [payDone, setPayDone] = useState<'cash' | 'mobile_money' | null>(null);
   const [payError, setPayError] = useState<string | null>(null);
@@ -195,14 +202,35 @@ export default function RestaurantOrderPanel({
 
   const track = useCallback(
     async (reference: string) => {
+      const target = trackingTarget.current;
+      if (!target || target.base !== base || target.reference !== reference) {
+        return;
+      }
+      if (trackingPending.current === target) return;
+      trackingPending.current = target;
+      const request = ++trackingRequest.current;
+      const isCurrent = () =>
+        trackingTarget.current === target && trackingRequest.current === request;
       try {
         const res = await apiFetch(`${base}/orders/${encodeURIComponent(reference)}`, {
           _cacheBust: true,
+          ...(target.secret ? { headers: { 'X-Tracking-Secret': target.secret } } : {}),
         });
         const json = (await res.json()) as { data?: PublicOrderTrack };
-        setTracking(json.data ?? null);
+        if (!isCurrent()) return;
+        if (!json.data || json.data.reference !== reference || !Array.isArray(json.data.items)) {
+          throw new Error('Invalid order tracking response');
+        }
+        setTracking(json.data);
+        setTrackingError(false);
       } catch {
-        // Suivi best-effort : l'échec d'un poll ne casse pas la confirmation.
+        // Do not let a late poll update a newer order, even on failure.
+        if (!isCurrent()) return;
+        setTracking(null);
+        setTrackingError(true);
+      } finally {
+        // A slow request must not be superseded by every 15 s poll.
+        if (trackingPending.current === target) trackingPending.current = null;
       }
     },
     [base],
@@ -210,6 +238,11 @@ export default function RestaurantOrderPanel({
 
   // Polling léger du suivi tant qu'une commande est affichée (pattern /shop).
   const orderRef = order?.reference ?? null;
+  useEffect(() => () => {
+    trackingTarget.current = null;
+    trackingPending.current = null;
+    trackingRequest.current++;
+  }, [base]);
   const trackRef = useRef(track);
   trackRef.current = track;
   useEffect(() => {
@@ -276,8 +309,23 @@ export default function RestaurantOrderPanel({
       if (!json.data) {
         throw Object.assign(new Error('empty'), { status: 422 });
       }
-      setOrder(json.data);
-      setReviewOrderRef(json.data.reference);
+      const { tracking_secret: secret, ...confirmed } = json.data;
+      const previous = trackingTarget.current;
+      const retainedSecret =
+        previous?.base === base && previous.reference === confirmed.reference
+          ? previous.secret
+          : null;
+      trackingTarget.current = {
+        base,
+        reference: confirmed.reference,
+        // Replays may omit the secret; never inherit it from a different order.
+        secret: typeof secret === 'string' && secret !== '' ? secret : retainedSecret,
+      };
+      trackingRequest.current++;
+      setTracking(null);
+      setTrackingError(false);
+      setOrder(confirmed);
+      setReviewOrderRef(confirmed.reference);
       setCart({});
       setPayDone(null);
       setPayError(null);
@@ -918,6 +966,11 @@ export default function RestaurantOrderPanel({
                   {t(locale, 'restaurant.public.refresh')}
                 </button>
               </div>
+              {trackingError ? (
+                <p role="alert" className="mt-2 text-xs font-semibold text-rose-700">
+                  {t(locale, 'restaurant.shop.trackError')}
+                </p>
+              ) : null}
               {tracking ? (
                 <ul className="mt-2 space-y-1 text-xs text-slate-500">
                   {tracking.items.map((item, index) => (
