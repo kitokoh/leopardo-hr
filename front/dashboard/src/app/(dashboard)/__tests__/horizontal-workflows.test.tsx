@@ -57,7 +57,8 @@ it('ne fabrique pas de pointage individuel pour une collection invalide', async 
 });
 
 it('distingue un contrat inaccessible d’un répertoire vide', async () => {
-  request.mockRejectedValueOnce(new Error('offline'));
+  request.mockRejectedValueOnce(new Error('offline'))
+    .mockResolvedValueOnce(json({ data: [], meta: { current_page: 1, last_page: 1, total: 0 } }));
   render(<Contracts />);
   await screen.findByRole('alert');
   expect(screen.queryByText('Aucun contrat trouvé.')).toBeNull();
@@ -73,8 +74,12 @@ it('signale une collection de contrats sans métadonnées au lieu de montrer une
 });
 
 it('permet de réessayer une lecture des sessions après une panne', async () => {
-  request.mockResolvedValueOnce(json({ data: [{ id: 5, title: 'Secourisme', type: 'internal' }] }))
-    .mockRejectedValueOnce(new Error('offline'));
+  request.mockResolvedValueOnce(json({
+    data: [{ id: 5, title: 'Secourisme', type: 'internal' }],
+    meta: { current_page: 1, last_page: 1, total: 1 },
+  }))
+    .mockRejectedValueOnce(new Error('offline'))
+    .mockResolvedValueOnce(json({ data: [], meta: { current_page: 1, last_page: 1, total: 0 } }));
   render(<Training />);
   await userEvent.click(await screen.findByText('Secourisme'));
   await screen.findByRole('alert');
