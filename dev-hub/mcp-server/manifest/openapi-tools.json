@@ -4461,7 +4461,21 @@
       "description": "Mes contrats — GET /api/v1/me/contracts. Lecture. Outil généré depuis api/openapi.yaml (issue #9746) : ne pas éditer à la main, régénérer avec `python3 dev-hub/tools/generate-mcp-openapi-tools.py`.",
       "inputSchema": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1,
+            "description": "Omettez ce paramètre pour conserver la réponse historique complète; sa présence active la pagination."
+          },
+          "per_page": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 50,
+            "description": "Utilisé uniquement avec page; valeur plafonnée à 100."
+          }
+        }
       },
       "outputSchema": {},
       "permission": "api:read",
@@ -4472,7 +4486,10 @@
         "method": "GET",
         "path": "/api/v1/me/contracts",
         "pathParams": [],
-        "queryParams": [],
+        "queryParams": [
+          "page",
+          "per_page"
+        ],
         "hasBody": false
       }
     },
