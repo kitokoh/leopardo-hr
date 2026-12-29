@@ -156,9 +156,35 @@ export function readPage<T extends { id: number }>(
     ids.add(row.id);
     return false;
   })) throw new Error('Invalid page');
-  return { rows, next: meta.last_page > page ? page + 1 : 0 };
+  return { rows, next: meta.last_page > page ? page + 1 : 0, lastPage: meta.last_page, total: meta.total };
 }
 
 export function mergePage<T extends { id: number }>(existing: T[], incoming: T[]): T[] {
   return [...new Map([...existing, ...incoming].map(row => [row.id, row])).values()];
+}
+
+export async function loadAllPages<T extends { id: number }>(
+  fetchPage: (page: number) => Promise<{ data?: T[]; meta?: PageMeta }>,
+): Promise<T[]> {
+  let page = 1;
+  let lastPage: number | undefined;
+  let total: number | undefined;
+  let rows: T[] = [];
+
+  while (page > 0) {
+    const result = readPage(await fetchPage(page), page);
+    if (result.total === undefined || !Number.isSafeInteger(result.total)) throw new Error('Invalid page');
+    if (lastPage === undefined) {
+      lastPage = result.lastPage;
+      total = result.total;
+    } else if (lastPage !== result.lastPage || total !== result.total) {
+      throw new Error('Collection changed during pagination');
+    }
+
+    rows = mergePage(rows, result.rows);
+    page = result.next;
+  }
+
+  if (rows.length !== total) throw new Error('Incomplete collection');
+  return rows;
 }

@@ -236,6 +236,60 @@ class ContractWorkflowTest extends TestCase
         $response->assertJsonPath('data.0.company_id', $company->id);
     }
 
+    public function test_expiring_contracts_support_opt_in_pagination_with_stable_order_and_tenant_scope(): void
+    {
+        [$company, $manager, $employee] = $this->makeManagerAndCompany();
+        [$otherCompany, , $otherEmployee] = $this->makeOtherTenant();
+
+        $expectedIds = [];
+        foreach ([12, 4, 8] as $days) {
+            $contract = Contract::query()->create([
+                'company_id' => $company->id,
+                'employee_id' => $employee->id,
+                'contract_type' => 'cdd',
+                'start_date' => now()->subMonths(6)->toDateString(),
+                'end_date' => now()->addDays($days)->toDateString(),
+                'base_salary' => 45000,
+                'status' => 'active',
+            ]);
+            $expectedIds[$days] = $contract->id;
+        }
+        Contract::query()->create([
+            'company_id' => $otherCompany->id,
+            'employee_id' => $otherEmployee->id,
+            'contract_type' => 'cdd',
+            'start_date' => now()->subMonths(6)->toDateString(),
+            'end_date' => now()->addDays(2)->toDateString(),
+            'base_salary' => 90000,
+            'status' => 'active',
+        ]);
+
+        Sanctum::actingAs($manager);
+
+        $firstPage = $this->getJson('/api/v1/contracts/expiring?days=30&page=1&per_page=2');
+        $firstPage->assertOk();
+        $firstPage->assertJsonCount(2, 'data');
+        $firstPage->assertJsonPath('meta.current_page', 1);
+        $firstPage->assertJsonPath('meta.last_page', 2);
+        $firstPageIds = array_column($firstPage->json('data'), 'id');
+
+        $secondPage = $this->getJson('/api/v1/contracts/expiring?days=30&page=2&per_page=2');
+        $secondPage->assertOk();
+        $secondPage->assertJsonCount(1, 'data');
+        $secondPage->assertJsonPath('meta.current_page', 2);
+        $allIds = [...$firstPageIds, ...array_column($secondPage->json('data'), 'id')];
+        $this->assertSame([
+            $expectedIds[4],
+            $expectedIds[8],
+            $expectedIds[12],
+        ], $allIds);
+        $this->assertCount(3, array_unique($allIds));
+        $this->assertSame([$company->id], array_values(array_unique([
+            ...array_column($firstPage->json('data'), 'company_id'),
+            ...array_column($secondPage->json('data'), 'company_id'),
+        ])));
+    }
+
     public function test_activate_draft_contract(): void
     {
         [$company, $manager, $employee] = $this->makeManagerAndCompany();
@@ -495,6 +549,7 @@ class ContractWorkflowTest extends TestCase
         $response->assertOk();
         $response->assertJsonCount(1, 'data');
         $response->assertJsonPath('data.0.company_id', $company->id);
+        $response->assertJsonMissingPath('meta.current_page');
     }
 
     public function test_employee_cannot_view_coworker_contract_pdf_or_amendments(): void

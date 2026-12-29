@@ -15164,9 +15164,24 @@ paths:
         schema:
           type: integer
           default: 30
+      - name: page
+        in: query
+        description: Omettez ce paramètre pour conserver la réponse historique complète; sa présence active la pagination.
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
+      - name: per_page
+        in: query
+        description: Utilisé uniquement avec page; valeur plafonnée à 100.
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 50
       responses:
         '200':
-          description: Liste des contrats expirants
+          description: Sans page, liste historique complète. Avec page, page triée par échéance puis ID et métadonnées de pagination.
           content:
             application/json:
               schema:
@@ -15176,6 +15191,11 @@ paths:
                     type: array
                     items:
                       $ref: '#/components/schemas/Contract'
+                  links:
+                    type: object
+                    description: Présent lorsque la pagination est activée.
+                  meta:
+                    $ref: '#/components/schemas/PaginationMeta'
         '401':
           $ref: '#/components/responses/Error401'
   /contracts/templates:

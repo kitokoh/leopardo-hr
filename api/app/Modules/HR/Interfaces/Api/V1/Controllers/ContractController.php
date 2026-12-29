@@ -237,10 +237,15 @@ class ContractController extends Controller
         }
 
         $days = $request->integer('days', 30);
-        $contracts = Contract::expiringSoon($days)
+        $query = Contract::expiringSoon($days)
             ->where('company_id', $actor->company_id)
-            ->with('employee:id,first_name,last_name')
-            ->get();
+            ->with('employee:id,first_name,last_name');
+
+        // Preserve the historical full-list response for existing clients.
+        // Consumers that explicitly request a page get bounded, stable reads.
+        $contracts = $request->query('page') !== null
+            ? $query->orderBy('end_date')->orderBy('id')->paginate(max(1, min(100, $request->integer('per_page', 50))))
+            : $query->get();
 
         return ContractResource::collection($contracts)->response();
     }
