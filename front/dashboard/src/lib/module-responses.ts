@@ -135,17 +135,28 @@ export async function pdfBlob(response: Response): Promise<Blob> {
   return blob;
 }
 
-export type PageMeta = { current_page?: number; last_page?: number; total?: number };
+export type PageMeta = { current_page: number; last_page: number; total?: number };
 
 export function readPage<T extends { id: number }>(
   payload: { data?: T[]; meta?: PageMeta }, page: number,
 ) {
   const rows = requireRows(payload.data);
   const meta = payload.meta;
-  if ((page > 1 && meta?.current_page !== page) || rows.some(row => row.id == null)) {
+  if (!Number.isSafeInteger(page) || page < 1
+    || !meta
+    || !Number.isSafeInteger(meta.current_page) || meta.current_page !== page
+    || !Number.isSafeInteger(meta.last_page) || meta.last_page < page
+    || meta.last_page < meta.current_page
+    || (meta.total !== undefined && (!Number.isSafeInteger(meta.total) || meta.total < 0))) {
     throw new Error('Invalid page');
   }
-  return { rows, next: (meta?.last_page ?? 1) > page ? page + 1 : 0 };
+  const ids = new Set<number>();
+  if (rows.some(row => {
+    if (!Number.isSafeInteger(row.id) || row.id < 1 || ids.has(row.id)) return true;
+    ids.add(row.id);
+    return false;
+  })) throw new Error('Invalid page');
+  return { rows, next: meta.last_page > page ? page + 1 : 0 };
 }
 
 export function mergePage<T extends { id: number }>(existing: T[], incoming: T[]): T[] {

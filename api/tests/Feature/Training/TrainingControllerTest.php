@@ -212,10 +212,11 @@ class TrainingControllerTest extends TestCase
             'type' => 'internal',
         ]);
 
+        $startDate = now()->addWeek()->toDateString();
         $session = TrainingSession::create([
             'training_course_id' => $course->id,
             'company_id' => $this->company->id,
-            'start_date' => now()->addWeek(),
+            'start_date' => $startDate,
             'end_date' => now()->addWeeks(2),
             'status' => 'planned',
         ]);
@@ -227,14 +228,28 @@ class TrainingControllerTest extends TestCase
         ]);
         $response->assertStatus(201);
 
-        $url = "/api/v1/training/courses/{$course->id}/sessions";
+        $laterSession = TrainingSession::create([
+            'training_course_id' => $course->id,
+            'company_id' => $this->company->id,
+            'start_date' => $startDate,
+            'end_date' => now()->addWeeks(2),
+            'status' => 'planned',
+        ]);
+
+        $url = "/api/v1/training/courses/{$course->id}/sessions?per_page=1";
         $this->getJson($url)->assertOk()
+            ->assertJsonPath('data.0.id', $laterSession->id)
+            ->assertJsonPath('meta.current_page', 1)
+            ->assertJsonPath('meta.last_page', 2)
+            ->assertJsonMissingPath('data.0.enrollments');
+
+        $this->getJson($url.'&page=2')->assertOk()
             ->assertJsonPath('data.0.id', $session->id)
             ->assertJsonPath('data.0.enrollments_count', 1)
             ->assertJsonMissingPath('data.0.enrollments');
 
         $session->enrollments()->update(['status' => 'cancelled']);
-        $this->getJson($url)->assertOk()->assertJsonPath('data.0.enrollments_count', 0);
+        $this->getJson($url.'&page=2')->assertOk()->assertJsonPath('data.0.enrollments_count', 0);
     }
 
     /** @test */

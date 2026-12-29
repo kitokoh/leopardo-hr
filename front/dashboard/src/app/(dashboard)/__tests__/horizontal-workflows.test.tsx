@@ -65,6 +65,13 @@ it('distingue un contrat inaccessible d’un répertoire vide', async () => {
   expect(await screen.findByText('Aucun contrat trouvé.')).toBeInTheDocument();
 });
 
+it('signale une collection de contrats sans métadonnées au lieu de montrer une liste vide', async () => {
+  request.mockResolvedValue(json({ data: [] }));
+  render(<Contracts />);
+  await screen.findByRole('alert');
+  expect(screen.queryByText('Aucun contrat trouvé.')).toBeNull();
+});
+
 it('permet de réessayer une lecture des sessions après une panne', async () => {
   request.mockResolvedValueOnce(json({ data: [{ id: 5, title: 'Secourisme', type: 'internal' }] }))
     .mockRejectedValueOnce(new Error('offline'));

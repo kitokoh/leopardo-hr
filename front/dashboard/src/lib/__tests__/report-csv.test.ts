@@ -38,3 +38,15 @@ it('handles empty training results and rejects invalid counts', () => {
   expect(reportCsv('training-progress', { completed: 17 }, 'en')).toContain('"completed","17"');
   expect(() => reportCsv('training-progress', { message: 'unavailable' }, 'en')).toThrow();
 });
+
+it.each([
+  ['fr', 'Période'],
+  ['en', 'Period'],
+  ['ar', 'الفترة'],
+  ['tr', 'Dönem'],
+] as const)('localizes CSV headers in %s', (locale, expectedHeader) => {
+  const csv = reportCsv('payroll-summary', {
+    period: '2026-12', count: 0, total_gross: 0, total_net: 0, total_ir: 0, draft: 0, validated: 0,
+  }, locale);
+  expect(csv).toContain(expectedHeader);
+});

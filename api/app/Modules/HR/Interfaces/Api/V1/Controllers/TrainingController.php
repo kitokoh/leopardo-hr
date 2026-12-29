@@ -132,6 +132,7 @@ class TrainingController extends Controller
                 ->with('trainer:id,first_name,last_name')
                 ->withCount(['enrollments' => static fn ($query) => $query->where('status', '!=', 'cancelled')])
                 ->orderByDesc('start_date')
+                    ->orderByDesc('id')
                 ->paginate(Pagination::perPage($request, 20))
         )
             ->response();
