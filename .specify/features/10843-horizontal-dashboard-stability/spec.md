@@ -2,7 +2,7 @@
 
 **Feature Branch**: `fix/horizontal-activation`
 **Created**: 2026-12-29
-**Status**: In Progress
+**Status**: Archived — implementation merged in PR #10844; kept for historical acceptance criteria.
 **Issue**: #10843
 
 ## Problème
