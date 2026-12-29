@@ -6,6 +6,8 @@
 
 ---
 
+> **Frontière avec le support client** : ce BC conserve la boîte Gmail connectée et l’assistance email par utilisateur. Le cadrage du produit de conversations/boîte partagée pour les clients des tenants est distinct et se trouve dans la section 6 de [la spécification de délégation, facturation et support](MISSION_ESPACE_CLIENT_DELEGATION_BILLING_SUPPORT.md#6-proposition-distincte--support-client-et-conversations-multi-tenant) (#10849).
+
 ## 1. Contexte et objectif
 
 La plateforme sert deux populations :
