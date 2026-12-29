@@ -204,6 +204,7 @@ export default async function StayPage({ params, searchParams }: StayPageProps) 
           <>
             <div className="mt-4">
               <SurfaceSearchBar
+                locale={locale}
                 identity={HOSPITALITY_SURFACE}
                 basePath={`/stay/${property.slug}`}
                 defaultQuery={query}
@@ -242,6 +243,7 @@ export default async function StayPage({ params, searchParams }: StayPageProps) 
             )}
 
             <SurfacePagination
+              locale={locale}
               identity={HOSPITALITY_SURFACE}
               basePath={`/stay/${property.slug}`}
               page={roomTypes.page}

@@ -12,6 +12,8 @@
  * elle présente les trajets et renvoie vers les parcours existants.
  */
 
+import { formatTravelMoney, travelMajorAmount } from './money';
+
 /** Un trajet tel que la vitrine le présente. */
 export interface Trip {
   readonly reference: string;
@@ -56,24 +58,24 @@ export function seatsLabel(
   return `${seatsAvailable} ${seatsAvailable > 1 ? words.places : words.place}`;
 }
 
+/** Convertit les unités mineures en montant majeur selon l'exposant ISO 4217. */
+export function tripPriceMajorAmount(priceMinor: number | null, currency: string | null): number | null {
+  if (priceMinor === null || priceMinor < 0) return null;
+
+  return travelMajorAmount(priceMinor, currency);
+}
+
 /**
  * Formate un prix en unité mineure ; `null` si inconnu.
  */
 export function formatTripPrice(
   priceMinor: number | null,
   currency: string | null,
+  locale = 'fr',
 ): string | null {
-  if (priceMinor === null || !Number.isFinite(priceMinor) || priceMinor < 0) {
-    return null;
-  }
+  if (priceMinor === null || priceMinor < 0) return null;
 
-  const amount = priceMinor / 100;
-  const formatted = amount.toLocaleString('fr-FR', {
-    minimumFractionDigits: amount % 1 === 0 ? 0 : 2,
-    maximumFractionDigits: 2,
-  });
-
-  return currency ? `${formatted} ${currency}` : formatted;
+  return formatTravelMoney(priceMinor, currency, locale);
 }
 
 /** Itinéraire lisible : « Lyon → Paris ». */

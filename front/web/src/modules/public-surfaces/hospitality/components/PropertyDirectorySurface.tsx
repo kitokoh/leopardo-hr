@@ -1,10 +1,11 @@
+import { surfaceLocaleHref } from '../../kernel/domain/surface-locale-href';
+import { getSurfaceDiscoveryCopy, SURFACE_LISTINGS_ID } from '../../copy/discovery-copy';
 import Link from 'next/link';
 
 import {
   SurfaceCard,
-  SurfaceCta,
   SurfaceGrid,
-  SurfaceHero,
+  SurfaceDiscoveryHero,
   SurfaceMeta,
   SurfaceNotice,
   SurfacePagination,
@@ -51,18 +52,11 @@ export function PropertyDirectorySurface({
 
   return (
     <SurfaceShell identity={identity}>
-      <SurfaceHero
-        identity={identity}
-        eyebrow={copy.verticals.hospitality.eyebrow}
-        action={
-          <SurfaceCta identity={identity} href="/decouvrir">
-            {shared.allStays}
-          </SurfaceCta>
-        }
-      />
+      <SurfaceDiscoveryHero identity={identity} locale={locale} />
 
-      <main style={{ maxWidth: '72rem', margin: '0 auto', padding: '2rem 1.25rem 4rem' }}>
+      <main id={SURFACE_LISTINGS_ID} tabIndex={-1} style={{ maxWidth: '72rem', margin: '0 auto', padding: '2rem 1.25rem 4rem' }}>
         <SurfaceSearchBar
+          locale={locale}
           identity={identity}
           basePath={identity.basePath}
           defaultQuery={searchParams?.q}
@@ -84,14 +78,14 @@ export function PropertyDirectorySurface({
         ) : null}
 
         {result.state === 'empty' ? (
-          <SurfaceNotice identity={identity}>{shared.comingSoon}</SurfaceNotice>
+          <SurfaceNotice identity={identity}>{getSurfaceDiscoveryCopy("hospitality", locale).empty}</SurfaceNotice>
         ) : null}
 
         {result.state === 'ready' ? (
           <SurfaceGrid min="20rem">
             {result.cards.map(({ entry, meta }) => (
               <SurfaceCard key={entry.slug} as="li" interactive identity={identity}>
-                <Link href={`${identity.basePath}/${entry.slug}`} data-surface-card-link="">
+                <Link href={surfaceLocaleHref(`${identity.basePath}/${entry.slug}`, locale)} data-surface-card-link="">
                   <strong
                     style={{
                       fontSize: '1.15rem',
@@ -130,6 +124,7 @@ export function PropertyDirectorySurface({
 
         {result.state === 'ready' ? (
           <SurfacePagination
+            locale={locale}
             identity={identity}
             basePath={identity.basePath}
             page={result.page}

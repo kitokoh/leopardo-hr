@@ -122,6 +122,7 @@ export function ShopSurface({
             </SurfaceSectionTitle>
 
             <SurfaceSearchBar
+              locale={locale}
               identity={identity}
               basePath={basePath}
               defaultQuery={searchParams?.q}
@@ -165,6 +166,7 @@ export function ShopSurface({
             )}
 
             <SurfacePagination
+              locale={locale}
               identity={identity}
               basePath={basePath}
               page={categories.page}

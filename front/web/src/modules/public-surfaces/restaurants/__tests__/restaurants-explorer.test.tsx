@@ -77,7 +77,7 @@ describe('RestaurantsExplorer (RESTO-903 #7748)', () => {
     expect(screen.getByText('(12 avis)')).toBeInTheDocument();
     expect(screen.getByText('Chez Fatou').closest('a')).toHaveAttribute(
       'href',
-      '/restaurants/chez-fatou',
+      '/restaurants/chez-fatou?lang=fr',
     );
     expect(mockedApiFetch).not.toHaveBeenCalled();
   });

@@ -183,16 +183,21 @@ export function SignupForm({
   // formulaire directement (fin du choix de plan à l'inscription) ; quand il
   // est présent (campagne ciblant une offre), le rappel reste affiché.
   const [selectedPlan, setSelectedPlan] = useState('');
+  // Les contrôles restent inactifs dans le HTML serveur : l'URL (et donc le
+  // pack à provisionner) n'est validée qu'au premier effet côté navigateur.
+  // Cela évite une soumission native avant l'hydratation React.
+  const [formReady, setFormReady] = useState(false);
   // #8462 (vague 4) — métier choisi sur la vitrine (`/business/signup?pack=<slug>`) :
   // l'espace est provisionné AVEC sa verticale (`solutions[]`, BC-25 #6693)
   // et l'entretien de préparation ne redemande pas le secteur. Slug inconnu
   // → ignoré silencieusement (fail-closed, parcours inchangé).
   const [selectedPack, setSelectedPack] = useState('');
   useEffect(() => {
-    if (typeof window === 'undefined') return;
-    setSelectedPlan(new URLSearchParams(window.location.search).get('plan') ?? '');
-    const pack = new URLSearchParams(window.location.search).get('pack');
+    const params = new URLSearchParams(window.location.search);
+    setSelectedPlan(params.get('plan') ?? '');
+    const pack = params.get('pack');
     setSelectedPack(isPackSignupSlug(pack) ? pack : '');
+    setFormReady(true);
   }, []);
 
   // #8454 — métier présélectionné : un visiteur venu d'une page métier
@@ -537,6 +542,9 @@ export function SignupForm({
 
   // ── Step 1: Submit signup form ──
   const onSubmit = async (data: SignupFormData) => {
+    // Défense supplémentaire pour les soumissions déclenchées avant que le
+    // choix de pack de l'URL ait été capturé par l'effet d'hydratation.
+    if (!formReady || formState.isSubmitting) return;
     dispatch({ type: 'SUBMIT_START' });
 
     try {
@@ -827,7 +835,7 @@ export function SignupForm({
                 création du compte. Elle segmente le parcours (entretien et
                 préréglages d'outils) sans jamais bloquer l'inscription :
                 sans réponse, le backend applique le défaut `b2c`. */}
-            <fieldset className="mb-6">
+            <fieldset className="mb-6" disabled={!formReady}>
               <legend className="mb-1 text-sm font-bold text-slate-900 dark:text-white">
                 {c.audienceTitle}
               </legend>
@@ -878,7 +886,7 @@ export function SignupForm({
                 {/* QA onboarding 2026-09-14 — création de compte en un clic :
                     le bouton Google est placé AVANT les champs (chemin le plus
                     court). Le parcours de provisioning est ensuite identique. */}
-                <GoogleAuthButton intent="signup" plan={selectedPlan} className="mb-4" />
+                <GoogleAuthButton intent="signup" plan={selectedPlan} disabled={!formReady} className="mb-4" />
                 <div className="mb-6 flex items-center gap-3 text-xs font-semibold text-slate-400 dark:text-slate-500">
                   <span className="h-px flex-1 bg-slate-200 dark:bg-slate-700" aria-hidden="true" />
                   {t(locale, 'common.or', 'or')}
@@ -909,6 +917,7 @@ export function SignupForm({
                 icon={<Mail className="h-4 w-4" />}
                 error={errors.email?.message}
                 required
+                disabled={!formReady}
                 {...register('email')}
               />
 
@@ -959,6 +968,7 @@ export function SignupForm({
                   </span>
                   <select
                     className={selectClassName}
+                    disabled={!formReady}
                     aria-invalid={errors.country ? true : undefined}
                     {...register('country')}
                   >
@@ -981,6 +991,7 @@ export function SignupForm({
                 <input
                   type="checkbox"
                   id="agreeToTerms"
+                  disabled={!formReady}
                   className="mt-1 h-4 w-4 cursor-pointer rounded border-slate-300 text-emerald-600 focus:ring-emerald-500"
                   aria-invalid={errors.agreeToTerms ? true : undefined}
                   aria-describedby={errors.agreeToTerms ? 'signup-agree-terms-error' : undefined}
@@ -1009,7 +1020,7 @@ export function SignupForm({
                 size="lg"
                 fullWidth
                 loading={formState.isSubmitting}
-                disabled={formState.isSubmitting}
+                disabled={!formReady || formState.isSubmitting}
               >
                 {formState.isSubmitting ? c.submittingLabel : c.submitLabel}
               </Button>

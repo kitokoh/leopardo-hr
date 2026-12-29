@@ -37,7 +37,7 @@ class ProvisionKiosk
      * sortie. Declarer ici une `list<string>` reviendrait a faire confiance a
      * l'appelant et a masquer les charges malformees.
      *
-     * @param  array{name: string, location_label?: string|null, biometric_mode?: string|null, trusted_device_label?: string|null, punch_methods?: array<array-key, mixed>|null, site_id?: int|null}  $attributes
+     * @param  array{name: string, location_label?: string|null, biometric_mode?: string|null, trusted_device_label?: string|null, punch_methods?: array<array-key, mixed>|null, site_id?: int|string|null}  $attributes
      * @return array{kiosk: AttendanceKiosk, device_code: string, sync_token: string}
      */
     public function execute(Company $company, array $attributes): array
@@ -56,7 +56,7 @@ class ProvisionKiosk
             'punch_methods' => isset($attributes['punch_methods'])
                 ? $this->normalizePunchMethods($attributes['punch_methods'])
                 : null,
-            'site_id' => $attributes['site_id'] ?? null,
+            'site_id' => isset($attributes['site_id']) ? (int) $attributes['site_id'] : null,
         ]);
 
         // #6678 — garde fail-closed de provisioning (repro prod 2026-09-01) :

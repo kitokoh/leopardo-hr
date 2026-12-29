@@ -33,7 +33,8 @@ depuis les steps des workflows ci-dessous, pas declenchees directement.
 | `backend-jobs-ci.yml` | PR → Jobs/Listeners | Tests des Jobs/Queues Laravel |
 | `web-ci.yml` | PR → front/admin-dashboard | Lint + test + E2E Vue.js |
 | `web-marketing-ci.yml` | PR → front/web | Lint + test + E2E Next.js |
-| `mobile-apps-ci.yml` | PR → `front/mobile_apps/**` | Build + lint + tests Flutter (3 matrices dans le fichier : 21 packages analysés, 19 apps `Build Debug`, 9 apps `Build Web`) |
+| `mobile-apps-ci.yml` | PR → `front/mobile_apps/**`, setup Android/Flutter ou `MobileExperienceService` | Build + lint + tests Flutter (3 matrices : 22 packages analysés, 21 apps `Build Debug` avec 4 builds Android simultanés, 9 apps `Build Web`); cache Gradle exact par app |
+| `mobile-smoke.yml` | PR → DTO/routes API partagés | Build APK `leopardo_employee` pour les changements API qui ne lancent pas la matrice mobile; cache Gradle exact, retry réservé aux HTTP 429 |
 | `architecture-check.yml` | PR → api | Vérifie les règles d'architecture DDD |
 | `openapi-ci.yml` | PR → openapi | Validation spec OpenAPI + preuve de génération miroir/SDK (#7654 : artefacts non committés) |
 | `repo-hygiene-guard.yml` | PR/push main | Refuse le retour des artefacts générés committés (#7654) |

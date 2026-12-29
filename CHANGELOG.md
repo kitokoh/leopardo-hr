@@ -3,6 +3,116 @@
 Toutes les évolutions notables de ce projet sont documentées dans ce fichier.
 
 ## [Unreleased] — isolation tenant et idempotence des paiements
+### Changed
+
+- #10828 — Le propriétaire peut consulter ses services, boîtes de messagerie et factures dans la console Verinox. Les anciens liens vers les listes de services et de factures proposent de choisir le compte.
+- #10832 — Une source Verinox indisponible ou rattachée au mauvais compte ne bloque plus la lecture des autres rubriques. L’API rejette les valeurs incompatibles avec les contrats web et mobile.
+### Added
+
+- #10824 — Dans Verinox mobile, le propriétaire consulte ses échéances, les quotas de messagerie et les montants en TRY. Il peut demander de l’aide pour le compte ou une fiche. Une session expirée ferme les écrans privés.
+- #10838 — Les dates de renouvellement, de paiement et d’échéance Verinox restent identiques sur le web et dans l’application, même en voyage. Les deux interfaces écartent les montants qui dépassent la précision du contrat.
+
+### Fixed
+
+- #10775 / #10825 — En développement Docker, le serveur HTTP conserve la configuration Compose de la file Redis. Le contrôle sur une installation vierge vérifie le pilote effectivement utilisé par Laravel.
+- #10830 — Les courriels de support Verinox en attente respectent la désinscription, le changement d’adresse et la désactivation du compte. Le connecteur SMTP utilise son propre expéditeur.
+- #10841 — Une tâche WhatsApp chiffrée est liée au client, à l’avis de réponse et au numéro E.164 vérifié au moment de sa mise en file. Chaque tentative revérifie le consentement, le compte, le numéro et l’avis; les tâches anciennes ou devenues obsolètes sont écartées.
+
+### Verinox — préparation de l’offre SaaS
+
+- #10665 / #10666 — Le super-admin peut préparer et auditer le vendeur, le pays, le prix annuel en TRY et la confirmation fiscale de l’offre Verinox. L’écran maintient le checkout fermé; Iyzico reste un fournisseur cible jusqu’à la livraison de son adaptateur et de ses essais.
+
+### Verinox — navigation
+
+- #10834 — Les liens entre vitrine et consoles suivent les adresses de l’environnement actif, y compris en local. Le portail client affiche le domaine de connexion configuré.
+
+### Admin voyage
+
+- #10801 — L’onglet Annonces importe le composant `TravelAdvertsView.vue` existant; la référence à l’ancien fichier absent est supprimée.
+- #10835 — Le test de pagination des étapes de voyage utilise des villes distinctes et reproductibles pour éviter les collisions de noms aléatoires.
+- #10718 — Les quiz acceptent au plus 50 questions, en cohérence avec le contrat complet de participation; les ajouts parallèles sont sérialisés sur le quiz et les deux lectures gardent toutes les questions.
+
+### Vérification Verinox
+
+- #10839 — Un contrôle en lecture seule vérifie les passages entre les trois sites Verinox et distingue la disponibilité de l’API de celle de ses dépendances.
+
+### Référentiels RH
+
+- #10756 — Les listes de sites et de postes conservent toutes les entrées et départagent les noms identiques par identifiant croissant, y compris avec un filtre de département.
+
+### Verinox — listes de compte client
+
+- Les listes d’invitations et d’exports Verinox stabilisent l’ordre à date égale; le test de charge par collection couvre les comptes, invitations et export complet du client (#10718).
+### Encaissements tenant
+
+- Les factures émises conservent dans leurs métadonnées chiffrées les coordonnées de règlement actives du tenant. Les PDF affichent l’IBAN et/ou le numéro mobile money avec leurs libellés traduits; un changement de profil ne modifie pas les factures déjà envoyées (#7727).
+
+### Outillage PHP
+
+- Les dépendances PHP sont mises à niveau; les payloads validés de comptabilité sont normalisés à l'entrée des services et la lecture des horodatages respecte leur nullabilité réelle.
+
+### Sauvegardes PostgreSQL
+
+- #10717 — La CI exécute le script de restauration avec six tables synthétiques sur PostgreSQL 16 isolé et vérifie la conservation des données source ainsi que le nettoyage de la cible.
+
+### TravelAgency
+
+- #10817 — Gvoyage et l’Admin affichent les montants de réservation selon l’exposant qualifié (0, 2 ou 3) et la locale active; une devise absente ou non qualifiée n’est pas convertie par défaut.
+- #10793 — Les tarifs de trajet exigent une devise ISO prise en charge et cohérente avant publication ou réservation; les imports, conversions, parcours aller-retour et réponses publiques appliquent le même contrat sans réécrire les montants historiques.
+- #10718 — Les listes de comptes corporate et de devis sont paginées en SQL avec tri stable, métadonnées explicites et portée par société; les tests vérifient l’absence de fuite et la traversée complète de 65 lignes.
+- #10718 — Les annuaires de sites touristiques et leurs recherches par ville sont paginés en SQL; le dashboard suit toutes les pages et les tests vérifient les 65 résultats, l’ordre stable et la limite de page.
+- #10718 — La liste des quiz est paginée (50 par défaut, 100 maximum) et filtrée par statut; les deux tableaux d’administration chargent toutes les pages avant affichage.
+- #10718 — La recherche marketplace borne l’hydratation des noms d’agence à la taille de la page et départage les trajets ex aequo par société puis ID pour garder une pagination stable entre tenants; le test vérifie la page suivante sans exposer l’identifiant.
+- #10718 — Les deux historiques de participations aux quiz Voyage sont paginés en SQL, scoppés à la société et stables à score égal; les tests parcourent 65 résultats sur trois pages sans perte.
+- #10718 — L’inventaire des chambres d’hôtel est paginé et le catalogue suit toutes les pages; le test vérifie l’ordre et la conservation de 65 chambres.
+- #10718 — La lecture de l’inventaire hôtelier refuse les plages inversées et limite chaque grille continue à 90 jours, avec test de borne exacte.
+- #10718 — Les étapes d’itinéraire sont paginées par 50 (100 maximum), triées par rang puis identifiant; le dashboard suit toutes les pages et le test API traverse 65 étapes sans doublon.
+- #10718 — L’historique des clés distributeur Travel est paginé en SQL avec ordre stable; le test traverse 65 clés et confirme que ni leur token ni leur hash ne sont exposés.
+- #10718 — Les tarifs d’un trajet sont paginés par classe et ID; le dashboard charge toutes les pages et le test parcourt 65 classes sans perte.
+- #10718 — Les agrégats d’engagement des articles gardent le compte et la somme des notes en SQL, avec les filtres société/article; le test couvre 65 notes et écarte une note étrangère.
+
+### CI et dépendances de développement
+
+- L’audit Composer PHP verrouillé passe à `league/commonmark` 2.12.0, `egulias/email-validator` 4.0.7, `masterminds/html5` 2.13.1, `nette/utils` 4.1.7 et `predis/predis` 3.9.0. Ces versions corrigent les avis GHSA-5gh6-chcf-gvwv, GHSA-gqww-hx7q-rvqm, GHSA-8fc8-4g95-gg3h, PKSA-n1cr-865k-z8y6 et le nouvel avis Predis GHSA-76pm-m236-89rf (PKSA-b9nx-czcm-7mvn).
+- #10803 — `nesbot/carbon` passe de 3.16.1 à 3.17.0 pour corriger les deux avis CPU (GHSA-5cvh-686p-h46c et GHSA-3hfg-7jjg-93f8); l’audit Composer verrouillé est vert.
+- #9981 — Le plafond documentaire compte les fichiers actifs; les 195 documents historiques restent dans l’inventaire sans consommer ce plafond. La mesure main est de 1 747 actifs sur 1 942 fichiers Markdown.
+- #10764 — Les smokes Khedma et des sept vitrines comptent le chrome public marqué, pas les balises `<header>` / `<footer>` du contenu. Le smoke local Gvoyage vérifie aussi `/` et `/billets` avant publication; les duplications restent bloquantes.
+
+- #9978 / #7961 — Le jalon de baseline PHPStan a été recalé sur la mesure du 25/12/2026 : 2 383 occurrences après une baisse de 194 en quatre semaines. L’objectif reste -30 % (2 577 -> 1 804) avec une échéance au 19/03/2027; le cliquet anti-croissance reste inchangé.
+- #10778 — Les jobs PHPStan Strict et Modules réutilisent les archives Composer avec une clé liée au hash exact de `api/composer.lock` et à PHP 8.4; l’installation et les analyses restent exécutées, sans cache `vendor` ni clé de restauration large.
+
+- Les actions GitHub de lint, sécurité, analyse PHP et Flutter, ainsi que Lighthouse, utilisent des versions maintenues.
+- #10687 — JSDOM et ses types passent aux versions qui résolvent `parse5` 8.1.1; les versions Node prises en charge sont précisées pour garder Jest et JSDOM compatibles.
+- #10751 — L’administration web et le serveur MCP épinglent des versions corrigées de `postcss-selector-parser` 7.2.1, `semver` 7.8.6 et Hono 4.13.28; les audits npm des deux paquets ne signalent plus de vulnérabilité.
+- #10745 / #10738 — Les publications Cloudflare associent le SHA source, le run et sa tentative à l’UUID Worker; la réconciliation relit ce reçu et refuse d’inscrire un déploiement si la même version n’est pas active à 100 %.
+- #10738 — Le checkout minimal de la réconciliation inclut le registre partagé de contrats de smoke requis par le planificateur des origines.
+- #10747 — Le mode preview du déploiement de production s’applique à toutes les cibles manuelles de publication, y compris `all`; tous les jobs de publication sont bloqués tant que `dry_run` est actif.
+- #10743 — Le workflow Pages vérifie que l’artefact `github-pages` est visible par l’API Actions avant de lancer le déploiement et attend brièvement sa propagation. Une modification du workflow seul ne lance plus la publication; le rattrapage #10741 reste manuel après autorisation.
+
+### TravelAgency
+
+- #10718 — Les listes d’annonces visibles et de modération sont paginées en SQL (50 par défaut, 100 maximum), triées par identifiant décroissant et filtrées par tenant; `meta` permet de parcourir chaque page sans perte.
+
+### Voyages
+
+- #10776 — La recherche Gvoyage transmet les métadonnées de pagination jusqu'aux liens de page et conserve les villes et la langue; le changement de filtres repart sur la première page.
+- #10777 — Le prix public suit l'exposant ISO de sa devise et la locale choisie. Le prix d'appel est masqué lorsque les classes d'un trajet utilisent des devises différentes.
+- Les cartes de trajets et le formulaire de recherche ont une hiérarchie mobile plus claire. Le chrome du Worker autonome reste monté par un seul layout; les repères `main` ne sont plus imbriqués.
+- #10758 - La synthèse mensuelle exclut le premier instant du mois suivant pour ne pas compter deux fois les paiements et remboursements à minuit. Le rejeu d'une synthèse inchangée conserve son événement et sa clé d'idempotence.
+
+### Vitrines publiques
+
+- #10764 — Le préflight Cloudflare vérifie Khedma par GET sur l’annuaire et le suivi candidat, refuse les doubles en-têtes/pieds de page ou une inscription professionnelle, et permet une sélection `khedma-only`.
+- #10753 — Le formulaire Zeat reste inactif jusqu’à l’hydratation et la capture validée du pack; une soumission native ne peut plus lancer le parcours avec une verticale manquante.
+- Les runbooks Gvoyage distinguent le Worker voyageurs, la route `/billets` de compatibilité et les anciens projets Vercel; les liens et les défauts observés sont datés.
+
+
+### TravelAgency
+
+- #10718 (tranche) — `GET /travel/advert-positions` utilise un curseur stable de 50 lignes; le dashboard suit toutes les pages et ne tronque pas le catalogue.
+- #10718 (tranche) — Les types d'annonce et tarifs utilisent un curseur stable de 50 lignes; le dashboard suit toutes les pages et conserve le catalogue complet.
+- #10718 (tranche) — Le compte Gvoyage expose les pages de réservations avec un ordre stable par date et ID; son interface permet de parcourir tout l’historique sans masquer les pages suivantes.
+- #10718 (tranche) — L’historique des réimpressions de billets est paginé en SQL (25 par défaut, 100 maximum), trié par ID décroissant et scoppé à la société; le compteur de réimpressions reste global et le test couvre 65 événements sans perte.
 
 ### Dashboard professionnel — parcours horizontaux
 
@@ -16,14 +126,21 @@ Toutes les évolutions notables de ce projet sont documentées dans ce fichier.
 - Le parcours de souscription Stripe prend en compte les Price IDs mensuels et annuels distincts, transmet l’intervalle choisi, et n’accepte un checkout réel que depuis la session du tenant. Les cartes sont saisies sur Stripe; la page de retour ne prétend plus offrir un essai gratuit.
 - Les libellés des six Price IDs mensuels et annuels sont disponibles en français, anglais, turc et arabe; les lectures de passerelles et profils de paiement restent limitées au tenant ciblé.
 
+### EduManager — présence scolaire
+
+- L’historique de présence par classe est paginé et ordonné par date puis identifiant; les vues enseignant et évaluation suivent toutes les pages pour conserver le roster complet.
 ### Verinox — refonte en cours
 
+- #10749 — Les parcours de connexion et de récupération envoient les formulaires en POST; la console réutilise la destination interne validée après connexion; une recette PostgreSQL isolée couvre l’isolation des tickets, la MFA opérateur, les notifications selon le consentement e-mail et la récupération à usage unique du même compte client.
+- L’app mobile client ouvre un espace de compte avec contrats API account-scoped pour services, boîtes e-mail et factures; seules les données vérifiées par un adaptateur sont affichées, et les sections sans fournisseur restent explicitement indisponibles (#10702).
+- Le pont des anciennes URL du panel couvre aussi les factures officielles, mouvements de compte, moyens de paiement et devis; les filtres de service et le contexte UUID d’un ticket sont conservés uniquement sur leurs routes prévues. Les écrans non migrés restent signalés sans afficher de données fictives (#10677).
 - Les notifications de réservation voyageur peuvent utiliser les connecteurs SMTP et WhatsApp actifs du tenant si le client a donné un consentement explicite non révoqué; les messages WhatsApp utilisent un modèle Utility et les résultats sont journalisés. Les autres verticales marketplace restent à raccorder.
 - Les tenants peuvent configurer un relais SMTP transactionnel pour les notifications d’employés : secrets chiffrés, TLS obligatoire, hôte DNS public épinglé, test d’authentification avant activation et remise en brouillon après modification. Les e-mails transactionnels aux clients des autres verticales restent hors périmètre.
 ### Leopardo — remboursements, isolation et sauvegardes
 
+- Les agrégats publics et plateforme traversent le schéma partagé avec des scopes explicites, un ensemble borné de sociétés et des limites SQL par société; Cabinet, catalogue, Pages, recrutement et vitrines sont couverts par des budgets de requêtes PostgreSQL (#10719, #10723).
 - Les parcours publics de cagnottes réutilisent la même clé d’idempotence lors des reprises réseau; l’application mobile couvre aussi les fiches et réservations d’événements ainsi que la contribution aux cagnottes.
-- Le déploiement VDS garde `DB_URL` pour migrations et sauvegardes et injecte `DB_APP_URL` (`leopardo_app`, `NOSUPERUSER NOBYPASSRLS`) dans l’API, le worker et le scheduler; seule l’API reçoit l’URL de migration au démarrage, puis la retire avant FrankenPHP, et le rollback vérifie le healthcheck.
+- Le déploiement VDS garde `DB_URL` pour migrations et sauvegardes et injecte `DB_APP_URL` (`leopardo_app`, `NOSUPERUSER NOBYPASSRLS`) dans l’API, le worker et le scheduler; seule l’API reçoit l’URL de migration au démarrage, puis la retire avant FrankenPHP, et le rollback vérifie le healthcheck. Le test Compose #10761 (`infra/vps/scripts/test-compose-rollback.sh`) simule un changement de tag puis une panne et confirme le retour au digest et à la version sains.
 - Les healthchecks Docker du worker et du scheduler vérifient respectivement `queue:work` et `schedule:work`, au lieu de sonder le port metrics Caddy absent de ces processus CLI; leur arrêt reçoit cinq minutes pour laisser finir un travail en cours.
 - Le rapport de consommation sonde l’API de production sur le VDS et limite les sondes Render au registre de développement; la garde d’isolation VDS/Render est exécutée dans Hygiene Guards (#10652).
 - Les tags de release `vX.Y.Z` déploient l'API sur le VDS; les publications Android Firebase/Google Play restent déclenchées manuellement.
@@ -39,6 +156,9 @@ Toutes les évolutions notables de ce projet sont documentées dans ce fichier.
 - Les vitrines Zeat et Gvoyage utilisent le portail commun et le tableau de bord professionnel sur des origines configurables, sans attendre leurs domaines (#10643).
 - Le parcours local restaurateur et les vitrines verticales sont testables : page de connexion unique `/auth/login` avec choix de verticale et de profil, liens de connexion vers le back-office sur les vitrines (fail-closed pour careers), services `restaurant-dashboard` et vitrines `retail` à `vtc` sur Docker Compose avec auto-build, et script idempotent `scripts/init-test-database.sh` pour la base de test locale (#10609).
 
+### EduManager — présence scolaire
+
+- L’historique de présence par classe est paginé et ordonné par date puis identifiant; les vues enseignant et évaluation suivent toutes les pages pour conserver le roster complet.
 ### Verinox — refonte en cours
 
 - Les notifications de réservation voyageur peuvent utiliser les connecteurs SMTP et WhatsApp actifs du tenant quand le client a un consentement explicite non révoqué pour le canal; le WhatsApp utilise le modèle Utility sans données financières, et les deux canaux journalisent leurs résultats.
@@ -50,7 +170,7 @@ Toutes les évolutions notables de ce projet sont documentées dans ce fichier.
 - Les pushs de `main` vérifient toujours les résultats requis, mais le déploiement du tier dev nécessite maintenant un lancement manuel après validation de la mission.
 - Les notifications WhatsApp des employés peuvent utiliser le connecteur actif du tenant avec un modèle Utility Meta approuvé. Les connexions plateforme et tenant sont proposées séparément; Graph API v27.0 vérifie le jeton et le numéro avant activation. Les notifications des clients Verinox restent fermées jusqu’à la vérification du téléphone et au consentement explicite.
 - Le compte client peut désactiver les e-mails de réponse au support depuis sa boîte de notifications. La notification in-app reste disponible; WhatsApp aux clients finaux reste fermé tant que son flux, son connecteur et son consentement ne sont pas prêts.
-- L’offre Verinox est cadrée comme un pilote limité de douze mois sur le logiciel seul, suivi d’un renouvellement annuel explicite au mois 13; coûts tiers exclus et pas de formule hébergée « à vie ». Le plafond du pilote, les prix, les taxes, les conditions et l’activation commerciale restent à valider par Finance/Produit.
+- L’offre Verinox est cadrée comme douze mois de licence SaaS gratuits une fois par entité juridique, à compter de l’activation initiale, puis un renouvellement annuel choisi explicitement à partir du mois 13, sans conversion payante automatique. Les frais tiers restent séparés et aucune formule lifetime hébergée n’est prévue; prix, vendeur, devises, taxes et règles de facturation restent à valider avant le checkout.
 - Les connexions SMTP et WhatsApp sont configurables par les opérateurs plateforme et les tenants. Les secrets sont chiffrés et masqués; les connecteurs doivent réussir un test avant activation, et WhatsApp requiert un modèle Utility Meta approuvé. L’envoi WhatsApp aux clients Verinox reste fermé jusqu’à la mise en place du consentement et du parcours correspondant.
 - Le propriétaire d’un compte peut maintenant retirer un membre accepté. L’action verrouille le compte et l’adhésion, interdit le retrait du propriétaire, exige une clé d’idempotence et une raison, puis journalise l’événement.
 - Le test de rejeu du webhook marketing vérifie l’identifiant externe stable réellement utilisé comme clé d’idempotence.
@@ -63,7 +183,9 @@ Toutes les évolutions notables de ce projet sont documentées dans ce fichier.
 
 ### Corrigé
 
+- La garde anti-SSRF accepte le domaine de documentation `example.com` uniquement en environnement de test, ce qui rend les tests de webhook indépendants du DNS sans assouplir la validation de production.
 - Le test du rapport POS fige l’horloge à midi afin que la clôture reste dans la journée rapportée après minuit UTC (#10661).
+- #10646 — la chaîne de release VDS lie le commit vérifié au manifeste, au digest publié et à l'image partagée par API, worker et scheduler; un contrat CI couvre le transfert jusqu'au marqueur de rollback. La recette isolée est testée, la vérification d'une prochaine mise en production autorisée reste requise.
 - Les anciennes routes tenant d’upgrade et de renouvellement ne peuvent plus activer un plan payant sans paiement vérifié. La résiliation Stripe ouvre le portail de facturation; les abonnements manuels gardent leur parcours de résiliation local.
 - Les Connecteurs super-admin proposent les expéditeurs SMTP et WhatsApp de la plateforme. Les secrets restent chiffrés et masqués; l’activation exige un test récent, une modification remet la connexion en brouillon, et l’écran permet d’activer, désactiver et choisir le service par défaut.
 - `PdfTextExtractor` ne développe plus les plages `/ToUnicode` identité des PDF de paie en 65 536 entrées : le test des mentions légales par pays passait la limite mémoire PHP de 128 Mo (issue #10655).

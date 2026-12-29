@@ -21,6 +21,8 @@ import { existsSync, readFileSync, renameSync, rmSync, writeFileSync } from 'nod
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 
+const workerVersionPattern = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+
 function parseArgs(argv) {
   const args = {};
   for (let i = 0; i < argv.length; i += 1) {
@@ -224,6 +226,18 @@ try {
       );
     }
     process.exit(deployRes.status ?? 1);
+  }
+
+  if (!dryRun) {
+    const output = `${deployRes.stdout ?? ''}\n${deployRes.stderr ?? ''}`;
+    const versionId = output.match(/Current Version ID:\s*([0-9a-f-]{36})/i)?.[1];
+    if (!versionId || !workerVersionPattern.test(versionId)) {
+      console.error('::error::Wrangler did not return a valid Current Version ID; publication receipt refused.');
+      throw new Error('Wrangler Current Version ID missing or invalid.');
+    }
+    if (process.env.GITHUB_OUTPUT) {
+      writeFileSync(process.env.GITHUB_OUTPUT, `worker_version_id=${versionId}\n`, { flag: 'a' });
+    }
   }
 
   // Extraire l'URL déployée si disponible

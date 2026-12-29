@@ -4148,3 +4148,22 @@ manifeste ↔ routeur, pas la navigation ; c'est ce test qui la couvre.
 | Retour de paiement | Checkout de test réussi, annulé et webhook rejoué | Le statut de souscription suit l'événement validé ; la répétition du webhook ne crée pas de double effet |
 
 Les scénarios impliquant OAuth ou paiement doivent tourner en sandbox avec des comptes et secrets dédiés. Ils ne constituent pas une autorisation de déploiement ni un test en production.
+
+## 2026-12-24 — contrat de lecture du workspace client Verinox (#10702, PR #10733)
+
+Première tranche du workspace mobile : `GET /api/v1/verinox/customer-accounts/{account}/workspace` est une lecture authentifiée de résumés de services, boîtes e-mail et factures. L’UUID du compte ne confère aucun droit. Seul un propriétaire actif d’un compte actif atteint le lecteur; un compte inconnu, d’un autre utilisateur, accessible uniquement comme membre, à adhésion inactive ou suspendu renvoie le même 404.
+
+**Scénarios couverts par les tests de contrat**
+
+| Scénario | Résultat attendu |
+|---|---|
+| Propriétaire actif d’un compte actif | Les trois sections renvoyées respectent leurs listes de champs autorisés. |
+| Autre compte, rôle `member`, adhésion inactive, compte suspendu ou UUID inconnu | Même réponse 404; le lecteur fournisseur n’est jamais appelé. |
+| Adaptateur par défaut sans fournisseur configuré | Sections vides `unavailable`, avec `provider_not_configured` ou `billing_not_configured`; aucune donnée simulée. |
+| Échec du lecteur | 503 générique; le détail de l’exception et les secrets ne sont pas renvoyés au client. |
+| Champ fournisseur hors contrat (ex. mot de passe de boîte) | Construction du DTO refusée par `InvalidArgumentException`. |
+| État mobile `unavailable` | Liste vide acceptée; données jointes à une section indisponible refusées par `FormatException`. |
+
+**Surfaces** — `api/tests/Feature/VerinoxCommerce/VerinoxCustomerAccountIsolationTest.php` (fichier déjà présent dans la suite Feature Verinox), `front/mobile_apps/verinox_customer/test/widget_test.dart`, `api/openapi.yaml` et `api/app/Modules/VerinoxCommerce/README.md`. Le mobile ouvre le workspace depuis une carte de compte uniquement pour le propriétaire.
+
+**Limites** — la production garde un adaptateur indisponible tant que #10665 (règles financières), #10666 (commande/paiement) et #10672 (fournisseurs/provisionnement) ne fournissent pas leurs contrats actifs. Cette tranche ne crée ni service, ni boîte, ni facture; elle ne permet ni paiement, ni téléchargement de facture, ni modification de mot de passe. La CI de PR #10733 doit mesurer les tests API, le lint OpenAPI et le build Android sur le SHA de tête avant que cette preuve soit déclarée verte.

@@ -186,7 +186,7 @@ import StatusBadge from '@/components/common/StatusBadge.vue'
 import ConfirmDialog from '@/components/common/ConfirmDialog.vue'
 import TravelFormModal from '@/components/travel/TravelFormModal.vue'
 import TravelGate from '@/components/travel/TravelGate.vue'
-import { createTravel, deleteTravel, getTravel, listTravel, updateTravel, travelItem, travelList, createQuizQuestion, updateQuizQuestion, deleteQuizQuestion, quizParticipations } from '@/services/travel'
+import { createTravel, deleteTravel, getTravel, listTravel, listAllTravelPages, updateTravel, travelItem, travelList, createQuizQuestion, updateQuizQuestion, deleteQuizQuestion, quizParticipations } from '@/services/travel'
 import { Cog6ToothIcon, PencilSquareIcon, TrashIcon } from '@heroicons/vue/24/outline'
 import RowActionButton from '@/components/common/RowActionButton.vue'
 
@@ -261,8 +261,7 @@ async function loadQuizzes() {
   listError.value = ''
   try {
     const params = statusFilter.value === 'all' ? {} : { status: statusFilter.value }
-    const res = await listTravel('quizzes', params)
-    quizzes.value = travelList(res)
+    quizzes.value = await listAllTravelPages('quizzes', params)
   } catch (err) {
     listError.value = err?.response?.data?.message || String(err)
   } finally {

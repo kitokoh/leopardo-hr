@@ -321,7 +321,7 @@ La garde d'isolation #5584 interdit `use App\Modules\<autre>`. La verticale comm
 > `YYYY_MM_DD_0000NN_<issue>_<slug>.php`, réentrantes (helpers `schemaTableExists` /
 > `resolveTableSchema`), exécutées par `php artisan leopardo:migrate`. Chaque nouvelle table est
 > ajoutée à `api/tests/Support/CreatesMvpSchema.php` (parité MVP #5443).
-> Montants : **unités mineures entières** + colonne `currency` (devise du tenant). Flottants interdits.
+> Montants : **unités mineures entières ISO 4217** + colonne `currency` sur chaque tarif. La devise fixe l'exposant : XAF/XOF n'ont pas de fraction, EUR en a deux. Flottants interdits. Sur le marketplace public, `price_from_minor` et `currency` sont renvoyés ensemble à `null` si aucun tarif adulte positif n'existe ou si les tarifs adultes mélangent plusieurs devises; aucun classement scalaire n'est alors présenté comme un prix comparable.
 > PII (pièces d'identité, dates de naissance) : chiffrées au repos / colonnes dédiées.
 
 ### 5.1 Référentiel
@@ -732,7 +732,9 @@ rejouables.
 
 - Quiz & jeu-concours : `travel_quizzes`/`travel_quiz_questions`/
   `travel_quiz_participations` ; notation serveur, participation unique par
-  (quiz, email), la bonne réponse n'est jamais exposée.
+  (quiz, email), la bonne réponse n'est jamais exposée. Un quiz contient au
+  plus 50 questions, cohérent avec la limite de 50 réponses par participation;
+  l'ajout concurrent est sérialisé sur le quiz.
 - Annonces payantes : référentiels `travel_advert_types`/`travel_advert_positions`
   (code unique par tenant), grille `travel_advert_prices` (minor units, devise
   tenant), `travel_adverts` — prix calculé serveur, paiement idempotent,

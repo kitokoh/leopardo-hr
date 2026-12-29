@@ -132,6 +132,46 @@ class TenantPaymentProfileApiTest extends TestCase
         $this->assertNull(TenantPaymentProfile::query()->withoutGlobalScopes()->find($id));
     }
 
+    public function test_active_bank_and_mobile_money_profiles_resolve_invoice_payment_instructions(): void
+    {
+        $company = $this->company('CI', 'XOF');
+        Sanctum::actingAs($this->principal($company));
+
+        $bank = $this->postJson('/api/v1/billing/payment-profiles', [
+            'type' => 'bank_account',
+            'label' => 'Compte principal',
+            'details' => [
+                'account_holder' => 'Commerce Test',
+                'bank_name' => 'Banque de test',
+                'bic' => 'TESTFRPP',
+            ],
+            'secrets' => ['iban' => 'FR7630006000011234567890189'],
+        ])->assertCreated();
+        $this->postJson('/api/v1/billing/payment-profiles/'.$bank->json('data.id').'/activate')->assertOk();
+
+        $mobile = $this->postJson('/api/v1/billing/payment-profiles', [
+            'type' => 'mobile_money',
+            'label' => 'Orange Money',
+            'details' => ['operator' => 'Orange Money', 'account_holder' => 'Commerce Test'],
+            'secrets' => ['phone_number' => '+2250700000000'],
+        ])->assertCreated();
+        $this->postJson('/api/v1/billing/payment-profiles/'.$mobile->json('data.id').'/activate')->assertOk();
+
+        $this->assertSame([
+            'bank_account' => [
+                'iban' => 'FR7630006000011234567890189',
+                'account_holder' => 'Commerce Test',
+                'bank_name' => 'Banque de test',
+                'bic' => 'TESTFRPP',
+            ],
+            'mobile_money' => [
+                'phone_number' => '+2250700000000',
+                'operator' => 'Orange Money',
+                'account_holder' => 'Commerce Test',
+            ],
+        ], app(TenantPaymentProfileResolver::class)->activePaymentInstructionsForCompany((string) $company->id));
+    }
+
     public function test_cash_profile_requires_no_secret_and_can_be_activated(): void
     {
         // #7863 : encaissement AU LOCAL (espèces / TPE au comptoir) — aucun

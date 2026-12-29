@@ -15,6 +15,7 @@
         <button
           v-for="tab in tabs"
           :key="tab.key"
+          :data-testid="`travel-content-tab-${tab.key}`"
           type="button"
           class="rounded-lg px-4 py-2 text-sm font-medium transition-colors"
           :class="activeTab === tab.key
@@ -83,6 +84,7 @@
           <button
             v-for="sub in advertTabs"
             :key="sub.key"
+            :data-testid="`travel-advert-tab-${sub.key}`"
             type="button"
             class="rounded-lg px-3 py-1.5 text-xs font-medium"
             :class="advertTab === sub.key
@@ -440,7 +442,7 @@ import TravelFormModal from '@/components/travel/TravelFormModal.vue'
 import DataTable from '@/components/common/DataTable.vue'
 import StatusBadge from '@/components/common/StatusBadge.vue'
 import ConfirmDialog from '@/components/common/ConfirmDialog.vue'
-import { listTravel, createTravel, updateTravel, deleteTravel, travelList, travelItem } from '@/services/travel'
+import { listTravel, listAllTravelPages, listAdvertCatalog, createTravel, updateTravel, deleteTravel, travelList, travelMeta, travelItem } from '@/services/travel'
 import api from '@/services/api'
 import { travelAction } from '@/services/travel'
 import { ArrowPathIcon, BanknotesIcon, ChartBarIcon, CheckIcon, ListBulletIcon, PaperAirplaneIcon, PencilSquareIcon, TrashIcon, XMarkIcon } from '@heroicons/vue/24/outline'
@@ -513,8 +515,7 @@ const deleteMessage = computed(() => {
 
 async function loadQuizzes() {
   try {
-    const response = await listTravel('quizzes')
-    quizzes.value = travelList(response)
+    quizzes.value = await listAllTravelPages('quizzes')
   } catch {
     quizzes.value = []
   }
@@ -710,10 +711,29 @@ async function loadList(key) {
   if (key === 'quizzes') return loadQuizzes()
   const cfg = entityConfigs[key]
   try {
-    const response = await listTravel(cfg.resource)
-    lists[key] = travelList(response)
-  } catch {
+    if (['types', 'positions', 'prices'].includes(key)) {
+      lists[key] = travelList(await listAdvertCatalog(cfg.resource))
+      return
+    }
+
+    if (key === 'sites') {
+      const firstPage = await listTravel(cfg.resource, { per_page: 100, page: 1 })
+      const allSites = [...travelList(firstPage)]
+      const lastPage = Math.max(1, Number(travelMeta(firstPage).last_page) || 1)
+
+      for (let page = 2; page <= lastPage; page += 1) {
+        const response = await listTravel(cfg.resource, { per_page: 100, page })
+        allSites.push(...travelList(response))
+      }
+
+      lists[key] = allSites
+      return
+    }
+
+    lists[key] = travelList(await listTravel(cfg.resource))
+  } catch (error) {
     lists[key] = []
+    if (['types', 'positions', 'prices'].includes(key)) toast.error(apiErrorMessage(error))
   }
 }
 

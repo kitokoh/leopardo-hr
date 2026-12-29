@@ -142,9 +142,6 @@ export function SurfaceTenantInvitation({
           </a>
         ) : null}
 
-        <span style={{ fontSize: '0.75rem', color: palette.muted, textAlign: 'center' }}>
-          {copy.note}
-        </span>
       </div>
     </aside>
   );

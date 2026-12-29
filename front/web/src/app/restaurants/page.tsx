@@ -1,3 +1,4 @@
+import { SURFACE_LISTINGS_ID } from '@/modules/public-surfaces/copy/discovery-copy';
 import type { Metadata } from 'next';
 import { normalizeLocale } from '@/lib/i18n';
 import { t } from '@/lib/i18n/locale-catalog';
@@ -8,13 +9,11 @@ import {
   loadRestaurantSurface,
 } from '@/modules/public-surfaces/restaurants';
 import {
-  SurfaceCta,
-  SurfaceHero,
+  SurfaceDiscoveryHero,
   SurfaceShell,
   SurfaceTenantInvitation,
 } from '@/modules/public-surfaces/kernel';
 import {
-  getSurfaceCopy,
   localizeSurfaceIdentity,
 } from '@/modules/public-surfaces/copy/surfaces-copy';
 import { buildSurfacePageMetadata } from '@/modules/public-surfaces/portal/data/surface-metadata';
@@ -106,22 +105,13 @@ export default async function RestaurantsPage({ searchParams }: RestaurantsPageP
         page: query.page,
       });
 
-  const copy = getSurfaceCopy(locale);
   const identity = localizeSurfaceIdentity(RESTAURANT_SURFACE, locale);
 
   return (
     <SurfaceShell identity={identity}>
-      <SurfaceHero
-        identity={identity}
-        eyebrow={copy.verticals.restaurant.eyebrow}
-        action={
-          <SurfaceCta identity={identity} href="/decouvrir">
-            {copy.shared.allAddresses}
-          </SurfaceCta>
-        }
-      />
+      <SurfaceDiscoveryHero identity={identity} locale={locale} />
 
-      <main style={{ maxWidth: '72rem', margin: '0 auto', padding: '2rem 1.25rem 4rem' }}>
+      <main id={SURFACE_LISTINGS_ID} tabIndex={-1} style={{ maxWidth: '72rem', margin: '0 auto', padding: '2rem 1.25rem 4rem' }}>
         <RestaurantExplorer
           locale={locale}
           initialItems={result?.items ?? []}

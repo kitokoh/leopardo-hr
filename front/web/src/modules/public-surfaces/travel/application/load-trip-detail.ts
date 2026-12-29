@@ -37,7 +37,7 @@ export function buildTripDetailView(trip: TripDetail, locale?: string): TripDeta
   return {
     trip,
     route: tripRoute(trip),
-    priceLabel: formatTripPrice(trip.priceMinor, trip.currency),
+    priceLabel: formatTripPrice(trip.priceMinor, trip.currency, locale),
     seats: seatsLabel(trip.seatsAvailable, shared),
     bookable: isBookable(trip),
     seatMap: buildSeatMapLayout(trip.seats, SEAT_LABELS, {

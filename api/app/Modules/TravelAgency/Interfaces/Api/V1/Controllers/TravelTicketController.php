@@ -16,6 +16,7 @@ use App\Modules\TravelAgency\Domain\Models\TravelTicketPrintEvent;
 use App\Modules\TravelAgency\Infrastructure\Services\TravelTicketPdfGenerator;
 use App\Modules\TravelAgency\Infrastructure\Services\TravelTicketPdfStorage;
 use App\Modules\TravelAgency\Interfaces\Api\V1\Resources\TravelTicketResource;
+use App\Shared\Support\Pagination;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -235,22 +236,32 @@ class TravelTicketController extends Controller
             abort(403);
         }
 
-        $events = TravelTicketPrintEvent::query()
-            ->where('ticket_id', $travelTicket->id)
+        $query = TravelTicketPrintEvent::query()
+            ->where('company_id', $actor->company_id)
+            ->where('ticket_id', $travelTicket->id);
+
+        $reprintsCount = (clone $query)->where('is_reprint', true)->count();
+        $events = $query
             ->orderByDesc('id')
-            ->get();
+            ->paginate(Pagination::perPage($request, 25, 100));
 
         return response()->json([
             'data' => [
                 'ticket_number' => $travelTicket->ticket_number,
-                'reprints_count' => $events->where('is_reprint', true)->count(),
-                'events' => $events->map(fn (TravelTicketPrintEvent $event): array => [
+                'reprints_count' => $reprintsCount,
+                'events' => $events->getCollection()->map(fn (TravelTicketPrintEvent $event): array => [
                     'reprint_number' => $event->reprint_number,
                     'is_reprint' => $event->is_reprint,
                     'channel' => $event->channel,
                     'employee_id' => $event->employee_id,
                     'occurred_at' => $event->created_at?->toIso8601String(),
-                ])->all(),
+                ])->values()->all(),
+            ],
+            'meta' => [
+                'current_page' => $events->currentPage(),
+                'last_page' => $events->lastPage(),
+                'per_page' => $events->perPage(),
+                'total' => $events->total(),
             ],
         ]);
     }

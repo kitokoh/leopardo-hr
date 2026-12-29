@@ -74,7 +74,7 @@ class CrmOutboxStatusCommand extends Command
                 $event->event_type,
                 (string) $event->company_id,
                 $event->attempts,
-                $event->updated_at?->diffForHumans() ?? '?',
+                $event->updated_at->diffForHumans(),
                 $error,
             ));
         }

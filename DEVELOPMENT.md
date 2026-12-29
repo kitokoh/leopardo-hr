@@ -62,6 +62,9 @@ cp api/.env.example api/.env
 make install      # = docker compose up -d --build + migrate + seed
 # OR manually:
 docker compose up -d --build
+docker compose exec api composer install --no-interaction --prefer-dist
+docker compose exec api php artisan key:generate --force
+docker compose restart api queue scheduler
 docker compose exec api php artisan leopardo:migrate --seed
 
 # 4. Access
@@ -69,6 +72,49 @@ docker compose exec api php artisan leopardo:migrate --seed
 # Admin dashboard:  http://localhost:5173 (after npm run dev)
 # Vitrine Next.js:  http://localhost:3000 (after npm run dev)
 ```
+
+### API locale : distinguer le moteur Docker, le port TCP et l’application prête (#10775)
+
+Le `healthcheck` de `api` dans `docker-compose.yml` est une **sonde TCP** :
+`fsockopen('127.0.0.1', 8000)`. Il confirme qu’un processus accepte les
+connexions sur le port; il ne lance pas Laravel et ne prouve pas que la base
+est accessible. Sa configuration est `start_period: 30s`, `interval: 30s`,
+`timeout: 5s`, `retries: 3`.
+
+| État | Contrôle en lecture seule | Ce que le résultat prouve |
+|---|---|---|
+| Moteur absent ou injoignable | `docker info` | Si cette commande échoue, aucun état de conteneur ni d’application n’a été mesuré. |
+| Conteneur API arrêté / en démarrage | `docker compose ps --all api` | `running` décrit le conteneur, pas la disponibilité HTTP. |
+| Port du serveur ouvert | statut `healthy` de `docker compose ps --all api` ou `docker inspect --format '{{.State.Health.Status}}' leopardo-api` | La sonde TCP passe; la readiness métier reste à vérifier. |
+| Application prête | `GET http://localhost:8000/api/v1/health/ready` renvoie HTTP 200 et `status: ok` | L’application répond et son contrôle de dépendance DB passe. |
+
+`GET /up` est un contrôle HTTP Laravel, pas le `healthcheck` Docker et pas
+la readiness métier. Sur le poste Windows avec bind mount, le relevé du
+26 décembre 2026 (voir le [plan Verinox](docs/architecture/VERINOX_DEVELOPMENT_PLAN.md))
+a mesuré trois réponses HTTP 200 à `/up` en **32,157 s, 22,702 s et 20,975 s**;
+`/api/v1/health/ready` n’a pas répondu dans la fenêtre de 50 s. Ces valeurs
+décrivent ce relevé, pas une garantie de démarrage ni un budget de timeout :
+le port TCP pouvait être ouvert alors que la readiness HTTP restait lente.
+
+Pour refaire la mesure sans écrire ni réinitialiser de données, vérifier
+d’abord que `docker info` et `docker compose ps --all api` répondent, puis exécuter
+uniquement ces GET (trois essais par route, le premier représentant le
+démarrage à froid si le serveur vient de démarrer) :
+
+```powershell
+$routes = @('/up', '/api/v1/health/ready')
+foreach ($route in $routes) {
+  1..3 | ForEach-Object {
+    curl.exe --silent --show-error --max-time 60 -o NUL `
+      -w "$route attempt=$_ http=%{http_code} duration_s=%{time_total}`n" `
+      "http://localhost:8000$route"
+  }
+}
+```
+
+Ne pas utiliser `make destroy`, `docker compose down -v` ni une migration
+`--fresh` pour ce diagnostic. Ne pas remplacer la sonde TCP par une sonde HTTP
+ni élargir ses délais sur la seule base d’un relevé isolé.
 
 > **Recette sur un environnement déployé (issue #7304)** : un environnement peut
 > répondre `200` en servant un commit vieux de 50 PR. Avant toute campagne QA,
@@ -80,6 +126,90 @@ docker compose exec api php artisan leopardo:migrate --seed
 >
 > `0` = aligné, `1` = dérive (le script nomme les deux SHAs), `2` = environnement
 > injoignable. Runbook : `docs/ops/RENDER_DEV_ALIGNMENT.md`.
+
+### Santé de l’API locale (issue #10775)
+
+La santé Docker et la readiness HTTP répondent à deux questions différentes :
+
+- `docker compose ps api` indique si le conteneur est **healthy** selon une
+  connexion TCP au port 8000. Le contrôle Compose appelle `fsockopen` avec un
+  délai de 5 secondes, toutes les 30 secondes, après une période initiale de
+  30 secondes. Il ne lance pas Laravel et ne vérifie ni PostgreSQL ni Redis.
+- `GET /up` passe par le point de santé Laravel et peut mesurer le coût du
+  démarrage de l’application.
+- `GET /api/v1/health/live` vérifie que l’application répond.
+- `GET /api/v1/health/ready` vérifie la disponibilité des dépendances critiques
+  avant d’envoyer du trafic métier.
+
+Le démarrage du conteneur attend `api/vendor/autoload.php`, puis lance
+`php artisan serve`. Sur un nouveau clone, installez d’abord Composer avec le
+parcours de [QUICKSTART.md](docs/QUICKSTART.md). Le TCP peut alors passer à
+**healthy** avant que les contrôles HTTP aient fini leur premier démarrage.
+
+Pour diagnostiquer sans confondre ces états, lisez d’abord les informations
+locales, puis mesurez les routes HTTP **l’une après l’autre** :
+
+```powershell
+docker info --format '{{.ServerVersion}}'
+docker compose ps --all api postgres redis
+docker compose logs --tail=100 api
+docker compose exec api sh -lc 'test -f vendor/autoload.php && echo "Composer prêt" || echo "Composer absent"'
+
+curl.exe -sS -o NUL -w "HTTP %{http_code}; durée %{time_total}s" --max-time 60 http://localhost:8000/up
+curl.exe -sS -w "\nHTTP %{http_code}; durée %{time_total}s" --max-time 60 http://localhost:8000/api/v1/health/ready
+```
+
+Si `docker info` échoue, vérifier le moteur et le contexte Docker. Si un service
+est absent, arrêté ou en cours de reprise, régler ce point avant les GET.
+N’exécutez pas ces deux requêtes en parallèle et évitez de relancer `/up` en
+boucle : le serveur de développement peut n’avoir qu’un worker PHP, que le
+bootstrap Laravel occupe pendant un premier appel lent. Une réponse TCP
+**healthy** n’est donc pas la preuve que l’API métier est prête. Si la readiness
+expire, conservez les durées et les logs; ne remplacez pas la sonde TCP Compose
+par une sonde HTTP sans nouvelle mesure.
+
+Mesure historique sur Docker Desktop Windows (26 décembre 2026) : après que le
+healthcheck TCP indiquait **healthy**, trois appels `/up` ont pris 32,157 s,
+22,702 s et 20,975 s; `/api/v1/health/ready` n’a pas répondu avant le délai
+client de 50 s. Ce sont des observations d’incident, pas un délai de démarrage
+garanti ni une cible acceptable.
+
+Nouvelle mesure en lecture seule (28 décembre 2026) sur le conteneur partagé
+`leopardo-api`, déjà démarré — ce n’était pas un démarrage à froid du checkout
+courant : Docker l’indiquait `running/healthy`; le premier `/up` a répondu 200
+en 37,335 s, le suivant en 21,424 s, et `/api/v1/health/ready` a expiré après
+60,003 s sans réponse HTTP. L’inspection Compose a ensuite montré que les
+conteneurs PostgreSQL et Redis requis étaient arrêtés : **healthy TCP sur l’API
+ne veut pas dire ready quand ses dépendances sont arrêtées**.
+
+Après le démarrage des deux dépendances, PostgreSQL a mis environ 20 minutes
+à accepter les connexions. Le premier GET readiness a encore expiré à 60 s.
+Le serveur a journalisé 5 min 11 s pour cette requête. Une fois le worker
+libre, les GET séquentiels readiness, `/up`, readiness ont répondu 200 en
+23,311 s, 19,093 s et 7,525 s. Aucune migration ni relance de l’API partagée
+n’a été nécessaire. Un délai client expiré ne libère pas forcément le serveur.
+
+Pour un checkout existant où `docker compose ps --all api postgres redis`
+montre les dépendances arrêtées, démarrez seulement les services manquants avec
+`docker compose start postgres redis`, attendez l’état **healthy** de
+PostgreSQL, puis reprenez la mesure HTTP. N’utilisez pas `down -v` pour ce
+diagnostic.
+
+#### Vérifier la file réellement utilisée en local (#10825)
+
+La réponse de `/api/v1/health/ready` doit avoir `failed_checks: []`,
+`checks.redis.status: "pong"` et `checks.queue.driver: "redis"` pour la
+configuration Compose du dépôt. Un HTTP 200 avec `driver: "database"` indique
+que le serveur peut déposer les tâches sur une autre file que le worker Redis.
+Ce contrôle ne prouve pas la livraison d’un message.
+
+La commande Compose utilise `artisan serve --no-reload` pour transmettre
+l’environnement au processus HTTP. Pour adopter la nouvelle commande sur un
+poste existant, une fois les dépendances saines et l’API libre, exécuter
+`docker compose up -d --no-deps api` depuis le projet Compose concerné.
+Un simple restart reprendrait l’ancienne commande. Après une modification
+ultérieure de `api/.env`, redémarrer les processus concernés pour relire les
+valeurs. Les tâches déjà en base ne sont pas transférées automatiquement.
 
 ### Migration d'un poste dev existant (issues #7996 / #8018)
 

@@ -9,7 +9,9 @@ use App\Core\Tenant\TenantManager;
 use App\Modules\Catalog\Domain\Enums\CatalogProductStatus;
 use App\Modules\Catalog\Domain\Models\CatalogCategory;
 use App\Modules\Catalog\Domain\Models\CatalogProduct;
+use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Tests\RefreshTenantDatabase;
 use Tests\TestCase;
 
@@ -139,5 +141,63 @@ class CatalogPublicPageSeoTest extends TestCase
 
         $this->assertStringContainsString('/public/catalog/catalog-page-seo/products/machine-cnc', $xml);
         $this->assertStringNotContainsString('brouillon-seo', $xml);
+    }
+
+    public function test_catalog_sitemap_reads_shared_products_once_even_when_catalogs_are_empty(): void
+    {
+        Company::factory()->create([
+            'name' => 'Second catalog tenant',
+            'slug' => 'catalog-second-tenant',
+            'country' => 'DZ',
+            'currency' => 'DZD',
+        ]);
+
+        Cache::forget('catalog:public:sitemap');
+        $productReads = [];
+        DB::listen(static function (QueryExecuted $query) use (&$productReads): void {
+            if (str_contains(strtolower($query->sql), 'catalog_products')) {
+                $productReads[] = $query->sql;
+            }
+        });
+
+        $this->get('/api/v1/public/catalog/sitemap.xml')->assertOk();
+
+        // Un miss vide traverse la table partagée en une requête, filtrée par
+        // la liste bornée des deux sociétés actives.
+        $this->assertCount(1, $productReads);
+    }
+
+    public function test_same_product_slug_resolves_only_inside_the_requested_tenant(): void
+    {
+        $this->product(['slug' => 'shared-machine', 'name' => 'Machine tenant A']);
+        /** @var Company $otherCompany */
+        $otherCompany = Company::factory()->create([
+            'name' => 'Catalog tenant B',
+            'slug' => 'catalog-tenant-b',
+            'country' => 'DZ',
+            'currency' => 'DZD',
+        ]);
+        $otherCompany->setFeature('b2b_catalog', true);
+        $otherCompany->save();
+
+        app(TenantManager::class)->withinTenant($otherCompany, function () use ($otherCompany): void {
+            CatalogProduct::query()->create([
+                'company_id' => $otherCompany->id,
+                'name' => 'Machine tenant B',
+                'slug' => 'shared-machine',
+                'description' => 'Produit isolé dans le tenant B',
+                'price_minor' => 900000,
+                'currency' => 'DZD',
+                'unit' => 'piece',
+                'status' => CatalogProductStatus::Published,
+            ]);
+        });
+
+        $this->getJson('/api/v1/public/catalog/catalog-page-seo/products/shared-machine')
+            ->assertOk()
+            ->assertJsonPath('data.name', 'Machine tenant A');
+        $this->getJson('/api/v1/public/catalog/catalog-tenant-b/products/shared-machine')
+            ->assertOk()
+            ->assertJsonPath('data.name', 'Machine tenant B');
     }
 }

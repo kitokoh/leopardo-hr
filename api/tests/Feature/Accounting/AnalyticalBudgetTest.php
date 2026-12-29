@@ -97,9 +97,6 @@ class AnalyticalBudgetTest extends TestCase
 
         $chantierRow = $byCode['CH-1'];
         $adminRow = $byCode['ADM'];
-        $this->assertNotNull($chantierRow);
-        $this->assertNotNull($adminRow);
-
         $this->assertSame(1500.0, $chantierRow['charges']);
         $this->assertSame(2000.0, $adminRow['charges']);
     }

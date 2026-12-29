@@ -10,5 +10,11 @@ export const metadata: Metadata = { metadataBase: new URL(surfaceUrl(TRAVEL_SURF
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const h = await headers();
   const locale = normalizeLocale(h.get('x-vitrine-lang') ?? h.get('accept-language'));
-  return <html lang={locale} dir={getLocaleDirection(locale)} suppressHydrationWarning><body><div id="main-content">{children}</div></body></html>;
+  return (
+    <html lang={locale} dir={getLocaleDirection(locale)} suppressHydrationWarning>
+      <body>
+        <div id="main-content" className="min-h-screen">{children}</div>
+      </body>
+    </html>
+  );
 }

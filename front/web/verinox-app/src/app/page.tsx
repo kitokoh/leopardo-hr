@@ -1,44 +1,156 @@
-import Link from 'next/link';
 import type { Metadata } from 'next';
+import Link from 'next/link';
+import { ArrowRight, ArrowUpRight, Globe2, Mail, PanelsTopLeft, Server } from 'lucide-react';
+import styles from './HomePage.module.css';
 
 export const metadata: Metadata = {
   alternates: { canonical: '/' },
-  openGraph: { title: 'Verinox | Alan adı, hosting ve bulut sunucu çözümleri', locale: 'tr_TR', type: 'website' },
+  openGraph: {
+    title: 'Verinox | Alan adı, hosting ve VDS sunucu',
+    locale: 'tr_TR',
+    type: 'website',
+  },
 };
 
-const services = [
-  { icon: '↗', title: 'Alan adı', href: '/alan-adi', body: 'Alan adı arama, tescil, transfer ve DNS yönetimi.' },
-  { icon: '⌂', title: 'Web hosting', href: '/hosting/web-hosting', body: 'cPanel hosting paketleri, NVMe alanı ve site sayısı.' },
-  { icon: '▣', title: 'VDS sunucu', href: '/sunucu/vds-sunucu', body: 'İstanbul lokasyonlu KVM sunucular ve ayrılmış kaynaklar.' },
-  { icon: '✉', title: 'Kurumsal e-posta', href: '/e-posta/kurumsal-e-posta', body: 'Posta kutusu, ekip kapasitesi ve alan adı e-postası.' },
-  { icon: '◇', title: 'SSL sertifikası', href: '/bilgi-bankasi/ucretsiz-ssl-ve-https-yonlendirme', body: 'HTTPS, TLS ve sertifika yönetimi hakkında bilgi alın.' },
-  { icon: '◌', title: 'Destek merkezi', href: '/destek', body: 'Teknik rehberler, iletişim ve müşteri yardımı.' },
+const products = [
+  {
+    title: 'Alan adı',
+    description: 'Yeni bir adres bulun, alan adınızı taşıyın veya DNS ayarlarınızı inceleyin.',
+    href: '/domain-sorgulama',
+    action: 'Alan adı sorgula',
+    Icon: Globe2,
+  },
+  {
+    title: 'Web hosting',
+    description: 'cPanel ve NVMe depolama seçeneklerini sitenizin ihtiyacına göre karşılaştırın.',
+    href: '/hosting/web-hosting',
+    action: 'Paketleri incele',
+    Icon: PanelsTopLeft,
+  },
+  {
+    title: 'VDS sunucu',
+    description: 'KVM tabanlı sunucularda işlemci, bellek ve disk kaynaklarını karşılaştırın.',
+    href: '/sunucu/vds-sunucu',
+    action: 'Sunucuları karşılaştır',
+    Icon: Server,
+  },
+  {
+    title: 'Kurumsal e-posta',
+    description: 'Alan adınıza bağlı posta kutularını ve ekip kapasitesini değerlendirin.',
+    href: '/e-posta/kurumsal-e-posta',
+    action: 'E-posta paketlerini gör',
+    Icon: Mail,
+  },
+];
+
+const setupSteps = [
+  { title: 'Alan adınızı belirleyin', description: 'Yeni kayıt, transfer ve DNS bilgilerine bakın.', Icon: Globe2, href: '/domain-sorgulama' },
+  { title: 'Barındırma seçin', description: 'Bir web sitesi için hosting, özel kaynak için VDS.', Icon: Server, href: '/hosting/web-hosting' },
+  { title: 'Ekibinizi bağlayın', description: 'Kurumsal e-posta seçeneklerini karşılaştırın.', Icon: Mail, href: '/e-posta/kurumsal-e-posta' },
 ];
 
 export default function HomePage() {
-  const consoleUrl = process.env.VERINOX_CONSOLE_URL ?? 'https://panel.verinox.com.tr';
+  const publicUrl = process.env.VERINOX_PUBLIC_URL ?? 'https://www.verinox.com.tr';
+  const supportUrl = '/kurumsal/iletisim';
   const structuredData = {
     '@context': 'https://schema.org',
     '@type': 'Organization',
     name: 'Verinox',
-    url: process.env.VERINOX_PUBLIC_URL ?? 'https://www.verinox.com.tr',
-    logo: `${process.env.VERINOX_PUBLIC_URL ?? 'https://www.verinox.com.tr'}/icon.svg`,
+    url: publicUrl,
+    logo: `${publicUrl}/icon.svg`,
   };
-  return <main>
-    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, '\\u003c') }} />
-    <section className="hero">
-      <div>
-        <div className="eyebrow">İşletmeniz için dijital altyapı</div>
-        <h1>Dijital dünyadaki<br />yerinizi <em>kurun.</em></h1>
-        <p className="hero-copy">Alan adından sunucuya, web siteniz ve ekibiniz için ihtiyaç duyduğunuz altyapıyı tek yerde keşfedin.</p>
-        <form className="home-domain-search" action="/domain-sorgulama" method="get"><label htmlFor="home-domain">Alan adınızı arayın</label><div><input id="home-domain" name="q" placeholder="markaniz.com"/><button aria-label="Alan adını incele" type="submit">→</button></div><small>Yeni kayıt · Transfer · DNS</small></form>
-        <div className="hero-actions"><a className="button button-dark" href="#hizmetler">Tüm ürünleri keşfedin <span aria-hidden="true">→</span></a><Link className="text-link" href="/destek">Uzmanımıza danışın</Link></div>
-        <div className="trust-row"><span className="trust-item"><span className="trust-icon">✓</span>Açık hizmet kapsamı</span><span className="trust-item"><span className="trust-icon">↻</span>Güvenli hesap sınırları</span><span className="trust-item"><span className="trust-icon">♡</span>İnsan odaklı iletişim</span></div>
-      </div>
-      <div className="hero-art" aria-hidden="true"><div className="orb"/><div className="orbit"/><div className="orbit two"/><div className="server-card"><div className="server-top"><span>VERINOX</span><span>Altyapı hizmetleri</span></div><h3>İşinizi büyütün.</h3><div className="server-metric"><span>Domain</span><b>Kimliğinizi oluşturun</b></div><div className="server-metric"><span>Hosting</span><b>Sitenizi yayınlayın</b></div><div className="server-metric"><span>VDS</span><b>İş yükünüzü yönetin</b></div></div></div>
-    </section>
-    <section className="section" id="hizmetler"><div className="section-heading"><div className="eyebrow" style={{ justifyContent: 'center' }}>Dijital altyapı tek yerde</div><h2>İşletmenize gereken<br/>hizmetleri seçin.</h2><p>Alan adı, hosting, VDS ve kurumsal e-posta seçeneklerini inceleyin; paket kapsamını ve koşullarını satın almadan önce karşılaştırın.</p></div><div className="service-grid">{services.map((service) => <Link className="service-card" key={service.href} href={service.href}><span className="service-icon">{service.icon}</span><span className="card-arrow" aria-hidden="true">↗</span><h3>{service.title}</h3><p>{service.body}</p></Link>)}</div></section>
-    <section className="band"><div><div className="eyebrow">Müşteri hesabı</div><h2>Üyelikleriniz,<br/>güvenli erişimle.</h2><p>Müşteri panelinden profilinizi ve parolanızı yönetin, ayrıca size bağlı müşteri hesaplarını görüntüleyin. Alan adı işlemleri, siparişler, faturalar ve destek kayıtları ilgili API ve sağlayıcı işlevleri geliştikçe açılacaktır.</p><a className="button button-dark" href={consoleUrl}>Müşteri paneline gidin <span aria-hidden="true">↗</span></a></div><div className="band-list"><div><span className="check">✓</span> Üyelikler API tarafından sunucu tarafında doğrulanır</div><div><span className="check">✓</span> Profil ve parola panelden yönetilir</div><div><span className="check">✓</span> Ürün koşulları sağlayıcı doğrulanmadan satış vaadi taşımaz</div><div><span className="check">✓</span> Genel sorular için iletişim formu kullanılabilir</div></div></section>
-    <section className="cta"><h2>İşiniz için doğru başlangıcı yapın.</h2><p>Hangi altyapının size uygun olduğundan emin değil misiniz? İhtiyacınızı anlatın, ekibimiz birlikte değerlendirsin.</p><Link className="button button-light" href="/destek">Verinox ile iletişime geçin <span aria-hidden="true">→</span></Link></section>
-  </main>;
+
+  return (
+    <main className={styles.page}>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, '\\u003c') }}
+      />
+
+      <section aria-labelledby="home-title" className={styles.hero}>
+        <div className={styles.heroCopy}>
+          <p className={styles.eyebrow}>Alan adı · hosting · sunucu · e-posta</p>
+          <h1 id="home-title">İşinizi internete taşıyan <span>altyapı.</span></h1>
+          <p className={styles.heroLead}>
+            Alan adınızı bulun, web siteniz için barındırma seçin veya uygulamanızın sunucu kaynaklarını karşılaştırın.
+          </p>
+
+          <form action="/domain-sorgulama" className={styles.searchCard} method="get">
+            <label htmlFor="home-domain">Önce alan adınızı arayın</label>
+            <div className={styles.searchRow}>
+              <input autoComplete="url" id="home-domain" name="q" placeholder="ornek.com" required />
+              <button type="submit">Sorgula <ArrowRight aria-hidden="true" size={15} /></button>
+            </div>
+            <small>Kayıt, transfer ve DNS seçenekleri alan adı sayfasında açıklanır.</small>
+          </form>
+
+          <div className={styles.heroLinks}>
+            <Link className={styles.primaryLink} href="#urunler">Tüm hizmetlere göz at <ArrowRight aria-hidden="true" size={15} /></Link>
+            <Link className={styles.secondaryLink} href={supportUrl}>Bize danışın</Link>
+          </div>
+        </div>
+
+        <aside aria-label="Hizmet seçimi" className={styles.setupCard}>
+          <h2 className={styles.setupHeading}>Nereden başlayacağınızı seçin</h2>
+          <ol className={styles.setupList}>
+            {setupSteps.map(({ title, description, Icon, href }) => (
+              <li className={styles.setupItem} key={title}>
+                <span className={styles.setupIcon}><Icon aria-hidden="true" size={18} strokeWidth={1.8} /></span>
+                <div><strong>{title}</strong><span>{description}</span></div>
+                <Link aria-label={title} href={href}><ArrowUpRight aria-hidden="true" size={17} /></Link>
+              </li>
+            ))}
+          </ol>
+          <p className={styles.setupNote}>Paket kapsamı, vergi ve yenileme koşullarını ürün sayfasında kontrol edin.</p>
+        </aside>
+      </section>
+
+      <section aria-labelledby="products-title" className={styles.products} id="urunler">
+        <header className={styles.sectionHeader}>
+          <div>
+            <p className={styles.eyebrow}>Hizmet kataloğu</p>
+            <h2 id="products-title">İhtiyacınıza uygun ürünü seçin.</h2>
+          </div>
+          <p>Her hizmetin özellikleri ve paket seçenekleri ayrı sayfada yer alır. Sipariş öncesi güncel fiyatı ve koşulları doğrulayın.</p>
+        </header>
+
+        <div className={styles.productGrid}>
+          {products.map(({ title, description, href, action, Icon }) => (
+            <Link className={styles.productCard} href={href} key={href}>
+              <span className={styles.productIcon}><Icon aria-hidden="true" size={20} strokeWidth={1.8} /></span>
+              <h3>{title}</h3>
+              <p>{description}</p>
+              <span className={styles.cardLink}>{action} <ArrowRight aria-hidden="true" size={14} /></span>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      <section aria-labelledby="clarity-title" className={styles.clarity}>
+        <div className={styles.clarityInner}>
+          <div>
+            <p className={styles.eyebrow}>Satın almadan önce</p>
+            <h2 id="clarity-title">Koşulları açıkça görün.</h2>
+            <p className={styles.clarityIntro}>
+              Hizmet seçerken paket adının yanında kapasiteyi, ödeme dönemini ve desteğin kapsamını da karşılaştırın.
+            </p>
+          </div>
+          <ul className={styles.clarityList}>
+            <li><strong>Paket</strong><span>Kaynakları, sınırları ve dâhil olan özellikleri ürün sayfasında inceleyin.</span></li>
+            <li><strong>Fiyat</strong><span>KDV, ödeme dönemi ve yenileme tutarını sipariş ekranında teyit edin.</span></li>
+            <li><strong>Destek</strong><span>Genel ve teknik talepler için iletişim kanallarını kullanın.</span></li>
+          </ul>
+        </div>
+      </section>
+
+      <section aria-labelledby="contact-title" className={styles.contact}>
+        <div>
+          <p className={styles.eyebrow}>Birlikte değerlendirelim</p>
+          <h2 id="contact-title">Hangi hizmetin uygun olduğundan emin değil misiniz?</h2>
+          <p>İhtiyacınızı anlatın; doğru kategoriye yönlenmeniz için ekibimizle iletişime geçin.</p>
+        </div>
+        <Link className={styles.contactLink} href={supportUrl}>İletişim bilgileri <ArrowUpRight aria-hidden="true" size={16} /></Link>
+      </section>
+    </main>
+  );
 }

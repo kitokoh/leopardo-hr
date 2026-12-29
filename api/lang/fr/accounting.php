@@ -54,6 +54,13 @@ return [
 
     // Pied de page
     'legal_mentions' => 'Mentions légales',
+    'payment_instructions' => 'Coordonnées de règlement',
+    'payment_account_holder' => 'Titulaire',
+    'payment_bank' => 'Banque',
+    'payment_iban' => 'IBAN / RIB',
+    'payment_bic' => 'BIC',
+    'payment_operator' => 'Opérateur',
+    'payment_phone' => 'Numéro de paiement',
 
     // Validation (issue #5227)
     'validation' => [

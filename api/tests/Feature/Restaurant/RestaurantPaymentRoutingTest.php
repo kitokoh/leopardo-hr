@@ -124,6 +124,11 @@ class RestaurantPaymentRoutingTest extends TestCase
                 return $this->mobileMoney;
             }
 
+            public function activePaymentInstructionsForCompany(string $companyId): array
+            {
+                return [];
+            }
+
             public function chargilyCredentialsForCompany(string $companyId): ?array
             {
                 return null;

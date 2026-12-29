@@ -102,7 +102,18 @@ class TravelMarketplaceApiTest extends TestCase
         $agencyB = $this->agency('Agence Beta');
 
         $fxA = $this->publishedTrip($agencyA, 'Douala', 'Yaoundé');
-        $this->publishedTrip($agencyB, 'Douala', 'Yaoundé');
+        $fxB = $this->publishedTrip($agencyB, 'Douala', 'Yaoundé');
+
+        // Equal departure timestamps exercise the cross-agency tie-breaker;
+        // factory-generated times are random and otherwise sort first.
+        $departureDate = now()->addDays(2)->toDateString();
+        foreach ([[$agencyA, $fxA], [$agencyB, $fxB]] as [$agency, $fixture]) {
+            TravelTrip::query()
+                ->withoutGlobalScope('company')
+                ->where('company_id', $agency->id)
+                ->whereKey($fixture['trip']->id)
+                ->update(['departure_date' => $departureDate, 'departure_time' => '12:00:00']);
+        }
 
         $response = $this->getJson(
             '/api/v1/public/travel/marketplace/trips'
@@ -117,11 +128,167 @@ class TravelMarketplaceApiTest extends TestCase
         $agencies = array_unique(array_map(static fn (array $trip): string => $trip['agency']['name'], $data));
         $this->assertEqualsCanonicalizing(['Agence Alpha', 'Agence Beta'], $agencies);
 
+        $secondAgencyPage = $this->getJson(
+            '/api/v1/public/travel/marketplace/trips'
+            .'?origin_city_id='.$fxA['origin']->id
+            .'&destination_city_id='.$fxA['destination']->id
+            .'&per_page=1&page=2'
+        )->assertOk()
+            ->assertJsonPath('meta.current_page', 2)
+            ->assertJsonPath('meta.per_page', 1)
+            ->assertJsonPath('meta.total', 2)
+            ->json('data');
+
+        $this->assertCount(1, $secondAgencyPage);
+        $expectedSecondAgencyName = strcmp((string) $agencyA->id, (string) $agencyB->id) < 0
+            ? 'Agence Beta'
+            : 'Agence Alpha';
+        $this->assertSame($expectedSecondAgencyName, $secondAgencyPage[0]['agency']['name']);
+        $this->assertArrayNotHasKey('company_id', $secondAgencyPage[0]);
+
         // Prix, sièges disponibles et villes exposés ; aucun identifiant tenant.
         $this->assertSame(15000, $data[0]['price_from_minor']);
+        $this->assertSame('XAF', $data[0]['currency']);
         $this->assertSame(12, $data[0]['available_seats']);
         $this->assertSame('Douala', $data[0]['origin_city']['name']);
         $this->assertArrayNotHasKey('company_id', $data[0]);
+    }
+
+    public function test_search_paginates_same_route_results_in_a_stable_order(): void
+    {
+        $agency = $this->agency('Agence Pagination');
+        $fx = $this->publishedTrip($agency, 'Douala', 'Yaoundé');
+        $lastTripId = null;
+
+        app(TenantManager::class)->withinTenant($agency, function () use ($fx, &$lastTripId): void {
+            $class = TravelClass::factory()->create();
+            $firstDate = now()->addDay();
+            $fx['trip']->forceFill([
+                'departure_date' => $firstDate->toDateString(),
+                'departure_time' => '08:00:00',
+            ])->save();
+
+            for ($index = 1; $index <= 20; $index++) {
+                $trip = TravelTrip::factory()->create([
+                    'route_id' => $fx['trip']->route_id,
+                    'status' => 'published',
+                    'departure_date' => $firstDate->copy()->addDays($index)->toDateString(),
+                    'departure_time' => '08:00:00',
+                    'total_seats' => 12,
+                ]);
+                app(GenerateTripSeatsAction::class)->execute($trip);
+                TravelTripPrice::factory()->create([
+                    'trip_id' => $trip->id,
+                    'class_id' => $class->id,
+                    'adult_price_minor' => 15000,
+                    'currency' => 'XAF',
+                ]);
+                $lastTripId = $trip->id;
+            }
+        });
+
+        $filters = '?origin_city_id='.$fx['origin']->id.'&destination_city_id='.$fx['destination']->id;
+        $firstPage = $this->getJson('/api/v1/public/travel/marketplace/trips'.$filters)
+            ->assertOk()
+            ->assertJsonPath('meta.current_page', 1)
+            ->assertJsonPath('meta.per_page', 20)
+            ->assertJsonPath('meta.total', 21)
+            ->assertJsonPath('meta.last_page', 2)
+            ->json('data');
+        $secondPage = $this->getJson('/api/v1/public/travel/marketplace/trips'.$filters.'&page=2')
+            ->assertOk()
+            ->assertJsonPath('meta.current_page', 2)
+            ->assertJsonPath('meta.total', 21)
+            ->assertJsonPath('meta.last_page', 2)
+            ->json('data');
+
+        $this->assertCount(20, $firstPage);
+        $this->assertCount(1, $secondPage);
+        $firstIds = array_column($firstPage, 'id');
+        $secondIds = array_column($secondPage, 'id');
+        $this->assertSame([], array_values(array_intersect($firstIds, $secondIds)));
+        $this->assertSame([$lastTripId], $secondIds);
+    }
+
+    public function test_search_omits_from_price_when_classes_use_different_currencies(): void
+    {
+        $agency = $this->agency('Agence Multi-devise');
+        $fx = $this->publishedTrip($agency, 'Douala', 'Yaoundé');
+
+        app(TenantManager::class)->withinTenant($agency, function () use ($fx): void {
+            $businessClass = TravelClass::factory()->create();
+            TravelTripPrice::factory()->create([
+                'trip_id' => $fx['trip']->id,
+                'class_id' => $businessClass->id,
+                'adult_price_minor' => 2500,
+                'currency' => 'EUR',
+            ]);
+        });
+
+        $trip = $this->getJson(
+            '/api/v1/public/travel/marketplace/trips'
+            .'?origin_city_id='.$fx['origin']->id
+            .'&destination_city_id='.$fx['destination']->id
+        )->assertOk()->json('data.0');
+
+        // Un tarif mixte ne doit pas fuiter dans la surface publique.
+        $this->assertNull($trip['price_from_minor']);
+        $this->assertNull($trip['currency']);
+        $this->assertSame([], $trip['prices']);
+    }
+
+    public function test_search_hides_legacy_price_with_unknown_currency(): void
+    {
+        $agency = $this->agency('Agence Historique');
+        $fx = $this->publishedTrip($agency, 'Douala', 'Yaoundé');
+
+        app(TenantManager::class)->withinTenant($agency, function () use ($fx): void {
+            TravelTripPrice::query()
+                ->where('trip_id', $fx['trip']->id)
+                ->update(['currency' => 'ZZZ']);
+        });
+
+        $trip = $this->getJson(
+            '/api/v1/public/travel/marketplace/trips'
+            .'?origin_city_id='.$fx['origin']->id
+            .'&destination_city_id='.$fx['destination']->id
+        )->assertOk()->json('data.0');
+
+        $this->assertNull($trip['price_from_minor']);
+        $this->assertNull($trip['currency']);
+        $this->assertSame([], $trip['prices']);
+    }
+
+    public function test_marketplace_booking_rejects_mixed_currencies_before_reserving_seat(): void
+    {
+        $agency = $this->agency('Agence Mixte');
+        $fx = $this->publishedTrip($agency, 'Douala', 'Yaoundé');
+
+        app(TenantManager::class)->withinTenant($agency, function () use ($fx): void {
+            TravelTripPrice::factory()->create([
+                'trip_id' => $fx['trip']->id,
+                'class_id' => TravelClass::factory()->create()->id,
+                'adult_price_minor' => 2500,
+                'currency' => 'EUR',
+            ]);
+        });
+
+        $this->postJson('/api/v1/public/travel/marketplace/bookings', [
+            'trip_id' => $fx['trip']->id,
+            'idempotency_key' => 'marketplace-mixed-fare-1',
+            'passengers' => [
+                ['full_name' => 'Voyageur Test', 'age_category' => 'adult', 'class_id' => $fx['class']],
+            ],
+        ])->assertStatus(422);
+
+        $this->assertSame(0, TravelBooking::query()->withoutGlobalScope('company')->count());
+        $freeSeats = app(TenantManager::class)->withinTenant($agency, function () use ($fx): int {
+            return TravelTripSeat::query()
+                ->where('trip_id', $fx['trip']->id)
+                ->where('status', SeatStatus::FREE->value)
+                ->count();
+        });
+        $this->assertSame(12, $freeSeats);
     }
 
     public function test_agencies_without_active_token_or_feature_are_excluded(): void

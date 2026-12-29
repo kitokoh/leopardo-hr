@@ -494,6 +494,10 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
+      # #10787 : limite la pression sur Maven Central; chaque app garde son
+      # cache Gradle exact pour éviter qu'un premier build fige un cache
+      # incomplet partagé avec les autres apps.
+      max-parallel: 4
       matrix:
         project:
           - name: leopardo_employee
@@ -570,6 +574,17 @@ jobs:
 
       - name: Setup Flutter + Java
         uses: ./.github/actions/setup-flutter-android
+
+      - name: Cache Gradle wrapper and dependencies (#10787)
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: |
+            ~/.gradle/wrapper/dists
+            ~/.gradle/caches/modules-2
+          # La clé est propre à l'app. Le hash du setup composite porte les
+          # versions Flutter/Java épinglées; les fichiers Android et locks
+          # capturent le wrapper et les dépendances résolues.
+          key: gradle-${{ runner.os }}-${{ matrix.project.name }}-${{ hashFiles('.github/actions/setup-flutter-android/action.yml', format('front/mobile_apps/{0}/android/**', matrix.project.name), format('front/mobile_apps/{0}/pubspec.lock', matrix.project.name), 'front/mobile_apps/leopardo_core/pubspec.lock') }}
 
       - name: Install dependencies
         working-directory: ${{ matrix.project.path }}
@@ -708,7 +723,7 @@ jobs:
           lfs: false
 
       - name: Setup Flutter
-        uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
         with:
           channel: stable
           flutter-version: '3.50.0'

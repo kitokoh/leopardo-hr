@@ -37,6 +37,83 @@ api_dir = Path(sys.argv[2])
 errors = []
 warnings = []
 
+def php_code_only(source):
+    """Blank comments and string literals while preserving source line numbers."""
+    chars = list(source)
+    i = 0
+    while i < len(source):
+        if source.startswith("//", i) or (source[i] == "#" and not source.startswith("#[", i)):
+            end = source.find("\n", i)
+            end = len(source) if end == -1 else end
+            for pos in range(i, end):
+                chars[pos] = " "
+            i = end
+            continue
+        if source.startswith("/*", i):
+            end = source.find("*/", i + 2)
+            end = len(source) if end == -1 else end + 2
+            for pos in range(i, end):
+                if chars[pos] != "\n":
+                    chars[pos] = " "
+            i = end
+            continue
+        if source[i] in ("'", '"', "`"):
+            quote = source[i]
+            chars[i] = " "
+            i += 1
+            while i < len(source):
+                if source[i] == "\\":
+                    chars[i] = " "
+                    if i + 1 < len(source):
+                        if chars[i + 1] != "\n":
+                            chars[i + 1] = " "
+                        i += 2
+                    else:
+                        i += 1
+                    continue
+                if source[i] == quote:
+                    chars[i] = " "
+                    i += 1
+                    break
+                if chars[i] != "\n":
+                    chars[i] = " "
+                i += 1
+            continue
+        i += 1
+    return "".join(chars)
+
+def php_methods(code):
+    """Yield named method bodies using brace balancing over comment-free PHP."""
+    declaration = re.compile(r"\bfunction\s*&?\s*([A-Za-z_]\w*)\s*\(")
+    for match in declaration.finditer(code):
+        paren_start = code.find("(", match.start())
+        depth = 1
+        cursor = paren_start + 1
+        while cursor < len(code) and depth:
+            if code[cursor] == "(":
+                depth += 1
+            elif code[cursor] == ")":
+                depth -= 1
+            cursor += 1
+        if depth:
+            continue
+
+        body_start = code.find("{", cursor)
+        semicolon = code.find(";", cursor)
+        if body_start == -1 or (semicolon != -1 and semicolon < body_start):
+            continue
+
+        brace_depth = 1
+        body_end = body_start + 1
+        while body_end < len(code) and brace_depth:
+            if code[body_end] == "{":
+                brace_depth += 1
+            elif code[body_end] == "}":
+                brace_depth -= 1
+            body_end += 1
+        if brace_depth == 0:
+            yield match.group(1), body_start + 1, body_end - 1
+
 # ── 1. Structure du registre ─────────────────────────────────────────────────
 for key in ("rules", "critical_endpoints", "required_indexes"):
     if key not in registry:
@@ -68,14 +145,30 @@ for idx in registry.get("required_indexes") or []:
 if api_dir.exists():
     # a) requêtes non paginées dans les contrôleurs API
     controllers = sorted(api_dir.joinpath("app").rglob("*Controller.php"))
-    query_re = re.compile(r"->get\(\)|::all\(\)")
-    paginate_re = re.compile(r"->paginate\(|->simplePaginate\(|->cursorPaginate\(|->limit\(|->take\(")
+    query_re = re.compile(r"->get\s*\(|::all\s*\(")
+    paginate_re = re.compile(r"->paginate\s*\(|->simplePaginate\s*\(|->cursorPaginate\s*\(|->limit\s*\(|->take\s*\(")
     n1_re = re.compile(r"(foreach|while)\s*\([^)]*\)\s*\{[^}]{0,600}?(?:->|::)(get\(\)|first\(|find\()")
     for ctrl in controllers:
         text = ctrl.read_text(encoding="utf-8", errors="replace")
-        text_clean = re.sub(r"/\*.*?\*/", lambda match: "\n" * match[0].count("\n"), text, flags=re.DOTALL)
-        if query_re.search(text_clean) and not paginate_re.search(text_clean):
-            warnings.append(f"{ctrl.relative_to(api_dir)} : requêtes non paginées (get/::all) sans paginate/limit visible — scan lent potentiel")
+        text_clean = php_code_only(text)
+        methods = list(php_methods(text_clean))
+        for query in query_re.finditer(text_clean):
+            candidates = [method for method in methods if method[1] <= query.start() < method[2]]
+            if not candidates:
+                continue
+            method_name, body_start, body_end = min(candidates, key=lambda method: method[2] - method[1])
+            body = text_clean[body_start:body_end]
+            query_pos = query.start() - body_start
+            statement_start = max(body.rfind(";", 0, query_pos), body.rfind("{", 0, query_pos), body.rfind("}", 0, query_pos)) + 1
+            statement_end = body.find(";", query_pos + len(query.group(0)))
+            statement_end = len(body) if statement_end == -1 else statement_end
+            statement = body[statement_start:statement_end]
+            if not paginate_re.search(statement):
+                line_no = text_clean[: query.start()].count("\n") + 1
+                operation = "::all()" if "::all" in query.group(0) else "->get()"
+                warnings.append(
+                    f"{ctrl.relative_to(api_dir)}:{line_no} {method_name} : {operation} sans paginate/limit visible — scan lent potentiel"
+                )
 
         for m in n1_re.finditer(text_clean):
             line_no = text_clean[: m.start()].count("\n") + 1

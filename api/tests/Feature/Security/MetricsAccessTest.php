@@ -25,11 +25,15 @@ class MetricsAccessTest extends TestCase
         // migrate:fresh (which would wipe the shared test database mid-suite).
         if (! Schema::hasTable('super_admins')) {
             Schema::create('super_admins', function ($table) {
-                $table->id();
-                $table->string('name');
-                $table->string('email')->unique();
-                $table->string('password_hash');
-                $table->timestamps();
+                $table->increments('id');
+                $table->string('name', 100);
+                $table->string('email', 150)->unique();
+                $table->string('password_hash', 255);
+                $table->string('status', 20)->default('active');
+                $table->string('platform_role', 32)->default('super_admin');
+                $table->string('two_fa_secret', 32)->nullable();
+                $table->timestampTz('last_login_at')->nullable();
+                $table->timestampTz('created_at')->nullable();
             });
         }
     }

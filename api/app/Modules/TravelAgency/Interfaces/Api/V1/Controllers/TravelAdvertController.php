@@ -11,9 +11,11 @@ use App\Modules\TravelAgency\Application\Actions\RejectTravelAdvertAction;
 use App\Modules\TravelAgency\Application\Actions\RenewTravelAdvertAction;
 use App\Modules\TravelAgency\Application\Actions\SubmitTravelAdvertAction;
 use App\Modules\TravelAgency\Application\Actions\ValidateTravelAdvertAction;
+use App\Modules\TravelAgency\Domain\Enums\AdvertStatus;
 use App\Modules\TravelAgency\Domain\Models\TravelAdvert;
 use App\Modules\TravelAgency\Interfaces\Api\V1\Requests\ModerateTravelAdvertRequest;
 use App\Modules\TravelAgency\Interfaces\Api\V1\Requests\StoreTravelAdvertRequest;
+use App\Shared\Support\Pagination;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -61,25 +63,41 @@ class TravelAdvertController extends Controller
         $manage = $actor->hasManagerRole('principal', 'rh');
 
         if (! $manage) {
-            $adverts = $query->get()->filter(fn (TravelAdvert $a) => $a->isVisible())->values();
+            $query
+                ->where('status', AdvertStatus::VALIDATED->value)
+                ->whereNotNull('paid_at')
+                ->where(fn ($query) => $query->whereNull('expires_at')->orWhere('expires_at', '>', now()));
         } else {
-            $query->when($request->query('status'), fn ($q, $status) => $q->where('status', $status));
-            $adverts = $query->orderByDesc('id')->get();
+            $query->when($request->query('status'), fn ($query, $status) => $query->where('status', $status));
         }
 
-        $data = $adverts->map(fn (TravelAdvert $a) => [
-            'id' => $a->id,
-            'title' => $a->title,
-            'content' => $a->content_redacted,
-            'status' => $a->status->value,
-            'price_minor' => $a->price_minor,
-            'currency' => $a->currency,
-            'paid_at' => $a->paid_at?->toIso8601String(),
-            'validated_at' => $a->validated_at?->toIso8601String(),
-            'expires_at' => $a->expires_at?->toIso8601String(),
-        ]);
+        $adverts = $query
+            ->orderByDesc('id')
+            ->paginate(Pagination::perPage($request, 50));
 
-        return response()->json(['data' => $data]);
+        $data = collect($adverts->items())
+            ->map(fn (TravelAdvert $advert): array => [
+                'id' => $advert->id,
+                'title' => $advert->title,
+                'content' => $advert->content_redacted,
+                'status' => $advert->status->value,
+                'price_minor' => $advert->price_minor,
+                'currency' => $advert->currency,
+                'paid_at' => $advert->paid_at?->toIso8601String(),
+                'validated_at' => $advert->validated_at?->toIso8601String(),
+                'expires_at' => $advert->expires_at?->toIso8601String(),
+            ])
+            ->values();
+
+        return response()->json([
+            'data' => $data,
+            'meta' => [
+                'current_page' => $adverts->currentPage(),
+                'last_page' => $adverts->lastPage(),
+                'per_page' => $adverts->perPage(),
+                'total' => $adverts->total(),
+            ],
+        ]);
     }
 
     /**
@@ -102,26 +120,37 @@ class TravelAdvertController extends Controller
             ->where('company_id', $actor->company_id)
             ->when($request->query('status'), fn ($query, $status) => $query->where('status', $status))
             ->orderByDesc('id')
-            ->get()
-            ->map(fn (TravelAdvert $a) => [
-                'id' => $a->id,
-                'advert_type_id' => $a->advert_type_id,
-                'advert_position_id' => $a->advert_position_id,
-                'title' => $a->title,
-                'content' => $a->content_redacted,
-                'status' => $a->status->value,
-                'price_minor' => $a->price_minor,
-                'currency' => $a->currency,
-                'payment_reference' => $a->payment_reference,
-                'paid_at' => $a->paid_at?->toIso8601String(),
-                'validated_at' => $a->validated_at?->toIso8601String(),
-                'rejected_reason' => $a->rejected_reason,
-                'validity_days' => $a->validity_days,
-                'expires_at' => $a->expires_at?->toIso8601String(),
-                'visible' => $a->isVisible(),
-            ]);
+            ->paginate(Pagination::perPage($request, 50));
 
-        return response()->json(['data' => $adverts]);
+        $data = collect($adverts->items())
+            ->map(fn (TravelAdvert $advert): array => [
+                'id' => $advert->id,
+                'advert_type_id' => $advert->advert_type_id,
+                'advert_position_id' => $advert->advert_position_id,
+                'title' => $advert->title,
+                'content' => $advert->content_redacted,
+                'status' => $advert->status->value,
+                'price_minor' => $advert->price_minor,
+                'currency' => $advert->currency,
+                'payment_reference' => $advert->payment_reference,
+                'paid_at' => $advert->paid_at?->toIso8601String(),
+                'validated_at' => $advert->validated_at?->toIso8601String(),
+                'rejected_reason' => $advert->rejected_reason,
+                'validity_days' => $advert->validity_days,
+                'expires_at' => $advert->expires_at?->toIso8601String(),
+                'visible' => $advert->isVisible(),
+            ])
+            ->values();
+
+        return response()->json([
+            'data' => $data,
+            'meta' => [
+                'current_page' => $adverts->currentPage(),
+                'last_page' => $adverts->lastPage(),
+                'per_page' => $adverts->perPage(),
+                'total' => $adverts->total(),
+            ],
+        ]);
     }
 
     public function show(Request $request, TravelAdvert $travelAdvert): JsonResponse

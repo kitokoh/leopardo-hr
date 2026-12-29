@@ -107,13 +107,11 @@ class CabinetShareController extends Controller
     /**
      * Public endpoint: access a shared resource via token (no auth required).
      *
-     * #4798 — cette route est publique (pas de middleware `tenant`) : sur un
-     * worker persistant, le search_path PostgreSQL peut pointer vers le schéma
-     * d'un tenant (pattern #4787) → lookup cross-tenant ou 500. On recherche
-     * le partage dans CHAQUE tenant actif (schéma propre ou pool
-     * shared_tenants) via TenantManager::withinTenant, et tout le chargement
-     * se fait DANS le contexte tenant (les modèles ne sont jamais ré-hydratés
-     * après restauration du search_path).
+     * #4798 — cette route est publique (pas de middleware `tenant`). Le jeton
+     * globalement unique est résolu par le scope explicite de surface
+     * publique; le partage et sa relation sont ensuite rechargés sous
+     * TenantManager::withinTenant afin que le scope `company_id` protège le
+     * chargement et que le contexte soit restauré même si une relation manque.
      *
      * @return array{expired: true}|array{type: 'document', disk: string, path: string, name: string}|array{type: 'folder', id: int, name: string, documents_count: int, children_count: int, documents: array<int, array<string, mixed>>}|null
      */
@@ -151,7 +149,9 @@ class CabinetShareController extends Controller
                 'type' => 'folder',
                 'id' => $shareable->id,
                 'name' => $shareable->name,
-                'documents_count' => (int) CabinetDocument::where('folder_id', $shareable->id)->count(),
+                // La liste est déjà chargée pour le DTO public : compter en
+                // SQL ferait relire la même relation dans ce tenant.
+                'documents_count' => count($documents),
                 'children_count' => (int) CabinetFolder::where('parent_id', $shareable->id)->count(),
                 'documents' => $documents,
             ];
@@ -163,34 +163,37 @@ class CabinetShareController extends Controller
     public function accessByToken(string $token): JsonResponse|StreamedResponse
     {
         $tenantManager = app(TenantManager::class);
-        $companies = Company::query()
-            ->where('status', 'active')
-            ->orderBy('id')
-            ->get();
+        // cabinet_shares.share_token est globalement unique dans le schéma
+        // partagé. Le scope nommé filtre d'abord ce jeton, puis on recharge
+        // la relation dans le contexte explicite de son entreprise.
+        $shareIdentity = $tenantManager->withinSearchPath('shared_tenants,public', fn () => CabinetShare::query()
+            ->crossTenantForPublicSurface('cabinet share token resolution #10719')
+            ->where('share_token', $token)
+            ->first(['id', 'company_id']));
 
-        $payload = null;
-
-        foreach ($companies as $company) {
-            $payload = $tenantManager->withinTenant($company, function () use ($token): ?array {
-                $share = CabinetShare::query()
-                    ->with('shareable')
-                    // #6674 : même garde qu'à l'index — types supportés
-                    // uniquement (shareable_type legacy → 500 sur le morph).
-                    ->whereIn('shareable_type', [CabinetFolder::class, CabinetDocument::class])
-                    ->where('share_token', $token)
-                    ->first();
-
-                if ($share === null) {
-                    return null;
-                }
-
-                return $this->resolveSharedPayload($share);
-            });
-
-            if ($payload !== null) {
-                break;
-            }
+        if ($shareIdentity === null) {
+            abort(404);
         }
+
+        $company = $tenantManager->withinSearchPath('public', fn () => Company::query()
+            ->whereKey($shareIdentity->company_id)
+            ->where('status', 'active')
+            ->first());
+
+        if ($company === null) {
+            abort(404);
+        }
+
+        $payload = $tenantManager->withinTenant($company, function () use ($shareIdentity): ?array {
+            $share = CabinetShare::query()
+                ->with('shareable')
+                // #6674 : même garde qu'à l'index — types supportés
+                // uniquement (shareable_type legacy → 500 sur le morph).
+                ->whereIn('shareable_type', [CabinetFolder::class, CabinetDocument::class])
+                ->find($shareIdentity->id);
+
+            return $share === null ? null : $this->resolveSharedPayload($share);
+        });
 
         if ($payload === null) {
             abort(404);

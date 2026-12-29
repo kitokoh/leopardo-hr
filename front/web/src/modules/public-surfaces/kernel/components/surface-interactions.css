@@ -62,10 +62,28 @@
   box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12);
 }
 
-/* Recherche : focus sur les inputs sans écraser le contraste */
+/* Recherche : focus sur les autres formulaires existants. */
 [data-surface-search] input:focus {
   border-color: var(--surface-primary) !important;
   box-shadow: 0 0 0 3px rgba(15, 23, 42, 0.08) !important;
+}
+
+/* Recherche : les champs blancs conservent un texte secondaire lisible,
+   et le focus clavier reste visible sur le fond de la surface. */
+[data-surface-shared-search] input[type="search"]::placeholder {
+  color: #475569;
+  opacity: 1;
+}
+
+[data-surface-shared-search] input[type="search"]:focus {
+  border-color: var(--surface-fg) !important;
+}
+
+[data-surface-shared-search] input[type="search"]:focus-visible,
+[data-surface-shared-search] button:focus-visible,
+[data-surface-shared-search] a:focus-visible {
+  outline: 3px solid var(--surface-fg);
+  outline-offset: 3px;
 }
 
 /* Tenant CTA au survol */

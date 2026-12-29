@@ -14,11 +14,20 @@ export function getApiUrl(path: string): URL | null {
   } catch { return null; }
 }
 
+export function configuredOrigin(value: string | undefined): URL | null {
+  if (!value) return null;
+  try {
+    const url = new URL(value);
+    if (value !== url.origin && value !== url.origin + '/') return null;
+    const local = process.env.NODE_ENV !== 'production' && ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname);
+    return url.protocol === 'https:' || (local && url.protocol === 'http:') ? url : null;
+  } catch { return null; }
+}
+
 export function isSameOriginRequest(request: Request): boolean {
-  const expected = process.env.VERINOX_ADMIN_ORIGIN ?? 'http://localhost:3022';
-  const origin = request.headers.get('origin');
-  if (!origin) return false;
-  try { return new URL(origin).origin === new URL(expected).origin; } catch { return false; }
+  const expected = configuredOrigin(process.env.VERINOX_ADMIN_ORIGIN
+    ?? (process.env.NODE_ENV === 'production' ? undefined : 'http://localhost:3022'));
+  return expected !== null && request.headers.get('origin') === expected.origin;
 }
 
 export function normalizeAdmin(value: unknown): AdminUser | null {

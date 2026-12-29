@@ -54,6 +54,13 @@ return [
 
     // التذييل
     'legal_mentions' => 'إشعارات قانونية',
+    'payment_instructions' => 'بيانات الدفع',
+    'payment_account_holder' => 'صاحب الحساب',
+    'payment_bank' => 'البنك',
+    'payment_iban' => 'رقم الحساب الدولي / الحساب',
+    'payment_bic' => 'رمز BIC',
+    'payment_operator' => 'المشغّل',
+    'payment_phone' => 'رقم الدفع',
 
     // التحقق (issue #5227)
     'validation' => [

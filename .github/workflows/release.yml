@@ -102,6 +102,8 @@ jobs:
           ADVISORY=( \
             "Backend Coverage (PHP 8.4 + PostgreSQL 16)" \
           )
+          # #10784: wait for this exact commit. Keep the final checks below.
+          GH_TOKEN="${{ github.token }}" python3 -I dev-hub/tools/wait_release_checks.py "$SHA" "${REQUIRED[@]}"
           FAILED=()
           ADVISORY_WARN=()
           for ctx in "${REQUIRED[@]}"; do
@@ -169,6 +171,13 @@ jobs:
           if [[ ${#FAILED[@]} -gt 0 ]]; then
             echo "::error::Release bloquee — checks requis en echec ou absents : ${FAILED[*]}"
             exit 1
+          fi
+          if [[ "$GITHUB_EVENT_NAME" == "push" ]]; then
+            git fetch --quiet origin main
+            if [[ "$(git rev-parse FETCH_HEAD)" != "$SHA" ]]; then
+              echo "::error::main changed during verification. Refusing the automatic release."
+              exit 1
+            fi
           fi
           echo "Required checks: all green : OK"
 

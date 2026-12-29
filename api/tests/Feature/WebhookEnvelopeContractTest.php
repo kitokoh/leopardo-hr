@@ -48,20 +48,20 @@ class WebhookEnvelopeContractTest extends TestCase
         /** @var WebhookEndpoint $endpoint */
         $endpoint = WebhookEndpoint::create([
             'company_id' => $company->id,
-            'url' => 'https://example.com/hook',
+            'url' => 'https://8.8.8.8/hook',
             'events' => ['employee.created'],
             'secret' => 'test-secret',
             'active' => true,
         ]);
 
-        Http::fake(['example.com/*' => Http::response('{"ok":true}', 200)]);
+        Http::fake(['8.8.8.8/*' => Http::response('{"ok":true}', 200)]);
 
         Sanctum::actingAs($manager);
 
         $this->postJson("/api/v1/webhooks/{$endpoint->id}/test")->assertOk();
 
         Http::assertSent(function ($request): bool {
-            if (! str_contains($request->url(), 'example.com/hook')) {
+            if (! str_contains($request->url(), '8.8.8.8/hook')) {
                 return false;
             }
 
@@ -125,7 +125,7 @@ class WebhookEnvelopeContractTest extends TestCase
         $company = Company::factory()->create();
         $companyId = $company->id;
 
-        foreach (['https://example.com/a', 'https://example.com/b'] as $url) {
+        foreach (['https://8.8.8.8/a', 'https://8.8.8.8/b'] as $url) {
             WebhookEndpoint::create([
                 'company_id' => $companyId,
                 'url' => $url,
@@ -136,7 +136,7 @@ class WebhookEnvelopeContractTest extends TestCase
         }
 
         Http::fake([
-            'example.com/*' => Http::response('{"ok":true}', 200),
+            '8.8.8.8/*' => Http::response('{"ok":true}', 200),
         ]);
 
         app(WebhookDispatcher::class)->dispatch($companyId, 'employee.created', ['id' => 1]);
@@ -167,13 +167,13 @@ class WebhookEnvelopeContractTest extends TestCase
 
         WebhookEndpoint::create([
             'company_id' => $companyId,
-            'url' => 'https://example.com/hook',
+            'url' => 'https://8.8.8.8/hook',
             'events' => ['payroll.validated'],
             'secret' => 'test-secret',
             'active' => true,
         ]);
 
-        Http::fake(['example.com/*' => Http::response('{"ok":true}', 200)]);
+        Http::fake(['8.8.8.8/*' => Http::response('{"ok":true}', 200)]);
 
         app(WebhookDispatcher::class)->dispatch($companyId, 'payroll.validated', ['run_id' => 42]);
 
@@ -209,13 +209,13 @@ class WebhookEnvelopeContractTest extends TestCase
         /** @var WebhookEndpoint $endpoint */
         $endpoint = WebhookEndpoint::create([
             'company_id' => $company->id,
-            'url' => 'https://example.com/hook',
+            'url' => 'https://8.8.8.8/hook',
             'events' => ['employee.created'],
             'secret' => 'test-secret',
             'active' => true,
         ]);
 
-        Http::fake(['example.com/*' => Http::response('{"ok":true}', 200)]);
+        Http::fake(['8.8.8.8/*' => Http::response('{"ok":true}', 200)]);
 
         DispatchWebhook::dispatchSync($endpoint, 'employee.created', ['id' => 1]);
 

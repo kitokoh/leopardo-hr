@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Tests\Unit\Rules;
 
 use App\Rules\ValidIban;
+use Illuminate\Contracts\Translation\Translator;
+use Illuminate\Translation\PotentiallyTranslatedString;
 use PHPUnit\Framework\TestCase;
 
 class ValidIbanTest extends TestCase
@@ -75,10 +77,7 @@ class ValidIbanTest extends TestCase
         $rule->validate('iban', 'FR76300060000112345678901', function (string $message) use (&$failed) {
             $failed = $message;
 
-            return new class
-            {
-                public function translate(): void {}
-            };
+            return $this->failureResult($message);
         });
 
         $this->assertNotNull($failed);
@@ -92,10 +91,7 @@ class ValidIbanTest extends TestCase
         $rule->validate('iban', 'FR7630006000011234567890189', function (string $message) use (&$failed) {
             $failed = $message;
 
-            return new class
-            {
-                public function translate(): void {}
-            };
+            return $this->failureResult($message);
         });
 
         $this->assertNull($failed);
@@ -109,15 +105,17 @@ class ValidIbanTest extends TestCase
         $fail = function (string $message) use (&$calls) {
             $calls++;
 
-            return new class
-            {
-                public function translate(): void {}
-            };
+            return $this->failureResult($message);
         };
 
         $rule->validate('iban', '', $fail);
         $rule->validate('iban', null, $fail);
 
         $this->assertSame(0, $calls);
+    }
+
+    private function failureResult(string $message): PotentiallyTranslatedString
+    {
+        return new PotentiallyTranslatedString($message, $this->createMock(Translator::class));
     }
 }

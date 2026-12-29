@@ -121,6 +121,7 @@ final class TravelMarketplaceService
         ?int $originCityId,
         ?int $destinationCityId,
         ?string $date,
+        int $page,
         int $perPage,
     ): LengthAwarePaginator {
         $eligible = $this->eligibleCompanyIds();
@@ -152,8 +153,11 @@ final class TravelMarketplaceService
         return $query
             ->orderBy('departure_date')
             ->orderBy('departure_time')
+            // Une ID de trajet n’est unique que dans son tenant; la société
+            // départage les trajets inter-agences ex aequo avant la pagination.
+            ->orderBy('company_id')
             ->orderBy('id')
-            ->paginate($perPage);
+            ->paginate($perPage, ['*'], 'page', $page);
     }
 
     /**

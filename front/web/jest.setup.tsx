@@ -12,20 +12,19 @@ class MockIntersectionObserver implements IntersectionObserver {
 
   disconnect = jest.fn();
   observe = jest.fn((target: Element) => {
-    this.callback(
-      [
-        {
-          boundingClientRect: target.getBoundingClientRect(),
-          intersectionRatio: 1,
-          intersectionRect: target.getBoundingClientRect(),
-          isIntersecting: true,
-          rootBounds: null,
-          target,
-          time: Date.now(),
-        },
-      ],
-      this
-    );
+    const entry: IntersectionObserverEntry = {
+      boundingClientRect: target.getBoundingClientRect(),
+      intersectionRatio: 1,
+      intersectionRect: target.getBoundingClientRect(),
+      isIntersecting: true,
+      rootBounds: null,
+      target,
+      time: Date.now(),
+    };
+
+    // The browser delivers observer notifications after observe() returns.
+    // Keep this async so hooks can finish registering their cleanup first.
+    queueMicrotask(() => this.callback([entry], this));
   });
   takeRecords = jest.fn(() => []);
   unobserve = jest.fn();

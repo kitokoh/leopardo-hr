@@ -16,7 +16,7 @@ import { useState, type FormEvent } from 'react';
 
 import { SurfaceBadge, SurfaceCard, SurfaceNotice } from '../../kernel/components/SurfacePrimitives';
 import type { SurfaceIdentity } from '../../kernel/domain/surface-identity';
-import { formatPrice } from '../../kernel/domain/money';
+import { formatTravelMoney } from '../domain/money';
 import { trackBooking, fetchTicketPdf, type TrackedBooking } from '../infrastructure/booking-gateway';
 import { TRAVEL_BOOKING_COPY as C } from '../../copy/retail-copy';
 
@@ -29,7 +29,13 @@ const INPUT_STYLE = {
   fontSize: '0.88rem',
 } as const;
 
-export function BookingTrackingSurface({ identity }: { identity: SurfaceIdentity }) {
+export function BookingTrackingSurface({
+  identity,
+  locale = 'fr',
+}: {
+  identity: SurfaceIdentity;
+  locale?: string;
+}) {
   const [reference, setReference] = useState('');
   const [code, setCode] = useState('');
   const [pending, setPending] = useState(false);
@@ -163,7 +169,8 @@ export function BookingTrackingSurface({ identity }: { identity: SurfaceIdentity
 
           <p style={{ margin: '0.5rem 0 0', fontSize: '0.85rem', color: '#57534E' }}>
             {booking.passengerCount} passager{booking.passengerCount > 1 ? 's' : ''} ·{' '}
-            {formatPrice(booking.totalMinor, booking.currency)} · paiement {booking.paymentStatus}
+            {formatTravelMoney(booking.totalMinor, booking.currency, locale) ?? '—'} · paiement{' '}
+            {booking.paymentStatus}
           </p>
 
           {booking.tickets.length > 0 ? (

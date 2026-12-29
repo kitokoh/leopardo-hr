@@ -6,10 +6,13 @@ namespace Tests\Feature\Cabinet;
 
 use App\Core\Auth\Domain\Models\Employee;
 use App\Core\Tenant\Domain\Models\Company;
+use App\Core\Tenant\TenantManager;
 use App\Modules\Cabinet\Domain\Models\CabinetDocument;
 use App\Modules\Cabinet\Domain\Models\CabinetFolder;
 use App\Modules\Cabinet\Domain\Models\CabinetShare;
+use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Tests\RefreshTenantDatabase;
 use Tests\TestCase;
@@ -75,7 +78,132 @@ class CabinetShareAccessByTokenTest extends TestCase
 
     public function test_unknown_token_returns_404(): void
     {
+        $shareReads = [];
+        DB::listen(static function (QueryExecuted $query) use (&$shareReads): void {
+            if (str_contains(strtolower($query->sql), 'cabinet_shares')) {
+                $shareReads[] = $query->sql;
+            }
+        });
+
         $this->get('/api/v1/cabinet/shared/unknown-token-4798')->assertNotFound();
+
+        // Une société active, une recherche infructueuse : une lecture de
+        // partages dans son schéma, sans requête cross-tenant.
+        $this->assertCount(1, $shareReads);
+    }
+
+    public function test_unknown_token_misses_with_one_query_for_multiple_companies(): void
+    {
+        Company::factory()->create(['status' => 'active']);
+
+        $shareReads = [];
+        DB::listen(static function (QueryExecuted $query) use (&$shareReads): void {
+            if (str_contains(strtolower($query->sql), 'cabinet_shares')) {
+                $shareReads[] = $query->sql;
+            }
+        });
+
+        $this->get('/api/v1/cabinet/shared/unknown-token-multi-4798')->assertNotFound();
+
+        // Le jeton est globalement unique dans la table partagée : un miss
+        // ne déclenche pas une recherche par société.
+        $this->assertCount(1, $shareReads);
+    }
+
+    public function test_public_token_resolves_one_tenant_before_scoped_hydration(): void
+    {
+        /** @var Company $otherCompany */
+        $otherCompany = Company::factory()->create(['status' => 'active']);
+
+        app(TenantManager::class)->withinTenant($otherCompany, function () use ($otherCompany): void {
+            /** @var Employee $otherEmployee */
+            $otherEmployee = Employee::factory()->create(['company_id' => $otherCompany->id]);
+
+            /** @var CabinetDocument $document */
+            $document = CabinetDocument::forceCreate([
+                'company_id' => $otherCompany->id,
+                'employee_id' => $otherEmployee->id,
+                'name' => 'contrat-b.pdf',
+                'original_name' => 'Contrat B.pdf',
+                'mime_type' => 'application/pdf',
+                'size' => 7,
+                'disk' => 'local',
+                'path' => 'cabinet/tenant-b.pdf',
+            ]);
+
+            CabinetShare::forceCreate([
+                'company_id' => $otherCompany->id,
+                'employee_id' => $otherEmployee->id,
+                'shareable_type' => CabinetDocument::class,
+                'shareable_id' => $document->id,
+                'share_token' => 'token-only-in-tenant-b-4798',
+                'shared_via' => 'link',
+                'expires_at' => Carbon::now()->addDay(),
+            ]);
+        });
+
+        Storage::disk('local')->put('cabinet/tenant-b.pdf', 'TENANT-B-PDF');
+
+        $shareReads = [];
+        DB::listen(static function (QueryExecuted $query) use (&$shareReads): void {
+            if (str_contains(strtolower($query->sql), 'cabinet_shares')) {
+                $shareReads[] = $query->sql;
+            }
+        });
+
+        $response = $this->get('/api/v1/cabinet/shared/token-only-in-tenant-b-4798');
+
+        $response->assertOk();
+        $this->assertSame('TENANT-B-PDF', $response->streamedContent());
+        // Une lecture du jeton global, puis une relecture sous le company_id
+        // résolu pour hydrater la relation sans ouvrir un autre tenant.
+        $this->assertCount(2, $shareReads);
+    }
+
+    public function test_folder_share_uses_loaded_documents_for_its_count(): void
+    {
+        $folder = CabinetFolder::forceCreate([
+            'company_id' => $this->company->id,
+            'employee_id' => $this->employee->id,
+            'name' => 'Dossier mesuré',
+        ]);
+
+        CabinetDocument::forceCreate([
+            'company_id' => $this->company->id,
+            'employee_id' => $this->employee->id,
+            'name' => 'doc-mesure.pdf',
+            'original_name' => 'Doc mesuré.pdf',
+            'mime_type' => 'application/pdf',
+            'size' => 10,
+            'disk' => 'local',
+            'path' => 'cabinet/doc-mesure.pdf',
+            'folder_id' => $folder->id,
+        ]);
+
+        CabinetShare::forceCreate([
+            'company_id' => $this->company->id,
+            'employee_id' => $this->employee->id,
+            'shareable_type' => CabinetFolder::class,
+            'shareable_id' => $folder->id,
+            'share_token' => 'token-folder-query-budget-4798',
+            'shared_via' => 'link',
+            'expires_at' => Carbon::now()->addDay(),
+        ]);
+
+        $documentReads = [];
+        DB::listen(static function (QueryExecuted $query) use (&$documentReads): void {
+            if (str_contains(strtolower($query->sql), 'cabinet_documents')) {
+                $documentReads[] = $query->sql;
+            }
+        });
+
+        $this->getJson('/api/v1/cabinet/shared/token-folder-query-budget-4798')
+            ->assertOk()
+            ->assertJsonPath('data.folder.documents_count', 1)
+            ->assertJsonCount(1, 'data.documents');
+
+        // Le payload et documents_count proviennent de la même lecture.
+        $this->assertCount(1, $documentReads);
     }
 
     public function test_expired_share_returns_410(): void

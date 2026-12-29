@@ -54,6 +54,13 @@ return [
 
     // Alt bilgi
     'legal_mentions' => 'Yasal bildirimler',
+    'payment_instructions' => 'Ödeme bilgileri',
+    'payment_account_holder' => 'Hesap sahibi',
+    'payment_bank' => 'Banka',
+    'payment_iban' => 'IBAN / hesap numarası',
+    'payment_bic' => 'BIC',
+    'payment_operator' => 'Operatör',
+    'payment_phone' => 'Ödeme numarası',
 
     // Doğrulama (issue #5227)
     'validation' => [

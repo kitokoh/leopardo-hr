@@ -32,7 +32,7 @@ class PositionController extends Controller
             $query->where('department_id', $request->integer('department_id'));
         }
 
-        return PositionResource::collection($query->orderBy('name')->get());
+        return PositionResource::collection($query->orderBy('name')->orderBy('id')->get());
     }
 
     public function store(StorePositionRequest $request): JsonResponse

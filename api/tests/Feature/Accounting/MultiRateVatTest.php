@@ -140,9 +140,6 @@ class MultiRateVatTest extends TestCase
 
         $first = $lines[0];
         $second = $lines[1];
-        $this->assertNotNull($first);
-        $this->assertNotNull($second);
-
         $this->assertSame(20.0, (float) $first->tax_rate);
         $this->assertSame(200.0, (float) $first->tax_amount);
         $this->assertSame(1.0, (float) $second->tax_rate);

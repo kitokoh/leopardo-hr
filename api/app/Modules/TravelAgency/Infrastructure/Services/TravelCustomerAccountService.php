@@ -55,6 +55,9 @@ final class TravelCustomerAccountService
             // pattern que TravelMarketplaceController::show()).
             ->with(['trip.route.originCity', 'trip.route.destinationCity', 'tickets'])
             ->orderByDesc('created_at')
+            // created_at may collide at database timestamp precision; the
+            // unique ID keeps rows from moving between adjacent pages.
+            ->orderByDesc('id')
             ->paginate($perPage);
     }
 }

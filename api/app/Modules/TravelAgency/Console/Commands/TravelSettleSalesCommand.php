@@ -81,7 +81,8 @@ class TravelSettleSalesCommand extends Command
         $rows = TravelPayment::query()
             ->where('company_id', $companyId)
             ->whereIn('status', [PaymentStatus::CONFIRMED->value, PaymentStatus::REFUNDED->value])
-            ->whereBetween('created_at', [$from, $to])
+            ->where('created_at', '>=', $from)
+            ->where('created_at', '<', $to)
             ->get(['status', 'amount_minor', 'currency']);
 
         // Agrégation par devise (un tenant peut encaisser en plusieurs devises).

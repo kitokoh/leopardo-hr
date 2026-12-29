@@ -249,11 +249,6 @@ class GoldenAccountingInvariantsTest extends TestCase
         $totals4457 = $totals['4457'];
         $totals53 = $totals['53'];
 
-        $this->assertIsArray($totals411);
-        $this->assertIsArray($totals706);
-        $this->assertIsArray($totals4457);
-        $this->assertIsArray($totals53);
-
         $this->assertSame(4165.0, $totals411['debit']);
         $this->assertSame(500.0, $totals411['credit']);
         $this->assertSame(3500.0, $totals706['credit']);

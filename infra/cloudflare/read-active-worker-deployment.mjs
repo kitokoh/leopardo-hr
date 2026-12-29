@@ -25,8 +25,32 @@ export function selectActiveWorkerDeployment(response) {
   return { id: active.id, versions };
 }
 
+/** Require one immutable Worker version to receive all production traffic. */
+export function requireSingleVersionFullTraffic(deployment) {
+  if (!deployment || typeof deployment.id !== 'string' || deployment.versions?.length !== 1 ||
+      deployment.versions[0].percentage !== 100) {
+    throw new Error('Le Worker ne sert pas une version unique à 100 % du trafic.');
+  }
+  return deployment;
+}
+
+/** Require the exact immutable version reported by the publication receipt. */
+export function requireExpectedWorkerVersion(deployment, expectedVersionId) {
+  if (typeof expectedVersionId !== 'string' || !uuid.test(expectedVersionId)) {
+    throw new Error('Identifiant de version Worker attendu invalide ou absent.');
+  }
+  requireSingleVersionFullTraffic(deployment);
+  if (deployment.versions[0].version_id !== expectedVersionId) {
+    throw new Error('La version Worker active ne correspond pas au reçu de publication.');
+  }
+  return deployment;
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const active = selectActiveWorkerDeployment(JSON.parse(readFileSync(0, 'utf8')));
+  let active = selectActiveWorkerDeployment(JSON.parse(readFileSync(0, 'utf8')));
+  if (process.env.EXPECTED_WORKER_VERSION_ID) {
+    active = requireExpectedWorkerVersion(active, process.env.EXPECTED_WORKER_VERSION_ID);
+  }
   console.log(`Deployment: ${active.id}`);
   for (const version of active.versions) console.log(`- Version ${version.version_id}: ${version.percentage}%`);
 }

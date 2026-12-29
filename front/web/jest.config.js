@@ -20,6 +20,8 @@ const createJestConfig = nextJest({
 /** @type {import('jest').Config} */
 const config = {
   coverageProvider: 'v8',
+  // Jest 30.5.2 supports JSDOM 27. The package overrides keep its runtime and
+  // types aligned so parse5 resolves to the patched 8.1.1 release.
   testEnvironment: 'jsdom',
   // Add more setup options before each test is run
   setupFilesAfterEnv: ['<rootDir>/jest.setup.tsx'],

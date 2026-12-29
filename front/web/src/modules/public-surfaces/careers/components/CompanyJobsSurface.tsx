@@ -105,6 +105,7 @@ export function CompanyJobsSurface({
 
         <div style={{ marginTop: '1.25rem' }}>
           <SurfaceSearchBar
+            locale={locale}
             identity={identity}
             basePath={basePath}
             defaultQuery={searchParams?.q}
@@ -262,6 +263,7 @@ export function CompanyJobsSurface({
 
         <div style={{ marginTop: '1.75rem' }}>
           <SurfacePagination
+            locale={locale}
             identity={identity}
             basePath={basePath}
             page={page.page}

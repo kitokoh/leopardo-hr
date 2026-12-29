@@ -5497,6 +5497,179 @@ paths:
           description: Le fournisseur a repondu correctement
         '502':
           description: Echec du test (message actionnable)
+  /admin/platform/verinox/commercial-settings:
+    get:
+      operationId: api_get_admin_platform_verinox_commercial_settings
+      tags:
+      - Platform
+      summary: Lire la préparation commerciale de l’offre SaaS Verinox
+      description: >-
+        Renvoie la politique de licence retenue, l’identité commerciale
+        configurable et les champs encore manquants. L’accès exige la permission
+        `settings.manage`. La réponse indique toujours `checkout_enabled: false`;
+        cette route ne publie pas d’offre et ne permet aucun paiement.
+      security:
+      - SuperAdminBearerAuth: []
+      responses:
+        '200':
+          description: Politique et paramètres commerciaux Verinox
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    type: object
+                    required:
+                    - settings_available
+                    - policy
+                    - offer
+                    - commercial_setup_complete
+                    - missing_fields
+                    - checkout_enabled
+                    - checkout_blocker
+                    properties:
+                      settings_available:
+                        type: boolean
+                      policy:
+                        type: object
+                        properties:
+                          free_months:
+                            type: integer
+                            example: 12
+                          renewal_interval_months:
+                            type: integer
+                            example: 12
+                          renewal_requires_customer_consent:
+                            type: boolean
+                            example: true
+                          automatic_charge:
+                            type: boolean
+                            example: false
+                          hosted_lifetime_available:
+                            type: boolean
+                            example: false
+                          currency:
+                            type: string
+                            example: TRY
+                      offer:
+                        type: object
+                        properties:
+                          seller_legal_name:
+                            type: string
+                            nullable: true
+                          seller_country_code:
+                            type: string
+                            nullable: true
+                            example: TR
+                          annual_price_minor:
+                            type: integer
+                            nullable: true
+                            description: Prix annuel en kuruş TRY; null tant que non défini.
+                          selected_gateway:
+                            type: string
+                            enum: [iyzico]
+                          tax_policy_confirmed:
+                            type: boolean
+                      commercial_setup_complete:
+                        type: boolean
+                      missing_fields:
+                        type: array
+                        items:
+                          type: string
+                      checkout_enabled:
+                        type: boolean
+                        enum: [false]
+                      checkout_blocker:
+                        type: string
+                        example: checkout_integration_not_delivered
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+    put:
+      operationId: api_put_admin_platform_verinox_commercial_settings
+      tags:
+      - Platform
+      summary: Enregistrer les paramètres commerciaux de l’offre Verinox
+      description: >-
+        Enregistre et audite le vendeur légal, le pays, le prix annuel en kuruş
+        TRY et la confirmation fiscale manuelle. La passerelle candidate est
+        Iyzico. Les identifiants fournisseur ne sont pas gérés par cette route,
+        et aucune valeur reçue ne peut activer le checkout.
+      security:
+      - SuperAdminBearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - tax_policy_confirmed
+              properties:
+                seller_legal_name:
+                  type: string
+                  nullable: true
+                  minLength: 2
+                  maxLength: 200
+                seller_country_code:
+                  type: string
+                  nullable: true
+                  pattern: '^[A-Z]{2}$'
+                  example: TR
+                annual_price_minor:
+                  type: integer
+                  nullable: true
+                  minimum: 1
+                  maximum: 999999999
+                  description: Prix annuel en kuruş TRY.
+                tax_policy_confirmed:
+                  type: boolean
+                checkout_enabled:
+                  type: boolean
+                  description: Champ ignoré; le checkout reste fermé côté serveur.
+      responses:
+        '200':
+          description: Paramètres enregistrés ou inchangés
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    type: object
+                    required:
+                    - changed
+                    - previous
+                    - current
+                    properties:
+                      changed:
+                        type: boolean
+                      previous:
+                        type: object
+                      current:
+                        type: object
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '422':
+          $ref: '#/components/responses/Validation422'
+        '503':
+          description: Réglages de plateforme indisponibles
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: SETTINGS_UNAVAILABLE
   /admin/platform/discovery/settings:
     get:
       operationId: api_get_admin_platform_discovery_settings
@@ -21195,7 +21368,7 @@ paths:
       tags: [EduManager]
       summary: GET /edu-manager/academic-years
       description: |
-        Route de la verticale documentee par #eval-2026-11-23. Tenant-scoped : le `company_id` est resolu depuis le token, jamais depuis la requete. Un identifiant appartenant a un autre tenant repond 404 (jamais 403, pour ne pas divulguer son existence).
+        Liste des chambres de l’hôtel du tenant courant, paginée en SQL (50 par défaut, 100 maximum), triée par numéro puis identifiant. `data` contient une page; suivre `meta.current_page` jusqu’à `meta.last_page` pour charger tout l’inventaire. Le parent hôtel et le tenant restent imposés par la route et le token.
       security:
       - BearerAuth: []
       responses:
@@ -21835,9 +22008,30 @@ paths:
         required: true
         schema:
           type: integer
+      - name: per_page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 50
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
+      - name: date
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date
       responses:
         '200':
-          description: Succes
+          description: Succès paginé; data contient les présences et meta expose current_page, per_page et total.
         '401':
           $ref: '#/components/responses/Error401'
         '403':
@@ -58448,11 +58642,18 @@ paths:
       summary: "Marketplace inter-agences : recherche agrégée de trajets publiés"
       description: >-
         BC-24 TRAVEL (#7737) — recherche CROSS-TENANT bornée aux agences
-        opt-in : trajets publiés avec prix (unités mineures), sièges
+        opt-in : trajets publiés avec prix (unités mineures ISO 4217), sièges
         disponibles, villes et NOM PUBLIC de l'agence (jamais d'identifiant
-        tenant). Le filtre ville matche par identité géographique (nom +
+        tenant). XAF et XOF ont un exposant de zéro; les devises usuelles
+        comme EUR ont deux décimales. `price_from_minor` et `currency` sont
+        null si aucun tarif adulte positif n'existe ou si ces tarifs mélangent
+        plusieurs devises, car aucun prix d'appel comparable ne peut être
+        calculé sans conversion. Le filtre ville matche par identité géographique (nom +
         pays) : les trajets de toutes les agences desservant la ville sont
         retournés. Sans date, seuls les départs à venir sont listés.
+
+        `meta` expose `current_page`, `per_page`, `total` et `last_page` pour
+        permettre au client de lister les résultats suivants.
       parameters:
       - name: origin_city_id
         in: query
@@ -58474,6 +58675,12 @@ paths:
           minimum: 1
           maximum: 50
           default: 20
+      - name: page
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
       responses:
         '200':
           description: Trajets paginés (data + meta), agrégés multi-agences
@@ -74821,12 +75028,39 @@ paths:
       tags: [TravelAgency]
       summary: GET /travel/advert-prices
       description: |
-        Route de la verticale documentee par #eval-2026-11-23. Tenant-scoped : le `company_id` est resolu depuis le token, jamais depuis la requete. Un identifiant appartenant a un autre tenant repond 404 (jamais 403, pour ne pas divulguer son existence).
+        Grille tarifaire du tenant, servie par curseurs stables de 50 lignes et ordonnée par identifiant croissant.
       security:
       - BearerAuth: []
+      parameters:
+      - name: cursor
+        in: query
+        required: false
+        description: Curseur opaque renvoyé dans `meta.next_cursor`.
+        schema:
+          type: string
       responses:
         '200':
-          description: Succes
+          description: Page de tarifs du tenant
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id: {type: integer}
+                        advert_type_id: {type: integer}
+                        advert_position_id: {type: integer}
+                        advert_type: {type: string, nullable: true}
+                        advert_position: {type: string, nullable: true}
+                        price_per_image_minor: {type: integer}
+                        price_per_character_minor: {type: integer}
+                        currency: {type: string}
+                  meta:
+                    $ref: '#/components/schemas/CursorPaginationMeta'
         '401':
           $ref: '#/components/responses/Error401'
         '403':
@@ -74903,12 +75137,34 @@ paths:
       tags: [TravelAgency]
       summary: GET /travel/advert-types
       description: |
-        Route de la verticale documentee par #eval-2026-11-23. Tenant-scoped : le `company_id` est resolu depuis le token, jamais depuis la requete. Un identifiant appartenant a un autre tenant repond 404 (jamais 403, pour ne pas divulguer son existence).
+        Référentiel des types d'annonce du tenant, servi par curseurs stables de 50 lignes et ordonné par code puis identifiant.
       security:
       - BearerAuth: []
+      parameters:
+      - name: cursor
+        in: query
+        required: false
+        description: Curseur opaque renvoyé dans `meta.next_cursor`.
+        schema:
+          type: string
       responses:
         '200':
-          description: Succes
+          description: Page des types d'annonce du tenant
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id: {type: integer}
+                        code: {type: string}
+                        label: {type: string}
+                  meta:
+                    $ref: '#/components/schemas/CursorPaginationMeta'
         '401':
           $ref: '#/components/responses/Error401'
         '403':
@@ -74993,6 +75249,22 @@ paths:
       security:
       - BearerAuth: []
       parameters:
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
+      - name: per_page
+        in: query
+        required: false
+        description: Nombre de lignes par page (plafonné à 100)
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 50
       - name: status
         in: query
         required: false
@@ -75012,6 +75284,8 @@ paths:
                     type: array
                     items:
                       $ref: '#/components/schemas/TravelAdvert'
+                  meta:
+                    $ref: '#/components/schemas/PaginationMeta'
         '401':
           description: Non authentifié
     post:
@@ -75085,6 +75359,22 @@ paths:
       security:
       - BearerAuth: []
       parameters:
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
+      - name: per_page
+        in: query
+        required: false
+        description: Nombre de lignes par page (plafonné à 100)
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 50
       - name: status
         in: query
         required: false
@@ -75103,6 +75393,8 @@ paths:
                     type: array
                     items:
                       $ref: '#/components/schemas/TravelAdvert'
+                  meta:
+                    $ref: '#/components/schemas/PaginationMeta'
         '403':
           description: Rôle gestion requis
   /travel/adverts/{travelAdvert}:
@@ -77733,13 +78025,40 @@ paths:
       operationId: api_get_travel_corporate_accounts
       tags: [TravelAgency]
       summary: GET /travel/corporate-accounts
-      description: |
-        Route de la verticale documentee par #eval-2026-11-23. Tenant-scoped : le `company_id` est resolu depuis le token, jamais depuis la requete. Un identifiant appartenant a un autre tenant repond 404 (jamais 403, pour ne pas divulguer son existence).
+      description: Liste paginée des comptes corporate du tenant authentifié; `data` conserve l’enveloppe existante et `meta` indique comment lire toutes les pages.
       security:
       - BearerAuth: []
+      parameters:
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
+      - name: per_page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 25
       responses:
         '200':
-          description: Succes
+          description: Liste paginée des comptes corporate du tenant
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, meta]
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                  meta:
+                    $ref: '#/components/schemas/PaginationMeta'
         '401':
           $ref: '#/components/responses/Error401'
         '403':
@@ -77792,13 +78111,46 @@ paths:
       operationId: api_get_travel_corporate_quotes
       tags: [TravelAgency]
       summary: GET /travel/corporate-quotes
-      description: |
-        Route de la verticale documentee par #eval-2026-11-23. Tenant-scoped : le `company_id` est resolu depuis le token, jamais depuis la requete. Un identifiant appartenant a un autre tenant repond 404 (jamais 403, pour ne pas divulguer son existence).
+      description: Liste paginée des devis du tenant authentifié; `status` reste facultatif et `meta` indique comment lire toutes les pages.
       security:
       - BearerAuth: []
+      parameters:
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
+      - name: per_page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 25
+      - name: status
+        in: query
+        required: false
+        schema:
+          type: string
+          enum: [draft, confirmed, booked, cancelled, expired]
       responses:
         '200':
-          description: Succes
+          description: Liste paginée des devis du tenant
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, meta]
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                  meta:
+                    $ref: '#/components/schemas/PaginationMeta'
         '401':
           $ref: '#/components/responses/Error401'
         '403':
@@ -77998,7 +78350,25 @@ paths:
         catalog.read/bookings.read, stats d'usage (usage_count,
         last_used_at), rotation et revocation. Le hash n'est JAMAIS expose,
         le token brut n'apparait qu'a la creation/rotation. Reserve
-        principal/rh.
+        principal/rh. La liste est paginee par `page` (defaut 1) et
+        `per_page` (defaut 50, maximum 100), ordonnee par `id` decroissant;
+        `meta` porte les informations de navigation entre pages.
+      parameters:
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
+      - name: per_page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 50
       responses:
         '200':
           description: Cles du tenant (jamais le token ni le hash)
@@ -78011,6 +78381,8 @@ paths:
                     type: array
                     items:
                       $ref: '#/components/schemas/TravelDistributorKey'
+                  meta:
+                    $ref: '#/components/schemas/PaginationMeta'
         '401':
           description: Non authentifie
         '403':
@@ -78419,9 +78791,22 @@ paths:
         required: true
         schema:
           type: string
+      - name: per_page
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 50
+      - name: page
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
       responses:
         '200':
-          description: Succes
+          description: Chambres de l’hôtel dans une page avec metadonnees de pagination
         '401':
           $ref: '#/components/responses/Error401'
         '403':
@@ -78691,7 +79076,7 @@ paths:
       tags:
       - Travel
       summary: Grille d'inventaire d'une chambre sur une période (M4)
-      description: 'Grille CONTINUE sur `[from, to]` inclus : une nuit sans ligne est rendue avec la capacité par défaut (1), donc la grille n''a jamais de trou et l''appelant n''a pas à interpréter une absence comme « fermé ».
+      description: 'Grille CONTINUE sur `[from, to]` inclus : une nuit sans ligne est rendue avec la capacité par défaut (1), donc la grille n''a jamais de trou et l''appelant n''a pas à interpréter une absence comme « fermé ». La plage retournée est limitée à 90 jours inclus; une plage inversée ou plus longue répond 422.
 
         Isolation : l''hôtel et la chambre doivent appartenir à la société de l''acteur, et la chambre à l''hôtel — sinon 404 (jamais 403, qui révélerait l''existence de la ressource d''un autre tenant).'
       parameters:
@@ -78727,6 +79112,8 @@ paths:
           $ref: '#/components/responses/Error401'
         '404':
           description: Hôtel ou chambre inconnu, hors tenant, ou chambre d'un autre hôtel
+        '422':
+          $ref: '#/components/responses/Error422'
         '429':
           $ref: '#/components/responses/Error429'
     put:
@@ -79528,16 +79915,57 @@ paths:
       tags: [TravelAgency]
       summary: GET /travel/quizzes
       description: |
-        Route de la verticale documentee par #eval-2026-11-23. Tenant-scoped : le `company_id` est resolu depuis le token, jamais depuis la requete. Un identifiant appartenant a un autre tenant repond 404 (jamais 403, pour ne pas divulguer son existence).
+        Liste paginee par defaut a 50 quiz (maximum 100 par page), triee par identifiant descendant. Filtrage optionnel par statut. Tenant-scoped : le `company_id` est resolu depuis le token, jamais depuis la requete.
       security:
       - BearerAuth: []
+      parameters:
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
+      - name: per_page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 50
+      - name: status
+        in: query
+        required: false
+        schema:
+          type: string
+          enum: [draft, published, closed]
       responses:
         '200':
-          description: Succes
+          description: Page de quiz tenant-scoped
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id: {type: integer}
+                        title: {type: string}
+                        status: {type: string, enum: [draft, published, closed]}
+                        starts_at: {type: string, format: date-time, nullable: true}
+                        ends_at: {type: string, format: date-time, nullable: true}
+                  meta:
+                    $ref: '#/components/schemas/PaginationMeta'
         '401':
           $ref: '#/components/responses/Error401'
         '403':
           $ref: '#/components/responses/Error403'
+        '422':
+          $ref: '#/components/responses/Error422'
     post:
       operationId: api_post_travel_quizzes
       tags: [TravelAgency]
@@ -79584,7 +80012,7 @@ paths:
       tags: [TravelAgency]
       summary: GET /travel/quizzes/{travelQuiz}
       description: |
-        Route de la verticale documentee par #eval-2026-11-23. Tenant-scoped : le `company_id` est resolu depuis le token, jamais depuis la requete. Un identifiant appartenant a un autre tenant repond 404 (jamais 403, pour ne pas divulguer son existence).
+        Tenant-scoped : le `company_id` est resolu depuis le token, jamais depuis la requete. Un quiz d'un autre tenant repond 404. La réponse contient la liste complète des questions ordonnées, sans `correct_option_index`, dans la limite de 50 questions.
       security:
       - BearerAuth: []
       parameters:
@@ -79633,7 +80061,7 @@ paths:
       tags: [TravelAgency]
       summary: POST /travel/quizzes/{travelQuiz}/participate
       description: |
-        Route de la verticale documentee par #eval-2026-11-23. Tenant-scoped : le `company_id` est resolu depuis le token, jamais depuis la requete. Un identifiant appartenant a un autre tenant repond 404 (jamais 403, pour ne pas divulguer son existence).
+        Tenant-scoped : le `company_id` est resolu depuis le token, jamais depuis la requete. Un quiz d'un autre tenant repond 404. Une participation transmet toutes les réponses du quiz dans une mutation; le quiz accepte au plus 50 questions et la requête de participation au plus 50 réponses.
       security:
       - BearerAuth: []
       parameters:
@@ -79658,8 +80086,10 @@ paths:
       operationId: api_get_travel_quizzes_travelquiz_participations
       tags: [TravelAgency]
       summary: GET /travel/quizzes/{travelQuiz}/participations
-      description: |
-        Route de la verticale documentee par #eval-2026-11-23. Tenant-scoped : le `company_id` est resolu depuis le token, jamais depuis la requete. Un identifiant appartenant a un autre tenant repond 404 (jamais 403, pour ne pas divulguer son existence).
+      description: >-
+        Participations au quiz, réservées à la gestion du tenant. Tenant-scoped
+        strict : un quiz d'une autre société répond 404. Ordre stable par score
+        puis identifiant décroissants. Résultat paginé en SQL.
       security:
       - BearerAuth: []
       parameters:
@@ -79668,9 +80098,48 @@ paths:
         required: true
         schema:
           type: string
+      - name: per_page
+        in: query
+        required: false
+        description: Nombre de participations par page (25 par défaut, 100 maximum).
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 25
       responses:
         '200':
-          description: Succes
+          description: Page de participations et métadonnées de parcours.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: integer
+                        quiz_id:
+                          type: integer
+                        participant_type:
+                          type: string
+                          nullable: true
+                        participant_id:
+                          type: integer
+                          nullable: true
+                        score:
+                          type: integer
+                        status:
+                          type: string
+                        completed_at:
+                          type: string
+                          format: date-time
+                          nullable: true
+                  meta:
+                    $ref: '#/components/schemas/PaginationMeta'
         '401':
           $ref: '#/components/responses/Error401'
         '403':
@@ -79718,7 +80187,8 @@ paths:
       summary: Lister les questions d'un quiz
       description: |-
         Reserve aux roles manager (`principal`, `rh`). Tenant-scoped strict
-        (cross-tenant -> 404 sur, jamais 403).
+        (cross-tenant -> 404 sur, jamais 403). Renvoie la liste complète des
+        questions ordonnées, avec les bonnes réponses, dans la limite de 50.
       security:
       - BearerAuth: []
       responses:
@@ -79735,7 +80205,7 @@ paths:
       tags: [TravelAgency]
       summary: POST /travel/quizzes/{travelQuiz}/questions
       description: |
-        Route de la verticale documentee par #eval-2026-11-23. Tenant-scoped : le `company_id` est resolu depuis le token, jamais depuis la requete. Un identifiant appartenant a un autre tenant repond 404 (jamais 403, pour ne pas divulguer son existence).
+        Tenant-scoped : le `company_id` est resolu depuis le token, jamais depuis la requete. L'ajout est sérialisé sur le quiz et refuse toute question au-delà de 50, limite nécessaire pour que la participation puisse transmettre le jeu complet de réponses.
       security:
       - BearerAuth: []
       parameters:
@@ -79819,8 +80289,10 @@ paths:
       operationId: api_get_travel_quizzes_travelquiz_results
       tags: [TravelAgency]
       summary: GET /travel/quizzes/{travelQuiz}/results
-      description: |
-        Route de la verticale documentee par #eval-2026-11-23. Tenant-scoped : le `company_id` est resolu depuis le token, jamais depuis la requete. Un identifiant appartenant a un autre tenant repond 404 (jamais 403, pour ne pas divulguer son existence).
+      description: >-
+        Résultats du quiz, réservés à la gestion du tenant. Tenant-scoped strict :
+        un quiz d'une autre société répond 404. Ordre stable par score puis
+        identifiant décroissants. Résultat paginé en SQL.
       security:
       - BearerAuth: []
       parameters:
@@ -79829,9 +80301,46 @@ paths:
         required: true
         schema:
           type: string
+      - name: per_page
+        in: query
+        required: false
+        description: Nombre de résultats par page (25 par défaut, 100 maximum).
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 25
       responses:
         '200':
-          description: Succes
+          description: Page de résultats et métadonnées de parcours.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: integer
+                        participant_email:
+                          type: string
+                          nullable: true
+                        participant_name:
+                          type: string
+                          nullable: true
+                        score:
+                          type: integer
+                        bonus:
+                          type: integer
+                        submitted_at:
+                          type: string
+                          format: date-time
+                          nullable: true
+                  meta:
+                    $ref: '#/components/schemas/PaginationMeta'
         '401':
           $ref: '#/components/responses/Error401'
         '403':
@@ -80550,7 +81059,7 @@ paths:
       tags: [TravelAgency]
       summary: GET /travel/routes/{travelRoute}/stops
       description: |
-        Route de la verticale documentee par #eval-2026-11-23. Tenant-scoped : le `company_id` est resolu depuis le token, jamais depuis la requete. Un identifiant appartenant a un autre tenant repond 404 (jamais 403, pour ne pas divulguer son existence).
+        Route de la verticale documentee par #eval-2026-11-23. Tenant-scoped : le `company_id` est resolu depuis le token, jamais depuis la requete. Un identifiant appartenant a un autre tenant repond 404 (jamais 403, pour ne pas divulguer son existence). La liste est paginee par `page` (1 par defaut) et `per_page` (50 par defaut, 100 maximum), dans l'ordre `rank`, puis `id`; la collection Laravel expose `meta.current_page`, `meta.last_page`, `meta.per_page` et `meta.total`.
       security:
       - BearerAuth: []
       parameters:
@@ -80559,6 +81068,23 @@ paths:
         required: true
         schema:
           type: string
+      - name: page
+        in: query
+        required: false
+        description: Numéro de page, à partir de 1 (défaut 1).
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
+      - name: per_page
+        in: query
+        required: false
+        description: Nombre d’étapes par page (défaut 50, maximum 100).
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 50
       responses:
         '200':
           description: Succes
@@ -81373,13 +81899,24 @@ paths:
         (`reprint_number = 0` pour la premiere emission, 1, 2, ... ensuite).
         Reimprimer ne modifie JAMAIS le statut du billet : consulter un billet
         n'est ni un check-in ni une consommation. Permission : manager (meme
-        perimetre que le controle d'embarquement) ; cross-tenant -> 404.
+        perimetre que le controle d'embarquement) ; cross-tenant -> 404. Les
+        evenements sont tries par identifiant decroissant et pagines en SQL.
+        `reprints_count` reste le total global, independant de la page.
       parameters:
       - name: travelTicket
         in: path
         required: true
         schema:
           type: integer
+      - name: per_page
+        in: query
+        required: false
+        description: Nombre d'evenements par page (25 par defaut, 100 maximum).
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 25
       responses:
         '200':
           description: Historique des impressions du billet
@@ -81412,6 +81949,17 @@ paths:
                             occurred_at:
                               type: string
                               nullable: true
+                  meta:
+                    type: object
+                    properties:
+                      current_page:
+                        type: integer
+                      last_page:
+                        type: integer
+                      per_page:
+                        type: integer
+                      total:
+                        type: integer
         '401':
           description: Non authentifie
         '403':
@@ -81450,12 +81998,41 @@ paths:
       tags: [TravelAgency]
       summary: GET /travel/tourist-sites
       description: |
-        Route de la verticale documentee par #eval-2026-11-23. Tenant-scoped : le `company_id` est resolu depuis le token, jamais depuis la requete. Un identifiant appartenant a un autre tenant repond 404 (jamais 403, pour ne pas divulguer son existence).
+        Annuaire des sites touristiques du tenant courant, pagine en SQL (50 par defaut, 100 maximum), trie par nom puis identifiant. `data` contient une page; suivre `meta.current_page` jusqu’a `meta.last_page` pour parcourir toute la liste. Les filtres `city_id`, `search` et `status` s’appliquent avant la pagination. Le `company_id` est resolu depuis le token, jamais depuis la requete.
       security:
       - BearerAuth: []
+      parameters:
+      - name: city_id
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+      - name: search
+        in: query
+        schema:
+          type: string
+          maxLength: 160
+      - name: status
+        in: query
+        schema:
+          type: string
+          enum: [active, disabled]
+      - name: per_page
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 50
+      - name: page
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
       responses:
         '200':
-          description: Succes
+          description: Sites du tenant dans une page avec metadonnees de pagination
         '401':
           $ref: '#/components/responses/Error401'
         '403':
@@ -81483,12 +82060,32 @@ paths:
       tags: [TravelAgency]
       summary: GET /travel/tourist-sites/search
       description: |
-        Route de la verticale documentee par #eval-2026-11-23. Tenant-scoped : le `company_id` est resolu depuis le token, jamais depuis la requete. Un identifiant appartenant a un autre tenant repond 404 (jamais 403, pour ne pas divulguer son existence).
+        Sites actifs d’une ville du tenant courant, pagines en SQL (50 par defaut, 100 maximum), tries par nom puis identifiant. Suivre `meta.current_page` jusqu’a `meta.last_page` pour parcourir toutes les correspondances. La ville est resolue dans le schema du tenant; le `company_id` est toujours impose par le token.
       security:
       - BearerAuth: []
+      parameters:
+      - name: city_id
+        in: query
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+      - name: per_page
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 50
+      - name: page
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
       responses:
         '200':
-          description: Succes
+          description: Sites actifs d’une ville dans une page avec metadonnees de pagination
         '401':
           $ref: '#/components/responses/Error401'
         '403':
@@ -81767,9 +82364,24 @@ paths:
         required: true
         schema:
           type: string
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
+      - name: per_page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 50
       responses:
         '200':
-          description: Succes
+          description: Page de tarifs, triée par classe puis identifiant; la réponse contient les métadonnées de pagination Laravel.
         '401':
           $ref: '#/components/responses/Error401'
         '403':
@@ -87763,6 +88375,44 @@ paths:
           $ref: '#/components/responses/Error401'
         '404':
           $ref: '#/components/responses/Error404'
+  /verinox/customer-accounts/{account}/workspace:
+    get:
+      operationId: get_verinox_customer_workspace
+      tags: [Verinox]
+      summary: Lire les services, boîtes e-mail et factures d'un compte Verinox
+      description: >-
+        L'UUID du compte est un locator, pas une autorisation. La réponse est
+        limitée à un compte actif où l'utilisateur authentifié a une adhésion
+        active `owner`. Chaque section indique `available` ou `unavailable`; une
+        section indisponible n'inclut aucune donnée fictive.
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: account
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Résumés client et disponibilité indépendante de chaque section
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    $ref: '#/components/schemas/VerinoxCustomerWorkspace'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '503':
+          description: Le lecteur du workspace a échoué; réessayer plus tard
   /verinox/my-data-export:
     post:
       operationId: post_verinox_my_data_export
@@ -88452,6 +89102,95 @@ components:
           schema:
             $ref: '#/components/schemas/ValidationErrorResponse'
   schemas:
+    VerinoxCustomerWorkspace:
+      type: object
+      required: [services, mailboxes, invoices]
+      properties:
+        services:
+          $ref: '#/components/schemas/VerinoxCustomerWorkspaceSection'
+        mailboxes:
+          $ref: '#/components/schemas/VerinoxCustomerWorkspaceSection'
+        invoices:
+          $ref: '#/components/schemas/VerinoxCustomerWorkspaceSection'
+    VerinoxCustomerWorkspaceSection:
+      oneOf:
+      - type: object
+        required: [status, items]
+        properties:
+          status:
+            type: string
+            enum: [available]
+          items:
+            type: array
+            items:
+              $ref: '#/components/schemas/VerinoxCustomerWorkspaceItem'
+        additionalProperties: false
+      - type: object
+        required: [status, reason_code, items]
+        properties:
+          status:
+            type: string
+            enum: [unavailable]
+          reason_code:
+            type: string
+            enum: [provider_not_configured, billing_not_configured, source_unavailable]
+          items:
+            type: array
+            maxItems: 0
+        additionalProperties: false
+    VerinoxWorkspaceCalendarValue:
+      type: string
+      nullable: true
+      description: >-
+        Calendar dates keep their original day. Timestamps must include a zone
+        and are displayed in Europe/Istanbul for the current TRY offer.
+        The server rejects invalid calendar dates.
+      pattern: '^(?!0000)\d{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])(?:T(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d{1,6})?)?(?:Z|[+-](?:[01]\d|2[0-3]):[0-5]\d))?$'
+    VerinoxCustomerWorkspaceItem:
+      type: object
+      description: >-
+        Customer-safe metadata only. Unknown fields are rejected by the backend;
+        passwords, provider credentials, reset tokens and payment card data are never returned.
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        service_type:
+          type: string
+        status:
+          type: string
+        renewal_at:
+          $ref: '#/components/schemas/VerinoxWorkspaceCalendarValue'
+        address:
+          type: string
+          format: email
+        quota_bytes:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
+          nullable: true
+        used_bytes:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
+          nullable: true
+        number:
+          type: string
+        currency:
+          type: string
+          enum: [TRY]
+        total_minor:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
+        due_at:
+          $ref: '#/components/schemas/VerinoxWorkspaceCalendarValue'
+        paid_at:
+          $ref: '#/components/schemas/VerinoxWorkspaceCalendarValue'
+        pdf_available:
+          type: boolean
+      additionalProperties: false
     # ------------------------------------------------------------------
     # Issue #10283 — plateforme Evenements (EPIC + EVT-01..09).
     # Les operations de /v1/events et /v1/public/events referencent ces
@@ -94650,6 +95389,16 @@ components:
         per_page:
           type: integer
         total:
+          type: integer
+    CursorPaginationMeta:
+      type: object
+      properties:
+        next_cursor:
+          type: string
+          nullable: true
+        has_more:
+          type: boolean
+        per_page:
           type: integer
     StoreEmployeeRequest:
       type: object

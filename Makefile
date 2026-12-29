@@ -19,6 +19,7 @@ install: ## First-time setup: build, start, migrate, seed
 	@sleep 5
 	$(API) composer install
 	$(ARTISAN) key:generate --force
+	$(DC) restart api queue scheduler
 	$(ARTISAN) leopardo:migrate --seed
 	@echo "Leopardo is running at http://localhost:8000"
 

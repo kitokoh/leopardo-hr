@@ -22,8 +22,52 @@ export function travelList(response) {
 /** Extrait la méta de pagination Laravel, si présente. */
 export function travelMeta(response) {
   const payload = response?.data ?? response ?? {}
+  if (Array.isArray(payload)) return response?.meta ?? {}
   const inner = payload.data && !Array.isArray(payload.data) ? payload.data : payload
-  return inner?.meta ?? inner?.pagination ?? {}
+  return inner?.meta ?? inner?.pagination ?? payload?.meta ?? response?.meta ?? {}
+}
+
+/**
+ * Charge toutes les pages Laravel d'une liste dont chaque réponse est bornée.
+ * Le dashboard conserve un tableau complet pour ses filtres et tableaux locaux.
+ */
+async function collectAllTravelPages(fetchPage, resource) {
+  const rows = []
+  let page = 1
+  let lastPage = 1
+
+  while (page <= lastPage) {
+    const response = await fetchPage(page)
+    rows.push(...travelList(response))
+
+    const reportedLastPage = travelMeta(response).last_page
+    if (reportedLastPage !== undefined) {
+      const parsedLastPage = Number(reportedLastPage)
+      if (!Number.isInteger(parsedLastPage) || parsedLastPage < page) {
+        throw new Error(`La pagination de ${resource} a renvoyé une dernière page invalide.`)
+      }
+      lastPage = parsedLastPage
+    }
+
+    page += 1
+  }
+
+  return rows
+}
+
+export function listAllTravelPages(resource, params = {}) {
+  return collectAllTravelPages(
+    (page) => listTravel(resource, { ...params, page, per_page: 100 }),
+    resource,
+  )
+}
+
+/** Load every bounded page of a Travel subresource. */
+export function listAllTravelSubPages(resource, id, sub, params = {}) {
+  return collectAllTravelPages(
+    (page) => listTravelSub(resource, id, sub, { ...params, page, per_page: 100 }),
+    `${resource}/${id}/${sub}`,
+  )
 }
 
 /** Extrait un objet unique (enveloppe {data: {...}}). */
@@ -87,17 +131,57 @@ export function deleteTravelSub(resource, id, sub, subId) {
   return api.delete(`/travel/${resource}/${id}/${sub}/${subId}`)
 }
 
-/** Formate un montant en unités mineures (ex. 1500 → « 15,00 »). */
-export function formatMinor(amount, currency = 'XOF', locale = 'fr') {
-  const minor = Number(amount ?? 0)
-  const value = minor / 100
+// Allowlist API : App\Support\SupportedCurrencies, dérivée de CountryDefaults.
+// Exposants API : App\Support\Money::exponentFor (2 par défaut, sauf XAF/XOF/TND).
+const TRAVEL_CURRENCY_EXPONENTS = {
+  AED: 2,
+  CAD: 2,
+  DZD: 2,
+  EUR: 2,
+  GBP: 2,
+  GHS: 2,
+  KES: 2,
+  MAD: 2,
+  NGN: 2,
+  SAR: 2,
+  TND: 3,
+  TRY: 2,
+  USD: 2,
+  XAF: 0,
+  XOF: 0,
+}
+
+const TRAVEL_LOCALE_TAGS = {
+  ar: 'ar',
+  en: 'en-GB',
+  fr: 'fr-FR',
+  tr: 'tr-TR',
+}
+
+/** Formate les unités mineures sans échelle par défaut pour une devise inconnue. */
+export function formatMinor(amount, currency, locale = 'fr') {
+  if (amount === null || amount === undefined) return null
+
+  const minor = typeof amount === 'number'
+    ? amount
+    : typeof amount === 'string' && amount.trim() !== ''
+      ? Number(amount)
+      : Number.NaN
+  const code = typeof currency === 'string' ? currency.trim().toUpperCase() : ''
+  const exponent = TRAVEL_CURRENCY_EXPONENTS[code]
+  if (!Number.isSafeInteger(minor) || !Object.hasOwn(TRAVEL_CURRENCY_EXPONENTS, code)) return null
+
+  const localeKey = String(locale).toLowerCase().split('-')[0]
+  const localeTag = TRAVEL_LOCALE_TAGS[localeKey] || TRAVEL_LOCALE_TAGS.fr
+  const value = minor / 10 ** exponent
+
   try {
-    return `${new Intl.NumberFormat(locale === 'en' ? 'en-GB' : 'fr-FR', {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-    }).format(value)} ${currency}`
+    return `${new Intl.NumberFormat(localeTag, {
+      minimumFractionDigits: exponent,
+      maximumFractionDigits: exponent,
+    }).format(value)} ${code}`
   } catch {
-    return `${value.toFixed(2)} ${currency}`
+    return `${value.toFixed(exponent)} ${code}`
   }
 }
 
@@ -145,9 +229,37 @@ export function renewAdvert(id, payload) {
   return api.post(`/travel/adverts/${id}/renew`, payload)
 }
 
-/** GET /travel/advert-types|advert-positions|advert-prices (listes nues). */
-export function listAdvertCatalog(resource) {
-  return api.get(`/travel/${resource}`)
+/**
+ * GET /travel/advert-types|advert-positions|advert-prices.
+ * Suit chaque curseur pour conserver le catalogue complet côté dashboard tout
+ * en gardant chaque réponse API bornée.
+ */
+export async function listAdvertCatalog(resource) {
+  const rows = []
+  const seenCursors = new Set()
+  let cursor = null
+
+  while (true) {
+    const response = await api.get(`/travel/${resource}`, { params: cursor ? { cursor } : {} })
+    rows.push(...travelList(response))
+
+    const meta = travelMeta(response)
+    const nextCursor = meta.next_cursor || null
+    if (!nextCursor) {
+      if (meta.has_more === true) {
+        throw new Error(`Le catalogue ${resource} annonce une page suivante sans curseur.`)
+      }
+      break
+    }
+    if (seenCursors.has(nextCursor)) {
+      throw new Error(`Le catalogue ${resource} a renvoyé un curseur répété.`)
+    }
+
+    seenCursors.add(nextCursor)
+    cursor = nextCursor
+  }
+
+  return { data: { data: rows } }
 }
 
 /** POST /travel/advert-types|advert-positions (création). */

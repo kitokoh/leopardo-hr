@@ -1,3 +1,5 @@
+import { surfaceLocaleHref } from '../kernel/domain/surface-locale-href';
+import { SurfacePagination } from '../kernel/components/SurfacePagination';
 import { renderToStaticMarkup } from 'react-dom/server';
 
 import { SurfaceSearchBar } from '../kernel/components/SurfaceSearchBar';
@@ -77,4 +79,27 @@ describe('SurfaceSearchBar', () => {
     expect(html).toContain('Rechercher');
     expect(html).toContain('Ville');
   });
+});
+
+test('the GET form and reset keep the resolved Turkish locale', () => {
+  const html = render({ locale: 'tr', defaultQuery: 'fırın' });
+  expect(html).toMatch(/name="lang" value="tr"/);
+  expect(html).toContain('href="/boutiques?lang=tr"');
+});
+
+test('pagination keeps filters and language and replaces the page number', () => {
+  const html = renderToStaticMarkup(
+    <SurfacePagination identity={RETAIL_SURFACE} basePath="/boutiques" page={2} lastPage={3}
+      locale="ar" searchParams={{ q: 'fırın', city: 'İzmir', page: '2' }}
+      labels={{ previous: 'Précédent', next: 'Suivant', pageOf: '{page}/{last}' }} />,
+  );
+  expect(html).toContain('href="/boutiques?q=f%C4%B1r%C4%B1n&amp;city=%C4%B0zmir&amp;lang=ar"');
+  expect(html).toContain('href="/boutiques?q=f%C4%B1r%C4%B1n&amp;city=%C4%B0zmir&amp;page=3&amp;lang=ar"');
+});
+
+test('locale links preserve filters, duplicate non-language parameters and hash without rewriting external links', () => {
+  expect(surfaceLocaleHref('/restaurants?q=a&q=b&page=2&lang=fr#menu', 'tr'))
+    .toBe('/restaurants?q=a&q=b&page=2&lang=tr#menu');
+  expect(surfaceLocaleHref('/restaurants?q=a', undefined)).toBe('/restaurants?q=a');
+  expect(surfaceLocaleHref('https://example.test/?q=a', 'tr')).toBe('https://example.test/?q=a');
 });

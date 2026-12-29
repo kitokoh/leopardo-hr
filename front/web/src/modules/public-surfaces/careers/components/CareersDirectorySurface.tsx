@@ -1,11 +1,12 @@
+import { surfaceLocaleHref } from '../../kernel/domain/surface-locale-href';
+import { getSurfaceDiscoveryCopy, SURFACE_LISTINGS_ID } from '../../copy/discovery-copy';
 import Link from 'next/link';
 
 import {
   SurfaceBadge,
   SurfaceCard,
-  SurfaceCta,
   SurfaceGrid,
-  SurfaceHero,
+  SurfaceDiscoveryHero,
   SurfaceMeta,
   SurfaceNotice,
   SurfacePagination,
@@ -49,20 +50,13 @@ export function CareersDirectorySurface({
 
   return (
     <SurfaceShell identity={identity}>
-      <SurfaceHero
-        identity={identity}
-        eyebrow={copy.verticals.careers.eyebrow}
-        action={
-          <SurfaceCta identity={identity} href="/emploi/suivi">
-            {shared.bookable}
-          </SurfaceCta>
-        }
-      />
+      <SurfaceDiscoveryHero identity={identity} locale={locale} />
 
-      <main style={{ maxWidth: '72rem', margin: '0 auto', padding: '2rem 1.25rem 4rem' }}>
+      <main id={SURFACE_LISTINGS_ID} tabIndex={-1} style={{ maxWidth: '72rem', margin: '0 auto', padding: '2rem 1.25rem 4rem' }}>
         {/* #9697 — un candidat cherche une entreprise par son nom : la barre de
             recherche est le premier contrôle de l'annuaire. */}
         <SurfaceSearchBar
+          locale={locale}
           identity={identity}
           basePath={identity.basePath}
           defaultQuery={searchParams?.q}
@@ -81,14 +75,14 @@ export function CareersDirectorySurface({
         ) : null}
 
         {!result.failed && result.companies.length === 0 ? (
-          <SurfaceNotice identity={identity}>{shared.comingSoon}</SurfaceNotice>
+          <SurfaceNotice identity={identity}>{getSurfaceDiscoveryCopy("careers", locale).empty}</SurfaceNotice>
         ) : null}
 
         {!result.failed && result.companies.length > 0 ? (
           <SurfaceGrid min="18rem">
             {result.companies.map((company) => (
               <SurfaceCard key={company.slug} as="li" interactive identity={identity}>
-                <Link href={`/emploi/${company.slug}`} data-surface-card-link="">
+                <Link href={surfaceLocaleHref(`/emploi/${company.slug}`, locale)} data-surface-card-link="">
                   <strong
                     style={{
                       fontSize: '1.06rem',
@@ -120,6 +114,7 @@ export function CareersDirectorySurface({
 
         {!result.failed && result.companies.length > 0 ? (
           <SurfacePagination
+            locale={locale}
             identity={identity}
             basePath={identity.basePath}
             page={result.page}

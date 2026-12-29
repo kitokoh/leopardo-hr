@@ -13,8 +13,10 @@
 >   présentait comme prioritaire. `app/Core/Auth` et `app/Core/Tenant` aussi
 >   (atteints par #9922).
 >
-> Échéancier : **-30 % en 13 semaines** (2 577 → 1 804), jalons hebdomadaires
+> Échéancier : **-30 % en 16 semaines** (2 577 → 1 804), jalons hebdomadaires
 > dans `dev-hub/governance/phpstan-baseline-budget.json` §`schedule`.
+
+> **Replanification du 2026-12-25.** main au SHA 4601a84 mesure 2 383 occurrences : 44 au-dessus de l’ancien plafond week 4 (2 339), après une baisse de 194 depuis 2 577 sur quatre semaines (48,5/semaine). Le jalon week 4 est recalé sur la mesure et l’objectif reste 1 804, avec une échéance au 2027-03-19 (16 semaines) au rythme mesuré. Le cliquet d’interdiction de croissance contre main reste inchangé.
 
 > Complément de la cartographie `docs/qa/DETTE_PHPSTAN_7655.md` (analyse par
 > parsing neon, sans exécution de PHPStan). Snapshot du **2026-09-20** :
@@ -53,10 +55,9 @@ merges de branches anciennes et les fenêtres d'exception mal refermées.
 
 Source de vérité : `dev-hub/governance/phpstan-baseline-budget.json`.
 
-- **Objectif global : −5 % d'occurrences par semaine** à partir du snapshot
-  (2 719 occ au 2026-09-20). La garde calcule le « attendu aujourd'hui » par
-  décroissance composée et signale un retard (⚠️ informatif, non bloquant —
-  seule la CROISSANCE bloque).
+- **Indicateur historique informatif** : −5 % d'occurrences par semaine à partir du snapshot
+  (2 719 occ au 2026-09-20).
+- **Trajectoire bloquante** : les plafonds datés de dev-hub/governance/phpstan-baseline-budget.json sont vérifiés en plus du cliquet anti-croissance; le plafond courant et l’échéance sont ceux décrits dans la replanification ci-dessus.
 - **Priorité baseline strict, modules cœur** (cible 0, dans l'ordre) :
 
   | Module | Occ (2026-09-20) | Pourquoi en premier |

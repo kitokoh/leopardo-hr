@@ -25,6 +25,7 @@ interface RawTripDetail {
   departure_at?: string | null;
   arrival_at?: string | null;
   price_minor?: number | null;
+  price_from_minor?: number | null;
   currency?: string | null;
   seats_available?: number | null;
   total_seats?: number | null;
@@ -111,7 +112,7 @@ export function toTripDetail(raw: RawTripDetail): TripDetail {
     destination: raw.destination ?? '',
     departureAt: raw.departure_at ?? null,
     arrivalAt: raw.arrival_at ?? null,
-    priceMinor: raw.price_minor ?? null,
+    priceMinor: raw.price_minor ?? raw.price_from_minor ?? null,
     currency: raw.currency ?? null,
     seatsAvailable: raw.seats_available ?? null,
     totalSeats,

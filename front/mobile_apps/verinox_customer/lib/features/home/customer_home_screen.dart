@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:leopardo_core/core/theme/app_colors.dart';
 import 'package:verinox_customer/core/customer_state.dart';
 import 'package:verinox_customer/core/widgets/customer_components.dart';
+import 'package:verinox_customer/features/workspace/customer_workspace_screen.dart';
 
 class CustomerHomeScreen extends ConsumerWidget {
   const CustomerHomeScreen({super.key});
@@ -84,7 +85,21 @@ class CustomerHomeScreen extends ConsumerWidget {
                                 ),
                               ),
                               subtitle: Text('Yetki: ${account.role}'),
-                              trailing: const Icon(Icons.chevron_right),
+                              trailing: Icon(
+                                account.role == 'owner'
+                                    ? Icons.chevron_right
+                                    : Icons.lock_outline,
+                              ),
+                              onTap: account.role == 'owner'
+                                  ? () => Navigator.of(context).push(
+                                      MaterialPageRoute<void>(
+                                        builder: (_) => CustomerWorkspaceScreen(
+                                          accountId: account.id,
+                                          accountName: account.name,
+                                        ),
+                                      ),
+                                    )
+                                  : null,
                             ),
                           ),
                         )

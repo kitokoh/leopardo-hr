@@ -11,13 +11,17 @@ use App\Modules\TravelAgency\Domain\Enums\QuizStatus;
 use App\Modules\TravelAgency\Domain\Models\TravelQuiz;
 use App\Modules\TravelAgency\Domain\Models\TravelQuizParticipation;
 use App\Modules\TravelAgency\Domain\Models\TravelQuizQuestion;
+use App\Modules\TravelAgency\Interfaces\Api\V1\Requests\ListTravelQuizzesRequest;
 use App\Modules\TravelAgency\Interfaces\Api\V1\Requests\ParticipateTravelQuizRequest;
 use App\Modules\TravelAgency\Interfaces\Api\V1\Requests\StoreTravelQuizQuestionRequest;
 use App\Modules\TravelAgency\Interfaces\Api\V1\Requests\StoreTravelQuizRequest;
 use App\Modules\TravelAgency\Interfaces\Api\V1\Requests\UpdateTravelQuizQuestionRequest;
 use App\Modules\TravelAgency\Interfaces\Api\V1\Requests\UpdateTravelQuizRequest;
+use App\Shared\Support\Pagination;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 /**
  * TRAVEL-904 (#6107) — Quiz & jeu-concours.
@@ -30,7 +34,7 @@ class TravelQuizController extends Controller
 {
     public function __construct(private readonly ParticipateQuizAction $participate) {}
 
-    public function index(Request $request): JsonResponse
+    public function index(ListTravelQuizzesRequest $request): JsonResponse
     {
         /** @var Employee $actor */
         $actor = $request->user();
@@ -39,19 +43,32 @@ class TravelQuizController extends Controller
             abort(403);
         }
 
-        $quizzes = TravelQuiz::query()
+        $paginator = TravelQuiz::query()
             ->where('company_id', $actor->company_id)
-            ->when($request->query('status'), fn ($query, $status) => $query->where('status', $status))
+            ->when($request->validated('status'), fn ($query, $status) => $query->where('status', $status))
             ->orderByDesc('id')
-            ->get();
+            ->paginate(
+                (int) $request->validated('per_page', 50),
+                ['*'],
+                'page',
+                (int) $request->validated('page', 1),
+            );
 
-        return response()->json(['data' => $quizzes->map(fn (TravelQuiz $q) => [
-            'id' => $q->id,
-            'title' => $q->title,
-            'status' => $q->status->value,
-            'starts_at' => $q->starts_at?->toIso8601String(),
-            'ends_at' => $q->ends_at?->toIso8601String(),
-        ])]);
+        return response()->json([
+            'data' => $paginator->getCollection()->map(fn (TravelQuiz $q) => [
+                'id' => $q->id,
+                'title' => $q->title,
+                'status' => $q->status->value,
+                'starts_at' => $q->starts_at?->toIso8601String(),
+                'ends_at' => $q->ends_at?->toIso8601String(),
+            ])->values(),
+            'meta' => [
+                'current_page' => $paginator->currentPage(),
+                'last_page' => $paginator->lastPage(),
+                'per_page' => $paginator->perPage(),
+                'total' => $paginator->total(),
+            ],
+        ]);
     }
 
     /**
@@ -115,16 +132,44 @@ class TravelQuizController extends Controller
             abort(403);
         }
 
-        $position = (int) ($request->validated('position') ?? $travelQuiz->questions()->max('position') + 1);
+        $question = DB::transaction(function () use ($request, $travelQuiz, $actor): TravelQuizQuestion {
+            // Serialise additions on the parent quiz so parallel requests cannot
+            // both pass the final available question slot.
+            $lockedQuiz = TravelQuiz::query()
+                ->whereKey($travelQuiz->getKey())
+                ->where('company_id', $actor->company_id)
+                ->lockForUpdate()
+                ->firstOrFail();
 
-        $question = $travelQuiz->questions()->create([
-            'company_id' => $actor->company_id,
-            'question' => trim((string) $request->validated('question')),
-            'options' => $request->validated('options'),
-            'correct_option_index' => (int) $request->validated('correct_option_index'),
-            'points' => (int) ($request->validated('points') ?? 1),
-            'position' => $position,
-        ]);
+            if ($actor->cannot('update', $lockedQuiz)) {
+                abort(403);
+            }
+
+            $questionCount = $lockedQuiz->questions()
+                ->where('company_id', $actor->company_id)
+                ->count();
+            if ($questionCount >= TravelQuiz::MAX_QUESTIONS) {
+                throw ValidationException::withMessages([
+                    'questions' => sprintf(
+                        'Un quiz ne peut pas contenir plus de %d questions.',
+                        TravelQuiz::MAX_QUESTIONS,
+                    ),
+                ]);
+            }
+
+            $position = (int) ($request->validated('position') ?? $lockedQuiz->questions()
+                ->where('company_id', $actor->company_id)
+                ->max('position') + 1);
+
+            return $lockedQuiz->questions()->create([
+                'company_id' => $actor->company_id,
+                'question' => trim((string) $request->validated('question')),
+                'options' => $request->validated('options'),
+                'correct_option_index' => (int) $request->validated('correct_option_index'),
+                'points' => (int) ($request->validated('points') ?? 1),
+                'position' => $position,
+            ]);
+        });
 
         return response()->json(['data' => ['id' => $question->id]], 201);
     }
@@ -279,18 +324,27 @@ class TravelQuizController extends Controller
         }
 
         $participations = $travelQuiz->participations()
+            ->where('company_id', $actor->company_id)
             ->orderByDesc('score')
-            ->get()
-            ->map(fn ($p) => [
+            ->orderByDesc('id')
+            ->paginate(Pagination::perPage($request, 25, 100));
+
+        return response()->json([
+            'data' => $participations->getCollection()->map(fn (TravelQuizParticipation $p): array => [
                 'id' => $p->id,
                 'participant_email' => $p->participant_email,
                 'participant_name' => $p->participant_name,
                 'score' => $p->score,
                 'bonus' => $p->bonus,
                 'submitted_at' => $p->created_at?->toIso8601String(),
-            ]);
-
-        return response()->json(['data' => $participations]);
+            ])->values()->all(),
+            'meta' => [
+                'current_page' => $participations->currentPage(),
+                'last_page' => $participations->lastPage(),
+                'per_page' => $participations->perPage(),
+                'total' => $participations->total(),
+            ],
+        ]);
     }
 
     public function destroy(Request $request, TravelQuiz $travelQuiz): JsonResponse
@@ -328,9 +382,18 @@ class TravelQuizController extends Controller
             ->where('company_id', $actor->company_id)
             ->where('quiz_id', $travelQuiz->id)
             ->orderByDesc('score')
-            ->get(['id', 'quiz_id', 'participant_type', 'participant_id', 'score', 'status', 'completed_at']);
+            ->orderByDesc('id')
+            ->paginate(Pagination::perPage($request, 25, 100), ['id', 'quiz_id', 'participant_type', 'participant_id', 'score', 'status', 'completed_at']);
 
-        return new JsonResponse(['data' => $rows]);
+        return new JsonResponse([
+            'data' => $rows->getCollection()->values(),
+            'meta' => [
+                'current_page' => $rows->currentPage(),
+                'last_page' => $rows->lastPage(),
+                'per_page' => $rows->perPage(),
+                'total' => $rows->total(),
+            ],
+        ]);
     }
 
     public function publish(Request $request, TravelQuiz $quiz): JsonResponse

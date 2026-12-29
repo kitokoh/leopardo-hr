@@ -189,6 +189,7 @@ export default async function ShopPage({ params, searchParams }: ShopPageProps) 
             </h2>
 
             <SurfaceSearchBar
+              locale={locale}
               identity={RETAIL_SURFACE}
               basePath={`/boutiques/${shop.slug}`}
               defaultQuery={query}
@@ -219,6 +220,7 @@ export default async function ShopPage({ params, searchParams }: ShopPageProps) 
             )}
 
             <SurfacePagination
+              locale={locale}
               identity={RETAIL_SURFACE}
               basePath={`/boutiques/${shop.slug}`}
               page={categories.page}

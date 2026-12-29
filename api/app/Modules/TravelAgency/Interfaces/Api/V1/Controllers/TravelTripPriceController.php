@@ -33,7 +33,11 @@ class TravelTripPriceController extends Controller
             abort(404);
         }
 
-        $prices = $travelTrip->prices()->orderBy('class_id')->get();
+        $perPage = max(1, min(100, (int) $request->query('per_page', 50)));
+        $prices = $travelTrip->prices()
+            ->orderBy('class_id')
+            ->orderBy('id')
+            ->paginate($perPage);
 
         return TravelTripPriceResource::collection($prices)->response();
     }
@@ -51,13 +55,12 @@ class TravelTripPriceController extends Controller
             abort(403);
         }
 
-        // Un trajet publie est verrouille (invariant TRAVEL-310).
-        if ($travelTrip->status->value === 'published') {
-            abort(422, 'Un trajet publie ne peut plus voir ses tarifs modifies.');
-        }
-
         try {
-            $price = DB::transaction(fn (): TravelTripPrice => $travelTrip->prices()->create($request->validated())->refresh());
+            $price = DB::transaction(function () use ($travelTrip, $request): TravelTripPrice {
+                $lockedTrip = $this->lockEditableTrip($travelTrip->id);
+
+                return $lockedTrip->prices()->create($request->validated())->refresh();
+            });
         } catch (QueryException $e) {
             // Unicite (trip, classe) violee → 409 propre, pas de 500.
             if (str_contains($e->getMessage(), 'travel_trip_prices_company_trip_class_unique')) {
@@ -108,12 +111,22 @@ class TravelTripPriceController extends Controller
             abort(403);
         }
 
-        if ($travelTrip->status->value === 'published') {
-            abort(422, 'Un trajet publie ne peut plus voir ses tarifs modifies.');
-        }
-
         try {
-            $travelTripPrice->update($request->validated());
+            DB::transaction(function () use ($travelTrip, $travelTripPrice, $request): void {
+                $lockedTrip = $this->lockEditableTrip($travelTrip->id);
+                /** @var TravelTripPrice $lockedPrice */
+                $lockedPrice = TravelTripPrice::query()
+                    ->whereKey($travelTripPrice->id)
+                    ->lockForUpdate()
+                    ->firstOrFail();
+
+                if ($lockedPrice->company_id !== $lockedTrip->company_id
+                    || (int) $lockedPrice->trip_id !== $lockedTrip->id) {
+                    abort(404);
+                }
+
+                $lockedPrice->update($request->validated());
+            });
         } catch (QueryException $e) {
             if (str_contains($e->getMessage(), 'travel_trip_prices_company_trip_class_unique')) {
                 abort(409, 'Un tarif existe deja pour cette classe sur ce trajet.');
@@ -146,8 +159,41 @@ class TravelTripPriceController extends Controller
             abort(403);
         }
 
-        $travelTripPrice->delete();
+        DB::transaction(function () use ($travelTrip, $travelTripPrice): void {
+            $lockedTrip = $this->lockEditableTrip($travelTrip->id);
+            /** @var TravelTripPrice $lockedPrice */
+            $lockedPrice = TravelTripPrice::query()
+                ->whereKey($travelTripPrice->id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            if ($lockedPrice->company_id !== $lockedTrip->company_id
+                || (int) $lockedPrice->trip_id !== $lockedTrip->id) {
+                abort(404);
+            }
+
+            $lockedPrice->delete();
+        });
 
         return new JsonResponse(null, 204);
+    }
+
+    /**
+     * Lock the trip before mutating its fare rows so publication, booking and
+     * price edits serialize on the same parent row.
+     */
+    private function lockEditableTrip(int $tripId): TravelTrip
+    {
+        /** @var TravelTrip $lockedTrip */
+        $lockedTrip = TravelTrip::query()
+            ->whereKey($tripId)
+            ->lockForUpdate()
+            ->firstOrFail();
+
+        if ($lockedTrip->status->value === 'published') {
+            abort(422, 'Un trajet publie ne peut plus voir ses tarifs modifies.');
+        }
+
+        return $lockedTrip;
     }
 }

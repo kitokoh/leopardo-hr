@@ -42,7 +42,7 @@ final class VerinoxAccountInvitationController extends Controller
         $invitations = VerinoxCustomerAccountInvitation::query()->with('account:id,display_name,status')
             ->where('email_hash', $emailHash)->whereNull('accepted_at')->whereNull('revoked_at')
             ->where('expires_at', '>', now())->whereHas('account', static fn ($query) => $query->where('status', 'active'))
-            ->orderBy('created_at')->get();
+            ->orderBy('created_at')->orderBy('id')->get();
 
         return new JsonResponse(['data' => $invitations->map(static fn (VerinoxCustomerAccountInvitation $invitation): array => [
             'id' => $invitation->getKey(), 'account_name' => $invitation->account?->display_name,
@@ -56,7 +56,8 @@ final class VerinoxAccountInvitationController extends Controller
         $user = $request->user('user_api');
         abort_unless(VerinoxCustomerAccountMember::query()->where('customer_account_id', $account)->where('user_id', $user->getKey())->where('role', 'owner')->where('status', 'active')->whereHas('account', static fn ($query) => $query->where('status', 'active'))->exists(), 404);
         $invitations = VerinoxCustomerAccountInvitation::query()->where('customer_account_id', $account)
-            ->whereNull('accepted_at')->whereNull('revoked_at')->where('expires_at', '>', now())->orderByDesc('created_at')->get();
+            ->whereNull('accepted_at')->whereNull('revoked_at')->where('expires_at', '>', now())
+            ->orderByDesc('created_at')->orderByDesc('id')->get();
         $members = VerinoxCustomerAccountMember::query()->with('user:id,email,first_name,last_name')->where('customer_account_id', $account)->where('status', 'active')->orderBy('id')->get();
         $accountRecord = VerinoxCustomerAccount::query()->whereKey($account)->firstOrFail();
         $this->audit($request, $user, $accountRecord, 'verinox.customer_account.members.view', ['member_count' => $members->count(), 'invitation_count' => $invitations->count()]);

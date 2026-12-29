@@ -52,6 +52,42 @@ $manager->withinSearchPath('shared_tenants,public', fn () => /* … */ null);
 
 With a single shared-schema model, Leopardo scales to thousands of tenants efficiently without per-tenant DDL, while the `company_id` + global scope isolation is continuously proven by the tenant-isolation test suites (`FkChainTenantIsolationTest`, `RemainingModelsTenantIsolationTest`).
 
+### Cross-tenant platform reads
+
+Platform and public aggregates may read several tenants from `shared_tenants`,
+but each query must state why it may cross the tenant scope and constrain the
+companies or public records before reading business data. Use
+`crossTenantForPlatformAdmin()` only behind a verified platform permission;
+use `crossTenantForPublicSurface()` for a public slug/token lookup or a public
+directory whose published-state filter is explicit. Never call
+`withoutGlobalScope()` directly in application code.
+
+Read the company registry inside `TenantManager::withinSearchPath()` with the
+`public` path, and the business tables with `shared_tenants,public`. This keeps
+a persistent worker's previous path from selecting an unintended table.
+Keep registry limits and per-company row limits in SQL. A window function with
+`PARTITION BY company_id` preserves a per-company cap while replacing a query
+per tenant.
+
+The PostgreSQL feature tests assert these query budgets for cross-company list
+surfaces:
+
+| Surface | Registry bound | Business reads per request | Per-company bound |
+| --- | --- | --- | --- |
+| Cabinet token | Unique `share_token`; resolve one active company after the token lookup | One token lookup plus one company-scoped hydration on a hit; one lookup on a miss | One share per token |
+| Catalogue sitemap | 500 companies | One published-product query | 1,000 products |
+| Pages moderation | 200 companies | One pages query | Global result page, maximum 100 |
+| Recruitment platform list | 200 companies | One job-posting query | 50 jobs |
+| Showcase sitemap | 200 companies per registry chunk | One showcase query per chunk | One showcase, protected by unique `company_id` |
+
+The result order remains explicit: catalogue products by company ID and name,
+platform Pages by descending ID, recruitment companies in registry name order
+with jobs by descending creation time, and Showcase companies by ID. Query
+budgets are covered by PostgreSQL feature tests in
+`CabinetShareAccessByTokenTest`, `CatalogPublicPageSeoTest`,
+`PlatformPageModerationTest`, `PlatformRecruitmentPortalTest` and
+`ShowcasePublicApiTest` (#10719).
+
 ---
 
 For technical setup, see [Deployment Guide](../deployment/DEPLOYMENT_GUIDE.md).

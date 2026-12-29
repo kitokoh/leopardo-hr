@@ -11,6 +11,8 @@ use App\Modules\TravelAgency\Domain\Models\TravelHotel;
 use App\Modules\TravelAgency\Domain\Models\TravelHotelBooking;
 use App\Modules\TravelAgency\Domain\Models\TravelHotelRoom;
 use App\Modules\TravelAgency\Domain\Models\TravelHotelRoomInventory;
+use App\Modules\TravelAgency\Interfaces\Api\V1\Requests\ListTravelHotelRoomsRequest;
+use App\Modules\TravelAgency\Interfaces\Api\V1\Requests\ReadTravelHotelInventoryRequest;
 use App\Modules\TravelAgency\Interfaces\Api\V1\Requests\StoreTravelHotelBookingRequest;
 use App\Modules\TravelAgency\Interfaces\Api\V1\Requests\StoreTravelHotelRequest;
 use App\Modules\TravelAgency\Interfaces\Api\V1\Requests\StoreTravelHotelRoomRequest;
@@ -120,7 +122,7 @@ class TravelHotelController extends Controller
     /**
      * TRAVEL-321 (#6051) — Liste des chambres d'un hôtel.
      */
-    public function rooms(Request $request, TravelHotel $travelHotel): JsonResponse
+    public function rooms(ListTravelHotelRoomsRequest $request, TravelHotel $travelHotel): JsonResponse
     {
         /** @var Employee $actor */
         $actor = $request->user();
@@ -129,7 +131,11 @@ class TravelHotelController extends Controller
             abort(404);
         }
 
-        $rooms = $travelHotel->rooms()->orderBy('room_number')->get();
+        $filters = $request->validated();
+        $rooms = $travelHotel->rooms()
+            ->orderBy('room_number')
+            ->orderBy('id')
+            ->paginate((int) ($filters['per_page'] ?? 50), ['*'], 'page', (int) ($filters['page'] ?? 1));
 
         return TravelHotelRoomResource::collection($rooms)->response();
     }
@@ -220,8 +226,11 @@ class TravelHotelController extends Controller
      * (capacité par défaut d'une chambre nouvellement cataloguée) et
      * `rooms_booked = 0` : l'appelant voit une grille continue, sans trou.
      */
-    public function inventory(Request $request, TravelHotel $travelHotel, TravelHotelRoom $travelHotelRoom): JsonResponse
-    {
+    public function inventory(
+        ReadTravelHotelInventoryRequest $request,
+        TravelHotel $travelHotel,
+        TravelHotelRoom $travelHotelRoom
+    ): JsonResponse {
         /** @var Employee $actor */
         $actor = $request->user();
 
@@ -234,8 +243,9 @@ class TravelHotelController extends Controller
             abort(404);
         }
 
-        $from = (string) $request->query('from', Carbon::today()->toDateString());
-        $to = (string) $request->query('to', Carbon::today()->addDays(30)->toDateString());
+        $filters = $request->validated();
+        $from = (string) ($filters['from'] ?? Carbon::today()->toDateString());
+        $to = (string) ($filters['to'] ?? Carbon::today()->addDays(30)->toDateString());
 
         return response()->json(['data' => $this->inventoryGrid($travelHotelRoom, $from, $to)]);
     }

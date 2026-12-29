@@ -34,6 +34,9 @@
         .totals td { border: none; padding: 3px 6px; text-align: right; }
         .totals .grand { font-weight: bold; border-top: 2px solid #172033; }
         .note { margin-top: 16px; padding: 8px; background: #fff7ed; border: 1px solid #fed7aa; font-size: 10px; }
+        .payment-instructions { margin-top: 14px; padding: 9px; background: #f0fdfa; border: 1px solid #99f6e4; font-size: 10px; }
+        .payment-instructions h2 { margin: 0 0 5px; }
+        .payment-instructions p { margin: 2px 0; }
         .footer { margin-top: 20px; font-size: 9px; color: #64748b; border-top: 1px solid #e2e8f0; padding-top: 6px; }
         .status { display: inline-block; padding: 2px 8px; border-radius: 3px; font-size: 10px; font-weight: bold; }
         .status-paid { background: #dcfce7; color: #166534; }
@@ -141,6 +144,39 @@
             </tr>
         @endif
     </table>
+
+    @if ($document->type === 'invoice' && (! empty($payment_instructions['bank_account']) || ! empty($payment_instructions['mobile_money'])))
+        <section class="payment-instructions">
+            <h2>{{ $t('accounting.payment_instructions') }}</h2>
+            @if (! empty($payment_instructions['bank_account']))
+                @php($bank = $payment_instructions['bank_account'])
+                @if (! empty($bank['account_holder']))
+                    <p><strong>{{ $t('accounting.payment_account_holder') }}:</strong> {{ $shape((string) $bank['account_holder']) }}</p>
+                @endif
+                @if (! empty($bank['bank_name']))
+                    <p><strong>{{ $t('accounting.payment_bank') }}:</strong> {{ $shape((string) $bank['bank_name']) }}</p>
+                @endif
+                @if (! empty($bank['iban']))
+                    <p><strong>{{ $t('accounting.payment_iban') }}:</strong> {{ $shape((string) $bank['iban']) }}</p>
+                @endif
+                @if (! empty($bank['bic']))
+                    <p><strong>{{ $t('accounting.payment_bic') }}:</strong> {{ $shape((string) $bank['bic']) }}</p>
+                @endif
+            @endif
+            @if (! empty($payment_instructions['mobile_money']))
+                @php($mobile = $payment_instructions['mobile_money'])
+                @if (! empty($mobile['operator']))
+                    <p><strong>{{ $t('accounting.payment_operator') }}:</strong> {{ $shape((string) $mobile['operator']) }}</p>
+                @endif
+                @if (! empty($mobile['account_holder']))
+                    <p><strong>{{ $t('accounting.payment_account_holder') }}:</strong> {{ $shape((string) $mobile['account_holder']) }}</p>
+                @endif
+                @if (! empty($mobile['phone_number']))
+                    <p><strong>{{ $t('accounting.payment_phone') }}:</strong> {{ $shape((string) $mobile['phone_number']) }}</p>
+                @endif
+            @endif
+        </section>
+    @endif
 
     @if ($document->notes)
         <div class="note">{{ $shape((string) $document->notes) }}</div>

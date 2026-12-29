@@ -61,9 +61,7 @@ class DocumentWorkflowService
 
     public function __construct(
         private readonly DocumentNumberingInterface $numbering,
-        // Optionnel : les tests qui instancient le service à la main (avec un
-        // numbering bouchonné) n'ont pas à connaître le référentiel de TVA.
-        // Résolu par le container en production.
+        // Tests may inject a fake numbering service without a tax service.
         private readonly ?TaxRateService $taxRates = null,
     ) {}
 
@@ -173,7 +171,7 @@ class DocumentWorkflowService
      *     currency?: string|null, tva_rate?: float|null, notes?: string|null,
      *     footer_mentions?: string|null, metadata?: array<string, mixed>,
      *     source_document_id?: int|null,
-     *     lines?: list<array{description: string, quantity?: float, unit_price?: float, discount?: float, tax_id?: string|null, tax_rate?: float|null, tax_rate_code?: string|null}>
+     *     lines?: array<array-key, array{description: string, quantity?: int|float|string|null, unit_price?: int|float|string|null, discount?: int|float|string|null, tax_id?: string|null, tax_rate?: int|float|string|null, tax_rate_code?: string|null}>
      * }  $payload
      */
     public function createDraft(array $payload, ?string $companyId = null): AccountingDocument
@@ -324,9 +322,15 @@ class DocumentWorkflowService
             throw new DocumentWorkflowException(__('accounting.errors.wf_send_requires_contact'));
         }
 
+        $metadata = is_array($document->metadata) ? $document->metadata : [];
+        if ($document->type === DocumentType::Invoice->value) {
+            $metadata = app(InvoicePaymentInstructionsSnapshotter::class)->snapshot($document);
+        }
+
         $document->forceFill([
             'status' => DocumentStatus::Sent->value,
             'sent_at' => $sentAt ?? now(),
+            'metadata' => $metadata,
         ])->save();
 
         return $document->refresh();
@@ -415,7 +419,7 @@ class DocumentWorkflowService
      * Crée un avoir lié à une facture source : montant borné au reste à
      * payer, lien via metadata.source_document_id.
      *
-     * @param  array{lines: list<array{description: string, quantity?: float, unit_price?: float, discount?: float, tax_id?: string|null}>, issue_date?: string|null, notes?: string|null, metadata?: array<string, mixed>}  $payload
+     * @param  array{lines: array<array-key, array{description: string, quantity?: int|float|string|null, unit_price?: int|float|string|null, discount?: int|float|string|null, tax_id?: string|null}>, issue_date?: string|null, notes?: string|null, metadata?: array<string, mixed>}  $payload
      */
     public function createCreditNote(AccountingDocument $source, array $payload): AccountingDocument
     {

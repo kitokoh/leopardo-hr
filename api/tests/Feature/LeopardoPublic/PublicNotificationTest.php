@@ -13,6 +13,7 @@ use App\Core\Tenant\TenantManager;
 use App\Modules\Connectors\Domain\Models\PlatformConnectorConnection;
 use App\Modules\Notification\Application\Services\PublicConversationService;
 use App\Modules\Notification\Domain\Models\ConversationThread;
+use App\Modules\Platform\Application\Contracts\VerinoxNotificationPreferenceReader;
 use App\Modules\Platform\Application\Services\PublicNotificationService;
 use App\Modules\Platform\Domain\Models\PublicNotification;
 use App\Modules\Platform\Infrastructure\Jobs\SendVerinoxSupportReplyViaPlatformSmtpJob;
@@ -26,12 +27,21 @@ use App\Modules\RestaurantManager\Domain\Models\RestaurantOrderItem;
 use App\Modules\RestaurantManager\Domain\Models\RestaurantProduct;
 use App\Modules\RestaurantManager\Domain\Models\RestaurantTaxRate;
 use App\Modules\VerinoxCommerce\Interfaces\Api\V1\Controllers\VerinoxNotificationPreferenceController;
+use App\Shared\Contracts\Notification\PlatformSmtpCredentialsProvider;
+use App\Shared\Contracts\Notification\PlatformWhatsAppSender;
 use App\Shared\Contracts\Notification\PublicClientNotifier;
+use App\Shared\Services\OutboundSmtpTransportFactory;
+use Illuminate\Mail\Mailables\Address;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Str;
+use Psr\Log\LoggerInterface;
+use Symfony\Component\Mailer\Transport\Smtp\EsmtpTransport;
+use Symfony\Component\Mime\Email;
 use Tests\RefreshTenantDatabase;
 use Tests\TestCase;
 
@@ -190,6 +200,7 @@ class PublicNotificationTest extends TestCase
 
     public function test_a_verified_verinox_customer_gets_one_generic_email_for_a_support_reply(): void
     {
+        Bus::fake([SendVerinoxSupportReplyViaPlatformSmtpJob::class]);
         Mail::fake();
         config([
             'services.verinox.mail_from_address' => 'support@verinox.test',
@@ -204,8 +215,19 @@ class PublicNotificationTest extends TestCase
         $this->assertTrue($service->notifyVerinoxSupportReply((int) $this->client->id, $accountId, $ticketId, 8801));
         $this->assertTrue($service->notifyVerinoxSupportReply((int) $this->client->id, $accountId, $ticketId, 8801));
 
-        Mail::assertQueuedCount(1);
-        Mail::assertQueued(VerinoxSupportReplyMail::class, function (VerinoxSupportReplyMail $mail) use ($accountId): bool {
+        $job = Bus::dispatched(SendVerinoxSupportReplyViaPlatformSmtpJob::class)->sole();
+        $this->assertInstanceOf(SendVerinoxSupportReplyViaPlatformSmtpJob::class, $job);
+        $this->assertSame('emails', $job->queue);
+        $this->assertTrue($job->afterCommit);
+        $this->assertSame((int) $this->client->id, $job->clientId);
+        $this->app->call([$job, 'handle']);
+        Mail::assertNothingQueued();
+        Mail::assertSentCount(1);
+        Mail::assertSent(VerinoxSupportReplyMail::class, function (VerinoxSupportReplyMail $mail) use ($accountId): bool {
+            $this->assertTrue($mail->hasTo($this->client->email));
+            $from = $mail->envelope()->from;
+            $this->assertInstanceOf(Address::class, $from);
+            $this->assertSame('support@verinox.test', $from->address);
             $this->assertSame('https://panel.verinox.test/hesap/'.$accountId, $mail->portalUrl);
             $this->assertStringContainsString('réponse', mb_strtolower($mail->title));
             $this->assertStringNotContainsString('@', $mail->body);
@@ -213,6 +235,61 @@ class PublicNotificationTest extends TestCase
 
             return true;
         });
+    }
+
+    public function test_delayed_support_email_never_uses_stale_identity_or_consent(): void
+    {
+        Mail::fake();
+        Bus::fake([SendVerinoxSupportReplyViaPlatformSmtpJob::class]);
+        config([
+            'services.verinox.mail_from_address' => 'support@verinox.test',
+            'services.verinox.console_url' => 'https://panel.verinox.test',
+        ]);
+        $service = $this->app->make(PublicNotificationService::class);
+        $this->assertTrue($service->notifyVerinoxSupportReply(
+            (int) $this->client->id,
+            'cb368a45-d47a-4d8e-98ab-cfe9dfc774b4',
+            'f55320c3-0ca6-412b-9eaf-4a4d11772e19',
+            8861,
+        ));
+        $job = Bus::dispatched(SendVerinoxSupportReplyViaPlatformSmtpJob::class)->sole();
+        $this->assertInstanceOf(SendVerinoxSupportReplyViaPlatformSmtpJob::class, $job);
+        $provider = $this->createMock(PlatformSmtpCredentialsProvider::class);
+        $provider->expects($this->never())->method('current');
+        $run = fn () => $this->app->call([$job, 'handle'], ['credentialsProvider' => $provider]);
+
+        DB::table('verinox_notification_preferences')->insert([
+            'user_id' => $job->clientId, 'support_email_enabled' => false,
+            'created_at' => now(), 'updated_at' => now(),
+        ]);
+        $run();
+        DB::table('verinox_notification_preferences')->where('user_id', $job->clientId)->update(['support_email_enabled' => true]);
+        $this->client->forceFill(['email' => 'replacement@example.test', 'email_verified_at' => now()])->save();
+        $run();
+        $this->client->forceFill(['email' => $job->recipient, 'email_verified_at' => null])->save();
+        $run();
+        $this->client->forceFill(['email_verified_at' => now(), 'deletion_requested_at' => now()])->save();
+        $run();
+        $this->client->forceFill(['deletion_requested_at' => null, 'status' => 'inactive'])->save();
+        $run();
+        $this->client->forceFill(['status' => 'active'])->save();
+        $this->assertDatabaseHas('public_notifications', ['id' => $job->notificationId, 'user_id' => $job->clientId]);
+        PublicNotification::query()->whereKey($job->notificationId)->update(['user_id' => $this->otherClient->id]);
+        $run();
+        Mail::assertNothingOutgoing();
+    }
+
+    public function test_legacy_support_payloads_without_a_bound_identity_are_discarded(): void
+    {
+        $provider = $this->createMock(PlatformSmtpCredentialsProvider::class);
+        $provider->expects($this->never())->method('current');
+        $job = new SendVerinoxSupportReplyViaPlatformSmtpJob($this->client->email, 'fr', 'Avis', 'Réponse', 'https://panel.verinox.test');
+        $this->app->call([$job, 'handle'], ['credentialsProvider' => $provider]);
+
+        $mailer = $this->createMock(\Illuminate\Contracts\Mail\Mailer::class);
+        $mailer->expects($this->never())->method('send');
+        $legacy = (new VerinoxSupportReplyMail('Avis', 'Réponse', 'https://panel.verinox.test'))->to($this->client->email);
+        $this->assertNull($legacy->send($mailer));
     }
 
     public function test_platform_smtp_connector_can_send_support_replies_without_environment_mail_credentials(): void
@@ -250,13 +327,29 @@ class PublicNotificationTest extends TestCase
             8803,
         ));
 
-        Bus::assertDispatched(SendVerinoxSupportReplyViaPlatformSmtpJob::class, fn (SendVerinoxSupportReplyViaPlatformSmtpJob $job): bool => $job->recipient === $this->client->email
-            && $job->portalUrl === 'https://panel.verinox.test/hesap/'.$accountId);
-        Mail::assertNothingQueued();
+        $job = Bus::dispatched(SendVerinoxSupportReplyViaPlatformSmtpJob::class)->sole();
+        $this->assertInstanceOf(SendVerinoxSupportReplyViaPlatformSmtpJob::class, $job);
+        $this->assertSame('https://panel.verinox.test/hesap/'.$accountId, $job->portalUrl);
+        $transport = $this->createMock(EsmtpTransport::class);
+        $transport->expects($this->once())->method('send')->with($this->callback(function (Email $message): bool {
+            $this->assertCount(1, $message->getFrom());
+            $this->assertSame('support@verinox.test', $message->getFrom()[0]->getAddress());
+            $this->assertSame('Verinox Support', $message->getFrom()[0]->getName());
+            $this->assertCount(1, $message->getTo());
+            $this->assertSame($this->client->email, $message->getTo()[0]->getAddress());
+            $this->assertStringContainsString('https://panel.verinox.test/hesap/', (string) $message->getHtmlBody());
+
+            return true;
+        }))->willReturn(null);
+        $factory = $this->createMock(OutboundSmtpTransportFactory::class);
+        $factory->expects($this->once())->method('make')->willReturn($transport);
+        $this->app->call([$job, 'handle'], ['transportFactory' => $factory]);
+        Mail::assertNothingOutgoing();
     }
 
     public function test_verinox_support_email_is_not_queued_for_an_unverified_address(): void
     {
+        Bus::fake([SendVerinoxSupportReplyViaPlatformSmtpJob::class]);
         Mail::fake();
         $this->client->forceFill(['email_verified_at' => null])->save();
         config([
@@ -274,6 +367,7 @@ class PublicNotificationTest extends TestCase
             8802,
         ));
 
+        Bus::assertNotDispatched(SendVerinoxSupportReplyViaPlatformSmtpJob::class);
         Mail::assertNothingOutgoing();
         $this->assertDatabaseHas('public_notifications', [
             'user_id' => $this->client->id,
@@ -388,7 +482,178 @@ class PublicNotificationTest extends TestCase
         $this->assertTrue($service->notifyVerinoxSupportReply((int) $this->client->id, $accountId, $ticketId, 8899));
 
         Bus::assertDispatchedTimes(SendVerinoxSupportReplyWhatsAppJob::class, 1);
-        Bus::assertDispatched(SendVerinoxSupportReplyWhatsAppJob::class, fn (SendVerinoxSupportReplyWhatsAppJob $job): bool => $job->clientId === (int) $this->client->id);
+        Bus::assertDispatched(SendVerinoxSupportReplyWhatsAppJob::class, fn (SendVerinoxSupportReplyWhatsAppJob $job): bool => $job->clientId === (int) $this->client->id
+            && $job->verifiedPhone === '+15555550123');
+    }
+
+    public function test_whatsapp_job_sends_to_the_verified_phone_captured_with_the_support_notice(): void
+    {
+        $this->client->forceFill([
+            'status' => 'active',
+            'phone_e164' => '+15555550123',
+            'phone_verified_at' => now(),
+        ])->save();
+        $notice = $this->verinoxSupportNotice($this->client);
+
+        /** @var VerinoxNotificationPreferenceReader&\Mockery\MockInterface $preferences */
+        $preferences = \Mockery::mock(VerinoxNotificationPreferenceReader::class);
+        $preferences->shouldReceive('supportWhatsAppEnabled')
+            ->once()->with((int) $this->client->id)->andReturn(true);
+        /** @var PlatformWhatsAppSender&\Mockery\MockInterface $sender */
+        $sender = \Mockery::mock(PlatformWhatsAppSender::class);
+        $sender->shouldReceive('sendToPhone')
+            ->once()
+            ->with('+15555550123', \Mockery::type('string'), \Mockery::type('string'))
+            ->andReturn('queued');
+
+        (new SendVerinoxSupportReplyWhatsAppJob(
+            (int) $this->client->id,
+            (int) $notice->id,
+            '+15555550123',
+        ))->handle($preferences, $sender);
+    }
+
+    public function test_whatsapp_job_drops_a_number_changed_after_the_customer_reconsents(): void
+    {
+        $this->client->forceFill([
+            'status' => 'active',
+            'phone_e164' => '+15555550123',
+            'phone_verified_at' => now(),
+        ])->save();
+        $notice = $this->verinoxSupportNotice($this->client);
+        $job = new SendVerinoxSupportReplyWhatsAppJob(
+            (int) $this->client->id,
+            (int) $notice->id,
+            '+15555550123',
+        );
+
+        // Model a completed verification and fresh opt-in on a different number
+        // before the old queue item gets its first attempt or a retry.
+        $this->client->forceFill([
+            'phone_e164' => '+15555550124',
+            'phone_verified_at' => now(),
+        ])->save();
+        /** @var VerinoxNotificationPreferenceReader&\Mockery\MockInterface $preferences */
+        $preferences = \Mockery::mock(VerinoxNotificationPreferenceReader::class);
+        $preferences->shouldReceive('supportWhatsAppEnabled')
+            ->once()->with((int) $this->client->id)->andReturn(true);
+        /** @var PlatformWhatsAppSender&\Mockery\MockInterface $sender */
+        $sender = \Mockery::mock(PlatformWhatsAppSender::class);
+        $sender->shouldNotReceive('sendToPhone');
+
+        $job->handle($preferences, $sender);
+    }
+
+    public function test_whatsapp_job_rechecks_consent_before_retrying_delivery(): void
+    {
+        $this->client->forceFill([
+            'status' => 'active',
+            'phone_e164' => '+15555550123',
+            'phone_verified_at' => now(),
+        ])->save();
+        $notice = $this->verinoxSupportNotice($this->client);
+        $ticketId = (string) ($notice->data['ticket_id'] ?? '');
+        /** @var VerinoxNotificationPreferenceReader&\Mockery\MockInterface $preferences */
+        $preferences = \Mockery::mock(VerinoxNotificationPreferenceReader::class);
+        $preferences->shouldReceive('supportWhatsAppEnabled')
+            ->twice()->with((int) $this->client->id)->andReturn(true, false);
+        /** @var PlatformWhatsAppSender&\Mockery\MockInterface $sender */
+        $sender = \Mockery::mock(PlatformWhatsAppSender::class);
+        $sender->shouldReceive('sendToPhone')
+            ->once()
+            ->with('+15555550123', \Mockery::type('string'), \Mockery::type('string'))
+            ->andReturn('failed');
+
+        $job = new SendVerinoxSupportReplyWhatsAppJob(
+            (int) $this->client->id,
+            (int) $notice->id,
+            '+15555550123',
+        );
+        /** @var LoggerInterface&\Mockery\MockInterface $logger */
+        $logger = \Mockery::mock(LoggerInterface::class);
+        $logger->shouldReceive('warning')->once()->with(
+            'Verinox support WhatsApp delivery did not complete.',
+            \Mockery::on(function (array $context) use ($ticketId): bool {
+                $encoded = json_encode($context, JSON_THROW_ON_ERROR);
+
+                return array_keys($context) === ['user_id', 'notification_id', 'status']
+                    && ! str_contains($encoded, '+15555550123')
+                    && ! str_contains($encoded, $ticketId);
+            }),
+        );
+        Log::swap($logger);
+
+        try {
+            $job->handle($preferences, $sender);
+            $this->fail('A failed isolated transport should schedule a retry.');
+        } catch (\RuntimeException $exception) {
+            $this->assertSame('Verinox support WhatsApp delivery did not complete.', $exception->getMessage());
+        }
+
+        // Laravel invokes handle() again for the queued retry. The fresh opt-out
+        // is read before the sender can contact the provider a second time.
+        $job->handle($preferences, $sender);
+
+    }
+
+    public function test_whatsapp_job_drops_missing_foreign_and_wrong_type_notices(): void
+    {
+        $this->client->forceFill([
+            'status' => 'active',
+            'phone_e164' => '+15555550123',
+            'phone_verified_at' => now(),
+        ])->save();
+        $deleted = $this->verinoxSupportNotice($this->client);
+        $deletedId = (int) $deleted->id;
+        $deleted->delete();
+        $foreign = $this->verinoxSupportNotice($this->otherClient);
+        $wrongType = $this->verinoxSupportNotice($this->client, PublicNotification::TYPE_ACTIVITY_STATUS);
+
+        /** @var VerinoxNotificationPreferenceReader&\Mockery\MockInterface $preferences */
+        $preferences = \Mockery::mock(VerinoxNotificationPreferenceReader::class);
+        $preferences->shouldNotReceive('supportWhatsAppEnabled');
+        /** @var PlatformWhatsAppSender&\Mockery\MockInterface $sender */
+        $sender = \Mockery::mock(PlatformWhatsAppSender::class);
+        $sender->shouldNotReceive('sendToPhone');
+
+        foreach ([$deletedId, (int) $foreign->id, (int) $wrongType->id] as $notificationId) {
+            (new SendVerinoxSupportReplyWhatsAppJob(
+                (int) $this->client->id,
+                $notificationId,
+                '+15555550123',
+            ))->handle($preferences, $sender);
+        }
+    }
+
+    public function test_whatsapp_job_drops_inactive_clients_and_legacy_payloads_without_a_phone_snapshot(): void
+    {
+        $this->client->forceFill([
+            'status' => 'inactive',
+            'phone_e164' => '+15555550123',
+            'phone_verified_at' => now(),
+        ])->save();
+        $notice = $this->verinoxSupportNotice($this->client);
+        /** @var VerinoxNotificationPreferenceReader&\Mockery\MockInterface $preferences */
+        $preferences = \Mockery::mock(VerinoxNotificationPreferenceReader::class);
+        $preferences->shouldNotReceive('supportWhatsAppEnabled');
+        /** @var PlatformWhatsAppSender&\Mockery\MockInterface $sender */
+        $sender = \Mockery::mock(PlatformWhatsAppSender::class);
+        $sender->shouldNotReceive('sendToPhone');
+
+        $job = new SendVerinoxSupportReplyWhatsAppJob(
+            (int) $this->client->id,
+            (int) $notice->id,
+            '+15555550123',
+        );
+        $job->handle($preferences, $sender);
+
+        $legacyJob = new SendVerinoxSupportReplyWhatsAppJob(
+            (int) $this->client->id,
+            (int) $notice->id,
+            '+15555550123',
+        );
+        unset($legacyJob->verifiedPhone);
+        $legacyJob->handle($preferences, $sender);
     }
 
     public function test_a_customer_can_attach_a_phone_only_after_sms_verification_and_password_reauthentication(): void
@@ -485,6 +750,7 @@ class PublicNotificationTest extends TestCase
 
     public function test_customer_email_opt_out_keeps_the_in_app_support_notification(): void
     {
+        Bus::fake([SendVerinoxSupportReplyViaPlatformSmtpJob::class]);
         Mail::fake();
         DB::table('verinox_notification_preferences')->insert([
             'user_id' => $this->client->id,
@@ -506,6 +772,7 @@ class PublicNotificationTest extends TestCase
             8803,
         ));
 
+        Bus::assertNotDispatched(SendVerinoxSupportReplyViaPlatformSmtpJob::class);
         Mail::assertNothingOutgoing();
         $this->assertDatabaseHas('public_notifications', [
             'user_id' => $this->client->id,
@@ -688,6 +955,20 @@ class PublicNotificationTest extends TestCase
         $this->assertInstanceOf(PublicNotification::class, $notification);
 
         return $notification;
+    }
+
+    private function verinoxSupportNotice(
+        User $client,
+        string $type = PublicNotification::TYPE_VERINOX_SUPPORT_REPLY,
+    ): PublicNotification {
+        return PublicNotification::query()->create([
+            'user_id' => $client->id,
+            'type' => $type,
+            'title' => 'Support replied',
+            'body' => 'A reply is available in your account.',
+            'data' => ['account_id' => (string) Str::uuid(), 'ticket_id' => (string) Str::uuid()],
+            'dedupe_key' => 'test:verinox-support:'.$client->id.':'.Str::uuid(),
+        ]);
     }
 
     /**

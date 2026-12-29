@@ -55,7 +55,12 @@ reste une responsabilité d'infrastructure distincte (#3452).
 | `client-a.leopardo-rh.com` | Exemple illustratif tenant (docs MULTITENANCY) | `target` | Usage documentaire uniquement. |
 | `mail.leopardo-rh.com` | Domaine d'expédition Mailgun PROD (garde livraison #6919) | `target` | NXDOMAIN — DNS #3452 ; référence config prod, pas de build. |
 
-## Surfaces verticales — sous-domaines Vercel v1 (issue #6918)
+## Historique — surfaces verticales sur Vercel v1 (issue #6918)
+
+> Cette topologie Vercel est un relevé historique, pas le mode de publication
+> actuel. Les vitrines publiques verticales sont désormais des Workers
+> Cloudflare selon `PUBLIC_SURFACES_DEPLOY.md`; les anciens projets Travel
+> répondent `DEPLOYMENT_DISABLED` et leur racine de code a été retirée.
 
 Chaque verticale (Restaurant, Travel, Fuel, Edu, Delivery) reste accessible
 depuis la plateforme centrale **et** expose ses surfaces publiques sur son
@@ -75,12 +80,12 @@ propre sous-domaine Vercel (décision fondateur 2026-09-06, #6918). Pattern :
 | Domaine | Statut | Note |
 |---|---|---|
 | `leopardo-resto.vercel.app` | `live` | Verticale Restaurant — dev, projet `prj_i8rEi8fCwkkC4TEfAjIXue0fTNKP` ; page de validation, vraie app #6920.  vérifié 2026-09-09. |
-| `leopardo-travel.vercel.app` | `à revalider` | Verticale Travel — dev, projet `prj_9zeAXtwVQXgLoVcEurVzJnuVFQZr` ; réglages observés le 2026-09-19 : Next.js, `rootDirectory: front/travel-web`, backend `gestionemployerbackend.onrender.com` via proxy same-origin. `front/travel-web` et le workflow de déploiement associé sont absents du checkout courant ; ni le code publié ni les paramètres Vercel actuels n'ont été vérifiés. |
+| `leopardo-travel.vercel.app` | `désactivé` | Ancien projet Travel dev ; HTTP 402 `DEPLOYMENT_DISABLED` le 2026-12-04 (#10182), racine `front/travel-web` retirée. |
 | `leopardo-fuel.vercel.app` | `live` | Verticale Fuel — dev, projet `prj_Tbnb0Grlsdqw3Ce3vkxIrmiKfl4u` ; page de validation.  vérifié 2026-09-09. |
 | `leopardo-edu.vercel.app` | `live` | Verticale Edu — dev, projet `prj_fKKFiaiSAMhymCo5BvHW0wD75mb3` ; page de validation.  vérifié 2026-09-09. |
 | `leopardo-delivery.vercel.app` | `live` | Verticale Delivery — dev, projet `prj_SUTHkL4joPdi5REZc5chw7ugX86i` ; page de validation.  vérifié 2026-09-09. |
 | `leopardo-resto-prod.vercel.app` | `live` | Verticale Restaurant — prod, projet `prj_YMFmR1mJlS1ZjzBQ7Dx8GAzRdgx3` ; page de validation.  vérifié 2026-09-09. |
-| `leopardo-travel-prod.vercel.app` | `à revalider` | Verticale Travel — prod, projet `prj_1Y1rr2syuPjMFZWh9EWEK5UOnZOJ` ; réglages observés le 2026-09-19 : Next.js, `rootDirectory: front/travel-web`, dépôt GitHub `kitokoh/leopardo-hr`, branche `main`, backend `leopardo-prod.onrender.com` via proxy same-origin. `front/travel-web` est absent du checkout courant ; ni le code publié ni les paramètres Vercel actuels n'ont été vérifiés. |
+| `leopardo-travel-prod.vercel.app` | `désactivé` | Ancien projet Travel prod ; HTTP 402 `DEPLOYMENT_DISABLED` le 2026-12-04 (#10182), racine `front/travel-web` retirée. |
 | `leopardo-fuel-prod.vercel.app` | `live` | Verticale Fuel — prod, projet `prj_qB0D9JbcoFXeGCx1PuA1gydCfPk9` ; page de validation.  vérifié 2026-09-09. |
 | `leopardo-edu-prod.vercel.app` | `live` | Verticale Edu — prod, projet `prj_unI8uJqhyGoHXVL8zkXvu4DiY1cS` ; page de validation.  vérifié 2026-09-09. |
 | `leopardo-delivery-prod.vercel.app` | `live` | Verticale Delivery — prod, projet `prj_nkmn7sTTn0wtoZ2FS7uY1LaszLyw` ; page de validation.  vérifié 2026-09-09. |
@@ -129,3 +134,21 @@ en ligne de chaque vitrine, selon la règle 4 ci-dessus.
 La surcharge est **nommée par verticale** : aucune variable globale ne peut faire
 pointer toutes les vitrines vers le même hôte par accident. Une surcharge
 malformée (schéma, slash) est ignorée au profit de la valeur déclarée.
+
+### URLs publiques observées des Workers
+
+Ces URLs temporaires sont les entrées grand public joignables pendant que les
+domaines canoniques restent en `target`. Pour Gvoyage, le Worker autonome est
+l'entrée de référence; `/billets` sur le portail est conservé pour les liens
+existants. Les deux routes utilisent le même code Travel.
+
+| Surface | URL | État observé le 2026-12-26 |
+|---|---|---|
+| Gvoyage — Worker public | [leopardo-travel-prod](https://leopardo-travel-prod.leopardo-prod.workers.dev/) | HTTP 200; HTML publié avec navigation et pied de page dupliqués. |
+| Portail — route Billets | [leopardo-web-prod/billets](https://leopardo-web-prod.leopardo-prod.workers.dev/billets) | HTTP 200; titre observé « Rihlo | Leopardo », à réaligner sur Gvoyage. |
+| Gvoyage — domaine canonique | [voyages.leopardo.app](https://voyages.leopardo.app/) | `target`; DNS non vérifié, aucune redirection vers cette cible. |
+
+La source est `front/web/src/modules/public-surfaces/travel/`; l'application
+dédiée est `front/web/travel-app/`. Voir le runbook courant
+[`PUBLIC_SURFACES_DEPLOY.md`](PUBLIC_SURFACES_DEPLOY.md). Le runbook Vercel
+`travel-web-vercel.md` décrit un ancien projet et ne doit pas être suivi.

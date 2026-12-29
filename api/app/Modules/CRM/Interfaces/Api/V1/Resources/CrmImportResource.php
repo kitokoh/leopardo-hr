@@ -41,7 +41,7 @@ class CrmImportResource extends JsonResource
             'created_by' => $import->creator?->only(['id', 'first_name', 'last_name']),
             'committed_at' => $import->committed_at?->toIso8601String(),
             'cancelled_at' => $import->cancelled_at?->toIso8601String(),
-            'created_at' => $import->created_at?->toIso8601String(),
+            'created_at' => $import->created_at->toIso8601String(),
         ];
     }
 }

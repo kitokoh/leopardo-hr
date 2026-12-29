@@ -148,6 +148,7 @@ export function PropertySurface({
             </SurfaceSectionTitle>
 
             <SurfaceSearchBar
+              locale={locale}
               identity={identity}
               basePath={basePath}
               defaultQuery={searchParams?.q}
@@ -217,6 +218,7 @@ export function PropertySurface({
             )}
 
             <SurfacePagination
+              locale={locale}
               identity={identity}
               basePath={basePath}
               page={roomTypes.page}

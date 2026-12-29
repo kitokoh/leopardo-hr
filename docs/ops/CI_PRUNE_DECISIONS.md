@@ -1,5 +1,15 @@
 # Élagage CI — décisions et mesures (2026-10-30)
 
+## Addendum du 2026-12-24 — réconciliation Worker sans republication (#10708)
+
+Le plafond passe ponctuellement de 93 à 94 avec
+`.github/workflows/reconcile-cloudflare-surface.yml`. Cette exécution
+`workflow_dispatch` vérifie un Worker déjà actif, lit sa version et son trafic
+et lance un smoke public GET; elle ne dispose d'aucun chemin de publication
+Cloudflare. La garder séparée de `deploy-prod.yml` évite qu'une réconciliation
+après un smoke rouge puisse relancer un build ou un déploiement. Elle ne crée
+aucun run de PR. Le budget reste sous la cible de regroupement de 60 workflows.
+
 Contexte : la file GitHub Actions a saturé à plusieurs reprises (jusqu'à 102 runs
 `queued`). Le diagnostic des sessions précédentes a traité la boucle
 (`pr-external-checks-report`) et les deux plus gros jobs non filtrés

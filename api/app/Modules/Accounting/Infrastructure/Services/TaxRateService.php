@@ -112,7 +112,7 @@ class TaxRateService
      * de taux légal se traduit par un nouveau code, pour que l'historique des
      * factures reste interprétable.
      *
-     * @param  array{code: string, label: string, rate: float, kind?: string, is_default?: bool, is_active?: bool}  $payload
+     * @param  array{code: string, label: string, rate: int|float|string, kind?: string|null, is_default?: bool|null, is_active?: bool|null}  $payload
      */
     public function upsert(string $companyId, array $payload): AccountingTaxRate
     {

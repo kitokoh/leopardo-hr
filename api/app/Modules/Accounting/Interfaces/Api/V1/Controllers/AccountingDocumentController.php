@@ -193,7 +193,7 @@ class AccountingDocumentController extends Controller
     public function creditNote(Request $request, AccountingDocument $document): JsonResponse
     {
         $this->assertTenant($request, $document);
-
+        /** @var array{issue_date?: string|null, notes?: string|null, lines: array<array-key, array{description: string, quantity?: int|float|string|null, unit_price?: int|float|string|null, discount?: int|float|string|null, tax_id?: string|null}>} $validated */
         $validated = $request->validate([
             'issue_date' => ['nullable', 'date'],
             'notes' => ['nullable', 'string', 'max:2000'],

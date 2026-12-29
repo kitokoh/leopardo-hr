@@ -255,6 +255,7 @@ export default async function CompanyPage({ params, searchParams }: CompanyPageP
             </h2>
 
             <SurfaceSearchBar
+              locale={locale}
               identity={TRADE_SURFACE}
               basePath={`/entreprises/${company.slug}`}
               defaultQuery={query}
@@ -284,6 +285,7 @@ export default async function CompanyPage({ params, searchParams }: CompanyPageP
             )}
 
             <SurfacePagination
+              locale={locale}
               identity={TRADE_SURFACE}
               basePath={`/entreprises/${company.slug}`}
               page={categories.page}

@@ -94,6 +94,35 @@ class TravelQuizApiTest extends TestCase
         self::assertArrayNotHasKey('correct_option_index', $payload['data']['questions'][0], 'la bonne réponse n\'est jamais exposée');
     }
 
+    public function test_quiz_question_limit_matches_the_complete_participation_contract(): void
+    {
+        $this->actingManager();
+        $quiz = $this->makeQuizWithQuestions();
+
+        $this->tenants->withinTenant($this->company, function () use ($quiz): void {
+            TravelQuizQuestion::factory()
+                ->count(TravelQuiz::MAX_QUESTIONS - 2)
+                ->create(['quiz_id' => $quiz->id, 'company_id' => $this->company->id]);
+        });
+
+        $this->getJson("/api/v1/travel/quizzes/{$quiz->id}")
+            ->assertOk()
+            ->assertJsonCount(TravelQuiz::MAX_QUESTIONS, 'data.questions');
+        $this->getJson("/api/v1/travel/quizzes/{$quiz->id}/questions")
+            ->assertOk()
+            ->assertJsonCount(TravelQuiz::MAX_QUESTIONS, 'data');
+
+        $this->postJson("/api/v1/travel/quizzes/{$quiz->id}/questions", [
+            'question' => 'Question au-delà de la limite ?',
+            'options' => ['Oui', 'Non'],
+            'correct_option_index' => 0,
+        ])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('questions');
+
+        self::assertSame(TravelQuiz::MAX_QUESTIONS, $quiz->questions()->count());
+    }
+
     public function test_participation_is_graded_server_side(): void
     {
         $this->actingManager();
@@ -171,15 +200,64 @@ class TravelQuizApiTest extends TestCase
 
         $this->getJson("/api/v1/travel/quizzes/{$quiz->id}/results")
             ->assertOk()
-            ->assertJsonPath('data.0.participant_email', 'b@example.com');
+            ->assertJsonPath('data.0.participant_email', 'b@example.com')
+            ->assertJsonPath('meta.total', 2)
+            ->assertJsonPath('meta.per_page', 25);
+    }
+
+    public function test_results_and_participations_paginate_without_losing_tied_rows(): void
+    {
+        $this->actingManager();
+        $quiz = $this->makeQuizWithQuestions();
+
+        $ids = $this->tenants->withinTenant($this->company, function () use ($quiz): array {
+            $ids = [];
+
+            foreach (range(1, 65) as $number) {
+                $participation = TravelQuizParticipation::factory()->create([
+                    'quiz_id' => $quiz->id,
+                    'participant_email' => "player-{$number}@example.com",
+                    'score' => 9,
+                ]);
+                $ids[] = $participation->id;
+            }
+
+            return $ids;
+        });
+        $expectedIds = array_reverse($ids);
+
+        foreach (['results', 'participations'] as $endpoint) {
+            $seenIds = [];
+
+            foreach ([1, 2, 3] as $page) {
+                $response = $this->getJson("/api/v1/travel/quizzes/{$quiz->id}/{$endpoint}?per_page=25&page={$page}")
+                    ->assertOk()
+                    ->assertJsonPath('meta.current_page', $page)
+                    ->assertJsonPath('meta.last_page', 3)
+                    ->assertJsonPath('meta.per_page', 25)
+                    ->assertJsonPath('meta.total', 65);
+
+                $data = $response->json('data');
+                self::assertIsArray($data);
+                self::assertCount($page === 3 ? 15 : 25, $data);
+                $seenIds = array_merge($seenIds, array_column($data, 'id'));
+            }
+
+            self::assertSame($expectedIds, $seenIds, "{$endpoint} doit conserver l'ordre et toutes les lignes");
+
+            $this->getJson("/api/v1/travel/quizzes/{$quiz->id}/{$endpoint}?per_page=500")
+                ->assertOk()
+                ->assertJsonPath('meta.per_page', 100)
+                ->assertJsonPath('meta.total', 65);
+        }
     }
 
     public function test_quiz_is_isolated_per_tenant(): void
     {
         /** @var Company $companyB */
         $companyB = Company::factory()->create(['country' => 'CM', 'currency' => 'XAF']);
-        $this->tenants->withinTenant($companyB, function (): void {
-            TravelQuiz::factory()->create(['title' => 'Quiz tenant B']);
+        $quizB = $this->tenants->withinTenant($companyB, function (): TravelQuiz {
+            return TravelQuiz::factory()->create(['title' => 'Quiz tenant B']);
         });
 
         $this->actingManager();
@@ -187,6 +265,55 @@ class TravelQuizApiTest extends TestCase
         $this->getJson('/api/v1/travel/quizzes')
             ->assertOk()
             ->assertJsonMissing(['title' => 'Quiz tenant B']);
+        $this->getJson("/api/v1/travel/quizzes/{$quizB->id}/results")->assertStatus(404);
+        $this->getJson("/api/v1/travel/quizzes/{$quizB->id}/participations")->assertStatus(404);
+    }
+
+    public function test_quiz_index_is_paginated_tenant_scoped_and_rejects_oversized_pages(): void
+    {
+        /** @var Company $companyB */
+        $companyB = Company::factory()->create(['country' => 'CM', 'currency' => 'XAF']);
+        $this->tenants->withinTenant($companyB, function (): void {
+            TravelQuiz::factory()->create(['title' => 'Quiz tenant B']);
+        });
+
+        $this->tenants->withinTenant($this->company, function (): void {
+            TravelQuiz::factory()->count(65)->create();
+        });
+
+        $this->actingManager();
+
+        $firstPage = $this->getJson('/api/v1/travel/quizzes')
+            ->assertOk()
+            ->assertJsonPath('meta.current_page', 1)
+            ->assertJsonPath('meta.last_page', 2)
+            ->assertJsonPath('meta.per_page', 50)
+            ->assertJsonPath('meta.total', 65)
+            ->assertJsonCount(50, 'data')
+            ->assertJsonMissing(['title' => 'Quiz tenant B']);
+
+        $secondPage = $this->getJson('/api/v1/travel/quizzes?page=2')
+            ->assertOk()
+            ->assertJsonPath('meta.current_page', 2)
+            ->assertJsonCount(15, 'data')
+            ->assertJsonMissing(['title' => 'Quiz tenant B']);
+
+        self::assertSame(
+            65,
+            count(array_unique(array_merge(
+                array_column($firstPage->json('data'), 'id'),
+                array_column($secondPage->json('data'), 'id'),
+            ))),
+            'les pages ne doivent contenir ni doublon ni omission',
+        );
+
+        $this->getJson('/api/v1/travel/quizzes?per_page=25&page=3')
+            ->assertOk()
+            ->assertJsonPath('meta.per_page', 25)
+            ->assertJsonCount(15, 'data');
+
+        $this->getJson('/api/v1/travel/quizzes?per_page=101')->assertUnprocessable();
+        $this->getJson('/api/v1/travel/quizzes?status=unknown')->assertUnprocessable();
     }
 
     /* ── TRAVEL-914 (#6422) — gestion admin : update quiz / questions ── */

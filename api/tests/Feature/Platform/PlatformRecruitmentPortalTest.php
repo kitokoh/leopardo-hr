@@ -15,6 +15,8 @@ use App\Modules\Recruitment\Infrastructure\JobBoards\JobBoardOffer;
 use App\Modules\Recruitment\Infrastructure\JobBoards\JobBoardUnavailableException;
 use App\Modules\Recruitment\Infrastructure\Services\JobSourceLifecycle;
 use App\Modules\Recruitment\Infrastructure\Services\SyncExternalJobOffers;
+use Illuminate\Database\Events\QueryExecuted;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Laravel\Sanctum\Sanctum;
 use Tests\Support\CreatesMvpSchema;
@@ -219,6 +221,58 @@ final class PlatformRecruitmentPortalTest extends TestCase
         $this->getJson("/api/v1/public/careers/{$company->slug}")
             ->assertOk()
             ->assertJsonPath('data.0.title', 'Data Engineer');
+    }
+
+    public function test_platform_job_index_reads_once_per_tenant_even_when_empty(): void
+    {
+        Company::factory()->create(['name' => 'A Read Budget']);
+        Company::factory()->create(['name' => 'B Read Budget']);
+        Sanctum::actingAs($this->platformAccount('reader@leopardo.test', PlatformRole::Admin), ['*'], 'super_admin_api');
+
+        $jobReads = [];
+        DB::listen(static function (QueryExecuted $query) use (&$jobReads): void {
+            if (str_contains(strtolower($query->sql), 'job_postings')) {
+                $jobReads[] = $query->sql;
+            }
+        });
+
+        $response = $this->getJson('/api/v1/platform/recruitment/jobs')->assertOk();
+
+        $response->assertJsonPath('meta.companies_scanned', 2)
+            ->assertJsonCount(0, 'data');
+        // Le résultat vide reste une seule lecture, limitée aux company_id
+        // autorisés et au périmètre du super-admin.
+        $this->assertCount(1, $jobReads);
+    }
+
+    public function test_platform_job_index_preserves_company_and_recency_order(): void
+    {
+        $companyA = Company::factory()->create(['name' => 'A Platform Tenant']);
+        $companyB = Company::factory()->create(['name' => 'B Platform Tenant']);
+        Sanctum::actingAs($this->platformAccount('ordered-reader@leopardo.test', PlatformRole::Admin), ['*'], 'super_admin_api');
+
+        foreach ([
+            [$companyA, 'A first'],
+            [$companyA, 'A second'],
+            [$companyB, 'B first'],
+            [$companyB, 'B second'],
+        ] as [$company, $title]) {
+            /**
+             * @var Company $company
+             * @var string $title
+             */
+            $this->postJson('/api/v1/platform/recruitment/jobs', [
+                'company_id' => $company->id,
+                'title' => $title,
+            ])->assertCreated();
+        }
+
+        $response = $this->getJson('/api/v1/platform/recruitment/jobs?per_page=100')->assertOk();
+        $rows = $response->json('data');
+
+        $this->assertCount(4, $rows);
+        $this->assertSame(['A Platform Tenant', 'A Platform Tenant', 'B Platform Tenant', 'B Platform Tenant'], array_column(array_column($rows, 'company'), 'name'));
+        $this->assertSame(['A second', 'A first', 'B second', 'B first'], array_column($rows, 'title'));
     }
 
     // ─── Synchronisation ─────────────────────────────────────────────────────

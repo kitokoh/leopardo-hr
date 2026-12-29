@@ -1,2 +1,6 @@
-export * from '@web/app/billets/layout.tsx';
-export { default } from '@web/app/billets/layout.tsx';
+// Standalone surface chrome is owned by the parent (surface) layout.
+export { generateMetadata } from '@web/app/billets/layout.tsx';
+
+export default function SurfaceRouteLayout({ children }: { children: React.ReactNode }) {
+  return children;
+}

@@ -10,6 +10,10 @@ use App\Modules\TravelAgency\Domain\Models\TravelCorporateAccount;
 use App\Modules\TravelAgency\Domain\Models\TravelQuote;
 use App\Modules\TravelAgency\Domain\Models\TravelTrip;
 use App\Modules\TravelAgency\Infrastructure\Services\CorporateBookingService;
+use App\Modules\TravelAgency\Interfaces\Api\V1\Requests\StoreTravelCorporateAccountRequest;
+use App\Modules\TravelAgency\Interfaces\Api\V1\Requests\StoreTravelCorporateQuoteRequest;
+use App\Modules\TravelAgency\Interfaces\Api\V1\Requests\UpdateTravelCorporateAccountRequest;
+use App\Shared\Support\Pagination;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -32,23 +36,26 @@ class TravelCorporateController extends Controller
         $accounts = TravelCorporateAccount::query()
             ->where('company_id', $actor->company_id)
             ->orderBy('name')
-            ->get();
+            ->orderBy('id')
+            ->paginate(Pagination::perPage($request, 25));
 
-        return response()->json(['data' => $accounts]);
+        return response()->json([
+            'data' => $accounts->items(),
+            'meta' => [
+                'current_page' => $accounts->currentPage(),
+                'last_page' => $accounts->lastPage(),
+                'per_page' => $accounts->perPage(),
+                'total' => $accounts->total(),
+            ],
+        ]);
     }
 
-    public function storeAccount(Request $request): JsonResponse
+    public function storeAccount(StoreTravelCorporateAccountRequest $request): JsonResponse
     {
         /** @var Employee $actor */
         $actor = $request->user();
-        $this->denyUnlessManager($actor);
 
-        $data = $request->validate([
-            'name' => ['required', 'string', 'max:160'],
-            'contact_email' => ['nullable', 'email', 'max:255'],
-            'credit_limit_minor' => ['required', 'integer', 'min:0'],
-            'currency' => ['sometimes', 'string', 'size:3'],
-        ]);
+        $data = $request->validated();
 
         $account = TravelCorporateAccount::query()->create([
             'company_id' => $actor->company_id,
@@ -62,7 +69,7 @@ class TravelCorporateController extends Controller
         return response()->json(['data' => $account])->setStatusCode(201);
     }
 
-    public function updateAccount(Request $request, TravelCorporateAccount $account): JsonResponse
+    public function updateAccount(UpdateTravelCorporateAccountRequest $request, TravelCorporateAccount $account): JsonResponse
     {
         /** @var Employee $actor */
         $actor = $request->user();
@@ -71,14 +78,7 @@ class TravelCorporateController extends Controller
             abort(404);
         }
 
-        $this->denyUnlessManager($actor);
-
-        $account->update($request->validate([
-            'name' => ['sometimes', 'string', 'max:160'],
-            'contact_email' => ['nullable', 'email', 'max:255'],
-            'credit_limit_minor' => ['sometimes', 'integer', 'min:0'],
-            'is_active' => ['sometimes', 'boolean'],
-        ]));
+        $account->update($request->validated());
 
         return response()->json(['data' => $account->refresh()]);
     }
@@ -94,23 +94,26 @@ class TravelCorporateController extends Controller
             ->where('company_id', $actor->company_id)
             ->when($request->query('status'), fn ($q, $status) => $q->where('status', $status))
             ->orderByDesc('created_at')
-            ->get();
+            ->orderByDesc('id')
+            ->paginate(Pagination::perPage($request, 25));
 
-        return response()->json(['data' => $quotes]);
+        return response()->json([
+            'data' => $quotes->items(),
+            'meta' => [
+                'current_page' => $quotes->currentPage(),
+                'last_page' => $quotes->lastPage(),
+                'per_page' => $quotes->perPage(),
+                'total' => $quotes->total(),
+            ],
+        ]);
     }
 
-    public function storeQuote(Request $request, CorporateBookingService $service): JsonResponse
+    public function storeQuote(StoreTravelCorporateQuoteRequest $request, CorporateBookingService $service): JsonResponse
     {
         /** @var Employee $actor */
         $actor = $request->user();
-        $this->denyUnlessManager($actor);
 
-        $data = $request->validate([
-            'corporate_account_id' => ['required', 'integer', 'exists:travel_corporate_accounts,id'],
-            'trip_id' => ['required', 'integer', 'exists:travel_trips,id'],
-            'class_id' => ['required', 'integer', 'exists:travel_classes,id'],
-            'passengers_count' => ['required', 'integer', 'min:1', 'max:100'],
-        ]);
+        $data = $request->validated();
 
         /** @var TravelCorporateAccount $account */
         $account = TravelCorporateAccount::query()

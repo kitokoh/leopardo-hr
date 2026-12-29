@@ -54,6 +54,13 @@ return [
 
     // Footer
     'legal_mentions' => 'Legal mentions',
+    'payment_instructions' => 'Payment details',
+    'payment_account_holder' => 'Account holder',
+    'payment_bank' => 'Bank',
+    'payment_iban' => 'IBAN / account number',
+    'payment_bic' => 'BIC',
+    'payment_operator' => 'Operator',
+    'payment_phone' => 'Payment number',
 
     // Validation (issue #5227)
     'validation' => [

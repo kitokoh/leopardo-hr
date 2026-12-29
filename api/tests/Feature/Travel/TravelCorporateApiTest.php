@@ -11,6 +11,7 @@ use App\Modules\TravelAgency\Application\Actions\GenerateTripSeatsAction;
 use App\Modules\TravelAgency\Domain\Enums\QuoteStatus;
 use App\Modules\TravelAgency\Domain\Models\TravelClass;
 use App\Modules\TravelAgency\Domain\Models\TravelCorporateAccount;
+use App\Modules\TravelAgency\Domain\Models\TravelQuote;
 use App\Modules\TravelAgency\Domain\Models\TravelTrip;
 use App\Modules\TravelAgency\Domain\Models\TravelTripPrice;
 use Laravel\Sanctum\Sanctum;
@@ -68,6 +69,7 @@ class TravelCorporateApiTest extends TestCase
 
             $account = TravelCorporateAccount::factory()->create([
                 'company_id' => $company->id,
+                'name' => 'Compte corporate de référence',
                 'credit_limit_minor' => $creditLimit,
             ]);
 
@@ -78,6 +80,121 @@ class TravelCorporateApiTest extends TestCase
     private function passengerPayload(int $classId): array
     {
         return ['full_name' => 'Passager corporate', 'age_category' => 'adult', 'class_id' => $classId];
+    }
+
+    public function test_corporate_accounts_and_quotes_paginate_without_leaking_other_tenants(): void
+    {
+        /** @var Company $company */
+        $company = Company::factory()->create(['country' => 'CM', 'currency' => 'XAF']);
+        $this->activateTravel($company);
+        $this->principal($company);
+        $fx = $this->fixtures($company);
+
+        /** @var Company $other */
+        $other = Company::factory()->create(['country' => 'FR', 'currency' => 'EUR']);
+        app(TenantManager::class)->withinTenant($other, function () use ($other): void {
+            TravelCorporateAccount::factory()->create([
+                'company_id' => $other->id,
+                'name' => 'Compte autre tenant',
+            ]);
+
+            $trip = TravelTrip::factory()->create(['status' => 'published']);
+            TravelQuote::factory()->create([
+                'company_id' => $other->id,
+                'trip_id' => $trip->id,
+                'status' => QuoteStatus::DRAFT,
+            ]);
+        });
+
+        $accounts = app(TenantManager::class)->withinTenant(
+            $company,
+            fn () => TravelCorporateAccount::factory()
+                ->count(64)
+                ->sequence(fn (\Illuminate\Database\Eloquent\Factories\Sequence $sequence) => [
+                    'name' => 'Compte pagination '.$sequence->index,
+                ])
+                ->create([
+                    'company_id' => $company->id,
+                ]),
+        );
+        $quotes = app(TenantManager::class)->withinTenant(
+            $company,
+            fn () => TravelQuote::factory()->count(65)->create([
+                'company_id' => $company->id,
+                'corporate_account_id' => $fx['account'],
+                'trip_id' => $fx['trip'],
+                'class_id' => $fx['class'],
+                'passengers_count' => 5,
+            ]),
+        );
+
+        $accountIds = [];
+        for ($page = 1; $page <= 3; $page++) {
+            $response = $this->getJson('/api/v1/travel/corporate-accounts?per_page=25&page='.$page)->assertOk();
+            $response->assertJsonPath('meta.current_page', $page)
+                ->assertJsonPath('meta.last_page', 3)
+                ->assertJsonPath('meta.per_page', 25)
+                ->assertJsonPath('meta.total', 65);
+            $response->assertJsonCount($page === 3 ? 15 : 25, 'data');
+            $accountIds = array_merge($accountIds, array_column($response->json('data'), 'id'));
+        }
+
+        $expectedAccountIds = array_merge([$fx['account']], $accounts->modelKeys());
+        sort($expectedAccountIds);
+        sort($accountIds);
+        self::assertSame($expectedAccountIds, $accountIds);
+
+        $quoteIds = [];
+        for ($page = 1; $page <= 3; $page++) {
+            $response = $this->getJson('/api/v1/travel/corporate-quotes?status=draft&per_page=25&page='.$page)->assertOk();
+            $response->assertJsonPath('meta.current_page', $page)
+                ->assertJsonPath('meta.last_page', 3)
+                ->assertJsonPath('meta.per_page', 25)
+                ->assertJsonPath('meta.total', 65);
+            $response->assertJsonCount($page === 3 ? 15 : 25, 'data');
+            $quoteIds = array_merge($quoteIds, array_column($response->json('data'), 'id'));
+        }
+
+        $expectedQuoteIds = $quotes->modelKeys();
+        sort($expectedQuoteIds);
+        sort($quoteIds);
+        self::assertSame($expectedQuoteIds, $quoteIds);
+        self::assertCount(65, array_unique($quoteIds));
+    }
+
+    public function test_corporate_account_and_quote_form_requests_require_a_manager(): void
+    {
+        /** @var Company $company */
+        $company = Company::factory()->create(['country' => 'CM', 'currency' => 'XAF']);
+        $this->activateTravel($company);
+        $this->principal($company);
+
+        $account = app(TenantManager::class)->withinTenant(
+            $company,
+            fn (): TravelCorporateAccount => TravelCorporateAccount::factory()->create([
+                'company_id' => $company->id,
+            ]),
+        );
+
+        $this->putJson('/api/v1/travel/corporate-accounts/'.$account->id, ['name' => 'Compte modifié'])
+            ->assertOk()
+            ->assertJsonPath('data.name', 'Compte modifié');
+
+        /** @var Employee $employee */
+        $employee = Employee::factory()->create([
+            'company_id' => $company->id,
+            'role' => 'employee',
+            'manager_role' => null,
+        ]);
+        Sanctum::actingAs($employee);
+
+        $this->putJson('/api/v1/travel/corporate-accounts/'.$account->id, ['name' => 'Modification interdite'])
+            ->assertForbidden();
+        $this->postJson('/api/v1/travel/corporate-accounts', [
+            'name' => 'Compte interdit',
+            'credit_limit_minor' => 100000,
+        ])->assertForbidden();
+        $this->postJson('/api/v1/travel/corporate-quotes', [])->assertForbidden();
     }
 
     public function test_quote_flow_and_group_booking_respect_quote_and_credit_limit(): void

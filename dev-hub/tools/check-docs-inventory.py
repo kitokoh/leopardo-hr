@@ -194,6 +194,11 @@ def all_docs() -> list[pathlib.Path]:
     return sorted(out)
 
 
+def budgeted_docs(docs: list[pathlib.Path]) -> list[pathlib.Path]:
+    """Return maintained Markdown; explicit archives stay in the inventory, not the budget."""
+    return [path for path in docs if classify(path)[0] != "archived"]
+
+
 def classify(path: pathlib.Path) -> tuple[str, str]:
     """(catégorie, justification)."""
     rel = path.relative_to(ROOT).as_posix()
@@ -239,7 +244,9 @@ def inventory() -> int:
 
     print("# Inventaire documentaire")
     print()
+    active = budgeted_docs(docs)
     print(f"Total `.md` : **{len(docs)}**")
+    print(f"Documents actifs comptés au budget : **{len(active)}**")
     print()
     print("| Catégorie | Nombre | Sens |")
     print("|---|---:|---|")
@@ -290,20 +297,23 @@ def check() -> int:
 
     budget = json.loads(BUDGET.read_text(encoding="utf-8"))
     docs = all_docs()
-    n = len(docs)
+    archived = [p for p in docs if classify(p)[0] == "archived"]
+    active_docs = budgeted_docs(docs)
+    n = len(active_docs)
     problems: list[str] = []
 
     if n > int(budget["max_markdown_files"]):
         problems.append(
-            f"{n} fichiers .md > budget {budget['max_markdown_files']}. "
-            "Un document ajouté doit remplacer ou archiver un document existant "
-            "(docs/archive/), sinon la documentation devient une source de "
-            "vérité concurrente — incident BRANCH_PROTECTION_REQUIRED.md."
+            f"{n} documents .md actifs > budget {budget['max_markdown_files']} "
+            f"({len(archived)} documents archivés exclus). "
+            "Un ajout doit remplacer un document actif ou archiver un document "
+            "existant (docs/archive/), sinon la documentation devient une source "
+            "de vérité concurrente — incident BRANCH_PROTECTION_REQUIRED.md."
         )
 
     # Les documents `stale` ne doivent pas croître : c'est le signe qu'on
     # archive au lieu d'empiler.
-    stale = [p for p in docs if classify(p)[0] == "stale"]
+    stale = [p for p in active_docs if classify(p)[0] == "stale"]
     if len(stale) > int(budget["max_stale_documents"]):
         problems.append(
             f"{len(stale)} documents marqués obsolètes > budget "
@@ -318,7 +328,8 @@ def check() -> int:
         return 1
 
     print(
-        f"✅ Documentation dans le budget : {n} .md (max {budget['max_markdown_files']}), "
+        f"✅ Documentation dans le budget : {n} documents actifs "
+        f"(max {budget['max_markdown_files']}; {len(archived)} archivés exclus), "
         f"{len(stale)} obsolète(s) (max {budget['max_stale_documents']})."
     )
     return 0
@@ -344,6 +355,10 @@ def self_test() -> int:
     # « placeholder » : c'est le défaut corrigé.
     expect("pas de marqueur de contenu", not hasattr(sys.modules[__name__], "STALE_MARKERS"))
     expect("inventaire généré exclu du budget", "docs/governance/DOCS_INVENTORY.md" in GENERATED_DOCS)
+    expect(
+        "archives exclues du budget actif",
+        len(budgeted_docs([ROOT / "docs/archive/__probe__.md", ROOT / "docs/__probe__.md"])) == 1,
+    )
     expect(
         "readme template iOS exclu du budget",
         is_generated(
@@ -376,7 +391,7 @@ def self_test() -> int:
     if failures:
         print(f"❌ self-test : {failures} échec(s).")
         return 1
-    print("✅ self-test : 9/9.")
+    print("✅ self-test : 10/10.")
     return 0
 
 

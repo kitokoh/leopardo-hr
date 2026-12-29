@@ -4,11 +4,8 @@ import 'package:leopardo_core/core/api/api_client.dart';
 import 'package:leopardo_core/core/theme/app_colors.dart';
 import 'package:verinox_customer/features/support/verinox_ticket_detail_sheet.dart';
 
-final customerNotificationsProvider =
-    FutureProvider.family<CustomerNotificationInbox, ApiClient>((
-      ref,
-      api,
-    ) async {
+final customerNotificationsProvider = FutureProvider.autoDispose
+    .family<CustomerNotificationInbox, ApiClient>((ref, api) async {
       final response = await api.requestWithRetry<Map<String, dynamic>>(
         '/user/notifications',
         useUserSession: true,

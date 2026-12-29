@@ -37,6 +37,9 @@ class TravelQuiz extends Model
     /** @use HasFactory<TravelQuizFactory> */
     use HasFactory;
 
+    /** The participation request carries the complete answer set in one call. */
+    public const MAX_QUESTIONS = 50;
+
     protected $table = 'travel_quizzes';
 
     /** Statut d'un quiz encore en brouillon. */

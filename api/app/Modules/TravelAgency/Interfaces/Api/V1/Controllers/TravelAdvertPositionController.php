@@ -28,10 +28,21 @@ class TravelAdvertPositionController extends Controller
         $positions = TravelAdvertPosition::query()
             ->where('company_id', $actor->company_id)
             ->orderBy('code')
-            ->get()
-            ->map(fn (TravelAdvertPosition $p) => ['id' => $p->id, 'code' => $p->code, 'label' => $p->label]);
+            ->orderBy('id')
+            ->cursorPaginate(50);
 
-        return response()->json(['data' => $positions]);
+        $data = $positions->getCollection()
+            ->map(fn (TravelAdvertPosition $p) => ['id' => $p->id, 'code' => $p->code, 'label' => $p->label])
+            ->values();
+
+        return response()->json([
+            'data' => $data,
+            'meta' => [
+                'next_cursor' => $positions->nextCursor()?->encode(),
+                'has_more' => $positions->hasMorePages(),
+                'per_page' => $positions->perPage(),
+            ],
+        ]);
     }
 
     public function store(StoreTravelAdvertPositionRequest $request): JsonResponse

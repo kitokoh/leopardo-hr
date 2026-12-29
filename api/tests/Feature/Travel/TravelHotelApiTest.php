@@ -129,6 +129,52 @@ class TravelHotelApiTest extends TestCase
         ])->assertStatus(404);
     }
 
+    public function test_hotel_room_index_paginates_all_rooms_in_stable_order(): void
+    {
+        /** @var Company $company */
+        $company = Company::factory()->create(['country' => 'CM', 'currency' => 'XAF']);
+        $this->activateTravel($company);
+        $this->principal($company);
+
+        [$hotelId, $expectedIds] = app(TenantManager::class)->withinTenant($company, function (): array {
+            $hotel = TravelHotel::factory()->create();
+            $ids = [];
+
+            for ($index = 1; $index <= 65; $index++) {
+                $room = $hotel->rooms()->create([
+                    'type_code' => 'standard',
+                    'room_number' => sprintf('R-%03d', $index),
+                    'capacity' => 2,
+                    'price_per_night_minor' => 20000,
+                    'currency' => 'XAF',
+                    'status' => 'active',
+                ]);
+                $ids[] = $room->id;
+            }
+
+            return [$hotel->id, $ids];
+        });
+
+        $pages = [];
+
+        foreach ([1, 2, 3] as $page) {
+            $response = $this->getJson("/api/v1/travel/hotels/{$hotelId}/rooms?per_page=25&page={$page}")
+                ->assertOk()
+                ->assertJsonPath('meta.current_page', $page)
+                ->assertJsonPath('meta.per_page', 25)
+                ->assertJsonPath('meta.total', 65)
+                ->assertJsonPath('meta.last_page', 3);
+            $pages[] = $response->json('data');
+        }
+
+        $this->assertCount(25, $pages[0]);
+        $this->assertCount(25, $pages[1]);
+        $this->assertCount(15, $pages[2]);
+        $ids = array_merge(...array_map(static fn (array $page): array => array_column($page, 'id'), $pages));
+        $this->assertSame($expectedIds, $ids);
+        $this->getJson("/api/v1/travel/hotels/{$hotelId}/rooms?per_page=101")->assertUnprocessable();
+    }
+
     public function test_hotels_filtered_by_city(): void
     {
         /** @var Company $company */

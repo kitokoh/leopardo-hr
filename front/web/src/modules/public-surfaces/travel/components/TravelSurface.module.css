@@ -1,0 +1,214 @@
+.content {
+  box-sizing: border-box;
+  width: min(100%, 76rem);
+  margin-inline: auto;
+  padding: clamp(1.25rem, 3vw, 2.5rem) clamp(1rem, 3vw, 2rem) 4rem;
+}
+
+.searchPanel {
+  display: grid;
+  gap: 1.1rem;
+  padding: clamp(1.1rem, 2.5vw, 1.75rem);
+  border: 1px solid color-mix(in srgb, var(--surface-primary) 20%, transparent);
+  border-radius: 1.2rem;
+  background: color-mix(in srgb, var(--surface-bg) 95%, var(--surface-fg) 5%);
+  box-shadow: 0 1rem 2.5rem color-mix(in srgb, var(--surface-primary) 8%, transparent);
+}
+
+.searchTitle {
+  margin: 0;
+  color: var(--surface-fg);
+  font-size: clamp(1.15rem, 2vw, 1.4rem);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+}
+
+.searchForm {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 0.8rem;
+}
+
+.field {
+  display: grid;
+  gap: 0.4rem;
+  min-width: 0;
+}
+
+.fieldLabel {
+  color: var(--surface-fg);
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+.select,
+.submit {
+  box-sizing: border-box;
+  min-height: 2.9rem;
+  border-radius: 0.7rem;
+  font: inherit;
+}
+
+.select {
+  width: 100%;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid color-mix(in srgb, var(--surface-muted) 43%, transparent);
+  background: var(--surface-bg);
+  color: var(--surface-fg);
+}
+
+.select:focus-visible,
+.submit:focus-visible,
+.reset:focus-visible {
+  outline: 2px solid var(--surface-primary);
+  outline-offset: 3px;
+}
+
+.submit {
+  padding: 0.65rem 1.15rem;
+  border: 1px solid var(--surface-primary);
+  background: var(--surface-primary);
+  color: var(--surface-on-primary);
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.submit:hover {
+  filter: brightness(0.94);
+}
+
+.reset {
+  align-self: center;
+  color: var(--surface-primary);
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-underline-offset: 0.2em;
+}
+
+.results {
+  margin-top: clamp(1.75rem, 4vw, 2.75rem);
+}
+
+.resultsHeading {
+  margin: 0 0 1rem;
+  color: var(--surface-fg);
+  font-size: clamp(1.3rem, 2.6vw, 1.8rem);
+  font-weight: 850;
+  letter-spacing: -0.035em;
+}
+
+.routeSummary {
+  margin: -0.45rem 0 1.1rem;
+  color: var(--surface-muted);
+  font-size: 0.95rem;
+  font-weight: 650;
+}
+
+.tripList {
+  display: grid;
+  gap: 0.8rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tripCard {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1.25rem;
+  padding: clamp(1rem, 2.2vw, 1.4rem);
+  border: 1px solid color-mix(in srgb, var(--surface-primary) 15%, transparent);
+  border-radius: 1rem;
+  background: color-mix(in srgb, var(--surface-bg) 98%, var(--surface-fg) 2%);
+  box-shadow: 0 0.35rem 1.2rem color-mix(in srgb, var(--surface-fg) 5%, transparent);
+}
+
+.tripMain {
+  min-width: 0;
+}
+
+.route {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+  color: var(--surface-fg);
+  font-size: clamp(1.05rem, 2vw, 1.25rem);
+  font-weight: 820;
+  letter-spacing: -0.02em;
+}
+
+.routeArrow {
+  flex: none;
+  color: var(--surface-primary);
+  font-size: 1rem;
+}
+
+.schedule {
+  margin-top: 0.55rem;
+  color: var(--surface-muted);
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+.tripAside {
+  display: grid;
+  justify-items: end;
+  gap: 0.55rem;
+  text-align: end;
+}
+
+.price {
+  color: var(--surface-primary);
+  font-size: clamp(1.05rem, 2vw, 1.25rem);
+  font-weight: 850;
+  font-variant-numeric: tabular-nums;
+}
+
+.tripLink {
+  color: var(--surface-primary);
+  font-size: 0.9rem;
+  font-weight: 750;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+.tripLink:hover {
+  text-decoration-thickness: 2px;
+}
+
+.tripLink:focus-visible {
+  border-radius: 0.2rem;
+  outline: 2px solid var(--surface-primary);
+  outline-offset: 3px;
+}
+
+.emptyCityList {
+  margin: 0;
+  color: var(--surface-muted);
+}
+
+@media (max-width: 42rem) {
+  .searchForm {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .submit {
+    width: 100%;
+  }
+
+  .tripCard {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.9rem;
+  }
+
+  .tripAside {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    text-align: start;
+  }
+}
