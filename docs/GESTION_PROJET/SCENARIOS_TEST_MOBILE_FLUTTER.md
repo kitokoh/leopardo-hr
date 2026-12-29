@@ -5,6 +5,17 @@
 
 ## Journal des mises à jour de surface (`front/mobile_apps/`)
 
+- **2026-12-29 (PR #10845 — historique complet des contrats RH)** — l’app
+  `leopardo_hr` demande les pages de `/me/contracts` jusqu’à `meta.last_page`
+  au lieu de considérer la première page comme tout l’historique. Le dépôt
+  vérifie la stabilité des métadonnées, refuse les doublons et un total
+  incomplet, et accepte encore la réponse complète d’une ancienne API sans
+  métadonnées. Les tests ciblés sont dans
+  `front/mobile_apps/leopardo_hr/test/repositories/repository_contract_test.dart`.
+  La mesure à retenir est le job `Analyze leopardo_hr` et la suite de tests
+  Flutter sur le SHA exact de la PR; l’essai avec un historique dépassant
+  50 contrats reste à confirmer dans une session synthétique authentifiée.
+
 - **2026-12-28 (PR #10819 — espace client Verinox et contrat de facturation)** —
   l’app `verinox_customer` et la console web partagent les règles de dates et de
   montants du workspace client. La suite `front/mobile_apps/verinox_customer/test/customer_workspace_test.dart`

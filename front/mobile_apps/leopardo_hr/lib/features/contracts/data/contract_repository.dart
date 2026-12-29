@@ -81,11 +81,9 @@ class ContractRepository {
   }
 
   List<Contract> _contractsFrom(dynamic payload) {
-    return extractDataList(payload)
-        .map((item) {
-          if (item is! Map) throw const FormatException();
-          return Contract.fromJson(item.cast<String, dynamic>());
-        })
-        .toList(growable: false);
+    return extractDataList(payload).map((item) {
+      if (item is! Map) throw const FormatException();
+      return Contract.fromJson(item.cast<String, dynamic>());
+    }).toList(growable: false);
   }
 }
