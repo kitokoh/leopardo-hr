@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { apiFetch } from '@/lib/api-client';
 import RestaurantOrderPanel from '../components/RestaurantOrderPanel';
@@ -110,6 +110,7 @@ describe('RestaurantOrderPanel (RESTO-903 #7748)', () => {
             currency: 'XAF',
             items_count: 1,
             created: true,
+            tracking_secret: 'synthetic-secret-A',
           },
         });
       }
@@ -169,6 +170,17 @@ describe('RestaurantOrderPanel (RESTO-903 #7748)', () => {
       expect(screen.getByText('2 × Burger XL')).toBeInTheDocument();
     });
 
+    expect(mockedApiFetch).toHaveBeenCalledWith(
+      '/public/restaurants/chez-fatou/orders/RST-PUB1',
+      expect.objectContaining({ headers: { 'X-Tracking-Secret': 'synthetic-secret-A' }, _cacheBust: true }),
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Actualiser' }));
+    expect(mockedApiFetch).toHaveBeenLastCalledWith(
+      '/public/restaurants/chez-fatou/orders/RST-PUB1',
+      expect.objectContaining({ headers: { 'X-Tracking-Secret': 'synthetic-secret-A' } }),
+    );
+    expect(screen.queryByText('synthetic-secret-A')).not.toBeInTheDocument();
+
     // Paiement — cash / mobile money uniquement (jamais de carte).
     expect(screen.getByRole('button', { name: 'Espèces à la réception' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Mobile money' })).toBeInTheDocument();
@@ -176,6 +188,74 @@ describe('RestaurantOrderPanel (RESTO-903 #7748)', () => {
 
     // Formulaire d'avis : order_ref pré-rempli avec la référence.
     expect(screen.getByLabelText(/Référence de commande/)).toHaveValue('RST-PUB1');
+  });
+
+  it('keeps the tracking secret on replay and ignores stale tracking responses', async () => {
+    let submissions = 0;
+    let oldResolve: ((value: Response) => void) | undefined;
+    let newReads = 0;
+    const makeOrder = (reference: string, secret: string | null) => ({
+      data: { reference, tracking_secret: secret, created: secret !== null, status: 'open',
+        order_type: 'takeaway', subtotal_minor: 3500, tax_minor: 0, total_minor: 3500,
+        currency: 'XAF', items_count: 1 },
+    });
+    const makeTrack = (reference: string, name: string) => jsonResponse({
+      data: { reference, status: 'ready', order_type: 'takeaway', subtotal_minor: 3500,
+        tax_minor: 0, total_minor: 3500, currency: 'XAF', updated_at: null,
+        items: [{ name, quantity: 1, unit_price_minor: 3500, line_total_minor: 3500 }] },
+    });
+    mockedApiFetch.mockImplementation(async (endpoint, options) => {
+      if (options?.method === 'POST') {
+        submissions++;
+        return jsonResponse(submissions === 1 ? makeOrder('ORDER-A', 'test-secret-A')
+          : submissions === 2 ? makeOrder('ORDER-A', null) : makeOrder('ORDER-B', 'test-secret-B'));
+      }
+      if (endpoint.endsWith('/ORDER-A')) {
+        expect(options?.headers).toEqual({ 'X-Tracking-Secret': 'test-secret-A' });
+        return new Promise<Response>((resolve) => { oldResolve = resolve; });
+      }
+      if (endpoint.endsWith('/ORDER-B')) {
+        expect(options?.headers).toEqual({ 'X-Tracking-Secret': 'test-secret-B' });
+        newReads++;
+        if (newReads === 1) throw Object.assign(new Error('network unavailable'), { status: 503 });
+        return makeTrack('ORDER-B', 'Current item');
+      }
+      throw new Error('Unexpected endpoint');
+    });
+    renderPanel();
+    const submit = async () => {
+      await userEvent.click(screen.getByLabelText('Ajouter Burger XL'));
+      await userEvent.click(screen.getByRole('button', { name: /Valider la commande/ }));
+    };
+    await userEvent.click(screen.getByLabelText('Ajouter Burger XL'));
+    await userEvent.type(screen.getByLabelText('Nom'), 'QA customer');
+    await userEvent.type(screen.getByLabelText(/T.l.phone/), '+12025550123');
+    await userEvent.click(screen.getByRole('button', { name: /Valider la commande/ }));
+    await screen.findByText('ORDER-A');
+    await userEvent.click(screen.getByRole('button', { name: 'Actualiser' }));
+    expect(mockedApiFetch.mock.calls.filter(([endpoint]) => endpoint.endsWith('/ORDER-A'))).toHaveLength(1);
+    await submit();
+    await waitFor(() => expect(submissions).toBe(2));
+    await waitFor(() => {
+      const reads = mockedApiFetch.mock.calls.filter(([endpoint]) => endpoint.endsWith('/ORDER-A'));
+      expect(reads).toHaveLength(2);
+      expect(reads.every(([, options]) =>
+        (options?.headers as Record<string, string>)?.['X-Tracking-Secret'] === 'test-secret-A',
+      )).toBe(true);
+    });
+    await submit();
+    await screen.findByText('ORDER-B');
+    expect(await screen.findByRole('alert')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Actualiser' }));
+    await screen.findByText('1 × Current item');
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(mockedApiFetch).toHaveBeenLastCalledWith(
+      '/public/restaurants/chez-fatou/orders/ORDER-B',
+      expect.objectContaining({ headers: { 'X-Tracking-Secret': 'test-secret-B' } }),
+    );
+    await act(async () => { oldResolve?.(makeTrack('ORDER-A', 'Old item')); });
+    expect(screen.queryByText('1 × Old item')).not.toBeInTheDocument();
+    expect(screen.getByText('1 × Current item')).toBeInTheDocument();
   });
 
   it('exige nom et téléphone avant de commander', async () => {
