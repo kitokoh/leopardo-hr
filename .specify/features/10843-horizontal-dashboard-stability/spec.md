@@ -1,8 +1,8 @@
 # Feature Specification: Parcours horizontaux fiables du dashboard
 
-**Feature Branch**: `fix/horizontal-activation`  
-**Created**: 2026-12-29  
-**Status**: In Progress  
+**Feature Branch**: `fix/horizontal-activation`
+**Created**: 2026-12-29
+**Status**: In Progress
 **Issue**: #10843
 
 ## Problème
