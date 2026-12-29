@@ -1,5 +1,7 @@
 ﻿'use client';
 
+import { moduleMessages, requireRows } from '@/lib/module-responses';
+
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import { ApiError, apiFetch } from '@/lib/api-client';
@@ -88,7 +90,7 @@ export default function MarketingPage() {
     try {
       const res = await apiFetch(`/marketing/social-posts?per_page=15&page=${targetPage}`);
       const payload = (await res.json()) as SocialPostsPayload;
-      const nextPosts = Array.isArray(payload.data) ? payload.data : [];
+      const nextPosts = requireRows(payload.data);
       setPosts((prev) => (append ? [...prev, ...nextPosts] : nextPosts));
       setPage(payload.meta?.current_page ?? targetPage);
       setLastPage(payload.meta?.last_page ?? targetPage);
@@ -309,7 +311,7 @@ export default function MarketingPage() {
                 <div className={`mb-3 inline-flex h-10 w-10 items-center justify-center rounded-xl ${stat.accent}`}>
                   <stat.icon className="h-5 w-5" />
                 </div>
-                <p className="text-2xl font-black text-slate-950">{stat.value}</p>
+                <p className="text-2xl font-black text-slate-950">{postsError || (postsLoading && !posts.length) ? '—' : stat.value}</p>
                 <p className="text-xs font-bold uppercase tracking-widest text-slate-500">{stat.label}</p>
               </motion.div>
             ))}
@@ -384,13 +386,14 @@ export default function MarketingPage() {
             <div className="border-b border-app-border px-6 py-4">
               <h2 className="text-sm font-bold uppercase tracking-wider text-slate-800">Publications</h2>
             </div>
+            {canLoadMore && <p className="px-6 py-2 text-sm">{moduleMessages[locale].partial}</p>}
             {postsError ? (
               <div className="px-6 py-4 text-sm text-red-700">{postsError}</div>
             ) : null}
             <div className="divide-y divide-app-border">
               {postsLoading && posts.length === 0 ? (
                 <div className="px-6 py-8 text-sm text-slate-500">Chargement des publications...</div>
-              ) : posts.length === 0 ? (
+              ) : postsError && !posts.length ? null : posts.length === 0 ? (
                 <div className="px-6 py-8 text-sm text-slate-500">Aucune publication pour le moment.</div>
               ) : (
                 posts.map((post) => (

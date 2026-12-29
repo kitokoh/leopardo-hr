@@ -8,7 +8,7 @@ import { apiFetch } from '@/lib/api-client';
 import { t as i18nT } from '@/lib/i18n/locale-catalog';
 import { clearTenantBrandingCache, readCachedTenantBranding, storeTenantBranding, TENANT_BRANDING_EVENT, type TenantBranding } from '@/lib/tenant-branding';
 import { trackClientEvent } from '@/lib/client-analytics';
-import { getClientModuleAccess, getModuleAccessForPath, getSidebarSections, mergeActivationSurface, sessionModuleSignature, type ClientModuleAccess } from '@/lib/client-features';
+import { MODULE_ACCESS_UPDATED, getClientModuleAccess, getModuleAccessForPath, getSidebarSections, mergeActivationSurface, sessionModuleSignature, type ClientModuleAccess } from '@/lib/client-features';
 import { buildBusinessRail, buildDashboardNav, toNavModules } from '@/lib/dashboard-nav';
 import {
   applyDocumentLocale,
@@ -474,7 +474,16 @@ export default function DashboardLayout({
 
     let cancelled = false;
 
+    let activationRevision = 0;
+    const onActivation = () => {
+      const latest = getStoredUser();
+      const current = userRef.current;
+      if (!latest || !current || latest.id !== current.id || latest.company?.id !== current.company?.id) return;
+      activationRevision++;
+      setUserOverride(latest);
+    };
     const refreshSession = async () => {
+      const revision = activationRevision;
       if (Date.now() - lastSessionRefreshRef.current < SESSION_REFRESH_MIN_INTERVAL_MS) {
         return;
       }
@@ -488,7 +497,7 @@ export default function DashboardLayout({
 
         const payload = await response.json() as { data?: StoredAuthUser };
         const current = userRef.current;
-        if (cancelled || !payload.data || !current) {
+        if (cancelled || revision !== activationRevision || !payload.data || !current) {
           return;
         }
 
@@ -510,10 +519,12 @@ export default function DashboardLayout({
       void refreshSession();
     };
 
+    window.addEventListener(MODULE_ACCESS_UPDATED, onActivation);
     window.addEventListener('focus', onFocus);
 
     return () => {
       cancelled = true;
+      window.removeEventListener(MODULE_ACCESS_UPDATED, onActivation);
       window.removeEventListener('focus', onFocus);
     };
   }, [mounted]);

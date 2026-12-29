@@ -114,6 +114,12 @@ Toutes les évolutions notables de ce projet sont documentées dans ce fichier.
 - #10718 (tranche) — Le compte Gvoyage expose les pages de réservations avec un ordre stable par date et ID; son interface permet de parcourir tout l’historique sans masquer les pages suivantes.
 - #10718 (tranche) — L’historique des réimpressions de billets est paginé en SQL (25 par défaut, 100 maximum), trié par ID décroissant et scoppé à la société; le compteur de réimpressions reste global et le test couvre 65 événements sans perte.
 
+### Dashboard professionnel — parcours horizontaux
+
+- Les listes des contrats, formations et sessions contrôlent les métadonnées de pagination et permettent de charger les pages suivantes sans doublons silencieux; les sessions de formation sont triées de façon stable et exposent le nombre d’inscriptions non annulées sans charger les dossiers des inscrits.
+- Les exports RH utilisent des colonnes explicitement autorisées, des en-têtes localisés en français, anglais, arabe et turc, et une protection contre les formules de tableur.
+- Les parcours du dashboard distinguent une erreur de lecture d’une liste vide et valident les réponses avant d’afficher des indicateurs ou de lancer un téléchargement.
+
 ### Administration plateforme mobile
 
 - L’application Super Admin mobile permet de consulter, configurer et tester les passerelles Stripe/Chargily et les connecteurs de plateforme; les secrets restent masqués et l’activation d’un connecteur attend un test réussi.

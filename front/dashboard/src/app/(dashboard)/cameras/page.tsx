@@ -1,5 +1,7 @@
 'use client';
 
+import { requireRows } from '@/lib/module-responses';
+
 import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
 import { Cctv, MapPin, Plus, RefreshCw, ShieldAlert } from 'lucide-react';
@@ -84,7 +86,7 @@ export default function CamerasPage() {
     try {
       const res = await apiFetch('/cameras?per_page=100', { _cacheBust: true });
       const json = (await res.json()) as { data?: Camera[]; plan_limit?: PlanLimit };
-      setCameras(Array.isArray(json.data) ? json.data : []);
+      setCameras(requireRows(json.data));
       setPlanLimit(json.plan_limit ?? null);
     } catch (err) {
       if (err instanceof ApiError && err.status === 403) {
@@ -154,10 +156,10 @@ export default function CamerasPage() {
         body: JSON.stringify({ rtsp_url: rtspUrl.trim() }),
         _idempotent: false,
       });
-      const json = (await res.json()) as { ok?: boolean; error?: string; skipped?: boolean };
-      if (json.ok === false) {
+      const json = (await res.json()) as { ok?: boolean; error?: string; data?: { ok?: boolean; skipped?: boolean }; skipped?: boolean };
+      if (json.ok === false || (json.data ?? json).ok !== true) {
         setTestResult({ tone: 'error', key: testFailureKey(json.error, res.status) });
-      } else if (json.skipped === true) {
+      } else if (json.data?.skipped === true || json.skipped === true) {
         setTestResult({ tone: 'warning', key: 'cameras.testSkipped' });
       } else {
         setTestResult({ tone: 'success', key: 'cameras.testOk' });
@@ -262,6 +264,7 @@ export default function CamerasPage() {
             </Field>
             <Field label={t(locale, 'cameras.rtspUrl')} hint={t(locale, 'cameras.rtspHint')}>
               <TextInput
+                disabled={testing}
                 value={rtspUrl}
                 onChange={(e) => { setRtspUrl(e.target.value); setTestResult(null); }}
                 aria-label={t(locale, 'cameras.rtspUrl')}

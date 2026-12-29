@@ -69,6 +69,7 @@ on:
       - "api/app/Core/Tenant/Domain/Models/Company.php"
       - "api/config/feature-flags.php"
       - "front/web/src/lib/client-features.ts"
+      - "front/dashboard/src/lib/client-features.ts"
       - "dev-hub/tools/check-horizontal-tools-parity.mjs"
       # --- migration-duplication-guard ---
       - "api/database/migrations/**"
@@ -157,6 +158,7 @@ on:
       - "dev-hub/tools/check-front-shared-parity.sh"
       - "api/app/Core/Tenant/Domain/Models/Company.php"
       - "front/web/src/lib/client-features.ts"
+      - "front/dashboard/src/lib/client-features.ts"
       - "api/database/migrations/**"
       - "api/app/**"
       - "api/routes/**"
@@ -348,6 +350,7 @@ jobs:
               - "api/app/Core/Tenant/Domain/Models/Company.php"
               - "api/config/feature-flags.php"
               - "front/web/src/lib/client-features.ts"
+              - "front/dashboard/src/lib/client-features.ts"
               - "dev-hub/tools/check-horizontal-tools-parity.mjs"
               - ".github/workflows/guards-fast.yml"
             migrations:

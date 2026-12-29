@@ -74641,9 +74641,53 @@ paths:
         required: true
         schema:
           type: integer
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
+      - name: per_page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 20
       responses:
         '200':
-          description: Liste des sessions
+          description: Liste paginée et triée par date de début décroissante, puis identifiant décroissant. Chaque session inclut enrollments_count (inscriptions non annulées), sans charger la collection enrollments.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/TrainingSession'
+                  links:
+                    type: object
+                    properties:
+                      first:
+                        type: string
+                        nullable: true
+                      last:
+                        type: string
+                        nullable: true
+                      prev:
+                        type: string
+                        nullable: true
+                      next:
+                        type: string
+                        nullable: true
+                  meta:
+                    $ref: '#/components/schemas/PaginationMeta'
         '401':
           $ref: '#/components/responses/Error401'
     post:
@@ -98335,7 +98379,7 @@ components:
           nullable: true
     TrainingSession:
       type: object
-      description: Session de formation (TrainingSessionResource) — liste globale GET /training/sessions.
+      description: Session de formation (TrainingSessionResource); les listes de sessions de cours incluent enrollments_count sans inclure enrollments.
       properties:
         id:
           type: integer
@@ -98363,6 +98407,11 @@ components:
         notes:
           type: string
           nullable: true
+        enrollments_count:
+          type: integer
+          minimum: 0
+          readOnly: true
+          description: Présent dans les listes qui calculent les inscriptions; exclut les inscriptions annulées.
         trainer:
           type: object
           nullable: true

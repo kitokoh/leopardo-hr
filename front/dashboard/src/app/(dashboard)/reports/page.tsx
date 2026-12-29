@@ -1,5 +1,8 @@
 ﻿'use client';
 
+import { reportCsv } from '@/lib/report-csv';
+import { moduleMessages, pdfBlob } from '@/lib/module-responses';
+
 import { useState, useCallback } from 'react';
 import { motion } from 'framer-motion';
 import { apiFetch } from '@/lib/api-client';
@@ -26,7 +29,6 @@ interface ReportConfig {
   color: string;
   endpoint: string;
   params: { key: string; label: string; type: string }[];
-  /** True when the backend renders a real PDF for this report (format=pdf). Otherwise the raw JSON data is exported as a .json file. */
   supportsPdf?: boolean;
   /** Build the querystring from the collected param values (defaults to simple key=value join). */
   buildQuery?: (values: Record<string, string>) => string;
@@ -117,11 +119,13 @@ function getReports(locale: AppLocale): ReportConfig[] {
 export default function ReportsPage() {
   const locale = useSyncExternalStore<AppLocale>(() => () => {}, getPreferredLocale, () => 'fr');
   const reports = getReports(locale);
+  const [formats, setFormats] = useState<Record<string, 'csv' | 'json'>>({});
   const [generating, setGenerating] = useState<string | null>(null);
   const [params, setParams] = useState<Record<string, Record<string, string>>>({});
   const [results, setResults] = useState<Record<string, { ok: boolean; message: string }>>({});
 
   const updateParam = (reportId: string, key: string, value: string) => {
+    setResults(prev => { const next = { ...prev }; delete next[reportId]; return next; });
     setParams(prev => ({
       ...prev,
       [reportId]: { ...(prev[reportId] || {}), [key]: value },
@@ -137,34 +141,37 @@ export default function ReportsPage() {
         ? report.buildQuery(queryParams)
         : Object.entries(queryParams).filter(([, v]) => v).map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join('&');
       const url = `${report.endpoint}${qs ? `?${qs}` : ''}`;
-      const res = await apiFetch(url);
+      const res = await apiFetch(url, { _cacheBust: true });
 
       let blob: Blob;
       let extension: string;
       if (report.supportsPdf) {
         // Backend renders a real PDF for this report.
-        blob = await res.blob();
+        blob = await pdfBlob(res);
         extension = 'pdf';
       } else {
-        // Backend returns JSON only (no PDF renderer exists for this report yet);
-        // export the raw data as pretty-printed JSON instead of faking a PDF download.
         const json = await res.json();
-        blob = new Blob([JSON.stringify(json, null, 2)], { type: 'application/json' });
-        extension = 'json';
+        if (!json?.data || typeof json.data !== 'object' || json.error || json.success === false || json.ok === false) {
+          throw new Error('Invalid report response');
+        }
+        extension = formats[report.id] ?? 'csv';
+        blob = extension === 'csv'
+          ? new Blob([reportCsv(report.id, json.data, locale)], { type: 'text/csv;charset=utf-8' })
+          : new Blob([JSON.stringify(json, null, 2)], { type: 'application/json' });
       }
       const downloadUrl = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = downloadUrl;
       a.download = `${report.id}-${new Date().toISOString().slice(0, 10)}.${extension}`;
       a.click();
-      URL.revokeObjectURL(downloadUrl);
-      setResults(prev => ({ ...prev, [report.id]: { ok: true, message: i18nT(locale, 'reports.success') } }));
+      window.setTimeout(() => URL.revokeObjectURL(downloadUrl), 1000);
+      setResults(prev => ({ ...prev, [report.id]: { ok: true, message: moduleMessages[locale].download } }));
     } catch {
       setResults(prev => ({ ...prev, [report.id]: { ok: false, message: i18nT(locale, 'reports.error') } }));
     } finally {
       setGenerating(null);
     }
-  }, [params, locale]);
+  }, [params, locale, formats]);
 
   return (
     <ModulePageShell
@@ -194,8 +201,10 @@ export default function ReportsPage() {
             <div className="mb-4 flex-1 space-y-2">
               {report.params.map(p => (
                 <div key={p.key}>
-                  <label className="mb-1 block text-xs font-bold uppercase tracking-wider text-slate-500">{p.label}</label>
+                  <label htmlFor={report.id + p.key} className="mb-1 block text-xs font-bold uppercase tracking-wider text-slate-500">{p.label}</label>
                   <input
+                    id={report.id + p.key}
+                    disabled={generating === report.id}
                     type={p.type}
                     value={params[report.id]?.[p.key] || ''}
                     onChange={e => updateParam(report.id, p.key, e.target.value)}
@@ -205,15 +214,31 @@ export default function ReportsPage() {
               ))}
             </div>
 
+            <div className="mb-3 flex justify-end gap-2" role="group" aria-label={report.title}>
+              {report.supportsPdf ? <span className="text-xs font-bold text-slate-600">PDF</span> :
+                (['csv', 'json'] as const).map(format => (
+                  <button
+                    key={format}
+                    type="button"
+                    disabled={generating === report.id}
+                    aria-pressed={(formats[report.id] ?? 'csv') === format}
+                    className="rounded-lg border px-3 py-1 text-xs font-bold text-slate-600 aria-pressed:border-emerald-600 aria-pressed:bg-emerald-50 aria-pressed:text-emerald-800"
+                    onClick={() => {
+                      setFormats(prev => ({ ...prev, [report.id]: format }));
+                      setResults(prev => { const next = { ...prev }; delete next[report.id]; return next; });
+                    }}
+                  >{format.toUpperCase()}</button>
+                ))}
+            </div>
             <button
-              onClick={() => generateReport(report)}
-              disabled={generating === report.id}
+              onClick={() => void generateReport(report)}
+              disabled={generating !== null}
               className="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-bold text-white transition-colors hover:bg-emerald-700 disabled:opacity-50"
             >
               {generating === report.id ? (
                 <>
                   <BarChart3 className="h-4 w-4 animate-spin" />
-                  Generation...
+                  {moduleMessages[locale].loading}
                 </>
               ) : (
                 <>
@@ -224,7 +249,7 @@ export default function ReportsPage() {
             </button>
 
             {results[report.id] && (
-              <p className={`mt-2 text-xs font-medium ${results[report.id].ok ? 'text-emerald-700' : 'text-red-500'}`}>
+              <p role={results[report.id].ok ? 'status' : 'alert'} className={`mt-2 text-xs font-medium ${results[report.id].ok ? 'text-emerald-700' : 'text-red-500'}`}>
                 {results[report.id].message}
               </p>
             )}

@@ -96,6 +96,7 @@ export type CopyTree = {
     activate: string;
     activating: string;
     activateError: string;
+    activationUnconfirmed: string;
     recent_activity: string;
     noNotifications: string;
     managePreferences: string;
@@ -810,6 +811,7 @@ const copy: Record<AppLocale, CopyTree> = {
       activate: 'Activer',
       activating: 'Activation…',
       activateError: "L'activation a échoué. Réessayez.",
+      activationUnconfirmed: 'Activation non confirmée. Actualisez la page pour vérifier vos accès.',
       recent_activity: 'Activité récente',
       noNotifications: 'Aucune notification récente.',
       managePreferences: 'Gérer mes préférences',
@@ -1553,6 +1555,7 @@ const copy: Record<AppLocale, CopyTree> = {
       activate: 'تفعيل',
       activating: 'جارٍ التفعيل…',
       activateError: 'فشل التفعيل. يرجى المحاولة مرة أخرى.',
+      activationUnconfirmed: 'تعذر تأكيد التفعيل. حدّث الصفحة للتحقق من صلاحياتك.',
       recent_activity: 'النشاط الأخير',
       noNotifications: 'لا توجد إشعارات حديثة.',
       managePreferences: 'إدارة تفضيلاتي',
@@ -2292,6 +2295,7 @@ const copy: Record<AppLocale, CopyTree> = {
       activate: 'Etkinleştir',
       activating: 'Etkinleştiriliyor…',
       activateError: 'Etkinleştirme başarısız oldu. Tekrar deneyin.',
+      activationUnconfirmed: 'Etkinleştirme doğrulanamadı. Erişiminizi kontrol etmek için sayfayı yenileyin.',
       recent_activity: 'Son etkinlik',
       noNotifications: 'Yeni bildirim yok.',
       managePreferences: 'Tercihlerimi yönet',
@@ -3031,6 +3035,7 @@ const copy: Record<AppLocale, CopyTree> = {
       activate: 'Activate',
       activating: 'Activating…',
       activateError: 'Activation failed. Please try again.',
+      activationUnconfirmed: 'Activation unconfirmed. Refresh the page to check your access.',
       recent_activity: 'Recent activity',
       noNotifications: 'No recent notifications.',
       managePreferences: 'Manage my preferences',

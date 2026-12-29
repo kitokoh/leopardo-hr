@@ -43,7 +43,18 @@ export function WeeklyReportCard() {
     try {
       const res = await apiFetch('/marketing/reports/weekly');
       const payload = (await res.json()) as WeeklyReportPayload;
-      setReport(payload.data ?? null);
+      const report = payload.data;
+      if (report != null) {
+        const stats = report.stats;
+        if (!stats || ![stats.posts_published, stats.posts_failed, stats.posts_scheduled_upcoming]
+          .every(value => Number.isInteger(value) && value >= 0)
+          || !stats.publications_by_platform || typeof stats.publications_by_platform !== 'object'
+          || !Object.values(stats.publications_by_platform).every(value => Number.isInteger(value) && value >= 0)
+          || typeof report.summary !== 'string') {
+          throw new Error('Invalid weekly report');
+        }
+      }
+      setReport(report ?? null);
     } catch (err) {
       setError(err instanceof ApiError ? err.message : t(locale, 'marketing.weeklyReportLoadError'));
     } finally {

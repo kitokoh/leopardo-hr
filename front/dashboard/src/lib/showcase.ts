@@ -11,6 +11,7 @@
  * la crée en 1 clic, idempotent).
  */
 
+import { requireRows } from './module-responses';
 import { apiFetch } from '@/lib/api-client';
 
 export type ShowcaseStatus = 'draft' | 'published';
@@ -68,7 +69,9 @@ export const SHOWCASE_THEMES: { id: string; label: string; description: string }
 ];
 
 async function readJson<T>(response: Response): Promise<T> {
-  return (await response.json()) as T;
+  const payload = await response.json();
+  if (!payload?.data || typeof payload.data !== 'object') throw new Error('Invalid showcase response');
+  return payload as T;
 }
 
 /**
@@ -79,7 +82,8 @@ export async function fetchShowcase(): Promise<Showcase | null> {
   try {
     const response = await apiFetch('/showcase');
     const payload = await readJson<{ data: Showcase }>(response);
-    return payload.data ?? null;
+    if (!payload.data.slug) throw new Error('Missing showcase slug');
+    return payload.data;
   } catch (error) {
     if ((error as { status?: number }).status === 404) {
       return null;
@@ -112,12 +116,14 @@ export async function updateShowcaseSettings(input: {
 export async function publishShowcase(): Promise<Showcase> {
   const response = await apiFetch('/showcase/publish', { method: 'POST' });
   const payload = await readJson<{ data: Showcase }>(response);
+  if (payload.data.status !== 'published') throw new Error('Publication not confirmed');
   return payload.data;
 }
 
 export async function unpublishShowcase(): Promise<Showcase> {
   const response = await apiFetch('/showcase/unpublish', { method: 'POST' });
   const payload = await readJson<{ data: Showcase }>(response);
+  if (payload.data.status !== 'draft') throw new Error('Unpublishing not confirmed');
   return payload.data;
 }
 
@@ -125,13 +131,14 @@ export async function unpublishShowcase(): Promise<Showcase> {
 export async function issueShowcasePreviewToken(): Promise<ShowcasePreviewToken> {
   const response = await apiFetch('/showcase/preview-token', { method: 'POST' });
   const payload = await readJson<{ data: ShowcasePreviewToken }>(response);
+  if (!payload.data.preview_token?.trim()) throw new Error('Missing preview token');
   return payload.data;
 }
 
 export async function listShowcaseSections(): Promise<ShowcaseSection[]> {
   const response = await apiFetch('/showcase/sections');
   const payload = await readJson<{ data: ShowcaseSection[] }>(response);
-  return payload.data ?? [];
+  return requireRows(payload.data);
 }
 
 export async function createShowcaseSection(

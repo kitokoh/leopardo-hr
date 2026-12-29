@@ -2,6 +2,7 @@ import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { apiFetch } from '@/lib/api-client';
 import { SIDEBAR_GROUPS_STORAGE_KEY } from '@/components/layout/Sidebar';
+import ModulesPage from '../modules/page';
 import DashboardLayout from '../layout';
 
 /**
@@ -219,4 +220,17 @@ describe('Sidebar unifiée — module en essai visible comme tel (#8028)', () =>
 
     expect(within(sidebar).queryByTestId('sidebar-module-trial-badge')).not.toBeInTheDocument();
   });
+});
+
+it('ajoute Rapports au menu dès la confirmation sans reconnexion', async () => {
+  mockPathname = '/modules';
+  sessionUser = { ...baseUser, company: { ...baseUser.company, modules: { reports: false } } };
+  localStorage.setItem('auth_user', JSON.stringify(sessionUser));
+  render(<DashboardLayout><ModulesPage /></DashboardLayout>);
+  const sidebar = await screen.findByTestId('dashboard-sidebar');
+  const button = await screen.findByTestId('activate-module-reports');
+  expect(sidebar.querySelector('a[href="/reports"]')).toBeNull();
+  sessionUser = { ...baseUser, company: { ...baseUser.company, modules: { reports: true } } };
+  await userEvent.click(button);
+  await waitFor(() => expect(sidebar.querySelector('a[href="/reports"]')).toBeInTheDocument());
 });

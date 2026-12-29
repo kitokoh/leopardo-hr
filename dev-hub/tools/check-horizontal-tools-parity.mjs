@@ -39,7 +39,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 
 const API_MODEL = 'api/app/Core/Tenant/Domain/Models/Company.php';
-const FRONT_CATALOG = 'front/web/src/lib/client-features.ts';
+const FRONT_CATALOGS = ['front/web/src/lib/client-features.ts', 'front/dashboard/src/lib/client-features.ts'];
 const FEATURE_FLAGS = 'api/config/feature-flags.php';
 
 /** Extrait les chaînes `'clé'` d'un littéral de tableau PHP `const NAME = [...]`. */
@@ -110,9 +110,16 @@ function fail(message) {
 
 export function check({ root = ROOT } = {}) {
   const api = readFileSync(resolve(root, API_MODEL), 'utf8');
-  const front = readFileSync(resolve(root, FRONT_CATALOG), 'utf8');
   const flags = readFileSync(resolve(root, FEATURE_FLAGS), 'utf8');
 
+  const results = FRONT_CATALOGS.map((path) => {
+    const result = checkCatalog(api, readFileSync(resolve(root, path), 'utf8'), flags);
+    return { ...result, problems: result.problems.map((message) => path + ' - ' + message) };
+  });
+  return { ...results[0], problems: results.flatMap((result) => result.problems) };
+}
+
+function checkCatalog(api, front, flags) {
   const horizontalTools = phpArrayKeys(api, 'HORIZONTAL_TOOLS');
   const teamTools = phpArrayKeys(api, 'TEAM_TOOLS');
   const mirrors = phpMapEntries(api, 'HORIZONTAL_TOOL_FEATURES');
@@ -188,27 +195,17 @@ function selfTest() {
     },
   ];
 
+  const valid = fixtures[1];
+  fixtures.push(
+    { ...valid, label: 'outil web refusé par le serveur', front: valid.front.replace("  'crm',", "  'crm', 'extra',"), expectProblem: /extra/ },
+    { ...valid, label: 'cible absente', front: valid.front.replace("href: '/crm'", "href: ''"), expectProblem: /href/ },
+    { ...valid, label: 'flag absent', flags: '', expectProblem: /flag miroir/ },
+    { ...valid, label: 'doublon', front: valid.front.replace("  'crm',", "  'crm', 'crm',"), expectProblem: /doublons/ },
+  );
+
   let failed = 0;
   for (const fixture of fixtures) {
-    const horizontalTools = phpArrayKeys(fixture.api, 'HORIZONTAL_TOOLS');
-    const selfActivable = tsArrayKeys(fixture.front, 'SELF_ACTIVATABLE_MODULE_KEYS');
-    const catalog = tsCatalogEntries(fixture.front);
-    const mirrors = phpMapEntries(fixture.api, 'HORIZONTAL_TOOL_FEATURES');
-
-    const problems = [];
-    const apiSet = new Set(horizontalTools);
-    for (const key of apiSet) {
-      if (!new Set(selfActivable).has(key)) problems.push(`« ${key} » activable côté API mais absent du web`);
-    }
-    for (const key of apiSet) {
-      const entry = catalog.get(key);
-      if (!entry) problems.push(`« ${key} » absent de CLIENT_MODULES`);
-      else if (!entry.hasHref) problems.push(`« ${key} » sans href`);
-    }
-    for (const [key, flag] of mirrors) {
-      if (!new RegExp(`'${flag}'\\s*=>`).test(fixture.flags)) problems.push(`flag fantôme ${flag}`);
-    }
-
+    const { problems } = checkCatalog(fixture.api, fixture.front, fixture.flags);
     const matched = fixture.expectProblem
       ? problems.some((p) => fixture.expectProblem.test(p))
       : problems.length === 0;
@@ -223,7 +220,7 @@ function selfTest() {
   return failed === 0 ? 0 : 1;
 }
 
-const isMain = process.argv[1] && import.meta.url.endsWith(process.argv[1].split('/').pop());
+const isMain = process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1]);
 if (isMain) {
   if (process.argv.includes('--self-test')) {
     process.exit(selfTest());
@@ -243,5 +240,5 @@ if (isMain) {
     process.exit(1);
   }
 
-  console.log(`OK — ${result.horizontalTools.length} outils horizontaux déclarés de façon symétrique (API ↔ web), tous avec une cible de navigation.`);
+  console.log(`OK — ${result.horizontalTools.length} outils horizontaux déclarés dans l’API, le web et le tableau de bord, tous avec une cible de navigation.`);
 }

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Modules\HR\Interfaces\Api\V1\Controllers;
 
-use App\Shared\Support\Pagination;
 use App\Core\Auth\Domain\Models\Employee;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Api\V1\TrainingCourseResource;
@@ -19,6 +18,7 @@ use App\Modules\HR\Interfaces\Api\V1\Requests\StoreTrainingSessionRequest;
 use App\Modules\HR\Interfaces\Api\V1\Requests\UpdateTrainingCourseRequest;
 use App\Modules\HR\Interfaces\Api\V1\Requests\UpdateTrainingEnrollmentRequest;
 use App\Modules\HR\Interfaces\Api\V1\Requests\UpdateTrainingSessionRequest;
+use App\Shared\Support\Pagination;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -130,7 +130,9 @@ class TrainingController extends Controller
         return TrainingSessionResource::collection(
             $trainingCourse->sessions()
                 ->with('trainer:id,first_name,last_name')
+                ->withCount(['enrollments' => static fn ($query) => $query->where('status', '!=', 'cancelled')])
                 ->orderByDesc('start_date')
+                ->orderByDesc('id')
                 ->paginate(Pagination::perPage($request, 20))
         )
             ->response();
