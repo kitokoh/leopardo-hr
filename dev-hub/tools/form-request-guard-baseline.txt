@@ -174,9 +174,9 @@ api/app/Modules/HR/Interfaces/Api/V1/Controllers/CompanyIntegrationRequestContro
 api/app/Modules/HR/Interfaces/Api/V1/Controllers/CompanyProfileController.php:50
 api/app/Modules/HR/Interfaces/Api/V1/Controllers/ContractController.php:152
 api/app/Modules/HR/Interfaces/Api/V1/Controllers/ContractController.php:212
-api/app/Modules/HR/Interfaces/Api/V1/Controllers/ContractController.php:302
-api/app/Modules/HR/Interfaces/Api/V1/Controllers/ContractController.php:372
-api/app/Modules/HR/Interfaces/Api/V1/Controllers/ContractController.php:399
+api/app/Modules/HR/Interfaces/Api/V1/Controllers/ContractController.php:307
+api/app/Modules/HR/Interfaces/Api/V1/Controllers/ContractController.php:377
+api/app/Modules/HR/Interfaces/Api/V1/Controllers/ContractController.php:404
 api/app/Modules/HR/Interfaces/Api/V1/Controllers/ContractController.php:58
 api/app/Modules/HR/Interfaces/Api/V1/Controllers/EmployeeImportController.php:28
 api/app/Modules/HR/Interfaces/Api/V1/Controllers/ExportController.php:217
