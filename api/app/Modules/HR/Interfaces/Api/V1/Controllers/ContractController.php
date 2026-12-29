@@ -419,12 +419,17 @@ class ContractController extends Controller
         /** @var Employee $actor */
         $actor = $request->user();
 
-        $contracts = Contract::query()
+        $query = Contract::query()
             ->where('company_id', $actor->company_id)
             ->where('employee_id', $actor->id)
             ->with(['department:id,name', 'position:id,name'])
             ->orderByDesc('start_date')
-            ->get();
+            ->orderByDesc('id');
+
+        // Keep the legacy full history unless the client explicitly requests pages.
+        $contracts = $request->query('page') !== null
+            ? $query->paginate(max(1, min(100, $request->integer('per_page', 50))))
+            : $query->get();
 
         return ContractResource::collection($contracts)->response();
     }

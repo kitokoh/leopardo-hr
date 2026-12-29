@@ -124,6 +124,7 @@ Toutes les évolutions notables de ce projet sont documentées dans ce fichier.
 - Les listes des contrats, formations et sessions contrôlent les métadonnées de pagination et permettent de charger les pages suivantes sans doublons silencieux; les sessions de formation sont triées de façon stable et exposent le nombre d’inscriptions non annulées sans charger les dossiers des inscrits.
 - Les exports RH utilisent des colonnes explicitement autorisées, des en-têtes localisés en français, anglais, arabe et turc, et une protection contre les formules de tableur.
 - Le rapport d’échéance des contrats parcourt toutes les pages avant l’export; l’API n’active cette pagination que si `page` est fourni et garde la réponse historique complète pour les autres clients (#10718, tranche).
+- `GET /me/contracts` propose aussi une pagination opt-in; le client RH mobile lit toutes les pages et refuse un total incohérent, tandis que les clients sans `page` gardent la collection historique complète (#10718, tranche).
 - Les parcours du dashboard distinguent une erreur de lecture d’une liste vide et valident les réponses avant d’afficher des indicateurs ou de lancer un téléchargement.
 
 ### Administration plateforme mobile

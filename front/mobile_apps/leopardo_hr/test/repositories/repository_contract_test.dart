@@ -20,107 +20,145 @@ class RecordingInterceptor extends Interceptor {
   void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
     this.options.add(options);
     requests.add('${options.method} ${options.path}');
-    final responseData = options.method == 'POST' &&
-            options.path == '/employees'
-        ? {
-            'data': {
-              'id': 44,
-              'first_name': 'Amina',
-              'last_name': 'Benali',
-              'email': 'amina@example.test',
-              'status': 'active',
-            },
-          }
-        : options.method == 'POST' && options.path == '/salary-advances'
+    final responseData =
+        options.method == 'POST' && options.path == '/employees'
             ? {
-                'data': {
-                  'id': 12,
-                  'employee_id': 44,
-                  'status': 'pending',
-                  'amount': 30000,
-                  'reason': 'Besoin familial',
-                  'repayment_months': 3,
-                },
-              }
+              'data': {
+                'id': 44,
+                'first_name': 'Amina',
+                'last_name': 'Benali',
+                'email': 'amina@example.test',
+                'status': 'active',
+              },
+            }
+            : options.method == 'POST' && options.path == '/salary-advances'
+            ? {
+              'data': {
+                'id': 12,
+                'employee_id': 44,
+                'status': 'pending',
+                'amount': 30000,
+                'reason': 'Besoin familial',
+                'repayment_months': 3,
+              },
+            }
             : options.method == 'DELETE' &&
-                    options.path == '/salary-advances/12'
-                ? {
-                    'data': {
-                      'id': 12,
-                      'employee_id': 44,
-                      'status': 'cancelled',
-                      'amount': 30000,
-                    },
-                  }
-                : options.method == 'DELETE' && options.path == '/absences/33'
-                    ? {
-                        'data': {
-                          'id': 33,
-                          'employee_id': 44,
-                          'absence_type_id': 2,
-                          'start_date': '2026-05-26',
-                          'end_date': '2026-05-26',
-                          'days_count': 1,
-                          'status': 'cancelled',
-                        },
-                      }
-                    : options.method == 'PUT' &&
-                            options.path == '/absences/33/approve'
-                        ? {
-                            'data': {
-                              'id': 33,
-                              'employee_id': 44,
-                              'absence_type_id': 2,
-                              'start_date': '2026-05-26',
-                              'end_date': '2026-05-26',
-                              'days_count': 1,
-                              'status': 'approved',
-                            },
-                          }
-                        : options.method == 'PUT' &&
-                                options.path == '/absences/33/reject'
-                            ? {
-                                'data': {
-                                  'id': 33,
-                                  'employee_id': 44,
-                                  'absence_type_id': 2,
-                                  'start_date': '2026-05-26',
-                                  'end_date': '2026-05-26',
-                                  'days_count': 1,
-                                  'status': 'rejected',
-                                  'rejected_reason': 'Solde insuffisant',
-                                },
-                              }
-                            : options.method == 'PUT' &&
-                                    options.path ==
-                                        '/salary-advances/12/approve'
-                                ? {
-                                    'data': {
-                                      'id': 12,
-                                      'employee_id': 44,
-                                      'status': 'approved',
-                                      'amount': 30000,
-                                      'repayment_months': 3,
-                                    },
-                                  }
-                                : options.method == 'PUT' &&
-                                        options.path ==
-                                            '/salary-advances/12/reject'
-                                    ? {
-                                        'data': {
-                                          'id': 12,
-                                          'employee_id': 44,
-                                          'status': 'rejected',
-                                          'amount': 30000,
-                                          'decision_comment':
-                                              'Hors politique interne',
-                                        },
-                                      }
-                                    : {'data': <dynamic>[]};
+                options.path == '/salary-advances/12'
+            ? {
+              'data': {
+                'id': 12,
+                'employee_id': 44,
+                'status': 'cancelled',
+                'amount': 30000,
+              },
+            }
+            : options.method == 'DELETE' && options.path == '/absences/33'
+            ? {
+              'data': {
+                'id': 33,
+                'employee_id': 44,
+                'absence_type_id': 2,
+                'start_date': '2026-05-26',
+                'end_date': '2026-05-26',
+                'days_count': 1,
+                'status': 'cancelled',
+              },
+            }
+            : options.method == 'PUT' && options.path == '/absences/33/approve'
+            ? {
+              'data': {
+                'id': 33,
+                'employee_id': 44,
+                'absence_type_id': 2,
+                'start_date': '2026-05-26',
+                'end_date': '2026-05-26',
+                'days_count': 1,
+                'status': 'approved',
+              },
+            }
+            : options.method == 'PUT' && options.path == '/absences/33/reject'
+            ? {
+              'data': {
+                'id': 33,
+                'employee_id': 44,
+                'absence_type_id': 2,
+                'start_date': '2026-05-26',
+                'end_date': '2026-05-26',
+                'days_count': 1,
+                'status': 'rejected',
+                'rejected_reason': 'Solde insuffisant',
+              },
+            }
+            : options.method == 'PUT' &&
+                options.path == '/salary-advances/12/approve'
+            ? {
+              'data': {
+                'id': 12,
+                'employee_id': 44,
+                'status': 'approved',
+                'amount': 30000,
+                'repayment_months': 3,
+              },
+            }
+            : options.method == 'PUT' &&
+                options.path == '/salary-advances/12/reject'
+            ? {
+              'data': {
+                'id': 12,
+                'employee_id': 44,
+                'status': 'rejected',
+                'amount': 30000,
+                'decision_comment': 'Hors politique interne',
+              },
+            }
+            : {'data': <dynamic>[]};
     handler.resolve(
       Response(requestOptions: options, statusCode: 200, data: responseData),
     );
   }
+}
+
+class PaginatedContractsInterceptor extends Interceptor {
+  final int reportedTotal;
+  final options = <RequestOptions>[];
+
+  PaginatedContractsInterceptor({this.reportedTotal = 51});
+
+  @override
+  void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
+    this.options.add(options);
+    final page = int.parse(options.uri.queryParameters['page'] ?? '1');
+    final contracts =
+        page == 1
+            ? List.generate(50, (index) => _contractJson(index + 1))
+            : <Map<String, dynamic>>[_contractJson(51)];
+    handler.resolve(
+      Response(
+        requestOptions: options,
+        statusCode: 200,
+        data: {
+          'data': contracts,
+          'meta': {
+            'current_page': page,
+            'last_page': (reportedTotal / 50).ceil(),
+            'per_page': 50,
+            'total': reportedTotal,
+          },
+        },
+      ),
+    );
+  }
+
+  static Map<String, dynamic> _contractJson(int id) => {
+    'id': id,
+    'employee_id': 44,
+    'reference': 'CONTRACT-$id',
+    'type': 'cdi',
+    'start_date': '2026-01-01',
+    'base_salary': 55000,
+    'currency': 'TRY',
+    'status': 'active',
+  };
 }
 
 ApiClient recordingClient(RecordingInterceptor recorder) {
@@ -152,6 +190,48 @@ void main() {
       'GET /payments/99/documents',
     ]);
   });
+
+  test(
+    'contract repository reads every page and keeps the server order',
+    () async {
+      final recorder = PaginatedContractsInterceptor();
+      final client = ApiClient(FakeSecureStorage(), FakeAppPreferences());
+      client.dio.interceptors.insert(0, recorder);
+
+      final contracts = await ContractRepository(client).getMyContracts();
+
+      expect(
+        contracts.map((contract) => contract.id).toList(),
+        List<int>.generate(51, (index) => index + 1),
+      );
+      expect(
+        recorder.options
+            .map((options) => options.uri.queryParameters['page'])
+            .toList(),
+        ['1', '2'],
+      );
+      expect(
+        recorder.options.every(
+          (options) => options.uri.queryParameters['per_page'] == '50',
+        ),
+        isTrue,
+      );
+    },
+  );
+
+  test(
+    'contract repository rejects a collection whose total is incomplete',
+    () async {
+      final recorder = PaginatedContractsInterceptor(reportedTotal: 52);
+      final client = ApiClient(FakeSecureStorage(), FakeAppPreferences());
+      client.dio.interceptors.insert(0, recorder);
+
+      await expectLater(
+        ContractRepository(client).getMyContracts(),
+        throwsA(isA<FormatException>()),
+      );
+    },
+  );
 
   test('write repositories keep mutation routes scoped and explicit', () async {
     final recorder = RecordingInterceptor();

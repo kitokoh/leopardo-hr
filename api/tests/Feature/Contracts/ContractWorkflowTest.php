@@ -409,6 +409,75 @@ class ContractWorkflowTest extends TestCase
         $response->assertOk();
         $response->assertJsonStructure(['data' => [['id', 'contract_type', 'status']]]);
         $response->assertJsonCount(1, 'data');
+        $response->assertJsonMissingPath('meta.current_page');
+    }
+
+    public function test_self_service_my_contracts_supports_opt_in_pagination_without_cross_employee_or_tenant_rows(): void
+    {
+        [$company, $manager, $employee] = $this->makeManagerAndCompany();
+        [$otherCompany, $otherManager, $otherTenantEmployee] = $this->makeOtherTenant('03');
+
+        $sameCompanyEmployee = new Employee([
+            'matricule' => 'EMP-C02',
+            'first_name' => 'Other',
+            'last_name' => 'Employee',
+            'email' => 'other.employee@contract-co.test',
+        ]);
+        $sameCompanyEmployee->forceFill(['password_hash' => Hash::make('password')])->save();
+        $sameCompanyEmployee->forceFill([
+            'company_id' => $company->id,
+            'role' => 'employee',
+            'status' => 'active',
+        ])->save();
+
+        $expectedIds = [];
+        for ($index = 0; $index < 5; $index++) {
+            $contract = Contract::query()->create([
+                'company_id' => $company->id,
+                'employee_id' => $employee->id,
+                'contract_type' => 'cdi',
+                'start_date' => '2026-01-01',
+                'base_salary' => 55000 + $index,
+                'status' => 'active',
+                'created_by' => $manager->id,
+            ]);
+            $expectedIds[] = $contract->id;
+        }
+
+        foreach ([
+            [$company, $sameCompanyEmployee, $manager],
+            [$otherCompany, $otherTenantEmployee, $otherManager],
+        ] as [$foreignCompany, $foreignEmployee, $creator]) {
+            Contract::query()->create([
+                'company_id' => $foreignCompany->id,
+                'employee_id' => $foreignEmployee->id,
+                'contract_type' => 'cdi',
+                'start_date' => '2026-01-01',
+                'base_salary' => 90000,
+                'status' => 'active',
+                'created_by' => $creator->id,
+            ]);
+        }
+
+        Sanctum::actingAs($employee);
+
+        $allIds = [];
+        foreach ([1, 2, 3] as $page) {
+            $response = $this->getJson("/api/v1/me/contracts?page={$page}&per_page=2");
+            $response->assertOk()
+                ->assertJsonPath('meta.current_page', $page)
+                ->assertJsonPath('meta.last_page', 3)
+                ->assertJsonPath('meta.total', 5);
+
+            foreach ($response->json('data') as $row) {
+                $this->assertSame($company->id, $row['company_id']);
+                $this->assertSame($employee->id, $row['employee_id']);
+                $allIds[] = $row['id'];
+            }
+        }
+
+        $this->assertSame(array_reverse($expectedIds), $allIds);
+        $this->assertCount(5, array_unique($allIds));
     }
 
     public function test_self_service_my_active_contract_returns_the_currently_active_one(): void
