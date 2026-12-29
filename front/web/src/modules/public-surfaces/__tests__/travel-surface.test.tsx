@@ -4,6 +4,7 @@ import { TravelSurface } from '../travel/components/TravelSurface';
 import { TravelCitySearch } from '../travel/components/TravelCitySearch';
 import type { TravelSurfaceResult } from '../travel/application/load-travel-surface';
 import { TRAVEL_SURFACE } from '../travel/identity/travel-identity';
+import { formatTripPrice } from '../travel/domain/trip';
 
 const result: TravelSurfaceResult = {
   cards: [{
@@ -59,5 +60,19 @@ describe('surface publique Gvoyage', () => {
     expect(html).toContain('name="origin_city_id"');
     expect(html).toContain('name="destination_city_id"');
     expect(html).not.toContain('name="page"');
+  });
+
+  it.each(['fr', 'en', 'tr', 'ar'])('affiche le total de recherche en devise et locale %s', (locale) => {
+    const priceLabel = formatTripPrice(12500, 'TND', locale);
+    const localizedResult = {
+      ...result,
+      cards: [{ ...result.cards[0], trip: { ...result.cards[0].trip, priceMinor: 12500, currency: 'TND' }, priceLabel }],
+    };
+    const html = renderToStaticMarkup(
+      <TravelSurface identity={TRAVEL_SURFACE} result={localizedResult} locale={locale} />,
+    );
+
+    expect(priceLabel).toContain('TND');
+    expect(html).toContain(priceLabel);
   });
 });

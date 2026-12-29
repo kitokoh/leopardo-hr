@@ -30,7 +30,7 @@ import {
   type PassengerDraft,
   type TripPrice,
 } from '../domain/booking';
-import { formatPrice } from '../../kernel/domain/money';
+import { formatTravelMoney } from '../domain/money';
 import {
   buildSeatMapLayout,
   isSeatSelectable,
@@ -76,6 +76,7 @@ export function BookingSurface({
   initialSeats,
   seatLayout,
   onRefreshSeats,
+  locale = 'fr',
 }: {
   identity: SurfaceIdentity;
   tripId: number;
@@ -83,6 +84,7 @@ export function BookingSurface({
   prices: readonly TripPrice[];
   initialSeats: readonly SeatInput[];
   seatLayout: { seatsPerRow: number; aisleAfter: number | null } | null;
+  locale?: string;
   /** Recharge l'inventaire ; `null` si l'API ne répond pas. */
   onRefreshSeats: () => Promise<readonly SeatInput[] | null>;
 }) {
@@ -123,7 +125,7 @@ export function BookingSurface({
     [passengers],
   );
   const totalMinor = useMemo(() => bookingTotal(passengers, prices), [passengers, prices]);
-  const currency = prices[0]?.currency ?? 'EUR';
+  const currency = prices[0]?.currency ?? null;
 
   useEffect(() => {
     let cancelled = false;
@@ -274,7 +276,7 @@ export function BookingSurface({
         </p>
         <p style={{ margin: '0.2rem 0 0', fontSize: '0.85rem', color: '#78716C' }}>
           {created.passengerCount} passager{created.passengerCount > 1 ? 's' : ''} ·{' '}
-          {formatPrice(created.totalMinor, created.currency)}
+          {formatTravelMoney(created.totalMinor, created.currency, locale) ?? '—'}
         </p>
 
         {payment === null ? (
@@ -611,7 +613,7 @@ export function BookingSurface({
           {submitting ? C.booking : C.book}
         </button>
         <SurfaceBadge identity={identity} tone="accent">
-          Total {formatPrice(totalMinor, currency)}
+          Total {formatTravelMoney(totalMinor, currency, locale) ?? '—'}
         </SurfaceBadge>
       </div>
     </form>

@@ -1,3 +1,14 @@
+Note 2026-12-28 (PR #10819, issue #10841, BC VERINOX) : **ne pas rediriger un ancien avis WhatsApp vers le numéro nouvellement vérifié** —
+- **À la mise en file** : `SendVerinoxSupportReplyWhatsAppJob` est chiffré et lie le destinataire (`users.id`), l’avis support (`public_notifications.id`) et le numéro E.164 vérifié au moment de l’envoi en file.
+- **À chaque tentative** : le worker vérifie que le client existe et reste actif, que la suppression n’est pas demandée, que le même numéro est toujours vérifié, que le consentement WhatsApp reste actif et que l’avis existe encore pour ce client avec le type `verinox_support_reply`. Une tâche historique sans instantané de numéro, un avis supprimé ou un avis d’un autre client/type s’arrête avant l’appel au sender.
+- **Couverture isolée** (`api/tests/Feature/LeopardoPublic/PublicNotificationTest.php`) : livraison positive vers le numéro capturé avec un faux sender; changement de numéro suivi d’une nouvelle vérification et d’un nouvel opt-in; retrait du consentement entre deux tentatives; client inactif; avis supprimé, étranger ou de mauvais type; ancien payload sans numéro. Le test ne contacte ni Meta ni un client réel.
+- **Limite** : la recette de livraison fournisseur reste ouverte dans #10667; cette garde prouve le choix du destinataire dans l’application, pas l’acceptation ni la livraison par WhatsApp.
+
+Note 2026-12-28 (PR #10819, issue #10718, BC-24 TRAVEL) : **les tarifs de trajet ne sont plus chargés en collection complète** —
+- `GET /api/v1/travel/trips/{travelTrip}/prices` renvoie 50 lignes par défaut, 100 maximum, avec `meta.current_page`, `meta.last_page`, `meta.per_page` et `meta.total`; le tri stable est `class_id, id`.
+- Le dashboard suit toutes les pages avant d’afficher les tarifs. `TravelTripPriceApiTest` parcourt 65 classes en quatre pages et compare les IDs complets dans l’ordre; le test de liste garde la portée du trajet et le refus cross-tenant existant.
+- `travel-pagination.test.js` vérifie que le client suit trois pages de 100 et rejette une métadonnée de dernière page incohérente.
+
 Note 2026-12-28 (PR #10820, issues #10665/#10666, BC VERINOX) : **préparation commerciale de l’offre SaaS** — deux routes plateforme ajoutées, sans ouverture du checkout.
 - **Surfaces** (groupe `/api/v1/admin`, authentification super-admin avec MFA et permission `settings.manage`) : `GET /api/v1/admin/platform/verinox/commercial-settings` lit la politique et l’offre; `PUT` enregistre le vendeur légal, le pays, le prix annuel en kuruş TRY et la confirmation fiscale. La passerelle Iyzico est retenue comme cible d’après le checkout public existant; aucun identifiant PSP n’est configuré ici.
 - **Garde** : `checkout_enabled` demeure toujours `false`, y compris si le champ est soumis dans le corps. Les routes restent inutilisables pour un appelant anonyme ou sans permission; les changements effectifs sont journalisés dans l’audit plateforme.

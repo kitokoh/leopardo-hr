@@ -2,12 +2,13 @@
 
 ## Journal des changements de `front/admin-dashboard/`
 
+- **2026-12-28 (#10817 — montants des réservations Voyage)** — `TravelBookingsView.vue` et `services/travel.js` affichent liste, détail et prix par passager depuis le montant en unités mineures et le code devise de l’API. Les tests couvrent XOF/XAF (exposant 0), EUR (2), TND (3), fr/en/tr/ar, devise inconnue, montant absent et zéro valide ; une valeur absente ou non qualifiée s’affiche `—`, sans fallback EUR. Vérifier `npm test` sur `travel-money.test.js` et `TravelBookingsView.money.spec.js`, puis le build Vite et `check-csp-guard.mjs`.
 - **2026-12-28 (#10820 — préparation commerciale Verinox)** — `/settings/verinox-commerce` est visible et accessible uniquement avec `settings.manage`. Vérifier en fr/en/tr/ar le vendeur/pays, le prix annuel TRY en kuruş, la confirmation fiscale, le statut incomplet et les retours de sauvegarde. L’écran doit montrer Iyzico comme cible sans demander ni afficher de secret, et garder le checkout explicitement fermé après une sauvegarde; aucune donnée d’essai ne doit apparaître comme prix publié.
-
 - **2026-12-26 (#10801 — import de l’onglet Annonces voyage)** — `TravelAgencyView.vue` doit référencer le composant présent `TravelAdvertsView.vue`; l’ancien chemin `TravelAdvertsTab.vue` ne doit pas réapparaître. Le build Vite de l’admin doit résoudre l’écran Annonces et passer ensuite `check-csp-guard.mjs`.
 
 ## Journal des mises à jour de surface (`front/web/`)
 
+- **2026-12-28 (#10817 — contrat monétaire Gvoyage)** — recherche, confirmation, suivi et historique utilisent le même formateur basé sur les unités mineures et la devise de l’API. XOF/XAF gardent l’exposant 0, TND l’exposant 3 et les autres devises explicitement supportées l’exposant 2 ; une devise absente/inconnue ou un montant absent ne devient jamais EUR, tandis que zéro reste une somme valide. Les tests couvrent les quatre locales et le cas de page 2 de l’historique.
 - **2026-12-22 (#10662 — retour de sauvegarde des connecteurs opérateur)** —
   les notifications de réussite et d’échec de l’enregistrement des connexions
   Google/Microsoft utilisent les clés de traduction du panneau admin. À
@@ -1078,6 +1079,7 @@ accessible du contrôle, donc le test.
 
 - `GET /api/v1/travel/quizzes` renvoie 50 quiz au maximum par défaut, accepte `page` et `per_page` jusqu’à 100, filtre les statuts `draft`, `published` et `closed`, et conserve le tri `id DESC` dans le périmètre de la société authentifiée.
 - Le test API parcourt 65 quiz sur deux pages, contrôle les métadonnées, vérifie qu’une autre société ne fuit pas dans la liste et refuse `per_page=101` ainsi qu’un statut inconnu.
+- Un quiz garde une liste complète de 1 à 50 questions; le détail participant ne révèle jamais `correct_option_index`, et la liste gestion le réserve au rôle manager. L’API sérialise les ajouts concurrents et répond 422 à la 51e question.
 - Les vues `/travel/content` et `/travel/quizzes` suivent toutes les pages avant d’afficher leur tableau. Le scénario Playwright `e2e/travel-content.spec.js` simule deux pages et vérifie que les quiz des deux pages apparaissent.
 
 Les référentiels `GET /api/v1/travel/advert-types` et `GET /api/v1/travel/advert-prices` appliquent le même contrat : curseur stable de 50 lignes, filtre société et métadonnées `next_cursor` / `has_more`. Le catalogue admin suit toutes les pages; les tests API parcourent 64 types et 64 tarifs, et Playwright vérifie deux pages pour les deux listes.

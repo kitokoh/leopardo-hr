@@ -11,6 +11,7 @@ use App\Modules\RestaurantManager\Domain\Models\RestaurantLoyaltyCustomer;
 use App\Modules\RestaurantManager\Domain\Models\RestaurantLoyaltyProgram;
 use App\Modules\RestaurantManager\Domain\Models\RestaurantOrder;
 use App\Modules\RestaurantManager\Infrastructure\Services\RestaurantOutboxPublisher;
+use Illuminate\Support\Carbon;
 use Laravel\Sanctum\Sanctum;
 use Tests\RefreshTenantDatabase;
 use Tests\TestCase;
@@ -47,18 +48,21 @@ class RestaurantLoyaltyTest extends TestCase
 
     public function test_opt_in_is_required_to_activate_loyalty_customer(): void
     {
+        $expectedOptInAt = Carbon::parse('2026-12-29T00:20:39+00:00');
+        $this->travelTo($expectedOptInAt);
+
         /** @var Company $company */
         $company = Company::factory()->create(['country' => 'CM', 'currency' => 'XAF']);
         $this->activateRestaurant($company);
         $this->principal($company);
 
-        app(TenantManager::class)->withinTenant($company, function (): void {
+        app(TenantManager::class)->withinTenant($company, function () use ($expectedOptInAt): void {
             $this->postJson('/api/v1/restaurant/loyalty-customers', ['customer_contact_id' => 42, 'opt_in' => false])
                 ->assertStatus(422);
 
             $this->postJson('/api/v1/restaurant/loyalty-customers', ['customer_contact_id' => 42, 'opt_in' => true])
                 ->assertStatus(201)
-                ->assertJsonPath('data.opted_in_at', \Illuminate\Support\Carbon::now()->toIso8601String());
+                ->assertJsonPath('data.opted_in_at', $expectedOptInAt->toIso8601String());
         });
     }
 

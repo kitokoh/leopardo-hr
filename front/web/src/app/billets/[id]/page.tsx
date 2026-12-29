@@ -68,12 +68,12 @@ export default async function TripPage({ params, searchParams }: TripPageProps) 
     ...(view.trip.departureAt ? { departureTime: view.trip.departureAt } : {}),
     ...(view.trip.arrivalAt ? { arrivalTime: view.trip.arrivalAt } : {}),
     provider: { '@type': 'Organization', name: TRAVEL_SURFACE.displayName },
-    ...(view.priceLabel !== null && price !== null
+    ...(view.priceLabel !== null && price !== null && view.trip.currency !== null
       ? {
           offers: {
             '@type': 'Offer',
             price,
-            priceCurrency: view.trip.currency ?? 'EUR',
+            priceCurrency: view.trip.currency,
             availability: view.bookable
               ? 'https://schema.org/InStock'
               : 'https://schema.org/SoldOut',

@@ -72,7 +72,7 @@
           <StatusBadge :status="value" :map="paymentStatusMap" />
         </template>
         <template #cell-total_amount_minor="{ value, row }">
-          {{ formatMinor(value, row.currency) }}
+          {{ formatMinor(value, row.currency, localeStore.current) ?? '—' }}
         </template>
         <template #row-actions="{ row }">
           <div class="flex flex-wrap justify-end gap-2">
@@ -195,7 +195,9 @@
             </div>
             <div class="flex justify-between gap-2 rounded-lg bg-slate-50 px-3 py-2 dark:bg-slate-800/50">
               <dt class="text-slate-500 dark:text-slate-400">{{ t('travel.bookings.total', 'Total') }}</dt>
-              <dd class="font-semibold">{{ formatMinor(detail.total_amount_minor, detail.currency) }}</dd>
+              <dd class="font-semibold">
+                {{ formatMinor(detail.total_amount_minor, detail.currency, localeStore.current) ?? '—' }}
+              </dd>
             </div>
           </dl>
 
@@ -215,7 +217,9 @@
               <span class="flex items-center gap-3 text-xs text-slate-500 dark:text-slate-400">
                 <span>{{ ageLabel(passenger.age_category) }}</span>
                 <span v-if="passenger.seat_number">{{ t('travel.bookings.seat', 'Siège') }} {{ passenger.seat_number }}</span>
-                <span>{{ formatMinor(passenger.unit_price_minor, detail.currency) }}</span>
+                <span>
+                  {{ formatMinor(passenger.unit_price_minor, detail.currency, localeStore.current) ?? '—' }}
+                </span>
               </span>
             </div>
           </div>

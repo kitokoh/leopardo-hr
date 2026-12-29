@@ -25,6 +25,10 @@ function toNumber(value: unknown, fallback: number): number {
   return typeof value === 'number' && Number.isFinite(value) ? value : fallback;
 }
 
+function toMinorAmount(value: unknown): number | null {
+  return typeof value === 'number' && Number.isSafeInteger(value) ? value : null;
+}
+
 /** Erreur HTTP portant le statut — l'appelant distingue 404 de 422. */
 export class TravelApiError extends Error {
   readonly status: number;
@@ -93,8 +97,8 @@ export async function createBooking(payload: BookingPayload): Promise<CreatedBoo
     reference: typeof raw.reference === 'string' ? raw.reference : '',
     status: typeof raw.status === 'string' ? raw.status : 'pending',
     passengerCount: toNumber(raw.passenger_count, 0),
-    totalMinor: toNumber(raw.total_amount_minor, 0),
-    currency: typeof raw.currency === 'string' ? raw.currency : 'EUR',
+    totalMinor: toMinorAmount(raw.total_amount_minor),
+    currency: typeof raw.currency === 'string' ? raw.currency : null,
     paymentStatus: typeof raw.payment_status === 'string' ? raw.payment_status : 'pending',
     expiresAt: typeof raw.expires_at === 'string' ? raw.expires_at : null,
     agencyName: typeof agency.name === 'string' ? agency.name : null,
@@ -188,8 +192,8 @@ export interface TrackedBooking {
   readonly status: string;
   readonly paymentStatus: string;
   readonly passengerCount: number;
-  readonly totalMinor: number;
-  readonly currency: string;
+  readonly totalMinor: number | null;
+  readonly currency: string | null;
   readonly expiresAt: string | null;
   readonly tripCode: string | null;
   readonly departureDate: string | null;
@@ -223,8 +227,8 @@ export async function trackBooking(
       status: typeof raw.status === 'string' ? raw.status : 'pending',
       paymentStatus: typeof raw.payment_status === 'string' ? raw.payment_status : 'pending',
       passengerCount: toNumber(raw.passenger_count, 0),
-      totalMinor: toNumber(raw.total_amount_minor, 0),
-      currency: typeof raw.currency === 'string' ? raw.currency : 'EUR',
+      totalMinor: toMinorAmount(raw.total_amount_minor),
+      currency: typeof raw.currency === 'string' ? raw.currency : null,
       expiresAt: typeof raw.expires_at === 'string' ? raw.expires_at : null,
       tripCode: typeof trip.code === 'string' ? trip.code : null,
       departureDate: typeof trip.departure_date === 'string' ? trip.departure_date : null,
@@ -272,8 +276,8 @@ export async function cancelBooking(
     status: typeof raw.status === 'string' ? raw.status : 'cancelled',
     paymentStatus: typeof raw.payment_status === 'string' ? raw.payment_status : 'pending',
     passengerCount: toNumber(raw.passenger_count, 0),
-    totalMinor: toNumber(raw.total_amount_minor, 0),
-    currency: typeof raw.currency === 'string' ? raw.currency : 'EUR',
+    totalMinor: toMinorAmount(raw.total_amount_minor),
+    currency: typeof raw.currency === 'string' ? raw.currency : null,
     expiresAt: typeof raw.expires_at === 'string' ? raw.expires_at : null,
     tripCode: null,
     departureDate: null,

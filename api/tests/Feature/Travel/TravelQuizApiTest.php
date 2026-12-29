@@ -94,6 +94,35 @@ class TravelQuizApiTest extends TestCase
         self::assertArrayNotHasKey('correct_option_index', $payload['data']['questions'][0], 'la bonne réponse n\'est jamais exposée');
     }
 
+    public function test_quiz_question_limit_matches_the_complete_participation_contract(): void
+    {
+        $this->actingManager();
+        $quiz = $this->makeQuizWithQuestions();
+
+        $this->tenants->withinTenant($this->company, function () use ($quiz): void {
+            TravelQuizQuestion::factory()
+                ->count(TravelQuiz::MAX_QUESTIONS - 2)
+                ->create(['quiz_id' => $quiz->id, 'company_id' => $this->company->id]);
+        });
+
+        $this->getJson("/api/v1/travel/quizzes/{$quiz->id}")
+            ->assertOk()
+            ->assertJsonCount(TravelQuiz::MAX_QUESTIONS, 'data.questions');
+        $this->getJson("/api/v1/travel/quizzes/{$quiz->id}/questions")
+            ->assertOk()
+            ->assertJsonCount(TravelQuiz::MAX_QUESTIONS, 'data');
+
+        $this->postJson("/api/v1/travel/quizzes/{$quiz->id}/questions", [
+            'question' => 'Question au-delà de la limite ?',
+            'options' => ['Oui', 'Non'],
+            'correct_option_index' => 0,
+        ])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('questions');
+
+        self::assertSame(TravelQuiz::MAX_QUESTIONS, $quiz->questions()->count());
+    }
+
     public function test_participation_is_graded_server_side(): void
     {
         $this->actingManager();

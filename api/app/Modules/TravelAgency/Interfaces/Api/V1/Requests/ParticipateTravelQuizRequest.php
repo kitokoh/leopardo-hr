@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\TravelAgency\Interfaces\Api\V1\Requests;
 
+use App\Modules\TravelAgency\Domain\Models\TravelQuiz;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
@@ -25,7 +26,7 @@ class ParticipateTravelQuizRequest extends FormRequest
         return [
             'participant_email' => ['required', 'email:rfc', 'max:190'],
             'participant_name' => ['nullable', 'string', 'max:160'],
-            'answers' => ['required', 'array', 'max:50'],
+            'answers' => ['required', 'array', 'max:'.TravelQuiz::MAX_QUESTIONS],
             'answers.*.question_id' => ['required', 'integer'],
             'answers.*.selected_option' => ['required', 'integer', 'min:0'],
         ];

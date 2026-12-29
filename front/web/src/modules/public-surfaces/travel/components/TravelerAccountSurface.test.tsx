@@ -3,6 +3,8 @@ import { TRAVEL_SURFACE } from '../identity/travel-identity';
 import { TravelerAccountSurface } from './TravelerAccountSurface';
 import { restoreSession } from '../../retail/application/load-buyer-session';
 import { fetchMyBookings, type CustomerBookingPage } from '../infrastructure/account-gateway';
+import { getSurfaceCopy } from '../../copy/surfaces-copy';
+import { formatTravelMoney } from '../domain/money';
 
 jest.mock('../../retail/application/load-buyer-session', () => ({
   restoreSession: jest.fn(),
@@ -20,8 +22,8 @@ const firstPage: CustomerBookingPage = {
     status: 'pending',
     paymentStatus: 'pending',
     passengerCount: 1,
-    totalMinor: 15000,
-    currency: 'XAF',
+    totalMinor: 12500,
+    currency: 'TND',
     createdAt: '2026-12-26T12:00:00Z',
     agencyName: 'Agence Alpha',
     originCity: 'Douala',
@@ -67,5 +69,18 @@ describe('TravelerAccountSurface pagination', () => {
     expect(await screen.findByText('Page 2 sur 2')).toBeInTheDocument();
     expect(screen.getByText(/GV-PAGE-21/)).toBeInTheDocument();
     expect(fetchMyBookingsMock).toHaveBeenNthCalledWith(2, 2);
+  });
+
+  it.each(['fr', 'en', 'tr', 'ar'])('renders page two with the TND exponent in %s', async (locale) => {
+    render(<TravelerAccountSurface identity={TRAVEL_SURFACE} locale={locale} />);
+
+    const copy = getSurfaceCopy(locale).shared;
+    await screen.findByText(copy.pageOf.replace('{page}', '1').replace('{last}', '2'));
+    fireEvent.click(screen.getByRole('button', { name: copy.nextPage }));
+
+    expect(
+      await screen.findByText(copy.pageOf.replace('{page}', '2').replace('{last}', '2')),
+    ).toBeInTheDocument();
+    expect(document.body.textContent).toContain(formatTravelMoney(12500, 'TND', locale));
   });
 });

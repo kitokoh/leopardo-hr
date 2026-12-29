@@ -149,8 +149,8 @@ export interface CreatedBooking {
   readonly reference: string;
   readonly status: string;
   readonly passengerCount: number;
-  readonly totalMinor: number;
-  readonly currency: string;
+  readonly totalMinor: number | null;
+  readonly currency: string | null;
   readonly paymentStatus: string;
   readonly expiresAt: string | null;
   readonly agencyName: string | null;

@@ -9,6 +9,7 @@ use App\Core\Tenant\Domain\Models\Company;
 use App\Core\Tenant\TenantManager;
 use App\Modules\TravelAgency\Domain\Models\TravelCity;
 use App\Modules\TravelAgency\Domain\Models\TravelRoute;
+use Illuminate\Database\Eloquent\Factories\Sequence;
 use Laravel\Sanctum\Sanctum;
 use Tests\RefreshTenantDatabase;
 use Tests\TestCase;
@@ -121,7 +122,10 @@ class TravelRouteApiTest extends TestCase
         /** @var Company $companyB */
         $companyB = Company::factory()->create(['country' => 'CM', 'currency' => 'XAF']);
         $routeId = app(TenantManager::class)->withinTenant($companyB, function (): int {
-            return TravelRoute::factory()->create()->id;
+            return TravelRoute::factory()->create([
+                'origin_city_id' => TravelCity::factory()->create(['name' => 'Pagination Origin'])->id,
+                'destination_city_id' => TravelCity::factory()->create(['name' => 'Pagination Destination'])->id,
+            ])->id;
         });
 
         $this->principal($companyA);
@@ -191,12 +195,17 @@ class TravelRouteApiTest extends TestCase
         $this->principal($company);
 
         $routeId = app(TenantManager::class)->withinTenant($company, function (): int {
-            return TravelRoute::factory()->create()->id;
+            return TravelRoute::factory()->create([
+                'origin_city_id' => TravelCity::factory()->create(['name' => 'Pagination Route Origin'])->id,
+                'destination_city_id' => TravelCity::factory()->create(['name' => 'Pagination Route Destination'])->id,
+            ])->id;
         });
 
         $expectedIds = app(TenantManager::class)->withinTenant($company, function () use ($routeId): array {
             $route = TravelRoute::query()->findOrFail($routeId);
-            $cityIds = TravelCity::factory()->count(65)->create()->modelKeys();
+            $cityIds = TravelCity::factory()->count(65)
+                ->sequence(static fn (Sequence $sequence): array => ['name' => sprintf('Pagination Stop %03d', $sequence->index + 1)])
+                ->create()->modelKeys();
             $stopIds = [];
 
             foreach ($cityIds as $index => $cityId) {
@@ -220,8 +229,10 @@ class TravelRouteApiTest extends TestCase
                 ->assertJsonPath('meta.per_page', 25)
                 ->assertJsonPath('meta.total', 65);
 
-            self::assertCount($page === 3 ? 15 : 25, $response->json('data'));
-            $allIds = [...$allIds, ...array_column($response->json('data'), 'id')];
+            $rows = $response->json('data');
+            self::assertIsArray($rows);
+            self::assertCount($page === 3 ? 15 : 25, $rows);
+            $allIds = [...$allIds, ...array_column($rows, 'id')];
         }
 
         self::assertSame($expectedIds, $allIds);

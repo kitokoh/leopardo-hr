@@ -2,14 +2,23 @@
 
 État initial vérifié le 24 décembre 2026 à 11:15 UTC dans le panneau Verinox, le dépôt, les contrôles DNS et GitHub.
 Le registre initial #10703 a été livré par la PR #10704 et l’issue est fermée. Le suivi fonctionnel continue dans #10702 et les issues liées ci-dessous.
-Dernière réconciliation des fusions et des CI GitHub : 28 décembre 2026.
+Dernière réconciliation des fusions, sondes publiques et recette locale : 28 décembre 2026.
 Ce plan ne déclenche aucun déploiement.
 
-### Mise à jour — 28 décembre 2026
+### Réconciliation opérationnelle et des fusions — 28 décembre 2026
+
+- La tête `main` observée est `edd466d1280875630aa5542e87cd4eca87682d03` (#10831). La PR #10779 a été fusionnée le 26 décembre à 13:56 UTC et #10777 est fermée; la phrase plus bas qui les dit ouvertes est un instantané antérieur, pas leur état actuel.
+- #10824 — La fiche mobile du propriétaire affiche les informations reçues pour les services, les quotas et les factures en TRY. Elle ouvre un brouillon de support sur le bon compte, y compris quand le fournisseur est absent. Une expiration de session ferme les écrans privés. La validation Flutter utilise des réponses de test. Les opérations sur les boîtes, le règlement et le téléchargement de factures restent à raccorder dans #10702.
+- #10838 — Dans l’offre TRY actuelle, `renewal_at`, `due_at` et `paid_at` suivent le calendrier de facturation `Europe/Istanbul` pour les horodatages avec fuseau. Les dates civiles `YYYY-MM-DD` gardent toujours leur jour. La console et l’application ignorent les dates invalides ou ambiguës et montrent le paiement uniquement pour une facture marquée payée. Le fuseau de l’appareil n’intervient jamais. Tout futur calendrier par compte devra venir du serveur. Les [cas communs](../../front/fixtures/verinox-workspace.json) incluent les changements de jour et les entiers de 0 à 9 007 199 254 740 991 kuruş. La recette sur terminal réel reste à faire.
 
 - La PR #10820 est fusionnée dans `main` (`21b5c7d611bc2adc32742280422f965c68699cf8`). Elle livre la configuration commerciale Verinox dans la console d’administration : vendeur, pays, tarif annuel TRY et confirmation explicite de la politique fiscale. Le checkout reste fermé; #10665 et #10666 restent ouvertes pour les règles financières et l’encaissement réel.
-- #10775 — PostgreSQL et Redis ont repris sans migration ni suppression de volume. Après une première expiration à 60 s, la readiness a répondu HTTP 200 en 23,311 s puis 7,525 s, avec un GET `/up` à 19,093 s entre les deux mesures. Voir [le guide local](../../DEVELOPMENT.md) pour les mesures précédentes et les limites de la sonde TCP.
+- Le relevé local de #10775 du 28 décembre donne HTTP 200 pour `/api/v1/health/ready` en 23,311 s puis 7,525 s, avec un GET `/up` à 19,093 s entre ces mesures. Une expiration précédente à 60 s et le relevé antérieur de moteur Docker indisponible restent des observations distinctes; aucun healthcheck Compose ni volume n’a été modifié.
 - #10825 — Les deux réponses indiquaient une file `database` alors que le worker Compose écoute Redis. La commande de développement conserve désormais les variables Compose pour le serveur HTTP. Il faut appliquer cette commande sur les installations existantes et vérifier la livraison séparément dans #10667.
+- Sondes VDS, lecture seule : `GET /api/v1/health` a répondu HTTP 200, `status=ok`, version `4.35.8` (9,7 s); `GET /api/v1/health/ready` a répondu HTTP 200, `status=ok` (5,3 s). La réponse publique n’expose pas le digest de l’image; le SHA déployé n’est donc pas prouvé.
+- Render développement B n’a pas répondu à `GET /api/v1/health` dans la fenêtre de 15 s. Aucun parcours authentifié ni test synthétique n’a été exécuté.
+- Les relevés Docker du 26 décembre et de la première session du 28 décembre sont des instantanés historiques; les mesures de reprise ci-dessus ne justifient aucun changement de healthcheck Compose ou de volume. Le guide racine `DEVELOPMENT.md` reçoit dans la PR #10819 une procédure GET non destructive et une distinction explicite moteur/TCP/readiness.
+- Le smoke candidat de Gvoyage vérifie une navigation publique, un `<main>` et un pied de page sur `/` et `/billets` : run GitHub `52229568755`, SHA PR `652db1387e0d752f7fc945409d71cc91a5cb9cc2`. Ce contrôle du candidat ne remplace pas le contrôle du Worker publié; aucune publication n’a été lancée et la mesure live du 26 décembre reste la dernière.
+- #10721 demeure ouverte : version/digest et parcours synthétiques ne sont pas complètement établis. #10645 demeure ouverte : le chrome du candidat est gardé, mais la recette persistée Zeat/Gvoyage exige une cible de test joignable. #10775 est liée à la PR #10819 pour la documentation du diagnostic local.
 
 ### Réconciliation des fusions et des bloqueurs — 26 décembre 2026
 

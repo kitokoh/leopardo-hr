@@ -7,11 +7,16 @@ Toutes les évolutions notables de ce projet sont documentées dans ce fichier.
 
 - #10828 — Le propriétaire peut consulter ses services, boîtes de messagerie et factures dans la console Verinox. Les anciens liens vers les listes de services et de factures proposent de choisir le compte.
 - #10832 — Une source Verinox indisponible ou rattachée au mauvais compte ne bloque plus la lecture des autres rubriques. L’API rejette les valeurs incompatibles avec les contrats web et mobile.
+### Added
+
+- #10824 — Dans Verinox mobile, le propriétaire consulte ses échéances, les quotas de messagerie et les montants en TRY. Il peut demander de l’aide pour le compte ou une fiche. Une session expirée ferme les écrans privés.
+- #10838 — Les dates de renouvellement, de paiement et d’échéance Verinox restent identiques sur le web et dans l’application, même en voyage. Les deux interfaces écartent les montants qui dépassent la précision du contrat.
 
 ### Fixed
 
 - #10775 / #10825 — En développement Docker, le serveur HTTP conserve la configuration Compose de la file Redis. Le contrôle sur une installation vierge vérifie le pilote effectivement utilisé par Laravel.
 - #10830 — Les courriels de support Verinox en attente respectent la désinscription, le changement d’adresse et la désactivation du compte. Le connecteur SMTP utilise son propre expéditeur.
+- #10841 — Une tâche WhatsApp chiffrée est liée au client, à l’avis de réponse et au numéro E.164 vérifié au moment de sa mise en file. Chaque tentative revérifie le consentement, le compte, le numéro et l’avis; les tâches anciennes ou devenues obsolètes sont écartées.
 
 ### Verinox — préparation de l’offre SaaS
 
@@ -24,6 +29,8 @@ Toutes les évolutions notables de ce projet sont documentées dans ce fichier.
 ### Admin voyage
 
 - #10801 — L’onglet Annonces importe le composant `TravelAdvertsView.vue` existant; la référence à l’ancien fichier absent est supprimée.
+- #10835 — Le test de pagination des étapes de voyage utilise des villes distinctes et reproductibles pour éviter les collisions de noms aléatoires.
+- #10718 — Les quiz acceptent au plus 50 questions, en cohérence avec le contrat complet de participation; les ajouts parallèles sont sérialisés sur le quiz et les deux lectures gardent toutes les questions.
 
 ### Vérification Verinox
 
@@ -50,6 +57,7 @@ Toutes les évolutions notables de ce projet sont documentées dans ce fichier.
 
 ### TravelAgency
 
+- #10817 — Gvoyage et l’Admin affichent les montants de réservation selon l’exposant qualifié (0, 2 ou 3) et la locale active; une devise absente ou non qualifiée n’est pas convertie par défaut.
 - #10793 — Les tarifs de trajet exigent une devise ISO prise en charge et cohérente avant publication ou réservation; les imports, conversions, parcours aller-retour et réponses publiques appliquent le même contrat sans réécrire les montants historiques.
 - #10718 — Les listes de comptes corporate et de devis sont paginées en SQL avec tri stable, métadonnées explicites et portée par société; les tests vérifient l’absence de fuite et la traversée complète de 65 lignes.
 - #10718 — Les annuaires de sites touristiques et leurs recherches par ville sont paginés en SQL; le dashboard suit toutes les pages et les tests vérifient les 65 résultats, l’ordre stable et la limite de page.
@@ -60,10 +68,12 @@ Toutes les évolutions notables de ce projet sont documentées dans ce fichier.
 - #10718 — La lecture de l’inventaire hôtelier refuse les plages inversées et limite chaque grille continue à 90 jours, avec test de borne exacte.
 - #10718 — Les étapes d’itinéraire sont paginées par 50 (100 maximum), triées par rang puis identifiant; le dashboard suit toutes les pages et le test API traverse 65 étapes sans doublon.
 - #10718 — L’historique des clés distributeur Travel est paginé en SQL avec ordre stable; le test traverse 65 clés et confirme que ni leur token ni leur hash ne sont exposés.
+- #10718 — Les tarifs d’un trajet sont paginés par classe et ID; le dashboard charge toutes les pages et le test parcourt 65 classes sans perte.
 - #10718 — Les agrégats d’engagement des articles gardent le compte et la somme des notes en SQL, avec les filtres société/article; le test couvre 65 notes et écarte une note étrangère.
 
 ### CI et dépendances de développement
 
+- L’audit Composer PHP verrouillé passe à `league/commonmark` 2.12.0, `egulias/email-validator` 4.0.7, `masterminds/html5` 2.13.1, `nette/utils` 4.1.7 et `predis/predis` 3.9.0. Ces versions corrigent les avis GHSA-5gh6-chcf-gvwv, GHSA-gqww-hx7q-rvqm, GHSA-8fc8-4g95-gg3h, PKSA-n1cr-865k-z8y6 et le nouvel avis Predis GHSA-76pm-m236-89rf (PKSA-b9nx-czcm-7mvn).
 - #10803 — `nesbot/carbon` passe de 3.16.1 à 3.17.0 pour corriger les deux avis CPU (GHSA-5cvh-686p-h46c et GHSA-3hfg-7jjg-93f8); l’audit Composer verrouillé est vert.
 - #9981 — Le plafond documentaire compte les fichiers actifs; les 195 documents historiques restent dans l’inventaire sans consommer ce plafond. La mesure main est de 1 747 actifs sur 1 942 fichiers Markdown.
 - #10764 — Les smokes Khedma et des sept vitrines comptent le chrome public marqué, pas les balises `<header>` / `<footer>` du contenu. Le smoke local Gvoyage vérifie aussi `/` et `/billets` avant publication; les duplications restent bloquantes.

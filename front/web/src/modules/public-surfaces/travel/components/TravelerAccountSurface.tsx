@@ -22,7 +22,7 @@ import { useCallback, useEffect, useState } from 'react';
 
 import { SurfaceBadge, SurfaceCard, SurfaceNotice } from '../../kernel/components/SurfacePrimitives';
 import type { SurfaceIdentity } from '../../kernel/domain/surface-identity';
-import { formatPrice } from '../../kernel/domain/money';
+import { formatTravelMoney } from '../domain/money';
 import { restoreSession, persistSession, forgetSession } from '../../retail/application/load-buyer-session';
 import type { BuyerSession } from '../../retail/domain/buyer';
 import { loginBuyer, logoutBuyer, registerBuyer, AccountApiError } from '../../retail/infrastructure/account-gateway';
@@ -319,7 +319,7 @@ export function TravelerAccountSurface({ identity, locale }: { identity: Surface
                   </div>
                   <div style={{ textAlign: 'right' }}>
                     <p style={{ margin: 0, fontSize: '0.85rem', fontWeight: 700 }}>
-                      {formatPrice(booking.totalMinor, booking.currency) ?? '—'}
+                      {formatTravelMoney(booking.totalMinor, booking.currency, locale) ?? '—'}
                     </p>
                     <SurfaceBadge identity={identity} tone="neutral">
                       {booking.status}

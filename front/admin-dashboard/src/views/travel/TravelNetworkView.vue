@@ -333,7 +333,7 @@ import {
   TrashIcon,
   XMarkIcon,
 } from '@heroicons/vue/24/outline'
-import { listTravel, createTravel, updateTravel, deleteTravel, travelAction, createTravelSub, listTravelSub, updateTravelSub, deleteTravelSub, travelList, travelMeta, formatMinor } from '@/services/travel'
+import { listTravel, createTravel, updateTravel, deleteTravel, travelAction, createTravelSub, listTravelSub, listAllTravelSubPages, updateTravelSub, deleteTravelSub, travelList, travelMeta, formatMinor } from '@/services/travel'
 
 const localeStore = useLocaleStore()
 const t = (key, fallback = '') => translate(localeStore.current, key, fallback)
@@ -781,9 +781,9 @@ async function loadPrices(tripId) {
   loading.prices = true
   errors.prices = ''
   try {
-    const response = await listTravelSub('trips', tripId, 'prices', { per_page: 100 })
+    const prices = await listAllTravelSubPages('trips', tripId, 'prices')
     if (selectedTrip.value) {
-      selectedTrip.value.prices = travelList(response).map((price) => ({
+      selectedTrip.value.prices = prices.map((price) => ({
         ...price,
         class_id: classLabel(price.class_id)
       }))

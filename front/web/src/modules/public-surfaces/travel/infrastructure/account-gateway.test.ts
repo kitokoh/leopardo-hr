@@ -61,4 +61,31 @@ describe('fetchMyBookings', () => {
 
     await expect(fetchMyBookings()).resolves.toBeNull();
   });
+
+  it('preserves a zero total and leaves an unqualified currency absent', async () => {
+    const fetchMock = global.fetch as jest.Mock;
+    fetchMock.mockResolvedValue(response({
+      data: [{
+        reference: 'GV-LEGACY-1',
+        total_amount_minor: 0,
+      }],
+      meta: { current_page: 1, last_page: 1, per_page: 20, total: 1 },
+    }));
+
+    const result = await fetchMyBookings();
+
+    expect(result?.items[0]).toEqual(expect.objectContaining({ totalMinor: 0, currency: null }));
+  });
+
+  it('keeps an absent amount distinct from zero', async () => {
+    const fetchMock = global.fetch as jest.Mock;
+    fetchMock.mockResolvedValue(response({
+      data: [{ reference: 'GV-LEGACY-2', currency: 'EUR' }],
+      meta: { current_page: 1, last_page: 1, per_page: 20, total: 1 },
+    }));
+
+    const result = await fetchMyBookings();
+
+    expect(result?.items[0]).toEqual(expect.objectContaining({ totalMinor: null, currency: 'EUR' }));
+  });
 });
