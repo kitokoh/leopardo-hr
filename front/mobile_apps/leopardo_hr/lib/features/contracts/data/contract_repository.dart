@@ -23,7 +23,7 @@ class ContractRepository {
     if (total < 0 ||
         lastPage < 1 ||
         _requiredMetaInt(firstMeta, 'current_page') != 1) {
-      throw const FormatException('Invalid contract pagination metadata');
+      throw const FormatException();
     }
 
     final contracts = <Contract>[];
@@ -35,21 +35,19 @@ class ContractRepository {
           _requiredMetaInt(meta, 'current_page') != page ||
           _requiredMetaInt(meta, 'last_page') != lastPage ||
           _requiredMetaInt(meta, 'total') != total) {
-        throw const FormatException(
-          'Contract collection changed during pagination',
-        );
+        throw const FormatException();
       }
 
       for (final contract in _contractsFrom(payload)) {
         if (!seenIds.add(contract.id)) {
-          throw const FormatException('Duplicate contract across pages');
+          throw const FormatException();
         }
         contracts.add(contract);
       }
     }
 
     if (contracts.length != total) {
-      throw const FormatException('Incomplete contract collection');
+      throw const FormatException();
     }
 
     return contracts;
@@ -69,7 +67,7 @@ class ContractRepository {
     if (payload is! Map || payload['meta'] == null) return null;
     final meta = payload['meta'];
     if (meta is! Map) {
-      throw const FormatException('Invalid contract pagination metadata');
+      throw const FormatException();
     }
     return meta.cast<String, dynamic>();
   }
@@ -77,7 +75,7 @@ class ContractRepository {
   int _requiredMetaInt(Map<String, dynamic> meta, String key) {
     final value = meta[key];
     if (value is! int) {
-      throw const FormatException('Invalid contract pagination metadata');
+      throw const FormatException();
     }
     return value;
   }
@@ -85,7 +83,7 @@ class ContractRepository {
   List<Contract> _contractsFrom(dynamic payload) {
     return extractDataList(payload)
         .map((item) {
-          if (item is! Map) throw const FormatException('Invalid contract row');
+          if (item is! Map) throw const FormatException();
           return Contract.fromJson(item.cast<String, dynamic>());
         })
         .toList(growable: false);
