@@ -3,6 +3,11 @@
 Toutes les évolutions notables de ce projet sont documentées dans ce fichier.
 
 ## [Unreleased] — isolation tenant et idempotence des paiements
+
+### Documentation
+
+- #10847 — Spécifier les parcours de boîtes professionnelles Verinox, accès au webmail et distinction avec les notifications.
+
 ### Changed
 
 - #10828 — Le propriétaire peut consulter ses services, boîtes de messagerie et factures dans la console Verinox. Les anciens liens vers les listes de services et de factures proposent de choisir le compte.
