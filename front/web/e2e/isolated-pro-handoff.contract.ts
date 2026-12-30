@@ -172,20 +172,35 @@ async function clickAndVerify(
   } catch (error) {
     const hydration = await page.evaluate(() => {
       const input = document.querySelector('main form input[name="email"], form #login-email');
-      const inputKeys = input ? Object.keys(input) : [];
+      const inputKeys = input ? Object.getOwnPropertyNames(input) : [];
       const loadedChunks = performance.getEntriesByType('resource')
         .filter((entry) => entry.name.includes('/_next/static/chunks/')).length;
       const runtime = window as Window & {
         __e2ePolicyViolations?: string[];
+        __e2eRuntimeErrors?: string[];
         __next_f?: unknown[];
       };
+      const reactAttachedNodeCount = [...document.querySelectorAll('*')].filter((node) =>
+        Object.getOwnPropertyNames(node).some((key) => key.startsWith('__reactFiber$')),
+      ).length;
+      let localStorageWritable = true;
+      try {
+        window.localStorage.setItem('__e2e_storage_probe', '1');
+        window.localStorage.removeItem('__e2e_storage_probe');
+      } catch {
+        localStorageWritable = false;
+      }
       return {
         readyState: document.readyState,
         scriptCount: document.querySelectorAll('script[src]').length,
         loadedChunks,
-        reactAttached: inputKeys.some((key) => key.startsWith('__reactFiber$')),
+        reactKeyNames: inputKeys.filter((key) => key.startsWith('__react')),
+        reactAttachedNodeCount,
         nextFlightQueueLength: Array.isArray(runtime.__next_f) ? runtime.__next_f.length : null,
         policyViolations: runtime.__e2ePolicyViolations ?? [],
+        runtimeErrors: runtime.__e2eRuntimeErrors ?? [],
+        consentDialogVisible: Boolean(document.querySelector('[role="dialog"]')),
+        localStorageWritable,
         inputDisabled: input instanceof HTMLInputElement ? input.disabled : null,
       };
     });
@@ -217,9 +232,18 @@ for (const item of scenarios) {
   test(item.title, async ({ page, context }) => {
     await page.addInitScript(() => {
       const policyViolations: string[] = [];
+      const runtimeErrors: string[] = [];
       Object.assign(window, { __e2ePolicyViolations: policyViolations });
+      Object.assign(window, { __e2eRuntimeErrors: runtimeErrors });
       window.addEventListener('securitypolicyviolation', (event) => {
         policyViolations.push(`${event.violatedDirective}: ${event.blockedURI}`);
+      });
+      window.addEventListener('error', (event) => {
+        runtimeErrors.push(`error: ${event.message}`);
+      });
+      window.addEventListener('unhandledrejection', (event) => {
+        const reason = event.reason instanceof Error ? event.reason.message : String(event.reason);
+        runtimeErrors.push(`unhandledrejection: ${reason}`);
       });
     });
     page.on('pageerror', (error) => {
