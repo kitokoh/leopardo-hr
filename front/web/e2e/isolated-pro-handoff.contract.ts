@@ -190,6 +190,14 @@ const scenarios = [
 
 for (const item of scenarios) {
   test(item.title, async ({ page, context }) => {
+    page.on('pageerror', (error) => {
+      console.log(`[handoff browser pageerror] ${error.stack ?? error.message}`);
+    });
+    page.on('console', (message) => {
+      if (message.type() === 'error') {
+        console.log(`[handoff browser console] ${message.text()}`);
+      }
+    });
     const unsafe: string[] = [];
     const allowedWrites: string[] = [];
     // Les réponses sont celles des vrais serveurs locaux (route.fetch), jamais
@@ -245,7 +253,7 @@ for (const item of scenarios) {
       const url = new URL(socket.url());
       const localNextHmr =
         url.protocol === 'ws:' &&
-        url.hostname === '127.0.0.1' &&
+        ['127.0.0.1', 'localhost'].includes(url.hostname) &&
         ['3000', '3001'].includes(url.port) &&
         url.pathname === '/_next/webpack-hmr';
       if (localNextHmr) {
