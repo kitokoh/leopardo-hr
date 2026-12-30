@@ -46,7 +46,7 @@ final class E2ETravelMarketplaceFixtureCommand extends Command
         return match ((string) $this->argument('action')) {
             'seed' => $this->seedFixture(),
             'verify' => $this->verifyBooking(),
-            default => $this->fail('Action must be seed or verify.'),
+            default => $this->failWithError('Action must be seed or verify.'),
         };
     }
 
@@ -142,12 +142,12 @@ final class E2ETravelMarketplaceFixtureCommand extends Command
         $tripId = filter_var($this->option('trip-id'), FILTER_VALIDATE_INT);
 
         if ($reference === '' || ! preg_match('/^[A-Z0-9-]{3,255}$/', $reference) || $tripId === false || $tripId < 1) {
-            return $this->fail('A valid --reference and --trip-id are required to verify a booking.');
+            return $this->failWithError('A valid --reference and --trip-id are required to verify a booking.');
         }
 
         $company = Company::query()->where('slug', self::COMPANY_SLUG)->first();
         if (! $company instanceof Company) {
-            return $this->fail('The isolated Gvoyage fixture company is missing.');
+            return $this->failWithError('The isolated Gvoyage fixture company is missing.');
         }
 
         $booking = TravelBooking::query()
@@ -158,7 +158,7 @@ final class E2ETravelMarketplaceFixtureCommand extends Command
             ->first();
 
         if (! $booking instanceof TravelBooking || $booking->booking_source !== BookingSource::MARKETPLACE) {
-            return $this->fail('No persisted marketplace booking matches the browser reference and fixture trip.');
+            return $this->failWithError('No persisted marketplace booking matches the browser reference and fixture trip.');
         }
 
         $reservedSeats = TravelTripSeat::query()
@@ -170,7 +170,7 @@ final class E2ETravelMarketplaceFixtureCommand extends Command
             ->count();
 
         if ($reservedSeats !== (int) $booking->passenger_count) {
-            return $this->fail('Persisted booking seat count does not match the passenger count.');
+            return $this->failWithError('Persisted booking seat count does not match the passenger count.');
         }
 
         $this->info('Verified persisted Gvoyage marketplace booking '.$reference.' with '.$reservedSeats.' reserved seat(s).');
@@ -178,7 +178,7 @@ final class E2ETravelMarketplaceFixtureCommand extends Command
         return self::SUCCESS;
     }
 
-    private function fail(string $message): int
+    private function failWithError(string $message): int
     {
         $this->error($message);
 
