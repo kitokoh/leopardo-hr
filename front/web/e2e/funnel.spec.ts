@@ -1,4 +1,5 @@
 import { expect, test, type APIRequestContext, type BrowserContext, type Page } from '@playwright/test';
+import { MIN_FILL_DURATION_MS } from '../src/modules/vitrine/domain/antispam-fields';
 
 /**
  * Issue #5146 — E2E funnel prospect automatisé
@@ -161,6 +162,10 @@ async function verifiedSignupViaVitrine(
 ): Promise<number> {
   const startedAt = Date.now();
   await page.goto('/signup?plan=pilot', { waitUntil: 'domcontentloaded' });
+  // Respect the same human-fill floor enforced by the public form. Without
+  // this pause Playwright can submit in under three seconds and correctly get
+  // the silent anti-spam response instead of provisioning an account.
+  await page.waitForTimeout(MIN_FILL_DURATION_MS + 100);
 
   // #7249 — le tunnel s'ouvre directement sur le formulaire (l'écran
   // interstitiel « profil » a été remplacé par deux pastilles).

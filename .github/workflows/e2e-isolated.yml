@@ -162,6 +162,22 @@ jobs:
           echo "::error::Mailpit isolé injoignable sur 127.0.0.1:8025"
           exit 1
 
+      - name: Verify isolated SMTP delivery into Mailpit
+        working-directory: ./api
+        env:
+          APP_URL: http://127.0.0.1:8000
+          QUEUE_CONNECTION: sync
+          MAIL_MAILER: smtp
+          MAIL_URL: ''
+          MAIL_SCHEME: smtp
+          MAIL_HOST: 127.0.0.1
+          MAIL_PORT: '1025'
+          MAIL_USERNAME: ''
+          MAIL_PASSWORD: ''
+          MAIL_FROM_ADDRESS: e2e@leopardo-rh.dev
+          MAIL_FROM_NAME: Leopardo E2E
+        run: php artisan mail:check-config --json --to=e2e-preflight@leopardo-rh.dev
+
       - name: Obtain super-admin token (POST /platform/auth/login)
         id: auth
         run: |
