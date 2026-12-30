@@ -4,6 +4,8 @@
 
 La recette est lancée par `.github/workflows/e2e-isolated.yml`, après création de PostgreSQL et Redis éphémères, démarrage de l’API locale et installation de Mailpit. Les vitrines, le portail, le tableau de bord et l’API doivent répondre en loopback (`127.0.0.1` ou `localhost`) avec des ports explicites. Le test refuse les autres origines avant de commencer.
 
+Chaque lecture `GET`/`HEAD` est d’abord vérifiée avec `maxRedirects: 0`. Les pages HTML Next sont ensuite servies par le navigateur depuis le même serveur local pour conserver le streaming de l’App Router et permettre l’hydratation. Une redirection observée dans la chaîne du navigateur fait échouer le scénario. Les routes d’écriture, elles, restent vérifiées et servies par le garde Playwright sur leurs origines locales autorisées.
+
 | Surface | Origine CI | Usage |
 | --- | --- | --- |
 | Zeat | `http://127.0.0.1:3010` | Vitrine restaurant et transfert vers le portail professionnel |

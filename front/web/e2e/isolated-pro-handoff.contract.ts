@@ -237,8 +237,12 @@ for (const item of scenarios) {
     });
     const unsafe: string[] = [];
     const allowedWrites: string[] = [];
-    // Les réponses sont celles des vrais serveurs locaux (route.fetch), jamais
-    // des fixtures. Les redirections réseau sont refusées avant tout second hop.
+    page.on('request', (request) => {
+      const previous = request.redirectedFrom();
+      if (previous) unsafe.push(`redirection navigateur non permise : ${previous.url()} -> ${request.url()}`);
+    });
+    // Les réponses viennent des serveurs locaux, jamais de fixtures. Le
+    // préflight ne suit aucune redirection et chaque redirection navigateur fait échouer le scénario.
     await context.route('**/*', async (route) => {
       const request = route.request();
       const url = new URL(request.url());
@@ -283,6 +287,12 @@ for (const item of scenarios) {
       if (response.status() >= 300 && response.status() < 400 && response.headers().location) {
         unsafe.push(`redirection non suivie depuis ${url.origin}${url.pathname}`);
         return route.abort();
+      }
+      if (readOnly && request.isNavigationRequest()) {
+        // The preflight above confirms a local 200 without following redirects.
+        // Let Chromium receive the real streamed Next document so its inline
+        // Flight payload and client components hydrate normally.
+        return route.continue();
       }
       await route.fulfill({ response });
     });
