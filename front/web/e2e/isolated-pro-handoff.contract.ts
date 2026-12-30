@@ -7,9 +7,9 @@ function localOrigin(name: string): string {
   const raw = process.env[name];
   if (!raw) throw new Error(`${name} est obligatoire : aucun hôte par défaut.`);
   const url = new URL(raw);
-  if (url.protocol !== 'http:' || url.hostname !== '127.0.0.1' || !url.port ||
+  if (url.protocol !== 'http:' || !['127.0.0.1', 'localhost'].includes(url.hostname) || !url.port ||
       url.username || url.password || url.pathname !== '/' || url.search || url.hash) {
-    throw new Error(`${name} doit être une origine HTTP 127.0.0.1 avec port explicite.`);
+    throw new Error(`${name} doit être une origine HTTP loopback avec port explicite.`);
   }
   return url.origin;
 }
@@ -254,7 +254,7 @@ for (const item of scenarios) {
       const localNextHmr =
         url.protocol === 'ws:' &&
         ['127.0.0.1', 'localhost'].includes(url.hostname) &&
-        ['3000', '3001'].includes(url.port) &&
+        ['3000', '3010', '3014', '3015'].includes(url.port) &&
         url.pathname === '/_next/webpack-hmr';
       if (localNextHmr) {
         socket.connectToServer();

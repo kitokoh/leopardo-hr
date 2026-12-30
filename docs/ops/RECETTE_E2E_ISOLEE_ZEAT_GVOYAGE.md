@@ -2,14 +2,14 @@
 
 ## Autorité d’exécution
 
-La recette est lancée par `.github/workflows/e2e-isolated.yml`, après création de PostgreSQL et Redis éphémères, démarrage de l’API locale et installation de Mailpit. Les vitrines, le portail, le tableau de bord et l’API doivent tous répondre sur `127.0.0.1` avec des ports explicites. Le test refuse les autres origines avant de commencer.
+La recette est lancée par `.github/workflows/e2e-isolated.yml`, après création de PostgreSQL et Redis éphémères, démarrage de l’API locale et installation de Mailpit. Les vitrines, le portail, le tableau de bord et l’API doivent répondre en loopback (`127.0.0.1` ou `localhost`) avec des ports explicites. Le test refuse les autres origines avant de commencer.
 
 | Surface | Origine CI | Usage |
 | --- | --- | --- |
 | Zeat | `http://127.0.0.1:3010` | Vitrine restaurant et transfert vers le portail professionnel |
 | Gvoyage | `http://127.0.0.1:3014` | Vitrine voyage, fiche trajet et checkout public |
-| Portail | `http://127.0.0.1:3001` | Formulaire d’inscription entreprise |
-| Tableau de bord | `http://127.0.0.1:3000` | Écran de connexion professionnel |
+| Portail | `http://localhost:3000` | Formulaire d’inscription entreprise (même serveur local, origine distincte de `127.0.0.1:3000`) |
+| Tableau de bord | `http://127.0.0.1:3015` | Écran de connexion professionnel |
 | API | `http://127.0.0.1:8000` | Opérations métier et vérification des réponses |
 | Mailpit | `http://127.0.0.1:8025` | Réception du véritable OTP, sans boîte externe |
 
@@ -41,7 +41,7 @@ Le rapport Playwright et les traces en échec sont conservés dans l’artefact 
 
 ## Exécution locale
 
-Utiliser une base PostgreSQL jetable et les mêmes six origines locales. Ne pas lancer ces tests avec une adresse Render, Vercel ou de production. Depuis `front/web`, la recette métier se lance avec :
+Utiliser une base PostgreSQL jetable et les mêmes six origines locales. Le portail utilise `localhost:3000`; les autres services restent sur `127.0.0.1` avec leurs ports documentés. Ne pas lancer ces tests avec une adresse Render, Vercel ou de production. Depuis `front/web`, la recette métier se lance avec :
 
 ```sh
 npx playwright test --config=playwright.isolated-pro-handoff.config.ts
