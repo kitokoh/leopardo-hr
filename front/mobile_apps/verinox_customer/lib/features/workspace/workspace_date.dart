@@ -42,4 +42,5 @@ String? formatWorkspaceDate(Object? value) {
 }
 
 /// True when a valid display value represents an instant, not a civil day.
-bool isWorkspaceInstant(Object? value) => value is String && value.contains('T');
+bool isWorkspaceInstant(Object? value) =>
+    value is String && value.contains('T');

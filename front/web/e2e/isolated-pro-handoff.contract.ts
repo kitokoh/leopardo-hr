@@ -166,20 +166,22 @@ async function clickAndVerify(
   checkTarget(new URL(page.url()), origin, path, expected);
   const emailInput = page.locator('main form input[name="email"], form #login-email').first();
   await expect(emailInput).toBeVisible();
-  const hydration = await page.evaluate(() => {
-    const input = document.querySelector('main form input[name="email"], form #login-email');
-    const inputKeys = input ? Object.keys(input) : [];
-    const loadedChunks = performance.getEntriesByType('resource')
-      .filter((entry) => entry.name.includes('/_next/static/chunks/')).length;
-    return {
-      readyState: document.readyState,
-      scriptCount: document.querySelectorAll('script[src]').length,
-      loadedChunks,
-      reactAttached: inputKeys.some((key) => key.startsWith('__reactFiber$')),
-      inputDisabled: input instanceof HTMLInputElement ? input.disabled : null,
-    };
-  });
-  console.log(`[handoff hydration] ${JSON.stringify(hydration)}`);
+  if (await emailInput.isDisabled()) {
+    const hydration = await page.evaluate(() => {
+      const input = document.querySelector('main form input[name="email"], form #login-email');
+      const inputKeys = input ? Object.keys(input) : [];
+      const loadedChunks = performance.getEntriesByType('resource')
+        .filter((entry) => entry.name.includes('/_next/static/chunks/')).length;
+      return {
+        readyState: document.readyState,
+        scriptCount: document.querySelectorAll('script[src]').length,
+        loadedChunks,
+        reactAttached: inputKeys.some((key) => key.startsWith('__reactFiber$')),
+        inputDisabled: input instanceof HTMLInputElement ? input.disabled : null,
+      };
+    });
+    console.log(`[handoff hydration] ${JSON.stringify(hydration)}`);
+  }
   await expect(emailInput).toBeEnabled();
 }
 
@@ -257,11 +259,20 @@ for (const item of scenarios) {
       const response = await route.fetch({
         maxRedirects: 0,
         timeout: 15_000,
-        ...(signupSubmission ? {
-          // Simule l’en-tête pays qu’un hébergeur de bordure fournit en CI.
-          // Cela laisse tourner l’OTP réel sans limiter la recette au fallback pays local.
-          headers: { ...request.headers(), 'cf-ipcountry': 'CM' },
-        } : {}),
+        headers: {
+          ...request.headers(),
+          ...(readOnly ? {
+            // route.fetch relays response bytes through Playwright's API
+            // transport. Request identity bytes so Chromium receives a body
+            // that matches the response's content-encoding metadata.
+            'accept-encoding': 'identity',
+          } : {}),
+          ...(signupSubmission ? {
+            // Simule l’en-tête pays qu’un hébergeur de bordure fournit en CI.
+            // Cela laisse tourner l’OTP réel sans limiter la recette au fallback pays local.
+            'cf-ipcountry': 'CM',
+          } : {}),
+        },
       });
       if (response.status() >= 300 && response.status() < 400 && response.headers().location) {
         unsafe.push(`redirection non suivie depuis ${url.origin}${url.pathname}`);

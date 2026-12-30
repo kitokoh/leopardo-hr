@@ -256,15 +256,14 @@ void main() {
     },
   );
 
-  testWidgets(
-    'paid invoice timestamps carry the same explicit UTC date',
-    (tester) async {
-      await open(tester);
-      await tester.tap(find.text('VX-42'));
-      await tester.pumpAndSettle();
-      expect(find.text('Ödeme tarihi (UTC): 31.12.2026'), findsOneWidget);
-    },
-  );
+  testWidgets('paid invoice timestamps carry the same explicit UTC date', (
+    tester,
+  ) async {
+    await open(tester);
+    await tester.tap(find.text('VX-42'));
+    await tester.pumpAndSettle();
+    expect(find.text('Ödeme tarihi (UTC): 31.12.2026'), findsOneWidget);
+  });
 
   testWidgets(
     'an unconfigured account can ask for help without fabricated records',

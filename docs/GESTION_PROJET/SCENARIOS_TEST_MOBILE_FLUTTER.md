@@ -50,6 +50,16 @@
   verinox_customer`, la suite Flutter ciblée et les contrôles Verinox Web sur le
   SHA de la PR. Un test local du seul workspace ne remplace pas le build Android.
 
+- **2026-12-30 (PR #10862 — calendrier Verinox indépendant du téléphone)** —
+  une date civile (`YYYY-MM-DD`) garde son jour ; un horodatage avec fuseau est
+  affiché en UTC sur le web et dans `verinox_customer`. Les tests Flutter
+  `customer_workspace_test.dart` couvrent l’échéance, le renouvellement et la
+  date de paiement avec la fixture `front/fixtures/verinox-workspace.json`.
+  La recette web est `front/web/verinox-console-app/scripts/smoke-workspace.mjs`.
+  L’analyse Dart, le build Debug Android et les tests ciblés doivent être verts
+  sur le même SHA. La vérification sur appareil physique en UTC puis Istanbul
+  reste à faire ; un test widget ne la remplace pas.
+
 - **2026-12-20 (PR #10631 — parcours publics Événements et Cagnottes)** — `leopardo_public` expose désormais les pages d’événements, la réservation de billets et le parcours natif de cagnotte. La reprise d’une contribution réutilise la même clé d’idempotence côté API et vitrine web. Scénarios à valider sur le SDK Flutter 3.50 : `Analyze leopardo_public` doit compiler les deux écrans et leurs tests ; `Build Debug leopardo_public` doit produire l’APK. Le flux web cagnotte est couvert par `front/web/src/app/cagnottes/__tests__/cagnotte-page.test.tsx`; les tests API Fundraising couvrent l’idempotence et les rejouabilités. La machine locale Flutter 3.29 ne satisfait pas la toolchain requise : le verdict Dart/Android doit donc venir des jobs CI sur le commit de la PR.
 
 - **2026-12-11 (PR #10515 — identités des vitrines)** — les noms officiels
