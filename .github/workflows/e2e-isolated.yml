@@ -411,11 +411,21 @@ jobs:
           E2E_GVOYAGE_TRIP_ID: ${{ steps.gvoyage-fixture.outputs.trip_id }}
           E2E_GVOYAGE_BOOKING_REPORT: ${{ github.workspace }}/front/web/test-results/gvoyage-booking.json
         run: |
-          REFERENCE="$(python3 -c 'import json, os; print(json.load(open(os.environ["E2E_GVOYAGE_BOOKING_REPORT", encoding="utf-8"))["reference"])')"
-          if [[ ! "$REFERENCE" =~ ^[A-Z0-9-]{3,255}$ ]]; then
-            echo '::error::Playwright booking reference is missing or malformed'
-            exit 1
-          fi
+          REFERENCE="$(python3 - <<'PY'
+          import json
+          import os
+          import re
+
+          with open(os.environ["E2E_GVOYAGE_BOOKING_REPORT"], encoding="utf-8") as report:
+              booking = json.load(report)
+          if booking.get("tripId") != int(os.environ["E2E_GVOYAGE_TRIP_ID"]):
+              raise SystemExit("Playwright booking does not match the seeded trip")
+          reference = booking.get("reference")
+          if not isinstance(reference, str) or not re.fullmatch(r"[A-Z0-9-]{3,255}", reference):
+              raise SystemExit("Playwright booking reference is missing or malformed")
+          print(reference)
+          PY
+          )"
           php artisan e2e:travel-marketplace-fixture verify \
             --reference="$REFERENCE" --trip-id="$E2E_GVOYAGE_TRIP_ID"
 
