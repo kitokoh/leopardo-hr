@@ -215,10 +215,10 @@ const scenarios = [
 for (const item of scenarios) {
   test(item.title, async ({ page, context }) => {
     await page.addInitScript(() => {
-      const runtime = window as Window & { __e2ePolicyViolations: string[] };
-      runtime.__e2ePolicyViolations = [];
+      const policyViolations: string[] = [];
+      Object.assign(window, { __e2ePolicyViolations: policyViolations });
       window.addEventListener('securitypolicyviolation', (event) => {
-        runtime.__e2ePolicyViolations.push(`${event.violatedDirective}: ${event.blockedURI}`);
+        policyViolations.push(`${event.violatedDirective}: ${event.blockedURI}`);
       });
     });
     page.on('pageerror', (error) => {
