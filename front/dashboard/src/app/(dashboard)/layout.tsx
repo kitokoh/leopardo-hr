@@ -12,7 +12,6 @@ import { MODULE_ACCESS_UPDATED, getClientModuleAccess, getModuleAccessForPath, g
 import { buildBusinessRail, buildDashboardNav, toNavModules } from '@/lib/dashboard-nav';
 import {
   applyDocumentLocale,
-  clearAuthSession,
   getCopy,
   getStoredUser,
   normalizeLocale,
@@ -83,6 +82,8 @@ export default function DashboardLayout({
   const pathname = usePathname();
   const [storedUser, setStoredUser] = useState<StoredAuthUser | null>(null);
   const [mounted, setMounted] = useState(false);
+  const [sessionUnavailable, setSessionUnavailable] = useState(false);
+  const lastSessionRefreshRef = useRef(0);
   const [userOverride, setUserOverride] = useState<StoredAuthUser | null>(null);
   const [localeOverride, setLocaleOverride] = useState<AppLocale | null>(null);
   const [notificationPreview, setNotificationPreview] = useState<ClientNotification[]>([]);
@@ -109,8 +110,36 @@ export default function DashboardLayout({
     : labels.dashboard.heading;
 
   useEffect(() => {
-    setStoredUser(getStoredUser());
-    setMounted(true);
+    const cached = getStoredUser();
+    if (cached) {
+      setStoredUser(cached);
+      setMounted(true);
+      return;
+    }
+
+    // #10645 — le portail pose le cookie HTTP-only pour le dashboard,
+    // mais son localStorage appartient à une autre origine. Attendre le
+    // profil authentifié avant de calculer les droits ou d'afficher le menu.
+    let cancelled = false;
+    async function restoreSession() {
+      try {
+        const response = await apiFetch('/auth/me', { _cacheBust: true });
+        if (!response.ok) throw new Error('Session profile unavailable');
+        const { data } = await response.json() as { data?: StoredAuthUser };
+        if (cancelled) return;
+        if (!data?.id || !data.role) throw new Error('Invalid session profile');
+        storeAuthSession(null, data);
+        lastSessionRefreshRef.current = Date.now();
+        setStoredUser(data);
+        setMounted(true);
+      } catch {
+        // apiFetch traite le 401. Une panne temporaire ne doit pas effacer
+        // la session ni afficher un faux refus de droits.
+        if (!cancelled) setSessionUnavailable(true);
+      }
+    }
+    void restoreSession();
+    return () => { cancelled = true; };
   }, []);
 
   // #7713/#7860 — image de marque du tenant : hydratation INSTANTANÉE depuis
@@ -185,17 +214,9 @@ export default function DashboardLayout({
   const tenantLogoUrl = tenantBranding?.logo_url ?? null;
 
   useEffect(() => {
-    if (!mounted) {
-      return;
-    }
-
-    if (!user) {
-      clearAuthSession();
-      window.location.replace('/auth/login');
-      return;
-    }
+    if (!mounted || !user) return;
     applyDocumentLocale(locale, user.is_rtl);
-  }, [locale, mounted, router, user]);
+  }, [locale, mounted, user]);
 
   const handleLogout = useCallback(() => {
     // #7860 — le thème du tenant ne doit pas fuiter vers la session suivante
@@ -461,7 +482,6 @@ export default function DashboardLayout({
   // optimistes de l'assistant d'onboarding (metadata, outils déclarés) ne sont
   // jamais écrasées.
   const userRef = useRef<StoredAuthUser | null>(null);
-  const lastSessionRefreshRef = useRef(0);
 
   useEffect(() => {
     userRef.current = user;
@@ -550,7 +570,18 @@ export default function DashboardLayout({
     applyDocumentLocale(normalizeLocale(payload.data.language), payload.data.is_rtl);
   }, []);
 
-  if (!mounted) {
+  if (sessionUnavailable) {
+    return (
+      <div role="alert" className="m-auto max-w-md space-y-4 p-6 text-center">
+        <p>{labels.login.errors.serviceUnavailable}</p>
+        <button type="button" className="font-semibold underline" onClick={() => window.location.reload()}>
+          {labels.login.errors.retrySession}
+        </button>
+      </div>
+    );
+  }
+
+  if (!mounted || !user) {
     return null;
   }
 

@@ -15,7 +15,9 @@ Chromium effectue les lectures sur les origines locales déclarées. Après la v
 | API | `http://127.0.0.1:8000` | Opérations métier et vérification des réponses |
 | Mailpit | `http://127.0.0.1:8025` | Réception du véritable OTP, sans boîte externe |
 
-Le visiteur ouvre le lien de connexion avant de suivre le lien d’inscription de sa vitrine. La saisie respecte le délai anti-spam `MIN_FILL_DURATION_MS` après activation du formulaire. Un HTTP 201 sans compte est un échec. Il faut un HTTP 200 avec `pending_verification`, le code du message complet envoyé au nouveau compte dans Mailpit, puis un HTTP 201 de vérification avec `sessionEstablished`, l’arrivée au tableau de bord et son cookie HTTP-only. Seuls les deux formulaires et la réservation Gvoyage peuvent écrire depuis le navigateur. Zeat utilise ensuite les routes d’authentification, de caisse, de commande et de cuisine de l’API locale.
+Le visiteur ouvre le lien de connexion avant de suivre le lien d’inscription de sa vitrine. La saisie respecte le délai anti-spam `MIN_FILL_DURATION_MS` après activation du formulaire. Un HTTP 201 sans compte est un échec. Il faut un HTTP 200 avec `pending_verification`, le code du message complet envoyé au nouveau compte dans Mailpit, puis un HTTP 201 de vérification avec `sessionEstablished`. Le tableau de bord récupère le profil via `/auth/me` à partir du cookie HTTP-only. Son menu de compte doit apparaître sans panneau de verrouillage ni retour à la connexion.
+
+Les écritures métier du navigateur se limitent aux deux formulaires et à la réservation Gvoyage. Après vérification, deux POST techniques sont admis sur leur origine locale respective pour la résolution des piles Next en développement et l’événement `dashboard_loaded`. Un événement `feature_blocked` reste un échec. Le test ferme ensuite l’onglet professionnel. Zeat utilise une session API indépendante pour sa caisse et Gvoyage ouvre un nouvel onglet dans le même contexte contrôlé.
 
 ## Données synthétiques
 

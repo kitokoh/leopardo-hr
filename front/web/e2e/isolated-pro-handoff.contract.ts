@@ -174,6 +174,9 @@ async function createAccountFromRealCta(page: Page, context: BrowserContext, sol
   expect(verifyPayload.success).toBe(true);
   expect(verifyPayload.data?.sessionEstablished, 'le compte créé doit établir sa session').toBe(true);
   await page.waitForURL((url) => url.origin === endpoints.login && url.pathname === '/dashboard');
+  await expect(page.getByTestId('user-menu-toggle'), 'le dashboard doit restaurer le profil du compte créé').toBeVisible();
+  await expect(page.getByTestId('feature-locked-panel')).toHaveCount(0);
+  await expect(page).toHaveURL((url) => url.origin === endpoints.login && url.pathname === '/dashboard');
   const cookies = await context.cookies(endpoints.login);
   expect(cookies.some((cookie) => cookie.name === 'leopardo_dashboard_token' && cookie.httpOnly && cookie.value.length > 0),
     'la session doit parvenir au tableau de bord').toBe(true);
@@ -303,7 +306,7 @@ for (const item of scenarios) {
         target.origin === endpoints.login && target.pathname === source.pathname &&
         target.search === source.search;
     };
-    page.on('request', (request) => {
+    context.on('request', (request) => {
       const previous = request.redirectedFrom();
       if (previous && !isDashboardTransfer(previous.url(), request.url(), request.method())) {
         unsafe.push(`redirection navigateur non permise : ${previous.url()} -> ${request.url()}`);
@@ -331,7 +334,17 @@ for (const item of scenarios) {
         url.pathname === '/api/v1/public/travel/marketplace/bookings' &&
         request.method() === 'POST';
 
-      if (!readOnly && !signupSubmission && !signupVerification && !gvoyageBooking) {
+      // Le serveur de développement résout les piles lors du transfert
+      // inter-origines. Le dashboard mesure ensuite son propre chargement.
+      // Limiter ces POST techniques à leur application et à cette transition.
+      const afterVerify = allowedWrites.includes('POST /api/forms/verify');
+      const nextDiagnostics = afterVerify && request.method() === 'POST' &&
+        url.origin === endpoints.signup && url.pathname === '/__nextjs_original-stack-frames';
+      const dashboardEvent = afterVerify && request.method() === 'POST' &&
+        url.origin === endpoints.login && url.pathname === '/api/v1/client-events' &&
+        request.postDataJSON()?.name === 'dashboard_loaded';
+      if (!readOnly && !signupSubmission && !signupVerification && !gvoyageBooking &&
+          !nextDiagnostics && !dashboardEvent) {
         unsafe.push(`${request.method()} ${url.origin}${url.pathname}`);
         return route.abort();
       }
@@ -405,6 +418,9 @@ for (const item of scenarios) {
         pack: item.pack, sector: item.vertical, lang: 'fr',
       });
     await createAccountFromRealCta(page, context, item.solution);
+    // La navigation interne de l'app pro continue après le chargement.
+    // Fermer son onglet avant la recette métier évite de couper celle-ci.
+    await page.close();
 
     expect([1, 2], 'le formulaire fait une soumission, avec un second essai seulement si le pays est demandé')
       .toContain(allowedWrites.filter((write) => write === 'POST /api/forms/signup').length);
@@ -528,29 +544,31 @@ for (const item of scenarios) {
       expect(allowedWrites).toContain(`POST /api/v1/restaurant/orders/${orderId}/submit`);
       expect(allowedWrites).toContain(`POST /api/v1/restaurant/orders/${orderId}/confirm`);
     } else if (item.vertical === 'travel') {
-      const tripResponse = await page.goto(`${surface}/billets/${travelTripId}`, {
+      const traveler = await context.newPage();
+      const tripResponse = await traveler.goto(`${surface}/billets/${travelTripId}`, {
         waitUntil: 'domcontentloaded',
       });
       expect(tripResponse?.status(), 'la fiche du trajet synthétique doit être servie réellement').toBe(200);
-      const bookingLink = page.locator(`a[href="/billets/reservation?trip=${travelTripId}"]`);
+      const bookingLink = traveler.locator(`a[href="/billets/reservation?trip=${travelTripId}"]`);
       await expect(bookingLink).toBeVisible();
       await bookingLink.click();
-      await page.waitForURL(`${surface}/billets/reservation?trip=${travelTripId}`);
-      const bookingForm = page.locator('form').filter({ has: page.getByLabel('Nom complet') });
+      await traveler.waitForURL(`${surface}/billets/reservation?trip=${travelTripId}`);
+      const bookingForm = traveler.locator('form').filter({ has: traveler.getByLabel('Nom complet') });
       await bookingForm.getByLabel('Nom complet').fill('Voyageur E2E Isolé');
       await bookingForm.getByLabel('E-mail').fill(`gvoyage-${Date.now()}@example.test`);
 
-      const bookingResponsePromise = page.waitForResponse((response) =>
-        response.request().method() === 'POST' &&
-        new URL(response.url()).origin === endpoints.travel &&
-        new URL(response.url()).pathname === '/api/v1/public/travel/marketplace/bookings',
-      );
-      await bookingForm.locator('button[type="submit"]').click();
-      const bookingResponse = await bookingResponsePromise;
+      const [bookingResponse] = await Promise.all([
+        traveler.waitForResponse((response) =>
+          response.request().method() === 'POST' &&
+          new URL(response.url()).origin === endpoints.travel &&
+          new URL(response.url()).pathname === '/api/v1/public/travel/marketplace/bookings',
+        ),
+        bookingForm.locator('button[type="submit"]').click(),
+      ]);
       expect(bookingResponse.status(), 'la vraie API marketplace doit créer la réservation').toBe(201);
-      await expect(page.getByRole('heading', { name: 'Réservation confirmée' })).toBeVisible();
+      await expect(traveler.getByRole('heading', { name: 'Réservation confirmée' })).toBeVisible();
 
-      const reference = (await page.locator('p').filter({ hasText: /^Référence / }).locator('strong').innerText()).trim();
+      const reference = (await traveler.locator('p').filter({ hasText: /^Référence / }).locator('strong').innerText()).trim();
       expect(reference).toMatch(/^[A-Z0-9-]{3,255}$/);
       mkdirSync(dirname(bookingReportPath), { recursive: true });
       writeFileSync(bookingReportPath, JSON.stringify({ tripId: travelTripId, reference }), 'utf8');
