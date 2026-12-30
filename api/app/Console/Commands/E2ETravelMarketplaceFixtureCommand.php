@@ -67,17 +67,17 @@ final class E2ETravelMarketplaceFixtureCommand extends Command
             $company->save();
         }
 
-        TravelPublicShopToken::query()->withoutGlobalScope('company')->updateOrCreate(
-            ['company_id' => (string) $company->id],
-            [
-                'token_hash' => TravelPublicShopToken::hash('isolated-gvoyage-e2e-fixture-token'),
-                'name' => 'Gvoyage E2E loopback fixture',
-                'active' => true,
-            ],
-        );
-
         /** @var array{trip_id: int, trip_code: string} $fixture */
-        $fixture = app(TenantManager::class)->withinTenant($company, function (): array {
+        $fixture = app(TenantManager::class)->withinTenant($company, function () use ($company): array {
+            TravelPublicShopToken::query()->updateOrCreate(
+                ['company_id' => (string) $company->id],
+                [
+                    'token_hash' => TravelPublicShopToken::hash('isolated-gvoyage-e2e-fixture-token'),
+                    'name' => 'Gvoyage E2E loopback fixture',
+                    'active' => true,
+                ],
+            );
+
             $origin = TravelCity::query()->firstOrCreate(
                 ['name' => 'E2E Douala', 'country_iso2' => 'CM'],
                 ['status' => 'active', 'region' => 'Littoral'],
@@ -150,26 +150,35 @@ final class E2ETravelMarketplaceFixtureCommand extends Command
             return $this->failWithError('The isolated Gvoyage fixture company is missing.');
         }
 
-        $booking = TravelBooking::query()
-            ->withoutGlobalScope('company')
-            ->where('company_id', (string) $company->id)
-            ->where('trip_id', $tripId)
-            ->where('reference', $reference)
-            ->first();
+        /** @var array{booking: TravelBooking, reserved_seats: int}|null $verification */
+        $verification = app(TenantManager::class)->withinTenant($company, function () use ($company, $reference, $tripId): ?array {
+            $booking = TravelBooking::query()
+                ->where('company_id', (string) $company->id)
+                ->where('trip_id', $tripId)
+                ->where('reference', $reference)
+                ->first();
 
-        if (! $booking instanceof TravelBooking || $booking->booking_source !== BookingSource::MARKETPLACE) {
+            if (! $booking instanceof TravelBooking) {
+                return null;
+            }
+
+            $reservedSeats = TravelTripSeat::query()
+                ->where('company_id', (string) $company->id)
+                ->where('trip_id', $tripId)
+                ->where('booking_id', $booking->id)
+                ->where('status', SeatStatus::RESERVED->value)
+                ->count();
+
+            return ['booking' => $booking, 'reserved_seats' => $reservedSeats];
+        });
+
+        if ($verification === null || $verification['booking']->booking_source !== BookingSource::MARKETPLACE) {
             return $this->failWithError('No persisted marketplace booking matches the browser reference and fixture trip.');
         }
 
-        $reservedSeats = TravelTripSeat::query()
-            ->withoutGlobalScope('company')
-            ->where('company_id', (string) $company->id)
-            ->where('trip_id', $tripId)
-            ->where('booking_id', $booking->id)
-            ->where('status', SeatStatus::RESERVED->value)
-            ->count();
+        $reservedSeats = $verification['reserved_seats'];
 
-        if ($reservedSeats !== (int) $booking->passenger_count) {
+        if ($reservedSeats !== (int) $verification['booking']->passenger_count) {
             return $this->failWithError('Persisted booking seat count does not match the passenger count.');
         }
 
