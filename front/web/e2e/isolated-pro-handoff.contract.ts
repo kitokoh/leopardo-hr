@@ -92,7 +92,9 @@ async function waitForSignupOtp(
 
 async function createAccountFromRealCta(page: Page, context: BrowserContext, solution: string) {
   const email = `e2e.${solution}.${Date.now()}.${Math.random().toString(36).slice(2, 7)}@example.test`;
-  await page.locator('input[name="email"]').fill(email);
+  const signupEmail = page.locator('main form input[name="email"]');
+  await expect(signupEmail).toBeEnabled();
+  await signupEmail.fill(email);
   await page.locator('#agreeToTerms').check();
 
   const submitSignup = async () => {
@@ -162,7 +164,9 @@ async function clickAndVerify(
   expect(landing.status(), 'statut du document réellement servi après le clic').toBe(200);
   await page.waitForURL((url) => url.origin === origin && url.pathname === path);
   checkTarget(new URL(page.url()), origin, path, expected);
-  await expect(page.locator('main form input[name="email"], form #login-email').first()).toBeVisible();
+  const emailInput = page.locator('main form input[name="email"], form #login-email').first();
+  await expect(emailInput).toBeVisible();
+  await expect(emailInput).toBeEnabled();
 }
 
 const scenarios = [
@@ -237,7 +241,19 @@ for (const item of scenarios) {
       }
       await route.fulfill({ response });
     });
-    await context.routeWebSocket('**/*', (socket) => socket.close());
+    await context.routeWebSocket('**/*', (socket) => {
+      const url = new URL(socket.url());
+      const localNextHmr =
+        url.protocol === 'ws:' &&
+        url.hostname === '127.0.0.1' &&
+        ['3000', '3001'].includes(url.port) &&
+        url.pathname === '/_next/webpack-hmr';
+      if (localNextHmr) {
+        socket.connectToServer();
+      } else {
+        socket.close();
+      }
+    });
 
     const surface = endpoints[item.vertical];
     const goHome = async () => {

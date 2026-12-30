@@ -38,7 +38,50 @@ const server = http.createServer((request, response) => {
   request.pipe(upstream);
 });
 
-server.on('upgrade', (_request, socket) => socket.destroy());
+server.on('upgrade', (request, socket, head) => {
+  const pathname = new URL(request.url ?? '/', 'http://127.0.0.1').pathname;
+  if (pathname !== '/_next/webpack-hmr') {
+    socket.destroy();
+    return;
+  }
+
+  // The portal is a second same-origin view of the local Next dev server.
+  // Forward only Next's local HMR channel so client components hydrate there;
+  // every other websocket path remains closed.
+  const upstream = http.request({
+    hostname: '127.0.0.1',
+    port: 3000,
+    method: 'GET',
+    path: request.url,
+    headers: {
+      ...request.headers,
+      host: '127.0.0.1:3000',
+      'x-forwarded-host': `127.0.0.1:${port}`,
+      'x-forwarded-proto': 'http',
+    },
+  });
+
+  upstream.on('upgrade', (upstreamResponse, upstreamSocket, upstreamHead) => {
+    const headers = Object.entries(upstreamResponse.headers).flatMap(([name, value]) => {
+      if (value === undefined) return [];
+      const values = Array.isArray(value) ? value : [value];
+      return values.map((entry) => `${name}: ${entry}`);
+    });
+    socket.write(
+      `HTTP/1.1 ${upstreamResponse.statusCode ?? 101} ${upstreamResponse.statusMessage ?? 'Switching Protocols'}\r\n` +
+        `${headers.join('\r\n')}\r\n\r\n`,
+    );
+    if (upstreamHead.length > 0) socket.write(upstreamHead);
+    if (head.length > 0) upstreamSocket.write(head);
+    socket.pipe(upstreamSocket);
+    upstreamSocket.pipe(socket);
+    socket.on('close', () => upstreamSocket.destroy());
+    upstreamSocket.on('close', () => socket.destroy());
+  });
+  upstream.on('response', () => socket.destroy());
+  upstream.on('error', () => socket.destroy());
+  upstream.end();
+});
 server.listen(port, '127.0.0.1', () => {
   console.log('Read-only E2E origin 127.0.0.1:' + port + ' proxies to local frontend port 3000.');
 });
