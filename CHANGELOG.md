@@ -6,7 +6,7 @@ Toutes les évolutions notables de ce projet sont documentées dans ce fichier.
 
 ### Tests & CI
 
-- #10645 — Après chaque CTA réel, la recette Playwright crée un compte neuf par pack, valide le vrai OTP reçu par Mailpit et exige une session établie. Zeat fait ensuite passer une commande UAT isolée de la caisse à la cuisine et vérifie l’isolation entre établissements. Gvoyage réserve depuis son checkout réel puis le workflow relit la réservation et le siège dans PostgreSQL isolé. Les lectures loopback sont pré-vérifiées sans suivre les redirections puis laissées au navigateur; les écritures restent derrière le garde Playwright.
+- #10645 — Après chaque CTA réel, la recette Playwright crée un compte neuf par pack, valide le vrai OTP reçu par Mailpit et exige une session établie. Zeat fait ensuite passer une commande UAT isolée de la caisse à la cuisine et vérifie l’isolation entre établissements. Gvoyage réserve depuis son checkout réel puis le workflow relit la réservation et le siège dans PostgreSQL isolé. Les navigations de document loopback sont pré-vérifiées sans suivre les redirections; les autres lectures gardent le chemin navigateur sous contrôle strict des origines, et les écritures restent derrière le garde Playwright.
 - #5146 — Les parcours du funnel qui écrivent des comptes ou employés s'exécutent sur PostgreSQL isolé et Mailpit loopback. Le garde refuse les cibles distantes et le rapport JUnit échoue si un scénario attendu manque ou est skippé ; les smokes publics restent en lecture seule.
 
 ### Documentation

@@ -259,9 +259,7 @@ for (const item of scenarios) {
         request.method() === 'POST';
 
       if (!readOnly && !signupSubmission && !signupVerification && !gvoyageBooking) {
-        if (request.isNavigationRequest() || !['GET', 'HEAD'].includes(request.method())) {
-          unsafe.push(`${request.method()} ${url.origin}${url.pathname}`);
-        }
+        unsafe.push(`${request.method()} ${url.origin}${url.pathname}`);
         return route.abort();
       }
       if (signupSubmission) {
@@ -274,6 +272,12 @@ for (const item of scenarios) {
       }
       if (signupSubmission || signupVerification) {
         allowedWrites.push(`${request.method()} ${url.pathname}`);
+      }
+      if (readOnly && !request.isNavigationRequest()) {
+        // Keep non-document reads on Chromium's native fetch path. The origin was
+        // allowlisted above; any redirect is routed here again and rejected
+        // unless it stays on an explicitly allowed loopback origin.
+        return route.continue();
       }
       const response = await route.fetch({
         maxRedirects: 0,
@@ -289,9 +293,8 @@ for (const item of scenarios) {
         return route.abort();
       }
       if (readOnly) {
-        // The preflight above confirms a local response without following
-        // redirects. Let Chromium fetch the real response so Next documents,
-        // Flight payloads, and client chunks are handled by the browser stack.
+        // Let Chromium fetch the real document so Next streaming and client
+        // hydration use the browser's native navigation path.
         return route.continue();
       }
       await route.fulfill({ response });
