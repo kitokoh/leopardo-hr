@@ -26,7 +26,7 @@ import { MIN_FILL_DURATION_MS } from '../src/modules/vitrine/domain/antispam-fie
  *     main → US3 verrouille le contrat (201 + listable + rapport d'import).
  *
  * Ce fichier échoue sans `E2E_ENABLE_ISOLATED_FUNNEL=true`. Avec l'opt-in,
- * vitrine, API et Mailpit doivent tous être loopback ; le magic link et l'OTP
+ * vitrine, API et Mailpit doivent tous être loopback ; l'OTP et l'email d'accès
  * sont lus dans Mailpit, jamais envoyés à une adresse réelle.
  *
  * Budget API : `/trial/signup` est sous `throttle:5,15` (5 signups / 15 min
@@ -214,9 +214,18 @@ async function verifiedSignupViaVitrine(
   let verified = false;
   for (const code of candidates) {
     const inputs = page.getByRole('group').locator('input');
+    // The UI supports pasting the complete code. One paste avoids racing six
+    // successive React state updates while focus moves between the inputs.
+    await inputs.first().evaluate((input, pastedCode) => {
+      const clipboardData = new DataTransfer();
+      clipboardData.setData('text', pastedCode);
+      input.dispatchEvent(new ClipboardEvent('paste', { clipboardData, bubbles: true, cancelable: true }));
+    }, code);
     for (let index = 0; index < code.length; index += 1) {
-      await inputs.nth(index).fill(code[index]);
+      await expect(inputs.nth(index)).toHaveValue(code[index]);
     }
+    const verifyButton = page.getByRole('button', { name: /vérifier et créer mon espace/i });
+    await expect(verifyButton).toBeEnabled();
     const isVerification = (url: string) => url.includes('/api/forms/verify');
     const verification = page.waitForResponse(
       (response) => response.request().method() === 'POST' && isVerification(response.url()),
@@ -226,7 +235,7 @@ async function verifiedSignupViaVitrine(
       (request) => request.method() === 'POST' && isVerification(request.url()),
       { timeout: 15_000 },
     );
-    await page.getByRole('button', { name: /vérifier et créer mon espace/i }).click();
+    await verifyButton.click();
     await verificationRequest;
     const verificationResult = await verification;
     if (verificationResult instanceof Error) throw verificationResult;
@@ -317,7 +326,7 @@ async function fetchMailcatcherMessages(
     const id = String(msg.ID ?? msg.id ?? '');
     if (!id) throw new Error(`[mail catcher] message sans ID pour ${toEmail}`);
     // Mailpit's `/api/v1/messages` contains summaries only. Fetch the actual
-    // message before searching its OTP or magic link in Text/HTML.
+    // message before searching its OTP or access email in Text/HTML.
     const detailResponse = await request.get(
       `${MAILCATCHER_URL}/api/v1/message/${encodeURIComponent(id)}`,
       { timeout: 15_000 },
@@ -364,26 +373,13 @@ function collectOtpCandidates(messages: MailCatcherMessage[]): string[] {
   return codes;
 }
 
-/** Extrait l'URL du magic link `/demo-login/{token}` du premier email qui en contient un. */
-function extractMagicLink(messages: MailCatcherMessage[]): string {
-  for (const message of messages) {
-    // Keep raw HTML so URLs inside href attributes remain searchable; stripping
-    // tags first removes those attributes and loses the actual link.
-    const haystack = `${message.text}\n${message.html}\n${stripHtml(message.html)}`;
-    const match = haystack.match(/https?:\/\/[^\s"'<>]+?\/demo-login\/[A-Za-z0-9]+/);
-    if (match) return match[0];
-  }
-  throw new Error('[US1.2/US3] aucun magic link /demo-login/{token} dans les emails reçus');
-}
-
 // ── Session tenant (US3) ─────────────────────────────────────────────────────
 
 /**
- * Provisionne un tenant guided (signup API → poll ready), récupère le magic
- * link par le mail catcher et l'ouvre : session web posée sur le domaine API
- * (DemoLoginController, #2253). Les appels API suivants passent par
- * `context.request` (cookies partagés avec le contexte navigateur) + header
- * X-XSRF-TOKEN (Sanctum stateful, cf. api/config/sanctum.php).
+ * Provisionne un tenant guided, pose le mot de passe via l'écran public, puis
+ * ouvre une vraie session par le formulaire de connexion. Le mail d'accès
+ * renvoie vers `/auth/login`; le provisioning_token détenu par le navigateur
+ * sert à choisir le mot de passe via `/auth/set-password`.
  */
 async function establishTenantSession(
   page: Page,
@@ -394,10 +390,31 @@ async function establishTenantSession(
   const token = await guidedSignupViaApi(context.request, email, company);
   await pollTrialUntilReady(context.request, token);
   const messages = await waitForInbox(context.request, email, 90_000);
-  const magicUrl = extractMagicLink(messages);
-  const response = await page.goto(magicUrl, { waitUntil: 'domcontentloaded' });
-  expect(response?.status() ?? 0, `magic link → HTTP ${response?.status()} (attendu < 500)`).toBeLessThan(500);
+  expect(
+    messages.some((message) => `${message.text}\n${message.html}`.includes('/auth/login')),
+    'le mail d’accès doit renvoyer vers la connexion produit',
+  ).toBe(true);
+
+  await page.goto(`/auth/set-password?token=${encodeURIComponent(token)}`, { waitUntil: 'domcontentloaded' });
+  await expect(page.locator('#set-password')).toBeVisible({ timeout: 15_000 });
+  const password = `E2e-Guided-${Date.now()}-2026!`;
+  await page.locator('#set-password').fill(password);
+  await page.locator('#set-password-confirmation').fill(password);
+  const passwordResponse = page.waitForResponse(
+    (response) => response.request().method() === 'POST' && response.url().includes('/api/forms/trial-password'),
+    { timeout: 30_000 },
+  );
+  await page.locator('form button[type="submit"]').click();
+  const savedPassword = await passwordResponse;
+  expect(savedPassword.status(), `définition du mot de passe → ${savedPassword.status()}`).toBe(200);
+  await expect(page.locator('a[href="/auth/login"]')).toBeVisible({ timeout: 10_000 });
+
+  await page.goto('/auth/login', { waitUntil: 'domcontentloaded' });
+  await page.locator('#email-address').fill(email);
+  await page.locator('#password').fill(password);
+  await page.locator('form:has(#email-address) button[type="submit"]').click();
   await page.waitForURL(/\/dashboard/, { timeout: 30_000 });
+  await expect(page.locator('body')).toBeVisible();
 }
 
 /** Headers API héritant de la session navigateur (cookie Sanctum + CSRF). */
@@ -445,22 +462,16 @@ test.describe('US1 — Inscription publique vérifiée (P0)', () => {
     );
   });
 
-  test('magic link reçu par email → dashboard sans 5xx (boîte de test requise)', async ({ page, request }) => {
+  test('signup guidé → mot de passe → connexion → dashboard (boîte de test requise)', async ({ page, context }) => {
     test.setTimeout(300_000);
 
-    const email = uniqueEmail('guided-magic');
-    const company = uniqueCompany('E2E Prospect Magic');
-    const token = await guidedSignupViaApi(request, email, company);
-    await pollTrialUntilReady(request, token);
-
-    // Le magic link (ProvisionDemoTenantJob::issueDemoAccess, #2620/#2253)
-    // arrive dans la boîte de test → on l'ouvre → dashboard blade sans 5xx.
-    const messages = await waitForInbox(request, email, 90_000);
-    const magicUrl = extractMagicLink(messages);
-    const response = await page.goto(magicUrl, { waitUntil: 'domcontentloaded' });
-    expect(response?.status() ?? 0, `magic link → HTTP ${response?.status()} (attendu < 500)`).toBeLessThan(500);
-    await page.waitForURL(/\/dashboard/, { timeout: 30_000 });
-    await expect(page.locator('body')).toBeVisible({ timeout: 15_000 });
+    await establishTenantSession(
+      page,
+      context,
+      uniqueEmail('guided-login'),
+      uniqueCompany('E2E Prospect Guided'),
+    );
+    await expect(page).toHaveURL(/\/dashboard/);
   });
 });
 
@@ -575,7 +586,7 @@ test.describe('US2 — Parcours self-service OTP (P1)', () => {
 // US3 — Création d'employé sur le tenant provisionné (P1, régression #4947)
 // ═════════════════════════════════════════════════════════════════════════════
 test.describe('US3 — Création d\'employé sur le tenant provisionné (P1)', () => {
-  // Session du tenant provisionné obtenue via le magic link dans Mailpit.
+  // Session du tenant provisionné obtenue par définition du mot de passe et login.
 
   test('créer, inviter et importer des employés sur un tenant partagé (régression #4947)', async ({ page, context }) => {
     test.setTimeout(300_000);
