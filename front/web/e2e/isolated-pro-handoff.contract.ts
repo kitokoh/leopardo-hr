@@ -157,11 +157,6 @@ async function clickAndVerify(
   expect(href).toBeTruthy();
   const target = new URL(href!, page.url());
   checkTarget(target, origin, path, expected);
-  const navigationPreflight = await page.context().request.get(target.toString(), {
-    maxRedirects: 0,
-    timeout: 15_000,
-  });
-  expect(navigationPreflight.status(), 'le CTA local doit répondre sans redirection').toBe(200);
   const [landing] = await Promise.all([
     page.waitForResponse((response) => response.request().isNavigationRequest() &&
       new URL(response.url()).origin === origin && new URL(response.url()).pathname === path),
@@ -248,7 +243,7 @@ for (const item of scenarios) {
       if (previous) unsafe.push(`redirection navigateur non permise : ${previous.url()} -> ${request.url()}`);
     });
     // Chaque requête navigateur doit viser une origine loopback autorisée.
-    // Les destinations de document sont pré-vérifiées avant navigation; un redirect est aborté.
+    // Les redirections sont abortées avant leur requête cible.
     await context.route('**/*', async (route) => {
       const request = route.request();
       const url = new URL(request.url());
@@ -320,8 +315,6 @@ for (const item of scenarios) {
     const surface = endpoints[item.vertical];
     const goHome = async () => {
       const target = surface + item.startPath;
-      const preflight = await context.request.get(target, { maxRedirects: 0, timeout: 15_000 });
-      expect(preflight.status(), 'la vitrine locale doit répondre sans redirection').toBe(200);
       const response = await page.goto(target, { waitUntil: 'domcontentloaded' });
       expect(response?.status()).toBe(200);
       expect(new URL(page.url()).origin).toBe(surface);

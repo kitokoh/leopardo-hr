@@ -4,7 +4,7 @@
 
 La recette est lancée par `.github/workflows/e2e-isolated.yml`, après création de PostgreSQL et Redis éphémères, démarrage de l’API locale et installation de Mailpit. Les vitrines, le portail, le tableau de bord et l’API doivent répondre en loopback (`127.0.0.1` ou `localhost`) avec des ports explicites. Le test refuse les autres origines avant de commencer.
 
-Chaque navigation de document `GET`/`HEAD` est d’abord vérifiée avec `maxRedirects: 0`, puis laissée au navigateur pour préserver le flux Next. Les autres lectures restent limitées aux origines loopback autorisées et suivent le chemin natif du navigateur; une nouvelle requête vers une origine interdite est refusée et fait échouer le scénario. Les routes d’écriture restent vérifiées et servies par le garde Playwright sur leurs origines locales autorisées.
+Toutes les lectures navigateur passent directement par Chromium pour préserver le flux Next. Le garde n’autorise que les origines loopback déclarées, annule toute requête issue d’une redirection et fait échouer le scénario; les écritures restent vérifiées et servies par Playwright sur leurs routes locales exactes.
 
 | Surface | Origine CI | Usage |
 | --- | --- | --- |
