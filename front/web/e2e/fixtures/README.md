@@ -71,20 +71,22 @@ The diagnostics report only API method, pathname and status for `401` responses,
 Do not add a second ad-hoc session helper to individual specs. Use `authenticatedPage` for the default manager session, add only feature-specific API routes in the test body, and use `installAuthenticatedSession` for an explicit user override. Keep `BASE_URL` identical to Playwright’s configured `baseURL`; otherwise the httpOnly cookie will be scoped to the wrong origin.
 
 
-## Zeat / Gvoyage professional handoff (read-only)
+## Zeat / Gvoyage professional handoff (writes to isolated services)
 
-First step for [issue #10645](https://github.com/kitokoh/leopardo-hr/issues/10645). Run with both standalone storefronts, the shared portal, and the Pro Dashboard started locally from the candidate. Give each application a distinct HTTP origin on 127.0.0.1. This configuration has no production defaults and does not start the API or a test mailbox.
+For [#10645](https://github.com/kitokoh/leopardo-hr/issues/10645), follow the [isolated runbook](../../../../docs/ops/RECETTE_E2E_ISOLEE_ZEAT_GVOYAGE.md). Start both storefronts, the portal, dashboard, API and Mailpit on separate loopback ports with a disposable database. Seed the restaurant and travel fixtures and export the generated trip ID as `E2E_GVOYAGE_TRIP_ID`. The test creates real accounts, a kitchen order and a reservation. Never use production services.
 
 From front/web, after installing dependencies and Playwright Chromium:
 
 ~~~bash
 E2E_HANDOFF_RESTAURANT_ORIGIN=http://127.0.0.1:3010 \
 E2E_HANDOFF_TRAVEL_ORIGIN=http://127.0.0.1:3014 \
-E2E_HANDOFF_PORTAL_ORIGIN=http://127.0.0.1:3001 \
-E2E_HANDOFF_DASHBOARD_ORIGIN=http://127.0.0.1:3000 \
+E2E_HANDOFF_PORTAL_ORIGIN=http://127.0.0.1:3000 \
+E2E_HANDOFF_DASHBOARD_ORIGIN=http://127.0.0.1:3015 \
+E2E_HANDOFF_API_ORIGIN=http://127.0.0.1:8000 \
+E2E_HANDOFF_MAILPIT_ORIGIN=http://127.0.0.1:8025 \
 npx playwright test --config=playwright.isolated-pro-handoff.config.ts
 ~~~
 
-Set PORTAL_APP_URL and DASHBOARD_APP_URL in both storefront apps to the corresponding portal and dashboard origins above. A link that still points to a Worker or public hostname fails, even if the storefront home page responds. Do not pass a grep filter: both business scenarios are required. The report is test-results/isolated-pro-handoff.json; traces are retained on failure. On Windows, use the installed Edge browser by setting E2E_HANDOFF_BROWSER_CHANNEL=msedge.
+Set `NEXT_PUBLIC_PORTAL_APP_URL` and `NEXT_PUBLIC_DASHBOARD_APP_URL` in both storefront apps. Point the portal at the same dashboard. Use the workflow's local API proxy settings for all four apps. Both scenarios must execute without a filter or retry. The report is `test-results/isolated-pro-handoff.json`. Traces are retained on failure. On Windows, use the installed Edge browser by setting `E2E_HANDOFF_BROWSER_CHANNEL=msedge`.
 
-The test checks the visible storefront identity, navigation to the actual forms, and business parameters. Browser requests are limited to the four local origins and GET/HEAD; redirects are refused. It submits no forms. A pass does not prove branding on the shared form, mail delivery, account activation, a kitchen order, or a travel booking. The write-enabled scenarios and CI job with an isolated database and mailbox remain to be delivered under #10645. Do not use the production smoke funnel for this work.
+After Playwright, verify the reference from `test-results/gvoyage-booking.json` against the seeded trip with the workflow's `e2e:travel-marketplace-fixture verify` step before discarding the database.

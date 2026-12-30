@@ -4,7 +4,7 @@
 
 La recette est lancée par `.github/workflows/e2e-isolated.yml`, après création de PostgreSQL et Redis éphémères, démarrage de l’API locale et installation de Mailpit. Les vitrines, le portail, le tableau de bord et l’API doivent répondre en loopback (`127.0.0.1` ou `localhost`) avec des ports explicites. Le test refuse les autres origines avant de commencer.
 
-Toutes les lectures navigateur passent directement par Chromium pour préserver le flux Next. Le garde n’autorise que les origines loopback déclarées, annule toute requête issue d’une redirection et fait échouer le scénario; les écritures restent vérifiées et servies par Playwright sur leurs routes locales exactes.
+Chromium effectue les lectures sur les origines locales déclarées. Après la vérification du code, le proxy redirige les lectures de `/dashboard` du portail vers le même chemin et les mêmes paramètres sur l’application professionnelle. Toute autre redirection fait échouer le scénario. Les écritures ne suivent aucune redirection.
 
 | Surface | Origine CI | Usage |
 | --- | --- | --- |
@@ -15,7 +15,7 @@ Toutes les lectures navigateur passent directement par Chromium pour préserver 
 | API | `http://127.0.0.1:8000` | Opérations métier et vérification des réponses |
 | Mailpit | `http://127.0.0.1:8025` | Réception du véritable OTP, sans boîte externe |
 
-Après chaque CTA réel, le test soumet une inscription neuve avec le pack de la verticale, vérifie le code OTP reçu dans Mailpit, et exige l’ouverture de la session. L’écriture est limitée aux deux routes de formulaire locales et à la réservation Gvoyage. Le scénario Zeat appelle ensuite uniquement les routes d’authentification, de caisse, de commande et de cuisine sur l’API loopback; toutes les mutations vers d’autres hôtes ou routes sont refusées.
+Le visiteur ouvre le lien de connexion avant de suivre le lien d’inscription de sa vitrine. La saisie respecte le délai anti-spam `MIN_FILL_DURATION_MS` après activation du formulaire. Un HTTP 201 sans compte est un échec. Il faut un HTTP 200 avec `pending_verification`, le code du message complet envoyé au nouveau compte dans Mailpit, puis un HTTP 201 de vérification avec `sessionEstablished`, l’arrivée au tableau de bord et son cookie HTTP-only. Seuls les deux formulaires et la réservation Gvoyage peuvent écrire depuis le navigateur. Zeat utilise ensuite les routes d’authentification, de caisse, de commande et de cuisine de l’API locale.
 
 ## Données synthétiques
 
@@ -43,7 +43,7 @@ Le rapport Playwright et les traces en échec sont conservés dans l’artefact 
 
 ## Exécution locale
 
-Utiliser une base PostgreSQL jetable et les mêmes six origines locales. Le portail utilise `localhost:3000`; les autres services restent sur `127.0.0.1` avec leurs ports documentés. Ne pas lancer ces tests avec une adresse Render, Vercel ou de production. Depuis `front/web`, la recette métier se lance avec :
+Utiliser une base PostgreSQL jetable et les six origines du tableau. Garder le même hôte pour le portail et le tableau de bord afin de partager le cookie de session. Ne pas lancer ces tests avec une adresse Render, Vercel ou de production. Depuis `front/web`, lancer la recette avec la commande suivante.
 
 ```sh
 npx playwright test --config=playwright.isolated-pro-handoff.config.ts

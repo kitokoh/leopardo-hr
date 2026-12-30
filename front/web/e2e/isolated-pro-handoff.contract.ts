@@ -2,6 +2,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 
 import { expect, test, type APIRequestContext, type BrowserContext, type Locator, type Page } from '@playwright/test';
+import { MIN_FILL_DURATION_MS } from '../src/modules/vitrine/domain/antispam-fields';
 
 function localOrigin(name: string): string {
   const raw = process.env[name];
@@ -76,7 +77,17 @@ async function waitForSignupOtp(
         : [];
       if (!recipients.some((recipient) => recipient.toLowerCase() === email.toLowerCase())) continue;
 
-      const body = [message.Subject, message.subject, message.Text, message.text, message.HTML, message.html]
+      // Mailpit ne fournit qu'un résumé dans la liste. Ne lire que le message
+      // du compte de ce scénario, jamais le dernier code de la boîte entière.
+      const id = message.ID ?? message.id;
+      if (typeof id !== 'string' || !id) throw new Error('Message Mailpit sans identifiant.');
+      const detailResponse = await request.get(`${endpoints.mailpit}/api/v1/message/${encodeURIComponent(id)}`, {
+        timeout: 10_000,
+        maxRedirects: 0,
+      });
+      expect(detailResponse.status(), 'lecture du message Mailpit isolé').toBe(200);
+      const detail = (await detailResponse.json()) as Record<string, unknown>;
+      const body = [detail.Subject, detail.subject, detail.Text, detail.text, detail.HTML, detail.html]
         .filter((part): part is string => typeof part === 'string')
         .join('\n')
         .replace(/<[^>]+>/g, ' ');
@@ -94,17 +105,26 @@ async function createAccountFromRealCta(page: Page, context: BrowserContext, sol
   const email = `e2e.${solution}.${Date.now()}.${Math.random().toString(36).slice(2, 7)}@example.test`;
   const signupEmail = page.locator('main form input[name="email"]');
   await expect(signupEmail).toBeEnabled();
+  const earliestSubmit = Date.now() + MIN_FILL_DURATION_MS;
+  await page.getByRole('dialog').getByRole('button', { name: /tout refuser/i }).click();
   await signupEmail.fill(email);
   await page.locator('#agreeToTerms').check();
+  // Le portail répond 201 sans créer de compte aux envois trop rapides.
+  // Respecter le délai réel à partir de l'activation, sans falsifier l'horodatage.
+  const remaining = earliestSubmit - Date.now();
+  if (remaining > 0) await new Promise((resolve) => setTimeout(resolve, remaining));
 
   const submitSignup = async () => {
-    const responsePromise = page.waitForResponse((response) =>
-      response.request().method() === 'POST' &&
-      new URL(response.url()).origin === endpoints.signup &&
-      new URL(response.url()).pathname === '/api/forms/signup',
-    );
-    await page.locator('form:has(input[name="email"]) button[type="submit"]').click();
-    return responsePromise;
+    const [response] = await Promise.all([
+      page.waitForResponse((response) =>
+        response.request().method() === 'POST' &&
+        new URL(response.url()).origin === endpoints.signup &&
+        new URL(response.url()).pathname === '/api/forms/signup',
+        { timeout: 90_000 },
+      ),
+      page.locator('main form:has(input[name="email"]) button[type="submit"]').click(),
+    ]);
+    return response;
   };
 
   let signupResponse = await submitSignup();
@@ -112,7 +132,7 @@ async function createAccountFromRealCta(page: Page, context: BrowserContext, sol
     const countryPayload = (await signupResponse.json()) as { error?: string };
     expect(countryPayload.error, 'le formulaire doit demander le pays si la cible loopback ne peut pas le détecter')
       .toBe('COUNTRY_REQUIRED');
-    const country = page.locator('select').first();
+    const country = page.locator('main form select[name="country"]');
     await expect(country).toBeVisible();
     await country.selectOption('CM');
     signupResponse = await submitSignup();
@@ -124,21 +144,28 @@ async function createAccountFromRealCta(page: Page, context: BrowserContext, sol
   };
   expect(signupPayload.success).toBe(true);
   expect(signupPayload.data?.status, 'le parcours doit réellement demander le code e-mail').toBe('pending_verification');
-  await expect(page.getByRole('group').locator('input')).toHaveCount(6);
+  const inputs = page.getByRole('group', { name: /vérifiez votre email/i }).locator('input');
+  await expect(inputs).toHaveCount(6);
 
   const otp = await waitForSignupOtp(context.request, email);
-  const inputs = page.getByRole('group').locator('input');
+  await inputs.first().evaluate((input, code) => {
+    const clipboardData = new DataTransfer();
+    clipboardData.setData('text', code);
+    input.dispatchEvent(new ClipboardEvent('paste', { clipboardData, bubbles: true, cancelable: true }));
+  }, otp);
   for (let index = 0; index < otp.length; index += 1) {
-    await inputs.nth(index).fill(otp[index]);
+    await expect(inputs.nth(index)).toHaveValue(otp[index]);
   }
 
-  const verifyResponsePromise = page.waitForResponse((response) =>
-    response.request().method() === 'POST' &&
-    new URL(response.url()).origin === endpoints.signup &&
-    new URL(response.url()).pathname === '/api/forms/verify',
-  );
-  await page.getByRole('button', { name: 'Vérifier et créer mon espace' }).click();
-  const verifyResponse = await verifyResponsePromise;
+  const [verifyResponse] = await Promise.all([
+    page.waitForResponse((response) =>
+      response.request().method() === 'POST' &&
+      new URL(response.url()).origin === endpoints.signup &&
+      new URL(response.url()).pathname === '/api/forms/verify',
+      { timeout: 90_000 },
+    ),
+    page.getByRole('button', { name: 'Vérifier et créer mon espace' }).click(),
+  ]);
   expect(verifyResponse.status(), 'la vraie vérification OTP doit créer le compte').toBe(201);
   const verifyPayload = (await verifyResponse.json()) as {
     success?: boolean;
@@ -146,6 +173,10 @@ async function createAccountFromRealCta(page: Page, context: BrowserContext, sol
   };
   expect(verifyPayload.success).toBe(true);
   expect(verifyPayload.data?.sessionEstablished, 'le compte créé doit établir sa session').toBe(true);
+  await page.waitForURL((url) => url.origin === endpoints.login && url.pathname === '/dashboard');
+  const cookies = await context.cookies(endpoints.login);
+  expect(cookies.some((cookie) => cookie.name === 'leopardo_dashboard_token' && cookie.httpOnly && cookie.value.length > 0),
+    'la session doit parvenir au tableau de bord').toBe(true);
   console.log(`[${solution}] compte neuf créé par le CTA puis vérifié avec le code Mailpit réel.`);
 }
 
@@ -229,7 +260,7 @@ const scenarios = [
 ] as const;
 
 for (const item of scenarios) {
-  test(item.title, async ({ page, context }) => {
+  test(item.title, async ({ page, context, request: cashier }) => {
     await page.addInitScript(() => {
       const policyViolations: string[] = [];
       const runtimeErrors: string[] = [];
@@ -262,17 +293,29 @@ for (const item of scenarios) {
     });
     const unsafe: string[] = [];
     const allowedWrites: string[] = [];
+    // Après vérification le proxy du portail passe /dashboard à l'app pro
+    // (307, y compris pour la lecture RSC). Aucune autre redirection n'est prévue.
+    const isDashboardTransfer = (from: string, to: string, method: string) => {
+      const source = new URL(from);
+      const target = new URL(to);
+      return allowedWrites.includes('POST /api/forms/verify') && method === 'GET' &&
+        source.origin === endpoints.signup && source.pathname === '/dashboard' &&
+        target.origin === endpoints.login && target.pathname === source.pathname &&
+        target.search === source.search;
+    };
     page.on('request', (request) => {
       const previous = request.redirectedFrom();
-      if (previous) unsafe.push(`redirection navigateur non permise : ${previous.url()} -> ${request.url()}`);
+      if (previous && !isDashboardTransfer(previous.url(), request.url(), request.method())) {
+        unsafe.push(`redirection navigateur non permise : ${previous.url()} -> ${request.url()}`);
+      }
     });
     // Chaque requête navigateur doit viser une origine loopback autorisée.
-    // Les redirections sont abortées avant leur requête cible.
+    // Les mutations sont envoyées sans suivi de redirection.
     await context.route('**/*', async (route) => {
       const request = route.request();
       const url = new URL(request.url());
       const previous = request.redirectedFrom();
-      if (previous) {
+      if (previous && !isDashboardTransfer(previous.url(), request.url(), request.method())) {
         unsafe.push(`redirection navigateur non permise : ${previous.url()} -> ${request.url()}`);
         return route.abort();
       }
@@ -309,7 +352,7 @@ for (const item of scenarios) {
       }
       const response = await route.fetch({
         maxRedirects: 0,
-        timeout: 15_000,
+        timeout: signupVerification || signupSubmission ? 90_000 : 15_000,
         ...(signupSubmission ? {
           // Simule l’en-tête pays qu’un hébergeur de bordure fournit en CI.
           // Cela laisse tourner l’OTP réel sans limiter la recette au fallback pays local.
@@ -349,25 +392,27 @@ for (const item of scenarios) {
     };
     const invitation = page.locator(`[data-surface-tenant-invitation="${item.vertical}"]`);
 
-    await goHome();
-    await clickAndVerify(page, invitation.locator('[data-surface-tenant-cta]'),
-      endpoints.signup, '/business/signup', {
-        pack: item.pack, sector: item.vertical, lang: 'fr',
-      });
-    await createAccountFromRealCta(page, context, item.solution);
+    // Le lien de connexion s'adresse au visiteur encore anonyme.
     await goHome();
     await clickAndVerify(page, invitation.locator('[data-surface-tenant-login]'),
       endpoints.login, '/auth/login', {
         vertical: item.vertical, lang: 'fr',
         ...(item.vertical === 'restaurant' ? { profil: 'principal' } : {}),
       });
+    await goHome();
+    await clickAndVerify(page, invitation.locator('[data-surface-tenant-cta]'),
+      endpoints.signup, '/business/signup', {
+        pack: item.pack, sector: item.vertical, lang: 'fr',
+      });
+    await createAccountFromRealCta(page, context, item.solution);
 
     expect([1, 2], 'le formulaire fait une soumission, avec un second essai seulement si le pays est demandé')
       .toContain(allowedWrites.filter((write) => write === 'POST /api/forms/signup').length);
     expect(allowedWrites.filter((write) => write === 'POST /api/forms/verify')).toHaveLength(1);
 
     if (item.vertical === 'restaurant') {
-      const loginResponse = await context.request.post(`${endpoints.api}/api/v1/auth/login`, {
+      // La caisse UAT a sa propre session, sans les cookies du nouveau compte.
+      const loginResponse = await cashier.post(`${endpoints.api}/api/v1/auth/login`, {
         headers: { Accept: 'application/json' },
         data: {
           email: 'principal@example.com',
@@ -387,14 +432,14 @@ for (const item of scenarios) {
       const apiHeaders = { Accept: 'application/json', Authorization: `Bearer ${String(token)}` };
       const postRestaurant = async (path: string, data?: Record<string, unknown>) => {
         allowedWrites.push(`POST /api/v1${path}`);
-        return context.request.post(`${endpoints.api}/api/v1${path}`, {
+        return cashier.post(`${endpoints.api}/api/v1${path}`, {
           headers: apiHeaders,
           maxRedirects: 0,
           ...(data === undefined ? {} : { data }),
         });
       };
 
-      const branchResponse = await context.request.get(`${endpoints.api}/api/v1/restaurant/branches?per_page=100`, {
+      const branchResponse = await cashier.get(`${endpoints.api}/api/v1/restaurant/branches?per_page=100`, {
         headers: apiHeaders,
         maxRedirects: 0,
       });
@@ -407,7 +452,7 @@ for (const item of scenarios) {
       expect(publicBranch?.id, 'établissement public de caisse semé').toBeTruthy();
       expect(privateBranch?.id, 'second établissement isolé semé').toBeTruthy();
 
-      const sessionResponse = await context.request.get(
+      const sessionResponse = await cashier.get(
         `${endpoints.api}/api/v1/restaurant/pos-sessions/current?branch_id=${publicBranch!.id}`,
         { headers: apiHeaders, maxRedirects: 0 },
       );
@@ -425,7 +470,7 @@ for (const item of scenarios) {
       }
       expect(sessionId, 'session de caisse ouverte').toBeTruthy();
 
-      const productsResponse = await context.request.get(
+      const productsResponse = await cashier.get(
         `${endpoints.api}/api/v1/restaurant/products?per_page=1000`,
         { headers: apiHeaders, maxRedirects: 0 },
       );
@@ -462,7 +507,7 @@ for (const item of scenarios) {
       const confirmedPayload = (await confirmed.json()) as { data?: { status?: string } };
       expect(confirmedPayload.data?.status).toBe('in_preparation');
 
-      const publicKitchen = await context.request.get(
+      const publicKitchen = await cashier.get(
         `${endpoints.api}/api/v1/restaurant/kitchen/orders?branch_id=${publicBranch!.id}`,
         { headers: apiHeaders, maxRedirects: 0 },
       );
@@ -470,7 +515,7 @@ for (const item of scenarios) {
       const publicKitchenPayload = (await publicKitchen.json()) as { data?: Array<{ id?: number }> };
       expect(publicKitchenPayload.data?.some((order) => order.id === orderId)).toBe(true);
 
-      const otherKitchen = await context.request.get(
+      const otherKitchen = await cashier.get(
         `${endpoints.api}/api/v1/restaurant/kitchen/orders?branch_id=${privateBranch!.id}`,
         { headers: apiHeaders, maxRedirects: 0 },
       );
@@ -491,27 +536,26 @@ for (const item of scenarios) {
       await expect(bookingLink).toBeVisible();
       await bookingLink.click();
       await page.waitForURL(`${surface}/billets/reservation?trip=${travelTripId}`);
-      await page.getByLabel('Nom complet').fill('Voyageur E2E Isolé');
-      await page.getByLabel('E-mail').fill(`gvoyage-${Date.now()}@example.test`);
+      const bookingForm = page.locator('form').filter({ has: page.getByLabel('Nom complet') });
+      await bookingForm.getByLabel('Nom complet').fill('Voyageur E2E Isolé');
+      await bookingForm.getByLabel('E-mail').fill(`gvoyage-${Date.now()}@example.test`);
 
       const bookingResponsePromise = page.waitForResponse((response) =>
         response.request().method() === 'POST' &&
         new URL(response.url()).origin === endpoints.travel &&
         new URL(response.url()).pathname === '/api/v1/public/travel/marketplace/bookings',
       );
-      await page.locator('form button[type="submit"]').click();
+      await bookingForm.locator('button[type="submit"]').click();
       const bookingResponse = await bookingResponsePromise;
       expect(bookingResponse.status(), 'la vraie API marketplace doit créer la réservation').toBe(201);
       await expect(page.getByRole('heading', { name: 'Réservation confirmée' })).toBeVisible();
 
-      const reference = (await page.locator('strong').last().innerText()).trim();
+      const reference = (await page.locator('p').filter({ hasText: /^Référence / }).locator('strong').innerText()).trim();
       expect(reference).toMatch(/^[A-Z0-9-]{3,255}$/);
       mkdirSync(dirname(bookingReportPath), { recursive: true });
       writeFileSync(bookingReportPath, JSON.stringify({ tripId: travelTripId, reference }), 'utf8');
       expect(allowedWrites.filter((write) => write === 'POST /api/v1/public/travel/marketplace/bookings'),
         'une seule réservation Gvoyage doit être créée').toHaveLength(1);
-    } else {
-      expect(allowedWrites).toContain('POST /api/v1/auth/login');
     }
 
     expect(unsafe, 'aucune mutation ni navigation inattendue').toEqual([]);
