@@ -5,7 +5,9 @@ final _utcCalendar = _loadUtcCalendar();
 
 tz.Location _loadUtcCalendar() {
   if (!tz.timeZoneDatabase.isInitialized) data.initializeTimeZones();
-  return tz.getLocation('UTC');
+  // The bundled IANA database guarantees Etc/UTC; the bare UTC alias is not
+  // present in every timezone database variant.
+  return tz.getLocation('Etc/UTC');
 }
 
 final _workspaceDate = RegExp(
